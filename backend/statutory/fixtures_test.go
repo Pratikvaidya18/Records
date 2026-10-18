@@ -71,7 +71,7 @@ func musterEntry(sum string) workforce.FormatEntry {
 	return workforce.FormatEntry{
 		ID: "clra-karnataka-form-t-combined-muster-roll", Act: "Karnataka Shops and Commercial Establishments Rules, 1963 (combined)", ActCode: "se", State: "Karnataka",
 		FormCode: "Form T", Title: "Combined Muster Roll cum Register of Wages", RuleRef: "Rule 24(9-B)", Regime: "pre_code", Kind: "register", Frequency: "monthly", Language: "en",
-		Source: workforce.FormatSource{Path: musterPath, SHA256: sum, Type: "xlsx", Sheet: "nov", Origin: "owner_supplied"},
+		Source:  workforce.FormatSource{Path: musterPath, SHA256: sum, Type: "xlsx", Sheet: "nov", Origin: "owner_supplied"},
 		Columns: cols,
 		HeaderFields: []workforce.HeaderField{
 			{Label: "Month", Binding: "calc.period", Cell: "A10"},

@@ -47,6 +47,7 @@
 .r-row{display:flex;gap:var(--r-s3);align-items:center;flex-wrap:wrap}
 .r-spread{display:flex;gap:var(--r-s3);align-items:center;justify-content:space-between;flex-wrap:wrap}
 .r-stack>*+*{margin-top:var(--r-s4)}
+.r-grid>*,.r-grid-2>*,.r-form-grid>*{min-width:0}
 .r-grid{display:grid;gap:var(--r-s4);grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .r-grid-2{display:grid;gap:var(--r-s4);grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:760px){.r-grid-2{grid-template-columns:1fr}}
@@ -88,6 +89,7 @@
 .r-field>span:first-child,.r-label{font-weight:600;font-size:var(--r-fs-sm)}
 .r-field small,.r-hint{color:var(--r-text-2);font-size:var(--r-fs-xs)}
 .r-field input,.r-field select,.r-field textarea{width:100%}
+.r-field input[type=checkbox],.r-field input[type=radio]{width:18px}
 .r-field .r-field-error,.r-field-error{color:var(--r-err);font-size:var(--r-fs-xs);font-weight:600}
 .r-field input[aria-invalid=true],.r-field select[aria-invalid=true]{border-color:var(--r-err);background:#FFFBFA}
 .r-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--r-s4)}

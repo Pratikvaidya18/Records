@@ -1,0 +1,668 @@
+package platform
+
+import (
+	"archive/zip"
+	"bytes"
+	"context"
+	"encoding/csv"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log"
+	"net/http"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+	"unicode"
+	"unicode/utf8"
+
+	"interim-registers/workforce"
+)
+
+const bundleStatusText = "Prepared from client data · not legally certified"
+const maxBundleItems = 2000
+
+// ---------- worker pool ----------
+
+type itemTask struct {
+	bundleID string
+	orgID    string
+	n        int // 1-based item number
+}
+
+type jobRunner struct {
+	s     *Server
+	tasks chan itemTask
+	quit  chan struct{}
+	wg    sync.WaitGroup
+	once  sync.Once
+	mu    sync.Mutex // guards bundle progress read-modify-write
+}
+
+func newJobRunner(s *Server, workers int) *jobRunner {
+	j := &jobRunner{s: s, tasks: make(chan itemTask), quit: make(chan struct{})}
+	for i := 0; i < workers; i++ {
+		j.wg.Add(1)
+		go j.worker()
+	}
+	return j
+}
+
+func (j *jobRunner) stop() {
+	j.once.Do(func() { close(j.quit) })
+	j.wg.Wait()
+}
+
+func (j *jobRunner) enqueue(b Bundle) {
+	j.wg.Add(1)
+	go func() {
+		defer j.wg.Done()
+		for _, it := range b.Items {
+			select {
+			case j.tasks <- itemTask{bundleID: b.ID, orgID: b.OrgID, n: it.N}:
+			case <-j.quit:
+				return
+			}
+		}
+	}()
+}
+
+func (j *jobRunner) worker() {
+	defer j.wg.Done()
+	for {
+		select {
+		case <-j.quit:
+			return
+		case t := <-j.tasks:
+			j.run(t)
+		}
+	}
+}
+
+// update applies fn to the stored bundle under the runner lock.
+func (j *jobRunner) update(orgID, id string, fn func(b *Bundle)) (Bundle, error) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	b, err := j.s.repo.Bundle(orgID, id)
+	if err != nil {
+		return b, err
+	}
+	b.Items = append([]BundleItem(nil), b.Items...)
+	fn(&b)
+	return b, j.s.repo.PutBundle(b)
+}
+
+func (j *jobRunner) run(t itemTask) {
+	s := j.s
+	b, err := j.update(t.orgID, t.bundleID, func(b *Bundle) {
+		if b.Status == "queued" {
+			b.Status = "running"
+		}
+		b.Items[t.n-1].Status = "running"
+	})
+	if err != nil {
+		log.Printf("platform: bundle %s: %v", t.bundleID, err)
+		return
+	}
+	it := b.Items[t.n-1]
+	res, rerr := s.renderItem(b, it)
+	var pdfSHA, xlsxSHA string
+	if rerr == nil {
+		if len(res.PDF) == 0 {
+			rerr = errors.New("renderer returned an empty PDF")
+		} else if pdfSHA, err = s.arts.Put(itemArtifact(b.ID, it.N, "pdf"), res.PDF); err != nil {
+			rerr = fmt.Errorf("storing PDF: %v", err)
+		} else if len(res.XLSX) > 0 {
+			if xlsxSHA, err = s.arts.Put(itemArtifact(b.ID, it.N, "xlsx"), res.XLSX); err != nil {
+				rerr = fmt.Errorf("storing XLSX: %v", err)
+			}
+		}
+	}
+	b, err = j.update(t.orgID, t.bundleID, func(b *Bundle) {
+		x := &b.Items[t.n-1]
+		if rerr != nil {
+			x.Status, x.Error = "failed", truncate(rerr.Error(), 500)
+			b.Failed++
+		} else {
+			x.Status, x.Pages, x.MissingCount = "done", res.Pages, len(res.Missing)
+			x.PDFSHA256, x.XLSXSHA256 = pdfSHA, xlsxSHA
+			if xlsxSHA == "" {
+				x.XLSXPath = ""
+			}
+			x.MissingByBinding = map[string]int{}
+			for _, m := range res.Missing {
+				k := m.Binding
+				if k == "" {
+					k = "(unbound) " + m.Column
+				}
+				x.MissingByBinding[k]++
+			}
+			b.Done++
+		}
+	})
+	if err != nil {
+		log.Printf("platform: bundle %s: %v", t.bundleID, err)
+		return
+	}
+	if b.Done+b.Failed == b.Total {
+		s.finishBundle(b)
+	}
+}
+
+func itemArtifact(bundleID string, n int, ext string) string {
+	return fmt.Sprintf("bundles/%s/%d.%s", bundleID, n, ext)
+}
+
+func truncate(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	for n > 0 && !utf8.RuneStart(s[n]) {
+		n--
+	}
+	return s[:n] + "…"
+}
+
+// renderItem gathers the facts for one item and calls the renderer.
+func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, error) {
+	entry, ok := s.lib.Get(it.FormatID)
+	if !ok {
+		return nil, fmt.Errorf("format %s is no longer in the library", it.FormatID)
+	}
+	loc, err := s.repo.Location(b.OrgID, it.LocationID)
+	if err != nil {
+		return nil, fmt.Errorf("location no longer exists")
+	}
+	org, err := s.repo.Org(b.OrgID)
+	if err != nil {
+		return nil, fmt.Errorf("organisation not found")
+	}
+	ds, err := s.repo.Dataset(b.OrgID, b.Request.DatasetID)
+	if err != nil {
+		return nil, fmt.Errorf("dataset no longer exists")
+	}
+	var months []workforce.MonthRecord
+	codes := map[string]bool{}
+	for _, m := range ds.Months {
+		if m.LocationID == loc.ID && m.Period == it.Period {
+			months = append(months, m)
+			codes[m.EmployeeCode] = true
+		}
+	}
+	var emps []workforce.Employee
+	for _, e := range ds.Employees {
+		if codes[e.Code] {
+			emps = append(emps, e)
+		}
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+	defer cancel()
+	return safeRender(ctx, s.rend, workforce.RenderRequest{
+		Entry: entry, Org: org, Location: loc, Period: it.Period, Employees: emps, Months: months,
+		Watermark: true, Status: bundleStatusText, PreparedAt: s.now(),
+	})
+}
+
+// ---------- paths ----------
+
+// sanitizeName makes one safe path segment: no separators, control or
+// reserved characters, no leading dots, bounded length.
+func sanitizeName(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		switch {
+		case r == '/' || r == '\\' || r == ':' || r == '*' || r == '?' || r == '"' || r == '<' || r == '>' || r == '|':
+			b.WriteRune('_')
+		case unicode.IsSpace(r):
+			b.WriteRune(' ')
+		case unicode.IsControl(r) || r == utf8.RuneError:
+			// drop
+		default:
+			b.WriteRune(r)
+		}
+	}
+	out := strings.Join(strings.Fields(b.String()), " ")
+	for strings.Contains(out, "..") {
+		out = strings.ReplaceAll(out, "..", ".")
+	}
+	out = strings.Trim(out, ". ")
+	if utf8.RuneCountInString(out) > 100 {
+		out = strings.TrimRight(string([]rune(out)[:100]), ". ")
+	}
+	if out == "" {
+		out = "_"
+	}
+	return out
+}
+
+// ---------- create / finish ----------
+
+func (s *Server) handleCreateBundle(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	var req workforce.BundleRequest
+	if e := decodeJSON(r, &req); e != nil {
+		return e
+	}
+	_, locs, e := s.checkBundleRequest(a.Org.ID, &req)
+	if e != nil {
+		return e
+	}
+	apps, e := s.resolve(locs, req)
+	if e != nil {
+		return e
+	}
+	locName := map[string]string{}
+	for _, l := range locs {
+		locName[l.ID] = l.Name
+	}
+	tier, _, err := s.effectiveTier(a.Org.ID)
+	if err != nil {
+		return repoErr(err)
+	}
+	b := Bundle{ID: newID("bdl_"), OrgID: a.Org.ID, Status: "queued", Request: req, Tier: tier, CreatedAt: s.now(),
+		Items: []BundleItem{}, Skipped: []workforce.Applicability{}}
+	used := map[string]bool{}
+	for _, ap := range apps {
+		if ap.State != "applicable" {
+			b.Skipped = append(b.Skipped, ap)
+			continue
+		}
+		entry, ok := s.lib.Get(ap.FormatID)
+		if !ok {
+			ap.State, ap.Reason = "format_not_supplied", "format not found in the library"
+			b.Skipped = append(b.Skipped, ap)
+			continue
+		}
+		it := BundleItem{N: len(b.Items) + 1, FormatID: ap.FormatID, LocationID: ap.LocationID, Period: ap.Period, Status: "queued",
+			ActCode: entry.ActCode, FormCode: entry.FormCode, Title: entry.Title, LocationName: locName[ap.LocationID],
+			Regime: s.comp.Regime(ap.Period)}
+		dir := strings.Join([]string{sanitizeName(it.LocationName), sanitizeName(strings.ToUpper(entry.ActCode)), sanitizeName(ap.Period)}, "/")
+		base := sanitizeName(entry.FormCode + " - " + entry.Title)
+		name := base
+		for i := 2; used[strings.ToLower(dir+"/"+name)]; i++ {
+			name = fmt.Sprintf("%s (%d)", base, i)
+		}
+		used[strings.ToLower(dir+"/"+name)] = true
+		it.PDFPath, it.XLSXPath = dir+"/"+name+".pdf", dir+"/"+name+".xlsx"
+		b.Items = append(b.Items, it)
+		if len(b.Items) > maxBundleItems {
+			return errf(http.StatusUnprocessableEntity, "too_many_items", "the request resolves to more than %d items; narrow it", maxBundleItems)
+		}
+	}
+	b.Total = len(b.Items)
+	if b.Total == 0 {
+		return &apiError{Status: http.StatusUnprocessableEntity, Code: "no_applicable_formats",
+			Msg: "no format is applicable to this request; nothing to prepare", Extra: map[string]any{"not_rendered": b.Skipped}}
+	}
+	if err := s.repo.PutBundle(b); err != nil {
+		return repoErr(err)
+	}
+	s.jobs.enqueue(b)
+	writeJSON(w, http.StatusAccepted, map[string]any{"id": b.ID, "status": b.Status, "total": b.Total, "not_rendered": len(b.Skipped)})
+	return nil
+}
+
+// recoverInterruptedBundles marks jobs left queued/running by a restart.
+func (s *Server) recoverInterruptedBundles() error {
+	bs, err := s.repo.ListBundlesByStatus("queued", "running")
+	if err != nil {
+		return err
+	}
+	for _, b := range bs {
+		now := s.now()
+		b.Status, b.Error, b.FinishedAt = "failed", "interrupted by a server restart; create the bundle again", &now
+		for i := range b.Items {
+			if b.Items[i].Status == "queued" || b.Items[i].Status == "running" {
+				b.Items[i].Status, b.Items[i].Error = "failed", "interrupted"
+			}
+		}
+		if err := s.repo.PutBundle(b); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (s *Server) finishBundle(b Bundle) {
+	zipBytes, zerr := s.assembleZip(b)
+	var sha string
+	var err error
+	if zerr == nil {
+		sha, err = s.arts.Put("bundles/"+b.ID+".zip", zipBytes)
+		zerr = err
+	}
+	_, err = s.jobs.update(b.OrgID, b.ID, func(x *Bundle) {
+		now := s.now()
+		x.FinishedAt = &now
+		switch {
+		case zerr != nil:
+			x.Status, x.Error = "failed", "bundle archive could not be assembled: "+truncate(zerr.Error(), 300)
+		case x.Failed == 0:
+			x.Status = "done"
+		case x.Done == 0:
+			x.Status = "failed"
+		default:
+			x.Status = "partial"
+		}
+		if zerr == nil {
+			x.ZipSHA256, x.ZipSize = sha, int64(len(zipBytes))
+		}
+	})
+	if err != nil {
+		log.Printf("platform: bundle %s: %v", b.ID, err)
+	}
+}
+
+func csvSafe(v string) string {
+	if v != "" && strings.ContainsRune("=+-@\t\r", rune(v[0])) {
+		return "'" + v
+	}
+	return v
+}
+
+func (s *Server) assembleZip(b Bundle) ([]byte, error) {
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	mod := s.now()
+	add := func(name string, data []byte) error {
+		w, err := zw.CreateHeader(&zip.FileHeader{Name: name, Method: zip.Deflate, Modified: mod})
+		if err != nil {
+			return err
+		}
+		_, err = w.Write(data)
+		return err
+	}
+	// rendered files
+	for _, it := range b.Items {
+		if it.Status != "done" {
+			continue
+		}
+		pdf, err := s.arts.Get(itemArtifact(b.ID, it.N, "pdf"))
+		if err != nil {
+			return nil, err
+		}
+		if sha256Hex(pdf) != it.PDFSHA256 {
+			return nil, fmt.Errorf("item %d PDF hash mismatch", it.N)
+		}
+		if err := add(it.PDFPath, pdf); err != nil {
+			return nil, err
+		}
+		if it.XLSXSHA256 != "" {
+			x, err := s.arts.Get(itemArtifact(b.ID, it.N, "xlsx"))
+			if err != nil {
+				return nil, err
+			}
+			if err := add(it.XLSXPath, x); err != nil {
+				return nil, err
+			}
+		}
+	}
+	// index.csv
+	var ic bytes.Buffer
+	cw := csv.NewWriter(&ic)
+	_ = cw.Write([]string{"n", "status", "location", "act_code", "period", "regime", "form_code", "title", "format_id", "pages", "missing_count", "pdf_path", "xlsx_path", "pdf_sha256", "xlsx_sha256", "error"})
+	for _, it := range b.Items {
+		pdfPath, xlsxPath := it.PDFPath, it.XLSXPath
+		if it.Status != "done" {
+			pdfPath, xlsxPath = "", ""
+		} else if it.XLSXSHA256 == "" {
+			xlsxPath = ""
+		}
+		row := []string{strconv.Itoa(it.N), it.Status, it.LocationName, it.ActCode, it.Period, it.Regime, it.FormCode, it.Title, it.FormatID,
+			strconv.Itoa(it.Pages), strconv.Itoa(it.MissingCount), pdfPath, xlsxPath, it.PDFSHA256, it.XLSXSHA256, it.Error}
+		for i := range row {
+			row[i] = csvSafe(row[i])
+		}
+		_ = cw.Write(row)
+	}
+	cw.Flush()
+	if err := add("index.csv", ic.Bytes()); err != nil {
+		return nil, err
+	}
+	// validation summary (free tier: mandatory checks, always available)
+	if vs, ok := s.validationSummary(b); ok {
+		if err := add("validation-summary.json", vs); err != nil {
+			return nil, err
+		}
+	}
+	if err := add("README.txt", []byte(s.bundleReadme(b))); err != nil {
+		return nil, err
+	}
+	if err := zw.Close(); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
+}
+
+func (s *Server) validationSummary(b Bundle) ([]byte, bool) {
+	ds, locs, e := s.scope(b.OrgID, b.Request.DatasetID, b.Request.LocationIDs, b.Request.Zones)
+	if e != nil {
+		return nil, false
+	}
+	periods := []string{}
+	for _, p := range periodsBetween(b.Request.PeriodFrom, b.Request.PeriodTo) {
+		if contains(ds.Periods, p) {
+			periods = append(periods, p)
+		}
+	}
+	sub := filterDataset(ds, locs, periods)
+	rep, err := safeCall(func() workforce.ValidationReport {
+		return s.comp.Validate(sub, locs, periods, workforce.TierFree)
+	})
+	if err != nil {
+		return nil, false
+	}
+	out, err := json.MarshalIndent(map[string]any{"tier": "free", "note": "Mandatory (free) checks for the bundle scope at the time it was prepared.", "report": rep}, "", "  ")
+	return out, err == nil
+}
+
+func (s *Server) bundleReadme(b Bundle) string {
+	var sb strings.Builder
+	p := func(format string, a ...any) { fmt.Fprintf(&sb, format+"\n", a...) }
+	org, _ := s.repo.Org(b.OrgID)
+	_, ents, _ := s.effectiveTier(b.OrgID)
+	p("RECORDS BUNDLE — %s", bundleStatusText)
+	p("==================================================================")
+	if len(ents) == 0 {
+		p("TEST MODE / TRIAL: prepared without a paid entitlement (trial allowance).")
+	} else {
+		p("Entitlement: %s tier obtained through TEST-MODE checkout (no real payment was taken).", ents[len(ents)-1].Tier)
+	}
+	p("")
+	p("Organisation: %s", org.Name)
+	p("Bundle id:    %s", b.ID)
+	p("Prepared at:  %s", s.now().Format(time.RFC3339))
+	p("Dataset:      %s", b.Request.DatasetID)
+	p("Period:       %s to %s", b.Request.PeriodFrom, b.Request.PeriodTo)
+	scope := "all locations"
+	if len(b.Request.LocationIDs) > 0 || len(b.Request.Zones) > 0 {
+		scope = fmt.Sprintf("locations %v zones %v", b.Request.LocationIDs, b.Request.Zones)
+	}
+	p("Scope:        %s; acts %v; inspection %q; formats %v", scope, b.Request.ActCodes, b.Request.Inspection, b.Request.FormatIDs)
+	p("")
+	p("Regime per wage period (substantive calculations):")
+	for _, per := range periodsBetween(b.Request.PeriodFrom, b.Request.PeriodTo) {
+		p("  %s  %s", per, s.comp.Regime(per))
+	}
+	p("")
+	p("Items: %d total, %d prepared, %d failed", b.Total, b.Done, b.Failed)
+	for _, it := range b.Items {
+		line := fmt.Sprintf("  [%d] %s — %s %s — %s — %s", it.N, it.LocationName, strings.ToUpper(it.ActCode), it.FormCode, it.Period, it.Status)
+		if it.Status == "done" {
+			line += fmt.Sprintf(" (%d page(s), %d missing fact(s)) %s", it.Pages, it.MissingCount, it.PDFPath)
+		} else if it.Error != "" {
+			line += " — error: " + it.Error
+		}
+		p("%s", line)
+	}
+	p("")
+	p("Missing-fact summary (blank cells in the outputs; supply these facts to complete them):")
+	agg := map[string]int{}
+	for _, it := range b.Items {
+		for k, v := range it.MissingByBinding {
+			agg[k] += v
+		}
+	}
+	if len(agg) == 0 {
+		p("  none reported")
+	}
+	keys := sortedKeys(agg)
+	sort.SliceStable(keys, func(i, j int) bool { return agg[keys[i]] > agg[keys[j]] })
+	for _, k := range keys {
+		p("  %-40s %d", k, agg[k])
+	}
+	p("")
+	p("Not rendered (with reasons):")
+	if len(b.Skipped) == 0 {
+		p("  none")
+	}
+	for _, sk := range b.Skipped {
+		p("  %s @ %s %s — %s: %s", sk.FormatID, s.locationLabel(b.OrgID, sk.LocationID), sk.Period, sk.State, sk.Reason)
+	}
+	p("")
+	p("Limitations:")
+	p("  * Outputs are prepared from the client's data as supplied; they are not legally certified and are not filed with any authority.")
+	p("  * Blank cells are facts that were not supplied; they were never assumed or defaulted.")
+	p("  * Format selection follows the catalogue and the applicability rules at preparation time; verify against the current notified forms.")
+	p("  * Pre-code state forms remain in use where a state has not notified final Labour Code rules; see the reasons above.")
+	p("  * validation-summary.json lists the mandatory (free) checks for this scope; higher-tier checks are not included.")
+	p("  * index.csv lists every item with SHA-256 hashes of the files in this archive.")
+	return sb.String()
+}
+
+func (s *Server) locationLabel(orgID, id string) string {
+	if l, err := s.repo.Location(orgID, id); err == nil {
+		return l.Name
+	}
+	return id
+}
+
+// ---------- read / download ----------
+
+func bundleView(b Bundle) map[string]any {
+	return map[string]any{"id": b.ID, "status": b.Status, "done": b.Done, "failed": b.Failed, "total": b.Total, "items": b.Items,
+		"not_rendered": b.Skipped, "request": b.Request, "created_at": b.CreatedAt, "finished_at": b.FinishedAt,
+		"zip_sha256": b.ZipSHA256, "zip_size": b.ZipSize, "downloaded": b.Downloaded, "error": b.Error}
+}
+
+func (s *Server) handleListBundles(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	bs, err := s.repo.ListBundles(a.Org.ID)
+	if err != nil {
+		return repoErr(err)
+	}
+	out := []map[string]any{}
+	for _, b := range bs {
+		v := bundleView(b)
+		delete(v, "items")
+		delete(v, "not_rendered")
+		out = append(out, v)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"bundles": out})
+	return nil
+}
+
+func (s *Server) handleGetBundle(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+	b, err := s.repo.Bundle(a.Org.ID, p["id"])
+	if err != nil {
+		return repoErr(err)
+	}
+	writeJSON(w, http.StatusOK, bundleView(b))
+	return nil
+}
+
+func (s *Server) handleBundleItemPDF(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+	b, err := s.repo.Bundle(a.Org.ID, p["id"])
+	if err != nil {
+		return repoErr(err)
+	}
+	f := p["file"]
+	if !strings.HasSuffix(f, ".pdf") {
+		return errNotFoundAPI
+	}
+	n, err := strconv.Atoi(strings.TrimSuffix(f, ".pdf"))
+	if err != nil || n < 1 || n > len(b.Items) {
+		return errNotFoundAPI
+	}
+	it := b.Items[n-1]
+	if it.Status != "done" {
+		return errf(http.StatusConflict, "item_not_ready", "item %d is %s", n, it.Status)
+	}
+	pdf, err := s.arts.Get(itemArtifact(b.ID, n, "pdf"))
+	if err != nil {
+		return repoErr(err)
+	}
+	w.Header().Set("Content-Type", "application/pdf")
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`inline; filename="item-%d.pdf"`, n))
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(pdf)
+	return nil
+}
+
+func (s *Server) handleDownloadBundle(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+	b, err := s.repo.Bundle(a.Org.ID, p["id"])
+	if err != nil {
+		return repoErr(err)
+	}
+	if b.ZipSHA256 == "" || (b.Status != "done" && b.Status != "partial") {
+		return errf(http.StatusConflict, "bundle_not_ready", "bundle is %s; download is available when it is done or partial", b.Status)
+	}
+	data, err := s.arts.Get("bundles/" + b.ID + ".zip")
+	if err != nil {
+		return repoErr(err)
+	}
+	if sha256Hex(data) != b.ZipSHA256 {
+		return errf(http.StatusInternalServerError, "integrity", "stored bundle failed its integrity check")
+	}
+	if e := s.chargeDownload(a.Org.ID, b.ID); e != nil {
+		return e
+	}
+	if !b.Downloaded {
+		_, _ = s.jobs.update(a.Org.ID, b.ID, func(x *Bundle) { x.Downloaded = true })
+	}
+	w.Header().Set("Content-Type", "application/zip")
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="records-bundle-%s.zip"`, b.ID))
+	w.Header().Set("X-Content-SHA256", b.ZipSHA256)
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(data)
+	return nil
+}
+
+// chargeDownload allows the download with an active entitlement, or uses one
+// trial allowance the first time a bundle is downloaded. Re-downloads of a
+// charged bundle are free.
+func (s *Server) chargeDownload(orgID, bundleID string) *apiError {
+	s.chargeMu.Lock()
+	defer s.chargeMu.Unlock()
+	_, ents, err := s.effectiveTier(orgID)
+	if err != nil {
+		return repoErr(err)
+	}
+	if len(ents) > 0 {
+		return nil
+	}
+	var denied bool
+	err = s.repo.UpdateSubscription(orgID, func(sub *Subscription) error {
+		if contains(sub.ChargedBundles, bundleID) {
+			return errNoChange
+		}
+		if sub.BundlesUsed >= sub.BundleLimit {
+			denied = true
+			return errNoChange
+		}
+		sub.BundlesUsed++
+		sub.ChargedBundles = append(sub.ChargedBundles, bundleID)
+		return nil
+	})
+	if err != nil && !errors.Is(err, errNoChange) {
+		return repoErr(err)
+	}
+	if denied {
+		return &apiError{Status: http.StatusPaymentRequired, Code: "trial_limit_reached",
+			Msg:   "the trial allowance of bundle downloads is used up; a Basic (or higher) entitlement is required",
+			Extra: map[string]any{"required_tier": workforce.TierBasic}}
+	}
+	return nil
+}
+
+var errNoChange = errors.New("no change")

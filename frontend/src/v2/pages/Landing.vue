@@ -114,6 +114,8 @@ const tiers = [
 
 <style>
 .r-hero{background:linear-gradient(180deg,#fff 0%,var(--r-surface) 100%);border-bottom:1px solid var(--r-rule);padding:56px 0 64px}
+.r-hero-grid>*{min-width:0}
+.r-landing .r-section{margin-top:64px}
 .r-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:center}
 .r-hero h1{font-size:clamp(30px,4vw,44px);line-height:1.12;margin-bottom:18px}
 .r-hero-sub{font-size:18px;color:var(--r-text-2);max-width:560px}

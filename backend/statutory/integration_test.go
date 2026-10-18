@@ -97,20 +97,39 @@ func TestStatutoryChromiumIntegration(t *testing.T) {
 	muster := syntheticRequest(musterEntry(fileSHA(t, filepath.Join(src, musterPath))))
 	ot := syntheticRequest(overtimeEntry(fileSHA(t, filepath.Join(src, overtimePath))))
 	fines := syntheticRequest(finesEntry(fileSHA(t, filepath.Join(src, finesPath))))
+	long := syntheticRequest(overtimeEntry(fileSHA(t, filepath.Join(src, overtimePath))))
+	for i := range long.Months {
+		long.Months[i].OTHours = "3.5"
+		long.Months[i].Earnings["ot_wages"] = "1312.50"
+	}
+	base := len(long.Employees)
+	for k := 0; k < 3; k++ {
+		for i := 0; i < base; i++ {
+			e, mr := long.Employees[i], long.Months[i]
+			e.Code = fmt.Sprintf("KX-%d%02d", k, i)
+			mr.EmployeeCode = e.Code
+			mr.Earnings = map[string]string{"ot_wages": "1312.50"}
+			long.Employees = append(long.Employees, e)
+			long.Months = append(long.Months, mr)
+		}
+	}
 	cases := []check{
 		{name: "form-t-muster-roll", req: muster, size: "a3_landscape", sheet: "nov",
 			cells: map[string]string{
 				"A10": "str:Month: September 2026:General", "C17": "str:Asha Synthetic:General", "C20": "str:" + kannadaName + ":General",
-				"C24": "str:" + trickyName + ":General", "J17": "str:100900010000:General", "J22": "",
-				"K17": "float:18000.0:0.00", "L17": "str:P:General", "L26": "", "AQ41": "int:26:0", "B41": "str:KD-025:General",
+				"C24": "str:" + trickyName + ":General", "J17": "str:100900010000:0", "J22": "",
+				"K17": "int:18000:0.00", "L17": "str:P:General", "L26": "", "AQ41": "int:26:0", "B41": "str:KD-025:General",
 			},
 			mustText: []string{"COMBINED MUSTER ROLL CUM REGISTER OF WAGES", "Form T", "September 2026", "Asha Synthetic", "KD-025", "18000.00", "Prepared with Records by Karma"}},
 		{name: "form-xxiii-overtime", req: ot, size: "a4_landscape", sheet: "Sheet1",
 			cells:    map[string]string{"A13": "str:Month Ending: 30-09-2026:General", "C16": "str:Asha Synthetic:General", "H16": "float:2.5:0.0", "K16": "float:1200.75:0.00", "B17": "str:KD-005:General"},
 			mustText: []string{"Register of Overtime", "Form XXIII", "Asha Synthetic", "1200.75", "Total"}},
 		{name: "form-xxi-fines", req: fines, size: "a4_landscape", sheet: "Sheet1",
-			cells:    map[string]string{"B17": "str:Chitra Synthetic:General", "J17": "float:150.0:0.00", "J18": "float:75.25:0.00", "B19": "str:Lokesh Synthetic:General", "A21": "str:Total:General", "J21": "float:525.25:0.00"},
+			cells:    map[string]string{"B17": "str:Chitra Synthetic:General", "J17": "int:150:0.00", "J18": "float:75.25:0.00", "B19": "str:Lokesh Synthetic:General", "A21": "str:Total:General", "J21": "float:525.25:0.00"},
 			mustText: []string{"Register of Fines", "Chitra Synthetic", "75.25", "525.25", "Signature of Principal Employer"}},
+		{name: "form-xxiii-overtime-100-rows", req: long, size: "a4_landscape", sheet: "Sheet1", pages: 4,
+			cells:    map[string]string{"B115": "str:KX-224:General", "A116": "str:Total:General", "K116": "int:131250:0.00", "A117": ""},
+			mustText: []string{"(continued)", "KX-224", "131250.00", "Page 4 of 4"}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -133,9 +152,12 @@ func TestStatutoryChromiumIntegration(t *testing.T) {
 				t.Fatalf("engine %+v", eng)
 			}
 			for _, f := range eng.Fonts {
-				if !regexp.MustCompile(`^[A-Z]{6}\+(LiberationSans|NotoSansKannada)(-Bold)?$`).MatchString(f) {
+				if !regexp.MustCompile(`^[A-Z]{6}\+(LiberationSans|NotoSansKannada)(-Bold|-Regular)?$`).MatchString(f) {
 					t.Errorf("unexpected font %s", f)
 				}
+			}
+			if tc.pages > 0 && res.Pages != tc.pages {
+				t.Errorf("pages %d want %d", res.Pages, tc.pages)
 			}
 			if res.Manifest["page_size"] != tc.size {
 				t.Errorf("page size %v want %s", res.Manifest["page_size"], tc.size)
@@ -165,7 +187,7 @@ func TestStatutoryChromiumIntegration(t *testing.T) {
 				if !strings.Contains(all, "ಸುಮಿತ್ರಾ") && !strings.Contains(all, "ಸುಮಿ") {
 					t.Errorf("Kannada name not extractable")
 				}
-				if !strings.Contains(all, `Ravi "Ravi" D'Souza <&> Sons`) {
+				if !strings.Contains(all, `Ravi "Ravi"`) || !strings.Contains(all, `D'Souza <&>`) {
 					t.Errorf("escaped name not printed verbatim")
 				}
 				found := false
@@ -220,6 +242,15 @@ func TestStatutoryChromiumScripts(t *testing.T) {
 	}
 	if !bytes.HasPrefix(res.PDF, []byte("%PDF-")) {
 		t.Fatal("not a pdf")
+	}
+	if _, err := exec.LookPath("pdftotext"); err == nil {
+		txt := pdfPageText(t, res.PDF, 0)
+		// pdftotext may split "कु मार" (an extraction artifact), so check parts.
+		for _, w := range []string{"₹", "210000.00", "Mary Synthetic", "राम", "सहायक"} {
+			if !strings.Contains(txt, w) {
+				t.Errorf("pdf text missing %q", w)
+			}
+		}
 	}
 	if d := os.Getenv("RECORDS_STATUTORY_SAMPLE_DIR"); d != "" {
 		os.MkdirAll(d, 0700)

@@ -190,7 +190,8 @@ const blocking = computed(() => findings.value.filter(f => f.blocking).length);
 .r-sev-group{margin-top:18px}
 .r-sev-group>h3{display:flex;align-items:center;gap:10px}
 .r-check-group{margin-bottom:12px;overflow:hidden}
-.r-check-group>summary{list-style:none;cursor:pointer}
+.r-check-group>summary{list-style:none;cursor:pointer;justify-content:flex-start}
+.r-check-group>summary>.r-badge{margin-left:auto}
 .r-check-group>summary::-webkit-details-marker{display:none}
 .r-check-group>summary::before{content:"▸";margin-right:6px;color:var(--r-text-3)}
 .r-check-group[open]>summary::before{content:"▾"}

@@ -64,7 +64,7 @@ const actions = computed(() => {
       </section>
       <section class="r-card" aria-labelledby="d-b">
         <h2 id="d-b" class="r-card-title">Bundles</h2>
-        <div class="r-stat"><strong>{{ num(bundles.length) }}</strong><span><template v-for="(n, s) in bundleCounts" :key="s">{{ n }} {{ BUNDLE_STATUS[s]?.label.toLowerCase() || s }} · </template><template v-if="!bundles.length">None generated yet</template></span></div>
+        <div class="r-stat"><strong>{{ num(bundles.length) }}</strong><span>{{ bundles.length ? Object.entries(bundleCounts).map(([s, n]) => n + ' ' + (BUNDLE_STATUS[s]?.label.toLowerCase() || s)).join(' · ') : 'None generated yet' }}</span></div>
         <RLink to="/app/bundles" class="r-card-link">All bundles</RLink>
       </section>
       <section class="r-card" aria-labelledby="d-plan">

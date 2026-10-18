@@ -65,9 +65,9 @@ var demoLocations = []workforce.Location{
 
 type demoEmp struct {
 	code, name, fs, gender, dob, doj, dol, desig, dept, skill, nature, via string
-	loc                                                                   int
-	basic, da, hra, conv, special                                         int64 // full monthly rupees
-	noUAN                                                                 bool
+	loc                                                                    int
+	basic, da, hra, conv, special                                          int64 // full monthly rupees
+	noUAN                                                                  bool
 }
 
 var demoEmps = []demoEmp{

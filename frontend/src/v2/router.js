@@ -35,7 +35,7 @@ export function matchPath(pathname) {
         try { params[pp[i].slice(1)] = decodeURIComponent(parts[i]); } catch { ok = false; break; }
       } else if (pp[i] !== parts[i]) { ok = false; break; }
     }
-    if (ok) return {name, params, auth, path};
+    if (ok) return {name, params, auth, path, unknown: false};
   }
   return {name: 'landing', params: {}, auth: false, path: '/', unknown: true};
 }
@@ -53,7 +53,7 @@ export function navigate(to, {replace = false} = {}) {
   if (typeof to !== 'string' || !to.startsWith('/') || to.startsWith('//')) return;
   if (replace) window.history.replaceState(null, '', to); else window.history.pushState(null, '', to);
   sync();
-  if (!replace && typeof window.scrollTo === 'function') { try { window.scrollTo(0, 0); } catch { /* jsdom */ } }
+  if (!replace && !/jsdom/i.test(navigator.userAgent || '')) { try { window.scrollTo(0, 0); } catch { /* ignore */ } }
 }
 
 /** Only same-app paths are accepted as a post-login destination. */
