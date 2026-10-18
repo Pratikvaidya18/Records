@@ -73,7 +73,10 @@ const diag = computed(() => `records-v2 · ${route.path} · ${new Date().toISOSt
 </template>
 
 <style>
+.r-pub-main .r-help{max-width:1200px;margin:0 auto;padding:44px var(--r-gutter) 0}
+@media (min-width:768px){.r-pub-main .r-help{padding:44px 40px 0}}
 .r-help-steps{padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.r-help-steps li::marker{color:var(--r-orange-ink);font-weight:700}
 .r-diag{background:var(--r-surface);border:1px solid var(--r-rule);border-radius:var(--r-radius-sm);padding:8px 10px;user-select:all;overflow-wrap:anywhere}
 .r-inline{flex-direction:row;align-items:center;gap:8px}
 </style>

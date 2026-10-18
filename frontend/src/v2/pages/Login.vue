@@ -1,6 +1,7 @@
 <script setup>
 import {reactive, ref} from 'vue';
 import RLink from '../components/RLink.vue';
+import AuthAside from '../components/AuthAside.vue';
 import {login} from '../api.js';
 import {navigate, route, safeNext} from '../router.js';
 import {resetStore} from '../store.js';
@@ -32,6 +33,8 @@ async function submit() {
 
 <template>
   <div class="r-pub-inner r-auth">
+   <div class="r-auth-split">
+    <AuthAside title="A single doorway into your work." :points="['Your locations, data and runs in one workspace', 'Checks and missing facts visible before you prepare', 'Every register traced back to the data it came from']" />
     <div class="r-auth-card narrow r-card r-raised">
       <p class="r-eyebrow">Sign in</p>
       <h1>Welcome back</h1>
@@ -49,5 +52,6 @@ async function submit() {
         <p class="r-xs r-muted">Password reset is not available yet; contact your Records administrator.</p>
       </form>
     </div>
+   </div>
   </div>
 </template>

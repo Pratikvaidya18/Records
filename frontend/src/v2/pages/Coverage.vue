@@ -85,17 +85,17 @@ const maxState = computed(() => Math.max(1, ...states.value.map(([, n]) => n)));
         </div>
       </section>
     </div>
-    <p class="r-small r-muted r-section">States not listed have no state-specific format in the library yet; central forms are listed as “Central”. Sign up to preview any blank format rendered in the Karma style.</p>
+    <p class="r-small r-muted r-section">States not listed have no state-specific format in the library yet; central forms are listed as “Central”. Sign up to preview any blank format rendered in its printed register layout.</p>
   </div>
 </template>
 
 <style>
-.r-cov{padding-top:40px}
+.r-cov{padding-top:44px}
 .r-cov-head p{max-width:720px}
 .r-filters{display:grid;grid-template-columns:2fr 1.4fr 1fr 1.4fr;gap:16px;align-items:end;margin-bottom:16px}
 .r-filters p{margin:0 0 10px}
 @media (max-width:900px){.r-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.r-filters{grid-template-columns:minmax(0,1fr)}}
 .r-bar-col{width:32%}
-.r-bar{display:block;height:8px;border-radius:4px;background:var(--r-orange);opacity:.75;min-width:2px;margin-top:6px}
+.r-bar{display:block;height:8px;border-radius:999px;background:linear-gradient(90deg,#E9B5A6,var(--r-orange));min-width:4px;margin-top:7px}
 </style>
