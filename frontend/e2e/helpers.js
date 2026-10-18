@@ -32,7 +32,7 @@ export async function caption(page, text, hold = Number(process.env.RECORDS_E2E_
     el.innerHTML = ''
     const tag = document.createElement('div')
     tag.style.cssText = 'font:500 12px/1.3 system-ui,sans-serif;opacity:.75;margin-bottom:2px'
-    tag.textContent = `Records by Karma · build ${b} · synthetic demo data`
+    tag.textContent = `Records · ComplyMgmt.ai · build ${b} · synthetic demo data`
     el.append(tag, document.createTextNode(t))
   }, [text, build]).catch(() => {})
   await page.waitForTimeout(hold)

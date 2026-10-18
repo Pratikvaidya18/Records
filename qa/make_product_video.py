@@ -83,7 +83,7 @@ def dur(p):
 stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
 parts, chapters, t0 = [], [], 0.0
 title = os.path.join(out, 'p000-title.mp4')
-card(title, 6, ['Records by Karma — product walkthrough', f'Build {build}   |   recorded {stamp}',
+card(title, 6, ['ComplyMgmt.ai Records — product walkthrough', f'Build {build}   |   recorded {stamp}',
                 'Synthetic demo company. Outputs are not legally certified.',
                 'Real UI, API, compliance engine and renderer. Payment is TEST MODE.'])
 parts.append(title)
@@ -116,7 +116,7 @@ joined = os.path.join(out, 'joined.mp4')
 run('ffmpeg', '-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', joined)
 total = dur(joined)
 chapters.sort()
-meta = [';FFMETADATA1', 'title=Records by Karma — product walkthrough (build %s)' % build]
+meta = [';FFMETADATA1', 'title=ComplyMgmt.ai Records — product walkthrough (build %s)' % build]
 md = ['# Video chapters — build %s, recorded %s' % (build, stamp), '', '| Time | Chapter |', '|---|---|']
 for k, (s, text) in enumerate(chapters):
     e = chapters[k + 1][0] if k + 1 < len(chapters) else total

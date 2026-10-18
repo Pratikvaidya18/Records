@@ -28,7 +28,7 @@ test('PR-01 discover: landing, coverage and pricing', async ({ page }) => {
   startClock(page)
   await page.goto('/records')
   await expect(page.getByText('formats in library')).toBeVisible()
-  await caption(page, 'Records by Karma: statutory registers and returns prepared from the payroll data a company already has', 2600)
+  await caption(page, 'ComplyMgmt.ai Records: statutory registers and returns prepared from the payroll data a company already has', 2600)
   await shot(page, '01-landing')
   await center(page.getByText('formats in library'))
   await caption(page, 'Live counts from the format library: owner-supplied register formats across Acts and states (a library count, not a coverage claim)', 2600)
@@ -168,9 +168,9 @@ test('PR-05 bundles: labour inspection for one location, PF pack across periods,
   {
     const pdfUrl = new URL(pdfLink, page.url()).toString()
     await page.goto('about:blank')
-    await page.goto(pdfUrl)
+    await page.goto(pdfUrl + '#zoom=125')
     await page.waitForTimeout(2500)
-    await caption(page, 'The generated register itself: the printed statutory layout, warm header band and Karma watermark, filled from the data', 3200)
+    await caption(page, 'The generated register itself: the printed statutory layout with the Karma K watermark used on prints, filled from the data', 3200)
     await shot(page, '18-register-pdf')
   }
 
