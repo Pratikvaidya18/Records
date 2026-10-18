@@ -179,6 +179,33 @@ func (s *Server) handleParameters(w http.ResponseWriter, r *http.Request, _ para
 	return nil
 }
 
+// scopeFor is scope for a caller: a location-scoped caller may only name
+// its own locations, an empty selection means its own locations, and the
+// dataset is cut down to them.
+func (s *Server) scopeFor(a *authCtx, datasetID string, locationIDs, zones []string) (workforce.Dataset, []workforce.Location, *apiError) {
+	if !a.scoped() {
+		return s.scope(a.Org.ID, datasetID, locationIDs, zones)
+	}
+	for _, id := range locationIDs {
+		if !a.inScope(id) {
+			return workforce.Dataset{}, nil, errOutOfScope
+		}
+	}
+	if len(locationIDs) == 0 {
+		locationIDs = a.LocationIDs
+	}
+	ds, locs, e := s.scope(a.Org.ID, datasetID, locationIDs, zones)
+	if e != nil {
+		if e == errNotFoundAPI && datasetID != "" {
+			if _, err := s.repo.Dataset(a.Org.ID, datasetID); err == nil {
+				return ds, nil, errOutOfScope // own location ids no longer exist
+			}
+		}
+		return ds, nil, e
+	}
+	return filterDataset(ds, locs, nil), locs, nil
+}
+
 // scope resolves a dataset and the org's locations, optionally filtered.
 func (s *Server) scope(orgID, datasetID string, locationIDs, zones []string) (workforce.Dataset, []workforce.Location, *apiError) {
 	if datasetID == "" {
@@ -285,7 +312,7 @@ func (s *Server) handleValidations(w http.ResponseWriter, r *http.Request, _ par
 			return errf(http.StatusBadRequest, "invalid_period", "periods must be YYYY-MM")
 		}
 	}
-	ds, locs, e := s.scope(a.Org.ID, req.DatasetID, req.LocationIDs, nil)
+	ds, locs, e := s.scopeFor(a, req.DatasetID, req.LocationIDs, nil)
 	if e != nil {
 		return e
 	}
@@ -316,7 +343,7 @@ func (s *Server) handleRestructure(w http.ResponseWriter, r *http.Request, _ par
 	if !validPeriod(req.Period) {
 		return errf(http.StatusBadRequest, "invalid_period", "period must be YYYY-MM")
 	}
-	ds, _, e := s.scope(a.Org.ID, req.DatasetID, nil, nil)
+	ds, _, e := s.scopeFor(a, req.DatasetID, nil, nil)
 	if e != nil {
 		return e
 	}
@@ -333,7 +360,7 @@ func (s *Server) handleRestructure(w http.ResponseWriter, r *http.Request, _ par
 
 var inspections = []string{"", "labour", "pf", "esi", "pt", "lwf", "factory", "bocw"}
 
-func (s *Server) checkBundleRequest(orgID string, req *workforce.BundleRequest) (workforce.Dataset, []workforce.Location, *apiError) {
+func (s *Server) checkBundleRequest(a *authCtx, req *workforce.BundleRequest) (workforce.Dataset, []workforce.Location, *apiError) {
 	if !validPeriod(req.PeriodFrom) || !validPeriod(req.PeriodTo) {
 		return workforce.Dataset{}, nil, errf(http.StatusBadRequest, "invalid_period", "period_from and period_to must be YYYY-MM")
 	}
@@ -354,7 +381,11 @@ func (s *Server) checkBundleRequest(orgID string, req *workforce.BundleRequest) 
 			return workforce.Dataset{}, nil, errf(http.StatusUnprocessableEntity, "unknown_format", "unknown format_id %q", id)
 		}
 	}
-	return s.scope(orgID, req.DatasetID, req.LocationIDs, req.Zones)
+	if a.scoped() && len(req.LocationIDs) == 0 {
+		// Stored with the bundle, so the worker renders the same scope.
+		req.LocationIDs = append([]string{}, a.LocationIDs...)
+	}
+	return s.scopeFor(a, req.DatasetID, req.LocationIDs, req.Zones)
 }
 
 func (s *Server) resolve(locs []workforce.Location, req workforce.BundleRequest) ([]workforce.Applicability, *apiError) {
@@ -381,7 +412,7 @@ func (s *Server) handleApplicability(w http.ResponseWriter, r *http.Request, _ p
 	if e := decodeJSON(r, &req); e != nil {
 		return e
 	}
-	_, locs, e := s.checkBundleRequest(a.Org.ID, &req)
+	_, locs, e := s.checkBundleRequest(a, &req)
 	if e != nil {
 		return e
 	}

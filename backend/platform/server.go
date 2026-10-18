@@ -40,6 +40,7 @@ type Server struct {
 	checkoutMu sync.Mutex // serialises idempotency-key handling
 	chargeMu   sync.Mutex // serialises trial download charging
 	bundleMu   sync.Mutex // serialises the per-org active-bundle cap
+	membersMu  sync.Mutex // serialises member changes (last-admin rule)
 	previewSem chan struct{}
 	dummyHash  string
 }

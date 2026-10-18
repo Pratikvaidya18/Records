@@ -54,6 +54,11 @@ func (s *Server) handleListDatasets(w http.ResponseWriter, r *http.Request, _ pa
 	}
 	out := []datasetSummary{}
 	for _, d := range list {
+		if a.scoped() {
+			if d = s.scopedDataset(a, d); len(d.Months) == 0 && len(d.Employees) == 0 {
+				continue
+			}
+		}
 		out = append(out, summarise(d))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"datasets": out})
@@ -64,6 +69,11 @@ func (s *Server) handleGetDataset(w http.ResponseWriter, r *http.Request, p para
 	d, err := s.repo.Dataset(a.Org.ID, p["id"])
 	if err != nil {
 		return repoErr(err)
+	}
+	if a.scoped() {
+		if d = s.scopedDataset(a, d); len(d.Months) == 0 && len(d.Employees) == 0 {
+			return errNotFoundAPI
+		}
 	}
 	writeJSON(w, http.StatusOK, d)
 	return nil
@@ -83,6 +93,9 @@ func (s *Server) handleSampleDataset(w http.ResponseWriter, r *http.Request, _ p
 	}
 	if req.Template != "demo" {
 		return errf(http.StatusUnprocessableEntity, "unknown_template", "unknown sample template %q (available: demo)", req.Template)
+	}
+	if a.scoped() {
+		return errOutOfScope // the demo company spans every demo location
 	}
 	locIDs, err := s.ensureLocations(a.Org.ID, demoLocations)
 	if err != nil {
@@ -172,6 +185,23 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 	if len(errs) > 0 {
 		return uploadFail(errs)
 	}
+	if a.scoped() {
+		// A location user can neither create locations nor load records
+		// for locations outside its access.
+		if len(pu.newLocs) > 0 {
+			return errOutOfScope
+		}
+		for _, e := range pu.employees {
+			if e.LocationID != "" && !a.inScope(e.LocationID) {
+				return errOutOfScope
+			}
+		}
+		for _, m := range pu.months {
+			if !a.inScope(m.LocationID) {
+				return errOutOfScope
+			}
+		}
+	}
 	// create new locations, then resolve placeholder ids
 	ids := map[string]string{}
 	for i, l := range pu.newLocs {
@@ -215,3 +245,12 @@ func uploadFail(errs []uploadError) *apiError {
 }
 
 func itoa(i int) string { return strconv.Itoa(i) }
+
+// scopedDataset cuts a dataset down to the caller's locations.
+func (s *Server) scopedDataset(a *authCtx, d workforce.Dataset) workforce.Dataset {
+	var locs []workforce.Location
+	for _, id := range a.LocationIDs {
+		locs = append(locs, workforce.Location{ID: id})
+	}
+	return filterDataset(d, locs, nil)
+}

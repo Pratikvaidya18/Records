@@ -381,6 +381,9 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request, _ params, _
 		return errf(http.StatusUnauthorized, "invalid_credentials", "invalid email or password")
 	}
 	s.limiter.success(emailKey)
+	now := s.now()
+	u.LastLoginAt = &now
+	_ = s.repo.PutUser(u) // best effort: a failed timestamp does not block sign-in
 	org, err := s.repo.Org(u.OrgID)
 	if err != nil {
 		return repoErr(err)

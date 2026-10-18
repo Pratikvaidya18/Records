@@ -123,9 +123,15 @@ func validationErr(errs []string) *apiError {
 }
 
 func (s *Server) handleListLocations(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	locs, err := s.repo.ListLocations(a.Org.ID)
+	all, err := s.repo.ListLocations(a.Org.ID)
 	if err != nil {
 		return repoErr(err)
+	}
+	locs := []workforce.Location{}
+	for _, l := range all {
+		if a.inScope(l.ID) {
+			locs = append(locs, l)
+		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"locations": locs, "states": indianStates, "establishment_types": establishmentTypes})
 	return nil
@@ -155,6 +161,9 @@ func (s *Server) handleGetLocation(w http.ResponseWriter, r *http.Request, p par
 	l, err := s.repo.Location(a.Org.ID, p["id"])
 	if err != nil {
 		return repoErr(err)
+	}
+	if !a.inScope(l.ID) {
+		return errNotFoundAPI
 	}
 	writeJSON(w, http.StatusOK, l)
 	return nil

@@ -53,7 +53,37 @@ func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), 
 	if err != nil {
 		return nil, nil, err
 	}
+	seed, err := seedDemo(getenv)
+	if err != nil {
+		srv.Close()
+		return nil, nil, err
+	}
+	if seed {
+		if err := srv.SeedDemo(); err != nil {
+			srv.Close()
+			return nil, nil, fmt.Errorf("seeding the synthetic demo organisation: %w", err)
+		}
+	}
 	return srv.Handler(), srv.Close, nil
+}
+
+// seedDemo decides whether the fixed synthetic demo organisation and its
+// persona accounts (public password, docs/project/PRODUCT_WALKTHROUGH.md)
+// are created at start-up. RECORDS_SEED_DEMO is "on" or "off"; when unset
+// it is on only in the synthetic-only demo, and it may never be on outside it.
+func seedDemo(getenv func(string) string) (bool, error) {
+	synthetic := getenv("RECORDS_DEVELOPMENT_MODE") == "synthetic-only"
+	switch v := getenv("RECORDS_SEED_DEMO"); v {
+	case "", "on":
+		if v == "on" && !synthetic {
+			return false, fmt.Errorf("RECORDS_SEED_DEMO=on requires RECORDS_DEVELOPMENT_MODE=synthetic-only")
+		}
+		return synthetic, nil
+	case "off":
+		return false, nil
+	default:
+		return false, fmt.Errorf("RECORDS_SEED_DEMO must be on or off, got %q", v)
+	}
 }
 
 // testModePayments decides whether the TEST MODE checkout (which grants

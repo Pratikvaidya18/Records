@@ -39,3 +39,20 @@ Every step below runs against the real stack: Vue UI → Go API → compliance e
 ## Running it yourself
 
 See `RUNBOOK.md` (development) or `deploy/` (one container: `docker compose -f deploy/compose.yaml up --build`, then open http://localhost:8080). For a synthetic demo you can also sign up and click **Load demo company**. Do not load real employee data into this build.
+
+## Demo personas (synthetic-only mode)
+
+With `RECORDS_DEVELOPMENT_MODE=synthetic-only` the API seeds one fixed synthetic organisation,
+"Karma Demo Manufacturing Pvt Ltd (SYNTHETIC)", with the demo dataset and one account per phase-1
+persona (`RECORDS_SEED_DEMO=off` disables it; it can never be on outside synthetic-only mode).
+The password is public: **`demo-password-2026`**. Never put real data in these accounts.
+
+| Email | Role | Workspace menu | Scope |
+|---|---|---|---|
+| admin.demo@records.example | company_admin (Company administrator) | company | all locations |
+| preparer.demo@records.example | preparer | company | all locations; no access, billing or location management |
+| reviewer.demo@records.example | reviewer (Independent reviewer) | review | read only + approval.decide |
+| auditor.demo@records.example | auditor (Auditor / read only) | audit | read only; cannot spend the trial allowance |
+| location.demo@records.example | location_user | company | Bengaluru HQ office only |
+
+Roles and capabilities: docs/project/CONTRACTS_ROLES.md; enforced server-side (backend/platform/roles.go).
