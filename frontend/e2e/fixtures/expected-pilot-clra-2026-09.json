@@ -1,0 +1,14 @@
+{
+  "fixture": "pilot-clra-2026-09.csv",
+  "provenance": "Hand-worked from fixture rows; self-review by implementing engineer, independent QA review pending",
+  "period": "2026-09",
+  "establishment": "SYN-SITE-BLR-01",
+  "employees": 3,
+  "rows": {
+    "E101": {"total_wages": "30000.00", "total_deductions": "2025.00", "net_paid": "27975.00", "gross_wages": "30000.00"},
+    "E102": {"total_wages": "21562.75", "total_deductions": "2473.16", "net_paid": "19089.59", "gross_wages": "21562.75"},
+    "E103": {"total_wages": "40000.00", "total_deductions": "2000.00", "net_paid": "38000.00", "gross_wages": "40000.00"}
+  },
+  "totals": {"gross_wages": "91562.75", "total_wages": "91562.75", "total_deductions": "6498.16", "net_paid": "85064.59"},
+  "missing_da_variant": {"blocks_output": true, "row": "E102", "field": "dearness_allowance"}
+}

@@ -96,5 +96,14 @@ w.properties.title='Unqualified draft register export';w.properties.description=
 w.properties.creator='Interim Registers draft renderer'
 w.save(root/'draft.xlsx')
 
-from direct_pdf import render
-render(root)
+# PDF engine selection is explicit (render.go). '--xlsx-only' is the chromium
+# path: the workbook is produced exactly as above, and direct_pdf/fitz are never
+# imported. Any other extra argument fails closed.
+if sys.argv[2:]==['--xlsx-only']:
+    import platform
+    (root/'runtime.json').write_text(json.dumps({'python':sys.version.split()[0],'python_implementation':platform.python_implementation(),'openpyxl':openpyxl.__version__,'helper_version':HELPER_VERSION,'pdf_engine':'none in helper (xlsx-only); PDF produced by Go-controlled Chromium','xlsx_sha256':hashlib.sha256((root/'draft.xlsx').read_bytes()).hexdigest()},indent=2))
+elif sys.argv[2:]:
+    raise ValueError('UNSUPPORTED_HELPER_MODE')
+else:
+    from direct_pdf import render
+    render(root)

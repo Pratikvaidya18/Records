@@ -157,6 +157,19 @@ func outputRoute(w http.ResponseWriter, r *http.Request, b *Batch, path []string
 		fail(w, 409, "Stored artifact unavailable; do not regenerate this version")
 		return
 	}
+	if path[1] == "bundle.zip" {
+		bundle, digest, e := outputBundle(b, o, artifact)
+		if e != nil {
+			fail(w, 409, "Stored artifact integrity check failed")
+			return
+		}
+		w.Header().Set("Content-Type", "application/zip")
+		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="draft-%s-v%d.zip"`, b.ID, version))
+		w.Header().Set("X-Artifact-SHA256", digest)
+		w.Header().Set("ETag", `"`+digest+`"`)
+		w.Write(bundle)
+		return
+	}
 	var raw []byte
 	var digest, format, mime string
 	switch path[1] {
@@ -262,7 +275,14 @@ func generateOutput(w http.ResponseWriter, r *http.Request, b *Batch) {
 		var blocked *render.BlockedError
 		if errors.As(e, &blocked) {
 			for _, f := range blocked.Blockers {
-				b.OutputBlockers = append(b.OutputBlockers, Finding{Code: f.Code, Field: f.Field, Row: f.Row, Message: f.Message, Severity: "error", Blocking: true, NextStep: "Supply and map the explicit required source fact, or complete scope metadata", RuleVersion: req.TemplateID})
+				finding := Finding{Code: f.Code, Field: f.Field, Row: f.Row, Message: f.Message, Severity: "error", Blocking: true, NextStep: "Supply and map the explicit required source fact, or complete scope metadata", RuleVersion: req.TemplateID}
+				// Renderer rows follow b.Canonical order (see preparationManifest).
+				if f.Row > 0 && f.Row <= len(b.Canonical) {
+					fact := b.Canonical[f.Row-1]
+					finding.EmployeeID = fact.EmployeeID
+					finding.Sources = append([]string(nil), fact.Sources...)
+				}
+				b.OutputBlockers = append(b.OutputBlockers, finding)
 			}
 			if e := save(); e != nil {
 				fail(w, 500, e.Error())

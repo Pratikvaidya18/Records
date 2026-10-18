@@ -248,6 +248,13 @@ func TestEvidenceFailedPersistencePreservesPriorIndex(t *testing.T) {
 	dir := filepath.Dir(b.indexPath)
 	os.Chmod(dir, 0500)
 	defer os.Chmod(dir, 0700)
+	// A process with CAP_DAC_OVERRIDE (e.g. root in a container) ignores the
+	// read-only directory, so the failure this test needs cannot be induced.
+	if probe, err := os.CreateTemp(dir, "probe"); err == nil {
+		probe.Close()
+		os.Remove(probe.Name())
+		t.Skip("directory permissions are not enforced for this process (privileged user); run as an unprivileged user")
+	}
 	w := evidenceRequest(b, "POST", "/api/source-evidence/"+ref.ID+"/selections?client_id=synthetic", evidenceTestSelection(ref))
 	if w.Code != 500 {
 		t.Fatalf("want failed save: %d %s", w.Code, w.Body.String())

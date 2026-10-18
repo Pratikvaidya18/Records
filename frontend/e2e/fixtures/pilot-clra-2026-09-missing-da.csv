@@ -1,0 +1,4 @@
+Emp Code,Worker Name,Establishment,Period,Employee Register Reference,Designation,Days Worked,Daily Or Piece Rate,Basic Pay,DA,Overtime Pay,Other Allowances,Benefit Value,Total Wages,Gross Pay,PF,ESI,Fines,Damage Loss Deductions,Other Deductions,Total Deductions,Net Pay,Attendance Days,Leave Days,Currency,Money Scale
+E101,Asha Rao,SYN-SITE-BLR-01,2026-09,WR-101,Clerk,26,1000.00,26000.00,2000.00,0.00,2000.00,0.00,30000.00,30000.00,1800.00,225.00,0.00,0.00,0.00,2025.00,27975.00,26,0,INR,2
+E102,ರವಿ ಕುಮಾರ್,SYN-SITE-BLR-01,2026-09,WR-102,Helper,24,750.50,18012.00,,1250.75,800.00,0.00,21562.75,21562.75,2161.44,161.72,0.00,100.00,50.00,2473.16,19089.59,24,2,INR,2
+E103,Meena Iyer,SYN-SITE-BLR-01,2026-09,WR-103,Supervisor,25,1400.00,35000.00,3500.00,0.00,1500.00,0.00,40000.00,40000.00,1800.00,0.00,0.00,0.00,200.00,2000.00,38000.00,25,1,INR,2

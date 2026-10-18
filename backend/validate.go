@@ -62,7 +62,7 @@ func validate(b *Batch) {
 		if blocking {
 			sev = "error"
 		}
-		b.Findings = append(b.Findings, Finding{code, sev, blocking, msg, t, row, field, next, "dq-dev-1"})
+		b.Findings = append(b.Findings, Finding{Code: code, Severity: sev, Blocking: blocking, Message: msg, TableID: t, Row: row, Field: field, NextStep: next, RuleVersion: "dq-dev-1"})
 	}
 	supplements, supplementError := collectionSupplementIndex(b)
 	if supplementError != nil {

@@ -1,0 +1,35 @@
+# Open gaps, blockers and required decisions
+
+Status as of 18 October 2026, branch `claude/records-baseline-and-pilot`. The gap IDs `G01`–`G35` refer to `docs/handover/CODE_GAP_MATRIX.csv`. The `PG-` items are new findings from this session.
+
+## Blockers needing the owner or an external party
+
+| ID | Blocker | Consequence | Who must act |
+|---|---|---|---|
+| B-01 | **Approved Karnataka Form T specimen** (combined muster-and-wage, English–Kannada) is not in the bundle. Four earlier variants were English-only, and the recreated draft was rejected. | Form T cannot be built or accepted. The pilot uses the CLRA Form XVII draft template that is already in the source, labelled unqualified. | Owner: supply the exact approved specimen and its source |
+| B-02 | **Form T worker bundles** (`run_worker.py`, `author_workbooks.mjs`, … plus `DEPENDENCY_PINS.json`/`WORKER_PINS.json`) are absent. The source-output pin is `PENDING_SOURCE_WORKER_FREEZE`. | Native Form T preview/source output stays disabled (fail-closed, unchanged). | Owner: supply the bundle or authorise replacing it with a reviewed renderer |
+| B-03 | **PyMuPDF** hold (version, security, AGPL/commercial licence). | The legacy PDF path is not run. The pilot uses the Chromium engine (D-007). | Owner/legal: approve or reject. Chromium also needs dependency approval before production. |
+| B-04 | **Font and wordmark reuse rights** for DM Sans, Manrope and the ComplyMgmt wordmark in `docs/visual-reference`. The provenance notes say no licence notices were present. | Family visual styling is not applied to the product UI until confirmed. | Owner |
+| B-05 | **Original BRD/PRD** (Complymgmt.ai repo branch `docs/complymgmt-1.8-rc1-readiness`), the template archives, the 1,519/134/2,170 catalogue sources and the client sample files are not accessible in this session. | They are not reviewed. The consolidated handover documents are the working requirement source. | Owner: grant repository access or supply the files |
+| B-06 | **Push to GitHub** has not been authorised in this session. | All work is on a local branch in an ephemeral container. | Owner: authorise the push |
+| B-07 | **Legal and SME qualification** of any rule, form, threshold or applicability decision. | No output may be described as statutory-ready. | Authorised legal/compliance reviewer |
+| B-08 | **Hosting for the review walkthrough** (iPad access). | The walkthrough is available as a local build, a video and screenshots. A shared review URL needs a hosting decision. | Owner: choose host and access policy |
+
+## Product gaps found in this session
+
+| ID | Gap | Evidence | Proposed fix |
+|---|---|---|---|
+| PG-01 | Output-specific required facts (e.g. Form XVII needs DA per employee) are checked only when an output is prepared. The checks screen reports "No findings" for a blank DA. | E2E PJ-02 | Add a per-output readiness panel on the checks screen. It would show the outputs that apply, can be generated now or are blocked, with each exact missing fact, computed with the renderer's own preflight rules (`render.Validate`). |
+| PG-02 | The header-mode 422 response from the backend is generic. It does not name the failed rule. | Header-mode worker live check | Return a rule-specific code from `discovery.go` validation. |
+| PG-03 | The storage immutability test would pass on missing UPDATE privilege alone. It does not prove the trigger fires. | Storage audit | Add a native test that attempts UPDATE as the owner role and expects the trigger exception. |
+| PG-04 | On load, the workspace logs a 503 (source-evidence bridge disabled) and a 404 in the browser console. | Playwright console capture | Make optional services answer capability probes with 200/`enabled:false`, and find the 404 source. |
+| PG-05 | Review and approval use a self-entered actor label. | Existing design (G28) | Wave C: trusted identity plus the protected handler's maker/checker rules. |
+
+## Not started (scope beyond the first slice)
+
+These items are listed so nothing is silently dropped:
+
+- PostgreSQL in the running executable (G25), private object storage (G27), trusted identity and MFA (G28), privacy lease (G29).
+- Protected dataset acceptance UI (G30/G31), commercial checkout and entitlements (G33), returns (G24), the rule sandbox UI (G22).
+- CMS and pricing administration, persona dashboards, consultant/contractor/managed-service journeys, returns calendar, integrations (G11/G12), OCR/DOCX/PDF intake, AI mapping.
+- Jurisdiction coverage research and the supported-scope matrix. Capacity testing at 30k–200k registers per month.
