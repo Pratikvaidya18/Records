@@ -1,55 +1,52 @@
 <script setup>
-// Records: the guided run. Context → Sources → Review → Forms → Preview →
-// Package. The step lives in the URL (?step=); the run context (dataset,
-// periods, locations, preset, bundle) lives in the store so it survives
-// moving between steps. /app/bundles/:id opens the Preview step of that bundle.
-import {computed, onMounted, nextTick, watch} from 'vue';
+// The run workbench: the owner's run stepper (MENU_CONFIG runStepper),
+// Context → Applicability → Sources → Source review → Map fields → Facts and
+// classification → Mandatory checks → Documents → Approval → Processing →
+// Preview → Delivery. Route: /records/workspace/runs/:runId/<step>.
+// runId "new" is the run being prepared in this session; once a bundle is
+// generated its id is the run id. The run context lives in the store so it
+// survives moving between steps. Steps without a backend show Unavailable.
+import {computed, onMounted, nextTick, ref, watch} from 'vue';
 import RLink from '../components/RLink.vue';
+import ApiAlert from '../components/ApiAlert.vue';
+import ProvBadge from '../components/ProvBadge.vue';
 import DatasetUpload from '../components/DatasetUpload.vue';
+import DatasetDetail from '../components/DatasetDetail.vue';
 import ValidateRun from '../components/ValidateRun.vue';
 import BundleBuilder from '../components/BundleBuilder.vue';
 import BundleView from '../components/BundleView.vue';
+import Unavailable from '../components/Unavailable.vue';
+import {api} from '../api.js';
 import {route, navigate} from '../router.js';
+import {RUN_STEPS, SCREENS, statusOf, P} from '../nav.js';
 import {store, run, runDataset, runDatasetPeriods, runFrom, runTo, seedRun, setRunDataset, refreshDatasets, refreshLocations, refreshBundles, byNewest} from '../store.js';
 import {INSPECTIONS, BUNDLE_STATUS, periodLabel, num, sortPeriods, dateLabel} from '../constants.js';
+import {REGIME_LABEL} from '../library.js';
 
-const STEPS = [
-  {key: 'context', label: 'Context', hint: 'Periods and locations'},
-  {key: 'sources', label: 'Sources', hint: 'Dataset or upload'},
-  {key: 'review', label: 'Review', hint: 'Validate the data'},
-  {key: 'forms', label: 'Forms', hint: 'Applicable registers'},
-  {key: 'preview', label: 'Preview', hint: 'Generate and open'},
-  {key: 'package', label: 'Package', hint: 'Download the ZIP'},
-];
-const KEYS = STEPS.map(s => s.key);
-
-const step = computed(() => route.name === 'bundle-detail' ? 'preview' : (KEYS.includes(route.query.step) ? route.query.step : 'context'));
-const idx = computed(() => KEYS.indexOf(step.value));
-const bundleId = computed(() => route.name === 'bundle-detail' ? route.params.id : (typeof route.query.bundle === 'string' && route.query.bundle) || run.bundleId);
+const STEPS = RUN_STEPS.map(s => ({...s, status: statusOf(s.screenId)}));
+const slug = computed(() => SCREENS[route.name]?.proposedRoute.split('/').pop() || 'context');
+const screenId = computed(() => SCREENS[route.name] ? route.name : 'RUN01');
+const idx = computed(() => STEPS.findIndex(s => s.slug === slug.value));
+const runId = computed(() => route.params.runId || 'new');
+const bundleId = computed(() => runId.value !== 'new' ? runId.value : run.bundleId);
 
 seedRun(route.query);
-if (route.name === 'bundle-detail') run.bundleId = route.params.id;
-watch(() => route.query.bundle, b => { if (typeof b === 'string' && b) run.bundleId = b; });
+if (runId.value !== 'new') run.bundleId = runId.value;
+watch(runId, id => { if (id !== 'new') run.bundleId = id; });
 
 onMounted(() => {
   Promise.allSettled([refreshDatasets(), refreshLocations()]);
   if (store.bundles === null) refreshBundles().catch(() => {});
 });
 
-function urlFor(key, bundle = bundleId.value) {
-  const q = new URLSearchParams({step: key});
-  if (bundle && (key === 'preview' || key === 'package')) q.set('bundle', bundle);
-  return '/app/records?' + q.toString();
-}
-async function goto(key) {
-  if (key === step.value && route.name !== 'bundle-detail') return;
-  navigate(urlFor(key));
+async function goto(s, id = runId.value) {
+  navigate(P.run(s, id));
   await nextTick();
   document.getElementById('r-step-h')?.focus({preventScroll: true});
 }
-function pickBundle(id) { run.bundleId = id; navigate(urlFor(step.value, id)); }
-const prev = computed(() => KEYS[idx.value - 1]);
-const next = computed(() => KEYS[idx.value + 1]);
+function pickBundle(id) { run.bundleId = id; navigate(P.run(slug.value, id)); }
+const prev = computed(() => STEPS[idx.value - 1]);
+const next = computed(() => STEPS[idx.value + 1]);
 
 const datasets = computed(() => store.datasets || []);
 const recent = computed(() => byNewest(store.bundles).slice(0, 8));
@@ -65,19 +62,32 @@ function toggleAllLocations() {
   run.locationIds = run.locationIds.length === all.length ? [] : all;
 }
 function uploaded(ds) { if (ds?.id) setRunDataset(ds.id); }
-const contextReady = computed(() => run.periods.length && run.locationIds.length);
+const needsBundle = computed(() => ['processing', 'preview', 'delivery'].includes(slug.value));
+
+// Applicability: regime per selected wage period (GET /regime).
+const regimes = ref({});
+const regimeError = ref(null);
+async function loadRegimes() {
+  regimeError.value = null;
+  for (const p of run.periods) {
+    if (regimes.value[p]) continue;
+    try { regimes.value = {...regimes.value, [p]: await api('/regime?period=' + encodeURIComponent(p))}; }
+    catch (e) { regimeError.value = e; break; }
+  }
+}
+watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicability') loadRegimes(); }, {immediate: true});
 </script>
 
 <template>
   <div class="r-records">
     <div class="r-page-head">
-      <div><p class="r-eyebrow">Records</p><h1>Records run</h1><p>From your data to a reviewed, downloadable set of registers. Choices are kept as you move between steps.</p></div>
+      <div><p class="r-eyebrow">New register run</p><h1>{{ SCREENS[screenId]?.title }}</h1><p>{{ SCREENS[screenId]?.goal }}</p></div>
     </div>
 
-    <nav aria-label="Records run steps"><ol class="r-steps-nav r-run-steps">
-      <li v-for="(s, i) in STEPS" :key="s.key" :class="{done: i < idx, cur: i === idx}" :aria-current="i === idx ? 'step' : null">
-        <button type="button" :data-step="s.key" @click="goto(s.key)">
-          <span class="r-sn" aria-hidden="true">{{ i < idx ? '✓' : i + 1 }}</span><span class="r-step-txt">{{ s.label }}<small>{{ s.hint }}</small></span><span v-if="i < idx" class="r-sr"> (visited)</span>
+    <nav aria-label="Run steps" class="r-run-nav"><ol class="r-run-steps">
+      <li v-for="(s, i) in STEPS" :key="s.slug" :class="{done: i < idx, cur: i === idx, off: s.status === 'unavailable'}" :aria-current="i === idx ? 'step' : null">
+        <button type="button" :data-step="s.slug" @click="goto(s.slug)">
+          <span class="r-sn" aria-hidden="true">{{ s.step }}</span><span class="r-step-txt">{{ s.label }}<small v-if="s.status === 'unavailable'">Unavailable</small><small v-else-if="s.status === 'partial'">Partly available</small></span>
         </button>
       </li>
     </ol></nav>
@@ -87,14 +97,14 @@ const contextReady = computed(() => run.periods.length && run.locationIds.length
       <span><span class="r-xs r-muted">Periods</span> <strong>{{ periodsLabel }}</strong></span>
       <span><span class="r-xs r-muted">Scope</span> <strong>{{ locLabel }}</strong></span>
       <span v-if="preset"><span class="r-xs r-muted">Preset</span> <strong>{{ preset }}</strong></span>
-      <span v-if="bundleId"><span class="r-xs r-muted">Bundle</span> <strong class="r-mono">{{ bundleId }}</strong></span>
+      <span><span class="r-xs r-muted">Run</span> <strong class="r-mono">{{ bundleId || 'draft (not saved on the server)' }}</strong></span>
     </div>
 
-    <h2 id="r-step-h" tabindex="-1" class="r-sr">Step {{ idx + 1 }} of {{ STEPS.length }}: {{ STEPS[idx].label }}</h2>
+    <h2 id="r-step-h" tabindex="-1" class="r-sr">Step {{ idx + 1 }} of {{ STEPS.length }}: {{ STEPS[idx]?.label || SCREENS[screenId]?.title }}</h2>
 
-    <!-- Context -->
-    <section v-if="step === 'context'" class="r-card r-raised" aria-labelledby="r-ctx-h">
-      <h2 id="r-ctx-h">Context: which periods and locations?</h2>
+    <!-- 1 Context -->
+    <section v-if="slug === 'context'" class="r-card r-raised" aria-labelledby="r-ctx-h">
+      <h2 id="r-ctx-h">Which periods and locations?</h2>
       <p class="r-small r-muted">A location is an establishment, not a jurisdiction decision: its state and establishment type decide which formats can apply. Use the period the facts belong to, even when preparing an older record today.</p>
       <div class="r-val-grid">
         <fieldset class="r-field">
@@ -111,20 +121,32 @@ const contextReady = computed(() => run.periods.length && run.locationIds.length
             <label v-for="l in store.locations || []" :key="l.id" class="r-check"><input type="checkbox" :value="l.id" v-model="run.locationIds" /> {{ l.name }} <span class="r-xs r-muted">{{ l.state }}</span></label>
           </div>
           <small v-if="store.locations && !store.locations.length">No locations yet.</small>
-          <small><RLink to="/app/locations">Manage locations</RLink></small>
+          <small><RLink :to="P.locations">Manage locations</RLink></small>
         </fieldset>
-      </div>
-      <div class="r-form-actions">
-        <button type="button" class="r-btn r-primary" @click="goto('sources')">Continue to Sources</button>
-        <span v-if="!contextReady" class="r-small r-muted">{{ !run.locationIds.length ? 'No location chosen yet.' : 'No period chosen yet.' }}</span>
       </div>
     </section>
 
-    <!-- Sources -->
-    <template v-else-if="step === 'sources'">
+    <!-- 2 Applicability -->
+    <template v-else-if="slug === 'applicability'">
+      <section class="r-card r-section-b" aria-labelledby="r-reg-h">
+        <h2 id="r-reg-h">Regime by wage period</h2>
+        <ApiAlert :error="regimeError" @dismiss="regimeError = null" />
+        <ul class="r-reg-list">
+          <li v-for="p in sortPeriods(run.periods)" :key="p"><strong>{{ periodLabel(p) }}</strong>
+            <template v-if="regimes[p]"><span class="r-badge r-accent">{{ REGIME_LABEL[regimes[p].regime] || regimes[p].regime }}</span> <ProvBadge :rule="regimes[p].commencement?.provenance" /></template>
+            <span v-else class="r-xs r-muted">checking…</span></li>
+          <li v-if="!run.periods.length" class="r-muted">Choose a period in Context.</li>
+        </ul>
+        <p v-if="Object.values(regimes)[0]?.commencement?.provenance?.note" class="r-xs r-muted">{{ Object.values(regimes)[0].commencement.provenance.note }}</p>
+      </section>
+      <BundleBuilder mode="applicability" />
+    </template>
+
+    <!-- 3 Sources -->
+    <template v-else-if="slug === 'sources'">
       <section class="r-card r-raised" aria-labelledby="r-src-h">
-        <h2 id="r-src-h">Sources: which data?</h2>
-        <p class="r-small r-muted">Use a dataset you already have, or upload a workbook in the Records template. Blank cells stay “not supplied”; they are never read as zero.</p>
+        <h2 id="r-src-h">Which data?</h2>
+        <p class="r-small r-muted">Use a dataset you already have, or upload a workbook in the Records template. Blank cells stay “not supplied”; they are never read as zero. Connecting an API is not available in this build.</p>
         <fieldset v-if="datasets.length">
           <legend class="r-label">Existing datasets</legend>
           <div class="r-src-list">
@@ -135,42 +157,41 @@ const contextReady = computed(() => run.periods.length && run.locationIds.length
             </label>
           </div>
         </fieldset>
-        <p v-else-if="store.datasets" class="r-empty"><strong>No datasets yet</strong>Upload below, or <RLink to="/app/onboarding">load the synthetic demo company</RLink>.</p>
-        <div class="r-form-actions">
-          <button type="button" class="r-btn" @click="goto('context')">Back</button>
-          <button type="button" class="r-btn r-primary" :disabled="!run.datasetId" @click="goto('review')">Continue to Review</button>
-          <RLink v-if="run.datasetId" :to="'/app/data?dataset=' + encodeURIComponent(run.datasetId)" class="r-small">Inspect this dataset</RLink>
-        </div>
+        <p v-else-if="store.datasets" class="r-empty"><strong>No datasets yet</strong>Upload below, or <RLink :to="P.onboarding">load the synthetic demo company</RLink>.</p>
       </section>
       <div class="r-section"><DatasetUpload @uploaded="uploaded" /></div>
     </template>
 
-    <!-- Review -->
-    <template v-else-if="step === 'review'">
-      <ValidateRun />
-      <div class="r-form-actions r-section">
-        <button type="button" class="r-btn" @click="goto('sources')">Back</button>
-        <button type="button" class="r-btn r-primary" @click="goto('forms')">Continue to Forms</button>
-        <span class="r-small r-muted">Validation is advisory: you can continue with findings open, and they stay listed.</span>
-      </div>
+    <!-- 4 Source review -->
+    <template v-else-if="slug === 'source-review'">
+      <DatasetDetail v-if="run.datasetId" :id="run.datasetId" :key="run.datasetId" embedded />
+      <section v-else class="r-card r-empty"><strong>No dataset chosen</strong><button type="button" class="r-link-btn" @click="goto('sources')">Choose one in Sources</button></section>
     </template>
 
-    <!-- Forms -->
-    <template v-else-if="step === 'forms'">
-      <BundleBuilder />
-      <div class="r-form-actions r-section"><button type="button" class="r-btn" @click="goto('review')">Back</button><span class="r-small r-muted">Generate the bundle to continue to Preview.</span></div>
-    </template>
+    <!-- 5 Map fields -->
+    <section v-else-if="slug === 'mapping'" class="r-card" aria-labelledby="r-map-h">
+      <h2 id="r-map-h">Map fields <span class="r-badge r-warn">Partly available</span></h2>
+      <p>A workbook in the <strong>Records input template</strong> is already mapped: every column is a canonical field, described in the template’s README sheet. Nothing to map for it.</p>
+      <p>For a client file in another layout, the <strong>classic mapping workspace</strong> maps columns field by field with saved client mapping templates and synonyms, and shows findings. It is a separate pilot workspace: its mappings do not yet feed this run, so for now prepare the data in the Records template and upload it in Sources.</p>
+      <div class="r-row"><RLink :to="P.classic" class="r-btn r-primary">Open classic mapping workspace</RLink><RLink :to="P.templates" class="r-btn">Input templates and synonyms</RLink></div>
+    </section>
 
-    <!-- Preview / Package -->
-    <template v-else>
-      <BundleView v-if="bundleId" :id="bundleId" :key="bundleId + step" :view="step" @next="goto('package')" />
+    <!-- 7 Mandatory checks -->
+    <ValidateRun v-else-if="slug === 'validation'" />
+
+    <!-- 8 Documents -->
+    <BundleBuilder v-else-if="slug === 'documents'" mode="documents" />
+
+    <!-- 10–12 Processing / Preview / Delivery -->
+    <template v-else-if="needsBundle">
+      <BundleView v-if="bundleId" :id="bundleId" :key="bundleId + slug" :view="slug === 'delivery' ? 'package' : slug" @next="goto(next.slug, bundleId)" />
       <section v-else class="r-card" aria-labelledby="r-nob-h">
-        <h2 id="r-nob-h">No bundle chosen for this run</h2>
-        <p class="r-small r-muted">Generate one in Forms, or open one of your recent bundles.</p>
-        <button type="button" class="r-btn r-primary" @click="goto('forms')">Go to Forms</button>
+        <h2 id="r-nob-h">No bundle in this run yet</h2>
+        <p class="r-small r-muted">Generate one in Documents, or open one of your recent bundles.</p>
+        <button type="button" class="r-btn r-primary" @click="goto('documents')">Go to Documents</button>
       </section>
       <section v-if="recent.length" class="r-card r-flush r-section" aria-labelledby="r-recent-h">
-        <div class="r-card-head"><h2 id="r-recent-h">Recent bundles</h2><RLink to="/app/repository" class="r-small">All in Repository</RLink></div>
+        <div class="r-card-head"><h2 id="r-recent-h">Recent bundles</h2><RLink :to="P.repository" class="r-small">All in the repository</RLink></div>
         <ul class="r-actions-list">
           <li v-for="b in recent" :key="b.id">
             <span><span class="r-mono">{{ b.id }}</span> · {{ b.request?.period_from ? periodLabel(b.request.period_from) : '—' }}<template v-if="b.request?.period_to && b.request.period_to !== b.request.period_from"> → {{ periodLabel(b.request.period_to) }}</template>
@@ -179,34 +200,42 @@ const contextReady = computed(() => run.periods.length && run.locationIds.length
           </li>
         </ul>
       </section>
-      <div class="r-form-actions r-section">
-        <button type="button" class="r-btn" @click="goto(prev)">Back</button>
-        <RLink v-if="step === 'package'" to="/app/repository" class="r-btn">Go to Repository</RLink>
-      </div>
     </template>
+
+    <!-- steps and branches without a backend -->
+    <Unavailable v-else :screen-id="screenId" heading="h2" />
+
+    <div class="r-run-bar" role="group" aria-label="Step actions">
+      <button v-if="prev" type="button" class="r-btn" @click="goto(prev.slug)">Back: {{ prev.label }}</button>
+      <span class="r-run-bar-gap"></span>
+      <span v-if="slug === 'documents'" class="r-small r-muted">Generate the bundle to continue to Processing.</span>
+      <button v-else-if="next && !needsBundle" type="button" class="r-btn r-primary" @click="goto(next.slug)">Continue to {{ next.label }}</button>
+      <RLink v-else-if="slug === 'delivery'" :to="P.repository" class="r-btn">Go to the repository</RLink>
+    </div>
   </div>
 </template>
 
 <style>
-.r-steps-nav{list-style:none;padding:0;display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
-.r-steps-nav li{flex:1;min-width:130px}
-.r-steps-nav button{width:100%;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--r-rule);border-radius:var(--r-radius);padding:10px 12px;font-weight:600;font-size:var(--r-fs-sm);color:var(--r-text-2);min-height:48px;text-align:left}
-.r-steps-nav .cur button{border-color:var(--r-orange);color:var(--r-text);box-shadow:inset 0 -3px 0 var(--r-orange)}
-.r-steps-nav .done button{color:var(--r-ok)}
-.r-sn{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--r-surface-2);font-size:13px;flex-shrink:0}
-.r-steps-nav .cur .r-sn{background:var(--r-orange);color:#fff}
-.r-steps-nav .done .r-sn{background:var(--r-ok-bg)}
-.r-run-steps li{min-width:120px}
+.r-run-nav{overflow-x:auto;margin:0 0 14px;padding-bottom:4px}
+.r-run-steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+@media (max-width:1100px){.r-run-steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:640px){.r-run-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.r-run-steps button{width:100%;display:flex;align-items:center;gap:8px;background:var(--r-page);border:1px solid var(--r-rule);border-radius:var(--r-radius-sm);padding:8px 10px;font-weight:600;font-size:13.5px;color:var(--r-text-2);min-height:48px;text-align:left}
+.r-run-steps .cur button{border-color:var(--r-orange);color:var(--r-text);box-shadow:inset 0 -3px 0 var(--r-orange);background:var(--r-orange-tint)}
+.r-run-steps .done button{color:var(--r-text)}
+.r-run-steps .off button{border-style:dashed}
+.r-sn{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--r-surface-2);font-size:12px;flex-shrink:0}
+.r-run-steps .cur .r-sn{background:var(--r-orange);color:#fff}
+.r-run-steps .done .r-sn{background:var(--r-ok-bg);color:var(--r-ok)}
 .r-step-txt{display:flex;flex-direction:column;line-height:1.2}
 .r-step-txt small{font-weight:500;color:var(--r-text-3);font-size:11.5px}
-@media (max-width:760px){.r-run-steps li{min-width:calc(50% - 4px)}.r-step-txt small{display:none}}
-.r-run-ctx{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding:10px 14px;margin-bottom:18px;border:1px dashed var(--r-rule-strong);border-radius:var(--r-radius);background:#fff;font-size:var(--r-fs-sm)}
+.r-run-ctx{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding:10px 14px;margin-bottom:18px;border:1px dashed var(--r-rule-strong);border-radius:var(--r-radius);background:var(--r-page);font-size:var(--r-fs-sm)}
 .r-run-ctx>span{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 .r-src-list{display:grid;gap:10px;margin-top:8px}
 .r-records #r-step-h{outline:none}
-.r-val-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;margin-top:12px}
-@media (max-width:900px){.r-val-grid{grid-template-columns:1fr}}
-.r-actions-list{list-style:none;padding:0;margin:0}
-.r-actions-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;border-top:1px solid var(--r-rule)}
-.r-actions-list li:first-child{border-top:0}
+.r-reg-list{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
+.r-reg-list li{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.r-section-b{margin-bottom:16px}
+.r-run-bar{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:24px;padding:12px 16px;background:var(--r-page);border:1px solid var(--r-rule);border-radius:var(--r-radius);box-shadow:var(--r-shadow-2)}
+.r-run-bar-gap{flex:1}
 </style>

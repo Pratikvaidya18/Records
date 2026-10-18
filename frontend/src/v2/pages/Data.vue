@@ -24,7 +24,7 @@ function uploaded(ds) { if (ds?.id) setQuery({dataset: ds.id}); }
     <template v-if="!selected">
       <div class="r-page-head">
         <div><h1>Data</h1><p>Workforce datasets: employees, monthly wages, attendance and events. Blank cells stay “not supplied”; they are never read as zero.</p></div>
-        <RLink to="/app/records?step=sources" class="r-btn">Use in a Records run</RLink>
+        <RLink to="/records/workspace/runs/new/sources" class="r-btn">Use in a Records run</RLink>
       </div>
       <ApiAlert :error="error" @dismiss="error = null" />
       <DatasetUpload @uploaded="uploaded" />
@@ -32,7 +32,7 @@ function uploaded(ds) { if (ds?.id) setQuery({dataset: ds.id}); }
       <section class="r-card r-flush r-section" aria-labelledby="r-ds-h">
         <div class="r-card-head"><h2 id="r-ds-h">Datasets</h2><span class="r-badge">{{ store.datasets?.length || 0 }}</span></div>
         <p v-if="loading" class="r-empty" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading…</p>
-        <div v-else-if="!store.datasets?.length" class="r-empty"><strong>No datasets yet</strong>Upload a workbook above or <RLink to="/app/onboarding">load the demo company</RLink>.</div>
+        <div v-else-if="!store.datasets?.length" class="r-empty"><strong>No datasets yet</strong>Upload a workbook above or <RLink to="/records/onboarding">load the demo company</RLink>.</div>
         <div v-else class="r-table-wrap" tabindex="0" role="region" aria-label="Datasets table">
           <table class="r-table">
             <thead><tr><th scope="col">Name</th><th scope="col">Origin</th><th scope="col" class="r-num">Employees</th><th scope="col">Periods</th><th scope="col">Created</th><th scope="col"><span class="r-sr">Open</span></th></tr></thead>
@@ -43,7 +43,7 @@ function uploaded(ds) { if (ds?.id) setQuery({dataset: ds.id}); }
                 <td class="r-num">{{ num(d.employee_count) }}</td>
                 <td class="r-small">{{ sortPeriods(d.periods).join(', ') || '—' }}</td>
                 <td class="r-small">{{ dateLabel(d.created_at) }}</td>
-                <td><RLink :to="'/app/data?dataset=' + encodeURIComponent(d.id)" class="r-btn r-sm">Open</RLink></td>
+                <td><RLink :to="'/records/workspace/data?dataset=' + encodeURIComponent(d.id)" class="r-btn r-sm">Open</RLink></td>
               </tr>
             </tbody>
           </table>

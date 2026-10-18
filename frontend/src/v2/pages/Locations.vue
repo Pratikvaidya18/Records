@@ -52,7 +52,7 @@ async function remove(l) {
 
     <section class="r-card r-flush" aria-label="Locations list">
       <p v-if="loading" class="r-empty" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading locations…</p>
-      <div v-else-if="!store.locations?.length" class="r-empty"><strong>No locations yet</strong>Add your first establishment, or load the demo company from <RLink to="/app/onboarding">Get started</RLink>.</div>
+      <div v-else-if="!store.locations?.length" class="r-empty"><strong>No locations yet</strong>Add your first establishment, or load the demo company from <RLink to="/records/onboarding">Get started</RLink>.</div>
       <div v-else class="r-table-wrap" tabindex="0" role="region" aria-label="Locations table">
         <table class="r-table">
           <thead><tr><th scope="col">Location</th><th scope="col">State / city</th><th scope="col">Zone</th><th scope="col">Establishment types</th><th scope="col">Contractor details</th><th scope="col">Registrations</th><th scope="col"><span class="r-sr">Actions</span></th></tr></thead>

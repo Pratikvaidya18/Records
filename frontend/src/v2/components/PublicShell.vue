@@ -6,7 +6,7 @@ import {route} from '../router.js';
 import {session} from '../api.js';
 const open = ref(false);
 watch(() => route.full, () => { open.value = false; });
-const links = [['/coverage', 'Coverage'], ['/pricing', 'Pricing']];
+const links = [['/records/coverage', 'Coverage'], ['/records/pricing', 'Pricing']];
 </script>
 <template>
   <div class="r-public">
@@ -20,11 +20,11 @@ const links = [['/coverage', 'Coverage'], ['/pricing', 'Pricing']];
         <nav id="r-pub-nav" class="r-pub-nav" :class="{open}" aria-label="Main">
           <RLink v-for="[to, label] in links" :key="to" :to="to" class="r-pub-link" :aria-current="route.path === to ? 'page' : null">{{ label }}</RLink>
           <template v-if="session.user">
-            <RLink to="/app" class="r-btn r-primary">Open Records</RLink>
+            <RLink to="/myspace/records" class="r-btn r-primary">Open Records</RLink>
           </template>
           <template v-else>
-            <RLink to="/login" class="r-pub-link" :aria-current="route.path === '/login' ? 'page' : null">Sign in</RLink>
-            <RLink to="/signup" class="r-btn r-primary">Start free</RLink>
+            <RLink to="/records/sign-in" class="r-pub-link" :aria-current="route.path === '/records/sign-in' ? 'page' : null">Sign in</RLink>
+            <RLink to="/records/sign-up" class="r-btn r-primary">Start free</RLink>
           </template>
         </nav>
       </div>
@@ -38,7 +38,7 @@ const links = [['/coverage', 'Coverage'], ['/pricing', 'Pricing']];
         </div>
         <p class="r-xs r-muted r-pub-legal">Outputs are prepared from your data; legal certification remains with your compliance reviewer. Prices shown are illustrative and checkout runs in test mode.</p>
         <nav aria-label="Footer" class="r-row r-small">
-          <RLink to="/coverage">Coverage</RLink><RLink to="/pricing">Pricing</RLink><RLink to="/signup">Create account</RLink><RLink to="/login">Sign in</RLink>
+          <RLink to="/records/coverage">Coverage</RLink><RLink to="/records/pricing">Pricing</RLink><RLink to="/records/sign-up">Create account</RLink><RLink to="/records/sign-in">Sign in</RLink>
         </nav>
       </div>
     </footer>

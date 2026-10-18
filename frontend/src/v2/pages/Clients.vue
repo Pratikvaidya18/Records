@@ -32,7 +32,7 @@ import {orgKindLabel} from '../constants.js';
           <li>Create an account with the client’s organisation name and the kind “Company or group”.</li>
           <li>Add the client’s locations and data there, and run Records inside that workspace.</li>
         </ol>
-        <div class="r-row"><a href="/signup" class="r-btn r-primary" target="_blank" rel="noopener">Sign up a client workspace</a></div>
+        <div class="r-row"><a href="/records/sign-up" class="r-btn r-primary" target="_blank" rel="noopener">Sign up a client workspace</a></div>
         <p class="r-xs r-muted">Opens in a new tab. Your current session is not changed until you sign in elsewhere in this browser.</p>
       </section>
     </div>
@@ -42,7 +42,7 @@ import {orgKindLabel} from '../constants.js';
       <div class="r-empty" data-test="clients-empty"><strong>No client list is available</strong>Records does not yet link organisation accounts to a consultant, so it cannot list your clients. Keep your own register of client workspaces until this is built.</div>
       <p class="r-xs r-muted">A future portfolio view would need the server to verify your assignment to every client for every file, run and download; a client name you select could never grant access by itself.</p>
     </section>
-    <p class="r-small"><RLink to="/app">Back to MySpace</RLink></p>
+    <p class="r-small"><RLink to="/myspace/records">Back to MySpace</RLink></p>
   </div>
 </template>
 

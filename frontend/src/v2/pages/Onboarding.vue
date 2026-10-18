@@ -108,7 +108,7 @@ async function locationSaved() {
           <div class="r-soft">
             <h3>2. Upload it</h3>
             <p class="r-small r-muted">Upload on the Data page. Row-level errors are listed so you can fix them in the file.</p>
-            <RLink to="/app/data" class="r-btn r-primary">Go to upload</RLink>
+            <RLink to="/records/workspace/data" class="r-btn r-primary">Go to upload</RLink>
           </div>
           <div class="r-soft">
             <h3>Or explore with the demo</h3>
@@ -130,11 +130,11 @@ async function locationSaved() {
           <span v-if="demoResult.periods?.length"> · periods {{ demoResult.periods.map(periodLabel).join(', ') }}</span>. All names and figures are synthetic.</p>
         <p>{{ locCount }} location{{ locCount === 1 ? '' : 's' }} · {{ dataCount }} dataset{{ dataCount === 1 ? '' : 's' }}</p>
         <div class="r-onb-choice">
-          <div class="r-soft"><h3>Validate</h3><p class="r-small r-muted">Run the mandatory checks first; they are free.</p><RLink to="/app/records?step=review" class="r-btn r-primary">Run validation</RLink></div>
-          <div class="r-soft"><h3>Generate registers</h3><p class="r-small r-muted">Choose locations, period and inspection type.</p><RLink to="/app/records?step=forms" class="r-btn">Build a bundle</RLink></div>
-          <div class="r-soft"><h3>Plan</h3><p class="r-small r-muted">{{ plan ? `You picked “${plan}” at sign-up.` : 'You are on the Free plan.' }}</p><RLink :to="plan ? '/app/billing?plan=' + encodeURIComponent(plan) : '/app/billing'" class="r-btn">{{ plan ? 'Confirm plan' : 'See plans' }}</RLink></div>
+          <div class="r-soft"><h3>Validate</h3><p class="r-small r-muted">Run the mandatory checks first; they are free.</p><RLink to="/records/workspace/runs/new/validation" class="r-btn r-primary">Run validation</RLink></div>
+          <div class="r-soft"><h3>Generate registers</h3><p class="r-small r-muted">Choose locations, period and inspection type.</p><RLink to="/records/workspace/runs/new/documents" class="r-btn">Build a bundle</RLink></div>
+          <div class="r-soft"><h3>Plan</h3><p class="r-small r-muted">{{ plan ? `You picked “${plan}” at sign-up.` : 'You are on the Free plan.' }}</p><RLink :to="plan ? '/records/workspace/billing?plan=' + encodeURIComponent(plan) : '/records/workspace/billing'" class="r-btn">{{ plan ? 'Confirm plan' : 'See plans' }}</RLink></div>
         </div>
-        <div class="r-form-actions"><button type="button" class="r-btn r-ghost" @click="go(2)">Back</button><button type="button" class="r-btn" @click="navigate('/app')">Go to MySpace</button></div>
+        <div class="r-form-actions"><button type="button" class="r-btn r-ghost" @click="go(2)">Back</button><button type="button" class="r-btn" @click="navigate('/myspace/records')">Go to MySpace</button></div>
       </template>
     </section>
   </div>

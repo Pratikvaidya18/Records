@@ -8,9 +8,12 @@ import RLink from './RLink.vue';
 import ApiAlert from './ApiAlert.vue';
 import {api, asList} from '../api.js';
 import {navigate} from '../router.js';
+import {P} from '../nav.js';
 import {store, run, runDataset, runDatasetPeriods, runFrom, runTo, setRunDataset, setRunRange, refreshBundles, locationName} from '../store.js';
 import {ACTS, INSPECTIONS, APPLICABILITY, periodLabel} from '../constants.js';
 
+// mode: 'documents' (RUN11), 'applicability' (RUN02, no generation), 'inspection' (REP02, preset required)
+const props = defineProps({mode: {type: String, default: 'documents'}});
 const applic = ref(null);
 const checking = ref(false);
 const creating = ref(false);
@@ -31,7 +34,7 @@ const request = computed(() => {
   return r;
 });
 watch(request, () => { applic.value = null; }, {deep: true});
-const invalid = computed(() => !run.datasetId ? 'Choose a dataset.' : !runFrom.value || !runTo.value ? 'Choose the period range.'
+const invalid = computed(() => props.mode === 'inspection' && !run.inspection ? 'Choose the inspection this pack is for.' : !run.datasetId ? 'Choose a dataset.' : !runFrom.value || !runTo.value ? 'Choose the period range.'
   : run.scope === 'locations' && !run.locationIds.length ? 'Choose at least one location.' : run.scope === 'zones' && !run.zones.length ? 'Choose at least one zone.' : '');
 
 async function check() {
@@ -42,13 +45,13 @@ async function check() {
   finally { checking.value = false; }
 }
 async function generate() {
-  if (invalid.value) return;
+  if (invalid.value || props.mode === 'applicability') return;
   creating.value = true; error.value = null;
   try {
     const r = await api('/bundles', {method: 'POST', body: request.value});
     run.bundleId = r.id;
     refreshBundles().catch(() => {});
-    navigate('/app/bundles/' + encodeURIComponent(r.id));
+    navigate(P.processing(r.id));
   } catch (e) { error.value = e; }
   finally { creating.value = false; }
 }
@@ -65,8 +68,8 @@ const togglePreset = v => { run.inspection = run.inspection === v ? '' : v; };
   <div>
     <ApiAlert :error="error" @dismiss="error = null" />
     <form class="r-card r-raised" aria-labelledby="r-bb-h" @submit.prevent="generate">
-      <h2 id="r-bb-h">Choose the forms</h2>
-      <p class="r-small r-muted">Each output is filled from your data; missing facts are listed, never invented.</p>
+      <h2 id="r-bb-h">{{ mode === 'applicability' ? 'Which registers apply?' : mode === 'inspection' ? 'Build an inspection pack' : 'Choose registers and formats' }}</h2>
+      <p class="r-small r-muted">{{ mode === 'applicability' ? 'Applicability is decided per format, location and period from each location’s state and establishment type and the regime of each wage period. Insufficient evidence and missing formats are listed, not guessed.' : 'Each output is filled from your data; missing facts are listed, never invented.' }}</p>
       <div class="r-form-grid">
         <label class="r-field"><span>Dataset</span>
           <select v-model="datasetModel"><option v-if="!store.datasets?.length" value="">No datasets yet</option><option v-for="d in store.datasets || []" :key="d.id" :value="d.id">{{ d.name }}{{ d.origin === 'sample' ? ' (synthetic demo)' : '' }}</option></select>
@@ -76,7 +79,7 @@ const togglePreset = v => { run.inspection = run.inspection === v ? '' : v; };
       </div>
 
       <fieldset class="r-section-sm">
-        <legend class="r-label">Inspection preset <small class="r-muted">— optional; leave off for all formats</small></legend>
+        <legend class="r-label">Inspection preset <small class="r-muted">{{ mode === 'inspection' ? '— required: the authority this pack is prepared for' : '— optional; leave off for all formats' }}</small></legend>
         <div class="r-checks" role="group" aria-label="Inspection presets">
           <button v-for="i in INSPECTIONS" :key="i.value" type="button" class="r-chip" :aria-pressed="run.inspection === i.value" @click="togglePreset(i.value)">{{ i.label }}</button>
         </div>
@@ -101,14 +104,14 @@ const togglePreset = v => { run.inspection = run.inspection === v ? '' : v; };
         <div v-else class="r-checks">
           <label v-for="z in allZones" :key="z" class="r-check"><input type="checkbox" :value="z" v-model="run.zones" /> {{ z }}</label>
         </div>
-        <p v-if="run.scope === 'locations'" class="r-xs r-muted r-mt-sm">{{ chosenLocations.length }} of {{ store.locations?.length || 0 }} locations, shared with the Context step. <RLink to="/app/locations">Manage locations</RLink></p>
+        <p v-if="run.scope === 'locations'" class="r-xs r-muted r-mt-sm">{{ chosenLocations.length }} of {{ store.locations?.length || 0 }} locations, shared with the Context step. <RLink to="/records/workspace/locations">Manage locations</RLink></p>
       </fieldset>
 
       <p v-if="run.formatIds.length" class="r-small">Limited to format: <code>{{ run.formatIds.join(', ') }}</code> <button type="button" class="r-link-btn" @click="run.formatIds = []">Remove</button></p>
 
       <div class="r-form-actions">
         <button type="button" class="r-btn" :disabled="!!invalid || checking" @click="check">{{ checking ? 'Checking…' : 'Check applicability' }}</button>
-        <button type="submit" class="r-btn r-primary" :disabled="!!invalid || creating">{{ creating ? 'Starting…' : 'Generate bundle' }}</button>
+        <button v-if="mode !== 'applicability'" type="submit" class="r-btn r-primary" :disabled="!!invalid || creating">{{ creating ? 'Starting…' : mode === 'inspection' ? 'Generate inspection pack' : 'Generate bundle' }}</button>
         <span v-if="invalid" class="r-small r-muted">{{ invalid }}</span>
       </div>
     </form>
@@ -121,7 +124,7 @@ const togglePreset = v => { run.inspection = run.inspection === v ? '' : v; };
           <table class="r-table">
             <thead><tr><th scope="col">Format</th><th scope="col">Location</th><th scope="col">Period</th><th scope="col">Reason</th></tr></thead>
             <tbody><tr v-for="a in list" :key="a.format_id + a.location_id + a.period">
-              <td><RLink v-if="a.format_id" :to="'/app/library/' + encodeURIComponent(a.format_id)">{{ a.format_id }}</RLink><span v-else>—</span></td>
+              <td><RLink v-if="a.format_id" :to="'/records/workspace/library/' + encodeURIComponent(a.format_id)">{{ a.format_id }}</RLink><span v-else>—</span></td>
               <td>{{ locationName(a.location_id) }}</td><td>{{ a.period }}</td><td class="r-small">{{ a.reason }}</td></tr></tbody>
           </table>
         </div>

@@ -119,7 +119,7 @@ const monOf = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
 
     <p v-if="loading && !loaded" class="r-muted" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading obligations…</p>
     <div v-else-if="loaded && !items.length" class="r-card r-empty r-section"><strong>No obligations computed for {{ periodLabel(from) }} – {{ periodLabel(to) }}</strong>
-      <template v-if="store.locations && !store.locations.length">Add a location first: obligations follow each location’s state and establishment type. <RLink to="/app/locations">Manage locations</RLink></template>
+      <template v-if="store.locations && !store.locations.length">Add a location first: obligations follow each location’s state and establishment type. <RLink to="/records/workspace/locations">Manage locations</RLink></template>
       <template v-else>See “Not computed” below for what Records does not schedule.</template></div>
     <div v-else-if="loaded && !shown.length" class="r-card r-empty r-section"><strong>Nothing matches these filters</strong></div>
 

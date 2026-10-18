@@ -64,7 +64,7 @@ function toggleAllLocations() {
             <option v-for="d in store.datasets || []" :key="d.id" :value="d.id">{{ d.name }}{{ d.origin === 'sample' ? ' (synthetic demo)' : '' }}</option>
           </select>
           <small v-if="runDataset?.origin === 'sample'"><span class="r-demo-chip">Synthetic demo data</span></small>
-          <small v-if="!store.datasets?.length"><RLink to="/app/records?step=sources">Add data in Sources</RLink></small>
+          <small v-if="!store.datasets?.length"><RLink to="/records/workspace/runs/new/sources">Add data in Sources</RLink></small>
         </label>
         <fieldset class="r-field">
           <legend class="r-label">Periods</legend>
@@ -97,7 +97,7 @@ function toggleAllLocations() {
     <section v-if="error?.status === 402" class="r-card r-upsell r-section" role="alert" aria-labelledby="r-402">
       <h2 id="r-402">{{ TIER_SHORT[error.body?.required_tier] || TIER_SHORT[tier] }} checks need an upgrade</h2>
       <p>Your plan includes {{ TIER_LABEL[currentTier] }}. Run the free mandatory checks now, or upgrade to see {{ TIER_SHORT[error.body?.required_tier || tier] }} findings.</p>
-      <div class="r-row"><button type="button" class="r-btn" @click="tier = currentTier; error = null; go()">Run {{ TIER_SHORT[currentTier] }} checks instead</button><RLink to="/app/billing" class="r-btn r-primary">Compare plans</RLink></div>
+      <div class="r-row"><button type="button" class="r-btn" @click="tier = currentTier; error = null; go()">Run {{ TIER_SHORT[currentTier] }} checks instead</button><RLink to="/records/workspace/billing" class="r-btn r-primary">Compare plans</RLink></div>
     </section>
     <ApiAlert v-else :error="error" @dismiss="error = null" />
 
@@ -121,7 +121,7 @@ function toggleAllLocations() {
         <ul class="r-locked-list">
           <li v-for="[t, n] in locked" :key="t"><strong>{{ n }} {{ TIER_SHORT[t]?.toLowerCase() || t }} finding{{ n === 1 ? '' : 's' }} available</strong> — found by {{ TIER_LABEL[t] || t }} checks on this data and not shown on your plan.</li>
         </ul>
-        <RLink to="/app/billing" class="r-btn r-primary">Upgrade in Billing</RLink>
+        <RLink to="/records/workspace/billing" class="r-btn r-primary">Upgrade in Billing</RLink>
       </section>
 
       <section class="r-section" aria-labelledby="r-findings">

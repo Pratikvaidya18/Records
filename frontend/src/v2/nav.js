@@ -1,0 +1,115 @@
+// Navigation from the owner's design handover (docs/design/Records_UI_UX/
+// MENU_CONFIG.json, imported at build time): screens, menus per workspace,
+// the run stepper and proposed routes. Plus what this build implements for
+// each screen, and the single place where a /me without roles falls back.
+// Hiding a menu item is not access control: the API enforces capabilities.
+import {computed} from 'vue';
+import {menus, runStepper, screens} from '../../../docs/design/Records_UI_UX/MENU_CONFIG.json';
+import {session} from './api.js';
+
+export const SCREENS = Object.fromEntries(screens.map(s => [s.id, s]));
+export const MENUS = Object.fromEntries(menus.map(m => [m.id, m]));
+export const RUN_STEPS = runStepper.map(s => ({...s, slug: SCREENS[s.screenId].proposedRoute.split('/').pop()}));
+export const RUN_SLUGS = Object.fromEntries(Object.values(SCREENS).filter(s => s.id.startsWith('RUN') && s.proposedRoute.includes('/runs/:runId/')).map(s => [s.proposedRoute.split('/').pop(), s.id]));
+
+// ---- capabilities (docs/project/CONTRACTS_ROLES.md, phase 1) ----
+const READ = ['workspace.read', 'run.read', 'source.read', 'mapping.read', 'validation.read', 'output.read', 'repository.read', 'inspection.read',
+  'return.read', 'obligation.read', 'location.read', 'organization.read', 'approval.read', 'billing.read'];
+const WRITE = ['source.write', 'validation.run', 'output.create', 'return.write', 'approval.decide'];
+const ADMIN = ['location.manage', 'organization.manage', 'access.manage', 'billing.manage', 'dataset.delete'];
+/** Capabilities the phase-1 server grants or denies. Others in MENU_CONFIG are not enforced yet. */
+export const KNOWN_CAPS = new Set([...READ, ...WRITE, ...ADMIN]);
+const ADMIN_CAPS = [...READ, ...WRITE, ...ADMIN];
+const WORKSPACE_BY_KIND = {company: 'company', consultant: 'consultant', contractor: 'contractor'};
+
+/**
+ * The ONE fallback: until GET /me returns workspace and capabilities, the
+ * signed-in user is treated as the registering admin of their organisation
+ * (workspace from org kind, company by default; all phase-1 capabilities).
+ */
+export const access = computed(() => {
+  const a = session.access || {};
+  const fallback = !a.workspace || !Array.isArray(a.capabilities);
+  return {
+    fallback,
+    workspace: a.workspace || WORKSPACE_BY_KIND[session.org?.kind] || 'company',
+    role: a.role || '',
+    roleLabel: a.role_label || (fallback ? 'Administrator' : a.role || ''),
+    capabilities: new Set(Array.isArray(a.capabilities) ? a.capabilities : ADMIN_CAPS),
+    locationIds: Array.isArray(a.location_ids) ? a.location_ids : [],
+  };
+});
+export const can = cap => access.value.capabilities.has(cap);
+/** A screen is allowed when every capability the server knows about is granted. */
+export function allowed(screenId) {
+  const s = SCREENS[screenId];
+  if (!s) return true;
+  return (s.requiredCapabilities || []).filter(c => KNOWN_CAPS.has(c)).every(c => access.value.capabilities.has(c));
+}
+
+// ---- what this build implements ----
+// live: real backend; partial: real backend for part of the goal (the rest says so);
+// anything else renders the Unavailable state with this reason.
+const PHASE2 = 'This role and screen are phase 2: the roles that use it are not assignable yet.';
+export const IMPLEMENTATION = {
+  PUB01: 'live', PUB02: 'live', PUB03: 'live', PUB04: 'live', PUB05: 'live', PUB06: 'live',
+  HOME01: 'live', HOME02: 'live', HOME03: 'live', ORG02: 'partial', ORG03: 'live', ORG04: 'live',
+  RUN01: 'live', RUN02: 'live', RUN03: 'live', RUN04: 'live', RUN05: 'partial', RUN06: 'partial', RUN08: 'live', RUN11: 'live', RUN13: 'live', RUN14: 'live', RUN15: 'partial',
+  RET01: 'live', RET03: 'live', REP01: 'live', REP02: 'live', ADM03: 'live',
+};
+export const UNAVAILABLE_REASON = {
+  HOME04: 'Exact-version approvals are not built yet: there is no approval record or reviewer assignment on the server.',
+  ORG01: 'Each account is one organisation in this build. Group structures and multiple legal entities are not modelled yet.',
+  RUN07: 'Facts are used exactly as supplied in the dataset. Component classification and fact verification are not built yet.',
+  RUN09: 'Missing-information requests are not built yet. Missing facts are listed per register in Preview and in index.csv.',
+  RUN10: 'Optional advisory is not built yet. Deeper checks are available as validation tiers in Mandatory checks.',
+  RUN12: 'Exact-version approval is not built yet: generated bundles are drafts for your own review.',
+  RET02: 'Standalone return preparation from non-payroll inputs is not built yet. Track obligations under Obligations, reminders and filing evidence.',
+  CON01: 'Each client is a separate organisation account today. There is no consultant portfolio, client switcher or assignment list yet, so no client is listed.',
+  CON02: 'Client engagements and handoffs are not built yet: each client is a separate organisation account.',
+  CTR01: 'Contractor employers and principal-employer sites are not modelled separately yet. Record contractor sites as Locations with the principal employer named.',
+  CTR02: 'Worker assignments to client sites and audience views are not built yet.',
+  KAR01: PHASE2, KAR02: PHASE2,
+  GOV01: PHASE2 + ' Formats are maintained in the format library by the platform team.',
+  GOV02: PHASE2 + ' Publishing rules requires an independent platform reviewer, which is not available in this build.',
+  GOV03: PHASE2, GOV04: PHASE2, GOV05: PHASE2,
+  ADM01: PHASE2, ADM02: PHASE2, ADM04: PHASE2, ADM05: PHASE2,
+};
+export const statusOf = id => IMPLEMENTATION[id] || 'unavailable';
+
+// ---- paths ----
+export const P = {
+  home: '/records', pricing: '/records/pricing', coverage: '/records/coverage', help: '/records/help',
+  signIn: '/records/sign-in', signUp: '/records/sign-up', onboarding: '/records/onboarding',
+  myspace: '/myspace/records', overview: '/records/workspace', queue: '/records/workspace/queue',
+  run: (slug = 'context', id = 'new') => `/records/workspace/runs/${encodeURIComponent(id || 'new')}/${slug}`,
+  bundle: id => `/records/workspace/runs/${encodeURIComponent(id)}/preview`,
+  processing: id => `/records/workspace/runs/${encodeURIComponent(id)}/processing`,
+  repository: '/records/workspace/repository', library: '/records/workspace/repository?tab=library',
+  libraryDetail: id => `/records/workspace/library/${encodeURIComponent(id)}`,
+  inspection: '/records/workspace/inspection-packs/new',
+  returns: '/records/workspace/returns', reminders: '/records/workspace/returns/reminders',
+  locations: '/records/workspace/locations', data: '/records/workspace/data', dataset: id => `/records/workspace/data?dataset=${encodeURIComponent(id)}`,
+  billing: '/records/workspace/billing', templates: '/records/workspace/input-templates', classic: '/records/workspace/classic-mapping',
+  access: '/records/workspace/access',
+};
+
+/** A menu link for a screen: route params filled from the current context. */
+export function screenHref(id) {
+  const s = SCREENS[id];
+  if (!s) return '/';
+  return s.proposedRoute
+    .replace(':runId', 'new').replace(':packId', 'new')
+    .replace(':organizationId', encodeURIComponent(session.org?.id || 'current'))
+    .replace(/:[A-Za-z]+/g, 'select');
+}
+
+/** Groups for the signed-in sidebar: MySpace, then the workspace menu, filtered by capability. */
+export const sidebar = computed(() => {
+  const ws = MENUS[access.value.workspace] || MENUS.company;
+  return [...MENUS.myspace.groups, ...ws.groups].map(g => ({
+    id: g.id, label: g.label,
+    items: g.screenIds.filter(allowed).map(id => ({id, label: SCREENS[id].title, to: screenHref(id), status: statusOf(id)})),
+  })).filter(g => g.items.length);
+});
+export const publicMenu = MENUS.public.groups[0].screenIds.map(id => ({id, label: SCREENS[id].title, to: SCREENS[id].proposedRoute}));

@@ -64,7 +64,7 @@ async function upload() {
       <section class="r-card r-soft-card" aria-labelledby="r-classic-h">
         <h2 id="r-classic-h">Client file in another layout?</h2>
         <p class="r-small r-muted">For arbitrary payroll workbooks, use the classic mapping workspace to map columns field by field, review findings and keep reusable client mapping templates.</p>
-        <RLink to="/app/classic" class="r-btn">Open classic mapping workspace</RLink>
+        <RLink to="/records/workspace/classic-mapping" class="r-btn">Open classic mapping workspace</RLink>
       </section>
     </div>
 

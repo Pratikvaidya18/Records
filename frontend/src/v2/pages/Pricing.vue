@@ -11,7 +11,7 @@ const {plans, tiers, error, loading, load, matrix, limitRows} = usePlans();
 onMounted(load);
 
 function choose(p) {
-  const target = session.user ? `/app/billing?plan=${encodeURIComponent(p.id)}` : `/signup?plan=${encodeURIComponent(p.id)}`;
+  const target = session.user ? `/records/workspace/billing?plan=${encodeURIComponent(p.id)}` : `/records/sign-up?plan=${encodeURIComponent(p.id)}`;
   navigate(target);
 }
 </script>
@@ -63,7 +63,7 @@ function choose(p) {
         </table>
       </div>
     </section>
-    <p class="r-small r-muted r-section">Already have an account? <RLink to="/login?next=/app/billing">Sign in to change plan</RLink>.</p>
+    <p class="r-small r-muted r-section">Already have an account? <RLink to="/records/sign-in?next=/records/workspace/billing">Sign in to change plan</RLink>.</p>
   </div>
 </template>
 

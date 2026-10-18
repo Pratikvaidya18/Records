@@ -12,6 +12,7 @@ export const session = reactive({
   org: null,
   csrf: '',
   subscription: null,
+  access: null,       // {role, role_label, workspace, capabilities, location_ids} from /me when the server sends them
 });
 
 export class ApiError extends Error {
@@ -32,10 +33,13 @@ function setSession(data) {
   if ('org' in data) session.org = data.org;
   if (data.csrf) session.csrf = data.csrf;
   if ('subscription' in data) session.subscription = data.subscription;
+  if ('workspace' in data || 'capabilities' in data || 'role' in data) {
+    session.access = {role: data.role || '', role_label: data.role_label || '', workspace: data.workspace || '', capabilities: data.capabilities, location_ids: data.location_ids || [], org_kind: data.org_kind || ''};
+  }
   session.checked = true;
 }
 export function clearSession() {
-  session.user = null; session.org = null; session.csrf = ''; session.subscription = null; session.checked = true;
+  session.user = null; session.org = null; session.csrf = ''; session.subscription = null; session.access = null; session.checked = true;
 }
 
 async function parseBody(res) {

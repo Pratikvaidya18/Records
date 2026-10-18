@@ -9,7 +9,7 @@ import {createMockApi} from './mockApi.js';
 export async function settle(n = 12) { for (let i = 0; i < n; i++) await flushPromises(); }
 
 export function resetApp() {
-  session.checked = false; session.user = null; session.org = null; session.csrf = ''; session.subscription = null;
+  session.checked = false; session.user = null; session.org = null; session.csrf = ''; session.subscription = null; session.access = null;
   resetStore();
 }
 

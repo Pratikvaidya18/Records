@@ -1,5 +1,5 @@
 <script setup>
-// Records run · Preview and Package for one bundle. Polls GET /bundles/:id
+// Records run · Processing (RUN13), Preview (RUN14) and Delivery (RUN15) for one bundle. Polls GET /bundles/:id
 // until a terminal status, links each register PDF, and downloads the ZIP
 // through the API so 402/404 stay visible.
 import {ref, computed, onMounted, onUnmounted} from 'vue';
@@ -41,6 +41,7 @@ function retry() { error.value = null; failures = 0; clearTimeout(timer); poll()
 const pct = computed(() => bundle.value?.total ? Math.round((bundle.value.done || 0) / bundle.value.total * 100) : 0);
 const terminal = computed(() => TERMINAL_BUNDLE.has(bundle.value?.status));
 const canDownload = computed(() => bundle.value && (bundle.value.status === 'done' || bundle.value.status === 'partial'));
+const itemCounts = computed(() => (bundle.value?.items || []).reduce((m, i) => (m[i.status] = (m[i.status] || 0) + 1, m), {}));
 const missingTotal = computed(() => (bundle.value?.items || []).reduce((s, i) => s + (Number(i.missing_count) || 0), 0));
 const req = computed(() => bundle.value?.request || {});
 const periodText = computed(() => !req.value.period_from ? '—' : req.value.period_from === req.value.period_to ? periodLabel(req.value.period_from) : periodLabel(req.value.period_from) + ' → ' + periodLabel(req.value.period_to));
@@ -62,7 +63,7 @@ async function download() {
   <div class="r-bview">
     <div class="r-spread r-bview-head">
       <div>
-        <h2 class="r-m0">{{ view === 'package' ? 'Package' : 'Preview' }} · bundle <span class="r-mono">{{ id }}</span></h2>
+        <h2 class="r-m0">{{ view === 'package' ? 'Delivery' : view === 'processing' ? 'Processing' : 'Preview' }} · bundle <span class="r-mono">{{ id }}</span></h2>
         <p v-if="bundle?.request" class="r-small r-muted r-m0">
           {{ periodText }}
           <template v-if="req.inspection"> · {{ req.inspection }} inspection</template>
@@ -75,7 +76,7 @@ async function download() {
       </div>
     </div>
     <ApiAlert :error="dlError" title="Not available." @dismiss="dlError = null" />
-    <div v-if="error && error.status === 404 && !bundle" class="r-alert r-err" role="alert"><span class="r-alert-icon" aria-hidden="true">!</span><div><strong>Bundle not found.</strong> It does not exist, or it belongs to another organisation. Bundles are only visible to the organisation that created them.</div><a class="r-btn r-sm" href="/app/repository">Your bundles</a></div>
+    <div v-if="error && error.status === 404 && !bundle" class="r-alert r-err" role="alert"><span class="r-alert-icon" aria-hidden="true">!</span><div><strong>Bundle not found.</strong> It does not exist, or it belongs to another organisation. Bundles are only visible to the organisation that created them.</div><a class="r-btn r-sm" href="/records/workspace/repository">Your bundles</a></div>
     <div v-else-if="error" class="r-alert r-err" role="alert"><span class="r-alert-icon" aria-hidden="true">!</span><div>{{ error.message }} <template v-if="!polling">Status updates have stopped.</template></div><button type="button" class="r-btn r-sm" @click="retry">Retry</button></div>
 
     <section v-if="bundle" class="r-card" aria-labelledby="r-bs-h">
@@ -92,6 +93,7 @@ async function download() {
 
     <section v-if="bundle && view === 'package'" class="r-card r-section" aria-labelledby="r-scope-h">
       <h3 id="r-scope-h">What the ZIP contains</h3>
+      <p class="r-small"><span class="r-badge r-warn">Partly available</span> Download is available now. Secure sending to a recipient, expiry, revocation and delivery receipts are not available in this build.</p>
       <p class="r-small r-muted">The same scope is written to README.txt inside the ZIP, with index.csv listing every register and its missing facts.</p>
       <dl class="r-facts">
         <div><dt>Dataset</dt><dd class="r-mono r-small">{{ req.dataset_id || '—' }}</dd></div>
@@ -107,13 +109,17 @@ async function download() {
         <h4>Not rendered ({{ bundle.not_rendered.length }})</h4>
         <ul class="r-small"><li v-for="(s, i) in bundle.not_rendered" :key="i"><span class="r-badge" :class="APPLICABILITY[s.state]?.cls">{{ APPLICABILITY[s.state]?.label || s.state }}</span> {{ s.format_id || '—' }} · {{ locationName(s.location_id) }} · {{ s.period }} — {{ s.reason }}</li></ul>
       </template>
-      <p class="r-alert r-warn r-small"><span class="r-alert-icon" aria-hidden="true">!</span><span>A generated or downloaded file is not a filed return or a certified register. Review it, sign where required and file it yourself; then record it under Returns &amp; reminders.</span></p>
+      <p class="r-alert r-warn r-small"><span class="r-alert-icon" aria-hidden="true">!</span><span>A generated or downloaded file is not a filed return or a certified register. Review it, sign where required and file it yourself; then record it under Obligations, reminders and filing evidence.</span></p>
       <div class="r-row">
-        <RLink :to="'/app/repository?bundle=' + encodeURIComponent(id)" class="r-btn">Open in Repository</RLink>
-        <RLink to="/app/returns" class="r-btn r-ghost">Returns &amp; reminders</RLink>
+        <RLink :to="'/records/workspace/repository?bundle=' + encodeURIComponent(id)" class="r-btn">Open in Repository</RLink>
+        <RLink to="/records/workspace/returns/reminders" class="r-btn r-ghost">Obligations, reminders and filing evidence</RLink>
       </div>
     </section>
 
+    <section v-if="bundle && view === 'processing' && bundle.items?.length" class="r-card r-flush r-section" aria-labelledby="r-stage-h">
+      <div class="r-card-head"><h3 id="r-stage-h">Items by status</h3><span class="r-xs r-muted">As reported by the server</span></div>
+      <ul class="r-actions-list"><li v-for="(n, st) in itemCounts" :key="st"><span><span class="r-badge" :class="BUNDLE_STATUS[st]?.cls">{{ BUNDLE_STATUS[st]?.label || st }}</span></span><strong>{{ n }}</strong></li></ul>
+    </section>
     <section v-if="bundle?.items?.length && view === 'preview'" class="r-card r-flush r-section" aria-labelledby="r-bi-h">
       <div class="r-card-head"><h3 id="r-bi-h">Registers</h3><span class="r-badge">{{ bundle.items.length }}</span></div>
       <div class="r-table-wrap" tabindex="0" role="region" aria-label="Bundle items">
@@ -122,7 +128,7 @@ async function download() {
           <tbody>
             <tr v-for="(it, n) in bundle.items" :key="n">
               <td class="r-num">{{ n + 1 }}</td>
-              <td><RLink :to="'/app/library/' + encodeURIComponent(it.format_id)">{{ it.form_code ? it.form_code + ' · ' : '' }}{{ it.format_id }}</RLink></td>
+              <td><RLink :to="'/records/workspace/library/' + encodeURIComponent(it.format_id)">{{ it.form_code ? it.form_code + ' · ' : '' }}{{ it.format_id }}</RLink></td>
               <td>{{ it.location_name || locationName(it.location_id) }}</td>
               <td>{{ it.period }}</td>
               <td><span class="r-badge" :class="BUNDLE_STATUS[it.status]?.cls">{{ BUNDLE_STATUS[it.status]?.label || it.status }}</span><br><span v-if="it.error" class="r-xs r-err-text">{{ it.error }}</span></td>
@@ -135,8 +141,8 @@ async function download() {
       </div>
       <p class="r-xs r-muted r-card-body">Outputs are prepared from your data; legal certification remains with your compliance reviewer. Missing facts are left blank in the register and listed in index.csv.</p>
     </section>
-    <div v-if="bundle && view === 'preview'" class="r-form-actions">
-      <button type="button" class="r-btn r-primary" :disabled="!terminal" @click="emit('next')">Continue to Package</button>
+    <div v-if="bundle && view !== 'package'" class="r-form-actions">
+      <button type="button" class="r-btn r-primary" :disabled="!terminal" @click="emit('next')">{{ view === 'processing' ? 'Continue to Preview' : 'Continue to Delivery' }}</button>
       <span v-if="!terminal" class="r-small r-muted">Available when generation finishes.</span>
     </div>
   </div>

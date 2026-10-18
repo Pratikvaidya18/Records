@@ -82,7 +82,7 @@ const paramRows = computed(() => Array.isArray(params.value?.parameters) ? param
           <ul class="r-small r-bind-acts"><li v-for="[a, n] in lib.byAct.slice(0, 8)" :key="a">{{ actLabel(a) }} · {{ num(n) }}</li></ul>
         </template>
         <p v-else-if="!errors.lib" class="r-muted" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading…</p>
-        <RLink to="/app/repository?tab=library" class="r-btn r-sm">Open the format library</RLink>
+        <RLink to="/records/workspace/repository?tab=library" class="r-btn r-sm">Open the format library</RLink>
       </section>
     </div>
 

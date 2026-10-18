@@ -40,7 +40,7 @@ const maxState = computed(() => Math.max(1, ...states.value.map(([, n]) => n)));
         <h1>Formats in the library</h1>
         <p>Counts of source register, return and notice formats the library can render, by Act and by state. A format being in the library does not mean it applies to your establishment — Records checks applicability per location and period.</p>
       </div>
-      <RLink :to="session.user ? '/app/repository?tab=library' : '/signup'" class="r-btn r-primary">{{ session.user ? 'Open the library' : 'Sign up to preview formats' }}</RLink>
+      <RLink :to="session.user ? '/records/workspace/repository?tab=library' : '/records/sign-up'" class="r-btn r-primary">{{ session.user ? 'Open the library' : 'Sign up to preview formats' }}</RLink>
     </div>
 
     <form class="r-card r-filters" role="search" @submit.prevent>
@@ -57,7 +57,7 @@ const maxState = computed(() => Math.max(1, ...states.value.map(([, n]) => n)));
       </p>
     </form>
 
-    <div v-if="error" class="r-alert r-warn" role="alert"><span class="r-alert-icon" aria-hidden="true">!</span><div>{{ error }} <RLink to="/signup">Create free account</RLink> · <RLink to="/login">Sign in</RLink></div></div>
+    <div v-if="error" class="r-alert r-warn" role="alert"><span class="r-alert-icon" aria-hidden="true">!</span><div>{{ error }} <RLink to="/records/sign-up">Create free account</RLink> · <RLink to="/records/sign-in">Sign in</RLink></div></div>
 
     <div v-if="data" class="r-grid-2 r-section">
       <section class="r-card r-flush" aria-labelledby="r-by-act">
