@@ -19,7 +19,7 @@ export async function caption(page, text, hold = Number(process.env.RECORDS_E2E_
   fs.mkdirSync(outDir, { recursive: true })
   const id = test.info().title.split(' ')[0]
   const video = await page.video()?.path().catch(() => null)
-  fs.appendFileSync(path.join(outDir, 'captions.jsonl'), JSON.stringify({ test: id, title: test.info().title, video: video ? path.basename(video) : null, ms: Date.now() - started.get(page), text }) + '\n')
+  fs.appendFileSync(path.join(outDir, 'captions.jsonl'), JSON.stringify({ test: id, title: test.info().title, dir: test.info().outputDir, video: video ? path.basename(video) : null, ms: Date.now() - started.get(page), text }) + '\n')
   await page.evaluate(([t, b]) => {
     let el = document.getElementById('e2e-caption')
     if (!el) {

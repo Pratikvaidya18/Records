@@ -38,6 +38,23 @@ for c in caps:
         titles[t] = c.get('title', t)
     if c.get('video') and c['video'] not in segs[t]:
         segs[t].append(c['video'])
+# Playwright renames each test's own page recording to video.webm in that
+# test's output directory once the test ends; only extra contexts keep their
+# page@<hash>.webm name. Resolve a renamed recording through the test's
+# output directory (logged as "dir"; older runs: matched by scenario id).
+dirs = {}
+for c in caps:
+    if c.get('dir'):
+        dirs.setdefault(c['test'], c['dir'])
+for t in order:
+    if t not in dirs:
+        hits = [os.path.join(results, d) for d in os.listdir(results) if ('-%s-' % t) in d]
+        if len(hits) == 1:
+            dirs[t] = hits[0]
+    renamed = os.path.join(dirs.get(t, ''), 'video.webm')
+    for v in segs[t]:
+        if v not in webm and os.path.exists(renamed):
+            webm[v] = renamed
 missing = [v for t in order for v in segs[t] if v not in webm]
 if missing:
     sys.exit('video files not found: %s' % missing)
@@ -63,7 +80,7 @@ def dur(p):
                                 capture_output=True, text=True, check=True).stdout)
 
 
-stamp = datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')
+stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
 parts, chapters, t0 = [], [], 0.0
 title = os.path.join(out, 'p000-title.mp4')
 card(title, 6, ['Records by Karma — product walkthrough', f'Build {build}   |   recorded {stamp}',
