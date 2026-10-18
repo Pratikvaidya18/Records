@@ -76,7 +76,7 @@ export function createMockApi(opts = {}) {
     user: {id: 'u1', name: 'Priya Rao', email: 'priya@example.test'},
     org: {id: 'org-1', name: 'Rao Textiles', kind: 'company'},
     csrf: 'csrf-token-1',
-    subscription: opts.subscription ?? {plan_id: opts.tier || 'free', tier: opts.tier || 'free', status: 'active'},
+    subscription: opts.subscription ?? {tier: opts.tier || 'free', status: opts.tier && opts.tier !== 'free' ? 'active' : 'trial', trial_bundles_left: 3, entitlements: [], test_mode: true},
     locations: opts.locations ?? demoLocations(),
     datasets: opts.datasets ?? [demoDataset()],
     bundles: opts.bundles ?? [],
@@ -160,7 +160,7 @@ export function createMockApi(opts = {}) {
       const plan = demoPlans().plans.find(p => p.id === body.plan_id);
       const order = {id: 'ord-' + state.seq++, amount: (plan?.price_inr_month || 0) * body.months, status: 'paid_test', plan_id: body.plan_id, tier: body.tier, months: body.months, created_at: '2026-10-18T09:00:00Z'};
       state.orders.push({key, public: order});
-      state.subscription = {plan_id: body.plan_id, tier: body.tier, status: 'active'};
+      state.subscription = {tier: body.tier, status: 'active', trial_bundles_left: 3, test_mode: true, entitlements: [{id: 'ent-' + order.id, tier: body.tier, valid_until: '2027-01-18T00:00:00Z', order_id: order.id, test_mode: true}]};
       return json(201, order);
     },
     'GET /orders': () => json(200, state.orders.map(o => o.public)),

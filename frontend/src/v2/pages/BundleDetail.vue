@@ -38,7 +38,8 @@ const pct = computed(() => bundle.value?.total ? Math.round((bundle.value.done |
 const terminal = computed(() => TERMINAL_BUNDLE.has(bundle.value?.status));
 const canDownload = computed(() => bundle.value && (bundle.value.status === 'done' || bundle.value.status === 'partial'));
 const missingTotal = computed(() => (bundle.value?.items || []).reduce((s, i) => s + (Number(i.missing_count) || 0), 0));
-const itemUrl = (i, n) => `/api/v2/bundles/${encodeURIComponent(id)}/items/${i.n ?? n}.pdf`;
+// Items are numbered from 1 by the API (items/{n}.pdf, n = 1..len(items)).
+const itemUrl = (i, n) => `/api/v2/bundles/${encodeURIComponent(id)}/items/${i.n ?? n + 1}.pdf`;
 
 async function download() {
   downloading.value = true; dlError.value = null;

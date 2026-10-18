@@ -31,6 +31,7 @@ const plan = computed(() => plans.value.find(p => p.id === planId.value));
 const paid = computed(() => plans.value.filter(p => Number(p.price_inr_month) > 0));
 const total = computed(() => plan.value ? Number(plan.value.price_inr_month) * months.value : 0);
 const sub = computed(() => session.subscription);
+const ent = computed(() => [...(sub.value?.entitlements || [])].sort((a, b) => String(b.valid_until).localeCompare(String(a.valid_until)))[0]);
 
 async function checkout() {
   if (!plan.value || busy.value) return;
@@ -56,9 +57,9 @@ async function checkout() {
         <h2 id="r-sub-h">Current subscription</h2>
         <p class="r-plan-now"><span class="r-badge r-accent">{{ TIER_SHORT[currentTier] }}</span> {{ TIER_LABEL[currentTier] }}</p>
         <dl class="r-dl">
-          <div><dt>Plan</dt><dd>{{ sub?.plan_id || sub?.plan_name || 'Free (no subscription)' }}</dd></div>
-          <div><dt>Status</dt><dd>{{ sub?.status || '—' }}</dd></div>
-          <div v-if="sub?.expires_at || sub?.current_period_end"><dt>Valid until</dt><dd>{{ dateLabel(sub.expires_at || sub.current_period_end) }}</dd></div>
+          <div><dt>Status</dt><dd>{{ sub?.status === 'active' ? 'Active (test-mode entitlement)' : sub?.status === 'trial' ? 'Trial' : sub?.status || 'Free' }}</dd></div>
+          <div v-if="ent"><dt>Entitlement</dt><dd>{{ TIER_SHORT[ent.tier] || ent.tier }} until {{ dateLabel(ent.valid_until) }}<span v-if="ent.order_id" class="r-xs r-muted"> · order {{ ent.order_id }}</span></dd></div>
+          <div v-if="sub?.trial_bundles_left !== undefined"><dt>Trial bundle downloads left</dt><dd>{{ sub.trial_bundles_left }}</dd></div>
         </dl>
         <p class="r-small r-muted">Mandatory checks remain free on every plan.</p>
       </section>

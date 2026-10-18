@@ -72,6 +72,9 @@ func TestBindingResolution(t *testing.T) {
 	if v, st := res.cell("sign.employee", rc); v != "" || st != resBlank {
 		t.Errorf("signature column must be blank")
 	}
+	if v, st := res.header("loc.headcount"); st != resOK || v != "" {
+		t.Errorf("zero headcount must be blank, got %q", v)
+	}
 	if !res.knownColumnBinding("event.advances.installment") || res.knownColumnBinding("emp.salary") || res.knownColumnBinding("event.bonus.amount") {
 		t.Error("binding vocabulary")
 	}
@@ -139,6 +142,21 @@ func TestMissingFactsBlankStaysBlank(t *testing.T) {
 	m2, _ := buildModel(req)
 	if m2.Header[3].Value != "" || len(missingFor(m2.Missing, "", "loc.contractor")) != 1 {
 		t.Errorf("header missing %+v", m2.Header[3])
+	}
+}
+
+func TestPerEmployeeHeader(t *testing.T) {
+	req := syntheticRequest(finesEntry("x"))
+	req.Entry.HeaderFields = []workforce.HeaderField{{Label: "Name", Binding: "emp.name"}, {Label: "Wages", Binding: "month.gross"}, {Label: "Signature", Binding: "sign.employer"}, {Label: "Workers", Binding: "loc.headcount"}}
+	req.Location.Headcount = 42
+	m, _ := buildModel(req)
+	if m.Header[0].Value != "" || len(missingFor(m.Missing, "", "emp.name")) != 1 || m.Header[3].Value != "42" || len(missingFor(m.Missing, "", "sign.employer")) != 0 {
+		t.Errorf("multi-employee header %+v", m.Header)
+	}
+	req.Employees, req.Months = req.Employees[2:3], req.Months[2:3]
+	m, _ = buildModel(req)
+	if m.Header[0].Value != "Chitra Synthetic" || m.Header[1].Value != "15000.50" {
+		t.Errorf("single-employee header %+v", m.Header)
 	}
 }
 

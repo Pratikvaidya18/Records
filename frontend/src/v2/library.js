@@ -12,7 +12,7 @@ export function summarise(body) {
   const byAct = countEntries(body?.counts?.by_act).sort((a, b) => b[1] - a[1]);
   const byState = countEntries(body?.counts?.by_state).sort((a, b) => b[1] - a[1]);
   const formats = Array.isArray(body?.formats) ? body.formats : [];
-  const total = formats.length || byAct.reduce((s, [, n]) => s + n, 0);
+  const total = Number(body?.counts?.total) || formats.length || byAct.reduce((s, [, n]) => s + n, 0);
   const states = byState.filter(([s]) => s && s !== 'Central').length;
   return {formats, byAct, byState, total, acts: byAct.length, states};
 }
