@@ -28,16 +28,19 @@ type Slab struct {
 // EffectiveFrom means "since before any period this product handles" and an
 // empty EffectiveTo means "until further notice". Both bounds are inclusive.
 type Param struct {
-	Key           string               `json:"key"`
-	Value         string               `json:"value,omitempty"`
-	Unit          string               `json:"unit,omitempty"`
-	EffectiveFrom string               `json:"effective_from"`
-	EffectiveTo   string               `json:"effective_to,omitempty"`
-	Jurisdiction  string               `json:"jurisdiction"`
-	Category      string               `json:"category,omitempty"`
-	Rounding      string               `json:"rounding,omitempty"`
-	Slabs         []Slab               `json:"slabs,omitempty"`
-	Provenance    workforce.Provenance `json:"provenance"`
+	Key           string `json:"key"`
+	Value         string `json:"value,omitempty"`
+	Unit          string `json:"unit,omitempty"`
+	EffectiveFrom string `json:"effective_from"`
+	EffectiveTo   string `json:"effective_to,omitempty"`
+	Jurisdiction  string `json:"jurisdiction"`
+	Category      string `json:"category,omitempty"`
+	Rounding      string `json:"rounding,omitempty"`
+	Slabs         []Slab `json:"slabs,omitempty"`
+	// AppliesTo limits a rate to locations with one of these establishment
+	// types (for example a shops-and-commercial minimum wage). Empty = all.
+	AppliesTo  []string             `json:"applies_to,omitempty"`
+	Provenance workforce.Provenance `json:"provenance"`
 }
 
 func (p Param) covers(date string) bool {

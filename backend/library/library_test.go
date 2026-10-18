@@ -3,6 +3,7 @@ package library
 import (
 	"encoding/json"
 	"os"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -157,6 +158,28 @@ func TestEmbeddedEntriesValid(t *testing.T) {
 	for _, e := range c.All() {
 		if err := ValidateEntry(e); err != nil {
 			t.Error(err)
+		}
+	}
+}
+
+// Daily attendance columns must run 1..N without holes or repeats; the
+// renderer extends a short run to the month's length, but cannot recover a
+// day whose column was left unbound in the middle of the grid.
+func TestDayColumnsContiguous(t *testing.T) {
+	c := mustLoad(t)
+	for _, e := range c.All() {
+		var days []int
+		for _, col := range e.Columns {
+			if rest, ok := strings.CutPrefix(col.Binding, "att.day:"); ok {
+				n, _ := strconv.Atoi(rest)
+				days = append(days, n)
+			}
+		}
+		for i, d := range days {
+			if d != i+1 {
+				t.Errorf("%s: day columns %v are not 1..%d in order", e.ID, days, len(days))
+				break
+			}
 		}
 	}
 }

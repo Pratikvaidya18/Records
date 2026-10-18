@@ -525,6 +525,12 @@ def extract_columns(g, heading_rows, number_row):
                "cell": label_cell or "", "col": c}
         if c in day_cols and as_int(label) == day_cols[c]:
             col["day"] = day_cols[c]
+        elif c in day_cols and label.split() and as_int(label.split()[-1]) == day_cols[c]:
+            # A merged heading such as "Hours worked on 14": keep the day number
+            # as the label and the rest as the group, so the day is bound.
+            col["day"] = day_cols[c]
+            group = " / ".join(x for x in (group, label.rsplit(None, 1)[0]) if x)
+            col["label"], col["group"] = str(day_cols[c]), group
         cols.append(col)
     return cols
 

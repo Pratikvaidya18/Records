@@ -66182,11 +66182,12 @@
     },
     {
      "key": "c22",
-     "label": "Hours worked on 14",
-     "group": "",
+     "label": "14",
+     "group": "Hours worked on",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "att.day:14",
+     "confidence": 0.9,
+     "repeat": "days",
      "cell": "V10",
      "col": 22
     },

@@ -727,3 +727,53 @@ func TestResolveAfterStateFinalRules(t *testing.T) {
 		t.Errorf("wages after final rules: %+v", items)
 	}
 }
+
+func TestBlankDANotZero(t *testing.T) {
+	e := eng_(t)
+	E := []workforce.Employee{emp("E1"), emp("E2")}
+	// E1 carries DA; E2's DA is blank. E2's PF of 12% of basic alone would
+	// pass if blank DA were read as zero; it must be skipped instead.
+	m1 := month("E1", "L-KA", "2026-08", map[string]string{"basic": "10000", "da": "2000"}, map[string]string{"pf": "1440"})
+	m2 := month("E2", "L-KA", "2026-08", map[string]string{"basic": "10000"}, map[string]string{"pf": "1"})
+	r := e.Validate(ds(E, m1, m2), []workforce.Location{locKA}, nil, workforce.TierBasic)
+	for _, f := range findings(r, "BASIC_PF_AMOUNT") {
+		if f.Employee == "E2" {
+			t.Errorf("E2 checked against basic alone: %+v", f)
+		}
+	}
+	if !hasUnchecked(r, "DA not supplied for some records") {
+		t.Errorf("missing unchecked reason: %v", r.Unchecked)
+	}
+	// No record carries DA: checks run on basic and the assumption is stated.
+	m2 = month("E2", "L-KA", "2026-08", map[string]string{"basic": "10000"}, map[string]string{"pf": "1200"})
+	r = e.Validate(ds(E[1:], m2), []workforce.Location{locKA}, nil, workforce.TierBasic)
+	if fs := findings(r, "BASIC_PF_AMOUNT"); len(fs) != 0 {
+		t.Errorf("basic-only PF should pass: %+v", fs)
+	}
+	if !hasUnchecked(r, "assume there is no DA component") {
+		t.Errorf("assumption not stated: %v", r.Unchecked)
+	}
+}
+
+func TestMinWageEstablishmentScope(t *testing.T) {
+	e := eng_(t)
+	E := []workforce.Employee{emp("E1")}
+	E[0].LocationID = "L-MH"
+	m := month("E1", "L-MH", "2026-08", map[string]string{"basic": "9000"}, nil)
+	m.DaysPayable = "30"
+	// The Maharashtra rate is for shops & commercial establishments: the Pune
+	// factory is not checked against it.
+	r := e.Validate(ds(E, m), []workforce.Location{locMH}, nil, workforce.TierPremium)
+	if fs := findings(r, "PREM_MIN_WAGE"); len(fs) != 0 {
+		t.Errorf("factory checked against shops rate: %+v", fs)
+	}
+	if !hasUnchecked(r, "covers shop/commercial establishments only") {
+		t.Errorf("missing scope reason: %v", r.Unchecked)
+	}
+	shop := locMH
+	shop.EstablishmentTypes = []string{"shop"}
+	r = e.Validate(ds(E, m), []workforce.Location{shop}, nil, workforce.TierPremium)
+	if fs := findings(r, "PREM_MIN_WAGE"); len(fs) == 0 {
+		t.Error("shop below the Zone I minimum not flagged")
+	}
+}

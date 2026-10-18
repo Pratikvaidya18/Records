@@ -436,7 +436,11 @@
     "status": "corroborated_secondary",
     "note": "Shops & commercial establishments Zone I, basic + VDA 4134, Jul–Dec 2026; highly skilled not obtained; scheduled-employment rates for factories not obtained."
    },
-   "effective_to": "2026-12-31"
+   "effective_to": "2026-12-31",
+   "applies_to": [
+    "shop",
+    "commercial"
+   ]
   },
   {
    "key": "min_wage.monthly",
@@ -450,7 +454,11 @@
     "status": "corroborated_secondary",
     "note": "Shops & commercial establishments Zone I, basic + VDA 4134, Jul–Dec 2026; highly skilled not obtained; scheduled-employment rates for factories not obtained."
    },
-   "effective_to": "2026-12-31"
+   "effective_to": "2026-12-31",
+   "applies_to": [
+    "shop",
+    "commercial"
+   ]
   },
   {
    "key": "min_wage.monthly",
@@ -464,7 +472,11 @@
     "status": "corroborated_secondary",
     "note": "Shops & commercial establishments Zone I, basic + VDA 4134, Jul–Dec 2026; highly skilled not obtained; scheduled-employment rates for factories not obtained."
    },
-   "effective_to": "2026-12-31"
+   "effective_to": "2026-12-31",
+   "applies_to": [
+    "shop",
+    "commercial"
+   ]
   }
  ]
 }
