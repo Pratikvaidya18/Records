@@ -756,11 +756,11 @@ func main() {
 			log.Fatal(e)
 		}
 	}
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "8080"
+	addr, addrErr := listenAddress(os.Getenv)
+	if addrErr != nil {
+		log.Fatal(addrErr)
 	}
-	srv := &http.Server{Addr: "127.0.0.1:" + port, Handler: http.HandlerFunc(handler), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 120 * time.Second, IdleTimeout: 60 * time.Second}
+	srv := &http.Server{Addr: addr, Handler: rootHandler(nil, http.HandlerFunc(handler), os.Getenv("RECORDS_STATIC_DIR")), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 120 * time.Second, IdleTimeout: 60 * time.Second}
 	log.Printf("Synthetic development API on http://%s", srv.Addr)
 	log.Fatal(srv.ListenAndServe())
 }
