@@ -608,12 +608,18 @@ func TestResolvePrePostCode(t *testing.T) {
 	if stateOf(items, "clra-tn-xiii", "2025-10") != "applicable" || stateOf(items, "pow-tn-wages", "2025-10") != "applicable" || stateOf(items, "cow-central-wages", "2025-10") != "" {
 		t.Errorf("2025-10: %+v", items)
 	}
-	// 2025-12 labour code: TN CLRA has only pre-code → format_not_supplied; CoW applicable; PoW not silently used.
-	if stateOf(items, "format_not_supplied:clra:Tamil Nadu", "2025-12") != "format_not_supplied" || stateOf(items, "clra-tn-xiii", "2025-12") != "" {
-		t.Errorf("2025-12 clra: %+v", items)
+	// 2025-12: the Codes govern calculations, but Tamil Nadu has no final Code
+	// rules recorded, so its pre-code formats remain operative and say so.
+	if stateOf(items, "clra-tn-xiii", "2025-12") != "applicable" || stateOf(items, "pow-tn-wages", "2025-12") != "applicable" || stateOf(items, "cow-central-wages", "2025-12") != "" {
+		t.Errorf("2025-12 pre-code formats: %+v", items)
 	}
-	if stateOf(items, "cow-central-wages", "2025-12") != "applicable" || stateOf(items, "pow-tn-wages", "2025-12") != "" {
-		t.Errorf("2025-12 wages: %+v", items)
+	for _, a := range items {
+		if a.Period == "2025-12" && a.FormatID == "clra-tn-xiii" && !strings.Contains(a.Reason, "Pre-code state format used: Tamil Nadu") {
+			t.Errorf("reason must explain the pre-code format: %q", a.Reason)
+		}
+		if a.State == "format_not_supplied" && strings.Contains(a.FormatID, "code_wages") {
+			t.Errorf("a Labour Code act has no pre-code edition to be missing: %+v", a)
+		}
 	}
 	// 2025-11 transition: both sets, flagged.
 	for _, id := range []string{"clra-tn-xiii", "cow-central-wages"} {
@@ -668,5 +674,24 @@ func TestResolveFilters(t *testing.T) {
 	// Bad range → empty, not panic.
 	if items := e.Resolve(lib, []workforce.Location{locKA}, workforce.BundleRequest{PeriodFrom: "2025-12", PeriodTo: "2025-10"}); len(items) != 0 {
 		t.Errorf("reversed range: %+v", items)
+	}
+}
+
+// Once a state's final Code rules are in force, its periods need Labour Code
+// formats and a missing one is reported, never silently replaced.
+func TestResolveAfterStateFinalRules(t *testing.T) {
+	base := eng_(t).Registry()
+	reg := *base
+	reg.Params = append(append([]Param(nil), base.Params...), Param{Key: "code_rules.final", Value: "2025-12-01", EffectiveFrom: "2025-12-01", Jurisdiction: "Tamil Nadu", Provenance: workforce.Provenance{Source: "test fixture", Status: "engineering_default"}})
+	e, err := NewWithRegistry(&reg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	items := e.Resolve(lib, []workforce.Location{locTN}, workforce.BundleRequest{PeriodFrom: "2025-12", PeriodTo: "2025-12"})
+	if stateOf(items, "format_not_supplied:clra:Tamil Nadu", "2025-12") != "format_not_supplied" || stateOf(items, "clra-tn-xiii", "2025-12") != "" {
+		t.Errorf("clra after final rules: %+v", items)
+	}
+	if stateOf(items, "cow-central-wages", "2025-12") != "applicable" || stateOf(items, "pow-tn-wages", "2025-12") != "" {
+		t.Errorf("wages after final rules: %+v", items)
 	}
 }

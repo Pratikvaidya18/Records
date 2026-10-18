@@ -65,8 +65,18 @@ func jsonField(v any, name string) (string, bool) {
 	rt := rv.Type()
 	for i := 0; i < rt.NumField(); i++ {
 		tag := strings.Split(rt.Field(i).Tag.Get("json"), ",")[0]
-		if tag == name && rt.Field(i).Type.Kind() == reflect.String {
+		if tag != name {
+			continue
+		}
+		switch rt.Field(i).Type.Kind() {
+		case reflect.String:
 			return rv.Field(i).String(), true
+		case reflect.Int, reflect.Int64, reflect.Int32:
+			// e.g. loc.headcount; 0 means not supplied (never printed as zero).
+			if n := rv.Field(i).Int(); n != 0 {
+				return strconv.FormatInt(n, 10), true
+			}
+			return "", true
 		}
 	}
 	return "", false
@@ -380,12 +390,37 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 	addMissing := func(col, binding, emp, reason string) {
 		m.Missing = append(m.Missing, workforce.MissingFact{FormatID: e.ID, Column: col, Binding: binding, Employee: emp, Reason: reason})
 	}
+	// Per-employee documents (cards, slips, certificates) bind emp.*/month.*
+	// in the header; they resolve only when the request carries one employee.
+	var single *rowCtx
+	if len(req.Employees) == 1 {
+		single = &rowCtx{emp: &req.Employees[0], serial: 1}
+		for i := range req.Months {
+			if req.Months[i].EmployeeCode == req.Employees[0].Code {
+				single.month = &req.Months[i]
+			}
+		}
+	}
 	for _, h := range e.HeaderFields {
 		hv := headerVal{Label: cleanLabel(h.Label), Binding: h.Binding, Cell: h.Cell}
 		label := "header: " + strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(hv.Label), ":"))
-		if h.Binding == "" {
+		perEmp := strings.HasPrefix(h.Binding, "emp.") || strings.HasPrefix(h.Binding, "month.") || strings.HasPrefix(h.Binding, "earn.") || strings.HasPrefix(h.Binding, "deduct.") || strings.HasPrefix(h.Binding, "leave.")
+		switch {
+		case h.Binding == "":
 			addMissing(label, "", "", "unbound_column")
-		} else {
+		case isSignBinding(h.Binding):
+			// signature/thumb impression: left blank by design
+		case perEmp && !res.knownColumnBinding(h.Binding):
+			unknown[h.Binding] = true
+			addMissing(label, h.Binding, "", "unbound_column")
+		case perEmp && single == nil:
+			addMissing(label, h.Binding, "", "value_not_supplied")
+		case perEmp:
+			hv.Value, _ = res.cell(h.Binding, *single)
+			if hv.Value == "" {
+				addMissing(label, h.Binding, single.emp.Code, "value_not_supplied")
+			}
+		default:
 			v, st := res.header(h.Binding)
 			switch st {
 			case resUnknown:

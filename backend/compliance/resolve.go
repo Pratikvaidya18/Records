@@ -124,6 +124,7 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 		}
 		for _, per := range periods {
 			regime := e.Regime(per)
+			fregime, fnote := e.formatRegime(loc.State, per, regime)
 			first, last, _, _ := periodBounds(per)
 			type gk struct{ state, act string }
 			has := map[gk]map[string]bool{} // group → regimes present among type-matching entries
@@ -145,14 +146,14 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 					} else {
 						a.Reason = "Location establishment type not supplied"
 					}
-					if regimeMatches(f.Regime, regime) {
+					if regimeMatches(f.Regime, fregime) {
 						items = append(items, a)
 					}
 					continue
 				case len(f.EstTypes) == 0:
 					a.State = "insufficient_evidence"
 					a.Reason = "Format does not declare establishment types"
-					if regimeMatches(f.Regime, regime) {
+					if regimeMatches(f.Regime, fregime) {
 						items = append(items, a)
 					}
 					continue
@@ -177,13 +178,16 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 					order = append(order, g)
 				}
 				has[g][f.Regime] = true
-				if !regimeMatches(f.Regime, regime) {
+				if !regimeMatches(f.Regime, fregime) {
 					continue
 				}
 				a.State = "applicable"
 				a.Reason = fmt.Sprintf("%s/%s %s; establishment %s; regime %s", f.State, f.ActCode, f.FormCode, strings.Join(known, "/"), regime)
 				if regime == RegimeTransition {
 					a.Reason += fmt.Sprintf(" — transition month: wage period contains %s; split the period (format regime %s)", e.commencement, f.Regime)
+				}
+				if fnote != "" {
+					a.Reason += "; " + fnote
 				}
 				if len(unknown) > 0 {
 					a.Reason += "; unrecognised establishment type(s) ignored: " + strings.Join(unknown, ", ")
@@ -197,9 +201,10 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 				}
 				want := ""
 				switch {
-				case regime == RegimeLabourCode && !rs[RegimeLabourCode] && rs[RegimePreCode]:
+				case fregime == RegimeLabourCode && !rs[RegimeLabourCode] && rs[RegimePreCode]:
 					want = "Labour Code"
-				case regime == RegimePreCode && !rs[RegimePreCode] && rs[RegimeLabourCode]:
+				case fregime == RegimePreCode && !rs[RegimePreCode] && rs[RegimeLabourCode] && !strings.HasPrefix(g.act, "code_"):
+					// A Labour Code act has no pre-code edition, so nothing is missing.
 					want = "Pre-code"
 				}
 				if want != "" {
@@ -214,4 +219,22 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 		}
 	}
 	return out
+}
+
+// formatRegime decides which register formats apply. It is separate from the
+// substantive regime: the Labour Codes govern calculations from commencement,
+// but the Ministry of Labour FAQ (docs/research/LABOUR_CODES_STATUS.md §4–5)
+// says existing rules and forms continue, to the extent consistent with the
+// Codes, until the state notifies its final Code rules. So a state keeps its
+// pre-code formats until a "code_rules.final" parameter for that state is in
+// force. A transition month keeps both, as before.
+func (e *Engine) formatRegime(state, period, regime string) (string, string) {
+	if regime != RegimeLabourCode {
+		return regime, ""
+	}
+	first, _, _, _ := periodBounds(period)
+	if p, ok := e.reg.Lookup("code_rules.final", state, "", first); ok && p.Value != "" && p.Value <= first {
+		return RegimeLabourCode, ""
+	}
+	return RegimePreCode, "Pre-code state format used: " + state + " final Labour Code rules not recorded as notified (existing rules continue to the extent consistent with the Codes); calculations follow the Labour Codes"
 }

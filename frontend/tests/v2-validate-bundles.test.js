@@ -110,7 +110,7 @@ test('bundle detail polls GET /bundles/:id until done, then stops; preview links
   expect(w.text()).toContain('Final status');
   await vi.advanceTimersByTimeAsync(10000); await settle();
   expect(polls()).toBe(4);                          // stopped on done
-  expect(w.findAll('a').filter(a => a.attributes('href') === '/api/v2/bundles/b-9/items/0.pdf')).toHaveLength(1);
+  expect(w.findAll('a').filter(a => a.attributes('href') === '/api/v2/bundles/b-9/items/1.pdf')).toHaveLength(1);
   expect(btn(w, 'Download ZIP').attributes('disabled')).toBeUndefined();
   w.unmount();
 });

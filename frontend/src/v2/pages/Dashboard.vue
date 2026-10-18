@@ -69,7 +69,7 @@ const actions = computed(() => {
       </section>
       <section class="r-card" aria-labelledby="d-plan">
         <h2 id="d-plan" class="r-card-title">Plan</h2>
-        <div class="r-stat"><strong class="r-plan-name">{{ TIER_LABEL[currentTier] }}</strong><span>{{ session.subscription?.plan_id ? 'Plan ' + session.subscription.plan_id : 'Mandatory checks included' }}<template v-if="session.subscription?.expires_at"> · until {{ dateLabel(session.subscription.expires_at) }}</template></span></div>
+        <div class="r-stat"><strong class="r-plan-name">{{ TIER_LABEL[currentTier] }}</strong><span>{{ session.subscription?.status === 'trial' ? 'Trial' : session.subscription?.status === 'active' ? 'Active (test mode)' : 'Mandatory checks included' }}<template v-if="session.subscription?.trial_bundles_left !== undefined"> · {{ session.subscription.trial_bundles_left }} trial bundle downloads left</template></span></div>
         <RLink to="/app/billing" class="r-card-link">Billing</RLink>
       </section>
     </div>
