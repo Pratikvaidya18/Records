@@ -1,0 +1,9 @@
+SYNTHETIC REVIEW PACKAGE - NOT FOR FILING
+
+All names, identifiers and amounts are fictional. Fixed fixture: Demo Entity A, Bengaluru Demo Site 01, September 2026. These sample files do not dynamically reflect scope changes made in the walkthrough.
+
+New browser-local review UI, no connected backend, identity, tenant security, payment, legal qualification, signature, government filing, reminder or external communication.
+
+The existing application has related source-intake, mapping, data-check and development output patterns. This package is a separately created illustrative specimen, not an export produced by that application. No official brand logo was supplied or recreated.
+
+Critical source gaps cannot be acknowledged away. Missing, zero and not-applicable are distinct. Allowance facts must be evaluated per applicable law with verified evidence and period-effective sources. No legal conclusion or compliance score is supplied.

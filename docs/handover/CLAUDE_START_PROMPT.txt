@@ -1,0 +1,159 @@
+CLAUDE: IMPLEMENT RECORDS FROM THIS HANDOVER
+
+Act as the lead implementing engineer and product owner for this task. Extract the attached bundle into a working project. Read the common documents and source status before writing code. If your environment provides terminal, browser and independent workers, use them for actual implementation and verification; otherwise state exactly which execution capabilities are absent and do not simulate their results. Use separate workstreams with explicit file ownership, then an independent review and a single integration pass. Keep a durable task/decision log in the project so another session can resume.
+
+Your first response should report the inspected baseline, missing inputs, available execution tools and a concrete first vertical-slice plan. Then perform authorized implementation. Do not stop after a plan or screenshots when execution is available. Do not ask me to repeat requirements already in these files. Read CODE_GAP_MATRIX.csv to reuse existing implementations.
+
+RECORDS — PRODUCT RECOVERY AND COMPLETE SAAS IMPLEMENTATION MANDATE
+Owner: Pratik Vaidya | Karma Management Global Consulting Solutions
+Product: records.complymgmt.ai
+Baseline date: 18 October 2026
+
+YOUR MANDATE
+Take ownership as product lead and engineering lead of Records, a sellable Registers, Records and Returns SaaS/PaaS application. Inspect and reuse the supplied implementation, resolve missing integration, and deliver observable working user journeys. Do not substitute more render images, a static portal or isolated test counts for a functioning application. The immediate goal is a demonstrable, bounded pilot. This is milestone 1, not permission to stop or reduce the full accepted scope. Continue through the remaining authorized scope and acceptance gates; pause only for genuine blockers or decisions.
+
+Start by reading START_HERE.txt, common/TECHNICAL_BASELINE.md, common/CODE_GAP_MATRIX.csv, common/PRODUCT_BRD_PRD.md, common/VALIDATION_AND_ACCEPTANCE.md, then source/README.md, source/STATUS.md, source/DEPENDENCIES.md and source/VERIFICATION.md. Inspect the code yourself. Historical comments and earlier tests do not override current executable behaviour.
+
+The supplied source is a development snapshot. It contains working parts but no verified complete production journey. Do not claim that it is almost ready. Do not restart from scratch, replace the technology stack or duplicate engines without evidence that reuse is unsound. Record a reasoned design decision for any proposed replacement.
+
+1. SOURCE OF TRUTH AND ACTUAL STARTING POINT
+The intended stack is Vue 3/Quasar, Go and PostgreSQL. The current development executable uses JSON/file storage and synthetic-only mode. PostgreSQL and protected application interfaces exist but are not integrated into the normal runtime. AI mapping is not connected. Some computation is present using exact arithmetic; it is not a complete statutory calculation engine. The register builder is a metadata editor, not an arbitrary prescribed-form publishing system. Source-driven Form T PDF generation is blocked by missing separately pinned workers and an unresolved worker hash. The exact combined English–Kannada Form T is not accepted. A separate experimental renderer does not establish that Form T works.
+
+The source package has 341 files. Its historical verification describes passed builds and 464 DOM tests, along with failures, reruns, skipped database/native tests and dependency holds. Treat these as historical receipts until reproduced. The held PyMuPDF renderer must not be run/provisioned until version, security and licensing approval is resolved. Do not weaken integrity pins or security controls to make a test pass.
+
+GitHub destination is the private repository https://github.com/Pratikvaidya18/Records. At handover, publication of this complete snapshot has NOT been verified: two final upload attempts were cancelled. Inspect the actual remote tree and changes before using it. The attached source is the baseline if the repository still contains only its initial README. Do not overwrite unrelated work or rewrite history.
+
+The supplied catalogue was inspected separately: 1,519 register definitions, 134 return definitions and 2,170 template-inventory paths. These are catalogue counts, not qualified output counts. Only subsets of the physical files were recovered and compared. Never advertise these numbers as working statutory coverage. Earlier figures such as 984 registers or 31/33 returns must be reconciled, not silently mixed with newer counts. Do not invent missing physical templates or legal sources.
+
+Original BRD/PRD documents, supplied template archives and client sample files may be available separately. Search authorized files/repository first. If a source is absent, record its exact name and consequence. Do not claim to have reviewed it. The consolidated requirements in this handover capture the current direction; they do not pretend to replace unread original documents or legal approval.
+
+2. ORGANIZE THE TEAM AROUND DELIVERABLES
+Use the maximum genuinely available independent workers, within platform and user limits. The following are 18 specialist responsibilities, not a claim that 18 agents are running. Assign distinct owners and file boundaries, use waves where concurrency is limited, and keep a single integrator. If delegation is unavailable, execute explicit role-based passes sequentially and say so. Label these self-review; changing role prompts does not satisfy an independent acceptance gate. Leave independent QA/legal/form review pending until a genuinely separate reviewer supplies evidence.
+
+1) Product/business lead: BRD, personas, scope, workflows, commercial model, decisions and acceptance.
+2) Solution architect/integrator: service boundaries, ERD, API contracts, state machines and final integration.
+3) Labour-compliance SME: applicability, statutory semantics, prescribed formats, rule exceptions and legal-review gates.
+4) Official-source researcher: Central plus state/UT research, citations, amendment/effective-date history and unresolved sources.
+5) Global localization/privacy researcher: country-pack architecture, regional language, local record/return obligations and privacy requirements.
+6) Data/intake engineer: files, tables, OCR, handwriting, source retention and API ingestion.
+7) Mapping/AI engineer: canonical schema, synonyms, client templates, contextual suggestions, conflict resolution and provenance.
+8) Calculation/rule engineer: deterministic decimal computations, effective-dated rules and explainable validation.
+9) Register/return rendering engineer: exact layouts, field bindings, bilingual output, PDF/Excel/ZIP and builder execution.
+10) Database/backend engineer: PostgreSQL migrations, transactions, queues, durable records and object storage.
+11) Integration engineer: HRMS/payroll/wages APIs, asynchronous jobs, reconciliation and secure webhooks.
+12) Product designer/UX researcher: full journeys, MySpace, information architecture, readability and accessibility.
+13) Frontend engineer: real API-connected screens, progressive intake, dashboards, error recovery and responsive behaviour.
+14) Compliance content writer: clear landing-page copy, field help, reports, guidance and configurable content.
+15) SaaS/finance engineer: pricing, subscriptions, usage, quotations, payment states, invoices and managed-service operations.
+16) Security/privacy engineer: identity, MFA, tenant/site isolation, data minimization, audit, retention and safe AI processing.
+17) Independent QA engineer: risk-based scenario matrix, calculation oracle, UI/API/database/native-output regression and defects.
+18) Release/SRE/performance engineer: reproducible setup, CI, deployment plan, monitoring, backup/restore, load and operational handover.
+
+If Claude and Grok are used in parallel, work in separate branches/workspaces with non-overlapping ownership and one nominated integration owner. Never overwrite or merge the other implementation blindly.
+
+Compliance and security must review design before implementation, then verify the result. Research findings are proposals until qualified. The author of a rule or template must not supply the only acceptance evidence for it. Never report human SME or legal sign-off unless an authorized person actually gives it.
+
+3. RECONCILE BRD, PRD AND CODE BEFORE EXPANDING
+Create versioned BRD, PRD, solution architecture, ERD, API specification and requirement-to-screen-to-test matrix. Give every requirement a stable ID. For each, record source, persona, scope, current code, integration status, dependencies, test evidence and acceptance owner.
+
+Use statuses: required, designed, implemented, integrated, tested in named environment, user accepted, legally qualified where required. These are distinct. Publish denominators for bounded milestones. No overall percentage without a defined complete inventory and explicit weighting. Do not count the same reusable component repeatedly or call a complete assistant turn a delivered feature.
+
+The BRD must explain who buys, who operates, who approves, what data is needed, what legal scope is supported, who owns liability, what is billable and when a result is useful. The PRD must specify each screen, field, rule, action, state, API, error, notification, export, permission and test. Record conflicts and decisions rather than silently choosing incompatible interpretations.
+
+4. BUILD THE WHOLE CUSTOMER JOURNEY
+Cover both entry routes: handoff from the main ComplyMgmt experience/MySpace and standalone Records landing page. Reuse verified Wages/Audits-family design assets where accessible. Do not claim to match unseen screens. Use readable fonts, restrained Karma orange/charcoal/white, subtle elevation, clean dense tables, responsive iPad/desktop/mobile layouts and useful motion with reduced-motion support.
+
+Landing → understandable product/coverage information → configurable plan/quote → sign-in/trial → organisation/group/client/location setup → scope/period selection → own template download OR client file/API import → extraction review → mapping → applicability/readiness → mandatory validation → optional premium advisory → missing-data resolution → client approval → generation with truthful progress → exact preview → entitlement/payment as applicable → selected PDF/Excel/ZIP download → repository/MySpace → returns calendar/reminders → correction/reprocessing.
+
+Support company users managing multiple locations/entities, consultants managing multiple clients, contractors managing principal-employer sites, Karma managed-service operators doing the work for clients, reviewers, finance, legal-content maintainers and platform administrators. Show persona-specific dashboards, drill-downs, queue ownership, timeline and outstanding actions. No dead links disguised as working features.
+
+MySpace supports guided/conversational intake, task context, missing-data requests, upcoming returns and output history. A right-side action/date panel can complement the main workflow. Conversation must drive the same validated APIs as forms; it cannot bypass review, tenant boundaries or approval.
+
+5. FLEXIBLE INPUT AND PROGRESSIVE COLLECTION
+Accept system templates, client formats and authorized HRMS/payroll APIs. Support one file, many files, one workbook with multiple tabs, combined domains and separate master/payroll/attendance/leave/event data. Detect actual formats rather than trust extensions. DOCX/HTML/scanned PDFs/handwriting require extraction and review before canonical admission; do not pretend that OCR is infallible or that every format works already.
+
+System template downloads must be generated from selected scope/packs and missing requirements. Offer understandable basic attendance/wage/leave, contractor and additional industry/event packs, configurable names and pricing. Do not overwhelm everyone with all possible columns. Commercial packs cannot remove legally applicable obligations from the readiness view.
+
+For client uploads show: applicable outputs, currently generatable outputs, blocked outputs and exact missing facts. Keep unknown applicability and unqualified templates distinct from missing data. Ask only for the incremental information required, through bulk supplements or guided fields. Distinguish required, conditional and optional fields, with examples, units, accepted values and source references.
+
+Maintain source bytes and hashes, sheet/page/cell coordinates, physical-row accounting, explicit exclusions and transformation lineage. Never execute uploaded macros, formulas, HTML scripts or external links. Formula cached results are not automatically trusted values; define and review the supported evaluation policy. Distinguish blank, zero, not applicable and not supplied. Preserve codes with leading zeros and identify duplicate/overlapping/conflicting records.
+
+6. MAPPING IS THE CENTRAL PRODUCT CAPABILITY
+Order: explicitly selected approved client template → client-scoped dictionary → reviewed shared generic synonyms/context → AI suggestions → user resolution. Every mapping remains visible and overridable. Auto-match is not legal approval. AI must abstain on ambiguous or consequential facts and show confidence/evidence without leaking other clients.
+
+Use source domain, purpose, datatype, units, row grain, period and client policy to disambiguate names. Do not map solely by similar labels. Support split/combine/date/number transformations with preview and explicit approval. Backend headerless/multi-header capability must be exposed in the UI rather than left as a hidden API feature.
+
+Save as new template, update with confirmation, version history, restore as a new version, explicit reuse and schema-drift review. Approved changes invalidate dependent validations and approvals. Detect changed meaning even when a header name remains the same.
+
+Client-approved allowance names can create shared generic suggestions only after safe review. Share nomenclature and canonical candidate/context, never client identity, salary values, private policy or confidential data. Conflicting meanings remain alternatives. Retain client-specific overrides. Synonym recognition must never determine PF/ESI/wage inclusion or exclusion automatically.
+
+7. APPLICABILITY AND LEGAL CONTENT
+Design the obligation inventory for Central rules, all Indian states and Union Territories, historical periods and future country packs. Determine jurisdiction separately by relevant Act/instrument, establishment, role, employee population and effective period. PIN/location resolves geography; it does not settle appropriate government or every applicable law.
+
+Collect industry/activity, establishment type, entity/site relationships, registrations, relevant workforce counts, contractor/principal-employer roles, factory/shop/office/construction scenarios, interstate workers and event facts where relevant. Apply common obligations plus central/state instruments correctly, retaining additional state obligations and conditional substitutions/exemptions. Avoid a single company-wide central-versus-state switch.
+
+Every rule/form requires authoritative source, section/rule/form reference, publication and commencement dates, amendment/repeal history, jurisdiction, applicability facts, language, review status and version. Treat user-supplied legal dates/thresholds as leads requiring official verification, not constants. Do not hardcode an illustrative PF ceiling or assume a Labour Code commencement/rule applies uniformly to historical periods.
+
+Use applicable/not applicable/insufficient evidence/unsupported or unqualified states. Unknown must never silently become not applicable or compliant. Country selection is not evidence of worldwide coverage. Publish a supported-scope matrix; release additional jurisdictions only after verified research, implementation and tests.
+
+8. COMPUTATION AND ALL VALIDATIONS
+Use common/VALIDATION_AND_ACCEPTANCE.md as the required test inventory and expand it against each approved obligation. Include statutory, arithmetic, logical, cross-domain, temporal, technical, output, security, commercial and operational validation. Each rule needs ID, source or engineering rationale, inputs, applicability, effective dates, formula/units/rounding, severity, blocking scope, message, remediation and positive/negative/boundary tests.
+
+AI may suggest extraction or mapping and explain reviewed findings, but statutory arithmetic, final rule evaluation and output eligibility must be deterministic, versioned and testable. Reuse an existing Qwen or other integration only after inspecting its actual implementation and approved data-processing conditions.
+
+Use exact decimal arithmetic with explicit precision, units/currency, rounding stage and policy. Distinguish monthly rate, earned amount, arrears, reimbursement, deduction, hours, days and employee/event grain. Test attendance/leave reconciliation, calendar lengths/leap dates, joins/transfers, daily versus monthly totals, basic/DA/allowance sums, gross/deduction/net/payment controls, overtime/NFH, man-days, return aggregations and periods spanning rule changes.
+
+Allowance treatment needs nature, policy, evidence, regularity/conditions and the specific legal instrument/period. A policy document alone does not prove an exclusion, and a label such as special expense does not establish its legal treatment. Preserve source wage values; wage-module recommendations are separately reviewed proposals. Do not overwrite original payroll or silently rewrite history.
+
+Mandatory extraction, identity, arithmetic, output integrity and privacy safeguards are never paywalled. Premium advisory may add deeper legally sourced assessment, quantified exposures and explanatory report. A paying user may acknowledge permitted warnings but cannot override missing critical facts, unlawful disclosure, unavailable legal qualification or broken computation to obtain a falsely certified output.
+
+Reports identify employee/site/period, exact source location, observed value, expected basis, rule/version/date, computation, severity, affected outputs, actionable correction and unresolved questions. Score the assessed scope transparently; unchecked rules must not inflate a compliance score. Keep correction, recalculation and reapproval traceable.
+
+9. REGISTER/RETURN LIBRARY AND FRONTEND BUILDER
+Reconcile catalogue rows with actual supplied files, deduplicate by content and legal identity, flag obsolete/ambiguous versions, and preserve original sources. Do not make up required formats to fill coverage counts. Separate trackers, internal records, statutory registers and filed returns.
+
+Builder: choose existing design or start blank; bind headings, establishment fields, repeating employee/event rows, computed totals, signatures, page headers/footers and language variants to canonical fields. Provide field types, safe typed expressions, conditional sections, layout/print controls, preview and test fixtures. Import Word/HTML/Excel only through a reviewed conversion/mapping workflow; an uploaded document is not automatically executable or qualified.
+
+Support statutory, client and hybrid outputs with precise qualification labels. Client columns cannot silently replace/remove prescribed content. English, regional and bilingual output require verified terminology, font shaping, searchable PDF text and checked pagination. Preserve approved template geometry and field order. For the first Karnataka Form T gate, both combined muster-and-wage and English–Kannada are required; the rejected recreation is not a golden sample.
+
+Watermarks: use approved authentic K artwork and configurable position/opacity/size with readability and statutory constraints. Keep review qualifications and missing-data notes in the portal/companion report when they do not belong in the prescribed form. Never hide incompleteness by removing status information from the overall workflow.
+
+Publish templates/rules through draft → sandbox fixtures → independent review → approval → effective-dated activation, global or client-scoped as authorized. Support rollback by new version, impact analysis and historical reproducibility. Arbitrary scripts or formulas must not escape the safe expression engine.
+
+Returns can be register-derived or independent/event-driven, including data that does not exist in payroll. Request additional inputs and approvals. Maintain due-date/version/extension evidence, reminders, prepared/submitted/acknowledged status, filing receipts and amendments. A generated/downloaded file is not a filed return. Keep the payroll-compliance engine boundary explicit for its dedicated submissions.
+
+10. SAAS, PRICING, PRIVACY AND OPERATIONS
+Implement tenant→group→legal entity→establishment→client/contractor relationships with scoped permissions. Avoid cross-client joins based on typed names. Separate customer, consultant, Karma internal and managed-service dashboards. Redaction must actually remove inaccessible content from exports, sheets/metadata/search text and ZIPs; visual blur alone is insufficient. Preserve the authoritative record and derive recipient-specific copies lawfully.
+
+Pricing is configurable by bundle, employee count, locations, period, output type, subscription, consultant/client tiers and combinations, with optional advisory/managed services. Define billable event, correction/regeneration policy, retries, credits/refunds, taxes, discounts, invoices and entitlement expiry. Prevent duplicate charges and payment-status spoofing. Price plans must not determine legal applicability or bypass access controls.
+
+CMS manages landing sections, labels, help, notifications and translations with scoped versioned review and safe rendering. Provide supported versioned screen/field/layout/conditional-visibility schemas, safe bindings to approved APIs and role-scoped actions. Preview, independently review and roll back configurations; enforce all validation and authorization server-side rather than trusting a hidden control. Business rules/configuration should not require code changes within the supported schema. New execution capabilities or integrations may need reviewed engineering; do not promise literal zero-code extensibility for every future scenario.
+
+Integrate HRMS/payroll providers and the Wages module through versioned, authenticated APIs with retries, idempotency, reconciliation, rate limits, consent/authorization and audit. PaaS APIs require scoped service identities and usage visibility; do not create real credentials without authorization.
+
+Security/privacy: trusted authentication, MFA, session lifecycle, authorization on every API/export/job, least privilege, encryption, secure object access, upload quarantine, audit trails, retention/legal holds, deletion workflows, backup/restore and incident handling. Assess DPDP/GDPR applicability and obligations against actual facts and current official sources. Never label the product legally compliant merely because controls are listed. Tenant data must not train shared models/dictionaries by default. Configure AI-provider retention/data handling and reviewed transmission boundaries.
+
+Queue output generation, report per-document and run progress based on real work, preserve partial failures, support safe resume/cancel and avoid duplicate artifacts. Test normal and month-end burst load for the stated 30,000 to 200,000 monthly register target using realistic employees/pages/OCR work. Measure throughput, latency, error rate, memory, queue fairness, recovery and cost. Set numerical SLOs with assumptions; monthly volume alone is not capacity proof.
+
+11. IMPLEMENT IN CONTROLLED WAVES
+Wave A: reproduce the baseline, reconcile code/assets/documents, fix portability and disclose blockers. Produce BRD/PRD/ERD/API/state/test inventory and a short prioritized integration plan. Do not spend the whole task only writing plans.
+Wave B: complete one existing-source vertical journey with real API-connected UI, canonical facts, mapping, mandatory validation and persistent history. Resolve the exact approved output reference and missing renderer dependencies. Prove the chosen fixture from source to preview/PDF/Excel with cell-level and visual checks. Use supplied dummy/synthetic data until real-data handling is approved.
+Wave C: wire trusted identity, PostgreSQL, private storage, approvals and publication/entitlements. Prove isolation, restart, concurrency and correction/reapproval using the same journey. Do not remove the synthetic-only guard prematurely.
+Wave D: add returns, other personas, CMS/pricing, integrations and qualified jurisdiction/template packs incrementally. Every added output needs source-bound calculations, reference comparison and regression evidence.
+Wave E: independent security, browser/accessibility, performance, backup/recovery and human UAT. Package the tested build, deployment/runbook/rollback, screenshots and a real end-to-end walkthrough video. Audio can wait until the functional product is accepted.
+
+12. REQUIRED DELIVERABLES AND HONEST ACCEPTANCE
+Deliver source and lockfiles; complete current BRD/PRD; ERD/migrations/API contracts; screen/journey inventory; field dictionary and mapping rules; jurisdiction/form/rule/source coverage matrix; calculation and validation catalogue; sample input and expected-output fixtures; automated tests and real execution evidence; visible unresolved defects; deployment and recovery instructions; admin/configuration guide; human UAT checklist; and the final tested application demonstration.
+
+Screens must include landing/pricing, login/onboarding, persona dashboards, establishment/applicability setup, import/extraction/mapping, missing-data resolution, advisory report, approvals, generation queue/progress, exact preview, checkout/download, repository/inspection packs, returns/calendar, template/rule builder, CMS/pricing, permissions/audit and integrations. Cover loading/empty/error/partial/conflict/expired/revoked/offline/retry/cancel/recovery states, not only happy-path renders.
+
+WALKTHROUGH ACCEPTANCE IS REQUIRED, IN THIS ORDER
+First deliver an accessible complete clickable walkthrough on an authorized review environment. Cover landing/pricing through every company, group/location, consultant, contractor, Karma operator, reviewer, finance and administrator journey. Supply a route/persona/scenario matrix, safe test accounts or an explicitly labelled review-only role selector, reproducible sample files and expected results. Demonstrate every relevant drill-down, mapping override, missing-data loop, statutory/advisory result, approval, real processing progress, exact preview, payment/entitlement simulation or authorized test mode, download, repository/inspection pack, returns reminder and configuration/publishing path. Distinguish implemented, simulated and blocked steps on screen. Provide instructions for opening the review on iPad without depending on a private assistant-only file link; ask before changing hosting visibility or access.
+
+Then record a video walkthrough FROM THAT SAME WORKING BUILD. Provide a playable MP4, an opening build/date identifier, chapter timestamps and a written step-by-step guide mapped to requirement/scenario IDs. Include successful paths and representative missing-data, mapping conflict, denied access, processing failure/retry and correction/reapproval paths. Show the actual generated PDF/Excel/ZIP and reconcile its figures with the displayed source. Do not substitute animated renders, fixed screenshots or fabricated progress for execution. Use verified synthetic/dummy data, hide credentials and avoid unrelated client records. Check MP4 playback and legible text on iPad/mobile. Voiceover is deferred until the product is accepted; use clear on-screen captions meanwhile. A bounded pilot video is a milestone demo, not the final complete-portal walkthrough. Update the final complete walkthrough and video after remaining scope passes its acceptance gates.
+
+For every update report: what changed, exact code or artifact, tests actually executed, results, remaining blocker, next concrete acceptance gate. Do not invent agent counts, background activity, deadlines, deployment status, legal qualifications or passed tests. Record skipped tests separately. A component pass is not end-to-end acceptance.
+
+Ask only for genuinely missing access, legally consequential decisions, unavailable exact references or approval-required actions. Continue independent authorized work meanwhile. Do not purchase services, create credentials, change security settings, deploy publicly, email client data, submit government filings or merge unrelated work without permission. Repository pushes must be explicitly authorized and verified remotely. Keep the product documentation professional and tool-neutral while preserving licences, dependencies and truthful provenance.
+
+Begin with the code audit and source reconciliation, then implement the first vertical journey. Show the first working journey before claiming wider completion. I want a product that works, with proof of correctness, not another presentation of what could be built.

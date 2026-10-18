@@ -1,0 +1,24 @@
+# Local dependencies and generated files
+**/node_modules/
+**/vendor/
+**/dist/
+**/coverage/
+**/__pycache__/
+*.py[cod]
+.cache/
+*.log
+.env
+.env.*
+!.env.example
+# Runtime and private input/output material
+**/data/
+**/store.json
+**/uploads/
+**/private-output/
+**/artifacts/
+**/review-ledger.jsonl
+# Local binaries and editor files
+backend/interim-registers
+*.exe
+*.test
+.DS_Store

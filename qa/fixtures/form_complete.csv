@@ -1,0 +1,2 @@
+employee_id,employee_name,establishment,period,gross_wages,attendance_days,leave_days,employee_register_reference,designation,days_worked,daily_or_piece_rate,basic_wages,dearness_allowance,overtime_wages,other_cash_allowances,benefit_value,total_wages,pf,esi,fines,damage_loss_deductions,other_deductions,total_deductions,net_paid
+QA001,Synthetic Employee,QA-SITE-A,2026-09,30000,26,0,WR-001,Clerk,26,1000,26000,2000,0,2000,0,30000,1800,225,0,0,0,2025,27975

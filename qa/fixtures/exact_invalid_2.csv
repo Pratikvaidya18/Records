@@ -1,0 +1,2 @@
+employee_id,employee_name,establishment,period,gross_wages,attendance_days,leave_days
+EX000,Synthetic Decimal,QA-EXACT,2026-09,"1,000",1,0

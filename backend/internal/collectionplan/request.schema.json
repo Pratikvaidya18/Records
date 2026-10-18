@@ -1,0 +1,585 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:records:collection-plan:trusted-snapshot:v1",
+  "title": "Trusted collection planner snapshot, not a public API request",
+  "description": "Server-resolved versioned inputs. Referential integrity, trusted provenance, dates, complete populations, and conditional evidence requirements are checked by Build and the authenticated integration adapter.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "snapshot_id",
+    "catalog",
+    "targets",
+    "universe",
+    "selected_packs",
+    "purchased_packs",
+    "validation_version",
+    "assessments",
+    "populations",
+    "fields",
+    "conditions"
+  ],
+  "properties": {
+    "schema": {
+      "const": "collection-plan/v1"
+    },
+    "snapshot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "catalog": {
+      "$ref": "#/$defs/catalog"
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/target"
+      }
+    },
+    "universe": {
+      "$ref": "#/$defs/universe"
+    },
+    "selected_packs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pin"
+      }
+    },
+    "purchased_packs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pin"
+      }
+    },
+    "validation_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assessments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/assessment"
+      }
+    },
+    "populations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/population"
+      }
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fieldState"
+      }
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/condition"
+      }
+    }
+  },
+  "$defs": {
+    "pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant_id",
+        "client_id",
+        "entity_id",
+        "establishment_id"
+      ],
+      "properties": {
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "client_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entity_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "establishment_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "period": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date"
+        },
+        "end": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "period"
+      ],
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "period": {
+          "$ref": "#/$defs/period"
+        }
+      }
+    },
+    "fieldDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "semantic_version",
+        "meaning",
+        "value_type",
+        "unit"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "semantic_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "grain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "join_field_ids"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "join_field_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "clause": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "grain_id",
+        "mode",
+        "field_ids",
+        "optional"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "grain_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "all_of",
+            "any_of"
+          ]
+        },
+        "field_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "condition_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "register": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pin",
+        "law_id",
+        "jurisdiction",
+        "clauses"
+      ],
+      "properties": {
+        "pin": {
+          "$ref": "#/$defs/pin"
+        },
+        "law_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "jurisdiction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "clauses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/clause"
+          }
+        }
+      }
+    },
+    "pack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pin",
+        "registers"
+      ],
+      "properties": {
+        "pin": {
+          "$ref": "#/$defs/pin"
+        },
+        "registers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pin"
+          }
+        }
+      }
+    },
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pin",
+        "test_only",
+        "fields",
+        "grains",
+        "registers",
+        "packs"
+      ],
+      "properties": {
+        "pin": {
+          "$ref": "#/$defs/pin"
+        },
+        "test_only": {
+          "type": "boolean"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fieldDefinition"
+          }
+        },
+        "grains": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/grain"
+          }
+        },
+        "registers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/register"
+          }
+        },
+        "packs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pack"
+          }
+        }
+      }
+    },
+    "universe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "complete"
+      ],
+      "properties": {
+        "complete": {
+          "type": "boolean"
+        },
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "register",
+        "target",
+        "applicability",
+        "qualification",
+        "generator"
+      ],
+      "properties": {
+        "decision_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "register": {
+          "$ref": "#/$defs/pin"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "applicability": {
+          "type": "string",
+          "enum": [
+            "applicable",
+            "not_applicable",
+            "unknown",
+            "unsupported"
+          ]
+        },
+        "applicability_evidence": {
+          "type": "string",
+          "minLength": 1
+        },
+        "qualification": {
+          "type": "string",
+          "enum": [
+            "qualified",
+            "not_qualified",
+            "unknown"
+          ]
+        },
+        "qualification_evidence": {
+          "type": "string",
+          "minLength": 1
+        },
+        "generator": {
+          "type": "string",
+          "enum": [
+            "supported",
+            "unsupported",
+            "unknown"
+          ]
+        },
+        "generator_evidence": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "population": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "grain_id",
+        "record_keys",
+        "complete",
+        "validation_version"
+      ],
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "grain_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "record_keys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validation_version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "fieldKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "grain_id",
+        "record_key",
+        "field_id"
+      ],
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "grain_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "record_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "field_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "fieldState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "state",
+        "value_present",
+        "semantic_version",
+        "validation_version"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/fieldKey"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "missing",
+            "invalid",
+            "unmapped",
+            "unverified",
+            "cached"
+          ]
+        },
+        "value_present": {
+          "type": "boolean"
+        },
+        "semantic_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validation_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "register",
+        "target",
+        "condition_id",
+        "grain_id",
+        "record_key",
+        "state",
+        "validation_version"
+      ],
+      "properties": {
+        "register": {
+          "$ref": "#/$defs/pin"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "condition_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "grain_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "record_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "true",
+            "false",
+            "unknown"
+          ]
+        },
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validation_version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

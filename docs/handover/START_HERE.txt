@@ -1,0 +1,9 @@
+RECORDS — CLAUDE HANDOVER
+
+1. Attach this ZIP to a new Claude project/task. Ask it to extract and inspect the files. If ZIP extraction is unavailable, extract it yourself and supply the source through a supported workspace.
+2. Open CLAUDE_START_PROMPT.txt and paste its complete contents as the task instruction.
+3. The source/ folder is the existing development code. common/ contains the product baseline, technical audit, code-gap matrix and validation/acceptance requirements.
+4. Ask for one working source-to-approved-register journey with evidence first. Broader coverage follows qualified packs. A plan, mockup or component test count is not completion.
+5. Do not connect live client data, pay for services, supply credentials or deploy production simply to bypass a test blocker. Review the operating/security requirements first.
+
+This package does not claim a working production application or a completed GitHub publication. The source has unresolved integrations. Both platform packages contain the same verified source and requirements; the entry prompt is tailored to Claude.
