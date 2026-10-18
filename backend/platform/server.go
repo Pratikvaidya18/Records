@@ -39,6 +39,8 @@ type Server struct {
 
 	checkoutMu sync.Mutex // serialises idempotency-key handling
 	chargeMu   sync.Mutex // serialises trial download charging
+	bundleMu   sync.Mutex // serialises the per-org active-bundle cap
+	previewSem chan struct{}
 	dummyHash  string
 }
 
@@ -58,7 +60,7 @@ func NewServer(cfg Config, lib workforce.Library, r workforce.Renderer, c workfo
 	if err != nil {
 		return nil, err
 	}
-	s := &Server{
+	s := &Server{previewSem: make(chan struct{}, maxConcurrentPreviews),
 		cfg:     cfg,
 		repo:    repo,
 		arts:    fsArtifacts{root: filepath.Clean(cfg.DataDir)},

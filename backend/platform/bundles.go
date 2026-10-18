@@ -239,6 +239,8 @@ func sanitizeName(s string) string {
 
 // ---------- create / finish ----------
 
+const maxActiveBundlesPerOrg = 3
+
 func (s *Server) handleCreateBundle(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	var req workforce.BundleRequest
 	if e := decodeJSON(r, &req); e != nil {
@@ -295,7 +297,27 @@ func (s *Server) handleCreateBundle(w http.ResponseWriter, r *http.Request, _ pa
 		return &apiError{Status: http.StatusUnprocessableEntity, Code: "no_applicable_formats",
 			Msg: "no format is applicable to this request; nothing to prepare", Extra: map[string]any{"not_rendered": b.Skipped}}
 	}
-	if err := s.repo.PutBundle(b); err != nil {
+	// One org cannot queue unbounded render work for the shared workers.
+	s.bundleMu.Lock()
+	active, err := s.repo.ListBundlesByStatus("queued", "running")
+	if err != nil {
+		s.bundleMu.Unlock()
+		return repoErr(err)
+	}
+	n := 0
+	for _, x := range active {
+		if x.OrgID == a.Org.ID {
+			n++
+		}
+	}
+	if n >= maxActiveBundlesPerOrg {
+		s.bundleMu.Unlock()
+		w.Header().Set("Retry-After", "30")
+		return errf(http.StatusTooManyRequests, "too_many_active_bundles", "%d bundles are already being prepared; wait for one to finish", n)
+	}
+	err = s.repo.PutBundle(b)
+	s.bundleMu.Unlock()
+	if err != nil {
 		return repoErr(err)
 	}
 	s.jobs.enqueue(b)
@@ -591,6 +613,11 @@ func (s *Server) handleBundleItemPDF(w http.ResponseWriter, r *http.Request, p p
 	pdf, err := s.arts.Get(itemArtifact(b.ID, n, "pdf"))
 	if err != nil {
 		return repoErr(err)
+	}
+	// An item is the same watermarked PDF as in the ZIP, so it is charged
+	// like the ZIP: once per bundle, after which every item and the ZIP are free.
+	if e := s.chargeDownload(a.Org.ID, b.ID); e != nil {
+		return e
 	}
 	w.Header().Set("Content-Type", "application/pdf")
 	w.Header().Set("Content-Disposition", fmt.Sprintf(`inline; filename="item-%d.pdf"`, n))

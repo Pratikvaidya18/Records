@@ -236,11 +236,12 @@ func TestCheckoutIdempotencyAndTiers(t *testing.T) {
 		t.Fatalf("checkout %d %s", r1.Status, r1.Body)
 	}
 	m1 := r1.json(t)
-	// 20.00 × 10 × 2 = 400.00; GST 18% = 72.00; total 472.00
-	if m1["amount"] != "472.00" || m1["status"] != "paid_test" || m1["test_mode"] != true {
+	// headcount 10 is below the server-computed 28 (8+9+7+4), so 28 is billed:
+	// 20.00 × 28 × 2 = 1120.00; GST 18% = 201.60; total 1321.60
+	if m1["amount"] != "1321.60" || m1["status"] != "paid_test" || m1["test_mode"] != true {
 		t.Fatalf("order %s", r1.Body)
 	}
-	if o := m1["order"].(map[string]any); o["subtotal"] != "400.00" || !strings.HasPrefix(o["invoice_number"].(string), "TEST-INV-") || !strings.Contains(o["gst"].(map[string]any)["label"].(string), "illustrative") {
+	if o := m1["order"].(map[string]any); o["subtotal"] != "1120.00" || !strings.HasPrefix(o["invoice_number"].(string), "TEST-INV-") || !strings.Contains(o["gst"].(map[string]any)["label"].(string), "illustrative") {
 		t.Fatalf("order details %v", o)
 	}
 	r2 := c.raw("POST", "/checkout", strings.NewReader(body), "application/json", h)

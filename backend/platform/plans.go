@@ -67,6 +67,13 @@ var tiers = []tierInfo{
 		"PF/ESI/gratuity base impact per employee", "Restructure proposal (proposals only, with caveats)"}},
 }
 
+func (s *Server) paymentsMode() string {
+	if s.cfg.TestModePayments {
+		return "test_mode"
+	}
+	return "disabled"
+}
+
 func planByID(id string) (plan, bool) {
 	for _, p := range plans {
 		if p.ID == id {
@@ -77,7 +84,7 @@ func planByID(id string) (plan, bool) {
 }
 
 func (s *Server) handlePlans(w http.ResponseWriter, r *http.Request, _ params, _ *authCtx) *apiError {
-	writeJSON(w, http.StatusOK, map[string]any{"plans": plans, "tiers": tiers, "currency": "INR", "price_note": priceNote, "payments": "test_mode"})
+	writeJSON(w, http.StatusOK, map[string]any{"plans": plans, "tiers": tiers, "currency": "INR", "price_note": priceNote, "payments": s.paymentsMode(), "test_mode": s.cfg.TestModePayments})
 	return nil
 }
 
@@ -206,15 +213,14 @@ func (s *Server) handleCheckout(w http.ResponseWriter, r *http.Request, _ params
 	if req.Headcount < 0 || req.Headcount > 1000000 {
 		return errf(http.StatusUnprocessableEntity, "invalid_headcount", "headcount must be between 0 and 1000000")
 	}
-	hc := req.Headcount
-	if hc == 0 {
-		locs, err := s.repo.ListLocations(a.Org.ID)
-		if err != nil {
-			return repoErr(err)
-		}
-		for _, l := range locs {
-			hc += l.Headcount
-		}
+	// The billable headcount is computed here; a client value is accepted only
+	// when it is higher (buying ahead of hiring), never to pay for fewer.
+	hc, err := s.billableHeadcount(a.Org.ID)
+	if err != nil {
+		return repoErr(err)
+	}
+	if req.Headcount > hc {
+		hc = req.Headcount
 	}
 	if hc < 1 {
 		hc = 1
@@ -259,7 +265,7 @@ func (s *Server) handleCheckout(w http.ResponseWriter, r *http.Request, _ params
 	e := Entitlement{ID: newID("ent_"), OrgID: a.Org.ID, Tier: p.Tier, ValidFrom: now,
 		ValidUntil: now.AddDate(0, req.Months, 0), OrderID: o.ID, TestMode: true}
 	o.EntitlementID = e.ID
-	o, err := s.repo.CreateOrder(o, e, func(seq int) string {
+	o, err = s.repo.CreateOrder(o, e, func(seq int) string {
 		return fmt.Sprintf("TEST-INV-%s-%06d", now.Format("200601"), seq)
 	})
 	if err != nil {
@@ -267,6 +273,29 @@ func (s *Server) handleCheckout(w http.ResponseWriter, r *http.Request, _ params
 	}
 	writeCheckout(w, http.StatusCreated, o, e)
 	return nil
+}
+
+// billableHeadcount is the larger of the org's declared location headcounts
+// and the most distinct employees in any one of its datasets.
+func (s *Server) billableHeadcount(orgID string) (int, error) {
+	locs, err := s.repo.ListLocations(orgID)
+	if err != nil {
+		return 0, err
+	}
+	declared := 0
+	for _, l := range locs {
+		declared += l.Headcount
+	}
+	ds, err := s.repo.ListDatasets(orgID)
+	if err != nil {
+		return 0, err
+	}
+	for _, d := range ds {
+		if len(d.Employees) > declared {
+			declared = len(d.Employees)
+		}
+	}
+	return declared, nil
 }
 
 func writeCheckout(w http.ResponseWriter, status int, o Order, e Entitlement) {
