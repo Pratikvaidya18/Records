@@ -2,11 +2,13 @@
 import {ref, computed, onMounted} from 'vue';
 import RLink from '../components/RLink.vue';
 import ApiAlert from '../components/ApiAlert.vue';
+import Icon from '../components/Icon.vue';
 import {session} from '../api.js';
 import {navigate} from '../router.js';
 import {money, tierRank, TIER_SHORT} from '../constants.js';
 import {usePlans} from '../plans.js';
 
+const TIER_ICON = {free: 'checkCircle', basic: 'shield', premium: 'layers', platinum: 'sparkle'};
 const {plans, tiers, error, loading, load, matrix, limitRows} = usePlans();
 onMounted(load);
 
@@ -30,7 +32,7 @@ function choose(p) {
 
     <div v-if="plans.length" class="r-plan-grid">
       <article v-for="p in plans" :key="p.id" class="r-card r-plan" :class="{feature: p.tier === 'premium'}" :aria-labelledby="'plan-' + p.id">
-        <span class="r-badge" :class="p.tier === 'free' ? 'r-ok' : 'r-accent'">{{ TIER_SHORT[p.tier] || p.tier }} tier</span>
+        <div class="r-spread"><span class="r-plan-ico" aria-hidden="true"><Icon :name="TIER_ICON[p.tier] || 'file'" :size="22" /></span><span class="r-badge" :class="p.tier === 'free' ? 'r-ok' : 'r-accent'">{{ TIER_SHORT[p.tier] || p.tier }} tier</span></div>
         <h2 :id="'plan-' + p.id">{{ p.name }}</h2>
         <p class="r-price"><strong>{{ Number(p.price_inr_month) ? money(p.price_inr_month) : 'Free' }}</strong><span v-if="Number(p.price_inr_month)"> / employee / month</span></p>
         <p class="r-xs r-muted r-basis">{{ p.price_basis || ' ' }}</p>
@@ -68,18 +70,23 @@ function choose(p) {
 </template>
 
 <style>
-.r-pricing{padding-top:40px}
+.r-pricing{padding-top:44px}
 .r-pricing .r-page-head p{max-width:760px}
-.r-plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:10px}
-.r-plan{display:flex;flex-direction:column;gap:6px}
-.r-plan h2{margin:8px 0 0}
-.r-plan.feature{border-color:var(--r-orange);box-shadow:var(--r-shadow-2)}
-.r-price{margin:0}.r-price strong{font-size:28px;font-variant-numeric:tabular-nums}
+.r-plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:12px}
+.r-plan{display:flex;flex-direction:column;gap:8px;padding:26px 24px;transition:border-color var(--r-dur) var(--r-ease),box-shadow var(--r-dur) var(--r-ease)}
+.r-plan:hover{border-color:#DCE2EB}
+.r-plan-ico{color:#5A6F92;display:inline-flex}
+.r-plan h2{margin:10px 0 0;font-size:19px}
+.r-plan.feature{border-color:#DF8F7A;background:#FFFCFA;box-shadow:0 0 0 3px var(--r-orange-tint),var(--r-shadow-2)}
+.r-price{margin:4px 0 0;color:var(--r-text-2);font-size:14px}
+.r-price strong{font-family:var(--r-font-heading);font-size:32px;font-weight:600;letter-spacing:-.03em;color:var(--r-head);font-variant-numeric:tabular-nums}
 .r-basis{min-height:1.4em;margin:0}
-.r-includes{font-size:var(--r-fs-sm);color:var(--r-text-2);flex:1;padding-left:1.1em}
-.r-includes li{margin:4px 0}
-.r-matrix th[scope=row]{font-weight:500;color:var(--r-text);white-space:normal;font-size:var(--r-fs-sm);border-top:1px solid var(--r-rule)}
+.r-includes{font-size:var(--r-fs-sm);color:var(--r-text-2);flex:1;list-style:none;padding:12px 0 0;margin:4px 0 12px;border-top:1px solid var(--r-rule)}
+.r-includes li{margin:7px 0;padding-left:24px;position:relative}
+.r-includes li::before{content:"";position:absolute;left:2px;top:6px;width:11px;height:6px;border-left:1.8px solid var(--r-ok);border-bottom:1.8px solid var(--r-ok);transform:rotate(-45deg)}
+.r-plan .r-btn{width:100%}
+.r-matrix th[scope=row]{font-weight:500;color:var(--r-text);white-space:normal;font-size:var(--r-fs-sm);border-top:1px solid var(--r-rule);text-transform:none;letter-spacing:0;background:#fff;position:static}
 .r-matrix .r-c{text-align:center}
 .r-yes{color:var(--r-ok);font-weight:800}
-.r-no{color:var(--r-text-3)}
+.r-no{color:#9AA5B3}
 </style>

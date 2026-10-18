@@ -1,6 +1,7 @@
 <script setup>
 import {reactive, ref, computed} from 'vue';
 import RLink from '../components/RLink.vue';
+import AuthAside from '../components/AuthAside.vue';
 import {register} from '../api.js';
 import {navigate, route} from '../router.js';
 import {SIGNUP_KINDS} from '../constants.js';
@@ -49,6 +50,8 @@ async function submit() {
 
 <template>
   <div class="r-pub-inner r-auth">
+   <div class="r-auth-split wide">
+    <AuthAside title="Your data. The right records. One guided workflow." :points="['Mandatory checks free on every plan', 'Try it first with the synthetic demo company', 'Outputs prepared from your data, for your own review']" />
     <div class="r-auth-card r-card r-raised">
       <p class="r-eyebrow">Create account</p>
       <h1>Start with Records</h1>
@@ -88,13 +91,20 @@ async function submit() {
         <p class="r-small r-muted">Already registered? <RLink to="/records/sign-in">Sign in</RLink></p>
       </form>
     </div>
+   </div>
   </div>
 </template>
 
 <style>
-.r-auth{padding-top:40px;display:flex;justify-content:center}
-.r-auth-card{width:100%;max-width:620px}
-.r-auth-card.narrow{max-width:440px}
+.r-auth{padding-top:44px;display:flex;justify-content:center}
+.r-auth-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:20px;width:100%;max-width:980px;align-items:stretch}
+.r-auth-split.wide{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);max-width:1120px}
+.r-auth-card{width:100%;max-width:640px;padding:36px 36px 30px}
+.r-auth-card.narrow{max-width:none}
+.r-auth-card h1{font-size:30px;margin-bottom:10px}
+.r-auth-card .r-eyebrow{color:var(--r-orange-ink)}
+@media (max-width:900px){.r-auth-split,.r-auth-split.wide{grid-template-columns:minmax(0,1fr);max-width:560px}}
+@media (max-width:560px){.r-auth{padding-top:20px}.r-auth-card{padding:24px 18px}}
 .r-pw-rules{list-style:none;padding:0;margin:-6px 0 0;display:flex;gap:16px;flex-wrap:wrap;color:var(--r-text-2)}
 .r-pw-rules li.ok{color:var(--r-ok)}
 .r-kind-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
