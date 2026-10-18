@@ -66,6 +66,21 @@ export function demoReport(tier = 'free') {
   };
 }
 
+export function demoReturns() {
+  const prov = {source: 'EPF Scheme 1952 para 38 (15th of following month)', status: 'official_verified'};
+  return {
+    items: [
+      {id: 'ret-pf-blr-2026-09', location_id: 'loc-blr', location_name: 'Bengaluru HQ office', state: 'Karnataka', obligation: 'PF ECR and remittance', authority: 'EPFO', act_code: 'pf', period: '2026-09', due_date: '2026-10-15', status: 'overdue', computed_status: 'overdue', reference: '', note: '', updated_at: '', provenance: prov},
+      {id: 'ret-esi-pune-2026-09', location_id: 'loc-pune', location_name: 'Pune plant', state: 'Maharashtra', obligation: 'ESI contribution', authority: 'ESIC', act_code: 'esi', period: '2026-09', due_date: '2026-10-15', status: 'filed', computed_status: 'overdue', reference: 'ESIC-CH-1', note: '', updated_at: '2026-10-14T10:00:00Z', provenance: {source: 'ESI (General) Regulations reg. 31', status: 'corroborated_secondary'}},
+      {id: 'ret-pt-blr-2026-10', location_id: 'loc-blr', location_name: 'Bengaluru HQ office', state: 'Karnataka', obligation: 'Professional tax return', authority: 'Karnataka PT department', act_code: 'pt', period: '2026-10', due_date: '2026-11-20', status: 'due', computed_status: 'due', reference: '', note: '', updated_at: '', provenance: {source: 'Karnataka PT Act s.6', status: 'owner_supplied_unverified', note: 'Due day not yet verified'}},
+    ],
+    unsupported: [
+      {location_id: 'loc-chn', location_name: 'Chennai contractor site', state: 'Tamil Nadu', obligation: 'CLRA half-yearly return (Form XXIV)', reason: 'Contractor returns are not computed in this build.'},
+    ],
+    note: 'Due dates are computed from the sources shown. Records does not file returns.',
+  };
+}
+
 /**
  * createMockApi({authed, tier, ...overrides}) → {fetch, calls, state}
  * overrides: {'METHOD /path': (ctx) => {status, body}} take precedence.
@@ -74,13 +89,14 @@ export function createMockApi(opts = {}) {
   const state = {
     authed: opts.authed ?? true,
     user: {id: 'u1', name: 'Priya Rao', email: 'priya@example.test'},
-    org: {id: 'org-1', name: 'Rao Textiles', kind: 'company'},
+    org: {id: 'org-1', name: 'Rao Textiles', kind: opts.orgKind || 'company'},
     csrf: 'csrf-token-1',
     subscription: opts.subscription ?? {tier: opts.tier || 'free', status: opts.tier && opts.tier !== 'free' ? 'active' : 'trial', trial_bundles_left: 3, entitlements: [], test_mode: true},
     locations: opts.locations ?? demoLocations(),
     datasets: opts.datasets ?? [demoDataset()],
     bundles: opts.bundles ?? [],
     orders: [],
+    returns: opts.returns ?? demoReturns(),
     bundlePolls: {},
     seq: 1,
   };
@@ -164,6 +180,24 @@ export function createMockApi(opts = {}) {
       return json(201, order);
     },
     'GET /orders': () => json(200, state.orders.map(o => o.public)),
+    'GET /returns': ({query}) => {
+      const inRange = i => (!query.from || i.period >= query.from) && (!query.to || i.period <= query.to) || (i.due_date && (!query.from || i.due_date.slice(0, 7) >= query.from) && (!query.to || i.due_date.slice(0, 7) <= query.to));
+      return json(200, {...state.returns, items: state.returns.items.filter(inRange)});
+    },
+    'POST /returns/:id/status': ({params, body}) => {
+      const i = state.returns.items.find(x => x.id === params.id);
+      if (!i) return json(404, {error: 'not found', code: 'not_found'});
+      if (!['prepared', 'filed', 'acknowledged', 'due'].includes(body?.status)) return json(400, {error: 'invalid status', code: 'invalid_request'});
+      if (body.status === 'acknowledged' && !body.reference) return json(400, {error: 'reference is required', code: 'invalid_request'});
+      Object.assign(i, {status: body.status === 'due' ? i.computed_status : body.status, reference: body.reference || '', note: body.note || '', updated_at: '2026-10-18T09:00:00Z'});
+      return json(200, i);
+    },
+    'GET /regime': ({query}) => !/^\d{4}-\d{2}$/.test(query.period || '') ? json(400, {error: 'period must be YYYY-MM', code: 'invalid_period'})
+      : json(200, {period: query.period, regime: query.period >= '2025-12' ? 'labour_code' : 'pre_code', commencement: {date: '2025-11-21', provenance: {source: 'S.O. 5319(E)–5322(E), 21 Nov 2025', status: 'corroborated_secondary', note: 'Format regime is per state.'}}}),
+    'GET /parameters': ({query}) => json(200, {date: query.date, regime: 'labour_code', resolution: 'date', parameters: [
+      {key: 'pf.wage_ceiling', value: '25000', effective_from: '2026-09-17', provenance: {source: 'S.O. 5109(E)', status: 'corroborated_secondary'}},
+      {key: 'esi.wage_ceiling', value: '21000', effective_from: '2017-01-01', provenance: {source: 'G.S.R. 1225(E)', status: 'official_verified'}},
+    ]}),
     ...(opts.routes || {}),
   };
 

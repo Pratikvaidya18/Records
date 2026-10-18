@@ -40,7 +40,7 @@ const maxState = computed(() => Math.max(1, ...states.value.map(([, n]) => n)));
         <h1>Formats in the library</h1>
         <p>Counts of source register, return and notice formats the library can render, by Act and by state. A format being in the library does not mean it applies to your establishment — Records checks applicability per location and period.</p>
       </div>
-      <RLink :to="session.user ? '/app/library' : '/signup'" class="r-btn r-primary">{{ session.user ? 'Open the library' : 'Sign up to preview formats' }}</RLink>
+      <RLink :to="session.user ? '/app/repository?tab=library' : '/signup'" class="r-btn r-primary">{{ session.user ? 'Open the library' : 'Sign up to preview formats' }}</RLink>
     </div>
 
     <form class="r-card r-filters" role="search" @submit.prevent>

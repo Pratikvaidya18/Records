@@ -75,14 +75,17 @@ test('data: dataset detail lists employees with search and location filter, and 
   w.unmount();
 });
 
-test('dashboard summarises org, plan and suggests the next validation', async () => {
+test('MySpace summarises org, plan and suggests the next validation in the Records run', async () => {
   const {w} = await mountAt('/app');
   expect(w.text()).toContain('Rao Textiles');
   expect(w.text()).toContain('Free plan');
+  expect(w.text()).toContain('Your work, in one place.');            // company persona
   expect(w.text()).toContain('Run validation for 2026-09');
   const a = link(w, 'Validate');
-  expect(w.findAll('a').some(x => x.attributes('href') === '/app/validate?dataset=ds-demo&period=2026-09')).toBe(true);
+  expect(w.findAll('a').some(x => x.attributes('href') === '/app/records?step=review&dataset=ds-demo&period=2026-09')).toBe(true);
   expect(a).toBeTruthy();
+  expect(w.find('[data-test=ms-running]').text()).toBe('0');
+  expect(w.find('[data-test=ms-missing]').text()).toContain('No bundle yet');
   w.unmount();
 });
 

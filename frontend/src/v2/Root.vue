@@ -16,15 +16,17 @@ import Coverage from './pages/Coverage.vue';
 import Pricing from './pages/Pricing.vue';
 import Signup from './pages/Signup.vue';
 import Login from './pages/Login.vue';
-import Dashboard from './pages/Dashboard.vue';
+import MySpace from './pages/MySpace.vue';
 import Onboarding from './pages/Onboarding.vue';
+import Records from './pages/Records.vue';
+import Repository from './pages/Repository.vue';
+import Returns from './pages/Returns.vue';
+import Clients from './pages/Clients.vue';
+import Service from './pages/Service.vue';
+import Rules from './pages/Rules.vue';
 import Locations from './pages/Locations.vue';
 import Data from './pages/Data.vue';
-import Library from './pages/Library.vue';
 import LibraryDetail from './pages/LibraryDetail.vue';
-import Validate from './pages/Validate.vue';
-import Bundles from './pages/Bundles.vue';
-import BundleDetail from './pages/BundleDetail.vue';
 import Billing from './pages/Billing.vue';
 // The pilot workspace is large; load it only when /app/classic is opened.
 const ClassicApp = defineAsyncComponent(() => import('../App.vue'));
@@ -35,16 +37,19 @@ const PAGES = {
   pricing: [Pricing, 'Pricing'],
   signup: [Signup, 'Create your account'],
   login: [Login, 'Sign in'],
-  dashboard: [Dashboard, 'Dashboard'],
+  myspace: [MySpace, 'MySpace'],
   onboarding: [Onboarding, 'Get started'],
+  records: [Records, 'Records run'],
+  'bundle-detail': [Records, 'Bundle preview'],
+  repository: [Repository, 'Repository'],
+  returns: [Returns, 'Returns & reminders'],
+  clients: [Clients, 'Client workspaces'],
+  service: [Service, 'Service queue'],
+  rules: [Rules, 'Rule & form builder'],
   locations: [Locations, 'Locations'],
   data: [Data, 'Data'],
-  library: [Library, 'Format library'],
   'library-detail': [LibraryDetail, 'Format'],
-  validate: [Validate, 'Validate'],
-  bundles: [Bundles, 'Bundles'],
-  'bundle-detail': [BundleDetail, 'Bundle'],
-  billing: [Billing, 'Billing'],
+  billing: [Billing, 'Plans & pricing'],
 };
 
 const authError = ref('');

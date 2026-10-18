@@ -6,6 +6,7 @@ import {fetchLibrary, summarise, REGIME_LABEL, FORMAT_STATUS} from '../library.j
 import {actLabel, num, STATES, UNION_TERRITORIES} from '../constants.js';
 import {route, setQuery} from '../router.js';
 
+defineProps({embedded: {type: Boolean, default: false}});
 const f = reactive({act_code: route.query.act_code || '', state: route.query.state || '', regime: route.query.regime || '', q: route.query.q || ''});
 const result = ref(null);
 const actOptions = ref([]);
@@ -42,7 +43,7 @@ const rows = computed(() => (result.value?.formats || []).slice(0, shown.value))
 
 <template>
   <div>
-    <div class="r-page-head">
+    <div v-if="!embedded" class="r-page-head">
       <div><h1>Format library</h1><p>Every register, return and notice format Records can render. Open one to see its columns, which of your data fills each, and a blank preview.</p></div>
     </div>
     <form class="r-card r-lib-filters" role="search" aria-label="Filter formats" @submit.prevent="load">

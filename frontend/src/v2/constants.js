@@ -115,3 +115,34 @@ export function dateLabel(d) {
   return isNaN(t) ? String(d) : t.toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'});
 }
 export const sortPeriods = ps => [...(ps || [])].sort();
+
+export const RETURN_STATUS = {
+  due: {label: 'Due', cls: 'r-accent'},
+  overdue: {label: 'Overdue', cls: 'r-err'},
+  prepared: {label: 'Prepared', cls: 'r-teal'},
+  filed: {label: 'Filed', cls: 'r-ok'},
+  acknowledged: {label: 'Acknowledged', cls: 'r-ok'},
+};
+/** Statuses a person can record against an obligation (the rest are computed from dates). */
+export const RETURN_MARKS = [
+  {status: 'prepared', label: 'Mark as prepared'},
+  {status: 'filed', label: 'Mark as filed'},
+  {status: 'acknowledged', label: 'Mark as acknowledged'},
+];
+
+/** YYYY-MM for a Date (local), optionally shifted by n months. */
+export function monthOf(d = new Date(), n = 0) {
+  const t = new Date(d.getFullYear(), d.getMonth() + n, 1);
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}`;
+}
+export function todayISO(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** Persona copy for MySpace by organisation kind (from /me). */
+export const PERSONA = {
+  company: {title: 'Your work, in one place.', sub: 'A clear view across your locations, reporting periods and returns.'},
+  consultant: {title: 'Your client work, kept separate.', sub: 'Each client is its own organisation account in this build; this workspace holds one organisation’s files, runs and returns.'},
+  contractor: {title: 'Every site, ready for inspection.', sub: 'Keep registers for the establishments where you deploy workers, period by period.'},
+  managed_service: {title: 'Keep every handoff moving.', sub: 'See what is running, what failed and what is missing before it reaches a reviewer.'},
+};

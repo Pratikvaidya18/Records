@@ -130,11 +130,11 @@ async function locationSaved() {
           <span v-if="demoResult.periods?.length"> · periods {{ demoResult.periods.map(periodLabel).join(', ') }}</span>. All names and figures are synthetic.</p>
         <p>{{ locCount }} location{{ locCount === 1 ? '' : 's' }} · {{ dataCount }} dataset{{ dataCount === 1 ? '' : 's' }}</p>
         <div class="r-onb-choice">
-          <div class="r-soft"><h3>Validate</h3><p class="r-small r-muted">Run the mandatory checks first; they are free.</p><RLink to="/app/validate" class="r-btn r-primary">Run validation</RLink></div>
-          <div class="r-soft"><h3>Generate registers</h3><p class="r-small r-muted">Choose locations, period and inspection type.</p><RLink to="/app/bundles" class="r-btn">Build a bundle</RLink></div>
+          <div class="r-soft"><h3>Validate</h3><p class="r-small r-muted">Run the mandatory checks first; they are free.</p><RLink to="/app/records?step=review" class="r-btn r-primary">Run validation</RLink></div>
+          <div class="r-soft"><h3>Generate registers</h3><p class="r-small r-muted">Choose locations, period and inspection type.</p><RLink to="/app/records?step=forms" class="r-btn">Build a bundle</RLink></div>
           <div class="r-soft"><h3>Plan</h3><p class="r-small r-muted">{{ plan ? `You picked “${plan}” at sign-up.` : 'You are on the Free plan.' }}</p><RLink :to="plan ? '/app/billing?plan=' + encodeURIComponent(plan) : '/app/billing'" class="r-btn">{{ plan ? 'Confirm plan' : 'See plans' }}</RLink></div>
         </div>
-        <div class="r-form-actions"><button type="button" class="r-btn r-ghost" @click="go(2)">Back</button><button type="button" class="r-btn" @click="navigate('/app')">Go to dashboard</button></div>
+        <div class="r-form-actions"><button type="button" class="r-btn r-ghost" @click="go(2)">Back</button><button type="button" class="r-btn" @click="navigate('/app')">Go to MySpace</button></div>
       </template>
     </section>
   </div>
