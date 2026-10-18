@@ -32,7 +32,7 @@ function choose(p) {
       <article v-for="p in plans" :key="p.id" class="r-card r-plan" :class="{feature: p.tier === 'premium'}" :aria-labelledby="'plan-' + p.id">
         <span class="r-badge" :class="p.tier === 'free' ? 'r-ok' : 'r-accent'">{{ TIER_SHORT[p.tier] || p.tier }} tier</span>
         <h2 :id="'plan-' + p.id">{{ p.name }}</h2>
-        <p class="r-price"><strong>{{ Number(p.price_inr_month) ? money(p.price_inr_month) : 'Free' }}</strong><span v-if="Number(p.price_inr_month)"> / month</span></p>
+        <p class="r-price"><strong>{{ Number(p.price_inr_month) ? money(p.price_inr_month) : 'Free' }}</strong><span v-if="Number(p.price_inr_month)"> / employee / month</span></p>
         <p class="r-xs r-muted r-basis">{{ p.price_basis || ' ' }}</p>
         <ul class="r-includes"><li v-for="i in (p.includes || [])" :key="i">{{ i }}</li></ul>
         <button type="button" class="r-btn" :class="p.tier === 'free' ? '' : 'r-primary'" @click="choose(p)">

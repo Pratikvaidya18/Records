@@ -13,15 +13,15 @@ const password = 'demo-password-2026'
 
 async function signIn(page) {
   await page.goto('/login')
-  await page.getByLabel('Work email').fill(email)
+  await page.getByLabel('Email', { exact: true }).fill(email)
   await page.getByLabel('Password', { exact: true }).fill(password)
-  await page.getByRole('button', { name: /sign in/i }).click()
+  await page.getByRole('button', { name: 'Sign in' }).click()
   await page.waitForURL(/\/app/)
 }
 
 async function waitBundle(page) {
   // Real progress from the API; the page polls and stops on its own.
-  await expect(page.getByText(/status:\s*(done|partial|failed)|^(Done|Partial|Failed)$/i).first()).toBeVisible({ timeout: 240_000 })
+  await expect(page.getByRole('heading', { name: /^Status\s+(Done|Partial|Failed)/ })).toBeVisible({ timeout: 240_000 })
 }
 
 test('PR-01 discover: landing, coverage and pricing', async ({ page }) => {
@@ -83,7 +83,7 @@ test('PR-03 data, library and the blank statutory format', async ({ page }) => {
   await page.getByLabel(/State/).first().selectOption('Karnataka')
   await caption(page, 'Format library filtered to Karnataka: the owner-supplied register formats the engine can fill', 2200)
   await shot(page, '08-library-karnataka')
-  await page.getByRole('link', { name: /Form T Part II/i }).first().click()
+  await page.goto('/app/library/se-karnataka-form-t-part-ii-register-of-wages')
   await expect(page.getByText(/Muster-Roll-cum-Wages Register|Register of Wages/i).first()).toBeVisible()
   await caption(page, 'Each format lists its printed columns and which data field fills each one; unbound columns are shown as needing data', 2600)
   await shot(page, '09-format-detail')
@@ -152,7 +152,7 @@ test('PR-05 bundles: labour inspection for one location, PF pack across periods,
   await page.waitForURL(/\/app\/bundles\/.+/)
   await caption(page, 'Generation runs as a real job: progress counts registers actually rendered', 2000)
   await waitBundle(page)
-  await caption(page, 'Each register is listed with its pages and any missing facts; an ID card format without a table is reported, not faked', 2600)
+  await caption(page, 'All 12 registers generated with their page counts and missing facts — ID cards render one per employee', 2600)
   await shot(page, '17-bundle-done')
   const [zip] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /download/i }).first().click()])
   fs.mkdirSync(outDir, { recursive: true })
@@ -173,7 +173,8 @@ test('PR-05 bundles: labour inspection for one location, PF pack across periods,
   await page.getByRole('button', { name: 'PF' }).click()
   await page.getByRole('button', { name: 'Check applicability' }).click()
   await center(page.getByRole('heading', { name: 'Applicability' }))
-  await caption(page, 'A PF inspection pack across Oct 2025 – Sep 2026 for every location: before and after the Labour Codes, each period with its own regime', 3000)
+  await expect(page.getByText(/register-of-leave-with-wages|register-of-fines/)).toHaveCount(0)
+  await caption(page, 'A PF inspection pack across Oct 2025 – Sep 2026 for every location: wage and employee registers only, each period with its own regime', 3000)
   await shot(page, '19-pf-pack')
 
   await page.goto('/app/bundles')

@@ -664,8 +664,28 @@ func TestResolveFilters(t *testing.T) {
 	for _, a := range items {
 		got[a.FormatID] = true
 	}
-	if !got["pf-central-ecr"] || !got["pow-tn-wages"] || got["clra-tn-xiii"] {
+	// The employee register is included: PF inspections check coverage (UAN, joining).
+	if !got["pf-central-ecr"] || !got["pow-tn-wages"] || !got["clra-tn-xiii"] {
 		t.Errorf("pf preset: %+v", items)
+	}
+	// Other Payment of Wages registers and leave-with-wages registers are not PF registers.
+	for _, f := range []workforce.FormatEntry{
+		{Title: "Register of fines", FormCode: "Form I", ActCode: "pow", Kind: "register"},
+		{Title: "Register of Leave with Wages", FormCode: "Form F", ActCode: "se", Kind: "register"},
+		{Title: "Overtime Register", FormCode: "Form IV", ActCode: "mw", Kind: "register"},
+		{Title: "Register of Advances", FormCode: "Form III", ActCode: "pow", Kind: "register"},
+	} {
+		if matchesInspection(f, "pf") || matchesInspection(f, "esi") {
+			t.Errorf("%s must not be in the PF/ESI pack", f.Title)
+		}
+	}
+	for _, f := range []workforce.FormatEntry{
+		{Title: "Muster-roll cum register of wages", FormCode: "Form T", ActCode: "clra", Kind: "register"},
+		{Title: "Register of Wages", FormCode: "Form X", ActCode: "mw", Kind: "register"},
+	} {
+		if !matchesInspection(f, "pf") || !matchesInspection(f, "esi") {
+			t.Errorf("%s must be in the PF and ESI packs", f.Title)
+		}
 	}
 	// Zone filter.
 	if items := e.Resolve(lib, []workforce.Location{locTN, locMH}, workforce.BundleRequest{PeriodFrom: "2025-10", PeriodTo: "2025-10", Zones: []string{"West"}}); len(items) == 0 || items[0].LocationID != "L-MH" {

@@ -33,8 +33,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -73,8 +73,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -113,8 +113,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -249,7 +249,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D1",
      "col": 4
     },
@@ -425,7 +425,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D1",
      "col": 4
     },
@@ -600,7 +600,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "E1",
      "col": 5
     },
@@ -779,7 +779,7 @@
      "group": "",
      "number": "5",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "F1",
      "col": 6
     },
@@ -943,8 +943,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "E1",
      "col": 5
     },
@@ -2004,8 +2004,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -2257,8 +2257,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -2297,8 +2297,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -2337,8 +2337,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -2510,8 +2510,8 @@
      "label": "Current Address",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.address",
+     "confidence": 0.9,
      "cell": "H14",
      "col": 8
     },
@@ -2685,7 +2685,7 @@
     },
     {
      "label": "6. Wage Period",
-     "binding": "",
+     "binding": "calc.period",
      "cell": "A18"
     },
     {
@@ -2705,7 +2705,7 @@
     },
     {
      "label": "5. Wage Period",
-     "binding": "",
+     "binding": "calc.period",
      "cell": "A22"
     },
     {
@@ -3005,8 +3005,8 @@
      "label": "Nature of work done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D19",
      "col": 4
     },
@@ -3671,8 +3671,8 @@
      "label": "Sl.No in Register of workmen",
      "group": "",
      "number": "3",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.code",
+     "confidence": 0.6,
      "cell": "C15",
      "col": 3
     },
@@ -3681,8 +3681,8 @@
      "label": "Designation/Nature of Work Done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -3711,8 +3711,8 @@
      "label": "Daily Rate of Wages/Piece Rate",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "G15",
      "col": 7
     },
@@ -4008,7 +4008,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -4210,7 +4210,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -4401,7 +4401,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -4410,8 +4410,8 @@
      "label": "Earnings during a wage period",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.gross",
+     "confidence": 0.6,
      "cell": "E15",
      "col": 5
     },
@@ -5027,8 +5027,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -5280,8 +5280,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -5320,8 +5320,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -5360,8 +5360,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -5692,7 +5692,7 @@
     },
     {
      "label": "5. Wage period :",
-     "binding": "",
+     "binding": "calc.period",
      "cell": "A13"
     },
     {
@@ -5793,7 +5793,7 @@
     },
     {
      "label": "6. Deductions, if any :",
-     "binding": "",
+     "binding": "month.total_deductions",
      "cell": "A14"
     },
     {
@@ -5881,8 +5881,8 @@
      "label": "Nature of work done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D13",
      "col": 4
     },
@@ -6546,8 +6546,8 @@
      "label": "Sl.No in Register of workmen",
      "group": "",
      "number": "3",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.code",
+     "confidence": 0.6,
      "cell": "C14",
      "col": 3
     },
@@ -6556,8 +6556,8 @@
      "label": "Designation/Nature of Work Done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D14",
      "col": 4
     },
@@ -6586,8 +6586,8 @@
      "label": "Daily Rate of Wages/Piece Rate",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "G14",
      "col": 7
     },
@@ -6893,7 +6893,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -7900,8 +7900,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -8153,8 +8153,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -8193,8 +8193,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -8233,8 +8233,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -8407,8 +8407,8 @@
      "label": "Current Address",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.address",
+     "confidence": 0.9,
      "cell": "H12",
      "col": 8
     },
@@ -8576,7 +8576,7 @@
     },
     {
      "label": "5. Wage Period",
-     "binding": "",
+     "binding": "calc.period",
      "cell": "A15"
     },
     {
@@ -8869,8 +8869,8 @@
      "label": "Nature of work done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D17",
      "col": 4
     },
@@ -9563,8 +9563,8 @@
      "label": "Sl.No in Register of workmen",
      "group": "",
      "number": "3",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.code",
+     "confidence": 0.6,
      "cell": "C13",
      "col": 3
     },
@@ -9573,8 +9573,8 @@
      "label": "Designation/Nature of Work Done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D13",
      "col": 4
     },
@@ -9603,8 +9603,8 @@
      "label": "Daily Rate of Wages/Piece Rate",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "G13",
      "col": 7
     },
@@ -9899,7 +9899,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D13",
      "col": 4
     },
@@ -10100,7 +10100,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D13",
      "col": 4
     },
@@ -10290,7 +10290,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D13",
      "col": 4
     },
@@ -10299,8 +10299,8 @@
      "label": "Earnings during a wage period",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.gross",
+     "confidence": 0.6,
      "cell": "E13",
      "col": 5
     },
@@ -10914,8 +10914,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -11167,8 +11167,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -11207,8 +11207,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -11247,8 +11247,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -11420,8 +11420,8 @@
      "label": "Current Address",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.address",
+     "confidence": 0.9,
      "cell": "H14",
      "col": 8
     },
@@ -11590,7 +11590,7 @@
     },
     {
      "label": "5. Wage Period",
-     "binding": "",
+     "binding": "calc.period",
      "cell": "A17"
     },
     {
@@ -11890,8 +11890,8 @@
      "label": "Nature of work done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D19",
      "col": 4
     },
@@ -12557,8 +12557,8 @@
      "label": "Sl.No in Register of workmen",
      "group": "",
      "number": "3",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.code",
+     "confidence": 0.6,
      "cell": "C14",
      "col": 3
     },
@@ -12567,8 +12567,8 @@
      "label": "Designation/Nature of Work Done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D14",
      "col": 4
     },
@@ -12597,8 +12597,8 @@
      "label": "Daily Rate of Wages/Piece Rate",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "G14",
      "col": 7
     },
@@ -12904,7 +12904,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -13106,7 +13106,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -13297,7 +13297,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -13306,8 +13306,8 @@
      "label": "Earnings during a wage period",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.gross",
+     "confidence": 0.6,
      "cell": "E15",
      "col": 5
     },
@@ -13923,8 +13923,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -14176,8 +14176,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -14216,8 +14216,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -14256,8 +14256,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -14419,8 +14419,8 @@
      "label": "Present Address",
      "group": "",
      "number": "",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.address",
+     "confidence": 0.9,
      "cell": "G12",
      "col": 7
     },
@@ -14580,8 +14580,8 @@
      "label": "Wage period",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "calc.period",
+     "confidence": 0.9,
      "cell": "E11",
      "col": 5
     },
@@ -14726,8 +14726,8 @@
      "label": "Nature of work done",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "E14",
      "col": 5
     },
@@ -15403,8 +15403,8 @@
      "label": "Sl.No in Register of workmen",
      "group": "",
      "number": "3",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.code",
+     "confidence": 0.6,
      "cell": "C14",
      "col": 3
     },
@@ -15413,8 +15413,8 @@
      "label": "Designation/Nature of Work Done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D14",
      "col": 4
     },
@@ -15443,8 +15443,8 @@
      "label": "Daily Rate of Wages/Piece Rate",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "G14",
      "col": 7
     },
@@ -15770,7 +15770,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -15972,7 +15972,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -16172,8 +16172,8 @@
      "label": "Earnings during a wage period",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.gross",
+     "confidence": 0.6,
      "cell": "E13",
      "col": 5
     },
@@ -16787,8 +16787,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -18100,8 +18100,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -18140,8 +18140,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -18180,8 +18180,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -18321,7 +18321,7 @@
     },
     {
      "label": "5. Wage Period",
-     "binding": "",
+     "binding": "calc.period",
      "cell": "A17"
     },
     {
@@ -18621,8 +18621,8 @@
      "label": "Nature of work done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D19",
      "col": 4
     },
@@ -18780,7 +18780,7 @@
     },
     {
      "label": "5. Wage Period",
-     "binding": "",
+     "binding": "calc.period",
      "cell": "A17"
     },
     {
@@ -19142,8 +19142,8 @@
      "label": "Nature of work done",
      "group": "",
      "number": "",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "E19",
      "col": 5
     },
@@ -19838,8 +19838,8 @@
      "label": "Sl.No in Register of workmen",
      "group": "",
      "number": "3",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.code",
+     "confidence": 0.6,
      "cell": "C15",
      "col": 3
     },
@@ -19848,8 +19848,8 @@
      "label": "Designation/Nature of Work Done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -19878,8 +19878,8 @@
      "label": "Daily Rate of Wages/Piece Rate",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "G15",
      "col": 7
     },
@@ -20243,7 +20243,7 @@
     },
     {
      "label": "7. Deductions if any",
-     "binding": "",
+     "binding": "month.total_deductions",
      "cell": "A20"
     },
     {
@@ -20352,7 +20352,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -20554,7 +20554,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -20745,7 +20745,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -20754,8 +20754,8 @@
      "label": "Earnings during a wage period",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.gross",
+     "confidence": 0.6,
      "cell": "E15",
      "col": 5
     },
@@ -20996,8 +20996,8 @@
      "label": "Normal Rate",
      "group": "",
      "number": "10",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "K14",
      "col": 11
     },
@@ -21198,8 +21198,8 @@
      "label": "Current Address",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.address",
+     "confidence": 0.9,
      "cell": "H14",
      "col": 8
     },
@@ -21350,8 +21350,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -21603,8 +21603,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -21643,8 +21643,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -21683,8 +21683,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -22059,8 +22059,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -22312,8 +22312,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -22352,8 +22352,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -22392,8 +22392,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -22565,8 +22565,8 @@
      "label": "Current Address",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.address",
+     "confidence": 0.9,
      "cell": "H14",
      "col": 8
     },
@@ -22735,7 +22735,7 @@
     },
     {
      "label": "5. Wage Period",
-     "binding": "",
+     "binding": "calc.period",
      "cell": "A17"
     },
     {
@@ -23035,8 +23035,8 @@
      "label": "Nature of work done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D19",
      "col": 4
     },
@@ -23702,8 +23702,8 @@
      "label": "Sl.No in Register of workmen",
      "group": "",
      "number": "3",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.code",
+     "confidence": 0.6,
      "cell": "C14",
      "col": 3
     },
@@ -23712,8 +23712,8 @@
      "label": "Designation/Nature of Work Done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D14",
      "col": 4
     },
@@ -23742,8 +23742,8 @@
      "label": "Daily Rate of Wages/Piece Rate",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "G14",
      "col": 7
     },
@@ -24039,7 +24039,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -24241,7 +24241,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -24432,7 +24432,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -24441,8 +24441,8 @@
      "label": "Earnings during a wage period",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.gross",
+     "confidence": 0.6,
      "cell": "E15",
      "col": 5
     },
@@ -25058,8 +25058,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -25311,8 +25311,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -25351,8 +25351,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -25391,8 +25391,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -25564,8 +25564,8 @@
      "label": "Current Address",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.address",
+     "confidence": 0.9,
      "cell": "H13",
      "col": 8
     },
@@ -25734,7 +25734,7 @@
     },
     {
      "label": "5. Wage Period",
-     "binding": "",
+     "binding": "calc.period",
      "cell": "A16"
     },
     {
@@ -26034,8 +26034,8 @@
      "label": "Nature of work done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D17",
      "col": 4
     },
@@ -26701,8 +26701,8 @@
      "label": "Sl.No in Register of workmen",
      "group": "",
      "number": "3",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.code",
+     "confidence": 0.6,
      "cell": "C14",
      "col": 3
     },
@@ -26711,8 +26711,8 @@
      "label": "Designation/Nature of Work Done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D14",
      "col": 4
     },
@@ -26741,8 +26741,8 @@
      "label": "Daily Rate of Wages/Piece Rate",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "G14",
      "col": 7
     },
@@ -27049,7 +27049,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D14",
      "col": 4
     },
@@ -27252,7 +27252,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D14",
      "col": 4
     },
@@ -27444,7 +27444,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D14",
      "col": 4
     },
@@ -27453,8 +27453,8 @@
      "label": "Earnings during a wage period",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.gross",
+     "confidence": 0.6,
      "cell": "E14",
      "col": 5
     },
@@ -28070,8 +28070,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -28323,8 +28323,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -28363,8 +28363,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -28403,8 +28403,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -29519,8 +29519,8 @@
      "label": "Current Address",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.address",
+     "confidence": 0.9,
      "cell": "H14",
      "col": 8
     },
@@ -29689,7 +29689,7 @@
     },
     {
      "label": "5. Wage Period",
-     "binding": "",
+     "binding": "calc.period",
      "cell": "A17"
     },
     {
@@ -29798,8 +29798,8 @@
      "label": "Nature of work done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D19",
      "col": 4
     },
@@ -29949,7 +29949,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -30152,7 +30152,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -30343,7 +30343,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -30352,8 +30352,8 @@
      "label": "Earnings during a wage period",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.gross",
+     "confidence": 0.6,
      "cell": "E15",
      "col": 5
     },
@@ -31426,8 +31426,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -31679,8 +31679,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -31719,8 +31719,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -31759,8 +31759,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -31932,8 +31932,8 @@
      "label": "Current Address",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.address",
+     "confidence": 0.9,
      "cell": "H14",
      "col": 8
     },
@@ -32102,7 +32102,7 @@
     },
     {
      "label": "5. Wage Period",
-     "binding": "",
+     "binding": "calc.period",
      "cell": "A17"
     },
     {
@@ -32402,8 +32402,8 @@
      "label": "Nature of work done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D19",
      "col": 4
     },
@@ -33068,8 +33068,8 @@
      "label": "Sl.No in Register of workmen",
      "group": "",
      "number": "3",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.code",
+     "confidence": 0.6,
      "cell": "C14",
      "col": 3
     },
@@ -33078,8 +33078,8 @@
      "label": "Designation/Nature of Work Done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D14",
      "col": 4
     },
@@ -33108,8 +33108,8 @@
      "label": "Daily Rate of Wages/Piece Rate",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "G14",
      "col": 7
     },
@@ -33405,7 +33405,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -33607,7 +33607,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -33798,7 +33798,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -33807,8 +33807,8 @@
      "label": "Earnings during a wage period",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.gross",
+     "confidence": 0.6,
      "cell": "E15",
      "col": 5
     },
@@ -34424,8 +34424,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -34677,8 +34677,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -34717,8 +34717,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -34757,8 +34757,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -34931,8 +34931,8 @@
      "label": "Current Address",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.address",
+     "confidence": 0.9,
      "cell": "H14",
      "col": 8
     },
@@ -35101,7 +35101,7 @@
     },
     {
      "label": "5. Wage Period",
-     "binding": "",
+     "binding": "calc.period",
      "cell": "A17"
     },
     {
@@ -35401,8 +35401,8 @@
      "label": "Nature of work done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D19",
      "col": 4
     },
@@ -36057,8 +36057,8 @@
      "label": "Sl.No in Register of workmen",
      "group": "",
      "number": "3",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.code",
+     "confidence": 0.6,
      "cell": "C14",
      "col": 3
     },
@@ -36067,8 +36067,8 @@
      "label": "Designation/Nature of Work Done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D14",
      "col": 4
     },
@@ -36097,8 +36097,8 @@
      "label": "Daily Rate of Wages/Piece Rate",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "G14",
      "col": 7
     },
@@ -36394,7 +36394,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -36596,7 +36596,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -36787,7 +36787,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -36796,8 +36796,8 @@
      "label": "Earnings during a wage period",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.gross",
+     "confidence": 0.6,
      "cell": "E15",
      "col": 5
     },
@@ -37170,8 +37170,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D14",
      "col": 4
     },
@@ -37642,8 +37642,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -37682,8 +37682,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -37722,8 +37722,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -37855,7 +37855,7 @@
     },
     {
      "label": "5. Wage Period",
-     "binding": ""
+     "binding": "calc.period"
     },
     {
      "label": "6. Tenure of Employment:",
@@ -37997,8 +37997,8 @@
      "label": "Current Address",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.address",
+     "confidence": 0.9,
      "cell": "H14",
      "col": 8
     },
@@ -38356,7 +38356,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -38562,7 +38562,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -38765,7 +38765,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D13",
      "col": 4
     },
@@ -38956,7 +38956,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -38965,8 +38965,8 @@
      "label": "Earnings during a wage period",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.gross",
+     "confidence": 0.6,
      "cell": "E15",
      "col": 5
     },
@@ -40001,8 +40001,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "16",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.9,
      "cell": "P12",
      "col": 16
     },
@@ -40551,8 +40551,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -40804,8 +40804,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -40844,8 +40844,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -40884,8 +40884,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -41057,8 +41057,8 @@
      "label": "Current Address",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.address",
+     "confidence": 0.9,
      "cell": "H14",
      "col": 8
     },
@@ -41227,7 +41227,7 @@
     },
     {
      "label": "5. Wage Period",
-     "binding": "",
+     "binding": "calc.period",
      "cell": "A17"
     },
     {
@@ -41527,8 +41527,8 @@
      "label": "Nature of work done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D19",
      "col": 4
     },
@@ -42183,8 +42183,8 @@
      "label": "Sl.No in Register of workmen",
      "group": "",
      "number": "3",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.code",
+     "confidence": 0.6,
      "cell": "C14",
      "col": 3
     },
@@ -42193,8 +42193,8 @@
      "label": "Designation/Nature of Work Done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D14",
      "col": 4
     },
@@ -42223,8 +42223,8 @@
      "label": "Daily Rate of Wages/Piece Rate",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "G14",
      "col": 7
     },
@@ -42520,7 +42520,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -42722,7 +42722,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -42913,7 +42913,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -42922,8 +42922,8 @@
      "label": "Earnings during a wage period",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.gross",
+     "confidence": 0.6,
      "cell": "E15",
      "col": 5
     },
@@ -43539,8 +43539,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -43792,8 +43792,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -43832,8 +43832,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -43872,8 +43872,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -44046,8 +44046,8 @@
      "label": "Current Address",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.address",
+     "confidence": 0.9,
      "cell": "H14",
      "col": 8
     },
@@ -44216,7 +44216,7 @@
     },
     {
      "label": "5. Wage Period",
-     "binding": "",
+     "binding": "calc.period",
      "cell": "A17"
     },
     {
@@ -44335,8 +44335,8 @@
      "label": "Nature of work done",
      "group": "",
      "number": "",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "E19",
      "col": 5
     },
@@ -45031,8 +45031,8 @@
      "label": "Sl.No in Register of workmen",
      "group": "",
      "number": "3",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.code",
+     "confidence": 0.6,
      "cell": "C14",
      "col": 3
     },
@@ -45041,8 +45041,8 @@
      "label": "Designation/Nature of Work Done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D14",
      "col": 4
     },
@@ -45071,8 +45071,8 @@
      "label": "Daily Rate of Wages/Piece Rate",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "G14",
      "col": 7
     },
@@ -45438,8 +45438,8 @@
      "label": "Normal Rate",
      "group": "",
      "number": "10",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "K14",
      "col": 11
     },
@@ -45638,7 +45638,7 @@
     },
     {
      "label": "7. Deductions if any",
-     "binding": "",
+     "binding": "month.total_deductions",
      "cell": "A20"
     },
     {
@@ -45748,7 +45748,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -45951,7 +45951,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -46152,8 +46152,8 @@
      "label": "Earnings during a wage period",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.gross",
+     "confidence": 0.6,
      "cell": "E15",
      "col": 5
     },
@@ -46567,8 +46567,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -46820,8 +46820,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -46860,8 +46860,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -46900,8 +46900,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -47074,8 +47074,8 @@
      "label": "Current Address",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.address",
+     "confidence": 0.9,
      "cell": "H14",
      "col": 8
     },
@@ -47244,7 +47244,7 @@
     },
     {
      "label": "5. Wage Period",
-     "binding": "",
+     "binding": "calc.period",
      "cell": "A17"
     },
     {
@@ -47544,8 +47544,8 @@
      "label": "Nature of work done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D19",
      "col": 4
     },
@@ -48200,8 +48200,8 @@
      "label": "Sl.No in Register of workmen",
      "group": "",
      "number": "3",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.code",
+     "confidence": 0.6,
      "cell": "C14",
      "col": 3
     },
@@ -48210,8 +48210,8 @@
      "label": "Designation/Nature of Work Done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D14",
      "col": 4
     },
@@ -48240,8 +48240,8 @@
      "label": "Daily Rate of Wages/Piece Rate",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "G14",
      "col": 7
     },
@@ -48537,7 +48537,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -48739,7 +48739,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -48930,7 +48930,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -48939,8 +48939,8 @@
      "label": "Earnings during a wage period",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.gross",
+     "confidence": 0.6,
      "cell": "E15",
      "col": 5
     },
@@ -49556,8 +49556,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -49809,8 +49809,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -49849,8 +49849,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -49889,8 +49889,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -50063,8 +50063,8 @@
      "label": "Current Address",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.address",
+     "confidence": 0.9,
      "cell": "H14",
      "col": 8
     },
@@ -50233,7 +50233,7 @@
     },
     {
      "label": "5. Wage Period",
-     "binding": "",
+     "binding": "calc.period",
      "cell": "A17"
     },
     {
@@ -50352,8 +50352,8 @@
      "label": "Nature of work done",
      "group": "",
      "number": "",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "E19",
      "col": 5
     },
@@ -51037,8 +51037,8 @@
      "label": "Sl.No in Register of workmen",
      "group": "",
      "number": "3",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.code",
+     "confidence": 0.6,
      "cell": "C14",
      "col": 3
     },
@@ -51047,8 +51047,8 @@
      "label": "Designation/Nature of Work Done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D14",
      "col": 4
     },
@@ -51077,8 +51077,8 @@
      "label": "Daily Rate of Wages/Piece Rate",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "G14",
      "col": 7
     },
@@ -51444,8 +51444,8 @@
      "label": "Normal Rate",
      "group": "",
      "number": "8",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "K14",
      "col": 11
     },
@@ -51644,7 +51644,7 @@
     },
     {
      "label": "7. Deductions if any",
-     "binding": "",
+     "binding": "month.total_deductions",
      "cell": "A20"
     },
     {
@@ -51753,7 +51753,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -51955,7 +51955,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -52146,7 +52146,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -52155,8 +52155,8 @@
      "label": "Earnings during a wage period",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.gross",
+     "confidence": 0.6,
      "cell": "E15",
      "col": 5
     },
@@ -52649,8 +52649,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -52901,8 +52901,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -52941,8 +52941,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -52981,8 +52981,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -53499,8 +53499,8 @@
      "label": "Current Address",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.address",
+     "confidence": 0.9,
      "cell": "H14",
      "col": 8
     },
@@ -53660,7 +53660,7 @@
     },
     {
      "label": "5. Wage Period",
-     "binding": ""
+     "binding": "calc.period"
     },
     {
      "label": "6. Tenure of Employment:",
@@ -53762,8 +53762,8 @@
      "label": "Nature of work done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D1",
      "col": 4
     },
@@ -54427,7 +54427,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -54831,7 +54831,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "E12",
      "col": 5
     },
@@ -54900,8 +54900,8 @@
      "label": "Daily rate of wages/piece rate",
      "group": "",
      "number": "11",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "L12",
      "col": 12
     },
@@ -55666,8 +55666,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -55919,8 +55919,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -55959,8 +55959,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -55999,8 +55999,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -56172,8 +56172,8 @@
      "label": "Current Address",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.address",
+     "confidence": 0.9,
      "cell": "H14",
      "col": 8
     },
@@ -56342,7 +56342,7 @@
     },
     {
      "label": "5. Wage Period",
-     "binding": "",
+     "binding": "calc.period",
      "cell": "A17"
     },
     {
@@ -56642,8 +56642,8 @@
      "label": "Nature of work done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D19",
      "col": 4
     },
@@ -57298,8 +57298,8 @@
      "label": "Sl.No in Register of workmen",
      "group": "",
      "number": "3",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.code",
+     "confidence": 0.6,
      "cell": "C14",
      "col": 3
     },
@@ -57308,8 +57308,8 @@
      "label": "Designation/Nature of Work Done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D14",
      "col": 4
     },
@@ -57338,8 +57338,8 @@
      "label": "Daily Rate of Wages/Piece Rate",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "G14",
      "col": 7
     },
@@ -57635,7 +57635,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -57837,7 +57837,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -58028,7 +58028,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -58037,8 +58037,8 @@
      "label": "Earnings during a wage period",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.gross",
+     "confidence": 0.6,
      "cell": "E15",
      "col": 5
     },
@@ -58654,8 +58654,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -58907,8 +58907,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -58947,8 +58947,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -58987,8 +58987,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -59160,8 +59160,8 @@
      "label": "Current Address",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.address",
+     "confidence": 0.9,
      "cell": "H14",
      "col": 8
     },
@@ -59330,7 +59330,7 @@
     },
     {
      "label": "5. Wage Period",
-     "binding": "",
+     "binding": "calc.period",
      "cell": "A15"
     },
     {
@@ -59630,8 +59630,8 @@
      "label": "Nature of work done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D18",
      "col": 4
     },
@@ -60333,8 +60333,8 @@
      "label": "Sl.No in Register of workmen",
      "group": "",
      "number": "3",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.code",
+     "confidence": 0.6,
      "cell": "C15",
      "col": 3
     },
@@ -60343,8 +60343,8 @@
      "label": "Designation/Nature of Work Done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -60373,8 +60373,8 @@
      "label": "Daily Rate of Wages/Piece Rate",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "G15",
      "col": 7
     },
@@ -60670,7 +60670,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D13",
      "col": 4
     },
@@ -60872,7 +60872,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D13",
      "col": 4
     },
@@ -61063,7 +61063,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D13",
      "col": 4
     },
@@ -61072,8 +61072,8 @@
      "label": "Earnings during a wage period",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.gross",
+     "confidence": 0.6,
      "cell": "E13",
      "col": 5
     },
@@ -61689,8 +61689,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -61942,8 +61942,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -61982,8 +61982,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -62022,8 +62022,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -62195,8 +62195,8 @@
      "label": "Current Address",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.address",
+     "confidence": 0.9,
      "cell": "H14",
      "col": 8
     },
@@ -62365,7 +62365,7 @@
     },
     {
      "label": "5. Wage Period",
-     "binding": "",
+     "binding": "calc.period",
      "cell": "A17"
     },
     {
@@ -62665,8 +62665,8 @@
      "label": "Nature of work done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D19",
      "col": 4
     },
@@ -63321,8 +63321,8 @@
      "label": "Sl.No in Register of workmen",
      "group": "",
      "number": "3",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.code",
+     "confidence": 0.6,
      "cell": "C15",
      "col": 3
     },
@@ -63331,8 +63331,8 @@
      "label": "Designation/Nature of Work Done",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -63361,8 +63361,8 @@
      "label": "Daily Rate of Wages/Piece Rate",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "G15",
      "col": 7
     },
@@ -63658,7 +63658,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -63860,7 +63860,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -64051,7 +64051,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "D15",
      "col": 4
     },
@@ -64060,8 +64060,8 @@
      "label": "Earnings during a wage period",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.gross",
+     "confidence": 0.6,
      "cell": "E15",
      "col": 5
     },
@@ -65155,8 +65155,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -65195,8 +65195,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -65235,8 +65235,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -66494,8 +66494,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "E12",
      "col": 5
     },
@@ -67057,8 +67057,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "E11",
      "col": 5
     },
@@ -67301,8 +67301,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -67341,8 +67341,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -67381,8 +67381,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -67942,8 +67942,8 @@
      "label": "Normal Rate",
      "group": "",
      "number": "10",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "J11",
      "col": 10
     },
@@ -68647,8 +68647,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "13",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.9,
      "cell": "M11",
      "col": 13
     },
@@ -68858,7 +68858,7 @@
     },
     {
      "label": "3. Wage Period",
-     "binding": ""
+     "binding": "calc.period"
     },
     {
      "label": "4. Rate of wages payable",
@@ -69226,8 +69226,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "E11",
      "col": 5
     },
@@ -69470,8 +69470,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -69510,8 +69510,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -69550,8 +69550,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -70024,8 +70024,8 @@
      "label": "Wage Period",
      "group": "",
      "number": "3",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "calc.period",
+     "confidence": 0.9,
      "cell": "D10",
      "col": 4
     },
@@ -70064,8 +70064,8 @@
      "label": "Deductions if any",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.total_deductions",
+     "confidence": 0.9,
      "cell": "H10",
      "col": 8
     },
@@ -70241,8 +70241,8 @@
      "label": "Normal Rate",
      "group": "",
      "number": "10",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "J10",
      "col": 10
     },
@@ -70834,8 +70834,8 @@
      "label": "Wage Period",
      "group": "",
      "number": "2",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "calc.period",
+     "confidence": 0.9,
      "cell": "B1",
      "col": 2
     },
@@ -70874,8 +70874,8 @@
      "label": "Deductions, if any",
      "group": "",
      "number": "6",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.total_deductions",
+     "confidence": 0.9,
      "cell": "F1",
      "col": 6
     },
@@ -71003,8 +71003,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "E11",
      "col": 5
     },
@@ -71247,8 +71247,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -71287,8 +71287,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -71327,8 +71327,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -71868,8 +71868,8 @@
      "label": "Normal Rate",
      "group": "",
      "number": "10",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "J11",
      "col": 10
     },
@@ -73084,8 +73084,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "E11",
      "col": 5
     },
@@ -73328,8 +73328,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -73368,8 +73368,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -73408,8 +73408,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -74103,8 +74103,8 @@
      "label": "Normal Rate",
      "group": "",
      "number": "10",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "J11",
      "col": 10
     },
@@ -74971,8 +74971,8 @@
      "label": "Wage Period",
      "group": "",
      "number": "2",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "calc.period",
+     "confidence": 0.9,
      "cell": "B1",
      "col": 2
     },
@@ -75011,8 +75011,8 @@
      "label": "Deductions, if any",
      "group": "",
      "number": "6",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.total_deductions",
+     "confidence": 0.9,
      "cell": "F1",
      "col": 6
     },
@@ -75137,8 +75137,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "E11",
      "col": 5
     },
@@ -76002,8 +76002,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -76042,8 +76042,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -76082,8 +76082,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -76204,7 +76204,7 @@
     },
     {
      "label": "3. Wage Period",
-     "binding": ""
+     "binding": "calc.period"
     },
     {
      "label": "4. Rate of wages payable Basic + Allowances:",
@@ -76737,8 +76737,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "E11",
      "col": 5
     },
@@ -76981,8 +76981,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -77021,8 +77021,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -77061,8 +77061,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -77767,8 +77767,8 @@
      "label": "Normal Rate",
      "group": "",
      "number": "10",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "J12",
      "col": 10
     },
@@ -78443,7 +78443,7 @@
      "group": "Rate of Wages Actually Paid",
      "number": "10",
      "binding": "earn.other_allowance",
-     "confidence": 0.6,
+     "confidence": 0.9,
      "cell": "J15",
      "col": 10
     },
@@ -78865,8 +78865,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "E11",
      "col": 5
     },
@@ -79109,8 +79109,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -79149,8 +79149,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -79189,8 +79189,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -80357,8 +80357,8 @@
      "label": "Normal Rate",
      "group": "",
      "number": "11",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "K10",
      "col": 11
     },
@@ -81449,8 +81449,8 @@
      "label": "Wage Period",
      "group": "",
      "number": "2",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "calc.period",
+     "confidence": 0.9,
      "cell": "B1",
      "col": 2
     },
@@ -81489,8 +81489,8 @@
      "label": "Deductions if any",
      "group": "",
      "number": "6",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.total_deductions",
+     "confidence": 0.9,
      "cell": "F1",
      "col": 6
     },
@@ -81617,8 +81617,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "E11",
      "col": 5
     },
@@ -81861,8 +81861,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -81901,8 +81901,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -81941,8 +81941,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -82647,8 +82647,8 @@
      "label": "Normal Rate",
      "group": "",
      "number": "10",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "J11",
      "col": 10
     },
@@ -83323,7 +83323,7 @@
      "group": "Rate of Wages Actually Paid",
      "number": "10",
      "binding": "earn.other_allowance",
-     "confidence": 0.6,
+     "confidence": 0.9,
      "cell": "J12",
      "col": 10
     },
@@ -83671,8 +83671,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "E11",
      "col": 5
     },
@@ -83915,8 +83915,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -83955,8 +83955,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -83995,8 +83995,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -84697,8 +84697,8 @@
      "label": "Normal Rate",
      "group": "",
      "number": "10",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "J11",
      "col": 10
     },
@@ -85375,7 +85375,7 @@
      "group": "Rate of Wages Actually Paid",
      "number": "9",
      "binding": "earn.other_allowance",
-     "confidence": 0.6,
+     "confidence": 0.9,
      "cell": "J12",
      "col": 10
     },
@@ -85599,8 +85599,8 @@
      "label": "Wage Period",
      "group": "",
      "number": "2",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "calc.period",
+     "confidence": 0.9,
      "cell": "B1",
      "col": 2
     },
@@ -85639,8 +85639,8 @@
      "label": "Deductions, if any",
      "group": "",
      "number": "6",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.total_deductions",
+     "confidence": 0.9,
      "cell": "F1",
      "col": 6
     },
@@ -86033,8 +86033,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "D12",
      "col": 4
     },
@@ -86269,8 +86269,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -86309,8 +86309,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -86349,8 +86349,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -87334,8 +87334,8 @@
      "label": "Other Allowance",
      "group": "",
      "number": "",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.9,
      "cell": "Q11",
      "col": 17
     },
@@ -88085,8 +88085,8 @@
      "label": "Wage Period",
      "group": "",
      "number": "4",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "calc.period",
+     "confidence": 0.9,
      "cell": "D10",
      "col": 4
     },
@@ -88339,8 +88339,8 @@
      "label": "Wage Period",
      "group": "",
      "number": "3",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "calc.period",
+     "confidence": 0.9,
      "cell": "C1",
      "col": 3
     },
@@ -88379,8 +88379,8 @@
      "label": "Deductions if any",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.total_deductions",
+     "confidence": 0.9,
      "cell": "G1",
      "col": 7
     },
@@ -88509,8 +88509,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "E11",
      "col": 5
     },
@@ -88753,8 +88753,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -88793,8 +88793,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -88833,8 +88833,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -90246,8 +90246,8 @@
      "label": "Normal Rate",
      "group": "",
      "number": "11",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "K1",
      "col": 11
     },
@@ -90611,8 +90611,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "E11",
      "col": 5
     },
@@ -90855,8 +90855,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -90895,8 +90895,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -90935,8 +90935,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -91477,8 +91477,8 @@
      "label": "Normal Rate",
      "group": "",
      "number": "10",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "J11",
      "col": 10
     },
@@ -92155,7 +92155,7 @@
      "group": "Rate of Wages Actually Paid",
      "number": "9",
      "binding": "earn.other_allowance",
-     "confidence": 0.6,
+     "confidence": 0.9,
      "cell": "J12",
      "col": 10
     },
@@ -92386,7 +92386,7 @@
     },
     {
      "label": "3. Wage Period",
-     "binding": ""
+     "binding": "calc.period"
     },
     {
      "label": "4. Rate of wages payable Basic + Allowances:",
@@ -92704,8 +92704,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "E11",
      "col": 5
     },
@@ -92948,8 +92948,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -92988,8 +92988,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -93028,8 +93028,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -93569,8 +93569,8 @@
      "label": "Normal Rate",
      "group": "",
      "number": "10",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "J12",
      "col": 10
     },
@@ -94474,8 +94474,8 @@
      "label": "Wage Period",
      "group": "",
      "number": "2",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "calc.period",
+     "confidence": 0.9,
      "cell": "B1",
      "col": 2
     },
@@ -94514,8 +94514,8 @@
      "label": "Deductions if any",
      "group": "",
      "number": "6",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.total_deductions",
+     "confidence": 0.9,
      "cell": "F1",
      "col": 6
     },
@@ -94652,8 +94652,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "E11",
      "col": 5
     },
@@ -94896,8 +94896,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -94936,8 +94936,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -94976,8 +94976,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -95537,8 +95537,8 @@
      "label": "Normal Rate",
      "group": "",
      "number": "10",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "J11",
      "col": 10
     },
@@ -95895,7 +95895,7 @@
      "group": "",
      "number": "4",
      "binding": "emp.designation",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "E13",
      "col": 5
     },
@@ -95914,8 +95914,8 @@
      "label": "Wage Period",
      "group": "",
      "number": "6",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "calc.period",
+     "confidence": 0.9,
      "cell": "G13",
      "col": 7
     },
@@ -95985,7 +95985,7 @@
      "group": "Earned Wages and other allowances",
      "number": "13",
      "binding": "earn.other_allowance",
-     "confidence": 0.6,
+     "confidence": 0.9,
      "cell": "N13",
      "col": 14
     },
@@ -96675,8 +96675,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "E11",
      "col": 5
     },
@@ -96919,8 +96919,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -96959,8 +96959,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -96999,8 +96999,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -97538,8 +97538,8 @@
      "label": "Normal Rate",
      "group": "",
      "number": "10",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "J11",
      "col": 10
     },
@@ -98138,7 +98138,7 @@
     },
     {
      "label": "3. Wage Period",
-     "binding": ""
+     "binding": "calc.period"
     },
     {
      "label": "4. Rate of wages payable",
@@ -98309,7 +98309,7 @@
      "group": "Rate of Wages Actually Paid",
      "number": "10",
      "binding": "earn.other_allowance",
-     "confidence": 0.6,
+     "confidence": 0.9,
      "cell": "J11",
      "col": 10
     },
@@ -98814,8 +98814,8 @@
      "label": "Nature of work",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.designation",
+     "confidence": 0.6,
      "cell": "E11",
      "col": 5
     },
@@ -99058,8 +99058,8 @@
      "label": "Category of Workers",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "emp.skill_category",
+     "confidence": 0.6,
      "cell": "A18",
      "col": 1
     },
@@ -99098,8 +99098,8 @@
      "label": "Rate of Remuneration Paid",
      "group": "",
      "number": "5",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "E18",
      "col": 5
     },
@@ -99138,8 +99138,8 @@
      "label": "Other Allowances",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.other_allowance",
+     "confidence": 0.6,
      "cell": "I18",
      "col": 9
     },
@@ -100253,8 +100253,8 @@
      "label": "Wage Period",
      "group": "",
      "number": "2",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "calc.period",
+     "confidence": 0.9,
      "cell": "B1",
      "col": 2
     },
@@ -100263,8 +100263,8 @@
      "label": "Wage Period",
      "group": "",
      "number": "3",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "calc.period",
+     "confidence": 0.9,
      "cell": "C1",
      "col": 3
     },
@@ -100303,8 +100303,8 @@
      "label": "Deductions if any",
      "group": "",
      "number": "7",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.total_deductions",
+     "confidence": 0.9,
      "cell": "G1",
      "col": 7
     },
@@ -100493,8 +100493,8 @@
      "label": "Normal Rate",
      "group": "",
      "number": "10",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
      "cell": "J11",
      "col": 10
     },
@@ -100646,8 +100646,8 @@
      "label": "Wage Period",
      "group": "",
      "number": "",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "calc.period",
+     "confidence": 0.9,
      "cell": "D11",
      "col": 4
     },

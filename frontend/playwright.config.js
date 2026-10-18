@@ -16,5 +16,7 @@ export default defineConfig({
     video: process.env.RECORDS_E2E_VIDEO ? { mode: 'on', size: { width: 1440, height: 900 } } : 'off',
     screenshot: 'only-on-failure',
     acceptDownloads: true,
+    actionTimeout: 30_000,
+    navigationTimeout: 30_000,
   },
 })
