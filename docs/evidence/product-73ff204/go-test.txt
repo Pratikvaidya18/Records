@@ -1,0 +1,15 @@
+ok  	interim-registers/integration	0.153s
+ok  	interim-registers/internal/collectionplan	0.021s
+ok  	interim-registers/internal/establishmentscope	2.144s
+ok  	interim-registers/internal/formtpreview	0.474s
+ok  	interim-registers/internal/formtsourceoutput	10.686s
+ok  	interim-registers/library	0.347s
+ok  	interim-registers/newrulesandbox	0.012s
+ok  	interim-registers/platform	5.893s
+ok  	interim-registers/privacy	0.126s
+ok  	interim-registers/recordpack	0.009s
+ok  	interim-registers/render	1.961s
+ok  	interim-registers/returns	0.072s
+ok  	interim-registers/statutory	7.517s
+ok  	interim-registers/wagebridge	0.195s
+?   	interim-registers/workforce	[no test files]
