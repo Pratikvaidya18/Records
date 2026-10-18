@@ -237,7 +237,7 @@
      "key": "c03",
      "label": "Father's/Husband's Name",
      "group": "",
-     "number": "",
+     "number": "3",
      "binding": "emp.father_or_spouse",
      "confidence": 0.9,
      "cell": "C1",
@@ -305,32 +305,32 @@
     },
     {
      "key": "c10",
-     "label": "Date of Recovery No. of instalments",
-     "group": "",
+     "label": "No. of instalments",
+     "group": "Date of Recovery",
      "number": "10",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "J1",
+     "binding": "event.damages.installment",
+     "confidence": 0.6,
+     "cell": "J2",
      "col": 10
     },
     {
      "key": "c11",
-     "label": "Date of Recovery First instalment",
-     "group": "",
+     "label": "First instalment",
+     "group": "Date of Recovery",
      "number": "11",
      "binding": "",
      "confidence": 0.0,
-     "cell": "J1",
+     "cell": "K2",
      "col": 11
     },
     {
      "key": "c12",
-     "label": "Date of Recovery Last instalment",
-     "group": "",
+     "label": "Last instalment",
+     "group": "Date of Recovery",
      "number": "12",
      "binding": "",
      "confidence": 0.0,
-     "cell": "J1",
+     "cell": "L2",
      "col": 12
     }
    ],
@@ -505,19 +505,15 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L1",
      "col": 12
     }
    ],
    "header_fields": [
     {
-     "label": "Name of the Establishment",
+     "label": "Name of the Establishment for the month of May,2025",
      "binding": "loc.name"
-    },
-    {
-     "label": "for the month of",
-     "binding": "calc.period"
     },
     {
      "label": "AddressRegistration No.",
@@ -674,19 +670,15 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M1",
      "col": 13
     }
    ],
    "header_fields": [
     {
-     "label": "Name of the Establishment",
+     "label": "Name of the Establishment for the month of May 2025",
      "binding": "loc.name"
-    },
-    {
-     "label": "for the month of",
-     "binding": "calc.period"
     },
     {
      "label": "Address",
@@ -857,7 +849,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "N1",
      "col": 14
     }
@@ -1672,7 +1664,7 @@
      "group": "",
      "number": "13",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M9",
      "col": 13
     }
@@ -1900,7 +1892,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "Q18",
      "col": 17
     }
@@ -2569,7 +2561,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -2703,7 +2695,7 @@
     },
     {
      "label": "8. Remarks:",
-     "binding": "month.remarks",
+     "binding": "",
      "cell": "A20"
     },
     {
@@ -2728,7 +2720,7 @@
     },
     {
      "label": "8. Remarks:",
-     "binding": "month.remarks",
+     "binding": "",
      "cell": "A25"
     },
     {
@@ -3034,7 +3026,7 @@
      "group": "",
      "number": "6",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "F19",
      "col": 6
     }
@@ -4106,7 +4098,7 @@
      "group": "",
      "number": "13",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M15",
      "col": 13
     }
@@ -4298,7 +4290,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L15",
      "col": 12
     }
@@ -4479,7 +4471,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K15",
      "col": 11
     }
@@ -4681,7 +4673,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -4923,7 +4915,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "Q18",
      "col": 17
     }
@@ -5582,7 +5574,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L12",
      "col": 12
     }
@@ -5710,7 +5702,7 @@
     },
     {
      "label": "7. Remarks :",
-     "binding": "month.remarks",
+     "binding": "",
      "cell": "A15"
     }
    ],
@@ -5810,14 +5802,9 @@
      "cell": "A15"
     },
     {
-     "label": "Initials of the Contractor",
+     "label": "Initials of the Contractor or his representative",
      "binding": "sign.employer",
      "cell": "B17"
-    },
-    {
-     "label": "or his representative",
-     "binding": "",
-     "cell": "B18"
     }
    ],
    "title_lines": [
@@ -5915,7 +5902,7 @@
      "group": "",
      "number": "6",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "F13",
      "col": 6
     }
@@ -6996,7 +6983,7 @@
      "group": "",
      "number": "13",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M12",
      "col": 13
     }
@@ -7188,7 +7175,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L12",
      "col": 12
     }
@@ -7369,7 +7356,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K12",
      "col": 11
     }
@@ -7560,7 +7547,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L11",
      "col": 12
     }
@@ -7801,7 +7788,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "Q18",
      "col": 17
     }
@@ -8471,7 +8458,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M12",
      "col": 13
     }
@@ -8604,7 +8591,7 @@
     },
     {
      "label": "8. Remarks:",
-     "binding": "month.remarks",
+     "binding": "",
      "cell": "A18"
     },
     {
@@ -8903,7 +8890,7 @@
      "group": "",
      "number": "6",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "F17",
      "col": 6
     }
@@ -9814,14 +9801,9 @@
      "cell": "A6"
     },
     {
-     "label": "Name and address of establishment in/under",
+     "label": "Name and address of establishment in/under which contract is carried on:",
      "binding": "loc.name",
      "cell": "A7"
-    },
-    {
-     "label": "which contract is carried on:",
-     "binding": "",
-     "cell": "A8"
     },
     {
      "label": "Name and address of principal employer:",
@@ -10007,7 +9989,7 @@
      "group": "",
      "number": "13",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M13",
      "col": 13
     }
@@ -10198,7 +10180,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L13",
      "col": 12
     }
@@ -10378,7 +10360,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K13",
      "col": 11
     }
@@ -10579,7 +10561,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M12",
      "col": 13
     }
@@ -10820,7 +10802,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "Q18",
      "col": 17
     }
@@ -11489,7 +11471,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -11623,7 +11605,7 @@
     },
     {
      "label": "8. Remarks:",
-     "binding": "month.remarks",
+     "binding": "",
      "cell": "A20"
     },
     {
@@ -11929,7 +11911,7 @@
      "group": "",
      "number": "6",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "F19",
      "col": 6
     }
@@ -13012,7 +12994,7 @@
      "group": "",
      "number": "13",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M15",
      "col": 13
     }
@@ -13204,7 +13186,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L15",
      "col": 12
     }
@@ -13385,7 +13367,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K15",
      "col": 11
     }
@@ -13587,7 +13569,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -13829,7 +13811,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "Q18",
      "col": 17
     }
@@ -14478,7 +14460,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K12",
      "col": 11
     }
@@ -14568,8 +14550,8 @@
      "label": "Sl. No. in the register of workmen employed",
      "group": "",
      "number": "2",
-     "binding": "calc.serial",
-     "confidence": 0.6,
+     "binding": "",
+     "confidence": 0.0,
      "cell": "B11",
      "col": 2
     },
@@ -14619,7 +14601,7 @@
      "group": "",
      "number": "7",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "G11",
      "col": 7
     },
@@ -14795,7 +14777,7 @@
      "group": "",
      "number": "10",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "J14",
      "col": 10
     }
@@ -15878,7 +15860,7 @@
      "group": "",
      "number": "13",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M12",
      "col": 13
     }
@@ -16070,7 +16052,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L12",
      "col": 12
     }
@@ -16452,7 +16434,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M12",
      "col": 13
     }
@@ -16693,7 +16675,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "Q18",
      "col": 17
     }
@@ -17359,7 +17341,7 @@
      "group": "",
      "number": "31",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "AE11",
      "col": 31
     }
@@ -17948,7 +17930,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M12",
      "col": 13
     }
@@ -18354,7 +18336,7 @@
     },
     {
      "label": "8. Remarks:",
-     "binding": "month.remarks",
+     "binding": "",
      "cell": "A20"
     },
     {
@@ -18660,7 +18642,7 @@
      "group": "",
      "number": "6",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "F19",
      "col": 6
     }
@@ -18813,7 +18795,7 @@
     },
     {
      "label": "8. Remarks:",
-     "binding": "month.remarks",
+     "binding": "",
      "cell": "A20"
     },
     {
@@ -19038,7 +19020,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "Q18",
      "col": 17
     }
@@ -19211,7 +19193,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "J19",
      "col": 10
     }
@@ -20460,7 +20442,7 @@
      "group": "",
      "number": "13",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M15",
      "col": 13
     }
@@ -20652,7 +20634,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L15",
      "col": 12
     }
@@ -21257,7 +21239,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L14",
      "col": 12
     }
@@ -21965,7 +21947,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "Q18",
      "col": 17
     }
@@ -22634,7 +22616,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -22768,7 +22750,7 @@
     },
     {
      "label": "8. Remarks:",
-     "binding": "month.remarks",
+     "binding": "",
      "cell": "A20"
     },
     {
@@ -23074,7 +23056,7 @@
      "group": "",
      "number": "6",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "F19",
      "col": 6
     }
@@ -23958,14 +23940,9 @@
      "cell": "A7"
     },
     {
-     "label": "Name and address of establishment in/under",
+     "label": "Name and address of establishment in/under which contract is carried on:",
      "binding": "loc.name",
      "cell": "A8"
-    },
-    {
-     "label": "which contract is carried on:",
-     "binding": "",
-     "cell": "A9"
     },
     {
      "label": "Name and address of principal employer:",
@@ -24152,7 +24129,7 @@
      "group": "",
      "number": "13",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M15",
      "col": 13
     }
@@ -24344,7 +24321,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L15",
      "col": 12
     }
@@ -24525,7 +24502,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K15",
      "col": 11
     }
@@ -24727,7 +24704,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -24969,7 +24946,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "Q18",
      "col": 17
     }
@@ -25638,7 +25615,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M13",
      "col": 13
     }
@@ -25772,7 +25749,7 @@
     },
     {
      "label": "8. Remarks:",
-     "binding": "month.remarks",
+     "binding": "",
      "cell": "A19"
     },
     {
@@ -26078,7 +26055,7 @@
      "group": "",
      "number": "6",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "F17",
      "col": 6
     }
@@ -27162,7 +27139,7 @@
      "group": "",
      "number": "13",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -27355,7 +27332,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L14",
      "col": 12
     }
@@ -27537,7 +27514,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K14",
      "col": 11
     }
@@ -27739,7 +27716,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M13",
      "col": 13
     }
@@ -27981,7 +27958,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "Q18",
      "col": 17
     }
@@ -29593,7 +29570,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -29727,7 +29704,7 @@
     },
     {
      "label": "8. Remarks:",
-     "binding": "month.remarks",
+     "binding": "",
      "cell": "A20"
     },
     {
@@ -29842,7 +29819,7 @@
      "group": "",
      "number": "6",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "F19",
      "col": 6
     }
@@ -30062,7 +30039,7 @@
      "group": "",
      "number": "13",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M15",
      "col": 13
     }
@@ -30255,7 +30232,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L15",
      "col": 12
     }
@@ -30436,7 +30413,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K15",
      "col": 11
     }
@@ -30638,7 +30615,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -31337,7 +31314,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "Q18",
      "col": 17
     }
@@ -32006,7 +31983,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -32140,7 +32117,7 @@
     },
     {
      "label": "8. Remarks:",
-     "binding": "month.remarks",
+     "binding": "",
      "cell": "A20"
     },
     {
@@ -32446,7 +32423,7 @@
      "group": "",
      "number": "6",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "F19",
      "col": 6
     }
@@ -33329,14 +33306,9 @@
      "cell": "A7"
     },
     {
-     "label": "Name and address of establishment in/under",
+     "label": "Name and address of establishment in/under which contract is carried on:",
      "binding": "loc.name",
      "cell": "A8"
-    },
-    {
-     "label": "which contract is carried on:",
-     "binding": "",
-     "cell": "A9"
     },
     {
      "label": "Name and address of principal employer:",
@@ -33523,7 +33495,7 @@
      "group": "",
      "number": "13",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M15",
      "col": 13
     }
@@ -33715,7 +33687,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L15",
      "col": 12
     }
@@ -33896,7 +33868,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K15",
      "col": 11
     }
@@ -34098,7 +34070,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -34340,7 +34312,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "Q18",
      "col": 17
     }
@@ -35010,7 +34982,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -35144,7 +35116,7 @@
     },
     {
      "label": "8. Remarks:",
-     "binding": "month.remarks",
+     "binding": "",
      "cell": "A20"
     },
     {
@@ -35450,7 +35422,7 @@
      "group": "",
      "number": "6",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "F19",
      "col": 6
     }
@@ -36323,14 +36295,9 @@
      "cell": "A7"
     },
     {
-     "label": "Name and address of establishment in/under",
+     "label": "Name and address of establishment in/under which contract is carried on:",
      "binding": "loc.name",
      "cell": "A8"
-    },
-    {
-     "label": "which contract is carried on:",
-     "binding": "",
-     "cell": "A9"
     },
     {
      "label": "Name and address of principal employer:",
@@ -36517,7 +36484,7 @@
      "group": "",
      "number": "13",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M15",
      "col": 13
     }
@@ -36709,7 +36676,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L15",
      "col": 12
     }
@@ -36890,7 +36857,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K15",
      "col": 11
     }
@@ -37092,7 +37059,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -37593,7 +37560,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "Q18",
      "col": 17
     }
@@ -37835,6 +37802,7 @@
    "state": "Maharashtra",
    "form_code": "Form X",
    "title": "Identity Card",
+   "rule_ref": "Rule 57",
    "regime": "pre_code",
    "kind": "card",
    "frequency": "once",
@@ -37852,17 +37820,79 @@
     "origin": "owner_supplied"
    },
    "columns": [],
-   "header_fields": [],
+   "header_fields": [
+    {
+     "label": "Name and address of contractor:",
+     "binding": "loc.contractor"
+    },
+    {
+     "label": "Nature and location of work:",
+     "binding": "loc.nature_of_work"
+    },
+    {
+     "label": "Name and address of establishment in/under which contract is carried on:",
+     "binding": "loc.name"
+    },
+    {
+     "label": "Name and address of principal employer:",
+     "binding": "loc.principal_employer"
+    },
+    {
+     "label": "1. Name of workman:",
+     "binding": "emp.name"
+    },
+    {
+     "label": "2. Serial Number in the Register of Workmen Employed:",
+     "binding": ""
+    },
+    {
+     "label": "3. Nature of employment/designation:",
+     "binding": "emp.designation"
+    },
+    {
+     "label": "4. Wage rate (with particulars of unit, in case of piece work)",
+     "binding": ""
+    },
+    {
+     "label": "5. Wage Period",
+     "binding": ""
+    },
+    {
+     "label": "6. Tenure of Employment:",
+     "binding": ""
+    },
+    {
+     "label": "7. Date of Joining:",
+     "binding": "emp.doj"
+    },
+    {
+     "label": "8. Remarks:",
+     "binding": ""
+    },
+    {
+     "label": "Signature of contractor",
+     "binding": "sign.employer"
+    },
+    {
+     "label": "For",
+     "binding": ""
+    },
+    {
+     "label": "Authorised signatory",
+     "binding": ""
+    }
+   ],
    "title_lines": [
     "Maharashtra Contract Labour (Regulation and Abolition) Rules,1970",
     "Form X",
+    "Rule 57",
     "Identity Card"
    ],
    "footer_lines": [],
    "orientation": "portrait",
    "status": "source_format",
    "notes": [
-    "no column table found: headings could not be identified; columns left empty for review",
+    "no column table found: the format is a card laid out as label/value lines; its printed fields are captured as header_fields",
     "regime pre_code is an assumption: owner-supplied format, taken to be a pre-21-Nov-2025 (pre Labour Code) format; validity dates not stated in the file"
    ]
   },
@@ -38018,7 +38048,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -38097,11 +38127,12 @@
    "columns": [
     {
      "key": "c01",
-     "label": "",
+     "label": "No of days worked",
      "group": "",
      "number": "1",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.days_worked",
+     "confidence": 0.9,
+     "cell": "A3",
      "col": 1
     },
     {
@@ -38221,6 +38252,26 @@
     {
      "label": "Name and address of principal employer:",
      "binding": "loc.principal_employer"
+    },
+    {
+     "label": "Name and Father's/Husbands Name of workman:",
+     "binding": "emp.name"
+    },
+    {
+     "label": "Token No:",
+     "binding": "emp.code"
+    },
+    {
+     "label": "For the month ending:",
+     "binding": "calc.period"
+    },
+    {
+     "label": "November 2024",
+     "binding": ""
+    },
+    {
+     "label": "Sex and Identification",
+     "binding": ""
     }
    ],
    "title_lines": [
@@ -38236,10 +38287,9 @@
    "header_rows": [
     1,
     2,
-    3,
-    4
+    3
    ],
-   "data_start_row": 5,
+   "data_start_row": 4,
    "status": "source_format",
    "notes": [
     "regime pre_code is an assumption: owner-supplied format, taken to be a pre-21-Nov-2025 (pre Labour Code) format; validity dates not stated in the file"
@@ -38396,7 +38446,7 @@
      "group": "",
      "number": "13",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M15",
      "col": 13
     }
@@ -38602,7 +38652,7 @@
      "group": "",
      "number": "13",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M15",
      "col": 13
     }
@@ -38795,7 +38845,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L13",
      "col": 12
     }
@@ -38976,7 +39026,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K15",
      "col": 11
     }
@@ -39178,7 +39228,7 @@
      "group": "",
      "number": "13",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M16",
      "col": 13
     }
@@ -40389,7 +40439,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "Q18",
      "col": 17
     }
@@ -41058,7 +41108,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -41192,7 +41242,7 @@
     },
     {
      "label": "8. Remarks:",
-     "binding": "month.remarks",
+     "binding": "",
      "cell": "A20"
     },
     {
@@ -41498,7 +41548,7 @@
      "group": "",
      "number": "6",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "F19",
      "col": 6
     }
@@ -42371,14 +42421,9 @@
      "cell": "A7"
     },
     {
-     "label": "Name and address of establishment in/under",
+     "label": "Name and address of establishment in/under which contract is carried on:",
      "binding": "loc.name",
      "cell": "A8"
-    },
-    {
-     "label": "which contract is carried on:",
-     "binding": "",
-     "cell": "A9"
     },
     {
      "label": "Name and address of principal employer:",
@@ -42565,7 +42610,7 @@
      "group": "",
      "number": "13",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M15",
      "col": 13
     }
@@ -42757,7 +42802,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L15",
      "col": 12
     }
@@ -42938,7 +42983,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K15",
      "col": 11
     }
@@ -43140,7 +43185,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -43382,7 +43427,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "Q18",
      "col": 17
     }
@@ -44052,7 +44097,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -44186,7 +44231,7 @@
     },
     {
      "label": "8. Remarks:",
-     "binding": "month.remarks",
+     "binding": "",
      "cell": "A20"
     },
     {
@@ -44341,7 +44386,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "J19",
      "col": 10
     }
@@ -45224,14 +45269,9 @@
      "cell": "A7"
     },
     {
-     "label": "Name and address of establishment in/under",
+     "label": "Name and address of establishment in/under which contract is carried on:",
      "binding": "loc.name",
      "cell": "A8"
-    },
-    {
-     "label": "which contract is carried on:",
-     "binding": "",
-     "cell": "A9"
     },
     {
      "label": "Name and address of principal employer:",
@@ -45798,7 +45838,7 @@
      "group": "",
      "number": "13",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M15",
      "col": 13
     }
@@ -45991,7 +46031,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L15",
      "col": 12
     }
@@ -46415,7 +46455,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "Q18",
      "col": 17
     }
@@ -47085,7 +47125,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -47219,7 +47259,7 @@
     },
     {
      "label": "8. Remarks:",
-     "binding": "month.remarks",
+     "binding": "",
      "cell": "A20"
     },
     {
@@ -47525,7 +47565,7 @@
      "group": "",
      "number": "6",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "F19",
      "col": 6
     }
@@ -48398,14 +48438,9 @@
      "cell": "A7"
     },
     {
-     "label": "Name and address of establishment in/under",
+     "label": "Name and address of establishment in/under which contract is carried on:",
      "binding": "loc.name",
      "cell": "A8"
-    },
-    {
-     "label": "which contract is carried on:",
-     "binding": "",
-     "cell": "A9"
     },
     {
      "label": "Name and address of principal employer:",
@@ -48592,7 +48627,7 @@
      "group": "",
      "number": "13",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M15",
      "col": 13
     }
@@ -48784,7 +48819,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L15",
      "col": 12
     }
@@ -48965,7 +49000,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K15",
      "col": 11
     }
@@ -49167,7 +49202,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -49409,7 +49444,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "Q18",
      "col": 17
     }
@@ -50079,7 +50114,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -50213,7 +50248,7 @@
     },
     {
      "label": "8. Remarks:",
-     "binding": "month.remarks",
+     "binding": "",
      "cell": "A20"
     },
     {
@@ -50368,7 +50403,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "J19",
      "col": 10
     }
@@ -51240,14 +51275,9 @@
      "cell": "A7"
     },
     {
-     "label": "Name and address of establishment in/under",
+     "label": "Name and address of establishment in/under which contract is carried on:",
      "binding": "loc.name",
      "cell": "A8"
-    },
-    {
-     "label": "which contract is carried on:",
-     "binding": "",
-     "cell": "A9"
     },
     {
      "label": "Name and address of principal employer:",
@@ -51813,7 +51843,7 @@
      "group": "",
      "number": "13",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M15",
      "col": 13
     }
@@ -52005,7 +52035,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L15",
      "col": 12
     }
@@ -52428,7 +52458,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "Q18",
      "col": 17
     }
@@ -52506,7 +52536,7 @@
    "columns": [
     {
      "key": "c01",
-     "label": "FORM B REGISTER OF [SEE RULE 7(2)] NATIONAL FESTIVAL HOLIDAYS, CASUAL & SICK LEAVE [Under the Punjab Industrial Establishment (National, Festival/Casual & Sick Leave) Rule 1965] Name : Father's name Date of Joining service : Token No. : Whether covered by the Employee's State Insurance Scheme : 1 2 3 4 Sl No",
+     "label": "FORM B REGISTER OF [SEE RULE 7(2)] NATIONAL FESTIVAL HOLIDAYS, CASUAL & SICK LEAVE [Under the Punjab Industrial Establishment (National, Festival/Casual & Sick Leave) Rule 1965] Name : Father's name Date of Joining service : Token No. : Whether covered by the Employee's State Insurance Scheme : 1 2 3 4",
      "group": "",
      "number": "",
      "binding": "emp.father_or_spouse",
@@ -52516,57 +52546,7 @@
     },
     {
      "key": "c02",
-     "label": "FORM B REGISTER OF [SEE RULE 7(2)] NATIONAL FESTIVAL HOLIDAYS, CASUAL & SICK LEAVE [Under the Punjab Industrial Establishment (National, Festival/Casual & Sick Leave) Rule 1965] Name : Father's name Date of Joining service : Token No. : Whether covered by the Employee's State Insurance Scheme : 1 2 3 4 No. of Festival of Holidays/Casual/ Sick Leave at the beginning of the year",
-     "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "A1",
-     "col": 2
-    },
-    {
-     "key": "c03",
-     "label": "FORM B REGISTER OF [SEE RULE 7(2)] NATIONAL FESTIVAL HOLIDAYS, CASUAL & SICK LEAVE [Under the Punjab Industrial Establishment (National, Festival/Casual & Sick Leave) Rule 1965] Name : Father's name Date of Joining service : Token No. : Whether covered by the Employee's State Insurance Scheme : 1 2 3 4 No. of Festival of Holidays/Casual/ Sick Leave at the beginning of the year REGISTER OF LEAVE WITH WAGES Department : L2 Service Desk Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due :",
-     "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "A1",
-     "col": 3
-    },
-    {
-     "key": "c04",
-     "label": "FORM B REGISTER OF [SEE RULE 7(2)] NATIONAL FESTIVAL HOLIDAYS, CASUAL & SICK LEAVE [Under the Punjab Industrial Establishment (National, Festival/Casual & Sick Leave) Rule 1965] Name : Father's name Date of Joining service : Token No. : Whether covered by the Employee's State Insurance Scheme : 1 2 3 4 Period for which festival holidays/ casual/sick leave applied for",
-     "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "A1",
-     "col": 5
-    },
-    {
-     "key": "c05",
-     "label": "FORM B REGISTER OF [SEE RULE 7(2)] NATIONAL FESTIVAL HOLIDAYS, CASUAL & SICK LEAVE [Under the Punjab Industrial Establishment (National, Festival/Casual & Sick Leave) Rule 1965] Name : Father's name Date of Joining service : Token No. : Whether covered by the Employee's State Insurance Scheme : 1 2 3 4 Period for which festival holidays/ casual/sick leave applied for 5",
-     "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "A1",
-     "col": 6
-    },
-    {
-     "key": "c06",
-     "label": "FORM B REGISTER OF [SEE RULE 7(2)] NATIONAL FESTIVAL HOLIDAYS, CASUAL & SICK LEAVE [Under the Punjab Industrial Establishment (National, Festival/Casual & Sick Leave) Rule 1965] Name : Father's name Date of Joining service : Token No. : Whether covered by the Employee's State Insurance Scheme : 1 2 3 4 Whether granted or refused",
-     "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "A1",
-     "col": 8
-    },
-    {
-     "key": "c07",
-     "label": "5 Remarks",
+     "label": "5",
      "group": "",
      "number": "",
      "binding": "",
@@ -52575,8 +52555,8 @@
      "col": 9
     },
     {
-     "key": "c08",
-     "label": "FORM 15 (Prescribed under Rule 87) Sr No. : 2 Name : : Sl No. in the Register of Adult/Child worker : Date of Discharge : Note : Separate page will be allotted to each worker. 1",
+     "key": "c03",
+     "label": "FORM 15 (Prescribed under Rule 87) Sr No. : 2 Name : : Sl No. in the Register of Adult/Child worker : Date of Discharge : Note : Separate page will be allotted to each worker.",
      "group": "",
      "number": "",
      "binding": "",
@@ -52585,194 +52565,14 @@
      "col": 10
     },
     {
-     "key": "c09",
-     "label": "FORM 15 (Prescribed under Rule 87) Sr No. : 2 Name : : Sl No. in the Register of Adult/Child worker : Date of Discharge : Note : Separate page will be allotted to each worker. Wages period 2",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "J1",
-     "col": 11
-    },
-    {
-     "key": "c10",
-     "label": "FORM 15 (Prescribed under Rule 87) Sr No. : 2 Name : : Sl No. in the Register of Adult/Child worker : Date of Discharge : Note : Separate page will be allotted to each worker. Wages period",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "J1",
-     "col": 12
-    },
-    {
-     "key": "c11",
-     "label": "Wages earned during the wages period 3",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "M2",
-     "col": 13
-    },
-    {
-     "key": "c12",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : L2 Service Desk Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : Number of days worked during the calender year 4",
+     "key": "c04",
+     "label": "REGISTER OF LEAVE WITH WAGES Department : L2 Service Desk Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due :",
      "group": "",
      "number": "",
      "binding": "emp.father_or_spouse",
      "confidence": 0.9,
      "cell": "N1",
      "col": 14
-    },
-    {
-     "key": "c13",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : L2 Service Desk Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : Number of days worked during the calender year 5",
-     "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
-     "col": 15
-    },
-    {
-     "key": "c14",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : L2 Service Desk Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : Number of days worked during the calender year 6",
-     "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
-     "col": 16
-    },
-    {
-     "key": "c15",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : L2 Service Desk Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : Number of days worked during the calender year 7",
-     "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
-     "col": 17
-    },
-    {
-     "key": "c16",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : L2 Service Desk Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : FORM B REGISTER OF [SEE RULE 7(2)] NATIONAL FESTIVAL HOLIDAYS, CASUAL & SICK LEAVE [Under the Punjab Industrial Establishment (National, Festival/Casual & Sick Leave) Rule 1965] Name : Father's name Date of Joining service : Token No. : Whether covered by the Employee's State Insurance Scheme : 1 2 3 4",
-     "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
-     "col": 18
-    },
-    {
-     "key": "c17",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : L2 Service Desk Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : Leave to credit FORM 15 (Prescribed under Rule 87) Sr No. : 2 Name : : Sl No. in the Register of Adult/Child worker : Date of Discharge : Note : Separate page will be allotted to each worker.",
-     "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
-     "col": 19
-    },
-    {
-     "key": "c18",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : L2 Service Desk Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : Leave to credit 10",
-     "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
-     "col": 20
-    },
-    {
-     "key": "c19",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : L2 Service Desk Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : Leave to credit 11",
-     "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
-     "col": 21
-    },
-    {
-     "key": "c20",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : L2 Service Desk Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : 12",
-     "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
-     "col": 23
-    },
-    {
-     "key": "c21",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : L2 Service Desk Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : 13",
-     "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
-     "col": 25
-    },
-    {
-     "key": "c22",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : L2 Service Desk Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : Leave enjoyed",
-     "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
-     "col": 27
-    },
-    {
-     "key": "c23",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : L2 Service Desk Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : Leave enjoyed 14",
-     "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
-     "col": 28
-    },
-    {
-     "key": "c24",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : L2 Service Desk Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : 15",
-     "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
-     "col": 30
-    },
-    {
-     "key": "c25",
-     "label": "16",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "AF4",
-     "col": 32
-    },
-    {
-     "key": "c26",
-     "label": "17",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "AH4",
-     "col": 34
-    },
-    {
-     "key": "c27",
-     "label": "18",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "AJ4",
-     "col": 36
     }
    ],
    "header_fields": [],
@@ -52780,12 +52580,9 @@
    "footer_lines": [],
    "orientation": "landscape",
    "header_rows": [
-    1,
-    2,
-    3,
-    4
+    1
    ],
-   "data_start_row": 5,
+   "data_start_row": 2,
    "status": "source_format",
    "notes": [
     "regime pre_code is an assumption: owner-supplied format, taken to be a pre-21-Nov-2025 (pre Labour Code) format; validity dates not stated in the file"
@@ -53584,12 +53381,8 @@
      "binding": "sign.employer"
     },
     {
-     "label": "Signature or Thumb impressionOr any other Authorised Person",
+     "label": "Signature or Thumb impressionOr any other Authorised Person of the Workman.",
      "binding": "sign.employee"
-    },
-    {
-     "label": "of the Workman.",
-     "binding": ""
     }
    ],
    "title_lines": [
@@ -53757,7 +53550,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -53814,6 +53607,7 @@
    "state": "Tamil Nadu",
    "form_code": "Form XIV",
    "title": "Employment Card",
+   "rule_ref": "Rule 76",
    "regime": "pre_code",
    "kind": "card",
    "frequency": "once",
@@ -53831,17 +53625,79 @@
     "origin": "owner_supplied"
    },
    "columns": [],
-   "header_fields": [],
+   "header_fields": [
+    {
+     "label": "Name and address of contractor:",
+     "binding": "loc.contractor"
+    },
+    {
+     "label": "Nature and location of work:",
+     "binding": "loc.nature_of_work"
+    },
+    {
+     "label": "Name and address of establishment in/under which contract is carried on:",
+     "binding": "loc.name"
+    },
+    {
+     "label": "Name and address of principal employer:",
+     "binding": "loc.principal_employer"
+    },
+    {
+     "label": "1. Name of workman:",
+     "binding": "emp.name"
+    },
+    {
+     "label": "2. Serial Number in the Register of Workmen Employed:",
+     "binding": ""
+    },
+    {
+     "label": "3. Nature of employment/designation:",
+     "binding": "emp.designation"
+    },
+    {
+     "label": "4. Wage rate (with particulars of unit, in case of piece work)",
+     "binding": ""
+    },
+    {
+     "label": "5. Wage Period",
+     "binding": ""
+    },
+    {
+     "label": "6. Tenure of Employment:",
+     "binding": ""
+    },
+    {
+     "label": "7. Date of Joining:",
+     "binding": "emp.doj"
+    },
+    {
+     "label": "8. Remarks:",
+     "binding": ""
+    },
+    {
+     "label": "Signature of contractor",
+     "binding": "sign.employer"
+    },
+    {
+     "label": "For Rigved Technologies Pvt. Ltd.",
+     "binding": ""
+    },
+    {
+     "label": "Authorised signatory",
+     "binding": ""
+    }
+   ],
    "title_lines": [
     "The Tamil Nadu Contract Labour (Regulation and Abolition) Rules, 1975",
     "Form XIV",
+    "Rule 76",
     "Employment Card"
    ],
    "footer_lines": [],
    "orientation": "portrait",
    "status": "source_format",
    "notes": [
-    "no column table found: headings could not be identified; columns left empty for review",
+    "no column table found: the format is a card laid out as label/value lines; its printed fields are captured as header_fields",
     "regime pre_code is an assumption: owner-supplied format, taken to be a pre-21-Nov-2025 (pre Labour Code) format; validity dates not stated in the file"
    ]
   },
@@ -53927,7 +53783,7 @@
      "group": "",
      "number": "6",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "F1",
      "col": 6
     }
@@ -53940,6 +53796,30 @@
     {
      "label": "Nature and location of work:",
      "binding": "loc.nature_of_work"
+    },
+    {
+     "label": "Name and address of establishment in/under which contract is carried on:",
+     "binding": "loc.name"
+    },
+    {
+     "label": "Name and address of principal employer:",
+     "binding": "loc.principal_employer"
+    },
+    {
+     "label": "Name and address of workman:",
+     "binding": "emp.name"
+    },
+    {
+     "label": "Age or date of birth:",
+     "binding": "emp.dob"
+    },
+    {
+     "label": "Identification Marks:",
+     "binding": ""
+    },
+    {
+     "label": "Fathers/Husbands Name:",
+     "binding": "emp.father_or_spouse"
     }
    ],
    "title_lines": [
@@ -54627,7 +54507,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L15",
      "col": 12
     }
@@ -54829,7 +54709,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -55443,7 +55323,7 @@
      "group": "",
      "number": "20",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "T12",
      "col": 20
     }
@@ -55674,7 +55554,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "Q18",
      "col": 17
     }
@@ -56343,7 +56223,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -56477,7 +56357,7 @@
     },
     {
      "label": "8. Remarks:",
-     "binding": "month.remarks",
+     "binding": "",
      "cell": "A20"
     },
     {
@@ -56783,7 +56663,7 @@
      "group": "",
      "number": "6",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "F19",
      "col": 6
     }
@@ -57656,14 +57536,9 @@
      "cell": "A7"
     },
     {
-     "label": "Name and address of establishment in/under",
+     "label": "Name and address of establishment in/under which contract is carried on:",
      "binding": "loc.name",
      "cell": "A8"
-    },
-    {
-     "label": "which contract is carried on:",
-     "binding": "",
-     "cell": "A9"
     },
     {
      "label": "Name and address of principal employer:",
@@ -57850,7 +57725,7 @@
      "group": "",
      "number": "13",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M15",
      "col": 13
     }
@@ -58042,7 +57917,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L15",
      "col": 12
     }
@@ -58223,7 +58098,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K15",
      "col": 11
     }
@@ -58425,7 +58300,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -58667,7 +58542,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "Q18",
      "col": 17
     }
@@ -59336,7 +59211,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -59470,7 +59345,7 @@
     },
     {
      "label": "8. Remarks:",
-     "binding": "month.remarks",
+     "binding": "",
      "cell": "A18"
     },
     {
@@ -59776,7 +59651,7 @@
      "group": "",
      "number": "6",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "F18",
      "col": 6
     }
@@ -60885,7 +60760,7 @@
      "group": "",
      "number": "13",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M13",
      "col": 13
     }
@@ -61077,7 +60952,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L13",
      "col": 12
     }
@@ -61258,7 +61133,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K13",
      "col": 11
     }
@@ -61460,7 +61335,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M12",
      "col": 13
     }
@@ -61702,7 +61577,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "Q18",
      "col": 17
     }
@@ -62371,7 +62246,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -62505,7 +62380,7 @@
     },
     {
      "label": "8. Remarks:",
-     "binding": "month.remarks",
+     "binding": "",
      "cell": "A20"
     },
     {
@@ -62811,7 +62686,7 @@
      "group": "",
      "number": "6",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "F19",
      "col": 6
     }
@@ -63873,7 +63748,7 @@
      "group": "",
      "number": "13",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M15",
      "col": 13
     }
@@ -64065,7 +63940,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L15",
      "col": 12
     }
@@ -64246,7 +64121,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K15",
      "col": 11
     }
@@ -64448,7 +64323,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M14",
      "col": 13
     }
@@ -64539,8 +64414,8 @@
      "label": "Sr. No. in the Register of adults/child workers",
      "group": "",
      "number": "2",
-     "binding": "calc.serial",
-     "confidence": 0.6,
+     "binding": "",
+     "confidence": 0.0,
      "cell": "B1",
      "col": 2
     },
@@ -64767,6 +64642,14 @@
     {
      "label": "Name:",
      "binding": "emp.name"
+    },
+    {
+     "label": "Department: Number of days worked during calendar year:",
+     "binding": ""
+    },
+    {
+     "label": "Part II-C 98 Leave with wages to credit",
+     "binding": ""
     },
     {
      "label": "Father’s Name",
@@ -67009,6 +66892,10 @@
      "binding": "emp.father_or_spouse"
     },
     {
+     "label": "Registration No.",
+     "binding": "loc.registrations.se"
+    },
+    {
      "label": "Date of appointment :",
      "binding": "emp.doj"
     },
@@ -67710,7 +67597,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L11",
      "col": 12
     }
@@ -67893,7 +67780,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L12",
      "col": 12
     }
@@ -68970,6 +68857,34 @@
      "binding": "emp.designation"
     },
     {
+     "label": "3. Wage Period",
+     "binding": ""
+    },
+    {
+     "label": "4. Rate of wages payable",
+     "binding": ""
+    },
+    {
+     "label": "5. Total Attendance/units of work done",
+     "binding": ""
+    },
+    {
+     "label": "6. Overtime wages",
+     "binding": ""
+    },
+    {
+     "label": "7. Gross wages payable",
+     "binding": "month.gross"
+    },
+    {
+     "label": "8. Total Deductions if any",
+     "binding": ""
+    },
+    {
+     "label": "9. Net amount of wages paid",
+     "binding": "month.net_paid"
+    },
+    {
      "label": "Pay in charge",
      "binding": ""
     },
@@ -69021,22 +68936,22 @@
    "columns": [
     {
      "key": "c01",
-     "label": "Period of twelve month's continous service From",
-     "group": "",
+     "label": "From",
+     "group": "Period of twelve month's continous service",
      "number": "",
      "binding": "",
      "confidence": 0.0,
-     "cell": "A1",
+     "cell": "A2",
      "col": 1
     },
     {
      "key": "c02",
-     "label": "Period of twelve month's continous service To",
-     "group": "",
+     "label": "To",
+     "group": "Period of twelve month's continous service",
      "number": "",
      "binding": "",
      "confidence": 0.0,
-     "cell": "A1",
+     "cell": "B2",
      "col": 2
     },
     {
@@ -69081,42 +68996,42 @@
     },
     {
      "key": "c07",
-     "label": "Leave Applied From",
-     "group": "",
+     "label": "From",
+     "group": "Leave Applied",
      "number": "",
      "binding": "",
      "confidence": 0.0,
-     "cell": "G1",
+     "cell": "G2",
      "col": 7
     },
     {
      "key": "c08",
-     "label": "Leave Applied To",
-     "group": "",
+     "label": "To",
+     "group": "Leave Applied",
      "number": "",
      "binding": "",
      "confidence": 0.0,
-     "cell": "G1",
+     "cell": "H2",
      "col": 8
     },
     {
      "key": "c09",
-     "label": "Leave Availed From",
-     "group": "",
+     "label": "From",
+     "group": "Leave Availed",
      "number": "",
      "binding": "",
      "confidence": 0.0,
-     "cell": "I1",
+     "cell": "I2",
      "col": 9
     },
     {
      "key": "c10",
-     "label": "Leave Availed To",
-     "group": "",
+     "label": "To",
+     "group": "Leave Availed",
      "number": "",
      "binding": "",
      "confidence": 0.0,
-     "cell": "I1",
+     "cell": "J2",
      "col": 10
     },
     {
@@ -69160,12 +69075,20 @@
      "binding": "emp.father_or_spouse"
     },
     {
+     "label": "Address",
+     "binding": "loc.address"
+    },
+    {
      "label": "Indo Assam Compound, National Highway 37, Betkuchi, Goalpara, Assam, 781021",
      "binding": ""
     },
     {
      "label": "Permanent Address",
      "binding": ""
+    },
+    {
+     "label": "Registration No.",
+     "binding": "loc.registrations.se"
     },
     {
      "label": "Lave address if any",
@@ -69200,6 +69123,8 @@
     "To",
     "From",
     "To",
+    "January-2023",
+    "Jan-2023",
     "Casual Leave",
     "Period of twelve month's continous service",
     "Total no. of days of leave to credit",
@@ -69214,7 +69139,9 @@
     "From",
     "To",
     "From",
-    "To"
+    "To",
+    "January-2023",
+    "Jan-2023"
    ],
    "orientation": "landscape",
    "header_rows": [
@@ -69829,7 +69756,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K10",
      "col": 11
     }
@@ -70001,7 +69928,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K11",
      "col": 11
     }
@@ -71606,7 +71533,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K11",
      "col": 11
     }
@@ -71779,7 +71706,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K12",
      "col": 11
     }
@@ -73687,7 +73614,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K11",
      "col": 11
     }
@@ -74019,7 +73946,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K12",
      "col": 11
     }
@@ -75903,7 +75830,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "M13",
      "col": 13
     }
@@ -76350,9 +76277,9 @@
    "columns": [
     {
      "key": "c01",
-     "label": "Accumulation of leave Name of the establishment: Name of the Worker: Description of Department: Accumulation of leave",
+     "label": "Accumulation of leave",
      "group": "",
-     "number": "",
+     "number": "1",
      "binding": "",
      "confidence": 0.0,
      "cell": "A2",
@@ -76360,76 +76287,36 @@
     },
     {
      "key": "c02",
-     "label": "Accumulation of leave 2 Payment for Leave on discharge of an worker quitting employment, if admissible",
+     "label": "Leave allowed",
      "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "A2",
-     "col": 2
-    },
-    {
-     "key": "c03",
-     "label": "Leave allowed 3 Refusal of leave",
-     "group": "",
-     "number": "",
+     "number": "3",
      "binding": "",
      "confidence": 0.0,
      "cell": "C2",
      "col": 3
     },
     {
-     "key": "c04",
-     "label": "Payment for leave made on Leave Balance",
-     "group": "4",
-     "number": "",
+     "key": "c03",
+     "label": "Payment for leave made on",
+     "group": "",
+     "number": "4",
      "binding": "",
      "confidence": 0.0,
      "cell": "D2",
      "col": 4
     },
     {
-     "key": "c05",
-     "label": "Payment for leave made on Leave allowed",
-     "group": "4",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "D2",
-     "col": 5
-    },
-    {
-     "key": "c06",
-     "label": "Refusal of leave 5 Payment for leave made on",
+     "key": "c04",
+     "label": "Refusal of leave",
      "group": "",
-     "number": "",
+     "number": "5",
      "binding": "",
      "confidence": 0.0,
      "cell": "F2",
      "col": 6
     },
     {
-     "key": "c07",
-     "label": "Refusal of leave 5 Date of Refusal",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "F2",
-     "col": 7
-    },
-    {
-     "key": "c08",
-     "label": "Refusal of leave 5 Reason for refusal",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "F2",
-     "col": 8
-    },
-    {
-     "key": "c09",
+     "key": "c05",
      "label": "Availed",
      "group": "",
      "number": "",
@@ -76439,74 +76326,24 @@
      "col": 9
     },
     {
-     "key": "c10",
-     "label": "Leave Balance 6",
+     "key": "c06",
+     "label": "Leave Balance",
      "group": "",
-     "number": "",
+     "number": "6",
      "binding": "",
      "confidence": 0.0,
      "cell": "J2",
      "col": 10
     },
     {
-     "key": "c11",
-     "label": "Payment for Leave on discharge of an worker quitting employment, if admissible 7 Date of discharge",
+     "key": "c07",
+     "label": "Payment for Leave on discharge of an worker quitting employment, if admissible",
      "group": "",
-     "number": "",
+     "number": "7",
      "binding": "",
      "confidence": 0.0,
      "cell": "K2",
      "col": 11
-    },
-    {
-     "key": "c12",
-     "label": "Payment for Leave on discharge of an worker quitting employment, if admissible 7 Date and amount paid",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "K2",
-     "col": 12
-    },
-    {
-     "key": "c13",
-     "label": "Payment for Leave on discharge of an worker quitting employment, if admissible 7 Signature or left hand thumb impression of worker",
-     "group": "",
-     "number": "",
-     "binding": "sign.employee",
-     "confidence": 0.9,
-     "cell": "K2",
-     "col": 13
-    },
-    {
-     "key": "c14",
-     "label": "Payment for Leave on discharge of an worker quitting employment, if admissible 7 Wage Period",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "K2",
-     "col": 14
-    },
-    {
-     "key": "c15",
-     "label": "Payment for Leave on discharge of an worker quitting employment, if admissible 8 Remarks",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "K2",
-     "col": 15
-    },
-    {
-     "key": "c16",
-     "label": "Payment for Leave on discharge of an worker quitting employment, if admissible 8",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "K2",
-     "col": 16
     }
    ],
    "header_fields": [],
@@ -76536,10 +76373,9 @@
    "orientation": "portrait",
    "header_rows": [
     2,
-    3,
-    4
+    3
    ],
-   "data_start_row": 5,
+   "data_start_row": 4,
    "status": "source_format",
    "notes": [
     "regime pre_code is an assumption: owner-supplied format, taken to be a pre-21-Nov-2025 (pre Labour Code) format; validity dates not stated in the file"
@@ -76573,272 +76409,243 @@
    "columns": [
     {
      "key": "c01",
-     "label": "FORM B REGISTER OF [SEE RULE 7(2)] NATIONAL FESTIVAL HOLIDAYS, CASUAL & SICK LEAVE [Under the Punjab Industrial Establishment (National, Festival/Casual & Sick Leave) Rule 1965] Name : Father's name Date of Joining service : Token No. : Whether covered by the Employee's State Insurance Scheme : 1 2 3 4 Sl No FORM B REGISTER OF [SEE RULE 7(2)] NATIONAL FESTIVAL HOLIDAYS, CASUAL & SICK LEAVE [Under the Punjab Industrial Establishment (National, Festival/Casual & Sick Leave) Rule 1965] Name : Father's name Date of Joining service : Token No. : Whether covered by the Employee's State Insurance Scheme : 1 2 3 4",
+     "label": "Sl No",
      "group": "",
      "number": "",
-     "binding": "emp.father_or_spouse",
+     "binding": "calc.serial",
      "confidence": 0.9,
-     "cell": "A1",
+     "cell": "A2",
      "col": 1
     },
     {
      "key": "c02",
-     "label": "FORM B REGISTER OF [SEE RULE 7(2)] NATIONAL FESTIVAL HOLIDAYS, CASUAL & SICK LEAVE [Under the Punjab Industrial Establishment (National, Festival/Casual & Sick Leave) Rule 1965] Name : Father's name Date of Joining service : Token No. : Whether covered by the Employee's State Insurance Scheme : 1 2 3 4 No. of Festival of Holidays/Casual/ Sick Leave at the beginning of the year",
-     "group": "",
+     "label": "Festival",
+     "group": "No. of Festival of Holidays/Casual/ Sick Leave at the beginning of the year",
      "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "A1",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "B3",
      "col": 2
     },
     {
      "key": "c03",
-     "label": "FORM B REGISTER OF [SEE RULE 7(2)] NATIONAL FESTIVAL HOLIDAYS, CASUAL & SICK LEAVE [Under the Punjab Industrial Establishment (National, Festival/Casual & Sick Leave) Rule 1965] Name : Father's name Date of Joining service : Token No. : Whether covered by the Employee's State Insurance Scheme : 1 2 3 4 No. of Festival of Holidays/Casual/ Sick Leave at the beginning of the year Sick Period for which festival holidays/ casual/sick leave applied for",
-     "group": "",
+     "label": "Casual",
+     "group": "No. of Festival of Holidays/Casual/ Sick Leave at the beginning of the year",
      "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "A1",
-     "col": 4
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "C3",
+     "col": 3
     },
     {
      "key": "c04",
-     "label": "FORM B REGISTER OF [SEE RULE 7(2)] NATIONAL FESTIVAL HOLIDAYS, CASUAL & SICK LEAVE [Under the Punjab Industrial Establishment (National, Festival/Casual & Sick Leave) Rule 1965] Name : Father's name Date of Joining service : Token No. : Whether covered by the Employee's State Insurance Scheme : 1 2 3 4 Period for which festival holidays/ casual/sick leave applied for REGISTER OF LEAVE WITH WAGES Department : Ward Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : Leave to credit",
-     "group": "",
+     "label": "Sick",
+     "group": "No. of Festival of Holidays/Casual/ Sick Leave at the beginning of the year",
      "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "A1",
-     "col": 5
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "D3",
+     "col": 4
     },
     {
      "key": "c05",
-     "label": "FORM B REGISTER OF [SEE RULE 7(2)] NATIONAL FESTIVAL HOLIDAYS, CASUAL & SICK LEAVE [Under the Punjab Industrial Establishment (National, Festival/Casual & Sick Leave) Rule 1965] Name : Father's name Date of Joining service : Token No. : Whether covered by the Employee's State Insurance Scheme : 1 2 3 4 Period for which festival holidays/ casual/sick leave applied for Leave enjoyed",
-     "group": "",
+     "label": "From",
+     "group": "Period for which festival holidays/ casual/sick leave applied for",
      "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "A1",
-     "col": 6
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "E3",
+     "col": 5
     },
     {
      "key": "c06",
-     "label": "FORM B REGISTER OF [SEE RULE 7(2)] NATIONAL FESTIVAL HOLIDAYS, CASUAL & SICK LEAVE [Under the Punjab Industrial Establishment (National, Festival/Casual & Sick Leave) Rule 1965] Name : Father's name Date of Joining service : Token No. : Whether covered by the Employee's State Insurance Scheme : 1 2 3 4 Period for which festival holidays/ casual/sick leave applied for Wages earned during the wages period",
-     "group": "",
+     "label": "To",
+     "group": "Period for which festival holidays/ casual/sick leave applied for",
      "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "A1",
-     "col": 7
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "F3",
+     "col": 6
     },
     {
      "key": "c07",
-     "label": "FORM B REGISTER OF [SEE RULE 7(2)] NATIONAL FESTIVAL HOLIDAYS, CASUAL & SICK LEAVE [Under the Punjab Industrial Establishment (National, Festival/Casual & Sick Leave) Rule 1965] Name : Father's name Date of Joining service : Token No. : Whether covered by the Employee's State Insurance Scheme : 1 2 3 4 Whether granted or refused Wages period",
-     "group": "",
+     "label": "Kind of Leave",
+     "group": "Period for which festival holidays/ casual/sick leave applied for",
      "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "A1",
-     "col": 8
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "G3",
+     "col": 7
     },
     {
      "key": "c08",
-     "label": "5 Remarks Number of days worked during the calender year",
+     "label": "Whether granted or refused",
      "group": "",
      "number": "",
      "binding": "",
      "confidence": 0.0,
-     "cell": "I1",
-     "col": 9
+     "cell": "H2",
+     "col": 8
     },
     {
      "key": "c09",
-     "label": "FORM 15 (Prescribed under Rule 87) Sr No. : 126 Name : Sl No. in the Register of Adult/Child worker : Date of Discharge : Note : Separate page will be allotted to each worker.",
+     "label": "Remarks",
      "group": "",
      "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "J1",
-     "col": 10
+     "binding": "month.remarks",
+     "confidence": 0.6,
+     "cell": "I2",
+     "col": 9
     },
     {
      "key": "c10",
-     "label": "Wages period From",
-     "group": "FORM 15 (Prescribed under Rule 87) Sr No. : 126 Name : Sl No. in the Register of Adult/Child worker : Date of Discharge : Note : Separate page will be allotted to each worker.",
-     "number": "",
+     "label": "",
+     "group": "",
+     "number": "1",
      "binding": "",
      "confidence": 0.0,
-     "cell": "K2",
-     "col": 11
+     "col": 10
     },
     {
      "key": "c11",
-     "label": "Wages period To",
-     "group": "FORM 15 (Prescribed under Rule 87) Sr No. : 126 Name : Sl No. in the Register of Adult/Child worker : Date of Discharge : Note : Separate page will be allotted to each worker.",
-     "number": "",
+     "label": "From",
+     "group": "Wages period",
+     "number": "2",
      "binding": "",
      "confidence": 0.0,
-     "cell": "K2",
-     "col": 12
+     "cell": "K3",
+     "col": 11
     },
     {
      "key": "c12",
+     "label": "To",
+     "group": "Wages period",
+     "number": "",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "L3",
+     "col": 12
+    },
+    {
+     "key": "c13",
      "label": "Wages earned during the wages period Rs",
      "group": "",
-     "number": "",
+     "number": "3",
      "binding": "",
      "confidence": 0.0,
      "cell": "M2",
      "col": 13
     },
     {
-     "key": "c13",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : Ward Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : Number of days worked during the calender year 5",
-     "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
-     "col": 15
-    },
-    {
      "key": "c14",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : Ward Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : Number of days worked during the calender year 6",
+     "label": "Number of days worked during the calender year",
      "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
-     "col": 16
+     "number": "4",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "N2",
+     "col": 14
     },
     {
      "key": "c15",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : Ward Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : Number of days worked during the calender year 7",
+     "label": "",
      "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
-     "col": 17
-    },
-    {
-     "key": "c16",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : Ward Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : 8",
-     "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
+     "number": "8",
+     "binding": "",
+     "confidence": 0.0,
      "col": 18
     },
     {
-     "key": "c17",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : Ward Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : Leave to credit 9",
+     "key": "c16",
+     "label": "Leave to credit",
      "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
+     "number": "9",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "S2",
      "col": 19
     },
     {
-     "key": "c18",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : Ward Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : Leave to credit 10",
+     "key": "c17",
+     "label": "",
      "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
-     "col": 20
-    },
-    {
-     "key": "c19",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : Ward Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : 11",
-     "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
+     "number": "11",
+     "binding": "",
+     "confidence": 0.0,
      "col": 21
     },
     {
-     "key": "c20",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : Ward Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : 12",
+     "key": "c18",
+     "label": "",
      "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
+     "number": "12",
+     "binding": "",
+     "confidence": 0.0,
      "col": 22
     },
     {
-     "key": "c21",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : Ward Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : Leave enjoyed From 13",
-     "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
+     "key": "c19",
+     "label": "From",
+     "group": "Leave enjoyed",
+     "number": "13",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "W3",
      "col": 23
     },
     {
-     "key": "c22",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : Ward Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : Leave enjoyed To",
-     "group": "",
+     "key": "c20",
+     "label": "To",
+     "group": "Leave enjoyed",
      "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "X3",
      "col": 24
     },
     {
-     "key": "c23",
-     "label": "REGISTER OF LEAVE WITH WAGES Department : Ward Father's name : Date of entry into service : Date and amount of payment made in lieu of leave due : 14",
+     "key": "c21",
+     "label": "",
      "group": "",
-     "number": "",
-     "binding": "emp.father_or_spouse",
-     "confidence": 0.9,
-     "cell": "N1",
+     "number": "14",
+     "binding": "",
+     "confidence": 0.0,
      "col": 25
     },
     {
-     "key": "c24",
-     "label": "15",
+     "key": "c22",
+     "label": "",
      "group": "",
-     "number": "",
+     "number": "15",
      "binding": "",
      "confidence": 0.0,
-     "cell": "Z4",
      "col": 26
     },
     {
-     "key": "c25",
-     "label": "16",
+     "key": "c23",
+     "label": "",
      "group": "",
-     "number": "",
+     "number": "16",
      "binding": "",
      "confidence": 0.0,
-     "cell": "AA4",
      "col": 27
     },
     {
-     "key": "c26",
-     "label": "17",
+     "key": "c24",
+     "label": "",
      "group": "",
-     "number": "",
+     "number": "17",
      "binding": "",
      "confidence": 0.0,
-     "cell": "AB4",
      "col": 28
     },
     {
-     "key": "c27",
-     "label": "18",
+     "key": "c25",
+     "label": "",
      "group": "",
-     "number": "",
+     "number": "18",
      "binding": "",
      "confidence": 0.0,
-     "cell": "AC4",
      "col": 29
     }
    ],
@@ -76847,7 +76654,6 @@
    "footer_lines": [],
    "orientation": "landscape",
    "header_rows": [
-    1,
     2,
     3,
     4
@@ -76855,6 +76661,7 @@
    "data_start_row": 5,
    "status": "source_format",
    "notes": [
+    "columns c10, c15, c17, c18, c21, c22, c23, c24, c25 carry a printed column number but no heading text in the source (irregular layout); review against the printed form",
     "regime pre_code is an assumption: owner-supplied format, taken to be a pre-21-Nov-2025 (pre Labour Code) format; validity dates not stated in the file"
    ]
   },
@@ -77460,7 +77267,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K11",
      "col": 11
     }
@@ -77623,7 +77430,7 @@
      "group": "",
      "number": "10",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "J12",
      "col": 10
     }
@@ -77798,7 +77605,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K12",
      "col": 11
     }
@@ -78931,16 +78738,58 @@
     "origin": "owner_supplied"
    },
    "columns": [],
-   "header_fields": [],
+   "header_fields": [
+    {
+     "label": "Emp Code:",
+     "binding": "emp.code"
+    },
+    {
+     "label": "Designation",
+     "binding": "emp.designation"
+    },
+    {
+     "label": "Department",
+     "binding": "emp.department"
+    },
+    {
+     "label": "Nature of Work",
+     "binding": "loc.nature_of_work"
+    },
+    {
+     "label": "Age of Employee/D.O.B.",
+     "binding": ""
+    },
+    {
+     "label": "Date of Joining",
+     "binding": "emp.doj"
+    },
+    {
+     "label": "Blood Group",
+     "binding": ""
+    },
+    {
+     "label": "Aadhar Card No.",
+     "binding": ""
+    },
+    {
+     "label": "Employee Signature",
+     "binding": "sign.employee"
+    },
+    {
+     "label": "Approved Signature",
+     "binding": ""
+    }
+   ],
    "title_lines": [
     "Karnataka Shops And Establishment",
-    "Employee ID Card"
+    "Employee ID Card",
+    "Full Name"
    ],
    "footer_lines": [],
    "orientation": "portrait",
    "status": "source_format",
    "notes": [
-    "no column table found: headings could not be identified; columns left empty for review",
+    "no column table found: the format is a card laid out as label/value lines; its printed fields are captured as header_fields",
     "regime pre_code is an assumption: owner-supplied format, taken to be a pre-21-Nov-2025 (pre Labour Code) format; validity dates not stated in the file"
    ]
   },
@@ -79442,19 +79291,19 @@
    "columns": [
     {
      "key": "c01",
-     "label": "S.No Part 1 - Earned Leave",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
+     "label": "S.No",
+     "group": "Part 1 - Earned Leave",
+     "number": "1",
+     "binding": "calc.serial",
+     "confidence": 0.9,
      "cell": "A2",
      "col": 1
     },
     {
      "key": "c02",
-     "label": "From Part 2 - Sick / Accident Leave (with pay)",
-     "group": "",
-     "number": "",
+     "label": "From",
+     "group": "Part 1 - Earned Leave",
+     "number": "2",
      "binding": "",
      "confidence": 0.0,
      "cell": "B2",
@@ -79462,9 +79311,9 @@
     },
     {
      "key": "c03",
-     "label": "To 3",
-     "group": "",
-     "number": "",
+     "label": "To",
+     "group": "Part 1 - Earned Leave",
+     "number": "3",
      "binding": "",
      "confidence": 0.0,
      "cell": "C2",
@@ -79472,19 +79321,19 @@
     },
     {
      "key": "c04",
-     "label": "No of days worked 4",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
+     "label": "No of days worked",
+     "group": "Part 1 - Earned Leave",
+     "number": "4",
+     "binding": "month.days_worked",
+     "confidence": 0.9,
      "cell": "D2",
      "col": 4
     },
     {
      "key": "c05",
-     "label": "Leave Earned 5",
-     "group": "",
-     "number": "",
+     "label": "Leave Earned",
+     "group": "Part 1 - Earned Leave",
+     "number": "5",
      "binding": "",
      "confidence": 0.0,
      "cell": "E2",
@@ -79492,9 +79341,9 @@
     },
     {
      "key": "c06",
-     "label": "Leave at credit including balance if any 6",
-     "group": "",
-     "number": "",
+     "label": "Leave at credit including balance if any",
+     "group": "Part 1 - Earned Leave",
+     "number": "6",
      "binding": "",
      "confidence": 0.0,
      "cell": "F2",
@@ -79502,9 +79351,9 @@
     },
     {
      "key": "c07",
-     "label": "From 7",
-     "group": "",
-     "number": "",
+     "label": "From",
+     "group": "Part 1 - Earned Leave",
+     "number": "7",
      "binding": "",
      "confidence": 0.0,
      "cell": "G2",
@@ -79512,59 +79361,89 @@
     },
     {
      "key": "c08",
-     "label": "Date on which wages for leave paid and amount paid 8",
-     "group": "",
-     "number": "",
+     "label": "To",
+     "group": "Part 1 - Earned Leave",
+     "number": "7",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "H2",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "No of Days",
+     "group": "Part 1 - Earned Leave",
+     "number": "7",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "I2",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "Balance on return from leave",
+     "group": "Part 1 - Earned Leave",
+     "number": "7",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "J2",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "Date on which wages for leave paid and amount paid",
+     "group": "Part 1 - Earned Leave",
+     "number": "8",
      "binding": "",
      "confidence": 0.0,
      "cell": "K2",
      "col": 11
     },
     {
-     "key": "c09",
-     "label": "Remarks 9",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
+     "key": "c12",
+     "label": "Remarks",
+     "group": "Part 1 - Earned Leave",
+     "number": "9",
+     "binding": "month.remarks",
+     "confidence": 0.9,
      "cell": "L2",
      "col": 12
     },
     {
-     "key": "c10",
-     "label": "Year 10",
-     "group": "",
-     "number": "",
+     "key": "c13",
+     "label": "Year",
+     "group": "Part 2 - Sick / Accident Leave (with pay)",
+     "number": "10",
      "binding": "",
      "confidence": 0.0,
      "cell": "M2",
      "col": 13
     },
     {
-     "key": "c11",
-     "label": "At Credit 11",
-     "group": "",
-     "number": "",
+     "key": "c14",
+     "label": "At Credit",
+     "group": "Part 2 - Sick / Accident Leave (with pay)",
+     "number": "11",
      "binding": "",
      "confidence": 0.0,
      "cell": "N2",
      "col": 14
     },
     {
-     "key": "c12",
-     "label": "Availed 12",
-     "group": "",
-     "number": "",
+     "key": "c15",
+     "label": "Availed",
+     "group": "Part 2 - Sick / Accident Leave (with pay)",
+     "number": "12",
      "binding": "",
      "confidence": 0.0,
      "cell": "O2",
      "col": 15
     },
     {
-     "key": "c13",
-     "label": "Balance 13",
-     "group": "",
-     "number": "",
+     "key": "c16",
+     "label": "Balance",
+     "group": "Part 2 - Sick / Accident Leave (with pay)",
+     "number": "13",
      "binding": "",
      "confidence": 0.0,
      "cell": "P2",
@@ -79600,6 +79479,7 @@
    "footer_lines": [],
    "orientation": "landscape",
    "header_rows": [
+    1,
     2,
     3
    ],
@@ -79638,19 +79518,19 @@
    "columns": [
     {
      "key": "c01",
-     "label": "S.No Part 1 - Earned Leave",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
+     "label": "S.No",
+     "group": "Part 1 - Earned Leave",
+     "number": "1",
+     "binding": "calc.serial",
+     "confidence": 0.9,
      "cell": "A2",
      "col": 1
     },
     {
      "key": "c02",
-     "label": "From 2",
-     "group": "",
-     "number": "",
+     "label": "From",
+     "group": "Part 1 - Earned Leave",
+     "number": "2",
      "binding": "",
      "confidence": 0.0,
      "cell": "B2",
@@ -79658,9 +79538,9 @@
     },
     {
      "key": "c03",
-     "label": "To 3",
-     "group": "",
-     "number": "",
+     "label": "To",
+     "group": "Part 1 - Earned Leave",
+     "number": "3",
      "binding": "",
      "confidence": 0.0,
      "cell": "C2",
@@ -79668,19 +79548,19 @@
     },
     {
      "key": "c04",
-     "label": "No of days worked 4",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
+     "label": "No of days worked",
+     "group": "Part 1 - Earned Leave",
+     "number": "4",
+     "binding": "month.days_worked",
+     "confidence": 0.9,
      "cell": "D2",
      "col": 4
     },
     {
      "key": "c05",
-     "label": "Leave Earned 5",
-     "group": "",
-     "number": "",
+     "label": "Leave Earned",
+     "group": "Part 1 - Earned Leave",
+     "number": "5",
      "binding": "",
      "confidence": 0.0,
      "cell": "E2",
@@ -79688,9 +79568,9 @@
     },
     {
      "key": "c06",
-     "label": "Leave at credit including balance if any 6",
-     "group": "",
-     "number": "",
+     "label": "Leave at credit including balance if any",
+     "group": "Part 1 - Earned Leave",
+     "number": "6",
      "binding": "",
      "confidence": 0.0,
      "cell": "F2",
@@ -79698,9 +79578,9 @@
     },
     {
      "key": "c07",
-     "label": "From 7",
-     "group": "",
-     "number": "",
+     "label": "From",
+     "group": "Part 1 - Earned Leave",
+     "number": "7",
      "binding": "",
      "confidence": 0.0,
      "cell": "G2",
@@ -79708,59 +79588,89 @@
     },
     {
      "key": "c08",
-     "label": "Date on which wages for leave paid and amount paid 8",
-     "group": "",
-     "number": "",
+     "label": "To",
+     "group": "Part 1 - Earned Leave",
+     "number": "7",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "H2",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "No of Days",
+     "group": "Part 1 - Earned Leave",
+     "number": "7",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "I2",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "Balance on return from leave",
+     "group": "Part 1 - Earned Leave",
+     "number": "7",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "J2",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "Date on which wages for leave paid and amount paid",
+     "group": "Part 1 - Earned Leave",
+     "number": "8",
      "binding": "",
      "confidence": 0.0,
      "cell": "K2",
      "col": 11
     },
     {
-     "key": "c09",
-     "label": "Remarks 9",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
+     "key": "c12",
+     "label": "Remarks",
+     "group": "Part 1 - Earned Leave",
+     "number": "9",
+     "binding": "month.remarks",
+     "confidence": 0.9,
      "cell": "L2",
      "col": 12
     },
     {
-     "key": "c10",
-     "label": "Year 10",
-     "group": "",
-     "number": "",
+     "key": "c13",
+     "label": "Year",
+     "group": "Part 2 - Sick / Accident Leave (with pay)",
+     "number": "10",
      "binding": "",
      "confidence": 0.0,
      "cell": "M2",
      "col": 13
     },
     {
-     "key": "c11",
-     "label": "At Credit 11",
-     "group": "",
-     "number": "",
+     "key": "c14",
+     "label": "At Credit",
+     "group": "Part 2 - Sick / Accident Leave (with pay)",
+     "number": "11",
      "binding": "",
      "confidence": 0.0,
      "cell": "N2",
      "col": 14
     },
     {
-     "key": "c12",
-     "label": "Availed 12",
-     "group": "",
-     "number": "",
+     "key": "c15",
+     "label": "Availed",
+     "group": "Part 2 - Sick / Accident Leave (with pay)",
+     "number": "12",
      "binding": "",
      "confidence": 0.0,
      "cell": "O2",
      "col": 15
     },
     {
-     "key": "c13",
-     "label": "Balance 13",
-     "group": "",
-     "number": "",
+     "key": "c16",
+     "label": "Balance",
+     "group": "Part 2 - Sick / Accident Leave (with pay)",
+     "number": "13",
      "binding": "",
      "confidence": 0.0,
      "cell": "P2",
@@ -79796,6 +79706,7 @@
    "footer_lines": [],
    "orientation": "landscape",
    "header_rows": [
+    1,
     2,
     3
    ],
@@ -79928,7 +79839,7 @@
      "group": "",
      "number": "10",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "J10",
      "col": 10
     }
@@ -80106,7 +80017,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L11",
      "col": 12
     }
@@ -80274,7 +80185,7 @@
      "group": "",
      "number": "10",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "J10",
      "col": 10
     }
@@ -80507,7 +80418,7 @@
      "group": "",
      "number": "17",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "Q10",
      "col": 17
     }
@@ -82245,7 +82156,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L1",
      "col": 12
     }
@@ -82400,7 +82311,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K11",
      "col": 11
     }
@@ -82573,7 +82484,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K11",
      "col": 11
     }
@@ -84180,14 +84091,14 @@
     "sha256": "3642a7f4e035a24485a5dd6ab0b69983b4a04f225a775ce26563776f0b3b3365",
     "type": "docx",
     "origin": "owner_supplied",
-    "sheet": "table 3"
+    "sheet": "table 2"
    },
    "columns": [
     {
      "key": "c01",
-     "label": "Leave salary paid Advance of return Leave salary paid",
+     "label": "previous balance",
      "group": "",
-     "number": "",
+     "number": "1",
      "binding": "",
      "confidence": 0.0,
      "cell": "A2",
@@ -84195,69 +84106,59 @@
     },
     {
      "key": "c02",
-     "label": "Leave salary paid to discharging employee or on his quiting employment after having applied for and having been refused leave Date of discharge etc Leave salary paid to discharging employee or on his quiting employment after having applied for and having been refused leave",
-     "group": "",
-     "number": "",
+     "label": "From-To (date)",
+     "group": "Number of Leave applied for",
+     "number": "2",
      "binding": "",
      "confidence": 0.0,
-     "cell": "B2",
+     "cell": "B3",
      "col": 2
     },
     {
      "key": "c03",
-     "label": "Leave salary paid to discharging employee or on his quiting employment after having applied for and having been refused leave Date and amount payement made in respect of leave 8",
-     "group": "",
-     "number": "",
+     "label": "Availed",
+     "group": "Number of Leave applied for",
+     "number": "2",
      "binding": "",
      "confidence": 0.0,
-     "cell": "B2",
+     "cell": "C3",
      "col": 3
     },
     {
      "key": "c04",
-     "label": "Due number of days 9",
-     "group": "",
-     "number": "",
+     "label": "To (date)",
+     "group": "Leave granted",
+     "number": "3",
      "binding": "",
      "confidence": 0.0,
-     "cell": "D2",
-     "col": 4
-    },
-    {
-     "key": "c05",
-     "label": "Availed 10",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "E2",
+     "cell": "E3",
      "col": 5
     },
     {
-     "key": "c06",
-     "label": "Form Casual Leave",
-     "group": "",
-     "number": "",
+     "key": "c05",
+     "label": "To (date)",
+     "group": "Leave granted",
+     "number": "3",
      "binding": "",
      "confidence": 0.0,
-     "cell": "F2",
+     "cell": "F3",
      "col": 6
     },
     {
-     "key": "c07",
-     "label": "TO 12",
+     "key": "c06",
+     "label": "Balance of",
      "group": "",
-     "number": "",
+     "number": "4",
      "binding": "",
      "confidence": 0.0,
      "cell": "G2",
      "col": 7
     },
     {
-     "key": "c08",
-     "label": "Balance(No. of days) 13",
+     "key": "c07",
+     "label": "If leave refused amount of leave and date and reason of refusal",
      "group": "",
-     "number": "",
+     "number": "5",
      "binding": "",
      "confidence": 0.0,
      "cell": "H2",
@@ -84274,52 +84175,16 @@
      "binding": "emp.name"
     },
     {
-     "label": "Privilege Leave",
-     "binding": ""
+     "label": "Occupation",
+     "binding": "emp.designation"
     },
     {
-     "label": "previous balance",
-     "binding": ""
+     "label": "Date of Entry into Service",
+     "binding": "emp.doj"
     },
     {
-     "label": "Number of Leave applied for",
-     "binding": ""
-    },
-    {
-     "label": "Leave granted",
-     "binding": ""
-    },
-    {
-     "label": "Balance of",
-     "binding": ""
-    },
-    {
-     "label": "If leave refused amount of leave and date and reason of refusal",
-     "binding": ""
-    },
-    {
-     "label": "From-To (date)",
-     "binding": ""
-    },
-    {
-     "label": "To (date)",
-     "binding": ""
-    },
-    {
-     "label": "To (date)",
-     "binding": ""
-    },
-    {
-     "label": "2",
-     "binding": ""
-    },
-    {
-     "label": "4",
-     "binding": ""
-    },
-    {
-     "label": "5",
-     "binding": ""
+     "label": "Month Ending :",
+     "binding": "calc.period"
     }
    ],
    "title_lines": [
@@ -84328,7 +84193,27 @@
     "[See rules 13(1) and 20(4)]",
     "Register of Leave"
    ],
-   "footer_lines": [],
+   "footer_lines": [
+    "Casual Leave",
+    "Leave salary paid",
+    "Leave salary paid to discharging employee or on his quiting employment after having applied for and having been refused leave",
+    "Due number of days",
+    "Availed",
+    "Form",
+    "TO",
+    "Balance(No. of days)",
+    "Advance of return",
+    "Date of discharge etc",
+    "Date and amount payement made in respect of leave",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13"
+   ],
    "orientation": "landscape",
    "header_rows": [
     2,
@@ -84474,7 +84359,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K11",
      "col": 11
     }
@@ -84649,7 +84534,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K11",
      "col": 11
     }
@@ -85839,7 +85724,7 @@
    "columns": [
     {
      "key": "c01",
-     "label": "Date Interval for the rest",
+     "label": "Date",
      "group": "",
      "number": "",
      "binding": "",
@@ -85849,7 +85734,7 @@
     },
     {
      "key": "c02",
-     "label": "Conmmennceing Time Interval for the rest",
+     "label": "Conmmennceing Time",
      "group": "",
      "number": "",
      "binding": "",
@@ -85859,27 +85744,27 @@
     },
     {
      "key": "c03",
-     "label": "Interval for the rest Form",
-     "group": "",
+     "label": "Form",
+     "group": "Interval for the rest",
      "number": "",
      "binding": "",
      "confidence": 0.0,
-     "cell": "C2",
+     "cell": "C3",
      "col": 3
     },
     {
      "key": "c04",
-     "label": "Interval for the rest To",
-     "group": "",
+     "label": "To",
+     "group": "Interval for the rest",
      "number": "",
      "binding": "",
      "confidence": 0.0,
-     "cell": "C2",
+     "cell": "D3",
      "col": 4
     },
     {
      "key": "c05",
-     "label": "Time when ceases Maharashtra Minimum Wages Rules 1963 Rules No.27 (2) Attendance cum Wage Slip Name of the Establishment Address Name of the Employee Gender: Designation: Working Hours from : Interval for Rest from : Attendance Record for the month of",
+     "label": "Time when ceases",
      "group": "",
      "number": "",
      "binding": "",
@@ -85909,7 +85794,7 @@
     },
     {
      "key": "c08",
-     "label": "Date 16",
+     "label": "Date",
      "group": "",
      "number": "",
      "binding": "",
@@ -85929,22 +85814,22 @@
     },
     {
      "key": "c10",
-     "label": "Interval for the rest Form",
-     "group": "",
+     "label": "Form",
+     "group": "Interval for the rest",
      "number": "",
      "binding": "",
      "confidence": 0.0,
-     "cell": "J2",
+     "cell": "J3",
      "col": 10
     },
     {
      "key": "c11",
-     "label": "Interval for the rest To",
-     "group": "",
+     "label": "To",
+     "group": "Interval for the rest",
      "number": "",
      "binding": "",
      "confidence": 0.0,
-     "cell": "J2",
+     "cell": "K3",
      "col": 11
     },
     {
@@ -85984,10 +85869,9 @@
    "orientation": "portrait",
    "header_rows": [
     2,
-    3,
-    4
+    3
    ],
-   "data_start_row": 5,
+   "data_start_row": 4,
    "status": "source_format",
    "notes": [
     "sub-folder 'Format Mumbai' in the owner set",
@@ -86035,6 +85919,34 @@
     {
      "label": "Emp Code:",
      "binding": "emp.code"
+    },
+    {
+     "label": "Designation",
+     "binding": "emp.designation"
+    },
+    {
+     "label": "Department",
+     "binding": "emp.department"
+    },
+    {
+     "label": "Nature of Work",
+     "binding": "loc.nature_of_work"
+    },
+    {
+     "label": "Age of Employee/D.O.B.",
+     "binding": ""
+    },
+    {
+     "label": "Date of Joining",
+     "binding": "emp.doj"
+    },
+    {
+     "label": "Blood Group",
+     "binding": ""
+    },
+    {
+     "label": "Aadhar Card No.",
+     "binding": ""
     },
     {
      "label": "Employee Signature",
@@ -86539,9 +86451,9 @@
    "columns": [
     {
      "key": "c01",
-     "label": "Accumulation of leave Name of the establishment: Name of the Worker: Description of Department: Accumulation of leave",
+     "label": "Accumulation of leave",
      "group": "",
-     "number": "",
+     "number": "1",
      "binding": "",
      "confidence": 0.0,
      "cell": "A2",
@@ -86549,76 +86461,36 @@
     },
     {
      "key": "c02",
-     "label": "Accumulation of leave 2 Leave allowed",
+     "label": "Leave allowed",
      "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "A2",
-     "col": 2
-    },
-    {
-     "key": "c03",
-     "label": "Leave allowed 3 Refusal of leave",
-     "group": "",
-     "number": "",
+     "number": "3",
      "binding": "",
      "confidence": 0.0,
      "cell": "C2",
      "col": 3
     },
     {
-     "key": "c04",
-     "label": "Payment for leave made on 4 Leave Balance",
+     "key": "c03",
+     "label": "Payment for leave made on",
      "group": "",
-     "number": "",
+     "number": "4",
      "binding": "",
      "confidence": 0.0,
      "cell": "D2",
      "col": 4
     },
     {
-     "key": "c05",
-     "label": "Payment for leave made on 4 Payment for Leave on discharge of an worker quitting employment, if admissible",
+     "key": "c04",
+     "label": "Refusal of leave",
      "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "D2",
-     "col": 5
-    },
-    {
-     "key": "c06",
-     "label": "Refusal of leave 5 Payment for leave made on",
-     "group": "",
-     "number": "",
+     "number": "5",
      "binding": "",
      "confidence": 0.0,
      "cell": "F2",
      "col": 6
     },
     {
-     "key": "c07",
-     "label": "Refusal of leave 5 Date of Refusal",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "F2",
-     "col": 7
-    },
-    {
-     "key": "c08",
-     "label": "Refusal of leave 5 Reason for refusal",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "F2",
-     "col": 8
-    },
-    {
-     "key": "c09",
+     "key": "c05",
      "label": "Availed",
      "group": "",
      "number": "",
@@ -86628,64 +86500,24 @@
      "col": 9
     },
     {
-     "key": "c10",
-     "label": "Leave Balance 6",
+     "key": "c06",
+     "label": "Leave Balance",
      "group": "",
-     "number": "",
+     "number": "6",
      "binding": "",
      "confidence": 0.0,
      "cell": "J2",
      "col": 10
     },
     {
-     "key": "c11",
-     "label": "Payment for Leave on discharge of an worker quitting employment, if admissible Date of discharge",
-     "group": "7",
-     "number": "",
+     "key": "c07",
+     "label": "Payment for Leave on discharge of an worker quitting employment, if admissible",
+     "group": "",
+     "number": "7",
      "binding": "",
      "confidence": 0.0,
      "cell": "K2",
      "col": 11
-    },
-    {
-     "key": "c12",
-     "label": "Payment for Leave on discharge of an worker quitting employment, if admissible Date and amount paid",
-     "group": "7",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "K2",
-     "col": 12
-    },
-    {
-     "key": "c13",
-     "label": "Payment for Leave on discharge of an worker quitting employment, if admissible Signature or left hand thumb impression of worker",
-     "group": "7",
-     "number": "",
-     "binding": "sign.employee",
-     "confidence": 0.9,
-     "cell": "K2",
-     "col": 13
-    },
-    {
-     "key": "c14",
-     "label": "Payment for Leave on discharge of an worker quitting employment, if admissible Wage Period",
-     "group": "7",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "K2",
-     "col": 14
-    },
-    {
-     "key": "c15",
-     "label": "Payment for Leave on discharge of an worker quitting employment, if admissible 8 Remarks",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "K2",
-     "col": 15
     }
    ],
    "header_fields": [
@@ -86724,10 +86556,9 @@
    "orientation": "portrait",
    "header_rows": [
     2,
-    3,
-    4
+    3
    ],
-   "data_start_row": 5,
+   "data_start_row": 4,
    "status": "source_format",
    "notes": [
     "sub-folder 'Format Mumbai' in the owner set",
@@ -89488,7 +89319,7 @@
      "group": "",
      "number": "",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "AJ9",
      "col": 36
     },
@@ -90083,7 +89914,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K1",
      "col": 11
     }
@@ -90249,7 +90080,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K1",
      "col": 11
     }
@@ -90531,19 +90362,19 @@
    "columns": [
     {
      "key": "c01",
-     "label": "Emp Name Date of employment",
+     "label": "Emp Name",
      "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
+     "number": "1",
+     "binding": "emp.name",
+     "confidence": 0.9,
      "cell": "A1",
      "col": 1
     },
     {
      "key": "c02",
-     "label": "Monthly or weekly rate of pay of wages Leave availed",
+     "label": "Monthly or weekly rate of pay of wages",
      "group": "",
-     "number": "",
+     "number": "2",
      "binding": "",
      "confidence": 0.0,
      "cell": "B1",
@@ -90551,69 +90382,69 @@
     },
     {
      "key": "c03",
-     "label": "Date of employment From 3",
-     "group": "",
-     "number": "",
+     "label": "From",
+     "group": "Date of employment",
+     "number": "3",
      "binding": "",
      "confidence": 0.0,
-     "cell": "C1",
+     "cell": "C2",
      "col": 3
     },
     {
      "key": "c04",
-     "label": "Date of employment To 4",
-     "group": "",
-     "number": "",
+     "label": "To",
+     "group": "Date of employment",
+     "number": "4",
      "binding": "",
      "confidence": 0.0,
-     "cell": "C1",
+     "cell": "D2",
      "col": 4
     },
     {
      "key": "c05",
-     "label": "Date of employment No. of days 5",
-     "group": "",
-     "number": "",
+     "label": "No. of days",
+     "group": "Date of employment",
+     "number": "5",
      "binding": "",
      "confidence": 0.0,
-     "cell": "C1",
+     "cell": "E2",
      "col": 5
     },
     {
      "key": "c06",
-     "label": "Leave earned At credit 6",
-     "group": "",
-     "number": "",
+     "label": "At credit",
+     "group": "Leave earned",
+     "number": "6",
      "binding": "",
      "confidence": 0.0,
-     "cell": "F1",
+     "cell": "F2",
      "col": 6
     },
     {
      "key": "c07",
-     "label": "Leave earned Earned 7",
-     "group": "",
-     "number": "",
+     "label": "Earned",
+     "group": "Leave earned",
+     "number": "7",
      "binding": "",
      "confidence": 0.0,
-     "cell": "F1",
+     "cell": "G2",
      "col": 7
     },
     {
      "key": "c08",
-     "label": "Leave earned Total 8",
-     "group": "",
-     "number": "",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "F1",
+     "label": "Total",
+     "group": "Leave earned",
+     "number": "8",
+     "binding": "month.gross",
+     "confidence": 0.9,
+     "cell": "H2",
      "col": 8
     },
     {
      "key": "c09",
-     "label": "Period of leave refused to be carried over Leave earned",
+     "label": "Period of leave refused to be carried over",
      "group": "",
-     "number": "",
+     "number": "9",
      "binding": "",
      "confidence": 0.0,
      "cell": "I1",
@@ -90621,39 +90452,39 @@
     },
     {
      "key": "c10",
-     "label": "Leave availed From 10",
-     "group": "",
-     "number": "",
+     "label": "From",
+     "group": "Leave availed",
+     "number": "10",
      "binding": "",
      "confidence": 0.0,
-     "cell": "J1",
+     "cell": "J2",
      "col": 10
     },
     {
      "key": "c11",
-     "label": "Leave availed To 11",
-     "group": "",
-     "number": "",
+     "label": "To",
+     "group": "Leave availed",
+     "number": "11",
      "binding": "",
      "confidence": 0.0,
-     "cell": "J1",
+     "cell": "K2",
      "col": 11
     },
     {
      "key": "c12",
-     "label": "Leave availed No. of days 12",
-     "group": "",
-     "number": "",
+     "label": "No. of days",
+     "group": "Leave availed",
+     "number": "12",
      "binding": "",
      "confidence": 0.0,
-     "cell": "J1",
+     "cell": "L2",
      "col": 12
     },
     {
      "key": "c13",
-     "label": "Balance of lea at credit ve 13",
+     "label": "Balance of lea at credit ve",
      "group": "",
-     "number": "",
+     "number": "13",
      "binding": "",
      "confidence": 0.0,
      "cell": "M1",
@@ -90688,6 +90519,11 @@
     "From",
     "To",
     "No. of days availed",
+    "0",
+    "0",
+    "0",
+    "-",
+    "-",
     "-"
    ],
    "orientation": "landscape",
@@ -91304,7 +91140,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K11",
      "col": 11
     }
@@ -91478,7 +91314,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K11",
      "col": 11
     }
@@ -92622,9 +92458,9 @@
    "columns": [
     {
      "key": "c01",
-     "label": "Date Application Interruptions",
+     "label": "Date Application",
      "group": "",
-     "number": "",
+     "number": "1",
      "binding": "",
      "confidence": 0.0,
      "cell": "A1",
@@ -92632,59 +92468,59 @@
     },
     {
      "key": "c02",
-     "label": "Interruptions Adult/Child 2",
-     "group": "",
-     "number": "",
+     "label": "Adult/Child",
+     "group": "Interruptions",
+     "number": "2",
      "binding": "",
      "confidence": 0.0,
-     "cell": "B1",
+     "cell": "B2",
      "col": 2
     },
     {
      "key": "c03",
-     "label": "Interruptions Sickness and Accident 3",
-     "group": "",
-     "number": "",
+     "label": "Sickness and Accident",
+     "group": "Interruptions",
+     "number": "3",
      "binding": "",
      "confidence": 0.0,
-     "cell": "B1",
+     "cell": "C2",
      "col": 3
     },
     {
      "key": "c04",
-     "label": "Interruptions Authorised leave 4",
-     "group": "",
-     "number": "",
+     "label": "Authorised leave",
+     "group": "Interruptions",
+     "number": "4",
      "binding": "",
      "confidence": 0.0,
-     "cell": "B1",
+     "cell": "D2",
      "col": 4
     },
     {
      "key": "c05",
-     "label": "Interruptions Lock- out or legal strike 5",
-     "group": "",
-     "number": "",
+     "label": "Lock- out or legal strike",
+     "group": "Interruptions",
+     "number": "5",
      "binding": "",
      "confidence": 0.0,
-     "cell": "B1",
+     "cell": "E2",
      "col": 5
     },
     {
      "key": "c06",
-     "label": "Interruptions Involuntary unemployment 6",
-     "group": "",
-     "number": "",
+     "label": "Involuntary unemployment",
+     "group": "Interruptions",
+     "number": "6",
      "binding": "",
      "confidence": 0.0,
-     "cell": "B1",
+     "cell": "F2",
      "col": 6
     },
     {
      "key": "c07",
-     "label": "Others 7",
+     "label": "Others",
      "group": "",
-     "number": "",
+     "number": "7",
      "binding": "",
      "confidence": 0.0,
      "cell": "G1",
@@ -92692,9 +92528,9 @@
     },
     {
      "key": "c08",
-     "label": "Leave Due with effect from 8",
+     "label": "Leave Due with effect from",
      "group": "",
-     "number": "",
+     "number": "8",
      "binding": "",
      "confidence": 0.0,
      "cell": "H1",
@@ -92702,9 +92538,9 @@
     },
     {
      "key": "c09",
-     "label": "Date from which the workers are allowed leave 9",
+     "label": "Date from which the workers are allowed leave",
      "group": "",
-     "number": "",
+     "number": "9",
      "binding": "",
      "confidence": 0.0,
      "cell": "I1",
@@ -92722,9 +92558,9 @@
     },
     {
      "key": "c11",
-     "label": "Date of discharge 10",
+     "label": "Date of discharge",
      "group": "Discharged worker",
-     "number": "",
+     "number": "10",
      "binding": "",
      "confidence": 0.0,
      "cell": "K2",
@@ -92732,9 +92568,9 @@
     },
     {
      "key": "c12",
-     "label": "Date and amount of payment made in lieu of leave due 11",
+     "label": "Date and amount of payment made in lieu of leave due",
      "group": "Discharged worker",
-     "number": "",
+     "number": "11",
      "binding": "",
      "confidence": 0.0,
      "cell": "L2",
@@ -92742,9 +92578,9 @@
     },
     {
      "key": "c13",
-     "label": "Balance Due 12",
+     "label": "Balance Due",
      "group": "Discharged worker",
-     "number": "",
+     "number": "12",
      "binding": "",
      "confidence": 0.0,
      "cell": "M2",
@@ -92767,6 +92603,10 @@
     {
      "label": "Father’s Name :",
      "binding": "emp.father_or_spouse"
+    },
+    {
+     "label": "Date of Employment:",
+     "binding": "emp.doj"
     },
     {
      "label": "Ordinary Leave",
@@ -93393,7 +93233,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K12",
      "col": 11
     }
@@ -93566,7 +93406,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K12",
      "col": 11
     }
@@ -94709,7 +94549,20 @@
      "col": 9
     }
    ],
-   "header_fields": [],
+   "header_fields": [
+    {
+     "label": "Name of Establishment:",
+     "binding": "loc.name"
+    },
+    {
+     "label": "Place:",
+     "binding": ""
+    },
+    {
+     "label": "Month Ending:",
+     "binding": "calc.period"
+    }
+   ],
    "title_lines": [
     "Rajasthan Minimum Wages Rules, 1959",
     "Form XII [ Rule 27(2)] Wage Slip"
@@ -95338,7 +95191,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L11",
      "col": 12
     }
@@ -95521,7 +95374,7 @@
      "group": "",
      "number": "12",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "L12",
      "col": 12
     }
@@ -97351,7 +97204,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K11",
      "col": 11
     }
@@ -97523,7 +97376,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K12",
      "col": 11
     }
@@ -98283,6 +98136,34 @@
      "binding": "emp.designation"
     },
     {
+     "label": "3. Wage Period",
+     "binding": ""
+    },
+    {
+     "label": "4. Rate of wages payable",
+     "binding": ""
+    },
+    {
+     "label": "5. Total Attendance/units of work done",
+     "binding": ""
+    },
+    {
+     "label": "6. Overtime wages",
+     "binding": ""
+    },
+    {
+     "label": "7. Gross wages payable",
+     "binding": "month.gross"
+    },
+    {
+     "label": "8. Total Deductions if any",
+     "binding": ""
+    },
+    {
+     "label": "9. Net amount of wages paid",
+     "binding": "month.net_paid"
+    },
+    {
      "label": "Pay in charge",
      "binding": ""
     },
@@ -98766,6 +98647,14 @@
     {
      "label": "Father’s/Husband/s Name :",
      "binding": "emp.father_or_spouse"
+    },
+    {
+     "label": "Registration No.",
+     "binding": "loc.registrations.se"
+    },
+    {
+     "label": "Date of appointment :",
+     "binding": "emp.doj"
     },
     {
      "label": "LEAVE WITH WAGES",
@@ -99350,9 +99239,9 @@
    "columns": [
     {
      "key": "c01",
-     "label": "Month Date of availing leave",
+     "label": "Month",
      "group": "",
-     "number": "",
+     "number": "1",
      "binding": "",
      "confidence": 0.0,
      "cell": "A2",
@@ -99360,9 +99249,9 @@
     },
     {
      "key": "c02",
-     "label": "Balance carried forward 2",
+     "label": "Balance carried forward",
      "group": "",
-     "number": "",
+     "number": "2",
      "binding": "",
      "confidence": 0.0,
      "cell": "B2",
@@ -99370,9 +99259,9 @@
     },
     {
      "key": "c03",
-     "label": "Monthly Earned 3",
+     "label": "Monthly Earned",
      "group": "",
-     "number": "",
+     "number": "3",
      "binding": "",
      "confidence": 0.0,
      "cell": "C2",
@@ -99380,9 +99269,9 @@
     },
     {
      "key": "c04",
-     "label": "Whether application granted or refused 4",
+     "label": "Whether application granted or refused",
      "group": "",
-     "number": "",
+     "number": "4",
      "binding": "",
      "confidence": 0.0,
      "cell": "D2",
@@ -99390,29 +99279,29 @@
     },
     {
      "key": "c05",
-     "label": "Date of availing leave From 5",
-     "group": "",
-     "number": "",
+     "label": "From",
+     "group": "Date of availing leave",
+     "number": "5",
      "binding": "",
      "confidence": 0.0,
-     "cell": "E2",
+     "cell": "E3",
      "col": 5
     },
     {
      "key": "c06",
-     "label": "Date of availing leave To 6",
-     "group": "",
-     "number": "",
+     "label": "To",
+     "group": "Date of availing leave",
+     "number": "6",
      "binding": "",
      "confidence": 0.0,
-     "cell": "E2",
+     "cell": "F3",
      "col": 6
     },
     {
      "key": "c07",
-     "label": "Balance Due 7",
+     "label": "Balance Due",
      "group": "",
-     "number": "",
+     "number": "7",
      "binding": "",
      "confidence": 0.0,
      "cell": "G2",
@@ -99447,6 +99336,18 @@
     {
      "label": "Name of employee",
      "binding": "emp.name"
+    },
+    {
+     "label": "Nature of employment",
+     "binding": ""
+    },
+    {
+     "label": "Father’s Name",
+     "binding": "emp.father_or_spouse"
+    },
+    {
+     "label": "Date of employment",
+     "binding": "emp.doj"
     }
    ],
    "title_lines": [
@@ -99465,10 +99366,12 @@
     "Balance",
     "From",
     "To",
+    "8",
     "9",
     "10",
     "11",
     "12",
+    "13",
     "14",
     "Casual Leave",
     "Month",
@@ -99479,6 +99382,7 @@
     "Balance",
     "From",
     "To",
+    "15",
     "16",
     "17",
     "18",
@@ -99631,7 +99535,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K11",
      "col": 11
     }
@@ -99804,7 +99708,7 @@
      "group": "",
      "number": "11",
      "binding": "month.remarks",
-     "confidence": 0.9,
+     "confidence": 0.6,
      "cell": "K12",
      "col": 11
     }
@@ -100312,7 +100216,8 @@
    "act_code": "mw",
    "state": "Uttar Pradesh",
    "form_code": "Form XI",
-   "title": "Wage Slip up",
+   "title": "Wage Slip",
+   "rule_ref": "Rule 29(2)",
    "regime": "pre_code",
    "kind": "slip",
    "frequency": "monthly",
@@ -100433,9 +100338,25 @@
      "col": 10
     }
    ],
-   "header_fields": [],
+   "header_fields": [
+    {
+     "label": "Name of Establishment:",
+     "binding": "loc.name"
+    },
+    {
+     "label": "Place:",
+     "binding": ""
+    },
+    {
+     "label": "Month Ending:",
+     "binding": "calc.period"
+    }
+   ],
    "title_lines": [
-    "U.P. Minimum Wages Rules, 1952"
+    "U.P. Minimum Wages Rules, 1952",
+    "Form XI",
+    "Rule 29(2)",
+    "Wage Slip"
    ],
    "footer_lines": [],
    "orientation": "portrait",

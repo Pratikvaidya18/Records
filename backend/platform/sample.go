@@ -82,14 +82,14 @@ var demoEmps = []demoEmp{
 	{"KD008", "Divya Prakash", "Om Prakash", "F", "1999-03-14", "2024-05-20", "", "Office Assistant", "Administration", "unskilled", "permanent", "direct", 0, 9500, 2500, 4800, 1600, 600, false},
 	// Pune plant (9)
 	{"KD009", "Sachin Patil", "Dattatray Patil", "M", "1984-07-09", "2015-08-10", "", "Shift Supervisor", "Production", "skilled", "permanent", "direct", 1, 16000, 3000, 7600, 1600, 1800, false},
-	{"KD010", "Pooja Kulkarni", "Anil Kulkarni", "F", "1994-01-26", "2019-11-04", "", "Quality Inspector", "Quality", "skilled", "permanent", "direct", 1, 11500, 2500, 5600, 1600, 800, false},
-	{"KD011", "Ganesh Jadhav", "Maruti Jadhav", "M", "1991-10-05", "2017-02-13", "", "Machine Operator", "Production", "semi_skilled", "permanent", "direct", 1, 10500, 2500, 5200, 1600, 700, false},
-	{"KD012", "Sneha Deshmukh", "Vilas Deshmukh", "F", "1998-06-18", "2022-01-03", "", "Packer", "Dispatch", "unskilled", "permanent", "direct", 1, 10000, 2400, 4960, 1600, 540, false},
-	{"KD013", "Vikas Shinde", "Bhimrao Shinde", "M", "1989-03-03", "2016-05-23", "", "Fitter", "Maintenance", "skilled", "permanent", "direct", 1, 12000, 2600, 5840, 1600, 960, false},
-	{"KD014", "Amol Pawar", "Shankar Pawar", "M", "1996-09-12", "2021-08-16", "", "Helper", "Production", "unskilled", "permanent", "direct", 1, 9800, 2400, 4880, 1600, 320, false},
-	{"KD015", "Rupali More", "Sunil More", "F", "1993-12-01", "2020-10-12", "", "Assembler", "Production", "semi_skilled", "permanent", "direct", 1, 10200, 2400, 5040, 1600, 760, false},
-	{"KD016", "Nitin Gaikwad", "Prakash Gaikwad", "M", "1997-04-22", "2025-11-10", "", "Electrician", "Maintenance", "skilled", "permanent", "direct", 1, 11000, 2500, 5400, 1600, 500, false},
-	{"KD017", "Swati Bhosale", "Rajendra Bhosale", "F", "1987-02-14", "2014-06-30", "", "Production Planner", "Planning", "highly_skilled", "permanent", "direct", 1, 13500, 3000, 6600, 1600, 1300, false},
+	{"KD010", "Pooja Kulkarni", "Anil Kulkarni", "F", "1994-01-26", "2019-11-04", "", "Quality Inspector", "Quality", "skilled", "permanent", "direct", 1, 11700, 4200, 5600, 1600, 800, false},
+	{"KD011", "Ganesh Jadhav", "Maruti Jadhav", "M", "1991-10-05", "2017-02-13", "", "Machine Operator", "Production", "semi_skilled", "permanent", "direct", 1, 10900, 4200, 5200, 1600, 700, false},
+	{"KD012", "Sneha Deshmukh", "Vilas Deshmukh", "F", "1998-06-18", "2022-01-03", "", "Packer", "Dispatch", "unskilled", "permanent", "direct", 1, 10000, 4200, 4960, 1600, 540, false},
+	{"KD013", "Vikas Shinde", "Bhimrao Shinde", "M", "1989-03-03", "2016-05-23", "", "Fitter", "Maintenance", "skilled", "permanent", "direct", 1, 11800, 4200, 5840, 1600, 960, false},
+	{"KD014", "Amol Pawar", "Shankar Pawar", "M", "1996-09-12", "2021-08-16", "", "Helper", "Production", "unskilled", "permanent", "direct", 1, 10000, 4200, 4880, 1600, 320, false},
+	{"KD015", "Rupali More", "Sunil More", "F", "1993-12-01", "2020-10-12", "", "Assembler", "Production", "semi_skilled", "permanent", "direct", 1, 10900, 4200, 5040, 1600, 760, false},
+	{"KD016", "Nitin Gaikwad", "Prakash Gaikwad", "M", "1997-04-22", "2025-11-10", "", "Electrician", "Maintenance", "skilled", "permanent", "direct", 1, 11600, 4200, 5400, 1600, 500, false},
+	{"KD017", "Swati Bhosale", "Rajendra Bhosale", "F", "1987-02-14", "2014-06-30", "", "Production Planner", "Planning", "highly_skilled", "permanent", "direct", 1, 13500, 4200, 6600, 1600, 1300, false},
 	// Chennai contractor site (7) — engaged through the contractor
 	{"KD018", "Arun Prakash", "Selvam Prakash", "M", "1990-08-08", "2022-04-01", "", "Store Keeper", "Logistics", "skilled", "contract", "contractor", 2, 12000, 2000, 5600, 1600, 800, false},
 	{"KD019", "Lakshmi Narayanan", "Narayanan K", "F", "1994-05-05", "2023-01-09", "", "Housekeeping Lead", "Housekeeping", "semi_skilled", "contract", "contractor", 2, 11000, 2000, 5200, 1600, 700, false},
@@ -100,8 +100,8 @@ var demoEmps = []demoEmp{
 	{"KD024", "Vijay Anand", "Anand T", "M", "1992-10-30", "2024-08-26", "", "Material Handler", "Logistics", "semi_skilled", "contract", "contractor", 2, 11200, 2000, 5280, 1600, 920, true},
 	// Gurugram sales office (4)
 	{"KD025", "Rohit Malik", "Satish Malik", "M", "1986-06-06", "2018-10-01", "", "Regional Sales Manager", "Sales", "highly_skilled", "permanent", "direct", 3, 24000, 0, 9600, 1600, 4800, false},
-	{"KD026", "Neha Yadav", "Ramesh Yadav", "F", "1996-03-23", "2022-02-14", "", "Sales Coordinator", "Sales", "skilled", "permanent", "direct", 3, 13000, 1500, 5800, 1600, 1100, false},
-	{"KD027", "Amit Chauhan", "Mahesh Chauhan", "M", "1998-12-12", "2023-07-03", "2026-09-15", "Office Assistant", "Administration", "semi_skilled", "permanent", "direct", 3, 11000, 1500, 5000, 1600, 900, false},
+	{"KD026", "Neha Yadav", "Ramesh Yadav", "F", "1996-03-23", "2022-02-14", "", "Sales Coordinator", "Sales", "skilled", "permanent", "direct", 3, 17000, 1600, 5800, 1600, 1100, false},
+	{"KD027", "Amit Chauhan", "Mahesh Chauhan", "M", "1998-12-12", "2023-07-03", "2026-09-15", "Office Assistant", "Administration", "semi_skilled", "permanent", "direct", 3, 15500, 1400, 5000, 1600, 900, false},
 	{"KD028", "Simran Kaur", "Harjeet Singh", "F", "1991-09-09", "2019-12-02", "", "Key Account Manager", "Sales", "highly_skilled", "permanent", "direct", 3, 20000, 0, 8000, 1600, 2400, false},
 }
 
@@ -115,14 +115,47 @@ var demoOT = map[string]map[string]int64{
 	"KD015": {"2025-12": 6},
 }
 
-// SampleMinimumWage is the SAMPLE minimum-wage table used only to plant the
-// below-minimum-wage case. It is NOT a sourced statutory table: monthly
-// basic + DA in rupees by state and skill category, marked sample/unverified.
-var SampleMinimumWage = map[string]map[string]int64{
-	"Karnataka":   {"unskilled": 12000, "semi_skilled": 12600, "skilled": 13300, "highly_skilled": 14000},
-	"Maharashtra": {"unskilled": 12000, "semi_skilled": 12500, "skilled": 13000, "highly_skilled": 13500},
-	"Tamil Nadu":  {"unskilled": 12500, "semi_skilled": 13000, "skilled": 13500, "highly_skilled": 14000},
-	"Haryana":     {"unskilled": 11000, "semi_skilled": 11500, "skilled": 12100, "highly_skilled": 12700},
+// MinimumWageEntry is one row of the demo minimum-wage table: monthly
+// basic + DA (paise) by skill category for a state, effective-dated, with
+// provenance. Karnataka and Tamil Nadu rows are SAMPLE values (unverified,
+// illustrative only); Haryana and Maharashtra rows come from
+// docs/research/parameters.json. The table exists to plant and document the
+// below-minimum-wage case; the compliance engine holds its own tables.
+type MinimumWageEntry struct {
+	State         string               `json:"state"`
+	Scope         string               `json:"scope"`
+	EffectiveFrom string               `json:"effective_from,omitempty"`
+	EffectiveTo   string               `json:"effective_to,omitempty"`
+	Rates         map[string]int64     `json:"rates_paise"`
+	Provenance    workforce.Provenance `json:"provenance"`
+}
+
+var DemoMinimumWage = []MinimumWageEntry{
+	{State: "Karnataka", Scope: "all employments (SAMPLE)", Rates: map[string]int64{"unskilled": 1200000, "semi_skilled": 1260000, "skilled": 1330000, "highly_skilled": 1400000},
+		Provenance: workforce.Provenance{Source: "SAMPLE table for demonstration", Status: "engineering_default", Note: "sample/unverified — not a sourced statutory rate (research: Karnataka 2026 notification unresolved)"}},
+	{State: "Tamil Nadu", Scope: "all employments (SAMPLE)", Rates: map[string]int64{"unskilled": 1250000, "semi_skilled": 1300000, "skilled": 1350000, "highly_skilled": 1400000},
+		Provenance: workforce.Provenance{Source: "SAMPLE table for demonstration", Status: "engineering_default", Note: "sample/unverified — not a sourced statutory rate (research: TN basic by category not obtained)"}},
+	{State: "Haryana", Scope: "all employments", EffectiveFrom: "2026-04-01",
+		Rates:      map[string]int64{"unskilled": 1522071, "semi_skilled": 1678074, "skilled": 1850081, "highly_skilled": 1942585},
+		Provenance: workforce.Provenance{Source: "docs/research/parameters.json mw.haryana.all_employments (hono.ai; sgcms; greytHR community; outlookmoney)", Status: "corroborated_secondary", Note: "monthly basic; gazette not read"}},
+	{State: "Maharashtra", Scope: "shops_commercial zone I", EffectiveFrom: "2026-07-01", EffectiveTo: "2026-12-31",
+		Rates:      map[string]int64{"unskilled": 1415500, "semi_skilled": 1499000, "skilled": 1576600},
+		Provenance: workforce.Provenance{Source: "docs/research/parameters.json mw.maharashtra.shops_commercial.zone1 (AscentHR 050826; DCPSOL; TeamLease RegTech)", Status: "corroborated_secondary", Note: "basic + VDA 4134; highly skilled not obtained; demo applies it conservatively to the Pune plant as well"}},
+}
+
+// demoMinimumWage returns the applicable demo rate (paise) for a state,
+// skill and wage period, or ok=false when no row applies.
+func demoMinimumWage(state, skill, period string) (int64, MinimumWageEntry, bool) {
+	start, end := period+"-01", periodStart(period).AddDate(0, 1, -1).Format("2006-01-02")
+	for _, e := range DemoMinimumWage {
+		if e.State != state || (e.EffectiveFrom != "" && e.EffectiveFrom > end) || (e.EffectiveTo != "" && e.EffectiveTo < start) {
+			continue
+		}
+		if r, ok := e.Rates[skill]; ok {
+			return r, e, true
+		}
+	}
+	return 0, MinimumWageEntry{}, false
 }
 
 const sampleMWNote = "SAMPLE minimum-wage table (unverified, illustrative only; not a sourced statutory rate)"
@@ -293,9 +326,10 @@ func buildDemoDataset(locIDs map[string]string) demoBuild {
 		"All names, numbers and identifiers are invented (synthetic demonstration data).",
 		fmt.Sprintf("Planted: gross does not reconcile for %s in %s (stated gross exceeds Σ earnings by ₹%s).", plantGrossCode, plantGrossPeriod, fmtMoney(plantGrossExcess)),
 		fmt.Sprintf("Planted: %s has no UAN/PF number but PF is deducted.", plantNoUANCode),
-		fmt.Sprintf("Planted: %s is paid below the %s (Tamil Nadu, unskilled ₹%d.00/month basic+DA).", plantBelowMWCode, sampleMWNote, SampleMinimumWage["Tamil Nadu"]["unskilled"]),
+		fmt.Sprintf("Planted: %s is paid ₹10000.00 basic+DA, below the %s (Tamil Nadu, unskilled ₹12500.00/month basic+DA).", plantBelowMWCode, sampleMWNote),
+		"Minimum-wage rows for Haryana (from 2026-04-01) and Maharashtra shops zone I (2026-07 to 2026-12) are taken from docs/research/parameters.json (corroborated_secondary); demo wages clear them.",
 		fmt.Sprintf("Planted: %s has excluded allowances (HRA + conveyance) above 50%% of total remuneration.", plantAllowCode),
-		"PF ceiling: ₹15,000 for wage periods ending before 17 Sep 2026, ₹25,000 for 2026-09 (ceiling in force on the last day of the wage period; the period straddles the change).",
+		"PF ceiling: ₹15,000 for wage periods ending before 17 Sep 2026, ₹25,000 for 2026-09 (demo applies the ceiling in force on the last day of the wage period). Research notes September 2026 may be split (₹15,000 for 1–16 Sep, ₹25,000 from 17 Sep; single_secondary): the period is a deliberate straddle to be flagged.",
 		"PT and LWF amounts use illustrative sample slabs, not sourced tables.",
 	}
 	return demoBuild{ds: ds, notes: notes}

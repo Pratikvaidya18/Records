@@ -1,0 +1,280 @@
+"""Fill a statutory register workbook for Records (package statutory).
+
+Run as: python3 -I xlsx_fill.py <workdir>
+Reads <workdir>/request.json, writes <workdir>/out.xlsx and <workdir>/result.json.
+Uses openpyxl only. Values arrive as exact decimal/text strings from Go; nothing
+is computed here. A numeric string is stored as a number only when it has at most
+15 significant digits (so the IEEE double round-trips to the same decimal text);
+otherwise it is stored as a text cell. The number format repeats the supplied
+decimal places, so "30000.00" displays as 30000.00.
+"""
+import copy
+import json
+import os
+import re
+import sys
+
+from openpyxl import Workbook, load_workbook
+from openpyxl.cell.cell import MergedCell
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
+from openpyxl.writer.excel import ExcelWriter
+from zipfile import ZIP_DEFLATED, ZipFile
+
+NUM_RE = re.compile(r"^-?\d+(\.\d+)?$")
+FONT = "Liberation Sans"
+BAND = PatternFill("solid", fgColor="FFFBEDE3")
+THIN = Side(style="thin", color="FFBFC3C9")
+BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
+
+
+def numeric_value(s):
+    """Return (value, number_format) or None when a text cell is safer."""
+    if not NUM_RE.match(s):
+        return None
+    digits = s.lstrip("-").replace(".", "").lstrip("0")
+    if len(digits) > 15:
+        return None
+    if "." in s:
+        dp = len(s.split(".")[1])
+        v = float(s)
+        if ("%.*f" % (dp, v)) != s.lstrip("+") and ("%.*f" % (dp, v)) != s:
+            return None
+        return v, "0." + "0" * dp
+    v = int(s)
+    if str(v) != s:  # leading zeros, "-0": keep as text
+        return None
+    return v, "0"
+
+
+def put(ws, row, col, text, numeric, notes):
+    cell = ws.cell(row=row, column=col)
+    if isinstance(cell, MergedCell):
+        notes.append("skipped merged cell %s%d" % (get_column_letter(col), row))
+        return None
+    if text == "":
+        cell.value = None
+        return cell
+    nv = numeric_value(text) if numeric else None
+    if nv is not None:
+        cell.value = nv[0]
+        cell.number_format = nv[1]
+    else:
+        cell.value = text
+        cell.data_type = "s"  # never a formula, even if it starts with "="
+    return cell
+
+
+def copy_row_style(ws, src, dst, ncols):
+    for c in range(1, ncols + 1):
+        s = ws.cell(row=src, column=c)
+        d = ws.cell(row=dst, column=c)
+        if s.has_style:
+            d._style = copy.copy(s._style)
+    h = ws.row_dimensions[src].height
+    if h is not None:
+        ws.row_dimensions[dst].height = h
+
+
+def row_has_values(ws, r):
+    for c in range(1, ws.max_column + 1):
+        v = ws.cell(row=r, column=c).value
+        if v is not None and str(v).strip() != "":
+            return True
+    return False
+
+
+def insert_rows(ws, at, k):
+    """insert_rows plus the merges and row heights openpyxl does not shift."""
+    heights = {r: ws.row_dimensions[r].height for r in range(at, ws.max_row + 1)}
+    ws.insert_rows(at, k)
+    for mr in list(ws.merged_cells.ranges):
+        if mr.min_row >= at:
+            mr.shift(0, k)
+    for r in sorted(heights, reverse=True):
+        ws.row_dimensions[r + k].height = heights[r]
+    for r in range(at, at + k):
+        ws.row_dimensions[r].height = None
+
+
+def fill_template(req, notes):
+    wb = load_workbook(req["template"])
+    ws = wb[req["sheet"]] if req.get("sheet") else wb.active
+    for h in req["header"]:
+        if not h.get("cell") or h["value"] == "":
+            continue
+        cell = ws[h["cell"]]
+        if isinstance(cell, MergedCell):
+            notes.append("header cell %s is merged; value not written" % h["cell"])
+            continue
+        label = str(cell.value if cell.value is not None else h["label"])
+        label = label.replace(" ", " ").rstrip()
+        if not label.endswith(":"):
+            label += ":"
+        cell.value = label + " " + h["value"]
+        cell.data_type = "s"
+    start = req["data_start_row"]
+    rows = req["rows"]
+    need = len(rows) + (1 if req.get("totals") else 0)
+    # The styled data area runs from start to the row before the first row
+    # below it that carries text (a footer such as signatures), else max_row.
+    footer = None
+    for r in range(start + 1, ws.max_row + 1):
+        if row_has_values(ws, r):
+            footer = r
+            break
+    last_styled = (footer - 1) if footer else max(ws.max_row, start)
+    have = last_styled - start + 1
+    ncols = max(ws.max_column, max([c["col"] for c in req["columns"]] + [1]))
+    if need > have:
+        extra = need - have
+        if footer:
+            insert_rows(ws, footer, extra)
+            notes.append("inserted %d rows before row %d" % (extra, footer))
+        for r in range(last_styled + 1, last_styled + extra + 1):
+            copy_row_style(ws, last_styled, r, ncols)
+    for i, row in enumerate(rows):
+        r = start + i
+        for c, v in zip(req["columns"], row):
+            if c["col"] > 0:
+                put(ws, r, c["col"], v, c["numeric"], notes)
+    if req.get("totals"):
+        r = start + len(rows)
+        first = req["columns"][0]["col"] if req["columns"] and req["columns"][0]["col"] > 0 else 1
+        put(ws, r, first, "Total", False, notes)
+        for c, v in zip(req["columns"], req["totals"]):
+            if c["col"] > 0 and v != "":
+                cell = put(ws, r, c["col"], v, True, notes)
+                if cell is not None:
+                    f = copy.copy(cell.font)
+                    f.b = True
+                    cell.font = f
+    return wb
+
+
+def generated(req, notes):
+    g = req["generated"]
+    wb = Workbook()
+    ws = wb.active
+    ws.title = (g.get("sheet") or "Register")[:31]
+    n = max(1, len(g["labels"]))
+    plain = Font(name=FONT, size=9)
+    bold = Font(name=FONT, size=9, bold=True)
+    r = 1
+    for line in g["title_lines"]:
+        ws.cell(row=r, column=1, value=line["text"]).font = Font(name=FONT, size=12 if line["bold"] else 9, bold=line["bold"])
+        ws.cell(row=r, column=1).alignment = Alignment(horizontal="center", wrap_text=True)
+        ws.cell(row=r, column=1).data_type = "s"
+        if n > 1:
+            ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=n)
+        r += 1
+    r += 1
+    for h in req["header"]:
+        c = ws.cell(row=r, column=1, value=h["label"].rstrip() + (" " + h["value"] if h["value"] else ""))
+        c.data_type = "s"
+        c.font = plain
+        if n > 1:
+            ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=n)
+        r += 1
+    r += 1
+    head_top = r
+    groups = g["groups"]
+    if any(groups):
+        j = 0
+        while j < n:
+            if groups[j]:
+                k = j
+                while k + 1 < n and groups[k + 1] == groups[j]:
+                    k += 1
+                c = ws.cell(row=r, column=j + 1, value=groups[j])
+                if k > j:
+                    ws.merge_cells(start_row=r, start_column=j + 1, end_row=r, end_column=k + 1)
+                j = k + 1
+            else:
+                ws.merge_cells(start_row=r, start_column=j + 1, end_row=r + 1, end_column=j + 1)
+                j += 1
+        r += 1
+    for j, lab in enumerate(g["labels"]):
+        if not any(groups) or groups[j]:
+            ws.cell(row=r, column=j + 1, value=lab)
+        elif any(groups):
+            ws.cell(row=r - 1, column=j + 1, value=lab)
+    r += 1
+    if any(g["numbers"]):
+        for j, num in enumerate(g["numbers"]):
+            c = ws.cell(row=r, column=j + 1, value=num if num else None)
+            if c.value is not None:
+                c.data_type = "s"
+        r += 1
+    for rr in range(head_top, r):
+        for j in range(n):
+            c = ws.cell(row=rr, column=j + 1)
+            c.font = bold
+            c.fill = BAND
+            c.border = BORDER
+            c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    first_data = r
+    for row in req["rows"]:
+        for j, (col, v) in enumerate(zip(req["columns"], row)):
+            c = put(ws, r, j + 1, v, col["numeric"], notes)
+            c.font = plain
+            c.border = BORDER
+            c.alignment = Alignment(horizontal="right" if NUM_RE.match(v or "x") else "left", vertical="center", wrap_text=True)
+        r += 1
+    if g.get("note"):
+        ws.cell(row=r, column=1, value=g["note"]).font = plain
+        if n > 1:
+            ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=n)
+        r += 1
+    if req.get("totals"):
+        for j, v in enumerate(req["totals"]):
+            c = put(ws, r, j + 1, v, True, notes) if v else ws.cell(row=r, column=j + 1)
+            c.font = Font(name=FONT, size=9, bold=True)
+            c.border = BORDER
+            c.alignment = Alignment(horizontal="right")
+        lead = ws.cell(row=r, column=1)
+        if lead.value is None:
+            lead.value = "Total"
+            lead.alignment = Alignment(horizontal="left")
+        r += 1
+    r += 2
+    for k, f in enumerate(g["footer_lines"]):
+        col = max(1, n - len(g["footer_lines"]) + k + 1) if len(g["footer_lines"]) == 1 else 1 + k * max(1, n // len(g["footer_lines"]))
+        ws.cell(row=r, column=col, value=f).font = bold
+    for j, w in enumerate(g["widths"]):
+        ws.column_dimensions[get_column_letter(j + 1)].width = w
+    ws.freeze_panes = ws.cell(row=first_data, column=1)
+    ws.page_setup.orientation = g.get("orientation", "landscape")
+    ws.page_setup.paperSize = ws.PAPERSIZE_A3 if g.get("paper") == "a3" else ws.PAPERSIZE_A4
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.print_title_rows = "%d:%d" % (head_top, first_data - 1)
+    ws.oddFooter.left.text = "Prepared with Records by Karma"
+    ws.oddFooter.right.text = "Page &P of &N"
+    return wb
+
+
+def main():
+    work = sys.argv[1]
+    with open(os.path.join(work, "request.json"), encoding="utf-8") as f:
+        req = json.load(f)
+    notes = []
+    wb = fill_template(req, notes) if req["mode"] == "template" else generated(req, notes)
+    out = os.path.join(work, "out.xlsx")
+    # ExcelWriter directly (not save_workbook) so docProps keep the supplied
+    # timestamps instead of "now".
+    import datetime
+    ts = datetime.datetime.strptime(req["prepared_at"], "%Y-%m-%dT%H:%M:%SZ")
+    wb.properties.created = ts
+    wb.properties.modified = ts
+    wb.properties.creator = "Records by Karma"
+    wb.properties.lastModifiedBy = "Records by Karma"
+    with ZipFile(out, "w", ZIP_DEFLATED, allowZip64=True) as archive:
+        ExcelWriter(wb, archive).save()
+    with open(os.path.join(work, "result.json"), "w", encoding="utf-8") as f:
+        json.dump({"notes": notes}, f)
+
+
+if __name__ == "__main__":
+    main()

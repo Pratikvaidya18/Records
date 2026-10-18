@@ -19,16 +19,6 @@
    "confidence": 0.9
   },
   {
-   "match": "^(sr|sl|s)\\.?\\s*no\\.?\\s*in the register",
-   "binding": "calc.serial",
-   "confidence": 0.6
-  },
-  {
-   "match": "^serial (no|number) in the register",
-   "binding": "calc.serial",
-   "confidence": 0.6
-  },
-  {
    "match": "^(emp(loyee)?\\.?\\s*(code|id|no|number)|empcode|empid|emp id|token\\s*(no|number)?|employee number|ticket\\s*no)$",
    "binding": "emp.code",
    "confidence": 0.9
@@ -467,7 +457,13 @@
   {
    "match": "^(remarks?|remarks if any|remarks\\.|remark)$",
    "binding": "month.remarks",
-   "confidence": 0.9
+   "confidence": 0.9,
+   "title": "wage|muster|slip|attendance"
+  },
+  {
+   "match": "^(remarks?|remarks if any|remarks\\.|remark)$",
+   "binding": "month.remarks",
+   "confidence": 0.6
   }
  ],
  "header_rules": [

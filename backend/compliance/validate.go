@@ -49,11 +49,17 @@ type vctx struct {
 	seenUnchk  map[string]bool
 	params     []workforce.ParamUse
 	seenParams map[string]bool
+	cur        string // tier currently running
 }
 
 func (c *vctx) visible(tier string) bool { return tierRank[tier] <= c.tierMax }
 
+// skip records a reason a check could not run. Reasons from locked tiers are
+// not shown (they are counted only).
 func (c *vctx) skip(reason string) {
+	if c.cur != "" && !c.visible(c.cur) {
+		return
+	}
 	if !c.seenUnchk[reason] {
 		c.seenUnchk[reason] = true
 		c.unchecked = append(c.unchecked, reason)
@@ -61,6 +67,9 @@ func (c *vctx) skip(reason string) {
 }
 
 func (c *vctx) use(p Param) {
+	if c.cur != "" && !c.visible(c.cur) {
+		return
+	}
 	u := p.Use()
 	k := u.Key + "@" + u.EffectiveFrom
 	if !c.seenParams[k] {
@@ -159,10 +168,15 @@ func (e *Engine) Validate(ds workforce.Dataset, locs []workforce.Location, perio
 		c.skip("state-specific checks (minimum wage, PT, LWF): no locations supplied")
 	}
 
+	c.cur = workforce.TierFree
 	c.freeChecks()
+	c.cur = workforce.TierBasic
 	c.basicChecks()
+	c.cur = workforce.TierPremium
 	c.premiumChecks()
+	c.cur = workforce.TierPlatinum
 	c.platinumChecks()
+	c.cur = ""
 
 	// regime summary
 	regimes := map[string]bool{}
@@ -216,6 +230,9 @@ func (e *Engine) Validate(ds workforce.Dataset, locs []workforce.Location, perio
 	}
 	if c.unchecked == nil {
 		c.unchecked = []string{}
+	}
+	if c.params == nil {
+		c.params = []workforce.ParamUse{}
 	}
 	return workforce.ValidationReport{
 		Tier: tier, Regime: regime, ChecksRun: c.runs, ChecksPassed: c.passes,
