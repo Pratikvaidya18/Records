@@ -1,0 +1,2161 @@
+{
+ "source": "Register_Formats.zip supplied by product owner 2026-10-18",
+ "zip_sha256": "f18cddc7677a825c01f25477e82d3ec084c7486a1b83549900c727b9afafcd4d",
+ "files": [
+  {
+   "path": "BOCW/BOCW/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "BOCW/BOCW/Karma _Form XIV - Register of Fines_052025.docx",
+   "bytes": 16656,
+   "sha256": "f510ac95a9ab461e5b5e477c79fb7bdf046a0cdeb66e3c66c5a7260ffea0e9bb"
+  },
+  {
+   "path": "BOCW/BOCW/Karma_Form XIII - Register of Deductions for Damages or Loss_052025.docx",
+   "bytes": 16762,
+   "sha256": "3293473f514d724ce14dabfb2cb6a9aaa1c67b0b216e5e79b8fb612c18744257"
+  },
+  {
+   "path": "BOCW/BOCW/Karma_Form XV - Register of Advance_052025.docx",
+   "bytes": 17910,
+   "sha256": "28471b1e09d6185939b13aaa9cc1b25f42cc19ce031045e1ea040d890d5f321f"
+  },
+  {
+   "path": "BOCW/BOCW/Karma_Form XVI - Register of Overtime_052025.docx",
+   "bytes": 16993,
+   "sha256": "4400e1bdfbc3c48f4c4e72f78a81238766b913f39f2daa04996f0b365f81ce89"
+  },
+  {
+   "path": "BOCW/BOCW/Karma_MB_Maternity Benefit Register_052025.docx",
+   "bytes": 41243,
+   "sha256": "80738ffaf4730ff988c468c65a413ee01e6789ba060f5733ad4e988d46fb2f21"
+  },
+  {
+   "path": "BOCW/BOCW/Muster Roll Cum Wages Register-Form II.XLSX",
+   "bytes": 14585,
+   "sha256": "89453a1d82b3bbe199558e49d554f91041f7899c3da4f55bca2149f620faa6fa"
+  },
+  {
+   "path": "BOCW/BOCW/Register of Building Workers-Form IX.XLS",
+   "bytes": 28672,
+   "sha256": "3f4e41cd427ffbdb0696a1a1ea8c97f8f66588a6edaf1ea242612117a54982ba"
+  },
+  {
+   "path": "CLRA/Done Format/Andhra Pradesh/Form 11 ACCIDENT BOOK.xlsx",
+   "bytes": 11368,
+   "sha256": "acf821ea39113ea9086501be11b36cc79313f1c0fe14f1c67010ecbc0927c5f7"
+  },
+  {
+   "path": "CLRA/Done Format/Andhra Pradesh/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11300,
+   "sha256": "8bc31907e31fe1d0e7a4b43348bc50b4aa94c7db89bc5405d22a572db29cf2bd"
+  },
+  {
+   "path": "CLRA/Done Format/Andhra Pradesh/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11268,
+   "sha256": "91d4c6b50888b55948c8095deedb4c2c5e98a6b3517783bc4da9b74d137cd91f"
+  },
+  {
+   "path": "CLRA/Done Format/Andhra Pradesh/Form XIII  Workmen Register.xlsx",
+   "bytes": 10893,
+   "sha256": "4495f4df18717e840828faf23fa7b24acb0e26bb2c1f9aebd79603ddfe90d246"
+  },
+  {
+   "path": "CLRA/Done Format/Andhra Pradesh/Form XIV  Employment Cards.xlsx",
+   "bytes": 10870,
+   "sha256": "f45a3dd0b64150628161a48bdb2ef3b182d65d7a460f11c1aa5c36031247bb6f"
+  },
+  {
+   "path": "CLRA/Done Format/Andhra Pradesh/Form XIX  Wage Slip.xlsx",
+   "bytes": 11253,
+   "sha256": "de61d6e315049d37859a8af8759df77d9eb12326c0c4d25e3d24d1a3301e9bc4"
+  },
+  {
+   "path": "CLRA/Done Format/Andhra Pradesh/Form XV  Service Certificate.xlsx",
+   "bytes": 10867,
+   "sha256": "30b599e949a445495e06aea4daf1436a10a3e8ffbf14c9fd8133fee5e932d722"
+  },
+  {
+   "path": "CLRA/Done Format/Andhra Pradesh/Form XVI  Muster Roll.xlsx",
+   "bytes": 11532,
+   "sha256": "7b1ba586c641947e1dd08033dd6436cee05f3d08c5e65b7c6129424103f47ed7"
+  },
+  {
+   "path": "CLRA/Done Format/Andhra Pradesh/Form XVII Wage register.xlsx",
+   "bytes": 11796,
+   "sha256": "ee17ccce9da727426a4693c653fd1dbd9928fa99e45f97ed72dc9e2b3e371f04"
+  },
+  {
+   "path": "CLRA/Done Format/Andhra Pradesh/Form XX  Register of deduction.xlsx",
+   "bytes": 11231,
+   "sha256": "75e63b335a88138e7b414cbe6dca7ca6ae9e6745978002957049a32f576a5901"
+  },
+  {
+   "path": "CLRA/Done Format/Andhra Pradesh/Form XXI  Register of Fines.xlsx",
+   "bytes": 11019,
+   "sha256": "ca85d7bb64e43960cdab13661c6780339a0fff48452606419f2551b33a29f682"
+  },
+  {
+   "path": "CLRA/Done Format/Andhra Pradesh/Form XXII  Register of Advances.xlsx",
+   "bytes": 11072,
+   "sha256": "67176986c59194e60e59cde80658b14ab291f94ba005bc09794147c405673e66"
+  },
+  {
+   "path": "CLRA/Done Format/Andhra Pradesh/Form XXIII  Overtime Register.xlsx",
+   "bytes": 10903,
+   "sha256": "4a1824b5e0b9b8d42aaad35c35a8f23c8a211832c228aff5f1a8bc5a267c3130"
+  },
+  {
+   "path": "CLRA/Done Format/Assam/FORM XIII Workmen Register.xlsx",
+   "bytes": 10585,
+   "sha256": "07062479767c43b798c348b2a1f7fe9ed6ba4457f814e4b0d531dd5e1b054d12"
+  },
+  {
+   "path": "CLRA/Done Format/Assam/FORM XIV Employment Cards.xlsx",
+   "bytes": 169048,
+   "sha256": "504117a57a4befe0579f75d12c81910ac42d481a8c693539c938ebe96a71f631"
+  },
+  {
+   "path": "CLRA/Done Format/Assam/FORM XIX Wage slip.xlsx",
+   "bytes": 10792,
+   "sha256": "b63c7a4fbedbc25a58140cdc032882a2f3eb11f3024c580cf2df6bc0e4f68dca"
+  },
+  {
+   "path": "CLRA/Done Format/Assam/FORM XV Service Certificate.xlsx",
+   "bytes": 10887,
+   "sha256": "1fe04f6bb4ac6bd8d71efabc4d0fffaaac597e62c08e51687e055da96a3a0834"
+  },
+  {
+   "path": "CLRA/Done Format/Assam/FORM XVI Muster Roll.xlsx",
+   "bytes": 10951,
+   "sha256": "644d2f44a146268e47694ba64606c1dda74a60dffd5c381db27ef7da20617aa9"
+  },
+  {
+   "path": "CLRA/Done Format/Assam/FORM XX Register of deduction for damage or loss#U00a0.xlsx",
+   "bytes": 11054,
+   "sha256": "7662465828d83936f59b3c9e2fd42652eebb868f158af5119f49f9120fb56aac"
+  },
+  {
+   "path": "CLRA/Done Format/Assam/FORM XXI Register of Fines.xlsx",
+   "bytes": 10879,
+   "sha256": "3a3e358f318385961579eafb3b898d4668aca548050dd92044dac4bdc03596c9"
+  },
+  {
+   "path": "CLRA/Done Format/Assam/FORM XXII Register of Advances.xlsx",
+   "bytes": 10777,
+   "sha256": "b148d17b96e7f8025ad69cddcd9bfa73d9e577e5888da3769b3716498ee645ee"
+  },
+  {
+   "path": "CLRA/Done Format/Assam/FORM XXIII Overtime Register.xlsx",
+   "bytes": 10726,
+   "sha256": "f947719d69e22572c06b39dcd7464abbe60a82be10479b908670371d19bae2c1"
+  },
+  {
+   "path": "CLRA/Done Format/Assam/Form 11 ACCIDENT BOOK.xlsx",
+   "bytes": 11368,
+   "sha256": "acf821ea39113ea9086501be11b36cc79313f1c0fe14f1c67010ecbc0927c5f7"
+  },
+  {
+   "path": "CLRA/Done Format/Assam/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11300,
+   "sha256": "8bc31907e31fe1d0e7a4b43348bc50b4aa94c7db89bc5405d22a572db29cf2bd"
+  },
+  {
+   "path": "CLRA/Done Format/Assam/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11300,
+   "sha256": "7a08ba5476ff0a010a943eed29af453af88faf60a795e23fb763fa09bc72cafb"
+  },
+  {
+   "path": "CLRA/Done Format/Assam/Form XVII Wage register.xlsx",
+   "bytes": 11578,
+   "sha256": "550664da6eb7d85eccace9c981d0c96c582a73a97dc36473bcc8aee7f8f92a73"
+  },
+  {
+   "path": "CLRA/Done Format/Bihar/Form 11 ACCIDENT BOOK.xlsx",
+   "bytes": 11368,
+   "sha256": "acf821ea39113ea9086501be11b36cc79313f1c0fe14f1c67010ecbc0927c5f7"
+  },
+  {
+   "path": "CLRA/Done Format/Bihar/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11300,
+   "sha256": "8bc31907e31fe1d0e7a4b43348bc50b4aa94c7db89bc5405d22a572db29cf2bd"
+  },
+  {
+   "path": "CLRA/Done Format/Bihar/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "CLRA/Done Format/Bihar/Form XIII Workmen Register.xlsx",
+   "bytes": 10723,
+   "sha256": "ffca059ee67610dc9e1edfdb8d7822aac503eecf437514fea46c6cd1e5c529df"
+  },
+  {
+   "path": "CLRA/Done Format/Bihar/Form XIV Employment Cards.xlsx",
+   "bytes": 10830,
+   "sha256": "122749399c420b8e1390abb7d2639ecd08b21889665983917d5d8aa5fff215ff"
+  },
+  {
+   "path": "CLRA/Done Format/Bihar/Form XIX Wage slip.xlsx",
+   "bytes": 11166,
+   "sha256": "302ab2374ef8c8a3da51c045e2e6e3db10f15933b3f73560200e8fd74d35dfb0"
+  },
+  {
+   "path": "CLRA/Done Format/Bihar/Form XV Service Certificate.xlsx",
+   "bytes": 10739,
+   "sha256": "9b0e63f9dfaf0bf30b03744cc71bb34ca1bcfeb06b27b3464f62a04479d7d469"
+  },
+  {
+   "path": "CLRA/Done Format/Bihar/Form XVI Muster Roll.xlsx",
+   "bytes": 11227,
+   "sha256": "f110a173c5977dce70b8191d691b6057366c6251e8b7f242220647158b270497"
+  },
+  {
+   "path": "CLRA/Done Format/Bihar/Form XVII  Wage  Register.xlsx",
+   "bytes": 11300,
+   "sha256": "12b3bc8e9547521ea0dfebb53a929e2659084fdfb260848b56c1c68f782934cf"
+  },
+  {
+   "path": "CLRA/Done Format/Bihar/Form XX Register of deduction for damage or loss#U00a0.xlsx",
+   "bytes": 11071,
+   "sha256": "c725164d6d886c987f2f061d780253863b93a3c6a9d1b9a837e43496423258b8"
+  },
+  {
+   "path": "CLRA/Done Format/Bihar/Form XXI Register of Fines.xlsx",
+   "bytes": 10808,
+   "sha256": "7373777d01861360084e97a79776e145bc16fbd7058c7346e26db2c6b5527826"
+  },
+  {
+   "path": "CLRA/Done Format/Bihar/Form XXII Register of Advances.xlsx",
+   "bytes": 10802,
+   "sha256": "a8805c89d4f4518b0d7ec98935cfa613443f2f91c4b260cbb2e0cc9ef079ec3d"
+  },
+  {
+   "path": "CLRA/Done Format/Bihar/Form XXIII Overtime Register.xlsx",
+   "bytes": 10749,
+   "sha256": "d6920c296672bb0401bfc994e07d7b699e1d4ae8519844a09216f17d7675956b"
+  },
+  {
+   "path": "CLRA/Done Format/Chhatisgarh/Form 11 ACCIDENT BOOK.xlsx",
+   "bytes": 11368,
+   "sha256": "acf821ea39113ea9086501be11b36cc79313f1c0fe14f1c67010ecbc0927c5f7"
+  },
+  {
+   "path": "CLRA/Done Format/Chhatisgarh/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11300,
+   "sha256": "8bc31907e31fe1d0e7a4b43348bc50b4aa94c7db89bc5405d22a572db29cf2bd"
+  },
+  {
+   "path": "CLRA/Done Format/Chhatisgarh/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11262,
+   "sha256": "c4cf28045626e0bc7baec1987f5c53884e1c139aff5771bde64aa0ce360fe8b5"
+  },
+  {
+   "path": "CLRA/Done Format/Chhatisgarh/Form XIII Workmen Register.xlsx",
+   "bytes": 10952,
+   "sha256": "a11fee3c32b259f22d479c2c54ef4e50939db3ddc4bceddf41b3fb0a06a12566"
+  },
+  {
+   "path": "CLRA/Done Format/Chhatisgarh/Form XIV Employment Cards.xlsx",
+   "bytes": 10556,
+   "sha256": "534c9650c286d9c1f7d1b1f2b441d5bdb4014822ad0f73bfbffff4a15420c468"
+  },
+  {
+   "path": "CLRA/Done Format/Chhatisgarh/Form XIX Wage slip.xlsx",
+   "bytes": 11442,
+   "sha256": "8695451f2add190045fd970bb54ebced727dcdc3aefc5bbe2599e8ac8fa3b358"
+  },
+  {
+   "path": "CLRA/Done Format/Chhatisgarh/Form XV Service Certificate.xlsx",
+   "bytes": 10926,
+   "sha256": "73146e8ac4236863748e44e602f41600c0ca500f917702929d1eac384f0d4e5d"
+  },
+  {
+   "path": "CLRA/Done Format/Chhatisgarh/Form XVI Muster Roll.xlsx",
+   "bytes": 11566,
+   "sha256": "141e3116f775ab987ee439f1f4e359c536372e1a349701f8d3d44b2ae94d131d"
+  },
+  {
+   "path": "CLRA/Done Format/Chhatisgarh/Form XVII Wage register.xlsx",
+   "bytes": 11956,
+   "sha256": "18e92dc0b26e9767c384f19aae596f691de00ce01a156fa1954a83000becaafb"
+  },
+  {
+   "path": "CLRA/Done Format/Chhatisgarh/Form XX Register of deduction for damage or loss#U00a0.xlsx",
+   "bytes": 11302,
+   "sha256": "4675463286af1806c488cb4d73b406368847d8ff4e78f6450b46b73b7ec4fa5e"
+  },
+  {
+   "path": "CLRA/Done Format/Chhatisgarh/Form XXI Register of Fines.xlsx",
+   "bytes": 10973,
+   "sha256": "205a3a42efe33a2578437f57cc3c79ba7dbef989af446e929eb1f3ed588b4663"
+  },
+  {
+   "path": "CLRA/Done Format/Chhatisgarh/Form XXII Register of Advances.xlsx",
+   "bytes": 11031,
+   "sha256": "e465ad71b5581c1c7b3743a5792a10cb2e92e7466fb35d7e862fcda1626ed8f7"
+  },
+  {
+   "path": "CLRA/Done Format/Chhatisgarh/Form XXIII Overtime Register.xlsx",
+   "bytes": 10871,
+   "sha256": "7b852ed76443403017c2cc20eaa1ab96891f933dcd130a593e79feac2677161f"
+  },
+  {
+   "path": "CLRA/Done Format/Goa/FORM IX   Workmen Register.xlsx",
+   "bytes": 10678,
+   "sha256": "00d18d6ac71d4714710ebb28d2a4087af00a4e5edde1e84eef09a2a9552e2ceb"
+  },
+  {
+   "path": "CLRA/Done Format/Goa/FORM X  Employment Cards.xlsx",
+   "bytes": 10533,
+   "sha256": "042bb71c6c8dd8f4678924478366c5211c05491f82813316cb10c846704758b6"
+  },
+  {
+   "path": "CLRA/Done Format/Goa/FORM XI  Service Certificate.xlsx",
+   "bytes": 10729,
+   "sha256": "91b9f2d0f52c3587b05f0f9b1432e58da5171c992b1a0904fd9836fa835f5772"
+  },
+  {
+   "path": "CLRA/Done Format/Goa/FORM XIII   Wage register.xlsx",
+   "bytes": 11794,
+   "sha256": "19a649cac3ca28ff34ab3113300ddf42676a3f9369f01b3e97bad5fc91423db3"
+  },
+  {
+   "path": "CLRA/Done Format/Goa/FORM XVI  Register of deduction.xlsx",
+   "bytes": 11046,
+   "sha256": "ef7adba67146dd32b4732cd31eff54b960a3996ba07dcc0eb30ae3480943a510"
+  },
+  {
+   "path": "CLRA/Done Format/Goa/FORM XVII  Register of Fines.xlsx",
+   "bytes": 10792,
+   "sha256": "baa3048483eb6596fbd3e5286d6fbb4075294c5bbbc9fdcd3c4c13a6700d5e20"
+  },
+  {
+   "path": "CLRA/Done Format/Goa/FORM XVIII   Register of Advances.xlsx",
+   "bytes": 10825,
+   "sha256": "e9a418995be063367a08a7ae386bf38e5fd48d5e7f7b57d20f3765663ba26154"
+  },
+  {
+   "path": "CLRA/Done Format/Goa/Form 11 ACCIDENT BOOK.xlsx",
+   "bytes": 11368,
+   "sha256": "acf821ea39113ea9086501be11b36cc79313f1c0fe14f1c67010ecbc0927c5f7"
+  },
+  {
+   "path": "CLRA/Done Format/Goa/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11300,
+   "sha256": "8bc31907e31fe1d0e7a4b43348bc50b4aa94c7db89bc5405d22a572db29cf2bd"
+  },
+  {
+   "path": "CLRA/Done Format/Goa/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11268,
+   "sha256": "2dac6e16911c913bb23d8b8760dd8447afaeca640bab96c050c7ff4b2336ccaa"
+  },
+  {
+   "path": "CLRA/Done Format/Goa/Form XII  Muster Roll.xlsx",
+   "bytes": 11023,
+   "sha256": "f2626f2004adbcb982e5c8735259f2706c21fe079e1bab4b9c1b0cf5d19d6a42"
+  },
+  {
+   "path": "CLRA/Done Format/Goa/Form XXIII  Overtime Register.xlsx",
+   "bytes": 10780,
+   "sha256": "a7e5216d6cd583e14c2a2b043c5a6534ac7f0eb96abaaa00b4f333f569b332c6"
+  },
+  {
+   "path": "CLRA/Done Format/Gujarat/FORM A  Register of Employees.xlsx",
+   "bytes": 12130,
+   "sha256": "b75c5b36ff4be7bb713b674b0dd34111193bed912beed3bd2b20c3e6bf701b80"
+  },
+  {
+   "path": "CLRA/Done Format/Gujarat/FORM B  Register of Wages.xlsx",
+   "bytes": 12114,
+   "sha256": "9062f39855b5f04a0a9709acbb39c5d4ad4159d512289e9ee530599f2b990817"
+  },
+  {
+   "path": "CLRA/Done Format/Gujarat/FORM C Register of deduction.xlsx",
+   "bytes": 11013,
+   "sha256": "8b449897c537fdce0f3418cb109f886ba84d2937f6f91f5243332c47e3db2f57"
+  },
+  {
+   "path": "CLRA/Done Format/Gujarat/FORM D  Attendance Muster Roll.xlsx",
+   "bytes": 11986,
+   "sha256": "164b427431285430e2319fd811255b2212690d70beefebf6f44e76947c240f72"
+  },
+  {
+   "path": "CLRA/Done Format/Gujarat/Form 11 ACCIDENT BOOK.xlsx",
+   "bytes": 11368,
+   "sha256": "acf821ea39113ea9086501be11b36cc79313f1c0fe14f1c67010ecbc0927c5f7"
+  },
+  {
+   "path": "CLRA/Done Format/Gujarat/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11300,
+   "sha256": "8bc31907e31fe1d0e7a4b43348bc50b4aa94c7db89bc5405d22a572db29cf2bd"
+  },
+  {
+   "path": "CLRA/Done Format/Gujarat/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11262,
+   "sha256": "797b31dc21ee91a81b870d8963ffe56da8d477f2dd3316bd6b6df7b7cee854a5"
+  },
+  {
+   "path": "CLRA/Done Format/Gujarat/Form XIV Employment Cards.xlsx",
+   "bytes": 10615,
+   "sha256": "7b5b59a91adb00dece48d9c8311c5b2c3dc2a22ab3a7158f37e008a03beda595"
+  },
+  {
+   "path": "CLRA/Done Format/Gujarat/Form XIX  Wage slip.xlsx",
+   "bytes": 11284,
+   "sha256": "386dcb651b24eb2895983b819fd6f533891fccc08fd5af6f9730f24cb984e568"
+  },
+  {
+   "path": "CLRA/Done Format/Gujarat/Form XV  Service Certificate.xlsx",
+   "bytes": 10988,
+   "sha256": "c6a53b3896bb7fed8305765a1c78c045cc8801ea81015b775972eb3a74ab84ed"
+  },
+  {
+   "path": "CLRA/Done Format/Haryana/Form 10  Employment Cards.xlsx",
+   "bytes": 10610,
+   "sha256": "39b5c041498bf182215a0b04f03552410cd17cf35b9d77178b22d97b607a9553"
+  },
+  {
+   "path": "CLRA/Done Format/Haryana/Form 11  Service Certificate.xlsx",
+   "bytes": 11038,
+   "sha256": "7c76e5bbc38e2fd44b80e1b1a875e816302eb03cb53a9a9f1cfcb941cf987965"
+  },
+  {
+   "path": "CLRA/Done Format/Haryana/Form 11 ACCIDENT BOOK.xlsx",
+   "bytes": 11368,
+   "sha256": "acf821ea39113ea9086501be11b36cc79313f1c0fe14f1c67010ecbc0927c5f7"
+  },
+  {
+   "path": "CLRA/Done Format/Haryana/Form 12  Muster Roll.xlsx",
+   "bytes": 11473,
+   "sha256": "f7946e6e202346edc376ba0495162139c490da7577d538e99e82fd7b70e44b47"
+  },
+  {
+   "path": "CLRA/Done Format/Haryana/Form 13  Wage Register.xlsx",
+   "bytes": 12299,
+   "sha256": "47b0a0d45175356e35f9d2e8166efa066d57f3c5b1e153e44b174275b50dfdd5"
+  },
+  {
+   "path": "CLRA/Done Format/Haryana/Form 15   Wage Slip.xlsx",
+   "bytes": 10983,
+   "sha256": "baabe82cb0f23f75016ee6f888029cafac08a07d87cbde19b6561e2d2c4d40f1"
+  },
+  {
+   "path": "CLRA/Done Format/Haryana/Form 16   Register of deduction.xlsx",
+   "bytes": 11177,
+   "sha256": "dbc158ac03a386c820194f3d20de2a93a29547160cb7a89ce2183f861570845a"
+  },
+  {
+   "path": "CLRA/Done Format/Haryana/Form 17  Register of Fines.xlsx",
+   "bytes": 10875,
+   "sha256": "2f1660d45bb0bf820cd2a11440e20adffd66d66a5fe1c832b7fc97be5b2a253c"
+  },
+  {
+   "path": "CLRA/Done Format/Haryana/Form 18   Register of Advances.xlsx",
+   "bytes": 10858,
+   "sha256": "1dc1b6214b4110d09eb7a743e4aac3aa8e3d1ec5ca68baf45b0f1a9093f6a1cd"
+  },
+  {
+   "path": "CLRA/Done Format/Haryana/Form 19  Overtime Register.xlsx",
+   "bytes": 10969,
+   "sha256": "cb2069b2aefed302c481909a0036a215759ee97920fb7249b3da2e22fa7d0c94"
+  },
+  {
+   "path": "CLRA/Done Format/Haryana/Form 9  Workmen Register.xlsx",
+   "bytes": 10735,
+   "sha256": "2a02b5f2a620263dad8d4c87e0cb2434a3de64e3785d703b49ef17480bd77260"
+  },
+  {
+   "path": "CLRA/Done Format/Haryana/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11300,
+   "sha256": "8bc31907e31fe1d0e7a4b43348bc50b4aa94c7db89bc5405d22a572db29cf2bd"
+  },
+  {
+   "path": "CLRA/Done Format/Haryana/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11269,
+   "sha256": "e1dcd520dce43cf7af4fae6322b4a0a77e2ee59d078ac41e98d1543421f5f348"
+  },
+  {
+   "path": "CLRA/Done Format/Himachal Pradesh/Form 11 ACCIDENT BOOK.xlsx",
+   "bytes": 11368,
+   "sha256": "acf821ea39113ea9086501be11b36cc79313f1c0fe14f1c67010ecbc0927c5f7"
+  },
+  {
+   "path": "CLRA/Done Format/Himachal Pradesh/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11327,
+   "sha256": "649f3d0b56116a190cc971a5b3560198be6eadde1dfb03c5f8762c0a507ae14a"
+  },
+  {
+   "path": "CLRA/Done Format/Himachal Pradesh/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11312,
+   "sha256": "8ff56349737bd78946e0fd2af75f732e8ce3a91699be3f78f81224b9ed36131b"
+  },
+  {
+   "path": "CLRA/Done Format/Himachal Pradesh/Form XIII   Workmen Register.xlsx",
+   "bytes": 10837,
+   "sha256": "9402e9198b715c051cb12d3dbacd32c8ae0661fba897164647bb5eaa69dd6a71"
+  },
+  {
+   "path": "CLRA/Done Format/Himachal Pradesh/Form XIV  Employment Cards.xlsx",
+   "bytes": 10677,
+   "sha256": "5f3f0a5660e9c7acb4441eff6b0993cc1684ace28157ca092a810d1c37091c52"
+  },
+  {
+   "path": "CLRA/Done Format/Himachal Pradesh/Form XIX  Wage slip.xlsx",
+   "bytes": 11321,
+   "sha256": "3f88e96e850552f921ec7c95ff8e5944dfc57eda593c09902996d8fd935c53e8"
+  },
+  {
+   "path": "CLRA/Done Format/Himachal Pradesh/Form XV  Service Certificate.xlsx",
+   "bytes": 10879,
+   "sha256": "1f578c41cff67ccb5896e73138ba1a8e7c8b2b7e57b94522c91608ed398d55fd"
+  },
+  {
+   "path": "CLRA/Done Format/Himachal Pradesh/Form XVI  Muster Roll.xlsx",
+   "bytes": 11490,
+   "sha256": "2c8b45d93ccb19b6421631df521d50e53ce984238d2c3397c60641418ea74e10"
+  },
+  {
+   "path": "CLRA/Done Format/Himachal Pradesh/Form XVII  Wage  Register.xlsx",
+   "bytes": 146747,
+   "sha256": "1d4534dc87d9147229ff942d43c11141430d14a742bcf241cd2f77edf182616f"
+  },
+  {
+   "path": "CLRA/Done Format/Himachal Pradesh/Form XX   Register of deduction.xlsx",
+   "bytes": 11239,
+   "sha256": "74e2a3367e1bcd6b6726f96ed904015f40ec92efe7b5413147d3da5fc0c51ddd"
+  },
+  {
+   "path": "CLRA/Done Format/Himachal Pradesh/Form XXI   Register of Fines.xlsx",
+   "bytes": 11010,
+   "sha256": "981e6aef60abe6b0a2f30cd2a736910c680f1fcccf27f781eb72911e42b4f750"
+  },
+  {
+   "path": "CLRA/Done Format/Himachal Pradesh/Form XXII  Register of Advances.xlsx",
+   "bytes": 10976,
+   "sha256": "1faef9fc257479286e65fd5c97200962bfe0deac94030f5a6525054f6cc4eaf9"
+  },
+  {
+   "path": "CLRA/Done Format/Himachal Pradesh/Form XXIII  Overtime Register.xlsx",
+   "bytes": 10857,
+   "sha256": "58e4ae60a42e88403924d2d67c6b65bda0c68702cdfd36a23c60a0cbb0e23dac"
+  },
+  {
+   "path": "CLRA/Done Format/Jharkhand/Form 11 ACCIDENT BOOK.xlsx",
+   "bytes": 11368,
+   "sha256": "acf821ea39113ea9086501be11b36cc79313f1c0fe14f1c67010ecbc0927c5f7"
+  },
+  {
+   "path": "CLRA/Done Format/Jharkhand/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11300,
+   "sha256": "8bc31907e31fe1d0e7a4b43348bc50b4aa94c7db89bc5405d22a572db29cf2bd"
+  },
+  {
+   "path": "CLRA/Done Format/Jharkhand/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11293,
+   "sha256": "f205c6f25fe50adba0b34b6f52492ceb603975a723be69c1285f627e63cfdb33"
+  },
+  {
+   "path": "CLRA/Done Format/Jharkhand/Form XIII  Workmen Register.xlsx",
+   "bytes": 10699,
+   "sha256": "e3ebcfb9352f91ba632177ef811feb15fcd196d6656f590f6ffadc1309d9e23b"
+  },
+  {
+   "path": "CLRA/Done Format/Jharkhand/Form XIV  Employment Cards.xlsx",
+   "bytes": 10632,
+   "sha256": "2b87b94faa1f618eac981bc27ce6de959f7019c604469318bb820d8d4c6ef5b3"
+  },
+  {
+   "path": "CLRA/Done Format/Jharkhand/Form XIX  Wage slip.xlsx",
+   "bytes": 11409,
+   "sha256": "03c74e4f94b0b8681e6a7cb645bc2c4ca1642e36f2d025a76a25ee22a7a1de82"
+  },
+  {
+   "path": "CLRA/Done Format/Jharkhand/Form XV  Service Certificate.xlsx",
+   "bytes": 10792,
+   "sha256": "6888ab71915daefac1960b8c162930ffa070500496e3d94f105ea6d3ea93afa3"
+  },
+  {
+   "path": "CLRA/Done Format/Jharkhand/Form XVI  Muster Roll.xlsx",
+   "bytes": 11439,
+   "sha256": "5de19f0b0f9deb334567abfd62279068a9171aa63d80a6c109a747319e6284c8"
+  },
+  {
+   "path": "CLRA/Done Format/Jharkhand/Form XVII Wage register.xlsx",
+   "bytes": 11617,
+   "sha256": "8ab93ba83f4f550111092464f68e99945f90baba534e4c96902975cf4118d86e"
+  },
+  {
+   "path": "CLRA/Done Format/Jharkhand/Form XX  Register of deduction.xlsx",
+   "bytes": 11182,
+   "sha256": "fcd36e02c0d769b070ece5fe3f19ea772ba4d315c2b7a4a27475a90ceb7cd45a"
+  },
+  {
+   "path": "CLRA/Done Format/Jharkhand/Form XXI  Register of Fines.xlsx",
+   "bytes": 10960,
+   "sha256": "0c2037df55abfcb4b5fac8f4dea1a50e8a6b0c1a8547c9c5030d21cacd07b739"
+  },
+  {
+   "path": "CLRA/Done Format/Jharkhand/Form XXII  Register of Advances.xlsx",
+   "bytes": 10928,
+   "sha256": "7ae8885c4328755cad04be72bed4f9c9377ac2d51493b16afddc41eed444b863"
+  },
+  {
+   "path": "CLRA/Done Format/Jharkhand/Form XXIII  Overtime Register.xlsx",
+   "bytes": 10825,
+   "sha256": "99d0e64fdaeb460322d4a181a0e6a2938e78a737b876919a53fb0bcb80913e39"
+  },
+  {
+   "path": "CLRA/Done Format/Karnataka/Form 11 ACCIDENT BOOK.xlsx",
+   "bytes": 11368,
+   "sha256": "acf821ea39113ea9086501be11b36cc79313f1c0fe14f1c67010ecbc0927c5f7"
+  },
+  {
+   "path": "CLRA/Done Format/Karnataka/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11300,
+   "sha256": "8bc31907e31fe1d0e7a4b43348bc50b4aa94c7db89bc5405d22a572db29cf2bd"
+  },
+  {
+   "path": "CLRA/Done Format/Karnataka/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11262,
+   "sha256": "d96336cd61ec004dfa9f4e07c890e4ecf643f1e366635087a889db673d57452c"
+  },
+  {
+   "path": "CLRA/Done Format/Karnataka/Form T_COMBINED MUSTER ROLL D n.xlsx",
+   "bytes": 13784,
+   "sha256": "08988a6c32fbf13e8461078cb608f84a720a3bffdd9ec35c8ac7e9218366166b"
+  },
+  {
+   "path": "CLRA/Done Format/Karnataka/Form T_REGISTER OF WAGES D.xlsx",
+   "bytes": 13557,
+   "sha256": "917eb0d5905fef2d6711b3f89a771f5bbf0581a7164df7310449cde772c0a72c"
+  },
+  {
+   "path": "CLRA/Done Format/Karnataka/Form XIII Workmen Register n.xlsx",
+   "bytes": 10847,
+   "sha256": "365d3c2dd779cfc4e3e422116bd232bae4f87a1e50264202f3cc5670f7a1d199"
+  },
+  {
+   "path": "CLRA/Done Format/Karnataka/Form XIV Employment Card.xlsx",
+   "bytes": 10639,
+   "sha256": "2764f0d57395363dd258b0fc07e1ceb694369718bf12dacb27d8edc74ecac7e0"
+  },
+  {
+   "path": "CLRA/Done Format/Karnataka/Form XV  Service Certificate.xlsx",
+   "bytes": 10896,
+   "sha256": "b1daa09c9a07e1f54528515b643ebead406ade2889d44a976752e43ee0ffa270"
+  },
+  {
+   "path": "CLRA/Done Format/Karnataka/Form XX Register of deduction for damage or loss#U00a0.xlsx",
+   "bytes": 10984,
+   "sha256": "6e413437160f8ff75cd82fbee2f91fd402931d2af470b5bcbbffff78ea45cd6f"
+  },
+  {
+   "path": "CLRA/Done Format/Karnataka/Form XXI Register of Fines.xlsx",
+   "bytes": 10827,
+   "sha256": "caab5a957b0591b712cba28b8d5e43ef5e9ca2e12069d8631135c7312c3460c9"
+  },
+  {
+   "path": "CLRA/Done Format/Karnataka/Form XXII Register of Advances.xlsx",
+   "bytes": 10845,
+   "sha256": "37e73fafe27a1b1b5c8339913bb74cfce1ae4607553c294a71329973d9171d8c"
+  },
+  {
+   "path": "CLRA/Done Format/Karnataka/Form XXIII Overtime Register.xlsx",
+   "bytes": 10811,
+   "sha256": "e6ed8ace9ad549d3c30e2fc44670da23627b5fc48358280303675016f0cd40b0"
+  },
+  {
+   "path": "CLRA/Done Format/Karnataka/List Of Employees.xlsx",
+   "bytes": 10462,
+   "sha256": "02f909096438cbb3d07e5bb1d8209239ca57b5225ca587f3a304308814da9e1f"
+  },
+  {
+   "path": "CLRA/Done Format/Karnataka/STATEMENT OF STATUTORY DEDUCTION AND REMITTANCES D.xlsx",
+   "bytes": 13535,
+   "sha256": "b9f89f77c3ee7ca990641dc6d60a8b669046f6157447c522ec0c66fd28302b13"
+  },
+  {
+   "path": "CLRA/Done Format/Kerala/Form 11 ACCIDENT BOOK.xlsx",
+   "bytes": 11368,
+   "sha256": "acf821ea39113ea9086501be11b36cc79313f1c0fe14f1c67010ecbc0927c5f7"
+  },
+  {
+   "path": "CLRA/Done Format/Kerala/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11300,
+   "sha256": "8bc31907e31fe1d0e7a4b43348bc50b4aa94c7db89bc5405d22a572db29cf2bd"
+  },
+  {
+   "path": "CLRA/Done Format/Kerala/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11298,
+   "sha256": "c2e16a8ccdc926382c8fba78fd514456f4d9513b66a22336b73e69dd20262540"
+  },
+  {
+   "path": "CLRA/Done Format/Kerala/Form XIII  Workmen Register.xlsx",
+   "bytes": 10758,
+   "sha256": "4366586eb4c6b2ba9fb322a8c0ee29332cdbca301e5b89abcb05acac6e9625a6"
+  },
+  {
+   "path": "CLRA/Done Format/Kerala/Form XIV  Employment Cards.xlsx",
+   "bytes": 10508,
+   "sha256": "5c5049a22afda02a016262fbf9fb740c59f83f3f4c419477d8046e7c641ba8e7"
+  },
+  {
+   "path": "CLRA/Done Format/Kerala/Form XIX  Wage Slip.xlsx",
+   "bytes": 11218,
+   "sha256": "35fb82848188b616c81e9bd52a008f0b50c12f69535301b524343fd82b8bbb3c"
+  },
+  {
+   "path": "CLRA/Done Format/Kerala/Form XV  Service Certificate.xlsx",
+   "bytes": 10868,
+   "sha256": "f49219bc129a640e2fbce46b67085363a81ceebfeda91d862a58fb83091e4c46"
+  },
+  {
+   "path": "CLRA/Done Format/Kerala/Form XVI   Muster Roll.xlsx",
+   "bytes": 11194,
+   "sha256": "7dee82477616bc5b34a332d6feb5093f63737c3b0d755b6dff79b7652372b903"
+  },
+  {
+   "path": "CLRA/Done Format/Kerala/Form XVII  Wage  Register.xlsx",
+   "bytes": 147762,
+   "sha256": "173ce6ac8da6f662cb63e3f1712a96bb87365dbff486c3741fefa5b4399f7d3f"
+  },
+  {
+   "path": "CLRA/Done Format/Kerala/Form XX  Register of deduction.xlsx",
+   "bytes": 11101,
+   "sha256": "7e66afdc679417305d3f45310da8920cba4b1f84fd1cdbbd4b4e2c276c63e85a"
+  },
+  {
+   "path": "CLRA/Done Format/Kerala/Form XXI  Register of Fines.xlsx",
+   "bytes": 10877,
+   "sha256": "24ecce4fb361eec55228cb7eb46abf0f25eb77cfa08add747b90612b7734d698"
+  },
+  {
+   "path": "CLRA/Done Format/Kerala/Form XXII  Register of Advances.xlsx",
+   "bytes": 10796,
+   "sha256": "a8253f8be9ff1fcbb2e5dfa96a243eb2e2b682b8d2a4af63ae53c0c829fbe6d0"
+  },
+  {
+   "path": "CLRA/Done Format/Kerala/Form XXIII  Overtime Register.xlsx",
+   "bytes": 10790,
+   "sha256": "afa88e4da3aed0807786837582b00f12ea0d79db2304bbe793e21fb2a4c06425"
+  },
+  {
+   "path": "CLRA/Done Format/Madhya Pradesh/Form 11 ACCIDENT BOOK.xlsx",
+   "bytes": 11368,
+   "sha256": "acf821ea39113ea9086501be11b36cc79313f1c0fe14f1c67010ecbc0927c5f7"
+  },
+  {
+   "path": "CLRA/Done Format/Madhya Pradesh/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11300,
+   "sha256": "8bc31907e31fe1d0e7a4b43348bc50b4aa94c7db89bc5405d22a572db29cf2bd"
+  },
+  {
+   "path": "CLRA/Done Format/Madhya Pradesh/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "CLRA/Done Format/Madhya Pradesh/Form XIII  Workmen Register.xlsx",
+   "bytes": 10774,
+   "sha256": "1a61fd370f656c4720e3136b6d5183ed671f76c3460b7164f706a42bbc3b9f75"
+  },
+  {
+   "path": "CLRA/Done Format/Madhya Pradesh/Form XIV  Employment Cards.xlsx",
+   "bytes": 10568,
+   "sha256": "a5a0e13bf7d1c1c28370ce3e90c40a7f7fb9d272a8ba876eed15738053b34fcd"
+  },
+  {
+   "path": "CLRA/Done Format/Madhya Pradesh/Form XIX  Wage Slip.xlsx",
+   "bytes": 11248,
+   "sha256": "e6cc4b34b1adbabba3b6fff3c372f76e5ab2c4a8c319767d5b83b8bd0aaddb16"
+  },
+  {
+   "path": "CLRA/Done Format/Madhya Pradesh/Form XV  Service Certificate.xlsx",
+   "bytes": 10886,
+   "sha256": "997184337084f6d7d2842266ad5702997a6bfa72a6b8ef240982a5eeb673cc4e"
+  },
+  {
+   "path": "CLRA/Done Format/Madhya Pradesh/Form XVI   Muster Roll.xlsx",
+   "bytes": 11170,
+   "sha256": "98c3813449711c6bdfa6a934c1e708151dbdb754710e2b5fa5b36899638ac12f"
+  },
+  {
+   "path": "CLRA/Done Format/Madhya Pradesh/Form XVII  Wage  Register.xlsx",
+   "bytes": 11467,
+   "sha256": "f034e87eb4c460785cad4bb2934ecc4bca3643e1c8c274178036b3a276b73070"
+  },
+  {
+   "path": "CLRA/Done Format/Madhya Pradesh/Form XX  Register of deduction.xlsx",
+   "bytes": 11126,
+   "sha256": "96f24a0d6d4543eba5773f0a6b95e9e7d719850a573a201dda2268ae9c088079"
+  },
+  {
+   "path": "CLRA/Done Format/Madhya Pradesh/Form XXI  Register of Fines.xlsx",
+   "bytes": 10889,
+   "sha256": "38c3ed99e850f8673785d22e3d8abba47c2b6b53c7ecac4cce4126fe212dcfb9"
+  },
+  {
+   "path": "CLRA/Done Format/Madhya Pradesh/Form XXII  Register of Advances.xlsx",
+   "bytes": 10812,
+   "sha256": "4575383c64010a924a82cbf7cc8d99a4c3e94c4ebd5f0851b9f25ffa72b1f4db"
+  },
+  {
+   "path": "CLRA/Done Format/Madhya Pradesh/Form XXIII  Overtime Register.xlsx",
+   "bytes": 10820,
+   "sha256": "d82d69e074e16f6e2e0fa31d0c2945b965d20c08b87862bb6bbbb136de1b631e"
+  },
+  {
+   "path": "CLRA/Done Format/Maharashtra/Form 10 Maternity Benefit Register.xlsx",
+   "bytes": 11545,
+   "sha256": "337da558866df68c23dda8d5cda4e5926a6716a0a525a15272ff6455b9df72b5"
+  },
+  {
+   "path": "CLRA/Done Format/Maharashtra/Form 11 ACCIDENT BOOK.xlsx",
+   "bytes": 11368,
+   "sha256": "acf821ea39113ea9086501be11b36cc79313f1c0fe14f1c67010ecbc0927c5f7"
+  },
+  {
+   "path": "CLRA/Done Format/Maharashtra/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "CLRA/Done Format/Maharashtra/Form X - Identity Card Done.docx",
+   "bytes": 14774,
+   "sha256": "70df73bb3bdf5a1a41406ef7996387813b2811d5bcb4f5c190ff7e9ccfd32f88"
+  },
+  {
+   "path": "CLRA/Done Format/Maharashtra/Form XIII - Register of Workmen.xlsx",
+   "bytes": 10728,
+   "sha256": "acba5f361e56a1a7b74e83018027ae1c7df4f5d655d27274a6141e752deba50f"
+  },
+  {
+   "path": "CLRA/Done Format/Maharashtra/Form XIX - Wage slip.docx",
+   "bytes": 15524,
+   "sha256": "95fef21b9929876ee92c1834b366a76d928c7e820b58a168b3cd286d8f77e58c"
+  },
+  {
+   "path": "CLRA/Done Format/Maharashtra/Form XX - Register of Deductions Done.xlsx",
+   "bytes": 61085,
+   "sha256": "f7794222ebc13e76c0c949de517fe880569a7801c960dad003a55fb38f17b5ce"
+  },
+  {
+   "path": "CLRA/Done Format/Maharashtra/Form XXI - Register of Fines.xlsx",
+   "bytes": 10904,
+   "sha256": "10089167b1da27c4020f32644848a11943e850e8034f0d255496cf804d4d3884"
+  },
+  {
+   "path": "CLRA/Done Format/Maharashtra/Form XXII - Register of Advances.xlsx",
+   "bytes": 10976,
+   "sha256": "8beb9ee0f71bda880dfaced210c97ed7164c38b23e51629af07f5028491885d7"
+  },
+  {
+   "path": "CLRA/Done Format/Maharashtra/Form XXIII-Register of Overtime.xlsx",
+   "bytes": 11025,
+   "sha256": "0a2cfd5b6910c43e65e4bba071fb6ceee9e81c1a3eced64bdfcf073ec976d35c"
+  },
+  {
+   "path": "CLRA/Done Format/Maharashtra/Part I - Muster-roll cum register of wages Done.xlsx",
+   "bytes": 11943,
+   "sha256": "27df2ff832ecf384977979fbf33f3e337b8e5b56a41fe4d709d2e9381e14bef2"
+  },
+  {
+   "path": "CLRA/Done Format/Maharashtra/Part II - Muster-roll cum register of wages Done.xlsx",
+   "bytes": 12632,
+   "sha256": "84b3f9d1414d7e8ef25d660694efb50dd2ba75e6e5b968d637a5c986a354df4f"
+  },
+  {
+   "path": "CLRA/Done Format/New Delhi/Form 11 ACCIDENT BOOK.xlsx",
+   "bytes": 11368,
+   "sha256": "acf821ea39113ea9086501be11b36cc79313f1c0fe14f1c67010ecbc0927c5f7"
+  },
+  {
+   "path": "CLRA/Done Format/New Delhi/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11300,
+   "sha256": "8bc31907e31fe1d0e7a4b43348bc50b4aa94c7db89bc5405d22a572db29cf2bd"
+  },
+  {
+   "path": "CLRA/Done Format/New Delhi/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11256,
+   "sha256": "830b82374fa936b380d447c720ce9ddf5469ef84b2538914aae3878cd817930a"
+  },
+  {
+   "path": "CLRA/Done Format/New Delhi/Form XIII  Workmen Register.xlsx",
+   "bytes": 10753,
+   "sha256": "dbcf2997cb1c4306df6cd433789e6a744dac614852852dd0b1b459cb5139adbb"
+  },
+  {
+   "path": "CLRA/Done Format/New Delhi/Form XIV  Employment Card.xlsx",
+   "bytes": 10501,
+   "sha256": "2bde707d95c61bb9a87f66c79790b9351f357234dc351ae3979118234eb4d5ed"
+  },
+  {
+   "path": "CLRA/Done Format/New Delhi/Form XIX Wage Slip.xlsx",
+   "bytes": 11230,
+   "sha256": "10350da2f6d78741eb2f107a55c5e8f47b0cfa2489ed0ec16d6c1de335a78e68"
+  },
+  {
+   "path": "CLRA/Done Format/New Delhi/Form XV  Service Certificate.xlsx",
+   "bytes": 10862,
+   "sha256": "1ae764a1574b0935eaabbbd609aabf134b8a1bc2ce0a190685450d8889df4c43"
+  },
+  {
+   "path": "CLRA/Done Format/New Delhi/Form XVI   Muster Roll.xlsx",
+   "bytes": 11159,
+   "sha256": "71edc373467279a52d6b3e97e4cdc8efeed98fa6bf72c293cc5db20edd60dd45"
+  },
+  {
+   "path": "CLRA/Done Format/New Delhi/Form XVII Register of Wages.xlsx",
+   "bytes": 147711,
+   "sha256": "111693364b562afd647e936884ad2a7f1552ef92d480a8ea99a3b4f7e3609677"
+  },
+  {
+   "path": "CLRA/Done Format/New Delhi/Form XX  Register of deduction.xlsx",
+   "bytes": 11117,
+   "sha256": "c9d7a902e53a794820402a6493d1c6c7592787278f0eec4337687e8c6c6298b6"
+  },
+  {
+   "path": "CLRA/Done Format/New Delhi/Form XXI  Register of Fines.xlsx",
+   "bytes": 10878,
+   "sha256": "248d94d1caa5962bbcd8083f53cbc5b8cfb6beb411b31637afa5d37b4ef75ff8"
+  },
+  {
+   "path": "CLRA/Done Format/New Delhi/Form XXII  Register of Advances.xlsx",
+   "bytes": 10987,
+   "sha256": "18c4df08652fefcc1c69e6920bb8cdb9549ca7ad448752b936fcde9199bf2689"
+  },
+  {
+   "path": "CLRA/Done Format/New Delhi/Form XXIII  Overtime Register.xlsx",
+   "bytes": 10780,
+   "sha256": "f8f232a14f40838ccad9a2e8237f8213ec374df17790dbb0ddbc469ccc59a733"
+  },
+  {
+   "path": "CLRA/Done Format/Orissa/FORM XVI Register of deduction for damage or loss#U00a0.xlsx",
+   "bytes": 11217,
+   "sha256": "bcee162b68718b46193b0b56709cc3e5dd7bcde3da2c34a8b24f39e72ea9c470"
+  },
+  {
+   "path": "CLRA/Done Format/Orissa/FORM XVII Register of Fines.xlsx",
+   "bytes": 10995,
+   "sha256": "c3fb59151cf5cf938eb42202eb150cf91bf1b84f4c75e8fc2ca598e1a821ec8d"
+  },
+  {
+   "path": "CLRA/Done Format/Orissa/FORM XVIII Register of Advances.xlsx",
+   "bytes": 10949,
+   "sha256": "fd07f2d9efb7edd226917fe78c553e113dbf42e7495fbff03d3b98afe7717444"
+  },
+  {
+   "path": "CLRA/Done Format/Orissa/Form 11 ACCIDENT BOOK.xlsx",
+   "bytes": 11368,
+   "sha256": "acf821ea39113ea9086501be11b36cc79313f1c0fe14f1c67010ecbc0927c5f7"
+  },
+  {
+   "path": "CLRA/Done Format/Orissa/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11300,
+   "sha256": "8bc31907e31fe1d0e7a4b43348bc50b4aa94c7db89bc5405d22a572db29cf2bd"
+  },
+  {
+   "path": "CLRA/Done Format/Orissa/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "CLRA/Done Format/Orissa/Form IX Workmen Register.xlsx",
+   "bytes": 10735,
+   "sha256": "c3c7843b301d04ced7af79d6bd3cd499e7b8f96abfd8072d9204cb4ad2453d50"
+  },
+  {
+   "path": "CLRA/Done Format/Orissa/Form X Employment Cards.xlsx",
+   "bytes": 10477,
+   "sha256": "6a636c8db2cc3b71072f9dd4b6e4e5a4b22cc2d5294ba0164a1e105cc8449727"
+  },
+  {
+   "path": "CLRA/Done Format/Orissa/Form XI Service Certificate.xlsx",
+   "bytes": 11026,
+   "sha256": "dd3dcc5947182aafdc43766f09a2f583b15e447f243dcf30e58f2f2bbaa95d54"
+  },
+  {
+   "path": "CLRA/Done Format/Orissa/Form XII Muster Roll.xlsx",
+   "bytes": 11667,
+   "sha256": "7e407468094ef1f2d8d8a111d614c2c2afad89de9d8ceba43168bfbb9431ffbf"
+  },
+  {
+   "path": "CLRA/Done Format/Orissa/Form XII Wage register.xlsx",
+   "bytes": 11510,
+   "sha256": "942655f41c18023c0004dff65645d5b5488df7062b48323c08c36f3d1e6da5c8"
+  },
+  {
+   "path": "CLRA/Done Format/Orissa/Form XIX Overtime Register.xlsx",
+   "bytes": 11024,
+   "sha256": "af996ea56ed8e60c23c42e800f87175378dac69ba376f26bc53ba1c73bc0f1e0"
+  },
+  {
+   "path": "CLRA/Done Format/Orissa/Form XV Wage slip.xlsx",
+   "bytes": 10984,
+   "sha256": "044f55befd0bd36fcaaa39f5c9d1f8eee17f40ebd087cf3dcb99603b087daf23"
+  },
+  {
+   "path": "CLRA/Done Format/Punjab/Form 11 ACCIDENT BOOK.xlsx",
+   "bytes": 11368,
+   "sha256": "acf821ea39113ea9086501be11b36cc79313f1c0fe14f1c67010ecbc0927c5f7"
+  },
+  {
+   "path": "CLRA/Done Format/Punjab/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11300,
+   "sha256": "8bc31907e31fe1d0e7a4b43348bc50b4aa94c7db89bc5405d22a572db29cf2bd"
+  },
+  {
+   "path": "CLRA/Done Format/Punjab/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "CLRA/Done Format/Punjab/Form XIII Workmen Register.xlsx",
+   "bytes": 10769,
+   "sha256": "d3a160a517df12b984be7aec11ede9c0a8013b06869b60699f6989016738cae9"
+  },
+  {
+   "path": "CLRA/Done Format/Punjab/Form XIV Employment Cards.xlsx",
+   "bytes": 10511,
+   "sha256": "10cfcc7e6b0cd9b91d62b94d3d6a60e104fe4c6d17e3be7717b6e0b5c9678444"
+  },
+  {
+   "path": "CLRA/Done Format/Punjab/Form XIX Wage slip.xlsx",
+   "bytes": 11229,
+   "sha256": "2995dd6ef044946b174d67859f2df6522c3e22f055abc030a13d5cb08bc02ea2"
+  },
+  {
+   "path": "CLRA/Done Format/Punjab/Form XV Service Certificate.xlsx",
+   "bytes": 10881,
+   "sha256": "ee772652c2b8f5260d48be75cd7bbccbec3b6d28ab8708d4a297327aa03f53c1"
+  },
+  {
+   "path": "CLRA/Done Format/Punjab/Form XVI Muster Roll.xlsx",
+   "bytes": 11164,
+   "sha256": "e5904677baaab78823facfda3942b024162ff73e9e4ff5fcb0090a1a82226af0"
+  },
+  {
+   "path": "CLRA/Done Format/Punjab/Form XVII  Wage  Register.xlsx",
+   "bytes": 11448,
+   "sha256": "dbffe81ab9684522bdd7d51cc0c3fbf44962ae4f26ee647881ba72d30b72dcd5"
+  },
+  {
+   "path": "CLRA/Done Format/Punjab/Form XX  Register of deduction.xlsx",
+   "bytes": 11102,
+   "sha256": "d9bc3e1cbfee648264e8544171edbe5319ffdc9c4399ea865fc4eae15d6c3f81"
+  },
+  {
+   "path": "CLRA/Done Format/Punjab/Form XXI  Register of Fines.xlsx",
+   "bytes": 10883,
+   "sha256": "a775b1b40c84bbe80b91b2d0b059405838547f48d9d637a72c9c0653dd80246c"
+  },
+  {
+   "path": "CLRA/Done Format/Punjab/Form XXII  Register of Advances.xlsx",
+   "bytes": 10799,
+   "sha256": "a90f30a1502464eda19761046d3ef8fdbef287bdc1a3bec6d96e1c691c8e1b26"
+  },
+  {
+   "path": "CLRA/Done Format/Punjab/Form XXIII  Overtime Register.xlsx",
+   "bytes": 10796,
+   "sha256": "88d43f93b4f56c39708d4e50fc98dc991c669332158611ca5d574d09a5c77eca"
+  },
+  {
+   "path": "CLRA/Done Format/Rajasthan/Form  XIX Overtime Register.xlsx",
+   "bytes": 10884,
+   "sha256": "3abe101eddbdaec637286b030c47510806e434c8a1d0d6c5ab468769b75ad80d"
+  },
+  {
+   "path": "CLRA/Done Format/Rajasthan/Form 11 ACCIDENT BOOK.xlsx",
+   "bytes": 11368,
+   "sha256": "acf821ea39113ea9086501be11b36cc79313f1c0fe14f1c67010ecbc0927c5f7"
+  },
+  {
+   "path": "CLRA/Done Format/Rajasthan/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11300,
+   "sha256": "8bc31907e31fe1d0e7a4b43348bc50b4aa94c7db89bc5405d22a572db29cf2bd"
+  },
+  {
+   "path": "CLRA/Done Format/Rajasthan/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "CLRA/Done Format/Rajasthan/Form IX Workmen Register.xlsx",
+   "bytes": 10772,
+   "sha256": "ec3dcc94ddae228e89b535f7340b7c3efe94bf63846c1c26672ec8c962b44deb"
+  },
+  {
+   "path": "CLRA/Done Format/Rajasthan/Form X Employment Cards.xlsx",
+   "bytes": 10803,
+   "sha256": "6e97565f1df6bdbbf18f81f801055fa48561fcb7b4f8b5a5ea26c251c12e4ad9"
+  },
+  {
+   "path": "CLRA/Done Format/Rajasthan/Form XI Service Certificate.xlsx",
+   "bytes": 10879,
+   "sha256": "dc1d992564ac194ce0261134d613920bc00fea9a8a812aa92f191eae70913935"
+  },
+  {
+   "path": "CLRA/Done Format/Rajasthan/Form XII  Wage  Register.xlsx",
+   "bytes": 11477,
+   "sha256": "d1f0233313aa8005a67469f55ddcc1f2b190b372682560fc24ee876aac9a837b"
+  },
+  {
+   "path": "CLRA/Done Format/Rajasthan/Form XII Muster Roll.xlsx",
+   "bytes": 11155,
+   "sha256": "c3870b5d35dddc4e57df6bbb8abe663cf0718726ee63c052ba64326f39b3f39c"
+  },
+  {
+   "path": "CLRA/Done Format/Rajasthan/Form XV Wage slip.xlsx",
+   "bytes": 11047,
+   "sha256": "d3e939fdd328a262ef33f95e4f16823d6e6e474701d8a8457e83fd05ce4693b4"
+  },
+  {
+   "path": "CLRA/Done Format/Rajasthan/Form XVI Register of deduction for damage or loss#U00a0.xlsx",
+   "bytes": 11250,
+   "sha256": "fe8524a4f3695bad502abea8fb38221e31add8cd8dd42a7538d7efc3108a5c9d"
+  },
+  {
+   "path": "CLRA/Done Format/Rajasthan/Form XVII Register of Fines.xlsx",
+   "bytes": 10973,
+   "sha256": "b568f1eaa90a96fb06d5cba2f36497d145ebc526e03fb2cd7fd6fb8222eb45cf"
+  },
+  {
+   "path": "CLRA/Done Format/Rajasthan/Form XVIII Register of Advances.xlsx",
+   "bytes": 10907,
+   "sha256": "5ec88d25568c8296a1d1197d1ab0fc991484e7bc68d21ce296d6925ff41b78dd"
+  },
+  {
+   "path": "CLRA/Done Format/Tamil Nadu/Tamil Nadu/FORM No. XXVI Register of Employment of Contract Labour.xlsx",
+   "bytes": 10485,
+   "sha256": "25733d34f2f325f50e0021ac7eb44a453c0f16649aba61dc6953dd6b9f2c693e"
+  },
+  {
+   "path": "CLRA/Done Format/Tamil Nadu/Tamil Nadu/FORM No. XXVIII Wage Slip.docx",
+   "bytes": 19381,
+   "sha256": "4fea8a076da36d1742d30229de7980587c9b996dfb5a33cb919f52c653f90ebc"
+  },
+  {
+   "path": "CLRA/Done Format/Tamil Nadu/Tamil Nadu/Form 11 ACCIDENT BOOK.xlsx",
+   "bytes": 11368,
+   "sha256": "acf821ea39113ea9086501be11b36cc79313f1c0fe14f1c67010ecbc0927c5f7"
+  },
+  {
+   "path": "CLRA/Done Format/Tamil Nadu/Tamil Nadu/Form 15 Leave With Wage.docx",
+   "bytes": 45803,
+   "sha256": "7aefb9a3589fb4fe7edfdf8b27ea6ff4bef2cac17501c25cf73758799ae084fd"
+  },
+  {
+   "path": "CLRA/Done Format/Tamil Nadu/Tamil Nadu/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11744,
+   "sha256": "35af2197b8fdd676ce8e7ee7f0cc3dc7961492bb027597f05dadd6e71995756a"
+  },
+  {
+   "path": "CLRA/Done Format/Tamil Nadu/Tamil Nadu/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "CLRA/Done Format/Tamil Nadu/Tamil Nadu/Form XIII Workmen Register.xlsx",
+   "bytes": 11399,
+   "sha256": "feea06f83f6e8eb71f23fa2e1c36b13b70d73a227413effc82cd63ad25646860"
+  },
+  {
+   "path": "CLRA/Done Format/Tamil Nadu/Tamil Nadu/Form XIV Emp Cards.docx",
+   "bytes": 14938,
+   "sha256": "a4205830ad3a68e1372af2f570168f73714fbd74f1af35279d34c36e8ff08504"
+  },
+  {
+   "path": "CLRA/Done Format/Tamil Nadu/Tamil Nadu/Form XV  Service Certificate.docx",
+   "bytes": 15064,
+   "sha256": "752a455a398e498733b95ea36dafe780d1d90f588d96dcc13352ba1d1262d7aa"
+  },
+  {
+   "path": "CLRA/Done Format/Tamil Nadu/Tamil Nadu/Form XVI Muster Roll.xlsx",
+   "bytes": 33704,
+   "sha256": "a3cb4481af46734176fa77992f69b297ceff49afb47011e8654a50c098eb4277"
+  },
+  {
+   "path": "CLRA/Done Format/Tamil Nadu/Tamil Nadu/Form XXI  Register of Fines.xlsx",
+   "bytes": 11066,
+   "sha256": "4066cef8d05450024d61a5df7aee709e9960298e022d19ff68b963c4f37f8482"
+  },
+  {
+   "path": "CLRA/Done Format/Tamil Nadu/Tamil Nadu/Form XXIII Overtime Register.xlsx",
+   "bytes": 10916,
+   "sha256": "f23e600cb73a140a878259c802068b10f63cd4371ee2f69adfd129e79af11898"
+  },
+  {
+   "path": "CLRA/Done Format/Tamil Nadu/Tamil Nadu/Form XXVII Register of Wages.xlsx",
+   "bytes": 11139,
+   "sha256": "14ffe3fe3b1bf1732a30c5da10a47b7fbc0dcd754f72887ba6d6c3f9f255fd69"
+  },
+  {
+   "path": "CLRA/Done Format/Tamil Nadu/Tamil Nadu/REGISTER OF ADVANCES, DEDUCTIONS FOR DAMAGE OR LOSS AND FINES channai format.xlsx",
+   "bytes": 10894,
+   "sha256": "f7dfaf9120f3ff503c2939196b1929d17adf2ddab68706167c21e9829972cba0"
+  },
+  {
+   "path": "CLRA/Done Format/Telangana/Form 11 ACCIDENT BOOK.xlsx",
+   "bytes": 11368,
+   "sha256": "acf821ea39113ea9086501be11b36cc79313f1c0fe14f1c67010ecbc0927c5f7"
+  },
+  {
+   "path": "CLRA/Done Format/Telangana/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11300,
+   "sha256": "8bc31907e31fe1d0e7a4b43348bc50b4aa94c7db89bc5405d22a572db29cf2bd"
+  },
+  {
+   "path": "CLRA/Done Format/Telangana/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11303,
+   "sha256": "2c000272c67e011eb063b8540b69bc632efd661a3b9ad3ace8f15d22560dea90"
+  },
+  {
+   "path": "CLRA/Done Format/Telangana/Form XIII  Workmen Register n.xlsx",
+   "bytes": 10763,
+   "sha256": "2732545bb7bb997c3fd4172bd0a7e459858264c73651bac0b92b4a6d1988f0c5"
+  },
+  {
+   "path": "CLRA/Done Format/Telangana/Form XIV  Employment Cards.xlsx",
+   "bytes": 10490,
+   "sha256": "7ddcce3151c8a9df6bd0057b46ff194b57d7cffd77a695ef2a55628c86b8fd0d"
+  },
+  {
+   "path": "CLRA/Done Format/Telangana/Form XIX  Wage Slip n.xlsx",
+   "bytes": 11222,
+   "sha256": "42b3d80d42f1661764a7e974aa01aec49b90ee5422356e629c08c7ea3993b501"
+  },
+  {
+   "path": "CLRA/Done Format/Telangana/Form XV  Service Certificate n.xlsx",
+   "bytes": 10885,
+   "sha256": "0222bc02f8559f921c9378dfd1fad30b02157c301e69baf662a68df1f7cd7254"
+  },
+  {
+   "path": "CLRA/Done Format/Telangana/Form XVI   Muster Roll.xlsx",
+   "bytes": 11160,
+   "sha256": "c80f6ba4c778e1ffb0ef1f91a0eef4c5be248ff5c6935ab5f119ae8a3e8cf28b"
+  },
+  {
+   "path": "CLRA/Done Format/Telangana/Form XVII  Wage  Register.xlsx",
+   "bytes": 11491,
+   "sha256": "0dd5f856cee1f7f2c32697c791eb0f99a31a2a9f574c686e66f839c313d8b1b9"
+  },
+  {
+   "path": "CLRA/Done Format/Telangana/Form XX  Register of deduction.xlsx",
+   "bytes": 11132,
+   "sha256": "a6da53ba5a0ef9c9bd9b4fedf36a4a7afe484bcd4bbeef2b0f9098745bfeed23"
+  },
+  {
+   "path": "CLRA/Done Format/Telangana/Form XXI  Register of Fines k.xlsx",
+   "bytes": 10871,
+   "sha256": "db987ea91f2b2240a5c27900ce1753ff815355cc60ed0b9e3eb2c2c77c236d54"
+  },
+  {
+   "path": "CLRA/Done Format/Telangana/Form XXII  Register of Advances.xlsx",
+   "bytes": 10796,
+   "sha256": "f6108cf24f48a8f2a3dcb5ac4434fe3ac902b44673852f66c4c3758fc09647f8"
+  },
+  {
+   "path": "CLRA/Done Format/Telangana/Form XXIII  Overtime Register.xlsx",
+   "bytes": 10793,
+   "sha256": "6309b7e37c54d8e321ead090af320befbbd7b3332d2fc7ca336102839542d818"
+  },
+  {
+   "path": "CLRA/Done Format/Uttar Pradesh/Form 11 ACCIDENT BOOK.xlsx",
+   "bytes": 11368,
+   "sha256": "acf821ea39113ea9086501be11b36cc79313f1c0fe14f1c67010ecbc0927c5f7"
+  },
+  {
+   "path": "CLRA/Done Format/Uttar Pradesh/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11300,
+   "sha256": "8bc31907e31fe1d0e7a4b43348bc50b4aa94c7db89bc5405d22a572db29cf2bd"
+  },
+  {
+   "path": "CLRA/Done Format/Uttar Pradesh/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11303,
+   "sha256": "5a041d9b780a28b12cfab71dfa39eb1f71fc65f97bb67c4006c8d23dd83932dd"
+  },
+  {
+   "path": "CLRA/Done Format/Uttar Pradesh/Form XIII Workmen Register.xlsx",
+   "bytes": 10862,
+   "sha256": "e2b5ae173c8fe71af611fe57f56f3c4b4472217af60fd0a5a106de1788682bdd"
+  },
+  {
+   "path": "CLRA/Done Format/Uttar Pradesh/Form XIV Employment Cards.xlsx",
+   "bytes": 10704,
+   "sha256": "a0d17503122167fbb8bdad81a1f45f56f50d51263acb4f3a0ab5d64c254b6b8e"
+  },
+  {
+   "path": "CLRA/Done Format/Uttar Pradesh/Form XIX Wage Slip.xlsx",
+   "bytes": 11122,
+   "sha256": "1a3685f7f849160063d963510036e01e9052a05744eef9db30bb2fe5a101ede4"
+  },
+  {
+   "path": "CLRA/Done Format/Uttar Pradesh/Form XV Service Certificate.xlsx",
+   "bytes": 10882,
+   "sha256": "1061fe52041c97d6c0aad9c18d4d86d59905abe436f9ae26d4b42a8d2dc35800"
+  },
+  {
+   "path": "CLRA/Done Format/Uttar Pradesh/Form XVI Muster Roll.xlsx",
+   "bytes": 12239,
+   "sha256": "4703b347f27d8f06a3d745401a74be2474ec2b44a0c275dbcb4069464d866a1b"
+  },
+  {
+   "path": "CLRA/Done Format/Uttar Pradesh/Form XVII Wage register n.xlsx",
+   "bytes": 11798,
+   "sha256": "9da47dbd6178d47d16820f3d96a2ce3bbe65884d953a811670d6986fe9fcb38f"
+  },
+  {
+   "path": "CLRA/Done Format/Uttar Pradesh/Form XX Register of deduction for damage or loss.xlsx",
+   "bytes": 11194,
+   "sha256": "862b05a78f4bffcb25b048cf9cdfc863f1d15828cdf3f7253be9eec9a27603cd"
+  },
+  {
+   "path": "CLRA/Done Format/Uttar Pradesh/Form XXI Register of Fines.xlsx",
+   "bytes": 11146,
+   "sha256": "4e061c697c8b9dcd339913e7941f8609d8c30dd7cdc14843d6df7a9ee6f9fe16"
+  },
+  {
+   "path": "CLRA/Done Format/Uttar Pradesh/Form XXII Register of Advances.xlsx",
+   "bytes": 10788,
+   "sha256": "c848823944450054254996373f330ef1aad69cffbc41fc5c3e37d640b403006c"
+  },
+  {
+   "path": "CLRA/Done Format/Uttar Pradesh/Form XXIII Overtime Register.xlsx",
+   "bytes": 10903,
+   "sha256": "ef414ac9a9765e85ba10b90c6fd62d4d96f2c849695549675d79c62ee0c316c3"
+  },
+  {
+   "path": "CLRA/Done Format/West Bengal/Form 11 ACCIDENT BOOK.xlsx",
+   "bytes": 11368,
+   "sha256": "acf821ea39113ea9086501be11b36cc79313f1c0fe14f1c67010ecbc0927c5f7"
+  },
+  {
+   "path": "CLRA/Done Format/West Bengal/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11327,
+   "sha256": "649f3d0b56116a190cc971a5b3560198be6eadde1dfb03c5f8762c0a507ae14a"
+  },
+  {
+   "path": "CLRA/Done Format/West Bengal/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11304,
+   "sha256": "25fa69a179601fbeb33417933993fa1c63da3ca20e00ab2d78869d1cef2a987d"
+  },
+  {
+   "path": "CLRA/Done Format/West Bengal/Form XIII Workmen Register.xlsx",
+   "bytes": 10854,
+   "sha256": "8c23ac6d13770902a0ca25ef2a430b92b0f392f8334ecc5172e7bb1069a91690"
+  },
+  {
+   "path": "CLRA/Done Format/West Bengal/Form XIV Employment Cards.xlsx",
+   "bytes": 10633,
+   "sha256": "e3b50efa80289c5c0698b4275ba85c28d8f3691aedceb725b7d7cd9a80057de8"
+  },
+  {
+   "path": "CLRA/Done Format/West Bengal/Form XIX Wage Slip.xlsx",
+   "bytes": 11265,
+   "sha256": "fea80c20f4ce5325dad6d722192d52fb7f5c36093232873036aad4f656aac19b"
+  },
+  {
+   "path": "CLRA/Done Format/West Bengal/Form XV Service Certificate.xlsx",
+   "bytes": 10880,
+   "sha256": "4765b708820b718475848d80195d7606d7a90902606ee5f9600e457317e40413"
+  },
+  {
+   "path": "CLRA/Done Format/West Bengal/Form XVI Muster Roll.xlsx",
+   "bytes": 11733,
+   "sha256": "69fbe1e5e9e255049e3a8ba70a18725c44552098565043908cb980d566f9effa"
+  },
+  {
+   "path": "CLRA/Done Format/West Bengal/Form XVII Wage register.xlsx",
+   "bytes": 11979,
+   "sha256": "d109d622443697897645b690c3885c3f228b8c9ccc783e3188ed75dea48db99a"
+  },
+  {
+   "path": "CLRA/Done Format/West Bengal/Form XX Register of deduction for damage or loss#U00a0.xlsx",
+   "bytes": 10993,
+   "sha256": "baea10eb04dca9554d07abec54e8e1a76216a014b5513ab03dc9906fec81ddbf"
+  },
+  {
+   "path": "CLRA/Done Format/West Bengal/Form XXI Register of Fines.xlsx",
+   "bytes": 10834,
+   "sha256": "07715087287cfd70de2c17c61dbf92afe6c77eab1b7b6d066a6d675b8bf1e172"
+  },
+  {
+   "path": "CLRA/Done Format/West Bengal/Form XXII Register of Advances.xlsx",
+   "bytes": 10826,
+   "sha256": "b4edb2780b78475c34cbb25e58ad973a744a9bcc888d2c691e9092aeff56e243"
+  },
+  {
+   "path": "CLRA/Done Format/West Bengal/Form XXIII Overtime Register.xlsx",
+   "bytes": 10809,
+   "sha256": "e836f79506ac883a8b7e53eab4ef9e6033b3b57c598340e675cb7a6f4d7923b1"
+  },
+  {
+   "path": "Factory Format/Factory Format/Form 20 Register of Leave May 2025.docx",
+   "bytes": 19620,
+   "sha256": "12c231ccd956973703f645f972ffde76ffd7b793514891700c6a2b81d95581c9"
+  },
+  {
+   "path": "Factory Format/Factory Format/Form 29 Muster Roll.xlsx",
+   "bytes": 11945,
+   "sha256": "9091cfedf75d1ec74e70b33ee78df0fe828b1cb570299a92785c473c72ebc8dd"
+  },
+  {
+   "path": "Factory Format/Factory Format/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "Factory Format/Factory Format/Form II Wage Register.xlsx",
+   "bytes": 13178,
+   "sha256": "0ff905a088d03701b6dfb74414cebc86a7af310190985565f43c57c08304ff04"
+  },
+  {
+   "path": "Factory Format/Factory Format/Mah Factories Act - Form 30 - Register of Accidents and Dangerous Occurences.xlsx",
+   "bytes": 10774,
+   "sha256": "ac2ee6de88c9455aceac670771da4375470411758c436e5abb1d1b5548b31e41"
+  },
+  {
+   "path": "Factory Format/Factory Format/Mah- Form 17 - Register of Adult workers.xlsx",
+   "bytes": 10879,
+   "sha256": "10f2a1799f5030eba4cd0e55f2d1544af1c871d783b787b39e8d472d0e9d47d9"
+  },
+  {
+   "path": "Factory Format/Factory Format/Part II Muster Roll.xlsx",
+   "bytes": 11793,
+   "sha256": "e6f8572af1249e7509d4bdcae7656a07e118db369e89f33e604d8e046a48e04f"
+  },
+  {
+   "path": "Factory Format/Factory Format/Pune_ Form 10 Maternity.xlsx",
+   "bytes": 12096,
+   "sha256": "9b2533c89547f8e16dfb39d2d1526fe77b5cdb0f380a45f77e41df486a5137f9"
+  },
+  {
+   "path": "S & E/S & E/Andhra Pradesh/Andhra Pradesh Leave format.docx",
+   "bytes": 18012,
+   "sha256": "7cba352e2d7209bd66f205a72811faadc423e6e7c6558eae8ce4745204c8b9a3"
+  },
+  {
+   "path": "S & E/S & E/Andhra Pradesh/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11825,
+   "sha256": "fd4896b429f4f8de82ee5375fd865a9b48f09cc872be31eec3efda368c9148fc"
+  },
+  {
+   "path": "S & E/S & E/Andhra Pradesh/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "S & E/S & E/Andhra Pradesh/Form I  Register of Fines 1.xlsx",
+   "bytes": 11204,
+   "sha256": "a9f99422e9180bf2243ec8e6a32f33ef3831fef0e23123784d4894c5c52443bc"
+  },
+  {
+   "path": "S & E/S & E/Andhra Pradesh/Form II  Register of deduction 1.xlsx",
+   "bytes": 11155,
+   "sha256": "5abcc0b4bc523932dbe071c32b15c3105965602fd639cf96deb35afc9d4c982d"
+  },
+  {
+   "path": "S & E/S & E/Andhra Pradesh/Form IV  Overtime Register.xlsx",
+   "bytes": 11113,
+   "sha256": "ae9f9382fc9cce69ab9f5881dc90659181712486618a5b6400c3d10922054dfe"
+  },
+  {
+   "path": "S & E/S & E/Andhra Pradesh/Form V  Muster Roll 1.xlsx",
+   "bytes": 12333,
+   "sha256": "ad7049f9eca3ba9941c7bd59180bdf061f6d932bfc8cf2868ff441bf2131f397"
+  },
+  {
+   "path": "S & E/S & E/Andhra Pradesh/Form X  Register of Wages 1.xlsx",
+   "bytes": 12141,
+   "sha256": "f30b41af4728d1b9b2eb5a64ac8a9b7472d1a910e62a129e262ecd5fa9eec40f"
+  },
+  {
+   "path": "S & E/S & E/Andhra Pradesh/Form XI  Wage Slip.docx",
+   "bytes": 14995,
+   "sha256": "92d01afe4d3f2f0e44a80f29020c7bb722659c90384489dd9df8a2bf80ae963c"
+  },
+  {
+   "path": "S & E/S & E/Assam/Assam Leave format.docx",
+   "bytes": 15939,
+   "sha256": "b91bd4929a335e5005219bab2d0d7614ab3e02af07053beeb9cd9c1ba2a16f4d"
+  },
+  {
+   "path": "S & E/S & E/Assam/FORM I Register of Fines.xlsx",
+   "bytes": 11073,
+   "sha256": "d86ab30c794219bb1f846e573b097cfdc0d8fa47ce28cea626859a0dc50e5c96"
+  },
+  {
+   "path": "S & E/S & E/Assam/FORM II Register of deduction for damage or loss#U00a0.xlsx",
+   "bytes": 11246,
+   "sha256": "0c6201ddc00a42a12586e6d7386b42c7955f05ca3f2f66a738ee1591e249d311"
+  },
+  {
+   "path": "S & E/S & E/Assam/FORM IV Overtime Register.xlsx",
+   "bytes": 11212,
+   "sha256": "7c1239dde7cebec5ac9ac6ef17033b973204fa51797b46f867c03aa8f322ebeb"
+  },
+  {
+   "path": "S & E/S & E/Assam/FORM IV-A Register of Wages.xlsx",
+   "bytes": 112183,
+   "sha256": "0f488e928995fb287843992213aecdcd7ad35268316410e166a07dfefa6bd9ea"
+  },
+  {
+   "path": "S & E/S & E/Assam/FORM V Muster Roll.xlsx",
+   "bytes": 11771,
+   "sha256": "b6c65f1787a76721fd5ce55b67176c70a900d3e7e64cadc347366360f29fb83f"
+  },
+  {
+   "path": "S & E/S & E/Assam/FORM VI Wage slip Assam.docx",
+   "bytes": 13955,
+   "sha256": "296aa2f3e210695d332845e1ba5c50906ceaa5e68ccf97fe36b27e02d79e08ef"
+  },
+  {
+   "path": "S & E/S & E/Assam/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11825,
+   "sha256": "fd4896b429f4f8de82ee5375fd865a9b48f09cc872be31eec3efda368c9148fc"
+  },
+  {
+   "path": "S & E/S & E/Assam/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "S & E/S & E/Bihar/FORM IX  Register of Leave Bihar.docx",
+   "bytes": 16255,
+   "sha256": "59887f5667ca553725f74e72e621723a1cb00aadc39120613fcd66574f30ecc7"
+  },
+  {
+   "path": "S & E/S & E/Bihar/FORM X Register of Wages.xlsx",
+   "bytes": 12228,
+   "sha256": "eaedcc3a0550da8a6df0faff7e6bc1bfeeb106110f1a7d9da4690f81232fdcf0"
+  },
+  {
+   "path": "S & E/S & E/Bihar/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11825,
+   "sha256": "fd4896b429f4f8de82ee5375fd865a9b48f09cc872be31eec3efda368c9148fc"
+  },
+  {
+   "path": "S & E/S & E/Bihar/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "S & E/S & E/Bihar/Form I   Register of Fines.xlsx",
+   "bytes": 11090,
+   "sha256": "5d1b96c669f03368d1c6ff4408098c53eea21752db41a3fc33261efaed20650a"
+  },
+  {
+   "path": "S & E/S & E/Bihar/Form II Register of deduction for damage or loss.xlsx",
+   "bytes": 11199,
+   "sha256": "e52d166c8bca04647020c72dbc9046ff9c8b853c686ed13c82a73a6fb53c749c"
+  },
+  {
+   "path": "S & E/S & E/Bihar/Form IV Overtime Register.xlsx",
+   "bytes": 11198,
+   "sha256": "f4c15018c345a6543dcb3b4dfb450a52d46d8a556ebac728315de5b6da6a393d"
+  },
+  {
+   "path": "S & E/S & E/Bihar/Form V Muster Roll.xlsx",
+   "bytes": 11390,
+   "sha256": "1d412675054d0d827a966bb9f0cef7aa89d631f22431ca80f7454c7c6a98913f"
+  },
+  {
+   "path": "S & E/S & E/Bihar/Form XI  Wage Slip Bihar.docx",
+   "bytes": 15420,
+   "sha256": "2c0053c3957e0eb3e05048444f0ca4f19ed0bb7cc7f6c156fa94ae6019f4838e"
+  },
+  {
+   "path": "S & E/S & E/Chhattisgarh/FORM I  Register of Leave.xlsx",
+   "bytes": 11310,
+   "sha256": "73e1c5ec66cf47a0645be376ee1379e5e8c74e9013b85b16e6eca8be170f7681"
+  },
+  {
+   "path": "S & E/S & E/Chhattisgarh/FORM X  Register of Wages.xlsx",
+   "bytes": 12039,
+   "sha256": "72b63ee26eaa1107d21b517fff6d80bddc87685574601fcbeb88addda5168212"
+  },
+  {
+   "path": "S & E/S & E/Chhattisgarh/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11825,
+   "sha256": "fd4896b429f4f8de82ee5375fd865a9b48f09cc872be31eec3efda368c9148fc"
+  },
+  {
+   "path": "S & E/S & E/Chhattisgarh/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "S & E/S & E/Chhattisgarh/Form I   Register of Fines.xlsx",
+   "bytes": 11050,
+   "sha256": "9ab8a5ce907abd9a2fe76e6a19c324e43c830672d20132fdc14e4ef4a8ad963b"
+  },
+  {
+   "path": "S & E/S & E/Chhattisgarh/Form II   Register of deduction.xlsx",
+   "bytes": 11134,
+   "sha256": "6d86e42f991fef423e3fce06f10c437719cbee17b13cd3a1e6a0728683c87a37"
+  },
+  {
+   "path": "S & E/S & E/Chhattisgarh/Form IV  Overtime Register.xlsx",
+   "bytes": 11298,
+   "sha256": "6aff8b8705cdaa89cd40ffa679e4acc54bf8d88c37740f15e178e189e67394a9"
+  },
+  {
+   "path": "S & E/S & E/Chhattisgarh/Form V  Muster Roll.xlsx",
+   "bytes": 11408,
+   "sha256": "96a061b9d8dde663cdfe52ed8bdb7e711a11630e0f3c4a6d213d3e4358e150ea"
+  },
+  {
+   "path": "S & E/S & E/Chhattisgarh/Form XII Wage slip Chattisgarh.docx",
+   "bytes": 13950,
+   "sha256": "370bc159f5432511ebe22c7212b374ecb381b60349695999ce1f25078fd876be"
+  },
+  {
+   "path": "S & E/S & E/Gujarat/FORM B Register of Wages.xlsx",
+   "bytes": 12943,
+   "sha256": "50a4eef7f4fe836dfcf18b9792d3718539a73ab5bcc5d16f914b8bce7cef5df6"
+  },
+  {
+   "path": "S & E/S & E/Gujarat/FORM C Register of deduction.xlsx",
+   "bytes": 11306,
+   "sha256": "5d645b5fd4a43161aafae182466e92981e66ea8dbc0d3f6c8ebf0529474cbae0"
+  },
+  {
+   "path": "S & E/S & E/Gujarat/FORM D  Attendance Muster Roll A.xlsx",
+   "bytes": 12193,
+   "sha256": "de778fbfdf97d78f0b229cc6bd19c3046d363d4f240559c28de87265d5f6cbf6"
+  },
+  {
+   "path": "S & E/S & E/Gujarat/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11825,
+   "sha256": "fd4896b429f4f8de82ee5375fd865a9b48f09cc872be31eec3efda368c9148fc"
+  },
+  {
+   "path": "S & E/S & E/Gujarat/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "S & E/S & E/Gujarat/Form IVB  Wage slip Gujarat.docx",
+   "bytes": 16748,
+   "sha256": "1f3f4f92fb5b2ce5aa0736d65c3dc69e3f7dffbc544351d7c2a1752831958838"
+  },
+  {
+   "path": "S & E/S & E/Gujarat/Gujarat  Leave format.docx",
+   "bytes": 30795,
+   "sha256": "da08e23f8dbf0b1ccf52f9fae463c99532ddc25ec42185183adc3d10f1b99946"
+  },
+  {
+   "path": "S & E/S & E/Haryana/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11825,
+   "sha256": "fd4896b429f4f8de82ee5375fd865a9b48f09cc872be31eec3efda368c9148fc"
+  },
+  {
+   "path": "S & E/S & E/Haryana/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "S & E/S & E/Haryana/Form I  Register of Fines 1.xlsx",
+   "bytes": 10901,
+   "sha256": "c9034ae14a70d0fc8681e4cae3609996e4a4b9cd0c38cba441e4962e9512ab97"
+  },
+  {
+   "path": "S & E/S & E/Haryana/Form II Register of deduction for damage or loss.xlsx",
+   "bytes": 11002,
+   "sha256": "ff8eb95726fd7c316d5c49d30cd5d334ae2a41989e6576da849ae1d0dd2baa56"
+  },
+  {
+   "path": "S & E/S & E/Haryana/Form II-A Advance register.xlsx",
+   "bytes": 11515,
+   "sha256": "45a036fb7fe1ad31545ed533f92952597cd3c7b42ce8e0ece1c3a688ddd299ca"
+  },
+  {
+   "path": "S & E/S & E/Haryana/Form IV  Overtime Register1.xlsx",
+   "bytes": 11260,
+   "sha256": "c19510d9eb8b0966697f8aa6d286144b5a8ba5a18d90aed88501df81aea11ee7"
+  },
+  {
+   "path": "S & E/S & E/Haryana/Form V  Muster Roll.xlsx",
+   "bytes": 11453,
+   "sha256": "0e0c2bdfd995ef179b952510419ea6f3b06da80f430d5a3f830fd297ab401bd3"
+  },
+  {
+   "path": "S & E/S & E/Haryana/Form X Register of Wages.xlsx",
+   "bytes": 12422,
+   "sha256": "a95c20974e17be79e60bc7cef6fd0e570cdbb47bcdee323fe362e0fa1ddef7b5"
+  },
+  {
+   "path": "S & E/S & E/Haryana/Form XI  Wage Slip.docx",
+   "bytes": 15771,
+   "sha256": "0386cd5ef1be1f5915b6a3b3d3bb8e79cbaccb147a83a9368e04887d79f37d6b"
+  },
+  {
+   "path": "S & E/S & E/Haryana/form 15 Leave Book.docx",
+   "bytes": 44135,
+   "sha256": "1b44ad0ae5c8a0c0dc6a1c2016f35eafb41b75ed19b317e8da85310d6cb50fd3"
+  },
+  {
+   "path": "S & E/S & E/Karnataka/Employee ID Card format.docx",
+   "bytes": 15273,
+   "sha256": "c28b5bcaae6ddf2dbcdd055cd41a9c0a3972e0cbbf41c3d4b1ca3d2d76c3e22b"
+  },
+  {
+   "path": "S & E/S & E/Karnataka/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11825,
+   "sha256": "fd4896b429f4f8de82ee5375fd865a9b48f09cc872be31eec3efda368c9148fc"
+  },
+  {
+   "path": "S & E/S & E/Karnataka/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "S & E/S & E/Karnataka/Form F Register of Leave with Wages.docx",
+   "bytes": 19336,
+   "sha256": "5c906120a5198c161f93385574a49dfe5bd88e5459206e7ed19a225d1c711e03"
+  },
+  {
+   "path": "S & E/S & E/Karnataka/Form H Leave with Wages Book.docx",
+   "bytes": 19288,
+   "sha256": "8d8581041694e939a8dd7b1cf91036e67075f859c92efaa6f403f037ff28701b"
+  },
+  {
+   "path": "S & E/S & E/Karnataka/Form I  Register of Fines.xlsx",
+   "bytes": 10689,
+   "sha256": "2e3c17524ddb7e5fef4ece6d784e1de3c3cabee1dd03ca6c8a04c2033f71e88f"
+  },
+  {
+   "path": "S & E/S & E/Karnataka/Form II Register of deduction for damage or loss n.xlsx",
+   "bytes": 11064,
+   "sha256": "1a1dadce87d764397bb2a3c9e3746639e5f45e6eb67d487bfd0752e667bc14f0"
+  },
+  {
+   "path": "S & E/S & E/Karnataka/Form III Register of Advances.xlsx",
+   "bytes": 10755,
+   "sha256": "f1dde6008708e1e6323df2a3839b3d2f8dc95dfb7f807bd71088dbeda9ada3d2"
+  },
+  {
+   "path": "S & E/S & E/Karnataka/Form IV Overtime Register.xlsx",
+   "bytes": 11290,
+   "sha256": "04e65183d9b5caa8dca1958455113a0ccb913762a19a40ad8f7614bba6d3ce9c"
+  },
+  {
+   "path": "S & E/S & E/Karnataka/Form T Part I Muster Roll.xlsx",
+   "bytes": 13090,
+   "sha256": "3e7fd9695baef219347869ac0a0fbf1731ed524fb482736010ace18c7c998b5b"
+  },
+  {
+   "path": "S & E/S & E/Karnataka/Form T Part II  Register of Wages.xlsx",
+   "bytes": 12745,
+   "sha256": "f94d8e8b74baa4cc8df2f2f0a793b3a115cf93285f35d5a507129af788d5b44e"
+  },
+  {
+   "path": "S & E/S & E/Karnataka/Form VI Wage Slip.docx",
+   "bytes": 14325,
+   "sha256": "8ca1a1e3998cf337f6ad6df6c5c86bca7bf5ececf9c34ec443d8227b7555fc51"
+  },
+  {
+   "path": "S & E/S & E/Kerala/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11825,
+   "sha256": "fd4896b429f4f8de82ee5375fd865a9b48f09cc872be31eec3efda368c9148fc"
+  },
+  {
+   "path": "S & E/S & E/Kerala/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "S & E/S & E/Kerala/Form F Format.docx",
+   "bytes": 13756,
+   "sha256": "dbd0d9473b359d9cf1980c32fcc03b295099e4defec5e4e1bd0e4db2e3aeb825"
+  },
+  {
+   "path": "S & E/S & E/Kerala/Form I  Register of Fines.xlsx",
+   "bytes": 11167,
+   "sha256": "b3cb38e7be364ed8b9021f06fd5a2c22b785c5368395d5b39178d71626c9b8a6"
+  },
+  {
+   "path": "S & E/S & E/Kerala/Form II  Register of deduction for damage or loss#U00a0.xlsx",
+   "bytes": 11185,
+   "sha256": "4ab61e7fce45f2917781dbe31ad6f19d6b45bf108c4c408952e0b1a3c4dd812e"
+  },
+  {
+   "path": "S & E/S & E/Kerala/Form V Overtime -.xlsx",
+   "bytes": 11265,
+   "sha256": "e0a9ebb7685d3696bccc1d755a8cb4e3c82c75f7920f6fddf2dc8ca6d6992003"
+  },
+  {
+   "path": "S & E/S & E/Kerala/Form VI  Muster Roll.xlsx",
+   "bytes": 11549,
+   "sha256": "16a6276f7b7e0acfe5716efa7f838597b2a806abaf33f177bf10e21a22b511a0"
+  },
+  {
+   "path": "S & E/S & E/Kerala/Form XI  Register of Wages.xlsx",
+   "bytes": 12481,
+   "sha256": "0dd093cdc0e2f933af7280ab42a5a9eb978141d29de538e2912472054d42e890"
+  },
+  {
+   "path": "S & E/S & E/Kerala/Form XIII  Wage slip.docx",
+   "bytes": 15458,
+   "sha256": "77d6df5eb1b7a1a07ebd985a784fa2385f37030446f9717ee6ae258e81f4c6bd"
+  },
+  {
+   "path": "S & E/S & E/Madhya Pradesh/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11825,
+   "sha256": "fd4896b429f4f8de82ee5375fd865a9b48f09cc872be31eec3efda368c9148fc"
+  },
+  {
+   "path": "S & E/S & E/Madhya Pradesh/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "S & E/S & E/Madhya Pradesh/Form I Leave Register Madhya Pradesh.docx",
+   "bytes": 17834,
+   "sha256": "3642a7f4e035a24485a5dd6ab0b69983b4a04f225a775ce26563776f0b3b3365"
+  },
+  {
+   "path": "S & E/S & E/Madhya Pradesh/Form I Register of Fines.xlsx",
+   "bytes": 11148,
+   "sha256": "188db862c01879904d88fda01c6a80aedc27d9ff9865d9445f5b0ba7a86f39db"
+  },
+  {
+   "path": "S & E/S & E/Madhya Pradesh/Form II  Register of deduction.xlsx",
+   "bytes": 11103,
+   "sha256": "008d5c95d44fc694ea93258979d5385010c4fef6bb29f10f01a216d991d2dc1a"
+  },
+  {
+   "path": "S & E/S & E/Madhya Pradesh/Form IV  Overtime Register 1.xlsx",
+   "bytes": 11312,
+   "sha256": "0fecd7e3eadfbf37734e5d9077896175e6a77e7b8c9aafdf27e0ecbae2361571"
+  },
+  {
+   "path": "S & E/S & E/Madhya Pradesh/Form V Muster Roll 1.xlsx",
+   "bytes": 11840,
+   "sha256": "ce0f9c24d178ec440011d973d0b3c1e087335a34ef2ee1de554eaf4000523b2d"
+  },
+  {
+   "path": "S & E/S & E/Madhya Pradesh/Form XI  Register of Wages.xlsx",
+   "bytes": 12300,
+   "sha256": "a9446f0ee99e0eb1985fe57ee1a5dc111085d5cdf59a85eec3e717c61cf94b71"
+  },
+  {
+   "path": "S & E/S & E/Madhya Pradesh/Form XII  Wage slip Madhya Pradesh.docx",
+   "bytes": 14164,
+   "sha256": "78352959631500dd02bc421d9bb2bebef771c214bfc7283a09eae688550d0e8c"
+  },
+  {
+   "path": "S & E/S & E/Maharashtra/Format Mumbai/Attendances cum wage slip.docx",
+   "bytes": 21237,
+   "sha256": "b8b029af79b84b69b71c5ca03c1e0443f33e9ca59a57cee1d67afe034ff8cd06"
+  },
+  {
+   "path": "S & E/S & E/Maharashtra/Format Mumbai/Employee ID format (1).docx",
+   "bytes": 16215,
+   "sha256": "07d1f918a643ecfe16c941fdb830e02a28d4e2aa9d9c99fafee91dfa4a8b5621"
+  },
+  {
+   "path": "S & E/S & E/Maharashtra/Format Mumbai/Form 10 Maternity Benefit Register.xlsx",
+   "bytes": 11325,
+   "sha256": "4536bc85bee303b10ab123a367d25cd43097bc2d379a889c71aecfbff0fef2fa"
+  },
+  {
+   "path": "S & E/S & E/Maharashtra/Format Mumbai/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "S & E/S & E/Maharashtra/Format Mumbai/Form O Format 2023.docx",
+   "bytes": 32176,
+   "sha256": "0bb22fb77a0079dda6092936bacc15696159fcfbe87b1ea5c68959c8e3cc84d4"
+  },
+  {
+   "path": "S & E/S & E/Maharashtra/Format Mumbai/Muster-Roll-cum-Wage Part I.xlsx",
+   "bytes": 12280,
+   "sha256": "935ad0b361128a5d7dd99db3936ba3a65f595bee6f3138319d371974859d03f8"
+  },
+  {
+   "path": "S & E/S & E/Maharashtra/Format Mumbai/Muster-Roll-cum-Wages Register Part II.xlsx",
+   "bytes": 12561,
+   "sha256": "6943141e58bfe3bf43645410ca34acf08afa0c16a58fda762bae3a2b97805d01"
+  },
+  {
+   "path": "S & E/S & E/Maharashtra/Format Mumbai/~$Form O Working April to Oct 23.xlsx",
+   "bytes": 165,
+   "sha256": "d5be7a76482e9defdbc9631deaa7d2b3769641745ccb81ee9d243a9ca1305030"
+  },
+  {
+   "path": "S & E/S & E/New Delhi/Delhi Form V Muster Roll June.xlsx",
+   "bytes": 11246,
+   "sha256": "6655f30706e73cf63b56c29b8b92e9348e6e69d35003c644a6eba4f1ac79adc3"
+  },
+  {
+   "path": "S & E/S & E/New Delhi/Delhi Form X Register of Wages.xlsx",
+   "bytes": 11369,
+   "sha256": "4ecd9208d02d494ac4d43bcf1757d82590eec6758c57fc00e850f745947c13ac"
+  },
+  {
+   "path": "S & E/S & E/New Delhi/Delhi_Form XI - Wage Slip Format.docx",
+   "bytes": 14580,
+   "sha256": "c221c7cf2b18875994caa03df0eeca2a6d0b538c00800e85ecbe626c416f7690"
+  },
+  {
+   "path": "S & E/S & E/New Delhi/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11825,
+   "sha256": "fd4896b429f4f8de82ee5375fd865a9b48f09cc872be31eec3efda368c9148fc"
+  },
+  {
+   "path": "S & E/S & E/New Delhi/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "S & E/S & E/New Delhi/Form FORM H-Register of Employment and Remuneration of Employees-Rule 14-.xlsx",
+   "bytes": 13885,
+   "sha256": "5c5907854f53dae312090b09bb8ed16adcd8b5a7efd7e1e0e0a1684674f59c66"
+  },
+  {
+   "path": "S & E/S & E/New Delhi/Form I - Register of Fines.docx",
+   "bytes": 14956,
+   "sha256": "118a1d6dbebc6e47ec1c62d8218079980723b4bafd0a9059554e2520163a7236"
+  },
+  {
+   "path": "S & E/S & E/New Delhi/Form I Leave Register.docx",
+   "bytes": 16081,
+   "sha256": "3537cc78d2cc9c1add169e6920a2dd85ba563e4d4873e0d69e8fbde4c25ef0ff"
+  },
+  {
+   "path": "S & E/S & E/New Delhi/Form II - Register of Deductions.docx",
+   "bytes": 14948,
+   "sha256": "8e2e1f18233b22757d8844ed0c3f519b786496a99cb36e3807070409cf7334a5"
+  },
+  {
+   "path": "S & E/S & E/New Delhi/Form IV - Overtime Register.docx",
+   "bytes": 14807,
+   "sha256": "8f4c3b47befe6b6f50f53f981e5e693eae3850bc855b123137b23d9d79c72af7"
+  },
+  {
+   "path": "S & E/S & E/Odisha/FORM 9 Leave Book.docx",
+   "bytes": 17156,
+   "sha256": "b6ce9f5e93ada13d6a3592eab06e7a99f2ad42a5386c3238e0d1c09b7a3e04fd"
+  },
+  {
+   "path": "S & E/S & E/Odisha/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11825,
+   "sha256": "fd4896b429f4f8de82ee5375fd865a9b48f09cc872be31eec3efda368c9148fc"
+  },
+  {
+   "path": "S & E/S & E/Odisha/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "S & E/S & E/Odisha/Form I Register of Fines n.xlsx",
+   "bytes": 11118,
+   "sha256": "c9b2e290365fca2cb39893941d4f362feafcacfee44183fb316076aed62f0dd6"
+  },
+  {
+   "path": "S & E/S & E/Odisha/Form II Register of deduction for damage or loss#U00a0.xlsx",
+   "bytes": 11250,
+   "sha256": "c23677668eedbc0eb4686a2fa37a3305f819467a1b35541b7361efcfecfd31b5"
+  },
+  {
+   "path": "S & E/S & E/Odisha/Form IV Overtime Register.xlsx",
+   "bytes": 11618,
+   "sha256": "199f09d41971bf3e1766904b0af45c68353f15f246dec1727295695e0bb3a41d"
+  },
+  {
+   "path": "S & E/S & E/Odisha/Form V Muster Roll.xlsx",
+   "bytes": 11446,
+   "sha256": "ccb677e3041b40f3030244d61dd61fe26e7e7894f45b67f716d9a9307f931eea"
+  },
+  {
+   "path": "S & E/S & E/Odisha/Form X Register of Wages n.xlsx",
+   "bytes": 12565,
+   "sha256": "f9e1e6915f6d7a4c8e12052df8f5d84beabd1a3a392fb993837a4477c58daa0d"
+  },
+  {
+   "path": "S & E/S & E/Odisha/Form XI Wage slip Orissa.docx",
+   "bytes": 16740,
+   "sha256": "639926a0d119187017dfb0c754d8bd9ea6e81556cdeebd8acfbcc0d75bb4d2de"
+  },
+  {
+   "path": "S & E/S & E/Rajasthan/FORM X  Register of Wages.xlsx",
+   "bytes": 12939,
+   "sha256": "d0ca6ab1ea7224e8f15014275bc8b3088cceee252d10d6b38297ecb714ebb3c0"
+  },
+  {
+   "path": "S & E/S & E/Rajasthan/Form 8 Leave Format.docx",
+   "bytes": 14056,
+   "sha256": "bf686f729ce831add0163dc41ee2378b93d4954b9c8716cc7392a088a1413435"
+  },
+  {
+   "path": "S & E/S & E/Rajasthan/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11825,
+   "sha256": "fd4896b429f4f8de82ee5375fd865a9b48f09cc872be31eec3efda368c9148fc"
+  },
+  {
+   "path": "S & E/S & E/Rajasthan/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "S & E/S & E/Rajasthan/Form I   Register of Fines.xlsx",
+   "bytes": 11199,
+   "sha256": "970ee2afebf15cacdc165aedd3b8bd463235938da371186799f815f7cc81a839"
+  },
+  {
+   "path": "S & E/S & E/Rajasthan/Form II   Register of deduction.xlsx",
+   "bytes": 11251,
+   "sha256": "7f5487bea8aa95efab1a925a7b21f55097a8e8409e89daccf54bc18b68e79018"
+  },
+  {
+   "path": "S & E/S & E/Rajasthan/Form IV  Overtime Register.xlsx",
+   "bytes": 11245,
+   "sha256": "8c3feb1b2efdaba6d94885c7313a38c54dbe8064d07fbfa97feb0aec9cf05c65"
+  },
+  {
+   "path": "S & E/S & E/Rajasthan/Form V  Muster Roll.xlsx",
+   "bytes": 11609,
+   "sha256": "a056e0885486b2afc3804d7616ed3905965875342af14c72425ca9160003a2cf"
+  },
+  {
+   "path": "S & E/S & E/Rajasthan/Form XI  Wage Slip Rajasthan.docx",
+   "bytes": 16635,
+   "sha256": "ef5b31204c05ca8c2d0d72bf8255347af5063181b82c2f691bfb0090036b09fb"
+  },
+  {
+   "path": "S & E/S & E/Tamil Nadu/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11825,
+   "sha256": "fd4896b429f4f8de82ee5375fd865a9b48f09cc872be31eec3efda368c9148fc"
+  },
+  {
+   "path": "S & E/S & E/Tamil Nadu/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "S & E/S & E/Tamil Nadu/Form I Register of Fine.xlsx",
+   "bytes": 11217,
+   "sha256": "01cf967442aacb3fb8434a40d283bd176c97966a6f4031c32ccdaa4b1ea00a2f"
+  },
+  {
+   "path": "S & E/S & E/Tamil Nadu/Form II Register of deduction for damage or loss.xlsx",
+   "bytes": 11415,
+   "sha256": "d39304cd1136a51e2aed3515d815887d4829c1755cbecc1b25d923d6481b319c"
+  },
+  {
+   "path": "S & E/S & E/Tamil Nadu/Form IV Overtime Register n.xlsx",
+   "bytes": 12354,
+   "sha256": "5ddcf10ee8e1e1417d79e1e25eedf6f9007fbcfc90ac499a000ddce3385b69a6"
+  },
+  {
+   "path": "S & E/S & E/Tamil Nadu/Form Q leave format.docx",
+   "bytes": 13333,
+   "sha256": "7ac64dfe73031c600f5fe2bc6f057d62ea745760e146523201ce640fb6d714eb"
+  },
+  {
+   "path": "S & E/S & E/Tamil Nadu/Form R Register of Wages.xlsx",
+   "bytes": 12527,
+   "sha256": "f65ab9c8ea78a43f8244b4dc63c8ec1d345edf174a87ea274fcbdf584023c086"
+  },
+  {
+   "path": "S & E/S & E/Tamil Nadu/Form V Muster Roll.xlsx",
+   "bytes": 11663,
+   "sha256": "caaa420b355fa29c057f8d7de9bb659bf7de793f1cf1c9b0908dd0ce49ffc509"
+  },
+  {
+   "path": "S & E/S & E/Telangana/FROM X Register of Wages.xlsx",
+   "bytes": 12212,
+   "sha256": "e6f7d0792f98d8c87b7d6a2dd227c6a551d672af75631acba2891b4765a8b4e1"
+  },
+  {
+   "path": "S & E/S & E/Telangana/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11825,
+   "sha256": "fd4896b429f4f8de82ee5375fd865a9b48f09cc872be31eec3efda368c9148fc"
+  },
+  {
+   "path": "S & E/S & E/Telangana/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "S & E/S & E/Telangana/Form I Register of Fines.xlsx",
+   "bytes": 11144,
+   "sha256": "70f7c204897e0d9ee7141de3e831ef1adbde1150d7b43792d0dd0c5b118c227f"
+  },
+  {
+   "path": "S & E/S & E/Telangana/Form II  Register of deduction.xlsx",
+   "bytes": 11197,
+   "sha256": "1c434c8764e9f1485cb2ac8238651cf5baa1deaa599b9a64c4b016f4b6ed0bb0"
+  },
+  {
+   "path": "S & E/S & E/Telangana/Form IV  Overtime Register.xlsx",
+   "bytes": 11216,
+   "sha256": "f4492aafdcb1060dcbfad32567f4cdd2dca70048e0284c14afd46a6afdecdec2"
+  },
+  {
+   "path": "S & E/S & E/Telangana/Form V Muster Roll.xlsx",
+   "bytes": 11497,
+   "sha256": "69fc908d75761b00f6bb227219e77931bc61ae09daa7f90b765da4c489671a4f"
+  },
+  {
+   "path": "S & E/S & E/Telangana/Form XI  Wage Slip.docx",
+   "bytes": 15127,
+   "sha256": "5b9ea75cb9f4a6077dc311a78919eda92502d33661cb975efdac4715933631f6"
+  },
+  {
+   "path": "S & E/S & E/Telangana/Telangana Leave format.docx",
+   "bytes": 17867,
+   "sha256": "4af832df62031dd6cd39e6ef629d27377a39acf35f3f615f021e5d3ee0de4ff1"
+  },
+  {
+   "path": "S & E/S & E/Uttar Pradesh/FROM X Register of Wages.xlsx",
+   "bytes": 12084,
+   "sha256": "32bcc1e7f57eb3bc0003f639f58e719b6b52f07810d31108cdc11f43b201180a"
+  },
+  {
+   "path": "S & E/S & E/Uttar Pradesh/Form A Maternity Benefit Register.xlsx",
+   "bytes": 11825,
+   "sha256": "fd4896b429f4f8de82ee5375fd865a9b48f09cc872be31eec3efda368c9148fc"
+  },
+  {
+   "path": "S & E/S & E/Uttar Pradesh/Form D  Registers under Equal Remuneration.xlsx",
+   "bytes": 11302,
+   "sha256": "1ac7919887ed90f081ae1608d7abbf05f63d73018849d0509701bf131009316f"
+  },
+  {
+   "path": "S & E/S & E/Uttar Pradesh/Form H Leave Noida.docx",
+   "bytes": 19879,
+   "sha256": "db2b60006cd7b622bb9412081583f177466ebe3aa48bd0050ec8f0b4faf1f5b9"
+  },
+  {
+   "path": "S & E/S & E/Uttar Pradesh/Form I Register of Fines.xlsx",
+   "bytes": 11196,
+   "sha256": "2d657162d82f7c8aeebd75d447bcd1b3d2e89e6aad2172d224717b7eee9d7009"
+  },
+  {
+   "path": "S & E/S & E/Uttar Pradesh/Form II Register of deduction for damage or loss.xlsx",
+   "bytes": 11228,
+   "sha256": "99c09344965b08bb04682c29960a9eae425d355903271b076f4691eea4f413b6"
+  },
+  {
+   "path": "S & E/S & E/Uttar Pradesh/Form IV Muster Roll.xlsx",
+   "bytes": 11472,
+   "sha256": "c9e621567326430f7666d59eb7d348dcc3cbfd2a75948b681371a3203604d37b"
+  },
+  {
+   "path": "S & E/S & E/Uttar Pradesh/Form XI  Wage Slip up.docx",
+   "bytes": 16167,
+   "sha256": "1e1609a6880d80105b0b301225e5b714944318804f3a09e333383a780542a64c"
+  },
+  {
+   "path": "S & E/S & E/Uttar Pradesh/Form XVII Overtime Register.xlsx",
+   "bytes": 11204,
+   "sha256": "bf77d95f4e035a17a420ccaba07fa18f3e7a989a58589c315c873b3cdc0aba2c"
+  }
+ ]
+}
