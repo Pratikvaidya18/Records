@@ -197,6 +197,22 @@ type Repository interface {
 	// idempotency key is already used.
 	CreateOrder(o Order, e Entitlement, invoice func(seq int) string) (Order, error)
 	ListEntitlements(orgID string) ([]Entitlement, error)
+
+	// Filing status recorded by users for computed return instances.
+	ListReturnStatuses(orgID string) (map[string]ReturnStatus, error)
+	PutReturnStatus(rs ReturnStatus) error
+}
+
+// ReturnStatus is user-recorded filing progress for one return instance. It is
+// never set by generating or downloading a file.
+type ReturnStatus struct {
+	ID        string    `json:"id"`
+	OrgID     string    `json:"org_id"`
+	Status    string    `json:"status"` // prepared | filed | acknowledged
+	Reference string    `json:"reference,omitempty"`
+	Note      string    `json:"note,omitempty"`
+	UpdatedBy string    `json:"updated_by"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 // ---------- JSON file implementation ----------
@@ -213,6 +229,7 @@ type fileState struct {
 	Orders        map[string]orderRecord        `json:"orders"`
 	Entitlements  map[string]Entitlement        `json:"entitlements"`
 	InvoiceSeq    int                           `json:"invoice_seq"`
+	Returns       map[string]ReturnStatus       `json:"returns"` // key org_id|return id
 }
 
 type FileStore struct {
@@ -271,6 +288,9 @@ func (f *FileStore) initMaps() {
 	}
 	if st.Entitlements == nil {
 		st.Entitlements = map[string]Entitlement{}
+	}
+	if st.Returns == nil {
+		st.Returns = map[string]ReturnStatus{}
 	}
 }
 
@@ -706,4 +726,25 @@ func (a fsArtifacts) Get(name string) ([]byte, error) {
 		return nil, ErrNotFound
 	}
 	return b, err
+}
+
+func (f *FileStore) ListReturnStatuses(orgID string) (map[string]ReturnStatus, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := map[string]ReturnStatus{}
+	for _, r := range f.st.Returns {
+		if r.OrgID == orgID {
+			out[r.ID] = r
+		}
+	}
+	return out, nil
+}
+
+func (f *FileStore) PutReturnStatus(rs ReturnStatus) error {
+	key := rs.OrgID + "|" + rs.ID
+	return f.mutate(func(st *fileState) (func(), error) {
+		u := restoreKey(st.Returns, key)
+		st.Returns[key] = rs
+		return u, nil
+	})
 }

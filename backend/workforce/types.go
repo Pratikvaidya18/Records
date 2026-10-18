@@ -333,3 +333,39 @@ type RestructureLine struct {
 	EmployerPFDelta   string `json:"employer_pf_delta"`
 	Proposal          string `json:"proposal"`
 }
+
+// ---------- returns and remittance calendar ----------
+
+// ReturnDue is one statutory remittance/return instance for a location and
+// wage period. Status is user-recorded filing progress; computed due/overdue
+// is derived from DueDate. A generated or downloaded file is never "filed".
+type ReturnDue struct {
+	ID             string     `json:"id"`
+	LocationID     string     `json:"location_id"`
+	LocationName   string     `json:"location_name"`
+	State          string     `json:"state"`
+	Obligation     string     `json:"obligation"`
+	Authority      string     `json:"authority"`
+	ActCode        string     `json:"act_code"`
+	Period         string     `json:"period"` // wage month or cycle end month, YYYY-MM
+	DueDate        string     `json:"due_date"`
+	Status         string     `json:"status"`          // due | overdue | prepared | filed | acknowledged
+	ComputedStatus string     `json:"computed_status"` // due | overdue (from the date only)
+	Reference      string     `json:"reference,omitempty"`
+	Note           string     `json:"note,omitempty"`
+	UpdatedAt      string     `json:"updated_at,omitempty"`
+	Provenance     Provenance `json:"provenance"`
+}
+
+type ReturnUnsupported struct {
+	LocationID   string `json:"location_id"`
+	LocationName string `json:"location_name"`
+	State        string `json:"state"`
+	Obligation   string `json:"obligation"`
+	Reason       string `json:"reason"`
+}
+
+// ReturnsCalendar is implemented by the compliance engine.
+type ReturnsCalendar interface {
+	ReturnsCalendar(locs []Location, from, to, today string) ([]ReturnDue, []ReturnUnsupported)
+}

@@ -132,6 +132,9 @@ func (s *Server) routes() {
 	rt.add("GET", "/bundles/{id}", true, s.handleGetBundle)
 	rt.add("GET", "/bundles/{id}/download.zip", true, s.handleDownloadBundle)
 	rt.add("GET", "/bundles/{id}/items/{file}", true, s.handleBundleItemPDF)
+	// returns and remittance calendar
+	rt.add("GET", "/returns", true, s.handleListReturns)
+	rt.add("POST", "/returns/{id}/status", true, s.handleSetReturnStatus)
 }
 
 // repoErr maps repository errors to API errors (ErrNotFound → 404).
