@@ -16,6 +16,11 @@ type authCtx struct {
 	User    User
 	Org     orgView
 	Session Session
+	// Role is the caller's effective role; caps its capability set.
+	// LocationIDs is non-empty only for a location-scoped role.
+	Role        roleDef
+	LocationIDs []string
+	caps        map[string]bool
 }
 
 type handlerFunc func(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError
@@ -23,8 +28,9 @@ type handlerFunc func(w http.ResponseWriter, r *http.Request, p params, a *authC
 type route struct {
 	method string
 	segs   []string
-	auth   bool // requires a session (and CSRF on mutating methods)
-	csrf   bool // when auth is false: still check CSRF if a session is present
+	auth   bool   // requires a session (and CSRF on mutating methods)
+	csrf   bool   // when auth is false: still check CSRF if a session is present
+	cap    string // capability required (auth routes); "" = any signed-in user
 	h      handlerFunc
 }
 
@@ -35,6 +41,11 @@ type router struct {
 
 func (rt *router) add(method, path string, auth bool, h handlerFunc) {
 	rt.routes = append(rt.routes, route{method: method, segs: splitPath(path), auth: auth, h: h})
+}
+
+// addCap registers a signed-in route that requires capability c.
+func (rt *router) addCap(method, path, c string, h handlerFunc) {
+	rt.routes = append(rt.routes, route{method: method, segs: splitPath(path), auth: true, cap: c, h: h})
 }
 
 func splitPath(p string) []string {
@@ -118,6 +129,10 @@ func (rt *router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					return
 				}
 			}
+		}
+		if rte.cap != "" && !a.can(rte.cap) {
+			writeErr(w, errForbidden(rte.cap))
+			return
 		}
 		if e := rte.h(w, r, p, a); e != nil {
 			writeErr(w, e)

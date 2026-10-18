@@ -99,44 +99,54 @@ func (s *Server) routes() {
 	rt.add("POST", "/auth/login", false, s.handleLogin)
 	rt.routes = append(rt.routes, route{method: "POST", segs: splitPath("/auth/logout"), csrf: true, h: s.handleLogout})
 	rt.add("GET", "/me", true, s.handleMe)
+	// Every other signed-in route names the capability it needs
+	// (roles.go); TestEveryRouteDeclaresCapability enforces this.
+	// members and roles
+	rt.addCap("GET", "/roles", "organization.read", s.handleRoles)
+	rt.addCap("GET", "/members", "organization.read", s.handleListMembers)
+	rt.addCap("POST", "/members", "access.manage", s.handleCreateMember)
+	rt.addCap("PATCH", "/members/{id}", "access.manage", s.handleUpdateMember)
+	rt.addCap("DELETE", "/members/{id}", "access.manage", s.handleDeleteMember)
 	// plans and orders
 	rt.add("GET", "/plans", false, s.handlePlans)
-	rt.add("POST", "/checkout", true, s.handleCheckout)
-	rt.add("GET", "/orders", true, s.handleOrders)
+	rt.addCap("POST", "/checkout", "billing.manage", s.handleCheckout)
+	rt.addCap("GET", "/orders", "billing.read", s.handleOrders)
 	// locations
-	rt.add("GET", "/locations", true, s.handleListLocations)
-	rt.add("POST", "/locations", true, s.handleCreateLocation)
-	rt.add("GET", "/locations/{id}", true, s.handleGetLocation)
-	rt.add("PUT", "/locations/{id}", true, s.handleUpdateLocation)
-	rt.add("DELETE", "/locations/{id}", true, s.handleDeleteLocation)
+	rt.addCap("GET", "/locations", "location.read", s.handleListLocations)
+	rt.addCap("POST", "/locations", "location.manage", s.handleCreateLocation)
+	rt.addCap("GET", "/locations/{id}", "location.read", s.handleGetLocation)
+	rt.addCap("PUT", "/locations/{id}", "location.manage", s.handleUpdateLocation)
+	rt.addCap("DELETE", "/locations/{id}", "location.manage", s.handleDeleteLocation)
 	// datasets
-	rt.add("GET", "/datasets", true, s.handleListDatasets)
-	rt.add("POST", "/datasets/sample", true, s.handleSampleDataset)
-	rt.add("POST", "/datasets/upload", true, s.handleUploadDataset)
-	rt.add("GET", "/datasets/{id}", true, s.handleGetDataset)
-	rt.add("GET", "/templates/input.xlsx", true, s.handleInputTemplate)
+	rt.addCap("GET", "/datasets", "source.read", s.handleListDatasets)
+	rt.addCap("POST", "/datasets/sample", "source.write", s.handleSampleDataset)
+	rt.addCap("POST", "/datasets/upload", "source.write", s.handleUploadDataset)
+	rt.addCap("GET", "/datasets/{id}", "source.read", s.handleGetDataset)
+	rt.addCap("GET", "/templates/input.xlsx", "source.read", s.handleInputTemplate)
 	// library
 	// Catalogue metadata is product information, not tenant data, so the
 	// listing and entries are public (landing/coverage pages). Rendering a
 	// preview costs compute and stays behind a session.
 	rt.add("GET", "/library", false, s.handleLibrary)
 	rt.add("GET", "/library/{id}", false, s.handleLibraryEntry)
-	rt.add("GET", "/library/{id}/preview.pdf", true, s.handleLibraryPreview)
+	rt.addCap("GET", "/library/{id}/preview.pdf", "output.read", s.handleLibraryPreview)
 	// compliance
-	rt.add("GET", "/regime", true, s.handleRegime)
-	rt.add("GET", "/parameters", true, s.handleParameters)
-	rt.add("POST", "/validations", true, s.handleValidations)
-	rt.add("POST", "/restructure", true, s.handleRestructure)
-	rt.add("POST", "/applicability", true, s.handleApplicability)
+	rt.addCap("GET", "/regime", "workspace.read", s.handleRegime)
+	rt.addCap("GET", "/parameters", "workspace.read", s.handleParameters)
+	rt.addCap("POST", "/validations", "validation.run", s.handleValidations)
+	rt.addCap("POST", "/restructure", "validation.run", s.handleRestructure)
+	// Applicability computes without storing anything; reviewers and
+	// auditors may ask it.
+	rt.addCap("POST", "/applicability", "applicability.read", s.handleApplicability)
 	// bundles
-	rt.add("POST", "/bundles", true, s.handleCreateBundle)
-	rt.add("GET", "/bundles", true, s.handleListBundles)
-	rt.add("GET", "/bundles/{id}", true, s.handleGetBundle)
-	rt.add("GET", "/bundles/{id}/download.zip", true, s.handleDownloadBundle)
-	rt.add("GET", "/bundles/{id}/items/{file}", true, s.handleBundleItemPDF)
+	rt.addCap("POST", "/bundles", "output.create", s.handleCreateBundle)
+	rt.addCap("GET", "/bundles", "output.read", s.handleListBundles)
+	rt.addCap("GET", "/bundles/{id}", "output.read", s.handleGetBundle)
+	rt.addCap("GET", "/bundles/{id}/download.zip", "output.read", s.handleDownloadBundle)
+	rt.addCap("GET", "/bundles/{id}/items/{file}", "output.read", s.handleBundleItemPDF)
 	// returns and remittance calendar
-	rt.add("GET", "/returns", true, s.handleListReturns)
-	rt.add("POST", "/returns/{id}/status", true, s.handleSetReturnStatus)
+	rt.addCap("GET", "/returns", "return.read", s.handleListReturns)
+	rt.addCap("POST", "/returns/{id}/status", "return.write", s.handleSetReturnStatus)
 }
 
 // repoErr maps repository errors to API errors (ErrNotFound → 404).

@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/http"
 	"net/mail"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -216,7 +217,28 @@ func (s *Server) authenticate(r *http.Request) (*authCtx, *apiError) {
 	if err != nil {
 		return nil, errUnauth
 	}
-	return &authCtx{User: u, Org: orgView(o), Session: sess}, nil
+	return newAuthCtx(u, o, sess), nil
+}
+
+// newAuthCtx resolves the caller's role. A user whose role is unknown gets
+// no capabilities (every capability route answers 403).
+func newAuthCtx(u User, o workforce.Org, sess Session) *authCtx {
+	a := &authCtx{User: u, Org: orgView(o), Session: sess, caps: map[string]bool{}}
+	if d, ok := effectiveRole(u, o.Kind); ok {
+		a.Role = d
+		for _, c := range d.Caps {
+			a.caps[c] = true
+		}
+		if d.Scoped {
+			a.LocationIDs = append([]string{}, u.LocationIDs...)
+			if len(a.LocationIDs) == 0 {
+				// A location user with no locations sees nothing rather
+				// than everything.
+				a.LocationIDs = []string{"(none)"}
+			}
+		}
+	}
+	return a
 }
 
 // ---------- views ----------
@@ -310,7 +332,7 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request, _ params
 	}
 	now := s.now()
 	org := workforce.Org{ID: newID("org_"), Name: orgName, Kind: req.OrgKind, CreatedAt: now}
-	u := User{ID: newID("usr_"), OrgID: org.ID, Name: name, Email: email, PasswordHash: ph, CreatedAt: now}
+	u := User{ID: newID("usr_"), OrgID: org.ID, Name: name, Email: email, PasswordHash: ph, CreatedAt: now, Role: defaultAdminRole(org.Kind)}
 	sub := Subscription{OrgID: org.ID, Status: "trial", TrialTier: workforce.TierFree, BundleLimit: trialBundleCap, CreatedAt: now}
 	if err := s.repo.CreateAccount(u, org, sub); err != nil {
 		if errors.Is(err, ErrConflict) {
@@ -387,6 +409,21 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request, _ params, a *a
 	if err != nil {
 		return repoErr(err)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"user": viewUser(a.User), "org": a.Org, "csrf": a.Session.CSRF, "subscription": sub})
+	capsList := make([]string, 0, len(a.caps))
+	for c := range a.caps {
+		capsList = append(capsList, c)
+	}
+	sort.Strings(capsList)
+	loc := a.LocationIDs
+	if loc == nil {
+		loc = []string{}
+	}
+	kind := a.Org.Kind
+	if kind == "" {
+		kind = "company"
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"user": viewUser(a.User), "org": a.Org, "csrf": a.Session.CSRF, "subscription": sub,
+		"role": a.Role.ID, "role_label": a.Role.Label, "workspace": a.Role.Workspace, "org_kind": kind,
+		"capabilities": capsList, "location_ids": loc})
 	return nil
 }
