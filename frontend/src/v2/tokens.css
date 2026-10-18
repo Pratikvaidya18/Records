@@ -1,57 +1,60 @@
-/* Records v2 design tokens. Palette from the owner's Karma sample PDF and K mark
-   (docs/project/CONTRACTS_V2.md "Visual style"). Indigo is reserved for the logo. */
+/* Records v2 design tokens. Values come from the owner's UI/UX bundle
+   (docs/design/Records_UI_UX/DESIGN_SYSTEM.md). Indigo is reserved for the logo. */
 :root {
+  /* Owner design tokens (docs/design/Records_UI_UX/design-tokens.css, imported
+     before this file by Root.vue) mapped onto the component tokens below. */
   /* brand */
-  --r-orange: #E6671A;
-  --r-orange-hover: #C9560F;
-  --r-orange-ink: #A8480C;          /* orange text on white (AA contrast) */
-  --r-orange-tint: #FDF1E8;         /* active nav, selected chips */
-  --r-peach: #FBEDE3;               /* statutory header band */
+  --r-orange: var(--records-accent, #D95616);
+  --r-orange-hover: #B9470F;
+  --r-orange-ink: #A23F0C;          /* orange text on white */
+  --r-orange-tint: var(--records-accent-soft, #FFF0E5);
+  --r-peach: #FBEDE3;
   --r-indigo: #34337F;              /* logo only */
 
   /* neutrals */
-  --r-text: #1F2328;
-  --r-text-2: #5A6270;
-  --r-text-3: #737B87;
-  --r-rule: #D9DCE1;
-  --r-rule-strong: #BFC3C9;
-  --r-page: #FFFFFF;
-  --r-surface: #F7F6F4;
-  --r-surface-2: #EFEDE9;
+  --r-text: var(--records-text, #202735);
+  --r-text-2: var(--records-text-secondary, #566173);
+  --r-text-3: #6B7484;
+  --r-rule: var(--records-border, #E1E4E8);
+  --r-rule-strong: #C5CAD2;
+  --r-page: var(--records-surface, #FFFFFF);
+  --r-surface: var(--records-canvas, #F7F6F3);
+  --r-surface-2: #EEECE7;
 
   /* status (never colour alone: always paired with text) */
-  --r-ok: #2F6B45;        --r-ok-bg: #E8F2EB;
-  --r-warn: #8A5A0B;      --r-warn-bg: #FBF1DC;
-  --r-err: #A3342A;       --r-err-bg: #FBE9E6;
-  --r-info: #4A5260;      --r-info-bg: #EEF0F3;
+  --r-ok: var(--records-success, #236445);   --r-ok-bg: #E7F2EC;
+  --r-warn: var(--records-warning, #8A4B00); --r-warn-bg: #FBF0DD;
+  --r-err: var(--records-danger, #B42318);   --r-err-bg: #FCEBE9;
+  --r-info: #3458A8;      --r-info-bg: #ECF1FA;
   --r-teal: #1F6763;      --r-teal-bg: #E4F1F0;
 
   /* typography */
-  --r-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Noto Sans Kannada", "Noto Sans Tamil", sans-serif;
+  --r-font: var(--records-font-body, 'DM Sans', system-ui, sans-serif), "Noto Sans", "Noto Sans Kannada", "Noto Sans Tamil", sans-serif;
+  --r-font-heading: var(--records-font-heading, 'Manrope', system-ui, sans-serif);
   --r-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --r-fs-base: 16px;
-  --r-fs-sm: 14px;
-  --r-fs-xs: 12.5px;
-  --r-fs-h1: clamp(26px, 3.2vw, 34px);
+  --r-fs-sm: 14.5px;
+  --r-fs-xs: 13px;
+  --r-fs-h1: clamp(28px, 3vw, 34px);
   --r-fs-h2: 21px;
   --r-fs-h3: 17px;
-  --r-lh: 1.55;
+  --r-lh: var(--records-body-leading, 1.55);
 
   /* spacing & shape */
   --r-s1: 4px; --r-s2: 8px; --r-s3: 12px; --r-s4: 16px; --r-s5: 24px; --r-s6: 32px; --r-s7: 48px;
-  --r-radius: 8px;
-  --r-radius-sm: 5px;
-  --r-control-h: 42px;
+  --r-radius: var(--records-radius-card, 16px);
+  --r-radius-sm: var(--records-radius-control, 10px);
+  --r-control-h: var(--records-touch-target, 44px);
   --r-gutter: 16px;
 
   /* elevation */
-  --r-shadow-1: 0 1px 2px rgba(31, 35, 40, .06), 0 1px 1px rgba(31, 35, 40, .04);
-  --r-shadow-2: 0 2px 6px rgba(31, 35, 40, .07), 0 8px 24px rgba(31, 35, 40, .06);
-  --r-shadow-3: 0 12px 40px rgba(31, 35, 40, .16);
+  --r-shadow-1: 0 1px 3px rgb(32 39 53 / 4%);
+  --r-shadow-2: var(--records-shadow-card, 0 8px 24px rgb(32 39 53 / 6%), 0 1px 3px rgb(32 39 53 / 4%));
+  --r-shadow-3: 0 12px 40px rgba(32, 39, 53, .16);
   --r-focus: 0 0 0 3px #fff, 0 0 0 5px var(--r-orange);
 
   /* motion */
-  --r-dur: 160ms;
+  --r-dur: var(--records-motion, 160ms);
   --r-ease: cubic-bezier(.2, .7, .3, 1);
 }
 @media (prefers-reduced-motion: reduce) {

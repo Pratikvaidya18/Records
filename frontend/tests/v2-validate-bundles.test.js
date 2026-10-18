@@ -23,7 +23,7 @@ test('validation report: grouped findings with observed/expected, provenance, lo
   expect(groups[1].find('.r-badge.r-ok').text()).toContain('Verified');
   expect(w.text()).toContain('12 premium findings available');
   expect(w.text()).not.toContain('0 basic');
-  expect(link(w, 'Upgrade in Billing').attributes('href')).toBe('/app/billing');
+  expect(link(w, 'Upgrade in Billing').attributes('href')).toBe('/records/workspace/billing');
   expect(w.text()).toContain('Minimum wage: table not loaded for Haryana');
   expect(w.text()).toContain('pf.wage_ceiling');
   expect(w.find('.r-badge.r-teal').text()).toContain('Corroborated');
@@ -88,7 +88,7 @@ test('bundles: applicability shows applicable / format not supplied / insufficie
   const create = JSON.parse(apiCalls(mock, 'POST', '/bundles')[0].body);
   expect(create.zones).toEqual(['South']);
   expect(create.location_ids).toBeUndefined();
-  expect(window.location.pathname).toMatch(/^\/app\/bundles\/b-\d+$/);
+  expect(window.location.pathname).toMatch(/^\/records\/workspace\/runs\/b-\d+\/processing$/);
   w.unmount();
 });
 
@@ -139,7 +139,7 @@ test('download ZIP: 402 is shown with a link to billing, not a broken file', asy
   expect(apiCalls(mock, 'GET', '/bundles/b-5/download.zip')).toHaveLength(1);
   const alert = w.find('[role=alert]');
   expect(alert.text()).toContain('This needs the Basic plan or higher.');
-  expect(alert.find('a').attributes('href')).toBe('/app/billing');
+  expect(alert.find('a').attributes('href')).toBe('/records/workspace/billing');
   w.unmount();
 });
 

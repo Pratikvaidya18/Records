@@ -1,5 +1,5 @@
 <script setup>
-defineProps({to: {type: String, default: '/'}, compact: Boolean});
+defineProps({to: {type: String, default: '/records'}, compact: Boolean});
 import RLink from './RLink.vue';
 </script>
 <template>

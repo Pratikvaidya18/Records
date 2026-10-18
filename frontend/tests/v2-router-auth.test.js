@@ -4,29 +4,34 @@ import {matchPath, safeNext} from '../src/v2/router.js';
 
 afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = ''; window.history.replaceState(null, '', '/'); });
 
-test('route table: public, app, params and unknown paths', () => {
-  expect(matchPath('/').name).toBe('landing');
-  expect(matchPath('/pricing').name).toBe('pricing');
-  expect(matchPath('/app').auth).toBe(true);
-  expect(matchPath('/app/library/clra-ka-xiii')).toMatchObject({name: 'library-detail', params: {id: 'clra-ka-xiii'}});
-  expect(matchPath('/app/bundles/b-1/')).toMatchObject({name: 'bundle-detail', params: {id: 'b-1'}});
-  expect(matchPath('/nope/x')).toMatchObject({name: 'landing', unknown: true});
-  expect(safeNext('https://evil.example')).toBe('/app');
-  expect(safeNext('//evil.example/app')).toBe('/app');
-  expect(safeNext('/app/validate?dataset=x')).toBe('/app/validate?dataset=x');
+test('route table: MENU_CONFIG proposed routes, params, extras and unknown paths', () => {
+  expect(matchPath('/records')).toMatchObject({name: 'PUB01', auth: false});
+  expect(matchPath('/records/pricing').name).toBe('PUB02');
+  expect(matchPath('/myspace/records')).toMatchObject({name: 'HOME01', auth: true});
+  expect(matchPath('/records/workspace')).toMatchObject({name: 'HOME02', auth: true});
+  expect(matchPath('/records/workspace/runs/new/validation')).toMatchObject({name: 'RUN08', params: {runId: 'new'}});
+  expect(matchPath('/records/workspace/returns/reminders').name).toBe('RET03');      // static beats :returnId
+  expect(matchPath('/records/workspace/returns/r-1')).toMatchObject({name: 'RET02', params: {returnId: 'r-1'}});
+  expect(matchPath('/records/workspace/library/clra-ka-xiii')).toMatchObject({name: 'library-detail', params: {id: 'clra-ka-xiii'}});
+  expect(matchPath('/records/workspace/runs/b-1/preview/')).toMatchObject({name: 'RUN14', params: {runId: 'b-1'}});
+  expect(matchPath('/nope/x')).toMatchObject({name: 'PUB01', unknown: true});
+  expect(safeNext('https://evil.example')).toBe('/myspace/records');
+  expect(safeNext('//evil.example/app')).toBe('/myspace/records');
+  expect(safeNext('/records/pricing')).toBe('/myspace/records');
+  expect(safeNext('/records/workspace/runs/new/validation?dataset=x')).toBe('/records/workspace/runs/new/validation?dataset=x');
 });
 
-test('unknown path renders the landing page at /', async () => {
+test('unknown path renders the landing page at /records', async () => {
   const {w} = await mountAt('/does-not-exist', {authed: false});
-  expect(window.location.pathname).toBe('/');
+  expect(window.location.pathname).toBe('/records');
   expect(w.text()).toContain('Statutory registers and returns');
   w.unmount();
 });
 
 test('auth guard: /app without a session goes to /login?next=, login returns to the page', async () => {
   const {w, mock} = await mountAt('/app/locations', {authed: false});
-  expect(window.location.pathname).toBe('/login');
-  expect(new URLSearchParams(window.location.search).get('next')).toBe('/app/locations');
+  expect(window.location.pathname).toBe('/records/sign-in');
+  expect(new URLSearchParams(window.location.search).get('next')).toBe('/records/workspace/locations');
   expect(apiCalls(mock, 'GET', '/me')).toHaveLength(1);
   expect(apiCalls(mock, 'GET', '/locations')).toHaveLength(0); // nothing org-scoped before sign-in
   await w.find('#li-email').setValue('priya@example.test');
@@ -34,11 +39,11 @@ test('auth guard: /app without a session goes to /login?next=, login returns to 
   await w.find('form').trigger('submit');
   await settle();
   expect(w.text()).toContain('Email or password is incorrect.');
-  expect(window.location.pathname).toBe('/login');
+  expect(window.location.pathname).toBe('/records/sign-in');
   await w.find('#li-password').setValue('correct-horse');
   await w.find('form').trigger('submit');
   await settle();
-  expect(window.location.pathname).toBe('/app/locations');
+  expect(window.location.pathname).toBe('/records/workspace/locations');
   expect(w.text()).toContain('Pune plant');
   w.unmount();
 });
@@ -78,10 +83,10 @@ test('location form validates required fields and contractor-site details before
 test('session expiry mid-use (401) sends the user to login with next', async () => {
   const {w, mock} = await mountAt('/app');
   mock.state.authed = false;
-  await link(w, 'Locations').trigger('click', {button: 0});
+  await link(w, 'Establishments and locations').trigger('click', {button: 0});
   await settle();
-  expect(window.location.pathname).toBe('/login');
-  expect(new URLSearchParams(window.location.search).get('next')).toBe('/app/locations');
+  expect(window.location.pathname).toBe('/records/sign-in');
+  expect(new URLSearchParams(window.location.search).get('next')).toBe('/records/workspace/locations');
   w.unmount();
 });
 
@@ -92,6 +97,6 @@ test('sign out posts logout with CSRF and returns to landing', async () => {
   const out = apiCalls(mock, 'POST', '/auth/logout');
   expect(out).toHaveLength(1);
   expect(out[0].headers['X-CSRF-Token']).toBe('csrf-token-1');
-  expect(window.location.pathname).toBe('/');
+  expect(window.location.pathname).toBe('/records');
   w.unmount();
 });

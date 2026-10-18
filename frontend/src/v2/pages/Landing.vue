@@ -134,5 +134,5 @@ const tiers = [
 .r-cta-band{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;background:var(--r-surface);border:1px solid var(--r-rule);border-left:4px solid var(--r-orange);border-radius:var(--r-radius);padding:28px}
 .r-cta-band p{margin:0;color:var(--r-text-2);max-width:640px}
 @media (max-width:1024px){.r-hero-grid{grid-template-columns:1fr;gap:32px}.r-steps,.r-tiers{grid-template-columns:repeat(2,minmax(0,1fr))}.r-live-card{grid-template-columns:repeat(3,minmax(0,1fr))}.r-live-note{grid-column:1/-1}}
-@media (max-width:640px){.r-hero{padding:32px 0 56px}.r-steps,.r-tiers,.r-three{grid-template-columns:1fr}.r-live-card{grid-template-columns:1fr 1fr}.r-hero-sub{font-size:16.5px}}
+@media (max-width:640px){.r-hero{padding:32px 0 56px}.r-steps,.r-tiers,.r-three{grid-template-columns:minmax(0,1fr)}.r-live-card{grid-template-columns:repeat(2,minmax(0,1fr))}.r-hero-sub{font-size:16.5px}}
 </style>

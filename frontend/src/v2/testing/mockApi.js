@@ -113,7 +113,7 @@ export function createMockApi(opts = {}) {
       ? (state.authed = true, json(200, {user: state.user, org: state.org, csrf: state.csrf}))
       : json(401, {error: 'invalid credentials', code: 'unauthorized'}),
     'POST /auth/logout': () => { state.authed = false; return json(204, null); },
-    'GET /me': () => json(200, {user: state.user, org: state.org, csrf: state.csrf, subscription: state.subscription}),
+    'GET /me': () => json(200, {user: state.user, org: state.org, csrf: state.csrf, subscription: state.subscription, ...(opts.me || {})}),
     'GET /plans': () => json(200, demoPlans()),
     'GET /locations': () => json(200, state.locations),
     'POST /locations': ({body}) => { const l = {...body, id: 'loc-' + state.seq++, org_id: state.org.id}; state.locations.push(l); return json(201, l); },

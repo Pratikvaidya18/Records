@@ -30,8 +30,10 @@ export const ORG_KINDS = [
   {value: 'company', label: 'Company or group', hint: 'You keep registers for your own establishments.'},
   {value: 'consultant', label: 'Compliance consultant', hint: 'You prepare registers for client organisations.'},
   {value: 'contractor', label: 'Contractor', hint: 'You deploy workers at principal employers’ sites.'},
-  {value: 'managed_service', label: 'Managed service team', hint: 'You run compliance operations on behalf of others.'},
+  {value: 'managed_service', label: 'Managed service team', hint: 'You run compliance operations on behalf of others.', phase2: true},
 ];
+/** Kinds a new account can choose (docs/project/CONTRACTS_ROLES.md); managed service is phase 2. */
+export const SIGNUP_KINDS = ORG_KINDS.filter(k => !k.phase2);
 export const orgKindLabel = k => ORG_KINDS.find(o => o.value === k)?.label || k || '—';
 
 export const ACTS = {

@@ -50,7 +50,7 @@ test('data: 422 upload shows the per-row error table and imports nothing', async
   expect(table.findAll('tbody tr')).toHaveLength(2);
   expect(w.text()).toContain('Nothing was imported');
   expect(w.find('a[href="/api/v2/templates/input.xlsx"]').exists()).toBe(true);
-  expect(link(w, 'Open classic mapping workspace').attributes('href')).toBe('/app/classic');
+  expect(link(w, 'Open classic mapping workspace').attributes('href')).toBe('/records/workspace/classic-mapping');
   w.unmount();
 });
 
@@ -75,16 +75,17 @@ test('data: dataset detail lists employees with search and location filter, and 
   w.unmount();
 });
 
-test('MySpace summarises org, plan and suggests the next validation in the Records run', async () => {
-  const {w} = await mountAt('/app');
+test('workspace overview summarises org, plan and suggests the next validation in the run', async () => {
+  const {w} = await mountAt('/records/workspace');
   expect(w.text()).toContain('Rao Textiles');
   expect(w.text()).toContain('Free plan');
-  expect(w.text()).toContain('Your work, in one place.');            // company persona
+  expect(w.find('h1').text()).toBe('Workspace overview');
+  expect(w.find('[data-test=ov-ready]').text()).toContain('1');                 // demo dataset: latest period not generated
+  expect(w.find('[data-test=ov-review]').text()).toContain('Unavailable');
   expect(w.text()).toContain('Run validation for 2026-09');
   const a = link(w, 'Validate');
-  expect(w.findAll('a').some(x => x.attributes('href') === '/app/records?step=review&dataset=ds-demo&period=2026-09')).toBe(true);
+  expect(w.findAll('a').some(x => x.attributes('href') === '/records/workspace/runs/new/validation?dataset=ds-demo&period=2026-09')).toBe(true);
   expect(a).toBeTruthy();
-  expect(w.find('[data-test=ms-running]').text()).toBe('0');
   expect(w.find('[data-test=ms-missing]').text()).toContain('No bundle yet');
   w.unmount();
 });
@@ -105,7 +106,7 @@ test('library: filters are sent to GET /library and the detail marks unbound col
   await settle();
   await link(w, 'Form XIII').trigger('click', {button: 0});
   await settle();
-  expect(window.location.pathname).toBe('/app/library/clra-karnataka-form-xiii');
+  expect(window.location.pathname).toBe('/records/workspace/library/clra-karnataka-form-xiii');
   expect(w.text()).toContain('1 need data');
   expect(w.findAll('.r-unbound')).toHaveLength(1);
   const obj = w.find('object.r-pdf');

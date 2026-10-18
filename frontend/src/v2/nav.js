@@ -14,9 +14,10 @@ export const RUN_SLUGS = Object.fromEntries(Object.values(SCREENS).filter(s => s
 
 // ---- capabilities (docs/project/CONTRACTS_ROLES.md, phase 1) ----
 const READ = ['workspace.read', 'run.read', 'source.read', 'mapping.read', 'validation.read', 'output.read', 'repository.read', 'inspection.read',
-  'return.read', 'obligation.read', 'location.read', 'organization.read', 'approval.read', 'billing.read'];
+  'return.read', 'obligation.read', 'location.read', 'organization.read', 'approval.read', 'billing.read',
+  'applicability.read', 'collection.read', 'fact.read', 'job.read'];
 const WRITE = ['source.write', 'validation.run', 'output.create', 'return.write', 'approval.decide'];
-const ADMIN = ['location.manage', 'organization.manage', 'access.manage', 'billing.manage', 'dataset.delete'];
+const ADMIN = ['client.read', 'location.manage', 'organization.manage', 'access.manage', 'billing.manage', 'dataset.delete'];
 /** Capabilities the phase-1 server grants or denies. Others in MENU_CONFIG are not enforced yet. */
 export const KNOWN_CAPS = new Set([...READ, ...WRITE, ...ADMIN]);
 const ADMIN_CAPS = [...READ, ...WRITE, ...ADMIN];

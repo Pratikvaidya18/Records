@@ -4,16 +4,18 @@ import BrandLogo from './BrandLogo.vue';
 import RLink from './RLink.vue';
 import {route} from '../router.js';
 import {session} from '../api.js';
+import {P} from '../nav.js';
 const open = ref(false);
 watch(() => route.full, () => { open.value = false; });
-const links = [['/records/coverage', 'Coverage'], ['/records/pricing', 'Pricing']];
+// Public header from the spec: Records home · Coverage · Pricing · Help · Sign in.
+const links = [[P.home, 'Records home'], [P.coverage, 'Coverage'], [P.pricing, 'Pricing'], [P.help, 'Help']];
 </script>
 <template>
   <div class="r-public">
     <a class="r-skip" href="#r-main">Skip to content</a>
     <header class="r-pub-head">
       <div class="r-pub-inner">
-        <BrandLogo />
+        <BrandLogo to="/records" />
         <button type="button" class="r-btn r-ghost r-menu-btn" :aria-expanded="open" aria-controls="r-pub-nav" @click="open = !open">
           <span aria-hidden="true">☰</span> Menu
         </button>
@@ -38,7 +40,7 @@ const links = [['/records/coverage', 'Coverage'], ['/records/pricing', 'Pricing'
         </div>
         <p class="r-xs r-muted r-pub-legal">Outputs are prepared from your data; legal certification remains with your compliance reviewer. Prices shown are illustrative and checkout runs in test mode.</p>
         <nav aria-label="Footer" class="r-row r-small">
-          <RLink to="/records/coverage">Coverage</RLink><RLink to="/records/pricing">Pricing</RLink><RLink to="/records/sign-up">Create account</RLink><RLink to="/records/sign-in">Sign in</RLink>
+          <RLink to="/records/coverage">Coverage</RLink><RLink to="/records/pricing">Pricing</RLink><RLink to="/records/help">Help</RLink><RLink to="/records/sign-up">Create account</RLink><RLink to="/records/sign-in">Sign in</RLink>
         </nav>
       </div>
     </footer>
@@ -67,5 +69,5 @@ const links = [['/records/coverage', 'Coverage'], ['/records/pricing', 'Pricing'
 .r-pub-foot-inner{display:grid;grid-template-columns:1.2fr 2fr auto;gap:24px;align-items:start}
 .r-pub-foot-inner .r-row{gap:18px}
 .r-pub-legal{max-width:520px}
-@media (max-width:900px){.r-pub-foot-inner{grid-template-columns:1fr}}
+@media (max-width:900px){.r-pub-foot-inner{grid-template-columns:minmax(0,1fr)}}
 </style>

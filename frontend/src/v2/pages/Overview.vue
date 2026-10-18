@@ -45,7 +45,7 @@ const actions = computed(() => {
   if (ds) {
     const latest = sortPeriods(ds.periods).at(-1);
     const q = `dataset=${encodeURIComponent(ds.id)}&period=${encodeURIComponent(latest || '')}`;
-    if (latest) a.push({text: `Run validation for ${latest} (${ds.name})`, to: `/records/workspace/runs/new/validation&${q}`, cta: 'Validate'});
+    if (latest) a.push({text: `Run validation for ${latest} (${ds.name})`, to: `/records/workspace/runs/new/validation?${q}`, cta: 'Validate'});
     if (latest && !bundles.value.some(b => (b.request?.dataset_id === ds.id) && b.request?.period_to >= latest))
       a.push({text: `Generate the register bundle for ${periodLabel(latest)}`, to: `/records/workspace/runs/new/documents?${q}`, cta: 'Build bundle'});
   }
@@ -161,12 +161,12 @@ const periodText = b => b.request?.period_from ? (b.request.period_from === b.re
 .r-dash-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){/* summary cards */
 .r-sum-card{box-shadow:var(--r-shadow-2)}
-.r-dash-cards{grid-template-columns:1fr}}
+.r-dash-cards{grid-template-columns:minmax(0,1fr)}}
 .r-card-title{font-size:var(--r-fs-sm);color:var(--r-text-2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
 .r-card-link{display:inline-block;margin-top:12px;font-weight:600;font-size:var(--r-fs-sm)}
 .r-dash-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .r-span-all{grid-column:1/-1}
-@media (max-width:900px){.r-dash-grid{grid-template-columns:1fr}}
+@media (max-width:900px){.r-dash-grid{grid-template-columns:minmax(0,1fr)}}
 .r-actions-list{list-style:none;padding:0;margin:0}
 .r-actions-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;border-top:1px solid var(--r-rule)}
 .r-actions-list li:first-child{border-top:0}

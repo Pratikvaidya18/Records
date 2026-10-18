@@ -3,7 +3,7 @@ import {reactive, ref, computed} from 'vue';
 import RLink from '../components/RLink.vue';
 import {register} from '../api.js';
 import {navigate, route} from '../router.js';
-import {ORG_KINDS} from '../constants.js';
+import {SIGNUP_KINDS} from '../constants.js';
 
 const f = reactive({name: '', email: '', password: '', confirm: '', org_name: '', org_kind: 'company'});
 const touched = reactive({});
@@ -78,7 +78,7 @@ async function submit() {
         <fieldset>
           <legend class="r-label">Which describes you best?</legend>
           <div class="r-kind-grid">
-            <label v-for="k in ORG_KINDS" :key="k.value" class="r-kind" :class="{sel: f.org_kind === k.value}">
+            <label v-for="k in SIGNUP_KINDS" :key="k.value" class="r-kind" :class="{sel: f.org_kind === k.value}">
               <input type="radio" name="org_kind" :value="k.value" v-model="f.org_kind" />
               <span><strong>{{ k.label }}</strong><small>{{ k.hint }}</small></span>
             </label>
@@ -98,13 +98,7 @@ async function submit() {
 .r-pw-rules{list-style:none;padding:0;margin:-6px 0 0;display:flex;gap:16px;flex-wrap:wrap;color:var(--r-text-2)}
 .r-pw-rules li.ok{color:var(--r-ok)}
 .r-kind-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
-@media (max-width:560px){.r-kind-grid{grid-template-columns:1fr}}
-.r-kind{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--r-rule-strong);border-radius:var(--r-radius);padding:12px;cursor:pointer}
-.r-kind.sel{border-color:var(--r-orange);background:var(--r-orange-tint)}
-.r-kind:has(input:focus-visible){box-shadow:var(--r-focus)}
-.r-kind input{margin-top:3px}
-.r-kind strong{display:block;font-size:var(--r-fs-sm)}
-.r-kind small{color:var(--r-text-2)}
+@media (max-width:560px){.r-kind-grid{grid-template-columns:minmax(0,1fr)}}
 .r-wide{width:100%}
 .r-field-error:empty{display:none}
 </style>

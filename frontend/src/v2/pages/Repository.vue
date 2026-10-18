@@ -78,8 +78,8 @@ async function download(b) {
 <template>
   <div>
     <div class="r-page-head">
-      <div><p class="r-eyebrow">Repository</p><h1>Find the exact record</h1><p>Every bundle generated for this organisation and the registers inside it, plus the format library the engine fills from.</p></div>
-      <RLink to="/records/workspace/runs/new/context" class="r-btn r-primary">New Records run</RLink>
+      <div><p class="r-eyebrow">Records</p><h1>Documents and evidence repository</h1><p>Every bundle generated for this organisation and the registers inside it, plus the format library the engine fills from.</p></div>
+      <RLink to="/records/workspace/runs/new/context" class="r-btn r-primary">New register run</RLink>
     </div>
 
     <div class="r-tabs" role="tablist" aria-label="Repository views">
@@ -106,7 +106,7 @@ async function download(b) {
       <section class="r-card r-flush r-section" aria-labelledby="r-rb-h">
         <div class="r-card-head"><h2 id="r-rb-h">Bundles</h2><span class="r-small r-muted" data-test="repo-bundle-count">{{ shownBundles.length }} of {{ bundles.length }}</span></div>
         <p v-if="loading && store.bundles === null" class="r-empty" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading…</p>
-        <div v-else-if="!bundles.length" class="r-empty"><strong>No bundles yet</strong>Generated bundles appear here. <RLink to="/records/workspace/runs/new/context">Start a Records run</RLink>.</div>
+        <div v-else-if="!bundles.length" class="r-empty"><strong>No bundles yet</strong>Generated bundles appear here. <RLink to="/records/workspace/runs/new/context">Start a register run</RLink>.</div>
         <div v-else class="r-table-wrap" tabindex="0" role="region" aria-label="Bundles list">
           <table class="r-table">
             <thead><tr><th scope="col">Bundle</th><th scope="col">Periods</th><th scope="col">Scope</th><th scope="col">Status</th><th scope="col" class="r-num">Done / total</th><th scope="col">Created</th><th scope="col"><span class="r-sr">Actions</span></th></tr></thead>
@@ -160,5 +160,5 @@ async function download(b) {
 .r-tabs button.active{color:var(--r-text);border-bottom-color:var(--r-orange)}
 .r-repo-filters{display:grid;grid-template-columns:2fr repeat(5,minmax(0,1fr)) auto;gap:12px;align-items:end}
 @media (max-width:1280px){.r-repo-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.r-repo-q{grid-column:1/-1}}
-@media (max-width:560px){.r-repo-filters{grid-template-columns:1fr}}
+@media (max-width:560px){.r-repo-filters{grid-template-columns:minmax(0,1fr)}}
 </style>
