@@ -1,0 +1,388 @@
+package platform
+
+import (
+	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/base64"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"net"
+	"net/http"
+	"net/mail"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+	"unicode/utf8"
+
+	"golang.org/x/crypto/argon2"
+
+	"interim-registers/workforce"
+)
+
+const (
+	sessionCookie   = "records_session"
+	sessionTTL      = 12 * time.Hour
+	minPasswordLen  = 10
+	maxPasswordLen  = 256
+	argonTime       = 2
+	argonMemoryKiB  = 19 * 1024
+	argonThreads    = 1
+	argonKeyLen     = 32
+	argonSaltLen    = 16
+	trialBundleCap  = 3
+	emailFailLimit  = 5
+	ipFailLimit     = 20
+	lockBase        = 30 * time.Second
+	lockMax         = 15 * time.Minute
+	limiterForgetAt = time.Hour
+)
+
+// ---------- password hashing (argon2id) ----------
+
+func hashPassword(pw string) (string, error) {
+	salt := make([]byte, argonSaltLen)
+	if _, err := randRead(salt); err != nil {
+		return "", err
+	}
+	key := argon2.IDKey([]byte(pw), salt, argonTime, argonMemoryKiB, argonThreads, argonKeyLen)
+	return fmt.Sprintf("$argon2id$v=%d$m=%d,t=%d,p=%d$%s$%s", argon2.Version, argonMemoryKiB, argonTime, argonThreads,
+		base64.RawStdEncoding.EncodeToString(salt), base64.RawStdEncoding.EncodeToString(key)), nil
+}
+
+func verifyPassword(encoded, pw string) bool {
+	parts := strings.Split(encoded, "$")
+	if len(parts) != 6 || parts[1] != "argon2id" {
+		return false
+	}
+	var m, t uint32
+	var p uint8
+	if _, err := fmt.Sscanf(parts[3], "m=%d,t=%d,p=%d", &m, &t, &p); err != nil {
+		return false
+	}
+	if m == 0 || m > 1<<20 || t == 0 || t > 10 || p == 0 {
+		return false
+	}
+	salt, err1 := base64.RawStdEncoding.DecodeString(parts[4])
+	want, err2 := base64.RawStdEncoding.DecodeString(parts[5])
+	if err1 != nil || err2 != nil || len(want) == 0 || len(want) > 64 {
+		return false
+	}
+	got := argon2.IDKey([]byte(pw), salt, t, m, p, uint32(len(want)))
+	return subtle.ConstantTimeCompare(got, want) == 1
+}
+
+// ---------- login rate limiting ----------
+
+type limitState struct {
+	fails int
+	until time.Time
+	last  time.Time
+}
+
+type loginLimiter struct {
+	mu    sync.Mutex
+	m     map[string]*limitState
+	clock func() time.Time
+}
+
+func newLoginLimiter(clock func() time.Time) *loginLimiter {
+	return &loginLimiter{m: map[string]*limitState{}, clock: clock}
+}
+
+// blockedFor returns how long the key is still locked.
+func (l *loginLimiter) blockedFor(keys ...string) time.Duration {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	now := l.clock()
+	var d time.Duration
+	for _, k := range keys {
+		if st, ok := l.m[k]; ok && st.until.After(now) {
+			if r := st.until.Sub(now); r > d {
+				d = r
+			}
+		}
+	}
+	return d
+}
+
+func (l *loginLimiter) fail(key string, threshold int) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	now := l.clock()
+	for k, st := range l.m { // forget stale entries
+		if now.Sub(st.last) > limiterForgetAt && !st.until.After(now) {
+			delete(l.m, k)
+		}
+	}
+	st := l.m[key]
+	if st == nil {
+		st = &limitState{}
+		l.m[key] = st
+	}
+	st.fails++
+	st.last = now
+	if st.fails >= threshold {
+		shift := st.fails - threshold
+		if shift > 5 {
+			shift = 5
+		}
+		d := lockBase << shift
+		if d > lockMax {
+			d = lockMax
+		}
+		st.until = now.Add(d)
+	}
+}
+
+func (l *loginLimiter) success(key string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	delete(l.m, key)
+}
+
+func clientIP(r *http.Request) string {
+	// RemoteAddr only: forwarded headers are spoofable unless a trusted
+	// proxy is configured, which is the integrator's concern.
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return r.RemoteAddr
+	}
+	return host
+}
+
+// ---------- sessions ----------
+
+func hashSessionID(id string) string {
+	h := sha256.Sum256([]byte("records-session:" + id))
+	return hex.EncodeToString(h[:])
+}
+
+func (s *Server) startSession(w http.ResponseWriter, u User) (Session, error) {
+	id := randomToken(32)
+	now := s.now()
+	sess := Session{
+		Hash:      hashSessionID(id),
+		UserID:    u.ID,
+		OrgID:     u.OrgID,
+		CSRF:      randomToken(32),
+		CreatedAt: now,
+		ExpiresAt: now.Add(sessionTTL),
+	}
+	if err := s.repo.PutSession(sess); err != nil {
+		return Session{}, err
+	}
+	http.SetCookie(w, &http.Cookie{
+		Name:     sessionCookie,
+		Value:    id,
+		Path:     "/",
+		Expires:  sess.ExpiresAt,
+		MaxAge:   int(sessionTTL / time.Second),
+		HttpOnly: true,
+		Secure:   s.cfg.SecureCookies,
+		SameSite: http.SameSiteStrictMode,
+	})
+	return sess, nil
+}
+
+func (s *Server) clearCookie(w http.ResponseWriter) {
+	http.SetCookie(w, &http.Cookie{
+		Name: sessionCookie, Value: "", Path: "/", MaxAge: -1,
+		HttpOnly: true, Secure: s.cfg.SecureCookies, SameSite: http.SameSiteStrictMode,
+	})
+}
+
+var errUnauth = &apiError{Status: http.StatusUnauthorized, Code: "unauthenticated", Msg: "sign in required"}
+
+func (s *Server) authenticate(r *http.Request) (*authCtx, *apiError) {
+	c, err := r.Cookie(sessionCookie)
+	if err != nil || c.Value == "" || len(c.Value) > 128 {
+		return nil, errUnauth
+	}
+	sess, err := s.repo.SessionByHash(hashSessionID(c.Value))
+	if err != nil {
+		return nil, errUnauth
+	}
+	if !sess.ExpiresAt.After(s.now()) {
+		_ = s.repo.DeleteSession(sess.Hash)
+		return nil, errUnauth
+	}
+	u, err := s.repo.UserByID(sess.UserID)
+	if err != nil {
+		return nil, errUnauth
+	}
+	o, err := s.repo.Org(sess.OrgID)
+	if err != nil {
+		return nil, errUnauth
+	}
+	return &authCtx{User: u, Org: orgView(o), Session: sess}, nil
+}
+
+// ---------- views ----------
+
+type userView struct {
+	ID        string    `json:"id"`
+	Name      string    `json:"name"`
+	Email     string    `json:"email"`
+	OrgID     string    `json:"org_id"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+type orgView = workforce.Org
+
+func viewUser(u User) userView {
+	return userView{ID: u.ID, Name: u.Name, Email: u.Email, OrgID: u.OrgID, CreatedAt: u.CreatedAt}
+}
+
+// ---------- handlers ----------
+
+type registerReq struct {
+	Name     string `json:"name"`
+	Email    string `json:"email"`
+	Password string `json:"password"`
+	OrgName  string `json:"org_name"`
+	OrgKind  string `json:"org_kind"`
+}
+
+var orgKinds = []string{"company", "consultant", "contractor", "managed_service"}
+
+func normaliseEmail(e string) (string, bool) {
+	e = strings.ToLower(strings.TrimSpace(e))
+	if len(e) > 254 || e == "" {
+		return "", false
+	}
+	a, err := mail.ParseAddress(e)
+	if err != nil || a.Address != e || !strings.Contains(e[strings.LastIndex(e, "@")+1:], ".") {
+		return "", false
+	}
+	return e, true
+}
+
+func cleanText(s string, max int) (string, bool) {
+	s = strings.TrimSpace(s)
+	if !utf8.ValidString(s) || utf8.RuneCountInString(s) > max {
+		return "", false
+	}
+	for _, r := range s {
+		if r < 0x20 || r == 0x7f {
+			return "", false
+		}
+	}
+	return s, true
+}
+
+func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request, _ params, _ *authCtx) *apiError {
+	var req registerReq
+	if e := decodeJSON(r, &req); e != nil {
+		return e
+	}
+	email, ok := normaliseEmail(req.Email)
+	if !ok {
+		return errf(http.StatusBadRequest, "invalid_email", "a valid email is required")
+	}
+	name, ok := cleanText(req.Name, 120)
+	if !ok || name == "" {
+		return errf(http.StatusBadRequest, "invalid_name", "name is required (max 120 characters)")
+	}
+	orgName, ok := cleanText(req.OrgName, 160)
+	if !ok || orgName == "" {
+		return errf(http.StatusBadRequest, "invalid_org_name", "org_name is required (max 160 characters)")
+	}
+	if req.OrgKind == "" {
+		req.OrgKind = "company"
+	}
+	if !contains(orgKinds, req.OrgKind) {
+		return errf(http.StatusBadRequest, "invalid_org_kind", "org_kind must be one of %s", strings.Join(orgKinds, ", "))
+	}
+	if utf8.RuneCountInString(req.Password) < minPasswordLen {
+		return errf(http.StatusBadRequest, "weak_password", "password must be at least %d characters", minPasswordLen)
+	}
+	if len(req.Password) > maxPasswordLen {
+		return errf(http.StatusBadRequest, "invalid_password", "password too long")
+	}
+	if _, err := s.repo.UserByEmail(email); err == nil {
+		return errf(http.StatusConflict, "email_taken", "an account with this email already exists")
+	}
+	ph, err := hashPassword(req.Password)
+	if err != nil {
+		return errf(http.StatusInternalServerError, "internal", "could not hash password")
+	}
+	now := s.now()
+	org := workforce.Org{ID: newID("org_"), Name: orgName, Kind: req.OrgKind, CreatedAt: now}
+	u := User{ID: newID("usr_"), OrgID: org.ID, Name: name, Email: email, PasswordHash: ph, CreatedAt: now}
+	sub := Subscription{OrgID: org.ID, Status: "trial", TrialTier: workforce.TierFree, BundleLimit: trialBundleCap, CreatedAt: now}
+	if err := s.repo.CreateAccount(u, org, sub); err != nil {
+		if errors.Is(err, ErrConflict) {
+			return errf(http.StatusConflict, "email_taken", "an account with this email already exists")
+		}
+		return repoErr(err)
+	}
+	sess, err := s.startSession(w, u)
+	if err != nil {
+		return repoErr(err)
+	}
+	writeJSON(w, http.StatusCreated, map[string]any{"user": viewUser(u), "org": org, "csrf": sess.CSRF})
+	return nil
+}
+
+func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request, _ params, _ *authCtx) *apiError {
+	var req struct {
+		Email    string `json:"email"`
+		Password string `json:"password"`
+	}
+	if e := decodeJSON(r, &req); e != nil {
+		return e
+	}
+	email := strings.ToLower(strings.TrimSpace(req.Email))
+	if len(email) > 254 || len(req.Password) > maxPasswordLen {
+		return errf(http.StatusUnauthorized, "invalid_credentials", "invalid email or password")
+	}
+	emailKey, ipKey := "email:"+email, "ip:"+clientIP(r)
+	if d := s.limiter.blockedFor(emailKey, ipKey); d > 0 {
+		w.Header().Set("Retry-After", strconv.Itoa(int(d.Seconds()+0.999)))
+		return errf(http.StatusTooManyRequests, "rate_limited", "too many failed sign-in attempts; try again later")
+	}
+	u, err := s.repo.UserByEmail(email)
+	hash := s.dummyHash
+	if err == nil {
+		hash = u.PasswordHash
+	}
+	ok := verifyPassword(hash, req.Password) // always run: uniform timing
+	if err != nil || !ok {
+		s.limiter.fail(emailKey, emailFailLimit)
+		s.limiter.fail(ipKey, ipFailLimit)
+		return errf(http.StatusUnauthorized, "invalid_credentials", "invalid email or password")
+	}
+	s.limiter.success(emailKey)
+	org, err := s.repo.Org(u.OrgID)
+	if err != nil {
+		return repoErr(err)
+	}
+	sess, err := s.startSession(w, u)
+	if err != nil {
+		return repoErr(err)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"user": viewUser(u), "org": org, "csrf": sess.CSRF})
+	return nil
+}
+
+func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	if a != nil {
+		if err := s.repo.DeleteSession(a.Session.Hash); err != nil {
+			return repoErr(err)
+		}
+	}
+	s.clearCookie(w)
+	w.WriteHeader(http.StatusNoContent)
+	return nil
+}
+
+func (s *Server) handleMe(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	sub, err := s.subscriptionView(a.Org.ID)
+	if err != nil {
+		return repoErr(err)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"user": viewUser(a.User), "org": a.Org, "csrf": a.Session.CSRF, "subscription": sub})
+	return nil
+}

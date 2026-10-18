@@ -1,0 +1,983 @@
+package compliance
+
+import (
+	"fmt"
+	"math/big"
+	"regexp"
+	"sort"
+	"strings"
+
+	"interim-registers/workforce"
+)
+
+// prepared holds one month record with its parsed numeric facts. Values that
+// are blank or unparseable are absent from the maps (blank ≠ zero).
+type prepared struct {
+	r      *workforce.MonthRecord
+	emp    *workforce.Employee
+	loc    *workforce.Location
+	first  string
+	last   string
+	dim    int
+	okPer  bool
+	regime string
+	earn   map[string]*big.Rat
+	ded    map[string]*big.Rat
+	scal   map[string]*big.Rat // gross,total_deductions,net_paid,rate_of_wages,days_*,weekly_offs,holidays,ot_hours
+	leave  map[string]*big.Rat
+	bad    []badField
+	// earnBad/dedBad: some component could not be parsed (sums cannot be checked)
+	earnBad, dedBad, leaveBad bool
+}
+
+type badField struct{ field, value, err string }
+
+func (p *prepared) v(k string) *big.Rat { return p.scal[k] }
+
+type vctx struct {
+	e          *Engine
+	tierMax    int
+	emps       map[string]*workforce.Employee
+	locs       map[string]*workforce.Location
+	recs       []*prepared
+	periods    []string
+	findings   []workforce.Finding
+	runs       int
+	passes     int
+	locked     map[string]int
+	unchecked  []string
+	seenUnchk  map[string]bool
+	params     []workforce.ParamUse
+	seenParams map[string]bool
+}
+
+func (c *vctx) visible(tier string) bool { return tierRank[tier] <= c.tierMax }
+
+func (c *vctx) skip(reason string) {
+	if !c.seenUnchk[reason] {
+		c.seenUnchk[reason] = true
+		c.unchecked = append(c.unchecked, reason)
+	}
+}
+
+func (c *vctx) use(p Param) {
+	u := p.Use()
+	k := u.Key + "@" + u.EffectiveFrom
+	if !c.seenParams[k] {
+		c.seenParams[k] = true
+		c.params = append(c.params, u)
+	}
+}
+
+// done records one evaluation (one check on one record/employee/group).
+// It passes when it produced no finding above "info".
+func (c *vctx) done(code string, fs []workforce.Finding) {
+	tier := catalogueByCode[code].Tier
+	if !c.visible(tier) {
+		c.locked[tier] += len(fs)
+		return
+	}
+	c.runs++
+	pass := true
+	for _, f := range fs {
+		if f.Severity != "info" {
+			pass = false
+		}
+	}
+	if pass {
+		c.passes++
+	}
+	c.findings = append(c.findings, fs...)
+}
+
+func newFinding(code string, p *prepared, sev, field, observed, expected, msg string) workforce.Finding {
+	info := catalogueByCode[code]
+	f := workforce.Finding{
+		Tier: info.Tier, Check: code, Severity: sev, Blocking: sev == "critical",
+		Field: field, Observed: observed, Expected: expected, Message: msg,
+		Remedy: info.Remedy, Rule: info.Rule,
+	}
+	if p != nil {
+		f.Employee = p.r.EmployeeCode
+		f.LocationID = p.r.LocationID
+		f.Period = p.r.Period
+		f.Source = p.r.Source
+	}
+	return f
+}
+
+// Validate runs every check. Checks of tiers above `tier` are run but only
+// counted in LockedByTier. Free checks are always shown.
+func (e *Engine) Validate(ds workforce.Dataset, locs []workforce.Location, periods []string, tier string) workforce.ValidationReport {
+	c := &vctx{e: e, emps: map[string]*workforce.Employee{}, locs: map[string]*workforce.Location{},
+		locked: map[string]int{}, seenUnchk: map[string]bool{}, seenParams: map[string]bool{}}
+	rank, ok := tierRank[tier]
+	if !ok {
+		c.skip(fmt.Sprintf("tier %q not recognised: only free checks shown", tier))
+		tier = workforce.TierFree
+	}
+	c.tierMax = rank
+	for i := range ds.Employees {
+		emp := &ds.Employees[i]
+		if _, dup := c.emps[emp.Code]; !dup && emp.Code != "" {
+			c.emps[emp.Code] = emp
+		}
+	}
+	for i := range locs {
+		c.locs[locs[i].ID] = &locs[i]
+	}
+	// scope
+	periodSet := map[string]bool{}
+	for _, p := range periods {
+		periodSet[p] = true
+	}
+	if len(periodSet) == 0 {
+		for _, p := range ds.Periods {
+			periodSet[p] = true
+		}
+	}
+	if len(periodSet) == 0 {
+		for _, m := range ds.Months {
+			periodSet[m.Period] = true
+		}
+	}
+	for p := range periodSet {
+		c.periods = append(c.periods, p)
+	}
+	sort.Strings(c.periods)
+	for i := range ds.Months {
+		m := &ds.Months[i]
+		if !periodSet[m.Period] {
+			continue
+		}
+		if len(locs) > 0 && c.locs[m.LocationID] == nil {
+			continue
+		}
+		c.recs = append(c.recs, e.prepare(m, c))
+	}
+	if len(locs) == 0 {
+		c.skip("state-specific checks (minimum wage, PT, LWF): no locations supplied")
+	}
+
+	c.freeChecks()
+	c.basicChecks()
+	c.premiumChecks()
+	c.platinumChecks()
+
+	// regime summary
+	regimes := map[string]bool{}
+	for _, p := range c.periods {
+		regimes[e.Regime(p)] = true
+	}
+	regime := ""
+	for r := range regimes {
+		if regime == "" {
+			regime = r
+		} else {
+			regime = "mixed"
+		}
+	}
+
+	sort.SliceStable(c.findings, func(a, b int) bool {
+		fa, fb := c.findings[a], c.findings[b]
+		if tierRank[fa.Tier] != tierRank[fb.Tier] {
+			return tierRank[fa.Tier] < tierRank[fb.Tier]
+		}
+		if fa.Period != fb.Period {
+			return fa.Period < fb.Period
+		}
+		if fa.LocationID != fb.LocationID {
+			return fa.LocationID < fb.LocationID
+		}
+		if fa.Employee != fb.Employee {
+			return fa.Employee < fb.Employee
+		}
+		return fa.Check < fb.Check
+	})
+	ids := map[string]int{}
+	for i := range c.findings {
+		f := &c.findings[i]
+		base := strings.Join([]string{f.Check, f.Period, f.LocationID, f.Employee, f.Field}, ":")
+		ids[base]++
+		f.ID = base
+		if n := ids[base]; n > 1 {
+			f.ID = fmt.Sprintf("%s#%d", base, n)
+		}
+	}
+	for _, t := range tierOrder {
+		if tierRank[t] > c.tierMax {
+			if _, ok := c.locked[t]; !ok {
+				c.locked[t] = 0
+			}
+		}
+	}
+	if c.findings == nil {
+		c.findings = []workforce.Finding{}
+	}
+	if c.unchecked == nil {
+		c.unchecked = []string{}
+	}
+	return workforce.ValidationReport{
+		Tier: tier, Regime: regime, ChecksRun: c.runs, ChecksPassed: c.passes,
+		Findings: c.findings, LockedByTier: c.locked, Unchecked: c.unchecked, Parameters: c.params,
+	}
+}
+
+func (e *Engine) prepare(m *workforce.MonthRecord, c *vctx) *prepared {
+	p := &prepared{r: m, emp: c.emps[m.EmployeeCode], loc: c.locs[m.LocationID],
+		earn: map[string]*big.Rat{}, ded: map[string]*big.Rat{}, scal: map[string]*big.Rat{}, leave: map[string]*big.Rat{}}
+	p.first, p.last, p.dim, p.okPer = periodBounds(m.Period)
+	p.regime = e.Regime(m.Period)
+	parse := func(field, s string) (*big.Rat, bool) {
+		v, ok, err := parseDec(s)
+		if err != nil {
+			p.bad = append(p.bad, badField{field, s, err.Error()})
+			return nil, false
+		}
+		return v, ok
+	}
+	for _, k := range sortedKeys(m.Earnings) {
+		if v, ok := parse("earn."+k, m.Earnings[k]); ok {
+			p.earn[k] = v
+		} else if strings.TrimSpace(m.Earnings[k]) != "" {
+			p.earnBad = true
+		}
+	}
+	for _, k := range sortedKeys(m.Deductions) {
+		if v, ok := parse("deduct."+k, m.Deductions[k]); ok {
+			p.ded[k] = v
+		} else if strings.TrimSpace(m.Deductions[k]) != "" {
+			p.dedBad = true
+		}
+	}
+	for _, k := range sortedKeys(m.LeaveDays) {
+		if v, ok := parse("leave."+k, m.LeaveDays[k]); ok {
+			p.leave[k] = v
+		} else if strings.TrimSpace(m.LeaveDays[k]) != "" {
+			p.leaveBad = true
+		}
+	}
+	for k, s := range map[string]string{
+		"gross": m.Gross, "total_deductions": m.TotalDeduct, "net_paid": m.NetPaid,
+		"rate_of_wages": m.RateOfWages, "days_payable": m.DaysPayable, "days_worked": m.DaysWorked,
+		"weekly_offs": m.WeeklyOffs, "holidays": m.Holidays, "ot_hours": m.OTHours,
+	} {
+		if v, ok := parse(k, s); ok {
+			p.scal[k] = v
+		}
+	}
+	sort.Slice(p.bad, func(a, b int) bool { return p.bad[a].field < p.bad[b].field })
+	return p
+}
+
+func sortedKeys(m map[string]string) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
+
+func sumMap(m map[string]*big.Rat) *big.Rat {
+	s := zero()
+	for _, v := range m {
+		s = add(s, v)
+	}
+	return s
+}
+
+// ---------- Free ----------
+
+func (c *vctx) freeChecks() {
+	const F = "FREE_PERIOD_REGIME"
+	for _, per := range c.periods {
+		var fs []workforce.Finding
+		switch c.e.Regime(per) {
+		case RegimeTransition:
+			f := newFinding(F, nil, "warning", "period", per, "split at "+c.e.commencement,
+				fmt.Sprintf("Wage period %s contains the Labour Codes commencement (%s). Split the period (1–20 Nov pre-code, 21–30 Nov Labour Code) or document the regime applied; both format sets are offered.", per, c.e.commencement))
+			f.Period = per
+			fs = append(fs, f)
+		case RegimeUnknown:
+			f := newFinding(F, nil, "critical", "period", per, "YYYY-MM", "Wage period is not a valid YYYY-MM month.")
+			f.Period = per
+			fs = append(fs, f)
+		}
+		c.done(F, fs)
+	}
+
+	seen := map[string]int{}
+	for _, p := range c.recs {
+		r := p.r
+		// FREE_IDENTITY
+		var fs []workforce.Finding
+		if strings.TrimSpace(r.EmployeeCode) == "" {
+			fs = append(fs, newFinding("FREE_IDENTITY", p, "critical", "employee_code", "", "employee code", "Month record has no employee code."))
+		} else if p.emp == nil {
+			fs = append(fs, newFinding("FREE_IDENTITY", p, "critical", "employee_code", r.EmployeeCode, "code present in Employees", "Employee code is not in the Employees list."))
+		} else if strings.TrimSpace(p.emp.Name) == "" {
+			fs = append(fs, newFinding("FREE_IDENTITY", p, "error", "emp.name", "", "employee name", "Employee name is blank."))
+		}
+		if !p.okPer {
+			fs = append(fs, newFinding("FREE_IDENTITY", p, "critical", "period", r.Period, "YYYY-MM", "Wage period is not a valid YYYY-MM month."))
+		}
+		c.done("FREE_IDENTITY", fs)
+
+		// FREE_DUPLICATE
+		key := r.EmployeeCode + "|" + r.LocationID + "|" + r.Period
+		seen[key]++
+		fs = nil
+		if seen[key] > 1 {
+			fs = append(fs, newFinding("FREE_DUPLICATE", p, "critical", "", fmt.Sprintf("occurrence %d", seen[key]), "1 row per employee/location/period", "Duplicate month row for the same employee, location and period."))
+		}
+		c.done("FREE_DUPLICATE", fs)
+
+		// FREE_NUMBER_FORMAT
+		fs = nil
+		for _, b := range p.bad {
+			fs = append(fs, newFinding("FREE_NUMBER_FORMAT", p, "critical", b.field, b.value, "plain decimal", b.err))
+		}
+		c.done("FREE_NUMBER_FORMAT", fs)
+
+		// FREE_MISSING (blank is not zero)
+		fs = nil
+		for _, fv := range [][2]string{{"gross", r.Gross}, {"total_deductions", r.TotalDeduct}, {"net_paid", r.NetPaid}} {
+			if strings.TrimSpace(fv[1]) == "" {
+				fs = append(fs, newFinding("FREE_MISSING", p, "error", fv[0], "(blank)", "a value (0 if truly zero)", fv[0]+" not supplied; blank is treated as not supplied, never as zero."))
+			}
+		}
+		c.done("FREE_MISSING", fs)
+
+		// FREE_GROSS_SUM
+		if g := p.v("gross"); g != nil && !p.earnBad && len(p.earn) > 0 {
+			s := sumMap(p.earn)
+			fs = nil
+			if s.Cmp(g) != 0 {
+				fs = append(fs, newFinding("FREE_GROSS_SUM", p, "error", "gross", money(g), money(s),
+					fmt.Sprintf("Gross %s does not equal the sum of earnings %s (difference %s).", money(g), money(s), money(sub(g, s)))))
+			}
+			c.done("FREE_GROSS_SUM", fs)
+		}
+		// FREE_DEDUCT_SUM
+		if t := p.v("total_deductions"); t != nil && !p.dedBad && len(p.ded) > 0 {
+			s := sumMap(p.ded)
+			fs = nil
+			if s.Cmp(t) != 0 {
+				fs = append(fs, newFinding("FREE_DEDUCT_SUM", p, "error", "total_deductions", money(t), money(s),
+					fmt.Sprintf("Total deductions %s does not equal the sum of deductions %s.", money(t), money(s))))
+			}
+			c.done("FREE_DEDUCT_SUM", fs)
+		}
+		// FREE_NET
+		if g, t, n := p.v("gross"), p.v("total_deductions"), p.v("net_paid"); g != nil && t != nil && n != nil {
+			exp := sub(g, t)
+			fs = nil
+			if exp.Cmp(n) != 0 {
+				fs = append(fs, newFinding("FREE_NET", p, "error", "net_paid", money(n), money(exp),
+					fmt.Sprintf("Net paid %s ≠ gross %s − deductions %s.", money(n), money(g), money(t))))
+			}
+			c.done("FREE_NET", fs)
+		}
+		// FREE_DAYS_RANGE
+		if p.okPer {
+			dim := big.NewRat(int64(p.dim), 1)
+			fs = nil
+			for _, k := range []string{"days_payable", "days_worked", "weekly_offs", "holidays"} {
+				if v := p.v(k); v != nil && v.Cmp(dim) > 0 {
+					fs = append(fs, newFinding("FREE_DAYS_RANGE", p, "error", k, num(v), fmt.Sprintf("≤ %d", p.dim),
+						fmt.Sprintf("%s %s exceeds the %d days in %s.", k, num(v), p.dim, r.Period)))
+				}
+			}
+			if !p.leaveBad && len(p.leave) > 0 {
+				if s := sumMap(p.leave); s.Cmp(dim) > 0 {
+					fs = append(fs, newFinding("FREE_DAYS_RANGE", p, "error", "leave_days", num(s), fmt.Sprintf("≤ %d", p.dim), "Total leave days exceed the days in the month."))
+				}
+			}
+			if len(r.Attendance) > p.dim {
+				for d := p.dim; d < len(r.Attendance); d++ {
+					if strings.TrimSpace(r.Attendance[d]) != "" {
+						fs = append(fs, newFinding("FREE_DAYS_RANGE", p, "error", fmt.Sprintf("att.day:%d", d+1), r.Attendance[d], fmt.Sprintf("no day %d in %s", d+1, r.Period),
+							fmt.Sprintf("Attendance entered for day %d, which does not exist in %s.", d+1, r.Period)))
+					}
+				}
+			}
+			c.done("FREE_DAYS_RANGE", fs)
+		}
+		// FREE_ATTENDANCE_COUNT
+		if dw := p.v("days_worked"); dw != nil && hasAttendance(r.Attendance) {
+			cnt := zero()
+			for _, a := range r.Attendance {
+				switch strings.ToUpper(strings.TrimSpace(a)) {
+				case "P":
+					cnt = add(cnt, mustDec("1"))
+				case "HD":
+					cnt = add(cnt, mustDec("0.5"))
+				}
+			}
+			fs = nil
+			if cnt.Cmp(dw) != 0 {
+				fs = append(fs, newFinding("FREE_ATTENDANCE_COUNT", p, "error", "days_worked", num(dw), num(cnt),
+					fmt.Sprintf("Days worked %s ≠ attendance count %s (P=1, HD=0.5).", num(dw), num(cnt))))
+			}
+			c.done("FREE_ATTENDANCE_COUNT", fs)
+		}
+		// FREE_DATES
+		if p.emp != nil && p.okPer {
+			fs = nil
+			if d := p.emp.DOJ; d != "" {
+				if !isDate(d) {
+					fs = append(fs, newFinding("FREE_DATES", p, "error", "emp.doj", d, "YYYY-MM-DD", "Date of joining is not a valid date."))
+				} else if d > p.last {
+					fs = append(fs, newFinding("FREE_DATES", p, "error", "emp.doj", d, "≤ "+p.last, "Employee joined after the end of this wage period but has a month record."))
+				}
+			}
+			if d := p.emp.DOL; d != "" {
+				if !isDate(d) {
+					fs = append(fs, newFinding("FREE_DATES", p, "error", "emp.dol", d, "YYYY-MM-DD", "Date of leaving is not a valid date."))
+				} else if d < p.first && isPaid(p) {
+					fs = append(fs, newFinding("FREE_DATES", p, "error", "emp.dol", d, "≥ "+p.first, "Employee left before this wage period started but is shown as paid/working."))
+				}
+			}
+			c.done("FREE_DATES", fs)
+		}
+		// FREE_NEGATIVE
+		fs = nil
+		neg := func(field string, v *big.Rat) {
+			if v != nil && v.Sign() < 0 {
+				fs = append(fs, newFinding("FREE_NEGATIVE", p, "error", field, money(v), "≥ 0", field+" is negative."))
+			}
+		}
+		for _, k := range sortedRatKeys(p.earn) {
+			neg("earn."+k, p.earn[k])
+		}
+		for _, k := range sortedRatKeys(p.ded) {
+			neg("deduct."+k, p.ded[k])
+		}
+		for _, k := range sortedRatKeys(p.leave) {
+			neg("leave."+k, p.leave[k])
+		}
+		for _, k := range sortedRatKeys(p.scal) {
+			neg(k, p.scal[k])
+		}
+		c.done("FREE_NEGATIVE", fs)
+	}
+}
+
+func sortedRatKeys(m map[string]*big.Rat) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
+
+func hasAttendance(a []string) bool {
+	for _, s := range a {
+		if strings.TrimSpace(s) != "" {
+			return true
+		}
+	}
+	return false
+}
+
+func isPaid(p *prepared) bool {
+	if g := p.v("gross"); g != nil && g.Sign() > 0 {
+		return true
+	}
+	if d := p.v("days_worked"); d != nil && d.Sign() > 0 {
+		return true
+	}
+	return false
+}
+
+// ---------- Basic ----------
+
+var uanRe = regexp.MustCompile(`^[0-9]{12}$`)
+
+// pfWages returns basic + DA; ok=false when basic is not supplied.
+func pfWages(p *prepared) (*big.Rat, bool) {
+	b, ok := p.earn["basic"]
+	if !ok {
+		return nil, false
+	}
+	w := new(big.Rat).Set(b)
+	if da, ok := p.earn["da"]; ok {
+		w = add(w, da)
+	}
+	return w, true
+}
+
+func (c *vctx) basicChecks() {
+	reg := c.e.reg
+	empRate, _ := reg.Lookup("epf.employee_rate", "Central", "", "9999-12-31")
+	for _, p := range c.recs {
+		if !p.okPer {
+			continue
+		}
+		wages, haveW := pfWages(p)
+		ceilings := reg.Within("epf.wage_ceiling", "Central", "", p.first, p.last)
+		if !haveW {
+			c.skip("PF base: earnings.basic not supplied for some records")
+		} else if len(ceilings) == 0 {
+			c.skip("PF base: no EPF wage ceiling in force for " + p.r.Period)
+		} else {
+			for _, cp := range ceilings {
+				c.use(cp)
+			}
+			c.use(empRate)
+			pf, havePF := p.ded["pf"]
+			// BASIC_PF_BASE
+			var fs []workforce.Finding
+			straddle := len(ceilings) > 1
+			if straddle && wages.Cmp(mustDec(ceilings[0].Value)) > 0 {
+				var parts []string
+				for _, cp := range ceilings {
+					parts = append(parts, fmt.Sprintf("%s (ceiling %s from %s)", money(minRat(wages, mustDec(cp.Value))), cp.Value, cp.EffectiveFrom))
+				}
+				f := newFinding("BASIC_PF_BASE", p, "warning", "pf_base", money(wages), strings.Join(parts, " or "),
+					fmt.Sprintf("Wage month %s straddles an EPF wage-ceiling change; PF base is %s. Split the period or document the policy (EPFO guidance pending).", p.r.Period, strings.Join(parts, " / ")))
+				f.Rule = ceilings[len(ceilings)-1].Provenance
+				fs = append(fs, f)
+			}
+			if !havePF && wages.Sign() > 0 {
+				fs = append(fs, newFinding("BASIC_PF_BASE", p, "info", "deduct.pf", "(blank)", "PF deduction or exclusion reason",
+					"PF deduction not supplied; PF applicability cannot be determined."))
+			}
+			c.done("BASIC_PF_BASE", fs)
+
+			// BASIC_PF_AMOUNT
+			if havePF {
+				fs = nil
+				rate := mustDec(empRate.Value)
+				var exps []*big.Rat
+				matched := false
+				for _, cp := range ceilings {
+					exp := applyRounding(percentOf(minRat(wages, mustDec(cp.Value)), rate), empRate.Rounding)
+					exps = append(exps, exp)
+					if exp.Cmp(pf) == 0 {
+						matched = true
+					}
+				}
+				maxCeil := mustDec(ceilings[len(ceilings)-1].Value)
+				uncapped := applyRounding(percentOf(wages, rate), empRate.Rounding)
+				expStr := joinMoney(exps)
+				switch {
+				case matched:
+				case wages.Cmp(maxCeil) > 0 && pf.Cmp(uncapped) == 0:
+					fs = append(fs, newFinding("BASIC_PF_AMOUNT", p, "info", "deduct.pf", money(pf), expStr,
+						"PF deducted on uncapped wages (12% of "+money(wages)+"). Permissible as a voluntary higher contribution; confirm the employer's policy."))
+				case pf.Sign() == 0 && wages.Cmp(maxCeil) > 0:
+					fs = append(fs, newFinding("BASIC_PF_AMOUNT", p, "info", "deduct.pf", "0.00", expStr,
+						"No PF deducted and wages exceed the ceiling: valid only for an 'excluded employee' (joined with wages above the ceiling and never a member). Verify."))
+				case pf.Cmp(exps[0]) < 0:
+					fs = append(fs, newFinding("BASIC_PF_AMOUNT", p, "error", "deduct.pf", money(pf), expStr,
+						fmt.Sprintf("Employee PF %s is below 12%% of the PF base (expected %s, rounded to nearest rupee).", money(pf), expStr)))
+				default:
+					fs = append(fs, newFinding("BASIC_PF_AMOUNT", p, "warning", "deduct.pf", money(pf), expStr,
+						fmt.Sprintf("Employee PF %s differs from 12%% of the PF base (expected %s).", money(pf), expStr)))
+				}
+				c.done("BASIC_PF_AMOUNT", fs)
+			}
+		}
+
+		// ESI
+		g := p.v("gross")
+		if g == nil {
+			c.skip("ESI: gross not supplied for some records")
+		} else if ceil, ok := reg.Lookup("esi.wage_ceiling", "Central", "", p.first); !ok {
+			c.skip("ESI: no wage ceiling in force for " + p.r.Period)
+		} else {
+			eeRate, _ := reg.Lookup("esi.employee_rate", "Central", "", p.first)
+			exempt, _ := reg.Lookup("esi.employee_exempt_avg_daily_wage", "Central", "", p.first)
+			c.use(ceil)
+			c.use(eeRate)
+			elig := new(big.Rat).Set(g)
+			for _, k := range []string{"ot_wages", "bonus", "arrears", "leave_encashment"} {
+				if v, ok := p.earn[k]; ok {
+					elig = sub(elig, v)
+				}
+			}
+			eligible := elig.Cmp(mustDec(ceil.Value)) <= 0
+			esi, haveESI := p.ded["esi"]
+			var fs []workforce.Finding
+			lowWage := false
+			if dp := p.v("days_payable"); dp != nil && dp.Sign() > 0 && exempt.Value != "" {
+				lowWage = quo(g, dp).Cmp(mustDec(exempt.Value)) <= 0
+				c.use(exempt)
+			}
+			switch {
+			case eligible && !haveESI:
+				fs = append(fs, newFinding("BASIC_ESI_ELIGIBILITY", p, "warning", "deduct.esi", "(blank)", "ESI deduction",
+					fmt.Sprintf("ESI wages %s ≤ ceiling %s but no ESI deduction supplied.", money(elig), ceil.Value)))
+			case eligible && esi.Sign() == 0 && !lowWage:
+				sev := "error"
+				msg := fmt.Sprintf("ESI wages %s ≤ ceiling %s but ESI deducted is 0.", money(elig), ceil.Value)
+				if p.loc == nil || p.loc.Registrations["esi_code"] == "" {
+					sev = "warning"
+					msg += " (No ESI code recorded for the location; confirm whether the establishment is covered.)"
+				}
+				fs = append(fs, newFinding("BASIC_ESI_ELIGIBILITY", p, sev, "deduct.esi", "0.00", "0.75% of gross", msg))
+			case !eligible && haveESI && esi.Sign() > 0:
+				fs = append(fs, newFinding("BASIC_ESI_ELIGIBILITY", p, "info", "deduct.esi", money(esi), "0.00 unless coverage continues",
+					fmt.Sprintf("ESI wages %s exceed the ceiling %s; deduction is valid only if the employee was covered at the start of the contribution period.", money(elig), ceil.Value)))
+			}
+			c.done("BASIC_ESI_ELIGIBILITY", fs)
+			if eligible && haveESI && esi.Sign() > 0 {
+				exp := applyRounding(percentOf(g, mustDec(eeRate.Value)), eeRate.Rounding)
+				diff := absRat(sub(esi, exp))
+				fs = nil
+				if diff.Sign() != 0 {
+					sev := "error"
+					if diff.Cmp(mustDec("1")) <= 0 {
+						sev = "warning"
+					}
+					fs = append(fs, newFinding("BASIC_ESI_AMOUNT", p, sev, "deduct.esi", money(esi), money(exp),
+						fmt.Sprintf("Employee ESI %s ≠ 0.75%% of gross %s = %s (rounded up to the rupee).", money(esi), money(g), money(exp))))
+				}
+				c.done("BASIC_ESI_AMOUNT", fs)
+			}
+		}
+
+		// BASIC_STATUTORY_IDS
+		if p.emp != nil {
+			var fs []workforce.Finding
+			if pf, ok := p.ded["pf"]; ok && pf.Sign() > 0 {
+				if strings.TrimSpace(p.emp.UAN) == "" {
+					fs = append(fs, newFinding("BASIC_STATUTORY_IDS", p, "error", "emp.uan", "(blank)", "12-digit UAN", "PF is deducted but the employee has no UAN."))
+				} else if !uanRe.MatchString(strings.TrimSpace(p.emp.UAN)) {
+					fs = append(fs, newFinding("BASIC_STATUTORY_IDS", p, "warning", "emp.uan", p.emp.UAN, "12-digit UAN", "UAN is not 12 digits."))
+				}
+			}
+			if esi, ok := p.ded["esi"]; ok && esi.Sign() > 0 && strings.TrimSpace(p.emp.ESINo) == "" {
+				fs = append(fs, newFinding("BASIC_STATUTORY_IDS", p, "error", "emp.esi_no", "(blank)", "ESI IP number", "ESI is deducted but the employee has no ESI number."))
+			}
+			c.done("BASIC_STATUTORY_IDS", fs)
+		}
+	}
+
+	// BASIC_REGISTER_FIELDS: once per employee in scope
+	done := map[string]bool{}
+	for _, p := range c.recs {
+		if p.emp == nil || done[p.emp.Code] {
+			continue
+		}
+		done[p.emp.Code] = true
+		var fs []workforce.Finding
+		for _, fv := range [][2]string{{"emp.father_or_spouse", p.emp.FatherOrSpouse}, {"emp.gender", p.emp.Gender}, {"emp.doj", p.emp.DOJ}, {"emp.designation", p.emp.Designation}} {
+			if strings.TrimSpace(fv[1]) == "" {
+				f := newFinding("BASIC_REGISTER_FIELDS", p, "warning", fv[0], "(blank)", "value", fv[0]+" is required by the statutory registers but not supplied.")
+				f.Period, f.Source = "", ""
+				fs = append(fs, f)
+			}
+		}
+		c.done("BASIC_REGISTER_FIELDS", fs)
+	}
+}
+
+func joinMoney(rs []*big.Rat) string {
+	var s []string
+	seen := map[string]bool{}
+	for _, r := range rs {
+		m := money(r)
+		if !seen[m] {
+			seen[m] = true
+			s = append(s, m)
+		}
+	}
+	return strings.Join(s, " or ")
+}
+
+// ---------- Premium ----------
+
+func (c *vctx) premiumChecks() {
+	reg := c.e.reg
+	mult, _ := reg.Lookup("ot.multiplier", "Central", "", "9999-12-31")
+	hpd, _ := reg.Lookup("ot.hours_per_day", "Central", "", "9999-12-31")
+	divisor, _ := reg.Lookup("min_wage.daily_divisor", "Central", "", "9999-12-31")
+	states := map[string]bool{}
+	for _, p := range c.recs {
+		if !p.okPer {
+			continue
+		}
+		state := ""
+		if p.loc != nil {
+			state = p.loc.State
+			states[state] = true
+		}
+		// PREM_MIN_WAGE
+		switch {
+		case p.loc == nil:
+			c.skip("minimum wage: location not supplied for some records")
+		case !reg.HasKey("min_wage.monthly", state):
+			c.skip("minimum wage: no sourced table for state " + state)
+		case p.emp == nil || p.emp.SkillCategory == "":
+			c.skip("minimum wage: skill category not supplied for some employees")
+		default:
+			mw, ok := reg.Lookup("min_wage.monthly", state, p.emp.SkillCategory, p.first)
+			if !ok {
+				c.skip(fmt.Sprintf("minimum wage: no table entry for %s/%s in force on %s", state, p.emp.SkillCategory, p.first))
+				break
+			}
+			c.use(mw)
+			min := mustDec(mw.Value)
+			sample := strings.Contains(mw.Provenance.Note, "SAMPLE")
+			prefix := ""
+			if sample {
+				prefix = "[SAMPLE TABLE – not a notified rate] "
+			}
+			var fs []workforce.Finding
+			ran := false
+			if rate := p.v("rate_of_wages"); rate != nil {
+				var floor *big.Rat
+				switch p.r.RateBasis {
+				case "monthly":
+					floor = min
+				case "daily":
+					c.use(divisor)
+					floor = quo(min, mustDec(divisor.Value))
+				}
+				if floor != nil {
+					ran = true
+					if rate.Cmp(floor) < 0 {
+						f := newFinding("PREM_MIN_WAGE", p, "warning", "rate_of_wages", money(rate), "≥ "+money(floor),
+							fmt.Sprintf("%s%s rate %s is below the %s minimum %s for %s (%s).", prefix, p.r.RateBasis, money(rate), state, money(floor), p.emp.SkillCategory, mw.Provenance.Note))
+						f.Rule = mw.Provenance
+						fs = append(fs, f)
+					}
+				}
+			}
+			if w, ok := pfWages(p); ok {
+				if dp := p.v("days_payable"); dp != nil {
+					ran = true
+					exp := quo(mul(min, dp), big.NewRat(int64(p.dim), 1))
+					if w.Cmp(roundHalfUp(exp, 2)) < 0 {
+						f := newFinding("PREM_MIN_WAGE", p, "warning", "earn.basic+da", money(w), "≥ "+money(exp),
+							fmt.Sprintf("%searned basic+DA %s is below the pro-rata minimum %s (%s × %s/%d days).", prefix, money(w), money(exp), money(min), num(dp), p.dim))
+						f.Rule = mw.Provenance
+						fs = append(fs, f)
+					}
+				}
+			}
+			if ran {
+				c.done("PREM_MIN_WAGE", fs)
+			} else {
+				c.skip("minimum wage: neither a monthly/daily rate nor basic + days payable supplied for some records")
+			}
+		}
+
+		// PREM_OT
+		otH := p.v("ot_hours")
+		otW, haveOTW := p.earn["ot_wages"]
+		if (otH != nil && otH.Sign() > 0) || (haveOTW && otW.Sign() > 0) {
+			var fs []workforce.Finding
+			skipOT := false
+			w, haveW := pfWages(p)
+			dp := p.v("days_payable")
+			switch {
+			case otH == nil || otH.Sign() == 0:
+				fs = append(fs, newFinding("PREM_OT", p, "warning", "ot_hours", "(blank)", "OT hours", "OT wages paid but OT hours not recorded (OT register needs hours)."))
+			case !haveOTW:
+				fs = append(fs, newFinding("PREM_OT", p, "error", "earn.ot_wages", "(blank)", "OT wages", "OT hours recorded but OT wages not supplied."))
+			case !haveW || dp == nil || dp.Sign() == 0:
+				c.skip("OT: basic or days payable not supplied for some records (hourly rate cannot be derived)")
+				fs = nil
+				skipOT = true
+			default:
+				c.use(mult)
+				c.use(hpd)
+				hourly := quo(quo(w, dp), mustDec(hpd.Value))
+				exp := roundHalfUp(mul(mul(otH, hourly), mustDec(mult.Value)), 2)
+				diff := sub(otW, exp)
+				if diff.Cmp(mustDec("-1")) < 0 {
+					f := newFinding("PREM_OT", p, "error", "earn.ot_wages", money(otW), money(exp),
+						fmt.Sprintf("OT wages %s below %s h × hourly %s × %s = %s.", money(otW), num(otH), money(hourly), mult.Value, money(exp)))
+					fs = append(fs, f)
+				} else if diff.Cmp(mustDec("1")) > 0 {
+					fs = append(fs, newFinding("PREM_OT", p, "info", "earn.ot_wages", money(otW), money(exp),
+						"OT wages exceed the minimum computed on basic+DA; the employer may use a wider ordinary-rate basis."))
+				}
+			}
+			if !skipOT {
+				c.done("PREM_OT", fs)
+			}
+		}
+
+		// PREM_PT
+		if p.loc != nil {
+			if !reg.HasKey("pt.slabs", state) {
+				c.skip("professional tax: no sourced slab for state " + state)
+			} else if pt, ok := reg.Lookup("pt.slabs", state, "", p.first); !ok {
+				c.skip(fmt.Sprintf("professional tax: no sourced slab for %s in force on %s", state, p.first))
+			} else if g := p.v("gross"); g == nil {
+				c.skip("professional tax: gross not supplied for some records")
+			} else {
+				gender := ""
+				if p.emp != nil {
+					gender = p.emp.Gender
+				}
+				exp, ok := slabAmount(pt, g, gender, p.r.Period[5:7])
+				if !ok {
+					c.skip("professional tax: gender not supplied (or not M/F) for some " + state + " employees")
+				} else {
+					c.use(pt)
+					var fs []workforce.Finding
+					have, okD := p.ded["pt"]
+					switch {
+					case !okD && exp.Sign() > 0:
+						fs = append(fs, newFinding("PREM_PT", p, "warning", "deduct.pt", "(blank)", money(exp), "PT deduction not supplied; the "+state+" slab requires "+money(exp)+"."))
+					case okD && have.Cmp(exp) != 0:
+						f := newFinding("PREM_PT", p, "warning", "deduct.pt", money(have), money(exp), fmt.Sprintf("PT %s differs from the %s slab amount %s for gross %s.", money(have), state, money(exp), money(g)))
+						f.Rule = pt.Provenance
+						fs = append(fs, f)
+					}
+					c.done("PREM_PT", fs)
+				}
+			}
+		}
+
+		// PREM_LEAVE
+		lCount := 0
+		for _, a := range p.r.Attendance {
+			if strings.ToUpper(strings.TrimSpace(a)) == "L" {
+				lCount++
+			}
+		}
+		if hasAttendance(p.r.Attendance) && !p.leaveBad && (lCount > 0 || len(p.leave) > 0) {
+			var fs []workforce.Finding
+			if len(p.leave) == 0 {
+				fs = append(fs, newFinding("PREM_LEAVE", p, "warning", "leave_days", "(blank)", fmt.Sprint(lCount), "Attendance shows leave (L) but leave days are not supplied."))
+			} else if s := sumMap(p.leave); s.Cmp(big.NewRat(int64(lCount), 1)) != 0 {
+				fs = append(fs, newFinding("PREM_LEAVE", p, "error", "leave_days", num(s), fmt.Sprint(lCount), fmt.Sprintf("Leave days %s ≠ %d L codes in attendance.", num(s), lCount)))
+			}
+			c.done("PREM_LEAVE", fs)
+		}
+	}
+	// PREM_LWF: no sourced rates.
+	for _, s := range sortedSet(states) {
+		c.skip("labour welfare fund: no sourced rates for state " + s)
+	}
+
+	// PREM_EQUAL_PAY
+	gap, _ := reg.Lookup("equal_pay.gap_threshold", "Central", "", "9999-12-31")
+	type grp struct {
+		sum map[string]*big.Rat
+		n   map[string]int
+		emp map[string][]string
+		any *prepared
+	}
+	groups := map[string]*grp{}
+	var keys []string
+	for _, p := range c.recs {
+		rate := p.v("rate_of_wages")
+		if p.emp == nil || rate == nil || p.emp.Gender == "" || p.emp.Designation == "" || p.r.RateBasis == "" {
+			continue
+		}
+		k := strings.Join([]string{p.r.Period, p.r.LocationID, strings.ToLower(strings.TrimSpace(p.emp.Designation)), p.r.RateBasis}, "|")
+		g := groups[k]
+		if g == nil {
+			g = &grp{sum: map[string]*big.Rat{}, n: map[string]int{}, emp: map[string][]string{}, any: p}
+			groups[k] = g
+			keys = append(keys, k)
+		}
+		if g.sum[p.emp.Gender] == nil {
+			g.sum[p.emp.Gender] = zero()
+		}
+		g.sum[p.emp.Gender] = add(g.sum[p.emp.Gender], rate)
+		g.n[p.emp.Gender]++
+		g.emp[p.emp.Gender] = append(g.emp[p.emp.Gender], p.emp.Code)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		g := groups[k]
+		if len(g.n) < 2 {
+			continue
+		}
+		c.use(gap)
+		var hi, lo *big.Rat
+		var hiG, loG string
+		for _, gd := range sortedIntKeys(g.n) {
+			avg := quo(g.sum[gd], big.NewRat(int64(g.n[gd]), 1))
+			if hi == nil || avg.Cmp(hi) > 0 {
+				hi, hiG = avg, gd
+			}
+			if lo == nil || avg.Cmp(lo) < 0 {
+				lo, loG = avg, gd
+			}
+		}
+		var fs []workforce.Finding
+		if hi.Sign() > 0 {
+			pct := quo(mul(sub(hi, lo), mustDec("100")), hi)
+			if pct.Cmp(mustDec(gap.Value)) > 0 {
+				f := newFinding("PREM_EQUAL_PAY", g.any, "warning", "rate_of_wages",
+					fmt.Sprintf("avg %s (%s: %s) vs %s (%s: %s); gap %s%%", money(hi), hiG, strings.Join(g.emp[hiG], ","), money(lo), loG, strings.Join(g.emp[loG], ","), num(roundHalfUp(pct, 2))),
+					"gap ≤ "+gap.Value+"% or documented reason",
+					fmt.Sprintf("Same designation %q at this location: average rate differs by gender by more than %s%%.", g.any.emp.Designation, gap.Value))
+				f.Employee = ""
+				f.Source = ""
+				fs = append(fs, f)
+			}
+		}
+		c.done("PREM_EQUAL_PAY", fs)
+	}
+}
+
+func sortedSet(m map[string]bool) []string {
+	var out []string
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
+
+func sortedIntKeys(m map[string]int) []string {
+	var out []string
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// ---------- Platinum ----------
+
+func (c *vctx) platinumChecks() {
+	var pre []string
+	seenPre := map[string]bool{}
+	for _, p := range c.recs {
+		if !p.okPer {
+			continue
+		}
+		if p.regime == RegimePreCode {
+			if !seenPre[p.r.Period] {
+				seenPre[p.r.Period] = true
+				pre = append(pre, p.r.Period)
+			}
+			continue
+		}
+		line, calc, ok := c.e.restructureLine(p)
+		if !ok {
+			c.skip("50% wage rule: earnings.basic not supplied for some records")
+			continue
+		}
+		capP, _ := c.e.reg.Lookup("code_wages.exclusion_cap", "Central", "", c.e.commencement)
+		c.use(capP)
+		var fs []workforce.Finding
+		if calc.excess.Sign() > 0 {
+			pct := quo(mul(calc.excl, mustDec("100")), calc.total)
+			msg := fmt.Sprintf("Excluded components %s are %s%% of total remuneration %s; %s above the %s%% cap is deemed wages (wages per Code %s; employer PF delta %s/month).",
+				line.Exclusions, num(roundHalfUp(pct, 2)), line.TotalRemuneration, line.ExcessOver50, capP.Value, line.WagesPerCode, line.EmployerPFDelta)
+			if p.regime == RegimeTransition {
+				msg += " Transition month: rule applies only to wages for 21–30 Nov 2025."
+			}
+			fs = append(fs, newFinding("PLAT_WAGE_DEFINITION", p, "warning", "earnings", line.Exclusions+" excluded", "≤ "+money(percentOf(calc.total, mustDec(capP.Value))), msg))
+		}
+		c.done("PLAT_WAGE_DEFINITION", fs)
+	}
+	if len(pre) > 0 {
+		sort.Strings(pre)
+		c.skip("50% wage rule: not applicable to pre-code wage periods " + strings.Join(pre, ", "))
+	}
+}

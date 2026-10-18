@@ -1,0 +1,570 @@
+{
+ "schema": "records-binding-dictionary-v1",
+ "notes": [
+  "Ordered rules: the first rule whose 'match' regex (Python re, case-insensitive) matches the normalised label wins.",
+  "Labels are normalised before matching: lower case, curly quotes made straight, whitespace collapsed, trailing ':' '-' '.' removed.",
+  "Optional 'group' / 'not_group' regexes test the parent (merged) heading; optional 'title' / 'not_title' test the entry title and file name.",
+  "confidence 0.9 = exact or near-exact statutory label; 0.6 = weaker or generic label. Anything not matched stays unbound (binding \"\").",
+  "Binding key grammar is documented in backend/workforce/types.go and enforced by tools/catalogue/build_catalogue.py and backend/library."
+ ],
+ "column_rules": [
+  {
+   "match": "^(s\\.?\\s*no|sl\\.?\\s*no|sr\\.?\\s*no|serial\\s*(no|number)|sno|s\\.?\\s*no\\.?|sl|sr)\\b\\.?$",
+   "binding": "calc.serial",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(sl|sr|s)\\.?\\s*no\\.?$",
+   "binding": "calc.serial",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(sr|sl|s)\\.?\\s*no\\.?\\s*in the register",
+   "binding": "calc.serial",
+   "confidence": 0.6
+  },
+  {
+   "match": "^serial (no|number) in the register",
+   "binding": "calc.serial",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(emp(loyee)?\\.?\\s*(code|id|no|number)|empcode|empid|emp id|token\\s*(no|number)?|employee number|ticket\\s*no)$",
+   "binding": "emp.code",
+   "confidence": 0.9
+  },
+  {
+   "match": "\\buan\\b",
+   "binding": "emp.uan",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(pf|epf|p\\.f\\.?)\\s*(a/?c\\.?\\s*)?(no|number|account\\s*(no|number))\\.?$",
+   "binding": "emp.pf_no",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(esi|esic|e\\.s\\.i\\.?)\\s*(insurance\\s*)?(no|number|ip\\s*no)\\.?$",
+   "binding": "emp.esi_no",
+   "confidence": 0.9
+  },
+  {
+   "match": "^insurance (no|number)$",
+   "binding": "emp.esi_no",
+   "confidence": 0.6
+  },
+  {
+   "match": "father'?s?\\s*/\\s*husband'?s?|father'?s?\\s*(or|/)\\s*husband|husband'?s?\\s*/\\s*father|father'?s? name|fathers/husbands",
+   "not_group": "nominee",
+   "binding": "emp.father_or_spouse",
+   "confidence": 0.9
+  },
+  {
+   "match": "^name (of )?(the )?woman",
+   "binding": "emp.name",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(full\\s+)?name (and surname )?of (the )?(employee|workman|worker|workmen|person|building worker|employee/workman|the employee)$",
+   "binding": "emp.name",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(full\\s+)?name of (the )?(employee|workman|worker)s?\\b(?!.*(father|husband|address|nominee|witness))",
+   "binding": "emp.name",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(emp(loyee)?\\.?\\s*name|employee'?s? name|name|name of the employee|workman'?s? name|worker'?s? name)$",
+   "binding": "emp.name",
+   "confidence": 0.9
+  },
+  {
+   "match": "^name and surname of (the )?(workman|worker|employee)",
+   "binding": "emp.name",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(sex|gender|male\\s*/\\s*female|m\\s*/\\s*f)$",
+   "binding": "emp.gender",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(date of birth|dob|d\\.o\\.b)$",
+   "binding": "emp.dob",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(date of joining|doj|d\\.o\\.j|date of entry into service|date of appointment|date of employment|date of commencement of employment|joining date)$",
+   "binding": "emp.doj",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(date of (leaving|exit|termination( of employment)?|separation)|dol|date of termination of employment)$",
+   "binding": "emp.dol",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(designation|designation\\s*/\\s*department|designation\\s*/\\s*nature of (work|employment)|nature of (work|employment)\\s*/\\s*designation|occupation|designation\\s*/\\s*category|category\\s*/\\s*designation)$",
+   "binding": "emp.designation",
+   "confidence": 0.9
+  },
+  {
+   "match": "^nature of (work|employment)$",
+   "not_title": "equal remuneration|maternity",
+   "binding": "emp.designation",
+   "confidence": 0.6
+  },
+  {
+   "match": "^department$",
+   "binding": "emp.department",
+   "confidence": 0.9
+  },
+  {
+   "match": "^department in which employed$",
+   "binding": "emp.department",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(permanent (home )?address|address of (the )?(employee|workman)|home address)",
+   "binding": "emp.address",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(rate of wages|wages fixed|fixed wages|rate of wage|wage rate|rate of pay|minimum rate of wages( payable)?|wages fixed including vda|normal rate of wages|rate of wages/piece rate)$",
+   "binding": "month.rate_of_wages",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(rate of wages|wages fixed|fixed wages|rate of minimum wages|minimum wages|wage rate)\\b",
+   "binding": "month.rate_of_wages",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(no\\.?\\s*of\\s*|number of\\s*|total\\s*)?(days worked|days of work|days present|worked days|present days)$",
+   "binding": "month.days_worked",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(no\\.?\\s*of\\s*|number of\\s*|total\\s*)?(payable days|days payable|paid days)$",
+   "binding": "month.days_payable",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(no\\.?\\s*of\\s*|number of\\s*|total\\s*)?(weekly offs?|weekly holidays?)$",
+   "binding": "month.weekly_offs",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(wo|w\\.o|weekly off)$",
+   "binding": "month.weekly_offs",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(h|nh|nfh|holidays?|national (and|&) festival holidays?)$",
+   "binding": "month.holidays",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(p|present)$",
+   "binding": "month.days_worked",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(el|pl|earned leave|privilege leave)$",
+   "binding": "leave.EL",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(cl|casual leave)$",
+   "binding": "leave.CL",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(sl|sick leave)$",
+   "binding": "leave.SL",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(ml|maternity leave)$",
+   "binding": "leave.ML",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(total\\s*)?(overtime|ot)\\s*hours( worked)?$|^total (ot|overtime) hours worked$|^(total )?overtime worked$",
+   "binding": "month.ot_hours",
+   "confidence": 0.9
+  },
+  {
+   "match": "^total overtime (hours )?worked",
+   "binding": "month.ot_hours",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(basic|basic wages?|basic pay|basic salary|basic wage of salary|basic wage or salary)$",
+   "binding": "earn.basic",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(da|d\\.a\\.?|vda|dearness allowance|variable dearness allowance|special allowance \\(vda\\))$",
+   "binding": "earn.da",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(hra|h\\.r\\.a\\.?|house rent allowance)$",
+   "binding": "earn.hra",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(conveyance|conv-? ?eyance|conveyance allowance)$",
+   "binding": "earn.conveyance",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(special all(owance)?|spl\\.? all(owance)?)$",
+   "binding": "earn.special",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(ot|overtime|overtime wages|overtime earnings|ot wages|ot earnings|ot amount|overtime amount)$",
+   "group": "earn|wage|allowance|^$",
+   "binding": "earn.ot_wages",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(overtime|ot) (earnings|wages)",
+   "binding": "earn.ot_wages",
+   "confidence": 0.6
+  },
+  {
+   "match": "^bonus$",
+   "binding": "earn.bonus",
+   "confidence": 0.9
+  },
+  {
+   "match": "^arrears?$",
+   "binding": "earn.arrears",
+   "confidence": 0.9
+  },
+  {
+   "match": "^incentives?$",
+   "binding": "earn.incentive",
+   "confidence": 0.9
+  },
+  {
+   "match": "^leave encashment$",
+   "binding": "earn.leave_encashment",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(other allowances?|others)$",
+   "group": "earn|allowance|wages",
+   "binding": "earn.other_allowance",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(pf|epf|p\\.f\\.?|provident fund|employees provident fund)$",
+   "group": "deduct",
+   "binding": "deduct.pf",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(esi|esic|e\\.s\\.i\\.?|employees state insurance)$",
+   "group": "deduct",
+   "binding": "deduct.esi",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(pt|p\\.t\\.?|p\\.\\s*tax|professional tax|prof\\.? tax)$",
+   "binding": "deduct.pt",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(lwf|mlwf|labour welfare fund)$",
+   "group": "deduct",
+   "binding": "deduct.lwf",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(tds|income tax|i\\.\\s*tax|income tax/tds|tds/income tax)$",
+   "binding": "deduct.tds",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(advance|advances|salary advance|recovery of advances?)$",
+   "group": "deduct",
+   "binding": "deduct.advance",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(fine|fines)$",
+   "group": "deduct",
+   "binding": "deduct.fines",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(damage|damages|damage or loss|damages\\s*/\\s*loss|damage/loss|deduction for damage or loss)$",
+   "group": "deduct",
+   "binding": "deduct.damage",
+   "confidence": 0.9
+  },
+  {
+   "match": "^canteen",
+   "group": "deduct",
+   "binding": "deduct.canteen",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(others|other|other deductions?)$",
+   "group": "deduct",
+   "binding": "deduct.other",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(pf|epf|provident fund)$",
+   "binding": "deduct.pf",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(esi|esic)$",
+   "binding": "deduct.esi",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(lwf|mlwf)$",
+   "binding": "deduct.lwf",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(total|gross|total earnings|gross wages|gross earnings|gross salary|total wages)$",
+   "group": "earn|wages|allowance",
+   "binding": "month.gross",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(total|total deductions?|gross deductions?)$",
+   "group": "deduct",
+   "binding": "month.total_deductions",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(gross wages payable|gross wages|gross earnings|gross salary|total earnings|gross|total gross|gross wages paid|total amount of wages earned)$",
+   "binding": "month.gross",
+   "confidence": 0.9
+  },
+  {
+   "match": "^gross wages",
+   "binding": "month.gross",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(total deductions?|gross deductions?|total amount of deductions?)$",
+   "binding": "month.total_deductions",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(net amount paid|net wages|net wages paid|net payable|net pay|net salary|net amount of wages paid|actual wages paid|net amount payable|net wages payable|net amount|net payment|net paid)$",
+   "binding": "month.net_paid",
+   "confidence": 0.9
+  },
+  {
+   "match": "^net (amount|wages)",
+   "binding": "month.net_paid",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(date of payment|date of payment of wages|payment date|date of payment of wages/salary)$",
+   "not_title": "advance",
+   "binding": "month.payment_date",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(mode of payment|mode of payment cash/cheque no|payment mode)",
+   "binding": "month.payment_mode",
+   "confidence": 0.9
+  },
+  {
+   "match": "^date of offence$",
+   "title": "fine",
+   "binding": "event.fines.date",
+   "confidence": 0.6
+  },
+  {
+   "match": "^act (or|/) omission for which fine (is )?imposed$|^act\\s*/\\s*commission for which fine imposed$",
+   "binding": "event.fines.particulars",
+   "confidence": 0.9
+  },
+  {
+   "match": "^amount of (the )?fines? imposed$",
+   "binding": "event.fines.amount",
+   "confidence": 0.9
+  },
+  {
+   "match": "^particulars of damage(/| or )loss$|^damage/loss caused$",
+   "binding": "event.damages.particulars",
+   "confidence": 0.9
+  },
+  {
+   "match": "^date of damage( or loss|/loss)?$",
+   "binding": "event.damages.date",
+   "confidence": 0.9
+  },
+  {
+   "match": "^date of damage or loss$",
+   "binding": "event.damages.date",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(amount of deduction( imposed)?|total amount of deduction imposed)$",
+   "title": "damage|loss|deduction",
+   "binding": "event.damages.amount",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(amount of advance( given| made)?|advance amount)$",
+   "binding": "event.advances.amount",
+   "confidence": 0.9
+  },
+  {
+   "match": "^date of advance( given)?$",
+   "binding": "event.advances.date",
+   "confidence": 0.9
+  },
+  {
+   "match": "^purposes? for which (the )?advance (was )?(made|given)",
+   "binding": "event.advances.particulars",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(no\\.?|number) of instal?ments by which (the )?advance",
+   "binding": "event.advances.installment",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(no\\.?|number) of instal?ments",
+   "title": "advance",
+   "not_title": "damage|fine",
+   "binding": "event.advances.installment",
+   "confidence": 0.6
+  },
+  {
+   "match": "^(no\\.?|number) of instal?ments",
+   "title": "damage|loss",
+   "not_title": "advance",
+   "binding": "event.damages.installment",
+   "confidence": 0.6
+  },
+  {
+   "match": "signature\\s*(/|or)\\s*thumb|thumb impression|signature of (the )?(employee|workman|worker)|employee signature|^signature$",
+   "binding": "sign.employee",
+   "confidence": 0.9
+  },
+  {
+   "match": "initials? of (the )?(employer|contractor|paymaster|manager)|signature of (the )?(employer|contractor|paymaster|manager)",
+   "binding": "sign.employer",
+   "confidence": 0.9
+  },
+  {
+   "match": "^(remarks?|remarks if any|remarks\\.|remark)$",
+   "binding": "month.remarks",
+   "confidence": 0.9
+  }
+ ],
+ "header_rules": [
+  {
+   "match": "^(\\d+\\.\\s*)?name (and|&) father'?s?|^(\\d+\\.\\s*)?name of (the )?(employee|workman|worker) with father",
+   "binding": "emp.name"
+  },
+  {
+   "match": "principal employer",
+   "binding": "loc.principal_employer"
+  },
+  {
+   "match": "(name and address of|name & address of|name of)( the)? (sub-? ?)?contractor|employer/contractor",
+   "binding": "loc.contractor"
+  },
+  {
+   "match": "^nature and location of work|^nature of work|^location of work",
+   "binding": "loc.nature_of_work"
+  },
+  {
+   "match": "^(name (and|&) address of (the )?(establishment|factory|shop))",
+   "binding": "loc.name"
+  },
+  {
+   "match": "^name of (the )?(establishment|factory|shop)",
+   "binding": "loc.name"
+  },
+  {
+   "match": "^(address|address of (the )?(establishment|factory))$",
+   "binding": "loc.address"
+  },
+  {
+   "match": "^name of (the )?(employer|occupier|owner)",
+   "binding": "org.name"
+  },
+  {
+   "match": "^(month|period|wage period|month ending|for the month of|month and year|for the month ending|register for the month of|month of|for the period|month/year)$",
+   "binding": "calc.period"
+  },
+  {
+   "match": "^(for the month|wage period|month ending|for the month ending)",
+   "binding": "calc.period"
+  },
+  {
+   "match": "^(registration no|registration number|reg\\.? no)",
+   "domain": "se",
+   "binding": "loc.registrations.se"
+  },
+  {
+   "match": "^(licen[cs]e no|licen[cs]e number)",
+   "domain": "clra",
+   "binding": "loc.registrations.clra_licence"
+  },
+  {
+   "match": "^(licen[cs]e no|registration no)",
+   "domain": "factories",
+   "binding": "loc.registrations.factory_licence"
+  },
+  {
+   "match": "^(pf code|epf code|pf establishment code)$",
+   "binding": "loc.registrations.pf_code"
+  },
+  {
+   "match": "^(esi code|esic code)$",
+   "binding": "loc.registrations.esi_code"
+  },
+  {
+   "match": "^(\\d+\\.\\s*)?name of (the )?(workman|employee|worker|person)$",
+   "binding": "emp.name"
+  },
+  {
+   "match": "^(\\d+\\.\\s*)?name and address of (the )?(workman|employee)$",
+   "binding": "emp.name"
+  },
+  {
+   "match": "^(\\d+\\.\\s*)?father'?s?\\s*/\\s*husband'?s?\\s*name",
+   "binding": "emp.father_or_spouse"
+  },
+  {
+   "match": "^(\\d+\\.\\s*)?(nature of employment\\s*/\\s*designation|designation)$",
+   "binding": "emp.designation"
+  },
+  {
+   "match": "^(\\d+\\.\\s*)?date of (joining|entry into service)$",
+   "binding": "emp.doj"
+  },
+  {
+   "match": "^location$",
+   "binding": "loc.address"
+  },
+  {
+   "match": "^total number of workers employed$",
+   "binding": "loc.headcount"
+  },
+  {
+   "match": "^(\\d+\\.\\s*)?(age or date of birth|date of birth)$",
+   "binding": "emp.dob"
+  }
+ ]
+}

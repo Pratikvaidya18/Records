@@ -1,0 +1,110 @@
+<script setup>
+import {reactive, ref, computed} from 'vue';
+import RLink from '../components/RLink.vue';
+import {register} from '../api.js';
+import {navigate, route} from '../router.js';
+import {ORG_KINDS} from '../constants.js';
+
+const f = reactive({name: '', email: '', password: '', confirm: '', org_name: '', org_kind: 'company'});
+const touched = reactive({});
+const serverField = reactive({});
+const formError = ref('');
+const busy = ref(false);
+const plan = typeof route.query.plan === 'string' ? route.query.plan : '';
+
+const rules = computed(() => [
+  {ok: f.password.length >= 10, text: 'At least 10 characters'},
+  {ok: f.password.length > 0 && f.confirm === f.password, text: 'Both password fields match'},
+]);
+const errors = computed(() => ({
+  name: !f.name.trim() ? 'Enter your name.' : '',
+  email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim()) ? 'Enter a valid email address.' : serverField.email || '',
+  password: f.password.length < 10 ? 'Password must be at least 10 characters.' : serverField.password || '',
+  confirm: f.confirm !== f.password ? 'Passwords do not match.' : '',
+  org_name: !f.org_name.trim() ? 'Enter your organisation name.' : '',
+  org_kind: !f.org_kind ? 'Choose what describes you best.' : '',
+}));
+const show = k => (touched[k] || touched._submit) && errors.value[k];
+function edit(k) { serverField[k] = ''; }
+
+async function submit() {
+  touched._submit = true; formError.value = '';
+  if (Object.values(errors.value).some(Boolean)) {
+    const first = Object.keys(errors.value).find(k => errors.value[k]);
+    document.getElementById('su-' + first)?.focus();
+    return;
+  }
+  busy.value = true;
+  try {
+    await register({name: f.name.trim(), email: f.email.trim(), password: f.password, org_name: f.org_name.trim(), org_kind: f.org_kind});
+    navigate('/app/onboarding' + (plan ? '?plan=' + encodeURIComponent(plan) : ''));
+  } catch (e) {
+    const msg = e.message || 'Could not create the account.';
+    if (e.status === 409 || /email/i.test(e.code) || /already/i.test(msg)) { serverField.email = e.status === 409 ? 'An account with this email already exists. Sign in instead.' : msg; document.getElementById('su-email')?.focus(); }
+    else if (/password/i.test(e.code) || /password/i.test(msg)) { serverField.password = msg; document.getElementById('su-password')?.focus(); }
+    else formError.value = msg;
+  } finally { busy.value = false; }
+}
+</script>
+
+<template>
+  <div class="r-pub-inner r-auth">
+    <div class="r-auth-card r-card r-raised">
+      <p class="r-eyebrow">Create account</p>
+      <h1>Start with Records</h1>
+      <p class="r-muted">Free plan includes every mandatory check. <span v-if="plan">You picked the <strong>{{ plan }}</strong> plan — you can confirm it in Billing after setup.</span></p>
+      <div v-if="formError" class="r-alert r-err" role="alert"><span class="r-alert-icon" aria-hidden="true">!</span><div>{{ formError }}</div></div>
+      <form novalidate @submit.prevent="submit" class="r-stack">
+        <label class="r-field"><span>Your name</span>
+          <input id="su-name" v-model="f.name" autocomplete="name" :aria-invalid="!!show('name')" aria-describedby="su-name-e" @blur="touched.name = true" />
+          <span id="su-name-e" class="r-field-error" aria-live="polite">{{ show('name') || '' }}</span></label>
+        <label class="r-field"><span>Work email</span>
+          <input id="su-email" v-model="f.email" type="email" autocomplete="email" :aria-invalid="!!show('email')" aria-describedby="su-email-e" @blur="touched.email = true" @input="edit('email')" />
+          <span id="su-email-e" class="r-field-error" aria-live="polite">{{ show('email') || '' }}<template v-if="serverField.email && show('email')"> <RLink to="/login">Sign in</RLink></template></span></label>
+        <div class="r-form-grid">
+          <label class="r-field"><span>Password</span>
+            <input id="su-password" v-model="f.password" type="password" autocomplete="new-password" :aria-invalid="!!show('password')" aria-describedby="su-pw-rules su-password-e" @blur="touched.password = true" @input="edit('password')" />
+            <span id="su-password-e" class="r-field-error" aria-live="polite">{{ show('password') || '' }}</span></label>
+          <label class="r-field"><span>Confirm password</span>
+            <input id="su-confirm" v-model="f.confirm" type="password" autocomplete="new-password" :aria-invalid="!!show('confirm')" aria-describedby="su-confirm-e" @blur="touched.confirm = true" />
+            <span id="su-confirm-e" class="r-field-error" aria-live="polite">{{ show('confirm') || '' }}</span></label>
+        </div>
+        <ul id="su-pw-rules" class="r-pw-rules r-xs" aria-label="Password rules">
+          <li v-for="r in rules" :key="r.text" :class="{ok: r.ok}"><span aria-hidden="true">{{ r.ok ? '✓' : '○' }}</span> {{ r.text }}<span class="r-sr">{{ r.ok ? ' (met)' : ' (not met)' }}</span></li>
+        </ul>
+        <label class="r-field"><span>Organisation name</span>
+          <input id="su-org_name" v-model="f.org_name" autocomplete="organization" :aria-invalid="!!show('org_name')" aria-describedby="su-org-e" @blur="touched.org_name = true" />
+          <span id="su-org-e" class="r-field-error" aria-live="polite">{{ show('org_name') || '' }}</span></label>
+        <fieldset>
+          <legend class="r-label">Which describes you best?</legend>
+          <div class="r-kind-grid">
+            <label v-for="k in ORG_KINDS" :key="k.value" class="r-kind" :class="{sel: f.org_kind === k.value}">
+              <input type="radio" name="org_kind" :value="k.value" v-model="f.org_kind" />
+              <span><strong>{{ k.label }}</strong><small>{{ k.hint }}</small></span>
+            </label>
+          </div>
+        </fieldset>
+        <button type="submit" class="r-btn r-primary r-lg r-wide" :disabled="busy">{{ busy ? 'Creating account…' : 'Create account' }}</button>
+        <p class="r-small r-muted">Already registered? <RLink to="/login">Sign in</RLink></p>
+      </form>
+    </div>
+  </div>
+</template>
+
+<style>
+.r-auth{padding-top:40px;display:flex;justify-content:center}
+.r-auth-card{width:100%;max-width:620px}
+.r-auth-card.narrow{max-width:440px}
+.r-pw-rules{list-style:none;padding:0;margin:-6px 0 0;display:flex;gap:16px;flex-wrap:wrap;color:var(--r-text-2)}
+.r-pw-rules li.ok{color:var(--r-ok)}
+.r-kind-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+@media (max-width:560px){.r-kind-grid{grid-template-columns:1fr}}
+.r-kind{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--r-rule-strong);border-radius:var(--r-radius);padding:12px;cursor:pointer}
+.r-kind.sel{border-color:var(--r-orange);background:var(--r-orange-tint)}
+.r-kind:has(input:focus-visible){box-shadow:var(--r-focus)}
+.r-kind input{margin-top:3px}
+.r-kind strong{display:block;font-size:var(--r-fs-sm)}
+.r-kind small{color:var(--r-text-2)}
+.r-wide{width:100%}
+.r-field-error:empty{display:none}
+</style>
