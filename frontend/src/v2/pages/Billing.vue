@@ -49,7 +49,7 @@ async function checkout() {
 
 <template>
   <div>
-    <div class="r-page-head"><div><h1>Billing</h1><p>Your plan, test-mode checkout and order history.</p></div></div>
+    <div class="r-page-head"><div><p class="r-eyebrow">Plans &amp; pricing</p><h1>Plans &amp; pricing</h1><p>Your plan, the plans available, test-mode checkout and order history.</p></div><a href="/pricing" class="r-btn r-ghost">Compare all plan features</a></div>
     <div class="r-testmode" role="note"><strong>Test mode – no real payment.</strong> Checkout creates a test order and entitlement only. Prices are illustrative.</div>
 
     <div class="r-bill-grid">
@@ -74,7 +74,7 @@ async function checkout() {
             <div class="r-bill-plans">
               <label v-for="p in paid" :key="p.id" class="r-kind" :class="{sel: planId === p.id}">
                 <input type="radio" name="plan" :value="p.id" v-model="planId" />
-                <span><strong>{{ p.name }} <span class="r-xs r-muted">· {{ TIER_SHORT[p.tier] }}</span></strong><small>{{ money(p.price_inr_month) }} {{ p.price_basis || '/ month' }}<template v-if="tierRank(p.tier) <= tierRank(currentTier) && p.tier !== 'free'"> · your tier already includes this</template></small></span>
+                <span><strong>{{ p.name }} <span class="r-xs r-muted">· {{ TIER_SHORT[p.tier] }}</span></strong><small>{{ money(p.price_inr_month) }} {{ p.price_basis || '/ month' }}<template v-if="tierRank(p.tier) <= tierRank(currentTier) && p.tier !== 'free'"> · your tier already includes this</template><template v-if="p.includes?.length"><br>{{ p.includes.join(' · ') }}</template></small></span>
               </label>
             </div>
           </fieldset>

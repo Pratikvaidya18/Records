@@ -48,8 +48,8 @@ const sumMap = m => Object.values(m || {}).filter(v => v !== '').length;
           <p>{{ num(ds.employees?.length) }} employees · {{ num(ds.months?.length) }} month records · created {{ dateLabel(ds.created_at) }}<template v-if="ds.source_hash"> · source <span class="r-mono" :title="ds.source_hash">{{ ds.source_hash.slice(0, 12) }}…</span></template></p>
         </div>
         <div class="r-row">
-          <RLink :to="'/app/validate?dataset=' + encodeURIComponent(ds.id)" class="r-btn">Validate</RLink>
-          <RLink :to="'/app/bundles?dataset=' + encodeURIComponent(ds.id)" class="r-btn r-primary">Generate registers</RLink>
+          <RLink :to="'/app/records?step=review&dataset=' + encodeURIComponent(ds.id)" class="r-btn">Validate</RLink>
+          <RLink :to="'/app/records?step=forms&dataset=' + encodeURIComponent(ds.id)" class="r-btn r-primary">Generate registers</RLink>
         </div>
       </div>
       <div class="r-period-strip" role="list" aria-label="Periods in this dataset">

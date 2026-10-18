@@ -24,7 +24,7 @@ const sourceOf = b => BINDING_SOURCE[(b || '').split(/[.:]/)[0]] || '';
 
 <template>
   <div>
-    <p class="r-small"><RLink to="/app/library">← Format library</RLink></p>
+    <p class="r-small"><RLink to="/app/repository?tab=library">← Format library</RLink></p>
     <ApiAlert :error="error" @dismiss="error = null" />
     <p v-if="!entry && !error" class="r-muted" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading format…</p>
     <template v-if="entry">
@@ -36,7 +36,7 @@ const sourceOf = b => BINDING_SOURCE[(b || '').split(/[.:]/)[0]] || '';
         </div>
         <div class="r-row">
           <a :href="previewUrl" target="_blank" rel="noopener" class="r-btn">Open blank PDF in new tab</a>
-          <RLink :to="'/app/bundles?format=' + encodeURIComponent(entry.id)" class="r-btn r-primary">Use in a bundle</RLink>
+          <RLink :to="'/app/records?step=forms&format=' + encodeURIComponent(entry.id)" class="r-btn r-primary">Use in a bundle</RLink>
         </div>
       </div>
 

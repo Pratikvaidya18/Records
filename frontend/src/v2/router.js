@@ -8,18 +8,41 @@ const ROUTES = [
   ['/pricing', 'pricing', false],
   ['/signup', 'signup', false],
   ['/login', 'login', false],
-  ['/app', 'dashboard', true],
+  ['/app', 'myspace', true],
   ['/app/onboarding', 'onboarding', true],
+  ['/app/records', 'records', true],
+  ['/app/repository', 'repository', true],
+  ['/app/returns', 'returns', true],
+  ['/app/clients', 'clients', true],
+  ['/app/service', 'service', true],
+  ['/app/rules', 'rules', true],
   ['/app/locations', 'locations', true],
   ['/app/data', 'data', true],
-  ['/app/library', 'library', true],
   ['/app/library/:id', 'library-detail', true],
-  ['/app/validate', 'validate', true],
-  ['/app/bundles', 'bundles', true],
+  // A bundle's own URL is the Records run at its Preview step.
   ['/app/bundles/:id', 'bundle-detail', true],
   ['/app/billing', 'billing', true],
   ['/app/classic', 'classic', true],
 ];
+
+// Old screens folded into the guided Records run and the Repository. Query
+// parameters (dataset, period, format, filters) are carried over.
+const REDIRECTS = {
+  '/app/validate': {to: '/app/records', set: {step: 'review'}},
+  '/app/bundles': {to: '/app/records', set: {step: 'forms'}},
+  '/app/library': {to: '/app/repository', set: {tab: 'library'}},
+  '/app/dashboard': {to: '/app', set: {}},
+};
+export function redirectFor(pathname, search = '') {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  const r = REDIRECTS[path];
+  if (!r) return null;
+  const q = new URLSearchParams(search);
+  const out = new URLSearchParams(r.set);
+  for (const [k, v] of q) if (!out.has(k)) out.set(k, v);
+  const s = out.toString();
+  return r.to + (s ? '?' + s : '');
+}
 
 export function matchPath(pathname) {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
@@ -41,6 +64,8 @@ export function matchPath(pathname) {
 }
 
 function readLocation() {
+  const to = redirectFor(window.location.pathname, window.location.search);
+  if (to) window.history.replaceState(null, '', to);
   const m = matchPath(window.location.pathname);
   return {...m, query: Object.fromEntries(new URLSearchParams(window.location.search)), full: window.location.pathname + window.location.search};
 }
