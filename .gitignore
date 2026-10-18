@@ -22,3 +22,6 @@ backend/interim-registers
 *.exe
 *.test
 .DS_Store
+# Playwright run output
+**/test-results/
+**/playwright-report/

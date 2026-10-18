@@ -41,6 +41,11 @@ func preparationManifest(b *Batch, req preparationRequest, actor, provenance str
 		for k, v := range f.FormValues {
 			row[k] = v
 		}
+		for k, v := range row {
+			if decimal.QuantityField(k) {
+				row[k] = quantityDisplay(k, v)
+			}
+		}
 		rows = append(rows, row)
 	}
 	for _, f := range b.Canonical {
@@ -74,4 +79,25 @@ func preparationManifest(b *Batch, req preparationRequest, actor, provenance str
 // Shared integrity boundary: neither caller can accept an incomplete renderer set.
 func validRenderedArtifacts(r render.Result) bool {
 	return len(r.XLSX) > 0 && len(r.PDF) > 0 && hash(r.XLSX) == r.XLSXSHA256 && hash(r.PDF) == r.PDFSHA256
+}
+
+// quantityDisplay removes only the zero padding that the exact quantity scale
+// adds (26.000000 -> 26, 750.500000 -> 750.50). It never rounds: every
+// significant digit of the canonical value is kept. Rates keep at least two
+// decimal places because they are printed alongside money columns (D-008).
+func quantityDisplay(field, v string) string {
+	whole, frac, ok := strings.Cut(v, ".")
+	if !ok || strings.Trim(whole, "0123456789") != "" || strings.Trim(frac, "0123456789") != "" {
+		return v
+	}
+	frac = strings.TrimRight(frac, "0")
+	if field == "daily_or_piece_rate" {
+		for len(frac) < 2 {
+			frac += "0"
+		}
+	}
+	if frac == "" {
+		return whole
+	}
+	return whole + "." + frac
 }

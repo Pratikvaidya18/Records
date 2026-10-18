@@ -10,7 +10,7 @@ const props = defineProps({
 const emit = defineEmits(['change']);
 const selectors = ref({});
 const columnName = position => { let value = ''; while (position > 0) { position--; value = String.fromCharCode(65 + position % 26) + value; position = Math.floor(position / 26); } return value; };
-const sourceLabel = key => { const column = props.table.source_columns?.find(item => item.key === key); return column ? `${column.label || 'Blank header'} (${columnName(column.column)})` : key; };
+const sourceLabel = key => { const column = props.table.source_columns?.find(item => item.key === key); return column ? (column.label ? `${column.label} (${columnName(column.column)})` : `Column ${columnName(column.column)} · no header`) : key; };
 const hasChoice = key => Object.prototype.hasOwnProperty.call(props.table.mappings || {}, key);
 const targetLabel = key => props.fields.find(field => field.key === key)?.label || key;
 const proposal = key => props.table.mapping_proposals?.find(item => item.source_key === key);

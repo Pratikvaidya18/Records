@@ -74,6 +74,10 @@ type Finding struct {
 	Field       string `json:"field"`
 	NextStep    string `json:"next_step"`
 	RuleVersion string `json:"rule_version"`
+	// Output blockers name the affected record and its source evidence so the
+	// user can see exactly which fact is missing.
+	EmployeeID string   `json:"employee_id,omitempty"`
+	Sources    []string `json:"sources,omitempty"`
 }
 type Fact struct {
 	ExactValues     map[string]string `json:"exact_values,omitempty"`
@@ -342,6 +346,12 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch parts[3] {
+	case "output-readiness":
+		if r.Method != "GET" {
+			fail(w, 405, "Use GET")
+			return
+		}
+		outputReadinessRoute(w, b)
 	case "mapping":
 		if r.Method != "PUT" {
 			fail(w, 405, "Use PUT")

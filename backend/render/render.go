@@ -245,6 +245,10 @@ func Generate(ctx context.Context, r Request) (*Result, error) {
 	if b := Validate(r); len(b) > 0 {
 		return nil, &BlockedError{b}
 	}
+	engine, e := selectPDFEngine()
+	if e != nil {
+		return nil, e
+	}
 	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
 	dir, e := os.MkdirTemp("", "register-render-")
@@ -253,6 +257,9 @@ func Generate(ctx context.Context, r Request) (*Result, error) {
 	}
 	defer os.RemoveAll(dir)
 	for _, n := range []string{"helper.py", "direct_pdf.py", "template.xlsx", "fonts/NotoSansKannada-Regular.ttf", "fonts/NotoSansKannada-Bold.ttf", "fonts/LICENSE.txt", "fonts/LiberationSans-Regular.ttf", "fonts/LiberationSans-Bold.ttf", "fonts/LICENSE-Liberation.txt"} {
+		if n == "direct_pdf.py" && engine.Name == EngineChromium {
+			continue // chromium mode never stages or imports the PyMuPDF writer
+		}
 		v, _ := assets.ReadFile(n)
 		if e = os.MkdirAll(filepath.Dir(filepath.Join(dir, n)), 0700); e != nil {
 			return nil, e
@@ -268,7 +275,11 @@ func Generate(ctx context.Context, r Request) (*Result, error) {
 	if e = os.WriteFile(filepath.Join(dir, "request.json"), in, 0600); e != nil {
 		return nil, e
 	}
-	cmd := exec.CommandContext(ctx, "python3", filepath.Join(dir, "helper.py"), dir)
+	helperArgs := []string{filepath.Join(dir, "helper.py"), dir}
+	if engine.Name == EngineChromium {
+		helperArgs = append(helperArgs, "--xlsx-only")
+	}
+	cmd := exec.CommandContext(ctx, "python3", helperArgs...)
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "HOME="+dir, "XDG_CACHE_HOME="+dir+"/cache")
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
@@ -293,8 +304,17 @@ func Generate(ctx context.Context, r Request) (*Result, error) {
 	if e != nil {
 		return nil, e
 	}
-	p, e := os.ReadFile(filepath.Join(dir, "draft.pdf"))
-	if e != nil {
+	var p []byte
+	var chromium *chromiumOutcome
+	if engine.Name == EngineChromium {
+		if _, statErr := os.Stat(filepath.Join(dir, "draft.pdf")); statErr == nil {
+			return nil, fmt.Errorf("PDF_ENGINE_CONFUSION: xlsx-only helper produced a PDF")
+		}
+		if chromium, e = chromiumPDF(ctx, engine, dir, x); e != nil {
+			return nil, e
+		}
+		p = chromium.PDF
+	} else if p, e = os.ReadFile(filepath.Join(dir, "draft.pdf")); e != nil {
 		return nil, e
 	}
 	if len(x) < 100 || len(p) < 100 || !strings.HasPrefix(string(p), "%PDF-") {
@@ -310,6 +330,43 @@ func Generate(ctx context.Context, r Request) (*Result, error) {
 	if json.Unmarshal(runtimeBytes, &runtimeInfo) != nil {
 		return nil, fmt.Errorf("invalid runtime manifest")
 	}
+	engineInfo := map[string]any{"name": engine.Name, "selected_by": engine.SelectedBy}
+	if chromium != nil {
+		if runtimeInfo["xlsx_sha256"] != Hash(x) {
+			return nil, fmt.Errorf("runtime manifest XLSX hash does not match returned workbook")
+		}
+		pageMap := make([]any, 0, len(chromium.Stats.Pages))
+		formPages := 0
+		for _, pg := range chromium.Stats.Pages {
+			pageMap = append(pageMap, pg)
+			if strings.HasPrefix(pg.Sheet, "FORM_XVII_") {
+				formPages++
+			}
+		}
+		runtimeInfo["pdf_engine"] = "Chromium headless print-to-pdf of Go-controlled HTML grid mirroring direct_pdf.py geometry; Kannada HarfBuzz shaping by Chromium"
+		runtimeInfo["font_sha256"] = chromium.Fonts
+		runtimeInfo["form_pages"] = formPages
+		runtimeInfo["page_map"] = pageMap
+		runtimeInfo["cells_written"] = chromium.Stats.Cells
+		runtimeInfo["shaped_cells"] = chromium.Stats.Shaped
+		runtimeInfo["pdf_duration_seconds"] = chromium.Duration
+		runtimeInfo["pdf_sha256"] = Hash(p)
+		runtimeInfo["html_sha256"] = chromium.HTMLSHA256
+		runtimeInfo["html_grid_version"] = HTMLGridVersion
+		runtimeInfo["pdf_embedded_fonts"] = chromium.PDFFonts
+		engineInfo["chromium_path"] = engine.ChromiumPath
+		engineInfo["chromium_resolved_path"] = engine.Resolved
+		engineInfo["chromium_version"] = chromium.Version
+		engineInfo["chromium_sha256"] = engine.SHA256
+		engineInfo["chromium_sha256_pinned"] = engine.Pinned
+		engineInfo["chromium_sandbox"] = chromium.Sandbox
+		engineInfo["html_sha256"] = chromium.HTMLSHA256
+		engineInfo["html_grid_version"] = HTMLGridVersion
+		engineInfo["planned_pages"] = len(chromium.Stats.Pages)
+		m["pdf_conversion"] = "Chromium headless print-to-pdf of a Go-generated controlled HTML grid read from the exact returned XLSX; geometry mirrors direct_pdf.py; pinned fonts hash-verified and embedded; Kannada shaped by Chromium/HarfBuzz as searchable text"
+		m["font_limitation"] = "Source Arial retained in XLSX; PDF uses pinned Liberation Sans with Noto Sans Kannada fallback. Tested fixture only; Kannada line wrapping is estimated before shaping and cross-viewer search/copy are unqualified."
+	}
+	m["pdf_engine"] = engineInfo
 	m["runtime"] = runtimeInfo
 	m["dependency_hashes"] = DependencyHashes()
 	m["numeric_policy"] = decimal.Version
