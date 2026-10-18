@@ -50,6 +50,7 @@ type vctx struct {
 	params     []workforce.ParamUse
 	seenParams map[string]bool
 	cur        string // tier currently running
+	daState    int    // 0 unknown, 1 some record carries DA, 2 none does
 }
 
 func (c *vctx) visible(tier string) bool { return tierRank[tier] <= c.tierMax }
@@ -513,17 +514,50 @@ func isPaid(p *prepared) bool {
 
 var uanRe = regexp.MustCompile(`^[0-9]{12}$`)
 
-// pfWages returns basic + DA; ok=false when basic is not supplied.
-func pfWages(p *prepared) (*big.Rat, bool) {
+// pfWages returns basic + DA; ok=false when basic is not supplied. A blank
+// DA is not read as zero: when other records in the dataset carry DA the
+// record is skipped; when none does, the dataset is treated as having no DA
+// component and that assumption is listed among the unchecked reasons.
+func (c *vctx) pfWages(p *prepared) (*big.Rat, bool) {
 	b, ok := p.earn["basic"]
 	if !ok {
 		return nil, false
 	}
 	w := new(big.Rat).Set(b)
 	if da, ok := p.earn["da"]; ok {
-		w = add(w, da)
+		return add(w, da), true
 	}
+	if c.daState == 0 {
+		c.daState = 2
+		for _, r := range c.recs {
+			if _, ok := r.earn["da"]; ok {
+				c.daState = 1
+				break
+			}
+		}
+	}
+	if c.daState == 1 {
+		c.skip("Basic + DA: DA not supplied for some records while others carry it; those records were not checked")
+		return nil, false
+	}
+	c.skip("Basic + DA: no record in this dataset carries DA, so wage checks assume there is no DA component")
 	return w, true
+}
+
+// appliesTo reports whether a rate limited to some establishment types
+// covers loc. A location with any listed type is covered.
+func appliesTo(p Param, loc *workforce.Location) bool {
+	if len(p.AppliesTo) == 0 {
+		return true
+	}
+	for _, t := range loc.EstablishmentTypes {
+		for _, a := range p.AppliesTo {
+			if t == a {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func (c *vctx) basicChecks() {
@@ -533,10 +567,10 @@ func (c *vctx) basicChecks() {
 		if !p.okPer {
 			continue
 		}
-		wages, haveW := pfWages(p)
+		wages, haveW := c.pfWages(p)
 		ceilings := reg.Within("epf.wage_ceiling", "Central", "", p.first, p.last)
 		if !haveW {
-			c.skip("PF base: earnings.basic not supplied for some records")
+			c.skip("PF base: basic (or DA where the dataset uses DA) not supplied for some records")
 		} else if len(ceilings) == 0 {
 			c.skip("PF base: no EPF wage ceiling in force for " + p.r.Period)
 		} else {
@@ -737,6 +771,10 @@ func (c *vctx) premiumChecks() {
 				c.skip(fmt.Sprintf("minimum wage: no table entry for %s/%s in force on %s", state, p.emp.SkillCategory, p.first))
 				break
 			}
+			if !appliesTo(mw, p.loc) {
+				c.skip(fmt.Sprintf("minimum wage: the sourced %s rate covers %s establishments only; no rate for the other establishment types at %s", state, strings.Join(mw.AppliesTo, "/"), p.loc.Name))
+				break
+			}
 			c.use(mw)
 			min := mustDec(mw.Value)
 			sample := strings.Contains(mw.Provenance.Note, "SAMPLE")
@@ -765,7 +803,7 @@ func (c *vctx) premiumChecks() {
 					}
 				}
 			}
-			if w, ok := pfWages(p); ok {
+			if w, ok := c.pfWages(p); ok {
 				if dp := p.v("days_payable"); dp != nil {
 					ran = true
 					exp := quo(mul(min, dp), big.NewRat(int64(p.dim), 1))
@@ -790,7 +828,7 @@ func (c *vctx) premiumChecks() {
 		if (otH != nil && otH.Sign() > 0) || (haveOTW && otW.Sign() > 0) {
 			var fs []workforce.Finding
 			skipOT := false
-			w, haveW := pfWages(p)
+			w, haveW := c.pfWages(p)
 			dp := p.v("days_payable")
 			switch {
 			case otH == nil || otH.Sign() == 0:

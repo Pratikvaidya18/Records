@@ -81,6 +81,7 @@ func prepare(req workforce.RenderRequest) (*document, error) {
 	if strings.TrimSpace(req.Entry.ID) == "" {
 		return nil, blocked("INVALID_FORMAT", "entry.id", "The format entry has no id.")
 	}
+	req.Entry = completeDayColumns(req.Entry, req.Period)
 	m, err := buildModel(req)
 	if err != nil {
 		return nil, blocked("INVALID_PERIOD", "period", err.Error())
@@ -182,6 +183,7 @@ func prepare(req workforce.RenderRequest) (*document, error) {
 
 // Render produces the filled register as PDF and XLSX.
 func (r *Renderer) Render(ctx context.Context, req workforce.RenderRequest) (*workforce.RenderResult, error) {
+	req.Entry = completeDayColumns(req.Entry, req.Period)
 	doc, err := prepare(req)
 	if err != nil {
 		return nil, err

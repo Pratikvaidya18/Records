@@ -80,6 +80,11 @@ var (
 // caller: no scripts or event handlers, the exact CSP, and every resource
 // (fonts, images) inline as a data: URI.
 func CheckPrintableHTML(doc []byte) error {
+	// Text nodes are HTML-escaped by every renderer, so they cannot contain a
+	// raw '<' and cannot start markup. Scanning only tags and <style> bodies
+	// keeps ordinary user text ("Onsite=Gate 2", "action = warning") printable
+	// while anything that could load or run something is still checked.
+	doc = markupOnly(doc)
 	if scriptTagRe.Match(doc) {
 		return fmt.Errorf("PRINT_HTML_REJECTED: scripts, event handlers and javascript: URLs are not allowed")
 	}
@@ -98,6 +103,38 @@ func CheckPrintableHTML(doc []byte) error {
 		return fmt.Errorf("PRINT_HTML_REJECTED: @import is not allowed")
 	}
 	return nil
+}
+
+// markupOnly returns the tag regions ('<' through the next '>') and the
+// bodies of <style> elements, separated by newlines; character data is dropped.
+func markupOnly(doc []byte) []byte {
+	var out []byte
+	lower := bytes.ToLower(doc)
+	for i := 0; i < len(doc); {
+		lt := bytes.IndexByte(doc[i:], '<')
+		if lt < 0 {
+			break
+		}
+		start := i + lt
+		gt := bytes.IndexByte(doc[start:], '>')
+		if gt < 0 {
+			out = append(append(out, doc[start:]...), '\n')
+			break
+		}
+		end := start + gt + 1
+		out = append(append(out, doc[start:end]...), '\n')
+		i = end
+		if bytes.HasPrefix(lower[start:], []byte("<style")) {
+			close := bytes.Index(lower[end:], []byte("</style"))
+			if close < 0 {
+				out = append(append(out, doc[end:]...), '\n')
+				break
+			}
+			out = append(append(out, doc[end:end+close]...), '\n')
+			i = end + close
+		}
+	}
+	return out
 }
 
 // PrintHTML prints doc with the pinned Chromium engine. RECORDS_PDF_ENGINE

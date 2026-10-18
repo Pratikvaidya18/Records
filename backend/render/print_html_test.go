@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"html"
 	"os"
 	"strings"
 	"testing"
@@ -49,6 +50,19 @@ func TestCheckPrintableHTML(t *testing.T) {
 		if CheckPrintableHTML([]byte(bad)) == nil {
 			t.Errorf("%s accepted", name)
 		}
+	}
+}
+
+func TestCheckPrintableHTMLAllowsEscapedText(t *testing.T) {
+	g := string(printDoc(t, 1, "TEXTMARKER"))
+	for _, text := range []string{"Plot 4 (Onsite=Gate 2)", "Disciplinary action = warning", "data=2025", "url(1)", "href = x", "javascript: none", "&lt;script&gt;"} {
+		if err := CheckPrintableHTML([]byte(strings.Replace(g, "TEXTMARKER", html.EscapeString(text), 1))); err != nil {
+			t.Errorf("%q rejected: %v", text, err)
+		}
+	}
+	// Unescaped markup injected next to the text is still caught.
+	if CheckPrintableHTML([]byte(strings.Replace(g, "TEXTMARKER", `x<img src="a.png">`, 1))) == nil {
+		t.Error("injected markup accepted")
 	}
 }
 
