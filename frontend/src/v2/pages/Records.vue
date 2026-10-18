@@ -240,7 +240,7 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
 .r-run-steps .cur button{color:var(--r-head)}
 .r-run-steps .off .r-sn{border-style:dashed;background:var(--r-surface);color:#7B8696}
 .r-run-steps .off button{color:#6A7686}
-.r-step-txt{display:flex;flex-direction:column;align-items:center;line-height:1.3;max-width:100px;font-size:12px}
+.r-step-txt{display:flex;flex-direction:column;align-items:center;line-height:1.3;max-width:100%;font-size:11.5px;overflow-wrap:break-word;hyphens:auto}
 .r-step-txt small{font-weight:500;color:#6A7686;font-size:11px;margin-top:2px}
 .r-run-ctx{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;padding:14px 20px;margin-bottom:20px;border:1px solid var(--r-cream-line);border-radius:14px;background:var(--r-cream);font-size:var(--r-fs-sm)}
 .r-run-ctx>span{display:inline-flex;gap:8px;align-items:baseline;flex-wrap:wrap;min-width:0}
