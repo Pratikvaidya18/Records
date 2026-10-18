@@ -5,7 +5,7 @@
 import {ref, computed, onMounted, onUnmounted} from 'vue';
 import RLink from './RLink.vue';
 import ApiAlert from './ApiAlert.vue';
-import {api, downloadFile} from '../api.js';
+import {api, downloadFile, openPdf} from '../api.js';
 import {refreshLocations, locationName, store, noteBundle} from '../store.js';
 import {BUNDLE_STATUS, TERMINAL_BUNDLE, APPLICABILITY, actLabel, periodLabel, dateLabel} from '../constants.js';
 
@@ -49,6 +49,7 @@ const scopeText = computed(() => req.value.zones?.length ? 'Zones: ' + req.value
 // Items are numbered from 1 by the API (items/{n}.pdf, n = 1..len(items)).
 const itemUrl = (i, n) => `/api/v2/bundles/${encodeURIComponent(props.id)}/items/${i.n ?? n + 1}.pdf`;
 
+async function pdf(e, href) { dlError.value = null; try { await openPdf(e, href); } catch (err) { dlError.value = err; } }
 async function download() {
   downloading.value = true; dlError.value = null;
   try { await downloadFile(`/bundles/${encodeURIComponent(props.id)}/download.zip`, `records-bundle-${props.id}.zip`); }
@@ -73,7 +74,7 @@ async function download() {
         <span id="r-dl-why" class="r-xs r-muted">{{ !bundle ? '' : canDownload ? 'PDF + XLSX per register, README and index.csv' : bundle.status === 'failed' ? 'Nothing to download: generation failed.' : 'Available when generation finishes.' }}</span>
       </div>
     </div>
-    <ApiAlert :error="dlError" title="Download not available." @dismiss="dlError = null" />
+    <ApiAlert :error="dlError" title="Not available." @dismiss="dlError = null" />
     <div v-if="error && error.status === 404 && !bundle" class="r-alert r-err" role="alert"><span class="r-alert-icon" aria-hidden="true">!</span><div><strong>Bundle not found.</strong> It does not exist, or it belongs to another organisation. Bundles are only visible to the organisation that created them.</div><a class="r-btn r-sm" href="/app/repository">Your bundles</a></div>
     <div v-else-if="error" class="r-alert r-err" role="alert"><span class="r-alert-icon" aria-hidden="true">!</span><div>{{ error.message }} <template v-if="!polling">Status updates have stopped.</template></div><button type="button" class="r-btn r-sm" @click="retry">Retry</button></div>
 
@@ -127,7 +128,7 @@ async function download() {
               <td><span class="r-badge" :class="BUNDLE_STATUS[it.status]?.cls">{{ BUNDLE_STATUS[it.status]?.label || it.status }}</span><br><span v-if="it.error" class="r-xs r-err-text">{{ it.error }}</span></td>
               <td class="r-num">{{ it.pages ?? '—' }}</td>
               <td class="r-num"><span v-if="it.missing_count" class="r-badge r-warn">{{ it.missing_count }}</span><span v-else-if="it.status === 'done'">0</span><span v-else>—</span></td>
-              <td><a v-if="it.status === 'done'" :href="itemUrl(it, n)" target="_blank" rel="noopener">Open PDF</a><span v-else class="r-xs r-muted">{{ it.status === 'failed' ? 'Not generated' : 'Not ready' }}</span></td>
+              <td><a v-if="it.status === 'done'" :href="itemUrl(it, n)" target="_blank" rel="noopener" @click="pdf($event, itemUrl(it, n))">Open PDF</a><span v-else class="r-xs r-muted">{{ it.status === 'failed' ? 'Not generated' : 'Not ready' }}</span></td>
             </tr>
           </tbody>
         </table>

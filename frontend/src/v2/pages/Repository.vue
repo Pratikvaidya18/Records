@@ -6,7 +6,7 @@ import {ref, reactive, computed, onMounted} from 'vue';
 import RLink from '../components/RLink.vue';
 import ApiAlert from '../components/ApiAlert.vue';
 import Library from './Library.vue';
-import {downloadFile} from '../api.js';
+import {downloadFile, openPdf} from '../api.js';
 import {route, setQuery} from '../router.js';
 import {store, refreshBundles, refreshLocations, bundleDetail, locationName, byNewest} from '../store.js';
 import {BUNDLE_STATUS, INSPECTIONS, actLabel, periodLabel, dateLabel} from '../constants.js';
@@ -66,6 +66,7 @@ function clear() { for (const k of Object.keys(f)) f[k] = ''; applyFilters(); }
 const periodText = b => !b.request?.period_from ? '—' : b.request.period_from === b.request.period_to ? periodLabel(b.request.period_from) : periodLabel(b.request.period_from) + ' → ' + periodLabel(b.request.period_to);
 const pdfUrl = (b, it, n) => `/api/v2/bundles/${encodeURIComponent(b.id)}/items/${it.n ?? n + 1}.pdf`;
 const canDownload = b => b.status === 'done' || b.status === 'partial';
+async function pdf(e, href) { dlError.value = null; try { await openPdf(e, href); } catch (err) { dlError.value = err; } }
 async function download(b) {
   downloading.value = b.id; dlError.value = null;
   try { await downloadFile(`/bundles/${encodeURIComponent(b.id)}/download.zip`, `records-bundle-${b.id}.zip`); }
@@ -141,7 +142,7 @@ async function download(b) {
                 <td class="r-small"><RLink :to="'/app/bundles/' + encodeURIComponent(r.b.id)" class="r-mono">{{ r.b.id }}</RLink><template v-if="r.b.request?.inspection"><br>{{ r.b.request.inspection }} inspection</template></td>
                 <td><span class="r-badge" :class="BUNDLE_STATUS[r.it.status]?.cls">{{ BUNDLE_STATUS[r.it.status]?.label || r.it.status }}</span></td>
                 <td class="r-num"><span v-if="r.it.missing_count" class="r-badge r-warn">{{ r.it.missing_count }}</span><span v-else-if="r.it.status === 'done'">0</span><span v-else>—</span></td>
-                <td><a v-if="r.it.status === 'done'" :href="pdfUrl(r.b, r.it, r.n)" target="_blank" rel="noopener">Open PDF</a><span v-else class="r-xs r-muted">Not available</span></td>
+                <td><a v-if="r.it.status === 'done'" :href="pdfUrl(r.b, r.it, r.n)" target="_blank" rel="noopener" @click="pdf($event, pdfUrl(r.b, r.it, r.n))">Open PDF</a><span v-else class="r-xs r-muted">Not available</span></td>
               </tr>
               <tr v-if="!loading && !shownRows.length"><td colspan="8" class="r-empty">{{ rows.length ? 'No registers match these filters.' : 'No registers have been generated yet.' }}</td></tr>
             </tbody>

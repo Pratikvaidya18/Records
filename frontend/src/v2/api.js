@@ -118,3 +118,20 @@ export function newIdempotencyKey() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
   return 'idem-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
 }
+
+/**
+ * Open a PDF from the API in a new tab, checking the response first so a 402
+ * or 404 is shown in the page rather than as raw JSON. `href` stays on the
+ * link for middle-click / copy; this handles a plain click.
+ */
+export async function openPdf(e, href) {
+  if (e && (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return;
+  e?.preventDefault();
+  const win = window.open('', '_blank');
+  try {
+    const res = await api(href.replace(/^\/api\/v2/, ''), {raw: true, headers: {Accept: 'application/pdf'}});
+    const url = URL.createObjectURL(await res.blob());
+    if (win) win.location.href = url; else window.location.assign(url);
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (err) { if (win) win.close(); throw err; }
+}
