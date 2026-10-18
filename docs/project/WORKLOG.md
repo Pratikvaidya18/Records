@@ -51,3 +51,9 @@ The workers are separate workstreams in the same container. They are not indepen
 - Added Playwright journeys `frontend/e2e/pilot-journey.spec.js` (PJ-01 happy path, PJ-02 missing data). They run against the real API and browser, with on-screen captions and optional video.
 - Added the independent output verifier `qa/verify_pilot_outputs.py`. It locates columns by Gazette heading, checks cells against the source CSV and hand-worked totals, extracts PDF text with poppler and verifies ZIP integrity.
 - Found gap PG-01 (see `GAPS_AND_BLOCKERS.md`): output-specific required facts are checked only at output preparation, not on the checks screen.
+
+## 2026-10-18 — owner UI/UX bundle
+- Review fixes landed (a62c171, 26ab9ce; record in REVIEW_V2.md). Returns backend b5ee5fe.
+- Owner bundle stored (7b6c9d6); contract CONTRACTS_ROLES.md; D-013.
+- In flight: frontend shell/menus per MENU_CONFIG; backend roles, capabilities, members, personas.
+- Next: update product-journey E2E to new routes + persona journeys; rerun all suites; record final video.

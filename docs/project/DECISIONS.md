@@ -16,3 +16,12 @@ Each decision records the date, context, choice, alternatives and who owns any o
 | D-010 | 2026-10-18 | The container runs Chromium without its internal sandbox only under an explicit operator acknowledgement (`RECORDS_CHROMIUM_NO_SANDBOX=acknowledged-controlled-html`), which the demo compose file sets. Without it, rendering fails closed. | Docker's default seccomp profile blocks the user namespaces the sandbox needs for a non-root user. This was verified: "No usable sandbox", with every item failed closed. The alternatives (`--cap-add SYS_ADMIN`, `seccomp=unconfined`) loosen the whole container. Chromium only prints Go-generated, escaped, script-free HTML under a strict CSP with networking disabled. The container is non-root, read-only and has no-new-privileges. Manifests record `chromium_sandbox: false`. | **Pending security review.** For production, prefer a custom seccomp profile that permits the sandbox. |
 | D-011 | 2026-10-18 | Register formats follow each state's final Labour Code rules date. Calculations follow the Codes from 21 Nov 2025. | Research (MoLE FAQ): existing rules and forms continue, to the extent consistent with the Codes, until a state's final rules. For the four demo states only drafts were found. | Engineering, based on research. **Pending legal review.** |
 | D-012 | 2026-10-18 | The PF/ESI inspection packs contain wage registers, muster-cum-wage rolls and employee registers, plus PF/ESI statements and the accident book (ESI). They do not include fines, advances, deductions, overtime or leave registers. | Output review showed the earlier preset pulled in every Payment of Wages register. | Engineering. **Pending SME confirmation.** |
+
+## D-013 Owner UI/UX menus bundle is the navigation authority (2026-10-18)
+The owner supplied `Records_UI_UX_Menus_Bundle_2026-10-18.zip` after reporting the sidebar was wrong.
+It is stored at docs/design/Records_UI_UX/ and supersedes docs/visual-reference for menus, routes,
+tokens and typography. Phase 1 implements the public, MySpace, company/consultant/contractor, review
+and audit menus with server-enforced roles and capabilities (docs/project/CONTRACTS_ROLES.md). The
+50 specified screens are either wired to a real API or render the spec's Unavailable state with a
+reason; no screen shows invented data. Karma operations, governance/builder and platform
+administration roles are phase 2. No member invitation email is sent (needs permission).
