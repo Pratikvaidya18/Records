@@ -7,7 +7,7 @@ import RLink from '../components/RLink.vue';
 import ApiAlert from '../components/ApiAlert.vue';
 import {route, setQuery} from '../router.js';
 import {store, refreshBundles, byNewest} from '../store.js';
-import {P} from '../nav.js';
+import {P, can} from '../nav.js';
 import {BUNDLE_STATUS, INSPECTIONS, periodLabel, dateLabel, actLabel} from '../constants.js';
 
 const error = ref(null);
@@ -39,7 +39,7 @@ const presetLabel = v => INSPECTIONS.find(i => i.value === v)?.label || v;
   <div>
     <div class="r-page-head">
       <div><p class="r-eyebrow">Work</p><h1>Work queue and history</h1><p>Every register run (bundle) in this organisation, with its status as reported by the server.</p></div>
-      <RLink :to="P.run('context')" class="r-btn r-primary">New register run</RLink>
+      <RLink v-if="can('output.create')" :to="P.run('context')" class="r-btn r-primary">New register run</RLink>
     </div>
     <ApiAlert :error="error" @dismiss="error = null" />
     <form class="r-card r-queue-filters" role="search" aria-label="Filter the work queue" @submit.prevent="apply" @change="apply">
@@ -52,7 +52,7 @@ const presetLabel = v => INSPECTIONS.find(i => i.value === v)?.label || v;
     <section class="r-card r-flush" aria-labelledby="r-q-h">
       <div class="r-card-head"><h2 id="r-q-h">Runs</h2></div>
       <p v-if="loading" class="r-empty" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading…</p>
-      <div v-else-if="!all.length" class="r-empty"><strong>No runs yet</strong><RLink :to="P.run('context')">Start a register run</RLink></div>
+      <div v-else-if="!all.length" class="r-empty"><strong>No runs yet</strong><RLink v-if="can('output.create')" :to="P.run('context')">Start a register run</RLink></div>
       <div v-else class="r-table-wrap" tabindex="0" role="region" aria-label="Work queue">
         <table class="r-table">
           <thead><tr><th scope="col">Run</th><th scope="col">Period</th><th scope="col">Scope</th><th scope="col">Status</th><th scope="col" class="r-num">Done / total</th><th scope="col">Next</th><th scope="col">Created</th></tr></thead>

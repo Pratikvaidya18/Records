@@ -8,7 +8,7 @@ import RLink from './RLink.vue';
 import ApiAlert from './ApiAlert.vue';
 import {api, asList} from '../api.js';
 import {navigate} from '../router.js';
-import {P} from '../nav.js';
+import {P, can} from '../nav.js';
 import {store, run, runDataset, runDatasetPeriods, runFrom, runTo, setRunDataset, setRunRange, refreshBundles, locationName} from '../store.js';
 import {ACTS, INSPECTIONS, APPLICABILITY, periodLabel} from '../constants.js';
 
@@ -111,7 +111,7 @@ const togglePreset = v => { run.inspection = run.inspection === v ? '' : v; };
 
       <div class="r-form-actions">
         <button type="button" class="r-btn" :disabled="!!invalid || checking" @click="check">{{ checking ? 'Checking…' : 'Check applicability' }}</button>
-        <button v-if="mode !== 'applicability'" type="submit" class="r-btn r-primary" :disabled="!!invalid || creating">{{ creating ? 'Starting…' : mode === 'inspection' ? 'Generate inspection pack' : 'Generate bundle' }}</button>
+        <button v-if="mode !== 'applicability'" type="submit" class="r-btn r-primary" :disabled="!!invalid || creating || !can('output.create')">{{ creating ? 'Starting…' : mode === 'inspection' ? 'Generate inspection pack' : 'Generate bundle' }}</button>
         <span v-if="invalid" class="r-small r-muted">{{ invalid }}</span>
       </div>
     </form>
