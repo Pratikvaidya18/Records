@@ -203,7 +203,7 @@ test('PJ-02 missing data: a blank DA value blocks the register output and names 
   await expect(formCard).toContainText('dearness_allowance')
   await expect(formCard).toContainText('employee E102')
   await expect(page.locator('.readiness-card[data-template="data-quality-summary-v2"]')).toContainText('Ready: output scope still needed')
-  await formCard.scrollIntoViewIfNeeded()
+  await formCard.evaluate(el => el.scrollIntoView({ block: 'center' }))
   await caption(page, 'Before any output details are entered, readiness shows that the Form XVII draft is blocked: E102 has no dearness allowance')
   await shot(page, '12a-readiness-on-checks')
   await page.getByRole('button', { name: /preview/i }).last().click()
@@ -222,7 +222,7 @@ test('PJ-02 missing data: a blank DA value blocks the register output and names 
   await expect(daBlocker.first()).toContainText('pilot-clra-2026-09-missing-da.csv/CSV/')
   await expect(daBlocker.first()).toContainText('/row:3/hash:')
   await expect(page.getByText(/IMMUTABLE OUTPUT/)).toHaveCount(0)
-  await blocking.first().scrollIntoViewIfNeeded()
+  await daBlocker.first().evaluate(el => el.scrollIntoView({ block: 'center' }))
   await caption(page, 'The Form XVII draft is blocked: E102 dearness allowance is missing. A blank is never treated as zero and no file is produced')
   await shot(page, '12-missing-data-blocker')
 
