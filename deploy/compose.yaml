@@ -8,6 +8,7 @@ services:
       RECORDS_LISTEN: "0.0.0.0:8080"
       RECORDS_DEMO_DEPLOYMENT: "synthetic-data-acknowledged"
     volumes: ["records-data:/data"]
+    init: true
     read_only: true
     tmpfs: ["/tmp"]
     security_opt: ["no-new-privileges:true"]

@@ -22,36 +22,32 @@ RUN --mount=type=secret,id=extra_ca,required=false \
 COPY backend/ ./
 RUN CGO_ENABLED=0 go build -buildvcs=false -trimpath -o /out/records-api .
 
-FROM debian:bookworm-slim
-RUN --mount=type=secret,id=extra_ca,required=false \
-    if [ -f /run/secrets/extra_ca ]; then \
-      sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources; \
-      echo 'Acquire::https::CAInfo "/run/secrets/extra_ca";' > /etc/apt/apt.conf.d/99extra-ca; \
-    fi; \
-    apt-get update \
- && apt-get install -y --no-install-recommends chromium python3 python3-venv ca-certificates tini \
- && rm -f /etc/apt/apt.conf.d/99extra-ca \
- && rm -rf /var/lib/apt/lists/*
-# openpyxl at the version the renderer was qualified with; PyMuPDF is never installed.
+# openpyxl (pure Python) at the version the renderer was qualified with; PyMuPDF is never installed.
+FROM python:3.12-slim AS py
 RUN --mount=type=secret,id=extra_ca,required=false \
     if [ -f /run/secrets/extra_ca ]; then export PIP_CERT=/run/secrets/extra_ca; fi; \
-    python3 -m venv /opt/py && /opt/py/bin/pip install --no-cache-dir openpyxl==3.1.5 \
- && ln -sf /opt/py/bin/python3 /usr/local/bin/python3
-RUN useradd --system --create-home --uid 10001 records && mkdir -p /data && chown records /data
+    pip install --no-cache-dir --target /out openpyxl==3.1.5
+
+# Runtime: official Playwright image (Ubuntu 24.04) already ships a Chromium build and Python 3.12,
+# so no OS package downloads are needed at build time.
+FROM mcr.microsoft.com/playwright:v1.55.0-noble
+COPY --from=py /out /opt/pylib
+ENV PYTHONPATH=/opt/pylib
+RUN mkdir -p /data && chown pwuser /data
 COPY --from=api /out/records-api /app/records-api
 COPY --from=web /src/frontend/dist /app/web
 COPY formats /app/formats
 COPY deploy/entrypoint.sh /app/entrypoint.sh
 # Pin the exact Chromium binary shipped in this image (the ELF, not the wrapper script).
-RUN sha256sum /usr/lib/chromium/chromium | cut -d' ' -f1 > /app/chromium.sha256 && chmod 0444 /app/chromium.sha256
+RUN sha256sum /ms-playwright/chromium-1187/chrome-linux/chrome | cut -d' ' -f1 > /app/chromium.sha256 && chmod 0444 /app/chromium.sha256
 ENV RECORDS_DEVELOPMENT_MODE=synthetic-only \
     DATA_DIR=/data \
     RECORDS_STATIC_DIR=/app/web \
     RECORDS_FORMATS_DIR=/app/formats/source \
     RECORDS_PDF_ENGINE=chromium \
-    RECORDS_CHROMIUM_PATH=/usr/lib/chromium/chromium \
-    PATH=/usr/local/bin:/usr/bin:/bin
-USER records
+    RECORDS_CHROMIUM_PATH=/ms-playwright/chromium-1187/chrome-linux/chrome \
+    PYTHONPATH=/opt/pylib
+USER pwuser
 EXPOSE 8080
 VOLUME ["/data"]
-ENTRYPOINT ["/usr/bin/tini", "--", "/app/entrypoint.sh"]
+ENTRYPOINT ["/app/entrypoint.sh"]
