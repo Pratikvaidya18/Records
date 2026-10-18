@@ -1,32 +1,48 @@
-/* Records v2 design tokens. Values come from the owner's UI/UX bundle
-   (docs/design/Records_UI_UX/DESIGN_SYSTEM.md). Indigo is reserved for the logo. */
+/* Records v2 design tokens. ComplyMgmt family palette from the owner's review
+   build (docs/design/Records_UI_UX/visual-reference/style.css, final tokens):
+   navy #15283F, ink #29384A, muted #5B6878, canvas #F5F7FA, accent #DF5739,
+   accent-pale #FFF1EB, line #E7EBF0. Sizing comes from design-tokens.css.
+
+   Accent contrast (WCAG 2.2 AA, measured):
+   - #DF5739 with white text is 3.78:1, below 4.5:1, so it is used only for
+     non-text accents (rules, dots, active markers, focus ring, illustrations).
+   - Text on accent buttons sits on --r-orange-btn #C2462B (white 4.99:1),
+     hover #A93C24 (6.25:1): the same hue as #DF5739, darker.
+   - Orange text on white uses --r-orange-ink #B34831 (5.40:1; 4.90:1 on
+     accent-pale). Active nav text #9E3F2C on #FFF1EB is 5.95:1. */
 :root {
-  /* Owner design tokens (docs/design/Records_UI_UX/design-tokens.css, imported
-     before this file by Root.vue) mapped onto the component tokens below. */
   /* brand */
-  --r-orange: var(--records-accent, #D95616);
-  --r-orange-hover: #B9470F;
-  --r-orange-ink: #A23F0C;          /* orange text on white */
-  --r-orange-tint: var(--records-accent-soft, #FFF0E5);
+  --r-navy: #15283F;
+  --r-orange: #DF5739;              /* non-text accent only */
+  --r-orange-btn: #C2462B;          /* fill behind white text */
+  --r-orange-hover: #A93C24;
+  --r-orange-ink: #B34831;          /* orange text on white */
+  --r-orange-deep: #9E3F2C;         /* orange text on accent-pale */
+  --r-orange-tint: #FFF1EB;
+  --r-orange-line: #F2CDBF;
   --r-peach: #FBEDE3;
-  --r-indigo: #34337F;              /* logo only */
+  --r-cream: #FAF9F6;
+  --r-cream-line: #E6E5E1;
+  --r-notice: #FFF8E8; --r-notice-line: #EEE3C5; --r-notice-ink: #7A5A22;
 
   /* neutrals */
-  --r-text: var(--records-text, #202735);
-  --r-text-2: var(--records-text-secondary, #566173);
-  --r-text-3: #6B7484;
-  --r-rule: var(--records-border, #E1E4E8);
-  --r-rule-strong: #C5CAD2;
-  --r-page: var(--records-surface, #FFFFFF);
-  --r-surface: var(--records-canvas, #F7F6F3);
-  --r-surface-2: #EEECE7;
+  --r-text: #29384A;
+  --r-head: #15283F;
+  --r-text-2: #5B6878;
+  --r-text-3: #5F6C7D;
+  --r-rule: #E7EBF0;
+  --r-rule-strong: #CDD4DD;
+  --r-page: #FFFFFF;
+  --r-surface: #F5F7FA;
+  --r-surface-2: #EDF0F4;
 
   /* status (never colour alone: always paired with text) */
-  --r-ok: var(--records-success, #236445);   --r-ok-bg: #E7F2EC;
-  --r-warn: var(--records-warning, #8A4B00); --r-warn-bg: #FBF0DD;
-  --r-err: var(--records-danger, #B42318);   --r-err-bg: #FCEBE9;
-  --r-info: #3458A8;      --r-info-bg: #ECF1FA;
-  --r-teal: #1F6763;      --r-teal-bg: #E4F1F0;
+  --r-ok: #236445;   --r-ok-bg: #EDF7F0;
+  --r-warn: #8A4B00; --r-warn-bg: #FBF3E6;
+  --r-err: #B42318;  --r-err-bg: #FBEEEE;
+  --r-info: #3458A8; --r-info-bg: #EDF2FF;
+  --r-neutral: #4E6078; --r-neutral-bg: #EDF0F4;
+  --r-teal: #1F6763; --r-teal-bg: #E4F1F0;
 
   /* typography */
   --r-font: var(--records-font-body, 'DM Sans', system-ui, sans-serif), "Noto Sans", "Noto Sans Kannada", "Noto Sans Tamil", sans-serif;
@@ -35,26 +51,28 @@
   --r-fs-base: 16px;
   --r-fs-sm: 14.5px;
   --r-fs-xs: 13px;
-  --r-fs-h1: clamp(28px, 3vw, 34px);
-  --r-fs-h2: 21px;
+  --r-fs-h1: clamp(28px, 2.6vw, 34px);
+  --r-fs-h2: 20px;
   --r-fs-h3: 17px;
   --r-lh: var(--records-body-leading, 1.55);
 
   /* spacing & shape */
   --r-s1: 4px; --r-s2: 8px; --r-s3: 12px; --r-s4: 16px; --r-s5: 24px; --r-s6: 32px; --r-s7: 48px;
-  --r-radius: var(--records-radius-card, 16px);
-  --r-radius-sm: var(--records-radius-control, 10px);
-  --r-control-h: var(--records-touch-target, 44px);
+  --r-radius: 16px;
+  --r-radius-sm: 10px;
+  --r-control-h: 44px;
   --r-gutter: 16px;
+  --r-head-h: 76px;
+  --r-side-w: 264px;
 
   /* elevation */
-  --r-shadow-1: 0 1px 3px rgb(32 39 53 / 4%);
-  --r-shadow-2: var(--records-shadow-card, 0 8px 24px rgb(32 39 53 / 6%), 0 1px 3px rgb(32 39 53 / 4%));
-  --r-shadow-3: 0 12px 40px rgba(32, 39, 53, .16);
+  --r-shadow-1: 0 1px 2px rgba(18, 36, 58, .04);
+  --r-shadow-2: 0 8px 26px rgba(18, 36, 58, .055), 0 2px 5px rgba(18, 36, 58, .025);
+  --r-shadow-3: 0 18px 48px rgba(18, 36, 58, .16);
   --r-focus: 0 0 0 3px #fff, 0 0 0 5px var(--r-orange);
 
-  /* motion */
-  --r-dur: var(--records-motion, 160ms);
+  /* motion: 120–180ms only */
+  --r-dur: 150ms;
   --r-ease: cubic-bezier(.2, .7, .3, 1);
 }
 @media (prefers-reduced-motion: reduce) {

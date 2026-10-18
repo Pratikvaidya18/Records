@@ -3,6 +3,7 @@
 // from real data, with honest empty states.
 import {onMounted, watch, computed} from 'vue';
 import RLink from './RLink.vue';
+import Icon from './Icon.vue';
 import {store, byNewest} from '../store.js';
 import {P, can} from '../nav.js';
 import {useUpcomingReturns, useMissingInfo} from '../insights.js';
@@ -25,17 +26,17 @@ const jobs = computed(() => byNewest(store.bundles).filter(b => b.status === 'qu
   <aside class="r-rail" aria-label="Upcoming returns and missing information">
     <section class="r-rail-sec" aria-labelledby="rail-ret-h">
       <h2 id="rail-ret-h">Upcoming returns <span v-if="returns.items.value.length" class="r-badge">{{ returns.items.value.length }}</span></h2>
-      <p class="r-xs r-muted">Open items this month and next</p>
+      <p class="r-xs r-muted r-rail-sub">Open items this month and next</p>
       <p v-if="!returns.loaded.value" class="r-xs r-muted" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading…</p>
       <p v-else-if="returns.error.value" class="r-small r-rail-empty" data-test="rail-returns-empty">The returns calendar is not available right now ({{ returns.error.value.message }}).</p>
       <p v-else-if="!next3.length" class="r-small r-rail-empty" data-test="rail-returns-empty">Nothing due or overdue this month or next{{ returns.total.value ? '' : ' for your locations' }}.</p>
       <ul v-else class="r-rail-list">
         <li v-for="i in next3" :key="i.id" class="r-rail-date">
           <div class="r-date-sq" aria-hidden="true"><small>{{ monShort(i.due_date) }}</small>{{ day(i.due_date) }}</div>
-          <div><strong class="r-small">{{ i.obligation }}</strong><p class="r-xs r-muted r-m0">{{ i.location_name }} · {{ periodLabel(i.period) }}</p><span class="r-badge" :class="RETURN_STATUS[i.status]?.cls">{{ RETURN_STATUS[i.status]?.label || i.status }}</span></div>
+          <div class="r-rail-date-txt"><strong>{{ i.obligation }}</strong><p class="r-m0">{{ i.location_name }} · {{ periodLabel(i.period) }}</p><span class="r-badge" :class="RETURN_STATUS[i.status]?.cls">{{ RETURN_STATUS[i.status]?.label || i.status }}</span></div>
         </li>
       </ul>
-      <RLink to="/records/workspace/returns/reminders" class="r-rail-link">View returns →</RLink>
+      <RLink to="/records/workspace/returns/reminders" class="r-rail-link">View returns <Icon name="arrowRight" :size="15" /></RLink>
     </section>
 
     <section class="r-rail-sec" aria-labelledby="rail-miss-h">
@@ -71,18 +72,30 @@ const jobs = computed(() => byNewest(store.bundles).filter(b => b.status === 'qu
 </template>
 
 <style>
-.r-rail{border-left:1px solid var(--r-rule);background:#fff;padding:24px 20px;display:flex;flex-direction:column;gap:26px;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto}
-.r-rail h2{font-size:var(--r-fs-base);display:flex;align-items:center;gap:8px;margin:0 0 2px}
-.r-rail-list{list-style:none;padding:0;margin:12px 0 10px;display:flex;flex-direction:column;gap:12px}
+.r-rail{border-left:1px solid var(--r-rule);background:#FBFCFD;padding:28px 22px;display:flex;flex-direction:column;position:sticky;top:var(--r-head-h);height:calc(100vh - var(--r-head-h));overflow-y:auto;scrollbar-width:thin}
+.r-rail-sec{padding-bottom:22px;margin-bottom:22px;border-bottom:1px solid var(--r-rule)}
+.r-rail h2{font-size:15px;font-weight:700;color:var(--r-head);display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 2px;letter-spacing:-.01em}
+.r-rail-sub{margin:0}
+.r-rail-list{list-style:none;padding:0;margin:14px 0 12px;display:flex;flex-direction:column;gap:14px}
 .r-rail-date{display:flex;gap:12px;align-items:flex-start}
-.r-rail-date .r-date-sq{width:46px;height:50px;font-size:18px}
-.r-date-sq{flex-shrink:0;border:1px solid var(--r-rule);border-radius:var(--r-radius-sm);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;background:#fff}
-.r-date-sq small{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--r-orange-ink);letter-spacing:.06em}
-.r-rail-flag{display:flex;gap:10px;align-items:flex-start}
-.r-rail-flag i{width:9px;height:9px;border-radius:50%;background:var(--r-orange);margin-top:7px;flex-shrink:0}
+.r-rail-date .r-date-sq{width:44px;height:50px;font-size:18px}
+.r-rail-date-txt{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.r-rail-date-txt strong{font-size:13.5px;font-weight:600;color:var(--r-head);line-height:1.35}
+.r-rail-date-txt p{font-size:12.5px;color:var(--r-text-2)}
+.r-rail-date-txt .r-badge{font-size:11.5px;margin-top:4px}
+.r-date-sq{flex-shrink:0;border:1px solid var(--r-rule);border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--r-font-heading);font-weight:600;color:var(--r-head);background:#fff;line-height:1.1;box-shadow:var(--r-shadow-1)}
+.r-date-sq small{font-family:var(--r-font);font-size:10px;font-weight:700;text-transform:uppercase;color:var(--r-orange-ink);letter-spacing:.1em;margin-bottom:2px}
+.r-rail-flag{display:flex;gap:10px;align-items:flex-start;color:var(--r-head)}
+.r-rail-flag i{width:7px;height:7px;border-radius:50%;background:#C39146;margin-top:8px;flex-shrink:0}
 .r-rail-flag i.ok{background:var(--r-ok)}
-.r-rail-empty{margin:12px 0 10px;padding:10px 12px;border:1px dashed var(--r-rule-strong);border-radius:var(--r-radius-sm);background:var(--r-surface)}
-.r-rail-link{font-weight:700;font-size:var(--r-fs-sm)}
-.r-rail-foot{margin-top:auto;border-top:1px solid var(--r-rule);padding-top:12px}
+.r-rail-flag p{margin-top:2px}
+.r-rail-empty{margin:12px 0 4px;padding:11px 13px;border:1px solid var(--r-rule);border-radius:12px;background:#fff;color:var(--r-text-2)}
+.r-rail-link{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:var(--r-fs-sm);text-decoration:none}
+.r-rail-link:hover{text-decoration:underline}
+.r-rail-foot{margin-top:auto;padding-top:4px;line-height:1.5}
 .r-m0{margin:0}
+/* narrower than 1200px: the rail sits below the content */
+.r-rail.r-rail-below{position:static;height:auto;border-left:0;border-top:1px solid var(--r-rule);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;padding:28px 36px 36px}
+.r-rail.r-rail-below .r-rail-foot{grid-column:1/-1}
+@media (max-width:760px){.r-rail.r-rail-below{grid-template-columns:minmax(0,1fr);padding:24px var(--r-gutter) 32px}}
 </style>
