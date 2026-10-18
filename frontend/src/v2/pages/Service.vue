@@ -42,7 +42,7 @@ const periodText = b => !b.request?.period_from ? '—' : b.request.period_from 
           <thead><tr><th scope="col">Bundle</th><th scope="col">Period</th><th scope="col">Status</th><th scope="col">Action needed</th><th scope="col">Created</th></tr></thead>
           <tbody>
             <tr v-for="b in queue" :key="b.id">
-              <td><RLink :to="'/app/bundles/' + encodeURIComponent(b.id)" class="r-mono">{{ b.id }}</RLink></td>
+              <td><RLink :to="'/records/workspace/runs/' + encodeURIComponent(b.id) + '/preview'" class="r-mono">{{ b.id }}</RLink></td>
               <td>{{ periodText(b) }}</td>
               <td><span class="r-badge" :class="BUNDLE_STATUS[b.status]?.cls">{{ BUNDLE_STATUS[b.status]?.label || b.status }}</span></td>
               <td class="r-small">{{ ACTION[b.status] }}</td>
@@ -56,8 +56,8 @@ const periodText = b => !b.request?.period_from ? '—' : b.request.period_from 
     <section class="r-card r-section" aria-labelledby="r-svc-v">
       <h2 id="r-svc-v">Validations needing action</h2>
       <p class="r-xs r-muted">Validation runs are not stored on the server in this build, so only the latest run in this browser session can be shown.</p>
-      <p v-if="!v" class="r-empty"><strong>No validation run in this session</strong><RLink to="/app/records?step=review">Run a validation</RLink></p>
-      <p v-else-if="v.blocking" class="r-small"><span class="r-badge r-err">{{ v.blocking }} blocking</span> of {{ v.findings }} findings · {{ v.periods.map(periodLabel).join(', ') }} · <RLink to="/app/records?step=review">Open Review</RLink></p>
+      <p v-if="!v" class="r-empty"><strong>No validation run in this session</strong><RLink to="/records/workspace/runs/new/validation">Run a validation</RLink></p>
+      <p v-else-if="v.blocking" class="r-small"><span class="r-badge r-err">{{ v.blocking }} blocking</span> of {{ v.findings }} findings · {{ v.periods.map(periodLabel).join(', ') }} · <RLink to="/records/workspace/runs/new/validation">Open Review</RLink></p>
       <p v-else class="r-small"><span class="r-badge r-ok">No blocking findings</span> {{ v.findings }} findings · {{ v.periods.map(periodLabel).join(', ') }}</p>
     </section>
   </div>

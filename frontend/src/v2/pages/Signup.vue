@@ -37,7 +37,7 @@ async function submit() {
   busy.value = true;
   try {
     await register({name: f.name.trim(), email: f.email.trim(), password: f.password, org_name: f.org_name.trim(), org_kind: f.org_kind});
-    navigate('/app/onboarding' + (plan ? '?plan=' + encodeURIComponent(plan) : ''));
+    navigate('/records/onboarding' + (plan ? '?plan=' + encodeURIComponent(plan) : ''));
   } catch (e) {
     const msg = e.message || 'Could not create the account.';
     if (e.status === 409 || /email/i.test(e.code) || /already/i.test(msg)) { serverField.email = e.status === 409 ? 'An account with this email already exists. Sign in instead.' : msg; document.getElementById('su-email')?.focus(); }
@@ -60,7 +60,7 @@ async function submit() {
           <span id="su-name-e" class="r-field-error" aria-live="polite">{{ show('name') || '' }}</span></label>
         <label class="r-field"><span>Work email</span>
           <input id="su-email" v-model="f.email" type="email" autocomplete="email" :aria-invalid="!!show('email')" aria-describedby="su-email-e" @blur="touched.email = true" @input="edit('email')" />
-          <span id="su-email-e" class="r-field-error" aria-live="polite">{{ show('email') || '' }}<template v-if="serverField.email && show('email')"> <RLink to="/login">Sign in</RLink></template></span></label>
+          <span id="su-email-e" class="r-field-error" aria-live="polite">{{ show('email') || '' }}<template v-if="serverField.email && show('email')"> <RLink to="/records/sign-in">Sign in</RLink></template></span></label>
         <div class="r-form-grid">
           <label class="r-field"><span>Password</span>
             <input id="su-password" v-model="f.password" type="password" autocomplete="new-password" :aria-invalid="!!show('password')" aria-describedby="su-pw-rules su-password-e" @blur="touched.password = true" @input="edit('password')" />
@@ -85,7 +85,7 @@ async function submit() {
           </div>
         </fieldset>
         <button type="submit" class="r-btn r-primary r-lg r-wide" :disabled="busy">{{ busy ? 'Creating account…' : 'Create account' }}</button>
-        <p class="r-small r-muted">Already registered? <RLink to="/login">Sign in</RLink></p>
+        <p class="r-small r-muted">Already registered? <RLink to="/records/sign-in">Sign in</RLink></p>
       </form>
     </div>
   </div>

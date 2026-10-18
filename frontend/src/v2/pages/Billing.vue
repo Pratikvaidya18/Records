@@ -49,7 +49,7 @@ async function checkout() {
 
 <template>
   <div>
-    <div class="r-page-head"><div><p class="r-eyebrow">Plans &amp; pricing</p><h1>Plans &amp; pricing</h1><p>Your plan, the plans available, test-mode checkout and order history.</p></div><a href="/pricing" class="r-btn r-ghost">Compare all plan features</a></div>
+    <div class="r-page-head"><div><p class="r-eyebrow">Plans &amp; pricing</p><h1>Plans &amp; pricing</h1><p>Your plan, the plans available, test-mode checkout and order history.</p></div><a href="/records/pricing" class="r-btn r-ghost">Compare all plan features</a></div>
     <div class="r-testmode" role="note"><strong>Test mode – no real payment.</strong> Checkout creates a test order and entitlement only. Prices are illustrative.</div>
 
     <div class="r-bill-grid">

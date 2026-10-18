@@ -33,7 +33,7 @@ const v = computed(() => missing.validation.value);
           <div><strong class="r-small">{{ i.obligation }}</strong><p class="r-xs r-muted r-m0">{{ i.location_name }} · {{ periodLabel(i.period) }}</p><span class="r-badge" :class="RETURN_STATUS[i.status]?.cls">{{ RETURN_STATUS[i.status]?.label || i.status }}</span></div>
         </li>
       </ul>
-      <RLink to="/app/returns" class="r-rail-link">View returns →</RLink>
+      <RLink to="/records/workspace/returns/reminders" class="r-rail-link">View returns →</RLink>
     </section>
 
     <section class="r-rail-sec" aria-labelledby="rail-miss-h">
@@ -45,13 +45,13 @@ const v = computed(() => missing.validation.value);
           <div v-else-if="missing.error.value" class="r-small">Latest bundle could not be read.<p class="r-xs r-muted r-m0">{{ missing.error.value.message }}</p></div>
           <div v-else-if="!missing.latest.value" class="r-small">No bundle generated yet<p class="r-xs r-muted r-m0">Missing facts are counted when registers are generated.</p></div>
           <div v-else class="r-small"><template v-if="missing.missing.value">{{ missing.missing.value }} missing facts</template><template v-else>No missing facts</template> in bundle <span class="r-mono">{{ missing.latest.value.id }}</span>
-            <p class="r-xs r-m0"><RLink :to="'/app/bundles/' + encodeURIComponent(missing.latest.value.id)">Open Preview</RLink></p></div>
+            <p class="r-xs r-m0"><RLink :to="'/records/workspace/runs/' + encodeURIComponent(missing.latest.value.id) + '/preview'">Open Preview</RLink></p></div>
         </li>
         <li class="r-rail-flag" data-test="rail-missing-validation">
           <i aria-hidden="true" :class="{ok: v && !v.blocking}"></i>
-          <div v-if="!v" class="r-small">No validation run in this session<p class="r-xs r-m0"><RLink to="/app/records?step=review">Run validation</RLink></p></div>
+          <div v-if="!v" class="r-small">No validation run in this session<p class="r-xs r-m0"><RLink to="/records/workspace/runs/new/validation">Run validation</RLink></p></div>
           <div v-else class="r-small">{{ v.blocking ? v.blocking + ' blocking findings' : 'No blocking findings' }} in the latest validation<p class="r-xs r-muted r-m0">{{ v.periods.map(periodLabel).join(', ') }} · {{ v.findings }} findings · {{ v.unchecked }} not checked</p>
-            <p class="r-xs r-m0"><RLink to="/app/records?step=review">Review the gaps →</RLink></p></div>
+            <p class="r-xs r-m0"><RLink to="/records/workspace/runs/new/validation">Review the gaps →</RLink></p></div>
         </li>
       </ul>
     </section>

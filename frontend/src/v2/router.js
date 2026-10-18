@@ -1,66 +1,90 @@
 // Hand-rolled history router (no dependency), in the style of src/EntryApp.vue.
-// URL state is navigation only: it never grants identity, org or entitlement.
+// Routes are the owner's proposedRoute values (MENU_CONFIG.json); the route
+// name is the screen id. URL state is navigation only: it never grants
+// identity, org or entitlement.
 import {reactive} from 'vue';
+import {SCREENS, RUN_SLUGS} from './nav.js';
 
-const ROUTES = [
-  ['/', 'landing', false],
-  ['/coverage', 'coverage', false],
-  ['/pricing', 'pricing', false],
-  ['/signup', 'signup', false],
-  ['/login', 'login', false],
-  ['/app', 'myspace', true],
-  ['/app/onboarding', 'onboarding', true],
-  ['/app/records', 'records', true],
-  ['/app/repository', 'repository', true],
-  ['/app/returns', 'returns', true],
-  ['/app/clients', 'clients', true],
-  ['/app/service', 'service', true],
-  ['/app/rules', 'rules', true],
-  ['/app/locations', 'locations', true],
-  ['/app/data', 'data', true],
-  ['/app/library/:id', 'library-detail', true],
-  // A bundle's own URL is the Records run at its Preview step.
-  ['/app/bundles/:id', 'bundle-detail', true],
-  ['/app/billing', 'billing', true],
-  ['/app/classic', 'classic', true],
+// Routes this build adds that are not screens in MENU_CONFIG.
+const EXTRA = [
+  ['/records/sign-up', 'signup', false],
+  ['/records/workspace/data', 'data', true],
+  ['/records/workspace/library/:id', 'library-detail', true],
+  ['/records/workspace/classic-mapping', 'classic', true],
+  ['/records/workspace/runs/:runId', 'RUN01', true],
 ];
+const segs = p => p.split('/').filter(Boolean);
+const paramCount = p => segs(p).filter(s => s.startsWith(':')).length;
+const ROUTES = [
+  ...Object.values(SCREENS).map(s => [s.proposedRoute, s.id, s.scopePolicy !== 'public']),
+  ...EXTRA,
+].sort((a, b) => paramCount(a[0]) - paramCount(b[0])); // static segments win over parameters
 
-// Old screens folded into the guided Records run and the Repository. Query
-// parameters (dataset, period, format, filters) are carried over.
-const REDIRECTS = {
-  '/app/validate': {to: '/app/records', set: {step: 'review'}},
-  '/app/bundles': {to: '/app/records', set: {step: 'forms'}},
-  '/app/library': {to: '/app/repository', set: {tab: 'library'}},
-  '/app/dashboard': {to: '/app', set: {}},
-};
-export function redirectFor(pathname, search = '') {
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-  const r = REDIRECTS[path];
-  if (!r) return null;
-  const q = new URLSearchParams(search);
-  const out = new URLSearchParams(r.set);
-  for (const [k, v] of q) if (!out.has(k)) out.set(k, v);
-  const s = out.toString();
-  return r.to + (s ? '?' + s : '');
+function match(path, pattern) {
+  const pp = pattern.split('/'), parts = path.split('/');
+  if (pp.length !== parts.length) return null;
+  const params = {};
+  for (let i = 0; i < pp.length; i++) {
+    if (pp[i].startsWith(':')) {
+      if (!parts[i]) return null;
+      try { params[pp[i].slice(1)] = decodeURIComponent(parts[i]); } catch { return null; }
+    } else if (pp[i] !== parts[i]) return null;
+  }
+  return params;
 }
+const clean = p => p.length > 1 ? p.replace(/\/+$/, '') : p;
 
 export function matchPath(pathname) {
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-  const parts = path.split('/');
+  const path = clean(pathname);
   for (const [pattern, name, auth] of ROUTES) {
-    const pp = pattern.split('/');
-    if (pp.length !== parts.length) continue;
-    const params = {};
-    let ok = true;
-    for (let i = 0; i < pp.length; i++) {
-      if (pp[i].startsWith(':')) {
-        if (!parts[i]) { ok = false; break; }
-        try { params[pp[i].slice(1)] = decodeURIComponent(parts[i]); } catch { ok = false; break; }
-      } else if (pp[i] !== parts[i]) { ok = false; break; }
-    }
-    if (ok) return {name, params, auth, path, unknown: false};
+    const params = match(path, pattern);
+    if (params) return {name, params, auth, path, unknown: false};
   }
-  return {name: 'landing', params: {}, auth: false, path: '/', unknown: true};
+  return {name: 'PUB01', params: {}, auth: false, path: '/records', unknown: true};
+}
+
+// ---- redirects from every earlier route ----
+const OLD_STEP = {context: 'context', sources: 'sources', review: 'validation', forms: 'documents', preview: 'preview', package: 'delivery'};
+const run = (slug, id) => `/records/workspace/runs/${encodeURIComponent(id || 'new')}/${slug}`;
+const REDIRECTS = [
+  ['/', () => '/records'],
+  ['/pricing', () => '/records/pricing'],
+  ['/coverage', () => '/records/coverage'],
+  ['/login', () => '/records/sign-in'],
+  ['/signup', () => '/records/sign-up'],
+  ['/myspace', () => '/myspace/records'],
+  ['/app', () => '/myspace/records'],
+  ['/app/dashboard', () => '/records/workspace'],
+  ['/app/onboarding', () => '/records/onboarding'],
+  ['/app/records', (p, q) => { const s = OLD_STEP[q.get('step')] || 'context'; const b = q.get('bundle'); q.delete('step'); q.delete('bundle'); return run(s, b); }],
+  ['/app/validate', () => run('validation')],
+  ['/app/bundles', () => run('documents')],
+  ['/app/bundles/:id', p => run('preview', p.id)],
+  ['/app/library', (p, q) => { q.set('tab', 'library'); return '/records/workspace/repository'; }],
+  ['/app/library/:id', p => '/records/workspace/library/' + encodeURIComponent(p.id)],
+  ['/app/repository', () => '/records/workspace/repository'],
+  ['/app/returns', () => '/records/workspace/returns/reminders'],
+  ['/app/locations', () => '/records/workspace/locations'],
+  ['/app/data', () => '/records/workspace/data'],
+  ['/app/billing', () => '/records/workspace/billing'],
+  ['/app/classic', () => '/records/workspace/classic-mapping'],
+  ['/app/clients', () => '/records/workspace/clients'],
+  ['/app/service', () => '/records/workspace/service'],
+  ['/app/rules', () => '/records/workspace/governance/rules'],
+];
+/** New location for an old path (query carried over), or null. */
+export function redirectFor(pathname, search = '') {
+  const path = clean(pathname);
+  for (const [pattern, to] of REDIRECTS) {
+    const params = match(path, pattern);
+    if (!params) continue;
+    const q = new URLSearchParams(search);
+    const target = to(params, q);
+    // a tab=library set by the rule goes first, the rest keep their order
+    const s = q.toString();
+    return target + (s ? '?' + s : '');
+  }
+  return null;
 }
 
 function readLocation() {
@@ -81,9 +105,10 @@ export function navigate(to, {replace = false} = {}) {
   if (!replace && !/jsdom/i.test(navigator.userAgent || '')) { try { window.scrollTo(0, 0); } catch { /* ignore */ } }
 }
 
-/** Only same-app paths are accepted as a post-login destination. */
+export const HOME_AFTER_SIGN_IN = '/myspace/records';
+/** Only same-app signed-in paths are accepted as a post-login destination. */
 export function safeNext(next) {
-  if (typeof next !== 'string' || !next.startsWith('/app') || next.startsWith('//') || next.includes('\\')) return '/app';
+  if (typeof next !== 'string' || next.startsWith('//') || next.includes('\\') || !/^\/(app|myspace|records\/(workspace|onboarding))(\/|\?|$)/.test(next)) return HOME_AFTER_SIGN_IN;
   return next;
 }
 
@@ -103,3 +128,5 @@ export function startRouter() {
 export function stopRouter() {
   if (--listening === 0) window.removeEventListener('popstate', sync);
 }
+
+export {RUN_SLUGS};

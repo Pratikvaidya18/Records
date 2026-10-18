@@ -79,7 +79,7 @@ async function download(b) {
   <div>
     <div class="r-page-head">
       <div><p class="r-eyebrow">Repository</p><h1>Find the exact record</h1><p>Every bundle generated for this organisation and the registers inside it, plus the format library the engine fills from.</p></div>
-      <RLink to="/app/records" class="r-btn r-primary">New Records run</RLink>
+      <RLink to="/records/workspace/runs/new/context" class="r-btn r-primary">New Records run</RLink>
     </div>
 
     <div class="r-tabs" role="tablist" aria-label="Repository views">
@@ -106,13 +106,13 @@ async function download(b) {
       <section class="r-card r-flush r-section" aria-labelledby="r-rb-h">
         <div class="r-card-head"><h2 id="r-rb-h">Bundles</h2><span class="r-small r-muted" data-test="repo-bundle-count">{{ shownBundles.length }} of {{ bundles.length }}</span></div>
         <p v-if="loading && store.bundles === null" class="r-empty" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading…</p>
-        <div v-else-if="!bundles.length" class="r-empty"><strong>No bundles yet</strong>Generated bundles appear here. <RLink to="/app/records">Start a Records run</RLink>.</div>
+        <div v-else-if="!bundles.length" class="r-empty"><strong>No bundles yet</strong>Generated bundles appear here. <RLink to="/records/workspace/runs/new/context">Start a Records run</RLink>.</div>
         <div v-else class="r-table-wrap" tabindex="0" role="region" aria-label="Bundles list">
           <table class="r-table">
             <thead><tr><th scope="col">Bundle</th><th scope="col">Periods</th><th scope="col">Scope</th><th scope="col">Status</th><th scope="col" class="r-num">Done / total</th><th scope="col">Created</th><th scope="col"><span class="r-sr">Actions</span></th></tr></thead>
             <tbody>
               <tr v-for="b in shownBundles" :key="b.id">
-                <td><RLink :to="'/app/bundles/' + encodeURIComponent(b.id)"><strong>{{ b.id }}</strong></RLink></td>
+                <td><RLink :to="'/records/workspace/runs/' + encodeURIComponent(b.id) + '/preview'"><strong>{{ b.id }}</strong></RLink></td>
                 <td>{{ periodText(b) }}</td>
                 <td class="r-small">{{ b.request?.inspection ? 'Inspection: ' + b.request.inspection : 'All formats' }}<template v-if="b.request?.act_codes?.length"> · {{ b.request.act_codes.map(actLabel).join(', ') }}</template><template v-if="b.request?.zones?.length"> · zones {{ b.request.zones.join(', ') }}</template></td>
                 <td><span class="r-badge" :class="BUNDLE_STATUS[b.status]?.cls">{{ BUNDLE_STATUS[b.status]?.label || b.status }}</span></td>
@@ -139,7 +139,7 @@ async function download(b) {
                 <td class="r-small">{{ r.it.act_code ? actLabel(r.it.act_code) : '—' }}</td>
                 <td>{{ r.it.location_name || locationName(r.it.location_id) }}</td>
                 <td>{{ periodLabel(r.it.period) }}</td>
-                <td class="r-small"><RLink :to="'/app/bundles/' + encodeURIComponent(r.b.id)" class="r-mono">{{ r.b.id }}</RLink><template v-if="r.b.request?.inspection"><br>{{ r.b.request.inspection }} inspection</template></td>
+                <td class="r-small"><RLink :to="'/records/workspace/runs/' + encodeURIComponent(r.b.id) + '/preview'" class="r-mono">{{ r.b.id }}</RLink><template v-if="r.b.request?.inspection"><br>{{ r.b.request.inspection }} inspection</template></td>
                 <td><span class="r-badge" :class="BUNDLE_STATUS[r.it.status]?.cls">{{ BUNDLE_STATUS[r.it.status]?.label || r.it.status }}</span></td>
                 <td class="r-num"><span v-if="r.it.missing_count" class="r-badge r-warn">{{ r.it.missing_count }}</span><span v-else-if="r.it.status === 'done'">0</span><span v-else>—</span></td>
                 <td><a v-if="r.it.status === 'done'" :href="pdfUrl(r.b, r.it, r.n)" target="_blank" rel="noopener" @click="pdf($event, pdfUrl(r.b, r.it, r.n))">Open PDF</a><span v-else class="r-xs r-muted">Not available</span></td>

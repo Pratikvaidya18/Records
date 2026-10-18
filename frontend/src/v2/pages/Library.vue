@@ -64,7 +64,7 @@ const rows = computed(() => (result.value?.formats || []).slice(0, shown.value))
           <thead><tr><th scope="col">Form</th><th scope="col">Title</th><th scope="col">Act</th><th scope="col">State</th><th scope="col">Regime</th><th scope="col">Kind</th><th scope="col">Frequency</th><th scope="col">Status</th></tr></thead>
           <tbody>
             <tr v-for="e in rows" :key="e.id">
-              <td class="r-nowrap"><RLink :to="'/app/library/' + encodeURIComponent(e.id)"><strong>{{ e.form_code || e.id }}</strong></RLink></td>
+              <td class="r-nowrap"><RLink :to="'/records/workspace/library/' + encodeURIComponent(e.id)"><strong>{{ e.form_code || e.id }}</strong></RLink></td>
               <td>{{ e.title }}<br><span v-if="e.rule_ref" class="r-xs r-muted">{{ e.rule_ref }}</span></td>
               <td>{{ actLabel(e.act_code) }}</td>
               <td>{{ e.state }}</td>

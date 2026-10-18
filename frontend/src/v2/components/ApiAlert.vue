@@ -17,7 +17,7 @@ const required = computed(() => typeof props.error === 'object' ? props.error?.b
       <template v-if="status === 402">
         <span>{{ required ? `This needs the ${TIER_SHORT[required] || required} plan or higher.` : 'This needs a paid plan.' }}</span>
         <span v-if="msg && !/needs/i.test(msg)"> {{ msg }}</span>
-        <RLink to="/app/billing" class="r-alert-link"> Compare plans in Billing</RLink>
+        <RLink to="/records/workspace/billing" class="r-alert-link"> Compare plans in Billing</RLink>
       </template>
       <span v-else>{{ msg }}</span>
     </div>

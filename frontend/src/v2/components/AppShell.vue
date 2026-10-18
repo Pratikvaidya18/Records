@@ -31,20 +31,20 @@ const kind = computed(() => session.org?.kind || '');
 const nav = computed(() => {
   const items = [
     {to: '/', label: 'Records overview', icon: '◉', match: () => false},
-    {to: '/app/billing', label: 'Plans & pricing', icon: '▤', match: p => p === '/app/billing'},
-    {to: '/app', label: 'MySpace', icon: '⌂', match: p => p === '/app' || p === '/app/onboarding'},
+    {to: '/records/workspace/billing', label: 'Plans & pricing', icon: '▤', match: p => p === '/records/workspace/billing'},
+    {to: '/myspace/records', label: 'MySpace', icon: '⌂', match: p => p === '/myspace/records' || p === '/records/onboarding'},
     {section: 'Workspace'},
-    {to: '/app/records', label: 'Records', icon: '▦', badge: runningBundles.value, badgeTitle: 'bundles currently running', match: p => p === '/app/records' || p.startsWith('/app/bundles/')},
-    {to: '/app/repository', label: 'Repository', icon: '▱', match: p => p === '/app/repository' || p.startsWith('/app/library/')},
-    {to: '/app/returns', label: 'Returns & reminders', icon: '◷', match: p => p === '/app/returns'},
+    {to: '/records/workspace/runs/new/context', label: 'Records', icon: '▦', badge: runningBundles.value, badgeTitle: 'bundles currently running', match: p => p === '/records/workspace/runs/new/context' || p.startsWith('/app/bundles/')},
+    {to: '/records/workspace/repository', label: 'Repository', icon: '▱', match: p => p === '/records/workspace/repository' || p.startsWith('/records/workspace/library/')},
+    {to: '/records/workspace/returns/reminders', label: 'Returns & reminders', icon: '◷', match: p => p === '/records/workspace/returns/reminders'},
   ];
   if (kind.value === 'consultant') items.push({to: '/app/clients', label: 'Client workspaces', icon: '◫', tag: 'Limited', match: p => p === '/app/clients'});
   if (kind.value === 'managed_service') items.push({to: '/app/service', label: 'Service queue', icon: '⇄', match: p => p === '/app/service'});
   items.push({to: '/app/rules', label: 'Rule & form builder', icon: '⌘', tag: 'Read-only', match: p => p === '/app/rules'});
   items.push({section: 'Setup'});
-  items.push({to: '/app/locations', label: 'Locations', icon: '⌖', match: p => p === '/app/locations'});
-  items.push({to: '/app/data', label: 'Data', icon: '⇪', match: p => p === '/app/data'});
-  items.push({to: '/app/classic', label: 'Classic mapping', icon: '⇆', match: p => p === '/app/classic'});
+  items.push({to: '/records/workspace/locations', label: 'Locations', icon: '⌖', match: p => p === '/records/workspace/locations'});
+  items.push({to: '/records/workspace/data', label: 'Data', icon: '⇪', match: p => p === '/records/workspace/data'});
+  items.push({to: '/records/workspace/classic-mapping', label: 'Classic mapping', icon: '⇆', match: p => p === '/records/workspace/classic-mapping'});
   return items;
 });
 const isActive = item => item.match(route.path);
@@ -61,7 +61,7 @@ async function signOut() {
   <div class="r-app" :class="{'nav-open': open, 'with-rail': wide}">
     <a class="r-skip" href="#r-main">Skip to content</a>
     <aside id="r-side" class="r-side" aria-label="Records navigation">
-      <div class="r-side-brand"><BrandLogo to="/app" /></div>
+      <div class="r-side-brand"><BrandLogo to="/myspace/records" /></div>
       <nav aria-label="App" class="r-side-nav">
         <template v-for="item in nav" :key="item.to || item.section">
           <div v-if="item.section" class="r-nav-section" role="presentation">{{ item.section }}</div>
@@ -82,7 +82,7 @@ async function signOut() {
           <span class="r-xs r-muted r-hide-sm">MySpace /</span>
           <strong>{{ session.org?.name || 'Your organisation' }}</strong>
           <span class="r-xs r-muted r-hide-sm">{{ orgKindLabel(session.org?.kind) }}</span>
-          <RLink to="/app/billing" class="r-badge r-accent r-plan-badge" :title="'Current plan tier: ' + TIER_SHORT[currentTier]">{{ TIER_SHORT[currentTier] }} plan</RLink>
+          <RLink to="/records/workspace/billing" class="r-badge r-accent r-plan-badge" :title="'Current plan tier: ' + TIER_SHORT[currentTier]">{{ TIER_SHORT[currentTier] }} plan</RLink>
           <span v-if="hasSampleData" class="r-demo-chip" title="This organisation has the built-in synthetic demo dataset loaded. All names and numbers in it are invented.">Synthetic demo data</span>
         </div>
         <div class="r-top-user">

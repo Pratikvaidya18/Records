@@ -42,8 +42,8 @@ const tiers = [
           <h1>Statutory registers and returns, prepared from the payroll data you already have.</h1>
           <p class="r-hero-sub">Upload one workbook. Records checks it, works out which Indian registers apply to each of your locations, and fills them in the printed format — ready to file for a labour, PF, ESI or factory inspection.</p>
           <div class="r-row r-hero-cta">
-            <RLink to="/signup" class="r-btn r-primary r-lg">Start free</RLink>
-            <RLink to="/coverage" class="r-btn r-lg">Browse the format library</RLink>
+            <RLink to="/records/sign-up" class="r-btn r-primary r-lg">Start free</RLink>
+            <RLink to="/records/coverage" class="r-btn r-lg">Browse the format library</RLink>
           </div>
           <p class="r-honest r-small"><span aria-hidden="true">ⓘ</span> Outputs are prepared from your data; legal certification remains with your compliance reviewer.</p>
         </div>
@@ -59,9 +59,9 @@ const tiers = [
           <div class="r-stat"><strong data-test="formats-total">{{ num(stats.total) }}</strong><span>formats in library</span></div>
           <div class="r-stat"><strong data-test="acts-total">{{ num(stats.acts) }}</strong><span>Acts and Codes</span></div>
           <div class="r-stat"><strong data-test="states-total">{{ num(stats.states) }}</strong><span>states and UTs with state formats</span></div>
-          <p class="r-xs r-muted r-live-note">Live from the library. A format in the library is a source format we can render; it is not a statement of compliance coverage for your establishment. <RLink to="/coverage">See every Act and state</RLink></p>
+          <p class="r-xs r-muted r-live-note">Live from the library. A format in the library is a source format we can render; it is not a statement of compliance coverage for your establishment. <RLink to="/records/coverage">See every Act and state</RLink></p>
         </template>
-        <p v-else class="r-muted" role="status">{{ statsError }} <RLink to="/coverage">Open coverage</RLink></p>
+        <p v-else class="r-muted" role="status">{{ statsError }} <RLink to="/records/coverage">Open coverage</RLink></p>
       </div>
     </section>
 
@@ -88,7 +88,7 @@ const tiers = [
     <section class="r-pub-inner r-section" aria-labelledby="r-tiers">
       <div class="r-spread">
         <div><p class="r-eyebrow">Validation tiers</p><h2 id="r-tiers">Mandatory checks free. Deeper checks when you need them.</h2></div>
-        <RLink to="/pricing" class="r-btn">Compare plans</RLink>
+        <RLink to="/records/pricing" class="r-btn">Compare plans</RLink>
       </div>
       <div class="r-grid r-tiers">
         <article v-for="([t, s, d], i) in tiers" :key="t" class="r-card r-tier-card" :class="{first: i === 0}">
@@ -106,7 +106,7 @@ const tiers = [
           <h2>Try it with the demo company first.</h2>
           <p>Create a free account and load <em>Karma Demo Manufacturing</em> — four locations, 28 synthetic employees and planted issues — to see validation and register bundles end to end.</p>
         </div>
-        <RLink to="/signup" class="r-btn r-primary r-lg">Create free account</RLink>
+        <RLink to="/records/sign-up" class="r-btn r-primary r-lg">Create free account</RLink>
       </div>
     </section>
   </div>

@@ -28,7 +28,7 @@ import Locations from './pages/Locations.vue';
 import Data from './pages/Data.vue';
 import LibraryDetail from './pages/LibraryDetail.vue';
 import Billing from './pages/Billing.vue';
-// The pilot workspace is large; load it only when /app/classic is opened.
+// The pilot workspace is large; load it only when /records/workspace/classic-mapping is opened.
 const ClassicApp = defineAsyncComponent(() => import('../App.vue'));
 
 const PAGES = {
@@ -69,7 +69,7 @@ async function guard() {
   if (session.user) return;
   try {
     const me = await ensureSession();
-    if (!me && route.auth) navigate('/login?next=' + encodeURIComponent(route.full), {replace: true});
+    if (!me && route.auth) navigate('/records/sign-in?next=' + encodeURIComponent(route.full), {replace: true});
   } catch (e) {
     authError.value = e.message;
   }
@@ -91,7 +91,7 @@ onMounted(() => {
   startRouter();
   onUnauthorized(() => {
     clearSession(); resetStore();
-    if (route.auth) navigate('/login?next=' + encodeURIComponent(route.full), {replace: true});
+    if (route.auth) navigate('/records/sign-in?next=' + encodeURIComponent(route.full), {replace: true});
   });
   document.title = PAGES[route.name]?.[1] || 'Records';
   guard().then(() => { first = false; });
@@ -104,9 +104,9 @@ onUnmounted(() => { stopRouter(); onUnauthorized(null); });
 <template>
   <div v-if="isClassic && ready" class="v2-classic">
     <div class="v2-root r-classic-bar">
-      <BrandLogo to="/app" compact />
+      <BrandLogo to="/myspace/records" compact />
       <span class="r-small r-muted">Classic mapping workspace · map arbitrary client files field by field</span>
-      <RLink to="/app" class="r-btn r-sm">Back to Records</RLink>
+      <RLink to="/myspace/records" class="r-btn r-sm">Back to Records</RLink>
     </div>
     <ClassicApp />
   </div>

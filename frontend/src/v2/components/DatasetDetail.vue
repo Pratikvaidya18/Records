@@ -6,7 +6,7 @@ import {api} from '../api.js';
 import {locationName} from '../store.js';
 import {num, dec, periodLabel, sortPeriods, dateLabel} from '../constants.js';
 
-const props = defineProps({id: {type: String, required: true}});
+const props = defineProps({id: {type: String, required: true}, embedded: {type: Boolean, default: false}});
 const ds = ref(null);
 const error = ref(null);
 const tab = ref('employees');
@@ -38,7 +38,7 @@ const sumMap = m => Object.values(m || {}).filter(v => v !== '').length;
 
 <template>
   <div>
-    <p class="r-small"><RLink to="/app/data">← All datasets</RLink></p>
+    <p v-if="!embedded" class="r-small"><RLink to="/records/workspace/data">← All datasets</RLink></p>
     <ApiAlert :error="error" @dismiss="error = null" />
     <p v-if="!ds && !error" class="r-muted" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading dataset…</p>
     <template v-if="ds">
@@ -47,9 +47,9 @@ const sumMap = m => Object.values(m || {}).filter(v => v !== '').length;
           <h1>{{ ds.name }} <span v-if="ds.origin === 'sample'" class="r-demo-chip">Synthetic demo data</span></h1>
           <p>{{ num(ds.employees?.length) }} employees · {{ num(ds.months?.length) }} month records · created {{ dateLabel(ds.created_at) }}<template v-if="ds.source_hash"> · source <span class="r-mono" :title="ds.source_hash">{{ ds.source_hash.slice(0, 12) }}…</span></template></p>
         </div>
-        <div class="r-row">
-          <RLink :to="'/app/records?step=review&dataset=' + encodeURIComponent(ds.id)" class="r-btn">Validate</RLink>
-          <RLink :to="'/app/records?step=forms&dataset=' + encodeURIComponent(ds.id)" class="r-btn r-primary">Generate registers</RLink>
+        <div v-if="!embedded" class="r-row">
+          <RLink :to="'/records/workspace/runs/new/validation&dataset=' + encodeURIComponent(ds.id)" class="r-btn">Validate</RLink>
+          <RLink :to="'/records/workspace/runs/new/documents?dataset=' + encodeURIComponent(ds.id)" class="r-btn r-primary">Generate registers</RLink>
         </div>
       </div>
       <div class="r-period-strip" role="list" aria-label="Periods in this dataset">

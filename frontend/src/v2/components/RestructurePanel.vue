@@ -40,7 +40,7 @@ const SUMMARY_LABEL = {employees: 'Employees analysed', affected: 'Employees aff
       <label class="r-field"><span>Period</span>
         <select v-model="period" :disabled="!periods.length"><option v-for="p in periods" :key="p" :value="p">{{ periodLabel(p) }}</option></select></label>
       <button type="button" class="r-btn r-primary" :disabled="!!reason || busy" @click="run">{{ busy ? 'Analysing…' : 'Run restructure analysis' }}</button>
-      <span v-if="reason" class="r-small r-muted">{{ reason }} <RLink v-if="!allowed" to="/app/billing">Upgrade</RLink></span>
+      <span v-if="reason" class="r-small r-muted">{{ reason }} <RLink v-if="!allowed" to="/records/workspace/billing">Upgrade</RLink></span>
     </div>
     <ApiAlert :error="error" @dismiss="error = null" />
     <template v-if="report">
