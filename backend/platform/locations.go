@@ -1,0 +1,228 @@
+package platform
+
+import (
+	"errors"
+	"net/http"
+	"regexp"
+	"sort"
+	"strings"
+
+	"interim-registers/workforce"
+)
+
+// States: 28 states, 8 union territories, plus the "New Delhi" alias used by
+// the catalogue for the NCT of Delhi.
+var indianStates = []string{
+	"Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana",
+	"Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur",
+	"Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana",
+	"Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal",
+	// union territories
+	"Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi",
+	"Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry",
+	// alias
+	"New Delhi",
+}
+
+var establishmentTypes = []string{"shop", "commercial", "factory", "contractor_site", "bocw_site"}
+
+var registrationKeys = []string{"se", "factory_licence", "clra_licence", "bocw_registration", "pf_code", "esi_code", "pt_registration", "lwf_registration"}
+
+var pinRe = regexp.MustCompile(`^[1-9][0-9]{5}$`)
+
+// canonicalState returns the canonical spelling of a state (case-insensitive).
+func canonicalState(s string) (string, bool) {
+	s = strings.TrimSpace(s)
+	for _, x := range indianStates {
+		if strings.EqualFold(x, s) {
+			return x, true
+		}
+	}
+	return "", false
+}
+
+// normaliseLocation validates and cleans a client-supplied location. The
+// caller sets ID and OrgID.
+func normaliseLocation(l workforce.Location) (workforce.Location, []string) {
+	var errs []string
+	var ok bool
+	if l.Name, ok = cleanText(l.Name, 120); !ok || l.Name == "" {
+		errs = append(errs, "name is required (max 120 characters)")
+	}
+	if strings.ContainsAny(l.Name, "/\\") {
+		errs = append(errs, "name must not contain / or \\")
+	}
+	st, ok := canonicalState(l.State)
+	if !ok {
+		errs = append(errs, "state must be one of the 28 states, 8 union territories or \"New Delhi\"")
+	}
+	l.State = st
+	for _, f := range []*string{&l.Address, &l.City, &l.Zone, &l.PrincipalEmployer, &l.Contractor, &l.NatureOfWork, &l.ManagerName} {
+		v, ok := cleanText(*f, 300)
+		if !ok {
+			errs = append(errs, "text fields must be plain text (max 300 characters)")
+			break
+		}
+		*f = v
+	}
+	if l.City == "" {
+		errs = append(errs, "city is required")
+	}
+	if l.PIN = strings.TrimSpace(l.PIN); l.PIN != "" && !pinRe.MatchString(l.PIN) {
+		errs = append(errs, "pin must be a 6-digit PIN code")
+	}
+	if len(l.EstablishmentTypes) == 0 {
+		errs = append(errs, "establishment_types requires at least one of "+strings.Join(establishmentTypes, ", "))
+	}
+	seen := map[string]bool{}
+	var types []string
+	for _, t := range l.EstablishmentTypes {
+		t = strings.ToLower(strings.TrimSpace(t))
+		if !contains(establishmentTypes, t) {
+			errs = append(errs, "unknown establishment type "+quote(t)+"; allowed: "+strings.Join(establishmentTypes, ", "))
+			continue
+		}
+		if !seen[t] {
+			seen[t] = true
+			types = append(types, t)
+		}
+	}
+	l.EstablishmentTypes = types
+	if l.Headcount < 0 || l.Headcount > 1000000 {
+		errs = append(errs, "headcount must be between 0 and 1000000")
+	}
+	if len(l.Registrations) > 0 {
+		reg := map[string]string{}
+		for k, v := range l.Registrations {
+			if !contains(registrationKeys, k) {
+				errs = append(errs, "unknown registration key "+quote(k)+"; allowed: "+strings.Join(registrationKeys, ", "))
+				continue
+			}
+			v, ok := cleanText(v, 80)
+			if !ok {
+				errs = append(errs, "registration values must be plain text (max 80 characters)")
+				continue
+			}
+			if v != "" {
+				reg[k] = v
+			}
+		}
+		l.Registrations = reg
+		if len(reg) == 0 {
+			l.Registrations = nil
+		}
+	}
+	return l, errs
+}
+
+func quote(s string) string { return "\"" + s + "\"" }
+
+func validationErr(errs []string) *apiError {
+	return &apiError{Status: http.StatusUnprocessableEntity, Code: "validation_failed", Msg: strings.Join(errs, "; "),
+		Extra: map[string]any{"errors": errs}}
+}
+
+func (s *Server) handleListLocations(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	locs, err := s.repo.ListLocations(a.Org.ID)
+	if err != nil {
+		return repoErr(err)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"locations": locs, "states": indianStates, "establishment_types": establishmentTypes})
+	return nil
+}
+
+func (s *Server) handleCreateLocation(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	var in workforce.Location
+	if e := decodeJSON(r, &in); e != nil {
+		return e
+	}
+	l, errs := normaliseLocation(in)
+	if len(errs) > 0 {
+		return validationErr(errs)
+	}
+	l.ID, l.OrgID = newID("loc_"), a.Org.ID
+	if err := s.repo.PutLocation(l); err != nil {
+		if errors.Is(err, ErrConflict) {
+			return errf(http.StatusConflict, "duplicate_location", "a location named %q already exists", l.Name)
+		}
+		return repoErr(err)
+	}
+	writeJSON(w, http.StatusCreated, l)
+	return nil
+}
+
+func (s *Server) handleGetLocation(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+	l, err := s.repo.Location(a.Org.ID, p["id"])
+	if err != nil {
+		return repoErr(err)
+	}
+	writeJSON(w, http.StatusOK, l)
+	return nil
+}
+
+func (s *Server) handleUpdateLocation(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+	if _, err := s.repo.Location(a.Org.ID, p["id"]); err != nil {
+		return repoErr(err)
+	}
+	var in workforce.Location
+	if e := decodeJSON(r, &in); e != nil {
+		return e
+	}
+	l, errs := normaliseLocation(in)
+	if len(errs) > 0 {
+		return validationErr(errs)
+	}
+	l.ID, l.OrgID = p["id"], a.Org.ID
+	if err := s.repo.PutLocation(l); err != nil {
+		if errors.Is(err, ErrConflict) {
+			return errf(http.StatusConflict, "duplicate_location", "a location named %q already exists", l.Name)
+		}
+		return repoErr(err)
+	}
+	writeJSON(w, http.StatusOK, l)
+	return nil
+}
+
+func (s *Server) handleDeleteLocation(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+	if err := s.repo.DeleteLocation(a.Org.ID, p["id"]); err != nil {
+		return repoErr(err)
+	}
+	w.WriteHeader(http.StatusNoContent)
+	return nil
+}
+
+// ensureLocations creates the given locations for the org unless one with the
+// same name (case-insensitive) exists; it returns name → id for all of them.
+func (s *Server) ensureLocations(orgID string, want []workforce.Location) (map[string]string, error) {
+	existing, err := s.repo.ListLocations(orgID)
+	if err != nil {
+		return nil, err
+	}
+	byName := map[string]string{}
+	for _, l := range existing {
+		byName[strings.ToLower(l.Name)] = l.ID
+	}
+	out := map[string]string{}
+	for _, l := range want {
+		if id, ok := byName[strings.ToLower(l.Name)]; ok {
+			out[l.Name] = id
+			continue
+		}
+		l.ID, l.OrgID = newID("loc_"), orgID
+		if err := s.repo.PutLocation(l); err != nil {
+			return nil, err
+		}
+		byName[strings.ToLower(l.Name)] = l.ID
+		out[l.Name] = l.ID
+	}
+	return out, nil
+}
+
+func sortedKeys[V any](m map[string]V) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}

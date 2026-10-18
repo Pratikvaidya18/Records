@@ -1,0 +1,297 @@
+{
+  "version": "params.v1",
+  "note": "Effective-dated statutory parameters. Every entry carries provenance with an honest status. Official government sites (epfindia.gov.in, esic.gov.in, labour.gov.in, indiacode.nic.in) were NOT reachable from the build environment, so no entry is marked official_verified. Entries marked SAMPLE are illustrative only.",
+  "parameters": [
+    {
+      "key": "labour_codes.commencement",
+      "value": "2025-11-21",
+      "unit": "date",
+      "effective_from": "2025-11-21",
+      "jurisdiction": "Central",
+      "provenance": {
+        "source": "S.O. 5319(E), 5320(E), 5321(E), 5322(E) dated 21 Nov 2025 bringing the Code on Wages 2019, Industrial Relations Code 2020, Code on Social Security 2020 and OSH&WC Code 2020 into force. Secondary: https://ksandk.com/labour-employment/all-four-labour-codes-enforced-from-21-november-2025/ ; https://www.in.kpmg.com/taxflashnews/KPMG-Flash-News-GOI-notifies-implementation-of-Labour-Codes.pdf",
+        "status": "corroborated_secondary",
+        "note": "Owner instruction agrees. Central rules reportedly notified May 2026; state rules vary."
+      }
+    },
+    {
+      "key": "epf.wage_ceiling",
+      "value": "15000.00",
+      "unit": "INR/month",
+      "effective_from": "2014-09-01",
+      "effective_to": "2026-09-16",
+      "jurisdiction": "Central",
+      "provenance": {
+        "source": "EPF Scheme 1952 para 2(f)/26 ceiling as revised w.e.f. 1 Sep 2014 (G.S.R. 609(E), 22 Aug 2014). Secondary: https://www.moneylife.in/article/epfo-wage-ceiling-raised-to-25000-to-bring-51-lakh-more-workers-under-social-security/81673.html (\"first revision since 1 September 2014\")",
+        "status": "corroborated_secondary"
+      }
+    },
+    {
+      "key": "epf.wage_ceiling",
+      "value": "25000.00",
+      "unit": "INR/month",
+      "effective_from": "2026-09-17",
+      "jurisdiction": "Central",
+      "provenance": {
+        "source": "S.O. 5109(E) dated 17 Sep 2026 (Gazette of India Extraordinary, Part II s.3(ii)), under the Code on Social Security 2020. Secondary: https://www.bdo.in/en-gb/insights/alerts-updates/alert-new-epf-ceiling-hiked ; https://newsonair.gov.in/govt-raises-epf-wage-ceiling-from-rs-15000-to-rs-25000-per-month/ ; https://www.corporateprofessionals.com/articles/epf-wage-ceiling-moves-to-%E2%82%B925000-key-changes-and-employer-impact/",
+        "status": "corroborated_secondary",
+        "note": "Also stated by the owner. Treatment of the September 2026 wage month (straddling 17 Sep) is reported as unclear pending an EPFO circular; the engine flags it rather than choosing silently."
+      }
+    },
+    {
+      "key": "epf.employee_rate",
+      "value": "12",
+      "unit": "percent",
+      "effective_from": "",
+      "jurisdiction": "Central",
+      "rounding": "nearest_rupee_half_up",
+      "provenance": {
+        "source": "EPF & MP Act 1952 s.6 / EPF Scheme 1952 para 29 (12% of basic wages, DA and retaining allowance); rounding: Scheme para 29(4) 'calculated to the nearest rupee, 50 paise or more to be counted as the next higher rupee' (text via https://thetaxtalk.com/2020/04/the-employees-provident-fund-scheme-1952/). EPFO rate chart: https://www.epfindia.gov.in/site_docs/PDFs/MiscPDFs/ContributionRate.pdf (listed, not fetched).",
+        "status": "corroborated_secondary",
+        "note": "10% applies to some establishment classes (s.6 proviso) — not modelled. The EPF Scheme 2026 under the Code on Social Security was reported (June 2026) to replace the 1952 Scheme; rate assumed unchanged — verify."
+      }
+    },
+    {
+      "key": "epf.employer_rate",
+      "value": "12",
+      "unit": "percent",
+      "effective_from": "",
+      "jurisdiction": "Central",
+      "rounding": "nearest_rupee_half_up",
+      "provenance": {
+        "source": "EPF & MP Act 1952 s.6; split per EPS 1995 para 3: 8.33% of wages (capped at the ceiling) to EPS, balance 3.67% to EPF. Secondary: https://www.bankbazaar.com/saving-schemes/break-up-of-epf-contribution.html ; https://www.zoho.com/in/payroll/academy/taxes-and-compliance/employees-provident-fund.html",
+        "status": "corroborated_secondary"
+      }
+    },
+    {
+      "key": "epf.eps_rate",
+      "value": "8.33",
+      "unit": "percent",
+      "effective_from": "",
+      "jurisdiction": "Central",
+      "rounding": "nearest_rupee_half_up",
+      "provenance": {
+        "source": "Employees' Pension Scheme 1995 para 3(2): 8.33% of pay, capped at the wage ceiling. Secondary: https://www.patronaccounting.com/tools/epf-pf-calculator ; https://drishtiias.com/pdf/1711768783.pdf",
+        "status": "corroborated_secondary"
+      }
+    },
+    {
+      "key": "esi.wage_ceiling",
+      "value": "21000.00",
+      "unit": "INR/month",
+      "effective_from": "2017-01-01",
+      "jurisdiction": "Central",
+      "provenance": {
+        "source": "ESI (Central) Rules 1950 r.50 as amended w.e.f. 1 Jan 2017. Secondary: https://en.vikaspedia.in/viewcontent/social-welfare/social-security/esic-eligibility-in-india-who-is-covered,-who-is-not-and-what-benefits-you-get?lgn=en ; https://www.taxclue.in/rate-chart/esi-contribution-rates",
+        "status": "corroborated_secondary",
+        "note": "Rs 25,000 for persons with disability — not modelled. Coverage continues to the end of a contribution period (Apr–Sep / Oct–Mar) once covered."
+      }
+    },
+    {
+      "key": "esi.employee_rate",
+      "value": "0.75",
+      "unit": "percent",
+      "effective_from": "2019-07-01",
+      "jurisdiction": "Central",
+      "rounding": "ceil_rupee",
+      "provenance": {
+        "source": "ESI (Central) Rules 1950 r.51(b) (w.e.f. 1 Jul 2019); post-code Code on Social Security (Central) Rules 2026 r.19. Secondary: https://www.taxclue.in/rate-chart/esi-contribution-rates ; https://taxclue.in/blog/rule-19-20-social-security-central-rules-2026-rate-of-contributions-and-administrative-expenses/ ; https://blog.petpooja.com/finance-compliance/esi-esic-contribution-rate-employer-employee-share/",
+        "status": "corroborated_secondary",
+        "note": "Rounding to the next higher rupee per taxclue/lawsikho; some payroll guides say nearest rupee — sources conflict. A difference of up to Re 1 is reported as a rounding warning, not an error."
+      }
+    },
+    {
+      "key": "esi.employer_rate",
+      "value": "3.25",
+      "unit": "percent",
+      "effective_from": "2019-07-01",
+      "jurisdiction": "Central",
+      "rounding": "ceil_rupee",
+      "provenance": {
+        "source": "ESI (Central) Rules 1950 r.51(a) (w.e.f. 1 Jul 2019). Secondary: https://www.taxclue.in/rate-chart/esi-contribution-rates ; https://mercans.com/glossary/employees-state-insurance-esi-contribution/",
+        "status": "corroborated_secondary"
+      }
+    },
+    {
+      "key": "esi.employee_exempt_avg_daily_wage",
+      "value": "176.00",
+      "unit": "INR/day",
+      "effective_from": "",
+      "jurisdiction": "Central",
+      "provenance": {
+        "source": "ESI Act s.39/ESI (Central) Rules: employees whose average daily wage is up to Rs 176 pay no employee share. Secondary: https://blog.petpooja.com/finance-compliance/esi-esic-contribution-rate-employer-employee-share/ and other payroll guides.",
+        "status": "corroborated_secondary",
+        "note": "One secondary source states Rs 137 — conflicting. Average daily wage computed here as gross ÷ days payable (engineering default)."
+      }
+    },
+    {
+      "key": "code_wages.exclusion_cap",
+      "value": "50",
+      "unit": "percent",
+      "effective_from": "2025-11-21",
+      "jurisdiction": "Central",
+      "provenance": {
+        "source": "Code on Wages 2019 (Act 29 of 2019) s.2(y), first proviso: where payments under clauses (a) to (i) exceed one-half (or such other percentage as notified) of all remuneration, the excess is deemed remuneration and added to wages. Bare act: https://labour.gov.in/sites/default/files/the_code_on_wages_2019_no._29_of_2019.pdf . Commentary: https://www.taxmann.com/post/blog/definition-of-wages-section-2y-code-on-wages-50-percent-rule/ ; https://www.livelaw.in/amp/columns/labour-law-wages-the-code-on-wages-2019-payment-of-wages-act-1936-167422",
+        "status": "corroborated_secondary",
+        "note": "Bare-act text not fetched in this build (site unreachable); clause list taken from commentary. Same definition in Code on Social Security 2020 s.2(88)."
+      }
+    },
+    {
+      "key": "ot.multiplier",
+      "value": "2",
+      "unit": "times ordinary rate",
+      "effective_from": "",
+      "jurisdiction": "Central",
+      "provenance": {
+        "source": "Factories Act 1948 s.59(1) ('twice his ordinary rate of wages'); Code on Wages 2019 s.27 ('not less than twice the normal rate of wages') from 2025-11-21; OSH&WC Code 2020 s.27(1).",
+        "status": "corroborated_secondary",
+        "note": "Statutory text recalled from bare acts, not fetched in this build. State S&E Acts may differ."
+      }
+    },
+    {
+      "key": "ot.hours_per_day",
+      "value": "8",
+      "unit": "hours",
+      "effective_from": "",
+      "jurisdiction": "Central",
+      "provenance": {
+        "source": "Engineering default: hourly rate = (earned basic + DA) ÷ days payable ÷ 8.",
+        "status": "engineering_default",
+        "note": "Factories Act s.59(2) 'ordinary rate' includes allowances other than bonus and OT; state rules prescribe different divisors. Replace with the client's documented basis."
+      }
+    },
+    {
+      "key": "equal_pay.gap_threshold",
+      "value": "10",
+      "unit": "percent",
+      "effective_from": "",
+      "jurisdiction": "Central",
+      "provenance": {
+        "source": "Engineering default screening threshold. Underlying duty: Equal Remuneration Act 1976 s.4; Code on Wages 2019 s.3.",
+        "status": "engineering_default",
+        "note": "The law has no percentage threshold; any unjustified gender difference for the same/similar work is prohibited. This is a screening flag only."
+      }
+    },
+    {
+      "key": "pt.slabs",
+      "jurisdiction": "Karnataka",
+      "effective_from": "2025-04-01",
+      "unit": "INR/month on gross salary",
+      "slabs": [
+        {"min": "0", "max": "24999.99", "amount": "0"},
+        {"min": "25000", "amount": "200", "month_amounts": {"02": "300"}}
+      ],
+      "provenance": {
+        "source": "Karnataka Tax on Professions, Trades, Callings and Employments (Amendment) Act 2025, retrospective from 1 Apr 2025 (notification DPAL 08 SHASANA 2025, 15 Apr 2025). Secondary: https://lexplosion.in/karnataka-govt-notifies-revised-professional-tax-rate-under-karnataka-tax-on-profession-trades-callings-and-employments-amendment-act-2025/ ; https://ascent-hr.com/notification/increase-in-the-annual-pt-for-salaried-persons/ ; https://ksandk.com/newsletter/karnataka-professional-tax-higher-income/",
+        "status": "corroborated_secondary",
+        "note": "Exemptions (senior citizens, disability) not modelled. Periods before 2025-04-01 are reported unchecked."
+      }
+    },
+    {
+      "key": "pt.slabs",
+      "jurisdiction": "Maharashtra",
+      "effective_from": "2023-04-01",
+      "unit": "INR/month on gross salary",
+      "slabs": [
+        {"gender": "M", "min": "0", "max": "7500", "amount": "0"},
+        {"gender": "M", "min": "7500.01", "max": "10000", "amount": "175"},
+        {"gender": "M", "min": "10000.01", "amount": "200", "month_amounts": {"02": "300"}},
+        {"gender": "F", "min": "0", "max": "25000", "amount": "0"},
+        {"gender": "F", "min": "25000.01", "amount": "200", "month_amounts": {"02": "300"}}
+      ],
+      "provenance": {
+        "source": "Maharashtra State Tax on Professions, Trades, Callings and Employments Act 1975, Schedule I entry 1 (women's exemption up to Rs 25,000 from 1 Apr 2023). Secondary: https://www.zoho.com/in/payroll/academy/payroll-laws/maharashtra/professional-tax.html ; https://kredily.com/professional-tax-maharashtra/ ; https://housing.bankbazaar.com/tax/maharashtra-professional-tax-slab-rate.html",
+        "status": "corroborated_secondary",
+        "note": "One source puts the Rs 300 month in March rather than February — conflicting. Gender T / not supplied → unchecked."
+      }
+    },
+    {
+      "key": "min_wage.monthly",
+      "jurisdiction": "Karnataka", "category": "unskilled", "value": "14000.00", "unit": "INR/month (basic + VDA)", "effective_from": "2025-04-01",
+      "provenance": {"source": "SAMPLE table for demonstration (not a notified rate)", "status": "engineering_default", "note": "SAMPLE – replace with notified rates"}
+    },
+    {
+      "key": "min_wage.monthly",
+      "jurisdiction": "Karnataka", "category": "semi_skilled", "value": "15000.00", "unit": "INR/month (basic + VDA)", "effective_from": "2025-04-01",
+      "provenance": {"source": "SAMPLE table for demonstration (not a notified rate)", "status": "engineering_default", "note": "SAMPLE – replace with notified rates"}
+    },
+    {
+      "key": "min_wage.monthly",
+      "jurisdiction": "Karnataka", "category": "skilled", "value": "16000.00", "unit": "INR/month (basic + VDA)", "effective_from": "2025-04-01",
+      "provenance": {"source": "SAMPLE table for demonstration (not a notified rate)", "status": "engineering_default", "note": "SAMPLE – replace with notified rates"}
+    },
+    {
+      "key": "min_wage.monthly",
+      "jurisdiction": "Karnataka", "category": "highly_skilled", "value": "17500.00", "unit": "INR/month (basic + VDA)", "effective_from": "2025-04-01",
+      "provenance": {"source": "SAMPLE table for demonstration (not a notified rate)", "status": "engineering_default", "note": "SAMPLE – replace with notified rates"}
+    },
+    {
+      "key": "min_wage.monthly",
+      "jurisdiction": "Maharashtra", "category": "unskilled", "value": "13500.00", "unit": "INR/month (basic + VDA)", "effective_from": "2025-04-01",
+      "provenance": {"source": "SAMPLE table for demonstration (not a notified rate)", "status": "engineering_default", "note": "SAMPLE – replace with notified rates"}
+    },
+    {
+      "key": "min_wage.monthly",
+      "jurisdiction": "Maharashtra", "category": "semi_skilled", "value": "14500.00", "unit": "INR/month (basic + VDA)", "effective_from": "2025-04-01",
+      "provenance": {"source": "SAMPLE table for demonstration (not a notified rate)", "status": "engineering_default", "note": "SAMPLE – replace with notified rates"}
+    },
+    {
+      "key": "min_wage.monthly",
+      "jurisdiction": "Maharashtra", "category": "skilled", "value": "15500.00", "unit": "INR/month (basic + VDA)", "effective_from": "2025-04-01",
+      "provenance": {"source": "SAMPLE table for demonstration (not a notified rate)", "status": "engineering_default", "note": "SAMPLE – replace with notified rates"}
+    },
+    {
+      "key": "min_wage.monthly",
+      "jurisdiction": "Maharashtra", "category": "highly_skilled", "value": "17000.00", "unit": "INR/month (basic + VDA)", "effective_from": "2025-04-01",
+      "provenance": {"source": "SAMPLE table for demonstration (not a notified rate)", "status": "engineering_default", "note": "SAMPLE – replace with notified rates"}
+    },
+    {
+      "key": "min_wage.monthly",
+      "jurisdiction": "Tamil Nadu", "category": "unskilled", "value": "13000.00", "unit": "INR/month (basic + VDA)", "effective_from": "2025-04-01",
+      "provenance": {"source": "SAMPLE table for demonstration (not a notified rate)", "status": "engineering_default", "note": "SAMPLE – replace with notified rates"}
+    },
+    {
+      "key": "min_wage.monthly",
+      "jurisdiction": "Tamil Nadu", "category": "semi_skilled", "value": "14000.00", "unit": "INR/month (basic + VDA)", "effective_from": "2025-04-01",
+      "provenance": {"source": "SAMPLE table for demonstration (not a notified rate)", "status": "engineering_default", "note": "SAMPLE – replace with notified rates"}
+    },
+    {
+      "key": "min_wage.monthly",
+      "jurisdiction": "Tamil Nadu", "category": "skilled", "value": "15000.00", "unit": "INR/month (basic + VDA)", "effective_from": "2025-04-01",
+      "provenance": {"source": "SAMPLE table for demonstration (not a notified rate)", "status": "engineering_default", "note": "SAMPLE – replace with notified rates"}
+    },
+    {
+      "key": "min_wage.monthly",
+      "jurisdiction": "Tamil Nadu", "category": "highly_skilled", "value": "16500.00", "unit": "INR/month (basic + VDA)", "effective_from": "2025-04-01",
+      "provenance": {"source": "SAMPLE table for demonstration (not a notified rate)", "status": "engineering_default", "note": "SAMPLE – replace with notified rates"}
+    },
+    {
+      "key": "min_wage.monthly",
+      "jurisdiction": "Haryana", "category": "unskilled", "value": "11500.00", "unit": "INR/month (basic + VDA)", "effective_from": "2025-04-01",
+      "provenance": {"source": "SAMPLE table for demonstration (not a notified rate)", "status": "engineering_default", "note": "SAMPLE – replace with notified rates"}
+    },
+    {
+      "key": "min_wage.monthly",
+      "jurisdiction": "Haryana", "category": "semi_skilled", "value": "12500.00", "unit": "INR/month (basic + VDA)", "effective_from": "2025-04-01",
+      "provenance": {"source": "SAMPLE table for demonstration (not a notified rate)", "status": "engineering_default", "note": "SAMPLE – replace with notified rates"}
+    },
+    {
+      "key": "min_wage.monthly",
+      "jurisdiction": "Haryana", "category": "skilled", "value": "14000.00", "unit": "INR/month (basic + VDA)", "effective_from": "2025-04-01",
+      "provenance": {"source": "SAMPLE table for demonstration (not a notified rate)", "status": "engineering_default", "note": "SAMPLE – replace with notified rates"}
+    },
+    {
+      "key": "min_wage.monthly",
+      "jurisdiction": "Haryana", "category": "highly_skilled", "value": "15500.00", "unit": "INR/month (basic + VDA)", "effective_from": "2025-04-01",
+      "provenance": {"source": "SAMPLE table for demonstration (not a notified rate)", "status": "engineering_default", "note": "SAMPLE – replace with notified rates"}
+    },
+    {
+      "key": "min_wage.daily_divisor",
+      "value": "26",
+      "unit": "days",
+      "effective_from": "",
+      "jurisdiction": "Central",
+      "provenance": {"source": "Engineering default: daily minimum = monthly minimum ÷ 26 for daily-rated workers.", "status": "engineering_default", "note": "States notify daily and monthly rates separately; replace with the notified daily rate."}
+    }
+  ]
+}

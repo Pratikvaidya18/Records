@@ -1,0 +1,120 @@
+// Records v2 HTTP client. All calls go to /api/v2 with same-origin credentials
+// (HttpOnly session cookie). Every mutating request carries X-CSRF-Token from
+// the latest /me, login or register response. Errors surface as ApiError with
+// the HTTP status and parsed {error, code} body: no 2xx-with-hidden-failure.
+import {reactive} from 'vue';
+
+export const BASE = '/api/v2';
+
+export const session = reactive({
+  checked: false,     // a /me round-trip has completed (success or 401)
+  user: null,
+  org: null,
+  csrf: '',
+  subscription: null,
+});
+
+export class ApiError extends Error {
+  constructor(status, body, message) {
+    super(message);
+    this.status = status;
+    this.body = body || null;
+    this.code = body?.code || '';
+  }
+}
+
+let unauthorizedHandler = null;
+export function onUnauthorized(fn) { unauthorizedHandler = fn; }
+
+function setSession(data) {
+  if (!data) return;
+  if ('user' in data) session.user = data.user;
+  if ('org' in data) session.org = data.org;
+  if (data.csrf) session.csrf = data.csrf;
+  if ('subscription' in data) session.subscription = data.subscription;
+  session.checked = true;
+}
+export function clearSession() {
+  session.user = null; session.org = null; session.csrf = ''; session.subscription = null; session.checked = true;
+}
+
+async function parseBody(res) {
+  if (res.status === 204) return null;
+  try { return await res.json(); } catch { return null; }
+}
+
+function messageFor(status, body) {
+  if (body?.error) return String(body.error);
+  if (status === 401) return 'Your session has ended. Please sign in again.';
+  if (status === 402) return 'This needs a higher plan.';
+  if (status === 403) return 'You do not have permission to do that.';
+  if (status === 404) return 'Not found. It may have been removed or belong to another organisation.';
+  if (status >= 500) return `The server reported an error (${status}). Nothing was changed on your side; please try again.`;
+  return `Request failed (${status}).`;
+}
+
+/**
+ * api(path, {method, body, form, headers, raw})
+ * - body: JSON-serialised; form: FormData (multipart, browser sets boundary)
+ * - raw: return the Response (for blobs) after checking res.ok
+ */
+export async function api(path, opts = {}) {
+  const method = (opts.method || 'GET').toUpperCase();
+  const headers = {Accept: 'application/json', ...(opts.headers || {})};
+  const init = {method, credentials: 'same-origin', headers};
+  if (method !== 'GET' && method !== 'HEAD' && session.csrf) headers['X-CSRF-Token'] = session.csrf;
+  if (opts.form) init.body = opts.form;
+  else if (opts.body !== undefined) { headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
+  let res;
+  try { res = await fetch(BASE + path, init); }
+  catch { throw new ApiError(0, null, 'The server could not be reached. Check your connection and try again.'); }
+  if (!res.ok) {
+    const body = await parseBody(res);
+    const err = new ApiError(res.status, body, messageFor(res.status, body));
+    if (res.status === 401 && !path.startsWith('/auth/') && path !== '/me' && unauthorizedHandler) unauthorizedHandler();
+    throw err;
+  }
+  if (opts.raw) return res;
+  return parseBody(res);
+}
+
+/** Accepts either a bare array or {key:[...]} / {items:[...]} list envelopes. */
+export function asList(body, key) {
+  if (Array.isArray(body)) return body;
+  if (body && Array.isArray(body[key])) return body[key];
+  if (body && Array.isArray(body.items)) return body.items;
+  return [];
+}
+
+export async function loadMe() {
+  try { const me = await api('/me'); setSession(me); return me; }
+  catch (e) { if (e.status === 401) { clearSession(); return null; } session.checked = true; throw e; }
+}
+export async function login(email, password) {
+  const r = await api('/auth/login', {method: 'POST', body: {email, password}});
+  setSession(r); return r;
+}
+export async function register(payload) {
+  const r = await api('/auth/register', {method: 'POST', body: payload});
+  setSession({...r, subscription: r.subscription ?? null}); return r;
+}
+export async function logout() {
+  try { await api('/auth/logout', {method: 'POST'}); } finally { clearSession(); }
+}
+export function refreshMe() { return loadMe(); }
+
+/** Fetch a file through the API (so 402/404 are visible) and save it. */
+export async function downloadFile(path, filename) {
+  const res = await api(path, {raw: true, headers: {Accept: '*/*'}});
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+export function newIdempotencyKey() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  return 'idem-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+}

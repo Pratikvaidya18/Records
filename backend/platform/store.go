@@ -1,0 +1,709 @@
+package platform
+
+// Storage design
+//
+// Repository is the narrow persistence port used by the platform server.
+// Every read that takes an orgID is org-scoped: an id that belongs to another
+// org is reported as ErrNotFound, which the HTTP layer maps to 404.
+//
+// FileStore is the development/single-node adapter: the whole state lives in
+// DataDir/platform.json, guarded by a mutex, and every mutation rewrites the
+// file atomically (write tmp, fsync, rename, fsync dir). A failed write rolls
+// the in-memory change back so memory and disk never diverge.
+//
+// Binary artefacts (rendered items and bundle ZIPs) are not kept in the JSON
+// state; ArtifactStore writes them as files under DataDir (bundles/<id>.zip,
+// bundles/<id>/<n>.pdf|.xlsx) and the bundle metadata records their sha256.
+//
+// PostgreSQL is a later adapter: each method maps to one statement or one
+// short transaction (CreateAccount, CreateOrder and UpdateSubscription are
+// the only multi-row/atomic operations), and the artefact store maps to an
+// object store. The interface deliberately has no generic query surface.
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+
+	"interim-registers/workforce"
+)
+
+var (
+	ErrNotFound = errors.New("platform: not found")
+	ErrConflict = errors.New("platform: conflict")
+)
+
+// User is a stored account. PasswordHash is never serialised to clients.
+type User struct {
+	ID           string    `json:"id"`
+	OrgID        string    `json:"org_id"`
+	Name         string    `json:"name"`
+	Email        string    `json:"email"`
+	PasswordHash string    `json:"password_hash"`
+	CreatedAt    time.Time `json:"created_at"`
+}
+
+// Session is keyed by the sha256 of the random session id; the id itself is
+// only ever in the client's cookie.
+type Session struct {
+	Hash      string    `json:"hash"`
+	UserID    string    `json:"user_id"`
+	OrgID     string    `json:"org_id"`
+	CSRF      string    `json:"csrf"`
+	CreatedAt time.Time `json:"created_at"`
+	ExpiresAt time.Time `json:"expires_at"`
+}
+
+// Subscription is the org's trial state. Paid tiers come from Entitlements.
+type Subscription struct {
+	OrgID          string    `json:"org_id"`
+	Status         string    `json:"status"` // trial
+	TrialTier      string    `json:"trial_tier"`
+	BundleLimit    int       `json:"bundle_limit"`
+	BundlesUsed    int       `json:"bundles_used"`
+	ChargedBundles []string  `json:"charged_bundles,omitempty"`
+	CreatedAt      time.Time `json:"created_at"`
+}
+
+type GSTLine struct {
+	Label  string `json:"label"`
+	Rate   string `json:"rate_percent"`
+	Amount string `json:"amount"`
+}
+
+// Order is a TEST-MODE order and invoice. No real payment is ever taken.
+type Order struct {
+	ID             string    `json:"id"`
+	OrgID          string    `json:"org_id"`
+	InvoiceNumber  string    `json:"invoice_number"`
+	PlanID         string    `json:"plan_id"`
+	Tier           string    `json:"tier"`
+	Months         int       `json:"months"`
+	Headcount      int       `json:"headcount"`
+	Currency       string    `json:"currency"`
+	UnitPrice      string    `json:"unit_price_inr_employee_month"`
+	Subtotal       string    `json:"subtotal"`
+	GST            GSTLine   `json:"gst"`
+	Amount         string    `json:"amount"`
+	Status         string    `json:"status"` // paid_test
+	TestMode       bool      `json:"test_mode"`
+	Label          string    `json:"label"`
+	PriceNote      string    `json:"price_note"`
+	EntitlementID  string    `json:"entitlement_id"`
+	IdempotencyKey string    `json:"idempotency_key,omitempty"`
+	RequestHash    string    `json:"-"`
+	CreatedAt      time.Time `json:"created_at"`
+}
+
+type orderRecord struct {
+	Order
+	RequestHash string `json:"request_hash"`
+}
+
+type Entitlement struct {
+	ID         string    `json:"id"`
+	OrgID      string    `json:"org_id"`
+	Tier       string    `json:"tier"`
+	ValidFrom  time.Time `json:"valid_from"`
+	ValidUntil time.Time `json:"valid_until"`
+	OrderID    string    `json:"order_id"`
+	TestMode   bool      `json:"test_mode"`
+}
+
+// BundleItem is one rendered (or failed) format/location/period.
+type BundleItem struct {
+	N                int            `json:"n"`
+	FormatID         string         `json:"format_id"`
+	LocationID       string         `json:"location_id"`
+	Period           string         `json:"period"`
+	Status           string         `json:"status"` // queued | running | done | failed
+	Pages            int            `json:"pages"`
+	MissingCount     int            `json:"missing_count"`
+	Error            string         `json:"error,omitempty"`
+	ActCode          string         `json:"act_code,omitempty"`
+	FormCode         string         `json:"form_code,omitempty"`
+	Title            string         `json:"title,omitempty"`
+	Regime           string         `json:"regime,omitempty"`
+	LocationName     string         `json:"location_name,omitempty"`
+	PDFPath          string         `json:"pdf_path,omitempty"`
+	XLSXPath         string         `json:"xlsx_path,omitempty"`
+	PDFSHA256        string         `json:"pdf_sha256,omitempty"`
+	XLSXSHA256       string         `json:"xlsx_sha256,omitempty"`
+	MissingByBinding map[string]int `json:"missing_by_binding,omitempty"`
+}
+
+type Bundle struct {
+	ID         string                    `json:"id"`
+	OrgID      string                    `json:"org_id"`
+	Status     string                    `json:"status"` // queued | running | done | failed | partial
+	Done       int                       `json:"done"`
+	Failed     int                       `json:"failed"`
+	Total      int                       `json:"total"`
+	Items      []BundleItem              `json:"items"`
+	Skipped    []workforce.Applicability `json:"not_rendered"`
+	Request    workforce.BundleRequest   `json:"request"`
+	Tier       string                    `json:"tier"`
+	CreatedAt  time.Time                 `json:"created_at"`
+	FinishedAt *time.Time                `json:"finished_at,omitempty"`
+	ZipSHA256  string                    `json:"zip_sha256,omitempty"`
+	ZipSize    int64                     `json:"zip_size,omitempty"`
+	Downloaded bool                      `json:"downloaded"`
+	Error      string                    `json:"error,omitempty"`
+}
+
+// Repository is the persistence port. Keep it narrow (see package comment).
+type Repository interface {
+	// CreateAccount stores a new user, org and trial subscription atomically.
+	// It returns ErrConflict when the (normalised) email already exists.
+	CreateAccount(u User, o workforce.Org, sub Subscription) error
+	UserByEmail(email string) (User, error)
+	UserByID(id string) (User, error)
+	Org(id string) (workforce.Org, error)
+
+	PutSession(s Session) error
+	SessionByHash(hash string) (Session, error)
+	DeleteSession(hash string) error
+
+	Subscription(orgID string) (Subscription, error)
+	// UpdateSubscription is an atomic read-modify-write.
+	UpdateSubscription(orgID string, fn func(*Subscription) error) error
+
+	ListLocations(orgID string) ([]workforce.Location, error)
+	Location(orgID, id string) (workforce.Location, error)
+	PutLocation(l workforce.Location) error
+	DeleteLocation(orgID, id string) error
+
+	ListDatasets(orgID string) ([]workforce.Dataset, error)
+	Dataset(orgID, id string) (workforce.Dataset, error)
+	PutDataset(d workforce.Dataset) error
+
+	ListBundles(orgID string) ([]Bundle, error)
+	Bundle(orgID, id string) (Bundle, error)
+	PutBundle(b Bundle) error
+	// ListBundlesByStatus is used at start-up to recover interrupted jobs.
+	ListBundlesByStatus(statuses ...string) ([]Bundle, error)
+
+	ListOrders(orgID string) ([]Order, error)
+	OrderByIdempotencyKey(orgID, key string) (Order, error)
+	// CreateOrder stores the order and its entitlement atomically and
+	// assigns the next invoice sequence number via fn. ErrConflict if the
+	// idempotency key is already used.
+	CreateOrder(o Order, e Entitlement, invoice func(seq int) string) (Order, error)
+	ListEntitlements(orgID string) ([]Entitlement, error)
+}
+
+// ---------- JSON file implementation ----------
+
+type fileState struct {
+	Version       int                           `json:"version"`
+	Users         map[string]User               `json:"users"`
+	Orgs          map[string]workforce.Org      `json:"orgs"`
+	Sessions      map[string]Session            `json:"sessions"`
+	Subscriptions map[string]Subscription       `json:"subscriptions"`
+	Locations     map[string]workforce.Location `json:"locations"`
+	Datasets      map[string]workforce.Dataset  `json:"datasets"`
+	Bundles       map[string]Bundle             `json:"bundles"`
+	Orders        map[string]orderRecord        `json:"orders"`
+	Entitlements  map[string]Entitlement        `json:"entitlements"`
+	InvoiceSeq    int                           `json:"invoice_seq"`
+}
+
+type FileStore struct {
+	mu    sync.RWMutex
+	path  string
+	st    fileState
+	clock func() time.Time
+}
+
+// OpenFileStore loads (or creates) DataDir/platform.json.
+func OpenFileStore(dir string, clock func() time.Time) (*FileStore, error) {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return nil, err
+	}
+	fs := &FileStore{path: filepath.Join(dir, "platform.json"), clock: clock}
+	b, err := os.ReadFile(fs.path)
+	switch {
+	case err == nil:
+		if err := json.Unmarshal(b, &fs.st); err != nil {
+			return nil, fmt.Errorf("platform: corrupt %s: %w", fs.path, err)
+		}
+	case errors.Is(err, os.ErrNotExist):
+		fs.st.Version = 1
+	default:
+		return nil, err
+	}
+	fs.initMaps()
+	return fs, nil
+}
+
+func (f *FileStore) initMaps() {
+	st := &f.st
+	if st.Users == nil {
+		st.Users = map[string]User{}
+	}
+	if st.Orgs == nil {
+		st.Orgs = map[string]workforce.Org{}
+	}
+	if st.Sessions == nil {
+		st.Sessions = map[string]Session{}
+	}
+	if st.Subscriptions == nil {
+		st.Subscriptions = map[string]Subscription{}
+	}
+	if st.Locations == nil {
+		st.Locations = map[string]workforce.Location{}
+	}
+	if st.Datasets == nil {
+		st.Datasets = map[string]workforce.Dataset{}
+	}
+	if st.Bundles == nil {
+		st.Bundles = map[string]Bundle{}
+	}
+	if st.Orders == nil {
+		st.Orders = map[string]orderRecord{}
+	}
+	if st.Entitlements == nil {
+		st.Entitlements = map[string]Entitlement{}
+	}
+}
+
+// persist writes the state atomically. Caller holds f.mu (write).
+func (f *FileStore) persist() error {
+	b, err := json.Marshal(&f.st)
+	if err != nil {
+		return err
+	}
+	return writeFileAtomic(f.path, b)
+}
+
+func writeFileAtomic(path string, b []byte) error {
+	dir := filepath.Dir(path)
+	tmp, err := os.CreateTemp(dir, ".tmp-*")
+	if err != nil {
+		return err
+	}
+	name := tmp.Name()
+	ok := false
+	defer func() {
+		if !ok {
+			_ = os.Remove(name)
+		}
+	}()
+	if err := tmp.Chmod(0o600); err != nil {
+		tmp.Close()
+		return err
+	}
+	if _, err := tmp.Write(b); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Sync(); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	if err := os.Rename(name, path); err != nil {
+		return err
+	}
+	ok = true
+	if d, err := os.Open(dir); err == nil {
+		_ = d.Sync()
+		d.Close()
+	}
+	return nil
+}
+
+// mutate applies fn under the write lock and persists; if persisting fails
+// the undo returned by fn is run.
+func (f *FileStore) mutate(fn func(st *fileState) (undo func(), err error)) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	undo, err := fn(&f.st)
+	if err != nil {
+		return err
+	}
+	if err := f.persist(); err != nil {
+		if undo != nil {
+			undo()
+		}
+		return err
+	}
+	return nil
+}
+
+func restoreKey[K comparable, V any](m map[K]V, k K) func() {
+	old, had := m[k]
+	return func() {
+		if had {
+			m[k] = old
+		} else {
+			delete(m, k)
+		}
+	}
+}
+
+func (f *FileStore) CreateAccount(u User, o workforce.Org, sub Subscription) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		for _, x := range st.Users {
+			if x.Email == u.Email {
+				return nil, ErrConflict
+			}
+		}
+		u1, o1, s1 := restoreKey(st.Users, u.ID), restoreKey(st.Orgs, o.ID), restoreKey(st.Subscriptions, o.ID)
+		st.Users[u.ID] = u
+		st.Orgs[o.ID] = o
+		st.Subscriptions[o.ID] = sub
+		return func() { u1(); o1(); s1() }, nil
+	})
+}
+
+func (f *FileStore) UserByEmail(email string) (User, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	for _, u := range f.st.Users {
+		if u.Email == email {
+			return u, nil
+		}
+	}
+	return User{}, ErrNotFound
+}
+
+func (f *FileStore) UserByID(id string) (User, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	if u, ok := f.st.Users[id]; ok {
+		return u, nil
+	}
+	return User{}, ErrNotFound
+}
+
+func (f *FileStore) Org(id string) (workforce.Org, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	if o, ok := f.st.Orgs[id]; ok {
+		return o, nil
+	}
+	return workforce.Org{}, ErrNotFound
+}
+
+func (f *FileStore) PutSession(s Session) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		undo := []func(){restoreKey(st.Sessions, s.Hash)}
+		now := f.clock()
+		for k, v := range st.Sessions { // prune expired sessions
+			if !v.ExpiresAt.After(now) {
+				undo = append(undo, restoreKey(st.Sessions, k))
+				delete(st.Sessions, k)
+			}
+		}
+		st.Sessions[s.Hash] = s
+		return func() {
+			for _, u := range undo {
+				u()
+			}
+		}, nil
+	})
+}
+
+func (f *FileStore) SessionByHash(hash string) (Session, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	if s, ok := f.st.Sessions[hash]; ok {
+		return s, nil
+	}
+	return Session{}, ErrNotFound
+}
+
+func (f *FileStore) DeleteSession(hash string) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		if _, ok := st.Sessions[hash]; !ok {
+			return nil, nil
+		}
+		u := restoreKey(st.Sessions, hash)
+		delete(st.Sessions, hash)
+		return u, nil
+	})
+}
+
+func (f *FileStore) Subscription(orgID string) (Subscription, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	if s, ok := f.st.Subscriptions[orgID]; ok {
+		return s, nil
+	}
+	return Subscription{}, ErrNotFound
+}
+
+func (f *FileStore) UpdateSubscription(orgID string, fn func(*Subscription) error) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		s, ok := st.Subscriptions[orgID]
+		if !ok {
+			return nil, ErrNotFound
+		}
+		s.ChargedBundles = append([]string(nil), s.ChargedBundles...)
+		if err := fn(&s); err != nil {
+			return nil, err
+		}
+		u := restoreKey(st.Subscriptions, orgID)
+		st.Subscriptions[orgID] = s
+		return u, nil
+	})
+}
+
+func (f *FileStore) ListLocations(orgID string) ([]workforce.Location, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := []workforce.Location{}
+	for _, l := range f.st.Locations {
+		if l.OrgID == orgID {
+			out = append(out, l)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Name != out[j].Name {
+			return out[i].Name < out[j].Name
+		}
+		return out[i].ID < out[j].ID
+	})
+	return out, nil
+}
+
+func (f *FileStore) Location(orgID, id string) (workforce.Location, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	if l, ok := f.st.Locations[id]; ok && l.OrgID == orgID {
+		return l, nil
+	}
+	return workforce.Location{}, ErrNotFound
+}
+
+func (f *FileStore) PutLocation(l workforce.Location) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		if old, ok := st.Locations[l.ID]; ok && old.OrgID != l.OrgID {
+			return nil, ErrNotFound
+		}
+		for _, x := range st.Locations {
+			if x.OrgID == l.OrgID && x.ID != l.ID && strings.EqualFold(x.Name, l.Name) {
+				return nil, ErrConflict
+			}
+		}
+		u := restoreKey(st.Locations, l.ID)
+		st.Locations[l.ID] = l
+		return u, nil
+	})
+}
+
+func (f *FileStore) DeleteLocation(orgID, id string) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		l, ok := st.Locations[id]
+		if !ok || l.OrgID != orgID {
+			return nil, ErrNotFound
+		}
+		u := restoreKey(st.Locations, id)
+		delete(st.Locations, id)
+		return u, nil
+	})
+}
+
+func (f *FileStore) ListDatasets(orgID string) ([]workforce.Dataset, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := []workforce.Dataset{}
+	for _, d := range f.st.Datasets {
+		if d.OrgID == orgID {
+			out = append(out, d)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if !out[i].CreatedAt.Equal(out[j].CreatedAt) {
+			return out[i].CreatedAt.Before(out[j].CreatedAt)
+		}
+		return out[i].ID < out[j].ID
+	})
+	return out, nil
+}
+
+func (f *FileStore) Dataset(orgID, id string) (workforce.Dataset, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	if d, ok := f.st.Datasets[id]; ok && d.OrgID == orgID {
+		return d, nil
+	}
+	return workforce.Dataset{}, ErrNotFound
+}
+
+func (f *FileStore) PutDataset(d workforce.Dataset) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		if old, ok := st.Datasets[d.ID]; ok && old.OrgID != d.OrgID {
+			return nil, ErrNotFound
+		}
+		u := restoreKey(st.Datasets, d.ID)
+		st.Datasets[d.ID] = d
+		return u, nil
+	})
+}
+
+func (f *FileStore) ListBundles(orgID string) ([]Bundle, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := []Bundle{}
+	for _, b := range f.st.Bundles {
+		if b.OrgID == orgID {
+			out = append(out, b)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if !out[i].CreatedAt.Equal(out[j].CreatedAt) {
+			return out[i].CreatedAt.After(out[j].CreatedAt)
+		}
+		return out[i].ID < out[j].ID
+	})
+	return out, nil
+}
+
+func (f *FileStore) ListBundlesByStatus(statuses ...string) ([]Bundle, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	var out []Bundle
+	for _, b := range f.st.Bundles {
+		if contains(statuses, b.Status) {
+			out = append(out, b)
+		}
+	}
+	return out, nil
+}
+
+func (f *FileStore) Bundle(orgID, id string) (Bundle, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	if b, ok := f.st.Bundles[id]; ok && b.OrgID == orgID {
+		return b, nil
+	}
+	return Bundle{}, ErrNotFound
+}
+
+func (f *FileStore) PutBundle(b Bundle) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		if old, ok := st.Bundles[b.ID]; ok && old.OrgID != b.OrgID {
+			return nil, ErrNotFound
+		}
+		u := restoreKey(st.Bundles, b.ID)
+		st.Bundles[b.ID] = b
+		return u, nil
+	})
+}
+
+func (f *FileStore) ListOrders(orgID string) ([]Order, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := []Order{}
+	for _, o := range f.st.Orders {
+		if o.OrgID == orgID {
+			x := o.Order
+			x.RequestHash = o.RequestHash
+			out = append(out, x)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].InvoiceNumber > out[j].InvoiceNumber })
+	return out, nil
+}
+
+func (f *FileStore) OrderByIdempotencyKey(orgID, key string) (Order, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	for _, o := range f.st.Orders {
+		if o.OrgID == orgID && key != "" && o.IdempotencyKey == key {
+			x := o.Order
+			x.RequestHash = o.RequestHash
+			return x, nil
+		}
+	}
+	return Order{}, ErrNotFound
+}
+
+func (f *FileStore) CreateOrder(o Order, e Entitlement, invoice func(seq int) string) (Order, error) {
+	err := f.mutate(func(st *fileState) (func(), error) {
+		if o.IdempotencyKey != "" {
+			for _, x := range st.Orders {
+				if x.OrgID == o.OrgID && x.IdempotencyKey == o.IdempotencyKey {
+					return nil, ErrConflict
+				}
+			}
+		}
+		oldSeq := st.InvoiceSeq
+		st.InvoiceSeq++
+		o.InvoiceNumber = invoice(st.InvoiceSeq)
+		u1, u2 := restoreKey(st.Orders, o.ID), restoreKey(st.Entitlements, e.ID)
+		st.Orders[o.ID] = orderRecord{Order: o, RequestHash: o.RequestHash}
+		st.Entitlements[e.ID] = e
+		return func() { u1(); u2(); st.InvoiceSeq = oldSeq }, nil
+	})
+	return o, err
+}
+
+func (f *FileStore) ListEntitlements(orgID string) ([]Entitlement, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := []Entitlement{}
+	for _, e := range f.st.Entitlements {
+		if e.OrgID == orgID {
+			out = append(out, e)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].ValidFrom.Before(out[j].ValidFrom) })
+	return out, nil
+}
+
+// ---------- artefacts ----------
+
+// ArtifactStore keeps binary artefacts outside the JSON state.
+type ArtifactStore interface {
+	Put(name string, data []byte) (sha256hex string, err error)
+	Get(name string) ([]byte, error)
+}
+
+type fsArtifacts struct{ root string }
+
+var artifactNameRe = regexp.MustCompile(`^bundles/[a-z]{1,4}_[0-9a-f]{24}(\.zip|/[0-9]{1,6}\.(pdf|xlsx))$`)
+
+func (a fsArtifacts) resolve(name string) (string, error) {
+	if !artifactNameRe.MatchString(name) {
+		return "", fmt.Errorf("platform: invalid artefact name %q", name)
+	}
+	return filepath.Join(a.root, filepath.FromSlash(name)), nil
+}
+
+func (a fsArtifacts) Put(name string, data []byte) (string, error) {
+	p, err := a.resolve(name)
+	if err != nil {
+		return "", err
+	}
+	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
+		return "", err
+	}
+	if err := writeFileAtomic(p, data); err != nil {
+		return "", err
+	}
+	return sha256Hex(data), nil
+}
+
+func (a fsArtifacts) Get(name string) ([]byte, error) {
+	p, err := a.resolve(name)
+	if err != nil {
+		return nil, err
+	}
+	b, err := os.ReadFile(p)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, ErrNotFound
+	}
+	return b, err
+}

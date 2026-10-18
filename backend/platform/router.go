@@ -1,0 +1,133 @@
+package platform
+
+import (
+	"crypto/subtle"
+	"log"
+	"net/http"
+	"runtime/debug"
+	"strings"
+)
+
+// params holds the {name} path segments of a matched route.
+type params map[string]string
+
+// authCtx is the authenticated caller. It is nil on public routes.
+type authCtx struct {
+	User    User
+	Org     orgView
+	Session Session
+}
+
+type handlerFunc func(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError
+
+type route struct {
+	method string
+	segs   []string
+	auth   bool // requires a session (and CSRF on mutating methods)
+	csrf   bool // when auth is false: still check CSRF if a session is present
+	h      handlerFunc
+}
+
+type router struct {
+	s      *Server
+	routes []route
+}
+
+func (rt *router) add(method, path string, auth bool, h handlerFunc) {
+	rt.routes = append(rt.routes, route{method: method, segs: splitPath(path), auth: auth, h: h})
+}
+
+func splitPath(p string) []string {
+	p = strings.Trim(p, "/")
+	if p == "" {
+		return nil
+	}
+	return strings.Split(p, "/")
+}
+
+func match(segs, path []string) (params, bool) {
+	if len(segs) != len(path) {
+		return nil, false
+	}
+	var p params
+	for i, s := range segs {
+		if strings.HasPrefix(s, "{") && strings.HasSuffix(s, "}") {
+			if path[i] == "" {
+				return nil, false
+			}
+			if p == nil {
+				p = params{}
+			}
+			p[s[1:len(s)-1]] = path[i]
+			continue
+		}
+		if s != path[i] {
+			return nil, false
+		}
+	}
+	return p, true
+}
+
+func isMutating(m string) bool {
+	return m == http.MethodPost || m == http.MethodPut || m == http.MethodDelete || m == http.MethodPatch
+}
+
+const apiPrefix = "/api/v2"
+
+func (rt *router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	h := w.Header()
+	h.Set("X-Content-Type-Options", "nosniff")
+	h.Set("Cache-Control", "no-store")
+	h.Set("Referrer-Policy", "no-referrer")
+	h.Set("X-Frame-Options", "DENY")
+	defer func() {
+		if rec := recover(); rec != nil {
+			log.Printf("platform: panic serving %s %s: %v\n%s", r.Method, r.URL.Path, rec, debug.Stack())
+			writeErr(w, errf(http.StatusInternalServerError, "internal", "internal error"))
+		}
+	}()
+
+	// Works whether or not the caller strips the /api/v2 prefix when mounting.
+	path := r.URL.Path
+	if strings.HasPrefix(path, apiPrefix+"/") || path == apiPrefix {
+		path = strings.TrimPrefix(path, apiPrefix)
+	}
+	segs := splitPath(path)
+	var allowed []string
+	for _, rte := range rt.routes {
+		p, ok := match(rte.segs, segs)
+		if !ok {
+			continue
+		}
+		if rte.method != r.Method && !(rte.method == http.MethodGet && r.Method == http.MethodHead) {
+			allowed = append(allowed, rte.method)
+			continue
+		}
+		var a *authCtx
+		if rte.auth || rte.csrf {
+			var aerr *apiError
+			a, aerr = rt.s.authenticate(r)
+			if aerr != nil && rte.auth {
+				writeErr(w, aerr)
+				return
+			}
+			if a != nil && isMutating(r.Method) {
+				tok := r.Header.Get("X-CSRF-Token")
+				if tok == "" || subtle.ConstantTimeCompare([]byte(tok), []byte(a.Session.CSRF)) != 1 {
+					writeErr(w, errf(http.StatusForbidden, "csrf", "missing or invalid X-CSRF-Token"))
+					return
+				}
+			}
+		}
+		if e := rte.h(w, r, p, a); e != nil {
+			writeErr(w, e)
+		}
+		return
+	}
+	if len(allowed) > 0 {
+		h.Set("Allow", strings.Join(allowed, ", "))
+		writeErr(w, errf(http.StatusMethodNotAllowed, "method_not_allowed", "method %s not allowed", r.Method))
+		return
+	}
+	writeErr(w, errNotFoundAPI)
+}

@@ -1,0 +1,217 @@
+package compliance
+
+import (
+	"fmt"
+	"sort"
+	"strings"
+
+	"interim-registers/workforce"
+)
+
+var knownEstTypes = map[string]bool{"shop": true, "commercial": true, "factory": true, "contractor_site": true, "bocw_site": true}
+
+var labourInspectionActs = map[string]bool{
+	"clra": true, "se": true, "factories": true, "bocw": true, "mw": true, "pow": true,
+	"er": true, "mb": true, "code_wages": true, "code_oshwc": true,
+}
+
+func contains(xs []string, s string) bool {
+	for _, x := range xs {
+		if x == s {
+			return true
+		}
+	}
+	return false
+}
+
+func isWageRegister(f workforce.FormatEntry) bool {
+	if f.Kind != "register" {
+		return false
+	}
+	switch f.ActCode {
+	case "pow", "mw", "code_wages":
+		return true
+	}
+	return strings.Contains(strings.ToLower(f.Title), "wage")
+}
+
+func isAccidentBook(f workforce.FormatEntry) bool {
+	t := strings.ToLower(f.Title + " " + f.FormCode)
+	return strings.Contains(t, "accident")
+}
+
+// matchesInspection applies the inspection presets.
+func matchesInspection(f workforce.FormatEntry, insp string) bool {
+	switch insp {
+	case "":
+		return true
+	case "labour":
+		return labourInspectionActs[f.ActCode]
+	case "pf":
+		return contains(f.Inspections, "pf") || f.ActCode == "pf" || isWageRegister(f)
+	case "esi":
+		return contains(f.Inspections, "esi") || f.ActCode == "esi" || isWageRegister(f) || isAccidentBook(f)
+	case "pt":
+		return contains(f.Inspections, "pt") || f.ActCode == "pt"
+	case "lwf":
+		return contains(f.Inspections, "lwf") || f.ActCode == "lwf"
+	case "factory":
+		return contains(f.Inspections, "factory") || f.ActCode == "factories"
+	case "bocw":
+		return contains(f.Inspections, "bocw") || f.ActCode == "bocw"
+	default:
+		return contains(f.Inspections, insp)
+	}
+}
+
+func regimeMatches(entryRegime, periodRegime string) bool {
+	if entryRegime == "" || entryRegime == "any" || periodRegime == RegimeTransition {
+		return true
+	}
+	return entryRegime == periodRegime
+}
+
+func periodsBetween(from, to string) []string {
+	if !periodRe.MatchString(from) || !periodRe.MatchString(to) || to < from {
+		return nil
+	}
+	var out []string
+	for p := from; p <= to && len(out) < 600; p = nextPeriod(p) {
+		out = append(out, p)
+	}
+	return out
+}
+
+// Resolve lists the formats applicable to each selected location and wage
+// period. When a period is under the Labour Codes but the library has only
+// pre-code formats for a state/act, it returns format_not_supplied rather
+// than silently using the old format (and symmetrically for pre-code periods).
+func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req workforce.BundleRequest) []workforce.Applicability {
+	out := []workforce.Applicability{}
+	periods := periodsBetween(req.PeriodFrom, req.PeriodTo)
+	if len(periods) == 0 || lib == nil {
+		return out
+	}
+	var entries []workforce.FormatEntry
+	all := lib.All()
+	sort.SliceStable(all, func(a, b int) bool { return all[a].ID < all[b].ID })
+	for _, f := range all {
+		if len(req.FormatIDs) > 0 && !contains(req.FormatIDs, f.ID) {
+			continue
+		}
+		if len(req.ActCodes) > 0 && !contains(req.ActCodes, f.ActCode) {
+			continue
+		}
+		if !matchesInspection(f, req.Inspection) {
+			continue
+		}
+		entries = append(entries, f)
+	}
+	for _, loc := range locs {
+		if len(req.LocationIDs) > 0 && !contains(req.LocationIDs, loc.ID) {
+			continue
+		}
+		if len(req.Zones) > 0 && !contains(req.Zones, loc.Zone) {
+			continue
+		}
+		var known, unknown []string
+		for _, t := range loc.EstablishmentTypes {
+			if knownEstTypes[t] {
+				known = append(known, t)
+			} else {
+				unknown = append(unknown, t)
+			}
+		}
+		for _, per := range periods {
+			regime := e.Regime(per)
+			first, last, _, _ := periodBounds(per)
+			type gk struct{ state, act string }
+			has := map[gk]map[string]bool{} // group → regimes present among type-matching entries
+			var order []gk
+			var items []workforce.Applicability
+			for _, f := range entries {
+				if f.State != loc.State && f.State != "Central" {
+					continue
+				}
+				if f.ValidTo != "" && f.ValidTo < first || f.ValidFrom != "" && f.ValidFrom > last {
+					continue
+				}
+				a := workforce.Applicability{FormatID: f.ID, LocationID: loc.ID, Period: per}
+				switch {
+				case len(known) == 0:
+					a.State = "insufficient_evidence"
+					if len(unknown) > 0 {
+						a.Reason = "Location establishment type not recognised: " + strings.Join(unknown, ", ")
+					} else {
+						a.Reason = "Location establishment type not supplied"
+					}
+					if regimeMatches(f.Regime, regime) {
+						items = append(items, a)
+					}
+					continue
+				case len(f.EstTypes) == 0:
+					a.State = "insufficient_evidence"
+					a.Reason = "Format does not declare establishment types"
+					if regimeMatches(f.Regime, regime) {
+						items = append(items, a)
+					}
+					continue
+				}
+				inter := false
+				for _, t := range known {
+					if contains(f.EstTypes, t) {
+						inter = true
+					}
+				}
+				if !inter {
+					if len(req.FormatIDs) > 0 {
+						a.State = "not_applicable"
+						a.Reason = fmt.Sprintf("Format applies to %s; location is %s", strings.Join(f.EstTypes, "/"), strings.Join(known, "/"))
+						items = append(items, a)
+					}
+					continue
+				}
+				g := gk{f.State, f.ActCode}
+				if has[g] == nil {
+					has[g] = map[string]bool{}
+					order = append(order, g)
+				}
+				has[g][f.Regime] = true
+				if !regimeMatches(f.Regime, regime) {
+					continue
+				}
+				a.State = "applicable"
+				a.Reason = fmt.Sprintf("%s/%s %s; establishment %s; regime %s", f.State, f.ActCode, f.FormCode, strings.Join(known, "/"), regime)
+				if regime == RegimeTransition {
+					a.Reason += fmt.Sprintf(" — transition month: wage period contains %s; split the period (format regime %s)", e.commencement, f.Regime)
+				}
+				if len(unknown) > 0 {
+					a.Reason += "; unrecognised establishment type(s) ignored: " + strings.Join(unknown, ", ")
+				}
+				items = append(items, a)
+			}
+			for _, g := range order {
+				rs := has[g]
+				if rs[""] || rs["any"] {
+					continue
+				}
+				want := ""
+				switch {
+				case regime == RegimeLabourCode && !rs[RegimeLabourCode] && rs[RegimePreCode]:
+					want = "Labour Code"
+				case regime == RegimePreCode && !rs[RegimePreCode] && rs[RegimeLabourCode]:
+					want = "Pre-code"
+				}
+				if want != "" {
+					items = append(items, workforce.Applicability{
+						FormatID: "format_not_supplied:" + g.act + ":" + g.state, LocationID: loc.ID, Period: per,
+						State:  "format_not_supplied",
+						Reason: fmt.Sprintf("%s format for %s/%s not in library", want, g.state, g.act),
+					})
+				}
+			}
+			out = append(out, items...)
+		}
+	}
+	return out
+}
