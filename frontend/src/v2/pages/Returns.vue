@@ -177,14 +177,16 @@ const monOf = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
 
 <style>
 .r-returns-note{font-size:var(--r-fs-base);margin-bottom:18px}
-.r-ret-filters{display:grid;grid-template-columns:repeat(2,minmax(0,170px)) auto minmax(0,1fr) minmax(0,200px);gap:12px;align-items:end}
+.r-ret-filters{padding:18px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto repeat(2,minmax(0,1.2fr));gap:12px;align-items:end}
 @media (max-width:900px){.r-ret-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .r-ret-counts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
 .r-ret-list{list-style:none;margin:0;padding:0}
-.r-ret-item{display:flex;gap:14px;padding:14px 20px;border-top:1px solid var(--r-rule)}
+.r-ret-item{display:flex;gap:16px;padding:18px 24px;border-top:1px solid var(--r-rule);transition:background var(--r-dur) var(--r-ease)}
+.r-ret-item:hover{background:#FCFDFE}
+.r-ret-title strong{color:var(--r-head);font-weight:600;font-size:16px}
 .r-ret-item:first-child{border-top:0}
-.r-date-sq{width:52px;height:56px;flex-shrink:0;border:1px solid var(--r-rule);border-radius:var(--r-radius-sm);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;font-weight:700;background:#fff}
-.r-date-sq small{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--r-orange-ink);letter-spacing:.06em}
+.r-ret-item .r-date-sq{width:56px;height:62px;font-size:22px;border-radius:11px}
+.r-ret-item .r-date-sq small{font-size:10.5px}
 .r-ret-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .r-ret-title{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .r-ret-actions{margin-top:6px}
@@ -194,5 +196,4 @@ const monOf = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
 .r-unsup-list{padding-left:1.1em;display:flex;flex-direction:column;gap:8px}
 .r-m0{margin:0}
 .r-section-b{margin-bottom:16px}
-.r-soft-card{background:var(--r-surface)}
 </style>

@@ -116,8 +116,4 @@ const paramRows = computed(() => Array.isArray(params.value?.parameters) ? param
 .r-bind-list,.r-bind-acts{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px 16px}
 .r-inline{flex-direction:row;align-items:center;gap:8px}
 .r-plan-now{font-size:18px;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.r-dl-box{display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:300px;text-align:right}
-@media (max-width:640px){.r-dl-box{align-items:flex-start;text-align:left}}
-.r-facts{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-bottom:12px}
-.r-facts dt{font-size:var(--r-fs-xs);color:var(--r-text-2);font-weight:600}
 </style>

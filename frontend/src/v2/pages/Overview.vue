@@ -5,6 +5,8 @@
 import {ref, computed, onMounted} from 'vue';
 import RLink from '../components/RLink.vue';
 import ApiAlert from '../components/ApiAlert.vue';
+import Icon from '../components/Icon.vue';
+import WorkHero from '../components/WorkHero.vue';
 import {session} from '../api.js';
 import {store, refreshDatasets, refreshLocations, refreshBundles, currentTier, runningBundles, byNewest} from '../store.js';
 import {useUpcomingReturns, useMissingInfo} from '../insights.js';
@@ -64,37 +66,38 @@ const periodText = b => b.request?.period_from ? (b.request.period_from === b.re
         <p class="r-small r-muted">{{ orgKindLabel(session.org?.kind) }} · <span class="r-badge r-accent">{{ TIER_LABEL[currentTier] }}</span><template v-if="runningBundles"> · <RLink :to="P.queue + '?status=running'">{{ runningBundles }} generating now</RLink></template></p></div>
       <div class="r-row"><RLink :to="P.returns" class="r-btn">Prepare a return</RLink><RLink v-if="can('output.create')" :to="P.run('context')" class="r-btn r-primary">New register run</RLink></div>
     </div>
+    <WorkHero :to="can('output.create') ? P.run('context') : ''" cta="Start a guided run" />
     <ApiAlert v-for="(e, i) in errors" :key="i" :error="e" @dismiss="errors.splice(i, 1)" />
     <p v-if="loading" class="r-muted" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading your organisation…</p>
 
     <div v-else class="r-dash-cards">
       <section class="r-card r-sum-card" aria-labelledby="d-ready">
-        <h2 id="d-ready" class="r-card-title">Ready to prepare</h2>
+        <h2 id="d-ready" class="r-card-title">Ready to prepare</h2><Icon name="file" class="r-sum-ico" />
         <div class="r-stat" data-test="ov-ready"><strong>{{ num(ready) }}</strong><span>{{ ready ? 'dataset' + (ready === 1 ? '' : 's') + ' with a latest period not yet generated' : datasets.length ? 'Every latest period has a bundle' : 'No data yet' }}</span></div>
-        <RLink :to="readyLink" class="r-card-link">{{ ready ? 'Choose registers' : 'Add data' }}</RLink>
+        <RLink :to="readyLink" class="r-card-link">{{ ready ? 'Choose registers' : 'Add data' }} <Icon name="arrowRight" :size="16" /></RLink>
       </section>
       <section class="r-card r-sum-card" aria-labelledby="d-miss">
-        <h2 id="d-miss" class="r-card-title">Missing information</h2>
+        <h2 id="d-miss" class="r-card-title">Missing information</h2><Icon name="alert" class="r-sum-ico" />
         <div class="r-stat" data-test="ms-missing">
           <template v-if="missing.latest.value"><strong>{{ num(missing.missing.value) }}</strong><span>missing facts in latest bundle {{ missing.latest.value.id }}</span></template>
           <template v-else-if="missing.loaded.value"><strong>—</strong><span>No bundle yet: missing facts are counted when registers are generated</span></template>
           <template v-else><strong>…</strong><span>Loading</span></template>
         </div>
-        <RLink :to="missing.latest.value ? P.bundle(missing.latest.value.id) : P.run('context')" class="r-card-link">{{ missing.latest.value ? 'Open the preview' : 'Start a run' }}</RLink>
+        <RLink :to="missing.latest.value ? P.bundle(missing.latest.value.id) : P.run('context')" class="r-card-link">{{ missing.latest.value ? 'Open the preview' : 'Start a run' }} <Icon name="arrowRight" :size="16" /></RLink>
       </section>
       <section class="r-card r-sum-card" aria-labelledby="d-rev">
-        <h2 id="d-rev" class="r-card-title">Awaiting review</h2>
+        <h2 id="d-rev" class="r-card-title">Awaiting review</h2><Icon name="approval" class="r-sum-ico" />
         <div class="r-stat" data-test="ov-review"><strong>—</strong><span><span class="r-badge r-warn">Unavailable</span> Approvals are not built yet, so nothing can await review.</span></div>
-        <RLink to="/records/workspace/approvals" class="r-card-link">My approvals</RLink>
+        <RLink to="/records/workspace/approvals" class="r-card-link">My approvals <Icon name="arrowRight" :size="16" /></RLink>
       </section>
       <section class="r-card r-sum-card" aria-labelledby="d-ret">
-        <h2 id="d-ret" class="r-card-title">Upcoming returns</h2>
+        <h2 id="d-ret" class="r-card-title">Upcoming returns</h2><Icon name="calendar" class="r-sum-ico" />
         <div class="r-stat" data-test="ms-returns">
           <template v-if="returns.error.value"><strong>—</strong><span>Returns calendar unavailable: {{ returns.error.value.message }}</span></template>
           <template v-else-if="!returns.loaded.value"><strong>…</strong><span>Loading</span></template>
           <template v-else><strong>{{ num(returns.items.value.length) }}</strong><span>{{ returns.items.value.length ? 'due or overdue this month and next' : 'Nothing open this month or next' }}<template v-if="returns.overdue.value"> · <span class="r-badge r-err">{{ returns.overdue.value }} overdue</span></template></span></template>
         </div>
-        <RLink :to="P.reminders" class="r-card-link">Obligations and reminders</RLink>
+        <RLink :to="P.reminders" class="r-card-link">Obligations and reminders <Icon name="arrowRight" :size="16" /></RLink>
       </section>
     </div>
 
@@ -153,21 +156,22 @@ const periodText = b => b.request?.period_from ? (b.request.period_from === b.re
 </template>
 
 <style>
-/* summary cards */
-.r-sum-card{box-shadow:var(--r-shadow-2)}
+/* summary cards: big number, label, status chip, corner icon */
 .r-dash-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-@media (max-width:1100px){/* summary cards */
-.r-sum-card{box-shadow:var(--r-shadow-2)}
-.r-dash-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:520px){/* summary cards */
-.r-sum-card{box-shadow:var(--r-shadow-2)}
-.r-dash-cards{grid-template-columns:minmax(0,1fr)}}
-.r-card-title{font-size:var(--r-fs-sm);color:var(--r-text-2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
-.r-card-link{display:inline-block;margin-top:12px;font-weight:600;font-size:var(--r-fs-sm)}
-.r-dash-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:1100px){.r-dash-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.r-dash-cards{grid-template-columns:minmax(0,1fr)}}
+.r-sum-card{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"num ico" "title title" "desc desc" "link link";align-content:start;row-gap:2px;padding:20px 22px;transition:box-shadow var(--r-dur) var(--r-ease),border-color var(--r-dur) var(--r-ease)}
+.r-sum-card:hover{border-color:#DCE2EB;box-shadow:0 12px 30px rgba(18,36,58,.08),0 2px 5px rgba(18,36,58,.03)}
+.r-sum-card .r-stat{display:contents}
+.r-sum-card .r-stat>strong{grid-area:num;font-size:34px;line-height:1.1;margin-bottom:6px}
+.r-sum-card .r-stat>span{grid-area:desc;font-size:13.5px;line-height:1.5;color:var(--r-text-2)}
+.r-sum-card .r-stat>span .r-badge{margin:2px 4px 2px 0}
+.r-sum-ico{grid-area:ico;width:22px;height:22px;color:#8A97AB;align-self:start;margin-top:4px}
+.r-card-title{grid-area:title;font-family:var(--r-font);font-size:15px;font-weight:600;letter-spacing:0;color:var(--r-head);margin:0 0 4px}
+.r-card-link{grid-area:link;display:inline-block;justify-self:start;margin-top:14px;font-weight:600;font-size:var(--r-fs-sm);text-decoration:none}
+.r-card-link:hover{text-decoration:underline}
+.r-card-link .r-ico{vertical-align:-3px;margin-left:4px}
+.r-dash-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 .r-span-all{grid-column:1/-1}
 @media (max-width:900px){.r-dash-grid{grid-template-columns:minmax(0,1fr)}}
-.r-actions-list{list-style:none;padding:0;margin:0}
-.r-actions-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;border-top:1px solid var(--r-rule)}
-.r-actions-list li:first-child{border-top:0}
 </style>

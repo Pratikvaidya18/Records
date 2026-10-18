@@ -8,6 +8,7 @@
 // survives moving between steps. Steps without a backend show Unavailable.
 import {computed, onMounted, nextTick, ref, watch} from 'vue';
 import RLink from '../components/RLink.vue';
+import Icon from '../components/Icon.vue';
 import ApiAlert from '../components/ApiAlert.vue';
 import ProvBadge from '../components/ProvBadge.vue';
 import DatasetUpload from '../components/DatasetUpload.vue';
@@ -45,6 +46,10 @@ async function goto(s, id = runId.value) {
   document.getElementById('r-step-h')?.focus({preventScroll: true});
 }
 function pickBundle(id) { run.bundleId = id; navigate(P.run(slug.value, id)); }
+const stepNav = ref(null);
+function centerStep() { const el = stepNav.value?.querySelector('.cur'); const nav = stepNav.value; if (el && nav && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = el.offsetLeft - nav.clientWidth / 2 + el.offsetWidth / 2; }
+onMounted(() => nextTick(centerStep));
+watch(idx, () => nextTick(centerStep));
 const prev = computed(() => STEPS[idx.value - 1]);
 const next = computed(() => STEPS[idx.value + 1]);
 
@@ -84,20 +89,20 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
       <div><p class="r-eyebrow">New register run</p><h1>{{ SCREENS[screenId]?.title }}</h1><p>{{ SCREENS[screenId]?.goal }}</p></div>
     </div>
 
-    <nav aria-label="Run steps" class="r-run-nav"><ol class="r-run-steps">
-      <li v-for="(s, i) in STEPS" :key="s.slug" :class="{done: i < idx, cur: i === idx, off: s.status === 'unavailable'}" :aria-current="i === idx ? 'step' : null">
+    <nav ref="stepNav" aria-label="Run steps" class="r-run-nav"><ol class="r-run-steps">
+      <li v-for="(s, i) in STEPS" :key="s.slug" :class="{done: i < idx, cur: i === idx, off: s.status === 'unavailable', part: s.status === 'partial'}" :aria-current="i === idx ? 'step' : null">
         <button type="button" :data-step="s.slug" @click="goto(s.slug)">
-          <span class="r-sn" aria-hidden="true">{{ s.step }}</span><span class="r-step-txt">{{ s.label }}<small v-if="s.status === 'unavailable'">Unavailable</small><small v-else-if="s.status === 'partial'">Partly available</small></span>
+          <span class="r-sn" aria-hidden="true"><span class="r-sn-n">{{ s.step }}</span><Icon v-if="i < idx" name="check" :size="15" class="r-sn-ok" /></span><span class="r-step-txt">{{ s.label }}<small v-if="s.status === 'unavailable'">Unavailable</small><small v-else-if="s.status === 'partial'">Partly available</small></span>
         </button>
       </li>
     </ol></nav>
 
     <div class="r-run-ctx" aria-label="Run context" role="group" data-test="run-context">
-      <span><span class="r-xs r-muted">Dataset</span> <strong>{{ runDataset?.name || 'None chosen' }}</strong><span v-if="runDataset?.origin === 'sample'" class="r-demo-chip">Synthetic demo data</span></span>
-      <span><span class="r-xs r-muted">Periods</span> <strong>{{ periodsLabel }}</strong></span>
-      <span><span class="r-xs r-muted">Scope</span> <strong>{{ locLabel }}</strong></span>
-      <span v-if="preset"><span class="r-xs r-muted">Preset</span> <strong>{{ preset }}</strong></span>
-      <span><span class="r-xs r-muted">Run</span> <strong class="r-mono">{{ bundleId || 'draft (not saved on the server)' }}</strong></span>
+      <span><span class="r-ctx-k">Dataset</span> <strong>{{ runDataset?.name || 'None chosen' }}</strong><span v-if="runDataset?.origin === 'sample'" class="r-demo-chip">Synthetic demo data</span></span>
+      <span><span class="r-ctx-k">Periods</span> <strong>{{ periodsLabel }}</strong></span>
+      <span><span class="r-ctx-k">Scope</span> <strong>{{ locLabel }}</strong></span>
+      <span v-if="preset"><span class="r-ctx-k">Preset</span> <strong>{{ preset }}</strong></span>
+      <span><span class="r-ctx-k">Run</span> <strong class="r-mono">{{ bundleId || 'draft (not saved on the server)' }}</strong></span>
     </div>
 
     <h2 id="r-step-h" tabindex="-1" class="r-sr">Step {{ idx + 1 }} of {{ STEPS.length }}: {{ STEPS[idx]?.label || SCREENS[screenId]?.title }}</h2>
@@ -216,26 +221,37 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
 </template>
 
 <style>
-.r-run-nav{overflow-x:auto;margin:0 0 14px;padding-bottom:4px}
-.r-run-steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-@media (max-width:1100px){.r-run-steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (max-width:640px){.r-run-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.r-run-steps button{width:100%;display:flex;align-items:center;gap:8px;background:var(--r-page);border:1px solid var(--r-rule);border-radius:var(--r-radius-sm);padding:8px 10px;font-weight:600;font-size:13.5px;color:var(--r-text-2);min-height:48px;text-align:left}
-.r-run-steps .cur button{border-color:var(--r-orange);color:var(--r-text);box-shadow:inset 0 -3px 0 var(--r-orange);background:var(--r-orange-tint)}
-.r-run-steps .done button{color:var(--r-text)}
-.r-run-steps .off button{border-style:dashed}
-.r-sn{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--r-surface-2);font-size:12px;flex-shrink:0}
-.r-run-steps .cur .r-sn{background:var(--r-orange);color:#fff}
-.r-run-steps .done .r-sn{background:var(--r-ok-bg);color:var(--r-ok)}
-.r-step-txt{display:flex;flex-direction:column;line-height:1.2}
-.r-step-txt small{font-weight:500;color:var(--r-text-3);font-size:11.5px}
-.r-run-ctx{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding:10px 14px;margin-bottom:18px;border:1px dashed var(--r-rule-strong);border-radius:var(--r-radius);background:var(--r-page);font-size:var(--r-fs-sm)}
-.r-run-ctx>span{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+/* run stepper: numbered circles on a thin progress line */
+.r-run-nav{overflow-x:auto;margin:0 0 18px;padding:18px 4px 12px;background:#fff;border:1px solid var(--r-rule);border-radius:var(--r-radius);box-shadow:var(--r-shadow-2);scrollbar-width:thin;scroll-behavior:smooth}
+.r-run-steps{list-style:none;padding:0;margin:0;display:flex;min-width:760px}
+.r-run-steps li{flex:1 1 0;min-width:62px;position:relative}
+.r-run-steps li::before{content:"";position:absolute;top:17px;left:calc(-50% + 22px);right:calc(50% + 22px);height:2px;border-radius:2px;background:var(--r-rule)}
+.r-run-steps li:first-child::before{display:none}
+.r-run-steps li.done::before,.r-run-steps li.cur::before{background:#E9A08C}
+.r-run-steps button{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;border-radius:12px;padding:0 4px 4px;font-weight:600;font-size:12.5px;color:var(--r-text-2);text-align:center;min-height:44px;transition:color var(--r-dur) var(--r-ease)}
+.r-run-steps button:hover{color:var(--r-head)}
+.r-run-steps button:hover .r-sn{border-color:#B9C3CF}
+.r-run-steps .r-sn{position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1.5px solid #D5DCE4;font-family:var(--r-font-heading);font-size:13.5px;font-weight:700;color:var(--r-text-2);flex-shrink:0;transition:background var(--r-dur) var(--r-ease),border-color var(--r-dur) var(--r-ease)}
+.r-sn-ok{display:none}
+.r-run-steps .done .r-sn{background:var(--r-orange-tint);border-color:#F0BBAC;color:var(--r-orange-deep)}
+.r-run-steps .done .r-sn-n{display:none}
+.r-run-steps .done .r-sn-ok{display:block}
+.r-run-steps .cur .r-sn{background:var(--r-orange-btn);border-color:var(--r-orange-btn);color:#fff;box-shadow:0 0 0 5px var(--r-orange-tint)}
+.r-run-steps .cur button{color:var(--r-head)}
+.r-run-steps .off .r-sn{border-style:dashed;background:var(--r-surface);color:#7B8696}
+.r-run-steps .off button{color:#6A7686}
+.r-step-txt{display:flex;flex-direction:column;align-items:center;line-height:1.3;max-width:100px;font-size:12px}
+.r-step-txt small{font-weight:500;color:#6A7686;font-size:11px;margin-top:2px}
+.r-run-ctx{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;padding:14px 20px;margin-bottom:20px;border:1px solid var(--r-cream-line);border-radius:14px;background:var(--r-cream);font-size:var(--r-fs-sm)}
+.r-run-ctx>span{display:inline-flex;gap:8px;align-items:baseline;flex-wrap:wrap;min-width:0}
+.r-run-ctx strong{color:var(--r-head);font-weight:600;overflow-wrap:anywhere}
+.r-ctx-k{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--r-text-2)}
 .r-src-list{display:grid;gap:10px;margin-top:8px}
 .r-records #r-step-h{outline:none}
 .r-reg-list{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
 .r-reg-list li{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .r-section-b{margin-bottom:16px}
-.r-run-bar{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:24px;padding:12px 16px;background:var(--r-page);border:1px solid var(--r-rule);border-radius:var(--r-radius);box-shadow:var(--r-shadow-2)}
+.r-run-bar{position:sticky;bottom:12px;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:24px;padding:12px 16px;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border:1px solid var(--r-rule);border-radius:var(--r-radius);box-shadow:0 10px 30px rgba(18,36,58,.09)}
 .r-run-bar-gap{flex:1}
+@media (max-width:760px){.r-run-bar{bottom:8px}.r-run-bar .r-btn{white-space:normal;text-align:center}}
 </style>
