@@ -172,10 +172,10 @@ function toggleAllLocations() {
 
 <style>
 .r-val-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;margin-top:12px}
-@media (max-width:900px){.r-val-grid{grid-template-columns:1fr}}
+@media (max-width:900px){.r-val-grid{grid-template-columns:minmax(0,1fr)}}
 .r-val-form .r-check .r-badge{margin-left:2px}
 .r-sum-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:8px 0 16px}
-@media (max-width:560px){.r-sum-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.r-sum-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .r-err-text{color:var(--r-err)}
 .r-sev-filter .r-chip:disabled{opacity:.45;cursor:not-allowed}
 .r-upsell{border-color:#F2C6A6;background:linear-gradient(180deg,#FFF9F4,#fff)}

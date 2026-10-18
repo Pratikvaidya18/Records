@@ -1,56 +1,74 @@
 <script setup>
 // Records v2 root: public site + authenticated app. Mount this component; it
-// owns routing (history API), the auth guard (GET /api/v2/me) and the shells.
+// owns routing (history API), the auth guard (GET /api/v2/me), the screen
+// registry (route name = MENU_CONFIG screen id) and the shells.
+import '@fontsource/manrope/600.css';
+import '@fontsource/manrope/700.css';
+import '@fontsource/manrope/800.css';
+import '@fontsource/dm-sans/400.css';
+import '@fontsource/dm-sans/500.css';
+import '@fontsource/dm-sans/700.css';
+import '../../../docs/design/Records_UI_UX/design-tokens.css';
 import './tokens.css';
 import './base.css';
-import {computed, onMounted, onUnmounted, ref, watch, nextTick, defineAsyncComponent} from 'vue';
+import {computed, onMounted, onUnmounted, ref, watch, nextTick, defineAsyncComponent, h} from 'vue';
 import {route, navigate, startRouter, stopRouter} from './router.js';
 import {session, loadMe, onUnauthorized, clearSession} from './api.js';
 import {resetStore} from './store.js';
+import {SCREENS, allowed, P} from './nav.js';
 import PublicShell from './components/PublicShell.vue';
 import AppShell from './components/AppShell.vue';
 import BrandLogo from './components/BrandLogo.vue';
 import RLink from './components/RLink.vue';
+import Unavailable from './components/Unavailable.vue';
 import Landing from './pages/Landing.vue';
 import Coverage from './pages/Coverage.vue';
 import Pricing from './pages/Pricing.vue';
 import Signup from './pages/Signup.vue';
 import Login from './pages/Login.vue';
+import Help from './pages/Help.vue';
 import MySpace from './pages/MySpace.vue';
+import Overview from './pages/Overview.vue';
+import Queue from './pages/Queue.vue';
 import Onboarding from './pages/Onboarding.vue';
 import Records from './pages/Records.vue';
+import InputTemplates from './pages/InputTemplates.vue';
 import Repository from './pages/Repository.vue';
+import InspectionPack from './pages/InspectionPack.vue';
 import Returns from './pages/Returns.vue';
-import Clients from './pages/Clients.vue';
-import Service from './pages/Service.vue';
 import Rules from './pages/Rules.vue';
+import OrgProfile from './pages/OrgProfile.vue';
+import Members from './pages/Members.vue';
 import Locations from './pages/Locations.vue';
 import Data from './pages/Data.vue';
 import LibraryDetail from './pages/LibraryDetail.vue';
 import Billing from './pages/Billing.vue';
-// The pilot workspace is large; load it only when /records/workspace/classic-mapping is opened.
+// The classic pilot mapping workspace is large; load it only when opened.
 const ClassicApp = defineAsyncComponent(() => import('../App.vue'));
 
+const GovRules = {name: 'GovRules', render: () => h(Unavailable, {screenId: 'GOV02'}, () => [
+  h('h2', {class: 'r-section'}, 'Read-only reference available now'),
+  h('p', {class: 'r-small r-muted'}, 'The regime per wage period and the effective-dated parameters the engine uses, with their sources.'),
+  h(Rules, {embedded: true}),
+])};
+
+// Screen id (or extra route name) → [component, props].
 const PAGES = {
-  landing: [Landing, 'Records by Karma — registers and returns from your payroll data'],
-  coverage: [Coverage, 'Format library coverage'],
-  pricing: [Pricing, 'Pricing'],
-  signup: [Signup, 'Create your account'],
-  login: [Login, 'Sign in'],
-  myspace: [MySpace, 'MySpace'],
-  onboarding: [Onboarding, 'Get started'],
-  records: [Records, 'Records run'],
-  'bundle-detail': [Records, 'Bundle preview'],
-  repository: [Repository, 'Repository'],
-  returns: [Returns, 'Returns & reminders'],
-  clients: [Clients, 'Client workspaces'],
-  service: [Service, 'Service queue'],
-  rules: [Rules, 'Rule & form builder'],
-  locations: [Locations, 'Locations'],
-  data: [Data, 'Data'],
-  'library-detail': [LibraryDetail, 'Format'],
-  billing: [Billing, 'Plans & pricing'],
+  PUB01: [Landing], PUB02: [Pricing], PUB03: [Coverage], PUB04: [Login], PUB05: [Onboarding], PUB06: [Help], signup: [Signup],
+  HOME01: [MySpace], HOME02: [Overview], HOME03: [Queue],
+  ORG02: [OrgProfile], ORG03: [Locations], ORG04: [Members],
+  RUN06: [InputTemplates],
+  RET01: [Returns, {mode: 'overview'}], RET03: [Returns, {mode: 'reminders'}],
+  REP01: [Repository], REP02: [InspectionPack], ADM03: [Billing],
+  GOV02: [GovRules],
+  data: [Data], 'library-detail': [LibraryDetail],
 };
+const EXTRA_TITLES = {signup: 'Create your account', data: 'Data', 'library-detail': 'Format', classic: 'Classic mapping workspace'};
+function pageFor(name) {
+  if (PAGES[name]) return PAGES[name];
+  if (/^RUN\d+$/.test(name)) return [Records];
+  return [Unavailable, {screenId: name}];
+}
 
 const authError = ref('');
 let mePromise = null;
@@ -63,26 +81,33 @@ function ensureSession() {
 async function guard() {
   authError.value = '';
   if (!route.auth) {
-    if (route.unknown && window.location.pathname !== '/') navigate('/', {replace: true});
+    if (route.unknown && window.location.pathname !== P.home) navigate(P.home, {replace: true});
     return;
   }
   if (session.user) return;
   try {
     const me = await ensureSession();
-    if (!me && route.auth) navigate('/records/sign-in?next=' + encodeURIComponent(route.full), {replace: true});
+    if (!me && route.auth) navigate(P.signIn + '?next=' + encodeURIComponent(route.full), {replace: true});
   } catch (e) {
     authError.value = e.message;
   }
 }
 
-const page = computed(() => PAGES[route.name]?.[0] || Landing);
+// Public screens a signed-in person reaches from the workspace menu stay inside the app shell.
+const IN_APP_WHEN_SIGNED_IN = new Set(['PUB06']);
+const inApp = computed(() => route.auth || (Boolean(session.user) && IN_APP_WHEN_SIGNED_IN.has(route.name)));
+const forbidden = computed(() => route.auth && Boolean(session.user) && !allowed(route.name));
+const page = computed(() => forbidden.value ? [Unavailable, {screenId: route.name, forbidden: true}] : pageFor(route.name));
 const ready = computed(() => !route.auth || Boolean(session.user));
 const isClassic = computed(() => route.name === 'classic');
+const title = () => (SCREENS[route.name]?.title || EXTRA_TITLES[route.name] || 'Records');
+// Records keeps one instance across its steps (the run context must survive).
+const pageKey = computed(() => /^RUN\d+$/.test(route.name) && route.name !== 'RUN06' ? 'run:' + (route.params.runId || '') : route.name + ':' + JSON.stringify(route.params));
 
 let first = true;
 watch(() => route.full, async () => {
   await guard();
-  document.title = (PAGES[route.name]?.[1] || (isClassic.value ? 'Classic mapping workspace' : 'Records')) + (route.name === 'landing' ? '' : ' · Records by Karma');
+  document.title = route.name === 'PUB01' ? 'Records by Karma — registers and returns from your payroll data' : title() + ' · Records by Karma';
   if (!first) { await nextTick(); document.getElementById('r-main')?.focus({preventScroll: true}); }
   first = false;
 });
@@ -91,9 +116,9 @@ onMounted(() => {
   startRouter();
   onUnauthorized(() => {
     clearSession(); resetStore();
-    if (route.auth) navigate('/records/sign-in?next=' + encodeURIComponent(route.full), {replace: true});
+    if (route.auth) navigate(P.signIn + '?next=' + encodeURIComponent(route.full), {replace: true});
   });
-  document.title = PAGES[route.name]?.[1] || 'Records';
+  document.title = route.name === 'PUB01' ? 'Records by Karma — registers and returns from your payroll data' : title() + ' · Records by Karma';
   guard().then(() => { first = false; });
   // Public pages: learn quietly whether a session exists (header shows "Open Records").
   if (!route.auth) ensureSession().catch(() => {});
@@ -104,14 +129,14 @@ onUnmounted(() => { stopRouter(); onUnauthorized(null); });
 <template>
   <div v-if="isClassic && ready" class="v2-classic">
     <div class="v2-root r-classic-bar">
-      <BrandLogo to="/myspace/records" compact />
+      <BrandLogo :to="P.overview" compact />
       <span class="r-small r-muted">Classic mapping workspace · map arbitrary client files field by field</span>
-      <RLink to="/myspace/records" class="r-btn r-sm">Back to Records</RLink>
+      <RLink :to="P.overview" class="r-btn r-sm">Back to Records</RLink>
     </div>
     <ClassicApp />
   </div>
   <div v-else class="v2-root">
-    <template v-if="route.auth">
+    <template v-if="inApp">
       <div v-if="!ready" class="r-gate" role="status" aria-live="polite">
         <BrandLogo />
         <template v-if="authError">
@@ -121,11 +146,11 @@ onUnmounted(() => { stopRouter(); onUnauthorized(null); });
         <p v-else class="r-muted"><span class="r-spinner" aria-hidden="true"></span> Checking your session…</p>
       </div>
       <AppShell v-else>
-        <component :is="page" :key="route.name + ':' + (route.params.id || '')" />
+        <component :is="page[0]" v-bind="page[1] || {}" :key="pageKey" />
       </AppShell>
     </template>
     <PublicShell v-else>
-      <component :is="page" :key="route.name" />
+      <component :is="page[0]" v-bind="page[1] || {}" :key="route.name" />
     </PublicShell>
   </div>
 </template>

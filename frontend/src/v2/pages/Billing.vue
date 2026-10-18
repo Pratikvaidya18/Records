@@ -107,7 +107,7 @@ async function checkout() {
 <style>
 .r-testmode{border:2px dashed #D9B44A;background:#FFF6D9;color:#5C3D08;border-radius:var(--r-radius);padding:14px 18px;font-size:17px;margin-bottom:18px}
 .r-bill-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;align-items:start}
-@media (max-width:900px){.r-bill-grid{grid-template-columns:1fr}}
+@media (max-width:900px){.r-bill-grid{grid-template-columns:minmax(0,1fr)}}
 .r-plan-now{font-size:18px;font-weight:700;display:flex;gap:10px;align-items:center}
 .r-bill-plans{display:grid;gap:10px;margin-top:8px}
 .r-months{max-width:220px}

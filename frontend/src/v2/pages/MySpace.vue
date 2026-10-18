@@ -81,5 +81,5 @@ const empty = computed(() => !loading.value && !(store.datasets || []).length &&
 
 <style>
 .r-ms-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
-@media (max-width:900px){.r-ms-grid{grid-template-columns:1fr}}
+@media (max-width:900px){.r-ms-grid{grid-template-columns:minmax(0,1fr)}}
 </style>

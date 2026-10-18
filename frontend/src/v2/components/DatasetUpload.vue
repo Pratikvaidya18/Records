@@ -83,7 +83,7 @@ async function upload() {
 
 <style>
 .r-data-top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
-@media (max-width:900px){.r-data-top{grid-template-columns:1fr}}
+@media (max-width:900px){.r-data-top{grid-template-columns:minmax(0,1fr)}}
 .r-up-steps{padding-left:1.2em}
 .r-up-form{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .r-up-form .r-field{width:100%}

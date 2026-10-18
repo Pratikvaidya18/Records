@@ -13,6 +13,7 @@ import {dateLabel} from '../constants.js';
 
 const members = ref([]);
 const roles = ref([]);
+const rolesNote = ref('');
 const loading = ref(true);
 const missing = ref(false);
 const error = ref(null);
@@ -30,6 +31,7 @@ async function load() {
     const [m, r] = await Promise.all([api('/members'), api('/roles').catch(() => null)]);
     members.value = asList(m, 'items');
     roles.value = asList(r, 'roles');
+    rolesNote.value = r?.note || '';
   } catch (e) { if (e.status === 404) missing.value = true; else error.value = e; }
   finally { loading.value = false; }
 }
@@ -82,6 +84,7 @@ async function remove(m) {
 
       <form v-if="adding" class="r-card r-raised r-section-b" aria-label="Add a person" novalidate @submit.prevent="add">
         <h2>Add a person</h2>
+        <p v-if="rolesNote" class="r-small">{{ rolesNote }}</p>
         <p class="r-small r-muted">No invitation email is sent in this build. Set an initial password and hand it over yourself. Use synthetic people only.</p>
         <div class="r-form-grid">
           <label class="r-field"><span>Name</span><input id="mb-name" v-model="f.name" autocomplete="off" :aria-invalid="fe.name ? 'true' : null" /><span v-if="fe.name" class="r-field-error">{{ fe.name }}</span></label>
@@ -104,7 +107,7 @@ async function remove(m) {
             <thead><tr><th scope="col">Person</th><th scope="col">Role</th><th scope="col">Locations</th><th scope="col">Added</th><th scope="col">Last sign-in</th><th scope="col"><span class="r-sr">Actions</span></th></tr></thead>
             <tbody>
               <tr v-for="m in members" :key="m.id">
-                <td><strong>{{ m.name || '—' }}</strong><span v-if="m.id === session.user?.id" class="r-badge r-outline">you</span><br><span class="r-xs r-muted">{{ m.email }}</span></td>
+                <td><strong>{{ m.name || "—" }}</strong> <span v-if="m.id === session.user?.id" class="r-badge r-outline">you</span><br><span class="r-xs r-muted">{{ m.email }}</span></td>
                 <td>
                   <select v-if="manage && m.id !== session.user?.id && roles.length" :value="m.role" :aria-label="'Role of ' + m.email" :disabled="busy === m.id" @change="changeRole(m, $event.target.value)"><option v-for="r in roles" :key="r.id || r.role" :value="r.id || r.role">{{ r.label || r.id || r.role }}</option></select>
                   <span v-else>{{ m.role_label || roleLabel(m.role) }}</span>

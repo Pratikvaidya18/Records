@@ -3,7 +3,8 @@
 // from real data, with honest empty states.
 import {onMounted, watch, computed} from 'vue';
 import RLink from './RLink.vue';
-import {store} from '../store.js';
+import {store, byNewest} from '../store.js';
+import {P} from '../nav.js';
 import {useUpcomingReturns, useMissingInfo} from '../insights.js';
 import {RETURN_STATUS, periodLabel} from '../constants.js';
 
@@ -17,6 +18,7 @@ const next3 = computed(() => returns.items.value.slice(0, 3));
 const monShort = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
 const day = d => Number(String(d || '').slice(8, 10)) || '—';
 const v = computed(() => missing.validation.value);
+const jobs = computed(() => byNewest(store.bundles).filter(b => b.status === 'queued' || b.status === 'running').slice(0, 3));
 </script>
 
 <template>
@@ -54,6 +56,15 @@ const v = computed(() => missing.validation.value);
             <p class="r-xs r-m0"><RLink to="/records/workspace/runs/new/validation">Review the gaps →</RLink></p></div>
         </li>
       </ul>
+    </section>
+    <section class="r-rail-sec" aria-labelledby="rail-job-h">
+      <h2 id="rail-job-h">Processing jobs <span v-if="jobs.length" class="r-badge r-accent">{{ jobs.length }}</span></h2>
+      <p v-if="!jobs.length" class="r-small r-rail-empty" data-test="rail-jobs-empty">Nothing generating now.</p>
+      <ul v-else class="r-rail-list"><li v-for="b in jobs" :key="b.id" class="r-small"><RLink :to="P.processing(b.id)" class="r-mono">{{ b.id }}</RLink> · {{ b.done ?? 0 }} of {{ b.total ?? '?' }} registers</li></ul>
+    </section>
+    <section class="r-rail-sec" aria-labelledby="rail-apr-h">
+      <h2 id="rail-apr-h">Approvals</h2>
+      <p class="r-small r-rail-empty" data-test="rail-approvals">Unavailable: exact-version approvals are not built yet.</p>
     </section>
     <p class="r-xs r-muted r-rail-foot">Outputs are prepared from your data. A downloaded file is not a filed return; legal certification remains with your compliance reviewer.</p>
   </aside>

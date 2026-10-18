@@ -10,6 +10,7 @@ import {api} from '../api.js';
 import {fetchLibrary, summarise, REGIME_LABEL, FORMAT_STATUS} from '../library.js';
 import {actLabel, num, monthOf, todayISO, periodLabel, dateLabel} from '../constants.js';
 
+defineProps({embedded: {type: Boolean, default: false}});
 const PUBLISH_REASON = 'requires an independent platform reviewer — not available in this build';
 const date = ref(todayISO());
 const period = ref(monthOf());
@@ -43,14 +44,14 @@ const paramRows = computed(() => Array.isArray(params.value?.parameters) ? param
 
 <template>
   <div>
-    <div class="r-page-head">
+    <div v-if="!embedded" class="r-page-head">
       <div><p class="r-eyebrow">Rule &amp; form builder</p><h1>Rules with a review trail</h1><p>What the engine uses today: format bindings, effective-dated parameters and the regime per wage period — each with where it comes from.</p></div>
       <div class="r-dl-box">
         <button type="button" class="r-btn r-primary" disabled aria-describedby="r-pub-why">Publish a rule version</button>
         <span id="r-pub-why" class="r-xs r-muted">Publishing {{ PUBLISH_REASON }}.</span>
       </div>
     </div>
-    <p class="r-alert r-warn" role="note"><span class="r-alert-icon" aria-hidden="true">!</span><span><strong>Read-only.</strong> Authoring and publishing {{ PUBLISH_REASON }}. Nothing on this page changes a rule or a format.</span></p>
+    <p v-if="!embedded" class="r-alert r-warn" role="note"><span class="r-alert-icon" aria-hidden="true">!</span><span><strong>Read-only.</strong> Authoring and publishing {{ PUBLISH_REASON }}. Nothing on this page changes a rule or a format.</span></p>
 
     <div class="r-rules-grid">
       <section class="r-card" aria-labelledby="r-reg-h">
@@ -111,7 +112,7 @@ const paramRows = computed(() => Array.isArray(params.value?.parameters) ? param
 
 <style>
 .r-rules-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
-@media (max-width:900px){.r-rules-grid{grid-template-columns:1fr}}
+@media (max-width:900px){.r-rules-grid{grid-template-columns:minmax(0,1fr)}}
 .r-bind-list,.r-bind-acts{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px 16px}
 .r-inline{flex-direction:row;align-items:center;gap:8px}
 .r-plan-now{font-size:18px;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}

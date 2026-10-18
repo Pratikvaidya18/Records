@@ -5,7 +5,7 @@
 .v2-root{font-family:var(--r-font);font-size:var(--r-fs-base);line-height:var(--r-lh);color:var(--r-text);background:var(--r-page);min-height:100vh;-webkit-font-smoothing:antialiased;text-size-adjust:100%}
 .v2-root *,.v2-root *::before,.v2-root *::after{box-sizing:border-box}
 .v2-root :where(p){font-size:inherit;line-height:var(--r-lh);color:inherit;margin:0 0 .75em}
-.v2-root :where(h1,h2,h3,h4){font-family:var(--r-font);color:var(--r-text);letter-spacing:-.01em;font-weight:700;margin:0 0 .5em;line-height:1.25}
+.v2-root :where(h1,h2,h3,h4){font-family:var(--r-font-heading);color:var(--r-text);letter-spacing:-.01em;font-weight:700;margin:0 0 .5em;line-height:1.25}
 .v2-root :where(h1){font-size:var(--r-fs-h1);letter-spacing:-.02em}
 .v2-root :where(h2){font-size:var(--r-fs-h2)}
 .v2-root :where(h3){font-size:var(--r-fs-h3)}
@@ -50,7 +50,7 @@
 .r-grid>*,.r-grid-2>*,.r-form-grid>*{min-width:0}
 .r-grid{display:grid;gap:var(--r-s4);grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .r-grid-2{display:grid;gap:var(--r-s4);grid-template-columns:repeat(2,minmax(0,1fr))}
-@media (max-width:760px){.r-grid-2{grid-template-columns:1fr}}
+@media (max-width:760px){.r-grid-2{grid-template-columns:minmax(0,1fr)}}
 .r-eyebrow{font-size:var(--r-fs-xs);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--r-orange-ink);margin:0 0 var(--r-s2)}
 .r-nowrap{white-space:nowrap}
 
@@ -71,7 +71,7 @@
 .r-link-btn:disabled{color:var(--r-text-3);text-decoration:none}
 
 /* ---------- surfaces ---------- */
-.r-card{background:#fff;border:1px solid var(--r-rule);border-radius:var(--r-radius);box-shadow:var(--r-shadow-1);padding:var(--r-s5)}
+.r-card{background:var(--r-page);border:1px solid var(--r-rule);border-radius:var(--r-radius);box-shadow:var(--r-shadow-2);padding:var(--r-s5)}
 .r-card.r-flush{padding:0}
 .r-card.r-raised{box-shadow:var(--r-shadow-2)}
 .r-card>h2:first-child,.r-card>h3:first-child{margin-top:0}
@@ -124,7 +124,7 @@
 .r-alert-icon{font-weight:800;flex-shrink:0;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.07);font-size:13px}
 
 /* ---------- tables ---------- */
-.r-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.r-table-wrap{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
 .r-table-wrap:focus-visible{box-shadow:var(--r-focus)}
 .r-table th{background:var(--r-surface);border-bottom:1px solid var(--r-rule);position:sticky;top:0}
 .r-table td{font-size:var(--r-fs-sm)}
@@ -145,3 +145,24 @@
 .r-stat{display:flex;flex-direction:column;gap:2px}
 .r-stat strong{font-size:30px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
 .r-stat span{color:var(--r-text-2);font-size:var(--r-fs-sm)}
+
+/* shared helpers used across screens */
+.r-m0{margin:0}
+.r-err-text{color:var(--r-err)}
+.r-actions-list{list-style:none;padding:0;margin:0}
+.r-actions-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;border-top:1px solid var(--r-rule)}
+.r-actions-list li:first-child{border-top:0}
+.r-facts{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-bottom:12px}
+@media (max-width:520px){.r-facts{grid-template-columns:minmax(0,1fr)}}
+.r-facts dt{font-size:var(--r-fs-xs);color:var(--r-text-2);font-weight:600}
+.r-dl-box{display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:300px;text-align:right}
+@media (max-width:640px){.r-dl-box{align-items:flex-start;text-align:left}}
+.r-val-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;margin-top:12px}
+@media (max-width:900px){.r-val-grid{grid-template-columns:minmax(0,1fr)}}
+.r-soft-card{background:var(--r-surface)}
+.r-kind{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--r-rule-strong);border-radius:var(--r-radius);padding:12px;cursor:pointer}
+.r-kind.sel{border-color:var(--r-orange);background:var(--r-orange-tint)}
+.r-kind:has(input:focus-visible){box-shadow:var(--r-focus)}
+.r-kind input{margin-top:3px}
+.r-kind strong{display:block;font-size:var(--r-fs-sm)}
+.r-kind small{color:var(--r-text-2)}

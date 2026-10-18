@@ -86,7 +86,7 @@ const rows = computed(() => (result.value?.formats || []).slice(0, shown.value))
 
 <style>
 .r-lib-filters{display:grid;grid-template-columns:2fr 1.3fr 1.3fr 1fr auto;gap:14px;align-items:end}
-@media (max-width:1024px){.r-lib-filters{grid-template-columns:1fr 1fr}.r-lib-q{grid-column:1/-1}}
-@media (max-width:520px){.r-lib-filters{grid-template-columns:1fr}}
+@media (max-width:1024px){.r-lib-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.r-lib-q{grid-column:1/-1}}
+@media (max-width:520px){.r-lib-filters{grid-template-columns:minmax(0,1fr)}}
 .r-m0{margin:0}
 </style>

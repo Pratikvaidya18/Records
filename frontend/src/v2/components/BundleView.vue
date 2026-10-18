@@ -155,7 +155,7 @@ async function download() {
 .r-bprog{margin:14px 0 8px}
 .r-err-text{color:var(--r-err)}
 .r-facts{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-bottom:12px}
-@media (max-width:520px){.r-facts{grid-template-columns:1fr}}
+@media (max-width:520px){.r-facts{grid-template-columns:minmax(0,1fr)}}
 .r-facts dt{font-size:var(--r-fs-xs);color:var(--r-text-2);font-weight:600}
 .r-m0{margin:0}
 </style>

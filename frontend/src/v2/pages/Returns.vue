@@ -10,8 +10,11 @@ import ProvBadge from '../components/ProvBadge.vue';
 import {api, asList} from '../api.js';
 import {route, setQuery} from '../router.js';
 import {store, refreshLocations} from '../store.js';
+import {P} from '../nav.js';
 import {RETURN_STATUS, RETURN_MARKS, actLabel, periodLabel, dateLabel, monthOf} from '../constants.js';
 
+// mode: 'overview' (RET01) lists obligations; 'reminders' (RET03) also records preparation and filing evidence.
+const props = defineProps({mode: {type: String, default: 'reminders'}});
 const q = route.query;
 const from = ref(typeof q.from === 'string' && /^\d{4}-\d{2}$/.test(q.from) ? q.from : monthOf(new Date(), -1));
 const to = ref(typeof q.to === 'string' && /^\d{4}-\d{2}$/.test(q.to) ? q.to : monthOf(new Date(), 2));
@@ -93,13 +96,19 @@ const monOf = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
 <template>
   <div>
     <div class="r-page-head">
-      <div><p class="r-eyebrow">Returns &amp; reminders</p><h1>See what is due. Know what is missing.</h1><p>Statutory remittances and returns for your locations, by period, with the source of every due date.</p></div>
+      <div><p class="r-eyebrow">Returns</p><h1>{{ mode === 'overview' ? 'Returns overview' : 'Obligations, reminders and filing evidence' }}</h1><p>{{ mode === 'overview' ? 'Statutory remittances and returns for your locations, by period, with the source of every due date.' : 'Record what was prepared, filed and acknowledged for each obligation, with the reference.' }}</p></div>
+      <div class="r-row"><RLink v-if="mode === 'overview'" :to="P.reminders + (route.query.from ? '?from=' + from + '&to=' + to : '')" class="r-btn r-primary">Record filing evidence</RLink><RLink v-else :to="P.returns" class="r-btn">Returns overview</RLink></div>
     </div>
 
     <div class="r-alert r-warn r-returns-note" role="note" data-test="not-filed-note">
       <span class="r-alert-icon" aria-hidden="true">!</span>
       <div><strong>A generated or downloaded file is not a filed return.</strong> Records prepares registers and tracks what you record here; it does not file anything with an authority. Mark an item as filed only after you have filed it, and keep the authority’s acknowledgement.</div>
     </div>
+
+    <section v-if="mode === 'overview'" class="r-card r-soft-card r-section-b" aria-labelledby="r-direct-h">
+      <h2 id="r-direct-h" class="r-m0">Prepare a return directly <span class="r-badge r-warn">Unavailable</span></h2>
+      <p class="r-small r-m0">Not available in this build: returns cannot yet be prepared from non-payroll inputs. Registers come from a register run; obligations below are tracked from your locations.</p>
+    </section>
 
     <form class="r-card r-ret-filters" aria-label="Returns period" @submit.prevent="load">
       <label class="r-field"><span>From</span><input v-model="from" type="month" required /></label>
@@ -145,6 +154,7 @@ const monOf = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
               <ApiAlert :error="saveError" @dismiss="saveError = null" />
               <div class="r-form-actions"><button type="submit" class="r-btn r-primary" :disabled="saving">{{ saving ? 'Saving…' : 'Save' }}</button><button type="button" class="r-btn r-ghost" @click="editing = null">Cancel</button></div>
             </form>
+            <p v-else-if="mode === 'overview'" class="r-xs r-m0"><RLink :to="P.reminders">Record evidence for this obligation</RLink></p>
             <div v-else class="r-row r-ret-actions">
               <button v-for="m in RETURN_MARKS" :key="m.status" type="button" class="r-btn r-sm" :disabled="i.status === m.status" @click="startMark(i, m.status)">{{ m.label }}</button>
               <button v-if="['prepared', 'filed', 'acknowledged'].includes(i.status)" type="button" class="r-link-btn r-xs" @click="startMark(i, 'due')">Reopen as due</button>
@@ -168,7 +178,7 @@ const monOf = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
 <style>
 .r-returns-note{font-size:var(--r-fs-base);margin-bottom:18px}
 .r-ret-filters{display:grid;grid-template-columns:repeat(2,minmax(0,170px)) auto minmax(0,1fr) minmax(0,200px);gap:12px;align-items:end}
-@media (max-width:900px){.r-ret-filters{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){.r-ret-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .r-ret-counts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
 .r-ret-list{list-style:none;margin:0;padding:0}
 .r-ret-item{display:flex;gap:14px;padding:14px 20px;border-top:1px solid var(--r-rule)}
@@ -180,6 +190,9 @@ const monOf = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
 .r-ret-actions{margin-top:6px}
 .r-ret-form{margin-top:8px}
 .r-ret-prov{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.r-ret-prov span,.r-ret-main p{overflow-wrap:anywhere;min-width:0}
 .r-unsup-list{padding-left:1.1em;display:flex;flex-direction:column;gap:8px}
 .r-m0{margin:0}
+.r-section-b{margin-bottom:16px}
+.r-soft-card{background:var(--r-surface)}
 </style>

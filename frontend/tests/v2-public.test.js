@@ -49,7 +49,7 @@ test('pricing renders four tiers with a feature matrix and sends choices to sign
   expect(freeRow.findAll('.r-yes')).toHaveLength(4);
   await w.findAll('.r-plan')[2].find('button').trigger('click');
   await settle();
-  expect(window.location.pathname).toBe('/signup');
+  expect(window.location.pathname).toBe('/records/sign-up');
   expect(window.location.search).toBe('?plan=premium');
   w.unmount();
 });
@@ -71,14 +71,14 @@ test('signup validates locally, shows server errors, then lands on onboarding', 
   await w.find('form').trigger('submit');
   await settle();
   expect(w.text()).toContain('An account with this email already exists.');
-  expect(window.location.pathname).toBe('/signup');
+  expect(window.location.pathname).toBe('/records/sign-up');
   const body = JSON.parse(apiCalls(mock, 'POST', '/auth/register')[0].body);
   expect(body).toEqual({name: 'Priya Rao', email: 'taken@example.test', password: 'long-enough-pw', org_name: 'Rao Textiles', org_kind: 'contractor'});
 
   await w.find('#su-email').setValue('new@example.test');
   await w.find('form').trigger('submit');
   await settle();
-  expect(window.location.pathname).toBe('/app/onboarding');
+  expect(window.location.pathname).toBe('/records/onboarding');
   expect(w.text()).toContain('Rao Textiles');
   // the CSRF token from register is used by the next mutating call
   await btn(w, 'Load demo company').trigger('click');

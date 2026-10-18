@@ -94,8 +94,8 @@ const maxState = computed(() => Math.max(1, ...states.value.map(([, n]) => n)));
 .r-cov-head p{max-width:720px}
 .r-filters{display:grid;grid-template-columns:2fr 1.4fr 1fr 1.4fr;gap:16px;align-items:end;margin-bottom:16px}
 .r-filters p{margin:0 0 10px}
-@media (max-width:900px){.r-filters{grid-template-columns:1fr 1fr}}
-@media (max-width:560px){.r-filters{grid-template-columns:1fr}}
+@media (max-width:900px){.r-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.r-filters{grid-template-columns:minmax(0,1fr)}}
 .r-bar-col{width:32%}
 .r-bar{display:block;height:8px;border-radius:4px;background:var(--r-orange);opacity:.75;min-width:2px;margin-top:6px}
 </style>
