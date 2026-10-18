@@ -1,0 +1,89 @@
+{
+  "description": "Unchanged standalone visual-reference source and synthetic assets copied for the handover. No hosting configuration or compiled original frontend is included.",
+  "files": [
+    {
+      "file": "app.js",
+      "bytes": 111869,
+      "sha256": "47952e44b4b11a41179aa11f33d39c530c0302ff2588df26787cdad8b7de6236",
+      "copied_unchanged": true
+    },
+    {
+      "file": "assets/LIMITATIONS.txt",
+      "bytes": 940,
+      "sha256": "72217f4382575442ff6ddd3f606e61a144bfe3d72ee65d471a93411114b12eb3",
+      "copied_unchanged": true
+    },
+    {
+      "file": "assets/blank-starter.xlsx",
+      "bytes": 6761,
+      "sha256": "006e7c511fab24e9a6c99c997217e72e5ad6c6ec15f7dca0728ca13b3efd44f3",
+      "copied_unchanged": true
+    },
+    {
+      "file": "assets/complymgmt-original.png",
+      "bytes": 85615,
+      "sha256": "c4146a3e18e8a6e998b7e5c29bc6194564664da408d6c227cddd9e82628e51fb",
+      "copied_unchanged": true
+    },
+    {
+      "file": "assets/data-review-companion.xlsx",
+      "bytes": 5484,
+      "sha256": "b76cfe1f51892e164c10b079cda72150c7606e316a2333455749d2fe866f2894",
+      "copied_unchanged": true
+    },
+    {
+      "file": "assets/data-review-specimen.pdf",
+      "bytes": 2630,
+      "sha256": "5ef4fc720d0590b4c88a27ec427e423f4ad8d1515ca275d276ba48c0f603237a",
+      "copied_unchanged": true
+    },
+    {
+      "file": "assets/fonts/dm-sans.woff2",
+      "bytes": 36932,
+      "sha256": "9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543",
+      "copied_unchanged": true
+    },
+    {
+      "file": "assets/fonts/manrope.woff2",
+      "bytes": 24836,
+      "sha256": "a30ddcd349703aff7464c34bef3fffdff405ee50c113440d7c8693c02d210972",
+      "copied_unchanged": true
+    },
+    {
+      "file": "assets/manifest.json",
+      "bytes": 1015,
+      "sha256": "01f0b34688e8edceb058ad61aef22aee1c48ac9f24bc6796427879b612f6bf15",
+      "copied_unchanged": true
+    },
+    {
+      "file": "assets/records-demo-package.zip",
+      "bytes": 10266,
+      "sha256": "db94acab4af4d1e42b7921018c82dfc77390630afa03add9933adcdca1c471fb",
+      "copied_unchanged": true
+    },
+    {
+      "file": "assets/records-demo-pdf-package.zip",
+      "bytes": 5156,
+      "sha256": "76381549b3d9bb05609873120a81132ce4a35b4d06b0d2d3605c2fe6cfffb1f4",
+      "copied_unchanged": true
+    },
+    {
+      "file": "assets/synthetic-source-review.pdf",
+      "bytes": 2806,
+      "sha256": "fdb82907d8a42960bf3efa7dd9e7be0f698c1795fdd7de161b48a9da2ecb39ad",
+      "copied_unchanged": true
+    },
+    {
+      "file": "index.html",
+      "bytes": 673,
+      "sha256": "3ff8a2aa8b11f8b6997df01d2524378c0891472aeca137eaa4b68d4d68b0f627",
+      "copied_unchanged": true
+    },
+    {
+      "file": "style.css",
+      "bytes": 31293,
+      "sha256": "77936208ecb133b32c14dcf03c1cf9d11f7ed3eb094d3c4f2cb420584b7dddc2",
+      "copied_unchanged": true
+    }
+  ]
+}

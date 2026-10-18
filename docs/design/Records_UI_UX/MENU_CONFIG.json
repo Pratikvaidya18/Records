@@ -1,0 +1,2263 @@
+{
+  "schemaVersion": "records.navigation.design.v1",
+  "preparedDate": "2026-10-18",
+  "purpose": "Proposed navigation and screen contracts for implementation handover. This is not wired runtime configuration.",
+  "evidenceSources": [
+    "../records-ai-takeover-20261018/common/SCREENS_AND_JOURNEYS.md",
+    "../records-ai-takeover-20261018/common/PRODUCT_BRD_PRD.md"
+  ],
+  "productionEnabledByDefault": false,
+  "implementationEvidencePolicy": {
+    "reportedNotRerun": true,
+    "sourceInventoryIsNotAcceptance": true,
+    "syntheticPrototypeIsNotBackendEvidence": true,
+    "actuallyReportedEntryPaths": [
+      "/records",
+      "/myspace/records",
+      "/records/workspace"
+    ],
+    "sourceWorkspaceStages": [
+      "Run details",
+      "Source files",
+      "Map fields",
+      "Review checks",
+      "Preview"
+    ],
+    "prototypePersonaSwitchIsAuthentication": false,
+    "knownSourceSignInState": "unconfigured",
+    "noActualApiEndpointsAsserted": true
+  },
+  "authorizationPolicy": {
+    "default": "deny",
+    "menusAreNotAuthorization": true,
+    "roleIdsAreIllustrativeBundles": true,
+    "requiredCapabilitiesMode": "all",
+    "roleMenuMatchMode": "eligible_shell_only",
+    "serverChecks": [
+      "identity",
+      "tenant membership",
+      "resource ownership",
+      "client/company/site/period scope",
+      "capability",
+      "field/audience restrictions",
+      "version",
+      "approval policy"
+    ],
+    "entitlementDoesNotConferLegalCoverage": true,
+    "hiddenItemDoesNotRemoveServerChecks": true,
+    "pricingOrCmsRoleDoesNotConferRulePublish": true,
+    "sourceAccessDoesNotConferDelivery": true
+  },
+  "contextSchema": {
+    "requiredForProtectedWork": [
+      "tenantId"
+    ],
+    "conditional": [
+      "clientId",
+      "groupId",
+      "companyId",
+      "employerId",
+      "establishmentId",
+      "siteId",
+      "contractId",
+      "caseId",
+      "periodStart",
+      "periodEnd",
+      "timeZone",
+      "runId",
+      "snapshotVersion"
+    ],
+    "displayAlwaysForScopedWork": [
+      "active client or company",
+      "site or disclosed multi-site scope",
+      "reporting period",
+      "draft/final/synthetic state"
+    ],
+    "clientSwitchBehavior": [
+      "resolve unsaved draft explicitly",
+      "cancel obsolete subscriptions",
+      "invalidate incompatible selection and cache",
+      "revalidate target membership and grants",
+      "load server-confirmed target context"
+    ]
+  },
+  "visibilityPolicy": {
+    "unauthorized": "hide unrelated destination and deny direct access",
+    "entitlementMissing": "show only relevant discoverable feature with honest availability and configured upgrade path",
+    "unsupportedLegalScope": "show scope-specific blocker with evidence; no auto-substitution",
+    "notImplemented": "label unavailable or review-only; never simulate live success",
+    "mandatoryValidation": "never gated by advisory entitlement"
+  },
+  "roles": [
+    {
+      "id": "company_admin",
+      "label": "Company administrator",
+      "boundary": "Company structure and granted workspace operations; approval and billing are separate grants."
+    },
+    {
+      "id": "group_admin",
+      "label": "Group administrator",
+      "boundary": "Authorized company nodes and group views; no automatic cross-employer merged processing."
+    },
+    {
+      "id": "company_user",
+      "label": "Company user",
+      "boundary": "Authorized company work; no administrative privilege by default."
+    },
+    {
+      "id": "location_user",
+      "label": "Location user",
+      "boundary": "Only assigned establishments/sites and periods."
+    },
+    {
+      "id": "preparer",
+      "label": "Preparer",
+      "boundary": "Intake, mappings, facts and preparation; no automatic independent/client approval."
+    },
+    {
+      "id": "reviewer",
+      "label": "Independent reviewer",
+      "boundary": "Assigned QA decisions; maker-checker separation applies."
+    },
+    {
+      "id": "client_approver",
+      "label": "Client approver",
+      "boundary": "Exact assigned client snapshot decisions within documented authority."
+    },
+    {
+      "id": "auditor",
+      "label": "Auditor / read only",
+      "boundary": "Scoped documents, evidence and inspection review; export is separately granted."
+    },
+    {
+      "id": "consultant_admin",
+      "label": "Consultant administrator",
+      "boundary": "Authorized engagements and client assignments; client source scope is separately checked."
+    },
+    {
+      "id": "consultant_preparer",
+      "label": "Consultant preparer",
+      "boundary": "Preparation for assigned clients; no portfolio-wide implied access."
+    },
+    {
+      "id": "contractor_admin",
+      "label": "Contractor administrator",
+      "boundary": "Own employer and authorized contracts/client sites."
+    },
+    {
+      "id": "contractor_preparer",
+      "label": "Contractor preparer",
+      "boundary": "Assigned contract/site preparation and permitted audience previews."
+    },
+    {
+      "id": "karma_manager",
+      "label": "Karma service manager",
+      "boundary": "Authorized engagements, workload and assignments; not client approval by default."
+    },
+    {
+      "id": "karma_operator",
+      "label": "Karma operator",
+      "boundary": "Only assigned service cases and granted preparation actions."
+    },
+    {
+      "id": "compliance_author",
+      "label": "Compliance author",
+      "boundary": "Draft rules/templates and sandbox work; cannot self-check where separation required."
+    },
+    {
+      "id": "compliance_checker",
+      "label": "Compliance checker",
+      "boundary": "Independent evidence and regression review; publication separately granted."
+    },
+    {
+      "id": "release_publisher",
+      "label": "Release publisher",
+      "boundary": "Authorized tested releases; required checker approval cannot be bypassed."
+    },
+    {
+      "id": "cms_editor",
+      "label": "CMS / labels editor",
+      "boundary": "Approved content and cosmetic labels; no legal rule or price authority."
+    },
+    {
+      "id": "pricing_editor",
+      "label": "Pricing / entitlements editor",
+      "boundary": "Commercial drafts; no legal coverage publication or source access."
+    },
+    {
+      "id": "billing_admin",
+      "label": "Finance / billing administrator",
+      "boundary": "Invoices and granted commercial actions; no blanket source access."
+    },
+    {
+      "id": "platform_admin",
+      "label": "Platform administrator",
+      "boundary": "Configured platform controls; no implicit tenant payroll or publication access."
+    },
+    {
+      "id": "privacy_admin",
+      "label": "Privacy administrator",
+      "boundary": "Authorized privacy, retention and hold workflows."
+    },
+    {
+      "id": "support_operator",
+      "label": "Support operator",
+      "boundary": "Explicitly authorized, time-bounded support cases only."
+    }
+  ],
+  "menus": [
+    {
+      "id": "public",
+      "label": "Public navigation",
+      "roleIds": [],
+      "context": "none",
+      "groups": [
+        {
+          "id": "product",
+          "label": "Records",
+          "screenIds": [
+            "PUB01",
+            "PUB03",
+            "PUB02",
+            "PUB06",
+            "PUB04"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "myspace",
+      "label": "MySpace",
+      "roleIds": [
+        "company_admin",
+        "group_admin",
+        "company_user",
+        "location_user",
+        "preparer",
+        "reviewer",
+        "client_approver",
+        "auditor",
+        "consultant_admin",
+        "consultant_preparer",
+        "contractor_admin",
+        "contractor_preparer",
+        "karma_manager",
+        "karma_operator",
+        "compliance_author",
+        "compliance_checker",
+        "release_publisher",
+        "cms_editor",
+        "pricing_editor",
+        "billing_admin",
+        "platform_admin",
+        "privacy_admin",
+        "support_operator"
+      ],
+      "context": "authorized memberships",
+      "groups": [
+        {
+          "id": "myspace",
+          "label": "MySpace",
+          "screenIds": [
+            "HOME01"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "company",
+      "label": "Company / group workspace",
+      "roleIds": [
+        "company_admin",
+        "group_admin",
+        "company_user",
+        "location_user",
+        "preparer"
+      ],
+      "context": "group optional; company/site/period required for processing",
+      "groups": [
+        {
+          "id": "work",
+          "label": "Work",
+          "screenIds": [
+            "HOME02",
+            "HOME03",
+            "HOME04"
+          ]
+        },
+        {
+          "id": "prepare",
+          "label": "Prepare",
+          "screenIds": [
+            "RUN01",
+            "RUN03",
+            "RUN06",
+            "RET01"
+          ]
+        },
+        {
+          "id": "records",
+          "label": "Records",
+          "screenIds": [
+            "REP01",
+            "REP02",
+            "RET03"
+          ]
+        },
+        {
+          "id": "organization",
+          "label": "Organization",
+          "screenIds": [
+            "ORG01",
+            "ORG02",
+            "ORG03",
+            "ORG04"
+          ]
+        },
+        {
+          "id": "commercial",
+          "label": "Account",
+          "screenIds": [
+            "ADM03",
+            "PUB06"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "consultant",
+      "label": "Consultant workspace",
+      "roleIds": [
+        "consultant_admin",
+        "consultant_preparer"
+      ],
+      "context": "client mandatory before scoped source work",
+      "groups": [
+        {
+          "id": "portfolio",
+          "label": "Portfolio",
+          "screenIds": [
+            "CON01",
+            "CON02"
+          ]
+        },
+        {
+          "id": "work",
+          "label": "Work",
+          "screenIds": [
+            "HOME02",
+            "HOME03",
+            "HOME04"
+          ]
+        },
+        {
+          "id": "prepare",
+          "label": "Prepare",
+          "screenIds": [
+            "RUN01",
+            "RUN03",
+            "RUN06",
+            "RET01"
+          ]
+        },
+        {
+          "id": "records",
+          "label": "Records",
+          "screenIds": [
+            "REP01",
+            "REP02",
+            "RET03"
+          ]
+        },
+        {
+          "id": "setup",
+          "label": "Client setup",
+          "screenIds": [
+            "ORG01",
+            "ORG03",
+            "ORG04"
+          ]
+        },
+        {
+          "id": "account",
+          "label": "Account",
+          "screenIds": [
+            "ADM03",
+            "PUB06"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contractor",
+      "label": "Contractor workspace",
+      "roleIds": [
+        "contractor_admin",
+        "contractor_preparer"
+      ],
+      "context": "contractor employer plus contract/client site plus period",
+      "groups": [
+        {
+          "id": "contracts",
+          "label": "Contractor sites",
+          "screenIds": [
+            "CTR01",
+            "CTR02"
+          ]
+        },
+        {
+          "id": "work",
+          "label": "Work",
+          "screenIds": [
+            "HOME02",
+            "HOME03",
+            "HOME04"
+          ]
+        },
+        {
+          "id": "prepare",
+          "label": "Prepare",
+          "screenIds": [
+            "RUN01",
+            "RUN03",
+            "RUN06",
+            "RET01"
+          ]
+        },
+        {
+          "id": "records",
+          "label": "Records",
+          "screenIds": [
+            "REP01",
+            "REP02",
+            "RET03"
+          ]
+        },
+        {
+          "id": "setup",
+          "label": "Employer setup",
+          "screenIds": [
+            "ORG02",
+            "ORG03",
+            "ORG04"
+          ]
+        },
+        {
+          "id": "account",
+          "label": "Account",
+          "screenIds": [
+            "ADM03",
+            "PUB06"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "karma",
+      "label": "Karma managed operations",
+      "roleIds": [
+        "karma_manager",
+        "karma_operator"
+      ],
+      "context": "authorized engagement and assigned case",
+      "groups": [
+        {
+          "id": "service",
+          "label": "Managed services",
+          "screenIds": [
+            "KAR01",
+            "KAR02"
+          ]
+        },
+        {
+          "id": "work",
+          "label": "Work",
+          "screenIds": [
+            "HOME02",
+            "HOME03",
+            "HOME04"
+          ]
+        },
+        {
+          "id": "prepare",
+          "label": "Prepare",
+          "screenIds": [
+            "RUN01",
+            "RUN03",
+            "RUN06",
+            "RET01"
+          ]
+        },
+        {
+          "id": "records",
+          "label": "Records",
+          "screenIds": [
+            "REP01",
+            "REP02",
+            "RET03"
+          ]
+        },
+        {
+          "id": "help",
+          "label": "Help",
+          "screenIds": [
+            "PUB06"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "label": "Review workspace",
+      "roleIds": [
+        "reviewer",
+        "client_approver"
+      ],
+      "context": "assigned immutable snapshot",
+      "groups": [
+        {
+          "id": "review",
+          "label": "Reviews",
+          "screenIds": [
+            "HOME04",
+            "RUN12",
+            "RUN14"
+          ]
+        },
+        {
+          "id": "history",
+          "label": "History",
+          "screenIds": [
+            "REP01",
+            "PUB06"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "label": "Auditor workspace",
+      "roleIds": [
+        "auditor"
+      ],
+      "context": "authorized company/client/site/period",
+      "groups": [
+        {
+          "id": "audit",
+          "label": "Evidence",
+          "screenIds": [
+            "REP01",
+            "REP02",
+            "RUN12",
+            "RUN14"
+          ]
+        },
+        {
+          "id": "help",
+          "label": "Help",
+          "screenIds": [
+            "PUB06"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "governance",
+      "label": "Compliance authoring",
+      "roleIds": [
+        "compliance_author",
+        "compliance_checker",
+        "release_publisher"
+      ],
+      "context": "authorized rule/template scope and environment",
+      "groups": [
+        {
+          "id": "author",
+          "label": "Author",
+          "screenIds": [
+            "GOV01",
+            "GOV02"
+          ]
+        },
+        {
+          "id": "govern",
+          "label": "Govern",
+          "screenIds": [
+            "GOV03",
+            "GOV04",
+            "GOV05"
+          ]
+        },
+        {
+          "id": "coverage",
+          "label": "Coverage",
+          "screenIds": [
+            "PUB03"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "administration",
+      "label": "Administration",
+      "roleIds": [
+        "cms_editor",
+        "pricing_editor",
+        "billing_admin",
+        "platform_admin",
+        "privacy_admin",
+        "support_operator"
+      ],
+      "context": "separately granted administration scope",
+      "groups": [
+        {
+          "id": "commercial",
+          "label": "Commercial",
+          "screenIds": [
+            "ADM01",
+            "ADM02",
+            "ADM03"
+          ]
+        },
+        {
+          "id": "platform",
+          "label": "Platform",
+          "screenIds": [
+            "ORG04",
+            "ADM04",
+            "ADM05",
+            "GOV05"
+          ]
+        },
+        {
+          "id": "help",
+          "label": "Help",
+          "screenIds": [
+            "PUB06"
+          ]
+        }
+      ]
+    }
+  ],
+  "runStepper": [
+    {
+      "step": 1,
+      "screenId": "RUN01",
+      "label": "Context"
+    },
+    {
+      "step": 2,
+      "screenId": "RUN02",
+      "label": "Applicability"
+    },
+    {
+      "step": 3,
+      "screenId": "RUN03",
+      "label": "Sources"
+    },
+    {
+      "step": 4,
+      "screenId": "RUN04",
+      "label": "Source review"
+    },
+    {
+      "step": 5,
+      "screenId": "RUN05",
+      "label": "Map fields"
+    },
+    {
+      "step": 6,
+      "screenId": "RUN07",
+      "label": "Facts and classification"
+    },
+    {
+      "step": 7,
+      "screenId": "RUN08",
+      "label": "Mandatory checks"
+    },
+    {
+      "step": 8,
+      "screenId": "RUN11",
+      "label": "Documents"
+    },
+    {
+      "step": 9,
+      "screenId": "RUN12",
+      "label": "Approval"
+    },
+    {
+      "step": 10,
+      "screenId": "RUN13",
+      "label": "Processing"
+    },
+    {
+      "step": 11,
+      "screenId": "RUN14",
+      "label": "Preview"
+    },
+    {
+      "step": 12,
+      "screenId": "RUN15",
+      "label": "Delivery"
+    }
+  ],
+  "contextualScreens": [
+    "PUB05",
+    "RUN02",
+    "RUN04",
+    "RUN05",
+    "RUN07",
+    "RUN08",
+    "RUN09",
+    "RUN10",
+    "RUN11",
+    "RUN12",
+    "RUN13",
+    "RUN14",
+    "RUN15",
+    "RET02"
+  ],
+  "controlContract": {
+    "id": "CONTROL_CONTRACT_V1",
+    "routeAndComponentBinding": "Resolve a real component before enabling destination. Proposed paths do not imply router wiring.",
+    "queryEnvelope": [
+      "context",
+      "authorized filters",
+      "sort",
+      "page or cursor",
+      "requested fields"
+    ],
+    "commandEnvelope": [
+      "context",
+      "resourceId",
+      "expectedVersion",
+      "idempotencyKey for consequential/retryable operations",
+      "payload with canonical field identifiers"
+    ],
+    "successEnvelope": [
+      "server operationId",
+      "current resource and version",
+      "status",
+      "artifacts/results where applicable",
+      "auditEventId for material action"
+    ],
+    "errorEnvelope": [
+      "stable code",
+      "safe message",
+      "field or record errors",
+      "retryable",
+      "operationId",
+      "currentVersion when conflict"
+    ],
+    "errorClasses": [
+      "validation",
+      "unauthenticated",
+      "forbidden",
+      "not found or deliberately indistinguishable unauthorized resource",
+      "stale version",
+      "unsupported scope",
+      "rate limit",
+      "temporary failure",
+      "unknown outcome"
+    ],
+    "requiredControlProperties": [
+      "intent",
+      "required capability",
+      "scope",
+      "symbolic operation contract",
+      "request/response schema",
+      "validation",
+      "loading/disabled condition",
+      "success",
+      "failure",
+      "retry/cancel",
+      "audit consequence"
+    ],
+    "universalBehaviors": [
+      "double-click guard plus server idempotency",
+      "preserve recoverable drafts",
+      "reload authoritative state after unknown outcome",
+      "explicit cancel/leave semantics",
+      "abort obsolete context requests",
+      "restore focus after dialogs",
+      "announce actionable validation errors"
+    ]
+  },
+  "progressContract": {
+    "numericPercentAllowedWhen": "The active stage has genuine completedUnits and totalUnits with a defined stable unit and server source.",
+    "formula": "100 * completedUnits / totalUnits; display rounded value with completed/total and stage label; terminal success remains server-authoritative.",
+    "unknownTotal": "indeterminate status with factual stage text and heartbeat; no fake countdown or timed percentage",
+    "denominatorChange": "disclose revised scope/count rather than silently pretending progress is monotonic",
+    "overallPercent": "omit unless server provides meaningful documented weighting across fixed work units",
+    "fields": [
+      "jobId",
+      "snapshotVersion",
+      "stage",
+      "status",
+      "completedUnits",
+      "totalUnits nullable",
+      "unit nullable",
+      "lastHeartbeat",
+      "attempt",
+      "perArtifactResults",
+      "retryable",
+      "cancellable"
+    ],
+    "terminal": [
+      "completed",
+      "failed",
+      "cancelled"
+    ],
+    "stopUpdatesOn": [
+      "terminal state",
+      "unmounted screen",
+      "obsolete context",
+      "permission revocation"
+    ],
+    "completedDoesNotMean": [
+      "approved",
+      "securely delivered",
+      "filed",
+      "legally qualified"
+    ]
+  },
+  "screens": [
+    {
+      "id": "PUB01",
+      "title": "Records home",
+      "proposedRoute": "/records",
+      "requirements": [
+        "R01",
+        "R02"
+      ],
+      "requiredCapabilities": [],
+      "goal": "Explain Records and let a visitor choose a supported operating model.",
+      "content": "Product story; company/group, consultant, contractor and managed-service entry cards; explicit supported-scope summary; sample-versus-live badge; help and coverage links.",
+      "actions": "Explore coverage → PUB03; compare plans → PUB02; sign in → PUB04; view an explicitly labelled synthetic demo.",
+      "gates": "Unreleased destinations must say Unavailable with a reason. No compliance guarantee or all-country support implied by country-pack availability.",
+      "screenSpecificStates": "Published content loading, missing approved copy, unavailable demo, offline.",
+      "prototypeHashes": [
+        "#landing"
+      ],
+      "reportedSourceComponents": [
+        "EntryApp.vue"
+      ],
+      "acceptanceScenario": "Each visible CTA has a destination or an explicit unavailable state; source entry navigation does not imply the proposed landing content exists.",
+      "routeStatus": "entry_path_reported_in_source_product_content_remains_proposed",
+      "implementationStatus": "reported_component_subset_unverified",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "public"
+    },
+    {
+      "id": "PUB02",
+      "title": "Pricing and plan comparison",
+      "proposedRoute": "/records/pricing",
+      "requirements": [
+        "R01",
+        "R02"
+      ],
+      "requiredCapabilities": [],
+      "goal": "Compare configurable commercial offerings against actual verified coverage.",
+      "content": "Plan cards and comparison; companies, locations, clients, users and usage; self-service, consultant and managed-service models; advisory option; currency, billing period, taxes, trial, billable-unit rules, cancellation and retained-data access.",
+      "actions": "Change plan/billing-period view; inspect usage definition; inspect coverage; select plan → authenticated checkout in ADM03.",
+      "gates": "Prices, discounts, terms and currencies come from approved configuration. Missing commercial decisions remain Not configured; no invented prices. Legal coverage is a separate decision from entitlement.",
+      "screenSpecificStates": "No published prices, expired price version, unavailable selected plan, tax estimate pending.",
+      "prototypeHashes": [
+        "#pricing"
+      ],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "Changing pricing cannot turn unsupported legal scope into supported; failed-job and corrected-output charging rules are visible before commitment.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "public"
+    },
+    {
+      "id": "PUB03",
+      "title": "Coverage matrix",
+      "proposedRoute": "/records/coverage",
+      "requirements": [
+        "R01",
+        "R03",
+        "R09"
+      ],
+      "requiredCapabilities": [],
+      "goal": "Let customers inspect country, jurisdiction, instrument, document and period support before use or purchase.",
+      "content": "Country/state or territory, instrument/Act, appropriate-government scope, establishment/activity, document, language and effective interval filters; evidence/reviewer summary; separate listed/researching/verified/implemented/tested/published/superseded/withdrawn/blocked badges.",
+      "actions": "Filter and inspect coverage details; choose a disclosed supported scope for onboarding; request clarification through help.",
+      "gates": "India inventory covers the required Central, 28-state and 8-Union-Territory catalogue as an inventory obligation, not an assertion of completed implementation. No neighboring jurisdiction or generic format substitution.",
+      "screenSpecificStates": "No match, listed but unverified, unsupported historical period, withdrawn format, evidence unavailable.",
+      "prototypeHashes": [],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "A listed format cannot be selected as statutory-ready unless the applicable published and tested version is qualified.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "public"
+    },
+    {
+      "id": "PUB04",
+      "title": "Sign in and account recovery",
+      "proposedRoute": "/records/sign-in",
+      "requirements": [
+        "R02",
+        "R04",
+        "R17"
+      ],
+      "requiredCapabilities": [],
+      "goal": "Authenticate and resume the intended authorized destination.",
+      "content": "Configured identity-provider entry; session/recovery messaging; terms/privacy links where relevant; return destination preserved without accepting scope from URL parameters.",
+      "actions": "Sign in; use configured recovery; sign out through authenticated account menu; resume a validated return route.",
+      "gates": "The documented source sign-in is explicitly unconfigured. Demo persona switching must be labelled review-only and never represent authentication. SSO/MFA options require actual implementation.",
+      "screenSpecificStates": "Identity unconfigured, invalid/expired session, MFA required, denied membership, safe return-route fallback.",
+      "prototypeHashes": [
+        "#login"
+      ],
+      "reportedSourceComponents": [
+        "EntryApp.vue"
+      ],
+      "acceptanceScenario": "An unauthenticated deep link cannot access a run; a forged client/site URL never grants access.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "reported_component_subset_unverified",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "public"
+    },
+    {
+      "id": "PUB05",
+      "title": "Workspace onboarding",
+      "proposedRoute": "/records/onboarding",
+      "requirements": [
+        "R01",
+        "R02",
+        "R03",
+        "R04"
+      ],
+      "requiredCapabilities": [
+        "workspace.create"
+      ],
+      "goal": "Create or join the correct operating relationship before data intake.",
+      "content": "Operating-model choice; customer/billing owner, employer, controller/data owner, operator and approver roles; group/entity/site basics; invitation or approved membership; entitlement and coverage summary.",
+      "actions": "Create authorized workspace; accept a valid invitation; save and resume onboarding; proceed to ORG01 and RUN01.",
+      "gates": "Billing ownership is not universal authority. Terms and requested permissions require the relevant approved flow. Do not activate unsupported scope merely to complete a wizard.",
+      "screenSpecificStates": "Duplicate organization candidate, incomplete required facts, expired invitation, pending membership, insufficient coverage.",
+      "prototypeHashes": [
+        "#onboarding"
+      ],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "A contractor client site is not silently created as the contractor employer; an invited reviewer receives only the intended scope.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "membership_or_onboarding_authority"
+    },
+    {
+      "id": "PUB06",
+      "title": "Help and product status",
+      "proposedRoute": "/records/help",
+      "requirements": [
+        "R02",
+        "R18"
+      ],
+      "requiredCapabilities": [],
+      "goal": "Provide a working escape route when a journey is blocked.",
+      "content": "Contextual guidance; verified support destinations; supported formats/limits; service status; demo limitations; accessible troubleshooting.",
+      "actions": "Open relevant guidance; copy a safe diagnostic reference; contact a configured support path with explicit user action.",
+      "gates": "No automatic disclosure of source payroll, identity data or credentials in diagnostics. Help is not a legal opinion.",
+      "screenSpecificStates": "Support unavailable, status data stale, connection lost.",
+      "prototypeHashes": [],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "An error screen offers a useful diagnostic ID and recovery route without exposing another client or sensitive payload.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "public"
+    },
+    {
+      "id": "HOME01",
+      "title": "MySpace Records",
+      "proposedRoute": "/myspace/records",
+      "requirements": [
+        "R04",
+        "R15"
+      ],
+      "requiredCapabilities": [
+        "workspace.read"
+      ],
+      "goal": "Bring personal assignments and authorized shared Records items into MySpace.",
+      "content": "Assigned reviews, recently used workspaces, saved views, records requiring action; personal versus shared ownership badges; active organization/client context.",
+      "actions": "Open authorized item; resume run; manage own saved view; enter workspace overview.",
+      "gates": "The existing handoff is fixed synthetic context. Server identity and membership must replace URL-only trust. MySpace visibility does not imply ownership or permission to share.",
+      "screenSpecificStates": "No assignments, no Records access, stale shortcut, deleted/inaccessible item, synthetic handoff.",
+      "prototypeHashes": [
+        "#home"
+      ],
+      "reportedSourceComponents": [
+        "EntryApp.vue"
+      ],
+      "acceptanceScenario": "Two users with different site scopes receive different server-filtered MySpace results; revoked access removes data from cached views.",
+      "routeStatus": "entry_path_reported_in_source_product_content_remains_proposed",
+      "implementationStatus": "reported_component_subset_unverified",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "HOME02",
+      "title": "Workspace overview",
+      "proposedRoute": "/records/workspace",
+      "requirements": [
+        "R03",
+        "R04",
+        "R15",
+        "R18"
+      ],
+      "requiredCapabilities": [
+        "workspace.read"
+      ],
+      "goal": "Answer what needs attention for the active authorized workspace.",
+      "content": "Scope breadcrumb; due obligations only where verified; runs by action-needed state; approvals; missing evidence; latest delivered outputs; coverage and subscription notices kept distinct.",
+      "actions": "New register run → RUN01; prepare a return → RET02; open task; filter company/site/period.",
+      "gates": "Counts use the current authorized population and state definition. No fixture-based operational metrics in live mode.",
+      "screenSpecificStates": "New workspace, no matching work, partial metric failure, stale refresh, restricted scope.",
+      "prototypeHashes": [
+        "#home"
+      ],
+      "reportedSourceComponents": [
+        "App.vue",
+        "EntryApp.vue"
+      ],
+      "acceptanceScenario": "Every summary count opens the same filtered population and the active context remains visible.",
+      "routeStatus": "entry_path_reported_in_source_product_content_remains_proposed",
+      "implementationStatus": "reported_component_subset_unverified",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "HOME03",
+      "title": "Work queue and history",
+      "proposedRoute": "/records/workspace/queue",
+      "requirements": [
+        "R04",
+        "R11",
+        "R18"
+      ],
+      "requiredCapabilities": [
+        "run.read"
+      ],
+      "goal": "Find, resume and recover work without mistaking draft, processing and delivered states.",
+      "content": "Runs/cases; assignee; entity/client/site/period; status; age; source completeness; warning/blocker counts; version; durable job reference.",
+      "actions": "Filter/sort/search; inspect run; resume allowed step; retry authorized recoverable operation; cancel a cancellable job.",
+      "gates": "Per-record authorization and idempotency apply to bulk actions. Selection explicitly says this page or all matching results.",
+      "screenSpecificStates": "Queued, blocked, processing, partial failure, cancellation requested, cancelled, completed, superseded.",
+      "prototypeHashes": [
+        "#queue"
+      ],
+      "reportedSourceComponents": [
+        "App.vue"
+      ],
+      "acceptanceScenario": "Retrying one failed render does not reprocess already successful artifacts or charge a second time.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "reported_component_subset_unverified",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "HOME04",
+      "title": "My approvals",
+      "proposedRoute": "/records/workspace/approvals",
+      "requirements": [
+        "R04",
+        "R12"
+      ],
+      "requiredCapabilities": [
+        "approval.read"
+      ],
+      "goal": "Give reviewers and client approvers a narrow, version-specific inbox.",
+      "content": "Assigned snapshot; preparer; due date if configured; change summary; blocking issues; requested decision; authority scope.",
+      "actions": "Open exact snapshot → RUN12; approve eligible set; reject with reason; return to preparer.",
+      "gates": "No self-approval where maker-checker applies. Client approval, internal QA acceptance and legal qualification remain separate records.",
+      "screenSpecificStates": "Unassigned, awaiting evidence, invalidated/superseded, already decided, permission revoked.",
+      "prototypeHashes": [],
+      "reportedSourceComponents": [
+        "FormTSourceOutputReview.vue"
+      ],
+      "acceptanceScenario": "An approval from an old browser tab is rejected after a material input or template change.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "reported_component_subset_unverified",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "ORG01",
+      "title": "Companies and group",
+      "proposedRoute": "/records/workspace/organizations",
+      "requirements": [
+        "R03",
+        "R04"
+      ],
+      "requiredCapabilities": [
+        "organization.read"
+      ],
+      "goal": "Manage legal entities and group relationships without merging their legal identities.",
+      "content": "Group → company → establishment/site tree; permissions by node; legal and billing identifiers kept distinct; historical memberships.",
+      "actions": "Inspect organization; create/edit with organization.write; choose active company; open sites; view scoped access.",
+      "gates": "A group filter may aggregate authorized work but cannot merge facts, approvals or statutory outputs across employers.",
+      "screenSpecificStates": "No entities, limited node visibility, duplicate candidate, changed group relationship.",
+      "prototypeHashes": [
+        "#context"
+      ],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "A group reviewer sees only authorized companies and every output retains its employer identity.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "ORG02",
+      "title": "Company profile and history",
+      "proposedRoute": "/records/workspace/organizations/:organizationId",
+      "requirements": [
+        "R03",
+        "R07"
+      ],
+      "requiredCapabilities": [
+        "organization.read"
+      ],
+      "goal": "Maintain effective-dated employer and activity facts.",
+      "content": "Legal name/identifiers; country; addresses; industry/activity; controller/operator responsibilities; effective dates; evidence and change history.",
+      "actions": "Edit authorized draft; attach supporting evidence; compare history; request review; view impacted runs.",
+      "gates": "Historical approved snapshots remain unchanged. Company edits do not automatically resolve legal applicability.",
+      "screenSpecificStates": "Unverified identity fact, conflicting evidence, future-dated change, version conflict.",
+      "prototypeHashes": [
+        "#context"
+      ],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "A backdated employer change creates a new fact version and identifies affected periods without overwriting approved outputs.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "ORG03",
+      "title": "Establishments and locations",
+      "proposedRoute": "/records/workspace/locations",
+      "requirements": [
+        "R03",
+        "R04",
+        "R09"
+      ],
+      "requiredCapabilities": [
+        "location.read"
+      ],
+      "goal": "Maintain site-level context, languages, activity and workforce facts.",
+      "content": "Company/establishment/client-site relationships; country/state/postal geography; address history; establishment type; workforce/activity evidence; allowed locations.",
+      "actions": "Add/edit site with location.write; inspect evidence; choose site and period; open applicability decisions.",
+      "gates": "PIN/postal code and industry are inputs, not universal legal classifiers. Geography combinations are validated.",
+      "screenSpecificStates": "Invalid geography, missing workforce evidence, inactive site, transfer/history boundary.",
+      "prototypeHashes": [
+        "#context"
+      ],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "Two sites under one employer may show different Act-specific government and language requirements.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "ORG04",
+      "title": "People and access",
+      "proposedRoute": "/records/workspace/access",
+      "requirements": [
+        "R04",
+        "R17"
+      ],
+      "requiredCapabilities": [
+        "access.manage"
+      ],
+      "goal": "Assign bounded permissions and review operational relationships.",
+      "content": "Users/invitations; role bundles; granular capabilities; client/company/site scope; expiry; reviewer separation; support access reason and audit.",
+      "actions": "Invite or change access after authorized confirmation; revoke scope; inspect effective permissions and audit history.",
+      "gates": "Server authorization is mandatory; hiding menus is insufficient. Commercial/admin roles do not imply source access, approval or rule publication.",
+      "screenSpecificStates": "Pending/expired invite, last required owner, conflicting approval roles, revoked membership.",
+      "prototypeHashes": [],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "Negative API and deep-link tests deny access after scope revocation even when a menu is cached.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "RUN01",
+      "title": "Run details and scope",
+      "proposedRoute": "/records/workspace/runs/:runId/context",
+      "requirements": [
+        "R03",
+        "R04",
+        "R07",
+        "R09"
+      ],
+      "requiredCapabilities": [
+        "run.read"
+      ],
+      "goal": "Create an unmistakable legal entity, site and reporting-period scope.",
+      "content": "Run type register/return/client/hybrid; country, company, establishment/site, period, worker population and language; source versus legal qualification status.",
+      "actions": "Create/edit with run.write; save draft; change scope with impact preview; continue to applicability.",
+      "gates": "Changing entity/client clears incompatible selection and asks about unsaved work. Historical periods must use their own facts and rules.",
+      "screenSpecificStates": "Incomplete scope, unsupported combination, stale run, cross-period source conflict.",
+      "prototypeHashes": [
+        "#context"
+      ],
+      "reportedSourceComponents": [
+        "App.vue"
+      ],
+      "acceptanceScenario": "Changing September to another month does not keep a September fixture or previous approval under the new label.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "reported_component_subset_unverified",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "RUN02",
+      "title": "Applicability by Act",
+      "proposedRoute": "/records/workspace/runs/:runId/applicability",
+      "requirements": [
+        "R01",
+        "R03",
+        "R08",
+        "R09"
+      ],
+      "requiredCapabilities": [
+        "run.read",
+        "applicability.read"
+      ],
+      "goal": "Resolve each relevant instrument against jurisdiction, government, facts and period before final output selection.",
+      "content": "One decision per Act/instrument and jurisdiction/period segment; appropriate government questions; thresholds/exemptions evidence; applicable/not applicable with evidence/insufficient evidence/unsupported; effective rule and legal source.",
+      "actions": "Answer evidence questions with applicability.write; inspect decision trace; escalate unknown classification; re-evaluate after approved facts change.",
+      "gates": "No one global government toggle. AI, postal code, purchased pack and company policy cannot independently establish applicability. Unsupported decisions block statutory-ready final generation.",
+      "screenSpecificStates": "Unresolved government, crossing effective intervals, unknown threshold population, withdrawn rule, conflicting evidence.",
+      "prototypeHashes": [
+        "#context"
+      ],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "A site can have different appropriate governments per Act; one unsupported instrument blocks only the affected output set, with scope disclosed.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "RUN03",
+      "title": "Upload or connect source",
+      "proposedRoute": "/records/workspace/runs/:runId/sources",
+      "requirements": [
+        "R05",
+        "R07"
+      ],
+      "requiredCapabilities": [
+        "source.read"
+      ],
+      "goal": "Collect originals or use an approved template/API without losing evidence.",
+      "content": "Three entry choices: upload existing files, download/fill scoped starter template, authorized API import; supported CSV/XLSX/XLS/DOCX/HTML/PDF/image/handwriting capability matrix; limits; file list; checksums; expected period/population.",
+      "actions": "Upload with source.write; remove eligible draft input; choose starter version; configure authorized import; resume interrupted upload.",
+      "gates": "Actual parser limitations remain visible. No macro/script execution. API connection or permissions are separate from read-only template use.",
+      "screenSpecificStates": "Unsupported format, encrypted file, size/page limit, suspicious upload, duplicate, incomplete upload, unsupported OCR.",
+      "prototypeHashes": [
+        "#upload"
+      ],
+      "reportedSourceComponents": [
+        "App.vue",
+        "GuidedIntake.vue",
+        "PackInputs.vue"
+      ],
+      "acceptanceScenario": "An accepted upload is not marked parsed; mixed supported/unsupported files show individual outcomes and retained originals.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "reported_component_subset_unverified",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "RUN04",
+      "title": "Source discovery and evidence",
+      "proposedRoute": "/records/workspace/runs/:runId/source-review",
+      "requirements": [
+        "R05",
+        "R07",
+        "R11"
+      ],
+      "requiredCapabilities": [
+        "source.read"
+      ],
+      "goal": "Confirm physical boundaries and extraction quality before trusting canonical data.",
+      "content": "File/sheet/table/page tree; chosen ranges; repeated headers; original preview; parsed totals; record reconciliation; OCR boxes and confidence; source row/column/page identifiers; quarantine state.",
+      "actions": "Confirm ranges with source.review; correct extraction; exclude with reason; drill to source witness; retry failed parse only.",
+      "gates": "Low-confidence material values need review. Quarantined retained evidence is not automatically trusted. Range changes invalidate dependent mappings/facts.",
+      "screenSpecificStates": "No table, multiple candidate tables, merged header, partial sheet parse, low-confidence digit, unreadable page, totals mismatch.",
+      "prototypeHashes": [
+        "#discovery"
+      ],
+      "reportedSourceComponents": [
+        "GuidedIntake.vue",
+        "SourceEvidenceReview.vue",
+        "FormTCompleteSource.vue"
+      ],
+      "acceptanceScenario": "Expected and parsed file/table/record counts reconcile, and a source-cell drilldown returns the exact retained evidence.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "reported_component_subset_unverified",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "RUN05",
+      "title": "Map fields and review overrides",
+      "proposedRoute": "/records/workspace/runs/:runId/mapping",
+      "requirements": [
+        "R06",
+        "R07",
+        "R08"
+      ],
+      "requiredCapabilities": [
+        "mapping.read"
+      ],
+      "goal": "Apply approved client conventions first and make every manual or AI-assisted mapping reviewable.",
+      "content": "Columns with source examples, canonical target, transform/unit, suggested origin, confidence, scope and status; precedence approved template → prior scoped mapping → approved synonym → AI proposal → manual resolution; explicit unmapped/excluded lists.",
+      "actions": "Accept or reject suggestion; manually select field/transform; override with reason; exclude with reason; compare layout change; save scoped mapping draft with mapping.write.",
+      "gates": "AI cannot silently commit mapping or infer legal allowance treatment. Manual overrides preserve author, prior value, reason and approval where required. Zero, empty, absent and not applicable stay distinct.",
+      "screenSpecificStates": "Ambiguous synonym, duplicate target, unknown field, changed input layout, conflicting override, unsupported transform, unsaved draft.",
+      "prototypeHashes": [
+        "#mapping"
+      ],
+      "reportedSourceComponents": [
+        "MappingColumnReview.vue",
+        "MappingSynonymControls.vue",
+        "MappingTemplateControls.vue"
+      ],
+      "acceptanceScenario": "A manual override survives draft save, shows its provenance, triggers dependent revalidation, and never leaks into another client.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "reported_component_subset_unverified",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "RUN06",
+      "title": "Input templates and synonyms",
+      "proposedRoute": "/records/workspace/input-templates",
+      "requirements": [
+        "R06",
+        "R16"
+      ],
+      "requiredCapabilities": [
+        "mapping.read"
+      ],
+      "goal": "Maintain reusable, scoped and effective-dated mappings without cross-client learning by accident.",
+      "content": "Client/source family/site/period scope; named template versions; approved/pending synonyms; change diff; impacted uses; owner and reviewer; input-layout fingerprint.",
+      "actions": "Create/load template with mapping.write; propose synonym; approve within assigned authority; preview broader scope impact; supersede rather than mutate approved version.",
+      "gates": "Expanded reuse needs explicit approval. Labels are not legal classifications. Client-private definitions stay isolated unless separately authorized for shared publication.",
+      "screenSpecificStates": "No match, outdated template, concurrent edit, changed layout, forbidden broader scope, historical version.",
+      "prototypeHashes": [
+        "#mapping"
+      ],
+      "reportedSourceComponents": [
+        "MappingTemplateControls.vue",
+        "MappingSynonymControls.vue"
+      ],
+      "acceptanceScenario": "Loading a reused template against a changed workbook surfaces differences instead of silently accepting all mappings.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "reported_component_subset_unverified",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "RUN07",
+      "title": "Facts and component classification",
+      "proposedRoute": "/records/workspace/runs/:runId/facts",
+      "requirements": [
+        "R07",
+        "R08",
+        "R09"
+      ],
+      "requiredCapabilities": [
+        "fact.read"
+      ],
+      "goal": "Review canonical facts and legally relevant classification evidence.",
+      "content": "Worker/employment/site histories; attendance/leave/payments; remuneration component purpose and policy; per-computation inclusion/exclusion/unknown; source precedence; effective dates; calculation operands, formula/rate/rounding trace.",
+      "actions": "Inspect fact/source; propose correction with fact.write; resolve conflicting sources; attach policy evidence; request classification review.",
+      "gates": "No missing-to-zero coercion; no invented payment events. A generic allowance label cannot set all statutory treatments. Approved policy cannot override mandatory law.",
+      "screenSpecificStates": "Absent/empty/zero/not applicable/unavailable/withheld/not verified; contradictory source; unresolved policy classification.",
+      "prototypeHashes": [],
+      "reportedSourceComponents": [
+        "SourceEvidenceReview.vue",
+        "FormTSourceReadiness.vue"
+      ],
+      "acceptanceScenario": "An unknown allowance classification remains blocked for the affected calculation even when all arithmetic inputs are numeric.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "reported_component_subset_unverified",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "RUN08",
+      "title": "Mandatory checks and anomaly report",
+      "proposedRoute": "/records/workspace/runs/:runId/validation",
+      "requirements": [
+        "R09",
+        "R10",
+        "R11"
+      ],
+      "requiredCapabilities": [
+        "validation.read"
+      ],
+      "goal": "Expose non-optional readiness checks and actionable row-level failures.",
+      "content": "Statutory, technical, logical, arithmetic, data quality, privacy/security and workflow tabs; severity and blocker/warning distinction; affected outputs; expected/actual; source and calculation evidence; owner; version.",
+      "actions": "Run/re-run checks with validation.run; filter findings; correct source/mapping/facts through original step; request missing data; export scoped anomaly report; acknowledge only eligible warnings.",
+      "gates": "Mandatory checks remain available without advisory purchase. Non-waivable fact, calculation, privacy and legal-coverage blockers cannot be commercially overridden.",
+      "screenSpecificStates": "Not run, running, passed for disclosed scope, blocked, incomplete, stale after edit, check service failed.",
+      "prototypeHashes": [
+        "#readiness"
+      ],
+      "reportedSourceComponents": [
+        "App.vue",
+        "FormTSourceReadiness.vue",
+        "FormTCompleteSource.vue"
+      ],
+      "acceptanceScenario": "A missing attendance fact remains a blocker after warning acknowledgement; corrected evidence reruns affected checks.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "reported_component_subset_unverified",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "RUN09",
+      "title": "Missing information requests",
+      "proposedRoute": "/records/workspace/runs/:runId/requests",
+      "requirements": [
+        "R04",
+        "R11",
+        "R14"
+      ],
+      "requiredCapabilities": [
+        "collection.read"
+      ],
+      "goal": "Turn gaps into precise, permissioned and traceable collection work.",
+      "content": "Requested field/document; entity/site/period/population; reason and source gap; verified recipient; due date/time zone; prepared/authorized/sent/answered/validated/resolved lifecycle; secure-response scope.",
+      "actions": "Prepare request with collection.write; preview sensitive fields and recipients; authorize/send with collection.send; ingest response; validate; resolve; send only authorized reminders.",
+      "gates": "Preparing is not sending. Avoid duplicate requests and unnecessary employee disclosure. Response arrival is not validation or resolution.",
+      "screenSpecificStates": "No verified recipient, send failure, partial response, expired link, overdue, duplicate candidate, invalid response.",
+      "prototypeHashes": [
+        "#readiness"
+      ],
+      "reportedSourceComponents": [
+        "PackInputs.vue"
+      ],
+      "acceptanceScenario": "One missing-only request includes no unrelated source records, and a failed send stays visible without duplicate retries.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "reported_component_subset_unverified",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "RUN10",
+      "title": "Optional advisory",
+      "proposedRoute": "/records/workspace/runs/:runId/advisory",
+      "requirements": [
+        "R02",
+        "R10"
+      ],
+      "requiredCapabilities": [
+        "advisory.read"
+      ],
+      "goal": "Offer deeper scoped explanation or expert remediation while preserving core checks.",
+      "content": "Sourced advisory findings; scope and assumptions; expert-review status; remediation suggestions; optional service price/entitlement when configured; mandatory issue links.",
+      "actions": "Read available advisory; request an authorized review; inspect purchase terms through billing; adopt a proposed remediation only through the governed correction process.",
+      "gates": "No advisory purchase converts unsupported scope to qualified or bypasses a blocker. Do not imply legal certification or expert review that has not occurred.",
+      "screenSpecificStates": "Unpurchased, not offered for scope, queued expert review, evidence needed, available, superseded.",
+      "prototypeHashes": [
+        "#advisory"
+      ],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "A user without advisory can still see and resolve every mandatory calculation and missing-data blocker.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "RUN11",
+      "title": "Choose registers and formats",
+      "proposedRoute": "/records/workspace/runs/:runId/documents",
+      "requirements": [
+        "R01",
+        "R09",
+        "R13"
+      ],
+      "requiredCapabilities": [
+        "output.read"
+      ],
+      "goal": "Select a precise and disclosed output set.",
+      "content": "Available and blocked documents separated; instrument/jurisdiction/period; statutory/client/hybrid type; language; published template version; reason for required/optional/unsupported status; input completeness.",
+      "actions": "Select eligible outputs; inspect template and blockers; choose permitted language; preview client-format difference; continue to exact-set review.",
+      "gates": "Legal requirements determine language/format. Client edits cannot silently mutate statutory form. Mixed eligible/blocked selection is explicit, with no silent omission.",
+      "screenSpecificStates": "No qualified format, required translation unavailable, effective-date boundary, missing input, unavailable entitlement.",
+      "prototypeHashes": [
+        "#forms"
+      ],
+      "reportedSourceComponents": [
+        "PackInputs.vue"
+      ],
+      "acceptanceScenario": "A client-modified statutory layout becomes a clearly labelled client/hybrid variant and never retains a false statutory-ready label.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "reported_component_subset_unverified",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "RUN12",
+      "title": "Review and exact-version approval",
+      "proposedRoute": "/records/workspace/runs/:runId/approval",
+      "requirements": [
+        "R04",
+        "R12"
+      ],
+      "requiredCapabilities": [
+        "approval.read"
+      ],
+      "goal": "Obtain the required independent and client decisions on one immutable input-and-output snapshot.",
+      "content": "Fact/source/mapping/rule/template/language hashes or versions; final output selection; applicability; check evidence; unresolved eligible warnings; change diff; actor authority; comments and approval receipt.",
+      "actions": "Request review with approval.request; review/approve/reject using explicitly assigned capabilities; return for correction; inspect previous decisions.",
+      "gates": "Approval targets exact scope/version. Material edits invalidate or supersede decisions. Client approval does not authorize filing or establish legal sufficiency. Required maker and checker differ.",
+      "screenSpecificStates": "Awaiting preparer/reviewer/client, blocked, stale snapshot, rejected, approved, invalidated, superseded.",
+      "prototypeHashes": [
+        "#preview"
+      ],
+      "reportedSourceComponents": [
+        "FormTSyntheticPreview.vue",
+        "FormTSourceOutputReview.vue"
+      ],
+      "acceptanceScenario": "Changing source, rule, layout or output language after approval forces revalidation and a fresh relevant decision.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "reported_component_subset_unverified",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "RUN13",
+      "title": "Processing and recovery",
+      "proposedRoute": "/records/workspace/runs/:runId/processing",
+      "requirements": [
+        "R05",
+        "R09",
+        "R13",
+        "R14",
+        "R18"
+      ],
+      "requiredCapabilities": [
+        "job.read"
+      ],
+      "goal": "Show genuine server-confirmed work, partial outcomes and recoverable failure.",
+      "content": "Stage timeline extraction/mapping/computation/validation/rendering/package/delivery; job ID; completed/total with unit when measurable; heartbeat; per-artifact result; attempt and last failure; source and snapshot version.",
+      "actions": "Observe stream/poll updates; open a completed artifact; retry eligible failed stage with job.retry; request supported cancellation; leave and resume the same durable job.",
+      "gates": "Only show numeric percent when numerator and denominator are genuine and stable for the stated stage. Unknown totals use indeterminate status. Stage 100% is not workflow approval, delivery or filing.",
+      "screenSpecificStates": "Queued, starting, running determinate/indeterminate, waiting input, partial failure, retrying, cancellation requested, cancelled, failed, completed.",
+      "prototypeHashes": [
+        "#processing"
+      ],
+      "reportedSourceComponents": [
+        "App.vue",
+        "FormTSyntheticPreview.vue",
+        "FormTSourceOutputReview.vue"
+      ],
+      "acceptanceScenario": "At 37 of 50 rendered documents show 74% for rendering; an unknown parsing total shows no percentage. Polling stops on terminal or obsolete context.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "reported_component_subset_unverified",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "RUN14",
+      "title": "Exact preview and downloads",
+      "proposedRoute": "/records/workspace/runs/:runId/preview",
+      "requirements": [
+        "R12",
+        "R13",
+        "R14"
+      ],
+      "requiredCapabilities": [
+        "output.read"
+      ],
+      "goal": "Inspect the actual final artifact and obtain permitted formats from the same approved snapshot.",
+      "content": "Exact generated PDF viewer; page count; statutory/client/hybrid and draft/final badge; scope/version; PDF/Excel suitability; text/language checks; manifest; cell/source/calculation provenance.",
+      "actions": "Page/zoom/search PDF; compare source evidence; download PDF; download suitable Excel; select permitted artifacts for ZIP with output.download; return to correction with impact warning.",
+      "gates": "Compact table preview is not the printed artifact. Excel is not automatically an official-format substitute. Only coherent snapshot artifacts enter one package; filenames/manifest identify versions.",
+      "screenSpecificStates": "Generating, unavailable artifact, render failure, stale preview, withdrawn template, restricted download, partial package, checksum mismatch.",
+      "prototypeHashes": [
+        "#preview",
+        "#checkout"
+      ],
+      "reportedSourceComponents": [
+        "FormTSyntheticPreview.vue",
+        "FormTSourceOutputReview.vue"
+      ],
+      "acceptanceScenario": "The viewed PDF and downloaded PDF have the same artifact identity/checksum; Excel/ZIP agree on scope, totals and selected versions.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "reported_component_subset_unverified",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "RUN15",
+      "title": "Secure delivery and receipts",
+      "proposedRoute": "/records/workspace/runs/:runId/delivery",
+      "requirements": [
+        "R04",
+        "R14",
+        "R15"
+      ],
+      "requiredCapabilities": [
+        "delivery.read"
+      ],
+      "goal": "Share a verified exact artifact set with approved recipients and track outcome.",
+      "content": "Recipient identity/access verification; artifact/manifest version; secure-email/access-link option; expiry; revocation; audience masking; preview of message and disclosure; delivery/access audit.",
+      "actions": "Prepare delivery; approve/send with delivery.send; retry unchanged failed delivery idempotently; revoke eligible link with delivery.revoke; inspect receipt.",
+      "gates": "Export permission is not permission to email. Email uses approved secure access or encrypted-attachment policy; avoid uncontrolled public bearer links. Recipient or content expansion needs new approval. Delivery is not filing.",
+      "screenSpecificStates": "Prepared, awaiting authorization, recipient invalid, access denied, sending, provider accepted, failed, expired, revoked, accessed where verifiable.",
+      "prototypeHashes": [
+        "#checkout"
+      ],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "A failed delivery preserves exact recipients/artifacts and does not broaden access, duplicate billing or mark a return filed.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "RET01",
+      "title": "Returns overview",
+      "proposedRoute": "/records/workspace/returns",
+      "requirements": [
+        "R09",
+        "R13",
+        "R15"
+      ],
+      "requiredCapabilities": [
+        "return.read"
+      ],
+      "goal": "Keep return preparation directly accessible without requiring a register run.",
+      "content": "Authorized obligations by entity/site/Act/jurisdiction/period; qualified form; verified deadline/time zone and evidence; preparation/review/delivery/filing-evidence states.",
+      "actions": "New standalone return → RET02; inspect evidence; filter period/site; view configured reminders → RET03.",
+      "gates": "Returns may reuse approved facts when appropriate but must not require generating a register first. No guessed deadlines or automatic filed status.",
+      "screenSpecificStates": "No obligations known, unverified deadline, unsupported return, due, draft, ready, delivered, filing evidence awaiting verification.",
+      "prototypeHashes": [
+        "#returns",
+        "#directreturn"
+      ],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "A user can start a qualified return directly from the workspace without an existing register run.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "RET02",
+      "title": "Standalone return workbench",
+      "proposedRoute": "/records/workspace/returns/:returnId",
+      "requirements": [
+        "R05",
+        "R07",
+        "R09",
+        "R10",
+        "R12",
+        "R13",
+        "R14"
+      ],
+      "requiredCapabilities": [
+        "return.read"
+      ],
+      "goal": "Prepare, check, approve and export one return with its own scope and evidence.",
+      "content": "Return-specific fields, period and Act applicability; own sources or eligible reusable facts; mandatory checks; exact version and preview; approval and export controls.",
+      "actions": "Import sources or reusable facts with return.write; map/review through shared components; validate; request approval; generate and deliver eligible output.",
+      "gates": "Reused facts retain provenance/freshness checks. Return-specific mandatory inputs and formats remain independent. Filing requires a separate explicitly supported authorized flow.",
+      "screenSpecificStates": "Incomplete fields, stale reused facts, unsupported format, invalidated approval, generated/delivered with filing status separate.",
+      "prototypeHashes": [
+        "#directreturn"
+      ],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "A return requiring extra information remains blocked even when a related register is approved.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "RET03",
+      "title": "Obligations, reminders and filing evidence",
+      "proposedRoute": "/records/workspace/returns/reminders",
+      "requirements": [
+        "R09",
+        "R11",
+        "R14",
+        "R15"
+      ],
+      "requiredCapabilities": [
+        "obligation.read"
+      ],
+      "goal": "Track verified obligations and authorized reminders without overstating completion.",
+      "content": "Deadline source and rule version; legal period; time zone; reminder recipients and authorization; due/completed/unknown status; submission receipt or other accepted completion evidence; amendments.",
+      "actions": "Configure permitted reminder with obligation.manage; verify completion evidence; pause/supersede affected reminder after a verified change; inspect history.",
+      "gates": "Unknown deadlines show Needs verification. Download/email does not prove filing. Reminder sending follows granted recipient/content authorization.",
+      "screenSpecificStates": "Unverified due date, scheduled, overdue, paused pending amendment, completion evidence rejected, completed with evidence.",
+      "prototypeHashes": [
+        "#returns"
+      ],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "A deadline amendment updates affected reminders with an audit trail and never quietly rewrites past completion evidence.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "REP01",
+      "title": "Documents and evidence repository",
+      "proposedRoute": "/records/workspace/repository",
+      "requirements": [
+        "R04",
+        "R14",
+        "R15"
+      ],
+      "requiredCapabilities": [
+        "repository.read"
+      ],
+      "goal": "Retrieve authorized source, approved and superseded artifacts with complete context.",
+      "content": "Filters company/client/site/Act/jurisdiction/period/document/status/version/language; originals; fact snapshots; approvals; delivery evidence; retention/hold badges; precise selection count.",
+      "actions": "Inspect artifact; download permitted versions; select exact versions for ZIP; build inspection pack → REP02; save view with explicit private/shared ownership.",
+      "gates": "Default latest view must disclose hidden superseded versions and allow history. All-results selection is permission-filtered; retention restrictions are visible.",
+      "screenSpecificStates": "Empty repository, no matches, retained but restricted, held, missing artifact, superseded output, expired permission.",
+      "prototypeHashes": [
+        "#repository"
+      ],
+      "reportedSourceComponents": [
+        "App.vue"
+      ],
+      "acceptanceScenario": "A saved group-wide view does not expose a site that the current user cannot access, and ZIP content exactly matches its manifest.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "reported_component_subset_unverified",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "REP02",
+      "title": "Inspection pack builder",
+      "proposedRoute": "/records/workspace/inspection-packs/:packId",
+      "requirements": [
+        "R04",
+        "R12",
+        "R14",
+        "R15"
+      ],
+      "requiredCapabilities": [
+        "inspection.read"
+      ],
+      "goal": "Assemble a reviewable scoped evidence package with visible gaps.",
+      "content": "Company/site/Act/period audience; exact document versions; sources/approvals permitted for audience; missing documents; unresolved exceptions; manifest and readiness statement; confidentiality/masking.",
+      "actions": "Create draft with inspection.write; select versions; preview included/excluded items and gaps; generate pack; download/share through granted delivery flow.",
+      "gates": "A pack is not called complete or inspection-ready when required evidence is absent. A masked convenience view cannot masquerade as the unaltered statutory output.",
+      "screenSpecificStates": "Incomplete scope, mixed-period versions, unavailable source, prohibited audience, unresolved exception, ready for disclosed scope.",
+      "prototypeHashes": [
+        "#repository"
+      ],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "The manifest discloses one deliberately missing document and the pack cannot silently display Complete.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "CON01",
+      "title": "Consultant client portfolio",
+      "proposedRoute": "/records/workspace/clients",
+      "requirements": [
+        "R04",
+        "R06",
+        "R15"
+      ],
+      "requiredCapabilities": [
+        "client.read"
+      ],
+      "goal": "Manage several authorized clients with unmistakable boundaries.",
+      "content": "Client cards/table; engagement scope; assigned entities/sites; pending evidence/reviews; client-specific mappings; active-client banner; delegated authority and expiry.",
+      "actions": "Select client; resume its run; inspect engagement; create a client engagement with client.manage; clear/resolve unsaved work before switching.",
+      "gates": "Switch resets incompatible selections, drafts, filters, cached source previews and in-flight subscriptions. A portfolio total is aggregated only over authorized clients.",
+      "screenSpecificStates": "No clients, invitation pending, engagement expired, access revoked, unsaved change on switch.",
+      "prototypeHashes": [
+        "#clients"
+      ],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "Switch A → B cannot show A source rows, search results, template suggestions, downloads or late job updates under B.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "CON02",
+      "title": "Client engagement and handoffs",
+      "proposedRoute": "/records/workspace/clients/:clientId",
+      "requirements": [
+        "R04",
+        "R11",
+        "R12",
+        "R14"
+      ],
+      "requiredCapabilities": [
+        "client.read"
+      ],
+      "goal": "Define who prepares, reviews, approves and receives this client’s work.",
+      "content": "Client and billing relationship; approved sites/periods; preparer/reviewer/client approver; source collection authorizations; templates; service agreement scope; handoff timeline.",
+      "actions": "Manage delegated assignments with client.manage; open client workspace; prepare evidence request; request client approval; inspect delivery.",
+      "gates": "An engagement never grants permissions beyond explicit delegated scope. Client decisions target exact versions.",
+      "screenSpecificStates": "Unassigned approver, missing delegation, expired engagement, handoff blocked, access narrowed.",
+      "prototypeHashes": [
+        "#clients"
+      ],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "A consultant can prepare a client run yet cannot approve as the client or change another engagement’s permissions.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "CTR01",
+      "title": "Contractor employers and client sites",
+      "proposedRoute": "/records/workspace/contracts",
+      "requirements": [
+        "R03",
+        "R04",
+        "R09"
+      ],
+      "requiredCapabilities": [
+        "contract.read"
+      ],
+      "goal": "Model the contractor employer, contract and client site as separate relationships.",
+      "content": "Employer identity; principal/client organization; contract interval; site; work/activity; workforce assignment scope; per-Act appropriate government; recipient authority.",
+      "actions": "Create/edit authorized relationship with contract.write; choose site/period; inspect legal evidence; start site-scoped run.",
+      "gates": "The earlier prototype only exposes a contractor establishment choice. Dedicated contractor scope and masking remain proposed and unverified.",
+      "screenSpecificStates": "Overlapping contract, missing client-site facts, expired contract, unresolved employer identity or government.",
+      "prototypeHashes": [
+        "#context"
+      ],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "Two client sites under one contractor preserve separate assignment populations and Act-specific scope.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "CTR02",
+      "title": "Worker assignments and audience views",
+      "proposedRoute": "/records/workspace/contracts/:contractId/assignments",
+      "requirements": [
+        "R04",
+        "R07",
+        "R13",
+        "R14"
+      ],
+      "requiredCapabilities": [
+        "contract.read",
+        "assignment.read"
+      ],
+      "goal": "Prepare correct site populations and audience-specific views without falsifying statutory outputs.",
+      "content": "Worker/employer/site relationship and effective dates; transfers and concurrent assignments; authorized audience; masking policy; exact statutory versus redacted convenience-preview labels.",
+      "actions": "Review assignments; correct with assignment.write; preview audience view; compare redaction; approve authorized output/share scope.",
+      "gates": "No unnecessary cross-client worker disclosure. Required statutory content cannot be silently redacted in a document presented as exact statutory output.",
+      "screenSpecificStates": "Overlapping assignment, unknown employer, unmatched worker, forbidden audience, mandatory-field redaction conflict.",
+      "prototypeHashes": [],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "A client-site viewer cannot see another site’s workers; a redacted convenience export clearly differs from the statutory master.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "KAR01",
+      "title": "Karma service queue",
+      "proposedRoute": "/records/workspace/service",
+      "requirements": [
+        "R04",
+        "R11",
+        "R18"
+      ],
+      "requiredCapabilities": [
+        "service.read"
+      ],
+      "goal": "Coordinate authorized managed-service cases and workload.",
+      "content": "Assigned cases by client/site/period; service stage; owner; evidence readiness; internal/client handoffs; approved service targets; aging and escalations.",
+      "actions": "Open assigned case; assign/reassign with service.assign; filter workload; escalate blocked evidence; resume preparation.",
+      "gates": "Operator access is bounded to engagement and case. No invented service-level promise or production throughput metric.",
+      "screenSpecificStates": "Unassigned, source due, in preparation, internal review, client review, delivery blocked, closed.",
+      "prototypeHashes": [
+        "#service"
+      ],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "An operator sees only assigned authorized clients; a reassignment preserves audit and does not grant unrestricted support access.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "KAR02",
+      "title": "Managed-service case and escalation",
+      "proposedRoute": "/records/workspace/service/:caseId",
+      "requirements": [
+        "R04",
+        "R08",
+        "R11",
+        "R12",
+        "R14"
+      ],
+      "requiredCapabilities": [
+        "service.read"
+      ],
+      "goal": "Prepare a case, escalate uncertainty, obtain client approval and retain the service trail.",
+      "content": "Engagement authorization; task checklist; source and mapping readiness; unknown classifications; internal checker; client decision; delivery set; service history.",
+      "actions": "Prepare permitted run; assign escalation owner; request evidence; return for correction; request review; deliver only within granted authority; close with evidence.",
+      "gates": "Karma staff cannot invent missing facts, override mandatory blockers or act as client approver by default. Service billing does not confer rule publication rights.",
+      "screenSpecificStates": "Blocked evidence, policy/legal escalation, client response pending, rejected review, corrected/reapproved, delivery failure.",
+      "prototypeHashes": [
+        "#service"
+      ],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "An unresolved allowance treatment escalates and blocks affected output until evidenced resolution, even when a service deadline approaches.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "GOV01",
+      "title": "Simple register and layout builder",
+      "proposedRoute": "/records/workspace/builder",
+      "requirements": [
+        "R13",
+        "R16"
+      ],
+      "requiredCapabilities": [
+        "layout.read"
+      ],
+      "goal": "Let authorized designers compose versioned layouts with safe building blocks.",
+      "content": "Document type statutory/client/hybrid; page size/orientation; sections; canonical field palette; approved computed fields; widths/alignment; headers/footers; continuation/totals/signature slots; language/font configuration; version diff.",
+      "actions": "Create draft with layout.write; drag or keyboard-order fields; configure approved bindings; validate schema; preview synthetic representative pages; submit for review.",
+      "gates": "No arbitrary scripts or unapproved calculations. Legal headings cannot be changed by a cosmetic label edit. A draft statutory layout is never published merely because its preview looks correct.",
+      "screenSpecificStates": "Invalid binding, overflow, unavailable font, unsupported language, missing required heading, version conflict, unpublished draft.",
+      "prototypeHashes": [
+        "#admin"
+      ],
+      "reportedSourceComponents": [
+        "RegisterLayoutBuilder.vue",
+        "registerLayoutSchema.js"
+      ],
+      "acceptanceScenario": "A nontechnical author can build a client-format draft; a statutory modification remains draft pending sandbox and independent legal/template review.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "reported_component_subset_unverified",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "GOV02",
+      "title": "Legal sources and effective-dated rules",
+      "proposedRoute": "/records/workspace/governance/rules",
+      "requirements": [
+        "R01",
+        "R08",
+        "R09",
+        "R16"
+      ],
+      "requiredCapabilities": [
+        "rule.read"
+      ],
+      "goal": "Author sourced applicability and computation rules for explicit legal scope.",
+      "content": "Instrument and authoritative evidence; jurisdiction/government; establishment/activity; worker category; effective intervals and publication history; formula/rounding; policy interpretation; affected formats; owner.",
+      "actions": "Create/edit draft with rule.write; compare versions; attach evidence; inspect dependency and historical impact; submit to sandbox.",
+      "gates": "No AI-only publication or unsourced thresholds/rates. New execution capabilities require engineering review. Preserve bitemporal legal effective and knowledge/publication history.",
+      "screenSpecificStates": "Conflicting source, missing authority, overlapping interval, unsupported computation, withdrawn source.",
+      "prototypeHashes": [
+        "#admin"
+      ],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "A retrospective amendment records both its effective date and later discovery/publication date, with impacted historical runs visible.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "GOV03",
+      "title": "Sandbox and regression evidence",
+      "proposedRoute": "/records/workspace/governance/sandbox",
+      "requirements": [
+        "R09",
+        "R13",
+        "R16"
+      ],
+      "requiredCapabilities": [
+        "sandbox.read"
+      ],
+      "goal": "Prove rule/layout behavior against reviewable positive, negative and boundary cases.",
+      "content": "Synthetic test datasets; expected results; arithmetic trace; page/language snapshots; old/new diff; edge-period cases; permission tests; reproducible run identifier and results.",
+      "actions": "Run approved tests with sandbox.run; inspect failures; attach results to change; reproduce a run; send to checker when required evidence is complete.",
+      "gates": "A green structural schema check does not prove legal correctness. Fixtures never become live customer inputs by default.",
+      "screenSpecificStates": "Tests not run, infrastructure failed, assertion failed, missing required case, passed for stated scope, stale results.",
+      "prototypeHashes": [
+        "#admin"
+      ],
+      "reportedSourceComponents": [
+        "RegisterLayoutBuilder.vue",
+        "registerLayoutSchema.js"
+      ],
+      "acceptanceScenario": "A changed formula makes previously attached test evidence stale and cannot reuse an old green badge.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "reported_component_subset_unverified",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "GOV04",
+      "title": "Review, publication and rollback",
+      "proposedRoute": "/records/workspace/governance/releases",
+      "requirements": [
+        "R01",
+        "R12",
+        "R16"
+      ],
+      "requiredCapabilities": [
+        "release.read"
+      ],
+      "goal": "Control independent approval and effective-dated release of legal/configuration changes.",
+      "content": "Maker/checker identities; source/test evidence; version diff; effective time; impacted tenants/periods; scheduled release; supersession/withdrawal; rollback preview and audit.",
+      "actions": "Check with release.check; reject; schedule/publish with release.publish under separation rules; withdraw/supersede; preview and execute authorized safe rollback.",
+      "gates": "Maker cannot be own checker where enforced. Rollback creates auditable release history and never rewrites approved historical outputs. CMS/pricing role grants do not permit legal publication.",
+      "screenSpecificStates": "Awaiting checker, self-review denied, incomplete evidence, scheduled, published, deployment failed, superseded, withdrawn.",
+      "prototypeHashes": [
+        "#admin"
+      ],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "A legal rule author with no publication authority is denied by the server even if calling a publish operation directly.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "GOV05",
+      "title": "Screen and workflow configuration",
+      "proposedRoute": "/records/workspace/governance/configuration",
+      "requirements": [
+        "R04",
+        "R16"
+      ],
+      "requiredCapabilities": [
+        "configuration.read"
+      ],
+      "goal": "Configure safe screens, fields, actions and workflow states with tested bindings.",
+      "content": "Versioned schemas; approved component/action registry; canonical field IDs; role-scoped visibility; required-field rules; conditional states; API contracts; preview and impact diff.",
+      "actions": "Edit draft with configuration.write; validate bindings; preview each role/device; test denied actions; submit independent review; publish through governed releases.",
+      "gates": "No unrestricted scripts, arbitrary endpoints or client-only authorization. Hiding a mandatory check or changing a label cannot change canonical/legal meaning.",
+      "screenSpecificStates": "Unknown action, incompatible API version, unsafe binding, hidden required field, circular condition, version conflict.",
+      "prototypeHashes": [
+        "#admin"
+      ],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "A schema that hides a mandatory blocker or references an unapproved action fails validation before publication.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "ADM01",
+      "title": "CMS and product labels",
+      "proposedRoute": "/records/workspace/admin/content",
+      "requirements": [
+        "R02",
+        "R16"
+      ],
+      "requiredCapabilities": [
+        "content.read"
+      ],
+      "goal": "Maintain approved public copy and comprehensible labels separately from law.",
+      "content": "Pages/sections; locale; draft/published versions; links; product-facing labels; canonical ID mapping; accessibility preview; approval history.",
+      "actions": "Edit draft with content.write; preview landing/tablet/mobile; validate destinations; request content approval; publish authorized copy.",
+      "gates": "Legal headings and statutory translations are governed templates, not casual CMS labels. Content editor cannot alter rule execution or entitlements.",
+      "screenSpecificStates": "Broken destination, missing translation, unpublished copy, approval required, stale revision.",
+      "prototypeHashes": [],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "Renaming a customer-facing label leaves canonical keys, statutory PDF headings and legal rule semantics unchanged.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "ADM02",
+      "title": "Pricing and entitlement configuration",
+      "proposedRoute": "/records/workspace/admin/pricing",
+      "requirements": [
+        "R01",
+        "R02",
+        "R16"
+      ],
+      "requiredCapabilities": [
+        "pricing.read"
+      ],
+      "goal": "Configure offers and billing behavior with reviewable commercial impact.",
+      "content": "Plan/currency/tax/billing period; limits; company/location/client/user units; preview/failure/regeneration/download charging policy; advisory/managed-service items; effective dates; migration and cancellation policy.",
+      "actions": "Edit draft with pricing.write; simulate invoice and entitlement effects; review terms; approve and schedule authorized commercial release.",
+      "gates": "No legal coverage publication through pricing. No unrequested recurring charge or silent migration. Missing business decisions stay unresolved.",
+      "screenSpecificStates": "Invalid unit, overlapping price versions, grandfathering unresolved, missing tax/refund terms, provider mismatch.",
+      "prototypeHashes": [
+        "#pricing",
+        "#admin"
+      ],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "A pricing editor cannot publish an Act rule and a failed renewal preserves documents according to disclosed retention/access terms.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "ADM03",
+      "title": "Billing, checkout and invoices",
+      "proposedRoute": "/records/workspace/billing",
+      "requirements": [
+        "R02",
+        "R04"
+      ],
+      "requiredCapabilities": [
+        "billing.read"
+      ],
+      "goal": "Complete an authorized plan choice and show verified payment/entitlement outcomes.",
+      "content": "Current plan; usage definition/counters; pending charge, total/currency/taxes; one-time/recurring commitment; payment method type; terms; invoices; renewal/cancellation consequences.",
+      "actions": "Inspect invoices; change eligible plan; confirm purchase with billing.purchase; cancel under authorized terms; reconcile a pending payment.",
+      "gates": "Provider-confirmed success only; idempotency and reconciliation prevent duplicate charge. Payment success and entitlement activation are tracked separately. No demo success toast in live mode.",
+      "screenSpecificStates": "Quote expired, pending authorization, processing, declined, provider unknown, paid/entitlement pending, active, renewal failed, cancelled.",
+      "prototypeHashes": [
+        "#checkout"
+      ],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "Network loss after payment triggers lookup/reconciliation before retry and never assumes payment failed or charges again.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "ADM04",
+      "title": "Audit, privacy, retention and support access",
+      "proposedRoute": "/records/workspace/admin/security",
+      "requirements": [
+        "R04",
+        "R15",
+        "R17"
+      ],
+      "requiredCapabilities": [
+        "audit.read"
+      ],
+      "goal": "Review access and apply separately authorized security/privacy controls.",
+      "content": "Audit events; actor/scope/reason; source access; support sessions; retention/holds; rights cases; export/deletion scope; authentication/session configuration by dedicated privilege.",
+      "actions": "Inspect audit; request scoped support access; propose retention or rights action with privacy.manage; preview held-record exclusions; execute only permitted confirmed actions.",
+      "gates": "Platform admin is not automatic payroll access. Held records cannot be silently deleted. Irreversible/security-sensitive operations need their explicit confirmation flow and appropriate policy.",
+      "screenSpecificStates": "Insufficient privilege, legal hold, unsupported rights request, pending approval, session expired, audit service partial.",
+      "prototypeHashes": [],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "A support user cannot open a client file without explicit scoped access, and a retention action preserves held evidence.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    },
+    {
+      "id": "ADM05",
+      "title": "Processing operations",
+      "proposedRoute": "/records/workspace/admin/operations",
+      "requirements": [
+        "R04",
+        "R17",
+        "R18"
+      ],
+      "requiredCapabilities": [
+        "operations.read"
+      ],
+      "goal": "Observe durable processing and recover failures using bounded operational authority.",
+      "content": "Queue age, throughput, retries, per-stage failures, tenant fairness and resource use; redacted diagnostic references; configured objectives; capacity workload dimensions.",
+      "actions": "Inspect job metadata; retry/cancel only with operations.write and scope; inspect incident; compare actual metrics to configured objectives.",
+      "gates": "No raw payroll/identity in routine logs. Target 30,000–200,000 registers/month is a planning requirement, not achieved capacity. Operational privilege does not grant unrestricted data access.",
+      "screenSpecificStates": "Telemetry stale, service unavailable, repeated failure, tenant throttled, unknown denominator, recovery pending.",
+      "prototypeHashes": [],
+      "reportedSourceComponents": [],
+      "acceptanceScenario": "A stuck renderer is visible as failed/blocked rather than a successful UI shell; retry preserves job and artifact idempotency.",
+      "routeStatus": "proposed_product_destination",
+      "implementationStatus": "proposed_no_matching_component_established",
+      "productionEnabled": false,
+      "contractTemplate": "CONTROL_CONTRACT_V1",
+      "scopePolicy": "server_verified_tenant_membership_and_resource_scope"
+    }
+  ]
+}

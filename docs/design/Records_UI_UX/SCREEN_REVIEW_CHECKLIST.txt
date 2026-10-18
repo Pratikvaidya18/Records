@@ -1,0 +1,24 @@
+RECORDS FRONTEND REVIEW — ACCEPTANCE CHECKLIST
+These are required checks, not tests claimed to have passed.
+
+1 Landing: responsive family design, clear product scope, working sign-in/start/pricing links; no unsupported coverage or compliance claim.
+2 Context: group/entity/client/site/period selection, per-act appropriate-government assessment, location/PIN ambiguity resolution, explicit effective dates.
+3 Dashboard: each metric drills into the matching scoped worklist; back navigation retains filters; empty state offers next useful action.
+4 Intake: our pack template, client file and API paths; many files/tabs; upload progress, malware/format/size/error states; duplicate and replacement confirmation.
+5 Discovery: source evidence, header choice, multi-table recognition, missing files, OCR review before committing uncertain values.
+6 Mapping: saved template then synonym then AI suggestions where configured; manual override always available; unknown and conflict states; no silent allowance classification.
+7 Templates: save new/version/replace confirmation, restore, drift comparison; no other-client mappings or values leak into suggestions.
+8 Readiness: applicable/possible/missing/unknown counts distinct; exact missing fields and bulk/manual collection options; no false 100% completeness.
+9 Advisory: mandatory data and arithmetic checks retained for all plans; optional deeper advisory priced transparently; anomalies trace to input evidence and qualified rule sources.
+10 Approval: mapping/data/version snapshot fixed; changed source invalidates approval; authorised acknowledgement cannot bypass hard blockers.
+11 Jobs: real completed/total counts by stage; partial failures, cancellation, retry and resumability; no fake timed progress.
+12 Preview: same artifact as download, exact approved layout, bilingual text and long names readable, totals reconciled, watermark unobtrusive, pages not clipped.
+13 Download: authorised PDF/optional Excel and selected ZIP; server-side access, expiry, revocation; redactions removed from underlying content.
+14 Repository: date/year/location/state/jurisdiction/act/output type/status/version filters; grouped download and precise metadata; safe empty/permission states.
+15 Returns: independent event inputs, calculation evidence, due date source/version, missing-data reminders; distinguish generated from filed with acknowledgement.
+16 Inspection pack: period and authority scope, evidence completeness, missing-document list, redaction, user-authorised sharing.
+17 Consultant/contractor/Karma: genuinely scoped client/site work queues; no cross-tenant count, search, export or notification leaks.
+18 Builder: nontechnical person creates a template from existing or blank, binds fields, previews test data, fixes an error, submits approval and publishes without code; controlled rollback works.
+19 Administration: versioned content/labels/menu/pricing/rule/template editing, preview and approval; invalid configurations rejected; required security cannot be disabled through CMS.
+20 Accessibility: keyboard-only, screen reader, touch, 200% zoom and narrow layout; contrast checks; focus retained after errors; reduced motion.
+21 Delivery: screenshots and video captured from the actual tested build, each persona shown, unresolved features explicitly recorded; no production-ready claim from a visual demo.
