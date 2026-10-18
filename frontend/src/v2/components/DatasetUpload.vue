@@ -5,6 +5,7 @@ import {ref, computed} from 'vue';
 import RLink from './RLink.vue';
 import ApiAlert from './ApiAlert.vue';
 import {api} from '../api.js';
+import {can} from '../nav.js';
 import {refreshDatasets, refreshLocations} from '../store.js';
 import {num} from '../constants.js';
 
@@ -57,7 +58,7 @@ async function upload() {
             <template v-else-if="file">{{ file.name }} · {{ (file.size / 1024).toFixed(0) }} KB</template>
             <template v-else>No file chosen.</template>
           </p>
-          <button type="submit" class="r-btn r-primary" :disabled="!file || uploading || tooBig || badType">{{ uploading ? 'Uploading…' : 'Upload and check' }}</button>
+          <button type="submit" class="r-btn r-primary" :disabled="!file || uploading || tooBig || badType || !can('source.write')">{{ uploading ? 'Uploading…' : 'Upload and check' }}</button>
         </form>
         <p v-if="notice" class="r-alert r-ok" role="status">{{ notice }}</p>
       </section>

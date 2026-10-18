@@ -4,7 +4,7 @@
 import {onMounted, watch, computed} from 'vue';
 import RLink from './RLink.vue';
 import {store, byNewest} from '../store.js';
-import {P} from '../nav.js';
+import {P, can} from '../nav.js';
 import {useUpcomingReturns, useMissingInfo} from '../insights.js';
 import {RETURN_STATUS, periodLabel} from '../constants.js';
 
@@ -51,7 +51,7 @@ const jobs = computed(() => byNewest(store.bundles).filter(b => b.status === 'qu
         </li>
         <li class="r-rail-flag" data-test="rail-missing-validation">
           <i aria-hidden="true" :class="{ok: v && !v.blocking}"></i>
-          <div v-if="!v" class="r-small">No validation run in this session<p class="r-xs r-m0"><RLink to="/records/workspace/runs/new/validation">Run validation</RLink></p></div>
+          <div v-if="!v" class="r-small">No validation run in this session<p v-if="can('validation.run')" class="r-xs r-m0"><RLink to="/records/workspace/runs/new/validation">Run validation</RLink></p></div>
           <div v-else class="r-small">{{ v.blocking ? v.blocking + ' blocking findings' : 'No blocking findings' }} in the latest validation<p class="r-xs r-muted r-m0">{{ v.periods.map(periodLabel).join(', ') }} · {{ v.findings }} findings · {{ v.unchecked }} not checked</p>
             <p class="r-xs r-m0"><RLink to="/records/workspace/runs/new/validation">Review the gaps →</RLink></p></div>
         </li>

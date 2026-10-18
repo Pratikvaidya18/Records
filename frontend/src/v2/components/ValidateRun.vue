@@ -8,6 +8,7 @@ import ApiAlert from './ApiAlert.vue';
 import ProvBadge from './ProvBadge.vue';
 import RestructurePanel from './RestructurePanel.vue';
 import {api} from '../api.js';
+import {can} from '../nav.js';
 import {store, run, runDataset, runDatasetPeriods, setRunDataset, locationName, currentTier, hasTier} from '../store.js';
 import {TIERS, TIER_LABEL, TIER_SHORT, SEVERITIES, SEVERITY_LABEL, SEVERITY_CLASS, periodLabel, num, tierRank} from '../constants.js';
 
@@ -20,7 +21,7 @@ const sevFilter = ref('');
 const datasetModel = computed({get: () => run.datasetId, set: v => setRunDataset(v)});
 watch(() => run.datasetId, () => { report.value = null; });
 
-const canRun = computed(() => run.datasetId && run.periods.length && run.locationIds.length && !running.value);
+const canRun = computed(() => can('validation.run') && (run.datasetId && run.periods.length && run.locationIds.length && !running.value));
 const whyNot = computed(() => !run.datasetId ? 'Choose a dataset.' : !run.periods.length ? 'Choose at least one period.' : !run.locationIds.length ? 'Choose at least one location.' : '');
 
 async function go() {

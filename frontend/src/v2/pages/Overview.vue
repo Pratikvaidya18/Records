@@ -8,7 +8,7 @@ import ApiAlert from '../components/ApiAlert.vue';
 import {session} from '../api.js';
 import {store, refreshDatasets, refreshLocations, refreshBundles, currentTier, runningBundles, byNewest} from '../store.js';
 import {useUpcomingReturns, useMissingInfo} from '../insights.js';
-import {P, MENUS, access} from '../nav.js';
+import {P, MENUS, access, can} from '../nav.js';
 import {orgKindLabel, periodLabel, dateLabel, num, BUNDLE_STATUS, RETURN_STATUS, TIER_LABEL, PERSONA, sortPeriods} from '../constants.js';
 
 const loading = ref(true);
@@ -62,7 +62,7 @@ const periodText = b => b.request?.period_from ? (b.request.period_from === b.re
     <div class="r-page-head">
       <div><p class="r-eyebrow">{{ ws }} · {{ session.org?.name || 'Your organisation' }}</p><h1>Workspace overview</h1><p>What needs attention in this workspace. Every number opens the matching list.</p>
         <p class="r-small r-muted">{{ orgKindLabel(session.org?.kind) }} · <span class="r-badge r-accent">{{ TIER_LABEL[currentTier] }}</span><template v-if="runningBundles"> · <RLink :to="P.queue + '?status=running'">{{ runningBundles }} generating now</RLink></template></p></div>
-      <div class="r-row"><RLink :to="P.returns" class="r-btn">Prepare a return</RLink><RLink :to="P.run('context')" class="r-btn r-primary">New register run</RLink></div>
+      <div class="r-row"><RLink :to="P.returns" class="r-btn">Prepare a return</RLink><RLink v-if="can('output.create')" :to="P.run('context')" class="r-btn r-primary">New register run</RLink></div>
     </div>
     <ApiAlert v-for="(e, i) in errors" :key="i" :error="e" @dismiss="errors.splice(i, 1)" />
     <p v-if="loading" class="r-muted" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading your organisation…</p>

@@ -8,7 +8,7 @@ import ApiAlert from '../components/ApiAlert.vue';
 import {session} from '../api.js';
 import {store, run, runDataset, refreshDatasets, refreshLocations, refreshBundles, runningBundles, byNewest} from '../store.js';
 import {useUpcomingReturns, useMissingInfo} from '../insights.js';
-import {MENUS, access, P} from '../nav.js';
+import {MENUS, access, P, can} from '../nav.js';
 import {PERSONA, BUNDLE_STATUS, RETURN_STATUS, orgKindLabel, periodLabel, dateLabel, num} from '../constants.js';
 
 const loading = ref(true);
@@ -58,7 +58,7 @@ const empty = computed(() => !loading.value && !(store.datasets || []).length &&
         <h2 id="ms-resume">Resume</h2>
         <p v-if="empty" class="r-small">Nothing set up yet. <RLink :to="P.onboarding">Get started</RLink> with your locations and data, or load the synthetic demo company.</p>
         <p v-else class="r-small">{{ run.bundleId ? 'Bundle ' + run.bundleId : runDataset ? 'Run on ' + runDataset.name : 'No run in progress in this session' }}</p>
-        <div class="r-row"><RLink :to="resumeTo" class="r-btn r-primary">{{ run.bundleId ? 'Resume run' : 'New register run' }}</RLink><RLink :to="P.returns" class="r-btn">Prepare a return</RLink></div>
+        <div class="r-row"><RLink v-if="can('output.create')" :to="resumeTo" class="r-btn r-primary">{{ run.bundleId ? 'Resume run' : 'New register run' }}</RLink><RLink :to="P.returns" class="r-btn">Prepare a return</RLink></div>
       </section>
     </div>
 

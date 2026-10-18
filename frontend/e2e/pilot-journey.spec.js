@@ -42,8 +42,19 @@ async function shot(page, name) {
   await page.screenshot({ path: path.join(outDir, `${name}.png`), fullPage: false })
 }
 
+// The classic mapping workspace is part of the signed-in product; the
+// pilot uses the seeded synthetic demo administrator.
+async function signInDemo(page) {
+  await page.goto('/records/sign-in?next=/records/workspace/classic-mapping')
+  await page.getByLabel('Email', { exact: true }).fill('admin.demo@records.example')
+  await page.getByLabel('Password', { exact: true }).fill('demo-password-2026')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.waitForURL(u => u.pathname === '/records/workspace/classic-mapping')
+}
+
 async function newRun(page, client, file) {
-  await page.goto('/records/workspace')
+  if (new URL(page.url()).pathname !== '/records/workspace/classic-mapping') await signInDemo(page)
+  await page.goto('/records/workspace/classic-mapping')
   await expect(page.getByText('Local API connected')).toBeVisible()
   await page.getByRole('button', { name: '+ New run' }).click()
   await page.getByLabel('Client workspace').fill(client)
@@ -77,7 +88,7 @@ test('PJ-01 happy path: upload, map with override, validate, generate, verify an
   const client = `pilot-${runTag}`
 
   await page.goto('/records')
-  await caption(page, 'Standalone Records landing page (development preview, not a production site)')
+  await caption(page, 'Records landing page (synthetic development build, not a production site)')
   await shot(page, '01-landing')
 
   await newRun(page, client, 'pilot-clra-2026-09.csv')
@@ -161,7 +172,7 @@ test('PJ-01 happy path: upload, map with override, validate, generate, verify an
   await shot(page, '09c-generated-pdf-totals')
 
   // Return and reopen the run from history: the output version is restored from the API.
-  await page.goto('/records/workspace')
+  await page.goto('/records/workspace/classic-mapping')
   // Known gap PG-06: queue/history have no client switcher; the client is set via the run form.
   await page.getByRole('button', { name: '+ New run' }).click()
   await page.getByLabel('Client workspace').fill(client)

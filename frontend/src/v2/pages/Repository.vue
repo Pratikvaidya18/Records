@@ -1,4 +1,5 @@
 <script setup>
+import {can} from '../nav.js';
 // Repository: every bundle this organisation generated and the registers in
 // it (GET /bundles, then GET /bundles/:id for items), with filters, PDF links
 // and ZIP download; plus the Format library tab.
@@ -79,7 +80,7 @@ async function download(b) {
   <div>
     <div class="r-page-head">
       <div><p class="r-eyebrow">Records</p><h1>Documents and evidence repository</h1><p>Every bundle generated for this organisation and the registers inside it, plus the format library the engine fills from.</p></div>
-      <RLink to="/records/workspace/runs/new/context" class="r-btn r-primary">New register run</RLink>
+      <RLink v-if="can('output.create')" to="/records/workspace/runs/new/context" class="r-btn r-primary">New register run</RLink>
     </div>
 
     <div class="r-tabs" role="tablist" aria-label="Repository views">
@@ -106,7 +107,7 @@ async function download(b) {
       <section class="r-card r-flush r-section" aria-labelledby="r-rb-h">
         <div class="r-card-head"><h2 id="r-rb-h">Bundles</h2><span class="r-small r-muted" data-test="repo-bundle-count">{{ shownBundles.length }} of {{ bundles.length }}</span></div>
         <p v-if="loading && store.bundles === null" class="r-empty" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading…</p>
-        <div v-else-if="!bundles.length" class="r-empty"><strong>No bundles yet</strong>Generated bundles appear here. <RLink to="/records/workspace/runs/new/context">Start a register run</RLink>.</div>
+        <div v-else-if="!bundles.length" class="r-empty"><strong>No bundles yet</strong>Generated bundles appear here.<template v-if="can('output.create')"> <RLink to="/records/workspace/runs/new/context">Start a register run</RLink>.</template></div>
         <div v-else class="r-table-wrap" tabindex="0" role="region" aria-label="Bundles list">
           <table class="r-table">
             <thead><tr><th scope="col">Bundle</th><th scope="col">Periods</th><th scope="col">Scope</th><th scope="col">Status</th><th scope="col" class="r-num">Done / total</th><th scope="col">Created</th><th scope="col"><span class="r-sr">Actions</span></th></tr></thead>
