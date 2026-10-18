@@ -145,7 +145,9 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 		if ext == ".xlsm" || ext == ".xltm" {
 			return uploadFail([]uploadError{{Sheet: "", Message: errMacro.Error()}})
 		}
-		book, err := readXLSX(data)
+		// Only the input sheets are parsed; others are listed so parseUpload
+		// can report them, but their contents are never expanded.
+		book, err := readXLSXSheets(data, func(n string) bool { _, ok := sheetByName(n); return ok })
 		if err != nil {
 			return uploadFail([]uploadError{{Message: err.Error()}})
 		}

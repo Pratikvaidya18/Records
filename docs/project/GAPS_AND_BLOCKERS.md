@@ -26,6 +26,7 @@ Status as of 18 October 2026, branch `claude/records-baseline-and-pilot`. The ga
 | PG-05 | Review and approval use a self-entered actor label. | Existing design (G28) | Wave C: trusted identity plus the protected handler's maker/checker rules. |
 | PG-06 | Queue and history have no client switcher. A consultant cannot reach another client's runs without starting a new run. | E2E PJ-01 | Add a client context switcher. Later, scope it to the user's authorised clients. |
 | PG-07 | The Chromium integration test only logs when `pdftotext` is missing. | Review #8 | Make it fail, or skip explicitly with a reason. |
+| PG-08 | v2 registration answers 409 `email_taken` for an existing email, which reveals that an account exists. A generic response would break the sign-in that registration performs, and doing it properly needs email verification, which we may not send without permission. Registration is also not rate-limited. | v2 review #10 / #2 | Add email verification, return the same response for new and existing emails, and rate-limit registration per IP. |
 
 ## Not started (scope beyond the first slice)
 

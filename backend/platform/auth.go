@@ -338,7 +338,11 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request, _ params, _
 	if len(email) > 254 || len(req.Password) > maxPasswordLen {
 		return errf(http.StatusUnauthorized, "invalid_credentials", "invalid email or password")
 	}
-	emailKey, ipKey := "email:"+email, "ip:"+clientIP(r)
+	// The per-account lock is keyed by email and client IP together, so a
+	// third party cannot keep someone else's account locked from elsewhere;
+	// the per-IP lock still bounds guessing across many accounts.
+	ip := clientIP(r)
+	emailKey, ipKey := "email:"+email+"|ip:"+ip, "ip:"+ip
 	if d := s.limiter.blockedFor(emailKey, ipKey); d > 0 {
 		w.Header().Set("Retry-After", strconv.Itoa(int(d.Seconds()+0.999)))
 		return errf(http.StatusTooManyRequests, "rate_limited", "too many failed sign-in attempts; try again later")

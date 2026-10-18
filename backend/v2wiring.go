@@ -40,14 +40,34 @@ func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), 
 	if err := os.MkdirAll(v2dir, 0o700); err != nil {
 		return nil, nil, err
 	}
+	testPayments, err := testModePayments(getenv)
+	if err != nil {
+		return nil, nil, err
+	}
 	srv, err := platform.NewServer(platform.Config{
 		DataDir:          v2dir,
 		Clock:            time.Now,
 		SecureCookies:    getenv("RECORDS_SECURE_COOKIES") == "true",
-		TestModePayments: true,
+		TestModePayments: testPayments,
 	}, lib, renderer, engine)
 	if err != nil {
 		return nil, nil, err
 	}
 	return srv.Handler(), srv.Close, nil
+}
+
+// testModePayments decides whether the TEST MODE checkout (which grants
+// entitlements without taking payment) is enabled. RECORDS_TEST_MODE_PAYMENTS
+// is "on" or "off"; when unset it is on only in the synthetic-only demo.
+func testModePayments(getenv func(string) string) (bool, error) {
+	switch v := getenv("RECORDS_TEST_MODE_PAYMENTS"); v {
+	case "on":
+		return true, nil
+	case "off":
+		return false, nil
+	case "":
+		return getenv("RECORDS_DEVELOPMENT_MODE") == "synthetic-only", nil
+	default:
+		return false, fmt.Errorf("RECORDS_TEST_MODE_PAYMENTS must be on or off, not %q", v)
+	}
 }

@@ -144,6 +144,10 @@ const (
 	xlsxMaxRows      = 50000
 	xlsxMaxCols      = 128
 	xlsxMaxCellBytes = 32 << 10
+	// xlsxMaxCells bounds the cells materialised across the whole workbook,
+	// counting the empty padding before a cell's column. Byte caps alone are
+	// not enough: one tiny far-right cell expands into a full-width row.
+	xlsxMaxCells = 2_000_000
 )
 
 type xcell struct {
@@ -160,7 +164,11 @@ type xlsxBook struct {
 
 var errMacro = errors.New("macro-enabled workbooks are not accepted")
 
-func readXLSX(data []byte) (*xlsxBook, error) {
+// readXLSX parses every sheet. readXLSXSheets parses only the sheets for which
+// want returns true; the others are listed in Order with no rows.
+func readXLSX(data []byte) (*xlsxBook, error) { return readXLSXSheets(data, nil) }
+
+func readXLSXSheets(data []byte, want func(name string) bool) (*xlsxBook, error) {
 	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
 	if err != nil {
 		return nil, fmt.Errorf("not a valid .xlsx (zip) file")
@@ -269,16 +277,38 @@ func readXLSX(data []byte) (*xlsxBook, error) {
 		}
 	}
 	book := &xlsxBook{Sheets: map[string][][]xcell{}}
+	// Every sheet name and part must be distinct; checked before any sheet is
+	// parsed so one part cannot be expanded once per listing.
+	seenName, seenTarget := map[string]bool{}, map[string]bool{}
 	for _, sh := range wb.Sheets {
 		target, ok := targets[sh.RID]
 		if !ok {
+			continue
+		}
+		if seenName[strings.ToLower(sh.Name)] {
+			return nil, fmt.Errorf("workbook lists sheet %q more than once", sh.Name)
+		}
+		if seenTarget[target] {
+			return nil, fmt.Errorf("workbook lists the same sheet part more than once")
+		}
+		seenName[strings.ToLower(sh.Name)], seenTarget[target] = true, true
+	}
+	cells := 0
+	for _, sh := range wb.Sheets {
+		target, ok := targets[sh.RID]
+		if !ok {
+			continue
+		}
+		if want != nil && !want(sh.Name) {
+			book.Order = append(book.Order, sh.Name)
+			book.Sheets[sh.Name] = nil
 			continue
 		}
 		b, err := read(target)
 		if err != nil {
 			return nil, err
 		}
-		rows, err := parseSheetXML(b, shared)
+		rows, err := parseSheetXML(b, shared, &cells)
 		if err != nil {
 			return nil, fmt.Errorf("sheet %s: %v", sh.Name, err)
 		}
@@ -318,7 +348,8 @@ func parseCellRef(ref string) (col, row int, ok bool) {
 }
 
 // parseSheetXML streams <row> elements so very large sheets fail fast.
-func parseSheetXML(b []byte, shared []string) ([][]xcell, error) {
+// cells is the workbook-wide count of materialised cells (see xlsxMaxCells).
+func parseSheetXML(b []byte, shared []string, cells *int) ([][]xcell, error) {
 	dec := xml.NewDecoder(bytes.NewReader(b))
 	var rows [][]xcell
 	rowIdx := -1
@@ -403,8 +434,11 @@ func parseSheetXML(b []byte, shared []string) ([][]xcell, error) {
 			if len(x.V) > xlsxMaxCellBytes || !utf8.ValidString(x.V) {
 				return nil, fmt.Errorf("cell %s: oversized or invalid text", c.R)
 			}
-			for len(rows[rowIdx]) <= col {
-				rows[rowIdx] = append(rows[rowIdx], xcell{})
+			if grow := col + 1 - len(rows[rowIdx]); grow > 0 {
+				if *cells += grow; *cells > xlsxMaxCells {
+					return nil, fmt.Errorf("workbook has more than %d cells", xlsxMaxCells)
+				}
+				rows[rowIdx] = append(rows[rowIdx], make([]xcell, grow)...)
 			}
 			rows[rowIdx][col] = x
 		}

@@ -60,3 +60,23 @@ func TestRootHandlerRoutesAPIAndServesSPA(t *testing.T) {
 		t.Fatal("missing asset must 404, not return the shell", c)
 	}
 }
+
+func TestTestModePaymentsFlag(t *testing.T) {
+	env := func(m map[string]string) func(string) string { return func(k string) string { return m[k] } }
+	for _, c := range []struct {
+		m    map[string]string
+		want bool
+		err  bool
+	}{
+		{map[string]string{}, false, false},
+		{map[string]string{"RECORDS_DEVELOPMENT_MODE": "synthetic-only"}, true, false},
+		{map[string]string{"RECORDS_DEVELOPMENT_MODE": "synthetic-only", "RECORDS_TEST_MODE_PAYMENTS": "off"}, false, false},
+		{map[string]string{"RECORDS_TEST_MODE_PAYMENTS": "on"}, true, false},
+		{map[string]string{"RECORDS_TEST_MODE_PAYMENTS": "yes"}, false, true},
+	} {
+		got, err := testModePayments(env(c.m))
+		if got != c.want || (err != nil) != c.err {
+			t.Fatalf("%v: got %v %v", c.m, got, err)
+		}
+	}
+}

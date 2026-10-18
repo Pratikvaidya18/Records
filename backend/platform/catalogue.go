@@ -85,6 +85,15 @@ func (s *Server) handleLibraryPreview(w http.ResponseWriter, r *http.Request, p 
 	if period != "" && !validPeriod(period) {
 		return errf(http.StatusBadRequest, "invalid_period", "period must be YYYY-MM")
 	}
+	// Previews render synchronously; a small semaphore stops them from
+	// starving the bundle workers of Chromium processes.
+	select {
+	case s.previewSem <- struct{}{}:
+		defer func() { <-s.previewSem }()
+	default:
+		w.Header().Set("Retry-After", "5")
+		return errf(http.StatusTooManyRequests, "preview_busy", "previews are busy; try again in a few seconds")
+	}
 	ctx, cancel := context.WithTimeout(r.Context(), 60*time.Second)
 	defer cancel()
 	res, err := safeRender(ctx, s.rend, workforce.RenderRequest{
@@ -383,3 +392,5 @@ func (s *Server) handleApplicability(w http.ResponseWriter, r *http.Request, _ p
 	writeJSON(w, http.StatusOK, map[string]any{"items": items})
 	return nil
 }
+
+const maxConcurrentPreviews = 2
