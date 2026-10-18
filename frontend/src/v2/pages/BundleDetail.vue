@@ -61,13 +61,14 @@ async function download() {
           <template v-if="bundle.request.act_codes?.length"> · {{ bundle.request.act_codes.map(actLabel).join(', ') }}</template>
         </p>
       </div>
-      <div class="r-dl-box">
+      <div v-if="bundle" class="r-dl-box">
         <button type="button" class="r-btn r-primary r-lg" :disabled="!canDownload || downloading" @click="download" aria-describedby="r-dl-why">{{ downloading ? 'Preparing download…' : 'Download ZIP' }}</button>
         <span id="r-dl-why" class="r-xs r-muted">{{ !bundle ? '' : canDownload ? 'PDF + XLSX per register, README and index.csv' : bundle.status === 'failed' ? 'Nothing to download: generation failed.' : 'Available when generation finishes.' }}</span>
       </div>
     </div>
     <ApiAlert :error="dlError" title="Download not available." @dismiss="dlError = null" />
-    <div v-if="error" class="r-alert r-err" role="alert"><span class="r-alert-icon" aria-hidden="true">!</span><div>{{ error.message }} <template v-if="!polling">Status updates have stopped.</template></div><button type="button" class="r-btn r-sm" @click="retry">Retry</button></div>
+    <div v-if="error && error.status === 404 && !bundle" class="r-alert r-err" role="alert"><span class="r-alert-icon" aria-hidden="true">!</span><div><strong>Bundle not found.</strong> It does not exist, or it belongs to another organisation. Bundles are only visible to the organisation that created them.</div><a class="r-btn r-sm" href="/app/bundles">Your bundles</a></div>
+    <div v-else-if="error" class="r-alert r-err" role="alert"><span class="r-alert-icon" aria-hidden="true">!</span><div>{{ error.message }} <template v-if="!polling">Status updates have stopped.</template></div><button type="button" class="r-btn r-sm" @click="retry">Retry</button></div>
 
     <section v-if="bundle" class="r-card" aria-labelledby="r-bs-h">
       <div class="r-spread">

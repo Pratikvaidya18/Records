@@ -1,0 +1,95 @@
+PASS [1] pdf present and hash matches :: Bengaluru HQ office/SE/2026-09/- Employee ID Card.pdf
+PASS [1] xlsx present and hash matches :: Bengaluru HQ office/SE/2026-09/- Employee ID Card.xlsx
+PASS [2] pdf present and hash matches :: Bengaluru HQ office/MB/2026-09/Form A - Muster Roll.pdf
+PASS [2] xlsx present and hash matches :: Bengaluru HQ office/MB/2026-09/Form A - Muster Roll.xlsx
+PASS [3] pdf present and hash matches :: Bengaluru HQ office/ER/2026-09/Form D - Register to be maintained by the employer.pdf
+PASS [3] xlsx present and hash matches :: Bengaluru HQ office/ER/2026-09/Form D - Register to be maintained by the employer.xlsx
+PASS [4] pdf present and hash matches :: Bengaluru HQ office/SE/2026-09/Form F - Register Of Leave with Wages.pdf
+PASS [4] xlsx present and hash matches :: Bengaluru HQ office/SE/2026-09/Form F - Register Of Leave with Wages.xlsx
+PASS [5] pdf present and hash matches :: Bengaluru HQ office/SE/2026-09/Form H - Leave with Wages Book.pdf
+PASS [5] xlsx present and hash matches :: Bengaluru HQ office/SE/2026-09/Form H - Leave with Wages Book.xlsx
+PASS [6] pdf present and hash matches :: Bengaluru HQ office/POW/2026-09/Form I - Register of Fines.pdf
+PASS [6] xlsx present and hash matches :: Bengaluru HQ office/POW/2026-09/Form I - Register of Fines.xlsx
+PASS [7] pdf present and hash matches :: Bengaluru HQ office/MW/2026-09/Form II - Register of deduction for absence from duty or for damage or loss caused to the.pdf
+PASS [7] xlsx present and hash matches :: Bengaluru HQ office/MW/2026-09/Form II - Register of deduction for absence from duty or for damage or loss caused to the.xlsx
+PASS [8] pdf present and hash matches :: Bengaluru HQ office/POW/2026-09/Form III - Register of Advances.pdf
+PASS [8] xlsx present and hash matches :: Bengaluru HQ office/POW/2026-09/Form III - Register of Advances.xlsx
+PASS [9] pdf present and hash matches :: Bengaluru HQ office/MW/2026-09/Form IV - Overtime Register for Workers.pdf
+PASS [9] xlsx present and hash matches :: Bengaluru HQ office/MW/2026-09/Form IV - Overtime Register for Workers.xlsx
+PASS [10] pdf present and hash matches :: Bengaluru HQ office/SE/2026-09/Form T - Muster-Roll-cum-Wages Register.pdf
+PASS [10] xlsx present and hash matches :: Bengaluru HQ office/SE/2026-09/Form T - Muster-Roll-cum-Wages Register.xlsx
+PASS [11] pdf present and hash matches :: Bengaluru HQ office/SE/2026-09/Form T - Muster-Roll-cum-Wages Register (2).pdf
+PASS [11] xlsx present and hash matches :: Bengaluru HQ office/SE/2026-09/Form T - Muster-Roll-cum-Wages Register (2).xlsx
+PASS [12] pdf present and hash matches :: Bengaluru HQ office/MW/2026-09/Form VI - Wage Slip.pdf
+PASS [12] xlsx present and hash matches :: Bengaluru HQ office/MW/2026-09/Form VI - Wage Slip.xlsx
+PASS no unlisted files in the ZIP
+PASS README says not legally certified
+PASS [1] PDF opens with 3 page(s) :: Title:           Employee ID Card
+PASS [1] all fonts embedded :: 3 fonts
+PASS [2] PDF opens with 1 page(s) :: Title:           Form A Muster Roll
+PASS [2] all fonts embedded :: 4 fonts
+PASS [3] PDF opens with 1 page(s) :: Title:           Form D Register to be maintained by the employer
+PASS [3] all fonts embedded :: 3 fonts
+PASS [4] PDF opens with 1 page(s) :: Title:           Form F Register Of Leave with Wages
+PASS [4] all fonts embedded :: 4 fonts
+PASS [5] PDF opens with 1 page(s) :: Title:           Form H Leave with Wages Book
+PASS [5] all fonts embedded :: 4 fonts
+PASS [6] PDF opens with 1 page(s) :: Title:           Form I Register of Fines
+PASS [6] all fonts embedded :: 3 fonts
+PASS [7] PDF opens with 1 page(s) :: Title:           Form II Register of deduction for absence from duty or for damage or loss caused to the
+PASS [7] all fonts embedded :: 3 fonts
+PASS [8] PDF opens with 1 page(s) :: Title:           Form III Register of Advances
+PASS [8] all fonts embedded :: 3 fonts
+PASS [9] PDF opens with 1 page(s) :: Title:           Form IV Overtime Register for Workers
+PASS [9] all fonts embedded :: 3 fonts
+PASS [10] PDF opens with 1 page(s) :: Title:           Form T Muster-Roll-cum-Wages Register
+PASS [10] all fonts embedded :: 4 fonts
+PASS [11] PDF opens with 1 page(s) :: Title:           Form T Muster-Roll-cum-Wages Register
+PASS [11] all fonts embedded :: 4 fonts
+PASS [12] PDF opens with 1 page(s) :: Title:           Form VI Wage Slip
+PASS [12] all fonts embedded :: 4 fonts
+PASS dataset has month records for loc_70eef0bb5578bf2487bc15ed 2026-09 :: 8 records
+PASS bundle contains a register of wages :: se-karnataka-form-t-part-ii-register-of-wages
+PASS KD001 code printed in PDF
+PASS KD001 gross 36000.00 in PDF
+PASS KD001 gross 36000.00 in XLSX
+PASS KD001 net paid 33160.00 in PDF
+PASS KD001 net paid 33160.00 in XLSX
+PASS KD002 code printed in PDF
+PASS KD002 gross 44000.00 in PDF
+PASS KD002 gross 44000.00 in XLSX
+PASS KD002 net paid 40800.00 in PDF
+PASS KD002 net paid 40800.00 in XLSX
+PASS KD003 code printed in PDF
+PASS KD003 gross 28000.00 in PDF
+PASS KD003 gross 28000.00 in XLSX
+PASS KD003 net paid 25760.00 in PDF
+PASS KD003 net paid 25760.00 in XLSX
+PASS KD004 code printed in PDF
+PASS KD004 gross 24000.00 in PDF
+PASS KD004 gross 24000.00 in XLSX
+PASS KD004 net paid 22200.00 in PDF
+PASS KD004 net paid 22200.00 in XLSX
+PASS KD005 code printed in PDF
+PASS KD005 gross 31500.00 in PDF
+PASS KD005 gross 31500.00 in XLSX
+PASS KD005 net paid 29680.00 in PDF
+PASS KD005 net paid 29680.00 in XLSX
+PASS KD006 code printed in PDF
+PASS KD006 gross 20300.00 in PDF
+PASS KD006 gross 20300.00 in XLSX
+PASS KD006 net paid 18639.00 in PDF
+PASS KD006 net paid 18639.00 in XLSX
+PASS KD007 code printed in PDF
+PASS KD007 gross 52000.00 in PDF
+PASS KD007 gross 52000.00 in XLSX
+PASS KD007 net paid 48800.00 in PDF
+PASS KD007 net paid 48800.00 in XLSX
+PASS KD008 code printed in PDF
+PASS KD008 gross 19000.00 in PDF
+PASS KD008 gross 19000.00 in XLSX
+PASS KD008 net paid 17417.00 in PDF
+PASS KD008 net paid 17417.00 in XLSX
+PASS total gross 254800.00 printed in PDF
+
+93/93 checks passed
