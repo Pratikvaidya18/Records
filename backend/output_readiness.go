@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"interim-registers/render"
 	"net/http"
 	"time"
@@ -69,9 +70,22 @@ func outputReadinessRoute(w http.ResponseWriter, b *Batch) {
 			return
 		}
 		r := outputReadiness{TemplateID: t.id, Label: t.label, Qualification: "Unqualified development draft; not statutory-ready", RecordBlockers: []Finding{}, ScopeRequired: required}
+		// Blocking data-check findings are already listed on the checks screen and
+		// are only counted here. Blockers that preparation adds itself (e.g. a
+		// multi-establishment Form XVII) appear nowhere else, so they are named.
+		dataFinding := map[string]bool{}
+		for _, f := range c.Findings {
+			if f.Blocking {
+				dataFinding[fmt.Sprint(f.Code, f.TableID, f.Row, f.Field)] = true
+			}
+		}
 		for _, f := range c.OutputBlockers {
-			if !scopeOnlyCodes[f.Code] {
+			switch {
+			case scopeOnlyCodes[f.Code]:
+			case dataFinding[fmt.Sprint(f.Code, f.TableID, f.Row, f.Field)]:
 				r.DataBlockers++
+			default:
+				r.RecordBlockers = append(r.RecordBlockers, f)
 			}
 		}
 		for _, blocker := range render.Validate(render.Request{TemplateID: t.id, ManifestHash: "readiness-preflight", GeneratedAt: now(), Scope: scope, Rows: rows}) {

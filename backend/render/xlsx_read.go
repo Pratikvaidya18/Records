@@ -54,6 +54,14 @@ type xCell struct {
 	Style   int // index into cellXfs; -1 for a cell openpyxl would create on access
 	Kind    string
 }
+// Bounds for the helper-generated workbook (Form XVII: 1000 rows -> 63 sheets
+// of 32 rows; summary: 101 rows; 25 columns).
+const (
+	maxSheetRows  = 2000
+	maxSheetCols  = 64
+	maxMergeCells = 4000
+)
+
 type xMerge struct{ MinRow, MinCol, MaxRow, MaxCol int }
 type xSheet struct {
 	Name           string
@@ -498,6 +506,21 @@ func parseSheet(name string, data []byte, shared []string) (*xSheet, error) {
 		// openpyxl materialises MergedCell objects for the whole range.
 		if r2 > s.MaxRow {
 			s.MaxRow = r2
+		}
+	}
+	// The helper's own sheets are small; anything larger is refused before any
+	// page planning or merge expansion can do unbounded work.
+	if s.MaxRow > maxSheetRows {
+		return nil, fmt.Errorf("XLSX_BOUNDS %s: %d rows exceeds %d", name, s.MaxRow, maxSheetRows)
+	}
+	for k := range s.Cells {
+		if k[1] > maxSheetCols {
+			return nil, fmt.Errorf("XLSX_BOUNDS %s: column %d exceeds %d", name, k[1], maxSheetCols)
+		}
+	}
+	for _, m := range s.Merges {
+		if m.MaxCol > maxSheetCols || (m.MaxRow-m.MinRow+1)*(m.MaxCol-m.MinCol+1) > maxMergeCells {
+			return nil, fmt.Errorf("XLSX_BOUNDS %s: merge exceeds bounds", name)
 		}
 	}
 	s.OddFooterRight = footerRight(ws.OddFooter)

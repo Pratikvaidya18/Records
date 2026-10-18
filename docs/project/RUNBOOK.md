@@ -16,10 +16,11 @@ RECORDS_DEVELOPMENT_MODE=synthetic-only \
 DATA_DIR="$(mktemp -d)" \
 RECORDS_PDF_ENGINE=chromium \
 RECORDS_CHROMIUM_PATH=/absolute/path/to/chrome \
+RECORDS_CHROMIUM_SHA256="$(sha256sum /absolute/path/to/chrome | cut -d' ' -f1)" \
 /path/to/records-api
 ```
 
-`RECORDS_PDF_ENGINE=chromium` selects the PDF engine that does not need PyMuPDF (D-007). If you leave it unset, the original PyMuPDF path is used and output generation fails while that dependency is absent. `RECORDS_CHROMIUM_SHA256` optionally pins the browser binary.
+`RECORDS_PDF_ENGINE=chromium` selects the PDF engine that does not need PyMuPDF (D-007). If you leave it unset, the original PyMuPDF path is used and output generation fails while that dependency is absent. `RECORDS_CHROMIUM_SHA256` is required and pins the browser binary (`sha256sum /absolute/path/to/chrome`).
 
 ## Start the frontend
 

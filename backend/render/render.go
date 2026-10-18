@@ -354,8 +354,6 @@ func Generate(ctx context.Context, r Request) (*Result, error) {
 		runtimeInfo["html_sha256"] = chromium.HTMLSHA256
 		runtimeInfo["html_grid_version"] = HTMLGridVersion
 		runtimeInfo["pdf_embedded_fonts"] = chromium.PDFFonts
-		engineInfo["chromium_path"] = engine.ChromiumPath
-		engineInfo["chromium_resolved_path"] = engine.Resolved
 		engineInfo["chromium_version"] = chromium.Version
 		engineInfo["chromium_sha256"] = engine.SHA256
 		engineInfo["chromium_sha256_pinned"] = engine.Pinned

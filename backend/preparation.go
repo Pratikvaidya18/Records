@@ -68,7 +68,7 @@ func preparationManifest(b *Batch, req preparationRequest, actor, provenance str
 			}
 		}
 	}
-	manifest := map[string]any{"batch_id": b.ID, "client_id": b.ClientID, "source_revision": b.Revision, "template_id": req.TemplateID, "scope": req.Scope, "rows": rows, "tables": b.Tables, "findings": b.Findings, "acknowledge_warnings": req.Ack, "acknowledgement_actor": actor, "scope_provenance": provenance, "rule_version": "dq-dev-1", "numeric_policy": decimal.Version, "currency_status": "explicit-source-INR/current-slice-only", "legal_qualification": false, "renderer_version": render.Version, "renderer_dependencies": render.DependencyHashes()}
+	manifest := map[string]any{"batch_id": b.ID, "client_id": b.ClientID, "source_revision": b.Revision, "template_id": req.TemplateID, "scope": req.Scope, "rows": rows, "tables": b.Tables, "findings": b.Findings, "acknowledge_warnings": req.Ack, "acknowledgement_actor": actor, "scope_provenance": provenance, "rule_version": "dq-dev-1", "numeric_policy": decimal.Version, "currency_status": "explicit-source-INR/current-slice-only", "legal_qualification": false, "renderer_version": render.Version, "renderer_dependencies": render.DependencyHashes(), "pdf_engine": render.EngineIdentity()}
 	if len(b.CollectionResponses) > 0 {
 		manifest["collection_responses"] = b.CollectionResponses
 	}
