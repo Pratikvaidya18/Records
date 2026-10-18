@@ -245,214 +245,6 @@
    }
   },
   {
-   "key": "min_wage.monthly",
-   "jurisdiction": "Karnataka",
-   "category": "unskilled",
-   "value": "14000.00",
-   "unit": "INR/month (basic + VDA)",
-   "effective_from": "2025-04-01",
-   "provenance": {
-    "source": "SAMPLE table for demonstration (not a notified rate)",
-    "status": "engineering_default",
-    "note": "SAMPLE – replace with notified rates"
-   }
-  },
-  {
-   "key": "min_wage.monthly",
-   "jurisdiction": "Karnataka",
-   "category": "semi_skilled",
-   "value": "15000.00",
-   "unit": "INR/month (basic + VDA)",
-   "effective_from": "2025-04-01",
-   "provenance": {
-    "source": "SAMPLE table for demonstration (not a notified rate)",
-    "status": "engineering_default",
-    "note": "SAMPLE – replace with notified rates"
-   }
-  },
-  {
-   "key": "min_wage.monthly",
-   "jurisdiction": "Karnataka",
-   "category": "skilled",
-   "value": "16000.00",
-   "unit": "INR/month (basic + VDA)",
-   "effective_from": "2025-04-01",
-   "provenance": {
-    "source": "SAMPLE table for demonstration (not a notified rate)",
-    "status": "engineering_default",
-    "note": "SAMPLE – replace with notified rates"
-   }
-  },
-  {
-   "key": "min_wage.monthly",
-   "jurisdiction": "Karnataka",
-   "category": "highly_skilled",
-   "value": "17500.00",
-   "unit": "INR/month (basic + VDA)",
-   "effective_from": "2025-04-01",
-   "provenance": {
-    "source": "SAMPLE table for demonstration (not a notified rate)",
-    "status": "engineering_default",
-    "note": "SAMPLE – replace with notified rates"
-   }
-  },
-  {
-   "key": "min_wage.monthly",
-   "jurisdiction": "Maharashtra",
-   "category": "unskilled",
-   "value": "13500.00",
-   "unit": "INR/month (basic + VDA)",
-   "effective_from": "2025-04-01",
-   "provenance": {
-    "source": "SAMPLE table for demonstration (not a notified rate)",
-    "status": "engineering_default",
-    "note": "SAMPLE – replace with notified rates"
-   }
-  },
-  {
-   "key": "min_wage.monthly",
-   "jurisdiction": "Maharashtra",
-   "category": "semi_skilled",
-   "value": "14500.00",
-   "unit": "INR/month (basic + VDA)",
-   "effective_from": "2025-04-01",
-   "provenance": {
-    "source": "SAMPLE table for demonstration (not a notified rate)",
-    "status": "engineering_default",
-    "note": "SAMPLE – replace with notified rates"
-   }
-  },
-  {
-   "key": "min_wage.monthly",
-   "jurisdiction": "Maharashtra",
-   "category": "skilled",
-   "value": "15500.00",
-   "unit": "INR/month (basic + VDA)",
-   "effective_from": "2025-04-01",
-   "provenance": {
-    "source": "SAMPLE table for demonstration (not a notified rate)",
-    "status": "engineering_default",
-    "note": "SAMPLE – replace with notified rates"
-   }
-  },
-  {
-   "key": "min_wage.monthly",
-   "jurisdiction": "Maharashtra",
-   "category": "highly_skilled",
-   "value": "17000.00",
-   "unit": "INR/month (basic + VDA)",
-   "effective_from": "2025-04-01",
-   "provenance": {
-    "source": "SAMPLE table for demonstration (not a notified rate)",
-    "status": "engineering_default",
-    "note": "SAMPLE – replace with notified rates"
-   }
-  },
-  {
-   "key": "min_wage.monthly",
-   "jurisdiction": "Tamil Nadu",
-   "category": "unskilled",
-   "value": "13000.00",
-   "unit": "INR/month (basic + VDA)",
-   "effective_from": "2025-04-01",
-   "provenance": {
-    "source": "SAMPLE table for demonstration (not a notified rate)",
-    "status": "engineering_default",
-    "note": "SAMPLE – replace with notified rates"
-   }
-  },
-  {
-   "key": "min_wage.monthly",
-   "jurisdiction": "Tamil Nadu",
-   "category": "semi_skilled",
-   "value": "14000.00",
-   "unit": "INR/month (basic + VDA)",
-   "effective_from": "2025-04-01",
-   "provenance": {
-    "source": "SAMPLE table for demonstration (not a notified rate)",
-    "status": "engineering_default",
-    "note": "SAMPLE – replace with notified rates"
-   }
-  },
-  {
-   "key": "min_wage.monthly",
-   "jurisdiction": "Tamil Nadu",
-   "category": "skilled",
-   "value": "15000.00",
-   "unit": "INR/month (basic + VDA)",
-   "effective_from": "2025-04-01",
-   "provenance": {
-    "source": "SAMPLE table for demonstration (not a notified rate)",
-    "status": "engineering_default",
-    "note": "SAMPLE – replace with notified rates"
-   }
-  },
-  {
-   "key": "min_wage.monthly",
-   "jurisdiction": "Tamil Nadu",
-   "category": "highly_skilled",
-   "value": "16500.00",
-   "unit": "INR/month (basic + VDA)",
-   "effective_from": "2025-04-01",
-   "provenance": {
-    "source": "SAMPLE table for demonstration (not a notified rate)",
-    "status": "engineering_default",
-    "note": "SAMPLE – replace with notified rates"
-   }
-  },
-  {
-   "key": "min_wage.monthly",
-   "jurisdiction": "Haryana",
-   "category": "unskilled",
-   "value": "11500.00",
-   "unit": "INR/month (basic + VDA)",
-   "effective_from": "2025-04-01",
-   "provenance": {
-    "source": "SAMPLE table for demonstration (not a notified rate)",
-    "status": "engineering_default",
-    "note": "SAMPLE – replace with notified rates"
-   }
-  },
-  {
-   "key": "min_wage.monthly",
-   "jurisdiction": "Haryana",
-   "category": "semi_skilled",
-   "value": "12500.00",
-   "unit": "INR/month (basic + VDA)",
-   "effective_from": "2025-04-01",
-   "provenance": {
-    "source": "SAMPLE table for demonstration (not a notified rate)",
-    "status": "engineering_default",
-    "note": "SAMPLE – replace with notified rates"
-   }
-  },
-  {
-   "key": "min_wage.monthly",
-   "jurisdiction": "Haryana",
-   "category": "skilled",
-   "value": "14000.00",
-   "unit": "INR/month (basic + VDA)",
-   "effective_from": "2025-04-01",
-   "provenance": {
-    "source": "SAMPLE table for demonstration (not a notified rate)",
-    "status": "engineering_default",
-    "note": "SAMPLE – replace with notified rates"
-   }
-  },
-  {
-   "key": "min_wage.monthly",
-   "jurisdiction": "Haryana",
-   "category": "highly_skilled",
-   "value": "15500.00",
-   "unit": "INR/month (basic + VDA)",
-   "effective_from": "2025-04-01",
-   "provenance": {
-    "source": "SAMPLE table for demonstration (not a notified rate)",
-    "status": "engineering_default",
-    "note": "SAMPLE – replace with notified rates"
-   }
-  },
-  {
    "key": "min_wage.daily_divisor",
    "value": "26",
    "unit": "days",
@@ -475,6 +267,204 @@
     "status": "corroborated_secondary",
     "note": "Central-sphere establishments only. One source gives 9 May for OSH (unresolved). No state final-rules dates are recorded: Karnataka, Maharashtra, Tamil Nadu and Haryana had drafts only per research."
    }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "12000.00",
+   "unit": "INR/month",
+   "effective_from": "",
+   "jurisdiction": "Karnataka",
+   "category": "unskilled",
+   "provenance": {
+    "source": "SAMPLE table for demonstration (not a notified rate)",
+    "status": "engineering_default",
+    "note": "SAMPLE – replace with notified rates. Research: Karnataka 2026 notification unresolved (figures conflict; challenged in High Court)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "12600.00",
+   "unit": "INR/month",
+   "effective_from": "",
+   "jurisdiction": "Karnataka",
+   "category": "semi_skilled",
+   "provenance": {
+    "source": "SAMPLE table for demonstration (not a notified rate)",
+    "status": "engineering_default",
+    "note": "SAMPLE – replace with notified rates. Research: Karnataka 2026 notification unresolved (figures conflict; challenged in High Court)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "13300.00",
+   "unit": "INR/month",
+   "effective_from": "",
+   "jurisdiction": "Karnataka",
+   "category": "skilled",
+   "provenance": {
+    "source": "SAMPLE table for demonstration (not a notified rate)",
+    "status": "engineering_default",
+    "note": "SAMPLE – replace with notified rates. Research: Karnataka 2026 notification unresolved (figures conflict; challenged in High Court)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "14000.00",
+   "unit": "INR/month",
+   "effective_from": "",
+   "jurisdiction": "Karnataka",
+   "category": "highly_skilled",
+   "provenance": {
+    "source": "SAMPLE table for demonstration (not a notified rate)",
+    "status": "engineering_default",
+    "note": "SAMPLE – replace with notified rates. Research: Karnataka 2026 notification unresolved (figures conflict; challenged in High Court)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "12500.00",
+   "unit": "INR/month",
+   "effective_from": "",
+   "jurisdiction": "Tamil Nadu",
+   "category": "unskilled",
+   "provenance": {
+    "source": "SAMPLE table for demonstration (not a notified rate)",
+    "status": "engineering_default",
+    "note": "SAMPLE – replace with notified rates. Research: TN basic by category not obtained (only DA 7353)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "13000.00",
+   "unit": "INR/month",
+   "effective_from": "",
+   "jurisdiction": "Tamil Nadu",
+   "category": "semi_skilled",
+   "provenance": {
+    "source": "SAMPLE table for demonstration (not a notified rate)",
+    "status": "engineering_default",
+    "note": "SAMPLE – replace with notified rates. Research: TN basic by category not obtained (only DA 7353)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "13500.00",
+   "unit": "INR/month",
+   "effective_from": "",
+   "jurisdiction": "Tamil Nadu",
+   "category": "skilled",
+   "provenance": {
+    "source": "SAMPLE table for demonstration (not a notified rate)",
+    "status": "engineering_default",
+    "note": "SAMPLE – replace with notified rates. Research: TN basic by category not obtained (only DA 7353)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "14000.00",
+   "unit": "INR/month",
+   "effective_from": "",
+   "jurisdiction": "Tamil Nadu",
+   "category": "highly_skilled",
+   "provenance": {
+    "source": "SAMPLE table for demonstration (not a notified rate)",
+    "status": "engineering_default",
+    "note": "SAMPLE – replace with notified rates. Research: TN basic by category not obtained (only DA 7353)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "15220.71",
+   "unit": "INR/month",
+   "effective_from": "2026-04-01",
+   "jurisdiction": "Haryana",
+   "category": "unskilled",
+   "provenance": {
+    "source": "docs/research/parameters.json mw.haryana.all_employments (hono.ai; sgcms; greytHR community; outlookmoney)",
+    "status": "corroborated_secondary",
+    "note": "Monthly basic from 1 Apr 2026; gazette not read. No rate recorded before 2026-04-01 (check reported as unchecked)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "16780.74",
+   "unit": "INR/month",
+   "effective_from": "2026-04-01",
+   "jurisdiction": "Haryana",
+   "category": "semi_skilled",
+   "provenance": {
+    "source": "docs/research/parameters.json mw.haryana.all_employments (hono.ai; sgcms; greytHR community; outlookmoney)",
+    "status": "corroborated_secondary",
+    "note": "Monthly basic from 1 Apr 2026; gazette not read. No rate recorded before 2026-04-01 (check reported as unchecked)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "18500.81",
+   "unit": "INR/month",
+   "effective_from": "2026-04-01",
+   "jurisdiction": "Haryana",
+   "category": "skilled",
+   "provenance": {
+    "source": "docs/research/parameters.json mw.haryana.all_employments (hono.ai; sgcms; greytHR community; outlookmoney)",
+    "status": "corroborated_secondary",
+    "note": "Monthly basic from 1 Apr 2026; gazette not read. No rate recorded before 2026-04-01 (check reported as unchecked)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "19425.85",
+   "unit": "INR/month",
+   "effective_from": "2026-04-01",
+   "jurisdiction": "Haryana",
+   "category": "highly_skilled",
+   "provenance": {
+    "source": "docs/research/parameters.json mw.haryana.all_employments (hono.ai; sgcms; greytHR community; outlookmoney)",
+    "status": "corroborated_secondary",
+    "note": "Monthly basic from 1 Apr 2026; gazette not read. No rate recorded before 2026-04-01 (check reported as unchecked)."
+   }
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "14155.00",
+   "unit": "INR/month",
+   "effective_from": "2026-07-01",
+   "jurisdiction": "Maharashtra",
+   "category": "unskilled",
+   "provenance": {
+    "source": "docs/research/parameters.json mw.maharashtra.shops_commercial.zone1 (AscentHR; DCPSOL; TeamLease RegTech)",
+    "status": "corroborated_secondary",
+    "note": "Shops & commercial establishments Zone I, basic + VDA 4134, Jul–Dec 2026; highly skilled not obtained; scheduled-employment rates for factories not obtained."
+   },
+   "effective_to": "2026-12-31"
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "14990.00",
+   "unit": "INR/month",
+   "effective_from": "2026-07-01",
+   "jurisdiction": "Maharashtra",
+   "category": "semi_skilled",
+   "provenance": {
+    "source": "docs/research/parameters.json mw.maharashtra.shops_commercial.zone1 (AscentHR; DCPSOL; TeamLease RegTech)",
+    "status": "corroborated_secondary",
+    "note": "Shops & commercial establishments Zone I, basic + VDA 4134, Jul–Dec 2026; highly skilled not obtained; scheduled-employment rates for factories not obtained."
+   },
+   "effective_to": "2026-12-31"
+  },
+  {
+   "key": "min_wage.monthly",
+   "value": "15766.00",
+   "unit": "INR/month",
+   "effective_from": "2026-07-01",
+   "jurisdiction": "Maharashtra",
+   "category": "skilled",
+   "provenance": {
+    "source": "docs/research/parameters.json mw.maharashtra.shops_commercial.zone1 (AscentHR; DCPSOL; TeamLease RegTech)",
+    "status": "corroborated_secondary",
+    "note": "Shops & commercial establishments Zone I, basic + VDA 4134, Jul–Dec 2026; highly skilled not obtained; scheduled-employment rates for factories not obtained."
+   },
+   "effective_to": "2026-12-31"
   }
  ]
 }

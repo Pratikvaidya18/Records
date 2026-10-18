@@ -114,8 +114,11 @@ func (s *Server) routes() {
 	rt.add("GET", "/datasets/{id}", true, s.handleGetDataset)
 	rt.add("GET", "/templates/input.xlsx", true, s.handleInputTemplate)
 	// library
-	rt.add("GET", "/library", true, s.handleLibrary)
-	rt.add("GET", "/library/{id}", true, s.handleLibraryEntry)
+	// Catalogue metadata is product information, not tenant data, so the
+	// listing and entries are public (landing/coverage pages). Rendering a
+	// preview costs compute and stays behind a session.
+	rt.add("GET", "/library", false, s.handleLibrary)
+	rt.add("GET", "/library/{id}", false, s.handleLibraryEntry)
 	rt.add("GET", "/library/{id}/preview.pdf", true, s.handleLibraryPreview)
 	// compliance
 	rt.add("GET", "/regime", true, s.handleRegime)

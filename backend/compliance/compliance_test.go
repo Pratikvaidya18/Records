@@ -108,8 +108,20 @@ func TestRegistry(t *testing.T) {
 		if p.Provenance.Status == "official_verified" {
 			t.Errorf("%s claims official_verified but no official source was reachable", p.Key)
 		}
-		if p.Key == "min_wage.monthly" && !strings.Contains(p.Provenance.Note, "SAMPLE") {
-			t.Errorf("min wage %s/%s not labelled SAMPLE", p.Jurisdiction, p.Category)
+		// Unsourced minimum-wage rows must say SAMPLE; sourced rows must cite.
+		if p.Key == "min_wage.monthly" {
+			switch p.Provenance.Status {
+			case "engineering_default":
+				if !strings.Contains(p.Provenance.Note, "SAMPLE") {
+					t.Errorf("min wage %s/%s not labelled SAMPLE", p.Jurisdiction, p.Category)
+				}
+			case "corroborated_secondary":
+				if !strings.Contains(p.Provenance.Source, "docs/research/parameters.json") {
+					t.Errorf("min wage %s/%s lacks its research source", p.Jurisdiction, p.Category)
+				}
+			default:
+				t.Errorf("min wage %s/%s has unexpected status %s", p.Jurisdiction, p.Category, p.Provenance.Status)
+			}
 		}
 	}
 	bad := `{"version":"x","note":"","parameters":[
@@ -412,10 +424,10 @@ func TestTierLockingAndIDs(t *testing.T) {
 func TestMinimumWageSample(t *testing.T) {
 	e := eng_(t)
 	E := []workforce.Employee{emp("E1"), emp("E2")}
-	E[0].SkillCategory = "unskilled" // SAMPLE Karnataka unskilled = 14000.00
-	m := month("E1", "L-KA", "2025-12", map[string]string{"basic": "13000"}, nil)
-	m.RateOfWages, m.RateBasis, m.DaysPayable = "13000", "monthly", "31"
-	// earned 13000 < 14000 × 31/31 = 14000 → two warnings (rate and earned)
+	E[0].SkillCategory = "unskilled" // SAMPLE Karnataka unskilled = 12000.00
+	m := month("E1", "L-KA", "2025-12", map[string]string{"basic": "11000"}, nil)
+	m.RateOfWages, m.RateBasis, m.DaysPayable = "11000", "monthly", "31"
+	// earned 11000 < 12000 × 31/31 = 12000 → two warnings (rate and earned)
 	m2 := month("E2", "L-GO", "2025-12", map[string]string{"basic": "5000"}, nil)
 	r := e.Validate(ds(E, m, m2), []workforce.Location{locKA, locGO}, nil, workforce.TierPremium)
 	fs := findings(r, "PREM_MIN_WAGE")
