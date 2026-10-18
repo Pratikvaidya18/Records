@@ -304,7 +304,7 @@ def grid_from_docx_table(tbl):
         except Exception:  # malformed grid
             continue
         for ci, cell in enumerate(cells, start=1):
-            key = id(cell._tc)
+            key = cell._tc  # the element itself: holding it keeps lxml from recycling the proxy
             if key in tc_pos:
                 r1, c1 = tc_pos[key]
                 g.owner[(ri, ci)] = (r1, c1)
@@ -493,9 +493,10 @@ def extract_columns(g, heading_rows, number_row):
                 continue
             r2, c2 = g.span.get(top, top)
             wide = c2 > top[1]
-            deeper = any(g.cells.get(g.top(rr, c)) and g.top(rr, c) != top
-                         and (not number_row or g.top(rr, c)[0] != number_row)
-                         for rr in heading_rows if rr > r2)
+            deeper = wide and any(g.cells.get(g.top(rr, cc)) and g.top(rr, cc) != top
+                                  and (not number_row or g.top(rr, cc)[0] != number_row)
+                                  for rr in heading_rows if rr > r2
+                                  for cc in range(top[1], c2 + 1))
             if wide and deeper:
                 if t not in group_parts:
                     group_parts.append(t)
@@ -738,6 +739,12 @@ def header_and_titles(g, rows_before, cmin, cmax, ctx, domain, binder, notes):
         for c, t in its:
             if JUNK_LINE_RE.search(t):
                 continue
+            if fields and t[:1].islower() and not fields[-1]["label"].rstrip().endswith(":") and c == its[0][0]:
+                # wrapped continuation of the previous label, e.g. "... in/under" + "which contract is carried on:"
+                fields[-1]["label"] = fields[-1]["label"] + " " + t
+                fields[-1]["binding"] = binder.header(fields[-1]["label"], ctx, domain)
+                prev_label = True
+                continue
             if is_headerish(t) or not prev_label:
                 label, had = strip_sample(t)
                 dropped_values = dropped_values or had
@@ -886,6 +893,8 @@ def parse_docx(path, binder, domain, notes):
                     in_header = True
                 if not in_header:
                     titles.append(t)
+                elif fields and t[:1].islower() and not fields[-1]["label"].rstrip().endswith(":"):
+                    fields[-1]["label"] += " " + t
                 else:
                     label, had = strip_sample(t)
                     dropped = dropped or had
@@ -971,6 +980,10 @@ def make_entry(f, part, binder, domain, state, path_notes, ftype, multi_sheet):
                          "fields are captured as header_fields" % kind)
         else:
             notes.append("no column table found: headings could not be identified; columns left empty for review")
+    blank = [c["key"] for c in cols if not c["label"]]
+    if blank:
+        notes.append("columns %s carry a printed column number but no heading text in the source "
+                     "(irregular layout); review against the printed form" % ", ".join(blank))
     if code == "er" and cols:
         for col in cols:
             if col["binding"] and col["confidence"] > 0.6:
