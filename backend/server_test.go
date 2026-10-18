@@ -80,3 +80,23 @@ func TestTestModePaymentsFlag(t *testing.T) {
 		}
 	}
 }
+
+func TestSeedDemoFlag(t *testing.T) {
+	env := func(m map[string]string) func(string) string { return func(k string) string { return m[k] } }
+	for _, tc := range []struct {
+		vars map[string]string
+		want bool
+		err  bool
+	}{
+		{map[string]string{}, false, false},
+		{map[string]string{"RECORDS_DEVELOPMENT_MODE": "synthetic-only"}, true, false},
+		{map[string]string{"RECORDS_DEVELOPMENT_MODE": "synthetic-only", "RECORDS_SEED_DEMO": "off"}, false, false},
+		{map[string]string{"RECORDS_SEED_DEMO": "on"}, false, true},
+		{map[string]string{"RECORDS_DEVELOPMENT_MODE": "synthetic-only", "RECORDS_SEED_DEMO": "yes"}, false, true},
+	} {
+		got, err := seedDemo(env(tc.vars))
+		if got != tc.want || (err != nil) != tc.err {
+			t.Errorf("%v: got %v, %v", tc.vars, got, err)
+		}
+	}
+}

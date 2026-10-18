@@ -62,6 +62,21 @@ func (s *Server) handleListReturns(w http.ResponseWriter, r *http.Request, _ par
 	if e != nil {
 		return e
 	}
+	if a.scoped() {
+		in := items[:0:0]
+		for _, it := range items {
+			if a.inScope(it.LocationID) {
+				in = append(in, it)
+			}
+		}
+		un := unsupported[:0:0]
+		for _, u := range unsupported {
+			if a.inScope(u.LocationID) {
+				un = append(un, u)
+			}
+		}
+		items, unsupported = in, un
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"from": from, "to": to, "items": items, "unsupported": unsupported, "note": returnsNote})
 	return nil
 }
@@ -93,7 +108,7 @@ func (s *Server) handleSetReturnStatus(w http.ResponseWriter, r *http.Request, p
 	}
 	var item *workforce.ReturnDue
 	for i := range items {
-		if items[i].ID == p["id"] {
+		if items[i].ID == p["id"] && a.inScope(items[i].LocationID) {
 			item = &items[i]
 		}
 	}

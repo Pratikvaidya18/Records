@@ -246,7 +246,7 @@ func (s *Server) handleCreateBundle(w http.ResponseWriter, r *http.Request, _ pa
 	if e := decodeJSON(r, &req); e != nil {
 		return e
 	}
-	_, locs, e := s.checkBundleRequest(a.Org.ID, &req)
+	_, locs, e := s.checkBundleRequest(a, &req)
 	if e != nil {
 		return e
 	}
@@ -575,6 +575,9 @@ func (s *Server) handleListBundles(w http.ResponseWriter, r *http.Request, _ par
 	}
 	out := []map[string]any{}
 	for _, b := range bs {
+		if !bundleInScope(a, b) {
+			continue
+		}
 		v := bundleView(b)
 		delete(v, "items")
 		delete(v, "not_rendered")
@@ -589,6 +592,9 @@ func (s *Server) handleGetBundle(w http.ResponseWriter, r *http.Request, p param
 	if err != nil {
 		return repoErr(err)
 	}
+	if !bundleInScope(a, b) {
+		return errNotFoundAPI
+	}
 	writeJSON(w, http.StatusOK, bundleView(b))
 	return nil
 }
@@ -597,6 +603,9 @@ func (s *Server) handleBundleItemPDF(w http.ResponseWriter, r *http.Request, p p
 	b, err := s.repo.Bundle(a.Org.ID, p["id"])
 	if err != nil {
 		return repoErr(err)
+	}
+	if !bundleInScope(a, b) {
+		return errNotFoundAPI
 	}
 	f := p["file"]
 	if !strings.HasSuffix(f, ".pdf") {
@@ -616,7 +625,7 @@ func (s *Server) handleBundleItemPDF(w http.ResponseWriter, r *http.Request, p p
 	}
 	// An item is the same watermarked PDF as in the ZIP, so it is charged
 	// like the ZIP: once per bundle, after which every item and the ZIP are free.
-	if e := s.chargeDownload(a.Org.ID, b.ID); e != nil {
+	if e := s.chargeDownload(a, b.ID); e != nil {
 		return e
 	}
 	w.Header().Set("Content-Type", "application/pdf")
@@ -631,6 +640,9 @@ func (s *Server) handleDownloadBundle(w http.ResponseWriter, r *http.Request, p 
 	if err != nil {
 		return repoErr(err)
 	}
+	if !bundleInScope(a, b) {
+		return errNotFoundAPI
+	}
 	if b.ZipSHA256 == "" || (b.Status != "done" && b.Status != "partial") {
 		return errf(http.StatusConflict, "bundle_not_ready", "bundle is %s; download is available when it is done or partial", b.Status)
 	}
@@ -641,7 +653,7 @@ func (s *Server) handleDownloadBundle(w http.ResponseWriter, r *http.Request, p 
 	if sha256Hex(data) != b.ZipSHA256 {
 		return errf(http.StatusInternalServerError, "integrity", "stored bundle failed its integrity check")
 	}
-	if e := s.chargeDownload(a.Org.ID, b.ID); e != nil {
+	if e := s.chargeDownload(a, b.ID); e != nil {
 		return e
 	}
 	if !b.Downloaded {
@@ -658,7 +670,12 @@ func (s *Server) handleDownloadBundle(w http.ResponseWriter, r *http.Request, p 
 // chargeDownload allows the download with an active entitlement, or uses one
 // trial allowance the first time a bundle is downloaded. Re-downloads of a
 // charged bundle are free.
-func (s *Server) chargeDownload(orgID, bundleID string) *apiError {
+//
+// Charging is a billing change, so only a caller who may create outputs can
+// spend the trial allowance; a read-only role can download a bundle that is
+// already charged or covered by an entitlement.
+func (s *Server) chargeDownload(a *authCtx, bundleID string) *apiError {
+	orgID := a.Org.ID
 	s.chargeMu.Lock()
 	defer s.chargeMu.Unlock()
 	_, ents, err := s.effectiveTier(orgID)
@@ -668,9 +685,13 @@ func (s *Server) chargeDownload(orgID, bundleID string) *apiError {
 	if len(ents) > 0 {
 		return nil
 	}
-	var denied bool
+	var denied, forbidden bool
 	err = s.repo.UpdateSubscription(orgID, func(sub *Subscription) error {
 		if contains(sub.ChargedBundles, bundleID) {
+			return errNoChange
+		}
+		if !a.can("output.create") {
+			forbidden = true
 			return errNoChange
 		}
 		if sub.BundlesUsed >= sub.BundleLimit {
@@ -684,6 +705,9 @@ func (s *Server) chargeDownload(orgID, bundleID string) *apiError {
 	if err != nil && !errors.Is(err, errNoChange) {
 		return repoErr(err)
 	}
+	if forbidden {
+		return errForbidden("output.create")
+	}
 	if denied {
 		return &apiError{Status: http.StatusPaymentRequired, Code: "trial_limit_reached",
 			Msg:   "the trial allowance of bundle downloads is used up; a Basic (or higher) entitlement is required",
@@ -693,3 +717,25 @@ func (s *Server) chargeDownload(orgID, bundleID string) *apiError {
 }
 
 var errNoChange = errors.New("no change")
+
+// bundleInScope reports whether every location of the bundle is one the
+// caller may see. Unscoped callers see every bundle of their org.
+func bundleInScope(a *authCtx, b Bundle) bool {
+	if !a.scoped() {
+		return true
+	}
+	if len(b.Request.LocationIDs) == 0 {
+		return false // an org-wide bundle
+	}
+	for _, id := range b.Request.LocationIDs {
+		if !a.inScope(id) {
+			return false
+		}
+	}
+	for _, it := range b.Items {
+		if !a.inScope(it.LocationID) {
+			return false
+		}
+	}
+	return true
+}

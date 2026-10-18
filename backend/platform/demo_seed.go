@@ -1,0 +1,85 @@
+package platform
+
+import (
+	"errors"
+	"time"
+
+	"interim-registers/workforce"
+)
+
+// Demo personas (synthetic-only mode). SeedDemo creates one fixed synthetic
+// demo organisation with an administrator and one member per phase-1
+// persona, so each role's workspace can be walked through. It is
+// idempotent: nothing happens when the administrator already exists. The
+// password is public and documented; never use these accounts for real data.
+
+const DemoPassword = "demo-password-2026"
+
+const demoOrgName = "Karma Demo Manufacturing Pvt Ltd (SYNTHETIC)"
+
+// DemoPersona is one seeded account.
+type DemoPersona struct {
+	Email    string `json:"email"`
+	Name     string `json:"name"`
+	Role     string `json:"role"`
+	Location string `json:"location,omitempty"` // location_user scope (demo location name)
+}
+
+// DemoPersonas lists the seeded accounts; the first is the administrator.
+var DemoPersonas = []DemoPersona{
+	{Email: "admin.demo@records.example", Name: "Asha Admin (synthetic)", Role: "company_admin"},
+	{Email: "preparer.demo@records.example", Name: "Pranav Preparer (synthetic)", Role: "preparer"},
+	{Email: "reviewer.demo@records.example", Name: "Rekha Reviewer (synthetic)", Role: "reviewer"},
+	{Email: "auditor.demo@records.example", Name: "Arun Auditor (synthetic)", Role: "auditor"},
+	{Email: "location.demo@records.example", Name: "Lata Location User (synthetic)", Role: "location_user", Location: "Bengaluru HQ office"},
+}
+
+// SeedDemo creates the demo organisation, its sample dataset and the
+// personas unless the administrator account already exists.
+func (s *Server) SeedDemo() error {
+	if _, err := s.repo.UserByEmail(DemoPersonas[0].Email); err == nil {
+		return nil
+	} else if !errors.Is(err, ErrNotFound) {
+		return err
+	}
+	ph, err := hashPassword(DemoPassword)
+	if err != nil {
+		return err
+	}
+	now := s.now()
+	org := workforce.Org{ID: newID("org_"), Name: demoOrgName, Kind: "company", CreatedAt: now}
+	admin := DemoPersonas[0]
+	u := User{ID: newID("usr_"), OrgID: org.ID, Name: admin.Name, Email: admin.Email, PasswordHash: ph, CreatedAt: now, Role: admin.Role}
+	sub := Subscription{OrgID: org.ID, Status: "trial", TrialTier: workforce.TierFree, BundleLimit: trialBundleCap, CreatedAt: now}
+	if err := s.repo.CreateAccount(u, org, sub); err != nil {
+		return err
+	}
+	locIDs, err := s.ensureLocations(org.ID, demoLocations)
+	if err != nil {
+		return err
+	}
+	b := buildDemoDataset(locIDs)
+	ds := b.ds
+	ds.ID, ds.OrgID, ds.CreatedAt = newID("ds_"), org.ID, now
+	if err := s.repo.PutDataset(ds); err != nil {
+		return err
+	}
+	for i, p := range DemoPersonas[1:] {
+		m := User{ID: newID("usr_"), OrgID: org.ID, Name: p.Name, Email: p.Email, PasswordHash: ph,
+			CreatedAt: now.Add(demoOffset(i + 1)), Role: p.Role}
+		if p.Location != "" {
+			id, ok := locIDs[p.Location]
+			if !ok {
+				return errors.New("platform: demo location " + p.Location + " missing")
+			}
+			m.LocationIDs = []string{id}
+		}
+		if err := s.repo.PutUser(m); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// demoOffset orders the personas' creation times for a stable member list.
+func demoOffset(n int) time.Duration { return time.Duration(n) * time.Millisecond }
