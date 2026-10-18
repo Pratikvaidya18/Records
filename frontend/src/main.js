@@ -3,11 +3,10 @@ import { Quasar, QBtn } from 'quasar';
 import 'quasar/dist/quasar.css';
 import './style.css';
 import './entry.css';
-import EntryApp from './EntryApp.vue';
 import Root from './v2/Root.vue';
 
-// The v2 product (landing, sign-up, app) owns every path except the earlier
-// development previews under /records and /myspace, which keep their entry.
-const legacy = /^\/(records|myspace)(\/|$)/.test(window.location.pathname);
+// The v2 product owns every path, including the owner-specified /records and
+// /myspace routes (docs/design/Records_UI_UX/MENU_CONFIG.json). The earlier
+// classic mapping workspace is embedded inside v2; EntryApp.vue is no longer mounted.
 const brand = { primary: '#E6671A', secondary: '#1F2328', accent: '#34337F' };
-createApp(legacy ? EntryApp : Root).use(Quasar, { components: { QBtn }, config: { brand } }).mount('#app');
+createApp(Root).use(Quasar, { components: { QBtn }, config: { brand } }).mount('#app');
