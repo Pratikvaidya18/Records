@@ -14,7 +14,7 @@ the on-screen captions (each caption records which video file it belongs to).
 Nothing is synthesised: every frame after the title cards is a recording of
 the real application.
 """
-import json, os, subprocess, sys, datetime
+import json, os, subprocess, sys, datetime, textwrap
 
 out, build = sys.argv[1], sys.argv[2]
 font = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'backend', 'render', 'fonts', 'LiberationSans-Regular.ttf')
@@ -93,7 +93,7 @@ for i, t in enumerate(order, 1):
     c = os.path.join(out, f'p{i:03d}-card.mp4')
     name = titles[t]
     head, _, rest = name.partition(' ')
-    card(c, 3, [head, rest[:70], rest[70:140]] if len(rest) > 70 else [head, rest], 36)
+    card(c, 3, [head] + textwrap.wrap(rest, 60)[:3], 36)
     parts.append(c)
     chapters.append((t0, name))
     t0 += dur(c)
