@@ -1,0 +1,141 @@
+package platform
+
+import (
+	"net/http"
+	"sort"
+)
+
+// Roles and capabilities (docs/project/CONTRACTS_ROLES.md). Role ids and
+// labels follow docs/design/Records_UI_UX/MENU_CONFIG.json. The capability
+// table is enforced by the router (route.cap) and by the handlers that
+// scope data to a location_user's locations; hiding a menu item in the UI
+// is never the control.
+
+// readCaps is what every phase-1 role may read. The run-wizard read
+// capabilities (fact, collection, job, applicability) are included because
+// MENU_CONFIG requires them for the run screens.
+var readCaps = []string{
+	"workspace.read", "run.read", "source.read", "mapping.read", "fact.read", "collection.read",
+	"validation.read", "applicability.read", "job.read", "output.read", "repository.read",
+	"inspection.read", "return.read", "obligation.read", "location.read", "organization.read",
+	"approval.read", "billing.read",
+}
+
+// prepareCaps are the work capabilities of users and preparers.
+var prepareCaps = []string{"source.write", "validation.run", "output.create", "return.write"}
+
+// adminCaps are held only by administrators.
+var adminCaps = []string{"location.manage", "organization.manage", "access.manage", "billing.manage", "dataset.delete"}
+
+type roleDef struct {
+	ID        string   `json:"id"`
+	Label     string   `json:"label"`
+	Workspace string   `json:"workspace"` // MENU_CONFIG menu id
+	OrgKinds  []string `json:"org_kinds"` // org kinds it can be assigned in
+	Admin     bool     `json:"admin"`
+	Scoped    bool     `json:"location_scoped"` // requires location_ids
+	Caps      []string `json:"capabilities"`
+}
+
+var (
+	allKinds     = []string{"company", "consultant", "contractor", "managed_service"}
+	companyKinds = []string{"company", "managed_service"}
+)
+
+func caps(groups ...[]string) []string {
+	seen := map[string]bool{}
+	var out []string
+	for _, g := range groups {
+		for _, c := range g {
+			if !seen[c] {
+				seen[c] = true
+				out = append(out, c)
+			}
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// roleTable lists the phase-1 assignable roles. Karma, governance and
+// administration roles are phase 2 and are not assignable.
+var roleTable = func() map[string]roleDef {
+	adm := caps(readCaps, prepareCaps, adminCaps)
+	work := caps(readCaps, prepareCaps)
+	consultant := caps(readCaps, prepareCaps, []string{"client.read"})
+	contractor := caps(readCaps, prepareCaps, []string{"contract.read", "assignment.read"})
+	defs := []roleDef{
+		{ID: "company_admin", Label: "Company administrator", Workspace: "company", OrgKinds: companyKinds, Admin: true, Caps: adm},
+		{ID: "group_admin", Label: "Group administrator", Workspace: "company", OrgKinds: companyKinds, Admin: true, Caps: adm},
+		{ID: "company_user", Label: "Company user", Workspace: "company", OrgKinds: companyKinds, Caps: work},
+		{ID: "location_user", Label: "Location user", Workspace: "company", OrgKinds: companyKinds, Scoped: true, Caps: work},
+		{ID: "preparer", Label: "Preparer", Workspace: "company", OrgKinds: companyKinds, Caps: work},
+		{ID: "reviewer", Label: "Independent reviewer", Workspace: "review", OrgKinds: allKinds, Caps: caps(readCaps, []string{"approval.decide"})},
+		{ID: "client_approver", Label: "Client approver", Workspace: "review", OrgKinds: allKinds, Caps: caps(readCaps, []string{"approval.decide"})},
+		{ID: "auditor", Label: "Auditor / read only", Workspace: "audit", OrgKinds: allKinds, Caps: caps(readCaps)},
+		{ID: "consultant_admin", Label: "Consultant administrator", Workspace: "consultant", OrgKinds: []string{"consultant"}, Admin: true, Caps: caps(consultant, adminCaps)},
+		{ID: "consultant_preparer", Label: "Consultant preparer", Workspace: "consultant", OrgKinds: []string{"consultant"}, Caps: consultant},
+		{ID: "contractor_admin", Label: "Contractor administrator", Workspace: "contractor", OrgKinds: []string{"contractor"}, Admin: true, Caps: caps(contractor, adminCaps)},
+		{ID: "contractor_preparer", Label: "Contractor preparer", Workspace: "contractor", OrgKinds: []string{"contractor"}, Caps: contractor},
+	}
+	m := map[string]roleDef{}
+	for _, d := range defs {
+		m[d.ID] = d
+	}
+	return m
+}()
+
+// roleOrder is the display order of /roles.
+var roleOrder = []string{"company_admin", "group_admin", "company_user", "location_user", "preparer",
+	"consultant_admin", "consultant_preparer", "contractor_admin", "contractor_preparer",
+	"reviewer", "client_approver", "auditor"}
+
+// defaultAdminRole is the role of an account's registering user, and of
+// users stored before roles existed (migration default).
+func defaultAdminRole(orgKind string) string {
+	switch orgKind {
+	case "consultant":
+		return "consultant_admin"
+	case "contractor":
+		return "contractor_admin"
+	}
+	return "company_admin"
+}
+
+// effectiveRole resolves a stored user's role; an unknown or empty role
+// falls back to the org's administrator role only when empty (migration);
+// an unknown non-empty role gets no capabilities.
+func effectiveRole(u User, orgKind string) (roleDef, bool) {
+	id := u.Role
+	if id == "" {
+		id = defaultAdminRole(orgKind)
+	}
+	d, ok := roleTable[id]
+	return d, ok
+}
+
+func (a *authCtx) can(capability string) bool {
+	return a != nil && a.caps[capability]
+}
+
+// scoped reports whether the caller is limited to some locations.
+func (a *authCtx) scoped() bool { return a != nil && len(a.LocationIDs) > 0 }
+
+func (a *authCtx) inScope(locationID string) bool {
+	if !a.scoped() {
+		return true
+	}
+	for _, id := range a.LocationIDs {
+		if id == locationID {
+			return true
+		}
+	}
+	return false
+}
+
+func errForbidden(capability string) *apiError {
+	return &apiError{Status: http.StatusForbidden, Code: "forbidden", Msg: "your role does not allow this action",
+		Extra: map[string]any{"capability": capability}}
+}
+
+var errOutOfScope = &apiError{Status: http.StatusForbidden, Code: "out_of_scope", Msg: "this action covers locations outside your access"}

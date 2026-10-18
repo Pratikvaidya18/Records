@@ -48,6 +48,12 @@ type User struct {
 	Email        string    `json:"email"`
 	PasswordHash string    `json:"password_hash"`
 	CreatedAt    time.Time `json:"created_at"`
+	// Role is a MENU_CONFIG role id. Empty means the org's administrator
+	// role (users stored before roles existed). LocationIDs limits a
+	// location_user to those locations.
+	Role        string     `json:"role,omitempty"`
+	LocationIDs []string   `json:"location_ids,omitempty"`
+	LastLoginAt *time.Time `json:"last_login_at,omitempty"`
 }
 
 // Session is keyed by the sha256 of the random session id; the id itself is
@@ -166,6 +172,13 @@ type Repository interface {
 	UserByEmail(email string) (User, error)
 	UserByID(id string) (User, error)
 	Org(id string) (workforce.Org, error)
+
+	// Members of an org. PutUser creates or updates a user in an existing
+	// org (ErrConflict when another user has the email). DeleteUser also
+	// removes the user's sessions.
+	ListUsers(orgID string) ([]User, error)
+	PutUser(u User) error
+	DeleteUser(orgID, id string) error
 
 	PutSession(s Session) error
 	SessionByHash(hash string) (Session, error)
@@ -404,6 +417,65 @@ func (f *FileStore) UserByID(id string) (User, error) {
 		return u, nil
 	}
 	return User{}, ErrNotFound
+}
+
+func (f *FileStore) ListUsers(orgID string) ([]User, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := []User{}
+	for _, u := range f.st.Users {
+		if u.OrgID == orgID {
+			out = append(out, u)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if !out[i].CreatedAt.Equal(out[j].CreatedAt) {
+			return out[i].CreatedAt.Before(out[j].CreatedAt)
+		}
+		return out[i].ID < out[j].ID
+	})
+	return out, nil
+}
+
+func (f *FileStore) PutUser(u User) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		if _, ok := st.Orgs[u.OrgID]; !ok {
+			return nil, ErrNotFound
+		}
+		if old, ok := st.Users[u.ID]; ok && old.OrgID != u.OrgID {
+			return nil, ErrNotFound
+		}
+		for _, x := range st.Users {
+			if x.ID != u.ID && x.Email == u.Email {
+				return nil, ErrConflict
+			}
+		}
+		undo := restoreKey(st.Users, u.ID)
+		st.Users[u.ID] = u
+		return undo, nil
+	})
+}
+
+func (f *FileStore) DeleteUser(orgID, id string) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		u, ok := st.Users[id]
+		if !ok || u.OrgID != orgID {
+			return nil, ErrNotFound
+		}
+		undo := []func(){restoreKey(st.Users, id)}
+		delete(st.Users, id)
+		for k, sess := range st.Sessions {
+			if sess.UserID == id {
+				undo = append(undo, restoreKey(st.Sessions, k))
+				delete(st.Sessions, k)
+			}
+		}
+		return func() {
+			for _, fn := range undo {
+				fn()
+			}
+		}, nil
+	})
 }
 
 func (f *FileStore) Org(id string) (workforce.Org, error) {
