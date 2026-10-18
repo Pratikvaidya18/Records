@@ -227,7 +227,7 @@ func TestHTMLEscapingAndSafety(t *testing.T) {
 	if !strings.Contains(h, ">&lt;script&gt;&#34;x&#34;&amp;&#39;q&#39;</div>") {
 		t.Fatal("escaped value missing")
 	}
-	if !strings.Contains(h, `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src file: data:">`) {
+	if !strings.Contains(h, `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:">`) {
 		t.Fatal("CSP missing")
 	}
 	for _, bad := range []string{"http://", "https://", "<link", "<img", "<iframe", "@import", "javascript:"} {
@@ -458,6 +458,57 @@ func TestVerifyPDFPageCount(t *testing.T) {
 	if _, _, err := verifyPDF([]byte("<html>"+strings.Repeat(" ", 200)), st); err == nil {
 		t.Fatal("non-PDF accepted")
 	}
+	// Shaped Kannada must be set in the pinned Kannada font, not .notdef boxes.
+	kst := &gridStats{Pages: st.Pages, Shaped: 1}
+	if _, _, err := verifyPDF(mk("841.89 595.28", "1190.55 841.89"), kst); err == nil || !strings.Contains(err.Error(), "Kannada") {
+		t.Fatalf("missing Kannada font accepted: %v", err)
+	}
+	withKannada := bytes.Replace(mk("841.89 595.28", "1190.55 841.89"), []byte("AAAAAA+LiberationSans>>"), []byte("AAAAAA+LiberationSans>> /F2 <</BaseFont /BBBBBB+NotoSansKannada>>"), 1)
+	if _, _, err := verifyPDF(withKannada, kst); err != nil {
+		t.Fatalf("pinned Kannada font rejected: %v", err)
+	}
+	if _, _, err := verifyPDF(bytes.Replace(mk("841.89 595.28", "1190.55 841.89"), []byte("/Resources"), []byte("/Subtype /Type3 /Resources"), 1), st); err == nil || !strings.Contains(err.Error(), "Type3") {
+		t.Fatalf("Type3 font accepted: %v", err)
+	}
+}
+
+func TestChromiumPinIsMandatory(t *testing.T) {
+	dir := t.TempDir()
+	exe := filepath.Join(dir, "fake-chrome")
+	os.WriteFile(exe, []byte("#!/bin/sh\nexit 1\n"), 0700)
+	t.Setenv("RECORDS_PDF_ENGINE", "chromium")
+	t.Setenv("RECORDS_CHROMIUM_PATH", exe)
+	t.Setenv("RECORDS_CHROMIUM_SHA256", "")
+	var blocked *BlockedError
+	if _, err := selectPDFEngine(); !errors.As(err, &blocked) || blocked.Blockers[0].Code != "PDF_ENGINE_UNAVAILABLE" || blocked.Blockers[0].Field != "RECORDS_CHROMIUM_SHA256" {
+		t.Fatalf("unpinned chromium accepted: %v", err)
+	}
+	t.Setenv("RECORDS_CHROMIUM_SHA256", Hash([]byte("#!/bin/sh\nexit 1\n")))
+	e, err := selectPDFEngine()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := reverifyPinned(e); err != nil {
+		t.Fatalf("unchanged executable failed re-verification: %v", err)
+	}
+	os.WriteFile(exe, []byte("#!/bin/sh\nexit 0\n"), 0700)
+	if err := reverifyPinned(e); err == nil {
+		t.Fatal("executable replaced after pin check was still run")
+	}
+}
+
+func TestWorkbookBoundsRefused(t *testing.T) {
+	sheet := func(extra string) []byte {
+		return []byte(`<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>x</t></is></c></row></sheetData>` + extra + `</worksheet>`)
+	}
+	if _, err := parseSheet("ok", sheet(`<mergeCells count="1"><mergeCell ref="A1:B2"/></mergeCells>`), nil); err != nil {
+		t.Fatalf("small merge rejected: %v", err)
+	}
+	for _, ref := range []string{"A1:ZZZ9999999", "A1:A5000", "A1:BZ1"} {
+		if _, err := parseSheet("hostile", sheet(`<mergeCells count="1"><mergeCell ref="`+ref+`"/></mergeCells>`), nil); err == nil || !strings.Contains(err.Error(), "XLSX_BOUNDS") {
+			t.Fatalf("merge %s not refused: %v", ref, err)
+		}
+	}
 }
 
 // ---------- reader fidelity against openpyxl (Python + openpyxl only; never fitz) ----------
@@ -676,7 +727,11 @@ func TestChromiumEngineIntegration(t *testing.T) {
 	}
 	t.Setenv("RECORDS_PDF_ENGINE", "chromium")
 	t.Setenv("RECORDS_CHROMIUM_PATH", chrome)
-	t.Setenv("RECORDS_CHROMIUM_SHA256", "")
+	raw, err := os.ReadFile(chrome)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("RECORDS_CHROMIUM_SHA256", Hash(raw))
 	sum := summary()
 	sum.Rows[0]["employee_name"] = "ಕೃಷ್ಣ ಶ್ರೀನಿವಾಸ್"
 	for i := 2; i <= 20; i++ {

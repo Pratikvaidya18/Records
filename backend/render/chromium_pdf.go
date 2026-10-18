@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"net/url"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -74,16 +75,48 @@ func selectPDFEngine() (*pdfEngine, error) {
 		return nil, engineBlocked("RECORDS_CHROMIUM_PATH", "Configured Chromium executable could not be hashed")
 	}
 	e.SHA256 = hex.EncodeToString(h.Sum(nil))
-	if pin := os.Getenv("RECORDS_CHROMIUM_SHA256"); pin != "" {
-		if !sha256Hex.MatchString(pin) {
-			return nil, engineBlocked("RECORDS_CHROMIUM_SHA256", "Chromium pin must be 64 lowercase hex characters")
-		}
-		if pin != e.SHA256 {
-			return nil, engineBlocked("RECORDS_CHROMIUM_SHA256", "Chromium executable does not match the pinned SHA-256")
-		}
-		e.Pinned = true
+	// The pin is mandatory: an unpinned browser must not render outputs. It
+	// covers the main executable only; its shared libraries and resource packs
+	// must come from a root-owned, read-only installation (see README).
+	pin := os.Getenv("RECORDS_CHROMIUM_SHA256")
+	if !sha256Hex.MatchString(pin) {
+		return nil, engineBlocked("RECORDS_CHROMIUM_SHA256", "Chromium engine requires RECORDS_CHROMIUM_SHA256 (64 lowercase hex characters)")
 	}
+	if pin != e.SHA256 {
+		return nil, engineBlocked("RECORDS_CHROMIUM_SHA256", "Chromium executable does not match the pinned SHA-256")
+	}
+	e.Pinned = true
 	return e, nil
+}
+
+// EngineIdentity names the configured PDF engine without running or hashing
+// anything, so output manifests (and their digests) distinguish engines.
+func EngineIdentity() map[string]string {
+	v := os.Getenv("RECORDS_PDF_ENGINE")
+	if v == "" {
+		v = EnginePyMuPDF
+	}
+	id := map[string]string{"name": v}
+	if v == EngineChromium {
+		id["chromium_sha256_pin"] = os.Getenv("RECORDS_CHROMIUM_SHA256")
+		id["html_grid_version"] = htmlGridVersion
+	}
+	return id
+}
+
+// reverifyPinned re-hashes the resolved executable immediately before it is
+// run, narrowing the window between the pin check and execution.
+func reverifyPinned(e *pdfEngine) error {
+	f, err := os.Open(e.Resolved)
+	if err != nil {
+		return engineBlocked("RECORDS_CHROMIUM_PATH", "Configured Chromium executable is not readable")
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil || hex.EncodeToString(h.Sum(nil)) != e.SHA256 {
+		return engineBlocked("RECORDS_CHROMIUM_SHA256", "Chromium executable changed after its pin was verified")
+	}
+	return nil
 }
 
 // runGroup uses the same process-group kill pattern as the Python helper call.
@@ -118,16 +151,21 @@ func chromiumArgs(dir string, root bool) []string {
 	return append(args,
 		"--disable-gpu",
 		"--no-pdf-header-footer",
+		// Let the embedded @font-face data finish loading before printing; without
+		// this, Kannada could intermittently print before its font was ready.
+		"--virtual-time-budget=10000",
+		"--run-all-compositor-stages-before-draw",
 		"--disable-extensions",
 		"--disable-background-networking",
 		"--host-resolver-rules=MAP * ~NOTFOUND",
+		"--proxy-server=127.0.0.1:9", // closed port: IP literals cannot reach the network either
 		"--disable-crash-reporter",
 		"--disable-breakpad",
 		"--no-first-run",
 		"--no-default-browser-check",
 		"--user-data-dir="+filepath.Join(dir, "chromium-profile"),
 		"--print-to-pdf="+filepath.Join(dir, "draft.pdf"),
-		"file://"+filepath.Join(dir, "draft.html"),
+		(&url.URL{Scheme: "file", Path: filepath.Join(dir, "draft.html")}).String(),
 	)
 }
 
@@ -176,6 +214,9 @@ func chromiumPDF(ctx context.Context, eng *pdfEngine, dir string, xlsx []byte) (
 		return nil, engineBlocked("RECORDS_CHROMIUM_PATH", fmt.Sprintf("Chromium --version failed or was unrecognised: %.200s", version))
 	}
 	root := os.Geteuid() == 0
+	if err := reverifyPinned(eng); err != nil {
+		return nil, err
+	}
 	out, err := runGroup(ctx, dir, env, eng.Resolved, chromiumArgs(dir, root)...)
 	if err != nil {
 		return nil, fmt.Errorf("chromium PDF engine failed: %w: %.1000s", err, out)
@@ -212,6 +253,7 @@ var (
 	baseFontRe  = regexp.MustCompile(`/BaseFont\s*/([^\s/<>\[\]()]+)`)
 	allowedFont = regexp.MustCompile(`^(?:[A-Z]{6}\+)?(?:LiberationSans|NotoSansKannada)(?:-Regular|-Bold)?$`)
 	objStmRe    = regexp.MustCompile(`/Type\s*/ObjStm\b`)
+	type3Re     = regexp.MustCompile(`/Subtype\s*/Type3\b`)
 )
 
 // verifyPDF fails closed unless the PDF is structurally plausible, has exactly
@@ -285,8 +327,24 @@ func verifyPDF(pdf []byte, st *gridStats) ([][2]float64, []string, error) {
 			fonts = append(fonts, n)
 		}
 	}
-	if len(fonts) == 0 {
-		return nil, nil, fmt.Errorf("PDF_FONT_NOT_PINNED: no embedded pinned fonts found")
+	if type3Re.Match(pdf) {
+		return nil, nil, fmt.Errorf("PDF_FONT_NOT_PINNED: Type3 font present")
+	}
+	family := func(f string) bool {
+		for _, n := range fonts {
+			if strings.Contains(n, f) {
+				return true
+			}
+		}
+		return false
+	}
+	if !family("LiberationSans") {
+		return nil, nil, fmt.Errorf("PDF_FONT_NOT_PINNED: pinned Latin font not embedded")
+	}
+	// Shaped Kannada text must actually be set in the pinned Kannada font, not
+	// fall back to .notdef boxes in the Latin font.
+	if st.Shaped > 0 && !family("NotoSansKannada") {
+		return nil, nil, fmt.Errorf("PDF_FONT_NOT_PINNED: Kannada text present but pinned Kannada font not embedded")
 	}
 	return sizes, fonts, nil
 }

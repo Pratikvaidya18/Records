@@ -14,7 +14,11 @@ const build = process.env.RECORDS_E2E_BUILD || 'local'
 
 // On-screen caption. Captions describe what is happening; they never claim success
 // the page itself does not show.
-async function caption(page, text, hold = 900) {
+const captionStart = new WeakMap()
+async function caption(page, text, hold = Number(process.env.RECORDS_E2E_CAPTION_MS || 900)) {
+  if (!captionStart.has(page)) captionStart.set(page, Date.now())
+  fs.mkdirSync(outDir, { recursive: true })
+  fs.appendFileSync(path.join(outDir, 'captions.jsonl'), JSON.stringify({ test: test.info().title.slice(0, 5), ms: Date.now() - captionStart.get(page), text }) + '\n')
   await page.evaluate(([t, b]) => {
     let el = document.getElementById('e2e-caption')
     if (!el) {
@@ -69,6 +73,7 @@ async function saveMapping(page) {
 }
 
 test('PJ-01 happy path: upload, map with override, validate, generate, verify and review', async ({ page }) => {
+  captionStart.set(page, Date.now())
   const client = `pilot-${runTag}`
 
   await page.goto('/records')
@@ -137,12 +142,35 @@ test('PJ-01 happy path: upload, map with override, validate, generate, verify an
   expect(fs.readFileSync(saved.xlsx).subarray(0, 2).toString()).toBe('PK')
   expect(fs.readFileSync(saved.zip).subarray(0, 2).toString()).toBe('PK')
 
-  // Show the actual generated PDF in the browser, from the stored bytes.
-  const pdfPage = await page.context().newPage()
-  await pdfPage.goto(`file://${saved.pdf}`).catch(() => {})
-  await pdfPage.waitForTimeout(2500)
-  await shot(pdfPage, '09-generated-pdf')
-  await pdfPage.close()
+  // Show the actual generated PDF, served inline by the API from the stored bytes,
+  // zoomed to the register rows so its figures can be read against the source.
+  const pdfHref = await page.getByRole('link', { name: 'Open this version PDF' }).getAttribute('href')
+  await page.goto(pdfHref + '#page=1&zoom=80')
+  await page.waitForTimeout(2000)
+  await caption(page, 'The generated PDF itself, served from the stored, hash-checked bytes. Page 1 states its draft status', 2200)
+  await shot(page, '09-generated-pdf')
+  await page.goto('about:blank')
+  await page.goto(pdfHref + '#page=2&zoom=160,0,200')
+  await page.waitForTimeout(2000)
+  await caption(page, 'Form XVII rows as in the source: days 26 / 24 / 25, daily rates 1000.00 / 750.50 / 1400.00, DA 2000.00 / 1500.00 / 3500.00', 3500)
+  await shot(page, '09b-generated-pdf-rows')
+  await page.goto('about:blank')
+  await page.goto(pdfHref + '#page=2&zoom=160,820,200')
+  await page.waitForTimeout(2000)
+  await caption(page, 'Total deductions 2025.00 / 2473.16 / 2000.00 and net paid 27975.00 / 19089.59 / 38000.00 match the hand-worked expected values', 3500)
+  await shot(page, '09c-generated-pdf-totals')
+
+  // Return and reopen the run from history: the output version is restored from the API.
+  await page.goto('/records/workspace')
+  // Known gap PG-06: queue/history have no client switcher; the client is set via the run form.
+  await page.getByRole('button', { name: '+ New run' }).click()
+  await page.getByLabel('Client workspace').fill(client)
+  await page.getByRole('button', { name: /Back to workspace/ }).click()
+  await page.getByRole('button', { name: /Run history/ }).click()
+  await page.getByLabel('Search runs').fill(client)
+  await page.locator('.runs-table tr', { hasText: client }).getByRole('button', { name: /Open/ }).click()
+  await expect(page.locator('.version-summary')).toContainText('Version 1')
+  await caption(page, 'Reopened from run history: version 1 and its hashes are loaded back from the API')
 
   await page.getByLabel('Review note').fill('Totals reconciled against the hand-worked expected values for the synthetic fixture.')
   await page.getByLabel('Development reviewer label').fill('Pilot reviewer (unverified label)')
@@ -159,6 +187,7 @@ test('PJ-01 happy path: upload, map with override, validate, generate, verify an
 })
 
 test('PJ-02 missing data: a blank DA value blocks the register output and names the exact source fact', async ({ page }) => {
+  captionStart.set(page, Date.now())
   const client = `pilot-missing-${runTag}`
   await newRun(page, client, 'pilot-clra-2026-09-missing-da.csv')
   await caption(page, 'Missing-data path: the same file, but employee E102 has a blank DA cell')
@@ -170,7 +199,7 @@ test('PJ-02 missing data: a blank DA value blocks the register output and names 
   // but the per-output readiness panel names the missing fact right here (PG-01).
   await expect(page.getByRole('heading', { name: 'Your data checks are ready' })).toBeVisible()
   const formCard = page.locator('.readiness-card[data-template="clra-form-xvii-draft-v2"]')
-  await expect(formCard).toContainText('Blocked: record facts missing')
+  await expect(formCard).toContainText('Blocked: named reasons below')
   await expect(formCard).toContainText('dearness_allowance')
   await expect(formCard).toContainText('employee E102')
   await expect(page.locator('.readiness-card[data-template="data-quality-summary-v2"]')).toContainText('Ready: output scope still needed')

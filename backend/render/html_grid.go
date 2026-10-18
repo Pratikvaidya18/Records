@@ -145,6 +145,9 @@ func seq(a, b int) []int {
 	return s
 }
 
+// htmlGridVersion identifies the HTML page-plan implementation in manifests.
+const htmlGridVersion = "html-grid-v1"
+
 type gridStats struct {
 	Pages  []pageMapEntry
 	Cells  int
@@ -284,7 +287,7 @@ func buildHTML(w *xWorkbook, fonts *pinnedFonts) ([]byte, *gridStats, error) {
 	}
 	var doc bytes.Buffer
 	doc.WriteString("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">\n")
-	doc.WriteString(`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src file: data:">` + "\n")
+	doc.WriteString(`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:">` + "\n")
 	doc.WriteString("<title>Unqualified draft register export</title>\n")
 	doc.WriteString(`<meta name="author" content="Interim Registers direct renderer (Chromium engine)">` + "\n")
 	doc.WriteString(`<meta name="description" content="DRAFT ONLY; not statutory qualification, filing, signature, approval or acceptance.">` + "\n<style>\n")
