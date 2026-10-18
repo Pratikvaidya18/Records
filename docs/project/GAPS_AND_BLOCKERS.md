@@ -19,11 +19,13 @@ Status as of 18 October 2026, branch `records/baseline-and-pilot`. The gap IDs `
 
 | ID | Gap | Evidence | Proposed fix |
 |---|---|---|---|
-| PG-01 | Output-specific required facts (e.g. Form XVII needs DA per employee) are checked only when an output is prepared. The checks screen reports "No findings" for a blank DA. | E2E PJ-02 | Add a per-output readiness panel on the checks screen. It would show the outputs that apply, can be generated now or are blocked, with each exact missing fact, computed with the renderer's own preflight rules (`render.Validate`). |
+| PG-01 | ~~Output-specific required facts were only checked at preparation~~ | E2E PJ-02 | **Fixed**: read-only `GET …/output-readiness` and a panel on the checks screen (tests in `output_readiness_test.go`, PJ-02). |
 | PG-02 | The header-mode 422 response from the backend is generic. It does not name the failed rule. | Header-mode worker live check | Return a rule-specific code from `discovery.go` validation. |
 | PG-03 | The storage immutability test would pass on missing UPDATE privilege alone. It does not prove the trigger fires. | Storage audit | Add a native test that attempts UPDATE as the owner role and expects the trigger exception. |
 | PG-04 | On load, the workspace logs a 503 (source-evidence bridge disabled) and a 404 in the browser console. | Playwright console capture | Make optional services answer capability probes with 200/`enabled:false`, and find the 404 source. |
 | PG-05 | Review and approval use a self-entered actor label. | Existing design (G28) | Wave C: trusted identity plus the protected handler's maker/checker rules. |
+| PG-06 | Queue and history have no client switcher. A consultant cannot reach another client's runs without starting a new run. | E2E PJ-01 | Add a client context switcher. Later, scope it to the user's authorised clients. |
+| PG-07 | The Chromium integration test only logs when `pdftotext` is missing. | Review #8 | Make it fail, or skip explicitly with a reason. |
 
 ## Not started (scope beyond the first slice)
 

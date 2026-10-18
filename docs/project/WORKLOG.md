@@ -14,13 +14,31 @@ Read this first when resuming. Newest entries at the top. Decisions are in `DECI
 | Workstream | Owner | Files owned | Status |
 |---|---|---|---|
 | Integration, journey E2E, bundle delivery, docs | Lead/integrator | `backend/outputs*.go`, `backend/main.go` (Finding fields), `backend/validate.go` (keyed literal only), `frontend/src/App.vue`, `frontend/src/MappingColumnReview.vue` (label only), `frontend/src/style.css`, `frontend/e2e/**`, `frontend/playwright.config.js`, `qa/verify_pilot_outputs.py`, `docs/project/**` | In progress |
-| Rendering engine without the held dependency | Rendering worker (separate workstream) | `backend/render/**` | See PILOT_SLICE.md |
+| Rendering engine without the held dependency | Rendering worker (separate workstream) | `backend/render/**` | Done; review fixes applied by integrator |
 | Header modes in guided intake (gap G03) | Frontend worker (separate workstream) | `frontend/src/GuidedIntake.vue`, `frontend/tests/guided-intake-header-modes.test.js` | Done: 5 new tests. DOM suite 469/469. Live API accepted `none` and reviewed `multi`. |
-| Independent review | Review worker (separate workstream, did not author the code) | Read-only | Scheduled after integration |
+| Engineering review | Review worker (separate workstream, did not author the code) | Read-only | Done: `REVIEW_099543b.md` |
 
 The workers are separate workstreams in the same container. They are not independent human QA, legal or form reviewers. Their reviews are recorded as **engineering review**, and human acceptance stays pending.
 
 ## Log
+
+### 2026-10-18 (later)
+
+- Chromium PDF engine integrated (D-007). PJ-01 and PJ-02 pass through the real UI, API and renderer.
+- The independent verifier found padded quantities (`26.000000`), fixed by D-008. It now reports 109/109.
+- Engineering review of `099543b` by a separate review pass: see `REVIEW_099543b.md`. All medium findings are fixed in `80e1c25`. While fixing them we found and fixed a Kannada font-loading race: 1 in 6 runs failed before the fix, 25/25 passed after.
+- **Digest note:** the helper change, the quantity display and the engine identity change preparation digests. Re-requesting an existing output creates a new version instead of reusing the old one. Stored versions still verify against their own manifests.
+- New gap PG-06: the queue and history screens have no client switcher.
+- Walkthrough video recorded from build `491ad49` (`docs/evidence/pilot-491ad49/`).
+- Test tooling note: Playwright 1.64 expects ffmpeg revision 1013, but the container has 1011, which cannot encode its VP9 input. For video capture only, `PLAYWRIGHT_BROWSERS_PATH` points to a scratch directory where `ffmpeg-1013/ffmpeg-linux` links to the system ffmpeg. `playwright install` was not run.
+
+## Next concrete steps (Wave C, then D)
+
+1. Run the storage repository in the executable behind an explicit `RECORDS_STORAGE=postgres` switch. There must be no JSON fallback, and synthetic-only mode stays. Prove restart persistence and isolation with the same PJ-01 journey.
+2. Add a development identity adapter on top of `backend/access`, so reviewer and maker are distinct principals. Then add denied-access and self-approval tests to the journey.
+3. Add correction and re-approval to the journey: change a source value, show the approval invalidated, regenerate v2, review again.
+4. Add a client switcher on queue/history (PG-06) and a persona selector clearly labelled review-only.
+5. Get owner decisions on B-01..B-08, especially the Form T specimen and the push/hosting authorisation.
 
 ### 2026-10-18
 

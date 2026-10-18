@@ -1,0 +1,111 @@
+PASS xlsx has DRAFT_STATUS cover sheet
+PASS xlsx cover states not statutorily qualified
+PASS xlsx has exactly one Form XVII page for 3 employees :: ['FORM_XVII_001']
+PASS xlsx contains no formulas
+PASS form title is FORM XVII / REGISTER OF WAGES
+PASS heading for employee_name located exactly once :: ['B']
+PASS heading for employee_register_reference located exactly once :: ['C']
+PASS heading for designation located exactly once :: ['D']
+PASS heading for days_worked located exactly once :: ['E']
+PASS heading for daily_or_piece_rate located exactly once :: ['G']
+PASS heading for basic_wages located exactly once :: ['H']
+PASS heading for dearness_allowance located exactly once :: ['I']
+PASS heading for overtime_wages located exactly once :: ['J']
+PASS heading for other_cash_allowances located exactly once :: ['K']
+PASS heading for benefit_value located exactly once :: ['L']
+PASS heading for total_wages located exactly once :: ['M']
+PASS heading for pf located exactly once :: ['N']
+PASS heading for esi located exactly once :: ['O']
+PASS heading for fines located exactly once :: ['P']
+PASS heading for damage_loss_deductions located exactly once :: ['Q']
+PASS heading for other_deductions located exactly once :: ['R']
+PASS heading for total_deductions located exactly once :: ['S']
+PASS heading for net_paid located exactly once :: ['T']
+PASS every source employee appears exactly once :: ['WR-101', 'WR-102', 'WR-103']
+PASS WR-101 employee_name cell B14 equals source "Asha Rao" :: 'Asha Rao'
+PASS WR-101 employee_register_reference cell C14 equals source "WR-101" :: 'WR-101'
+PASS WR-101 designation cell D14 equals source "Clerk" :: 'Clerk'
+PASS WR-101 days_worked cell E14 equals source "26" :: '26'
+PASS WR-101 daily_or_piece_rate cell G14 equals source "1000.00" :: '1000.00'
+PASS WR-101 basic_wages cell H14 equals source "26000.00" :: '26000.00'
+PASS WR-101 dearness_allowance cell I14 equals source "2000.00" :: '2000.00'
+PASS WR-101 overtime_wages cell J14 equals source "0.00" :: '0.00'
+PASS WR-101 other_cash_allowances cell K14 equals source "2000.00" :: '2000.00'
+PASS WR-101 benefit_value cell L14 equals source "0.00" :: '0.00'
+PASS WR-101 total_wages cell M14 equals source "30000.00" :: '30000.00'
+PASS WR-101 pf cell N14 equals source "1800.00" :: '1800.00'
+PASS WR-101 esi cell O14 equals source "225.00" :: '225.00'
+PASS WR-101 fines cell P14 equals source "0.00" :: '0.00'
+PASS WR-101 damage_loss_deductions cell Q14 equals source "0.00" :: '0.00'
+PASS WR-101 other_deductions cell R14 equals source "0.00" :: '0.00'
+PASS WR-101 total_deductions cell S14 equals source "2025.00" :: '2025.00'
+PASS WR-101 net_paid cell T14 equals source "27975.00" :: '27975.00'
+PASS WR-101 net paid equals hand-worked expected
+PASS WR-102 employee_name cell B15 equals source "ರವಿ ಕುಮಾರ್" :: 'ರವಿ ಕುಮಾರ್'
+PASS WR-102 employee_register_reference cell C15 equals source "WR-102" :: 'WR-102'
+PASS WR-102 designation cell D15 equals source "Helper" :: 'Helper'
+PASS WR-102 days_worked cell E15 equals source "24" :: '24'
+PASS WR-102 daily_or_piece_rate cell G15 equals source "750.50" :: '750.50'
+PASS WR-102 basic_wages cell H15 equals source "18012.00" :: '18012.00'
+PASS WR-102 dearness_allowance cell I15 equals source "1500.00" :: '1500.00'
+PASS WR-102 overtime_wages cell J15 equals source "1250.75" :: '1250.75'
+PASS WR-102 other_cash_allowances cell K15 equals source "800.00" :: '800.00'
+PASS WR-102 benefit_value cell L15 equals source "0.00" :: '0.00'
+PASS WR-102 total_wages cell M15 equals source "21562.75" :: '21562.75'
+PASS WR-102 pf cell N15 equals source "2161.44" :: '2161.44'
+PASS WR-102 esi cell O15 equals source "161.72" :: '161.72'
+PASS WR-102 fines cell P15 equals source "0.00" :: '0.00'
+PASS WR-102 damage_loss_deductions cell Q15 equals source "100.00" :: '100.00'
+PASS WR-102 other_deductions cell R15 equals source "50.00" :: '50.00'
+PASS WR-102 total_deductions cell S15 equals source "2473.16" :: '2473.16'
+PASS WR-102 net_paid cell T15 equals source "19089.59" :: '19089.59'
+PASS WR-102 net paid equals hand-worked expected
+PASS WR-103 employee_name cell B16 equals source "Meena Iyer" :: 'Meena Iyer'
+PASS WR-103 employee_register_reference cell C16 equals source "WR-103" :: 'WR-103'
+PASS WR-103 designation cell D16 equals source "Supervisor" :: 'Supervisor'
+PASS WR-103 days_worked cell E16 equals source "25" :: '25'
+PASS WR-103 daily_or_piece_rate cell G16 equals source "1400.00" :: '1400.00'
+PASS WR-103 basic_wages cell H16 equals source "35000.00" :: '35000.00'
+PASS WR-103 dearness_allowance cell I16 equals source "3500.00" :: '3500.00'
+PASS WR-103 overtime_wages cell J16 equals source "0.00" :: '0.00'
+PASS WR-103 other_cash_allowances cell K16 equals source "1500.00" :: '1500.00'
+PASS WR-103 benefit_value cell L16 equals source "0.00" :: '0.00'
+PASS WR-103 total_wages cell M16 equals source "40000.00" :: '40000.00'
+PASS WR-103 pf cell N16 equals source "1800.00" :: '1800.00'
+PASS WR-103 esi cell O16 equals source "0.00" :: '0.00'
+PASS WR-103 fines cell P16 equals source "0.00" :: '0.00'
+PASS WR-103 damage_loss_deductions cell Q16 equals source "0.00" :: '0.00'
+PASS WR-103 other_deductions cell R16 equals source "200.00" :: '200.00'
+PASS WR-103 total_deductions cell S16 equals source "2000.00" :: '2000.00'
+PASS WR-103 net_paid cell T16 equals source "38000.00" :: '38000.00'
+PASS WR-103 net paid equals hand-worked expected
+PASS column total total_wages equals expected 91562.75 :: 91562.75
+PASS column total total_deductions equals expected 6498.16 :: 6498.16
+PASS column total net_paid equals expected 85064.59 :: 85064.59
+PASS pdf header
+PASS pdf has 2 pages (status cover + one form page) :: pages=2
+PASS pdf text contains "FORM XVII"
+PASS pdf text contains "REGISTER OF WAGES"
+PASS pdf text contains "NOT STATUTORILY QUALIFIED"
+PASS pdf text contains "ರವಿ ಕುಮಾರ್"
+PASS pdf text contains "Asha Rao"
+PASS pdf text contains "Meena Iyer"
+PASS pdf text contains amount 30000.00
+PASS pdf text contains amount 2025.00
+PASS pdf text contains amount 27975.00
+PASS pdf text contains amount 21562.75
+PASS pdf text contains amount 2473.16
+PASS pdf text contains amount 19089.59
+PASS pdf text contains amount 40000.00
+PASS pdf text contains amount 2000.00
+PASS pdf text contains amount 38000.00
+PASS zip member draft-2f1073dc105121e18e3c2d51-v1.pdf matches SHA256SUMS
+PASS zip member draft-2f1073dc105121e18e3c2d51-v1.xlsx matches SHA256SUMS
+PASS zip member manifest.json matches SHA256SUMS
+PASS zip member README-LIMITATIONS.txt matches SHA256SUMS
+PASS zip pdf is byte-identical to downloaded pdf
+PASS zip xlsx is byte-identical to downloaded xlsx
+PASS zip manifest pdf hash matches
+PASS zip manifest states legal_qualification false
+
+109/109 checks passed
