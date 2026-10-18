@@ -60,7 +60,7 @@ async function signOut() {
   <div class="r-app" :class="{'nav-open': open, 'with-rail': wide}">
     <a class="r-skip" href="#r-main">Skip to content</a>
     <header class="r-topbar">
-      <button type="button" class="r-btn r-ghost r-sm r-app-menu" :aria-expanded="open" aria-controls="r-side" @click="open = !open"><Icon :name="open ? 'x' : 'menu'" /> Menu</button>
+      <button type="button" class="r-btn r-ghost r-sm r-app-menu" :aria-expanded="open" aria-controls="r-side" @click="open = !open"><Icon :name="open ? 'x' : 'menu'" /><span class="r-app-menu-txt">Menu</span></button>
       <div class="r-top-brand"><BrandLogo :to="P.myspace" compact /></div>
       <div class="r-top-org" aria-label="Organisation context" role="group">
         <div class="r-top-crumb">
@@ -187,6 +187,8 @@ async function signOut() {
   .r-avatar{display:none}
   .r-signout span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .r-signout{padding:0 10px}
+  .r-app-menu-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .r-app-menu{padding:0 8px;min-height:40px}
   .r-band-notice{font-size:12px;padding:7px var(--r-gutter)}
 }
 </style>

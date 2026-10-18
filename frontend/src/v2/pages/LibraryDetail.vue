@@ -98,9 +98,6 @@ const sourceOf = b => BINDING_SOURCE[(b || '').split(/[.:]/)[0]] || '';
 <style>
 .r-libd-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
 @media (max-width:1024px){.r-libd-grid{grid-template-columns:minmax(0,1fr)}}
-.r-facts{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-bottom:12px}
-@media (max-width:520px){.r-facts{grid-template-columns:minmax(0,1fr)}}
-.r-facts dt{font-size:var(--r-fs-xs);color:var(--r-text-2);font-weight:600}
 .r-pdf{display:block;width:100%;height:560px;border:0;background:var(--r-surface)}
 .r-unbound td{background:#FFFBF2}
 .r-warn-text{color:var(--r-warn)}

@@ -156,9 +156,10 @@ async function download(b) {
 </template>
 
 <style>
-.r-tabs{display:flex;gap:4px;border-bottom:1px solid var(--r-rule);margin-bottom:18px;flex-wrap:wrap}
-.r-tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font-weight:600;color:var(--r-text-2);min-height:44px;margin-bottom:-1px}
-.r-tabs button.active{color:var(--r-text);border-bottom-color:var(--r-orange)}
+.r-tabs{display:flex;gap:24px;border-bottom:1px solid var(--r-rule);margin-bottom:20px;flex-wrap:wrap}
+.r-tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 2px;font-weight:600;font-size:15px;color:var(--r-text-2);min-height:44px;margin-bottom:-1px;transition:color var(--r-dur) var(--r-ease),border-color var(--r-dur) var(--r-ease)}
+.r-tabs button:hover{color:var(--r-head)}
+.r-tabs button.active{color:var(--r-head);border-bottom-color:var(--r-orange)}
 .r-repo-filters{display:grid;grid-template-columns:2fr repeat(5,minmax(0,1fr)) auto;gap:12px;align-items:end}
 @media (max-width:1280px){.r-repo-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.r-repo-q{grid-column:1/-1}}
 @media (max-width:560px){.r-repo-filters{grid-template-columns:minmax(0,1fr)}}

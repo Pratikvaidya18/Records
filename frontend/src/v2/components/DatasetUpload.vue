@@ -88,6 +88,5 @@ async function upload() {
 .r-up-steps{padding-left:1.2em}
 .r-up-form{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .r-up-form .r-field{width:100%}
-.r-soft-card{background:var(--r-surface)}
 .r-up-errors{border-color:#EBC3BD}
 </style>
