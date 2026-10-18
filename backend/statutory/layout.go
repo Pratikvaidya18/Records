@@ -371,6 +371,9 @@ func planWith(m *docModel, ms measurer, pc pageClass, status string) (*layoutPla
 
 	note := func(s string) {
 		for _, r := range s {
+			if r == 0x20B9 && !ms.m.LatinHasGlyph(r) {
+				lp.Scripts["devanagari"] = true
+			}
 			if r >= 0x0C80 && r <= 0x0CFF {
 				lp.Scripts[scriptKannada] = true
 			}
@@ -725,12 +728,10 @@ func buildHTML(m *docModel, lp *layoutPlan, as htmlAssets, req workforce.RenderR
 	}
 	face("RecLatin", "400", "font/ttf", "truetype", as.latin["LiberationSans-Regular.ttf"])
 	face("RecLatin", "700", "font/ttf", "truetype", as.latin["LiberationSans-Bold.ttf"])
+	// Stack order matches classifyRune: Latin, then the vendored scripts in
+	// scriptFonts order (Devanagari first, so danda and the rupee sign come
+	// from it), then Kannada last.
 	families := []string{`"RecLatin"`}
-	if lp.Scripts[scriptKannada] {
-		face("RecKannada", "400", "font/ttf", "truetype", as.latin["NotoSansKannada-Regular.ttf"])
-		face("RecKannada", "700", "font/ttf", "truetype", as.latin["NotoSansKannada-Bold.ttf"])
-		families = append(families, `"RecKannada"`)
-	}
 	for _, f := range scriptFonts {
 		if lp.Scripts[f.Script] {
 			b := as.scripts[f.Script]
@@ -738,6 +739,11 @@ func buildHTML(m *docModel, lp *layoutPlan, as htmlAssets, req workforce.RenderR
 			face(f.CSSFamily, "700", "font/woff2", "woff2", b[1])
 			families = append(families, `"`+f.CSSFamily+`"`)
 		}
+	}
+	if lp.Scripts[scriptKannada] {
+		face("RecKannada", "400", "font/ttf", "truetype", as.latin["NotoSansKannada-Regular.ttf"])
+		face("RecKannada", "700", "font/ttf", "truetype", as.latin["NotoSansKannada-Bold.ttf"])
+		families = append(families, `"RecKannada"`)
 	}
 	W, H := pc.Size.W, pc.Size.H
 	fmt.Fprintf(&d, "@page %s{size:%spt %spt;margin:0}\n", pc.CSS, f2(W), f2(H))
@@ -893,7 +899,8 @@ func writeTable(d *bytes.Buffer, m *docModel, lp *layoutPlan, pr [2]int, last bo
 			switch {
 			case m.Columns[j].Binding == "calc.serial" || isDayCol(m.Columns[j]):
 				cls = "c"
-			case isNumeric(v):
+			case isNumeric(v) && !strings.HasPrefix(m.Columns[j].Binding, "emp."):
+				// amounts and quantities; identifiers such as UAN stay left-aligned
 				cls = "r"
 			}
 			fmt.Fprintf(d, "<td class=\"%s\">%s</td>", cls, escLines(lines))

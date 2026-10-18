@@ -79,6 +79,11 @@ func classifyRune(m *render.FontMetrics, r rune) string {
 	if m.LatinHasGlyph(r) {
 		return scriptLatin
 	}
+	if r == 0x20B9 {
+		// The pinned Liberation Sans has no rupee sign; the vendored Devanagari
+		// subset does (its unicode-range includes U+20B9).
+		return "devanagari"
+	}
 	if r >= 0x0C80 && r <= 0x0CFF && m.HasGlyph(r) {
 		return scriptKannada
 	}
