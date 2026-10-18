@@ -1,0 +1,62 @@
+package main
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestListenAddressDefaultsToLoopbackAndGuardsPublicBinding(t *testing.T) {
+	env := func(m map[string]string) func(string) string { return func(k string) string { return m[k] } }
+	if a, err := listenAddress(env(nil)); err != nil || a != "127.0.0.1:8080" {
+		t.Fatal(a, err)
+	}
+	if a, err := listenAddress(env(map[string]string{"RECORDS_LISTEN": "127.0.0.1:9000"})); err != nil || a != "127.0.0.1:9000" {
+		t.Fatal(a, err)
+	}
+	if _, err := listenAddress(env(map[string]string{"RECORDS_LISTEN": "0.0.0.0:8080"})); err == nil {
+		t.Fatal("public binding allowed without acknowledgement")
+	}
+	if a, err := listenAddress(env(map[string]string{"RECORDS_LISTEN": "0.0.0.0:8080", "RECORDS_DEMO_DEPLOYMENT": "synthetic-data-acknowledged"})); err != nil || a != "0.0.0.0:8080" {
+		t.Fatal(a, err)
+	}
+	if _, err := listenAddress(env(map[string]string{"RECORDS_LISTEN": "nonsense"})); err == nil {
+		t.Fatal("malformed address accepted")
+	}
+}
+
+func TestRootHandlerRoutesAPIAndServesSPA(t *testing.T) {
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, "index.html"), []byte("<html>shell</html>"), 0600)
+	os.MkdirAll(filepath.Join(dir, "assets"), 0700)
+	os.WriteFile(filepath.Join(dir, "assets", "app.js"), []byte("console.log(1)"), 0600)
+	v2 := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("v2")) })
+	legacy := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("legacy")) })
+	h := rootHandler(v2, legacy, dir)
+	get := func(p string) (int, string) {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", p, nil))
+		return w.Code, w.Body.String()
+	}
+	if _, b := get("/api/v2/me"); b != "v2" {
+		t.Fatal("v2 not routed", b)
+	}
+	if _, b := get("/api/health"); b != "legacy" {
+		t.Fatal("legacy not routed", b)
+	}
+	if c, b := get("/app/bundles/abc"); c != 200 || !strings.Contains(b, "shell") {
+		t.Fatal("SPA fallback failed", c, b)
+	}
+	if _, b := get("/assets/app.js"); !strings.Contains(b, "console") {
+		t.Fatal("asset not served", b)
+	}
+	if c, _ := get("/assets/../../etc/passwd"); c == 200 {
+		t.Fatal("traversal served")
+	}
+	if c, _ := get("/assets/missing.js"); c != 404 {
+		t.Fatal("missing asset must 404, not return the shell", c)
+	}
+}
