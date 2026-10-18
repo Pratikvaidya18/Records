@@ -18,6 +18,7 @@ const (
 	modeEmployee = "employee"
 	modeOvertime = "overtime"
 	modeBlank    = "blank"
+	modeForm     = "form" // no columns: one labelled form (card/slip) per employee
 	modeEvent    = "event:" // + fines | damages | advances
 )
 
@@ -46,6 +47,8 @@ type docModel struct {
 	Withheld  []string // money columns whose total is withheld because a value is missing
 	PeriodTxt string
 	DaysInMon int
+	Cards     [][]headerVal // form mode: resolved fields per card
+	CardRef   []string      // form mode: employee code per card
 }
 
 var (
@@ -103,6 +106,25 @@ type rowCtx struct {
 	month  *workforce.MonthRecord
 	event  *workforce.Event
 	serial int
+}
+
+func (rc rowCtx) code() string {
+	if rc.emp != nil {
+		return rc.emp.Code
+	}
+	if rc.month != nil {
+		return rc.month.EmployeeCode
+	}
+	return ""
+}
+
+func perEmployeeBinding(b string) bool {
+	for _, p := range []string{"emp.", "month.", "earn.", "deduct.", "leave.", "calc.total_"} {
+		if strings.HasPrefix(b, p) {
+			return true
+		}
+	}
+	return false
 }
 
 // resolution outcome for one binding
@@ -391,7 +413,54 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 		m.Missing = append(m.Missing, workforce.MissingFact{FormatID: e.ID, Column: col, Binding: binding, Employee: emp, Reason: reason})
 	}
 	// Per-employee documents (cards, slips, certificates) bind emp.*/month.*
-	// in the header; they resolve only when the request carries one employee.
+	// in the header. In a register they resolve only when the request carries
+	// one employee; column-less forms print one card per employee.
+	resolveHeader := func(single *rowCtx, first bool) []headerVal {
+		var out []headerVal
+		for _, h := range e.HeaderFields {
+			hv := headerVal{Label: cleanLabel(h.Label), Binding: h.Binding, Cell: h.Cell}
+			label := "header: " + strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(hv.Label), ":"))
+			perEmp := perEmployeeBinding(h.Binding)
+			switch {
+			case h.Binding == "":
+				if first {
+					addMissing(label, "", "", "unbound_column")
+				}
+			case isSignBinding(h.Binding):
+				// signature/thumb impression: left blank by design
+			case perEmp && !res.knownColumnBinding(h.Binding):
+				if first {
+					unknown[h.Binding] = true
+					addMissing(label, h.Binding, "", "unbound_column")
+				}
+			case perEmp && single == nil:
+				if first {
+					addMissing(label, h.Binding, "", "value_not_supplied")
+				}
+			case perEmp:
+				hv.Value, _ = res.cell(h.Binding, *single)
+				if hv.Value == "" {
+					addMissing(label, h.Binding, single.code(), "value_not_supplied")
+				}
+			default:
+				v, st := res.header(h.Binding)
+				switch {
+				case st == resUnknown:
+					if first {
+						unknown[h.Binding] = true
+						addMissing(label, h.Binding, "", "unbound_column")
+					}
+				default:
+					hv.Value = v
+					if v == "" && first {
+						addMissing(label, h.Binding, "", "value_not_supplied")
+					}
+				}
+			}
+			out = append(out, hv)
+		}
+		return out
+	}
 	var single *rowCtx
 	if len(req.Employees) == 1 {
 		single = &rowCtx{emp: &req.Employees[0], serial: 1}
@@ -400,40 +469,6 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 				single.month = &req.Months[i]
 			}
 		}
-	}
-	for _, h := range e.HeaderFields {
-		hv := headerVal{Label: cleanLabel(h.Label), Binding: h.Binding, Cell: h.Cell}
-		label := "header: " + strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(hv.Label), ":"))
-		perEmp := strings.HasPrefix(h.Binding, "emp.") || strings.HasPrefix(h.Binding, "month.") || strings.HasPrefix(h.Binding, "earn.") || strings.HasPrefix(h.Binding, "deduct.") || strings.HasPrefix(h.Binding, "leave.")
-		switch {
-		case h.Binding == "":
-			addMissing(label, "", "", "unbound_column")
-		case isSignBinding(h.Binding):
-			// signature/thumb impression: left blank by design
-		case perEmp && !res.knownColumnBinding(h.Binding):
-			unknown[h.Binding] = true
-			addMissing(label, h.Binding, "", "unbound_column")
-		case perEmp && single == nil:
-			addMissing(label, h.Binding, "", "value_not_supplied")
-		case perEmp:
-			hv.Value, _ = res.cell(h.Binding, *single)
-			if hv.Value == "" {
-				addMissing(label, h.Binding, single.emp.Code, "value_not_supplied")
-			}
-		default:
-			v, st := res.header(h.Binding)
-			switch st {
-			case resUnknown:
-				unknown[h.Binding] = true
-				addMissing(label, h.Binding, "", "unbound_column")
-			default:
-				hv.Value = v
-				if v == "" {
-					addMissing(label, h.Binding, "", "value_not_supplied")
-				}
-			}
-		}
-		m.Header = append(m.Header, hv)
 	}
 	m.Money = make([]bool, len(e.Columns))
 	for i, c := range e.Columns {
@@ -491,6 +526,26 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 	default:
 		m.Mode = modeBlank
 	}
+
+	if len(e.Columns) == 0 {
+		hasPerEmp := false
+		for _, h := range e.HeaderFields {
+			hasPerEmp = hasPerEmp || (perEmployeeBinding(h.Binding) && res.knownColumnBinding(h.Binding))
+		}
+		m.Mode = modeForm
+		if hasPerEmp && len(bases) > 0 {
+			for i, b := range bases {
+				m.Cards = append(m.Cards, resolveHeader(&rowCtx{emp: b.emp, month: b.month, serial: i + 1}, i == 0))
+				m.CardRef = append(m.CardRef, b.code)
+			}
+		} else {
+			m.Cards = [][]headerVal{resolveHeader(single, true)}
+			m.CardRef = []string{""}
+		}
+		m.Header = m.Cards[0]
+		return finishModel(m, unknown), nil
+	}
+	m.Header = resolveHeader(single, true)
 
 	var ctxs []rowCtx
 	var refs []string

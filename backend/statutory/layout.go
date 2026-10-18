@@ -31,6 +31,7 @@ const (
 	rowSlack   = 0.6 // per table row allowance for collapsed borders
 	sigBlockH  = 46.0
 	footerSize = 6.5
+	hfGap      = 18.0
 )
 
 // measurer measures and wraps text with the pinned fonts' unkerned advances.
@@ -141,6 +142,7 @@ type pageClass struct {
 	MinRowH     float64
 	HeaderCols  int
 	BodyLineFac float64
+	Tight       bool
 }
 
 func pageClassFor(sz render.PageSize, ncols int) pageClass {
@@ -204,8 +206,11 @@ type layoutPlan struct {
 	TotalsH   float64
 	Footer    []tline // signature blocks
 	FooterH   float64
-	Pages     [][2]int // row ranges
+	Pages     [][2]int // row ranges (form mode: card index)
 	Scripts   map[string]bool
+	Form      bool
+	CardHF    [][][]hfCell
+	CardRowH  [][]float64
 }
 
 func (lp *layoutPlan) theadH() float64 {
@@ -255,6 +260,9 @@ func isDayCol(c workforce.Column) bool {
 // explicit page breaks. It is deterministic for a given model.
 func planLayout(m *docModel, ms measurer, status string) (*layoutPlan, error) {
 	ncols := len(m.Columns)
+	if m.Mode == modeForm {
+		return planForm(m, ms, status)
+	}
 	if ncols == 0 {
 		return nil, fmt.Errorf("FORMAT_HAS_NO_COLUMNS: %s has no columns to lay out", m.Entry.ID)
 	}
@@ -265,13 +273,19 @@ func planLayout(m *docModel, ms measurer, status string) (*layoutPlan, error) {
 			return nil, lastErr
 		}
 		pc := pageClassFor(sz, ncols)
-		for _, shrink := range []float64{0, 0.5, 1} {
-			if shrink > 0 && sz.Name != render.A3Landscape.Name {
+		// On A3 only: smaller type, then tighter minimum widths (more wrapping
+		// of headings and text; numbers are never wrapped or shrunk below 5.5pt).
+		for _, v := range []struct {
+			shrink float64
+			tight  bool
+		}{{0, false}, {0.5, false}, {1, false}, {1, true}, {1.5, true}} {
+			if v.shrink > 0 && sz.Name != render.A3Landscape.Name {
 				break
 			}
 			pc2 := pc
-			pc2.Body -= shrink
-			pc2.Head -= shrink
+			pc2.Body -= v.shrink
+			pc2.Head = math.Max(pc2.Head-v.shrink, 5)
+			pc2.Tight = v.tight
 			lp, err := planWith(m, ms, pc2, status)
 			if err == nil {
 				return lp, nil
@@ -292,7 +306,10 @@ func planWith(m *docModel, ms measurer, pc pageClass, status string) (*layoutPla
 	minW := make([]float64, n)
 	weight := make([]float64, n)
 	for j, c := range cols {
-		floor := 22.0
+		floor, headCap, textCap, wordCap := 22.0, 46.0, 70.0, 90.0
+		if pc.Tight {
+			floor, headCap, textCap, wordCap = 16, 30, 46, 56
+		}
 		if isDayCol(c) {
 			floor = 12
 		}
@@ -301,7 +318,7 @@ func planWith(m *docModel, ms measurer, pc pageClass, status string) (*layoutPla
 		for _, t := range tokens(strings.ReplaceAll(c.Label, "\n", " ")) {
 			headWord = math.Max(headWord, ms.width(strings.TrimRight(t, " "), pc.Head, true))
 		}
-		mw = math.Max(mw, math.Min(headWord, 46)+2*pad)
+		mw = math.Max(mw, math.Min(headWord, headCap)+2*pad)
 		mw = math.Max(mw, ms.width(c.Number, pc.Head, true)+2*pad)
 		total := 0.0
 		cnt := 0
@@ -313,7 +330,7 @@ func planWith(m *docModel, ms measurer, pc pageClass, status string) (*layoutPla
 			if isNumeric(v) || !strings.ContainsAny(v, " /-") {
 				lim := 1e9
 				if !isNumeric(v) {
-					lim = 90 // long unbreakable text may still break by character
+					lim = wordCap // long unbreakable text may still break by character
 				}
 				mw = math.Max(mw, math.Min(ms.width(v, pc.Body, false), lim)+2*pad)
 			} else {
@@ -321,7 +338,7 @@ func planWith(m *docModel, ms measurer, pc pageClass, status string) (*layoutPla
 				for _, t := range tokens(v) {
 					longest = math.Max(longest, ms.width(strings.TrimRight(t, " "), pc.Body, false))
 				}
-				mw = math.Max(mw, math.Min(longest, 70)+2*pad)
+				mw = math.Max(mw, math.Min(longest, textCap)+2*pad)
 			}
 			total += ms.width(v, pc.Body, false)
 			cnt++
@@ -369,102 +386,16 @@ func planWith(m *docModel, ms measurer, pc pageClass, status string) (*layoutPla
 	}
 	lp.ColW[n-1] += math.Floor((lp.ContentW-acc)*100) / 100
 
-	note := func(s string) {
-		for _, r := range s {
-			if r == 0x20B9 && !ms.m.LatinHasGlyph(r) {
-				lp.Scripts["devanagari"] = true
-			}
-			if r >= 0x0C80 && r <= 0x0CFF {
-				lp.Scripts[scriptKannada] = true
-			}
-			for _, f := range scriptFonts {
-				if r >= f.Lo && r <= f.Hi {
-					lp.Scripts[f.Script] = true
-				}
-			}
-		}
-	}
+	note := lp.note
 
-	// ---- title block (page 1)
+	// ---- title block (page 1) and header block
 	e := m.Entry
-	isTitle := func(s string) bool {
-		l := strings.ToLower(strings.TrimSpace(s))
-		if l == "" {
-			return false
-		}
-		for _, k := range []string{e.FormCode, e.Title} {
-			k = strings.ToLower(strings.TrimSpace(k))
-			if k != "" && (l == k || strings.Contains(l, k) || (len(l) > 5 && strings.Contains(k, l))) {
-				return true
-			}
-		}
-		return false
-	}
-	addTitle := func(s string, size float64, bold bool) {
-		note(s)
-		lh := lineH(size, hasIndic(s))
-		lines := ms.wrap(s, lp.ContentW*0.92, size, bold)
-		lp.Title = append(lp.Title, tline{Lines: lines, Size: size, Bold: bold, LH: lh})
-		lp.TitleH += float64(len(lines)) * lh
-	}
-	titleLines := e.TitleLines
-	if len(titleLines) == 0 {
-		titleLines = []string{e.FormCode, e.Title}
-	}
-	ruleSeen := e.RuleRef == ""
-	for _, t := range titleLines {
-		t = strings.TrimSpace(strings.ReplaceAll(t, " ", " "))
-		if t == "" {
-			continue
-		}
-		if e.RuleRef != "" && strings.Contains(strings.ToLower(t), strings.ToLower(e.RuleRef)) {
-			ruleSeen = true
-		}
-		if isTitle(t) {
-			addTitle(t, pc.Title, true)
-		} else {
-			addTitle(t, pc.Sub, false)
-		}
-	}
-	if !ruleSeen {
-		addTitle("("+e.RuleRef+")", pc.Sub, false)
-	}
-	lp.TitleH += 10 + 8 // top rule gap + gap below titles
-
-	// ---- header block
+	lp.planTitle(m, ms)
 	hcols := pc.HeaderCols
 	if len(m.Header) < 2 {
 		hcols = 1
 	}
-	gap := 18.0
-	fieldW := (lp.ContentW - gap*float64(hcols-1)) / float64(hcols)
-	hsize := pc.Body
-	hlh := lineH(hsize, false)
-	for i := 0; i < len(m.Header); i += hcols {
-		var row []hfCell
-		rh := 0.0
-		for k := 0; k < hcols && i+k < len(m.Header); k++ {
-			h := m.Header[i+k]
-			note(h.Label)
-			note(h.Value)
-			lw := math.Min(ms.width(strings.TrimSpace(h.Label), hsize, true)+6, fieldW*0.46)
-			lw = math.Ceil(lw)
-			lab := ms.wrap(strings.TrimSpace(h.Label), lw-6, hsize, true)
-			val := ms.wrap(h.Value, fieldW-lw-4, hsize, false)
-			row = append(row, hfCell{Label: lab, Value: val, LabelW: lw})
-			l := math.Max(float64(len(lab)), float64(len(val)))
-			if hasIndic(h.Label + h.Value) {
-				l *= lineH(hsize, true) / hlh
-			}
-			rh = math.Max(rh, l*hlh+5)
-		}
-		lp.HF = append(lp.HF, row)
-		lp.HFRowH = append(lp.HFRowH, math.Ceil(rh))
-		lp.HFH += math.Ceil(rh)
-	}
-	if len(m.Header) > 0 {
-		lp.HFH += 8
-	}
+	lp.HF, lp.HFRowH, lp.HFH = lp.planHF(m.Header, hcols, pc.Body, 0, ms)
 
 	// ---- continuation line (pages 2..n)
 	lp.ContLine = strings.TrimSpace(joinNonEmpty(" · ", e.FormCode, e.Title, m.PeriodTxt, m.Entry.State))
@@ -595,27 +526,9 @@ func planWith(m *docModel, ms measurer, pc pageClass, status string) (*layoutPla
 		lp.TotalsH = pc.MinRowH
 	}
 
-	// ---- signature/footer lines
-	if len(e.FooterLines) > 0 {
-		k := len(e.FooterLines)
-		bw := math.Min(lp.ContentW/float64(k)-12, 220)
-		maxl := 1
-		for _, f := range e.FooterLines {
-			note(f)
-			lines := ms.wrap(strings.TrimSpace(f), bw, pc.Body, true)
-			lp.Footer = append(lp.Footer, tline{Lines: lines, Size: pc.Body, Bold: true, LH: lineH(pc.Body, hasIndic(f))})
-			maxl = max(maxl, len(lines))
-		}
-		lp.FooterH = sigBlockH + float64(maxl)*lineH(pc.Body, true)
-	}
-
-	// ---- page footer may wrap when the status text is long
-	pf := pageFooterText(status, 99, 99)
-	pfLines := ms.wrap(pf, lp.ContentW-12, footerSize, false)
-	if need := float64(len(pfLines))*lineH(footerSize, false) + 18; need > pc.MB {
-		lp.PC.MB = math.Ceil(need)
-		pc.MB = lp.PC.MB
-	}
+	lp.planFooter(m, ms)
+	lp.planPageFooter(status, ms)
+	pc = lp.PC
 
 	// ---- explicit pagination
 	avail := func(first bool) float64 {
@@ -665,6 +578,161 @@ func planWith(m *docModel, ms measurer, pc pageClass, status string) (*layoutPla
 		first = false
 	}
 	return lp, nil
+}
+
+// planFooter wraps the signature blocks printed after the table.
+func (lp *layoutPlan) planFooter(m *docModel, ms measurer) {
+	pc := lp.PC
+	if k := len(m.Entry.FooterLines); k > 0 {
+		bw := math.Min(lp.ContentW/float64(k)-12, 220)
+		maxl := 1
+		for _, f := range m.Entry.FooterLines {
+			lp.note(f)
+			lines := ms.wrap(strings.TrimSpace(f), bw, pc.Body, true)
+			lp.Footer = append(lp.Footer, tline{Lines: lines, Size: pc.Body, Bold: true, LH: lineH(pc.Body, hasIndic(f))})
+			maxl = max(maxl, len(lines))
+		}
+		lp.FooterH = sigBlockH + float64(maxl)*lineH(pc.Body, true)
+	}
+}
+
+// planPageFooter grows the bottom margin when a long status text wraps.
+func (lp *layoutPlan) planPageFooter(status string, ms measurer) {
+	lp.note(status)
+	lines := ms.wrap(pageFooterText(status, 99, 99), lp.ContentW-12, footerSize, false)
+	if need := float64(len(lines))*lineH(footerSize, hasIndic(status)) + 18; need > lp.PC.MB {
+		lp.PC.MB = math.Ceil(need)
+	}
+}
+
+// planForm lays out a column-less format (employment card, wage slip, ID
+// card): one page per card with the title, numbered label/value fields on
+// thin rules (the Karma sample style) and the signature blocks.
+func planForm(m *docModel, ms measurer, status string) (*layoutPlan, error) {
+	sz := render.A4Portrait
+	if m.Entry.Orientation == "landscape" {
+		sz = render.A4Landscape
+	}
+	pc := pageClassFor(sz, 0)
+	pc.Body = 9
+	lp := &layoutPlan{PC: pc, Scripts: map[string]bool{}, Form: true}
+	lp.ContentW = sz.W - pc.ML - pc.MR
+	lp.planTitle(m, ms)
+	maxH := 0.0
+	for i, card := range m.Cards {
+		rows, rh, tot := lp.planHF(card, 1, pc.Body, 24, ms)
+		lp.CardHF = append(lp.CardHF, rows)
+		lp.CardRowH = append(lp.CardRowH, rh)
+		maxH = math.Max(maxH, tot)
+		lp.Pages = append(lp.Pages, [2]int{i, i + 1})
+	}
+	lp.HF, lp.HFRowH = lp.CardHF[0], lp.CardRowH[0]
+	lp.planFooter(m, ms)
+	lp.planPageFooter(status, ms)
+	if lp.PC.MT+lp.TitleH+maxH+lp.FooterH+lp.PC.MB+pageSlack > sz.H {
+		return nil, &blockErr{code: "LAYOUT_TOO_TALL", field: m.Entry.ID, msg: "The form's fields do not fit on one page; no text was truncated."}
+	}
+	return lp, nil
+}
+
+func (lp *layoutPlan) note(s string) {
+	for _, r := range s {
+		if r == 0x20B9 {
+			lp.Scripts["devanagari"] = true
+		}
+		if r >= 0x0C80 && r <= 0x0CFF {
+			lp.Scripts[scriptKannada] = true
+		}
+		for _, f := range scriptFonts {
+			if r >= f.Lo && r <= f.Hi {
+				lp.Scripts[f.Script] = true
+			}
+		}
+	}
+}
+
+// planTitle wraps the printed title lines (centred; form code and title bold)
+// and the rule reference when no title line already carries it.
+func (lp *layoutPlan) planTitle(m *docModel, ms measurer) {
+	e, pc := m.Entry, lp.PC
+	isTitle := func(s string) bool {
+		l := strings.ToLower(strings.TrimSpace(s))
+		if l == "" {
+			return false
+		}
+		for _, k := range []string{e.FormCode, e.Title} {
+			k = strings.ToLower(strings.TrimSpace(k))
+			if k != "" && (l == k || strings.Contains(l, k) || (len(l) > 5 && strings.Contains(k, l))) {
+				return true
+			}
+		}
+		return false
+	}
+	addTitle := func(s string, size float64, bold bool) {
+		lp.note(s)
+		lh := lineH(size, hasIndic(s))
+		lines := ms.wrap(s, lp.ContentW*0.92, size, bold)
+		lp.Title = append(lp.Title, tline{Lines: lines, Size: size, Bold: bold, LH: lh})
+		lp.TitleH += float64(len(lines)) * lh
+	}
+	titleLines := e.TitleLines
+	if len(titleLines) == 0 {
+		titleLines = []string{e.FormCode, e.Title}
+	}
+	ruleSeen := e.RuleRef == ""
+	for _, t := range titleLines {
+		t = strings.TrimSpace(strings.ReplaceAll(t, "\u00a0", " "))
+		if t == "" {
+			continue
+		}
+		if e.RuleRef != "" && strings.Contains(strings.ToLower(t), strings.ToLower(e.RuleRef)) {
+			ruleSeen = true
+		}
+		if isTitle(t) {
+			addTitle(t, pc.Title, true)
+		} else {
+			addTitle(t, pc.Sub, false)
+		}
+	}
+	if !ruleSeen {
+		addTitle("("+e.RuleRef+")", pc.Sub, false)
+	}
+	lp.TitleH += 10 + 8 // top rule gap + gap below titles
+}
+
+// planHF lays out label/value fields in hcols columns. minRow adds air for
+// stand-alone forms (cards, slips) in the style of the Karma sample.
+func (lp *layoutPlan) planHF(header []headerVal, hcols int, hsize, minRow float64, ms measurer) ([][]hfCell, []float64, float64) {
+	var rows [][]hfCell
+	var rowH []float64
+	total := 0.0
+	fieldW := (lp.ContentW - hfGap*float64(hcols-1)) / float64(hcols)
+	hlh := lineH(hsize, false)
+	for i := 0; i < len(header); i += hcols {
+		var row []hfCell
+		rh := minRow
+		for k := 0; k < hcols && i+k < len(header); k++ {
+			h := header[i+k]
+			lp.note(h.Label)
+			lp.note(h.Value)
+			lw := math.Ceil(math.Min(ms.width(strings.TrimSpace(h.Label), hsize, true)+6, fieldW*0.46))
+			lab := ms.wrap(strings.TrimSpace(h.Label), lw-6, hsize, true)
+			val := ms.wrap(h.Value, fieldW-lw-4, hsize, false)
+			row = append(row, hfCell{Label: lab, Value: val, LabelW: lw})
+			l := math.Max(float64(len(lab)), float64(len(val)))
+			if hasIndic(h.Label + h.Value) {
+				l *= lineH(hsize, true) / hlh
+			}
+			rh = math.Max(rh, l*hlh+5)
+		}
+		rows = append(rows, row)
+		rowH = append(rowH, math.Ceil(rh))
+		total += math.Ceil(rh)
+	}
+	if len(header) > 0 {
+		total += 8
+	}
+	return rows, rowH, total
 }
 
 func firstNonEmpty(rows [][]string, j int) string {
@@ -790,7 +858,7 @@ table.g td.note{text-align:center;color:%s;font-style:normal}
 			d.WriteString("<div class=\"wm\"></div>\n")
 		}
 		d.WriteString("<div class=\"ct\"><div class=\"rule\"><i></i></div>\n")
-		if pi == 0 {
+		if pi == 0 || lp.Form {
 			for _, t := range lp.Title {
 				w := "400"
 				if t.Bold {
@@ -799,43 +867,22 @@ table.g td.note{text-align:center;color:%s;font-style:normal}
 				fmt.Fprintf(&d, "<div class=\"tl\" style=\"font-size:%spt;line-height:%spt;height:%spt;font-weight:%s\">%s</div>\n", f2(t.Size), f2(t.LH), f2(float64(len(t.Lines))*t.LH), w, escLines(t.Lines))
 			}
 			d.WriteString("<div class=\"gap\"></div>\n")
-			if len(lp.HF) > 0 {
-				ncell := pc.HeaderCols
-				if len(m.Header) < 2 {
-					ncell = 1
-				}
-				fieldW := (lp.ContentW - 18*float64(ncell-1)) / float64(ncell)
-				fmt.Fprintf(&d, "<table class=\"hb\" style=\"width:%spt\">", f2(lp.ContentW))
-				d.WriteString("<colgroup>")
-				for k := 0; k < ncell; k++ {
-					if k > 0 {
-						d.WriteString(`<col style="width:18pt">`)
-					}
-					fmt.Fprintf(&d, `<col style="width:%spt">`, f2(fieldW))
-				}
-				d.WriteString("</colgroup>")
-				for ri, row := range lp.HF {
-					fmt.Fprintf(&d, "<tr style=\"height:%spt\">", f2(lp.HFRowH[ri]))
-					for k := 0; k < ncell; k++ {
-						if k > 0 {
-							d.WriteString("<td></td>")
-						}
-						if k >= len(row) {
-							d.WriteString("<td></td>")
-							continue
-						}
-						c := row[k]
-						fmt.Fprintf(&d, "<td><table style=\"width:%spt\"><tr><td class=\"hl\" style=\"width:%spt\">%s</td><td class=\"hv\">%s</td></tr></table></td>", f2(fieldW), f2(c.LabelW), escLines(c.Label), escLines(c.Value))
-					}
-					d.WriteString("</tr>\n")
-				}
-				d.WriteString("</table>\n<div class=\"gap\"></div>\n")
+			ncell := pc.HeaderCols
+			if len(m.Header) < 2 {
+				ncell = 1
+			}
+			if lp.Form {
+				writeHF(&d, lp.CardHF[pi], lp.CardRowH[pi], 1, lp.ContentW)
+			} else {
+				writeHF(&d, lp.HF, lp.HFRowH, ncell, lp.ContentW)
 			}
 		} else {
 			fmt.Fprintf(&d, "<div class=\"cont\"><span>%s</span><span>(continued)</span></div>\n", esc(lp.ContLine))
 		}
-		writeTable(&d, m, lp, pr, pi == total-1)
-		if pi == total-1 && len(lp.Footer) > 0 {
+		if !lp.Form {
+			writeTable(&d, m, lp, pr, pi == total-1)
+		}
+		if (pi == total-1 || lp.Form) && len(lp.Footer) > 0 {
 			cls := "sig"
 			if len(lp.Footer) == 1 {
 				cls = "sig one"
@@ -853,6 +900,39 @@ table.g td.note{text-align:center;color:%s;font-style:normal}
 	}
 	d.WriteString("</body></html>\n")
 	return d.Bytes()
+}
+
+// writeHF writes the label/value header block (labels bold, values on a
+// thin rule, blank rule when the value is not supplied).
+func writeHF(d *bytes.Buffer, rows [][]hfCell, rowH []float64, ncell int, contentW float64) {
+	if len(rows) == 0 {
+		return
+	}
+	fieldW := (contentW - hfGap*float64(ncell-1)) / float64(ncell)
+	fmt.Fprintf(d, "<table class=\"hb\" style=\"width:%spt\"><colgroup>", f2(contentW))
+	for k := 0; k < ncell; k++ {
+		if k > 0 {
+			fmt.Fprintf(d, `<col style="width:%spt">`, f2(hfGap))
+		}
+		fmt.Fprintf(d, `<col style="width:%spt">`, f2(fieldW))
+	}
+	d.WriteString("</colgroup>")
+	for ri, row := range rows {
+		fmt.Fprintf(d, "<tr style=\"height:%spt\">", f2(rowH[ri]))
+		for k := 0; k < ncell; k++ {
+			if k > 0 {
+				d.WriteString("<td></td>")
+			}
+			if k >= len(row) {
+				d.WriteString("<td></td>")
+				continue
+			}
+			c := row[k]
+			fmt.Fprintf(d, "<td><table style=\"width:%spt\"><tr><td class=\"hl\" style=\"width:%spt\">%s</td><td class=\"hv\">%s</td></tr></table></td>", f2(fieldW), f2(c.LabelW), escLines(c.Label), escLines(c.Value))
+		}
+		d.WriteString("</tr>\n")
+	}
+	d.WriteString("</table>\n<div class=\"gap\"></div>\n")
 }
 
 func writeTable(d *bytes.Buffer, m *docModel, lp *layoutPlan, pr [2]int, last bool) {
