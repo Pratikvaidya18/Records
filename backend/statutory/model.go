@@ -18,7 +18,7 @@ const (
 	modeEmployee = "employee"
 	modeOvertime = "overtime"
 	modeBlank    = "blank"
-	modeForm     = "form" // no columns: one labelled form (card/slip) per employee
+	modeForm     = "form"   // no columns: one labelled form (card/slip) per employee
 	modeEvent    = "event:" // + fines | damages | advances
 )
 
@@ -93,7 +93,7 @@ func isMoneyBinding(b string) bool {
 		return true
 	}
 	switch b {
-	case "month.gross", "month.total_deductions", "month.net_paid", "calc.total_earnings", "calc.total_deductions":
+	case "month.gross", "month.total_deductions", "month.net_paid", "calc.total_earnings", "calc.total_deductions", "calc.basic_da":
 		return true
 	}
 	return false
@@ -119,7 +119,7 @@ func (rc rowCtx) code() string {
 }
 
 func perEmployeeBinding(b string) bool {
-	for _, p := range []string{"emp.", "month.", "earn.", "deduct.", "leave.", "calc.total_"} {
+	for _, p := range []string{"emp.", "month.", "earn.", "deduct.", "leave.", "calc.total_", "calc.basic_da"} {
 		if strings.HasPrefix(b, p) {
 			return true
 		}
@@ -200,6 +200,21 @@ func (r *resolver) cell(b string, rc rowCtx) (string, int) {
 		return strconv.Itoa(rc.serial), resOK
 	case b == "calc.period":
 		return r.periodTxt, resOK
+	case b == "calc.basic_da":
+		// basic + DA, exact. If either part is not supplied the cell stays
+		// blank (a missing fact) instead of silently summing one part.
+		if rc.month == nil {
+			return "", resOK
+		}
+		basic, da := rc.month.Earnings["basic"], rc.month.Earnings["da"]
+		if basic == "" || da == "" {
+			return "", resOK
+		}
+		v, ok := sumDecimals([]string{basic, da})
+		if !ok {
+			return "", resOK
+		}
+		return v, resOK
 	case b == "calc.total_earnings" || b == "calc.total_deductions":
 		if rc.month == nil {
 			return "", resOK
@@ -280,7 +295,7 @@ func (r *resolver) cell(b string, rc rowCtx) (string, int) {
 // vocabulary (independent of any row's data).
 func (r *resolver) knownColumnBinding(b string) bool {
 	switch {
-	case b == "calc.serial", b == "calc.period", b == "calc.total_earnings", b == "calc.total_deductions":
+	case b == "calc.serial", b == "calc.period", b == "calc.total_earnings", b == "calc.total_deductions", b == "calc.basic_da":
 		return true
 	case isSignBinding(b), attDayRe.MatchString(b):
 		return true
@@ -527,7 +542,7 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 		m.Mode = modeBlank
 	}
 
-	if len(e.Columns) == 0 {
+	if len(e.Columns) == 0 && len(e.HeaderFields) > 0 {
 		hasPerEmp := false
 		for _, h := range e.HeaderFields {
 			hasPerEmp = hasPerEmp || (perEmployeeBinding(h.Binding) && res.knownColumnBinding(h.Binding))

@@ -97,10 +97,8 @@ def insert_rows(ws, at, k):
         ws.row_dimensions[r].height = None
 
 
-def fill_template(req, notes):
-    wb = load_workbook(req["template"])
-    ws = wb[req["sheet"]] if req.get("sheet") else wb.active
-    for h in req["header"]:
+def fill_header(ws, header, notes):
+    for h in header:
         if not h.get("cell") or h["value"] == "":
             continue
         cell = ws[h["cell"]]
@@ -113,6 +111,19 @@ def fill_template(req, notes):
             label += ":"
         cell.value = label + " " + h["value"]
         cell.data_type = "s"
+
+
+def fill_template(req, notes):
+    wb = load_workbook(req["template"])
+    ws = wb[req["sheet"]] if req.get("sheet") else wb.active
+    if req.get("cards"):
+        # One copy of the form sheet per card (employee), filled in place.
+        sheets = [ws] + [wb.copy_worksheet(ws) for _ in req["cards"][1:]]
+        for sh, card, name in zip(sheets, req["cards"], req["card_names"]):
+            fill_header(sh, card, notes)
+            sh.title = name
+        return wb
+    fill_header(ws, req["header"], notes)
     start = req["data_start_row"]
     rows = req["rows"]
     need = len(rows) + (1 if req.get("totals") else 0)
@@ -152,7 +163,50 @@ def fill_template(req, notes):
     return wb
 
 
+def generated_cards(req, notes):
+    g = req["generated"]
+    wb = Workbook()
+    plain = Font(name=FONT, size=10)
+    bold = Font(name=FONT, size=10, bold=True)
+    under = Border(bottom=THIN)
+    for i, (card, name) in enumerate(zip(req["cards"], req["card_names"])):
+        ws = wb.active if i == 0 else wb.create_sheet()
+        ws.title = name
+        r = 1
+        for line in g["title_lines"]:
+            c = ws.cell(row=r, column=1, value=line["text"])
+            c.data_type = "s"
+            c.font = Font(name=FONT, size=12 if line["bold"] else 9, bold=line["bold"])
+            c.alignment = Alignment(horizontal="center", wrap_text=True)
+            ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=2)
+            r += 1
+        r += 1
+        for h in card:
+            a = ws.cell(row=r, column=1, value=h["label"].strip())
+            a.data_type = "s"
+            a.font = bold
+            a.alignment = Alignment(vertical="bottom", wrap_text=True)
+            b = put(ws, r, 2, h["value"], False, notes)
+            b.font = plain
+            b.border = under
+            b.alignment = Alignment(vertical="bottom", wrap_text=True)
+            ws.row_dimensions[r].height = 24
+            r += 1
+        r += 2
+        for f in g["footer_lines"]:
+            ws.cell(row=r, column=2, value=f).font = bold
+            r += 1
+        ws.column_dimensions["A"].width = 45
+        ws.column_dimensions["B"].width = 60
+        ws.page_setup.orientation = g.get("orientation", "portrait")
+        ws.page_setup.paperSize = ws.PAPERSIZE_A4
+        ws.oddFooter.left.text = "Prepared with Records by Karma"
+    return wb
+
+
 def generated(req, notes):
+    if req.get("cards"):
+        return generated_cards(req, notes)
     g = req["generated"]
     wb = Workbook()
     ws = wb.active

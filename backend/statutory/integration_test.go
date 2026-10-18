@@ -113,6 +113,7 @@ func TestStatutoryChromiumIntegration(t *testing.T) {
 			long.Months = append(long.Months, mr)
 		}
 	}
+	cards := syntheticRequest(cardEntry(fileSHA(t, filepath.Join(src, cardPath))))
 	cases := []check{
 		{name: "form-t-muster-roll", req: muster, size: "a3_landscape", sheet: "nov",
 			cells: map[string]string{
@@ -127,6 +128,9 @@ func TestStatutoryChromiumIntegration(t *testing.T) {
 		{name: "form-xxi-fines", req: fines, size: "a4_landscape", sheet: "Sheet1",
 			cells:    map[string]string{"B17": "str:Chitra Synthetic:General", "J17": "int:150:0.00", "J18": "float:75.25:0.00", "B19": "str:Lokesh Synthetic:General", "A21": "str:Total:General", "J21": "float:525.25:0.00"},
 			mustText: []string{"Register of Fines", "Chitra Synthetic", "75.25", "525.25", "Signature of Principal Employer"}},
+		{name: "form-xiv-employment-cards", req: cards, size: "a4_portrait", sheet: "KD-004",
+			cells:    map[string]string{"A13": "str:1. Name of workman: " + kannadaName + ":General", "A17": "str:5. Wage Period: September 2026:General"},
+			mustText: []string{"Employment Card", "Form XIV", "Asha Synthetic", "Zubin Synthetic", "Helper / Material handling", "September 2026"}},
 		{name: "form-xxiii-overtime-100-rows", req: long, size: "a4_landscape", sheet: "Sheet1", pages: 4,
 			cells:    map[string]string{"B115": "str:KX-224:General", "A116": "str:Total:General", "K116": "int:131250:0.00", "A117": ""},
 			mustText: []string{"(continued)", "KX-224", "131250.00", "Page 4 of 4"}},
@@ -177,6 +181,14 @@ func TestStatutoryChromiumIntegration(t *testing.T) {
 			// Every row prints on the page the planner assigned it to.
 			for pi, pr := range doc.Plan.Pages {
 				txt := pdfPageText(t, res.PDF, pi+1)
+				if doc.Plan.Form {
+					for i := pr[0]; i < pr[1]; i++ {
+						if name := doc.Model.Cards[i][4].Value; i != 3 && !strings.Contains(strings.Join(strings.Fields(txt), " "), strings.Join(strings.Fields(name), " ")[:5]) {
+							t.Errorf("card %d (%s) not on planned page %d", i+1, name, pi+1)
+						}
+					}
+					continue
+				}
 				for i := pr[0]; i < pr[1]; i++ {
 					if ref := doc.Model.RowRef[i]; tc.name != "form-xxi-fines" && !strings.Contains(txt, ref) {
 						t.Errorf("row %d (%s) not on planned page %d", i+1, ref, pi+1)

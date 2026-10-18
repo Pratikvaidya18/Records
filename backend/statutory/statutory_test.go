@@ -145,6 +145,82 @@ func TestMissingFactsBlankStaysBlank(t *testing.T) {
 	}
 }
 
+func TestCalcBasicDA(t *testing.T) {
+	req := syntheticRequest(overtimeEntry("x"))
+	req.Entry.Columns[10].Binding = "calc.basic_da"
+	req.Entry.Columns[10].Label = "Basic + DA"
+	res, _ := newResolver(req)
+	if !res.knownColumnBinding("calc.basic_da") || !isMoneyBinding("calc.basic_da") || !perEmployeeBinding("calc.basic_da") {
+		t.Fatal("calc.basic_da not in vocabulary")
+	}
+	if v, _ := res.cell("calc.basic_da", rowCtx{month: &req.Months[0]}); v != "15000.50" {
+		t.Errorf("basic+da = %q", v)
+	}
+	req.Months[4].Earnings["da"] = "" // KD-005: DA not supplied
+	m, _ := buildModel(req)
+	j := colIndex(req.Entry, "calc.basic_da")
+	if m.Rows[1][j] != "" || len(missingFor(m.Missing, "KD-005", "calc.basic_da")) != 1 {
+		t.Errorf("half-supplied basic/da must be blank and missing: %q", m.Rows[1][j])
+	}
+	if m.Totals[j] != "" || m.Rows[0][j] != "15000.50" {
+		t.Errorf("total must be withheld: %q", m.Totals[j])
+	}
+	delete(req.Months[4].Earnings, "basic")
+	m, _ = buildModel(req)
+	if m.Rows[1][j] != "" || len(missingFor(m.Missing, "KD-005", "calc.basic_da")) != 1 {
+		t.Error("both missing")
+	}
+}
+
+func TestFormModeCards(t *testing.T) {
+	req := syntheticRequest(cardEntry("x"))
+	doc, err := prepare(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := doc.Model
+	if m.Mode != modeForm || len(m.Cards) != 25 || m.CardRef[3] != "KD-004" || m.Cards[3][4].Value != kannadaName || m.Cards[0][8].Value != "September 2026" {
+		t.Fatalf("cards %s %d", m.Mode, len(m.Cards))
+	}
+	if doc.Plan.PC.Size.Name != "a4_portrait" {
+		t.Error("cards must be A4 portrait")
+	}
+	for _, p := range doc.Plan.Pages {
+		if n := p[1] - p[0]; n < 1 || n > maxCardsPerPage {
+			t.Errorf("page with %d cards", n)
+		}
+	}
+	if doc.Plan.Pages[0][1] < 2 {
+		t.Error("fewer than 2 cards on the first page")
+	}
+	if strings.Count(string(doc.HTML), `class="card"`) != 25 {
+		t.Error("card count in HTML")
+	}
+	// Remarks blank for each employee; unbound fields reported once.
+	if len(missingFor(m.Missing, "KD-001", "month.remarks")) != 1 || len(missingFor(m.Missing, "KD-025", "month.remarks")) != 1 {
+		t.Error("per-card missing facts")
+	}
+	n := 0
+	for _, f := range m.Missing {
+		if f.Reason == "unbound_column" {
+			n++
+		}
+	}
+	if n != 2 {
+		t.Errorf("unbound header fields reported %d times, want 2", n)
+	}
+	// No columns and no fields: blocked.
+	req.Entry.HeaderFields = nil
+	if _, err := prepare(req); err == nil || !strings.Contains(err.Error(), "") {
+		t.Error("empty format accepted")
+	} else {
+		var be *render.BlockedError
+		if !errors.As(err, &be) || be.Blockers[0].Code != "FORMAT_HAS_NO_COLUMNS" {
+			t.Errorf("got %v", err)
+		}
+	}
+}
+
 func TestPerEmployeeHeader(t *testing.T) {
 	req := syntheticRequest(finesEntry("x"))
 	req.Entry.HeaderFields = []workforce.HeaderField{{Label: "Name", Binding: "emp.name"}, {Label: "Wages", Binding: "month.gross"}, {Label: "Signature", Binding: "sign.employer"}, {Label: "Workers", Binding: "loc.headcount"}}

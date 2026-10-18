@@ -31,8 +31,9 @@ RUN --mount=type=secret,id=extra_ca,required=false \
 # Runtime: official Playwright image (Ubuntu 24.04) already ships a Chromium build and Python 3.12,
 # so no OS package downloads are needed at build time.
 FROM mcr.microsoft.com/playwright:v1.55.0-noble
-COPY --from=py /out /opt/pylib
-ENV PYTHONPATH=/opt/pylib
+# The renderers run Python isolated (-I), which ignores PYTHONPATH, so openpyxl goes
+# into the system interpreter's dist-packages (Ubuntu 24.04 Python 3.12).
+COPY --from=py /out /usr/lib/python3/dist-packages/
 RUN mkdir -p /data && chown pwuser /data
 COPY --from=api /out/records-api /app/records-api
 COPY --from=web /src/frontend/dist /app/web
@@ -45,8 +46,7 @@ ENV RECORDS_DEVELOPMENT_MODE=synthetic-only \
     RECORDS_STATIC_DIR=/app/web \
     RECORDS_FORMATS_DIR=/app/formats/source \
     RECORDS_PDF_ENGINE=chromium \
-    RECORDS_CHROMIUM_PATH=/ms-playwright/chromium-1187/chrome-linux/chrome \
-    PYTHONPATH=/opt/pylib
+    RECORDS_CHROMIUM_PATH=/ms-playwright/chromium-1187/chrome-linux/chrome
 USER pwuser
 EXPOSE 8080
 VOLUME ["/data"]

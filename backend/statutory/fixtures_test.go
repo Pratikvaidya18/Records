@@ -160,6 +160,35 @@ func finesEntry(sum string) workforce.FormatEntry {
 	}
 }
 
+const cardPath = "CLRA/Done Format/Karnataka/Form XIV Employment Card.xlsx"
+
+// cardEntry mirrors the owner's CLRA Karnataka Form XIV employment card
+// (no columns; labels in A8:A26 with values written after them).
+func cardEntry(sum string) workforce.FormatEntry {
+	return workforce.FormatEntry{
+		ID: "clra-karnataka-form-xiv-employment-card", Act: "Contract Labour (Regulation and Abolition) Act, 1970", ActCode: "clra", State: "Karnataka",
+		FormCode: "Form XIV", Title: "Employment Card", RuleRef: "Rule 76", Regime: "pre_code", Kind: "card", Frequency: "once", Language: "en",
+		Source: workforce.FormatSource{Path: cardPath, SHA256: sum, Type: "xlsx", Sheet: "Sheet1", Origin: "owner_supplied"},
+		HeaderFields: []workforce.HeaderField{
+			{Label: "Name and address of contractor:", Binding: "loc.contractor", Cell: "A8"},
+			{Label: "Nature and location of work:", Binding: "loc.nature_of_work", Cell: "A9"},
+			{Label: "Name and address of establishment in/under which contract is carried on:", Binding: "loc.name", Cell: "A10"},
+			{Label: "Name and address of principal employer:", Binding: "loc.principal_employer", Cell: "A11"},
+			{Label: "1. Name of workman:", Binding: "emp.name", Cell: "A13"},
+			{Label: "2. Serial Number in the Register of Workmen Employed:", Binding: "", Cell: "A14"},
+			{Label: "3. Nature of employment/designation:", Binding: "emp.designation", Cell: "A15"},
+			{Label: "4. Wage rate (with particulars of unit, in case of piece work)", Binding: "month.rate_of_wages", Cell: "A16"},
+			{Label: "5. Wage Period", Binding: "calc.period", Cell: "A17"},
+			{Label: "6. Tenure of Employment:", Binding: "", Cell: "A18"},
+			{Label: "7. Date of Joining:", Binding: "emp.doj", Cell: "A19"},
+			{Label: "8. Remarks:", Binding: "month.remarks", Cell: "A20"},
+			{Label: "Signature of contractor", Binding: "sign.employer", Cell: "B22"},
+		},
+		TitleLines:  []string{"Contract Labour (Regulation And Abolition Karnataka) Rules, 1974", "Form XIV", "Rule 76", "Employment Card"},
+		Orientation: "portrait", Status: "source_format",
+	}
+}
+
 const kannadaName = "ಸುಮಿತ್ರಾ ಹೆಗಡೆ"
 const trickyName = `Ravi "Ravi" D'Souza <&> Sons`
 
