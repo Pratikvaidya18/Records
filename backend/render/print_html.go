@@ -153,7 +153,7 @@ func PrintHTML(ctx context.Context, doc []byte, plan PrintPlan) ([]byte, PrintIn
 		return nil, info, engineBlocked("RECORDS_CHROMIUM_PATH", fmt.Sprintf("Chromium --version failed or was unrecognised: %.200s", version))
 	}
 	info.ChromiumVersion = version
-	root := os.Geteuid() == 0
+	root := noSandbox()
 	info.Sandbox = !root
 	if err := reverifyPinned(eng); err != nil {
 		return nil, info, err

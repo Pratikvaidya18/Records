@@ -798,3 +798,21 @@ func TestChromiumEngineIntegration(t *testing.T) {
 		}
 	}
 }
+
+func TestNoSandboxNeedsExplicitAcknowledgement(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("uid 0 always runs without the sandbox")
+	}
+	t.Setenv("RECORDS_CHROMIUM_NO_SANDBOX", "")
+	if noSandbox() {
+		t.Fatal("sandbox disabled without acknowledgement")
+	}
+	t.Setenv("RECORDS_CHROMIUM_NO_SANDBOX", "yes")
+	if noSandbox() {
+		t.Fatal("any value must not disable the sandbox")
+	}
+	t.Setenv("RECORDS_CHROMIUM_NO_SANDBOX", "acknowledged-controlled-html")
+	if !noSandbox() {
+		t.Fatal("explicit acknowledgement not honoured")
+	}
+}

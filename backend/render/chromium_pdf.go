@@ -213,7 +213,7 @@ func chromiumPDF(ctx context.Context, eng *pdfEngine, dir string, xlsx []byte) (
 	if err != nil || !chromiumVersionRe.MatchString(version) {
 		return nil, engineBlocked("RECORDS_CHROMIUM_PATH", fmt.Sprintf("Chromium --version failed or was unrecognised: %.200s", version))
 	}
-	root := os.Geteuid() == 0
+	root := noSandbox()
 	if err := reverifyPinned(eng); err != nil {
 		return nil, err
 	}
@@ -351,3 +351,13 @@ func verifyPDF(pdf []byte, st *gridStats) ([][2]float64, []string, error) {
 
 // Chromium lays pages out in CSS pixels (1/96in); allow 1pt of rounding.
 func near(a, b float64) bool { return a-b < 1 && b-a < 1 }
+
+// noSandbox reports whether Chromium must run without its internal sandbox.
+// That is forced as uid 0 (Chromium refuses to sandbox as root) and allowed
+// otherwise only by the explicit operator acknowledgement below, for container
+// runtimes whose default seccomp profile blocks the namespaces the sandbox
+// needs. Chromium here only prints Go-generated, escaped, script-free HTML
+// under a strict CSP with networking disabled; manifests record the choice.
+func noSandbox() bool {
+	return os.Geteuid() == 0 || os.Getenv("RECORDS_CHROMIUM_NO_SANDBOX") == "acknowledged-controlled-html"
+}

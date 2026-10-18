@@ -7,6 +7,10 @@ services:
     environment:
       RECORDS_LISTEN: "0.0.0.0:8080"
       RECORDS_DEMO_DEPLOYMENT: "synthetic-data-acknowledged"
+      # Docker's default seccomp profile blocks the namespaces Chromium's sandbox needs
+      # for a non-root user. Chromium only prints Records' own escaped, script-free HTML
+      # with networking disabled; see docs/project/DECISIONS.md D-010.
+      RECORDS_CHROMIUM_NO_SANDBOX: "acknowledged-controlled-html"
     volumes: ["records-data:/data"]
     init: true
     read_only: true
