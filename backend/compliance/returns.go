@@ -1,0 +1,147 @@
+package compliance
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"sort"
+	"time"
+
+	"interim-registers/workforce"
+)
+
+// Statutory remittance and return due dates. Only rules with a recorded
+// source are computed; every other state/obligation pair is listed as
+// unsupported with the reason, never guessed. Sources were found via web
+// search on 18 Oct 2026 (secondary sources; official texts not fetched).
+
+type dueRule struct {
+	key, obligation, authority, act string
+	states                          map[string]bool // nil = every state (central schemes)
+	// instances returns the cycle periods (YYYY-MM, the last wage month of the
+	// cycle) in [from, to] and each one's due date.
+	due  func(period string) (string, bool)
+	prov workforce.Provenance
+}
+
+func nextMonthDay(period string, day int) (string, bool) {
+	t, err := time.Parse("2006-01", period)
+	if err != nil {
+		return "", false
+	}
+	return t.AddDate(0, 1, day-1).Format("2006-01-02"), true
+}
+
+func endOfNextMonth(period string) (string, bool) {
+	t, err := time.Parse("2006-01", period)
+	if err != nil {
+		return "", false
+	}
+	return t.AddDate(0, 2, -1).Format("2006-01-02"), true
+}
+
+var dueRules = []dueRule{
+	{key: "pf_ecr", obligation: "EPF contribution and ECR (monthly)", authority: "EPFO", act: "pf",
+		due:  func(p string) (string, bool) { return nextMonthDay(p, 15) },
+		prov: workforce.Provenance{Source: "EPF Scheme 1952 para 38(1): within 15 days of the close of the month; EPFO circular (2016) removing the 5-day grace period — https://www.taxheal.com/?p=5142 ; https://www.kanakkupillai.com/learn/file-ecr-in-epfo-online/", Status: "corroborated_secondary", Note: "Applies where the establishment is covered by the EPF Act / Code on Social Security; coverage is not inferred here."}},
+	{key: "esi", obligation: "ESI contribution (monthly)", authority: "ESIC", act: "esi",
+		due:  func(p string) (string, bool) { return nextMonthDay(p, 15) },
+		prov: workforce.Provenance{Source: "ESI (General) Regulations 1950 reg. 31: by the 15th of the following month — https://tallysolutions.com/business-guides/esi-return-filing-due-date-process-online-submission-guide/", Status: "corroborated_secondary", Note: "Applies where the establishment is ESI-covered; holiday extension not modelled."}},
+	{key: "pt_karnataka", obligation: "Professional tax (monthly)", authority: "Karnataka Commercial Taxes Department", act: "pt",
+		states: map[string]bool{"Karnataka": true},
+		due:    func(p string) (string, bool) { return nextMonthDay(p, 20) },
+		prov:   workforce.Provenance{Source: "Karnataka PT: by the 20th of the following month — https://tallysolutions.com/business-guides/professional-tax-return-due-date-business-compliance-guide/ ; https://zdblogs.zohocorp.com/payroll/academy/in/taxes-and-compliance/professional-tax-rules.html", Status: "corroborated_secondary", Note: "One source gives the last day of the month instead (outlier)."}},
+	{key: "pt_maharashtra", obligation: "Professional tax (monthly)", authority: "Maharashtra GST Department (PT)", act: "pt",
+		states: map[string]bool{"Maharashtra": true},
+		due: func(p string) (string, bool) {
+			if p >= "2026-02" {
+				return nextMonthDay(p, 15)
+			}
+			return endOfNextMonth(p)
+		},
+		prov: workforce.Provenance{Source: "Maharashtra PT: 15th of the following month from March 2026 (previously end of the following month) — https://tallysolutions.com/business-guides/professional-tax-return-due-date-business-compliance-guide/", Status: "corroborated_secondary", Note: "The pre-March-2026 end-of-month rule rests on a single source; annual PTEC (30 June) not listed."}},
+	{key: "lwf_maharashtra", obligation: "Labour welfare fund (half-yearly: June, December)", authority: "Maharashtra Labour Welfare Board", act: "lwf",
+		states: map[string]bool{"Maharashtra": true},
+		due: func(p string) (string, bool) {
+			if p[5:] != "06" && p[5:] != "12" {
+				return "", false
+			}
+			return nextMonthDay(p, 15)
+		},
+		prov: workforce.Provenance{Source: "Maharashtra LWF: deduct in June and December, pay by 15 July and 15 January — https://factohr.com/labour-welfare-fund/maharashtra/ ; https://www.myndsolution.com/complete-guide-to-labour-welfare-fund-return-filing-state-wise-due-dates-and-technology-driven-procedures/", Status: "corroborated_secondary", Note: "The Board has extended deadlines in past cycles; check for a current extension. Applies to establishments with five or more employees."}},
+	{key: "lwf_karnataka", obligation: "Labour welfare fund (annual, calendar year)", authority: "Karnataka Labour Welfare Board", act: "lwf",
+		states: map[string]bool{"Karnataka": true},
+		due: func(p string) (string, bool) {
+			if p[5:] != "12" {
+				return "", false
+			}
+			return nextMonthDay(p, 15)
+		},
+		prov: workforce.Provenance{Source: "Karnataka LWF: annual for the calendar year, due 15 January (docs/research/parameters.json lwf.karnataka)", Status: "corroborated_secondary"}},
+}
+
+// Recorded as not computed, with the reason, for the states it concerns.
+var unsupportedRules = []struct {
+	states             map[string]bool
+	obligation, reason string
+}{
+	{map[string]bool{"Tamil Nadu": true}, "Professional tax", "Half-yearly schedule and due date unresolved (research found conflicting sources)."},
+	{map[string]bool{"Tamil Nadu": true}, "Labour welfare fund", "Frequency unresolved (annual by 31 Jan vs half-yearly)."},
+	{map[string]bool{"Haryana": true}, "Labour welfare fund", "Contribution schedule not researched yet."},
+	{map[string]bool{"Haryana": true}, "Professional tax", "Not applicable: Haryana levies no professional tax (corroborated_secondary)."},
+}
+
+var researchedStates = map[string]bool{"Karnataka": true, "Maharashtra": true, "Tamil Nadu": true, "Haryana": true}
+
+// ReturnsCalendar lists due instances for wage periods in [from, to] (YYYY-MM)
+// for each location; today (YYYY-MM-DD) sets the computed due/overdue state.
+func (e *Engine) ReturnsCalendar(locs []workforce.Location, from, to, today string) ([]workforce.ReturnDue, []workforce.ReturnUnsupported) {
+	items := []workforce.ReturnDue{}
+	unsupported := []workforce.ReturnUnsupported{}
+	periods := periodsBetween(from, to)
+	for _, loc := range locs {
+		for _, r := range dueRules {
+			if r.states != nil && !r.states[loc.State] {
+				continue
+			}
+			for _, p := range periods {
+				due, ok := r.due(p)
+				if !ok {
+					continue
+				}
+				st := "due"
+				if today > due {
+					st = "overdue"
+				}
+				items = append(items, workforce.ReturnDue{
+					ID: ReturnID(r.key, loc.ID, p), LocationID: loc.ID, LocationName: loc.Name, State: loc.State,
+					Obligation: r.obligation, Authority: r.authority, ActCode: r.act, Period: p, DueDate: due,
+					Status: st, ComputedStatus: st, Provenance: r.prov,
+				})
+			}
+		}
+		for _, u := range unsupportedRules {
+			if u.states[loc.State] {
+				unsupported = append(unsupported, workforce.ReturnUnsupported{LocationID: loc.ID, LocationName: loc.Name, State: loc.State, Obligation: u.obligation, Reason: u.reason})
+			}
+		}
+		if !researchedStates[loc.State] {
+			for _, o := range []string{"Professional tax", "Labour welfare fund"} {
+				unsupported = append(unsupported, workforce.ReturnUnsupported{LocationID: loc.ID, LocationName: loc.Name, State: loc.State, Obligation: o, Reason: "Not yet researched for " + loc.State + "; no due date is computed."})
+			}
+		}
+	}
+	sort.SliceStable(items, func(i, j int) bool {
+		if items[i].DueDate != items[j].DueDate {
+			return items[i].DueDate < items[j].DueDate
+		}
+		return items[i].ID < items[j].ID
+	})
+	return items, unsupported
+}
+
+// ReturnID is stable for an obligation, location and period, so recorded
+// filing status survives recomputation of the calendar.
+func ReturnID(rule, locationID, period string) string {
+	h := sha256.Sum256([]byte(rule + "|" + locationID + "|" + period))
+	return "ret_" + hex.EncodeToString(h[:10])
+}
