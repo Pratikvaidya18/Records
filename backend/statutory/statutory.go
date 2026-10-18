@@ -100,6 +100,11 @@ func prepare(req workforce.RenderRequest) (*document, error) {
 	for _, h := range m.Header {
 		texts = append(texts, h.Label, h.Value)
 	}
+	for _, c := range m.Cards {
+		for _, h := range c {
+			texts = append(texts, h.Value)
+		}
+	}
 	for _, r := range m.Rows {
 		texts = append(texts, r...)
 	}
@@ -232,7 +237,7 @@ func manifest(doc *document, info render.PrintInfo, xo *xlsxOutcome, req workfor
 		"period_text":       doc.Model.PeriodTxt,
 		"location_id":       req.Location.ID,
 		"org_id":            req.Org.ID,
-		"employee_count":    len(uniqueRefs(doc.Model.RowRef)),
+		"employee_count":    len(uniqueRefs(append(append([]string{}, doc.Model.RowRef...), doc.Model.CardRef...))),
 		"row_count":         len(doc.Model.Rows),
 		"row_mode":          doc.Model.Mode,
 		"pages":             res.Pages,

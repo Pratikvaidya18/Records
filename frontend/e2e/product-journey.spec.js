@@ -1,0 +1,183 @@
+// PR-01: complete product walkthrough through the real UI, API, compliance
+// engine and statutory renderer. Synthetic demo company only.
+import { test, expect } from '@playwright/test'
+import path from 'node:path'
+import fs from 'node:fs'
+import { caption, shot, center, startClock, outDir, runTag } from './helpers.js'
+
+test.describe.configure({ mode: 'serial' })
+test.setTimeout(600_000)
+
+const email = `priya.${runTag}@example.test`
+const password = 'demo-password-2026'
+
+async function signIn(page) {
+  await page.goto('/login')
+  await page.getByLabel('Work email').fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByRole('button', { name: /sign in/i }).click()
+  await page.waitForURL(/\/app/)
+}
+
+async function waitBundle(page) {
+  // Real progress from the API; the page polls and stops on its own.
+  await expect(page.getByText(/status:\s*(done|partial|failed)|^(Done|Partial|Failed)$/i).first()).toBeVisible({ timeout: 240_000 })
+}
+
+test('PR-01 discover: landing, coverage and pricing', async ({ page }) => {
+  startClock(page)
+  await page.goto('/')
+  await expect(page.getByText('formats in library')).toBeVisible()
+  await caption(page, 'Records by Karma: statutory registers and returns prepared from the payroll data a company already has', 2600)
+  await shot(page, '01-landing')
+  await center(page.getByText('formats in library'))
+  await caption(page, 'Live counts from the format library: owner-supplied register formats across Acts and states (a library count, not a coverage claim)', 2600)
+  await page.goto('/coverage')
+  await caption(page, 'Coverage: every format in the library by Act and state, before signing up', 2200)
+  await shot(page, '02-coverage')
+  await page.goto('/pricing')
+  await caption(page, 'Validation tiers: Free mandatory checks, Basic, Premium deep checks, Platinum Wage Code restructuring. Prices are illustrative', 2600)
+  await shot(page, '03-pricing')
+})
+
+test('PR-02 register and onboard: account, own location, demo company', async ({ page }) => {
+  startClock(page)
+  await page.goto('/signup')
+  await page.getByLabel('Your name').fill('Priya Sharma')
+  await page.getByLabel('Work email').fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByLabel('Confirm password').fill(password)
+  await page.getByLabel('Organisation name').fill('Karma Demo Manufacturing Pvt Ltd')
+  await caption(page, 'Registration: a company account (consultants, contractors and managed-service teams are also supported)', 2000)
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.waitForURL(/\/app\/onboarding/)
+  await page.getByRole('button', { name: 'Continue to locations' }).click()
+  await page.getByLabel('Location name *').fill('Hyderabad warehouse')
+  await page.getByLabel('State / UT *').selectOption('Telangana')
+  await page.getByLabel('City *').fill('Hyderabad')
+  await page.getByLabel('Zone').fill('South')
+  await page.getByRole('checkbox', { name: 'Shop' }).check()
+  await caption(page, 'Each establishment is added with its state and type: these decide which Acts and register formats can apply', 2400)
+  await shot(page, '04-add-location')
+  await page.getByRole('button', { name: 'Add location' }).click()
+  await expect(page.getByText('Hyderabad warehouse').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Continue to data' }).click()
+  await caption(page, 'Data: download the Records input template, upload it, or load the synthetic demo company to explore', 2200)
+  await page.getByRole('button', { name: 'Load demo company' }).click()
+  await expect(page.getByText(/You are set up|synthetic/i).first()).toBeVisible({ timeout: 30_000 })
+  await caption(page, 'Demo company loaded: 4 more locations in Karnataka, Maharashtra, Tamil Nadu and Haryana, 28 invented employees, 4 wage months', 2400)
+  await shot(page, '05-demo-loaded')
+})
+
+test('PR-03 data, library and the blank statutory format', async ({ page }) => {
+  startClock(page)
+  await signIn(page)
+  await page.goto('/app')
+  await caption(page, 'Dashboard: locations, datasets, bundles and next actions for this organisation', 2200)
+  await shot(page, '06-dashboard')
+  await page.goto('/app/data')
+  await page.getByRole('link', { name: /Karma Demo Manufacturing/ }).first().click().catch(() => {})
+  await caption(page, 'The dataset keeps employees, monthly wages, attendance and events exactly as supplied, including a Kannada name', 2400)
+  await shot(page, '07-dataset')
+  await page.goto('/app/library')
+  await page.getByLabel(/State/).first().selectOption('Karnataka')
+  await caption(page, 'Format library filtered to Karnataka: the owner-supplied register formats the engine can fill', 2200)
+  await shot(page, '08-library-karnataka')
+  await page.getByRole('link', { name: /Form T Part II/i }).first().click()
+  await expect(page.getByText(/Muster-Roll-cum-Wages Register|Register of Wages/i).first()).toBeVisible()
+  await caption(page, 'Each format lists its printed columns and which data field fills each one; unbound columns are shown as needing data', 2600)
+  await shot(page, '09-format-detail')
+})
+
+test('PR-04 validation tiers, test-mode checkout and Platinum restructuring', async ({ page }) => {
+  startClock(page)
+  await signIn(page)
+  await page.goto('/app/validate')
+  await page.getByRole('checkbox', { name: 'Sep 2026' }).uncheck()
+  await page.getByRole('checkbox', { name: 'Aug 2026' }).check()
+  await page.getByRole('button', { name: 'Run validation' }).click()
+  await expect(page.getByText('FREE_GROSS_SUM').first()).toBeVisible({ timeout: 30_000 })
+  await center(page.getByText('FREE_GROSS_SUM'))
+  await caption(page, 'Free mandatory checks find the planted error: KD013 gross 24112.90 does not equal the sum of earnings 23612.90', 2800)
+  await shot(page, '10-free-findings')
+  await center(page.getByRole('heading', { name: 'More findings are available' }))
+  await caption(page, 'Deeper tiers ran too, but only their counts are shown on the Free plan', 2200)
+  await page.getByRole('radio', { name: /Premium/ }).check()
+  await page.getByRole('button', { name: 'Run validation' }).click()
+  await expect(page.getByText(/upgrade|Premium plan|required/i).first()).toBeVisible()
+  await caption(page, 'Premium checks need a Premium plan: the server refuses (402) and the page offers an upgrade — mandatory checks stay free', 2600)
+  await shot(page, '11-premium-locked')
+
+  await page.goto('/app/billing')
+  await page.getByRole('radio', { name: /Platinum/ }).check()
+  await caption(page, 'Billing runs in TEST MODE: a test order and entitlement are created, no real payment is taken', 2400)
+  await page.getByRole('button', { name: /checkout|pay|buy|confirm/i }).first().click()
+  await expect(page.getByText(/TEST-INV|paid_test|test order/i).first()).toBeVisible({ timeout: 20_000 })
+  await shot(page, '12-test-checkout')
+
+  await page.goto('/app/validate')
+  await page.getByRole('radio', { name: /Platinum/ }).check()
+  await page.getByRole('button', { name: 'Run validation' }).click()
+  await expect(page.getByText('PREM_MIN_WAGE').first()).toBeVisible({ timeout: 30_000 })
+  await center(page.getByText('PREM_MIN_WAGE'))
+  await caption(page, 'Premium: KD020 is below the minimum wage — labelled SAMPLE TABLE because Tamil Nadu notified rates are not yet loaded', 2800)
+  await shot(page, '13-min-wage')
+  await center(page.getByText('BASIC_PF_BASE'))
+  await caption(page, 'September 2026 straddles the EPF ceiling change (₹15,000 → ₹25,000 from 17 Sep 2026): flagged so the split is a deliberate decision', 2800)
+  await shot(page, '14-pf-ceiling')
+  await center(page.getByRole('heading', { name: 'Not checked' }))
+  await caption(page, 'Checks that cannot run without a sourced table are listed as not checked — never counted as passed', 2400)
+  await page.getByRole('button', { name: 'Run restructure analysis' }).click()
+  await expect(page.getByText('KD005').first()).toBeVisible({ timeout: 30_000 })
+  await center(page.getByText('KD005'))
+  await caption(page, 'Platinum: Code on Wages 50% rule — KD005 allowances exceed half of remuneration, the excess becomes wages and the PF impact is shown', 3000)
+  await shot(page, '15-restructure')
+})
+
+test('PR-05 bundles: labour inspection for one location, PF pack across periods, zone pack', async ({ page }) => {
+  startClock(page)
+  await signIn(page)
+  await page.goto('/app/bundles')
+  await page.getByRole('button', { name: 'Labour inspection' }).click()
+  for (const name of ['Chennai contractor site Tamil Nadu', 'Gurugram sales office Haryana', 'Pune plant Maharashtra', 'Hyderabad warehouse Telangana']) {
+    const box = page.getByRole('checkbox', { name })
+    if (await box.count() && await box.isChecked()) await box.uncheck()
+  }
+  await page.getByRole('button', { name: 'Check applicability' }).click()
+  await expect(page.getByRole('heading', { name: 'Applicability' })).toBeVisible()
+  await center(page.getByRole('heading', { name: 'Applicability' }))
+  await caption(page, 'Labour inspection pack for Bengaluru, September 2026: the registers that apply and why — pre-code Karnataka formats stay operative until its final Code rules', 3000)
+  await shot(page, '16-applicability')
+  await page.getByRole('button', { name: 'Generate bundle' }).click()
+  await page.waitForURL(/\/app\/bundles\/.+/)
+  await caption(page, 'Generation runs as a real job: progress counts registers actually rendered', 2000)
+  await waitBundle(page)
+  await caption(page, 'Each register is listed with its pages and any missing facts; an ID card format without a table is reported, not faked', 2600)
+  await shot(page, '17-bundle-done')
+  const [zip] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /download/i }).first().click()])
+  fs.mkdirSync(outDir, { recursive: true })
+  const zipPath = path.join(outDir, 'labour-bengaluru-2026-09.zip')
+  await zip.saveAs(zipPath)
+  expect(fs.readFileSync(zipPath).subarray(0, 2).toString()).toBe('PK')
+  const pdfLink = await page.getByRole('link', { name: /preview|open|pdf/i }).filter({ hasText: /./ }).last().getAttribute('href')
+  if (pdfLink) {
+    await page.goto(new URL(pdfLink, page.url()).toString())
+    await page.waitForTimeout(2500)
+    await caption(page, 'The generated register itself: the printed statutory layout, warm header band and Karma watermark, filled from the data', 3200)
+    await shot(page, '18-register-pdf')
+  }
+
+  await page.goto('/app/bundles')
+  await page.getByLabel('Period from').selectOption({ label: 'Oct 2025' })
+  await page.getByLabel('Period to').selectOption({ label: 'Sep 2026' })
+  await page.getByRole('button', { name: 'PF' }).click()
+  await page.getByRole('button', { name: 'Check applicability' }).click()
+  await center(page.getByRole('heading', { name: 'Applicability' }))
+  await caption(page, 'A PF inspection pack across Oct 2025 – Sep 2026 for every location: before and after the Labour Codes, each period with its own regime', 3000)
+  await shot(page, '19-pf-pack')
+
+  await page.goto('/app/bundles')
+  await page.getByRole('radio', { name: 'By zone' }).check()
+  await caption(page, 'Bundles can also be cut by zone, Act or format — for example the South zone only', 2200)
+  await shot(page, '20-zone')
+})

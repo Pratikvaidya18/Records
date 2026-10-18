@@ -211,6 +211,8 @@ type layoutPlan struct {
 	Form      bool
 	CardHF    [][][]hfCell
 	CardRowH  [][]float64
+	CardH     []float64
+	CardCols  int
 }
 
 func (lp *layoutPlan) theadH() float64 {
@@ -264,7 +266,7 @@ func planLayout(m *docModel, ms measurer, status string) (*layoutPlan, error) {
 		return planForm(m, ms, status)
 	}
 	if ncols == 0 {
-		return nil, fmt.Errorf("FORMAT_HAS_NO_COLUMNS: %s has no columns to lay out", m.Entry.ID)
+		return nil, &blockErr{code: "FORMAT_HAS_NO_COLUMNS", field: m.Entry.ID, msg: "The format has neither columns nor header fields to print."}
 	}
 	var lastErr error
 	for step := 0; ; step++ {
@@ -606,33 +608,83 @@ func (lp *layoutPlan) planPageFooter(status string, ms measurer) {
 }
 
 // planForm lays out a column-less format (employment card, wage slip, ID
-// card): one page per card with the title, numbered label/value fields on
-// thin rules (the Karma sample style) and the signature blocks.
+// card): one card per employee, each with the title lines, the label/value
+// fields on thin rules (Karma sample style) and the signature blocks. Cards
+// are packed onto A4 portrait pages, at most maxCardsPerPage per page.
+const maxCardsPerPage = 4
+
 func planForm(m *docModel, ms measurer, status string) (*layoutPlan, error) {
 	sz := render.A4Portrait
-	if m.Entry.Orientation == "landscape" {
-		sz = render.A4Landscape
+	var lastErr error
+	var fallback *layoutPlan
+	// Prefer the roomiest layout that still puts at least two cards on a page.
+	for _, cfg := range []struct {
+		size   float64
+		cols   int
+		minRow float64
+	}{{9, 1, 16}, {8.5, 1, 14}, {8.5, 2, 15}, {8, 2, 14}, {7.5, 2, 13}} {
+		if cfg.cols > 1 && len(m.Header) < 6 {
+			continue
+		}
+		pc := pageClassFor(sz, 0)
+		pc.Body, pc.Title, pc.Sub = cfg.size, cfg.size+2.5, cfg.size-1.5
+		lp := &layoutPlan{PC: pc, Scripts: map[string]bool{}, Form: true, CardCols: cfg.cols}
+		lp.ContentW = sz.W - pc.ML - pc.MR
+		lp.planTitle(m, ms)
+		for _, card := range m.Cards {
+			rows, rh, tot := lp.planHF(card, cfg.cols, pc.Body, cfg.minRow, ms)
+			lp.CardHF = append(lp.CardHF, rows)
+			lp.CardRowH = append(lp.CardRowH, rh)
+			lp.CardH = append(lp.CardH, tot)
+		}
+		lp.HF, lp.HFRowH = lp.CardHF[0], lp.CardRowH[0]
+		lp.planFooter(m, ms)
+		if lp.FooterH > 0 {
+			lp.FooterH -= sigBlockH - cardSigH
+		}
+		lp.planPageFooter(status, ms)
+		avail := sz.H - lp.PC.MT - lp.PC.MB - pageSlack
+		start, used := 0, 0.0
+		ok := true
+		for i, h := range lp.CardH {
+			ch := lp.cardHeight(h)
+			if ch > avail {
+				ok = false
+				lastErr = &blockErr{code: "LAYOUT_TOO_TALL", field: m.Entry.ID, msg: "One card does not fit on an A4 page; no text was truncated."}
+				break
+			}
+			if i > start && (used+ch > avail || i-start >= maxCardsPerPage) {
+				lp.Pages = append(lp.Pages, [2]int{start, i})
+				start, used = i, 0
+			}
+			used += ch
+		}
+		if !ok {
+			continue
+		}
+		lp.Pages = append(lp.Pages, [2]int{start, len(lp.CardH)})
+		if len(m.Cards) == 1 || lp.Pages[0][1]-lp.Pages[0][0] >= 2 {
+			return lp, nil
+		}
+		if fallback == nil {
+			fallback = lp
+		}
 	}
-	pc := pageClassFor(sz, 0)
-	pc.Body = 9
-	lp := &layoutPlan{PC: pc, Scripts: map[string]bool{}, Form: true}
-	lp.ContentW = sz.W - pc.ML - pc.MR
-	lp.planTitle(m, ms)
-	maxH := 0.0
-	for i, card := range m.Cards {
-		rows, rh, tot := lp.planHF(card, 1, pc.Body, 24, ms)
-		lp.CardHF = append(lp.CardHF, rows)
-		lp.CardRowH = append(lp.CardRowH, rh)
-		maxH = math.Max(maxH, tot)
-		lp.Pages = append(lp.Pages, [2]int{i, i + 1})
+	if fallback != nil {
+		return fallback, nil
 	}
-	lp.HF, lp.HFRowH = lp.CardHF[0], lp.CardRowH[0]
-	lp.planFooter(m, ms)
-	lp.planPageFooter(status, ms)
-	if lp.PC.MT+lp.TitleH+maxH+lp.FooterH+lp.PC.MB+pageSlack > sz.H {
-		return nil, &blockErr{code: "LAYOUT_TOO_TALL", field: m.Entry.ID, msg: "The form's fields do not fit on one page; no text was truncated."}
-	}
-	return lp, nil
+	return nil, lastErr
+}
+
+const (
+	cardSigH   = 26.0 // signature space inside a card
+	cardGap    = 16.0 // gap with a dashed cut line between cards
+	cardBottom = 6.0
+)
+
+// cardHeight is the full printed height of one card including the cut gap.
+func (lp *layoutPlan) cardHeight(fields float64) float64 {
+	return 10 + lp.TitleH - 10 + fields + lp.FooterH + cardBottom + cardGap
 }
 
 func (lp *layoutPlan) note(s string) {
@@ -838,12 +890,15 @@ table.g td.note{text-align:center;color:%s;font-style:normal}
 .sig{display:flex;justify-content:space-between;align-items:flex-end;height:%spt}
 .sig div{text-align:center;white-space:pre;font-weight:700;border-top:0.5pt solid %s;padding-top:3pt}
 .sig.one{justify-content:flex-end}
+.card{overflow:hidden}
+.cut{height:%spt;border-top:0.5pt dashed %s;margin-top:%spt}
 .pf{position:absolute;z-index:1;left:%spt;width:%spt;bottom:12pt;font-size:%spt;line-height:%spt;color:%s;white-space:pre}
 .pf b{display:inline-block;width:4pt;height:4pt;background:%s;margin-right:4pt;vertical-align:middle}
 `, strings.Join(families, ","), colText, pc.CSS, f2(W), f2(H), f2(pc.ML), f2(pc.MT), f2(lp.ContentW), colRule, colOrange,
 		f2(pc.Body), f2(lineH(pc.Body, false)), colBorder,
 		colBorder, f2(pad), f2(pc.Body), f2(lineH(pc.Body, false)), colBand, f2(pc.Head), f2(lineH(pc.Head, false)),
 		colMuted, f2(pc.Sub), f2(lineH(pc.Sub, true)), f2(lp.ContH-10), f2(lp.FooterH), colText,
+		f2(cardGap/2), colBorder, f2(cardGap/2),
 		f2(pc.ML), f2(lp.ContentW), f2(footerSize), f2(lineH(footerSize, false)), colMuted, colOrange)
 	if req.Watermark {
 		wh := H * 0.52
@@ -858,7 +913,18 @@ table.g td.note{text-align:center;color:%s;font-style:normal}
 			d.WriteString("<div class=\"wm\"></div>\n")
 		}
 		d.WriteString("<div class=\"ct\"><div class=\"rule\"><i></i></div>\n")
-		if pi == 0 || lp.Form {
+		if lp.Form {
+			for ci := pr[0]; ci < pr[1]; ci++ {
+				if ci > pr[0] {
+					fmt.Fprintf(&d, "<div class=\"cut\"></div>\n")
+				}
+				fmt.Fprintf(&d, "<div class=\"card\" data-card=\"%d\" style=\"height:%spt\">\n", ci+1, f2(lp.cardHeight(lp.CardH[ci])-cardGap-10))
+				writeTitle(&d, lp)
+				writeHF(&d, lp.CardHF[ci], lp.CardRowH[ci], lp.CardCols, lp.ContentW)
+				writeSig(&d, lp)
+				d.WriteString("</div>\n")
+			}
+		} else if pi == 0 {
 			for _, t := range lp.Title {
 				w := "400"
 				if t.Bold {
@@ -871,28 +937,15 @@ table.g td.note{text-align:center;color:%s;font-style:normal}
 			if len(m.Header) < 2 {
 				ncell = 1
 			}
-			if lp.Form {
-				writeHF(&d, lp.CardHF[pi], lp.CardRowH[pi], 1, lp.ContentW)
-			} else {
-				writeHF(&d, lp.HF, lp.HFRowH, ncell, lp.ContentW)
-			}
+			writeHF(&d, lp.HF, lp.HFRowH, ncell, lp.ContentW)
 		} else {
 			fmt.Fprintf(&d, "<div class=\"cont\"><span>%s</span><span>(continued)</span></div>\n", esc(lp.ContLine))
 		}
 		if !lp.Form {
 			writeTable(&d, m, lp, pr, pi == total-1)
 		}
-		if (pi == total-1 || lp.Form) && len(lp.Footer) > 0 {
-			cls := "sig"
-			if len(lp.Footer) == 1 {
-				cls = "sig one"
-			}
-			bw := math.Min(lp.ContentW/float64(len(lp.Footer))-12, 220)
-			fmt.Fprintf(&d, "<div class=\"%s\">", cls)
-			for _, f := range lp.Footer {
-				fmt.Fprintf(&d, "<div style=\"width:%spt;font-size:%spt;line-height:%spt\">%s</div>", f2(bw), f2(f.Size), f2(f.LH), escLines(f.Lines))
-			}
-			d.WriteString("</div>\n")
+		if pi == total-1 && !lp.Form {
+			writeSig(&d, lp)
 		}
 		d.WriteString("</div>\n")
 		fmt.Fprintf(&d, "<div class=\"pf\"><b></b>%s</div>\n", esc(pageFooterText(req.Status, pi+1, total)))
@@ -900,6 +953,34 @@ table.g td.note{text-align:center;color:%s;font-style:normal}
 	}
 	d.WriteString("</body></html>\n")
 	return d.Bytes()
+}
+
+func writeTitle(d *bytes.Buffer, lp *layoutPlan) {
+	for _, t := range lp.Title {
+		w := "400"
+		if t.Bold {
+			w = "700"
+		}
+		fmt.Fprintf(d, "<div class=\"tl\" style=\"font-size:%spt;line-height:%spt;height:%spt;font-weight:%s\">%s</div>\n", f2(t.Size), f2(t.LH), f2(float64(len(t.Lines))*t.LH), w, escLines(t.Lines))
+	}
+	d.WriteString("<div class=\"gap\"></div>\n")
+}
+
+// writeSig writes the signature blocks (a rule with the caption below).
+func writeSig(d *bytes.Buffer, lp *layoutPlan) {
+	if len(lp.Footer) == 0 {
+		return
+	}
+	cls := "sig"
+	if len(lp.Footer) == 1 {
+		cls = "sig one"
+	}
+	bw := math.Min(lp.ContentW/float64(len(lp.Footer))-12, 220)
+	fmt.Fprintf(d, "<div class=\"%s\" style=\"height:%spt\">", cls, f2(lp.FooterH))
+	for _, f := range lp.Footer {
+		fmt.Fprintf(d, "<div style=\"width:%spt;font-size:%spt;line-height:%spt\">%s</div>", f2(bw), f2(f.Size), f2(f.LH), escLines(f.Lines))
+	}
+	d.WriteString("</div>\n")
 }
 
 // writeHF writes the label/value header block (labels bold, values on a

@@ -63,6 +63,8 @@ type xlsxRequest struct {
 	Rows         [][]string     `json:"rows"`
 	Totals       []string       `json:"totals,omitempty"`
 	Generated    *xlsxGenerated `json:"generated,omitempty"`
+	Cards        [][]xlsxHeader `json:"cards,omitempty"`      // form mode: one sheet per card
+	CardNames    []string       `json:"card_names,omitempty"` // sheet titles
 	PreparedAt   string         `json:"prepared_at"`
 }
 
@@ -119,7 +121,7 @@ func (r *Renderer) buildXLSX(ctx context.Context, m *docModel, lp *layoutPlan, r
 	switch {
 	case !strings.EqualFold(e.Source.Type, "xlsx"):
 		out.Mode, out.Reason = "generated", "source type "+e.Source.Type+" is not an xlsx workbook"
-	case e.DataStartRow <= 0:
+	case e.DataStartRow <= 0 && m.Mode != modeForm:
 		out.Mode, out.Reason = "generated", "entry has no data_start_row"
 	default:
 		missingCol := false
@@ -180,6 +182,21 @@ func (r *Renderer) buildXLSX(ctx context.Context, m *docModel, lp *layoutPlan, r
 	}
 	if xr.Header == nil {
 		xr.Header = []xlsxHeader{}
+	}
+	if m.Mode == modeForm {
+		used := map[string]bool{}
+		for i, card := range m.Cards {
+			var hs []xlsxHeader
+			for _, h := range card {
+				hs = append(hs, xlsxHeader{Label: h.Label, Value: h.Value, Cell: h.Cell})
+			}
+			if hs == nil {
+				hs = []xlsxHeader{}
+			}
+			xr.Cards = append(xr.Cards, hs)
+			xr.CardNames = append(xr.CardNames, sheetName(m.CardRef[i], i, used))
+		}
+		xr.Rows, xr.Totals = [][]string{}, nil
 	}
 
 	dir, err := os.MkdirTemp("", "records-statutory-xlsx-")
@@ -249,6 +266,29 @@ func (r *Renderer) buildXLSX(ctx context.Context, m *docModel, lp *layoutPlan, r
 		return nil, err
 	}
 	return out, nil
+}
+
+// sheetName returns a unique Excel-safe sheet title (max 31 characters).
+func sheetName(ref string, i int, used map[string]bool) string {
+	clean := strings.Map(func(r rune) rune {
+		if strings.ContainsRune(`[]:*?/\'`, r) || r < 0x20 {
+			return '-'
+		}
+		return r
+	}, strings.TrimSpace(ref))
+	if clean == "" {
+		clean = "Form"
+	}
+	if r := []rune(clean); len(r) > 26 {
+		clean = string(r[:26])
+	}
+	name := clean
+	for n := 2; used[strings.ToLower(name)]; n++ {
+		name = fmt.Sprintf("%s (%d)", clean, n)
+	}
+	used[strings.ToLower(name)] = true
+	_ = i
+	return name
 }
 
 func errorsIsNotFound(err error) bool {
