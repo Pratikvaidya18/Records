@@ -1,0 +1,1056 @@
+{
+  "source": "template-repository-extracted.json / SYNONYM_DICTIONARY",
+  "status": "candidates_only_not_approved_mappings_or_rules",
+  "rows": [
+    {
+      "canonical_field": "emp_code",
+      "synonym_header": "Employee Code",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "emp_code",
+      "synonym_header": "Employee ID",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "emp_code",
+      "synonym_header": "Emp No",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "emp_code",
+      "synonym_header": "Employee Number",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "emp_code",
+      "synonym_header": "Staff ID",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "emp_code",
+      "synonym_header": "Badge Number",
+      "data_domain": "EMPLOYEE",
+      "confidence": "MEDIUM",
+      "notes": ""
+    },
+    {
+      "canonical_field": "emp_code",
+      "synonym_header": "Worker ID",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "emp_code",
+      "synonym_header": "Personnel No",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "emp_code",
+      "synonym_header": "EmpCode",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "emp_code",
+      "synonym_header": "Emp ID",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "first_name",
+      "synonym_header": "First Name",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "first_name",
+      "synonym_header": "Given Name",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "sur_name",
+      "synonym_header": "Last Name",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "sur_name",
+      "synonym_header": "Surname",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "sur_name",
+      "synonym_header": "Family Name",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "full_name",
+      "synonym_header": "Employee Name",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "full_name",
+      "synonym_header": "Name",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "full_name",
+      "synonym_header": "Worker Name",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "full_name",
+      "synonym_header": "Staff Name",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "gender",
+      "synonym_header": "Gender",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "gender",
+      "synonym_header": "Sex",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "gender",
+      "synonym_header": "M/F",
+      "data_domain": "EMPLOYEE",
+      "confidence": "MEDIUM",
+      "notes": ""
+    },
+    {
+      "canonical_field": "emp_father_or_spouse_name",
+      "synonym_header": "Father Name",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "emp_father_or_spouse_name",
+      "synonym_header": "Father/Spouse Name",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "emp_father_or_spouse_name",
+      "synonym_header": "Father's Name",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "emp_father_or_spouse_name",
+      "synonym_header": "Guardian Name",
+      "data_domain": "EMPLOYEE",
+      "confidence": "MEDIUM",
+      "notes": ""
+    },
+    {
+      "canonical_field": "dob",
+      "synonym_header": "Date of Birth",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "dob",
+      "synonym_header": "DOB",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "dob",
+      "synonym_header": "Birth Date",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "doj",
+      "synonym_header": "Date of Joining",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "doj",
+      "synonym_header": "DOJ",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "doj",
+      "synonym_header": "Joining Date",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "doj",
+      "synonym_header": "Start Date",
+      "data_domain": "EMPLOYEE",
+      "confidence": "MEDIUM",
+      "notes": ""
+    },
+    {
+      "canonical_field": "doe_discharge",
+      "synonym_header": "Date of Exit",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "doe_discharge",
+      "synonym_header": "DOE",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "doe_discharge",
+      "synonym_header": "Leaving Date",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "doe_discharge",
+      "synonym_header": "Resignation Date",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "doe_discharge",
+      "synonym_header": "Termination Date",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "doe_discharge",
+      "synonym_header": "Last Working Date",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "designation_category",
+      "synonym_header": "Designation",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "designation_category",
+      "synonym_header": "Job Title",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "designation_category",
+      "synonym_header": "Position",
+      "data_domain": "EMPLOYEE",
+      "confidence": "MEDIUM",
+      "notes": ""
+    },
+    {
+      "canonical_field": "designation_category",
+      "synonym_header": "Grade",
+      "data_domain": "EMPLOYEE",
+      "confidence": "MEDIUM",
+      "notes": ""
+    },
+    {
+      "canonical_field": "department",
+      "synonym_header": "Department",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "department",
+      "synonym_header": "Dept",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "department",
+      "synonym_header": "Division",
+      "data_domain": "EMPLOYEE",
+      "confidence": "MEDIUM",
+      "notes": ""
+    },
+    {
+      "canonical_field": "department",
+      "synonym_header": "Business Unit",
+      "data_domain": "EMPLOYEE",
+      "confidence": "MEDIUM",
+      "notes": ""
+    },
+    {
+      "canonical_field": "loc_code",
+      "synonym_header": "Location Code",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "loc_code",
+      "synonym_header": "Site Code",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "loc_code",
+      "synonym_header": "Branch Code",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "loc_code",
+      "synonym_header": "Office Code",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "loc_code",
+      "synonym_header": "Plant Code",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "loc_code",
+      "synonym_header": "Unit Code",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "pan_no",
+      "synonym_header": "PAN",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "pan_no",
+      "synonym_header": "PAN No",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "pan_no",
+      "synonym_header": "PAN Number",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "uan_no",
+      "synonym_header": "UAN",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "uan_no",
+      "synonym_header": "UAN No",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "uan_no",
+      "synonym_header": "Universal Account Number",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "pf_no",
+      "synonym_header": "PF No",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "pf_no",
+      "synonym_header": "PF Number",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "pf_no",
+      "synonym_header": "PF Account",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "pf_no",
+      "synonym_header": "Provident Fund No",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "esic_no",
+      "synonym_header": "ESIC No",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "esic_no",
+      "synonym_header": "ESI No",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "esic_no",
+      "synonym_header": "IP Number",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "esic_no",
+      "synonym_header": "Insurance Number",
+      "data_domain": "EMPLOYEE",
+      "confidence": "MEDIUM",
+      "notes": ""
+    },
+    {
+      "canonical_field": "aadhar_no",
+      "synonym_header": "Aadhaar",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "aadhar_no",
+      "synonym_header": "Aadhar",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "aadhar_no",
+      "synonym_header": "Aadhaar No",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "curr_address",
+      "synonym_header": "Address",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "curr_address",
+      "synonym_header": "Current Address",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "curr_address",
+      "synonym_header": "Residential Address",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "permanent_address",
+      "synonym_header": "Permanent Address",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "salary_bank_name",
+      "synonym_header": "Bank Name",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "salary_bank_name",
+      "synonym_header": "Salary Bank",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "salary_bank_acc_no",
+      "synonym_header": "Bank Account No",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "salary_bank_acc_no",
+      "synonym_header": "Account Number",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "salary_bank_acc_no",
+      "synonym_header": "Bank A/C",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "ifsc",
+      "synonym_header": "IFSC",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "ifsc",
+      "synonym_header": "IFSC Code",
+      "data_domain": "EMPLOYEE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "basic",
+      "synonym_header": "Basic",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "basic",
+      "synonym_header": "Basic Pay",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "basic",
+      "synonym_header": "Basic Salary",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "basic",
+      "synonym_header": "Basic Wages",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "da",
+      "synonym_header": "DA",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "da",
+      "synonym_header": "Dearness Allowance",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "da",
+      "synonym_header": "D.A.",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "hra",
+      "synonym_header": "HRA",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "hra",
+      "synonym_header": "House Rent Allowance",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "hra",
+      "synonym_header": "H.R.A.",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "gross_earning",
+      "synonym_header": "Gross",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "gross_earning",
+      "synonym_header": "Gross Salary",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "gross_earning",
+      "synonym_header": "Gross Earnings",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "gross_earning",
+      "synonym_header": "Gross Pay",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "gross_earning",
+      "synonym_header": "Total Earnings",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "net_wages_paid_salary",
+      "synonym_header": "Net Pay",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "net_wages_paid_salary",
+      "synonym_header": "Net Salary",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "net_wages_paid_salary",
+      "synonym_header": "Take Home",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "net_wages_paid_salary",
+      "synonym_header": "Net Amount",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "net_wages_paid_salary",
+      "synonym_header": "In Hand",
+      "data_domain": "PAYROLL",
+      "confidence": "MEDIUM",
+      "notes": ""
+    },
+    {
+      "canonical_field": "provident_fund",
+      "synonym_header": "PF Deduction",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "provident_fund",
+      "synonym_header": "Employee PF",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "provident_fund",
+      "synonym_header": "PF Employee",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "provident_fund",
+      "synonym_header": "EPF",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "esic",
+      "synonym_header": "ESI Deduction",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "esic",
+      "synonym_header": "Employee ESI",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "esic",
+      "synonym_header": "ESIC",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "pt",
+      "synonym_header": "Professional Tax",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "pt",
+      "synonym_header": "PT",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "pt",
+      "synonym_header": "Prof Tax",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "income_tax",
+      "synonym_header": "TDS",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "income_tax",
+      "synonym_header": "Income Tax",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "income_tax",
+      "synonym_header": "Tax Deducted",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "total_ded",
+      "synonym_header": "Total Deductions",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "total_ded",
+      "synonym_header": "Total Ded",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "total_ded",
+      "synonym_header": "Deduction Total",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "overtime_paid",
+      "synonym_header": "OT Amount",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "overtime_paid",
+      "synonym_header": "Overtime",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "overtime_paid",
+      "synonym_header": "OT Pay",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "overtime_hours_worked",
+      "synonym_header": "OT Hours",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "overtime_hours_worked",
+      "synonym_header": "Overtime Hours",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "pay_days",
+      "synonym_header": "Paid Days",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "pay_days",
+      "synonym_header": "Payable Days",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "pay_days",
+      "synonym_header": "Working Days",
+      "data_domain": "PAYROLL",
+      "confidence": "MEDIUM",
+      "notes": ""
+    },
+    {
+      "canonical_field": "total_days_worked",
+      "synonym_header": "Days Worked",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "total_days_worked",
+      "synonym_header": "Present Days",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "date_of_pay",
+      "synonym_header": "Payment Date",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "date_of_pay",
+      "synonym_header": "Pay Date",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "date_of_pay",
+      "synonym_header": "Salary Date",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "statutory_bonus",
+      "synonym_header": "Bonus",
+      "data_domain": "PAYROLL",
+      "confidence": "MEDIUM",
+      "notes": ""
+    },
+    {
+      "canonical_field": "statutory_bonus",
+      "synonym_header": "Statutory Bonus",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "leave_encashment_paid",
+      "synonym_header": "Leave Encashment",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "special_allowance",
+      "synonym_header": "Special Allowance",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "special_allowance",
+      "synonym_header": "Spl Allowance",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "conveyance_travelling_allowance",
+      "synonym_header": "Conveyance",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "conveyance_travelling_allowance",
+      "synonym_header": "Travel Allowance",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "medical_allowance",
+      "synonym_header": "Medical Allowance",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "fines",
+      "synonym_header": "Fine",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "fines",
+      "synonym_header": "Fines Deducted",
+      "data_domain": "PAYROLL",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "total_worked_days_mnth",
+      "synonym_header": "Total Present",
+      "data_domain": "ATTENDANCE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "total_worked_days_mnth",
+      "synonym_header": "Days Present",
+      "data_domain": "ATTENDANCE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "total_wo",
+      "synonym_header": "Weekly Off",
+      "data_domain": "ATTENDANCE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "total_wo",
+      "synonym_header": "WO Days",
+      "data_domain": "ATTENDANCE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "el_pl_hl_count_availed",
+      "synonym_header": "EL Availed",
+      "data_domain": "ATTENDANCE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "el_pl_hl_count_availed",
+      "synonym_header": "Privilege Leave",
+      "data_domain": "ATTENDANCE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "cl_count_availed",
+      "synonym_header": "CL Availed",
+      "data_domain": "ATTENDANCE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "cl_count_availed",
+      "synonym_header": "Casual Leave",
+      "data_domain": "ATTENDANCE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "sl_count_availed",
+      "synonym_header": "SL Availed",
+      "data_domain": "ATTENDANCE",
+      "confidence": "HIGH",
+      "notes": ""
+    },
+    {
+      "canonical_field": "sl_count_availed",
+      "synonym_header": "Sick Leave",
+      "data_domain": "ATTENDANCE",
+      "confidence": "HIGH",
+      "notes": ""
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "package": "records-walkthrough-synthetic-v1",
+  "created": "2026-10-18",
+  "fixture": {
+    "entity": "Demo Entity A",
+    "site": "Bengaluru / Demo Site 01",
+    "period": "2026-09",
+    "source_revision": 2,
+    "mapping_profile": "demo-v2",
+    "output_version": 1
+  },
+  "legal_qualification": "none",
+  "status": "synthetic demonstration / not for filing",
+  "generated_by": "standalone walkthrough asset script; not existing app backend",
+  "files": [
+    {
+      "name": "data-review-specimen.pdf",
+      "sha256": "5ef4fc720d0590b4c88a27ec427e423f4ad8d1515ca275d276ba48c0f603237a"
+    },
+    {
+      "name": "data-review-companion.xlsx",
+      "sha256": "b76cfe1f51892e164c10b079cda72150c7606e316a2333455749d2fe866f2894"
+    },
+    {
+      "name": "synthetic-source-review.pdf",
+      "sha256": "fdb82907d8a42960bf3efa7dd9e7be0f698c1795fdd7de161b48a9da2ecb39ad"
+    },
+    {
+      "name": "LIMITATIONS.txt",
+      "sha256": "72217f4382575442ff6ddd3f606e61a144bfe3d72ee65d471a93411114b12eb3"
+    }
+  ]
+}

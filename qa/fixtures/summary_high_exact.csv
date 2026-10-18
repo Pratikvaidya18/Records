@@ -1,0 +1,2 @@
+employee_id,employee_name,establishment,period,gross_wages,attendance_days,leave_days
+QA001,Synthetic Employee,QA-SITE-A,2026-09,999999999999.99,30,0

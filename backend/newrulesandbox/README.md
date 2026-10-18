@@ -1,0 +1,29 @@
+> Development reference. Historical test counts and external evidence links below are not verification of this handoff. See the root STATUS.md for current scope and checks.
+
+# Bounded synthetic rule sandbox
+
+Executable isolated Go package, not an activated legal engine or production publication service. No application endpoints, legal rates, payroll replacement, renderer changes, historic output rewriting, UI, deployment, credentials or catalog activation are provided.
+
+## Implemented
+
+- Typed decimal expression DAG: declared field, nonnegative decimal literal, sum of one declared field over explicit rows, add, subtract, scalar multiply, scalar/same-unit divide, equality and less-than/less-or-equal. Units must agree; no arbitrary code/eval, network, filesystem, dynamic functions or loops.
+- Existing `decimal.Parse`, `decimal.Format`, `decimal.Add` reused. Six-place fixed decimals, bounded by existing quantity limit. Products/quotients use integer intermediates; any remainder fails rather than silently rounding. No floating point. Negative results fail. Explicit missing and unknown propagate, never become zero. Empty sums are missing; incomplete rows propagate absence.
+- 128 nodes/fields, 32 dependency edges per path, 1,000 input rows and 128 fixtures; cycles, unknown functions, undeclared inputs, bad type/unit, division by zero, negative and overflow rejected. All AST nodes validated, including unreachable nodes.
+- Deep immutable candidate snapshot and SHA-256 content identity; ID/version cannot be overwritten. Dependencies pin source ID/version/hash. Distinct shared or client/entity/site scope shape.
+- Synthetic expected/actual fixtures bind engine, candidate, complete fixture content and actual findings to manifest digest. Required category labels: positive, negative, boundary-date, missing-data, conflict, security, regression. Four verified controlling-date boundary fixtures required. Positive, negative, missing-data, security and conflict labels must have compatible expected-result shapes. Actual missing-data cases must yield missing/unknown without execution errors; security cases must reject in the engine/input stage; conflict cases must produce a valid effective-interval or transition conflict. Unrelated date parse errors cannot satisfy these categories. Categories are still author declarations, not proof of independent test adequacy; conflict here is temporal only and security here is bounded engine/input rejection; neither certifies real catalog or legal behavior.
+- Explicit qualified-date-basis name and effective interval distinct from publication timestamp. Period outside interval fails with transition blocker; controlling date outside interval fails. Dates and values are supplied synthetic facts; upload/current date never substitutes for controlling date.
+- Independent reviewer, exact passed manifest approval, invalidation whenever tests are submitted, including malformed submissions, new content/version requiring new tests and approval. Current author/reviewer/publisher authorization rechecked before and after source/catalog callbacks on publish. Publication rejects backdated/future caller timestamps beyond one minute and uses current UTC for qualification and receipt. Durable atomic revocation remains an integrator responsibility.
+- Nil gates fail closed. Source qualification and catalog admissibility callbacks mandatory at synthetic publication. Implementations must verify current active qualification, exact jurisdiction/applicability/dependencies, interval, privacy/sanitization, client grants, adopted scope, conflicts/precedence and withdrawal. This package contains no production gate and no always-allow implementation; fixtures use test-only mock gates.
+- In-memory synthetic release receipt captures scope, effective interval, controlling basis, publication time, approval digest and candidate hash. Historic receipts remain unchanged after later failed tests; published evidence cannot be rebound. Existing application output references and bytes are untouched.
+
+## Deliberately unimplemented
+
+Production authentication/authorization and source/catalog stores; durable transactional publication/audit; adoption, scheduling, supersession/withdrawal and legally permissible rollback; cross-rule overlap/conflict resolver; qualified transition splits/lookbacks/retroactive corrections; source inventory semantic adjudication; actual PF/ESI/minimum-wage or other law; legal period/date-basis determination; fixture oracle independence/corpus sufficiency; rendering goldens/PDF/XLSX evidence; output integration; approved parameters; full review-request/rejection workflow and impact lists. Gate methods delegate policy decisions to a trusted integrator and cannot establish legal correctness on their own.
+
+No source-inventory status, claimed percentage/ceiling/tolerance or historical legal evidence becomes an active rule. Synthetic multiplier 2 in tests is merely arithmetic and has no legal identity. Nonnegative six-place quantities are deliberately narrower than general signed monetary corrections or approved rounding policies. Aggregation assumes caller-proven row grain; joins/group-by/population inference are unsupported.
+
+## Evidence and tests
+
+Requirements: `config-builder/BUILDER_CONTRACT.md`, `rule-management/SANDBOX_PUBLICATION_REQUIREMENT.md`, `validation-packages/PACKAGE_POLICY.md`, `validation-packages/TEMPORAL_PF_ESI_EVIDENCE.md` and preserved source inventory. This package does not change their qualification status.
+
+Run `go test -race ./newrulesandbox` from backend. Tests exercise deterministic arithmetic, missing/unknown, strict units, aggregate/comparison, unsafe AST, numeric failures, fixture boundaries, temporal-transition blockers, immutable versions, self-review rejection, source/catalog/authorization denial, stale tests and unchanged historical receipt.

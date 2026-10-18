@@ -1,0 +1,37 @@
+# Dependencies and configuration
+
+## Core application
+
+- `backend/go.mod` and `go.sum` pin Go modules. `interim-registers/storage` resolves to the included `backend/storage` module using the existing local replace directive.
+- `backend/storage/go.mod` and `go.sum` describe the pgx-based repository. The database is not provisioned or wired into the executable.
+- `frontend/package-lock.json` pins npm dependencies. Install with `npm ci`; installed packages are not committed.
+- Required `go:embed` JSON, SQL, renderer scripts, workbook and font assets are included.
+
+## Experimental Form XVII and summary renderer
+
+The existing experimental source imports Python 3, openpyxl and PyMuPDF. Its earlier implementation documents openpyxl 3.1.5 and PyMuPDF 1.26.6. The PyMuPDF dependency remains unqualified: an approved version, security review and distribution/licensing review are required before provisioning or running this renderer. This handoff does not recommend installing or executing that path. Preserve all font licence notices. No LibreOffice runtime is used by the current direct renderer.
+
+## Optional Form T workers: unavailable in this handoff
+
+Operator configuration replaces machine-specific absolute paths:
+
+- Synthetic preview: `RECORDS_FORM_T_PREVIEW_WORKER_ROOT`, `RECORDS_FORM_T_PREVIEW_PYTHON`
+- Source output: `RECORDS_FORM_T_SOURCE_OUTPUT_WORKER_ROOT`, `RECORDS_FORM_T_SOURCE_OUTPUT_PYTHON`
+
+Each value must be an absolute path. An unset or invalid configuration fails closed. These variables locate dependencies; they do not override any worker, compiler, native-engine or interpreter hash. Existing hash checks are unchanged.
+
+The preview expects `run_worker.py`, `author_workbooks.mjs`, `readback_workbooks.mjs`, `validate_saved.py`, `DEPENDENCY_PINS.json` and `WORKER_PINS.json`, together with their pinned template/compiler/native-tool dependencies. Source output additionally expects `preserve_template_package.py`, `sanitize_derivative_metadata.py` and `verify_pdf_structure.py`. Those worker bundles are not included. The source-output freeze pin remains unresolved, so setting paths alone cannot enable it.
+
+`RECORDS_FORM_T_SOURCE_READINESS=enabled` and `RECORDS_FORM_T_COMPLETE_SOURCE=enabled` expose bounded synthetic source-review features. `RECORDS_FORM_T_SOURCE_OUTPUT=enabled` also requires the unavailable pinned source-output worker. Do not bypass these checks or substitute illustrative output for a failed source-driven job.
+
+## Optional legacy evidence bridge
+
+`RECORDS_EVIDENCE_BRIDGE` and `RECORDS_EVIDENCE_PYTHON` must identify separately reviewed absolute paths. The bridge is not bundled. Its live UI test requires that service; ordinary CSV/XLSX intake does not.
+
+## Test-only external dependencies
+
+- The Form T source service's mock lifecycle fixtures are included at `backend/internal/formtsourceoutput/testdata/synthetic-source`. They contain clearly synthetic identities, small illustrative amounts and source lineage. They are not native PDF/XLSX outputs or evidence of layout acceptance.
+- `RECORDS_ORIGINAL_TEMPLATE_TESTS=1` also requires `RECORDS_ORIGINAL_TEMPLATE_DIR` for separately supplied blank input workbooks. Otherwise that optional test is skipped.
+- Python privacy-vector regeneration needs the separately maintained `privacy-next` source. The included frozen vectors can still be tested without it; regeneration skips when absent.
+- `RECORDS_TEST_DSN` is a test database connection string, not a production setting. Never commit its value. Native PostgreSQL tests skip without an explicitly configured database.
+- Native renderer and native Form T checks remain opt-in. Their environment flags and fixture requirements are defined in the relevant test source. A skipped test is not a passing integration.

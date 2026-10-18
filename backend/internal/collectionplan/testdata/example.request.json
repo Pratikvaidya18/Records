@@ -1,0 +1,171 @@
+{
+  "schema": "collection-plan/v1",
+  "snapshot_id": "TEST-ONLY-snapshot-v1",
+  "catalog": {
+    "pin": {
+      "id": "TEST-ONLY-synthetic-catalog",
+      "version": "fixture-v1"
+    },
+    "test_only": true,
+    "fields": [
+      {
+        "id": "employee_id",
+        "semantic_version": "fixture-v1",
+        "meaning": "Synthetic test meaning only: employee_id",
+        "value_type": "string",
+        "unit": "fixture-unit"
+      },
+      {
+        "id": "gross_wages",
+        "semantic_version": "fixture-v1",
+        "meaning": "Synthetic test meaning only: gross_wages",
+        "value_type": "string",
+        "unit": "fixture-unit"
+      }
+    ],
+    "grains": [
+      {
+        "id": "employee_month",
+        "join_field_ids": [
+          "employee_id"
+        ]
+      }
+    ],
+    "registers": [
+      {
+        "pin": {
+          "id": "TEST-ONLY-register",
+          "version": "fixture-v1"
+        },
+        "law_id": "TEST-ONLY-law",
+        "jurisdiction": "TEST-ONLY-jurisdiction",
+        "clauses": [
+          {
+            "id": "test-pay",
+            "grain_id": "employee_month",
+            "mode": "all_of",
+            "field_ids": [
+              "gross_wages"
+            ],
+            "optional": false
+          }
+        ]
+      }
+    ],
+    "packs": [
+      {
+        "pin": {
+          "id": "TEST-ONLY-commercial-group",
+          "version": "fixture-v1"
+        },
+        "registers": [
+          {
+            "id": "TEST-ONLY-register",
+            "version": "fixture-v1"
+          }
+        ]
+      }
+    ]
+  },
+  "targets": [
+    {
+      "scope": {
+        "tenant_id": "test-tenant",
+        "client_id": "test-client",
+        "entity_id": "test-entity",
+        "establishment_id": "test-establishment"
+      },
+      "period": {
+        "start": "2026-10-01",
+        "end": "2026-11-01"
+      }
+    }
+  ],
+  "universe": {
+    "complete": true,
+    "evidence_ref": "TEST-ONLY-universe-evidence"
+  },
+  "selected_packs": [
+    {
+      "id": "TEST-ONLY-commercial-group",
+      "version": "fixture-v1"
+    }
+  ],
+  "purchased_packs": [],
+  "validation_version": "fixture-validation-v1",
+  "assessments": [
+    {
+      "decision_version": "fixture-decision-v1",
+      "register": {
+        "id": "TEST-ONLY-register",
+        "version": "fixture-v1"
+      },
+      "target": {
+        "scope": {
+          "tenant_id": "test-tenant",
+          "client_id": "test-client",
+          "entity_id": "test-entity",
+          "establishment_id": "test-establishment"
+        },
+        "period": {
+          "start": "2026-10-01",
+          "end": "2026-11-01"
+        }
+      },
+      "applicability": "applicable",
+      "applicability_evidence": "TEST-ONLY-applicability",
+      "qualification": "unknown",
+      "generator": "unsupported"
+    }
+  ],
+  "populations": [
+    {
+      "target": {
+        "scope": {
+          "tenant_id": "test-tenant",
+          "client_id": "test-client",
+          "entity_id": "test-entity",
+          "establishment_id": "test-establishment"
+        },
+        "period": {
+          "start": "2026-10-01",
+          "end": "2026-11-01"
+        }
+      },
+      "grain_id": "employee_month",
+      "record_keys": [
+        "synthetic-record-001"
+      ],
+      "complete": true,
+      "evidence_ref": "TEST-ONLY-roster-evidence",
+      "validation_version": "fixture-validation-v1"
+    }
+  ],
+  "fields": [
+    {
+      "key": {
+        "target": {
+          "scope": {
+            "tenant_id": "test-tenant",
+            "client_id": "test-client",
+            "entity_id": "test-entity",
+            "establishment_id": "test-establishment"
+          },
+          "period": {
+            "start": "2026-10-01",
+            "end": "2026-11-01"
+          }
+        },
+        "grain_id": "employee_month",
+        "record_key": "synthetic-record-001",
+        "field_id": "employee_id"
+      },
+      "state": "confirmed",
+      "value_present": true,
+      "semantic_version": "fixture-v1",
+      "validation_version": "fixture-validation-v1",
+      "evidence_ref": "TEST-ONLY-field-evidence"
+    }
+  ],
+  "conditions": []
+}
