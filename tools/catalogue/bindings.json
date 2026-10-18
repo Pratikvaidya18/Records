@@ -9,6 +9,60 @@
  ],
  "column_rules": [
   {
+   "match": "^other allowances?$",
+   "binding": "earn.other_allowance",
+   "confidence": 0.9,
+   "note": "added after rendered-output review 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^(designation\\s*/\\s*)?nature of work( done)?$|^designation\\s*/\\s*nature of work done$",
+   "binding": "emp.designation",
+   "confidence": 0.6,
+   "note": "added after rendered-output review 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^daily rate of wages\\s*/\\s*piece rate$|^normal rate$|^rate of remuneration paid$",
+   "binding": "month.rate_of_wages",
+   "confidence": 0.6,
+   "note": "added after rendered-output review 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^category of workers?$",
+   "binding": "emp.skill_category",
+   "confidence": 0.6,
+   "note": "added after rendered-output review 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^current address$|^present address$",
+   "binding": "emp.address",
+   "confidence": 0.9,
+   "note": "added after rendered-output review 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^wage period$",
+   "binding": "calc.period",
+   "confidence": 0.9,
+   "note": "added after rendered-output review 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^deductions?,? if any$",
+   "binding": "month.total_deductions",
+   "confidence": 0.9,
+   "note": "added after rendered-output review 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^earnings during a wage period$",
+   "binding": "month.gross",
+   "confidence": 0.6,
+   "note": "added after rendered-output review 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^sl\\.?\\s*no\\.?\\s*in register of workmen$",
+   "binding": "emp.code",
+   "confidence": 0.6,
+   "note": "added after rendered-output review 2026-10-18 (integrator)"
+  },
+  {
    "match": "^(payable\\s+(minimum\\s+)?wages\\s*\\(?\\s*)?basic\\s*\\+\\s*d\\.?\\s*a\\.?\\s*(\\+\\s*v\\.?\\s*d\\.?\\s*a\\.?)?\\s*\\)?$",
    "binding": "calc.basic_da",
    "confidence": 0.9,

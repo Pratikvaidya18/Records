@@ -74,7 +74,7 @@ async function checkout() {
             <div class="r-bill-plans">
               <label v-for="p in paid" :key="p.id" class="r-kind" :class="{sel: planId === p.id}">
                 <input type="radio" name="plan" :value="p.id" v-model="planId" />
-                <span><strong>{{ p.name }} <span class="r-xs r-muted">· {{ TIER_SHORT[p.tier] }}</span></strong><small>{{ money(p.price_inr_month) }} / month<template v-if="tierRank(p.tier) <= tierRank(currentTier) && p.tier !== 'free'"> · your tier already includes this</template></small></span>
+                <span><strong>{{ p.name }} <span class="r-xs r-muted">· {{ TIER_SHORT[p.tier] }}</span></strong><small>{{ money(p.price_inr_month) }} {{ p.price_basis || '/ month' }}<template v-if="tierRank(p.tier) <= tierRank(currentTier) && p.tier !== 'free'"> · your tier already includes this</template></small></span>
               </label>
             </div>
           </fieldset>

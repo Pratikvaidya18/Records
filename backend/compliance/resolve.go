@@ -2,6 +2,7 @@ package compliance
 
 import (
 	"fmt"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -24,15 +25,35 @@ func contains(xs []string, s string) bool {
 	return false
 }
 
+var (
+	wageRegisterRe     = regexp.MustCompile(`register of wages|wages? register|wage sheet|muster[- ]?roll[- ]?cum|wages? book|employment and remuneration|form t part ii`)
+	notWageRegisterRe  = regexp.MustCompile(`leave|overtime|over time|fine|advance|deduction|damage|slip|card`)
+	employeeRegisterRe = regexp.MustCompile(`register of (workmen|employees|employment|adult workers|building workers|contract labour)|list of employees|employee register`)
+	musterRollRe       = regexp.MustCompile(`muster[- ]?roll|attendance`)
+)
+
+func formatText(f workforce.FormatEntry) string {
+	return strings.ToLower(f.Title + " " + f.FormCode + " " + strings.Join(f.TitleLines, " "))
+}
+
+// isWageRegister matches registers of wages (including muster-roll-cum-wage
+// registers), not the other Payment of Wages registers (fines, advances,
+// deductions, overtime) or leave-with-wages registers.
 func isWageRegister(f workforce.FormatEntry) bool {
 	if f.Kind != "register" {
 		return false
 	}
-	switch f.ActCode {
-	case "pow", "mw", "code_wages":
-		return true
-	}
-	return strings.Contains(strings.ToLower(f.Title), "wage")
+	t := strings.ToLower(f.Title + " " + f.FormCode)
+	return wageRegisterRe.MatchString(t) && !notWageRegisterRe.MatchString(t)
+}
+
+func isEmployeeRegister(f workforce.FormatEntry) bool {
+	return f.Kind == "register" && employeeRegisterRe.MatchString(strings.ToLower(f.Title+" "+f.FormCode))
+}
+
+func isMusterRoll(f workforce.FormatEntry) bool {
+	t := strings.ToLower(f.Title + " " + f.FormCode)
+	return f.Kind == "register" && musterRollRe.MatchString(t) && !notWageRegisterRe.MatchString(t)
 }
 
 func isAccidentBook(f workforce.FormatEntry) bool {
@@ -48,9 +69,11 @@ func matchesInspection(f workforce.FormatEntry, insp string) bool {
 	case "labour":
 		return labourInspectionActs[f.ActCode]
 	case "pf":
-		return contains(f.Inspections, "pf") || f.ActCode == "pf" || isWageRegister(f)
+		// PF inspection: wage registers, employee registers and PF statements.
+		return contains(f.Inspections, "pf") || f.ActCode == "pf" || isWageRegister(f) || isEmployeeRegister(f)
 	case "esi":
-		return contains(f.Inspections, "esi") || f.ActCode == "esi" || isWageRegister(f) || isAccidentBook(f)
+		// ESI inspection: wages, attendance, employee registers, accident book.
+		return contains(f.Inspections, "esi") || f.ActCode == "esi" || isWageRegister(f) || isMusterRoll(f) || isEmployeeRegister(f) || isAccidentBook(f)
 	case "pt":
 		return contains(f.Inspections, "pt") || f.ActCode == "pt"
 	case "lwf":
