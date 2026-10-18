@@ -1228,8 +1228,8 @@
      "label": "Payable Minimum wages (Basic + D.A)",
      "group": "",
      "number": "11",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "calc.basic_da",
+     "confidence": 0.9,
      "cell": "G10",
      "col": 7
     },
@@ -14756,8 +14756,8 @@
      "label": "Total deduction made, if any",
      "group": "",
      "number": "8",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.total_deductions",
+     "confidence": 0.9,
      "cell": "H14",
      "col": 8
     },
@@ -19172,8 +19172,8 @@
      "label": "Total deduction made if any",
      "group": "",
      "number": "",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.total_deductions",
+     "confidence": 0.9,
      "cell": "H19",
      "col": 8
     },
@@ -29087,8 +29087,8 @@
      "label": "Basic+ DA+VDA",
      "group": "Earned Wages and other allowances",
      "number": "3",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "calc.basic_da",
+     "confidence": 0.9,
      "cell": "D17",
      "col": 4
     },
@@ -39931,8 +39931,8 @@
      "label": "Basic + DA",
      "group": "",
      "number": "9",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "calc.basic_da",
+     "confidence": 0.9,
      "cell": "I12",
      "col": 9
     },
@@ -40111,8 +40111,8 @@
      "label": "Gross Ded",
      "group": "",
      "number": "27",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.total_deductions",
+     "confidence": 0.9,
      "cell": "AA12",
      "col": 27
     },
@@ -44365,8 +44365,8 @@
      "label": "Total deduction made if any",
      "group": "",
      "number": "",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.total_deductions",
+     "confidence": 0.9,
      "cell": "H19",
      "col": 8
     },
@@ -50382,8 +50382,8 @@
      "label": "Total deduction made if any",
      "group": "",
      "number": "",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.total_deductions",
+     "confidence": 0.9,
      "cell": "H19",
      "col": 8
     },
@@ -53302,7 +53302,7 @@
     },
     {
      "label": "Name and address of the Employer :",
-     "binding": ""
+     "binding": "org.name"
     },
     {
      "label": "Name of the Workman:",
@@ -65430,8 +65430,8 @@
      "label": "HRA Payable",
      "group": "",
      "number": "10",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.hra",
+     "confidence": 0.9,
      "cell": "J10",
      "col": 10
     },
@@ -80980,7 +80980,7 @@
     },
     {
      "label": "Name and address of Employer:",
-     "binding": "",
+     "binding": "org.name",
      "cell": "A14"
     },
     {
@@ -81074,8 +81074,8 @@
      "label": "Basic+ DA",
      "group": "Earned Wages and other allowances",
      "number": "12",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.basic",
+     "confidence": 0.6,
      "cell": "D19",
      "col": 4
     },
@@ -81324,8 +81324,8 @@
      "label": "Gross ded",
      "group": "",
      "number": "37",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.total_deductions",
+     "confidence": 0.9,
      "cell": "AC19",
      "col": 29
     },
@@ -81373,7 +81373,7 @@
     },
     {
      "label": "Name and address of Employer:",
-     "binding": "",
+     "binding": "org.name",
      "cell": "A15"
     },
     {
@@ -81404,6 +81404,7 @@
    "status": "source_format",
    "notes": [
     "sample values found next to header labels in the source were not copied",
+    "column c04 \"Basic+ DA\" bound to basic because the form prints DA/VDA separately",
     "regime pre_code is an assumption: owner-supplied format, taken to be a pre-21-Nov-2025 (pre Labour Code) format; validity dates not stated in the file"
    ]
   },
@@ -89358,8 +89359,8 @@
      "label": "Basic Salary of Wages",
      "group": "",
      "number": "",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "earn.basic",
+     "confidence": 0.6,
      "cell": "AN9",
      "col": 40
     },
@@ -96013,8 +96014,8 @@
      "label": "Gross Wage",
      "group": "Deductions",
      "number": "16",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.gross",
+     "confidence": 0.9,
      "cell": "Q13",
      "col": 17
     },
@@ -96063,8 +96064,8 @@
      "label": "Gross ded",
      "group": "",
      "number": "21",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.total_deductions",
+     "confidence": 0.9,
      "cell": "V13",
      "col": 22
     },
@@ -96107,7 +96108,7 @@
     },
     {
      "label": "Name and address of Employer :",
-     "binding": "",
+     "binding": "org.name",
      "cell": "A8"
     },
     {
@@ -100805,8 +100806,8 @@
      "label": "Actual net wages Paid",
      "group": "",
      "number": "",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "month.net_paid",
+     "confidence": 0.9,
      "cell": "T11",
      "col": 20
     },

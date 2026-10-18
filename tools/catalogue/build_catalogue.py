@@ -57,7 +57,7 @@ DEDUCT_KEYS = {"pf", "esi", "pt", "lwf", "tds", "advance", "fines", "damage", "c
 LEAVE_KEYS = {"EL", "CL", "SL", "ML", "other"}
 LOC_FIELDS = {"name", "address", "state", "city", "zone", "pin", "principal_employer", "contractor",
               "nature_of_work", "headcount", "manager_name"}
-CALC_KEYS = {"serial", "period", "total_earnings", "total_deductions"}
+CALC_KEYS = {"serial", "period", "total_earnings", "total_deductions", "basic_da"}
 EVENT_KINDS = {"fines", "damages", "advances"}
 EVENT_FIELDS = {"date", "amount", "particulars", "installment"}
 
@@ -974,6 +974,15 @@ def make_entry(f, part, binder, domain, state, path_notes, ftype, multi_sheet):
         if c.get("col"):
             col["col"] = c["col"]
         cols.append(col)
+    # "Basic + DA" is the sum of our basic and da keys, unless the same form also
+    # prints a separate (V)DA column, in which case that column carries da and
+    # this one carries basic, so the printed components still add up to gross.
+    if any(c["binding"] == "earn.da" for c in cols):
+        for c in cols:
+            if c["binding"] == "calc.basic_da":
+                c["binding"], c["confidence"] = "earn.basic", 0.6
+                notes.append("column %s \"%s\" bound to basic because the form prints DA/VDA separately"
+                             % (c["key"], c["label"].replace("\n", " ")))
     if not part["table"]:
         if kind in ("card", "slip") and part["fields"]:
             notes.append("no column table found: the format is a %s laid out as label/value lines; its printed "

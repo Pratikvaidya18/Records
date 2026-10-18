@@ -9,6 +9,48 @@
  ],
  "column_rules": [
   {
+   "match": "^(payable\\s+(minimum\\s+)?wages\\s*\\(?\\s*)?basic\\s*\\+\\s*d\\.?\\s*a\\.?\\s*(\\+\\s*v\\.?\\s*d\\.?\\s*a\\.?)?\\s*\\)?$",
+   "binding": "calc.basic_da",
+   "confidence": 0.9,
+   "note": "added after binding audit 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^payable minimum wages \\(basic \\+ d\\.?a\\.?\\)$",
+   "binding": "calc.basic_da",
+   "confidence": 0.9,
+   "note": "added after binding audit 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^gross\\s*ded(uctions?|n)?\\.?$|^total deductions? made,? if any$",
+   "binding": "month.total_deductions",
+   "confidence": 0.9,
+   "note": "added after binding audit 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^gross\\s*wages?$",
+   "binding": "month.gross",
+   "confidence": 0.9,
+   "note": "added after binding audit 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^actual net wages paid$",
+   "binding": "month.net_paid",
+   "confidence": 0.9,
+   "note": "added after binding audit 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^hra payable$",
+   "binding": "earn.hra",
+   "confidence": 0.9,
+   "note": "added after binding audit 2026-10-18 (integrator)"
+  },
+  {
+   "match": "^basic salary of wages$",
+   "binding": "earn.basic",
+   "confidence": 0.6,
+   "note": "added after binding audit 2026-10-18 (integrator)"
+  },
+  {
    "match": "^(s\\.?\\s*no|sl\\.?\\s*no|sr\\.?\\s*no|serial\\s*(no|number)|sno|s\\.?\\s*no\\.?|sl|sr)\\b\\.?$",
    "binding": "calc.serial",
    "confidence": 0.9
@@ -467,6 +509,11 @@
   }
  ],
  "header_rules": [
+  {
+   "match": "^name (and|&) address of (the )?employer\\s*:?$",
+   "binding": "org.name",
+   "note": "added after binding audit 2026-10-18"
+  },
   {
    "match": "^(\\d+\\.\\s*)?name (and|&) father'?s?|^(\\d+\\.\\s*)?name of (the )?(employee|workman|worker) with father",
    "binding": "emp.name"
