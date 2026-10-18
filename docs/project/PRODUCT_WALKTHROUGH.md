@@ -1,0 +1,41 @@
+# Records by Karma: product walkthrough guide
+
+Every step below runs against the real stack: Vue UI → Go API → compliance engine → statutory renderer (pinned Chromium) → ZIP. The data is the synthetic demo company plus a small synthetic upload. Each scenario is automated as a Playwright test in `frontend/e2e/product-journey.spec.js`; the video is recorded from those same tests.
+
+## What is real, what is simulated, what is blocked
+
+| Area | Status |
+|---|---|
+| Landing, coverage, pricing, sign-up, sign-in, onboarding, locations, datasets, upload with row-level errors, format library, blank previews | **Real**: working API. Library counts are live. |
+| Validation: Free (mandatory), Basic, Premium, Platinum; tier gating (402) | **Real**: deterministic, exact decimal arithmetic, effective-dated parameters with provenance |
+| Register generation, bundles by location, zone, period range, Act and inspection type; PDF + XLSX + ZIP | **Real**: 432 owner-supplied formats, Karma statutory style, K watermark from the owner's sample |
+| Payment | **Simulated (TEST MODE)**: creates a test order, invoice number and entitlement. No payment provider and no money. Prices are illustrative. |
+| Identity | Real accounts with argon2id passwords, sessions and CSRF. **No MFA, SSO or password reset yet.** |
+| Storage | JSON file store (`DATA_DIR/v2`). The PostgreSQL repository exists and passes native tests but is **not yet the running store**. |
+| Minimum wages | Haryana (from 1 Apr 2026) and Maharashtra shops Zone I (Jul–Dec 2026) come from research, corroborated by secondary sources. **Karnataka and Tamil Nadu are a labelled SAMPLE table.** Every other state and period is reported as "not checked". |
+| Labour Code register formats | **Blocked**: official column lists were not obtainable. States keep their pre-code formats until their final Code rules are recorded. Output says so on each item. |
+| Bilingual English–Kannada Form T | **Blocked**: the supplied Form T files are English-only. Kannada **names** render correctly. |
+| Legal qualification of outputs | **Not established**: every output says "not legally certified". |
+
+## Scenario matrix
+
+| ID | Persona | Route(s) | Steps | Expected result |
+|---|---|---|---|---|
+| PR-01 | Prospect | `/`, `/coverage`, `/pricing` | Read the landing page, browse coverage, compare tiers | Live counts (432 formats, 9 Acts and Codes, 21 states); four tiers, prices labelled illustrative |
+| PR-02 | Company admin | `/signup`, `/app/onboarding` | Create account → add "Hyderabad warehouse" (Telangana, shop, zone South) → load demo company | Account and session created; 5 locations in 5 states; demo dataset of 28 employees over 4 wage months |
+| PR-03 | Preparer | `/app`, `/app/data`, `/app/library` | Open the dataset; filter the library to Karnataka; open Form T Part II | Employees including a Kannada name; 26 Karnataka formats; columns with their data bindings and the unbound columns |
+| PR-04 | Reviewer / finance | `/app/validate`, `/app/billing` | Free checks for Aug 2026 → try Premium → test checkout for Platinum → Platinum for Sep 2026 → restructure | `FREE_GROSS_SUM` for KD013 (24112.90 vs 23612.90); 402 on Premium; TEST-INV order; `PREM_MIN_WAGE` KD020 marked SAMPLE; `BASIC_PF_BASE` straddle warnings for the 17 Sep 2026 ceiling change; `PLAT_WAGE_DEFINITION` KD005 excess 1250.00, employer PF delta 180.00 |
+| PR-05 | Preparer | `/app/bundles` | Labour inspection, Bengaluru, Sep 2026 → applicability → generate → download ZIP → open a register; PF pack Oct 2025–Sep 2026 for all locations; zone scope | 12 of 12 Karnataka registers; each explains that the pre-code state format remains operative; ZIP with README, index.csv and PDF/XLSX per register; the PF pack is limited to wage, muster and employee registers |
+| PR-06 | Preparer | `/app/data`, `/app/validate`, `/app/bundles` | Upload `hyderabad-2026-09-with-error.xlsx` → fix → upload `hyderabad-2026-09.xlsx` → validate → South zone labour bundle | 422 with Monthly / row 3 / payment_date and nothing saved; the corrected upload is accepted (3 employees); the South zone bundle covers Karnataka, Tamil Nadu and Telangana |
+| PR-07 | Another organisation | `/app/bundles/{id}` | Open the first organisation's bundle URL | "Bundle not found." (API 404); no download offered |
+| PJ-01/02 | Classic workspace | `/records/workspace` | The earlier pilot (client-format mapping → Form XVII draft) | Still available under `/app/classic` |
+
+## Independent evidence
+
+- `qa/verify_bundle.py` checks a downloaded bundle against the dataset without using any application code. For the Karnataka labour bundle it passes **93/93**: hashes, page counts, embedded fonts, and each employee's code, gross and net in the PDF and the XLSX, plus the total (`docs/evidence/v2/independent-bundle-verification.txt`).
+- `qa/verify_pilot_outputs.py` passes 109/109 for the pilot Form XVII.
+- Compliance tests use expected values worked out by hand at the boundaries: ceiling by date, ESI at 21000.00 and 21000.01, leap years, blank vs zero, and the 50% rule at and just above 50%.
+
+## Running it yourself
+
+See `RUNBOOK.md` (development) or `deploy/` (one container: `docker compose -f deploy/compose.yaml up --build`, then open http://localhost:8080). For a synthetic demo you can also sign up and click **Load demo company**. Do not load real employee data into this build.
