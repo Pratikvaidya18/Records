@@ -213,7 +213,7 @@ var (
 	deductKeys  = set(workforce.DeductionKeys...)
 	leaveKeys   = set("EL", "CL", "SL", "ML", "other")
 	locFields   = set("name", "address", "state", "city", "zone", "pin", "principal_employer", "contractor", "nature_of_work", "headcount", "manager_name")
-	calcKeys    = set("serial", "period", "total_earnings", "total_deductions")
+	calcKeys    = set("serial", "period", "total_earnings", "total_deductions", "basic_da")
 	eventKinds  = set("fines", "damages", "advances")
 	eventFields = set("date", "amount", "particulars", "installment")
 	signKeys    = set("employee", "employer")
