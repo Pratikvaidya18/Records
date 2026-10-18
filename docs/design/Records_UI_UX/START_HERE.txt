@@ -1,0 +1,20 @@
+RECORDS — VISUAL AND NAVIGATION HANDOVER
+18 October 2026
+
+Purpose: frontend look, feel, menus, screen behaviour and implementation brief for records.complymgmt.ai.
+This is a design/reference bundle. It is not a working production Records backend.
+
+Read in order:
+1. DESIGN_SYSTEM.md
+2. MENUS_AND_SCREEN_SPEC.md
+3. MENU_CONFIG.json
+4. EXISTING_SCREENS_AND_JOURNEYS.md
+5. FRONTEND_IMPLEMENTATION_PROMPT.txt
+
+Visual reference: open visual-reference/index.html for an initial view. For full demo asset fetching, serve that directory using an existing local static server. The original online synthetic review is https://records-journey-review.ipratikvaidya.chatgpt.site . Its availability has not been rechecked for this package.
+
+The visual reference preserves the earlier synthetic prototype. The specification defines the desired complete portal and takes precedence where the old prototype lacks a screen or differs in typography, menus or behaviour. Do not imply that newly specified screens have already been implemented.
+
+The historical visual-reference README contains relative links to the larger implementation handover's common/ and source/ folders. Those folders are not included here. This smaller package is only the frontend/design handover. EXISTING_SCREENS_AND_JOURNEYS.md is copied locally for context. Use the separately delivered complete implementation bundle for source code and statutory inputs.
+
+No production backend, login, payment, AI, notifications, real filing or legally qualified output is provided by this visual reference. All demonstration data and downloads are synthetic. Do not enter real employee data. No new browser testing or video recording is claimed for this packaging step.
