@@ -1,0 +1,215 @@
+package platform
+
+import (
+	"bytes"
+	"io"
+	"net/http"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"time"
+
+	"interim-registers/workforce"
+)
+
+const maxUploadBytes = 10 << 20
+
+type datasetSummary struct {
+	ID            string    `json:"id"`
+	Name          string    `json:"name"`
+	Origin        string    `json:"origin"`
+	Periods       []string  `json:"periods"`
+	EmployeeCount int       `json:"employee_count"`
+	MonthCount    int       `json:"month_record_count"`
+	LocationIDs   []string  `json:"location_ids"`
+	SourceHash    string    `json:"source_hash,omitempty"`
+	CreatedAt     time.Time `json:"created_at"`
+	Synthetic     bool      `json:"synthetic"`
+	Notes         []string  `json:"notes,omitempty"`
+}
+
+func summarise(ds workforce.Dataset) datasetSummary {
+	seen := map[string]bool{}
+	var locs []string
+	for _, e := range ds.Employees {
+		if e.LocationID != "" && !seen[e.LocationID] {
+			seen[e.LocationID] = true
+			locs = append(locs, e.LocationID)
+		}
+	}
+	for _, m := range ds.Months {
+		if !seen[m.LocationID] {
+			seen[m.LocationID] = true
+			locs = append(locs, m.LocationID)
+		}
+	}
+	return datasetSummary{ID: ds.ID, Name: ds.Name, Origin: ds.Origin, Periods: ds.Periods, EmployeeCount: len(ds.Employees),
+		MonthCount: len(ds.Months), LocationIDs: locs, SourceHash: ds.SourceHash, CreatedAt: ds.CreatedAt, Synthetic: ds.Origin == "sample"}
+}
+
+func (s *Server) handleListDatasets(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	list, err := s.repo.ListDatasets(a.Org.ID)
+	if err != nil {
+		return repoErr(err)
+	}
+	out := []datasetSummary{}
+	for _, d := range list {
+		out = append(out, summarise(d))
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"datasets": out})
+	return nil
+}
+
+func (s *Server) handleGetDataset(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+	d, err := s.repo.Dataset(a.Org.ID, p["id"])
+	if err != nil {
+		return repoErr(err)
+	}
+	writeJSON(w, http.StatusOK, d)
+	return nil
+}
+
+func (s *Server) handleSampleDataset(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	var req struct {
+		Template string `json:"template"`
+	}
+	if r.ContentLength != 0 {
+		if e := decodeJSON(r, &req); e != nil {
+			return e
+		}
+	}
+	if req.Template == "" {
+		req.Template = "demo"
+	}
+	if req.Template != "demo" {
+		return errf(http.StatusUnprocessableEntity, "unknown_template", "unknown sample template %q (available: demo)", req.Template)
+	}
+	locIDs, err := s.ensureLocations(a.Org.ID, demoLocations)
+	if err != nil {
+		return repoErr(err)
+	}
+	b := buildDemoDataset(locIDs)
+	ds := b.ds
+	ds.ID, ds.OrgID, ds.CreatedAt = newID("ds_"), a.Org.ID, s.now()
+	if err := s.repo.PutDataset(ds); err != nil {
+		return repoErr(err)
+	}
+	sum := summarise(ds)
+	sum.Notes = b.notes
+	writeJSON(w, http.StatusCreated, map[string]any{
+		"id": sum.ID, "name": sum.Name, "origin": sum.Origin, "periods": sum.Periods, "employee_count": sum.EmployeeCount,
+		"month_record_count": sum.MonthCount, "location_ids": sum.LocationIDs, "source_hash": sum.SourceHash, "created_at": sum.CreatedAt,
+		"synthetic": true, "notes": sum.Notes, "minimum_wage_table": DemoMinimumWage,
+	})
+	return nil
+}
+
+func (s *Server) handleInputTemplate(w http.ResponseWriter, r *http.Request, _ params, _ *authCtx) *apiError {
+	b, err := inputTemplateXLSX()
+	if err != nil {
+		return errf(http.StatusInternalServerError, "internal", "could not build template")
+	}
+	w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+	w.Header().Set("Content-Disposition", `attachment; filename="records-input-template.xlsx"`)
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(b)
+	return nil
+}
+
+func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	r.Body = http.MaxBytesReader(w, r.Body, maxUploadBytes+64<<10)
+	if err := r.ParseMultipartForm(maxUploadBytes); err != nil {
+		return errf(http.StatusBadRequest, "invalid_upload", "expected multipart/form-data with a 'file' field of at most %d bytes", maxUploadBytes)
+	}
+	if r.MultipartForm != nil {
+		defer r.MultipartForm.RemoveAll()
+	}
+	f, fh, err := r.FormFile("file")
+	if err != nil {
+		return errf(http.StatusBadRequest, "invalid_upload", "missing 'file' field")
+	}
+	defer f.Close()
+	data, err := io.ReadAll(io.LimitReader(f, maxUploadBytes+1))
+	if err != nil || len(data) > maxUploadBytes {
+		return errf(http.StatusRequestEntityTooLarge, "too_large", "file exceeds %d bytes", maxUploadBytes)
+	}
+	if len(data) == 0 {
+		return errf(http.StatusBadRequest, "invalid_upload", "file is empty")
+	}
+	sha := sha256Hex(data)
+	ext := strings.ToLower(filepath.Ext(fh.Filename))
+	raw := map[string]rawSheet{}
+	csvMonthly := false
+	switch {
+	case bytes.HasPrefix(data, []byte("PK\x03\x04")):
+		if ext == ".xlsm" || ext == ".xltm" {
+			return uploadFail([]uploadError{{Sheet: "", Message: errMacro.Error()}})
+		}
+		book, err := readXLSX(data)
+		if err != nil {
+			return uploadFail([]uploadError{{Message: err.Error()}})
+		}
+		for _, n := range book.Order {
+			raw[n] = rawSheet{name: n, rows: book.Sheets[n]}
+		}
+	case ext == ".csv" || ext == ".txt":
+		rs, err := csvToRaw(data)
+		if err != nil {
+			return uploadFail([]uploadError{{Sheet: "Monthly", Message: err.Error()}})
+		}
+		raw["Monthly"] = rs
+		csvMonthly = true
+	default:
+		return errf(http.StatusUnsupportedMediaType, "unsupported_file", "upload the Records input template (.xlsx) or a Monthly-only .csv")
+	}
+	existing, err := s.repo.ListLocations(a.Org.ID)
+	if err != nil {
+		return repoErr(err)
+	}
+	pu, errs := parseUpload(raw, existing, "upload:sha256="+sha, csvMonthly)
+	if len(errs) > 0 {
+		return uploadFail(errs)
+	}
+	// create new locations, then resolve placeholder ids
+	ids := map[string]string{}
+	for i, l := range pu.newLocs {
+		l.ID, l.OrgID = newID("loc_"), a.Org.ID
+		if err := s.repo.PutLocation(l); err != nil {
+			return repoErr(err)
+		}
+		ids["new:"+itoa(i)] = l.ID
+	}
+	fix := func(id string) string {
+		if v, ok := ids[id]; ok {
+			return v
+		}
+		return id
+	}
+	for i := range pu.employees {
+		pu.employees[i].LocationID = fix(pu.employees[i].LocationID)
+	}
+	for i := range pu.months {
+		pu.months[i].LocationID = fix(pu.months[i].LocationID)
+	}
+	name, _ := cleanText(r.FormValue("name"), 160)
+	if name == "" {
+		name, _ = cleanText(strings.TrimSuffix(filepath.Base(fh.Filename), filepath.Ext(fh.Filename)), 160)
+	}
+	if name == "" {
+		name = "Uploaded dataset"
+	}
+	ds := workforce.Dataset{ID: newID("ds_"), OrgID: a.Org.ID, Name: name, Origin: "upload", Periods: sortedPeriods(pu.months),
+		Employees: pu.employees, Months: pu.months, SourceHash: "sha256:" + sha, CreatedAt: s.now()}
+	if err := s.repo.PutDataset(ds); err != nil {
+		return repoErr(err)
+	}
+	writeJSON(w, http.StatusCreated, summarise(ds))
+	return nil
+}
+
+func uploadFail(errs []uploadError) *apiError {
+	return &apiError{Status: http.StatusUnprocessableEntity, Code: "invalid_upload",
+		Msg: "the upload has " + itoa(len(errs)) + " problem(s); nothing was saved", Extra: map[string]any{"errors": errs}}
+}
+
+func itoa(i int) string { return strconv.Itoa(i) }

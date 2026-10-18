@@ -369,7 +369,11 @@ type parsedUpload struct {
 	locByName map[string]string    // lower(name) → existing id, or "new:<i>"
 	employees []workforce.Employee // LocationID holds lower(location name) until resolved
 	months    []workforce.MonthRecord
+	empRows   []int
+	monthRows []int
 }
+
+func (p *parsedUpload) employeesRow(i int) int { return p.empRows[i] }
 
 type errList struct{ list []uploadError }
 
