@@ -2,6 +2,7 @@
 // Records v2 root: public site + authenticated app. Mount this component; it
 // owns routing (history API), the auth guard (GET /api/v2/me), the screen
 // registry (route name = MENU_CONFIG screen id) and the shells.
+import '@fontsource/manrope/500.css';
 import '@fontsource/manrope/600.css';
 import '@fontsource/manrope/700.css';
 import '@fontsource/manrope/800.css';
@@ -107,7 +108,7 @@ const pageKey = computed(() => /^RUN\d+$/.test(route.name) && route.name !== 'RU
 let first = true;
 watch(() => route.full, async () => {
   await guard();
-  document.title = route.name === 'PUB01' ? 'Records by Karma — registers and returns from your payroll data' : title() + ' · Records by Karma';
+  document.title = route.name === 'PUB01' ? 'Records · ComplyMgmt.ai — registers and returns from your payroll data' : title() + ' · Records · ComplyMgmt.ai';
   if (!first) { await nextTick(); document.getElementById('r-main')?.focus({preventScroll: true}); }
   first = false;
 });
@@ -118,7 +119,7 @@ onMounted(() => {
     clearSession(); resetStore();
     if (route.auth) navigate(P.signIn + '?next=' + encodeURIComponent(route.full), {replace: true});
   });
-  document.title = route.name === 'PUB01' ? 'Records by Karma — registers and returns from your payroll data' : title() + ' · Records by Karma';
+  document.title = route.name === 'PUB01' ? 'Records · ComplyMgmt.ai — registers and returns from your payroll data' : title() + ' · Records · ComplyMgmt.ai';
   guard().then(() => { first = false; });
   // Public pages: learn quietly whether a session exists (header shows "Open Records").
   if (!route.auth) ensureSession().catch(() => {});
