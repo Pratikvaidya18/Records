@@ -826,7 +826,23 @@ func (s *Server) handleEntityLocations(w http.ResponseWriter, r *http.Request, p
 
 func (s *Server) locationFromPath(a *authCtx, id string) (workforce.Location, LocationProfile, *apiError) {
 	l, err := s.repo.Location(a.Org.ID, id)
-	if err != nil || !a.inScope(l.ID) {
+	if err != nil {
+		return l, LocationProfile{}, errNotFoundAPI
+	}
+	// Company screens follow the company, not the header context: the
+	// caller needs access to the location's entity (and, for a
+	// location-scoped role, to the location itself).
+	all, locs, err := s.orgEntities(a.Org.ID)
+	if err != nil {
+		return l, LocationProfile{}, repoErr(err)
+	}
+	allowed := false
+	for _, e := range all {
+		if (e.ID == l.EntityID || (l.EntityID == "" && e.IsDefault)) && s.entityAllowed(a, e, all, locs) {
+			allowed = true
+		}
+	}
+	if !allowed || (a.Role.Scoped && !contains(a.roleLocs, l.ID)) {
 		return l, LocationProfile{}, errNotFoundAPI
 	}
 	profs, err := s.repo.LocationProfiles(a.Org.ID)

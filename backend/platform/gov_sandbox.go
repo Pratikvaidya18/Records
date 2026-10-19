@@ -23,7 +23,7 @@ import (
 	"interim-registers/workforce"
 )
 
-type outputDiff struct {
+type govOutputDiff struct {
 	Baseline       string   `json:"baseline"`
 	RowsBefore     int      `json:"rows_before"`
 	RowsAfter      int      `json:"rows_after"`
@@ -33,25 +33,25 @@ type outputDiff struct {
 	Samples        []string `json:"samples"`
 }
 
-type sandboxLayout struct {
-	LayoutID  string            `json:"layout_id"`
-	FormatID  string            `json:"format_id"`
-	Title     string            `json:"title"`
-	Revision  int               `json:"revision"`
-	Hash      string            `json:"hash"`
-	Issues    []govIssue        `json:"issues"`
-	Tests     []testResult      `json:"tests"`
-	Missing   []missingByColumn `json:"missing_bindings"`
-	Baseline  string            `json:"baseline"`
-	Diffs     []outputDiff      `json:"diffs"`
-	PDFSHA256 string            `json:"pdf_sha256"`
-	Pages     int               `json:"pages"`
-	PageSize  string            `json:"page_size"`
-	RenderErr string            `json:"render_error,omitempty"`
-	Passed    bool              `json:"passed"`
+type govSandboxLayout struct {
+	LayoutID  string               `json:"layout_id"`
+	FormatID  string               `json:"format_id"`
+	Title     string               `json:"title"`
+	Revision  int                  `json:"revision"`
+	Hash      string               `json:"hash"`
+	Issues    []govIssue           `json:"issues"`
+	Tests     []govTestResult      `json:"tests"`
+	Missing   []govMissingByColumn `json:"missing_bindings"`
+	Baseline  string               `json:"baseline"`
+	Diffs     []govOutputDiff      `json:"diffs"`
+	PDFSHA256 string               `json:"pdf_sha256"`
+	Pages     int                  `json:"pages"`
+	PageSize  string               `json:"page_size"`
+	RenderErr string               `json:"render_error,omitempty"`
+	Passed    bool                 `json:"passed"`
 }
 
-type findingDiff struct {
+type govFindingDiff struct {
 	Key      string `json:"key"`
 	Check    string `json:"check"`
 	Employee string `json:"employee,omitempty"`
@@ -61,13 +61,13 @@ type findingDiff struct {
 	After    string `json:"after,omitempty"`
 }
 
-type paramDiff struct {
+type govParamDiff struct {
 	Key    string `json:"key"`
 	Before string `json:"before"`
 	After  string `json:"after"`
 }
 
-type sandboxRuleItem struct {
+type govSandboxRuleItem struct {
 	ID       string     `json:"id"`
 	Key      string     `json:"key"`
 	Scope    string     `json:"scope"`
@@ -76,33 +76,34 @@ type sandboxRuleItem struct {
 	Issues   []govIssue `json:"issues"`
 }
 
-type sandboxRules struct {
-	Rules       []sandboxRuleItem `json:"rules"`
-	Dataset     string            `json:"dataset"`
-	DatasetHash string            `json:"dataset_hash"`
-	Periods     []string          `json:"periods"`
-	Tier        string            `json:"tier"`
-	Baseline    map[string]int    `json:"baseline"`
-	Candidate   map[string]int    `json:"candidate"`
-	Added       []findingDiff     `json:"added"`
-	Removed     []findingDiff     `json:"removed"`
-	Changed     []findingDiff     `json:"changed"`
-	Params      []paramDiff       `json:"parameters_changed"`
-	Error       string            `json:"error,omitempty"`
-	Passed      bool              `json:"passed"`
+type govSandboxRules struct {
+	Rules       []govSandboxRuleItem `json:"rules"`
+	Dataset     string               `json:"dataset"`
+	DatasetHash string               `json:"dataset_hash"`
+	Periods     []string             `json:"periods"`
+	Tier        string               `json:"tier"`
+	Baseline    map[string]int       `json:"baseline"`
+	Candidate   map[string]int       `json:"candidate"`
+	Added       []govFindingDiff     `json:"added"`
+	Removed     []govFindingDiff     `json:"removed"`
+	Changed     []govFindingDiff     `json:"changed"`
+	Params      []govParamDiff       `json:"parameters_changed"`
+	Error       string               `json:"error,omitempty"`
+	Passed      bool                 `json:"passed"`
 }
 
-type sandboxConfig struct {
-	ID      string      `json:"id"`
-	Issues  []govIssue  `json:"issues"`
-	Changed []paramDiff `json:"changed"`
-	Passed  bool        `json:"passed"`
+type govSandboxConfig struct {
+	ID      string         `json:"id"`
+	Issues  []govIssue     `json:"issues"`
+	Changed []govParamDiff `json:"changed"`
+	Passed  bool           `json:"passed"`
 }
 
 // releaseContent resolves the current drafts behind a set of items and the
 // content hash that evidence and submission are bound to.
-func resolveItems(g *govState, layoutIDs, ruleIDs, configIDs []string) ([]ReleaseItem, *apiError) {
-	var items []ReleaseItem
+func govResolveItems(g *govState, set govItemSet) ([]GovReleaseItem, *apiError) {
+	layoutIDs, ruleIDs, configIDs := set.Layouts, set.Rules, set.Configs
+	var items []GovReleaseItem
 	seen := map[string]bool{}
 	for _, id := range layoutIDs {
 		l, ok := g.Layouts[id]
@@ -113,7 +114,7 @@ func resolveItems(g *govState, layoutIDs, ruleIDs, configIDs []string) ([]Releas
 			continue
 		}
 		seen["l"+id] = true
-		items = append(items, ReleaseItem{Kind: "layout", ID: id, Revision: l.Revision, Hash: l.Hash, Label: l.Draft.Entry.FormCode + " · " + l.Draft.Entry.Title,
+		items = append(items, GovReleaseItem{Kind: "layout", ID: id, Revision: l.Revision, Hash: l.Hash, Label: l.Draft.Entry.FormCode + " · " + l.Draft.Entry.Title,
 			FormatID: l.FormatID, Scope: l.Scope})
 	}
 	for _, id := range ruleIDs {
@@ -125,7 +126,7 @@ func resolveItems(g *govState, layoutIDs, ruleIDs, configIDs []string) ([]Releas
 			continue
 		}
 		seen["r"+id] = true
-		items = append(items, ReleaseItem{Kind: "rule", ID: id, Hash: r.Hash, Label: fmt.Sprintf("%s [%s] = %s from %s", r.Param.Key, r.Param.Jurisdiction, r.Param.Value, r.Param.EffectiveFrom)})
+		items = append(items, GovReleaseItem{Kind: "rule", ID: id, Hash: r.Hash, Label: fmt.Sprintf("%s [%s] = %s from %s", r.Param.Key, r.Param.Jurisdiction, r.Param.Value, r.Param.EffectiveFrom)})
 	}
 	for _, id := range configIDs {
 		c, ok := g.Configs[id]
@@ -136,15 +137,26 @@ func resolveItems(g *govState, layoutIDs, ruleIDs, configIDs []string) ([]Releas
 			continue
 		}
 		seen["c"+id] = true
-		items = append(items, ReleaseItem{Kind: "config", ID: id, Hash: c.Hash, Label: fmt.Sprintf("Screen labels (%d) and workflow toggles (%d)", len(c.Labels), len(c.Workflow))})
+		items = append(items, GovReleaseItem{Kind: "config", ID: id, Hash: c.Hash, Label: fmt.Sprintf("Screen labels (%d) and workflow toggles (%d)", len(c.Labels), len(c.Workflow))})
+	}
+	for _, id := range set.Changes {
+		c, ok := g.Changes[id]
+		if !ok {
+			return nil, errf(http.StatusUnprocessableEntity, "unknown_change", "library change %s not found", truncate(id, 40))
+		}
+		if seen["x"+id] {
+			continue
+		}
+		seen["x"+id] = true
+		items = append(items, GovReleaseItem{Kind: "change", ID: id, Hash: c.Hash, Label: govChangeLabel(c)})
 	}
 	if len(items) == 0 {
-		return nil, errf(http.StatusUnprocessableEntity, "empty", "choose at least one layout, rule version or configuration")
+		return nil, errf(http.StatusUnprocessableEntity, "empty", "choose at least one layout, rule version, configuration or library change")
 	}
 	return items, nil
 }
 
-func contentHash(items []ReleaseItem) string {
+func govContentHash(items []GovReleaseItem) string {
 	type k struct {
 		Kind, ID, Hash string
 		Revision       int
@@ -154,18 +166,28 @@ func contentHash(items []ReleaseItem) string {
 		ks = append(ks, k{it.Kind, it.ID, it.Hash, it.Revision})
 	}
 	sort.Slice(ks, func(i, j int) bool { return ks[i].Kind+ks[i].ID < ks[j].Kind+ks[j].ID })
-	return hashJSON(ks)
+	return govHashJSON(ks)
 }
 
-func itemIDs(items []ReleaseItem) (layouts, rules, configs []string) {
+// govItemSet names the drafts a release or sandbox run covers.
+type govItemSet struct {
+	Layouts []string `json:"layout_ids"`
+	Rules   []string `json:"rule_ids"`
+	Configs []string `json:"config_ids"`
+	Changes []string `json:"change_ids"`
+}
+
+func govItemIDs(items []GovReleaseItem) (set govItemSet) {
 	for _, it := range items {
 		switch it.Kind {
+		case "change":
+			set.Changes = append(set.Changes, it.ID)
 		case "layout":
-			layouts = append(layouts, it.ID)
+			set.Layouts = append(set.Layouts, it.ID)
 		case "rule":
-			rules = append(rules, it.ID)
+			set.Rules = append(set.Rules, it.ID)
 		case "config":
-			configs = append(configs, it.ID)
+			set.Configs = append(set.Configs, it.ID)
 		}
 	}
 	return
@@ -173,29 +195,31 @@ func itemIDs(items []ReleaseItem) (layouts, rules, configs []string) {
 
 // ---------- run ----------
 
-type runReq struct {
+type govRunReq struct {
 	ReleaseID string   `json:"release_id"`
 	LayoutIDs []string `json:"layout_ids"`
 	RuleIDs   []string `json:"rule_ids"`
 	ConfigIDs []string `json:"config_ids"`
+	ChangeIDs []string `json:"change_ids"`
 }
 
-func (s *Server) handleCreateRun(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+func (s *Server) handleGovCreateRun(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	if e := govGuard(a); e != nil {
 		return e
 	}
-	var req runReq
+	var req govRunReq
 	if e := decodeJSON(r, &req); e != nil {
 		return e
 	}
-	var items []ReleaseItem
+	var items []GovReleaseItem
 	var layouts []GovLayout
 	var rules []GovRule
 	var configs []GovConfig
+	var changes []GovChange
 	var published []compliance.Param
 	var active GovConfig
 	var e *apiError
-	var pubs []LibraryPublication
+	var pubs []GovLibraryPublication
 	s.repo.GovRead(func(g *govState) {
 		if req.ReleaseID != "" {
 			rel, ok := g.Releases[req.ReleaseID]
@@ -203,9 +227,10 @@ func (s *Server) handleCreateRun(w http.ResponseWriter, r *http.Request, _ param
 				e = errNotFoundAPI
 				return
 			}
-			req.LayoutIDs, req.RuleIDs, req.ConfigIDs = itemIDs(rel.Items)
+			set := govItemIDs(rel.Items)
+			req.LayoutIDs, req.RuleIDs, req.ConfigIDs, req.ChangeIDs = set.Layouts, set.Rules, set.Configs, set.Changes
 		}
-		items, e = resolveItems(g, req.LayoutIDs, req.RuleIDs, req.ConfigIDs)
+		items, e = govResolveItems(g, govItemSet{req.LayoutIDs, req.RuleIDs, req.ConfigIDs, req.ChangeIDs})
 		if e != nil {
 			return
 		}
@@ -217,10 +242,12 @@ func (s *Server) handleCreateRun(w http.ResponseWriter, r *http.Request, _ param
 				rules = append(rules, g.Rules[it.ID])
 			case "config":
 				configs = append(configs, g.Configs[it.ID])
+			case "change":
+				changes = append(changes, g.Changes[it.ID])
 			}
 		}
-		published = publishedOverlay(g)
-		active, _ = activeConfig(g)
+		published = govPublishedOverlay(g)
+		active, _ = govActiveConfig(g)
 		pubs = append(pubs, g.Publications...)
 	})
 	if e != nil {
@@ -228,35 +255,35 @@ func (s *Server) handleCreateRun(w http.ResponseWriter, r *http.Request, _ param
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Minute)
 	defer cancel()
-	run := SandboxRun{ID: newID("sbx_"), ReleaseID: req.ReleaseID, ContentHash: contentHash(items), Datasets: map[string]string{"synthetic_demo": govDemoSet().hash},
-		Layouts: []sandboxLayout{}, RanBy: a.User.ID, RanByName: actorName(a), RanAt: s.now()}
+	run := GovSandboxRun{ID: newID("sbx_"), ReleaseID: req.ReleaseID, ContentHash: govContentHash(items), Datasets: map[string]string{"synthetic_demo": govDemoSet().hash},
+		Layouts: []govSandboxLayout{}, RanBy: a.User.ID, RanByName: govActorName(a), RanAt: s.now()}
 	for _, it := range items {
 		it.Layout, it.Rule, it.Config = nil, nil, nil
 		run.Items = append(run.Items, it)
 	}
 	passed := true
 	for _, l := range layouts {
-		res := s.sandboxLayout(ctx, l, pubs)
+		res := s.govSandboxLayout(ctx, l, pubs)
 		passed = passed && res.Passed
 		run.Layouts = append(run.Layouts, res)
 	}
 	if len(rules) > 0 {
-		res := s.sandboxRules(rules, published)
+		res := s.govSandboxRules(rules, published)
 		passed = passed && res.Passed
 		run.Rules = &res
 	}
-	var cfgResults []sandboxConfig
+	var cfgResults []govSandboxConfig
 	for _, c := range configs {
-		issues := configIssues(c.Labels, c.Workflow)
-		sc := sandboxConfig{ID: c.ID, Issues: issues, Changed: []paramDiff{}, Passed: configRejected(issues) == nil}
+		issues := govConfigIssues(c.Labels, c.Workflow)
+		sc := govSandboxConfig{ID: c.ID, Issues: issues, Changed: []govParamDiff{}, Passed: govConfigRejected(issues) == nil}
 		for id, v := range c.Labels {
 			if active.Labels[id] != v {
-				sc.Changed = append(sc.Changed, paramDiff{Key: "label " + id, Before: orDefault(active.Labels[id], govScreens[id]), After: v})
+				sc.Changed = append(sc.Changed, govParamDiff{Key: "label " + id, Before: govOrDefault(active.Labels[id], govScreens[id]), After: v})
 			}
 		}
 		for k, v := range c.Workflow {
 			if active.Workflow[k] != v {
-				sc.Changed = append(sc.Changed, paramDiff{Key: "toggle " + k, Before: fmt.Sprint(active.Workflow[k]), After: fmt.Sprint(v)})
+				sc.Changed = append(sc.Changed, govParamDiff{Key: "toggle " + k, Before: fmt.Sprint(active.Workflow[k]), After: fmt.Sprint(v)})
 			}
 		}
 		sort.Slice(sc.Changed, func(i, j int) bool { return sc.Changed[i].Key < sc.Changed[j].Key })
@@ -272,34 +299,39 @@ func (s *Server) handleCreateRun(w http.ResponseWriter, r *http.Request, _ param
 			run.Status = "error"
 		}
 	}
+	if len(changes) > 0 {
+		res := s.govSandboxChanges(changes)
+		passed = passed && res.Passed
+		run.Library = &res
+	}
 	run.Configs = cfgResults
-	run.Summary = summariseRun(run, cfgResults)
-	run.ResultHash = hashJSON([]any{run.Layouts, run.Rules, run.Configs, run.Status})
+	run.Summary = govSummariseRun(run, cfgResults)
+	run.ResultHash = govHashJSON([]any{run.Layouts, run.Rules, run.Configs, run.Library, run.Status})
 	stored := run
 	if err := s.repo.GovMutate(func(g *govState) error {
 		g.Runs[stored.ID] = stored
-		pruneRuns(g, 200)
+		govPruneRuns(g, 200)
 		return nil
 	}); err != nil {
 		return repoErr(err)
 	}
-	v := runView(run, items)
+	v := govRunView(run, items)
 	writeJSON(w, http.StatusCreated, v)
 	return nil
 }
 
-func orDefault(v, d string) string {
+func govOrDefault(v, d string) string {
 	if v == "" {
 		return d
 	}
 	return v
 }
 
-func pruneRuns(g *govState, keep int) {
+func govPruneRuns(g *govState, keep int) {
 	if len(g.Runs) <= keep {
 		return
 	}
-	var runs []SandboxRun
+	var runs []GovSandboxRun
 	for _, r := range g.Runs {
 		runs = append(runs, r)
 	}
@@ -315,7 +347,7 @@ func pruneRuns(g *govState, keep int) {
 	}
 }
 
-func summariseRun(run SandboxRun, cfgs []sandboxConfig) string {
+func govSummariseRun(run GovSandboxRun, cfgs []govSandboxConfig) string {
 	var parts []string
 	for _, l := range run.Layouts {
 		pass := 0
@@ -335,16 +367,16 @@ func summariseRun(run SandboxRun, cfgs []sandboxConfig) string {
 	return strings.Join(parts, "; ")
 }
 
-func (s *Server) sandboxLayout(ctx context.Context, l GovLayout, pubs []LibraryPublication) sandboxLayout {
-	v := s.validateLayout(ctx, l)
-	res := sandboxLayout{LayoutID: l.ID, FormatID: l.FormatID, Title: l.Draft.Entry.Title, Revision: l.Revision, Hash: l.Hash, Issues: v.Issues,
-		Tests: v.Tests, Missing: v.Missing, Diffs: []outputDiff{}, PageSize: v.PageSize, Pages: v.Pages}
+func (s *Server) govSandboxLayout(ctx context.Context, l GovLayout, pubs []GovLibraryPublication) govSandboxLayout {
+	v := s.govValidateLayout(ctx, l)
+	res := govSandboxLayout{LayoutID: l.ID, FormatID: l.FormatID, Title: l.Draft.Entry.Title, Revision: l.Revision, Hash: l.Hash, Issues: v.Issues,
+		Tests: v.Tests, Missing: v.Missing, Diffs: []govOutputDiff{}, PageSize: v.PageSize, Pages: v.Pages}
 	if res.Issues == nil {
 		res.Issues = []govIssue{}
 	}
 	// Baseline: the active published version, else the format it was copied from.
 	var baseEntry *workforce.FormatEntry
-	var basePage LayoutPage
+	var basePage GovLayoutPage
 	for _, p := range pubs {
 		if p.FormatID == l.FormatID && p.Status == "active" {
 			e := p.Entry
@@ -353,21 +385,21 @@ func (s *Server) sandboxLayout(ctx context.Context, l GovLayout, pubs []LibraryP
 		}
 	}
 	if baseEntry == nil && l.Base != nil {
-		e := cloneEntry(*l.Base)
+		e := govCloneEntry(*l.Base)
 		baseEntry, basePage = &e, l.Draft.Page
 		res.Baseline = "original format " + l.Base.ID
 	}
 	if res.Baseline == "" {
 		res.Baseline = "none: a new format"
 	}
-	ins, ok := s.rend.(inspector)
+	ins, ok := s.rend.(govInspector)
 	if ok && baseEntry != nil {
 		for i, t := range l.Draft.Tests {
 			if i >= len(v.Tests) {
 				break
 			}
-			before := s.runTest(ctx, ins, *baseEntry, basePage, LayoutTest{ID: t.ID, Dataset: t.Dataset, Location: t.Location, Period: t.Period})
-			res.Diffs = append(res.Diffs, diffOutputs(t.Name, before, v.Tests[i]))
+			before := s.govRunTest(ctx, ins, *baseEntry, basePage, GovLayoutTest{ID: t.ID, Dataset: t.Dataset, Location: t.Location, Period: t.Period})
+			res.Diffs = append(res.Diffs, govDiffOutputs(t.Name, before, v.Tests[i]))
 		}
 	}
 	for i := range res.Tests {
@@ -375,7 +407,7 @@ func (s *Server) sandboxLayout(ctx context.Context, l GovLayout, pubs []LibraryP
 	}
 	// One real page snapshot through the PDF engine.
 	if len(l.Draft.Tests) > 0 && len(l.Draft.Entry.Columns) > 0 && v.Counts["error"] == 0 {
-		rr, err := govDemoSet().request(buildEntry(l, "builder_draft"), l.Draft.Tests[0])
+		rr, err := govDemoSet().request(govBuildEntry(l, "builder_draft"), l.Draft.Tests[0])
 		if err == nil {
 			rr.PreparedAt = time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC) // reproducible snapshot
 			out, err := safeRender(statutory.WithPageSetup(ctx, l.Draft.Page.setup()), s.rend, rr)
@@ -390,8 +422,8 @@ func (s *Server) sandboxLayout(ctx context.Context, l GovLayout, pubs []LibraryP
 	return res
 }
 
-func diffOutputs(name string, before, after testResult) outputDiff {
-	d := outputDiff{Baseline: name, RowsBefore: len(before.Cells), RowsAfter: len(after.Cells), ColumnsAdded: []string{}, ColumnsRemoved: []string{}, Samples: []string{}}
+func govDiffOutputs(name string, before, after govTestResult) govOutputDiff {
+	d := govOutputDiff{Baseline: name, RowsBefore: len(before.Cells), RowsAfter: len(after.Cells), ColumnsAdded: []string{}, ColumnsRemoved: []string{}, Samples: []string{}}
 	bi := map[string]int{}
 	for i, k := range before.Columns {
 		bi[k] = i
@@ -435,30 +467,30 @@ func diffOutputs(name string, before, after testResult) outputDiff {
 	return d
 }
 
-func findingKey(f workforce.Finding) string {
+func govFindingKey(f workforce.Finding) string {
 	return strings.Join([]string{f.Check, f.Employee, f.LocationID, f.Period, f.Field}, "|")
 }
 
-func (s *Server) sandboxRules(rules []GovRule, published []compliance.Param) sandboxRules {
+func (s *Server) govSandboxRules(rules []GovRule, published []compliance.Param) govSandboxRules {
 	demo := govDemoSet()
-	res := sandboxRules{Dataset: "synthetic demo company", DatasetHash: demo.hash, Periods: demo.ds.Periods, Tier: workforce.TierPlatinum,
-		Added: []findingDiff{}, Removed: []findingDiff{}, Changed: []findingDiff{}, Params: []paramDiff{}, Rules: []sandboxRuleItem{}}
+	res := govSandboxRules{Dataset: "synthetic demo company", DatasetHash: demo.hash, Periods: demo.ds.Periods, Tier: workforce.TierPlatinum,
+		Added: []govFindingDiff{}, Removed: []govFindingDiff{}, Changed: []govFindingDiff{}, Params: []govParamDiff{}, Rules: []govSandboxRuleItem{}}
 	res.Passed = true
 	var overlay []compliance.Param
 	for _, r := range rules {
-		rc, _ := s.checkRule(ruleReqFrom(r), r.ID)
-		item := sandboxRuleItem{ID: r.ID, Key: r.Param.Key, Scope: strings.Trim(r.Param.Jurisdiction+" "+r.Param.Category, " "), Value: r.Param.Value,
-			Interval: interval(r.Param), Issues: rc.Issues}
+		rc, _ := s.govCheckRule(govRuleReqFrom(r), r.ID)
+		item := govSandboxRuleItem{ID: r.ID, Key: r.Param.Key, Scope: strings.Trim(r.Param.Jurisdiction+" "+r.Param.Category, " "), Value: r.Param.Value,
+			Interval: govInterval(r.Param), Issues: rc.Issues}
 		if r.Status == "published" {
 			item.Issues = []govIssue{}
 		}
-		if ruleRejected(rc) != nil && r.Status != "published" {
+		if govRuleRejected(rc) != nil && r.Status != "published" {
 			res.Passed = false
 		}
 		res.Rules = append(res.Rules, item)
 		overlay = append(overlay, r.Param)
 	}
-	base, err := s.baseEngine()
+	base, err := s.govBaseEngine()
 	if err != nil {
 		res.Error, res.Passed = err.Error(), false
 		return res
@@ -479,26 +511,26 @@ func (s *Server) sandboxRules(rules []GovRule, published []compliance.Param) san
 	res.Candidate = map[string]int{"checks_run": after.ChecksRun, "checks_passed": after.ChecksPassed, "findings": len(after.Findings)}
 	bm := map[string]workforce.Finding{}
 	for _, f := range before.Findings {
-		bm[findingKey(f)] = f
+		bm[govFindingKey(f)] = f
 	}
 	am := map[string]workforce.Finding{}
 	for _, f := range after.Findings {
-		k := findingKey(f)
+		k := govFindingKey(f)
 		am[k] = f
 		o, ok := bm[k]
 		switch {
 		case !ok:
-			res.Added = append(res.Added, findingDiff{Key: k, Check: f.Check, Employee: f.Employee, Period: f.Period, Severity: f.Severity, After: f.Message})
+			res.Added = append(res.Added, govFindingDiff{Key: k, Check: f.Check, Employee: f.Employee, Period: f.Period, Severity: f.Severity, After: f.Message})
 		case o.Message != f.Message || o.Observed != f.Observed || o.Expected != f.Expected:
-			res.Changed = append(res.Changed, findingDiff{Key: k, Check: f.Check, Employee: f.Employee, Period: f.Period, Severity: f.Severity, Before: o.Message, After: f.Message})
+			res.Changed = append(res.Changed, govFindingDiff{Key: k, Check: f.Check, Employee: f.Employee, Period: f.Period, Severity: f.Severity, Before: o.Message, After: f.Message})
 		}
 	}
 	for k, f := range bm {
 		if _, ok := am[k]; !ok {
-			res.Removed = append(res.Removed, findingDiff{Key: k, Check: f.Check, Employee: f.Employee, Period: f.Period, Severity: f.Severity, Before: f.Message})
+			res.Removed = append(res.Removed, govFindingDiff{Key: k, Check: f.Check, Employee: f.Employee, Period: f.Period, Severity: f.Severity, Before: f.Message})
 		}
 	}
-	for _, l := range [][]findingDiff{res.Added, res.Removed, res.Changed} {
+	for _, l := range [][]govFindingDiff{res.Added, res.Removed, res.Changed} {
 		sort.Slice(l, func(i, j int) bool { return l[i].Key < l[j].Key })
 	}
 	pb := map[string]string{}
@@ -511,12 +543,12 @@ func (s *Server) sandboxRules(rules []GovRule, published []compliance.Param) san
 	}
 	for k, v := range pa {
 		if pb[k] != v {
-			res.Params = append(res.Params, paramDiff{Key: k, Before: pb[k], After: v})
+			res.Params = append(res.Params, govParamDiff{Key: k, Before: pb[k], After: v})
 		}
 	}
 	for k, v := range pb {
 		if _, ok := pa[k]; !ok {
-			res.Params = append(res.Params, paramDiff{Key: k, Before: v, After: ""})
+			res.Params = append(res.Params, govParamDiff{Key: k, Before: v, After: ""})
 		}
 	}
 	sort.Slice(res.Params, func(i, j int) bool { return res.Params[i].Key < res.Params[j].Key })
@@ -526,34 +558,32 @@ func (s *Server) sandboxRules(rules []GovRule, published []compliance.Param) san
 // ---------- read ----------
 
 // evidenceState says whether a run still matches the current drafts.
-func evidenceState(g *govState, run SandboxRun) string {
-	var ids [3][]string
-	ids[0], ids[1], ids[2] = itemIDs(run.Items)
-	items, e := resolveItems(g, ids[0], ids[1], ids[2])
+func govEvidenceState(g *govState, run GovSandboxRun) string {
+	items, e := govResolveItems(g, govItemIDs(run.Items))
 	if e != nil {
 		return "stale"
 	}
-	if contentHash(items) != run.ContentHash {
+	if govContentHash(items) != run.ContentHash {
 		return "stale"
 	}
 	return "current"
 }
 
-func runView(run SandboxRun, items []ReleaseItem) map[string]any {
+func govRunView(run GovSandboxRun, items []GovReleaseItem) map[string]any {
 	return map[string]any{"id": run.ID, "release_id": run.ReleaseID, "items": run.Items, "content_hash": run.ContentHash, "dataset_hashes": run.Datasets,
-		"status": run.Status, "summary": run.Summary, "layouts": run.Layouts, "rules": run.Rules, "configs": run.Configs, "result_hash": run.ResultHash,
+		"status": run.Status, "summary": run.Summary, "layouts": run.Layouts, "rules": run.Rules, "configs": run.Configs, "library": run.Library, "result_hash": run.ResultHash,
 		"ran_by_name": run.RanByName, "ran_at": run.RanAt,
 		"note": "Synthetic fixtures only. A green run proves the outputs match their stated test values for the stated scope; it does not prove legal correctness."}
 }
 
-func (s *Server) handleListRuns(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+func (s *Server) handleGovListRuns(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	if e := govGuard(a); e != nil {
 		return e
 	}
 	rel := r.URL.Query().Get("release_id")
 	out := []map[string]any{}
 	s.repo.GovRead(func(g *govState) {
-		var runs []SandboxRun
+		var runs []GovSandboxRun
 		for _, x := range g.Runs {
 			if rel == "" || x.ReleaseID == rel {
 				runs = append(runs, x)
@@ -562,30 +592,30 @@ func (s *Server) handleListRuns(w http.ResponseWriter, r *http.Request, _ params
 		sort.Slice(runs, func(i, j int) bool { return runs[i].RanAt.After(runs[j].RanAt) })
 		for _, x := range runs {
 			out = append(out, map[string]any{"id": x.ID, "release_id": x.ReleaseID, "status": x.Status, "summary": x.Summary, "ran_by_name": x.RanByName,
-				"ran_at": x.RanAt, "content_hash": x.ContentHash, "result_hash": x.ResultHash, "items": x.Items, "freshness": evidenceState(g, x)})
+				"ran_at": x.RanAt, "content_hash": x.ContentHash, "result_hash": x.ResultHash, "items": x.Items, "freshness": govEvidenceState(g, x)})
 		}
 	})
 	writeJSON(w, http.StatusOK, map[string]any{"items": out})
 	return nil
 }
 
-func (s *Server) handleGetRun(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+func (s *Server) handleGovGetRun(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
 	if e := govGuard(a); e != nil {
 		return e
 	}
-	var run SandboxRun
+	var run GovSandboxRun
 	var ok bool
 	var fresh string
 	s.repo.GovRead(func(g *govState) {
 		run, ok = g.Runs[p["id"]]
 		if ok {
-			fresh = evidenceState(g, run)
+			fresh = govEvidenceState(g, run)
 		}
 	})
 	if !ok {
 		return errNotFoundAPI
 	}
-	v := runView(run, nil)
+	v := govRunView(run, nil)
 	v["freshness"] = fresh
 	writeJSON(w, http.StatusOK, v)
 	return nil

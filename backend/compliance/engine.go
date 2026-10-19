@@ -30,6 +30,8 @@ type Engine struct {
 	// cls holds an organisation's s.2(y) component decisions
 	// (WithWageClassification); nil uses the documented defaults.
 	cls map[string]workforce.WageComponentClass
+	// masters holds the organisation's validation masters (WithMasters); nil = none recorded.
+	masters *workforce.OrgMasters
 }
 
 var _ workforce.Compliance = (*Engine)(nil)
