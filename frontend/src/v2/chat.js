@@ -264,10 +264,13 @@ async function applicabilityAnswer(e) {
 export async function applicabilityFor(req, scopeLabel, ds) {
   const items = asList(await api('/applicability', {method: 'POST', body: req}), 'items');
   const counts = items.reduce((m, a) => (m[a.state] = (m[a.state] || 0) + 1, m), {});
-  const row = a => ({format_id: a.format_id, location: locationName(a.location_id), period: a.period, state: a.state, reason: clip(a.reason, 200)});
   const applicable = items.filter(a => a.state === 'applicable');
   const others = items.filter(a => a.state !== 'applicable');
-  const regimeNote = clip(applicable.map(a => (/(Pre-code[^;]*|Post-code[^;]*|Labour Code[^;]*rules[^;]*)/i.exec(a.reason) || [])[1]).find(Boolean) || '', 260);
+  const regimeFull = applicable.map(a => (/(Pre-code[^;]*|Post-code[^;]*|Labour Code[^;]*rules[^;]*)/i.exec(a.reason) || [])[1]).find(Boolean) || '';
+  const regimeNote = clip(regimeFull, 260);
+  // The regime sentence is shown once above the table, not on every row.
+  const why = r => clip(String(r || '').replace(regimeFull, '').replace(/\s*;\s*;\s*/g, '; ').replace(/^[\s;]+|[\s;]+$/g, '').replace(/\s+;/g, ';'), 200);
+  const row = a => ({format_id: a.format_id, location: locationName(a.location_id), period: a.period, state: a.state, reason: regimeFull ? why(a.reason) : clip(a.reason, 200)});
   const n = counts.applicable || 0;
   const what = req.inspection ? `${inspectionLabel(req.inspection)} ${req.inspection === 'labour' ? 'pack' : 'inspection pack'}` : 'registers';
   const periodLabel = req.period_from === req.period_to ? periodText(req.period_from) : `${periodText(req.period_from)} – ${periodText(req.period_to)}`;
