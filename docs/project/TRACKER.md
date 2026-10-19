@@ -1,7 +1,7 @@
 # Delivery tracker
 
 Single source of truth for what is done, in progress and left. Updated at every pushed snapshot.
-Last update: 19 October 2026, 18:45 UTC. Branch `records/baseline-and-pilot` (`main` is brought level at each release).
+Last update: 19 October 2026, 19:10 UTC. Branch `records/baseline-and-pilot` (`main` is brought level at each release).
 
 Legend: **Done** = built, own tests pass, screens on GitHub. **In progress** = a workstream is on it now.
 **Next** = queued. **Owner** = needs a decision or action from Pratik / Karma.
@@ -20,7 +20,7 @@ Legend: **Done** = built, own tests pass, screens on GitHub. **In progress** = a
 | D | Builder: date-wise versions (effective from / to), usability audit and fixes, edit published format, formats without bindings blocked (PG-17) | In progress | |
 | E | Administration: audit log, support grants, privacy, retention, CMS, pricing, credits, invoices, operations, billing screens | Done | `screens/E` |
 | E | Razorpay adapter (test mode, fake gateway in tests) | Done — live needs Owner | GAPS PG-13 |
-| E | Billing page total equals server charge (PG-19) | In progress | |
+| E | Billing page total equals server charge (PG-19) | Done | `TestPlanQuoteEqualsCheckoutAmount` |
 | F | Validation: 287 rules (130 owner + 157 statutory / logical / arithmetic), 588 rule test cases, 1,000 employees in 0.24 s | Done | `docs/research/VALIDATION_RULES.md` |
 | G | Scenario matrix (198 rows) and 1,413 browser tests across 17 suites | Done | `SCENARIO_MATRIX.md` |
 | H | Scope (matrix, why, overrides, requests), evidence vault, records binder, lock as final, insights, tasks with SLA | Done | `screens/H` |
@@ -33,6 +33,9 @@ Legend: **Done** = built, own tests pass, screens on GitHub. **In progress** = a
 | N | Compliance calendar (returns, registers, notices, licence renewals, data deadlines), iCal feed, reminder rules, escalation | In progress |
 | N | Chasers by email and WhatsApp: built in outbox mode (rendered, stored, not sent) | In progress — sending needs Owner (provider) |
 | N | Penalty reference per obligation (register not maintained, return not filed, notice, licence, PF / ESI interest and damages) with sources, shown on overdue items | In progress |
+| T | Karma / Records input template filtered to the registers that apply: only the columns needed, each marked with the forms that need it; upload checked against that scope | In progress |
+| R | Format coverage for every state and UT (north-east, J&K, Ladakh, all UTs): coverage report, Central-form fallbacks with legal basis, missing state forms added from public sources; full returns universe (~300) encoded and driving the calendar | In progress |
+| F | Minimum wages for New Delhi and Andaman & Nicobar were not matched (spelling) | Done (fix pushed) |
 | Q | Quick bundles (one-click presets), saved presets, monthly schedule, inline output viewer, faster generation, PT / LWF presets (PG-18) | In progress |
 
 ## 3. Release (after sections 1 and 2)
