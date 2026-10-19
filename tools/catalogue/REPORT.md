@@ -83,7 +83,7 @@ Of the bound columns, 42 are `blank_by_design` (filled by hand; see below). Boun
 | pow | 20 | 19 | 95.0% | 0 | 1 |
 | se | 610 | 407 | 66.7% | 0 | 203 |
 
-Header fields: 2445, bound 2146 (87.8%).
+Header fields: 2445, bound 2193 (89.7%).
 
 ## Blank by design
 
@@ -187,8 +187,6 @@ Unbound labels deliberately left unbound (binding them to an existing field woul
 - 39 x `components of remuneration`
 - 20 x `6. tenure of employment`
 - 20 x `8. remarks`
-- 19 x `2. serial number in the register of workmen employed`
-- 19 x `4. wage rate (with particulars of unit, in case of piece work)`
 - 14 x `for none,`
 - 14 x `sex and identification`
 - 11 x `place`
@@ -204,6 +202,8 @@ Unbound labels deliberately left unbound (binding them to an existing field woul
 - 3 x `wage payment`
 - 2 x `3. wage period monthly`
 - 2 x `4. rate of wages payable`
+- 2 x `addressregistration no`
+- 2 x `ferrero india private limited`
 
 ## Unparsed or partial files
 

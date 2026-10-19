@@ -1616,6 +1616,36 @@
    "match": "^total number of women workers employed$",
    "binding": "calc.count_women",
    "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^age of employee/d\\.?o\\.?b\\.?$",
+   "binding": "emp.dob",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^blood group$",
+   "binding": "emp.blood_group",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^aadha+r( card)? no\\.?$",
+   "binding": "emp.aadhaar_masked",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^approved signature$",
+   "binding": "sign.employer",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^(\\d+\\.\\s*)?wage rate \\(with particulars of unit",
+   "binding": "month.rate_of_wages",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  },
+  {
+   "match": "^(\\d+\\.\\s*)?serial number in the register of workmen employed$",
+   "binding": "emp.code",
+   "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
   }
  ],
  "needs_review": [
