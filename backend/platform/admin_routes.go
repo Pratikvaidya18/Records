@@ -61,7 +61,7 @@ func (s *Server) registerAdminRoutes(rt *router) {
 	rt.addCap("POST", "/notifications/read", "notifications.ack", s.handleNotificationsRead)
 	rt.addCap("GET", "/activity", "activity.read", s.handleActivity)
 	rt.addCap("GET", "/billing/wallet", "billing.read", s.handleWallet)
-	rt.addCap("POST", "/billing/credits/estimate", "billing.read", s.handleCreditEstimate)
+	rt.addCap("POST", "/billing/credits/estimate", "output.create", s.handleCreditEstimate)
 	rt.addCap("GET", "/billing/usage", "billing.read", s.handleUsage)
 	rt.addCap("POST", "/billing/credits/quote", "billing.manage", s.handleCreditQuote)
 	rt.addCap("POST", "/billing/credits/checkout", "billing.manage", s.handleCreditCheckout)
