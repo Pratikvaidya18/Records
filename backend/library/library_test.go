@@ -35,6 +35,9 @@ func TestLoadCountsAndOrder(t *testing.T) {
 		if !ok || got.ID != e.ID {
 			t.Fatalf("Get(%q) failed", e.ID)
 		}
+		if e.Source.Origin == KarmaOrigin {
+			continue // checked in karma_test.go
+		}
 		if e.Status != "source_format" || e.Source.Origin != "owner_supplied" || e.Regime != "pre_code" {
 			t.Errorf("%s: status/origin/regime = %q/%q/%q", e.ID, e.Status, e.Source.Origin, e.Regime)
 		}
@@ -83,6 +86,9 @@ func TestSourceHashesMatchManifest(t *testing.T) {
 	c := mustLoad(t)
 	covered := map[string]bool{}
 	for _, e := range c.All() {
+		if e.Source.Origin == KarmaOrigin {
+			continue // formats/karma_registers_v1/SOURCE_MANIFEST.json: karma_test.go
+		}
 		sha, ok := want[e.Source.Path]
 		if !ok {
 			t.Errorf("%s: source path %q not in manifest", e.ID, e.Source.Path)
@@ -207,8 +213,10 @@ func TestFilter(t *testing.T) {
 			t.Fatalf("unexpected match %s", e.ID)
 		}
 	}
-	if got := c.Filter("", "", "labour_code", ""); len(got) != 0 {
-		t.Fatalf("labour_code filter returned %d owner entries", len(got))
+	for _, e := range c.Filter("", "", "labour_code", "") {
+		if e.Source.Origin != KarmaOrigin {
+			t.Fatalf("labour_code filter returned owner entry %s", e.ID)
+		}
 	}
 	if got := c.Filter("", "", "", "zzzz-no-match"); len(got) != 0 {
 		t.Fatalf("nonsense query matched %d", len(got))
@@ -221,6 +229,7 @@ func TestFilter(t *testing.T) {
 func TestMerge(t *testing.T) {
 	c := mustLoad(t)
 	n := c.Len()
+	cw := len(c.Filter("code_wages", "Central", "labour_code", ""))
 	existing := c.All()[0]
 	if err := c.Merge([]workforce.FormatEntry{existing}); err == nil {
 		t.Fatal("Merge accepted a duplicate id")
@@ -244,7 +253,7 @@ func TestMerge(t *testing.T) {
 	if got, ok := c.Get(extra.ID); !ok || got.Title != extra.Title {
 		t.Fatal("merged entry not retrievable")
 	}
-	if got := c.Filter("code_wages", "Central", "labour_code", ""); len(got) != 1 {
+	if got := c.Filter("code_wages", "Central", "labour_code", ""); len(got) != cw+1 {
 		t.Fatalf("Filter after merge = %d", len(got))
 	}
 }

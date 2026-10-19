@@ -1,0 +1,4762 @@
+{
+ "source": "MASTER_TEMPLATE.xlsx sheet Holiday_Calendar_2026, Records — Abstracts & Notices pack v1.0 (owner supplied 2026-10-19)",
+ "source_sha256": "f9a04aab46a0bda9541990d030b888624607fb1ff4633347eb2f59848bf82baa",
+ "source_note": "Karma compliance calendar 2026 — state-wise public holidays (\"Yes\" = holiday in that State/UT). Lookup aid only: verify against the state Government notification before use.",
+ "provenance_status": "owner_supplied_unverified",
+ "label": "Karma calendar 2026 (state) — owner_supplied_unverified: verify against the state Government notification before display",
+ "year": 2026,
+ "state_name_mapping": {
+  "Andaman and Nicobar": "Andaman and Nicobar Islands",
+  "Dadra and Nagar Haveli": "Dadra and Nagar Haveli and Daman and Diu",
+  "Daman and Diu": "Dadra and Nagar Haveli and Daman and Diu"
+ },
+ "states": {
+  "Andaman and Nicobar Islands": [
+   {
+    "date": "2026-01-01",
+    "day": "Thursday",
+    "holiday": "New Year's Day/Gaan-Ngai"
+   },
+   {
+    "date": "2026-01-03",
+    "day": "Saturday",
+    "holiday": "Hazarat Ali's Birthday"
+   },
+   {
+    "date": "2026-01-14",
+    "day": "Wednesday",
+    "holiday": "Magh Bihu & Tusu Puja"
+   },
+   {
+    "date": "2026-01-23",
+    "day": "Friday",
+    "holiday": "Basant panchami/Maa Parmeshwari Jayanti/Sir Chottu Ram Jayanti"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-02-01",
+    "day": "Sunday",
+    "holiday": "Guru Ravidas Birthday"
+   },
+   {
+    "date": "2026-02-12",
+    "day": "Thursday",
+    "holiday": "Birthday of Swami Dayananda Saraswati"
+   },
+   {
+    "date": "2026-02-15",
+    "day": "Sunday",
+    "holiday": "Maha Shivratri"
+   },
+   {
+    "date": "2026-02-19",
+    "day": "Thursday",
+    "holiday": "Chhatrapati Shivaji Maharaj Jayanti"
+   },
+   {
+    "date": "2026-03-03",
+    "day": "Tuesday",
+    "holiday": "Holika Dahan"
+   },
+   {
+    "date": "2026-03-04",
+    "day": "Wednesday",
+    "holiday": "Holi"
+   },
+   {
+    "date": "2026-03-19",
+    "day": "Thursday",
+    "holiday": "Chaitra Sukladi/Gudi Padwa/Ugadi/Cheti Chand"
+   },
+   {
+    "date": "2026-03-20",
+    "day": "Friday",
+    "holiday": "Jamat-Ul-Vida"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-26",
+    "day": "Thursday",
+    "holiday": "Ram Navmi"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-03",
+    "day": "Friday",
+    "holiday": "Good Friday/Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-05",
+    "day": "Sunday",
+    "holiday": "Easter"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Vaisakhi / Vishu / Meshadi"
+   },
+   {
+    "date": "2026-04-15",
+    "day": "Wednesday",
+    "holiday": "Bohag Bihu"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "Buddha Purnima"
+   },
+   {
+    "date": "2026-05-09",
+    "day": "Saturday",
+    "holiday": "Birthday of Rabindranath Tagore"
+   },
+   {
+    "date": "2026-06-26",
+    "day": "Friday",
+    "holiday": "Muharram/Ashoora"
+   },
+   {
+    "date": "2026-07-16",
+    "day": "Thursday",
+    "holiday": "Ratha Yatra/Kang(Rathajatra)"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-08-26",
+    "day": "Wednesday",
+    "holiday": "Milad-un-Nabi or Id-e-Milad"
+   },
+   {
+    "date": "2026-08-28",
+    "day": "Friday",
+    "holiday": "Raksha Bandhan"
+   },
+   {
+    "date": "2026-09-04",
+    "day": "Friday",
+    "holiday": "Janmastomi"
+   },
+   {
+    "date": "2026-09-14",
+    "day": "Monday",
+    "holiday": "Ganesh Chaturthi (Day 1)"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-18",
+    "day": "Sunday",
+    "holiday": "Dussehra/Durgashtami"
+   },
+   {
+    "date": "2026-10-19",
+    "day": "Monday",
+    "holiday": "Mahastami/Durgashtami (Bor Numit)/Kati Bihu"
+   },
+   {
+    "date": "2026-10-26",
+    "day": "Monday",
+    "holiday": "Maharishi Valmiki's Birthday"
+   },
+   {
+    "date": "2026-10-29",
+    "day": "Thursday",
+    "holiday": "Karaka Chaturthi (Karwa Chouth)"
+   },
+   {
+    "date": "2026-11-08",
+    "day": "Sunday",
+    "holiday": "Deepawali"
+   },
+   {
+    "date": "2026-11-09",
+    "day": "Monday",
+    "holiday": "Govardhan Puja/Vishwakarma Day/Diwali"
+   },
+   {
+    "date": "2026-11-11",
+    "day": "Wednesday",
+    "holiday": "Bhai Bij/Bhai Duj"
+   },
+   {
+    "date": "2026-11-15",
+    "day": "Sunday",
+    "holiday": "Chhath Puja"
+   },
+   {
+    "date": "2026-11-24",
+    "day": "Tuesday",
+    "holiday": "Guru Nanaks Birthday/Martyrdom Day Sri Guru Tegh Bahadur Day"
+   },
+   {
+    "date": "2026-12-23",
+    "day": "Wednesday",
+    "holiday": "Hazarat Alis Birthday (Second Instance)"
+   },
+   {
+    "date": "2026-12-24",
+    "day": "Thursday",
+    "holiday": "Christmas Eve"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   },
+   {
+    "date": "2026-12-30",
+    "day": "Wednesday",
+    "holiday": "First Flag Hoisting by Netaji"
+   }
+  ],
+  "Andhra Pradesh": [
+   {
+    "date": "2026-01-14",
+    "day": "Wednesday",
+    "holiday": "Bhogi"
+   },
+   {
+    "date": "2026-01-15",
+    "day": "Thursday",
+    "holiday": "Makar Sankranti"
+   },
+   {
+    "date": "2026-01-16",
+    "day": "Friday",
+    "holiday": "Kanuma"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-02-15",
+    "day": "Sunday",
+    "holiday": "Maha Shivratri"
+   },
+   {
+    "date": "2026-03-03",
+    "day": "Tuesday",
+    "holiday": "Holika Dahan"
+   },
+   {
+    "date": "2026-03-19",
+    "day": "Thursday",
+    "holiday": "Chaitra Sukladi/Gudi Padwa/Ugadi/Cheti Chand"
+   },
+   {
+    "date": "2026-03-20",
+    "day": "Friday",
+    "holiday": "Id-ul-Fitr (Ramzan)"
+   },
+   {
+    "date": "2026-03-27",
+    "day": "Friday",
+    "holiday": "Srirama Navami"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-03",
+    "day": "Friday",
+    "holiday": "Good Friday/Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-05",
+    "day": "Sunday",
+    "holiday": "Babu Jagjivan Ram's Birthday"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "May Day (Labour Day)"
+   },
+   {
+    "date": "2026-06-25",
+    "day": "Thursday",
+    "holiday": "Moharram (Shahadat Iman Hussain RA, 1447 Hijri)"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-08-21",
+    "day": "Friday",
+    "holiday": "Vara Lakshmi Vratham"
+   },
+   {
+    "date": "2026-08-25",
+    "day": "Tuesday",
+    "holiday": "Milad-Un-Nabi (SAWS) 1447 Hijhri"
+   },
+   {
+    "date": "2026-09-04",
+    "day": "Friday",
+    "holiday": "Janmastomi"
+   },
+   {
+    "date": "2026-09-14",
+    "day": "Monday",
+    "holiday": "Vinayaka Chavithi"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-18",
+    "day": "Sunday",
+    "holiday": "Dussehra/Durgashtami"
+   },
+   {
+    "date": "2026-10-20",
+    "day": "Tuesday",
+    "holiday": "Vijaya Dashami/ Maha Navami"
+   },
+   {
+    "date": "2026-11-08",
+    "day": "Sunday",
+    "holiday": "Deepawali"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Arunachal Pradesh": [
+   {
+    "date": "2026-01-14",
+    "day": "Wednesday",
+    "holiday": "Makar Sankranti/ Maga Bihu/ Pongal"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-02-01",
+    "day": "Sunday",
+    "holiday": "Reh"
+   },
+   {
+    "date": "2026-02-15",
+    "day": "Sunday",
+    "holiday": "Tamla Du"
+   },
+   {
+    "date": "2026-02-20",
+    "day": "Friday",
+    "holiday": "State Day"
+   },
+   {
+    "date": "2026-04-19",
+    "day": "Sunday",
+    "holiday": "Nyishi Day/Parshuram Jayanti"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-20",
+    "day": "Tuesday",
+    "holiday": "Lauden"
+   },
+   {
+    "date": "2026-11-15",
+    "day": "Sunday",
+    "holiday": "Pratihar Shashthi (Chhat Puja)"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Assam": [
+   {
+    "date": "2026-01-14",
+    "day": "Wednesday",
+    "holiday": "Magh Bihu & Tusu Puja"
+   },
+   {
+    "date": "2026-01-15",
+    "day": "Thursday",
+    "holiday": "Magh Bihu & Tusu Puja"
+   },
+   {
+    "date": "2026-01-23",
+    "day": "Friday",
+    "holiday": "Netaji's Birthday"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-01-27",
+    "day": "Tuesday",
+    "holiday": "Gwathar Bathou San/Sri Madvanavami"
+   },
+   {
+    "date": "2026-01-31",
+    "day": "Saturday",
+    "holiday": "Me-Dam-Me-Phi"
+   },
+   {
+    "date": "2026-02-01",
+    "day": "Sunday",
+    "holiday": "Bir Chilaray Divas"
+   },
+   {
+    "date": "2026-03-03",
+    "day": "Tuesday",
+    "holiday": "Dol Jatra"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Eid-al-fitr (Eid)"
+   },
+   {
+    "date": "2026-04-03",
+    "day": "Friday",
+    "holiday": "Good Friday/Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bohag Bihu"
+   },
+   {
+    "date": "2026-04-15",
+    "day": "Wednesday",
+    "holiday": "Bohag Bihu"
+   },
+   {
+    "date": "2026-04-18",
+    "day": "Saturday",
+    "holiday": "Tithi of Damodar Dev"
+   },
+   {
+    "date": "2026-04-21",
+    "day": "Tuesday",
+    "holiday": "Sati Sadhani Divas"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "May Day (Labour Day)"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "Buddha Purnima"
+   },
+   {
+    "date": "2026-05-27",
+    "day": "Wednesday",
+    "holiday": "Id-ul-Zuha"
+   },
+   {
+    "date": "2026-06-01",
+    "day": "Monday",
+    "holiday": "Janmostsav of Sri Sri Madhabdeva"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-09-01",
+    "day": "Tuesday",
+    "holiday": "Tirubhav Tithi of Sri Sri madhabdeva"
+   },
+   {
+    "date": "2026-09-04",
+    "day": "Friday",
+    "holiday": "Janmastomi"
+   },
+   {
+    "date": "2026-09-12",
+    "day": "Saturday",
+    "holiday": "Tirubhav Tithi of Srimanta Sankardeva"
+   },
+   {
+    "date": "2026-09-21",
+    "day": "Monday",
+    "holiday": "Janmostsav od Srimanta Sankardeva"
+   },
+   {
+    "date": "2026-09-22",
+    "day": "Tuesday",
+    "holiday": "Karam Puja"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-18",
+    "day": "Sunday",
+    "holiday": "Durga Puja, Maha Saptami/Kati Bihu"
+   },
+   {
+    "date": "2026-10-19",
+    "day": "Monday",
+    "holiday": "Mahastami/Durgashtami (Bor Numit)/Kati Bihu"
+   },
+   {
+    "date": "2026-10-20",
+    "day": "Tuesday",
+    "holiday": "Vijaya Dashami/ Maha Navami"
+   },
+   {
+    "date": "2026-10-21",
+    "day": "Wednesday",
+    "holiday": "Dussehra"
+   },
+   {
+    "date": "2026-11-08",
+    "day": "Sunday",
+    "holiday": "Kali Puja & Diwali"
+   },
+   {
+    "date": "2026-11-11",
+    "day": "Wednesday",
+    "holiday": "Bhatri Dwitiya/Ningol Chakkouba"
+   },
+   {
+    "date": "2026-11-15",
+    "day": "Sunday",
+    "holiday": "Chhath Puja"
+   },
+   {
+    "date": "2026-11-24",
+    "day": "Tuesday",
+    "holiday": "Lachit Divas"
+   },
+   {
+    "date": "2026-11-24",
+    "day": "Tuesday",
+    "holiday": "Guru Nanaks Birthday/Martyrdom Day Sri Guru Tegh Bahadur Day"
+   },
+   {
+    "date": "2026-12-02",
+    "day": "Wednesday",
+    "holiday": "Asom Divas (Su-ka-Pha Divas)"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Bihar": [
+   {
+    "date": "2026-01-01",
+    "day": "Thursday",
+    "holiday": "New Year's Day/Gaan-Ngai"
+   },
+   {
+    "date": "2026-01-14",
+    "day": "Wednesday",
+    "holiday": "Makar Sankranti/ Maga Bihu/ Pongal"
+   },
+   {
+    "date": "2026-01-23",
+    "day": "Friday",
+    "holiday": "Basant panchami/Maa Parmeshwari Jayanti/Sir Chottu Ram Jayanti"
+   },
+   {
+    "date": "2026-01-24",
+    "day": "Saturday",
+    "holiday": "Karpoori Thakur Jayanti"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-02-01",
+    "day": "Sunday",
+    "holiday": "Guru Ravidas Birthday"
+   },
+   {
+    "date": "2026-02-04",
+    "day": "Wednesday",
+    "holiday": "Shab-e-barat"
+   },
+   {
+    "date": "2026-02-16",
+    "day": "Monday",
+    "holiday": "Maha Shivratri"
+   },
+   {
+    "date": "2026-03-02",
+    "day": "Monday",
+    "holiday": "Ramzan"
+   },
+   {
+    "date": "2026-03-02",
+    "day": "Monday",
+    "holiday": "Holika Dahan"
+   },
+   {
+    "date": "2026-03-03",
+    "day": "Tuesday",
+    "holiday": "Holika Dahan"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-22",
+    "day": "Sunday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-26",
+    "day": "Thursday",
+    "holiday": "Emperor Ashoka Ashtami/Guha Nishadraj Jayanti"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-01",
+    "day": "Wednesday",
+    "holiday": "Annual Bank Account Closing"
+   },
+   {
+    "date": "2026-04-03",
+    "day": "Friday",
+    "holiday": "Good Friday/Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-04-23",
+    "day": "Thursday",
+    "holiday": "Veer Kuvar Singh jayanti/Khongjom Day"
+   },
+   {
+    "date": "2026-04-25",
+    "day": "Saturday",
+    "holiday": "Janaki Navami"
+   },
+   {
+    "date": "2026-04-27",
+    "day": "Monday",
+    "holiday": "Ram Navami"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "May Day (Labour Day)"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "Buddha Purnima"
+   },
+   {
+    "date": "2026-05-28",
+    "day": "Thursday",
+    "holiday": "Id-ul-Zuha (Bakri Id)"
+   },
+   {
+    "date": "2026-06-26",
+    "day": "Friday",
+    "holiday": "Muharram/Ashoora"
+   },
+   {
+    "date": "2026-06-27",
+    "day": "Saturday",
+    "holiday": "Muharram"
+   },
+   {
+    "date": "2026-08-04",
+    "day": "Tuesday",
+    "holiday": "Chehlum/(Youm-e-Arbaeen) (Kargil District only)"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-08-26",
+    "day": "Wednesday",
+    "holiday": "Milad-Un-Nabi (SAWS) 1447 Hijhri"
+   },
+   {
+    "date": "2026-09-04",
+    "day": "Friday",
+    "holiday": "Janmastomi"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-18",
+    "day": "Sunday",
+    "holiday": "Dussehra/Durgashtami"
+   },
+   {
+    "date": "2026-10-19",
+    "day": "Monday",
+    "holiday": "Mahastami/Durgashtami (Bor Numit)/Kati Bihu"
+   },
+   {
+    "date": "2026-10-20",
+    "day": "Tuesday",
+    "holiday": "Vijaya Dashami/ Maha Navami"
+   },
+   {
+    "date": "2026-11-08",
+    "day": "Sunday",
+    "holiday": "Deepawali"
+   },
+   {
+    "date": "2026-11-15",
+    "day": "Sunday",
+    "holiday": "Chhath Puja"
+   },
+   {
+    "date": "2026-11-16",
+    "day": "Monday",
+    "holiday": "Chhath Puja"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Chandigarh": [
+   {
+    "date": "2026-01-13",
+    "day": "Tuesday",
+    "holiday": "Lohri"
+   },
+   {
+    "date": "2026-01-14",
+    "day": "Wednesday",
+    "holiday": "Makar Sankranti/ Maga Bihu/ Pongal"
+   },
+   {
+    "date": "2026-01-23",
+    "day": "Friday",
+    "holiday": "Basant panchami/Maa Parmeshwari Jayanti/Sir Chottu Ram Jayanti"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-02-01",
+    "day": "Sunday",
+    "holiday": "Guru Ravidas Birthday"
+   },
+   {
+    "date": "2026-02-15",
+    "day": "Sunday",
+    "holiday": "Maha Shivratri"
+   },
+   {
+    "date": "2026-03-04",
+    "day": "Wednesday",
+    "holiday": "Holi"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-26",
+    "day": "Thursday",
+    "holiday": "Ram Navmi"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-01",
+    "day": "Wednesday",
+    "holiday": "Annual Bank Account Closing"
+   },
+   {
+    "date": "2026-04-03",
+    "day": "Friday",
+    "holiday": "Good Friday/Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-05",
+    "day": "Sunday",
+    "holiday": "Easter"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Vaisakhi / Vishu / Meshadi"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "Buddha Purnima"
+   },
+   {
+    "date": "2026-06-18",
+    "day": "Thursday",
+    "holiday": "Martyrdom Day of  Sri Guru Arjan Dev ji"
+   },
+   {
+    "date": "2026-06-26",
+    "day": "Friday",
+    "holiday": "Muharram/Ashoora"
+   },
+   {
+    "date": "2026-06-29",
+    "day": "Monday",
+    "holiday": "Kabir Jayanti"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-08-26",
+    "day": "Wednesday",
+    "holiday": "Milad-Un-Nabi (SAWS) 1447 Hijhri"
+   },
+   {
+    "date": "2026-08-28",
+    "day": "Friday",
+    "holiday": "Raksha Bandhan"
+   },
+   {
+    "date": "2026-09-04",
+    "day": "Friday",
+    "holiday": "Janmastomi"
+   },
+   {
+    "date": "2026-09-14",
+    "day": "Monday",
+    "holiday": "Ganesh Chaturthi (Day 1)"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-11",
+    "day": "Sunday",
+    "holiday": "Maharaj Agarsain Jayanti/Mera Chaoren Houba"
+   },
+   {
+    "date": "2026-10-20",
+    "day": "Tuesday",
+    "holiday": "Vijaya Dashami/ Maha Navami"
+   },
+   {
+    "date": "2026-10-26",
+    "day": "Monday",
+    "holiday": "Maharishi Valmiki's Birthday"
+   },
+   {
+    "date": "2026-10-29",
+    "day": "Thursday",
+    "holiday": "Karaka Chaturthi (Karwa Chouth)"
+   },
+   {
+    "date": "2026-11-08",
+    "day": "Sunday",
+    "holiday": "Kali Puja & Diwali"
+   },
+   {
+    "date": "2026-11-09",
+    "day": "Monday",
+    "holiday": "Govardhan Puja/Vishwakarma Day/Diwali"
+   },
+   {
+    "date": "2026-11-11",
+    "day": "Wednesday",
+    "holiday": "Bhai Bij/Bhai Duj"
+   },
+   {
+    "date": "2026-11-15",
+    "day": "Sunday",
+    "holiday": "Chhath Puja"
+   },
+   {
+    "date": "2026-11-24",
+    "day": "Tuesday",
+    "holiday": "Guru Nanaks Birthday/Martyrdom Day Sri Guru Tegh Bahadur Day"
+   },
+   {
+    "date": "2026-12-14",
+    "day": "Monday",
+    "holiday": "Sri Guru Tegh Bahadur Martyrdom Day"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   },
+   {
+    "date": "2026-12-26",
+    "day": "Saturday",
+    "holiday": "Jor Mela Fatehgarh Sahib (Day 1)"
+   },
+   {
+    "date": "2026-12-27",
+    "day": "Sunday",
+    "holiday": "Jor Mela Fatehgarh Sahib (Day 2)"
+   },
+   {
+    "date": "2026-12-28",
+    "day": "Monday",
+    "holiday": "Jor Mela Fatehgarh Sahib (Day 3)"
+   }
+  ],
+  "Chhattisgarh": [
+   {
+    "date": "2026-01-01",
+    "day": "Thursday",
+    "holiday": "New Year's Day/Gaan-Ngai"
+   },
+   {
+    "date": "2026-01-03",
+    "day": "Saturday",
+    "holiday": "Hazarat Ali's Birthday"
+   },
+   {
+    "date": "2026-01-03",
+    "day": "Saturday",
+    "holiday": "Maa Shakambhari Jayanti & Cherchera & Savitribai Phula Jayanti"
+   },
+   {
+    "date": "2026-01-07",
+    "day": "Wednesday",
+    "holiday": "Rajim Bhaktin Mata Jayanti"
+   },
+   {
+    "date": "2026-01-10",
+    "day": "Saturday",
+    "holiday": "World Hindi Day"
+   },
+   {
+    "date": "2026-01-14",
+    "day": "Wednesday",
+    "holiday": "Makar Sankranti/ Maga Bihu/ Pongal"
+   },
+   {
+    "date": "2026-01-20",
+    "day": "Tuesday",
+    "holiday": "Shaheed Gaindsingh Shahadat Diwas"
+   },
+   {
+    "date": "2026-01-23",
+    "day": "Friday",
+    "holiday": "Basant panchami/Maa Parmeshwari Jayanti/Sir Chottu Ram Jayanti"
+   },
+   {
+    "date": "2026-01-23",
+    "day": "Friday",
+    "holiday": "Birthday of Netaji Subhash Chandra Bose"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-02-03",
+    "day": "Tuesday",
+    "holiday": "Shab-e-barat"
+   },
+   {
+    "date": "2026-02-12",
+    "day": "Thursday",
+    "holiday": "Birthday of Swami Dayananda Saraswati"
+   },
+   {
+    "date": "2026-02-19",
+    "day": "Thursday",
+    "holiday": "Chhatrapati Shivaji Maharaj Jayanti"
+   },
+   {
+    "date": "2026-03-03",
+    "day": "Tuesday",
+    "holiday": "Holika Dahan"
+   },
+   {
+    "date": "2026-03-04",
+    "day": "Wednesday",
+    "holiday": "Holi"
+   },
+   {
+    "date": "2026-03-05",
+    "day": "Thursday",
+    "holiday": "Panchayati Raj Divas/Bhai-dooj(Holi)"
+   },
+   {
+    "date": "2026-03-19",
+    "day": "Thursday",
+    "holiday": "Chaitra Sukladi/Gudi Padwa/Ugadi/Cheti Chand"
+   },
+   {
+    "date": "2026-03-20",
+    "day": "Friday",
+    "holiday": "Jamat-Ul-Vida"
+   },
+   {
+    "date": "2026-03-20",
+    "day": "Friday",
+    "holiday": "Chetrichand"
+   },
+   {
+    "date": "2026-03-20",
+    "day": "Friday",
+    "holiday": "Veerangana Avantibai's Sacrifice day"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-23",
+    "day": "Monday",
+    "holiday": "Shaheedi Divas/ Martyrdom Day of Bhagat Singh, Rajguru & Sukhdev/Guha Nishadraj Jayanti"
+   },
+   {
+    "date": "2026-03-26",
+    "day": "Thursday",
+    "holiday": "Ram Navmi"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Mahavir Jayanti"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Eid-al-fitr (Eid)"
+   },
+   {
+    "date": "2026-04-01",
+    "day": "Wednesday",
+    "holiday": "Annual Bank Account Closing"
+   },
+   {
+    "date": "2026-04-01",
+    "day": "Wednesday",
+    "holiday": "Hatkeshwar Jayanti"
+   },
+   {
+    "date": "2026-04-02",
+    "day": "Thursday",
+    "holiday": "Dharti Puja (Khaddi Parv)"
+   },
+   {
+    "date": "2026-04-13",
+    "day": "Monday",
+    "holiday": "Shrimad Vallabhacharya Jayanti"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Vaisakhi / Vishu / Meshadi"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Sen Jayanti/Cheiraoba"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-04-20",
+    "day": "Monday",
+    "holiday": "Parshuram Jayanti"
+   },
+   {
+    "date": "2026-04-22",
+    "day": "Wednesday",
+    "holiday": "Shankaracharya Jayanti"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "Buddha Purnima"
+   },
+   {
+    "date": "2026-06-17",
+    "day": "Wednesday",
+    "holiday": "Chhatrasal Jayanti/Maharana Pratap Jayanti"
+   },
+   {
+    "date": "2026-06-23",
+    "day": "Tuesday",
+    "holiday": "Mahesh Navami"
+   },
+   {
+    "date": "2026-06-24",
+    "day": "Wednesday",
+    "holiday": "Veerangana Durgavati Sacrifice day"
+   },
+   {
+    "date": "2026-06-26",
+    "day": "Friday",
+    "holiday": "Muharram/Ashoora"
+   },
+   {
+    "date": "2026-06-29",
+    "day": "Monday",
+    "holiday": "Kabir Jayanti"
+   },
+   {
+    "date": "2026-07-16",
+    "day": "Thursday",
+    "holiday": "Ratha Yatra/Kang(Rathajatra)"
+   },
+   {
+    "date": "2026-08-12",
+    "day": "Wednesday",
+    "holiday": "Hareli"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-08-17",
+    "day": "Monday",
+    "holiday": "Nag Panchami"
+   },
+   {
+    "date": "2026-08-26",
+    "day": "Wednesday",
+    "holiday": "Milad-Un-Nabi (SAWS) 1447 Hijhri"
+   },
+   {
+    "date": "2026-08-26",
+    "day": "Wednesday",
+    "holiday": "Thiru Onam day"
+   },
+   {
+    "date": "2026-08-28",
+    "day": "Friday",
+    "holiday": "Raksha Bandhan"
+   },
+   {
+    "date": "2026-09-02",
+    "day": "Wednesday",
+    "holiday": "Harchhath"
+   },
+   {
+    "date": "2026-09-04",
+    "day": "Friday",
+    "holiday": "Janmastomi"
+   },
+   {
+    "date": "2026-09-10",
+    "day": "Thursday",
+    "holiday": "Pola"
+   },
+   {
+    "date": "2026-09-14",
+    "day": "Monday",
+    "holiday": "Ganesh Chaturthi (Day 1)"
+   },
+   {
+    "date": "2026-09-14",
+    "day": "Monday",
+    "holiday": "Haritalika (Teej festival)"
+   },
+   {
+    "date": "2026-09-17",
+    "day": "Thursday",
+    "holiday": "Vishwakarma Jayanti"
+   },
+   {
+    "date": "2026-09-22",
+    "day": "Tuesday",
+    "holiday": "Dhol Gyaras"
+   },
+   {
+    "date": "2026-09-25",
+    "day": "Friday",
+    "holiday": "Anant Chaturdashi"
+   },
+   {
+    "date": "2026-10-01",
+    "day": "Thursday",
+    "holiday": "Dr. Saiyedna Saheb Ji Birthday"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Dussehra (Vijaya Dashmi)"
+   },
+   {
+    "date": "2026-10-09",
+    "day": "Friday",
+    "holiday": "Prannath Jayanti"
+   },
+   {
+    "date": "2026-10-10",
+    "day": "Saturday",
+    "holiday": "Sarva Pitru Moksha Amavasya"
+   },
+   {
+    "date": "2026-10-19",
+    "day": "Monday",
+    "holiday": "Mahastami/Durgashtami (Bor Numit)/Kati Bihu"
+   },
+   {
+    "date": "2026-10-20",
+    "day": "Tuesday",
+    "holiday": "Vijaya Dashami/ Maha Navami"
+   },
+   {
+    "date": "2026-10-26",
+    "day": "Monday",
+    "holiday": "Maharishi Valmiki's Jayanti/ Maharaja Ajmidh Jayanti"
+   },
+   {
+    "date": "2026-10-29",
+    "day": "Thursday",
+    "holiday": "Karaka Chaturthi (Karwa Chouth)"
+   },
+   {
+    "date": "2026-11-08",
+    "day": "Sunday",
+    "holiday": "Deepawali"
+   },
+   {
+    "date": "2026-11-09",
+    "day": "Monday",
+    "holiday": "Govardhan Puja/Vishwakarma Day/Diwali"
+   },
+   {
+    "date": "2026-11-11",
+    "day": "Wednesday",
+    "holiday": "Bhai Bij/Bhai Duj"
+   },
+   {
+    "date": "2026-11-16",
+    "day": "Monday",
+    "holiday": "Bhagwan Sahastrabahu Jayanti"
+   },
+   {
+    "date": "2026-11-20",
+    "day": "Friday",
+    "holiday": "Namdev Jayanti"
+   },
+   {
+    "date": "2026-11-24",
+    "day": "Tuesday",
+    "holiday": "Guru Nanaks Birthday/Martyrdom Day Sri Guru Tegh Bahadur Day"
+   },
+   {
+    "date": "2026-12-10",
+    "day": "Thursday",
+    "holiday": "Shaheed Veer Narayan Singh Sacrifice Day"
+   },
+   {
+    "date": "2026-12-14",
+    "day": "Monday",
+    "holiday": "Sri Guru Tegh Bahadur Martyrdom Day"
+   },
+   {
+    "date": "2026-12-18",
+    "day": "Friday",
+    "holiday": "Guru Ghasidas Jayanti"
+   },
+   {
+    "date": "2026-12-23",
+    "day": "Wednesday",
+    "holiday": "Guru Dattatreya Jayanti"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Dadra and Nagar Haveli and Daman and Diu": [
+   {
+    "date": "2026-01-01",
+    "day": "Thursday",
+    "holiday": "New Year's Day/Gaan-Ngai"
+   },
+   {
+    "date": "2026-01-03",
+    "day": "Saturday",
+    "holiday": "Hazarat Ali's Birthday"
+   },
+   {
+    "date": "2026-01-14",
+    "day": "Wednesday",
+    "holiday": "Makar Sankranti/ Maga Bihu/ Pongal"
+   },
+   {
+    "date": "2026-01-23",
+    "day": "Friday",
+    "holiday": "Basant panchami/Maa Parmeshwari Jayanti/Sir Chottu Ram Jayanti"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-02-01",
+    "day": "Sunday",
+    "holiday": "Guru Ravidas Birthday"
+   },
+   {
+    "date": "2026-02-12",
+    "day": "Thursday",
+    "holiday": "Birthday of Swami Dayananda Saraswati"
+   },
+   {
+    "date": "2026-02-19",
+    "day": "Thursday",
+    "holiday": "Chhatrapati Shivaji Maharaj Jayanti"
+   },
+   {
+    "date": "2026-03-03",
+    "day": "Tuesday",
+    "holiday": "Holika Dahan"
+   },
+   {
+    "date": "2026-03-04",
+    "day": "Wednesday",
+    "holiday": "Holi"
+   },
+   {
+    "date": "2026-03-19",
+    "day": "Thursday",
+    "holiday": "Chaitra Sukladi/Gudi Padwa/Ugadi/Cheti Chand"
+   },
+   {
+    "date": "2026-03-20",
+    "day": "Friday",
+    "holiday": "Jamat-Ul-Vida"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-26",
+    "day": "Thursday",
+    "holiday": "Ram Navmi"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-03",
+    "day": "Friday",
+    "holiday": "Good Friday/Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-05",
+    "day": "Sunday",
+    "holiday": "Easter"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Vaisakhi / Vishu / Meshadi"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Tamil New Year"
+   },
+   {
+    "date": "2026-04-15",
+    "day": "Wednesday",
+    "holiday": "Bohag Bihu"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "Buddha Purnima"
+   },
+   {
+    "date": "2026-05-09",
+    "day": "Saturday",
+    "holiday": "Birthday of Rabindranath Tagore"
+   },
+   {
+    "date": "2026-05-27",
+    "day": "Wednesday",
+    "holiday": "Id-ul-Zuha"
+   },
+   {
+    "date": "2026-06-26",
+    "day": "Friday",
+    "holiday": "Muharram/Ashoora"
+   },
+   {
+    "date": "2026-07-16",
+    "day": "Thursday",
+    "holiday": "Ratha Yatra/Kang(Rathajatra)"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-08-26",
+    "day": "Wednesday",
+    "holiday": "Milad-un-Nabi or Id-e-Milad"
+   },
+   {
+    "date": "2026-08-26",
+    "day": "Wednesday",
+    "holiday": "Thiru Onam day"
+   },
+   {
+    "date": "2026-08-28",
+    "day": "Friday",
+    "holiday": "Raksha Bandhan"
+   },
+   {
+    "date": "2026-09-04",
+    "day": "Friday",
+    "holiday": "Janmastomi"
+   },
+   {
+    "date": "2026-09-14",
+    "day": "Monday",
+    "holiday": "Ganesh Chaturthi (Day 1)"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti/ Dussehra"
+   },
+   {
+    "date": "2026-10-18",
+    "day": "Sunday",
+    "holiday": "Durga Puja, Maha Saptami/Kati Bihu"
+   },
+   {
+    "date": "2026-10-19",
+    "day": "Monday",
+    "holiday": "Mahastami/Durgashtami (Bor Numit)/Kati Bihu"
+   },
+   {
+    "date": "2026-10-20",
+    "day": "Tuesday",
+    "holiday": "Vijaya Dashami/ Maha Navami"
+   },
+   {
+    "date": "2026-10-26",
+    "day": "Monday",
+    "holiday": "Maharishi Valmiki's Birthday"
+   },
+   {
+    "date": "2026-10-29",
+    "day": "Thursday",
+    "holiday": "Karaka Chaturthi (Karwa Chouth)"
+   },
+   {
+    "date": "2026-11-09",
+    "day": "Monday",
+    "holiday": "Govardhan Puja/Vishwakarma Day/Diwali"
+   },
+   {
+    "date": "2026-11-11",
+    "day": "Wednesday",
+    "holiday": "Bhai Bij/Bhai Duj"
+   },
+   {
+    "date": "2026-11-24",
+    "day": "Tuesday",
+    "holiday": "Guru Nanaks Birthday/Martyrdom Day Sri Guru Tegh Bahadur Day"
+   },
+   {
+    "date": "2026-12-24",
+    "day": "Thursday",
+    "holiday": "Christmas Eve"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Delhi": [
+   {
+    "date": "2026-01-01",
+    "day": "Thursday",
+    "holiday": "New Year's Day/Gaan-Ngai"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-03-04",
+    "day": "Wednesday",
+    "holiday": "Holi"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-26",
+    "day": "Thursday",
+    "holiday": "Ram Navmi"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-01",
+    "day": "Wednesday",
+    "holiday": "Annual Bank Account Closing"
+   },
+   {
+    "date": "2026-04-03",
+    "day": "Friday",
+    "holiday": "Good Friday/Mahavir Jayanti"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "Buddha Purnima"
+   },
+   {
+    "date": "2026-05-27",
+    "day": "Wednesday",
+    "holiday": "Id-ul-Zuha"
+   },
+   {
+    "date": "2026-06-26",
+    "day": "Friday",
+    "holiday": "Muharram/Ashoora"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-08-26",
+    "day": "Wednesday",
+    "holiday": "Milad-Un-Nabi (SAWS) 1447 Hijhri"
+   },
+   {
+    "date": "2026-09-04",
+    "day": "Friday",
+    "holiday": "Janmastomi"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-20",
+    "day": "Tuesday",
+    "holiday": "Vijaya Dashami/ Maha Navami"
+   },
+   {
+    "date": "2026-10-26",
+    "day": "Monday",
+    "holiday": "Maharishi Valmiki's Birthday"
+   },
+   {
+    "date": "2026-11-08",
+    "day": "Sunday",
+    "holiday": "Kali Puja & Diwali"
+   },
+   {
+    "date": "2026-11-24",
+    "day": "Tuesday",
+    "holiday": "Guru Nanaks Birthday/Martyrdom Day Sri Guru Tegh Bahadur Day"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Goa": [
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-03-03",
+    "day": "Tuesday",
+    "holiday": "Holika Dahan"
+   },
+   {
+    "date": "2026-03-19",
+    "day": "Thursday",
+    "holiday": "Chaitra Sukladi/Gudi Padwa/Ugadi/Cheti Chand"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-26",
+    "day": "Thursday",
+    "holiday": "Ram Navmi"
+   },
+   {
+    "date": "2026-04-03",
+    "day": "Friday",
+    "holiday": "Good Friday/Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "May Day (Labour Day)"
+   },
+   {
+    "date": "2026-05-28",
+    "day": "Thursday",
+    "holiday": "Id-ul-Zuha (Bakri Id)"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-09-14",
+    "day": "Monday",
+    "holiday": "Ganesh Chaturthi (Day 1)"
+   },
+   {
+    "date": "2026-09-15",
+    "day": "Tuesday",
+    "holiday": "Ganesh Chaturthi (Day 2)"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-20",
+    "day": "Tuesday",
+    "holiday": "Vijaya Dashami/ Maha Navami"
+   },
+   {
+    "date": "2026-11-08",
+    "day": "Sunday",
+    "holiday": "Deepawali"
+   },
+   {
+    "date": "2026-12-03",
+    "day": "Thursday",
+    "holiday": "Feast of St. Francis Xavier"
+   },
+   {
+    "date": "2026-12-19",
+    "day": "Saturday",
+    "holiday": "Goa Liberation Day"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Gujarat": [
+   {
+    "date": "2026-01-14",
+    "day": "Wednesday",
+    "holiday": "Makar Sankranti/ Maga Bihu/ Pongal"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-03-04",
+    "day": "Wednesday",
+    "holiday": "Holi"
+   },
+   {
+    "date": "2026-03-19",
+    "day": "Thursday",
+    "holiday": "Chaitra Sukladi/Gudi Padwa/Ugadi/Cheti Chand"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-26",
+    "day": "Thursday",
+    "holiday": "Ram Navmi"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-03",
+    "day": "Friday",
+    "holiday": "Good Friday/Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-05-27",
+    "day": "Wednesday",
+    "holiday": "Id-ul-Ad'ha (Bakrid)"
+   },
+   {
+    "date": "2026-06-26",
+    "day": "Friday",
+    "holiday": "Muharram/Ashoora"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-08-26",
+    "day": "Wednesday",
+    "holiday": "Milad-un-Nabi or Id-e-Milad"
+   },
+   {
+    "date": "2026-08-28",
+    "day": "Friday",
+    "holiday": "Raksha Bandhan"
+   },
+   {
+    "date": "2026-09-04",
+    "day": "Friday",
+    "holiday": "Janmastomi"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-20",
+    "day": "Tuesday",
+    "holiday": "Vijaya Dashami/ Maha Navami"
+   },
+   {
+    "date": "2026-11-11",
+    "day": "Wednesday",
+    "holiday": "Bhai Bij/Bhai Duj"
+   },
+   {
+    "date": "2026-11-24",
+    "day": "Tuesday",
+    "holiday": "Guru Nanaks Birthday/Martyrdom Day Sri Guru Tegh Bahadur Day"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Haryana": [
+   {
+    "date": "2026-01-01",
+    "day": "Thursday",
+    "holiday": "New Year's Day/Gaan-Ngai"
+   },
+   {
+    "date": "2026-01-23",
+    "day": "Friday",
+    "holiday": "Basant panchami/Maa Parmeshwari Jayanti/Sir Chottu Ram Jayanti"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-02-01",
+    "day": "Sunday",
+    "holiday": "Guru Ravidas Birthday"
+   },
+   {
+    "date": "2026-02-15",
+    "day": "Sunday",
+    "holiday": "Maha Shivratri"
+   },
+   {
+    "date": "2026-03-04",
+    "day": "Wednesday",
+    "holiday": "Holi"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-23",
+    "day": "Monday",
+    "holiday": "Shaheedi Divas/ Martyrdom Day of Bhagat Singh, Rajguru & Sukhdev/Guha Nishadraj Jayanti"
+   },
+   {
+    "date": "2026-03-26",
+    "day": "Thursday",
+    "holiday": "Ram Navmi"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-04-19",
+    "day": "Sunday",
+    "holiday": "Nyishi Day/Parshuram Jayanti"
+   },
+   {
+    "date": "2026-05-27",
+    "day": "Wednesday",
+    "holiday": "Id-ul-Zuha"
+   },
+   {
+    "date": "2026-06-17",
+    "day": "Wednesday",
+    "holiday": "Chhatrasal Jayanti/Maharana Pratap Jayanti"
+   },
+   {
+    "date": "2026-06-29",
+    "day": "Monday",
+    "holiday": "Kabir Jayanti"
+   },
+   {
+    "date": "2026-07-31",
+    "day": "Friday",
+    "holiday": "Shaheed Udham Singh Martyrdom Day"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-08-28",
+    "day": "Friday",
+    "holiday": "Raksha Bandhan"
+   },
+   {
+    "date": "2026-09-04",
+    "day": "Friday",
+    "holiday": "Janmastomi"
+   },
+   {
+    "date": "2026-09-23",
+    "day": "Wednesday",
+    "holiday": "Shaheedi Divas/ Haryana War Heroes Martyrdom Day"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti/ Dussehra"
+   },
+   {
+    "date": "2026-10-11",
+    "day": "Sunday",
+    "holiday": "Maharaj Agarsain Jayanti/Mera Chaoren Houba"
+   },
+   {
+    "date": "2026-10-20",
+    "day": "Tuesday",
+    "holiday": "Vijaya Dashami/ Maha Navami"
+   },
+   {
+    "date": "2026-10-26",
+    "day": "Monday",
+    "holiday": "Maharishi Valmiki's Jayanti/ Maharaja Ajmidh Jayanti"
+   },
+   {
+    "date": "2026-11-01",
+    "day": "Sunday",
+    "holiday": "Haryana Day/Kut"
+   },
+   {
+    "date": "2026-11-08",
+    "day": "Sunday",
+    "holiday": "Deepawali"
+   },
+   {
+    "date": "2026-11-09",
+    "day": "Monday",
+    "holiday": "Govardhan Puja/Vishwakarma Day/Diwali"
+   },
+   {
+    "date": "2026-11-24",
+    "day": "Tuesday",
+    "holiday": "Guru Nanaks Birthday/Martyrdom Day Sri Guru Tegh Bahadur Day"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Himachal Pradesh": [
+   {
+    "date": "2026-01-01",
+    "day": "Thursday",
+    "holiday": "New Year's Day/Gaan-Ngai"
+   },
+   {
+    "date": "2026-01-12",
+    "day": "Monday",
+    "holiday": "Birthday of Swami Vivekananda"
+   },
+   {
+    "date": "2026-01-14",
+    "day": "Wednesday",
+    "holiday": "Makar Sankranti/ Maga Bihu/ Pongal"
+   },
+   {
+    "date": "2026-01-25",
+    "day": "Sunday",
+    "holiday": "Himachal Pradesh Statehood Day"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-02-01",
+    "day": "Sunday",
+    "holiday": "Guru Ravidas Birthday"
+   },
+   {
+    "date": "2026-02-15",
+    "day": "Sunday",
+    "holiday": "Maha Shivratri"
+   },
+   {
+    "date": "2026-03-04",
+    "day": "Wednesday",
+    "holiday": "Holi"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-26",
+    "day": "Thursday",
+    "holiday": "Ram Navmi"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-03",
+    "day": "Friday",
+    "holiday": "Good Friday/Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-04-15",
+    "day": "Wednesday",
+    "holiday": "Himachal Day"
+   },
+   {
+    "date": "2026-04-19",
+    "day": "Sunday",
+    "holiday": "Nyishi Day/Parshuram Jayanti"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "Buddha Purnima"
+   },
+   {
+    "date": "2026-05-27",
+    "day": "Wednesday",
+    "holiday": "Id-ul-Zuha"
+   },
+   {
+    "date": "2026-06-17",
+    "day": "Wednesday",
+    "holiday": "Chhatrasal Jayanti/Maharana Pratap Jayanti"
+   },
+   {
+    "date": "2026-06-26",
+    "day": "Friday",
+    "holiday": "Muharram/Ashoora"
+   },
+   {
+    "date": "2026-06-29",
+    "day": "Monday",
+    "holiday": "Kabir Jayanti"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-08-28",
+    "day": "Friday",
+    "holiday": "Raksha Bandhan"
+   },
+   {
+    "date": "2026-09-04",
+    "day": "Friday",
+    "holiday": "Janmastomi"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-20",
+    "day": "Tuesday",
+    "holiday": "Vijaya Dashami/ Maha Navami"
+   },
+   {
+    "date": "2026-10-26",
+    "day": "Monday",
+    "holiday": "Maharishi Valmiki's Birthday"
+   },
+   {
+    "date": "2026-10-29",
+    "day": "Thursday",
+    "holiday": "Karaka Chaturthi (Karwa Chouth)"
+   },
+   {
+    "date": "2026-11-08",
+    "day": "Sunday",
+    "holiday": "Deepawali"
+   },
+   {
+    "date": "2026-11-11",
+    "day": "Wednesday",
+    "holiday": "Bhai Bij/Bhai Duj"
+   },
+   {
+    "date": "2026-11-24",
+    "day": "Tuesday",
+    "holiday": "Guru Nanaks Birthday/Martyrdom Day Sri Guru Tegh Bahadur Day"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Jammu and Kashmir": [
+   {
+    "date": "2026-01-05",
+    "day": "Monday",
+    "holiday": "Guru Gobind Singh Ji's Birthday"
+   },
+   {
+    "date": "2026-01-13",
+    "day": "Tuesday",
+    "holiday": "Lohri"
+   },
+   {
+    "date": "2026-01-17",
+    "day": "Saturday",
+    "holiday": "Shab-I-Miraj"
+   },
+   {
+    "date": "2026-01-23",
+    "day": "Friday",
+    "holiday": "Friday following Shab-i-Miraj"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-02-01",
+    "day": "Sunday",
+    "holiday": "Guru Ravidas Birthday"
+   },
+   {
+    "date": "2026-02-15",
+    "day": "Sunday",
+    "holiday": "Maha Shivratri"
+   },
+   {
+    "date": "2026-03-04",
+    "day": "Wednesday",
+    "holiday": "Holi"
+   },
+   {
+    "date": "2026-03-17",
+    "day": "Tuesday",
+    "holiday": "Ramzan/Shab-I-Qadr"
+   },
+   {
+    "date": "2026-03-19",
+    "day": "Thursday",
+    "holiday": "1st Navratra"
+   },
+   {
+    "date": "2026-03-20",
+    "day": "Friday",
+    "holiday": "Jamat-Ul-Vida"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Nauroz/Khutub-E-Ramzam"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-26",
+    "day": "Thursday",
+    "holiday": "Ram Navmi"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Vaisakhi / Vishu / Meshadi"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "Buddha Purnima"
+   },
+   {
+    "date": "2026-05-23",
+    "day": "Saturday",
+    "holiday": "Urs Shah-i-Hamdan Sahib"
+   },
+   {
+    "date": "2026-05-27",
+    "day": "Wednesday",
+    "holiday": "Id-ul-Ad'ha (Bakrid)"
+   },
+   {
+    "date": "2026-05-28",
+    "day": "Thursday",
+    "holiday": "Id-ul-Zuha (Bakri Id)"
+   },
+   {
+    "date": "2026-06-22",
+    "day": "Monday",
+    "holiday": "Mela Khir Bhawani"
+   },
+   {
+    "date": "2026-06-26",
+    "day": "Friday",
+    "holiday": "Muharram/Ashoora"
+   },
+   {
+    "date": "2026-07-05",
+    "day": "Sunday",
+    "holiday": "Guru Hargobind Ji's Birthday"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-08-26",
+    "day": "Wednesday",
+    "holiday": "Milad-un-Nabi or Id-e-Milad"
+   },
+   {
+    "date": "2026-08-28",
+    "day": "Friday",
+    "holiday": "Nuakhai/Friday following Eid-i-Milad-ul-Nabi"
+   },
+   {
+    "date": "2026-09-04",
+    "day": "Friday",
+    "holiday": "Janmastomi"
+   },
+   {
+    "date": "2026-09-23",
+    "day": "Wednesday",
+    "holiday": "Birthday of Maharaja Hari Singh ji"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-08",
+    "day": "Thursday",
+    "holiday": "Urs Sheikh Noor-ud-Din Sahib"
+   },
+   {
+    "date": "2026-10-20",
+    "day": "Tuesday",
+    "holiday": "Vijaya Dashami/ Maha Navami"
+   },
+   {
+    "date": "2026-10-26",
+    "day": "Monday",
+    "holiday": "Accession Day/Mera Houchongba"
+   },
+   {
+    "date": "2026-11-08",
+    "day": "Sunday",
+    "holiday": "Deepawali"
+   },
+   {
+    "date": "2026-11-24",
+    "day": "Tuesday",
+    "holiday": "Guru Nanaks Birthday/Martyrdom Day Sri Guru Tegh Bahadur Day"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Jharkhand": [
+   {
+    "date": "2026-01-12",
+    "day": "Monday",
+    "holiday": "Sohrai"
+   },
+   {
+    "date": "2026-01-14",
+    "day": "Wednesday",
+    "holiday": "Makar Sankranti/ Maga Bihu/ Pongal"
+   },
+   {
+    "date": "2026-01-23",
+    "day": "Friday",
+    "holiday": "Subash Chandra Bose Jayanti/ Vir Suresdrasai Jayanti"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-03-03",
+    "day": "Tuesday",
+    "holiday": "Holika Dahan"
+   },
+   {
+    "date": "2026-03-04",
+    "day": "Wednesday",
+    "holiday": "Holi"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-26",
+    "day": "Thursday",
+    "holiday": "Ram Navmi"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-03",
+    "day": "Friday",
+    "holiday": "Good Friday/Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "May Day (Labour Day)"
+   },
+   {
+    "date": "2026-05-27",
+    "day": "Wednesday",
+    "holiday": "Id-ul-Ad'ha (Bakrid)"
+   },
+   {
+    "date": "2026-06-26",
+    "day": "Friday",
+    "holiday": "Muharram/Ashoora"
+   },
+   {
+    "date": "2026-07-16",
+    "day": "Thursday",
+    "holiday": "Ratha Yatra/Kang(Rathajatra)"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-08-26",
+    "day": "Wednesday",
+    "holiday": "Milad-un-Nabi or Id-e-Milad"
+   },
+   {
+    "date": "2026-08-28",
+    "day": "Friday",
+    "holiday": "Raksha Bandhan"
+   },
+   {
+    "date": "2026-09-04",
+    "day": "Friday",
+    "holiday": "Janmastomi"
+   },
+   {
+    "date": "2026-09-14",
+    "day": "Monday",
+    "holiday": "Ganesh Chaturthi (Day 1)"
+   },
+   {
+    "date": "2026-09-17",
+    "day": "Thursday",
+    "holiday": "Vishwakarma Jayanti"
+   },
+   {
+    "date": "2026-09-22",
+    "day": "Tuesday",
+    "holiday": "Karam Puja"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-20",
+    "day": "Tuesday",
+    "holiday": "Vijaya Dashami/ Maha Navami"
+   },
+   {
+    "date": "2026-11-08",
+    "day": "Sunday",
+    "holiday": "Deepawali"
+   },
+   {
+    "date": "2026-11-09",
+    "day": "Monday",
+    "holiday": "Govardhan Puja/Vishwakarma Day/Diwali"
+   },
+   {
+    "date": "2026-11-11",
+    "day": "Wednesday",
+    "holiday": "Bhai Bij/Bhai Duj"
+   },
+   {
+    "date": "2026-11-16",
+    "day": "Monday",
+    "holiday": "Surya Sashthi Dala Chhath (Morning)"
+   },
+   {
+    "date": "2026-11-24",
+    "day": "Tuesday",
+    "holiday": "Guru Nanaks Birthday/Martyrdom Day Sri Guru Tegh Bahadur Day"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Karnataka": [
+   {
+    "date": "2026-01-01",
+    "day": "Thursday",
+    "holiday": "New Year's Day/Gaan-Ngai"
+   },
+   {
+    "date": "2026-01-15",
+    "day": "Thursday",
+    "holiday": "Makar Sankranti"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-01-27",
+    "day": "Tuesday",
+    "holiday": "Gwathar Bathou San/Sri Madvanavami"
+   },
+   {
+    "date": "2026-03-02",
+    "day": "Monday",
+    "holiday": "Holika Dahan"
+   },
+   {
+    "date": "2026-03-19",
+    "day": "Thursday",
+    "holiday": "Chaitra Sukladi/Gudi Padwa/Ugadi/Cheti Chand"
+   },
+   {
+    "date": "2026-03-20",
+    "day": "Friday",
+    "holiday": "Jamat-Ul-Vida"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Nauroz/Khutub-E-Ramzam"
+   },
+   {
+    "date": "2026-03-23",
+    "day": "Monday",
+    "holiday": "Devara Daseemaiah Jayanti"
+   },
+   {
+    "date": "2026-03-27",
+    "day": "Friday",
+    "holiday": "Srirama Navami"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-03",
+    "day": "Friday",
+    "holiday": "Good Friday/Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-04-20",
+    "day": "Monday",
+    "holiday": "Basava Jayanti/Akshaya Tritya"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "May Day (Labour Day)"
+   },
+   {
+    "date": "2026-05-28",
+    "day": "Thursday",
+    "holiday": "Id-ul-Zuha (Bakri Id)"
+   },
+   {
+    "date": "2026-06-26",
+    "day": "Friday",
+    "holiday": "Muharram/Ashoora"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-08-26",
+    "day": "Wednesday",
+    "holiday": "Milad-un-Nabi or Id-e-Milad"
+   },
+   {
+    "date": "2026-09-14",
+    "day": "Monday",
+    "holiday": "Vinayaka Chavithi"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-20",
+    "day": "Tuesday",
+    "holiday": "Vijaya Dashami/ Maha Navami"
+   },
+   {
+    "date": "2026-10-21",
+    "day": "Wednesday",
+    "holiday": "Dussehra"
+   },
+   {
+    "date": "2026-11-10",
+    "day": "Tuesday",
+    "holiday": "Balipadyami, Diwali"
+   },
+   {
+    "date": "2026-11-27",
+    "day": "Friday",
+    "holiday": "Kanakadasa Jayanthi"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Kerala": [
+   {
+    "date": "2026-01-02",
+    "day": "Friday",
+    "holiday": "Mannam Jayanthi"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-03-20",
+    "day": "Friday",
+    "holiday": "Id-ul-Fitr (Ramzan)"
+   },
+   {
+    "date": "2026-04-01",
+    "day": "Wednesday",
+    "holiday": "Annual Bank Account Closing"
+   },
+   {
+    "date": "2026-04-02",
+    "day": "Thursday",
+    "holiday": "Maundy Thursday"
+   },
+   {
+    "date": "2026-04-03",
+    "day": "Friday",
+    "holiday": "Good Friday/Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-05",
+    "day": "Sunday",
+    "holiday": "Easter"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Vaisakhi / Vishu / Meshadi"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-04-15",
+    "day": "Wednesday",
+    "holiday": "Vishu"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "May Day (Labour Day)"
+   },
+   {
+    "date": "2026-05-27",
+    "day": "Wednesday",
+    "holiday": "Id-ul-Ad'ha (Bakrid)"
+   },
+   {
+    "date": "2026-06-25",
+    "day": "Thursday",
+    "holiday": "Moharram (Shahadat Iman Hussain RA, 1447 Hijri)"
+   },
+   {
+    "date": "2026-08-12",
+    "day": "Wednesday",
+    "holiday": "Karkadaka Vavu"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-08-25",
+    "day": "Tuesday",
+    "holiday": "First Onam day"
+   },
+   {
+    "date": "2026-08-26",
+    "day": "Wednesday",
+    "holiday": "Thiru Onam day"
+   },
+   {
+    "date": "2026-08-28",
+    "day": "Friday",
+    "holiday": "Fourth Onam/Ayyankali Jayanthi"
+   },
+   {
+    "date": "2026-09-04",
+    "day": "Friday",
+    "holiday": "Janmastomi"
+   },
+   {
+    "date": "2026-09-21",
+    "day": "Monday",
+    "holiday": "Sree Narayana Guru Samadhi"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Dussehra (Vijaya Dashmi)"
+   },
+   {
+    "date": "2026-10-20",
+    "day": "Tuesday",
+    "holiday": "Vijaya Dashami/ Maha Navami"
+   },
+   {
+    "date": "2026-10-21",
+    "day": "Wednesday",
+    "holiday": "Dussehra"
+   },
+   {
+    "date": "2026-11-08",
+    "day": "Sunday",
+    "holiday": "Deepawali"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Ladakh": [
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-02-16",
+    "day": "Monday",
+    "holiday": "Maha Shivratri"
+   },
+   {
+    "date": "2026-02-16",
+    "day": "Monday",
+    "holiday": "Mela Dosmochey ( Leh district & Zanskar Sub-division only)"
+   },
+   {
+    "date": "2026-03-04",
+    "day": "Wednesday",
+    "holiday": "Holi"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Nauroz/Khutub-E-Ramzam"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "Buddha Purnima"
+   },
+   {
+    "date": "2026-05-27",
+    "day": "Wednesday",
+    "holiday": "Id-ul-Ad'ha (Bakrid)"
+   },
+   {
+    "date": "2026-06-04",
+    "day": "Thursday",
+    "holiday": "Eid-e-Ghadeer (Kargil district only)"
+   },
+   {
+    "date": "2026-06-24",
+    "day": "Wednesday",
+    "holiday": "Hemis Tsechu (Leh District only)"
+   },
+   {
+    "date": "2026-06-26",
+    "day": "Friday",
+    "holiday": "Muharram/Ashoora"
+   },
+   {
+    "date": "2026-08-04",
+    "day": "Tuesday",
+    "holiday": "Chehlum/(Youm-e-Arbaeen) (Kargil District only)"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-08-26",
+    "day": "Wednesday",
+    "holiday": "Milad-un-Nabi or Id-e-Milad"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-20",
+    "day": "Tuesday",
+    "holiday": "Vijaya Dashami/ Maha Navami"
+   },
+   {
+    "date": "2026-11-08",
+    "day": "Sunday",
+    "holiday": "Deepawali"
+   },
+   {
+    "date": "2026-11-24",
+    "day": "Tuesday",
+    "holiday": "Guru Nanaks Birthday/Martyrdom Day Sri Guru Tegh Bahadur Day"
+   },
+   {
+    "date": "2026-12-09",
+    "day": "Wednesday",
+    "holiday": "Barahimijong/Losar"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Lakshadweep": [
+   {
+    "date": "2026-01-01",
+    "day": "Thursday",
+    "holiday": "New Year's Day/Gaan-Ngai"
+   },
+   {
+    "date": "2026-01-03",
+    "day": "Saturday",
+    "holiday": "Hazarat Ali's Birthday"
+   },
+   {
+    "date": "2026-01-14",
+    "day": "Wednesday",
+    "holiday": "Makar Sankranti/ Maga Bihu/ Pongal"
+   },
+   {
+    "date": "2026-01-23",
+    "day": "Friday",
+    "holiday": "Basant panchami/Maa Parmeshwari Jayanti/Sir Chottu Ram Jayanti"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-02-01",
+    "day": "Sunday",
+    "holiday": "Guru Ravidas Birthday"
+   },
+   {
+    "date": "2026-02-12",
+    "day": "Thursday",
+    "holiday": "Birthday of Swami Dayananda Saraswati"
+   },
+   {
+    "date": "2026-02-15",
+    "day": "Sunday",
+    "holiday": "Maha Shivratri"
+   },
+   {
+    "date": "2026-02-19",
+    "day": "Thursday",
+    "holiday": "Chhatrapati Shivaji Maharaj Jayanti"
+   },
+   {
+    "date": "2026-03-03",
+    "day": "Tuesday",
+    "holiday": "Holika Dahan"
+   },
+   {
+    "date": "2026-03-04",
+    "day": "Wednesday",
+    "holiday": "Holi"
+   },
+   {
+    "date": "2026-03-17",
+    "day": "Tuesday",
+    "holiday": "Ramzan/Shab-I-Qadr"
+   },
+   {
+    "date": "2026-03-19",
+    "day": "Thursday",
+    "holiday": "Chaitra Sukladi/Gudi Padwa/Ugadi/Cheti Chand"
+   },
+   {
+    "date": "2026-03-20",
+    "day": "Friday",
+    "holiday": "Jamat-Ul-Vida"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-26",
+    "day": "Thursday",
+    "holiday": "Ram Navmi"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-01",
+    "day": "Wednesday",
+    "holiday": "Annual Bank Account Closing"
+   },
+   {
+    "date": "2026-04-03",
+    "day": "Friday",
+    "holiday": "Good Friday/Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-05",
+    "day": "Sunday",
+    "holiday": "Easter"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Vaisakhi / Vishu / Meshadi"
+   },
+   {
+    "date": "2026-04-15",
+    "day": "Wednesday",
+    "holiday": "Bohag Bihu"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "Buddha Purnima"
+   },
+   {
+    "date": "2026-05-09",
+    "day": "Saturday",
+    "holiday": "Birthday of Rabindranath Tagore"
+   },
+   {
+    "date": "2026-05-27",
+    "day": "Wednesday",
+    "holiday": "Id-ul-Zuha"
+   },
+   {
+    "date": "2026-06-26",
+    "day": "Friday",
+    "holiday": "Muharram/Ashoora"
+   },
+   {
+    "date": "2026-07-16",
+    "day": "Thursday",
+    "holiday": "Ratha Yatra/Kang(Rathajatra)"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-08-26",
+    "day": "Wednesday",
+    "holiday": "Milad-un-Nabi or Id-e-Milad"
+   },
+   {
+    "date": "2026-08-26",
+    "day": "Wednesday",
+    "holiday": "Thiru Onam day"
+   },
+   {
+    "date": "2026-08-28",
+    "day": "Friday",
+    "holiday": "Raksha Bandhan"
+   },
+   {
+    "date": "2026-09-04",
+    "day": "Friday",
+    "holiday": "Janmastomi"
+   },
+   {
+    "date": "2026-09-14",
+    "day": "Monday",
+    "holiday": "Ganesh Chaturthi (Day 1)"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-18",
+    "day": "Sunday",
+    "holiday": "Durga Puja, Maha Saptami/Kati Bihu"
+   },
+   {
+    "date": "2026-10-19",
+    "day": "Monday",
+    "holiday": "Mahastami/Durgashtami (Bor Numit)/Kati Bihu"
+   },
+   {
+    "date": "2026-10-20",
+    "day": "Tuesday",
+    "holiday": "Vijaya Dashami/ Maha Navami"
+   },
+   {
+    "date": "2026-10-26",
+    "day": "Monday",
+    "holiday": "Maharishi Valmiki's Birthday"
+   },
+   {
+    "date": "2026-10-29",
+    "day": "Thursday",
+    "holiday": "Karaka Chaturthi (Karwa Chouth)"
+   },
+   {
+    "date": "2026-11-08",
+    "day": "Sunday",
+    "holiday": "Deepawali"
+   },
+   {
+    "date": "2026-11-09",
+    "day": "Monday",
+    "holiday": "Govardhan Puja/Vishwakarma Day/Diwali"
+   },
+   {
+    "date": "2026-11-11",
+    "day": "Wednesday",
+    "holiday": "Bhai Bij/Bhai Duj"
+   },
+   {
+    "date": "2026-11-15",
+    "day": "Sunday",
+    "holiday": "Chhath Puja"
+   },
+   {
+    "date": "2026-11-24",
+    "day": "Tuesday",
+    "holiday": "Guru Nanaks Birthday/Martyrdom Day Sri Guru Tegh Bahadur Day"
+   },
+   {
+    "date": "2026-12-23",
+    "day": "Wednesday",
+    "holiday": "Hazarat Alis Birthday (Second Instance)"
+   },
+   {
+    "date": "2026-12-24",
+    "day": "Thursday",
+    "holiday": "Christmas Eve"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Madhya Pradesh": [
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-03-03",
+    "day": "Tuesday",
+    "holiday": "Holika Dahan"
+   },
+   {
+    "date": "2026-03-19",
+    "day": "Thursday",
+    "holiday": "Chaitra Sukladi/Gudi Padwa/Ugadi/Cheti Chand"
+   },
+   {
+    "date": "2026-03-20",
+    "day": "Friday",
+    "holiday": "Chetrichand"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-27",
+    "day": "Friday",
+    "holiday": "Srirama Navami"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Mahavir Jayanti"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Eid-al-fitr (Eid)"
+   },
+   {
+    "date": "2026-04-01",
+    "day": "Wednesday",
+    "holiday": "Annual Bank Account Closing"
+   },
+   {
+    "date": "2026-04-03",
+    "day": "Friday",
+    "holiday": "Good Friday/Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-04-20",
+    "day": "Monday",
+    "holiday": "Parshuram Jayanti"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "Buddha Purnima"
+   },
+   {
+    "date": "2026-05-27",
+    "day": "Wednesday",
+    "holiday": "Id-ul-Zuha"
+   },
+   {
+    "date": "2026-06-17",
+    "day": "Wednesday",
+    "holiday": "Chhatrasal Jayanti/Maharana Pratap Jayanti"
+   },
+   {
+    "date": "2026-06-26",
+    "day": "Friday",
+    "holiday": "Muharram/Ashoora"
+   },
+   {
+    "date": "2026-06-29",
+    "day": "Monday",
+    "holiday": "Kabir Jayanti"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-08-26",
+    "day": "Wednesday",
+    "holiday": "Milad-Un-Nabi (SAWS) 1447 Hijhri"
+   },
+   {
+    "date": "2026-08-28",
+    "day": "Friday",
+    "holiday": "Raksha Bandhan"
+   },
+   {
+    "date": "2026-09-04",
+    "day": "Friday",
+    "holiday": "Janmastomi"
+   },
+   {
+    "date": "2026-09-14",
+    "day": "Monday",
+    "holiday": "Ganesh Chaturthi (Day 1)"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-11",
+    "day": "Sunday",
+    "holiday": "Maharaj Agarsain Jayanti/Mera Chaoren Houba"
+   },
+   {
+    "date": "2026-10-20",
+    "day": "Tuesday",
+    "holiday": "Vijaya Dashami/ Maha Navami"
+   },
+   {
+    "date": "2026-10-26",
+    "day": "Monday",
+    "holiday": "Maharishi Valmiki's Birthday"
+   },
+   {
+    "date": "2026-10-29",
+    "day": "Thursday",
+    "holiday": "Karaka Chaturthi (Karwa Chouth)"
+   },
+   {
+    "date": "2026-11-08",
+    "day": "Sunday",
+    "holiday": "Deepawali"
+   },
+   {
+    "date": "2026-11-09",
+    "day": "Monday",
+    "holiday": "Govardhan Puja/Vishwakarma Day/Diwali"
+   },
+   {
+    "date": "2026-11-11",
+    "day": "Wednesday",
+    "holiday": "Bhai Bij/Bhai Duj"
+   },
+   {
+    "date": "2026-11-15",
+    "day": "Sunday",
+    "holiday": "Chhath Puja"
+   },
+   {
+    "date": "2026-11-24",
+    "day": "Tuesday",
+    "holiday": "Guru Nanaks Birthday/Martyrdom Day Sri Guru Tegh Bahadur Day"
+   },
+   {
+    "date": "2026-12-14",
+    "day": "Monday",
+    "holiday": "Sri Guru Tegh Bahadur Martyrdom Day"
+   },
+   {
+    "date": "2026-12-24",
+    "day": "Thursday",
+    "holiday": "Christmas Eve"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christ Jayanti (Christmas)"
+   },
+   {
+    "date": "2026-12-26",
+    "day": "Saturday",
+    "holiday": "Jor Mela Fatehgarh Sahib (Day 1)"
+   },
+   {
+    "date": "2026-12-27",
+    "day": "Sunday",
+    "holiday": "Jor Mela Fatehgarh Sahib (Day 2)"
+   },
+   {
+    "date": "2026-12-28",
+    "day": "Monday",
+    "holiday": "Jor Mela Fatehgarh Sahib (Day 3)"
+   }
+  ],
+  "Maharashtra": [
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-02-15",
+    "day": "Sunday",
+    "holiday": "Maha Shivratri"
+   },
+   {
+    "date": "2026-02-19",
+    "day": "Thursday",
+    "holiday": "Chhatrapati Shivaji Maharaj Jayanti"
+   },
+   {
+    "date": "2026-03-03",
+    "day": "Tuesday",
+    "holiday": "Holika Dahan"
+   },
+   {
+    "date": "2026-03-19",
+    "day": "Thursday",
+    "holiday": "Chaitra Sukladi/Gudi Padwa/Ugadi/Cheti Chand"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-26",
+    "day": "Thursday",
+    "holiday": "Ram Navmi"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-01",
+    "day": "Wednesday",
+    "holiday": "Annual Bank Account Closing"
+   },
+   {
+    "date": "2026-04-03",
+    "day": "Friday",
+    "holiday": "Good Friday/Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "Maharashtra Din"
+   },
+   {
+    "date": "2026-05-28",
+    "day": "Thursday",
+    "holiday": "Id-ul-Zuha (Bakri Id)"
+   },
+   {
+    "date": "2026-06-26",
+    "day": "Friday",
+    "holiday": "Muharram/Ashoora"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-08-26",
+    "day": "Wednesday",
+    "holiday": "Milad-Un-Nabi (SAWS) 1447 Hijhri"
+   },
+   {
+    "date": "2026-09-14",
+    "day": "Monday",
+    "holiday": "Ganesh Chaturthi (Day 1)"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-20",
+    "day": "Tuesday",
+    "holiday": "Vijaya Dashami/ Maha Navami"
+   },
+   {
+    "date": "2026-11-08",
+    "day": "Sunday",
+    "holiday": "Deepawali"
+   },
+   {
+    "date": "2026-11-10",
+    "day": "Tuesday",
+    "holiday": "Chitragupta Jayanti/ Bhai Duj/Bali Pratipada"
+   },
+   {
+    "date": "2026-11-11",
+    "day": "Wednesday",
+    "holiday": "Bhai Bij/Bhai Duj"
+   },
+   {
+    "date": "2026-11-24",
+    "day": "Tuesday",
+    "holiday": "Guru Nanaks Birthday/Martyrdom Day Sri Guru Tegh Bahadur Day"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Manipur": [
+   {
+    "date": "2026-01-01",
+    "day": "Thursday",
+    "holiday": "New Year's Day/Gaan-Ngai"
+   },
+   {
+    "date": "2026-01-09",
+    "day": "Friday",
+    "holiday": "Death Anniversary of (L) Maharaja Gambhir Singh"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-02-15",
+    "day": "Sunday",
+    "holiday": "Lui-Ngai-Ni"
+   },
+   {
+    "date": "2026-03-03",
+    "day": "Tuesday",
+    "holiday": "Dol Jatra"
+   },
+   {
+    "date": "2026-03-04",
+    "day": "Wednesday",
+    "holiday": "Yaosang 2nd Day"
+   },
+   {
+    "date": "2026-03-19",
+    "day": "Thursday",
+    "holiday": "Sajibu Nongmapanba (Cheiraoba)"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-04-03",
+    "day": "Friday",
+    "holiday": "Good Friday/Mahavir Jayanti"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Sen Jayanti/Cheiraoba"
+   },
+   {
+    "date": "2026-04-23",
+    "day": "Thursday",
+    "holiday": "Veer Kuvar Singh jayanti/Khongjom Day"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "May Day (Labour Day)"
+   },
+   {
+    "date": "2026-05-27",
+    "day": "Wednesday",
+    "holiday": "Id-ul-Zuha"
+   },
+   {
+    "date": "2026-07-16",
+    "day": "Thursday",
+    "holiday": "Ratha Yatra/Kang(Rathajatra)"
+   },
+   {
+    "date": "2026-08-13",
+    "day": "Thursday",
+    "holiday": "Patriot's Day"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-08-26",
+    "day": "Wednesday",
+    "holiday": "Milad-Un-Nabi (SAWS) 1447 Hijhri"
+   },
+   {
+    "date": "2026-09-04",
+    "day": "Friday",
+    "holiday": "Janmastomi"
+   },
+   {
+    "date": "2026-09-30",
+    "day": "Wednesday",
+    "holiday": "Jananeta Irawat Birth Day"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-11",
+    "day": "Sunday",
+    "holiday": "Maharaj Agarsain Jayanti/Mera Chaoren Houba"
+   },
+   {
+    "date": "2026-10-19",
+    "day": "Monday",
+    "holiday": "Mahastami/Durgashtami (Bor Numit)/Kati Bihu"
+   },
+   {
+    "date": "2026-10-26",
+    "day": "Monday",
+    "holiday": "Accession Day/Mera Houchongba"
+   },
+   {
+    "date": "2026-11-01",
+    "day": "Sunday",
+    "holiday": "Haryana Day/Kut"
+   },
+   {
+    "date": "2026-11-09",
+    "day": "Monday",
+    "holiday": "Govardhan Puja/Vishwakarma Day/Diwali"
+   },
+   {
+    "date": "2026-11-11",
+    "day": "Wednesday",
+    "holiday": "Bhatri Dwitiya/Ningol Chakkouba"
+   },
+   {
+    "date": "2026-12-12",
+    "day": "Saturday",
+    "holiday": "Death Anniversary of Pa Togan Nengminja Sangma/Nupi-Lal"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Meghalaya": [
+   {
+    "date": "2026-01-01",
+    "day": "Thursday",
+    "holiday": "New Year's Day/Gaan-Ngai"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-03-04",
+    "day": "Wednesday",
+    "holiday": "Holi"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Eid-al-fitr (Eid)"
+   },
+   {
+    "date": "2026-07-17",
+    "day": "Friday",
+    "holiday": "Death Anniversary of U Tirot Sing"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Dussehra (Vijaya Dashmi)"
+   },
+   {
+    "date": "2026-11-23",
+    "day": "Monday",
+    "holiday": "Seng Kut Snem"
+   },
+   {
+    "date": "2026-12-12",
+    "day": "Saturday",
+    "holiday": "Death Anniversary of Pa Togan Nengminja Sangma/Nupi-Lal"
+   },
+   {
+    "date": "2026-12-18",
+    "day": "Friday",
+    "holiday": "Death Anniversary of U SoSo Tham"
+   },
+   {
+    "date": "2026-12-24",
+    "day": "Thursday",
+    "holiday": "Christmas"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   },
+   {
+    "date": "2026-12-26",
+    "day": "Saturday",
+    "holiday": "Christmas"
+   },
+   {
+    "date": "2026-12-27",
+    "day": "Sunday",
+    "holiday": "Christmas"
+   },
+   {
+    "date": "2026-12-30",
+    "day": "Wednesday",
+    "holiday": "Death Anniversary of U kiang Nangbah"
+   }
+  ],
+  "Mizoram": [
+   {
+    "date": "2026-01-01",
+    "day": "Thursday",
+    "holiday": "New Year's Day/Gaan-Ngai"
+   },
+   {
+    "date": "2026-01-02",
+    "day": "Friday",
+    "holiday": "New Year Celebration"
+   },
+   {
+    "date": "2026-01-11",
+    "day": "Sunday",
+    "holiday": "Missionary Day"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-02-20",
+    "day": "Friday",
+    "holiday": "State Day"
+   },
+   {
+    "date": "2026-03-04",
+    "day": "Wednesday",
+    "holiday": "Holi"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-26",
+    "day": "Thursday",
+    "holiday": "Ram Navmi"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Mahavir Jayanti"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Eid-al-fitr (Eid)"
+   },
+   {
+    "date": "2026-06-15",
+    "day": "Monday",
+    "holiday": "YMA Day"
+   },
+   {
+    "date": "2026-06-30",
+    "day": "Tuesday",
+    "holiday": "Remna Ni"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Dussehra (Vijaya Dashmi)"
+   },
+   {
+    "date": "2026-12-24",
+    "day": "Thursday",
+    "holiday": "Christmas Eve"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   },
+   {
+    "date": "2026-12-26",
+    "day": "Saturday",
+    "holiday": "Christmas Celebration"
+   },
+   {
+    "date": "2026-12-31",
+    "day": "Thursday",
+    "holiday": "New Year's Eve"
+   }
+  ],
+  "Nagaland": [
+   {
+    "date": "2026-01-01",
+    "day": "Thursday",
+    "holiday": "New Year's Day/Gaan-Ngai"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Eid-al-fitr (Eid)"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Dussehra (Vijaya Dashmi)"
+   },
+   {
+    "date": "2026-12-24",
+    "day": "Thursday",
+    "holiday": "Christmas"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   },
+   {
+    "date": "2026-12-26",
+    "day": "Saturday",
+    "holiday": "Christmas"
+   },
+   {
+    "date": "2026-12-27",
+    "day": "Sunday",
+    "holiday": "Christmas"
+   }
+  ],
+  "Odisha": [
+   {
+    "date": "2026-01-14",
+    "day": "Wednesday",
+    "holiday": "Makar Sankranti/ Maga Bihu/ Pongal"
+   },
+   {
+    "date": "2026-01-23",
+    "day": "Friday",
+    "holiday": "Subash Chandra Bose Jayanti/ Vir Suresdrasai Jayanti"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-03-04",
+    "day": "Wednesday",
+    "holiday": "Holi"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-27",
+    "day": "Friday",
+    "holiday": "Srirama Navami"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Eid-al-fitr (Eid)"
+   },
+   {
+    "date": "2026-04-01",
+    "day": "Wednesday",
+    "holiday": "Annual Bank Account Closing"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Maha Vishuva Sankranti"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-06-15",
+    "day": "Monday",
+    "holiday": "Raja Sankranti"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-08-28",
+    "day": "Friday",
+    "holiday": "Nuakhai/Friday following Eid-i-Milad-ul-Nabi"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Dussehra (Vijaya Dashmi)"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Puducherry": [
+   {
+    "date": "2026-01-01",
+    "day": "Thursday",
+    "holiday": "New Year's Day/Gaan-Ngai"
+   },
+   {
+    "date": "2026-01-15",
+    "day": "Thursday",
+    "holiday": "Pongal"
+   },
+   {
+    "date": "2026-01-15",
+    "day": "Thursday",
+    "holiday": "Thiruvalluvar Day/ Mattu Pongal"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-03-20",
+    "day": "Friday",
+    "holiday": "Id-ul-Fitr (Ramzan)"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Eid-al-fitr (Eid)"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Tamil New Year"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "May Day (Labour Day)"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-11-01",
+    "day": "Sunday",
+    "holiday": "Puducherry Liberation Day"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Punjab": [
+   {
+    "date": "2026-01-01",
+    "day": "Thursday",
+    "holiday": "New Year's Day/Gaan-Ngai"
+   },
+   {
+    "date": "2026-01-13",
+    "day": "Tuesday",
+    "holiday": "Lohri"
+   },
+   {
+    "date": "2026-01-17",
+    "day": "Saturday",
+    "holiday": "Nirvan Diwas of Bhagwan Adi Nath Ji"
+   },
+   {
+    "date": "2026-01-23",
+    "day": "Friday",
+    "holiday": "Basant panchami/Maa Parmeshwari Jayanti/Sir Chottu Ram Jayanti"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-02-01",
+    "day": "Sunday",
+    "holiday": "Guru Ravidas Birthday"
+   },
+   {
+    "date": "2026-02-15",
+    "day": "Sunday",
+    "holiday": "Maha Shivratri"
+   },
+   {
+    "date": "2026-03-04",
+    "day": "Wednesday",
+    "holiday": "Holi"
+   },
+   {
+    "date": "2026-03-08",
+    "day": "Sunday",
+    "holiday": "International Women's Day"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-23",
+    "day": "Monday",
+    "holiday": "Martyrdom Day Shahees-e-Azam Bhagat Singh, Sukhdev and Rajguru ji"
+   },
+   {
+    "date": "2026-03-26",
+    "day": "Thursday",
+    "holiday": "Ram Navmi"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Mahavir Jayanti"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Eid-al-fitr (Eid)"
+   },
+   {
+    "date": "2026-04-08",
+    "day": "Wednesday",
+    "holiday": "Birthday of Sri Guru Nabha Das Ji"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "May Day (Labour Day)"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Dussehra (Vijaya Dashmi)"
+   },
+   {
+    "date": "2026-10-26",
+    "day": "Monday",
+    "holiday": "Maharishi Valmiki's Birthday"
+   },
+   {
+    "date": "2026-11-16",
+    "day": "Monday",
+    "holiday": "Martyrdom Day Kartar Singh Sarabha"
+   },
+   {
+    "date": "2026-11-24",
+    "day": "Tuesday",
+    "holiday": "Guru Nanaks Birthday/Martyrdom Day Sri Guru Tegh Bahadur Day"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Rajasthan": [
+   {
+    "date": "2026-01-25",
+    "day": "Sunday",
+    "holiday": "Deonarayan Jayanti"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-02-15",
+    "day": "Sunday",
+    "holiday": "Maha Shivratri"
+   },
+   {
+    "date": "2026-03-03",
+    "day": "Tuesday",
+    "holiday": "Holika Dahan"
+   },
+   {
+    "date": "2026-03-03",
+    "day": "Tuesday",
+    "holiday": "Dhulandi"
+   },
+   {
+    "date": "2026-03-19",
+    "day": "Thursday",
+    "holiday": "Chaitra Sukladi/Gudi Padwa/Ugadi/Cheti Chand"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-26",
+    "day": "Thursday",
+    "holiday": "Ram Navmi"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Mahavir Jayanti"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Eid-al-fitr (Eid)"
+   },
+   {
+    "date": "2026-04-11",
+    "day": "Saturday",
+    "holiday": "Mahatma Jyotiba Phule Jayanti"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-08-09",
+    "day": "Sunday",
+    "holiday": "World Tribal Day"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Dussehra (Vijaya Dashmi)"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Sikkim": [
+   {
+    "date": "2026-01-01",
+    "day": "Thursday",
+    "holiday": "New Year's Day/Gaan-Ngai"
+   },
+   {
+    "date": "2026-01-14",
+    "day": "Wednesday",
+    "holiday": "Makar Sankranti/ Maga Bihu/ Pongal"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-02-26",
+    "day": "Thursday",
+    "holiday": "Akhil Sikkim Khas Chettri Bahun Kalyan Sangh's Foundation Day"
+   },
+   {
+    "date": "2026-03-03",
+    "day": "Tuesday",
+    "holiday": "Holika Dahan"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-26",
+    "day": "Thursday",
+    "holiday": "Ram Navmi"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Eid-al-fitr (Eid)"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-07-09",
+    "day": "Thursday",
+    "holiday": "Guru Purnima"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-08-26",
+    "day": "Wednesday",
+    "holiday": "Teej (Haritalika)"
+   },
+   {
+    "date": "2026-09-30",
+    "day": "Wednesday",
+    "holiday": "Jananeta Irawat Birth Day"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-12-09",
+    "day": "Wednesday",
+    "holiday": "Barahimijong/Losar"
+   },
+   {
+    "date": "2026-12-15",
+    "day": "Tuesday",
+    "holiday": "Chasok Tongnam"
+   },
+   {
+    "date": "2026-12-23",
+    "day": "Wednesday",
+    "holiday": "Lossong/Namsoong"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   },
+   {
+    "date": "2026-12-30",
+    "day": "Wednesday",
+    "holiday": "Tamu Lochar"
+   }
+  ],
+  "Tamil Nadu": [
+   {
+    "date": "2026-01-01",
+    "day": "Thursday",
+    "holiday": "New Year's Day/Gaan-Ngai"
+   },
+   {
+    "date": "2026-01-15",
+    "day": "Thursday",
+    "holiday": "Pongal"
+   },
+   {
+    "date": "2026-01-16",
+    "day": "Friday",
+    "holiday": "Thiruvalluvar Day"
+   },
+   {
+    "date": "2026-01-17",
+    "day": "Saturday",
+    "holiday": "Uzhavar Thirunal"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-03-20",
+    "day": "Friday",
+    "holiday": "Id-ul-Fitr (Ramzan)"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Mahavir Jayanti"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Eid-al-fitr (Eid)"
+   },
+   {
+    "date": "2026-04-01",
+    "day": "Wednesday",
+    "holiday": "Annual Bank Account Closing"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Tamil New Year"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "May Day (Labour Day)"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Dussehra (Vijaya Dashmi)"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Telangana": [
+   {
+    "date": "2026-01-01",
+    "day": "Thursday",
+    "holiday": "New Year's Day/Gaan-Ngai"
+   },
+   {
+    "date": "2026-01-14",
+    "day": "Wednesday",
+    "holiday": "Bhogi"
+   },
+   {
+    "date": "2026-01-14",
+    "day": "Wednesday",
+    "holiday": "Makar Sankranti/ Maga Bihu/ Pongal"
+   },
+   {
+    "date": "2026-01-15",
+    "day": "Thursday",
+    "holiday": "Pongal"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-02-15",
+    "day": "Sunday",
+    "holiday": "Maha Shivratri"
+   },
+   {
+    "date": "2026-03-04",
+    "day": "Wednesday",
+    "holiday": "Holi"
+   },
+   {
+    "date": "2026-03-19",
+    "day": "Thursday",
+    "holiday": "Chaitra Sukladi/Gudi Padwa/Ugadi/Cheti Chand"
+   },
+   {
+    "date": "2026-03-20",
+    "day": "Friday",
+    "holiday": "Id-ul-Fitr (Ramzan)"
+   },
+   {
+    "date": "2026-03-22",
+    "day": "Sunday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-27",
+    "day": "Friday",
+    "holiday": "Srirama Navami"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Eid-al-fitr (Eid)"
+   },
+   {
+    "date": "2026-04-05",
+    "day": "Sunday",
+    "holiday": "Babu Jagjivan Ram's Birthday"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Dussehra (Vijaya Dashmi)"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   },
+   {
+    "date": "2026-12-26",
+    "day": "Saturday",
+    "holiday": "Birthday of Hazrat Ali"
+   }
+  ],
+  "Tripura": [
+   {
+    "date": "2026-01-23",
+    "day": "Friday",
+    "holiday": "Birthday of Netaji Subhash Chandra Bose"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-03-04",
+    "day": "Wednesday",
+    "holiday": "Holi"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Eid-al-fitr (Eid)"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Biju/Buisu Festival"
+   },
+   {
+    "date": "2026-04-15",
+    "day": "Wednesday",
+    "holiday": "Bengali New Year's Day (Nababarsha)"
+   },
+   {
+    "date": "2026-04-21",
+    "day": "Tuesday",
+    "holiday": "Garia Puja"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "May Day (Labour Day)"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-08-19",
+    "day": "Wednesday",
+    "holiday": "Birthday of Maharaja Bir Bikram Kishore Manikya Bahadur"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Dussehra (Vijaya Dashmi)"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Uttar Pradesh": [
+   {
+    "date": "2026-01-03",
+    "day": "Saturday",
+    "holiday": "Hazarat Ali's Birthday"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-02-15",
+    "day": "Sunday",
+    "holiday": "Maha Shivratri"
+   },
+   {
+    "date": "2026-03-03",
+    "day": "Tuesday",
+    "holiday": "Holika Dahan"
+   },
+   {
+    "date": "2026-03-04",
+    "day": "Wednesday",
+    "holiday": "Holi"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-26",
+    "day": "Thursday",
+    "holiday": "Ram Navmi"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Mahavir Jayanti"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Eid-al-fitr (Eid)"
+   },
+   {
+    "date": "2026-04-01",
+    "day": "Wednesday",
+    "holiday": "Annual Bank Account Closing"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Dussehra (Vijaya Dashmi)"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "Uttarakhand": [
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-02-15",
+    "day": "Sunday",
+    "holiday": "Maha Shivratri"
+   },
+   {
+    "date": "2026-03-03",
+    "day": "Tuesday",
+    "holiday": "Holika Dahan"
+   },
+   {
+    "date": "2026-03-04",
+    "day": "Wednesday",
+    "holiday": "Holi"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-26",
+    "day": "Thursday",
+    "holiday": "Ram Navmi"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Mahavir Jayanti"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Eid-al-fitr (Eid)"
+   },
+   {
+    "date": "2026-04-06",
+    "day": "Monday",
+    "holiday": "Easter Monday"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-07-16",
+    "day": "Thursday",
+    "holiday": "Harela"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Dussehra (Vijaya Dashmi)"
+   },
+   {
+    "date": "2026-10-26",
+    "day": "Monday",
+    "holiday": "Maharishi Valmiki's Birthday"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ],
+  "West Bengal": [
+   {
+    "date": "2026-01-01",
+    "day": "Thursday",
+    "holiday": "New Year's Day/Gaan-Ngai"
+   },
+   {
+    "date": "2026-01-12",
+    "day": "Monday",
+    "holiday": "Birthday of Swami Vivekananda"
+   },
+   {
+    "date": "2026-01-23",
+    "day": "Friday",
+    "holiday": "Netaji's Birthday"
+   },
+   {
+    "date": "2026-01-26",
+    "day": "Monday",
+    "holiday": "Republic Day"
+   },
+   {
+    "date": "2026-03-03",
+    "day": "Tuesday",
+    "holiday": "Dol Jatra"
+   },
+   {
+    "date": "2026-03-21",
+    "day": "Saturday",
+    "holiday": "Id-ul-Fitr (Eid)"
+   },
+   {
+    "date": "2026-03-26",
+    "day": "Thursday",
+    "holiday": "Ram Navmi"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Mahavir Jayanti"
+   },
+   {
+    "date": "2026-03-31",
+    "day": "Tuesday",
+    "holiday": "Eid-al-fitr (Eid)"
+   },
+   {
+    "date": "2026-04-01",
+    "day": "Wednesday",
+    "holiday": "Annual Bank Account Closing"
+   },
+   {
+    "date": "2026-04-14",
+    "day": "Tuesday",
+    "holiday": "Bhimrao Ambedkar Birthday/ Dr. B.R. Ambedkar's  Birthday"
+   },
+   {
+    "date": "2026-04-15",
+    "day": "Wednesday",
+    "holiday": "Bengali New Year's Day (Nababarsha)"
+   },
+   {
+    "date": "2026-05-01",
+    "day": "Friday",
+    "holiday": "May Day (Labour Day)"
+   },
+   {
+    "date": "2026-05-09",
+    "day": "Saturday",
+    "holiday": "Birthday of Rabindranath Tagore"
+   },
+   {
+    "date": "2026-08-15",
+    "day": "Saturday",
+    "holiday": "Independence Day/Parsi New Year Day- Pateti"
+   },
+   {
+    "date": "2026-10-02",
+    "day": "Friday",
+    "holiday": "Mahatma Gandhi Jayanti"
+   },
+   {
+    "date": "2026-10-20",
+    "day": "Tuesday",
+    "holiday": "Kali Puja"
+   },
+   {
+    "date": "2026-12-25",
+    "day": "Friday",
+    "holiday": "Christmas Day"
+   }
+  ]
+ }
+}
