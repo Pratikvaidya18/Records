@@ -225,8 +225,9 @@ type Repository interface {
 	ClearChat(orgID, userID string) error
 	orgRepository // phase 2 workstream A: entities, portfolios, contracts, work context (store_org.go)
 
-	reviewRepository // phase 2 workstream B (store_review.go)
-	govRepository    // phase 2 workstream D: governance (store_gov.go)
+	reviewRepository  // phase 2 workstream B (store_review.go)
+	govRepository     // phase 2 workstream D: governance (store_gov.go)
+	serviceRepository // phase 2 workstream C: managed service and return workbench (store_service.go)
 }
 
 // ReturnStatus is user-recorded filing progress for one return instance. It is
@@ -257,6 +258,7 @@ type fileState struct {
 	InvoiceSeq    int                           `json:"invoice_seq"`
 	Returns       map[string]ReturnStatus       `json:"returns"`         // key org_id|return id
 	Chats         map[string][]chatRecord       `json:"chats"`           // key org_id|user_id
+	Service       serviceState                  `json:"service"`         // phase 2 workstream C (store_service.go)
 	Admin         *adminState                   `json:"admin,omitempty"` // phase 2: administration (store_admin.go)
 	Org2          orgState                      `json:"org2"`            // phase 2 workstream A (store_org.go)
 	Review        reviewState                   `json:"review"`          // phase 2 workstream B (store_review.go)
@@ -334,6 +336,7 @@ func (f *FileStore) initMaps() {
 	st.Org2.init()      // phase 2 workstream A (store_org.go)
 	st.initReviewMaps() // phase 2 workstream B
 	st.Gov.init()       // phase 2 workstream D (store_gov.go)
+	st.Service.init()   // phase 2 workstream C (store_service.go)
 }
 
 // persist writes the state atomically. Caller holds f.mu (write).
