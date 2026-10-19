@@ -25,7 +25,7 @@ function onOutside(e) { if (open.value && root.value && !root.value.contains(e.t
 const noun = computed(() => entityNoun.value);
 const Noun = computed(() => noun.value[0].toUpperCase() + noun.value.slice(1));
 const consultant = computed(() => wctx.requiresClient);
-const entityLabel = computed(() => wctx.entity?.name || (consultant.value ? 'No client chosen' : wctx.entities.length > 1 ? 'All companies' : (wctx.entities[0]?.name || session.org?.name || '')));
+const entityLabel = computed(() => wctx.entity?.name || (consultant.value ? 'No client chosen' : wctx.entities.length > 1 ? 'All companies' : (wctx.entities[0]?.name || wctx.orgName || session.acting?.org_name || session.org?.name || '')));
 const scopeText = computed(() => {
   const s = scopeLocations.value;
   if (!s.all) return '';

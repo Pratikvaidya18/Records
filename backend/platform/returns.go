@@ -102,15 +102,9 @@ func (s *Server) handleSetReturnStatus(w http.ResponseWriter, r *http.Request, p
 	}
 	// The id must belong to this org's own calendar (its locations), so ids
 	// from another organisation are simply not found.
-	items, _, e := s.calendar(a.Org.ID, s.now().AddDate(-3, 0, 0).Format("2006-01"), s.now().AddDate(0, 2, 0).Format("2006-01"))
+	item, e := s.findReturn(a, p["id"])
 	if e != nil {
 		return e
-	}
-	var item *workforce.ReturnDue
-	for i := range items {
-		if items[i].ID == p["id"] && a.inScope(items[i].LocationID) {
-			item = &items[i]
-		}
 	}
 	if item == nil {
 		return errNotFoundAPI

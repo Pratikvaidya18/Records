@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Scenarios SC-090..SC-112: bundles — every inspection preset, by Act, location,
 // zone and period range, the trial download limit, the item PDF paywall, the
 // per-organisation active cap (429), and the ZIP's structure checked with a
@@ -55,7 +56,7 @@ for (const [id, preset, label, period, locName] of PRESETS) {
   })
 }
 
-test('SC-095 PT and LWF presets: no register format in the library, said plainly; generating is refused (422) (PG-17)', async ({ browser }) => {
+test('SC-095 PT and LWF presets: no register format in the library, said plainly; generating is refused (422) (PG-18)', async ({ browser }) => {
   const { ctx, page } = await signedInContext(browser, o.email)
   await page.goto('/records/workspace/runs/new/documents')
   for (const label of ['PT', 'LWF']) {

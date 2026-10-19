@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Scenarios SC-040..SC-058: input template, uploads, upload errors, datasets, Indic names.
 import { test, expect } from '@playwright/test'
 import fs from 'node:fs'

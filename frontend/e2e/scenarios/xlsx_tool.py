@@ -1,6 +1,8 @@
+# Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 """Workbook helper for the QA scenario suites (frontend/e2e/scenarios).
 
 usage:
+  python3 -I xlsx_tool.py table OUT.xlsx < spec.json
   python3 -I xlsx_tool.py build TEMPLATE.xlsx OUT.xlsx < spec.json
   python3 -I xlsx_tool.py inspect FILE.xlsx
 
@@ -60,6 +62,18 @@ def build(template, out, spec):
                 z.writestr(k, v)
 
 
+def table(out, spec):
+    """Write plain sheets from row arrays (first row = header), for files that
+    are not in the Records input template (e.g. the locations bulk template)."""
+    wb = openpyxl.Workbook()
+    wb.remove(wb.active)
+    for name, rows in spec["sheets"].items():
+        ws = wb.create_sheet(name)
+        for r in rows:
+            ws.append(r)
+    wb.save(out)
+
+
 def inspect(path):
     wb = openpyxl.load_workbook(path, read_only=True)
     print(json.dumps({"sheets": {ws.title: ws.max_row for ws in wb.worksheets}}))
@@ -68,6 +82,8 @@ def inspect(path):
 if __name__ == "__main__":
     if sys.argv[1] == "build":
         build(sys.argv[2], sys.argv[3], json.load(sys.stdin))
+    elif sys.argv[1] == "table":
+        table(sys.argv[2], json.load(sys.stdin))
     elif sys.argv[1] == "inspect":
         inspect(sys.argv[2])
     else:

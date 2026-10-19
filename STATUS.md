@@ -1,23 +1,45 @@
-# Development status
+# Status
 
-Snapshot date: 18 October 2026.
+Updated 19 October 2026. Branch `claude/records-baseline-and-pilot`. Synthetic data only.
 
-## Available for engineering review
+## Done and verified (build e21f62c, evidence in docs/evidence/product-e21f62c)
 
-The API and workspace contain synthetic intake, mapping, exact-decimal data-quality checks, source-readiness review, missing-input collection, reusable template controls and history. Protected service interfaces and PostgreSQL repository code exist as separate implementation slices. Their presence does not mean the development executable uses them.
+- v2 product on the owner's information architecture: landing, coverage, pricing, sign-up, onboarding, data,
+  validation tiers, applicability, register bundles, returns calendar and files, notices, people and access,
+  MySpace chat. 12 product journeys and 2 pilot journeys pass end to end in a browser; walkthrough video recorded.
+- 701 register/return/notice formats (432 owner pan-India + 269 Karma pack). Pinned Chromium PDF, XLSX template
+  fill, LibreOffice notice PDFs with Indic fonts.
+- Date-based regimes (old law to 20-11-2025, Labour Codes after, Central fallback, continuing S&E/PT/LWF).
+- Returns files: EPF ECR, ESIC, PT, LWF. Independent verifiers: bundle 109/109, notices PASS, ECR.
 
-## Blocking gaps
+## Phase 2 — in progress (every MENU_CONFIG and owner-sitemap screen)
 
-- **PostgreSQL not integrated:** the executable uses local JSON/file storage. The nested storage module and SQL schemas require real integration and PostgreSQL verification.
-- **Source-driven Form T PDF blocked:** external worker files, runtime dependencies and release pins are not supplied. The source-output worker pin is still `PENDING_SOURCE_WORKER_FREEZE`. No pin was relaxed or invented for this handoff.
-- **Exact bilingual Form T unresolved:** source templates, language fidelity, formatting, pagination and prescribed-form acceptance remain separate qualification work. No rejected output is presented as an accepted or golden artifact.
-- **Production controls incomplete:** trusted identity/session wiring, authoritative scope/privacy adapters, durable storage, operational security, payments/entitlements and release controls are not complete.
-- **Legal qualification absent:** catalogue metadata, sample rules, source review and generated draft artifacts do not establish statutory compliance, signature, filing or acceptance.
+| Workstream | Scope | State |
+|---|---|---|
+| A | Organisation, entities, portfolios, context switcher, onboarding hierarchy and bulk location upload at scale (10,000+ locations; factory, contractor, BOCW, ISMW and other establishment types) | in progress |
+| B | Approvals, run steps RUN05–RUN15, mapping, facts, requests, advisory, delivery | **complete** |
+| C | Managed service queue, support access, returns workbench | in progress |
+| D | Register builder, rule governance, sandbox, releases | in progress |
+| E | Administration, audit, credits, invoices, Razorpay adapter (test mode, fake gateway in tests) | in progress |
+| F | Validation rule catalogue (owner's 130 + statutory/logical/arithmetic extras), MW/LWF/leave tables | in progress |
+| G | Scenario matrix and E2E suite (incl. 1 / 1,000 / 10,000-location companies) | in progress |
+| H | Scope, evidence, records, insights, tasks | in progress |
 
-## Separate renderer boundary
+Latest full run (snapshot 80f4c5c): Go 2,467 pass / 26 fail; vitest 652 pass / 21 fail. The failures are legacy
+baseline suites, one latency-budget test and frontend tests stale against phase-2 screens; being fixed. Release
+requires zero failures, a from-scratch pipeline run and a new walkthrough video.
 
-`backend/render` is the earlier experimental Form XVII/data-quality path. Its source, specimen workbook and pinned fonts are retained so the Go source remains coherent. Its existence does not unblock the Form T worker or prove exact bilingual Form T output. The PyMuPDF dependency remains unqualified and requires an approved version plus security/licensing review before the renderer is provisioned or run.
+## Blocked or needs the owner
 
-## Evidence standard
+- Live payments: Razorpay account, KYC, live keys and webhook URL (code works in test mode only).
+- Hosting decision; OTP/MFA provider approval.
+- Registers Part 2 pack; Maharashtra PT due-date conflict; three leave/pay binding confirmations; Central Code
+  date (21 Nov 2025 or 8 May 2026); confirmation of D-017.
+- Official sources unreachable from the build environment (labour.gov.in, egazette, esic, clc); epfo.gov.in
+  needs allowlisting.
+- Legal review of outputs. Nothing here is legally certified.
 
-Only checks recorded in VERIFICATION.md apply to this packaged snapshot. Older package documents retain implementation history and may reference external evidence that is not included. Synthetic tests are software checks, not client-data, rendered-browser, legal or production acceptance.
+## Phase 3 (after phase 2)
+
+PostgreSQL as the running store with RLS and query plans; security scans and independent review; load and
+latency tests against the budgets in ENGINEERING_STANDARDS.md; code-quality sweep.

@@ -176,8 +176,15 @@ func TestLocationUploadJurisdictionResolver(t *testing.T) {
 		t.Fatalf("jurisdiction counts %v", c)
 	}
 	// resolver: an upload with an unknown code is recorded; an alias resolves it
-	monthly := "employee_code,employee_name,location_name,period,days_worked,gross,total_deductions,net_paid\nE1,Synthetic One,PUNE-HO,2026-09,26,20000.00,0.00,20000.00\n"
-	if r := a.upload("m.csv", []byte(monthly)); r.Status != 422 {
+	payroll := func(loc string) []byte {
+		b, err := writeXLSX([]xlsxSheet{{Name: "Employees", Rows: [][]string{{"employee_code", "name", "location_name"}, {"E1", "Synthetic One", loc}}},
+			{Name: "Monthly", Rows: [][]string{{"employee_code", "location_name", "period", "days_worked", "gross", "total_deductions", "net_paid"}, {"E1", loc, "2026-09", "26", "20000.00", "0.00", "20000.00"}}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	if r := a.upload("p.xlsx", payroll("PUNE-HO")); r.Status != 422 || !strings.Contains(string(r.Body), "unknown location") {
 		t.Fatalf("unknown loc upload %d %s", r.Status, r.Body)
 	}
 	res := a.do("GET", "/location-resolver", nil).json(t)
@@ -197,8 +204,11 @@ func TestLocationUploadJurisdictionResolver(t *testing.T) {
 	if tested[0].(map[string]any)["resolved"] != true || tested[1].(map[string]any)["resolved"] != false {
 		t.Fatalf("tested %v", tested)
 	}
-	if r := a.upload("m.csv", []byte(strings.Replace(monthly, "PUNE-HO", "PNQ01", 1))); r.Status == 422 && strings.Contains(string(r.Body), "unknown location") {
-		t.Fatalf("code not resolved in upload: %s", r.Body)
+	// the location code and the saved alias both resolve in uploads
+	for _, v := range []string{"PNQ01", "PUNE-HO"} {
+		if r := a.upload("p.xlsx", payroll(v)); r.Status != 201 {
+			t.Fatalf("upload by %s: %d %s", v, r.Status, r.Body)
+		}
 	}
 	// isolation
 	b2 := e.client().mustRegister("loc-b@example.com")
