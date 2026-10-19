@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Managed service (phase 2, workstream C): client service requests and the
@@ -20,6 +22,7 @@ import (
 	"fmt"
 	"net/http"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -396,7 +399,12 @@ func (s *Server) handleSvcListServiceRequests(w http.ResponseWriter, r *http.Req
 	for _, k := range []string{"prepare_registers", "prepare_returns", "advisory", "notices", "other"} {
 		types = append(types, map[string]string{"id": k, "label": serviceTypes[k]})
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": items, "open": open, "total": len(items), "types": types,
+	total := len(items)
+	from, to, next, pe := svcPage(r, total)
+	if pe != nil {
+		return pe
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"items": items[from:to], "next_cursor": next, "open": open, "total": total, "types": types,
 		"provider_available": provider, "note": serviceNote, "target_note": serviceTargetNote})
 	return nil
 }
@@ -544,7 +552,13 @@ func (s *Server) handleSvcListCases(w http.ResponseWriter, r *http.Request, _ pa
 	}
 	sort.Slice(clientList, func(i, j int) bool { return clientList[i]["name"] < clientList[j]["name"] })
 	staff, _ := s.svcKarmaStaff(home)
-	writeJSON(w, http.StatusOK, map[string]any{"items": items, "counts": counts, "by_status": byStatus, "clients": clientList, "staff": staff,
+	from, to, next, pe := svcPage(r, len(items))
+	if pe != nil {
+		return pe
+	}
+	matched := len(items)
+	items = items[from:to]
+	writeJSON(w, http.StatusOK, map[string]any{"items": items, "matched": matched, "next_cursor": next, "counts": counts, "by_status": byStatus, "clients": clientList, "staff": staff,
 		"scope":    map[bool]string{true: "all cases of your Karma team", false: "cases assigned to you"}[manager],
 		"statuses": caseStatuses, "status_labels": statusLabels, "priorities": []string{"urgent", "high", "normal", "low"},
 		"target_note": serviceTargetNote})
@@ -1092,4 +1106,34 @@ func (s *Server) registerServiceRoutes() {
 	s.registerWorkbenchRoutes()
 	s.registerReturnWorkspaceRoutes()
 	s.registerOpsRoutes()
+}
+
+// svcPage reads ?limit= (1–200, default 100) and ?cursor= (an opaque offset
+// returned as next_cursor) so every list endpoint of the managed service and
+// workbench is paginated. The cursor is an offset because these lists are
+// sorted in memory today; the PostgreSQL adapter replaces it with a keyset.
+func svcPage(r *http.Request, n int) (from, to int, next string, e *apiError) {
+	q := r.URL.Query()
+	limit := 100
+	if v := q.Get("limit"); v != "" {
+		x, err := strconv.Atoi(v)
+		if err != nil || x < 1 || x > 200 {
+			return 0, 0, "", errf(http.StatusBadRequest, "bad_limit", "limit must be 1 to 200")
+		}
+		limit = x
+	}
+	if v := q.Get("cursor"); v != "" {
+		x, err := strconv.Atoi(v)
+		if err != nil || x < 0 || x > n {
+			return 0, 0, "", errf(http.StatusBadRequest, "bad_cursor", "unknown cursor")
+		}
+		from = x
+	}
+	to = from + limit
+	if to > n {
+		to = n
+	} else if to < n {
+		next = strconv.Itoa(to)
+	}
+	return from, to, next, nil
 }

@@ -4,15 +4,24 @@
 // identity, org or entitlement.
 import {reactive} from 'vue';
 import {SCREENS, RUN_SLUGS} from './nav.js';
+import {ORG_ROUTES, ORG_REDIRECTS} from './org/routes.js'; // phase 2 A
 
 // Routes this build adds that are not screens in MENU_CONFIG.
 const EXTRA = [
+  ['/records/workspace/returns/evidence', 'returns-evidence', true], // phase 2 C: CL-RET-03
+  ['/records/workspace/returns/summary', 'returns-summary', true], // phase 2 C: CL-RET-04
+  ['/records/workspace/ops', 'ops', true], // phase 2 C: OPS-CC-01
+  ['/records/workspace/ops/clients/:clientId', 'ops-client', true], // phase 2 C: OPS-CLIENT-01
+  ['/records/workspace/ops/:queue', 'ops-queue', true], // phase 2 C: OPS queues and OPS-QA-01
   ['/records/sign-up', 'signup', false],
   ['/records/workspace/data', 'data', true],
   ['/records/workspace/library/:id', 'library-detail', true],
   ['/records/workspace/classic-mapping', 'classic', true],
   ['/records/workspace/runs/:runId', 'RUN01', true],
   ['/records/workspace/locations/:locationId/notice-data', 'notice-data', true],
+  ['/records/shared/:token', 'shared', false], // phase 2 B: public delivery link
+  ['/records/help/rules', 'rule-catalogue', false], // public rule catalogue
+  ...ORG_ROUTES, // phase 2 A: owner sitemap onboarding screens (org/routes.js)
 ];
 const segs = p => p.split('/').filter(Boolean);
 const paramCount = p => segs(p).filter(s => s.startsWith(':')).length;
@@ -72,6 +81,7 @@ const REDIRECTS = [
   ['/app/clients', () => '/records/workspace/clients'],
   ['/app/service', () => '/records/workspace/service'],
   ['/app/rules', () => '/records/workspace/governance/rules'],
+  ...ORG_REDIRECTS, // phase 2 A
 ];
 /** New location for an old path (query carried over), or null. */
 export function redirectFor(pathname, search = '') {

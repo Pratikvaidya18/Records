@@ -50,7 +50,7 @@ test('SC-080 Oct 2025 (old law): the S&E pack for Bengaluru through the UI — p
   for (const b of await scope.getByRole('checkbox').all()) await b.uncheck()
   await scope.getByRole('checkbox', { name: new RegExp('^' + BLR) }).check()
   await page.getByRole('button', { name: 'Check applicability' }).click()
-  const appl = page.getByRole('region', { name: 'Applicable list' })
+  const appl = page.getByRole('region', { name: 'Applicable list', exact: true })
   await expect(appl).toContainText('se-karnataka-form-t-part-ii-register-of-wages')
   await expect(appl).toContainText('old law: wage period ends on/before 20-11-2025')
   await expect(appl).not.toContainText('karma-lc-')

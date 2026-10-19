@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Audit log (phase 2, workstream E; ADM04).
@@ -147,7 +149,7 @@ func (l *auditLog) append(e AuditEntry) (AuditEntry, error) {
 		return e, err
 	}
 	if err := os.MkdirAll(filepath.Dir(logPath), 0o700); err != nil {
-		return e, err
+		return e, fmt.Errorf("audit: create directory for %s: %w", e.OrgID, err)
 	}
 	f, err := os.OpenFile(logPath, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0o600)
 	if err != nil {
@@ -161,13 +163,13 @@ func (l *auditLog) append(e AuditEntry) (AuditEntry, error) {
 		werr = cerr
 	}
 	if werr != nil {
-		return e, werr
+		return e, fmt.Errorf("audit: append to %s %s: %w", e.OrgID, month, werr)
 	}
 	nh := auditHead{Seq: e.Seq, Last: auditLineHash(line)}
 	hb, _ := json.Marshal(nh)
 	if err := writeFileAtomic(headPath, hb); err != nil {
 		delete(l.heads, e.OrgID+"|"+month) // rescan next time
-		return e, err
+		return e, fmt.Errorf("audit: write head of %s %s: %w", e.OrgID, month, err)
 	}
 	l.heads[e.OrgID+"|"+month] = nh
 	return e, nil
@@ -334,7 +336,7 @@ type auditRecorder struct {
 	skipped bool
 }
 
-const auditPeek = 4096
+const auditPeekBytes = 4096
 
 func (s *Server) beginAudit(w http.ResponseWriter, r *http.Request) *auditRecorder {
 	id := newID("req_")
@@ -353,8 +355,8 @@ func (a *auditRecorder) Write(b []byte) (int, error) {
 	if a.status == 0 {
 		a.status = http.StatusOK
 	}
-	if a.keep && len(a.buf) < auditPeek {
-		n := auditPeek - len(a.buf)
+	if a.keep && len(a.buf) < auditPeekBytes {
+		n := auditPeekBytes - len(a.buf)
 		if n > len(b) {
 			n = len(b)
 		}
@@ -393,7 +395,7 @@ func (a *auditRecorder) finish() {
 			ID string `json:"id"`
 		} `json:"org"`
 	}
-	if len(a.buf) > 0 && len(a.buf) < auditPeek {
+	if len(a.buf) > 0 && len(a.buf) < auditPeekBytes {
 		_ = json.Unmarshal(a.buf, &peek)
 	}
 	if status >= 400 {
@@ -469,7 +471,7 @@ type auditFilter struct {
 // auditScope resolves which orgs the caller may read: their own org, or
 // every org for a platform org member with audit.read.
 func (s *Server) auditScope(a *authCtx, want string) ([]string, *apiError) {
-	if a.Org.Kind != "platform" || a.Grant != nil {
+	if a.Org.Kind != "platform" || a.Grant != nil || !a.can("audit.platform") {
 		if want != "" && want != a.Org.ID {
 			return nil, errNotFoundAPI
 		}
@@ -624,20 +626,21 @@ func (s *Server) handleAuditList(w http.ResponseWriter, r *http.Request, _ param
 	}
 	names := s.orgNames()
 	orgs := []map[string]string{}
-	if a.Org.Kind == "platform" && a.Grant == nil {
+	cross := a.Org.Kind == "platform" && a.Grant == nil && a.can("audit.platform")
+	if cross {
 		for _, id := range s.auditLog().orgs() {
 			orgs = append(orgs, map[string]string{"id": id, "name": names[id]})
 		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": items, "more": more, "org_names": names, "orgs": orgs,
-		"cross_org": a.Org.Kind == "platform" && a.Grant == nil, "from": f.from, "to": f.to, "problems": problems,
+		"cross_org": cross, "from": f.from, "to": f.to, "problems": problems,
 		"format": "JSONL per org per month; each line carries the sha256 of the previous line (prev) and a sequence number; bodies are never stored"})
 	return nil
 }
 
-// csvCell neutralises spreadsheet formulas: a cell starting with = + - @,
+// auditCSVCell neutralises spreadsheet formulas: a cell starting with = + - @,
 // tab or carriage return is prefixed with an apostrophe.
-func csvCell(v string) string {
+func auditCSVCell(v string) string {
 	if v != "" && strings.ContainsRune("=+-@\t\r", rune(v[0])) {
 		return "'" + v
 	}
@@ -663,7 +666,7 @@ func (s *Server) handleAuditExport(w http.ResponseWriter, r *http.Request, _ par
 			x.Method, x.Route, x.SubjectID, strconv.Itoa(x.Status), x.ErrorCode, strconv.FormatInt(x.DurationMS, 10), x.Action, x.Detail, x.RequestID,
 			strconv.FormatInt(x.Seq, 10), x.Prev}
 		for i := range row {
-			row[i] = csvCell(row[i])
+			row[i] = auditCSVCell(row[i])
 		}
 		_ = cw.Write(row)
 	}

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // phase 2: administration (workstream E). This init runs after every other
@@ -9,19 +11,30 @@ package platform
 //     notifications read, CL-NTF-01)
 //   - every platform org role: admin.dashboard (ADM-DASH-01)
 //   - platform roles that change configuration: changelog.read (ADM-AUD-01)
-var everyRoleCaps = []string{"activity.read", "notifications.ack"}
+//   - audit.platform (reading every org's audit log) for the platform and
+//     privacy administrators; a support operator reads only the platform
+//     org's own log (their own and colleagues' actions) and opens ADM04 to
+//     find the grants given to them
 
-var changelogRoles = []string{"platform_admin", "cms_editor", "pricing_editor", "billing_admin", "privacy_admin",
+var adminEveryRoleCaps = []string{"activity.read", "notifications.ack"}
+
+var adminChangelogRoles = []string{"platform_admin", "cms_editor", "pricing_editor", "billing_admin", "privacy_admin",
 	"compliance_author", "compliance_checker", "release_publisher"}
 
 func init() {
 	for id, d := range roleTable {
-		add := append([]string(nil), everyRoleCaps...)
+		add := append([]string(nil), adminEveryRoleCaps...)
 		if contains(d.OrgKinds, "platform") {
 			add = append(add, "admin.dashboard")
 		}
-		if contains(changelogRoles, id) {
+		if contains(adminChangelogRoles, id) {
 			add = append(add, "changelog.read")
+		}
+		switch id {
+		case "platform_admin", "privacy_admin":
+			add = append(add, "audit.platform")
+		case "support_operator":
+			add = append(add, "audit.read")
 		}
 		d.Caps = caps(d.Caps, add)
 		roleTable[id] = d

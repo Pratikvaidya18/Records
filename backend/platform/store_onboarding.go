@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Phase 2 workstream A, owner sitemap onboarding: per-entity documents
@@ -44,19 +46,75 @@ type Jurisdiction struct {
 }
 
 // LocationProfile holds the onboarding attributes of a location (CL-LOC).
+// The establishment types, appropriate government, state and city live on
+// workforce.Location because applicability and the registers read them.
 type LocationProfile struct {
-	OrgID         string       `json:"org_id"`
-	LocationID    string       `json:"location_id"`
-	Code          string       `json:"code"`
-	District      string       `json:"district,omitempty"`
-	ActivityType  string       `json:"activity_type,omitempty"`  // office | factory | warehouse | store | project
-	Establishment string       `json:"establishment,omitempty"`  // se | factory | construction | other
-	ScenarioTags  []string     `json:"scenario_tags"`            // pe | contractor | bocw
-	HeadcountBand string       `json:"headcount_band,omitempty"` // e.g. 1-9, 10-19, 20-49 ...
-	StartDate     string       `json:"start_date,omitempty"`
-	Notes         string       `json:"notes,omitempty"`
-	Jurisdiction  Jurisdiction `json:"jurisdiction"`
-	UpdatedAt     time.Time    `json:"updated_at"`
+	OrgID           string               `json:"org_id"`
+	LocationID      string               `json:"location_id"`
+	Code            string               `json:"code"`
+	CountryCode     string               `json:"country_code"` // IN only for now
+	EstablishmentID string               `json:"establishment_id,omitempty"`
+	District        string               `json:"district,omitempty"`
+	MWZone          string               `json:"mw_zone,omitempty"`        // minimum-wage zone as the state notifies it
+	ActivityType    string               `json:"activity_type,omitempty"`  // office | factory | warehouse | store | project
+	Establishment   string               `json:"establishment,omitempty"`  // legacy single category (se | factory | construction | other)
+	ScenarioTags    []string             `json:"scenario_tags"`            // pe | contractor | bocw
+	IndustryTags    []string             `json:"industry_tags"`            // as for the entity, per location
+	HeadcountBand   string               `json:"headcount_band,omitempty"` // e.g. 1-9, 10-19, 20-49 ...
+	StartDate       string               `json:"start_date,omitempty"`
+	Notes           string               `json:"notes,omitempty"`
+	Contractors     []LocationContractor `json:"contractors"`           // contractor_site: each contractor at the site
+	BOCW            *BOCWProject         `json:"bocw,omitempty"`        // bocw_site
+	ISMW            *ISMWDetails         `json:"ismw,omitempty"`        // ismw
+	RegValidTo      map[string]string    `json:"registration_valid_to"` // registration key -> YYYY-MM-DD
+	Jurisdiction    Jurisdiction         `json:"jurisdiction"`
+	UpdatedAt       time.Time            `json:"updated_at"`
+}
+
+// LocationContractor is one contractor working at a contractor_site.
+type LocationContractor struct {
+	Name           string `json:"name"`
+	Address        string `json:"address,omitempty"`
+	LicenceNo      string `json:"licence_no,omitempty"`
+	LicenceValidTo string `json:"licence_valid_to,omitempty"`
+	NatureOfWork   string `json:"nature_of_work,omitempty"`
+	MaxWorkers     int    `json:"max_workers,omitempty"`
+}
+
+// BOCWProject describes the building or construction work at a bocw_site.
+type BOCWProject struct {
+	Name             string `json:"project_name"`
+	EstimatedCost    string `json:"estimated_cost"` // rupees, decimal string
+	StartDate        string `json:"start_date"`
+	EndDate          string `json:"end_date,omitempty"`
+	CessRegistration string `json:"cess_registration,omitempty"`
+}
+
+// ISMWDetails: inter-state migrant workmen employed at the location.
+type ISMWDetails struct {
+	LicenceNo  string   `json:"licence_no,omitempty"`
+	HomeStates []string `json:"home_states"`
+}
+
+// Establishment groups locations of one legal entity under one registration
+// unit (country → group → entity → establishment → location).
+type Establishment struct {
+	ID        string    `json:"id"`
+	OrgID     string    `json:"org_id"`
+	EntityID  string    `json:"entity_id"`
+	Code      string    `json:"code"`
+	Name      string    `json:"name"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+// OnboardingPlan is one validated workbook import, applied in one write.
+type OnboardingPlan struct {
+	OrgID          string
+	Entities       []Entity
+	EntityChanges  []EntityChange
+	Establishments []Establishment
+	Locations      []workforce.Location
+	Profiles       []LocationProfile // same order as Locations
 }
 
 // LocationAlias maps a raw location code from a client file to a location.
@@ -115,6 +173,12 @@ type onboardingRepository interface {
 	// PutLocationsWithProfiles creates locations and their profiles in one
 	// write (bulk upload); any duplicate name or code fails all.
 	PutLocationsWithProfiles(locs []workforce.Location, ps []LocationProfile) error
+	ListEstablishments(orgID string) ([]Establishment, error)
+	PutEstablishment(e Establishment) error
+	// ApplyOnboardingPlan upserts entities, establishments, locations and
+	// profiles of one import in a single write; a name or code taken by
+	// another record since the plan was made fails the whole plan.
+	ApplyOnboardingPlan(p OnboardingPlan) error
 
 	ListAliases(orgID string) ([]LocationAlias, error)
 	PutAlias(a LocationAlias) error // ErrConflict when the code maps elsewhere
@@ -178,7 +242,7 @@ func (f *FileStore) PutEntityDoc(d EntityDoc, ch EntityChange, expectVersion int
 		}
 		u1 := restoreKey(o.Docs, k)
 		o.Docs[k] = d
-		u2 := appendHistory(st, ch)
+		u2 := entityAppendHistory(st, ch)
 		return func() { u2(); u1() }, nil
 	})
 }
@@ -424,5 +488,121 @@ func (f *FileStore) SetSessionOrg(hash, orgID string) error {
 		s.OrgID = orgID
 		st.Sessions[hash] = s
 		return u, nil
+	})
+}
+
+func (f *FileStore) ListEstablishments(orgID string) ([]Establishment, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := []Establishment{}
+	for _, e := range f.st.Org2.Establishments {
+		if e.OrgID == orgID {
+			out = append(out, e)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Code < out[j].Code })
+	return out, nil
+}
+
+func (f *FileStore) PutEstablishment(e Establishment) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		if ent, ok := st.Org2.Entities[e.EntityID]; !ok || ent.OrgID != e.OrgID {
+			return nil, ErrNotFound
+		}
+		for id, x := range st.Org2.Establishments {
+			if id != e.ID && x.OrgID == e.OrgID && x.EntityID == e.EntityID && strings.EqualFold(x.Code, e.Code) {
+				return nil, ErrDuplicateCode
+			}
+		}
+		u := restoreKey(st.Org2.Establishments, e.ID)
+		st.Org2.Establishments[e.ID] = e
+		return u, nil
+	})
+}
+
+// onboardingIndex holds the org's names and codes for conflict checks in
+// one pass instead of a scan per row.
+type onboardingIndex struct {
+	locByName, locByCode, entByCode, entByName map[string]string
+}
+
+func newOnboardingIndex(st *fileState, orgID string) onboardingIndex {
+	ix := onboardingIndex{map[string]string{}, map[string]string{}, map[string]string{}, map[string]string{}}
+	for id, l := range st.Locations {
+		if l.OrgID == orgID {
+			ix.locByName[strings.ToLower(l.Name)] = id
+		}
+	}
+	for id, p := range st.Org2.LocProfiles {
+		if _, live := st.Locations[id]; live && p.OrgID == orgID && p.Code != "" {
+			ix.locByCode[strings.ToUpper(p.Code)] = id
+		}
+	}
+	for id, e := range st.Org2.Entities {
+		if e.OrgID == orgID {
+			ix.entByName[strings.ToLower(e.Name)] = id
+			if e.Code != "" {
+				ix.entByCode[strings.ToUpper(e.Code)] = id
+			}
+		}
+	}
+	return ix
+}
+
+// claim records key -> id, failing when another id holds it.
+func onboardingClaim(m map[string]string, key, id string) bool {
+	if key == "" {
+		return true
+	}
+	if cur, ok := m[key]; ok && cur != id {
+		return false
+	}
+	m[key] = id
+	return true
+}
+
+func (f *FileStore) ApplyOnboardingPlan(p OnboardingPlan) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		ix := newOnboardingIndex(st, p.OrgID)
+		var undo []func()
+		rollback := func() {
+			for i := len(undo) - 1; i >= 0; i-- {
+				undo[i]()
+			}
+		}
+		o := &st.Org2
+		for _, e := range p.Entities {
+			if e.OrgID != p.OrgID || !onboardingClaim(ix.entByName, strings.ToLower(e.Name), e.ID) {
+				rollback()
+				return nil, ErrConflict
+			}
+			if !onboardingClaim(ix.entByCode, strings.ToUpper(e.Code), e.ID) {
+				rollback()
+				return nil, ErrDuplicateCode
+			}
+			undo = append(undo, restoreKey(o.Entities, e.ID))
+			o.Entities[e.ID] = entityClone(e)
+		}
+		for _, ch := range p.EntityChanges {
+			undo = append(undo, entityAppendHistory(st, ch))
+		}
+		for _, e := range p.Establishments {
+			undo = append(undo, restoreKey(o.Establishments, e.ID))
+			o.Establishments[e.ID] = e
+		}
+		for i, l := range p.Locations {
+			if l.OrgID != p.OrgID || !onboardingClaim(ix.locByName, strings.ToLower(l.Name), l.ID) {
+				rollback()
+				return nil, ErrConflict
+			}
+			if !onboardingClaim(ix.locByCode, strings.ToUpper(p.Profiles[i].Code), l.ID) {
+				rollback()
+				return nil, ErrDuplicateCode
+			}
+			undo = append(undo, restoreKey(st.Locations, l.ID), restoreKey(o.LocProfiles, l.ID))
+			st.Locations[l.ID] = l
+			o.LocProfiles[l.ID] = p.Profiles[i]
+		}
+		return rollback, nil
 	})
 }

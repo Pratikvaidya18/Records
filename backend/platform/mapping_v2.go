@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 package platform
 
 // RUN05 Map fields and review overrides, RUN06 Input templates and synonyms.
@@ -1209,16 +1210,21 @@ func (s *Server) templateView(t MappingTemplate, full bool, names map[string]str
 }
 
 func (s *Server) handleListMappingTemplates(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	off, lim, pe := reviewPage(r)
+	if pe != nil {
+		return pe
+	}
 	list, err := s.repo.ListMappingTemplates(a.Org.ID)
 	if err != nil {
 		return repoErr(err)
 	}
+	list, page := reviewSlice(list, off, lim)
 	names := s.memberNames(a.Org.ID)
 	out := []map[string]any{}
 	for _, t := range list {
 		out = append(out, s.templateView(t, false, names))
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"templates": out})
+	writeJSON(w, http.StatusOK, map[string]any{"templates": out, "page": page})
 	return nil
 }
 
@@ -1395,16 +1401,21 @@ func (s *Server) synonymView(x Synonym, names map[string]string) map[string]any 
 }
 
 func (s *Server) handleListSynonyms(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	off, lim, pe := reviewPage(r)
+	if pe != nil {
+		return pe
+	}
 	list, err := s.repo.ListSynonyms(a.Org.ID)
 	if err != nil {
 		return repoErr(err)
 	}
+	list, page := reviewSlice(list, off, lim)
 	names := s.memberNames(a.Org.ID)
 	out := []map[string]any{}
 	for _, x := range list {
 		out = append(out, s.synonymView(x, names))
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"synonyms": out,
+	writeJSON(w, http.StatusOK, map[string]any{"synonyms": out, "page": page,
 		"note": "Synonyms stay inside this organisation. Sharing one with every organisation needs governed review; no client values or personal details are shared."})
 	return nil
 }

@@ -17,9 +17,14 @@ const report = ref(null);
 const error = ref(null);
 const running = ref(false);
 const sevFilter = ref('');
+// Family and exception-bucket filters narrow the findings; both come from the
+// rule outcomes the server reports, so counts and rows always agree.
+const famFilter = ref('');
+const bucketFilter = ref('');
+const STATUS_COLS = [['run', 'Run'], ['passed', 'Passed'], ['failed', 'Failed'], ['partial', 'Partly checked'], ['not_checked', 'Not checked'], ['not_applicable', 'Not applicable'], ['locked', 'Locked']];
 
 const datasetModel = computed({get: () => run.datasetId, set: v => setRunDataset(v)});
-watch(() => run.datasetId, () => { report.value = null; });
+watch(() => run.datasetId, () => { report.value = null; famFilter.value = ''; bucketFilter.value = ''; });
 
 const canRun = computed(() => can('validation.run') && (run.datasetId && run.periods.length && run.locationIds.length && !running.value));
 const whyNot = computed(() => !run.datasetId ? 'Choose a dataset.' : !run.periods.length ? 'Choose at least one period.' : !run.locationIds.length ? 'Choose at least one location.' : '');
@@ -37,7 +42,15 @@ async function go() {
   finally { running.value = false; }
 }
 
-const findings = computed(() => report.value?.findings || []);
+const ruleById = computed(() => Object.fromEntries((report.value?.rules || []).map(r => [r.id, r])));
+const allFindings = computed(() => report.value?.findings || []);
+const findings = computed(() => allFindings.value.filter(f =>
+  (!famFilter.value || f.family === famFilter.value) && (!bucketFilter.value || ruleById.value[f.rule_id]?.exception_bucket === bucketFilter.value)));
+const families = computed(() => report.value?.families || []);
+const buckets = computed(() => (report.value?.buckets || []).filter(b => b.findings > 0));
+const notCheckedRules = computed(() => (report.value?.rules || []).filter(r => r.status === 'not_checked' || r.status === 'partial'));
+function pickFamily(f) { famFilter.value = famFilter.value === f ? '' : f; bucketFilter.value = ''; }
+function pickBucket(b) { bucketFilter.value = bucketFilter.value === b ? '' : b; famFilter.value = ''; }
 const sevCounts = computed(() => findings.value.reduce((m, f) => (m[f.severity] = (m[f.severity] || 0) + 1, m), {}));
 const groups = computed(() => SEVERITIES.filter(s => !sevFilter.value || s === sevFilter.value).map(sev => {
   const list = findings.value.filter(f => f.severity === sev);
@@ -117,6 +130,38 @@ function toggleAllLocations() {
         </div>
       </section>
 
+      <section v-if="report.run_blocked" class="r-alert r-err r-section" role="alert" aria-labelledby="r-stop">
+        <h2 id="r-stop">Run blocked</h2>
+        <p class="r-small">These rules stop the run: registers and returns are not generated from this data until they are fixed.</p>
+        <ul class="r-small"><li v-for="b in report.stop_run_by" :key="b.rule_id + b.location_id + b.period + b.employee"><code>{{ b.rule_id }}</code> {{ b.message }}<span v-if="b.employee"> — {{ b.employee }}</span><span v-if="b.fix_hint" class="r-muted"> · {{ b.fix_hint }}</span></li></ul>
+      </section>
+      <section v-if="report.register_blocks?.length" class="r-card r-section" aria-labelledby="r-blocks">
+        <h2 id="r-blocks">Registers blocked</h2>
+        <p class="r-small r-muted">Bundle generation refuses these registers for the location and period shown, naming the rule.</p>
+        <ul class="r-small r-block-list"><li v-for="b in report.register_blocks" :key="b.rule_id + b.location_id + b.period + b.employee"><code>{{ b.rule_id }}</code> {{ b.message }} → {{ (b.registers || []).join(', ') }}<span v-if="b.location_id" class="r-muted"> · {{ locationName(b.location_id) }} {{ b.period }}</span><span v-if="b.employee" class="r-muted"> · {{ b.employee }}</span></li></ul>
+      </section>
+
+      <section v-if="families.length" class="r-card r-flush r-section" aria-labelledby="r-fam">
+        <div class="r-card-head"><h2 id="r-fam">Rules by family</h2><span class="r-xs r-muted">{{ report.rule_totals?.rules }} rules · <RLink to="/records/help/rules">rule catalogue</RLink></span></div>
+        <div class="r-table-wrap" tabindex="0" role="region" aria-label="Rule outcomes by family">
+          <table class="r-table r-fam-table">
+            <thead><tr><th scope="col">Family</th><th scope="col" class="r-num">Rules</th><th v-for="[k, l] in STATUS_COLS" :key="k" scope="col" class="r-num">{{ l }}</th></tr></thead>
+            <tbody>
+              <tr v-for="f in families" :key="f.family" :class="{'r-fam-on': famFilter === f.family}">
+                <th scope="row"><button type="button" class="r-link-btn" :aria-pressed="famFilter === f.family" @click="pickFamily(f.family)">{{ f.label }}</button></th>
+                <td class="r-num">{{ f.rules }}</td>
+                <td v-for="[k] in STATUS_COLS" :key="k" class="r-num" :class="{'r-err-text': k === 'failed' && f.failed}">{{ f[k] || 0 }}</td>
+              </tr>
+            </tbody>
+            <tfoot v-if="report.rule_totals"><tr><th scope="row">All rules</th><td class="r-num">{{ report.rule_totals.rules }}</td><td v-for="[k] in STATUS_COLS" :key="k" class="r-num">{{ report.rule_totals[k] || 0 }}</td></tr></tfoot>
+          </table>
+        </div>
+        <div v-if="buckets.length" class="r-row r-bucket-filter" role="group" aria-label="Filter by exception bucket">
+          <span class="r-xs r-muted">Exception buckets:</span>
+          <button v-for="b in buckets" :key="b.bucket" type="button" class="r-chip" :aria-pressed="bucketFilter === b.bucket" @click="pickBucket(b.bucket)">{{ b.bucket }} {{ b.findings }}</button>
+        </div>
+      </section>
+
       <section v-if="locked.length" class="r-card r-upsell r-section" aria-labelledby="r-locked">
         <h2 id="r-locked">More findings are available</h2>
         <ul class="r-locked-list">
@@ -127,6 +172,7 @@ function toggleAllLocations() {
 
       <section class="r-section" aria-labelledby="r-findings">
         <h2 id="r-findings">Findings</h2>
+        <p v-if="famFilter || bucketFilter" class="r-small">Showing {{ findings.length }} of {{ allFindings.length }} findings ({{ famFilter ? families.find(f => f.family === famFilter)?.label : bucketFilter }}). <button type="button" class="r-link-btn" @click="famFilter = ''; bucketFilter = ''">Show all</button></p>
         <p v-if="!findings.length" class="r-alert r-ok" role="status">No findings at this depth for the selected periods and locations.</p>
         <div v-for="g in groups" :key="g.sev" class="r-sev-group">
           <h3><span class="r-badge" :class="SEVERITY_CLASS[g.sev]">{{ SEVERITY_LABEL[g.sev] }}</span> {{ g.count }} finding{{ g.count === 1 ? '' : 's' }}</h3>
@@ -143,7 +189,7 @@ function toggleAllLocations() {
                     <td class="r-num">{{ f.observed || '—' }}</td>
                     <td class="r-num">{{ f.expected || '—' }}</td>
                     <td class="r-small">{{ f.message }}<template v-if="f.remedy"><br><strong>Remedy:</strong> {{ f.remedy }}</template></td>
-                    <td><ProvBadge :rule="f.rule" /><br><span class="r-xs r-muted">{{ TIER_SHORT[f.tier] || f.tier }}</span><span v-if="f.rule?.source" class="r-xs r-muted r-src"> · {{ f.rule.source }}</span></td>
+                    <td><ProvBadge :rule="f.rule" /><br><span class="r-xs r-muted">{{ TIER_SHORT[f.tier] || f.tier }}</span><span v-if="f.rule_id && f.rule_id !== f.check" class="r-xs r-mono"> · {{ f.rule_id }}</span><span v-if="f.legal_ref" class="r-xs r-muted r-src"> · {{ f.legal_ref }}</span><span v-if="f.rule?.source" class="r-xs r-muted r-src"> · {{ f.rule.source }}</span></td>
                   </tr>
                 </tbody>
               </table>
@@ -156,6 +202,10 @@ function toggleAllLocations() {
         <h2 id="r-unc">Not checked</h2>
         <p class="r-small r-muted">These checks could not run. They are not passes.</p>
         <ul class="r-small"><li v-for="u in report.unchecked" :key="u">{{ u }}</li></ul>
+        <details v-if="notCheckedRules.length" class="r-small">
+          <summary>{{ notCheckedRules.length }} rules not checked or only partly checked</summary>
+          <ul><li v-for="r in notCheckedRules" :key="r.id"><code>{{ r.id }}</code> {{ r.title }} — {{ r.status === 'partial' ? 'partly checked' : 'not checked' }}<span v-if="r.unchecked?.length">: {{ r.unchecked.join('; ') }}</span></li></ul>
+        </details>
       </section>
 
       <section v-if="report.parameters?.length" class="r-card r-flush r-section" aria-labelledby="r-par">
@@ -194,4 +244,9 @@ function toggleAllLocations() {
 .r-find-table td:nth-child(6){min-width:260px}
 .r-block{margin-left:6px}
 .r-src{display:inline-block;max-width:220px;overflow-wrap:anywhere}
+.r-fam-table th[scope=row]{font-weight:500;text-transform:none;letter-spacing:0;position:static;background:#fff}
+.r-fam-table tfoot th,.r-fam-table tfoot td{font-weight:700}
+.r-fam-on th,.r-fam-on td{background:var(--r-orange-tint)}
+.r-bucket-filter{padding:10px 16px;flex-wrap:wrap;gap:8px;align-items:center}
+.r-block-list code{margin-right:4px}
 </style>

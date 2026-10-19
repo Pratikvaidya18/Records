@@ -22,12 +22,16 @@ import AppShell from './components/AppShell.vue';
 import BrandLogo from './components/BrandLogo.vue';
 import RLink from './components/RLink.vue';
 import Unavailable from './components/Unavailable.vue';
+import {ORG_PAGES, ChooseClient} from './org/pages.js'; // phase 2 A
+import {ORG_TITLES} from './org/routes.js';
+import {wctx, needsClientFor} from './workContext.js';
 import Landing from './pages/Landing.vue';
 import Coverage from './pages/Coverage.vue';
 import Pricing from './pages/Pricing.vue';
 import Signup from './pages/Signup.vue';
 import Login from './pages/Login.vue';
 import Help from './pages/Help.vue';
+import RuleCatalogue from './pages/RuleCatalogue.vue';
 import MySpace from './pages/MySpace.vue';
 import Overview from './pages/Overview.vue';
 import Queue from './pages/Queue.vue';
@@ -45,6 +49,15 @@ import Data from './pages/Data.vue';
 import LibraryDetail from './pages/LibraryDetail.vue';
 import Billing from './pages/Billing.vue';
 import NoticeData from './pages/NoticeData.vue';
+import ServiceQueue from './pages/ServiceQueue.vue'; // phase 2 C
+import ServiceCase from './pages/ServiceCase.vue'; // phase 2 C
+import ReturnWork from './pages/ReturnWork.vue'; // phase 2 C
+import ReturnsInsight from './pages/ReturnsInsight.vue'; // phase 2 C
+import OpsCenter from './pages/OpsCenter.vue'; // phase 2 C
+import {B_PAGES, B_TITLES} from './pages/review/index.js'; // phase 2 B
+import {ADMIN_PAGES} from './pages/admin/index.js'; // phase 2 E
+import {D_PAGES} from './pages/gov/index.js'; // phase 2 D: governance and owner-sitemap library/template screens
+import {labelFor, loadLabelOverrides} from './gov-nav.js'; // phase 2 D: published label overrides (GOV05)
 // The classic pilot mapping workspace is large; load it only when opened.
 const ClassicApp = defineAsyncComponent(() => import('../App.vue'));
 
@@ -63,7 +76,7 @@ const OWNER_PAGE_OF = {'CL-SCOPE-01': 'ScopeBuilder', 'CL-SCOPE-02': 'ScopeMatri
 
 // Screen id (or extra route name) → [component, props].
 const PAGES = {
-  PUB01: [Landing], PUB02: [Pricing], PUB03: [Coverage], PUB04: [Login], PUB05: [Onboarding], PUB06: [Help], signup: [Signup],
+  PUB01: [Landing], PUB02: [Pricing], PUB03: [Coverage], PUB04: [Login], PUB05: [Onboarding], PUB06: [Help], signup: [Signup], 'rule-catalogue': [RuleCatalogue],
   HOME01: [MySpace], HOME02: [Overview], HOME03: [Queue],
   ORG02: [OrgProfile], ORG03: [Locations], ORG04: [Members],
   RUN06: [InputTemplates],
@@ -71,8 +84,15 @@ const PAGES = {
   REP01: [Repository], REP02: [InspectionPack], ADM03: [Billing],
   GOV02: [GovRules],
   data: [Data], 'library-detail': [LibraryDetail], 'notice-data': [NoticeData],
+  ...B_PAGES, // phase 2 B (pages/review/index.js)
+  ...ADMIN_PAGES, // phase 2 E (pages/admin/index.js)
 };
-const EXTRA_TITLES = {signup: 'Create your account', data: 'Data', 'library-detail': 'Format', classic: 'Classic mapping workspace', 'notice-data': 'Notice data'};
+Object.assign(PAGES, D_PAGES); // phase 2 D (pages/gov/index.js)
+Object.assign(PAGES, ORG_PAGES); // phase 2 A: ORG01/02, CON01/02, CTR01/02 and the CL-* onboarding screens
+const EXTRA_TITLES = {signup: 'Create your account', 'rule-catalogue': 'Rule catalogue', data: 'Data', 'library-detail': 'Format', classic: 'Classic mapping workspace', 'notice-data': 'Notice data', ...B_TITLES};
+Object.assign(EXTRA_TITLES, ORG_TITLES);
+Object.assign(PAGES, {KAR01: [ServiceQueue], KAR02: [ServiceCase], RET02: [ReturnWork], 'returns-evidence': [ReturnsInsight, {mode: 'vault'}], 'returns-summary': [ReturnsInsight, {mode: 'summary'}], ops: [OpsCenter], 'ops-queue': [OpsCenter], 'ops-client': [OpsCenter]}); // phase 2 C
+Object.assign(EXTRA_TITLES, {'returns-evidence': 'Returns evidence vault', 'returns-summary': 'Returns summary', ops: 'Ops control centre', 'ops-queue': 'Ops queue', 'ops-client': 'Client timeline and notes'}); // phase 2 C
 function pageFor(name) {
   if (PAGES[name]) return PAGES[name];
   if (OWNER_PAGE_OF[name]) return [OWNER_PAGES[OWNER_PAGE_OF[name]]];
@@ -104,15 +124,15 @@ async function guard() {
 }
 
 // Public screens a signed-in person reaches from the workspace menu stay inside the app shell.
-const IN_APP_WHEN_SIGNED_IN = new Set(['PUB06']);
+const IN_APP_WHEN_SIGNED_IN = new Set(['PUB06', 'rule-catalogue']);
 const inApp = computed(() => route.auth || (Boolean(session.user) && IN_APP_WHEN_SIGNED_IN.has(route.name)));
 const forbidden = computed(() => route.auth && Boolean(session.user) && !allowed(route.name));
-const page = computed(() => forbidden.value ? [Unavailable, {screenId: route.name, forbidden: true}] : pageFor(route.name));
+const page = computed(() => forbidden.value ? [Unavailable, {screenId: route.name, forbidden: true}] : needsClientFor(route.name) ? [ChooseClient] : pageFor(route.name)); // phase 2 A: consultant client gate
 const ready = computed(() => !route.auth || Boolean(session.user));
 const isClassic = computed(() => route.name === 'classic');
-const title = () => (SCREENS[route.name]?.title || EXTRA_TITLES[route.name] || 'Records');
+const title = () => (SCREENS[route.name] ? labelFor(route.name, SCREENS[route.name].title) : EXTRA_TITLES[route.name] || 'Records'); // phase 2 D: label overrides
 // Records keeps one instance across its steps (the run context must survive).
-const pageKey = computed(() => /^RUN\d+$/.test(route.name) && route.name !== 'RUN06' ? 'run:' + (route.params.runId || '') : route.name + ':' + JSON.stringify(route.params));
+const pageKey = computed(() => /^RUN\d+$/.test(route.name) && route.name !== 'RUN06' ? 'run:' + (route.params.runId || '') : route.name + ':' + JSON.stringify(route.params) + ':ctx' + wctx.version); // phase 2 A: re-mount on a context switch
 
 let first = true;
 watch(() => route.full, async () => {
@@ -124,6 +144,7 @@ watch(() => route.full, async () => {
 
 onMounted(() => {
   startRouter();
+  loadLabelOverrides(); // phase 2 D: GET /config/labels (cosmetic; MENU_CONFIG titles without it)
   onUnauthorized(() => {
     clearSession(); resetStore();
     if (route.auth) navigate(P.signIn + '?next=' + encodeURIComponent(route.full), {replace: true});

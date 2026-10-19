@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 """Encode the owner's returns reference workbooks to JSON (build time).
 
     python3 -I tools/returns_reference/convert_reference.py \

@@ -4,11 +4,15 @@
 // and a safe diagnostic reference. Public.
 import {computed, ref} from 'vue';
 import RLink from '../components/RLink.vue';
+import ManagedRequests from '../components/ManagedRequests.vue'; // phase 2 C
+import {copy, loadCopy} from '../content.js'; // phase 2 E: CMS copy
+import RichText from '../components/admin/RichText.vue';
 import {session} from '../api.js';
 import {route} from '../router.js';
 import {SCREENS, MENUS, IMPLEMENTATION, UNAVAILABLE_REASON, statusOf, screenHref, access, P} from '../nav.js';
 
 const STATUS = {live: {label: 'Available', cls: 'r-ok'}, partial: {label: 'Partly available', cls: 'r-teal'}, unavailable: {label: 'Unavailable', cls: 'r-warn'}};
+loadCopy(); // phase 2 E
 const filter = ref(session.user ? 'mine' : 'all');
 const mine = computed(() => new Set([...MENUS.myspace.groups, ...(MENUS[access.value.workspace]?.groups || [])].flatMap(g => g.screenIds)));
 const rows = computed(() => Object.values(SCREENS)
@@ -21,8 +25,11 @@ const diag = computed(() => `records-v2 · ${route.path} · ${new Date().toISOSt
 <template>
   <div class="r-help">
     <div class="r-page-head">
-      <div><p class="r-eyebrow">Help</p><h1>Help and product status</h1><p>What Records can do in this build, what it cannot yet do and why, and where to go when a journey is blocked. Help is not a legal opinion.</p></div>
+      <div><p class="r-eyebrow">Help</p><h1>Help and product status</h1><RichText :text="copy('help.intro')" /></div>
     </div>
+    <RichText v-if="copy('help.notice')" class="r-alert r-warn" role="note" data-test="help-notice" :text="copy('help.notice')" />
+
+    <ManagedRequests v-if="session.user && !session.acting && !['karma', 'platform'].includes(session.org?.kind)" />
 
     <div class="r-grid-2">
       <section class="r-card" aria-labelledby="h-start">
@@ -32,6 +39,7 @@ const diag = computed(() => `records-v2 · ${route.path} · ${new Date().toISOSt
           <li>Add your establishments under Establishments and locations, or load the synthetic demo company.</li>
           <li>Upload your data in the Records input template (.xlsx or .csv, up to 10 MB). Blank cells stay “not supplied”.</li>
           <li>Run the mandatory checks (always free), choose registers, generate, preview and download the ZIP.</li>
+          <li>Every check is listed, with its legal reference and source, in the <RLink to="/records/help/rules">rule catalogue</RLink>.</li>
           <li>Record what you file under Obligations, reminders and filing evidence. A downloaded file is not a filed return.</li>
         </ol>
       </section>

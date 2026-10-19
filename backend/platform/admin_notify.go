@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Notifications centre, activity log, admin dashboard and change log (phase
@@ -24,7 +26,7 @@ type Notification struct {
 	ReadBy    map[string]bool `json:"read_by,omitempty"`
 }
 
-const maxNotifications = 200
+const notifyMaxPerOrg = 200
 
 // notify stores an in-app notification for every member of orgID.
 func (s *Server) notify(orgID, kind, title, body, link string) {
@@ -37,8 +39,8 @@ func (s *Server) notify(orgID, kind, title, body, link string) {
 	n := Notification{ID: newID("ntf_"), OrgID: orgID, Kind: kind, Title: truncate(title, 160), Body: truncate(body, 400), Link: link, CreatedAt: s.now()}
 	_ = s.repo.AdminMutate(func(st *adminState) error {
 		l := append(st.Notifications[orgID], n)
-		if len(l) > maxNotifications {
-			l = l[len(l)-maxNotifications:]
+		if len(l) > notifyMaxPerOrg {
+			l = l[len(l)-notifyMaxPerOrg:]
 		}
 		st.Notifications[orgID] = l
 		return nil
@@ -92,7 +94,7 @@ func (s *Server) handleNotificationsRead(w http.ResponseWriter, r *http.Request,
 	if e := decodeJSON(r, &req); e != nil {
 		return e
 	}
-	if !req.All && (len(req.IDs) == 0 || len(req.IDs) > maxNotifications) {
+	if !req.All && (len(req.IDs) == 0 || len(req.IDs) > notifyMaxPerOrg) {
 		return errf(http.StatusUnprocessableEntity, "validation_failed", "name the notifications to mark read, or all")
 	}
 	n := 0
@@ -121,8 +123,8 @@ func (s *Server) handleNotificationsRead(w http.ResponseWriter, r *http.Request,
 
 // ---------- activity log (CL-ACT-01) ----------
 
-// activitySummaries turn route patterns into plain sentences.
-var activitySummaries = map[string]string{
+// activityRouteSummaries turn route patterns into plain sentences.
+var activityRouteSummaries = map[string]string{
 	"POST /auth/login":                          "Signed in",
 	"POST /auth/register":                       "Created the account",
 	"POST /auth/logout":                         "Signed out",
@@ -166,7 +168,7 @@ func activitySummary(e AuditEntry) string {
 		}
 		return e.Action
 	}
-	s, ok := activitySummaries[e.Method+" "+e.Route]
+	s, ok := activityRouteSummaries[e.Method+" "+e.Route]
 	if !ok {
 		if e.Method == "GET" {
 			s = "Viewed " + e.Route
@@ -217,7 +219,7 @@ func (s *Server) handleActivity(w http.ResponseWriter, r *http.Request, _ params
 
 // GET /admin/dashboard
 func (s *Server) handleAdminDashboard(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	if e := platformOnly(a); e != nil {
+	if e := adminPlatformOnly(a); e != nil {
 		return e
 	}
 	now := s.now()
@@ -293,8 +295,8 @@ func (s *Server) handleAdminDashboard(w http.ResponseWriter, r *http.Request, _ 
 			}
 		}
 		for _, k := range []string{"content", "pricing", "invoice"} {
-			p, ok := latestPublished(st.Configs[k])
-			_, _, draft := currentDraft(st.Configs[k])
+			p, ok := configLatestPublished(st.Configs[k])
+			_, _, draft := configCurrentDraft(st.Configs[k])
 			v := 0
 			if ok {
 				v = p.Version
@@ -333,7 +335,7 @@ func (s *Server) handleAdminDashboard(w http.ResponseWriter, r *http.Request, _ 
 // GET /admin/changes — configuration versions (CMS, pricing, invoice),
 // governance releases and platform settings changes, newest first.
 func (s *Server) handleChangeLog(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	if e := platformOnly(a); e != nil {
+	if e := adminPlatformOnly(a); e != nil {
 		return e
 	}
 	type change struct {

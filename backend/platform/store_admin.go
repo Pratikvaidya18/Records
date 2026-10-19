@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Administration state (phase 2, workstream E): support access grants,
@@ -11,6 +13,7 @@ package platform
 
 import (
 	"encoding/json"
+	"fmt"
 	"sort"
 	"strings"
 	"time"
@@ -128,6 +131,8 @@ type adminState struct {
 	Credits creditState `json:"credits"`
 	// in-app notifications per org (admin_notify.go)
 	Notifications map[string][]Notification `json:"notifications"`
+	// online payment intents and processed webhook events (admin_payments.go)
+	Payments paymentState `json:"payments"`
 }
 
 func newAdminState() *adminState {
@@ -153,6 +158,7 @@ func (a *adminState) fill() {
 		a.Notifications = map[string][]Notification{}
 	}
 	a.Credits.fill()
+	a.Payments.fill()
 }
 
 // adminRepository is the administration part of Repository (embedded there).
@@ -204,7 +210,7 @@ func (f *FileStore) AdminRead(fn func(st *adminState)) error {
 	c, err := cloneAdmin(f.st.Admin)
 	f.mu.RUnlock()
 	if err != nil {
-		return err
+		return fmt.Errorf("admin state: copy for reading: %w", err)
 	}
 	fn(c)
 	return nil

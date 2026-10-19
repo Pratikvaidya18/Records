@@ -24,9 +24,9 @@ var indianStates = []string{
 	"New Delhi",
 }
 
-var establishmentTypes = []string{"shop", "commercial", "factory", "contractor_site", "bocw_site"}
+var establishmentTypes = []string{"shop", "commercial", "factory", "contractor_site", "bocw_site", "ismw", "plantation", "mine", "motor_transport", "beedi_cigar", "other"}
 
-var registrationKeys = []string{"se", "factory_licence", "clra_licence", "bocw_registration", "pf_code", "esi_code", "pt_registration", "lwf_registration"}
+var registrationKeys = []string{"se", "factory_licence", "clra_licence", "clra_rc", "bocw_registration", "bocw_cess", "ismw_licence", "pf_code", "pf_subcode", "esi_code", "esi_subcode", "pt_registration", "lwf_registration"}
 
 var pinRe = regexp.MustCompile(`^[1-9][0-9]{5}$`)
 
@@ -66,7 +66,7 @@ func normaliseLocation(l workforce.Location) (workforce.Location, []string) {
 		errs = append(errs, "state must be one of the 28 states, 8 union territories or \"New Delhi\"")
 	}
 	l.State = st
-	for _, f := range []*string{&l.Address, &l.City, &l.Zone, &l.PrincipalEmployer, &l.Contractor, &l.NatureOfWork, &l.ManagerName} {
+	for _, f := range []*string{&l.Address, &l.City, &l.Zone, &l.PrincipalEmployer, &l.Contractor, &l.NatureOfWork, &l.ManagerName, &l.MWZone} {
 		v, ok := cleanText(*f, 300)
 		if !ok {
 			errs = append(errs, "text fields must be plain text (max 300 characters)")

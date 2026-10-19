@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Phase 2, workstream A: contractor employers and client sites (CTR01) and
@@ -126,8 +128,8 @@ func (s *Server) normaliseContract(a *authCtx, in contractInput, base Contract) 
 	return c, loc, errs
 }
 
-// syncSite writes the contract's principal employer details onto the site.
-func syncSite(l workforce.Location, c Contract, employer Entity) workforce.Location {
+// contractSyncSite writes the contract's principal employer details onto the site.
+func contractSyncSite(l workforce.Location, c Contract, employer Entity) workforce.Location {
 	l.PrincipalEmployer = c.PrincipalEmployerName + ", " + c.PrincipalEmployerAddress
 	l.Contractor = employer.Name
 	if employer.Address != "" {
@@ -174,7 +176,7 @@ func contractMonthOf(date string) string {
 
 func contractPeriodsOverlap(af, at, bf, bt string) bool { return af <= bt && bf <= at }
 
-type contractView struct {
+type contractListView struct {
 	Contract
 	Status       string   `json:"status"`
 	LocationName string   `json:"location_name"`
@@ -186,7 +188,7 @@ type contractView struct {
 	Issues       []string `json:"issues"`          // missing client-site facts
 }
 
-func (s *Server) contractViews(a *authCtx, cs []Contract, period string) ([]contractView, error) {
+func (s *Server) contractViews(a *authCtx, cs []Contract, period string) ([]contractListView, error) {
 	locs, err := s.repo.ListLocations(a.Org.ID)
 	if err != nil {
 		return nil, err
@@ -209,9 +211,9 @@ func (s *Server) contractViews(a *authCtx, cs []Contract, period string) ([]cont
 		entName[e.ID] = e.Name
 	}
 	today := s.now().Format("2006-01-02")
-	out := []contractView{}
+	out := []contractListView{}
 	for _, c := range cs {
-		v := contractView{Contract: c, Status: contractStatus(c, today), Overlaps: []string{}, Issues: []string{}, Period: period,
+		v := contractListView{Contract: c, Status: contractStatus(c, today), Overlaps: []string{}, Issues: []string{}, Period: period,
 			EmployerName: entName[c.EmployerEntityID]}
 		l := byLoc[c.LocationID]
 		v.LocationName, v.LocationCity = l.Name, l.City
@@ -283,7 +285,8 @@ func (s *Server) handleListContracts(w http.ResponseWriter, r *http.Request, _ p
 			sites = append(sites, siteRef{ID: l.ID, Name: l.Name, City: l.City, State: l.State, EstablishmentTypes: l.EstablishmentTypes})
 		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": views, "employer": emp, "sites": sites, "period": period,
+	views, next := entityPage(views, r, func(v contractListView) string { return v.ID }, 200, 1000)
+	writeJSON(w, http.StatusOK, map[string]any{"items": views, "next": next, "employer": emp, "sites": sites, "period": period,
 		"licence_keys": contractLicenceKeys,
 		"note":         "Saving a contract prints its principal employer, contractor and licence on the site's registers. Two contracts at one site are flagged: the site shows the most recently saved one."})
 	return nil
@@ -334,7 +337,7 @@ func (s *Server) saveContract(w http.ResponseWriter, a *authCtx, in contractInpu
 		c.Version = base.Version + 1
 	}
 	c.UpdatedAt = now
-	site := syncSite(*loc, c, emp)
+	site := contractSyncSite(*loc, c, emp)
 	if err := s.repo.PutContract(c, &site, in.Version); err != nil {
 		if errors.Is(err, ErrVersionConflict) {
 			return errf(http.StatusConflict, "version_conflict", "someone else changed this contract; reload and apply your change again")
@@ -413,7 +416,7 @@ func (s *Server) latestWorkers(a *authCtx) ([]workforce.Employee, workforce.Data
 	return nil, workforce.Dataset{}, nil
 }
 
-type assignmentView struct {
+type contractAssignmentView struct {
 	Assignment
 	Concurrent bool `json:"concurrent"` // also on another contract in an overlapping period (should not happen)
 }
@@ -431,12 +434,12 @@ func (s *Server) handleListAssignments(w http.ResponseWriter, r *http.Request, p
 	if err != nil {
 		return repoErr(err)
 	}
-	orgTestItems := []assignmentView{}
+	orgTestItems := []contractAssignmentView{}
 	for _, x := range as {
 		if x.ContractID != c.ID || (period != "" && !contractPeriodsOverlap(x.PeriodFrom, x.PeriodTo, period, period)) {
 			continue
 		}
-		v := assignmentView{Assignment: x}
+		v := contractAssignmentView{Assignment: x}
 		for _, y := range as {
 			if y.ID != x.ID && y.EmployeeCode == x.EmployeeCode && y.ContractID != x.ContractID && contractPeriodsOverlap(x.PeriodFrom, x.PeriodTo, y.PeriodFrom, y.PeriodTo) {
 				v.Concurrent = true

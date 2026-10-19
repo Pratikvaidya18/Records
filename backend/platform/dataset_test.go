@@ -182,7 +182,10 @@ func TestSampleDatasetDeterministicAndArithmetic(t *testing.T) {
 		// allowances (HRA + conveyance + OT, excluded under s.2(y)) > 50% of remuneration
 		excl := new(big.Rat).Add(rat(t, m.Earnings["hra"]), rat(t, m.Earnings["conveyance"]))
 		excl.Add(excl, rat(t, m.Earnings["ot_wages"]))
-		if new(big.Rat).Mul(excl, big.NewRat(2, 1)).Cmp(earn) > 0 {
+		// The planted quarterly-overtime month pays 80 OT hours, so its OT
+		// wages exceed half the remuneration by design.
+		plantedOT := e.Code == plantOTCode && m.Period == "2025-10"
+		if !plantedOT && new(big.Rat).Mul(excl, big.NewRat(2, 1)).Cmp(earn) > 0 {
 			allowOver50[e.Code] = true
 		}
 		// minimum wage on the monthly rate (basic + DA) against the demo table
@@ -231,7 +234,8 @@ func TestSampleDatasetDeterministicAndArithmetic(t *testing.T) {
 	for _, m := range ds.Months {
 		events += len(m.Fines) + len(m.Advances) + len(m.Damages)
 	}
-	if events != 3 || len(ds.Months) != 28*4-1 {
+	// Three original events plus the planted excessive fine (validation rules).
+	if events != 4 || len(ds.Months) != 28*4-1 {
 		t.Fatalf("events %d months %d", events, len(ds.Months))
 	}
 }

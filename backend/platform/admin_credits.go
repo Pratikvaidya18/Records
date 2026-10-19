@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Credits (phase 2, workstream E; owner sitemap CL-BILL-01..07, CL-RUN-18,
@@ -188,8 +190,8 @@ func (s *Server) creditsConfig() ([]creditPlan, []creditSKU, consumptionRules) {
 	return c.CreditPlans, c.SKUs, c.Consumption
 }
 
-// itemCost is the credits one bundle item costs under rules r.
-func itemCost(r consumptionRules, it BundleItem) int {
+// creditItemCost is the credits one bundle item costs under rules r.
+func creditItemCost(r consumptionRules, it BundleItem) int {
 	w := r.BasePerRegister
 	if fw, ok := r.FormatWeights[it.FormatID]; ok {
 		w = fw
@@ -310,14 +312,14 @@ func (c *creditState) fill() {
 	}
 }
 
-const maxLedger = 2000
+const creditMaxLedger = 2000
 
 func (c *creditState) post(t CreditTxn) {
 	t.ID = newID("ctx_")
 	t.Available = c.Wallets[t.OrgID].available()
 	l := append(c.Ledger[t.OrgID], t)
-	if len(l) > maxLedger {
-		l = l[len(l)-maxLedger:]
+	if len(l) > creditMaxLedger {
+		l = l[len(l)-creditMaxLedger:]
 	}
 	c.Ledger[t.OrgID] = l
 }
@@ -370,13 +372,13 @@ func (s *Server) creditTier(orgID string) string {
 	return ""
 }
 
-func errInsufficient(required, available int) *apiError {
+func creditErrInsufficient(required, available int) *apiError {
 	return &apiError{Status: http.StatusPaymentRequired, Code: "insufficient_credits",
 		Msg:   fmt.Sprintf("this needs %d credits and %d are available; buy credits to continue", required, available),
 		Extra: map[string]any{"required": required, "available": available, "checkout": "/records/workspace/billing/checkout"}}
 }
 
-var errSubInactive = &apiError{Status: http.StatusPaymentRequired, Code: "subscription_inactive",
+var creditErrSubInactive = &apiError{Status: http.StatusPaymentRequired, Code: "subscription_inactive",
 	Msg: "Subscription inactive. You can view scope but cannot generate outputs."}
 
 // estimateBundle prices the items of b.
@@ -385,7 +387,7 @@ func (s *Server) estimateBundle(b Bundle) (int, map[int]int) {
 	cost := map[int]int{}
 	total := 0
 	for _, it := range b.Items {
-		c := itemCost(rules, it)
+		c := creditItemCost(rules, it)
 		cost[it.N] = c
 		total += c
 	}
@@ -404,13 +406,13 @@ func (s *Server) reserveCredits(a *authCtx, b Bundle) *apiError {
 		c := &st.Credits
 		sub := c.Subs[b.OrgID]
 		if !sub.active(now) {
-			aerr = errSubInactive
+			aerr = creditErrSubInactive
 			return errNoChange
 		}
 		c.refreshIncluded(b.OrgID, now)
 		w := c.Wallets[b.OrgID]
 		if w.available() < total {
-			aerr = errInsufficient(total, w.available())
+			aerr = creditErrInsufficient(total, w.available())
 			return errNoChange
 		}
 		w.Reserved += total
@@ -453,7 +455,7 @@ func (s *Server) rereserve(b Bundle, ns []int) *apiError {
 		c.refreshIncluded(b.OrgID, now)
 		w := c.Wallets[b.OrgID]
 		if w.available() < need {
-			aerr = errInsufficient(need, w.available())
+			aerr = creditErrInsufficient(need, w.available())
 			return errNoChange
 		}
 		for _, n := range ns {
@@ -561,7 +563,7 @@ func (s *Server) settleStale(orgID string) {
 	})
 	for _, x := range ids {
 		id, org, _ := strings.Cut(x, "|")
-		if b, err := s.repo.Bundle(org, id); err == nil && contains(terminalBundle, b.Status) {
+		if b, err := s.repo.Bundle(org, id); err == nil && contains(opsTerminalBundle, b.Status) {
 			s.settleCredits(org, id)
 		} else if errors.Is(err, ErrNotFound) {
 			s.releaseMissing(org, id)
@@ -630,12 +632,12 @@ func (s *Server) returnCreditGate(a *authCtx) *apiError {
 	}
 	sub, _ := s.creditSub(a.Org.ID)
 	if !sub.active(s.now()) {
-		return errSubInactive
+		return creditErrSubInactive
 	}
 	_, _, rules := s.creditsConfig()
 	w, _ := s.wallet(a.Org.ID)
 	if w.available() < rules.ReturnPerInstance {
-		return errInsufficient(rules.ReturnPerInstance, w.available())
+		return creditErrInsufficient(rules.ReturnPerInstance, w.available())
 	}
 	return nil
 }

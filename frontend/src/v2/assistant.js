@@ -16,6 +16,10 @@ export const LEXICON = {
   // Multi-word terms match as consecutive words. Words of 5+ letters tolerate
   // small typos (see fuzzyEq). Highest score wins; ties go to the earlier intent.
   intents: [
+    // phase 2 B: approvals and missing-information requests (chat-review.js)
+    {id: 'unanswered', terms: {unanswered: 7, answered: 6, 'not answered': 7, 'no answer': 6, 'not replied': 6, replied: 4, responded: 4}},
+    {id: 'approve', terms: {approve: 6, 'sign off': 5, signoff: 4}},
+    {id: 'approvals', terms: {approvals: 6, approval: 4, 'pending approvals': 7, 'approval inbox': 7, 'awaiting review': 6}},
     {id: 'missing', terms: {missing: 4, gaps: 3, gap: 3, blank: 2, blanks: 2, incomplete: 2, 'missing information': 5, 'missing facts': 5, 'missing data': 5, 'kya missing': 2}},
     {id: 'explain', terms: {ceiling: 4, ceilings: 4, changed: 3, change: 2, changes: 2, 'labour codes': 5, 'labour code': 5, 'code on wages': 4, 'wage code': 4, regime: 4, 'which formats': 5, 'formats apply': 5, formats: 2, rate: 2, rates: 2, threshold: 3, limit: 2, slab: 3, slabs: 3, 'minimum wage': 4, 'min wage': 4, effective: 2, explain: 3, meaning: 2, commencement: 3, overtime: 3, 'what is': 1}},
     {id: 'validate', terms: {validate: 5, validation: 5, verify: 3, check: 2, checks: 2, errors: 3, error: 2, findings: 3, anomalies: 3, anomaly: 3, mistakes: 3, 'check my data': 6, 'data check': 6, 'data ok': 4, 'data correct': 4, reconcile: 2, sahi: 2, galti: 3}},
@@ -25,6 +29,9 @@ export const LEXICON = {
     {id: 'jobs', terms: {queue: 4, jobs: 4, job: 3, processing: 3, running: 2, progress: 2, 'work queue': 6, generating: 2}},
     {id: 'repository', terms: {repository: 5, documents: 3, downloads: 3, download: 2, evidence: 2, zip: 2, 'past bundles': 4, 'recent bundles': 4, bundles: 2}},
     {id: 'summary', terms: {overview: 4, summary: 4, status: 2, 'where do i stand': 5, dashboard: 3, hello: 1, hi: 1, hey: 1, namaste: 1, 'good morning': 1}},
+    // phase 2 C: managed service (Karma)
+    {id: 'karma_status', terms: {'service requests': 8, 'service request': 7, 'my requests': 6, 'request status': 6, 'karma requests': 7, 'karma request': 6, 'status of my requests': 8}},
+    {id: 'karma_help', terms: {karma: 4, 'help from karma': 9, 'ask karma': 8, 'karma advisor': 8, 'karma team': 6, 'request help': 7, 'managed service': 6, 'expert help': 5, 'need help': 4, 'madad': 3}},
     {id: 'runstart', terms: {'new run': 6, 'start a run': 6, 'run details': 6, 'new register run': 7, 'guided run': 6}},
   ],
   // Words removed before matching (English filler and light Hinglish).

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Owner sitemap CL-RUN-08..11 (middle layer viewers: employee, earnings,

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 """Encode the owner's validation rule workbooks into
 backend/compliance/rules/owner_rules.v1.json (read-only, openpyxl only).
 

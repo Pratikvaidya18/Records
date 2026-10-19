@@ -38,14 +38,17 @@ function resetRun() {
   Object.assign(run, {datasetId: '', periods: [], locationIds: [], locationsInit: false, scope: 'locations', zones: [], acts: [], inspection: '', formatIds: [], bundleId: ''});
 }
 
+let listGen = 0; // phase 2 A: bumped by resetStore so a late answer from a previous context is dropped
 export async function refreshDatasets() {
-  try { store.datasets = asList(await api('/datasets'), 'datasets'); store.datasetsError = ''; }
+  const g = listGen;
+  try { const v = asList(await api('/datasets'), 'datasets'); if (g !== listGen) return store.datasets; store.datasets = v; store.datasetsError = ''; }
   catch (e) { store.datasetsError = e.message; if (store.datasets === null) store.datasets = []; throw e; }
   normaliseRun();
   return store.datasets;
 }
 export async function refreshLocations() {
-  try { store.locations = asList(await api('/locations'), 'locations'); store.locationsError = ''; }
+  const g = listGen;
+  try { const v = asList(await api('/locations'), 'locations'); if (g !== listGen) return store.locations; store.locations = v; store.locationsError = ''; }
   catch (e) { store.locationsError = e.message; if (store.locations === null) store.locations = []; throw e; }
   normaliseRun();
   return store.locations;
@@ -67,8 +70,9 @@ let bundlesInflight = null;
 /** GET /bundles, de-duplicated while a request is in flight. */
 export function refreshBundles() {
   if (bundlesInflight) return bundlesInflight;
+  const g = listGen;
   bundlesInflight = (async () => {
-    try { store.bundles = asList(await api('/bundles'), 'bundles'); store.bundlesError = ''; }
+    try { const v = asList(await api('/bundles'), 'bundles'); if (g !== listGen) return store.bundles; store.bundles = v; store.bundlesError = ''; }
     catch (e) { store.bundlesError = e.message; if (store.bundles === null) store.bundles = []; throw e; }
     return store.bundles;
   })().finally(() => { bundlesInflight = null; });
@@ -91,6 +95,7 @@ export async function bundleDetail(id) {
 }
 
 export function resetStore() {
+  listGen++; bundlesInflight = null;
   store.datasets = null; store.locations = null; store.bundles = null;
   store.datasetsError = ''; store.locationsError = ''; store.bundlesError = '';
   store.bundleCache = {}; store.lastValidation = null; store.returnsVersion = 0;
