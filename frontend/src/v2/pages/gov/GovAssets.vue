@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // ADM-TPL-01 Template asset library: ingest the owner's template ZIP (only
 // .xlsx/.docx/.xls; no path tricks), browse by Common/Central/State folder,

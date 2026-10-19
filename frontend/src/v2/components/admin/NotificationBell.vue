@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // Unread in-app notifications (CL-NTF-01). Polls gently; in-app only.
 import {ref, onMounted, onUnmounted} from 'vue';

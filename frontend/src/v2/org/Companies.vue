@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // ORG01 Companies and group (owner CL-COMP-01 Companies list): every legal
 // entity of the group as a tree (parent → group company), with codes,

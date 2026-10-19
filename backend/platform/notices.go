@@ -733,7 +733,7 @@ func (s *Server) noticeReadme(pk NoticePack, outs []*notices.LocationPack) strin
 	p("Organisation: %s", org.Name)
 	p("Pack id:      %s", pk.ID)
 	p("Prepared at:  %s", s.now().Format(time.RFC3339))
-	p("Source:       Records — Abstracts & Notices pack %s (Karma Management Global Consulting Solutions), a free add-on with the Records subscription.", notices.PackVersion)
+	p("Source:       Records — Abstracts & Notices pack %s (Karma Management Global Consulting Solutions Pvt Ltd), a free add-on with the Records subscription.", notices.PackVersion)
 	p("")
 	p("Each location folder holds its notices numbered in display order (DOCX, and PDF when the PDF engine is available;")
 	p("A3 poster PDFs for wall abstracts) and GENERATION_REPORT.csv: why each notice applies, its text status, which")

@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script>
 // Renders CMS copy from its safe tokens (content.js richTokens) as Vue nodes.
 // No HTML string is ever inserted, so markup in copy is shown as text.

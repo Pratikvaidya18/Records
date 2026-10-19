@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Workstream E screens: CMS copy (safe rich text, fallback, editor), support
 // access (acting header and banner), operations (blockers, confirmed retry),
 // pricing policy, credits wallet and the bundle blocker row. Mocked API.

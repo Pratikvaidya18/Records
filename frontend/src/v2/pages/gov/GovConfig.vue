@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // GOV05 Screen and workflow configuration: label overrides per screen id
 // (ids and routes are never edited) and workflow toggles, validated against

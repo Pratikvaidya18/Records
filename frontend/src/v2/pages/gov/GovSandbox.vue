@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // GOV03 Sandbox and regression evidence (also ADM-TPL-04 template test bench).
 // Runs the real validation engine with draft rules and the real renderer
