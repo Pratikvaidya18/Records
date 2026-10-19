@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // RET02 standalone return workbench (phase 2, workstream C).
@@ -1235,7 +1237,11 @@ func (s *Server) handleWBListDrafts(w http.ResponseWriter, r *http.Request, _ pa
 			"location_name": names[d.LocationID], "period": d.Period, "period_label": wbPeriodLabel(f, d.Period), "version": n,
 			"generated": len(d.Generations) > 0, "updated_at": d.UpdatedAt})
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": items})
+	from, to, next, pe := svcPage(r, len(items))
+	if pe != nil {
+		return pe
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"items": items[from:to], "next_cursor": next, "total": len(items)})
 	return nil
 }
 

@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // Client side of the managed service (phase 2 C), shown inside Help:
 // ask Karma for help (POST /service/requests), follow each request, reply,

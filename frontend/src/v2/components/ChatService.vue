@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // MySpace card for the managed service (phase 2 C): send a request to Karma
 // (POST /service/requests) or list the status of your requests.

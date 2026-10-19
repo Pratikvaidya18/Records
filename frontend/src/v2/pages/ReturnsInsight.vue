@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // Owner sitemap CL-RET-03 returns evidence vault (GET /returns/evidence) and
 // CL-RET-04 returns summary dashboard (GET /returns/summary).

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Owner sitemap CL-RET-02..04 (phase 2, workstream C): the return workspace
@@ -495,7 +497,11 @@ func (s *Server) handleRWVault(w http.ResponseWriter, r *http.Request, _ params,
 	sort.Slice(items, func(i, j int) bool {
 		return items[i]["uploaded_at"].(time.Time).After(items[j]["uploaded_at"].(time.Time))
 	})
-	writeJSON(w, http.StatusOK, map[string]any{"items": items, "total": len(items), "filed_without_acknowledgement": pending, "kinds": rwEvidenceKinds})
+	from, to, next, pe := svcPage(r, len(items))
+	if pe != nil {
+		return pe
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"items": items[from:to], "next_cursor": next, "total": len(items), "filed_without_acknowledgement": pending, "kinds": rwEvidenceKinds})
 	return nil
 }
 

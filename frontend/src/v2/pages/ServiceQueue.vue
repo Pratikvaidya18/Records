@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // KAR01 Karma service queue: GET /service/cases (counts, filters), bulk
 // triage / assignment / priority (POST /service/cases/bulk, managers only).

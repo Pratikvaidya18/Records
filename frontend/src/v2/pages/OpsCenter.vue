@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // Karma ops control centre and queues (owner sitemap OPS-CC-01, OPS-ONB-01,
 // OPS-SCOPE-01, OPS-MAP-01, OPS-DATA-01, OPS-VAL-01, OPS-RISK-01, OPS-RET-01,
