@@ -369,6 +369,7 @@ func testEngine(t *testing.T) *Engine {
 		t.Skip(err)
 	}
 	repoFonts, _ := filepath.Abs(filepath.Join("..", "render", "fonts"))
+	noticeFonts, _ := filepath.Abs("fonts")
 	e, why := NewEngine(func(k string) string {
 		switch k {
 		case "RECORDS_SOFFICE_PATH":
@@ -377,7 +378,7 @@ func testEngine(t *testing.T) *Engine {
 			return sum
 		}
 		return os.Getenv(k)
-	}, []string{repoFonts})
+	}, []string{repoFonts, noticeFonts})
 	if why != nil {
 		t.Skip(why.Error())
 	}
