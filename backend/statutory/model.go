@@ -62,6 +62,7 @@ var (
 	periodRe  = regexp.MustCompile(`^(\d{4})-(0[1-9]|1[0-2])$`)
 	decimalRe = regexp.MustCompile(`^-?\d+(\.\d+)?$`)
 	attDayRe  = regexp.MustCompile(`^att\.day:([1-9]|[12][0-9]|3[01])$`)
+	attTimeRe = regexp.MustCompile(`^att\.(in|out):([1-9]|[12][0-9]|3[01])$`)
 )
 
 func isNumeric(s string) bool { return decimalRe.MatchString(s) }
@@ -103,7 +104,8 @@ func isMoneyBinding(b string) bool {
 		return true
 	}
 	switch b {
-	case "month.gross", "month.total_deductions", "month.net_paid", "calc.total_earnings", "calc.total_deductions", "calc.basic_da":
+	case "month.gross", "month.total_deductions", "month.net_paid", "calc.total_earnings", "calc.total_deductions", "calc.basic_da",
+		"calc.allowances", "calc.year_salary_wage", "bonus.amount", "bonus.puja_interim_paid", "bonus.net_payable":
 		return true
 	}
 	return false
@@ -112,11 +114,12 @@ func isMoneyBinding(b string) bool {
 func isSignBinding(b string) bool { return strings.HasPrefix(b, "sign.") }
 
 type rowCtx struct {
-	emp    *workforce.Employee
-	month  *workforce.MonthRecord
-	event  *workforce.Event
-	acc    *workforce.Accident
-	serial int
+	emp       *workforce.Employee
+	month     *workforce.MonthRecord
+	event     *workforce.Event
+	eventType string // fine | damage | advance (event rows)
+	acc       *workforce.Accident
+	serial    int
 }
 
 func (rc rowCtx) code() string {
@@ -131,7 +134,8 @@ func (rc rowCtx) code() string {
 
 func perEmployeeBinding(b string) bool {
 	for _, p := range []string{"emp.", "month.", "earn.", "deduct.", "leave.", "calc.total_", "calc.basic_da", "calc.age", "calc.name_address",
-		"calc.period_wages", "calc.ot_hours_wages", "mat."} {
+		"calc.period_wages", "calc.ot_hours_wages", "mat.", "rate.", "bonus.", "calc.allowances", "calc.home_state_district",
+		"calc.displacement_paid", "calc.journey_paid", "calc.year_", "calc.cal_year_"} {
 		if strings.HasPrefix(b, p) {
 			return true
 		}
@@ -175,6 +179,8 @@ func (r *resolver) header(b string) (string, int) {
 		return fmt.Sprintf("01-%02d-%04d", int(r.month), r.year), resOK
 	case b == "calc.period_to":
 		return fmt.Sprintf("%02d-%02d-%04d", r.days, int(r.month), r.year), resOK
+	case b == "calc.period_from_to":
+		return fmt.Sprintf("01-%02d-%04d to %02d-%02d-%04d", int(r.month), r.year, r.days, int(r.month), r.year), resOK
 	case b == "calc.count_men":
 		return r.countGender("M"), resOK
 	case b == "calc.count_women":
@@ -292,8 +298,86 @@ func (r *resolver) cell(b string, rc rowCtx) (string, int) {
 		return "", resBlank
 	case b == "calc.serial":
 		return strconv.Itoa(rc.serial), resOK
-	case b == "calc.period_from", b == "calc.period_to", b == "calc.count_men", b == "calc.count_women":
+	case b == "calc.period_from", b == "calc.period_to", b == "calc.period_from_to", b == "calc.count_men", b == "calc.count_women":
 		return r.header(b)
+	case b == "calc.allowances":
+		if rc.month == nil {
+			return "", resOK
+		}
+		var vals []string
+		for _, k := range allowanceKeys {
+			if v := rc.month.Earnings[k]; v != "" {
+				vals = append(vals, v)
+			}
+		}
+		if len(vals) == 0 {
+			return "", resOK
+		}
+		v, _ := sumDecimals(vals)
+		return v, resOK
+	case b == "calc.home_state_district":
+		if rc.emp == nil {
+			return "", resOK
+		}
+		return allOf(" / ", rc.emp.HomeState, rc.emp.HomeDistrict), resOK
+	case b == "calc.displacement_paid", b == "calc.journey_paid":
+		// "Y" only when the payment date is recorded; an unrecorded payment
+		// stays blank (a missing fact), never "N".
+		if rc.emp == nil {
+			return "", resOK
+		}
+		d := rc.emp.DisplacementPaidDate
+		if b == "calc.journey_paid" {
+			d = rc.emp.JourneyPaidDate
+		}
+		if d == "" {
+			return "", resOK
+		}
+		return "Y", resOK
+	case b == "calc.year_days_worked", b == "calc.year_salary_wage", b == "calc.cal_year_days_worked":
+		return r.yearTotal(b, rc), resOK
+	case attTimeRe.MatchString(b):
+		sm := attTimeRe.FindStringSubmatch(b)
+		n, _ := strconv.Atoi(sm[2])
+		if n > r.days || !r.employedOn(rc.emp, n) {
+			return "", resBlank
+		}
+		if rc.month != nil && n <= len(rc.month.Attendance) {
+			switch rc.month.Attendance[n-1] {
+			case "A", "L", "WO", "H":
+				// not at work that day: no time in or out to record
+				return "", resBlank
+			}
+		}
+		if rc.month == nil || n > len(rc.month.InOut) {
+			return "", resOK
+		}
+		in, out, ok := strings.Cut(rc.month.InOut[n-1], "-")
+		if !ok {
+			return "", resOK
+		}
+		if sm[1] == "in" {
+			return strings.TrimSpace(in), resOK
+		}
+		return strings.TrimSpace(out), resOK
+	case strings.HasPrefix(b, "rate."):
+		if rc.month == nil {
+			return "", resOK
+		}
+		return rc.month.Rates[strings.TrimPrefix(b, "rate.")], resOK
+	case strings.HasPrefix(b, "bonus."):
+		if rc.month == nil || rc.month.Bonus == nil {
+			return "", resOK
+		}
+		if v, ok := jsonField(rc.month.Bonus, strings.TrimPrefix(b, "bonus.")); ok {
+			return v, resOK
+		}
+	case strings.HasPrefix(b, "leave.") && strings.Count(b, ".") == 2:
+		if rc.month == nil {
+			return "", resOK
+		}
+		p := strings.Split(b, ".")
+		return leaveAccount(rc.month, p[1], p[2]), resOK
 	case b == "calc.age":
 		return r.age(rc), resOK
 	case b == "emp.skill_category":
@@ -340,7 +424,9 @@ func (r *resolver) cell(b string, rc rowCtx) (string, int) {
 		}
 	case strings.HasPrefix(b, "mat."):
 		if rc.month == nil || rc.month.Maternity == nil {
-			return "", resOK
+			// no maternity case for this row (register of women employees):
+			// nothing to record, not a missing fact
+			return "", resBlank
 		}
 		f := strings.TrimPrefix(b, "mat.")
 		if c, ok := matComposite[f]; ok {
@@ -436,9 +522,13 @@ func (r *resolver) cell(b string, rc rowCtx) (string, int) {
 		parts := strings.SplitN(b, ".", 3)
 		if len(parts) == 3 {
 			if rc.event == nil {
-				return "", resOK
+				// A wage register row (one per employee) prints the month's
+				// events of the kind together.
+				return r.eventSummary(parts[1], parts[2], rc), resOK
 			}
 			switch parts[2] {
+			case "type":
+				return rc.eventType, resOK
 			case "date_amount":
 				return allOf(" / ", rc.event.Date, rc.event.Amount), resOK
 			case "particulars_date":
@@ -464,10 +554,20 @@ func (r *resolver) knownColumnBinding(b string) bool {
 	case b == "calc.serial", b == "calc.period", b == "calc.total_earnings", b == "calc.total_deductions", b == "calc.basic_da",
 		b == "calc.age", b == "calc.age_sex", b == "calc.name_address", b == "calc.period_from", b == "calc.period_to",
 		b == "calc.period_wages", b == "calc.ot_hours_wages", b == "calc.count_men", b == "calc.count_women",
-		b == "acc.shift_dept_occupation":
+		b == "acc.shift_dept_occupation", b == "calc.period_from_to", b == "calc.allowances", b == "calc.home_state_district",
+		b == "calc.displacement_paid", b == "calc.journey_paid", b == "calc.year_days_worked", b == "calc.year_salary_wage",
+		b == "calc.cal_year_days_worked":
 		return true
-	case isSignBinding(b), attDayRe.MatchString(b), b == blankByDesign:
+	case isSignBinding(b), attDayRe.MatchString(b), attTimeRe.MatchString(b), b == blankByDesign:
 		return true
+	case strings.HasPrefix(b, "rate."):
+		return rateKeys[strings.TrimPrefix(b, "rate.")]
+	case strings.HasPrefix(b, "bonus."):
+		_, ok := jsonField(workforce.BonusCase{}, strings.TrimPrefix(b, "bonus."))
+		return ok
+	case strings.HasPrefix(b, "leave.") && strings.Count(b, ".") == 2:
+		p := strings.Split(b, ".")
+		return p[1] != "" && (p[2] == "opening" || p[2] == "earned" || p[2] == "closing")
 	case strings.HasPrefix(b, "acc."):
 		_, ok := jsonField(workforce.Accident{}, strings.TrimPrefix(b, "acc."))
 		return ok
@@ -489,10 +589,10 @@ func (r *resolver) knownColumnBinding(b string) bool {
 		return k != ""
 	case strings.HasPrefix(b, "event."):
 		p := strings.SplitN(b, ".", 3)
-		if len(p) != 3 || (p[1] != "fines" && p[1] != "damages" && p[1] != "advances") {
+		if len(p) != 3 || (p[1] != "fines" && p[1] != "damages" && p[1] != "advances" && p[1] != "recoveries") {
 			return false
 		}
-		if p[2] == "date_amount" || p[2] == "particulars_date" {
+		if p[2] == "date_amount" || p[2] == "particulars_date" || p[2] == "type" {
 			return true
 		}
 		_, ok := jsonField(workforce.Event{}, p[2])
@@ -581,7 +681,7 @@ func detectMode(e workforce.FormatEntry) string {
 		netPaid = netPaid || c.Binding == "month.net_paid"
 	}
 	for _, c := range e.Columns {
-		if strings.HasPrefix(c.Binding, "event.") && !(netPaid && events == 1) {
+		if strings.HasPrefix(c.Binding, "event.") && !netPaid {
 			if p := strings.SplitN(c.Binding, ".", 3); len(p) == 3 {
 				return modeEvent + p[1]
 			}
@@ -591,7 +691,10 @@ func detectMode(e workforce.FormatEntry) string {
 		switch {
 		case strings.HasPrefix(c.Binding, "acc."):
 			return modeAccident
-		case strings.HasPrefix(c.Binding, "mat."):
+		case strings.HasPrefix(c.Binding, "mat.") && !womenOnlyRe.MatchString(strings.ToLower(e.Title)):
+			// A register of women employees (Code on Social Security) lists
+			// every woman employee; the maternity columns are filled for
+			// those with a maternity case.
 			return modeMatern
 		case c.Binding == "calc.count_men" || c.Binding == "calc.count_women":
 			return modeCategory
@@ -762,6 +865,25 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 		bases = kept
 	}
 
+	// A register of inter-State migrant workmen lists the workmen whose home
+	// state (supplied) differs from the establishment's state. Employees
+	// without a home state are left out and reported once, never guessed.
+	if isMigrantRegister(e) && len(bases) > 0 {
+		kept, noHome := bases[:0:0], 0
+		for _, b := range bases {
+			switch {
+			case b.emp == nil || b.emp.HomeState == "":
+				noHome++
+			case !strings.EqualFold(strings.TrimSpace(b.emp.HomeState), strings.TrimSpace(req.Location.State)):
+				kept = append(kept, b)
+			}
+		}
+		if noHome > 0 {
+			addMissing(fmt.Sprintf("home state (register of migrant workmen): %d employee(s) without a home state not listed", noHome), "emp.home_state", "", "value_not_supplied")
+		}
+		bases = kept
+	}
+
 	if len(e.Columns) == 0 && len(e.HeaderFields) > 0 {
 		hasPerEmp := false
 		for _, h := range e.HeaderFields {
@@ -818,18 +940,11 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 			if b.month == nil {
 				continue
 			}
-			var evs []workforce.Event
-			switch kind {
-			case "fines":
-				evs = b.month.Fines
-			case "damages":
-				evs = b.month.Damages
-			case "advances":
-				evs = b.month.Advances
-			}
-			for i := range evs {
-				ctxs = append(ctxs, rowCtx{emp: b.emp, month: b.month, event: &evs[i]})
-				refs = append(refs, b.code)
+			for _, g := range monthEvents(b.month, kind) {
+				for i := range g.evs {
+					ctxs = append(ctxs, rowCtx{emp: b.emp, month: b.month, event: &g.evs[i], eventType: g.typ})
+					refs = append(refs, b.code)
+				}
 			}
 		}
 		if len(ctxs) == 0 {
@@ -870,9 +985,17 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 		buildCategoryRows(m, res, members, unknown, addMissing)
 		return finishModel(m, unknown), nil
 	default:
+		hasMat, matCase := false, false
+		for _, c := range e.Columns {
+			hasMat = hasMat || strings.HasPrefix(c.Binding, "mat.")
+		}
 		for _, b := range bases {
 			ctxs = append(ctxs, rowCtx{emp: b.emp, month: b.month})
 			refs = append(refs, b.code)
+			matCase = matCase || (b.month != nil && b.month.Maternity != nil)
+		}
+		if hasMat && len(bases) > 0 && !matCase {
+			addMissing("maternity entries", "mat", "", "value_not_supplied")
 		}
 	}
 	for i, rc := range ctxs {
@@ -1083,4 +1206,199 @@ func cmpDecimal(a, b string) int {
 	x, _ := new(big.Rat).SetString(a)
 	y, _ := new(big.Rat).SetString(b)
 	return x.Cmp(y)
+}
+
+// allowanceKeys are the earnings summed by calc.allowances ("Allowances" in
+// the Code on Wages wage register): allowances only, not basic, DA,
+// overtime, bonus, arrears, incentives or other payments.
+var allowanceKeys = []string{"hra", "conveyance", "special", "other_allowance", "washing_allowance", "medical_allowance"}
+
+var rateKeys = map[string]bool{"basic": true, "da": true, "allowances": true}
+
+// leaveAccount returns the opening / earned / closing balance of a leave
+// type. Earned leave uses the month's leave_opening / leave_earned /
+// leave_closing fields (falling back to the by-type maps).
+func leaveAccount(m *workforce.MonthRecord, typ, field string) string {
+	if typ == "EL" {
+		v := map[string]string{"opening": m.LeaveOpening, "earned": m.LeaveEarned, "closing": m.LeaveClosing}[field]
+		if v != "" {
+			return v
+		}
+	}
+	switch field {
+	case "opening":
+		return m.LeaveOpeningBy[typ]
+	case "earned":
+		return m.LeaveEarnedBy[typ]
+	case "closing":
+		return m.LeaveClosingBy[typ]
+	}
+	return ""
+}
+
+type eventGroup struct {
+	typ string
+	evs []workforce.Event
+}
+
+// monthEvents returns the month's events of a kind; "recoveries" is every
+// fine, damage/loss deduction and advance (combined recovery registers).
+func monthEvents(m *workforce.MonthRecord, kind string) []eventGroup {
+	switch kind {
+	case "fines":
+		return []eventGroup{{"fine", m.Fines}}
+	case "damages":
+		return []eventGroup{{"damage", m.Damages}}
+	case "advances":
+		return []eventGroup{{"advance", m.Advances}}
+	case "recoveries":
+		return []eventGroup{{"fine", m.Fines}, {"damage", m.Damages}, {"advance", m.Advances}}
+	}
+	return nil
+}
+
+// eventSummary prints one employee row's events of a kind (a wage register
+// with a fines or damages column): amounts are summed exactly, other fields
+// are joined with "; ". It is blank when there is no event of the kind or
+// when any event lacks the field, so a partial list is never printed.
+func (r *resolver) eventSummary(kind, field string, rc rowCtx) string {
+	if rc.month == nil {
+		return ""
+	}
+	var vals []string
+	for _, g := range monthEvents(rc.month, kind) {
+		for i := range g.evs {
+			v, _ := r.cell("event."+kind+"."+field, rowCtx{emp: rc.emp, month: rc.month, event: &g.evs[i], eventType: g.typ})
+			if v == "" {
+				return ""
+			}
+			vals = append(vals, v)
+		}
+	}
+	if len(vals) == 0 {
+		return ""
+	}
+	if field == "amount" {
+		if s, ok := sumDecimals(vals); ok {
+			return s
+		}
+		return ""
+	}
+	return strings.Join(vals, "; ")
+}
+
+// yearTotal sums a monthly fact over a year for the row's employee:
+// calc.year_days_worked / calc.year_salary_wage over the Bonus Act
+// accounting year (the row's BonusCase.AccountingYear "YYYY-YY", else the
+// April-March year containing the period), calc.cal_year_days_worked over
+// the calendar year of the period. Every month of the year in which the
+// employee was employed (DOJ..DOL; all twelve when DOJ is not supplied) must
+// have a month record at this location carrying the fact; otherwise the
+// total is blank (reported missing), never a partial sum.
+func (r *resolver) yearTotal(b string, rc rowCtx) string {
+	code := rc.code()
+	if code == "" {
+		return ""
+	}
+	var start time.Time
+	switch b {
+	case "calc.cal_year_days_worked":
+		start = time.Date(r.year, 1, 1, 0, 0, 0, 0, time.UTC)
+	default:
+		y := r.year
+		if r.month < time.April {
+			y--
+		}
+		if rc.month != nil && rc.month.Bonus != nil && rc.month.Bonus.AccountingYear != "" {
+			ay, ok := parseAccountingYear(rc.month.Bonus.AccountingYear)
+			if !ok {
+				return ""
+			}
+			y = ay
+		}
+		start = time.Date(y, time.April, 1, 0, 0, 0, 0, time.UTC)
+	}
+	byPeriod := map[string]*workforce.MonthRecord{}
+	for _, set := range [][]workforce.MonthRecord{r.req.History, r.req.Months} {
+		for i := range set {
+			m := &set[i]
+			if m.EmployeeCode == code && (r.req.Location.ID == "" || m.LocationID == "" || m.LocationID == r.req.Location.ID) {
+				byPeriod[m.Period] = m
+			}
+		}
+	}
+	var vals []string
+	for i := 0; i < 12; i++ {
+		first := start.AddDate(0, i, 0)
+		last := first.AddDate(0, 1, -1)
+		if rc.emp != nil {
+			if t, err := time.Parse("2006-01-02", rc.emp.DOJ); err == nil && last.Before(t) {
+				continue
+			}
+			if t, err := time.Parse("2006-01-02", rc.emp.DOL); err == nil && first.After(t) {
+				continue
+			}
+		}
+		m := byPeriod[first.Format("2006-01")]
+		if m == nil {
+			return ""
+		}
+		switch b {
+		case "calc.year_salary_wage":
+			basic, da := m.Earnings["basic"], m.Earnings["da"]
+			if basic == "" || da == "" {
+				return ""
+			}
+			vals = append(vals, basic, da)
+		default:
+			if m.DaysWorked == "" {
+				return ""
+			}
+			vals = append(vals, m.DaysWorked)
+		}
+	}
+	if len(vals) == 0 {
+		return ""
+	}
+	v, ok := sumDecimals(vals)
+	if !ok {
+		return ""
+	}
+	return v
+}
+
+// parseAccountingYear reads "2024-25" (or "2024-2025") as the year starting
+// 1 April 2024.
+func parseAccountingYear(s string) (int, bool) {
+	a, b, ok := strings.Cut(strings.TrimSpace(s), "-")
+	if !ok || len(a) != 4 {
+		return 0, false
+	}
+	y, err := strconv.Atoi(a)
+	if err != nil {
+		return 0, false
+	}
+	n, err := strconv.Atoi(b)
+	if err != nil {
+		return 0, false
+	}
+	switch {
+	case len(b) == 2 && n == (y+1)%100, len(b) == 4 && n == y+1:
+		return y, true
+	}
+	return 0, false
+}
+
+// isMigrantRegister reports whether e is an Inter-State Migrant Workmen
+// register with employee rows.
+func isMigrantRegister(e workforce.FormatEntry) bool {
+	if e.ActCode != "ismw" && !strings.Contains(strings.ToLower(e.Title), "migrant") {
+		return false
+	}
+	for _, c := range e.Columns {
+		if perEmployeeBinding(c.Binding) {
+			return true
+		}
+	}
+	return false
 }

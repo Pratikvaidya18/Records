@@ -255,7 +255,7 @@ func pageSizeFor(ncols int, orientation string, step int) (render.PageSize, bool
 }
 
 func isDayCol(c workforce.Column) bool {
-	return c.Repeat == "days" || attDayRe.MatchString(c.Binding)
+	return c.Repeat == "days" || attDayRe.MatchString(c.Binding) || attTimeRe.MatchString(c.Binding)
 }
 
 // planLayout computes column widths, wrapped text, row heights and the
@@ -329,7 +329,11 @@ func planWith(m *docModel, ms measurer, pc pageClass, status string) (*layoutPla
 			if v == "" {
 				continue
 			}
-			if isNumeric(v) || !strings.ContainsAny(v, " /-") {
+			if h, mm, ok := strings.Cut(v, ":"); ok && attTimeRe.MatchString(c.Binding) {
+				// a time of day in a per-day column may print as "08:" over "00"
+				// (31 in/out pairs do not fit one line each on A3)
+				mw = math.Max(mw, math.Max(ms.width(h+":", pc.Body, false), ms.width(mm, pc.Body, false))+2*pad)
+			} else if isNumeric(v) || !strings.ContainsAny(v, " /-") {
 				lim := 1e9
 				if !isNumeric(v) {
 					lim = wordCap // long unbreakable text may still break by character

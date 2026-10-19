@@ -678,6 +678,32 @@ def cmd_build():
 
 REGIME_LABEL = {"pre_code": "Old law", "labour_code": "Labour Code"}
 
+# Whole entries whose unbound columns are structural (not missing canonical
+# fields): the reason is printed in the coverage report's "Needs review".
+ENTRY_REVIEW = [
+    (re.compile(r"^karma-lc-odisha-code-wages-ix-"),
+     "Odisha CoW Form IX: the heading rows hold the schedule of occupations (pack extraction error), not the "
+     "register's column headings; nothing to bind until the format is re-drawn from the official PDF"),
+]
+TITLE_REVIEW = [
+    (re.compile(r"register of (proceedings|gratuity|cess|beneficiaries|agreements)", re.I),
+     "register kept by an authority or about claims, cess, beneficiaries or agreements (Code on Social Security): "
+     "its rows are not the employer's employees and its facts are not payroll facts"),
+    (re.compile(r"trade union|negotiating|standing order|recognition|certification|registrar", re.I),
+     "Industrial Relations Code registers of trade unions, negotiating unions/councils and standing orders: rows are "
+     "unions or establishments, not employees; these facts are not in the canonical model"),
+]
+
+
+def entry_review(e):
+    for rx, why in ENTRY_REVIEW:
+        if rx.search(e["id"]):
+            return why
+    for rx, why in TITLE_REVIEW:
+        if rx.search(e["title"]) or rx.search(" ".join(e.get("title_lines", []))):
+            return why
+    return ""
+
 
 def pct(a, b):
     return "%.1f%%" % (100.0 * a / b) if b else "n/a"
@@ -732,25 +758,93 @@ def write_coverage(entries, index_rows, review_count, rules, manifest):
     L.append("")
     L.append("Unknown headings are left unbound (rendered blank and reported as missing facts), never guessed.")
     L.append("")
-    L.append("| Regime | Act code | Entries | Columns | Bound | Bound % | of which blank_by_design |")
-    L.append("|---|---|---:|---:|---:|---:|---:|")
-    agg = collections.defaultdict(lambda: [0, 0, 0, 0])
+    L.append("Structural = unbound columns that are not missing canonical facts: placeholder or garbled headings printed "
+             "by the pack sheet, and registers whose rows are not employees (see Needs review). The last column is the "
+             "bound share of the remaining columns.")
+    L.append("")
+    L.append("| Regime | Act code | Entries | Columns | Bound | Bound % | of which blank_by_design | Unbound structural | Bound % excl. structural |")
+    L.append("|---|---|---:|---:|---:|---:|---:|---:|---:|")
+    bdoc = json.load(open(bc.BINDINGS, encoding="utf-8"))
+    placeholder = next(re.compile(r["match"], re.I) for r in bdoc["needs_review"] if "placeholder headings" in r["reason"])
+    agg = collections.defaultdict(lambda: [0, 0, 0, 0, 0])
     for e in entries:
         a = agg[(e["regime"], e["act_code"])]
         a[0] += 1
+        whole = bool(entry_review(e))
         for c in e["columns"]:
             a[1] += 1
             if c["binding"]:
                 a[2] += 1
             if c["binding"] == "blank_by_design":
                 a[3] += 1
-    tot = [0, 0, 0, 0]
+            if not c["binding"] and (whole or placeholder.search(bc.norm_label(c["label"]))):
+                a[4] += 1
+    tot = [0, 0, 0, 0, 0]
     for k in sorted(agg):
         a = agg[k]
         tot = [x + y for x, y in zip(tot, a)]
-        L.append("| %s | %s | %d | %d | %d | %s | %d |" % (REGIME_LABEL[k[0]], k[1], a[0], a[1], a[2], pct(a[2], a[1]), a[3]))
-    L.append("| **All** | | %d | %d | %d | %s | %d |" % (tot[0], tot[1], tot[2], pct(tot[2], tot[1]), tot[3]))
+        L.append("| %s | %s | %d | %d | %d | %s | %d | %d | %s |" % (REGIME_LABEL[k[0]], k[1], a[0], a[1], a[2], pct(a[2], a[1]),
+                                                                  a[3], a[4], pct(a[2], a[1] - a[4])))
+    L.append("| **All** | | %d | %d | %d | %s | %d | %d | %s |" % (tot[0], tot[1], tot[2], pct(tot[2], tot[1]), tot[3], tot[4],
+                                                                   pct(tot[2], tot[1] - tot[4])))
     L.append("")
+    L.append("### Blank by design")
+    L.append("")
+    L.append("Columns filled by hand on the printed register: rendered blank and not reported as missing facts.")
+    L.append("")
+    L.append("| columns | label | reason |")
+    L.append("|---:|---|---|")
+    reasons = [(re.compile(r["match"], re.I), r.get("note", "").split("blank by design: ")[-1])
+               for r in bdoc["column_rules"] if r["binding"] == "blank_by_design"]
+    bbd = collections.Counter(bc.norm_label(c["label"]) for e in entries for c in e["columns"] if c["binding"] == "blank_by_design")
+    for k, v in sorted(bbd.items(), key=lambda kv: (-kv[1], kv[0])):
+        why = next((w for rx, w in reasons if rx.search(k)), "")
+        L.append("| %d | %s | %s |" % (v, k.replace("|", "/"), why))
+    L.append("")
+    L.append("### Needs review (left unbound on purpose)")
+    L.append("")
+    L.append("Whole entries:")
+    L.append("")
+    L.append("| entry | unbound columns | reason |")
+    L.append("|---|---:|---|")
+    for e in entries:
+        why = entry_review(e)
+        if why:
+            n = sum(1 for c in e["columns"] if not c["binding"])
+            if n:
+                L.append("| `%s` | %d | %s |" % (e["id"], n, why))
+    L.append("")
+    L.append("Labels (other entries; first matching `needs_review` group of bindings.json):")
+    L.append("")
+    L.append("| unbound columns | reason | labels |")
+    L.append("|---:|---|---|")
+    ubl = collections.Counter()
+    for e in entries:
+        if entry_review(e):
+            continue
+        for c in e["columns"]:
+            if not c["binding"]:
+                ubl[bc.norm_label(c["label"]) or "(empty)"] += 1
+    groups = [(re.compile(r["match"], re.I), r["reason"], collections.Counter()) for r in bdoc.get("needs_review", [])]
+    other = collections.Counter()
+    for k, v in ubl.items():
+        for rx, _, cnt in groups:
+            if rx.search(k):
+                cnt[k] += v
+                break
+        else:
+            other[k] += v
+    for _, why, cnt in groups:
+        if cnt:
+            labels = ", ".join("`%s`" % k.replace("|", "/").replace("`", "'") for k, _ in cnt.most_common(8))
+            more = " (+%d more)" % (len(cnt) - 8) if len(cnt) > 8 else ""
+            L.append("| %d | %s | %s%s |" % (sum(cnt.values()), why, labels, more))
+    L.append("")
+    if other:
+        L.append("Not yet classified (no canonical field yet; mostly Occupational Safety and Health Code registers): %d columns. "
+                 "Most frequent: %s." % (sum(other.values()), ", ".join(
+                     "`%s` x%d" % (k.replace("|", "/").replace("`", "'"), v) for k, v in other.most_common(25))))
+        L.append("")
     L.append("## State Labour Code rules status (from the pack's file names and sheets)")
     L.append("")
     L.append("Used by the compliance engine (`code_rules.final`, provenance owner_supplied_unverified; decision D-015).")

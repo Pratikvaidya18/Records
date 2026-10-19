@@ -68,6 +68,11 @@ func TestKarmaPackDemoRenders(t *testing.T) {
 		{"karma-lc-bihar-code-wages-iv-employee-register", relabel(pune, "Patna plant", "Bihar", "Patna", []string{"factory"}), "2026-08"},
 		{"karma-ol-central-bonus-c-form-c-register-of-details-of-bonus", loc("Bengaluru HQ office"), "2025-10"},
 		{"karma-ol-central-ismw-a-eoc-form-a-register-of-migrant-workmen", loc("Chennai contractor site"), "2025-10"},
+		{"karma-ol-central-ismw-xii-form-xii-journey-allowance-register", loc("Chennai contractor site"), "2025-10"},
+		{"karma-lc-central-code-wages-ix-attendance-register-cum-muster-roll", loc("Pune plant"), "2026-08"},
+		{"karma-lc-bihar-code-ss-xxi-register-of-women-employees", relabel(pune, "Patna plant", "Bihar", "Patna", []string{"factory"}), "2026-08"},
+		{"karma-lc-central-code-ir-iii-register-for-certifide-standing-orders", loc("Pune plant"), "2026-08"},
+		{"karma-ol-central-eoc-c-format-of-register-of-loan-recoveries", loc("Pune plant"), "2025-12"},
 		{"karma-ol-andaman-and-nicobar-islands-bocw-eoc-b-d-formii-eoc-bd-muster-roll-wages", relabel(pune, "Port Blair building site", "Andaman and Nicobar Islands", "Port Blair", []string{"bocw_site"}), "2025-10"},
 		{"karma-ol-central-eoc-b-format-for-wage-register", loc("Pune plant"), "2025-10"},
 	}
@@ -80,12 +85,17 @@ func TestKarmaPackDemoRenders(t *testing.T) {
 		if !ok {
 			t.Fatalf("no entry %s", c.id)
 		}
-		var months []workforce.MonthRecord
+		var months, history []workforce.MonthRecord
 		codes := map[string]bool{}
 		for _, m := range ds.Months {
 			if m.LocationID == c.loc.ID && m.Period == c.period { // relabelled sites keep the Pune plant's ID
 				months = append(months, m)
 				codes[m.EmployeeCode] = true
+			}
+		}
+		for _, m := range ds.Months {
+			if m.LocationID == c.loc.ID && m.Period != c.period && codes[m.EmployeeCode] {
+				history = append(history, m)
 			}
 		}
 		var emps []workforce.Employee
@@ -99,7 +109,7 @@ func TestKarmaPackDemoRenders(t *testing.T) {
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 		res, err := rend.Render(ctx, workforce.RenderRequest{Entry: entry, Org: workforce.Org{Name: "Karma Demo Manufacturing Pvt Ltd (synthetic)"},
-			Location: c.loc, Period: c.period, Employees: emps, Months: months, Watermark: true,
+			Location: c.loc, Period: c.period, Employees: emps, Months: months, History: history, Watermark: true,
 			Status: bundleStatusText, PreparedAt: time.Date(2026, 10, 19, 9, 0, 0, 0, time.UTC)})
 		cancel()
 		if err != nil {
@@ -111,9 +121,18 @@ func TestKarmaPackDemoRenders(t *testing.T) {
 		os.WriteFile(filepath.Join(out, c.id+".pdf"), res.PDF, 0o644)
 		os.WriteFile(filepath.Join(out, c.id+".xlsx"), res.XLSX, 0o644)
 		summary = append(summary, map[string]any{"id": c.id, "location": c.loc.Name, "state": c.loc.State, "period": c.period,
-			"rows": len(months), "pages": res.Pages, "missing": len(res.Missing), "xlsx_mode": res.Manifest["xlsx_mode"],
+			"rows": len(months), "pages": res.Pages, "missing": len(res.Missing), "missing_by_reason": missingByReason(res.Missing),
+			"xlsx_mode":  res.Manifest["xlsx_mode"],
 			"xlsx_notes": res.Manifest["xlsx_notes"], "source_status": entry.SourceStatus})
 	}
 	b, _ := json.MarshalIndent(summary, "", " ")
 	os.WriteFile(filepath.Join(out, "summary.json"), b, 0o644)
+}
+
+func missingByReason(ms []workforce.MissingFact) map[string]int {
+	out := map[string]int{}
+	for _, m := range ms {
+		out[m.Reason]++
+	}
+	return out
 }

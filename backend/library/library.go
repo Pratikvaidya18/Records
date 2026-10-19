@@ -231,19 +231,29 @@ func ValidateEntry(e workforce.FormatEntry) error {
 
 var (
 	empFields = set("code", "name", "father_or_spouse", "gender", "dob", "doj", "dol", "designation", "department", "skill_category", "nature", "engaged_via", "uan", "pf_no", "esi_no", "address",
-		"nature_of_work", "permanent_address", "identification_marks", "blood_group", "aadhaar_masked", "bank_account_masked", "bank_name", "bank_ifsc", "termination_reason")
+		"nature_of_work", "permanent_address", "identification_marks", "blood_group", "aadhaar_masked", "bank_account_masked", "bank_name", "bank_ifsc", "termination_reason",
+		"surname", "place_of_birth", "nationality", "education_level", "mobile", "pan", "nominee", "family_details", "pension_scheme",
+		"service_book_no", "posting_details", "pay_scale", "promotion_details",
+		"home_state", "home_district", "recruitment_date", "displacement_date", "displacement_allowance", "displacement_paid_date",
+		"journey_from", "journey_to", "journey_mode", "journey_outward_fare", "journey_return_fare", "journey_allowance", "journey_paid_date")
 	monthFields = set("period", "rate_of_wages", "rate_basis", "days_payable", "days_worked", "weekly_offs", "holidays", "ot_hours", "gross", "total_deductions", "net_paid", "payment_date", "payment_mode", "remarks",
-		"units_worked", "normal_hours", "ot_rate", "ot_dates", "ot_extent", "ot_payment_date", "leave_opening", "leave_earned", "leave_closing")
+		"units_worked", "normal_hours", "ot_rate", "ot_dates", "ot_extent", "ot_payment_date", "leave_opening", "leave_earned", "leave_closing",
+		"wage_period_kind", "payment_ref", "shift", "tour_details")
 	earnKeys   = set(workforce.EarningKeys...)
 	deductKeys = set(workforce.DeductionKeys...)
 	leaveKeys  = set("EL", "CL", "SL", "ML", "other")
 	locFields  = set("name", "address", "state", "city", "zone", "pin", "principal_employer", "contractor", "nature_of_work", "headcount", "manager_name")
 	calcKeys   = set("serial", "period", "total_earnings", "total_deductions", "basic_da",
-		"age", "age_sex", "name_address", "period_from", "period_to", "period_wages", "ot_hours_wages", "count_men", "count_women")
-	eventKinds  = set("fines", "damages", "advances")
+		"age", "age_sex", "name_address", "period_from", "period_to", "period_wages", "ot_hours_wages", "count_men", "count_women",
+		"period_from_to", "allowances", "home_state_district", "displacement_paid", "journey_paid",
+		"year_days_worked", "year_salary_wage", "cal_year_days_worked")
+	eventKinds  = set("fines", "damages", "advances", "recoveries")
 	eventFields = set("date", "amount", "particulars", "installment", "showed_cause", "heard_by", "first_recovery", "last_recovery", "repaid", "realised_on",
-		"date_amount", "particulars_date")
-	accFields = set("notice_date", "notice_time", "date", "time", "place", "cause", "nature", "activity", "shift", "notice_by", "witnesses",
+		"date_amount", "particulars_date", "type")
+	rateKeys     = set("basic", "da", "allowances")
+	leaveAccount = set("opening", "earned", "closing")
+	bonusFields  = set("accounting_year", "eligible", "percentage", "amount", "puja_interim_paid", "net_payable", "payment_date", "remarks")
+	accFields    = set("notice_date", "notice_time", "date", "time", "place", "cause", "nature", "activity", "shift", "notice_by", "witnesses",
 		"report_date", "return_date", "days_absent", "shift_dept_occupation")
 	matFields = set("laid_off", "days_employed", "notice_date", "discharge_date", "proof_pregnancy_date", "child_birth_date", "proof_delivery_date",
 		"proof_illness_date", "advance_date", "advance_amount", "subsequent_date", "subsequent_amount", "bonus_date", "bonus_amount",
@@ -272,12 +282,14 @@ func ValidBinding(b string) bool {
 	if b == "" || b == BlankByDesign {
 		return true
 	}
-	if rest, ok := strings.CutPrefix(b, "att.day:"); ok {
-		if rest == "" || rest[0] == '0' {
-			return false
+	for _, p := range []string{"att.day:", "att.in:", "att.out:"} {
+		if rest, ok := strings.CutPrefix(b, p); ok {
+			if rest == "" || rest[0] == '0' {
+				return false
+			}
+			n, err := strconv.Atoi(rest)
+			return err == nil && n >= 1 && n <= 31
 		}
-		n, err := strconv.Atoi(rest)
-		return err == nil && n >= 1 && n <= 31
 	}
 	parts := strings.Split(b, ".")
 	switch parts[0] {
@@ -290,7 +302,11 @@ func ValidBinding(b string) bool {
 	case "deduct":
 		return len(parts) == 2 && deductKeys[parts[1]]
 	case "leave":
-		return len(parts) == 2 && leaveKeys[parts[1]]
+		return (len(parts) == 2 && leaveKeys[parts[1]]) || (len(parts) == 3 && leaveKeys[parts[1]] && leaveAccount[parts[2]])
+	case "rate":
+		return len(parts) == 2 && rateKeys[parts[1]]
+	case "bonus":
+		return len(parts) == 2 && bonusFields[parts[1]]
 	case "loc":
 		if len(parts) == 2 {
 			return locFields[parts[1]]

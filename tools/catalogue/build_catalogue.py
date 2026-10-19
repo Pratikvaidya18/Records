@@ -49,23 +49,35 @@ REGIME_NOTE = ("regime pre_code is an assumption: owner-supplied format, taken t
 EMP_FIELDS = {"code", "name", "father_or_spouse", "gender", "dob", "doj", "dol", "designation",
               "department", "skill_category", "nature", "engaged_via", "uan", "pf_no", "esi_no", "address",
               "nature_of_work", "permanent_address", "identification_marks", "blood_group", "aadhaar_masked",
-              "bank_account_masked", "bank_name", "bank_ifsc", "termination_reason"}
+              "bank_account_masked", "bank_name", "bank_ifsc", "termination_reason",
+              "surname", "place_of_birth", "nationality", "education_level", "mobile", "pan", "nominee", "family_details",
+              "pension_scheme", "service_book_no", "posting_details", "pay_scale", "promotion_details",
+              "home_state", "home_district", "recruitment_date", "displacement_date", "displacement_allowance",
+              "displacement_paid_date", "journey_from", "journey_to", "journey_mode", "journey_outward_fare",
+              "journey_return_fare", "journey_allowance", "journey_paid_date"}
 MONTH_FIELDS = {"period", "rate_of_wages", "rate_basis", "days_payable", "days_worked", "weekly_offs",
                 "holidays", "ot_hours", "gross", "total_deductions", "net_paid", "payment_date",
                 "payment_mode", "remarks", "units_worked", "normal_hours", "ot_rate", "ot_dates", "ot_extent",
-                "ot_payment_date", "leave_opening", "leave_earned", "leave_closing"}
+                "ot_payment_date", "leave_opening", "leave_earned", "leave_closing",
+                "wage_period_kind", "payment_ref", "shift", "tour_details"}
 EARN_KEYS = {"basic", "da", "hra", "conveyance", "special", "other_allowance", "ot_wages", "bonus",
              "arrears", "incentive", "leave_encashment", "washing_allowance", "medical_allowance",
-             "maternity_benefit", "subsistence_allowance", "service_weightage", "concessional_supply"}
-DEDUCT_KEYS = {"pf", "esi", "pt", "lwf", "tds", "advance", "fines", "damage", "canteen", "other"}
+             "maternity_benefit", "subsistence_allowance", "service_weightage", "concessional_supply", "leave_wages"}
+DEDUCT_KEYS = {"pf", "esi", "pt", "lwf", "tds", "advance", "fines", "damage", "canteen", "other", "society", "insurance"}
 LEAVE_KEYS = {"EL", "CL", "SL", "ML", "other"}
 LOC_FIELDS = {"name", "address", "state", "city", "zone", "pin", "principal_employer", "contractor",
               "nature_of_work", "headcount", "manager_name"}
 CALC_KEYS = {"serial", "period", "total_earnings", "total_deductions", "basic_da", "age", "age_sex", "name_address",
-             "period_from", "period_to", "period_wages", "ot_hours_wages", "count_men", "count_women"}
-EVENT_KINDS = {"fines", "damages", "advances"}
+             "period_from", "period_to", "period_wages", "ot_hours_wages", "count_men", "count_women",
+             "period_from_to", "allowances", "home_state_district", "displacement_paid", "journey_paid",
+             "year_days_worked", "year_salary_wage", "cal_year_days_worked"}
+EVENT_KINDS = {"fines", "damages", "advances", "recoveries"}
 EVENT_FIELDS = {"date", "amount", "particulars", "installment", "showed_cause", "heard_by", "first_recovery",
-                "last_recovery", "repaid", "realised_on", "date_amount", "particulars_date"}
+                "last_recovery", "repaid", "realised_on", "date_amount", "particulars_date", "type"}
+RATE_KEYS = {"basic", "da", "allowances"}
+LEAVE_ACCOUNT = {"opening", "earned", "closing"}
+BONUS_FIELDS = {"accounting_year", "eligible", "percentage", "amount", "puja_interim_paid", "net_payable",
+                "payment_date", "remarks"}
 ACC_FIELDS = {"notice_date", "notice_time", "date", "time", "place", "cause", "nature", "activity", "shift",
               "notice_by", "witnesses", "report_date", "return_date", "days_absent", "shift_dept_occupation"}
 MAT_FIELDS = {"laid_off", "days_employed", "notice_date", "discharge_date", "proof_pregnancy_date",
@@ -81,7 +93,7 @@ def valid_binding(b):
     """Mirror of backend/library ValidBinding (binding key grammar of workforce/types.go)."""
     if b == "" or b == BLANK_BY_DESIGN:
         return True
-    m = re.fullmatch(r"att\.day:([1-9]|[12][0-9]|3[01])", b)
+    m = re.fullmatch(r"att\.(day|in|out):([1-9]|[12][0-9]|3[01])", b)
     if m:
         return True
     parts = b.split(".")
@@ -96,6 +108,12 @@ def valid_binding(b):
         return parts[1] in DEDUCT_KEYS
     if head == "leave" and len(parts) == 2:
         return parts[1] in LEAVE_KEYS
+    if head == "leave" and len(parts) == 3:
+        return parts[1] in LEAVE_KEYS and parts[2] in LEAVE_ACCOUNT
+    if head == "rate" and len(parts) == 2:
+        return parts[1] in RATE_KEYS
+    if head == "bonus" and len(parts) == 2:
+        return parts[1] in BONUS_FIELDS
     if head == "loc":
         if len(parts) == 2:
             return parts[1] in LOC_FIELDS
@@ -564,7 +582,8 @@ class Binder:
         self.hdr_rules = []
         for key, target in (("column_rules", self.col_rules), ("header_rules", self.hdr_rules)):
             for i, r in enumerate(d[key]):
-                if not valid_binding(r["binding"]):
+                # A binding may carry "{1}": the first group of 'match' (e.g. "att.in:{1}" for "5 In").
+                if not valid_binding(r["binding"].replace("{1}", "1")):
                     raise SystemExit("bindings.json %s[%d]: invalid binding %r" % (key, i, r["binding"]))
                 target.append({
                     "match": re.compile(r["match"], re.I),
@@ -584,7 +603,8 @@ class Binder:
         ng = norm_label(group)
         np_, nn = norm_label(prev), norm_label(nxt)
         for r in rules:
-            if not r["match"].search(nl):
+            mt = r["match"].search(nl)
+            if not mt:
                 continue
             if r["group"] is not None and not r["group"].search(ng):
                 continue
@@ -600,7 +620,12 @@ class Binder:
                 continue
             if r.get("next") is not None and not r["next"].search(nn):
                 continue
-            return r["binding"], r["confidence"]
+            b = r["binding"]
+            if "{1}" in b:
+                b = b.replace("{1}", mt.group(1))
+                if not valid_binding(b):
+                    continue
+            return b, r["confidence"]
         return "", 0.0
 
     def column(self, label, group, ctx, domain, prev="", nxt=""):

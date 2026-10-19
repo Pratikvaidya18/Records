@@ -183,12 +183,19 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 	if err != nil {
 		return nil, fmt.Errorf("dataset no longer exists")
 	}
-	var months []workforce.MonthRecord
+	var months, history []workforce.MonthRecord
 	codes := map[string]bool{}
 	for _, m := range ds.Months {
 		if m.LocationID == loc.ID && m.Period == it.Period {
 			months = append(months, m)
 			codes[m.EmployeeCode] = true
+		}
+	}
+	// Other periods of the same employees at this location, for the
+	// accounting-year totals of annual registers (bonus).
+	for _, m := range ds.Months {
+		if m.LocationID == loc.ID && m.Period != it.Period && codes[m.EmployeeCode] {
+			history = append(history, m)
 		}
 	}
 	var emps []workforce.Employee
@@ -200,7 +207,7 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	return safeRender(ctx, s.rend, workforce.RenderRequest{
-		Entry: entry, Org: org, Location: loc, Period: it.Period, Employees: emps, Months: months,
+		Entry: entry, Org: org, Location: loc, Period: it.Period, Employees: emps, Months: months, History: history,
 		Watermark: true, Status: bundleStatusText, PreparedAt: s.now(),
 	})
 }
