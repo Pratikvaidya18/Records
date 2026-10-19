@@ -1,7 +1,7 @@
 # Delivery tracker
 
 Single source of truth for what is done, in progress and left. Updated at every pushed snapshot.
-Last update: 19 October 2026, 19:25 UTC. Branch `records/baseline-and-pilot` (`main` is brought level at each release).
+Last update: 19 October 2026, 19:50 UTC. Branch `records/baseline-and-pilot` (`main` is brought level at each release).
 
 Legend: **Done** = built, own tests pass, screens on GitHub. **In progress** = a workstream is on it now.
 **Next** = queued. **Owner** = needs a decision or action from Pratik / Karma.
@@ -38,6 +38,9 @@ Legend: **Done** = built, own tests pass, screens on GitHub. **In progress** = a
 | F | Minimum wages for New Delhi and Andaman & Nicobar were not matched (spelling) | Done (fix pushed) |
 | P | Applicability by layer: company defaults (establishment types, industry incl. central-sphere industries, appropriate government, headcount) with location overrides; appropriate government decided per Act; company-level common registers + state-wise location registers + per-contractor; central-sphere companies get Central rules for sphere Acts and state S&E / PT / LWF / Factories | In progress |
 | F | Wage validation coverage table (MW, OT, deduction limits, payment dates, equal pay, bonus, PF / ESI base, PT / LWF); Code on Wages 50% finding → "Restructure on wages.complymgmt.ai in 3 steps" (download anonymised workbook, restructure there, upload result back and re-validate) | In progress |
+| X | BRD / PRD traceability: every R01–R18 clause, the 7 journeys and acceptance criteria checked against code and tests, with status and owner | In progress |
+| V | Legal data freshness: every rate, slab, ceiling, due date and Labour Code notification checked for newer notifications (owner's 2026 notifications and gazettes plus public sources); "as of / last verified" shown; stale warnings | In progress |
+| L | Live-data regression on the transferred client files (approved, D-019): intake, mapping hit rate, conversion, validation by tier, bundles, returns; anonymised results only; copies deleted after | In progress |
 | Q | Quick bundles (one-click presets), saved presets, monthly schedule, inline output viewer, faster generation, PT / LWF presets (PG-18) | In progress |
 
 ## 3. Release (after sections 1 and 2)
