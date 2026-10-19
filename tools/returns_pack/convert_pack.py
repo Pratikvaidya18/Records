@@ -76,7 +76,9 @@ SCHEDULES = {
     'GJ-OSH-AR': [sched('annual: 1 February (r.37, rule text preferred)', ['12'], 2, 1, conflict=True),
                   sched('annual: 28th/29th February (Form 23 instruction)', ['12'], 2, -1, conflict=True)],
     'LWF-HARYAN': [sched('monthly: 15th of following month (lead)', M, 1, 15)],
-    'HR-GGN-POSH-AR': [sched('CY2025 report by 28-02-2026 (Gurugram district notice)', ['12'], 2, 28, years=[2025])],
+    # The district notice dated 2026 sets the CY2025 report date, so its
+    # applicability window is read against the due date, not the period.
+    'HR-GGN-POSH-AR': [sched('CY2025 report by 28-02-2026 (Gurugram district notice)', ['12'], 2, 28, years=[2025], window='due_date')],
     'KA-LWF-RET': [sched('annual (calendar year): on or before 15 January (lead)', ['12'], 1, 15)],
     'KA-PT-RET': [sched('Form 5-A monthly: 20th of following month (lead)', M, 1, 20),
                   sched('Form 5 annual: within 60 days of year end (30 May)', ['03'], 2, 30)],

@@ -100,3 +100,45 @@ It has 28 employees across the locations and several periods: 2025-10 (pre-code)
 - An employee whose allowances exceed 50% of remuneration.
 
 All names and numbers are invented and clearly labelled synthetic.
+
+## Returns calendar and generated return files
+
+> Prepared from your data for upload; Records does not file returns. Verify on the portal before submission.
+
+Package `returnsout` (contract types `ReturnOutputRequest/Result/File`, `ReturnFieldRule`, `ReturnMemberLine` and the `ReturnGenerator` interface in `backend/workforce/types.go`) turns one calendar item into its upload or statement files. Generating or downloading never changes the recorded filing status.
+
+| Method | Path | Capability | Body | Response |
+|---|---|---|---|---|
+| GET | /returns | `return.read` | query `from,to` (YYYY-MM, ≤ 36 months) | `{from,to,items:[ReturnDue],unsupported:[{location_id,location_name,state,obligation,reason}],note}` |
+| POST | /returns/{id}/status | `return.write` | `{status:"prepared"\|"filed"\|"acknowledged"\|"due",reference,note}` | the item |
+| POST | /returns/{id}/generate | `output.create` | `{dataset_id?, epf_ceiling?}` (empty body allowed). `dataset_id` defaults to the org's latest dataset. `epf_ceiling` ("15000.00" or "25000.00") picks one basis for a straddling wage month. | 200 generation (below). 404 unknown/out-of-scope item; 422 `format_not_supported` `{supported_obligations}`; 422 `no_dataset`; 400 `invalid_epf_ceiling`/`state_mismatch`; 429 `renderer_busy` (PT statements). |
+| GET | /returns/{id}/generation | `output.read` | — | the latest stored generation for the item (same shape), or 404 |
+| GET | /returns/{id}/files/{name} | `output.read` | — | the file (`Content-Disposition: attachment`, `X-Content-SHA256`, `X-Records-Note`). Charged like a bundle download: once per generation (same item, dataset and basis) against the trial allowance unless an entitlement is active; 402 `trial_limit_reached`; a read-only role can download only an already-charged file (403 otherwise). |
+
+`location_user` callers see, generate and download only their own locations' items (others are 404).
+
+`ReturnDue`: `{id,location_id,location_name,state,obligation,authority,act_code,period,due_date,status,computed_status,reference?,note?,updated_at?,provenance:{source,status,note},origin,period_basis?,corroborations?:[Provenance],conflict?,portal_only?,format_note?}`. `origin` is `sourced_rule` (researched rule), `owner_pack_rule` (owner's returns universe) or `owner_calendar` (owner's dated 2026 calendar; `period_basis:"due_month"`, so `period` is the due month). `conflict` is set on both items when sources disagree; `format_note:"portal only, no printable format"` marks portal-only returns. Only `sourced_rule` items for EPF, ESI, Karnataka/Maharashtra PT and LWF have a generated file; the frontend should show "Generate file" only for those (`format_not_supported` otherwise).
+
+Generation response:
+
+```json
+{
+  "return": {"…": "ReturnDue"},
+  "generation_id": "rgn_…", "rule_key": "pf_ecr", "dataset_id": "ds_…", "dataset_name": "…", "epf_ceiling": "", "created_at": "…",
+  "format": "epf_ecr_2_0 | esic_mc_upload | pt_statement_karnataka | pt_statement_maharashtra | lwf_statement_maharashtra | lwf_statement_karnataka",
+  "format_title": "…", "format_version": "returnsout-1.0",
+  "status": "ready | ready_with_warnings | blocked",
+  "files": [{"name": "ECR_2026-08_Pune-plant.txt", "content_type": "text/plain; charset=utf-8", "size": 796, "sha256": "…",
+             "kind": "upload | statement | statement_xlsx", "variant": "" , "lines": 9, "description": "…",
+             "download_url": "/api/v2/returns/{id}/files/ECR_2026-08_Pune-plant.txt"}],
+  "lines": [{"employee": "KD024", "name": "…", "variant": "", "included": false, "values": {}, "blocked": ["no UAN"], "notes": []}],
+  "findings": [{"id","tier":"output","check":"RET_ECR_MEMBER_WITHHELD","severity","blocking","employee","location_id","period","field","observed","expected","message","rule":{"source","status","note"}}],
+  "field_rules": [{"field": "epf_wages", "rule": "…", "provenance": {"source", "status", "note"}}],
+  "parameters": [{"key","value","effective_from","provenance"}],
+  "totals": {"members": "9", "epf_contri_remitted": "…"},
+  "note": "Prepared from your data for upload; Records does not file returns. Verify on the portal before submission.",
+  "filing_status_unchanged": "…"
+}
+```
+
+Files per format: EPF — `ECR_<period>_<location>.txt` (ECR 2.0 `#~#` text) plus the owner's template filled (`ECR_….xlsx` K-EPF-ECR1952 up to wage month 2026-06, `FormVII_….xlsx` C-EPF-VII from 2026-07); a straddling month (2026-09) gives one pair per ceiling basis (`variant: "ceiling 15000.00"`, names end `_ceiling15000`). ESI — `ESIC_MC_….xlsx` (portal columns, text cells) and `ESIC_MC_statement_….xlsx` (owner template K-ESI-MC). PT — statutory-style statement `PT_<State>_….pdf/.xlsx` and the owner's slab-wise `…_slabwise.xlsx` (K-PT-STMT). LWF — `LWF_Maharashtra_….xlsx` (K-LWF-STMT); Karnataka is blocked (no sourced amounts). A member with a missing fact is withheld from the file with a finding; no missing value is written as 0. Field rules, sources and provenance: `backend/returnsout/README.md`. Owner calendar encoding: `backend/compliance/README.md` ("Owner returns pack").
