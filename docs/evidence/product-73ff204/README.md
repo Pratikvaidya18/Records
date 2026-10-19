@@ -30,3 +30,4 @@ Other results on the same commit and fresh data (`*.txt` here):
 Not shown because not built (they render "Unavailable" in the app): approvals, facts and
 classification, advisory, secure delivery, consultant/contractor portfolios, Karma service
 queue, register builder and governance, administration consoles (GAPS PG-12).
+Superseded by ../product-e21f62c (video removed from the tree; still in git history at 64d9269).
