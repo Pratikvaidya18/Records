@@ -182,7 +182,7 @@ Unknown headings are left unbound (rendered blank and reported as missing facts)
 | Labour Code | code_ir | 20 | 189 | 10 | 5.3% | 0 |
 | Labour Code | code_oshwc | 98 | 1565 | 290 | 18.5% | 5 |
 | Labour Code | code_ss | 49 | 964 | 171 | 17.7% | 1 |
-| Labour Code | code_wages | 41 | 1011 | 389 | 38.5% | 11 |
+| Labour Code | code_wages | 41 | 1011 | 381 | 37.7% | 11 |
 | Old law | apprentices | 1 | 20 | 4 | 20.0% | 0 |
 | Old law | bocw | 14 | 275 | 199 | 72.4% | 0 |
 | Old law | bonus | 2 | 24 | 11 | 45.8% | 0 |
@@ -198,9 +198,9 @@ Unknown headings are left unbound (rendered blank and reported as missing facts)
 | Old law | iesoa | 1 | 15 | 1 | 6.7% | 0 |
 | Old law | ismw | 4 | 46 | 20 | 43.5% | 0 |
 | Old law | mb | 2 | 42 | 34 | 81.0% | 2 |
-| Old law | mw | 3 | 71 | 63 | 88.7% | 0 |
+| Old law | mw | 3 | 71 | 61 | 85.9% | 0 |
 | Old law | pf | 1 | 22 | 13 | 59.1% | 0 |
-| **All** | | 269 | 4879 | 1564 | 32.1% | 20 |
+| **All** | | 269 | 4879 | 1554 | 31.9% | 20 |
 
 ## State Labour Code rules status (from the pack's file names and sheets)
 
