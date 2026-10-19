@@ -19,12 +19,20 @@ import (
 // ErrVersionConflict: an update named a version that is no longer current.
 var ErrVersionConflict = errors.New("platform: version conflict")
 
+// ErrDuplicateCode: another entity (or location) of the org has this code.
+var ErrDuplicateCode = errors.New("platform: duplicate code")
+
 // Entity is one legal entity inside a tenant org.
 type Entity struct {
 	ID             string            `json:"id"`
 	OrgID          string            `json:"org_id"`
 	Kind           string            `json:"kind"` // company | client | employer
-	Name           string            `json:"name"`
+	Name           string            `json:"name"` // legal name
+	Code           string            `json:"code,omitempty"`        // company code, unique in the tenant (CL-COMP-02)
+	CommonName     string            `json:"common_name,omitempty"` // short / common name
+	GSTIN          string            `json:"gstin,omitempty"`
+	SignatoryName  string            `json:"signatory_name,omitempty"`
+	SignatoryDesig string            `json:"signatory_designation,omitempty"`
 	LegalForm      string            `json:"legal_form,omitempty"`
 	PANMasked      string            `json:"pan_masked,omitempty"`
 	CIN            string            `json:"cin,omitempty"`
@@ -184,6 +192,8 @@ type orgRepository interface {
 
 	WorkContext(orgID, userID string) (WorkContext, error)
 	PutWorkContext(c WorkContext) error
+
+	onboardingRepository
 }
 
 type orgState struct {
@@ -193,7 +203,14 @@ type orgState struct {
 	Handoffs    map[string]Handoff        `json:"handoffs"`
 	Contracts   map[string]Contract       `json:"contracts"`
 	Assignments map[string]Assignment     `json:"assignments"`
-	Contexts    map[string]WorkContext    `json:"contexts"` // key user id
+	Contexts    map[string]WorkContext    `json:"contexts"` // key user id|org id
+	// onboarding (owner sitemap CL-COMP-03, CL-PROF, CL-POL, CL-LOC, CL-TEN)
+	Docs        map[string]EntityDoc       `json:"entity_docs"`       // key entity id|kind
+	LocProfiles map[string]LocationProfile `json:"location_profiles"` // key location id
+	Aliases     map[string]LocationAlias   `json:"location_aliases"`
+	Unresolved  map[string]UnresolvedCode  `json:"unresolved_codes"` // key org id|normalised code
+	Memberships map[string]Membership      `json:"memberships"`
+	Tenants     map[string]TenantSettings  `json:"tenant_settings"` // key org id
 }
 
 func (o *orgState) init() {
@@ -217,6 +234,24 @@ func (o *orgState) init() {
 	}
 	if o.Contexts == nil {
 		o.Contexts = map[string]WorkContext{}
+	}
+	if o.Docs == nil {
+		o.Docs = map[string]EntityDoc{}
+	}
+	if o.LocProfiles == nil {
+		o.LocProfiles = map[string]LocationProfile{}
+	}
+	if o.Aliases == nil {
+		o.Aliases = map[string]LocationAlias{}
+	}
+	if o.Unresolved == nil {
+		o.Unresolved = map[string]UnresolvedCode{}
+	}
+	if o.Memberships == nil {
+		o.Memberships = map[string]Membership{}
+	}
+	if o.Tenants == nil {
+		o.Tenants = map[string]TenantSettings{}
 	}
 }
 
@@ -289,6 +324,9 @@ func (f *FileStore) PutEntity(e Entity, ch EntityChange, expectVersion int) erro
 		for _, x := range o.Entities {
 			if x.OrgID == e.OrgID && x.ID != e.ID && strings.EqualFold(x.Name, e.Name) {
 				return nil, ErrConflict
+			}
+			if x.OrgID == e.OrgID && x.ID != e.ID && e.Code != "" && strings.EqualFold(x.Code, e.Code) {
+				return nil, ErrDuplicateCode
 			}
 		}
 		u1 := restoreKey(o.Entities, e.ID)
@@ -607,7 +645,7 @@ func (f *FileStore) DeleteAssignment(orgID, contractID, id string) error {
 func (f *FileStore) WorkContext(orgID, userID string) (WorkContext, error) {
 	f.mu.RLock()
 	defer f.mu.RUnlock()
-	if c, ok := f.st.Org2.Contexts[userID]; ok && c.OrgID == orgID {
+	if c, ok := f.st.Org2.Contexts[userID+"|"+orgID]; ok && c.OrgID == orgID {
 		c.LocationIDs = append([]string{}, c.LocationIDs...)
 		return c, nil
 	}
@@ -616,12 +654,11 @@ func (f *FileStore) WorkContext(orgID, userID string) (WorkContext, error) {
 
 func (f *FileStore) PutWorkContext(c WorkContext) error {
 	return f.mutate(func(st *fileState) (func(), error) {
-		u, ok := st.Users[c.UserID]
-		if !ok || u.OrgID != c.OrgID {
+		if _, ok := st.Users[c.UserID]; !ok {
 			return nil, ErrNotFound
 		}
-		undo := restoreKey(st.Org2.Contexts, c.UserID)
-		st.Org2.Contexts[c.UserID] = c
+		undo := restoreKey(st.Org2.Contexts, c.UserID+"|"+c.OrgID)
+		st.Org2.Contexts[c.UserID+"|"+c.OrgID] = c
 		return undo, nil
 	})
 }

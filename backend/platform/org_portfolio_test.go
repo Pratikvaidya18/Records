@@ -21,7 +21,7 @@ func (c *client) registerKind(email, kind string) *client {
 	return c
 }
 
-func items(t *testing.T, r resp) []map[string]any {
+func orgTestItems(t *testing.T, r resp) []map[string]any {
 	t.Helper()
 	var out []map[string]any
 	for _, x := range r.json(t)["items"].([]any) {
@@ -30,7 +30,7 @@ func items(t *testing.T, r resp) []map[string]any {
 	return out
 }
 
-func mustStatus(t *testing.T, r resp, want int, what string) map[string]any {
+func orgMustStatus(t *testing.T, r resp, want int, what string) map[string]any {
 	t.Helper()
 	if r.Status != want {
 		t.Fatalf("%s: status %d (want %d): %s", what, r.Status, want, r.Body)
@@ -45,7 +45,7 @@ func TestEntitiesCRUDHistoryAndIsolation(t *testing.T) {
 	e := newEnv(t)
 	a := e.client().mustRegister("ent-a@example.com")
 	a.sample()
-	list := items(t, a.do("GET", "/entities", nil))
+	list := orgTestItems(t, a.do("GET", "/entities", nil))
 	if len(list) != 1 || list[0]["is_default"] != true || list[0]["kind"] != "company" {
 		t.Fatalf("default entity %v", list)
 	}
@@ -60,7 +60,7 @@ func TestEntitiesCRUDHistoryAndIsolation(t *testing.T) {
 		}
 	}
 	// create a group company; PAN is stored masked only
-	sub := mustStatus(t, a.do("POST", "/entities", map[string]any{"name": "Synthetic Subsidiary Pvt Ltd", "legal_form": "private_limited", "pan": "AAACS1234Q",
+	sub := orgMustStatus(t, a.do("POST", "/entities", map[string]any{"name": "Synthetic Subsidiary Pvt Ltd", "code": "SUB01", "legal_form": "private_limited", "pan": "AAACS1234Q",
 		"cin": "U17110TN2015PTC000009", "parent_entity_id": def, "registrations": map[string]string{"pf_code": "SYN-PF-9"}}), 201, "create entity")
 	id := sub["id"].(string)
 	if sub["pan_masked"] != "XXXXXX234Q" || strings.Contains(string(a.do("GET", "/entities/"+id, nil).Body), "AAACS1234Q") {
@@ -70,10 +70,10 @@ func TestEntitiesCRUDHistoryAndIsolation(t *testing.T) {
 	if r := a.do("POST", "/entities", map[string]any{"name": "", "pan": "bad"}); r.Status != 422 {
 		t.Fatalf("invalid entity %d", r.Status)
 	}
-	if r := a.do("POST", "/entities", map[string]any{"name": "synthetic subsidiary pvt ltd"}); r.Status != 409 {
+	if r := a.do("POST", "/entities", map[string]any{"name": "synthetic subsidiary pvt ltd", "code": "SUB02"}); r.Status != 409 {
 		t.Fatalf("duplicate entity %d", r.Status)
 	}
-	if r := a.do("POST", "/entities", map[string]any{"name": "X", "kind": "client"}); r.Status != 422 {
+	if r := a.do("POST", "/entities", map[string]any{"name": "X", "code": "X01", "kind": "client"}); r.Status != 422 {
 		t.Fatalf("client kind in a company org %d", r.Status)
 	}
 	// a cycle in the group structure is refused
@@ -81,16 +81,16 @@ func TestEntitiesCRUDHistoryAndIsolation(t *testing.T) {
 		t.Fatalf("cycle %d %s", r.Status, r.Body)
 	}
 	// update appends history; a stale version is a conflict
-	up := mustStatus(t, a.do("PUT", "/entities/"+id, map[string]any{"name": "Synthetic Subsidiary Pvt Ltd", "legal_form": "private_limited", "pan_masked": "XXXXXX234Q",
+	up := orgMustStatus(t, a.do("PUT", "/entities/"+id, map[string]any{"name": "Synthetic Subsidiary Pvt Ltd", "code": "SUB01", "legal_form": "private_limited", "pan_masked": "XXXXXX234Q",
 		"cin": "U17110TN2015PTC000009", "parent_entity_id": def, "registrations": map[string]string{"pf_code": "SYN-PF-10", "esi_code": "SYN-ESI-1"},
 		"version": 1, "effective_from": "2026-04-01", "note": "PF code re-issued"}), 200, "update entity")
 	if up["version"].(float64) != 2 {
 		t.Fatalf("version %v", up["version"])
 	}
-	if r := a.do("PUT", "/entities/"+id, map[string]any{"name": "Renamed", "version": 1}); r.Status != 409 || !strings.Contains(string(r.Body), "version_conflict") {
+	if r := a.do("PUT", "/entities/"+id, map[string]any{"name": "Renamed", "code": "SUB01", "version": 1}); r.Status != 409 || !strings.Contains(string(r.Body), "version_conflict") {
 		t.Fatalf("stale version %d %s", r.Status, r.Body)
 	}
-	hist := items(t, a.do("GET", "/entities/"+id+"/history", nil))
+	hist := orgTestItems(t, a.do("GET", "/entities/"+id+"/history", nil))
 	if len(hist) != 2 || hist[0]["action"] != "updated" || hist[0]["effective_from"] != "2026-04-01" || hist[1]["action"] != "created" {
 		t.Fatalf("history %v", hist)
 	}
@@ -109,7 +109,7 @@ func TestEntitiesCRUDHistoryAndIsolation(t *testing.T) {
 			t.Fatalf("cross-org access %d %s", r.Status, r.Body)
 		}
 	}
-	if len(items(t, b.do("GET", "/entities", nil))) != 1 {
+	if len(orgTestItems(t, b.do("GET", "/entities", nil))) != 1 {
 		t.Fatal("org B sees org A's entities")
 	}
 	// read-only roles cannot create
@@ -118,7 +118,7 @@ func TestEntitiesCRUDHistoryAndIsolation(t *testing.T) {
 	if r := a.do("DELETE", "/entities/"+def, nil); r.Status != 409 {
 		t.Fatalf("delete default %d", r.Status)
 	}
-	mustStatus(t, a.do("DELETE", "/entities/"+id, nil), 204, "delete entity")
+	orgMustStatus(t, a.do("DELETE", "/entities/"+id, nil), 204, "delete entity")
 	if r := a.do("GET", "/entities/"+id, nil); r.Status != 404 {
 		t.Fatalf("deleted entity %d", r.Status)
 	}
@@ -128,8 +128,8 @@ func TestWorkContextPersistsAndScopesLists(t *testing.T) {
 	e := newEnv(t)
 	a := e.client().mustRegister("ctx@example.com")
 	ds := a.sample()
-	def := items(t, a.do("GET", "/entities", nil))[0]["id"].(string)
-	sub := mustStatus(t, a.do("POST", "/entities", map[string]any{"name": "Synthetic Sub"}), 201, "entity")["id"].(string)
+	def := orgTestItems(t, a.do("GET", "/entities", nil))[0]["id"].(string)
+	sub := orgMustStatus(t, a.do("POST", "/entities", map[string]any{"name": "Synthetic Sub", "code": "SUB01"}), 201, "entity")["id"].(string)
 	// move Pune plant into the subsidiary
 	var pune map[string]any
 	for _, l := range a.do("GET", "/locations", nil).json(t)["locations"].([]any) {
@@ -138,14 +138,14 @@ func TestWorkContextPersistsAndScopesLists(t *testing.T) {
 		}
 	}
 	pune["entity_id"] = sub
-	mustStatus(t, a.do("PUT", "/locations/"+pune["id"].(string), pune), 200, "move location")
+	orgMustStatus(t, a.do("PUT", "/locations/"+pune["id"].(string), pune), 200, "move location")
 	// empty context: everything
-	ctx := mustStatus(t, a.do("GET", "/me/context", nil), 200, "get context")
+	ctx := orgMustStatus(t, a.do("GET", "/me/context", nil), 200, "get context")
 	if ctx["context"].(map[string]any)["entity_id"] != "" || len(ctx["entities"].([]any)) != 2 {
 		t.Fatalf("initial context %v", ctx)
 	}
 	// set the subsidiary and a period: lists narrow to its location
-	put := mustStatus(t, a.do("PUT", "/me/context", map[string]any{"entity_id": sub, "period": "2026-09"}), 200, "put context")
+	put := orgMustStatus(t, a.do("PUT", "/me/context", map[string]any{"entity_id": sub, "period": "2026-09"}), 200, "put context")
 	if put["context"].(map[string]any)["period"] != "2026-09" || put["entity"].(map[string]any)["id"] != sub {
 		t.Fatalf("put context %v", put)
 	}
@@ -170,7 +170,7 @@ func TestWorkContextPersistsAndScopesLists(t *testing.T) {
 		t.Fatalf("me location_ids %v", me["location_ids"])
 	}
 	// a new location is created in the active entity
-	nl := mustStatus(t, a.do("POST", "/locations", map[string]any{"name": "Nashik depot", "state": "Maharashtra", "city": "Nashik", "establishment_types": []string{"shop"}}), 201, "new loc")
+	nl := orgMustStatus(t, a.do("POST", "/locations", map[string]any{"name": "Nashik depot", "state": "Maharashtra", "city": "Nashik", "establishment_types": []string{"shop"}}), 201, "new loc")
 	if nl["entity_id"] != sub {
 		t.Fatalf("new location entity %v", nl["entity_id"])
 	}
@@ -204,7 +204,7 @@ func TestWorkContextPersistsAndScopesLists(t *testing.T) {
 	}
 	a.csrf = tok
 	// clearing restores the whole org
-	mustStatus(t, a.do("PUT", "/me/context", map[string]any{"entity_id": ""}), 200, "clear")
+	orgMustStatus(t, a.do("PUT", "/me/context", map[string]any{"entity_id": ""}), 200, "clear")
 	if n := len(a.do("GET", "/locations", nil).json(t)["locations"].([]any)); n != 5 {
 		t.Fatalf("cleared context sees %d locations", n)
 	}
@@ -221,7 +221,7 @@ func TestConsultantClientGateAndPortfolio(t *testing.T) {
 	adm := e.login(ConsultantDemoPersonas[0].Email, DemoPassword)
 	prep := e.login(ConsultantDemoPersonas[1].Email, DemoPassword)
 	me := adm.do("GET", "/me", nil).json(t)
-	if me["workspace"] != "consultant" || !strings.Contains(strings.Join(anyStrings(me["capabilities"]), ","), "client.manage") {
+	if me["workspace"] != "consultant" || !strings.Contains(strings.Join(orgAnyStrings(me["capabilities"]), ","), "client.manage") {
 		t.Fatalf("consultant me %v", me)
 	}
 	// no client chosen: scoped lists are empty and scoped work is refused
@@ -241,7 +241,7 @@ func TestConsultantClientGateAndPortfolio(t *testing.T) {
 	}
 	// portfolio: three clients, statuses from engagements
 	pf := adm.do("GET", "/clients", nil)
-	rows := items(t, pf)
+	rows := orgTestItems(t, pf)
 	st := map[string]string{}
 	ids := map[string]string{}
 	for _, x := range rows {
@@ -253,7 +253,7 @@ func TestConsultantClientGateAndPortfolio(t *testing.T) {
 	}
 	textiles, retail := ids["Synthetic Textiles Pvt Ltd"], ids["Synthetic Retail Ltd"]
 	// choose a client: only its locations and data
-	mustStatus(t, adm.do("PUT", "/me/context", map[string]any{"entity_id": textiles}), 200, "choose client")
+	orgMustStatus(t, adm.do("PUT", "/me/context", map[string]any{"entity_id": textiles}), 200, "choose client")
 	locs := adm.do("GET", "/locations", nil).json(t)["locations"].([]any)
 	if len(locs) != 2 {
 		t.Fatalf("client locations %v", locs)
@@ -263,7 +263,7 @@ func TestConsultantClientGateAndPortfolio(t *testing.T) {
 		t.Fatalf("client datasets %v", dsl)
 	}
 	// the default (practice) entity is not a client
-	all := items(t, adm.do("GET", "/entities", nil))
+	all := orgTestItems(t, adm.do("GET", "/entities", nil))
 	for _, x := range all {
 		if x["is_default"] == true {
 			if r := adm.do("PUT", "/me/context", map[string]any{"entity_id": x["id"]}); r.Status != 422 {
@@ -272,7 +272,7 @@ func TestConsultantClientGateAndPortfolio(t *testing.T) {
 		}
 	}
 	// the preparer sees only the client their engagement names
-	prows := items(t, prep.do("GET", "/clients", nil))
+	prows := orgTestItems(t, prep.do("GET", "/clients", nil))
 	if len(prows) != 1 || prows[0]["client"].(map[string]any)["id"] != textiles {
 		t.Fatalf("preparer portfolio %v", prows)
 	}
@@ -304,7 +304,7 @@ func TestConsultantClientGateAndPortfolio(t *testing.T) {
 	if r := adm.do("POST", "/clients/"+retail+"/handoffs", map[string]any{"to_user_id": prepID, "subject": "register_bundle"}); r.Status != 422 {
 		t.Fatalf("handoff without access %d %s", r.Status, r.Body)
 	}
-	h := mustStatus(t, adm.do("POST", "/clients/"+retail+"/handoffs", map[string]any{"to_user_id": prepID, "subject": "register_bundle", "note": "Please prepare August", "assign_as": "preparer"}), 201, "handoff")
+	h := orgMustStatus(t, adm.do("POST", "/clients/"+retail+"/handoffs", map[string]any{"to_user_id": prepID, "subject": "register_bundle", "note": "Please prepare August", "assign_as": "preparer"}), 201, "handoff")
 	if prep.do("GET", "/clients/"+retail, nil).Status != 200 {
 		t.Fatal("assigned preparer cannot open the client")
 	}
@@ -312,7 +312,7 @@ func TestConsultantClientGateAndPortfolio(t *testing.T) {
 	if r := adm.do("POST", "/clients/"+retail+"/handoffs/"+h["id"].(string)+"/acknowledge", nil); r.Status != 403 {
 		t.Fatalf("sender acknowledges %d", r.Status)
 	}
-	ack := mustStatus(t, prep.do("POST", "/clients/"+retail+"/handoffs/"+h["id"].(string)+"/acknowledge", nil), 200, "ack")
+	ack := orgMustStatus(t, prep.do("POST", "/clients/"+retail+"/handoffs/"+h["id"].(string)+"/acknowledge", nil), 200, "ack")
 	if ack["status"] != "acknowledged" {
 		t.Fatalf("ack %v", ack)
 	}
@@ -326,14 +326,14 @@ func TestConsultantClientGateAndPortfolio(t *testing.T) {
 		t.Fatalf("company org clients %d", r.Status)
 	}
 	// create a client with an engagement
-	nc := mustStatus(t, adm.do("POST", "/clients", map[string]any{"name": "Synthetic New Client Pvt Ltd", "legal_form": "private_limited",
+	nc := orgMustStatus(t, adm.do("POST", "/clients", map[string]any{"name": "Synthetic New Client Pvt Ltd", "code": "NEW01", "legal_form": "private_limited",
 		"engagement": map[string]any{"start_date": "2026-11-01", "services": []string{"registers"}, "client_contacts": []map[string]string{{"name": "Synthetic Contact", "email": "c@client.example"}}}}), 201, "create client")
 	if nc["engagement"].(map[string]any)["status"] != "upcoming" {
 		t.Fatalf("new client engagement %v", nc["engagement"])
 	}
 }
 
-func anyStrings(v any) []string {
+func orgAnyStrings(v any) []string {
 	var out []string
 	for _, x := range v.([]any) {
 		out = append(out, x.(string))
@@ -400,7 +400,7 @@ func TestContractAssignmentsScopingAndAudience(t *testing.T) {
 		t.Fatalf("outside contract %d", r.Status)
 	}
 	// the preparer may assign (assignment.write) but not edit contracts
-	added := mustStatus(t, prep.do("POST", "/contracts/"+cid+"/assignments", map[string]any{"employee_codes": []string{free}, "period_from": "2026-09", "period_to": "2026-09"}), 201, "assign")
+	added := orgMustStatus(t, prep.do("POST", "/contracts/"+cid+"/assignments", map[string]any{"employee_codes": []string{free}, "period_from": "2026-09", "period_to": "2026-09"}), 201, "assign")
 	if r := prep.do("PUT", "/contracts/"+cid, map[string]any{"version": 1}); r.Status != 403 {
 		t.Fatalf("preparer edits contract %d", r.Status)
 	}
@@ -448,10 +448,10 @@ func TestContractAssignmentsScopingAndAudience(t *testing.T) {
 		t.Fatalf("delete contract with assignments %d", r.Status)
 	}
 	aid := added["items"].([]any)[0].(map[string]any)["id"].(string)
-	mustStatus(t, prep.do("DELETE", "/contracts/"+cid+"/assignments/"+aid, nil), 204, "remove assignment")
+	orgMustStatus(t, prep.do("DELETE", "/contracts/"+cid+"/assignments/"+aid, nil), 204, "remove assignment")
 	// context narrowed to the Guindy site hides the Chakan contract
-	emp := items(t, adm.do("GET", "/entities", nil))[0]["id"].(string)
-	mustStatus(t, adm.do("PUT", "/me/context", map[string]any{"entity_id": emp, "location_ids": []string{guindy["location_id"].(string)}}), 200, "site context")
+	emp := orgTestItems(t, adm.do("GET", "/entities", nil))[0]["id"].(string)
+	orgMustStatus(t, adm.do("PUT", "/me/context", map[string]any{"entity_id": emp, "location_ids": []string{guindy["location_id"].(string)}}), 200, "site context")
 	if n := len(adm.do("GET", "/contracts", nil).json(t)["items"].([]any)); n != 1 {
 		t.Fatalf("site-scoped contracts %d", n)
 	}
@@ -467,11 +467,11 @@ func TestContractAssignmentsScopingAndAudience(t *testing.T) {
 	if r := other.do("POST", "/contracts", map[string]any{"principal_employer_name": "", "location_id": "nope"}); r.Status != 422 {
 		t.Fatalf("invalid contract %d", r.Status)
 	}
-	loc := mustStatus(t, other.do("POST", "/locations", map[string]any{"name": "Synthetic site", "state": "Karnataka", "city": "Bengaluru", "establishment_types": []string{"commercial"}}), 201, "site")
-	c := mustStatus(t, other.do("POST", "/contracts", map[string]any{"principal_employer_name": "Synthetic PE Ltd", "principal_employer_address": "Synthetic address 1",
+	loc := orgMustStatus(t, other.do("POST", "/locations", map[string]any{"name": "Synthetic site", "state": "Karnataka", "city": "Bengaluru", "establishment_types": []string{"commercial"}}), 201, "site")
+	c := orgMustStatus(t, other.do("POST", "/contracts", map[string]any{"principal_employer_name": "Synthetic PE Ltd", "principal_employer_address": "Synthetic address 1",
 		"location_id": loc["id"], "work_order": "WO-1", "start_date": "2026-01-01", "end_date": "2026-12-31", "headcount_cap": 3, "licences": map[string]string{"clra_licence": "SYN-L-1"}}), 201, "contract")
 	l2 := other.do("GET", "/locations/"+loc["id"].(string), nil).json(t)
-	if !contains(anyStrings(l2["establishment_types"]), "contractor_site") || l2["principal_employer"] != "Synthetic PE Ltd, Synthetic address 1" {
+	if !contains(orgAnyStrings(l2["establishment_types"]), "contractor_site") || l2["principal_employer"] != "Synthetic PE Ltd, Synthetic address 1" {
 		t.Fatalf("new site not synced %v", l2)
 	}
 	if r := other.do("PUT", "/contracts/"+c["id"].(string), map[string]any{"principal_employer_name": "Synthetic PE Ltd", "principal_employer_address": "Synthetic address 2",

@@ -139,6 +139,9 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 	defer cancel()
 	req := workforce.ReturnOutputRequest{Return: *item, RuleKey: key, Org: org, Location: loc,
 		Dataset: filterDataset(ds, []workforce.Location{loc}, nil), EPFCeiling: in.EPFCeiling, PreparedAt: s.now()}
+	if e := s.returnCreditGate(a); e != nil { // phase 2: credits orgs (admin_credits.go)
+		return e
+	}
 	res, gerr := safeGenerate(ctx, s.retgen, req)
 	if gerr != nil {
 		var re *workforce.ReturnRequestError
@@ -169,6 +172,7 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 	if _, err := s.arts.Put(returnArtifact(a.Org.ID, item.ID, "", ""), meta); err != nil {
 		return repoErr(err)
 	}
+	s.returnCharge(a, item.ID, gen.GenerationID) // phase 2: credits deducted on success only
 	writeJSON(w, http.StatusOK, s.generationView(gen, *item))
 	return nil
 }

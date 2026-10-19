@@ -31,6 +31,11 @@ type pricingPlan struct {
 type pricingConfig struct {
 	TrialDownloads int           `json:"trial_downloads"`
 	Plans          []pricingPlan `json:"plans"`
+	// Credits (ADM-PRC-01..03, admin_credits.go): plans with included
+	// monthly credits, credit packs (SKUs) and consumption rules.
+	CreditPlans []creditPlan     `json:"credit_plans"`
+	SKUs        []creditSKU      `json:"skus"`
+	Consumption consumptionRules `json:"consumption"`
 }
 
 var pricingPlanIDs = []string{"starter", "basic", "premium", "platinum"}
@@ -42,6 +47,7 @@ func builtinPricing() pricingConfig {
 	for _, p := range plans {
 		c.Plans = append(c.Plans, pricingPlan{ID: p.ID, Name: p.Name, Tier: p.Tier, PriceINRMonth: p.PriceINRMonth, Includes: append([]string(nil), p.Includes...)})
 	}
+	c.CreditPlans, c.SKUs, c.Consumption = builtinCredits()
 	return c
 }
 
@@ -108,7 +114,7 @@ func validatePricing(raw json.RawMessage) (json.RawMessage, map[string]string) {
 		}
 		for j, line := range p.Includes {
 			l, ok := cleanText(line, 160)
-			if !ok || l == "" || htmlLikeRe.MatchString(l) {
+			if !ok || l == "" || cmsHTMLLikeRe.MatchString(l) {
 				f[k+".includes"] = fmt.Sprintf("Line %d: plain text up to 160 characters.", j+1)
 			}
 			p.Includes[j] = l
@@ -124,6 +130,7 @@ func validatePricing(raw json.RawMessage) (json.RawMessage, map[string]string) {
 			}
 		}
 	}
+	validateCredits(&c, f)
 	if len(f) > 0 {
 		return nil, f
 	}

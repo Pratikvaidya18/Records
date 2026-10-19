@@ -1,0 +1,428 @@
+package platform
+
+// Phase 2 workstream A, owner sitemap onboarding: per-entity documents
+// (company settings, compliance profile and thresholds, policies, wage
+// structure notes), location profiles (code, activity, scenario tags,
+// jurisdiction), raw location-code aliases for messy files, unresolved codes
+// seen in uploads, and tenant (group) memberships with billing mode.
+
+import (
+	"encoding/json"
+	"sort"
+	"strings"
+	"time"
+
+	"interim-registers/workforce"
+)
+
+// EntityDoc is one versioned JSON document attached to an entity. Kind is
+// settings | profile | policies | wage_structure.
+type EntityDoc struct {
+	OrgID     string          `json:"org_id"`
+	EntityID  string          `json:"entity_id"`
+	Kind      string          `json:"kind"`
+	Data      json.RawMessage `json:"data"`
+	Version   int             `json:"version"`
+	UpdatedAt time.Time       `json:"updated_at"`
+	UpdatedBy string          `json:"updated_by"`
+}
+
+// Jurisdiction is the labour office / circle decision for a location.
+type Jurisdiction struct {
+	Status          string     `json:"status"` // unmapped | accepted | overridden | deferred
+	SuggestedOffice string     `json:"suggested_office,omitempty"`
+	SuggestedCircle string     `json:"suggested_circle,omitempty"`
+	Confidence      int        `json:"confidence"` // 0-100, of the suggestion
+	Basis           string     `json:"basis,omitempty"`
+	State           string     `json:"state,omitempty"`
+	District        string     `json:"district,omitempty"`
+	Office          string     `json:"office,omitempty"`
+	Circle          string     `json:"circle,omitempty"`
+	Reason          string     `json:"reason,omitempty"`
+	DecidedBy       string     `json:"decided_by,omitempty"`
+	DecidedAt       *time.Time `json:"decided_at,omitempty"`
+}
+
+// LocationProfile holds the onboarding attributes of a location (CL-LOC).
+type LocationProfile struct {
+	OrgID         string       `json:"org_id"`
+	LocationID    string       `json:"location_id"`
+	Code          string       `json:"code"`
+	District      string       `json:"district,omitempty"`
+	ActivityType  string       `json:"activity_type,omitempty"`  // office | factory | warehouse | store | project
+	Establishment string       `json:"establishment,omitempty"`  // se | factory | construction | other
+	ScenarioTags  []string     `json:"scenario_tags"`            // pe | contractor | bocw
+	HeadcountBand string       `json:"headcount_band,omitempty"` // e.g. 1-9, 10-19, 20-49 ...
+	StartDate     string       `json:"start_date,omitempty"`
+	Notes         string       `json:"notes,omitempty"`
+	Jurisdiction  Jurisdiction `json:"jurisdiction"`
+	UpdatedAt     time.Time    `json:"updated_at"`
+}
+
+// LocationAlias maps a raw location code from a client file to a location.
+type LocationAlias struct {
+	ID         string    `json:"id"`
+	OrgID      string    `json:"org_id"`
+	RawCode    string    `json:"raw_code"`
+	Norm       string    `json:"norm"`
+	LocationID string    `json:"location_id"`
+	CreatedBy  string    `json:"created_by"`
+	CreatedAt  time.Time `json:"created_at"`
+}
+
+// UnresolvedCode is a location value an upload could not match.
+type UnresolvedCode struct {
+	OrgID    string    `json:"org_id"`
+	RawCode  string    `json:"raw_code"`
+	Norm     string    `json:"norm"`
+	Count    int       `json:"count"`
+	Source   string    `json:"source"`
+	LastSeen time.Time `json:"last_seen"`
+}
+
+// Membership gives a user a role in another tenant (group) than their home org.
+type Membership struct {
+	ID          string     `json:"id"`
+	UserID      string     `json:"user_id"`
+	OrgID       string     `json:"org_id"`
+	Role        string     `json:"role"`
+	LocationIDs []string   `json:"location_ids,omitempty"`
+	CreatedAt   time.Time  `json:"created_at"`
+	LastUsedAt  *time.Time `json:"last_used_at,omitempty"`
+}
+
+// TenantSettings: group-level settings chosen at creation (CL-TEN-02).
+type TenantSettings struct {
+	OrgID       string    `json:"org_id"`
+	BillingMode string    `json:"billing_mode"` // tenant | company
+	Timezone    string    `json:"timezone"`
+	Currency    string    `json:"currency"`
+	CreatedBy   string    `json:"created_by,omitempty"`
+	CreatedAt   time.Time `json:"created_at"`
+}
+
+type onboardingRepository interface {
+	EntityDoc(orgID, entityID, kind string) (EntityDoc, error)
+	ListEntityDocs(orgID, kind string) ([]EntityDoc, error)
+	// PutEntityDoc stores d (expectVersion must match unless 0 for a new
+	// doc) and appends ch to the entity's history in one write.
+	PutEntityDoc(d EntityDoc, ch EntityChange, expectVersion int) error
+
+	LocationProfiles(orgID string) (map[string]LocationProfile, error)
+	// PutLocationProfile stores p; a code already used by another location
+	// of the org is ErrDuplicateCode.
+	PutLocationProfile(p LocationProfile) error
+	// PutLocationsWithProfiles creates locations and their profiles in one
+	// write (bulk upload); any duplicate name or code fails all.
+	PutLocationsWithProfiles(locs []workforce.Location, ps []LocationProfile) error
+
+	ListAliases(orgID string) ([]LocationAlias, error)
+	PutAlias(a LocationAlias) error // ErrConflict when the code maps elsewhere
+	DeleteAlias(orgID, id string) error
+	NoteUnresolved(orgID string, raw []string, source string, now time.Time) error
+	ListUnresolved(orgID string) ([]UnresolvedCode, error)
+
+	ListMemberships(userID string) ([]Membership, error)
+	Membership(userID, orgID string) (Membership, error)
+	TouchMembership(userID, orgID string, now time.Time) error
+	// CreateTenant stores a new org with its subscription, settings, default
+	// entity and the creator's membership in one write.
+	CreateTenant(o workforce.Org, sub Subscription, ts TenantSettings, def Entity, m Membership) error
+	TenantSettings(orgID string) (TenantSettings, error)
+	PutTenantSettings(ts TenantSettings) error
+	// SetSessionOrg switches a session to another tenant.
+	SetSessionOrg(hash, orgID string) error
+}
+
+func locationNormCode(s string) string {
+	return strings.ToLower(strings.Join(strings.Fields(strings.NewReplacer("-", " ", "_", " ", ".", " ", "/", " ").Replace(s)), ""))
+}
+
+func entityDocKey(entityID, kind string) string { return entityID + "|" + kind }
+
+func (f *FileStore) EntityDoc(orgID, entityID, kind string) (EntityDoc, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	if d, ok := f.st.Org2.Docs[entityDocKey(entityID, kind)]; ok && d.OrgID == orgID {
+		return d, nil
+	}
+	return EntityDoc{}, ErrNotFound
+}
+
+func (f *FileStore) ListEntityDocs(orgID, kind string) ([]EntityDoc, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := []EntityDoc{}
+	for _, d := range f.st.Org2.Docs {
+		if d.OrgID == orgID && d.Kind == kind {
+			out = append(out, d)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].EntityID < out[j].EntityID })
+	return out, nil
+}
+
+func (f *FileStore) PutEntityDoc(d EntityDoc, ch EntityChange, expectVersion int) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		o := &st.Org2
+		if e, ok := o.Entities[d.EntityID]; !ok || e.OrgID != d.OrgID {
+			return nil, ErrNotFound
+		}
+		k := entityDocKey(d.EntityID, d.Kind)
+		if old, ok := o.Docs[k]; ok {
+			if expectVersion != old.Version {
+				return nil, ErrVersionConflict
+			}
+		} else if expectVersion != 0 {
+			return nil, ErrVersionConflict
+		}
+		u1 := restoreKey(o.Docs, k)
+		o.Docs[k] = d
+		u2 := appendHistory(st, ch)
+		return func() { u2(); u1() }, nil
+	})
+}
+
+func (f *FileStore) LocationProfiles(orgID string) (map[string]LocationProfile, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := map[string]LocationProfile{}
+	for id, p := range f.st.Org2.LocProfiles {
+		if p.OrgID == orgID {
+			p.ScenarioTags = append([]string{}, p.ScenarioTags...)
+			out[id] = p
+		}
+	}
+	return out, nil
+}
+
+func locationCodeTaken(st *fileState, orgID, locID, code string) bool {
+	if code == "" {
+		return false
+	}
+	for id, p := range st.Org2.LocProfiles {
+		if p.OrgID == orgID && id != locID && strings.EqualFold(p.Code, code) {
+			if _, live := st.Locations[id]; live {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func (f *FileStore) PutLocationProfile(p LocationProfile) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		if l, ok := st.Locations[p.LocationID]; !ok || l.OrgID != p.OrgID {
+			return nil, ErrNotFound
+		}
+		if locationCodeTaken(st, p.OrgID, p.LocationID, p.Code) {
+			return nil, ErrDuplicateCode
+		}
+		u := restoreKey(st.Org2.LocProfiles, p.LocationID)
+		st.Org2.LocProfiles[p.LocationID] = p
+		return u, nil
+	})
+}
+
+func (f *FileStore) PutLocationsWithProfiles(locs []workforce.Location, ps []LocationProfile) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		var undo []func()
+		rollback := func() {
+			for i := len(undo) - 1; i >= 0; i-- {
+				undo[i]()
+			}
+		}
+		for i, l := range locs {
+			for _, x := range st.Locations {
+				if x.OrgID == l.OrgID && x.ID != l.ID && strings.EqualFold(x.Name, l.Name) {
+					rollback()
+					return nil, ErrConflict
+				}
+			}
+			if locationCodeTaken(st, l.OrgID, l.ID, ps[i].Code) {
+				rollback()
+				return nil, ErrDuplicateCode
+			}
+			undo = append(undo, restoreKey(st.Locations, l.ID), restoreKey(st.Org2.LocProfiles, l.ID))
+			st.Locations[l.ID] = l
+			st.Org2.LocProfiles[l.ID] = ps[i]
+		}
+		return rollback, nil
+	})
+}
+
+func (f *FileStore) ListAliases(orgID string) ([]LocationAlias, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := []LocationAlias{}
+	for _, a := range f.st.Org2.Aliases {
+		if a.OrgID == orgID {
+			out = append(out, a)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Norm < out[j].Norm })
+	return out, nil
+}
+
+func (f *FileStore) PutAlias(a LocationAlias) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		if l, ok := st.Locations[a.LocationID]; !ok || l.OrgID != a.OrgID {
+			return nil, ErrNotFound
+		}
+		for _, x := range st.Org2.Aliases {
+			if x.OrgID == a.OrgID && x.Norm == a.Norm && x.ID != a.ID {
+				return nil, ErrConflict
+			}
+		}
+		u := restoreKey(st.Org2.Aliases, a.ID)
+		st.Org2.Aliases[a.ID] = a
+		return u, nil
+	})
+}
+
+func (f *FileStore) DeleteAlias(orgID, id string) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		a, ok := st.Org2.Aliases[id]
+		if !ok || a.OrgID != orgID {
+			return nil, ErrNotFound
+		}
+		u := restoreKey(st.Org2.Aliases, id)
+		delete(st.Org2.Aliases, id)
+		return u, nil
+	})
+}
+
+func (f *FileStore) NoteUnresolved(orgID string, raw []string, source string, now time.Time) error {
+	if len(raw) == 0 {
+		return nil
+	}
+	return f.mutate(func(st *fileState) (func(), error) {
+		var undo []func()
+		for _, r := range raw {
+			n := locationNormCode(r)
+			if n == "" {
+				continue
+			}
+			k := orgID + "|" + n
+			undo = append(undo, restoreKey(st.Org2.Unresolved, k))
+			u := st.Org2.Unresolved[k]
+			u.OrgID, u.RawCode, u.Norm, u.Source, u.LastSeen = orgID, r, n, source, now
+			u.Count++
+			st.Org2.Unresolved[k] = u
+		}
+		return func() {
+			for i := len(undo) - 1; i >= 0; i-- {
+				undo[i]()
+			}
+		}, nil
+	})
+}
+
+func (f *FileStore) ListUnresolved(orgID string) ([]UnresolvedCode, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := []UnresolvedCode{}
+	for _, u := range f.st.Org2.Unresolved {
+		if u.OrgID == orgID {
+			out = append(out, u)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if !out[i].LastSeen.Equal(out[j].LastSeen) {
+			return out[i].LastSeen.After(out[j].LastSeen)
+		}
+		return out[i].Norm < out[j].Norm
+	})
+	return out, nil
+}
+
+func (f *FileStore) ListMemberships(userID string) ([]Membership, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := []Membership{}
+	for _, m := range f.st.Org2.Memberships {
+		if m.UserID == userID {
+			out = append(out, m)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].CreatedAt.Before(out[j].CreatedAt) })
+	return out, nil
+}
+
+func (f *FileStore) Membership(userID, orgID string) (Membership, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	for _, m := range f.st.Org2.Memberships {
+		if m.UserID == userID && m.OrgID == orgID {
+			return m, nil
+		}
+	}
+	return Membership{}, ErrNotFound
+}
+
+func (f *FileStore) TouchMembership(userID, orgID string, now time.Time) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		for id, m := range st.Org2.Memberships {
+			if m.UserID == userID && m.OrgID == orgID {
+				u := restoreKey(st.Org2.Memberships, id)
+				m.LastUsedAt = &now
+				st.Org2.Memberships[id] = m
+				return u, nil
+			}
+		}
+		return nil, errNoChange
+	})
+}
+
+func (f *FileStore) CreateTenant(o workforce.Org, sub Subscription, ts TenantSettings, def Entity, m Membership) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		if _, ok := st.Users[m.UserID]; !ok {
+			return nil, ErrNotFound
+		}
+		undo := []func(){restoreKey(st.Orgs, o.ID), restoreKey(st.Subscriptions, o.ID), restoreKey(st.Org2.Tenants, o.ID),
+			restoreKey(st.Org2.Entities, def.ID), restoreKey(st.Org2.Memberships, m.ID)}
+		st.Orgs[o.ID] = o
+		st.Subscriptions[o.ID] = sub
+		st.Org2.Tenants[o.ID] = ts
+		st.Org2.Entities[def.ID] = def
+		st.Org2.Memberships[m.ID] = m
+		return func() {
+			for i := len(undo) - 1; i >= 0; i-- {
+				undo[i]()
+			}
+		}, nil
+	})
+}
+
+func (f *FileStore) TenantSettings(orgID string) (TenantSettings, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	if t, ok := f.st.Org2.Tenants[orgID]; ok {
+		return t, nil
+	}
+	return TenantSettings{}, ErrNotFound
+}
+
+func (f *FileStore) PutTenantSettings(ts TenantSettings) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		if _, ok := st.Orgs[ts.OrgID]; !ok {
+			return nil, ErrNotFound
+		}
+		u := restoreKey(st.Org2.Tenants, ts.OrgID)
+		st.Org2.Tenants[ts.OrgID] = ts
+		return u, nil
+	})
+}
+
+func (f *FileStore) SetSessionOrg(hash, orgID string) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		s, ok := st.Sessions[hash]
+		if !ok {
+			return nil, ErrNotFound
+		}
+		u := restoreKey(st.Sessions, hash)
+		s.OrgID = orgID
+		st.Sessions[hash] = s
+		return u, nil
+	})
+}

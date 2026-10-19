@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import fs from 'node:fs'
 import zlib from 'node:zlib'
+import crypto from 'node:crypto'
 import net from 'node:net'
 import { runTag } from '../helpers.js'
 
@@ -357,4 +358,41 @@ export function stop(proc) {
 /** Skip the current suite when private stacks cannot be started. */
 export function requireApiBin() {
   test.skip(!apiBin || !fs.existsSync(apiBin), 'RECORDS_E2E_API_BIN is not set to a built records API binary: private stacks for resilience scenarios cannot be started (see docs/project/RUNBOOK.md)')
+}
+
+/** Download a bundle ZIP through the API and check it: index.csv rows, README, hashes. */
+export async function bundleZip(api, id) {
+  const r = await api.get(`/bundles/${id}/download.zip`)
+  expect(r.status, `download ${id}: ${r.status} ${Buffer.isBuffer(r.body) ? '' : JSON.stringify(r.body)}`).toBe(200)
+  return checkBundleZip(r.body)
+}
+
+export function checkBundleZip(buf) {
+  const files = readZip(buf)
+  expect(files.has('README.txt'), 'README.txt in ZIP').toBe(true)
+  expect(files.has('index.csv'), 'index.csv in ZIP').toBe(true)
+  const [head, ...rows] = parseCsv(files.get('index.csv').toString('utf8'))
+  const index = rows.map(r => Object.fromEntries(head.map((h, i) => [h, r[i]])))
+  for (const row of index.filter(x => x.status === 'done')) {
+    for (const k of ['pdf', 'xlsx']) {
+      const f = files.get(row[k + '_path'])
+      expect(f, `${row[k + '_path']} listed in index.csv is in the ZIP`).toBeTruthy()
+      expect(sha256(f), `${row[k + '_path']} hash`).toBe(row[k + '_sha256'])
+    }
+    expect(files.get(row.pdf_path).subarray(0, 5).toString()).toBe('%PDF-')
+    expect(files.get(row.xlsx_path).subarray(0, 2).toString()).toBe('PK')
+  }
+  return { files, index, readme: files.get('README.txt').toString('utf8'), buf }
+}
+
+export function sha256(buf) {
+  return crypto.createHash('sha256').update(buf).digest('hex')
+}
+
+/** Text of a PDF (poppler pdftotext), for content checks. */
+export function pdfText(buf, name = 'x.pdf') {
+  fs.mkdirSync(outDir, { recursive: true })
+  const f = path.join(outDir, `pdftext-${process.pid}-${name.replace(/[^A-Za-z0-9.]+/g, '_')}`)
+  fs.writeFileSync(f, buf)
+  return execFileSync('pdftotext', ['-layout', f, '-'], { encoding: 'utf-8' })
 }

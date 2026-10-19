@@ -197,8 +197,9 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 		return repoErr(err)
 	}
 	noticeRaw := takeNoticeSheets(raw) // optional Notices sheet set (notices_upload.go)
-	pu, errs := parseUpload(raw, existing, "upload:sha256="+sha, csvMonthly)
+	pu, errs := parseUpload(raw, s.withLocationAliases(a.Org.ID, existing), "upload:sha256="+sha, csvMonthly) // phase 2 A: codes and aliases (onboarding.go)
 	if len(errs) > 0 {
+		s.noteUnresolvedLocations(a.Org.ID, errs) // phase 2 A: for the location resolver
 		return uploadFail(errs)
 	}
 	var nu *noticeUpload

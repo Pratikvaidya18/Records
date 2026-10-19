@@ -213,6 +213,9 @@ func (s *Server) authenticate(r *http.Request) (*authCtx, *apiError) {
 	if err != nil {
 		return nil, errUnauth
 	}
+	if u, err = s.asTenantMember(u, sess.OrgID); err != nil { // phase 2 A: acting in another group (onboarding.go)
+		return nil, errUnauth
+	}
 	o, err := s.repo.Org(sess.OrgID)
 	if err != nil {
 		return nil, errUnauth
