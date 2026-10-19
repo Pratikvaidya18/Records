@@ -214,3 +214,19 @@ func TestGenerateReturnFiles(t *testing.T) {
 		}
 	}
 }
+
+func TestDefaultReturnDatasetPrefersLocationData(t *testing.T) {
+	older := workforce.Dataset{ID: "ds_all", Months: []workforce.MonthRecord{{LocationID: "loc_blr", Period: "2026-09"}, {LocationID: "loc_pune", Period: "2026-08"}}}
+	newer := workforce.Dataset{ID: "ds_hyd", Months: []workforce.MonthRecord{{LocationID: "loc_hyd", Period: "2026-09"}}}
+	list := []workforce.Dataset{older, newer}
+	for _, c := range []struct{ loc, per, want string }{
+		{"loc_blr", "2026-09", "ds_all"},  // a later single-site upload does not hide Bengaluru's data
+		{"loc_hyd", "2026-09", "ds_hyd"},  // the newest matching dataset wins
+		{"loc_pune", "2026-09", "ds_all"}, // no exact period: newest with the location
+		{"loc_none", "2026-09", "ds_hyd"}, // nothing for the location: newest
+	} {
+		if got := defaultReturnDataset(list, c.loc, c.per).ID; got != c.want {
+			t.Errorf("%s %s: got %s want %s", c.loc, c.per, got, c.want)
+		}
+	}
+}

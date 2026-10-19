@@ -110,7 +110,7 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 		if len(list) == 0 {
 			return errf(http.StatusUnprocessableEntity, "no_dataset", "the organisation has no dataset; load the sample or upload data first")
 		}
-		ds = list[len(list)-1] // ListDatasets is ordered by creation time
+		ds = defaultReturnDataset(list, item.LocationID, item.Period)
 	} else {
 		var err error
 		if ds, err = s.repo.Dataset(a.Org.ID, in.DatasetID); err != nil {
@@ -289,4 +289,22 @@ func (s *Server) handleReturnFile(w http.ResponseWriter, r *http.Request, p para
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(data)
 	return nil
+}
+
+// defaultReturnDataset picks, newest first (ListDatasets is ordered by
+// creation time), the dataset holding month records for the item's location
+// and period; failing that the newest with any record for the location;
+// failing that the newest dataset. An upload covering one site must not hide
+// the dataset that holds another site's wages.
+func defaultReturnDataset(list []workforce.Dataset, locationID, period string) workforce.Dataset {
+	for _, exact := range []bool{true, false} {
+		for i := len(list) - 1; i >= 0; i-- {
+			for _, m := range list[i].Months {
+				if m.LocationID == locationID && (!exact || m.Period == period) {
+					return list[i]
+				}
+			}
+		}
+	}
+	return list[len(list)-1]
 }
