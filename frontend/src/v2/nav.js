@@ -19,7 +19,8 @@ const READ = ['workspace.read', 'run.read', 'source.read', 'mapping.read', 'vali
 const WRITE = ['source.write', 'validation.run', 'output.create', 'return.write', 'approval.decide'];
 const ADMIN = ['client.read', 'location.manage', 'organization.manage', 'access.manage', 'billing.manage', 'dataset.delete'];
 /** Capabilities the phase-1 server grants or denies. Others in MENU_CONFIG are not enforced yet. */
-export const KNOWN_CAPS = new Set([...READ, ...WRITE, ...ADMIN]);
+export const KNOWN_CAPS = new Set([...READ, ...WRITE, ...ADMIN,
+  'service.read', 'service.manage', 'service.work', 'service.request', 'support.access']); // phase 2 C: managed service
 const ADMIN_CAPS = [...READ, ...WRITE, ...ADMIN];
 const WORKSPACE_BY_KIND = {company: 'company', consultant: 'consultant', contractor: 'contractor'};
 
@@ -53,6 +54,7 @@ export function allowed(screenId) {
 // anything else renders the Unavailable state with this reason.
 const PHASE2 = 'This role and screen are phase 2: the roles that use it are not assignable yet.';
 export const IMPLEMENTATION = {
+  KAR01: 'live', KAR02: 'live', RET02: 'live', // phase 2 C
   PUB01: 'live', PUB02: 'live', PUB03: 'live', PUB04: 'live', PUB05: 'live', PUB06: 'live',
   HOME01: 'live', HOME02: 'live', HOME03: 'live', ORG02: 'partial', ORG03: 'live', ORG04: 'live',
   RUN01: 'live', RUN02: 'live', RUN03: 'live', RUN04: 'live', RUN05: 'partial', RUN06: 'partial', RUN08: 'live', RUN11: 'live', RUN13: 'live', RUN14: 'live', RUN15: 'partial',

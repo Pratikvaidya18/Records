@@ -4,6 +4,7 @@
 // and a safe diagnostic reference. Public.
 import {computed, ref} from 'vue';
 import RLink from '../components/RLink.vue';
+import ManagedRequests from '../components/ManagedRequests.vue'; // phase 2 C
 import {session} from '../api.js';
 import {route} from '../router.js';
 import {SCREENS, MENUS, IMPLEMENTATION, UNAVAILABLE_REASON, statusOf, screenHref, access, P} from '../nav.js';
@@ -23,6 +24,8 @@ const diag = computed(() => `records-v2 · ${route.path} · ${new Date().toISOSt
     <div class="r-page-head">
       <div><p class="r-eyebrow">Help</p><h1>Help and product status</h1><p>What Records can do in this build, what it cannot yet do and why, and where to go when a journey is blocked. Help is not a legal opinion.</p></div>
     </div>
+
+    <ManagedRequests v-if="session.user && !session.acting && !['karma', 'platform'].includes(session.org?.kind)" />
 
     <div class="r-grid-2">
       <section class="r-card" aria-labelledby="h-start">

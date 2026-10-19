@@ -7,6 +7,11 @@ import {SCREENS, RUN_SLUGS} from './nav.js';
 
 // Routes this build adds that are not screens in MENU_CONFIG.
 const EXTRA = [
+  ['/records/workspace/returns/evidence', 'returns-evidence', true], // phase 2 C: CL-RET-03
+  ['/records/workspace/returns/summary', 'returns-summary', true], // phase 2 C: CL-RET-04
+  ['/records/workspace/ops', 'ops', true], // phase 2 C: OPS-CC-01
+  ['/records/workspace/ops/clients/:clientId', 'ops-client', true], // phase 2 C: OPS-CLIENT-01
+  ['/records/workspace/ops/:queue', 'ops-queue', true], // phase 2 C: OPS queues and OPS-QA-01
   ['/records/sign-up', 'signup', false],
   ['/records/workspace/data', 'data', true],
   ['/records/workspace/library/:id', 'library-detail', true],

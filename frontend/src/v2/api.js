@@ -13,7 +13,17 @@ export const session = reactive({
   csrf: '',
   subscription: null,
   access: null,       // {role, role_label, workspace, capabilities, location_ids} from /me when the server sends them
+  acting: null,       // support access under a client's grant (/me "acting"); phase 2 C/E
+  actingEnded: '',    // set when a grant ended while acting
 });
+
+// ---- acting in a client workspace under a support access grant (phase 2 C/E) ----
+// The org id is kept for this browser tab only; the server checks the grant on
+// every request (X-Records-Acting-Org) and refuses without an active one.
+const ACTING_KEY = 'records.acting-org';
+export function actingOrg() { try { return sessionStorage.getItem(ACTING_KEY) || ''; } catch { return ''; } }
+export function setActingOrg(id) { try { if (id) sessionStorage.setItem(ACTING_KEY, id); else sessionStorage.removeItem(ACTING_KEY); } catch { /* private mode */ } }
+const ownOrgPath = p => /^\/(service|ops|auth)\//.test(p);
 
 export class ApiError extends Error {
   constructor(status, body, message) {
@@ -32,6 +42,7 @@ function setSession(data) {
   if ('user' in data) session.user = data.user;
   if ('org' in data) session.org = data.org;
   if (data.csrf) session.csrf = data.csrf;
+  if ('acting' in data) session.acting = data.acting || null;
   if ('subscription' in data) session.subscription = data.subscription;
   if ('workspace' in data || 'capabilities' in data || 'role' in data) {
     session.access = {role: data.role || '', role_label: data.role_label || '', workspace: data.workspace || '', capabilities: data.capabilities, location_ids: data.location_ids || [], org_kind: data.org_kind || ''};
@@ -39,7 +50,7 @@ function setSession(data) {
   session.checked = true;
 }
 export function clearSession() {
-  session.user = null; session.org = null; session.csrf = ''; session.subscription = null; session.access = null; session.checked = true;
+  session.user = null; session.org = null; session.csrf = ''; session.subscription = null; session.access = null; session.acting = null; session.checked = true;
 }
 
 async function parseBody(res) {
@@ -67,6 +78,8 @@ export async function api(path, opts = {}) {
   const headers = {Accept: 'application/json', ...(opts.headers || {})};
   const init = {method, credentials: 'same-origin', headers};
   if (method !== 'GET' && method !== 'HEAD' && session.csrf) headers['X-CSRF-Token'] = session.csrf;
+  const acting = ownOrgPath(path) ? '' : actingOrg();
+  if (acting) headers['X-Records-Acting-Org'] = acting;
   if (opts.form) init.body = opts.form;
   else if (opts.body !== undefined) { headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
   let res;
@@ -74,6 +87,11 @@ export async function api(path, opts = {}) {
   catch { throw new ApiError(0, null, 'The server could not be reached. Check your connection and try again.'); }
   if (!res.ok) {
     const body = await parseBody(res);
+    if (acting && res.status === 403 && body?.code === 'no_active_grant') {
+      // The grant expired or was revoked: leave the client workspace and retry as yourself.
+      setActingOrg(''); session.acting = null; session.actingEnded = 'The client’s support access grant has ended; you are back in your own workspace.';
+      return api(path, opts);
+    }
     const err = new ApiError(res.status, body, messageFor(res.status, body));
     if (res.status === 401 && !path.startsWith('/auth/') && path !== '/me' && unauthorizedHandler) unauthorizedHandler();
     throw err;

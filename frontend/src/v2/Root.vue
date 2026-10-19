@@ -45,6 +45,11 @@ import Data from './pages/Data.vue';
 import LibraryDetail from './pages/LibraryDetail.vue';
 import Billing from './pages/Billing.vue';
 import NoticeData from './pages/NoticeData.vue';
+import ServiceQueue from './pages/ServiceQueue.vue'; // phase 2 C
+import ServiceCase from './pages/ServiceCase.vue'; // phase 2 C
+import ReturnWork from './pages/ReturnWork.vue'; // phase 2 C
+import ReturnsInsight from './pages/ReturnsInsight.vue'; // phase 2 C
+import OpsCenter from './pages/OpsCenter.vue'; // phase 2 C
 // The classic pilot mapping workspace is large; load it only when opened.
 const ClassicApp = defineAsyncComponent(() => import('../App.vue'));
 
@@ -56,6 +61,7 @@ const GovRules = {name: 'GovRules', render: () => h(Unavailable, {screenId: 'GOV
 
 // Screen id (or extra route name) → [component, props].
 const PAGES = {
+  KAR01: [ServiceQueue], KAR02: [ServiceCase], RET02: [ReturnWork], 'returns-evidence': [ReturnsInsight, {mode: 'vault'}], 'returns-summary': [ReturnsInsight, {mode: 'summary'}], ops: [OpsCenter], 'ops-queue': [OpsCenter], 'ops-client': [OpsCenter], // phase 2 C
   PUB01: [Landing], PUB02: [Pricing], PUB03: [Coverage], PUB04: [Login], PUB05: [Onboarding], PUB06: [Help], signup: [Signup],
   HOME01: [MySpace], HOME02: [Overview], HOME03: [Queue],
   ORG02: [OrgProfile], ORG03: [Locations], ORG04: [Members],
@@ -65,7 +71,7 @@ const PAGES = {
   GOV02: [GovRules],
   data: [Data], 'library-detail': [LibraryDetail], 'notice-data': [NoticeData],
 };
-const EXTRA_TITLES = {signup: 'Create your account', data: 'Data', 'library-detail': 'Format', classic: 'Classic mapping workspace', 'notice-data': 'Notice data'};
+const EXTRA_TITLES = {'returns-evidence': 'Returns evidence vault', 'returns-summary': 'Returns summary', ops: 'Ops control centre', 'ops-queue': 'Ops queue', 'ops-client': 'Client timeline and notes', signup: 'Create your account', data: 'Data', 'library-detail': 'Format', classic: 'Classic mapping workspace', 'notice-data': 'Notice data'};
 function pageFor(name) {
   if (PAGES[name]) return PAGES[name];
   if (/^RUN\d+$/.test(name)) return [Records];
