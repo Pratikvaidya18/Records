@@ -117,7 +117,7 @@ const tierOf = s => s === 'critical' || s === 'error' ? 'r-err' : s === 'warning
       <div v-if="card.rows.length" class="r-table-wrap r-cc-table" tabindex="0" role="region" aria-label="Registers and why they apply">
         <table class="r-table">
           <thead><tr><th scope="col">Register format and why</th><th scope="col">Location</th><th scope="col">Status</th></tr></thead>
-          <tbody><tr v-for="r in card.rows" :key="r.format_id + r.location + r.period"><td class="r-cc-fmt"><strong class="r-small">{{ formatLabel(r.format_id) }}</strong><span class="r-mono r-xs r-muted">{{ r.format_id }}</span><span class="r-cc-why">{{ r.reason }}</span></td><td class="r-small">{{ r.location }} <span class="r-xs r-muted">· {{ periodText(r.period) }}</span></td><td><span class="r-badge" :class="APPLICABILITY[r.state]?.cls">{{ APPLICABILITY[r.state]?.label || r.state }}</span></td></tr></tbody>
+          <tbody><tr v-for="r in card.rows" :key="r.format_id + r.location + r.period"><td class="r-cc-fmt"><strong class="r-small r-cc-name">{{ formatLabel(r.format_id) }}</strong><span class="r-mono r-xs r-muted r-cc-id">{{ r.format_id }}</span><span class="r-cc-why">{{ r.reason }}</span></td><td class="r-small">{{ r.location }} <span class="r-xs r-muted">· {{ periodText(r.period) }}</span></td><td><span class="r-badge" :class="APPLICABILITY[r.state]?.cls">{{ APPLICABILITY[r.state]?.label || r.state }}</span></td></tr></tbody>
         </table>
       </div>
       <p v-if="card.more" class="r-xs r-muted r-m0">{{ card.more }} more listed in the full page, each with its reason.</p>
@@ -204,4 +204,6 @@ const tierOf = s => s === 'critical' || s === 'error' ? 'r-err' : s === 'warning
     <p v-if="card.trimmed" class="r-xs r-muted r-m0">Shortened to fit the conversation; the full list is on the page.</p>
     <RLink v-if="card.href" :to="card.href" class="r-cc-full">Open full page <span aria-hidden="true">→</span></RLink>
   </div>
-</template>
+</template>.r-cc-name, .r-cc-id { display: block; }
+.r-cc-id { overflow-wrap: anywhere; margin-bottom: 2px; }
+
