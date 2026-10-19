@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // ADM-LIB-01 Master obligation library: the owner's register and return
 // obligations (REGISTER_MASTER 1,519 · RETURNS_MASTER 134, owner supplied,

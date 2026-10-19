@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // Sub-navigation for one company: the owner's onboarding order
 // (Profile → Locations → Compliance profile → Policies → Settings).

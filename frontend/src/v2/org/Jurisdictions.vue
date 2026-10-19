@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // CL-LOC-04 Jurisdiction mapping: every location in the work context with
 // its suggested labour office / circle and confidence; accept one, accept

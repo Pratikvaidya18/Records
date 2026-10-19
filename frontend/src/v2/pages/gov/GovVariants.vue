@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // ADM-VAR-01 Variant builder: state/city/AG/scenario variants of obligations
 // with effective dates. Variants are drafts until published in a release.

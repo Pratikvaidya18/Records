@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // CL-BILL-04 Checkout (buy credits or a credits plan): POST
 // /billing/credits/quote (proforma) and /billing/credits/checkout with an

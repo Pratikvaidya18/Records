@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 """Encode the owner's "Registers Returns Engine Complete Repository.xlsx"
 reference sheets as JSON for the master obligation library (workstream D,
 ADM-LIB-01). Run with python3 -I. The workbook itself is never committed;

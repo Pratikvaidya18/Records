@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Shared helpers for workstream A's organisation screens.
 import {api, asList, session} from '../api.js';
 import {wctx} from '../workContext.js';

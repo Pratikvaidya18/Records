@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // CL-LOC-05 Location mapping resolver: raw location values from messy files
 // (codes an upload could not match) mapped to a known location. Uploads then

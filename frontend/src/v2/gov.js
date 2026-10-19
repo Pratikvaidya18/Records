@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Workstream D: small helpers shared by the governance screens (GOV01–GOV05
 // and the owner-sitemap library/template screens). Every call goes to the
 // real /api/v2/gov API; nothing here fabricates data.

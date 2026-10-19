@@ -1,4 +1,4 @@
-/* Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. */
+/* Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. */
 /* Workstream A organisation screens. Built on base.css tokens and classes. */
 .o-tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--r-rule);margin:0 0 22px;scrollbar-width:thin}
 .o-tab{flex:0 0 auto;padding:10px 14px;border-bottom:2px solid transparent;color:var(--r-text-2);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}

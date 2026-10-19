@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // OPS-TPL-01 Template resolver queue: obligations whose template is
 // NOT_FOUND, LOW or REVIEW, with the top library matches and what companies
