@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // RUN15 Secure delivery and receipts: share the approved version of a bundle
 // with a member or an external recipient by a time-limited link (no email is

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
 // Workstream B: RUN09 requests, RUN15 delivery, RUN07 facts, RUN10 advisory,
 // the public shared link and the MySpace intents.
 import {test, expect, afterEach, vi} from 'vitest';

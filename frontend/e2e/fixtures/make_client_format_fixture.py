@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
 """Synthetic client-format payroll export for PR-15 (map your own file).
 Headers deliberately differ from the Records input template. Invented people;
 location name matches the synthetic demo company's Bengaluru HQ office."""
