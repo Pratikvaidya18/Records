@@ -159,7 +159,7 @@ func mustRuleMW() ruleMWDoc {
 func init() {
 	for i := range ruleMW.Entries {
 		e := &ruleMW.Entries[i]
-		ruleMWByST[e.State] = append(ruleMWByST[e.State], e)
+		ruleMWByST[ruleStateKey(e.State)] = append(ruleMWByST[ruleStateKey(e.State)], e)
 	}
 	for _, x := range []struct {
 		b []byte
@@ -175,8 +175,8 @@ func init() {
 // RuleMWStates lists the states with owner minimum-wage rows (coverage report).
 func RuleMWStates() map[string]int {
 	out := map[string]int{}
-	for st, es := range ruleMWByST {
-		out[st] = len(es)
+	for _, es := range ruleMWByST {
+		out[es[0].State] = len(es)
 	}
 	return out
 }
@@ -185,7 +185,7 @@ func RuleMWStates() map[string]int {
 func RuleMWEntries(state string) []RuleMWEntry {
 	var out []RuleMWEntry
 	for _, e := range ruleMW.Entries {
-		if state == "" || e.State == state {
+		if state == "" || ruleStateKey(e.State) == ruleStateKey(state) {
 			out = append(out, e)
 		}
 	}
@@ -277,7 +277,7 @@ type ruleMWFloor struct {
 // shortfall against it is a shortfall under every candidate. ok=false when
 // the state has no row in force on date.
 func ruleMWLookup(state, zone, skill, designation, sched, date string) (ruleMWFloor, bool) {
-	es := ruleMWByST[state]
+	es := ruleMWByST[ruleStateKey(state)]
 	// Only notifications of the current cycle: rows effective within six
 	// months of the state's latest notification on or before date (older
 	// matrices carry other category labels and would otherwise linger).

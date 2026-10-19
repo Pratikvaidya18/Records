@@ -147,7 +147,7 @@ func ruleCoverageMarkdown() string {
 		states[x.State] = true
 	}
 	for _, st := range ruleSortedKeys(states) {
-		es := ruleMWByST[st]
+		es := ruleMWByST[ruleStateKey(st)]
 		per := map[string]bool{}
 		conf := 0
 		for _, e := range es {
