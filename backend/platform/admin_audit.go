@@ -75,22 +75,22 @@ func newAuditLog(dataDir string) *auditLog {
 	return &auditLog{dir: filepath.Join(dataDir, "audit"), heads: map[string]auditHead{}}
 }
 
-var monthRe = regexp.MustCompile(`^20[0-9]{2}-(0[1-9]|1[0-2])$`)
+var auditMonthRe = regexp.MustCompile(`^20[0-9]{2}-(0[1-9]|1[0-2])$`)
 
 func (l *auditLog) paths(orgID, month string) (string, string, error) {
-	if !validID(orgID) || !monthRe.MatchString(month) {
+	if !validID(orgID) || !auditMonthRe.MatchString(month) {
 		return "", "", fmt.Errorf("audit: invalid org %q or month %q", orgID, month)
 	}
 	d := filepath.Join(l.dir, orgID)
 	return filepath.Join(d, month+".jsonl"), filepath.Join(d, month+".head.json"), nil
 }
 
-func genesis(orgID, month string) string {
+func auditGenesis(orgID, month string) string {
 	h := sha256.Sum256([]byte("records-audit-genesis|" + orgID + "|" + month))
 	return hex.EncodeToString(h[:])
 }
 
-func lineHash(line []byte) string {
+func auditLineHash(line []byte) string {
 	h := sha256.Sum256(line)
 	return hex.EncodeToString(h[:])
 }
@@ -106,7 +106,7 @@ func (l *auditLog) head(orgID, month string) (auditHead, error) {
 	if err != nil {
 		return auditHead{}, err
 	}
-	h := auditHead{Last: genesis(orgID, month)}
+	h := auditHead{Last: auditGenesis(orgID, month)}
 	if b, err := os.ReadFile(headPath); err == nil {
 		if err := json.Unmarshal(b, &h); err != nil {
 			return auditHead{}, fmt.Errorf("audit: corrupt head %s: %w", headPath, err)
@@ -117,7 +117,7 @@ func (l *auditLog) head(orgID, month string) (auditHead, error) {
 			sc.Buffer(make([]byte, 64*1024), 1<<20)
 			for sc.Scan() {
 				h.Seq++
-				h.Last = lineHash(sc.Bytes())
+				h.Last = auditLineHash(sc.Bytes())
 			}
 			f.Close()
 		}
@@ -163,7 +163,7 @@ func (l *auditLog) append(e AuditEntry) (AuditEntry, error) {
 	if werr != nil {
 		return e, werr
 	}
-	nh := auditHead{Seq: e.Seq, Last: lineHash(line)}
+	nh := auditHead{Seq: e.Seq, Last: auditLineHash(line)}
 	hb, _ := json.Marshal(nh)
 	if err := writeFileAtomic(headPath, hb); err != nil {
 		delete(l.heads, e.OrgID+"|"+month) // rescan next time
@@ -181,7 +181,7 @@ func (l *auditLog) months(orgID string) []string {
 	ents, _ := os.ReadDir(filepath.Join(l.dir, orgID))
 	var out []string
 	for _, e := range ents {
-		if m := strings.TrimSuffix(e.Name(), ".jsonl"); m != e.Name() && monthRe.MatchString(m) {
+		if m := strings.TrimSuffix(e.Name(), ".jsonl"); m != e.Name() && auditMonthRe.MatchString(m) {
 			out = append(out, m)
 		}
 	}
@@ -263,7 +263,7 @@ func (l *auditLog) verify(orgID, month string) AuditVerification {
 		return v
 	}
 	defer f.Close()
-	prev := genesis(orgID, month)
+	prev := auditGenesis(orgID, month)
 	br := bufio.NewReader(f)
 	for {
 		line, err := br.ReadBytes('\n')
@@ -297,7 +297,7 @@ func (l *auditLog) verify(orgID, month string) AuditVerification {
 			v.BadSeq, v.Problem = v.Lines, "line belongs to another org"
 			return v
 		}
-		prev = lineHash(line)
+		prev = auditLineHash(line)
 	}
 	var h auditHead
 	b, err := os.ReadFile(headPath)
@@ -681,7 +681,7 @@ func (s *Server) handleAuditVerify(w http.ResponseWriter, r *http.Request, _ par
 		return e
 	}
 	month := r.URL.Query().Get("month")
-	if month != "" && !monthRe.MatchString(month) {
+	if month != "" && !auditMonthRe.MatchString(month) {
 		return errf(http.StatusBadRequest, "invalid_month", "month must be YYYY-MM")
 	}
 	out := []AuditVerification{}

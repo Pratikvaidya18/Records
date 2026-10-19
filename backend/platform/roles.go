@@ -241,16 +241,49 @@ func init() {
 // contracts and worker assignments (entities.go, portfolio.go, contracts.go).
 // context.set is every user's own header preference (like MySpace history).
 var orgPortfolioCaps = map[string][]string{
-	"consultant_admin":    {"client.read", "client.manage", "client.handoff"},
-	"consultant_preparer": {"client.read", "client.handoff"},
-	"contractor_admin":    {"contract.read", "contract.write", "assignment.read", "assignment.write"},
-	"contractor_preparer": {"contract.read", "assignment.read", "assignment.write"},
+	"company_admin":       {"tenant.create", "policy.write"},
+	"group_admin":         {"tenant.create", "policy.write"},
+	"company_user":        {"policy.write"},
+	"preparer":            {"policy.write"},
+	"consultant_admin":    {"client.read", "client.manage", "client.handoff", "tenant.create", "policy.write"},
+	"consultant_preparer": {"client.read", "client.handoff", "policy.write"},
+	"contractor_admin":    {"contract.read", "contract.write", "assignment.read", "assignment.write", "tenant.create", "policy.write"},
+	"contractor_preparer": {"contract.read", "assignment.read", "assignment.write", "policy.write"},
 }
 
 func init() {
 	for id, d := range roleTable {
 		d.Caps = caps(d.Caps, []string{"context.set"}, orgPortfolioCaps[id])
 		roleTable[id] = d
+	}
+}
+
+// phase 2: managed service (workstream C) — Karma roles in kind "karma" orgs
+// and the client side of service requests (service.go). A Karma manager
+// triages, assigns and escalates every case of the Karma org; an operator
+// works only the cases assigned to them and may open a client workspace
+// only under that client's active support access grant (support.access,
+// admin_grants.go). Neither is a client approver.
+var karmaRoleDefs = []roleDef{
+	{ID: "karma_manager", Label: "Karma service manager", Workspace: "karma", OrgKinds: []string{"karma"},
+		Caps: caps([]string{"workspace.read", "service.read", "service.manage"})},
+	{ID: "karma_operator", Label: "Karma operator", Workspace: "karma", OrgKinds: []string{"karma"},
+		Caps: caps([]string{"workspace.read", "service.read", "service.work", "support.access"})},
+}
+
+func init() {
+	// Every client role that may change anything may also ask Karma for help.
+	for id, d := range roleTable {
+		if contains(d.OrgKinds, "company") || contains(d.OrgKinds, "consultant") || contains(d.OrgKinds, "contractor") {
+			if contains(d.Caps, "source.write") || contains(d.Caps, "approval.decide") || d.Admin {
+				d.Caps = caps(d.Caps, []string{"service.request"})
+				roleTable[id] = d
+			}
+		}
+	}
+	for _, d := range karmaRoleDefs {
+		roleTable[d.ID] = d
+		roleOrder = append(roleOrder, d.ID)
 	}
 }
 

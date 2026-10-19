@@ -252,12 +252,11 @@ func TestHScopeChangeRequestReview(t *testing.T) {
 	if r := admin.do("POST", "/scope/requests/"+id+"/decision", map[string]any{"status": "accepted", "note": "ok"}); r.Status != http.StatusForbidden {
 		t.Fatalf("client decided own request: %d", r.Status)
 	}
-	if !roleTable["support_operator"].hasCap("scope.review") {
-		t.Fatal("support operator must review scope disputes")
+	if !contains(roleTable["support_operator"].Caps, "scope.review") || !contains(roleTable["karma_operator"].Caps, "scope.review") {
+		t.Fatal("support and Karma operators must review scope disputes")
 	}
 }
 
-func (d roleDef) hasCap(c string) bool { return contains(d.Caps, c) }
 
 // ---------- evidence safety ----------
 

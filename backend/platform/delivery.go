@@ -91,7 +91,7 @@ const (
 	sharedPerTokenPerMinute = 10
 )
 
-func ipHash(orgID, ip string) string { return hashParts("records-ip-v1", orgID, ip)[:32] }
+func ipHash(orgID, ip string) string { return bHashParts("records-ip-v1", orgID, ip)[:32] }
 
 // ---------- views ----------
 
