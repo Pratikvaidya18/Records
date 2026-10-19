@@ -4,7 +4,7 @@
 // when the API has no answer, the card says so. No AI service is connected.
 import {api, asList, session} from './api.js';
 // buildBundleRequest is the request shape BundleBuilder sends to POST /applicability and POST /bundles.
-import {store, run, refreshDatasets, refreshLocations, refreshBundles, bundleDetail, byNewest, locationName, buildBundleRequest} from './store.js';
+import {store, run, refreshDatasets, refreshLocations, refreshBundles, bundleDetail, byNewest, locationName, buildBundleRequest, loadFormatNames} from './store.js';
 import {can, access, P} from './nav.js';
 import {parse, mergeEntities, missingFor, isFollowUp, understoodChips, topicOf, inspectionLabel, periodText, dateText, addMonths, LEXICON} from './assistant.js';
 import {monthOf, todayISO, sortPeriods} from './constants.js';
@@ -262,7 +262,8 @@ async function applicabilityAnswer(e) {
 
 /** POST /applicability for a BundleBuilder-shaped request and summarise it. */
 export async function applicabilityFor(req, scopeLabel, ds) {
-  const items = asList(await api('/applicability', {method: 'POST', body: req}), 'items');
+  const [appl] = await Promise.all([api('/applicability', {method: 'POST', body: req}), loadFormatNames()]);
+  const items = asList(appl, 'items');
   const counts = items.reduce((m, a) => (m[a.state] = (m[a.state] || 0) + 1, m), {});
   const applicable = items.filter(a => a.state === 'applicable');
   const others = items.filter(a => a.state !== 'applicable');
