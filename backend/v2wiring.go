@@ -78,6 +78,10 @@ func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), 
 			srv.Close()
 			return nil, nil, fmt.Errorf("seeding the synthetic demo organisation: %w", err)
 		}
+		if err := srv.SeedPlatform(); err != nil { // phase 2: platform org and its personas (seed_platform.go)
+			srv.Close()
+			return nil, nil, fmt.Errorf("seeding the synthetic platform organisation: %w", err)
+		}
 	}
 	return srv.Handler(), srv.Close, nil
 }

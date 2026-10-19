@@ -209,3 +209,28 @@ func init() {
 		roleOrder = append(roleOrder, d.ID)
 	}
 }
+
+// phase 2: governance (workstream D) — compliance authoring roles in the
+// kind "platform" org (docs/project/CONTRACTS_PHASE2.md). Separation of
+// duties: an author drafts layouts, rules and configuration and runs the
+// sandbox; a checker reviews releases with sandbox evidence; a publisher
+// publishes and rolls back. The release handlers also enforce maker ≠
+// checker ≠ publisher per release (gov_releases.go).
+var govRoleDefs = []roleDef{
+	{ID: "compliance_author", Label: "Compliance author", Workspace: "governance", OrgKinds: []string{"platform"},
+		Caps: caps([]string{"workspace.read", "applicability.read", "layout.read", "layout.write", "rule.read", "rule.write",
+			"sandbox.read", "sandbox.run", "release.read", "configuration.read", "configuration.write"})},
+	{ID: "compliance_checker", Label: "Compliance checker", Workspace: "governance", OrgKinds: []string{"platform"},
+		Caps: caps([]string{"workspace.read", "applicability.read", "layout.read", "rule.read", "sandbox.read", "sandbox.run",
+			"release.read", "release.review", "release.check", "configuration.read"})},
+	{ID: "release_publisher", Label: "Release publisher", Workspace: "governance", OrgKinds: []string{"platform"},
+		Caps: caps([]string{"workspace.read", "applicability.read", "layout.read", "rule.read", "sandbox.read", "release.read",
+			"release.publish", "configuration.read"})},
+}
+
+func init() {
+	for _, d := range govRoleDefs {
+		roleTable[d.ID] = d
+		roleOrder = append(roleOrder, d.ID)
+	}
+}
