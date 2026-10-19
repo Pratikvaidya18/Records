@@ -1,6 +1,7 @@
 package compliance
 
 import (
+	"strings"
 	"testing"
 
 	"interim-registers/workforce"
@@ -50,7 +51,7 @@ func TestReturnsCalendarDueDates(t *testing.T) {
 	}
 	found := 0
 	for _, u := range unsupported {
-		if u.LocationID == "L-TG" && u.Reason != "" {
+		if u.LocationID == "L-TG" && strings.HasPrefix(u.Reason, "Not yet researched for Telangana") {
 			found++
 		}
 	}

@@ -165,3 +165,26 @@ Inspection presets:
 2. Add an optional `Earnings` key `retaining` (retaining allowance), which is part of wages under s.2(y) and the EPF Act.
 3. Add an optional `RestructureLine.GratuityBaseDelta`. It is currently described in the proposal text.
 4. Add an optional `Location.Registrations["esi_code"]` convention to the contract. The engine uses it to decide whether a missing ESI deduction is an error or a warning.
+
+## Owner returns pack (returns calendar)
+
+`returns_pack.v1.json` encodes the owner's Karma Returns Pack workbook `03_Calendar_and_Universe/Karma_Returns_Universe_and_Calendar_v1.0.xlsx`. It is regenerated with `python3 -I tools/returns_pack/convert_pack.py <pack>/Returns backend/compliance/returns_pack.v1.json`; the workbook's sha256 is recorded in the file. `returns_pack.go` adds it to `ReturnsCalendar`. Every item it adds has provenance status `owner_supplied_unverified` and cites the sheet row.
+
+The three sheets are encoded as follows:
+
+- **Universe_Statutory (79 rows).** Each row is kept verbatim. `SCHEDULES` in the converter is a hand-written reading of each due-date text, one entry per return id, so every interpretation can be reviewed; 48 rows get one or more schedules. The other rows are listed in `unsupported` with the reason: event-driven, register, draft rules not in force, insufficient evidence, or not machine-readable.
+  - **Establishment filter.** Contract-labour returns (CLRA/ISMW/OSH contract labour) apply only to locations with `contractor_site` or a CLRA licence; Factories returns only to factories; S&E returns only to shops/commercial.
+  - **Facts Records does not hold.** Returns for trade unions, aggregators and international workers are listed as not computed, with the reason.
+  - **Portal-only returns.** These carry `portal_only: true` and `format_note: "portal only, no printable format"`.
+  - **Rows with two dates.** Bihar, Gujarat and Mizoram OSH annual returns give two dates in the notified text; both instances are listed, each with `conflict` set.
+- **Calendar_2026 (650 dated rows).** States are normalised. Each row becomes an `owner_calendar` item with `period_basis: "due_month"`, because the calendar states no wage period. CLRA, Factories and S&E rows use the same establishment filter.
+- **Universe_All_Jurisdictions.** Of these rows, 238 are neither statutory rows nor calendar rows. They are listed in `unsupported` as obligations with no due-date rule.
+
+When a pack row or calendar entry concerns the same obligation as a researched rule, the two are compared. The mapping is `packEquivalent`, plus `calendarRule` for calendar rows: EPF ECR, ESI, KA/MH PT monthly and KA/MH LWF.
+
+- **Same due date.** The pack is recorded in the item's `corroborations`.
+- **Different date.** Both items are kept, and each states the conflict in `conflict`.
+
+`TestOwnerPackConflicts` fixes the complete list for the demo states (2025-10 to 2026-12). Today the only conflict is Maharashtra PT for wage months 2025-12 and 2026-01: the researched rule gives the end of the following month (before the March 2026 change, single secondary source), while the owner's calendar gives the 15th (2026-01-15 and 2026-02-15).
+
+The engine keeps the three existing `unsupported` notes for Tamil Nadu PT/LWF and Haryana LWF. They now also point to the owner-pack items.

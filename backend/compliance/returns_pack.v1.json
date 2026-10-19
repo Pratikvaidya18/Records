@@ -1454,7 +1454,8 @@
      "day": 28,
      "years": [
       2025
-     ]
+     ],
+     "window": "due_date"
     }
    ],
    "no_schedule_reason": ""

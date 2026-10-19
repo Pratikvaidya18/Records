@@ -30,6 +30,7 @@ type packSchedule struct {
 	To           string          `json:"to,omitempty"`
 	Years        []int           `json:"years,omitempty"`
 	Conflict     bool            `json:"conflict,omitempty"`
+	Window       string          `json:"window,omitempty"` // "due_date": applicability window read against the due date
 	monthly      bool
 	months       map[string]bool
 }
@@ -358,6 +359,9 @@ func addPack(locs []workforce.Location, periods []string, from, to, today string
 						continue
 					}
 					first, last := periodFirstLast(p)
+					if s.Window == "due_date" {
+						first, last = due, due
+					}
 					if r.ApplicableFrom != "" && last < r.ApplicableFrom || r.ApplicableTo != "" && first > r.ApplicableTo {
 						continue
 					}

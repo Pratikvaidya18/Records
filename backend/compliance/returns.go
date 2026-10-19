@@ -84,9 +84,9 @@ var unsupportedRules = []struct {
 	states             map[string]bool
 	obligation, reason string
 }{
-	{map[string]bool{"Tamil Nadu": true}, "Professional tax", "Half-yearly schedule and due date unresolved (research found conflicting sources)."},
-	{map[string]bool{"Tamil Nadu": true}, "Labour welfare fund", "Frequency unresolved (annual by 31 Jan vs half-yearly)."},
-	{map[string]bool{"Haryana": true}, "Labour welfare fund", "Contribution schedule not researched yet."},
+	{map[string]bool{"Tamil Nadu": true}, "Professional tax", "Half-yearly schedule and due date unresolved from public sources (conflicting); the owner's pack gives a Greater Chennai rule, listed as an owner_pack_rule item."},
+	{map[string]bool{"Tamil Nadu": true}, "Labour welfare fund", "Frequency unresolved from public sources (annual by 31 Jan vs half-yearly); the owner's pack gives 31 January (lead), listed as an owner_pack_rule item."},
+	{map[string]bool{"Haryana": true}, "Labour welfare fund", "Contribution schedule not researched from public sources; the owner's pack gives a monthly lead rule, listed as an owner_pack_rule item."},
 	{map[string]bool{"Haryana": true}, "Professional tax", "Not applicable: Haryana levies no professional tax (corroborated_secondary)."},
 }
 
@@ -98,6 +98,7 @@ func (e *Engine) ReturnsCalendar(locs []workforce.Location, from, to, today stri
 	items := []workforce.ReturnDue{}
 	unsupported := []workforce.ReturnUnsupported{}
 	periods := periodsBetween(from, to)
+	ruleOf := map[string]string{}
 	for _, loc := range locs {
 		for _, r := range dueRules {
 			if r.states != nil && !r.states[loc.State] {
@@ -112,10 +113,12 @@ func (e *Engine) ReturnsCalendar(locs []workforce.Location, from, to, today stri
 				if today > due {
 					st = "overdue"
 				}
+				id := ReturnID(r.key, loc.ID, p)
+				ruleOf[id] = r.key
 				items = append(items, workforce.ReturnDue{
-					ID: ReturnID(r.key, loc.ID, p), LocationID: loc.ID, LocationName: loc.Name, State: loc.State,
+					ID: id, LocationID: loc.ID, LocationName: loc.Name, State: loc.State,
 					Obligation: r.obligation, Authority: r.authority, ActCode: r.act, Period: p, DueDate: due,
-					Status: st, ComputedStatus: st, Provenance: r.prov,
+					Status: st, ComputedStatus: st, Provenance: r.prov, Origin: "sourced_rule",
 				})
 			}
 		}
@@ -126,10 +129,11 @@ func (e *Engine) ReturnsCalendar(locs []workforce.Location, from, to, today stri
 		}
 		if !researchedStates[loc.State] {
 			for _, o := range []string{"Professional tax", "Labour welfare fund"} {
-				unsupported = append(unsupported, workforce.ReturnUnsupported{LocationID: loc.ID, LocationName: loc.Name, State: loc.State, Obligation: o, Reason: "Not yet researched for " + loc.State + "; no due date is computed."})
+				unsupported = append(unsupported, workforce.ReturnUnsupported{LocationID: loc.ID, LocationName: loc.Name, State: loc.State, Obligation: o, Reason: "Not yet researched for " + loc.State + " from public sources; any rule from the owner's pack is listed as an owner_pack_rule item."})
 			}
 		}
 	}
+	addPack(locs, periods, from, to, today, &items, &unsupported, ruleOf)
 	sort.SliceStable(items, func(i, j int) bool {
 		if items[i].DueDate != items[j].DueDate {
 			return items[i].DueDate < items[j].DueDate

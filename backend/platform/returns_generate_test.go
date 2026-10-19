@@ -44,7 +44,7 @@ func returnItem(t *testing.T, c *client, from, to, location, obligation, period 
 	}
 	for _, it := range r.json(t)["items"].([]any) {
 		x := it.(map[string]any)
-		if x["location_name"] == location && strings.HasPrefix(x["obligation"].(string), obligation) && x["period"] == period {
+		if x["location_name"] == location && strings.HasPrefix(x["obligation"].(string), obligation) && x["period"] == period && x["origin"] == "sourced_rule" {
 			return x["id"].(string)
 		}
 	}
@@ -207,8 +207,8 @@ func TestGenerateReturnFiles(t *testing.T) {
 						t.Fatal(err)
 					}
 					if strings.HasSuffix(fm["name"].(string), ".txt") {
-					write(fm["name"].(string), b)
-				}
+						write(fm["name"].(string), b)
+					}
 				}
 			}
 		}
