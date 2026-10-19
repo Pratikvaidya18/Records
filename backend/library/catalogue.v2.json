@@ -40191,8 +40191,8 @@
      "label": "Signatue or thumb imprssion of the employees",
      "group": "",
      "number": "35",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "sign.employee",
+     "confidence": 0.9,
      "cell": "AI12",
      "col": 35
     },
@@ -87505,8 +87505,8 @@
      "label": "Signatue or thumb imprssion of the employees",
      "group": "",
      "number": "",
-     "binding": "",
-     "confidence": 0.0,
+     "binding": "sign.employee",
+     "confidence": 0.9,
      "cell": "AH11",
      "col": 34
     }
