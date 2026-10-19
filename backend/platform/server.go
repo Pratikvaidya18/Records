@@ -38,6 +38,7 @@ type Server struct {
 	jobs    *jobRunner
 	retgen  workforce.ReturnGenerator // optional (SetReturnGenerator)
 	notices noticeHolder              // notices packs (notices.go; SetNoticeGenerator)
+	imports onboardingImports         // onboarding workbook imports (onboarding_import.go)
 	gov     govHolder                 // phase 2 D: governance runtime (gov.go)
 
 	checkoutMu sync.Mutex // serialises idempotency-key handling
@@ -94,7 +95,7 @@ func NewServer(cfg Config, lib workforce.Library, r workforce.Renderer, c workfo
 func (s *Server) Handler() http.Handler { return s.router }
 
 // Close stops the bundle workers (in-flight items finish first).
-func (s *Server) Close() { s.jobs.stop(); s.stopNotices(); s.stopAdmin() }
+func (s *Server) Close() { s.jobs.stop(); s.stopNotices(); s.imports.stop(); s.stopAdmin() }
 
 func (s *Server) now() time.Time { return s.cfg.Clock().UTC() }
 

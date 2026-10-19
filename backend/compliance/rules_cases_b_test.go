@@ -122,7 +122,11 @@ var rcRcases3 = []rcase{
 	{"PF-001", "Sep 2026 straddles 17 Sep", rcSetM(0, func(m *workforce.MonthRecord) { *m = rcRMonth("E1", "2026-09") }), "fail"},
 	{"PF-057", "12% × 15000 = 1800", rcNoop, "pass"},
 	{"PF-057", "1700 below 1800", rcDed(0, "pf", "1700.00"), "fail"},
-	{"PF-057", "Oct 2026 (ceiling 25000): 12% × 25000 = 3000", rcSetM(0, func(m *workforce.MonthRecord) { *m = rcRMonth("E1", "2026-10"); m.Deductions["pf"] = "3000.00"; rcRFix(m) }), "pass"},
+	{"PF-057", "Oct 2026 (ceiling 25000): 12% × 25000 = 3000", rcSetM(0, func(m *workforce.MonthRecord) {
+		*m = rcRMonth("E1", "2026-10")
+		m.Deductions["pf"] = "3000.00"
+		rcRFix(m)
+	}), "pass"},
 	{"PF-055", "PF with UAN", rcNoop, "pass"},
 	{"PF-055", "PF without UAN", rcSetE(0, func(e *workforce.Employee) { e.UAN = "" }), "fail"},
 	{"PF-054", "PF with basic", rcNoop, "pass"},
@@ -247,11 +251,27 @@ var rcRcases3 = []rcase{
 	}, "fail"},
 
 	// ---------- LWF ----------
-	{"LABO-076", "MH June: 25 deducted", rcBoth(rcToFactory, rcSetM(0, func(m *workforce.MonthRecord) { *m = rcRMonth("E1", "2026-06"); m.Deductions["lwf"] = "25.00"; rcRFix(m) })), "pass"},
-	{"LABO-076", "MH June: 12 deducted", rcBoth(rcToFactory, rcSetM(0, func(m *workforce.MonthRecord) { *m = rcRMonth("E1", "2026-06"); m.Deductions["lwf"] = "12.00"; rcRFix(m) })), "fail"},
-	{"LABO-074", "LWF in a state with LWF", rcBoth(rcToFactory, rcSetM(0, func(m *workforce.MonthRecord) { *m = rcRMonth("E1", "2026-06"); m.Deductions["lwf"] = "25.00"; rcRFix(m) })), "pass"},
+	{"LABO-076", "MH June: 25 deducted", rcBoth(rcToFactory, rcSetM(0, func(m *workforce.MonthRecord) {
+		*m = rcRMonth("E1", "2026-06")
+		m.Deductions["lwf"] = "25.00"
+		rcRFix(m)
+	})), "pass"},
+	{"LABO-076", "MH June: 12 deducted", rcBoth(rcToFactory, rcSetM(0, func(m *workforce.MonthRecord) {
+		*m = rcRMonth("E1", "2026-06")
+		m.Deductions["lwf"] = "12.00"
+		rcRFix(m)
+	})), "fail"},
+	{"LABO-074", "LWF in a state with LWF", rcBoth(rcToFactory, rcSetM(0, func(m *workforce.MonthRecord) {
+		*m = rcRMonth("E1", "2026-06")
+		m.Deductions["lwf"] = "25.00"
+		rcRFix(m)
+	})), "pass"},
 	{"LABO-074", "LWF in Rajasthan (not applicable)", rcBoth(rcSetL(func(l *workforce.Location) { l.State = "Rajasthan" }), rcDed(0, "lwf", "10.00")), "fail"},
-	{"LABO-075", "MH LWF in June", rcBoth(rcToFactory, rcSetM(0, func(m *workforce.MonthRecord) { *m = rcRMonth("E1", "2026-06"); m.Deductions["lwf"] = "25.00"; rcRFix(m) })), "pass"},
+	{"LABO-075", "MH LWF in June", rcBoth(rcToFactory, rcSetM(0, func(m *workforce.MonthRecord) {
+		*m = rcRMonth("E1", "2026-06")
+		m.Deductions["lwf"] = "25.00"
+		rcRFix(m)
+	})), "pass"},
 	{"LABO-075", "MH LWF in August", rcBoth(rcToFactory, rcDed(0, "lwf", "25.00")), "fail"},
 	{"LWF-003", "MH employer 75", rcBoth(rcToFactory, rcSetM(0, func(m *workforce.MonthRecord) { m.Employer = map[string]string{"lwf": "75.00"} })), "pass"},
 	{"LWF-003", "MH employer 36", rcBoth(rcToFactory, rcSetM(0, func(m *workforce.MonthRecord) { m.Employer = map[string]string{"lwf": "36.00"} })), "fail"},
