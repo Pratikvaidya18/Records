@@ -24,9 +24,9 @@ var indianStates = []string{
 	"New Delhi",
 }
 
-var establishmentTypes = []string{"shop", "commercial", "factory", "contractor_site", "bocw_site"}
+var establishmentTypes = []string{"shop", "commercial", "factory", "contractor_site", "bocw_site", "ismw", "plantation", "mine", "motor_transport", "beedi_cigar", "other"}
 
-var registrationKeys = []string{"se", "factory_licence", "clra_licence", "bocw_registration", "pf_code", "esi_code", "pt_registration", "lwf_registration"}
+var registrationKeys = []string{"se", "factory_licence", "clra_licence", "clra_rc", "bocw_registration", "bocw_cess", "ismw_licence", "pf_code", "pf_subcode", "esi_code", "esi_subcode", "pt_registration", "lwf_registration"}
 
 var pinRe = regexp.MustCompile(`^[1-9][0-9]{5}$`)
 

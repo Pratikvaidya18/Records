@@ -28,10 +28,11 @@ var ErrDuplicateCode = errors.New("platform: duplicate code")
 type Entity struct {
 	ID             string            `json:"id"`
 	OrgID          string            `json:"org_id"`
-	Kind           string            `json:"kind"`                  // company | client | employer
-	Name           string            `json:"name"`                  // legal name
-	Code           string            `json:"code,omitempty"`        // company code, unique in the tenant (CL-COMP-02)
-	CommonName     string            `json:"common_name,omitempty"` // short / common name
+	Kind           string            `json:"kind"`                   // company | client | employer
+	Name           string            `json:"name"`                   // legal name
+	Code           string            `json:"code,omitempty"`         // company code, unique in the tenant (CL-COMP-02)
+	CountryCode    string            `json:"country_code,omitempty"` // IN only for now
+	CommonName     string            `json:"common_name,omitempty"`  // short / common name
 	GSTIN          string            `json:"gstin,omitempty"`
 	SignatoryName  string            `json:"signatory_name,omitempty"`
 	SignatoryDesig string            `json:"signatory_designation,omitempty"`
@@ -216,6 +217,8 @@ type orgState struct {
 	Unresolved  map[string]UnresolvedCode  `json:"unresolved_codes"` // key org id|normalised code
 	Memberships map[string]Membership      `json:"memberships"`
 	Tenants     map[string]TenantSettings  `json:"tenant_settings"` // key org id
+	// Establishments group an entity's locations (store_onboarding.go).
+	Establishments map[string]Establishment `json:"establishments"`
 }
 
 func (o *orgState) init() {
@@ -257,6 +260,9 @@ func (o *orgState) init() {
 	}
 	if o.Tenants == nil {
 		o.Tenants = map[string]TenantSettings{}
+	}
+	if o.Establishments == nil {
+		o.Establishments = map[string]Establishment{}
 	}
 }
 

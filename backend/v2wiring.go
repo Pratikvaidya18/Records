@@ -68,6 +68,12 @@ func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), 
 	srv.SetReturnGenerator(returnsout.New(engine, renderer, returnsout.Config{TemplatesDir: templates}))
 	// Statutory display notices and abstracts (notices_wiring.go, D-016).
 	wireNotices(srv, formats, getenv)
+	// Online payment through Razorpay, only when all three keys are set in
+	// the environment (admin_payments.go). Without them the Pay button is
+	// disabled and bank-transfer invoices still work.
+	if rz, ok := platform.RazorpayConfigFromEnv(getenv); ok {
+		srv.SetPaymentProvider(platform.NewRazorpay(rz))
+	}
 	seed, err := seedDemo(getenv)
 	if err != nil {
 		srv.Close()

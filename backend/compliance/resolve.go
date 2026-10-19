@@ -209,6 +209,7 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 		entries = append(entries, f)
 	}
 	explicit := len(req.FormatIDs) > 0
+	actOf := scopeActIndex(entries) // for scopeGaps (resolve_scope.go)
 	for _, loc := range locs {
 		if len(req.LocationIDs) > 0 && !contains(req.LocationIDs, loc.ID) {
 			continue
@@ -236,6 +237,7 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 				b, ok := bases[act]
 				if !ok {
 					b = e.basisFor(loc.State, act, ref, rulesStatus)
+					b = scopeCentralBasis(loc, act, b) // appropriate government (resolve_scope.go)
 					if b.stateFinal && !stateHas[[2]string{loc.State, act}] {
 						b = codeBasis{false, FallbackReason + ": " + strings.TrimPrefix(b.detail, "State final: ") + " but no state format in the library; Central Code format used per " + ownerGuide}
 					}
@@ -252,9 +254,15 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 				if f.State != loc.State && f.State != "Central" {
 					continue
 				}
+				if skip, why := scopeSphereSkip(loc, f); skip { // appropriate government (resolve_scope.go)
+					if explicit {
+						items = append(items, workforce.Applicability{FormatID: f.ID, LocationID: loc.ID, Period: per, State: "not_applicable", Reason: why})
+					}
+					continue
+				}
 				// A Central old-law format applies to central-sphere establishments
 				// (not modelled), except Acts whose central rules apply in every state.
-				if f.State == "Central" && f.Regime == RegimePreCode && !allStateActs[f.ActCode] {
+				if f.State == "Central" && f.Regime == RegimePreCode && !allStateActs[f.ActCode] && !scopeCentralSphere(loc, f.ActCode) {
 					if explicit {
 						items = append(items, workforce.Applicability{FormatID: f.ID, LocationID: loc.ID, Period: per, State: "not_applicable",
 							Reason: "Central-sphere old-law format; " + loc.State + " establishments use the state rules"})
@@ -328,6 +336,7 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 						inter = true
 					}
 				}
+				inter = scopeTypeMatch(f, known, inter) // type covers its Act (resolve_scope.go)
 				if !inter {
 					if explicit {
 						a.State = "not_applicable"
@@ -363,6 +372,7 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 				}
 				items = append(items, a)
 			}
+			items = append(items, scopeGaps(loc, per, regime, known, items, actOf, req)...) // resolve_scope.go
 			missing := map[string]bool{}
 			for _, g := range order {
 				rs := has[g]

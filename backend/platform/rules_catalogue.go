@@ -31,6 +31,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -201,8 +202,52 @@ func (s *Server) orgMasters(orgID string) (workforce.OrgMasters, bool) {
 	if err != nil {
 		return m, false
 	}
+	m.ComponentMapping = rulesMergeClassification(m.ComponentMapping, s.componentMaster(orgID))
 	n := len(m.ComponentMapping) + len(m.StatutoryRates) + len(m.CompanyPolicy) + len(m.MWRates) + len(m.DesignationMW)
 	return m, n > 0
+}
+
+// rulesMergeClassification overlays the RUN07 classification (workstream B,
+// keyed by earning/deduction key) on the uploaded Component_Mapping_Master so
+// the rules and the classification step never disagree: the classification
+// step is where the user confirms a head, so its fields win.
+func rulesMergeClassification(rows []workforce.ComponentMapping, cls map[string]ComponentMaster) []workforce.ComponentMapping {
+	if len(cls) == 0 {
+		return rows
+	}
+	at := map[string]int{}
+	for i, r := range rows {
+		at[r.SalaryHead] = i
+	}
+	keys := make([]string, 0, len(cls))
+	for k := range cls {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		c := cls[k]
+		row := workforce.ComponentMapping{SalaryHead: k}
+		i, ok := at[k]
+		if ok {
+			row = rows[i]
+		}
+		for _, f := range []struct {
+			dst *string
+			v   string
+		}{{&row.HeadType, c.HeadType}, {&row.IsRegular, c.IsRegular},
+			{&row.PFIncludible, c.PFIncludible}, {&row.ESIIncludible, c.ESIIncludible}, {&row.MWIncludible, c.MWIncludible},
+			{&row.BonusRelated, c.BonusRelated}, {&row.LeaveEncashment, c.LeaveEncashment}, {&row.OTRelated, c.OTRelated}} {
+			if f.v != "" {
+				*f.dst = f.v
+			}
+		}
+		if ok {
+			rows[i] = row
+		} else {
+			rows = append(rows, row)
+		}
+	}
+	return rows
 }
 
 // withMasters applies the organisation's validation masters to an engine

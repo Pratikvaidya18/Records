@@ -306,7 +306,7 @@ func (s *Server) handleCreditQuote(w http.ResponseWriter, r *http.Request, _ par
 // POST /billing/credits/checkout (Idempotency-Key) — TEST MODE purchase.
 func (s *Server) handleCreditCheckout(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	if !s.cfg.TestModePayments {
-		return errf(http.StatusServiceUnavailable, "payments_disabled", "payments are not enabled on this server (only TEST MODE checkout exists)")
+		return errf(http.StatusServiceUnavailable, "payments_disabled", "TEST MODE checkout is not enabled on this server")
 	}
 	var req checkoutCreditReq
 	if e := decodeJSON(r, &req); e != nil {
@@ -320,71 +320,27 @@ func (s *Server) handleCreditCheckout(w http.ResponseWriter, r *http.Request, _ 
 	if e != nil {
 		return e
 	}
+	plan := s.creditPlanByID(inv.PlanID)
 	now := s.now()
-	cfg := inv.Seller
-	var p creditPlan
-	if inv.Kind == "credit_plan" {
-		plans, _, _ := s.creditsConfig()
-		for _, x := range plans {
-			if x.ID == inv.PlanID {
-				p = x
-			}
-		}
-	}
 	inv.ID, inv.Date, inv.CreatedBy, inv.Status = newID("inv_"), now, a.User.Email, "paid"
 	var replay *CreditInvoice
 	err := s.repo.AdminMutate(func(st *adminState) error {
 		c := &st.Credits
 		if key != "" {
 			if id, ok := c.Idempotency[a.Org.ID+"|"+key]; ok {
-				for _, x := range c.Invoices[a.Org.ID] {
-					if x.ID == id {
-						x := x
-						replay = &x
-					}
-				}
+				replay = creditFindInvoice(c, a.Org.ID, id)
 				return errNoChange
 			}
 		}
-		seq := c.InvoiceSeq + 1
-		if cfg.NextNumber > seq {
-			seq = cfg.NextNumber
-		}
-		c.InvoiceSeq = seq
-		inv.Number = fmt.Sprintf("%s-%s-%06d", cfg.NumberPrefix, now.Format("2006"), seq)
+		number, receipt := creditNextNumber(c, inv.Seller, now)
+		inv.Number = number
 		inv.Payment = Payment{ID: newID("pay_"), Method: req.PaymentMethod, Status: "succeeded", Amount: inv.Total, At: now,
-			ReceiptNo: fmt.Sprintf("%s-R-%06d", cfg.NumberPrefix, seq), TestMode: true, ProviderRef: "TEST-" + strings.ToUpper(randomToken(6))}
+			ReceiptNo: receipt, TestMode: true, ProviderRef: "TEST-" + strings.ToUpper(randomToken(6))}
 		c.Invoices[a.Org.ID] = append(c.Invoices[a.Org.ID], inv)
 		if key != "" {
 			c.Idempotency[a.Org.ID+"|"+key] = inv.ID
 		}
-		c.refreshIncluded(a.Org.ID, now)
-		wl := c.Wallets[a.Org.ID]
-		wl.OrgID = a.Org.ID
-		if inv.Kind == "credit_plan" {
-			start := now
-			if old, ok := c.Subs[a.Org.ID]; ok && old.active(now) && old.PlanID == p.ID {
-				start = old.StartedAt // renewal extends the same plan
-				now2 := old.EndsAt
-				c.Subs[a.Org.ID] = CreditSubscription{OrgID: a.Org.ID, PlanID: p.ID, PlanName: p.Name, Tier: p.Tier, IncludedMonthly: p.IncludedCredits,
-					MaxCompanies: p.MaxCompanies, MaxLocations: p.MaxLocations, StartedAt: start, EndsAt: now2.AddDate(0, inv.Months, 0), InvoiceID: inv.ID}
-			} else {
-				c.Subs[a.Org.ID] = CreditSubscription{OrgID: a.Org.ID, PlanID: p.ID, PlanName: p.Name, Tier: p.Tier, IncludedMonthly: p.IncludedCredits,
-					MaxCompanies: p.MaxCompanies, MaxLocations: p.MaxLocations, StartedAt: now, EndsAt: now.AddDate(0, inv.Months, 0), InvoiceID: inv.ID}
-				// this month's included credits start now
-				if wl.IncludedPeriod == now.Format("2006-01") && wl.Included < p.IncludedCredits {
-					add := p.IncludedCredits - wl.Included
-					wl.Included = p.IncludedCredits
-					c.Wallets[a.Org.ID] = wl
-					c.post(CreditTxn{OrgID: a.Org.ID, At: now, Type: "grant", Credits: add, InvoiceID: inv.ID, Period: now.Format("2006-01"), Note: "included credits of " + p.Name, By: a.User.Email})
-				}
-			}
-		} else {
-			wl.Purchased += inv.Credits
-			wl.UpdatedAt = now
-			c.Wallets[a.Org.ID] = wl
-			c.post(CreditTxn{OrgID: a.Org.ID, At: now, Type: "purchase", Credits: inv.Credits, InvoiceID: inv.ID, Note: inv.Lines[0].Description, By: a.User.Email})
-		}
+		creditApply(c, a.Org.ID, inv, plan, now, a.User.Email)
 		return nil
 	})
 	if replay != nil {
@@ -395,13 +351,82 @@ func (s *Server) handleCreditCheckout(w http.ResponseWriter, r *http.Request, _ 
 	if err != nil {
 		return repoErr(err)
 	}
+	s.notifyPaid(a.Org.ID, inv, "TEST MODE")
+	writeJSON(w, http.StatusCreated, map[string]any{"invoice": inv, "wallet": s.walletView(a.Org.ID)})
+	return nil
+}
+
+// creditPlanByID returns the published credits plan with id ("" or unknown:
+// the zero plan).
+func (s *Server) creditPlanByID(id string) creditPlan {
+	plans, _, _ := s.creditsConfig()
+	for _, p := range plans {
+		if p.ID == id {
+			return p
+		}
+	}
+	return creditPlan{}
+}
+
+func creditFindInvoice(c *creditState, orgID, id string) *CreditInvoice {
+	for _, x := range c.Invoices[orgID] {
+		if x.ID == id {
+			x := x
+			return &x
+		}
+	}
+	return nil
+}
+
+// creditNextNumber takes the next invoice and receipt number. Issued numbers
+// are never reused: the sequence is the larger of the configured next number
+// and the last issued + 1.
+func creditNextNumber(c *creditState, cfg invoiceConfig, now time.Time) (string, string) {
+	seq := c.InvoiceSeq + 1
+	if cfg.NextNumber > seq {
+		seq = cfg.NextNumber
+	}
+	c.InvoiceSeq = seq
+	return fmt.Sprintf("%s-%s-%06d", cfg.NumberPrefix, now.Format("2006"), seq), fmt.Sprintf("%s-R-%06d", cfg.NumberPrefix, seq)
+}
+
+// creditApply gives the org what a paid invoice bought: purchased credits, or
+// a credits plan term with this month's included credits.
+func creditApply(c *creditState, orgID string, inv CreditInvoice, p creditPlan, now time.Time, by string) {
+	c.refreshIncluded(orgID, now)
+	wl := c.Wallets[orgID]
+	wl.OrgID = orgID
+	if inv.Kind != "credit_plan" {
+		wl.Purchased += inv.Credits
+		wl.UpdatedAt = now
+		c.Wallets[orgID] = wl
+		c.post(CreditTxn{OrgID: orgID, At: now, Type: "purchase", Credits: inv.Credits, InvoiceID: inv.ID, Note: inv.Lines[0].Description, By: by})
+		return
+	}
+	sub := CreditSubscription{OrgID: orgID, PlanID: p.ID, PlanName: p.Name, Tier: p.Tier, IncludedMonthly: p.IncludedCredits,
+		MaxCompanies: p.MaxCompanies, MaxLocations: p.MaxLocations, StartedAt: now, EndsAt: now.AddDate(0, inv.Months, 0), InvoiceID: inv.ID}
+	if old, ok := c.Subs[orgID]; ok && old.active(now) && old.PlanID == p.ID {
+		// a renewal of the same plan extends its term
+		sub.StartedAt, sub.EndsAt = old.StartedAt, old.EndsAt.AddDate(0, inv.Months, 0)
+		c.Subs[orgID] = sub
+		return
+	}
+	c.Subs[orgID] = sub
+	if wl.IncludedPeriod == now.Format("2006-01") && wl.Included < p.IncludedCredits {
+		add := p.IncludedCredits - wl.Included
+		wl.Included = p.IncludedCredits
+		c.Wallets[orgID] = wl
+		c.post(CreditTxn{OrgID: orgID, At: now, Type: "grant", Credits: add, InvoiceID: inv.ID, Period: now.Format("2006-01"), Note: "included credits of " + p.Name, By: by})
+	}
+}
+
+// notifyPaid tells the org a payment succeeded.
+func (s *Server) notifyPaid(orgID string, inv CreditInvoice, how string) {
 	what := fmt.Sprintf("%d credits added", inv.Credits)
 	if inv.Kind == "credit_plan" {
 		what = "credits plan active"
 	}
-	s.notify(a.Org.ID, "billing", "Payment succeeded (TEST MODE): "+what, "Invoice "+inv.Number+" · ₹"+inv.Total, "/records/workspace/billing/invoices")
-	writeJSON(w, http.StatusCreated, map[string]any{"invoice": inv, "wallet": s.walletView(a.Org.ID)})
-	return nil
+	s.notify(orgID, "billing", "Payment received ("+how+"): "+what, "Invoice "+inv.Number+" · ₹"+inv.Total, "/records/workspace/billing/invoices")
 }
 
 // orderAsInvoice presents a TEST-MODE plan order (plans.go) as an invoice.

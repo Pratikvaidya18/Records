@@ -48,6 +48,10 @@ type Location struct {
 	// EntityID is the legal entity (company, consultant client or contractor
 	// employer) the location belongs to; empty means the org's default entity.
 	EntityID string `json:"entity_id,omitempty"`
+	// AppropriateGovernment is "central" or "state" (empty: state). It decides
+	// whether the central or the state rules and formats of CLRA, BOCW and
+	// ISMW apply to the location (compliance/resolve_scope.go).
+	AppropriateGovernment string `json:"appropriate_government,omitempty"`
 }
 
 // ---------- canonical workforce facts ----------
