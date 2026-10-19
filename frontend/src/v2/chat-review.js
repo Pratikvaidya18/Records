@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
 // MySpace answers for workstream B: "show my approvals", "approve <bundle>"
 // (opens the review card; it never approves by itself) and "who hasn't
 // answered missing info". Read-only; every decision happens on the screen.

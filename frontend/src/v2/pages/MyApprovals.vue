@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // HOME04 My approvals: approvals pending for me and approvals I requested,
 // with filters; each opens the exact snapshot (RUN12) or is decided here.

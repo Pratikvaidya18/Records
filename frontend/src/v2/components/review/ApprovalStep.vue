@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // RUN12 Review and exact-version approval (also the owner's CL-REP-03 pack
 // review and approval) for one bundle: the immutable snapshot (dataset,

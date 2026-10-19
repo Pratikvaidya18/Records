@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // RUN06 Input templates and synonyms, with the owner's CL-RUN-06 synonyms
 // dictionary and CL-RUN-07 mapping manager. Saved client mapping templates

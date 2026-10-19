@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
 """Encode the owner's mapping reference (workstream B) into rr_mapping.v1.json.
 
 Reads (read-only, not committed): "Registers Returns Engine Complete Repository.xlsx"

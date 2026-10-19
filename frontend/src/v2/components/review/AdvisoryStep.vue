@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // RUN10 Optional advisory: a readable report from the Premium and Platinum
 // findings and the Code on Wages restructuring analysis for the run's
