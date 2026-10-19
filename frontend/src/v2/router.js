@@ -12,6 +12,7 @@ const EXTRA = [
   ['/records/workspace/library/:id', 'library-detail', true],
   ['/records/workspace/classic-mapping', 'classic', true],
   ['/records/workspace/runs/:runId', 'RUN01', true],
+  ['/records/workspace/locations/:locationId/notice-data', 'notice-data', true],
 ];
 const segs = p => p.split('/').filter(Boolean);
 const paramCount = p => segs(p).filter(s => s.startsWith(':')).length;

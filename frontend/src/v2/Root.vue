@@ -44,6 +44,7 @@ import Locations from './pages/Locations.vue';
 import Data from './pages/Data.vue';
 import LibraryDetail from './pages/LibraryDetail.vue';
 import Billing from './pages/Billing.vue';
+import NoticeData from './pages/NoticeData.vue';
 // The classic pilot mapping workspace is large; load it only when opened.
 const ClassicApp = defineAsyncComponent(() => import('../App.vue'));
 
@@ -62,9 +63,9 @@ const PAGES = {
   RET01: [Returns, {mode: 'overview'}], RET03: [Returns, {mode: 'reminders'}],
   REP01: [Repository], REP02: [InspectionPack], ADM03: [Billing],
   GOV02: [GovRules],
-  data: [Data], 'library-detail': [LibraryDetail],
+  data: [Data], 'library-detail': [LibraryDetail], 'notice-data': [NoticeData],
 };
-const EXTRA_TITLES = {signup: 'Create your account', data: 'Data', 'library-detail': 'Format', classic: 'Classic mapping workspace'};
+const EXTRA_TITLES = {signup: 'Create your account', data: 'Data', 'library-detail': 'Format', classic: 'Classic mapping workspace', 'notice-data': 'Notice data'};
 function pageFor(name) {
   if (PAGES[name]) return PAGES[name];
   if (/^RUN\d+$/.test(name)) return [Records];
