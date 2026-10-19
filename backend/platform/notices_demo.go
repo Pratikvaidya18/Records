@@ -16,7 +16,7 @@ var demoNoticeData = map[string]notices.Data{
 			"wage_period": "Monthly", "pay_day_date_time": "On or before the 7th of the following month, by 11:00",
 			"place_of_disbursement": "Bank transfer to the employee's account", "unpaid_wages_payment_date": "Within 2 working days of separation",
 			"inspector_cum_facilitator_name_address": "Inspector-cum-Facilitator (synthetic), Office of the Labour Officer, Demo Circle 3, Bengaluru 560001, phone 080-00000000",
-			"officer_name": "Neha Rao (synthetic)", "officer_designation": "HR Manager", "officer_contact": "hr.blr@records.example",
+			"officer_name":                           "Neha Rao (synthetic)", "officer_designation": "HR Manager", "officer_contact": "hr.blr@records.example",
 			"accidents_last_5_years": "Nil", "holidays_source": notices.HolidaySourceCalendar,
 			"date_first_displayed": "2026-10-19", "notice_date": "2026-10-19",
 		},
@@ -39,9 +39,9 @@ var demoNoticeData = map[string]notices.Data{
 			"wage_period": "Monthly", "pay_day_date_time": "On or before the 7th of the following month, by 12:00",
 			"place_of_disbursement": "Bank transfer; plant office for advances", "unpaid_wages_payment_date": "Within 2 working days of separation",
 			"inspector_cum_facilitator_name_address": "Inspector-cum-Facilitator (synthetic), Office of the Deputy Director, Industrial Safety and Health, Demo Road, Pune 411001",
-			"officer_name": "Sachin Patil (synthetic)", "officer_designation": "Plant HR Officer", "officer_contact": "hr.pune@records.example",
+			"officer_name":                           "Sachin Patil (synthetic)", "officer_designation": "Plant HR Officer", "officer_contact": "hr.pune@records.example",
 			"accidents_last_5_years": "One minor injury (2026-08-12), first aid given; no dangerous occurrence (synthetic)",
-			"holidays_source": notices.HolidaySourceCalendar, "date_first_displayed": "2026-10-19", "notice_date": "2026-10-19",
+			"holidays_source":        notices.HolidaySourceCalendar, "date_first_displayed": "2026-10-19", "notice_date": "2026-10-19",
 		},
 		Lists: map[string][]map[string]string{
 			"wage_rates": {

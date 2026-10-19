@@ -127,7 +127,9 @@ func (p *Pack) Decide(e Effective, opts Options) Applicability {
 		res.Gaps = append(res.Gaps, "number of employees not given: the POSH s.19(b) notice (10 or more employees) is not printed")
 	}
 	drafts := boolOr(opts.IncludeDraft, e.get("include_draft_rule_notices"))
-	draftWhy := func(s string) string { return s + " — DRAFT rules, not in force; printed because draft-rule notices were opted in" }
+	draftWhy := func(s string) string {
+		return s + " — DRAFT rules, not in force; printed because draft-rule notices were opted in"
+	}
 	switch {
 	case st == "Maharashtra":
 		add("ST-MH-SE-01", "Maharashtra: MH S&E (RE&CS) Rules 2018 r.14 Form M")
