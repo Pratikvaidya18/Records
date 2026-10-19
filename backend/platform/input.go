@@ -1,8 +1,8 @@
 package platform
 
 // The Records input template: sheets Locations, Employees, Monthly,
-// Attendance, Events, Accidents, Maternity (+ README). Every column added
-// after the first release is optional, and the Accidents and Maternity sheets
+// Attendance, Events, Accidents, Maternity, Bonus (+ README). Every column added
+// after the first release is optional, and the Accidents, Maternity and Bonus sheets
 // are optional, so workbooks made from older templates still upload. The same column specification drives the
 // generated template, the README sheet, the upload parser and the dataset →
 // workbook export used for round-trip tests.
@@ -31,8 +31,9 @@ const (
 	kEnum
 	kAtt
 	kList
-	kTime   // HH:MM (24 h); an Excel time fraction is converted
-	kMasked // identifier stored masked: at most 4 digits may be visible
+	kTime      // HH:MM (24 h); an Excel time fraction is converted
+	kMasked    // identifier stored masked: at most 4 digits may be visible
+	kTimeRange // time in-out "HH:MM-HH:MM" (24 h)
 )
 
 type colSpec struct {
@@ -61,14 +62,21 @@ func (s sheetSpec) col(name string) int {
 }
 
 var (
-	genders      = []string{"M", "F", "T"}
-	skills       = []string{"unskilled", "semi_skilled", "skilled", "highly_skilled"}
-	natures      = []string{"permanent", "temporary", "contract", "apprentice"}
-	engagedVia   = []string{"direct", "contractor"}
-	rateBases    = []string{"monthly", "daily", "piece"}
-	payModes     = []string{"bank_transfer", "cheque", "cash", "upi"}
-	eventTypes   = []string{"fine", "damage", "advance"}
-	attCodes     = []string{"P", "A", "L", "WO", "H", "HD"}
+	genders     = []string{"M", "F", "T"}
+	skills      = []string{"unskilled", "semi_skilled", "skilled", "highly_skilled"}
+	natures     = []string{"permanent", "temporary", "contract", "apprentice"}
+	engagedVia  = []string{"direct", "contractor"}
+	rateBases   = []string{"monthly", "daily", "piece"}
+	payModes    = []string{"bank_transfer", "cheque", "cash", "upi"}
+	eventTypes  = []string{"fine", "damage", "advance"}
+	attCodes    = []string{"P", "A", "L", "WO", "H", "HD"}
+	wageKinds   = []string{"monthly", "fortnightly", "weekly", "daily", "piece_rated"}
+	rateColumns = []struct{ col, key string }{{"rate_basic", "basic"}, {"rate_da", "da"}, {"rate_allowances", "allowances"}}
+	// leaveAccountColumns: leave account by type (EL uses leave_opening / leave_earned / leave_closing).
+	leaveAccountColumns = []struct{ col, typ, field string }{
+		{"leave_cl_opening", "CL", "opening"}, {"leave_cl_earned", "CL", "earned"}, {"leave_cl_closing", "CL", "closing"},
+		{"leave_sl_opening", "SL", "opening"}, {"leave_sl_earned", "SL", "earned"}, {"leave_sl_closing", "SL", "closing"},
+		{"leave_other_opening", "other", "opening"}, {"leave_other_earned", "other", "earned"}, {"leave_other_closing", "other", "closing"}}
 	leaveColumns = []struct{ col, key string }{{"leave_el", "EL"}, {"leave_cl", "CL"}, {"leave_sl", "SL"}, {"leave_ml", "ML"}, {"leave_other", "other"}}
 	locRegCols   = []struct{ col, key string }{{"reg_se", "se"}, {"reg_factory_licence", "factory_licence"}, {"reg_clra_licence", "clra_licence"}, {"reg_pf_code", "pf_code"}, {"reg_esi_code", "esi_code"}}
 )
@@ -127,6 +135,34 @@ func buildInputSheets() []sheetSpec {
 		{Name: "bank_name", Req: "optional", Kind: kText},
 		{Name: "bank_ifsc", Req: "optional", Kind: kText, Units: "11 characters"},
 		{Name: "termination_reason", Req: "optional", Kind: kText, Help: "Reason for termination/exit, when dol is set."},
+		// Labour Code employee-register particulars (all optional)
+		{Name: "surname", Req: "optional", Kind: kText},
+		{Name: "place_of_birth", Req: "optional", Kind: kText},
+		{Name: "nationality", Req: "optional", Kind: kText, Example: "Indian"},
+		{Name: "education_level", Req: "optional", Kind: kText},
+		{Name: "mobile", Req: "optional", Kind: kText},
+		{Name: "pan", Req: "optional", Kind: kText, Help: "Permanent Account Number, as recorded in the employee register."},
+		{Name: "nominee", Req: "optional", Kind: kText, Help: "Nominee(s) recorded in the employee register."},
+		{Name: "family_details", Req: "optional", Kind: kText},
+		{Name: "pension_scheme", Req: "optional", Kind: kText, Help: "EPS/NPS column of the employee register (e.g. EPS, NPS, none)."},
+		{Name: "service_book_no", Req: "optional", Kind: kText},
+		{Name: "posting_details", Req: "optional", Kind: kText},
+		{Name: "pay_scale", Req: "optional", Kind: kText, Help: "Pay / scale of pay as recorded in the employee register."},
+		{Name: "promotion_details", Req: "optional", Kind: kText, Help: "Promotions with dates, as recorded."},
+		// Inter-State migrant workman particulars (all optional)
+		{Name: "home_state", Req: "optional", Kind: kText, Help: "Inter-State migrant workman: home state."},
+		{Name: "home_district", Req: "optional", Kind: kText},
+		{Name: "recruitment_date", Req: "optional", Kind: kDate, Units: "YYYY-MM-DD", Help: "Date of recruitment (migrant workman)."},
+		{Name: "displacement_date", Req: "optional", Kind: kDate, Units: "YYYY-MM-DD"},
+		{Name: "displacement_allowance", Req: "optional", Kind: kMoney, Units: "INR", Help: "Displacement allowance paid."},
+		{Name: "displacement_paid_date", Req: "optional", Kind: kDate, Units: "YYYY-MM-DD"},
+		{Name: "journey_from", Req: "optional", Kind: kText},
+		{Name: "journey_to", Req: "optional", Kind: kText},
+		{Name: "journey_mode", Req: "optional", Kind: kText, Help: "Mode of travel."},
+		{Name: "journey_outward_fare", Req: "optional", Kind: kMoney, Units: "INR"},
+		{Name: "journey_return_fare", Req: "optional", Kind: kMoney, Units: "INR"},
+		{Name: "journey_allowance", Req: "optional", Kind: kMoney, Units: "INR", Help: "Total journey allowance paid."},
+		{Name: "journey_paid_date", Req: "optional", Kind: kDate, Units: "YYYY-MM-DD"},
 	}}
 	mcols := append([]colSpec{}, key...)
 	mcols = append(mcols,
@@ -147,6 +183,18 @@ func buildInputSheets() []sheetSpec {
 		colSpec{Name: "leave_earned", Req: "optional", Kind: kQty, Units: "days", Help: "Earned leave accrued in the month."},
 		colSpec{Name: "leave_closing", Req: "optional", Kind: kQty, Units: "days", Help: "Earned-leave balance at the end of the month."},
 	)
+	for _, l := range leaveAccountColumns {
+		mcols = append(mcols, colSpec{Name: l.col, Req: "optional", Kind: kQty, Units: "days", Help: l.typ + " leave account: " + l.field + " (days)."})
+	}
+	mcols = append(mcols,
+		colSpec{Name: "wage_period_kind", Req: "optional", Kind: kEnum, Enum: wageKinds, Help: "Duration of payment of wages."},
+		colSpec{Name: "payment_ref", Req: "optional", Kind: kText, Help: "Bank transaction ID (or receipt reference) of the wage payment."},
+		colSpec{Name: "shift", Req: "optional", Kind: kText},
+		colSpec{Name: "tour_details", Req: "optional", Kind: kText, Help: "Brief details of tour or assignment outside the work place."},
+	)
+	for _, rc := range rateColumns {
+		mcols = append(mcols, colSpec{Name: rc.col, Req: "optional", Kind: kMoney, Units: "INR per wage period", Help: "Rate of wages: " + rc.key + "."})
+	}
 	for _, l := range leaveColumns {
 		mcols = append(mcols, colSpec{Name: l.col, Req: "optional", Kind: kQty, Units: "days", Help: "Leave days of type " + l.key + "; blank = not supplied."})
 	}
@@ -176,7 +224,11 @@ func buildInputSheets() []sheetSpec {
 		acols = append(acols, colSpec{Name: fmt.Sprintf("d%d", d), Req: "optional", Kind: kAtt, Enum: attCodes,
 			Help: "Day " + strconv.Itoa(d) + ": P present, A absent, L leave, WO weekly off, H holiday, HD half day; blank = not employed/not supplied.", Example: ex})
 	}
-	att := sheetSpec{Name: "Attendance", Help: "Daily attendance codes; one row per employee, location and month. Days beyond the month must be blank.", Cols: acols}
+	for d := 1; d <= 31; d++ {
+		acols = append(acols, colSpec{Name: fmt.Sprintf("t%d", d), Req: "optional", Kind: kTimeRange, Units: "HH:MM-HH:MM",
+			Help: "Day " + strconv.Itoa(d) + ": time in and time out, e.g. 09:00-18:00; blank = not supplied."})
+	}
+	att := sheetSpec{Name: "Attendance", Help: "Daily attendance codes (and optional in-out times); one row per employee, location and month. Days beyond the month must be blank.", Cols: acols}
 	ecols := append([]colSpec{}, key...)
 	ecols = append(ecols,
 		colSpec{Name: "type", Req: "required", Kind: kEnum, Enum: eventTypes, Help: "fine | damage | advance", Example: "advance"},
@@ -236,7 +288,19 @@ func buildInputSheets() []sheetSpec {
 		colSpec{Name: "child_survives_details", Req: "optional", Kind: kText, Help: "If the woman dies and the child survives: payee and period."},
 	)
 	maternity := sheetSpec{Name: "Maternity", Help: "Optional. Maternity Benefit register facts; at most one row per employee, location and month (the month the entries were made). The matching Monthly row must exist.", Cols: matCols}
-	return []sheetSpec{locs, emps, monthly, att, events, accidents, maternity}
+	bonCols := append([]colSpec{}, key...)
+	bonCols = append(bonCols,
+		colSpec{Name: "accounting_year", Req: "optional", Kind: kText, Units: "YYYY-YY", Help: "Accounting year the bonus is for, e.g. 2024-25 (read as 1 April to 31 March).", Example: "2024-25"},
+		colSpec{Name: "eligible", Req: "optional", Kind: kEnum, Enum: []string{"Y", "N"}},
+		colSpec{Name: "percentage", Req: "optional", Kind: kQty, Units: "%", Example: "8.33"},
+		colSpec{Name: "amount", Req: "optional", Kind: kMoney, Units: "INR", Help: "Amount of bonus payable."},
+		colSpec{Name: "puja_interim_paid", Req: "optional", Kind: kMoney, Units: "INR", Help: "Puja / customary or interim bonus already paid."},
+		colSpec{Name: "net_payable", Req: "optional", Kind: kMoney, Units: "INR", Help: "Balance / net amount payable."},
+		colSpec{Name: "payment_date", Req: "optional", Kind: kDate, Units: "YYYY-MM-DD"},
+		colSpec{Name: "remarks", Req: "optional", Kind: kText},
+	)
+	bonus := sheetSpec{Name: "Bonus", Help: "Optional. Payment of Bonus register facts; at most one row per employee, location and month (the month the bonus was paid). The matching Monthly row must exist.", Cols: bonCols}
+	return []sheetSpec{locs, emps, monthly, att, events, accidents, maternity, bonus}
 }
 
 func sheetByName(name string) (sheetSpec, bool) {
@@ -268,6 +332,8 @@ func kindLabel(c colSpec) string {
 		return "time HH:MM (24 h)"
 	case kMasked:
 		return "masked text (at most 4 digits visible)"
+	case kTimeRange:
+		return "time in-out HH:MM-HH:MM (24 h)"
 	}
 	return "text"
 }
@@ -276,6 +342,7 @@ func kindLabel(c colSpec) string {
 // per sheet, plus a README sheet describing every column.
 func inputTemplateXLSX() ([]byte, error) {
 	var sheets []xlsxSheet
+	var bonusSheet *xlsxSheet
 	readme := [][]string{
 		{"Records input template (v2)"},
 		{"Fill one sheet per topic. Row 1 holds the column names (do not rename them). Row 2 is an EXAMPLE row: overwrite or delete it."},
@@ -311,7 +378,13 @@ func inputTemplateXLSX() ([]byte, error) {
 		}
 		// Example rows only make sense once per entity; the Events example
 		// references the Monthly example row.
-		sheets = append(sheets, xlsxSheet{Name: sh.Name, Rows: [][]string{hdr, ex}, Widths: widths, Bold: 1})
+		sheet := xlsxSheet{Name: sh.Name, Rows: [][]string{hdr, ex}, Widths: widths, Bold: 1}
+		if sh.Name == "Bonus" {
+			// added after the Notices sheet set: earlier sheets keep their positions
+			bonusSheet = &sheet
+			continue
+		}
+		sheets = append(sheets, sheet)
 	}
 	readme = append(readme, []string{}, []string{"Sheet notes"})
 	for _, sh := range inputSheets {
@@ -320,6 +393,9 @@ func inputTemplateXLSX() ([]byte, error) {
 	// optional Notices sheet set (notices_upload.go)
 	nsheets, nreadme := noticeTemplateSheets()
 	sheets = append(sheets, nsheets...)
+	if bonusSheet != nil {
+		sheets = append(sheets, *bonusSheet)
+	}
 	readme = append(readme, nreadme...)
 	sheets = append(sheets, xlsxSheet{Name: "README", Rows: readme, Widths: []float64{14, 22, 13, 34, 90}, Bold: 0})
 	return writeXLSX(sheets)
@@ -331,10 +407,15 @@ func datasetToSheets(ds workforce.Dataset, locs []workforce.Location) []xlsxShee
 	for _, l := range locs {
 		locName[l.ID] = l.Name
 	}
-	row := func(sh sheetSpec, vals map[string]string) []string {
+	row := func(sh sheetSpec, vals map[string]string, extra ...map[string]string) []string {
 		out := make([]string, len(sh.Cols))
 		for i, c := range sh.Cols {
 			out[i] = vals[c.Name]
+			for _, x := range extra {
+				if out[i] == "" {
+					out[i] = x[c.Name]
+				}
+			}
 		}
 		return out
 	}
@@ -380,7 +461,7 @@ func datasetToSheets(ds workforce.Dataset, locs []workforce.Location) []xlsxShee
 			"uan": e.UAN, "pf_no": e.PFNo, "esi_no": e.ESINo, "address": e.Address,
 			"permanent_address": e.PermanentAddress, "nature_of_work": e.NatureOfWork, "identification_marks": e.IdentificationMarks,
 			"blood_group": e.BloodGroup, "aadhaar_masked": e.AadhaarMasked, "bank_account_masked": e.BankAccountMasked,
-			"bank_name": e.BankName, "bank_ifsc": e.BankIFSC, "termination_reason": e.TerminationReason}))
+			"bank_name": e.BankName, "bank_ifsc": e.BankIFSC, "termination_reason": e.TerminationReason}, structValues(e)))
 	}
 	out = append(out, xlsxSheet{Name: es.Name, Rows: erows, Bold: 1})
 	ms, _ := sheetByName("Monthly")
@@ -388,8 +469,9 @@ func datasetToSheets(ds workforce.Dataset, locs []workforce.Location) []xlsxShee
 	evs, _ := sheetByName("Events")
 	acs, _ := sheetByName("Accidents")
 	mts, _ := sheetByName("Maternity")
+	bns, _ := sheetByName("Bonus")
 	mrows, arows, evrows := [][]string{hdr(ms)}, [][]string{hdr(as)}, [][]string{hdr(evs)}
-	acrows, mtrows := [][]string{hdr(acs)}, [][]string{hdr(mts)}
+	acrows, mtrows, bnrows := [][]string{hdr(acs)}, [][]string{hdr(mts)}, [][]string{hdr(bns)}
 	for _, m := range ds.Months {
 		k := map[string]string{"employee_code": m.EmployeeCode, "location_name": locName[m.LocationID], "period": m.Period}
 		v := map[string]string{"rate_of_wages": m.RateOfWages, "rate_basis": m.RateBasis, "days_payable": m.DaysPayable, "days_worked": m.DaysWorked,
@@ -403,6 +485,13 @@ func datasetToSheets(ds workforce.Dataset, locs []workforce.Location) []xlsxShee
 		for _, l := range leaveColumns {
 			v[l.col] = m.LeaveDays[l.key]
 		}
+		for _, l := range leaveAccountColumns {
+			v[l.col] = map[string]map[string]string{"opening": m.LeaveOpeningBy, "earned": m.LeaveEarnedBy, "closing": m.LeaveClosingBy}[l.field][l.typ]
+		}
+		v["wage_period_kind"], v["payment_ref"], v["shift"], v["tour_details"] = m.WagePeriodKind, m.PaymentRef, m.Shift, m.TourDetails
+		for _, rc := range rateColumns {
+			v[rc.col] = m.Rates[rc.key]
+		}
 		for kk, vv := range m.Earnings {
 			v["earn_"+kk] = vv
 		}
@@ -410,13 +499,16 @@ func datasetToSheets(ds workforce.Dataset, locs []workforce.Location) []xlsxShee
 			v["deduct_"+kk] = vv
 		}
 		mrows = append(mrows, row(ms, v))
-		if len(m.Attendance) > 0 {
+		if len(m.Attendance) > 0 || len(m.InOut) > 0 {
 			a := map[string]string{}
 			for kk, vv := range k {
 				a[kk] = vv
 			}
 			for i, c := range m.Attendance {
 				a[fmt.Sprintf("d%d", i+1)] = c
+			}
+			for i, t := range m.InOut {
+				a[fmt.Sprintf("t%d", i+1)] = t
 			}
 			arows = append(arows, row(as, a))
 		}
@@ -448,6 +540,13 @@ func datasetToSheets(ds workforce.Dataset, locs []workforce.Location) []xlsxShee
 			}
 			mtrows = append(mtrows, row(mts, v))
 		}
+		if m.Bonus != nil {
+			v := structValues(*m.Bonus)
+			for kk, vv := range k {
+				v[kk] = vv
+			}
+			bnrows = append(bnrows, row(bns, v))
+		}
 	}
 	out = append(out, xlsxSheet{Name: ms.Name, Rows: mrows, Bold: 1}, xlsxSheet{Name: as.Name, Rows: arows, Bold: 1}, xlsxSheet{Name: evs.Name, Rows: evrows, Bold: 1})
 	if len(acrows) > 1 {
@@ -455,6 +554,9 @@ func datasetToSheets(ds workforce.Dataset, locs []workforce.Location) []xlsxShee
 	}
 	if len(mtrows) > 1 {
 		out = append(out, xlsxSheet{Name: mts.Name, Rows: mtrows, Bold: 1})
+	}
+	if len(bnrows) > 1 {
+		out = append(out, xlsxSheet{Name: bns.Name, Rows: bnrows, Bold: 1})
 	}
 	return out
 }
@@ -617,6 +719,12 @@ func normCell(c colSpec, x xcell) (string, string) {
 			return "", "must be masked: at most the last 4 digits may be visible (e.g. XXXX XXXX 1234)"
 		}
 		return t, ""
+	case kTimeRange:
+		in, out, ok := strings.Cut(strings.ReplaceAll(v, " ", ""), "-")
+		if !ok || !validHHMM(in) || !validHHMM(out) {
+			return "", "time in-out must be HH:MM-HH:MM (e.g. 09:00-18:00)"
+		}
+		return in + "-" + out, ""
 	case kAtt:
 		u := strings.ToUpper(v)
 		if contains(attCodes, u) {
@@ -752,7 +860,7 @@ func parseUpload(raw map[string]rawSheet, existing []workforce.Location, sourceT
 	el := &errList{}
 	for name := range raw {
 		if _, ok := sheetByName(name); !ok && !strings.EqualFold(name, "README") {
-			el.add(name, 0, "", "unknown sheet (expected Locations, Employees, Monthly, Attendance, Events, Accidents, Maternity)")
+			el.add(name, 0, "", "unknown sheet (expected Locations, Employees, Monthly, Attendance, Events, Accidents, Maternity, Bonus)")
 		}
 	}
 	get := func(n string) (rawSheet, bool) {
@@ -899,6 +1007,24 @@ func parseUpload(raw map[string]rawSheet, existing []workforce.Location, sourceT
 					m.LeaveDays[l.key] = v[l.col]
 				}
 			}
+			for _, l := range leaveAccountColumns {
+				if x := v[l.col]; x != "" {
+					mp := map[string]*map[string]string{"opening": &m.LeaveOpeningBy, "earned": &m.LeaveEarnedBy, "closing": &m.LeaveClosingBy}[l.field]
+					if *mp == nil {
+						*mp = map[string]string{}
+					}
+					(*mp)[l.typ] = x
+				}
+			}
+			m.WagePeriodKind, m.PaymentRef, m.Shift, m.TourDetails = v["wage_period_kind"], v["payment_ref"], v["shift"], v["tour_details"]
+			for _, rc := range rateColumns {
+				if x := v[rc.col]; x != "" {
+					if m.Rates == nil {
+						m.Rates = map[string]string{}
+					}
+					m.Rates[rc.key] = x
+				}
+			}
 			for _, kk := range workforce.EarningKeys {
 				if x := v["earn_"+kk]; x != "" {
 					m.Earnings[kk] = x
@@ -961,6 +1087,23 @@ func parseUpload(raw map[string]rawSheet, existing []workforce.Location, sourceT
 			}
 			if any {
 				pu.months[i].Attendance = att
+			}
+			times := make([]string, dim)
+			anyTime := false
+			for d := 1; d <= 31; d++ {
+				t := r.vals[fmt.Sprintf("t%d", d)]
+				if t == "" {
+					continue
+				}
+				if d > dim {
+					el.add(sh.Name, r.rowNo, fmt.Sprintf("t%d", d), "day %d does not exist in %s", d, r.vals["period"])
+					continue
+				}
+				times[d-1] = t
+				anyTime = true
+			}
+			if anyTime {
+				pu.months[i].InOut = times
 			}
 		}
 	}
@@ -1028,6 +1171,35 @@ func parseUpload(raw map[string]rawSheet, existing []workforce.Location, sourceT
 			setStructValues(&mc, v)
 			if mc != (workforce.MaternityCase{}) {
 				pu.months[i].Maternity = &mc
+			}
+		}
+	}
+	// Bonus (optional sheet)
+	if rs, ok := get("Bonus"); ok {
+		sh, _ := sheetByName("Bonus")
+		seen := map[int]int{}
+		for _, r := range readSheet(sh, rs, el) {
+			v := r.vals
+			if v["employee_code"] == "" || v["period"] == "" || v["location_name"] == "" {
+				continue
+			}
+			i, ok := findMonth(sh.Name, r)
+			if !ok {
+				continue
+			}
+			if prev, dup := seen[i]; dup {
+				el.add(sh.Name, r.rowNo, "employee_code", "duplicate bonus row for this employee, location and period (also on row %d)", prev)
+				continue
+			}
+			seen[i] = r.rowNo
+			if ay := v["accounting_year"]; ay != "" && !validAccountingYear(ay) {
+				el.add(sh.Name, r.rowNo, "accounting_year", "accounting year must be YYYY-YY (e.g. 2024-25)")
+				continue
+			}
+			var bc workforce.BonusCase
+			setStructValues(&bc, v)
+			if bc != (workforce.BonusCase{}) {
+				pu.months[i].Bonus = &bc
 			}
 		}
 	}
@@ -1103,4 +1275,24 @@ func setStructValues(p any, vals map[string]string) {
 			rv.Field(i).SetString(x)
 		}
 	}
+}
+
+// validHHMM reports whether s is a 24-hour time HH:MM.
+func validHHMM(s string) bool {
+	if len(s) != 5 || s[2] != ':' {
+		return false
+	}
+	h, err1 := strconv.Atoi(s[:2])
+	m, err2 := strconv.Atoi(s[3:])
+	return err1 == nil && err2 == nil && h >= 0 && h <= 23 && m >= 0 && m <= 59
+}
+
+// validAccountingYear reports whether s is "YYYY-YY" with consecutive years.
+func validAccountingYear(s string) bool {
+	if len(s) != 7 || s[4] != '-' {
+		return false
+	}
+	y, err1 := strconv.Atoi(s[:4])
+	n, err2 := strconv.Atoi(s[5:])
+	return err1 == nil && err2 == nil && n == (y+1)%100
 }

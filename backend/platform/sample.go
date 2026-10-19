@@ -131,6 +131,83 @@ var demoMaster = map[string]workforce.Employee{
 	"KD027": {TerminationReason: "Resigned (synthetic)"},
 }
 
+// demoMigrants: synthetic Inter-State migrant workmen at the Chennai
+// contractor site. KD024's displacement-allowance payment date and return
+// fare are left blank on purpose (missing facts the registers show).
+var demoMigrants = map[string]workforce.Employee{
+	"KD021": {HomeState: "Odisha", HomeDistrict: "Ganjam", RecruitmentDate: "2023-06-01", DisplacementDate: "2023-06-10",
+		DisplacementAllowance: "5250.00", DisplacementPaidDate: "2023-06-12",
+		JourneyFrom: "Berhampur, Odisha (synthetic)", JourneyTo: "Chennai contractor site (synthetic)", JourneyMode: "Train, sleeper class",
+		JourneyOutwardFare: "650.00", JourneyReturnFare: "650.00", JourneyAllowance: "1300.00", JourneyPaidDate: "2023-06-12",
+		PermanentAddress: "Synthetic village Digapahandi, District Ganjam, Odisha"},
+	"KD024": {HomeState: "Bihar", HomeDistrict: "Gaya", RecruitmentDate: "2024-08-20", DisplacementDate: "2024-08-26",
+		DisplacementAllowance: "6600.00",
+		JourneyFrom:           "Gaya, Bihar (synthetic)", JourneyTo: "Chennai contractor site (synthetic)", JourneyMode: "Train, sleeper class",
+		JourneyOutwardFare: "900.00", PermanentAddress: "Synthetic village Belaganj, District Gaya, Bihar"},
+}
+
+// demoEducation is the synthetic education level printed by the Labour Code
+// employee registers, by skill category.
+var demoEducation = map[string]string{"highly_skilled": "Graduate", "skilled": "Diploma / ITI", "semi_skilled": "Class XII", "unskilled": "Class X"}
+
+// demoRegisterParticulars fills the Labour Code employee-register
+// particulars (synthetic). Pay scale, family details and promotions are
+// left blank except where stated, so the registers still show missing facts.
+func demoRegisterParticulars(emp *workforce.Employee, e demoEmp, i int) {
+	fields := strings.Fields(e.name)
+	emp.Surname = fields[len(fields)-1]
+	emp.Nationality = "Indian"
+	emp.EducationLevel = demoEducation[e.skill]
+	emp.PlaceOfBirth = demoLocations[e.loc].City + " (synthetic)"
+	emp.Mobile = fmt.Sprintf("+91 00000 %05d (synthetic)", i+1)
+	emp.PAN = fmt.Sprintf("SYNPA%04dZ", i+1)
+	emp.Nominee = e.fs + " (synthetic)"
+	emp.ServiceBookNo = "SB/" + e.code
+	emp.PostingDetails = fmt.Sprintf("%s, %s, from %s (synthetic)", demoLocations[e.loc].Name, e.dept, e.doj)
+	if !e.noUAN {
+		emp.PensionScheme = "EPS"
+	}
+	switch e.code {
+	case "KD009":
+		emp.PromotionDetails = "Promoted Fitter to Shift Supervisor on 2021-04-01 (synthetic)"
+		emp.FamilyDetails = "Spouse and two children (synthetic)"
+	case "KD017":
+		emp.FamilyDetails = "Spouse (synthetic)"
+	}
+	if m, ok := demoMigrants[e.code]; ok {
+		emp.HomeState, emp.HomeDistrict, emp.RecruitmentDate = m.HomeState, m.HomeDistrict, m.RecruitmentDate
+		emp.DisplacementDate, emp.DisplacementAllowance, emp.DisplacementPaidDate = m.DisplacementDate, m.DisplacementAllowance, m.DisplacementPaidDate
+		emp.JourneyFrom, emp.JourneyTo, emp.JourneyMode = m.JourneyFrom, m.JourneyTo, m.JourneyMode
+		emp.JourneyOutwardFare, emp.JourneyReturnFare, emp.JourneyAllowance, emp.JourneyPaidDate = m.JourneyOutwardFare, m.JourneyReturnFare, m.JourneyAllowance, m.JourneyPaidDate
+		if emp.PermanentAddress == "" {
+			emp.PermanentAddress = m.PermanentAddress
+		}
+	}
+}
+
+// demoShiftTimes is the synthetic general-shift time in-out per location.
+var demoShiftTimes = []string{"09:30-18:30", "08:00-16:30", "07:00-15:30", "09:30-18:30"}
+
+// demoBonusPeriod is the month in which the synthetic statutory bonus for
+// accounting year 2024-25 is paid (Bengaluru HQ office only). The demo has no
+// 2024-25 wage months, so the accounting-year totals of the bonus registers
+// stay blank (reported missing), as they must.
+const demoBonusPeriod = "2025-10"
+
+// demoBonus returns the synthetic bonus entry: eligible when basic + DA is
+// within ₹21,000; 8.33% of the ₹7,000 calculation ceiling for 12 months.
+func demoBonus(e demoEmp, period string) *workforce.BonusCase {
+	if period != demoBonusPeriod || e.loc != 0 {
+		return nil
+	}
+	if e.basic+e.da > 21000 {
+		return &workforce.BonusCase{AccountingYear: "2024-25", Eligible: "N", Amount: "0.00", NetPayable: "0.00",
+			Remarks: "Not eligible: salary above Rs 21,000 a month (synthetic)"}
+	}
+	return &workforce.BonusCase{AccountingYear: "2024-25", Eligible: "Y", Percentage: "8.33", Amount: "6997.20",
+		PujaInterimPaid: "0.00", NetPayable: "6997.20", PaymentDate: "2025-10-15"}
+}
+
 // demoAccidents are synthetic accident-book entries (ESI-covered workers).
 // Some optional particulars are left blank on purpose.
 var demoAccidents = map[string]map[string][]workforce.Accident{
@@ -363,6 +440,7 @@ func buildDemoDataset(locIDs map[string]string) demoBuild {
 			emp.NatureOfWork, emp.PermanentAddress, emp.IdentificationMarks, emp.BloodGroup = x.NatureOfWork, x.PermanentAddress, x.IdentificationMarks, x.BloodGroup
 			emp.AadhaarMasked, emp.BankAccountMasked, emp.BankName, emp.BankIFSC, emp.TerminationReason = x.AadhaarMasked, x.BankAccountMasked, x.BankName, x.BankIFSC, x.TerminationReason
 		}
+		demoRegisterParticulars(&emp, e, i)
 		if !e.noUAN {
 			emp.UAN = fmt.Sprintf("1009%08d", 4100+i+1)
 			emp.PFNo = fmt.Sprintf("SYN/%s/%05d", strings.ToUpper(demoLocations[e.loc].State[:2]), i+1)
@@ -517,6 +595,20 @@ func demoMonth(e demoEmp, period, locationID string) workforce.MonthRecord {
 	if a, ok := demoAccidents[e.code][period]; ok {
 		accs = append(accs, a...)
 	}
+	// time in-out on the days at work (synthetic general shift; half days end at 13:30)
+	inOut := make([]string, len(att))
+	for d, a := range att {
+		switch a {
+		case "P":
+			inOut[d] = demoShiftTimes[e.loc]
+		case "HD":
+			inOut[d] = demoShiftTimes[e.loc][:6] + "13:30"
+		}
+	}
+	var tour string
+	if e.code == "KD005" && period == "2026-09" {
+		tour = "Client visits, Mysuru, 14-16 Sep 2026 (synthetic)"
+	}
 	return workforce.MonthRecord{
 		EmployeeCode: e.code, LocationID: locationID, Period: period,
 		RateOfWages: fmtMoney((e.basic + e.da) * 100), RateBasis: "monthly",
@@ -536,6 +628,9 @@ func demoMonth(e demoEmp, period, locationID string) workforce.MonthRecord {
 		OTRate:  otRate, OTDates: otDates, OTExtent: otExtent, OTPaymentDate: otPaid, NormalHours: normalHours,
 		LeaveOpening: lvOpen, LeaveEarned: lvEarned, LeaveClosing: lvClose,
 		Fines: fin, Damages: dam, Advances: adv, Accidents: accs, Maternity: mat,
+		WagePeriodKind: "monthly", PaymentRef: fmt.Sprintf("SYN-UTR-%s-%s", strings.ReplaceAll(period, "-", ""), e.code),
+		Rates: map[string]string{"basic": fmtMoney(e.basic * 100), "da": fmtMoney(e.da * 100), "allowances": fmtMoney((e.hra + e.conv + e.special) * 100)},
+		Shift: "General shift", TourDetails: tour, InOut: inOut, Bonus: demoBonus(e, period),
 	}
 }
 

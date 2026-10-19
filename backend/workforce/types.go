@@ -76,6 +76,39 @@ type Employee struct {
 	BankName            string `json:"bank_name,omitempty"`
 	BankIFSC            string `json:"bank_ifsc,omitempty"`
 	TerminationReason   string `json:"termination_reason,omitempty"` // reason for termination/exit, when DOL is set
+
+	// Employee-register particulars of the Labour Code formats (Code on Wages
+	// Form I, OSH Code employee register, EoC Form A). Free text as recorded.
+	Surname          string `json:"surname,omitempty"`
+	PlaceOfBirth     string `json:"place_of_birth,omitempty"`
+	Nationality      string `json:"nationality,omitempty"`
+	EducationLevel   string `json:"education_level,omitempty"`
+	Mobile           string `json:"mobile,omitempty"`
+	PAN              string `json:"pan,omitempty"`
+	Nominee          string `json:"nominee,omitempty"`           // nominee(s) recorded in the employee register
+	FamilyDetails    string `json:"family_details,omitempty"`    // details of family as recorded
+	PensionScheme    string `json:"pension_scheme,omitempty"`    // "EPS/NPS" column: EPS | NPS | none, as recorded
+	ServiceBookNo    string `json:"service_book_no,omitempty"`   // service book number
+	PostingDetails   string `json:"posting_details,omitempty"`   // details of posting
+	PayScale         string `json:"pay_scale,omitempty"`         // "Pay" / "Scale of pay" as recorded in the employee register
+	PromotionDetails string `json:"promotion_details,omitempty"` // promotions with dates, as recorded
+
+	// Inter-State migrant workman particulars (ISMW Act Form A / XI / XII,
+	// OSH Code inter-state migrant worker registers). Dates are YYYY-MM-DD,
+	// amounts exact decimal INR. Blank = not supplied.
+	HomeState             string `json:"home_state,omitempty"`
+	HomeDistrict          string `json:"home_district,omitempty"`
+	RecruitmentDate       string `json:"recruitment_date,omitempty"`       // date of recruitment (by the contractor, in the home state)
+	DisplacementDate      string `json:"displacement_date,omitempty"`      // date of displacement from the home state
+	DisplacementAllowance string `json:"displacement_allowance,omitempty"` // displacement allowance paid (50% of monthly wages)
+	DisplacementPaidDate  string `json:"displacement_paid_date,omitempty"` // date the displacement allowance was paid
+	JourneyFrom           string `json:"journey_from,omitempty"`           // journey from (home)
+	JourneyTo             string `json:"journey_to,omitempty"`             // journey to (work-site)
+	JourneyMode           string `json:"journey_mode,omitempty"`           // mode of travel
+	JourneyOutwardFare    string `json:"journey_outward_fare,omitempty"`   // outward journey fare
+	JourneyReturnFare     string `json:"journey_return_fare,omitempty"`    // return journey fare
+	JourneyAllowance      string `json:"journey_allowance,omitempty"`      // total journey allowance paid
+	JourneyPaidDate       string `json:"journey_paid_date,omitempty"`      // date the journey allowance was paid
 }
 
 // MonthRecord is one employee at one location for one wage month.
@@ -111,6 +144,24 @@ type MonthRecord struct {
 	LeaveOpening  string `json:"leave_opening,omitempty"`   // earned-leave balance at the start of the month (days)
 	LeaveEarned   string `json:"leave_earned,omitempty"`    // earned leave accrued in the month (days)
 	LeaveClosing  string `json:"leave_closing,omitempty"`   // earned-leave balance at the end of the month (days)
+	// Leave account by leave type (CL, SL, other; EL uses LeaveOpening /
+	// LeaveEarned / LeaveClosing above). Keys are LeaveDays keys; days.
+	LeaveOpeningBy map[string]string `json:"leave_opening_by,omitempty"`
+	LeaveEarnedBy  map[string]string `json:"leave_earned_by,omitempty"`
+	LeaveClosingBy map[string]string `json:"leave_closing_by,omitempty"`
+	// Labour Code wage-register facts (optional; blank = not supplied).
+	WagePeriodKind string            `json:"wage_period_kind,omitempty"` // duration of payment of wages: monthly | fortnightly | weekly | daily | piece_rated
+	PaymentRef     string            `json:"payment_ref,omitempty"`      // receipt by employee / bank transaction ID
+	Rates          map[string]string `json:"rates,omitempty"`            // rate of wages by component: basic | da | allowances (INR per wage period)
+	Shift          string            `json:"shift,omitempty"`            // shift worked (attendance registers)
+	TourDetails    string            `json:"tour_details,omitempty"`     // brief details of tour or assignment outside the work place
+	// InOut holds the day's time of attendance, index 0 = day 1, as
+	// "HH:MM-HH:MM" (in-out); "" = not supplied. Printed by the Labour Code
+	// attendance registers (att.in:<n>, att.out:<n>).
+	InOut []string `json:"in_out,omitempty"`
+	// Bonus is the Payment of Bonus Act register entry for one accounting
+	// year, reported on the month record of the period in which it was paid.
+	Bonus *BonusCase `json:"bonus,omitempty"`
 	// Event registers (may be empty)
 	Fines     []Event        `json:"fines,omitempty"`
 	Damages   []Event        `json:"damages,omitempty"`
@@ -185,9 +236,24 @@ type MaternityCase struct {
 	ChildSurvivesDetails string `json:"child_survives_details,omitempty"` // if the child survives: payee and period
 }
 
+// BonusCase holds the Payment of Bonus Act register facts (Form C) for one
+// employee and accounting year. AccountingYear is "YYYY-YY" and is read as
+// 1 April YYYY to 31 March of the next year; the accounting-year aggregates
+// (calc.year_days_worked, calc.year_salary_wage) are computed over it.
+type BonusCase struct {
+	AccountingYear  string `json:"accounting_year,omitempty"`   // e.g. "2024-25"
+	Eligible        string `json:"eligible,omitempty"`          // Y | N, as recorded
+	Percentage      string `json:"percentage,omitempty"`        // bonus % declared, e.g. "8.33"
+	Amount          string `json:"amount,omitempty"`            // amount of bonus payable
+	PujaInterimPaid string `json:"puja_interim_paid,omitempty"` // puja / customary or interim bonus already paid
+	NetPayable      string `json:"net_payable,omitempty"`       // balance / net amount payable
+	PaymentDate     string `json:"payment_date,omitempty"`      // date the bonus was paid
+	Remarks         string `json:"remarks,omitempty"`
+}
+
 var EarningKeys = []string{"basic", "da", "hra", "conveyance", "special", "other_allowance", "ot_wages", "bonus", "arrears", "incentive", "leave_encashment",
-	"washing_allowance", "medical_allowance", "maternity_benefit", "subsistence_allowance", "service_weightage", "concessional_supply"}
-var DeductionKeys = []string{"pf", "esi", "pt", "lwf", "tds", "advance", "fines", "damage", "canteen", "other"}
+	"washing_allowance", "medical_allowance", "maternity_benefit", "subsistence_allowance", "service_weightage", "concessional_supply", "leave_wages"}
+var DeductionKeys = []string{"pf", "esi", "pt", "lwf", "tds", "advance", "fines", "damage", "canteen", "other", "society", "insurance"}
 
 // Dataset is one uploaded or sample workforce dataset for an org.
 type Dataset struct {
@@ -231,6 +297,24 @@ type Dataset struct {
 //	acc.<field>          Accident json field; acc.shift_dept_occupation composite
 //	mat.<field>          MaternityCase json field; mat.advance, mat.subsequent,
 //	                     mat.bonus, mat.leave_s9, mat.leave_s10 are "date / amount" composites
+//	att.in:<n>, att.out:<n>  time in / time out on day n (from MonthRecord.InOut)
+//	rate.<key>           rate of wages by component (basic, da, allowances)
+//	leave.<type>.<opening|earned|closing>  leave account by type (EL from the
+//	                     leave_opening/earned/closing fields)
+//	calc.period_from_to  "01-09-2026 to 30-09-2026"
+//	calc.allowances      sum of the allowance earnings supplied (hra, conveyance,
+//	                     special, other_allowance, washing, medical); blank if none
+//	calc.home_state_district  "State / District" (both required)
+//	calc.displacement_paid, calc.journey_paid  "Y" when the payment date is
+//	                     supplied; otherwise blank (never guessed "N")
+//	calc.year_days_worked, calc.year_salary_wage  Bonus accounting-year totals:
+//	                     days worked and basic + DA summed over every month of
+//	                     the accounting year in employment; blank unless every
+//	                     such month is supplied (RenderRequest.History)
+//	calc.cal_year_days_worked  days worked summed over the calendar year (same rule)
+//	event.recoveries.*   fines, damages and advances together (combined
+//	                     recovery registers); event.<kind>.type = fine | damage | advance
+//	bonus.<field>        BonusCase json field
 //	""                   unbound: rendered blank and reported as a missing fact
 type Column struct {
 	Key        string  `json:"key"`    // stable within the entry, e.g. "c05"
@@ -309,6 +393,10 @@ type RenderRequest struct {
 	Period    string // YYYY-MM
 	Employees []Employee
 	Months    []MonthRecord // already filtered to this location and period
+	// History holds this location's month records for other periods (any
+	// period may be present). It is read only for accounting-year and
+	// calendar-year aggregates; nil means they stay blank.
+	History []MonthRecord
 	// Watermark adds the Karma K mark. Status is printed in the page footer.
 	Watermark  bool
 	Status     string // e.g. "Prepared from client data · not legally certified"
