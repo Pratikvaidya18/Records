@@ -214,6 +214,11 @@ type Repository interface {
 	// Filing status recorded by users for computed return instances.
 	ListReturnStatuses(orgID string) (map[string]ReturnStatus, error)
 	PutReturnStatus(rs ReturnStatus) error
+
+	// MySpace conversation, per user within one org (myspace.go).
+	ListChat(orgID, userID string) ([]ChatMessage, error)
+	AppendChat(m ChatMessage, keep int) error
+	ClearChat(orgID, userID string) error
 }
 
 // ReturnStatus is user-recorded filing progress for one return instance. It is
@@ -243,6 +248,7 @@ type fileState struct {
 	Entitlements  map[string]Entitlement        `json:"entitlements"`
 	InvoiceSeq    int                           `json:"invoice_seq"`
 	Returns       map[string]ReturnStatus       `json:"returns"` // key org_id|return id
+	Chats         map[string][]ChatMessage      `json:"chats"`   // key org_id|user_id
 }
 
 type FileStore struct {
@@ -304,6 +310,9 @@ func (f *FileStore) initMaps() {
 	}
 	if st.Returns == nil {
 		st.Returns = map[string]ReturnStatus{}
+	}
+	if st.Chats == nil {
+		st.Chats = map[string][]ChatMessage{}
 	}
 }
 
@@ -462,8 +471,9 @@ func (f *FileStore) DeleteUser(orgID, id string) error {
 		if !ok || u.OrgID != orgID {
 			return nil, ErrNotFound
 		}
-		undo := []func(){restoreKey(st.Users, id)}
+		undo := []func(){restoreKey(st.Users, id), restoreKey(st.Chats, orgID+"|"+id)}
 		delete(st.Users, id)
+		delete(st.Chats, orgID+"|"+id)
 		for k, sess := range st.Sessions {
 			if sess.UserID == id {
 				undo = append(undo, restoreKey(st.Sessions, k))

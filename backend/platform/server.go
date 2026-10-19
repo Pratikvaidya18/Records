@@ -148,6 +148,11 @@ func (s *Server) routes() {
 	// returns and remittance calendar
 	rt.addCap("GET", "/returns", "return.read", s.handleListReturns)
 	rt.addCap("POST", "/returns/{id}/status", "return.write", s.handleSetReturnStatus)
+	// MySpace conversation: each user's own transcript (myspace.go). Every
+	// signed-in role, auditors included, may keep their own history.
+	rt.addCap("GET", "/myspace/conversation", "workspace.read", s.handleGetConversation)
+	rt.addCap("POST", "/myspace/messages", "workspace.read", s.handlePostMessage)
+	rt.addCap("DELETE", "/myspace/conversation", "workspace.read", s.handleClearConversation)
 }
 
 // repoErr maps repository errors to API errors (ErrNotFound → 404).
