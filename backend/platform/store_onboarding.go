@@ -10,6 +10,11 @@ package platform
 
 import (
 	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -180,6 +185,14 @@ type onboardingRepository interface {
 	// another record since the plan was made fails the whole plan.
 	ApplyOnboardingPlan(p OnboardingPlan) error
 
+	// Onboarding import jobs survive a restart: the job (status, counts,
+	// first errors) and, separately, its validated plan and error report.
+	PutOnboardingImport(j OnboardingImportJob) error
+	ListOnboardingImports(orgID string) ([]OnboardingImportJob, error)
+	DeleteOnboardingImport(orgID, id string) error
+	PutOnboardingImportPayload(orgID, id string, p OnboardingImportPayload) error
+	OnboardingImportPayload(orgID, id string) (OnboardingImportPayload, error)
+
 	ListAliases(orgID string) ([]LocationAlias, error)
 	PutAlias(a LocationAlias) error // ErrConflict when the code maps elsewhere
 	DeleteAlias(orgID, id string) error
@@ -296,14 +309,20 @@ func (f *FileStore) PutLocationsWithProfiles(locs []workforce.Location, ps []Loc
 				undo[i]()
 			}
 		}
+		// One name/code index per org, built once: scanning the whole store
+		// for every row made bulk writes quadratic on a crowded store (PG-21).
+		idx := map[string]onboardingIndex{}
 		for i, l := range locs {
-			for _, x := range st.Locations {
-				if x.OrgID == l.OrgID && x.ID != l.ID && strings.EqualFold(x.Name, l.Name) {
-					rollback()
-					return nil, ErrConflict
-				}
+			ix, ok := idx[l.OrgID]
+			if !ok {
+				ix = newOnboardingIndex(st, l.OrgID)
+				idx[l.OrgID] = ix
 			}
-			if locationCodeTaken(st, l.OrgID, l.ID, ps[i].Code) {
+			if !onboardingClaim(ix.locByName, strings.ToLower(l.Name), l.ID) {
+				rollback()
+				return nil, ErrConflict
+			}
+			if !onboardingClaim(ix.locByCode, strings.ToUpper(ps[i].Code), l.ID) {
 				rollback()
 				return nil, ErrDuplicateCode
 			}
@@ -605,4 +624,147 @@ func (f *FileStore) ApplyOnboardingPlan(p OnboardingPlan) error {
 		}
 		return rollback, nil
 	})
+}
+
+// ---------- onboarding import jobs ----------
+
+// OnboardingImportJob is the stored part of one onboarding workbook import.
+type OnboardingImportJob struct {
+	ID         string         `json:"id"`
+	OrgID      string         `json:"org_id"`
+	Status     string         `json:"status"` // queued | validating | ready | invalid | committing | done | failed | expired
+	Filename   string         `json:"filename"`
+	Rows       int            `json:"rows"`      // location rows found
+	Processed  int            `json:"processed"` // rows validated so far
+	Counts     map[string]int `json:"counts"`
+	ErrorCount int            `json:"error_count"`
+	Errors     []string       `json:"errors"` // the first few; the CSV report has all
+	Message    string         `json:"message,omitempty"`
+	CreatedBy  string         `json:"created_by"`
+	CreatedAt  time.Time      `json:"created_at"`
+	FinishedAt *time.Time     `json:"finished_at,omitempty"`
+	Committed  *time.Time     `json:"committed_at,omitempty"`
+}
+
+// OnboardingImportPayload is a job's validated plan (nil when invalid) and
+// its CSV error report.
+type OnboardingImportPayload struct {
+	Plan   *OnboardingPlan `json:"plan,omitempty"`
+	Report []byte          `json:"report,omitempty"`
+}
+
+var importIDRe = regexp.MustCompile(`^imp_[0-9a-f]{24}$`)
+
+func (f *FileStore) importPayloadPath(id string) (string, error) {
+	if !importIDRe.MatchString(id) {
+		return "", ErrNotFound
+	}
+	return filepath.Join(filepath.Dir(f.path), "imports", id+".json"), nil
+}
+
+func (f *FileStore) PutOnboardingImport(j OnboardingImportJob) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		if cur, ok := st.Org2.Imports[j.ID]; ok && cur.OrgID != j.OrgID {
+			return nil, ErrNotFound
+		}
+		u := restoreKey(st.Org2.Imports, j.ID)
+		j.Counts = cloneCounts(j.Counts)
+		j.Errors = append([]string{}, j.Errors...)
+		st.Org2.Imports[j.ID] = j
+		return u, nil
+	})
+}
+
+func cloneCounts(m map[string]int) map[string]int {
+	out := make(map[string]int, len(m))
+	for k, v := range m {
+		out[k] = v
+	}
+	return out
+}
+
+func (f *FileStore) ListOnboardingImports(orgID string) ([]OnboardingImportJob, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := []OnboardingImportJob{}
+	for _, j := range f.st.Org2.Imports {
+		if j.OrgID == orgID {
+			j.Counts = cloneCounts(j.Counts)
+			j.Errors = append([]string{}, j.Errors...)
+			out = append(out, j)
+		}
+	}
+	sort.Slice(out, func(i, k int) bool { return out[i].CreatedAt.After(out[k].CreatedAt) })
+	return out, nil
+}
+
+func (f *FileStore) DeleteOnboardingImport(orgID, id string) error {
+	err := f.mutate(func(st *fileState) (func(), error) {
+		j, ok := st.Org2.Imports[id]
+		if !ok || j.OrgID != orgID {
+			return nil, ErrNotFound
+		}
+		u := restoreKey(st.Org2.Imports, id)
+		delete(st.Org2.Imports, id)
+		return u, nil
+	})
+	if err != nil {
+		return err
+	}
+	if p, perr := f.importPayloadPath(id); perr == nil {
+		_ = os.Remove(p)
+	}
+	return nil
+}
+
+// PutOnboardingImportPayload writes the plan beside the state file: a
+// 10,000-location plan is several megabytes and must not be rewritten with
+// every other change to the state.
+func (f *FileStore) PutOnboardingImportPayload(orgID, id string, p OnboardingImportPayload) error {
+	path, err := f.importPayloadPath(id)
+	if err != nil {
+		return err
+	}
+	f.mu.RLock()
+	j, ok := f.st.Org2.Imports[id]
+	f.mu.RUnlock()
+	if !ok || j.OrgID != orgID || (p.Plan != nil && p.Plan.OrgID != orgID) {
+		return ErrNotFound
+	}
+	b, err := json.Marshal(p)
+	if err != nil {
+		return fmt.Errorf("encode import payload: %w", err)
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return fmt.Errorf("import payload directory: %w", err)
+	}
+	return writeFileAtomic(path, b)
+}
+
+func (f *FileStore) OnboardingImportPayload(orgID, id string) (OnboardingImportPayload, error) {
+	var p OnboardingImportPayload
+	path, err := f.importPayloadPath(id)
+	if err != nil {
+		return p, err
+	}
+	f.mu.RLock()
+	j, ok := f.st.Org2.Imports[id]
+	f.mu.RUnlock()
+	if !ok || j.OrgID != orgID {
+		return p, ErrNotFound
+	}
+	b, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return p, ErrNotFound
+	}
+	if err != nil {
+		return p, fmt.Errorf("read import payload: %w", err)
+	}
+	if err := json.Unmarshal(b, &p); err != nil {
+		return p, fmt.Errorf("decode import payload: %w", err)
+	}
+	if p.Plan != nil && p.Plan.OrgID != orgID {
+		return OnboardingImportPayload{}, ErrNotFound
+	}
+	return p, nil
 }

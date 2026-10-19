@@ -77,13 +77,13 @@ func (s *Server) handleLibraryEntry(w http.ResponseWriter, r *http.Request, p pa
 }
 
 func (s *Server) handleLibraryPreview(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-	e, ok := s.libFor(a.Org.ID).Get(p["id"]) // phase 2 D
-	if !ok {
-		return errNotFoundAPI
-	}
 	period := r.URL.Query().Get("period")
 	if period != "" && !validPeriod(period) {
 		return errf(http.StatusBadRequest, "invalid_period", "period must be YYYY-MM")
+	}
+	e, page, ok := s.govEntryFor(a.Org.ID, p["id"], period) // phase 2 D: the version effective for the period
+	if !ok {
+		return errNotFoundAPI
 	}
 	// Previews render synchronously; a small semaphore stops them from
 	// starving the bundle workers of Chromium processes.
@@ -96,7 +96,7 @@ func (s *Server) handleLibraryPreview(w http.ResponseWriter, r *http.Request, p 
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 60*time.Second)
 	defer cancel()
-	res, err := safeRender(s.govRenderContext(ctx, e.ID), s.rend, workforce.RenderRequest{
+	res, err := safeRender(govRenderPage(ctx, page), s.rend, workforce.RenderRequest{
 		Entry: e, Org: a.Org, Location: workforce.Location{State: e.State}, Period: period,
 		Watermark: true, Status: "Blank format preview", PreparedAt: s.now(),
 	})

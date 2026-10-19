@@ -168,6 +168,9 @@ type govCreateLayoutReq struct {
 	Title       string `json:"title"`
 	Scope       string `json:"scope"`
 	TargetOrgID string `json:"target_org_id"`
+	// Replace publishes the copy under the source format's own id (to fix
+	// a catalogue format, e.g. one without data bindings).
+	Replace bool `json:"replace"`
 }
 
 func (s *Server) govNewLayout(a *authCtx, entry workforce.FormatEntry, origin GovLayoutOrigin, base *workforce.FormatEntry, scope, target string) (GovLayout, *apiError) {
@@ -261,14 +264,100 @@ func (s *Server) handleGovCreateLayout(w http.ResponseWriter, r *http.Request, _
 	default:
 		return errf(http.StatusBadRequest, "invalid_start", "start must be blank or copy (use /gov/layouts/import for a workbook)")
 	}
+	if req.Replace && base == nil {
+		return errf(http.StatusBadRequest, "invalid_start", "only a copied format can replace its original")
+	}
 	l, e := s.govNewLayout(a, entry, origin, base, req.Scope, req.TargetOrgID)
 	if e != nil {
 		return e
 	}
-	if err := s.repo.GovMutate(func(g *govState) error { g.Layouts[l.ID] = l; return nil }); err != nil {
+	if req.Replace {
+		l.FormatID, l.ReplacesBase, l.Draft.Entry.ID = base.ID, true, base.ID
+		l.Draft.DocType = "statutory"
+		l.Hash = govHashJSON(l.Draft)
+		l.History[0].Hash, l.History[0].Draft, l.History[0].Note = l.Hash, l.Draft, "Started to fix catalogue format "+base.ID
+	}
+	var existing string
+	err := s.repo.GovMutate(func(g *govState) error {
+		if req.Replace {
+			for _, x := range g.Layouts {
+				if x.ReplacesBase && x.FormatID == l.FormatID && x.Status != "archived" {
+					existing = x.ID
+					return ErrConflict
+				}
+			}
+		}
+		g.Layouts[l.ID] = l
+		return nil
+	})
+	if existing != "" {
+		return &apiError{Status: http.StatusConflict, Code: "already_fixing", Msg: "a draft already fixes this format; open it instead", Extra: map[string]any{"layout_id": existing}}
+	}
+	if err != nil {
 		return repoErr(err)
 	}
 	writeJSON(w, http.StatusCreated, s.govLayoutView(l))
+	return nil
+}
+
+// handleGovEditPublished opens a new draft revision from a published
+// version of this layout, so an edit starts from what is in force.
+func (s *Server) handleGovEditPublished(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+	if e := govGuard(a); e != nil {
+		return e
+	}
+	var req struct {
+		PublicationID    string `json:"publication_id"`
+		ExpectedRevision int    `json:"expected_revision"`
+	}
+	if e := decodeJSON(r, &req); e != nil {
+		return e
+	}
+	var out GovLayout
+	var ae *apiError
+	err := s.repo.GovMutate(func(g *govState) error {
+		l, ok := g.Layouts[p["id"]]
+		if !ok {
+			return ErrNotFound
+		}
+		if req.ExpectedRevision != l.Revision {
+			ae = &apiError{Status: http.StatusConflict, Code: "stale_revision", Msg: "someone saved a newer revision; reload first", Extra: map[string]any{"current_revision": l.Revision}}
+			return ErrConflict
+		}
+		var pub *GovLibraryPublication
+		for i := range g.Publications {
+			if g.Publications[i].ID == req.PublicationID && g.Publications[i].LayoutID == l.ID {
+				pub = &g.Publications[i]
+			}
+		}
+		if pub == nil {
+			ae = errf(http.StatusUnprocessableEntity, "unknown_publication", "choose a published version of this layout")
+			return ErrConflict
+		}
+		var src *GovLayoutRevision
+		for i := range l.History {
+			if l.History[i].Revision == pub.Revision {
+				src = &l.History[i]
+			}
+		}
+		if src == nil {
+			ae = errf(http.StatusConflict, "history_pruned", "the draft of version %d is no longer in the history; edit the current draft instead", pub.Version)
+			return ErrConflict
+		}
+		l.Draft, l.Hash, l.Revision, l.UpdatedAt = src.Draft, src.Hash, l.Revision+1, s.now()
+		l.History = append(l.History, GovLayoutRevision{Revision: l.Revision, Hash: l.Hash, SavedAt: l.UpdatedAt, SavedBy: a.User.ID, SavedName: govActorName(a),
+			Note: fmt.Sprintf("New draft from published version %d", pub.Version), Draft: l.Draft})
+		g.Layouts[l.ID] = l
+		out = l
+		return nil
+	})
+	if ae != nil {
+		return ae
+	}
+	if err != nil {
+		return repoErr(err)
+	}
+	writeJSON(w, http.StatusOK, s.govLayoutView(out))
 	return nil
 }
 
@@ -1297,7 +1386,9 @@ func (s *Server) handleGovValidateLayout(w http.ResponseWriter, r *http.Request,
 	defer cancel()
 	v := s.govValidateLayout(ctx, l)
 	for i := range v.Tests { // keep the response small: cells are for the sandbox
-		v.Tests[i].Cells = nil
+		if len(v.Tests[i].Cells) > 5 { // a sample for "expect this value"; the sandbox keeps the full output hash
+			v.Tests[i].Cells = v.Tests[i].Cells[:5]
+		}
 	}
 	writeJSON(w, http.StatusOK, v)
 	return nil

@@ -193,7 +193,7 @@ func TestOnboardingImportUpsertDryRunCommitAndContractors(t *testing.T) {
 		ids[c] = l["id"].(string)
 	}
 	m2 := a.startImport(wb)
-	if m2["status"] != "ready" || importCount(m2, "locations_new") != 0 || importCount(m2, "locations_updated") != 3 || importCount(m2, "entities_new") != 0 {
+	if m2["status"] != "ready" || importCount(m2, "locations_new") != 0 || importCount(m2, "locations_unchanged") != 3 || importCount(m2, "locations_updated") != 0 || importCount(m2, "entities_new") != 0 {
 		t.Fatalf("re-upload %v", m2)
 	}
 	orgMustStatus(t, a.do("POST", "/onboarding/imports/"+m2["id"].(string)+"/commit", nil), 200, "recommit")

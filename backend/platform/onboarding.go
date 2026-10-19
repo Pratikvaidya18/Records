@@ -1126,17 +1126,32 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 		}
 		return v
 	}
-	existing, _ := s.repo.ListLocations(a.Org.ID)
-	profs, _ := s.repo.LocationProfiles(a.Org.ID)
-	names, codes := map[string]bool{}, map[string]bool{}
+	existing, err := s.repo.ListLocations(a.Org.ID)
+	if err != nil {
+		return repoErr(err)
+	}
+	profs, err := s.repo.LocationProfiles(a.Org.ID)
+	if err != nil {
+		return repoErr(err)
+	}
+	// Rows upsert by location code (PG-20): a code already in the
+	// organisation updates that location, and a row identical to it is
+	// reported as unchanged, so the same file can be uploaded again.
+	names, byCode := map[string]string{}, map[string]workforce.Location{}
 	for _, l := range existing {
-		names[strings.ToLower(l.Name)] = true
+		names[strings.ToLower(l.Name)] = l.ID
 		if c := profs[l.ID].Code; c != "" {
-			codes[strings.ToUpper(c)] = true
+			byCode[strings.ToUpper(c)] = l
 		}
 	}
-	var locs []workforce.Location
-	var ps []LocationProfile
+	type uploadRow struct {
+		loc    workforce.Location
+		prof   LocationProfile
+		status string // added | updated | unchanged
+	}
+	var rowsOut []uploadRow
+	plan := OnboardingPlan{OrgID: a.Org.ID}
+	counts := map[string]int{"added": 0, "updated": 0, "unchanged": 0}
 	now := s.now()
 	seen := map[string]int{}
 	for i, rw := range rows[1:] {
@@ -1151,12 +1166,8 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 			in.ScenarioTags = strings.FieldsFunc(t, func(r rune) bool { return r == ';' || r == ',' })
 		}
 		code := strings.ToUpper(in.Code)
-		if prev, dup := seen[code]; dup || codes[code] {
-			if dup {
-				errs = append(errs, fmt.Sprintf("Duplicate location code found: %s (rows %d and %d).", in.Code, prev, n))
-			} else {
-				errs = append(errs, fmt.Sprintf("Duplicate location code found: %s (row %d is already a location).", in.Code, n))
-			}
+		if prev, dup := seen[code]; dup {
+			errs = append(errs, fmt.Sprintf("Duplicate location code found: %s (rows %d and %d).", in.Code, prev, n))
 			continue
 		}
 		seen[code] = n
@@ -1167,28 +1178,49 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 		if in.City == "" {
 			in.City = in.District
 		}
+		cur, updating := byCode[code]
 		var l workforce.Location
 		var pr LocationProfile
-		rowErrs := locationApplyProfile(&l, &pr, in, true)
+		if updating {
+			l, pr = cur, profs[cur.ID]
+		}
+		rowErrs := locationApplyProfile(&l, &pr, in, !updating)
 		if in.State == "" && len(locationStatesForPIN(in.PIN)) != 1 {
 			rowErrs = append(rowErrs, "state is needed: pincode "+in.PIN+" does not identify one state")
 		}
 		nl, lerrs := normaliseLocation(l)
 		rowErrs = append(rowErrs, lerrs...)
-		if names[strings.ToLower(nl.Name)] {
+		if id, taken := names[strings.ToLower(nl.Name)]; taken && id != cur.ID {
 			rowErrs = append(rowErrs, "a location named "+quote(nl.Name)+" already exists")
 		}
-		names[strings.ToLower(nl.Name)] = true
 		for _, m := range rowErrs {
 			errs = append(errs, fmt.Sprintf("Row %d: %s", n, m))
 		}
 		if len(rowErrs) > 0 {
 			continue
 		}
-		nl.ID, nl.OrgID, nl.EntityID = newID("loc_"), a.Org.ID, ent.ID
-		pr.OrgID, pr.LocationID, pr.UpdatedAt, pr.Jurisdiction = a.Org.ID, nl.ID, now, Jurisdiction{Status: "unmapped"}
-		locs = append(locs, nl)
-		ps = append(ps, pr)
+		status := "added"
+		if updating {
+			nl.ID, nl.OrgID = cur.ID, cur.OrgID
+			if nl.EntityID == "" {
+				nl.EntityID = ent.ID
+			}
+			pr.OrgID, pr.LocationID = a.Org.ID, nl.ID
+			status = "updated"
+			if locationUnchanged(cur, profs[cur.ID], nl, pr) {
+				status = "unchanged"
+			}
+		} else {
+			nl.ID, nl.OrgID, nl.EntityID = newID("loc_"), a.Org.ID, ent.ID
+			pr.OrgID, pr.LocationID, pr.Jurisdiction = a.Org.ID, nl.ID, Jurisdiction{Status: "unmapped"}
+		}
+		names[strings.ToLower(nl.Name)] = nl.ID
+		counts[status]++
+		if status != "unchanged" {
+			pr.UpdatedAt = now
+			plan.Locations, plan.Profiles = append(plan.Locations, nl), append(plan.Profiles, pr)
+		}
+		rowsOut = append(rowsOut, uploadRow{nl, pr, status})
 	}
 	if len(errs) > 0 {
 		if len(errs) > 200 {
@@ -1197,24 +1229,36 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 		return &apiError{Status: http.StatusUnprocessableEntity, Code: "invalid_upload", Msg: "the file has " + itoa(len(errs)) + " problem(s); nothing was saved",
 			Extra: map[string]any{"errors": errs}}
 	}
-	if len(locs) == 0 {
+	if len(rowsOut) == 0 {
 		return validationErr([]string{"the sheet has no location rows"})
 	}
-	if err := s.repo.PutLocationsWithProfiles(locs, ps); err != nil {
-		if errors.Is(err, ErrConflict) || errors.Is(err, ErrDuplicateCode) {
-			return errf(http.StatusConflict, "duplicate_location", "a location name or code in the file already exists; nothing was saved")
+	// One store write for the whole file (PG-21): the plan is applied with a
+	// name and code index built once, not a scan of the store per row.
+	if len(plan.Locations) > 0 {
+		if err := s.repo.ApplyOnboardingPlan(plan); err != nil {
+			if errors.Is(err, ErrConflict) || errors.Is(err, ErrDuplicateCode) {
+				return errf(http.StatusConflict, "duplicate_location", "a location name or code in the file was taken meanwhile; nothing was saved")
+			}
+			return repoErr(err)
 		}
-		return repoErr(err)
+		ch := EntityChange{ID: newID("ech_"), OrgID: a.Org.ID, EntityID: ent.ID, Version: ent.Version, Action: "locations_uploaded",
+			Changes: []FieldChange{{Field: "locations", To: fmt.Sprintf("%d added, %d updated by bulk upload", counts["added"], counts["updated"])}},
+			ActorID: a.User.ID, ActorName: a.User.Name, At: now}
+		cur, _ := s.repo.Entity(a.Org.ID, ent.ID)
+		_ = s.repo.PutEntity(cur, ch, cur.Version) // history only; the entity is unchanged
 	}
-	ch := EntityChange{ID: newID("ech_"), OrgID: a.Org.ID, EntityID: ent.ID, Version: ent.Version, Action: "locations_uploaded",
-		Changes: []FieldChange{{Field: "locations", To: itoa(len(locs)) + " added by bulk upload"}}, ActorID: a.User.ID, ActorName: a.User.Name, At: now}
-	cur, _ := s.repo.Entity(a.Org.ID, ent.ID)
-	_ = s.repo.PutEntity(cur, ch, cur.Version) // history only; the entity is unchanged
-	out := []locationProfileRow{}
-	for i := range locs {
-		out = append(out, s.locRow(locs[i], ps[i]))
+	out := make([]locationProfileRow, 0, len(rowsOut))
+	for _, x := range rowsOut {
+		out = append(out, s.locRow(x.loc, x.prof))
 	}
-	writeJSON(w, http.StatusCreated, map[string]any{"items": out, "message": "Locations uploaded. Confirm jurisdiction mapping next."})
+	status, msg := http.StatusCreated, "Locations uploaded. Confirm jurisdiction mapping next."
+	if counts["added"] == 0 {
+		status, msg = http.StatusOK, "No new locations."
+		if counts["updated"] == 0 {
+			msg = "No change: every location in the file is already up to date."
+		}
+	}
+	writeJSON(w, status, map[string]any{"items": out, "counts": counts, "message": msg})
 	return nil
 }
 

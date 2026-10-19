@@ -15,7 +15,6 @@ package platform
 // governance store at start-up and after every publication or rollback.
 
 import (
-	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -26,7 +25,6 @@ import (
 
 	"interim-registers/compliance"
 	"interim-registers/library"
-	"interim-registers/statutory"
 	"interim-registers/workforce"
 )
 
@@ -40,7 +38,7 @@ type govHolder struct {
 	global   workforce.Library  // base + global publications
 	perOrg   map[string]workforce.Library
 	active   []GovLibraryPublication // active publications
-	pages    map[string]GovLayoutPage
+	versions map[string][]GovLibraryPublication // active publications per format, oldest first (gov_versions.go)
 	comp     workforce.Compliance // layered compliance (or baseComp)
 	overlay  []compliance.Param
 	labels   map[string]string
@@ -101,6 +99,9 @@ func (s *Server) registerGovernanceRoutes(rt *router) {
 	rt.addCap("GET", "/gov/layouts/{id}/diff", "layout.read", s.handleGovLayoutDiff)
 	rt.addCap("POST", "/gov/layouts/{id}/validate", "layout.read", s.handleGovValidateLayout)
 	rt.addCap("POST", "/gov/layouts/{id}/preview", "layout.read", s.handleGovPreviewLayout)
+	rt.addCap("POST", "/gov/layouts/{id}/edit-published", "layout.write", s.handleGovEditPublished)
+	rt.addCap("GET", "/gov/library/needs-bindings", "layout.read", s.handleGovNeedsBindings)
+	rt.addCap("GET", "/gov/releases/{id}/publish-preview", "release.read", s.handleGovPublishPreview)
 	// GOV02 rules
 	rt.addCap("GET", "/gov/params", "rule.read", s.handleGovParams)
 	rt.addCap("GET", "/gov/rules", "rule.read", s.handleGovListRules)
@@ -197,16 +198,6 @@ func (s *Server) optionalOrgID(r *http.Request) string {
 	return ""
 }
 
-// govRenderContext applies a builder format's page setup to a render.
-func (s *Server) govRenderContext(ctx context.Context, formatID string) context.Context {
-	s.gov.mu.RLock()
-	p, ok := s.gov.pages[formatID]
-	s.gov.mu.RUnlock()
-	if !ok {
-		return ctx
-	}
-	return statutory.WithPageSetup(ctx, p.setup())
-}
 
 // govEngineView is s.comp when the injected engine is the real compliance
 // engine: every call goes to the engine layered with published rules.
@@ -288,7 +279,7 @@ func govMergeLib(base workforce.Library, extra []workforce.FormatEntry) (workfor
 	}
 	if c, ok := base.(*library.Catalogue); ok {
 		cl := c.Clone()
-		if err := cl.Merge(extra); err != nil {
+		if err := cl.Override(extra); err != nil { // replacements keep the catalogue id
 			return nil, err
 		}
 		return cl, nil
@@ -297,16 +288,10 @@ func govMergeLib(base workforce.Library, extra []workforce.FormatEntry) (workfor
 		if err := library.ValidateEntry(e); err != nil {
 			return nil, err
 		}
-		if _, dup := base.Get(e.ID); dup {
-			return nil, govErrDuplicateFormat(e.ID)
-		}
 	}
 	return govOverlayLib{base: base, extra: extra}, nil
 }
 
-type govErrDuplicateFormat string
-
-func (e govErrDuplicateFormat) Error() string { return "duplicate format id " + string(e) }
 
 type govOverlayLib struct {
 	base  workforce.Library
@@ -314,7 +299,17 @@ type govOverlayLib struct {
 }
 
 func (o govOverlayLib) All() []workforce.FormatEntry {
-	return append(o.base.All(), o.extra...)
+	ids := map[string]bool{}
+	for _, e := range o.extra {
+		ids[e.ID] = true
+	}
+	var out []workforce.FormatEntry
+	for _, e := range o.base.All() {
+		if !ids[e.ID] {
+			out = append(out, e)
+		}
+	}
+	return append(out, o.extra...)
 }
 
 func (o govOverlayLib) Get(id string) (workforce.FormatEntry, bool) {
@@ -344,19 +339,9 @@ func (s *Server) govReload() error {
 		retired = govRetirements(g)
 		cfg, hasCfg = govActiveConfig(g)
 	})
-	sort.Slice(pubs, func(i, j int) bool { return pubs[i].FormatID < pubs[j].FormatID })
-	var globalExtra []workforce.FormatEntry
-	byOrg := map[string][]workforce.FormatEntry{}
-	pages := map[string]GovLayoutPage{}
-	for _, p := range pubs {
-		pages[p.FormatID] = p.Page
-		if p.Scope == "org" {
-			byOrg[p.TargetOrgID] = append(byOrg[p.TargetOrgID], p.Entry)
-		} else {
-			globalExtra = append(globalExtra, p.Entry)
-		}
-	}
 	g := &s.gov
+	versions := govVersionsByFormat(pubs)
+	globalExtra, byOrg := govLibraryEntries(versions, s.now().Format("2006-01-02"), g.baseLib)
 	global, err := govMergeLib(g.baseLib, globalExtra)
 	if err != nil {
 		return err
@@ -381,7 +366,7 @@ func (s *Server) govReload() error {
 		comp = e
 	}
 	g.mu.Lock()
-	g.global, g.perOrg, g.active, g.pages, g.comp, g.overlay = global, perOrg, pubs, pages, comp, overlay
+	g.global, g.perOrg, g.active, g.comp, g.overlay, g.versions = global, perOrg, pubs, comp, overlay, versions
 	g.labels, g.workflow, g.config = map[string]string{}, map[string]bool{}, ""
 	if hasCfg {
 		g.labels, g.workflow, g.config = cfg.Labels, cfg.Workflow, cfg.ID
