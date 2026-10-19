@@ -147,7 +147,7 @@ test('billing: test-mode checkout sends a fresh Idempotency-Key per attempt and 
   const {w, mock} = await mountAt('/app/billing?plan=premium');
   expect(w.text()).toContain('Test mode – no real payment.');
   expect(w.find('input[type=radio][value=premium]').element.checked).toBe(true);
-  await w.find('select').setValue('3');
+  await w.find('select').setValue('3'); await settle(); // the server quote reloads before purchase
   await btn(w, 'Confirm test-mode purchase').trigger('click');
   await settle();
   const first = apiCalls(mock, 'POST', '/checkout');
@@ -159,7 +159,7 @@ test('billing: test-mode checkout sends a fresh Idempotency-Key per attempt and 
   expect(w.text()).toContain('No money was charged.');
   expect(w.find('.r-plan-now').text()).toContain('Premium');
   expect(w.find('[aria-labelledby=r-ord-h]').text()).toContain('Paid (test)');
-  await w.find('input[type=radio][value=platinum]').setValue(true);
+  await w.find('input[type=radio][value=platinum]').setValue(true); await settle();
   await btn(w, 'Confirm test-mode purchase').trigger('click');
   await settle();
   const k2 = apiCalls(mock, 'POST', '/checkout')[1].headers['Idempotency-Key'];
