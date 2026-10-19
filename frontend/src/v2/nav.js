@@ -6,9 +6,11 @@
 import {computed} from 'vue';
 import {menus, runStepper, screens} from '../../../docs/design/Records_UI_UX/MENU_CONFIG.json';
 import {session} from './api.js';
+import {E_SCREENS, E_CAPS, E_IMPLEMENTATION, E_MENU} from './admin-nav.js'; // phase 2 E: administration and owner-sitemap screens
 import {B_SCREENS, B_CAPS, B_IMPLEMENTATION, B_MENU} from './review-nav.js'; // phase 2 B: run steps, approvals, owner-sitemap mapping/facts screens
 
 export const SCREENS = Object.fromEntries(screens.map(s => [s.id, s]));
+Object.assign(SCREENS, E_SCREENS); // phase 2 E (admin-nav.js)
 Object.assign(SCREENS, B_SCREENS); // phase 2 B (review-nav.js)
 export const MENUS = Object.fromEntries(menus.map(m => [m.id, m]));
 export const RUN_STEPS = runStepper.map(s => ({...s, slug: SCREENS[s.screenId].proposedRoute.split('/').pop()}));
@@ -21,7 +23,7 @@ const READ = ['workspace.read', 'run.read', 'source.read', 'mapping.read', 'vali
 const WRITE = ['source.write', 'validation.run', 'output.create', 'return.write', 'approval.decide'];
 const ADMIN = ['client.read', 'location.manage', 'organization.manage', 'access.manage', 'billing.manage', 'dataset.delete'];
 /** Capabilities the phase-1 server grants or denies. Others in MENU_CONFIG are not enforced yet. */
-export const KNOWN_CAPS = new Set([...B_CAPS, ...READ, ...WRITE, ...ADMIN]);
+export const KNOWN_CAPS = new Set([...E_CAPS, ...B_CAPS, ...READ, ...WRITE, ...ADMIN]);
 const ADMIN_CAPS = [...B_CAPS, ...READ, ...WRITE, ...ADMIN];
 // phase 2 A: portfolio, contract and onboarding capabilities the server now enforces
 const A_CAPS = ['client.manage', 'client.handoff', 'contract.read', 'contract.write', 'assignment.read', 'assignment.write', 'context.set', 'tenant.create', 'policy.write'];
@@ -66,6 +68,7 @@ export const IMPLEMENTATION = {
   RET01: 'live', RET03: 'live', REP01: 'live', REP02: 'live', ADM03: 'live',
 };
 Object.assign(IMPLEMENTATION, B_IMPLEMENTATION); // phase 2 B (review-nav.js)
+Object.assign(IMPLEMENTATION, E_IMPLEMENTATION); // phase 2 E (admin-nav.js)
 export const UNAVAILABLE_REASON = {
   ORG01: 'Each account is one organisation in this build. Group structures and multiple legal entities are not modelled yet.',
   CON01: 'Each client is a separate organisation account today. There is no consultant portfolio, client switcher or assignment list yet, so no client is listed.',
@@ -112,7 +115,7 @@ export const sidebar = computed(() => {
   const ws = MENUS[access.value.workspace] || MENUS.company;
   return [...MENUS.myspace.groups, ...ws.groups].map(g => ({
     id: g.id, label: g.label,
-    items: [...g.screenIds, ...(B_MENU[ws.id]?.[g.id] || [])].filter(allowed).map(id => // phase 2 B: extra items (review-nav.js)
+    items: [...g.screenIds, ...((MENUS.myspace.groups.includes(g) ? E_MENU.myspace : E_MENU[ws.id])?.[g.id] || []), ...(B_MENU[ws.id]?.[g.id] || [])].filter(allowed).map(id => // phase 2 B: extra items (review-nav.js)
       ({id, label: SCREENS[id].title, to: screenHref(id), status: statusOf(id)})),
   })).filter(g => g.items.length);
 });

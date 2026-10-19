@@ -9,6 +9,11 @@ package platform
 //     notifications read, CL-NTF-01)
 //   - every platform org role: admin.dashboard (ADM-DASH-01)
 //   - platform roles that change configuration: changelog.read (ADM-AUD-01)
+//   - audit.platform (reading every org's audit log) for the platform and
+//     privacy administrators; a support operator reads only the platform
+//     org's own log (their own and colleagues' actions) and opens ADM04 to
+//     find the grants given to them
+
 var everyRoleCaps = []string{"activity.read", "notifications.ack"}
 
 var changelogRoles = []string{"platform_admin", "cms_editor", "pricing_editor", "billing_admin", "privacy_admin",
@@ -22,6 +27,12 @@ func init() {
 		}
 		if contains(changelogRoles, id) {
 			add = append(add, "changelog.read")
+		}
+		switch id {
+		case "platform_admin", "privacy_admin":
+			add = append(add, "audit.platform")
+		case "support_operator":
+			add = append(add, "audit.read")
 		}
 		d.Caps = caps(d.Caps, add)
 		roleTable[id] = d

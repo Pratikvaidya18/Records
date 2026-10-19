@@ -4,6 +4,8 @@ import BrandLogo from './BrandLogo.vue';
 import RLink from './RLink.vue';
 import Icon from './Icon.vue';
 import RightRail from './RightRail.vue';
+import SupportBanner from './admin/SupportBanner.vue'; // phase 2 E
+import NotificationBell from './admin/NotificationBell.vue'; // phase 2 E
 import ContextSwitcher from './ContextSwitcher.vue'; // phase 2 A
 import {wctx} from '../workContext.js';
 import {ORG_PARENT} from '../org/routes.js';
@@ -14,7 +16,6 @@ import {sidebar, access, MENUS, SCREENS, P} from '../nav.js';
 import {iconFor} from '../icons.js';
 import {inlineFor, chatBus} from '../inline.js';
 import {TIER_SHORT, orgKindLabel, periodLabel} from '../constants.js';
-import ActingBanner from './ActingBanner.vue'; // phase 2 C: support access banner
 
 const open = ref(false);
 const signingOut = ref(false);
@@ -84,11 +85,13 @@ async function signOut() {
         </div>
       </div>
       <div class="r-top-user">
+        <NotificationBell />
         <span class="r-hide-sm r-top-who">{{ session.user?.name || session.user?.email }}<small v-if="access.roleLabel">{{ access.roleLabel }}</small></span>
         <span class="r-avatar" aria-hidden="true">{{ initials }}</span>
         <button type="button" class="r-btn r-sm r-signout" :disabled="signingOut" @click="signOut"><Icon name="logout" :size="17" /><span>{{ signingOut ? 'Signing out…' : 'Sign out' }}</span></button>
       </div>
     </header>
+    <SupportBanner />
     <p v-if="hasSampleData" class="r-band-notice" role="note"><strong>Synthetic data</strong><span>This organisation has the built-in demo dataset loaded. All names and numbers in it are invented.</span></p>
     <div class="r-app-frame">
       <aside id="r-side" class="r-side" aria-label="Records navigation">
@@ -111,7 +114,6 @@ async function signOut() {
         <div class="r-app-body">
           <main id="r-main" tabindex="-1" class="r-app-content">
             <nav v-if="crumb" class="r-crumbs r-xs" aria-label="Breadcrumb"><RLink :to="P.myspace">MySpace</RLink> <span aria-hidden="true">/</span> <RLink :to="P.overview">{{ wsLabel || 'Workspace' }}</RLink> <span aria-hidden="true">/</span> <span aria-current="page">{{ crumb }}</span></nav>
-            <ActingBanner />
             <slot />
           </main>
           <RightRail v-if="wide || mq" :class="{'r-rail-below': !wide}" />

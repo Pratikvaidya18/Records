@@ -3,9 +3,9 @@
 import {test, expect, afterEach, vi} from 'vitest';
 import {mountAt, settle, btn, link, apiCalls} from '../src/v2/testing/harness.js';
 import {parse} from '../src/v2/assistant.js';
-import {setActingOrg, session} from '../src/v2/api.js';
+import {setActing} from '../src/v2/api.js';
 
-afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = ''; window.history.replaceState(null, '', '/'); setActingOrg(''); session.acting = null; });
+afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = ''; window.history.replaceState(null, '', '/'); setActing(null); });
 
 const ok = body => ({status: 200, body});
 const karma = role => ({role, role_label: role, workspace: 'karma', org_kind: 'karma',
