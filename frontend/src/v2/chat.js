@@ -8,6 +8,7 @@ import {store, run, refreshDatasets, refreshLocations, refreshBundles, bundleDet
 import {can, access, P} from './nav.js';
 import {parse, mergeEntities, missingFor, isFollowUp, understoodChips, topicOf, inspectionLabel, periodText, dateText, addMonths, LEXICON} from './assistant.js';
 import {monthOf, todayISO, sortPeriods} from './constants.js';
+import {approvalsAnswer, approveAnswer, unansweredAnswer} from './chat-review.js'; // phase 2 B
 
 export const CARD_LIMIT = 15 * 1024; // the server accepts 16 KB; keep a margin
 export const LEGAL_LINE = 'This explains the values Records uses; it is not legal advice. Legal certification remains with your compliance reviewer.';
@@ -138,6 +139,7 @@ const HANDLERS = {
   repository: () => bundlesAnswer('repository'),
   runstart: p => runStart(p.ref?.mode || 'run'),
   inspections: () => runStart('inspection'),
+  approvals: () => approvalsAnswer(), approve: p => approveAnswer(p), unanswered: () => unansweredAnswer(), // phase 2 B (chat-review.js)
 };
 
 // ---- summary (opening message and Workspace overview) ----

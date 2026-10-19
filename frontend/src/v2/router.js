@@ -13,6 +13,7 @@ const EXTRA = [
   ['/records/workspace/classic-mapping', 'classic', true],
   ['/records/workspace/runs/:runId', 'RUN01', true],
   ['/records/workspace/locations/:locationId/notice-data', 'notice-data', true],
+  ['/records/shared/:token', 'shared', false], // phase 2 B: public delivery link
 ];
 const segs = p => p.split('/').filter(Boolean);
 const paramCount = p => segs(p).filter(s => s.startsWith(':')).length;

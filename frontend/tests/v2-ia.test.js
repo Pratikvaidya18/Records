@@ -31,7 +31,7 @@ test('sidebar: groups and labels exactly from MENU_CONFIG for the workspace (fal
   expect(navHref(w, 'ORG02')).toBe('/records/workspace/organizations/org-1');
   expect(navHref(w, 'REP02')).toBe('/records/workspace/inspection-packs/new');
   expect(navHref(w, 'RET03')).toBe('/records/workspace/returns/reminders');
-  expect(w.find('.r-nav-item[data-nav=HOME04] .r-nav-tag').text()).toBe('Unavailable');
+  expect(w.find('.r-nav-item[data-nav=HOME04] .r-nav-tag').exists()).toBe(false); // live (phase 2 B)
   expect(w.find('.r-nav-item[data-nav=HOME02]').classes()).toContain('active');
   w.unmount();
   for (const kind of ['consultant', 'contractor']) {
@@ -111,8 +111,8 @@ test('redirects: every earlier route lands on its MENU_CONFIG route, carrying th
 test('run stepper: the 12 steps of runStepper; moving between them keeps dataset, periods, locations and preset; generate opens Processing', async () => {
   const {w, mock} = await mountAt('/records/workspace/runs/new/context');
   expect(w.findAll('.r-run-steps button').map(b => b.text().replace(/Unavailable|Partly available/, '').replace(/^\d+/, ''))).toEqual(cfg.runStepper.map(s => s.label));
-  expect(w.find('[data-step=facts]').text()).toContain('Unavailable');
-  expect(w.find('[data-step=approval]').text()).toContain('Unavailable');
+  expect(w.find('[data-step=facts]').text()).not.toContain('Unavailable'); // live (phase 2 B)
+  expect(w.find('[data-step=approval]').text()).not.toContain('Unavailable');
   expect(link(w, 'Manage locations').attributes('href')).toBe('/records/workspace/locations');
   await w.find('input[type=checkbox][value="2026-08"]').setValue(true);
   await w.find('input[type=checkbox][value=loc-ggn]').setValue(false);
@@ -127,9 +127,9 @@ test('run stepper: the 12 steps of runStepper; moving between them keeps dataset
   await w.find('[data-step=source-review]').trigger('click'); await settle();
   expect(w.text()).toContain('ರವಿ ಕುಮಾರ್');
   await w.find('[data-step=mapping]').trigger('click'); await settle();
-  expect(link(w, 'Open classic mapping workspace').attributes('href')).toBe('/records/workspace/classic-mapping');
+  expect(w.find('[data-test=mapping-step]').exists()).toBe(true); // map your own file (phase 2 B)
   await w.find('[data-step=facts]').trigger('click'); await settle();
-  expect(w.find('[data-unavailable=RUN07]').text()).toContain('Not available in this build.');
+  expect(w.find('[data-test=facts-step]').exists()).toBe(true);
   await w.find('[data-step=validation]').trigger('click'); await settle();
   await w.find('form[aria-label="Validation settings"]').trigger('submit'); await settle();
   const v = JSON.parse(apiCalls(mock, 'POST', '/validations')[0].body);
@@ -151,7 +151,7 @@ test('run stepper: the 12 steps of runStepper; moving between them keeps dataset
   expect(w.find('[data-test=run-context]').text()).toContain(id);
   expect(w.find('[data-test=run-context]').text()).toContain('PF');
   await w.find('[data-step=approval]').trigger('click'); await settle();
-  expect(w.find('[data-unavailable=RUN12]').exists()).toBe(true);
+  expect(w.find('[data-test=approval-step]').exists()).toBe(true);
   await w.find('[data-step=delivery]').trigger('click'); await settle();
   expect(window.location.pathname).toBe(`/records/workspace/runs/${id}/delivery`);
   expect(w.text()).toContain('What the ZIP contains');
@@ -161,7 +161,7 @@ test('run stepper: the 12 steps of runStepper; moving between them keeps dataset
 });
 
 test('screens without a backend render Unavailable with title, goal and reason — never data', async () => {
-  for (const [path, id] of [['/records/workspace/clients', 'CON01'], ['/records/workspace/approvals', 'HOME04'], ['/records/workspace/returns/r-9', 'RET02'], ['/records/workspace/organizations', 'ORG01']]) {
+  for (const [path, id] of [['/records/workspace/clients', 'CON01'], ['/records/workspace/returns/r-9', 'RET02'], ['/records/workspace/organizations', 'ORG01']]) {
     const {w} = await mountAt(path, {orgKind: 'consultant'});
     const u = w.find(`[data-unavailable=${id}]`);
     expect(u.find('h1').text()).toBe(SCREEN[id].title);
@@ -356,7 +356,7 @@ test('people and access (ORG04): Unavailable until the members API exists; then 
 test('help and product status (PUB06) is public and states what is unavailable and why', async () => {
   const {w} = await mountAt('/records/help', {authed: false});
   expect(w.find('h1').text()).toBe('Help and product status');
-  expect(w.find('[data-screen=RUN12]').text()).toContain('Unavailable');
+  expect(w.find('[data-screen=RET02]').text()).toContain('Unavailable');
   expect(w.find('[data-screen=RUN08]').text()).toContain('Available');
   expect(w.find('[data-test=diag]').text()).toContain('/records/help');
   expect(w.findAll('.r-pub-nav a').map(a => a.text())).toEqual(['Records home', 'Coverage', 'Pricing', 'Help', 'Sign in', 'Start free']);
