@@ -264,7 +264,7 @@ func buildInputSheets() []sheetSpec {
 	accidents := sheetSpec{Name: "Accidents", Help: "Optional. Accident book entries (ESI Form 11, Factories register of accidents); one row per accident. The matching Monthly row must exist.", Cols: accCols}
 	matCols := append([]colSpec{}, key...)
 	matCols = append(matCols,
-		colSpec{Name: "laid_off", Req: "optional", Kind: kText, Help: "Dates (with month and year) on which she was laid off and not employed."},
+		colSpec{Name: "laid_off", Req: "optional", Kind: kText, Help: "Dates (with month and year) on which she was employed, laid off and not employed."},
 		colSpec{Name: "days_employed", Req: "optional", Kind: kQty, Units: "days", Help: "Days actually employed in the 12 months before the expected delivery."},
 		colSpec{Name: "notice_date", Req: "optional", Kind: kDate, Units: "YYYY-MM-DD", Help: "Notice under section 6.", Example: "2026-08-10"},
 		colSpec{Name: "discharge_date", Req: "optional", Kind: kDate, Units: "YYYY-MM-DD", Help: "Date of discharge/dismissal, if any."},
@@ -278,9 +278,9 @@ func buildInputSheets() []sheetSpec {
 		colSpec{Name: "subsequent_amount", Req: "optional", Kind: kMoney, Units: "INR"},
 		colSpec{Name: "bonus_date", Req: "optional", Kind: kDate, Units: "YYYY-MM-DD", Help: "Medical bonus under section 8."},
 		colSpec{Name: "bonus_amount", Req: "optional", Kind: kMoney, Units: "INR"},
-		colSpec{Name: "leave_s9_date", Req: "optional", Kind: kDate, Units: "YYYY-MM-DD", Help: "Wages for leave under section 9 (miscarriage etc.)."},
+		colSpec{Name: "leave_s9_date", Req: "optional", Kind: kDate, Units: "YYYY-MM-DD", Help: "Wages for leave for miscarriage / MTP / tubectomy (MB Act ss.9, 9A; SS Code s.65(1),(3))."},
 		colSpec{Name: "leave_s9_amount", Req: "optional", Kind: kMoney, Units: "INR"},
-		colSpec{Name: "leave_s10_date", Req: "optional", Kind: kDate, Units: "YYYY-MM-DD", Help: "Wages for leave under section 10 (illness)."},
+		colSpec{Name: "leave_s10_date", Req: "optional", Kind: kDate, Units: "YYYY-MM-DD", Help: "Wages for leave for illness arising out of pregnancy etc. (MB Act s.10; SS Code s.65(2))."},
 		colSpec{Name: "leave_s10_amount", Req: "optional", Kind: kMoney, Units: "INR"},
 		colSpec{Name: "leave_s10_period", Req: "optional", Kind: kText, Help: "Period of leave granted under section 10."},
 		colSpec{Name: "nominee", Req: "optional", Kind: kText, Help: "Person nominated by the woman under section 6."},

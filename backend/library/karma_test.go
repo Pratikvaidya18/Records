@@ -291,3 +291,59 @@ func TestKarmaTimeColumnsNotDays(t *testing.T) {
 		t.Error("expected In/Out time columns in the pack's attendance registers")
 	}
 }
+
+// Bindings added for the Karma pack (Labour Code and old-law registers):
+// spot checks of the rebuilt catalogue against the printed headings.
+func TestKarmaKeyBindings(t *testing.T) {
+	byID := map[string]workforce.FormatEntry{}
+	for _, e := range karmaEntries(t) {
+		byID[e.ID] = e
+	}
+	want := map[string]map[string]string{
+		"karma-lc-central-code-wages-iv-register-of-wages-overtime-advances-fine": {
+			"c02": "emp.code", "c06": "month.wage_period_kind", "c07": "calc.period_from_to", "c08": "month.days_worked",
+			"c10": "rate.basic", "c11": "rate.da", "c12": "rate.allowances", "c15": "calc.allowances", "c17": "month.gross",
+			"c20": "deduct.society", "c22": "deduct.insurance", "c24": "deduct.fines", "c25": "deduct.damage", "c29": "month.payment_date",
+			"c30": "month.payment_ref", "c31": "event.fines.particulars_date", "c33": "event.damages.particulars"},
+		"karma-lc-central-code-wages-ix-attendance-register-cum-muster-roll": {
+			"c05": "month.shift", "c07": "att.in:1", "c08": "att.out:1", "c68": "att.out:31", "c70": "month.ot_hours", "c71": "month.tour_details"},
+		"karma-lc-central-code-ss-xxii-register-of-women-employees": {
+			"c01": "loc.name", "c04": "emp.esi_no", "c07": "mat.laid_off", "c08": "mat.notice_date", "c16": "mat.bonus", "c17": "mat.leave_s9",
+			"c18": "mat.leave_s10", "c23": "blank_by_design"},
+		"karma-ol-central-bonus-c-form-c-register-of-details-of-bonus": {
+			"c01": "calc.serial", "c04": "calc.year_salary_wage", "c05": "calc.year_days_worked", "c06": "bonus.eligible", "c07": "bonus.percentage",
+			"c08": "bonus.amount", "c09": "bonus.payment_date"},
+		"karma-ol-central-ismw-a-eoc-form-a-register-of-migrant-workmen": {
+			"c06": "emp.home_state", "c07": "emp.home_district", "c09": "emp.address", "c12": "emp.recruitment_date", "c13": "calc.displacement_paid",
+			"c14": "emp.displacement_allowance", "c15": "calc.journey_paid", "c16": "emp.journey_allowance"},
+		"karma-ol-central-ismw-xi-form-xi-displacement-allowance-register": {"c04": "calc.home_state_district", "c09": "emp.displacement_paid_date"},
+		"karma-ol-central-eoc-c-format-of-register-of-loan-recoveries":     {"c03": "event.recoveries.type", "c06": "event.recoveries.amount", "c07": ""},
+	}
+	for id, cols := range want {
+		e, ok := byID[id]
+		if !ok {
+			t.Errorf("no entry %s", id)
+			continue
+		}
+		got := map[string]string{}
+		for _, c := range e.Columns {
+			got[c.Key] = c.Binding
+		}
+		for k, b := range cols {
+			if got[k] != b {
+				t.Errorf("%s %s = %q, want %q", id, k, got[k], b)
+			}
+		}
+	}
+	// Bonus registers never bind a single wage month's facts.
+	for _, e := range byID {
+		if e.ActCode != "bonus" {
+			continue
+		}
+		for _, c := range e.Columns {
+			if strings.HasPrefix(c.Binding, "month.") || strings.HasPrefix(c.Binding, "earn.") || strings.HasPrefix(c.Binding, "deduct.") {
+				t.Errorf("%s %s bound to monthly fact %s", e.ID, c.Key, c.Binding)
+			}
+		}
+	}
+}
