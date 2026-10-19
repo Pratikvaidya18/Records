@@ -50,6 +50,19 @@ export async function refreshLocations() {
   normaliseRun();
   return store.locations;
 }
+// Printed names of library formats (public GET /library), loaded once and
+// shared, so screens show "Form T — Muster-Roll-cum-Wages Register" rather
+// than a catalogue id. The id stays available for traceability.
+export const formatNames = reactive({});
+let formatNamesLoad = null;
+export function loadFormatNames() {
+  if (!formatNamesLoad) formatNamesLoad = api('/library').then(d => {
+    for (const f of asList(d, 'formats')) formatNames[f.id] = [f.form_code, f.title].filter(Boolean).join(' — ');
+  }).catch(() => { formatNamesLoad = null; });
+  return formatNamesLoad;
+}
+export const formatLabel = id => formatNames[id] || id;
+
 let bundlesInflight = null;
 /** GET /bundles, de-duplicated while a request is in flight. */
 export function refreshBundles() {

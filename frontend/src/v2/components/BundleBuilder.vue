@@ -9,7 +9,8 @@ import ApiAlert from './ApiAlert.vue';
 import {api, asList} from '../api.js';
 import {navigate} from '../router.js';
 import {P, can} from '../nav.js';
-import {store, run, runDataset, runDatasetPeriods, runFrom, runTo, setRunDataset, setRunRange, refreshBundles, locationName, buildBundleRequest} from '../store.js';
+import {store, run, runDataset, runDatasetPeriods, runFrom, runTo, setRunDataset, setRunRange, refreshBundles, locationName, buildBundleRequest, formatLabel, loadFormatNames} from '../store.js';
+loadFormatNames();
 import {ACTS, INSPECTIONS, APPLICABILITY, periodLabel} from '../constants.js';
 
 // mode: 'documents' (RUN11), 'applicability' (RUN02, no generation), 'inspection' (REP02, preset required)
@@ -118,7 +119,7 @@ const togglePreset = v => { run.inspection = run.inspection === v ? '' : v; };
           <table class="r-table">
             <thead><tr><th scope="col">Format</th><th scope="col">Location</th><th scope="col">Period</th><th scope="col">Reason</th></tr></thead>
             <tbody><tr v-for="a in list" :key="a.format_id + a.location_id + a.period">
-              <td><RLink v-if="a.format_id" :to="'/records/workspace/library/' + encodeURIComponent(a.format_id)">{{ a.format_id }}</RLink><span v-else>—</span></td>
+              <td><template v-if="a.format_id"><RLink :to="'/records/workspace/library/' + encodeURIComponent(a.format_id)">{{ formatLabel(a.format_id) }}</RLink><br><span class="r-mono r-xs r-muted">{{ a.format_id }}</span></template><span v-else>—</span></td>
               <td>{{ locationName(a.location_id) }}</td><td>{{ a.period }}</td><td class="r-small">{{ a.reason }}</td></tr></tbody>
           </table>
         </div>
