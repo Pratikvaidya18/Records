@@ -36,11 +36,13 @@ type Server struct {
 	router  *router
 	limiter *loginLimiter
 	jobs    *jobRunner
+	retgen  workforce.ReturnGenerator // optional (SetReturnGenerator)
 
 	checkoutMu sync.Mutex // serialises idempotency-key handling
 	chargeMu   sync.Mutex // serialises trial download charging
 	bundleMu   sync.Mutex // serialises the per-org active-bundle cap
 	membersMu  sync.Mutex // serialises member changes (last-admin rule)
+	returnsMu  sync.Mutex // serialises stored return-file generations
 	previewSem chan struct{}
 	dummyHash  string
 }
@@ -148,6 +150,11 @@ func (s *Server) routes() {
 	// returns and remittance calendar
 	rt.addCap("GET", "/returns", "return.read", s.handleListReturns)
 	rt.addCap("POST", "/returns/{id}/status", "return.write", s.handleSetReturnStatus)
+	// generated return files (returns_generate.go): creating one is an
+	// output, downloading it is charged like a bundle download.
+	rt.addCap("POST", "/returns/{id}/generate", "output.create", s.handleGenerateReturn)
+	rt.addCap("GET", "/returns/{id}/generation", "output.read", s.handleGetReturnGeneration)
+	rt.addCap("GET", "/returns/{id}/files/{name}", "output.read", s.handleReturnFile)
 	// MySpace conversation: each user's own transcript (myspace.go). Every
 	// signed-in role, auditors included, may keep their own history.
 	rt.addCap("GET", "/myspace/conversation", "workspace.read", s.handleGetConversation)

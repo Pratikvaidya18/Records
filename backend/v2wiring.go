@@ -10,6 +10,7 @@ import (
 	"interim-registers/compliance"
 	"interim-registers/library"
 	"interim-registers/platform"
+	"interim-registers/returnsout"
 	"interim-registers/statutory"
 )
 
@@ -53,6 +54,9 @@ func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), 
 	if err != nil {
 		return nil, nil, err
 	}
+	// Return upload/statement files (EPF ECR, ESIC, PT) from the same
+	// parameters and renderer.
+	srv.SetReturnGenerator(returnsout.New(engine, renderer))
 	seed, err := seedDemo(getenv)
 	if err != nil {
 		srv.Close()
