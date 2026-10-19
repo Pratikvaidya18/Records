@@ -1,0 +1,692 @@
+{
+ "schema": "records-karma-pack-manifest-v1",
+ "pack": "Karma Registers Pack v1.0 (Karma Registers v1.0 18-10-2026)",
+ "note": "Owner-supplied register workbooks copied byte-for-byte (paths relative to the pack's Karma_Registers_Pack_v1 folder). Only .xlsx register workbooks and INDEX.xlsx are kept: no .xlsm, .bas, _QA or _REVIEW_QUEUE files. Statuses inside the files are the pack's research statuses, not legal verification.",
+ "total_bytes": 3962475,
+ "files": [
+  {
+   "path": "01_Old_Laws_upto_20-11-2025/Central/BOCW/Central_BOCW.xlsx",
+   "sha256": "2e04faa26439517259278c867bf910ea911c5a4fd298db43deb9ee440353c54a",
+   "bytes": 34190,
+   "supplied_as": "d48edff3-Karma_Registers_v1.0_Part1_OldLaws_Central"
+  },
+  {
+   "path": "01_Old_Laws_upto_20-11-2025/Central/BOCW/Central_generic_Karma_BOCW.xlsx",
+   "sha256": "21406c93b20fd67a6ac699862ac87a794c28a33ffde77036ada988737a5328fe",
+   "bytes": 44019,
+   "supplied_as": "d48edff3-Karma_Registers_v1.0_Part1_OldLaws_Central"
+  },
+  {
+   "path": "01_Old_Laws_upto_20-11-2025/Central/CLRA/Central_CLRA.xlsx",
+   "sha256": "d8a2aacf4087f3f91ba161abd03dc7b7f63e699586338faec0c42697f75c8963",
+   "bytes": 75471,
+   "supplied_as": "d48edff3-Karma_Registers_v1.0_Part1_OldLaws_Central"
+  },
+  {
+   "path": "01_Old_Laws_upto_20-11-2025/Central/Common_Acts_Central/Central_Common_Acts_Central.xlsx",
+   "sha256": "c040bed0f2401b3c0b7a65844da4b8e7e16474630a6a46964fafa560433a8f3c",
+   "bytes": 64983,
+   "supplied_as": "d48edff3-Karma_Registers_v1.0_Part1_OldLaws_Central"
+  },
+  {
+   "path": "01_Old_Laws_upto_20-11-2025/Central/ESI/Central_ESI.xlsx",
+   "sha256": "3a3df7103045ccb585009ead60a72727be45886a488511d6a2d60f78bbd78aac",
+   "bytes": 23991,
+   "supplied_as": "d48edff3-Karma_Registers_v1.0_Part1_OldLaws_Central"
+  },
+  {
+   "path": "01_Old_Laws_upto_20-11-2025/Central/EoC_Common_Registers_2017/Central_EoC_Common_Registers_2017.xlsx",
+   "sha256": "267d7495e4d5bff16467e08d1e0b3e84adae929035095eaf3c6a43b5dcc172e6",
+   "bytes": 51734,
+   "supplied_as": "d48edff3-Karma_Registers_v1.0_Part1_OldLaws_Central"
+  },
+  {
+   "path": "01_Old_Laws_upto_20-11-2025/Central/Equal_Remuneration/Central_Equal_Remuneration.xlsx",
+   "sha256": "beb8b71948f8cdb805e02a1a19848447059c24f0377ae9558293488b4616ed93",
+   "bytes": 23914,
+   "supplied_as": "d48edff3-Karma_Registers_v1.0_Part1_OldLaws_Central"
+  },
+  {
+   "path": "01_Old_Laws_upto_20-11-2025/Central/Equal_Remuneration/Central_generic_Karma_Equal_Remuneration.xlsx",
+   "sha256": "dc4d79c0183a1a21f496067cc3238d418e226a9ca6635dc8e12889b9ec466e16",
+   "bytes": 23845,
+   "supplied_as": "d48edff3-Karma_Registers_v1.0_Part1_OldLaws_Central"
+  },
+  {
+   "path": "01_Old_Laws_upto_20-11-2025/Central/Factories/Central_generic_Karma_Factories.xlsx",
+   "sha256": "59841ee3f69db7b63c4d0c72f14a22a4a5560b82d7d9d7cade03f9463a077735",
+   "bytes": 47228,
+   "supplied_as": "d48edff3-Karma_Registers_v1.0_Part1_OldLaws_Central"
+  },
+  {
+   "path": "01_Old_Laws_upto_20-11-2025/Central/ISMW/Central_ISMW.xlsx",
+   "sha256": "d0fc0728e9bf3f396212da45fd13d843ebef657b724f6f51da126bbe1255b7f2",
+   "bytes": 42686,
+   "supplied_as": "d48edff3-Karma_Registers_v1.0_Part1_OldLaws_Central"
+  },
+  {
+   "path": "01_Old_Laws_upto_20-11-2025/Central/Maternity_Benefit/Central_Maternity_Benefit.xlsx",
+   "sha256": "570576109eff0a0e047a9830e544a406d3876b5fe9cbb28f921f14e503c2b08f",
+   "bytes": 25125,
+   "supplied_as": "d48edff3-Karma_Registers_v1.0_Part1_OldLaws_Central"
+  },
+  {
+   "path": "01_Old_Laws_upto_20-11-2025/Central/Maternity_Benefit/Central_generic_Karma_Maternity_Benefit.xlsx",
+   "sha256": "3af3090dae749a647d5939fbb4f739df3bf1ee85ac9a8c3592b9a46aade24a6d",
+   "bytes": 24914,
+   "supplied_as": "d48edff3-Karma_Registers_v1.0_Part1_OldLaws_Central"
+  },
+  {
+   "path": "01_Old_Laws_upto_20-11-2025/Central/Minimum_Wages/Central_Minimum_Wages.xlsx",
+   "sha256": "f04d5def22c711d095e50943942cd7352255736c811631ece92a9cd877924f98",
+   "bytes": 34228,
+   "supplied_as": "d48edff3-Karma_Registers_v1.0_Part1_OldLaws_Central"
+  },
+  {
+   "path": "01_Old_Laws_upto_20-11-2025/Central/Other_Common/Central_Other_Common.xlsx",
+   "sha256": "f01e14fef7905e4158e08baa1f85f7b183548b3bc066c49a4f51c251e3aba521",
+   "bytes": 24122,
+   "supplied_as": "d48edff3-Karma_Registers_v1.0_Part1_OldLaws_Central"
+  },
+  {
+   "path": "01_Old_Laws_upto_20-11-2025/Central/Payment_of_Bonus/Central_Payment_of_Bonus.xlsx",
+   "sha256": "a0925eaa1579ce6ada2578346bf47f7e825438b29243d908030ea2fdc5255546",
+   "bytes": 23678,
+   "supplied_as": "d48edff3-Karma_Registers_v1.0_Part1_OldLaws_Central"
+  },
+  {
+   "path": "01_Old_Laws_upto_20-11-2025/State/BOCW/Andaman_and_Nicobar_Islands_BOCW.xlsx",
+   "sha256": "d5345c4e04ab30ac8ffda205ec4f724cd9daea112456c8611f64b2880de22223",
+   "bytes": 42029,
+   "supplied_as": "8f90d7d7-Andaman_and_Nicobar_Islands_BOCW.xlsx"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/Central/Central_CoW_registers_forms.xlsx",
+   "sha256": "b7c2b98bf1ce2e9cb221df3ecd346707f70090a4707ef527d5fdb2ab434db44e",
+   "bytes": 44916,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Andaman_and_Nicobar_Islands_CoW_registers_forms_draft-lead.xlsx",
+   "sha256": "b7f4d198cdbc36e59f6388bdba39fda662a9b1b75b49d4a336e6fd40d6e52c99",
+   "bytes": 26299,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Andhra_Pradesh_CoW_registers_forms_final.xlsx",
+   "sha256": "24a9f12f3a1bba21f3b2b5686ef08f8241a16d588a734058d1b53f21bf73364e",
+   "bytes": 26218,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Arunachal_Pradesh_CoW_registers_forms_unknown.xlsx",
+   "sha256": "e2961507225e813c4833a738e3fc09e84d6e19f8a722bb399816a3c40c86c3ac",
+   "bytes": 27351,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Assam_CoW_registers_forms_unknown.xlsx",
+   "sha256": "56fdcdc4633ec5eb537c08fe186a7eda669184f1eadd113ffffc8c061e8d1b15",
+   "bytes": 26252,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Bihar_CoW_registers_forms_final-in-force-on-publication.xlsx",
+   "sha256": "f6902f3c95757bbfe2ed946a7309d16504636a617d2e4715ace98095152d4c60",
+   "bytes": 38616,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Chhattisgarh_CoW_registers_forms_unknown.xlsx",
+   "sha256": "210f210c36a41405a0c50c9c4da8c2b44ca8da15e812bacfcb838a0d29e8f5e1",
+   "bytes": 34768,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Dadra_and_Nagar_Haveli_and_Daman_and_Diu_CoW_registers_forms_draft-revised.xlsx",
+   "sha256": "6187081ed50710b1fa0ea3205f156799cf6468b1bda193eb06da2918bfbd6626",
+   "bytes": 30108,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Delhi_CoW_registers_forms_unknown.xlsx",
+   "sha256": "845c0e7f5c7c53344cbf6691d7ff0e797837e48f271f94bd47a89a43ea3de4d7",
+   "bytes": 27977,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Goa_CoW_registers_forms_draft.xlsx",
+   "sha256": "49754dd73a1c75fefdb0ff16c061ad23010740c98f627c65c1d88c2395acfe3a",
+   "bytes": 26035,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Gujarat_CoW_registers_forms_unknown.xlsx",
+   "sha256": "0ba8882e786c89d56949bada8c7511ad1d1443bdf557c147981082522f2fef0b",
+   "bytes": 26261,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Haryana_CoW_registers_forms_unknown.xlsx",
+   "sha256": "e71e70e80f979e0c133871c972ab9dcdeafbeed53a1b5ae8e9d07c685130e50b",
+   "bytes": 27426,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Himachal_Pradesh_CoW_registers_forms_unknown.xlsx",
+   "sha256": "77ef7dcaee85a3859df8f63fcdbe07648064931f5bc410d8e10402443b129670",
+   "bytes": 27458,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Jammu_and_Kashmir_CoW_registers_forms_draft.xlsx",
+   "sha256": "e5eef65c7dd639efe44f05f9779205f845ffc501585e3a9f2ec945b68c682aff",
+   "bytes": 37754,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Jharkhand_CoW_registers_forms_unknown.xlsx",
+   "sha256": "42befad112c93c345fff525979bc0a4b942fb5802f7aa479a3fc6efb164d5fb6",
+   "bytes": 27290,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Ladakh_CoW_registers_forms_final.xlsx",
+   "sha256": "f9bc1ebcd572aee70bd3035f1c937db96c852cc5fb2dbc9ea335f296cc115654",
+   "bytes": 35907,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Madhya_Pradesh_CoW_registers_forms_draft-undated-proposal-copy.xlsx",
+   "sha256": "509f585cc76a6363b45823de1357684ef2e821f3aee3aebcebc238dd5be6f434",
+   "bytes": 26315,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Maharashtra_CoW_registers_forms_draft-published.xlsx",
+   "sha256": "15fd5317075c8fc3d3beb1f3132bb06745d0e4010b4f8533ae6a8b98b2ad4569",
+   "bytes": 23894,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Meghalaya_CoW_registers_forms_unknown.xlsx",
+   "sha256": "eb7c67948d22cc718256ebbe4d7e51b514e1601fbf651c5985016da5f9afff85",
+   "bytes": 38760,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Odisha_CoW_registers_forms_draft.xlsx",
+   "sha256": "92f0fbcd3c6920e2fbbe34f1e5a3c3e6b430cc62279f8397cbf4ce620b0b5fdd",
+   "bytes": 47955,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Telangana_CoW_registers_forms_unknown.xlsx",
+   "sha256": "2cc7031f13cc3e14db435fb7573154d2a274b4376c23ec002ba7c5ec8819fcac",
+   "bytes": 23797,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/Central/Central_IR_registers_forms.xlsx",
+   "sha256": "56c34de0c38d3e669cddeb6d89b808f0b95aeb684bde0dd46c16ae7c617aa2fe",
+   "bytes": 25360,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Andaman_and_Nicobar_Islands_IR_registers_forms_draft.xlsx",
+   "sha256": "405536f900c80e17816bb100bdb2f4a7806a402bba592bcb17346af9be8a2bae",
+   "bytes": 24231,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Assam_IR_registers_forms_draft.xlsx",
+   "sha256": "235bc69179e9318046838a4b67bcf4e13c9a7dbfff6c5436ce03af831dc4be7e",
+   "bytes": 25069,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Bihar_IR_registers_forms_final-in-force-on-publication.xlsx",
+   "sha256": "0905b5710ccc7384a73a181a64c889db1da6a1bdff42029892e65ceec8b8911b",
+   "bytes": 24611,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Chandigarh_IR_registers_forms_draft.xlsx",
+   "sha256": "08294e5642cef0c3155caa0c1416d1e2f7fa72c8e92d9168cd4db0b376535541",
+   "bytes": 24214,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Chhattisgarh_IR_registers_forms_unknown.xlsx",
+   "sha256": "c6aac6f4872c42ade651fcf76c89ae04a6e427a2ce40291d2792b17992dd467f",
+   "bytes": 23576,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Kerala_IR_registers_forms_draft-only.xlsx",
+   "sha256": "78763da816131c2ae9278f315ff709488e566c067280c3c6d32cc9c5236bfb18",
+   "bytes": 36139,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Meghalaya_IR_registers_forms_unknown.xlsx",
+   "sha256": "07c86d3819c9c93e54538e934def629316950d7471cbff1f74d3098715d23b53",
+   "bytes": 27531,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Odisha_IR_registers_forms_draft.xlsx",
+   "sha256": "ee60e3be0b54626e2d629eb1257831b59691135d10447c24de440271b93efc72",
+   "bytes": 35675,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Punjab_IR_registers_forms_draft.xlsx",
+   "sha256": "4cb142180ab4f6be36dad487ed0e3b879c6cd54bd4ec98926888e4b888590f2b",
+   "bytes": 24211,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Sikkim_IR_registers_forms_unknown.xlsx",
+   "sha256": "a1203ae58ae175ff1492afb885ef69295c3e27702b04d9e781af502c16576157",
+   "bytes": 28777,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Tamil_Nadu_IR_registers_forms_draft.xlsx",
+   "sha256": "ced35d6b577426255e0c53b54b40efdba64681c8298dd4f5109afe4eec58759a",
+   "bytes": 35164,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Telangana_IR_registers_forms_unknown.xlsx",
+   "sha256": "7668a58ad5d63eddae84be2f521d079a431343882d466b78cc407faf9b596efc",
+   "bytes": 25272,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Uttarakhand_IR_registers_forms_final-in-force-on-publication.xlsx",
+   "sha256": "52688f2df5f1d6f239d4643a708d09f1a3af9f52e794c3292fd1ed7ab6cb17a0",
+   "bytes": 35162,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/Central/Central_OSH_registers_forms.xlsx",
+   "sha256": "506dcedfed231ae3706f306978301e1e33f9d92390a3f7eca4e7140b082b1566",
+   "bytes": 53818,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Andaman_and_Nicobar_Islands_OSH_registers_forms_draft.xlsx",
+   "sha256": "94cfea9aa460d43e82f886bca963aebaf38c54a386b7cd81bf8afa6e7f3d4efe",
+   "bytes": 28578,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Andhra_Pradesh_OSH_registers_forms_final-rules.xlsx",
+   "sha256": "dab0fadfdaba8086db6a540f667fc62fdb041569d5c8f704faaeb9b325edbc7e",
+   "bytes": 50172,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Arunachal_Pradesh_OSH_registers_forms_unknown.xlsx",
+   "sha256": "372b7680b5444e7028fa6ab06ebe42831598ff47f69edf16a94f9bb62f7988fe",
+   "bytes": 35388,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Bihar_OSH_registers_forms_final-in-force-on-publication.xlsx",
+   "sha256": "1fa00153e1d62fe2e007a9a50be17862406e5cfdcfd29ca273f84f85da207377",
+   "bytes": 34149,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Chandigarh_OSH_registers_forms_draft.xlsx",
+   "sha256": "509b2c476a770cab58a51cccde8a98e24f2a1641f013c15d61902207e67a58f3",
+   "bytes": 42430,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Chhattisgarh_OSH_registers_forms_unknown.xlsx",
+   "sha256": "25ee94ce3d90415a75280644575d7f08afd90cf7195fab5b36437018b426b00e",
+   "bytes": 45367,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Goa_OSH_registers_forms_draft.xlsx",
+   "sha256": "d6e543a8fc2f79a3e5c2b4c343368bfaa3d1b8e1a3bd442a5a2545a791f9e23c",
+   "bytes": 39799,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Haryana_OSH_registers_forms_revised-draft.xlsx",
+   "sha256": "e567ad8d8befd7ab40009699c515d808adf8df7298f5a5826ccaea1b80a4aa0e",
+   "bytes": 53737,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Jharkhand_OSH_registers_forms_unknown.xlsx",
+   "sha256": "39fec0e931feb2cb59aa2ad56e744b4923d1cb783834aecf832c3900a35e8cce",
+   "bytes": 48021,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Karnataka_OSH_registers_forms_draft.xlsx",
+   "sha256": "c52ed9935787c1294667bbac0cd89fd6982cf418b75e5fcd272bd752fad71b7d",
+   "bytes": 39134,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Kerala_OSH_registers_forms_draft-only.xlsx",
+   "sha256": "c5cc32cb3a6c3c58bc1eae289e7079708aa500720a9ce9cbe2ae2bea150ed3f7",
+   "bytes": 42552,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Ladakh_OSH_registers_forms_final.xlsx",
+   "sha256": "3d853d5c9e5f9bf22ea9c7b738ff93c045ec858a9bb3311f823dbe695a4bbc29",
+   "bytes": 25378,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Lakshadweep_OSH_registers_forms_draft-published.xlsx",
+   "sha256": "a866535dc4ab2adf9a4ce14d7dc803e4de88de6e8a8fa1b61de84305d3b32ec8",
+   "bytes": 37252,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Madhya_Pradesh_OSH_registers_forms_draft-undated-proposal-copy.xlsx",
+   "sha256": "d048aeaaed5bd875da624d7631915d0b6d2e664079299730a90c74017b4733f2",
+   "bytes": 24807,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Maharashtra_OSH_registers_forms_draft-published.xlsx",
+   "sha256": "183fef9a409970b1a50f3628520eaf1dfac6a7e6139fba0fb99dd664e387cf21",
+   "bytes": 42586,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Manipur_OSH_registers_forms_draft.xlsx",
+   "sha256": "36ea09a596da8ae8f93fd353775e91c92967b222a141fa5e1ef711aebb1c359b",
+   "bytes": 36025,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Mizoram_OSH_registers_forms_final-in-force-on-publication.xlsx",
+   "sha256": "b65cc506ad666ea330814e94f081a7156091f2f2f5702f38401c67bb9d2fc704",
+   "bytes": 38793,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Nagaland_OSH_registers_forms_draft.xlsx",
+   "sha256": "5c832b43bd174259dd8e4be344d84e42409bb1e5b86928bfd2947e8928d4bf1e",
+   "bytes": 24024,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Odisha_OSH_registers_forms_draft.xlsx",
+   "sha256": "d2af59b42738fc83af5e5927cb03e8b70b32f5765d21e2bdce59ada5506e2715",
+   "bytes": 30029,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Puducherry_OSH_registers_forms_draft-preliminary-notification.xlsx",
+   "sha256": "bad598d021b449d8c8095402f2453e9126cb9a40a55e6e176d3aae424dda7567",
+   "bytes": 41782,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Punjab_OSH_registers_forms_draft.xlsx",
+   "sha256": "6b62f0c7250045bc64fe66da91128e9cd92a9a81ef52773a3e2725337a6d17ac",
+   "bytes": 44189,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Rajasthan_OSH_registers_forms_final-in-force-on-publication.xlsx",
+   "sha256": "2f260f66f899a7f60cb7a9a350c6c2038dd94fb55c9d7bbf1cd8acc4a5a2b443",
+   "bytes": 59939,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Sikkim_OSH_registers_forms_unknown.xlsx",
+   "sha256": "eff9e1c3a6418c63a5ec75f094febc728ff2226ea89c8ed8b175e09f1bc7238d",
+   "bytes": 48974,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Tamil_Nadu_OSH_registers_forms_draft.xlsx",
+   "sha256": "399c70b6008ca779f790aec448df8d23d1cc8f75efe9231e5fdf3009c1f8cc99",
+   "bytes": 27151,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Telangana_OSH_registers_forms_unknown.xlsx",
+   "sha256": "90df636acd2f9fbe54c5c72651218267d244ee189e0133fbd30e9e986e1a4d34",
+   "bytes": 55487,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Tripura_OSH_registers_forms_unclear-final-format-copy-with-blank-date-draft-in-Gazette-No-dt.xlsx",
+   "sha256": "cc30e86859937d63dc576c886fd45babaac6f55f6e7a78b42443101972199303",
+   "bytes": 36091,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Uttar_Pradesh_OSH_registers_forms_final.xlsx",
+   "sha256": "a7b715875de2390b3b6a6336c905f531fd4192da1342c7039e501209ba5e30c9",
+   "bytes": 25235,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Uttarakhand_OSH_registers_forms_draft.xlsx",
+   "sha256": "641e18a0a9a4692960aa7169a66fd92915fce958c20ea7fbe4e78c4d1c3031e5",
+   "bytes": 34702,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/Central/Central_SS_registers_forms.xlsx",
+   "sha256": "896c728ac23b19348ab3fb28dfc3d6b45f3844a55defe1bff448f8a1ad5758be",
+   "bytes": 25347,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Andaman_and_Nicobar_Islands_SS_registers_forms_draft.xlsx",
+   "sha256": "173ddc01233d17ce4f29151787bbd418f80d199594649194463820a1b75fce2d",
+   "bytes": 35093,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Andhra_Pradesh_SS_registers_forms_final.xlsx",
+   "sha256": "5e22de6e16eeda348d8447c03bcc176817066d5bbbed2533edd216ff2c6c75f3",
+   "bytes": 24915,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Arunachal_Pradesh_SS_registers_forms_unknown.xlsx",
+   "sha256": "43df5274b98bbad47f36efdd51ed595c085cfcc8cac29302bb0014ec808638d5",
+   "bytes": 25501,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Assam_SS_registers_forms_draft-lead.xlsx",
+   "sha256": "b8f8bc48d9d5f4bd8c5df34ec7b5ec7f0d3427a8750f2755c46f8e0c018b4828",
+   "bytes": 25311,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Bihar_SS_registers_forms_final-in-force-on-publication.xlsx",
+   "sha256": "e524a51fb241e0797383f926a18490b1b94b912971ee0498ec73a71e627589fc",
+   "bytes": 30220,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Chandigarh_SS_registers_forms_draft.xlsx",
+   "sha256": "ba26df561bc226be3fae4741b382bd3888c42c8d06c838125b924425b9efddb5",
+   "bytes": 25155,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Chhattisgarh_SS_registers_forms_unknown.xlsx",
+   "sha256": "253a5ed513a7e9bc5019bd23b9c5d78ad6b93b8858b8779c20e9356808a9e1e1",
+   "bytes": 28522,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Dadra_and_Nagar_Haveli_and_Daman_and_Diu_SS_registers_forms_draft-revised.xlsx",
+   "sha256": "cc278dea6a683e212ca58b42aef45c4619adce2575aafb33a28e60bf03563263",
+   "bytes": 25083,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Delhi_SS_registers_forms_draft.xlsx",
+   "sha256": "d472c8701af08833cdf460c0196ef2dcb8ac6ddf44295d2447a30b97f13585c2",
+   "bytes": 25045,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Goa_SS_registers_forms_unknown.xlsx",
+   "sha256": "6b53a1fd61ba23c1b9a063bcb7dda9fa0051af3f9ef795554dbc77047572c435",
+   "bytes": 25157,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Gujarat_SS_registers_forms_unknown.xlsx",
+   "sha256": "537fe4353c27862ca0728f8319ec184581ef4860540c4b34cd7405610e860464",
+   "bytes": 25314,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Haryana_SS_registers_forms_revised-draft.xlsx",
+   "sha256": "b19683e0994e70a3e412b45d946b190574ed3362d71ca324a20b7570ec626fb8",
+   "bytes": 36514,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Himachal_Pradesh_SS_registers_forms_draft-published.xlsx",
+   "sha256": "b21d545fc001c53053605bc08a8e7dcc298bee71146e51bd73efdeda01656268",
+   "bytes": 28855,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Jammu_and_Kashmir_SS_registers_forms_draft.xlsx",
+   "sha256": "34b191fac95b374c3f1af5e0bd198e9f74854f8c8b415b6d8a5a4c95af734a8c",
+   "bytes": 28628,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Jharkhand_SS_registers_forms_unknown.xlsx",
+   "sha256": "b225858a03cf133ccf6739adb8500091091541b2bdf90b11bf57e14726710337",
+   "bytes": 25166,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Karnataka_SS_registers_forms_draft.xlsx",
+   "sha256": "c4cb64f3cf262a91220eabc79b5976e310f251eaf7112fd39479985054405e59",
+   "bytes": 25050,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Kerala_SS_registers_forms_draft-only.xlsx",
+   "sha256": "9f3eaa86e50c386497421a96686200653f6bc77f934e14e17afd7f141dc67e60",
+   "bytes": 28373,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Madhya_Pradesh_SS_registers_forms_draft-undated-proposal-copy.xlsx",
+   "sha256": "23e07ce50f2042784144571a047146e40cb121c65c2215c65d01c286e63aece7",
+   "bytes": 25068,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Maharashtra_SS_registers_forms_unknown.xlsx",
+   "sha256": "671a6413461201ef54b05bde18f3c5c2e816543873b959a6064a8738d436908b",
+   "bytes": 25298,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Manipur_SS_registers_forms_draft.xlsx",
+   "sha256": "e4f82e667541026756a1fb4a766b8e98c60927ea6a60613b680ac9a2e5c2ef92",
+   "bytes": 29814,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Meghalaya_SS_registers_forms_unknown.xlsx",
+   "sha256": "97a41b13caa6aa9391f07414295e3969700c1b9741679f8094d0bef17b7ccf82",
+   "bytes": 28707,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Mizoram_SS_registers_forms_final-not-yet-in-force-date-to-be-notified.xlsx",
+   "sha256": "0d2c0b96ea476384ec19db7c798bf08df49857dc4d25dee126ba2a522fb6d8cf",
+   "bytes": 29307,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Nagaland_SS_registers_forms_draft.xlsx",
+   "sha256": "9c34235b0e9e3eb502cf3470eebb0032f0eb8292b587c4d7203885864d7d26a0",
+   "bytes": 25095,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Odisha_SS_registers_forms_draft.xlsx",
+   "sha256": "870f2354a4be5ca2ce4758c7d77512e79b4faa8b3fdb7adc07ade36f6878c2bb",
+   "bytes": 35124,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Puducherry_SS_registers_forms_unknown.xlsx",
+   "sha256": "ffb5df72ee3cb4a38718547d404878802a3224cc802e083cd12311a5d925c642",
+   "bytes": 35108,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Punjab_SS_registers_forms_draft.xlsx",
+   "sha256": "770215ef09a08734d8fddab575c07764747f3aa646946894f163b1933dffe405",
+   "bytes": 25202,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Rajasthan_SS_registers_forms_draft-revised.xlsx",
+   "sha256": "e4ad1482bf78635f1ad7234118897e35bfad47750d828e21d923a17779499404",
+   "bytes": 25089,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Sikkim_SS_registers_forms_unknown.xlsx",
+   "sha256": "20b5488bfddaeb0e880e6204a85f4c016e87a9280b8ff033952ff6d0d76008fd",
+   "bytes": 25296,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Telangana_SS_registers_forms_unknown.xlsx",
+   "sha256": "ce09443a52552f00dbfe12170502d03be35d6ec9e6d969b2081acd266ec7ca4f",
+   "bytes": 28611,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Tripura_SS_registers_forms_draft.xlsx",
+   "sha256": "13b37a2e100de42a32b2b96801ff7495ea7b38f3b3ee237e2243a7e353f027d5",
+   "bytes": 25119,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Uttar_Pradesh_SS_registers_forms_final.xlsx",
+   "sha256": "689bc0bf30cecde6720c837355878068f9fbcd7d3369bce1bfc5ff26c1f5cdf5",
+   "bytes": 24863,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Uttarakhand_SS_registers_forms_draft.xlsx",
+   "sha256": "51fab0caeef2a8baaea8257793bd82c66cff0e597241543e1012245a07483367",
+   "bytes": 25165,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  },
+  {
+   "path": "INDEX.xlsx",
+   "sha256": "daabb6f820a65beb100ccd0ea69d07493e42628e87892c32611c2a7398e0f28c",
+   "bytes": 258265,
+   "supplied_as": "77fcfe66-Karma_Registers_v1.0_Part3_LabourCodes_Master_Guide_Universe"
+  }
+ ]
+}
