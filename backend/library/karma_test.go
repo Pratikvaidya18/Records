@@ -234,7 +234,7 @@ func TestKarmaCountsMatchIndex(t *testing.T) {
 		gotState[e.State]++
 		gotSheet[rel+"\x00"+e.Source.Sheet] = true
 	}
-	canon := map[string]string{"Delhi": "New Delhi"}
+	canon := map[string]string{"Delhi": "New Delhi", "Central (generic, Karma)": "Central"}
 	wantRegime, wantState := map[string]int{}, map[string]int{}
 	for _, r := range indexRows(t) {
 		wb := r["Workbook (relative path)"]

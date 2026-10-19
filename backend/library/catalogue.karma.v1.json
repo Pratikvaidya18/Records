@@ -3461,10 +3461,10 @@
    ]
   },
   {
-   "id": "karma-ol-central-generic-karma-bocw-ii-muster-roll-cum-wages-register-form-ii",
+   "id": "karma-ol-central-bocw-ii-muster-roll-cum-wages-register-form-ii",
    "act": "Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996",
    "act_code": "bocw",
-   "state": "Central (generic, Karma)",
+   "state": "Central",
    "form_code": "Form II",
    "title": "Muster Roll Cum Wages Register-Form II",
    "regime": "pre_code",
@@ -3824,16 +3824,17 @@
    "source_status": "Karma format - not yet verified vs official",
    "preferred": true,
    "notes": [
+    "jurisdiction 'Central (generic, Karma)' recorded as 'Central' (the name used by the owner catalogue)",
     "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
     "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
     "INDEX source: extra2_register_formats: BOCW/BOCW/Muster Roll Cum Wages Register-Form II.XLSX"
    ]
   },
   {
-   "id": "karma-ol-central-generic-karma-bocw-ix-register-of-building-workers-form-ix",
+   "id": "karma-ol-central-bocw-ix-register-of-building-workers-form-ix",
    "act": "Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996",
    "act_code": "bocw",
-   "state": "Central (generic, Karma)",
+   "state": "Central",
    "form_code": "Form IX",
    "title": "Register of Building Workers-Form IX",
    "regime": "pre_code",
@@ -4013,16 +4014,17 @@
    "source_status": "Karma format - not yet verified vs official",
    "preferred": true,
    "notes": [
+    "jurisdiction 'Central (generic, Karma)' recorded as 'Central' (the name used by the owner catalogue)",
     "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
     "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
     "INDEX source: extra2_register_formats: BOCW/BOCW/Register of Building Workers-Form IX.XLS"
    ]
   },
   {
-   "id": "karma-ol-central-generic-karma-bocw-xiii-form-xiii-register-of-deductions-for-dam",
+   "id": "karma-ol-central-bocw-xiii-form-xiii-register-of-deductions-for-dam",
    "act": "Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996",
    "act_code": "bocw",
-   "state": "Central (generic, Karma)",
+   "state": "Central",
    "form_code": "Form XIII",
    "title": "Form XIII -Register of Deductions for Damages or Loss052025",
    "regime": "pre_code",
@@ -4197,16 +4199,17 @@
    "source_status": "Karma format - not yet verified vs official",
    "preferred": true,
    "notes": [
+    "jurisdiction 'Central (generic, Karma)' recorded as 'Central' (the name used by the owner catalogue)",
     "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
     "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
     "INDEX source: extra2_register_formats: BOCW/BOCW/Karma_Form XIII - Register of Deductions for Damages or Loss_052025.docx"
    ]
   },
   {
-   "id": "karma-ol-central-generic-karma-bocw-xiv-form-xiv-register-of-fines052025",
+   "id": "karma-ol-central-bocw-xiv-form-xiv-register-of-fines052025",
    "act": "Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996",
    "act_code": "bocw",
-   "state": "Central (generic, Karma)",
+   "state": "Central",
    "form_code": "Form XIV",
    "title": "Form XIV -Register of Fines052025",
    "regime": "pre_code",
@@ -4381,16 +4384,17 @@
    "source_status": "Karma format - not yet verified vs official",
    "preferred": true,
    "notes": [
+    "jurisdiction 'Central (generic, Karma)' recorded as 'Central' (the name used by the owner catalogue)",
     "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
     "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
     "INDEX source: extra2_register_formats: BOCW/BOCW/Karma _Form XIV - Register of Fines_052025.docx"
    ]
   },
   {
-   "id": "karma-ol-central-generic-karma-bocw-xv-form-xv-register-of-advance052025",
+   "id": "karma-ol-central-bocw-xv-form-xv-register-of-advance052025",
    "act": "Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996",
    "act_code": "bocw",
-   "state": "Central (generic, Karma)",
+   "state": "Central",
    "form_code": "Form XV",
    "title": "Form XV -Register of Advance052025",
    "regime": "pre_code",
@@ -4570,6 +4574,7 @@
    "source_status": "Karma format - not yet verified vs official",
    "preferred": true,
    "notes": [
+    "jurisdiction 'Central (generic, Karma)' recorded as 'Central' (the name used by the owner catalogue)",
     "sample values found next to header labels in the source were not copied",
     "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
     "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
@@ -4577,10 +4582,10 @@
    ]
   },
   {
-   "id": "karma-ol-central-generic-karma-bocw-xvi-form-xvi-register-of-overtime052025",
+   "id": "karma-ol-central-bocw-xvi-form-xvi-register-of-overtime052025",
    "act": "Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996",
    "act_code": "bocw",
-   "state": "Central (generic, Karma)",
+   "state": "Central",
    "form_code": "Form XVI",
    "title": "Form XVI -Register of Overtime052025",
    "regime": "pre_code",
@@ -4760,6 +4765,7 @@
    "source_status": "Karma format - not yet verified vs official",
    "preferred": true,
    "notes": [
+    "jurisdiction 'Central (generic, Karma)' recorded as 'Central' (the name used by the owner catalogue)",
     "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
     "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
     "INDEX source: extra2_register_formats: BOCW/BOCW/Karma_Form XVI - Register of Overtime_052025.docx"
@@ -64630,14 +64636,15 @@
     "Equal Remuneration registers are kept per category of workers: employee-level bindings are approximate (confidence capped at 0.6)",
     "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods))",
     "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
-    "INDEX source: template_library_v3: _Central/Equal_Remuneration/Form D - Registers under Equal Remuneration (Excel - PDF).xlsx"
+    "INDEX source: template_library_v3: _Central/Equal_Remuneration/Form D - Registers under Equal Remuneration (Excel - PDF).xlsx",
+    "same register also in the library as karma-ol-central-er-d-form-d-registers-under-equal-remuneratio-2; preferred: karma-ol-central-er-d-form-d-registers-under-equal-remuneratio"
    ]
   },
   {
-   "id": "karma-ol-central-generic-karma-er-d-form-d-registers-under-equal-remuneratio",
+   "id": "karma-ol-central-er-d-form-d-registers-under-equal-remuneratio-2",
    "act": "Equal Remuneration Act, 1976",
    "act_code": "er",
-   "state": "Central (generic, Karma)",
+   "state": "Central",
    "form_code": "Form D",
    "title": "Form D Registers under Equal Remuneration",
    "regime": "pre_code",
@@ -64794,13 +64801,15 @@
    "data_start_row": 11,
    "status": "source_format",
    "source_status": "Karma format - not yet verified vs official",
-   "preferred": true,
+   "preferred": false,
    "notes": [
+    "jurisdiction 'Central (generic, Karma)' recorded as 'Central' (the name used by the owner catalogue)",
     "Equal Remuneration registers are kept per category of workers: employee-level bindings are approximate (confidence capped at 0.6)",
     "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
     "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
     "INDEX source: extra2_register_formats: BOCW/BOCW/Form D  Registers under Equal Remuneration.xlsx",
-    "INDEX deduped Karma files: Factory Format/Factory Format/Form D  Registers under Equal Remuneration.xlsx"
+    "INDEX deduped Karma files: Factory Format/Factory Format/Form D  Registers under Equal Remuneration.xlsx",
+    "same register also in the library as karma-ol-central-er-d-form-d-registers-under-equal-remuneratio; preferred: karma-ol-central-er-d-form-d-registers-under-equal-remuneratio"
    ]
   },
   {
@@ -65452,10 +65461,10 @@
    ]
   },
   {
-   "id": "karma-ol-central-generic-karma-factories-format-part-ii-muster-roll",
+   "id": "karma-ol-central-factories-format-part-ii-muster-roll",
    "act": "Factories Act, 1948",
    "act_code": "factories",
-   "state": "Central (generic, Karma)",
+   "state": "Central",
    "form_code": "",
    "title": "Part II Muster Roll",
    "regime": "pre_code",
@@ -65946,6 +65955,7 @@
    "source_status": "Karma format - not yet verified vs official",
    "preferred": true,
    "notes": [
+    "jurisdiction 'Central (generic, Karma)' recorded as 'Central' (the name used by the owner catalogue)",
     "most column headings on this pack sheet are not legible text (OCR or placeholder headings such as 'Column1'); check the format against the official PDF before use",
     "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
     "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
@@ -65953,10 +65963,10 @@
    ]
   },
   {
-   "id": "karma-ol-central-generic-karma-factories-20-form20-register-of-leave-may2025",
+   "id": "karma-ol-central-factories-20-form20-register-of-leave-may2025",
    "act": "Factories Act, 1948",
    "act_code": "factories",
-   "state": "Central (generic, Karma)",
+   "state": "Central",
    "form_code": "Form 20",
    "title": "Form20 Register of Leave May2025",
    "regime": "pre_code",
@@ -66261,16 +66271,17 @@
    "source_status": "Karma format - not yet verified vs official",
    "preferred": true,
    "notes": [
+    "jurisdiction 'Central (generic, Karma)' recorded as 'Central' (the name used by the owner catalogue)",
     "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
     "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
     "INDEX source: extra2_register_formats: Factory Format/Factory Format/Form 20 Register of Leave May 2025.docx"
    ]
   },
   {
-   "id": "karma-ol-central-generic-karma-factories-29-form29-muster-roll",
+   "id": "karma-ol-central-factories-29-form29-muster-roll",
    "act": "Factories Act, 1948",
    "act_code": "factories",
-   "state": "Central (generic, Karma)",
+   "state": "Central",
    "form_code": "Form 29",
    "title": "Form29 Muster Roll",
    "regime": "pre_code",
@@ -66385,16 +66396,17 @@
    "source_status": "Karma format - not yet verified vs official",
    "preferred": true,
    "notes": [
+    "jurisdiction 'Central (generic, Karma)' recorded as 'Central' (the name used by the owner catalogue)",
     "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
     "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
     "INDEX source: extra2_register_formats: Factory Format/Factory Format/Form 29 Muster Roll.xlsx"
    ]
   },
   {
-   "id": "karma-ol-central-generic-karma-factories-ii-form-ii-wage-register",
+   "id": "karma-ol-central-factories-ii-form-ii-wage-register",
    "act": "Factories Act, 1948",
    "act_code": "factories",
-   "state": "Central (generic, Karma)",
+   "state": "Central",
    "form_code": "Form II",
    "title": "Form II Wage Register",
    "regime": "pre_code",
@@ -66744,6 +66756,7 @@
    "source_status": "Karma format - not yet verified vs official",
    "preferred": true,
    "notes": [
+    "jurisdiction 'Central (generic, Karma)' recorded as 'Central' (the name used by the owner catalogue)",
     "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
     "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
     "INDEX source: extra2_register_formats: Factory Format/Factory Format/Form II Wage Register.xlsx"
@@ -67647,6 +67660,275 @@
    ]
   },
   {
+   "id": "karma-ol-central-mb-format-mb-maternity-benefit-register052025",
+   "act": "Maternity Benefit Act, 1961",
+   "act_code": "mb",
+   "state": "Central",
+   "form_code": "",
+   "title": "MB Maternity Benefit Register052025",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "event",
+   "language": "en",
+   "establishment_types": [
+    "shop",
+    "commercial",
+    "factory",
+    "contractor_site",
+    "bocw_site"
+   ],
+   "inspections": [
+    "labour"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/Maternity_Benefit/Central_generic_Karma_Maternity_Benefit.xlsx",
+    "sha256": "3af3090dae749a647d5939fbb4f739df3bf1ee85ac9a8c3592b9a46aade24a6d",
+    "type": "xlsx",
+    "sheet": "MB Maternity Benefit Register05",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "Name of the woman",
+     "group": "",
+     "number": "(1)",
+     "binding": "emp.name",
+     "confidence": 0.6,
+     "cell": "A9",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Date of appointment",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.doj",
+     "confidence": 0.9,
+     "cell": "B9",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Department in which employed.",
+     "group": "",
+     "number": "(3)",
+     "binding": "emp.department",
+     "confidence": 0.9,
+     "cell": "C9",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Nature of work",
+     "group": "",
+     "number": "(4)",
+     "binding": "emp.designation",
+     "confidence": 0.6,
+     "cell": "D9",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "Column5",
+     "group": "",
+     "number": "(5)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "E9",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Dates (with month and year) on which she is laid off and not employed.",
+     "group": "",
+     "number": "(6)",
+     "binding": "mat.laid_off",
+     "confidence": 0.9,
+     "cell": "F9",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Total days employed in the",
+     "group": "",
+     "number": "(7)",
+     "binding": "mat.days_employed",
+     "confidence": 0.6,
+     "cell": "G9",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "Date on which woman gives payment period.",
+     "group": "",
+     "number": "(8)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "H9",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "Notice under section6 of the Maternity Benefit Act,1961.",
+     "group": "",
+     "number": "(9)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "I9",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "Date of birth of child",
+     "group": "",
+     "number": "(10)",
+     "binding": "mat.child_birth_date",
+     "confidence": 0.9,
+     "cell": "J9",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "Date of production of proof of pregnancy under section6 of the Maternity Benefit Act,1961.",
+     "group": "",
+     "number": "(11)",
+     "binding": "mat.proof_pregnancy_date",
+     "confidence": 0.9,
+     "cell": "K9",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "Date of production of proof of delivery/miscarriage /death.",
+     "group": "",
+     "number": "(12)",
+     "binding": "mat.proof_delivery_date",
+     "confidence": 0.9,
+     "cell": "L9",
+     "col": 12
+    },
+    {
+     "key": "c13",
+     "label": "Where the maternity benefit delivery,the date on which is paid in advance before it is paid and the amount hereof.",
+     "group": "",
+     "number": "(13)",
+     "binding": "mat.advance",
+     "confidence": 0.6,
+     "cell": "M9",
+     "col": 13
+    },
+    {
+     "key": "c14",
+     "label": "Date on which subsequent payment of maternity benefit is made and the amount thereof.",
+     "group": "",
+     "number": "(14)",
+     "binding": "mat.subsequent",
+     "confidence": 0.9,
+     "cell": "N9",
+     "col": 14
+    },
+    {
+     "key": "c15",
+     "label": "Where the medical bonus is paid,the date on which it is paid and the amount thereof.",
+     "group": "",
+     "number": "(15)",
+     "binding": "mat.bonus",
+     "confidence": 0.9,
+     "cell": "O9",
+     "col": 15
+    },
+    {
+     "key": "c16",
+     "label": "Date on which wages on account of leave are paid and amount thereof.",
+     "group": "",
+     "number": "(16)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "P9",
+     "col": 16
+    },
+    {
+     "key": "c17",
+     "label": "Name of the person nominated by the woman.",
+     "group": "",
+     "number": "(17)",
+     "binding": "mat.nominee",
+     "confidence": 0.9,
+     "cell": "Q9",
+     "col": 17
+    },
+    {
+     "key": "c18",
+     "label": "If the woman dies, the date of her death,the name of the person to who maternity benefit and/or other amount was paid, the amount thereof, and the date of payment.",
+     "group": "",
+     "number": "(18)",
+     "binding": "mat.death_details",
+     "confidence": 0.9,
+     "cell": "R9",
+     "col": 18
+    },
+    {
+     "key": "c19",
+     "label": "If the woman dies and the child survives,the name of the person to whom the amount of maternity benefit was paid on behalf of the child and the period for which it was paid.",
+     "group": "",
+     "number": "(19)",
+     "binding": "mat.child_survives_details",
+     "confidence": 0.9,
+     "cell": "S9",
+     "col": 19
+    },
+    {
+     "key": "c20",
+     "label": "Remarks column for the use of Inspector",
+     "group": "",
+     "number": "(20)",
+     "binding": "blank_by_design",
+     "confidence": 1.0,
+     "cell": "T9",
+     "col": 20
+    }
+   ],
+   "header_fields": [
+    {
+     "label": "Name of Establishment",
+     "binding": "loc.name",
+     "cell": "A6"
+    },
+    {
+     "label": "For the month of",
+     "binding": "calc.period",
+     "cell": "A7"
+    }
+   ],
+   "title_lines": [
+    "FORMAT",
+    "MB Maternity Benefit Register052025",
+    "Karma format (extra2_register_formats)",
+    "Under: Maternity Benefit Act, 1961 | Central (generic, Karma) | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (extra2_register_formats) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "MB Maternity Benefit Register052025 | Central (generic, Karma) | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    9,
+    10
+   ],
+   "data_start_row": 11,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "jurisdiction 'Central (generic, Karma)' recorded as 'Central' (the name used by the owner catalogue)",
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: extra2_register_formats: BOCW/BOCW/Karma_MB_Maternity Benefit Register_052025.docx"
+   ]
+  },
+  {
    "id": "karma-ol-central-mb-a-form-a-maternity-benefit-register",
    "act": "Maternity Benefit Act, 1961",
    "act_code": "mb",
@@ -67933,274 +68215,6 @@
     "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
     "INDEX source: template_library_v3: _Central/Maternity_Benefit/Form A - Maternity Benefit Register (Excel - PDF).xlsx",
     "INDEX deduped Karma files: Central/Common_Acts/Maternity_Form_A_Register.xlsx"
-   ]
-  },
-  {
-   "id": "karma-ol-central-generic-karma-mb-format-mb-maternity-benefit-register052025",
-   "act": "Maternity Benefit Act, 1961",
-   "act_code": "mb",
-   "state": "Central (generic, Karma)",
-   "form_code": "",
-   "title": "MB Maternity Benefit Register052025",
-   "regime": "pre_code",
-   "valid_to": "2025-11-20",
-   "kind": "register",
-   "frequency": "event",
-   "language": "en",
-   "establishment_types": [
-    "shop",
-    "commercial",
-    "factory",
-    "contractor_site",
-    "bocw_site"
-   ],
-   "inspections": [
-    "labour"
-   ],
-   "source": {
-    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/Maternity_Benefit/Central_generic_Karma_Maternity_Benefit.xlsx",
-    "sha256": "3af3090dae749a647d5939fbb4f739df3bf1ee85ac9a8c3592b9a46aade24a6d",
-    "type": "xlsx",
-    "sheet": "MB Maternity Benefit Register05",
-    "origin": "karma_pack_v1"
-   },
-   "columns": [
-    {
-     "key": "c01",
-     "label": "Name of the woman",
-     "group": "",
-     "number": "(1)",
-     "binding": "emp.name",
-     "confidence": 0.6,
-     "cell": "A9",
-     "col": 1
-    },
-    {
-     "key": "c02",
-     "label": "Date of appointment",
-     "group": "",
-     "number": "(2)",
-     "binding": "emp.doj",
-     "confidence": 0.9,
-     "cell": "B9",
-     "col": 2
-    },
-    {
-     "key": "c03",
-     "label": "Department in which employed.",
-     "group": "",
-     "number": "(3)",
-     "binding": "emp.department",
-     "confidence": 0.9,
-     "cell": "C9",
-     "col": 3
-    },
-    {
-     "key": "c04",
-     "label": "Nature of work",
-     "group": "",
-     "number": "(4)",
-     "binding": "emp.designation",
-     "confidence": 0.6,
-     "cell": "D9",
-     "col": 4
-    },
-    {
-     "key": "c05",
-     "label": "Column5",
-     "group": "",
-     "number": "(5)",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "E9",
-     "col": 5
-    },
-    {
-     "key": "c06",
-     "label": "Dates (with month and year) on which she is laid off and not employed.",
-     "group": "",
-     "number": "(6)",
-     "binding": "mat.laid_off",
-     "confidence": 0.9,
-     "cell": "F9",
-     "col": 6
-    },
-    {
-     "key": "c07",
-     "label": "Total days employed in the",
-     "group": "",
-     "number": "(7)",
-     "binding": "mat.days_employed",
-     "confidence": 0.6,
-     "cell": "G9",
-     "col": 7
-    },
-    {
-     "key": "c08",
-     "label": "Date on which woman gives payment period.",
-     "group": "",
-     "number": "(8)",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "H9",
-     "col": 8
-    },
-    {
-     "key": "c09",
-     "label": "Notice under section6 of the Maternity Benefit Act,1961.",
-     "group": "",
-     "number": "(9)",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "I9",
-     "col": 9
-    },
-    {
-     "key": "c10",
-     "label": "Date of birth of child",
-     "group": "",
-     "number": "(10)",
-     "binding": "mat.child_birth_date",
-     "confidence": 0.9,
-     "cell": "J9",
-     "col": 10
-    },
-    {
-     "key": "c11",
-     "label": "Date of production of proof of pregnancy under section6 of the Maternity Benefit Act,1961.",
-     "group": "",
-     "number": "(11)",
-     "binding": "mat.proof_pregnancy_date",
-     "confidence": 0.9,
-     "cell": "K9",
-     "col": 11
-    },
-    {
-     "key": "c12",
-     "label": "Date of production of proof of delivery/miscarriage /death.",
-     "group": "",
-     "number": "(12)",
-     "binding": "mat.proof_delivery_date",
-     "confidence": 0.9,
-     "cell": "L9",
-     "col": 12
-    },
-    {
-     "key": "c13",
-     "label": "Where the maternity benefit delivery,the date on which is paid in advance before it is paid and the amount hereof.",
-     "group": "",
-     "number": "(13)",
-     "binding": "mat.advance",
-     "confidence": 0.6,
-     "cell": "M9",
-     "col": 13
-    },
-    {
-     "key": "c14",
-     "label": "Date on which subsequent payment of maternity benefit is made and the amount thereof.",
-     "group": "",
-     "number": "(14)",
-     "binding": "mat.subsequent",
-     "confidence": 0.9,
-     "cell": "N9",
-     "col": 14
-    },
-    {
-     "key": "c15",
-     "label": "Where the medical bonus is paid,the date on which it is paid and the amount thereof.",
-     "group": "",
-     "number": "(15)",
-     "binding": "mat.bonus",
-     "confidence": 0.9,
-     "cell": "O9",
-     "col": 15
-    },
-    {
-     "key": "c16",
-     "label": "Date on which wages on account of leave are paid and amount thereof.",
-     "group": "",
-     "number": "(16)",
-     "binding": "",
-     "confidence": 0.0,
-     "cell": "P9",
-     "col": 16
-    },
-    {
-     "key": "c17",
-     "label": "Name of the person nominated by the woman.",
-     "group": "",
-     "number": "(17)",
-     "binding": "mat.nominee",
-     "confidence": 0.9,
-     "cell": "Q9",
-     "col": 17
-    },
-    {
-     "key": "c18",
-     "label": "If the woman dies, the date of her death,the name of the person to who maternity benefit and/or other amount was paid, the amount thereof, and the date of payment.",
-     "group": "",
-     "number": "(18)",
-     "binding": "mat.death_details",
-     "confidence": 0.9,
-     "cell": "R9",
-     "col": 18
-    },
-    {
-     "key": "c19",
-     "label": "If the woman dies and the child survives,the name of the person to whom the amount of maternity benefit was paid on behalf of the child and the period for which it was paid.",
-     "group": "",
-     "number": "(19)",
-     "binding": "mat.child_survives_details",
-     "confidence": 0.9,
-     "cell": "S9",
-     "col": 19
-    },
-    {
-     "key": "c20",
-     "label": "Remarks column for the use of Inspector",
-     "group": "",
-     "number": "(20)",
-     "binding": "blank_by_design",
-     "confidence": 1.0,
-     "cell": "T9",
-     "col": 20
-    }
-   ],
-   "header_fields": [
-    {
-     "label": "Name of Establishment",
-     "binding": "loc.name",
-     "cell": "A6"
-    },
-    {
-     "label": "For the month of",
-     "binding": "calc.period",
-     "cell": "A7"
-    }
-   ],
-   "title_lines": [
-    "FORMAT",
-    "MB Maternity Benefit Register052025",
-    "Karma format (extra2_register_formats)",
-    "Under: Maternity Benefit Act, 1961 | Central (generic, Karma) | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm)"
-   ],
-   "footer_lines": [
-    "Ref: Karma format (extra2_register_formats) | Source: Karma format library | Status: Karma format - not yet verified vs official",
-    "MB Maternity Benefit Register052025 | Central (generic, Karma) | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
-   ],
-   "orientation": "landscape",
-   "header_rows": [
-    9,
-    10
-   ],
-   "data_start_row": 11,
-   "status": "source_format",
-   "source_status": "Karma format - not yet verified vs official",
-   "preferred": true,
-   "notes": [
-    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
-    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
-    "INDEX source: extra2_register_formats: BOCW/BOCW/Karma_MB_Maternity Benefit Register_052025.docx"
    ]
   },
   {

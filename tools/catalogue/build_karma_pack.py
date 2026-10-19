@@ -158,7 +158,8 @@ def write_manifest(supplied):
 
 # ---------------------------------------------------------------- classification
 
-STATE_CANON = {"Delhi": "New Delhi", "Orissa": "Odisha", "Chhatisgarh": "Chhattisgarh"}
+STATE_CANON = {"Delhi": "New Delhi", "Orissa": "Odisha", "Chhatisgarh": "Chhattisgarh",
+               "Central (generic, Karma)": "Central"}
 
 # Act / Code name as printed on the "Under:" line -> (act_code, act name). Existing
 # owner-catalogue codes are kept where they match (clra, mw, se, bocw, factories,
