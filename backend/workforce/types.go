@@ -276,14 +276,22 @@ type FormatEntry struct {
 	DataStartRow int           `json:"data_start_row,omitempty"`
 	Status       string        `json:"status"` // source_format | binding_reviewed | qualified
 	Notes        []string      `json:"notes,omitempty"`
+	// Optional, set for formats from the Karma Registers Pack (origin karma_pack_v1):
+	// SourceStatus is the pack's status label verbatim; RulesStatus the state rules
+	// status from the pack file name (e.g. "final", "draft"); Preferred marks the
+	// entry to use when the same form for the same jurisdiction exists in more than
+	// one source (nil = no comparison made).
+	SourceStatus string `json:"source_status,omitempty"`
+	RulesStatus  string `json:"rules_status,omitempty"`
+	Preferred    *bool  `json:"preferred,omitempty"`
 }
 
 type FormatSource struct {
-	Path   string `json:"path"` // relative to formats/source
+	Path   string `json:"path"` // relative to formats/source (origin karma_pack_v1: relative to formats/)
 	SHA256 string `json:"sha256"`
 	Type   string `json:"type"` // xlsx | docx | xls | researched
 	Sheet  string `json:"sheet,omitempty"`
-	Origin string `json:"origin"`         // owner_supplied | researched_official
+	Origin string `json:"origin"`         // owner_supplied | researched_official | karma_pack_v1
 	Cite   string `json:"cite,omitempty"` // official citation for researched formats
 }
 
@@ -451,6 +459,20 @@ type ReturnDue struct {
 	Note           string     `json:"note,omitempty"`
 	UpdatedAt      string     `json:"updated_at,omitempty"`
 	Provenance     Provenance `json:"provenance"`
+	// Origin: sourced_rule (researched due-date rule), owner_pack_rule (a
+	// due-date rule from the owner's returns universe) or owner_calendar (a
+	// dated entry of the owner's 2026 calendar).
+	Origin string `json:"origin,omitempty"`
+	// PeriodBasis "due_month": Period is the month of the due date because
+	// the source states no wage period (owner calendar entries).
+	PeriodBasis string `json:"period_basis,omitempty"`
+	// Corroborations are other sources giving the same due date.
+	Corroborations []Provenance `json:"corroborations,omitempty"`
+	// Conflict explains a disagreement between sources; both items are kept.
+	Conflict string `json:"conflict,omitempty"`
+	// PortalOnly: the return is filed online and has no printable format.
+	PortalOnly bool   `json:"portal_only,omitempty"`
+	FormatNote string `json:"format_note,omitempty"`
 }
 
 type ReturnUnsupported struct {

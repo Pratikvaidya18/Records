@@ -1,0 +1,7172 @@
+{
+ "schema": "records-format-catalogue-v2",
+ "generated_from": "formats/karma_registers_v1/SOURCE_MANIFEST.json sha256:97069bef42c30a7c19fa7ef0679d6f9d10348af0d336836e4b0f78bf62b1acf4",
+ "pack": "Karma Registers Pack v1.0 (Karma Registers v1.0 18-10-2026)",
+ "note": "Entries parsed from the owner-supplied Karma Registers Pack by tools/catalogue/build_karma_pack.py. source_status is the pack's own status label, shown verbatim; it is a research status, not legal verification. rules_status is the state rules status carried in the pack's file name.",
+ "state_rules": [
+  {
+   "state": "Andaman and Nicobar Islands",
+   "act_code": "code_ir",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Andaman_and_Nicobar_Islands_IR_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Andaman and Nicobar Islands",
+   "act_code": "code_oshwc",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Andaman_and_Nicobar_Islands_OSH_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Andaman and Nicobar Islands",
+   "act_code": "code_ss",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Andaman_and_Nicobar_Islands_SS_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Andaman and Nicobar Islands",
+   "act_code": "code_wages",
+   "rules_status": "draft-lead",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Andaman_and_Nicobar_Islands_CoW_registers_forms_draft-lead.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Andhra Pradesh",
+   "act_code": "code_oshwc",
+   "rules_status": "final-rules",
+   "class": "final",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Andhra_Pradesh_OSH_registers_forms_final-rules.xlsx",
+   "in_force_from": "2026-08-07",
+   "basis": "date printed on the pack's official-structure sheet(s) ('From 2026-08-07')"
+  },
+  {
+   "state": "Andhra Pradesh",
+   "act_code": "code_ss",
+   "rules_status": "final",
+   "class": "final",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Andhra_Pradesh_SS_registers_forms_final.xlsx",
+   "in_force_from": "2026-07-07",
+   "basis": "date printed on the pack's official-structure sheet(s) ('From 2026-07-07')"
+  },
+  {
+   "state": "Andhra Pradesh",
+   "act_code": "code_wages",
+   "rules_status": "final",
+   "class": "final",
+   "file": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Andhra_Pradesh_CoW_registers_forms_final.xlsx",
+   "in_force_from": "2026-06-29",
+   "basis": "date printed on the pack's official-structure sheet(s) ('From 2026-06-29')"
+  },
+  {
+   "state": "Arunachal Pradesh",
+   "act_code": "code_oshwc",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Arunachal_Pradesh_OSH_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Arunachal Pradesh",
+   "act_code": "code_ss",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Arunachal_Pradesh_SS_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Arunachal Pradesh",
+   "act_code": "code_wages",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Arunachal_Pradesh_CoW_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Assam",
+   "act_code": "code_ir",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Assam_IR_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Assam",
+   "act_code": "code_ss",
+   "rules_status": "draft-lead",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Assam_SS_registers_forms_draft-lead.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Assam",
+   "act_code": "code_wages",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Assam_CoW_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Bihar",
+   "act_code": "code_ir",
+   "rules_status": "final-in-force-on-publication",
+   "class": "final",
+   "file": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Bihar_IR_registers_forms_final-in-force-on-publication.xlsx",
+   "in_force_from": "2026-07-01",
+   "basis": "date printed on the pack's official-structure sheet(s) ('From 2026-07-01')"
+  },
+  {
+   "state": "Bihar",
+   "act_code": "code_oshwc",
+   "rules_status": "final-in-force-on-publication",
+   "class": "final",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Bihar_OSH_registers_forms_final-in-force-on-publication.xlsx",
+   "in_force_from": "2025-12-19",
+   "basis": "date printed on the pack's official-structure sheet(s) ('From 2025-12-19')"
+  },
+  {
+   "state": "Bihar",
+   "act_code": "code_ss",
+   "rules_status": "final-in-force-on-publication",
+   "class": "final",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Bihar_SS_registers_forms_final-in-force-on-publication.xlsx",
+   "in_force_from": "2026-07-01",
+   "basis": "date printed on the pack's official-structure sheet(s) ('From 2026-07-01')"
+  },
+  {
+   "state": "Bihar",
+   "act_code": "code_wages",
+   "rules_status": "final-in-force-on-publication",
+   "class": "final",
+   "file": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Bihar_CoW_registers_forms_final-in-force-on-publication.xlsx",
+   "in_force_from": "2026-07-01",
+   "basis": "no 'From' date printed; in force on publication per the file-name label; date taken from the rules line: Code on Wages (Bihar) Rules 2026, Bihar Gazette Extraordinary No.696 dt 01-07-2026 (notification dt 30-06-2026) (final; in force on publication)"
+  },
+  {
+   "state": "Chandigarh",
+   "act_code": "code_ir",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Chandigarh_IR_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Chandigarh",
+   "act_code": "code_oshwc",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Chandigarh_OSH_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Chandigarh",
+   "act_code": "code_ss",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Chandigarh_SS_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Chhattisgarh",
+   "act_code": "code_ir",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Chhattisgarh_IR_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Chhattisgarh",
+   "act_code": "code_oshwc",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Chhattisgarh_OSH_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Chhattisgarh",
+   "act_code": "code_ss",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Chhattisgarh_SS_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Chhattisgarh",
+   "act_code": "code_wages",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Chhattisgarh_CoW_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Dadra and Nagar Haveli and Daman and Diu",
+   "act_code": "code_ss",
+   "rules_status": "draft-revised",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Dadra_and_Nagar_Haveli_and_Daman_and_Diu_SS_registers_forms_draft-revised.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Dadra and Nagar Haveli and Daman and Diu",
+   "act_code": "code_wages",
+   "rules_status": "draft-revised",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Dadra_and_Nagar_Haveli_and_Daman_and_Diu_CoW_registers_forms_draft-revised.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Goa",
+   "act_code": "code_oshwc",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Goa_OSH_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Goa",
+   "act_code": "code_ss",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Goa_SS_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Goa",
+   "act_code": "code_wages",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Goa_CoW_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Gujarat",
+   "act_code": "code_ss",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Gujarat_SS_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Gujarat",
+   "act_code": "code_wages",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Gujarat_CoW_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Haryana",
+   "act_code": "code_oshwc",
+   "rules_status": "revised-draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Haryana_OSH_registers_forms_revised-draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Haryana",
+   "act_code": "code_ss",
+   "rules_status": "revised-draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Haryana_SS_registers_forms_revised-draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Haryana",
+   "act_code": "code_wages",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Haryana_CoW_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Himachal Pradesh",
+   "act_code": "code_ss",
+   "rules_status": "draft-published",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Himachal_Pradesh_SS_registers_forms_draft-published.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Himachal Pradesh",
+   "act_code": "code_wages",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Himachal_Pradesh_CoW_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Jammu and Kashmir",
+   "act_code": "code_ss",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Jammu_and_Kashmir_SS_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Jammu and Kashmir",
+   "act_code": "code_wages",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Jammu_and_Kashmir_CoW_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Jharkhand",
+   "act_code": "code_oshwc",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Jharkhand_OSH_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Jharkhand",
+   "act_code": "code_ss",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Jharkhand_SS_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Jharkhand",
+   "act_code": "code_wages",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Jharkhand_CoW_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Karnataka",
+   "act_code": "code_oshwc",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Karnataka_OSH_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Karnataka",
+   "act_code": "code_ss",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Karnataka_SS_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Kerala",
+   "act_code": "code_ir",
+   "rules_status": "draft-only",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Kerala_IR_registers_forms_draft-only.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Kerala",
+   "act_code": "code_oshwc",
+   "rules_status": "draft-only",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Kerala_OSH_registers_forms_draft-only.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Kerala",
+   "act_code": "code_ss",
+   "rules_status": "draft-only",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Kerala_SS_registers_forms_draft-only.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Ladakh",
+   "act_code": "code_oshwc",
+   "rules_status": "final",
+   "class": "final",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Ladakh_OSH_registers_forms_final.xlsx",
+   "in_force_from": "",
+   "basis": "final per file name, but no in-force date stated in the pack: not treated as in force"
+  },
+  {
+   "state": "Ladakh",
+   "act_code": "code_wages",
+   "rules_status": "final",
+   "class": "final",
+   "file": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Ladakh_CoW_registers_forms_final.xlsx",
+   "in_force_from": "2026-08-04",
+   "basis": "date printed on the pack's official-structure sheet(s) ('From 2026-08-04')"
+  },
+  {
+   "state": "Lakshadweep",
+   "act_code": "code_oshwc",
+   "rules_status": "draft-published",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Lakshadweep_OSH_registers_forms_draft-published.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Madhya Pradesh",
+   "act_code": "code_oshwc",
+   "rules_status": "draft-undated-proposal-copy",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Madhya_Pradesh_OSH_registers_forms_draft-undated-proposal-copy.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Madhya Pradesh",
+   "act_code": "code_ss",
+   "rules_status": "draft-undated-proposal-copy",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Madhya_Pradesh_SS_registers_forms_draft-undated-proposal-copy.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Madhya Pradesh",
+   "act_code": "code_wages",
+   "rules_status": "draft-undated-proposal-copy",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Madhya_Pradesh_CoW_registers_forms_draft-undated-proposal-copy.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Maharashtra",
+   "act_code": "code_oshwc",
+   "rules_status": "draft-published",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Maharashtra_OSH_registers_forms_draft-published.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Maharashtra",
+   "act_code": "code_ss",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Maharashtra_SS_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Maharashtra",
+   "act_code": "code_wages",
+   "rules_status": "draft-published",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Maharashtra_CoW_registers_forms_draft-published.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Manipur",
+   "act_code": "code_oshwc",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Manipur_OSH_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Manipur",
+   "act_code": "code_ss",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Manipur_SS_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Meghalaya",
+   "act_code": "code_ir",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Meghalaya_IR_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Meghalaya",
+   "act_code": "code_ss",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Meghalaya_SS_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Meghalaya",
+   "act_code": "code_wages",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Meghalaya_CoW_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Mizoram",
+   "act_code": "code_oshwc",
+   "rules_status": "final-in-force-on-publication",
+   "class": "final",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Mizoram_OSH_registers_forms_final-in-force-on-publication.xlsx",
+   "in_force_from": "2026-08-13",
+   "basis": "date printed on the pack's official-structure sheet(s) ('From 2026-08-13')"
+  },
+  {
+   "state": "Mizoram",
+   "act_code": "code_ss",
+   "rules_status": "final-not-yet-in-force-date-to-be-notified",
+   "class": "final_not_in_force",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Mizoram_SS_registers_forms_final-not-yet-in-force-date-to-be-notified.xlsx",
+   "in_force_from": "",
+   "basis": "final rules not yet in force (date to be notified) per file name: not treated as in force"
+  },
+  {
+   "state": "Nagaland",
+   "act_code": "code_oshwc",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Nagaland_OSH_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Nagaland",
+   "act_code": "code_ss",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Nagaland_SS_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "New Delhi",
+   "act_code": "code_ss",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Delhi_SS_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "New Delhi",
+   "act_code": "code_wages",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Delhi_CoW_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Odisha",
+   "act_code": "code_ir",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Odisha_IR_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Odisha",
+   "act_code": "code_oshwc",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Odisha_OSH_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Odisha",
+   "act_code": "code_ss",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Odisha_SS_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Odisha",
+   "act_code": "code_wages",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Odisha_CoW_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Puducherry",
+   "act_code": "code_oshwc",
+   "rules_status": "draft-preliminary-notification",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Puducherry_OSH_registers_forms_draft-preliminary-notification.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Puducherry",
+   "act_code": "code_ss",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Puducherry_SS_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Punjab",
+   "act_code": "code_ir",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Punjab_IR_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Punjab",
+   "act_code": "code_oshwc",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Punjab_OSH_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Punjab",
+   "act_code": "code_ss",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Punjab_SS_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Rajasthan",
+   "act_code": "code_oshwc",
+   "rules_status": "final-in-force-on-publication",
+   "class": "final",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Rajasthan_OSH_registers_forms_final-in-force-on-publication.xlsx",
+   "in_force_from": "2026-06-30",
+   "basis": "date printed on the pack's official-structure sheet(s) ('From 2026-06-30')"
+  },
+  {
+   "state": "Rajasthan",
+   "act_code": "code_ss",
+   "rules_status": "draft-revised",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Rajasthan_SS_registers_forms_draft-revised.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Sikkim",
+   "act_code": "code_ir",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Sikkim_IR_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Sikkim",
+   "act_code": "code_oshwc",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Sikkim_OSH_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Sikkim",
+   "act_code": "code_ss",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Sikkim_SS_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Tamil Nadu",
+   "act_code": "code_ir",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Tamil_Nadu_IR_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Tamil Nadu",
+   "act_code": "code_oshwc",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Tamil_Nadu_OSH_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Telangana",
+   "act_code": "code_ir",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Telangana_IR_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Telangana",
+   "act_code": "code_oshwc",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Telangana_OSH_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Telangana",
+   "act_code": "code_ss",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Telangana_SS_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Telangana",
+   "act_code": "code_wages",
+   "rules_status": "unknown",
+   "class": "unknown",
+   "file": "02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/State/Telangana_CoW_registers_forms_unknown.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Tripura",
+   "act_code": "code_oshwc",
+   "rules_status": "unclear-final-format-copy-with-blank-date-draft-in-Gazette-No-dt",
+   "class": "unclear",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Tripura_OSH_registers_forms_unclear-final-format-copy-with-blank-date-draft-in-Gazette-No-dt.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Tripura",
+   "act_code": "code_ss",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Tripura_SS_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Uttar Pradesh",
+   "act_code": "code_oshwc",
+   "rules_status": "final",
+   "class": "final",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Uttar_Pradesh_OSH_registers_forms_final.xlsx",
+   "in_force_from": "2026-08-27",
+   "basis": "date printed on the pack's official-structure sheet(s) ('From 2026-08-27')"
+  },
+  {
+   "state": "Uttar Pradesh",
+   "act_code": "code_ss",
+   "rules_status": "final",
+   "class": "final",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Uttar_Pradesh_SS_registers_forms_final.xlsx",
+   "in_force_from": "2026-08-27",
+   "basis": "date printed on the pack's official-structure sheet(s) ('From 2026-08-27')"
+  },
+  {
+   "state": "Uttarakhand",
+   "act_code": "code_ir",
+   "rules_status": "final-in-force-on-publication",
+   "class": "final",
+   "file": "02_Labour_Codes_from_21-11-2025/Industrial_Relations_Code_2020/State/Uttarakhand_IR_registers_forms_final-in-force-on-publication.xlsx",
+   "in_force_from": "2026-08-25",
+   "basis": "no 'From' date printed; in force on publication per the file-name label; date taken from the rules line: Uttarakhand Industrial Relations Rules 2026, Notification No.1117/VIII-1/2026-39(Shram)/2018 dt 25-08-2026, Uttarakhand Gazette Extraordinary serial 56 (final; number visually verified on govt-host copy p1; in force from date of publication per r.1(3), OCR-read; draft No.511 dt 30-04-2026)"
+  },
+  {
+   "state": "Uttarakhand",
+   "act_code": "code_oshwc",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/OSH_Code_2020/State/Uttarakhand_OSH_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  },
+  {
+   "state": "Uttarakhand",
+   "act_code": "code_ss",
+   "rules_status": "draft",
+   "class": "draft",
+   "file": "02_Labour_Codes_from_21-11-2025/Social_Security_Code_2020/State/Uttarakhand_SS_registers_forms_draft.xlsx",
+   "in_force_from": "",
+   "basis": ""
+  }
+ ],
+ "formats": [
+  {
+   "id": "karma-ol-central-apprentices-format-apprentices-register",
+   "act": "Apprentices Act, 1961",
+   "act_code": "apprentices",
+   "state": "Central",
+   "form_code": "",
+   "title": "Apprentices Register",
+   "rule_ref": "Rule 9",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "monthly",
+   "language": "en",
+   "establishment_types": [
+    "shop",
+    "commercial",
+    "factory",
+    "contractor_site",
+    "bocw_site"
+   ],
+   "inspections": [
+    "labour"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/Common_Acts_Central/Central_Common_Acts_Central.xlsx",
+    "sha256": "c040bed0f2401b3c0b7a65844da4b8e7e16474630a6a46964fafa560433a8f3c",
+    "type": "xlsx",
+    "sheet": "- Apprentices Register",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "SN",
+     "group": "",
+     "number": "(1)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "A9",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name of Apprentice",
+     "group": "",
+     "number": "(2)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "B9",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Father's/Guardian's Name",
+     "group": "",
+     "number": "(3)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "C9",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Date of Birth",
+     "group": "",
+     "number": "(4)",
+     "binding": "emp.dob",
+     "confidence": 0.9,
+     "cell": "D9",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "Age",
+     "group": "",
+     "number": "(5)",
+     "binding": "calc.age",
+     "confidence": 0.9,
+     "cell": "E9",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Sex",
+     "group": "",
+     "number": "(6)",
+     "binding": "emp.gender",
+     "confidence": 0.9,
+     "cell": "F9",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Address",
+     "group": "",
+     "number": "(7)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "G9",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "Educational Qualification",
+     "group": "",
+     "number": "(8)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "H9",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "Trade",
+     "group": "",
+     "number": "(9)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "I9",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "Contract Registration No",
+     "group": "",
+     "number": "(10)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "J9",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "Date of Commencement of Training",
+     "group": "",
+     "number": "(11)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "K9",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "Period of Training",
+     "group": "",
+     "number": "(12)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "L9",
+     "col": 12
+    },
+    {
+     "key": "c13",
+     "label": "Monthly Stipend",
+     "group": "",
+     "number": "(13)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "M9",
+     "col": 13
+    },
+    {
+     "key": "c14",
+     "label": "Name of Employer/Establishment",
+     "group": "",
+     "number": "(14)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "N9",
+     "col": 14
+    },
+    {
+     "key": "c15",
+     "label": "Practical Advisor Name",
+     "group": "",
+     "number": "(15)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "O9",
+     "col": 15
+    },
+    {
+     "key": "c16",
+     "label": "Progress Assessment",
+     "group": "",
+     "number": "(16)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "P9",
+     "col": 16
+    },
+    {
+     "key": "c17",
+     "label": "Date of Completion",
+     "group": "",
+     "number": "(17)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "Q9",
+     "col": 17
+    },
+    {
+     "key": "c18",
+     "label": "Trade Test Result (Pass/Fail)",
+     "group": "",
+     "number": "(18)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "R9",
+     "col": 18
+    },
+    {
+     "key": "c19",
+     "label": "Certificate No",
+     "group": "",
+     "number": "(19)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "S9",
+     "col": 19
+    },
+    {
+     "key": "c20",
+     "label": "Remarks",
+     "group": "",
+     "number": "(20)",
+     "binding": "month.remarks",
+     "confidence": 0.6,
+     "cell": "T9",
+     "col": 20
+    }
+   ],
+   "header_fields": [
+    {
+     "label": "Period",
+     "binding": "calc.period",
+     "cell": "A7"
+    }
+   ],
+   "title_lines": [
+    "FORM - Rule 9",
+    "Apprentices Register",
+    "Karma format (template_library_v3)",
+    "Under: Various Central Acts (EPF, ESI, Bonus, Gratuity, MB, POSH, etc.) | Central | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (template_library_v3) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "Form - | Central | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    9,
+    10
+   ],
+   "data_start_row": 11,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: template_library_v3: Central/Common_Acts/Apprentices_Register.xlsx"
+   ]
+  },
+  {
+   "id": "karma-ol-andaman-and-nicobar-islands-bocw-eoc-a-formix-xv-eoc-a-register-of-building-workers",
+   "act": "Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996",
+   "act_code": "bocw",
+   "state": "Andaman and Nicobar Islands",
+   "form_code": "Form EOC-A/FORMIX/XV",
+   "title": "EoC A Register of Building Workers",
+   "rule_ref": "Rule 240 / EoC 2017",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "once",
+   "language": "en",
+   "establishment_types": [
+    "bocw_site"
+   ],
+   "inspections": [
+    "bocw"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/State/BOCW/Andaman_and_Nicobar_Islands_BOCW.xlsx",
+    "sha256": "d5345c4e04ab30ac8ffda205ec4f724cd9daea112456c8611f64b2880de22223",
+    "type": "xlsx",
+    "sheet": "EOC-A FORMIX XV EoC A Register ",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "SN",
+     "group": "",
+     "number": "(1)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "A9",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.name",
+     "confidence": 0.9,
+     "cell": "B9",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Father's/Husband's Name",
+     "group": "",
+     "number": "(3)",
+     "binding": "emp.father_or_spouse",
+     "confidence": 0.9,
+     "cell": "C9",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "DOB/Age",
+     "group": "",
+     "number": "(4)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "D9",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "Sex",
+     "group": "",
+     "number": "(5)",
+     "binding": "emp.gender",
+     "confidence": 0.9,
+     "cell": "E9",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Present Address",
+     "group": "",
+     "number": "(6)",
+     "binding": "emp.address",
+     "confidence": 0.9,
+     "cell": "F9",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Permanent Address",
+     "group": "",
+     "number": "(7)",
+     "binding": "emp.permanent_address",
+     "confidence": 0.9,
+     "cell": "G9",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "Skill Category",
+     "group": "",
+     "number": "(8)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "H9",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "Nature of Work",
+     "group": "",
+     "number": "(9)",
+     "binding": "emp.designation",
+     "confidence": 0.6,
+     "cell": "I9",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "Date of Commencement",
+     "group": "",
+     "number": "(10)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "J9",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "BOCW Card No",
+     "group": "",
+     "number": "(11)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "K9",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "Nominee Name",
+     "group": "",
+     "number": "(12)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "L9",
+     "col": 12
+    },
+    {
+     "key": "c13",
+     "label": "Nominee Relationship",
+     "group": "",
+     "number": "(13)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "M9",
+     "col": 13
+    },
+    {
+     "key": "c14",
+     "label": "PF No",
+     "group": "",
+     "number": "(14)",
+     "binding": "emp.pf_no",
+     "confidence": 0.9,
+     "cell": "N9",
+     "col": 14
+    },
+    {
+     "key": "c15",
+     "label": "ESI No",
+     "group": "",
+     "number": "(15)",
+     "binding": "emp.esi_no",
+     "confidence": 0.9,
+     "cell": "O9",
+     "col": 15
+    },
+    {
+     "key": "c16",
+     "label": "Wage Rate",
+     "group": "",
+     "number": "(16)",
+     "binding": "month.rate_of_wages",
+     "confidence": 0.9,
+     "cell": "P9",
+     "col": 16
+    },
+    {
+     "key": "c17",
+     "label": "Remarks",
+     "group": "",
+     "number": "(17)",
+     "binding": "month.remarks",
+     "confidence": 0.6,
+     "cell": "Q9",
+     "col": 17
+    }
+   ],
+   "header_fields": [
+    {
+     "label": "Period",
+     "binding": "calc.period",
+     "cell": "A7"
+    }
+   ],
+   "title_lines": [
+    "FORM EOC-A/FORMIX/XV Rule 240 / EoC 2017",
+    "EoC A Register of Building Workers",
+    "Karma format (template_library_v3)",
+    "Under: Building & Other Construction Workers Act, 1996 | Andaman and Nicobar Islands | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (template_library_v3) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "Form EOC-A/FORMIX/XV | Andaman and Nicobar Islands | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    9,
+    10
+   ],
+   "data_start_row": 11,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: template_library_v3: Andaman_and_Nicobar/BOCW/EoC_A_Register_of_Building_Workers.xlsx"
+   ]
+  },
+  {
+   "id": "karma-ol-andaman-and-nicobar-islands-bocw-eoc-a-formvii-eoc-a-employment-register",
+   "act": "Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996",
+   "act_code": "bocw",
+   "state": "Andaman and Nicobar Islands",
+   "form_code": "Form EOC-A/FORMVII",
+   "title": "EoC A Employment Register",
+   "rule_ref": "Rule 240(b)",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "monthly",
+   "language": "en",
+   "establishment_types": [
+    "bocw_site"
+   ],
+   "inspections": [
+    "bocw"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/State/BOCW/Andaman_and_Nicobar_Islands_BOCW.xlsx",
+    "sha256": "d5345c4e04ab30ac8ffda205ec4f724cd9daea112456c8611f64b2880de22223",
+    "type": "xlsx",
+    "sheet": "EOC-A FORMVII EoC A Employment ",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "SN",
+     "group": "",
+     "number": "(1)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "A9",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.name",
+     "confidence": 0.9,
+     "cell": "B9",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Father's Name",
+     "group": "",
+     "number": "(3)",
+     "binding": "emp.father_or_spouse",
+     "confidence": 0.9,
+     "cell": "C9",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "DOB/Age",
+     "group": "",
+     "number": "(4)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "D9",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "Sex",
+     "group": "",
+     "number": "(5)",
+     "binding": "emp.gender",
+     "confidence": 0.9,
+     "cell": "E9",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Address",
+     "group": "",
+     "number": "(6)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "F9",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Nature of Work",
+     "group": "",
+     "number": "(7)",
+     "binding": "emp.designation",
+     "confidence": 0.6,
+     "cell": "G9",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "Designation",
+     "group": "",
+     "number": "(8)",
+     "binding": "emp.designation",
+     "confidence": 0.9,
+     "cell": "H9",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "Date of Entry",
+     "group": "",
+     "number": "(9)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "I9",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "Rate of Wages",
+     "group": "",
+     "number": "(10)",
+     "binding": "month.rate_of_wages",
+     "confidence": 0.9,
+     "cell": "J9",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "PF No",
+     "group": "",
+     "number": "(11)",
+     "binding": "emp.pf_no",
+     "confidence": 0.9,
+     "cell": "K9",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "ESI No",
+     "group": "",
+     "number": "(12)",
+     "binding": "emp.esi_no",
+     "confidence": 0.9,
+     "cell": "L9",
+     "col": 12
+    },
+    {
+     "key": "c13",
+     "label": "BOCW Registration No",
+     "group": "",
+     "number": "(13)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "M9",
+     "col": 13
+    },
+    {
+     "key": "c14",
+     "label": "Remarks",
+     "group": "",
+     "number": "(14)",
+     "binding": "month.remarks",
+     "confidence": 0.6,
+     "cell": "N9",
+     "col": 14
+    }
+   ],
+   "header_fields": [
+    {
+     "label": "Period",
+     "binding": "calc.period",
+     "cell": "A7"
+    }
+   ],
+   "title_lines": [
+    "FORM EOC-A/FORMVII Rule 240(b)",
+    "EoC A Employment Register",
+    "Karma format (template_library_v3)",
+    "Under: Building & Other Construction Workers Act, 1996 | Andaman and Nicobar Islands | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (template_library_v3) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "Form EOC-A/FORMVII | Andaman and Nicobar Islands | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    9,
+    10
+   ],
+   "data_start_row": 11,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: template_library_v3: Andaman_and_Nicobar/BOCW/EoC_A_Employment_Register.xlsx"
+   ]
+  },
+  {
+   "id": "karma-ol-andaman-and-nicobar-islands-bocw-eoc-b-d-formii-eoc-bd-muster-roll-wages",
+   "act": "Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996",
+   "act_code": "bocw",
+   "state": "Andaman and Nicobar Islands",
+   "form_code": "Form EOC-B+D/FORMII",
+   "title": "EoC BD Muster Roll Wages",
+   "rule_ref": "Rule 241 / EoC 2017",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "monthly",
+   "language": "en",
+   "establishment_types": [
+    "bocw_site"
+   ],
+   "inspections": [
+    "bocw"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/State/BOCW/Andaman_and_Nicobar_Islands_BOCW.xlsx",
+    "sha256": "d5345c4e04ab30ac8ffda205ec4f724cd9daea112456c8611f64b2880de22223",
+    "type": "xlsx",
+    "sheet": "EOC-B+D FORMII EoC BD Muster Ro",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "SN",
+     "group": "",
+     "number": "(1)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "A9",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.name",
+     "confidence": 0.9,
+     "cell": "B9",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Father's Name",
+     "group": "",
+     "number": "(3)",
+     "binding": "emp.father_or_spouse",
+     "confidence": 0.9,
+     "cell": "C9",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Designation/Skill",
+     "group": "",
+     "number": "(4)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "D9",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "Token No",
+     "group": "",
+     "number": "(5)",
+     "binding": "emp.code",
+     "confidence": 0.9,
+     "cell": "E9",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "1",
+     "group": "",
+     "number": "(6)",
+     "binding": "att.day:1",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "F9",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "2",
+     "group": "",
+     "number": "(7)",
+     "binding": "att.day:2",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "G9",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "3",
+     "group": "",
+     "number": "(8)",
+     "binding": "att.day:3",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "H9",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "4",
+     "group": "",
+     "number": "(9)",
+     "binding": "att.day:4",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "I9",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "5",
+     "group": "",
+     "number": "(10)",
+     "binding": "att.day:5",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "J9",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "6",
+     "group": "",
+     "number": "(11)",
+     "binding": "att.day:6",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "K9",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "7",
+     "group": "",
+     "number": "(12)",
+     "binding": "att.day:7",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "L9",
+     "col": 12
+    },
+    {
+     "key": "c13",
+     "label": "8",
+     "group": "",
+     "number": "(13)",
+     "binding": "att.day:8",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "M9",
+     "col": 13
+    },
+    {
+     "key": "c14",
+     "label": "9",
+     "group": "",
+     "number": "(14)",
+     "binding": "att.day:9",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "N9",
+     "col": 14
+    },
+    {
+     "key": "c15",
+     "label": "10",
+     "group": "",
+     "number": "(15)",
+     "binding": "att.day:10",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "O9",
+     "col": 15
+    },
+    {
+     "key": "c16",
+     "label": "11",
+     "group": "",
+     "number": "(16)",
+     "binding": "att.day:11",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "P9",
+     "col": 16
+    },
+    {
+     "key": "c17",
+     "label": "12",
+     "group": "",
+     "number": "(17)",
+     "binding": "att.day:12",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "Q9",
+     "col": 17
+    },
+    {
+     "key": "c18",
+     "label": "13",
+     "group": "",
+     "number": "(18)",
+     "binding": "att.day:13",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "R9",
+     "col": 18
+    },
+    {
+     "key": "c19",
+     "label": "14",
+     "group": "",
+     "number": "(19)",
+     "binding": "att.day:14",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "S9",
+     "col": 19
+    },
+    {
+     "key": "c20",
+     "label": "15",
+     "group": "",
+     "number": "(20)",
+     "binding": "att.day:15",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "T9",
+     "col": 20
+    },
+    {
+     "key": "c21",
+     "label": "16",
+     "group": "",
+     "number": "(21)",
+     "binding": "att.day:16",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "U9",
+     "col": 21
+    },
+    {
+     "key": "c22",
+     "label": "17",
+     "group": "",
+     "number": "(22)",
+     "binding": "att.day:17",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "V9",
+     "col": 22
+    },
+    {
+     "key": "c23",
+     "label": "18",
+     "group": "",
+     "number": "(23)",
+     "binding": "att.day:18",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "W9",
+     "col": 23
+    },
+    {
+     "key": "c24",
+     "label": "19",
+     "group": "",
+     "number": "(24)",
+     "binding": "att.day:19",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "X9",
+     "col": 24
+    },
+    {
+     "key": "c25",
+     "label": "20",
+     "group": "",
+     "number": "(25)",
+     "binding": "att.day:20",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "Y9",
+     "col": 25
+    },
+    {
+     "key": "c26",
+     "label": "21",
+     "group": "",
+     "number": "(26)",
+     "binding": "att.day:21",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "Z9",
+     "col": 26
+    },
+    {
+     "key": "c27",
+     "label": "22",
+     "group": "",
+     "number": "(27)",
+     "binding": "att.day:22",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AA9",
+     "col": 27
+    },
+    {
+     "key": "c28",
+     "label": "23",
+     "group": "",
+     "number": "(28)",
+     "binding": "att.day:23",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AB9",
+     "col": 28
+    },
+    {
+     "key": "c29",
+     "label": "24",
+     "group": "",
+     "number": "(29)",
+     "binding": "att.day:24",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AC9",
+     "col": 29
+    },
+    {
+     "key": "c30",
+     "label": "25",
+     "group": "",
+     "number": "(30)",
+     "binding": "att.day:25",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AD9",
+     "col": 30
+    },
+    {
+     "key": "c31",
+     "label": "26",
+     "group": "",
+     "number": "(31)",
+     "binding": "att.day:26",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AE9",
+     "col": 31
+    },
+    {
+     "key": "c32",
+     "label": "27",
+     "group": "",
+     "number": "(32)",
+     "binding": "att.day:27",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AF9",
+     "col": 32
+    },
+    {
+     "key": "c33",
+     "label": "28",
+     "group": "",
+     "number": "(33)",
+     "binding": "att.day:28",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AG9",
+     "col": 33
+    },
+    {
+     "key": "c34",
+     "label": "29",
+     "group": "",
+     "number": "(34)",
+     "binding": "att.day:29",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AH9",
+     "col": 34
+    },
+    {
+     "key": "c35",
+     "label": "30",
+     "group": "",
+     "number": "(35)",
+     "binding": "att.day:30",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AI9",
+     "col": 35
+    },
+    {
+     "key": "c36",
+     "label": "31",
+     "group": "",
+     "number": "(36)",
+     "binding": "att.day:31",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AJ9",
+     "col": 36
+    },
+    {
+     "key": "c37",
+     "label": "Total Days",
+     "group": "",
+     "number": "(37)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "AK9",
+     "col": 37
+    },
+    {
+     "key": "c38",
+     "label": "Basic",
+     "group": "",
+     "number": "(38)",
+     "binding": "earn.basic",
+     "confidence": 0.9,
+     "cell": "AL9",
+     "col": 38
+    },
+    {
+     "key": "c39",
+     "label": "DA",
+     "group": "",
+     "number": "(39)",
+     "binding": "earn.da",
+     "confidence": 0.9,
+     "cell": "AM9",
+     "col": 39
+    },
+    {
+     "key": "c40",
+     "label": "OT",
+     "group": "",
+     "number": "(40)",
+     "binding": "earn.ot_wages",
+     "confidence": 0.9,
+     "cell": "AN9",
+     "col": 40
+    },
+    {
+     "key": "c41",
+     "label": "Allowances",
+     "group": "",
+     "number": "(41)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "AO9",
+     "col": 41
+    },
+    {
+     "key": "c42",
+     "label": "Gross",
+     "group": "",
+     "number": "(42)",
+     "binding": "month.gross",
+     "confidence": 0.9,
+     "cell": "AP9",
+     "col": 42
+    },
+    {
+     "key": "c43",
+     "label": "PF",
+     "group": "",
+     "number": "(43)",
+     "binding": "deduct.pf",
+     "confidence": 0.6,
+     "cell": "AQ9",
+     "col": 43
+    },
+    {
+     "key": "c44",
+     "label": "ESI",
+     "group": "",
+     "number": "(44)",
+     "binding": "deduct.esi",
+     "confidence": 0.6,
+     "cell": "AR9",
+     "col": 44
+    },
+    {
+     "key": "c45",
+     "label": "Welfare Cess",
+     "group": "",
+     "number": "(45)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "AS9",
+     "col": 45
+    },
+    {
+     "key": "c46",
+     "label": "Other Ded.",
+     "group": "",
+     "number": "(46)",
+     "binding": "deduct.other",
+     "confidence": 0.9,
+     "cell": "AT9",
+     "col": 46
+    },
+    {
+     "key": "c47",
+     "label": "Net Wages",
+     "group": "",
+     "number": "(47)",
+     "binding": "month.net_paid",
+     "confidence": 0.9,
+     "cell": "AU9",
+     "col": 47
+    },
+    {
+     "key": "c48",
+     "label": "Signature",
+     "group": "",
+     "number": "(48)",
+     "binding": "sign.employee",
+     "confidence": 0.9,
+     "cell": "AV9",
+     "col": 48
+    },
+    {
+     "key": "c49",
+     "label": "Date",
+     "group": "",
+     "number": "(49)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "AW9",
+     "col": 49
+    }
+   ],
+   "header_fields": [
+    {
+     "label": "Period",
+     "binding": "calc.period",
+     "cell": "A7"
+    }
+   ],
+   "title_lines": [
+    "FORM EOC-B+D/FORMII Rule 241 / EoC 2017",
+    "EoC BD Muster Roll Wages",
+    "Karma format (template_library_v3)",
+    "Under: Building & Other Construction Workers Act, 1996 | Andaman and Nicobar Islands | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (template_library_v3) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "Form EOC-B+D/FORMII | Andaman and Nicobar Islands | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    9,
+    10
+   ],
+   "data_start_row": 11,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "most column headings on this pack sheet are not legible text (OCR or placeholder headings such as 'Column1'); check the format against the official PDF before use",
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: template_library_v3: Andaman_and_Nicobar/BOCW/EoC_BD_Muster_Roll_Wages.xlsx"
+   ]
+  },
+  {
+   "id": "karma-ol-andaman-and-nicobar-islands-bocw-eoc-b-formxvi-xxii-eoc-b-overtime-register",
+   "act": "Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996",
+   "act_code": "bocw",
+   "state": "Andaman and Nicobar Islands",
+   "form_code": "Form EOC-B/FORMXVI/XXII",
+   "title": "EoC B Overtime Register",
+   "rule_ref": "Rule 241(c) / EoC 2017",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "monthly",
+   "language": "en",
+   "establishment_types": [
+    "bocw_site"
+   ],
+   "inspections": [
+    "bocw"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/State/BOCW/Andaman_and_Nicobar_Islands_BOCW.xlsx",
+    "sha256": "d5345c4e04ab30ac8ffda205ec4f724cd9daea112456c8611f64b2880de22223",
+    "type": "xlsx",
+    "sheet": "EOC-B FORMXVI XXII EoC B Overti",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "SN",
+     "group": "",
+     "number": "(1)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "A9",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.name",
+     "confidence": 0.9,
+     "cell": "B9",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Father's Name",
+     "group": "",
+     "number": "(3)",
+     "binding": "emp.father_or_spouse",
+     "confidence": 0.9,
+     "cell": "C9",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Designation",
+     "group": "",
+     "number": "(4)",
+     "binding": "emp.designation",
+     "confidence": 0.9,
+     "cell": "D9",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "Date",
+     "group": "",
+     "number": "(5)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "E9",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Normal Hours",
+     "group": "",
+     "number": "(6)",
+     "binding": "month.normal_hours",
+     "confidence": 0.9,
+     "cell": "F9",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Actual Hours",
+     "group": "",
+     "number": "(7)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "G9",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "OT Hours",
+     "group": "",
+     "number": "(8)",
+     "binding": "month.ot_hours",
+     "confidence": 0.9,
+     "cell": "H9",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "OT Rate (2x)",
+     "group": "",
+     "number": "(9)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "I9",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "OT Wages",
+     "group": "",
+     "number": "(10)",
+     "binding": "earn.ot_wages",
+     "confidence": 0.9,
+     "cell": "J9",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "Remarks",
+     "group": "",
+     "number": "(11)",
+     "binding": "month.remarks",
+     "confidence": 0.6,
+     "cell": "K9",
+     "col": 11
+    }
+   ],
+   "header_fields": [
+    {
+     "label": "Period",
+     "binding": "calc.period",
+     "cell": "A7"
+    }
+   ],
+   "title_lines": [
+    "FORM EOC-B/FORMXVI/XXII Rule 241(c) / EoC 2017",
+    "EoC B Overtime Register",
+    "Karma format (template_library_v3)",
+    "Under: Building & Other Construction Workers Act, 1996 | Andaman and Nicobar Islands | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (template_library_v3) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "Form EOC-B/FORMXVI/XXII | Andaman and Nicobar Islands | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    9,
+    10
+   ],
+   "data_start_row": 11,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: template_library_v3: Andaman_and_Nicobar/BOCW/EoC_B_Overtime_Register.xlsx"
+   ]
+  },
+  {
+   "id": "karma-ol-andaman-and-nicobar-islands-bocw-xxiii-injury-register",
+   "act": "Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996",
+   "act_code": "bocw",
+   "state": "Andaman and Nicobar Islands",
+   "form_code": "Form XXIII",
+   "title": "Injury Register",
+   "rule_ref": "Rule 242",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "monthly",
+   "language": "en",
+   "establishment_types": [
+    "bocw_site"
+   ],
+   "inspections": [
+    "bocw"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/State/BOCW/Andaman_and_Nicobar_Islands_BOCW.xlsx",
+    "sha256": "d5345c4e04ab30ac8ffda205ec4f724cd9daea112456c8611f64b2880de22223",
+    "type": "xlsx",
+    "sheet": "XXIII Injury Register",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "SN",
+     "group": "",
+     "number": "(1)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "A9",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Date of Accident",
+     "group": "",
+     "number": "(2)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "B9",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Time",
+     "group": "",
+     "number": "(3)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "C9",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Name of Injured",
+     "group": "",
+     "number": "(4)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "D9",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "Father's Name",
+     "group": "",
+     "number": "(5)",
+     "binding": "emp.father_or_spouse",
+     "confidence": 0.9,
+     "cell": "E9",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Age/Sex",
+     "group": "",
+     "number": "(6)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "F9",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Designation",
+     "group": "",
+     "number": "(7)",
+     "binding": "emp.designation",
+     "confidence": 0.9,
+     "cell": "G9",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "Skill",
+     "group": "",
+     "number": "(8)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "H9",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "Nature of Injury",
+     "group": "",
+     "number": "(9)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "I9",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "Cause",
+     "group": "",
+     "number": "(10)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "J9",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "First Aid Given",
+     "group": "",
+     "number": "(11)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "K9",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "Hospital Referred",
+     "group": "",
+     "number": "(12)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "L9",
+     "col": 12
+    },
+    {
+     "key": "c13",
+     "label": "Days Lost",
+     "group": "",
+     "number": "(13)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "M9",
+     "col": 13
+    },
+    {
+     "key": "c14",
+     "label": "Compensation",
+     "group": "",
+     "number": "(14)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "N9",
+     "col": 14
+    },
+    {
+     "key": "c15",
+     "label": "Remarks",
+     "group": "",
+     "number": "(15)",
+     "binding": "month.remarks",
+     "confidence": 0.6,
+     "cell": "O9",
+     "col": 15
+    }
+   ],
+   "header_fields": [
+    {
+     "label": "Period",
+     "binding": "calc.period",
+     "cell": "A7"
+    }
+   ],
+   "title_lines": [
+    "FORM XXIII Rule 242",
+    "Injury Register",
+    "Karma format (template_library_v3)",
+    "Under: Building & Other Construction Workers Act, 1996 | Andaman and Nicobar Islands | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (template_library_v3) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "Form XXIII | Andaman and Nicobar Islands | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    9,
+    10
+   ],
+   "data_start_row": 11,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: template_library_v3: Andaman_and_Nicobar/BOCW/Injury_Register.xlsx"
+   ]
+  },
+  {
+   "id": "karma-ol-central-bocw-a-eoc-form-a-register-of-building-workers",
+   "act": "Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996",
+   "act_code": "bocw",
+   "state": "Central",
+   "form_code": "Form A",
+   "title": "EoC Form A Register of Building Workers",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "once",
+   "language": "en",
+   "establishment_types": [
+    "bocw_site"
+   ],
+   "inspections": [
+    "bocw"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/BOCW/Central_BOCW.xlsx",
+    "sha256": "2e04faa26439517259278c867bf910ea911c5a4fd298db43deb9ee440353c54a",
+    "type": "xlsx",
+    "sheet": "A EoC Form A Register of Buildi",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "SN",
+     "group": "",
+     "number": "(1)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "A8",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name of Worker",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.name",
+     "confidence": 0.9,
+     "cell": "B8",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Father's/Husband's Name",
+     "group": "",
+     "number": "(3)",
+     "binding": "emp.father_or_spouse",
+     "confidence": 0.9,
+     "cell": "C8",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Date of Birth/Age",
+     "group": "",
+     "number": "(4)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "D8",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "Sex",
+     "group": "",
+     "number": "(5)",
+     "binding": "emp.gender",
+     "confidence": 0.9,
+     "cell": "E8",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Present Address",
+     "group": "",
+     "number": "(6)",
+     "binding": "emp.address",
+     "confidence": 0.9,
+     "cell": "F8",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Permanent Address",
+     "group": "",
+     "number": "(7)",
+     "binding": "emp.permanent_address",
+     "confidence": 0.9,
+     "cell": "G8",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "Skill Category (Unskilled/Semi/Skilled/Highly)",
+     "group": "",
+     "number": "(8)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "H8",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "Nature of Work",
+     "group": "",
+     "number": "(9)",
+     "binding": "emp.designation",
+     "confidence": 0.6,
+     "cell": "I8",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "Date of Commencement",
+     "group": "",
+     "number": "(10)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "J8",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "BOCW Registration Card No",
+     "group": "",
+     "number": "(11)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "K8",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "Nominee Name",
+     "group": "",
+     "number": "(12)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "L8",
+     "col": 12
+    },
+    {
+     "key": "c13",
+     "label": "Nominee Relationship",
+     "group": "",
+     "number": "(13)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "M8",
+     "col": 13
+    },
+    {
+     "key": "c14",
+     "label": "PF No",
+     "group": "",
+     "number": "(14)",
+     "binding": "emp.pf_no",
+     "confidence": 0.9,
+     "cell": "N8",
+     "col": 14
+    },
+    {
+     "key": "c15",
+     "label": "ESI No",
+     "group": "",
+     "number": "(15)",
+     "binding": "emp.esi_no",
+     "confidence": 0.9,
+     "cell": "O8",
+     "col": 15
+    },
+    {
+     "key": "c16",
+     "label": "Wage Rate",
+     "group": "",
+     "number": "(16)",
+     "binding": "month.rate_of_wages",
+     "confidence": 0.9,
+     "cell": "P8",
+     "col": 16
+    },
+    {
+     "key": "c17",
+     "label": "Remarks",
+     "group": "",
+     "number": "(17)",
+     "binding": "month.remarks",
+     "confidence": 0.6,
+     "cell": "Q8",
+     "col": 17
+    }
+   ],
+   "header_fields": [],
+   "title_lines": [
+    "FORM A",
+    "EoC Form A Register of Building Workers",
+    "Karma format (template_library_v3)",
+    "Under: Building & Other Construction Workers Act, 1996 | Central | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (template_library_v3) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "Form A | Central | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    8,
+    9
+   ],
+   "data_start_row": 10,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: template_library_v3: Central/BOCW/EoC_Form_A_Register_of_Building_Workers.xlsx"
+   ]
+  },
+  {
+   "id": "karma-ol-central-bocw-b-eoc-form-b-overtime-register",
+   "act": "Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996",
+   "act_code": "bocw",
+   "state": "Central",
+   "form_code": "Form B",
+   "title": "EoC Form B Overtime Register",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "monthly",
+   "language": "en",
+   "establishment_types": [
+    "bocw_site"
+   ],
+   "inspections": [
+    "bocw"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/BOCW/Central_BOCW.xlsx",
+    "sha256": "2e04faa26439517259278c867bf910ea911c5a4fd298db43deb9ee440353c54a",
+    "type": "xlsx",
+    "sheet": "B EoC Form B Overtime Register",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "SN",
+     "group": "",
+     "number": "(1)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "A8",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name of Worker",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.name",
+     "confidence": 0.9,
+     "cell": "B8",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Father's Name",
+     "group": "",
+     "number": "(3)",
+     "binding": "emp.father_or_spouse",
+     "confidence": 0.9,
+     "cell": "C8",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Designation",
+     "group": "",
+     "number": "(4)",
+     "binding": "emp.designation",
+     "confidence": 0.9,
+     "cell": "D8",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "Date",
+     "group": "",
+     "number": "(5)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "E8",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Normal Hours",
+     "group": "",
+     "number": "(6)",
+     "binding": "month.normal_hours",
+     "confidence": 0.9,
+     "cell": "F8",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Actual Hours",
+     "group": "",
+     "number": "(7)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "G8",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "OT Hours",
+     "group": "",
+     "number": "(8)",
+     "binding": "month.ot_hours",
+     "confidence": 0.9,
+     "cell": "H8",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "OT Rate (2x)",
+     "group": "",
+     "number": "(9)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "I8",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "OT Wages",
+     "group": "",
+     "number": "(10)",
+     "binding": "earn.ot_wages",
+     "confidence": 0.9,
+     "cell": "J8",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "Remarks",
+     "group": "",
+     "number": "(11)",
+     "binding": "month.remarks",
+     "confidence": 0.6,
+     "cell": "K8",
+     "col": 11
+    }
+   ],
+   "header_fields": [],
+   "title_lines": [
+    "FORM B",
+    "EoC Form B Overtime Register",
+    "Karma format (template_library_v3)",
+    "Under: Building & Other Construction Workers Act, 1996 | Central | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (template_library_v3) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "Form B | Central | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    8,
+    9
+   ],
+   "data_start_row": 10,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: template_library_v3: Central/BOCW/EoC_Form_B_Overtime_Register.xlsx"
+   ]
+  },
+  {
+   "id": "karma-ol-central-bocw-bd-eoc-form-bd-muster-roll-wages",
+   "act": "Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996",
+   "act_code": "bocw",
+   "state": "Central",
+   "form_code": "Form BD",
+   "title": "EoC Form BD Muster Roll Wages",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "monthly",
+   "language": "en",
+   "establishment_types": [
+    "bocw_site"
+   ],
+   "inspections": [
+    "bocw"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/BOCW/Central_BOCW.xlsx",
+    "sha256": "2e04faa26439517259278c867bf910ea911c5a4fd298db43deb9ee440353c54a",
+    "type": "xlsx",
+    "sheet": "BD EoC Form BD Muster Roll Wage",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "SN",
+     "group": "",
+     "number": "(1)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "A8",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name of Worker",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.name",
+     "confidence": 0.9,
+     "cell": "B8",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Father's Name",
+     "group": "",
+     "number": "(3)",
+     "binding": "emp.father_or_spouse",
+     "confidence": 0.9,
+     "cell": "C8",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Designation/Skill",
+     "group": "",
+     "number": "(4)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "D8",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "Token No",
+     "group": "",
+     "number": "(5)",
+     "binding": "emp.code",
+     "confidence": 0.9,
+     "cell": "E8",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "1",
+     "group": "",
+     "number": "(6)",
+     "binding": "att.day:1",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "F8",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "2",
+     "group": "",
+     "number": "(7)",
+     "binding": "att.day:2",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "G8",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "3",
+     "group": "",
+     "number": "(8)",
+     "binding": "att.day:3",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "H8",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "4",
+     "group": "",
+     "number": "(9)",
+     "binding": "att.day:4",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "I8",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "5",
+     "group": "",
+     "number": "(10)",
+     "binding": "att.day:5",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "J8",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "6",
+     "group": "",
+     "number": "(11)",
+     "binding": "att.day:6",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "K8",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "7",
+     "group": "",
+     "number": "(12)",
+     "binding": "att.day:7",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "L8",
+     "col": 12
+    },
+    {
+     "key": "c13",
+     "label": "8",
+     "group": "",
+     "number": "(13)",
+     "binding": "att.day:8",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "M8",
+     "col": 13
+    },
+    {
+     "key": "c14",
+     "label": "9",
+     "group": "",
+     "number": "(14)",
+     "binding": "att.day:9",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "N8",
+     "col": 14
+    },
+    {
+     "key": "c15",
+     "label": "10",
+     "group": "",
+     "number": "(15)",
+     "binding": "att.day:10",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "O8",
+     "col": 15
+    },
+    {
+     "key": "c16",
+     "label": "11",
+     "group": "",
+     "number": "(16)",
+     "binding": "att.day:11",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "P8",
+     "col": 16
+    },
+    {
+     "key": "c17",
+     "label": "12",
+     "group": "",
+     "number": "(17)",
+     "binding": "att.day:12",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "Q8",
+     "col": 17
+    },
+    {
+     "key": "c18",
+     "label": "13",
+     "group": "",
+     "number": "(18)",
+     "binding": "att.day:13",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "R8",
+     "col": 18
+    },
+    {
+     "key": "c19",
+     "label": "14",
+     "group": "",
+     "number": "(19)",
+     "binding": "att.day:14",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "S8",
+     "col": 19
+    },
+    {
+     "key": "c20",
+     "label": "15",
+     "group": "",
+     "number": "(20)",
+     "binding": "att.day:15",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "T8",
+     "col": 20
+    },
+    {
+     "key": "c21",
+     "label": "16",
+     "group": "",
+     "number": "(21)",
+     "binding": "att.day:16",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "U8",
+     "col": 21
+    },
+    {
+     "key": "c22",
+     "label": "17",
+     "group": "",
+     "number": "(22)",
+     "binding": "att.day:17",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "V8",
+     "col": 22
+    },
+    {
+     "key": "c23",
+     "label": "18",
+     "group": "",
+     "number": "(23)",
+     "binding": "att.day:18",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "W8",
+     "col": 23
+    },
+    {
+     "key": "c24",
+     "label": "19",
+     "group": "",
+     "number": "(24)",
+     "binding": "att.day:19",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "X8",
+     "col": 24
+    },
+    {
+     "key": "c25",
+     "label": "20",
+     "group": "",
+     "number": "(25)",
+     "binding": "att.day:20",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "Y8",
+     "col": 25
+    },
+    {
+     "key": "c26",
+     "label": "21",
+     "group": "",
+     "number": "(26)",
+     "binding": "att.day:21",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "Z8",
+     "col": 26
+    },
+    {
+     "key": "c27",
+     "label": "22",
+     "group": "",
+     "number": "(27)",
+     "binding": "att.day:22",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AA8",
+     "col": 27
+    },
+    {
+     "key": "c28",
+     "label": "23",
+     "group": "",
+     "number": "(28)",
+     "binding": "att.day:23",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AB8",
+     "col": 28
+    },
+    {
+     "key": "c29",
+     "label": "24",
+     "group": "",
+     "number": "(29)",
+     "binding": "att.day:24",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AC8",
+     "col": 29
+    },
+    {
+     "key": "c30",
+     "label": "25",
+     "group": "",
+     "number": "(30)",
+     "binding": "att.day:25",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AD8",
+     "col": 30
+    },
+    {
+     "key": "c31",
+     "label": "26",
+     "group": "",
+     "number": "(31)",
+     "binding": "att.day:26",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AE8",
+     "col": 31
+    },
+    {
+     "key": "c32",
+     "label": "27",
+     "group": "",
+     "number": "(32)",
+     "binding": "att.day:27",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AF8",
+     "col": 32
+    },
+    {
+     "key": "c33",
+     "label": "28",
+     "group": "",
+     "number": "(33)",
+     "binding": "att.day:28",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AG8",
+     "col": 33
+    },
+    {
+     "key": "c34",
+     "label": "29",
+     "group": "",
+     "number": "(34)",
+     "binding": "att.day:29",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AH8",
+     "col": 34
+    },
+    {
+     "key": "c35",
+     "label": "30",
+     "group": "",
+     "number": "(35)",
+     "binding": "att.day:30",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AI8",
+     "col": 35
+    },
+    {
+     "key": "c36",
+     "label": "31",
+     "group": "",
+     "number": "(36)",
+     "binding": "att.day:31",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AJ8",
+     "col": 36
+    },
+    {
+     "key": "c37",
+     "label": "Total Days",
+     "group": "",
+     "number": "(37)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "AK8",
+     "col": 37
+    },
+    {
+     "key": "c38",
+     "label": "Basic",
+     "group": "",
+     "number": "(38)",
+     "binding": "earn.basic",
+     "confidence": 0.9,
+     "cell": "AL8",
+     "col": 38
+    },
+    {
+     "key": "c39",
+     "label": "DA",
+     "group": "",
+     "number": "(39)",
+     "binding": "earn.da",
+     "confidence": 0.9,
+     "cell": "AM8",
+     "col": 39
+    },
+    {
+     "key": "c40",
+     "label": "OT",
+     "group": "",
+     "number": "(40)",
+     "binding": "earn.ot_wages",
+     "confidence": 0.9,
+     "cell": "AN8",
+     "col": 40
+    },
+    {
+     "key": "c41",
+     "label": "Allowances",
+     "group": "",
+     "number": "(41)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "AO8",
+     "col": 41
+    },
+    {
+     "key": "c42",
+     "label": "Gross",
+     "group": "",
+     "number": "(42)",
+     "binding": "month.gross",
+     "confidence": 0.9,
+     "cell": "AP8",
+     "col": 42
+    },
+    {
+     "key": "c43",
+     "label": "PF",
+     "group": "",
+     "number": "(43)",
+     "binding": "deduct.pf",
+     "confidence": 0.6,
+     "cell": "AQ8",
+     "col": 43
+    },
+    {
+     "key": "c44",
+     "label": "ESI",
+     "group": "",
+     "number": "(44)",
+     "binding": "deduct.esi",
+     "confidence": 0.6,
+     "cell": "AR8",
+     "col": 44
+    },
+    {
+     "key": "c45",
+     "label": "Welfare Cess",
+     "group": "",
+     "number": "(45)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "AS8",
+     "col": 45
+    },
+    {
+     "key": "c46",
+     "label": "Other Ded.",
+     "group": "",
+     "number": "(46)",
+     "binding": "deduct.other",
+     "confidence": 0.9,
+     "cell": "AT8",
+     "col": 46
+    },
+    {
+     "key": "c47",
+     "label": "Net Wages",
+     "group": "",
+     "number": "(47)",
+     "binding": "month.net_paid",
+     "confidence": 0.9,
+     "cell": "AU8",
+     "col": 47
+    },
+    {
+     "key": "c48",
+     "label": "Signature",
+     "group": "",
+     "number": "(48)",
+     "binding": "sign.employee",
+     "confidence": 0.9,
+     "cell": "AV8",
+     "col": 48
+    },
+    {
+     "key": "c49",
+     "label": "Date of Payment",
+     "group": "",
+     "number": "(49)",
+     "binding": "month.payment_date",
+     "confidence": 0.9,
+     "cell": "AW8",
+     "col": 49
+    }
+   ],
+   "header_fields": [],
+   "title_lines": [
+    "FORM BD",
+    "EoC Form BD Muster Roll Wages",
+    "Karma format (template_library_v3)",
+    "Under: Building & Other Construction Workers Act, 1996 | Central | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (template_library_v3) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "Form BD | Central | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    8,
+    9
+   ],
+   "data_start_row": 10,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "most column headings on this pack sheet are not legible text (OCR or placeholder headings such as 'Column1'); check the format against the official PDF before use",
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: template_library_v3: Central/BOCW/EoC_Form_BD_Muster_Roll_Wages.xlsx"
+   ]
+  },
+  {
+   "id": "karma-ol-central-generic-karma-bocw-ii-muster-roll-cum-wages-register-form-ii",
+   "act": "Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996",
+   "act_code": "bocw",
+   "state": "Central (generic, Karma)",
+   "form_code": "Form II",
+   "title": "Muster Roll Cum Wages Register-Form II",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "monthly",
+   "language": "en",
+   "establishment_types": [
+    "bocw_site"
+   ],
+   "inspections": [
+    "bocw"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/BOCW/Central_generic_Karma_BOCW.xlsx",
+    "sha256": "21406c93b20fd67a6ac699862ac87a794c28a33ffde77036ada988737a5328fe",
+    "type": "xlsx",
+    "sheet": "II Muster Roll Cum Wages Regist",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "Sr No.",
+     "group": "",
+     "number": "(1)",
+     "binding": "calc.serial",
+     "confidence": 0.9,
+     "cell": "A10",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Emp Code",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.code",
+     "confidence": 0.9,
+     "cell": "B10",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Full Name of the Employee",
+     "group": "",
+     "number": "(3)",
+     "binding": "emp.name",
+     "confidence": 0.9,
+     "cell": "C10",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Nature of work Destination (Designation)",
+     "group": "",
+     "number": "(4)",
+     "binding": "emp.designation",
+     "confidence": 0.9,
+     "cell": "D10",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "Date of Entry into Service",
+     "group": "",
+     "number": "(5)",
+     "binding": "emp.doj",
+     "confidence": 0.9,
+     "cell": "E10",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Rate",
+     "group": "",
+     "number": "(6)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "F10",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Payable",
+     "group": "",
+     "number": "(7)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "G10",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "Rate",
+     "group": "",
+     "number": "(8)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "H10",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "Payable",
+     "group": "",
+     "number": "(9)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "I10",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "Conveyance or any other allowance Payable",
+     "group": "",
+     "number": "(10)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "J10",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "Normal Wages",
+     "group": "",
+     "number": "(11)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "K10",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "Total Production in case of piece rate",
+     "group": "",
+     "number": "(12)",
+     "binding": "month.units_worked",
+     "confidence": 0.9,
+     "cell": "L10",
+     "col": 12
+    },
+    {
+     "key": "c13",
+     "label": "Total Overtime hours worked",
+     "group": "",
+     "number": "(13)",
+     "binding": "month.ot_hours",
+     "confidence": 0.9,
+     "cell": "M10",
+     "col": 13
+    },
+    {
+     "key": "c14",
+     "label": "Overtime earnings",
+     "group": "",
+     "number": "(14)",
+     "binding": "earn.ot_wages",
+     "confidence": 0.9,
+     "cell": "N10",
+     "col": 14
+    },
+    {
+     "key": "c15",
+     "label": "Gross Wages payable",
+     "group": "",
+     "number": "(15)",
+     "binding": "month.gross",
+     "confidence": 0.9,
+     "cell": "O10",
+     "col": 15
+    },
+    {
+     "key": "c16",
+     "label": "Deductions",
+     "group": "",
+     "number": "(16)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "P10",
+     "col": 16
+    },
+    {
+     "key": "c17",
+     "label": "19",
+     "group": "",
+     "number": "(17)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "Q10",
+     "col": 17
+    },
+    {
+     "key": "c18",
+     "label": "19",
+     "group": "",
+     "number": "(18)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "R10",
+     "col": 18
+    },
+    {
+     "key": "c19",
+     "label": "19",
+     "group": "",
+     "number": "(19)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "S10",
+     "col": 19
+    },
+    {
+     "key": "c20",
+     "label": "19",
+     "group": "",
+     "number": "(20)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "T10",
+     "col": 20
+    },
+    {
+     "key": "c21",
+     "label": "19",
+     "group": "",
+     "number": "(21)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "U10",
+     "col": 21
+    },
+    {
+     "key": "c22",
+     "label": "19",
+     "group": "",
+     "number": "(22)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "V10",
+     "col": 22
+    },
+    {
+     "key": "c23",
+     "label": "19",
+     "group": "",
+     "number": "(23)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "W10",
+     "col": 23
+    },
+    {
+     "key": "c24",
+     "label": "Net Wages Paid",
+     "group": "",
+     "number": "(24)",
+     "binding": "month.net_paid",
+     "confidence": 0.9,
+     "cell": "X10",
+     "col": 24
+    },
+    {
+     "key": "c25",
+     "label": "Leave Wages",
+     "group": "",
+     "number": "(25)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "Y10",
+     "col": 25
+    },
+    {
+     "key": "c26",
+     "label": "22",
+     "group": "",
+     "number": "(26)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "Z10",
+     "col": 26
+    },
+    {
+     "key": "c27",
+     "label": "23",
+     "group": "",
+     "number": "(27)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "AA10",
+     "col": 27
+    },
+    {
+     "key": "c28",
+     "label": "24",
+     "group": "",
+     "number": "(28)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "AB10",
+     "col": 28
+    },
+    {
+     "key": "c29",
+     "label": "Date of Payment of Wages",
+     "group": "",
+     "number": "(29)",
+     "binding": "month.payment_date",
+     "confidence": 0.9,
+     "cell": "AC10",
+     "col": 29
+    },
+    {
+     "key": "c30",
+     "label": "Bank Name& Bank account no. in which Salary is Credited",
+     "group": "",
+     "number": "(30)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "AD10",
+     "col": 30
+    }
+   ],
+   "header_fields": [
+    {
+     "label": "Name & Address of the Establishment",
+     "binding": "loc.name",
+     "cell": "A6"
+    },
+    {
+     "label": "Name of the Employer/Controller",
+     "binding": "org.name",
+     "cell": "A7"
+    },
+    {
+     "label": "Name & Address of the Sub- Contractor",
+     "binding": "loc.contractor",
+     "cell": "A8"
+    }
+   ],
+   "title_lines": [
+    "FORM II",
+    "Muster Roll Cum Wages Register-Form II",
+    "Karma format (extra2_register_formats)",
+    "Under: Building & Other Construction Workers Act, 1996 | Central (generic, Karma) | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (extra2_register_formats) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "Form II | Central (generic, Karma) | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    10,
+    11
+   ],
+   "data_start_row": 12,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: extra2_register_formats: BOCW/BOCW/Muster Roll Cum Wages Register-Form II.XLSX"
+   ]
+  },
+  {
+   "id": "karma-ol-central-generic-karma-bocw-ix-register-of-building-workers-form-ix",
+   "act": "Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996",
+   "act_code": "bocw",
+   "state": "Central (generic, Karma)",
+   "form_code": "Form IX",
+   "title": "Register of Building Workers-Form IX",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "once",
+   "language": "en",
+   "establishment_types": [
+    "bocw_site"
+   ],
+   "inspections": [
+    "bocw"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/BOCW/Central_generic_Karma_BOCW.xlsx",
+    "sha256": "21406c93b20fd67a6ac699862ac87a794c28a33ffde77036ada988737a5328fe",
+    "type": "xlsx",
+    "sheet": "IX Register of Building Workers",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "Sl. No.",
+     "group": "",
+     "number": "(1)",
+     "binding": "calc.serial",
+     "confidence": 0.9,
+     "cell": "A8",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name and Surname of Workman.",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.name",
+     "confidence": 0.9,
+     "cell": "B8",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Age& Sex",
+     "group": "",
+     "number": "(3)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "C8",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Father's/Husband's name.",
+     "group": "",
+     "number": "(4)",
+     "binding": "emp.father_or_spouse",
+     "confidence": 0.9,
+     "cell": "D8",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "Nature of employment/ Designation.",
+     "group": "",
+     "number": "(5)",
+     "binding": "emp.designation",
+     "confidence": 0.9,
+     "cell": "E8",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Permanent HomeAddress of Workman (Village and Tehasil Taluk and Distt.)",
+     "group": "",
+     "number": "(6)",
+     "binding": "emp.permanent_address",
+     "confidence": 0.9,
+     "cell": "F8",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Local Address",
+     "group": "",
+     "number": "(7)",
+     "binding": "emp.address",
+     "confidence": 0.9,
+     "cell": "G8",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "Date of Commencement of employment.",
+     "group": "",
+     "number": "(8)",
+     "binding": "emp.doj",
+     "confidence": 0.9,
+     "cell": "H8",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "Signature or thumb impression of workmen",
+     "group": "",
+     "number": "(9)",
+     "binding": "sign.employee",
+     "confidence": 0.9,
+     "cell": "I8",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "Date of termination of employment",
+     "group": "",
+     "number": "(10)",
+     "binding": "emp.dol",
+     "confidence": 0.9,
+     "cell": "J8",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "Reasons for termination",
+     "group": "",
+     "number": "(11)",
+     "binding": "emp.termination_reason",
+     "confidence": 0.9,
+     "cell": "K8",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "If the building worker is/was beneficiary the date of registration as a beneficiary, the registration number and the name of Welfare Board",
+     "group": "",
+     "number": "(12)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "L8",
+     "col": 12
+    },
+    {
+     "key": "c13",
+     "label": "Remarks",
+     "group": "",
+     "number": "(13)",
+     "binding": "month.remarks",
+     "confidence": 0.6,
+     "cell": "M8",
+     "col": 13
+    }
+   ],
+   "header_fields": [
+    {
+     "label": "Nature and location of work",
+     "binding": "loc.nature_of_work",
+     "cell": "A6"
+    }
+   ],
+   "title_lines": [
+    "FORM IX",
+    "Register of Building Workers-Form IX",
+    "Karma format (extra2_register_formats)",
+    "Under: Building & Other Construction Workers Act, 1996 | Central (generic, Karma) | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (extra2_register_formats) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "Form IX | Central (generic, Karma) | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    8,
+    9
+   ],
+   "data_start_row": 10,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: extra2_register_formats: BOCW/BOCW/Register of Building Workers-Form IX.XLS"
+   ]
+  },
+  {
+   "id": "karma-ol-central-generic-karma-bocw-xiii-form-xiii-register-of-deductions-for-dam",
+   "act": "Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996",
+   "act_code": "bocw",
+   "state": "Central (generic, Karma)",
+   "form_code": "Form XIII",
+   "title": "Form XIII -Register of Deductions for Damages or Loss052025",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "event",
+   "language": "en",
+   "establishment_types": [
+    "bocw_site"
+   ],
+   "inspections": [
+    "bocw"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/BOCW/Central_generic_Karma_BOCW.xlsx",
+    "sha256": "21406c93b20fd67a6ac699862ac87a794c28a33ffde77036ada988737a5328fe",
+    "type": "xlsx",
+    "sheet": "XIII Form XIII -Register of Ded",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "Sr. No.",
+     "group": "",
+     "number": "(1)",
+     "binding": "calc.serial",
+     "confidence": 0.9,
+     "cell": "A9",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name of Employee",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.name",
+     "confidence": 0.9,
+     "cell": "B9",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Father's/Husband's Name",
+     "group": "",
+     "number": "(3)",
+     "binding": "emp.father_or_spouse",
+     "confidence": 0.9,
+     "cell": "C9",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Designation/Nature of Work",
+     "group": "",
+     "number": "(4)",
+     "binding": "emp.designation",
+     "confidence": 0.6,
+     "cell": "D9",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "Particulars of Damage or Loss",
+     "group": "",
+     "number": "(5)",
+     "binding": "event.damages.particulars",
+     "confidence": 0.9,
+     "cell": "E9",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Date of Damage or Loss",
+     "group": "",
+     "number": "(6)",
+     "binding": "event.damages.date",
+     "confidence": 0.9,
+     "cell": "F9",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Whether building worker showed cause against deduction",
+     "group": "",
+     "number": "(7)",
+     "binding": "event.damages.showed_cause",
+     "confidence": 0.9,
+     "cell": "G9",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "Name of person in whose presence building worker's explanation was heard",
+     "group": "",
+     "number": "(8)",
+     "binding": "event.damages.heard_by",
+     "confidence": 0.9,
+     "cell": "H9",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "Amount of Deduction",
+     "group": "",
+     "number": "(9)",
+     "binding": "event.damages.amount",
+     "confidence": 0.9,
+     "cell": "I9",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "No. of instalments",
+     "group": "",
+     "number": "(10)",
+     "binding": "event.damages.installment",
+     "confidence": 0.6,
+     "cell": "J9",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "First instalment",
+     "group": "",
+     "number": "(11)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "K9",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "Last instalment",
+     "group": "",
+     "number": "(12)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "L9",
+     "col": 12
+    }
+   ],
+   "header_fields": [
+    {
+     "label": "Name of the Establishment",
+     "binding": "loc.name",
+     "cell": "A6"
+    },
+    {
+     "label": "AddressRegistration No.",
+     "binding": "",
+     "cell": "A7"
+    }
+   ],
+   "title_lines": [
+    "FORM XIII",
+    "Form XIII -Register of Deductions for Damages or Loss052025",
+    "Karma format (extra2_register_formats)",
+    "Under: Building & Other Construction Workers Act, 1996 | Central (generic, Karma) | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (extra2_register_formats) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "Form XIII | Central (generic, Karma) | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    9,
+    10
+   ],
+   "data_start_row": 11,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: extra2_register_formats: BOCW/BOCW/Karma_Form XIII - Register of Deductions for Damages or Loss_052025.docx"
+   ]
+  },
+  {
+   "id": "karma-ol-central-generic-karma-bocw-xiv-form-xiv-register-of-fines052025",
+   "act": "Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996",
+   "act_code": "bocw",
+   "state": "Central (generic, Karma)",
+   "form_code": "Form XIV",
+   "title": "Form XIV -Register of Fines052025",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "event",
+   "language": "en",
+   "establishment_types": [
+    "bocw_site"
+   ],
+   "inspections": [
+    "bocw"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/BOCW/Central_generic_Karma_BOCW.xlsx",
+    "sha256": "21406c93b20fd67a6ac699862ac87a794c28a33ffde77036ada988737a5328fe",
+    "type": "xlsx",
+    "sheet": "XIV Form XIV -Register of Fines",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "Sr. No.",
+     "group": "",
+     "number": "(1)",
+     "binding": "calc.serial",
+     "confidence": 0.9,
+     "cell": "A10",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name of Employee",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.name",
+     "confidence": 0.9,
+     "cell": "B10",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Father's/Husband's Name",
+     "group": "",
+     "number": "(3)",
+     "binding": "emp.father_or_spouse",
+     "confidence": 0.9,
+     "cell": "C10",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Designation/Nature of Work",
+     "group": "",
+     "number": "(4)",
+     "binding": "emp.designation",
+     "confidence": 0.6,
+     "cell": "D10",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "Act/Commission for which fine imposed",
+     "group": "",
+     "number": "(5)",
+     "binding": "event.fines.particulars",
+     "confidence": 0.9,
+     "cell": "E10",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Date of offence",
+     "group": "",
+     "number": "(6)",
+     "binding": "event.fines.date",
+     "confidence": 0.6,
+     "cell": "F10",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Whether building worker showed cause against deduction",
+     "group": "",
+     "number": "(7)",
+     "binding": "event.damages.showed_cause",
+     "confidence": 0.9,
+     "cell": "G10",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "Name of person in whose presence building worker's explanation was heard",
+     "group": "",
+     "number": "(8)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "H10",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "Wage periods and wages payable",
+     "group": "",
+     "number": "(9)",
+     "binding": "calc.period_wages",
+     "confidence": 0.9,
+     "cell": "I10",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "Amount of the fine imposed",
+     "group": "",
+     "number": "(10)",
+     "binding": "event.fines.amount",
+     "confidence": 0.9,
+     "cell": "J10",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "Date on which fine is realized",
+     "group": "",
+     "number": "(11)",
+     "binding": "event.fines.realised_on",
+     "confidence": 0.9,
+     "cell": "K10",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "Remarks",
+     "group": "",
+     "number": "(12)",
+     "binding": "month.remarks",
+     "confidence": 0.6,
+     "cell": "L10",
+     "col": 12
+    }
+   ],
+   "header_fields": [
+    {
+     "label": "Name of the Establishment for the month of May,2025",
+     "binding": "loc.name",
+     "cell": "A6"
+    },
+    {
+     "label": "AddressRegistration No.",
+     "binding": "",
+     "cell": "A8"
+    }
+   ],
+   "title_lines": [
+    "FORM XIV",
+    "Form XIV -Register of Fines052025",
+    "Karma format (extra2_register_formats)",
+    "Under: Building & Other Construction Workers Act, 1996 | Central (generic, Karma) | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (extra2_register_formats) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "Form XIV | Central (generic, Karma) | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    10,
+    11
+   ],
+   "data_start_row": 12,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: extra2_register_formats: BOCW/BOCW/Karma _Form XIV - Register of Fines_052025.docx"
+   ]
+  },
+  {
+   "id": "karma-ol-central-generic-karma-bocw-xv-form-xv-register-of-advance052025",
+   "act": "Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996",
+   "act_code": "bocw",
+   "state": "Central (generic, Karma)",
+   "form_code": "Form XV",
+   "title": "Form XV -Register of Advance052025",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "event",
+   "language": "en",
+   "establishment_types": [
+    "bocw_site"
+   ],
+   "inspections": [
+    "bocw"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/BOCW/Central_generic_Karma_BOCW.xlsx",
+    "sha256": "21406c93b20fd67a6ac699862ac87a794c28a33ffde77036ada988737a5328fe",
+    "type": "xlsx",
+    "sheet": "XV Form XV -Register of Advance",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "Sr. No.",
+     "group": "",
+     "number": "(1)",
+     "binding": "calc.serial",
+     "confidence": 0.9,
+     "cell": "A10",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name of Employee",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.name",
+     "confidence": 0.9,
+     "cell": "B10",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Father's/Husband's Name",
+     "group": "",
+     "number": "(3)",
+     "binding": "emp.father_or_spouse",
+     "confidence": 0.9,
+     "cell": "C10",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Designation/Nature of Work",
+     "group": "",
+     "number": "(4)",
+     "binding": "emp.designation",
+     "confidence": 0.6,
+     "cell": "D10",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "Wage periods and wages payable",
+     "group": "",
+     "number": "(5)",
+     "binding": "calc.period_wages",
+     "confidence": 0.9,
+     "cell": "E10",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Column6",
+     "group": "",
+     "number": "(6)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "F10",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Date and amount of advance given",
+     "group": "",
+     "number": "(7)",
+     "binding": "event.advances.date_amount",
+     "confidence": 0.9,
+     "cell": "G10",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "Purpose for which advance given",
+     "group": "",
+     "number": "(8)",
+     "binding": "event.advances.particulars",
+     "confidence": 0.9,
+     "cell": "H10",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "No. of instalments by which advance to be repaid",
+     "group": "",
+     "number": "(9)",
+     "binding": "event.advances.installment",
+     "confidence": 0.9,
+     "cell": "I10",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "Date and amount of each instalment was repaid",
+     "group": "",
+     "number": "(10)",
+     "binding": "event.advances.repaid",
+     "confidence": 0.9,
+     "cell": "J10",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "Date on which last instalment was repaid",
+     "group": "",
+     "number": "(11)",
+     "binding": "event.advances.last_recovery",
+     "confidence": 0.9,
+     "cell": "K10",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "Remarks",
+     "group": "",
+     "number": "(12)",
+     "binding": "month.remarks",
+     "confidence": 0.6,
+     "cell": "L10",
+     "col": 12
+    }
+   ],
+   "header_fields": [
+    {
+     "label": "Name of the Establishment for the month of",
+     "binding": "loc.name",
+     "cell": "A6"
+    },
+    {
+     "label": "Address",
+     "binding": "loc.address",
+     "cell": "A7"
+    },
+    {
+     "label": "Registration No.",
+     "binding": "",
+     "cell": "A8"
+    }
+   ],
+   "title_lines": [
+    "FORM XV",
+    "Form XV -Register of Advance052025",
+    "Karma format (extra2_register_formats)",
+    "Under: Building & Other Construction Workers Act, 1996 | Central (generic, Karma) | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (extra2_register_formats) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "Form XV | Central (generic, Karma) | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    10,
+    11
+   ],
+   "data_start_row": 12,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "sample values found next to header labels in the source were not copied",
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: extra2_register_formats: BOCW/BOCW/Karma_Form XV - Register of Advance_052025.docx"
+   ]
+  },
+  {
+   "id": "karma-ol-central-generic-karma-bocw-xvi-form-xvi-register-of-overtime052025",
+   "act": "Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996",
+   "act_code": "bocw",
+   "state": "Central (generic, Karma)",
+   "form_code": "Form XVI",
+   "title": "Form XVI -Register of Overtime052025",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "monthly",
+   "language": "en",
+   "establishment_types": [
+    "bocw_site"
+   ],
+   "inspections": [
+    "bocw"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/BOCW/Central_generic_Karma_BOCW.xlsx",
+    "sha256": "21406c93b20fd67a6ac699862ac87a794c28a33ffde77036ada988737a5328fe",
+    "type": "xlsx",
+    "sheet": "XVI Form XVI -Register of Overt",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "Sr. No.",
+     "group": "",
+     "number": "(1)",
+     "binding": "calc.serial",
+     "confidence": 0.9,
+     "cell": "A8",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name of Employee",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.name",
+     "confidence": 0.9,
+     "cell": "B8",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Father's/Husband's Name",
+     "group": "",
+     "number": "(3)",
+     "binding": "emp.father_or_spouse",
+     "confidence": 0.9,
+     "cell": "C8",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Sex",
+     "group": "",
+     "number": "(4)",
+     "binding": "emp.gender",
+     "confidence": 0.9,
+     "cell": "D8",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "Designation/Nature of Work",
+     "group": "",
+     "number": "(5)",
+     "binding": "emp.designation",
+     "confidence": 0.6,
+     "cell": "E8",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Date on which overtime worked",
+     "group": "",
+     "number": "(6)",
+     "binding": "month.ot_dates",
+     "confidence": 0.9,
+     "cell": "F8",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Column7",
+     "group": "",
+     "number": "(7)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "G8",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "Total overtime worked or production in case of piece",
+     "group": "",
+     "number": "(8)",
+     "binding": "month.ot_hours",
+     "confidence": 0.6,
+     "cell": "H8",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "Normal rate of wages",
+     "group": "",
+     "number": "(9)",
+     "binding": "month.rate_of_wages",
+     "confidence": 0.9,
+     "cell": "I8",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "Overtime rate of wages",
+     "group": "",
+     "number": "(10)",
+     "binding": "month.ot_rate",
+     "confidence": 0.9,
+     "cell": "J8",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "Overtime earnings",
+     "group": "",
+     "number": "(11)",
+     "binding": "earn.ot_wages",
+     "confidence": 0.9,
+     "cell": "K8",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "Date on which overtime wages paid",
+     "group": "",
+     "number": "(12)",
+     "binding": "month.ot_payment_date",
+     "confidence": 0.9,
+     "cell": "L8",
+     "col": 12
+    },
+    {
+     "key": "c13",
+     "label": "Remarks",
+     "group": "",
+     "number": "(13)",
+     "binding": "month.remarks",
+     "confidence": 0.6,
+     "cell": "M8",
+     "col": 13
+    }
+   ],
+   "header_fields": [
+    {
+     "label": "Registration No.",
+     "binding": "",
+     "cell": "A6"
+    }
+   ],
+   "title_lines": [
+    "FORM XVI",
+    "Form XVI -Register of Overtime052025",
+    "Karma format (extra2_register_formats)",
+    "Under: Building & Other Construction Workers Act, 1996 | Central (generic, Karma) | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (extra2_register_formats) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "Form XVI | Central (generic, Karma) | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    8,
+    9
+   ],
+   "data_start_row": 10,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; continue only until state Code rules apply - counsel to confirm))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: extra2_register_formats: BOCW/BOCW/Karma_Form XVI - Register of Overtime_052025.docx"
+   ]
+  },
+  {
+   "id": "karma-ol-central-bonus-a-bonus-form-a-register-of-bonus",
+   "act": "Payment of Bonus Act, 1965",
+   "act_code": "bonus",
+   "state": "Central",
+   "form_code": "Form A",
+   "title": "Bonus Form A Register of Bonus",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "once",
+   "language": "en",
+   "establishment_types": [
+    "shop",
+    "commercial",
+    "factory",
+    "contractor_site",
+    "bocw_site"
+   ],
+   "inspections": [
+    "labour"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/Common_Acts_Central/Central_Common_Acts_Central.xlsx",
+    "sha256": "c040bed0f2401b3c0b7a65844da4b8e7e16474630a6a46964fafa560433a8f3c",
+    "type": "xlsx",
+    "sheet": "A Bonus Form A Register of Bonu",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "SN",
+     "group": "",
+     "number": "(1)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "A8",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name of Employee",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.name",
+     "confidence": 0.9,
+     "cell": "B8",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Father's/Husband's Name",
+     "group": "",
+     "number": "(3)",
+     "binding": "emp.father_or_spouse",
+     "confidence": 0.9,
+     "cell": "C8",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Designation",
+     "group": "",
+     "number": "(4)",
+     "binding": "emp.designation",
+     "confidence": 0.9,
+     "cell": "D8",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "No of Days Worked in Year",
+     "group": "",
+     "number": "(5)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "E8",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Total Salary/Wages Earned",
+     "group": "",
+     "number": "(6)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "F8",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Salary/Wages for Bonus Calc",
+     "group": "",
+     "number": "(7)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "G8",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "Bonus Percentage",
+     "group": "",
+     "number": "(8)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "H8",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "Amount of Bonus",
+     "group": "",
+     "number": "(9)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "I8",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "Puja Bonus/Interim Bonus Paid",
+     "group": "",
+     "number": "(10)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "J8",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "Balance Payable",
+     "group": "",
+     "number": "(11)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "K8",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "Date of Payment",
+     "group": "",
+     "number": "(12)",
+     "binding": "month.payment_date",
+     "confidence": 0.9,
+     "cell": "L8",
+     "col": 12
+    },
+    {
+     "key": "c13",
+     "label": "Signature/Thumb",
+     "group": "",
+     "number": "(13)",
+     "binding": "sign.employee",
+     "confidence": 0.9,
+     "cell": "M8",
+     "col": 13
+    },
+    {
+     "key": "c14",
+     "label": "Remarks",
+     "group": "",
+     "number": "(14)",
+     "binding": "month.remarks",
+     "confidence": 0.6,
+     "cell": "N8",
+     "col": 14
+    }
+   ],
+   "header_fields": [],
+   "title_lines": [
+    "FORM A",
+    "Bonus Form A Register of Bonus",
+    "Karma format (template_library_v3)",
+    "Under: Various Central Acts (EPF, ESI, Bonus, Gratuity, MB, POSH, etc.) | Central | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (template_library_v3) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "Form A | Central | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    8,
+    9
+   ],
+   "data_start_row": 10,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: template_library_v3: Central/Common_Acts/Bonus_Form_A_Register_of_Bonus.xlsx"
+   ]
+  },
+  {
+   "id": "karma-ol-central-bonus-c-form-c-register-of-details-of-bonus",
+   "act": "Payment of Bonus Act, 1965",
+   "act_code": "bonus",
+   "state": "Central",
+   "form_code": "Form C",
+   "title": "Form C -Register of Details of Bonus",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "once",
+   "language": "en",
+   "establishment_types": [
+    "shop",
+    "commercial",
+    "factory",
+    "contractor_site",
+    "bocw_site"
+   ],
+   "inspections": [
+    "labour"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/Payment_of_Bonus/Central_Payment_of_Bonus.xlsx",
+    "sha256": "a0925eaa1579ce6ada2578346bf47f7e825438b29243d908030ea2fdc5255546",
+    "type": "xlsx",
+    "sheet": "C Form C -Register of Details o",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "SN",
+     "group": "",
+     "number": "(1)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "A8",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.name",
+     "confidence": 0.9,
+     "cell": "B8",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Designation",
+     "group": "",
+     "number": "(3)",
+     "binding": "emp.designation",
+     "confidence": 0.9,
+     "cell": "C8",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Salary/Wages",
+     "group": "",
+     "number": "(4)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "D8",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "Days Worked",
+     "group": "",
+     "number": "(5)",
+     "binding": "month.days_worked",
+     "confidence": 0.9,
+     "cell": "E8",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Eligible",
+     "group": "",
+     "number": "(6)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "F8",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Bonus%",
+     "group": "",
+     "number": "(7)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "G8",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "Bonus Amount",
+     "group": "",
+     "number": "(8)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "H8",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "Date of Payment",
+     "group": "",
+     "number": "(9)",
+     "binding": "month.payment_date",
+     "confidence": 0.9,
+     "cell": "I8",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "Signature",
+     "group": "",
+     "number": "(10)",
+     "binding": "sign.employee",
+     "confidence": 0.9,
+     "cell": "J8",
+     "col": 10
+    }
+   ],
+   "header_fields": [],
+   "title_lines": [
+    "FORM C",
+    "Form C -Register of Details of Bonus",
+    "Karma format (template_library_v3)",
+    "Under: Payment of Bonus Act, 1965 | Central | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (template_library_v3) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "Form C | Central | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    8,
+    9
+   ],
+   "data_start_row": 10,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: template_library_v3: _Central/Payment_of_Bonus/Form C - Register of Details of Bonus (Excel - PDF).xlsx"
+   ]
+  },
+  {
+   "id": "karma-ol-central-clpra-format-child-labour-register",
+   "act": "Child and Adolescent Labour (Prohibition and Regulation) Act, 1986",
+   "act_code": "clpra",
+   "state": "Central",
+   "form_code": "",
+   "title": "Child Labour Register",
+   "rule_ref": "Rule 16",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "monthly",
+   "language": "en",
+   "establishment_types": [
+    "shop",
+    "commercial",
+    "factory",
+    "contractor_site",
+    "bocw_site"
+   ],
+   "inspections": [
+    "labour"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/Common_Acts_Central/Central_Common_Acts_Central.xlsx",
+    "sha256": "c040bed0f2401b3c0b7a65844da4b8e7e16474630a6a46964fafa560433a8f3c",
+    "type": "xlsx",
+    "sheet": "- Child Labour Register",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "SN",
+     "group": "",
+     "number": "(1)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "A9",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name of Child/Adolescent",
+     "group": "",
+     "number": "(2)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "B9",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Father's/Guardian's Name",
+     "group": "",
+     "number": "(3)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "C9",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Date of Birth",
+     "group": "",
+     "number": "(4)",
+     "binding": "emp.dob",
+     "confidence": 0.9,
+     "cell": "D9",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "Age",
+     "group": "",
+     "number": "(5)",
+     "binding": "calc.age",
+     "confidence": 0.9,
+     "cell": "E9",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Sex",
+     "group": "",
+     "number": "(6)",
+     "binding": "emp.gender",
+     "confidence": 0.9,
+     "cell": "F9",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Address",
+     "group": "",
+     "number": "(7)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "G9",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "Nature of Occupation/Process",
+     "group": "",
+     "number": "(8)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "H9",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "Date of Joining",
+     "group": "",
+     "number": "(9)",
+     "binding": "emp.doj",
+     "confidence": 0.9,
+     "cell": "I9",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "Hours of Work From",
+     "group": "",
+     "number": "(10)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "J9",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "Hours of Work To",
+     "group": "",
+     "number": "(11)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "K9",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "Total Hours (max6 per day)",
+     "group": "",
+     "number": "(12)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "L9",
+     "col": 12
+    },
+    {
+     "key": "c13",
+     "label": "Interval/Rest (min1 hr)",
+     "group": "",
+     "number": "(13)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "M9",
+     "col": 13
+    },
+    {
+     "key": "c14",
+     "label": "Weekly Holiday (which day)",
+     "group": "",
+     "number": "(14)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "N9",
+     "col": 14
+    },
+    {
+     "key": "c15",
+     "label": "Certificate of Age/Fitness",
+     "group": "",
+     "number": "(15)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "O9",
+     "col": 15
+    },
+    {
+     "key": "c16",
+     "label": "Certificate No",
+     "group": "",
+     "number": "(16)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "P9",
+     "col": 16
+    },
+    {
+     "key": "c17",
+     "label": "Date of Certificate",
+     "group": "",
+     "number": "(17)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "Q9",
+     "col": 17
+    },
+    {
+     "key": "c18",
+     "label": "Name of Certifying Surgeon",
+     "group": "",
+     "number": "(18)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "R9",
+     "col": 18
+    },
+    {
+     "key": "c19",
+     "label": "Remarks",
+     "group": "",
+     "number": "(19)",
+     "binding": "month.remarks",
+     "confidence": 0.6,
+     "cell": "S9",
+     "col": 19
+    }
+   ],
+   "header_fields": [
+    {
+     "label": "Period",
+     "binding": "calc.period",
+     "cell": "A7"
+    }
+   ],
+   "title_lines": [
+    "FORM - Rule 16",
+    "Child Labour Register",
+    "Karma format (template_library_v3)",
+    "Under: Various Central Acts (EPF, ESI, Bonus, Gratuity, MB, POSH, etc.) | Central | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (template_library_v3) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "Form - | Central | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    9,
+    10
+   ],
+   "data_start_row": 11,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: template_library_v3: Central/Common_Acts/Child_Labour_Register.xlsx"
+   ]
+  },
+  {
+   "id": "karma-ol-central-clra-a-eoc-form-a-register-of-persons-employed",
+   "act": "Contract Labour (Regulation and Abolition) Act, 1970",
+   "act_code": "clra",
+   "state": "Central",
+   "form_code": "Form A",
+   "title": "EoC Form A Register of Persons Employed",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "once",
+   "language": "en",
+   "establishment_types": [
+    "contractor_site"
+   ],
+   "inspections": [
+    "labour"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/CLRA/Central_CLRA.xlsx",
+    "sha256": "d8a2aacf4087f3f91ba161abd03dc7b7f63e699586338faec0c42697f75c8963",
+    "type": "xlsx",
+    "sheet": "A EoC Form A Register of Person",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "SN",
+     "group": "",
+     "number": "(1)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "A8",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name of Worker",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.name",
+     "confidence": 0.9,
+     "cell": "B8",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Father's/Husband's Name",
+     "group": "",
+     "number": "(3)",
+     "binding": "emp.father_or_spouse",
+     "confidence": 0.9,
+     "cell": "C8",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Date of Birth/ Age",
+     "group": "",
+     "number": "(4)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "D8",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "Sex (M/F)",
+     "group": "",
+     "number": "(5)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "E8",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Permanent Address",
+     "group": "",
+     "number": "(6)",
+     "binding": "emp.permanent_address",
+     "confidence": 0.9,
+     "cell": "F8",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Local Address",
+     "group": "",
+     "number": "(7)",
+     "binding": "emp.address",
+     "confidence": 0.9,
+     "cell": "G8",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "Nature of Employment",
+     "group": "",
+     "number": "(8)",
+     "binding": "emp.designation",
+     "confidence": 0.6,
+     "cell": "H8",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "Designation",
+     "group": "",
+     "number": "(9)",
+     "binding": "emp.designation",
+     "confidence": 0.9,
+     "cell": "I8",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "Date of Commencement",
+     "group": "",
+     "number": "(10)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "J8",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "Signature/Thumb Impression",
+     "group": "",
+     "number": "(11)",
+     "binding": "sign.employee",
+     "confidence": 0.9,
+     "cell": "K8",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "Date of Cessation",
+     "group": "",
+     "number": "(12)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "L8",
+     "col": 12
+    },
+    {
+     "key": "c13",
+     "label": "Reason",
+     "group": "",
+     "number": "(13)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "M8",
+     "col": 13
+    },
+    {
+     "key": "c14",
+     "label": "Remarks",
+     "group": "",
+     "number": "(14)",
+     "binding": "month.remarks",
+     "confidence": 0.6,
+     "cell": "N8",
+     "col": 14
+    }
+   ],
+   "header_fields": [],
+   "title_lines": [
+    "FORM A",
+    "EoC Form A Register of Persons Employed",
+    "Karma format (template_library_v3)",
+    "Under: Contract Labour (R&A) Act, 1970 | Central | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (template_library_v3) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "Form A | Central | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    8,
+    9
+   ],
+   "data_start_row": 10,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: template_library_v3: Central/CLRA/EoC_Form_A_Register_of_Persons_Employed.xlsx"
+   ]
+  },
+  {
+   "id": "karma-ol-central-clra-b-eoc-form-b-overtime-register",
+   "act": "Contract Labour (Regulation and Abolition) Act, 1970",
+   "act_code": "clra",
+   "state": "Central",
+   "form_code": "Form B",
+   "title": "EoC Form B Overtime Register",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "monthly",
+   "language": "en",
+   "establishment_types": [
+    "contractor_site"
+   ],
+   "inspections": [
+    "labour"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/CLRA/Central_CLRA.xlsx",
+    "sha256": "d8a2aacf4087f3f91ba161abd03dc7b7f63e699586338faec0c42697f75c8963",
+    "type": "xlsx",
+    "sheet": "B EoC Form B Overtime Register",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "SN",
+     "group": "",
+     "number": "(1)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "A8",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name of Worker",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.name",
+     "confidence": 0.9,
+     "cell": "B8",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Father's Name",
+     "group": "",
+     "number": "(3)",
+     "binding": "emp.father_or_spouse",
+     "confidence": 0.9,
+     "cell": "C8",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Designation",
+     "group": "",
+     "number": "(4)",
+     "binding": "emp.designation",
+     "confidence": 0.9,
+     "cell": "D8",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "Date",
+     "group": "",
+     "number": "(5)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "E8",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Normal Working Hours",
+     "group": "",
+     "number": "(6)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "F8",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Actual Hours Worked",
+     "group": "",
+     "number": "(7)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "G8",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "OT Hours",
+     "group": "",
+     "number": "(8)",
+     "binding": "month.ot_hours",
+     "confidence": 0.9,
+     "cell": "H8",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "Spread Over (hrs)",
+     "group": "",
+     "number": "(9)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "I8",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "Ordinary Rate",
+     "group": "",
+     "number": "(10)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "J8",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "OT Rate (2x)",
+     "group": "",
+     "number": "(11)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "K8",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "OT Wages Earned",
+     "group": "",
+     "number": "(12)",
+     "binding": "earn.ot_wages",
+     "confidence": 0.6,
+     "cell": "L8",
+     "col": 12
+    },
+    {
+     "key": "c13",
+     "label": "Remarks",
+     "group": "",
+     "number": "(13)",
+     "binding": "month.remarks",
+     "confidence": 0.6,
+     "cell": "M8",
+     "col": 13
+    }
+   ],
+   "header_fields": [],
+   "title_lines": [
+    "FORM B",
+    "EoC Form B Overtime Register",
+    "Karma format (template_library_v3)",
+    "Under: Contract Labour (R&A) Act, 1970 | Central | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (template_library_v3) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "Form B | Central | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    8,
+    9
+   ],
+   "data_start_row": 10,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: template_library_v3: Central/CLRA/EoC_Form_B_Overtime_Register.xlsx"
+   ]
+  },
+  {
+   "id": "karma-ol-central-clra-b-eoc-form-b-wage-register",
+   "act": "Contract Labour (Regulation and Abolition) Act, 1970",
+   "act_code": "clra",
+   "state": "Central",
+   "form_code": "Form B",
+   "title": "EoC Form B Wage Register",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "monthly",
+   "language": "en",
+   "establishment_types": [
+    "contractor_site"
+   ],
+   "inspections": [
+    "labour"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/CLRA/Central_CLRA.xlsx",
+    "sha256": "d8a2aacf4087f3f91ba161abd03dc7b7f63e699586338faec0c42697f75c8963",
+    "type": "xlsx",
+    "sheet": "B EoC Form B Wage Register",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "SN",
+     "group": "",
+     "number": "(1)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "A8",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name of Worker",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.name",
+     "confidence": 0.9,
+     "cell": "B8",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Father's Name",
+     "group": "",
+     "number": "(3)",
+     "binding": "emp.father_or_spouse",
+     "confidence": 0.9,
+     "cell": "C8",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Designation",
+     "group": "",
+     "number": "(4)",
+     "binding": "emp.designation",
+     "confidence": 0.9,
+     "cell": "D8",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "No of Days Worked",
+     "group": "",
+     "number": "(5)",
+     "binding": "month.days_worked",
+     "confidence": 0.9,
+     "cell": "E8",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Units of Work (Piece Rate)",
+     "group": "",
+     "number": "(6)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "F8",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Basic Wages",
+     "group": "",
+     "number": "(7)",
+     "binding": "earn.basic",
+     "confidence": 0.9,
+     "cell": "G8",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "DA",
+     "group": "",
+     "number": "(8)",
+     "binding": "earn.da",
+     "confidence": 0.9,
+     "cell": "H8",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "OT Hours",
+     "group": "",
+     "number": "(9)",
+     "binding": "month.ot_hours",
+     "confidence": 0.9,
+     "cell": "I8",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "OT Rate",
+     "group": "",
+     "number": "(10)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "J8",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "OT Wages",
+     "group": "",
+     "number": "(11)",
+     "binding": "earn.ot_wages",
+     "confidence": 0.9,
+     "cell": "K8",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "Other Allowances",
+     "group": "",
+     "number": "(12)",
+     "binding": "earn.other_allowance",
+     "confidence": 0.9,
+     "cell": "L8",
+     "col": 12
+    },
+    {
+     "key": "c13",
+     "label": "Gross Wages",
+     "group": "",
+     "number": "(13)",
+     "binding": "month.gross",
+     "confidence": 0.9,
+     "cell": "M8",
+     "col": 13
+    },
+    {
+     "key": "c14",
+     "label": "PF Deduction",
+     "group": "",
+     "number": "(14)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "N8",
+     "col": 14
+    },
+    {
+     "key": "c15",
+     "label": "ESI Deduction",
+     "group": "",
+     "number": "(15)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "O8",
+     "col": 15
+    },
+    {
+     "key": "c16",
+     "label": "Fines",
+     "group": "",
+     "number": "(16)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "P8",
+     "col": 16
+    },
+    {
+     "key": "c17",
+     "label": "Deduction for Damage/Loss",
+     "group": "",
+     "number": "(17)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "Q8",
+     "col": 17
+    },
+    {
+     "key": "c18",
+     "label": "Advance Recovery",
+     "group": "",
+     "number": "(18)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "R8",
+     "col": 18
+    },
+    {
+     "key": "c19",
+     "label": "Other Deductions",
+     "group": "",
+     "number": "(19)",
+     "binding": "deduct.other",
+     "confidence": 0.9,
+     "cell": "S8",
+     "col": 19
+    },
+    {
+     "key": "c20",
+     "label": "Total Deductions",
+     "group": "",
+     "number": "(20)",
+     "binding": "month.total_deductions",
+     "confidence": 0.9,
+     "cell": "T8",
+     "col": 20
+    },
+    {
+     "key": "c21",
+     "label": "Net Wages Payable",
+     "group": "",
+     "number": "(21)",
+     "binding": "month.net_paid",
+     "confidence": 0.9,
+     "cell": "U8",
+     "col": 21
+    },
+    {
+     "key": "c22",
+     "label": "Signature/Thumb",
+     "group": "",
+     "number": "(22)",
+     "binding": "sign.employee",
+     "confidence": 0.9,
+     "cell": "V8",
+     "col": 22
+    },
+    {
+     "key": "c23",
+     "label": "Date of Payment",
+     "group": "",
+     "number": "(23)",
+     "binding": "month.payment_date",
+     "confidence": 0.9,
+     "cell": "W8",
+     "col": 23
+    },
+    {
+     "key": "c24",
+     "label": "Remarks",
+     "group": "",
+     "number": "(24)",
+     "binding": "month.remarks",
+     "confidence": 0.9,
+     "cell": "X8",
+     "col": 24
+    }
+   ],
+   "header_fields": [],
+   "title_lines": [
+    "FORM B",
+    "EoC Form B Wage Register",
+    "Karma format (template_library_v3)",
+    "Under: Contract Labour (R&A) Act, 1970 | Central | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (template_library_v3) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "Form B | Central | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    8,
+    9
+   ],
+   "data_start_row": 10,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: template_library_v3: Central/CLRA/EoC_Form_B_Wage_Register.xlsx"
+   ]
+  },
+  {
+   "id": "karma-ol-central-clra-o-form-o-leave-book",
+   "act": "Contract Labour (Regulation and Abolition) Act, 1970",
+   "act_code": "clra",
+   "state": "Central",
+   "form_code": "Form O",
+   "title": "Form O Leave Book",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "annual",
+   "language": "en",
+   "establishment_types": [
+    "contractor_site"
+   ],
+   "inspections": [
+    "labour"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/CLRA/Central_CLRA.xlsx",
+    "sha256": "d8a2aacf4087f3f91ba161abd03dc7b7f63e699586338faec0c42697f75c8963",
+    "type": "xlsx",
+    "sheet": "O Form O Leave Book",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "Worker Name",
+     "group": "",
+     "number": "(1)",
+     "binding": "emp.name",
+     "confidence": 0.9,
+     "cell": "A8",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Father's Name",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.father_or_spouse",
+     "confidence": 0.9,
+     "cell": "B8",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Designation",
+     "group": "",
+     "number": "(3)",
+     "binding": "emp.designation",
+     "confidence": 0.9,
+     "cell": "C8",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Leave Type (CL/EL/SL/ML)",
+     "group": "",
+     "number": "(4)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "D8",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "Leave Applied From",
+     "group": "",
+     "number": "(5)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "E8",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Leave Applied To",
+     "group": "",
+     "number": "(6)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "F8",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "No of Days",
+     "group": "",
+     "number": "(7)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "G8",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "Approved By",
+     "group": "",
+     "number": "(8)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "H8",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "Date of Approval",
+     "group": "",
+     "number": "(9)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "I8",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "Balance CL",
+     "group": "",
+     "number": "(10)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "J8",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "Balance EL",
+     "group": "",
+     "number": "(11)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "K8",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "Remarks",
+     "group": "",
+     "number": "(12)",
+     "binding": "month.remarks",
+     "confidence": 0.6,
+     "cell": "L8",
+     "col": 12
+    }
+   ],
+   "header_fields": [],
+   "title_lines": [
+    "FORM O",
+    "Form O Leave Book",
+    "Karma format (template_library_v3)",
+    "Under: Contract Labour (R&A) Act, 1970 | Central | Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods)"
+   ],
+   "footer_lines": [
+    "Ref: Karma format (template_library_v3) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+    "Form O | Central | Old law - up to 20-11-2025 (see sheet note) · Karma format - not yet verified vs official"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    8,
+    9
+   ],
+   "data_start_row": 10,
+   "status": "source_format",
+   "source_status": "Karma format - not yet verified vs official",
+   "preferred": true,
+   "notes": [
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods))",
+    "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
+    "INDEX source: template_library_v3: Central/CLRA/Form_O_Leave_Book.xlsx"
+   ]
+  },
+  {
+   "id": "karma-ol-central-clra-xii-register-of-contractors",
+   "act": "Contract Labour (Regulation and Abolition) Act, 1970",
+   "act_code": "clra",
+   "state": "Central",
+   "form_code": "Form XII",
+   "title": "Register of Contractors",
+   "regime": "pre_code",
+   "valid_from": "1971-02-10",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "once",
+   "language": "en",
+   "establishment_types": [
+    "contractor_site"
+   ],
+   "inspections": [
+    "labour"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/CLRA/Central_CLRA.xlsx",
+    "sha256": "d8a2aacf4087f3f91ba161abd03dc7b7f63e699586338faec0c42697f75c8963",
+    "type": "xlsx",
+    "sheet": "XII Register of Contractors",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "Sl. No.",
+     "group": "",
+     "number": "(1)",
+     "binding": "calc.serial",
+     "confidence": 0.9,
+     "cell": "A9",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name and address of contractor",
+     "group": "",
+     "number": "(2)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "B9",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Nature of work on contract",
+     "group": "",
+     "number": "(3)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "C9",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Location of contract work",
+     "group": "",
+     "number": "(4)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "D9",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "From",
+     "group": "Period of contract",
+     "number": "(5)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "E10",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "To",
+     "group": "Period of contract",
+     "number": "(6)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "F10",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Maximum No. of workmen employed by contractor",
+     "group": "",
+     "number": "(7)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "G9",
+     "col": 7
+    }
+   ],
+   "header_fields": [
+    {
+     "label": "Name and address of the Principal employer",
+     "binding": "loc.principal_employer",
+     "cell": "A6"
+    },
+    {
+     "label": "Name and address of the establishment",
+     "binding": "loc.name",
+     "cell": "A7"
+    }
+   ],
+   "title_lines": [
+    "FORM XII",
+    "Register of Contractors",
+    "Contract Labour (R&A) Central Rules, 1971 - G.S.R. 191 dt 10-02-1971 (consolidated text, labour.gov.in) [superseded for Central sphere 08-05-2026 by OSH&WC (Central) Rules 2026 - verify supersession clause]",
+    "Under: Contract Labour (R&A) Act, 1970 | Central | Applicable: 1971-02-10 to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods)"
+   ],
+   "footer_lines": [
+    "Form XII | Central | Old law - up to 20-11-2025 (see sheet note) · Official source verified"
+   ],
+   "orientation": "portrait",
+   "header_rows": [
+    9,
+    10,
+    11
+   ],
+   "data_start_row": 12,
+   "status": "source_format",
+   "source_status": "Official source verified",
+   "preferred": true,
+   "notes": [
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: 1971-02-10 to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods))",
+    "INDEX structure quality: columns transcribed from the official text (checked by reading the extracted Gazette text); verify against PDF page before legal reliance",
+    "INDEX source: https://www.labour.gov.in/static/uploads/2025/06/8753816f61f0c4e552591579c2b5daa2.pdf | sources/IN_legacy_CLRA_Central_Rules_1971_labour.gov.in.pdf pp.44",
+    "INDEX deduped Karma files: Central/CLRA/Form_XII_VIII_Register_of_Contractors.xlsx"
+   ]
+  },
+  {
+   "id": "karma-ol-central-clra-xiii-register-of-workmen-employed-by-contract",
+   "act": "Contract Labour (Regulation and Abolition) Act, 1970",
+   "act_code": "clra",
+   "state": "Central",
+   "form_code": "Form XIII",
+   "title": "Register of Workmen Employed by Contractor",
+   "regime": "pre_code",
+   "valid_from": "1971-02-10",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "once",
+   "language": "en",
+   "establishment_types": [
+    "contractor_site"
+   ],
+   "inspections": [
+    "labour"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/CLRA/Central_CLRA.xlsx",
+    "sha256": "d8a2aacf4087f3f91ba161abd03dc7b7f63e699586338faec0c42697f75c8963",
+    "type": "xlsx",
+    "sheet": "XIII Register of Workmen Employ",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "Sl. No.",
+     "group": "",
+     "number": "(1)",
+     "binding": "calc.serial",
+     "confidence": 0.9,
+     "cell": "A11",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name and surname of workman",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.name",
+     "confidence": 0.9,
+     "cell": "B11",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Age and Sex",
+     "group": "",
+     "number": "(3)",
+     "binding": "calc.age_sex",
+     "confidence": 0.9,
+     "cell": "C11",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Father's/Husband's name",
+     "group": "",
+     "number": "(4)",
+     "binding": "emp.father_or_spouse",
+     "confidence": 0.9,
+     "cell": "D11",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "Nature of employment/Designation",
+     "group": "",
+     "number": "(5)",
+     "binding": "emp.designation",
+     "confidence": 0.9,
+     "cell": "E11",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Permanent Home address of workman (Village and Tehsil/Taluk and Distt.)",
+     "group": "",
+     "number": "(6)",
+     "binding": "emp.permanent_address",
+     "confidence": 0.9,
+     "cell": "F11",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Local address",
+     "group": "",
+     "number": "(7)",
+     "binding": "emp.address",
+     "confidence": 0.9,
+     "cell": "G11",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "Date of commencement of employment",
+     "group": "",
+     "number": "(8)",
+     "binding": "emp.doj",
+     "confidence": 0.9,
+     "cell": "H11",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "Signature or thumb impression of workman",
+     "group": "",
+     "number": "(9)",
+     "binding": "sign.employee",
+     "confidence": 0.9,
+     "cell": "I11",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "Date of termination of employment",
+     "group": "",
+     "number": "(10)",
+     "binding": "emp.dol",
+     "confidence": 0.9,
+     "cell": "J11",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "Reasons for termination",
+     "group": "",
+     "number": "(11)",
+     "binding": "emp.termination_reason",
+     "confidence": 0.9,
+     "cell": "K11",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "Remarks",
+     "group": "",
+     "number": "(12)",
+     "binding": "month.remarks",
+     "confidence": 0.6,
+     "cell": "L11",
+     "col": 12
+    }
+   ],
+   "header_fields": [
+    {
+     "label": "Name and address of contractor",
+     "binding": "loc.contractor",
+     "cell": "A6"
+    },
+    {
+     "label": "Name and address of establishment in/under which contract is carried on",
+     "binding": "loc.name",
+     "cell": "A7"
+    },
+    {
+     "label": "Nature and location of work",
+     "binding": "loc.nature_of_work",
+     "cell": "A8"
+    },
+    {
+     "label": "Name and address of principal employer",
+     "binding": "loc.principal_employer",
+     "cell": "A9"
+    }
+   ],
+   "title_lines": [
+    "FORM XIII",
+    "Register of Workmen Employed by Contractor",
+    "Contract Labour (R&A) Central Rules, 1971 - G.S.R. 191 dt 10-02-1971 (consolidated text, labour.gov.in) [superseded for Central sphere 08-05-2026 by OSH&WC (Central) Rules 2026 - verify supersession clause]",
+    "Under: Contract Labour (R&A) Act, 1970 | Central | Applicable: 1971-02-10 to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods)"
+   ],
+   "footer_lines": [
+    "Form XIII | Central | Old law - up to 20-11-2025 (see sheet note) · Official source verified"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    11,
+    12
+   ],
+   "data_start_row": 13,
+   "status": "source_format",
+   "source_status": "Official source verified",
+   "preferred": true,
+   "notes": [
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: 1971-02-10 to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods))",
+    "INDEX structure quality: columns transcribed from the official text (checked by reading the extracted Gazette text); verify against PDF page before legal reliance",
+    "INDEX source: https://www.labour.gov.in/static/uploads/2025/06/8753816f61f0c4e552591579c2b5daa2.pdf | sources/IN_legacy_CLRA_Central_Rules_1971_labour.gov.in.pdf pp.45"
+   ]
+  },
+  {
+   "id": "karma-ol-central-clra-xvi-muster-roll",
+   "act": "Contract Labour (Regulation and Abolition) Act, 1970",
+   "act_code": "clra",
+   "state": "Central",
+   "form_code": "Form XVI",
+   "title": "Muster Roll",
+   "rule_ref": "[See rule 78 (1)",
+   "regime": "pre_code",
+   "valid_from": "1971-02-10",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "monthly",
+   "language": "en",
+   "establishment_types": [
+    "contractor_site"
+   ],
+   "inspections": [
+    "labour"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/CLRA/Central_CLRA.xlsx",
+    "sha256": "d8a2aacf4087f3f91ba161abd03dc7b7f63e699586338faec0c42697f75c8963",
+    "type": "xlsx",
+    "sheet": "XVI Muster Roll",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "Sl. No.",
+     "group": "",
+     "number": "(1)",
+     "binding": "calc.serial",
+     "confidence": 0.9,
+     "cell": "A12",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name of workman",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.name",
+     "confidence": 0.9,
+     "cell": "B12",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Father's/husband's name",
+     "group": "",
+     "number": "(3)",
+     "binding": "emp.father_or_spouse",
+     "confidence": 0.9,
+     "cell": "C12",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Sex",
+     "group": "",
+     "number": "(4)",
+     "binding": "emp.gender",
+     "confidence": 0.9,
+     "cell": "D12",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "1",
+     "group": "Dates",
+     "number": "(5)",
+     "binding": "att.day:1",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "E13",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "2",
+     "group": "Dates",
+     "number": "(6)",
+     "binding": "att.day:2",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "F13",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "3",
+     "group": "Dates",
+     "number": "(7)",
+     "binding": "att.day:3",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "G13",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "4",
+     "group": "Dates",
+     "number": "(8)",
+     "binding": "att.day:4",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "H13",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "5",
+     "group": "Dates",
+     "number": "(9)",
+     "binding": "att.day:5",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "I13",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "6",
+     "group": "Dates",
+     "number": "(10)",
+     "binding": "att.day:6",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "J13",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "7",
+     "group": "Dates",
+     "number": "(11)",
+     "binding": "att.day:7",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "K13",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "8",
+     "group": "Dates",
+     "number": "(12)",
+     "binding": "att.day:8",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "L13",
+     "col": 12
+    },
+    {
+     "key": "c13",
+     "label": "9",
+     "group": "Dates",
+     "number": "(13)",
+     "binding": "att.day:9",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "M13",
+     "col": 13
+    },
+    {
+     "key": "c14",
+     "label": "10",
+     "group": "Dates",
+     "number": "(14)",
+     "binding": "att.day:10",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "N13",
+     "col": 14
+    },
+    {
+     "key": "c15",
+     "label": "11",
+     "group": "Dates",
+     "number": "(15)",
+     "binding": "att.day:11",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "O13",
+     "col": 15
+    },
+    {
+     "key": "c16",
+     "label": "12",
+     "group": "Dates",
+     "number": "(16)",
+     "binding": "att.day:12",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "P13",
+     "col": 16
+    },
+    {
+     "key": "c17",
+     "label": "13",
+     "group": "Dates",
+     "number": "(17)",
+     "binding": "att.day:13",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "Q13",
+     "col": 17
+    },
+    {
+     "key": "c18",
+     "label": "14",
+     "group": "Dates",
+     "number": "(18)",
+     "binding": "att.day:14",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "R13",
+     "col": 18
+    },
+    {
+     "key": "c19",
+     "label": "15",
+     "group": "Dates",
+     "number": "(19)",
+     "binding": "att.day:15",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "S13",
+     "col": 19
+    },
+    {
+     "key": "c20",
+     "label": "16",
+     "group": "Dates",
+     "number": "(20)",
+     "binding": "att.day:16",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "T13",
+     "col": 20
+    },
+    {
+     "key": "c21",
+     "label": "17",
+     "group": "Dates",
+     "number": "(21)",
+     "binding": "att.day:17",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "U13",
+     "col": 21
+    },
+    {
+     "key": "c22",
+     "label": "18",
+     "group": "Dates",
+     "number": "(22)",
+     "binding": "att.day:18",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "V13",
+     "col": 22
+    },
+    {
+     "key": "c23",
+     "label": "19",
+     "group": "Dates",
+     "number": "(23)",
+     "binding": "att.day:19",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "W13",
+     "col": 23
+    },
+    {
+     "key": "c24",
+     "label": "20",
+     "group": "Dates",
+     "number": "(24)",
+     "binding": "att.day:20",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "X13",
+     "col": 24
+    },
+    {
+     "key": "c25",
+     "label": "21",
+     "group": "Dates",
+     "number": "(25)",
+     "binding": "att.day:21",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "Y13",
+     "col": 25
+    },
+    {
+     "key": "c26",
+     "label": "22",
+     "group": "Dates",
+     "number": "(26)",
+     "binding": "att.day:22",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "Z13",
+     "col": 26
+    },
+    {
+     "key": "c27",
+     "label": "23",
+     "group": "Dates",
+     "number": "(27)",
+     "binding": "att.day:23",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AA13",
+     "col": 27
+    },
+    {
+     "key": "c28",
+     "label": "24",
+     "group": "Dates",
+     "number": "(28)",
+     "binding": "att.day:24",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AB13",
+     "col": 28
+    },
+    {
+     "key": "c29",
+     "label": "25",
+     "group": "Dates",
+     "number": "(29)",
+     "binding": "att.day:25",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AC13",
+     "col": 29
+    },
+    {
+     "key": "c30",
+     "label": "26",
+     "group": "Dates",
+     "number": "(30)",
+     "binding": "att.day:26",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AD13",
+     "col": 30
+    },
+    {
+     "key": "c31",
+     "label": "27",
+     "group": "Dates",
+     "number": "(31)",
+     "binding": "att.day:27",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AE13",
+     "col": 31
+    },
+    {
+     "key": "c32",
+     "label": "28",
+     "group": "Dates",
+     "number": "(32)",
+     "binding": "att.day:28",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AF13",
+     "col": 32
+    },
+    {
+     "key": "c33",
+     "label": "29",
+     "group": "Dates",
+     "number": "(33)",
+     "binding": "att.day:29",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AG13",
+     "col": 33
+    },
+    {
+     "key": "c34",
+     "label": "30",
+     "group": "Dates",
+     "number": "(34)",
+     "binding": "att.day:30",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AH13",
+     "col": 34
+    },
+    {
+     "key": "c35",
+     "label": "31",
+     "group": "Dates",
+     "number": "(35)",
+     "binding": "att.day:31",
+     "confidence": 0.9,
+     "repeat": "days",
+     "cell": "AI13",
+     "col": 35
+    },
+    {
+     "key": "c36",
+     "label": "Remarks",
+     "group": "",
+     "number": "(36)",
+     "binding": "month.remarks",
+     "confidence": 0.9,
+     "cell": "AJ12",
+     "col": 36
+    }
+   ],
+   "header_fields": [
+    {
+     "label": "Name and address of contractor",
+     "binding": "loc.contractor",
+     "cell": "A6"
+    },
+    {
+     "label": "Name and address of establishment in/under which contract is carried on",
+     "binding": "loc.name",
+     "cell": "A7"
+    },
+    {
+     "label": "Nature and location of work",
+     "binding": "loc.nature_of_work",
+     "cell": "A8"
+    },
+    {
+     "label": "Name and address of principal employer",
+     "binding": "loc.principal_employer",
+     "cell": "A9"
+    },
+    {
+     "label": "For the month of",
+     "binding": "calc.period",
+     "cell": "A10"
+    }
+   ],
+   "title_lines": [
+    "FORM XVI [See rule 78 (1)",
+    "Muster Roll",
+    "Contract Labour (R&A) Central Rules, 1971 - G.S.R. 191 dt 10-02-1971 (consolidated text, labour.gov.in) [superseded for Central sphere 08-05-2026 by OSH&WC (Central) Rules 2026 - verify supersession clause]",
+    "Under: Contract Labour (R&A) Act, 1970 | Central | Applicable: 1971-02-10 to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods)"
+   ],
+   "footer_lines": [
+    "Form XVI | Central | Old law - up to 20-11-2025 (see sheet note) · Official source verified"
+   ],
+   "orientation": "landscape",
+   "header_rows": [
+    12,
+    13,
+    14
+   ],
+   "data_start_row": 15,
+   "status": "source_format",
+   "source_status": "Official source verified",
+   "preferred": true,
+   "notes": [
+    "print-title heading rows 12-14 used (generic detector suggested [12, 13])",
+    "most column headings on this pack sheet are not legible text (OCR or placeholder headings such as 'Column1'); check the format against the official PDF before use",
+    "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: 1971-02-10 to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods))",
+    "INDEX structure quality: columns transcribed from the official text (checked by reading the extracted Gazette text); verify against PDF page before legal reliance",
+    "INDEX source: https://www.labour.gov.in/static/uploads/2025/06/8753816f61f0c4e552591579c2b5daa2.pdf | sources/IN_legacy_CLRA_Central_Rules_1971_labour.gov.in.pdf pp.47",
+    "INDEX deduped Karma files: Central/CLRA/EoC_Form_D_Muster_Roll.xlsx"
+   ]
+  },
+  {
+   "id": "karma-ol-central-clra-xvii-register-of-wages",
+   "act": "Contract Labour (Regulation and Abolition) Act, 1970",
+   "act_code": "clra",
+   "state": "Central",
+   "form_code": "Form XVII",
+   "title": "Register of wages",
+   "rule_ref": "[See Rule 78(1)",
+   "regime": "pre_code",
+   "valid_from": "1971-02-10",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "monthly",
+   "language": "en",
+   "establishment_types": [
+    "contractor_site"
+   ],
+   "inspections": [
+    "labour"
+   ],
+   "source": {
+    "path": "karma_registers_v1/01_Old_Laws_upto_20-11-2025/Central/CLRA/Central_CLRA.xlsx",
+    "sha256": "d8a2aacf4087f3f91ba161abd03dc7b7f63e699586338faec0c42697f75c8963",
+    "type": "xlsx",
+    "sheet": "XVII Register of wages",
+    "origin": "karma_pack_v1"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "Sl. No.",
+     "group": "",
+     "number": "(1)",
+     "binding": "calc.serial",
+     "confidence": 0.9,
+     "cell": "A12",
+     "col": 1
+    },
+    {
+     "key": "c02",
+     "label": "Name of Workman",
+     "group": "",
+     "number": "(2)",
+     "binding": "emp.name",
+     "confidence": 0.9,
+     "cell": "B12",
+     "col": 2
+    },
+    {
+     "key": "c03",
+     "label": "Serial No. in the register of workman",
+     "group": "",
+     "number": "(3)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "C12",
+     "col": 3
+    },
+    {
+     "key": "c04",
+     "label": "Designation/nature of work done",
+     "group": "",
+     "number": "(4)",
+     "binding": "emp.designation",
+     "confidence": 0.6,
+     "cell": "D12",
+     "col": 4
+    },
+    {
+     "key": "c05",
+     "label": "No. of days worked",
+     "group": "",
+     "number": "(5)",
+     "binding": "month.days_worked",
+     "confidence": 0.9,
+     "cell": "E12",
+     "col": 5
+    },
+    {
+     "key": "c06",
+     "label": "Units of work done",
+     "group": "",
+     "number": "(6)",
+     "binding": "month.units_worked",
+     "confidence": 0.9,
+     "cell": "F12",
+     "col": 6
+    },
+    {
+     "key": "c07",
+     "label": "Daily rate of wages/piece rate",
+     "group": "",
+     "number": "(7)",
+     "binding": "month.rate_of_wages",
+     "confidence": 0.6,
+     "cell": "G12",
+     "col": 7
+    },
+    {
+     "key": "c08",
+     "label": "Basic wages",
+     "group": "Amount of wages earned",
+     "number": "(8)",
+     "binding": "earn.basic",
+     "confidence": 0.9,
+     "cell": "H13",
+     "col": 8
+    },
+    {
+     "key": "c09",
+     "label": "Dearness Allowances",
+     "group": "Amount of wages earned",
+     "number": "(9)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "I13",
+     "col": 9
+    },
+    {
+     "key": "c10",
+     "label": "Overtime",
+     "group": "Amount of wages earned",
+     "number": "(10)",
+     "binding": "earn.ot_wages",
+     "confidence": 0.9,
+     "cell": "J13",
+     "col": 10
+    },
+    {
+     "key": "c11",
+     "label": "Other cash payments (Nature of payment to be indicated)",
+     "group": "Amount of wages earned",
+     "number": "(11)",
+     "binding": "",
+     "confidence": 0.0,
+     "cell": "K13",
+     "col": 11
+    },
+    {
+     "key": "c12",
+     "label": "Total",
+     "group": "Amount of wages earned",
+     "number": "(12)",
+     "binding": "month.gross",
+     "confidence": 0.9,
+     "cell": "L13",
+     "col": 12
+    },
+    {
+     

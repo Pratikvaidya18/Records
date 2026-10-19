@@ -1,0 +1,1728 @@
+{
+ "pack": "Records — Abstracts & Notices pack v1.0 (2026-10-18), Karma Management Global Consulting Solutions; free add-on with the one-year Records subscription",
+ "origin": "owner_supplied",
+ "provenance_status": "owner_supplied_unverified",
+ "source_archive_folder": "6e5b98d1-Karma_Abstracts_Notices_Pack_v1.0/Abstracts_Notices",
+ "source_sha256sums_sha256": "8bcf3979502c10d95edaadbee63c7dcf4fa45d469d9176335b83274e480a5557",
+ "copied": "MailMerge_Templates/, Blank_Pack/, CATALOG.csv, INDEX.xlsx, NOTICE_CROSSWALK.csv and README_User_Guide.md unchanged (verified against the pack's SHA256SUMS.txt). Not copied: Sample_Output/ (fictitious demonstration set), QA_REPORT.csv / QA/, tools/ (never executed; its applicability and merge logic is reimplemented in backend/notices), MASTER_TEMPLATE.xlsx (its Holiday_Calendar_2026 sheet is encoded in holiday_calendar_2026.json by tools/notices_pack/convert_pack.py), README_User_Guide.pdf, SHA256SUMS.txt and the ZIP.",
+ "file_count": 286,
+ "total_bytes": 19594121,
+ "files": [
+  {
+   "path": "Blank_Pack/Continuing_Acts/Central/POSH_Act_2013/English/CA-CEN-POSH-01_s19b_Notice_Penal_Consequences_and_IC_EN_A3_poster.pdf",
+   "sha256": "1964c4a13447eb90fa02ef0660e9fed64e86ce34ccb3ece0e886b683f2e307bc",
+   "size": 76070,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Continuing_Acts/Central/POSH_Act_2013/English/CA-CEN-POSH-01_s19b_Notice_Penal_Consequences_and_IC_EN_A4.docx",
+   "sha256": "fcb4c31632e3184f153db10c062ad6d14288c34d8a4a851cd480a54f09d61a83",
+   "size": 54133,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Continuing_Acts/Central/POSH_Act_2013/English/CA-CEN-POSH-01_s19b_Notice_Penal_Consequences_and_IC_EN_A4.pdf",
+   "sha256": "972cb9dee7383459697ec0460eb536db55916d123548ce32a8d7c642388c7ac4",
+   "size": 76047,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Continuing_Acts/Central/POSH_Act_2013/Hindi/CA-CEN-POSH-01_s19b_Notice_Penal_Consequences_and_IC_HI_A3_poster.pdf",
+   "sha256": "8f5ea89cb7f8fbf844765d74b30fa174d1b2db40e8be9ec77a1d7a2ad92e69db",
+   "size": 100464,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Continuing_Acts/Central/POSH_Act_2013/Hindi/CA-CEN-POSH-01_s19b_Notice_Penal_Consequences_and_IC_HI_A4.docx",
+   "sha256": "d6a8de7d4267953358b2193fcdae984585b016a64b53ac9ad907c4b8016426a4",
+   "size": 54522,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Continuing_Acts/Central/POSH_Act_2013/Hindi/CA-CEN-POSH-01_s19b_Notice_Penal_Consequences_and_IC_HI_A4.pdf",
+   "sha256": "9fce68b96764efc7fa85c25925f0a0fb09b92c102d1f2e52a8827113c2236fe5",
+   "size": 100418,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Continuing_Acts/Maharashtra/MH_Shops_Establishments_Act_2017/English/ST-MH-SE-01_Form_M_Notice_Hours_Rest_Weekly_Holiday_EN_A4.docx",
+   "sha256": "278f42c189f1e78485e2ddef1ecff31a8cdbd30ee5fb8ea1a1b92abb5b367c66",
+   "size": 53657,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Continuing_Acts/Maharashtra/MH_Shops_Establishments_Act_2017/English/ST-MH-SE-01_Form_M_Notice_Hours_Rest_Weekly_Holiday_EN_A4.pdf",
+   "sha256": "6d06cd0d150591e851862c0612a5c1e1239253d630050345cc00568389ec02cd",
+   "size": 74247,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Continuing_Acts/Maharashtra/MH_Shops_Establishments_Act_2017/English/ST-MH-SE-02_Form_N_Notice_Shift_Schedule_Weekly_Holiday_EN_A4.docx",
+   "sha256": "518624f1bed98c370398c2526c9d5283f9e9c2daa938baa9e2ea1a3927fbd114",
+   "size": 53691,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Continuing_Acts/Maharashtra/MH_Shops_Establishments_Act_2017/English/ST-MH-SE-02_Form_N_Notice_Shift_Schedule_Weekly_Holiday_EN_A4.pdf",
+   "sha256": "61051f96e5405c5b37698a88168488f57f4fba3e808cfd7ab784e5306701ca03",
+   "size": 78540,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Continuing_Acts/Maharashtra/MH_Shops_Establishments_Act_2017/Marathi/ST-MH-SE-01_Form_M_Notice_Hours_Rest_Weekly_Holiday_MR_A4.docx",
+   "sha256": "f8aa711b116489c1353b06bf854f8afb0aa02af198aa3947bebea15260b1aa91",
+   "size": 53972,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Continuing_Acts/Maharashtra/MH_Shops_Establishments_Act_2017/Marathi/ST-MH-SE-01_Form_M_Notice_Hours_Rest_Weekly_Holiday_MR_A4.pdf",
+   "sha256": "c8f346cc9a60be8d918726be88c4968f0867a0d7d1eaa90c7a8842d354b44544",
+   "size": 90969,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Continuing_Acts/Maharashtra/MH_Shops_Establishments_Act_2017/Marathi/ST-MH-SE-02_Form_N_Notice_Shift_Schedule_Weekly_Holiday_MR_A4.docx",
+   "sha256": "34efebb957d47f05520cedc7323c7b31e152824b4018214c5bde5b3634f4e7ca",
+   "size": 54033,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Continuing_Acts/Maharashtra/MH_Shops_Establishments_Act_2017/Marathi/ST-MH-SE-02_Form_N_Notice_Shift_Schedule_Weekly_Holiday_MR_A4.pdf",
+   "sha256": "0f13ed8ac7c903034ff0c43ae004a286754edc6552004135850d337bb1bd56bf",
+   "size": 95332,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Continuing_Acts/Tamil_Nadu/TN_Shops_Establishments_Act_1947/English/ST-TN-SE-01_r16-4_Form_S_Notice_Periods_of_Work_Weekly_Holiday_EN_A4.docx",
+   "sha256": "33f1d999f97db2a7ce0f53b07bd758fdea9223ef2046832f2c9ed30696699877",
+   "size": 53469,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Continuing_Acts/Tamil_Nadu/TN_Shops_Establishments_Act_1947/English/ST-TN-SE-01_r16-4_Form_S_Notice_Periods_of_Work_Weekly_Holiday_EN_A4.pdf",
+   "sha256": "c764ab8f0643d3ad9358a390a88bd9b432916e97b98897e4dfbdcd1ddb21439c",
+   "size": 70272,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Continuing_Acts/Tamil_Nadu/TN_Shops_Establishments_Act_1947/Tamil/ST-TN-SE-01_r16-4_Form_S_Notice_Periods_of_Work_Weekly_Holiday_TA_A4.docx",
+   "sha256": "2f88a8f61cf230ef50bf18f1f8898682d9fd965df40a90bf5a6e7540de45335d",
+   "size": 53683,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Continuing_Acts/Tamil_Nadu/TN_Shops_Establishments_Act_1947/Tamil/ST-TN-SE-01_r16-4_Form_S_Notice_Periods_of_Work_Weekly_Holiday_TA_A4.pdf",
+   "sha256": "86e8aeb908ba0114e73bd16ea6359e637c7199d7367d7fb890709c42d2f48e0c",
+   "size": 87106,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Bengali/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_BN_A3_poster.pdf",
+   "sha256": "7a09cc6009e3a2c457da80af0d9a42165a70097845d68ba2c86fb971fe65bc50",
+   "size": 91597,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Bengali/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_BN_A4.docx",
+   "sha256": "2567f5ad911b8210329718efb53ea5dbde439e25917052f1baaa9d57d89e143e",
+   "size": 53890,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Bengali/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_BN_A4.pdf",
+   "sha256": "78fe3a9093ba58a48086c6e6a3c431eddecc01fb6e1ebc95d5e5f072b2595d01",
+   "size": 91858,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Gujarati/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_GU_A3_poster.pdf",
+   "sha256": "e32b79d8d14ac0725af5aa7e5ac69590e86a2ad0af43092264880c33f8566ddc",
+   "size": 89775,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Gujarati/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_GU_A4.docx",
+   "sha256": "8d17f1c1cf9f6e669afca2e74a3290579c75ceb88c2b7fc553dde7a093647abe",
+   "size": 53881,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Gujarati/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_GU_A4.pdf",
+   "sha256": "fe1ca5d173549fb31a2a4915be439391afa7940c3dc7fc6c94ee087ebce8915b",
+   "size": 90061,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Kannada/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_KN_A3_poster.pdf",
+   "sha256": "5ea656eb4a4f1f37473b6c3381a7b3485c4aa4a6327632a498072a128eabb60e",
+   "size": 94290,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Kannada/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_KN_A4.docx",
+   "sha256": "7368a752d19355120df4a58a20a5dd98eeb81c1a7a9c351d9e59ae7c4459770e",
+   "size": 53882,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Kannada/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_KN_A4.pdf",
+   "sha256": "28a877dd4fe447dda5eecb256e9a16286fb9bb71870eb1cfb877f8caa8d4395e",
+   "size": 94433,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Malayalam/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_ML_A3_poster.pdf",
+   "sha256": "67b183d921a1a122a7461c4c6416a65deb868e085f1fd7690071e3f80d5ec4c7",
+   "size": 93834,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Malayalam/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_ML_A4.docx",
+   "sha256": "03e6f0058648a8b5607f2e0085ec4101dab7b18acd9d459c0ca473156b581145",
+   "size": 53962,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Malayalam/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_ML_A4.pdf",
+   "sha256": "e97cf1b60887f7285fd7109f4e3a8f4e6e9720343f8147f12fde2ca672ebb46e",
+   "size": 93888,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Marathi/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_MR_A3_poster.pdf",
+   "sha256": "dc17cd761fba2ce621bb15024a4971c3040570875095cf7da34d6ce10ebd9f0e",
+   "size": 85982,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Marathi/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_MR_A4.docx",
+   "sha256": "a29941b68ee5225e8c7e98a349084e1b1bdb46c7bdc0dc0e66d800c9253390ef",
+   "size": 53936,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Marathi/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_MR_A4.pdf",
+   "sha256": "1f625dedded66b9d8010d4a3d4fb342c0d61975f60aff1536d4f334c3453e4df",
+   "size": 86247,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Odia/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_OR_A3_poster.pdf",
+   "sha256": "f12e7a2c38706408c43a41b94387ab9c7252a3f2359695b9162e8ca0a6ed5f30",
+   "size": 83746,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Odia/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_OR_A4.docx",
+   "sha256": "f40f4825eaed4a679c498dc20d57a9e0f5ef3bb62b307b7bfc13a99aa6cc209e",
+   "size": 53904,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Odia/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_OR_A4.pdf",
+   "sha256": "274d232db6347c8f03616d6b95ac7d9a6e4117e3539c7dd42b18893e8e63994d",
+   "size": 84094,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Punjabi/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_PA_A3_poster.pdf",
+   "sha256": "9305bb8d838dc779db8040425d646c3841854da16d2612524cd58f557dd0734d",
+   "size": 88767,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Punjabi/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_PA_A4.docx",
+   "sha256": "9e37edd6ad1ef4639d8f71d3eaa762da33b61d032d01f93c672faef5b2598c6e",
+   "size": 53894,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Punjabi/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_PA_A4.pdf",
+   "sha256": "cc5d11f88db261f86457132337e9d63a3d199a3e1f8a97bc767a9bd61638b898",
+   "size": 89072,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Tamil/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_TA_A3_poster.pdf",
+   "sha256": "f2d2112e244bde31c3d9f39589c78a5c382222b9fa406c2549cf09aa99057ca4",
+   "size": 92652,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Tamil/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_TA_A4.docx",
+   "sha256": "d931d154d730192fdef81dbc43be5bf5471345a48d1fef583efca1a901e0861e",
+   "size": 53885,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Tamil/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_TA_A4.pdf",
+   "sha256": "00b704a4f49cf346d55ca5acef80d1c47ab40dbbf08422ed73b5966cefe271be",
+   "size": 92661,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Telugu/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_TE_A3_poster.pdf",
+   "sha256": "c4e4628194ec73bf8c7ea2120d0152c2e62d238e218efea38171eb53a8b40457",
+   "size": 95800,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Telugu/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_TE_A4.docx",
+   "sha256": "d64c0ecc9d3f6462710b04f101475aa8f1e0869a9bf2fe68cb39f69b589e34b3",
+   "size": 53921,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Code_on_Wages_2019/Telugu/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_TE_A4.pdf",
+   "sha256": "f5264d7fada0b2eac3dfa6ca5751bea3b0de69c27194ddd14fbb61d0fc88203c",
+   "size": 95936,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Holidays_National_Festival/Bengali/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_BN_A4.docx",
+   "sha256": "d8797740225aeac394a4d91ce4c0a19226c958394ebdc9d4cced49f41f7555ca",
+   "size": 53618,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Holidays_National_Festival/Bengali/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_BN_A4.pdf",
+   "sha256": "0698afd18ba77e3b3fa520a9a68efe19711f31aec81362724c30be4206e11f61",
+   "size": 91003,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Holidays_National_Festival/English/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_EN_A4.docx",
+   "sha256": "c83c30ffcb0c2dd86dc7b3872fd1f65873ed65d1977c24149a4d86137dc4749d",
+   "size": 53407,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Holidays_National_Festival/English/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_EN_A4.pdf",
+   "sha256": "f285118d9d9ee92070c374b57180b14fe4b7300f81fee7acebbdd7b1d5bbc02f",
+   "size": 79913,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Holidays_National_Festival/Gujarati/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_GU_A4.docx",
+   "sha256": "b354e4e1d82a6aab0a497c71d052aea56f4c58466e6342bbd0f207e0309f4fc3",
+   "size": 53617,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Holidays_National_Festival/Gujarati/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_GU_A4.pdf",
+   "sha256": "a25f813e821e9b895073b7a0f628715c5d8e929895b45971346c78da11413feb",
+   "size": 89712,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Holidays_National_Festival/Hindi/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_HI_A4.docx",
+   "sha256": "c49ee5610fc5f2255330deaedc3881b7f9c34d99367b23ea0999ad2c95b1b74e",
+   "size": 53641,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Holidays_National_Festival/Hindi/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_HI_A4.pdf",
+   "sha256": "ba6e18195931ca159beb93821de5985aa118f8178ffbb79ad83bea7e0f1a62ce",
+   "size": 87689,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Holidays_National_Festival/Kannada/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_KN_A4.docx",
+   "sha256": "1a6c5ed61820947e0d8550152b00195556211fbd797ad940490a1da22a14196d",
+   "size": 53639,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Holidays_National_Festival/Kannada/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_KN_A4.pdf",
+   "sha256": "833ab035c96b990da14a703a92dc542c86a35c3e064e1c4b1d98ecebd82acf02",
+   "size": 93163,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Holidays_National_Festival/Malayalam/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_ML_A4.docx",
+   "sha256": "0e83380710a4dec54aaf2732d94ff178a3ffd00bfc2f0493d34433160dd3d943",
+   "size": 53652,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Holidays_National_Festival/Malayalam/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_ML_A4.pdf",
+   "sha256": "43e030e972e1401666fb9e057ac03d49cb68b798517a0ace31806866b573b945",
+   "size": 92844,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Holidays_National_Festival/Marathi/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_MR_A4.docx",
+   "sha256": "2635f88cb018c45ff876e14e22454d3587c01dea6ecbbae987f9ceb4ef85673c",
+   "size": 53618,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Holidays_National_Festival/Marathi/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_MR_A4.pdf",
+   "sha256": "947a275de93d51709112c16325f32c65cc02f84e6e20fd602a054340f0f86b28",
+   "size": 87676,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Holidays_National_Festival/Odia/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_OR_A4.docx",
+   "sha256": "077d53358bc8bd38d1ebef9a47237fa14650335faef3bfdcc5d53be49a7c61f1",
+   "size": 53618,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Holidays_National_Festival/Odia/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_OR_A4.pdf",
+   "sha256": "268e56184001b73b0fcc6cf70e33bad66bc05c511cc86d77bcbabf8918e54eac",
+   "size": 84788,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Holidays_National_Festival/Punjabi/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_PA_A4.docx",
+   "sha256": "71685c096e75ae51d210e72a32faf250224d6b2d420fc254776902f3bab1dd70",
+   "size": 53620,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Holidays_National_Festival/Punjabi/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_PA_A4.pdf",
+   "sha256": "83aa8a86f65b9dc148e6c5ed6aaac870736f7652652c2a42580eccfca39ae6b5",
+   "size": 88943,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Holidays_National_Festival/Tamil/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_TA_A4.docx",
+   "sha256": "7b9f26b897440eaa72e7077b06b4d1c338900fa26605b8253ff4f4abc30674fb",
+   "size": 53655,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Holidays_National_Festival/Tamil/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_TA_A4.pdf",
+   "sha256": "712ba1916c46bd6049b023cec45a5c3b74c7681a3145baa3f2478214ea0fb8e0",
+   "size": 91221,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Holidays_National_Festival/Telugu/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_TE_A4.docx",
+   "sha256": "eb81707f69f35711922bae8ae9c66e39db6304927c66d4dbed3be6a76d064fef",
+   "size": 53627,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/All_India/Holidays_National_Festival/Telugu/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_TE_A4.pdf",
+   "sha256": "e405dd9ccb9d99bb1dc31441604dcbceb64fbd521ef5489ad68b40d8aa9ca179",
+   "size": 91400,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Andhra_Pradesh/Code_on_Social_Security_2020/English/LC-AP-SS-01_Form_XII_Abstract_Maternity_Benefit_EN_A3_poster.pdf",
+   "sha256": "aa31cd2e820a17c569dc6f8ed569acb1f455442757bd3a6253312664a50a96dd",
+   "size": 68270,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Andhra_Pradesh/Code_on_Social_Security_2020/English/LC-AP-SS-01_Form_XII_Abstract_Maternity_Benefit_EN_A4.docx",
+   "sha256": "f4cbe716c210afeffae4732ee6949f18f7a05564ec1819f414a8809f022276cc",
+   "size": 56515,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Andhra_Pradesh/Code_on_Social_Security_2020/English/LC-AP-SS-01_Form_XII_Abstract_Maternity_Benefit_EN_A4.pdf",
+   "sha256": "38b86b18d7d42ce2472f1685cd4d6d0cfe7fd071cb57db9c1e5b32c6be3ed09b",
+   "size": 67472,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Andhra_Pradesh/OSH_Code_2020/English/LC-AP-OSH-01_r32-4_Display_Notice_Board_EN_A3_poster.pdf",
+   "sha256": "2b66d7753dee18e6579f11f39690040a5d1641d7dd46caad4c17e3f71f35af38",
+   "size": 62236,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Andhra_Pradesh/OSH_Code_2020/English/LC-AP-OSH-01_r32-4_Display_Notice_Board_EN_A4.docx",
+   "sha256": "ccda1a13645a7ed0e04a111d3e4a3ebb2fd39c9e79995804aeb8fe3b9df0b0bd",
+   "size": 53526,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Andhra_Pradesh/OSH_Code_2020/English/LC-AP-OSH-01_r32-4_Display_Notice_Board_EN_A4.pdf",
+   "sha256": "9c537e4fe7d6fa53f5df18abd4c8967b748fb341616150b473d20565548d3a90",
+   "size": 62459,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Andhra_Pradesh/OSH_Code_2020/English/LC-AP-OSH-02_Form_VII_Notice_of_Periods_of_Work_EN_A4.docx",
+   "sha256": "261c1e7d5e7c5ea6b80c6831c2a69683ba07b5687b327974590c66e07028cd7c",
+   "size": 53466,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Andhra_Pradesh/OSH_Code_2020/English/LC-AP-OSH-02_Form_VII_Notice_of_Periods_of_Work_EN_A4.pdf",
+   "sha256": "ded1dcedfa12e64e46993b71f68a729926f27124f7ecf0d4ac5e5f2f6a39e1d9",
+   "size": 67454,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Andhra_Pradesh/OSH_Code_2020/English/LC-AP-OSH-03_r25-1a_Notice_Weekly_Holiday_EN_A4.docx",
+   "sha256": "9425201134c4cc3da2cb5def9225d6b9c4948c9a9f0d37a8482d63374cc6d070",
+   "size": 53359,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Andhra_Pradesh/OSH_Code_2020/English/LC-AP-OSH-03_r25-1a_Notice_Weekly_Holiday_EN_A4.pdf",
+   "sha256": "44c1a2a3a3f23e14a91a890dcf606659b214d6087a9e52eb8368238b61ded91e",
+   "size": 61639,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Andhra_Pradesh/OSH_Code_2020/Telugu/LC-AP-OSH-01_r32-4_Display_Notice_Board_TE_A3_poster.pdf",
+   "sha256": "a489000a5188804475b2fb47a59133866373e0aacba7629d3f9daddf37373943",
+   "size": 95376,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Andhra_Pradesh/OSH_Code_2020/Telugu/LC-AP-OSH-01_r32-4_Display_Notice_Board_TE_A4.docx",
+   "sha256": "e73b4bb3aea400d4a20dcb80cc75454b00184105cd5a0d992c3e52b729550569",
+   "size": 53998,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Andhra_Pradesh/OSH_Code_2020/Telugu/LC-AP-OSH-01_r32-4_Display_Notice_Board_TE_A4.pdf",
+   "sha256": "f9f0638c21f3846cbdb17a13a8cb280762f2313abb7dd6a4c5fff928023e428c",
+   "size": 95481,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Andhra_Pradesh/OSH_Code_2020/Telugu/LC-AP-OSH-02_Form_VII_Notice_of_Periods_of_Work_TE_A4.docx",
+   "sha256": "120381c1ea7228d6a603763f1e278b84077b04bb487ecb4df6392bd602b5c477",
+   "size": 53708,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Andhra_Pradesh/OSH_Code_2020/Telugu/LC-AP-OSH-02_Form_VII_Notice_of_Periods_of_Work_TE_A4.pdf",
+   "sha256": "5754772610e37d86cc006075bff54dd5dfe844c432284064c278a9e6b4a42dd6",
+   "size": 92490,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Andhra_Pradesh/OSH_Code_2020/Telugu/LC-AP-OSH-03_r25-1a_Notice_Weekly_Holiday_TE_A4.docx",
+   "sha256": "24fe4424d0263dfa8d039594edafc5c89f2854cfb97c970e7ffe5add3a1890d8",
+   "size": 53520,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Andhra_Pradesh/OSH_Code_2020/Telugu/LC-AP-OSH-03_r25-1a_Notice_Weekly_Holiday_TE_A4.pdf",
+   "sha256": "416063d1e73ec3c4600ea4cb903cbf9d8e80f026e2c8e187c00232e2763ad9a0",
+   "size": 76300,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Social_Security_2020/English/LC-CEN-SS-01_Form_XIV_Abstract_Maternity_Benefit_EN_A3_poster.pdf",
+   "sha256": "0145481d5cdca086cae717946e38a0d23c4f1d07e4a99a8fa9f10be0105f406b",
+   "size": 68045,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Social_Security_2020/English/LC-CEN-SS-01_Form_XIV_Abstract_Maternity_Benefit_EN_A4.docx",
+   "sha256": "1b9a0e32f152bec143363a740a36a238e8938d27f5348f0e8e3f5484fca07a40",
+   "size": 56452,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Social_Security_2020/English/LC-CEN-SS-01_Form_XIV_Abstract_Maternity_Benefit_EN_A4.pdf",
+   "sha256": "9a7a9b8c4d8992ef61e26c78fbae2ee54eb9ce13db9f586932edd1c0635a2c6f",
+   "size": 67308,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Social_Security_2020/English/LC-CEN-SS-02_r53-4_Notice_Officer_Authorised_to_Receive_Notices_EN_A4.docx",
+   "sha256": "1559d2706fc530bb51d7bcaf737b60864014d7c2b3a58c6d05b2b559b5c1d7e2",
+   "size": 53232,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Social_Security_2020/English/LC-CEN-SS-02_r53-4_Notice_Officer_Authorised_to_Receive_Notices_EN_A4.pdf",
+   "sha256": "1cd7c17c4d1f75b218fb04e9c50bfd6078b20ce2e2fe0bb4fb390d9ddb010bcf",
+   "size": 52681,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Social_Security_2020/Hindi/LC-CEN-SS-01_Form_XIV_Abstract_Maternity_Benefit_HI_A3_poster.pdf",
+   "sha256": "1ac93ea5c6cd9db92bb18f217adf0eefd7b8ec47e3b4041adcdb1723ffe413ba",
+   "size": 157217,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Social_Security_2020/Hindi/LC-CEN-SS-01_Form_XIV_Abstract_Maternity_Benefit_HI_A4.docx",
+   "sha256": "77d90ae06c023c35fa1ba62c6d63dbf2e81b7a90734850e07314daf5a2d3370f",
+   "size": 57526,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Social_Security_2020/Hindi/LC-CEN-SS-01_Form_XIV_Abstract_Maternity_Benefit_HI_A4.pdf",
+   "sha256": "91f7f8be6c3950ef3bbdd4358331c80b992df36f94226f5678981d03eb9ea84b",
+   "size": 156373,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Social_Security_2020/Hindi/LC-CEN-SS-02_r53-4_Notice_Officer_Authorised_to_Receive_Notices_HI_A4.docx",
+   "sha256": "1ca8679704d469a0da75d2ecd6690e473640d0ba2cb3edd12bc045a9862ddecf",
+   "size": 53470,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Social_Security_2020/Hindi/LC-CEN-SS-02_r53-4_Notice_Officer_Authorised_to_Receive_Notices_HI_A4.pdf",
+   "sha256": "891162e0637080d3b91f435802f23bdaea3e03a630a99867326f9b10c53cb31b",
+   "size": 65102,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Wages_2019/English/LC-CEN-COW-01_s50-2_Notice_Abstract_WageRates_WagePeriod_Payment_ICF_EN_A3_poster.pdf",
+   "sha256": "a29418c0f5b1fc4ef93fb3393e429f7da58afec118d23b02c6baaf8c1e33abfd",
+   "size": 83633,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Wages_2019/English/LC-CEN-COW-01_s50-2_Notice_Abstract_WageRates_WagePeriod_Payment_ICF_EN_A4.docx",
+   "sha256": "4f070597b795032d01ec5bd42339c686d6bb3a26faa7113e301dcf5a6c31f7d1",
+   "size": 54625,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Wages_2019/English/LC-CEN-COW-01_s50-2_Notice_Abstract_WageRates_WagePeriod_Payment_ICF_EN_A4.pdf",
+   "sha256": "797a89022a6b9a9d5d87b5c062c2dc657f221cd9cdf80a137ca49213eb954409",
+   "size": 84963,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Wages_2019/English/LC-CEN-COW-02_r15_Notice_Acts_Omissions_Fines_EN_A4.docx",
+   "sha256": "97a9224a4f0c68e9b717ce75df7f856a22404b5050fdea03247dde0640a06271",
+   "size": 53564,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Wages_2019/English/LC-CEN-COW-02_r15_Notice_Acts_Omissions_Fines_EN_A4.pdf",
+   "sha256": "97b314f831e5ada156c3ea7f3ef73aecf430503a444ef72dd45cb678c32c6ee5",
+   "size": 62250,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Wages_2019/English/LC-CEN-COW-03_r6_Notice_Weekly_Rest_Day_EN_A4.docx",
+   "sha256": "275d7ae264be888c560bb2fd8865d23ec1ed028a07b144dbe8f0e61ee862099e",
+   "size": 53368,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Wages_2019/English/LC-CEN-COW-03_r6_Notice_Weekly_Rest_Day_EN_A4.pdf",
+   "sha256": "82573b4bb2555252f016a06bf2b0d3a843e65e4fbde44c82c8ba30a7872d5dc3",
+   "size": 65061,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Wages_2019/Hindi/LC-CEN-COW-01_s50-2_Notice_Abstract_WageRates_WagePeriod_Payment_ICF_HI_A3_poster.pdf",
+   "sha256": "08460910f16baa533b9de41b221e5e75503e312db64a7e48c1f47a00d08da5ab",
+   "size": 121973,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Wages_2019/Hindi/LC-CEN-COW-01_s50-2_Notice_Abstract_WageRates_WagePeriod_Payment_ICF_HI_A4.docx",
+   "sha256": "6025f5372e14358ed977d248ba2b9eae2b19959b9d8c520c9696b43ff4df2ef3",
+   "size": 55152,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Wages_2019/Hindi/LC-CEN-COW-01_s50-2_Notice_Abstract_WageRates_WagePeriod_Payment_ICF_HI_A4.pdf",
+   "sha256": "ae83e1472fe3ae53af7371eeec1bd8ea10d2c8fd6dc782654f4283c224b4de75",
+   "size": 123506,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Wages_2019/Hindi/LC-CEN-COW-02_r15_Notice_Acts_Omissions_Fines_HI_A4.docx",
+   "sha256": "2795cdd67e23357aa25ececf43b31ed6edc55a3a14874a28482639ed31c858d9",
+   "size": 53938,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Wages_2019/Hindi/LC-CEN-COW-02_r15_Notice_Acts_Omissions_Fines_HI_A4.pdf",
+   "sha256": "4aacbcbd9e61f37fba60f21ce2f44bf6b4e0a30f54f7b26cf7c3f52781d562d4",
+   "size": 79286,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Wages_2019/Hindi/LC-CEN-COW-03_r6_Notice_Weekly_Rest_Day_HI_A4.docx",
+   "sha256": "6306f7924582befb446703e52842b5268581e79d9a6e67bd8418a8aca73f418b",
+   "size": 53583,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/Code_on_Wages_2019/Hindi/LC-CEN-COW-03_r6_Notice_Weekly_Rest_Day_HI_A4.pdf",
+   "sha256": "fa2461771a8aa6672e67ef65f5ea991c297d4a023e0f43bfb7d636fd5f9f3317",
+   "size": 76712,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/IR_Code_2020/English/LC-CEN-IR-01_MSO2026_Notice_Working_Timings_Holidays_PayDays_WageRates_EN_A4.docx",
+   "sha256": "b2a7b00b5ba1472ca74c61b310a7560d5cf63bf811de0c078e5ce31383abb17e",
+   "size": 53724,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/IR_Code_2020/English/LC-CEN-IR-01_MSO2026_Notice_Working_Timings_Holidays_PayDays_WageRates_EN_A4.pdf",
+   "sha256": "86d661ce584c50f860c33976ee37d981007e054185a24807b8d1db3027ab4d5f",
+   "size": 80533,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/IR_Code_2020/Hindi/LC-CEN-IR-01_MSO2026_Notice_Working_Timings_Holidays_PayDays_WageRates_HI_A4.docx",
+   "sha256": "01e167133044f8b16c63e8dde65440d8c4bbd5f40a6260b93c1618c6d09e6282",
+   "size": 53999,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/IR_Code_2020/Hindi/LC-CEN-IR-01_MSO2026_Notice_Working_Timings_Holidays_PayDays_WageRates_HI_A4.pdf",
+   "sha256": "aa5004a1d9d339ef0f66c047e92b9aa63061130ab7600f834148b69ecad56275",
+   "size": 95823,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/OSH_Code_2020/English/LC-CEN-OSH-01_Form_XII_Notice_of_Periods_of_Work_EN_A4.docx",
+   "sha256": "65b680b1189634c32103353b73052ccc1978ceae5efc6a99fcb8711363a88252",
+   "size": 53461,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/OSH_Code_2020/English/LC-CEN-OSH-01_Form_XII_Notice_of_Periods_of_Work_EN_A4.pdf",
+   "sha256": "22408de56cbdd8d32b8b393182b35c1e530c884b69648e2689d1214d83a13214",
+   "size": 67206,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/OSH_Code_2020/English/LC-CEN-OSH-02_r73_Display_Notice_Hours_Wages_ICF_Accidents_EN_A3_poster.pdf",
+   "sha256": "6699f107c5b684ccef6b5168935db5d3b20bda2d90e8499377e26fa871182166",
+   "size": 61576,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/OSH_Code_2020/English/LC-CEN-OSH-02_r73_Display_Notice_Hours_Wages_ICF_Accidents_EN_A4.docx",
+   "sha256": "9bbf6a870cd0254a38de9e86cdaacb6bbbc24169d11dda06687187213a212a94",
+   "size": 53414,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/OSH_Code_2020/English/LC-CEN-OSH-02_r73_Display_Notice_Hours_Wages_ICF_Accidents_EN_A4.pdf",
+   "sha256": "6c3a053e1ca152ef92ccfd205a158f3a1ca8481eb2190c240fa259d863dcbb14",
+   "size": 61682,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/OSH_Code_2020/English/LC-CEN-OSH-03_r67-68_Notice_Weekly_and_Compensatory_Holidays_EN_A4.docx",
+   "sha256": "a12425a3c1891a7a505d539c323be91e6eeeba5494e0e19bab170309caf28970",
+   "size": 53496,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/OSH_Code_2020/English/LC-CEN-OSH-03_r67-68_Notice_Weekly_and_Compensatory_Holidays_EN_A4.pdf",
+   "sha256": "9fc7be4340c6298ad3b599dcae5a9e2e89d620d25877f34edfbd2605e81f1151",
+   "size": 69377,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/OSH_Code_2020/Hindi/LC-CEN-OSH-01_Form_XII_Notice_of_Periods_of_Work_HI_A4.docx",
+   "sha256": "d2c7e566e5720057ada91afbecff31e71fae1982d43473346a3452ad64632976",
+   "size": 53751,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/OSH_Code_2020/Hindi/LC-CEN-OSH-01_Form_XII_Notice_of_Periods_of_Work_HI_A4.pdf",
+   "sha256": "a133ac8944b8ae4af7eefa11d278115b839c41e6b168e22dd8cc67f089ca0a99",
+   "size": 83608,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/OSH_Code_2020/Hindi/LC-CEN-OSH-02_r73_Display_Notice_Hours_Wages_ICF_Accidents_HI_A3_poster.pdf",
+   "sha256": "8dcac1b122e51b4a38d211c20ae32dbdfc15ef43a17f69922961b0d2ad657379",
+   "size": 77288,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/OSH_Code_2020/Hindi/LC-CEN-OSH-02_r73_Display_Notice_Hours_Wages_ICF_Accidents_HI_A4.docx",
+   "sha256": "6564ad77bfe7387975bc2f6a152b29ca31759045a8b695bf403f662a25fca000",
+   "size": 53744,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/OSH_Code_2020/Hindi/LC-CEN-OSH-02_r73_Display_Notice_Hours_Wages_ICF_Accidents_HI_A4.pdf",
+   "sha256": "fa3315448a7e1e773dc83ff33ae1458677511918e0852776ece9f031b3dd61a0",
+   "size": 77587,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/OSH_Code_2020/Hindi/LC-CEN-OSH-03_r67-68_Notice_Weekly_and_Compensatory_Holidays_HI_A4.docx",
+   "sha256": "8c681f22f8c56fcab943cd7a7050a67ccd0f315c6915ec65ae3b8521b1e6eff3",
+   "size": 53740,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Central/OSH_Code_2020/Hindi/LC-CEN-OSH-03_r67-68_Notice_Weekly_and_Compensatory_Holidays_HI_A4.pdf",
+   "sha256": "057c9e202e0c8572ac61880e2a2911108873305fa5c8eab424ca0ae1faa47f28",
+   "size": 83006,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Gujarat/OSH_Code_2020/English/LC-GJ-OSH-01_Form_12_Notice_of_Period_of_Work_Adult_Workers_EN_A4.docx",
+   "sha256": "3779e83e66b4e21eee3174c5396ec23a07dfb623788e10f1313e571faacd9c81",
+   "size": 53763,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Gujarat/OSH_Code_2020/English/LC-GJ-OSH-01_Form_12_Notice_of_Period_of_Work_Adult_Workers_EN_A4.pdf",
+   "sha256": "a35d9f034990d33843ae7971be8291e8cf13e285943dee79c57e19e1f1073efa",
+   "size": 86729,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Karnataka/OSH_Code_2020/English/LC-KA-OSH-01_DRAFT_r36_Display_Notice_EN_A3_poster.pdf",
+   "sha256": "db4e1f25426f942647530000f7a9486480c14bf74e35f4c0c27cecb99e708824",
+   "size": 58804,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Karnataka/OSH_Code_2020/English/LC-KA-OSH-01_DRAFT_r36_Display_Notice_EN_A4.docx",
+   "sha256": "2ae22e4a5306c51547167321b8ab08952515b1f9c60c51ab724cdfad475c523e",
+   "size": 53371,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Karnataka/OSH_Code_2020/English/LC-KA-OSH-01_DRAFT_r36_Display_Notice_EN_A4.pdf",
+   "sha256": "5afc74e91a7fe07781f693e5af88d4b27a51109a4352dd1828b6be941fa95000",
+   "size": 58907,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Karnataka/OSH_Code_2020/English/LC-KA-OSH-02_DRAFT_Form_XI_Notice_of_Periods_of_Work_EN_A4.docx",
+   "sha256": "19720a4fe8a2a6a1155ce91c6da307d20edeb0addb5bf7dbe171677dca011dd2",
+   "size": 53450,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Karnataka/OSH_Code_2020/English/LC-KA-OSH-02_DRAFT_Form_XI_Notice_of_Periods_of_Work_EN_A4.pdf",
+   "sha256": "d6f4abfc3428d2a2653fec16c8657fb6301408309b2ea43063ff6720e0f8403e",
+   "size": 67462,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Karnataka/OSH_Code_2020/English/LC-KA-OSH-03_DRAFT_r30_Notice_Weekly_Day_of_Rest_EN_A4.docx",
+   "sha256": "431cabc6ab00c6e440feefb33c5ced22ea4ee7aaa3b38c641359e3969bd5a343",
+   "size": 53297,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Karnataka/OSH_Code_2020/English/LC-KA-OSH-03_DRAFT_r30_Notice_Weekly_Day_of_Rest_EN_A4.pdf",
+   "sha256": "b0b750c65ae8a04ea5b0b61c199fedff36d28419206c54200711d855a34ecfe1",
+   "size": 58618,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Karnataka/OSH_Code_2020/Kannada/LC-KA-OSH-01_DRAFT_r36_Display_Notice_KN_A3_poster.pdf",
+   "sha256": "1e0542f58766cfeb5730c4ef8402df352e98e8d43781ca5402c7dccfb4e67ac9",
+   "size": 83006,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Karnataka/OSH_Code_2020/Kannada/LC-KA-OSH-01_DRAFT_r36_Display_Notice_KN_A4.docx",
+   "sha256": "830cc8613aa572df0d4895f92dfe541cd8da94e8d8d987344d2c53f028bb9701",
+   "size": 53655,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Karnataka/OSH_Code_2020/Kannada/LC-KA-OSH-01_DRAFT_r36_Display_Notice_KN_A4.pdf",
+   "sha256": "d7f745ca726e7b430d65d8162efdf7a45e83621f33ec6a21748c601ed7ff303e",
+   "size": 83099,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Karnataka/OSH_Code_2020/Kannada/LC-KA-OSH-02_DRAFT_Form_XI_Notice_of_Periods_of_Work_KN_A4.docx",
+   "sha256": "9a69a78a53e169e3b47569cbfaf47e9aff4cf53066fb7187fc6fe1f6890db21f",
+   "size": 53667,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Karnataka/OSH_Code_2020/Kannada/LC-KA-OSH-02_DRAFT_Form_XI_Notice_of_Periods_of_Work_KN_A4.pdf",
+   "sha256": "906c25072f67b365ef6e83552f0dde00e85771e940fa101baef4ce2d0e378d1e",
+   "size": 89440,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Karnataka/OSH_Code_2020/Kannada/LC-KA-OSH-03_DRAFT_r30_Notice_Weekly_Day_of_Rest_KN_A4.docx",
+   "sha256": "bca13ea97cd593557f3077c327f10bb186aa6f20d1d426d4537382d8b264edb5",
+   "size": 53483,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Karnataka/OSH_Code_2020/Kannada/LC-KA-OSH-03_DRAFT_r30_Notice_Weekly_Day_of_Rest_KN_A4.pdf",
+   "sha256": "7297d310353fb0b960dfdf097796f417d3fc0eac58198f099d534bd2cfb3b626",
+   "size": 75975,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Ladakh/OSH_Code_2020/English/LC-LA-OSH-01_Form_15_Notice_of_Period_of_Work_EN_A4.docx",
+   "sha256": "61bd5b1ce94f44dc2c15c011b43089a5a8d6b90514a8e0392ecb297ec14e339c",
+   "size": 53356,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Ladakh/OSH_Code_2020/English/LC-LA-OSH-01_Form_15_Notice_of_Period_of_Work_EN_A4.pdf",
+   "sha256": "52dbba30da64e5cff9f9f0cb9fca26bce9cf1e26e8d52d627863057d8e34c59e",
+   "size": 66919,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Maharashtra/OSH_Code_2020/English/LC-MH-OSH-01_DRAFT_Form9_Notice_of_Periods_of_Work_EN_A4.docx",
+   "sha256": "5c680496d8080209207afc1fdc241a52f9284fd81e1ca9ed96b2fa8c3d770d50",
+   "size": 53514,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Maharashtra/OSH_Code_2020/English/LC-MH-OSH-01_DRAFT_Form9_Notice_of_Periods_of_Work_EN_A4.pdf",
+   "sha256": "b24fb53c557f800aeb52479e1a0d857d8f48db57482c283ec95969216a94f38c",
+   "size": 70555,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Maharashtra/OSH_Code_2020/English/LC-MH-OSH-02_DRAFT_r29_Display_Notice_Board_EN_A3_poster.pdf",
+   "sha256": "52195815e08ab8ad9e5825e3e0779cb8d48ce9bbb0821944932b87250a2cb0e7",
+   "size": 60040,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Maharashtra/OSH_Code_2020/English/LC-MH-OSH-02_DRAFT_r29_Display_Notice_Board_EN_A4.docx",
+   "sha256": "f632161c047ea00b1efa94e8af73765e3194357d3021b7ed8c3eb60ab5e0704f",
+   "size": 53374,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Maharashtra/OSH_Code_2020/English/LC-MH-OSH-02_DRAFT_r29_Display_Notice_Board_EN_A4.pdf",
+   "sha256": "821ecb7bc7985aefb6beb70e1bd15d0f49a2231df8886d321a9fc6049c48191c",
+   "size": 60118,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Maharashtra/OSH_Code_2020/Marathi/LC-MH-OSH-01_DRAFT_Form9_Notice_of_Periods_of_Work_MR_A4.docx",
+   "sha256": "3ce0fd01b4b354f8acd0e94d9f8202999505a02e1180536aa424bbcd3930aef8",
+   "size": 53912,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Maharashtra/OSH_Code_2020/Marathi/LC-MH-OSH-01_DRAFT_Form9_Notice_of_Periods_of_Work_MR_A4.pdf",
+   "sha256": "8621488ba0dbbfe41b6174b7759eae4567599b79e2f458e615a15fb1b2d63832",
+   "size": 88057,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Maharashtra/OSH_Code_2020/Marathi/LC-MH-OSH-02_DRAFT_r29_Display_Notice_Board_MR_A3_poster.pdf",
+   "sha256": "5c6cfc3b6584875decfaa51c99dfcaf176d982410c8b88995ed767ce30f77f09",
+   "size": 86954,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Maharashtra/OSH_Code_2020/Marathi/LC-MH-OSH-02_DRAFT_r29_Display_Notice_Board_MR_A4.docx",
+   "sha256": "659abd0fcf679110e9d78680b4bcd33e38666fbf85983870f6f35fe70ea8e636",
+   "size": 53886,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Maharashtra/OSH_Code_2020/Marathi/LC-MH-OSH-02_DRAFT_r29_Display_Notice_Board_MR_A4.pdf",
+   "sha256": "4845a3a3a59ad5187973596a0f9d231f2837fd6e9a0c4b37966d6b95fd8e2a06",
+   "size": 86996,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Mizoram/OSH_Code_2020/English/LC-MZ-OSH-01_Form_XI_Notice_of_Periods_of_Work_EN_A4.docx",
+   "sha256": "df093f18f0a0eb20642ba2642d593e72fa1bff61b3b03df26bef6e70c5a29be1",
+   "size": 53380,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Mizoram/OSH_Code_2020/English/LC-MZ-OSH-01_Form_XI_Notice_of_Periods_of_Work_EN_A4.pdf",
+   "sha256": "af7fbfccc48b09d6c02cbb2c6f54f97789a237ea4315693e13667587af2c3cf7",
+   "size": 63397,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Rajasthan/OSH_Code_2020/English/LC-RJ-OSH-01_Form_21_Display_of_Notice_EN_A3_poster.pdf",
+   "sha256": "29bf8a017c6813b3f99f1d54fe5a787b4bae3f0110832c05c3a1ae9b0ecdc79e",
+   "size": 75096,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Rajasthan/OSH_Code_2020/English/LC-RJ-OSH-01_Form_21_Display_of_Notice_EN_A4.docx",
+   "sha256": "9836809aeba6fa0ca097a271bc5d89a600beac60d5c947d6ccc3ae1131d14415",
+   "size": 53591,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Rajasthan/OSH_Code_2020/English/LC-RJ-OSH-01_Form_21_Display_of_Notice_EN_A4.pdf",
+   "sha256": "d52d8662229de7325cbfccda9784dc521a9c11fc4e39c50375cc57c5b52aa618",
+   "size": 75438,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Rajasthan/OSH_Code_2020/English/LC-RJ-OSH-02_Form_15_Notice_of_Periods_of_Work_EN_A4.docx",
+   "sha256": "b349efef5dd38307300e77c35835b91dc78091aacb4f6ab00ce95b236ebb38ec",
+   "size": 53444,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Rajasthan/OSH_Code_2020/English/LC-RJ-OSH-02_Form_15_Notice_of_Periods_of_Work_EN_A4.pdf",
+   "sha256": "2de4b232cf7fa7ba25daab0adbbee5dcd95b0c83c74d0d9bbffc9516935bfd4a",
+   "size": 67494,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Rajasthan/OSH_Code_2020/Hindi/LC-RJ-OSH-01_Form_21_Display_of_Notice_HI_A3_poster.pdf",
+   "sha256": "5d7cf963cf9697b11951bdefcfe65c77a53390869a5e7e5b769f9b2cd8244e91",
+   "size": 90667,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Rajasthan/OSH_Code_2020/Hindi/LC-RJ-OSH-01_Form_21_Display_of_Notice_HI_A4.docx",
+   "sha256": "3cce2a787553ced86b4a7727a7fe060d75f3f62518f12ffbef6c65b25258bed6",
+   "size": 53869,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Rajasthan/OSH_Code_2020/Hindi/LC-RJ-OSH-01_Form_21_Display_of_Notice_HI_A4.pdf",
+   "sha256": "ae50e37eb271e957e54dfaa2785a9e5ea19f2a3dd198b243f9f1bea0e8c55c5b",
+   "size": 90798,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Tamil_Nadu/OSH_Code_2020/English/LC-TN-OSH-01_DRAFT_r34_Display_Notice_Board_EN_A3_poster.pdf",
+   "sha256": "8ea3004f8ae54e12130ff8f9e38bae2e3d4fa161821f46d45bb92e17b7fccf73",
+   "size": 56993,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Tamil_Nadu/OSH_Code_2020/English/LC-TN-OSH-01_DRAFT_r34_Display_Notice_Board_EN_A4.docx",
+   "sha256": "46c44d699192088b8de6f1f2bed60a895c4d657bb1da11fe02e33156c275993c",
+   "size": 53318,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Tamil_Nadu/OSH_Code_2020/English/LC-TN-OSH-01_DRAFT_r34_Display_Notice_Board_EN_A4.pdf",
+   "sha256": "fad08d5d6d5dba953edff21e35482021185fc58dc751996b74c2a51f47ac5213",
+   "size": 57099,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Tamil_Nadu/OSH_Code_2020/English/LC-TN-OSH-02_DRAFT_r28_Notice_Weekly_Day_of_Rest_EN_A4.docx",
+   "sha256": "0c62a5e16383595f006e923558d413690d4837774ec9a49d311eae92e3f12a6d",
+   "size": 53302,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Tamil_Nadu/OSH_Code_2020/English/LC-TN-OSH-02_DRAFT_r28_Notice_Weekly_Day_of_Rest_EN_A4.pdf",
+   "sha256": "debe83a335821a640a07cbca8b8005b756ca182a89fe463f5cef790353a397f2",
+   "size": 58651,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Tamil_Nadu/OSH_Code_2020/Tamil/LC-TN-OSH-01_DRAFT_r34_Display_Notice_Board_TA_A3_poster.pdf",
+   "sha256": "50654478993b17defa1c09770c9ee7b937598f966c53b6c92915bebc257fbc79",
+   "size": 75894,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Tamil_Nadu/OSH_Code_2020/Tamil/LC-TN-OSH-01_DRAFT_r34_Display_Notice_Board_TA_A4.docx",
+   "sha256": "8f3a7d186bfef38ad1baa6490807eca1fb5e0b9992f765426c7d2c7740a19b4b",
+   "size": 53568,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Tamil_Nadu/OSH_Code_2020/Tamil/LC-TN-OSH-01_DRAFT_r34_Display_Notice_Board_TA_A4.pdf",
+   "sha256": "1a52036faf1ebf47f161c0e14953cb5b036e4b401fab1923f30a4346b15d2669",
+   "size": 75999,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Tamil_Nadu/OSH_Code_2020/Tamil/LC-TN-OSH-02_DRAFT_r28_Notice_Weekly_Day_of_Rest_TA_A4.docx",
+   "sha256": "444589f05e024150438d04124543ff1fdfe9a9dfca206f6bbbac2565941f37bf",
+   "size": 53490,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Tamil_Nadu/OSH_Code_2020/Tamil/LC-TN-OSH-02_DRAFT_r28_Notice_Weekly_Day_of_Rest_TA_A4.pdf",
+   "sha256": "c75ed564449fac7b2cf941c7f1c5e0050e43d30b499c663dd0a0712636a2356c",
+   "size": 73985,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Uttar_Pradesh/OSH_Code_2020/English/LC-UP-OSH-01_r63-1_Abstract_Health_Safety_Welfare_2000_words_EN_A3_poster.pdf",
+   "sha256": "8728421c7ff4a942ec970535dbdf08d6cb7cc1fa0028b8f0a75577de5c9d544f",
+   "size": 151380,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Uttar_Pradesh/OSH_Code_2020/English/LC-UP-OSH-01_r63-1_Abstract_Health_Safety_Welfare_2000_words_EN_A4.docx",
+   "sha256": "5a547cb970544543e1210ff84068029b1b4b0422e1e690fc9f2d98ffbc671097",
+   "size": 63293,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Uttar_Pradesh/OSH_Code_2020/English/LC-UP-OSH-01_r63-1_Abstract_Health_Safety_Welfare_2000_words_EN_A4.pdf",
+   "sha256": "d4831b5a0a46d0833b4fd080e9513a08a72dd153b0ea39da6648c95525bb8ace",
+   "size": 156442,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Uttar_Pradesh/OSH_Code_2020/English/LC-UP-OSH-02_r63-4_Entrance_Sign_Board_EN_A3_poster.pdf",
+   "sha256": "94eddc7ea222b3fa912799dd73e9517967597b63c67e749f52d1742776be25df",
+   "size": 50725,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Uttar_Pradesh/OSH_Code_2020/English/LC-UP-OSH-02_r63-4_Entrance_Sign_Board_EN_A4.docx",
+   "sha256": "887a6c1cf7531c6aea5b5cdbc99e846213439182f7e14cfb77d10846c41d6fcc",
+   "size": 53184,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Uttar_Pradesh/OSH_Code_2020/English/LC-UP-OSH-02_r63-4_Entrance_Sign_Board_EN_A4.pdf",
+   "sha256": "4580bc704952ed223f25234bb6f771b866dff474b4ae2dfbfa0ef362204ae500",
+   "size": 50958,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Uttar_Pradesh/OSH_Code_2020/Hindi/LC-UP-OSH-01_r63-1_Abstract_Health_Safety_Welfare_2000_words_HI_A3_poster.pdf",
+   "sha256": "378a6fd6d1b9f9b2f2c41edfa4dd46dc9e093b0940b35fef8161ea5ff8f3f989",
+   "size": 344041,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Uttar_Pradesh/OSH_Code_2020/Hindi/LC-UP-OSH-01_r63-1_Abstract_Health_Safety_Welfare_2000_words_HI_A4.docx",
+   "sha256": "ebe85913742a0a4f002c4bfa374c75fefb22947a2dc44206dc63e49062e484ef",
+   "size": 64063,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Uttar_Pradesh/OSH_Code_2020/Hindi/LC-UP-OSH-01_r63-1_Abstract_Health_Safety_Welfare_2000_words_HI_A4.pdf",
+   "sha256": "05210cc4d70200088f40f63ca8f704596238f346f9e905983bbbb22cb04ef1f2",
+   "size": 343151,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Uttar_Pradesh/OSH_Code_2020/Hindi/LC-UP-OSH-02_r63-4_Entrance_Sign_Board_HI_A3_poster.pdf",
+   "sha256": "19f820cf8b95e6d65e481773a013d649336d4d2ee56f78926739579b19a964b9",
+   "size": 64743,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Uttar_Pradesh/OSH_Code_2020/Hindi/LC-UP-OSH-02_r63-4_Entrance_Sign_Board_HI_A4.docx",
+   "sha256": "91a7e29a930f87dfa6e78062590a4954b7f574e076a1ff20034f884c88841e05",
+   "size": 53466,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Labour_Codes/Uttar_Pradesh/OSH_Code_2020/Hindi/LC-UP-OSH-02_r63-4_Entrance_Sign_Board_HI_A4.pdf",
+   "sha256": "923ec3ff9e95fd19e7150e0d234cc9bb70e8424ce88a0d3c2df461db8b1af0d4",
+   "size": 64844,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Old_Laws/Central/CLRA_Act_1970/English/OL-CEN-CLRA-01_r81_r71_Notice_Wages_Hours_WagePeriod_Inspector_EN_A4.docx",
+   "sha256": "e9b9aff034117c6ccad05bf7fcf9b7f6e0964e8b92f06cbc5fddbd3c7e7a0351",
+   "size": 53776,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Old_Laws/Central/CLRA_Act_1970/English/OL-CEN-CLRA-01_r81_r71_Notice_Wages_Hours_WagePeriod_Inspector_EN_A4.pdf",
+   "sha256": "91fc478a952d20a270d930164474e970eff682d8395f40e622edbb5154e41946",
+   "size": 77188,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Old_Laws/Central/CLRA_Act_1970/Hindi/OL-CEN-CLRA-01_r81_r71_Notice_Wages_Hours_WagePeriod_Inspector_HI_A4.docx",
+   "sha256": "11c51a8fe20993cbe5606898442daa8f0ecd31060ad6c4494bd8d48ed97bb5d0",
+   "size": 54072,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Old_Laws/Central/CLRA_Act_1970/Hindi/OL-CEN-CLRA-01_r81_r71_Notice_Wages_Hours_WagePeriod_Inspector_HI_A4.pdf",
+   "sha256": "761689db504ce9f6e048954bbe72ec07a0ebf929c9db948aaf5a5a9bd0caf5d2",
+   "size": 90967,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Old_Laws/Central/ISMW_Act_1979/English/OL-CEN-ISMW-01_r55_r33_Notice_Migrant_Workmen_EN_A4.docx",
+   "sha256": "83afb26b7be517698a7a7575cd804918de9b09c648f064ee339e3162199c6423",
+   "size": 53748,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Old_Laws/Central/ISMW_Act_1979/English/OL-CEN-ISMW-01_r55_r33_Notice_Migrant_Workmen_EN_A4.pdf",
+   "sha256": "add1e76854e8432d665b93999ebd92738bbde269d6ff744f932fa5c8d17a72d4",
+   "size": 75907,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Old_Laws/Central/ISMW_Act_1979/Hindi/OL-CEN-ISMW-01_r55_r33_Notice_Migrant_Workmen_HI_A4.docx",
+   "sha256": "a9cc3a0c5533abb0b67ecfe02c866ab71eeb1415126223a0c8c126590e665397",
+   "size": 54033,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Old_Laws/Central/ISMW_Act_1979/Hindi/OL-CEN-ISMW-01_r55_r33_Notice_Migrant_Workmen_HI_A4.pdf",
+   "sha256": "db352df8762b10414881970a0552aba43192dd0bf9afd44e0912fc81de918206",
+   "size": 89328,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Old_Laws/Central/Minimum_Wages_Act_1948/English/OL-CEN-MW-01_Form_IX-A_Notice_MinWages_Rates_Inspector_EN_A4.docx",
+   "sha256": "0281730cf21144977d52c9f74e36c22a2f59a7e8c20dce738baf68d587dff04b",
+   "size": 53519,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Old_Laws/Central/Minimum_Wages_Act_1948/English/OL-CEN-MW-01_Form_IX-A_Notice_MinWages_Rates_Inspector_EN_A4.pdf",
+   "sha256": "0502aabe965757ae4dd318c092dc256819050f83a854f6eeb06fc423c02fd158",
+   "size": 64348,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Old_Laws/Central/Minimum_Wages_Act_1948/Hindi/OL-CEN-MW-01_Form_IX-A_Notice_MinWages_Rates_Inspector_HI_A4.docx",
+   "sha256": "8aa675d31baf8e09b4b98e59e272aa53f4ce44394a2babc0f4be0f856f3466ca",
+   "size": 53704,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "Blank_Pack/Old_Laws/Central/Minimum_Wages_Act_1948/Hindi/OL-CEN-MW-01_Form_IX-A_Notice_MinWages_Rates_Inspector_HI_A4.pdf",
+   "sha256": "091e3106f9838116707d0ba259c25ee396d3b47d436920b9d4c04c3418683e02",
+   "size": 76930,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "CATALOG.csv",
+   "sha256": "1e7b7912844be9e33d6cc43a717e16ef821de65a8a9e5f27a5556cd7e3fe34e8",
+   "size": 226669,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "INDEX.xlsx",
+   "sha256": "5fd99f8d292fd14e086a28deb83718ced6b3ee6db1c2512f18bb4bf447f2e26d",
+   "size": 142506,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Continuing_Acts/Central/POSH_Act_2013/English/CA-CEN-POSH-01_s19b_Notice_Penal_Consequences_and_IC_EN_A4_MERGE.docx",
+   "sha256": "316380a324990cdd8319da1681dd52afc08e9859e5341060f2a6f925ef0b2cf6",
+   "size": 54369,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Continuing_Acts/Central/POSH_Act_2013/Hindi/CA-CEN-POSH-01_s19b_Notice_Penal_Consequences_and_IC_HI_A4_MERGE.docx",
+   "sha256": "efbdd4c13336a9a81c3989c32a101e9cd7fa07ab6e4415e8ca2152b07b03bf56",
+   "size": 54786,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Continuing_Acts/Maharashtra/MH_Shops_Establishments_Act_2017/English/ST-MH-SE-01_Form_M_Notice_Hours_Rest_Weekly_Holiday_EN_A4_MERGE.docx",
+   "sha256": "d4f07e48be4618094ca30855647e70ae0c6d25787b1c6e12688a8610761de772",
+   "size": 54206,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Continuing_Acts/Maharashtra/MH_Shops_Establishments_Act_2017/English/ST-MH-SE-02_Form_N_Notice_Shift_Schedule_Weekly_Holiday_EN_A4_MERGE.docx",
+   "sha256": "10ac7c3b85304186d65c08b742f8612ac04146448c1fbe0802b067712d9e02aa",
+   "size": 54509,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Continuing_Acts/Maharashtra/MH_Shops_Establishments_Act_2017/Marathi/ST-MH-SE-01_Form_M_Notice_Hours_Rest_Weekly_Holiday_MR_A4_MERGE.docx",
+   "sha256": "d2cf2eb22fddc323b2cb9bf71f95b998d562a840f34a0dc2cddc33540da8b6a8",
+   "size": 54590,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Continuing_Acts/Maharashtra/MH_Shops_Establishments_Act_2017/Marathi/ST-MH-SE-02_Form_N_Notice_Shift_Schedule_Weekly_Holiday_MR_A4_MERGE.docx",
+   "sha256": "c236a28107839756df87c8509e52aa9076efd018897092ab389aee878c99e21b",
+   "size": 54894,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Continuing_Acts/Tamil_Nadu/TN_Shops_Establishments_Act_1947/English/ST-TN-SE-01_r16-4_Form_S_Notice_Periods_of_Work_Weekly_Holiday_EN_A4_MERGE.docx",
+   "sha256": "25feda1e236e7341681c83e679da482a5efb85a9f3d129208804a2ea6151cd2d",
+   "size": 53934,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Continuing_Acts/Tamil_Nadu/TN_Shops_Establishments_Act_1947/Tamil/ST-TN-SE-01_r16-4_Form_S_Notice_Periods_of_Work_Weekly_Holiday_TA_A4_MERGE.docx",
+   "sha256": "1e18311774a1c5fe0245f6fa8a90692be9650f959d80fd063da011a8ebb7b70c",
+   "size": 54171,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/All_India/Code_on_Wages_2019/Bengali/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_BN_A4_MERGE.docx",
+   "sha256": "01b3f94c54b361b8724e39f0db1abd20a336eca574777b8662da77c5249696e7",
+   "size": 54271,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/All_India/Code_on_Wages_2019/Gujarati/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_GU_A4_MERGE.docx",
+   "sha256": "c9b8e0ea95d789f580061c002041b5be977a37bcb1c5531b9779bf443a46e2b3",
+   "size": 54260,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/All_India/Code_on_Wages_2019/Kannada/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_KN_A4_MERGE.docx",
+   "sha256": "652c653c3d18a054e3db099e01ba2be94bfb7a143d5078f57bbc38e614de3c08",
+   "size": 54255,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/All_India/Code_on_Wages_2019/Malayalam/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_ML_A4_MERGE.docx",
+   "sha256": "f3dd0f6c2c22b55b1320143c8fe8b04a1644920c4bfb16299b19c176445774da",
+   "size": 54325,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/All_India/Code_on_Wages_2019/Marathi/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_MR_A4_MERGE.docx",
+   "sha256": "cf6121a02526786490b2cb5a76eb3916c6d20d1c6068b277b949dec7401c523d",
+   "size": 54301,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/All_India/Code_on_Wages_2019/Odia/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_OR_A4_MERGE.docx",
+   "sha256": "a182eafee68b8e2b564dd4d41ebca40590def1f96ef707b566bd59a4a3fb3a24",
+   "size": 54284,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/All_India/Code_on_Wages_2019/Punjabi/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_PA_A4_MERGE.docx",
+   "sha256": "55f2b73ade724265aad59c777f5bd8c9dd74c5848996212eb2cf51ff4a596787",
+   "size": 54257,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/All_India/Code_on_Wages_2019/Tamil/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_TA_A4_MERGE.docx",
+   "sha256": "cd991e6da0ac357e4bf08bd5d55a5eb412c9529173e2fbd2120d292b7bbec2b9",
+   "size": 54249,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/All_India/Code_on_Wages_2019/Telugu/LC-ALL-COW-01_s50-2_Notice_WageRates_WagePeriod_Payment_ICF_regional_TE_A4_MERGE.docx",
+   "sha256": "72515566c1ef543aaf1027b3055fc6b53efd7ad11bed94c90aca583ebf21c81c",
+   "size": 54283,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/All_India/Holidays_National_Festival/Bengali/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_BN_A4_MERGE.docx",
+   "sha256": "9adfbe986f0ecb67ba677c6dbc3eec1a50862b3a1f6d80acb1e9868b42c77264",
+   "size": 54800,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/All_India/Holidays_National_Festival/English/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_EN_A4_MERGE.docx",
+   "sha256": "fb80ffc0807c85fb272a063469775f0aa6a381250d714cdd6c36d501694c93f2",
+   "size": 54552,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/All_India/Holidays_National_Festival/Gujarati/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_GU_A4_MERGE.docx",
+   "sha256": "2dc80a3467e89e92bcfc45465468428cbc800501197715ea83f447a964837f02",
+   "size": 54797,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/All_India/Holidays_National_Festival/Hindi/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_HI_A4_MERGE.docx",
+   "sha256": "41e49c996d3e231a556cffd9f8b47ea7c14ae2ea77cbd0026f18bb7524da1813",
+   "size": 54825,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/All_India/Holidays_National_Festival/Kannada/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_KN_A4_MERGE.docx",
+   "sha256": "8365da46dd46c6aee0bcf714dedd550f9565dbb7452b4a42971578ab4d39cbcb",
+   "size": 54818,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/All_India/Holidays_National_Festival/Malayalam/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_ML_A4_MERGE.docx",
+   "sha256": "08b2943097934d75213de760104d2b813a238963a21dc396660566fbecb4d0e7",
+   "size": 54839,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/All_India/Holidays_National_Festival/Marathi/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_MR_A4_MERGE.docx",
+   "sha256": "141c52a67855a5d56053e9c8b8220bb41256005a838b97f2e49a1391a77630f5",
+   "size": 54809,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/All_India/Holidays_National_Festival/Odia/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_OR_A4_MERGE.docx",
+   "sha256": "6a3dbaebae60654bb86c93589c867eb453aea2c83a2f94f06492de1ef7141d2e",
+   "size": 54797,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/All_India/Holidays_National_Festival/Punjabi/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_PA_A4_MERGE.docx",
+   "sha256": "d364fb2bc82ffda92bfbc94fbb3e2a8a296eaab47e4d8d9e3f275d6d13ba2f3a",
+   "size": 54799,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/All_India/Holidays_National_Festival/Tamil/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_TA_A4_MERGE.docx",
+   "sha256": "9f1fde4e143a941244f31ca0865e27be515351cd3923913dcb5e328c49157bab",
+   "size": 54838,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/All_India/Holidays_National_Festival/Telugu/GEN-ALL-HOL-01_Notice_National_Festival_Holidays_TE_A4_MERGE.docx",
+   "sha256": "9f05da29cec05e274bd6e3cec62ec3f8d28bfc2018e80aff268edf0c97eafa6b",
+   "size": 54808,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Andhra_Pradesh/Code_on_Social_Security_2020/English/LC-AP-SS-01_Form_XII_Abstract_Maternity_Benefit_EN_A4_MERGE.docx",
+   "sha256": "fc62f5cbc3eb206bf7c7bb37fbf3536ed1f4f4fe3e631ed701094fde3ec510bd",
+   "size": 56515,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Andhra_Pradesh/OSH_Code_2020/English/LC-AP-OSH-01_r32-4_Display_Notice_Board_EN_A4_MERGE.docx",
+   "sha256": "fd3095306fafa02525bb9cd397f2ea9e9991dcf6433df562fc6eb2b9447773ff",
+   "size": 53741,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Andhra_Pradesh/OSH_Code_2020/English/LC-AP-OSH-02_Form_VII_Notice_of_Periods_of_Work_EN_A4_MERGE.docx",
+   "sha256": "8e2e614fda5ccea39ecd0eb1649811398d9bf540964ea9e5325df4ef2e39fbe0",
+   "size": 53570,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Andhra_Pradesh/OSH_Code_2020/English/LC-AP-OSH-03_r25-1a_Notice_Weekly_Holiday_EN_A4_MERGE.docx",
+   "sha256": "69f07c48b89ac00b42b137f8756611df3dafa50cfbb083c4a26773132a859b4b",
+   "size": 53668,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Andhra_Pradesh/OSH_Code_2020/Telugu/LC-AP-OSH-01_r32-4_Display_Notice_Board_TE_A4_MERGE.docx",
+   "sha256": "e0bcfbb092a48491ffef3a57afe86768da7d8c4c7fa051b41587a4271aed2074",
+   "size": 54262,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Andhra_Pradesh/OSH_Code_2020/Telugu/LC-AP-OSH-02_Form_VII_Notice_of_Periods_of_Work_TE_A4_MERGE.docx",
+   "sha256": "dec8e2ce9ada1aaeb7a877ab2e30784c0174221e97e57d7add0ac9f4bef71362",
+   "size": 53829,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Andhra_Pradesh/OSH_Code_2020/Telugu/LC-AP-OSH-03_r25-1a_Notice_Weekly_Holiday_TE_A4_MERGE.docx",
+   "sha256": "0ab3e9ab46a67317088c7cb3e0538855624c6de50bfa4297272c84d7f84a325e",
+   "size": 53850,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Central/Code_on_Social_Security_2020/English/LC-CEN-SS-01_Form_XIV_Abstract_Maternity_Benefit_EN_A4_MERGE.docx",
+   "sha256": "5905710a62322bd980e7114edf0811e7c3ecfca48727fc22819687847bbce7bc",
+   "size": 56452,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Central/Code_on_Social_Security_2020/English/LC-CEN-SS-02_r53-4_Notice_Officer_Authorised_to_Receive_Notices_EN_A4_MERGE.docx",
+   "sha256": "b38a00b4f7c2904419e4998edf7ef92f8de893764a7af740f92598aeccf34543",
+   "size": 53366,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Central/Code_on_Social_Security_2020/Hindi/LC-CEN-SS-01_Form_XIV_Abstract_Maternity_Benefit_HI_A4_MERGE.docx",
+   "sha256": "64dd4b07b717e301132e046306b31014ad9c4199a4992b44c89915f9157643b1",
+   "size": 57526,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Central/Code_on_Social_Security_2020/Hindi/LC-CEN-SS-02_r53-4_Notice_Officer_Authorised_to_Receive_Notices_HI_A4_MERGE.docx",
+   "sha256": "c4e1e696ad596184b6b1feb3772f2f81188efad086dcbc81cb17bde0b54461e5",
+   "size": 53621,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Central/Code_on_Wages_2019/English/LC-CEN-COW-01_s50-2_Notice_Abstract_WageRates_WagePeriod_Payment_ICF_EN_A4_MERGE.docx",
+   "sha256": "b80a3184f7026d503c61247ff04cd9df807c94c1114ec573e856ebbc3b6c579d",
+   "size": 54957,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Central/Code_on_Wages_2019/English/LC-CEN-COW-02_r15_Notice_Acts_Omissions_Fines_EN_A4_MERGE.docx",
+   "sha256": "a9a7f97048f2b91240232e87651deea8b3b7eac272b74c130d703f9c9663fd36",
+   "size": 53859,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Central/Code_on_Wages_2019/English/LC-CEN-COW-03_r6_Notice_Weekly_Rest_Day_EN_A4_MERGE.docx",
+   "sha256": "d88e757b523c529abd484e99db659cd9b9c5b93c3892f07a2125955d745b229d",
+   "size": 53764,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Central/Code_on_Wages_2019/Hindi/LC-CEN-COW-01_s50-2_Notice_Abstract_WageRates_WagePeriod_Payment_ICF_HI_A4_MERGE.docx",
+   "sha256": "050e3e94230cee4a5ab7872a6d091d5013320a6659c8a53e86d5e547dc861156",
+   "size": 55542,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Central/Code_on_Wages_2019/Hindi/LC-CEN-COW-02_r15_Notice_Acts_Omissions_Fines_HI_A4_MERGE.docx",
+   "sha256": "7a42cd9edfb38fa182f1a6bbcfc24aea23757bf56c0d691af4a4b0d4d7ca44fd",
+   "size": 54252,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Central/Code_on_Wages_2019/Hindi/LC-CEN-COW-03_r6_Notice_Weekly_Rest_Day_HI_A4_MERGE.docx",
+   "sha256": "dee1d2b3425a33ac030e373174123132b43147322b010b002a89ab0634d4c07d",
+   "size": 54006,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Central/IR_Code_2020/English/LC-CEN-IR-01_MSO2026_Notice_Working_Timings_Holidays_PayDays_WageRates_EN_A4_MERGE.docx",
+   "sha256": "f7edea31254a44420196a4e3222ff929791e6a9ba1a689a12b8315e6f387aa0e",
+   "size": 54214,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Central/IR_Code_2020/Hindi/LC-CEN-IR-01_MSO2026_Notice_Working_Timings_Holidays_PayDays_WageRates_HI_A4_MERGE.docx",
+   "sha256": "76bbe5461b51ae5ecb94b4ba56831fcf19180fb6348d62dbc7571b22401fe5a7",
+   "size": 54521,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Central/OSH_Code_2020/English/LC-CEN-OSH-01_Form_XII_Notice_of_Periods_of_Work_EN_A4_MERGE.docx",
+   "sha256": "037c0479fcdc6a103f8ca34201c634366872df40143100a74f0343a59e4934bb",
+   "size": 53567,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Central/OSH_Code_2020/English/LC-CEN-OSH-02_r73_Display_Notice_Hours_Wages_ICF_Accidents_EN_A4_MERGE.docx",
+   "sha256": "9da5bb11d86d362247b830753c316d93f29726379940284446310adf4eecb07a",
+   "size": 53651,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Central/OSH_Code_2020/English/LC-CEN-OSH-03_r67-68_Notice_Weekly_and_Compensatory_Holidays_EN_A4_MERGE.docx",
+   "sha256": "5f01ba96def629eb81fff6dbe0554caf93fcd4e2f9c4f443ba37a12ca36554c6",
+   "size": 53911,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Central/OSH_Code_2020/Hindi/LC-CEN-OSH-01_Form_XII_Notice_of_Periods_of_Work_HI_A4_MERGE.docx",
+   "sha256": "ed009517fddbdef3786c5a54aafff664bc94d0ac8e582325e747c9fa800bde40",
+   "size": 53872,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Central/OSH_Code_2020/Hindi/LC-CEN-OSH-02_r73_Display_Notice_Hours_Wages_ICF_Accidents_HI_A4_MERGE.docx",
+   "sha256": "d4f4b9a488cf147a21e2045c6497a04a811ee047adb30a8fcae666251a56a987",
+   "size": 54026,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Central/OSH_Code_2020/Hindi/LC-CEN-OSH-03_r67-68_Notice_Weekly_and_Compensatory_Holidays_HI_A4_MERGE.docx",
+   "sha256": "32cb1b8003e75bc9cf8a146ee76f91743444a8f88e86786787794e30c0e46d59",
+   "size": 54184,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Gujarat/OSH_Code_2020/English/LC-GJ-OSH-01_Form_12_Notice_of_Period_of_Work_Adult_Workers_EN_A4_MERGE.docx",
+   "sha256": "57d075b657accb04da04998fa5594987999bd2dd394287e741b00e8415af3f5d",
+   "size": 53932,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Karnataka/OSH_Code_2020/English/LC-KA-OSH-01_DRAFT_r36_Display_Notice_EN_A4_MERGE.docx",
+   "sha256": "8238ac703a1acc7d5f813d0a48b01f5c9ce31747708d70db2ed7f60414d9b44a",
+   "size": 53576,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Karnataka/OSH_Code_2020/English/LC-KA-OSH-02_DRAFT_Form_XI_Notice_of_Periods_of_Work_EN_A4_MERGE.docx",
+   "sha256": "493a239ecfaa25935db068d6dfb755c97de6c9f790e2cff8a0680776b66235ef",
+   "size": 53558,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Karnataka/OSH_Code_2020/English/LC-KA-OSH-03_DRAFT_r30_Notice_Weekly_Day_of_Rest_EN_A4_MERGE.docx",
+   "sha256": "f138ff0db1271ea0c8f062b7d13e0c15fd8d8021f99f924e2eb95f483226ad2c",
+   "size": 53562,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Karnataka/OSH_Code_2020/Kannada/LC-KA-OSH-01_DRAFT_r36_Display_Notice_KN_A4_MERGE.docx",
+   "sha256": "8aa5d086797f3317c1ad55879a7dc3d7be871a8d73698e0ec08ce2a83612347f",
+   "size": 53908,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Karnataka/OSH_Code_2020/Kannada/LC-KA-OSH-02_DRAFT_Form_XI_Notice_of_Periods_of_Work_KN_A4_MERGE.docx",
+   "sha256": "6b60adba8cbf1375edbdfafde73465d7069eefa05fcf1f2d8d03ec78d1cf81ed",
+   "size": 53775,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Karnataka/OSH_Code_2020/Kannada/LC-KA-OSH-03_DRAFT_r30_Notice_Weekly_Day_of_Rest_KN_A4_MERGE.docx",
+   "sha256": "b50833c63230b8d166af0e534e6ebe4f870fce9f43c813386184b810ec4ad61d",
+   "size": 53767,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Ladakh/OSH_Code_2020/English/LC-LA-OSH-01_Form_15_Notice_of_Period_of_Work_EN_A4_MERGE.docx",
+   "sha256": "70808f2ad5c14a3c100311d8121d938ea701ebfa72226c9515438c38485377e2",
+   "size": 53431,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Maharashtra/OSH_Code_2020/English/LC-MH-OSH-01_DRAFT_Form9_Notice_of_Periods_of_Work_EN_A4_MERGE.docx",
+   "sha256": "5944c789f56ea019920185dc395d27608157764421da0661ac20c3f4c203a595",
+   "size": 53601,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Maharashtra/OSH_Code_2020/English/LC-MH-OSH-02_DRAFT_r29_Display_Notice_Board_EN_A4_MERGE.docx",
+   "sha256": "61bfefa376e331c478135d1a6c193dfe6d310cc79144202b7e8b8ee0c366f49e",
+   "size": 53548,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Maharashtra/OSH_Code_2020/Marathi/LC-MH-OSH-01_DRAFT_Form9_Notice_of_Periods_of_Work_MR_A4_MERGE.docx",
+   "sha256": "1ec81074abe392a82b43a2f47fed87c6addbc8dcf71a6c1f738e198414431800",
+   "size": 54017,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Maharashtra/OSH_Code_2020/Marathi/LC-MH-OSH-02_DRAFT_r29_Display_Notice_Board_MR_A4_MERGE.docx",
+   "sha256": "68521c556bc60affb1091a66719d38048f96bb621f45c3df6ce51854402bc5cc",
+   "size": 54086,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Mizoram/OSH_Code_2020/English/LC-MZ-OSH-01_Form_XI_Notice_of_Periods_of_Work_EN_A4_MERGE.docx",
+   "sha256": "8a5257e618e4baccc7ed2e9141a162651b4f73c5b576dc9e08414335a7b85ed6",
+   "size": 53471,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Rajasthan/OSH_Code_2020/English/LC-RJ-OSH-01_Form_21_Display_of_Notice_EN_A4_MERGE.docx",
+   "sha256": "806f9fa3ccc267adbdc84a3902a44328b9c2e2c9461fc35a700262c9f2f1f5cf",
+   "size": 53920,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Rajasthan/OSH_Code_2020/English/LC-RJ-OSH-02_Form_15_Notice_of_Periods_of_Work_EN_A4_MERGE.docx",
+   "sha256": "acc5195a937462d3a8b70829c3a10823e29d480ad594a9d351409ad442507a5e",
+   "size": 53553,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Rajasthan/OSH_Code_2020/Hindi/LC-RJ-OSH-01_Form_21_Display_of_Notice_HI_A4_MERGE.docx",
+   "sha256": "3a7463b974f8e5b497b12fd5f011c090ce1801f842812f969ee160515b987caa",
+   "size": 54235,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Tamil_Nadu/OSH_Code_2020/English/LC-TN-OSH-01_DRAFT_r34_Display_Notice_Board_EN_A4_MERGE.docx",
+   "sha256": "1d9f70744ad0dcc1d432113bed02529074c17d43093ed0ae2c0369a1c3fb6ccd",
+   "size": 53506,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Tamil_Nadu/OSH_Code_2020/English/LC-TN-OSH-02_DRAFT_r28_Notice_Weekly_Day_of_Rest_EN_A4_MERGE.docx",
+   "sha256": "e6b329f4554413a415ca9c4d5f8b97851682c031ca30880f98d58508a9ba156e",
+   "size": 53567,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Tamil_Nadu/OSH_Code_2020/Tamil/LC-TN-OSH-01_DRAFT_r34_Display_Notice_Board_TA_A4_MERGE.docx",
+   "sha256": "6649bc90c8f4fac2030fe8f3d82b1d6edf74cef1bc7a75aff487b69d728e898f",
+   "size": 53786,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Tamil_Nadu/OSH_Code_2020/Tamil/LC-TN-OSH-02_DRAFT_r28_Notice_Weekly_Day_of_Rest_TA_A4_MERGE.docx",
+   "sha256": "efd299730b2637b8be7a81114b7156265f3558cf434025118805d20f253b1994",
+   "size": 53777,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Uttar_Pradesh/OSH_Code_2020/English/LC-UP-OSH-01_r63-1_Abstract_Health_Safety_Welfare_2000_words_EN_A4_MERGE.docx",
+   "sha256": "d9f961532b3d5d9981b963b0db16ad45426505ce58641a3cfebed80ec922d127",
+   "size": 63451,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Uttar_Pradesh/OSH_Code_2020/English/LC-UP-OSH-02_r63-4_Entrance_Sign_Board_EN_A4_MERGE.docx",
+   "sha256": "4c63646cd03c9bb2d38b06df8fe1caf3ed769df567d76718975251ae6c8c184c",
+   "size": 53305,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Uttar_Pradesh/OSH_Code_2020/Hindi/LC-UP-OSH-01_r63-1_Abstract_Health_Safety_Welfare_2000_words_HI_A4_MERGE.docx",
+   "sha256": "d5c4cfd24d940f4739084635a5294dbceaf44979b9e623c8c98923196c2e897b",
+   "size": 64255,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Labour_Codes/Uttar_Pradesh/OSH_Code_2020/Hindi/LC-UP-OSH-02_r63-4_Entrance_Sign_Board_HI_A4_MERGE.docx",
+   "sha256": "bc3943f508da577f931965ac88c04b910ee6cde36f34658761e0a530d145532a",
+   "size": 53599,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Old_Laws/Central/CLRA_Act_1970/English/OL-CEN-CLRA-01_r81_r71_Notice_Wages_Hours_WagePeriod_Inspector_EN_A4_MERGE.docx",
+   "sha256": "ae6054e20d2c7a628b9e1cae2fb437b62f7ff31c7661f8ede652e6459c3c009e",
+   "size": 54125,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Old_Laws/Central/CLRA_Act_1970/Hindi/OL-CEN-CLRA-01_r81_r71_Notice_Wages_Hours_WagePeriod_Inspector_HI_A4_MERGE.docx",
+   "sha256": "d5670d39ff652bb1cc774f85b765ba95e7245db76fb89e60a625b5dbb1b0bd78",
+   "size": 54465,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Old_Laws/Central/ISMW_Act_1979/English/OL-CEN-ISMW-01_r55_r33_Notice_Migrant_Workmen_EN_A4_MERGE.docx",
+   "sha256": "da461203a1a995d8c6b1ff62408b518d929b204a582a5196c20c06b404f60f10",
+   "size": 54080,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Old_Laws/Central/ISMW_Act_1979/Hindi/OL-CEN-ISMW-01_r55_r33_Notice_Migrant_Workmen_HI_A4_MERGE.docx",
+   "sha256": "ba8f3e1062b6cab9efd2117bc6c17578eef095fce821d8a2a1b5355f965730ac",
+   "size": 54408,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Old_Laws/Central/Minimum_Wages_Act_1948/English/OL-CEN-MW-01_Form_IX-A_Notice_MinWages_Rates_Inspector_EN_A4_MERGE.docx",
+   "sha256": "d85308278d7f0c71b6637b5cc244727f79f29d65d0b16482466a11e9c99f1c77",
+   "size": 53761,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "MailMerge_Templates/Old_Laws/Central/Minimum_Wages_Act_1948/Hindi/OL-CEN-MW-01_Form_IX-A_Notice_MinWages_Rates_Inspector_HI_A4_MERGE.docx",
+   "sha256": "26580839a543874644203e012f25fdb57fa1eea02483755d8193440019f8e028",
+   "size": 53952,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "NOTICE_CROSSWALK.csv",
+   "sha256": "8377003c84da45fc29b9a7d62a3995a6f86bbceaf5123952f64e6ed00498c4d2",
+   "size": 135492,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "README_User_Guide.md",
+   "sha256": "062d6b48662b598f6d0d1223214633c4c836aa6b8fd984a7d89f6912798e4eef",
+   "size": 10997,
+   "pack_sha256_verified": true
+  },
+  {
+   "path": "holiday_calendar_2026.json",
+   "sha256": "3c4b915c039b32cabdcd8fbac861f2de102e61e9a60cd694a17945f9b423f0d2",
+   "size": 95597,
+   "pack_sha256_verified": false
+  }
+ ]
+}

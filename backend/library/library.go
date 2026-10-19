@@ -19,6 +19,14 @@ import (
 //go:embed catalogue.v2.json
 var catalogueJSON []byte
 
+// karmaJSON is the Karma Registers Pack catalogue (tools/catalogue/build_karma_pack.py).
+//
+//go:embed catalogue.karma.v1.json
+var karmaJSON []byte
+
+// KarmaOrigin is FormatSource.Origin for entries from the Karma Registers Pack.
+const KarmaOrigin = "karma_pack_v1"
+
 // Schema is the expected value of the catalogue's "schema" field.
 const Schema = "records-format-catalogue-v2"
 
@@ -37,9 +45,24 @@ type Catalogue struct {
 
 var _ workforce.Library = (*Catalogue)(nil)
 
-// Load parses and validates the embedded catalogue.
+// Load parses and validates the embedded owner catalogue and merges the
+// embedded Karma Registers Pack catalogue into it with Merge (owner entries
+// load first; a duplicate id fails the load). Where both sources hold the same
+// form for the same jurisdiction, both entries are kept and the Karma entry's
+// Preferred flag records the choice.
 func Load() (*Catalogue, error) {
-	return Parse(catalogueJSON)
+	c, err := Parse(catalogueJSON)
+	if err != nil {
+		return nil, err
+	}
+	k, err := Parse(karmaJSON)
+	if err != nil {
+		return nil, fmt.Errorf("karma pack: %w", err)
+	}
+	if err := c.Merge(k.entries); err != nil {
+		return nil, fmt.Errorf("karma pack: %w", err)
+	}
+	return c, nil
 }
 
 // Parse parses and validates a catalogue document.
