@@ -106,7 +106,7 @@ test('PR-17 governance: author builds a register from blocks, previews, tests, c
   await expect(c.getByText(/tests passed · baseline/)).toBeVisible()
   await caption(c, 'A different person, the compliance checker, reviews the exact content with the sandbox evidence: who ran it, when, and the hashes', 3000)
   await c.getByLabel('Review note').fill('Columns, bindings and test evidence checked against the client format.')
-  await c.getByRole('button', { name: 'Approve' }).click()
+  await c.getByRole('button', { name: 'Approve', exact: true }).click()
   await expect(c.locator('[data-test="release-status"]')).toHaveText('Approved, awaiting publisher')
   await expect(c.getByRole('button', { name: 'Publish release' })).toHaveCount(0)
   await caption(c, 'Approved. The checker has no publish button: the server would refuse it anyway (maker ≠ checker ≠ publisher)', 2600)

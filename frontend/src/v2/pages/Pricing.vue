@@ -3,14 +3,19 @@ import {ref, computed, onMounted} from 'vue';
 import RLink from '../components/RLink.vue';
 import ApiAlert from '../components/ApiAlert.vue';
 import Icon from '../components/Icon.vue';
-import {session} from '../api.js';
+import {api, session} from '../api.js';
 import {navigate} from '../router.js';
 import {money, tierRank, TIER_SHORT} from '../constants.js';
 import {usePlans} from '../plans.js';
 
 const TIER_ICON = {free: 'checkCircle', basic: 'shield', premium: 'layers', platinum: 'sparkle'};
 const {plans, tiers, error, loading, load, matrix, limitRows} = usePlans();
-onMounted(load);
+// Rule counts come from the engine's catalogue; a failure only hides the counts.
+const ruleCounts = ref(null);
+async function loadRuleCounts() {
+  try { ruleCounts.value = (await api('/validation/rules'))?.counts?.plan_cumulative || null; } catch { ruleCounts.value = null; }
+}
+onMounted(() => { load(); loadRuleCounts(); });
 
 function choose(p) {
   const target = session.user ? `/records/workspace/billing?plan=${encodeURIComponent(p.id)}` : `/records/sign-up?plan=${encodeURIComponent(p.id)}`;
@@ -36,6 +41,7 @@ function choose(p) {
         <h2 :id="'plan-' + p.id">{{ p.name }}</h2>
         <p class="r-price"><strong>{{ Number(p.price_inr_month) ? money(p.price_inr_month) : 'Free' }}</strong><span v-if="Number(p.price_inr_month)"> / employee / month</span></p>
         <p class="r-xs r-muted r-basis">{{ p.price_basis || ' ' }}</p>
+        <p v-if="ruleCounts?.[p.tier]" class="r-small r-plan-rules" :data-rules="ruleCounts[p.tier]"><strong>{{ ruleCounts[p.tier] }}</strong> validation rules · <RLink to="/records/help/rules">catalogue</RLink></p>
         <ul class="r-includes"><li v-for="i in (p.includes || [])" :key="i">{{ i }}</li></ul>
         <button type="button" class="r-btn" :class="p.tier === 'free' ? '' : 'r-primary'" @click="choose(p)">
           {{ session.user ? (Number(p.price_inr_month) ? 'Choose plan' : 'Use free plan') : (Number(p.price_inr_month) ? 'Sign up and choose' : 'Start free') }}
