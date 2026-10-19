@@ -6,6 +6,7 @@ import ApiAlert from '../components/ApiAlert.vue';
 import {api} from '../api.js';
 import {store, refreshLocations} from '../store.js';
 import {EST_TYPES} from '../constants.js';
+import {P} from '../nav.js';
 
 const editing = ref(null);     // null | 'new' | location
 const confirmId = ref('');
@@ -66,6 +67,7 @@ async function remove(l) {
               <td class="r-small">{{ Object.keys(l.registrations || {}).length || '—' }}</td>
               <td class="r-nowrap">
                 <button type="button" class="r-btn r-sm" @click="startEdit(l)" :aria-label="'Edit ' + l.name">Edit</button>
+                <RLink :to="P.noticeData(l.id)" class="r-btn r-sm r-nd-link" :aria-label="'Notice data for ' + l.name">Notice data</RLink>
                 <button type="button" class="r-btn r-sm r-danger" :disabled="busyId === l.id" @click="remove(l)" :aria-label="(confirmId === l.id ? 'Confirm delete ' : 'Delete ') + l.name">{{ busyId === l.id ? 'Deleting…' : confirmId === l.id ? 'Confirm delete' : 'Delete' }}</button>
                 <button v-if="confirmId === l.id" type="button" class="r-btn r-sm r-ghost" @click="confirmId = ''">Keep</button>
               </td>
@@ -81,4 +83,5 @@ async function remove(l) {
 .r-locedit{margin-bottom:20px}
 .r-mr{margin:0 4px 4px 0}
 .r-nowrap .r-btn+.r-btn{margin-left:6px}
+.r-nd-link{text-decoration:none}
 </style>

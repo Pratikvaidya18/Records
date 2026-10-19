@@ -142,3 +142,41 @@ Generation response:
 ```
 
 Files per format: EPF — `ECR_<period>_<location>.txt` (ECR 2.0 `#~#` text) plus the owner's template filled (`ECR_….xlsx` K-EPF-ECR1952 up to wage month 2026-06, `FormVII_….xlsx` C-EPF-VII from 2026-07); a straddling month (2026-09) gives one pair per ceiling basis (`variant: "ceiling 15000.00"`, names end `_ceiling15000`). ESI — `ESIC_MC_….xlsx` (portal columns, text cells) and `ESIC_MC_statement_….xlsx` (owner template K-ESI-MC). PT — statutory-style statement `PT_<State>_….pdf/.xlsx` and the owner's slab-wise `…_slabwise.xlsx` (K-PT-STMT). LWF — `LWF_Maharashtra_….xlsx` (K-LWF-STMT); Karnataka is blocked (no sourced amounts). A member with a missing fact is withheld from the file with a finding; no missing value is written as 0. Field rules, sources and provenance: `backend/returnsout/README.md`. Owner calendar encoding: `backend/compliance/README.md` ("Owner returns pack").
+
+## Statutory display notices and abstracts (notices packs)
+
+Source: the owner-supplied "Records — Abstracts & Notices pack v1.0" in `formats/notices_karma_v1.0` (36 items, 83
+language versions, mail-merge templates; `SOURCE_MANIFEST.json` holds every file's SHA-256). Package
+`backend/notices` loads and verifies it, applies README §6 (which notices apply), fills the templates and converts
+them with the pinned LibreOffice (D-016). Package `platform` (`notices.go`, `notices_upload.go`, `notices_demo.go`)
+stores notice data and runs pack jobs.
+
+**Billing:** the pack is a free add-on included with the one-year Records subscription (pack README). Generating
+and downloading notices packs is **never charged** against the trial allowance or an entitlement; it only requires
+a signed-in member of the org with the capability below. `GET /notices/packs/{id}` returns `"charged": false`.
+
+| Method | Path | Capability | Body | Response |
+|---|---|---|---|---|
+| GET | /locations/{id}/notice-data | `location.read` | — | `{location_id,location,data:{fields,lists},stored,origin,updated_at?,updated_by?,schema:{groups,fields,lists},languages,effective:{fields:{key:{value,source}},lists,list_sources},applicability:{state,sphere,employees,items:[{item_id,title,jurisdiction,display_rule,reason,draft,old_law,poster_a3,languages:[{lang,lang_name,text_status,why,template,include,skipped?}]}],gaps},holiday_calendar:{value,label,provenance_status,source,year,holidays_for_state},generator:{available,pdf,pdf_note?,fonts_missing?,soffice_sha256?}}`. `location_user` sees only its locations (404 otherwise). |
+| PUT | /locations/{id}/notice-data | `location.manage` | `{fields:{key:value},lists:{list:[{col:value}]}}` (replaces the stored data) | 200 same as GET; 422 `validation_failed {errors[]}` for unknown keys, bad enums/dates/numbers, over-long text or lists (> 200 rows) |
+| POST | /notices/packs | `output.create` | `{location_ids:[1..20], include_old_law?:bool, include_draft?:bool, languages?:["en","kn",…]}` | 202 `{id,status:"queued",total}`; 403 `out_of_scope` (location_user); 422 unknown location / language; 429 `too_many_active_packs` (same per-org cap as bundles, 3 active); 503 `notices_unavailable` when the pack is not configured |
+| GET | /notices/packs | `output.read` | — | `{packs:[…]}` (without files), scoped like bundles |
+| GET | /notices/packs/{id} | `output.read` | — | `{id,status:queued/running/done/partial/failed,done,failed,total,request,locations:[{location_id,location_name,state,status,error?,folder,pdf,pdf_note?,report:[ReportRow],gaps,notices}],files:[{n,path,kind:docx/pdf/poster_pdf/report,item_id,lang,display_order,pages,sha256,size,location_id}],engine,charged:false,…}` |
+| GET | /notices/packs/{id}/download.zip | `output.read` | — | ZIP: `<Location>/NN_<item>_<slug>_<LANG>_A4.docx` + `.pdf` (+ `_A3_poster.pdf` for wall abstracts), `<Location>/GENERATION_REPORT.csv`, `MANIFEST.json` (sha256, size, location name and address of every file), `README.txt`. `X-Content-SHA256`. Never charged. |
+| GET | /notices/packs/{id}/files/{n} | `output.read` | — | one file (`n` from `files[]`), integrity-checked; PDFs inline, others as attachment. Never charged. |
+
+`ReportRow`: `{n,item_id,title,lang,text_status,reason,files,blank_fields,status:generated/docx_only/skipped/gap/note,note}`.
+`text_status` is the pack's wording verbatim (e.g. "Unofficial translation – verify", "Official text").
+
+Notice data (`backend/notices/fields.go`): the pack's MASTER_TEMPLATE columns. Fields: establishment, applicability
+(`sphere` Central/State, `employees_count`, `women_employed`, `shift_working`, `include_old_law`, `clra_applicable`,
+`ismw_applicable`, `include_draft_rule_notices`, `extra_languages`), hours and holidays (`holidays_source`:
+`own_list` or `karma_calendar_2026` = the pack's 2026 state calendar, labelled owner_supplied_unverified), wages,
+authorities (Inspector-cum-Facilitator, old-law inspector, SS r.53(4) authorised officer), contract labour, POSH
+Internal Committee order, display dates. Lists: `wage_rates`, `fines`, `rest_days`, `comp_holidays`, `shifts`,
+`workers`, `icc`, `holidays`. Blank values default from the location/organisation (name, address, city,
+registrations, manager, headcount), the latest dataset (active workers, women employed) or the calendar; otherwise
+they print as blank lines. Every MERGEFIELD of the 83 templates maps to one of these sources
+(`TestFieldMappingCoverage`). The input template carries the optional sheets `Notices` and `Notice_<List>`;
+uploads without them are unchanged; uploading them needs `location.manage`. The independent checker is
+`qa/verify_notices.py`.

@@ -3,6 +3,7 @@
 import { test, expect } from '@playwright/test'
 import path from 'node:path'
 import fs from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { caption, shot, center, startClock, outDir, runTag, here } from './helpers.js'
 
 test.describe.configure({ mode: 'serial' })
@@ -383,4 +384,44 @@ test('PR-11 MySpace: a guided conversation for returns, registers, missing facts
   await expect(last()).toContainText('PF inspection pack', { timeout: 30_000 })
   await caption(page, 'The menu works inline too: Inspection pack builder asks for the type, and choosing PF lists the registers that apply', 2800)
   await shot(page, '39-myspace-menu-pf')
+})
+
+test('PR-12 notices: display notices and abstracts for a location', async ({ page }) => {
+  startClock(page)
+  await signIn(page)
+  await page.goto('/records/workspace/locations')
+  await page.getByRole('link', { name: 'Notice data for Pune plant' }).click()
+  await expect(page.getByRole('heading', { name: /Notice data — Pune plant/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Notices that apply' })).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole('region', { name: 'Notices that apply to this location' })).toContainText('ST-MH-SE-01')
+  await caption(page, 'Notice data per location: which display notices apply and why — Maharashtra Form M and Form N (shift working) — with each text status as the pack states it', 3000)
+  await shot(page, '40-notice-data-applicability')
+  await center(page.getByLabel('Inspector-cum-Facilitator — name, address, phone'))
+  await caption(page, 'Authorities, hours, wage rates, rest days, shifts and holidays (synthetic for the demo). Blank values use the location or organisation, or print as blank lines', 3000)
+  await page.getByLabel('Date printed on notices').fill('2026-10-20')
+  await page.getByRole('button', { name: 'Save notice data' }).click()
+  await expect(page.getByText('Notice data saved.')).toBeVisible()
+  await shot(page, '41-notice-data-saved')
+
+  await page.goto('/records/workspace/inspection-packs/new')
+  await center(page.getByRole('heading', { name: 'Notices and abstracts' }))
+  await page.getByRole('checkbox', { name: 'Notices for Bengaluru HQ office' }).check()
+  await page.getByRole('checkbox', { name: 'Notices for Pune plant' }).check()
+  await caption(page, 'Notices and abstracts: choose locations and languages. The pack is included with the subscription and never charged', 2600)
+  await page.getByRole('button', { name: 'Generate notices pack' }).click()
+  await expect(page.locator('[data-test=notices-status]')).toHaveText(/Done|Partial/, { timeout: 240_000 })
+  await center(page.locator('[data-test=notices-pack]'))
+  await expect(page.getByRole('region', { name: 'Notices generated for Pune plant' })).toContainText('ST-MH-SE-01')
+  await expect(page.getByRole('region', { name: 'Notices generated for Bengaluru HQ office' })).toContainText('Kannada')
+  await caption(page, 'Generated per location in display order: why each notice applies, its text status and the blank fields. Languages without an installed font are listed, not printed with missing glyphs', 3200)
+  await shot(page, '42-notices-pack-done')
+  const [zip] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download notices ZIP' }).click()])
+  fs.mkdirSync(outDir, { recursive: true })
+  const zipPath = path.join(outDir, 'notices-bengaluru-pune.zip')
+  await zip.saveAs(zipPath)
+  expect(fs.readFileSync(zipPath).subarray(0, 2).toString()).toBe('PK')
+  // independent checker (qa/verify_notices.py): manifest hashes, location name and address in every PDF, no placeholders
+  const out = execFileSync('python3', ['-I', path.join(here, '..', '..', 'qa', 'verify_notices.py'), zipPath, '--min-pdfs', '1'], { encoding: 'utf-8' })
+  expect(out).toContain('PASS')
+  await caption(page, 'Notices ZIP: DOCX and PDF per notice, A3 posters for wall abstracts, GENERATION_REPORT.csv and a manifest, checked by an independent verifier', 2800)
 })
