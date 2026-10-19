@@ -130,6 +130,7 @@ const periodText = b => b.request?.period_from ? (b.request.period_from === b.re
         <div class="r-card-head"><h2 id="d-loc">Locations</h2><RLink to="/records/workspace/locations" class="r-small">Manage locations</RLink></div>
         <ul class="r-actions-list">
           <li v-for="l in locs.slice(0, 5)" :key="l.id"><span>{{ l.name }}<br><span class="r-xs r-muted">{{ l.city }}, {{ l.state }}</span></span></li>
+          <li v-if="(store.locationsTotal || locs.length) > 5"><RLink to="/records/workspace/locations" class="r-small">All {{ (store.locationsTotal || locs.length).toLocaleString('en-IN') }} locations</RLink></li>
           <li v-if="!locs.length"><span class="r-muted">No locations yet. <RLink to="/records/onboarding">Get started</RLink>.</span></li>
         </ul>
       </section>

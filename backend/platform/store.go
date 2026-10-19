@@ -147,7 +147,8 @@ type BundleItem struct {
 	MissingByBinding map[string]int `json:"missing_by_binding,omitempty"`
 	// Blockers are the renderer's named blockers when it refused the item
 	// (render.BlockedError: code, field, message). Phase 2: operations.
-	Blockers []ItemBlocker `json:"blockers,omitempty"`
+	Blockers       []ItemBlocker `json:"blockers,omitempty"`
+	BundleItemMeta               // phase 2 Q: blocked reason, input hash, reuse, timing (bundle_output.go)
 }
 
 type Bundle struct {
@@ -167,11 +168,13 @@ type Bundle struct {
 	ZipSize    int64                     `json:"zip_size,omitempty"`
 	Downloaded bool                      `json:"downloaded"`
 	Error      string                    `json:"error,omitempty"`
+	Origin     *BundleOrigin             `json:"origin,omitempty"` // phase 2 Q: quick or saved preset, previous version (bundle_output.go)
 }
 
 // Repository is the persistence port. Keep it narrow (see package comment).
 type Repository interface {
 	adminRepository // phase 2: administration (store_admin.go)
+	quickRepository // phase 2 Q: saved bundle presets (store_quick.go)
 	// CreateAccount stores a new user, org and trial subscription atomically.
 	// It returns ErrConflict when the (normalised) email already exists.
 	CreateAccount(u User, o workforce.Org, sub Subscription) error
@@ -267,6 +270,7 @@ type fileState struct {
 	Review        reviewState                   `json:"review"`          // phase 2 workstream B (store_review.go)
 	Gov           govState                      `json:"gov"`             // phase 2 workstream D (store_gov.go)
 	Scope         scopeState                    `json:"scope"`           // phase 2 workstream H (store_scope.go)
+	Quick         quickState                    `json:"quick"`           // phase 2 Q (store_quick.go)
 }
 
 type FileStore struct {
@@ -342,6 +346,7 @@ func (f *FileStore) initMaps() {
 	st.Gov.init()       // phase 2 workstream D (store_gov.go)
 	st.Service.init()   // phase 2 workstream C (store_service.go)
 	st.Scope.init()     // phase 2 workstream H (store_scope.go)
+	st.Quick.init()     // phase 2 Q (store_quick.go)
 }
 
 // persist writes the state atomically. Caller holds f.mu (write).

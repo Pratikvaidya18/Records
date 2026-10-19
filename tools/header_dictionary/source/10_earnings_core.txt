@@ -1,0 +1,179 @@
+# Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+# Core earnings: basic, DA/VDA, HRA, conveyance, special, CCA, other allowance.
+# Regional terms are the names used by state and central government pay orders
+# (e.g. Mahangai Bhatta, Tutti Bhatya, Agavilaipadi, Kshamabatha); spellings vary.
+
+@ earn.basic earn_basic earning
+hint: Code on Wages, 2019 s.2(y)(i): basic pay is included in wages (hint, verify).
+basis: Code on Wages, 2019 s.2(y) (India Code, https://www.indiacode.nic.in); Form II register of wages, Ease of Compliance Rules, 2017 (https://labour.gov.in)
+en HIGH M: Basic | Basic Pay | Basic Salary | Basic Wage | Basic Wages | Basic Earned | Earned Basic | Basic Paid | Actual Basic | Basic Sal | Basic Pay Earned | Basic Salary Earned | Earned Basic Pay | Basic Wages Earned | Basic Wage Earned | Basic Payable | Basic Pay Payable | Gross Basic | Basic Component
+en MEDIUM M: BP | Bsc | Bas | B Pay | Basic Salery | Basic Sallary | Basic Salry | Basic Wags | Basik | Basic Pay (Earned) | Basic Monthly Earned
+en MEDIUM: Basic Wages Payable | Wages (Basic) | Salary (Basic) | Pay (Basic)
+hi-Latn MEDIUM M: Mool Vetan | Mul Vetan | Moolvetan | Mool Tankhwah | Mool Tankha | Mool Pagar | Mul Pagar | Mool Majdoori | Mool Mazdoori | Mool Vetan Rashi
+mr-Latn MEDIUM: Mool Vetan | Mul Vetan | Mul Pagar | Mool Pagar | Mula Vetan | Mulvetan
+gu-Latn MEDIUM: Mul Pagar | Mool Pagar | Mulpagar
+kn-Latn MEDIUM: Mula Vetana | Moola Vetana | Mula Vethana
+ta-Latn MEDIUM: Adippadai Sambalam | Adipadai Sambalam | Adippadai Ootiyam
+te-Latn MEDIUM: Moola Vetanam | Mula Vetanam | Moola Jeetham
+bn-Latn MEDIUM: Mul Beton | Mool Beton | Mul Betan
+ml-Latn MEDIUM: Adisthana Shambalam | Adisthana Sambalam
+hi-Deva HIGH: मूल वेतन | मूलवेतन | मूल पगार | मूल मजदूरी
+mr-Deva HIGH: मूळ वेतन | मूळ पगार
+gu-Gujr HIGH: મૂળ પગાર | મૂળ વેતન
+ta-Taml HIGH: அடிப்படை சம்பளம் | அடிப்படை ஊதியம்
+te-Telu HIGH: మూల వేతనం
+kn-Knda HIGH: ಮೂಲ ವೇತನ
+ml-Mlym HIGH: അടിസ്ഥാന ശമ്പളം
+bn-Beng HIGH: মূল বেতন
+
+@ earn.special_basic earn_basic earning
+hint: Treated with basic under many State minimum-wage notifications (hint, verify).
+basis: Form II register of wages, Ease of Compliance Rules, 2017 (https://labour.gov.in)
+en MEDIUM M: Special Basic | Spl Basic | Special Basic Pay | Spl Basic Pay
+
+@ earn.grade_pay earn_basic earning
+note: Government pay structures (6th CPC) count grade pay with pay in the band as basic pay; confirm for the employer.
+basis: Department of Expenditure pay rules (https://doe.gov.in)
+en MEDIUM M: Grade Pay | GP | Pay in Pay Band | Pay in Band | Band Pay | Pay in the Level | Pay in Level | Pay Matrix Pay
+
+@ earn.stipend earn_basic earning
+note: A stipend under the Apprentices Act, 1961 is not wages; confirm the trainee category before using the basic field.
+basis: Apprentices Act, 1961 (India Code, https://www.indiacode.nic.in)
+en MEDIUM M: Stipend | Stipend Paid | Apprentice Stipend | Trainee Stipend | Stipend Earned | Monthly Stipend | Apprenticeship Stipend | Training Stipend
+hi-Latn LOW: Vrittika | Vrutika
+hi-Deva MEDIUM: वृत्तिका | छात्रवृत्ति
+
+@ earn.da earn_da earning
+hint: Code on Wages, 2019 s.2(y)(ii): dearness allowance is included in wages (hint, verify).
+basis: Code on Wages, 2019 s.2(y) (India Code, https://www.indiacode.nic.in); Form II register of wages, Ease of Compliance Rules, 2017 (https://labour.gov.in)
+en HIGH XMA: Dearness Allowance | DA
+en HIGH M: Dearness | Dearness Allowance Earned | Earned DA | DA Earned | DA Paid | Dearness Allowance Paid | DA Payable | Dearness Allowance Payable | Dearness Allow Earned
+en MEDIUM M: Dearness Pay | DP | Dearness Allowence | Dearness Alowance | Dearnes Allowance | Dearness Allownce | Dearness All | DA Amount Earned | Central DA | CDA | Industrial DA | IDA | Industrial Dearness Allowance | Central Dearness Allowance
+hi-Latn MEDIUM M: Mahangai Bhatta | Mehngai Bhatta | Mahngai Bhatta | Mahgai Bhatta | Mehangai Bhatta | Mahangai Bhata | Mehngai Bhata | Mahangai Bhatta Rashi | Mehgai Bhatta | Mahangaai Bhatta
+mr-Latn MEDIUM: Mahagai Bhatta | Mahagai Bhata | Mahagaai Bhatta
+gu-Latn MEDIUM: Mongvari Bhathu | Monghvari Bhathu | Mongvari Bhattu | Monghvari Bhattu
+ta-Latn MEDIUM: Agavilaipadi | Akavilaippadi | Agavilai Padi | Akavilai Padi
+kn-Latn MEDIUM: Tutti Bhatya | Thutti Bhatya | Tutti Bhathya
+te-Latn MEDIUM: Karuvu Bhatyam | Karuvu Bhathyam | Karavu Bhatyam
+ml-Latn MEDIUM: Kshamabatha | Kshama Batha | Kshamabhatha
+bn-Latn MEDIUM: Mahargha Bhata | Maharghya Bhata | Mahargho Bhata
+hi-Deva HIGH: महंगाई भत्ता | महँगाई भत्ता | महगाई भत्ता | मंहगाई भत्ता
+mr-Deva HIGH: महागाई भत्ता
+gu-Gujr HIGH: મોંઘવારી ભથ્થું | મોંઘવારી ભથ્થુ
+ta-Taml HIGH: அகவிலைப்படி | அகவிலை படி
+kn-Knda HIGH: ತುಟ್ಟಿ ಭತ್ಯೆ
+te-Telu HIGH: కరువు భత్యం
+ml-Mlym HIGH: ക്ഷാമബത്ത
+bn-Beng HIGH: মহার্ঘ ভাতা
+
+@ earn.vda earn_da earning
+hint: Variable DA is dearness allowance: Code on Wages, 2019 s.2(y)(ii) includes it in wages (hint, verify).
+basis: State minimum-wage notifications (VDA revisions published by State labour departments and the Chief Labour Commissioner, https://clc.gov.in)
+en HIGH XMA: Variable Dearness Allowance | VDA
+en HIGH M: Variable DA | Var DA | VDA Earned | Earned VDA | VDA Paid | Variable D A
+en MEDIUM M: Cost of Living Allowance | COLA | Cost of Living | Fixed DA | FDA | Fixed Dearness Allowance | Special DA | Spl DA | Special Dearness Allowance | Variable DA (VDA) | Var Dearness Allowance | V DA
+hi-Latn MEDIUM: Parivartaniya Mahangai Bhatta | Parivartanshil Mahangai Bhatta
+hi-Deva HIGH: परिवर्तनीय महंगाई भत्ता | परिवर्तनशील महंगाई भत्ता
+
+@ amb.basic_da earn_basic earning ambiguous=earn_basic,earn_da,rate_of_wages
+note: A combined "basic + DA" column cannot be split automatically; map the parts separately or use it as the rate of wages.
+basis: Minimum-wage notifications fix a consolidated basic plus VDA rate (https://clc.gov.in)
+en MEDIUM M: Basic + DA | Basic+DA | Basic DA | Basic & DA | Basic and DA | Basic + VDA | Basic+VDA | Basic VDA | Basic & VDA | Basic and VDA | Basic Plus DA | Basic + Dearness Allowance | Basic and Dearness Allowance | Pay + DA | Pay and DA
+
+@ amb.consolidated gross earning ambiguous=gross,earn_basic,rate_of_wages
+note: A consolidated salary may be the gross, the basic of a single-component pay, or the agreed rate; check the pay structure.
+en MEDIUM M: Consolidated | Consolidated Pay | Consolidated Salary | Consolidated Wages | Consolidated Amount | Consolidated Remuneration | Fixed Consolidated | Lumpsum Pay | Lump Sum Pay | Lumpsum Salary | All Inclusive Pay | All Inclusive Salary
+
+@ earn.hra earn_hra earning
+hint: Code on Wages, 2019 s.2(y)(f) excludes house rent allowance from wages, subject to the 50% add-back proviso; counted in full for payment of wages and equal remuneration (hint, verify). Income-tax exemption: Income-tax Act s.10(13A).
+basis: Code on Wages, 2019 s.2(y) (India Code, https://www.indiacode.nic.in); Income-tax Act s.10(13A) (https://incometaxindia.gov.in)
+en HIGH XMA: House Rent Allowance | HRA
+en HIGH M: House Rent | Hse Rent | Hse Rent Allowance | HR Allowance | HR Allow | House Rent Allow | House Rental Allowance | Rent Allowance | Rent Allow | HRA Earned | Earned HRA | HRA Paid | HRA Payable | House Rent Allowance Earned | House Rent Alw | H Rent | H R Allowance | House Rent Allce | House Rent All
+en MEDIUM M: House Allowance | Housing Allowance | House Rent Allowence | House Rent Allownce | Hous Rent Allowance | House Rant Allowance | Houserent Allowance | Houserent | HRA Allowance | HRA Allow | House Rent Assistance | Accommodation Allowance | Quarters Allowance
+hi-Latn MEDIUM M: Makan Kiraya Bhatta | Makaan Kiraya Bhatta | Makan Kiraya Bhata | Ghar Kiraya Bhatta | Ghar Bhada Bhatta | Gruh Bhada Bhatta | Grih Bhada Bhatta | Awas Bhatta | Aawas Bhatta | Makan Bhatta | Kiraya Bhatta
+mr-Latn MEDIUM: Gharbhade Bhatta | Ghar Bhade Bhatta | Gharbhada Bhatta | Gharbhade Bhata
+gu-Latn MEDIUM: Ghar Bhadu Bhathu | Gharbhadu Bhathu | Ghar Bhada Bhathu | Gharbhada Bhathu
+ta-Latn MEDIUM: Veettu Vaadagai Padi | Vittu Vadagai Padi | Veetu Vadagai Padi | Veettu Vaadagaippadi
+kn-Latn MEDIUM: Mane Badige Bhatya | Mane Baadige Bhatya
+te-Latn MEDIUM: Inti Adde Bhatyam | Inti Adde Bhathyam
+ml-Latn MEDIUM: Veettu Vaadaka Batha | Veetu Vadaka Batha
+bn-Latn MEDIUM: Bari Bhara Bhata | Baari Bhara Bhata | Bari Bhara Bhatta
+hi-Deva HIGH: मकान किराया भत्ता | मकान किराया | गृह भाड़ा भत्ता | आवास भत्ता | मकान भत्ता
+mr-Deva HIGH: घरभाडे भत्ता | घर भाडे भत्ता | घरभाडे
+gu-Gujr HIGH: ઘરભાડા ભથ્થું | ઘર ભાડું ભથ્થું | ઘરભાડું ભથ્થું
+ta-Taml HIGH: வீட்டு வாடகைப்படி | வீட்டு வாடகை படி
+kn-Knda HIGH: ಮನೆ ಬಾಡಿಗೆ ಭತ್ಯೆ
+te-Telu HIGH: ఇంటి అద్దె భత్యం
+ml-Mlym HIGH: വീട്ടുവാടക ബത്ത | വീട്ടുവാടക അലവൻസ്
+bn-Beng HIGH: বাড়ি ভাড়া ভাতা | বাড়িভাড়া ভাতা
+
+@ earn.cca earn_other_allowance earning
+note: City compensatory allowance has no Records field of its own; it is kept with other allowances.
+hint: Not among the s.2(y) exclusions, so ordinarily part of wages (hint, verify).
+basis: Central government CCA orders (https://doe.gov.in); common usage
+en HIGH XMA: City Compensatory Allowance | CCA
+en HIGH M: City Allowance | City Comp Allowance | City Compensation Allowance | City Comp Allow | City Compensatory Allow | City Comp | City Compensatory
+en MEDIUM M: Metro Allowance | Metro City Allowance | City Compensatory Allowence | Compensatory City Allowance
+hi-Latn MEDIUM: Nagar Pratikar Bhatta | Nagar Pratikar Bhata | Nagar Bhatta | Shahar Bhatta
+hi-Deva HIGH: नगर प्रतिकर भत्ता | नगर प्रतिपूरक भत्ता
+
+@ earn.conveyance earn_conveyance earning
+hint: Code on Wages, 2019 s.2(y)(d) excludes conveyance allowance and the value of travelling concession from wages, subject to the 50% add-back proviso (hint, verify).
+basis: Code on Wages, 2019 s.2(y) (India Code, https://www.indiacode.nic.in)
+en HIGH MA: Conveyance Allowance | Transport Allowance | Transportation Allowance | Conv Allowance | Local Conveyance Allowance | Commuting Allowance | Commute Allowance
+en HIGH XM: Conveyance | Conv | TA | Transport | Local Conveyance | Conveyance Earned | Conveyance Paid | Earned Conveyance | Conveyance Reimbursement | Conveyance Reimb | Transport Allow | Conv Allow | Convey Allowance
+en MEDIUM M: Conveyence | Conveyence Allowance | Convayance | Convayance Allowance | Conveyance Allowence | Conveynce | Conveyance All | Conv All | Transport Reimbursement | Travel Allowance | Travelling Allowance | Traveling Allowance | Travel Allow | Local Travel Allowance | Bus Allowance | Bus Fare Allowance | Cab Allowance | Commuter Allowance | Transport Subsidy | Travel Reimbursement | Conveyance Charges Reimbursement
+hi-Latn MEDIUM M: Vahan Bhatta | Vaahan Bhatta | Yatayat Bhatta | Parivahan Bhatta | Yatra Bhatta | Vahan Bhata | Sawari Bhatta
+mr-Latn MEDIUM: Pravas Bhatta | Vahan Bhatta | Pravas Bhata
+ta-Latn LOW: Pokkuvarathu Padi | Payana Padi
+hi-Deva HIGH: वाहन भत्ता | परिवहन भत्ता | यात्रा भत्ता | यातायात भत्ता | सवारी भत्ता
+mr-Deva HIGH: प्रवास भत्ता | वाहन भत्ता
+gu-Gujr MEDIUM: વાહન ભથ્થું | મુસાફરી ભથ્થું
+ta-Taml LOW: போக்குவரத்துப் படி | பயணப்படி
+kn-Knda MEDIUM: ಪ್ರಯಾಣ ಭತ್ಯೆ | ವಾಹನ ಭತ್ಯೆ
+te-Telu MEDIUM: ప్రయాణ భత్యం | రవాణా భత్యం
+bn-Beng MEDIUM: যাতায়াত ভাতা | পরিবহন ভাতা
+
+@ earn.vehicle earn_conveyance earning
+note: Vehicle, car and fuel payments are closest to conveyance; the income-tax treatment of a car or fuel reimbursement differs, so confirm before classifying.
+hint: Code on Wages, 2019 s.2(y)(d) excludes conveyance allowance (hint, verify whether this payment is one).
+basis: Code on Wages, 2019 s.2(y) (India Code, https://www.indiacode.nic.in); common usage
+en MEDIUM MA: Vehicle Allowance | Car Allowance | Car Maintenance Allowance | Vehicle Maintenance Allowance | Two Wheeler Allowance | Bike Allowance | Fuel Allowance | Petrol Allowance | Diesel Allowance | Vehicle Running Allowance | Mileage Allowance | Kilometre Allowance | Km Allowance | Car Running Allowance | Four Wheeler Allowance | Scooter Allowance
+en MEDIUM M: Vehicle Maintenance | Car Maintenance | Fuel Reimbursement | Petrol Reimbursement | Fuel Reimb | Petrol Reimb | Vehicle Reimbursement | Car Reimbursement | Fuel | Petrol | Fuel Expenses | Petrol Expenses | Car Expenses Reimbursement | Car Lease | Vehicle Hire Charges | Mileage Reimbursement | Fuel and Maintenance | Fuel & Maintenance | Vehicle Running Expenses
+hi-Latn LOW: Petrol Bhatta | Eendhan Bhatta | Indhan Bhatta
+hi-Deva MEDIUM: पेट्रोल भत्ता | ईंधन भत्ता
+
+@ earn.special earn_special earning
+hint: Not among the s.2(y) exclusions; an allowance paid to all employees is ordinarily part of wages (hint, verify; cf. Supreme Court, Regional PF Commissioner v. Vivekananda Vidyamandir, 2019).
+basis: Code on Wages, 2019 s.2(y) (India Code, https://www.indiacode.nic.in); common usage
+en HIGH MA: Special Allowance | Spl Allowance | Spcl Allowance | Spl. Allowance | Special Allow
+en HIGH M: Spl Allow | Spl Alw | Special Alw | Special Allowance Earned | Earned Special Allowance | Special Allowance Paid | Spl Allowance Earned | SPL ALLW
+en MEDIUM M: SA | Special Pay | Spl Pay | Spl All | Special All | Special Allownce | Speical Allowance | Specail Allowance | Special Allowence | Spcl Allow | Spl Allce | Specl Allowance
+hi-Latn MEDIUM: Vishesh Bhatta | Vishesh Bhata | Visesh Bhatta | Vishes Bhatta
+hi-Deva HIGH: विशेष भत्ता
+gu-Gujr MEDIUM: ખાસ ભથ્થું | વિશેષ ભથ્થું
+ta-Taml MEDIUM: சிறப்புப் படி | சிறப்பு படி
+kn-Knda MEDIUM: ವಿಶೇಷ ಭತ್ಯೆ
+te-Telu MEDIUM: ప్రత్యేక భత్యం
+bn-Beng MEDIUM: বিশেষ ভাতা
+
+@ amb.special earn_special earning ambiguous=earn_special,earn_other_allowance,earn_da
+note: "Special" alone may be a special allowance, a special pay or (under some State minimum-wage notifications) the variable DA; choose after checking the pay structure.
+en MEDIUM: Special | Spl | Spcl | Spl. | Special Pay/Allowance | Special Component | Special Earnings
+
+@ earn.other_allowance earn_other_allowance earning
+basis: Form II register of wages ("Others"), Ease of Compliance Rules, 2017 (https://labour.gov.in); CLRA Central Rules Form XVII ("other cash payments")
+en HIGH MA: Other Allowance | Oth Allowance | Others Allowance | Misc Allowance | Miscellaneous Allowance | Sundry Allowance | Additional Allowance | Addl Allowance | Extra Allowance | Supplementary Allowance | Fixed Allowance | General Allowance | Personal Allowance | Compensatory Allowance | Adhoc Allowance | Ad Hoc Allowance | Flexi Allowance | Flexible Allowance | Balance Allowance
+en HIGH M: Other Allowances | Allowances Others | Allowance Others | Other Allow | Others Allow | Oth Allow | Misc Allow | Other Cash Payments | Other Cash Payment | Ad-hoc Pay | Adhoc Pay | Ad Hoc | Adhoc | Ad-hoc | Ad Hoc Payment
+en MEDIUM M: Other Earnings | Other Earning | Oth Earnings | Others Earnings | Misc Earnings | Misc Earning | Miscellaneous Earnings | Other Pay | Other Payments | Other Payment | Additional Pay | Addl Pay | Extra Pay | Other Allowence | Other Alowance | Sundry Earnings | Other Benefits | Flexible Benefit Plan | Flexi Benefit Plan | Flexible Benefits | FBP | Flexi Pay | Flexible Pay | Personal Pay | Interim Relief | IR | Allowances (Others) | Others Allowances | Other Additions | Additions Others
+hi-Latn MEDIUM M: Anya Bhatta | Anya Bhatte | Any Bhatta | Itar Bhatta | Vividh Bhatta | Atirikt Bhatta
+hi-Deva HIGH: अन्य भत्ता | अन्य भत्ते | विविध भत्ता | अतिरिक्त भत्ता | अन्य नकद भुगतान
+mr-Deva HIGH: इतर भत्ता | इतर भत्ते
+gu-Gujr MEDIUM: અન્ય ભથ્થું | અન્ય ભથ્થા
+
+@ amb.allowance earn_other_allowance earning ambiguous=earn_other_allowance,earn_special,deduct_other
+note: A generic label: confirm which allowance (or deduction) the column holds.
+en MEDIUM: Allowance | Allowances | Allow | Alw | Allw | Allce | Other | Others | Misc | Miscellaneous | Sundry | Sundries | Extra | Additional | Addition | Additions | Allowance Amount | Allowances Amount | Allowance Amt | Total Allowance | Total Allowances | Allowances Total | Other Amount | Others Amount | Misc Amount | Variable Allowance
+hi-Latn MEDIUM: Bhatta | Bhatte | Bhata | Bhathu | Bhatya | Padi | Batha | Bhatyam
+hi-Deva MEDIUM: भत्ता | भत्ते | अन्य
+mr-Deva MEDIUM: इतर

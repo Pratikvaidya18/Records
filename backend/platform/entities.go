@@ -973,7 +973,13 @@ type workContextEntity struct {
 	ParentEntityID string   `json:"parent_entity_id,omitempty"`
 	Status         string   `json:"status"`
 	LocationIDs    []string `json:"location_ids"`
+	LocationCount  int      `json:"location_count"`
 }
+
+// contextLocationListMax: above this many visible locations the context
+// answer carries counts only, and the switcher pages through
+// GET /locations?entity_id= instead of receiving every location.
+const contextLocationListMax = 500
 
 func (s *Server) contextView(a *authCtx) (map[string]any, *apiError) {
 	all, locs, err := s.orgEntities(a.Org.ID)
@@ -1003,17 +1009,25 @@ func (s *Server) contextView(a *authCtx) (map[string]any, *apiError) {
 		State    string `json:"state"`
 	}
 	lr := []locRef{}
+	paged := len(visible) > contextLocationListMax
+	for i := range ents {
+		ents[i].LocationCount = len(ents[i].LocationIDs)
+		if paged {
+			ents[i].LocationIDs = []string{}
+		}
+	}
 	for _, l := range locs {
-		if visible[l.ID] {
+		if visible[l.ID] && !paged {
 			lr = append(lr, locRef{ID: l.ID, Name: l.Name, EntityID: l.EntityID, State: l.State})
 		}
 	}
 	// Periods available under the current scope (from datasets).
 	periods := map[string]bool{}
+	scope := locationScopeSet(a)
 	if ds, err := s.repo.ListDatasets(a.Org.ID); err == nil {
 		for _, d := range ds {
 			for _, m := range d.Months {
-				if a.inScope(m.LocationID) {
+				if scope == nil || scope[m.LocationID] {
 					periods[m.Period] = true
 				}
 			}
@@ -1029,7 +1043,7 @@ func (s *Server) contextView(a *authCtx) (map[string]any, *apiError) {
 	}
 	return map[string]any{"context": map[string]any{"entity_id": c.EntityID, "location_ids": c.LocationIDs, "period": c.Period, "updated_at": c.UpdatedAt},
 		"entity": active, "entities": ents, "locations": lr, "periods": sortedKeys(periods),
-		"requires_client": consultant, "client_required": a.needsClient, "org_kind": orgKindOr(a.Org.Kind),
+		"requires_client": consultant, "client_required": a.needsClient, "locations_paged": paged, "org_kind": orgKindOr(a.Org.Kind),
 		// The org the context belongs to: under support access (phase 2 E) this
 		// is the client org being acted in, not the operator's own org.
 		"org_id": a.Org.ID, "org_name": a.Org.Name, "acting": a.Grant != nil}, nil

@@ -2,6 +2,7 @@
 <script setup>
 // CL-REP-04 Binder export centre: registers + returns + records evidence ZIP
 // for a selected scope. Locked pack versions are preferred.
+import LocationPicker from '../../components/LocationPicker.vue'; // phase 2 A: paged, searchable
 import {ref, reactive, computed, onMounted} from 'vue';
 import ApiAlert from '../../components/ApiAlert.vue';
 import {saveBlob} from '../../ownerH.js';
@@ -34,7 +35,7 @@ async function run() {
         <label class="r-check"><input v-model="f.records" type="checkbox" /> Records evidence (maintain-only records)</label>
       </fieldset>
       <fieldset class="r-field"><legend>Locations (none selected = all)</legend>
-        <label v-for="l in store.locations || []" :key="l.id" class="r-check"><input v-model="sel" type="checkbox" :value="l.id" /> {{ l.name }}</label>
+        <LocationPicker v-model="sel" multiple label="Locations" />
       </fieldset>
       <p class="r-xs r-muted">A bundle is included once it has been downloaded (trial allowance) or the plan covers it, and only when its approval rules allow download. Anything left out is listed in README.txt.</p>
       <div class="r-form-actions"><button type="submit" class="r-btn r-primary" :disabled="Boolean(missing) || busy" :title="missing">{{ busy ? 'Assembling…' : 'Export binder (ZIP)' }}</button><span class="r-xs r-muted">{{ missing }}</span></div>

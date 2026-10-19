@@ -2,6 +2,7 @@
 // Records run · Review: POST /validations on the run context (dataset,
 // periods, locations), tiers with honest 402 handling, and the Platinum
 // restructure panel. The dataset/period/location controls edit the shared run.
+import LocationPicker from './LocationPicker.vue'; // phase 2 A: paged, searchable
 import {ref, computed, watch} from 'vue';
 import RLink from './RLink.vue';
 import ApiAlert from './ApiAlert.vue';
@@ -60,10 +61,6 @@ const groups = computed(() => SEVERITIES.filter(s => !sevFilter.value || s === s
 }).filter(g => g.count));
 const locked = computed(() => Object.entries(report.value?.locked_by_tier || {}).filter(([, n]) => n > 0).sort((a, b) => tierRank(a[0]) - tierRank(b[0])));
 const blocking = computed(() => findings.value.filter(f => f.blocking).length);
-function toggleAllLocations() {
-  const all = (store.locations || []).map(l => l.id);
-  run.locationIds = run.locationIds.length === all.length ? [] : all;
-}
 </script>
 
 <template>
@@ -88,10 +85,8 @@ function toggleAllLocations() {
           </div>
         </fieldset>
         <fieldset class="r-field">
-          <legend class="r-label">Locations <button v-if="store.locations?.length" type="button" class="r-link-btn r-xs" @click="toggleAllLocations">{{ run.locationIds.length === store.locations?.length ? 'Clear' : 'All' }}</button></legend>
-          <div class="r-checks">
-            <label v-for="l in store.locations || []" :key="l.id" class="r-check"><input type="checkbox" :value="l.id" v-model="run.locationIds" /> {{ l.name }}</label>
-          </div>
+          <legend class="r-label">Locations</legend>
+          <LocationPicker v-model="run.locationIds" multiple label="Locations" />
         </fieldset>
         <fieldset class="r-field r-tier-pick">
           <legend class="r-label">Depth</legend>

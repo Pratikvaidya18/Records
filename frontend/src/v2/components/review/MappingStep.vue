@@ -11,6 +11,7 @@
 // committed until you convert, and conversion runs the same template parser
 // so every upload check applies. Search, keyboard selection (↑ ↓, Enter to
 // accept, U for unused, Ctrl+Z to undo), bulk decisions and undo.
+import LocationPicker from '../LocationPicker.vue'; // phase 2 A: typeahead
 import {ref, computed, onMounted, nextTick} from 'vue';
 import ApiAlert from '../ApiAlert.vue';
 import RLink from '../RLink.vue';
@@ -343,8 +344,8 @@ function setLookup(c, text) {
       <div class="r-card-body r-stack">
         <div class="rv-form-row">
           <label v-if="!mappedTargets.has('period')" class="r-field"><span class="r-label">Wage period for every row</span><input v-model="defaults.period" placeholder="YYYY-MM" pattern="\d{4}-\d{2}" /></label>
-          <label v-if="!mappedTargets.has('location_name')" class="r-field"><span class="r-label">Location for every row</span>
-            <select v-model="defaults.location_name"><option value="">Choose a location</option><option v-for="l in store.locations || []" :key="l.id" :value="l.name">{{ l.name }}</option></select></label>
+          <div v-if="!mappedTargets.has('location_name')" class="r-field"><span class="r-label">Location for every row</span>
+            <LocationPicker v-model="defaults.location_name" value-key="name" label="Location for every row" /></div>
         </div>
         <p class="r-small" data-test="map-gate"><strong>Mandatory mapped: {{ neededMet.length }}/{{ needed.length }}</strong> · Conflicts: {{ conflicts }}<template v-if="neededMet.length < needed.length"> · missing {{ needed.filter(k => !neededMet.includes(k)).join(', ') }}</template></p>
         <div class="r-row rv-sticky-actions">

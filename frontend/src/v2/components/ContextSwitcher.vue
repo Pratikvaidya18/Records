@@ -3,6 +3,7 @@
 // Header context switcher (phase 2 A): active company / client / employer →
 // location scope → period, saved on the server per user. Warns before
 // discarding unsaved work (DESIGN_SYSTEM: "Changes warn before discarding").
+import LocationPicker from './LocationPicker.vue'; // phase 2 A: large organisations
 import {ref, reactive, computed, watch, nextTick, onMounted, onUnmounted} from 'vue';
 import Icon from './Icon.vue';
 import RLink from './RLink.vue';
@@ -36,6 +37,8 @@ const draftLocs = computed(() => {
   const e = wctx.entities.find(x => x.id === draft.entity_id);
   return e ? wctx.locations.filter(l => e.location_ids.includes(l.id)) : [];
 });
+// Number of locations of the chosen entity (counts only for large organisations).
+const draftCount = computed(() => wctx.locationsPaged ? (wctx.entities.find(x => x.id === draft.entity_id)?.location_count || 0) : draftLocs.value.length);
 const periodOptions = computed(() => {
   const set = new Set(wctx.periods);
   if (wctx.context.period) set.add(wctx.context.period);
@@ -92,11 +95,12 @@ async function apply() {
         </select>
       </label>
       <p v-if="consultant && !wctx.entities.length" class="r-xs r-muted">No clients are assigned to you yet. <RLink to="/records/workspace/clients">Client portfolio</RLink></p>
-      <fieldset v-if="draft.entity_id && draftLocs.length" class="r-ctx-locs">
+      <fieldset v-if="draft.entity_id && draftCount" class="r-ctx-locs">
         <legend class="r-label">Location scope</legend>
-        <label class="r-check"><input type="radio" :value="true" v-model="draft.all" name="ctx-all" /> All {{ draftLocs.length }} location{{ draftLocs.length === 1 ? '' : 's' }}</label>
+        <label class="r-check"><input type="radio" :value="true" v-model="draft.all" name="ctx-all" /> All {{ draftCount.toLocaleString('en-IN') }} location{{ draftCount === 1 ? '' : 's' }}</label>
         <label class="r-check"><input type="radio" :value="false" v-model="draft.all" name="ctx-all" /> Selected locations</label>
-        <div v-if="!draft.all" class="r-ctx-loclist">
+        <LocationPicker v-if="!draft.all && wctx.locationsPaged" v-model="draft.location_ids" multiple :entity-id="draft.entity_id" :max-select="500" label="Locations in the work context" :page-size="30" />
+        <div v-else-if="!draft.all" class="r-ctx-loclist">
           <label v-for="l in draftLocs" :key="l.id" class="r-check"><input type="checkbox" :value="l.id" v-model="draft.location_ids" /> {{ l.name }} <span class="r-xs r-muted">{{ l.state }}</span></label>
         </div>
       </fieldset>

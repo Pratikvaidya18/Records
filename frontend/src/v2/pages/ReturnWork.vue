@@ -8,6 +8,7 @@
 //   ret_…        one calendar item: inputs, generation, filing details,
 //                evidence and "mark as filed"
 // Prepared from your data; Records does not file returns.
+import LocationPicker from '../components/LocationPicker.vue'; // phase 2 A: typeahead
 import {computed, onMounted, reactive, ref, watch} from 'vue';
 import ApiAlert from '../components/ApiAlert.vue';
 import RLink from '../components/RLink.vue';
@@ -198,8 +199,8 @@ watch(rid, load);
         <label class="r-field"><span>Return form</span><select v-model="pick.form" :aria-invalid="pickErr.form_id ? 'true' : null"><option value="">Choose…</option>
           <option v-for="f in forms" :key="f.id" :value="f.id" :disabled="!f.supported">{{ f.form }} — {{ f.title.slice(0, 70) }} ({{ f.frequency }}){{ f.supported ? '' : ' — unsupported format' }}</option></select>
           <span v-if="pickErr.form_id" class="r-field-error">{{ pickErr.form_id }}</span></label>
-        <label class="r-field"><span>Location</span><select v-model="pick.location" :aria-invalid="pickErr.location_id ? 'true' : null"><option value="">Choose…</option><option v-for="l in store.locations || []" :key="l.id" :value="l.id">{{ l.name }} ({{ l.state }})</option></select>
-          <span v-if="pickErr.location_id" class="r-field-error">{{ pickErr.location_id }}</span></label>
+        <div class="r-field"><span>Location</span><LocationPicker v-model="pick.location" label="Location" />
+          <span v-if="pickErr.location_id" class="r-field-error">{{ pickErr.location_id }}</span></div>
         <label class="r-field"><span>Last month of the return period</span><input v-model="pick.period" type="month" :aria-invalid="pickErr.period ? 'true' : null" />
           <small>{{ formOf(pick.form)?.frequency === 'half-yearly' ? 'June or December' : formOf(pick.form)?.calendar_year ? 'December (year ending 31 December)' : 'the year-end month' }}</small>
           <span v-if="pickErr.period" class="r-field-error">{{ pickErr.period }}</span></label>

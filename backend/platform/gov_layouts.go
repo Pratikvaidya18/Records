@@ -37,6 +37,7 @@ const (
 	govMaxLayoutExpect   = 60
 	govMaxLayoutHistory  = 60
 	govMaxLayoutLabelLen = 200
+	govMaxLayoutLineLen  = 1000
 )
 
 // ---------- picker: fields, operations, blocks ----------
@@ -1032,8 +1033,14 @@ func (s *Server) govStructuralIssues(l GovLayout) []govIssue {
 		if why := govUnsafeText(v); why != "" {
 			out = append(out, govNewIssue("error", "unsafe_text", field, label+" "+why+"."))
 		}
-		if len(v) > govMaxLayoutLabelLen {
-			out = append(out, govNewIssue("error", "too_long", field, fmt.Sprintf("%s is longer than %d characters.", label, govMaxLayoutLabelLen)))
+		// Title and footer lines carry the prescribed notes verbatim, which
+		// can be long; headings and labels stay short enough to print.
+		limit := govMaxLayoutLabelLen
+		if strings.HasPrefix(field, "entry.title_lines") || strings.HasPrefix(field, "entry.footer_lines") {
+			limit = govMaxLayoutLineLen
+		}
+		if len(v) > limit {
+			out = append(out, govNewIssue("error", "too_long", field, fmt.Sprintf("%s is longer than %d characters.", label, limit)))
 		}
 	}
 	req(e.Title, "entry.title", "The register title")

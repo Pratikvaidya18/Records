@@ -24,6 +24,7 @@ export const wctx = reactive({
   clientRequired: false,
   orgKind: '',
   orgName: '',         // the org the context belongs to (the client org under support access)
+  locationsPaged: false, // more than 500 locations: entities carry counts and pickers search the server
   version: 0,          // bumped on every confirmed switch
 });
 
@@ -37,6 +38,7 @@ function apply(v) {
   wctx.clientRequired = Boolean(v?.client_required);
   wctx.orgKind = v?.org_kind || '';
   wctx.orgName = v?.org_name || '';
+  wctx.locationsPaged = Boolean(v?.locations_paged);
   wctx.loaded = true; wctx.available = true; wctx.error = null;
 }
 
@@ -66,7 +68,7 @@ export async function saveContext(next) {
 
 export function resetContext() {
   Object.assign(wctx, {loaded: false, available: true, error: null, context: {entity_id: '', location_ids: [], period: ''}, entity: null,
-    entities: [], locations: [], periods: [], requiresClient: false, clientRequired: false, orgKind: '', orgName: ''});
+    entities: [], locations: [], periods: [], requiresClient: false, clientRequired: false, orgKind: '', orgName: '', locationsPaged: false});
 }
 watch(() => session.user?.id, (id, old) => { if (id !== old) resetContext(); });
 // Starting or ending support access (phase 2 E) switches the org every request
@@ -82,6 +84,11 @@ export const entityNoun = computed(() => ({consultant: 'client', contractor: 'em
 export const activeEntityName = computed(() => wctx.entity?.name || '');
 export const scopeLocations = computed(() => {
   const e = wctx.entities.find(x => x.id === wctx.context.entity_id);
+  if (wctx.locationsPaged) { // phase 2 A: large organisations get counts, not every id
+    const all = e ? (e.location_count || 0) : wctx.entities.reduce((n, x) => n + (x.location_count || 0), 0);
+    const chosen = wctx.context.location_ids?.length || all;
+    return {all, chosen, ids: wctx.context.location_ids || []};
+  }
   const ids = e ? e.location_ids : wctx.locations.map(l => l.id);
   const chosen = wctx.context.location_ids?.length ? wctx.context.location_ids.filter(id => ids.includes(id)) : ids;
   return {all: ids.length, chosen: chosen.length, ids: chosen};

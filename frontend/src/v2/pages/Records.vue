@@ -7,6 +7,7 @@
 // runId "new" is the run being prepared in this session; once a bundle is
 // generated its id is the run id. The run context lives in the store so it
 // survives moving between steps. Steps without a backend show Unavailable.
+import LocationPicker from '../components/LocationPicker.vue'; // phase 2 A: paged, searchable
 import {computed, onMounted, nextTick, ref, watch} from 'vue';
 import RLink from '../components/RLink.vue';
 import Icon from '../components/Icon.vue';
@@ -65,15 +66,11 @@ const datasets = computed(() => store.datasets || []);
 const recent = computed(() => byNewest(store.bundles).slice(0, 8));
 const preset = computed(() => INSPECTIONS.find(i => i.value === run.inspection)?.label || '');
 const locLabel = computed(() => {
-  const n = run.locationIds.length, all = store.locations?.length || 0;
+  const n = run.locationIds.length, all = store.locationsTotal || store.locations?.length || 0;
   return run.scope === 'zones' ? `Zones: ${run.zones.join(', ') || 'none'}` : !all ? 'No locations' : n === all ? `All ${all} locations` : `${n} of ${all} locations`;
 });
 const periodsLabel = computed(() => !run.periods.length ? 'No period' : run.periods.length === 1 ? periodLabel(run.periods[0])
   : `${periodLabel(runFrom.value)} → ${periodLabel(runTo.value)} (${run.periods.length})`);
-function toggleAllLocations() {
-  const all = (store.locations || []).map(l => l.id);
-  run.locationIds = run.locationIds.length === all.length ? [] : all;
-}
 function uploaded(ds) { if (ds?.id) setRunDataset(ds.id); }
 const needsBundle = computed(() => ['processing', 'preview', 'delivery', 'approval', 'requests'].includes(slug.value));
 
@@ -129,10 +126,8 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
           <small v-else>Periods are those present in the chosen dataset. <button type="button" class="r-link-btn" @click="goto('sources')">Change dataset</button></small>
         </fieldset>
         <fieldset class="r-field">
-          <legend class="r-label">Locations <button v-if="store.locations?.length" type="button" class="r-link-btn r-xs" @click="toggleAllLocations">{{ run.locationIds.length === store.locations?.length ? 'Clear' : 'All' }}</button></legend>
-          <div class="r-checks">
-            <label v-for="l in store.locations || []" :key="l.id" class="r-check"><input type="checkbox" :value="l.id" v-model="run.locationIds" /> {{ l.name }} <span class="r-xs r-muted">{{ l.state }}</span></label>
-          </div>
+          <legend class="r-label">Locations</legend>
+          <LocationPicker v-if="store.locations?.length" v-model="run.locationIds" multiple label="Locations" />
           <small v-if="store.locations && !store.locations.length">No locations yet.</small>
           <small><RLink :to="P.locations">Manage locations</RLink></small>
         </fieldset>

@@ -152,7 +152,19 @@ export function createMockApi(opts = {}) {
     'GET /me': () => json(200, {user: state.user, org: state.org, csrf: state.csrf, subscription: state.subscription, ...(opts.me || {})}),
     'GET /plans': () => json(200, demoPlans()),
     'GET /validation/rules': () => json(200, demoRuleCatalogue()),
-    'GET /locations': () => json(200, state.locations),
+    'GET /locations': ({query}) => { // phase 2 A: paged, filtered and searched like the server (location_list.go)
+      if (!['limit', 'after', 'q', 'state', 'type', 'entity_id', 'zone', 'ids', 'fields'].some(k => k in query)) return json(200, state.locations);
+      const q = (query.q || '').toLowerCase(), ids = query.ids ? query.ids.split(',') : null;
+      const m = state.locations.filter(l => (!ids || ids.includes(l.id)) && (!query.state || l.state === query.state) && (!query.zone || l.zone === query.zone)
+        && (!query.type || (l.establishment_types || []).includes(query.type)) && (!q || [l.name, l.code, l.city, l.pin, l.address].some(v => String(v || '').toLowerCase().includes(q))))
+        .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+      const count = (key, vals) => Object.entries(vals.reduce((o, v) => (v ? (o[v] = (o[v] || 0) + 1, o) : o), {})).map(([value, n]) => ({value, count: n})).sort((a, b) => a.value.localeCompare(b.value));
+      const facets = {states: count('state', state.locations.map(l => l.state)), zones: count('zone', state.locations.map(l => l.zone)), types: count('type', state.locations.flatMap(l => l.establishment_types || []))};
+      if (query.fields === 'id') return json(200, {ids: m.map(l => l.id), total: m.length, total_in_scope: state.locations.length, facets});
+      const limit = Math.min(Number(query.limit) || 100, 500), from = query.after ? m.findIndex(l => l.id === query.after) + 1 : 0;
+      const page = m.slice(from, from + limit);
+      return json(200, {locations: page, total: m.length, total_in_scope: state.locations.length, facets, next: from + limit < m.length ? page[page.length - 1].id : ''});
+    },
     'POST /locations': ({body}) => { const l = {...body, id: 'loc-' + state.seq++, org_id: state.org.id}; state.locations.push(l); return json(201, l); },
     'PUT /locations/:id': ({body, params}) => { const i = state.locations.findIndex(l => l.id === params.id); if (i < 0) return json(404, {error: 'not found', code: 'not_found'}); state.locations[i] = {...body, id: params.id}; return json(200, state.locations[i]); },
     'DELETE /locations/:id': ({params}) => { state.locations = state.locations.filter(l => l.id !== params.id); return json(204, null); },

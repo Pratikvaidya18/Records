@@ -6,7 +6,10 @@ import {tierRank, sortPeriods, TERMINAL_BUNDLE} from './constants.js';
 
 export const store = reactive({
   datasets: null,   // null = not loaded yet
-  locations: null,
+  locations: null,  // first page (up to 500, name order) of GET /locations?limit=500
+  locationsTotal: 0, // every location in scope (phase 2 A: lists page past 500)
+  locationIds: [],   // every in-scope id, for "all locations" selections
+  locationFacets: {states: [], zones: [], types: []},
   bundles: null,    // GET /bundles summaries (no items)
   datasetsError: '',
   locationsError: '',
@@ -46,12 +49,39 @@ export async function refreshDatasets() {
   normaliseRun();
   return store.datasets;
 }
+// Locations are paged (phase 2 A): an organisation may hold 10,000. The
+// store keeps the first page for small screens, the total, every id (for an
+// "all locations" run) and a name cache; pickers search the server
+// (components/LocationPicker.vue).
+export const LOCATION_PAGE = 500;
+export const locationNames = reactive({});
+export function rememberLocations(list) { for (const l of list || []) if (l?.id) locationNames[l.id] = l.name; }
 export async function refreshLocations() {
   const g = listGen;
-  try { const v = asList(await api('/locations'), 'locations'); if (g !== listGen) return store.locations; store.locations = v; store.locationsError = ''; }
-  catch (e) { store.locationsError = e.message; if (store.locations === null) store.locations = []; throw e; }
+  try {
+    const v = await api(`/locations?limit=${LOCATION_PAGE}`);
+    const page = asList(v, 'locations'), total = Number(v?.total ?? page.length);
+    const ids = total > page.length ? asList(await api('/locations?fields=id'), 'ids') : page.map(l => l.id);
+    if (g !== listGen) return store.locations;
+    rememberLocations(page);
+    Object.assign(store, {locations: page, locationsTotal: total, locationIds: ids, locationFacets: v?.facets || {states: [], zones: [], types: []}, locationsError: ''});
+  } catch (e) { store.locationsError = e.message; if (store.locations === null) store.locations = []; throw e; }
   normaliseRun();
   return store.locations;
+}
+let nameQueue = new Set(), nameTimer = null;
+/** Fetch names for ids not yet seen (e.g. a saved selection beyond the first page). */
+export function ensureLocationNames(ids) {
+  for (const id of ids || []) if (id && !(id in locationNames)) nameQueue.add(id);
+  if (!nameQueue.size || nameTimer) return;
+  nameTimer = setTimeout(async () => {
+    const batch = [...nameQueue].slice(0, LOCATION_PAGE); nameTimer = null;
+    batch.forEach(id => nameQueue.delete(id));
+    try { rememberLocations(asList(await api(`/locations?limit=${LOCATION_PAGE}&ids=${batch.map(encodeURIComponent).join(',')}`), 'locations')); }
+    catch { /* shown by id */ }
+    for (const id of batch) if (!(id in locationNames)) locationNames[id] = id; // deleted or out of scope: never asked again
+    if (nameQueue.size) ensureLocationNames([]);
+  }, 30);
 }
 // Printed names of library formats (public GET /library), loaded once and
 // shared, so screens show "Form T — Muster-Roll-cum-Wages Register" rather
@@ -102,14 +132,14 @@ export async function bundleDetail(id) {
 
 export function resetStore() {
   listGen++; bundlesInflight = null;
-  store.datasets = null; store.locations = null; store.bundles = null;
+  store.datasets = null; store.locations = null; store.bundles = null; store.locationsTotal = 0; store.locationIds = [];
   store.datasetsError = ''; store.locationsError = ''; store.bundlesError = '';
   store.bundleCache = {}; store.lastValidation = null; store.returnsVersion = 0;
   resetRun();
 }
 
 export const hasSampleData = computed(() => (store.datasets || []).some(d => d.origin === 'sample'));
-export const locationName = id => (store.locations || []).find(l => l.id === id)?.name || id || '—';
+export const locationName = id => { if (!id) return '—'; if (!(id in locationNames)) ensureLocationNames([id]); return locationNames[id] || id; };
 export const runningBundles = computed(() => (store.bundles || []).filter(b => b.status === 'queued' || b.status === 'running').length);
 export const byNewest = list => [...(list || [])].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
 
@@ -137,9 +167,9 @@ export function normaliseRun() {
     if (valid.length !== run.periods.length || !valid.length) run.periods = valid.length ? valid : ps.slice(-1);
   }
   if (store.locations !== null) {
-    const ids = store.locations.map(l => l.id);
+    const ids = store.locationIds.length ? store.locationIds : store.locations.map(l => l.id);
     if (!run.locationsInit) { run.locationIds = ids; run.locationsInit = true; }
-    else { const keep = run.locationIds.filter(id => ids.includes(id)); if (keep.length !== run.locationIds.length) run.locationIds = keep; }
+    else { const all = new Set(ids); const keep = run.locationIds.filter(id => all.has(id)); if (keep.length !== run.locationIds.length) run.locationIds = keep; }
   }
 }
 export function setRunDataset(id) {

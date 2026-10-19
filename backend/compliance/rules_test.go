@@ -314,7 +314,7 @@ var rcRcases = []rcase{
 }
 
 func TestRuleCases(t *testing.T) {
-	all := append(append(append(append([]rcase{}, rcRcases...), rcRcases2...), rcRcases3...), rcRcases4...)
+	all := append(append(append(append(append([]rcase{}, rcRcases...), rcRcases2...), rcRcases3...), rcRcases4...), rcRcasesWages...)
 	for _, c := range all {
 		c := c
 		t.Run(c.rule+"/"+c.name, func(t *testing.T) {
@@ -348,7 +348,7 @@ func TestRuleCases(t *testing.T) {
 
 // TestRuleCoverage: every runnable rule has a passing and a failing case.
 func TestRuleCoverage(t *testing.T) {
-	all := append(append(append(append([]rcase{}, rcRcases...), rcRcases2...), rcRcases3...), rcRcases4...)
+	all := append(append(append(append(append([]rcase{}, rcRcases...), rcRcases2...), rcRcases3...), rcRcases4...), rcRcasesWages...)
 	pass, fail := map[string]bool{}, map[string]bool{}
 	for _, c := range all {
 		if _, ok := ruleByID[c.rule]; !ok {

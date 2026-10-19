@@ -1,6 +1,7 @@
 <!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // CL-TASK-01 Tasks home: my tasks, all, overdue and by run.
+import LocationPicker from '../../components/LocationPicker.vue'; // phase 2 A: typeahead
 import {ref, reactive, computed, onMounted} from 'vue';
 import ApiAlert from '../../components/ApiAlert.vue';
 import RLink from '../../components/RLink.vue';
@@ -47,7 +48,7 @@ const groups = computed(() => { const m = {}; for (const x of data.value?.items 
         <div class="r-form-grid">
           <label class="r-field"><span>Type</span><select v-model="nt.type" aria-label="Type"><option v-for="(l, k) in data?.types || {}" :key="k" :value="k">{{ l }}</option></select></label>
           <label class="r-field"><span>Severity</span><select v-model="nt.severity" aria-label="Severity"><option v-for="(s, k) in SEV" :key="k" :value="k">{{ s.label }}</option></select></label>
-          <label class="r-field"><span>Location</span><select v-model="nt.location_id" aria-label="Location"><option value="">None</option><option v-for="l in store.locations || []" :key="l.id" :value="l.id">{{ l.name }}</option></select></label>
+          <div class="r-field"><span>Location</span><LocationPicker v-model="nt.location_id" label="Location" empty-label="None" /></div>
           <label class="r-field"><span>Owner</span><select v-model="nt.owner_id" aria-label="Owner"><option value="">Me</option><option v-for="m in data?.members || []" :key="m.id" :value="m.id">{{ m.name }}</option></select></label>
           <label class="r-field"><span>Due (default from SLA)</span><input v-model="nt.due_date" type="date" aria-label="Due date" /></label>
         </div>

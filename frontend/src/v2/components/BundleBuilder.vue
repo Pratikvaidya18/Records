@@ -3,6 +3,7 @@
 // /applicability, POST /bundles). Dataset, period range and locations come
 // from the shared run; presets, Acts, zones and format limits are kept there
 // too so returning to this step keeps them.
+import LocationPicker from './LocationPicker.vue'; // phase 2 A: paged, searchable
 import {ref, computed, watch} from 'vue';
 import RLink from './RLink.vue';
 import ApiAlert from './ApiAlert.vue';
@@ -24,8 +25,7 @@ const error = ref(null);
 const datasetModel = computed({get: () => run.datasetId, set: v => setRunDataset(v)});
 const fromModel = computed({get: () => runFrom.value, set: v => setRunRange(v, runTo.value < v ? v : runTo.value)});
 const toModel = computed({get: () => runTo.value, set: v => setRunRange(runFrom.value, v)});
-const allZones = computed(() => [...new Set((store.locations || []).map(l => l.zone).filter(Boolean))].sort());
-const chosenLocations = computed(() => (store.locations || []).filter(l => run.locationIds.includes(l.id)));
+const allZones = computed(() => (store.locationFacets?.zones || []).map(z => z.value).length ? store.locationFacets.zones.map(z => z.value) : [...new Set((store.locations || []).map(l => l.zone).filter(Boolean))].sort());
 
 const request = computed(() => buildBundleRequest({datasetId: run.datasetId, from: runFrom.value, to: runTo.value, acts: run.acts,
   scope: run.scope, locationIds: run.locationIds, zones: run.zones, inspection: run.inspection, formatIds: run.formatIds}));
@@ -94,13 +94,11 @@ const togglePreset = v => { run.inspection = run.inspection === v ? '' : v; };
           <label class="r-check"><input type="radio" value="locations" v-model="run.scope" name="scope" /> By location</label>
           <label class="r-check"><input type="radio" value="zones" v-model="run.scope" name="scope" :disabled="!allZones.length" /> By zone<span v-if="!allZones.length" class="r-xs r-muted"> (no zones set)</span></label>
         </div>
-        <div v-if="run.scope === 'locations'" class="r-checks">
-          <label v-for="l in store.locations || []" :key="l.id" class="r-check"><input type="checkbox" :value="l.id" v-model="run.locationIds" /> {{ l.name }} <span class="r-xs r-muted">{{ l.state }}</span></label>
-        </div>
+        <LocationPicker v-if="run.scope === 'locations'" v-model="run.locationIds" multiple label="Locations" />
         <div v-else class="r-checks">
           <label v-for="z in allZones" :key="z" class="r-check"><input type="checkbox" :value="z" v-model="run.zones" /> {{ z }}</label>
         </div>
-        <p v-if="run.scope === 'locations'" class="r-xs r-muted r-mt-sm">{{ chosenLocations.length }} of {{ store.locations?.length || 0 }} locations, shared with the Context step. <RLink to="/records/workspace/locations">Manage locations</RLink></p>
+        <p v-if="run.scope === 'locations'" class="r-xs r-muted r-mt-sm">{{ run.locationIds.length }} of {{ store.locationsTotal || store.locations?.length || 0 }} locations, shared with the Context step. <RLink to="/records/workspace/locations">Manage locations</RLink></p>
       </fieldset>
 
       <p v-if="run.formatIds.length" class="r-small">Limited to format: <code>{{ run.formatIds.join(', ') }}</code> <button type="button" class="r-link-btn" @click="run.formatIds = []">Remove</button></p>

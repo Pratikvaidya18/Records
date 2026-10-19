@@ -1166,7 +1166,7 @@ func init() {
 			}
 			var fs []workforce.Finding
 			if !okOwner && !okParam && !okOrg {
-				f := c.nf(r, nil, "", "min_wage", "(none)", "an MW rate in force on "+p.first, "MW rate master missing effective rate for this month ("+p.loc.State+").")
+				f := c.nf(r, nil, "", "min_wage", "(none)", "an MW rate in force on "+p.first, "No minimum-wage rate on file for "+p.loc.State+" in force on "+p.first+": MW rate master missing effective rate for this month.")
 				f.LocationID, f.Period = p.r.LocationID, p.r.Period
 				fs = append(fs, f)
 			}
