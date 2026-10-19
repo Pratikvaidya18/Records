@@ -331,7 +331,7 @@ func TestOnboardingImportAtScaleAndEmployeesAcrossManyLocations(t *testing.T) {
 	start = time.Now()
 	m2 := a.startImport(wb)
 	revalidate := time.Since(start)
-	if importCount(m2, "locations_new") != 0 || importCount(m2, "locations_updated") != n {
+	if importCount(m2, "locations_new") != 0 || importCount(m2, "locations_updated") != 0 || importCount(m2, "locations_unchanged") != n {
 		t.Fatalf("re-upload counts %v", m2["counts"])
 	}
 	// applicability over every location with the real engine and library

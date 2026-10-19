@@ -74,6 +74,8 @@ func (s *Server) registerAdminRoutes(rt *router) {
 	rt.addCap("PUT", "/billing/settings", "billing.manage", s.handlePutBillingSettings)
 	rt.addCap("GET", "/billing/queries", "billing.read", s.handleListBillingQueries)
 	rt.addCap("POST", "/billing/queries", "billing.manage", s.handleCreateBillingQuery)
+	// plan checkout quote shown before purchase (admin_plan_quote.go)
+	rt.addCap("POST", "/checkout/quote", "billing.manage", s.handleCheckoutQuote)
 	// online payment (admin_payments.go)
 	rt.addCap("GET", "/billing/payments/config", "billing.read", s.handlePaymentConfig)
 	rt.addCap("POST", "/billing/payments/orders", "billing.manage", s.handleCreatePaymentOrder)

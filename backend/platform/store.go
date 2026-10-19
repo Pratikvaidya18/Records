@@ -125,19 +125,21 @@ type Entitlement struct {
 
 // BundleItem is one rendered (or failed) format/location/period.
 type BundleItem struct {
-	N                int            `json:"n"`
-	FormatID         string         `json:"format_id"`
-	LocationID       string         `json:"location_id"`
-	Period           string         `json:"period"`
-	Status           string         `json:"status"` // queued | running | done | failed
-	Pages            int            `json:"pages"`
-	MissingCount     int            `json:"missing_count"`
-	Error            string         `json:"error,omitempty"`
-	ActCode          string         `json:"act_code,omitempty"`
-	FormCode         string         `json:"form_code,omitempty"`
-	Title            string         `json:"title,omitempty"`
-	Regime           string         `json:"regime,omitempty"`
-	LocationName     string         `json:"location_name,omitempty"`
+	N            int    `json:"n"`
+	FormatID     string `json:"format_id"`
+	LocationID   string `json:"location_id"`
+	Period       string `json:"period"`
+	Status       string `json:"status"` // queued | running | done | failed
+	Pages        int    `json:"pages"`
+	MissingCount int    `json:"missing_count"`
+	Error        string `json:"error,omitempty"`
+	ActCode      string `json:"act_code,omitempty"`
+	FormCode     string `json:"form_code,omitempty"`
+	Title        string `json:"title,omitempty"`
+	Regime       string `json:"regime,omitempty"`
+	LocationName string `json:"location_name,omitempty"`
+	// Contractor is set on CLRA items kept per contractor at a site (phase 2 A).
+	Contractor       string         `json:"contractor,omitempty"`
 	PDFPath          string         `json:"pdf_path,omitempty"`
 	XLSXPath         string         `json:"xlsx_path,omitempty"`
 	PDFSHA256        string         `json:"pdf_sha256,omitempty"`

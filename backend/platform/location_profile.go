@@ -372,23 +372,24 @@ func locationMissingRegistrations(l workforce.Location) []string {
 }
 
 // applicabilityPerContractor repeats each applicable CLRA row once per
-// contractor at the site: under CLRA each contractor keeps its own
-// registers (workmen, wages, muster roll) for the workers it engages there.
-// Bundles still render one set per site until employees carry the
-// contractor that engages them.
+// contractor at the site: under CLRA each contractor keeps its own registers
+// (workmen employed, muster roll, wages, cards, slips, deductions, fines,
+// advances, overtime) for the workers it engages there. The principal
+// employer's register of contractors stays one per site and lists them all.
 func (s *Server) applicabilityPerContractor(orgID string, items []workforce.Applicability) []workforce.Applicability {
 	profs, err := s.repo.LocationProfiles(orgID)
 	if err != nil {
 		return items
 	}
+	lib := s.libFor(orgID)
 	out := make([]workforce.Applicability, 0, len(items))
 	for _, it := range items {
 		cs := profs[it.LocationID].Contractors
-		if it.State != "applicable" || len(cs) == 0 {
+		if it.State != "applicable" || len(cs) == 0 || it.Contractor != "" {
 			out = append(out, it)
 			continue
 		}
-		if f, ok := s.lib.Get(it.FormatID); !ok || f.ActCode != "clra" {
+		if f, ok := lib.Get(it.FormatID); !ok || f.ActCode != "clra" || !clraPerContractor(f) {
 			out = append(out, it)
 			continue
 		}
@@ -397,6 +398,67 @@ func (s *Server) applicabilityPerContractor(orgID string, items []workforce.Appl
 			x.Contractor = c.Name
 			x.Reason += "; kept by contractor " + c.Name
 			out = append(out, x)
+		}
+	}
+	return out
+}
+
+// clraPerContractor reports whether a CLRA format is kept by each contractor.
+// Form numbers differ between the central and state rules (Form XII is the
+// register of contractors centrally and a muster roll in some states), so
+// the title decides: only the principal employer's register of contractors
+// is kept once per site.
+func clraPerContractor(f workforce.FormatEntry) bool {
+	return !strings.Contains(strings.ToLower(f.Title), "register of contractors")
+}
+
+// contractorRenderFacts narrows one site's render facts to one contractor:
+// the header carries that contractor's name, address, licence and nature of
+// work, and the rows are the workers it engages (employees whose contractor
+// matches). When no worker at the site names a contractor and the site has
+// a single contractor, its contract workers are taken to be that
+// contractor's.
+func (s *Server) contractorRenderFacts(orgID, name string, loc workforce.Location, emps []workforce.Employee, months, history []workforce.MonthRecord) (workforce.Location, []workforce.Employee, []workforce.MonthRecord, []workforce.MonthRecord) {
+	profs, _ := s.repo.LocationProfiles(orgID)
+	cs := profs[loc.ID].Contractors
+	for _, c := range cs {
+		if strings.EqualFold(c.Name, name) {
+			loc.Contractor = strings.TrimSpace(strings.Join([]string{c.Name, c.Address}, ", "))
+			loc.Contractor = strings.TrimSuffix(loc.Contractor, ",")
+			if c.NatureOfWork != "" {
+				loc.NatureOfWork = c.NatureOfWork
+			}
+			regs := make(map[string]string, len(loc.Registrations)+1)
+			for k, v := range loc.Registrations {
+				regs[k] = v
+			}
+			regs["clra_licence"] = c.LicenceNo
+			loc.Registrations = regs
+		}
+	}
+	named := false
+	for _, e := range emps {
+		if e.Contractor != "" {
+			named = true
+			break
+		}
+	}
+	keep := map[string]bool{}
+	var out []workforce.Employee
+	for _, e := range emps {
+		if strings.EqualFold(e.Contractor, name) || (!named && len(cs) == 1 && (e.EngagedVia == "contractor" || e.Nature == "contract")) {
+			keep[e.Code] = true
+			out = append(out, e)
+		}
+	}
+	return loc, out, contractorMonths(months, keep), contractorMonths(history, keep)
+}
+
+func contractorMonths(ms []workforce.MonthRecord, keep map[string]bool) []workforce.MonthRecord {
+	var out []workforce.MonthRecord
+	for _, m := range ms {
+		if keep[m.EmployeeCode] {
+			out = append(out, m)
 		}
 	}
 	return out

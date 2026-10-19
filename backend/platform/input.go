@@ -122,6 +122,7 @@ func buildInputSheets() []sheetSpec {
 		{Name: "skill_category", Req: "conditional", Kind: kEnum, Enum: skills, Help: "Needed for minimum-wage checks.", Example: "skilled"},
 		{Name: "nature", Req: "optional", Kind: kEnum, Enum: natures, Example: "permanent"},
 		{Name: "engaged_via", Req: "optional", Kind: kEnum, Enum: engagedVia, Example: "direct"},
+		{Name: "contractor", Req: "optional", Kind: kText, Help: "Contract workers: the contractor that engages them (as named on the location). CLRA registers are prepared per contractor."},
 		{Name: "uan", Req: "conditional", Kind: kText, Units: "12 digits", Help: "Required when PF is deducted."},
 		{Name: "pf_no", Req: "optional", Kind: kText},
 		{Name: "esi_no", Req: "conditional", Kind: kText, Units: "10 digits", Help: "Required when ESI is deducted."},

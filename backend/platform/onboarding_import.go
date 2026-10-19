@@ -945,7 +945,9 @@ func (b *onboardingBuilder) importRegistrations(sh onboardingSheet) {
 	}
 }
 
-// finishLocations applies the checks that need the whole file.
+// finishLocations applies the checks that need the whole file, then drops
+// rows identical to the stored location, so re-uploading a file reports
+// them as unchanged and writes nothing for them (PG-20).
 func (b *onboardingBuilder) finishLocations() {
 	for i := range b.plan.Locations {
 		l := &b.plan.Locations[i]
@@ -954,4 +956,16 @@ func (b *onboardingBuilder) finishLocations() {
 			b.fail("Locations", b.rowNo[i], "Principal Employer", "a contractor_site needs the principal employer or at least one contractor (Contractors sheet)")
 		}
 	}
+	b.counts["locations_unchanged"] = 0
+	keepL, keepP := b.plan.Locations[:0], b.plan.Profiles[:0]
+	for i, l := range b.plan.Locations {
+		code := strings.ToUpper(b.plan.Profiles[i].Code)
+		if cur, ok := b.locByCode[code]; ok && cur.ID == l.ID && locationUnchanged(cur, b.profByID[cur.ID], l, b.plan.Profiles[i]) {
+			b.counts["locations_updated"]--
+			b.counts["locations_unchanged"]++
+			continue
+		}
+		keepL, keepP = append(keepL, l), append(keepP, b.plan.Profiles[i])
+	}
+	b.plan.Locations, b.plan.Profiles = keepL, keepP
 }

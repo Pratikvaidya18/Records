@@ -2,7 +2,6 @@ package platform
 
 import (
 	"crypto/rand"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -198,39 +197,11 @@ func (s *Server) handleCheckout(w http.ResponseWriter, r *http.Request, _ params
 			return errf(http.StatusBadRequest, "invalid_idempotency_key", "Idempotency-Key must be printable ASCII")
 		}
 	}
-	p, ok := s.currentPlan(req.PlanID) // phase 2: published pricing applies to new checkouts
-	if !ok {
-		return errf(http.StatusUnprocessableEntity, "invalid_plan", "unknown plan_id %q", req.PlanID)
+	q, qe := s.planCheckoutQuote(a.Org.ID, req)
+	if qe != nil {
+		return qe
 	}
-	if req.Tier == "" {
-		req.Tier = p.Tier
-	}
-	if req.Tier != p.Tier {
-		return errf(http.StatusUnprocessableEntity, "invalid_tier", "plan %s is tier %s, not %q", p.ID, p.Tier, req.Tier)
-	}
-	if p.Tier == workforce.TierFree {
-		return errf(http.StatusUnprocessableEntity, "invalid_plan", "the Starter plan is free; nothing to purchase")
-	}
-	if req.Months < 1 || req.Months > 36 {
-		return errf(http.StatusUnprocessableEntity, "invalid_months", "months must be between 1 and 36")
-	}
-	if req.Headcount < 0 || req.Headcount > 1000000 {
-		return errf(http.StatusUnprocessableEntity, "invalid_headcount", "headcount must be between 0 and 1000000")
-	}
-	// The billable headcount is computed here; a client value is accepted only
-	// when it is higher (buying ahead of hiring), never to pay for fewer.
-	hc, err := s.billableHeadcount(a.Org.ID)
-	if err != nil {
-		return repoErr(err)
-	}
-	if req.Headcount > hc {
-		hc = req.Headcount
-	}
-	if hc < 1 {
-		hc = 1
-	}
-	fp, _ := json.Marshal(checkoutReq{PlanID: p.ID, Tier: req.Tier, Months: req.Months, Headcount: hc})
-	reqHash := sha256Hex(fp)
+	p, hc, reqHash := q.plan, q.Headcount, q.requestHash
 
 	s.checkoutMu.Lock()
 	defer s.checkoutMu.Unlock()
@@ -254,14 +225,12 @@ func (s *Server) handleCheckout(w http.ResponseWriter, r *http.Request, _ params
 			return repoErr(err)
 		}
 	}
-	unit, _ := parseMoney(p.PriceINRMonth)
-	subtotal := unit * int64(hc) * int64(req.Months)
-	gst := roundDiv(subtotal*18, 100)
+	subtotal, gst := q.subtotalPaise, q.gstPaise
 	now := s.now()
 	o := Order{
 		ID: newID("ord_"), OrgID: a.Org.ID, PlanID: p.ID, Tier: p.Tier, Months: req.Months, Headcount: hc,
 		Currency: "INR", UnitPrice: p.PriceINRMonth, Subtotal: fmtMoney(subtotal),
-		GST:    GSTLine{Label: "GST 18% (illustrative — business to confirm)", Rate: "18", Amount: fmtMoney(gst)},
+		GST:    GSTLine{Label: planGSTLabel, Rate: "18", Amount: fmtMoney(gst)},
 		Amount: fmtMoney(subtotal + gst), Status: "paid_test", TestMode: true,
 		Label:     "TEST MODE — no real payment was taken; this invoice is not a tax invoice",
 		PriceNote: priceNote, IdempotencyKey: key, RequestHash: reqHash, CreatedAt: now,
@@ -269,7 +238,7 @@ func (s *Server) handleCheckout(w http.ResponseWriter, r *http.Request, _ params
 	e := Entitlement{ID: newID("ent_"), OrgID: a.Org.ID, Tier: p.Tier, ValidFrom: now,
 		ValidUntil: now.AddDate(0, req.Months, 0), OrderID: o.ID, TestMode: true}
 	o.EntitlementID = e.ID
-	o, err = s.repo.CreateOrder(o, e, func(seq int) string {
+	o, err := s.repo.CreateOrder(o, e, func(seq int) string {
 		return fmt.Sprintf("TEST-INV-%s-%06d", now.Format("200601"), seq)
 	})
 	if err != nil {
