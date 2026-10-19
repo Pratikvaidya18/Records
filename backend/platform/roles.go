@@ -240,10 +240,14 @@ func init() {
 // contracts and worker assignments (entities.go, portfolio.go, contracts.go).
 // context.set is every user's own header preference (like MySpace history).
 var orgPortfolioCaps = map[string][]string{
-	"consultant_admin":    {"client.read", "client.manage", "client.handoff"},
-	"consultant_preparer": {"client.read", "client.handoff"},
-	"contractor_admin":    {"contract.read", "contract.write", "assignment.read", "assignment.write"},
-	"contractor_preparer": {"contract.read", "assignment.read", "assignment.write"},
+	"company_admin":       {"tenant.create", "policy.write"},
+	"group_admin":         {"tenant.create", "policy.write"},
+	"company_user":        {"policy.write"},
+	"preparer":            {"policy.write"},
+	"consultant_admin":    {"client.read", "client.manage", "client.handoff", "tenant.create", "policy.write"},
+	"consultant_preparer": {"client.read", "client.handoff", "policy.write"},
+	"contractor_admin":    {"contract.read", "contract.write", "assignment.read", "assignment.write", "tenant.create", "policy.write"},
+	"contractor_preparer": {"contract.read", "assignment.read", "assignment.write", "policy.write"},
 }
 
 func init() {

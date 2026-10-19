@@ -219,6 +219,7 @@ func (s *Server) handleCreateGrant(w http.ResponseWriter, r *http.Request, _ par
 	if err != nil {
 		return repoErr(err)
 	}
+	s.notify(a.Org.ID, "system", "Support access granted to "+g.GranteeOrgName, "Scope "+g.Scope+" until "+g.ExpiresAt.Format("02 Jan 2006 15:04")+" UTC. Every request is in your activity log.", "/records/workspace/admin/security")
 	writeJSON(w, http.StatusCreated, s.grantView(g))
 	return nil
 }

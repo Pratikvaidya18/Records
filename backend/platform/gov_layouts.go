@@ -639,6 +639,13 @@ func (s *Server) handleSaveLayout(w http.ResponseWriter, r *http.Request, p para
 	if bad := checkDraftSafety(req.Draft); len(bad) > 0 {
 		return &apiError{Status: http.StatusUnprocessableEntity, Code: "unsafe_draft", Msg: bad[0].Message, Extra: map[string]any{"issues": bad}}
 	}
+	// Resolve the target org before taking the store lock (applyScope reads orgs).
+	var scoped GovLayout
+	if req.Scope != "" {
+		if e := s.applyScope(&scoped, req.Scope, req.TargetOrgID); e != nil {
+			return e
+		}
+	}
 	var out GovLayout
 	var conflict *apiError
 	err := s.repo.GovMutate(func(g *govState) error {
@@ -656,10 +663,7 @@ func (s *Server) handleSaveLayout(w http.ResponseWriter, r *http.Request, p para
 			return ErrConflict
 		}
 		if req.Scope != "" && (req.Scope != l.Scope || req.TargetOrgID != l.TargetOrgID) {
-			if e := s.applyScope(&l, req.Scope, req.TargetOrgID); e != nil {
-				conflict = e
-				return ErrConflict
-			}
+			l.Scope, l.TargetOrgID, l.TargetOrgName = scoped.Scope, scoped.TargetOrgID, scoped.TargetOrgName
 		}
 		req.Draft.Entry.ID = l.FormatID
 		h := hashJSON(req.Draft)

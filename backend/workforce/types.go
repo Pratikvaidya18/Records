@@ -27,13 +27,16 @@ type Org struct {
 // Location is one establishment/site. State is the full state or UT name as
 // used in the catalogue (e.g. "Karnataka", "New Delhi").
 type Location struct {
-	ID                 string            `json:"id"`
-	OrgID              string            `json:"org_id"`
-	Name               string            `json:"name"`
-	Address            string            `json:"address"`
-	State              string            `json:"state"`
-	City               string            `json:"city"`
-	Zone               string            `json:"zone,omitempty"` // client-defined grouping, e.g. "South"
+	ID      string `json:"id"`
+	OrgID   string `json:"org_id"`
+	Name    string `json:"name"`
+	Address string `json:"address"`
+	State   string `json:"state"`
+	City    string `json:"city"`
+	Zone    string `json:"zone,omitempty"` // client-defined grouping, e.g. "South"
+	// MWZone is the minimum-wage zone of the state notification (e.g. "Zone I",
+	// "Zone A"); blank = not supplied. Distinct from the client grouping Zone.
+	MWZone             string            `json:"mw_zone,omitempty"`
 	PIN                string            `json:"pin,omitempty"`
 	EstablishmentTypes []string          `json:"establishment_types"` // shop | commercial | factory | contractor_site | bocw_site
 	PrincipalEmployer  string            `json:"principal_employer,omitempty"`

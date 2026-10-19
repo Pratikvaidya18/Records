@@ -65,7 +65,9 @@ type ComponentClass struct {
 	Note      string    `json:"note"`
 	DecidedBy string    `json:"decided_by"`
 	DecidedAt time.Time `json:"decided_at"`
-	Previous  *struct {
+	// Master holds the owner's Component_Mapping_Master fields (facts.go).
+	Master   ComponentMaster `json:"master"`
+	Previous *struct {
 		Class  string `json:"class"`
 		Clause string `json:"clause,omitempty"`
 	} `json:"previous,omitempty"`
@@ -166,6 +168,14 @@ type MappingVersion struct {
 	SavedBy  string            `json:"saved_by"`
 	SavedAt  time.Time         `json:"saved_at"`
 	Note     string            `json:"note,omitempty"`
+	// Transforms per target, effective month and source of the mapping
+	// (CL-RUN-07), and its approval ("Approve mapping vN").
+	Transforms    map[string]Transform `json:"transforms,omitempty"`
+	EffectiveFrom string               `json:"effective_from,omitempty"` // YYYY-MM
+	SourceFile    string               `json:"source_file,omitempty"`
+	SourceSheet   string               `json:"source_sheet,omitempty"`
+	ApprovedBy    string               `json:"approved_by,omitempty"`
+	ApprovedAt    *time.Time           `json:"approved_at,omitempty"`
 }
 
 // MappingTemplate is a named, versioned client mapping (org-private).
@@ -210,6 +220,23 @@ type MappingSession struct {
 	CreatedAt time.Time   `json:"created_at"`
 	ExpiresAt time.Time   `json:"expires_at"`
 	DatasetID string      `json:"dataset_id,omitempty"` // set once converted
+	// Upload intake (CL-RUN-05): the batch, user overrides and the saved
+	// draft mapping of this file.
+	BatchID    string        `json:"batch_id"`
+	DataType   string        `json:"data_type,omitempty"` // user override of the detected type
+	SiteTags   []string      `json:"site_tags,omitempty"`
+	Ignored    bool          `json:"ignored,omitempty"`
+	TemplateID string        `json:"template_id,omitempty"`
+	Draft      *MappingDraft `json:"draft,omitempty"`
+}
+
+// MappingDraft is a file's saved, not yet converted mapping.
+type MappingDraft struct {
+	Mappings   map[string]string    `json:"mappings"`
+	Defaults   map[string]string    `json:"defaults,omitempty"`
+	Transforms map[string]Transform `json:"transforms,omitempty"`
+	SavedBy    string               `json:"saved_by"`
+	SavedAt    time.Time            `json:"saved_at"`
 }
 
 // ---------- repository ----------
@@ -251,6 +278,7 @@ type reviewRepository interface {
 	DeleteSynonym(orgID, id string) error
 	PutMappingSession(m MappingSession) error
 	MappingSession(orgID, id string) (MappingSession, error)
+	ListMappingSessions(orgID string) ([]MappingSession, error)
 }
 
 type reviewState struct {
@@ -554,6 +582,9 @@ func (f *FileStore) PutMappingSession(m MappingSession) error {
 		}, nil
 	})
 }
+func (f *FileStore) ListMappingSessions(orgID string) ([]MappingSession, error) {
+	return rvList(f, mSessions, oSession, orgID, func(a, b MappingSession) bool { return a.CreatedAt.Before(b.CreatedAt) }), nil
+}
 func (f *FileStore) MappingSession(orgID, id string) (MappingSession, error) {
 	return rvGet(f, mSessions, oSession, orgID, id)
 }
@@ -566,7 +597,9 @@ func (s *Server) classificationMap(orgID string) map[string]workforce.WageCompon
 	}
 	out := map[string]workforce.WageComponentClass{}
 	for _, c := range list {
-		out[c.Key] = workforce.WageComponentClass{Class: c.Class, Clause: c.Clause}
+		if c.Class != "" {
+			out[c.Key] = workforce.WageComponentClass{Class: c.Class, Clause: c.Clause}
+		}
 	}
 	return out
 }

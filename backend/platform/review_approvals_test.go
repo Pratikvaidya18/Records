@@ -561,10 +561,16 @@ func TestMappingOwnFileSuggestionsConvertTemplates(t *testing.T) {
 			t.Fatalf("%s: %v", h, x)
 		}
 	}
-	check("Emp No", "employee_code", "suggestion", "proposed")
-	check("HRA", "earn_hra", "suggestion", "proposed")
+	check("Emp No", "employee_code", "dictionary", "proposed")
+	check("HRA", "earn_hra", "canonical", "proposed")
 	check("Salary Month", "period", "suggestion", "proposed")
 	check("Paid Days", "", "none", "ambiguous")
+	if c["Paid Days"]["candidates"].([]any)[0] != "days_payable" || !strings.Contains(c["Paid Days"]["rationale"].(string), "owner's synonym dictionary") {
+		t.Fatalf("paid days candidates %v", c["Paid Days"])
+	}
+	if up["detected_data_type"] != "combined" || up["batch_id"] == "" {
+		t.Fatalf("detection %v %v", up["detected_data_type"], up["batch_id"])
+	}
 	check("Remarks (client)", "", "none", "unresolved")
 	if !strings.Contains(c["HRA"]["rationale"].(string), "says nothing about its statutory treatment") {
 		t.Fatalf("hra rationale %v", c["HRA"]["rationale"])
