@@ -112,6 +112,10 @@ var (
 	codeActs     = map[string]bool{"code_wages": true, "code_ss": true, "code_ir": true, "code_oshwc": true}
 	successorOf  = map[string]string{"clra": "code_oshwc", "factories": "code_oshwc", "bocw": "code_oshwc", "ismw": "code_oshwc", "mw": "code_wages", "pow": "code_wages", "er": "code_wages", "bonus": "code_wages", "mb": "code_ss", "esi": "code_ss", "pf": "code_ss", "pg": "code_ss", "ec": "code_ss", "iesoa": "code_ir"}
 	allStateActs = map[string]bool{"bonus": true} // pre-code Central rules applied in every state (pack note: Payment of Bonus Rules 1975)
+	// continuingActs are state Acts the Labour Codes do not repeal, so their
+	// formats stay in use after 21-11-2025 (the owner's Returns pack files them
+	// under "Continuing_Acts").
+	continuingActs = map[string]bool{"se": true, "pt": true, "lwf": true}
 )
 
 // FallbackReason is stated on every applicability row that uses a Central
@@ -264,6 +268,12 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 				// Which Labour Code basis governs this entry, if any.
 				var note string
 				use := regimeMatches(f.Regime, regime)
+				if !use && f.Regime == RegimePreCode && regime == RegimeLabourCode && continuingActs[f.ActCode] {
+					use, note = true, "Continuing state Act: not repealed by the Labour Codes, format stays in use after 20-11-2025"
+					if strings.Contains(formatText(f), "in lieu of") {
+						note += " (combined register that also stood in for repealed central forms: confirm with your compliance reviewer)"
+					}
+				}
 				if use && f.Regime == RegimeLabourCode && codeActs[f.ActCode] {
 					b := basis(f.ActCode)
 					switch {

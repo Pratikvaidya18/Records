@@ -67,3 +67,10 @@ Open for the owner: (1) the guide files State Shops & Establishments registers u
 modelled on a location; (3) the Central Code formats state "applicable from 08-05-2026" but are used as interim
 practice from 21-11-2025, as the pack's master workbook does. **Pending legal review.**
 
+
+## D-017 State Shops & Establishments, PT and LWF formats continue after the Labour Codes (2026-10-19)
+The Labour Codes repeal 29 central labour laws; they do not repeal state Shops & Establishments, Professional Tax
+or Labour Welfare Fund Acts, and the owner's Returns pack files these under "Continuing_Acts". The D-015 rule
+therefore keeps these state formats in use after 20-11-2025 (reason "Continuing state Act"). Combined registers
+that also stood in for repealed central forms (e.g. Karnataka Form T "in lieu of" MW/PW forms) stay in use with a
+note asking the compliance reviewer to confirm. Owner confirmation requested.
