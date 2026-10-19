@@ -55,13 +55,19 @@ func entry(t *testing.T, lib *library.Catalogue, id string) workforce.FormatEntr
 // as not used, and no old-law register applies.
 func TestResolveD015KarnatakaSep2026CentralFallback(t *testing.T) {
 	m, lib := resolveOne(t, locKAShop, "2026-09")
-	central, drafts := 0, 0
+	central, drafts, continuing := 0, 0, 0
 	for id, a := range m {
 		if strings.HasPrefix(id, "format_not_supplied:") {
 			continue
 		}
 		e := entry(t, lib, id)
 		switch {
+		case a.State == "applicable" && e.Regime == "pre_code" && continuingActs[e.ActCode]:
+			// State Shops & Establishments formats continue after the Codes.
+			if !strings.HasPrefix(a.Reason, "Continuing state Act") {
+				t.Errorf("%s: %s", id, a.Reason)
+			}
+			continuing++
 		case a.State == "applicable" && e.Regime == "pre_code":
 			t.Errorf("old-law format %s applicable after the Codes: %s", id, a.Reason)
 		case a.State == "applicable" && e.Regime == "labour_code":
@@ -245,5 +251,23 @@ func TestCodeRulesParamsMatchKarmaPack(t *testing.T) {
 	}
 	if got != want || want < 10 {
 		t.Errorf("state code_rules.final params %d, pack in-force finals %d", got, want)
+	}
+}
+
+// State Shops & Establishments Acts are not repealed by the Labour Codes, so
+// a Karnataka shop still gets its S&E registers after 20-11-2025.
+func TestResolveContinuingStateActsAfterCodes(t *testing.T) {
+	m, lib := resolveOne(t, locKAShop, "2026-09")
+	n := 0
+	for id, a := range m {
+		if strings.HasPrefix(id, "format_not_supplied:") || a.State != "applicable" {
+			continue
+		}
+		if e := entry(t, lib, id); e.ActCode == "se" && e.Regime == "pre_code" {
+			n++
+		}
+	}
+	if n == 0 {
+		t.Fatal("no Karnataka S&E register applies in Sep 2026")
 	}
 }
