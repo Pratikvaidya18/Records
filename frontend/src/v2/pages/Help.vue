@@ -4,6 +4,7 @@
 // and a safe diagnostic reference. Public.
 import {computed, ref} from 'vue';
 import RLink from '../components/RLink.vue';
+import ManagedRequests from '../components/ManagedRequests.vue'; // phase 2 C
 import {copy, loadCopy} from '../content.js'; // phase 2 E: CMS copy
 import RichText from '../components/admin/RichText.vue';
 import {session} from '../api.js';
@@ -27,6 +28,8 @@ const diag = computed(() => `records-v2 · ${route.path} · ${new Date().toISOSt
       <div><p class="r-eyebrow">Help</p><h1>Help and product status</h1><RichText :text="copy('help.intro')" /></div>
     </div>
     <RichText v-if="copy('help.notice')" class="r-alert r-warn" role="note" data-test="help-notice" :text="copy('help.notice')" />
+
+    <ManagedRequests v-if="session.user && !session.acting && !['karma', 'platform'].includes(session.org?.kind)" />
 
     <div class="r-grid-2">
       <section class="r-card" aria-labelledby="h-start">

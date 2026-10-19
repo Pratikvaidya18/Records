@@ -1,6 +1,7 @@
 import {test, expect, afterEach, vi} from 'vitest';
 import {mountAt, settle, btn, link, apiCalls} from '../src/v2/testing/harness.js';
 import {matchPath, redirectFor} from '../src/v2/router.js';
+import {statusOf} from '../src/v2/nav.js';
 import {demoReturns} from '../src/v2/testing/mockApi.js';
 import cfg from '../../docs/design/Records_UI_UX/MENU_CONFIG.json';
 
@@ -166,8 +167,9 @@ test('run stepper: the 12 steps of runStepper; moving between them keeps dataset
 });
 
 test('screens without a backend render Unavailable with title, goal and reason — never data', async () => {
-  // CON01 and ORG01 are live (phase 2 A); see tests/v2-org-portfolio.test.js
-  for (const [path, id] of [['/records/workspace/returns/r-9', 'RET02']]) {
+  // Screens still pending in this build (computed, so it stays honest as workstreams land).
+  const pending = Object.values(SCREEN).filter(s => statusOf(s.id) === 'unavailable' && s.scopePolicy !== 'public' && !s.proposedRoute.includes(':') && s.id !== 'GOV02').slice(0, 3).map(s => [s.proposedRoute, s.id]);
+  for (const [path, id] of pending) {
     const {w} = await mountAt(path, {orgKind: 'consultant'});
     const u = w.find(`[data-unavailable=${id}]`);
     expect(u.find('h1').text()).toBe(SCREEN[id].title);
@@ -362,7 +364,9 @@ test('people and access (ORG04): Unavailable until the members API exists; then 
 test('help and product status (PUB06) is public and states what is unavailable and why', async () => {
   const {w} = await mountAt('/records/help', {authed: false});
   expect(w.find('h1').text()).toBe('Help and product status');
-  expect(w.find('[data-screen=RET02]').text()).toContain('Unavailable');
+  const pendingId = Object.values(SCREEN).find(s => statusOf(s.id) === 'unavailable')?.id;
+  if (pendingId) expect(w.find(`[data-screen=${pendingId}]`).text()).toContain('Unavailable');
+  expect(w.find('[data-screen=RET02]').text()).toContain('Available');
   expect(w.find('[data-screen=RUN08]').text()).toContain('Available');
   expect(w.find('[data-test=diag]').text()).toContain('/records/help');
   expect(w.findAll('.r-pub-nav a').map(a => a.text())).toEqual(['Records home', 'Coverage', 'Pricing', 'Help', 'Sign in', 'Start free']);

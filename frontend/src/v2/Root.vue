@@ -49,6 +49,11 @@ import Data from './pages/Data.vue';
 import LibraryDetail from './pages/LibraryDetail.vue';
 import Billing from './pages/Billing.vue';
 import NoticeData from './pages/NoticeData.vue';
+import ServiceQueue from './pages/ServiceQueue.vue'; // phase 2 C
+import ServiceCase from './pages/ServiceCase.vue'; // phase 2 C
+import ReturnWork from './pages/ReturnWork.vue'; // phase 2 C
+import ReturnsInsight from './pages/ReturnsInsight.vue'; // phase 2 C
+import OpsCenter from './pages/OpsCenter.vue'; // phase 2 C
 import {B_PAGES, B_TITLES} from './pages/review/index.js'; // phase 2 B
 import {ADMIN_PAGES} from './pages/admin/index.js'; // phase 2 E
 import {D_PAGES} from './pages/gov/index.js'; // phase 2 D: governance and owner-sitemap library/template screens
@@ -79,6 +84,8 @@ Object.assign(PAGES, D_PAGES); // phase 2 D (pages/gov/index.js)
 Object.assign(PAGES, ORG_PAGES); // phase 2 A: ORG01/02, CON01/02, CTR01/02 and the CL-* onboarding screens
 const EXTRA_TITLES = {signup: 'Create your account', 'rule-catalogue': 'Rule catalogue', data: 'Data', 'library-detail': 'Format', classic: 'Classic mapping workspace', 'notice-data': 'Notice data', ...B_TITLES};
 Object.assign(EXTRA_TITLES, ORG_TITLES);
+Object.assign(PAGES, {KAR01: [ServiceQueue], KAR02: [ServiceCase], RET02: [ReturnWork], 'returns-evidence': [ReturnsInsight, {mode: 'vault'}], 'returns-summary': [ReturnsInsight, {mode: 'summary'}], ops: [OpsCenter], 'ops-queue': [OpsCenter], 'ops-client': [OpsCenter]}); // phase 2 C
+Object.assign(EXTRA_TITLES, {'returns-evidence': 'Returns evidence vault', 'returns-summary': 'Returns summary', ops: 'Ops control centre', 'ops-queue': 'Ops queue', 'ops-client': 'Client timeline and notes'}); // phase 2 C
 function pageFor(name) {
   if (PAGES[name]) return PAGES[name];
   if (/^RUN\d+$/.test(name)) return [Records];
