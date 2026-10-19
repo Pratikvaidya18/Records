@@ -79,6 +79,7 @@ Full commands: [RUNBOOK.md](docs/project/RUNBOOK.md).
 
 ## Project documents
 
+- [docs/project/TRACKER.md](docs/project/TRACKER.md) — delivery tracker: done, in progress, left, needs the owner
 - [STATUS.md](STATUS.md) — what is done, what is in progress, what is blocked
 - [docs/project/ENGINEERING_STANDARDS.md](docs/project/ENGINEERING_STANDARDS.md) — code, security and latency standards
 - [docs/project/DECISIONS.md](docs/project/DECISIONS.md) — decision log

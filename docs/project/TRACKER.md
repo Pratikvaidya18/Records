@@ -1,0 +1,75 @@
+# Delivery tracker
+
+Single source of truth for what is done, in progress and left. Updated at every pushed snapshot.
+Last update: 19 October 2026, 18:45 UTC. Branch `records/baseline-and-pilot` (`main` is brought level at each release).
+
+Legend: **Done** = built, own tests pass, screens on GitHub. **In progress** = a workstream is on it now.
+**Next** = queued. **Owner** = needs a decision or action from Pratik / Karma.
+
+## 1. Phase 2 — every specified screen built
+
+| # | Item | Status | Evidence |
+|---|---|---|---|
+| A | Organisation, groups, entities, portfolios (company / consultant / contractor), context switcher | Done | `docs/evidence/phase2/screens/A` |
+| A | Onboarding hierarchy, establishment types (S&E, factory, contractor, BOCW, ISMW, plantation, mine, transport, beedi), registrations, jurisdiction | Done | `ONBOARDING_SCALE.md` |
+| A | Bulk upload at scale: paged location list, idempotent re-upload (PG-20), batched writes for 10,000 rows (PG-21), CLRA per contractor, persisted import jobs, readable labels | In progress | |
+| B | Approvals (maker ≠ checker), run steps RUN05–RUN15, missing-information requests, advisory, secure delivery | Done | `screens/B` |
+| B | Mapping: proposals (template → org synonym → canonical → owner dictionary → curated), overrides, transforms, templates with versions, compare, restore, drift on revised files | Done | `screens/B`, `screens/G` mapping loop |
+| C | Managed service (Karma queue, cases, time-bound support access), returns workbench (11 annual returns), return workspace, evidence vault, ops queues | Done | `screens/C` |
+| D | Register builder (9 guided steps, bindings, calculations, preview, tests, maker / checker / publisher), rules, sandbox, releases, obligation library | Done | `screens/D` |
+| D | Builder: date-wise versions (effective from / to), usability audit and fixes, edit published format, formats without bindings blocked (PG-17) | In progress | |
+| E | Administration: audit log, support grants, privacy, retention, CMS, pricing, credits, invoices, operations, billing screens | Done | `screens/E` |
+| E | Razorpay adapter (test mode, fake gateway in tests) | Done — live needs Owner | GAPS PG-13 |
+| E | Billing page total equals server charge (PG-19) | In progress | |
+| F | Validation: 287 rules (130 owner + 157 statutory / logical / arithmetic), 588 rule test cases, 1,000 employees in 0.24 s | Done | `docs/research/VALIDATION_RULES.md` |
+| G | Scenario matrix (198 rows) and 1,413 browser tests across 17 suites | Done | `SCENARIO_MATRIX.md` |
+| H | Scope (matrix, why, overrides, requests), evidence vault, records binder, lock as final, insights, tasks with SLA | Done | `screens/H` |
+
+## 2. Added from owner review, 19 October
+
+| # | Item | Status |
+|---|---|---|
+| S | India-wide payroll header dictionary: thousands of allowance / deduction / attendance names incl. short forms and Hindi / regional transliterations, wired into mapping | In progress |
+| N | Compliance calendar (returns, registers, notices, licence renewals, data deadlines), iCal feed, reminder rules, escalation | In progress |
+| N | Chasers by email and WhatsApp: built in outbox mode (rendered, stored, not sent) | In progress — sending needs Owner (provider) |
+| N | Penalty reference per obligation (register not maintained, return not filed, notice, licence, PF / ESI interest and damages) with sources, shown on overdue items | In progress |
+| Q | Quick bundles (one-click presets), saved presets, monthly schedule, inline output viewer, faster generation, PT / LWF presets (PG-18) | In progress |
+
+## 3. Release (after sections 1 and 2)
+
+| Step | Status |
+|---|---|
+| Serial from-scratch run: Go, vitest, all browser journeys and 1,413 scenario tests on fresh data | Next |
+| Fix every failure; rerun until zero | Next |
+| Independent checkers (bundle, notices, ECR) | Next |
+| New walkthrough video of every screen | Next |
+| README / STATUS update, `main` brought level | Next |
+
+## 4. Phase 3 — hardening
+
+| Item | Status |
+|---|---|
+| PostgreSQL as the running store, row-level security, query plans (also the real fix for PG-21) | Next |
+| Security scans (gosec, govulncheck, npm audit, gitleaks, ZAP) and independent review | Next |
+| Load and latency tests against the budgets in ENGINEERING_STANDARDS.md | Next |
+| Accessibility (keyboard, focus, axe scan, phone / tablet) and resilience scenarios | Next |
+| Code-quality sweep (linters to zero, headers, naming) | Next |
+
+## 5. Needs the owner
+
+| Item | Why |
+|---|---|
+| Razorpay account, KYC, live keys, webhook URL | Live payments (PG-13) |
+| Email provider and WhatsApp Business account, DLT / template approval | Chasers can only be stored in the outbox until then |
+| Hosting decision; OTP / MFA provider | Going live |
+| Registers Part 2 pack; Maharashtra PT due date; three leave / pay bindings; Central Code date; D-017 | Content decisions |
+| Demo wages vs owner minimum-wage tables (76 findings; demo score 0) | Raise demo wages unless told otherwise |
+| Holds: evidence always, or only for "exempt"? | Currently only for "exempt" (per screen spec) |
+| Delete the 12 GB TransferNow copy (contains client data) | Not deleted without your word |
+| Legal review of outputs and penalty references | Nothing is legally certified |
+
+## Estimate
+
+Sections 1 and 2 are being built in parallel now; the release run follows. Session usage limits pause all
+workstreams for a few hours when hit, which is the main source of delay. Expected order: section 1 follow-ups,
+then section 2, then the release run, then phase 3.
