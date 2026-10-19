@@ -170,12 +170,12 @@ type MappingVersion struct {
 	Note     string            `json:"note,omitempty"`
 	// Transforms per target, effective month and source of the mapping
 	// (CL-RUN-07), and its approval ("Approve mapping vN").
-	Transforms    map[string]Transform `json:"transforms,omitempty"`
-	EffectiveFrom string               `json:"effective_from,omitempty"` // YYYY-MM
-	SourceFile    string               `json:"source_file,omitempty"`
-	SourceSheet   string               `json:"source_sheet,omitempty"`
-	ApprovedBy    string               `json:"approved_by,omitempty"`
-	ApprovedAt    *time.Time           `json:"approved_at,omitempty"`
+	Transforms    map[string]MapTransform `json:"transforms,omitempty"`
+	EffectiveFrom string                  `json:"effective_from,omitempty"` // YYYY-MM
+	SourceFile    string                  `json:"source_file,omitempty"`
+	SourceSheet   string                  `json:"source_sheet,omitempty"`
+	ApprovedBy    string                  `json:"approved_by,omitempty"`
+	ApprovedAt    *time.Time              `json:"approved_at,omitempty"`
 }
 
 // MappingTemplate is a named, versioned client mapping (org-private).
@@ -232,11 +232,11 @@ type MappingSession struct {
 
 // MappingDraft is a file's saved, not yet converted mapping.
 type MappingDraft struct {
-	Mappings   map[string]string    `json:"mappings"`
-	Defaults   map[string]string    `json:"defaults,omitempty"`
-	Transforms map[string]Transform `json:"transforms,omitempty"`
-	SavedBy    string               `json:"saved_by"`
-	SavedAt    time.Time            `json:"saved_at"`
+	Mappings   map[string]string       `json:"mappings"`
+	Defaults   map[string]string       `json:"defaults,omitempty"`
+	Transforms map[string]MapTransform `json:"transforms,omitempty"`
+	SavedBy    string                  `json:"saved_by"`
+	SavedAt    time.Time               `json:"saved_at"`
 }
 
 // ---------- repository ----------

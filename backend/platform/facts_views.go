@@ -27,7 +27,7 @@ func (s *Server) registerFactViewRoutes() {
 
 var factViews = map[string]string{"employee": "employee", "earnings": "earnings", "attleave": "attleave", "accident": "accident"}
 
-type viewCol struct {
+type factViewCol struct {
 	ID       string   `json:"id"`
 	Label    string   `json:"label"`
 	Required bool     `json:"required"`
@@ -35,27 +35,27 @@ type viewCol struct {
 }
 
 // viewColumns are the key columns plus every target of the data type.
-func viewColumns(view string) []viewCol {
-	var out []viewCol
+func viewColumns(view string) []factViewCol {
+	var out []factViewCol
 	keys := []string{"employee_code", "location_name", "period"}
 	if view == "employee" {
 		keys = []string{"employee_code", "location_name"}
 	}
 	for _, k := range keys {
 		t := targetIndex[k]
-		out = append(out, viewCol{ID: k, Label: t.Label, Required: true, Owner: t.OwnerFields})
+		out = append(out, factViewCol{ID: k, Label: t.Label, Required: true, Owner: t.OwnerFields})
 	}
 	for _, t := range mappingTargets() {
 		if t.DataType != view {
 			continue
 		}
-		out = append(out, viewCol{ID: t.ID, Label: t.Label, Required: t.Required || t.OwnerMandatory, Owner: t.OwnerFields})
+		out = append(out, factViewCol{ID: t.ID, Label: t.Label, Required: t.Required || t.OwnerMandatory, Owner: t.OwnerFields})
 	}
 	return out
 }
 
-// monthCol reads an input template Monthly/Attendance column of a record.
-func monthCol(m workforce.MonthRecord, mv map[string]string, col string) string {
+// factMonthCol reads an input template Monthly/Attendance column of a record.
+func factMonthCol(m workforce.MonthRecord, mv map[string]string, col string) string {
 	switch {
 	case strings.HasPrefix(col, "earn_"):
 		return m.Earnings[strings.TrimPrefix(col, "earn_")]
@@ -89,13 +89,13 @@ func monthCol(m workforce.MonthRecord, mv map[string]string, col string) string 
 	return monthFieldValue(m, mv, col)
 }
 
-type viewRow struct {
+type factViewRow struct {
 	Values  map[string]string `json:"values"`
 	Missing []string          `json:"missing_required"`
 	Source  string            `json:"lineage"`
 }
 
-func (s *Server) factViewRows(a *authCtx, r *http.Request, view string) (workforce.Dataset, []viewCol, []viewRow, *apiError) {
+func (s *Server) factViewRows(a *authCtx, r *http.Request, view string) (workforce.Dataset, []factViewCol, []factViewRow, *apiError) {
 	q := r.URL.Query()
 	period := q.Get("period")
 	if period != "" && !validPeriod(period) {
@@ -115,7 +115,7 @@ func (s *Server) factViewRows(a *authCtx, r *http.Request, view string) (workfor
 		locName[l.ID] = l.Name
 	}
 	cols := viewColumns(view)
-	var rows []viewRow
+	var rows []factViewRow
 	finish := func(vals map[string]string, src string) {
 		var miss []string
 		for _, c := range cols {
@@ -123,7 +123,7 @@ func (s *Server) factViewRows(a *authCtx, r *http.Request, view string) (workfor
 				miss = append(miss, c.ID)
 			}
 		}
-		rows = append(rows, viewRow{Values: vals, Missing: miss, Source: src})
+		rows = append(rows, factViewRow{Values: vals, Missing: miss, Source: src})
 	}
 	prov := ds.Provenance
 	if prov == "" {
@@ -169,7 +169,7 @@ func (s *Server) factViewRows(a *authCtx, r *http.Request, view string) (workfor
 			}
 			mv := structValues(m)
 			for _, c := range cols[3:] {
-				base[c.ID] = monthCol(m, mv, c.ID)
+				base[c.ID] = factMonthCol(m, mv, c.ID)
 			}
 			finish(base, src)
 		}
@@ -221,7 +221,7 @@ func (s *Server) handleFactView(w http.ResponseWriter, r *http.Request, p params
 		rows, truncated = rows[:maxFactRows], true
 	}
 	if rows == nil {
-		rows = []viewRow{}
+		rows = []factViewRow{}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"view": view, "dataset": map[string]any{"id": ds.ID, "name": ds.Name, "provenance": ds.Provenance, "source_hash": ds.SourceHash},
 		"columns": cols, "rows": rows, "truncated": truncated,
@@ -232,7 +232,7 @@ func (s *Server) handleFactView(w http.ResponseWriter, r *http.Request, p params
 	return nil
 }
 
-func countRequired(cols []viewCol) int {
+func countRequired(cols []factViewCol) int {
 	n := 0
 	for _, c := range cols {
 		if c.Required {

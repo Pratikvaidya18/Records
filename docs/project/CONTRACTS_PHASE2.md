@@ -83,3 +83,10 @@ in KAR02 "Open client workspace" sets the acting org in the browser (`api.js` se
 `session.acting` is set; C adds this unless E already has). The client-visible attribution "Karma operator X on
 behalf of client Y" is read from E's audit entries for the grant and shown in the client's "Managed service
 requests" view and in the case timeline.
+
+## Workstream B notes (approvals, facts, requests, advisory, delivery, mapping)
+
+**Approvals (all).** `GET/POST /api/v2/approvals`, `GET /approvals/{id}`, `POST /approvals/{id}/decision {decision: approve|reject|request_changes, note, expected_version_hash?}`, `POST /approvals/{id}/withdraw`, `GET /review/subjects/{type}/{id}` (review state preview → submitted → approved → released). Subject types bundle, return_generation, notice_pack are built in. **To D:** register `layout_release` / `rule_release` with `registerApprovalSubject(type, resolver)` (approvals.go; the resolver returns the current version hash) and call `s.requestApproval(a, approvalReq{...})`; maker ≠ checker and stale-version checks then apply. The bundle download gate reads both the org setting (`PUT /review/settings`) and D's published workflow toggle `require_approval_before_download`.
+**To C.** RUN10 "Request a Karma advisor" calls C's `POST /api/v2/service/requests` `{type: "advisory", title, notes, subject: {bundle_id?, period}}`; B adds no service-request model.
+**To F — component master.** `GET /api/v2/facts/classification` returns, per earning and deduction key, the org's s.2(y) decision and the owner's Component_Mapping_Master fields (`master: {salary_head, head_type, is_regular, pf_includible, esi_includible, mw_includible, bonus_related, leave_encashment, ot_related}`); `PUT /facts/classification/{key}` (fact.write) writes them with a note. Go: `s.componentMaster(orgID) map[key]ComponentMaster`. Nothing is inferred from a component's name.
+**Owner mapping reference.** `backend/platform/ownerref/rr_mapping.v1.json` (INPUT_SCHEMA 131, SYNONYM_DICTIONARY 150, RECOGNITION_SCHEMA 25, Component_Mapping_Master columns; source sha256, provenance owner_supplied_unverified) and `GET /api/v2/mapping/reference`.

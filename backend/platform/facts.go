@@ -60,9 +60,9 @@ var (
 	factFieldList  []factField
 )
 
-// factFields lists the scalar employee and month fields of the input
+// bFactFields lists the scalar employee and month fields of the input
 // template plus every earning, deduction and leave key.
-func factFields() []factField {
+func bFactFields() []factField {
 	factFieldsOnce.Do(func() {
 		emp, _ := sheetByName("Employees")
 		for _, c := range emp.Cols {
@@ -120,7 +120,7 @@ func factValues(e *workforce.Employee, m workforce.MonthRecord) map[string]strin
 		}
 	}
 	mv := structValues(m)
-	for _, f := range factFields() {
+	for _, f := range bFactFields() {
 		switch f.Group {
 		case "month":
 			if v := monthFieldValue(m, mv, strings.TrimPrefix(f.Key, "month.")); v != "" {
@@ -195,7 +195,7 @@ func (s *Server) handleFacts(w http.ResponseWriter, r *http.Request, _ params, a
 	}
 	search := strings.ToLower(strings.TrimSpace(q.Get("employee")))
 	use := s.bindingUse()
-	fields := factFields()
+	fields := bFactFields()
 	present := map[string]int{}
 	rows := []map[string]any{}
 	total := 0
@@ -235,7 +235,7 @@ func (s *Server) handleFacts(w http.ResponseWriter, r *http.Request, _ params, a
 	fout := make([]map[string]any, 0, len(fields))
 	for _, f := range fields {
 		fout = append(fout, map[string]any{"key": f.Key, "label": f.Label, "group": f.Group, "used_by": len(use[f.Key]),
-			"used_by_formats": firstN(use[f.Key], 5), "supplied": present[f.Key]})
+			"used_by_formats": bFirstN(use[f.Key], 5), "supplied": present[f.Key]})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"dataset": map[string]any{"id": ds.ID, "name": ds.Name, "origin": ds.Origin, "source_hash": ds.SourceHash},
 		"period": period, "fields": fout, "rows": rows, "total_rows": total, "truncated": total > len(rows),
@@ -243,7 +243,7 @@ func (s *Server) handleFacts(w http.ResponseWriter, r *http.Request, _ params, a
 	return nil
 }
 
-func firstN(list []string, n int) []string {
+func bFirstN(list []string, n int) []string {
 	if len(list) > n {
 		return list[:n]
 	}
@@ -319,7 +319,7 @@ func (s *Server) handleGetClassification(w http.ResponseWriter, r *http.Request,
 		clauses = append(clauses, map[string]any{"clause": c, "text": compliance.S2yClauses[c], "counts_towards_50pct": c <= "i"})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"components": rows, "deductions": ded, "clauses": clauses,
-		"component_master": map[string]any{"columns": ownerRef.Master, "provenance": ownerRef.Provenance,
+		"component_master": map[string]any{"columns": rrOwnerRef.Master, "provenance": rrOwnerRef.Provenance,
 			"enums": map[string][]string{"head_type": headTypes, "includible": includibleVals, "yn": {"Y", "N"}}},
 		"classes": []map[string]string{{"id": compliance.ClassWages, "label": "Wages"}, {"id": compliance.ClassExcluded, "label": "Excluded allowance under s.2(y)"}, {"id": compliance.ClassNotWages, "label": "Not wages"}},
 		"note":    "Decisions are the organisation's own; a component's name never decides them. Without a decision the engine's default applies, as shown. Deductions do not change wages under s.2(y). This is not legal advice."})

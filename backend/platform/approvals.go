@@ -99,7 +99,7 @@ func (s *Server) resolveSubject(a *authCtx, typ, id string) (reviewSubject, *api
 	return r(s, a, id)
 }
 
-func hashParts(parts ...string) string {
+func bHashParts(parts ...string) string {
 	h := sha256.New()
 	for _, p := range parts {
 		h.Write([]byte(p))
@@ -118,7 +118,7 @@ func bundleManifestHash(b Bundle) string {
 	for _, it := range b.Items {
 		parts = append(parts, it.Status, it.PDFSHA256, it.XLSXSHA256)
 	}
-	return hashParts(parts...)
+	return bHashParts(parts...)
 }
 
 func bundleLocations(b Bundle) []string {
@@ -174,7 +174,7 @@ func generationHash(g returnGeneration) string {
 	for _, f := range g.Result.Files {
 		parts = append(parts, f.Name, f.SHA256)
 	}
-	return hashParts(parts...)
+	return bHashParts(parts...)
 }
 
 func (s *Server) returnSubject(a *authCtx, id string) (reviewSubject, *apiError) {
@@ -210,7 +210,7 @@ func (s *Server) noticePackSubject(a *authCtx, id string) (reviewSubject, *apiEr
 		ArtefactSHA: pk.ZipSHA256, Filename: "records-notices-" + pk.ID + ".zip", ContentType: "application/zip",
 		load: func() ([]byte, *apiError) { return s.noticeZip(pk, st) }}
 	if pk.ZipSHA256 != "" && (pk.Status == "done" || pk.Status == "partial") {
-		sub.VersionHash = hashParts("notice-pack-v1", pk.ID, pk.ZipSHA256)
+		sub.VersionHash = bHashParts("notice-pack-v1", pk.ID, pk.ZipSHA256)
 	}
 	return sub, nil
 }
@@ -618,7 +618,8 @@ func (s *Server) reviewState(a *authCtx, sub reviewSubject) map[string]any {
 	settings, _ := s.repo.ReviewSettings(a.Org.ID)
 	out := map[string]any{"subject_type": sub.Type, "subject_id": sub.ID, "title": sub.Title, "version_hash": sub.VersionHash,
 		"artefact_sha256": sub.ArtefactSHA, "review_state": state, "approvals": history,
-		"require_approval_before_download": settings.RequireApprovalBeforeDownload, "ready": sub.VersionHash != ""}
+		"require_approval_before_download": settings.RequireApprovalBeforeDownload || s.platformRequiresApproval(),
+		"platform_requires_approval": s.platformRequiresApproval(), "ready": sub.VersionHash != ""}
 	if current != nil {
 		out["current_approval_id"] = current.ID
 	}
@@ -677,7 +678,9 @@ func (s *Server) handleGetReviewSettings(w http.ResponseWriter, r *http.Request,
 	if err != nil {
 		return repoErr(err)
 	}
-	writeJSON(w, http.StatusOK, rs)
+	writeJSON(w, http.StatusOK, map[string]any{"org_id": rs.OrgID, "require_approval_before_download": rs.RequireApprovalBeforeDownload,
+		"updated_by": rs.UpdatedBy, "updated_at": rs.UpdatedAt, "platform_requires_approval": s.platformRequiresApproval(),
+		"effective": rs.RequireApprovalBeforeDownload || s.platformRequiresApproval()})
 	return nil
 }
 
@@ -731,7 +734,7 @@ func (s *Server) requireApprovedDownload(a *authCtx, b Bundle) (bool, *apiError)
 	if err != nil {
 		return false, repoErr(err)
 	}
-	if rs.RequireApprovalBeforeDownload && !approved {
+	if (rs.RequireApprovalBeforeDownload || s.platformRequiresApproval()) && !approved {
 		return false, errf(http.StatusConflict, "approval_required", "this organisation requires an approval of the exact bundle version before download; request one in Approval")
 	}
 	return approved, nil
@@ -742,4 +745,12 @@ func (s *Server) bundleReviewState(a *authCtx, b Bundle) string {
 	sub := reviewSubject{Type: "bundle", ID: b.ID, VersionHash: bundleManifestHash(b), ArtefactSHA: b.ZipSHA256}
 	st, _ := s.reviewState(a, sub)["review_state"].(string)
 	return st
+}
+
+// platformRequiresApproval reads the published platform workflow toggle of
+// the same name (governance config, workstream D).
+func (s *Server) platformRequiresApproval() bool {
+	s.gov.mu.RLock()
+	defer s.gov.mu.RUnlock()
+	return s.gov.workflow["require_approval_before_download"]
 }
