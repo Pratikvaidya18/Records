@@ -25,64 +25,64 @@ import (
 )
 
 const (
-	maxLayoutColumns  = 120
-	maxLayoutHeader   = 40
-	maxLayoutLines    = 12
-	maxLayoutTests    = 20
-	maxLayoutExpect   = 60
-	maxLayoutHistory  = 60
-	maxLayoutLabelLen = 200
+	govMaxLayoutColumns  = 120
+	govMaxLayoutHeader   = 40
+	govMaxLayoutLines    = 12
+	govMaxLayoutTests    = 20
+	govMaxLayoutExpect   = 60
+	govMaxLayoutHistory  = 60
+	govMaxLayoutLabelLen = 200
 )
 
 // ---------- picker: fields, operations, blocks ----------
 
-type columnBlock struct {
+type govColumnBlock struct {
 	ID          string             `json:"id"`
 	Label       string             `json:"label"`
 	Description string             `json:"description"`
 	Columns     []workforce.Column `json:"columns"`
 }
 
-func col(label, binding, group string) workforce.Column {
+func govCol(label, binding, group string) workforce.Column {
 	return workforce.Column{Label: label, Binding: binding, Group: group, Confidence: 1}
 }
 
-var govBlocks = func() []columnBlock {
+var govBlocks = func() []govColumnBlock {
 	att := []workforce.Column{}
 	for n := 1; n <= 31; n++ {
-		c := col(strconv.Itoa(n), fmt.Sprintf("att.day:%d", n), "Attendance on each day of the month")
+		c := govCol(strconv.Itoa(n), fmt.Sprintf("att.day:%d", n), "Attendance on each day of the month")
 		c.Repeat = "days"
 		att = append(att, c)
 	}
-	att = append(att, col("Days present", "op.count:att=P", ""), col("Days worked", "month.days_worked", ""))
-	return []columnBlock{
+	att = append(att, govCol("Days present", "op.count:att=P", ""), govCol("Days worked", "month.days_worked", ""))
+	return []govColumnBlock{
 		{ID: "employee_identity", Label: "Employee identity", Description: "Serial number, code, name, father's or husband's name, sex, age, designation and date of joining.",
-			Columns: []workforce.Column{col("Sl. No.", "calc.serial", ""), col("Employee code", "emp.code", ""), col("Name of employee", "emp.name", ""),
-				col("Father's / husband's name", "emp.father_or_spouse", ""), col("Sex", "emp.gender", ""), col("Age", "calc.age", ""),
-				col("Designation", "emp.designation", ""), col("Date of joining", "emp.doj", "")}},
+			Columns: []workforce.Column{govCol("Sl. No.", "calc.serial", ""), govCol("Employee code", "emp.code", ""), govCol("Name of employee", "emp.name", ""),
+				govCol("Father's / husband's name", "emp.father_or_spouse", ""), govCol("Sex", "emp.gender", ""), govCol("Age", "calc.age", ""),
+				govCol("Designation", "emp.designation", ""), govCol("Date of joining", "emp.doj", "")}},
 		{ID: "attendance_days", Label: "Attendance days 1–31", Description: "One column per day of the month (days after the month's end print blank), then days present (counted) and days worked.",
 			Columns: att},
 		{ID: "wage_components", Label: "Wage components", Description: "Earnings (basic, DA, HRA, overtime, others), gross, deductions (PF, ESI, PT, advances), total deductions and net wages paid.",
-			Columns: []workforce.Column{col("Basic", "earn.basic", "Wages earned"), col("Dearness allowance", "earn.da", "Wages earned"),
-				col("Basic + DA", "op.sum:earn.basic,earn.da", "Wages earned"), col("HRA", "earn.hra", "Wages earned"),
-				col("Overtime wages", "earn.ot_wages", "Wages earned"), col("Other allowances", "calc.allowances", "Wages earned"),
-				col("Gross wages", "calc.total_earnings", "Wages earned"), col("Provident fund", "deduct.pf", "Deductions"),
-				col("ESI", "deduct.esi", "Deductions"), col("Professional tax", "deduct.pt", "Deductions"), col("Advances", "deduct.advance", "Deductions"),
-				col("Total deductions", "calc.total_deductions", "Deductions"), col("Net wages paid", "month.net_paid", "")}},
+			Columns: []workforce.Column{govCol("Basic", "earn.basic", "Wages earned"), govCol("Dearness allowance", "earn.da", "Wages earned"),
+				govCol("Basic + DA", "op.sum:earn.basic,earn.da", "Wages earned"), govCol("HRA", "earn.hra", "Wages earned"),
+				govCol("Overtime wages", "earn.ot_wages", "Wages earned"), govCol("Other allowances", "calc.allowances", "Wages earned"),
+				govCol("Gross wages", "calc.total_earnings", "Wages earned"), govCol("Provident fund", "deduct.pf", "Deductions"),
+				govCol("ESI", "deduct.esi", "Deductions"), govCol("Professional tax", "deduct.pt", "Deductions"), govCol("Advances", "deduct.advance", "Deductions"),
+				govCol("Total deductions", "calc.total_deductions", "Deductions"), govCol("Net wages paid", "month.net_paid", "")}},
 		{ID: "payment_signature", Label: "Payment and signature", Description: "Date and mode of payment and the employee's signature or thumb impression.",
-			Columns: []workforce.Column{col("Date of payment", "month.payment_date", ""), col("Mode of payment", "month.payment_mode", ""),
-				col("Signature or thumb impression of employee", "sign.employee", "")}},
+			Columns: []workforce.Column{govCol("Date of payment", "month.payment_date", ""), govCol("Mode of payment", "month.payment_mode", ""),
+				govCol("Signature or thumb impression of employee", "sign.employee", "")}},
 		{ID: "social_security", Label: "PF and ESI numbers", Description: "UAN, PF account number and ESI insurance number.",
-			Columns: []workforce.Column{col("UAN", "emp.uan", ""), col("PF account number", "emp.pf_no", ""), col("ESI insurance number", "emp.esi_no", "")}},
+			Columns: []workforce.Column{govCol("UAN", "emp.uan", ""), govCol("PF account number", "emp.pf_no", ""), govCol("ESI insurance number", "emp.esi_no", "")}},
 		{ID: "leave_account", Label: "Earned leave account", Description: "Earned leave opening balance, earned in the month, taken and closing balance.",
-			Columns: []workforce.Column{col("Opening balance", "leave.EL.opening", "Earned leave"), col("Earned", "leave.EL.earned", "Earned leave"),
-				col("Taken", "leave.EL", "Earned leave"), col("Closing balance", "leave.EL.closing", "Earned leave")}},
+			Columns: []workforce.Column{govCol("Opening balance", "leave.EL.opening", "Earned leave"), govCol("Earned", "leave.EL.earned", "Earned leave"),
+				govCol("Taken", "leave.EL", "Earned leave"), govCol("Closing balance", "leave.EL.closing", "Earned leave")}},
 		{ID: "inspector_remarks", Label: "Inspector's remarks", Description: "A column left blank by design for the inspector to fill by hand.",
-			Columns: []workforce.Column{col("Remarks of the Inspector", library.BlankByDesign, "")}},
+			Columns: []workforce.Column{govCol("Remarks of the Inspector", library.BlankByDesign, "")}},
 	}
 }()
 
-var headerPresets = []workforce.HeaderField{
+var govHeaderPresets = []workforce.HeaderField{
 	{Label: "Name of the establishment", Binding: "loc.name"}, {Label: "Address", Binding: "loc.address"},
 	{Label: "Name of the employer", Binding: "org.name"}, {Label: "Wage period", Binding: "calc.period_from_to"},
 	{Label: "Registration number", Binding: "loc.registrations.se"},
@@ -97,7 +97,7 @@ var (
 	govLanguages   = map[string]string{"kn": "Kannada", "hi": "Hindi", "mr": "Marathi", "ta": "Tamil", "te": "Telugu", "gu": "Gujarati", "bn": "Bengali", "ml": "Malayalam", "pa": "Punjabi", "or": "Odia"}
 )
 
-func (s *Server) scopeOptions() (acts map[string]string, states []string) {
+func (s *Server) govScopeOptions() (acts map[string]string, states []string) {
 	acts = map[string]string{}
 	st := map[string]bool{}
 	for _, e := range s.gov.baseLib.All() {
@@ -117,10 +117,10 @@ func (s *Server) handleGovFields(w http.ResponseWriter, r *http.Request, _ param
 	if e := govGuard(a); e != nil {
 		return e
 	}
-	acts, states := s.scopeOptions()
+	acts, states := s.govScopeOptions()
 	writeJSON(w, http.StatusOK, map[string]any{
 		"fields": library.Fields(), "operations": library.Operations, "attendance_codes": library.AttendanceCodes,
-		"blocks": govBlocks, "header_presets": headerPresets,
+		"blocks": govBlocks, "header_presets": govHeaderPresets,
 		"scope": map[string]any{"acts": acts, "states": states, "kinds": govKinds, "frequencies": govFrequencies, "regimes": govRegimes,
 			"doc_types": govDocTypes, "establishment_types": govEstTypes, "languages": govLanguages},
 		"standard_margins_mm": statutory.StandardMarginsMM,
@@ -157,7 +157,7 @@ func (s *Server) handleGovOrgs(w http.ResponseWriter, r *http.Request, _ params,
 
 // ---------- create / import ----------
 
-type createLayoutReq struct {
+type govCreateLayoutReq struct {
 	Start       string `json:"start"` // blank | copy
 	FormatID    string `json:"format_id"`
 	Title       string `json:"title"`
@@ -165,13 +165,13 @@ type createLayoutReq struct {
 	TargetOrgID string `json:"target_org_id"`
 }
 
-func (s *Server) newLayout(a *authCtx, entry workforce.FormatEntry, origin LayoutOrigin, base *workforce.FormatEntry, scope, target string) (GovLayout, *apiError) {
+func (s *Server) govNewLayout(a *authCtx, entry workforce.FormatEntry, origin GovLayoutOrigin, base *workforce.FormatEntry, scope, target string) (GovLayout, *apiError) {
 	if scope == "" {
 		scope = "global"
 	}
-	l := GovLayout{ID: newID("lay_"), FormatID: "rb-" + randomHex(5), Scope: scope, Origin: origin, Base: base, Status: "draft",
-		CreatedBy: a.User.ID, CreatedName: actorName(a), CreatedAt: s.now(), UpdatedAt: s.now()}
-	if e := s.applyScope(&l, scope, target); e != nil {
+	l := GovLayout{ID: newID("lay_"), FormatID: "rb-" + govRandomHex(5), Scope: scope, Origin: origin, Base: base, Status: "draft",
+		CreatedBy: a.User.ID, CreatedName: govActorName(a), CreatedAt: s.now(), UpdatedAt: s.now()}
+	if e := s.govApplyScope(&l, scope, target); e != nil {
 		return l, e
 	}
 	entry.ID = l.FormatID
@@ -183,18 +183,18 @@ func (s *Server) newLayout(a *authCtx, entry workforce.FormatEntry, origin Layou
 			entry.Columns[i].Key = fmt.Sprintf("c%02d", i+1)
 		}
 	}
-	l.Draft = LayoutDraft{DocType: "statutory", Entry: entry, Page: LayoutPage{Size: "auto", Orientation: entry.Orientation, RepeatHeaders: true, WatermarkZone: "centre"},
-		Tests: []LayoutTest{{ID: "t1", Name: "Bengaluru demo month", Kind: "positive", Dataset: "demo", Location: "Bengaluru HQ office", Period: "2026-09"}}}
+	l.Draft = GovLayoutDraft{DocType: "statutory", Entry: entry, Page: GovLayoutPage{Size: "auto", Orientation: entry.Orientation, RepeatHeaders: true, WatermarkZone: "centre"},
+		Tests: []GovLayoutTest{{ID: "t1", Name: "Bengaluru demo month", Kind: "positive", Dataset: "demo", Location: "Bengaluru HQ office", Period: "2026-09"}}}
 	if base == nil {
 		l.Draft.DocType = "client"
 	}
 	l.Revision = 1
-	l.Hash = hashJSON(l.Draft)
-	l.History = []LayoutRevision{{Revision: 1, Hash: l.Hash, SavedAt: l.CreatedAt, SavedBy: a.User.ID, SavedName: actorName(a), Note: "Created (" + origin.Kind + ")", Draft: l.Draft}}
+	l.Hash = govHashJSON(l.Draft)
+	l.History = []GovLayoutRevision{{Revision: 1, Hash: l.Hash, SavedAt: l.CreatedAt, SavedBy: a.User.ID, SavedName: govActorName(a), Note: "Created (" + origin.Kind + ")", Draft: l.Draft}}
 	return l, nil
 }
 
-func randomHex(n int) string {
+func govRandomHex(n int) string {
 	t := randomToken(n * 2)
 	var b strings.Builder
 	for _, r := range strings.ToLower(t) {
@@ -206,7 +206,7 @@ func randomHex(n int) string {
 	return h[:n*2]
 }
 
-func (s *Server) applyScope(l *GovLayout, scope, target string) *apiError {
+func (s *Server) govApplyScope(l *GovLayout, scope, target string) *apiError {
 	switch scope {
 	case "global":
 		l.Scope, l.TargetOrgID, l.TargetOrgName = "global", "", ""
@@ -222,17 +222,17 @@ func (s *Server) applyScope(l *GovLayout, scope, target string) *apiError {
 	return nil
 }
 
-func (s *Server) handleCreateLayout(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+func (s *Server) handleGovCreateLayout(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	if e := govGuard(a); e != nil {
 		return e
 	}
-	var req createLayoutReq
+	var req govCreateLayoutReq
 	if e := decodeJSON(r, &req); e != nil {
 		return e
 	}
 	var entry workforce.FormatEntry
 	var base *workforce.FormatEntry
-	origin := LayoutOrigin{Kind: req.Start}
+	origin := GovLayoutOrigin{Kind: req.Start}
 	switch req.Start {
 	case "blank", "":
 		origin.Kind = "blank"
@@ -246,8 +246,8 @@ func (s *Server) handleCreateLayout(w http.ResponseWriter, r *http.Request, _ pa
 		if !ok {
 			return errf(http.StatusUnprocessableEntity, "unknown_format", "choose an existing format to start from")
 		}
-		entry = cloneEntry(src)
-		b := cloneEntry(src)
+		entry = govCloneEntry(src)
+		b := govCloneEntry(src)
 		base = &b
 		origin.FormatID = src.ID
 		if t := strings.TrimSpace(req.Title); t != "" {
@@ -256,18 +256,18 @@ func (s *Server) handleCreateLayout(w http.ResponseWriter, r *http.Request, _ pa
 	default:
 		return errf(http.StatusBadRequest, "invalid_start", "start must be blank or copy (use /gov/layouts/import for a workbook)")
 	}
-	l, e := s.newLayout(a, entry, origin, base, req.Scope, req.TargetOrgID)
+	l, e := s.govNewLayout(a, entry, origin, base, req.Scope, req.TargetOrgID)
 	if e != nil {
 		return e
 	}
 	if err := s.repo.GovMutate(func(g *govState) error { g.Layouts[l.ID] = l; return nil }); err != nil {
 		return repoErr(err)
 	}
-	writeJSON(w, http.StatusCreated, s.layoutView(l))
+	writeJSON(w, http.StatusCreated, s.govLayoutView(l))
 	return nil
 }
 
-func cloneEntry(e workforce.FormatEntry) workforce.FormatEntry {
+func govCloneEntry(e workforce.FormatEntry) workforce.FormatEntry {
 	e.Columns = append([]workforce.Column(nil), e.Columns...)
 	e.HeaderFields = append([]workforce.HeaderField(nil), e.HeaderFields...)
 	e.TitleLines = append([]string(nil), e.TitleLines...)
@@ -288,7 +288,7 @@ func cloneEntry(e workforce.FormatEntry) workforce.FormatEntry {
 // importSuggestions maps common printed headings to canonical fields. A
 // suggestion is only a starting point: it carries confidence below 1 and
 // must be confirmed by the author before validation passes.
-var importSuggestions = []struct {
+var govImportSuggestions = []struct {
 	re      *regexp.Regexp
 	binding string
 }{
@@ -319,14 +319,14 @@ var importSuggestions = []struct {
 	{regexp.MustCompile(`remarks?`), "month.remarks"},
 }
 
-func suggestBinding(label string) (string, float64) {
+func govSuggestBinding(label string) (string, float64) {
 	l := strings.ToLower(strings.Join(strings.Fields(label), " "))
 	for _, f := range library.Fields() {
 		if strings.EqualFold(f.Label, l) {
 			return f.Binding, 0.8
 		}
 	}
-	for _, s := range importSuggestions {
+	for _, s := range govImportSuggestions {
 		if s.re.MatchString(l) {
 			return s.binding, 0.6
 		}
@@ -334,37 +334,48 @@ func suggestBinding(label string) (string, float64) {
 	return "", 0
 }
 
-const maxImportBytes = 5 << 20
+const govMaxImportBytes = 5 << 20
 
-func (s *Server) handleImportLayout(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+func (s *Server) handleGovImportLayout(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	if e := govGuard(a); e != nil {
 		return e
 	}
-	if err := r.ParseMultipartForm(maxImportBytes); err != nil {
-		return errf(http.StatusBadRequest, "invalid_upload", "expected multipart/form-data with a 'file' field of at most %d bytes", maxImportBytes)
+	if err := r.ParseMultipartForm(govMaxImportBytes); err != nil {
+		return errf(http.StatusBadRequest, "invalid_upload", "expected multipart/form-data with a 'file' field of at most %d bytes", govMaxImportBytes)
 	}
 	f, fh, err := r.FormFile("file")
 	if err != nil {
 		return errf(http.StatusBadRequest, "invalid_upload", "missing file")
 	}
 	defer f.Close()
-	data, err := io.ReadAll(io.LimitReader(f, maxImportBytes+1))
-	if err != nil || len(data) > maxImportBytes {
-		return errf(http.StatusRequestEntityTooLarge, "too_large", "workbook exceeds %d bytes", maxImportBytes)
+	data, err := io.ReadAll(io.LimitReader(f, govMaxImportBytes+1))
+	if err != nil || len(data) > govMaxImportBytes {
+		return errf(http.StatusRequestEntityTooLarge, "too_large", "workbook exceeds %d bytes", govMaxImportBytes)
 	}
 	if !strings.HasSuffix(strings.ToLower(fh.Filename), ".xlsx") {
 		return errf(http.StatusUnprocessableEntity, "invalid_file", "upload the owner's register as an .xlsx workbook")
 	}
+	form := map[string]string{}
+	for _, k := range []string{"sheet", "heading_row", "group_row", "title", "scope", "target_org_id"} {
+		form[k] = r.FormValue(k)
+	}
+	return s.govImportXLSX(w, a, data, fh.Filename, form)
+}
+
+// govImportXLSX lists a workbook's sheets (form["sheet"] empty) or creates a
+// layout draft from one sheet's headings. Shared by the upload import and
+// the template asset library (mapping studio).
+func (s *Server) govImportXLSX(w http.ResponseWriter, a *authCtx, data []byte, fileName string, form map[string]string) *apiError {
 	book, err := readXLSX(data)
 	if err != nil {
 		return errf(http.StatusUnprocessableEntity, "invalid_file", "%v", err)
 	}
-	sheet := r.FormValue("sheet")
+	sheet := form["sheet"]
 	if sheet == "" {
 		var sheets []map[string]any
 		for _, name := range book.Order {
 			rows := book.Sheets[name]
-			hr := guessHeadingRow(rows)
+			hr := govGuessHeadingRow(rows)
 			preview := [][]string{}
 			for i := 0; i < len(rows) && i < 14; i++ {
 				var line []string
@@ -375,21 +386,21 @@ func (s *Server) handleImportLayout(w http.ResponseWriter, r *http.Request, _ pa
 			}
 			sheets = append(sheets, map[string]any{"name": name, "rows": len(rows), "heading_row": hr, "preview": preview})
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"file_name": fh.Filename, "sha256": sha256Hex(data), "sheets": sheets})
+		writeJSON(w, http.StatusOK, map[string]any{"file_name": fileName, "sha256": sha256Hex(data), "sheets": sheets})
 		return nil
 	}
 	rows, ok := book.Sheets[sheet]
 	if !ok {
 		return errf(http.StatusUnprocessableEntity, "invalid_sheet", "sheet %q not found", sheet)
 	}
-	hr, _ := strconv.Atoi(r.FormValue("heading_row"))
+	hr, _ := strconv.Atoi(form["heading_row"])
 	if hr <= 0 {
-		hr = guessHeadingRow(rows)
+		hr = govGuessHeadingRow(rows)
 	}
 	if hr <= 0 || hr > len(rows) {
 		return errf(http.StatusUnprocessableEntity, "invalid_heading_row", "choose the row that holds the column headings")
 	}
-	gr, _ := strconv.Atoi(r.FormValue("group_row"))
+	gr, _ := strconv.Atoi(form["group_row"])
 	entry := workforce.FormatEntry{Regime: "pre_code", Kind: "register", Frequency: "monthly", Language: "en", Orientation: "landscape",
 		EstTypes: []string{}, HeaderFields: []workforce.HeaderField{}, FooterLines: []string{}, TitleLines: []string{}}
 	top := hr - 1
@@ -403,14 +414,14 @@ func (s *Server) handleImportLayout(w http.ResponseWriter, r *http.Request, _ pa
 				parts = append(parts, t)
 			}
 		}
-		if len(parts) > 0 && len(entry.TitleLines) < maxLayoutLines {
-			entry.TitleLines = append(entry.TitleLines, truncate(strings.Join(parts, " "), maxLayoutLabelLen))
+		if len(parts) > 0 && len(entry.TitleLines) < govMaxLayoutLines {
+			entry.TitleLines = append(entry.TitleLines, truncate(strings.Join(parts, " "), govMaxLayoutLabelLen))
 		}
 	}
 	if len(entry.TitleLines) > 0 {
 		entry.Title = entry.TitleLines[0]
 	}
-	if t := strings.TrimSpace(r.FormValue("title")); t != "" {
+	if t := strings.TrimSpace(form["title"]); t != "" {
 		entry.Title = t
 	}
 	if entry.Title == "" {
@@ -427,31 +438,31 @@ func (s *Server) handleImportLayout(w http.ResponseWriter, r *http.Request, _ pa
 		if label == "" {
 			continue
 		}
-		if len(entry.Columns) >= maxLayoutColumns {
+		if len(entry.Columns) >= govMaxLayoutColumns {
 			break
 		}
-		b, conf := suggestBinding(label)
-		entry.Columns = append(entry.Columns, workforce.Column{Key: fmt.Sprintf("c%02d", len(entry.Columns)+1), Label: truncate(label, maxLayoutLabelLen),
+		b, conf := govSuggestBinding(label)
+		entry.Columns = append(entry.Columns, workforce.Column{Key: fmt.Sprintf("c%02d", len(entry.Columns)+1), Label: truncate(label, govMaxLayoutLabelLen),
 			Group: group, Number: strconv.Itoa(len(entry.Columns) + 1), Binding: b, Confidence: conf, Col: j + 1, Cell: colName(j) + strconv.Itoa(hr)})
 	}
 	if len(entry.Columns) == 0 {
 		return errf(http.StatusUnprocessableEntity, "no_headings", "row %d of %s has no headings", hr, sheet)
 	}
-	l, e := s.newLayout(a, entry, LayoutOrigin{Kind: "import", FileName: truncate(fh.Filename, 120), FileSHA256: sha256Hex(data), Sheet: sheet}, nil,
-		r.FormValue("scope"), r.FormValue("target_org_id"))
+	l, e := s.govNewLayout(a, entry, GovLayoutOrigin{Kind: "import", FileName: truncate(fileName, 120), FileSHA256: sha256Hex(data), Sheet: sheet}, nil,
+		form["scope"], form["target_org_id"])
 	if e != nil {
 		return e
 	}
 	if err := s.repo.GovMutate(func(g *govState) error { g.Layouts[l.ID] = l; return nil }); err != nil {
 		return repoErr(err)
 	}
-	writeJSON(w, http.StatusCreated, s.layoutView(l))
+	writeJSON(w, http.StatusCreated, s.govLayoutView(l))
 	return nil
 }
 
 // guessHeadingRow picks the first row with the most text cells among the
 // first 40 rows (1-based; 0 when the sheet is empty).
-func guessHeadingRow(rows [][]xcell) int {
+func govGuessHeadingRow(rows [][]xcell) int {
 	best, bestN := 0, 1
 	for i := 0; i < len(rows) && i < 40; i++ {
 		n := 0
@@ -469,7 +480,7 @@ func guessHeadingRow(rows [][]xcell) int {
 
 // ---------- read ----------
 
-type layoutSummary struct {
+type govLayoutSummary struct {
 	ID          string    `json:"id"`
 	FormatID    string    `json:"format_id"`
 	Title       string    `json:"title"`
@@ -488,7 +499,7 @@ type layoutSummary struct {
 	OriginKind  string    `json:"origin"`
 }
 
-func publishedVersion(g *govState, formatID string) (int, int) {
+func govPublishedVersion(g *govState, formatID string) (int, int) {
 	active, latest := 0, 0
 	for _, p := range g.Publications {
 		if p.FormatID != formatID {
@@ -504,19 +515,19 @@ func publishedVersion(g *govState, formatID string) (int, int) {
 	return active, latest
 }
 
-func (s *Server) handleListLayouts(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+func (s *Server) handleGovListLayouts(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	if e := govGuard(a); e != nil {
 		return e
 	}
-	out := []layoutSummary{}
+	out := []govLayoutSummary{}
 	s.repo.GovRead(func(g *govState) {
 		for _, l := range g.Layouts {
 			if l.Status == "archived" && r.URL.Query().Get("archived") != "1" {
 				continue
 			}
-			active, _ := publishedVersion(g, l.FormatID)
+			active, _ := govPublishedVersion(g, l.FormatID)
 			e := l.Draft.Entry
-			out = append(out, layoutSummary{ID: l.ID, FormatID: l.FormatID, Title: e.Title, ActCode: e.ActCode, State: e.State, FormCode: e.FormCode,
+			out = append(out, govLayoutSummary{ID: l.ID, FormatID: l.FormatID, Title: e.Title, ActCode: e.ActCode, State: e.State, FormCode: e.FormCode,
 				DocType: l.Draft.DocType, Scope: l.Scope, TargetOrg: l.TargetOrgName, Columns: len(e.Columns), Revision: l.Revision, Status: l.Status,
 				Published: active, UpdatedAt: l.UpdatedAt, CreatedName: l.CreatedName, OriginKind: l.Origin.Kind})
 		}
@@ -526,14 +537,14 @@ func (s *Server) handleListLayouts(w http.ResponseWriter, r *http.Request, _ par
 	return nil
 }
 
-func (s *Server) layoutView(l GovLayout) map[string]any {
+func (s *Server) govLayoutView(l GovLayout) map[string]any {
 	hist := make([]map[string]any, 0, len(l.History))
 	for i := len(l.History) - 1; i >= 0; i-- {
 		h := l.History[i]
 		hist = append(hist, map[string]any{"revision": h.Revision, "hash": h.Hash, "saved_at": h.SavedAt, "saved_by_name": h.SavedName, "note": h.Note,
 			"columns": len(h.Draft.Entry.Columns)})
 	}
-	var pubs []LibraryPublication
+	var pubs []GovLibraryPublication
 	var releases []map[string]any
 	s.repo.GovRead(func(g *govState) {
 		for _, p := range g.Publications {
@@ -552,7 +563,7 @@ func (s *Server) layoutView(l GovLayout) map[string]any {
 		}
 	})
 	if pubs == nil {
-		pubs = []LibraryPublication{}
+		pubs = []GovLibraryPublication{}
 	}
 	if releases == nil {
 		releases = []map[string]any{}
@@ -560,10 +571,10 @@ func (s *Server) layoutView(l GovLayout) map[string]any {
 	return map[string]any{"id": l.ID, "format_id": l.FormatID, "scope": l.Scope, "target_org_id": l.TargetOrgID, "target_org_name": l.TargetOrgName,
 		"origin": l.Origin, "base_format": l.Base != nil, "draft": l.Draft, "revision": l.Revision, "hash": l.Hash, "status": l.Status,
 		"history": hist, "publications": pubs, "releases": releases, "created_by_name": l.CreatedName, "created_at": l.CreatedAt, "updated_at": l.UpdatedAt,
-		"printed_entry": buildEntry(l, "builder_draft")}
+		"printed_entry": govBuildEntry(l, "builder_draft")}
 }
 
-func (s *Server) getLayout(id string) (GovLayout, *apiError) {
+func (s *Server) govGetLayout(id string) (GovLayout, *apiError) {
 	var l GovLayout
 	var ok bool
 	s.repo.GovRead(func(g *govState) { l, ok = g.Layouts[id] })
@@ -573,76 +584,76 @@ func (s *Server) getLayout(id string) (GovLayout, *apiError) {
 	return l, nil
 }
 
-func (s *Server) handleGetLayout(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+func (s *Server) handleGovGetLayout(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
 	if e := govGuard(a); e != nil {
 		return e
 	}
-	l, e := s.getLayout(p["id"])
+	l, e := s.govGetLayout(p["id"])
 	if e != nil {
 		return e
 	}
-	writeJSON(w, http.StatusOK, s.layoutView(l))
+	writeJSON(w, http.StatusOK, s.govLayoutView(l))
 	return nil
 }
 
 // ---------- save (autosave), restore, archive ----------
 
-type saveLayoutReq struct {
-	ExpectedRevision int          `json:"expected_revision"`
-	Draft            *LayoutDraft `json:"draft"`
-	Scope            string       `json:"scope"`
-	TargetOrgID      string       `json:"target_org_id"`
-	Note             string       `json:"note"`
+type govSaveLayoutReq struct {
+	ExpectedRevision int             `json:"expected_revision"`
+	Draft            *GovLayoutDraft `json:"draft"`
+	Scope            string          `json:"scope"`
+	TargetOrgID      string          `json:"target_org_id"`
+	Note             string          `json:"note"`
 }
 
 // checkDraftSafety rejects what can never be saved: oversized drafts,
 // bindings outside the grammar (including any attempt at an expression)
 // and spreadsheet-formula text. Incomplete drafts are saved; validation
 // reports what is missing.
-func checkDraftSafety(d *LayoutDraft) []govIssue {
+func govCheckDraftSafety(d *GovLayoutDraft) []govIssue {
 	var out []govIssue
 	e := &d.Entry
-	if len(e.Columns) > maxLayoutColumns || len(e.HeaderFields) > maxLayoutHeader || len(e.TitleLines) > maxLayoutLines ||
-		len(e.FooterLines) > maxLayoutLines || len(d.Tests) > maxLayoutTests {
-		out = append(out, issue("error", "too_large", "", fmt.Sprintf("A layout may have at most %d columns, %d header fields, %d title or footer lines and %d test cases.", maxLayoutColumns, maxLayoutHeader, maxLayoutLines, maxLayoutTests)))
+	if len(e.Columns) > govMaxLayoutColumns || len(e.HeaderFields) > govMaxLayoutHeader || len(e.TitleLines) > govMaxLayoutLines ||
+		len(e.FooterLines) > govMaxLayoutLines || len(d.Tests) > govMaxLayoutTests {
+		out = append(out, govNewIssue("error", "too_large", "", fmt.Sprintf("A layout may have at most %d columns, %d header fields, %d title or footer lines and %d test cases.", govMaxLayoutColumns, govMaxLayoutHeader, govMaxLayoutLines, govMaxLayoutTests)))
 	}
 	for i, c := range e.Columns {
 		if !library.ValidBinding(c.Binding) {
-			out = append(out, issue("error", "invalid_binding", fmt.Sprintf("columns[%d]", i), fmt.Sprintf("Column %q: %q is not a field or an approved calculation. Choose a field from the list.", c.Label, truncate(c.Binding, 80))))
+			out = append(out, govNewIssue("error", "invalid_binding", fmt.Sprintf("columns[%d]", i), fmt.Sprintf("Column %q: %q is not a field or an approved calculation. Choose a field from the list.", c.Label, truncate(c.Binding, 80))))
 		}
 	}
 	for i, h := range e.HeaderFields {
 		if !library.ValidBinding(h.Binding) {
-			out = append(out, issue("error", "invalid_binding", fmt.Sprintf("header_fields[%d]", i), fmt.Sprintf("Header %q: %q is not a field. Choose one from the list.", h.Label, truncate(h.Binding, 80))))
+			out = append(out, govNewIssue("error", "invalid_binding", fmt.Sprintf("header_fields[%d]", i), fmt.Sprintf("Header %q: %q is not a field. Choose one from the list.", h.Label, truncate(h.Binding, 80))))
 		}
 	}
 	for _, t := range d.Tests {
-		if len(t.Expect) > maxLayoutExpect {
-			out = append(out, issue("error", "too_large", "tests", fmt.Sprintf("A test case may check at most %d cells.", maxLayoutExpect)))
+		if len(t.Expect) > govMaxLayoutExpect {
+			out = append(out, govNewIssue("error", "too_large", "tests", fmt.Sprintf("A test case may check at most %d cells.", govMaxLayoutExpect)))
 		}
 	}
 	return out
 }
 
-func (s *Server) handleSaveLayout(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+func (s *Server) handleGovSaveLayout(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
 	if e := govGuard(a); e != nil {
 		return e
 	}
-	var req saveLayoutReq
+	var req govSaveLayoutReq
 	if e := decodeJSON(r, &req); e != nil {
 		return e
 	}
 	if req.Draft == nil {
 		return errf(http.StatusBadRequest, "invalid_draft", "draft is required")
 	}
-	normaliseDraft(req.Draft)
-	if bad := checkDraftSafety(req.Draft); len(bad) > 0 {
+	govNormaliseDraft(req.Draft)
+	if bad := govCheckDraftSafety(req.Draft); len(bad) > 0 {
 		return &apiError{Status: http.StatusUnprocessableEntity, Code: "unsafe_draft", Msg: bad[0].Message, Extra: map[string]any{"issues": bad}}
 	}
 	// Resolve the target org before taking the store lock (applyScope reads orgs).
 	var scoped GovLayout
 	if req.Scope != "" {
-		if e := s.applyScope(&scoped, req.Scope, req.TargetOrgID); e != nil {
+		if e := s.govApplyScope(&scoped, req.Scope, req.TargetOrgID); e != nil {
 			return e
 		}
 	}
@@ -666,17 +677,17 @@ func (s *Server) handleSaveLayout(w http.ResponseWriter, r *http.Request, p para
 			l.Scope, l.TargetOrgID, l.TargetOrgName = scoped.Scope, scoped.TargetOrgID, scoped.TargetOrgName
 		}
 		req.Draft.Entry.ID = l.FormatID
-		h := hashJSON(req.Draft)
+		h := govHashJSON(req.Draft)
 		scopeChanged := g.Layouts[p["id"]].Scope != l.Scope || g.Layouts[p["id"]].TargetOrgID != l.TargetOrgID
 		if h == l.Hash && !scopeChanged {
 			out = l
 			return nil
 		}
 		l.Draft, l.Hash, l.Revision, l.UpdatedAt = *req.Draft, h, l.Revision+1, s.now()
-		l.History = append(l.History, LayoutRevision{Revision: l.Revision, Hash: h, SavedAt: l.UpdatedAt, SavedBy: a.User.ID, SavedName: actorName(a),
+		l.History = append(l.History, GovLayoutRevision{Revision: l.Revision, Hash: h, SavedAt: l.UpdatedAt, SavedBy: a.User.ID, SavedName: govActorName(a),
 			Note: truncate(strings.TrimSpace(req.Note), 200), Draft: l.Draft})
-		if len(l.History) > maxLayoutHistory { // keep the first revision and the latest ones
-			l.History = append(l.History[:1], l.History[len(l.History)-maxLayoutHistory+1:]...)
+		if len(l.History) > govMaxLayoutHistory { // keep the first revision and the latest ones
+			l.History = append(l.History[:1], l.History[len(l.History)-govMaxLayoutHistory+1:]...)
 		}
 		g.Layouts[l.ID] = l
 		out = l
@@ -688,12 +699,12 @@ func (s *Server) handleSaveLayout(w http.ResponseWriter, r *http.Request, p para
 	if err != nil {
 		return repoErr(err)
 	}
-	writeJSON(w, http.StatusOK, s.layoutView(out))
+	writeJSON(w, http.StatusOK, s.govLayoutView(out))
 	return nil
 }
 
 // normaliseDraft trims text and fills defaults; it never changes meaning.
-func normaliseDraft(d *LayoutDraft) {
+func govNormaliseDraft(d *GovLayoutDraft) {
 	e := &d.Entry
 	e.Title = strings.TrimSpace(e.Title)
 	e.FormCode = strings.TrimSpace(e.FormCode)
@@ -718,11 +729,11 @@ func normaliseDraft(d *LayoutDraft) {
 		}
 	}
 	if d.Tests == nil {
-		d.Tests = []LayoutTest{}
+		d.Tests = []GovLayoutTest{}
 	}
 	for i := range d.Tests {
 		if d.Tests[i].Expect == nil {
-			d.Tests[i].Expect = []LayoutTestValue{}
+			d.Tests[i].Expect = []GovLayoutTestValue{}
 		}
 	}
 	if d.Page.Size == "" {
@@ -734,11 +745,11 @@ func normaliseDraft(d *LayoutDraft) {
 	e.Orientation = d.Page.Orientation
 }
 
-func (s *Server) handleLayoutRevision(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+func (s *Server) handleGovLayoutRevision(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
 	if e := govGuard(a); e != nil {
 		return e
 	}
-	l, e := s.getLayout(p["id"])
+	l, e := s.govGetLayout(p["id"])
 	if e != nil {
 		return e
 	}
@@ -752,7 +763,7 @@ func (s *Server) handleLayoutRevision(w http.ResponseWriter, r *http.Request, p 
 	return errNotFoundAPI
 }
 
-func (s *Server) handleRestoreLayout(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+func (s *Server) handleGovRestoreLayout(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
 	if e := govGuard(a); e != nil {
 		return e
 	}
@@ -775,7 +786,7 @@ func (s *Server) handleRestoreLayout(w http.ResponseWriter, r *http.Request, p p
 				Extra: map[string]any{"current_revision": l.Revision}}
 			return ErrConflict
 		}
-		var src *LayoutRevision
+		var src *GovLayoutRevision
 		for i := range l.History {
 			if l.History[i].Revision == req.Revision {
 				src = &l.History[i]
@@ -785,7 +796,7 @@ func (s *Server) handleRestoreLayout(w http.ResponseWriter, r *http.Request, p p
 			return ErrNotFound
 		}
 		l.Draft, l.Hash, l.Revision, l.UpdatedAt = src.Draft, src.Hash, l.Revision+1, s.now()
-		l.History = append(l.History, LayoutRevision{Revision: l.Revision, Hash: l.Hash, SavedAt: l.UpdatedAt, SavedBy: a.User.ID, SavedName: actorName(a),
+		l.History = append(l.History, GovLayoutRevision{Revision: l.Revision, Hash: l.Hash, SavedAt: l.UpdatedAt, SavedBy: a.User.ID, SavedName: govActorName(a),
 			Note: fmt.Sprintf("Restored revision %d", req.Revision), Draft: l.Draft})
 		g.Layouts[l.ID] = l
 		out = l
@@ -797,11 +808,11 @@ func (s *Server) handleRestoreLayout(w http.ResponseWriter, r *http.Request, p p
 	if err != nil {
 		return repoErr(err)
 	}
-	writeJSON(w, http.StatusOK, s.layoutView(out))
+	writeJSON(w, http.StatusOK, s.govLayoutView(out))
 	return nil
 }
 
-func (s *Server) handleArchiveLayout(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+func (s *Server) handleGovArchiveLayout(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
 	if e := govGuard(a); e != nil {
 		return e
 	}
@@ -811,7 +822,7 @@ func (s *Server) handleArchiveLayout(w http.ResponseWriter, r *http.Request, p p
 		if !ok {
 			return ErrNotFound
 		}
-		if active, _ := publishedVersion(g, l.FormatID); active > 0 {
+		if active, _ := govPublishedVersion(g, l.FormatID); active > 0 {
 			conflict = errf(http.StatusConflict, "published", "a published layout cannot be archived; roll its release back first")
 			return ErrConflict
 		}
@@ -843,8 +854,8 @@ func (s *Server) handleArchiveLayout(w http.ResponseWriter, r *http.Request, p p
 
 // buildEntry is the catalogue entry a layout prints as: bilingual headings
 // joined with " / ", builder provenance, the page orientation.
-func buildEntry(l GovLayout, status string) workforce.FormatEntry {
-	e := cloneEntry(l.Draft.Entry)
+func govBuildEntry(l GovLayout, status string) workforce.FormatEntry {
+	e := govCloneEntry(l.Draft.Entry)
 	e.ID = l.FormatID
 	if e.Kind == "" {
 		e.Kind = "register"
@@ -891,15 +902,15 @@ type govIssue struct {
 	Message string `json:"message"`
 }
 
-func issue(level, code, field, msg string) govIssue {
+func govNewIssue(level, code, field, msg string) govIssue {
 	return govIssue{Level: level, Code: code, Field: field, Message: msg}
 }
 
-var colKeyRe = regexp.MustCompile(`^[a-z0-9_]{1,16}$`)
+var govColKeyRe = regexp.MustCompile(`^[a-z0-9_]{1,16}$`)
 
 // unsafeText rejects control characters and text a spreadsheet would treat
 // as a formula (the builder's XLSX output must never carry one).
-func unsafeText(s string) string {
+func govUnsafeText(s string) string {
 	for _, r := range s {
 		if unicode.IsControl(r) {
 			return "contains a control character"
@@ -913,22 +924,22 @@ func unsafeText(s string) string {
 
 // structuralIssues checks the draft against the schema and the governance
 // rules (no inspection, no rendering).
-func (s *Server) structuralIssues(l GovLayout) []govIssue {
+func (s *Server) govStructuralIssues(l GovLayout) []govIssue {
 	d := l.Draft
 	e := d.Entry
-	out := checkDraftSafety(&d)
-	acts, states := s.scopeOptions()
+	out := govCheckDraftSafety(&d)
+	acts, states := s.govScopeOptions()
 	req := func(v, field, label string) {
 		if strings.TrimSpace(v) == "" {
-			out = append(out, issue("error", "required", field, label+" is required."))
+			out = append(out, govNewIssue("error", "required", field, label+" is required."))
 		}
 	}
 	text := func(v, field, label string) {
-		if why := unsafeText(v); why != "" {
-			out = append(out, issue("error", "unsafe_text", field, label+" "+why+"."))
+		if why := govUnsafeText(v); why != "" {
+			out = append(out, govNewIssue("error", "unsafe_text", field, label+" "+why+"."))
 		}
-		if len(v) > maxLayoutLabelLen {
-			out = append(out, issue("error", "too_long", field, fmt.Sprintf("%s is longer than %d characters.", label, maxLayoutLabelLen)))
+		if len(v) > govMaxLayoutLabelLen {
+			out = append(out, govNewIssue("error", "too_long", field, fmt.Sprintf("%s is longer than %d characters.", label, govMaxLayoutLabelLen)))
 		}
 	}
 	req(e.Title, "entry.title", "The register title")
@@ -937,39 +948,39 @@ func (s *Server) structuralIssues(l GovLayout) []govIssue {
 	text(e.FormCode, "entry.form_code", "The form number")
 	req(e.ActCode, "entry.act_code", "The Act")
 	if e.ActCode != "" && acts[e.ActCode] == "" {
-		out = append(out, issue("error", "unknown_act", "entry.act_code", "Choose an Act from the list; "+e.ActCode+" is not one the engine applies."))
+		out = append(out, govNewIssue("error", "unknown_act", "entry.act_code", "Choose an Act from the list; "+e.ActCode+" is not one the engine applies."))
 	}
 	req(e.State, "entry.state", "The state (or Central)")
 	if e.State != "" && !contains(states, e.State) {
-		out = append(out, issue("error", "unknown_state", "entry.state", "Choose a state from the list; "+e.State+" is not one the engine applies."))
+		out = append(out, govNewIssue("error", "unknown_state", "entry.state", "Choose a state from the list; "+e.State+" is not one the engine applies."))
 	}
 	if !contains(govRegimes, e.Regime) {
-		out = append(out, issue("error", "invalid_regime", "entry.regime", "Choose old law (pre-code), Labour Codes or either."))
+		out = append(out, govNewIssue("error", "invalid_regime", "entry.regime", "Choose old law (pre-code), Labour Codes or either."))
 	}
 	if !contains(govKinds, e.Kind) {
-		out = append(out, issue("error", "invalid_kind", "entry.kind", "Choose the document kind (register, return, notice…)."))
+		out = append(out, govNewIssue("error", "invalid_kind", "entry.kind", "Choose the document kind (register, return, notice…)."))
 	}
 	if !contains(govFrequencies, e.Frequency) {
-		out = append(out, issue("error", "invalid_frequency", "entry.frequency", "Choose how often it is prepared."))
+		out = append(out, govNewIssue("error", "invalid_frequency", "entry.frequency", "Choose how often it is prepared."))
 	}
 	if !contains(govDocTypes, d.DocType) {
-		out = append(out, issue("error", "invalid_doc_type", "doc_type", "Choose statutory, client or hybrid."))
+		out = append(out, govNewIssue("error", "invalid_doc_type", "doc_type", "Choose statutory, client or hybrid."))
 	}
 	if len(e.EstTypes) == 0 {
-		out = append(out, issue("error", "required", "entry.establishment_types", "Choose at least one establishment type it applies to."))
+		out = append(out, govNewIssue("error", "required", "entry.establishment_types", "Choose at least one establishment type it applies to."))
 	}
 	for _, t := range e.EstTypes {
 		if !contains(govEstTypes, t) {
-			out = append(out, issue("error", "invalid_establishment_type", "entry.establishment_types", "Unknown establishment type "+t+"."))
+			out = append(out, govNewIssue("error", "invalid_establishment_type", "entry.establishment_types", "Unknown establishment type "+t+"."))
 		}
 	}
 	for _, v := range []struct{ d, f string }{{e.ValidFrom, "entry.valid_from"}, {e.ValidTo, "entry.valid_to"}} {
 		if v.d != "" && !validDate(v.d) {
-			out = append(out, issue("error", "invalid_date", v.f, "Dates must be real dates (YYYY-MM-DD)."))
+			out = append(out, govNewIssue("error", "invalid_date", v.f, "Dates must be real dates (YYYY-MM-DD)."))
 		}
 	}
 	if e.ValidFrom != "" && e.ValidTo != "" && e.ValidTo < e.ValidFrom {
-		out = append(out, issue("error", "date_order", "entry.valid_to", "Effective to is before effective from."))
+		out = append(out, govNewIssue("error", "date_order", "entry.valid_to", "Effective to is before effective from."))
 	}
 	for i, t := range e.TitleLines {
 		text(t, fmt.Sprintf("entry.title_lines[%d]", i), "A title line")
@@ -982,11 +993,11 @@ func (s *Server) structuralIssues(l GovLayout) []govIssue {
 		req(h.Label, f, "A header field label")
 		text(h.Label, f, "A header field label")
 		if h.Binding == "" {
-			out = append(out, issue("error", "missing_binding", f, fmt.Sprintf("Header %q has no field. Choose one.", h.Label)))
+			out = append(out, govNewIssue("error", "missing_binding", f, fmt.Sprintf("Header %q has no field. Choose one.", h.Label)))
 		}
 	}
 	if len(e.Columns) == 0 {
-		out = append(out, issue("error", "no_columns", "entry.columns", "Add at least one column (or a block of columns)."))
+		out = append(out, govNewIssue("error", "no_columns", "entry.columns", "Add at least one column (or a block of columns)."))
 	}
 	keys := map[string]bool{}
 	numbers := map[string]bool{}
@@ -996,8 +1007,8 @@ func (s *Server) structuralIssues(l GovLayout) []govIssue {
 		if name == "" {
 			name = fmt.Sprintf("column %d", i+1)
 		}
-		if !colKeyRe.MatchString(c.Key) || keys[c.Key] {
-			out = append(out, issue("error", "invalid_key", f, fmt.Sprintf("Column %q needs a unique key.", name)))
+		if !govColKeyRe.MatchString(c.Key) || keys[c.Key] {
+			out = append(out, govNewIssue("error", "invalid_key", f, fmt.Sprintf("Column %q needs a unique key.", name)))
 		}
 		keys[c.Key] = true
 		req(c.Label, f+".label", fmt.Sprintf("The heading of column %d", i+1))
@@ -1006,15 +1017,15 @@ func (s *Server) structuralIssues(l GovLayout) []govIssue {
 		text(c.Number, f+".number", fmt.Sprintf("Number of %q", name))
 		if c.Number != "" {
 			if numbers[c.Number] {
-				out = append(out, issue("warning", "duplicate_number", f+".number", fmt.Sprintf("Column number %s is used twice.", c.Number)))
+				out = append(out, govNewIssue("warning", "duplicate_number", f+".number", fmt.Sprintf("Column number %s is used twice.", c.Number)))
 			}
 			numbers[c.Number] = true
 		}
 		switch {
 		case c.Binding == "":
-			out = append(out, issue("error", "missing_binding", f+".binding", fmt.Sprintf("Column %q has no field. Choose a field, a calculation or 'filled by hand'.", name)))
+			out = append(out, govNewIssue("error", "missing_binding", f+".binding", fmt.Sprintf("Column %q has no field. Choose a field, a calculation or 'filled by hand'.", name)))
 		case c.Confidence < 1:
-			out = append(out, issue("error", "unconfirmed_binding", f+".binding", fmt.Sprintf("Column %q has a suggested field (%s). Confirm it or choose another.", name, c.Binding)))
+			out = append(out, govNewIssue("error", "unconfirmed_binding", f+".binding", fmt.Sprintf("Column %q has a suggested field (%s). Confirm it or choose another.", name, c.Binding)))
 		}
 		if loc := d.LocalLabels[c.Key]; loc != "" {
 			text(loc, f+".local_label", fmt.Sprintf("The local-language heading of %q", name))
@@ -1022,22 +1033,22 @@ func (s *Server) structuralIssues(l GovLayout) []govIssue {
 	}
 	if len(d.LocalLabels) > 0 {
 		if _, ok := govLanguages[d.LocalLanguage]; !ok {
-			out = append(out, issue("error", "unsupported_language", "local_language", "Choose the second language of the bilingual headings."))
+			out = append(out, govNewIssue("error", "unsupported_language", "local_language", "Choose the second language of the bilingual headings."))
 		}
 		for k := range d.LocalLabels {
 			if !keys[k] {
-				out = append(out, issue("warning", "orphan_label", "local_labels", "A local-language heading belongs to a column that no longer exists; it is ignored."))
+				out = append(out, govNewIssue("warning", "orphan_label", "local_labels", "A local-language heading belongs to a column that no longer exists; it is ignored."))
 			}
 		}
 	}
 	if err := d.Page.setup().Validate(); err != nil {
-		out = append(out, issue("error", "invalid_page", "page", "Page setup: "+err.Error()+"."))
+		out = append(out, govNewIssue("error", "invalid_page", "page", "Page setup: "+err.Error()+"."))
 	}
 	if d.Page.Orientation != "portrait" && d.Page.Orientation != "landscape" {
-		out = append(out, issue("error", "invalid_page", "page.orientation", "Choose portrait or landscape."))
+		out = append(out, govNewIssue("error", "invalid_page", "page.orientation", "Choose portrait or landscape."))
 	}
 	if !d.Page.RepeatHeaders && e.Kind == "register" {
-		out = append(out, issue("error", "repeat_headers_required", "page.repeat_headers", "Registers repeat the column headings on every page; this cannot be switched off."))
+		out = append(out, govNewIssue("error", "repeat_headers_required", "page.repeat_headers", "Registers repeat the column headings on every page; this cannot be switched off."))
 	}
 	// Legal headings: a copied statutory format's headings are its legal text.
 	if l.Base != nil {
@@ -1047,40 +1058,40 @@ func (s *Server) structuralIssues(l GovLayout) []govIssue {
 		}
 		for _, c := range e.Columns {
 			if b, ok := base[c.Key]; ok && strings.TrimSpace(b.Label) != c.Label && b.Label != "" {
-				out = append(out, issue("warning", "legal_heading_changed", "entry.columns."+c.Key,
+				out = append(out, govNewIssue("warning", "legal_heading_changed", "entry.columns."+c.Key,
 					fmt.Sprintf("The prescribed heading %q was changed to %q. This is a statutory modification: it stays a draft until the sandbox and an independent checker approve it.", truncate(b.Label, 60), truncate(c.Label, 60))))
 			}
 			delete(base, c.Key)
 		}
 		for _, b := range l.Base.Columns {
 			if _, gone := base[b.Key]; gone {
-				out = append(out, issue("warning", "legal_column_removed", "entry.columns",
+				out = append(out, govNewIssue("warning", "legal_column_removed", "entry.columns",
 					fmt.Sprintf("The prescribed column %q was removed from the original format.", truncate(b.Label, 60))))
 			}
 		}
 	}
 	if len(d.Tests) == 0 {
-		out = append(out, issue("error", "no_tests", "tests", "Add at least one test case (a synthetic month with expected values)."))
+		out = append(out, govNewIssue("error", "no_tests", "tests", "Add at least one test case (a synthetic month with expected values)."))
 	}
 	ids := map[string]bool{}
 	for i, t := range d.Tests {
 		f := fmt.Sprintf("tests[%d]", i)
 		if t.ID == "" || ids[t.ID] {
-			out = append(out, issue("error", "invalid_test", f, "Each test case needs a unique id."))
+			out = append(out, govNewIssue("error", "invalid_test", f, "Each test case needs a unique id."))
 		}
 		ids[t.ID] = true
-		if !validTestDataset(t.Dataset) {
-			out = append(out, issue("error", "invalid_test", f, fmt.Sprintf("Test %q: choose a synthetic dataset.", t.Name)))
+		if !govValidTestDataset(t.Dataset) {
+			out = append(out, govNewIssue("error", "invalid_test", f, fmt.Sprintf("Test %q: choose a synthetic dataset.", t.Name)))
 		}
 		if _, ok := govDemoSet().location(t.Location); !ok {
-			out = append(out, issue("error", "invalid_test", f, fmt.Sprintf("Test %q: choose a demo location.", t.Name)))
+			out = append(out, govNewIssue("error", "invalid_test", f, fmt.Sprintf("Test %q: choose a demo location.", t.Name)))
 		}
 		if !validPeriod(t.Period) {
-			out = append(out, issue("error", "invalid_test", f, fmt.Sprintf("Test %q: the wage month must be YYYY-MM.", t.Name)))
+			out = append(out, govNewIssue("error", "invalid_test", f, fmt.Sprintf("Test %q: the wage month must be YYYY-MM.", t.Name)))
 		}
 		for _, x := range t.Expect {
 			if !keys[x.Column] || x.Row < 1 {
-				out = append(out, issue("error", "invalid_test", f, fmt.Sprintf("Test %q: an expected value points at row %d of a column that does not exist.", t.Name, x.Row)))
+				out = append(out, govNewIssue("error", "invalid_test", f, fmt.Sprintf("Test %q: an expected value points at row %d of a column that does not exist.", t.Name, x.Row)))
 			}
 		}
 	}
@@ -1089,11 +1100,11 @@ func (s *Server) structuralIssues(l GovLayout) []govIssue {
 
 // ---------- inspection and tests ----------
 
-type inspector interface {
+type govInspector interface {
 	Inspect(ctx context.Context, req workforce.RenderRequest) (*statutory.Inspection, error)
 }
 
-type testResult struct {
+type govTestResult struct {
 	ID       string            `json:"id"`
 	Name     string            `json:"name"`
 	Kind     string            `json:"kind"`
@@ -1110,8 +1121,8 @@ type testResult struct {
 	Values   map[string]string `json:"-"`
 }
 
-func (s *Server) runTest(ctx context.Context, ins inspector, entry workforce.FormatEntry, page LayoutPage, t LayoutTest) testResult {
-	tr := testResult{ID: t.ID, Name: t.Name, Kind: t.Kind, Failures: []string{}, Blockers: []render.Blocker{}}
+func (s *Server) govRunTest(ctx context.Context, ins govInspector, entry workforce.FormatEntry, page GovLayoutPage, t GovLayoutTest) govTestResult {
+	tr := govTestResult{ID: t.ID, Name: t.Name, Kind: t.Kind, Failures: []string{}, Blockers: []render.Blocker{}}
 	req, err := govDemoSet().request(entry, t)
 	if err != nil {
 		tr.Failures = append(tr.Failures, err.Error())
@@ -1131,7 +1142,7 @@ func (s *Server) runTest(ctx context.Context, ins inspector, entry workforce.For
 		tr.Columns = append(tr.Columns, c.Key)
 	}
 	tr.Cells = in.Rows
-	tr.Hash = hashJSON(map[string]any{"columns": tr.Columns, "rows": in.Rows, "header": in.Header, "totals": in.Totals})
+	tr.Hash = govHashJSON(map[string]any{"columns": tr.Columns, "rows": in.Rows, "header": in.Header, "totals": in.Totals})
 	for _, b := range in.Blockers {
 		tr.Failures = append(tr.Failures, fmt.Sprintf("Cannot be printed: %s (%s)", b.Message, b.Code))
 	}
@@ -1171,13 +1182,13 @@ func (s *Server) runTest(ctx context.Context, ins inspector, entry workforce.For
 	return tr
 }
 
-type layoutValidation struct {
+type govLayoutValidation struct {
 	OK          bool                   `json:"ok"`
 	Revision    int                    `json:"revision"`
 	Hash        string                 `json:"hash"`
 	Issues      []govIssue             `json:"issues"`
-	Tests       []testResult           `json:"tests"`
-	Missing     []missingByColumn      `json:"missing_bindings"`
+	Tests       []govTestResult        `json:"tests"`
+	Missing     []govMissingByColumn   `json:"missing_bindings"`
 	Overflow    []render.Blocker       `json:"overflow"`
 	PageSize    string                 `json:"page_size"`
 	Pages       int                    `json:"pages"`
@@ -1188,27 +1199,27 @@ type layoutValidation struct {
 	Entry       *workforce.FormatEntry `json:"-"`
 }
 
-type missingByColumn struct {
+type govMissingByColumn struct {
 	Column  string `json:"column"`
 	Binding string `json:"binding"`
 	Reason  string `json:"reason"`
 	Count   int    `json:"count"`
 }
 
-func (s *Server) validateLayout(ctx context.Context, l GovLayout) layoutValidation {
-	v := layoutValidation{Revision: l.Revision, Hash: l.Hash, Issues: s.structuralIssues(l), Tests: []testResult{}, Missing: []missingByColumn{},
+func (s *Server) govValidateLayout(ctx context.Context, l GovLayout) govLayoutValidation {
+	v := govLayoutValidation{Revision: l.Revision, Hash: l.Hash, Issues: s.govStructuralIssues(l), Tests: []govTestResult{}, Missing: []govMissingByColumn{},
 		Overflow: []render.Blocker{}, CheckedAt: s.now(),
 		Note: "Passing these checks proves the layout prints and matches its test values on synthetic data. It does not prove legal correctness; an independent checker reviews that."}
-	entry := buildEntry(l, "builder_draft")
-	ins, ok := s.rend.(inspector)
+	entry := govBuildEntry(l, "builder_draft")
+	ins, ok := s.rend.(govInspector)
 	v.Inspectable = ok
 	if !ok {
-		v.Issues = append(v.Issues, issue("error", "renderer_unavailable", "", "The statutory renderer's dry run is not available on this server, so tests could not run."))
+		v.Issues = append(v.Issues, govNewIssue("error", "renderer_unavailable", "", "The statutory renderer's dry run is not available on this server, so tests could not run."))
 	} else if len(l.Draft.Entry.Columns) > 0 {
-		miss := map[string]*missingByColumn{}
+		miss := map[string]*govMissingByColumn{}
 		var order []string
 		for _, t := range l.Draft.Tests {
-			tr := s.runTest(ctx, ins, entry, l.Draft.Page, t)
+			tr := s.govRunTest(ctx, ins, entry, l.Draft.Page, t)
 			v.Tests = append(v.Tests, tr)
 			if v.PageSize == "" && tr.PageSize != "" {
 				v.PageSize, v.Pages = tr.PageSize, tr.Pages
@@ -1227,7 +1238,7 @@ func (s *Server) validateLayout(ctx context.Context, l GovLayout) layoutValidati
 			for _, m := range in.Missing {
 				k := m.Column + "|" + m.Binding
 				if miss[k] == nil {
-					miss[k] = &missingByColumn{Column: m.Column, Binding: m.Binding, Reason: m.Reason}
+					miss[k] = &govMissingByColumn{Column: m.Column, Binding: m.Binding, Reason: m.Reason}
 					order = append(order, k)
 				}
 				miss[k].Count++
@@ -1237,16 +1248,16 @@ func (s *Server) validateLayout(ctx context.Context, l GovLayout) layoutValidati
 			v.Missing = append(v.Missing, *miss[k])
 		}
 		want := l.Draft.Page.Size
-		if want == "A4" && strings.HasPrefix(v.PageSize, "A3") {
-			v.Issues = append(v.Issues, issue("warning", "page_size_escalated", "page.size",
+		if want == "A4" && strings.HasPrefix(strings.ToLower(v.PageSize), "a3") {
+			v.Issues = append(v.Issues, govNewIssue("warning", "page_size_escalated", "page.size",
 				fmt.Sprintf("The columns do not fit on A4, so the renderer used %s. Nothing is shrunk or cut off; remove or narrow columns to keep A4.", v.PageSize)))
 		}
 		if len(v.Overflow) > 0 {
-			v.Issues = append(v.Issues, issue("error", "overflow", "entry.columns", "The register cannot be printed without cutting off text: "+v.Overflow[0].Message))
+			v.Issues = append(v.Issues, govNewIssue("error", "overflow", "entry.columns", "The register cannot be printed without cutting off text: "+v.Overflow[0].Message))
 		}
 		for _, tr := range v.Tests {
 			if !tr.Passed {
-				v.Issues = append(v.Issues, issue("error", "test_failed", "tests", fmt.Sprintf("Test %q failed: %s", tr.Name, strings.Join(tr.Failures, " "))))
+				v.Issues = append(v.Issues, govNewIssue("error", "test_failed", "tests", fmt.Sprintf("Test %q failed: %s", tr.Name, strings.Join(tr.Failures, " "))))
 			}
 		}
 	}
@@ -1255,11 +1266,11 @@ func (s *Server) validateLayout(ctx context.Context, l GovLayout) layoutValidati
 		v.Counts[i.Level]++
 	}
 	v.OK = v.Counts["error"] == 0
-	sort.SliceStable(v.Issues, func(i, j int) bool { return levelRank(v.Issues[i].Level) < levelRank(v.Issues[j].Level) })
+	sort.SliceStable(v.Issues, func(i, j int) bool { return govLevelRank(v.Issues[i].Level) < govLevelRank(v.Issues[j].Level) })
 	return v
 }
 
-func levelRank(l string) int {
+func govLevelRank(l string) int {
 	switch l {
 	case "error":
 		return 0
@@ -1269,17 +1280,17 @@ func levelRank(l string) int {
 	return 2
 }
 
-func (s *Server) handleValidateLayout(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+func (s *Server) handleGovValidateLayout(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
 	if e := govGuard(a); e != nil {
 		return e
 	}
-	l, e := s.getLayout(p["id"])
+	l, e := s.govGetLayout(p["id"])
 	if e != nil {
 		return e
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 60*time.Second)
 	defer cancel()
-	v := s.validateLayout(ctx, l)
+	v := s.govValidateLayout(ctx, l)
 	for i := range v.Tests { // keep the response small: cells are for the sandbox
 		v.Tests[i].Cells = nil
 	}
@@ -1289,11 +1300,11 @@ func (s *Server) handleValidateLayout(w http.ResponseWriter, r *http.Request, p 
 
 // ---------- preview (real renderer, synthetic data) ----------
 
-func (s *Server) handlePreviewLayout(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+func (s *Server) handleGovPreviewLayout(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
 	if e := govGuard(a); e != nil {
 		return e
 	}
-	l, e := s.getLayout(p["id"])
+	l, e := s.govGetLayout(p["id"])
 	if e != nil {
 		return e
 	}
@@ -1306,7 +1317,7 @@ func (s *Server) handlePreviewLayout(w http.ResponseWriter, r *http.Request, p p
 	if e := decodeJSON(r, &req); e != nil {
 		return e
 	}
-	t := LayoutTest{Dataset: req.Dataset, Location: req.Location, Period: req.Period}
+	t := GovLayoutTest{Dataset: req.Dataset, Location: req.Location, Period: req.Period}
 	if req.TestID != "" {
 		found := false
 		for _, x := range l.Draft.Tests {
@@ -1321,16 +1332,16 @@ func (s *Server) handlePreviewLayout(w http.ResponseWriter, r *http.Request, p p
 	if t.Dataset == "" {
 		t.Dataset = "demo"
 	}
-	if !validTestDataset(t.Dataset) {
+	if !govValidTestDataset(t.Dataset) {
 		return errf(http.StatusUnprocessableEntity, "invalid_dataset", "choose a synthetic dataset")
 	}
-	if bad := checkDraftSafety(&l.Draft); len(bad) > 0 {
+	if bad := govCheckDraftSafety(&l.Draft); len(bad) > 0 {
 		return &apiError{Status: http.StatusUnprocessableEntity, Code: "unsafe_draft", Msg: bad[0].Message}
 	}
 	if len(l.Draft.Entry.Columns) == 0 && len(l.Draft.Entry.HeaderFields) == 0 {
 		return errf(http.StatusUnprocessableEntity, "no_columns", "add columns before previewing")
 	}
-	rr, err := govDemoSet().request(buildEntry(l, "builder_draft"), t)
+	rr, err := govDemoSet().request(govBuildEntry(l, "builder_draft"), t)
 	if err != nil {
 		return errf(http.StatusUnprocessableEntity, "invalid_test", "%v", err)
 	}
@@ -1368,7 +1379,7 @@ func (s *Server) handlePreviewLayout(w http.ResponseWriter, r *http.Request, p p
 
 // ---------- diff ----------
 
-type layoutChange struct {
+type govLayoutChange struct {
 	Kind   string `json:"kind"`
 	Key    string `json:"key,omitempty"`
 	Label  string `json:"label"`
@@ -1377,10 +1388,10 @@ type layoutChange struct {
 }
 
 // diffDrafts lists what changed from a to b in plain language.
-func diffDrafts(a, b LayoutDraft) []layoutChange {
-	out := []layoutChange{}
+func govDiffDrafts(a, b GovLayoutDraft) []govLayoutChange {
+	out := []govLayoutChange{}
 	add := func(kind, key, label, before, after string) {
-		out = append(out, layoutChange{Kind: kind, Key: key, Label: label, Before: before, After: after})
+		out = append(out, govLayoutChange{Kind: kind, Key: key, Label: label, Before: before, After: after})
 	}
 	ea, eb := a.Entry, b.Entry
 	for _, f := range []struct{ name, x, y string }{
@@ -1436,34 +1447,34 @@ func diffDrafts(a, b LayoutDraft) []layoutChange {
 			add("column_removed", c.Key, c.Label, c.Binding, "")
 		}
 	}
-	if hashJSON(ea.HeaderFields) != hashJSON(eb.HeaderFields) {
+	if govHashJSON(ea.HeaderFields) != govHashJSON(eb.HeaderFields) {
 		add("header_changed", "", "Header block", fmt.Sprintf("%d fields", len(ea.HeaderFields)), fmt.Sprintf("%d fields", len(eb.HeaderFields)))
 	}
-	if hashJSON(a.Tests) != hashJSON(b.Tests) {
+	if govHashJSON(a.Tests) != govHashJSON(b.Tests) {
 		add("tests_changed", "", "Test cases", fmt.Sprintf("%d tests", len(a.Tests)), fmt.Sprintf("%d tests", len(b.Tests)))
 	}
 	return out
 }
 
-func (s *Server) handleLayoutDiff(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+func (s *Server) handleGovLayoutDiff(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
 	if e := govGuard(a); e != nil {
 		return e
 	}
-	l, e := s.getLayout(p["id"])
+	l, e := s.govGetLayout(p["id"])
 	if e != nil {
 		return e
 	}
-	pick := func(ref string) (LayoutDraft, string, bool) {
+	pick := func(ref string) (GovLayoutDraft, string, bool) {
 		switch ref {
 		case "", "current":
 			return l.Draft, fmt.Sprintf("revision %d (current)", l.Revision), true
 		case "base":
 			if l.Base == nil {
-				return LayoutDraft{}, "", false
+				return GovLayoutDraft{}, "", false
 			}
-			return LayoutDraft{DocType: l.Draft.DocType, Entry: *l.Base, Page: l.Draft.Page, Tests: l.Draft.Tests}, "original format " + l.Base.ID, true
+			return GovLayoutDraft{DocType: l.Draft.DocType, Entry: *l.Base, Page: l.Draft.Page, Tests: l.Draft.Tests}, "original format " + l.Base.ID, true
 		case "published":
-			var pub *LibraryPublication
+			var pub *GovLibraryPublication
 			s.repo.GovRead(func(g *govState) {
 				for i := range g.Publications {
 					if g.Publications[i].FormatID == l.FormatID && g.Publications[i].Status == "active" {
@@ -1473,25 +1484,25 @@ func (s *Server) handleLayoutDiff(w http.ResponseWriter, r *http.Request, p para
 				}
 			})
 			if pub == nil {
-				return LayoutDraft{}, "", false
+				return GovLayoutDraft{}, "", false
 			}
 			for _, h := range l.History {
 				if h.Revision == pub.Revision {
 					return h.Draft, fmt.Sprintf("published version %d", pub.Version), true
 				}
 			}
-			return LayoutDraft{}, "", false
+			return GovLayoutDraft{}, "", false
 		}
 		n, err := strconv.Atoi(ref)
 		if err != nil {
-			return LayoutDraft{}, "", false
+			return GovLayoutDraft{}, "", false
 		}
 		for _, h := range l.History {
 			if h.Revision == n {
 				return h.Draft, fmt.Sprintf("revision %d", n), true
 			}
 		}
-		return LayoutDraft{}, "", false
+		return GovLayoutDraft{}, "", false
 	}
 	q := r.URL.Query()
 	from, fl, ok1 := pick(q.Get("from"))
@@ -1499,6 +1510,6 @@ func (s *Server) handleLayoutDiff(w http.ResponseWriter, r *http.Request, p para
 	if !ok1 || !ok2 {
 		return errf(http.StatusNotFound, "not_found", "that version is not available")
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"from": fl, "to": tl, "changes": diffDrafts(from, to)})
+	writeJSON(w, http.StatusOK, map[string]any{"from": fl, "to": tl, "changes": govDiffDrafts(from, to)})
 	return nil
 }
