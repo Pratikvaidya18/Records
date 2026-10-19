@@ -1079,7 +1079,7 @@ func init() {
 		for _, id := range ruleSortedKeys(c.locs) {
 			l := c.locs[id]
 			zoned := false
-			for _, e := range ruleMWByST[l.State] {
+			for _, e := range ruleMWByST[ruleStateKey(l.State)] {
 				if e.Zone != "" {
 					zoned = true
 					break
@@ -1200,13 +1200,13 @@ func init() {
 	})
 	reg("ruleMW003", func(c *vctx, r *Rule) {
 		c.ruleEachRec(r, func(p *prepared) ([]workforce.Finding, bool) {
-			if p.loc == nil || len(ruleMWByST[p.loc.State]) == 0 {
+			if p.loc == nil || len(ruleMWByST[ruleStateKey(p.loc.State)]) == 0 {
 				return nil, false
 			}
 			skill := c.mwSkill(p)
 			var dates []string
 			seen := map[string]bool{}
-			for _, e := range ruleMWByST[p.loc.State] {
+			for _, e := range ruleMWByST[ruleStateKey(p.loc.State)] {
 				if e.EffectiveFrom > p.first && e.EffectiveFrom <= p.last && (skill == "" || e.SkillCategory == "" || e.SkillCategory == skill) && !seen[e.EffectiveFrom] {
 					seen[e.EffectiveFrom] = true
 					dates = append(dates, e.EffectiveFrom)
