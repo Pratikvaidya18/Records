@@ -89,7 +89,7 @@ const SHEETS = [
           <div v-if="running" role="status" aria-live="polite"><div class="r-progress"><span :style="{width: job.rows ? Math.min(100, Math.round(100 * job.processed / Math.max(job.rows, 1))) + '%' : '15%'}"></span></div>
             <p class="r-xs r-muted">{{ job.rows ? num(job.processed) + ' of ' + num(job.rows) + ' location rows checked' : 'Reading the workbook…' }}</p></div>
           <dl v-if="job.status !== 'queued' && job.status !== 'validating'" class="o-kv r-section-sm" data-test="import-counts">
-            <div><dt>Locations</dt><dd>{{ num(c.locations || 0) }} <span class="r-xs r-muted">({{ num(c.locations_new || 0) }} new, {{ num(c.locations_updated || 0) }} updated)</span></dd></div>
+            <div><dt>Locations</dt><dd>{{ num(c.locations || 0) }} <span class="r-xs r-muted">({{ num(c.locations_new || 0) }} new, {{ num(c.locations_updated || 0) }} updated, {{ num(c.locations_unchanged || 0) }} unchanged)</span></dd></div>
             <div><dt>Companies</dt><dd>{{ num(c.entities || 0) }} <span class="r-xs r-muted">({{ num(c.entities_new || 0) }} new, {{ num(c.entities_updated || 0) }} updated)</span></dd></div>
             <div><dt>Contractors</dt><dd>{{ num(c.contractors || 0) }}</dd></div><div><dt>Registrations</dt><dd>{{ num(c.registrations || 0) }}</dd></div>
             <div v-if="c.establishments_new"><dt>New establishments</dt><dd>{{ num(c.establishments_new) }}</dd></div>

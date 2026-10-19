@@ -219,6 +219,9 @@ type orgState struct {
 	Tenants     map[string]TenantSettings  `json:"tenant_settings"` // key org id
 	// Establishments group an entity's locations (store_onboarding.go).
 	Establishments map[string]Establishment `json:"establishments"`
+	// Imports are onboarding workbook import jobs (status and counts); the
+	// validated plan and error report are kept beside the state file.
+	Imports map[string]OnboardingImportJob `json:"onboarding_imports"`
 }
 
 func (o *orgState) init() {
@@ -263,6 +266,9 @@ func (o *orgState) init() {
 	}
 	if o.Establishments == nil {
 		o.Establishments = map[string]Establishment{}
+	}
+	if o.Imports == nil {
+		o.Imports = map[string]OnboardingImportJob{}
 	}
 }
 

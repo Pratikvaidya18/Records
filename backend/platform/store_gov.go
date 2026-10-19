@@ -108,10 +108,13 @@ type GovLayout struct {
 	Hash          string                 `json:"hash"`
 	History       []GovLayoutRevision    `json:"history"`
 	Status        string                 `json:"status"` // draft | archived
-	CreatedBy     string                 `json:"created_by"`
-	CreatedName   string                 `json:"created_by_name"`
-	CreatedAt     time.Time              `json:"created_at"`
-	UpdatedAt     time.Time              `json:"updated_at"`
+	// ReplacesBase: the layout fixes a catalogue format and publishes under
+	// that format's own id (FormatID == Base.ID).
+	ReplacesBase bool      `json:"replaces_base,omitempty"`
+	CreatedBy    string    `json:"created_by"`
+	CreatedName  string    `json:"created_by_name"`
+	CreatedAt    time.Time `json:"created_at"`
+	UpdatedAt    time.Time `json:"updated_at"`
 }
 
 // ---------- rules (GOV02) ----------
@@ -211,6 +214,22 @@ type GovLibraryPublication struct {
 	Status      string                `json:"status"` // active | superseded | rolled_back
 	PublishedAt time.Time             `json:"published_at"`
 	PublishedBy string                `json:"published_by"`
+	// Date-wise versions: the version applies to wage periods from
+	// EffectiveFrom (YYYY-MM-DD; "" = from the beginning) to EffectiveTo
+	// ("" = until a later version). Publishing clips the version it
+	// follows; Clipped and Superseded record what to restore on rollback.
+	EffectiveFrom string       `json:"effective_from"`
+	EffectiveTo   string       `json:"effective_to,omitempty"`
+	Clipped       []GovPubClip `json:"clipped,omitempty"`
+	Superseded    []string     `json:"superseded,omitempty"`
+	ReplacesBase  bool         `json:"replaces_base,omitempty"` // same id as a catalogue format it supersedes
+}
+
+// GovPubClip records the end date a publication had before a later
+// version clipped it.
+type GovPubClip struct {
+	PubID  string `json:"publication_id"`
+	PrevTo string `json:"previous_effective_to"`
 }
 
 // ---------- sandbox evidence (GOV03) ----------
@@ -285,6 +304,11 @@ type govRepository interface {
 	// GovOrgs lists every organisation (id, name, kind) so an author can
 	// scope a layout to one tenant. Platform staff only.
 	GovOrgs() ([]workforce.Org, error)
+	// GovLockedPacks lists final (locked) packs whose bundle printed
+	// formatID for a wage period on or after fromPeriod (YYYY-MM), across
+	// orgs, without personal data: a back-dated version must not
+	// contradict them silently.
+	GovLockedPacks(formatID, fromPeriod string) ([]govLockedPack, error)
 }
 
 func (f *FileStore) GovRead(fn func(g *govState)) {
@@ -357,4 +381,24 @@ type GovOrgTemplate struct {
 	ByName   string    `json:"by_name"`
 	At       time.Time `json:"at"`
 	Note     string    `json:"note,omitempty"`
+}
+
+func (f *FileStore) GovLockedPacks(formatID, fromPeriod string) ([]govLockedPack, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := []govLockedPack{}
+	for _, l := range f.st.Scope.Locks {
+		b, ok := f.st.Bundles[l.BundleID]
+		if !ok {
+			continue
+		}
+		for _, it := range b.Items {
+			if it.FormatID == formatID && it.Period >= fromPeriod {
+				out = append(out, govLockedPack{OrgID: l.OrgID, BundleID: l.BundleID, Period: it.Period, LockedAt: l.LockedAt})
+				break
+			}
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].LockedAt.After(out[j].LockedAt) })
+	return out, nil
 }

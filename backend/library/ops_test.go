@@ -44,3 +44,23 @@ func TestFieldsCoverGrammarAndCloneIsIndependent(t *testing.T) {
 		t.Fatal("original mutated")
 	}
 }
+
+func TestOverrideReplacesOnAClone(t *testing.T) {
+	c, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	orig := c.All()[0]
+	cl := c.Clone()
+	e := orig
+	e.Title = "Replaced title"
+	if err := cl.Override(append(cl.All()[:0:0], e)); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := cl.Get(orig.ID); got.Title != "Replaced title" || cl.Len() != c.Len() {
+		t.Fatalf("override: %q %d", got.Title, cl.Len())
+	}
+	if got, _ := c.Get(orig.ID); got.Title != orig.Title {
+		t.Fatal("original catalogue changed")
+	}
+}

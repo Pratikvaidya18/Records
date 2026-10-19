@@ -21,8 +21,6 @@ import (
 	"net/http"
 	"sort"
 	"strings"
-
-	"interim-registers/workforce"
 )
 
 var govOpenReleaseStatuses = []string{"draft", "in_review", "changes_requested", "approved"}
@@ -166,6 +164,7 @@ func (s *Server) govReleaseView(rel GovRelease) map[string]any {
 	for _, it := range rel.Items {
 		m := map[string]any{"kind": it.Kind, "id": it.ID, "revision": it.Revision, "hash": it.Hash, "label": it.Label, "format_id": it.FormatID, "scope": it.Scope}
 		if it.Layout != nil {
+			s.repo.GovRead(func(g *govState) { m["timeline"] = govTimeline(g, it.Layout.FormatID) })
 			m["entry"] = govBuildEntry(*it.Layout, "builder_draft")
 			m["target_org_name"] = it.Layout.TargetOrgName
 			if it.Layout.Base != nil {
@@ -436,30 +435,13 @@ func (s *Server) handleGovReviewRelease(w http.ResponseWriter, r *http.Request, 
 // checkLayering verifies the published state would load (library merge and
 // rule overlay) before a publication or rollback is committed.
 func (s *Server) govCheckLayering(g *govState) *apiError {
-	var global []GovLibraryPublication
-	byOrg := map[string][]GovLibraryPublication{}
-	for _, p := range g.Publications {
-		if p.Status != "active" {
-			continue
-		}
-		if p.Scope == "org" {
-			byOrg[p.TargetOrgID] = append(byOrg[p.TargetOrgID], p)
-		} else {
-			global = append(global, p)
-		}
-	}
-	entries := func(ps []GovLibraryPublication) (out []workforce.FormatEntry) {
-		for _, p := range ps {
-			out = append(out, p.Entry)
-		}
-		return out
-	}
-	lib, err := govMergeLib(s.gov.baseLib, entries(global))
+	global, byOrg := govLibraryEntries(govVersionsByFormat(g.Publications), s.now().Format("2006-01-02"), s.gov.baseLib)
+	lib, err := govMergeLib(s.gov.baseLib, global)
 	if err != nil {
 		return errf(http.StatusConflict, "library_conflict", "the formats cannot be added to the library: %v", err)
 	}
-	for _, ps := range byOrg {
-		if _, err := govMergeLib(lib, entries(ps)); err != nil {
+	for _, es := range byOrg {
+		if _, err := govMergeLib(lib, es); err != nil {
 			return errf(http.StatusConflict, "library_conflict", "the formats cannot be added to the library: %v", err)
 		}
 	}
@@ -478,9 +460,21 @@ func (s *Server) handleGovPublishRelease(w http.ResponseWriter, r *http.Request,
 		return e
 	}
 	var req struct {
-		Note string `json:"note"`
+		Note          string `json:"note"`
+		EffectiveFrom string `json:"effective_from"` // layouts: first day the new version applies (default: next month)
+		EffectiveTo   string `json:"effective_to"`
+		AckBackdate   bool   `json:"acknowledge_locked_packs"`
 	}
 	if e := decodeJSON(r, &req); e != nil {
+		return e
+	}
+	if req.EffectiveFrom == "" {
+		req.EffectiveFrom = govNextPeriodStart(s.now())
+	}
+	if !validDate(req.EffectiveFrom) || (req.EffectiveTo != "" && (!validDate(req.EffectiveTo) || req.EffectiveTo < req.EffectiveFrom)) {
+		return errf(http.StatusUnprocessableEntity, "invalid_date", "effective dates must be real dates (YYYY-MM-DD), the end not before the start")
+	}
+	if e := s.govCheckLockedPacks(p["id"], req.EffectiveFrom, req.AckBackdate); e != nil {
 		return e
 	}
 	rel, e := s.govMutateRelease(p["id"], func(g *govState, rel *GovRelease) *apiError {
@@ -498,18 +492,7 @@ func (s *Server) handleGovPublishRelease(w http.ResponseWriter, r *http.Request,
 		for _, it := range rel.Items {
 			switch it.Kind {
 			case "layout":
-				l := *it.Layout
-				_, latest := govPublishedVersion(g, l.FormatID)
-				for i := range g.Publications {
-					if g.Publications[i].FormatID == l.FormatID && g.Publications[i].Status == "active" {
-						g.Publications[i].Status = "superseded"
-					}
-				}
-				entry := govBuildEntry(l, "builder_published")
-				entry.Notes = append(entry.Notes, fmt.Sprintf("Version %d, release %s, published %s.", latest+1, rel.ID, now.Format("2006-01-02")))
-				pub := GovLibraryPublication{ID: newID("pub_"), FormatID: l.FormatID, Version: latest + 1, LayoutID: l.ID, Revision: l.Revision, Hash: l.Hash,
-					ReleaseID: rel.ID, Scope: l.Scope, TargetOrgID: l.TargetOrgID, Entry: entry, Page: l.Draft.Page, Status: "active",
-					PublishedAt: now, PublishedBy: govActorName(a)}
+				pub := govPublishVersion(g, *it.Layout, rel, req.EffectiveFrom, req.EffectiveTo, now, govActorName(a))
 				g.Publications = append(g.Publications, pub)
 				rel.Publications = append(rel.Publications, pub.ID)
 			case "rule":
@@ -538,7 +521,7 @@ func (s *Server) handleGovPublishRelease(w http.ResponseWriter, r *http.Request,
 			return e
 		}
 		rel.Status, rel.PublisherID, rel.PublisherName = "published", a.User.ID, govActorName(a)
-		rel.event(a, "published", req.Note, s)
+		rel.event(a, "published", strings.TrimSpace(req.Note+" (effective from "+req.EffectiveFrom+")"), s)
 		return nil
 	})
 	if e != nil {
@@ -575,17 +558,12 @@ func govRollbackPlan(g *govState, rel GovRelease) ([]govRollbackStep, *apiError)
 		if p.Status != "active" {
 			return nil, errf(http.StatusConflict, "superseded", "%s version %d was superseded by a later release; roll that release back first", p.FormatID, p.Version)
 		}
-		prev := 0
-		for _, q := range g.Publications {
-			if q.FormatID == p.FormatID && q.Version < p.Version && q.Status == "superseded" && q.Version > prev {
-				prev = q.Version
-			}
+		if q, blocked := govPubBlockedBy(g, p.ID); blocked {
+			return nil, errf(http.StatusConflict, "superseded", "%s version %d is followed by version %d (from %s); roll that release back first", p.FormatID, p.Version, q.Version, govOrDashFrom(q.EffectiveFrom))
 		}
-		after := "removed from the library (no earlier version)"
-		if prev > 0 {
-			after = fmt.Sprintf("version %d becomes current again", prev)
-		}
-		steps = append(steps, govRollbackStep{Kind: "layout", Label: p.Entry.FormCode + " · " + p.Entry.Title, Before: fmt.Sprintf("version %d", p.Version), After: after})
+		after := govRollbackAfter(g, p)
+		steps = append(steps, govRollbackStep{Kind: "layout", Label: p.Entry.FormCode + " · " + p.Entry.Title,
+			Before: fmt.Sprintf("version %d from %s", p.Version, govOrDashFrom(p.EffectiveFrom)), After: after})
 	}
 	for _, it := range rel.Items {
 		switch it.Kind {
@@ -668,16 +646,7 @@ func (s *Server) handleGovRollbackRelease(w http.ResponseWriter, r *http.Request
 			if !mine[p.ID] {
 				continue
 			}
-			p.Status = "rolled_back"
-			prev := -1
-			for j, q := range g.Publications {
-				if q.FormatID == p.FormatID && q.Version < p.Version && q.Status == "superseded" && (prev < 0 || q.Version > g.Publications[prev].Version) {
-					prev = j
-				}
-			}
-			if prev >= 0 {
-				g.Publications[prev].Status = "active"
-			}
+			govUndoVersion(g, p.ID)
 		}
 		for _, it := range rel.Items {
 			switch it.Kind {
@@ -733,9 +702,73 @@ func (s *Server) handleGovListPublications(w http.ResponseWriter, r *http.Reques
 			p := g.Publications[i]
 			out = append(out, map[string]any{"id": p.ID, "format_id": p.FormatID, "version": p.Version, "title": p.Entry.Title, "form_code": p.Entry.FormCode,
 				"state": p.Entry.State, "act_code": p.Entry.ActCode, "scope": p.Scope, "target_org_id": p.TargetOrgID, "status": p.Status,
-				"release_id": p.ReleaseID, "published_at": p.PublishedAt, "published_by": p.PublishedBy, "revision": p.Revision})
+				"release_id": p.ReleaseID, "published_at": p.PublishedAt, "published_by": p.PublishedBy, "revision": p.Revision,
+				"effective_from": p.EffectiveFrom, "effective_to": p.EffectiveTo, "layout_id": p.LayoutID, "replaces_base": p.ReplacesBase})
 		}
 	})
 	writeJSON(w, http.StatusOK, map[string]any{"items": out})
 	return nil
+}
+
+// govRollbackAfter says in words what applies once publication p is withdrawn.
+func govRollbackAfter(g *govState, p GovLibraryPublication) string {
+	var parts []string
+	for _, c := range p.Clipped {
+		for _, q := range g.Publications {
+			if q.ID == c.PubID {
+				parts = append(parts, fmt.Sprintf("version %d applies again until %s", q.Version, govOrDashTo(c.PrevTo)))
+			}
+		}
+	}
+	for _, id := range p.Superseded {
+		for _, q := range g.Publications {
+			if q.ID == id {
+				parts = append(parts, fmt.Sprintf("version %d is restored", q.Version))
+			}
+		}
+	}
+	if len(parts) == 0 {
+		if p.ReplacesBase {
+			return "the original catalogue format applies again"
+		}
+		return "removed from the library (no earlier version)"
+	}
+	return strings.Join(parts, "; ")
+}
+
+func govOrDashTo(d string) string {
+	if d == "" {
+		return "a later version"
+	}
+	return d
+}
+
+// govCheckLockedPacks refuses a back-dated publication over locked packs
+// unless the publisher acknowledged them (locked packs are never rewritten;
+// the acknowledgement records that the new version differs from them).
+func (s *Server) govCheckLockedPacks(releaseID, from string, ack bool) *apiError {
+	rel, e := s.govGetRelease(releaseID)
+	if e != nil {
+		return e
+	}
+	if from >= s.now().Format("2006-01-02") || ack {
+		return nil
+	}
+	var all []govLockedPack
+	for _, it := range rel.Items {
+		if it.Kind != "layout" || it.Layout == nil {
+			continue
+		}
+		locks, err := s.repo.GovLockedPacks(it.Layout.FormatID, from[:7])
+		if err != nil {
+			return repoErr(err)
+		}
+		all = append(all, locks...)
+	}
+	if len(all) == 0 {
+		return nil
+	}
+	return &apiError{Status: http.StatusConflict, Code: "backdated_over_locked_packs",
+		Msg:   fmt.Sprintf("This date is in the past and %d locked pack(s) already printed the previous version for those periods. They will not change. Confirm to publish anyway, or choose a later date.", len(all)),
+		Extra: map[string]any{"locked_packs": all}}
 }

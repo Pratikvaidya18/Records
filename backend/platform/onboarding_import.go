@@ -24,6 +24,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"sort"
 	"strconv"
@@ -45,31 +46,18 @@ const (
 )
 
 // onboardingImportRecord is one import job and, until committed or expired,
-// its plan.
+// its plan. The job and the plan are also stored (store_onboarding.go), so
+// a restart neither loses a validated plan nor leaves a job "validating".
 type onboardingImportRecord struct {
-	ID         string         `json:"id"`
-	OrgID      string         `json:"org_id"`
-	Status     string         `json:"status"` // queued | validating | ready | invalid | committing | done | failed | expired
-	Filename   string         `json:"filename"`
-	Rows       int            `json:"rows"`      // location rows found
-	Processed  int            `json:"processed"` // rows validated so far
-	Counts     map[string]int `json:"counts"`
-	ErrorCount int            `json:"error_count"`
-	Errors     []string       `json:"errors"` // first onboardingImportErrorLines
-	Message    string         `json:"message,omitempty"`
-	CreatedBy  string         `json:"created_by"`
-	CreatedAt  time.Time      `json:"created_at"`
-	FinishedAt *time.Time     `json:"finished_at,omitempty"`
-	Committed  *time.Time     `json:"committed_at,omitempty"`
+	OnboardingImportJob
 
 	plan   *OnboardingPlan
 	data   []byte
 	report []byte // CSV: sheet,row,column,message
 }
 
-// onboardingImports holds the server's import jobs in memory. Job metadata
-// is transient by design: a restart ends every pending import, and the
-// committed data is in the repository.
+// onboardingImports holds the server's running import jobs; the repository
+// holds every job's last stored state.
 type onboardingImports struct {
 	mu   sync.Mutex
 	recs map[string]*onboardingImportRecord
@@ -136,10 +124,7 @@ func (h *onboardingImports) snapshot(r *onboardingImportRecord) onboardingImport
 	defer h.mu.Unlock()
 	c := *r
 	c.Errors = append([]string{}, r.Errors...)
-	c.Counts = map[string]int{}
-	for k, v := range r.Counts {
-		c.Counts[k] = v
-	}
+	c.Counts = cloneCounts(r.Counts)
 	c.plan, c.data, c.report = nil, nil, nil
 	return c
 }
@@ -224,11 +209,15 @@ func (s *Server) handleOnboardingImportCreate(w http.ResponseWriter, r *http.Req
 		name = "workbook.xlsx"
 	}
 	now := s.now()
-	rec := &onboardingImportRecord{ID: newID("imp_"), OrgID: a.Org.ID, Status: "queued", Filename: name, Counts: map[string]int{}, Errors: []string{},
-		CreatedBy: a.User.Name, CreatedAt: now, data: data}
+	rec := &onboardingImportRecord{OnboardingImportJob: OnboardingImportJob{ID: newID("imp_"), OrgID: a.Org.ID, Status: "queued", Filename: name,
+		Counts: map[string]int{}, Errors: []string{}, CreatedBy: a.User.Name, CreatedAt: now}, data: data}
 	h := &s.imports
 	h.init()
+	if err := s.repo.PutOnboardingImport(rec.OnboardingImportJob); err != nil {
+		return repoErr(err)
+	}
 	h.put(rec, now)
+	s.importPrune(a.Org.ID)
 	h.wg.Add(1)
 	go s.runOnboardingValidation(rec, a)
 	writeJSON(w, http.StatusAccepted, h.snapshot(rec))
@@ -246,9 +235,20 @@ func (s *Server) handleOnboardingImportList(w http.ResponseWriter, r *http.Reque
 		}
 	}
 	h.mu.Unlock()
-	out := []onboardingImportRecord{}
+	out := []OnboardingImportJob{}
+	held := map[string]bool{}
 	for _, x := range recs {
-		out = append(out, h.snapshot(x))
+		out = append(out, h.snapshot(x).OnboardingImportJob)
+		held[x.ID] = true
+	}
+	stored, err := s.repo.ListOnboardingImports(a.Org.ID)
+	if err != nil {
+		return repoErr(err)
+	}
+	for _, j := range stored {
+		if !held[j.ID] {
+			out = append(out, s.importAfterRestart(j))
+		}
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].CreatedAt.After(out[j].CreatedAt) })
 	writeJSON(w, http.StatusOK, map[string]any{"items": out, "limits": map[string]int{"max_bytes": onboardingImportMaxBytes, "max_rows": onboardingImportMaxRows}})
@@ -256,22 +256,27 @@ func (s *Server) handleOnboardingImportList(w http.ResponseWriter, r *http.Reque
 }
 
 func (s *Server) handleOnboardingImportGet(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-	rec, ok := s.imports.get(a.Org.ID, p["id"])
+	rec, ok := s.importGet(a.Org.ID, p["id"])
 	if !ok {
 		return errNotFoundAPI
 	}
-	writeJSON(w, http.StatusOK, s.imports.snapshot(rec))
+	writeJSON(w, http.StatusOK, s.imports.snapshot(rec).OnboardingImportJob)
 	return nil
 }
 
 func (s *Server) handleOnboardingImportErrors(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-	rec, ok := s.imports.get(a.Org.ID, p["id"])
+	rec, ok := s.importGet(a.Org.ID, p["id"])
 	if !ok {
 		return errNotFoundAPI
 	}
 	s.imports.mu.Lock()
 	report := rec.report
 	s.imports.mu.Unlock()
+	if report == nil && rec.FinishedAt != nil {
+		if p, err := s.repo.OnboardingImportPayload(a.Org.ID, rec.ID); err == nil {
+			report = p.Report
+		}
+	}
 	if report == nil {
 		return errf(http.StatusConflict, "not_validated", "the import has not finished validating")
 	}
@@ -286,7 +291,7 @@ func (s *Server) handleOnboardingImportCommit(w http.ResponseWriter, r *http.Req
 	if a.roleScopedOnly() {
 		return errOutOfScope
 	}
-	rec, ok := s.imports.get(a.Org.ID, p["id"])
+	rec, ok := s.importGet(a.Org.ID, p["id"])
 	if !ok {
 		return errNotFoundAPI
 	}
@@ -308,21 +313,34 @@ func (s *Server) handleOnboardingImportCommit(w http.ResponseWriter, r *http.Req
 	if bad != nil {
 		return bad
 	}
+	if plan == nil && s.now().Sub(rec.CreatedAt) <= onboardingImportKeep {
+		// held only in the repository after a restart
+		if p, err := s.repo.OnboardingImportPayload(a.Org.ID, rec.ID); err == nil {
+			plan = p.Plan
+		}
+	}
 	if plan == nil {
+		h.update(rec, func(x *onboardingImportRecord) {
+			x.Status, x.Message = "expired", "the validated plan has expired; upload the file again"
+		})
+		s.importStore(rec, false)
 		return errf(http.StatusConflict, "expired", "the validated plan has expired; upload the file again")
 	}
+	s.importStore(rec, false)
 	now := s.now()
 	if err := s.repo.ApplyOnboardingPlan(*plan); err != nil {
 		h.update(rec, func(x *onboardingImportRecord) {
 			x.Status, x.Message = "failed", "nothing was saved: "+onboardingCommitReason(err)
 		})
+		s.importStore(rec, false)
 		if errors.Is(err, ErrConflict) || errors.Is(err, ErrDuplicateCode) {
 			return errf(http.StatusConflict, "changed_meanwhile", "a name or code in the file was taken while the plan waited; nothing was saved, validate the file again")
 		}
 		return repoErr(err)
 	}
 	h.update(rec, func(x *onboardingImportRecord) { x.Status, x.Committed = "done", &now })
-	writeJSON(w, http.StatusOK, h.snapshot(rec))
+	s.importStore(rec, true) // the plan is spent: keep only the report
+	writeJSON(w, http.StatusOK, h.snapshot(rec).OnboardingImportJob)
 	return nil
 }
 
@@ -346,11 +364,13 @@ func (s *Server) runOnboardingValidation(rec *onboardingImportRecord, a *authCtx
 		defer func() { <-h.sem }()
 	case <-h.quit:
 		h.update(rec, func(x *onboardingImportRecord) { x.Status, x.Message = "failed", "server stopped before validation" })
+		s.importStore(rec, false)
 		return
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), onboardingImportTimeout)
 	defer cancel()
 	h.update(rec, func(x *onboardingImportRecord) { x.Status = "validating" })
+	s.importStore(rec, false)
 	plan, res, err := s.buildOnboardingPlan(ctx, a, rec)
 	now := s.now()
 	h.update(rec, func(x *onboardingImportRecord) {
@@ -374,9 +394,72 @@ func (s *Server) runOnboardingValidation(rec *onboardingImportRecord, a *authCtx
 			return
 		}
 		x.plan, x.Status = plan, "ready"
-		x.Message = fmt.Sprintf("Validated: %d location(s) (%d new, %d updated), %d compan(y/ies) (%d new, %d updated). Commit to save.",
-			res.counts["locations"], res.counts["locations_new"], res.counts["locations_updated"], res.counts["entities"], res.counts["entities_new"], res.counts["entities_updated"])
+		x.Message = fmt.Sprintf("Validated: %d location(s) (%d new, %d updated, %d unchanged), %d compan(y/ies) (%d new, %d updated). Commit to save.",
+			res.counts["locations"], res.counts["locations_new"], res.counts["locations_updated"], res.counts["locations_unchanged"], res.counts["entities"], res.counts["entities_new"], res.counts["entities_updated"])
 	})
+	s.importStore(rec, err == nil)
+}
+
+// importStore saves the job (and, once validated, its plan and report).
+// A storage failure is logged without the file's contents: the job still
+// works from memory until the server restarts.
+func (s *Server) importStore(rec *onboardingImportRecord, withPayload bool) {
+	h := &s.imports
+	h.mu.Lock()
+	job := rec.OnboardingImportJob
+	job.Counts, job.Errors = cloneCounts(rec.Counts), append([]string{}, rec.Errors...)
+	payload := OnboardingImportPayload{Plan: rec.plan, Report: rec.report}
+	h.mu.Unlock()
+	if err := s.repo.PutOnboardingImport(job); err != nil {
+		log.Printf("platform: store import job %s: %v", job.ID, err)
+		return
+	}
+	if withPayload {
+		if err := s.repo.PutOnboardingImportPayload(job.OrgID, job.ID, payload); err != nil {
+			log.Printf("platform: store import plan %s: %v", job.ID, err)
+		}
+	}
+}
+
+// importGet finds a job in memory or, after a restart, in the repository.
+func (s *Server) importGet(orgID, id string) (*onboardingImportRecord, bool) {
+	h := &s.imports
+	h.init()
+	if rec, ok := h.get(orgID, id); ok {
+		return rec, true
+	}
+	stored, err := s.repo.ListOnboardingImports(orgID)
+	if err != nil {
+		return nil, false
+	}
+	for _, j := range stored {
+		if j.ID == id {
+			rec := &onboardingImportRecord{OnboardingImportJob: s.importAfterRestart(j)}
+			if rec.Status != j.Status {
+				s.importStore(rec, false)
+			}
+			h.put(rec, s.now())
+			return rec, true
+		}
+	}
+	return nil, false
+}
+
+// importAfterRestart: a job found only in the repository was interrupted if
+// it was still queued, validating or committing. A commit is one atomic
+// write, so it either saved everything or nothing.
+func (s *Server) importAfterRestart(j OnboardingImportJob) OnboardingImportJob {
+	switch j.Status {
+	case "queued", "validating":
+		j.Status, j.Message = "failed", "the server restarted while checking this file; upload it again (nothing was saved)"
+	case "committing":
+		j.Status, j.Message = "failed", "the server restarted while saving; check the locations list, then upload the file again if needed (rows upsert by code)"
+	case "ready":
+		if s.now().Sub(j.CreatedAt) > onboardingImportKeep {
+			j.Status, j.Message = "expired", "the validated plan has expired; upload the file again"
+		}
+	}
+	return j
 }
 
 // onboardingRowError is one problem in the workbook.
@@ -968,4 +1051,17 @@ func (b *onboardingBuilder) finishLocations() {
 		keepL, keepP = append(keepL, l), append(keepP, b.plan.Profiles[i])
 	}
 	b.plan.Locations, b.plan.Profiles = keepL, keepP
+}
+
+// importPrune keeps the newest onboardingImportMaxHeld stored jobs of an org.
+func (s *Server) importPrune(orgID string) {
+	stored, err := s.repo.ListOnboardingImports(orgID) // newest first
+	if err != nil || len(stored) <= onboardingImportMaxHeld {
+		return
+	}
+	for _, j := range stored[onboardingImportMaxHeld:] {
+		if j.Status != "validating" && j.Status != "committing" {
+			_ = s.repo.DeleteOnboardingImport(orgID, j.ID)
+		}
+	}
 }

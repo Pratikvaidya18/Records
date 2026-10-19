@@ -176,9 +176,12 @@ func truncate(s string, n int) string {
 
 // renderItem gathers the facts for one item and calls the renderer.
 func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, error) {
-	entry, ok := s.libFor(b.OrgID).Get(it.FormatID) // phase 2 D
+	entry, page, ok := s.govEntryFor(b.OrgID, it.FormatID, it.Period) // phase 2 D: the version effective for the wage period
 	if !ok {
 		return nil, fmt.Errorf("format %s is no longer in the library", it.FormatID)
+	}
+	if govNoDataBindings(entry) { // phase 2 D (PG-17): blocked, not an empty register
+		return nil, govNoBindingsError(entry)
 	}
 	if err := s.bundleRegisterBlock(b, it, entry); err != nil { // workstream F: owner register-blocking rules
 		return nil, err
@@ -221,7 +224,7 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
-	return safeRender(s.govRenderContext(ctx, entry.ID), s.rend, workforce.RenderRequest{ // phase 2 D: builder page setup
+	return safeRender(govRenderPage(ctx, page), s.rend, workforce.RenderRequest{ // phase 2 D: builder page setup
 		// phase 2 A: Org is the location's legal employer (entities.go)
 		Entry: entry, Org: s.employerOrg(org, loc), Location: loc, Period: it.Period, Employees: emps, Months: months, History: history,
 		Watermark: true, Status: bundleStatusText, PreparedAt: s.now(),
