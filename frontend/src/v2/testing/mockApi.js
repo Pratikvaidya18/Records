@@ -98,6 +98,7 @@ export function createMockApi(opts = {}) {
     orders: [],
     returns: opts.returns ?? demoReturns(),
     bundlePolls: {},
+    chat: opts.chat ?? [],
     seq: 1,
   };
   const calls = [];
@@ -198,6 +199,16 @@ export function createMockApi(opts = {}) {
       {key: 'pf.wage_ceiling', value: '25000', effective_from: '2026-09-17', provenance: {source: 'S.O. 5109(E)', status: 'corroborated_secondary'}},
       {key: 'esi.wage_ceiling', value: '21000', effective_from: '2017-01-01', provenance: {source: 'G.S.R. 1225(E)', status: 'official_verified'}},
     ]}),
+    'GET /myspace/conversation': () => json(200, {messages: state.chat.slice(-100), limit: 100}),
+    'POST /myspace/messages': ({body}) => {
+      if (!['user', 'assistant'].includes(body?.role)) return json(400, {error: 'role must be user or assistant', code: 'bad_role'});
+      if (body.card && JSON.stringify(body.card).length > 16384) return json(413, {error: 'card too large', code: 'card_too_large'});
+      const m = {id: 'msg-' + state.seq++, role: body.role, source: body.role === 'user' ? (body.source || 'typed') : undefined, text: body.text || '', card: body.card, created_at: '2026-10-19T09:00:00Z'};
+      state.chat.push(m);
+      return json(201, m);
+    },
+    'DELETE /myspace/conversation': () => { state.chat = []; return json(204, null); },
+    'GET /templates/input.xlsx': () => json(200, 'XLSX'),
     ...(opts.routes || {}),
   };
 

@@ -9,7 +9,7 @@ import ApiAlert from './ApiAlert.vue';
 import {api, asList} from '../api.js';
 import {navigate} from '../router.js';
 import {P, can} from '../nav.js';
-import {store, run, runDataset, runDatasetPeriods, runFrom, runTo, setRunDataset, setRunRange, refreshBundles, locationName} from '../store.js';
+import {store, run, runDataset, runDatasetPeriods, runFrom, runTo, setRunDataset, setRunRange, refreshBundles, locationName, buildBundleRequest} from '../store.js';
 import {ACTS, INSPECTIONS, APPLICABILITY, periodLabel} from '../constants.js';
 
 // mode: 'documents' (RUN11), 'applicability' (RUN02, no generation), 'inspection' (REP02, preset required)
@@ -25,14 +25,8 @@ const toModel = computed({get: () => runTo.value, set: v => setRunRange(runFrom.
 const allZones = computed(() => [...new Set((store.locations || []).map(l => l.zone).filter(Boolean))].sort());
 const chosenLocations = computed(() => (store.locations || []).filter(l => run.locationIds.includes(l.id)));
 
-const request = computed(() => {
-  const r = {dataset_id: run.datasetId, period_from: runFrom.value, period_to: runTo.value};
-  if (run.acts.length) r.act_codes = [...run.acts];
-  if (run.scope === 'locations') r.location_ids = [...run.locationIds]; else r.zones = [...run.zones];
-  if (run.inspection) r.inspection = run.inspection;
-  if (run.formatIds.length) r.format_ids = [...run.formatIds];
-  return r;
-});
+const request = computed(() => buildBundleRequest({datasetId: run.datasetId, from: runFrom.value, to: runTo.value, acts: run.acts,
+  scope: run.scope, locationIds: run.locationIds, zones: run.zones, inspection: run.inspection, formatIds: run.formatIds}));
 watch(request, () => { applic.value = null; }, {deep: true});
 const invalid = computed(() => props.mode === 'inspection' && !run.inspection ? 'Choose the inspection this pack is for.' : !run.datasetId ? 'Choose a dataset.' : !runFrom.value || !runTo.value ? 'Choose the period range.'
   : run.scope === 'locations' && !run.locationIds.length ? 'Choose at least one location.' : run.scope === 'zones' && !run.zones.length ? 'Choose at least one zone.' : '');

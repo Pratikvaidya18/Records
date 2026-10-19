@@ -272,14 +272,15 @@ test('below 1200px the right rail is not rendered', async () => {
   w.unmount();
 });
 
-test('MySpace Records (HOME01): workspace, role fallback and items needing action from real data', async () => {
+test('MySpace Records (HOME01): workspace, role fallback and an opening message from real data', async () => {
   const bundles = [{id: 'b-f', status: 'failed', done: 0, total: 2, request: {}, created_at: '2026-10-12T00:00:00Z'}];
   const {w} = await mountAt('/myspace/records', {bundles, bundleSteps: [['failed', 0]], routes: {'GET /returns': () => ({status: 200, body: demoReturns()})}});
   expect(w.find('[data-test=ms-workspace]').text()).toBe('Company / group workspace');
   expect(w.text()).toContain('roles not reported by the server yet');
-  expect(w.text()).toContain('Bundle b-f failed');
-  expect(w.text()).toContain('PF ECR and remittance');
-  expect(link(w, 'Enter workspace overview').attributes('href')).toBe('/records/workspace');
+  expect(w.find('[data-test=ms-opening]').text()).toContain('latest bundle failed');
+  expect(w.find('[data-test=tile-bundle]').text()).toContain('b-f');
+  expect(w.find('[role=log]').exists()).toBe(true);
+  expect(link(w, 'Workspace overview').attributes('href')).toBe('/records/workspace');
   w.unmount();
 });
 

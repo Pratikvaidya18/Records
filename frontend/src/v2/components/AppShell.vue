@@ -9,11 +9,14 @@ import {session, logout} from '../api.js';
 import {store, refreshDatasets, refreshBundles, hasSampleData, currentTier, runningBundles, resetStore, run, runFrom, runTo} from '../store.js';
 import {sidebar, access, MENUS, SCREENS, P} from '../nav.js';
 import {iconFor} from '../icons.js';
+import {inlineFor, chatBus} from '../inline.js';
 import {TIER_SHORT, orgKindLabel, periodLabel} from '../constants.js';
 
 const open = ref(false);
 const signingOut = ref(false);
 watch(() => route.full, () => { open.value = false; });
+// A sidebar click answered inline on MySpace closes the mobile drawer too.
+watch(() => chatBus.seq, () => { open.value = false; });
 
 // Right rail beside the content on wide screens (≥1200px). Narrower, in a real
 // browser, it moves below the content; without matchMedia it is not rendered.
@@ -88,7 +91,7 @@ async function signOut() {
         <nav aria-label="Workspace" class="r-side-nav" :data-workspace="access.workspace">
           <div v-for="g in sidebar" :key="g.id" class="r-nav-group" role="group" :aria-labelledby="'nav-g-' + g.id">
             <div :id="'nav-g-' + g.id" class="r-nav-section">{{ g.label }}</div>
-            <RLink v-for="item in g.items" :key="item.id" :to="item.to" class="r-nav-item" :class="{active: current === item.id, off: item.status === 'unavailable'}" :aria-current="current === item.id ? 'page' : null" :data-nav="item.id">
+            <RLink v-for="item in g.items" :key="item.id" :to="item.to" :inline="inlineFor(item.id, item.status)" class="r-nav-item" :class="{active: current === item.id, off: item.status === 'unavailable'}" :aria-current="current === item.id ? 'page' : null" :data-nav="item.id">
               <Icon :name="iconFor(item.id)" class="r-nav-ico" />
               <span class="r-nav-label">{{ item.label }}</span>
               <span v-if="BADGE[item.id]?.()" class="r-nav-badge" :title="BADGE[item.id]() + ' runs generating now'"><span aria-hidden="true">{{ BADGE[item.id]() }}</span><span class="r-sr">: {{ BADGE[item.id]() }} runs generating now</span></span>
