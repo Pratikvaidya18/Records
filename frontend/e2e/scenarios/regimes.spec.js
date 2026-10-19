@@ -151,9 +151,10 @@ test('SC-085 the applicability step shows the regime of each wage period with it
   for (const p of ['Oct 2025', 'Nov 2025', 'Sep 2026']) await page.getByRole('checkbox', { name: p }).check()
   await page.getByRole('button', { name: 'Continue to Applicability' }).or(page.locator('[data-step=applicability]')).first().click()
   const list = page.locator('.r-reg-list')
-  await expect(list.locator('li', { hasText: 'Oct 2025' })).toContainText(/pre-code|old law|Pre-code/i)
-  await expect(list.locator('li', { hasText: 'Nov 2025' })).toContainText(/transition/i)
-  await expect(list.locator('li', { hasText: 'Sep 2026' })).toContainText(/Labour Code/i)
+  const item = p => list.locator('li').filter({ has: page.locator('strong', { hasText: new RegExp('^' + p + '$') }) })
+  await expect(item('Oct 2025').locator('.r-badge').first()).toHaveText('Pre-code Acts')
+  await expect(item('Nov 2025').locator('.r-badge').first()).toHaveText('Transition month (Codes from 21 Nov 2025)')
+  await expect(item('Sep 2026').locator('.r-badge').first()).toHaveText('Labour Codes')
   await ctx.close()
 })
 
