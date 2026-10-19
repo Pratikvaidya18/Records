@@ -67,7 +67,7 @@ function filterChanged() { setQuery({location: fLoc.value, status: fStatus.value
 
 async function startMark(item, status) {
   editing.value = {id: item.id, status};
-  form.reference = item.reference || ''; form.note = item.note || '';
+  form.reference = status === 'due' ? '' : item.reference || ''; form.note = status === 'due' ? '' : item.note || '';
   saveError.value = null; notice.value = ''; refMissing.value = false;
   await nextTick();
   document.getElementById('rt-ref')?.focus();
@@ -81,7 +81,12 @@ async function save(item) {
   try {
     const updated = await api(`/returns/${encodeURIComponent(item.id)}/status`, {method: 'POST', body: {status: editing.value.status, reference: form.reference.trim(), note: form.note.trim()}});
     const i = items.value.findIndex(x => x.id === item.id);
-    if (i >= 0) items.value[i] = {...items.value[i], ...(updated || {}), status: updated?.status || editing.value.status};
+    if (i >= 0) {
+      const merged = {...items.value[i], ...(updated || {}), status: updated?.status || editing.value.status};
+      // Reopening clears what was recorded; the API omits the emptied reference and note.
+      if (editing.value.status === 'due') { merged.reference = updated?.reference || ''; merged.note = updated?.note || ''; }
+      items.value[i] = merged;
+    }
     const st = updated?.status || editing.value.status;
     notice.value = `${item.obligation} · ${item.location_name || ''} recorded as ${RETURN_STATUS[st]?.label.toLowerCase() || st}.`;
     editing.value = null;
