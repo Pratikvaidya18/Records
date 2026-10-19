@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Privacy, retention and legal hold (phase 2, workstream E; ADM04).
@@ -32,12 +34,12 @@ import (
 )
 
 const (
-	deleteHold      = 7 * 24 * time.Hour
-	maxRetentionMon = 120
-	sweepInterval   = 24 * time.Hour
+	privacyDeleteHold         = 7 * 24 * time.Hour
+	privacyMaxRetentionMonths = 120
+	privacySweepInterval      = 24 * time.Hour
 )
 
-func deletePhrase(orgName string) string { return "DELETE " + orgName }
+func privacyDeletePhrase(orgName string) string { return "DELETE " + orgName }
 
 func (s *Server) retentionFor(orgID string) RetentionSettings {
 	r := RetentionSettings{OrgID: orgID}
@@ -51,7 +53,7 @@ func (s *Server) retentionFor(orgID string) RetentionSettings {
 
 // ---------- sweep planning ----------
 
-type sweepItem struct {
+type privacySweepItem struct {
 	Kind      string    `json:"kind"` // bundle | dataset
 	ID        string    `json:"id"`
 	OrgID     string    `json:"org_id"`
@@ -60,19 +62,19 @@ type sweepItem struct {
 	Reason    string    `json:"reason"`
 }
 
-type sweepPlan struct {
-	Delete   []sweepItem     `json:"delete"`
-	Held     []sweepItem     `json:"held"`     // would be deleted, excluded by a legal hold
-	Due      []DeleteRequest `json:"due"`      // delete requests past their hold
-	Blocked  []DeleteRequest `json:"blocked"`  // due, but on legal hold
-	Deferred []string        `json:"deferred"` // org ids with running jobs
+type privacySweepPlan struct {
+	Delete   []privacySweepItem `json:"delete"`
+	Held     []privacySweepItem `json:"held"`     // would be deleted, excluded by a legal hold
+	Due      []DeleteRequest    `json:"due"`      // delete requests past their hold
+	Blocked  []DeleteRequest    `json:"blocked"`  // due, but on legal hold
+	Deferred []string           `json:"deferred"` // org ids with running jobs
 }
 
-var terminalBundle = []string{"done", "partial", "failed", "cancelled"}
+var opsTerminalBundle = []string{"done", "partial", "failed", "cancelled"}
 
 // planSweep works out what a sweep would delete now (orgID "" = every org).
-func (s *Server) planSweep(orgID string) (sweepPlan, error) {
-	p := sweepPlan{Delete: []sweepItem{}, Held: []sweepItem{}, Due: []DeleteRequest{}, Blocked: []DeleteRequest{}, Deferred: []string{}}
+func (s *Server) planSweep(orgID string) (privacySweepPlan, error) {
+	p := privacySweepPlan{Delete: []privacySweepItem{}, Held: []privacySweepItem{}, Due: []DeleteRequest{}, Blocked: []DeleteRequest{}, Deferred: []string{}}
 	now := s.now()
 	var ret map[string]RetentionSettings
 	var reqs []DeleteRequest
@@ -112,7 +114,7 @@ func (s *Server) planSweep(orgID string) (sweepPlan, error) {
 		if orgID != "" && org != orgID || (rs.BundlesMonths == 0 && rs.DatasetsMonths == 0) {
 			continue
 		}
-		add := func(it sweepItem) {
+		add := func(it privacySweepItem) {
 			if rs.LegalHold {
 				it.Reason += " — excluded: legal hold"
 				p.Held = append(p.Held, it)
@@ -127,8 +129,8 @@ func (s *Server) planSweep(orgID string) (sweepPlan, error) {
 				return p, err
 			}
 			for _, b := range bs {
-				if b.CreatedAt.Before(cut) && contains(terminalBundle, b.Status) {
-					add(sweepItem{Kind: "bundle", ID: b.ID, OrgID: org, Label: fmt.Sprintf("%s to %s, %d item(s)", b.Request.PeriodFrom, b.Request.PeriodTo, b.Total),
+				if b.CreatedAt.Before(cut) && contains(opsTerminalBundle, b.Status) {
+					add(privacySweepItem{Kind: "bundle", ID: b.ID, OrgID: org, Label: fmt.Sprintf("%s to %s, %d item(s)", b.Request.PeriodFrom, b.Request.PeriodTo, b.Total),
 						CreatedAt: b.CreatedAt, Reason: fmt.Sprintf("older than %d month(s)", rs.BundlesMonths)})
 				}
 			}
@@ -141,7 +143,7 @@ func (s *Server) planSweep(orgID string) (sweepPlan, error) {
 			}
 			for _, d := range ds {
 				if d.CreatedAt.Before(cut) && !activeDS[d.ID] {
-					add(sweepItem{Kind: "dataset", ID: d.ID, OrgID: org, Label: d.Name, CreatedAt: d.CreatedAt,
+					add(privacySweepItem{Kind: "dataset", ID: d.ID, OrgID: org, Label: d.Name, CreatedAt: d.CreatedAt,
 						Reason: fmt.Sprintf("older than %d month(s)", rs.DatasetsMonths)})
 				}
 			}
@@ -324,7 +326,7 @@ func (s *Server) startSweeper() {
 				if _, err := s.runSweep("schedule", "system", ""); err != nil {
 					log.Printf("platform: retention sweep: %v", err)
 				}
-				t.Reset(sweepInterval)
+				t.Reset(privacySweepInterval)
 			}
 		}
 	}()
@@ -366,7 +368,7 @@ func (s *Server) handlePrivacy(w http.ResponseWriter, r *http.Request, _ params,
 		}
 	})
 	writeJSON(w, http.StatusOK, map[string]any{"retention": s.retentionFor(a.Org.ID), "delete_requests": s.deleteRequests(a.Org.ID),
-		"dry_run": p, "confirm_phrase": deletePhrase(a.Org.Name), "hold_days": int(deleteHold.Hours() / 24), "last_sweep": last,
+		"dry_run": p, "confirm_phrase": privacyDeletePhrase(a.Org.Name), "hold_days": int(privacyDeleteHold.Hours() / 24), "last_sweep": last,
 		"synthetic_only": true,
 		"delete_scope":   "Datasets, bundles and their files, generated return files, notices data and packs, and chat transcripts. The account, members, locations, orders and the audit log are kept."})
 	return nil
@@ -382,10 +384,10 @@ func (s *Server) handlePutRetention(w http.ResponseWriter, r *http.Request, _ pa
 		return e
 	}
 	f := map[string]string{}
-	if req.BundlesMonths == nil || *req.BundlesMonths < 0 || *req.BundlesMonths > maxRetentionMon {
+	if req.BundlesMonths == nil || *req.BundlesMonths < 0 || *req.BundlesMonths > privacyMaxRetentionMonths {
 		f["bundles_months"] = "0 (keep) to 120 months."
 	}
-	if req.DatasetsMonths == nil || *req.DatasetsMonths < 0 || *req.DatasetsMonths > maxRetentionMon {
+	if req.DatasetsMonths == nil || *req.DatasetsMonths < 0 || *req.DatasetsMonths > privacyMaxRetentionMonths {
 		f["datasets_months"] = "0 (keep) to 120 months."
 	}
 	if len(f) > 0 {
@@ -425,14 +427,14 @@ func (s *Server) handleCreateDeleteRequest(w http.ResponseWriter, r *http.Reques
 	if e := decodeJSON(r, &req); e != nil {
 		return e
 	}
-	want := deletePhrase(a.Org.Name)
+	want := privacyDeletePhrase(a.Org.Name)
 	if strings.TrimSpace(req.ConfirmPhrase) != want {
 		return &apiError{Status: http.StatusUnprocessableEntity, Code: "confirmation_mismatch", Msg: "type the confirmation phrase exactly",
 			Extra: map[string]any{"fields": map[string]string{"confirm_phrase": "Type exactly: " + want}}}
 	}
 	now := s.now()
 	d := DeleteRequest{ID: newID("del_"), OrgID: a.Org.ID, Status: "pending", RequestedBy: a.User.ID, RequestedByEm: a.User.Email,
-		RequestedAt: now, ExecuteAfter: now.Add(deleteHold)}
+		RequestedAt: now, ExecuteAfter: now.Add(privacyDeleteHold)}
 	err := s.repo.AdminMutate(func(st *adminState) error {
 		for _, x := range st.DeleteRequests {
 			if x.OrgID == a.Org.ID && x.Status == "pending" {
@@ -618,18 +620,18 @@ func (s *Server) orgExport(a *authCtx) ([]byte, error) {
 
 // ---------- platform handlers (privacy.manage in the platform org) ----------
 
-var errPlatformOnly = &apiError{Status: http.StatusForbidden, Code: "platform_org_only", Msg: "this view is for the platform organisation's administrators"}
+var adminErrPlatformOnly = &apiError{Status: http.StatusForbidden, Code: "platform_org_only", Msg: "this view is for the platform organisation's administrators"}
 
-func platformOnly(a *authCtx) *apiError {
+func adminPlatformOnly(a *authCtx) *apiError {
 	if a.Org.Kind != "platform" || a.Grant != nil {
-		return errPlatformOnly
+		return adminErrPlatformOnly
 	}
 	return nil
 }
 
 // GET /admin/privacy — every org's retention, holds and delete requests.
 func (s *Server) handleAdminPrivacy(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	if e := platformOnly(a); e != nil {
+	if e := adminPlatformOnly(a); e != nil {
 		return e
 	}
 	orgs, err := s.repo.ListOrgs()
@@ -641,7 +643,7 @@ func (s *Server) handleAdminPrivacy(w http.ResponseWriter, r *http.Request, _ pa
 		return repoErr(err)
 	}
 	count := map[string]map[string]int{}
-	for _, it := range append(append([]sweepItem{}, p.Delete...), p.Held...) {
+	for _, it := range append(append([]privacySweepItem{}, p.Delete...), p.Held...) {
 		if count[it.OrgID] == nil {
 			count[it.OrgID] = map[string]int{}
 		}
@@ -667,7 +669,7 @@ func (s *Server) handleAdminPrivacy(w http.ResponseWriter, r *http.Request, _ pa
 
 // POST /admin/privacy/orgs/{id}/hold {hold, reason}
 func (s *Server) handleAdminHold(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-	if e := platformOnly(a); e != nil {
+	if e := adminPlatformOnly(a); e != nil {
 		return e
 	}
 	var req struct {
@@ -710,7 +712,7 @@ func (s *Server) handleAdminHold(w http.ResponseWriter, r *http.Request, p param
 
 // POST /admin/privacy/sweep {dry_run}
 func (s *Server) handleAdminSweep(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	if e := platformOnly(a); e != nil {
+	if e := adminPlatformOnly(a); e != nil {
 		return e
 	}
 	var req struct {

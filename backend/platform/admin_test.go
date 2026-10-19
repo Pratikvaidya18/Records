@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 import (
@@ -111,7 +113,7 @@ func (c *client) acting(method, path, org string, body any) resp {
 	} else {
 		rd = bytes.NewReader(nil)
 	}
-	return c.raw(method, path, rd, ct, map[string]string{"X-CSRF-Token": c.csrf, actingHeader: org})
+	return c.raw(method, path, rd, ct, map[string]string{"X-CSRF-Token": c.csrf, grantActingHeader: org})
 }
 
 func auditItems(t *testing.T, r resp) []map[string]any {
@@ -775,15 +777,15 @@ func TestContentSchemaMatchesFrontend(t *testing.T) {
 	if err := json.Unmarshal(b, &doc); err != nil {
 		t.Fatal(err)
 	}
-	if len(doc.Blocks) != len(contentSchema) {
-		t.Fatalf("frontend %d blocks, backend %d", len(doc.Blocks), len(contentSchema))
+	if len(doc.Blocks) != len(cmsSchema) {
+		t.Fatalf("frontend %d blocks, backend %d", len(doc.Blocks), len(cmsSchema))
 	}
 	for i, fb := range doc.Blocks {
-		gb := contentSchema[i]
+		gb := cmsSchema[i]
 		if fb.Key != gb.Key || fb.Kind != gb.Kind || fb.Max != gb.Max || fb.Optional != gb.Optional {
 			t.Errorf("block %d: frontend %+v backend %+v", i, fb, gb)
 		}
-		if msg := checkCopy(gb, fb.Default); msg != "" {
+		if msg := cmsCheckCopy(gb, fb.Default); msg != "" {
 			t.Errorf("default of %s is not valid copy: %s", fb.Key, msg)
 		}
 	}
@@ -1015,7 +1017,7 @@ func (c *client) waitBundle2(id string) map[string]any {
 	deadline := time.Now().Add(15 * time.Second)
 	for time.Now().Before(deadline) {
 		m := c.do("GET", "/bundles/"+id, nil).json(c.e.t)
-		if contains(terminalBundle, m["status"].(string)) {
+		if contains(opsTerminalBundle, m["status"].(string)) {
 			return m
 		}
 		time.Sleep(10 * time.Millisecond)

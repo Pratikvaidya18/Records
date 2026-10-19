@@ -8,10 +8,11 @@ import RLink from '../components/RLink.vue';
 import ApiAlert from '../components/ApiAlert.vue';
 import ProvBadge from '../components/ProvBadge.vue';
 import ReturnFile from '../components/ReturnFile.vue';
+import {SVC, workbenchFormsOf} from '../managed.js'; // phase 2 C: workbench links
 import {api, asList} from '../api.js';
 import {route, setQuery} from '../router.js';
 import {store, refreshLocations} from '../store.js';
-import {P} from '../nav.js';
+import {P, can} from '../nav.js';
 import {RETURN_STATUS, RETURN_MARKS, actLabel, periodLabel, dateLabel, monthOf} from '../constants.js';
 
 // mode: 'overview' (RET01) lists obligations; 'reminders' (RET03) also records preparation and filing evidence.
@@ -67,7 +68,7 @@ function filterChanged() { setQuery({location: fLoc.value, status: fStatus.value
 
 async function startMark(item, status) {
   editing.value = {id: item.id, status};
-  form.reference = item.reference || ''; form.note = item.note || '';
+  form.reference = status === 'due' ? '' : item.reference || ''; form.note = status === 'due' ? '' : item.note || '';
   saveError.value = null; notice.value = ''; refMissing.value = false;
   await nextTick();
   document.getElementById('rt-ref')?.focus();
@@ -81,7 +82,12 @@ async function save(item) {
   try {
     const updated = await api(`/returns/${encodeURIComponent(item.id)}/status`, {method: 'POST', body: {status: editing.value.status, reference: form.reference.trim(), note: form.note.trim()}});
     const i = items.value.findIndex(x => x.id === item.id);
-    if (i >= 0) items.value[i] = {...items.value[i], ...(updated || {}), status: updated?.status || editing.value.status};
+    if (i >= 0) {
+      const merged = {...items.value[i], ...(updated || {}), status: updated?.status || editing.value.status};
+      // Reopening clears what was recorded; the API omits the emptied reference and note.
+      if (editing.value.status === 'due') { merged.reference = updated?.reference || ''; merged.note = updated?.note || ''; }
+      items.value[i] = merged;
+    }
     const st = updated?.status || editing.value.status;
     notice.value = `${item.obligation} · ${item.location_name || ''} recorded as ${RETURN_STATUS[st]?.label.toLowerCase() || st}.`;
     editing.value = null;
@@ -107,8 +113,9 @@ const monOf = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
     </div>
 
     <section v-if="mode === 'overview'" class="r-card r-soft-card r-section-b" aria-labelledby="r-direct-h">
-      <h2 id="r-direct-h" class="r-m0">Prepare a return directly <span class="r-badge r-warn">Unavailable</span></h2>
-      <p class="r-small r-m0">Not available in this build: returns cannot yet be prepared from non-payroll inputs. Registers come from a register run; obligations below are tracked from your locations.</p>
+      <h2 id="r-direct-h" class="r-m0">Prepare a return directly</h2>
+      <p class="r-small">Annual and half-yearly returns (CLRA, ISMW, Minimum Wages, Bonus, Maharashtra S&amp;E, Labour Code returns) are prepared field by field in the return workbench from the owner’s templates, prefilled from your data and editable. No register run is needed. Prepared from your data; Records does not file returns.</p>
+      <div class="r-row"><RLink to="/records/workspace/returns/new" class="r-btn r-primary">Open the return workbench</RLink><RLink to="/records/workspace/returns/evidence" class="r-btn">Evidence vault</RLink><RLink to="/records/workspace/returns/summary" class="r-btn">Returns summary</RLink></div>
     </section>
 
     <form class="r-card r-ret-filters" aria-label="Returns period" @submit.prevent="load">
@@ -144,6 +151,8 @@ const monOf = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
             <p class="r-small r-m0">{{ i.location_name }}<template v-if="i.state"> · {{ i.state }}</template> · period {{ periodLabel(i.period) }} · due {{ dateLabel(i.due_date) }}</p>
             <p class="r-xs r-muted r-m0">{{ i.authority || 'Authority not recorded' }}<template v-if="i.act_code"> · {{ actLabel(i.act_code) }}</template></p>
             <p class="r-xs r-m0 r-ret-prov"><ProvBadge :rule="i.provenance" /> <span class="r-muted">{{ i.provenance?.source }}</span><template v-if="i.provenance?.note"><span class="r-muted"> — {{ i.provenance.note }}</span></template></p>
+            <p v-if="i.conflict" class="r-xs r-m0" data-test="return-conflict"><span class="r-badge r-warn">Sources disagree</span> {{ i.conflict }} — check the due date with the authority.</p>
+            <p v-if="i.portal_only || i.format_note" class="r-xs r-m0 r-muted" data-test="return-portal-only">{{ i.format_note || 'portal only, no printable format' }}: file it on the authority’s portal.</p>
             <p v-if="i.reference || i.note" class="r-xs r-m0">Recorded<template v-if="i.reference">: reference <span class="r-mono">{{ i.reference }}</span></template><template v-if="i.note"> · {{ i.note }}</template><template v-if="i.updated_at"> · {{ dateLabel(i.updated_at) }}</template></p>
 
             <form v-if="editing?.id === i.id" class="r-soft r-ret-form" :aria-label="'Record ' + (RETURN_STATUS[editing.status]?.label || '') + ' for ' + i.obligation" @submit.prevent="save(i)">
@@ -156,10 +165,11 @@ const monOf = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
               <div class="r-form-actions"><button type="submit" class="r-btn r-primary" :disabled="saving">{{ saving ? 'Saving…' : 'Save' }}</button><button type="button" class="r-btn r-ghost" @click="editing = null">Cancel</button></div>
             </form>
             <p v-else-if="mode === 'overview'" class="r-xs r-m0"><RLink :to="P.reminders">Record evidence for this obligation</RLink></p>
-            <div v-else class="r-row r-ret-actions">
+            <div v-else-if="can('return.write')" class="r-row r-ret-actions">
               <button v-for="m in RETURN_MARKS" :key="m.status" type="button" class="r-btn r-sm" :disabled="i.status === m.status" @click="startMark(i, m.status)">{{ m.label }}</button>
               <button v-if="['prepared', 'filed', 'acknowledged'].includes(i.status)" type="button" class="r-link-btn r-xs" @click="startMark(i, 'due')">Reopen as due</button>
             </div>
+            <p class="r-xs r-m0 r-ret-wb"><RLink :to="'/records/workspace/returns/' + i.id">Open workspace</RLink><template v-for="fid in workbenchFormsOf(i)" :key="fid"> · <RLink :to="SVC.newWorkbench(fid, i.location_id, i.period, i.id)">Open workbench ({{ fid }})</RLink></template></p>
             <ReturnFile :item="i" />
           </div>
         </li>

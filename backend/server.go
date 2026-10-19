@@ -52,6 +52,18 @@ func rootHandler(v2 http.Handler, legacy http.Handler, staticDir string) http.Ha
 	return mux
 }
 
+// spaCSP is the policy of the application shell. The Razorpay checkout script
+// and frame are allowed only when online payment is configured.
+func spaCSP(razorpay bool) string {
+	script, frame, connect := "'self'", "'self'", "'self'"
+	if razorpay {
+		script += " https://checkout.razorpay.com"
+		frame += " https://checkout.razorpay.com https://api.razorpay.com"
+		connect += " https://checkout.razorpay.com https://api.razorpay.com https://lumberjack.razorpay.com"
+	}
+	return "default-src 'self'; script-src " + script + "; connect-src " + connect + "; img-src 'self' data: https://checkout.razorpay.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src " + frame + "; object-src 'self'; base-uri 'none'; form-action 'self'"
+}
+
 func spaHandler(dir string) http.Handler {
 	files := http.FileServer(http.Dir(dir))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -62,7 +74,7 @@ func spaHandler(dir string) http.Handler {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "same-origin")
 		w.Header().Set("X-Frame-Options", "SAMEORIGIN")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src 'self'; object-src 'self'; base-uri 'none'; form-action 'self'")
+		w.Header().Set("Content-Security-Policy", spaCSP(os.Getenv("RECORDS_RAZORPAY_KEY_ID") != ""))
 		clean := path.Clean("/" + r.URL.Path)
 		if strings.HasPrefix(clean, "/assets/") || strings.HasPrefix(clean, "/brand/") || strings.HasPrefix(clean, "/downloads/") {
 			if info, err := os.Stat(filepath.Join(dir, filepath.FromSlash(clean))); err == nil && !info.IsDir() {

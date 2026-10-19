@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Phase 2, workstream A: organisation and portfolios. Legal entities inside
@@ -26,10 +28,11 @@ var ErrDuplicateCode = errors.New("platform: duplicate code")
 type Entity struct {
 	ID             string            `json:"id"`
 	OrgID          string            `json:"org_id"`
-	Kind           string            `json:"kind"` // company | client | employer
-	Name           string            `json:"name"` // legal name
-	Code           string            `json:"code,omitempty"`        // company code, unique in the tenant (CL-COMP-02)
-	CommonName     string            `json:"common_name,omitempty"` // short / common name
+	Kind           string            `json:"kind"`                   // company | client | employer
+	Name           string            `json:"name"`                   // legal name
+	Code           string            `json:"code,omitempty"`         // company code, unique in the tenant (CL-COMP-02)
+	CountryCode    string            `json:"country_code,omitempty"` // IN only for now
+	CommonName     string            `json:"common_name,omitempty"`  // short / common name
 	GSTIN          string            `json:"gstin,omitempty"`
 	SignatoryName  string            `json:"signatory_name,omitempty"`
 	SignatoryDesig string            `json:"signatory_designation,omitempty"`
@@ -173,7 +176,10 @@ type orgRepository interface {
 	// assigns every location without an entity to it (migration).
 	EnsureDefaultEntity(o workforce.Org, now time.Time) (Entity, error)
 
+	// ListOrgs lists every tenant org (start-up migration only).
+	ListOrgs() ([]workforce.Org, error)
 	Engagement(orgID, entityID string) (Engagement, error)
+	ListEngagements(orgID string) ([]Engagement, error)
 	PutEngagement(e Engagement, ch EntityChange, expectVersion int) error
 	ListHandoffs(orgID string) ([]Handoff, error)
 	PutHandoff(h Handoff) error
@@ -211,6 +217,8 @@ type orgState struct {
 	Unresolved  map[string]UnresolvedCode  `json:"unresolved_codes"` // key org id|normalised code
 	Memberships map[string]Membership      `json:"memberships"`
 	Tenants     map[string]TenantSettings  `json:"tenant_settings"` // key org id
+	// Establishments group an entity's locations (store_onboarding.go).
+	Establishments map[string]Establishment `json:"establishments"`
 }
 
 func (o *orgState) init() {
@@ -253,9 +261,12 @@ func (o *orgState) init() {
 	if o.Tenants == nil {
 		o.Tenants = map[string]TenantSettings{}
 	}
+	if o.Establishments == nil {
+		o.Establishments = map[string]Establishment{}
+	}
 }
 
-func cloneEntity(e Entity) Entity {
+func entityClone(e Entity) Entity {
 	r := map[string]string{}
 	for k, v := range e.Registrations {
 		r[k] = v
@@ -270,7 +281,7 @@ func (f *FileStore) ListEntities(orgID string) ([]Entity, error) {
 	out := []Entity{}
 	for _, e := range f.st.Org2.Entities {
 		if e.OrgID == orgID {
-			out = append(out, cloneEntity(e))
+			out = append(out, entityClone(e))
 		}
 	}
 	sort.Slice(out, func(i, j int) bool {
@@ -289,12 +300,12 @@ func (f *FileStore) Entity(orgID, id string) (Entity, error) {
 	f.mu.RLock()
 	defer f.mu.RUnlock()
 	if e, ok := f.st.Org2.Entities[id]; ok && e.OrgID == orgID {
-		return cloneEntity(e), nil
+		return entityClone(e), nil
 	}
 	return Entity{}, ErrNotFound
 }
 
-func appendHistory(st *fileState, ch EntityChange) func() {
+func entityAppendHistory(st *fileState, ch EntityChange) func() {
 	key := ch.EntityID
 	old, had := st.Org2.History[key]
 	n := len(old)
@@ -330,8 +341,8 @@ func (f *FileStore) PutEntity(e Entity, ch EntityChange, expectVersion int) erro
 			}
 		}
 		u1 := restoreKey(o.Entities, e.ID)
-		o.Entities[e.ID] = cloneEntity(e)
-		u2 := appendHistory(st, ch)
+		o.Entities[e.ID] = entityClone(e)
+		u2 := entityAppendHistory(st, ch)
 		return func() { u2(); u1() }, nil
 	})
 }
@@ -365,7 +376,7 @@ func (f *FileStore) DeleteEntity(orgID, id string, ch EntityChange) error {
 		u2 := restoreKey(o.Engagements, id)
 		delete(o.Entities, id)
 		delete(o.Engagements, id)
-		u3 := appendHistory(st, ch)
+		u3 := entityAppendHistory(st, ch)
 		return func() { u3(); u2(); u1() }, nil
 	})
 }
@@ -413,11 +424,11 @@ func (f *FileStore) EnsureDefaultEntity(org workforce.Org, now time.Time) (Entit
 			e := Entity{ID: newID("ent_"), OrgID: org.ID, Kind: defaultEntityKind(org.Kind), Name: name,
 				Registrations: map[string]string{}, Status: "active", IsDefault: true, Version: 1, CreatedAt: now, UpdatedAt: now}
 			if org.PAN != "" {
-				e.PANMasked = maskPAN(org.PAN)
+				e.PANMasked = entityMaskPAN(org.PAN)
 			}
 			undo = append(undo, restoreKey(o.Entities, e.ID))
 			o.Entities[e.ID] = e
-			undo = append(undo, appendHistory(st, EntityChange{ID: newID("ech_"), OrgID: org.ID, EntityID: e.ID, Version: 1, Action: "migrated",
+			undo = append(undo, entityAppendHistory(st, EntityChange{ID: newID("ech_"), OrgID: org.ID, EntityID: e.ID, Version: 1, Action: "migrated",
 				Changes: []FieldChange{{Field: "name", To: e.Name}}, Note: "Default entity created for the organisation; existing locations assigned to it.", At: now}))
 			def = &e
 		}
@@ -441,7 +452,7 @@ func (f *FileStore) EnsureDefaultEntity(org workforce.Org, now time.Time) (Entit
 	if errors.Is(err, errNoChange) {
 		err = nil
 	}
-	return cloneEntity(out), err
+	return entityClone(out), err
 }
 
 func (f *FileStore) Engagement(orgID, entityID string) (Engagement, error) {
@@ -453,6 +464,21 @@ func (f *FileStore) Engagement(orgID, entityID string) (Engagement, error) {
 		return e, nil
 	}
 	return Engagement{}, ErrNotFound
+}
+
+// FileStore.ListOrgs is implemented once, in store_admin.go (the administration port declares it too).
+
+func (f *FileStore) ListEngagements(orgID string) ([]Engagement, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := []Engagement{}
+	for _, e := range f.st.Org2.Engagements {
+		if e.OrgID == orgID {
+			out = append(out, e)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].EntityID < out[j].EntityID })
+	return out, nil
 }
 
 func (f *FileStore) PutEngagement(e Engagement, ch EntityChange, expectVersion int) error {
@@ -467,7 +493,7 @@ func (f *FileStore) PutEngagement(e Engagement, ch EntityChange, expectVersion i
 		}
 		u1 := restoreKey(o.Engagements, e.EntityID)
 		o.Engagements[e.EntityID] = e
-		u2 := appendHistory(st, ch)
+		u2 := entityAppendHistory(st, ch)
 		return func() { u2(); u1() }, nil
 	})
 }
@@ -502,7 +528,7 @@ func (f *FileStore) PutHandoff(h Handoff) error {
 	})
 }
 
-func cloneContract(c Contract) Contract {
+func contractClone(c Contract) Contract {
 	m := map[string]string{}
 	for k, v := range c.Licences {
 		m[k] = v
@@ -517,7 +543,7 @@ func (f *FileStore) ListContracts(orgID string) ([]Contract, error) {
 	out := []Contract{}
 	for _, c := range f.st.Org2.Contracts {
 		if c.OrgID == orgID {
-			out = append(out, cloneContract(c))
+			out = append(out, contractClone(c))
 		}
 	}
 	sort.Slice(out, func(i, j int) bool {
@@ -533,7 +559,7 @@ func (f *FileStore) Contract(orgID, id string) (Contract, error) {
 	f.mu.RLock()
 	defer f.mu.RUnlock()
 	if c, ok := f.st.Org2.Contracts[id]; ok && c.OrgID == orgID {
-		return cloneContract(c), nil
+		return contractClone(c), nil
 	}
 	return Contract{}, ErrNotFound
 }
@@ -558,7 +584,7 @@ func (f *FileStore) PutContract(c Contract, loc *workforce.Location, expectVersi
 			st.Locations[loc.ID] = *loc
 		}
 		undo = append(undo, restoreKey(o.Contracts, c.ID))
-		o.Contracts[c.ID] = cloneContract(c)
+		o.Contracts[c.ID] = contractClone(c)
 		return func() {
 			for i := len(undo) - 1; i >= 0; i-- {
 				undo[i]()

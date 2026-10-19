@@ -97,7 +97,7 @@ def main(src, dst):
                           "pack_sha256_verified": rel in sums})
     files.sort(key=lambda x: x["path"])
     man = {
-        "pack": "Records — Abstracts & Notices pack v1.0 (2026-10-18), Karma Management Global Consulting Solutions; free add-on with the one-year Records subscription",
+        "pack": "Records — Abstracts & Notices pack v1.0 (2026-10-18), Karma Management Global Consulting Solutions Pvt Ltd; free add-on with the one-year Records subscription",
         "origin": "owner_supplied",
         "provenance_status": "owner_supplied_unverified",
         "source_archive_folder": "6e5b98d1-Karma_Abstracts_Notices_Pack_v1.0/Abstracts_Notices",

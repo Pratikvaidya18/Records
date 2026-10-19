@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 package platform
 
 // RUN10 Optional advisory. A readable report built from the Premium and

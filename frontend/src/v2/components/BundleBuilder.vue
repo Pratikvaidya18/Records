@@ -6,6 +6,7 @@
 import {ref, computed, watch} from 'vue';
 import RLink from './RLink.vue';
 import ApiAlert from './ApiAlert.vue';
+import CreditEstimate from './admin/CreditEstimate.vue'; // phase 2 E: CL-RUN-18 credit gate
 import {api, asList} from '../api.js';
 import {navigate} from '../router.js';
 import {P, can} from '../nav.js';
@@ -104,6 +105,7 @@ const togglePreset = v => { run.inspection = run.inspection === v ? '' : v; };
 
       <p v-if="run.formatIds.length" class="r-small">Limited to format: <code>{{ run.formatIds.join(', ') }}</code> <button type="button" class="r-link-btn" @click="run.formatIds = []">Remove</button></p>
 
+      <CreditEstimate v-if="mode !== 'applicability'" :request="request" :ready="!invalid" />
       <div class="r-form-actions">
         <button type="button" class="r-btn" :disabled="!!invalid || checking" @click="check">{{ checking ? 'Checking…' : 'Check applicability' }}</button>
         <button v-if="mode !== 'applicability'" type="submit" class="r-btn r-primary" :disabled="!!invalid || creating || !can('output.create')">{{ creating ? 'Starting…' : mode === 'inspection' ? 'Generate inspection pack' : 'Generate bundle' }}</button>

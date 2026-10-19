@@ -1,5 +1,7 @@
 <script setup>
-import {ref, onMounted} from 'vue';
+import {ref, computed, onMounted} from 'vue';
+import {copy, copyLines, loadCopy} from '../content.js'; // phase 2 E: CMS copy with built-in fallback
+import RichText from '../components/admin/RichText.vue';
 import RLink from '../components/RLink.vue';
 import Icon from '../components/Icon.vue';
 import DocStack from '../components/DocStack.vue';
@@ -11,6 +13,7 @@ const stats = ref(null);
 const statsError = ref('');
 const loading = ref(true);
 onMounted(async () => {
+  loadCopy(); // phase 2 E
   try { stats.value = summarise(await fetchLibrary()); }
   catch (e) { statsError.value = e.status === 401 ? 'Sign in to see live library counts.' : 'Live library counts are unavailable right now.'; }
   finally { loading.value = false; }
@@ -22,11 +25,8 @@ function toHow(e) {
   el?.focus?.({preventScroll: true});
 }
 
-const values = [
-  ['file', 'Every state’s printed format', 'The same wage register has a different form, rule number and column order in each state. Records fills the layout each format in the library prescribes.'],
-  ['eye', 'Missing facts stay visible', 'Blank cells are reported as not supplied, never read as zero, so gaps show up in your review before an inspection does.'],
-  ['folder', 'One bundle per inspection', 'A ZIP organised by location, Act and period: the printed-style PDF, an editable XLSX and an index of what is inside.'],
-];
+// phase 2 E: titles and texts come from CMS copy (content/copy-defaults.json holds the built-in text)
+const values = computed(() => ['file', 'eye', 'folder'].map((ico, i) => [ico, copy(`landing.value.${i + 1}.title`), copy(`landing.value.${i + 1}.body`)]));
 const personas = [
   ['buildings', 'Company / group', 'One organisation, every location.', 'Add your establishments, bring payroll data and prepare the registers that apply to each site and period.', '/records/sign-up', 'Start as a company'],
   ['briefcase', 'Consultant', 'Each client kept separate.', 'Each client is its own organisation account in this build, with its own files, runs and returns.', '/records/sign-up', 'Start as a consultant'],
@@ -45,13 +45,7 @@ const tiers = [
   ['Premium', 'Deep checks', 'Minimum wage against sourced state tables, overtime at double rate, PT and LWF by state, leave reconciliation.'],
   ['Platinum', 'Restructuring', 'Code on Wages 50% rule: excluded components added back, PF/ESI/gratuity base impact and a proposed restructure per employee.'],
 ];
-const faqs = [
-  ['Does Records file returns for me?', 'No. Records prepares registers and tracks what you record against each obligation. It does not file anything with an authority; mark an item as filed only after you have filed it.'],
-  ['Which Acts and states can it prepare?', 'The format library lists every format Records can render, by Act and state, before you sign up. A format in the library is not a statement that your establishment is compliant or that every obligation is covered.'],
-  ['Is the output certified?', 'No. Outputs are prepared from your data and the formats in the library. Legal certification stays with your compliance reviewer.'],
-  ['What data do I need?', 'The Records input template: employees, monthly wages, attendance and events in one workbook. Cells you leave blank stay “not supplied”.'],
-  ['Can I try it without real data?', 'Yes. Create a free account and load the synthetic demo company to see validation and register bundles end to end.'],
-];
+const faqs = computed(() => [1, 2, 3, 4, 5].map(i => [copy(`landing.faq.${i}.q`), copy(`landing.faq.${i}.a`)])); // phase 2 E: CMS copy
 </script>
 
 <template>
@@ -68,9 +62,9 @@ const faqs = [
 
       <section class="r-l-hero" aria-labelledby="r-l-hero-h">
         <div class="r-l-hero-copy">
-          <p class="r-l-hero-eyebrow">From everyday files to a reviewable record</p>
-          <h2 id="r-l-hero-h">Your data.<br>The right records.<br>One guided workflow.</h2>
-          <p class="r-l-hero-sub">Upload your files, review field mappings and prepare the records supported by your data and applicable requirements.</p>
+          <p class="r-l-hero-eyebrow">{{ copy('landing.hero.eyebrow') }}</p>
+          <h2 id="r-l-hero-h"><template v-for="(l, i) in copyLines('landing.hero.title')" :key="i"><br v-if="i">{{ l }}</template></h2>
+          <RichText class="r-l-hero-sub" :text="copy('landing.hero.sub')" />
           <div class="r-row r-l-hero-cta">
             <RLink to="/records/sign-up" class="r-btn r-primary r-lg">Start preparing records <Icon name="arrowRight" /></RLink>
             <a href="#r-how" class="r-btn r-lg r-l-on-dark" @click="toHow">See how it works</a>
@@ -84,7 +78,7 @@ const faqs = [
         <article v-for="[ico, t, d] in values" :key="t" class="r-l-value">
           <span class="r-l-ico" aria-hidden="true"><Icon :name="ico" :size="22" /></span>
           <h3>{{ t }}</h3>
-          <p>{{ d }}</p>
+          <RichText :text="d" />
         </article>
       </section>
 
@@ -149,7 +143,7 @@ const faqs = [
       <section class="r-panel r-section" aria-labelledby="r-faq">
         <div class="r-panel-head"><div><h2 id="r-faq">Questions</h2><p>What Records does, and what it does not.</p></div></div>
         <div class="r-faq">
-          <details v-for="[q, a] in faqs" :key="q"><summary>{{ q }}<Icon name="chevronDown" :size="18" /></summary><p>{{ a }}</p></details>
+          <details v-for="[q, a] in faqs" :key="q"><summary>{{ q }}<Icon name="chevronDown" :size="18" /></summary><RichText :text="a" /></details>
         </div>
       </section>
 

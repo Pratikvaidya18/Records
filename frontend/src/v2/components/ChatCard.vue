@@ -16,11 +16,13 @@ import ProvBadge from './ProvBadge.vue';
 import ChatProgress from './ChatProgress.vue';
 import ChatReturns from './ChatReturns.vue';
 import ChatRunStart from './ChatRunStart.vue';
+import ChatService from './ChatService.vue'; // phase 2 C
 import {downloadFile} from '../api.js';
 import {P, can} from '../nav.js';
 import {fmtValue, REGIME_LABEL} from '../chat.js';
 import {dateText, periodText} from '../assistant.js';
 import {APPLICABILITY, BUNDLE_STATUS, SEVERITY_LABEL, SEVERITY_CLASS, dateLabel, num} from '../constants.js';
+import ChatReview from './ChatReview.vue'; // phase 2 B
 
 const props = defineProps({card: {type: Object, required: true}, uid: {type: String, required: true}, confirmed: {type: String, default: ''}, busy: {type: Boolean, default: false}, stale: {type: Boolean, default: false}});
 const emit = defineEmits(['ask', 'chip', 'generate', 'check', 'note', 'edit']);
@@ -193,6 +195,8 @@ const tierOf = s => s === 'critical' || s === 'error' ? 'r-err' : s === 'warning
     <ChatRunStart v-else-if="card.type === 'runstart'" :card="card" :uid="uid" @check="x => emit('check', x)" />
 
     <!-- clarifying question / fallback -->
+    <ChatService v-else-if="card.type === 'service'" :card="card" :uid="uid" @note="t => emit('note', t)" />
+    <ChatReview v-else-if="['approvals', 'approve', 'unanswered'].includes(card.type)" :card="card" /><!-- phase 2 B -->
     <div v-else-if="card.type === 'clarify'" class="r-cc-chips" role="group" aria-label="Choose an answer">
       <button v-for="c in card.chips" :key="c.label" type="button" class="r-chip" @click="emit('chip', {pending: card.pending, patch: c.patch, label: c.label})">{{ c.label }}</button>
     </div>

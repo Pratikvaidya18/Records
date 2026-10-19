@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 import (
@@ -66,7 +68,7 @@ func TestCompanyDocsSettingsProfilePolicies(t *testing.T) {
 		t.Fatalf("override not allowed %d", r.Status)
 	}
 	orgMustStatus(t, a.do("PUT", "/entities/"+id+"/settings", map[string]any{"data": map[string]any{"ag_override_policy": "admin_with_reason",
-		"ag_overrides": []map[string]any{{"act_code": "clra", "government": "central", "reason": "Central PSU principal employer (synthetic)"}},
+		"ag_overrides":          []map[string]any{{"act_code": "clra", "government": "central", "reason": "Central PSU principal employer (synthetic)"}},
 		"evidence_requirements": []map[string]any{{"item": "return_filing_ack", "required": true}}, "approvals": map[string]any{"maker_checker": true}}}), 200, "settings")
 	// policies: Company_Policy_Master columns; overrides need a location code
 	locs := a.do("GET", "/entities/"+id+"/locations", nil).json(t)["items"].([]any)

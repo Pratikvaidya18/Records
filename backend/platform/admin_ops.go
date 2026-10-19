@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Processing operations (phase 2, workstream E; ADM05).
@@ -23,8 +25,8 @@ import (
 	"interim-registers/render"
 )
 
-// itemBlockers copies the renderer's named blockers out of err.
-func itemBlockers(err error) []ItemBlocker {
+// opsItemBlockers copies the renderer's named blockers out of err.
+func opsItemBlockers(err error) []ItemBlocker {
 	var be *render.BlockedError
 	if !errors.As(err, &be) || be == nil {
 		return nil
@@ -39,9 +41,9 @@ func itemBlockers(err error) []ItemBlocker {
 	return out
 }
 
-// allCancelled reports whether every item that is not done was cancelled
+// opsAllCancelled reports whether every item that is not done was cancelled
 // (used by finishBundle: such a bundle is "cancelled", not "failed").
-func allCancelled(b *Bundle) bool {
+func opsAllCancelled(b *Bundle) bool {
 	n := 0
 	for _, it := range b.Items {
 		switch it.Status {
@@ -92,20 +94,20 @@ func (j *jobRunner) enqueueItems(b Bundle, ns []int) {
 
 // ---------- overview ----------
 
-type durStats struct {
+type opsDurationStats struct {
 	Count int   `json:"count"`
 	P50MS int64 `json:"p50_ms"`
 	P95MS int64 `json:"p95_ms"`
 	MaxMS int64 `json:"max_ms"`
 }
 
-func opsDurStats(ms []int64) durStats {
+func opsDurStats(ms []int64) opsDurationStats {
 	if len(ms) == 0 {
-		return durStats{}
+		return opsDurationStats{}
 	}
 	sort.Slice(ms, func(i, j int) bool { return ms[i] < ms[j] })
 	at := func(q float64) int64 { return ms[int(q*float64(len(ms)-1)+0.5)] }
-	return durStats{Count: len(ms), P50MS: at(.5), P95MS: at(.95), MaxMS: ms[len(ms)-1]}
+	return opsDurationStats{Count: len(ms), P50MS: at(.5), P95MS: at(.95), MaxMS: ms[len(ms)-1]}
 }
 
 type opsFailure struct {
@@ -139,8 +141,8 @@ type opsJob struct {
 	Retry     int        `json:"retryable_items"`
 }
 
-// errorCode derives a stable code from a stored item error.
-func errorCode(it BundleItem) string {
+// opsErrorCode derives a stable code from a stored item error.
+func opsErrorCode(it BundleItem) string {
 	switch {
 	case len(it.Blockers) > 0:
 		return it.Blockers[0].Code
@@ -162,9 +164,9 @@ func errorCode(it BundleItem) string {
 	return "RENDER_FAILED"
 }
 
-func retryableItems(b Bundle) []int {
+func opsRetryableItems(b Bundle) []int {
 	var ns []int
-	if !contains(terminalBundle, b.Status) {
+	if !contains(opsTerminalBundle, b.Status) {
 		return nil
 	}
 	for _, it := range b.Items {
@@ -177,7 +179,7 @@ func retryableItems(b Bundle) []int {
 
 // GET /admin/operations
 func (s *Server) handleOperations(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	if e := platformOnly(a); e != nil {
+	if e := adminPlatformOnly(a); e != nil {
 		return e
 	}
 	now := s.now()
@@ -187,14 +189,14 @@ func (s *Server) handleOperations(w http.ResponseWriter, r *http.Request, _ para
 		return repoErr(err)
 	}
 	type queue struct {
-		Name      string         `json:"name"`
-		Label     string         `json:"label"`
-		Workers   int            `json:"workers"`
-		Counts    map[string]int `json:"counts"`
-		Items     map[string]int `json:"item_counts,omitempty"`
-		Durations durStats       `json:"durations"`
-		OldestMS  int64          `json:"oldest_queued_ms"`
-		Note      string         `json:"note,omitempty"`
+		Name      string           `json:"name"`
+		Label     string           `json:"label"`
+		Workers   int              `json:"workers"`
+		Counts    map[string]int   `json:"counts"`
+		Items     map[string]int   `json:"item_counts,omitempty"`
+		Durations opsDurationStats `json:"durations"`
+		OldestMS  int64            `json:"oldest_queued_ms"`
+		Note      string           `json:"note,omitempty"`
 	}
 	bq := queue{Name: "bundles", Label: "Register bundles", Workers: 2, Counts: map[string]int{}, Items: map[string]int{}}
 	var jobs []opsJob
@@ -216,7 +218,7 @@ func (s *Server) handleOperations(w http.ResponseWriter, r *http.Request, _ para
 		if b.FinishedAt != nil {
 			bdur = append(bdur, b.FinishedAt.Sub(b.CreatedAt).Milliseconds())
 		}
-		retry := retryableItems(b)
+		retry := opsRetryableItems(b)
 		if active || len(retry) > 0 || now.Sub(b.CreatedAt) < 24*time.Hour {
 			end := now
 			if b.FinishedAt != nil {
@@ -235,7 +237,7 @@ func (s *Server) handleOperations(w http.ResponseWriter, r *http.Request, _ para
 			}
 			fails = append(fails, opsFailure{Queue: "bundles", JobID: b.ID, OrgID: b.OrgID, OrgName: names[b.OrgID], Item: it.N,
 				Subject: strings.TrimSpace(it.FormCode + " · " + it.FormatID + " · " + it.LocationName + " · " + it.Period), Status: it.Status,
-				ErrorCode: errorCode(it), Error: it.Error, Blockers: it.Blockers, At: at, Retryable: contains(terminalBundle, b.Status)})
+				ErrorCode: opsErrorCode(it), Error: it.Error, Blockers: it.Blockers, At: at, Retryable: contains(opsTerminalBundle, b.Status)})
 		}
 	}
 	bq.Durations = opsDurStats(bdur)
@@ -333,7 +335,7 @@ func (s *Server) handleOperations(w http.ResponseWriter, r *http.Request, _ para
 
 // POST /admin/operations/bundles/{id}/retry {items?: [n...]}
 func (s *Server) handleOpsRetryBundle(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-	if e := platformOnly(a); e != nil {
+	if e := adminPlatformOnly(a); e != nil {
 		return e
 	}
 	var req struct {
@@ -354,14 +356,14 @@ func (s *Server) handleOpsRetryBundle(w http.ResponseWriter, r *http.Request, p 
 	// credits orgs: the retried items are reserved again before they run
 	pre := req.Items
 	if len(pre) == 0 {
-		pre = retryableItems(b0)
+		pre = opsRetryableItems(b0)
 	}
 	if e := s.rereserve(b0, pre); e != nil {
 		return e
 	}
 	var ns []int
 	b, err := s.jobs.update(b0.OrgID, b0.ID, func(b *Bundle) {
-		can := retryableItems(*b)
+		can := opsRetryableItems(*b)
 		want := req.Items
 		if len(want) == 0 {
 			want = can
@@ -405,7 +407,7 @@ func opsContainsInt(xs []int, v int) bool {
 
 // POST /admin/operations/bundles/{id}/cancel — cancels the queued items.
 func (s *Server) handleOpsCancelBundle(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-	if e := platformOnly(a); e != nil {
+	if e := adminPlatformOnly(a); e != nil {
 		return e
 	}
 	if !validID(p["id"]) {
@@ -445,7 +447,7 @@ func (s *Server) handleOpsCancelBundle(w http.ResponseWriter, r *http.Request, p
 
 // POST /admin/operations/notice-packs/{id}/cancel — a queued pack only.
 func (s *Server) handleOpsCancelNoticePack(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-	if e := platformOnly(a); e != nil {
+	if e := adminPlatformOnly(a); e != nil {
 		return e
 	}
 	st, e := s.noticeStore()
@@ -480,7 +482,7 @@ func (s *Server) handleOpsCancelNoticePack(w http.ResponseWriter, r *http.Reques
 
 // POST /admin/operations/intake {paused, reason}
 func (s *Server) handleOpsIntake(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	if e := platformOnly(a); e != nil {
+	if e := adminPlatformOnly(a); e != nil {
 		return e
 	}
 	var req struct {

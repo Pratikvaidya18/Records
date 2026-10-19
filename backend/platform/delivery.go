@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // RUN15 Secure delivery and receipts. An approved artefact version (bundle
@@ -121,6 +123,10 @@ func (s *Server) handleListDeliveryLinks(w http.ResponseWriter, r *http.Request,
 		return repoErr(err)
 	}
 	q := r.URL.Query()
+	off, lim, pe := reviewPage(r)
+	if pe != nil {
+		return pe
+	}
 	names := s.memberNames(a.Org.ID)
 	out := []map[string]any{}
 	for _, l := range list {
@@ -142,7 +148,8 @@ func (s *Server) handleListDeliveryLinks(w http.ResponseWriter, r *http.Request,
 		}
 		out = append(out, v)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"links": out, "note": deliveryNote})
+	out, page := reviewSlice(out, off, lim)
+	writeJSON(w, http.StatusOK, map[string]any{"links": out, "note": deliveryNote, "page": page})
 	return nil
 }
 
@@ -203,6 +210,20 @@ func (s *Server) handleCreateDeliveryLink(w http.ResponseWriter, r *http.Request
 	if !ok {
 		return errf(http.StatusConflict, "approval_required", "only an approved version can be delivered; request approval in Review and approval first")
 	}
+	// Sharing a file is charged like downloading it (once per bundle or
+	// return generation; never for notices packs).
+	switch sub.Type {
+	case "bundle":
+		if e := s.chargeDownload(a, sub.ID); e != nil {
+			return e
+		}
+	case "return_generation":
+		if g, e := s.scopedGeneration(a, sub.ID); e == nil {
+			if e := s.chargeDownload(a, g.GenerationID); e != nil {
+				return e
+			}
+		}
+	}
 	tok := randomToken(24)
 	now := s.now()
 	l := DeliveryLink{ID: newID("dlv_"), OrgID: a.Org.ID, SubjectType: sub.Type, SubjectID: sub.ID, VersionHash: sub.VersionHash, ApprovalID: ap.ID,
@@ -252,6 +273,10 @@ func (s *Server) handleListReceipts(w http.ResponseWriter, r *http.Request, _ pa
 		return repoErr(err)
 	}
 	q := r.URL.Query()
+	off, lim, pe := reviewPage(r)
+	if pe != nil {
+		return pe
+	}
 	links := map[string]DeliveryLink{}
 	if ls, err := s.repo.ListDeliveryLinks(a.Org.ID); err == nil {
 		for _, l := range ls {
@@ -280,7 +305,8 @@ func (s *Server) handleListReceipts(w http.ResponseWriter, r *http.Request, _ pa
 		}
 		out = append(out, x)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"receipts": out, "note": deliveryNote})
+	out, page := reviewSlice(out, off, lim)
+	writeJSON(w, http.StatusOK, map[string]any{"receipts": out, "note": deliveryNote, "page": page})
 	return nil
 }
 

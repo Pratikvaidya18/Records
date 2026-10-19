@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package returnsout
 
 // RET02 return workbench: annual and half-yearly returns prepared field by

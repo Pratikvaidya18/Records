@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // Header context switcher (phase 2 A): active company / client / employer →
 // location scope → period, saved on the server per user. Warns before
@@ -6,7 +7,6 @@ import {ref, reactive, computed, watch, nextTick, onMounted, onUnmounted} from '
 import Icon from './Icon.vue';
 import RLink from './RLink.vue';
 import {session} from '../api.js';
-import {can} from '../nav.js';
 import {wctx, loadContext, saveContext, entityNoun, scopeLocations, unsaved, hasUnsaved} from '../workContext.js';
 import {periodLabel} from '../constants.js';
 
@@ -111,8 +111,9 @@ async function apply() {
         <div><strong>Unsaved changes will be discarded.</strong> {{ Object.values(unsaved).map(u => u.label).join(', ') }}. Switching resets drafts, filters and selections for the new {{ noun }}.</div>
       </div>
       <p v-if="error" class="r-field-error" role="alert">{{ error }}</p>
+      <p class="r-xs r-m0"><RLink to="/records/workspace/groups" @click="close">Switch group</RLink><template v-if="consultant"> · <RLink to="/records/workspace/clients" @click="close">Client portfolio</RLink></template></p>
       <div class="r-ctx-actions">
-        <button type="button" class="r-btn r-primary r-sm" :disabled="busy || !changed || !can('context.set') && false" data-test="ctx-apply" @click="apply">{{ busy ? 'Switching…' : confirmDiscard ? 'Discard and switch' : 'Switch' }}</button>
+        <button type="button" class="r-btn r-primary r-sm" :disabled="busy || !changed" :title="changed ? '' : 'Choose a different ' + noun + ', scope or period first'" data-test="ctx-apply" @click="apply">{{ busy ? 'Switching…' : confirmDiscard ? 'Discard and switch' : 'Switch' }}</button>
         <button type="button" class="r-btn r-ghost r-sm" @click="close">{{ confirmDiscard ? 'Keep editing' : 'Cancel' }}</button>
       </div>
     </div>

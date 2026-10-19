@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Phase 2, workstream A: consultant client portfolio (CON01) and client
@@ -27,10 +29,10 @@ func (s *Server) registerPortfolioRoutes() {
 }
 
 var (
-	engagementServices = []string{"registers", "returns", "inspection_packs", "notices", "payroll_validation", "advisory"}
-	handoffSubjects    = []string{"source_data", "mapping_review", "validation_findings", "register_bundle", "returns", "client_approval", "other"}
-	preparerRoles      = []string{"consultant_admin", "consultant_preparer"}
-	reviewerRoles      = []string{"consultant_admin", "reviewer", "client_approver"}
+	engagementServices      = []string{"registers", "returns", "inspection_packs", "notices", "payroll_validation", "advisory"}
+	handoffSubjects         = []string{"source_data", "mapping_review", "validation_findings", "register_bundle", "returns", "client_approval", "other"}
+	engagementPreparerRoles = []string{"consultant_admin", "consultant_preparer"}
+	engagementReviewerRoles = []string{"consultant_admin", "reviewer", "client_approver"}
 )
 
 // engagementStatus: no_engagement | upcoming | active | expired, plus
@@ -47,7 +49,7 @@ func engagementStatus(e *Engagement, today string) string {
 	return "active"
 }
 
-type memberRef struct {
+type portfolioMemberRef struct {
 	ID        string `json:"id"`
 	Name      string `json:"name"`
 	Email     string `json:"email"`
@@ -55,36 +57,36 @@ type memberRef struct {
 	RoleLabel string `json:"role_label"`
 }
 
-func (s *Server) memberRefs(orgID, orgKind string) (map[string]memberRef, []memberRef, error) {
+func (s *Server) memberRefs(orgID, orgKind string) (map[string]portfolioMemberRef, []portfolioMemberRef, error) {
 	us, err := s.repo.ListUsers(orgID)
 	if err != nil {
 		return nil, nil, err
 	}
-	by := map[string]memberRef{}
-	list := []memberRef{}
+	by := map[string]portfolioMemberRef{}
+	list := []portfolioMemberRef{}
 	for _, u := range us {
 		v := viewMember(u, orgKind)
-		m := memberRef{ID: u.ID, Name: u.Name, Email: u.Email, Role: v.Role, RoleLabel: v.RoleLabel}
+		m := portfolioMemberRef{ID: u.ID, Name: u.Name, Email: u.Email, Role: v.Role, RoleLabel: v.RoleLabel}
 		by[u.ID] = m
 		list = append(list, m)
 	}
 	return by, list, nil
 }
 
-type engagementView struct {
+type portfolioEngagementView struct {
 	Engagement
-	Status       string     `json:"status"`
-	Preparer     *memberRef `json:"preparer"`
-	Reviewer     *memberRef `json:"reviewer"`
-	Unassigned   []string   `json:"unassigned"`
-	ScopeWarning string     `json:"scope_warning,omitempty"`
+	Status       string              `json:"status"`
+	Preparer     *portfolioMemberRef `json:"preparer"`
+	Reviewer     *portfolioMemberRef `json:"reviewer"`
+	Unassigned   []string            `json:"unassigned"`
+	ScopeWarning string              `json:"scope_warning,omitempty"`
 }
 
-func viewEngagement(e *Engagement, members map[string]memberRef, today string) *engagementView {
+func viewEngagement(e *Engagement, members map[string]portfolioMemberRef, today string) *portfolioEngagementView {
 	if e == nil {
 		return nil
 	}
-	v := &engagementView{Engagement: *e, Status: engagementStatus(e, today), Unassigned: []string{}}
+	v := &portfolioEngagementView{Engagement: *e, Status: engagementStatus(e, today), Unassigned: []string{}}
 	if m, ok := members[e.PreparerID]; ok {
 		v.Preparer = &m
 	} else {
@@ -104,13 +106,13 @@ func viewEngagement(e *Engagement, members map[string]memberRef, today string) *
 	return v
 }
 
-type clientRow struct {
-	Entity       Entity          `json:"client"`
-	Stats        entityStats     `json:"stats"`
-	Engagement   *engagementView `json:"engagement"`
-	Status       string          `json:"status"`
-	OpenHandoffs int             `json:"open_handoffs"`
-	Active       bool            `json:"active"`
+type portfolioClientRow struct {
+	Entity       Entity                   `json:"client"`
+	Stats        entityStatsView          `json:"stats"`
+	Engagement   *portfolioEngagementView `json:"engagement"`
+	Status       string                   `json:"status"`
+	OpenHandoffs int                      `json:"open_handoffs"`
+	Active       bool                     `json:"active"`
 }
 
 func (s *Server) requireConsultant(a *authCtx) *apiError {
@@ -137,14 +139,14 @@ func (s *Server) handleListClients(w http.ResponseWriter, r *http.Request, _ par
 		return repoErr(err)
 	}
 	today := s.now().Format("2006-01-02")
-	rows := []clientRow{}
+	rows := []portfolioClientRow{}
 	visible := map[string]bool{}
 	for _, e := range f.all {
 		if e.Kind != "client" || !s.entityAllowed(a, e, f.all, f.locs) {
 			continue
 		}
 		visible[e.ID] = true
-		row := clientRow{Entity: e, Stats: s.statsFor(a, e, f), Active: a.Ctx.EntityID == e.ID}
+		row := portfolioClientRow{Entity: e, Stats: s.statsFor(a, e, f), Active: a.Ctx.EntityID == e.ID}
 		if eng, err := s.repo.Engagement(a.Org.ID, e.ID); err == nil {
 			row.Engagement = viewEngagement(&eng, members, today)
 			row.Status = row.Engagement.Status
@@ -181,7 +183,8 @@ func (s *Server) handleListClients(w http.ResponseWriter, r *http.Request, _ par
 			tot["active_engagements"]++
 		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": rows, "inbox": inbox, "totals": tot, "active_client_id": a.Ctx.EntityID,
+	rows, next := entityPage(rows, r, func(c portfolioClientRow) string { return c.Entity.ID }, 200, 1000)
+	writeJSON(w, http.StatusOK, map[string]any{"items": rows, "next": next, "inbox": inbox, "totals": tot, "active_client_id": a.Ctx.EntityID,
 		"returns_available": f.retOK, "services": engagementServices,
 		"note": "Totals cover only the clients listed here. A preparer sees the clients their engagement names."})
 	return nil
@@ -199,7 +202,7 @@ type engagementInput struct {
 	Note       string          `json:"note"`
 }
 
-func (s *Server) normaliseEngagement(a *authCtx, in engagementInput, members map[string]memberRef) (Engagement, []string) {
+func (s *Server) normaliseEngagement(a *authCtx, in engagementInput, members map[string]portfolioMemberRef) (Engagement, []string) {
 	var errs []string
 	var e Engagement
 	var ok bool
@@ -261,13 +264,13 @@ func (s *Server) normaliseEngagement(a *authCtx, in engagementInput, members map
 	}
 	if in.PreparerID != "" {
 		m, ok := members[in.PreparerID]
-		if !ok || !contains(preparerRoles, m.Role) {
+		if !ok || !contains(engagementPreparerRoles, m.Role) {
 			errs = append(errs, "preparer must be a consultant administrator or consultant preparer of this organisation")
 		}
 	}
 	if in.ReviewerID != "" {
 		m, ok := members[in.ReviewerID]
-		if !ok || !contains(reviewerRoles, m.Role) {
+		if !ok || !contains(engagementReviewerRoles, m.Role) {
 			errs = append(errs, "reviewer must be a consultant administrator, independent reviewer or client approver of this organisation")
 		}
 	}
@@ -281,7 +284,7 @@ func (s *Server) normaliseEngagement(a *authCtx, in engagementInput, members map
 	return e, errs
 }
 
-func diffEngagement(a, b Engagement, members map[string]memberRef) []FieldChange {
+func diffEngagement(a, b Engagement, members map[string]portfolioMemberRef) []FieldChange {
 	name := func(id string) string {
 		if m, ok := members[id]; ok {
 			return m.Name
@@ -349,7 +352,7 @@ func (s *Server) handleCreateClient(w http.ResponseWriter, r *http.Request, _ pa
 			return errf(http.StatusConflict, "duplicate_entity", "a client named %q already exists", ent.Name)
 		}
 		if errors.Is(err, ErrDuplicateCode) {
-			return errDupCode
+			return entityErrDupCode
 		}
 		return repoErr(err)
 	}
@@ -361,11 +364,11 @@ func (s *Server) handleCreateClient(w http.ResponseWriter, r *http.Request, _ pa
 			return repoErr(err)
 		}
 	}
-	writeJSON(w, http.StatusCreated, map[string]any{"client": ent, "engagement": viewEngagement(engPtr(in.Engagement != nil, eng), members, now.Format("2006-01-02"))})
+	writeJSON(w, http.StatusCreated, map[string]any{"client": ent, "engagement": viewEngagement(engagementPtr(in.Engagement != nil, eng), members, now.Format("2006-01-02"))})
 	return nil
 }
 
-func engPtr(ok bool, e Engagement) *Engagement {
+func engagementPtr(ok bool, e Engagement) *Engagement {
 	if !ok {
 		return nil
 	}
@@ -373,9 +376,9 @@ func engPtr(ok bool, e Engagement) *Engagement {
 }
 
 // clientFromPath resolves a client entity the caller may see (404 otherwise).
-func (s *Server) clientFromPath(a *authCtx, id string) (Entity, orgFacts, *apiError) {
+func (s *Server) clientFromPath(a *authCtx, id string) (Entity, entityOrgFacts, *apiError) {
 	if e := s.requireConsultant(a); e != nil {
-		return Entity{}, orgFacts{}, e
+		return Entity{}, entityOrgFacts{}, e
 	}
 	e, f, ae := s.entityFromPath(a, id)
 	if ae != nil {
@@ -397,7 +400,7 @@ func (s *Server) handleGetClient(w http.ResponseWriter, r *http.Request, p param
 		return repoErr(err)
 	}
 	today := s.now().Format("2006-01-02")
-	var eng *engagementView
+	var eng *portfolioEngagementView
 	if x, err := s.repo.Engagement(a.Org.ID, ent.ID); err == nil {
 		eng = viewEngagement(&x, members, today)
 	}
@@ -427,7 +430,7 @@ func (s *Server) handleGetClient(w http.ResponseWriter, r *http.Request, p param
 	// Members a handoff can go to: anyone but the caller. Whether they can
 	// already open this client is shown so the sender knows.
 	type target struct {
-		memberRef
+		portfolioMemberRef
 		HasAccess bool `json:"has_access"`
 	}
 	targets := []target{}
@@ -435,10 +438,12 @@ func (s *Server) handleGetClient(w http.ResponseWriter, r *http.Request, p param
 		if m.ID == a.User.ID {
 			continue
 		}
-		targets = append(targets, target{memberRef: m, HasAccess: s.memberCanSee(a, m, ent, eng)})
+		targets = append(targets, target{portfolioMemberRef: m, HasAccess: s.memberCanSee(a, m, ent, eng)})
 	}
 	hist, _ := s.repo.EntityHistory(a.Org.ID, ent.ID)
 	orgReverse(hist)
+	hist, _ = entityPage(hist, r, entityChangeID, 50, 50)
+	mine, handoffsNext := entityPage(mine, r, func(h Handoff) string { return h.ID }, 50, 50)
 	writeJSON(w, http.StatusOK, map[string]any{"client": ent, "stats": s.statsFor(a, ent, f), "engagement": eng,
 		"status": func() string {
 			if eng == nil {
@@ -446,7 +451,7 @@ func (s *Server) handleGetClient(w http.ResponseWriter, r *http.Request, p param
 			}
 			return eng.Status
 		}(),
-		"handoffs": mine, "members": list, "handoff_targets": targets, "locations": locs, "history": hist,
+		"handoffs": mine, "handoffs_next": handoffsNext, "members": list, "handoff_targets": targets, "locations": locs, "history": hist,
 		"services": engagementServices, "subjects": handoffSubjects, "active": a.Ctx.EntityID == ent.ID,
 		"can_manage": a.can("client.manage"), "can_handoff": a.can("client.handoff")})
 	return nil
@@ -454,7 +459,7 @@ func (s *Server) handleGetClient(w http.ResponseWriter, r *http.Request, p param
 
 // memberCanSee: whether member m can open client ent today (the same rule
 // entityAllowed applies to a consultant preparer).
-func (s *Server) memberCanSee(a *authCtx, m memberRef, ent Entity, eng *engagementView) bool {
+func (s *Server) memberCanSee(a *authCtx, m portfolioMemberRef, ent Entity, eng *portfolioEngagementView) bool {
 	if m.Role != "consultant_preparer" {
 		_, known := roleTable[m.Role]
 		return known
@@ -557,12 +562,12 @@ func (s *Server) handleCreateHandoff(w http.ResponseWriter, r *http.Request, p p
 		}
 		next := *engp
 		if in.AssignAs == "preparer" {
-			if !contains(preparerRoles, to.Role) {
+			if !contains(engagementPreparerRoles, to.Role) {
 				return validationErr([]string{"a preparer must be a consultant administrator or consultant preparer"})
 			}
 			next.PreparerID = to.ID
 		} else {
-			if !contains(reviewerRoles, to.Role) {
+			if !contains(engagementReviewerRoles, to.Role) {
 				return validationErr([]string{"a reviewer must be a consultant administrator, independent reviewer or client approver"})
 			}
 			next.ReviewerID = to.ID
@@ -656,7 +661,7 @@ func (s *Server) handleListHandoffs(w http.ResponseWriter, r *http.Request, _ pa
 		}
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].CreatedAt.After(out[j].CreatedAt) })
-	writeJSON(w, http.StatusOK, map[string]any{"items": out})
+	out, next := entityPage(out, r, func(x row) string { return x.ID }, 100, 500)
+	writeJSON(w, http.StatusOK, map[string]any{"items": out, "next": next})
 	return nil
 }
-

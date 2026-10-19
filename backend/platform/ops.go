@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Karma ops control centre and queues (owner sitemap OPS-CC-01, OPS-ONB-01,
@@ -412,7 +414,11 @@ func (s *Server) handleOpsQueue(w http.ResponseWriter, r *http.Request, p params
 	sevRank := map[string]int{"high": 0, "medium": 1, "low": 2}
 	sort.SliceStable(items, func(i, j int) bool { return sevRank[items[i].Severity] < sevRank[items[j].Severity] })
 	staff, _ := s.svcKarmaStaff(home)
-	writeJSON(w, http.StatusOK, map[string]any{"queue": q, "items": items, "no_access": noAccess, "staff": staff, "empty": q.Empty,
+	from, to, next, pe := svcPage(r, len(items))
+	if pe != nil {
+		return pe
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"queue": q, "items": items[from:to], "next_cursor": next, "total": len(items), "no_access": noAccess, "staff": staff, "empty": q.Empty,
 		"can_act": a.can("service.manage") || a.can("service.work")})
 	return nil
 }
@@ -692,7 +698,11 @@ func (s *Server) handleOpsQAList(w http.ResponseWriter, r *http.Request, _ param
 			}
 		}
 	})
-	writeJSON(w, http.StatusOK, map[string]any{"items": runs})
+	from, to, next, pe := svcPage(r, len(runs))
+	if pe != nil {
+		return pe
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"items": runs[from:to], "next_cursor": next})
 	return nil
 }
 

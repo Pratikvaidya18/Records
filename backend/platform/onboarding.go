@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Phase 2 workstream A — owner sitemap onboarding screens:
@@ -73,7 +75,7 @@ var (
 	onboardingLocScenarioTags  = []string{"pe", "contractor", "bocw"}
 	onboardingHeadcountBands   = []string{"1-9", "10-19", "20-49", "50-99", "100-299", "300-999", "1000+"}
 	onboardingActCodeRe        = regexp.MustCompile(`^[a-z][a-z0-9_]{1,23}$`)
-	onboardingMonthRe      = regexp.MustCompile(`^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(,(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))*$`)
+	onboardingMonthRe          = regexp.MustCompile(`^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(,(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))*$`)
 )
 
 // onboardingPINStates: the first two digits of a PIN code and the states that postal
@@ -100,8 +102,8 @@ var onboardingPINStates = func() map[string][]string {
 	return m
 }()
 
-// statesForPIN returns the candidate states for a 6-digit PIN.
-func statesForPIN(pin string) []string {
+// locationStatesForPIN returns the candidate states for a 6-digit PIN.
+func locationStatesForPIN(pin string) []string {
 	if !pinRe.MatchString(pin) {
 		return nil
 	}
@@ -220,7 +222,7 @@ func onboardingYN(errs *[]string, v *string, what string) {
 
 // normaliseDoc validates a document body for kind; locCodes are the codes
 // and ids of the entity's locations, members the org's member ids.
-func (s *Server) normaliseDoc(kind string, raw json.RawMessage, ent Entity, locIDs map[string]bool, locCodes map[string]bool, members map[string]memberRef) (any, []string) {
+func (s *Server) normaliseDoc(kind string, raw json.RawMessage, ent Entity, locIDs map[string]bool, locCodes map[string]bool, members map[string]portfolioMemberRef) (any, []string) {
 	var errs []string
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
@@ -471,7 +473,7 @@ func onboardingFlatten(prefix string, v any, out map[string]string) {
 	}
 }
 
-func diffDocs(kind string, a, b json.RawMessage) []FieldChange {
+func onboardingDiffDocs(kind string, a, b json.RawMessage) []FieldChange {
 	var x, y any
 	_ = json.Unmarshal(a, &x)
 	_ = json.Unmarshal(b, &y)
@@ -498,7 +500,7 @@ func diffDocs(kind string, a, b json.RawMessage) []FieldChange {
 }
 
 // entityLocs: the entity's locations the caller may see, with profiles.
-func (s *Server) entityLocs(a *authCtx, e Entity, f orgFacts) ([]workforce.Location, map[string]LocationProfile, error) {
+func (s *Server) entityLocs(a *authCtx, e Entity, f entityOrgFacts) ([]workforce.Location, map[string]LocationProfile, error) {
 	profs, err := s.repo.LocationProfiles(a.Org.ID)
 	if err != nil {
 		return nil, nil, err
@@ -514,7 +516,7 @@ func (s *Server) entityLocs(a *authCtx, e Entity, f orgFacts) ([]workforce.Locat
 }
 
 // derivedProfile: what the latest data says about the entity (CL-PROF-02).
-func (s *Server) derivedProfile(a *authCtx, e Entity, f orgFacts) map[string]any {
+func (s *Server) derivedProfile(a *authCtx, e Entity, f entityOrgFacts) map[string]any {
 	in := a.visibleLocs(entityLocations(e, f.all, f.locs))
 	states := map[string]bool{}
 	for _, l := range f.locs {
@@ -581,9 +583,9 @@ func (s *Server) derivedProfile(a *authCtx, e Entity, f orgFacts) map[string]any
 	return out
 }
 
-// profileGaps lists what an incomplete profile is missing ("Incomplete
+// onboardingProfileGaps lists what an incomplete profile is missing ("Incomplete
 // profile" warnings for scope generation).
-func profileGaps(d *complianceProfile) []string {
+func onboardingProfileGaps(d *complianceProfile) []string {
 	if d == nil {
 		return []string{"Compliance profile not saved"}
 	}
@@ -645,7 +647,7 @@ func (s *Server) docGet(kind string) handlerFunc {
 				}
 			}
 			out["industry_tags"], out["scenario_flags"], out["ag_choices"] = onboardingIndustryTags, onboardingScenarioFlags, onboardingAGChoices
-			out["derived"], out["gaps"] = s.derivedProfile(a, e, f), profileGaps(cp)
+			out["derived"], out["gaps"] = s.derivedProfile(a, e, f), onboardingProfileGaps(cp)
 		case "policies":
 			out["weekly_off_patterns"], out["encashment_modes"] = onboardingWeeklyOffs, onboardingEncashModes
 			out["columns"] = []string{"company_code", "establishment_code", "wage_payment_due_day", "weekly_off_pattern", "holiday_calendar_id", "ot_rate_multiplier",
@@ -703,7 +705,7 @@ func (s *Server) docPut(kind string) handlerFunc {
 		now := s.now()
 		d := EntityDoc{OrgID: a.Org.ID, EntityID: e.ID, Kind: kind, Data: data, Version: old.Version + 1, UpdatedAt: now, UpdatedBy: a.User.Name}
 		ch := EntityChange{ID: newID("ech_"), OrgID: a.Org.ID, EntityID: e.ID, Version: e.Version, Action: kind + "_updated",
-			Changes: diffDocs(kind, old.Data, data), Note: note, ActorID: a.User.ID, ActorName: a.User.Name, At: now}
+			Changes: onboardingDiffDocs(kind, old.Data, data), Note: note, ActorID: a.User.ID, ActorName: a.User.Name, At: now}
 		if err := s.repo.PutEntityDoc(d, ch, in.Version); err != nil {
 			if errors.Is(err, ErrVersionConflict) {
 				return &apiError{Status: http.StatusConflict, Code: "version_conflict", Msg: "someone else saved this meanwhile; reload and apply your change again",
@@ -764,16 +766,17 @@ func (s *Server) handlePolicyMaster(w http.ResponseWriter, r *http.Request, _ pa
 
 // ---------- locations (CL-LOC) ----------
 
-type locationRow struct {
+type locationProfileRow struct {
 	workforce.Location
-	Profile    LocationProfile `json:"profile"`
-	PINStates  []string        `json:"pin_states"`
-	Suggestion Jurisdiction    `json:"jurisdiction_suggestion"`
+	Profile              LocationProfile `json:"profile"`
+	PINStates            []string        `json:"pin_states"`
+	Suggestion           Jurisdiction    `json:"jurisdiction_suggestion"`
+	MissingRegistrations []string        `json:"missing_registrations"`
 }
 
-// suggestJurisdiction: no labour-office directory is loaded, so the
+// locationSuggestJurisdiction: no labour-office directory is loaded, so the
 // suggestion names the district's labour office generically and says so.
-func suggestJurisdiction(l workforce.Location, p LocationProfile) Jurisdiction {
+func locationSuggestJurisdiction(l workforce.Location, p LocationProfile) Jurisdiction {
 	j := Jurisdiction{State: l.State, District: p.District}
 	switch {
 	case p.District != "" && l.State != "":
@@ -791,19 +794,35 @@ func suggestJurisdiction(l workforce.Location, p LocationProfile) Jurisdiction {
 	return j
 }
 
-func (s *Server) locRow(l workforce.Location, p LocationProfile) locationRow {
+func (s *Server) locRow(l workforce.Location, p LocationProfile) locationProfileRow {
 	if p.ScenarioTags == nil {
 		p.ScenarioTags = []string{}
 	}
 	if p.Jurisdiction.Status == "" {
 		p.Jurisdiction.Status = "unmapped"
 	}
+	if p.IndustryTags == nil {
+		p.IndustryTags = []string{}
+	}
+	if p.Contractors == nil {
+		p.Contractors = []LocationContractor{}
+	}
+	if p.RegValidTo == nil {
+		p.RegValidTo = map[string]string{}
+	}
+	if p.CountryCode == "" {
+		p.CountryCode = "IN"
+	}
 	p.LocationID, p.OrgID = l.ID, l.OrgID
-	ps := statesForPIN(l.PIN)
+	ps := locationStatesForPIN(l.PIN)
 	if ps == nil {
 		ps = []string{}
 	}
-	return locationRow{Location: l, Profile: p, PINStates: ps, Suggestion: suggestJurisdiction(l, p)}
+	miss := locationMissingRegistrations(l)
+	if miss == nil {
+		miss = []string{}
+	}
+	return locationProfileRow{Location: l, Profile: p, PINStates: ps, Suggestion: locationSuggestJurisdiction(l, p), MissingRegistrations: miss}
 }
 
 func (s *Server) handleEntityLocations(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
@@ -815,18 +834,35 @@ func (s *Server) handleEntityLocations(w http.ResponseWriter, r *http.Request, p
 	if err != nil {
 		return repoErr(err)
 	}
-	rows := []locationRow{}
+	rows := []locationProfileRow{}
 	for _, l := range locs {
 		rows = append(rows, s.locRow(l, profs[l.ID]))
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"entity": e, "items": rows, "activity_types": onboardingActivityTypes, "establishment_categories": onboardingEstCategories,
+	rows, next := entityPage(rows, r, func(x locationProfileRow) string { return x.ID }, 500, 2000)
+	writeJSON(w, http.StatusOK, map[string]any{"entity": e, "items": rows, "next": next, "activity_types": onboardingActivityTypes, "establishment_categories": onboardingEstCategories,
 		"scenario_tags": onboardingLocScenarioTags, "headcount_bands": onboardingHeadcountBands})
 	return nil
 }
 
 func (s *Server) locationFromPath(a *authCtx, id string) (workforce.Location, LocationProfile, *apiError) {
 	l, err := s.repo.Location(a.Org.ID, id)
-	if err != nil || !a.inScope(l.ID) {
+	if err != nil {
+		return l, LocationProfile{}, errNotFoundAPI
+	}
+	// Company screens follow the company, not the header context: the
+	// caller needs access to the location's entity (and, for a
+	// location-scoped role, to the location itself).
+	all, locs, err := s.orgEntities(a.Org.ID)
+	if err != nil {
+		return l, LocationProfile{}, repoErr(err)
+	}
+	allowed := false
+	for _, e := range all {
+		if (e.ID == l.EntityID || (l.EntityID == "" && e.IsDefault)) && s.entityAllowed(a, e, all, locs) {
+			allowed = true
+		}
+	}
+	if !allowed || (a.Role.Scoped && !contains(a.roleLocs, l.ID)) {
 		return l, LocationProfile{}, errNotFoundAPI
 	}
 	profs, err := s.repo.LocationProfiles(a.Org.ID)
@@ -845,100 +881,18 @@ func (s *Server) handleGetLocationProfile(w http.ResponseWriter, r *http.Request
 	if e, err := s.repo.Entity(a.Org.ID, l.EntityID); err == nil {
 		ent = e.Name
 	}
+	ests, _ := s.repo.ListEstablishments(a.Org.ID)
+	mine := []Establishment{}
+	for _, x := range ests {
+		if x.EntityID == l.EntityID {
+			mine = append(mine, x)
+		}
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"location": s.locRow(l, pr), "entity_name": ent, "activity_types": onboardingActivityTypes,
-		"establishment_categories": onboardingEstCategories, "scenario_tags": onboardingLocScenarioTags, "headcount_bands": onboardingHeadcountBands, "states": indianStates})
+		"establishment_categories": onboardingEstCategories, "establishment_types": establishmentTypes, "registration_keys": registrationKeys,
+		"type_registrations": locationTypeRegistrations, "industry_tags": onboardingIndustryTags, "establishments": mine,
+		"scenario_tags": onboardingLocScenarioTags, "headcount_bands": onboardingHeadcountBands, "states": indianStates})
 	return nil
-}
-
-type locProfileInput struct {
-	Name          string   `json:"name"`
-	Address       string   `json:"address"`
-	PIN           string   `json:"pin"`
-	State         string   `json:"state"`
-	City          string   `json:"city"`
-	District      string   `json:"district"`
-	ActivityType  string   `json:"activity_type"`
-	Establishment string   `json:"establishment"`
-	ScenarioTags  []string `json:"scenario_tags"`
-	HeadcountBand string   `json:"headcount_band"`
-	StartDate     string   `json:"start_date"`
-	Notes         string   `json:"notes"`
-	Code          string   `json:"code"` // only when the location has no code yet
-}
-
-var onboardingEstForCategory = map[string][]string{"se": {"shop", "commercial"}, "factory": {"factory"}, "construction": {"bocw_site"}, "other": {"commercial"}}
-
-func applyLocProfile(l *workforce.Location, p *LocationProfile, in locProfileInput, creating bool) []string {
-	var errs []string
-	l.Name, l.Address, l.City, l.PIN = in.Name, in.Address, in.City, strings.TrimSpace(in.PIN)
-	if in.State == "" && l.PIN != "" {
-		if c := statesForPIN(l.PIN); len(c) == 1 {
-			in.State = c[0]
-		}
-	}
-	l.State = in.State
-	if l.PIN != "" && !pinRe.MatchString(l.PIN) {
-		errs = append(errs, "Invalid pincode.")
-	}
-	if p.Code == "" || creating {
-		c := strings.ToUpper(strings.TrimSpace(in.Code))
-		if !entityCodeRe.MatchString(c) {
-			errs = append(errs, "location code is required (2 to 20 letters, digits, - or _)")
-		}
-		p.Code = c
-	}
-	var ok bool
-	if p.District, ok = cleanText(in.District, 80); !ok {
-		errs = append(errs, "district must be plain text")
-	}
-	if !contains(onboardingActivityTypes, in.ActivityType) {
-		errs = append(errs, "activity type must be one of "+strings.Join(onboardingActivityTypes, ", "))
-	}
-	if !contains(onboardingEstCategories, in.Establishment) {
-		errs = append(errs, "establishment type must be one of "+strings.Join(onboardingEstCategories, ", "))
-	}
-	p.ActivityType, p.Establishment = in.ActivityType, in.Establishment
-	p.ScenarioTags = []string{}
-	for _, t := range in.ScenarioTags {
-		t = strings.ToLower(strings.TrimSpace(t))
-		if t == "" {
-			continue
-		}
-		if !contains(onboardingLocScenarioTags, t) {
-			errs = append(errs, "scenario tag must be pe, contractor or bocw")
-		} else if !contains(p.ScenarioTags, t) {
-			p.ScenarioTags = append(p.ScenarioTags, t)
-		}
-	}
-	if in.HeadcountBand != "" && !contains(onboardingHeadcountBands, in.HeadcountBand) {
-		errs = append(errs, "headcount band must be one of "+strings.Join(onboardingHeadcountBands, ", "))
-	}
-	p.HeadcountBand = in.HeadcountBand
-	if in.StartDate != "" && !validDate(in.StartDate) {
-		errs = append(errs, "start date must be YYYY-MM-DD")
-	}
-	p.StartDate = in.StartDate
-	if p.Notes, ok = cleanText(in.Notes, 600); !ok {
-		errs = append(errs, "notes must be plain text")
-	}
-	// establishment types used by applicability follow the category and tags
-	types := append([]string{}, onboardingEstForCategory[p.Establishment]...)
-	if contains(p.ScenarioTags, "contractor") || contains(p.ScenarioTags, "pe") {
-		types = append(types, "contractor_site")
-	}
-	if contains(p.ScenarioTags, "bocw") && !contains(types, "bocw_site") {
-		types = append(types, "bocw_site")
-	}
-	if creating || len(l.EstablishmentTypes) == 0 {
-		l.EstablishmentTypes = types
-	} else {
-		for _, t := range types {
-			if !contains(l.EstablishmentTypes, t) {
-				l.EstablishmentTypes = append(l.EstablishmentTypes, t)
-			}
-		}
-	}
-	return errs
 }
 
 func (s *Server) handlePutLocationProfile(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
@@ -946,11 +900,11 @@ func (s *Server) handlePutLocationProfile(w http.ResponseWriter, r *http.Request
 	if ae != nil {
 		return ae
 	}
-	var in locProfileInput
+	var in locationProfileInput
 	if e := decodeJSON(r, &in); e != nil {
 		return e
 	}
-	errs := applyLocProfile(&l, &pr, in, false)
+	errs := locationApplyProfile(&l, &pr, in, false)
 	nl, lerrs := normaliseLocation(l)
 	errs = append(errs, lerrs...)
 	if len(errs) > 0 {
@@ -992,7 +946,7 @@ func (s *Server) handleJurisdictions(w http.ResponseWriter, r *http.Request, _ p
 		en[e.ID] = e.Name
 	}
 	type row struct {
-		locationRow
+		locationProfileRow
 		EntityName string `json:"entity_name"`
 	}
 	rows := []row{}
@@ -1003,9 +957,10 @@ func (s *Server) handleJurisdictions(w http.ResponseWriter, r *http.Request, _ p
 		}
 		lr := s.locRow(l, profs[l.ID])
 		counts[lr.Profile.Jurisdiction.Status]++
-		rows = append(rows, row{locationRow: lr, EntityName: en[l.EntityID]})
+		rows = append(rows, row{locationProfileRow: lr, EntityName: en[l.EntityID]})
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": rows, "counts": counts, "states": indianStates,
+	rows, next := entityPage(rows, r, func(x row) string { return x.ID }, 500, 2000)
+	writeJSON(w, http.StatusOK, map[string]any{"items": rows, "next": next, "counts": counts, "states": indianStates,
 		"note": "The labour-office directory is not loaded in this build: suggestions come from the district and state you enter. Accept, override with the office on your registration certificate, or defer."})
 	return nil
 }
@@ -1026,7 +981,7 @@ func (s *Server) handleJurisdictionDecision(w http.ResponseWriter, r *http.Reque
 	if e := decodeJSON(r, &in); e != nil {
 		return e
 	}
-	sug := suggestJurisdiction(l, pr)
+	sug := locationSuggestJurisdiction(l, pr)
 	now := s.now()
 	j := sug
 	j.DecidedBy, j.DecidedAt = a.User.Name, &now
@@ -1180,7 +1135,7 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 		if get(rw, "Location Code") == "" && get(rw, "Location Name") == "" {
 			continue
 		}
-		in := locProfileInput{Code: get(rw, "Location Code"), Name: get(rw, "Location Name"), Address: get(rw, "Address"), PIN: get(rw, "Pincode"),
+		in := locationProfileInput{Code: get(rw, "Location Code"), Name: get(rw, "Location Name"), Address: get(rw, "Address"), PIN: get(rw, "Pincode"),
 			State: get(rw, "State"), City: get(rw, "City"), District: get(rw, "District"), ActivityType: strings.ToLower(get(rw, "Activity Type")),
 			Establishment: strings.ToLower(get(rw, "Establishment Type")), StartDate: get(rw, "Start Date"), HeadcountBand: get(rw, "Headcount band")}
 		if t := get(rw, "Scenario tags"); t != "" {
@@ -1205,8 +1160,8 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 		}
 		var l workforce.Location
 		var pr LocationProfile
-		rowErrs := applyLocProfile(&l, &pr, in, true)
-		if in.State == "" && len(statesForPIN(in.PIN)) != 1 {
+		rowErrs := locationApplyProfile(&l, &pr, in, true)
+		if in.State == "" && len(locationStatesForPIN(in.PIN)) != 1 {
 			rowErrs = append(rowErrs, "state is needed: pincode "+in.PIN+" does not identify one state")
 		}
 		nl, lerrs := normaliseLocation(l)
@@ -1246,7 +1201,7 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 		Changes: []FieldChange{{Field: "locations", To: itoa(len(locs)) + " added by bulk upload"}}, ActorID: a.User.ID, ActorName: a.User.Name, At: now}
 	cur, _ := s.repo.Entity(a.Org.ID, ent.ID)
 	_ = s.repo.PutEntity(cur, ch, cur.Version) // history only; the entity is unchanged
-	out := []locationRow{}
+	out := []locationProfileRow{}
 	for i := range locs {
 		out = append(out, s.locRow(locs[i], ps[i]))
 	}
@@ -1256,7 +1211,7 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 
 // ---------- location resolver (CL-LOC-05) ----------
 
-type aliasSuggestion struct {
+type locationAliasSuggestion struct {
 	LocationID string `json:"location_id"`
 	Name       string `json:"name"`
 	Code       string `json:"code"`
@@ -1264,9 +1219,9 @@ type aliasSuggestion struct {
 	Why        string `json:"why"`
 }
 
-func suggestLocations(raw string, locs []workforce.Location, profs map[string]LocationProfile) []aliasSuggestion {
+func locationSuggest(raw string, locs []workforce.Location, profs map[string]LocationProfile) []locationAliasSuggestion {
 	n := locationNormCode(raw)
-	var out []aliasSuggestion
+	var out []locationAliasSuggestion
 	for _, l := range locs {
 		code := profs[l.ID].Code
 		nc, nn := locationNormCode(code), locationNormCode(l.Name)
@@ -1285,7 +1240,7 @@ func suggestLocations(raw string, locs []workforce.Location, profs map[string]Lo
 			sc, why = 40, "mentions the city "+l.City
 		}
 		if sc > 0 {
-			out = append(out, aliasSuggestion{LocationID: l.ID, Name: l.Name, Code: code, Score: sc, Why: why})
+			out = append(out, locationAliasSuggestion{LocationID: l.ID, Name: l.Name, Code: code, Score: sc, Why: why})
 		}
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Score > out[j].Score })
@@ -1293,7 +1248,7 @@ func suggestLocations(raw string, locs []workforce.Location, profs map[string]Lo
 		out = out[:3]
 	}
 	if out == nil {
-		out = []aliasSuggestion{}
+		out = []locationAliasSuggestion{}
 	}
 	return out
 }
@@ -1330,12 +1285,12 @@ func (s *Server) handleResolver(w http.ResponseWriter, r *http.Request, _ params
 	}
 	type pending struct {
 		UnresolvedCode
-		Suggestions []aliasSuggestion `json:"suggestions"`
+		Suggestions []locationAliasSuggestion `json:"suggestions"`
 	}
 	open := []pending{}
 	for _, u := range un {
 		if !mapped[u.Norm] {
-			open = append(open, pending{UnresolvedCode: u, Suggestions: suggestLocations(u.RawCode, locs, profs)})
+			open = append(open, pending{UnresolvedCode: u, Suggestions: locationSuggest(u.RawCode, locs, profs)})
 		}
 	}
 	// ?test=a,b,c checks raw values without an upload
@@ -1349,7 +1304,7 @@ func (s *Server) handleResolver(w http.ResponseWriter, r *http.Request, _ params
 			if raw == "" {
 				continue
 			}
-			tested = append(tested, map[string]any{"raw_code": raw, "resolved": mapped[locationNormCode(raw)], "suggestions": suggestLocations(raw, locs, profs)})
+			tested = append(tested, map[string]any{"raw_code": raw, "resolved": mapped[locationNormCode(raw)], "suggestions": locationSuggest(raw, locs, profs)})
 		}
 	}
 	vis := []LocationAlias{}
@@ -1367,6 +1322,7 @@ func (s *Server) handleResolver(w http.ResponseWriter, r *http.Request, _ params
 	for _, l := range locs {
 		lr = append(lr, locRef{ID: l.ID, Name: l.Name, Code: profs[l.ID].Code})
 	}
+	open, _ = entityPage(open, r, func(x pending) string { return x.Norm }, 200, 1000)
 	writeJSON(w, http.StatusOK, map[string]any{"unresolved": open, "aliases": vis, "locations": lr, "tested": tested,
 		"note": "Uploads resolve a location by its name, its code or a saved alias. Values an upload could not match are listed here."})
 	return nil
@@ -1468,7 +1424,7 @@ func (s *Server) asTenantMember(u User, orgID string) (User, error) {
 	return u, nil
 }
 
-type tenantView struct {
+type onboardingTenantView struct {
 	OrgID       string     `json:"org_id"`
 	Name        string     `json:"name"`
 	Kind        string     `json:"kind"`
@@ -1490,10 +1446,10 @@ func (s *Server) handleListTenants(w http.ResponseWriter, r *http.Request, _ par
 	if err != nil {
 		return repoErr(err)
 	}
-	view := func(orgID, role string, last *time.Time, isHome bool) (tenantView, bool) {
+	view := func(orgID, role string, last *time.Time, isHome bool) (onboardingTenantView, bool) {
 		o, err := s.repo.Org(orgID)
 		if err != nil {
-			return tenantView{}, false
+			return onboardingTenantView{}, false
 		}
 		d, _ := effectiveRole(User{Role: role}, o.Kind)
 		ts, _ := s.repo.TenantSettings(orgID)
@@ -1501,10 +1457,10 @@ func (s *Server) handleListTenants(w http.ResponseWriter, r *http.Request, _ par
 			ts.BillingMode = "tenant"
 		}
 		ents, _ := s.repo.ListEntities(orgID)
-		return tenantView{OrgID: o.ID, Name: o.Name, Kind: orgKindOr(o.Kind), Role: d.ID, RoleLabel: d.Label, LastUsedAt: last,
+		return onboardingTenantView{OrgID: o.ID, Name: o.Name, Kind: orgKindOr(o.Kind), Role: d.ID, RoleLabel: d.Label, LastUsedAt: last,
 			Current: o.ID == a.Org.ID, Home: isHome, BillingMode: ts.BillingMode, Companies: len(ents)}, true
 	}
-	out := []tenantView{}
+	out := []onboardingTenantView{}
 	if v, ok := view(home.OrgID, home.Role, home.LastLoginAt, true); ok {
 		out = append(out, v)
 	}

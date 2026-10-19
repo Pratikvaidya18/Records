@@ -1,20 +1,22 @@
 import {test, expect, afterEach, vi} from 'vitest';
 import {mountAt, settle, btn, link, apiCalls} from '../src/v2/testing/harness.js';
 import {matchPath, redirectFor} from '../src/v2/router.js';
+import {statusOf} from '../src/v2/nav.js';
 import {demoReturns} from '../src/v2/testing/mockApi.js';
 import cfg from '../../docs/design/Records_UI_UX/MENU_CONFIG.json';
-import {OWNER_SCREENS, ownerItemsFor} from '../src/v2/nav.js';
 
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); document.body.innerHTML = ''; window.history.replaceState(null, '', '/'); });
 
 const SCREEN = Object.fromEntries(cfg.screens.map(s => [s.id, s]));
 const MENU = Object.fromEntries(cfg.menus.map(m => [m.id, m]));
-const sidebar = w => w.findAll('.r-nav-group').map(g => [g.find('.r-nav-section').text(), g.findAll('.r-nav-label').map(l => l.text())]);
-// MENU_CONFIG items first, then the owner-sitemap items nav.js adds to the group (filtered by the role's capabilities).
-const OWNER = Object.fromEntries(OWNER_SCREENS.map(s => [s.id, s]));
-const expected = (ws, drop = [], caps = null) => [...MENU.myspace.groups, ...MENU[ws].groups]
-  .map(g => [g.label, [...g.screenIds.filter(id => !drop.includes(id)).map(id => SCREEN[id].title),
-    ...ownerItemsFor(MENU[ws], g.id).filter(id => !caps || OWNER[id].caps.every(c => caps.includes(c))).map(id => OWNER[id].title)]]).filter(([, items]) => items.length);
+// The MENU_CONFIG part of the sidebar, in order. Phase-2 workstreams append owner-sitemap items
+// (admin-nav.js, review-nav.js, gov-nav.js); sidebarAll shows everything.
+const CORE_TITLES = new Set(cfg.screens.map(s => s.title));
+const CORE_GROUPS = new Set(cfg.menus.flatMap(m => m.groups.map(g => g.label)));
+const sidebarAll = w => w.findAll('.r-nav-group').map(g => [g.find('.r-nav-section').text(), g.findAll('.r-nav-label').map(l => l.text())]);
+const sidebar = w => sidebarAll(w).filter(([g]) => CORE_GROUPS.has(g)).map(([g, items]) => [g, items.filter(t => CORE_TITLES.has(t))]).filter(([, items]) => items.length);
+const expected = (ws, drop = []) => [...MENU.myspace.groups, ...MENU[ws].groups]
+  .map(g => [g.label, g.screenIds.filter(id => !drop.includes(id)).map(id => SCREEN[id].title)]).filter(([, items]) => items.length);
 const navHref = (w, id) => w.find(`.r-nav-item[data-nav="${id}"]`).attributes('href');
 const wide = () => vi.stubGlobal('matchMedia', q => ({matches: /1200px/.test(q), media: q, addEventListener() {}, removeEventListener() {}}));
 const READ = ['workspace.read', 'run.read', 'source.read', 'mapping.read', 'validation.read', 'output.read', 'repository.read', 'inspection.read', 'return.read', 'obligation.read', 'location.read', 'organization.read', 'approval.read', 'billing.read'];
@@ -24,10 +26,10 @@ test('sidebar: groups and labels exactly from MENU_CONFIG for the workspace (fal
   expect(sidebar(w)).toEqual(expected('company'));
   expect(sidebar(w)).toEqual([
     ['MySpace', ['MySpace Records']],
-    ['Work', ['Workspace overview', 'Work queue and history', 'My approvals', 'Compliance score', 'Anomaly and variance report', 'Recommendations', 'Trends and hotspots', 'Tasks', 'SLA and escalations']],
-    ['Prepare', ['Run details and scope', 'Upload or connect source', 'Input templates and synonyms', 'Returns overview', 'Scope builder', 'Scope matrix', 'Scope overrides', 'Scope change requests', 'Applicability config']],
-    ['Records', ['Documents and evidence repository', 'Inspection pack builder', 'Obligations, reminders and filing evidence', 'Evidence vault', 'Records workspace', 'Upload or replace evidence', 'Records binder', 'Register viewer', 'Binder export centre']],
-    ['Organization', ['Companies and group', 'Company profile and history', 'Establishments and locations', 'People and access', 'Score configuration', 'Anomaly categories']],
+    ['Work', ['Workspace overview', 'Work queue and history', 'My approvals']],
+    ['Prepare', ['Run details and scope', 'Upload or connect source', 'Input templates and synonyms', 'Returns overview']],
+    ['Records', ['Documents and evidence repository', 'Inspection pack builder', 'Obligations, reminders and filing evidence']],
+    ['Organization', ['Companies and group', 'Company profile and history', 'Establishments and locations', 'People and access']],
     ['Account', ['Billing, checkout and invoices', 'Help and product status']],
   ]);
   expect(navHref(w, 'RUN01')).toBe('/records/workspace/runs/new/context');
@@ -35,7 +37,7 @@ test('sidebar: groups and labels exactly from MENU_CONFIG for the workspace (fal
   expect(navHref(w, 'ORG02')).toBe('/records/workspace/organizations/org-1');
   expect(navHref(w, 'REP02')).toBe('/records/workspace/inspection-packs/new');
   expect(navHref(w, 'RET03')).toBe('/records/workspace/returns/reminders');
-  expect(w.find('.r-nav-item[data-nav=HOME04] .r-nav-tag').text()).toBe('Unavailable');
+  expect(w.find('.r-nav-item[data-nav=HOME04] .r-nav-tag').exists()).toBe(false); // live (phase 2 B)
   expect(w.find('.r-nav-item[data-nav=HOME02]').classes()).toContain('active');
   w.unmount();
   for (const kind of ['consultant', 'contractor']) {
@@ -47,15 +49,15 @@ test('sidebar: groups and labels exactly from MENU_CONFIG for the workspace (fal
 
 test('sidebar: workspace and capabilities from /me; items the role cannot use are hidden', async () => {
   let {w} = await mountAt('/records/workspace/repository', {me: {workspace: 'review', role: 'reviewer', role_label: 'Independent reviewer', capabilities: [...READ, 'approval.decide']}});
-  expect(sidebar(w)).toEqual(expected('review', [], [...READ, 'approval.decide']));
+  expect(sidebar(w)).toEqual(expected('review'));
   expect(w.find('.r-top-who').text()).toContain('Independent reviewer');
   w.unmount();
   ({w} = await mountAt('/records/workspace', {me: {workspace: 'audit', role: 'auditor', capabilities: READ}}));
-  expect(sidebar(w)).toEqual(expected('audit', [], READ));
+  expect(sidebar(w)).toEqual(expected('audit'));
   w.unmount();
   const userCaps = [...READ, 'source.write', 'validation.run', 'output.create', 'return.write'];
   ({w} = await mountAt('/records/workspace', {me: {workspace: 'company', role: 'company_user', capabilities: userCaps}}));
-  expect(sidebar(w)).toEqual(expected('company', ['ORG04'], userCaps));                      // access.manage needed
+  expect(sidebar(w)).toEqual(expected('company', ['ORG04']));                      // access.manage needed
   w.unmount();
   ({w} = await mountAt('/records/workspace/access', {me: {workspace: 'company', role: 'company_user', capabilities: userCaps}}));
   expect(w.find('[data-unavailable=ORG04]').text()).toContain('You do not have access to this screen.');
@@ -115,8 +117,8 @@ test('redirects: every earlier route lands on its MENU_CONFIG route, carrying th
 test('run stepper: the 12 steps of runStepper; moving between them keeps dataset, periods, locations and preset; generate opens Processing', async () => {
   const {w, mock} = await mountAt('/records/workspace/runs/new/context');
   expect(w.findAll('.r-run-steps button').map(b => b.text().replace(/Unavailable|Partly available/, '').replace(/^\d+/, ''))).toEqual(cfg.runStepper.map(s => s.label));
-  expect(w.find('[data-step=facts]').text()).toContain('Unavailable');
-  expect(w.find('[data-step=approval]').text()).toContain('Unavailable');
+  expect(w.find('[data-step=facts]').text()).not.toContain('Unavailable'); // live (phase 2 B)
+  expect(w.find('[data-step=approval]').text()).not.toContain('Unavailable');
   expect(link(w, 'Manage locations').attributes('href')).toBe('/records/workspace/locations');
   await w.find('input[type=checkbox][value="2026-08"]').setValue(true);
   await w.find('input[type=checkbox][value=loc-ggn]').setValue(false);
@@ -131,9 +133,9 @@ test('run stepper: the 12 steps of runStepper; moving between them keeps dataset
   await w.find('[data-step=source-review]').trigger('click'); await settle();
   expect(w.text()).toContain('ರವಿ ಕುಮಾರ್');
   await w.find('[data-step=mapping]').trigger('click'); await settle();
-  expect(link(w, 'Open classic mapping workspace').attributes('href')).toBe('/records/workspace/classic-mapping');
+  expect(w.find('[data-test=mapping-step]').exists()).toBe(true); // map your own file (phase 2 B)
   await w.find('[data-step=facts]').trigger('click'); await settle();
-  expect(w.find('[data-unavailable=RUN07]').text()).toContain('Not available in this build.');
+  expect(w.find('[data-test=facts-step]').exists()).toBe(true);
   await w.find('[data-step=validation]').trigger('click'); await settle();
   await w.find('form[aria-label="Validation settings"]').trigger('submit'); await settle();
   const v = JSON.parse(apiCalls(mock, 'POST', '/validations')[0].body);
@@ -155,7 +157,7 @@ test('run stepper: the 12 steps of runStepper; moving between them keeps dataset
   expect(w.find('[data-test=run-context]').text()).toContain(id);
   expect(w.find('[data-test=run-context]').text()).toContain('PF');
   await w.find('[data-step=approval]').trigger('click'); await settle();
-  expect(w.find('[data-unavailable=RUN12]').exists()).toBe(true);
+  expect(w.find('[data-test=approval-step]').exists()).toBe(true);
   await w.find('[data-step=delivery]').trigger('click'); await settle();
   expect(window.location.pathname).toBe(`/records/workspace/runs/${id}/delivery`);
   expect(w.text()).toContain('What the ZIP contains');
@@ -165,7 +167,9 @@ test('run stepper: the 12 steps of runStepper; moving between them keeps dataset
 });
 
 test('screens without a backend render Unavailable with title, goal and reason — never data', async () => {
-  for (const [path, id] of [['/records/workspace/clients', 'CON01'], ['/records/workspace/approvals', 'HOME04'], ['/records/workspace/returns/r-9', 'RET02'], ['/records/workspace/organizations', 'ORG01']]) {
+  // Screens still pending in this build (computed, so it stays honest as workstreams land).
+  const pending = Object.values(SCREEN).filter(s => statusOf(s.id) === 'unavailable' && s.scopePolicy !== 'public' && !s.proposedRoute.includes(':') && s.id !== 'GOV02').slice(0, 3).map(s => [s.proposedRoute, s.id]);
+  for (const [path, id] of pending) {
     const {w} = await mountAt(path, {orgKind: 'consultant'});
     const u = w.find(`[data-unavailable=${id}]`);
     expect(u.find('h1').text()).toBe(SCREEN[id].title);
@@ -360,7 +364,9 @@ test('people and access (ORG04): Unavailable until the members API exists; then 
 test('help and product status (PUB06) is public and states what is unavailable and why', async () => {
   const {w} = await mountAt('/records/help', {authed: false});
   expect(w.find('h1').text()).toBe('Help and product status');
-  expect(w.find('[data-screen=RUN12]').text()).toContain('Unavailable');
+  const pendingId = Object.values(SCREEN).find(s => statusOf(s.id) === 'unavailable')?.id;
+  if (pendingId) expect(w.find(`[data-screen=${pendingId}]`).text()).toContain('Unavailable');
+  expect(w.find('[data-screen=RET02]').text()).toContain('Available');
   expect(w.find('[data-screen=RUN08]').text()).toContain('Available');
   expect(w.find('[data-test=diag]').text()).toContain('/records/help');
   expect(w.findAll('.r-pub-nav a').map(a => a.text())).toEqual(['Records home', 'Coverage', 'Pricing', 'Help', 'Sign in', 'Start free']);

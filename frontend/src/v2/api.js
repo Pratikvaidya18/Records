@@ -13,7 +13,22 @@ export const session = reactive({
   csrf: '',
   subscription: null,
   access: null,       // {role, role_label, workspace, capabilities, location_ids} from /me when the server sends them
+  // phase 2 E: support access — the client org a support user acts in (admin_grants.go)
+  acting: readActing(),
+  actingInfo: null,
+  actingEnded: false,
 });
+
+// phase 2 E: support access. While session.acting is set every request
+// carries X-Records-Acting-Org; the server allows it only under an active grant.
+function readActing() {
+  try { const a = JSON.parse(globalThis.sessionStorage?.getItem('records.acting') || 'null'); return a && typeof a.org_id === 'string' ? a : null; } catch { return null; }
+}
+export function setActing(a) {
+  session.acting = a && a.org_id ? {org_id: a.org_id, org_name: a.org_name || ''} : null;
+  session.actingInfo = null;
+  try { if (session.acting) globalThis.sessionStorage?.setItem('records.acting', JSON.stringify(session.acting)); else globalThis.sessionStorage?.removeItem('records.acting'); } catch { /* private mode */ }
+}
 
 export class ApiError extends Error {
   constructor(status, body, message) {
@@ -33,12 +48,14 @@ function setSession(data) {
   if ('org' in data) session.org = data.org;
   if (data.csrf) session.csrf = data.csrf;
   if ('subscription' in data) session.subscription = data.subscription;
+  if ('acting' in data) session.actingInfo = data.acting || null; // phase 2 E
   if ('workspace' in data || 'capabilities' in data || 'role' in data) {
     session.access = {role: data.role || '', role_label: data.role_label || '', workspace: data.workspace || '', capabilities: data.capabilities, location_ids: data.location_ids || [], org_kind: data.org_kind || ''};
   }
   session.checked = true;
 }
 export function clearSession() {
+  if (session.acting) setActing(null); // phase 2 E: signing out ends support access
   session.user = null; session.org = null; session.csrf = ''; session.subscription = null; session.access = null; session.checked = true;
 }
 
@@ -66,6 +83,9 @@ export async function api(path, opts = {}) {
   const method = (opts.method || 'GET').toUpperCase();
   const headers = {Accept: 'application/json', ...(opts.headers || {})};
   const init = {method, credentials: 'same-origin', headers};
+  if (session.acting?.org_id) headers['X-Records-Acting-Org'] = session.acting.org_id; // phase 2 E: support access
+  // The Karma queue and ops routes act on the user's own org, never on the client's (phase 2 C).
+  if (/^\/(service|ops)\//.test(path)) delete headers['X-Records-Acting-Org'];
   if (method !== 'GET' && method !== 'HEAD' && session.csrf) headers['X-CSRF-Token'] = session.csrf;
   if (opts.form) init.body = opts.form;
   else if (opts.body !== undefined) { headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
@@ -75,6 +95,7 @@ export async function api(path, opts = {}) {
   if (!res.ok) {
     const body = await parseBody(res);
     const err = new ApiError(res.status, body, messageFor(res.status, body));
+    if (res.status === 403 && body?.code === 'no_active_grant' && session.acting) { setActing(null); session.actingEnded = true; } // phase 2 E
     if (res.status === 401 && !path.startsWith('/auth/') && path !== '/me' && unauthorizedHandler) unauthorizedHandler();
     throw err;
   }

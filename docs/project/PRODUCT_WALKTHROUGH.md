@@ -65,4 +65,30 @@ every request they make there is listed to the client as "Karma operator X on be
 | karma.manager.demo@records.example | karma_manager (Karma service manager) | karma | every case of the Karma team: triage, assign, priority, resolve escalations, internal check before delivery; never in a client workspace |
 | karma.operator.demo@records.example | karma_operator (Karma operator) | karma | only cases assigned to them; a client workspace only under that client's active grant |
 
+Phase 2, organisation and portfolios (workstream A): two more synthetic tenants are seeded with the same password.
+"Synthetic Advisory LLP" (kind `consultant`) has three client entities: Synthetic Textiles Pvt Ltd (active
+engagement, two Tamil Nadu locations, payroll data, profile and policies), Synthetic Retail Ltd (active, reviewer
+unassigned) and Synthetic Software Services LLP (engagement expired, no data yet). "Synthetic Facility Services"
+(kind `contractor`) has two contracts at principal employers' sites (Chakan and Guindy) with workers assigned for
+Aug–Sep 2026. A consultant must choose a client before any scoped work; the header switcher (company or client →
+location scope → period) is saved per user.
+
+| Email | Role | Workspace menu | Scope |
+|---|---|---|---|
+| consultant.demo@records.example | consultant_admin (Consultant administrator) | consultant | every client; manages engagements and assignments |
+| consultant.preparer.demo@records.example | consultant_preparer (Consultant preparer) | consultant | only clients whose engagement names them (Synthetic Textiles Pvt Ltd) |
+| contractor.demo@records.example | contractor_admin (Contractor administrator) | contractor | the employer, its contracts, sites and assignments |
+| contractor.preparer.demo@records.example | contractor_preparer (Contractor preparer) | contractor | contracts read-only; assigns workers |
+
+Phase 2, governance (workstream D): the kind `platform` org "Records platform (synthetic)" (fixed id
+`org_706c6174666f726d00000001`, shared with the administration personas) holds the compliance authoring roles,
+with the same password. One release needs three different people: the author drafts and runs the sandbox, the
+checker approves with the evidence, the publisher publishes or rolls back. The server refuses any other order.
+
+| Email | Role | Workspace menu | Scope |
+|---|---|---|---|
+| author.demo@records.example | compliance_author (Compliance author) | governance | drafts layouts (GOV01), rule versions (GOV02), configuration (GOV05) and obligation-library changes; runs the sandbox; creates and submits releases |
+| checker.demo@records.example | compliance_checker (Compliance checker) | governance | reads everything, runs the sandbox, approves / rejects / requests changes on releases it did not make |
+| publisher.demo@records.example | release_publisher (Release publisher) | governance | publishes approved releases it neither made nor checked; previews and executes rollback |
+
 Roles and capabilities: docs/project/CONTRACTS_ROLES.md; enforced server-side (backend/platform/roles.go).
