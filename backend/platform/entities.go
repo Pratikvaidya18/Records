@@ -1029,7 +1029,10 @@ func (s *Server) contextView(a *authCtx) (map[string]any, *apiError) {
 	}
 	return map[string]any{"context": map[string]any{"entity_id": c.EntityID, "location_ids": c.LocationIDs, "period": c.Period, "updated_at": c.UpdatedAt},
 		"entity": active, "entities": ents, "locations": lr, "periods": sortedKeys(periods),
-		"requires_client": consultant, "client_required": a.needsClient, "org_kind": orgKindOr(a.Org.Kind)}, nil
+		"requires_client": consultant, "client_required": a.needsClient, "org_kind": orgKindOr(a.Org.Kind),
+		// The org the context belongs to: under support access (phase 2 E) this
+		// is the client org being acted in, not the operator's own org.
+		"org_id": a.Org.ID, "org_name": a.Org.Name, "acting": a.Grant != nil}, nil
 }
 
 func (s *Server) handleGetContext(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
