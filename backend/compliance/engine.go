@@ -27,6 +27,9 @@ const (
 type Engine struct {
 	reg          *Registry
 	commencement string // YYYY-MM-DD
+	// cls holds an organisation's s.2(y) component decisions
+	// (WithWageClassification); nil uses the documented defaults.
+	cls map[string]workforce.WageComponentClass
 }
 
 var _ workforce.Compliance = (*Engine)(nil)
