@@ -58,6 +58,9 @@ func (s *Server) SeedDemo() error {
 	if err != nil {
 		return err
 	}
+	if err := s.seedDemoNotices(org.ID, locIDs); err != nil {
+		return err
+	}
 	b := buildDemoDataset(locIDs)
 	ds := b.ds
 	ds.ID, ds.OrgID, ds.CreatedAt = newID("ds_"), org.ID, now

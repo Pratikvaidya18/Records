@@ -130,6 +130,9 @@ func LoadPack(dir string) (*Pack, error) {
 		}
 		if t := it.Templates["en"]; t != nil {
 			it.Title = t.Title
+		} else if id == "LC-ALL-COW-01" {
+			// regional versions only; the English title is the national notice's
+			it.Title = "Notice under section 50(2) of the Code on Wages, 2019 (regional language version)"
 		} else if len(it.Languages) > 0 {
 			it.Title = it.Templates[it.Languages[0]].Title
 		}

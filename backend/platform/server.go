@@ -37,6 +37,7 @@ type Server struct {
 	limiter *loginLimiter
 	jobs    *jobRunner
 	retgen  workforce.ReturnGenerator // optional (SetReturnGenerator)
+	notices noticeHolder              // notices packs (notices.go; SetNoticeGenerator)
 
 	checkoutMu sync.Mutex // serialises idempotency-key handling
 	chargeMu   sync.Mutex // serialises trial download charging
@@ -91,7 +92,7 @@ func NewServer(cfg Config, lib workforce.Library, r workforce.Renderer, c workfo
 func (s *Server) Handler() http.Handler { return s.router }
 
 // Close stops the bundle workers (in-flight items finish first).
-func (s *Server) Close() { s.jobs.stop() }
+func (s *Server) Close() { s.jobs.stop(); s.stopNotices() }
 
 func (s *Server) now() time.Time { return s.cfg.Clock().UTC() }
 
@@ -160,6 +161,8 @@ func (s *Server) routes() {
 	rt.addCap("GET", "/myspace/conversation", "workspace.read", s.handleGetConversation)
 	rt.addCap("POST", "/myspace/messages", "workspace.read", s.handlePostMessage)
 	rt.addCap("DELETE", "/myspace/conversation", "workspace.read", s.handleClearConversation)
+	// statutory display notices and abstracts (notices.go)
+	s.noticeRoutes()
 }
 
 // repoErr maps repository errors to API errors (ErrNotFound → 404).
