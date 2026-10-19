@@ -98,6 +98,37 @@ func (v Values) rowIsData(name string) bool {
 // cleared) and rows are added when the data has more rows than the template.
 // footerLine, when not empty, is added as the last footer paragraph.
 func Fill(tpl []byte, vals Values, footerLine string) ([]byte, FillReport, error) {
+	return fill(tpl, vals, footerLine, 0)
+}
+
+// posterMinRows is how many rows a list table keeps on an A3 poster when the
+// data is shorter (the pack's own A3 posters print 4 fill-in rows).
+const posterMinRows = 4
+
+// FillPoster fills a template for the A3 wall poster: as Fill, but blank
+// list rows beyond max(data rows, 4) are left out so the poster keeps the
+// pack's one-page layout; then the page is turned into A3 (Poster).
+func FillPoster(tpl []byte, vals Values, footerLine string) ([]byte, error) {
+	return fillPosterAt(tpl, vals, footerLine, PosterTypeScale)
+}
+
+func fillPosterAt(tpl []byte, vals Values, footerLine string, typeScale float64) ([]byte, error) {
+	out, _, err := fill(tpl, vals, footerLine, posterMinRows)
+	if err != nil {
+		return nil, err
+	}
+	return posterAt(out, typeScale)
+}
+
+// PosterTypeScale is the pack's A3 type scale (tools/render_prod.py); a
+// poster whose filled text runs onto a second page is re-set at
+// PosterFitScale so that it stays one page like the pack's blank posters.
+const (
+	PosterTypeScale = 1.38
+	PosterFitScale  = 1.24
+)
+
+func fill(tpl []byte, vals Values, footerLine string, trimTo int) ([]byte, FillReport, error) {
 	parts, order, err := readZip(tpl)
 	if err != nil {
 		return nil, FillReport{}, err
@@ -113,7 +144,7 @@ func Fill(tpl []byte, vals Values, footerLine string) ([]byte, FillReport, error
 	sort.Strings(names)
 	for _, n := range names {
 		s := string(parts[n])
-		s, added := expandTables(s, vals)
+		s, added := expandTables(s, vals, trimTo)
 		for k, c := range added {
 			rep.RowsAdded[k] += c
 		}
@@ -258,7 +289,7 @@ func setSerial(row string, from int, to string) string {
 
 // expandTables clears the serial number of rows beyond the data and clones
 // the last row of a list when the data has more rows than the template.
-func expandTables(s string, vals Values) (string, map[string]int) {
+func expandTables(s string, vals Values, trimTo int) (string, map[string]int) {
 	added := map[string]int{}
 	var b strings.Builder
 	last := 0
@@ -280,6 +311,9 @@ func expandTables(s string, vals Values) (string, map[string]int) {
 			prev = r[1]
 			src, n, ok := rowList(row)
 			if ok && n > len(vals.rows(src)) {
+				if trimTo > 0 && n > trimTo {
+					continue // poster: blank row beyond the minimum is left out
+				}
 				row = setSerial(row, n, "")
 			}
 			tb.WriteString(row)
@@ -486,7 +520,9 @@ var (
 
 // Poster turns a filled A4 notice into the A3 wall-poster layout of the pack
 // (tools/render_prod.py: A3 page, 22 mm margins, type scaled by 1.38).
-func Poster(docx []byte) ([]byte, error) {
+func Poster(docx []byte) ([]byte, error) { return posterAt(docx, PosterTypeScale) }
+
+func posterAt(docx []byte, typeScale float64) ([]byte, error) {
 	parts, order, err := readZip(docx)
 	if err != nil {
 		return nil, err
@@ -498,13 +534,14 @@ func Poster(docx []byte) ([]byte, error) {
 			return sm[1] + strconv.Itoa(int(math.Round(float64(n)*f))) + sm[3]
 		})
 	}
-	const typeScale, widthScale, pageScale = 1.38, 253.0 / 178.0, 420.0 / 297.0
+	const widthScale, pageScale = 253.0 / 178.0, 420.0 / 297.0
 	for name, data := range parts {
 		if !strings.HasSuffix(name, ".xml") || !strings.HasPrefix(name, "word/") {
 			continue
 		}
 		s := string(data)
 		if name == "word/document.xml" {
+			s = collapseLastEmptyParagraph(s)
 			s = pgSzRe.ReplaceAllString(s, `<w:pgSz w:w="16838" w:h="23811"/>`)
 			s = pgMarRe.ReplaceAllString(s, `<w:pgMar w:top="1247" w:right="1247" w:bottom="1701" w:left="1247" w:header="340" w:footer="397" w:gutter="0"/>`)
 			s = scale(widthRe, s, widthScale)
@@ -524,4 +561,19 @@ func Poster(docx []byte) ([]byte, error) {
 		parts[name] = []byte(s)
 	}
 	return writeZip(parts, order)
+}
+
+// collapseLastEmptyParagraph makes the empty paragraph Word requires after a
+// final table one point high, so it cannot push a one-page poster onto a
+// second page.
+func collapseLastEmptyParagraph(s string) string {
+	i := strings.LastIndex(s, "<w:sectPr")
+	if i < 0 {
+		return s
+	}
+	j := strings.LastIndex(s[:i], "<w:p>")
+	if j < 0 || strings.Contains(s[j:i], "<w:r>") || strings.Contains(s[j:i], "<w:r ") || !strings.HasSuffix(s[j:i], "</w:p>") {
+		return s
+	}
+	return s[:j] + `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr></w:p>` + s[i:]
 }

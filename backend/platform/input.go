@@ -317,6 +317,10 @@ func inputTemplateXLSX() ([]byte, error) {
 	for _, sh := range inputSheets {
 		readme = append(readme, []string{sh.Name, sh.Help})
 	}
+	// optional Notices sheet set (notices_upload.go)
+	nsheets, nreadme := noticeTemplateSheets()
+	sheets = append(sheets, nsheets...)
+	readme = append(readme, nreadme...)
 	sheets = append(sheets, xlsxSheet{Name: "README", Rows: readme, Widths: []float64{14, 22, 13, 34, 90}, Bold: 0})
 	return writeXLSX(sheets)
 }

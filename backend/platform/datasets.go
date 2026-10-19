@@ -101,6 +101,10 @@ func (s *Server) handleSampleDataset(w http.ResponseWriter, r *http.Request, _ p
 	if err != nil {
 		return repoErr(err)
 	}
+	// synthetic notice data for the demo locations (notices_demo.go)
+	if err := s.seedDemoNotices(a.Org.ID, locIDs); err != nil {
+		return repoErr(err)
+	}
 	b := buildDemoDataset(locIDs)
 	ds := b.ds
 	ds.ID, ds.OrgID, ds.CreatedAt = newID("ds_"), a.Org.ID, s.now()
@@ -160,7 +164,7 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 		}
 		// Only the input sheets are parsed; others are listed so parseUpload
 		// can report them, but their contents are never expanded.
-		book, err := readXLSXSheets(data, func(n string) bool { _, ok := sheetByName(n); return ok })
+		book, err := readXLSXSheets(data, func(n string) bool { _, ok := sheetByName(n); return ok || isNoticeSheet(n) })
 		if err != nil {
 			return uploadFail([]uploadError{{Message: err.Error()}})
 		}
@@ -181,9 +185,25 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 	if err != nil {
 		return repoErr(err)
 	}
+	noticeRaw := takeNoticeSheets(raw) // optional Notices sheet set (notices_upload.go)
 	pu, errs := parseUpload(raw, existing, "upload:sha256="+sha, csvMonthly)
 	if len(errs) > 0 {
 		return uploadFail(errs)
+	}
+	var nu *noticeUpload
+	if len(noticeRaw) > 0 {
+		if !a.can("location.manage") {
+			return errForbidden("location.manage")
+		}
+		newNames := map[string]bool{}
+		for _, l := range pu.newLocs {
+			newNames[strings.ToLower(l.Name)] = true
+		}
+		var nerrs []uploadError
+		nu, nerrs = parseNoticeSheets(noticeRaw, func(lower string) bool { _, ok := pu.locByName[lower]; return ok || newNames[lower] })
+		if len(nerrs) > 0 {
+			return uploadFail(nerrs)
+		}
 	}
 	if a.scoped() {
 		// A location user can neither create locations nor load records
@@ -234,6 +254,23 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 		Employees: pu.employees, Months: pu.months, SourceHash: "sha256:" + sha, CreatedAt: s.now()}
 	if err := s.repo.PutDataset(ds); err != nil {
 		return repoErr(err)
+	}
+	if nu != nil {
+		byName := map[string]string{}
+		for i, l := range pu.newLocs {
+			byName[strings.ToLower(l.Name)] = ids["new:"+itoa(i)]
+		}
+		n, err := s.applyNoticeUpload(a.Org.ID, a.User.ID, nu, func(lower string) string {
+			if id, ok := byName[lower]; ok {
+				return id
+			}
+			return fix(pu.locByName[lower])
+		})
+		if err != nil {
+			return repoErr(err)
+		}
+		writeJSON(w, http.StatusCreated, withNoticeCount(summarise(ds), n))
+		return nil
 	}
 	writeJSON(w, http.StatusCreated, summarise(ds))
 	return nil

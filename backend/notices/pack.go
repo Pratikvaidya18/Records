@@ -183,6 +183,7 @@ func (g *Generator) Generate(ctx context.Context, src Source, opts Options, now 
 		lang    string
 		blank   []string
 		docData []byte
+		tpl     []byte
 	}
 	var jobs []*job
 	n := 0
@@ -213,15 +214,15 @@ func (g *Generator) Generate(ctx context.Context, src Source, opts Options, now 
 			if err != nil {
 				return nil, fmt.Errorf("%s %s: %w", it.ID, lc.Lang, err)
 			}
-			row.BlankFields = strings.Join(rep.Blank, " ")
-			j := &job{row: len(lp.Report), n: n, it: it, t: t, lang: lc.Lang, blank: rep.Blank, docData: out}
+			row.BlankFields = compactBlank(rep.Blank)
+			j := &job{row: len(lp.Report), n: n, it: it, t: t, lang: lc.Lang, blank: rep.Blank, docData: out, tpl: tb}
 			j.docx = fileName(n, it, t, "A4", "")
 			if err := os.WriteFile(filepath.Join(tmp, j.docx+".docx"), out, 0o600); err != nil {
 				return nil, err
 			}
 			lp.Files = append(lp.Files, mkFile(j.docx+".docx", "docx", it.ID, lc.Lang, n, "A4", out))
 			if it.Poster && g.Engine != nil {
-				pb, err := Poster(out)
+				pb, err := FillPoster(tb, vals, footer)
 				if err != nil {
 					return nil, fmt.Errorf("%s %s poster: %w", it.ID, lc.Lang, err)
 				}
@@ -245,6 +246,35 @@ func (g *Generator) Generate(ctx context.Context, src Source, opts Options, now 
 		pdfs, err := g.Engine.Convert(ctx, tmp, inputs)
 		if err != nil {
 			return nil, err
+		}
+		// a poster that ran onto a second page is re-set slightly smaller
+		var refit []string
+		for _, j := range jobs {
+			if pdf, ok := pdfs[j.poster]; ok && j.poster != "" {
+				if chk, err := g.Engine.Check(ctx, tmp, pdf, "A3", j.lang, 12); err == nil && chk.Pages > 1 {
+					pb, err := fillPosterAt(j.tpl, vals, footer, PosterFitScale)
+					if err != nil {
+						return nil, err
+					}
+					if err := os.WriteFile(filepath.Join(tmp, j.poster+"_fit.docx"), pb, 0o600); err != nil {
+						return nil, err
+					}
+					refit = append(refit, filepath.Join(tmp, j.poster+"_fit.docx"))
+				}
+			}
+		}
+		if len(refit) > 0 {
+			fit, err := g.Engine.Convert(ctx, tmp, refit)
+			if err != nil {
+				return nil, err
+			}
+			for _, j := range jobs {
+				if pdf, ok := fit[j.poster+"_fit"]; ok {
+					if chk, err := g.Engine.Check(ctx, tmp, pdf, "A3", j.lang, 12); err == nil && chk.Pages == 1 {
+						pdfs[j.poster] = pdf
+					}
+				}
+			}
 		}
 		for _, j := range jobs {
 			row := &lp.Report[j.row]
@@ -390,4 +420,30 @@ func Zip(packs []*LocationPack, readme string, meta map[string]any, now time.Tim
 		return nil, nil, err
 	}
 	return buf.Bytes(), man, nil
+}
+
+// compactBlank lists blank scalar fields by name and blank table cells as
+// list.column (rows).
+func compactBlank(names []string) string {
+	var out []string
+	cells := map[string][]string{}
+	var order []string
+	for _, n := range names {
+		if src, row, col, ok := listField(n); ok {
+			k := src + "." + col
+			if _, seen := cells[k]; !seen {
+				order = append(order, k)
+			}
+			cells[k] = append(cells[k], strconv.Itoa(row))
+			continue
+		}
+		out = append(out, n)
+	}
+	sort.Strings(order)
+	for _, k := range order {
+		rows := cells[k]
+		sort.Slice(rows, func(i, j int) bool { a, _ := strconv.Atoi(rows[i]); b, _ := strconv.Atoi(rows[j]); return a < b })
+		out = append(out, k+" (row "+strings.Join(rows, ",")+")")
+	}
+	return strings.Join(out, " ")
 }

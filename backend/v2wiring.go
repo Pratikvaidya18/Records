@@ -66,6 +66,8 @@ func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), 
 		templates = "" // template-based files are then reported as unavailable
 	}
 	srv.SetReturnGenerator(returnsout.New(engine, renderer, returnsout.Config{TemplatesDir: templates}))
+	// Statutory display notices and abstracts (notices_wiring.go, D-016).
+	wireNotices(srv, formats, getenv)
 	seed, err := seedDemo(getenv)
 	if err != nil {
 		srv.Close()
