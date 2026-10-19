@@ -113,3 +113,15 @@ or Labour Welfare Fund Acts, and the owner's Returns pack files these under "Con
 therefore keeps these state formats in use after 20-11-2025 (reason "Continuing state Act"). Combined registers
 that also stood in for repealed central forms (e.g. Karnataka Form T "in lieu of" MW/PW forms) stay in use with a
 note asking the compliance reviewer to confirm. Owner confirmation requested.
+
+## D-018 Owner transfer received; apparent real client data quarantined (2026-10-19)
+The owner's TransferNow transfers (20261018qLmD29WE, 20261016Vodl7SCO) were downloaded into the session
+scratchpad only. They contain reference material (minimum wage notifications and matrices 2024–2026, LWF, leave
+and NFH matrices, gazette notifications 2026, holiday notifications, Labour Code registers by state), code
+repositories (weprocess, rulekit, regilite, register_processing, excel_mapper, xlmap, sniptag, comply-wage-tests)
+and a large set of judgment creatives. `weprocess-main/media/` holds what appear to be REAL client files (PAN and GST
+PDFs, contracts, leave files, employee master CSVs with names, addresses and dates of birth). Under the mandate
+("synthetic data until real-data handling is approved") these are not opened, used, copied or committed; only the
+column-header layout of the master template is used as a field reference. Only derived, sourced reference tables
+(owner_supplied_unverified, with source file and sha256) are committed — never the owner's raw workbooks or PDFs.
+The owner should remove client data from shared bundles and confirm deletion of the scratchpad copy at session end.
