@@ -64,6 +64,18 @@ type Employee struct {
 	ESINo          string `json:"esi_no,omitempty"`
 	Address        string `json:"address,omitempty"`
 	LocationID     string `json:"location_id"`
+
+	// Optional master facts printed by several registers. Masked values are
+	// stored masked (e.g. "XXXX XXXX 1234"); the full number is never needed.
+	NatureOfWork        string `json:"nature_of_work,omitempty"`    // brief description of the work done
+	PermanentAddress    string `json:"permanent_address,omitempty"` // permanent home address (Address is the present address)
+	IdentificationMarks string `json:"identification_marks,omitempty"`
+	BloodGroup          string `json:"blood_group,omitempty"`
+	AadhaarMasked       string `json:"aadhaar_masked,omitempty"`
+	BankAccountMasked   string `json:"bank_account_masked,omitempty"`
+	BankName            string `json:"bank_name,omitempty"`
+	BankIFSC            string `json:"bank_ifsc,omitempty"`
+	TerminationReason   string `json:"termination_reason,omitempty"` // reason for termination/exit, when DOL is set
 }
 
 // MonthRecord is one employee at one location for one wage month.
@@ -89,21 +101,92 @@ type MonthRecord struct {
 	PaymentDate  string            `json:"payment_date,omitempty"`
 	PaymentMode  string            `json:"payment_mode,omitempty"`
 	Remarks      string            `json:"remarks,omitempty"`
+	// Piece work, overtime and leave-balance facts (optional; blank = not supplied).
+	UnitsWorked   string `json:"units_worked,omitempty"`    // units of work done (piece-rated workers)
+	NormalHours   string `json:"normal_hours,omitempty"`    // normal working hours per day
+	OTRate        string `json:"ot_rate,omitempty"`         // overtime rate of wages (per hour)
+	OTDates       string `json:"ot_dates,omitempty"`        // dates on which overtime was worked, e.g. "05, 12, 19"
+	OTExtent      string `json:"ot_extent,omitempty"`       // extent of overtime on each occasion, e.g. "2, 2, 2 h"
+	OTPaymentDate string `json:"ot_payment_date,omitempty"` // YYYY-MM-DD
+	LeaveOpening  string `json:"leave_opening,omitempty"`   // earned-leave balance at the start of the month (days)
+	LeaveEarned   string `json:"leave_earned,omitempty"`    // earned leave accrued in the month (days)
+	LeaveClosing  string `json:"leave_closing,omitempty"`   // earned-leave balance at the end of the month (days)
 	// Event registers (may be empty)
-	Fines    []Event `json:"fines,omitempty"`
-	Damages  []Event `json:"damages,omitempty"`
-	Advances []Event `json:"advances,omitempty"`
-	Source   string  `json:"source,omitempty"` // provenance: file/sheet/row/hash
+	Fines     []Event        `json:"fines,omitempty"`
+	Damages   []Event        `json:"damages,omitempty"`
+	Advances  []Event        `json:"advances,omitempty"`
+	Accidents []Accident     `json:"accidents,omitempty"`
+	Maternity *MaternityCase `json:"maternity,omitempty"`
+	Source    string         `json:"source,omitempty"` // provenance: file/sheet/row/hash
 }
 
+// Event is one fine, deduction for damage/loss, or advance. The optional
+// fields carry the show-cause and recovery particulars that the Payment of
+// Wages / CLRA / Minimum Wages registers print.
 type Event struct {
-	Date        string `json:"date"`
-	Amount      string `json:"amount"`
-	Particulars string `json:"particulars,omitempty"`
-	Installment string `json:"installment,omitempty"`
+	Date          string `json:"date"`
+	Amount        string `json:"amount"`
+	Particulars   string `json:"particulars,omitempty"`
+	Installment   string `json:"installment,omitempty"`
+	ShowedCause   string `json:"showed_cause,omitempty"`   // whether the worker showed cause (and the date), e.g. "Yes, 2026-08-06"
+	HeardBy       string `json:"heard_by,omitempty"`       // person in whose presence the explanation was heard
+	FirstRecovery string `json:"first_recovery,omitempty"` // YYYY-MM-DD of the first instalment recovered
+	LastRecovery  string `json:"last_recovery,omitempty"`  // YYYY-MM-DD of the last instalment recovered
+	Repaid        string `json:"repaid,omitempty"`         // instalments repaid with dates / postponements granted
+	RealisedOn    string `json:"realised_on,omitempty"`    // YYYY-MM-DD on which the whole amount was realised
 }
 
-var EarningKeys = []string{"basic", "da", "hra", "conveyance", "special", "other_allowance", "ot_wages", "bonus", "arrears", "incentive", "leave_encashment"}
+// Accident is one entry of the ESI accident book (Form 11 / Factories
+// register of accidents). The injured employee is the month record's
+// employee.
+type Accident struct {
+	NoticeDate string `json:"notice_date,omitempty"` // YYYY-MM-DD
+	NoticeTime string `json:"notice_time,omitempty"` // HH:MM
+	Date       string `json:"date"`                  // date of injury, YYYY-MM-DD
+	Time       string `json:"time,omitempty"`
+	Place      string `json:"place,omitempty"`
+	Cause      string `json:"cause,omitempty"`
+	Nature     string `json:"nature,omitempty"`   // nature of injury
+	Activity   string `json:"activity,omitempty"` // what the injured person was doing
+	Shift      string `json:"shift,omitempty"`
+	NoticeBy   string `json:"notice_by,omitempty"` // name, occupation and address of the person giving notice
+	Witnesses  string `json:"witnesses,omitempty"` // names, addresses and occupations of two witnesses
+	ReportDate string `json:"report_date,omitempty"`
+	ReturnDate string `json:"return_date,omitempty"` // date the injured person returned to work
+	DaysAbsent string `json:"days_absent,omitempty"`
+}
+
+// MaternityCase holds the Maternity Benefit Act register facts for one woman
+// employee, reported on the month record of the period in which the entries
+// were made. Payment facts are a date and an exact amount; the register
+// prints them together and stays blank when either is missing.
+type MaternityCase struct {
+	LaidOff              string `json:"laid_off,omitempty"` // dates on which she was laid off and not employed
+	DaysEmployed         string `json:"days_employed,omitempty"`
+	NoticeDate           string `json:"notice_date,omitempty"` // notice under section 6
+	DischargeDate        string `json:"discharge_date,omitempty"`
+	ProofPregnancyDate   string `json:"proof_pregnancy_date,omitempty"`
+	ChildBirthDate       string `json:"child_birth_date,omitempty"`
+	ProofDeliveryDate    string `json:"proof_delivery_date,omitempty"`
+	ProofIllnessDate     string `json:"proof_illness_date,omitempty"`
+	AdvanceDate          string `json:"advance_date,omitempty"`
+	AdvanceAmount        string `json:"advance_amount,omitempty"`
+	SubsequentDate       string `json:"subsequent_date,omitempty"`
+	SubsequentAmount     string `json:"subsequent_amount,omitempty"`
+	BonusDate            string `json:"bonus_date,omitempty"` // medical bonus under section 8
+	BonusAmount          string `json:"bonus_amount,omitempty"`
+	LeaveS9Date          string `json:"leave_s9_date,omitempty"`
+	LeaveS9Amount        string `json:"leave_s9_amount,omitempty"`
+	LeaveS10Date         string `json:"leave_s10_date,omitempty"`
+	LeaveS10Amount       string `json:"leave_s10_amount,omitempty"`
+	LeaveS10Period       string `json:"leave_s10_period,omitempty"`
+	Nominee              string `json:"nominee,omitempty"`
+	DeathDetails         string `json:"death_details,omitempty"`          // if the woman dies: date, payee, amount, date of payment
+	ChildSurvivesDetails string `json:"child_survives_details,omitempty"` // if the child survives: payee and period
+}
+
+var EarningKeys = []string{"basic", "da", "hra", "conveyance", "special", "other_allowance", "ot_wages", "bonus", "arrears", "incentive", "leave_encashment",
+	"washing_allowance", "medical_allowance", "maternity_benefit", "subsistence_allowance", "service_weightage", "concessional_supply"}
 var DeductionKeys = []string{"pf", "esi", "pt", "lwf", "tds", "advance", "fines", "damage", "canteen", "other"}
 
 // Dataset is one uploaded or sample workforce dataset for an org.
@@ -135,6 +218,19 @@ type Dataset struct {
 //	calc.total_earnings  calc.total_deductions (computed)
 //	event.fines.* event.damages.* event.advances.* (date, amount, particulars)
 //	sign.employee, sign.employer   signature/thumb impression columns (left blank)
+//	blank_by_design      a column filled by hand on the printed register (e.g.
+//	                     "Remarks column for the use of the Inspector"); left
+//	                     blank and NOT reported as a missing fact
+//	calc.age             age in completed years on the last day of the period (from emp.dob)
+//	calc.age_sex         "34 / M"; calc.name_address  name and present address
+//	calc.period_from, calc.period_to   first/last day of the wage period
+//	calc.period_wages    wage period and the wages (gross) payable for it
+//	calc.ot_hours_wages  overtime hours and overtime wages
+//	calc.count_men, calc.count_women   persons employed (category registers)
+//	event.<kind>.date_amount, event.<kind>.particulars_date   "date / amount" composites
+//	acc.<field>          Accident json field; acc.shift_dept_occupation composite
+//	mat.<field>          MaternityCase json field; mat.advance, mat.subsequent,
+//	                     mat.bonus, mat.leave_s9, mat.leave_s10 are "date / amount" composites
 //	""                   unbound: rendered blank and reported as a missing fact
 type Column struct {
 	Key        string  `json:"key"`    // stable within the entry, e.g. "c05"
@@ -369,3 +465,91 @@ type ReturnUnsupported struct {
 type ReturnsCalendar interface {
 	ReturnsCalendar(locs []Location, from, to, today string) ([]ReturnDue, []ReturnUnsupported)
 }
+
+// ---------- generated return outputs ----------
+
+// ReturnOutputNote is stated on every generated return output (API response,
+// README and file headers where the format allows it).
+const ReturnOutputNote = "Prepared from your data for upload; Records does not file returns. Verify on the portal before submission."
+
+// ReturnOutputRequest asks for the upload/statement file of one return
+// calendar instance (ReturnDue) computed from a workforce dataset.
+type ReturnOutputRequest struct {
+	Return   ReturnDue // the calendar item (its id, location and period)
+	RuleKey  string    // calendar rule key, e.g. pf_ecr, esi, pt_karnataka
+	Org      Org
+	Location Location
+	// Dataset holds the employees and month records of this location; months
+	// other than Return.Period may be present (ESI contribution-period checks).
+	Dataset Dataset
+	// EPFCeiling selects one wage-ceiling basis ("15000.00" or "25000.00")
+	// for a wage month that straddles a ceiling change. Empty: every basis
+	// in force during the month is produced, each with a warning.
+	EPFCeiling string
+	PreparedAt time.Time
+}
+
+// ReturnOutputFile is one generated file. Data is stored by the platform and
+// served by name; it is never inlined in JSON.
+type ReturnOutputFile struct {
+	Name        string `json:"name"`
+	ContentType string `json:"content_type"`
+	Size        int    `json:"size"`
+	SHA256      string `json:"sha256"`
+	Kind        string `json:"kind"`              // upload | statement | statement_xlsx
+	Variant     string `json:"variant,omitempty"` // e.g. "ceiling 15000.00"
+	Lines       int    `json:"lines"`             // member lines written
+	Description string `json:"description"`
+	Data        []byte `json:"-"`
+}
+
+// ReturnFieldRule documents how one output field is computed and the
+// source of that rule.
+type ReturnFieldRule struct {
+	Field      string     `json:"field"`
+	Rule       string     `json:"rule"`
+	Provenance Provenance `json:"provenance"`
+}
+
+// ReturnMemberLine is one employee's computed line (all values as written
+// to the file, or blank with Blocked reasons when the line was withheld).
+type ReturnMemberLine struct {
+	Employee string            `json:"employee"`
+	Name     string            `json:"name,omitempty"`
+	Variant  string            `json:"variant,omitempty"`
+	Included bool              `json:"included"`
+	Values   map[string]string `json:"values"`
+	Blocked  []string          `json:"blocked,omitempty"` // reasons the line was not written
+	Notes    []string          `json:"notes,omitempty"`
+}
+
+// ReturnOutputResult is the outcome of one generation.
+type ReturnOutputResult struct {
+	Format        string             `json:"format"` // epf_ecr_2_0 | esic_mc_upload | pt_statement_karnataka | pt_statement_maharashtra
+	FormatTitle   string             `json:"format_title"`
+	FormatVersion string             `json:"format_version"`
+	Status        string             `json:"status"` // ready | ready_with_warnings | blocked
+	Files         []ReturnOutputFile `json:"files"`
+	Lines         []ReturnMemberLine `json:"lines"`
+	Findings      []Finding          `json:"findings"`
+	FieldRules    []ReturnFieldRule  `json:"field_rules"`
+	Parameters    []ParamUse         `json:"parameters"`
+	Totals        map[string]string  `json:"totals"`
+	Note          string             `json:"note"`
+}
+
+// ReturnGenerator produces return output files. RuleKey resolves a calendar
+// item to the rule it was computed from (ok=false when the item is unknown);
+// Supports reports whether that rule has a generated format.
+type ReturnGenerator interface {
+	RuleKey(item ReturnDue) (string, bool)
+	Supports(ruleKey string) bool
+	Generate(ctx context.Context, req ReturnOutputRequest) (*ReturnOutputResult, error)
+}
+
+// ReturnRequestError is a caller error in a ReturnOutputRequest (for
+// example an EPF ceiling basis that is not in force for the month). The
+// platform maps it to HTTP 400 with Code.
+type ReturnRequestError struct{ Code, Msg string }
+
+func (e *ReturnRequestError) Error() string { return e.Code + ": " + e.Msg }

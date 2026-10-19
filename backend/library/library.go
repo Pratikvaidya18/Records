@@ -207,17 +207,27 @@ func ValidateEntry(e workforce.FormatEntry) error {
 }
 
 var (
-	empFields   = set("code", "name", "father_or_spouse", "gender", "dob", "doj", "dol", "designation", "department", "skill_category", "nature", "engaged_via", "uan", "pf_no", "esi_no", "address")
-	monthFields = set("period", "rate_of_wages", "rate_basis", "days_payable", "days_worked", "weekly_offs", "holidays", "ot_hours", "gross", "total_deductions", "net_paid", "payment_date", "payment_mode", "remarks")
-	earnKeys    = set(workforce.EarningKeys...)
-	deductKeys  = set(workforce.DeductionKeys...)
-	leaveKeys   = set("EL", "CL", "SL", "ML", "other")
-	locFields   = set("name", "address", "state", "city", "zone", "pin", "principal_employer", "contractor", "nature_of_work", "headcount", "manager_name")
-	calcKeys    = set("serial", "period", "total_earnings", "total_deductions", "basic_da")
+	empFields = set("code", "name", "father_or_spouse", "gender", "dob", "doj", "dol", "designation", "department", "skill_category", "nature", "engaged_via", "uan", "pf_no", "esi_no", "address",
+		"nature_of_work", "permanent_address", "identification_marks", "blood_group", "aadhaar_masked", "bank_account_masked", "bank_name", "bank_ifsc", "termination_reason")
+	monthFields = set("period", "rate_of_wages", "rate_basis", "days_payable", "days_worked", "weekly_offs", "holidays", "ot_hours", "gross", "total_deductions", "net_paid", "payment_date", "payment_mode", "remarks",
+		"units_worked", "normal_hours", "ot_rate", "ot_dates", "ot_extent", "ot_payment_date", "leave_opening", "leave_earned", "leave_closing")
+	earnKeys   = set(workforce.EarningKeys...)
+	deductKeys = set(workforce.DeductionKeys...)
+	leaveKeys  = set("EL", "CL", "SL", "ML", "other")
+	locFields  = set("name", "address", "state", "city", "zone", "pin", "principal_employer", "contractor", "nature_of_work", "headcount", "manager_name")
+	calcKeys   = set("serial", "period", "total_earnings", "total_deductions", "basic_da",
+		"age", "age_sex", "name_address", "period_from", "period_to", "period_wages", "ot_hours_wages", "count_men", "count_women")
 	eventKinds  = set("fines", "damages", "advances")
-	eventFields = set("date", "amount", "particulars", "installment")
-	signKeys    = set("employee", "employer")
-	regKeyRE    = regexp.MustCompile(`^[a-z0-9_]+$`)
+	eventFields = set("date", "amount", "particulars", "installment", "showed_cause", "heard_by", "first_recovery", "last_recovery", "repaid", "realised_on",
+		"date_amount", "particulars_date")
+	accFields = set("notice_date", "notice_time", "date", "time", "place", "cause", "nature", "activity", "shift", "notice_by", "witnesses",
+		"report_date", "return_date", "days_absent", "shift_dept_occupation")
+	matFields = set("laid_off", "days_employed", "notice_date", "discharge_date", "proof_pregnancy_date", "child_birth_date", "proof_delivery_date",
+		"proof_illness_date", "advance_date", "advance_amount", "subsequent_date", "subsequent_amount", "bonus_date", "bonus_amount",
+		"leave_s9_date", "leave_s9_amount", "leave_s10_date", "leave_s10_amount", "leave_s10_period", "nominee", "death_details",
+		"child_survives_details", "advance", "subsequent", "bonus", "leave_s9", "leave_s10")
+	signKeys = set("employee", "employer")
+	regKeyRE = regexp.MustCompile(`^[a-z0-9_]+$`)
 )
 
 func set(xs ...string) map[string]bool {
@@ -228,10 +238,15 @@ func set(xs ...string) map[string]bool {
 	return m
 }
 
+// BlankByDesign marks a column that is filled by hand on the printed
+// register (for example the Inspector's remarks). It renders blank and is not
+// reported as a missing fact.
+const BlankByDesign = "blank_by_design"
+
 // ValidBinding reports whether b follows the binding key grammar documented
 // in workforce/types.go. The empty string (unbound) is valid.
 func ValidBinding(b string) bool {
-	if b == "" {
+	if b == "" || b == BlankByDesign {
 		return true
 	}
 	if rest, ok := strings.CutPrefix(b, "att.day:"); ok {
@@ -266,6 +281,10 @@ func ValidBinding(b string) bool {
 		return len(parts) == 3 && eventKinds[parts[1]] && eventFields[parts[2]]
 	case "sign":
 		return len(parts) == 2 && signKeys[parts[1]]
+	case "acc":
+		return len(parts) == 2 && accFields[parts[1]]
+	case "mat":
+		return len(parts) == 2 && matFields[parts[1]]
 	}
 	return false
 }
