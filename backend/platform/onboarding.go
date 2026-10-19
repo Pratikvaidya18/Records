@@ -587,7 +587,7 @@ func profileGaps(d *complianceProfile) []string {
 	if d == nil {
 		return []string{"Compliance profile not saved"}
 	}
-	var g []string
+	g := []string{}
 	if len(d.IndustryTags) == 0 {
 		g = append(g, "Industry tags")
 	}
