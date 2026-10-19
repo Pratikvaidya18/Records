@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // CL-RUN-04 Template resolver (tenant): registers for this organisation's
 // states whose template is NOT_FOUND, LOW or REVIEW. Pick a suggested match

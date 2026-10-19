@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Workstream A page registry: route name → [component, props]. Root.vue
 // spreads this into its PAGES map; org.css styles every page here.
 import './org.css';

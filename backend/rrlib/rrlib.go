@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 // Package rrlib is the master obligation library (owner sitemap ADM-LIB-01):
 // the owner's register and return obligations, applicability matrix, state
 // Act coverage, recognition schema and template inventory, encoded from

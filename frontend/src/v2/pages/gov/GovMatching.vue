@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // ADM-TPL-02 Template matching engine configuration: weights and the HIGH /
 // REVIEW / LOW thresholds. Preview the effect before saving a draft change.

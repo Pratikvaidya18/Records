@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Owner sitemap screens for workstream D (docs/project/SITEMAP_CROSSWALK.md):

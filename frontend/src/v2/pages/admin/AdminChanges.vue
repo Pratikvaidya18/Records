@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // ADM-AUD-01 Change log with rollback (workstream E): GET /admin/changes —
 // configuration versions (CMS, pricing, invoice), governance releases and

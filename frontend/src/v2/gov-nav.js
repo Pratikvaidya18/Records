@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Workstream D (phase 2): governance screens GOV01–GOV05 and the owner-sitemap
 // screens D builds (docs/project/SITEMAP_CROSSWALK.md): obligation library,
 // variants, scope rules, template assets, matching, mapping studio, test

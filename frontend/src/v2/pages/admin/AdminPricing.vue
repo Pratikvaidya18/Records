@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // ADM02 / ADM-PRC-01..03 Pricing and entitlement configuration (workstream
 // E): plans by validation tier, the trial allowance, credits plans, credit

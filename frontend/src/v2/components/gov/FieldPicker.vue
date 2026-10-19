@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // Searchable canonical field picker (GOV01 "Bind fields"). Every option is a
 // binding the server's grammar accepts (GET /gov/fields); the author picks by

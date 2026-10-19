@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Small helpers shared by the administration screens (workstream E).
 import {ref} from 'vue';
 

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Workstream D page registry: screen id → [component, props] for Root.vue.
 import '../../gov.css';
 import GovBuilder from './GovBuilder.vue';

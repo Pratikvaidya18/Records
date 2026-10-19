@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // GOV02 Legal sources and effective-dated rules. Browse the parameters the
 // engine uses now (embedded file layered with published rule versions) with

@@ -234,7 +234,8 @@ func TestSampleDatasetDeterministicAndArithmetic(t *testing.T) {
 	for _, m := range ds.Months {
 		events += len(m.Fines) + len(m.Advances) + len(m.Damages)
 	}
-	if events != 3 || len(ds.Months) != 28*4-1 {
+	// Three original events plus the planted excessive fine (validation rules).
+	if events != 4 || len(ds.Months) != 28*4-1 {
 		t.Fatalf("events %d months %d", events, len(ds.Months))
 	}
 }

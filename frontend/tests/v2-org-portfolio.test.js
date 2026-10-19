@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Workstream A screens: ORG01/ORG02 and the owner's CL-COMP, CL-PROF,
 // CL-POL, CL-LOC and CL-TEN onboarding screens, CON01/CON02, CTR01/CTR02,
 // the header context switcher and the consultant client gate. Synthetic data.

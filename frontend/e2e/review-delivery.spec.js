@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Workstream B journeys through the real UI, API, compliance engine and
 // renderer, with the seeded synthetic demo personas (demo password):
 // PR-14 review and delivery, PR-15 map your own file. Synthetic data only.
