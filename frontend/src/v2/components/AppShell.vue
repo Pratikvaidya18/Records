@@ -11,6 +11,7 @@ import {sidebar, access, MENUS, SCREENS, P} from '../nav.js';
 import {iconFor} from '../icons.js';
 import {inlineFor, chatBus} from '../inline.js';
 import {TIER_SHORT, orgKindLabel, periodLabel} from '../constants.js';
+import ActingBanner from './ActingBanner.vue'; // phase 2 C: support access banner
 
 const open = ref(false);
 const signingOut = ref(false);
@@ -106,6 +107,7 @@ async function signOut() {
         <div class="r-app-body">
           <main id="r-main" tabindex="-1" class="r-app-content">
             <nav v-if="crumb" class="r-crumbs r-xs" aria-label="Breadcrumb"><RLink :to="P.myspace">MySpace</RLink> <span aria-hidden="true">/</span> <RLink :to="P.overview">{{ wsLabel || 'Workspace' }}</RLink> <span aria-hidden="true">/</span> <span aria-current="page">{{ crumb }}</span></nav>
+            <ActingBanner />
             <slot />
           </main>
           <RightRail v-if="wide || mq" :class="{'r-rail-below': !wide}" />

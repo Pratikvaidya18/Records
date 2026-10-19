@@ -16,6 +16,7 @@ import ProvBadge from './ProvBadge.vue';
 import ChatProgress from './ChatProgress.vue';
 import ChatReturns from './ChatReturns.vue';
 import ChatRunStart from './ChatRunStart.vue';
+import ChatService from './ChatService.vue'; // phase 2 C
 import {downloadFile} from '../api.js';
 import {P, can} from '../nav.js';
 import {fmtValue, REGIME_LABEL} from '../chat.js';
@@ -193,6 +194,7 @@ const tierOf = s => s === 'critical' || s === 'error' ? 'r-err' : s === 'warning
     <ChatRunStart v-else-if="card.type === 'runstart'" :card="card" :uid="uid" @check="x => emit('check', x)" />
 
     <!-- clarifying question / fallback -->
+    <ChatService v-else-if="card.type === 'service'" :card="card" :uid="uid" @note="t => emit('note', t)" />
     <div v-else-if="card.type === 'clarify'" class="r-cc-chips" role="group" aria-label="Choose an answer">
       <button v-for="c in card.chips" :key="c.label" type="button" class="r-chip" @click="emit('chip', {pending: card.pending, patch: c.patch, label: c.label})">{{ c.label }}</button>
     </div>

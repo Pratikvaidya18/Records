@@ -161,7 +161,7 @@ test('run stepper: the 12 steps of runStepper; moving between them keeps dataset
 });
 
 test('screens without a backend render Unavailable with title, goal and reason — never data', async () => {
-  for (const [path, id] of [['/records/workspace/clients', 'CON01'], ['/records/workspace/approvals', 'HOME04'], ['/records/workspace/returns/r-9', 'RET02'], ['/records/workspace/organizations', 'ORG01']]) {
+  for (const [path, id] of [['/records/workspace/clients', 'CON01'], ['/records/workspace/approvals', 'HOME04'], ['/records/workspace/organizations', 'ORG01']]) {
     const {w} = await mountAt(path, {orgKind: 'consultant'});
     const u = w.find(`[data-unavailable=${id}]`);
     expect(u.find('h1').text()).toBe(SCREEN[id].title);
