@@ -18,9 +18,16 @@ const (
 	modeEmployee = "employee"
 	modeOvertime = "overtime"
 	modeBlank    = "blank"
-	modeForm     = "form"   // no columns: one labelled form (card/slip) per employee
-	modeEvent    = "event:" // + fines | damages | advances
+	modeForm     = "form"      // no columns: one labelled form (card/slip) per employee
+	modeEvent    = "event:"    // + fines | damages | advances
+	modeAccident = "accident"  // one row per Accident (acc.* columns)
+	modeMatern   = "maternity" // one row per month record carrying a MaternityCase (mat.* columns)
+	modeCategory = "category"  // one row per skill category (calc.count_men / calc.count_women columns)
 )
+
+// blankByDesign mirrors library.BlankByDesign: a column filled by hand on the
+// printed register; rendered blank and never reported as a missing fact.
+const blankByDesign = "blank_by_design"
 
 // blankRows is the number of ruled empty rows printed when a request carries
 // no employees or months (a blank specimen of the format).
@@ -92,6 +99,9 @@ func isMoneyBinding(b string) bool {
 	case strings.HasPrefix(b, "event.") && strings.HasSuffix(b, ".amount"):
 		return true
 	}
+	if strings.HasPrefix(b, "mat.") && strings.HasSuffix(b, "_amount") {
+		return true
+	}
 	switch b {
 	case "month.gross", "month.total_deductions", "month.net_paid", "calc.total_earnings", "calc.total_deductions", "calc.basic_da":
 		return true
@@ -105,6 +115,7 @@ type rowCtx struct {
 	emp    *workforce.Employee
 	month  *workforce.MonthRecord
 	event  *workforce.Event
+	acc    *workforce.Accident
 	serial int
 }
 
@@ -119,7 +130,8 @@ func (rc rowCtx) code() string {
 }
 
 func perEmployeeBinding(b string) bool {
-	for _, p := range []string{"emp.", "month.", "earn.", "deduct.", "leave.", "calc.total_", "calc.basic_da"} {
+	for _, p := range []string{"emp.", "month.", "earn.", "deduct.", "leave.", "calc.total_", "calc.basic_da", "calc.age", "calc.name_address",
+		"calc.period_wages", "calc.ot_hours_wages", "mat."} {
 		if strings.HasPrefix(b, p) {
 			return true
 		}
@@ -163,6 +175,10 @@ func (r *resolver) header(b string) (string, int) {
 		return fmt.Sprintf("01-%02d-%04d", int(r.month), r.year), resOK
 	case b == "calc.period_to":
 		return fmt.Sprintf("%02d-%02d-%04d", r.days, int(r.month), r.year), resOK
+	case b == "calc.count_men":
+		return r.countGender("M"), resOK
+	case b == "calc.count_women":
+		return r.countGender("F"), resOK
 	case b == "loc.name_address":
 		return joinNonEmpty(", ", loc.Name, loc.Address), resOK
 	case strings.HasPrefix(b, "loc.registrations."):
@@ -177,6 +193,84 @@ func (r *resolver) header(b string) (string, int) {
 		}
 	}
 	return "", resUnknown
+}
+
+// countGender counts the employees of the request (those with a month record
+// when months are present) whose gender is g. It is blank when any
+// employee's gender is not supplied, so a partial count is never printed.
+func (r *resolver) countGender(g string) string {
+	return countGender(r.req.Employees, r.req.Months, g)
+}
+
+func countGender(emps []workforce.Employee, months []workforce.MonthRecord, g string) string {
+	withMonth := map[string]bool{}
+	for _, m := range months {
+		withMonth[m.EmployeeCode] = true
+	}
+	n, any := 0, false
+	for _, e := range emps {
+		if len(months) > 0 && !withMonth[e.Code] {
+			continue
+		}
+		any = true
+		if e.Gender == "" {
+			return ""
+		}
+		if e.Gender == g {
+			n++
+		}
+	}
+	if !any {
+		return ""
+	}
+	return strconv.Itoa(n)
+}
+
+// allOf joins parts with sep, or returns "" when any part is blank: a
+// composite cell is printed only when every fact in it was supplied.
+func allOf(sep string, parts ...string) string {
+	for _, p := range parts {
+		if strings.TrimSpace(p) == "" {
+			return ""
+		}
+	}
+	return strings.Join(parts, sep)
+}
+
+// ageOn is the age in completed years on date at (YYYY-MM-DD dob).
+func ageOn(dob string, at time.Time) string {
+	t, err := time.Parse("2006-01-02", dob)
+	if err != nil || t.After(at) {
+		return ""
+	}
+	y := at.Year() - t.Year()
+	if at.Month() < t.Month() || (at.Month() == t.Month() && at.Day() < t.Day()) {
+		y--
+	}
+	return strconv.Itoa(y)
+}
+
+// age is the employee's age on the accident date (accident rows) or on the
+// last day of the period.
+func (r *resolver) age(rc rowCtx) string {
+	if rc.emp == nil {
+		return ""
+	}
+	at := time.Date(r.year, r.month, r.days, 0, 0, 0, 0, time.UTC)
+	if rc.acc != nil {
+		if t, err := time.Parse("2006-01-02", rc.acc.Date); err == nil {
+			at = t
+		}
+	}
+	return ageOn(rc.emp.DOB, at)
+}
+
+var matComposite = map[string][3]string{
+	"advance":    {"advance_date", "advance_amount", ""},
+	"subsequent": {"subsequent_date", "subsequent_amount", ""},
+	"bonus":      {"bonus_date", "bonus_amount", ""},
+	"leave_s9":   {"leave_s9_date", "leave_s9_amount", ""},
+	"leave_s10":  {"leave_s10_date", "leave_s10_amount", "leave_s10_period"},
 }
 
 func joinNonEmpty(sep string, parts ...string) string {
@@ -194,10 +288,68 @@ func (r *resolver) cell(b string, rc rowCtx) (string, int) {
 	switch {
 	case b == "":
 		return "", resBlank
-	case isSignBinding(b):
+	case isSignBinding(b), b == blankByDesign:
 		return "", resBlank
 	case b == "calc.serial":
 		return strconv.Itoa(rc.serial), resOK
+	case b == "calc.period_from", b == "calc.period_to", b == "calc.count_men", b == "calc.count_women":
+		return r.header(b)
+	case b == "calc.age":
+		return r.age(rc), resOK
+	case b == "calc.age_sex":
+		if rc.emp == nil {
+			return "", resOK
+		}
+		return allOf(" / ", r.age(rc), rc.emp.Gender), resOK
+	case b == "calc.name_address":
+		if rc.emp == nil {
+			return "", resOK
+		}
+		return allOf(", ", rc.emp.Name, rc.emp.Address), resOK
+	case b == "calc.period_wages":
+		if rc.month == nil {
+			return "", resOK
+		}
+		return allOf(": ", r.periodTxt, rc.month.Gross), resOK
+	case b == "calc.ot_hours_wages":
+		if rc.month == nil || rc.month.OTHours == "" {
+			return "", resOK
+		}
+		return allOf(" / ", rc.month.OTHours+" h", rc.month.Earnings["ot_wages"]), resOK
+	case b == "acc.shift_dept_occupation":
+		if rc.acc == nil || rc.emp == nil {
+			return "", resOK
+		}
+		// department and occupation are required; the shift is printed when supplied
+		v := allOf(", ", rc.emp.Department, rc.emp.Designation)
+		if v != "" && rc.acc.Shift != "" {
+			v = rc.acc.Shift + ", " + v
+		}
+		return v, resOK
+	case strings.HasPrefix(b, "acc."):
+		if rc.acc == nil {
+			return "", resOK
+		}
+		if v, ok := jsonField(rc.acc, strings.TrimPrefix(b, "acc.")); ok {
+			return v, resOK
+		}
+	case strings.HasPrefix(b, "mat."):
+		if rc.month == nil || rc.month.Maternity == nil {
+			return "", resOK
+		}
+		f := strings.TrimPrefix(b, "mat.")
+		if c, ok := matComposite[f]; ok {
+			d, _ := jsonField(rc.month.Maternity, c[0])
+			a, _ := jsonField(rc.month.Maternity, c[1])
+			if c[2] == "" {
+				return allOf(" / ", d, a), resOK
+			}
+			p, _ := jsonField(rc.month.Maternity, c[2])
+			return allOf(" / ", d, a, p), resOK
+		}
+		if v, ok := jsonField(rc.month.Maternity, f); ok {
+			return v, resOK
+		}
 	case b == "calc.period":
 		return r.periodTxt, resOK
 	case b == "calc.basic_da":
@@ -281,6 +433,15 @@ func (r *resolver) cell(b string, rc rowCtx) (string, int) {
 			if rc.event == nil {
 				return "", resOK
 			}
+			switch parts[2] {
+			case "date_amount":
+				return allOf(" / ", rc.event.Date, rc.event.Amount), resOK
+			case "particulars_date":
+				if allOf("", rc.event.Particulars, rc.event.Date) == "" {
+					return "", resOK
+				}
+				return rc.event.Particulars + " (" + rc.event.Date + ")", resOK
+			}
 			if v, ok := jsonField(rc.event, parts[2]); ok {
 				return v, resOK
 			}
@@ -295,10 +456,23 @@ func (r *resolver) cell(b string, rc rowCtx) (string, int) {
 // vocabulary (independent of any row's data).
 func (r *resolver) knownColumnBinding(b string) bool {
 	switch {
-	case b == "calc.serial", b == "calc.period", b == "calc.total_earnings", b == "calc.total_deductions", b == "calc.basic_da":
+	case b == "calc.serial", b == "calc.period", b == "calc.total_earnings", b == "calc.total_deductions", b == "calc.basic_da",
+		b == "calc.age", b == "calc.age_sex", b == "calc.name_address", b == "calc.period_from", b == "calc.period_to",
+		b == "calc.period_wages", b == "calc.ot_hours_wages", b == "calc.count_men", b == "calc.count_women",
+		b == "acc.shift_dept_occupation":
 		return true
-	case isSignBinding(b), attDayRe.MatchString(b):
+	case isSignBinding(b), attDayRe.MatchString(b), b == blankByDesign:
 		return true
+	case strings.HasPrefix(b, "acc."):
+		_, ok := jsonField(workforce.Accident{}, strings.TrimPrefix(b, "acc."))
+		return ok
+	case strings.HasPrefix(b, "mat."):
+		f := strings.TrimPrefix(b, "mat.")
+		if _, ok := matComposite[f]; ok {
+			return true
+		}
+		_, ok := jsonField(workforce.MaternityCase{}, f)
+		return ok
 	case strings.HasPrefix(b, "emp."):
 		_, ok := jsonField(workforce.Employee{}, strings.TrimPrefix(b, "emp."))
 		return ok
@@ -312,6 +486,9 @@ func (r *resolver) knownColumnBinding(b string) bool {
 		p := strings.SplitN(b, ".", 3)
 		if len(p) != 3 || (p[1] != "fines" && p[1] != "damages" && p[1] != "advances") {
 			return false
+		}
+		if p[2] == "date_amount" || p[2] == "particulars_date" {
+			return true
 		}
 		_, ok := jsonField(workforce.Event{}, p[2])
 		return ok
@@ -393,6 +570,16 @@ func detectMode(e workforce.FormatEntry) string {
 			}
 		}
 	}
+	for _, c := range e.Columns {
+		switch {
+		case strings.HasPrefix(c.Binding, "acc."):
+			return modeAccident
+		case strings.HasPrefix(c.Binding, "mat."):
+			return modeMatern
+		case c.Binding == "calc.count_men" || c.Binding == "calc.count_women":
+			return modeCategory
+		}
+	}
 	text := strings.ToLower(e.Title + " " + strings.Join(e.TitleLines, " "))
 	if strings.Contains(text, "overtime") || strings.Contains(text, "over-time") || strings.Contains(text, "over time") {
 		for _, c := range e.Columns {
@@ -441,8 +628,8 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 				if first {
 					addMissing(label, "", "", "unbound_column")
 				}
-			case isSignBinding(h.Binding):
-				// signature/thumb impression: left blank by design
+			case isSignBinding(h.Binding), h.Binding == blankByDesign:
+				// signature/thumb impression or hand-filled field: left blank by design
 			case perEmp && !res.knownColumnBinding(h.Binding):
 				if first {
 					unknown[h.Binding] = true
@@ -491,6 +678,8 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 		switch {
 		case c.Binding == "":
 			addMissing(colName(c), "", "", "unbound_column")
+		case c.Binding == blankByDesign:
+			// filled by hand on the printed register; not a missing fact
 		case !res.knownColumnBinding(c.Binding):
 			// Reported once per column as unbound; cells stay blank.
 			unknown[c.Binding] = true
@@ -616,6 +805,39 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 			m.EmptyNote = "No " + kind + " entries in the data supplied for " + res.periodTxt + "."
 			addMissing("entries", "event."+kind, "", "value_not_supplied")
 		}
+	case m.Mode == modeAccident:
+		for _, b := range bases {
+			if b.month == nil {
+				continue
+			}
+			for i := range b.month.Accidents {
+				ctxs = append(ctxs, rowCtx{emp: b.emp, month: b.month, acc: &b.month.Accidents[i]})
+				refs = append(refs, b.code)
+			}
+		}
+		if len(ctxs) == 0 {
+			m.EmptyNote = "No accidents recorded in the data supplied for " + res.periodTxt + "."
+			addMissing("entries", "acc", "", "value_not_supplied")
+		}
+	case m.Mode == modeMatern:
+		for _, b := range bases {
+			if b.month == nil || b.month.Maternity == nil {
+				continue
+			}
+			ctxs = append(ctxs, rowCtx{emp: b.emp, month: b.month})
+			refs = append(refs, b.code)
+		}
+		if len(ctxs) == 0 {
+			m.EmptyNote = "No maternity benefit entries in the data supplied for " + res.periodTxt + "."
+			addMissing("entries", "mat", "", "value_not_supplied")
+		}
+	case m.Mode == modeCategory:
+		members := make([]rowCtx, 0, len(bases))
+		for _, b := range bases {
+			members = append(members, rowCtx{emp: b.emp, month: b.month})
+		}
+		buildCategoryRows(m, res, members, unknown, addMissing)
+		return finishModel(m, unknown), nil
 	default:
 		for _, b := range bases {
 			ctxs = append(ctxs, rowCtx{emp: b.emp, month: b.month})
@@ -679,4 +901,139 @@ func finishModel(m *docModel, unknown map[string]bool) *docModel {
 		m.Totals = totals
 	}
 	return m
+}
+
+// categoryOrder is the print order of skill categories in category registers.
+var categoryOrder = map[string]int{"unskilled": 0, "semi_skilled": 1, "skilled": 2, "highly_skilled": 3}
+
+// buildCategoryRows fills a category register (Equal Remuneration Form D):
+// one row per skill category. Counts come from the members' gender; every
+// other column prints the members' common value, the range "min – max" when
+// numeric values differ, or the distinct values when text differs. A column
+// is blank (a missing fact) when any member's value is not supplied, so a
+// partial figure is never printed. Totals are not computed: the columns are
+// rates and counts per category, not amounts payable.
+func buildCategoryRows(m *docModel, res *resolver, members []rowCtx, unknown map[string]bool,
+	addMissing func(col, binding, emp, reason string)) {
+	groups := map[string][]rowCtx{}
+	var keys []string
+	for _, rc := range members {
+		k := ""
+		if rc.emp != nil {
+			k = rc.emp.SkillCategory
+		}
+		if _, ok := groups[k]; !ok {
+			keys = append(keys, k)
+		}
+		groups[k] = append(groups[k], rc)
+	}
+	sort.SliceStable(keys, func(i, j int) bool {
+		oi, iok := categoryOrder[keys[i]]
+		oj, jok := categoryOrder[keys[j]]
+		switch {
+		case keys[i] == "" || keys[j] == "":
+			return keys[j] == "" && keys[i] != ""
+		case iok && jok:
+			return oi < oj
+		case iok != jok:
+			return iok
+		}
+		return keys[i] < keys[j]
+	})
+	for i := range m.Money {
+		m.Money[i] = false
+	}
+	for gi, k := range keys {
+		g := groups[k]
+		row := make([]string, len(m.Columns))
+		ref := "category:" + k
+		for j, c := range m.Columns {
+			if unknown[c.Binding] {
+				continue
+			}
+			var v string
+			switch c.Binding {
+			case "calc.serial":
+				v = strconv.Itoa(gi + 1)
+			case "calc.count_men", "calc.count_women":
+				var emps []workforce.Employee
+				for _, rc := range g {
+					if rc.emp != nil {
+						emps = append(emps, *rc.emp)
+					}
+				}
+				gender := "M"
+				if c.Binding == "calc.count_women" {
+					gender = "F"
+				}
+				v = countGender(emps, nil, gender)
+			default:
+				var vals []string
+				st := resOK
+				for _, rc := range g {
+					rc.serial = gi + 1
+					x, s := res.cell(c.Binding, rc)
+					st = s
+					if s != resOK {
+						break
+					}
+					if x == "" {
+						vals = nil
+						break
+					}
+					vals = append(vals, x)
+				}
+				if st != resOK {
+					continue
+				}
+				v = summarise(vals)
+			}
+			row[j] = v
+			if v == "" && c.Binding != "" {
+				addMissing(colName(c), c.Binding, ref, "value_not_supplied")
+			}
+		}
+		m.Rows = append(m.Rows, row)
+		m.RowRef = append(m.RowRef, ref)
+	}
+}
+
+// summarise reduces one column's member values to a single printed value.
+func summarise(vals []string) string {
+	if len(vals) == 0 {
+		return ""
+	}
+	distinct := []string{}
+	seen := map[string]bool{}
+	numeric := true
+	for _, v := range vals {
+		if !seen[v] {
+			seen[v] = true
+			distinct = append(distinct, v)
+		}
+		numeric = numeric && isNumeric(v)
+	}
+	if len(distinct) == 1 {
+		return distinct[0]
+	}
+	if numeric {
+		lo, hi := distinct[0], distinct[0]
+		for _, v := range distinct[1:] {
+			if cmpDecimal(v, lo) < 0 {
+				lo = v
+			}
+			if cmpDecimal(v, hi) > 0 {
+				hi = v
+			}
+		}
+		return lo + " – " + hi
+	}
+	sort.Strings(distinct)
+	return strings.Join(distinct, "; ")
+}
+
+func cmpDecimal(a, b string) int {
+	x, _ := new(big.Rat).SetString(a)
+	y, _ := new(big.Rat).SetString(b)
+	return x.Cmp(y)
 }
