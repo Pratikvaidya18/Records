@@ -139,3 +139,35 @@ func errForbidden(capability string) *apiError {
 }
 
 var errOutOfScope = &apiError{Status: http.StatusForbidden, Code: "out_of_scope", Msg: "this action covers locations outside your access"}
+
+// phase 2: review (workstream B) — exact-version approvals, facts and
+// component classification, missing-information requests, advisory,
+// secure delivery and column mapping. Added to the phase-1 roles above.
+var reviewCaps = struct{ all, work, decide []string }{
+	// every role may read these screens (auditors included)
+	all: []string{"advisory.read", "delivery.read"},
+	// preparing roles: request approval, record classification decisions,
+	// map files, prepare and answer requests, share approved artefacts
+	work: []string{"approval.request", "fact.write", "mapping.write", "collection.write", "collection.respond",
+		"advisory.request", "delivery.send", "delivery.revoke"},
+	// reviewers and client approvers decide and may answer requests
+	// addressed to them
+	decide: []string{"approval.decide", "collection.respond", "advisory.request"},
+}
+
+func init() {
+	for id, d := range roleTable {
+		add := append([]string(nil), reviewCaps.all...)
+		switch {
+		case d.Admin:
+			add = append(add, reviewCaps.work...)
+			add = append(add, "approval.decide")
+		case contains(d.Caps, "approval.decide"):
+			add = append(add, reviewCaps.decide...)
+		case contains(d.Caps, "output.create"):
+			add = append(add, reviewCaps.work...)
+		}
+		d.Caps = caps(d.Caps, add)
+		roleTable[id] = d
+	}
+}
