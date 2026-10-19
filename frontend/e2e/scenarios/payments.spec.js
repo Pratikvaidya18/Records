@@ -78,7 +78,7 @@ test('SC-221 happy path: order at the quoted total (paise) → signed checkout c
   const v = await o.api.post('/billing/payments/verify', { intent_id: ord.intent_id, razorpay_order_id: ord.order_id, razorpay_payment_id: pay, razorpay_signature: hmac(KEY_SECRET, `${ord.order_id}|${pay}`) })
   expect(v.status, JSON.stringify(v.body).slice(0, 300)).toBe(200)
   expect(v.body.invoice.status).toBe('paid')
-  expect(v.body.invoice.payment.provider_ref).toBe(pay)
+  expect(v.body.invoice.payment.provider_reference).toBe(pay)
   expect(await available(o.api)).toBe(before + Number(quote.credits))
   // the browser callback twice: the same invoice, credited once
   const again = await o.api.post('/billing/payments/verify', { intent_id: ord.intent_id, razorpay_order_id: ord.order_id, razorpay_payment_id: pay, razorpay_signature: hmac(KEY_SECRET, `${ord.order_id}|${pay}`) })
@@ -112,8 +112,9 @@ test('SC-223 webhook first, then the browser: one invoice, credited once; a repl
   const v = await o.api.post('/billing/payments/verify', { intent_id: ord.intent_id, razorpay_order_id: ord.order_id, razorpay_payment_id: pay, razorpay_signature: hmac(KEY_SECRET, `${ord.order_id}|${pay}`) })
   expect(v.status).toBe(200)
   expect(await available(o.api)).toBe(credited)
-  const invoices = (await o.api.get('/billing/invoices')).body
-  expect(JSON.stringify(invoices).split(pay).length - 1).toBe(1)
+  const body = (await o.api.get('/billing/invoices')).body
+  const list = Array.isArray(body) ? body : body.items || body.invoices || []
+  expect(list.filter(i => i.payment?.provider_reference === pay)).toHaveLength(1)
 })
 
 test('SC-224 a webhook with a bad signature or no event id is rejected', async () => {
