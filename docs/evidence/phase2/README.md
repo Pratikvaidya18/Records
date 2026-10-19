@@ -1,0 +1,15 @@
+# Phase 2 screen evidence (19 October 2026)
+
+Screen captures from the running application (real Go API, synthetic data), taken by each workstream while
+building its screens. `*-desktop.png` is 1440×900, `*-mobile.png` is 390×844; `e2e_*` are steps captured by the
+Playwright journeys.
+
+| Folder | Workstream | Screens |
+|---|---|---|
+| `screens/B` | Approvals and run steps | HOME04, RUN05 mapping, RUN06 templates/synonyms/manager, RUN07 facts and s.2(y) classification, RUN09 requests, RUN10 advisory, RUN12 approval, RUN15 delivery, CL-RUN-08/12, CL-REP-03; journeys PR-14, PR-15 |
+| `screens/C` | Managed service | Client request, support grant, Karma queue and case, acting in the client workspace, bundle, delivery, revoke, returns workbench |
+| `screens/D` | Governance | GOV01 register builder (list, columns, bindings, calculations, page, scope, test, submit), GOV02 rules, GOV03 sandbox, GOV04 releases, GOV05 config, library/scope/template admin; journey PR-17 |
+| `screens/E` | Administration | Audit log, support grant, acting, CMS publish, pricing version, operations |
+
+Workstreams A, F, G and H add their captures when they finish. The full walkthrough video for phase 2 is
+recorded after the from-scratch pipeline run.
