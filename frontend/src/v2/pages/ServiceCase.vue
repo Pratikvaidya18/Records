@@ -6,7 +6,7 @@
 import {computed, onMounted, reactive, ref, watch} from 'vue';
 import ApiAlert from '../components/ApiAlert.vue';
 import RLink from '../components/RLink.vue';
-import {api, setActingOrg, loadMe} from '../api.js';
+import {api, setActing, loadMe} from '../api.js';
 import {route, navigate} from '../router.js';
 import {SVC, CASE_STATUS, SLA, PRIORITIES, PRIORITY_LABEL, ATTACH_KINDS, typeLabel, statusLabel, when, day} from '../managed.js';
 
@@ -55,10 +55,9 @@ async function setPriority() { await act('prio', 'priority', {priority: prio.val
 async function attach() { if (await act('attach', 'attachments', {kind: att.kind, ref_id: att.ref.trim()}, 'Output attached to the case.')) att.ref = ''; }
 
 async function openWorkspace() {
-  setActingOrg(c.value.client_org_id);
-  sessionStorage.setItem('records.acting-case', c.value.id);
+  setActing({org_id: c.value.client_org_id, org_name: c.value.client_org_name});
   try { await loadMe(); navigate('/records/workspace'); }
-  catch (e) { setActingOrg(''); actionError.value = e; }
+  catch (e) { setActing(null); actionError.value = e; await loadMe().catch(() => {}); }
 }
 
 const ctx = computed(() => c.value?.client_context || {});

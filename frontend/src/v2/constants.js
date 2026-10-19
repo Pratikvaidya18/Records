@@ -90,8 +90,9 @@ export const BUNDLE_STATUS = {
   done: {label: 'Done', cls: 'r-ok'},
   partial: {label: 'Partial', cls: 'r-warn'},
   failed: {label: 'Failed', cls: 'r-err'},
+  cancelled: {label: 'Cancelled', cls: ''}, // phase 2 E: cancelled by operations
 };
-export const TERMINAL_BUNDLE = new Set(['done', 'failed', 'partial']);
+export const TERMINAL_BUNDLE = new Set(['done', 'failed', 'partial', 'cancelled']);
 
 export const APPLICABILITY = {
   applicable: {label: 'Applicable', cls: 'r-ok'},

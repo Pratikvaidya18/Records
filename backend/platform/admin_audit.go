@@ -469,7 +469,7 @@ type auditFilter struct {
 // auditScope resolves which orgs the caller may read: their own org, or
 // every org for a platform org member with audit.read.
 func (s *Server) auditScope(a *authCtx, want string) ([]string, *apiError) {
-	if a.Org.Kind != "platform" || a.Grant != nil {
+	if a.Org.Kind != "platform" || a.Grant != nil || !a.can("audit.platform") {
 		if want != "" && want != a.Org.ID {
 			return nil, errNotFoundAPI
 		}
@@ -624,13 +624,14 @@ func (s *Server) handleAuditList(w http.ResponseWriter, r *http.Request, _ param
 	}
 	names := s.orgNames()
 	orgs := []map[string]string{}
-	if a.Org.Kind == "platform" && a.Grant == nil {
+	cross := a.Org.Kind == "platform" && a.Grant == nil && a.can("audit.platform")
+	if cross {
 		for _, id := range s.auditLog().orgs() {
 			orgs = append(orgs, map[string]string{"id": id, "name": names[id]})
 		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": items, "more": more, "org_names": names, "orgs": orgs,
-		"cross_org": a.Org.Kind == "platform" && a.Grant == nil, "from": f.from, "to": f.to, "problems": problems,
+		"cross_org": cross, "from": f.from, "to": f.to, "problems": problems,
 		"format": "JSONL per org per month; each line carries the sha256 of the previous line (prev) and a sequence number; bodies are never stored"})
 	return nil
 }
