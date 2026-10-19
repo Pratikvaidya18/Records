@@ -111,7 +111,11 @@ func TestValidBinding(t *testing.T) {
 		"leave.EL", "loc.principal_employer", "loc.registrations.pf_code", "org.name", "calc.serial",
 		"event.fines.amount", "event.advances.installment", "sign.employee", "sign.employer",
 		"blank_by_design", "emp.nature_of_work", "emp.aadhaar_masked", "month.ot_rate", "month.leave_closing", "earn.washing_allowance",
-		"calc.age_sex", "calc.count_men", "event.damages.showed_cause", "event.advances.date_amount", "acc.notice_date", "mat.leave_s10"}
+		"calc.age_sex", "calc.count_men", "event.damages.showed_cause", "event.advances.date_amount", "acc.notice_date", "mat.leave_s10",
+		"emp.surname", "emp.home_state", "emp.journey_paid_date", "month.payment_ref", "month.wage_period_kind", "att.in:1", "att.out:31",
+		"rate.basic", "rate.allowances", "leave.CL.closing", "leave.EL.opening", "bonus.amount", "event.recoveries.type", "event.fines.type",
+		"calc.year_salary_wage", "calc.year_days_worked", "calc.cal_year_days_worked", "calc.period_from_to", "calc.allowances",
+		"deduct.society", "earn.leave_wages"}
 	for _, b := range good {
 		if !ValidBinding(b) {
 			t.Errorf("ValidBinding(%q) = false", b)
@@ -120,7 +124,9 @@ func TestValidBinding(t *testing.T) {
 	bad := []string{"emp", "emp.salary", "emp.name.x", "month.attendance", "earn.gross", "deduct.loan", "att.day:0",
 		"att.day:32", "att.day:01", "att.day:", "att.day:x", "leave.el", "loc.registrations", "loc.registrations.PF",
 		"org.pan", "calc.total", "event.fines", "event.bonus.amount", "sign.witness", "foo.bar", " emp.name", "EMP.name",
-		"blank_by_design.x", "blank", "acc", "acc.bogus", "mat.bogus", "mat.advance.date", "event.fines.bogus", "emp.aadhaar"}
+		"blank_by_design.x", "blank", "acc", "acc.bogus", "mat.bogus", "mat.advance.date", "event.fines.bogus", "emp.aadhaar",
+		"att.in:0", "att.out:32", "att.in:", "att.in:01", "rate.hra", "rate", "leave.CL.balance", "leave.cl.closing", "leave.EL.closing.x",
+		"bonus.bogus", "bonus", "event.recoveries", "calc.year_wages", "deduct.loan"}
 	for _, b := range bad {
 		if ValidBinding(b) {
 			t.Errorf("ValidBinding(%q) = true", b)

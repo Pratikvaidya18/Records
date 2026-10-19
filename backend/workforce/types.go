@@ -207,12 +207,14 @@ type Accident struct {
 	DaysAbsent string `json:"days_absent,omitempty"`
 }
 
-// MaternityCase holds the Maternity Benefit Act register facts for one woman
+// MaternityCase holds the Maternity Benefit Act register facts (and the
+// same facts of the Code on Social Security register of women employees,
+// whose sections 62-65 re-enact sections 6-10 of the Act) for one woman
 // employee, reported on the month record of the period in which the entries
 // were made. Payment facts are a date and an exact amount; the register
 // prints them together and stays blank when either is missing.
 type MaternityCase struct {
-	LaidOff              string `json:"laid_off,omitempty"` // dates on which she was laid off and not employed
+	LaidOff              string `json:"laid_off,omitempty"` // dates (with month and year) on which she was employed, laid off and not employed, as recorded
 	DaysEmployed         string `json:"days_employed,omitempty"`
 	NoticeDate           string `json:"notice_date,omitempty"` // notice under section 6
 	DischargeDate        string `json:"discharge_date,omitempty"`
@@ -226,9 +228,9 @@ type MaternityCase struct {
 	SubsequentAmount     string `json:"subsequent_amount,omitempty"`
 	BonusDate            string `json:"bonus_date,omitempty"` // medical bonus under section 8
 	BonusAmount          string `json:"bonus_amount,omitempty"`
-	LeaveS9Date          string `json:"leave_s9_date,omitempty"`
+	LeaveS9Date          string `json:"leave_s9_date,omitempty"` // leave for miscarriage / MTP / tubectomy: MB Act ss.9, 9A; SS Code s.65(1),(3)
 	LeaveS9Amount        string `json:"leave_s9_amount,omitempty"`
-	LeaveS10Date         string `json:"leave_s10_date,omitempty"`
+	LeaveS10Date         string `json:"leave_s10_date,omitempty"` // leave for illness arising out of pregnancy etc.: MB Act s.10; SS Code s.65(2)
 	LeaveS10Amount       string `json:"leave_s10_amount,omitempty"`
 	LeaveS10Period       string `json:"leave_s10_period,omitempty"`
 	Nominee              string `json:"nominee,omitempty"`
