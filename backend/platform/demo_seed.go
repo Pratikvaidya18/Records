@@ -37,6 +37,9 @@ var DemoPersonas = []DemoPersona{
 // SeedDemo creates the demo organisation, its sample dataset and the
 // personas unless the administrator account already exists.
 func (s *Server) SeedDemo() error {
+	if err := s.seedKarmaDemo(); err != nil { // phase 2 C: Karma managed-service org (karma_seed.go)
+		return err
+	}
 	if err := s.seedOrgDemo(); err != nil { // phase 2 A: consultant and contractor tenants (demo_seed_org.go)
 		return err
 	}
