@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Insights (workstream H): CL-INS-01 compliance score, ADM-SCORE-01 score
@@ -1009,10 +1011,27 @@ func (s *Server) hRecommendations(a *authCtx) ([]hRecommendation, *apiError) {
 				RuleIDs: []string{f.Check}, Locations: []string{locName[f.LocationID]}, LocationID: f.LocationID, Period: snap.Period, OwnerRole: role, DueDate: due(days),
 				Severity: f.Severity, Count: g.n, LinkType: "finding", LinkID: f.Key})
 		}
+		// One calendar read labels every overdue return (no per-return lookups).
+		retByID := map[string]workforce.ReturnDue{}
+		if items, _, e := s.calendar(a.Org.ID, snap.Period, snap.Period); e == nil {
+			for _, it := range items {
+				retByID[it.ID] = it
+			}
+		}
 		for _, id := range snap.OverdueReturns {
+			rd, known := retByID[id]
+			if known && !a.inScope(rd.LocationID) {
+				continue
+			}
+			title := "Overdue return " + id
+			var locs []string
+			if known {
+				title = "Overdue: " + rd.Obligation + " — " + rd.LocationName + " (due " + rd.DueDate + ")"
+				locs = []string{rd.LocationName}
+			}
 			recs = append(recs, hRecommendation{ID: "rec_" + sha256Hex([]byte("ret|" + id))[:24], Priority: "P0", Type: "Return evidence pending",
-				Title: "Overdue return " + id, Detail: "File the return and record the acknowledgement reference.", RuleIDs: []string{"RETURN_OVERDUE"},
-				OwnerRole: "Admin", DueDate: due(2), Severity: "critical", Count: 1, LinkType: "return", LinkID: id, Period: snap.Period})
+				Title: title, Detail: "File the return and record the acknowledgement reference.", RuleIDs: []string{"RETURN_OVERDUE"}, Locations: locs,
+				LocationID: rd.LocationID, OwnerRole: "Admin", DueDate: due(2), Severity: "critical", Count: 1, LinkType: "return", LinkID: id, Period: snap.Period})
 		}
 	}
 	rows, _, _, _ := s.hRecordRows(a)

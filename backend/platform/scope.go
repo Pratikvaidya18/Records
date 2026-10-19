@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Scope (workstream H): CL-SCOPE-01 scope builder, CL-SCOPE-02 matrix,
@@ -204,7 +206,7 @@ func (s *Server) hBuildScope(orgID string, locs []workforce.Location, period str
 				continue
 			}
 			locItems = append(locItems, ScopeItem{ObligationKey: "return|unsupported|" + u.Obligation, ItemType: "return", Name: u.Obligation, Act: u.Obligation,
-				ActCode: "other", StateScope: loc.State, AutoGeneration: "N", TemplateStatus: "not_found", Status: "insufficient_evidence", Source: "returns_calendar",
+				ActCode: "other", StateScope: loc.State, AutoGeneration: "N", TemplateStatus: "not_found", Status: "not_computed", Source: "returns_calendar",
 				Why: ScopeWhy{ActRule: u.Obligation, Triggers: []string{"location in " + loc.State}, RegimeBasis: u.Reason, Regime: regime, Sources: []string{"returns calendar: not computed"}}})
 		}
 		// 4. licences and registrations (APPLICABILITY_MATRIX establishment rows)
@@ -841,6 +843,10 @@ func (s *Server) hCheckEvidenceRef(a *authCtx, id string) *apiError {
 }
 
 func (s *Server) hHandleListOverrides(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	limit, offset, e := hPageParams(r)
+	if e != nil {
+		return e
+	}
 	list, err := s.repo.ListScopeOverrides(a.Org.ID)
 	if err != nil {
 		return repoErr(err)
@@ -851,7 +857,8 @@ func (s *Server) hHandleListOverrides(w http.ResponseWriter, r *http.Request, _ 
 			out = append(out, o)
 		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": out, "reasons": hOverrideReasons})
+	page, next := hPage(out, limit, offset)
+	writeJSON(w, http.StatusOK, map[string]any{"items": page, "next_offset": next, "total": len(out), "reasons": hOverrideReasons})
 	return nil
 }
 
@@ -940,6 +947,10 @@ var hRequestKinds = map[string]string{"should_not_apply": "Should not apply to t
 	"details_wrong": "Details are wrong (form, frequency, authority)"}
 
 func (s *Server) hHandleListScopeRequests(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	limit, offset, e := hPageParams(r)
+	if e != nil {
+		return e
+	}
 	list, err := s.repo.ListScopeRequests(a.Org.ID)
 	if err != nil {
 		return repoErr(err)
@@ -950,7 +961,8 @@ func (s *Server) hHandleListScopeRequests(w http.ResponseWriter, r *http.Request
 			out = append(out, x)
 		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": out, "kinds": hRequestKinds, "can_review": a.can("scope.review")})
+	page, next := hPage(out, limit, offset)
+	writeJSON(w, http.StatusOK, map[string]any{"items": page, "next_offset": next, "total": len(out), "kinds": hRequestKinds, "can_review": a.can("scope.review")})
 	return nil
 }
 
@@ -1086,6 +1098,16 @@ func (s *Server) hHandleDecideScopeRequest(w http.ResponseWriter, r *http.Reques
 
 // ---------- CL-RUN-03 applicability config ----------
 
+// hRunRow reports whether a scope item is a row of the run applicability
+// config: the Config_Applicability sheet is keyed by register, so returns and
+// maintain-only records are decided in their own screens.
+func hRunRow(a *authCtx, it ScopeItem, locs map[string]bool) bool {
+	if it.ItemType != "register" || !a.inScope(it.LocationID) || (len(locs) > 0 && !locs[it.LocationID]) {
+		return false
+	}
+	return it.Status != "not_applicable" && it.Status != "superseded"
+}
+
 func (s *Server) hHandleRunApplicability(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	v, ok, e := s.hLatestScope(a)
 	if e != nil {
@@ -1104,7 +1126,7 @@ func (s *Server) hHandleRunApplicability(w http.ResponseWriter, r *http.Request,
 	}
 	rows := []map[string]any{}
 	for _, it := range v.Items {
-		if !a.inScope(it.LocationID) || (len(want) > 0 && !want[it.LocationID]) || it.Status == "not_applicable" || it.Status == "superseded" {
+		if !hRunRow(a, it, want) {
 			continue
 		}
 		row := map[string]any{"item_id": it.ID, "location_id": it.LocationID, "location_name": it.LocationName, "register_key": it.ObligationKey,
@@ -1179,7 +1201,7 @@ func (s *Server) hHandleFinalizeApplicability(w http.ResponseWriter, r *http.Req
 	var unresolved []string
 	fmts := map[string]bool{}
 	for _, it := range v.Items {
-		if !a.inScope(it.LocationID) || (len(locSet) > 0 && !locSet[it.LocationID]) || it.Status == "not_applicable" || it.Status == "superseded" {
+		if !hRunRow(a, it, locSet) {
 			continue
 		}
 		if _, held := ovr[it.Key]; held {

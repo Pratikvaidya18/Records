@@ -12,7 +12,7 @@ import {ORG_PARENT} from '../org/routes.js';
 import {route, navigate} from '../router.js';
 import {session, logout} from '../api.js';
 import {store, refreshDatasets, refreshBundles, hasSampleData, currentTier, runningBundles, resetStore, run, runFrom, runTo} from '../store.js';
-import {sidebar, access, MENUS, SCREENS, P} from '../nav.js';
+import {sidebar, access, MENUS, SCREENS, P, OWNER_PARENT} from '../nav.js';
 import {iconFor} from '../icons.js';
 import {inlineFor, chatBus} from '../inline.js';
 import {TIER_SHORT, orgKindLabel, periodLabel} from '../constants.js';
@@ -43,7 +43,7 @@ const PARENT = {...ORG_PARENT, RUN02: 'RUN01', RUN04: 'RUN03', RUN05: 'RUN03', R
 const current = computed(() => {
   const ids = new Set(sidebar.value.flatMap(g => g.items.map(i => i.id)));
   if (ids.has(route.name)) return route.name;
-  let p = PARENT[route.name];
+  let p = PARENT[route.name] || OWNER_PARENT[route.name];
   while (p && !ids.has(p)) p = PARENT[p];
   return p || '';
 });
