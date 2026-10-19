@@ -4,6 +4,9 @@ import BrandLogo from './BrandLogo.vue';
 import RLink from './RLink.vue';
 import Icon from './Icon.vue';
 import RightRail from './RightRail.vue';
+import ContextSwitcher from './ContextSwitcher.vue'; // phase 2 A
+import {wctx} from '../workContext.js';
+import {ORG_PARENT} from '../org/routes.js';
 import {route, navigate} from '../router.js';
 import {session, logout} from '../api.js';
 import {store, refreshDatasets, refreshBundles, hasSampleData, currentTier, runningBundles, resetStore, run, runFrom, runTo} from '../store.js';
@@ -33,7 +36,7 @@ onMounted(() => {
 onUnmounted(() => { mq?.removeEventListener?.('change', onMq); window.removeEventListener('keydown', onKey); });
 
 // Which menu item is current: the screen itself, or the menu entry a screen belongs under.
-const PARENT = {RUN02: 'RUN01', RUN04: 'RUN03', RUN05: 'RUN03', RUN07: 'RUN01', RUN08: 'RUN01', RUN09: 'RUN01', RUN10: 'RUN01', RUN11: 'RUN01', RUN12: 'RUN01', RUN13: 'RUN01', RUN14: 'RUN01', RUN15: 'RUN01',
+const PARENT = {...ORG_PARENT, RUN02: 'RUN01', RUN04: 'RUN03', RUN05: 'RUN03', RUN07: 'RUN01', RUN08: 'RUN01', RUN09: 'RUN01', RUN10: 'RUN01', RUN11: 'RUN01', RUN12: 'RUN01', RUN13: 'RUN01', RUN14: 'RUN01', RUN15: 'RUN01',
   RET02: 'RET01', data: 'RUN03', 'library-detail': 'REP01', classic: 'RUN06', PUB05: 'HOME01', 'notice-data': 'ORG03'};
 const current = computed(() => {
   const ids = new Set(sidebar.value.flatMap(g => g.items.map(i => i.id)));
@@ -72,8 +75,9 @@ async function signOut() {
         </div>
         <div class="r-top-meta">
           <span class="r-xs r-muted r-hide-sm">{{ orgKindLabel(session.org?.kind) }} · {{ wsLabel }}</span>
-          <span v-if="scopeText" class="r-ctx-pill r-hide-sm" title="Location scope of the current run">{{ scopeText }}</span>
-          <span v-if="periodText" class="r-ctx-pill r-hide-sm" title="Processing period of the current run">{{ periodText }}</span>
+          <ContextSwitcher />
+          <span v-if="scopeText && !(wctx.available && wctx.loaded)" class="r-ctx-pill r-hide-sm" title="Location scope of the current run">{{ scopeText }}</span>
+          <span v-if="periodText && !(wctx.available && wctx.loaded)" class="r-ctx-pill r-hide-sm" title="Processing period of the current run">{{ periodText }}</span>
           <RLink :to="P.billing" class="r-badge r-accent r-plan-badge" :title="'Current plan tier: ' + TIER_SHORT[currentTier]">{{ TIER_SHORT[currentTier] }} plan</RLink>
           <span v-if="hasSampleData" class="r-demo-chip r-hide-sm" title="This organisation has the built-in synthetic demo dataset loaded. All names and numbers in it are invented.">Synthetic demo data</span>
         </div>
