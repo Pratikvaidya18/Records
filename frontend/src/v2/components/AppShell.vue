@@ -65,7 +65,7 @@ async function signOut() {
 }
 </script>
 <template>
-  <div class="r-app" :class="{'nav-open': open, 'with-rail': wide}">
+  <div class="r-app" :class="{'nav-open': open, 'with-rail': wide && access.workspace !== 'administration'}">
     <a class="r-skip" href="#r-main">Skip to content</a>
     <header class="r-topbar">
       <button type="button" class="r-btn r-ghost r-sm r-app-menu" :aria-expanded="open" aria-controls="r-side" @click="open = !open"><Icon :name="open ? 'x' : 'menu'" /><span class="r-app-menu-txt">Menu</span></button>
@@ -116,7 +116,7 @@ async function signOut() {
             <nav v-if="crumb" class="r-crumbs r-xs" aria-label="Breadcrumb"><RLink :to="P.myspace">MySpace</RLink> <span aria-hidden="true">/</span> <RLink :to="P.overview">{{ wsLabel || 'Workspace' }}</RLink> <span aria-hidden="true">/</span> <span aria-current="page">{{ crumb }}</span></nav>
             <slot />
           </main>
-          <RightRail v-if="wide || mq" :class="{'r-rail-below': !wide}" />
+          <RightRail v-if="(wide || mq) && access.workspace !== 'administration'" :class="{'r-rail-below': !wide}" />
         </div>
       </div>
     </div>

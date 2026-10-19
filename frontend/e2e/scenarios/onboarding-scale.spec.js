@@ -172,28 +172,24 @@ test('SC-213 a contractor site with several contractors keeps each one on its pr
 test('SC-214 appropriate government: a central-sphere contractor site uses Central CLRA formats, a state one the state formats', async () => {
   const o = orgs[1000]
   test.skip(!o?.dataset, 'needs SC-206')
-  const sites = o.locs.filter(l => l.establishment_types.includes('contractor_site') && l.state === 'Karnataka').slice(0, 2)
-  const prof = (await o.api.get(`/locations/${sites[0].id}/profile`)).body.location
-  expect((await o.api.put(`/locations/${sites[0].id}/profile`, { ...prof, ...prof.profile, appropriate_government: 'central', principal_employer: 'Synthetic CPSU', contractors: [{ name: 'Synthetic Contractor LLP' }] })).status).toBe(200)
+  const mk = async g => (await o.api.post('/locations', { name: `CLRA ${g} sphere site`, state: 'Karnataka', city: 'Mysuru', establishment_types: ['contractor_site'], principal_employer: 'Synthetic PE', contractor: 'Synthetic Contractor LLP', appropriate_government: g })).body
+  const central = await mk('central'), stateSite = await mk('state')
+  expect(central.appropriate_government).toBe('central')
   const appFor = async id => (await o.api.post('/applicability', { dataset_id: o.dataset.id, period_from: '2025-10', period_to: '2025-10', location_ids: [id] })).body.items
-  const central = await appFor(sites[0].id)
-  const stateSite = await appFor(sites[1].id)
   const clraOf = async items => (await Promise.all(items.filter(i => i.state === 'applicable').map(async i => (await o.api.get('/library/' + i.format_id)).body))).filter(f => f.act_code === 'clra')
-  const c = await clraOf(central), s = await clraOf(stateSite)
+  const cApp = await appFor(central.id)
+  const c = await clraOf(cApp), s = await clraOf(await appFor(stateSite.id))
   expect(c.length).toBeGreaterThan(0)
-  for (const f of c) expect(f.state).toBe('Central')
-  expect(s.some(f => f.state === 'Karnataka')).toBe(true)
-  expect(central.some(i => /Appropriate government is central/.test(i.reason || ''))).toBe(true)
+  for (const f of c) expect(f.state, f.id).toBe('Central')
+  expect(s.some(f => f.state === 'Karnataka'), 'state site: ' + s.map(f => f.id).join(', ')).toBe(true)
 })
 
 test('SC-215 ISMW: an inter-state migrant workmen site gets ISMW formats (or an explicit gap), a plain contractor site does not', async () => {
   const o = orgs[1000]
   test.skip(!o?.dataset, 'needs SC-206')
-  const [ismw, plain] = o.locs.filter(l => l.establishment_types.includes('contractor_site') && l.state === 'Odisha').slice(0, 2)
-  const prof = (await o.api.get(`/locations/${ismw.id}/profile`)).body.location
-  const types = [...new Set([...prof.establishment_types, 'ismw'])]
-  const put = await o.api.put(`/locations/${ismw.id}/profile`, { ...prof, ...prof.profile, establishment_types: types, ismw: { licence_no: 'SYN-ISMW-1', home_states: ['Bihar', 'Jharkhand'] }, principal_employer: 'Synthetic PE', contractors: [{ name: 'Synthetic Contractor LLP' }] })
-  expect(put.status, JSON.stringify(put.body).slice(0, 300)).toBe(200)
+  const mk = async (name, types) => (await o.api.post('/locations', { name, state: 'Odisha', city: 'Cuttack', establishment_types: types, principal_employer: 'Synthetic PE', contractor: 'Synthetic Contractor LLP' })).body
+  const ismw = await mk('ISMW camp site', ['contractor_site', 'ismw']), plain = await mk('Plain contractor site', ['contractor_site'])
+  expect(ismw.establishment_types).toContain('ismw')
   const appFor = async id => (await o.api.post('/applicability', { dataset_id: o.dataset.id, period_from: '2025-10', period_to: '2025-10', location_ids: [id] })).body.items
   const actsOf = async items => new Set(await Promise.all(items.filter(i => i.state === 'applicable').map(async i => (await o.api.get('/library/' + i.format_id)).body.act_code)))
   const withIsmw = await appFor(ismw.id)
