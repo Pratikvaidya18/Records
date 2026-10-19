@@ -123,8 +123,9 @@ const staffName = id => data.value?.staff?.find(s => s.id === id)?.name || '';
 </template>
 
 <style>
-.r-svc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.r-svc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px;margin:16px 0}
 .r-svc-stat{text-align:left;cursor:pointer;font:inherit}
+.r-svc-stats .r-badge{white-space:normal;line-height:1.3}
 .r-svc-stat:hover{border-color:var(--r-orange)}
 .r-svc-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
 .r-svc-bulk{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
