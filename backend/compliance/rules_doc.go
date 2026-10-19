@@ -64,7 +64,7 @@ Owner integrity, payroll arithmetic, mapping, completeness, consistency, readine
 
 Owner Critical → critical (blocking), High → error, Medium → warning, Low → warning (owner severity is kept on the rule).
 `)
-	b.WriteString("\n## Rules\n\n| ID | Origin | Family | Bucket | Title | Tier | Severity | Flags | Legal reference | Provenance | Effective | Implementation | Status |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
+	b.WriteString("\n## Rules\n\n| ID | Origin | Family | Bucket | Title | Tier | Severity | Flags | Legal reference | Source | Provenance | Effective | Implementation | Tests | Status |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
 	rules := append([]Rule(nil), ruleCat.Rules...)
 	sort.SliceStable(rules, func(a, b int) bool {
 		if rules[a].Origin != rules[b].Origin {
@@ -92,18 +92,15 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 		if r.LegacyCode != "" {
 			code += " (check " + r.LegacyCode + ")"
 		}
-		fmt.Fprintf(&b, "| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |\n", r.ID, r.Origin, r.Family, esc(r.ExceptionBucket), esc(r.Title), r.Tier, r.Severity,
-			esc(strings.Join(fl, "; ")), esc(r.LegalRef), r.Provenance.Status, eff, esc(code), esc(st))
+		fmt.Fprintf(&b, "| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |\n", r.ID, r.Origin, r.Family, esc(r.ExceptionBucket), esc(r.Title), r.Tier, r.Severity,
+			esc(strings.Join(fl, "; ")), esc(r.LegalRef), esc(ruleDocSource(&r)), r.Provenance.Status, eff, esc(code), ruleDocTests(&r), esc(st))
 	}
 	b.WriteString("\n## Cross-map: owner rules → implementation → tests\n\nEach owner rule id with the function that implements it, the Records rules folded into it, and its tests (`backend/compliance/rules_cases_*_test.go`, table-driven, run by `TestRuleCases`; `TestRuleCoverage` enforces a passing and a failing case for every runnable rule).\n\n| Owner rule | Group | Implementation | Folded Records rules | Tests | Status |\n|---|---|---|---|---|---|\n")
 	for _, r := range ruleCat.Rules {
 		if r.Origin != "owner" {
 			continue
 		}
-		tests := "TestRuleCases/" + r.ID
-		if r.ImplementationStatus != "implemented" {
-			tests = "TestRuleCatalogue (status)"
-		}
+		tests := ruleDocTests(&r)
 		st := "implemented"
 		if r.ImplementationStatus != "implemented" {
 			st = r.ImplementationStatus + ": " + r.StatusReason
@@ -190,4 +187,29 @@ func ruleCoverageMarkdown() string {
 		fmt.Fprintf(&b, "| %s | %s | %d | %s | %s | %s |\n", st, mw, conf, lwf, lv, nf)
 	}
 	return b.String()
+}
+
+// ruleDocSource names where a rule comes from: the owner's workbook row, or
+// the citation behind a Records extension.
+func ruleDocSource(r *Rule) string {
+	if r.Origin == "owner" {
+		if f, ok := r.OwnerSource["file"].(string); ok {
+			return fmt.Sprintf("%s, %v row %v", f, r.OwnerSource["sheet"], r.OwnerSource["row"])
+		}
+		return strings.Join(r.OwnerFiles, "; ")
+	}
+	return r.Provenance.Source
+}
+
+// ruleDocTests names the tests that exercise a rule. TestRuleCoverage
+// requires a passing and a failing TestRuleCases entry for every active,
+// implemented rule; the rest are pinned by TestRuleCatalogue.
+func ruleDocTests(r *Rule) string {
+	if r.ImplementationStatus == "implemented" && r.Flags.Active {
+		if r.ID == "RETN-149" {
+			return "TestRuleCases/" + r.ID + " (not checked case)"
+		}
+		return "TestRuleCases/" + r.ID
+	}
+	return "TestRuleCatalogue (status)"
 }

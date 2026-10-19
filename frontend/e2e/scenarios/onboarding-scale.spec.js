@@ -178,7 +178,7 @@ test('SC-214 appropriate government: a central-sphere contractor site uses Centr
   const appFor = async id => (await o.api.post('/applicability', { dataset_id: o.dataset.id, period_from: '2025-10', period_to: '2025-10', location_ids: [id] })).body.items
   const central = await appFor(sites[0].id)
   const stateSite = await appFor(sites[1].id)
-  const clraOf = async items => Promise.all(items.filter(i => i.state === 'applicable').map(async i => (await o.api.get('/library/' + i.format_id)).body).then(fs => fs.filter(f => f.act_code === 'clra')))
+  const clraOf = async items => (await Promise.all(items.filter(i => i.state === 'applicable').map(async i => (await o.api.get('/library/' + i.format_id)).body))).filter(f => f.act_code === 'clra')
   const c = await clraOf(central), s = await clraOf(stateSite)
   expect(c.length).toBeGreaterThan(0)
   for (const f of c) expect(f.state).toBe('Central')
