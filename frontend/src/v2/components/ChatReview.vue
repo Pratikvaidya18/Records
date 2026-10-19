@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // MySpace cards for approvals, one bundle's review and unanswered requests
 // (chat-review.js). Links only: decisions are taken on the review screen.
