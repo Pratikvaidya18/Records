@@ -25,3 +25,11 @@ and audit menus with server-enforced roles and capabilities (docs/project/CONTRA
 50 specified screens are either wired to a real API or render the spec's Unavailable state with a
 reason; no screen shows invented data. Karma operations, governance/builder and platform
 administration roles are phase 2. No member invitation email is sent (needs permission).
+
+## D-014 MySpace is chat-first with a rule-based NLP assistant (2026-10-19)
+The owner asked for MySpace to be "majorly chat based and bit of menu based work happening in middle" and
+confirmed "yes rule based NLP". The assistant parses intents and entities (period, location, zone, inspection
+type) with deterministic rules, and answers only with cards built from the workspace API. Actions that change
+data or spend entitlements (generating a bundle) require an explicit click. Conversations are stored per user
+and org on the server. No AI service is connected: that would send client data to a third party and needs
+separate permission. The UI says so under the composer.
