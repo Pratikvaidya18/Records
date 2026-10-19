@@ -171,6 +171,7 @@ func (s *Server) routes() {
 	s.registerGovernanceRoutes(rt) // phase 2 D: governance GOV01–GOV05 (gov.go)
 	s.registerReviewRoutes()       // phase 2 B: approvals, facts, requests, advisory, delivery, mapping
 	s.registerOrgRoutes()          // phase 2 A: entities, portfolios, contracts, work context
+	s.registerScopeRoutes()        // phase 2 H: scope, evidence, insights, tasks (scope.go)
 }
 
 // repoErr maps repository errors to API errors (ErrNotFound → 404).
