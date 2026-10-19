@@ -86,12 +86,18 @@ export function noteBundle(b) {
   if (row) Object.assign(row, {status: b.status, done: b.done, total: b.total, failed: b.failed});
 }
 /** Full bundle (with items): cached when terminal, fetched otherwise. */
+// One request per bundle at a time: the repository and the right rail ask for
+// the same bundle together on first load.
+const bundleInflight = {};
 export async function bundleDetail(id) {
   const c = store.bundleCache[id];
   if (c && TERMINAL_BUNDLE.has(c.status)) return c;
-  const b = await api(`/bundles/${encodeURIComponent(id)}`);
-  noteBundle(b);
-  return b;
+  if (!bundleInflight[id]) {
+    bundleInflight[id] = api(`/bundles/${encodeURIComponent(id)}`)
+      .then(b => { noteBundle(b); return b; })
+      .finally(() => { delete bundleInflight[id]; });
+  }
+  return bundleInflight[id];
 }
 
 export function resetStore() {
