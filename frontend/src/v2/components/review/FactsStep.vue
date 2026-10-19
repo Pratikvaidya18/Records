@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // RUN07 Facts and component classification, with the owner's middle-layer
 // viewers (CL-RUN-08..11 employee, earnings, attendance/leave, accident)

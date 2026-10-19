@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Workstream B (phase 2): the owner-sitemap screens B builds on the mapping,
 // facts and approval layers (docs/project/SITEMAP_CROSSWALK.md). nav.js
 // merges these into SCREENS, IMPLEMENTATION and the sidebar; Root.vue maps
