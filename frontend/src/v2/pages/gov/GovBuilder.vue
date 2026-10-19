@@ -7,7 +7,7 @@
 // submit for approval. Autosave with server revisions, undo/redo, draft
 // history with compare and restore. No code is ever evaluated: fields come
 // from the server's canonical grammar and calculations are typed operations.
-import {computed, onBeforeUnmount, onMounted, reactive, ref, watch} from 'vue';
+import {computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch} from 'vue';
 import ApiAlert from '../../components/ApiAlert.vue';
 import FieldPicker from '../../components/gov/FieldPicker.vue';
 import {api, ApiError, newIdempotencyKey} from '../../api.js';
@@ -47,10 +47,41 @@ async function loadList() {
   const r = await g('/layouts');
   layouts.value = r.items || [];
 }
+// The library is fetched once and filtered here so that every word counts
+// ("Karnataka wages" finds Karnataka wage registers), not the exact phrase.
+const allFormats = ref([]);
 async function searchFormats() {
-  const q = start.q.trim();
-  const r = await api('/library' + (q ? '?q=' + encodeURIComponent(q) : ''));
-  start.results = (r.formats || []).slice(0, 30);
+  if (!allFormats.value.length) allFormats.value = (await api('/library')).formats || [];
+  const words = start.q.toLowerCase().split(/\s+/).filter(Boolean);
+  start.results = allFormats.value.filter(f => words.every(w => [f.id, f.form_code, f.title, f.state, f.act_code, f.act].join(' ').toLowerCase().includes(w))).slice(0, 40);
+}
+watch(() => start.mode, m => { if (m === 'copy' && !start.results.length) searchFormats().catch(e => { error.value = e; }); });
+let qTimer;
+watch(() => start.q, () => { clearTimeout(qTimer); qTimer = setTimeout(() => searchFormats().catch(() => {}), 250); });
+
+// Library formats with no data bindings (bundles block them): fix one by one.
+const needs = reactive({open: false, items: [], total: 0, q: '', busy: ''});
+async function loadNeeds() {
+  const r = await g('/library/needs-bindings' + (needs.q ? '?q=' + encodeURIComponent(needs.q) : ''));
+  needs.items = r.items || []; needs.total = r.total || 0;
+}
+async function fixFormat(f) {
+  if (f.layout_id) { open(f.layout_id, 'bind'); return; }
+  needs.busy = f.id; error.value = null;
+  try { const l = await g('/layouts', {method: 'POST', body: {start: 'copy', format_id: f.id, replace: true}}); open(l.id, 'columns'); }
+  catch (e) { if (e.body?.layout_id) open(e.body.layout_id, 'bind'); else error.value = e; }
+  finally { needs.busy = ''; }
+}
+async function editPublished(item) {
+  error.value = null;
+  try {
+    const l = await g('/layouts/' + encodeURIComponent(item.id));
+    const pub = [...l.publications].filter(p => p.status === 'active').sort((x, y) => y.version - x.version)[0];
+    if (!pub) { open(item.id); return; }
+    await g(`/layouts/${encodeURIComponent(item.id)}/edit-published`, {method: 'POST', body: {publication_id: pub.id, expected_revision: l.revision}});
+    notice.value = `A new draft was started from published version ${pub.version}. Your changes stay a draft until they are approved and published.`;
+    open(item.id, 'scope');
+  } catch (e) { error.value = e; }
 }
 async function createFrom(mode) {
   start.busy = true; error.value = null;
@@ -153,7 +184,8 @@ function newKey() {
   for (let i = cols.value.length + 1; ; i++) { const k = 'c' + String(i).padStart(2, '0'); if (!used.has(k)) return k; }
 }
 function addColumn(c = {}) {
-  draft.value.entry.columns.push({key: newKey(), label: c.label || 'New column', group: c.group || '', number: '', binding: c.binding || '', confidence: c.binding ? 1 : 0, repeat: c.repeat || ''});
+  draft.value.entry.columns.push({key: newKey(), label: c.label || '', group: c.group || '', number: String(draft.value.entry.columns.length + 1), binding: c.binding || '', confidence: c.binding ? 1 : 0, repeat: c.repeat || ''});
+  if (!c.label) nextTick(() => { const ins = document.querySelectorAll('input[aria-label$=" heading"]'); ins[ins.length - 1]?.focus(); });
 }
 function addBlock(b) { for (const c of b.columns) addColumn(c); renumber(); notice.value = `Added ${b.columns.length} columns from “${b.label}”.`; }
 function removeColumn(i) {
@@ -187,17 +219,36 @@ function lines(field) { return (draft.value.entry[field] || []).join('\n'); }
 function setLines(field, v) { draft.value.entry[field] = v.split('\n').map(x => x.trimEnd()).filter((x, i, a) => x || i < a.length - 1).slice(0, 12); }
 
 // ---------- calculations ----------
-const calc = reactive({op: 'sum', args: ['', ''], code: 'P', label: '', group: ''});
+const calc = reactive({op: 'sum', args: ['', ''], code: 'P', label: '', group: '', editKey: ''});
 const opDef = computed(() => ref_.ops.find(o => o.id === calc.op) || {min_operands: 2, max_operands: 2});
-watch(() => calc.op, () => { calc.args = Array(opDef.value.min_operands).fill(''); });
+watch(() => calc.op, () => { if (!calc.editKey) calc.args = Array(opDef.value.min_operands).fill(''); });
 const calcBinding = computed(() => calc.op === 'count' ? `op.count:att=${calc.code}` : (calc.args.every(Boolean) && calc.args.length >= opDef.value.min_operands ? `op.${calc.op}:${calc.args.join(',')}` : ''));
 function addCalc() {
   if (!calcBinding.value) return;
-  addColumn({label: calc.label.trim() || describeBinding(calcBinding.value, byBinding.value), binding: calcBinding.value, group: calc.group});
-  notice.value = 'Calculated column added. It prints blank (and is reported) when any value it uses is missing; it is never treated as zero.';
-  calc.label = '';
+  const label = calc.label.trim() || describeBinding(calcBinding.value, byBinding.value);
+  const editing = calc.editKey && cols.value.find(c => c.key === calc.editKey);
+  if (editing) {
+    Object.assign(editing, {label, binding: calcBinding.value, group: calc.group, confidence: 1});
+    notice.value = `“${label}” updated.`;
+  } else {
+    addColumn({label, binding: calcBinding.value, group: calc.group});
+    notice.value = 'Calculated column added. It prints blank (and is reported) when any value it uses is missing; it is never treated as zero.';
+  }
+  cancelCalcEdit();
 }
+// editCalc loads a calculated column back into the form.
+function editCalc(c) {
+  const m = /^op\.(sum|diff|product|count):(.+)$/.exec(c.binding);
+  if (!m) return;
+  calc.op = m[1];
+  nextTick(() => {
+    if (m[1] === 'count') calc.code = m[2].replace('att=', ''); else calc.args = m[2].split(',');
+    Object.assign(calc, {label: c.label, group: c.group || '', editKey: c.key});
+  });
+}
+function cancelCalcEdit() { Object.assign(calc, {label: '', editKey: ''}); calc.args = Array(opDef.value.min_operands).fill(''); }
 const calcCols = computed(() => cols.value.filter(c => /^op\.|^calc\./.test(c.binding)));
+const editableCalc = c => /^op\./.test(c.binding);
 const expert = ref(false);
 const histOpen = ref(false);
 

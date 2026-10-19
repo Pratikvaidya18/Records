@@ -1,0 +1,606 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
+package platform
+
+import (
+	"bufio"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"interim-registers/workforce"
+)
+
+// ---------- fixtures ----------
+
+// alertsTestCompliance adds a deterministic returns calendar to the fake
+// engine: one EPF item per location and month, due on the 15th.
+type alertsTestCompliance struct{ fakeCompliance }
+
+func (alertsTestCompliance) ReturnsCalendar(locs []workforce.Location, from, to, today string) ([]workforce.ReturnDue, []workforce.ReturnUnsupported) {
+	var out []workforce.ReturnDue
+	for _, l := range locs {
+		for _, p := range periodsBetween(from, to) {
+			due := p + "-15"
+			st := "due"
+			if due < today {
+				st = "overdue"
+			}
+			out = append(out, workforce.ReturnDue{ID: "epf-" + l.ID + "-" + p, LocationID: l.ID, LocationName: l.Name, State: l.State,
+				Obligation: "EPF contribution and ECR (monthly)", ActCode: "epf", Period: p, DueDate: due, Status: st, ComputedStatus: st,
+				Provenance: workforce.Provenance{Source: "synthetic test rule", Status: "official_verified"}})
+		}
+	}
+	return out, nil
+}
+
+func newAlertsEnv(t *testing.T, at time.Time) *testEnv {
+	t.Helper()
+	clock := &testClock{t: at}
+	rend := &fakeRenderer{}
+	srv, err := NewServer(Config{DataDir: t.TempDir(), Clock: clock.Now, TestModePayments: true}, newFakeLib(), rend, alertsTestCompliance{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	mux.Handle("/api/v2/", srv.Handler())
+	hs := httptest.NewServer(mux)
+	e := &testEnv{t: t, srv: srv, http: hs, rend: rend, clock: clock}
+	t.Cleanup(func() { hs.Close(); srv.Close() })
+	return e
+}
+
+func (c *client) alertsLogin(email, password string) *client {
+	c.e.t.Helper()
+	r := c.do("POST", "/auth/login", map[string]any{"email": email, "password": password})
+	if r.Status != http.StatusOK {
+		c.e.t.Fatalf("login %s: %d %s", email, r.Status, r.Body)
+	}
+	c.csrf = r.json(c.e.t)["csrf"].(string)
+	return c
+}
+
+func alertsMkLocation(t *testing.T, c *client, name string) string {
+	t.Helper()
+	r := c.do("POST", "/locations", map[string]any{"name": name, "state": "Karnataka", "city": "Bengaluru", "establishment_types": []string{"shop"}})
+	if r.Status != http.StatusCreated {
+		t.Fatalf("location: %d %s", r.Status, r.Body)
+	}
+	return r.json(t)["id"].(string)
+}
+
+func alertsItem(kind string, days int) CalendarItem {
+	return CalendarItem{ID: kind + "-x", Kind: kind, Title: "Item", DueDate: "2026-10-20", DaysUntil: days, LocationID: "loc_1"}
+}
+
+// ---------- rule evaluation (fixed clock) ----------
+
+func TestAlertsStageLeadTimesAndEscalation(t *testing.T) {
+	set := alertsDefaultSettings("org")
+	cases := map[int]string{7: "T-7", 5: "", 3: "T-3", 1: "T-1", 0: "due_today", -1: "overdue", -9: "overdue"}
+	for d, want := range cases {
+		if got := alertsStage(alertsItem("return", d), set); got != want {
+			t.Errorf("days %d: stage %q, want %q", d, got, want)
+		}
+	}
+	if got := alertsStage(alertsItem("licence", 30), set); got != "T-30" {
+		t.Errorf("licence lead 30: %q", got)
+	}
+	if got := alertsStage(alertsItem("task", 1), set); got != "" {
+		t.Errorf("tasks keep their own due-soon chasers, got %q", got)
+	}
+	set.OverdueDaily = false
+	if alertsStage(alertsItem("return", -2), set) != "" || alertsStage(alertsItem("return", -1), set) != "overdue" {
+		t.Error("without daily overdue reminders only the first overdue day reminds")
+	}
+
+	members := []alertsMember{
+		{User: User{ID: "usr_admin", Email: "a@example.com"}, Role: roleTable["company_admin"], Prefs: ReminderPrefs{OptOut: map[string]bool{}}},
+		{User: User{ID: "usr_prep", Email: "p@example.com"}, Role: roleTable["preparer"], Prefs: ReminderPrefs{OptOut: map[string]bool{}}},
+	}
+	set = alertsDefaultSettings("org")
+	local := time.Date(2026, 10, 20, 10, 0, 0, 0, alertsIST)
+	none := func(string) bool { return false }
+	ev := alertsEvaluate("org", []CalendarItem{alertsItem("return", -2)}, set, members, local, none)
+	if len(ev.Deliveries) != 1 || ev.Deliveries[0].Stage != "overdue" || ev.Deliveries[0].Member.User.ID != "usr_admin" {
+		t.Fatalf("2 days overdue: %+v", ev.Deliveries)
+	}
+	set.Kinds["return_due"] = ReminderKindRule{Enabled: true, Roles: []string{"preparer"}}
+	ev = alertsEvaluate("org", []CalendarItem{alertsItem("return", -3)}, set, members, local, none)
+	stages := map[string]string{}
+	for _, d := range ev.Deliveries {
+		stages[d.Member.User.ID+"|"+d.Stage] = d.Channel
+	}
+	if _, ok := stages["usr_prep|overdue"]; !ok {
+		t.Errorf("preparer should get the overdue reminder: %v", stages)
+	}
+	if _, ok := stages["usr_admin|escalated"]; !ok {
+		t.Errorf("after 3 days the administrator is escalated to: %v", stages)
+	}
+	if _, ok := stages["usr_admin|overdue"]; ok {
+		t.Errorf("the role rule names preparers only: %v", stages)
+	}
+	set.Kinds["return_due"] = ReminderKindRule{Enabled: false}
+	if ev := alertsEvaluate("org", []CalendarItem{alertsItem("return", -3)}, set, members, local, none); len(ev.Deliveries) != 0 {
+		t.Error("a disabled reminder type sends nothing")
+	}
+}
+
+func TestAlertsQuietHoursAndIdempotency(t *testing.T) {
+	set := alertsDefaultSettings("org")
+	set.Channels = map[string]bool{"in_app": true, "email": true, "whatsapp": true}
+	m := alertsMember{User: User{ID: "usr_a", Email: "a@example.com", Name: "Asha Admin"}, Role: roleTable["company_admin"],
+		Prefs: ReminderPrefs{Email: true, WhatsApp: true, Phone: "+919800000001", OptOut: map[string]bool{}}}
+	items := []CalendarItem{alertsItem("return", 3)}
+	for _, tc := range []struct {
+		h, min int
+		quiet  bool
+	}{{22, 0, true}, {2, 30, true}, {7, 59, true}, {8, 0, false}, {20, 59, false}, {21, 0, true}} {
+		if got := alertsQuiet(time.Date(2026, 10, 18, tc.h, tc.min, 0, 0, alertsIST), set); got != tc.quiet {
+			t.Errorf("%02d:%02d quiet=%v want %v", tc.h, tc.min, got, tc.quiet)
+		}
+	}
+	night := time.Date(2026, 10, 18, 23, 0, 0, 0, alertsIST)
+	ev := alertsEvaluate("org", items, set, []alertsMember{m}, night, func(string) bool { return false })
+	if len(ev.Deliveries) != 1 || ev.Deliveries[0].Channel != "in_app" || ev.Deferred != 2 {
+		t.Fatalf("quiet hours: in-app only, email and WhatsApp deferred: %+v deferred %d", ev.Deliveries, ev.Deferred)
+	}
+	day := time.Date(2026, 10, 18, 10, 0, 0, 0, alertsIST)
+	sent := map[string]bool{}
+	ev = alertsEvaluate("org", items, set, []alertsMember{m}, day, func(k string) bool { return sent[k] })
+	if len(ev.Deliveries) != 3 {
+		t.Fatalf("daytime: three channels, got %d", len(ev.Deliveries))
+	}
+	for _, d := range ev.Deliveries {
+		sent[d.Key] = true
+	}
+	if ev := alertsEvaluate("org", items, set, []alertsMember{m}, day, func(k string) bool { return sent[k] }); len(ev.Deliveries) != 0 {
+		t.Fatalf("same day again: nothing new, got %d", len(ev.Deliveries))
+	}
+	if ev := alertsEvaluate("org", items, set, []alertsMember{m}, day.AddDate(0, 0, 1), func(k string) bool { return sent[k] }); len(ev.Deliveries) != 3 {
+		t.Fatalf("next day: a new reminder per channel, got %d", len(ev.Deliveries))
+	}
+	m.Prefs.OptOut["return_due"] = true
+	if ev := alertsEvaluate("org", items, set, []alertsMember{m}, day, func(string) bool { return false }); len(ev.Deliveries) != 0 {
+		t.Fatal("an opted-out reminder type is not sent on any channel")
+	}
+}
+
+func TestAlertsLocationScopedRecipients(t *testing.T) {
+	set := alertsDefaultSettings("org")
+	set.Kinds["return_due"] = ReminderKindRule{Enabled: true, Roles: []string{"location_user"}}
+	lu := alertsMember{User: User{ID: "usr_lu", LocationIDs: []string{"loc_2"}}, Role: roleTable["location_user"], Prefs: ReminderPrefs{OptOut: map[string]bool{}}}
+	it1, it2 := alertsItem("return", 1), alertsItem("return", 1)
+	it2.ID, it2.LocationID = "other", "loc_2"
+	ev := alertsEvaluate("org", []CalendarItem{it1, it2}, set, []alertsMember{lu}, time.Date(2026, 10, 18, 10, 0, 0, 0, alertsIST), func(string) bool { return false })
+	if len(ev.Deliveries) != 1 || ev.Deliveries[0].Item.LocationID != "loc_2" {
+		t.Fatalf("a location user hears only about their locations: %+v", ev.Deliveries)
+	}
+}
+
+// ---------- outbox rendering ----------
+
+func TestAlertsWhatsAppCarriesNoPersonalData(t *testing.T) {
+	risky := []CalendarItem{
+		{ID: "req:1", Kind: "missing_data", Title: "Missing information requested: salary ₹25,000 of Ramesh Kumar", DueDate: "2026-10-20", DaysUntil: -2, LocationName: "Pune plant", Link: "/records/workspace/x"},
+		{ID: "task:1", Kind: "task", Title: "Fix bank account 123456789012 for Sunita", DueDate: "2026-10-20", DaysUntil: -4, Link: "/records/workspace/tasks/1"},
+		{ID: "ret:1", Kind: "return", Title: "EPF contribution Rs 45000 arrears", DueDate: "2026-10-15", DaysUntil: -3, LocationName: "Site 400001", Link: "/records/workspace/returns/1", PenaltyFamily: "pf_late"},
+	}
+	for _, it := range risky {
+		for _, lang := range []string{"en", "hi"} {
+			for _, stage := range []string{"T-3", "overdue", "escalated"} {
+				m := alertsRender(alertsRenderInput{Channel: "whatsapp", Item: it, Stage: stage, Lang: lang, ToName: "Asha Admin", BaseURL: "https://records.example"})
+				all := m.Body + strings.Join(m.Variables, " ")
+				for _, bad := range []string{"₹", "25,000", "Ramesh", "Sunita", "123456789012", "45000", "Asha", "400001", "Rs "} {
+					if strings.Contains(all, bad) {
+						t.Errorf("%s %s %s: WhatsApp text contains %q: %s", it.ID, lang, stage, bad, all)
+					}
+				}
+				if !strings.HasPrefix(m.Template, "records_") || len(m.Variables) != 5 || !strings.Contains(m.Body, "STOP") {
+					t.Errorf("template %q vars %d body %q", m.Template, len(m.Variables), m.Body)
+				}
+				if !strings.HasPrefix(m.Variables[4], "https://records.example/records/") {
+					t.Errorf("WhatsApp links into the app: %q", m.Variables[4])
+				}
+			}
+		}
+	}
+	m := alertsRender(alertsRenderInput{Channel: "email", Item: risky[2], Stage: "overdue", Lang: "en", ToName: "Asha Admin", BaseURL: "https://records.example"})
+	if !strings.Contains(m.Body, "Possible exposure") || !strings.Contains(m.Body, "verify with your adviser") || !strings.Contains(m.Body, "Reminder settings") {
+		t.Errorf("overdue email carries the penalty reference and opt-out text: %s", m.Body)
+	}
+	hi := alertsRender(alertsRenderInput{Channel: "email", Item: risky[2], Stage: "T-3", Lang: "hi", ToName: "Asha", BaseURL: "https://records.example"})
+	if !strings.Contains(hi.Body, "नमस्ते") || strings.Contains(hi.Body, "Possible exposure") {
+		t.Errorf("Hindi upcoming email: %s", hi.Body)
+	}
+}
+
+// ---------- adapters (fakes only; nothing leaves the machine) ----------
+
+func TestAlertsWhatsAppAdapterAgainstFake(t *testing.T) {
+	var got map[string]any
+	var auth, path string
+	fake := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		auth, path = r.Header.Get("Authorization"), r.URL.Path
+		_ = json.NewDecoder(r.Body).Decode(&got)
+		_, _ = w.Write([]byte(`{"messages":[{"id":"wamid.fake1"}]}`))
+	}))
+	defer fake.Close()
+	env := map[string]string{"RECORDS_WHATSAPP_TOKEN": "test-token", "RECORDS_WHATSAPP_PHONE_NUMBER_ID": "1234", "RECORDS_WHATSAPP_API_BASE": fake.URL}
+	n := newWhatsAppNotifier(func(k string) string { return env[k] })
+	if n.Configured() {
+		t.Fatal("without RECORDS_NOTIFY_LIVE=1 the adapter is never configured")
+	}
+	if _, err := n.Send(context.Background(), OutboxMessage{}, "+919800000001"); err == nil {
+		t.Fatal("an unconfigured adapter refuses to send")
+	}
+	env["RECORDS_NOTIFY_LIVE"] = "1"
+	n = newWhatsAppNotifier(func(k string) string { return env[k] })
+	m := alertsRender(alertsRenderInput{Channel: "whatsapp", Item: CalendarItem{ID: "ret:1", Kind: "return", Title: "ESI contribution", DueDate: "2026-10-15", DaysUntil: -1, Link: "/records/workspace/returns/1"},
+		Stage: "overdue", Lang: "hi", BaseURL: "https://records.example"})
+	id, err := n.Send(context.Background(), m, "+919800000001")
+	if err != nil || id != "wamid.fake1" {
+		t.Fatalf("send: %q %v", id, err)
+	}
+	if auth != "Bearer test-token" || path != "/v21.0/1234/messages" {
+		t.Errorf("auth %q path %q", auth, path)
+	}
+	tpl := got["template"].(map[string]any)
+	if got["to"] != "919800000001" || tpl["name"] != "records_return_due_overdue_v1" || tpl["language"].(map[string]any)["code"] != "hi" {
+		t.Errorf("payload: %v", got)
+	}
+	if ps := tpl["components"].([]any)[0].(map[string]any)["parameters"].([]any); len(ps) != 5 {
+		t.Errorf("five body variables, got %d", len(ps))
+	}
+}
+
+// alertsFakeSMTP accepts one message on a local listener.
+func alertsFakeSMTP(t *testing.T) (string, string, func() string) {
+	t.Helper()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var mu sync.Mutex
+	var data strings.Builder
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		c, err := ln.Accept()
+		if err != nil {
+			return
+		}
+		defer c.Close()
+		_ = c.SetDeadline(time.Now().Add(10 * time.Second))
+		rd := bufio.NewReader(c)
+		say := func(s string) { _, _ = io.WriteString(c, s+"\r\n") }
+		say("220 fake ESMTP")
+		inData := false
+		for {
+			line, err := rd.ReadString('\n')
+			if err != nil {
+				return
+			}
+			if inData {
+				if line == ".\r\n" {
+					inData = false
+					say("250 queued")
+					continue
+				}
+				mu.Lock()
+				data.WriteString(line)
+				mu.Unlock()
+				continue
+			}
+			cmd := strings.ToUpper(strings.TrimSpace(line))
+			switch {
+			case strings.HasPrefix(cmd, "EHLO"):
+				_, _ = io.WriteString(c, "250-fake\r\n250 AUTH PLAIN\r\n")
+			case strings.HasPrefix(cmd, "AUTH"):
+				say("235 ok")
+			case strings.HasPrefix(cmd, "MAIL"), strings.HasPrefix(cmd, "RCPT"):
+				say("250 ok")
+			case cmd == "DATA":
+				inData = true
+				say("354 go")
+			case cmd == "QUIT":
+				say("221 bye")
+				return
+			default:
+				say("250 ok")
+			}
+		}
+	}()
+	host, port, _ := net.SplitHostPort(ln.Addr().String())
+	t.Cleanup(func() { ln.Close() })
+	return host, port, func() string { <-done; mu.Lock(); defer mu.Unlock(); return data.String() }
+}
+
+func TestAlertsSMTPAdapterAgainstFake(t *testing.T) {
+	host, port, read := alertsFakeSMTP(t)
+	env := map[string]string{"RECORDS_SMTP_HOST": host, "RECORDS_SMTP_PORT": port, "RECORDS_SMTP_USERNAME": "u", "RECORDS_SMTP_PASSWORD": "p",
+		"RECORDS_SMTP_FROM": "reminders@records.example", "RECORDS_NOTIFY_LIVE": "1"}
+	n := newSMTPNotifier(func(k string) string { return env[k] })
+	if !n.Configured() {
+		t.Fatal("complete configuration with the live switch is configured")
+	}
+	m := alertsRender(alertsRenderInput{Channel: "email", Item: CalendarItem{ID: "ret:1", Kind: "return", Title: "ESI contribution", DueDate: "2026-10-15", DaysUntil: 2, Link: "/records/workspace/returns/1"},
+		Stage: "T-2", Lang: "en", ToName: "Asha", BaseURL: "https://records.example"})
+	if _, err := n.Send(context.Background(), m, "asha@example.com"); err != nil {
+		t.Fatal(err)
+	}
+	got := read()
+	if !strings.Contains(got, "Subject: Records: ESI contribution") || !strings.Contains(got, "To: asha@example.com") {
+		t.Errorf("message: %s", got)
+	}
+	if _, err := n.Send(context.Background(), OutboxMessage{Subject: "x\r\nBcc: evil@example.com"}, "a@example.com"); err == nil {
+		t.Error("header injection is refused")
+	}
+}
+
+// ---------- end to end ----------
+
+func TestAlertsRunOutboxInAppAndTenancy(t *testing.T) {
+	e := newAlertsEnv(t, time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC)) // 14:30 IST
+	if e.srv.alerts.quit != nil {
+		t.Fatal("the scheduler is off unless RECORDS_REMINDER_INTERVAL is set")
+	}
+	a := e.client().mustRegister("alerts-a@example.com")
+	b := e.client().mustRegister("alerts-b@example.com")
+	l1 := alertsMkLocation(t, a, "Bengaluru office")
+	l2 := alertsMkLocation(t, a, "Mysuru site")
+	alertsMkLocation(t, b, "Other org site")
+	if r := a.do("POST", "/members", map[string]any{"email": "alerts-lu@example.com", "name": "Lata Location", "role": "location_user", "location_ids": []string{l2}, "initial_password": "correct horse battery"}); r.Status != 201 {
+		t.Fatalf("member: %d %s", r.Status, r.Body)
+	}
+	lu := e.client().alertsLogin("alerts-lu@example.com", "correct horse battery")
+
+	// calendar: returns, registers, payroll, notices for both locations
+	r := a.do("GET", "/alerts/calendar?from=2026-10&to=2026-10", nil)
+	if r.Status != 200 {
+		t.Fatalf("calendar: %d %s", r.Status, r.Body)
+	}
+	cal := r.json(t)
+	kinds := map[string]int{}
+	var overdueRet map[string]any
+	for _, x := range cal["items"].([]any) {
+		it := x.(map[string]any)
+		kinds[it["kind"].(string)]++
+		if it["kind"] == "return" && it["location_id"] == l1 && it["status"] == "overdue" {
+			overdueRet = it
+		}
+	}
+	for _, k := range []string{"return", "register", "payroll_upload", "notice"} {
+		if kinds[k] == 0 {
+			t.Errorf("calendar has no %s item: %v", k, kinds)
+		}
+	}
+	if overdueRet == nil || !strings.Contains(overdueRet["exposure"].(string), "Possible exposure") || !strings.Contains(overdueRet["exposure"].(string), "verify with your adviser") {
+		t.Fatalf("overdue EPF return shows possible exposure: %v", overdueRet)
+	}
+	// location scoping of the calendar
+	for _, x := range lu.do("GET", "/alerts/calendar?from=2026-10&to=2026-10", nil).json(t)["items"].([]any) {
+		if loc := x.(map[string]any)["location_id"]; loc != l2 {
+			t.Fatalf("location user sees another location's item: %v", x)
+		}
+	}
+	// tenancy: org B sees none of A's locations
+	for _, x := range b.do("GET", "/alerts/calendar?from=2026-10&to=2026-10", nil).json(t)["items"].([]any) {
+		if loc := x.(map[string]any)["location_id"]; loc == l1 || loc == l2 {
+			t.Fatal("org B sees org A's calendar")
+		}
+	}
+
+	// configure: email and WhatsApp on, return reminders also to location users
+	set := a.do("GET", "/alerts/settings", nil).json(t)["settings"].(map[string]any)
+	set["channels"] = map[string]bool{"in_app": true, "email": true, "whatsapp": true}
+	set["kinds"].(map[string]any)["return_due"] = map[string]any{"enabled": true, "roles": []string{"company_admin", "location_user"}}
+	if r := a.do("PUT", "/alerts/settings", set); r.Status != 200 {
+		t.Fatalf("settings: %d %s", r.Status, r.Body)
+	}
+	if r := lu.do("PUT", "/alerts/settings", set); r.Status != 403 {
+		t.Fatalf("a location user cannot configure rules: %d", r.Status)
+	}
+	bad := map[string]any{}
+	for k, v := range set {
+		bad[k] = v
+	}
+	bad["lead_days"] = []int{-1}
+	if r := a.do("PUT", "/alerts/settings", bad); r.Status != 422 {
+		t.Fatalf("invalid lead days: %d", r.Status)
+	}
+	if r := a.do("PUT", "/alerts/preferences", map[string]any{"email": true, "whatsapp": true, "phone": "+919800000001", "language": "hi"}); r.Status != 200 {
+		t.Fatalf("prefs: %d %s", r.Status, r.Body)
+	} else if p := r.json(t)["preferences"].(map[string]any); p["phone_masked"] != "•••• 0001" {
+		t.Errorf("phone is shown masked: %v", p)
+	}
+	if r := a.do("PUT", "/alerts/preferences", map[string]any{"whatsapp": true, "phone": "98000"}); r.Status != 422 {
+		t.Errorf("a bad phone is refused: %d", r.Status)
+	}
+
+	// run
+	if r := lu.do("POST", "/reminders/run", nil); r.Status != 403 {
+		t.Fatalf("only administrators run reminders: %d", r.Status)
+	}
+	r = a.do("POST", "/reminders/run", nil)
+	if r.Status != 200 {
+		t.Fatalf("run: %d %s", r.Status, r.Body)
+	}
+	counts := r.json(t)["run"].(map[string]any)["counts"].(map[string]any)
+	if counts["in_app"] == nil || counts["email"] == nil || counts["whatsapp"] == nil {
+		t.Fatalf("run counts: %v", counts)
+	}
+	again := a.do("POST", "/reminders/run", nil).json(t)["run"].(map[string]any)["counts"].(map[string]any)
+	if len(again) != 0 {
+		t.Fatalf("a second run the same day delivers nothing new: %v", again)
+	}
+	// outbox: rendered, not sent, masked addresses, admin only, own org only
+	ob := a.do("GET", "/alerts/outbox?limit=200", nil)
+	if ob.Status != 200 {
+		t.Fatalf("outbox: %d %s", ob.Status, ob.Body)
+	}
+	items := ob.json(t)["items"].([]any)
+	if len(items) == 0 {
+		t.Fatal("outbox is empty")
+	}
+	for _, x := range items {
+		m := x.(map[string]any)
+		if m["status"] != outboxNotSent || m["status_label"] != "not sent — channel not configured" {
+			t.Fatalf("outbox mode only: %v", m)
+		}
+		if strings.Contains(m["to_masked"].(string), "alerts-a@") || strings.Contains(fmt.Sprint(m), "919800000001") {
+			t.Fatalf("raw address in outbox: %v", m)
+		}
+	}
+	if r := lu.do("GET", "/alerts/outbox", nil); r.Status != 403 {
+		t.Fatalf("outbox is for administrators: %d", r.Status)
+	}
+	if n := len(b.do("GET", "/alerts/outbox", nil).json(t)["items"].([]any)); n != 0 {
+		t.Fatalf("org B sees org A's outbox: %d", n)
+	}
+	// in-app: addressed notifications
+	ntf := func(c *client) []any { return c.do("GET", "/notifications?kind=reminder", nil).json(t)["items"].([]any) }
+	if len(ntf(a)) == 0 {
+		t.Fatal("administrator has in-app reminders")
+	}
+	luN := ntf(lu)
+	if len(luN) == 0 {
+		t.Fatal("location user has return reminders for their location")
+	}
+	for _, x := range luN {
+		if strings.Contains(fmt.Sprint(x), "Bengaluru office") {
+			t.Fatalf("location user got a reminder for another location: %v", x)
+		}
+	}
+	if len(ntf(b)) != 0 {
+		t.Fatal("org B received org A's reminders")
+	}
+	// audit: the manual run is recorded by the middleware
+	au := a.do("GET", "/audit?limit=50", nil)
+	if au.Status == 200 && !strings.Contains(string(au.Body), "/reminders/run") {
+		t.Error("the run is in the audit log")
+	}
+	// summary widget
+	sm := a.do("GET", "/alerts/summary", nil).json(t)
+	if sm["counts"].(map[string]any)["overdue"].(float64) == 0 {
+		t.Errorf("summary: %v", sm["counts"])
+	}
+}
+
+func TestAlertsICSFeed(t *testing.T) {
+	e := newAlertsEnv(t, time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC))
+	a := e.client().mustRegister("ics-a@example.com")
+	b := e.client().mustRegister("ics-b@example.com")
+	alertsMkLocation(t, a, "Bengaluru office")
+	if r := e.client().raw("GET", "/alerts/calendar.ics?token=not-a-real-token-at-all-xx", nil, "", nil); r.Status != 404 {
+		t.Fatalf("unknown token: %d", r.Status)
+	}
+	r := a.do("POST", "/alerts/feed", nil)
+	if r.Status != 201 {
+		t.Fatalf("feed: %d %s", r.Status, r.Body)
+	}
+	path := strings.TrimPrefix(r.json(t)["path"].(string), "/api/v2")
+	anon := e.client()
+	f := anon.raw("GET", path, nil, "", nil)
+	if f.Status != 200 || !strings.HasPrefix(f.Header.Get("Content-Type"), "text/calendar") {
+		t.Fatalf("ics: %d %s", f.Status, f.Header)
+	}
+	body := string(f.Body)
+	for _, want := range []string{"BEGIN:VCALENDAR\r\n", "BEGIN:VEVENT", "DTSTART;VALUE=DATE:", "EPF contribution", "END:VCALENDAR\r\n"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("ics lacks %q", want)
+		}
+	}
+	for _, ln := range strings.Split(body, "\r\n") {
+		if len(ln) > 75 {
+			t.Fatalf("unfolded line: %q", ln)
+		}
+	}
+	if st := a.do("GET", "/alerts/feed", nil).json(t); st["active"] != true || st["last_used"] == nil {
+		t.Errorf("status: %v", st)
+	}
+	if bf := b.do("GET", "/alerts/feed", nil).json(t); bf["active"] != false {
+		t.Error("org B has no feed")
+	}
+	if r := a.do("DELETE", "/alerts/feed", nil); r.Status != 200 {
+		t.Fatalf("revoke: %d", r.Status)
+	}
+	if r := anon.raw("GET", path, nil, "", nil); r.Status != 404 {
+		t.Fatalf("revoked token still works: %d", r.Status)
+	}
+}
+
+// ---------- penalty library ----------
+
+func TestPenaltyLibraryIntegrity(t *testing.T) {
+	lib, err := penalties()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lib.Entries) < 15 {
+		t.Fatalf("library has %d entries", len(lib.Entries))
+	}
+	ids := map[string]bool{}
+	fams := map[string]int{}
+	for _, e := range lib.Entries {
+		if ids[e.ID] {
+			t.Errorf("duplicate id %s", e.ID)
+		}
+		ids[e.ID] = true
+		if lib.Families[e.Family] == "" {
+			t.Errorf("%s: unknown family %s", e.ID, e.Family)
+		}
+		fams[e.Family]++
+		if e.Provenance != "records_research_unverified" || e.Verify != "verify with your adviser" {
+			t.Errorf("%s: provenance %q verify %q", e.ID, e.Provenance, e.Verify)
+		}
+		if e.Unsourced {
+			if e.UnsourcedReason == "" {
+				t.Errorf("%s: unsourced entries say why", e.ID)
+			}
+			if e.PenaltySummary != "" {
+				t.Errorf("%s: an unsourced entry shows no figure", e.ID)
+			}
+			continue
+		}
+		if len(e.Sources) == 0 {
+			t.Errorf("%s: no source and not marked unsourced", e.ID)
+		}
+		for _, s := range e.Sources {
+			if !strings.HasPrefix(s.URL, "https://") || s.Title == "" {
+				t.Errorf("%s: source %+v", e.ID, s)
+			}
+		}
+		if e.PenaltySummary == "" || (e.ProvisionOld == "" && e.ProvisionCode == "") {
+			t.Errorf("%s: sourced entries name the provision and the penalty", e.ID)
+		}
+	}
+	for f := range lib.Families {
+		if fams[f] == 0 {
+			t.Errorf("family %s has no entry", f)
+		}
+	}
+	if x := penaltyExposure("pf_late"); !strings.HasPrefix(x, "Possible exposure: ") || !strings.Contains(x, "verify with your adviser") {
+		t.Errorf("exposure: %q", x)
+	}
+	if penaltyExposure("lwf_late") != "" {
+		t.Error("an unsourced family shows no exposure line")
+	}
+	e := newAlertsEnv(t, time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC))
+	a := e.client().mustRegister("pen-a@example.com")
+	r := a.do("GET", "/alerts/penalties?q=pf", nil)
+	if r.Status != 200 || !strings.Contains(string(r.Body), "pf-s14b") || !strings.Contains(string(r.Body), "owner_matrix") {
+		t.Fatalf("penalties: %d %s", r.Status, r.Body)
+	}
+	if r := a.do("GET", "/alerts/penalties?family=nope", nil); r.Status != 400 {
+		t.Fatalf("unknown family: %d", r.Status)
+	}
+}

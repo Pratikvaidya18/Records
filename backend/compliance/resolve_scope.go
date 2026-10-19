@@ -64,6 +64,9 @@ var (
 // appropriate government of loc for act (an old-law sphere Act or the Code
 // that replaced them).
 func scopeCentralSphere(loc workforce.Location, act string) bool {
+	if loc.AGByAct != nil { // per-Act decision of the layered model (layered.go)
+		return loc.AGByAct[act] == "central"
+	}
 	return strings.EqualFold(loc.AppropriateGovernment, "central") && (scopeSphereActs[act] || act == scopeSphereCode)
 }
 

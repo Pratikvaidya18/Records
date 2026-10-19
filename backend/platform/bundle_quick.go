@@ -44,7 +44,10 @@ var quickPresets = []quickPreset{
 	{ID: "pf", Title: "PF inspection pack", Blurb: "Wage, muster and employee registers and PF statements, all locations.", Kind: "registers", Inspection: "pf", Period: "last_closed_month"},
 	{ID: "esi", Title: "ESI inspection pack", Blurb: "Wages, attendance, employee registers and the accident book, all locations.", Kind: "registers", Inspection: "esi", Period: "last_closed_month"},
 	{ID: "factory", Title: "Factory inspection pack", Blurb: "Factories Act and OSH Code registers for one factory.", Kind: "registers", Inspection: "factory", Pick: "location", Period: "last_closed_month", LocTypes: []string{"factory"}},
-	{ID: "clra", Title: "Contractor (CLRA) pack", Blurb: "Contract labour registers kept for one contractor at its sites.", Kind: "registers", Acts: []string{"clra"}, Pick: "contractor", Period: "last_closed_month"},
+	// From 21 Nov 2025 the OSH Code and the Code on Wages replace the CLRA
+	// registers at a contractor's site (the engine's successor rule), so
+	// the pack names all three; each period resolves to its own regime.
+	{ID: "clra", Title: "Contractor (CLRA) pack", Blurb: "Contract labour registers for one contractor at its sites (CLRA forms before the Labour Codes, OSH Code and Code on Wages forms after).", Kind: "registers", Acts: []string{"clra", "code_oshwc", "code_wages"}, Pick: "contractor", Period: "last_closed_month"},
 	{ID: "bocw", Title: "BOCW site pack", Blurb: "Building and construction workers registers for one site.", Kind: "registers", Inspection: "bocw", Pick: "location", Period: "last_closed_month", LocTypes: []string{"bocw_site", "construction"}},
 	{ID: "se", Title: "Shops and establishments pack", Blurb: "Shops and Establishments Act registers, all locations.", Kind: "registers", Acts: []string{"se"}, Period: "last_closed_month"},
 	{ID: "annual", Title: "Annual registers", Blurb: "Registers kept once a year (bonus, leave, annual summaries), all locations.", Kind: "registers", Filter: "annual", Period: "last_closed_month"},
@@ -337,9 +340,6 @@ func (s *Server) quickFilterApps(orgID string, apps []workforce.Applicability, o
 			continue
 		}
 		if origin.Contractor != "" {
-			if ok && f.ActCode != "clra" {
-				continue
-			}
 			// The principal employer's registers at the site (no contractor
 			// set) stay; another contractor's registers do not.
 			if ap.Contractor != "" && !strings.EqualFold(ap.Contractor, origin.Contractor) {
@@ -548,17 +548,17 @@ func (s *Server) handleQuickBundles(w http.ResponseWriter, r *http.Request, _ pa
 			}
 			sel := quickSelection{Preset: p.ID, DatasetID: ds.ID, PeriodRule: q.Get("period_rule"), Contractor: q.Get("contractor")}
 			if p.Pick == "location" {
+				if len(p.LocTypes) > 0 && quickDefaultLocation(mine, p.LocTypes) == "" {
+					v["unavailable"] = fmt.Sprintf("None of your locations is set up as a %s, so this pack has nothing to contain.", quickTypeWords(p.LocTypes))
+					break
+				}
 				sel.LocationID = q.Get("location_id." + p.ID)
-				if sel.LocationID == "" {
+				if sel.LocationID == "" || !a.inScope(sel.LocationID) {
 					sel.LocationID = quickDefaultLocation(mine, p.LocTypes)
 				}
 				v["location_id"] = sel.LocationID
 				if sel.LocationID == "" {
 					v["unavailable"] = "No location is in your scope."
-					break
-				}
-				if len(p.LocTypes) > 0 && quickDefaultLocation(mine, p.LocTypes) == "" {
-					v["unavailable"] = fmt.Sprintf("None of your locations is set up as a %s, so this pack has nothing to contain.", quickTypeWords(p.LocTypes))
 					break
 				}
 			}
