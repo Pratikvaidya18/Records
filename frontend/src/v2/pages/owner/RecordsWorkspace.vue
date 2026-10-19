@@ -6,7 +6,7 @@ import {ref, reactive, computed, onMounted} from 'vue';
 import ApiAlert from '../../components/ApiAlert.vue';
 import RLink from '../../components/RLink.vue';
 import HPill from '../../components/owner/HPill.vue';
-import {api, HP, EVIDENCE_STATUS, fmtTime, saveBlob} from '../../ownerH.js';
+import {api, HP, EVIDENCE_STATUS, SCOPE_STATUS, fmtTime, saveBlob} from '../../ownerH.js';
 import {can} from '../../nav.js';
 const data = ref(null), error = ref(null), loading = ref(true), busy = ref(false);
 const f = reactive({location: '', status: '', q: ''});
@@ -34,7 +34,7 @@ async function binder() { busy.value = true; try { await saveBlob('/records/bind
       <div class="r-card r-flush r-table-wrap" tabindex="0" role="region" aria-label="Records">
         <table class="r-table"><thead><tr><th scope="col">Record / notice</th><th scope="col">Act</th><th scope="col">Location</th><th scope="col">Frequency</th><th scope="col">Retention</th><th scope="col">Evidence</th><th scope="col">Last uploaded</th><th scope="col">Next review</th><th scope="col"><span class="r-sr">Actions</span></th></tr></thead>
           <tbody><tr v-for="r in rows" :key="r.item.id">
-            <td><RLink :to="HP.obligation(r.item.id)"><strong>{{ r.item.name }}</strong></RLink><span v-if="r.effective_status !== 'applicable'" class="r-badge r-outline">{{ r.effective_status }}</span></td>
+            <td><RLink :to="HP.obligation(r.item.id)"><strong>{{ r.item.name }}</strong></RLink><span v-if="r.effective_status !== 'applicable'" class="r-badge r-outline">{{ SCOPE_STATUS[r.effective_status]?.label || r.effective_status }}</span></td>
             <td class="r-small">{{ r.item.act || '—' }}</td><td>{{ r.item.location_name }}</td><td class="r-small">{{ r.item.frequency || '—' }}</td><td class="r-small">{{ r.item.retention || '—' }}</td>
             <td><HPill :map="EVIDENCE_STATUS" :value="r.evidence_status" /><span v-if="r.versions > 1" class="r-xs r-muted"> {{ r.versions }} versions</span></td>
             <td class="r-small">{{ r.latest ? fmtTime(r.latest.uploaded_at) : '—' }}</td><td class="r-small">{{ r.next_review || '—' }}</td>

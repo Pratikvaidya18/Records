@@ -17,6 +17,7 @@ import {actLabel} from '../../constants.js';
 const data = ref(null), error = ref(null), loading = ref(true), notice = ref('');
 const f = reactive({location: '', act: '', type: '', frequency: '', template: '', auto: '', status: 'in_scope', q: ''});
 const drawer = ref(null); // {kind, item, action}
+const full = ref(false); // every tracker column, or the compact set
 async function load() {
   loading.value = true; error.value = null;
   try { data.value = await api('/scope/matrix'); } catch (e) { error.value = e; } finally { loading.value = false; }
@@ -76,26 +77,27 @@ function saved(msg) { drawer.value = null; notice.value = msg; load(); }
         <label class="r-field"><span>Status</span><select v-model="f.status" aria-label="Status"><option value="in_scope">In scope</option><option value="all">All, including not applicable</option><option v-for="(s, k) in SCOPE_STATUS" :key="k" :value="k">{{ s.label }}</option></select></label>
         <button type="button" class="r-btn r-ghost" @click="clear">Reset filters</button>
       </form>
-      <p class="r-small" data-test="matrix-count">{{ shown.length }} of {{ rows.length }} obligations</p>
+      <div class="r-spread"><p class="r-small" data-test="matrix-count">{{ shown.length }} of {{ rows.length }} obligations</p>
+        <label class="r-check r-small"><input v-model="full" type="checkbox" /> Show all columns (government, SLA, retention, Labour Code ready, auto-generation)</label></div>
       <p v-if="!shown.length" class="r-card r-empty">No obligations match these filters.</p>
       <details v-for="l in tree" :key="l.id" class="r-card r-section h-loc" open>
         <summary><strong>{{ l.name }}</strong> <span class="r-small r-muted">{{ l.state }} · {{ l.n }} obligations</span></summary>
         <details v-for="[act, list] in l.acts" :key="act" class="h-act" open>
           <summary>{{ act }} <span class="r-xs r-muted">({{ list.length }})</span></summary>
           <div class="r-table-wrap" tabindex="0" role="region" :aria-label="act + ' at ' + l.name">
-            <table class="r-table"><thead><tr><th scope="col">Register / return / record</th><th scope="col">Type</th><th scope="col">Frequency</th><th scope="col">Government</th><th scope="col">Maintained by</th><th scope="col" class="r-num">SLA days</th><th scope="col">Retention</th><th scope="col">Labour Code ready</th><th scope="col">Auto-gen</th><th scope="col">Template</th><th scope="col">Status</th><th scope="col"><span class="r-sr">Actions</span></th></tr></thead>
+            <table class="r-table"><thead><tr><th scope="col">Register / return / record</th><th scope="col">Type</th><th scope="col">Frequency</th><th v-if="full" scope="col">Government</th><th scope="col">Maintained by</th><th v-if="full" scope="col" class="r-num">SLA days</th><th v-if="full" scope="col">Retention</th><th v-if="full" scope="col">Labour Code ready</th><th v-if="full" scope="col">Auto-gen</th><th scope="col">Template</th><th scope="col">Status</th><th scope="col"><span class="r-sr">Actions</span></th></tr></thead>
               <tbody><tr v-for="r in list" :key="r.item.id">
                 <td><RLink :to="HP.obligation(r.item.id)"><strong>{{ r.item.name }}</strong></RLink><br><span class="r-xs r-muted">{{ r.item.form_id || '—' }}<template v-if="r.item.remarks"> · {{ r.item.remarks }}</template></span></td>
-                <td>{{ ITEM_TYPE[r.item.item_type] }}</td><td class="r-small">{{ r.item.frequency || '—' }}</td><td class="r-small">{{ r.item.appropriate_government || '—' }}</td>
-                <td class="r-small">{{ r.item.maintained_by || '—' }}</td><td class="r-num">{{ r.item.sla_days || '—' }}</td><td class="r-small">{{ r.item.retention || '—' }}</td>
-                <td>{{ r.item.labour_code_ready || '—' }}</td><td>{{ r.item.auto_generation }}</td><td class="r-small">{{ r.item.template_status === 'mapped' ? 'Mapped' : 'Not found' }}</td>
+                <td>{{ ITEM_TYPE[r.item.item_type] }}</td><td class="r-small">{{ r.item.frequency || '—' }}</td><td v-if="full" class="r-small">{{ r.item.appropriate_government || '—' }}</td>
+                <td class="r-small">{{ r.item.maintained_by || '—' }}</td><td v-if="full" class="r-num">{{ r.item.sla_days || '—' }}</td><td v-if="full" class="r-small">{{ r.item.retention || '—' }}</td>
+                <td v-if="full">{{ r.item.labour_code_ready || '—' }}</td><td v-if="full">{{ r.item.auto_generation }}</td><td class="r-small">{{ r.item.template_status === 'mapped' ? 'Mapped' : 'Not found' }}</td>
                 <td><HPill :map="SCOPE_STATUS" :value="r.effective_status" /><span v-if="r.open_requests" class="r-badge r-outline">{{ r.open_requests }} request</span></td>
-                <td class="h-row-actions">
+                <td class="h-actions-cell"><div class="h-row-actions">
                   <button type="button" class="r-btn r-sm" :aria-label="'Why applicable: ' + r.item.name + ' at ' + l.name" @click="drawer = {kind: 'why', item: r.item}">Why</button>
                   <button type="button" class="r-btn r-sm" :aria-label="'Data required: ' + r.item.name + ' at ' + l.name" @click="drawer = {kind: 'req', item: r.item}">Data</button>
                   <button v-if="can('scope.manage') && !r.override" type="button" class="r-btn r-sm r-ghost" :aria-label="'Hold or exclude: ' + r.item.name + ' at ' + l.name" @click="drawer = {kind: 'override', item: r.item}">Hold/Exclude</button>
                   <button v-if="can('scope.request')" type="button" class="r-btn r-sm r-ghost" :aria-label="'Dispute: ' + r.item.name + ' at ' + l.name" @click="drawer = {kind: 'request', item: r.item}">Dispute</button>
-                </td></tr></tbody></table>
+                </div></td></tr></tbody></table>
           </div>
         </details>
       </details>
@@ -111,4 +113,7 @@ function saved(msg) { drawer.value = null; notice.value = msg; load(); }
 .h-loc>summary,.h-act>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .h-act{margin:6px 0 10px;padding-left:6px;border-left:3px solid var(--r-rule)}
 .h-act>summary{font-weight:600}
+.h-actions-cell{min-width:300px}
+.h-actions-cell .h-row-actions{flex-wrap:nowrap}
+@media (max-width:760px){.h-actions-cell{min-width:0}.h-actions-cell .h-row-actions{flex-wrap:wrap}}
 </style>

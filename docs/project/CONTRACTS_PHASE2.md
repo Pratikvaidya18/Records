@@ -137,3 +137,53 @@ REVIEW / LOW / NOT_FOUND and appear in the resolver queue (OPS-TPL-01) and the t
 **Masters.** `GET /api/v2/masters`, `GET/PUT /masters/{component_mapping|statutory_rates|company_policy|mw_rates|designation_mw}`, `POST /masters/{name}/upload` (xlsx sheet or csv), `GET /masters/template.xlsx`; `GET /masters/mw_rates?seed=1&state=` lists the owner minimum-wage rows to seed from. Stored behind the `rulesMastersRepo` interface (file store today), so a PostgreSQL store can replace it without changing the handlers.
 **From B — component master.** Validation reads Component_Mapping_Master as the uploaded master with B's RUN07 classification (`s.componentMaster`) overlaid per earning/deduction key; fields confirmed in RUN07 win. Validation does not write to B's classification; it changes only through `PUT /facts/classification/{key}`.
 **Run and bundle gates.** A rule with `stop_run` that fails sets `run_blocked` and `stop_run_by` on the validation report. A failing `register_blocking` rule makes bundle generation fail for its `registers_blocked` with "blocked by validation rule <id>: <message>" (`s.bundleRegisterBlock`, bundles.go).
+
+## Workstream H notes (scope, evidence and records, insights, tasks)
+
+**Screens.** CL-SCOPE-01..05, DRW-WHY-01, DRW-REQ-01, CL-RUN-03, CL-EVD-01, CL-REC-01..03, CL-REP-02, CL-REP-04, lock as
+final on CL-REP-01, CL-INS-01..04, ADM-SCORE-01, ADM-ANOM-01, CL-TASK-01..03. Navigation: `frontend/src/v2/scope-nav.js`
+(owner-sitemap items appended to the Prepare, Records and Work groups and to Organization/setup for the two settings
+screens; MENU_CONFIG labels unchanged). Pages: `frontend/src/v2/pages/owner/`, code-split.
+
+**Obligation source.** Registers come from D's `rrlib` (REGISTER_MASTER); `backend/platform/scope_library.v1.json` adds
+only INPUT_SCHEMA, APPLICABILITY_MATRIX and STATE_ACT_COVERAGE (same workbook sha256; the loader refuses a mismatch).
+A scope version joins, per location: owner register rows (status from establishment type, headcount threshold — met
+when the matching registration is on file — and scenario), the engine's `Resolve` reasons for the matched library
+format (act, state, form number), the returns calendar, licence/registration records from APPLICABILITY_MATRIX, and
+display proof for each notice the notices engine applies. In Labour Code periods an old-law owner row of a repealed Act
+is `superseded` (D-015); a return the calendar does not compute is `not_computed`, never "needs facts".
+
+**API (all org-scoped, location-scoped, capability-checked).** `GET /scope/inputs`, `POST|GET /scope/versions`,
+`GET /scope/versions/{id}`, `GET /scope/matrix`, `GET /scope/items/{id}[/why|/data-required]`,
+`GET|POST /scope/overrides`, `POST /scope/overrides/{id}/revoke`, `GET|POST /scope/requests`,
+`POST /scope/requests/{id}/withdraw`, `POST /scope/requests/{id}/decision`, `GET|POST /scope/applicability`,
+`GET /scope/applicability/runs`; `POST|GET /evidence`, `GET /evidence/vault`, `GET /evidence/{id}/download`,
+`GET /records`, `GET /records/binder.zip`, `GET /binder/tree`, `GET /packs`, `GET|POST /bundles/{id}/lock`,
+`GET /binder/export.zip`; `GET|POST /insights/score`, `GET|POST /insights/score/config`, `GET|POST /insights/anomalies`,
+`POST /insights/anomalies/{id}/ack`, `GET|POST /insights/anomalies/config`, `GET /insights/recommendations[.xlsx]`,
+`POST /insights/recommendations/tasks`, `GET /insights/trends`; `GET|POST /tasks`, `GET|PATCH /tasks/{id}`,
+`POST /tasks/{id}/comments|attachments`, `GET /tasks/sla`, `POST /tasks/sla/run`, `GET /tasks/chasers`,
+`POST /tasks/chasers/{id}/read`. Lists take `limit` (≤ 500) and `offset` and return `next_offset`.
+
+**Overrides and bundles.** An active hold/exclude on an obligation with a library format turns that format's item into
+`held_by_scope_override` / `excluded_by_scope_override` in `not_rendered` when a bundle is created (`scopeApplyOverrides`,
+one line in bundles.go). Exclusions need reason, notes and an evidence file; holds need evidence only for an exemption.
+
+**To C — OPS-SCOPE-01.** Scope disputes are `ScopeChangeRequest`s. Karma decides them with
+`POST /scope/requests/{id}/decision {status: under_review|accepted|rejected, note}` while acting in the client org under
+its support grant; the capability is `scope.review` (karma_manager, karma_operator, support_operator). Accepting
+"should not apply" records an exclusion bound to the request's evidence; accepting "should apply" revokes the active
+override. `Repository.ListScopeRequestsAll(status)` lists requests across orgs for the queue; filter by active grants.
+
+**Score.** `raw = start − Σ deduction[severity] × open findings − min(overdue_return × overdue returns, overdue_cap) −
+min(missing_record × records without evidence, missing_cap)`; `score = max(0, min(raw, stop_run_cap while a blocking
+finding is open, critical_cap while a critical finding is open))`. Defaults (owner screen spec): start 100; critical 10,
+high 5, medium 2, low 1; stop-run cap 40; critical cap 59; overdue return 3 (cap 15); missing record 2 (cap 10). Engine
+severity critical/error/warning/info counts as critical/high/medium/low; critical cannot be remapped. Findings are the
+validation report at the org's plan tier (F's rule results); higher-tier findings are listed as not counted. Every
+snapshot stores its config version and components, per company, location, Act and domain. Anomalies are warnings only.
+
+**Tasks.** Due date from severity (critical 2, high 5, medium 10, low 20 days); a due-soon chaser the day before; a
+daily overdue chaser to the owner (level 1); after 3 days overdue, administrators are chased (level 2). Chasers are
+in-app only. Only the owner or a holder of `task.manage` closes a task. Finding tasks auto-close when a recomputed
+snapshot of the same period no longer has the finding.
