@@ -65,7 +65,11 @@ type xlsxRequest struct {
 	Generated    *xlsxGenerated `json:"generated,omitempty"`
 	Cards        [][]xlsxHeader `json:"cards,omitempty"`      // form mode: one sheet per card
 	CardNames    []string       `json:"card_names,omitempty"` // sheet titles
-	PreparedAt   string         `json:"prepared_at"`
+	// KarmaPack: the template is a Karma Registers Pack workbook. Only the
+	// filled sheet is kept, header values go in the value area beside each
+	// label, and the sheet's K-watermark header picture is restored.
+	KarmaPack  bool   `json:"karma_pack,omitempty"`
+	PreparedAt string `json:"prepared_at"`
 }
 
 type xlsxOutcome struct {
@@ -81,7 +85,12 @@ func sourcePath(formatsDir, rel string) (string, error) {
 		return "", fmt.Errorf("Config.FormatsDir must be an absolute path to formats/source")
 	}
 	clean := filepath.Clean("/" + rel)
-	for _, base := range []string{formatsDir, filepath.Join(formatsDir, "source")} {
+	bases := []string{formatsDir, filepath.Join(formatsDir, "source")}
+	if filepath.Base(formatsDir) == "source" {
+		// Karma pack paths (karma_registers_v1/...) are relative to formats/.
+		bases = append(bases, filepath.Dir(formatsDir))
+	}
+	for _, base := range bases {
 		p := filepath.Join(base, clean)
 		if !strings.HasPrefix(p, filepath.Clean(base)+string(os.PathSeparator)) {
 			continue
@@ -155,6 +164,7 @@ func (r *Renderer) buildXLSX(ctx context.Context, m *docModel, lp *layoutPlan, r
 	}
 	if out.Mode == "template" {
 		xr.Mode, xr.Template, xr.Sheet, xr.DataStartRow = "template", "template.xlsx", e.Source.Sheet, e.DataStartRow
+		xr.KarmaPack = e.Source.Origin == "karma_pack_v1"
 	} else {
 		g := &xlsxGenerated{Sheet: strings.TrimSpace(e.FormCode), FooterLines: e.FooterLines, Note: m.EmptyNote, Orientation: "landscape", Paper: "a4"}
 		if g.Sheet == "" {
