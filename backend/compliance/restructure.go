@@ -46,6 +46,19 @@ func (e *Engine) restructureLine(p *prepared) (workforce.RestructureLine, restru
 	c.core, c.other, c.excl = zero(), zero(), zero()
 	for _, k := range sortedRatKeys(p.earn) {
 		v := p.earn[k]
+		if d, ok := e.cls[k]; ok && k != "basic" && k != "da" {
+			// The organisation's recorded decision replaces the default.
+			switch d.Class {
+			case ClassWages:
+				c.other = add(c.other, v)
+			case ClassExcluded:
+				if proviso50[d.Clause] {
+					c.excl = add(c.excl, v)
+				} // (j), (k): excluded and outside the 50% proviso
+			}
+			// ClassNotWages: not remuneration; left out of the test.
+			continue
+		}
 		switch {
 		case k == "basic" || k == "da":
 			c.core = add(c.core, v)
@@ -150,6 +163,10 @@ func (e *Engine) Restructure(ds workforce.Dataset, period string) workforce.Rest
 		"Remuneration in kind (up to 15% under the s.2(y) explanation) and employer PF/pension contributions are not in the input and are not modelled.",
 		"The same definition applies under the Code on Social Security 2020 s.2(88), so the ESI and gratuity wage bases rise by the same excess.",
 		"Statutory text cited from secondary commentary; the bare act was not reachable from the build environment.",
+	}
+	if len(e.cls) > 0 {
+		rep.Caveats = append([]string{"Organisation component decisions applied: " + e.classificationSummary() + ". Components without a decision use the default treatment below."}, rep.Caveats...)
+		rep.Summary["org_classification_decisions"] = fmt.Sprint(len(e.cls))
 	}
 	if regime == RegimePreCode {
 		rep.Caveats = append([]string{"Period " + period + " is before the Labour Codes commencement (" + e.commencement + "): s.2(y) did not apply. Figures are shown for planning only."}, rep.Caveats...)

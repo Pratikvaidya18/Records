@@ -506,6 +506,23 @@ type Compliance interface {
 	Restructure(ds Dataset, period string) RestructureReport
 }
 
+// WageComponentClass is an organisation's recorded decision on how one
+// earning component counts under the Code on Wages 2019 s.2(y): "wages",
+// "excluded" (with the clause (a)–(k) that excludes it) or "not_wages"
+// (not remuneration at all, e.g. a reimbursement). A label never decides it.
+type WageComponentClass struct {
+	Class  string `json:"class"`            // wages | excluded | not_wages
+	Clause string `json:"clause,omitempty"` // a..k when Class is excluded
+}
+
+// WageClassifier is optionally implemented by a Compliance engine: it
+// returns a copy that applies the organisation's component decisions (keyed
+// by earning key) in the s.2(y) 50% rule. Keys without a decision keep the
+// engine's documented default treatment.
+type WageClassifier interface {
+	WithWageClassification(map[string]WageComponentClass) Compliance
+}
+
 // RestructureReport is the Platinum Code-on-Wages analysis. Proposals only.
 type RestructureReport struct {
 	Period    string            `json:"period"`
