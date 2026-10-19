@@ -4,6 +4,7 @@
 // identity, org or entitlement.
 import {reactive} from 'vue';
 import {SCREENS, RUN_SLUGS} from './nav.js';
+import {ORG_ROUTES, ORG_REDIRECTS} from './org/routes.js'; // phase 2 A
 
 // Routes this build adds that are not screens in MENU_CONFIG.
 const EXTRA = [
@@ -13,6 +14,7 @@ const EXTRA = [
   ['/records/workspace/classic-mapping', 'classic', true],
   ['/records/workspace/runs/:runId', 'RUN01', true],
   ['/records/workspace/locations/:locationId/notice-data', 'notice-data', true],
+  ...ORG_ROUTES, // phase 2 A: owner sitemap onboarding screens (org/routes.js)
   ['/records/shared/:token', 'shared', false], // phase 2 B: public delivery link
 ];
 const segs = p => p.split('/').filter(Boolean);
@@ -73,6 +75,7 @@ const REDIRECTS = [
   ['/app/clients', () => '/records/workspace/clients'],
   ['/app/service', () => '/records/workspace/service'],
   ['/app/rules', () => '/records/workspace/governance/rules'],
+  ...ORG_REDIRECTS, // phase 2 A
 ];
 /** New location for an old path (query carried over), or null. */
 export function redirectFor(pathname, search = '') {

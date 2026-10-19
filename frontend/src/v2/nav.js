@@ -23,6 +23,9 @@ const ADMIN = ['client.read', 'location.manage', 'organization.manage', 'access.
 /** Capabilities the phase-1 server grants or denies. Others in MENU_CONFIG are not enforced yet. */
 export const KNOWN_CAPS = new Set([...B_CAPS, ...READ, ...WRITE, ...ADMIN]);
 const ADMIN_CAPS = [...B_CAPS, ...READ, ...WRITE, ...ADMIN];
+// phase 2 A: portfolio, contract and onboarding capabilities the server now enforces
+const A_CAPS = ['client.manage', 'client.handoff', 'contract.read', 'contract.write', 'assignment.read', 'assignment.write', 'context.set', 'tenant.create', 'policy.write'];
+A_CAPS.forEach(c => KNOWN_CAPS.add(c)); ADMIN_CAPS.push(...A_CAPS);
 const WORKSPACE_BY_KIND = {company: 'company', consultant: 'consultant', contractor: 'contractor'};
 
 /**
@@ -74,6 +77,7 @@ export const UNAVAILABLE_REASON = {
   GOV03: PHASE2, GOV04: PHASE2, GOV05: PHASE2,
   ADM01: PHASE2, ADM02: PHASE2, ADM04: PHASE2, ADM05: PHASE2,
 };
+Object.assign(IMPLEMENTATION, {ORG01: 'live', ORG02: 'live', CON01: 'live', CON02: 'live', CTR01: 'live', CTR02: 'live'}); // phase 2 A
 export const statusOf = id => IMPLEMENTATION[id] || 'unavailable';
 
 // ---- paths ----

@@ -22,6 +22,9 @@ import AppShell from './components/AppShell.vue';
 import BrandLogo from './components/BrandLogo.vue';
 import RLink from './components/RLink.vue';
 import Unavailable from './components/Unavailable.vue';
+import {ORG_PAGES, ChooseClient} from './org/pages.js'; // phase 2 A
+import {ORG_TITLES} from './org/routes.js';
+import {wctx, needsClientFor} from './workContext.js';
 import Landing from './pages/Landing.vue';
 import Coverage from './pages/Coverage.vue';
 import Pricing from './pages/Pricing.vue';
@@ -67,7 +70,9 @@ const PAGES = {
   data: [Data], 'library-detail': [LibraryDetail], 'notice-data': [NoticeData],
   ...B_PAGES, // phase 2 B (pages/review/index.js)
 };
+Object.assign(PAGES, ORG_PAGES); // phase 2 A: ORG01/02, CON01/02, CTR01/02 and the CL-* onboarding screens
 const EXTRA_TITLES = {signup: 'Create your account', data: 'Data', 'library-detail': 'Format', classic: 'Classic mapping workspace', 'notice-data': 'Notice data', ...B_TITLES};
+Object.assign(EXTRA_TITLES, ORG_TITLES);
 function pageFor(name) {
   if (PAGES[name]) return PAGES[name];
   if (/^RUN\d+$/.test(name)) return [Records];
@@ -101,12 +106,12 @@ async function guard() {
 const IN_APP_WHEN_SIGNED_IN = new Set(['PUB06']);
 const inApp = computed(() => route.auth || (Boolean(session.user) && IN_APP_WHEN_SIGNED_IN.has(route.name)));
 const forbidden = computed(() => route.auth && Boolean(session.user) && !allowed(route.name));
-const page = computed(() => forbidden.value ? [Unavailable, {screenId: route.name, forbidden: true}] : pageFor(route.name));
+const page = computed(() => forbidden.value ? [Unavailable, {screenId: route.name, forbidden: true}] : needsClientFor(route.name) ? [ChooseClient] : pageFor(route.name)); // phase 2 A: consultant client gate
 const ready = computed(() => !route.auth || Boolean(session.user));
 const isClassic = computed(() => route.name === 'classic');
 const title = () => (SCREENS[route.name]?.title || EXTRA_TITLES[route.name] || 'Records');
 // Records keeps one instance across its steps (the run context must survive).
-const pageKey = computed(() => /^RUN\d+$/.test(route.name) && route.name !== 'RUN06' ? 'run:' + (route.params.runId || '') : route.name + ':' + JSON.stringify(route.params));
+const pageKey = computed(() => /^RUN\d+$/.test(route.name) && route.name !== 'RUN06' ? 'run:' + (route.params.runId || '') : route.name + ':' + JSON.stringify(route.params) + ':ctx' + wctx.version); // phase 2 A: re-mount on a context switch
 
 let first = true;
 watch(() => route.full, async () => {

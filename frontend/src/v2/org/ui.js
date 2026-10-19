@@ -1,0 +1,42 @@
+// Shared helpers for workstream A's organisation screens.
+import {api, asList, session} from '../api.js';
+import {wctx} from '../workContext.js';
+import {STATES, UNION_TERRITORIES} from '../constants.js';
+
+export const ALL_STATES = [...STATES, ...UNION_TERRITORIES.map(u => u.value)];
+
+export const LEGAL_FORM_LABEL = {
+  private_limited: 'Private limited company', public_limited: 'Public limited company', llp: 'Limited liability partnership', partnership: 'Partnership firm',
+  proprietorship: 'Proprietorship', trust: 'Trust', society: 'Society', government: 'Government body', other: 'Other',
+};
+export const REG_LABEL = {
+  pf_code: 'PF establishment code', esi_code: 'ESIC employer code', factory_licence: 'Factory licence number', se: 'Shops & Establishments registration',
+  clra_licence: 'CLRA contractor licence', clra_pe_registration: 'CLRA principal employer registration', bocw_registration: 'BOCW registration',
+  bocw_cess: 'BOCW cess details', pt_registration: 'Professional tax registration', lwf_registration: 'Labour welfare fund registration',
+};
+// The order CL-COMP-02 lists the compliance ids in.
+export const COMPANY_REG_KEYS = ['pf_code', 'esi_code', 'factory_licence', 'se', 'clra_pe_registration', 'bocw_registration', 'bocw_cess', 'pt_registration', 'lwf_registration'];
+export const KIND_LABEL = {company: 'Company', client: 'Client', employer: 'Contractor employer'};
+export const companyPath = (id, tail = '') => `/records/workspace/organizations/${encodeURIComponent(id)}${tail}`;
+export const regLabel = k => REG_LABEL[k] || k;
+export const label = s => String(s || '').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+
+/** The ApiError's per-field messages (422 errors[]), else its message. */
+export function errorList(e) {
+  if (!e) return [];
+  const xs = e.body?.errors;
+  return Array.isArray(xs) && xs.length ? xs : [e.message];
+}
+
+/**
+ * Resolve a route's :organizationId to an entity id: an entity id is used
+ * as is; the org id, "current" or "select" mean the active entity, else the
+ * organisation's own (default) entity.
+ */
+export async function resolveEntityId(param) {
+  const list = await api('/entities');
+  const items = asList(list, 'items');
+  if (items.some(e => e.id === param)) return {id: param, items, list};
+  const id = wctx.context.entity_id && items.some(e => e.id === wctx.context.entity_id) ? wctx.context.entity_id : list.default_entity_id || items[0]?.id || '';
+  return {id, items, list, fallback: Boolean(param && param !== 'current' && param !== 'select' && param !== session.org?.id)};
+}

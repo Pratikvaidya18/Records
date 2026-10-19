@@ -75,12 +75,12 @@ func (s *Server) migrateEntities() error {
 // ---------- validation ----------
 
 var (
-	entityLegalForms   = []string{"private_limited", "public_limited", "llp", "partnership", "proprietorship", "trust", "society", "government", "other"}
-	entityKindList  = []string{"company", "client", "employer"}
-	entityPANRe        = regexp.MustCompile(`^[A-Z]{5}[0-9]{4}[A-Z]$`)
-	entityCINRe        = regexp.MustCompile(`^[LU][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$`)
-	entityCodeRe       = regexp.MustCompile(`^[A-Z0-9][A-Z0-9_-]{1,19}$`)
-	entityGSTINRe      = regexp.MustCompile(`^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$`)
+	entityLegalForms = []string{"private_limited", "public_limited", "llp", "partnership", "proprietorship", "trust", "society", "government", "other"}
+	entityKindList   = []string{"company", "client", "employer"}
+	entityPANRe      = regexp.MustCompile(`^[A-Z]{5}[0-9]{4}[A-Z]$`)
+	entityCINRe      = regexp.MustCompile(`^[LU][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$`)
+	entityCodeRe     = regexp.MustCompile(`^[A-Z0-9][A-Z0-9_-]{1,19}$`)
+	entityGSTINRe    = regexp.MustCompile(`^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$`)
 	// entity registrations: the location keys plus the company-level ones
 	// of CL-COMP-02 (CLRA principal-employer registration, BOCW cess).
 	entityRegistrationKeys = append(append([]string{}, registrationKeys...), "clra_pe_registration", "bocw_cess")
@@ -560,11 +560,13 @@ type nextDue struct {
 }
 
 type bundleRef struct {
-	ID        string    `json:"id"`
-	Status    string    `json:"status"`
-	Done      int       `json:"done"`
-	Total     int       `json:"total"`
-	CreatedAt time.Time `json:"created_at"`
+	ID         string    `json:"id"`
+	Status     string    `json:"status"`
+	Done       int       `json:"done"`
+	Total      int       `json:"total"`
+	CreatedAt  time.Time `json:"created_at"`
+	PeriodFrom string    `json:"period_from,omitempty"`
+	PeriodTo   string    `json:"period_to,omitempty"`
 }
 
 type entityView struct {
@@ -794,7 +796,7 @@ func (s *Server) handleGetEntity(w http.ResponseWriter, r *http.Request, p param
 	bundles := []bundleRef{}
 	for _, b := range f.bundles {
 		if len(in) > 0 && bundleWithin(b, in) {
-			bundles = append(bundles, bundleRef{ID: b.ID, Status: b.Status, Done: b.Done, Total: b.Total, CreatedAt: b.CreatedAt})
+			bundles = append(bundles, bundleRef{ID: b.ID, Status: b.Status, Done: b.Done, Total: b.Total, CreatedAt: b.CreatedAt, PeriodFrom: b.Request.PeriodFrom, PeriodTo: b.Request.PeriodTo})
 		}
 	}
 	hist, err := s.repo.EntityHistory(a.Org.ID, e.ID)
