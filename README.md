@@ -1,86 +1,100 @@
-# Records
+# ComplyMgmt.ai Records
 
-Records is the development workspace for reviewing workforce inputs and preparing traceable registers and returns within Complymgmt.ai.
+Records is the statutory registers, returns and notices module of ComplyMgmt.ai. A company, consultant or
+contractor uploads its payroll, attendance and workforce data once; Records checks it, works out which
+registers, returns and notices apply to each location, and produces them in the prescribed formats with an
+evidence trail.
 
-The product objective is straightforward: preserve the supplied source, ask for missing facts explicitly, make every material mapping and review decision visible, and retain the evidence behind an output. A file that looks complete is not enough. The source, values, applicable format and review must support it.
+**Owner:** Pratik Vaidya, Karma Management Global Consulting Solutions Pvt Ltd.
+**Stack:** Go API, Vue 3 / Quasar / Vite frontend, PostgreSQL (repository and schema present; the running
+build still uses a JSON file store — see Status).
+**Data:** synthetic only. Never load real employee or client data into this build.
 
-**Product direction:** Pratik Vaidya, Karma Management Global Consulting Solutions.
+## What the product does
 
-## Current position
+| Journey | What happens | Where in the code |
+|---|---|---|
+| Onboard | Organisation → legal entities (company, client, contractor employer) → locations with state, pincode, establishment types (shop/commercial, factory, contractor site, BOCW site), registrations; bulk location upload with row-level errors | `backend/platform/entities.go`, `onboarding*.go`, `contracts.go` |
+| Upload data | Payroll/attendance workbook or the client's own format; column mapping with synonyms, saved templates, transforms, versioned datasets | `backend/platform/datasets.go`, `mapping_v2.go`, `mapping_rr.go` |
+| Validate | Free, Basic, Premium and Platinum tiers; the owner's 130 validation rules (statutory, logical, arithmetic) plus extras; exact decimal arithmetic; effective-dated parameters (e.g. EPF ceiling ₹15,000 → ₹25,000 from 17 Sep 2026) | `backend/compliance/rules_*.go`, `params.v1.json` |
+| Applicability | Per location, period and establishment type: which Acts and formats apply; old law up to 20-11-2025, Labour Code formats once a state's rules are in force, Central fallback otherwise; S&E, PT and LWF continue | `backend/compliance/resolve*.go` |
+| Registers | 701 formats (432 owner pan-India formats + 269 Karma pack formats); PDF via pinned Chromium, XLSX via template fill; Karma K watermark on prints; ZIP bundles by location, zone, Act, inspection type, period range | `backend/library`, `backend/statutory`, `backend/platform/bundles.go` |
+| Returns | Returns calendar with sources; ECR (EPF), ESIC, PT and LWF upload files | `backend/compliance/returns_pack.go`, `backend/returnsout` |
+| Notices | Abstracts and display notices per location, multilingual (Noto Indic fonts), DOCX + PDF | `backend/notices` |
+| Review | Maker ≠ checker approvals bound to the exact artefact hash, missing-information requests, secure delivery links with receipts | `backend/platform/approvals.go`, `info_requests.go`, `delivery.go` |
+| MySpace | Chat-first workspace (rule-based NLP); menu and right-rail clicks drive the chat | `frontend/src/v2/assistant.js`, `chat.js` |
+| Governance | Register builder (columns, bindings, calculations, scope, test, release), rule sandbox, releases | `backend/platform/gov_*.go`, `frontend/src/v2/pages/gov` |
+| Managed service | Karma service queue, time-bound support-access grants, returns workbench | `backend/platform/service*.go`, `workbench.go` |
+| Administration | Users and roles, audit log, credits, pricing, invoices, CMS, privacy export/delete | `backend/platform/admin_*.go` |
 
-This is a **synthetic-data development handoff**, not a production release. The Go API and Vue workspace implement intake, mapping, validation, review and bounded preparation workflows. PostgreSQL repository code and schema are present, but PostgreSQL is **not integrated into the running application**. Source-driven Form T PDF generation is **blocked**. The exact bilingual Form T layout remains **unresolved and unqualified**.
+Roles and capabilities are enforced on the server. The sidebar follows the owner's `MENU_CONFIG`
+(`docs/design/Records_UI_UX`).
 
-Read [STATUS.md](STATUS.md) before evaluating readiness. Historical implementation notes are retained for engineering context; their old test counts do not establish a release.
+## Run it
 
-## What is included
-
-- Go API with CSV/XLSX intake, source-boundary review, positional mappings, exact-decimal validation and retained source lineage
-- Vue 3, Quasar and Vite workspace with guided intake, reusable mapping templates, missing-input collection, review and history
-- Synthetic Form T source-readiness and complete-source workflows; the separately pinned generation workers are not bundled
-- Access, privacy, collection-planning, commercial, returns and storage packages with bounded test coverage
-- Experimental Form XVII/data-quality renderer source, required template and licensed fonts; this is a separate path from Form T
-- Synthetic tests, blank starters and labelled sample fixtures
-
-The catalogue is design metadata. It does not establish legal applicability, nationwide coverage or a qualified form library. Supplied specimen sheets contain illustrative rules and sample records only.
-
-## Run locally
-
-Use a Linux development environment. The process adapters use Unix process groups; the Python renderer also uses Unix modules. Windows and macOS execution have not been qualified.
-
-Requirements:
-- Official Go 1.23 or newer
-- Node.js 22.22.2+ within the 22.x line or 24.15.0+ within the 24.x line, as required by the lockfile; Node 24.19.0 was used for this handoff check
-- npm
-- The separate experimental renderer imports Python 3, openpyxl and PyMuPDF. Its dependency version/security approval is outstanding; do not provision or run that path until reviewed.
-
-Start the API with a fresh directory containing synthetic data only:
+Requirements: Linux, Go ≥ 1.23, Node 22.22.2+ or 24.15+, Python 3 with openpyxl, Chromium (Playwright's build
+works), LibreOffice (for notice PDFs), poppler-utils (for the verifiers). Do not install PyMuPDF (held, D-004).
 
 ```sh
+# API
 cd backend
-go mod download
-RECORDS_DEVELOPMENT_MODE=synthetic-only DATA_DIR="$(mktemp -d)" go run -buildvcs=false .
+go build -buildvcs=false -o /tmp/records-api .
+RECORDS_DEVELOPMENT_MODE=synthetic-only DATA_DIR="$(mktemp -d)" \
+RECORDS_PDF_ENGINE=chromium \
+RECORDS_CHROMIUM_PATH=/abs/path/chrome RECORDS_CHROMIUM_SHA256="$(sha256sum /abs/path/chrome | cut -d' ' -f1)" \
+RECORDS_SOFFICE_PATH=/abs/path/soffice.bin RECORDS_SOFFICE_SHA256="$(sha256sum /abs/path/soffice.bin | cut -d' ' -f1)" \
+/tmp/records-api            # listens on 127.0.0.1:8080
+
+# Frontend (second terminal)
+cd frontend && npm ci && npm run dev    # http://127.0.0.1:5173
 ```
 
-In a second terminal:
+Or one container: `docker compose -f deploy/compose.yaml up --build`, then http://localhost:8080.
+
+Demo sign-in (synthetic-only mode seeds a demo company): `admin.demo@records.example`, also `preparer`,
+`reviewer`, `auditor`, `location` and the phase-2 personas listed in
+[PRODUCT_WALKTHROUGH.md](docs/project/PRODUCT_WALKTHROUGH.md). Password `demo-password-2026`.
+
+## Test it
 
 ```sh
-cd frontend
-npm ci
-npm run dev
+cd backend && go vet ./... && go test ./...
+cd frontend && npm run build && npx vitest run
+# Browser journeys (API + Vite running):
+RECORDS_E2E_CHROMIUM=/abs/path/chrome npx playwright test
+# Independent checkers (no application code):
+python3 -I qa/verify_bundle.py ...   python3 -I qa/verify_notices.py ...   python3 -I qa/verify_ecr.py ...
 ```
 
-Open http://127.0.0.1:5173. The API listens on 127.0.0.1:8080. Keep both services private and local. Client IDs partition development data; they do not authenticate users. Do not upload employee or client data into this build.
+Full commands: [RUNBOOK.md](docs/project/RUNBOOK.md).
 
-## Build and test
+## Evidence
 
-```sh
-cd backend
-go build ./...
-go test -skip 'TestApplicationRealRendererSyntheticSequence|TestApplicationGoPrivacy' ./...
-cd storage
-go test ./...
-```
+| Folder | Contents |
+|---|---|
+| [docs/evidence/product-e21f62c](docs/evidence/product-e21f62c) | Walkthrough video (8:35, 67 chapters), screenshots, Go/vitest/E2E outputs, bundle verifier 109/109, notices verifier PASS |
+| [docs/evidence/phase2](docs/evidence/phase2) | Phase-2 screen captures (desktop and mobile) and E2E step captures per workstream |
+| [docs/evidence/pilot-491ad49](docs/evidence/pilot-491ad49) | Earlier pilot (Form XVII mapping) video |
+| [docs/evidence/v2](docs/evidence/v2) | v2 build evidence and independent bundle verification |
 
-```sh
-cd frontend
-npm ci
-npm run build
-npm exec -- vitest run --maxWorkers=1 --no-file-parallelism --exclude '**/*live*' --exclude '**/flow.test.js'
-```
+## Project documents
 
-The Go command above excludes tests that invoke the unqualified renderer. Leave native renderer/Form T integration flags unset. Broader native tests require the dependency approvals described below.
+- [STATUS.md](STATUS.md) — what is done, what is in progress, what is blocked
+- [docs/project/ENGINEERING_STANDARDS.md](docs/project/ENGINEERING_STANDARDS.md) — code, security and latency standards
+- [docs/project/DECISIONS.md](docs/project/DECISIONS.md) — decision log
+- [docs/project/GAPS_AND_BLOCKERS.md](docs/project/GAPS_AND_BLOCKERS.md) — open gaps and owner actions
+- [docs/project/CONTRACTS_PHASE2.md](docs/project/CONTRACTS_PHASE2.md), [SITEMAP_CROSSWALK.md](docs/project/SITEMAP_CROSSWALK.md) — screen-by-screen build plan
+- [docs/project/WORKLOG.md](docs/project/WORKLOG.md) — durable work log
 
-Frontend tests also include real-API cases and optional external-service cases. Start a disposable synthetic API for live tests. The default complete test command does not provision the missing evidence bridge or Form T workers. See [DEPENDENCIES.md](DEPENDENCIES.md) for exact boundaries and [VERIFICATION.md](VERIFICATION.md) for checks actually performed on this handoff.
+## Limits
 
-## Engineering priorities
-
-1. Complete and independently verify the source-driven Form T output path against the exact approved bilingual specimen.
-2. Wire the PostgreSQL repository and prove isolation, concurrency, recovery and restart behaviour against a real database.
-3. Integrate trusted identity, establishment scope, privacy controls and durable artifact storage.
-4. Qualify applicability, legal sources, form layouts and language behaviour before any statutory or production claim.
+Outputs are prepared drafts, not legally certified. Records does not file returns. Payments run in test mode
+until the owner connects a live gateway account. Labour Code formats for a state are used only once its
+final rules are recorded.
 
 ## Source and licensing
 
-This snapshot consolidates an existing development implementation under the product direction above. Existing dependency identities, licence notices, source hashes and provenance remain intact. No new open-source licence is introduced by this handoff.
-
-See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), [EXCLUSIONS.md](EXCLUSIONS.md) and [MANIFEST.json](MANIFEST.json). No credentials, live databases, client records, operational logs, installed dependencies or compiled executables belong in this repository.
+Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+Third-party components keep their own licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md),
+[DEPENDENCIES.md](DEPENDENCIES.md), [EXCLUSIONS.md](EXCLUSIONS.md), [MANIFEST.json](MANIFEST.json).
+No credentials, client records, live databases or compiled executables belong in this repository.
