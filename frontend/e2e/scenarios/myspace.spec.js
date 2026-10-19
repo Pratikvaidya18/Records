@@ -58,7 +58,7 @@ const PHRASES = [
   ['SC-260', 'repositry', 'bundles'],
   ['SC-261', 'hello', 'summary'],
   ['SC-262', 'start a new run', 'runstart'],
-  ['SC-263', 'what is the weather in Pune', 'fallback'],
+  ['SC-263', 'sing me a song please', 'fallback'],
 ]
 
 test('SC-240..263 phrasings across every intent map to the right answer card', async ({ browser }) => {
@@ -74,30 +74,36 @@ test('SC-240..263 phrasings across every intent map to the right answer card', a
   await ctx.close()
 })
 
-test('SC-264 clarify flow: "prepare registers" asks for the location, then the period; the chips finish the request', async ({ browser }) => {
+test('SC-264 clarify flow: "prepare registers" asks for what is missing (period, location); the chips finish the request', async ({ browser }) => {
   const { ctx, page } = await open(browser)
   let a = await ask(page, 'prepare registers')
-  await expect(a.locator('.r-cc')).toHaveClass(/r-cc-clarify/)
-  await expect(a).toContainText('Which location')
-  await a.getByRole('group', { name: 'Choose an answer' }).getByRole('button', { name: 'Pune plant' }).click()
-  await expect(page.locator('[data-test=msg-assistant]').last().locator('.r-cc')).toBeVisible({ timeout: 30_000 })
-  a = last(page)
-  if (await a.locator('.r-cc-clarify').count()) {
-    await expect(a).toContainText('Which period')
-    await a.getByRole('group', { name: 'Choose an answer' }).getByRole('button').first().click()
-    await expect(last(page).locator('.r-cc-applicability')).toBeVisible({ timeout: 30_000 })
-  } else await expect(a.locator('.r-cc-applicability')).toBeVisible()
-  await expect(last(page).locator('[data-test=chat-understood]')).toContainText('Pune')
+  const asked = []
+  for (let i = 0; i < 3 && await a.locator('.r-cc.r-cc-clarify').count(); i++) {
+    const text = await a.innerText()
+    asked.push(/Which location/.test(text) ? 'location' : /Which period/.test(text) ? 'period' : 'other')
+    const n = await page.locator('[data-test=msg-assistant]').count()
+    const chips = a.getByRole('group', { name: 'Choose an answer' })
+    if (asked.at(-1) === 'location') await chips.getByRole('button', { name: 'Pune plant' }).click()
+    else await chips.getByRole('button', { name: 'Sep 2026' }).click()
+    await expect(page.locator('[data-test=msg-assistant]')).toHaveCount(n + 1, { timeout: 30_000 })
+    a = last(page)
+    await expect(a.locator('.r-cc').first()).toBeVisible({ timeout: 30_000 })
+  }
+  expect(asked.sort()).toEqual(['location', 'period'])
+  await expect(a.locator('.r-cc.r-cc-applicability')).toBeVisible()
+  await expect(a.locator('[data-test=chat-understood]')).toContainText('Pune')
+  await expect(a.locator('[data-test=chat-understood]')).toContainText('Sep 2026')
   await ctx.close()
 })
 
 test('SC-265 clarify by typing: "validate" asks for the period and "Aug 2026" answers it', async ({ browser }) => {
   const { ctx, page } = await open(browser)
   const a = await ask(page, 'validate')
-  await expect(a.locator('.r-cc')).toHaveClass(/r-cc-clarify/)
+  await expect(a.locator('.r-cc').first()).toHaveClass(/r-cc-clarify/)
   const b = await ask(page, 'Aug 2026')
-  await expect(b.locator('.r-cc')).toHaveClass(/r-cc-validation/)
-  await expect(b).toContainText('FREE_GROSS_SUM')
+  await expect(b.locator('.r-cc').first()).toHaveClass(/r-cc-validation/)
+  await expect(b.locator('[data-test=chat-understood]')).toContainText('Aug 2026')
+  await expect(b).toContainText('checks passed')
   await ctx.close()
 })
 
@@ -110,7 +116,7 @@ test('SC-266 a right-rail return opens inline in the conversation and can be mar
   await a.getByRole('button', { name: 'Mark as filed', exact: true }).click()
   await a.getByLabel(/Reference number/).fill('SYN-CHAT-0001')
   await a.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByText(/marked as filed, reference SYN-CHAT-0001/)).toBeVisible()
+  await expect(page.getByText(/marked as filed, reference SYN-CHAT-0001/i)).toBeVisible()
   await ctx.close()
 })
 
@@ -118,12 +124,12 @@ test('SC-267 a sidebar menu click on MySpace answers inline; the same item elsew
   const { ctx, page } = await open(browser)
   await page.locator('nav[aria-label=Workspace] [data-nav="RET01"]').click()
   await expect(page).toHaveURL(/\/myspace\/records$/)
-  await expect(last(page).locator('.r-cc-returns')).toBeVisible({ timeout: 30_000 })
+  await expect(last(page).locator('.r-cc.r-cc-returns')).toBeVisible({ timeout: 30_000 })
   await page.locator('nav[aria-label=Workspace] [data-nav="REP01"]').click()
-  await expect(last(page).locator('.r-cc-bundles')).toBeVisible({ timeout: 30_000 })
+  await expect(last(page).locator('.r-cc.r-cc-bundles')).toBeVisible({ timeout: 30_000 })
   await page.goto('/records/workspace/locations')
   await page.locator('nav[aria-label=Workspace] [data-nav="RET01"]').click()
-  await expect(page).toHaveURL(/\/records\/workspace\/returns$/)
+  await expect(page).toHaveURL(/\/records\/workspace\/returns(\?|$)/)
   await ctx.close()
 })
 
@@ -132,7 +138,7 @@ test('SC-268 Ctrl-click on a menu item on MySpace still opens the page (new tab)
   const before = await page.locator('[data-test=msg-assistant]').count()
   const [tab] = await Promise.all([ctx.waitForEvent('page'), page.locator('nav[aria-label=Workspace] [data-nav="RET01"]').click({ modifiers: ['Control'] })])
   await tab.waitForLoadState()
-  await expect(tab).toHaveURL(/\/records\/workspace\/returns$/)
+  await expect(tab).toHaveURL(/\/records\/workspace\/returns(\?|$)/)
   await expect(page).toHaveURL(/\/myspace\/records$/)
   expect(await page.locator('[data-test=msg-assistant]').count()).toBe(before)
   await ctx.close()
