@@ -39,7 +39,7 @@ SOURCE_DIR = os.path.join(ROOT, "formats", "source")
 BINDINGS = os.path.join(HERE, "bindings.json")
 OUT_JSON = os.path.join(ROOT, "backend", "library", "catalogue.v2.json")
 OUT_REPORT = os.path.join(HERE, "REPORT.md")
-DEFAULT_TMP = "<workdir>/catalogue-tmp"
+DEFAULT_TMP = os.path.join(tempfile.gettempdir(), "records-catalogue")
 
 REGIME_NOTE = ("regime pre_code is an assumption: owner-supplied format, taken to be a pre-21-Nov-2025 "
                "(pre Labour Code) format; validity dates not stated in the file")
