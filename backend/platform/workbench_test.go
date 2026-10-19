@@ -124,7 +124,7 @@ func TestWorkbenchCLRAXXIVPrefillVersionsGenerate(t *testing.T) {
 		"E10": "Test Principal Ltd (synthetic)",
 		"E14": "14",                                    // days with anyone present: 1–11 May, 1–3 June
 		"A17": "2", "C17": "1", "D17": "0", "E17": "2", // max present on a day: 1–5 May C1+C2; C3 alone on 11 May
-		"E21": "8",                                           // OT hours 4+0+2+1+1
+		"E21": "8",                                             // OT hours 4+0+2+1+1
 		"A24": "18", "C24": "8.50", "D24": "0", "E24": "26.50", // days worked: men 10+5+3, women 5.5+3
 		"A27": "27000.50", "C27": "13500.25", "E27": "40500.75",
 		"A30": "3240.06", "C30": "1620.03", "E30": "4860.09",

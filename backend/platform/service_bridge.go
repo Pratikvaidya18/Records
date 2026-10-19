@@ -57,3 +57,15 @@ func (s *Server) cAuditMonth(orgID, month string) ([]cAudit, error) {
 	}
 	return out, nil
 }
+
+// cGrantsTo lists the clients that have an active grant to the Karma org.
+func (s *Server) cGrantsTo(karmaOrgID string) map[string]cGrant {
+	now := s.now()
+	out := map[string]cGrant{}
+	for _, g := range s.listGrants(func(g SupportGrant) bool { return g.GranteeOrgID == karmaOrgID && g.Status(now) == "active" }) {
+		if _, seen := out[g.OrgID]; !seen {
+			out[g.OrgID] = cGrant{ID: g.ID, Scope: g.Scope, Reason: g.Reason, CreatedByEmail: g.CreatedByEmail, ExpiresAt: g.ExpiresAt}
+		}
+	}
+	return out
+}
