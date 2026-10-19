@@ -61,6 +61,16 @@ func findings(rep workforce.ValidationReport, check string) []workforce.Finding 
 	return out
 }
 
+func fieldFindings(rep workforce.ValidationReport, check, field string) []workforce.Finding {
+	var out []workforce.Finding
+	for _, f := range findings(rep, check) {
+		if f.Field == field {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
 func hasUnchecked(rep workforce.ValidationReport, sub string) bool {
 	for _, u := range rep.Unchecked {
 		if strings.Contains(u, sub) {
@@ -276,7 +286,8 @@ func TestBlankVersusZero(t *testing.T) {
 	m := month("E1", "L-KA", "2025-12", map[string]string{"basic": "10000"}, nil)
 	m.Gross = ""
 	r := e.Validate(ds(E, m), []workforce.Location{locKA}, nil, workforce.TierFree)
-	if fs := findings(r, "FREE_MISSING"); len(fs) != 1 || fs[0].Field != "gross" {
+	// REGI-098 (owner) also reports blank paid days: this fixture leaves days_payable blank.
+	if fs := fieldFindings(r, "FREE_MISSING", "gross"); len(fs) != 1 {
 		t.Errorf("blank gross must be reported missing: %+v", fs)
 	}
 	if fs := findings(r, "FREE_NET"); len(fs) != 0 {
@@ -286,7 +297,7 @@ func TestBlankVersusZero(t *testing.T) {
 	m.Gross = "0"
 	m.NetPaid = "0.00"
 	r = e.Validate(ds(E, m), []workforce.Location{locKA}, nil, workforce.TierFree)
-	if len(findings(r, "FREE_MISSING")) != 0 || len(findings(r, "FREE_GROSS_SUM")) != 1 {
+	if len(fieldFindings(r, "FREE_MISSING", "gross")) != 0 || len(findings(r, "FREE_GROSS_SUM")) != 1 {
 		t.Errorf("zero gross is a value: %+v", r.Findings)
 	}
 	// Blank PF deduction: not checked as zero (info only); "0" with wages ≤ ceiling is an error.
@@ -425,11 +436,14 @@ func TestMinimumWageSample(t *testing.T) {
 	e := eng_(t)
 	E := []workforce.Employee{emp("E1"), emp("E2")}
 	E[0].SkillCategory = "unskilled" // SAMPLE Karnataka unskilled = 12000.00
-	m := month("E1", "L-KA", "2025-12", map[string]string{"basic": "11000"}, nil)
+	// 2024-12: before the owner's minimum-wage tables (2025 onwards), so the
+	// SAMPLE table in params.v1.json is the only source.
+	m := month("E1", "L-KA", "2024-12", map[string]string{"basic": "11000"}, nil)
 	m.RateOfWages, m.RateBasis, m.DaysPayable = "11000", "monthly", "31"
 	// earned 11000 < 12000 × 31/31 = 12000 → two warnings (rate and earned)
-	m2 := month("E2", "L-GO", "2025-12", map[string]string{"basic": "5000"}, nil)
-	r := e.Validate(ds(E, m, m2), []workforce.Location{locKA, locGO}, nil, workforce.TierPremium)
+	locLD := workforce.Location{ID: "L-LD", Name: "Kavaratti (synthetic)", State: "Lakshadweep", EstablishmentTypes: []string{"shop"}}
+	m2 := month("E2", "L-LD", "2024-12", map[string]string{"basic": "5000"}, nil)
+	r := e.Validate(ds(E, m, m2), []workforce.Location{locKA, locLD}, nil, workforce.TierPremium)
 	fs := findings(r, "PREM_MIN_WAGE")
 	if len(fs) != 2 {
 		t.Fatalf("min wage findings: %+v", fs)
@@ -439,8 +453,9 @@ func TestMinimumWageSample(t *testing.T) {
 			t.Errorf("finding must show the table is a SAMPLE: %+v", f)
 		}
 	}
-	if !hasUnchecked(r, "minimum wage: no sourced table for state Goa") {
-		t.Errorf("Goa should be unchecked: %v", r.Unchecked)
+	// Lakshadweep: no owner table and no sourced table → not checked, never passed.
+	if !hasUnchecked(r, "minimum wage: no sourced table for state Lakshadweep") {
+		t.Errorf("Lakshadweep should be unchecked: %v", r.Unchecked)
 	}
 	// Pro-rata: 15 of 31 days payable, earned 6800; 14000 × 15/31 = 6774.19 → pass.
 	m.RateOfWages, m.DaysPayable = "14000", "15"
@@ -520,7 +535,8 @@ func TestProfessionalTax(t *testing.T) {
 		t.Errorf("MH M 9000: %+v", fs)
 	}
 	r := run(locTN, "M", "2025-12", "30000", "")
-	if !hasUnchecked(r, "professional tax: no sourced slab for state Tamil Nadu") || !hasUnchecked(r, "labour welfare fund") {
+	// LWF for Tamil Nadu is now checked against the owner's LWF master (December contribution).
+	if !hasUnchecked(r, "professional tax: no sourced slab for state Tamil Nadu") || len(findings(r, "PREM_LWF")) != 1 {
 		t.Errorf("TN unchecked: %v", r.Unchecked)
 	}
 	if r := run(locKA, "M", "2025-03", "30000", "200"); !hasUnchecked(r, "in force on 2025-03-01") {
@@ -770,21 +786,25 @@ func TestMinWageEstablishmentScope(t *testing.T) {
 	e := eng_(t)
 	E := []workforce.Employee{emp("E1")}
 	E[0].LocationID = "L-MH"
+	E[0].SkillCategory = "unskilled"
 	m := month("E1", "L-MH", "2026-08", map[string]string{"basic": "9000"}, nil)
-	m.DaysPayable = "30"
-	// The Maharashtra rate is for shops & commercial establishments: the Pune
-	// factory is not checked against it.
+	m.DaysPayable = "31"
+	// Pune factory: no scheduled employment or zone is mapped, so the floor is
+	// the lowest owner Maharashtra rate for the category (Jul–Dec 2026), which
+	// some agricultural schedules set below ₹9,000: not flagged, and the
+	// message would name the candidates (owner table, lowest of N).
 	r := e.Validate(ds(E, m), []workforce.Location{locMH}, nil, workforce.TierPremium)
 	if fs := findings(r, "PREM_MIN_WAGE"); len(fs) != 0 {
-		t.Errorf("factory checked against shops rate: %+v", fs)
+		t.Errorf("factory checked against a single schedule: %+v", fs)
 	}
-	if !hasUnchecked(r, "covers shop/commercial establishments only") {
-		t.Errorf("missing scope reason: %v", r.Unchecked)
-	}
+	// A shop uses the Shops & Commercial Establishments schedule: unskilled
+	// Zone I ₹14,155 / Zone II lower; 9,000 is below every candidate.
 	shop := locMH
 	shop.EstablishmentTypes = []string{"shop"}
+	shop.MWZone = "Zone I"
 	r = e.Validate(ds(E, m), []workforce.Location{shop}, nil, workforce.TierPremium)
-	if fs := findings(r, "PREM_MIN_WAGE"); len(fs) == 0 {
-		t.Error("shop below the Zone I minimum not flagged")
+	fs := findings(r, "PREM_MIN_WAGE")
+	if len(fs) == 0 || fs[0].Rule.Status != "owner_supplied_unverified" || !strings.Contains(fs[0].Expected, "13921.00") {
+		t.Errorf("shop below the Zone I minimum: %+v", fs)
 	}
 }
