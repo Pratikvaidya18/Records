@@ -30,11 +30,20 @@ var registrationKeys = []string{"se", "factory_licence", "clra_licence", "bocw_r
 
 var pinRe = regexp.MustCompile(`^[1-9][0-9]{5}$`)
 
+// stateAliases maps an accepted spelling to the name the format catalogue
+// uses. Delhi's formats are catalogued under "New Delhi" (formats/source), so
+// a location entered as "Delhi" is stored as "New Delhi"; otherwise it would
+// silently match no Delhi format (scenario SC-035, PG-14).
+var stateAliases = map[string]string{"Delhi": "New Delhi"}
+
 // canonicalState returns the canonical spelling of a state (case-insensitive).
 func canonicalState(s string) (string, bool) {
 	s = strings.TrimSpace(s)
 	for _, x := range indianStates {
 		if strings.EqualFold(x, s) {
+			if a, ok := stateAliases[x]; ok {
+				return a, true
+			}
 			return x, true
 		}
 	}
