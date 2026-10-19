@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
 // Workstream E (phase 2): administration screens and the owner-sitemap
 // screens E builds (docs/project/SITEMAP_CROSSWALK.md). nav.js merges these
 // into SCREENS, IMPLEMENTATION and the sidebar; Root.vue maps them to pages

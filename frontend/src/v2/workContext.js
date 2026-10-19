@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
 // Header work context (phase 2, workstream A): the active entity (company,
 // consultant client or contractor employer) → location scope → period,
 // persisted per user on the server (GET/PUT /api/v2/me/context). The server

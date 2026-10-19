@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package platform
 
 // Routes of the administration area (phase 2, workstream E): ADM01 CMS,
@@ -24,7 +26,7 @@ func (s *Server) registerAdminRoutes(rt *router) {
 	// ADM01 CMS and product labels
 	rt.add("GET", "/content", false, s.handlePublicContent)
 	rt.addCap("GET", "/admin/content/schema", "content.read", s.handleContentSchema)
-	s.configRoutes(rt, "/admin/content", "content.read", "content.write", contentKind)
+	s.configRoutes(rt, "/admin/content", "content.read", "content.write", cmsContentKind)
 	// ADM02 pricing and entitlements
 	rt.addCap("GET", "/admin/pricing/impact", "pricing.read", s.handlePricingImpact)
 	s.configRoutes(rt, "/admin/pricing", "pricing.read", "pricing.write", pricingKind)
@@ -83,7 +85,7 @@ func (s *Server) registerAdminRoutes(rt *router) {
 // GET /admin/billing/orders — every org's TEST-MODE orders (no payment data
 // exists: no real payment is ever taken).
 func (s *Server) handleAdminOrders(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	if e := platformOnly(a); e != nil {
+	if e := adminPlatformOnly(a); e != nil {
 		return e
 	}
 	orgs, err := s.repo.ListOrgs()

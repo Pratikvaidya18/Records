@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package platform
 
 // Versioned configuration shared by the CMS copy (ADM01) and the pricing
@@ -20,11 +22,11 @@ import (
 )
 
 var (
-	errStaleRevision = errors.New("stale revision")
-	errNoDraft       = errors.New("no draft")
+	configErrStaleRevision = errors.New("stale revision")
+	configErrNoDraft       = errors.New("no draft")
 )
 
-type configKind struct {
+type adminConfigKind struct {
 	kind string
 	// validate checks and normalises data; it returns field errors.
 	validate func(data json.RawMessage) (json.RawMessage, map[string]string)
@@ -32,7 +34,7 @@ type configKind struct {
 	builtin func() json.RawMessage
 }
 
-func latestPublished(vs []ConfigVersion) (ConfigVersion, bool) {
+func configLatestPublished(vs []ConfigVersion) (ConfigVersion, bool) {
 	for i := len(vs) - 1; i >= 0; i-- {
 		if vs[i].Status == "published" {
 			return vs[i], true
@@ -41,7 +43,7 @@ func latestPublished(vs []ConfigVersion) (ConfigVersion, bool) {
 	return ConfigVersion{}, false
 }
 
-func currentDraft(vs []ConfigVersion) (ConfigVersion, int, bool) {
+func configCurrentDraft(vs []ConfigVersion) (ConfigVersion, int, bool) {
 	for i := len(vs) - 1; i >= 0; i-- {
 		if vs[i].Status == "draft" {
 			return vs[i], i, true
@@ -54,7 +56,7 @@ func currentDraft(vs []ConfigVersion) (ConfigVersion, int, bool) {
 func (s *Server) publishedConfig(kind string) (ConfigVersion, bool) {
 	var v ConfigVersion
 	var ok bool
-	_ = s.repo.AdminRead(func(st *adminState) { v, ok = latestPublished(st.Configs[kind]) })
+	_ = s.repo.AdminRead(func(st *adminState) { v, ok = configLatestPublished(st.Configs[kind]) })
 	return v, ok
 }
 
@@ -66,7 +68,7 @@ func configMeta(v ConfigVersion) map[string]any {
 
 // configState is the GET body: versions (newest first, without data), the
 // draft and the published version with data.
-func (s *Server) configState(k configKind) map[string]any {
+func (s *Server) configState(k adminConfigKind) map[string]any {
 	var vs []ConfigVersion
 	_ = s.repo.AdminRead(func(st *adminState) { vs = st.Configs[k.kind] })
 	metas := []map[string]any{}
@@ -74,12 +76,12 @@ func (s *Server) configState(k configKind) map[string]any {
 		metas = append(metas, configMeta(vs[i]))
 	}
 	out := map[string]any{"versions": metas, "draft": nil, "builtin": json.RawMessage(k.builtin())}
-	if d, _, ok := currentDraft(vs); ok {
+	if d, _, ok := configCurrentDraft(vs); ok {
 		m := configMeta(d)
 		m["data"] = d.Data
 		out["draft"] = m
 	}
-	if p, ok := latestPublished(vs); ok {
+	if p, ok := configLatestPublished(vs); ok {
 		m := configMeta(p)
 		m["data"] = p.Data
 		out["published"] = m
@@ -94,7 +96,7 @@ func configValidationErr(fields map[string]string) *apiError {
 		Extra: map[string]any{"fields": fields}}
 }
 
-func (s *Server) saveDraft(k configKind, a *authCtx, r *http.Request) (map[string]any, *apiError) {
+func (s *Server) saveDraft(k adminConfigKind, a *authCtx, r *http.Request) (map[string]any, *apiError) {
 	var req struct {
 		Data             json.RawMessage `json:"data"`
 		ExpectedRevision *int            `json:"expected_revision"`
@@ -116,20 +118,20 @@ func (s *Server) saveDraft(k configKind, a *authCtx, r *http.Request) (map[strin
 	var current int
 	err := s.repo.AdminMutate(func(st *adminState) error {
 		vs := st.Configs[k.kind]
-		d, i, ok := currentDraft(vs)
+		d, i, ok := configCurrentDraft(vs)
 		if ok {
 			if req.ExpectedRevision != nil && *req.ExpectedRevision != d.Revision {
 				current = d.Revision
-				return errStaleRevision
+				return configErrStaleRevision
 			}
 			d.Data, d.Revision, d.UpdatedBy, d.UpdatedAt, d.Note = data, d.Revision+1, a.User.Email, now, note
 			vs[i] = d
 		} else {
 			if req.ExpectedRevision != nil && *req.ExpectedRevision != 0 {
-				return errStaleRevision
+				return configErrStaleRevision
 			}
 			base := 0
-			if p, ok := latestPublished(vs); ok {
+			if p, ok := configLatestPublished(vs); ok {
 				base = p.Version
 			}
 			d = ConfigVersion{Kind: k.kind, Version: len(vs) + 1, Status: "draft", Revision: 1, Data: data, Note: note, BasedOn: base,
@@ -140,7 +142,7 @@ func (s *Server) saveDraft(k configKind, a *authCtx, r *http.Request) (map[strin
 		saved = d
 		return nil
 	})
-	if errors.Is(err, errStaleRevision) {
+	if errors.Is(err, configErrStaleRevision) {
 		return nil, &apiError{Status: http.StatusConflict, Code: "stale_revision", Msg: "someone else changed this draft; reload it before saving",
 			Extra: map[string]any{"current_revision": current}}
 	}
@@ -152,7 +154,7 @@ func (s *Server) saveDraft(k configKind, a *authCtx, r *http.Request) (map[strin
 	return m, nil
 }
 
-func (s *Server) publishDraft(k configKind, a *authCtx, r *http.Request) (map[string]any, *apiError) {
+func (s *Server) publishDraft(k adminConfigKind, a *authCtx, r *http.Request) (map[string]any, *apiError) {
 	var req struct {
 		ExpectedRevision *int `json:"expected_revision"`
 	}
@@ -166,17 +168,17 @@ func (s *Server) publishDraft(k configKind, a *authCtx, r *http.Request) (map[st
 	var fields map[string]string
 	err := s.repo.AdminMutate(func(st *adminState) error {
 		vs := st.Configs[k.kind]
-		d, i, ok := currentDraft(vs)
+		d, i, ok := configCurrentDraft(vs)
 		if !ok {
-			return errNoDraft
+			return configErrNoDraft
 		}
 		if req.ExpectedRevision != nil && *req.ExpectedRevision != d.Revision {
-			return errStaleRevision
+			return configErrStaleRevision
 		}
 		// validate again: the rules may be stricter than when it was saved
 		if _, f := k.validate(d.Data); len(f) > 0 {
 			fields = f
-			return errStaleRevision
+			return configErrStaleRevision
 		}
 		for j := range vs {
 			if vs[j].Status == "published" {
@@ -192,9 +194,9 @@ func (s *Server) publishDraft(k configKind, a *authCtx, r *http.Request) (map[st
 	switch {
 	case len(fields) > 0:
 		return nil, configValidationErr(fields)
-	case errors.Is(err, errNoDraft):
+	case errors.Is(err, configErrNoDraft):
 		return nil, errf(http.StatusConflict, "no_draft", "there is no draft to publish")
-	case errors.Is(err, errStaleRevision):
+	case errors.Is(err, configErrStaleRevision):
 		return nil, errf(http.StatusConflict, "stale_revision", "the draft changed since you loaded it; reload before publishing")
 	case err != nil:
 		return nil, repoErr(err)
@@ -202,25 +204,25 @@ func (s *Server) publishDraft(k configKind, a *authCtx, r *http.Request) (map[st
 	return configMeta(out), nil
 }
 
-func (s *Server) discardDraft(k configKind) *apiError {
+func (s *Server) discardDraft(k adminConfigKind) *apiError {
 	err := s.repo.AdminMutate(func(st *adminState) error {
 		vs := st.Configs[k.kind]
-		_, i, ok := currentDraft(vs)
+		_, i, ok := configCurrentDraft(vs)
 		if !ok {
-			return errNoDraft
+			return configErrNoDraft
 		}
 		vs[i].Status = "discarded"
 		st.Configs[k.kind] = vs
 		return nil
 	})
-	if errors.Is(err, errNoDraft) {
+	if errors.Is(err, configErrNoDraft) {
 		return errf(http.StatusConflict, "no_draft", "there is no draft to discard")
 	}
 	return repoErr(err)
 }
 
 // rollback publishes a new version with the data of version v (0 = built-in).
-func (s *Server) rollbackTo(k configKind, a *authCtx, vstr string) (map[string]any, *apiError) {
+func (s *Server) rollbackTo(k adminConfigKind, a *authCtx, vstr string) (map[string]any, *apiError) {
 	v, err := strconv.Atoi(vstr)
 	if err != nil || v < 0 {
 		return nil, errNotFoundAPI
@@ -239,7 +241,7 @@ func (s *Server) rollbackTo(k configKind, a *authCtx, vstr string) (map[string]a
 			data = vs[v-1].Data
 		}
 		base := 0
-		if p, ok := latestPublished(vs); ok {
+		if p, ok := configLatestPublished(vs); ok {
 			base = p.Version
 		}
 		for j := range vs {
@@ -263,7 +265,7 @@ func (s *Server) rollbackTo(k configKind, a *authCtx, vstr string) (map[string]a
 	return configMeta(out), nil
 }
 
-func (s *Server) configVersion(k configKind, vstr string) (map[string]any, *apiError) {
+func (s *Server) configVersion(k adminConfigKind, vstr string) (map[string]any, *apiError) {
 	v, err := strconv.Atoi(vstr)
 	if err != nil || v < 0 {
 		return nil, errNotFoundAPI
@@ -286,7 +288,7 @@ func (s *Server) configVersion(k configKind, vstr string) (map[string]any, *apiE
 }
 
 // configHandlers registers the shared routes of one kind under base.
-func (s *Server) configRoutes(rt *router, base, readCap, writeCap string, k configKind) {
+func (s *Server) configRoutes(rt *router, base, readCap, writeCap string, k adminConfigKind) {
 	rt.addCap("GET", base, readCap, func(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 		st := s.configState(k)
 		st["can_write"] = a.can(writeCap)

@@ -203,6 +203,20 @@ func (s *Server) handleCreateDeliveryLink(w http.ResponseWriter, r *http.Request
 	if !ok {
 		return errf(http.StatusConflict, "approval_required", "only an approved version can be delivered; request approval in Review and approval first")
 	}
+	// Sharing a file is charged like downloading it (once per bundle or
+	// return generation; never for notices packs).
+	switch sub.Type {
+	case "bundle":
+		if e := s.chargeDownload(a, sub.ID); e != nil {
+			return e
+		}
+	case "return_generation":
+		if g, e := s.scopedGeneration(a, sub.ID); e == nil {
+			if e := s.chargeDownload(a, g.GenerationID); e != nil {
+				return e
+			}
+		}
+	}
 	tok := randomToken(24)
 	now := s.now()
 	l := DeliveryLink{ID: newID("dlv_"), OrgID: a.Org.ID, SubjectType: sub.Type, SubjectID: sub.ID, VersionHash: sub.VersionHash, ApprovalID: ap.ID,

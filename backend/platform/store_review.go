@@ -609,10 +609,10 @@ func (s *Server) classificationMap(orgID string) map[string]workforce.WageCompon
 func (s *Server) compFor(orgID string) workforce.Compliance {
 	if wc, ok := s.comp.(workforce.WageClassifier); ok {
 		if cls := s.classificationMap(orgID); len(cls) > 0 {
-			return wc.WithWageClassification(cls)
+			return s.withMasters(orgID, wc.WithWageClassification(cls)) // workstream F: validation masters
 		}
 	}
-	return s.comp
+	return s.withMasters(orgID, s.comp) // workstream F: validation masters (rules_catalogue.go)
 }
 
 func equalFoldTrim(a, b string) bool {

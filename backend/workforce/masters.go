@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package workforce
 
 // Organisation-level validation masters (owner's Validation_Rule_Library.xlsx,

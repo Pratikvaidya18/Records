@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // Header context switcher (phase 2 A): active company / client / employer →
 // location scope → period, saved on the server per user. Warns before

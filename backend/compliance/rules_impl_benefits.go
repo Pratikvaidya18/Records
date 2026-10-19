@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package compliance
 
 import (
@@ -79,7 +81,7 @@ func init() {
 				return nil, true
 			}
 			if pol := c.rulePolicy(p.r.LocationID); pol != nil && strings.EqualFold(pol.LeaveEncashmentMode, "AnnualWindow") &&
-				strings.Contains(strings.ToLower(pol.AnnualEncashmentMonth), strings.ToLower(monthName(p.r.Period))) {
+				strings.Contains(strings.ToLower(pol.AnnualEncashmentMonth), strings.ToLower(ruleMonthName(p.r.Period))) {
 				return nil, true
 			}
 			return []workforce.Finding{c.nf(r, p, "", "earn.leave_encashment", money(v), "exit date or an annual encashment window", "Leave encashment paid without separation/annual basis. Classification risk.")}, true
@@ -337,7 +339,7 @@ func init() {
 			return nil, false
 		}
 		// last day of the month m months after the year end: 31 Mar + 8 months = 30 Nov
-		due := ruleAddDays(ruleAddMonths(ruleAddDays(end, 1), ratInt(m)), -1)
+		due := ruleAddDays(ruleAddMonths(ruleAddDays(end, 1), ruleRatInt(m)), -1)
 		if b.PaymentDate > due {
 			return []workforce.Finding{c.nf(r, p, "", "bonus.payment_date", b.PaymentDate, "≤ "+due, "Bonus paid more than eight months after the accounting year.")}, true
 		}
@@ -354,7 +356,7 @@ func init() {
 			return nil, false
 		}
 		base := ceil
-		if fl, ok := ruleMWLookup(p.loc.State, p.loc.MWZone, c.mwSkill(p), "", "", end); ok && fl.monthly.Cmp(base) > 0 {
+		if fl, ok := c.mwLookup(p.loc.State, p.loc.MWZone, c.mwSkill(p), "", "", end); ok && fl.monthly.Cmp(base) > 0 {
 			base = fl.monthly
 		}
 		max := roundHalfUp(percentOf(mul(base, mustDec("12")), pc), 2)
@@ -524,7 +526,7 @@ func init() {
 			}
 			var fs []workforce.Finding
 			if n, _ := ruleDays(p.emp.DOL, p.r.PaymentDate); big.NewRat(int64(n), 1).Cmp(days) > 0 {
-				fs = append(fs, c.nf(r, p, "", "payment_date", p.r.PaymentDate, "≤ "+ruleAddDays(p.emp.DOL, ratInt(days)), "Gratuity paid more than 30 days after it became payable."))
+				fs = append(fs, c.nf(r, p, "", "payment_date", p.r.PaymentDate, "≤ "+ruleAddDays(p.emp.DOL, ruleRatInt(days)), "Gratuity paid more than 30 days after it became payable."))
 			}
 			c.eval(r, fs)
 		}
@@ -599,8 +601,8 @@ func init() {
 		if !ok1 || !ok2 {
 			return nil, false
 		}
-		from := ruleAddDays(m.ChildBirthDate, -7*ratInt(pre))
-		to := ruleAddDays(from, 7*ratInt(mx))
+		from := ruleAddDays(m.ChildBirthDate, -7*ruleRatInt(pre))
+		to := ruleAddDays(from, 7*ruleRatInt(mx))
 		var fs []workforce.Finding
 		for _, x := range []struct{ f, d string }{{"mat.discharge_date", m.DischargeDate}, {"emp.dol", p.emp.DOL}} {
 			if isDate(x.d) && x.d >= from && x.d <= to {
@@ -618,7 +620,7 @@ func init() {
 			return nil, false
 		}
 		if n, _ := ruleDays(m.ProofDeliveryDate, m.SubsequentDate); big.NewRat(int64(n), 1).Cmp(d) > 0 {
-			return []workforce.Finding{c.nf(r, p, "", "mat.subsequent_date", m.SubsequentDate, "≤ "+ruleAddDays(m.ProofDeliveryDate, ratInt(d)), "Post-delivery benefit paid later than 48 hours after proof of delivery.")}, true
+			return []workforce.Finding{c.nf(r, p, "", "mat.subsequent_date", m.SubsequentDate, "≤ "+ruleAddDays(m.ProofDeliveryDate, ruleRatInt(d)), "Post-delivery benefit paid later than 48 hours after proof of delivery.")}, true
 		}
 		return nil, true
 	})
@@ -652,7 +654,7 @@ func init() {
 			if !ok {
 				return nil, false
 			}
-			earliest := ruleAddDays(birth, -7*ratInt(pre))
+			earliest := ruleAddDays(birth, -7*ruleRatInt(pre))
 			if p.last < earliest {
 				return []workforce.Finding{c.nf(r, p, "", "leave.ML", num(ml), "ML from "+earliest, "Maternity leave more than eight weeks before delivery.")}, true
 			}
@@ -793,7 +795,7 @@ func init() {
 					code = strings.ToUpper(strings.TrimSpace(p.r.Attendance[d-1]))
 				}
 				if code != "P" && code != "HD" {
-					fs = append(fs, c.nf(r, p, "", fmt.Sprintf("att.day:%d", d), orBlank(code), "P or HD", fmt.Sprintf("OT recorded on day %d, which is not a day at work.", d)))
+					fs = append(fs, c.nf(r, p, "", fmt.Sprintf("att.day:%d", d), ruleOrBlank(code), "P or HD", fmt.Sprintf("OT recorded on day %d, which is not a day at work.", d)))
 				}
 			}
 			return fs, true
@@ -808,9 +810,9 @@ func init() {
 			}
 			total := zero()
 			l := strings.ToLower(ext)
-			if m := otAllRe.FindStringSubmatch(l); m != nil {
+			if m := ruleOtAllRe.FindStringSubmatch(l); m != nil {
 				total = mustDec(m[1])
-			} else if m := otEachRe.FindStringSubmatch(l); m != nil {
+			} else if m := ruleOtEachRe.FindStringSubmatch(l); m != nil {
 				total = mul(mustDec(m[1]), big.NewRat(int64(len(otDays(p))), 1))
 			} else {
 				for _, part := range strings.FieldsFunc(strings.TrimSuffix(strings.TrimSpace(strings.TrimSuffix(l, "h")), " "), func(r rune) bool { return r == ',' || r == ';' }) {
@@ -842,7 +844,7 @@ func init() {
 			}
 			night := strings.Contains(strings.ToLower(p.r.Shift), "night")
 			for _, s := range p.r.InOut {
-				if segs, ok := ruleParseInOut(s); ok && ruleOverlapsNight(segs, ratInt(ns), ratInt(ne)) {
+				if segs, ok := ruleParseInOut(s); ok && ruleOverlapsNight(segs, ruleRatInt(ns), ruleRatInt(ne)) {
 					night = true
 					break
 				}
@@ -854,9 +856,9 @@ func init() {
 				return nil, true
 			}
 			if p.regime == RegimePreCode && ruleHasType(p.loc, "factory") {
-				return []workforce.Finding{c.nf(r, p, "error", "month.shift", orBlank(p.r.Shift), fmt.Sprintf("no work %s:00–%s:00 without a state exemption", num(ns), num(ne)), "Night shift compliance for women: Factories Act s.66 prohibits night work in a factory unless the state has exempted it.")}, true
+				return []workforce.Finding{c.nf(r, p, "error", "month.shift", ruleOrBlank(p.r.Shift), fmt.Sprintf("no work %s:00–%s:00 without a state exemption", num(ns), num(ne)), "Night shift compliance for women: Factories Act s.66 prohibits night work in a factory unless the state has exempted it.")}, true
 			}
-			return []workforce.Finding{c.nf(r, p, "", "month.shift", orBlank(p.r.Shift), "written consent and safeguards", "Night shift compliance for women: consent, transport and safety safeguards must be recorded (not captured).")}, true
+			return []workforce.Finding{c.nf(r, p, "", "month.shift", ruleOrBlank(p.r.Shift), "written consent and safeguards", "Night shift compliance for women: consent, transport and safety safeguards must be recorded (not captured).")}, true
 		})
 	})
 
@@ -935,13 +937,13 @@ func init() {
 }
 
 var (
-	otAllRe  = regexpMust(`\((\d+(?:\.\d+)?)\s*h in all\)`)
-	otEachRe = regexpMust(`^(\d+(?:\.\d+)?)\s*h on each date`)
+	ruleOtAllRe  = ruleRegexpMust(`\((\d+(?:\.\d+)?)\s*h in all\)`)
+	ruleOtEachRe = ruleRegexpMust(`^(\d+(?:\.\d+)?)\s*h on each date`)
 )
 
-func regexpMust(s string) *regexp.Regexp { return regexp.MustCompile(s) }
+func ruleRegexpMust(s string) *regexp.Regexp { return regexp.MustCompile(s) }
 
-func monthName(period string) string {
+func ruleMonthName(period string) string {
 	names := []string{"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"}
 	m, _ := strconv.Atoi(period[5:7])
 	if m < 1 || m > 12 {

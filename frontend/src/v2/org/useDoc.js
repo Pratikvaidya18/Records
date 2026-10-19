@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
 // Load and save one versioned company document (settings, profile,
 // policies, wage_structure) for the company in the route.
 import {ref, reactive} from 'vue';

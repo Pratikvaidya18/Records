@@ -48,8 +48,10 @@ import Data from './pages/Data.vue';
 import LibraryDetail from './pages/LibraryDetail.vue';
 import Billing from './pages/Billing.vue';
 import NoticeData from './pages/NoticeData.vue';
-import {ADMIN_PAGES} from './pages/admin/index.js'; // phase 2 E
 import {B_PAGES, B_TITLES} from './pages/review/index.js'; // phase 2 B
+import {ADMIN_PAGES} from './pages/admin/index.js'; // phase 2 E
+import {D_PAGES} from './pages/gov/index.js'; // phase 2 D: governance and owner-sitemap library/template screens
+import {labelFor, loadLabelOverrides} from './gov-nav.js'; // phase 2 D: published label overrides (GOV05)
 // The classic pilot mapping workspace is large; load it only when opened.
 const ClassicApp = defineAsyncComponent(() => import('../App.vue'));
 
@@ -69,9 +71,10 @@ const PAGES = {
   REP01: [Repository], REP02: [InspectionPack], ADM03: [Billing],
   GOV02: [GovRules],
   data: [Data], 'library-detail': [LibraryDetail], 'notice-data': [NoticeData],
-  ...ADMIN_PAGES, // phase 2 E (pages/admin/index.js)
   ...B_PAGES, // phase 2 B (pages/review/index.js)
+  ...ADMIN_PAGES, // phase 2 E (pages/admin/index.js)
 };
+Object.assign(PAGES, D_PAGES); // phase 2 D (pages/gov/index.js)
 Object.assign(PAGES, ORG_PAGES); // phase 2 A: ORG01/02, CON01/02, CTR01/02 and the CL-* onboarding screens
 const EXTRA_TITLES = {signup: 'Create your account', data: 'Data', 'library-detail': 'Format', classic: 'Classic mapping workspace', 'notice-data': 'Notice data', ...B_TITLES};
 Object.assign(EXTRA_TITLES, ORG_TITLES);
@@ -111,7 +114,7 @@ const forbidden = computed(() => route.auth && Boolean(session.user) && !allowed
 const page = computed(() => forbidden.value ? [Unavailable, {screenId: route.name, forbidden: true}] : needsClientFor(route.name) ? [ChooseClient] : pageFor(route.name)); // phase 2 A: consultant client gate
 const ready = computed(() => !route.auth || Boolean(session.user));
 const isClassic = computed(() => route.name === 'classic');
-const title = () => (SCREENS[route.name]?.title || EXTRA_TITLES[route.name] || 'Records');
+const title = () => (SCREENS[route.name] ? labelFor(route.name, SCREENS[route.name].title) : EXTRA_TITLES[route.name] || 'Records'); // phase 2 D: label overrides
 // Records keeps one instance across its steps (the run context must survive).
 const pageKey = computed(() => /^RUN\d+$/.test(route.name) && route.name !== 'RUN06' ? 'run:' + (route.params.runId || '') : route.name + ':' + JSON.stringify(route.params) + ':ctx' + wctx.version); // phase 2 A: re-mount on a context switch
 
@@ -125,6 +128,7 @@ watch(() => route.full, async () => {
 
 onMounted(() => {
   startRouter();
+  loadLabelOverrides(); // phase 2 D: GET /config/labels (cosmetic; MENU_CONFIG titles without it)
   onUnauthorized(() => {
     clearSession(); resetStore();
     if (route.auth) navigate(P.signIn + '?next=' + encodeURIComponent(route.full), {replace: true});

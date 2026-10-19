@@ -6,12 +6,14 @@
 import {computed} from 'vue';
 import {menus, runStepper, screens} from '../../../docs/design/Records_UI_UX/MENU_CONFIG.json';
 import {session} from './api.js';
-import {E_SCREENS, E_CAPS, E_IMPLEMENTATION, E_MENU} from './admin-nav.js'; // phase 2 E: administration and owner-sitemap screens
 import {B_SCREENS, B_CAPS, B_IMPLEMENTATION, B_MENU} from './review-nav.js'; // phase 2 B: run steps, approvals, owner-sitemap mapping/facts screens
+import {E_SCREENS, E_CAPS, E_IMPLEMENTATION, E_MENU} from './admin-nav.js'; // phase 2 E: administration and owner-sitemap screens
+import {D_SCREENS, D_CAPS, D_IMPLEMENTATION, D_MENU, D_GROUPS, labelFor} from './gov-nav.js'; // phase 2 D: governance and owner-sitemap screens
 
 export const SCREENS = Object.fromEntries(screens.map(s => [s.id, s]));
 Object.assign(SCREENS, E_SCREENS); // phase 2 E (admin-nav.js)
 Object.assign(SCREENS, B_SCREENS); // phase 2 B (review-nav.js)
+Object.assign(SCREENS, D_SCREENS); // phase 2 D (gov-nav.js)
 export const MENUS = Object.fromEntries(menus.map(m => [m.id, m]));
 export const RUN_STEPS = runStepper.map(s => ({...s, slug: SCREENS[s.screenId].proposedRoute.split('/').pop()}));
 export const RUN_SLUGS = Object.fromEntries(Object.values(SCREENS).filter(s => s.id.startsWith('RUN') && s.proposedRoute.includes('/runs/:runId/')).map(s => [s.proposedRoute.split('/').pop(), s.id]));
@@ -23,8 +25,8 @@ const READ = ['workspace.read', 'run.read', 'source.read', 'mapping.read', 'vali
 const WRITE = ['source.write', 'validation.run', 'output.create', 'return.write', 'approval.decide'];
 const ADMIN = ['client.read', 'location.manage', 'organization.manage', 'access.manage', 'billing.manage', 'dataset.delete'];
 /** Capabilities the phase-1 server grants or denies. Others in MENU_CONFIG are not enforced yet. */
-export const KNOWN_CAPS = new Set([...E_CAPS, ...B_CAPS, ...READ, ...WRITE, ...ADMIN]);
-const ADMIN_CAPS = [...B_CAPS, ...READ, ...WRITE, ...ADMIN];
+export const KNOWN_CAPS = new Set([...READ, ...WRITE, ...ADMIN, ...E_CAPS, ...B_CAPS, ...D_CAPS]);
+const ADMIN_CAPS = [...READ, ...WRITE, ...ADMIN, ...B_CAPS];
 // phase 2 A: portfolio, contract and onboarding capabilities the server now enforces
 const A_CAPS = ['client.manage', 'client.handoff', 'contract.read', 'contract.write', 'assignment.read', 'assignment.write', 'context.set', 'tenant.create', 'policy.write'];
 A_CAPS.forEach(c => KNOWN_CAPS.add(c)); ADMIN_CAPS.push(...A_CAPS);
@@ -65,8 +67,9 @@ export const IMPLEMENTATION = {
   RUN01: 'live', RUN02: 'live', RUN03: 'live', RUN04: 'live', RUN05: 'live', RUN06: 'live', RUN07: 'live', RUN08: 'live', RUN09: 'live', RUN10: 'live', RUN11: 'live', RUN12: 'live', RUN13: 'live', RUN14: 'live', RUN15: 'live',
   RET01: 'live', RET03: 'live', REP01: 'live', REP02: 'live', ADM03: 'live',
 };
-Object.assign(IMPLEMENTATION, B_IMPLEMENTATION); // phase 2 B (review-nav.js)
 Object.assign(IMPLEMENTATION, E_IMPLEMENTATION); // phase 2 E (admin-nav.js)
+Object.assign(IMPLEMENTATION, B_IMPLEMENTATION); // phase 2 B (review-nav.js)
+Object.assign(IMPLEMENTATION, D_IMPLEMENTATION); // phase 2 D (gov-nav.js)
 export const UNAVAILABLE_REASON = {
   ORG01: 'Each account is one organisation in this build. Group structures and multiple legal entities are not modelled yet.',
   RET02: 'Standalone return preparation from non-payroll inputs is not built yet. Track obligations under Obligations, reminders and filing evidence.',
@@ -113,10 +116,10 @@ export function screenHref(id) {
 /** Groups for the signed-in sidebar: MySpace, then the workspace menu, filtered by capability. */
 export const sidebar = computed(() => {
   const ws = MENUS[access.value.workspace] || MENUS.company;
-  return [...MENUS.myspace.groups, ...ws.groups].map(g => ({
+  return [...MENUS.myspace.groups, ...ws.groups, ...(D_GROUPS[ws.id] || [])].map(g => ({ // phase 2 D: extra groups (gov-nav.js)
     id: g.id, label: g.label,
-    items: [...g.screenIds, ...((MENUS.myspace.groups.includes(g) ? E_MENU.myspace : E_MENU[ws.id])?.[g.id] || []), ...(B_MENU[ws.id]?.[g.id] || [])].filter(allowed).map(id => // phase 2 B: extra items (review-nav.js)
-      ({id, label: SCREENS[id].title, to: screenHref(id), status: statusOf(id)})),
+    items: [...g.screenIds, ...((MENUS.myspace.groups.includes(g) ? E_MENU.myspace : E_MENU[ws.id])?.[g.id] || []), ...(B_MENU[ws.id]?.[g.id] || []), ...(D_MENU[ws.id]?.[g.id] || [])].filter(allowed) // phase 2 E, B: extra items (admin-nav.js, review-nav.js)
+      .map(id => ({id, label: labelFor(id, SCREENS[id].title), to: screenHref(id), status: statusOf(id)})), // phase 2 D: published label overrides (gov-nav.js)
   })).filter(g => g.items.length);
 });
 export const publicMenu = MENUS.public.groups[0].screenIds.map(id => ({id, label: SCREENS[id].title, to: SCREENS[id].proposedRoute}));

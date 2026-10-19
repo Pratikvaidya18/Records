@@ -1,6 +1,7 @@
 <script setup>
 import {ref, computed, onMounted} from 'vue';
-import {copy, copyLines, richText, loadCopy} from '../content.js'; // phase 2 E: CMS copy with built-in fallback
+import {copy, copyLines, loadCopy} from '../content.js'; // phase 2 E: CMS copy with built-in fallback
+import RichText from '../components/admin/RichText.vue';
 import RLink from '../components/RLink.vue';
 import Icon from '../components/Icon.vue';
 import DocStack from '../components/DocStack.vue';
@@ -63,7 +64,7 @@ const faqs = computed(() => [1, 2, 3, 4, 5].map(i => [copy(`landing.faq.${i}.q`)
         <div class="r-l-hero-copy">
           <p class="r-l-hero-eyebrow">{{ copy('landing.hero.eyebrow') }}</p>
           <h2 id="r-l-hero-h"><template v-for="(l, i) in copyLines('landing.hero.title')" :key="i"><br v-if="i">{{ l }}</template></h2>
-          <p class="r-l-hero-sub" v-html="richText(copy('landing.hero.sub'))"></p>
+          <RichText class="r-l-hero-sub" :text="copy('landing.hero.sub')" />
           <div class="r-row r-l-hero-cta">
             <RLink to="/records/sign-up" class="r-btn r-primary r-lg">Start preparing records <Icon name="arrowRight" /></RLink>
             <a href="#r-how" class="r-btn r-lg r-l-on-dark" @click="toHow">See how it works</a>
@@ -77,7 +78,7 @@ const faqs = computed(() => [1, 2, 3, 4, 5].map(i => [copy(`landing.faq.${i}.q`)
         <article v-for="[ico, t, d] in values" :key="t" class="r-l-value">
           <span class="r-l-ico" aria-hidden="true"><Icon :name="ico" :size="22" /></span>
           <h3>{{ t }}</h3>
-          <p v-html="richText(d)"></p>
+          <RichText :text="d" />
         </article>
       </section>
 
@@ -142,7 +143,7 @@ const faqs = computed(() => [1, 2, 3, 4, 5].map(i => [copy(`landing.faq.${i}.q`)
       <section class="r-panel r-section" aria-labelledby="r-faq">
         <div class="r-panel-head"><div><h2 id="r-faq">Questions</h2><p>What Records does, and what it does not.</p></div></div>
         <div class="r-faq">
-          <details v-for="[q, a] in faqs" :key="q"><summary>{{ q }}<Icon name="chevronDown" :size="18" /></summary><p v-html="richText(a)"></p></details>
+          <details v-for="[q, a] in faqs" :key="q"><summary>{{ q }}<Icon name="chevronDown" :size="18" /></summary><RichText :text="a" /></details>
         </div>
       </section>
 

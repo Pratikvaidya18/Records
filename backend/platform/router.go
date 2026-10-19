@@ -31,6 +31,7 @@ type authCtx struct {
 	activeEntity *Entity
 	roleLocs     []string
 	needsClient  bool
+	clientAccess map[string]bool // request-scoped (entities.go preparerClients)
 }
 
 type handlerFunc func(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError

@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // The spec gate for consultants: scoped work needs a client. Shown instead
 // of a scoped screen until a client is chosen; choosing one switches the

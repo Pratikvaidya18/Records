@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package compliance
 
 import (
@@ -12,7 +14,7 @@ import (
 
 // Payment of wages, deductions, PF, ESI, PT, LWF and minimum-wage rules.
 
-var periodRefRe = regexp.MustCompile(`(19|20)\d\d-(0[1-9]|1[0-2])|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec`)
+var rulePeriodRefRe = regexp.MustCompile(`(19|20)\d\d-(0[1-9]|1[0-2])|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec`)
 
 // ruleAYEnd returns the last day of an accounting year "YYYY-YY" (1 Apr – 31 Mar).
 func ruleAYEnd(ay string) (string, bool) {
@@ -59,7 +61,7 @@ func (c *vctx) ruleLocPeriods() [][2]string {
 		ks = append(ks, s)
 		idx[s] = k
 	}
-	sortStrings(ks)
+	ruleSortStrings(ks)
 	var out [][2]string
 	for _, s := range ks {
 		out = append(out, idx[s])
@@ -67,7 +69,7 @@ func (c *vctx) ruleLocPeriods() [][2]string {
 	return out
 }
 
-func sortStrings(s []string) {
+func ruleSortStrings(s []string) {
 	for i := 1; i < len(s); i++ {
 		for j := i; j > 0 && s[j] < s[j-1]; j-- {
 			s[j], s[j-1] = s[j-1], s[j]
@@ -138,7 +140,7 @@ func init() {
 				c.unchk(r, "no wage-payment deadline loaded for "+p.r.Period)
 				return nil, false
 			}
-			due := ruleAddDays(p.last, ratInt(days))
+			due := ruleAddDays(p.last, ruleRatInt(days))
 			if pd > due {
 				late, _ := ruleDays(due, pd)
 				return []workforce.Finding{c.nf(r, p, "", "payment_date", pd, "≤ "+due, fmt.Sprintf("Wages paid %d day(s) late: due by %s (%s days after the wage period).", late, due, num(days)))}, true
@@ -155,7 +157,7 @@ func init() {
 			if !ok {
 				return nil, false
 			}
-			due := ruleAddDays(p.emp.DOL, ratInt(days))
+			due := ruleAddDays(p.emp.DOL, ruleRatInt(days))
 			if p.r.PaymentDate > due {
 				return []workforce.Finding{c.nf(r, p, "", "payment_date", p.r.PaymentDate, "≤ "+due, fmt.Sprintf("Final wages paid after %s: due within %s days of leaving on %s.", due, num(days), p.emp.DOL))}, true
 			}
@@ -200,7 +202,7 @@ func init() {
 			if !ok {
 				return nil, false
 			}
-			due := ruleAddDays(p.last, ratInt(days))
+			due := ruleAddDays(p.last, ruleRatInt(days))
 			if od > due {
 				return []workforce.Finding{c.nf(r, p, "", "ot_payment_date", od, "≤ "+due, "Overtime wages paid after the wage-payment time limit.")}, true
 			}
@@ -347,10 +349,10 @@ func init() {
 					sc := strings.TrimSpace(e.ShowedCause)
 					l := strings.ToLower(sc)
 					if sc == "" || strings.HasPrefix(l, "no") {
-						fs = append(fs, c.nf(r, p, "", "event."+kind+".showed_cause", orBlank(sc), "show-cause recorded", "Deduction/fine without a recorded opportunity to show cause."))
+						fs = append(fs, c.nf(r, p, "", "event."+kind+".showed_cause", ruleOrBlank(sc), "show-cause recorded", "Deduction/fine without a recorded opportunity to show cause."))
 						continue
 					}
-					if m := dateInText.FindString(sc); m != "" && isDate(e.Date) && m > e.Date {
+					if m := ruleDateInText.FindString(sc); m != "" && isDate(e.Date) && m > e.Date {
 						fs = append(fs, c.nf(r, p, "", "event."+kind+".showed_cause", sc, "on or before "+e.Date, "Show-cause dated after the fine/deduction."))
 					}
 				}
@@ -662,7 +664,7 @@ func init() {
 			}
 			pf, has := p.ded["pf"]
 			if !has || pf.Sign() == 0 {
-				return []workforce.Finding{c.nf(r, p, "", "deduct.pf", orBlank(moneyOrBlank(pf, has)), "12% of PF base", "PF applicable but PF deduction missing for covered employees.")}, true
+				return []workforce.Finding{c.nf(r, p, "", "deduct.pf", ruleOrBlank(ruleMoneyOrBlank(pf, has)), "12% of PF base", "PF applicable but PF deduction missing for covered employees.")}, true
 			}
 			return nil, true
 		})
@@ -834,7 +836,7 @@ func init() {
 				if covered[cp] && ok && w != nil && w.Cmp(mustDec(ceil.Value)) > 0 {
 					var fs []workforce.Finding
 					if !has || v.Sign() == 0 {
-						fs = append(fs, c.nf(r, p, "", "deduct.esi", moneyOrBlank(v, has), "0.75% of gross until the contribution period ends", "ESI stopped mid contribution period: coverage continues to the end of the period."))
+						fs = append(fs, c.nf(r, p, "", "deduct.esi", ruleMoneyOrBlank(v, has), "0.75% of gross until the contribution period ends", "ESI stopped mid contribution period: coverage continues to the end of the period."))
 					}
 					c.eval(r, fs)
 				}
@@ -1070,7 +1072,7 @@ func init() {
 					return nil, true
 				}
 			}
-			return []workforce.Finding{c.nfEmp(r, e, "", "emp.skill_category", "(blank)", "MW skill category or a Designation_to_MW_Map entry for "+orBlank(e.Designation), "MW category unmapped.")}, true
+			return []workforce.Finding{c.nfEmp(r, e, "", "emp.skill_category", "(blank)", "MW skill category or a Designation_to_MW_Map entry for "+ruleOrBlank(e.Designation), "MW category unmapped.")}, true
 		})
 	})
 	reg("ruleMINI078", func(c *vctx, r *Rule) {
@@ -1152,7 +1154,7 @@ func init() {
 				continue
 			}
 			done[k{p.loc.State, p.r.Period}] = true
-			_, okOwner := ruleMWLookup(p.loc.State, "", "", "", "", p.first)
+			_, okOwner := c.mwLookup(p.loc.State, "", "", "", "", p.first)
 			okParam := c.e.reg.HasKey("min_wage.monthly", p.loc.State)
 			okOrg := false
 			if m := c.e.masters; m != nil {
@@ -1211,7 +1213,7 @@ func init() {
 				}
 			}
 			if len(dates) > 0 {
-				sortStrings(dates)
+				ruleSortStrings(dates)
 				return []workforce.Finding{c.nf(r, p, "", "min_wage", "revision effective "+strings.Join(dates, ", "), "new rate from the revision date", "Minimum wage revised during the wage month ("+p.loc.State+"): apply the new rate from its effective date.")}, true
 			}
 			return nil, true
@@ -1278,7 +1280,7 @@ func (c *vctx) lwfChecks() {
 		var fs []workforce.Finding
 		switch {
 		case !ok || have.Sign() == 0:
-			f := newFinding("PREM_LWF", p, "warning", "deduct.lwf", moneyOrBlank(have, ok), money(exp), fmt.Sprintf("LWF contribution month for %s but no employee LWF deducted (coverage depends on headcount and wage limits: %s).", p.loc.State, cur.Applicability))
+			f := newFinding("PREM_LWF", p, "warning", "deduct.lwf", ruleMoneyOrBlank(have, ok), money(exp), fmt.Sprintf("LWF contribution month for %s but no employee LWF deducted (coverage depends on headcount and wage limits: %s).", p.loc.State, cur.Applicability))
 			f.Rule = cur.Provenance
 			fs = append(fs, f)
 		case have.Cmp(exp) != 0:
@@ -1295,16 +1297,16 @@ func (c *vctx) lwfChecks() {
 	}
 }
 
-var dateInText = regexp.MustCompile(`\d{4}-\d{2}-\d{2}`)
+var ruleDateInText = regexp.MustCompile(`\d{4}-\d{2}-\d{2}`)
 
-func orBlank(s string) string {
+func ruleOrBlank(s string) string {
 	if strings.TrimSpace(s) == "" {
 		return "(blank)"
 	}
 	return s
 }
 
-func moneyOrBlank(v *big.Rat, ok bool) string {
+func ruleMoneyOrBlank(v *big.Rat, ok bool) string {
 	if !ok || v == nil {
 		return "(blank)"
 	}
