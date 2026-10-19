@@ -7,7 +7,8 @@
 // Timings are written to scale-timings.jsonl in the scenario artifacts.
 import { test, expect } from '@playwright/test'
 import fs from 'node:fs'
-import { newOrg, tableWorkbook, buildWorkbook, workforce, sheets, uploadFile, makeBundle, bundleZip, record } from './lib.js'
+import path from 'node:path'
+import { newOrg, tableWorkbook, buildWorkbook, workforce, sheets, uploadFile, makeBundle, bundleZip, record, requireApiBin, startApi, stop, freePort, outDir } from './lib.js'
 
 test.describe.configure({ mode: 'serial' })
 test.setTimeout(900_000)
@@ -39,10 +40,20 @@ async function bulk(api, file) {
   return { ...r, ms: Date.now() - t0 }
 }
 
+// A private API with an empty DATA_DIR, so the timings measure this suite alone.
+let apiProc, base
+test.beforeAll(async () => {
+  requireApiBin()
+  const port = await freePort()
+  apiProc = await startApi({ dataDir: path.join(outDir, `stack-scale-${process.pid}-${Date.now()}`, 'data'), port })
+  base = `http://127.0.0.1:${port}`
+})
+test.afterAll(async () => { await stop(apiProc) })
+
 const orgs = {}
 for (const [id, n] of [['SC-200', 1], ['SC-201', 1000], ['SC-202', 10000]]) {
   test(`${id} bulk upload of ${n.toLocaleString('en-IN')} location(s) of mixed types and states`, async ({ playwright }) => {
-    const req = await playwright.request.newContext({ baseURL: test.info().project.use.baseURL, timeout: 600_000 })
+    const req = await playwright.request.newContext({ baseURL: base, timeout: 600_000 })
     const o = await newOrg(req, { who: 'scale' + n, plan: 'basic' })
     const file = tableWorkbook(`locations-${n}.xlsx`, { Locations: locationRows(n, 'L') })
     const size = fs.statSync(file).size
@@ -85,7 +96,7 @@ test('SC-204 re-upload is idempotent: the same file is accepted as "no change" (
 })
 
 test('SC-205 bad rows produce a per-row error report and nothing is saved', async ({ playwright }) => {
-  const req = await playwright.request.newContext({ baseURL: test.info().project.use.baseURL })
+  const req = await playwright.request.newContext({ baseURL: base })
   const o = await newOrg(req, { who: 'badrows' })
   const rows = locationRows(6, 'B')
   rows[2][3] = '12AB'               // row 3: bad PIN
