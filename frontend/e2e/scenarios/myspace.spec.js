@@ -109,8 +109,10 @@ test('SC-265 clarify by typing: "validate" asks for the period and "Aug 2026" an
 
 test('SC-266 a right-rail return opens inline in the conversation and can be marked filed there', async ({ browser }) => {
   const { ctx, page } = await open(browser)
+  const n = await page.locator('[data-test=msg-assistant]').count()
   await page.locator('aside.r-rail [data-test=rail-return]').first().click()
   await expect(page).toHaveURL(/\/myspace\/records$/)
+  await expect(page.locator('[data-test=msg-assistant]')).toHaveCount(n + 1, { timeout: 30_000 })
   const a = last(page)
   await expect(a.locator('[data-test=chat-return]').first()).toBeVisible({ timeout: 30_000 })
   await a.getByRole('button', { name: 'Mark as filed', exact: true }).click()
