@@ -1169,10 +1169,10 @@ func (s *Server) wbDraftView(a *authCtx, f wbForm, d WorkbenchDraft) (map[string
 		"months": data.months, "return_id": d.ReturnID,
 		"values": values, "table_rows": tables, "version": n, "prefill": prefillView, "not_prefilled": why2, "edited": edited,
 		"dataset": map[string]any{"id": dsID, "name": data.dsName(), "records": len(data.records)},
-		"stale": len(stale) > 0 || (d.PrefillFrom != "" && d.PrefillFrom != dsID), "stale_fields": stale,
+		"stale":   len(stale) > 0 || (d.PrefillFrom != "" && d.PrefillFrom != dsID), "stale_fields": stale,
 		"validation": val, "versions": versions, "generations": gens,
-		"can": map[string]bool{"write": a.can("return.write"), "generate": a.can("output.create")},
-		"label": workbenchLabel, "created_at": d.CreatedAt, "updated_at": d.UpdatedAt,
+		"can":   map[string]bool{"write": a.can("return.write"), "generate": a.can("output.create")},
+		"label": workbenchLabel, "created_at": d.CreatedAt, "updated_at": d.UpdatedAt, "reference": s.wbReferenceFor(f.ID),
 	}, nil
 }
 
@@ -1641,6 +1641,7 @@ func (s *Server) handleWBDraftFile(w http.ResponseWriter, r *http.Request, p par
 func (s *Server) registerWorkbenchRoutes() {
 	rt := s.router
 	rt.addCap("GET", "/workbench/forms", "return.read", s.handleWBWorkbenchForms)
+	rt.addCap("GET", "/workbench/reference", "return.read", s.handleWBReference)
 	rt.addCap("GET", "/workbench/drafts", "return.read", s.handleWBListDrafts)
 	rt.addCap("POST", "/workbench/drafts", "return.write", s.handleWBOpenDraft)
 	rt.addCap("GET", "/workbench/drafts/{id}", "return.read", s.handleWBGetDraft)

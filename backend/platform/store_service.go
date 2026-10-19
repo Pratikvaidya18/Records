@@ -145,9 +145,25 @@ type serviceState struct {
 	Cases   map[string]ServiceCase    `json:"cases"`
 	CaseSeq int                       `json:"case_seq"`
 	Drafts  map[string]WorkbenchDraft `json:"drafts"`
+	// CL-RET-02/03: filing details and evidence per return item (key org|return id).
+	Filings map[string]ReturnFiling `json:"filings"`
+	// OPS queues: per-item owner, tags and notes (key karma org|queue|client org|item key),
+	// client notes (key karma org|client org) and QA reruns.
+	OpsItems map[string]OpsItemState `json:"ops_items"`
+	OpsNotes map[string][]OpsNote    `json:"ops_notes"`
+	QARuns   []QARun                 `json:"qa_runs"`
 }
 
 func (s *serviceState) init() {
+	if s.Filings == nil {
+		s.Filings = map[string]ReturnFiling{}
+	}
+	if s.OpsItems == nil {
+		s.OpsItems = map[string]OpsItemState{}
+	}
+	if s.OpsNotes == nil {
+		s.OpsNotes = map[string][]OpsNote{}
+	}
 	if s.Cases == nil {
 		s.Cases = map[string]ServiceCase{}
 	}
@@ -172,6 +188,12 @@ type serviceRepository interface {
 	// and period, in which case that one is returned with ErrConflict.
 	PutDraft(d WorkbenchDraft) (WorkbenchDraft, error)
 	UpdateDraft(orgID, id string, fn func(*WorkbenchDraft) error) (WorkbenchDraft, error)
+
+	// ServiceRead runs fn on a deep copy of the filings and ops state;
+	// ServiceMutate applies fn atomically (nothing changes when fn or the
+	// write fails).
+	ServiceRead(fn func(st *serviceState))
+	ServiceMutate(fn func(st *serviceState) error) error
 }
 
 // cloneCase deep-copies through JSON so callers never share slices with the store.
@@ -298,4 +320,34 @@ func (f *FileStore) UpdateDraft(orgID, id string, fn func(*WorkbenchDraft) error
 		return u, nil
 	})
 	return out, err
+}
+
+func cloneServiceAux(st *serviceState) serviceState {
+	aux := serviceState{Filings: st.Filings, OpsItems: st.OpsItems, OpsNotes: st.OpsNotes, QARuns: st.QARuns}
+	var out serviceState
+	b, _ := json.Marshal(aux)
+	_ = json.Unmarshal(b, &out)
+	out.init()
+	return out
+}
+
+func (f *FileStore) ServiceRead(fn func(st *serviceState)) {
+	f.mu.RLock()
+	c := cloneServiceAux(&f.st.Service)
+	f.mu.RUnlock()
+	fn(&c)
+}
+
+func (f *FileStore) ServiceMutate(fn func(st *serviceState) error) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		work := cloneServiceAux(&st.Service)
+		if err := fn(&work); err != nil {
+			return nil, err
+		}
+		old := cloneServiceAux(&st.Service)
+		st.Service.Filings, st.Service.OpsItems, st.Service.OpsNotes, st.Service.QARuns = work.Filings, work.OpsItems, work.OpsNotes, work.QARuns
+		return func() {
+			st.Service.Filings, st.Service.OpsItems, st.Service.OpsNotes, st.Service.QARuns = old.Filings, old.OpsItems, old.OpsNotes, old.QARuns
+		}, nil
+	})
 }
