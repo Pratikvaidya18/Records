@@ -204,6 +204,10 @@ const tierOf = s => s === 'critical' || s === 'error' ? 'r-err' : s === 'warning
     <p v-if="card.trimmed" class="r-xs r-muted r-m0">Shortened to fit the conversation; the full list is on the page.</p>
     <RLink v-if="card.href" :to="card.href" class="r-cc-full">Open full page <span aria-hidden="true">→</span></RLink>
   </div>
-</template>.r-cc-name, .r-cc-id { display: block; }
+</template>
+
+<style scoped>
+.r-cc-name, .r-cc-id { display: block; }
 .r-cc-id { overflow-wrap: anywhere; margin-bottom: 2px; }
+</style>
 
