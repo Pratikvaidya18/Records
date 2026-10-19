@@ -14,6 +14,13 @@ import {fieldErrors, credits, useLoader} from '../../components/admin/adminUi.js
 
 const w = useLoader(() => api('/billing/wallet'));
 const settings = useLoader(() => api('/billing/settings'));
+// Online payment (Razorpay) is offered only when the server has the keys;
+// the gateway's checkout script is loaded then, never otherwise.
+const payCfg = useLoader(() => api('/billing/payments/config'));
+const online = ref(false);
+const onlineErr = ref(null);
+const bankErr = ref(null);
+const bankInvoice = ref(null);
 const f = reactive({kind: route.query.kind === 'plan' ? 'plan' : 'sku', sku_id: '', quantity: 1, plan_id: typeof route.query.plan === 'string' ? route.query.plan : '', months: 1,
   gstin: '', billing_address: '', payment_method: 'test_card', po_number: '', cost_centre: ''});
 const quote = ref(null);
@@ -24,7 +31,7 @@ const busy = ref(false);
 const key = ref(newIdempotencyKey());
 const fe = computed(() => fieldErrors(err.value || qErr.value));
 onMounted(async () => {
-  await Promise.all([w.run(), settings.run()]);
+  await Promise.all([w.run(), settings.run(), payCfg.run()]);
   const s = settings.data.value?.settings || {};
   Object.assign(f, {gstin: s.gstin || '', billing_address: s.billing_address || '', po_number: s.default_po || '', cost_centre: s.default_cost_centre || ''});
   if (!f.sku_id) f.sku_id = w.data.value?.skus?.[0]?.id || '';
@@ -49,10 +56,45 @@ async function pay() {
   finally { busy.value = false; }
 }
 const printProforma = () => window.print();
+
+function loadRazorpay() {
+  return new Promise((resolve, reject) => {
+    if (window.Razorpay) return resolve(window.Razorpay);
+    const el = document.createElement('script');
+    el.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    el.async = true;
+    el.onload = () => (window.Razorpay ? resolve(window.Razorpay) : reject(new Error('The payment gateway script did not load.')));
+    el.onerror = () => reject(new Error('The payment gateway script could not be loaded. Check the connection or pay by bank transfer.'));
+    document.head.appendChild(el);
+  });
+}
+async function payOnline() {
+  if (online.value || !payCfg.data.value?.online) return;
+  online.value = true; onlineErr.value = null; result.value = null;
+  try {
+    const o = await api('/billing/payments/orders', {method: 'POST', body: {...f, quantity: Number(f.quantity), months: Number(f.months)}});
+    const Razorpay = await loadRazorpay();
+    const outcome = await new Promise((resolve, reject) => {
+      const rz = new Razorpay({key: o.key_id, amount: o.amount, currency: o.currency, name: o.name, description: o.description, order_id: o.order_id,
+        prefill: o.prefill, handler: resolve, modal: {ondismiss: () => reject(new Error('Payment window closed before paying; nothing was charged.'))}});
+      rz.on('payment.failed', e => reject(new Error('Payment failed: ' + (e?.error?.description || 'declined') + '. Nothing was credited.')));
+      rz.open();
+    });
+    result.value = await api('/billing/payments/verify', {method: 'POST', body: {intent_id: o.intent_id, razorpay_order_id: outcome.razorpay_order_id,
+      razorpay_payment_id: outcome.razorpay_payment_id, razorpay_signature: outcome.razorpay_signature}});
+    window.dispatchEvent(new Event('records:notifications'));
+  } catch (e) { onlineErr.value = e; }
+  finally { online.value = false; }
+}
+async function bankTransfer() {
+  bankErr.value = null; bankInvoice.value = null;
+  try { bankInvoice.value = (await api('/billing/payments/bank-transfer', {method: 'POST', body: {...f, quantity: Number(f.quantity), months: Number(f.months)}})).invoice; }
+  catch (e) { bankErr.value = e; }
+}
 </script>
 <template>
   <div class="r-adm-checkout">
-    <BillingHead title="Checkout" lead="Buy a credit pack or a credits plan. The proforma updates as you choose; payment runs in TEST MODE." />
+    <BillingHead title="Checkout" lead="Buy a credit pack or a credits plan. The proforma updates as you choose. Pay online when the gateway is configured, by bank transfer against an invoice, or in TEST MODE on a demo server." />
     <ApiAlert :error="err || w.error.value" @dismiss="err = null" />
     <div v-if="result" class="r-alert r-ok" role="status" data-test="checkout-result"><div><strong>Payment succeeded (TEST MODE).</strong> Invoice {{ result.invoice.number }} · {{ money(result.invoice.total) }}. {{ result.invoice.kind === 'credit_plan' ? 'Your credits plan is active.' : credits(result.invoice.credits) + ' credits added.' }} Available now: {{ credits(result.wallet.available) }}.
       <RLink to="/records/workspace/billing/invoices">Invoices</RLink> · <RLink to="/records/workspace/billing/wallet">Wallet</RLink></div></div>
@@ -74,7 +116,14 @@ const printProforma = () => window.print();
           <label class="r-field r-adm-wide"><span>Billing address</span><textarea id="co-addr" v-model="f.billing_address" rows="2"></textarea></label>
           <label class="r-field"><span>Payment method</span><select id="co-pay" v-model="f.payment_method"><option value="test_card">Test card</option><option value="test_upi">Test UPI</option><option value="test_netbanking">Test net banking</option></select></label>
         </div>
-        <div class="r-form-actions"><button type="submit" class="r-btn r-primary r-lg" :disabled="busy || !quote">{{ busy ? 'Processing…' : quote ? `Pay ${money(quote.total)} now (TEST MODE)` : 'Pay now' }}</button></div>
+        <div class="r-form-actions r-adm-payrow">
+          <button type="button" class="r-btn r-primary r-lg" :disabled="online || !quote || !payCfg.data.value?.online" :title="payCfg.data.value?.online ? '' : 'Online payment not configured'" data-test="pay-online" @click="payOnline">{{ online ? 'Opening payment…' : quote ? `Pay ${money(quote.total)} online` : 'Pay now' }}</button>
+          <span v-if="payCfg.data.value && !payCfg.data.value.online" class="r-small r-muted" data-test="pay-online-reason">{{ payCfg.data.value.reason || 'Online payment not configured' }}</span>
+          <button type="button" class="r-btn" :disabled="!quote" @click="bankTransfer">Invoice me for bank transfer</button>
+          <button v-if="payCfg.data.value?.test_mode" type="submit" class="r-btn r-ghost" :disabled="busy || !quote">{{ busy ? 'Processing…' : 'Pay in TEST MODE' }}</button>
+        </div>
+        <ApiAlert :error="onlineErr || bankErr" @dismiss="onlineErr = null; bankErr = null" />
+        <div v-if="bankInvoice" class="r-alert r-ok" role="status" data-test="bank-invoice"><div><strong>Invoice {{ bankInvoice.number }} raised for {{ money(bankInvoice.total) }}.</strong> Pay by bank transfer quoting the invoice number; the credits are added when the payment is recorded. <RLink to="/records/workspace/billing/invoices">Invoices</RLink></div></div>
       </form>
       <section class="r-card r-adm-proforma" aria-labelledby="pf-h" data-test="proforma">
         <div class="r-spread"><h2 id="pf-h" class="r-m0">Proforma</h2><button type="button" class="r-btn r-sm" :disabled="!quote" @click="printProforma">Download proforma</button></div>
@@ -98,6 +147,7 @@ const printProforma = () => window.print();
 </template>
 <style>
 .r-adm-wide{grid-column:1/-1}
+.r-adm-payrow{flex-wrap:wrap;align-items:center;gap:10px}
 .r-adm-total td{border-top:2px solid var(--r-rule-strong)}
 .r-section-sm{margin-top:14px}
 @media print{.r-app-frame .r-side,.r-topbar,.r-adm-checkout form,.r-atabs,.r-testmode~*:not(.r-grid-2){display:none!important}}
