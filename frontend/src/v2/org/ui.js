@@ -14,12 +14,14 @@ export const REG_LABEL = {
   pf_code: 'PF establishment code', esi_code: 'ESIC employer code', factory_licence: 'Factory licence number', se: 'Shops & Establishments registration',
   clra_licence: 'CLRA contractor licence', clra_pe_registration: 'CLRA principal employer registration', bocw_registration: 'BOCW registration',
   bocw_cess: 'BOCW cess details', pt_registration: 'Professional tax registration', lwf_registration: 'Labour welfare fund registration',
+  clra_rc: 'CLRA registration certificate (principal employer)', ismw_licence: 'ISMW licence', pf_subcode: 'PF sub-code', esi_subcode: 'ESIC sub-code',
 };
 // The order CL-COMP-02 lists the compliance ids in.
 export const COMPANY_REG_KEYS = ['pf_code', 'esi_code', 'factory_licence', 'se', 'clra_pe_registration', 'bocw_registration', 'bocw_cess', 'pt_registration', 'lwf_registration'];
 export const KIND_LABEL = {company: 'Company', client: 'Client', employer: 'Contractor employer'};
 export const companyPath = (id, tail = '') => `/records/workspace/organizations/${encodeURIComponent(id)}${tail}`;
-export const regLabel = k => REG_LABEL[k] || k;
+// Unknown keys still read as words (e.g. "state_registration" → "State registration"), never as a raw key.
+export const regLabel = k => REG_LABEL[k] || String(k || '').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
 export const label = s => String(s || '').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
 
 /** The ApiError's per-field messages (422 errors[]), else its message. */

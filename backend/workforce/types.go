@@ -69,11 +69,15 @@ type Employee struct {
 	SkillCategory  string `json:"skill_category,omitempty"` // unskilled | semi_skilled | skilled | highly_skilled
 	Nature         string `json:"nature,omitempty"`         // permanent | temporary | contract | apprentice | fixed_term
 	EngagedVia     string `json:"engaged_via,omitempty"`    // direct | contractor
-	UAN            string `json:"uan,omitempty"`
-	PFNo           string `json:"pf_no,omitempty"`
-	ESINo          string `json:"esi_no,omitempty"`
-	Address        string `json:"address,omitempty"`
-	LocationID     string `json:"location_id"`
+	// Contractor names the contractor that engages this worker at a contract
+	// labour site (matches a contractor on the location's profile); CLRA
+	// registers are kept per contractor, each listing its own workers.
+	Contractor string `json:"contractor,omitempty"`
+	UAN        string `json:"uan,omitempty"`
+	PFNo       string `json:"pf_no,omitempty"`
+	ESINo      string `json:"esi_no,omitempty"`
+	Address    string `json:"address,omitempty"`
+	LocationID string `json:"location_id"`
 
 	// Optional master facts printed by several registers. Masked values are
 	// stored masked (e.g. "XXXX XXXX 1234"); the full number is never needed.

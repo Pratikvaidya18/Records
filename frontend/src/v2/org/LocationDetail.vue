@@ -124,7 +124,7 @@ const conf = c => c >= 70 ? ['High', 'r-ok'] : c >= 40 ? ['Medium', 'r-warn'] : 
     <ApiAlert :error="error" @dismiss="error = null" />
     <div v-if="errs.length" class="r-alert r-err" role="alert"><span class="r-alert-icon" aria-hidden="true">!</span><div><strong>Not saved. Your entries are kept.</strong><ul class="o-errlist"><li v-for="m in errs" :key="m">{{ m }}</li></ul></div></div>
     <p v-if="saved" class="r-alert r-ok" role="status">{{ saved }}</p>
-    <div v-if="loc?.missing_registrations?.length" class="r-alert r-warn" role="note"><span class="r-alert-icon" aria-hidden="true">!</span><div>Expected for these establishment types but not recorded: {{ loc.missing_registrations.map(regLabel).join(', ') }}.</div></div>
+    <div v-if="loc?.missing_registrations?.length" class="r-alert r-warn" role="note"><span class="r-alert-icon" aria-hidden="true">!</span><div data-test="missing-registrations"><strong>Registrations not recorded</strong> for this location's establishment types:<ul class="o-errlist"><li v-for="k in loc.missing_registrations" :key="k">{{ regLabel(k) }}</li></ul></div></div>
     <p v-if="loading" class="r-empty" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading…</p>
     <div v-else-if="meta" class="o-two">
       <form class="r-stack" novalidate aria-label="Location details" @submit.prevent="save">

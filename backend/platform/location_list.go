@@ -20,10 +20,12 @@ package platform
 // whole in-scope list) for callers that predate paging.
 
 import (
+	"encoding/json"
 	"net/http"
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"interim-registers/workforce"
 )
@@ -235,4 +237,65 @@ func locationFacetList(m map[string]int) []locationFacet {
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Value < out[j].Value })
 	return out
+}
+
+// locationUnchanged reports whether an upserted location and profile equal
+// the stored ones, ignoring timestamps and the difference between an empty
+// and an absent value.
+func locationUnchanged(curL workforce.Location, curP LocationProfile, newL workforce.Location, newP LocationProfile) bool {
+	curP.UpdatedAt, newP.UpdatedAt = time.Time{}, time.Time{}
+	curP.Code, newP.Code = strings.ToUpper(curP.Code), strings.ToUpper(newP.Code)
+	return locationCanonical(curL) == locationCanonical(newL) && locationCanonical(curP) == locationCanonical(newP)
+}
+
+// locationCanonical is v as JSON with empty values removed.
+func locationCanonical(v any) string {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return ""
+	}
+	var m any
+	if json.Unmarshal(raw, &m) != nil {
+		return ""
+	}
+	out, _ := json.Marshal(locationPrune(m))
+	return string(out)
+}
+
+func locationPrune(v any) any {
+	switch x := v.(type) {
+	case map[string]any:
+		for k, e := range x {
+			if p := locationPrune(e); p == nil {
+				delete(x, k)
+			} else {
+				x[k] = p
+			}
+		}
+		if len(x) == 0 {
+			return nil
+		}
+		return x
+	case []any:
+		if len(x) == 0 {
+			return nil
+		}
+		for i := range x {
+			x[i] = locationPrune(x[i])
+		}
+		return x
+	case string:
+		if x == "" {
+			return nil
+		}
+	case bool:
+		if !x {
+			return nil
+		}
+	case float64:
+		if x == 0 {
+			return nil
+		}
+	}
+	return v
 }

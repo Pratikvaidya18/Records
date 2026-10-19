@@ -216,6 +216,9 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 			emps = append(emps, e)
 		}
 	}
+	if it.Contractor != "" { // phase 2 A: this contractor's register at the site (location_profile.go)
+		loc, emps, months, history = s.contractorRenderFacts(b.OrgID, it.Contractor, loc, emps, months, history)
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	return safeRender(s.govRenderContext(ctx, entry.ID), s.rend, workforce.RenderRequest{ // phase 2 D: builder page setup
@@ -277,7 +280,8 @@ func (s *Server) handleCreateBundle(w http.ResponseWriter, r *http.Request, _ pa
 	if e != nil {
 		return e
 	}
-	apps = s.scopeApplyOverrides(a.Org.ID, apps) // phase 2 H: held/excluded obligations are not rendered
+	apps = s.scopeApplyOverrides(a.Org.ID, apps)        // phase 2 H: held/excluded obligations are not rendered
+	apps = s.applicabilityPerContractor(a.Org.ID, apps) // phase 2 A: one CLRA set per contractor at a site (location_profile.go)
 	locName := map[string]string{}
 	for _, l := range locs {
 		locName[l.ID] = l.Name
@@ -302,9 +306,13 @@ func (s *Server) handleCreateBundle(w http.ResponseWriter, r *http.Request, _ pa
 		}
 		it := BundleItem{N: len(b.Items) + 1, FormatID: ap.FormatID, LocationID: ap.LocationID, Period: ap.Period, Status: "queued",
 			ActCode: entry.ActCode, FormCode: entry.FormCode, Title: entry.Title, LocationName: locName[ap.LocationID],
-			Regime: s.comp.Regime(ap.Period)}
+			Regime: s.comp.Regime(ap.Period), Contractor: ap.Contractor}
 		dir := strings.Join([]string{sanitizeName(it.LocationName), sanitizeName(strings.ToUpper(entry.ActCode)), sanitizeName(ap.Period)}, "/")
 		base := sanitizeName(entry.FormCode + " - " + entry.Title)
+		if ap.Contractor != "" { // phase 2 A: the contractor's own folder and name
+			dir = strings.Join([]string{sanitizeName(it.LocationName), sanitizeName(strings.ToUpper(entry.ActCode)), sanitizeName("Contractor - " + ap.Contractor), sanitizeName(ap.Period)}, "/")
+			base = sanitizeName(entry.FormCode + " - " + entry.Title + " - " + ap.Contractor)
+		}
 		name := base
 		for i := 2; used[strings.ToLower(dir+"/"+name)]; i++ {
 			name = fmt.Sprintf("%s (%d)", base, i)
