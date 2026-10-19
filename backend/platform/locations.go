@@ -66,7 +66,7 @@ func normaliseLocation(l workforce.Location) (workforce.Location, []string) {
 		errs = append(errs, "state must be one of the 28 states, 8 union territories or \"New Delhi\"")
 	}
 	l.State = st
-	for _, f := range []*string{&l.Address, &l.City, &l.Zone, &l.PrincipalEmployer, &l.Contractor, &l.NatureOfWork, &l.ManagerName} {
+	for _, f := range []*string{&l.Address, &l.City, &l.Zone, &l.PrincipalEmployer, &l.Contractor, &l.NatureOfWork, &l.ManagerName, &l.MWZone} {
 		v, ok := cleanText(*f, 300)
 		if !ok {
 			errs = append(errs, "text fields must be plain text (max 300 characters)")

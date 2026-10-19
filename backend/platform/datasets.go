@@ -112,6 +112,9 @@ func (s *Server) handleSampleDataset(w http.ResponseWriter, r *http.Request, _ p
 	if err := s.seedDemoNotices(a.Org.ID, locIDs); err != nil {
 		return repoErr(err)
 	}
+	if err := s.seedDemoMasters(a.Org.ID); err != nil { // synthetic validation masters (rules_catalogue.go)
+		return repoErr(err)
+	}
 	b := buildDemoDataset(locIDs)
 	ds := b.ds
 	ds.ID, ds.OrgID, ds.CreatedAt = newID("ds_"), a.Org.ID, s.now()
@@ -196,7 +199,7 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 	if err != nil {
 		return repoErr(err)
 	}
-	noticeRaw := takeNoticeSheets(raw)                                                                        // optional Notices sheet set (notices_upload.go)
+	noticeRaw := takeNoticeSheets(raw) // optional Notices sheet set (notices_upload.go)
 	pu, errs := parseUpload(raw, s.withLocationAliases(a.Org.ID, existing), "upload:sha256="+sha, csvMonthly) // phase 2 A: codes and aliases (onboarding.go)
 	if len(errs) > 0 {
 		s.noteUnresolvedLocations(a.Org.ID, errs) // phase 2 A: for the location resolver

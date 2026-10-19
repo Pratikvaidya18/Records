@@ -1,0 +1,7 @@
+/* Workstream D: spacing shared by the governance pages (pages/gov). */
+.gv-page>.r-card+.r-card,.gv-page>section+section,.gv-page>.r-card+div,.gv-page>div+.r-card{margin-top:16px}
+.gv-page .gv-ph{padding:18px 20px 0;margin-bottom:12px}
+.gv-page .r-section-sm{margin-top:18px}
+.gv-page .r-card>h2:first-child{margin-top:0}
+.gv-page .r-table input:not([type=checkbox]):not([type=radio]),.gv-page .r-table select{width:100%;min-width:90px}
+.gv-page .r-page-head{margin-bottom:18px}

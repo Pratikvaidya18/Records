@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // CL-PROF-01 Compliance profile and CL-PROF-02 Thresholds and applicability
 // inputs: one versioned profile per company. The thresholds screen shows

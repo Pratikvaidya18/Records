@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // CL-LOC-03 Location detail (activity, establishment type, scenario tags,
 // start date) with the jurisdiction block of CL-LOC-04: the suggested labour

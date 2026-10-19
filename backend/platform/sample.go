@@ -44,18 +44,18 @@ var demoPeriods = []string{"2025-10", "2025-12", "2026-08", "2026-09"}
 // demoLocations: names are the stable keys; IDs are assigned per org.
 var demoLocations = []workforce.Location{
 	{Name: "Bengaluru HQ office", Address: "Synthetic address: 12 Demo Road, Indiranagar", State: "Karnataka", City: "Bengaluru",
-		Zone: "South", PIN: "560038", EstablishmentTypes: []string{"shop", "commercial"},
+		Zone: "South", PIN: "560038", EstablishmentTypes: []string{"shop", "commercial"}, MWZone: "Zone I",
 		Registrations: map[string]string{"se": "SYN-KA-SE-0001", "pf_code": "SYN-KA-PF-0001", "esi_code": "SYN-KA-ESI-0001"},
 		Headcount:     8, ManagerName: "Demo Manager (synthetic)"},
 	{Name: "Pune plant", Address: "Synthetic address: Plot 7, Demo Industrial Area, Chakan", State: "Maharashtra", City: "Pune",
-		Zone: "West", PIN: "410501", EstablishmentTypes: []string{"factory"}, NatureOfWork: "Light engineering assembly",
+		Zone: "West", PIN: "410501", EstablishmentTypes: []string{"factory"}, NatureOfWork: "Light engineering assembly", MWZone: "Zone I",
 		Registrations: map[string]string{"factory_licence": "SYN-MH-FAC-0002", "pf_code": "SYN-MH-PF-0002", "esi_code": "SYN-MH-ESI-0002"},
 		Headcount:     9, ManagerName: "Demo Plant Manager (synthetic)"},
 	{Name: "Chennai contractor site", Address: "Synthetic address: 3 Demo Logistics Park, Guindy", State: "Tamil Nadu", City: "Chennai",
-		Zone: "South", PIN: "600032", EstablishmentTypes: []string{"contractor_site"},
+		Zone: "South", PIN: "600032", EstablishmentTypes: []string{"contractor_site"}, MWZone: "Zone A",
 		PrincipalEmployer: "Karma Demo Manufacturing Pvt Ltd (synthetic)", Contractor: "Demo Facility Services LLP (synthetic)",
 		NatureOfWork:  "Housekeeping and material handling",
-		Registrations: map[string]string{"clra_licence": "SYN-TN-CLRA-0003", "pf_code": "SYN-TN-PF-0003", "esi_code": "SYN-TN-ESI-0003"},
+		Registrations: map[string]string{"clra_licence": "SYN-TN-CLRA-0003", "pf_code": "SYN-TN-PF-0003", "esi_code": "SYN-TN-ESI-0003", "pe_site_code": "SYN-TN-PE-0003"},
 		Headcount:     7, ManagerName: "Demo Site Supervisor (synthetic)"},
 	{Name: "Gurugram sales office", Address: "Synthetic address: 21 Demo Tower, Sector 44", State: "Haryana", City: "Gurugram",
 		Zone: "North", PIN: "122002", EstablishmentTypes: []string{"shop", "commercial"},
@@ -79,7 +79,7 @@ var demoEmps = []demoEmp{
 	{"KD005", "Arjun Nair", "Gopal Nair", "M", "1993-05-17", "2023-02-06", "", "Sales Executive", "Sales", "skilled", "permanent", "direct", 0, 13500, 0, 14000, 3000, 1000, false},
 	{"KD006", "Kavya Hegde", "Ramesh Hegde", "F", "1997-08-02", "2023-09-18", "", "Receptionist", "Administration", "semi_skilled", "permanent", "direct", 0, 11000, 2000, 5200, 1600, 1200, false},
 	{"KD007", "Rahul Menon", "Vijay Menon", "M", "1985-12-25", "2018-04-02", "", "General Manager", "Management", "highly_skilled", "permanent", "direct", 0, 30000, 0, 12000, 1600, 8400, false},
-	{"KD008", "Divya Prakash", "Om Prakash", "F", "1999-03-14", "2024-05-20", "", "Office Assistant", "Administration", "unskilled", "permanent", "direct", 0, 9500, 2500, 4800, 1600, 600, false},
+	{"KD008", "Divya Prakash", "Om Prakash", "F", "2011-01-10", "2024-05-20", "", "Office Assistant", "Administration", "unskilled", "permanent", "direct", 0, 9500, 2500, 4800, 1600, 600, false},
 	// Pune plant (9)
 	{"KD009", "Sachin Patil", "Dattatray Patil", "M", "1984-07-09", "2015-08-10", "", "Shift Supervisor", "Production", "skilled", "permanent", "direct", 1, 16000, 3000, 7600, 1600, 1800, false},
 	{"KD010", "Pooja Kulkarni", "Anil Kulkarni", "F", "1994-01-26", "2019-11-04", "", "Quality Inspector", "Quality", "skilled", "permanent", "direct", 1, 11700, 4200, 5600, 1600, 800, false},
@@ -238,7 +238,7 @@ var demoHolidays = map[string]bool{"2025-10-02": true, "2025-10-20": true, "2025
 
 // demoOT: OT hours for factory workers.
 var demoOT = map[string]map[string]int64{
-	"KD011": {"2025-10": 12, "2025-12": 8, "2026-08": 10, "2026-09": 6},
+	"KD011": {"2025-10": 80, "2025-12": 8, "2026-08": 10, "2026-09": 6}, // 2025-10 planted: 88 h in Q4 2025 (> 75)
 	"KD014": {"2026-08": 4},
 	"KD015": {"2025-12": 6},
 }
@@ -296,6 +296,13 @@ const (
 	plantNoUANCode   = "KD024"
 	plantBelowMWCode = "KD020"
 	plantAllowCode   = "KD005"
+	// validation-rules walkthrough plants (workstream F)
+	plantLateCode   = "KD012" // 2026-08 wages paid 12 Sep 2026 (due by 7 Sep)
+	plantFineCode   = "KD019" // 2026-08 fine ₹900 (above 3% of wages)
+	plantOTCode     = "KD011" // 2025-10 80 OT hours: 88 h in Oct–Dec 2025 quarter
+	plantChildCode  = "KD008" // date of birth gives age 13 at joining
+	plantDupUANCode = "KD023" // same UAN as KD022
+	plantLeaveCode  = "KD015" // 2026-09 earned-leave closing 2 days too high
 )
 
 func demoPFCeiling(period string) int64 {
@@ -441,8 +448,14 @@ func buildDemoDataset(locIDs map[string]string) demoBuild {
 			emp.AadhaarMasked, emp.BankAccountMasked, emp.BankName, emp.BankIFSC, emp.TerminationReason = x.AadhaarMasked, x.BankAccountMasked, x.BankName, x.BankIFSC, x.TerminationReason
 		}
 		demoRegisterParticulars(&emp, e, i)
+		if emp.BankAccountMasked == "" {
+			emp.BankName, emp.BankAccountMasked, emp.BankIFSC = "Synthetic Bank", fmt.Sprintf("XXXXXXXX%04d", i+1), fmt.Sprintf("SYNB0%06d", i+1)
+		}
 		if !e.noUAN {
 			emp.UAN = fmt.Sprintf("1009%08d", 4100+i+1)
+			if e.code == plantDupUANCode {
+				emp.UAN = fmt.Sprintf("1009%08d", 4100+i) // planted: the previous employee's UAN
+			}
 			emp.PFNo = fmt.Sprintf("SYN/%s/%05d", strings.ToUpper(demoLocations[e.loc].State[:2]), i+1)
 		}
 		if esiDeducted[e.code] {
@@ -464,6 +477,12 @@ func buildDemoDataset(locIDs map[string]string) demoBuild {
 		fmt.Sprintf("Planted: %s has excluded allowances (HRA + conveyance) above 50%% of total remuneration.", plantAllowCode),
 		"PF ceiling: ₹15,000 for wage periods ending before 17 Sep 2026, ₹25,000 for 2026-09 (demo applies the ceiling in force on the last day of the wage period). Research notes September 2026 may be split (₹15,000 for 1–16 Sep, ₹25,000 from 17 Sep; single_secondary): the period is a deliberate straddle to be flagged.",
 		"PT and LWF amounts use illustrative sample slabs, not sourced tables.",
+		fmt.Sprintf("Planted (validation rules): %s 2026-08 wages paid on 12 Sep 2026, after the 7th-day limit.", plantLateCode),
+		fmt.Sprintf("Planted (validation rules): %s 2026-08 fine of ₹900, above 3%% of the month's wages.", plantFineCode),
+		fmt.Sprintf("Planted (validation rules): %s worked 80 OT hours in 2025-10 (88 h in the Oct–Dec 2025 quarter, above the 75-hour limit).", plantOTCode),
+		fmt.Sprintf("Planted (validation rules): %s's date of birth gives age 13 at joining (child labour check).", plantChildCode),
+		fmt.Sprintf("Planted (validation rules): %s carries the same UAN as KD022.", plantDupUANCode),
+		fmt.Sprintf("Planted (validation rules): %s's 2026-09 earned-leave closing balance is 2 days more than opening + earned − availed.", plantLeaveCode),
 	}
 	return demoBuild{ds: ds, notes: notes}
 }
@@ -503,6 +522,10 @@ func demoMonth(e demoEmp, period, locationID string) workforce.MonthRecord {
 	if e.code == "KD011" && period == "2025-12" {
 		fines = 10000
 		fin = []workforce.Event{{Date: "2025-12-09", Amount: "100.00", Particulars: "Late reporting; fine imposed after show-cause (synthetic)"}}
+	}
+	if e.code == plantFineCode && period == "2026-08" {
+		fines = 90000
+		fin = []workforce.Event{{Date: "2026-08-11", Amount: "900.00", Particulars: "Absent from post without permission; fine after show-cause (synthetic). SYNTHETIC PLANTED ISSUE: above 3% of wages"}}
 	}
 	if e.code == "KD022" && period == "2026-08" {
 		damage = 25000
@@ -547,6 +570,9 @@ func demoMonth(e demoEmp, period, locationID string) workforce.MonthRecord {
 	// Event particulars (show cause, hearing, recovery) for the planted events.
 	for i := range fin {
 		fin[i].ShowedCause, fin[i].HeardBy, fin[i].RealisedOn = "Yes, 2025-12-10", "Demo Plant Manager (synthetic)", next
+		if e.code == plantFineCode {
+			fin[i].ShowedCause, fin[i].HeardBy = "Yes, 2026-08-10", "Demo Site Supervisor (synthetic)"
+		}
 	}
 	for i := range dam {
 		// heard_by left blank on purpose: a missing fact the register shows
@@ -586,6 +612,10 @@ func demoMonth(e demoEmp, period, locationID string) workforce.MonthRecord {
 		}
 		lvOpen, lvEarned = demoQty(open), demoLeaveEarnedPerMonth
 		lvClose = demoQty(open + 150 - demoELAvailed(e, period)*100)
+		if e.code == plantLeaveCode && period == "2026-09" {
+			lvClose = demoQty(open + 150 - demoELAvailed(e, period)*100 + 200) // planted: 2 days too high
+			remarks = append(remarks, "SYNTHETIC PLANTED ISSUE: earned-leave closing balance does not reconcile")
+		}
 	}
 	var mat *workforce.MaternityCase
 	if mc, ok := demoMaternity[e.code][period]; ok {
@@ -609,6 +639,17 @@ func demoMonth(e demoEmp, period, locationID string) workforce.MonthRecord {
 	if e.code == "KD005" && period == "2026-09" {
 		tour = "Client visits, Mysuru, 14-16 Sep 2026 (synthetic)"
 	}
+	payDate := next
+	if e.code == plantLateCode && period == "2026-08" {
+		payDate = "2026-09-12"
+		remarks = append(remarks, "SYNTHETIC PLANTED ISSUE: wages paid after the 7th-day limit")
+	}
+	if e.code == plantFineCode && period == "2026-08" {
+		remarks = append(remarks, "SYNTHETIC PLANTED ISSUE: fine above 3% of wages")
+	}
+	if e.code == plantOTCode && period == "2025-10" {
+		remarks = append(remarks, "SYNTHETIC PLANTED ISSUE: quarterly overtime above the limit")
+	}
 	return workforce.MonthRecord{
 		EmployeeCode: e.code, LocationID: locationID, Period: period,
 		RateOfWages: fmtMoney((e.basic + e.da) * 100), RateBasis: "monthly",
@@ -623,7 +664,7 @@ func demoMonth(e demoEmp, period, locationID string) workforce.MonthRecord {
 		Gross:       fmtMoney(statedGross),
 		TotalDeduct: fmtMoney(total),
 		NetPaid:     fmtMoney(statedGross - total),
-		PaymentDate: next, PaymentMode: "bank_transfer",
+		PaymentDate: payDate, PaymentMode: "bank_transfer",
 		Remarks: strings.Join(remarks, "; "),
 		OTRate:  otRate, OTDates: otDates, OTExtent: otExtent, OTPaymentDate: otPaid, NormalHours: normalHours,
 		LeaveOpening: lvOpen, LeaveEarned: lvEarned, LeaveClosing: lvClose,

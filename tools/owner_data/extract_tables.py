@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
 """Encode the owner's minimum-wage, LWF, leave-policy and NFH workbooks into
 effective-dated tables (status owner_supplied_unverified) for the validation
 engine. Read-only: openpyxl for workbooks, pdftotext for notification PDFs.

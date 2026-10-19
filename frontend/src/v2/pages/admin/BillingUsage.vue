@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // CL-BILL-03 Usage and consumption: GET /billing/usage.
 import {ref, onMounted, computed} from 'vue';

@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // CL-COMP-02 Add/Edit Company (KYC + statutory IDs). PAN is sent in full
 // only when typed and is stored masked. Edits append to the change history

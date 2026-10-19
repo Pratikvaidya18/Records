@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // CL-BILL-01 Plan and subscription (credits): GET /billing/wallet.
 import {computed, onMounted} from 'vue';

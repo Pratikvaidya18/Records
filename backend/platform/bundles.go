@@ -132,7 +132,7 @@ func (j *jobRunner) run(t itemTask) {
 		x := &b.Items[t.n-1]
 		if rerr != nil {
 			x.Status, x.Error = "failed", truncate(rerr.Error(), 500)
-			x.Blockers = itemBlockers(rerr) // phase 2: keep the renderer\'s blocker details
+			x.Blockers = opsItemBlockers(rerr) // phase 2: keep the renderer\'s blocker details
 			b.Failed++
 		} else {
 			x.Status, x.Pages, x.MissingCount = "done", res.Pages, len(res.Missing)
@@ -179,6 +179,9 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 	entry, ok := s.libFor(b.OrgID).Get(it.FormatID) // phase 2 D
 	if !ok {
 		return nil, fmt.Errorf("format %s is no longer in the library", it.FormatID)
+	}
+	if err := s.bundleRegisterBlock(b, it, entry); err != nil { // workstream F: owner register-blocking rules
+		return nil, err
 	}
 	loc, err := s.repo.Location(b.OrgID, it.LocationID)
 	if err != nil {
@@ -385,7 +388,7 @@ func (s *Server) finishBundle(b Bundle) {
 		switch {
 		case zerr != nil:
 			x.Status, x.Error = "failed", "bundle archive could not be assembled: "+truncate(zerr.Error(), 300)
-		case x.Done == 0 && allCancelled(x): // phase 2: cancelled by operations
+		case x.Done == 0 && opsAllCancelled(x): // phase 2: cancelled by operations
 			x.Status = "cancelled"
 		case x.Failed == 0:
 			x.Status = "done"

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package compliance
 
 import (
@@ -213,7 +215,12 @@ func ruleActive(e *workforce.Employee, first, last string) bool {
 }
 
 // ruleRecsBy groups in-scope records by employee code (sorted by period).
+// The map is computed once per run: records are immutable after prepare,
+// and several cross-period rules read it per employee.
 func (c *vctx) ruleRecsBy() map[string][]*prepared {
+	if c.recsBy != nil {
+		return c.recsBy
+	}
 	m := map[string][]*prepared{}
 	for _, p := range c.recs {
 		if p.okPer {
@@ -223,6 +230,7 @@ func (c *vctx) ruleRecsBy() map[string][]*prepared {
 	for _, v := range m {
 		sort.Slice(v, func(a, b int) bool { return v[a].r.Period < v[b].r.Period })
 	}
+	c.recsBy = m
 	return m
 }
 
