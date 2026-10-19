@@ -56,7 +56,16 @@ func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), 
 	}
 	// Return upload/statement files (EPF ECR, ESIC, PT) from the same
 	// parameters and renderer.
-	srv.SetReturnGenerator(returnsout.New(engine, renderer))
+	// The owner's return templates (formats/returns_karma_v0.9) sit next to
+	// formats/source unless RECORDS_RETURN_TEMPLATES_DIR says otherwise.
+	templates := getenv("RECORDS_RETURN_TEMPLATES_DIR")
+	if templates == "" {
+		templates = filepath.Join(filepath.Dir(formats), "returns_karma_v0.9")
+	}
+	if info, err := os.Stat(templates); err != nil || !info.IsDir() {
+		templates = "" // template-based files are then reported as unavailable
+	}
+	srv.SetReturnGenerator(returnsout.New(engine, renderer, returnsout.Config{TemplatesDir: templates}))
 	seed, err := seedDemo(getenv)
 	if err != nil {
 		srv.Close()

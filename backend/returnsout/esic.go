@@ -1,6 +1,7 @@
 package returnsout
 
 import (
+	"context"
 	"fmt"
 	"math/big"
 	"regexp"
@@ -70,7 +71,7 @@ func esiWages(m *workforce.MonthRecord) (*big.Rat, bool) {
 	return w, true
 }
 
-func (c *run) esic() error {
+func (c *run) esic(ctx context.Context) error {
 	reg := c.g.reg
 	ceilP, ok1 := reg.Lookup("esi.wage_ceiling", "Central", "", c.first)
 	eeRate, ok2 := reg.Lookup("esi.employee_rate", "Central", "", c.first)
@@ -112,6 +113,7 @@ func (c *run) esic() error {
 		}
 	}
 	rows := [][]string{ESICHeaders}
+	var tmplRows [][]string
 	totW, totEE, totER := new(big.Rat), new(big.Rat), new(big.Rat)
 	count := 0
 	for _, m := range c.recs {
@@ -217,6 +219,7 @@ func (c *run) esic() error {
 			}
 		}
 		er := compliance.ApplyRounding(compliance.PercentOf(gross, compliance.MustDec(erRate.Value)), erRate.Rounding)
+		tmplRows = append(tmplRows, []string{fmt.Sprint(len(tmplRows) + 1), ip, name, row[2], wagesS, reason, lwd, compliance.Money(ee), compliance.Money(er)})
 		line.Values["ee_contribution"] = compliance.Money(ee)
 		line.Values["er_contribution"] = compliance.Money(er)
 		totW.Add(totW, gross)
@@ -243,5 +246,18 @@ func (c *run) esic() error {
 	name := fmt.Sprintf("ESIC_MC_%s_%s.xlsx", c.req.Return.Period, slug(c.req.Location.Name))
 	c.addFile(name, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "upload", "",
 		fmt.Sprintf("ESIC monthly contribution upload for %s, wage month %s (%d insured person(s)); save as .xls before upload", c.req.Location.Name, c.req.Return.Period, count), count, data)
-	return nil
+	code := ""
+	if c.req.Location.Registrations != nil {
+		code = strings.TrimSpace(c.req.Location.Registrations["esi_code"])
+	}
+	if code == "" {
+		c.datasetWarning("esi_code", "RET_ESI_MISSING", "loc.registrations.esi_code", "The location has no ESI code; the statement's 'ESI Code No.' is blank.", engineering(""))
+	}
+	cols := make([]tableCol, 9)
+	for i := range cols {
+		cols[i] = tableCol{Col: i + 1, Numeric: i == 0 || i == 3 || i == 4 || i == 7 || i == 8}
+	}
+	return c.templateFile(ctx, tmplESIMC, "ESIC_MC_statement_"+c.req.Return.Period+"_"+slug(c.req.Location.Name)+".xlsx", "statement_xlsx", "",
+		"Member-wise statement in the owner's K-ESI-MC template (portal columns 2-7 plus computed contributions for reconciliation)", count,
+		[]cellVal{{Cell: "G8", Value: periodText(c.req.Return.Period)}, {Cell: "G9", Value: code}}, &tableReq{StartRow: 11, Columns: cols, Rows: tmplRows})
 }
