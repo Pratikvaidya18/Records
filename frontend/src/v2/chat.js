@@ -139,8 +139,25 @@ const HANDLERS = {
   repository: () => bundlesAnswer('repository'),
   runstart: p => runStart(p.ref?.mode || 'run'),
   inspections: () => runStart('inspection'),
+  karma_help: () => karmaHelp(), // phase 2 C
+  karma_status: () => karmaStatus(), // phase 2 C
   approvals: () => approvalsAnswer(), approve: p => approveAnswer(p), unanswered: () => unansweredAnswer(), // phase 2 B (chat-review.js)
 };
+
+// ---- managed service (phase 2 C): ask Karma, follow requests ----
+function karmaHelp() {
+  if (!can('service.request')) return denied('ask Karma for help', 'service.request');
+  return {text: 'Tell the Karma team what you need. Your request goes to their queue; follow it here or under Help → Managed service requests. Karma works in your workspace only if you grant access.',
+    card: {type: 'service', mode: 'new', href: '/records/help#managed-service'}};
+}
+async function karmaStatus() {
+  if (!can('workspace.read')) return denied('see service requests', 'workspace.read');
+  const r = await api('/service/requests');
+  const items = (r.items || []).slice(0, 8).map(x => ({id: x.id, reference: x.reference, title: clip(x.title, 90), status: x.status, assignee: x.assignee_name || '', updated_at: x.updated_at}));
+  const waiting = items.filter(x => x.status === 'waiting_client').length;
+  return {text: items.length ? `You have ${r.open} open request${r.open === 1 ? '' : 's'} with Karma${waiting ? `; ${waiting} waiting for your reply` : ''}.` : 'You have no service requests with Karma yet.',
+    card: {type: 'service', mode: 'status', href: '/records/help#managed-service', items}};
+}
 
 // ---- summary (opening message and Workspace overview) ----
 export async function summary() {
@@ -407,6 +424,7 @@ export function suggestions() {
   if (can('output.read')) out.push("What's missing?");
   out.push('What is the PF wage ceiling?');
   if (can('source.read')) out.push('Upload new data');
+  if (can('service.request')) out.push('Request help from Karma');
   return out;
 }
 

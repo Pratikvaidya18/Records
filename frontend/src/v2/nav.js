@@ -30,6 +30,7 @@ const ADMIN_CAPS = [...READ, ...WRITE, ...ADMIN, ...B_CAPS];
 // phase 2 A: portfolio, contract and onboarding capabilities the server now enforces
 const A_CAPS = ['client.manage', 'client.handoff', 'contract.read', 'contract.write', 'assignment.read', 'assignment.write', 'context.set', 'tenant.create', 'policy.write'];
 A_CAPS.forEach(c => KNOWN_CAPS.add(c)); ADMIN_CAPS.push(...A_CAPS);
+['service.read', 'service.manage', 'service.work', 'service.request', 'support.access'].forEach(c => KNOWN_CAPS.add(c)); // phase 2 C: managed service
 const WORKSPACE_BY_KIND = {company: 'company', consultant: 'consultant', contractor: 'contractor'};
 
 /**
@@ -62,6 +63,7 @@ export function allowed(screenId) {
 // anything else renders the Unavailable state with this reason.
 const PHASE2 = 'This role and screen are phase 2: the roles that use it are not assignable yet.';
 export const IMPLEMENTATION = {
+  KAR01: 'live', KAR02: 'live', RET02: 'live', // phase 2 C
   PUB01: 'live', PUB02: 'live', PUB03: 'live', PUB04: 'live', PUB05: 'live', PUB06: 'live',
   HOME01: 'live', HOME02: 'live', HOME03: 'live', HOME04: 'live', ORG02: 'partial', ORG03: 'live', ORG04: 'live',
   RUN01: 'live', RUN02: 'live', RUN03: 'live', RUN04: 'live', RUN05: 'live', RUN06: 'live', RUN07: 'live', RUN08: 'live', RUN09: 'live', RUN10: 'live', RUN11: 'live', RUN12: 'live', RUN13: 'live', RUN14: 'live', RUN15: 'live',
@@ -72,12 +74,10 @@ Object.assign(IMPLEMENTATION, B_IMPLEMENTATION); // phase 2 B (review-nav.js)
 Object.assign(IMPLEMENTATION, D_IMPLEMENTATION); // phase 2 D (gov-nav.js)
 export const UNAVAILABLE_REASON = {
   ORG01: 'Each account is one organisation in this build. Group structures and multiple legal entities are not modelled yet.',
-  RET02: 'Standalone return preparation from non-payroll inputs is not built yet. Track obligations under Obligations, reminders and filing evidence.',
   CON01: 'Each client is a separate organisation account today. There is no consultant portfolio, client switcher or assignment list yet, so no client is listed.',
   CON02: 'Client engagements and handoffs are not built yet: each client is a separate organisation account.',
   CTR01: 'Contractor employers and principal-employer sites are not modelled separately yet. Record contractor sites as Locations with the principal employer named.',
   CTR02: 'Worker assignments to client sites and audience views are not built yet.',
-  KAR01: PHASE2, KAR02: PHASE2,
   GOV01: PHASE2 + ' Formats are maintained in the format library by the platform team.',
   GOV02: PHASE2 + ' Publishing rules requires an independent platform reviewer, which is not available in this build.',
   GOV03: PHASE2, GOV04: PHASE2, GOV05: PHASE2,

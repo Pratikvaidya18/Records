@@ -84,6 +84,8 @@ export async function api(path, opts = {}) {
   const headers = {Accept: 'application/json', ...(opts.headers || {})};
   const init = {method, credentials: 'same-origin', headers};
   if (session.acting?.org_id) headers['X-Records-Acting-Org'] = session.acting.org_id; // phase 2 E: support access
+  // The Karma queue and ops routes act on the user's own org, never on the client's (phase 2 C).
+  if (/^\/(service|ops)\//.test(path)) delete headers['X-Records-Acting-Org'];
   if (method !== 'GET' && method !== 'HEAD' && session.csrf) headers['X-CSRF-Token'] = session.csrf;
   if (opts.form) init.body = opts.form;
   else if (opts.body !== undefined) { headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }

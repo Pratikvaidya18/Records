@@ -8,6 +8,7 @@ import RLink from '../components/RLink.vue';
 import ApiAlert from '../components/ApiAlert.vue';
 import ProvBadge from '../components/ProvBadge.vue';
 import ReturnFile from '../components/ReturnFile.vue';
+import {SVC, workbenchFormsOf} from '../managed.js'; // phase 2 C: workbench links
 import {api, asList} from '../api.js';
 import {route, setQuery} from '../router.js';
 import {store, refreshLocations} from '../store.js';
@@ -112,8 +113,9 @@ const monOf = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
     </div>
 
     <section v-if="mode === 'overview'" class="r-card r-soft-card r-section-b" aria-labelledby="r-direct-h">
-      <h2 id="r-direct-h" class="r-m0">Prepare a return directly <span class="r-badge r-warn">Unavailable</span></h2>
-      <p class="r-small r-m0">Not available in this build: returns cannot yet be prepared from non-payroll inputs. Registers come from a register run; obligations below are tracked from your locations.</p>
+      <h2 id="r-direct-h" class="r-m0">Prepare a return directly</h2>
+      <p class="r-small">Annual and half-yearly returns (CLRA, ISMW, Minimum Wages, Bonus, Maharashtra S&amp;E, Labour Code returns) are prepared field by field in the return workbench from the owner’s templates, prefilled from your data and editable. No register run is needed. Prepared from your data; Records does not file returns.</p>
+      <div class="r-row"><RLink to="/records/workspace/returns/new" class="r-btn r-primary">Open the return workbench</RLink><RLink to="/records/workspace/returns/evidence" class="r-btn">Evidence vault</RLink><RLink to="/records/workspace/returns/summary" class="r-btn">Returns summary</RLink></div>
     </section>
 
     <form class="r-card r-ret-filters" aria-label="Returns period" @submit.prevent="load">
@@ -167,6 +169,7 @@ const monOf = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
               <button v-for="m in RETURN_MARKS" :key="m.status" type="button" class="r-btn r-sm" :disabled="i.status === m.status" @click="startMark(i, m.status)">{{ m.label }}</button>
               <button v-if="['prepared', 'filed', 'acknowledged'].includes(i.status)" type="button" class="r-link-btn r-xs" @click="startMark(i, 'due')">Reopen as due</button>
             </div>
+            <p class="r-xs r-m0 r-ret-wb"><RLink :to="'/records/workspace/returns/' + i.id">Open workspace</RLink><template v-for="fid in workbenchFormsOf(i)" :key="fid"> · <RLink :to="SVC.newWorkbench(fid, i.location_id, i.period, i.id)">Open workbench ({{ fid }})</RLink></template></p>
             <ReturnFile :item="i" />
           </div>
         </li>
