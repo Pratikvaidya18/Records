@@ -74,21 +74,12 @@ subject: {entity_id?, location_id?, period?, bundle_id?}}` → 201 `{id, status:
 (workspace.read) lists the org's requests with their client-visible timeline. Each request is a case in the Karma
 queue (KAR01/KAR02).
 
-**To E — support access grants (C implements the model now; E builds ADM04 and the "Grant Karma access" screen on it).**
-Stored in `backend/platform/store_grants.go`:
-`SupportGrant {id, client_org_id, grantee_org_id (a kind=karma org), scope: read|prepare, expires_at, created_by,
-created_at, revoked_at?, revoked_by?, note, case_id?}`. API (client side, CSRF as usual):
-- `GET /api/v2/support/providers` (access.manage) → karma orgs a grant can name.
-- `POST /api/v2/support/grants` (access.manage) `{scope, hours (1–720) | expires_at, grantee_org_id?, note?, case_id?}` → 201.
-- `GET /api/v2/support/grants` (organization.read) → this org's grants, newest first, with `active`.
-- `POST /api/v2/support/grants/{id}/revoke` (access.manage) → 200; revoking ends any Karma session under it at once.
-- `GET /api/v2/support/activity` (organization.read) → every request a Karma user made in this org under a grant:
-  `{at, grant_id, scope, actor_name, actor_email, karma_org_name, method, route, status, summary}` where `summary` reads
-  "Karma operator X on behalf of client Y: …".
-Go helper for other workstreams: `s.activeGrant(granteeOrgID, clientOrgID) (SupportGrant, bool)`.
-Karma side: `POST /api/v2/service/grants/{id}/enter` switches the karma user's session into the client org with the
-grant's capabilities (read: the read set; prepare: read + validation.run, output.create, return.write; never
-access/billing/location management or source.write); `POST /api/v2/service/support/exit` leaves. `GET /me` then carries
-`support: {grant_id, scope, client_org_id, client_org_name, karma_org_name, expires_at}`. A grant that expires or is
-revoked drops the session back to the karma org on its next request. E's audit middleware may record these calls as
-well; C's activity log is the client-visible attribution and stays.
+**Support access grants — E owns them; C consumes.** E's model (`admin_grants.go`, `store_admin.go`: `SupportGrant
+{id, org_id (client), grantee_org_id, scope: read|prepare, reason, expires_at, revoked_at, ...}`, the
+`X-Records-Acting-Org` request header, `s.activeGrant(user, clientOrgID)`, capability `support.access`, audit entries
+with `on_behalf_of` and `grant_id`) is the only grant model; C does not add a second one (`store_grants.go` is not
+created). C gives `karma_operator` the `support.access` capability, links a case to the client's active grant, and
+in KAR02 "Open client workspace" sets the acting org in the browser (`api.js` sends `X-Records-Acting-Org` while
+`session.acting` is set; C adds this unless E already has). The client-visible attribution "Karma operator X on
+behalf of client Y" is read from E's audit entries for the grant and shown in the client's "Managed service
+requests" view and in the case timeline.
