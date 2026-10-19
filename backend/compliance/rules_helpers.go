@@ -8,6 +8,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"time"
 	"unicode"
 
@@ -118,6 +120,27 @@ func ruleParseInOut(s string) ([]ruleSeg, bool) {
 	if s == "" {
 		return nil, true
 	}
+	if segs, ok := ruleInOutCache.Load(s); ok {
+		return segs.([]ruleSeg), true
+	}
+	segs, ok := ruleParseInOutSlow(s)
+	if ok && ruleInOutCount.Add(1) <= ruleInOutCacheMax {
+		ruleInOutCache.Store(s, segs)
+	}
+	return segs, ok
+}
+
+// Several rules parse the same in–out strings for every day of every
+// employee; shifts repeat, so the parsed segments are shared (read-only)
+// and the cache is bounded.
+var (
+	ruleInOutCache sync.Map
+	ruleInOutCount atomic.Int64
+)
+
+const ruleInOutCacheMax = 50000
+
+func ruleParseInOutSlow(s string) ([]ruleSeg, bool) {
 	var segs []ruleSeg
 	prevOut, base := -1, 0
 	for _, part := range strings.Split(s, ";") {

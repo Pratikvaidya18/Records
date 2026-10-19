@@ -5,6 +5,7 @@ import (
 	"math/big"
 	"regexp"
 	"strings"
+	"sync"
 )
 
 // Exact decimal arithmetic on math/big.Rat. No float64 is used for money.
@@ -19,6 +20,9 @@ func parseDec(s string) (*big.Rat, bool, error) {
 	if s == "" {
 		return nil, false, nil
 	}
+	if r, ok := decCache.get(s); ok {
+		return r, true, nil
+	}
 	if len(s) > 40 || !decPattern.MatchString(s) {
 		return nil, true, fmt.Errorf("not a plain decimal number: %q", s)
 	}
@@ -26,7 +30,38 @@ func parseDec(s string) (*big.Rat, bool, error) {
 	if !ok {
 		return nil, true, fmt.Errorf("not a plain decimal number: %q", s)
 	}
+	decCache.put(s, r)
 	return r, true, nil
+}
+
+// decCache memoises parsed decimals. Wage amounts and rule constants repeat
+// across employees and rules, and every rule reads them through parseDec, so
+// parsing dominated validation of a large month. Values are shared and must
+// never be mutated in place (all arithmetic here allocates its result). The
+// cache is bounded so user data cannot grow it without limit.
+var decCache = decParseCache{m: map[string]*big.Rat{}}
+
+const decCacheMax = 200000
+
+type decParseCache struct {
+	mu sync.RWMutex
+	m  map[string]*big.Rat
+}
+
+func (c *decParseCache) get(s string) (*big.Rat, bool) {
+	c.mu.RLock()
+	r, ok := c.m[s]
+	c.mu.RUnlock()
+	return r, ok
+}
+
+func (c *decParseCache) put(s string, r *big.Rat) {
+	c.mu.Lock()
+	if len(c.m) >= decCacheMax {
+		c.m = map[string]*big.Rat{}
+	}
+	c.m[s] = r
+	c.mu.Unlock()
 }
 
 // mustDec parses a constant; it panics on a programming error.
