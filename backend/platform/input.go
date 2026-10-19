@@ -677,6 +677,11 @@ func normCell(c colSpec, x xcell) (string, string) {
 		}
 		return v, ""
 	case kEnum:
+		if c.Name == "state" {
+			if st, ok := canonicalState(v); ok {
+				return st, ""
+			}
+		}
 		for _, e := range c.Enum {
 			if strings.EqualFold(e, v) {
 				return e, ""
