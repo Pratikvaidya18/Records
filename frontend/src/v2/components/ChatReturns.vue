@@ -3,6 +3,7 @@
 // records (POST /returns/:id/status, the same rules as the Returns page:
 // an acknowledgement needs the authority's reference).
 import {ref, reactive, nextTick} from 'vue';
+import ReturnFile from './ReturnFile.vue';
 import RLink from './RLink.vue';
 import {can, P} from '../nav.js';
 import {markReturn} from '../chat.js';
@@ -64,6 +65,7 @@ async function save(item) {
             <p v-if="error && !refMissing" class="r-field-error r-m0" role="alert">{{ error }}</p>
             <div class="r-cc-actions"><button type="submit" class="r-btn r-sm r-primary" :disabled="saving">{{ saving ? 'Saving…' : 'Save' }}</button><button type="button" class="r-btn r-sm r-ghost" @click="editing = null">Cancel</button></div>
           </form>
+          <ReturnFile :item="i" />
         </div>
       </li>
     </ul>

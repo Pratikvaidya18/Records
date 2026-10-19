@@ -7,6 +7,7 @@ import {ref, reactive, computed, onMounted, nextTick} from 'vue';
 import RLink from '../components/RLink.vue';
 import ApiAlert from '../components/ApiAlert.vue';
 import ProvBadge from '../components/ProvBadge.vue';
+import ReturnFile from '../components/ReturnFile.vue';
 import {api, asList} from '../api.js';
 import {route, setQuery} from '../router.js';
 import {store, refreshLocations} from '../store.js';
@@ -159,6 +160,7 @@ const monOf = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
               <button v-for="m in RETURN_MARKS" :key="m.status" type="button" class="r-btn r-sm" :disabled="i.status === m.status" @click="startMark(i, m.status)">{{ m.label }}</button>
               <button v-if="['prepared', 'filed', 'acknowledged'].includes(i.status)" type="button" class="r-link-btn r-xs" @click="startMark(i, 'due')">Reopen as due</button>
             </div>
+            <ReturnFile :item="i" />
           </div>
         </li>
       </ul>
