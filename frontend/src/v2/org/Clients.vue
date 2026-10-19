@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // CON01 Consultant client portfolio: one card per client the caller may
 // see (a preparer sees only the clients their engagement names), with the

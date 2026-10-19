@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package compliance
 
 import (
@@ -117,23 +119,27 @@ type RuleLeaveState struct {
 
 // RuleNFHState is one owner NFH row.
 type RuleNFHState struct {
-	State           string               `json:"state"`
-	StateLabel      string               `json:"state_label"`
-	Act             string               `json:"act"`
-	FixedDates      []string             `json:"fixed_dates"` // MM-DD
-	Additional      int                  `json:"additional_festival_holidays"`
-	Total           *int                 `json:"total_holidays"`
-	IfWorking       string               `json:"if_working_on_holiday"`
-	Provenance      workforce.Provenance `json:"provenance"`
-	MandatoryText   string               `json:"mandatory_holidays_text"`
+	State         string               `json:"state"`
+	StateLabel    string               `json:"state_label"`
+	Act           string               `json:"act"`
+	FixedDates    []string             `json:"fixed_dates"` // MM-DD
+	Additional    int                  `json:"additional_festival_holidays"`
+	Total         *int                 `json:"total_holidays"`
+	IfWorking     string               `json:"if_working_on_holiday"`
+	Provenance    workforce.Provenance `json:"provenance"`
+	MandatoryText string               `json:"mandatory_holidays_text"`
 }
 
 var (
-	ruleMW      = mustRuleMW()
-	ruleMWByST  = map[string][]*RuleMWEntry{}
-	ruleLWF     ruleLWFDoc
-	ruleLeave   struct{ States []RuleLeaveState `json:"states"` }
-	ruleNFH     struct{ States []RuleNFHState `json:"states"` }
+	ruleMW     = mustRuleMW()
+	ruleMWByST = map[string][]*RuleMWEntry{}
+	ruleLWF    ruleLWFDoc
+	ruleLeave  struct {
+		States []RuleLeaveState `json:"states"`
+	}
+	ruleNFH struct {
+		States []RuleNFHState `json:"states"`
+	}
 )
 
 func mustRuleMW() ruleMWDoc {

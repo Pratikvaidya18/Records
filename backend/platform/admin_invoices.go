@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package platform
 
 // Credits checkout, invoices, GST and receipts (phase 2, workstream E; owner
@@ -23,7 +25,7 @@ import (
 	"interim-registers/render"
 )
 
-const testModeDocLabel = "TEST MODE — no real payment was taken; this is not a tax invoice"
+const invoiceTestModeLabel = "TEST MODE — no real payment was taken; this is not a tax invoice"
 
 // ---------- invoice configuration (ADM-INV-01, versioned) ----------
 
@@ -92,7 +94,7 @@ func validateInvoiceConfig(raw json.RawMessage) (json.RawMessage, map[string]str
 	return b, nil
 }
 
-var invoiceKind = configKind{kind: "invoice", validate: validateInvoiceConfig,
+var invoiceKind = adminConfigKind{kind: "invoice", validate: validateInvoiceConfig,
 	builtin: func() json.RawMessage { b, _ := json.Marshal(builtinInvoiceConfig()); return b }}
 
 func (s *Server) invoiceConfig() invoiceConfig {
@@ -180,7 +182,7 @@ func (s *Server) quote(a *authCtx, req *checkoutCreditReq) (CreditInvoice, *apiE
 	cfg := s.invoiceConfig()
 	bs := s.billingSettings(a.Org.ID)
 	f := map[string]string{}
-	inv := CreditInvoice{OrgID: a.Org.ID, Kind: "credits", TestMode: true, Label: testModeDocLabel, Seller: cfg, Status: "unpaid"}
+	inv := CreditInvoice{OrgID: a.Org.ID, Kind: "credits", TestMode: true, Label: invoiceTestModeLabel, Seller: cfg, Status: "unpaid"}
 	var unit int64
 	switch req.Kind {
 	case "sku":
@@ -296,7 +298,7 @@ func (s *Server) handleCreditQuote(w http.ResponseWriter, r *http.Request, _ par
 	if e != nil {
 		return e
 	}
-	inv.Number, inv.Label = "PROFORMA", "PROFORMA — "+testModeDocLabel
+	inv.Number, inv.Label = "PROFORMA", "PROFORMA — "+invoiceTestModeLabel
 	writeJSON(w, http.StatusOK, map[string]any{"quote": inv, "payments": s.paymentsMode()})
 	return nil
 }
@@ -438,7 +440,7 @@ func (s *Server) handleInvoices(w http.ResponseWriter, r *http.Request, _ params
 	for _, x := range inv {
 		pays = append(pays, map[string]any{"invoice_id": x.ID, "invoice_number": x.Number, "payment": x.Payment})
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"invoices": inv, "payments": pays, "test_mode": true, "label": testModeDocLabel})
+	writeJSON(w, http.StatusOK, map[string]any{"invoices": inv, "payments": pays, "test_mode": true, "label": invoiceTestModeLabel})
 	return nil
 }
 
@@ -515,7 +517,7 @@ table{border-collapse:collapse;width:100%;font-size:9pt;margin-top:8pt}td,th{bor
 		title = "Payment receipt"
 	}
 	fmt.Fprintf(&b, `<h1>%s</h1><p class="m">%s %s · %s</p><span class="tm">%s</span>`, e(title), e(map[bool]string{true: "Receipt", false: "Invoice"}[receipt]),
-		e(map[bool]string{true: inv.Payment.ReceiptNo, false: inv.Number}[receipt]), e(inv.Date.Format("02 Jan 2006")), e(testModeDocLabel))
+		e(map[bool]string{true: inv.Payment.ReceiptNo, false: inv.Number}[receipt]), e(inv.Date.Format("02 Jan 2006")), e(invoiceTestModeLabel))
 	fmt.Fprintf(&b, `<div class="cols"><div><p><b>From</b></p><p>%s</p><p>%s</p><p>GSTIN %s</p></div><div><p><b>Billed to</b></p><p>%s</p><p>%s</p><p>%s</p></div></div>`,
 		e(inv.Seller.SellerName), e(inv.Seller.SellerAddress), e(inv.Seller.SellerGSTIN), e(inv.BuyerName), e(inv.BuyerAddress),
 		e(map[bool]string{true: "GSTIN " + inv.BuyerGSTIN, false: "GSTIN not provided"}[inv.BuyerGSTIN != ""]))
@@ -538,7 +540,7 @@ table{border-collapse:collapse;width:100%;font-size:9pt;margin-top:8pt}td,th{bor
 		}
 		fmt.Fprintf(&b, `<tr class="tot"><td colspan="4" class="r">Total</td><td class="r">%s</td></tr></table><p style="margin-top:8pt">Status: %s (TEST MODE)</p>`, e(inv.Total), e(inv.Status))
 	}
-	fmt.Fprintf(&b, `<div class="ft">%s · %s · Records · ComplyMgmt.ai</div></div></body></html>`, e(inv.Seller.Footer), e(testModeDocLabel))
+	fmt.Fprintf(&b, `<div class="ft">%s · %s · Records · ComplyMgmt.ai</div></div></body></html>`, e(inv.Seller.Footer), e(invoiceTestModeLabel))
 	return b.Bytes(), nil
 }
 

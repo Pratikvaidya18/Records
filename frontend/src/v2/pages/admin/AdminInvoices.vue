@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // ADM-INV-01 Invoice configuration (workstream E): seller details, GST rate
 // and numbering for TEST-MODE invoices; versioned (/admin/invoices…).

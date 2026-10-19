@@ -11,6 +11,9 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"regexp"
 	"sort"
 	"strconv"
@@ -184,7 +187,7 @@ func (s *Server) govNewLayout(a *authCtx, entry workforce.FormatEntry, origin Go
 		}
 	}
 	l.Draft = GovLayoutDraft{DocType: "statutory", Entry: entry, Page: GovLayoutPage{Size: "auto", Orientation: entry.Orientation, RepeatHeaders: true, WatermarkZone: "centre"},
-		Tests: []GovLayoutTest{{ID: "t1", Name: "Bengaluru demo month", Kind: "positive", Dataset: "demo", Location: "Bengaluru HQ office", Period: "2026-09"}}}
+		Tests: []GovLayoutTest{{ID: "t1", Name: "Bengaluru demo month", Kind: "positive", Dataset: "demo", Location: "Bengaluru HQ office", Period: "2026-09", Expect: []GovLayoutTestValue{}}}}
 	if base == nil {
 		l.Draft.DocType = "client"
 	}
@@ -1313,6 +1316,7 @@ func (s *Server) handleGovPreviewLayout(w http.ResponseWriter, r *http.Request, 
 		Dataset  string `json:"dataset"`
 		Location string `json:"location"`
 		Period   string `json:"period"`
+		Format   string `json:"format"` // pdf (default) | png (first page image)
 	}
 	if e := decodeJSON(r, &req); e != nil {
 		return e
@@ -1366,6 +1370,19 @@ func (s *Server) handleGovPreviewLayout(w http.ResponseWriter, r *http.Request, 
 	}
 	if len(res.PDF) == 0 {
 		return errf(http.StatusBadGateway, "render_failed", "renderer returned no PDF")
+	}
+	if req.Format == "png" {
+		png, err := govFirstPagePNG(ctx, res.PDF)
+		if err != nil {
+			return errf(http.StatusNotImplemented, "png_unavailable", "a page image could not be made on this server (%v); open the PDF instead", err)
+		}
+		w.Header().Set("Content-Type", "image/png")
+		w.Header().Set("X-Preview-Pages", strconv.Itoa(res.Pages))
+		w.Header().Set("X-Missing-Count", strconv.Itoa(len(res.Missing)))
+		w.Header().Set("X-Content-SHA256", res.PDFSHA256)
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(png)
+		return nil
 	}
 	w.Header().Set("Content-Type", "application/pdf")
 	w.Header().Set("Content-Disposition", `inline; filename="`+sanitizeName(l.FormatID)+`-draft-preview.pdf"`)
@@ -1512,4 +1529,33 @@ func (s *Server) handleGovLayoutDiff(w http.ResponseWriter, r *http.Request, p p
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"from": fl, "to": tl, "changes": govDiffDrafts(from, to)})
 	return nil
+}
+
+// govFirstPagePNG rasterises page 1 of a preview PDF with poppler's
+// pdftoppm (RECORDS_PDFTOPPM_PATH or PATH), for an inline page image that
+// does not depend on the browser's PDF viewer.
+func govFirstPagePNG(ctx context.Context, pdf []byte) ([]byte, error) {
+	bin := os.Getenv("RECORDS_PDFTOPPM_PATH")
+	if bin == "" {
+		p, err := exec.LookPath("pdftoppm")
+		if err != nil {
+			return nil, errors.New("pdftoppm not installed")
+		}
+		bin = p
+	}
+	dir, err := os.MkdirTemp("", "gov-preview-")
+	if err != nil {
+		return nil, err
+	}
+	defer os.RemoveAll(dir)
+	in := filepath.Join(dir, "in.pdf")
+	if err := os.WriteFile(in, pdf, 0o600); err != nil {
+		return nil, err
+	}
+	cctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	defer cancel()
+	if out, err := exec.CommandContext(cctx, bin, "-png", "-r", "96", "-f", "1", "-l", "1", "-singlefile", in, filepath.Join(dir, "page")).CombinedOutput(); err != nil {
+		return nil, fmt.Errorf("pdftoppm: %v %s", err, truncate(string(out), 200))
+	}
+	return os.ReadFile(filepath.Join(dir, "page.png"))
 }

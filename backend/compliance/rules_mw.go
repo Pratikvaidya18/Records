@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package compliance
 
 import (
@@ -95,7 +97,7 @@ func (c *vctx) mwFloor(p *prepared) (mwFloorResult, bool) {
 	if ruleHasType(p.loc, "shop", "commercial") {
 		sched = ruleSchedShops
 	}
-	if fl, ok := ruleMWLookup(state, p.loc.MWZone, skill, desig, sched, p.first); ok {
+	if fl, ok := c.mwLookup(state, p.loc.MWZone, skill, desig, sched, p.first); ok {
 		note := "owner table " + strings.Join(fl.entries, ",")
 		if fl.note != "" {
 			note += "; " + fl.note
@@ -129,4 +131,24 @@ func (c *vctx) mwFloor(p *prepared) (mwFloorResult, bool) {
 		r.prefix = "[SAMPLE TABLE – not a notified rate] "
 	}
 	return r, true
+}
+
+type ruleMWMemo struct {
+	fl ruleMWFloor
+	ok bool
+}
+
+// mwLookup memoises ruleMWLookup within one run: many employees share a
+// state, zone, category and period, and the owner tables hold thousands of rows.
+func (c *vctx) mwLookup(state, zone, skill, desig, sched, date string) (ruleMWFloor, bool) {
+	k := strings.Join([]string{state, zone, skill, strings.ToLower(desig), sched, date}, "|")
+	if c.mwMemo == nil {
+		c.mwMemo = map[string]ruleMWMemo{}
+	}
+	if m, ok := c.mwMemo[k]; ok {
+		return m.fl, m.ok
+	}
+	fl, ok := ruleMWLookup(state, zone, skill, desig, sched, date)
+	c.mwMemo[k] = ruleMWMemo{fl, ok}
+	return fl, ok
 }

@@ -1,9 +1,10 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
 // Workstream E screens: CMS copy (safe rich text, fallback, editor), support
 // access (acting header and banner), operations (blockers, confirmed retry),
 // pricing policy, credits wallet and the bundle blocker row. Mocked API.
 import {test, expect, afterEach, vi} from 'vitest';
 import {mountAt, settle, btn} from '../src/v2/testing/harness.js';
-import {richText, copy, COPY_DEFAULTS, escapeHtml} from '../src/v2/content.js';
+import {richTokens, copy, COPY_DEFAULTS, escapeHtml} from '../src/v2/content.js';
 import {session, setActing} from '../src/v2/api.js';
 
 afterEach(() => { setActing(null); session.actingEnded = false; vi.unstubAllGlobals(); document.body.innerHTML = ''; window.history.replaceState(null, '', '/'); });
@@ -17,15 +18,14 @@ const me = (role, caps, org = {id: 'org-p', name: 'Records platform (synthetic)'
 
 // ---------- safe rich text ----------
 
-test('rich text: everything escaped first; only bold, italic and http(s) links survive', () => {
-  expect(richText('<script>alert(1)</script>')).toBe('&lt;script&gt;alert(1)&lt;/script&gt;');
-  expect(richText('<img src=x onerror=alert(1)>')).not.toContain('<img');
-  expect(richText('[click](javascript:alert(1))')).toBe('[click](javascript:alert(1))');
-  expect(richText('[x](data:text/html,hi)')).not.toContain('<a');
-  expect(richText('[x](https://e.example/"onmouseover="alert(1))')).not.toContain('onmouseover="');
-  expect(richText('**Bold** and *it* and [docs](https://records.example/help)')).toBe(
-    '<strong>Bold</strong> and <em>it</em> and <a href="https://records.example/help" target="_blank" rel="noopener noreferrer nofollow">docs</a>');
-  expect(richText('a\nb')).toBe('a<br>b');
+test('rich text: parsed into safe tokens; markup stays text; only http(s) links become links', () => {
+  expect(richTokens('<script>alert(1)</script>')).toEqual([{t: 'text', text: '<script>alert(1)</script>'}]);
+  expect(richTokens('[click](javascript:alert(1))')).toEqual([{t: 'text', text: '[click](javascript:alert(1))'}]);
+  expect(richTokens('[x](data:text/html,hi)').some(t => t.t === 'a')).toBe(false);
+  expect(richTokens('[x](https://e.example/"onmouseover="a)').some(t => t.t === 'a')).toBe(false);
+  expect(richTokens('**Bold** and *it* and [docs](https://records.example/help)\nnext')).toEqual([
+    {t: 'b', text: 'Bold'}, {t: 'text', text: ' and '}, {t: 'i', text: 'it'}, {t: 'text', text: ' and '},
+    {t: 'a', text: 'docs', href: 'https://records.example/help'}, {t: 'br'}, {t: 'text', text: 'next'}]);
   expect(escapeHtml(`"'&`)).toBe('&quot;&#39;&amp;');
 });
 

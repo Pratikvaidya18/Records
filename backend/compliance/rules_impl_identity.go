@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package compliance
 
 import (
@@ -79,13 +81,13 @@ func ruleContains(xs []string, s string) bool {
 }
 
 var (
-	rulePANRe    = regexp.MustCompile(`^[A-Z]{5}[0-9]{4}[A-Z]$`)
-	ruleUANRe    = regexp.MustCompile(`^[0-9]{12}$`)
-	ruleESIRe    = regexp.MustCompile(`^[0-9]{10}$`)
-	ruleIFSCRe   = regexp.MustCompile(`^[A-Z]{4}0[A-Z0-9]{6}$`)
-	ruleMobileRe = regexp.MustCompile(`^[6-9][0-9]{9}$`)
-	ruleDigitRe  = regexp.MustCompile(`[0-9]`)
-	ruleLetterRe = regexp.MustCompile(`\pL`)
+	rulePANRe       = regexp.MustCompile(`^[A-Z]{5}[0-9]{4}[A-Z]$`)
+	ruleUANRe       = regexp.MustCompile(`^[0-9]{12}$`)
+	ruleESIRe       = regexp.MustCompile(`^[0-9]{10}$`)
+	ruleIFSCRe      = regexp.MustCompile(`^[A-Z]{4}0[A-Z0-9]{6}$`)
+	ruleMobileRe    = regexp.MustCompile(`^[6-9][0-9]{9}$`)
+	ruleDigitRe     = regexp.MustCompile(`[0-9]`)
+	ruleLetterRe    = regexp.MustCompile(`\pL`)
 	ruleAadhaarFull = regexp.MustCompile(`^[0-9]{4}\s?[0-9]{4}\s?[0-9]{4}$`)
 )
 

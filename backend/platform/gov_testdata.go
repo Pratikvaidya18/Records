@@ -50,7 +50,11 @@ func govDemoSet() govDemoData {
 }
 
 // govTestDatasets are the named slices a test case may use.
-var govTestDatasets = []struct{ ID, Label, Description string }{
+var govTestDatasets = []struct {
+	ID          string `json:"id"`
+	Label       string `json:"label"`
+	Description string `json:"description"`
+}{
 	{"demo", "Synthetic demo company", "Every demo employee at the chosen location and wage month (positive case)."},
 	{"demo_one", "One employee", "Only the first demo employee at the location (boundary: a single row)."},
 	{"empty", "No employees", "The location with no employees for the month (boundary: an empty register)."},

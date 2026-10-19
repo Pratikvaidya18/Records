@@ -5,7 +5,8 @@
 import {computed, ref} from 'vue';
 import RLink from '../components/RLink.vue';
 import ManagedRequests from '../components/ManagedRequests.vue'; // phase 2 C
-import {copy, richText, loadCopy} from '../content.js'; // phase 2 E: CMS copy
+import {copy, loadCopy} from '../content.js'; // phase 2 E: CMS copy
+import RichText from '../components/admin/RichText.vue';
 import {session} from '../api.js';
 import {route} from '../router.js';
 import {SCREENS, MENUS, IMPLEMENTATION, UNAVAILABLE_REASON, statusOf, screenHref, access, P} from '../nav.js';
@@ -24,9 +25,9 @@ const diag = computed(() => `records-v2 · ${route.path} · ${new Date().toISOSt
 <template>
   <div class="r-help">
     <div class="r-page-head">
-      <div><p class="r-eyebrow">Help</p><h1>Help and product status</h1><p v-html="richText(copy('help.intro'))"></p></div>
+      <div><p class="r-eyebrow">Help</p><h1>Help and product status</h1><RichText :text="copy('help.intro')" /></div>
     </div>
-    <p v-if="copy('help.notice')" class="r-alert r-warn" role="note" data-test="help-notice" v-html="richText(copy('help.notice'))"></p>
+    <RichText v-if="copy('help.notice')" class="r-alert r-warn" role="note" data-test="help-notice" :text="copy('help.notice')" />
 
     <ManagedRequests v-if="session.user && !session.acting && !['karma', 'platform'].includes(session.org?.kind)" />
 

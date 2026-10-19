@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package platform
 
 // Phase 2, workstream A demo seed (synthetic-only mode): a consultant tenant
@@ -37,9 +39,12 @@ var ContractorDemoPersonas = []DemoPersona{
 // seedOrgDemo seeds both tenants (called from SeedDemo).
 func (s *Server) seedOrgDemo() error {
 	if err := s.seedConsultantDemo(); err != nil {
-		return err
+		return fmt.Errorf("seed consultant demo tenant: %w", err)
 	}
-	return s.seedContractorDemo()
+	if err := s.seedContractorDemo(); err != nil {
+		return fmt.Errorf("seed contractor demo tenant: %w", err)
+	}
+	return nil
 }
 
 // seedTenant creates the org, its administrator, the default entity and
@@ -75,9 +80,9 @@ func (s *Server) seedTenant(name, kind string, people []DemoPersona) (*workforce
 	return &org, users, nil
 }
 
-// remappedDemoDataset builds the demo payroll with the demo locations named
+// orgSeedRemappedDataset builds the demo payroll with the demo locations named
 // in m moved to the given location ids; other demo locations are dropped.
-func remappedDemoDataset(orgID, name string, m map[string]string, now time.Time) workforce.Dataset {
+func orgSeedRemappedDataset(orgID, name string, m map[string]string, now time.Time) workforce.Dataset {
 	locIDs := map[string]string{}
 	var keep []workforce.Location
 	for _, l := range demoLocations {
@@ -122,7 +127,7 @@ func (s *Server) seedConsultantDemo() error {
 		label string
 	}
 	clients := []client{
-		{ent: Entity{Kind: "client", Name: "Synthetic Textiles Pvt Ltd", Code: "STX01", CommonName: "Synthetic Textiles", LegalForm: "private_limited", PANMasked: maskPAN("AAACS1234T"),
+		{ent: Entity{Kind: "client", Name: "Synthetic Textiles Pvt Ltd", Code: "STX01", CommonName: "Synthetic Textiles", LegalForm: "private_limited", PANMasked: entityMaskPAN("AAACS1234T"),
 			CIN: "U17110TN2015PTC000001", GroupName: "Synthetic Textiles group", Address: "Synthetic address: 4 Demo Mill Road, Tiruppur", State: "Tamil Nadu",
 			Industry: "Knitted garments", Registrations: map[string]string{"pf_code": "SYN-TN-PF-1001", "esi_code": "SYN-TN-ESI-1001", "factory_licence": "SYN-TN-FAC-1001"}},
 			locs: []workforce.Location{
@@ -139,7 +144,7 @@ func (s *Server) seedConsultantDemo() error {
 				Services: []string{"registers", "returns", "notices"}, StartDate: "2026-04-01", EndDate: "2027-03-31",
 				Contacts:   []ClientContact{{Name: "Meena Iyer (synthetic)", Role: "HR manager", Email: "hr@textiles.synthetic.example"}},
 				PreparerID: prep.ID, ReviewerID: admin.ID}},
-		{ent: Entity{Kind: "client", Name: "Synthetic Retail Ltd", Code: "SRL01", CommonName: "Synthetic Retail", LegalForm: "public_limited", PANMasked: maskPAN("AAACR5678R"),
+		{ent: Entity{Kind: "client", Name: "Synthetic Retail Ltd", Code: "SRL01", CommonName: "Synthetic Retail", LegalForm: "public_limited", PANMasked: entityMaskPAN("AAACR5678R"),
 			CIN: "L52100MH2010PLC000002", Address: "Synthetic address: 9 Demo Market Lane, Mumbai", State: "Maharashtra", Industry: "Retail stores",
 			Registrations: map[string]string{"pf_code": "SYN-MH-PF-2001", "esi_code": "SYN-MH-ESI-2001"}},
 			locs: []workforce.Location{
@@ -190,7 +195,7 @@ func (s *Server) seedConsultantDemo() error {
 			for demo, mine := range c.from {
 				m[demo] = ids[mine]
 			}
-			if err := s.repo.PutDataset(remappedDemoDataset(org.ID, c.label, m, now.Add(demoOffset(i)))); err != nil {
+			if err := s.repo.PutDataset(orgSeedRemappedDataset(org.ID, c.label, m, now.Add(demoOffset(i)))); err != nil {
 				return err
 			}
 		}
@@ -266,7 +271,7 @@ func (s *Server) seedContractorDemo() error {
 		}
 		ids[sites[i].Name] = sites[i].ID
 	}
-	ds := remappedDemoDataset(org.ID, contractorDemoOrgName+" — synthetic payroll (demo pattern)",
+	ds := orgSeedRemappedDataset(org.ID, contractorDemoOrgName+" — synthetic payroll (demo pattern)",
 		map[string]string{"Pune plant": ids["Chakan client site"], "Chennai contractor site": ids["Guindy client site"]}, now)
 	if err := s.repo.PutDataset(ds); err != nil {
 		return err
@@ -281,7 +286,7 @@ func (s *Server) seedContractorDemo() error {
 	}
 	for i, c := range contracts {
 		c.ID, c.OrgID, c.EmployerEntityID, c.Version, c.CreatedAt, c.UpdatedAt = newID("ctr_"), org.ID, next.ID, 1, now.Add(demoOffset(i)), now
-		site := syncSite(sites[i], c, next)
+		site := contractSyncSite(sites[i], c, next)
 		if err := s.repo.PutContract(c, &site, 0); err != nil {
 			return err
 		}
@@ -330,7 +335,7 @@ func (s *Server) seedDoc(e Entity, kind string, v any, actor User) error {
 	now := s.now()
 	return s.repo.PutEntityDoc(EntityDoc{OrgID: e.OrgID, EntityID: e.ID, Kind: kind, Data: data, Version: 1, UpdatedAt: now, UpdatedBy: actor.Name},
 		EntityChange{ID: newID("ech_"), OrgID: e.OrgID, EntityID: e.ID, Version: e.Version, Action: kind + "_updated",
-			Changes: diffDocs(kind, nil, data), Note: "Synthetic demo seed", ActorID: actor.ID, ActorName: actor.Name, At: now}, 0)
+			Changes: onboardingDiffDocs(kind, nil, data), Note: "Synthetic demo seed", ActorID: actor.ID, ActorName: actor.Name, At: now}, 0)
 }
 
 func orgSeedIntP(v int) *int           { return &v }

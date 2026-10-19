@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // Route tabs for an administration area (billing, pricing). Each tab is a
 // link to its own screen; the current one is marked.

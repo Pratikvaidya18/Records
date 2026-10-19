@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package platform
 
 // Pricing and entitlement configuration (phase 2, workstream E; ADM02).
@@ -40,7 +42,7 @@ type pricingConfig struct {
 
 var pricingPlanIDs = []string{"starter", "basic", "premium", "platinum"}
 
-const maxPricePaise = 1000000 // ₹10,000.00 per employee per month
+const pricingMaxPricePaise = 1000000 // ₹10,000.00 per employee per month
 
 func builtinPricing() pricingConfig {
 	c := pricingConfig{TrialDownloads: trialBundleCap}
@@ -100,7 +102,7 @@ func validatePricing(raw json.RawMessage) (json.RawMessage, map[string]string) {
 		switch {
 		case err != nil || paise < 0:
 			f[k+".price_inr_month"] = "A price in rupees with up to 2 decimals, e.g. 20.00."
-		case paise > maxPricePaise:
+		case paise > pricingMaxPricePaise:
 			f[k+".price_inr_month"] = "At most ₹10,000.00 per employee per month."
 		case p.Tier == workforce.TierFree && paise != 0:
 			f[k+".price_inr_month"] = "The free tier costs 0.00: mandatory checks are never charged."
@@ -138,7 +140,7 @@ func validatePricing(raw json.RawMessage) (json.RawMessage, map[string]string) {
 	return out, nil
 }
 
-var pricingKind = configKind{kind: "pricing", validate: validatePricing,
+var pricingKind = adminConfigKind{kind: "pricing", validate: validatePricing,
 	builtin: func() json.RawMessage { b, _ := json.Marshal(builtinPricing()); return b }}
 
 // activePricing is the published pricing configuration, or the built-in one

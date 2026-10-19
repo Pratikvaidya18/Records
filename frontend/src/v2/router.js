@@ -19,8 +19,8 @@ const EXTRA = [
   ['/records/workspace/classic-mapping', 'classic', true],
   ['/records/workspace/runs/:runId', 'RUN01', true],
   ['/records/workspace/locations/:locationId/notice-data', 'notice-data', true],
-  ...ORG_ROUTES, // phase 2 A: owner sitemap onboarding screens (org/routes.js)
   ['/records/shared/:token', 'shared', false], // phase 2 B: public delivery link
+  ...ORG_ROUTES, // phase 2 A: owner sitemap onboarding screens (org/routes.js)
 ];
 const segs = p => p.split('/').filter(Boolean);
 const paramCount = p => segs(p).filter(s => s.startsWith(':')).length;

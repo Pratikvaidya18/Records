@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // ORG02 Company profile and history: legal identity, registrations,
 // locations, the append-only change history (with the effective date and
@@ -35,7 +36,15 @@ async function load() {
 onMounted(load);
 const e = computed(() => d.value?.entity || {});
 const regs = computed(() => Object.entries(e.value.registrations || {}));
-const history = computed(() => showAll.value ? (d.value?.history || []) : (d.value?.history || []).slice(0, 8));
+const fullHistory = ref(null);
+const history = computed(() => showAll.value ? (fullHistory.value || d.value?.history || []) : (d.value?.history || []).slice(0, 8));
+// The profile carries the newest 50 changes; the rest is paged from /history.
+async function toggleAll() {
+  showAll.value = !showAll.value;
+  if (showAll.value && d.value?.history_next && !fullHistory.value) {
+    try { fullHistory.value = (await api(`/entities/${encodeURIComponent(e.value.id)}/history?limit=500`)).items; } catch (err) { error.value = err; }
+  }
+}
 const ACTION = {created: 'Created', updated: 'Changed', migrated: 'Created by migration', engagement_updated: 'Engagement changed', deleted: 'Deleted',
   settings_updated: 'Settings changed', profile_updated: 'Compliance profile changed', policies_updated: 'Policies changed', wage_structure_updated: 'Wage structure notes changed',
   locations_uploaded: 'Locations uploaded'};
@@ -132,7 +141,7 @@ async function makeActive() {
               <p v-if="affected(h).length" class="r-xs r-m0"><span class="r-badge r-warn">{{ affected(h).length }} earlier run{{ affected(h).length === 1 ? '' : 's' }} cover this date</span> <RLink v-for="b in affected(h).slice(0, 3)" :key="b.id" :to="P.bundle(b.id)" class="r-mono"> {{ b.id }}</RLink> — regenerate if the change matters; the earlier outputs stay as approved.</p>
             </li>
           </ol>
-          <button v-if="(d.history || []).length > 8" type="button" class="r-link-btn r-small" @click="showAll = !showAll">{{ showAll ? 'Show fewer' : 'Show all ' + d.history.length + ' changes' }}</button>
+          <button v-if="(d.history || []).length > 8" type="button" class="r-link-btn r-small" @click="toggleAll">{{ showAll ? 'Show fewer' : d.history_next ? 'Show all changes' : 'Show all ' + d.history.length + ' changes' }}</button>
         </section>
       </div>
     </template>

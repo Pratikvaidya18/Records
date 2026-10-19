@@ -1,10 +1,11 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
 // CMS copy (ADM01, workstream E): the public site reads published copy from
 // GET /api/v2/content and falls back to the built-in text in
 // content/copy-defaults.json for every block not overridden.
 //
-// Rich text is a small safe subset rendered from plain text: everything is
-// HTML-escaped first, then **bold**, *italic* and [label](https://…) links
-// (http and https only) are applied. No HTML from the server is ever used.
+// Rich text is a small safe subset parsed from plain text into tokens and
+// rendered as Vue nodes: **bold**, *italic* and [label](https://…) links (http
+// and https only). Copy is never inserted as HTML.
 import {reactive} from 'vue';
 import defaults from './content/copy-defaults.json';
 import {api} from './api.js';
@@ -35,16 +36,36 @@ export function copy(key, blocks = publishedCopy.blocks) {
 const ESC = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'};
 export const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
 
-/** Safe subset → HTML: escape, then bold, italic, http(s) links, line breaks. */
-export function richText(s) {
-  let out = escapeHtml(s);
-  const links = [];
-  out = out.replace(/\[([^[\]\n]{1,120})\]\((https?:\/\/[^\s()<>"]{1,500})\)/g, (m, label, href) => {
-    links.push(`<a href="${href}" target="_blank" rel="noopener noreferrer nofollow">${label}</a>`);
-    return `\u0000${links.length - 1}\u0000`;
+const LINK = /\[([^[\]\n]{1,120})\]\((https?:\/\/[^\s()<>"]{1,500})\)/g;
+const EMPH = /\*\*([^*\n]+)\*\*|\*([^*\n]+)\*/g;
+
+function emphasis(text, out) {
+  let last = 0;
+  for (const m of text.matchAll(EMPH)) {
+    if (m.index > last) out.push({t: 'text', text: text.slice(last, m.index)});
+    out.push(m[1] !== undefined ? {t: 'b', text: m[1]} : {t: 'i', text: m[2]});
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push({t: 'text', text: text.slice(last)});
+}
+
+/**
+ * The safe subset as tokens: text, bold, italic, http(s) links and line
+ * breaks. Rendered as Vue nodes (RichText.vue), never as HTML, so copy can
+ * contain no markup at all.
+ */
+export function richTokens(s) {
+  const out = [];
+  String(s ?? '').split('\n').forEach((line, i) => {
+    if (i) out.push({t: 'br'});
+    let last = 0;
+    for (const m of line.matchAll(LINK)) {
+      if (m.index > last) emphasis(line.slice(last, m.index), out);
+      out.push({t: 'a', text: m[1], href: m[2]});
+      last = m.index + m[0].length;
+    }
+    if (last < line.length) emphasis(line.slice(last), out);
   });
-  out = out.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
-  out = out.replace(/\u0000(\d+)\u0000/g, (m, i) => links[Number(i)]).replace(/\n/g, '<br>');
   return out;
 }
 

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
 // Workstream A routes for the owner sitemap onboarding screens (CL-TEN,
 // CL-COMP, CL-LOC, CL-PROF, CL-POL). Pure data: router.js spreads these into
 // its route table and redirects; Root.vue maps the names to pages

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package platform
 
 // Support access grants (phase 2, workstream E; ADM04).
@@ -25,9 +27,9 @@ import (
 )
 
 const (
-	actingHeader    = "X-Records-Acting-Org"
-	maxGrantHours   = 720 // 30 days
-	maxActiveGrants = 20
+	grantActingHeader = "X-Records-Acting-Org"
+	grantMaxHours     = 720 // 30 days
+	grantMaxActive    = 20
 )
 
 var grantScopes = []string{"read", "prepare"}
@@ -53,7 +55,7 @@ func (s *Server) activeGrant(u User, clientOrgID string) (SupportGrant, bool) {
 	return best, found
 }
 
-func workspaceForKind(kind string) string {
+func grantWorkspaceForKind(kind string) string {
 	switch kind {
 	case "consultant":
 		return "consultant"
@@ -63,7 +65,7 @@ func workspaceForKind(kind string) string {
 	return "company"
 }
 
-func grantCaps(scope string) []string {
+func grantScopeCaps(scope string) []string {
 	if scope == "prepare" {
 		return caps(readCaps, prepareCaps)
 	}
@@ -73,7 +75,7 @@ func grantCaps(scope string) []string {
 // actingCtx switches an authenticated caller into a client org when the
 // request names one in X-Records-Acting-Org and an active grant allows it.
 func (s *Server) actingCtx(r *http.Request, a *authCtx) (*authCtx, *apiError) {
-	target := strings.TrimSpace(r.Header.Get(actingHeader))
+	target := strings.TrimSpace(r.Header.Get(grantActingHeader))
 	if target == "" || a == nil {
 		return a, nil
 	}
@@ -95,8 +97,8 @@ func (s *Server) actingCtx(r *http.Request, a *authCtx) (*authCtx, *apiError) {
 		scope = "prepare"
 	}
 	c := &authCtx{User: a.User, Org: orgView(o), Session: a.Session, caps: map[string]bool{}, Grant: &g}
-	c.Role = roleDef{ID: a.Role.ID, Label: a.Role.Label + " · support access (" + scope + ")", Workspace: workspaceForKind(o.Kind),
-		OrgKinds: []string{o.Kind}, Caps: grantCaps(g.Scope)}
+	c.Role = roleDef{ID: a.Role.ID, Label: a.Role.Label + " · support access (" + scope + ")", Workspace: grantWorkspaceForKind(o.Kind),
+		OrgKinds: []string{o.Kind}, Caps: grantScopeCaps(g.Scope)}
 	for _, x := range c.Role.Caps {
 		c.caps[x] = true
 	}
@@ -159,7 +161,7 @@ func (s *Server) handleListGrants(w http.ResponseWriter, r *http.Request, _ para
 	for _, g := range s.listGrants(func(g SupportGrant) bool { return g.OrgID == a.Org.ID }) {
 		items = append(items, s.grantView(g))
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": items, "grantees": s.granteeOrgs(), "scopes": grantScopes, "max_hours": maxGrantHours,
+	writeJSON(w, http.StatusOK, map[string]any{"items": items, "grantees": s.granteeOrgs(), "scopes": grantScopes, "max_hours": grantMaxHours,
 		"note": "A grant lets the named support organisation open this workspace until it expires or you revoke it. Every request they make is recorded in your audit log."})
 	return nil
 }
@@ -179,7 +181,7 @@ func (s *Server) handleCreateGrant(w http.ResponseWriter, r *http.Request, _ par
 	if !contains(grantScopes, req.Scope) {
 		fields["scope"] = "Choose read or prepare."
 	}
-	if req.Hours < 1 || req.Hours > maxGrantHours {
+	if req.Hours < 1 || req.Hours > grantMaxHours {
 		fields["hours"] = "Between 1 hour and 30 days (720 hours)."
 	}
 	reason, ok := cleanText(req.Reason, 200)
@@ -207,14 +209,14 @@ func (s *Server) handleCreateGrant(w http.ResponseWriter, r *http.Request, _ par
 				n++
 			}
 		}
-		if n >= maxActiveGrants {
-			return errTooManyGrants
+		if n >= grantMaxActive {
+			return grantErrTooMany
 		}
 		st.Grants[g.ID] = g
 		return nil
 	})
-	if err == errTooManyGrants {
-		return errf(http.StatusConflict, "too_many_grants", "this organisation already has %d active grants; revoke one first", maxActiveGrants)
+	if err == grantErrTooMany {
+		return errf(http.StatusConflict, "too_many_grants", "this organisation already has %d active grants; revoke one first", grantMaxActive)
 	}
 	if err != nil {
 		return repoErr(err)
@@ -224,7 +226,7 @@ func (s *Server) handleCreateGrant(w http.ResponseWriter, r *http.Request, _ par
 	return nil
 }
 
-var errTooManyGrants = &apiError{Code: "too_many_grants"}
+var grantErrTooMany = &apiError{Code: "too_many_grants"}
 
 // POST /support/grants/{id}/revoke
 func (s *Server) handleRevokeGrant(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
@@ -261,7 +263,7 @@ func (s *Server) handleSupportAccess(w http.ResponseWriter, r *http.Request, _ p
 		v["client_org_name"] = names[g.OrgID]
 		items = append(items, v)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": items, "header": actingHeader,
+	writeJSON(w, http.StatusOK, map[string]any{"items": items, "header": grantActingHeader,
 		"note": "Open a client workspace only for the reason stated in its grant. Every request is recorded in the client's audit log with your name and the grant."})
 	return nil
 }

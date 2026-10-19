@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // ADM-DASH-01 Admin dashboard (workstream E): GET /admin/dashboard — library
 // coverage, formats without printable columns, pending governance releases,
