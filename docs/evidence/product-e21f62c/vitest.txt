@@ -1,0 +1,4 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/source-evidence-live.test.js > real mounted workspace retains synthetic XLS evidence, pages physical cells and saves only hash-bound quarantined descriptors with stale recovery
+ Test Files  1 failed | 40 passed | 3 skipped (44)
+      Tests  1 failed | 618 passed | 3 skipped (622)
