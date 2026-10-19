@@ -4,8 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
-	"os"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -72,10 +72,10 @@ func decodeInto(t *testing.T, r resp, v any) {
 }
 
 type layoutResp struct {
-	ID       string      `json:"id"`
-	FormatID string      `json:"format_id"`
-	Revision int         `json:"revision"`
-	Draft    LayoutDraft `json:"draft"`
+	ID       string         `json:"id"`
+	FormatID string         `json:"format_id"`
+	Revision int            `json:"revision"`
+	Draft    GovLayoutDraft `json:"draft"`
 }
 
 // buildDemoLayout creates a blank layout from blocks with a scope and a
@@ -106,7 +106,7 @@ func buildDemoLayout(t *testing.T, author *client) layoutResp {
 	d.LocalLanguage = "kn"
 	d.LocalLabels = map[string]string{"kac": "ಹೆಸರು"}
 	d.Page.Orientation = "landscape"
-	d.Tests = []LayoutTest{{ID: "t1", Name: "Bengaluru September", Kind: "positive", Dataset: "demo_one", Location: "Bengaluru HQ office", Period: "2026-09"}}
+	d.Tests = []GovLayoutTest{{ID: "t1", Name: "Bengaluru September", Kind: "positive", Dataset: "demo_one", Location: "Bengaluru HQ office", Period: "2026-09"}}
 	r = author.do("PUT", "/gov/layouts/"+l.ID, map[string]any{"expected_revision": l.Revision, "draft": d})
 	if r.Status != 200 {
 		t.Fatalf("save: %d %s", r.Status, r.Body)
@@ -165,7 +165,7 @@ func TestGovBuilderRejectsCodeAndInvalidBindings(t *testing.T) {
 		t.Fatalf("save: %d %s", r.Status, r.Body)
 	}
 	decodeInto(t, r, &l)
-	var v layoutValidation
+	var v govLayoutValidation
 	decodeInto(t, author.do("POST", "/gov/layouts/"+l.ID+"/validate", map[string]any{}), &v)
 	if v.OK || !hasIssue(v.Issues, "unsafe_text") {
 		t.Fatalf("formula heading passed: %+v", v.Issues)
@@ -190,7 +190,7 @@ func TestGovValidationRunsTestsThroughRenderer(t *testing.T) {
 	e := newGovEnv(t)
 	author := e.persona("author.demo@records.example")
 	l := buildDemoLayout(t, author)
-	var v layoutValidation
+	var v govLayoutValidation
 	decodeInto(t, author.do("POST", "/gov/layouts/"+l.ID+"/validate", map[string]any{}), &v)
 	if !v.Inspectable || len(v.Tests) != 1 || v.Tests[0].Rows != 1 || v.PageSize == "" {
 		t.Fatalf("validation: %+v", v)
@@ -212,7 +212,7 @@ func TestGovValidationRunsTestsThroughRenderer(t *testing.T) {
 		}
 	}
 	d := l.Draft
-	d.Tests[0].Expect = []LayoutTestValue{{Row: 1, Column: key, Value: want}, {Row: 1, Column: l.Draft.Entry.Columns[2].Key, Value: req.Employees[0].Name}}
+	d.Tests[0].Expect = []GovLayoutTestValue{{Row: 1, Column: key, Value: want}, {Row: 1, Column: l.Draft.Entry.Columns[2].Key, Value: req.Employees[0].Name}}
 	r := author.do("PUT", "/gov/layouts/"+l.ID, map[string]any{"expected_revision": l.Revision, "draft": d})
 	decodeInto(t, r, &l)
 	decodeInto(t, author.do("POST", "/gov/layouts/"+l.ID+"/validate", map[string]any{}), &v)
@@ -266,7 +266,7 @@ func TestGovOverflowShownBeforeApproval(t *testing.T) {
 		d.Entry.Columns = append(d.Entry.Columns, workforce.Column{Key: "w" + string(rune('a'+i/26)) + string(rune('a'+i%26)), Label: "Permanent address of the employee as recorded", Binding: "emp.permanent_address", Confidence: 1})
 	}
 	decodeInto(t, author.do("PUT", "/gov/layouts/"+l.ID, map[string]any{"expected_revision": l.Revision, "draft": d}), &l)
-	var v layoutValidation
+	var v govLayoutValidation
 	decodeInto(t, author.do("POST", "/gov/layouts/"+l.ID+"/validate", map[string]any{}), &v)
 	if v.OK || len(v.Overflow) == 0 || !hasIssue(v.Issues, "overflow") {
 		t.Fatalf("overflow not reported: %+v", v.Issues)
@@ -429,7 +429,7 @@ func TestGovRulesLayeredOverrideAndSandboxDiff(t *testing.T) {
 	checker := e.persona("checker.demo@records.example")
 	publisher := e.persona("publisher.demo@records.example")
 	src := map[string]any{"source": "S.O. 9999(E) dated 01 Oct 2026 (synthetic test notification)", "status": "corroborated_secondary"}
-	base := map[string]any{"key": "esi.wage_ceiling", "jurisdiction": "Central", "value": "25000.00", "effective_from": "2026-10-01",
+	base := map[string]any{"key": "esi.wage_ceiling", "jurisdiction": "Central", "value": "25000.00", "effective_from": "2026-09-01",
 		"provenance": src, "reason": "test"}
 	// no source → refused
 	bad := map[string]any{}
@@ -463,8 +463,8 @@ func TestGovRulesLayeredOverrideAndSandboxDiff(t *testing.T) {
 	decodeInto(t, author.do("POST", "/gov/releases", map[string]any{"title": "ESI ceiling", "rule_ids": []string{ruleID}}), &rel)
 	id := rel["id"].(string)
 	var run struct {
-		Status string        `json:"status"`
-		Rules  *sandboxRules `json:"rules"`
+		Status string           `json:"status"`
+		Rules  *govSandboxRules `json:"rules"`
 	}
 	decodeInto(t, checker.do("POST", "/gov/sandbox/runs", map[string]any{"release_id": id}), &run)
 	if run.Status != "passed" || run.Rules == nil || len(run.Rules.Params) == 0 {
@@ -480,7 +480,7 @@ func TestGovRulesLayeredOverrideAndSandboxDiff(t *testing.T) {
 	if p, ok := eng.Registry().Lookup("esi.wage_ceiling", "Central", "", "2026-10-15"); !ok || p.Value != "25000.00" {
 		t.Fatalf("override not active: %+v", p)
 	}
-	if p, ok := eng.Registry().Lookup("esi.wage_ceiling", "Central", "", "2026-09-15"); !ok || p.Value == "25000.00" {
+	if p, ok := eng.Registry().Lookup("esi.wage_ceiling", "Central", "", "2026-08-15"); !ok || p.Value == "25000.00" {
 		t.Fatalf("override leaked before its date: %+v", p)
 	}
 	var params map[string]any
@@ -497,8 +497,6 @@ func TestGovRulesLayeredOverrideAndSandboxDiff(t *testing.T) {
 		t.Fatalf("rollback kept the override")
 	}
 }
-
-
 
 func TestGovConfigLabelsSchemaAndPublication(t *testing.T) {
 	e := newGovEnv(t)
@@ -531,9 +529,12 @@ func TestGovConfigLabelsSchemaAndPublication(t *testing.T) {
 	if r := publisher.do("POST", "/gov/releases/"+id+"/publish", map[string]any{}); r.Status != 200 {
 		t.Fatalf("publish: %d %s", r.Status, r.Body)
 	}
-	var lab map[string]map[string]any
+	var lab struct {
+		Labels   map[string]any
+		Workflow map[string]any
+	}
 	decodeInto(t, e.client().do("GET", "/config/labels", nil), &lab)
-	if lab["labels"]["GOV01"] != "Register builder" || lab["workflow"]["require_approval_before_download"] != true || !e.srv.GovWorkflowToggle("require_approval_before_download") {
+	if lab.Labels["GOV01"] != "Register builder" || lab.Workflow["require_approval_before_download"] != true || !e.srv.GovWorkflowToggle("require_approval_before_download") {
 		t.Fatalf("labels not published: %v", lab)
 	}
 }
@@ -575,4 +576,4 @@ func TestGovFieldsAreValidBindings(t *testing.T) {
 }
 
 func readRepoFile(p string) ([]byte, error) { return os.ReadFile(p) }
-func govJSON(v any) []byte { b, _ := json.Marshal(v); return b }
+func govJSON(v any) []byte                  { b, _ := json.Marshal(v); return b }

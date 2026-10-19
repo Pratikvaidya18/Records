@@ -16,6 +16,10 @@ export const LEXICON = {
   // Multi-word terms match as consecutive words. Words of 5+ letters tolerate
   // small typos (see fuzzyEq). Highest score wins; ties go to the earlier intent.
   intents: [
+    // phase 2 B: approvals and missing-information requests (chat-review.js)
+    {id: 'unanswered', terms: {unanswered: 7, answered: 6, 'not answered': 7, 'no answer': 6, 'not replied': 6, replied: 4, responded: 4}},
+    {id: 'approve', terms: {approve: 6, 'sign off': 5, signoff: 4}},
+    {id: 'approvals', terms: {approvals: 6, approval: 4, 'pending approvals': 7, 'approval inbox': 7, 'awaiting review': 6}},
     {id: 'missing', terms: {missing: 4, gaps: 3, gap: 3, blank: 2, blanks: 2, incomplete: 2, 'missing information': 5, 'missing facts': 5, 'missing data': 5, 'kya missing': 2}},
     {id: 'explain', terms: {ceiling: 4, ceilings: 4, changed: 3, change: 2, changes: 2, 'labour codes': 5, 'labour code': 5, 'code on wages': 4, 'wage code': 4, regime: 4, 'which formats': 5, 'formats apply': 5, formats: 2, rate: 2, rates: 2, threshold: 3, limit: 2, slab: 3, slabs: 3, 'minimum wage': 4, 'min wage': 4, effective: 2, explain: 3, meaning: 2, commencement: 3, overtime: 3, 'what is': 1}},
     {id: 'validate', terms: {validate: 5, validation: 5, verify: 3, check: 2, checks: 2, errors: 3, error: 2, findings: 3, anomalies: 3, anomaly: 3, mistakes: 3, 'check my data': 6, 'data check': 6, 'data ok': 4, 'data correct': 4, reconcile: 2, sahi: 2, galti: 3}},

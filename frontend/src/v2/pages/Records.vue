@@ -17,6 +17,12 @@ import ValidateRun from '../components/ValidateRun.vue';
 import BundleBuilder from '../components/BundleBuilder.vue';
 import BundleView from '../components/BundleView.vue';
 import Unavailable from '../components/Unavailable.vue';
+import MappingStep from '../components/review/MappingStep.vue';
+import FactsStep from '../components/review/FactsStep.vue';
+import RequestsStep from '../components/review/RequestsStep.vue';
+import AdvisoryStep from '../components/review/AdvisoryStep.vue';
+import ApprovalStep from '../components/review/ApprovalStep.vue';
+import DeliveryStep from '../components/review/DeliveryStep.vue';
 import {api} from '../api.js';
 import {route, navigate} from '../router.js';
 import {RUN_STEPS, SCREENS, statusOf, P} from '../nav.js';
@@ -67,7 +73,7 @@ function toggleAllLocations() {
   run.locationIds = run.locationIds.length === all.length ? [] : all;
 }
 function uploaded(ds) { if (ds?.id) setRunDataset(ds.id); }
-const needsBundle = computed(() => ['processing', 'preview', 'delivery'].includes(slug.value));
+const needsBundle = computed(() => ['processing', 'preview', 'delivery', 'approval', 'requests'].includes(slug.value));
 
 // Applicability: regime per selected wage period (GET /regime).
 const regimes = ref({});
@@ -173,13 +179,14 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
       <section v-else class="r-card r-empty"><strong>No dataset chosen</strong><button type="button" class="r-link-btn" @click="goto('sources')">Choose one in Sources</button></section>
     </template>
 
-    <!-- 5 Map fields -->
-    <section v-else-if="slug === 'mapping'" class="r-card" aria-labelledby="r-map-h">
-      <h2 id="r-map-h">Map fields <span class="r-badge r-warn">Partly available</span></h2>
-      <p>A workbook in the <strong>Records input template</strong> is already mapped: every column is a canonical field, described in the template’s README sheet. Nothing to map for it.</p>
-      <p>For a client file in another layout, the <strong>classic mapping workspace</strong> maps columns field by field with saved client mapping templates and synonyms, and shows findings. It is a separate pilot workspace: its mappings do not yet feed this run, so for now prepare the data in the Records template and upload it in Sources.</p>
-      <div class="r-row"><RLink :to="P.classic" class="r-btn r-primary">Open classic mapping workspace</RLink><RLink :to="P.templates" class="r-btn">Input templates and synonyms</RLink></div>
-    </section>
+    <!-- 5 Map fields (RUN05, owner CL-RUN-05) -->
+    <MappingStep v-else-if="slug === 'mapping'" @converted="() => {}" />
+
+    <!-- 6 Facts and classification (RUN07, owner CL-RUN-08..12) -->
+    <FactsStep v-else-if="slug === 'facts'" />
+
+    <!-- optional advisory (RUN10) -->
+    <AdvisoryStep v-else-if="slug === 'advisory'" :bundle-id="bundleId" />
 
     <!-- 7 Mandatory checks -->
     <ValidateRun v-else-if="slug === 'validation'" />
@@ -189,9 +196,16 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
 
     <!-- 10–12 Processing / Preview / Delivery -->
     <template v-else-if="needsBundle">
-      <BundleView v-if="bundleId" :id="bundleId" :key="bundleId + slug" :view="slug === 'delivery' ? 'package' : slug" @next="goto(next.slug, bundleId)" />
+      <ApprovalStep v-if="bundleId && slug === 'approval'" :bundle-id="bundleId" :key="'ap' + bundleId" />
+      <RequestsStep v-else-if="bundleId && slug === 'requests'" :bundle-id="bundleId" :key="'rq' + bundleId" />
+      <template v-else-if="bundleId && slug === 'delivery'">
+        <BundleView :id="bundleId" :key="bundleId + slug" view="package" @next="goto(next.slug, bundleId)" />
+        <div class="r-section"><DeliveryStep :bundle-id="bundleId" :key="'dl' + bundleId" /></div>
+      </template>
+      <BundleView v-else-if="bundleId" :id="bundleId" :key="bundleId + slug" :view="slug" @next="goto(next.slug, bundleId)" />
       <section v-else class="r-card" aria-labelledby="r-nob-h">
         <h2 id="r-nob-h">No bundle in this run yet</h2>
+        <p v-if="slug === 'approval' || slug === 'requests'" class="r-small">{{ slug === 'approval' ? 'Approval binds one generated bundle version.' : 'Missing-information requests start from a generated bundle’s missing facts.' }}</p>
         <p class="r-small r-muted">Generate one in Documents, or open one of your recent bundles.</p>
         <button type="button" class="r-btn r-primary" @click="goto('documents')">Go to Documents</button>
       </section>
@@ -214,7 +228,7 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
       <button v-if="prev" type="button" class="r-btn" @click="goto(prev.slug)">Back: {{ prev.label }}</button>
       <span class="r-run-bar-gap"></span>
       <span v-if="slug === 'documents'" class="r-small r-muted">Generate the bundle to continue to Processing.</span>
-      <button v-else-if="next && !needsBundle" type="button" class="r-btn r-primary" @click="goto(next.slug)">Continue to {{ next.label }}</button>
+      <button v-else-if="next && (!needsBundle || (bundleId && (slug === 'approval' || slug === 'requests')))" type="button" class="r-btn r-primary" @click="goto(next.slug, bundleId || runId)">Continue to {{ next.label }}</button>
       <RLink v-else-if="slug === 'delivery'" :to="P.repository" class="r-btn">Go to the repository</RLink>
     </div>
   </div>

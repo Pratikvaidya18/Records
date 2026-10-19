@@ -228,6 +228,7 @@ type Repository interface {
 	reviewRepository  // phase 2 workstream B (store_review.go)
 	govRepository     // phase 2 workstream D: governance (store_gov.go)
 	serviceRepository // phase 2 workstream C: managed service and return workbench (store_service.go)
+	scopeRepository   // phase 2 workstream H (store_scope.go)
 }
 
 // ReturnStatus is user-recorded filing progress for one return instance. It is
@@ -263,6 +264,7 @@ type fileState struct {
 	Org2          orgState                      `json:"org2"`            // phase 2 workstream A (store_org.go)
 	Review        reviewState                   `json:"review"`          // phase 2 workstream B (store_review.go)
 	Gov           govState                      `json:"gov"`             // phase 2 workstream D (store_gov.go)
+	Scope         scopeState                    `json:"scope"`           // phase 2 workstream H (store_scope.go)
 }
 
 type FileStore struct {
@@ -337,6 +339,7 @@ func (f *FileStore) initMaps() {
 	st.initReviewMaps() // phase 2 workstream B
 	st.Gov.init()       // phase 2 workstream D (store_gov.go)
 	st.Service.init()   // phase 2 workstream C (store_service.go)
+	st.Scope.init()     // phase 2 workstream H (store_scope.go)
 }
 
 // persist writes the state atomically. Caller holds f.mu (write).

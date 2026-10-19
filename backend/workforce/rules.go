@@ -14,11 +14,14 @@ const (
 	RuleNotChecked    = "not_checked"    // could not be evaluated: inputs or parameters missing (reasons given)
 	RuleNotApplicable = "not_applicable" // nothing in scope the rule applies to (reason given)
 	RuleLocked        = "locked"         // the rule's tier is above the plan; it ran, only counts are shown
+	RuleInactive      = "inactive"       // owner active_flag = N: listed, not run
 )
 
 // RuleOutcome is the result of one catalogue rule in one validation run.
 type RuleOutcome struct {
 	ID            string     `json:"id"`
+	Origin        string     `json:"origin"` // owner | records_extension
+	Bucket        string     `json:"exception_bucket"`
 	Family        string     `json:"family"`
 	Title         string     `json:"title"`
 	Tier          string     `json:"tier"`
@@ -36,7 +39,7 @@ type RuleOutcome struct {
 }
 
 // RuleFamilySummary counts rule outcomes for one family (or all rules).
-// Rules = Passed + Failed + Partial + NotChecked + NotApplicable + Locked,
+// Rules = Passed + Failed + Partial + NotChecked + NotApplicable + Locked + Inactive,
 // and Run = Passed + Failed + Partial.
 type RuleFamilySummary struct {
 	Family        string `json:"family"`
@@ -49,5 +52,30 @@ type RuleFamilySummary struct {
 	NotChecked    int    `json:"not_checked"`
 	NotApplicable int    `json:"not_applicable"`
 	Locked        int    `json:"locked"`
+	Inactive      int    `json:"inactive"`
 	Findings      int    `json:"findings"`
+}
+
+// RuleBlock is a finding of a rule whose owner flags stop the run or block
+// registers. Registers lists the owner's registers_blocked labels; "ALL"
+// blocks every register. Empty LocationID/Period = every location/period.
+type RuleBlock struct {
+	RuleID     string   `json:"rule_id"`
+	Message    string   `json:"message"`
+	FixHint    string   `json:"fix_hint,omitempty"`
+	StopRun    bool     `json:"stop_run"`
+	Registers  []string `json:"registers,omitempty"`
+	LocationID string   `json:"location_id,omitempty"`
+	Period     string   `json:"period,omitempty"`
+	Employee   string   `json:"employee,omitempty"`
+	FindingID  string   `json:"finding_id,omitempty"`
+}
+
+// ExceptionBucketSummary counts findings and rule outcomes per owner
+// exception bucket.
+type ExceptionBucketSummary struct {
+	Bucket   string `json:"bucket"`
+	Rules    int    `json:"rules"`
+	Failed   int    `json:"failed"`
+	Findings int    `json:"findings"`
 }

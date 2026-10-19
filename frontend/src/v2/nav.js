@@ -6,8 +6,10 @@
 import {computed} from 'vue';
 import {menus, runStepper, screens} from '../../../docs/design/Records_UI_UX/MENU_CONFIG.json';
 import {session} from './api.js';
+import {B_SCREENS, B_CAPS, B_IMPLEMENTATION, B_MENU} from './review-nav.js'; // phase 2 B: run steps, approvals, owner-sitemap mapping/facts screens
 
 export const SCREENS = Object.fromEntries(screens.map(s => [s.id, s]));
+Object.assign(SCREENS, B_SCREENS); // phase 2 B (review-nav.js)
 export const MENUS = Object.fromEntries(menus.map(m => [m.id, m]));
 export const RUN_STEPS = runStepper.map(s => ({...s, slug: SCREENS[s.screenId].proposedRoute.split('/').pop()}));
 export const RUN_SLUGS = Object.fromEntries(Object.values(SCREENS).filter(s => s.id.startsWith('RUN') && s.proposedRoute.includes('/runs/:runId/')).map(s => [s.proposedRoute.split('/').pop(), s.id]));
@@ -19,9 +21,12 @@ const READ = ['workspace.read', 'run.read', 'source.read', 'mapping.read', 'vali
 const WRITE = ['source.write', 'validation.run', 'output.create', 'return.write', 'approval.decide'];
 const ADMIN = ['client.read', 'location.manage', 'organization.manage', 'access.manage', 'billing.manage', 'dataset.delete'];
 /** Capabilities the phase-1 server grants or denies. Others in MENU_CONFIG are not enforced yet. */
-export const KNOWN_CAPS = new Set([...READ, ...WRITE, ...ADMIN,
-  'service.read', 'service.manage', 'service.work', 'service.request', 'support.access']); // phase 2 C: managed service
-const ADMIN_CAPS = [...READ, ...WRITE, ...ADMIN];
+export const KNOWN_CAPS = new Set([...B_CAPS, ...READ, ...WRITE, ...ADMIN]);
+const ADMIN_CAPS = [...B_CAPS, ...READ, ...WRITE, ...ADMIN];
+// phase 2 A: portfolio, contract and onboarding capabilities the server now enforces
+const A_CAPS = ['client.manage', 'client.handoff', 'contract.read', 'contract.write', 'assignment.read', 'assignment.write', 'context.set', 'tenant.create', 'policy.write'];
+A_CAPS.forEach(c => KNOWN_CAPS.add(c)); ADMIN_CAPS.push(...A_CAPS);
+['service.read', 'service.manage', 'service.work', 'service.request', 'support.access'].forEach(c => KNOWN_CAPS.add(c)); // phase 2 C: managed service
 const WORKSPACE_BY_KIND = {company: 'company', consultant: 'consultant', contractor: 'contractor'};
 
 /**
@@ -56,28 +61,23 @@ const PHASE2 = 'This role and screen are phase 2: the roles that use it are not 
 export const IMPLEMENTATION = {
   KAR01: 'live', KAR02: 'live', RET02: 'live', // phase 2 C
   PUB01: 'live', PUB02: 'live', PUB03: 'live', PUB04: 'live', PUB05: 'live', PUB06: 'live',
-  HOME01: 'live', HOME02: 'live', HOME03: 'live', ORG02: 'partial', ORG03: 'live', ORG04: 'live',
-  RUN01: 'live', RUN02: 'live', RUN03: 'live', RUN04: 'live', RUN05: 'partial', RUN06: 'partial', RUN08: 'live', RUN11: 'live', RUN13: 'live', RUN14: 'live', RUN15: 'partial',
+  HOME01: 'live', HOME02: 'live', HOME03: 'live', HOME04: 'live', ORG02: 'partial', ORG03: 'live', ORG04: 'live',
+  RUN01: 'live', RUN02: 'live', RUN03: 'live', RUN04: 'live', RUN05: 'live', RUN06: 'live', RUN07: 'live', RUN08: 'live', RUN09: 'live', RUN10: 'live', RUN11: 'live', RUN12: 'live', RUN13: 'live', RUN14: 'live', RUN15: 'live',
   RET01: 'live', RET03: 'live', REP01: 'live', REP02: 'live', ADM03: 'live',
 };
+Object.assign(IMPLEMENTATION, B_IMPLEMENTATION); // phase 2 B (review-nav.js)
 export const UNAVAILABLE_REASON = {
-  HOME04: 'Exact-version approvals are not built yet: there is no approval record or reviewer assignment on the server.',
   ORG01: 'Each account is one organisation in this build. Group structures and multiple legal entities are not modelled yet.',
-  RUN07: 'Facts are used exactly as supplied in the dataset. Component classification and fact verification are not built yet.',
-  RUN09: 'Missing-information requests are not built yet. Missing facts are listed per register in Preview and in index.csv.',
-  RUN10: 'Optional advisory is not built yet. Deeper checks are available as validation tiers in Mandatory checks.',
-  RUN12: 'Exact-version approval is not built yet: generated bundles are drafts for your own review.',
-  RET02: 'Standalone return preparation from non-payroll inputs is not built yet. Track obligations under Obligations, reminders and filing evidence.',
   CON01: 'Each client is a separate organisation account today. There is no consultant portfolio, client switcher or assignment list yet, so no client is listed.',
   CON02: 'Client engagements and handoffs are not built yet: each client is a separate organisation account.',
   CTR01: 'Contractor employers and principal-employer sites are not modelled separately yet. Record contractor sites as Locations with the principal employer named.',
   CTR02: 'Worker assignments to client sites and audience views are not built yet.',
-  KAR01: PHASE2, KAR02: PHASE2,
   GOV01: PHASE2 + ' Formats are maintained in the format library by the platform team.',
   GOV02: PHASE2 + ' Publishing rules requires an independent platform reviewer, which is not available in this build.',
   GOV03: PHASE2, GOV04: PHASE2, GOV05: PHASE2,
   ADM01: PHASE2, ADM02: PHASE2, ADM04: PHASE2, ADM05: PHASE2,
 };
+Object.assign(IMPLEMENTATION, {ORG01: 'live', ORG02: 'live', CON01: 'live', CON02: 'live', CTR01: 'live', CTR02: 'live'}); // phase 2 A
 export const statusOf = id => IMPLEMENTATION[id] || 'unavailable';
 
 // ---- paths ----
@@ -112,7 +112,8 @@ export const sidebar = computed(() => {
   const ws = MENUS[access.value.workspace] || MENUS.company;
   return [...MENUS.myspace.groups, ...ws.groups].map(g => ({
     id: g.id, label: g.label,
-    items: g.screenIds.filter(allowed).map(id => ({id, label: SCREENS[id].title, to: screenHref(id), status: statusOf(id)})),
+    items: [...g.screenIds, ...(B_MENU[ws.id]?.[g.id] || [])].filter(allowed).map(id => // phase 2 B: extra items (review-nav.js)
+      ({id, label: SCREENS[id].title, to: screenHref(id), status: statusOf(id)})),
   })).filter(g => g.items.length);
 });
 export const publicMenu = MENUS.public.groups[0].screenIds.map(id => ({id, label: SCREENS[id].title, to: SCREENS[id].proposedRoute}));

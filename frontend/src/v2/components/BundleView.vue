@@ -93,7 +93,7 @@ async function download() {
 
     <section v-if="bundle && view === 'package'" class="r-card r-section" aria-labelledby="r-scope-h">
       <h3 id="r-scope-h">What the ZIP contains</h3>
-      <p class="r-small"><span class="r-badge r-warn">Partly available</span> Download is available now. Secure sending to a recipient, expiry, revocation and delivery receipts are not available in this build.</p>
+      <p class="r-small">Review state: <span class="r-badge">{{ bundle.review_state || 'preview' }}</span>. Share the approved version below by a time-limited link; every download is recorded as a receipt.</p>
       <p class="r-small r-muted">The same scope is written to README.txt inside the ZIP, with index.csv listing every register and its missing facts.</p>
       <dl class="r-facts">
         <div><dt>Dataset</dt><dd class="r-mono r-small">{{ req.dataset_id || '—' }}</dd></div>
