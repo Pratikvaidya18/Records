@@ -74,7 +74,7 @@ The test IDs are fixed, so drop and recreate the database before each run. Never
 
 ## QA scenario suites (frontend/e2e/scenarios)
 
-1,406 Playwright tests (scenario matrix: `docs/project/SCENARIO_MATRIX.md`). Each suite registers its own synthetic organisations; the seeded demo personas are only read. Run them against a private stack, never the shared 8080/5173 servers:
+1,413 Playwright tests (scenario matrix: `docs/project/SCENARIO_MATRIX.md`). Each suite registers its own synthetic organisations; the seeded demo personas are only read. Run them against a private stack, never the shared 8080/5173 servers:
 
 ```sh
 cd backend && go build -buildvcs=false -o /tmp/records-api .

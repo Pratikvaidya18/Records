@@ -19,6 +19,7 @@ Status: **automated** (a test asserts it), **automated (expected failure)** (a `
 | g. Returns | 11 | 0 | 0 | 0 |
 | h. Notices | 7 | 0 | 0 | 0 |
 | i. MySpace chat | 8 | 0 | 0 | 0 |
+| i2. Mapping loop | 7 | 0 | 0 | 0 |
 | j. Roles | 12 | 0 | 0 | 0 |
 | k. Tenancy | 7 | 0 | 0 | 0 |
 | l. Billing | 18 | 1 | 0 | 0 |
@@ -28,9 +29,9 @@ Status: **automated** (a test asserts it), **automated (expected failure)** (a `
 | o. Resilience and scale | 1 | 0 | 0 | 0 |
 | p. Public site | 5 | 0 | 0 | 0 |
 
-Scenario rows: 191 (two of them are data-driven matrices: SC-M1 = 540 tests, SC-M2 = 701 tests). Sitemap screens: 106. Workflow states: 25. Security baseline: 26. Latency budgets: 6.
+Scenario rows: 198 (two of them are data-driven matrices: SC-M1 = 540 tests, SC-M2 = 701 tests). Sitemap screens: 106. Workflow states: 25. Security baseline: 26. Latency budgets: 6.
 
-Automated Playwright tests in `frontend/e2e/scenarios`: **1,406** (auth 12, onboarding 16, onboarding-scale 16, data 18, validation 8, regimes 7, bundles 15, returns 11, notices 7, roles 12, tenancy 7, billing 7, payments 11, library-public 10, myspace 8, matrix 1,241).
+Automated Playwright tests in `frontend/e2e/scenarios`: **1,413** (mapping-loop 7, auth 12, onboarding 16, onboarding-scale 16, data 18, validation 8, regimes 7, bundles 15, returns 11, notices 7, roles 12, tenancy 7, billing 7, payments 11, library-public 10, myspace 8, matrix 1,241).
 
 
 ## a. Sign-up, sign-in, session
@@ -329,6 +330,18 @@ Automated Playwright tests in `frontend/e2e/scenarios`: **1,406** (auth 12, onbo
 | PR-17 | Phase-2 personas | Shared stack | Governance (D) | Owner journey | `frontend/e2e/governance-journey.spec.js` › PR-17 | automated |
 | PR-18 | Phase-2 personas | Shared stack | Administration (E) | Owner journey | `frontend/e2e/admin-journey.spec.js` › PR-18 | automated |
 
+## i2. Mapping loop (RUN05/RUN06)
+
+| ID | Persona | Preconditions | Steps | Expected result | Test | Status |
+|---|---|---|---|---|---|---|
+| SC-300 | Preparer | Own org with one location | Upload a client CSV with non-canonical headers | Proposals by source: dictionary, canonical, suggestion; unmatched and ambiguous left open; precedence listed | `frontend/e2e/scenarios/mapping-loop.spec.js` › SC-300 | automated |
+| SC-301 | Preparer | Own org with one location | Decide the ambiguous column, leave one unused, add an org synonym | Synonym becomes the proposal source | `frontend/e2e/scenarios/mapping-loop.spec.js` › SC-301 | automated |
+| SC-302 | Preparer | Own org with one location | Convert; save as template v1 | Dataset with the mapped figures; template v1 | `frontend/e2e/scenarios/mapping-loop.spec.js` › SC-302 | automated |
+| SC-303 | Preparer | Own org with one location | Upload a similar file | 100% header-overlap match offered; every column pre-mapped from the template | `frontend/e2e/scenarios/mapping-loop.spec.js` › SC-303 | automated |
+| SC-304 | Preparer | Own org with one location | Upload a revised file (renamed, dropped, added) | Drift lists missing_in_file and new_in_file; only those columns need a decision; synonym reused | `frontend/e2e/scenarios/mapping-loop.spec.js` › SC-304 | automated |
+| SC-305 | Preparer | Own org with one location | Save v2, compare v1/v2, restore v1 | Changes listed; v3 equals v1; stale version 409 | `frontend/e2e/scenarios/mapping-loop.spec.js` › SC-305 | automated |
+| SC-306 | Preparer | Own org with one location | Convert the revised file and validate | Dataset with both employees; no arithmetic findings | `frontend/e2e/scenarios/mapping-loop.spec.js` › SC-306 | automated |
+
 ## Owner sitemap screens (106 ids in the sitemap text; 104 in the crosswalk count)
 
 Source: `docs/design/owner-rr/register and returns sitemap.txt` and `docs/project/SITEMAP_CROSSWALK.md`. A screen counts as automated where a scenario or journey exercises it; otherwise it is planned with its owning workstream.
@@ -365,9 +378,9 @@ Source: `docs/design/owner-rr/register and returns sitemap.txt` and `docs/projec
 | SC-S028 | CL-RUN-02 | Run setup | existing | regimes.spec.js SC-085 | automated |
 | SC-S029 | CL-RUN-03 | Applicability config | H | regimes.spec.js SC-080..085 (read only) | automated |
 | SC-S030 | CL-RUN-04 | Template resolver | D | — | planned (D) |
-| SC-S031 | CL-RUN-05 | Upload intake | B | data.spec.js SC-040..057 | automated |
-| SC-S032 | CL-RUN-06 | Synonyms dictionary | B | review-delivery PR-15 | automated |
-| SC-S033 | CL-RUN-07 | Mapping manager | B | review-delivery PR-15 | automated |
+| SC-S031 | CL-RUN-05 | Upload intake | B | data.spec.js SC-040..057, mapping-loop.spec.js SC-300 | automated |
+| SC-S032 | CL-RUN-06 | Synonyms dictionary | B | mapping-loop.spec.js SC-301, SC-304 | automated |
+| SC-S033 | CL-RUN-07 | Mapping manager | B | mapping-loop.spec.js SC-300..306 | automated |
 | SC-S034 | CL-RUN-08 | Middle layer – employee | B | — | planned (B) |
 | SC-S035 | CL-RUN-09 | Middle layer – earnings | B | — | planned (B) |
 | SC-S036 | CL-RUN-10 | Middle layer – attendance/leave | B | — | planned (B) |
@@ -383,7 +396,7 @@ Source: `docs/design/owner-rr/register and returns sitemap.txt` and `docs/projec
 | SC-S046 | CL-RUN-HIS-01 | Run history | existing | — | planned (existing) |
 | SC-S047 | CL-DQ-01 | Data quality and reconciliation report | F | — | planned (F) |
 | SC-S048 | CL-EVD-01 | Evidence vault | H | — | planned (H) |
-| SC-S049 | CL-MAP-LIB-01 | Mapping templates library | B | review-delivery PR-15 | automated |
+| SC-S049 | CL-MAP-LIB-01 | Mapping templates library | B | mapping-loop.spec.js SC-302..305 | automated |
 | SC-S050 | CL-REP-01 | Repository | existing | bundles.spec.js, roles.spec.js SC-149 | automated |
 | SC-S051 | CL-REP-02 | Register viewer | H | — | planned (H) |
 | SC-S052 | CL-REP-03 | Pack review and approval | B | review-delivery PR-14 | automated |
@@ -458,7 +471,7 @@ Source: `docs/design/owner-rr/register and returns sitemap.txt` and `docs/projec
 | RUN-2 | Applicability resolved; exclusions need reasons | existing+H | regimes.spec.js, matrix.spec.js SC-M1 | automated |
 | RUN-3 | Template readiness (NOT_FOUND blocks preview) | D | regimes.spec.js SC-083b (catalogue gap surfaces as empty register) | automated |
 | RUN-4 | Upload intake; parse must succeed | existing+B | data.spec.js SC-041..057 | automated |
-| RUN-5 | Mapping approved | B | review-delivery PR-15 | automated |
+| RUN-5 | Mapping approved; reused as a template next month (delta-only prompts) | B | mapping-loop.spec.js SC-300..306 | automated |
 | RUN-6 | Middle layer built | B | — | planned (B) |
 | RUN-7 | Location/state derived | B | onboarding-scale SC-206 (location names resolve) | automated |
 | RUN-8 | Rules locked for the run | F | — | planned (F) |
