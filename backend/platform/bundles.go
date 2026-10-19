@@ -132,7 +132,7 @@ func (j *jobRunner) run(t itemTask) {
 		x := &b.Items[t.n-1]
 		if rerr != nil {
 			x.Status, x.Error = "failed", truncate(rerr.Error(), 500)
-			x.Blockers = opsItemBlockers(rerr) // phase 2: keep the renderer\'s blocker details
+			x.Blockers = opsItemBlockers(rerr) // phase 2: keep the renderer's blocker details
 			b.Failed++
 		} else {
 			x.Status, x.Pages, x.MissingCount = "done", res.Pages, len(res.Missing)
