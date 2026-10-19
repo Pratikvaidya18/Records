@@ -97,11 +97,30 @@ def insert_rows(ws, at, k):
         ws.row_dimensions[r].height = None
 
 
-def fill_header(ws, header, notes):
+def value_area(ws, label_cell):
+    """The empty merged cell to the right of a label on the same row (Karma pack
+    layout: label in A, value area D:R), or None."""
+    best = None
+    for mr in ws.merged_cells.ranges:
+        if mr.min_row == label_cell.row == mr.max_row and mr.min_col > label_cell.column:
+            if best is None or mr.min_col < best.min_col:
+                best = mr
+    if best is None or best.min_col - label_cell.column > 4:
+        return None
+    cell = ws.cell(row=best.min_row, column=best.min_col)
+    return cell if cell.value is None else None
+
+
+def fill_header(ws, header, notes, value_cells=False):
     for h in header:
         if not h.get("cell") or h["value"] == "":
             continue
         cell = ws[h["cell"]]
+        target = value_area(ws, cell) if value_cells and not isinstance(cell, MergedCell) else None
+        if target is not None:
+            target.value = h["value"]
+            target.data_type = "s"
+            continue
         if isinstance(cell, MergedCell):
             notes.append("header cell %s is merged; value not written" % h["cell"])
             continue
@@ -116,6 +135,13 @@ def fill_header(ws, header, notes):
 def fill_template(req, notes):
     wb = load_workbook(req["template"])
     ws = wb[req["sheet"]] if req.get("sheet") else wb.active
+    karma = req.get("karma_pack", False)
+    if karma:
+        # A pack workbook holds many registers: keep only the one being filled.
+        for other in list(wb.worksheets):
+            if other is not ws:
+                wb.remove(other)
+        wb.active = 0
     if req.get("cards"):
         # One copy of the form sheet per card (employee), filled in place.
         sheets = [ws] + [wb.copy_worksheet(ws) for _ in req["cards"][1:]]
@@ -123,7 +149,7 @@ def fill_template(req, notes):
             fill_header(sh, card, notes)
             sh.title = name
         return wb
-    fill_header(ws, req["header"], notes)
+    fill_header(ws, req["header"], notes, value_cells=karma)
     start = req["data_start_row"]
     rows = req["rows"]
     need = len(rows) + (1 if req.get("totals") else 0)
@@ -144,6 +170,10 @@ def fill_template(req, notes):
             notes.append("inserted %d rows before row %d" % (extra, footer))
         for r in range(last_styled + 1, last_styled + extra + 1):
             copy_row_style(ws, last_styled, r, ncols)
+        if karma and ws.print_area:
+            m = re.match(r"^\$?([A-Z]+)\$?(\d+):\$?([A-Z]+)\$?(\d+)$", ws.print_area.split("!")[-1])
+            if m:
+                ws.print_area = "%s%s:%s%d" % (m.group(1), m.group(2), m.group(3), int(m.group(4)) + extra)
     for i, row in enumerate(rows):
         r = start + i
         for c, v in zip(req["columns"], row):
@@ -309,6 +339,111 @@ def generated(req, notes):
     return wb
 
 
+NS_MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+NS_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+NS_PKG = "http://schemas.openxmlformats.org/package/2006/relationships"
+REL_VML = NS_REL + "/vmlDrawing"
+REL_IMAGE = NS_REL + "/image"
+
+
+def _rels(z, part):
+    """Relationships of a package part: {id: (type, target part path)}."""
+    import posixpath
+    import xml.etree.ElementTree as ET
+    d, f = posixpath.split(part)
+    name = posixpath.join(d, "_rels", f + ".rels")
+    if name not in z.namelist():
+        return {}
+    out = {}
+    for r in ET.fromstring(z.read(name)).findall("{%s}Relationship" % NS_PKG):
+        t = r.get("Target") or ""
+        out[r.get("Id")] = (r.get("Type"), t.lstrip("/") if t.startswith("/") else posixpath.normpath(posixpath.join(d, t)))
+    return out
+
+
+def _sheet_part(z, sheet):
+    import xml.etree.ElementTree as ET
+    wbx = ET.fromstring(z.read("xl/workbook.xml"))
+    rels = _rels(z, "xl/workbook.xml")
+    for sh in wbx.iter("{%s}sheet" % NS_MAIN):
+        if sh.get("name") == sheet:
+            return rels.get(sh.get("{%s}id" % NS_REL), (None, None))[1]
+    return None
+
+
+def restore_pictures(template, sheet, out, notes):
+    """openpyxl drops a sheet's header/footer picture (&G: the Karma K watermark
+    printed in the page header) and its background picture. Copy both back from
+    the owner's workbook, byte for byte, for the filled sheet."""
+    import posixpath
+    import re as _re
+    import xml.etree.ElementTree as ET
+    with ZipFile(template) as tz:
+        tpart = _sheet_part(tz, sheet)
+        if not tpart:
+            return
+        txml = tz.read(tpart).decode("utf-8")
+        trels = _rels(tz, tpart)
+        hf = _re.search(r'<legacyDrawingHF\b[^>]*\bid="([^"]+)"', txml)
+        bg = _re.search(r'<picture\b[^>]*\bid="([^"]+)"', txml)
+        copies = {}  # new part name -> bytes
+        new_rels = []  # (id, type, target relative to xl/worksheets)
+        if hf and trels.get(hf.group(1), ("",))[0] == REL_VML:
+            vml = trels[hf.group(1)][1]
+            vml_rels = []
+            for rid, (typ, target) in sorted(_rels(tz, vml).items()):
+                if typ == REL_IMAGE:
+                    name = "xl/media/karma_hf_%s%s" % (rid, posixpath.splitext(target)[1])
+                    copies[name] = tz.read(target)
+                    vml_rels.append('<Relationship Id="%s" Type="%s" Target="../media/%s"/>' % (rid, REL_IMAGE, posixpath.basename(name)))
+            copies["xl/drawings/vmlDrawingKarmaHF.vml"] = tz.read(vml)
+            copies["xl/drawings/_rels/vmlDrawingKarmaHF.vml.rels"] = (
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="%s">%s</Relationships>' % (NS_PKG, "".join(vml_rels))).encode()
+            new_rels.append(("rIdKarmaHF", REL_VML, "../drawings/vmlDrawingKarmaHF.vml"))
+        if bg and trels.get(bg.group(1), ("",))[0] == REL_IMAGE:
+            img = trels[bg.group(1)][1]
+            name = "xl/media/karma_bg%s" % posixpath.splitext(img)[1]
+            copies[name] = tz.read(img)
+            new_rels.append(("rIdKarmaBG", REL_IMAGE, "../media/" + posixpath.basename(name)))
+    if not new_rels:
+        return
+    with ZipFile(out) as oz:
+        items = [(i, oz.read(i.filename)) for i in oz.infolist()]
+        opart = _sheet_part(oz, sheet)
+    if not opart:
+        notes.append("filled sheet not found when restoring the header picture")
+        return
+    d, f = posixpath.split(opart)
+    rels_name = posixpath.join(d, "_rels", f + ".rels")
+    data = {i.filename: b for i, b in items}
+    rx = data.get(rels_name, ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="%s"></Relationships>' % NS_PKG).encode()).decode()
+    add = "".join('<Relationship Id="%s" Type="%s" Target="%s"/>' % r for r in new_rels)
+    data[rels_name] = rx.replace("</Relationships>", add + "</Relationships>").encode()
+    sx = data[opart].decode("utf-8")
+    sx = _re.sub(r"<legacyDrawingHF\b[^>]*/>|<picture\b[^>]*/>", "", sx)
+    els = ""
+    for rid, typ, _ in new_rels:
+        tag = "legacyDrawingHF" if typ == REL_VML else "picture"
+        els += '<%s xmlns:r="%s" r:id="%s"/>' % (tag, NS_REL, rid)
+    m = _re.search(r"<(oleObjects|controls|webPublishItems|tableParts|extLst)\b|</worksheet>", sx)
+    sx = sx[:m.start()] + els + sx[m.start():]
+    data[opart] = sx.encode("utf-8")
+    ct = data["[Content_Types].xml"].decode("utf-8")
+    for ext, typ in (("vml", "application/vnd.openxmlformats-officedocument.vmlDrawing"), ("png", "image/png"),
+                     ("jpeg", "image/jpeg"), ("jpg", "image/jpeg")):
+        if any(n.endswith("." + ext) for n in copies) and ('Extension="%s"' % ext) not in ct:
+            ct = ct.replace("<Default ", '<Default Extension="%s" ContentType="%s"/><Default ' % (ext, typ), 1)
+    data["[Content_Types].xml"] = ct.encode("utf-8")
+    data.update(copies)
+    order = [i.filename for i, _ in items] + [n for n in sorted(copies) if n not in {i.filename for i, _ in items}]
+    if rels_name not in order:
+        order.append(rels_name)
+    with ZipFile(out, "w", ZIP_DEFLATED, allowZip64=True) as zw:
+        for n in order:
+            zw.writestr(n, data[n])
+    notes.append("restored the source sheet's header picture (K watermark) and background picture")
+
+
 def main():
     work = sys.argv[1]
     with open(os.path.join(work, "request.json"), encoding="utf-8") as f:
@@ -326,6 +461,8 @@ def main():
     wb.properties.lastModifiedBy = "Records by Karma"
     with ZipFile(out, "w", ZIP_DEFLATED, allowZip64=True) as archive:
         ExcelWriter(wb, archive).save()
+    if req["mode"] == "template" and req.get("karma_pack"):
+        restore_pictures(req["template"], req["sheet"], out, notes)
     with open(os.path.join(work, "result.json"), "w", encoding="utf-8") as f:
         json.dump({"notes": notes}, f)
 
