@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // ADM-TPL-05 Template versioning and retirement: every published version of
 // builder formats, and effective-dated retirement of any library format (a

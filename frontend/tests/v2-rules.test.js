@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 import {test, expect, afterEach, vi} from 'vitest';
 import {mountAt, settle} from '../src/v2/testing/harness.js';
 

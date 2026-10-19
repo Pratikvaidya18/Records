@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // GOV01 register and layout builder: drafts with autosave history, column
@@ -1554,7 +1556,7 @@ func govFirstPagePNG(ctx context.Context, pdf []byte) ([]byte, error) {
 	}
 	cctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
-	if out, err := exec.CommandContext(cctx, bin, "-png", "-r", "96", "-f", "1", "-l", "1", "-singlefile", in, filepath.Join(dir, "page")).CombinedOutput(); err != nil {
+	if out, err := exec.CommandContext(cctx, bin, "-png", "-r", "130", "-f", "1", "-l", "1", "-singlefile", in, filepath.Join(dir, "page")).CombinedOutput(); err != nil {
 		return nil, fmt.Errorf("pdftoppm: %v %s", err, truncate(string(out), 200))
 	}
 	return os.ReadFile(filepath.Join(dir, "page.png"))

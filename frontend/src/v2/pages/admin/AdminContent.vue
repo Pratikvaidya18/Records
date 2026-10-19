@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // ADM01 CMS and product labels (workstream E): edit the public site's copy
 // blocks from a fixed schema, preview them at desktop, tablet and phone width,

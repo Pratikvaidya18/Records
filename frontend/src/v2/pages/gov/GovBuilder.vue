@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // GOV01 Simple register and layout builder (also ADM-TPL-03 mapping studio).
 // Guided steps for a non-technical authorised operator: start → scope →

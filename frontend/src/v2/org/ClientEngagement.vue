@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // CON02 Client engagement and handoffs: scope, services, interval, client
 // contacts, responsible preparer and reviewer (maker-checker), and the

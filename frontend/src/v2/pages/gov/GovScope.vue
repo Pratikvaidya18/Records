@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // ADM-SCOPE-01 Scope rule configuration: what triggers inclusion (the
 // owner's APPLICABILITY_MATRIX plus published changes). Edits are drafts;

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 
 package platform
 
@@ -65,12 +65,34 @@ func grantWorkspaceForKind(kind string) string {
 	return "company"
 }
 
-func grantScopeCaps(scope string) []string {
+// grantScopeCaps mirrors the client's own roles so a grant never gives more
+// than a member of that org could hold: read = the auditor role (read-only,
+// including the read capabilities other areas add to it); prepare = the
+// preparer role of the org kind. Administration capabilities (people,
+// billing, locations, privacy, grants) are never included.
+func grantScopeCaps(scope, orgKind string) []string {
+	base := roleTable["auditor"].Caps
 	if scope == "prepare" {
-		return caps(readCaps, prepareCaps)
+		id := "preparer"
+		switch orgKind {
+		case "consultant":
+			id = "consultant_preparer"
+		case "contractor":
+			id = "contractor_preparer"
+		}
+		base = caps(base, roleTable[id].Caps)
 	}
-	return caps(readCaps)
+	out := []string{}
+	for _, c := range base {
+		if !contains(grantNeverCaps, c) {
+			out = append(out, c)
+		}
+	}
+	return out
 }
+
+var grantNeverCaps = []string{"access.manage", "billing.manage", "location.manage", "organization.manage", "privacy.manage", "support.grant",
+	"dataset.delete", "audit.read", "activity.read"}
 
 // actingCtx switches an authenticated caller into a client org when the
 // request names one in X-Records-Acting-Org and an active grant allows it.
@@ -98,7 +120,7 @@ func (s *Server) actingCtx(r *http.Request, a *authCtx) (*authCtx, *apiError) {
 	}
 	c := &authCtx{User: a.User, Org: orgView(o), Session: a.Session, caps: map[string]bool{}, Grant: &g}
 	c.Role = roleDef{ID: a.Role.ID, Label: a.Role.Label + " · support access (" + scope + ")", Workspace: grantWorkspaceForKind(o.Kind),
-		OrgKinds: []string{o.Kind}, Caps: grantScopeCaps(g.Scope)}
+		OrgKinds: []string{o.Kind}, Caps: grantScopeCaps(g.Scope, o.Kind)}
 	for _, x := range c.Role.Caps {
 		c.caps[x] = true
 	}

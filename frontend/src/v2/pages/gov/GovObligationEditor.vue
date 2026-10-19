@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // ADM-LIB-02 Obligation editor (with ADM-VAR-01 variants for this
 // obligation). Every edit, template assignment, retirement and variant is a

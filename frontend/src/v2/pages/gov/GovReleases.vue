@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // GOV04 Review, publication and rollback (also ADM-REL-01 release manager).
 // The server enforces maker ≠ checker ≠ publisher and requires passed

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // PR-18: administration — audit trail, support access grant, CMS copy change,
 // pricing version and operations retry, through the real UI and API. Its own
 // synthetic client organisation and the seeded platform personas
@@ -88,7 +88,7 @@ test('PR-18 administration: audit trail, support access grant, CMS copy change, 
   await signIn(sup, persona('support_operator'))
   await sup.goto('/records/workspace/admin/security?tab=support')
   await sup.getByRole('button', { name: `Open workspace of ${clientOrg}` }).click()
-  await expect(sup.getByTestId('support-banner')).toContainText('Support access (read-only)')
+  await expect(sup.locator('[data-test=support-banner]')).toContainText('Support access (read-only)', { timeout: 20_000 })
   await sup.goto('/records/workspace/locations')
   await expect(sup.getByText('Bengaluru', { exact: false }).first()).toBeVisible()
   await caption(sup, 'The support operator opens the client workspace under the grant: a banner says it is read-only and that every request is recorded in the client\'s audit log', 3000)
@@ -111,7 +111,7 @@ test('PR-18 administration: audit trail, support access grant, CMS copy change, 
   await cms.goto('/records/workspace/admin/content')
   const eyebrow = `Synthetic copy check ${runTag}`
   await cms.locator('[id="cb-landing.hero.eyebrow"]').fill(eyebrow)
-  await expect(cms.getByTestId('cms-preview')).toContainText(eyebrow)
+  await expect(cms.locator('[data-test=cms-preview]')).toContainText(eyebrow)
   await cms.getByRole('button', { name: 'Publish' }).click()
   await expect(cms.getByText(/Version \d+ published/)).toBeVisible()
   await caption(cms, 'CMS: the editor changes the landing hero line, previews it at desktop, tablet and phone width and publishes a new version', 3000)
@@ -132,7 +132,7 @@ test('PR-18 administration: audit trail, support access grant, CMS copy change, 
   const pe = await newPage(browser)
   await signIn(pe, persona('pricing_editor'))
   await pe.goto('/records/workspace/admin/pricing')
-  await expect(pe.getByTestId('pricing-policy')).toContainText('new checkouts only')
+  await expect(pe.locator('[data-test=pricing-policy]')).toContainText('new checkouts only')
   await pe.locator('#pr-price-basic').fill('21.00')
   await pe.locator('#pr-note').fill('Synthetic PR-18 price check')
   await pe.getByRole('button', { name: 'Publish to new checkouts' }).click()

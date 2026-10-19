@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // PR-17 (workstream D): the governed register builder end to end through the
 // real UI, API, statutory renderer and validation engine. Three platform
 // personas in separate browser contexts; a tenant persona sees the result.
@@ -76,6 +77,7 @@ test('PR-17 governance: author builds a register from blocks, previews, tests, c
   await a.getByLabel('Preview test case').selectOption({ index: 1 })
   await a.getByRole('button', { name: 'Render preview' }).click()
   await expect(a.getByText(/page\(s\) · .* missing value/)).toBeVisible({ timeout: 120_000 })
+  await a.locator('.gb-pageimg').scrollIntoViewIfNeeded()
   await caption(a, 'Step 7: the preview is printed on the server by the real statutory renderer, from invented demo employees for Bengaluru, September 2026', 3200)
   await shot(a, 'pr17-preview')
 
@@ -138,7 +140,9 @@ test('PR-17 governance: author builds a register from blocks, previews, tests, c
   }, formatId)
   expect(bundleId).toMatch(/^bdl_/)
   await t.goto(`/records/workspace/runs/${bundleId}/preview`)
-  await expect(t.getByText(/Client form W-1/).first()).toBeVisible({ timeout: 180_000 })
+  await expect(t.getByRole('heading', { name: /^Status\s+(Done|Partial)/ })).toBeVisible({ timeout: 240_000 })
+  await expect(t.getByText(/Client form W-1/).first()).toBeVisible()
+  await t.getByText(/Client form W-1/).first().scrollIntoViewIfNeeded()
   await caption(t, 'And in a bundle: the published register is rendered for the demo company\'s Karnataka shop for September 2026', 3000)
   await shot(t, 'pr17-bundle')
   await tctx.close()

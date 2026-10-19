@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // CL-POL-02 Wage structure notes (optional, helps audits): basic %, salary
 // heads with the Component_Mapping_Master columns (PF / ESI / minimum-wage

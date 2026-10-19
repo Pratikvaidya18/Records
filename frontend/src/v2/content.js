@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // CMS copy (ADM01, workstream E): the public site reads published copy from
 // GET /api/v2/content and falls back to the built-in text in
 // content/copy-defaults.json for every block not overridden.
