@@ -219,6 +219,8 @@ type Repository interface {
 	ListChat(orgID, userID string) ([]ChatMessage, error)
 	AppendChat(m ChatMessage, keep int) error
 	ClearChat(orgID, userID string) error
+
+	reviewRepository // phase 2 workstream B (store_review.go)
 }
 
 // ReturnStatus is user-recorded filing progress for one return instance. It is
@@ -249,6 +251,7 @@ type fileState struct {
 	InvoiceSeq    int                           `json:"invoice_seq"`
 	Returns       map[string]ReturnStatus       `json:"returns"` // key org_id|return id
 	Chats         map[string][]chatRecord       `json:"chats"`   // key org_id|user_id
+	Review        reviewState                   `json:"review"`  // phase 2 workstream B (store_review.go)
 }
 
 type FileStore struct {
@@ -314,6 +317,7 @@ func (f *FileStore) initMaps() {
 	if st.Chats == nil {
 		st.Chats = map[string][]chatRecord{}
 	}
+	st.initReviewMaps() // phase 2 workstream B
 }
 
 // persist writes the state atomically. Caller holds f.mu (write).

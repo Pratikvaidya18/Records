@@ -42,6 +42,9 @@ type Location struct {
 	Registrations      map[string]string `json:"registrations,omitempty"` // e.g. "se": "...", "factory_licence": "...", "clra_licence": "...", "pf_code": "...", "esi_code": "..."
 	Headcount          int               `json:"headcount,omitempty"`
 	ManagerName        string            `json:"manager_name,omitempty"`
+	// EntityID is the legal entity (company, consultant client or contractor
+	// employer) the location belongs to; empty means the org's default entity.
+	EntityID string `json:"entity_id,omitempty"`
 }
 
 // ---------- canonical workforce facts ----------
