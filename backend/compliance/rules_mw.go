@@ -115,7 +115,7 @@ func (c *vctx) mwFloor(p *prepared) (mwFloorResult, bool) {
 	reg := c.e.reg
 	switch {
 	case !reg.HasKey("min_wage.monthly", state):
-		return mwFloorResult{reason: "minimum wage: no sourced table for state " + state}, false
+		return mwFloorResult{reason: "minimum wage: no rate on file for " + state + " (no organisation MW_Rate_Master row, owner table or sourced table)"}, false
 	case skill == "":
 		return mwFloorResult{reason: "minimum wage: skill category not supplied for some employees"}, false
 	}

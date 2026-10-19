@@ -3,6 +3,7 @@
 // DELETE /members and GET /roles. Until the server has them (404), the page
 // shows the spec's Unavailable state. No email is sent: the administrator
 // hands over the initial password.
+import LocationPicker from '../components/LocationPicker.vue'; // phase 2 A: paged, searchable
 import {ref, reactive, computed, onMounted} from 'vue';
 import ApiAlert from '../components/ApiAlert.vue';
 import Unavailable from '../components/Unavailable.vue';
@@ -94,7 +95,7 @@ async function remove(m) {
         </div>
         <fieldset v-if="needsLocations" class="r-section-sm">
           <legend class="r-label">Locations this person may see</legend>
-          <div class="r-checks"><label v-for="l in store.locations || []" :key="l.id" class="r-check"><input type="checkbox" :value="l.id" v-model="f.location_ids" /> {{ l.name }}</label></div>
+          <LocationPicker v-model="f.location_ids" multiple label="Locations this person may see" />
           <span v-if="fe.location_ids" class="r-field-error">{{ fe.location_ids }}</span>
         </fieldset>
         <div class="r-form-actions"><button type="submit" class="r-btn r-primary" :disabled="busy === 'add'">{{ busy === 'add' ? 'Adding…' : 'Add person' }}</button><button type="button" class="r-btn r-ghost" @click="adding = false">Cancel</button></div>

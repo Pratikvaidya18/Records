@@ -21,7 +21,7 @@ onMounted(async () => {
   if (!store.locations?.length) adding.value = true;
 });
 
-const locCount = computed(() => store.locations?.length || 0);
+const locCount = computed(() => store.locationsTotal || store.locations?.length || 0);
 const dataCount = computed(() => store.datasets?.length || 0);
 
 async function go(i) {
@@ -86,7 +86,8 @@ async function locationSaved() {
         <h2 id="ob-step-h" tabindex="-1">Locations</h2>
         <p class="r-small r-muted">Add each establishment. For contractor sites, name the principal employer and the contractor.</p>
         <ul v-if="locCount" class="r-onb-locs">
-          <li v-for="l in store.locations" :key="l.id"><strong>{{ l.name }}</strong> <span class="r-muted r-small">{{ l.city }}, {{ l.state }}</span></li>
+          <li v-for="l in (store.locations || []).slice(0, 20)" :key="l.id"><strong>{{ l.name }}</strong> <span class="r-muted r-small">{{ l.city }}, {{ l.state }}</span></li>
+          <li v-if="locCount > 20" class="r-small r-muted">and {{ (locCount - 20).toLocaleString('en-IN') }} more. <RLink to="/records/workspace/locations">See all locations</RLink></li>
         </ul>
         <div v-if="adding" class="r-soft"><LocationForm id-prefix="ob" @saved="locationSaved" @cancel="adding = false" /></div>
         <button v-else type="button" class="r-btn" @click="adding = true">Add {{ locCount ? 'another' : 'a' }} location</button>

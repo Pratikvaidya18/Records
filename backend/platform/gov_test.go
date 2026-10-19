@@ -35,7 +35,7 @@ func newGovEnv(t *testing.T) *testEnv {
 	}
 	formats, _ := filepath.Abs("../../formats/source")
 	fake := func(ctx context.Context, html []byte, p render.PrintPlan) ([]byte, render.PrintInfo, error) {
-		return []byte("%PDF-1.4 fake " + sha256Hex(html)), render.PrintInfo{Engine: "fake", Planned: len(p.Pages)}, nil
+		return append([]byte("%PDF-1.4 fake "), html...), render.PrintInfo{Engine: "fake", Planned: len(p.Pages)}, nil
 	}
 	rend := statutory.New(statutory.Config{FormatsDir: formats, Print: fake, SkipXLSX: true})
 	dir := t.TempDir()
@@ -331,7 +331,7 @@ func TestGovReleaseSeparationPublishRollback(t *testing.T) {
 	if r := checker.do("POST", "/gov/releases/"+id+"/publish", map[string]any{}); r.Status != 403 {
 		t.Fatalf("checker published: %d", r.Status)
 	}
-	if r := publisher.do("POST", "/gov/releases/"+id+"/publish", map[string]any{"note": "go"}); r.Status != 200 {
+	if r := publisher.do("POST", "/gov/releases/"+id+"/publish", map[string]any{"note": "go", "effective_from": "2026-01-01"}); r.Status != 200 {
 		t.Fatalf("publish: %d %s", r.Status, r.Body)
 	}
 	// the format is in the public library and in a tenant bundle
@@ -358,7 +358,7 @@ func TestGovReleaseSeparationPublishRollback(t *testing.T) {
 	author.do("POST", "/gov/sandbox/runs", map[string]any{"release_id": id2})
 	author.do("POST", "/gov/releases/"+id2+"/submit", map[string]any{})
 	checker.do("POST", "/gov/releases/"+id2+"/review", map[string]any{"decision": "approve"})
-	if r := publisher.do("POST", "/gov/releases/"+id2+"/publish", map[string]any{}); r.Status != 200 {
+	if r := publisher.do("POST", "/gov/releases/"+id2+"/publish", map[string]any{"effective_from": "2026-10-01"}); r.Status != 200 {
 		t.Fatalf("publish v2: %d %s", r.Status, r.Body)
 	}
 	if r := e.client().do("GET", "/library/"+l.FormatID, nil); !strings.Contains(string(r.Body), "Client form 1B") {
@@ -411,7 +411,7 @@ func TestGovOrgScopedLayoutVisibleToThatOrgOnly(t *testing.T) {
 	author.do("POST", "/gov/sandbox/runs", map[string]any{"release_id": id})
 	author.do("POST", "/gov/releases/"+id+"/submit", map[string]any{})
 	checker.do("POST", "/gov/releases/"+id+"/review", map[string]any{"decision": "approve"})
-	if r := publisher.do("POST", "/gov/releases/"+id+"/publish", map[string]any{}); r.Status != 200 {
+	if r := publisher.do("POST", "/gov/releases/"+id+"/publish", map[string]any{"effective_from": "2026-01-01"}); r.Status != 200 {
 		t.Fatalf("publish: %d %s", r.Status, r.Body)
 	}
 	if r := tenant.do("GET", "/library/"+l.FormatID, nil); r.Status != 200 {

@@ -100,3 +100,21 @@ func TestLocationListPagesFiltersAndSearches(t *testing.T) {
 		t.Fatalf("isolation %v", r["total"])
 	}
 }
+
+// With more than 500 locations the work context answers with counts, not
+// every location; the switcher pages through GET /locations?entity_id=.
+func TestWorkContextCountsOnlyForLargeOrganisations(t *testing.T) {
+	e := newEnv(t)
+	a := e.client().mustRegister("ctx-large@example.com")
+	locs := [][]string{}
+	for i := 0; i < 501; i++ {
+		locs = append(locs, locRowOf(fmt.Sprintf("CX%04d", i), fmt.Sprintf("Synthetic context site %04d", i), "", "641604", "", "shop", ""))
+	}
+	m := a.startImport(importWorkbook(t, nil, locs, nil, nil))
+	orgMustStatus(t, a.do("POST", "/onboarding/imports/"+m["id"].(string)+"/commit", nil), 200, "commit")
+	v := orgMustStatus(t, a.do("GET", "/me/context", nil), 200, "context")
+	ents := v["entities"].([]any)
+	if v["locations_paged"] != true || len(v["locations"].([]any)) != 0 || ents[0].(map[string]any)["location_count"].(float64) != 501 {
+		t.Fatalf("large context %v %v", v["locations_paged"], ents[0])
+	}
+}

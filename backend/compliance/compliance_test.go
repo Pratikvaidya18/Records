@@ -454,7 +454,7 @@ func TestMinimumWageSample(t *testing.T) {
 		}
 	}
 	// Lakshadweep: no owner table and no sourced table → not checked, never passed.
-	if !hasUnchecked(r, "minimum wage: no sourced table for state Lakshadweep") {
+	if !hasUnchecked(r, "minimum wage: no rate on file for Lakshadweep") {
 		t.Errorf("Lakshadweep should be unchecked: %v", r.Unchecked)
 	}
 	// Pro-rata: 15 of 31 days payable, earned 6800; 14000 × 15/31 = 6774.19 → pass.

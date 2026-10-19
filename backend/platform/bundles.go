@@ -115,6 +115,7 @@ func (j *jobRunner) run(t itemTask) {
 		return
 	}
 	it := b.Items[t.n-1]
+	started := time.Now() // phase 2 Q: per-item timing (bundle_output.go)
 	res, rerr := s.renderItem(b, it)
 	var pdfSHA, xlsxSHA string
 	if rerr == nil {
@@ -150,6 +151,7 @@ func (j *jobRunner) run(t itemTask) {
 			}
 			b.Done++
 		}
+		quickItemOutcome(b, x, res, rerr, time.Since(started)) // phase 2 Q: blocked reason, reuse, timing (bundle_output.go)
 	})
 	if err != nil {
 		log.Printf("platform: bundle %s: %v", t.bundleID, err)
@@ -224,7 +226,8 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
-	return safeRender(govRenderPage(ctx, page), s.rend, workforce.RenderRequest{ // phase 2 D: builder page setup
+	// phase 2 Q: an unchanged item of the previous version is reused by its input hash (bundle_output.go)
+	return s.renderOrReuse(govRenderPage(ctx, page), b, it, page, workforce.RenderRequest{ // phase 2 D: builder page setup
 		// phase 2 A: Org is the location's legal employer (entities.go)
 		Entry: entry, Org: s.employerOrg(org, loc), Location: loc, Period: it.Period, Employees: emps, Months: months, History: history,
 		Watermark: true, Status: bundleStatusText, PreparedAt: s.now(),
@@ -275,23 +278,36 @@ func (s *Server) handleCreateBundle(w http.ResponseWriter, r *http.Request, _ pa
 	if e := decodeJSON(r, &req); e != nil {
 		return e
 	}
-	_, locs, e := s.checkBundleRequest(a, &req)
+	b, e := s.createBundle(w, a, req, nil) // phase 2 Q: shared with quick and saved presets (bundle_quick.go)
 	if e != nil {
 		return e
+	}
+	writeJSON(w, http.StatusAccepted, map[string]any{"id": b.ID, "status": b.Status, "total": b.Total, "not_rendered": len(b.Skipped)})
+	return nil
+}
+
+// createBundle resolves, stores, reserves credits for and queues one bundle.
+// origin is nil for a request built by hand; a quick or saved preset passes
+// its selection (contractor, register kinds), which narrows the items.
+func (s *Server) createBundle(w http.ResponseWriter, a *authCtx, req workforce.BundleRequest, origin *BundleOrigin) (Bundle, *apiError) {
+	_, locs, e := s.checkBundleRequest(a, &req)
+	if e != nil {
+		return Bundle{}, e
 	}
 	apps, e := s.resolve(locs, req)
 	if e != nil {
-		return e
+		return Bundle{}, e
 	}
 	apps = s.scopeApplyOverrides(a.Org.ID, apps)        // phase 2 H: held/excluded obligations are not rendered
 	apps = s.applicabilityPerContractor(a.Org.ID, apps) // phase 2 A: one CLRA set per contractor at a site (location_profile.go)
+	apps = s.quickFilterApps(a.Org.ID, apps, origin)    // phase 2 Q: a preset's contractor and register kinds (bundle_quick.go)
 	locName := map[string]string{}
 	for _, l := range locs {
 		locName[l.ID] = l.Name
 	}
 	tier, _, err := s.effectiveTier(a.Org.ID)
 	if err != nil {
-		return repoErr(err)
+		return Bundle{}, repoErr(err)
 	}
 	b := Bundle{ID: newID("bdl_"), OrgID: a.Org.ID, Status: "queued", Request: req, Tier: tier, CreatedAt: s.now(),
 		Items: []BundleItem{}, Skipped: []workforce.Applicability{}}
@@ -324,20 +340,21 @@ func (s *Server) handleCreateBundle(w http.ResponseWriter, r *http.Request, _ pa
 		it.PDFPath, it.XLSXPath = dir+"/"+name+".pdf", dir+"/"+name+".xlsx"
 		b.Items = append(b.Items, it)
 		if len(b.Items) > maxBundleItems {
-			return errf(http.StatusUnprocessableEntity, "too_many_items", "the request resolves to more than %d items; narrow it", maxBundleItems)
+			return Bundle{}, errf(http.StatusUnprocessableEntity, "too_many_items", "the request resolves to more than %d items; narrow it", maxBundleItems)
 		}
 	}
 	b.Total = len(b.Items)
 	if b.Total == 0 {
-		return &apiError{Status: http.StatusUnprocessableEntity, Code: "no_applicable_formats",
+		return Bundle{}, &apiError{Status: http.StatusUnprocessableEntity, Code: "no_applicable_formats",
 			Msg: "no format is applicable to this request; nothing to prepare", Extra: map[string]any{"not_rendered": b.Skipped}}
 	}
+	s.quickStamp(&b, origin) // phase 2 Q: preset and the previous version whose unchanged items are reused (bundle_output.go)
 	// One org cannot queue unbounded render work for the shared workers.
 	s.bundleMu.Lock()
 	active, err := s.repo.ListBundlesByStatus("queued", "running")
 	if err != nil {
 		s.bundleMu.Unlock()
-		return repoErr(err)
+		return Bundle{}, repoErr(err)
 	}
 	n := 0
 	for _, x := range active {
@@ -347,21 +364,22 @@ func (s *Server) handleCreateBundle(w http.ResponseWriter, r *http.Request, _ pa
 	}
 	if n >= maxActiveBundlesPerOrg {
 		s.bundleMu.Unlock()
-		w.Header().Set("Retry-After", "30")
-		return errf(http.StatusTooManyRequests, "too_many_active_bundles", "%d bundles are already being prepared; wait for one to finish", n)
+		if w != nil { // nil for a scheduled run (bundle_saved.go)
+			w.Header().Set("Retry-After", "30")
+		}
+		return Bundle{}, errf(http.StatusTooManyRequests, "too_many_active_bundles", "%d bundles are already being prepared; wait for one to finish", n)
 	}
 	err = s.repo.PutBundle(b)
 	s.bundleMu.Unlock()
 	if err != nil {
-		return repoErr(err)
+		return Bundle{}, repoErr(err)
 	}
 	if e := s.reserveCredits(a, b); e != nil { // phase 2: credit-gated generation (admin_credits.go)
 		_ = s.repo.DeleteBundle(b.OrgID, b.ID)
-		return e
+		return Bundle{}, e
 	}
 	s.jobs.enqueue(b)
-	writeJSON(w, http.StatusAccepted, map[string]any{"id": b.ID, "status": b.Status, "total": b.Total, "not_rendered": len(b.Skipped)})
-	return nil
+	return b, nil
 }
 
 // recoverInterruptedBundles marks jobs left queued/running by a restart.
@@ -415,7 +433,8 @@ func (s *Server) finishBundle(b Bundle) {
 	if err != nil {
 		log.Printf("platform: bundle %s: %v", b.ID, err)
 	}
-	s.onBundleFinished(b) // phase 2: settle credits, notify (admin_credits.go)
+	s.onBundleFinished(b)    // phase 2: settle credits, notify (admin_credits.go)
+	s.quickBundleFinished(b) // phase 2 Q: scheduled preset notification (bundle_saved.go)
 }
 
 func csvSafe(v string) string {
@@ -473,7 +492,8 @@ func (s *Server) assembleZip(b Bundle) ([]byte, error) {
 		} else if it.XLSXSHA256 == "" {
 			xlsxPath = ""
 		}
-		row := []string{strconv.Itoa(it.N), it.Status, it.LocationName, it.ActCode, it.Period, it.Regime, it.FormCode, it.Title, it.FormatID,
+		// phase 2 Q: status "blocked" for a refused item (bundle_output.go)
+		row := []string{strconv.Itoa(it.N), quickIndexStatus(it), it.LocationName, it.ActCode, it.Period, it.Regime, it.FormCode, it.Title, it.FormatID,
 			strconv.Itoa(it.Pages), strconv.Itoa(it.MissingCount), pdfPath, xlsxPath, it.PDFSHA256, it.XLSXSHA256, it.Error}
 		for i := range row {
 			row[i] = csvSafe(row[i])
@@ -584,6 +604,7 @@ func (s *Server) bundleReadme(b Bundle) string {
 	for _, sk := range b.Skipped {
 		p("  %s @ %s %s — %s: %s", sk.FormatID, s.locationLabel(b.OrgID, sk.LocationID), sk.Period, sk.State, sk.Reason)
 	}
+	s.quickReadme(p, b) // phase 2 Q: blocked items in plain words, reused items, naming (bundle_output.go)
 	p("")
 	p("Limitations:")
 	p("  * Outputs are prepared from the client's data as supplied; they are not legally certified and are not filed with any authority.")
@@ -607,7 +628,8 @@ func (s *Server) locationLabel(orgID, id string) string {
 func bundleView(b Bundle) map[string]any {
 	return map[string]any{"id": b.ID, "status": b.Status, "done": b.Done, "failed": b.Failed, "total": b.Total, "items": b.Items,
 		"not_rendered": b.Skipped, "request": b.Request, "created_at": b.CreatedAt, "finished_at": b.FinishedAt,
-		"zip_sha256": b.ZipSHA256, "zip_size": b.ZipSize, "downloaded": b.Downloaded, "error": b.Error}
+		"zip_sha256": b.ZipSHA256, "zip_size": b.ZipSize, "downloaded": b.Downloaded, "error": b.Error,
+		"origin": b.Origin} // phase 2 Q: preset, previous version, reuse (bundle_output.go)
 }
 
 func (s *Server) handleListBundles(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {

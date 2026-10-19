@@ -37,7 +37,7 @@ var rcRcases4 = []rcase{
 	{"BON-001", "eligible at salary 17000", rcBoth(rcLowSalary(0), rcBonus(0, rcBonusOK)), "pass"},
 	{"BON-001", "eligible at salary 32000", rcBonus(0, rcBonusOK), "fail"},
 	{"BONU-089", "eligible and paid", rcBoth(rcLowSalary(0), rcBonus(0, rcBonusOK)), "pass"},
-	{"BONU-089", "salary exactly 21000 marked not eligible", rcBoth(rcSetM(0, func(m *workforce.MonthRecord) { m.Rates = map[string]string{"basic": "21000.00"} }), rcBonus(0, workforce.BonusCase{AccountingYear: "2024-25", Eligible: "N"})), "fail"},
+	{"BONU-089", "salary exactly 21000 marked not eligible, days worked not supplied", rcBoth(rcSetM(0, func(m *workforce.MonthRecord) { m.Rates = map[string]string{"basic": "21000.00"} }), rcBonus(0, workforce.BonusCase{AccountingYear: "2024-25", Eligible: "N"})), "unchecked"},
 	{"BONU-089", "salary 21000.01 not eligible", rcBoth(rcSetM(0, func(m *workforce.MonthRecord) { m.Rates = map[string]string{"basic": "21000.01"} }), rcBonus(0, workforce.BonusCase{AccountingYear: "2024-25", Eligible: "N"})), "pass"},
 	{"BON-003", "8.33%", rcBoth(rcLowSalary(0), rcBonus(0, rcBonusOK)), "pass"},
 	{"BON-003", "8%", rcBoth(rcLowSalary(0), rcBonus(0, workforce.BonusCase{AccountingYear: "2024-25", Eligible: "Y", Percentage: "8", Amount: "6720", PaymentDate: "2025-10-15"})), "fail"},

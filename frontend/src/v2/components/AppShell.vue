@@ -51,7 +51,7 @@ const BADGE = {HOME03: () => runningBundles.value};
 const wsLabel = computed(() => MENUS[access.value.workspace]?.label || '');
 const crumb = computed(() => SCREENS[route.name]?.title || '');
 const scopeText = computed(() => {
-  const n = run.locationIds.length, all = store.locations?.length || 0;
+  const n = run.locationIds.length, all = store.locationsTotal || store.locations?.length || 0;
   return !all ? '' : n === all ? `All ${all} locations` : `${n} of ${all} locations`;
 });
 const periodText = computed(() => !run.periods.length ? '' : run.periods.length === 1 ? periodLabel(run.periods[0]) : `${periodLabel(runFrom.value)} – ${periodLabel(runTo.value)}`);

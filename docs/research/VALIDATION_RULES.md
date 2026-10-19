@@ -2,22 +2,22 @@
 
 Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (run `RECORDS_UPDATE_DOCS=1 go test ./compliance -run TestRuleDocs`). Do not edit by hand.
 
-**287 rules**: 130 owner rules (canonical ids from the owner's rule workbooks) and 157 Records extensions (origin `records_extension`).
+**289 rules**: 130 owner rules (canonical ids from the owner's rule workbooks) and 159 Records extensions (origin `records_extension`).
 
 | Tier | Rules in the tier | Rules a plan at this tier runs |
 |---|---|---|
 | free | 113 | 113 |
 | basic | 87 | 200 |
-| premium | 84 | 284 |
-| platinum | 3 | 287 |
+| premium | 86 | 286 |
+| platinum | 3 | 289 |
 
 | Family | Rules |
 |---|---|
 | Identity and employee master (`identity_master`) | 23 |
 | Arithmetic (`arithmetic`) | 14 |
 | Logic and dates (`logical_dates`) | 16 |
-| Attendance and working time (`attendance_time`) | 23 |
-| Minimum wages (`wages_minimum`) | 9 |
+| Attendance and working time (`attendance_time`) | 24 |
+| Minimum wages (`wages_minimum`) | 10 |
 | Payment of wages (`wages_payment`) | 10 |
 | Deductions and fines (`deductions_fines`) | 12 |
 | Provident fund (EPF) (`pf_epf`) | 18 |
@@ -42,15 +42,15 @@ Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (r
 
 | Implementation status | Rules |
 |---|---|
-| implemented | 278 |
+| implemented | 280 |
 | not_applicable | 1 |
 | not_checkable | 5 |
 | payroll_engine | 3 |
 
 | Rule provenance status | Rules |
 |---|---|
-| corroborated_secondary | 74 |
-| engineering_default | 82 |
+| corroborated_secondary | 75 |
+| engineering_default | 83 |
 | owner_supplied_unverified | 131 |
 
 ## Result states
@@ -244,9 +244,11 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 | ATT-012 | records_extension | attendance_time | Attendance | Rest interval after five hours | premium | error |  | Factories Act 1948 s.55 | Factories Act 1948 Ch. VI; OSH&WC Code 2020 (from 2025-11-21). Secondary: https://www.casemine.com/in/column/working-hours-under-the-factories-act,-1948/view ; https://labour.gov.in/en/faqs-occupational-safety-health-and-working-conditions-osh-code-2020 (s.55 text: https://tilakmarg.com/acts/factories-act-1948-chapter-vi-working-hours-of-adults/) | corroborated_secondary |  | ruleATT012 | TestRuleCases/ATT-012 | implemented |
 | ATT-013 | records_extension | attendance_time | Attendance | Work on a weekly off or holiday needs a substitute holiday | premium | warning |  | Factories Act 1948 s.52(1) proviso; OSH&WC Code 2020 s.26(2) | Factories Act 1948 Ch. VI; OSH&WC Code 2020 (from 2025-11-21). Secondary: https://www.casemine.com/in/column/working-hours-under-the-factories-act,-1948/view ; https://labour.gov.in/en/faqs-occupational-safety-health-and-working-conditions-osh-code-2020 | corroborated_secondary |  | ruleATT013 | TestRuleCases/ATT-013 | implemented |
 | ATT-014 | records_extension | attendance_time | Attendance | Work on a national holiday | premium | warning |  | State National and Festival Holidays Acts (e.g. Karnataka 1963, Tamil Nadu 1958) | State N&FH Acts; matrix: https://simpliance.in/nfh_detail/karnataka ; https://simpliance.in/nfh_detail/tamil-nadu | corroborated_secondary |  | ruleATT014 | TestRuleCases/ATT-014 | implemented |
+| NFH-001 | records_extension | attendance_time | Attendance | National and festival holidays paid | premium | error |  | State National and Festival Holidays Acts (e.g. Karnataka 1963, Tamil Nadu 1958, Maharashtra S&E Act 2017 s.18); Payment of Wages Act 1936 s.7 | State N&FH Acts; matrix: https://simpliance.in/nfh_detail/karnataka ; https://simpliance.in/nfh_detail/tamil-nadu | corroborated_secondary |  | ruleNFH001 | TestRuleCases/NFH-001 | implemented |
 | ATT-015 | records_extension | attendance_time | Attendance | Half day not recorded with a full-day time | free | warning |  | Records data integrity (attendance register) | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleATT015 | TestRuleCases/ATT-015 | implemented |
 | MW-002 | records_extension | wages_minimum | Min Wages | Piece-rated earnings at least the time-rated minimum | premium | warning |  | Minimum Wages Act 1948 s.17; Code on Wages 2019 s.6 | Minimum Wages Act 1948 s.17; Code on Wages 2019 s.6 | engineering_default |  | ruleMW002 | TestRuleCases/MW-002 | implemented |
 | MW-003 | records_extension | wages_minimum | Min Wages | Minimum-wage revision inside the wage period | premium | warning |  | Minimum Wages Act 1948 s.3/s.5 (revision notification); Code on Wages 2019 s.8 | Minimum Wages Act 1948 s.5; Code on Wages 2019 s.8 | engineering_default |  | ruleMW003 | TestRuleCases/MW-003 | implemented |
+| MW-004 | records_extension | wages_minimum | Min Wages | Minimum-wage (VDA) revision on file for the period | premium | warning |  | Minimum Wages Act 1948 ss.3, 4 (variable dearness allowance); Code on Wages 2019 ss.6, 8 | Minimum Wages Act 1948 s.4; Code on Wages 2019 s.6 | engineering_default |  | ruleMW004 | TestRuleCases/MW-004 | implemented |
 | PAY-001 | records_extension | wages_payment | Payment | Wages paid within the time limit | basic | error |  | Payment of Wages Act 1936 s.5(1); Code on Wages 2019 s.17(1) | Payment of Wages Act 1936 s.5; Code on Wages 2019 s.17 (from 2025-11-21). Secondary: https://hrylabour.gov.in/content/payment_wages ; https://tilakmarg.com/acts/code-on-wages-2019-chapter-iii-payment-of-wages/ | corroborated_secondary |  | rulePAY001 | TestRuleCases/PAY-001 | implemented |
 | PAY-002 | records_extension | wages_payment | Payment | Final wages within two days of leaving | basic | error |  | Payment of Wages Act 1936 s.5(2); Code on Wages 2019 s.17(2) | Payment of Wages Act 1936 s.5; Code on Wages 2019 s.17 (from 2025-11-21). Secondary: https://hrylabour.gov.in/content/payment_wages ; https://tilakmarg.com/acts/code-on-wages-2019-chapter-iii-payment-of-wages/ | corroborated_secondary |  | rulePAY002 | TestRuleCases/PAY-002 | implemented |
 | PAY-004 | records_extension | wages_payment | Payment | Payment mode valid and bank payments referenced | basic | warning |  | Payment of Wages Act 1936 s.6; Code on Wages 2019 s.15 | Payment of Wages Act 1936 s.6; Code on Wages 2019 s.15 (text: https://tilakmarg.com/acts/code-on-wages-2019-chapter-iii-payment-of-wages/) | corroborated_secondary |  | rulePAY004 | TestRuleCases/PAY-004 | implemented |
@@ -618,3 +620,38 @@ Encoded by `tools/owner_data/extract_tables.py` from the owner's workbooks (stat
 | Uttar Pradesh | 6 (2025-01-01, 2025-10-01) | 0 | not applicable | 15/10/15, CF 45 |  + 0 |
 | Uttarakhand | 30 (2025-01-01, 2025-04-01, 2026-04-01) | 0 | not applicable | 18/8/NA, CF 45 | 04-14, 08-15, 10-02 + 0 |
 | West Bengal | 42 (2025-01-01, 2025-07-01, 2026-01-01) | 0 | 3 / 30, Half Yearly | 14/10/14, CF 28 |  + 0 |
+| andaman and nicobar islands | 12 (2025-01-01, 2025-07-01, 2026-01-01) | 0 | not applicable | — | — |
+| andhra pradesh | 264 (2025-01-01, 2025-10-01, 2026-04-01) | 16 | 30 / 70, Yearly | 15/12/12, CF 60 | 01-26, 05-01, 08-15, 10-02 + 4 |
+| arunachal pradesh | 12 (2016-04-01, 2025-01-01) | 0 | not applicable | — | — |
+| assam | 16 (2025-01-01, 2025-06-01, 2026-01-01) | 0 | not applicable | 18/8/7, CF 45 | 01-26, 05-01, 08-15, 10-02 + 0 |
+| bihar | 13 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | not applicable | 18/12/12, CF 45 | 01-26, 05-01, 08-15, 10-02 + 4 |
+| chandigarh | 112 (2025-01-01, 2025-10-01) | 0 | 5 / 20, Monthly | 18/7/7, CF 30 | 01-26, 08-15, 10-02 + 4 |
+| chhattisgarh | 36 (2025-01-01, 2025-11-01, 2026-04-01) | 0 | 15 / 45, Half Yearly | 18/8/NA, CF 45 |  + 0 |
+| dadra and nagar haveli and daman and diu | 15 (2025-01-01, 2025-04-01, 2026-04-01) | 12 | not applicable | 18/7/7, CF 63 | 01-26, 05-01, 08-15, 10-02, 12-19 + 2 |
+| delhi | 12 (2025-01-01, 2025-10-01) | 0 | 0.75 / 2.25, Half Yearly | 15/12/12, CF 45 |  + 0 |
+| goa | 570 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 60 / 180, Half Yearly | 15/6/9, CF 45 | 01-26, 05-01, 08-15, 10-02, 12-19 + 2 |
+| gujarat | 243 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 6 / 12, Half Yearly | 18/7/7, CF 63 | 01-26, 08-15, 10-02 + 0 |
+| haryana | 46 (2025-01-01, 2025-07-01, 2026-01-01, 2026-04-01) | 0 | 35 / 70, Monthly | 18/7/7, CF 30 | 01-26, 08-15, 10-02 + 5 |
+| himachal pradesh | 488 (2025-01-01, 2025-04-01) | 0 | not applicable | 18/7/7, CF 30 | 01-26, 08-15, 10-02 + 0 |
+| jammu and kashmir | 10 (2022-10-17, 2025-01-01) | 0 | not applicable | 30/14/NA, CF 90 | 01-26, 08-15, 10-02 + 4 |
+| jharkhand | 36 (2025-01-01, 2025-10-01) | 0 | not applicable | 18/12/12, CF 45 | 01-26, 08-15, 10-02 + 0 |
+| karnataka | 748 (2025-01-01, 2025-04-01, 2026-04-01, 2026-05-22) | 0 | 50 / 100, Yearly | 18/NA/12, CF 45 | 01-26, 05-01, 08-15, 10-02, 11-01 + 0 |
+| kerala | 440 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 50 / 50, Monthly | 12/12/12, CF 24 | 01-26, 05-01, 08-15, 10-02 + 9 |
+| ladakh | 8 (2022-11-02, 2025-01-01) | 0 | not applicable | — | — |
+| madhya pradesh | 12 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 10 / 50, Half Yearly | 30/14/NA, CF 90 |  + 0 |
+| maharashtra | 2811 (2025-01-01, 2025-07-01, 2026-01-01, 2026-07-01) | 326 | 25 / 75, Half Yearly | 5/8/NA, CF 45 | 01-26, 05-01, 08-15, 10-02 + 0 |
+| manipur | 70 (2025-01-01, 2025-03-12) | 0 | not applicable | 18/12/NA, CF 45 |  + 0 |
+| meghalaya | 8 (2025-01-01, 2025-04-01) | 0 | not applicable | 16/12/12, CF 30 | 01-26, 05-01, 08-15, 10-02 + 0 |
+| mizoram | 8 (2023-04-01, 2025-01-01) | 0 | not applicable | — | — |
+| nagaland | 74 (2019-06-14, 2025-01-01) | 0 | not applicable | 16/12/12, CF 30 |  + 0 |
+| odisha | 12 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 10 / 20, Half Yearly | 18/NA/15, CF 30 |  + 0 |
+| puducherry | 212 (2024-09-20, 2025-01-01) | 0 | not applicable | 12/12/12, CF 24 | 01-26, 05-01, 08-15, 10-02 + 3 |
+| punjab | 16 (2025-01-01, 2025-09-01, 2026-05-01) | 0 | 5 / 20, Monthly | 18/7/7, CF 30 | 01-26, 08-15, 10-02 + 4 |
+| rajasthan | 8 (2023-01-01, 2025-01-01) | 0 | not applicable | 30/NA/NA, CF 30 |  + 0 |
+| sikkim | 412 (2022-07-11, 2025-01-01) | 0 | not applicable | 20/12/12, CF 60 |  + 0 |
+| tamil nadu | 1696 (2025-04-01, 2025-09-11, 2026-04-01) | 0 | 20 / 40, Yearly | 12/12/12, CF 45 | 01-26, 05-01, 08-15, 10-02 + 5 |
+| telangana | 166 (2025-01-01, 2025-10-01) | 0 | 2 / 5, Yearly | 15/12/12, CF 60 | 01-26, 05-01, 08-15, 10-02 + 4 |
+| tripura | 148 (2025-01-01, 2025-10-01) | 0 | not applicable | 5/1/14, CF 56 |  + 0 |
+| uttar pradesh | 6 (2025-01-01, 2025-10-01) | 0 | not applicable | 15/10/15, CF 45 |  + 0 |
+| uttarakhand | 30 (2025-01-01, 2025-04-01, 2026-04-01) | 0 | not applicable | 18/8/NA, CF 45 | 04-14, 08-15, 10-02 + 0 |
+| west bengal | 42 (2025-01-01, 2025-07-01, 2026-01-01) | 0 | 3 / 30, Half Yearly | 14/10/14, CF 28 |  + 0 |

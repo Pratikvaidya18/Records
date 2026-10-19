@@ -3,6 +3,7 @@
 // notices for chosen locations from the Records Abstracts & Notices pack
 // (POST /notices/packs), with server progress, per-file downloads and the
 // ZIP. Included with the subscription: never charged.
+import LocationPicker from './LocationPicker.vue'; // phase 2 A: paged, searchable
 import {ref, computed, onMounted, onUnmounted} from 'vue';
 import RLink from './RLink.vue';
 import ApiAlert from './ApiAlert.vue';
@@ -91,11 +92,7 @@ onUnmounted(() => { alive = false; clearTimeout(timer); });
     <form aria-label="Notices pack settings" @submit.prevent="generate">
       <fieldset class="r-section-sm">
         <legend class="r-label">Locations</legend>
-        <div class="r-checks">
-          <label v-for="l in store.locations || []" :key="l.id" class="r-check">
-            <input type="checkbox" :value="l.id" v-model="locationIds" :aria-label="`Notices for ${l.name}`" /> {{ l.name }} <span class="r-xs r-muted">{{ l.state }}</span>
-          </label>
-        </div>
+        <LocationPicker v-model="locationIds" multiple label="Locations" :item-label="l => `Notices for ${l.name}`" />
         <p class="r-xs r-muted r-mt-sm">Each location's notices use its notice data (authorities, hours, wage rates, holidays, Internal Committee). <RLink to="/records/workspace/locations">Edit notice data on Locations</RLink></p>
       </fieldset>
       <fieldset class="r-section-sm">

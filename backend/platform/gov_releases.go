@@ -164,7 +164,12 @@ func (s *Server) govReleaseView(rel GovRelease) map[string]any {
 	for _, it := range rel.Items {
 		m := map[string]any{"kind": it.Kind, "id": it.ID, "revision": it.Revision, "hash": it.Hash, "label": it.Label, "format_id": it.FormatID, "scope": it.Scope}
 		if it.Layout != nil {
-			s.repo.GovRead(func(g *govState) { m["timeline"] = govTimeline(g, it.Layout.FormatID) })
+			s.repo.GovRead(func(g *govState) {
+				m["timeline"] = govTimeline(g, it.Layout.FormatID)
+				if d, v, ok := govPublishedDraft(g, it.Layout.ID); ok {
+					m["changes_from_published"], m["published_version"] = govDiffDrafts(d, it.Layout.Draft), v
+				}
+			})
 			m["entry"] = govBuildEntry(*it.Layout, "builder_draft")
 			m["target_org_name"] = it.Layout.TargetOrgName
 			if it.Layout.Base != nil {
@@ -771,4 +776,28 @@ func (s *Server) govCheckLockedPacks(releaseID, from string, ack bool) *apiError
 	return &apiError{Status: http.StatusConflict, Code: "backdated_over_locked_packs",
 		Msg:   fmt.Sprintf("This date is in the past and %d locked pack(s) already printed the previous version for those periods. They will not change. Confirm to publish anyway, or choose a later date.", len(all)),
 		Extra: map[string]any{"locked_packs": all}}
+}
+
+// govPublishedDraft is the draft of the layout's newest active version.
+func govPublishedDraft(g *govState, layoutID string) (GovLayoutDraft, int, bool) {
+	l, ok := g.Layouts[layoutID]
+	if !ok {
+		return GovLayoutDraft{}, 0, false
+	}
+	var best *GovLibraryPublication
+	for i := range g.Publications {
+		p := &g.Publications[i]
+		if p.LayoutID == layoutID && p.Status == "active" && (best == nil || p.Version > best.Version) {
+			best = p
+		}
+	}
+	if best == nil {
+		return GovLayoutDraft{}, 0, false
+	}
+	for _, h := range l.History {
+		if h.Revision == best.Revision {
+			return h.Draft, best.Version, true
+		}
+	}
+	return GovLayoutDraft{}, 0, false
 }

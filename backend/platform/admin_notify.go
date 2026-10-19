@@ -24,6 +24,9 @@ type Notification struct {
 	Link      string          `json:"link,omitempty"` // same-app path
 	CreatedAt time.Time       `json:"created_at"`
 	ReadBy    map[string]bool `json:"read_by,omitempty"`
+	// UserIDs limits the notification to these members (phase 2 N:
+	// reminders by role); empty means every member of the org.
+	UserIDs []string `json:"user_ids,omitempty"`
 }
 
 const notifyMaxPerOrg = 200
@@ -61,8 +64,8 @@ func (s *Server) notifyAll(kind, title, body string) {
 // GET /notifications?kind=&unread=1
 func (s *Server) handleNotifications(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	kind := r.URL.Query().Get("kind")
-	if kind != "" && !contains([]string{"system", "ops", "billing"}, kind) {
-		return errf(http.StatusBadRequest, "invalid_kind", "kind is system, ops or billing")
+	if kind != "" && !contains([]string{"system", "ops", "billing", "reminder"}, kind) { // phase 2 N: reminder
+		return errf(http.StatusBadRequest, "invalid_kind", "kind is system, ops, billing or reminder")
 	}
 	unreadOnly := r.URL.Query().Get("unread") == "1"
 	var all []Notification
@@ -71,6 +74,9 @@ func (s *Server) handleNotifications(w http.ResponseWriter, r *http.Request, _ p
 	unread := map[string]int{}
 	for i := len(all) - 1; i >= 0; i-- {
 		n := all[i]
+		if len(n.UserIDs) > 0 && !contains(n.UserIDs, a.User.ID) { // phase 2 N: addressed reminders
+			continue
+		}
 		read := n.ReadBy[a.User.ID]
 		if !read {
 			unread[n.Kind]++

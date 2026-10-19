@@ -59,9 +59,9 @@ function datasetFor(months) {
 
 function scopeOf(e) {
   if (e.zones?.length) return {zones: [...e.zones], label: e.zones.map(z => `${z} zone`).join(', ')};
-  const all = (store.locations || []).map(l => l.id);
+  const all = store.locationIds?.length ? store.locationIds : (store.locations || []).map(l => l.id);
   const ids = e.allLocations || !e.locationIds?.length ? all : e.locationIds;
-  return {location_ids: [...ids], label: ids.length === all.length ? `All ${all.length} locations` : ids.map(locationName).join(', ')};
+  return {location_ids: [...ids], label: ids.length === all.length ? `All ${all.length} locations` : ids.length > 6 ? `${ids.length} locations` : ids.map(locationName).join(', ')};
 }
 
 // ---------------------------------------------------------------------------
@@ -70,8 +70,9 @@ function scopeOf(e) {
 function clarify(p, ask) {
   const pending = {intent: p.intent, entities: p.entities, asked: p.text};
   if (ask === 'location') {
-    const chips = (store.locations || []).map(l => ({label: l.name, patch: {locationIds: [l.id], allLocations: false, places: [l.city || l.name]}}));
-    chips.push({label: 'All locations', patch: {allLocations: true, locationIds: (store.locations || []).map(l => l.id), places: []}});
+    // a dozen choices at most; with many locations, typing the name or city narrows it
+    const chips = (store.locations || []).slice(0, 12).map(l => ({label: l.name, patch: {locationIds: [l.id], allLocations: false, places: [l.city || l.name]}}));
+    chips.push({label: 'All locations', patch: {allLocations: true, locationIds: store.locationIds?.length ? [...store.locationIds] : (store.locations || []).map(l => l.id), places: []}});
     return {text: 'Which location should I prepare these for?', card: {type: 'clarify', ask, pending, chips}};
   }
   if (ask === 'period') {
@@ -163,7 +164,7 @@ async function karmaStatus() {
 export async function summary() {
   await Promise.allSettled([refreshLocations(), refreshDatasets(), refreshBundles()]);
   const today = todayISO();
-  const card = {type: 'summary', href: P.overview, locations: (store.locations || []).length, datasets: [], bundle: null, returns: null};
+  const card = {type: 'summary', href: P.overview, locations: store.locationsTotal || (store.locations || []).length, datasets: [], bundle: null, returns: null};
   card.datasets = byNewest(store.datasets || []).slice(0, 2).map(d => ({id: d.id, name: clip(d.name, 80), latest: sortPeriods(d.periods).at(-1) || '', months: (d.periods || []).length, synthetic: d.origin === 'sample' || d.synthetic === true}));
   if (can('return.read')) {
     try {

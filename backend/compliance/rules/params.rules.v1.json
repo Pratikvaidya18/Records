@@ -1026,6 +1026,18 @@
     "source": "Owner rule threshold (Latest/validation_rules.xlsx DATA-121..125)",
     "status": "owner_supplied_unverified"
    }
+  },
+  {
+   "key": "min_wage.vda_cycle_months",
+   "value": "6",
+   "unit": "months",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Records engineering default: most states revise the variable dearness allowance on 1 April and 1 October; a state with a longer cycle can load its notifications into MW_Rate_Master.",
+    "status": "engineering_default"
+   },
+   "effective_to": ""
   }
  ]
 }

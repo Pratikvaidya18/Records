@@ -5,6 +5,7 @@
 // see the delivered outputs and every action Karma took in this workspace
 // ("Karma operator X on behalf of client Y"), and grant or revoke Karma's
 // time-bound support access (workstream E's /support/grants).
+import LocationPicker from './LocationPicker.vue'; // phase 2 A: typeahead
 import {computed, onMounted, reactive, ref} from 'vue';
 import ApiAlert from './ApiAlert.vue';
 import RLink from './RLink.vue';
@@ -84,7 +85,7 @@ const activeGrants = computed(() => (grants.value?.items || []).filter(x => x.st
       <div class="r-form-grid">
         <label class="r-field"><span>What do you need?</span><select v-model="f.type"><option v-for="t in SERVICE_TYPES" :key="t.id" :value="t.id">{{ t.label }}</option></select></label>
         <label class="r-field"><span>Title <small>optional</small></span><input v-model="f.title" maxlength="140" /><span v-if="fe.title" class="r-field-error">{{ fe.title }}</span></label>
-        <label class="r-field"><span>Location <small>optional</small></span><select v-model="f.location_id"><option value="">Any / not specific</option><option v-for="l in store.locations || []" :key="l.id" :value="l.id">{{ l.name }}</option></select><span v-if="fe['subject.location_id']" class="r-field-error">{{ fe['subject.location_id'] }}</span></label>
+        <div class="r-field"><span>Location <small>optional</small></span><LocationPicker v-model="f.location_id" label="Location" empty-label="Any / not specific" /><span v-if="fe['subject.location_id']" class="r-field-error">{{ fe['subject.location_id'] }}</span></div>
         <label class="r-field"><span>Period <small>optional</small></span><input v-model="f.period" type="month" /></label>
       </div>
       <label class="r-field"><span>Details for Karma</span><textarea v-model="f.notes" rows="3" maxlength="4000" :aria-invalid="fe.notes ? 'true' : null"></textarea><span v-if="fe.notes" class="r-field-error">{{ fe.notes }}</span></label>

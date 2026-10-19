@@ -13635,6 +13635,44 @@
    "implementation_status": "implemented"
   },
   {
+   "id": "NFH-001",
+   "family": "attendance_time",
+   "title": "National and festival holidays paid",
+   "description": "A notified national or festival holiday inside the wage period, while the employee is in service, is a paid holiday: it is not marked absent (and its wages are not deducted).",
+   "tier": "premium",
+   "severity": "error",
+   "legal_ref": "State National and Festival Holidays Acts (e.g. Karnataka 1963, Tamil Nadu 1958, Maharashtra S&E Act 2017 s.18); Payment of Wages Act 1936 s.7",
+   "provenance": {
+    "source": "State N&FH Acts; matrix: https://simpliance.in/nfh_detail/karnataka ; https://simpliance.in/nfh_detail/tamil-nadu",
+    "status": "corroborated_secondary",
+    "note": "Commercial compliance matrix; verify the state Act."
+   },
+   "effective_from": "",
+   "effective_to": "",
+   "inputs": [
+    "att.day:n",
+    "month.period",
+    "emp.doj",
+    "emp.dol"
+   ],
+   "params": [
+    "nfh.v2"
+   ],
+   "applies_when": {},
+   "unchecked_reason": "not checked: {reason}",
+   "not_applicable_reason": "no national holidays inside the periods in scope",
+   "impl": "ruleNFH001",
+   "origin": "records_extension",
+   "exception_bucket": "Attendance",
+   "flags": {
+    "active": true,
+    "stop_run": false,
+    "register_blocking": false,
+    "registers_blocked": []
+   },
+   "implementation_status": "implemented"
+  },
+  {
    "id": "ATT-015",
    "family": "attendance_time",
    "title": "Half day not recorded with a full-day time",
@@ -13735,6 +13773,43 @@
    "unchecked_reason": "not checked: {reason}",
    "not_applicable_reason": "no records whose state and category have a loaded minimum-wage table",
    "impl": "ruleMW003",
+   "origin": "records_extension",
+   "exception_bucket": "Min Wages",
+   "flags": {
+    "active": true,
+    "stop_run": false,
+    "register_blocking": false,
+    "registers_blocked": []
+   },
+   "implementation_status": "implemented"
+  },
+  {
+   "id": "MW-004",
+   "family": "wages_minimum",
+   "title": "Minimum-wage (VDA) revision on file for the period",
+   "description": "The latest minimum-wage revision on file for the state (organisation MW_Rate_Master or the owner's tables) is not older than the VDA revision cycle before the wage period; otherwise the minimum-wage check would rely on an outdated floor.",
+   "tier": "premium",
+   "severity": "warning",
+   "legal_ref": "Minimum Wages Act 1948 ss.3, 4 (variable dearness allowance); Code on Wages 2019 ss.6, 8",
+   "provenance": {
+    "source": "Minimum Wages Act 1948 s.4; Code on Wages 2019 s.6",
+    "status": "engineering_default",
+    "note": "Cycle length is an engineering default: most states revise VDA on 1 April and 1 October."
+   },
+   "effective_from": "",
+   "effective_to": "",
+   "inputs": [
+    "loc.state",
+    "month.period"
+   ],
+   "params": [
+    "min_wage.vda_cycle_months",
+    "min_wage.monthly"
+   ],
+   "applies_when": {},
+   "unchecked_reason": "not checked: {reason}",
+   "not_applicable_reason": "no records with a location",
+   "impl": "ruleMW004",
    "origin": "records_extension",
    "exception_bucket": "Min Wages",
    "flags": {

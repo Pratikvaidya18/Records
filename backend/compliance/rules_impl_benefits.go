@@ -271,7 +271,20 @@ func init() {
 		eligibleBySalary := s.Cmp(lim) <= 0
 		switch {
 		case strings.EqualFold(b.Eligible, "N") && eligibleBySalary:
-			return []workforce.Finding{c.nf(r, p, "", "bonus.eligible", "N (salary "+money(s)+")", "eligible (salary ≤ "+money(lim)+")", "Bonus not paid to eligible: salary within the limit but marked not eligible.")}, true
+			minDays, ok := need(c, r, "bonus.min_days_worked", end)
+			if !ok {
+				return nil, false
+			}
+			worked, full := c.bonusDaysWorked(p.r.EmployeeCode, end)
+			switch {
+			case worked.Cmp(minDays) >= 0:
+				return []workforce.Finding{c.nf(r, p, "", "bonus.eligible", "N (salary "+money(s)+", "+num(worked)+" days worked)",
+					"eligible (salary ≤ "+money(lim)+", ≥ "+num(minDays)+" days)", "Bonus not paid to eligible: salary within the limit and at least "+num(minDays)+" working days in the accounting year, but marked not eligible.")}, true
+			case !full:
+				c.unchk(r, "days worked in the bonus accounting year are not supplied for every month, so the "+num(minDays)+"-day condition cannot be decided")
+				return nil, false
+			}
+			return nil, true
 		case strings.EqualFold(b.Eligible, "Y") && (!hasAmt || amt.Sign() == 0):
 			return []workforce.Finding{c.nf(r, p, "", "bonus.amount", "(blank or 0)", "statutory bonus", "Bonus not paid to eligible.")}, true
 		}
@@ -950,4 +963,24 @@ func ruleMonthName(period string) string {
 		return ""
 	}
 	return names[m-1]
+}
+
+// bonusDaysWorked sums the days worked in the accounting year ending on ayEnd
+// from the employee's month records; full is false when any of the twelve
+// months is missing or has no days worked, so a low total is not mistaken
+// for ineligibility.
+func (c *vctx) bonusDaysWorked(code, ayEnd string) (*big.Rat, bool) {
+	start := ruleAddMonths(ayEnd[:8]+"01", -11)[:7]
+	end := ayEnd[:7]
+	total, months := zero(), 0
+	for _, p := range c.ruleRecsBy()[code] {
+		if p.r.Period < start || p.r.Period > end {
+			continue
+		}
+		if v := p.v("days_worked"); v != nil {
+			total = add(total, v)
+			months++
+		}
+	}
+	return total, months >= 12
 }

@@ -131,7 +131,10 @@ func (s *Server) handleSampleDataset(w http.ResponseWriter, r *http.Request, _ p
 	return nil
 }
 
-func (s *Server) handleInputTemplate(w http.ResponseWriter, r *http.Request, _ params, _ *authCtx) *apiError {
+func (s *Server) handleInputTemplate(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	if handled, e := s.tplTailoredFromQuery(w, r, a); handled { // workstream T: ?scope=… returns the tailored template
+		return e
+	}
 	b, err := inputTemplateXLSX()
 	if err != nil {
 		return errf(http.StatusInternalServerError, "internal", "could not build template")
