@@ -1,7 +1,7 @@
 # Delivery tracker
 
 Single source of truth for what is done, in progress and left. Updated at every pushed snapshot.
-Last update: 19 October 2026, 19:10 UTC. Branch `records/baseline-and-pilot` (`main` is brought level at each release).
+Last update: 19 October 2026, 19:25 UTC. Branch `records/baseline-and-pilot` (`main` is brought level at each release).
 
 Legend: **Done** = built, own tests pass, screens on GitHub. **In progress** = a workstream is on it now.
 **Next** = queued. **Owner** = needs a decision or action from Pratik / Karma.
@@ -36,6 +36,8 @@ Legend: **Done** = built, own tests pass, screens on GitHub. **In progress** = a
 | T | Karma / Records input template filtered to the registers that apply: only the columns needed, each marked with the forms that need it; upload checked against that scope | In progress |
 | R | Format coverage for every state and UT (north-east, J&K, Ladakh, all UTs): coverage report, Central-form fallbacks with legal basis, missing state forms added from public sources; full returns universe (~300) encoded and driving the calendar | In progress |
 | F | Minimum wages for New Delhi and Andaman & Nicobar were not matched (spelling) | Done (fix pushed) |
+| P | Applicability by layer: company defaults (establishment types, industry incl. central-sphere industries, appropriate government, headcount) with location overrides; appropriate government decided per Act; company-level common registers + state-wise location registers + per-contractor; central-sphere companies get Central rules for sphere Acts and state S&E / PT / LWF / Factories | In progress |
+| F | Wage validation coverage table (MW, OT, deduction limits, payment dates, equal pay, bonus, PF / ESI base, PT / LWF); Code on Wages 50% finding → "Restructure on wages.complymgmt.ai in 3 steps" (download anonymised workbook, restructure there, upload result back and re-validate) | In progress |
 | Q | Quick bundles (one-click presets), saved presets, monthly schedule, inline output viewer, faster generation, PT / LWF presets (PG-18) | In progress |
 
 ## 3. Release (after sections 1 and 2)
