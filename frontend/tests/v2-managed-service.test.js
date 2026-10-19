@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 // Phase 2 C screens: KAR01 queue, KAR02 case, RET02 workbench, client
 // managed-service requests in Help, MySpace intents. Mock API only.
 import {test, expect, afterEach, vi} from 'vitest';

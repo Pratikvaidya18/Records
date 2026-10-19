@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 """Fill an owner return template from the RET02 return workbench (Records).
 
 Run as: python3 -I workbench_fill.py <workdir>

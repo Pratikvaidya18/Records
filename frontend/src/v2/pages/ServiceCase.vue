@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // KAR02 Managed-service case and escalation: GET /service/cases/{id} and the
 // case actions (assign, status, escalate/resolve, request info, notes,

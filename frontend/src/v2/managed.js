@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 // Managed service (KAR01/KAR02, client requests), the return workbench (RET02)
 // and the Karma ops queues: shared labels and paths (phase 2, workstream C).
 // Everything shown comes from the API; these are only labels and links.

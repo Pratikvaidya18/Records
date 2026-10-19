@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 """Build the RET02 return-workbench field schema from the owner's templates.
 
 Run from the repository root (build time, not at runtime):

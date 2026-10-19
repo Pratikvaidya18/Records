@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // RET02 standalone return workbench and the return workspace (owner sitemap
 // CL-RET-02). /records/workspace/returns/:returnId

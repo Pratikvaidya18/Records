@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // The owner's returns reference (RETURNS_MASTER 134 returns with due-date
@@ -142,6 +144,10 @@ func (s *Server) handleWBReference(w http.ResponseWriter, r *http.Request, _ par
 		}
 		items = append(items, m)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": items, "total": len(d.Master), "provenance": d.Provenance, "sources": d.Sources})
+	from, to, next, pe := svcPage(r, len(items))
+	if pe != nil {
+		return pe
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"items": items[from:to], "next_cursor": next, "matched": len(items), "total": len(d.Master), "provenance": d.Provenance, "sources": d.Sources})
 	return nil
 }
