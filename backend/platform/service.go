@@ -1090,4 +1090,6 @@ func (s *Server) registerServiceRoutes() {
 	rt.addCap("POST", "/service/cases/{id}/attachments", "service.read", s.handleSvcCaseAttach)
 	rt.addCap("GET", "/service/staff", "service.read", s.handleSvcServiceStaff)
 	s.registerWorkbenchRoutes()
+	s.registerReturnWorkspaceRoutes()
+	s.registerOpsRoutes()
 }
