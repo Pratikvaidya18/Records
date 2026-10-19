@@ -131,7 +131,7 @@ async function download() {
               <td><RLink :to="'/records/workspace/library/' + encodeURIComponent(it.format_id)">{{ it.form_code ? it.form_code + ' · ' : '' }}{{ it.format_id }}</RLink></td>
               <td>{{ it.location_name || locationName(it.location_id) }}</td>
               <td>{{ it.period }}</td>
-              <td><span class="r-badge" :class="BUNDLE_STATUS[it.status]?.cls">{{ BUNDLE_STATUS[it.status]?.label || it.status }}</span><br><span v-if="it.error" class="r-xs r-err-text">{{ it.error }}</span></td>
+              <td><span class="r-badge" :class="BUNDLE_STATUS[it.status]?.cls">{{ BUNDLE_STATUS[it.status]?.label || it.status }}</span><br><span v-if="it.error" class="r-xs r-err-text">{{ it.error }}</span><ul v-if="it.blockers?.length" class="r-xs r-err-text r-blockers" :aria-label="'Blockers of item ' + (n + 1)"><li v-for="(b, k) in it.blockers" :key="k"><span class="r-mono">{{ b.code }}</span><template v-if="b.field"> · {{ b.field }}</template> — {{ b.message }}</li></ul></td>
               <td class="r-num">{{ it.pages ?? '—' }}</td>
               <td class="r-num"><span v-if="it.missing_count" class="r-badge r-warn">{{ it.missing_count }}</span><span v-else-if="it.status === 'done'">0</span><span v-else>—</span></td>
               <td><a v-if="it.status === 'done'" :href="itemUrl(it, n)" target="_blank" rel="noopener" @click="pdf($event, itemUrl(it, n))">Open PDF</a><span v-else class="r-xs r-muted">{{ it.status === 'failed' ? 'Not generated' : 'Not ready' }}</span></td>

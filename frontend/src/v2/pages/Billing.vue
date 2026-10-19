@@ -1,6 +1,8 @@
 <script setup>
 import {ref, computed, onMounted, watch} from 'vue';
 import ApiAlert from '../components/ApiAlert.vue';
+import AdminTabs from '../components/admin/AdminTabs.vue'; // phase 2 E: billing area tabs
+import {BILLING_TABS} from '../admin-nav.js';
 import {api, asList, session, refreshMe, newIdempotencyKey} from '../api.js';
 import {route} from '../router.js';
 import {currentTier} from '../store.js';
@@ -51,6 +53,7 @@ async function checkout() {
   <div>
     <div class="r-page-head"><div><p class="r-eyebrow">Plans &amp; pricing</p><h1>Plans &amp; pricing</h1><p>Your plan, the plans available, test-mode checkout and order history.</p></div><a href="/records/pricing" class="r-btn r-ghost">Compare all plan features</a></div>
     <div class="r-testmode" role="note"><strong>Test mode – no real payment.</strong> Checkout creates a test order and entitlement only. Prices are illustrative.</div>
+    <AdminTabs :tabs="BILLING_TABS" label="Billing areas" />
 
     <div class="r-bill-grid">
       <section class="r-card" aria-labelledby="r-sub-h">
