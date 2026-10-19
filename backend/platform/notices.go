@@ -351,7 +351,7 @@ func noticeLocation(l workforce.Location) notices.Location {
 func (s *Server) noticeSource(orgID string, loc workforce.Location) (notices.Source, error) {
 	src := notices.Source{Location: noticeLocation(loc)}
 	if org, err := s.repo.Org(orgID); err == nil {
-		src.OrgName = org.Name
+		src.OrgName = s.employerOrg(org, loc).Name // phase 2 A: the location's legal employer
 	}
 	st, e := s.noticeStore()
 	if e != nil {

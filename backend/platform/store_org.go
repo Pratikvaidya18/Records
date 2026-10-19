@@ -1,0 +1,627 @@
+package platform
+
+// Phase 2, workstream A: organisation and portfolios. Legal entities inside
+// a tenant (companies and group, consultant clients, the contractor
+// employer), their append-only change history, consultant engagements and
+// handoffs, contractor contracts and worker assignments, and each user's
+// persisted work context. All of it lives in fileState.Org2 (one field) so
+// the shared store file stays untouched apart from that line and initMaps.
+
+import (
+	"errors"
+	"sort"
+	"strings"
+	"time"
+
+	"interim-registers/workforce"
+)
+
+// ErrVersionConflict: an update named a version that is no longer current.
+var ErrVersionConflict = errors.New("platform: version conflict")
+
+// Entity is one legal entity inside a tenant org.
+type Entity struct {
+	ID             string            `json:"id"`
+	OrgID          string            `json:"org_id"`
+	Kind           string            `json:"kind"` // company | client | employer
+	Name           string            `json:"name"`
+	LegalForm      string            `json:"legal_form,omitempty"`
+	PANMasked      string            `json:"pan_masked,omitempty"`
+	CIN            string            `json:"cin,omitempty"`
+	GroupName      string            `json:"group_name,omitempty"`
+	ParentEntityID string            `json:"parent_entity_id,omitempty"`
+	Registrations  map[string]string `json:"registrations"`
+	Address        string            `json:"address,omitempty"`
+	State          string            `json:"state,omitempty"`
+	Industry       string            `json:"industry,omitempty"`
+	Status         string            `json:"status"` // active | inactive
+	IsDefault      bool              `json:"is_default"`
+	Version        int               `json:"version"`
+	CreatedAt      time.Time         `json:"created_at"`
+	UpdatedAt      time.Time         `json:"updated_at"`
+}
+
+// FieldChange is one changed field in an EntityChange.
+type FieldChange struct {
+	Field string `json:"field"`
+	From  string `json:"from"`
+	To    string `json:"to"`
+}
+
+// EntityChange is an append-only history entry. Entries are never edited
+// or removed (deleting an entity keeps its history).
+type EntityChange struct {
+	ID            string        `json:"id"`
+	OrgID         string        `json:"org_id"`
+	EntityID      string        `json:"entity_id"`
+	Version       int           `json:"version"`
+	Action        string        `json:"action"` // created | updated | migrated | engagement_updated | deleted | location_assigned
+	Changes       []FieldChange `json:"changes"`
+	EffectiveFrom string        `json:"effective_from,omitempty"`
+	Note          string        `json:"note,omitempty"`
+	ActorID       string        `json:"actor_id,omitempty"`
+	ActorName     string        `json:"actor_name,omitempty"`
+	At            time.Time     `json:"at"`
+}
+
+// ClientContact is a person at the client (no email is ever sent to them).
+type ClientContact struct {
+	Name  string `json:"name"`
+	Role  string `json:"role,omitempty"`
+	Email string `json:"email,omitempty"`
+	Phone string `json:"phone,omitempty"`
+}
+
+// Engagement is a consultant's engagement with one client entity.
+type Engagement struct {
+	OrgID      string          `json:"org_id"`
+	EntityID   string          `json:"entity_id"`
+	Scope      string          `json:"scope"`
+	Services   []string        `json:"services"`
+	StartDate  string          `json:"start_date"`
+	EndDate    string          `json:"end_date,omitempty"`
+	Contacts   []ClientContact `json:"client_contacts"`
+	PreparerID string          `json:"preparer_id,omitempty"`
+	ReviewerID string          `json:"reviewer_id,omitempty"`
+	Version    int             `json:"version"`
+	CreatedAt  time.Time       `json:"created_at"`
+	UpdatedAt  time.Time       `json:"updated_at"`
+	UpdatedBy  string          `json:"updated_by,omitempty"`
+}
+
+// Handoff records who handed which piece of client work to whom.
+type Handoff struct {
+	ID             string     `json:"id"`
+	OrgID          string     `json:"org_id"`
+	EntityID       string     `json:"entity_id"`
+	FromUserID     string     `json:"from_user_id"`
+	FromName       string     `json:"from_name"`
+	ToUserID       string     `json:"to_user_id"`
+	ToName         string     `json:"to_name"`
+	Subject        string     `json:"subject"`
+	Note           string     `json:"note,omitempty"`
+	AssignAs       string     `json:"assign_as,omitempty"` // "" | preparer | reviewer
+	Status         string     `json:"status"`              // open | acknowledged
+	CreatedAt      time.Time  `json:"created_at"`
+	AcknowledgedAt *time.Time `json:"acknowledged_at,omitempty"`
+}
+
+// Contract is a contractor's contract at a principal employer's site.
+type Contract struct {
+	ID                       string            `json:"id"`
+	OrgID                    string            `json:"org_id"`
+	EmployerEntityID         string            `json:"employer_entity_id"`
+	PrincipalEmployerName    string            `json:"principal_employer_name"`
+	PrincipalEmployerAddress string            `json:"principal_employer_address"`
+	LocationID               string            `json:"location_id"`
+	WorkOrder                string            `json:"work_order"`
+	NatureOfWork             string            `json:"nature_of_work,omitempty"`
+	StartDate                string            `json:"start_date"`
+	EndDate                  string            `json:"end_date"`
+	Licences                 map[string]string `json:"licences"`
+	HeadcountCap             int               `json:"headcount_cap"`
+	Version                  int               `json:"version"`
+	CreatedAt                time.Time         `json:"created_at"`
+	UpdatedAt                time.Time         `json:"updated_at"`
+}
+
+// Assignment places one worker on one contract for a run of months.
+type Assignment struct {
+	ID           string    `json:"id"`
+	OrgID        string    `json:"org_id"`
+	ContractID   string    `json:"contract_id"`
+	LocationID   string    `json:"location_id"`
+	EmployeeCode string    `json:"employee_code"`
+	EmployeeName string    `json:"employee_name"`
+	PeriodFrom   string    `json:"period_from"`
+	PeriodTo     string    `json:"period_to"`
+	CreatedBy    string    `json:"created_by"`
+	CreatedAt    time.Time `json:"created_at"`
+}
+
+// WorkContext is a user's persisted header context.
+type WorkContext struct {
+	OrgID       string    `json:"org_id"`
+	UserID      string    `json:"user_id"`
+	EntityID    string    `json:"entity_id"`
+	LocationIDs []string  `json:"location_ids"`
+	Period      string    `json:"period"`
+	UpdatedAt   time.Time `json:"updated_at"`
+}
+
+// orgRepository is the workstream-A part of Repository.
+type orgRepository interface {
+	ListEntities(orgID string) ([]Entity, error)
+	Entity(orgID, id string) (Entity, error)
+	// PutEntity stores e and appends ch atomically. expectVersion > 0 must
+	// match the stored version (ErrVersionConflict); a duplicate name in the
+	// org is ErrConflict.
+	PutEntity(e Entity, ch EntityChange, expectVersion int) error
+	// DeleteEntity removes an entity without locations, children, contracts
+	// or engagement (ErrConflict otherwise) and appends ch.
+	DeleteEntity(orgID, id string, ch EntityChange) error
+	EntityHistory(orgID, entityID string) ([]EntityChange, error)
+	// EnsureDefaultEntity creates the org's default entity when missing and
+	// assigns every location without an entity to it (migration).
+	EnsureDefaultEntity(o workforce.Org, now time.Time) (Entity, error)
+
+	Engagement(orgID, entityID string) (Engagement, error)
+	PutEngagement(e Engagement, ch EntityChange, expectVersion int) error
+	ListHandoffs(orgID string) ([]Handoff, error)
+	PutHandoff(h Handoff) error
+
+	ListContracts(orgID string) ([]Contract, error)
+	Contract(orgID, id string) (Contract, error)
+	// PutContract stores c and, when loc is non-nil, the site location
+	// (principal-employer details) in the same write.
+	PutContract(c Contract, loc *workforce.Location, expectVersion int) error
+	DeleteContract(orgID, id string) error
+	ListAssignments(orgID string) ([]Assignment, error)
+	// AddAssignments runs check on the org's current assignments and stores
+	// add only when it returns nil, all under one lock.
+	AddAssignments(orgID string, add []Assignment, check func(existing []Assignment) error) error
+	DeleteAssignment(orgID, contractID, id string) error
+
+	WorkContext(orgID, userID string) (WorkContext, error)
+	PutWorkContext(c WorkContext) error
+}
+
+type orgState struct {
+	Entities    map[string]Entity         `json:"entities"`
+	History     map[string][]EntityChange `json:"entity_history"` // key entity id
+	Engagements map[string]Engagement     `json:"engagements"`    // key entity id
+	Handoffs    map[string]Handoff        `json:"handoffs"`
+	Contracts   map[string]Contract       `json:"contracts"`
+	Assignments map[string]Assignment     `json:"assignments"`
+	Contexts    map[string]WorkContext    `json:"contexts"` // key user id
+}
+
+func (o *orgState) init() {
+	if o.Entities == nil {
+		o.Entities = map[string]Entity{}
+	}
+	if o.History == nil {
+		o.History = map[string][]EntityChange{}
+	}
+	if o.Engagements == nil {
+		o.Engagements = map[string]Engagement{}
+	}
+	if o.Handoffs == nil {
+		o.Handoffs = map[string]Handoff{}
+	}
+	if o.Contracts == nil {
+		o.Contracts = map[string]Contract{}
+	}
+	if o.Assignments == nil {
+		o.Assignments = map[string]Assignment{}
+	}
+	if o.Contexts == nil {
+		o.Contexts = map[string]WorkContext{}
+	}
+}
+
+func cloneEntity(e Entity) Entity {
+	r := map[string]string{}
+	for k, v := range e.Registrations {
+		r[k] = v
+	}
+	e.Registrations = r
+	return e
+}
+
+func (f *FileStore) ListEntities(orgID string) ([]Entity, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := []Entity{}
+	for _, e := range f.st.Org2.Entities {
+		if e.OrgID == orgID {
+			out = append(out, cloneEntity(e))
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].IsDefault != out[j].IsDefault {
+			return out[i].IsDefault
+		}
+		if !strings.EqualFold(out[i].Name, out[j].Name) {
+			return strings.ToLower(out[i].Name) < strings.ToLower(out[j].Name)
+		}
+		return out[i].ID < out[j].ID
+	})
+	return out, nil
+}
+
+func (f *FileStore) Entity(orgID, id string) (Entity, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	if e, ok := f.st.Org2.Entities[id]; ok && e.OrgID == orgID {
+		return cloneEntity(e), nil
+	}
+	return Entity{}, ErrNotFound
+}
+
+func appendHistory(st *fileState, ch EntityChange) func() {
+	key := ch.EntityID
+	old, had := st.Org2.History[key]
+	n := len(old)
+	st.Org2.History[key] = append(old, ch)
+	return func() {
+		if had {
+			st.Org2.History[key] = st.Org2.History[key][:n]
+		} else {
+			delete(st.Org2.History, key)
+		}
+	}
+}
+
+func (f *FileStore) PutEntity(e Entity, ch EntityChange, expectVersion int) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		o := &st.Org2
+		if old, ok := o.Entities[e.ID]; ok {
+			if old.OrgID != e.OrgID {
+				return nil, ErrNotFound
+			}
+			if expectVersion > 0 && old.Version != expectVersion {
+				return nil, ErrVersionConflict
+			}
+		} else if expectVersion > 0 {
+			return nil, ErrNotFound
+		}
+		for _, x := range o.Entities {
+			if x.OrgID == e.OrgID && x.ID != e.ID && strings.EqualFold(x.Name, e.Name) {
+				return nil, ErrConflict
+			}
+		}
+		u1 := restoreKey(o.Entities, e.ID)
+		o.Entities[e.ID] = cloneEntity(e)
+		u2 := appendHistory(st, ch)
+		return func() { u2(); u1() }, nil
+	})
+}
+
+func (f *FileStore) DeleteEntity(orgID, id string, ch EntityChange) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		o := &st.Org2
+		e, ok := o.Entities[id]
+		if !ok || e.OrgID != orgID {
+			return nil, ErrNotFound
+		}
+		if e.IsDefault {
+			return nil, ErrConflict
+		}
+		for _, x := range o.Entities {
+			if x.ParentEntityID == id {
+				return nil, ErrConflict
+			}
+		}
+		for _, l := range st.Locations {
+			if l.OrgID == orgID && l.EntityID == id {
+				return nil, ErrConflict
+			}
+		}
+		for _, c := range o.Contracts {
+			if c.OrgID == orgID && c.EmployerEntityID == id {
+				return nil, ErrConflict
+			}
+		}
+		u1 := restoreKey(o.Entities, id)
+		u2 := restoreKey(o.Engagements, id)
+		delete(o.Entities, id)
+		delete(o.Engagements, id)
+		u3 := appendHistory(st, ch)
+		return func() { u3(); u2(); u1() }, nil
+	})
+}
+
+func (f *FileStore) EntityHistory(orgID, entityID string) ([]EntityChange, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := []EntityChange{}
+	for _, c := range f.st.Org2.History[entityID] {
+		if c.OrgID == orgID {
+			out = append(out, c)
+		}
+	}
+	return out, nil
+}
+
+// defaultEntityKind is the kind of an org's own (default) entity.
+func defaultEntityKind(orgKind string) string {
+	if orgKind == "contractor" {
+		return "employer"
+	}
+	return "company"
+}
+
+func (f *FileStore) EnsureDefaultEntity(org workforce.Org, now time.Time) (Entity, error) {
+	var out Entity
+	err := f.mutate(func(st *fileState) (func(), error) {
+		o := &st.Org2
+		var def *Entity
+		for id, e := range o.Entities {
+			if e.OrgID == org.ID && e.IsDefault {
+				x := o.Entities[id]
+				def = &x
+				break
+			}
+		}
+		var undo []func()
+		if def == nil {
+			name := org.Name
+			for _, x := range o.Entities { // keep names unique
+				if x.OrgID == org.ID && strings.EqualFold(x.Name, name) {
+					name += " (organisation)"
+				}
+			}
+			e := Entity{ID: newID("ent_"), OrgID: org.ID, Kind: defaultEntityKind(org.Kind), Name: name,
+				Registrations: map[string]string{}, Status: "active", IsDefault: true, Version: 1, CreatedAt: now, UpdatedAt: now}
+			if org.PAN != "" {
+				e.PANMasked = maskPAN(org.PAN)
+			}
+			undo = append(undo, restoreKey(o.Entities, e.ID))
+			o.Entities[e.ID] = e
+			undo = append(undo, appendHistory(st, EntityChange{ID: newID("ech_"), OrgID: org.ID, EntityID: e.ID, Version: 1, Action: "migrated",
+				Changes: []FieldChange{{Field: "name", To: e.Name}}, Note: "Default entity created for the organisation; existing locations assigned to it.", At: now}))
+			def = &e
+		}
+		for id, l := range st.Locations {
+			if l.OrgID == org.ID && l.EntityID == "" {
+				undo = append(undo, restoreKey(st.Locations, id))
+				l.EntityID = def.ID
+				st.Locations[id] = l
+			}
+		}
+		out = *def
+		if len(undo) == 0 {
+			return nil, errNoChange
+		}
+		return func() {
+			for i := len(undo) - 1; i >= 0; i-- {
+				undo[i]()
+			}
+		}, nil
+	})
+	if errors.Is(err, errNoChange) {
+		err = nil
+	}
+	return cloneEntity(out), err
+}
+
+func (f *FileStore) Engagement(orgID, entityID string) (Engagement, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	if e, ok := f.st.Org2.Engagements[entityID]; ok && e.OrgID == orgID {
+		e.Services = append([]string{}, e.Services...)
+		e.Contacts = append([]ClientContact{}, e.Contacts...)
+		return e, nil
+	}
+	return Engagement{}, ErrNotFound
+}
+
+func (f *FileStore) PutEngagement(e Engagement, ch EntityChange, expectVersion int) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		o := &st.Org2
+		ent, ok := o.Entities[e.EntityID]
+		if !ok || ent.OrgID != e.OrgID {
+			return nil, ErrNotFound
+		}
+		if old, ok := o.Engagements[e.EntityID]; ok && expectVersion > 0 && old.Version != expectVersion {
+			return nil, ErrVersionConflict
+		}
+		u1 := restoreKey(o.Engagements, e.EntityID)
+		o.Engagements[e.EntityID] = e
+		u2 := appendHistory(st, ch)
+		return func() { u2(); u1() }, nil
+	})
+}
+
+func (f *FileStore) ListHandoffs(orgID string) ([]Handoff, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := []Handoff{}
+	for _, h := range f.st.Org2.Handoffs {
+		if h.OrgID == orgID {
+			out = append(out, h)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if !out[i].CreatedAt.Equal(out[j].CreatedAt) {
+			return out[i].CreatedAt.After(out[j].CreatedAt)
+		}
+		return out[i].ID > out[j].ID
+	})
+	return out, nil
+}
+
+func (f *FileStore) PutHandoff(h Handoff) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		o := &st.Org2
+		if old, ok := o.Handoffs[h.ID]; ok && old.OrgID != h.OrgID {
+			return nil, ErrNotFound
+		}
+		u := restoreKey(o.Handoffs, h.ID)
+		o.Handoffs[h.ID] = h
+		return u, nil
+	})
+}
+
+func cloneContract(c Contract) Contract {
+	m := map[string]string{}
+	for k, v := range c.Licences {
+		m[k] = v
+	}
+	c.Licences = m
+	return c
+}
+
+func (f *FileStore) ListContracts(orgID string) ([]Contract, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := []Contract{}
+	for _, c := range f.st.Org2.Contracts {
+		if c.OrgID == orgID {
+			out = append(out, cloneContract(c))
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].PrincipalEmployerName != out[j].PrincipalEmployerName {
+			return out[i].PrincipalEmployerName < out[j].PrincipalEmployerName
+		}
+		return out[i].ID < out[j].ID
+	})
+	return out, nil
+}
+
+func (f *FileStore) Contract(orgID, id string) (Contract, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	if c, ok := f.st.Org2.Contracts[id]; ok && c.OrgID == orgID {
+		return cloneContract(c), nil
+	}
+	return Contract{}, ErrNotFound
+}
+
+func (f *FileStore) PutContract(c Contract, loc *workforce.Location, expectVersion int) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		o := &st.Org2
+		if old, ok := o.Contracts[c.ID]; ok {
+			if old.OrgID != c.OrgID {
+				return nil, ErrNotFound
+			}
+			if expectVersion > 0 && old.Version != expectVersion {
+				return nil, ErrVersionConflict
+			}
+		}
+		var undo []func()
+		if loc != nil {
+			if l, ok := st.Locations[loc.ID]; !ok || l.OrgID != c.OrgID {
+				return nil, ErrNotFound
+			}
+			undo = append(undo, restoreKey(st.Locations, loc.ID))
+			st.Locations[loc.ID] = *loc
+		}
+		undo = append(undo, restoreKey(o.Contracts, c.ID))
+		o.Contracts[c.ID] = cloneContract(c)
+		return func() {
+			for i := len(undo) - 1; i >= 0; i-- {
+				undo[i]()
+			}
+		}, nil
+	})
+}
+
+func (f *FileStore) DeleteContract(orgID, id string) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		o := &st.Org2
+		c, ok := o.Contracts[id]
+		if !ok || c.OrgID != orgID {
+			return nil, ErrNotFound
+		}
+		for _, a := range o.Assignments {
+			if a.ContractID == id {
+				return nil, ErrConflict
+			}
+		}
+		u := restoreKey(o.Contracts, id)
+		delete(o.Contracts, id)
+		return u, nil
+	})
+}
+
+func (f *FileStore) ListAssignments(orgID string) ([]Assignment, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	return f.assignmentsLocked(orgID), nil
+}
+
+func (f *FileStore) assignmentsLocked(orgID string) []Assignment {
+	out := []Assignment{}
+	for _, a := range f.st.Org2.Assignments {
+		if a.OrgID == orgID {
+			out = append(out, a)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].EmployeeName != out[j].EmployeeName {
+			return out[i].EmployeeName < out[j].EmployeeName
+		}
+		if out[i].PeriodFrom != out[j].PeriodFrom {
+			return out[i].PeriodFrom < out[j].PeriodFrom
+		}
+		return out[i].ID < out[j].ID
+	})
+	return out
+}
+
+func (f *FileStore) AddAssignments(orgID string, add []Assignment, check func(existing []Assignment) error) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		if err := check(f.assignmentsLocked(orgID)); err != nil {
+			return nil, err
+		}
+		o := &st.Org2
+		var undo []func()
+		for _, a := range add {
+			undo = append(undo, restoreKey(o.Assignments, a.ID))
+			o.Assignments[a.ID] = a
+		}
+		return func() {
+			for i := len(undo) - 1; i >= 0; i-- {
+				undo[i]()
+			}
+		}, nil
+	})
+}
+
+func (f *FileStore) DeleteAssignment(orgID, contractID, id string) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		o := &st.Org2
+		a, ok := o.Assignments[id]
+		if !ok || a.OrgID != orgID || a.ContractID != contractID {
+			return nil, ErrNotFound
+		}
+		u := restoreKey(o.Assignments, id)
+		delete(o.Assignments, id)
+		return u, nil
+	})
+}
+
+func (f *FileStore) WorkContext(orgID, userID string) (WorkContext, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	if c, ok := f.st.Org2.Contexts[userID]; ok && c.OrgID == orgID {
+		c.LocationIDs = append([]string{}, c.LocationIDs...)
+		return c, nil
+	}
+	return WorkContext{OrgID: orgID, UserID: userID, LocationIDs: []string{}}, nil
+}
+
+func (f *FileStore) PutWorkContext(c WorkContext) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		u, ok := st.Users[c.UserID]
+		if !ok || u.OrgID != c.OrgID {
+			return nil, ErrNotFound
+		}
+		undo := restoreKey(st.Org2.Contexts, c.UserID)
+		st.Org2.Contexts[c.UserID] = c
+		return undo, nil
+	})
+}

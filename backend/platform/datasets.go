@@ -2,6 +2,7 @@ package platform
 
 import (
 	"bytes"
+	"errors"
 	"io"
 	"net/http"
 	"path/filepath"
@@ -94,11 +95,14 @@ func (s *Server) handleSampleDataset(w http.ResponseWriter, r *http.Request, _ p
 	if req.Template != "demo" {
 		return errf(http.StatusUnprocessableEntity, "unknown_template", "unknown sample template %q (available: demo)", req.Template)
 	}
-	if a.scoped() {
+	if a.roleScopedOnly() {
 		return errOutOfScope // the demo company spans every demo location
 	}
-	locIDs, err := s.ensureLocations(a.Org.ID, demoLocations)
+	locIDs, err := s.ensureLocations(a.Org.ID, s.inContextEntity(a, demoLocations)) // phase 2 A: in the active entity
 	if err != nil {
+		if errors.Is(err, ErrConflict) {
+			return errf(http.StatusConflict, "location_in_other_entity", "the demo locations already belong to another company or client in this organisation")
+		}
 		return repoErr(err)
 	}
 	// synthetic notice data for the demo locations (notices_demo.go)
@@ -208,16 +212,16 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 	if a.scoped() {
 		// A location user can neither create locations nor load records
 		// for locations outside its access.
-		if len(pu.newLocs) > 0 {
+		if len(pu.newLocs) > 0 && a.roleScopedOnly() {
 			return errOutOfScope
 		}
 		for _, e := range pu.employees {
-			if e.LocationID != "" && !a.inScope(e.LocationID) {
+			if e.LocationID != "" && !strings.HasPrefix(e.LocationID, "new:") && !a.inScope(e.LocationID) {
 				return errOutOfScope
 			}
 		}
 		for _, m := range pu.months {
-			if !a.inScope(m.LocationID) {
+			if !strings.HasPrefix(m.LocationID, "new:") && !a.inScope(m.LocationID) {
 				return errOutOfScope
 			}
 		}
@@ -226,6 +230,7 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 	ids := map[string]string{}
 	for i, l := range pu.newLocs {
 		l.ID, l.OrgID = newID("loc_"), a.Org.ID
+		l.EntityID = s.contextEntityID(a) // phase 2 A
 		if err := s.repo.PutLocation(l); err != nil {
 			return repoErr(err)
 		}

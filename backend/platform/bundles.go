@@ -207,7 +207,8 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	return safeRender(ctx, s.rend, workforce.RenderRequest{
-		Entry: entry, Org: org, Location: loc, Period: it.Period, Employees: emps, Months: months, History: history,
+		// phase 2 A: Org is the location's legal employer (entities.go)
+		Entry: entry, Org: s.employerOrg(org, loc), Location: loc, Period: it.Period, Employees: emps, Months: months, History: history,
 		Watermark: true, Status: bundleStatusText, PreparedAt: s.now(),
 	})
 }
