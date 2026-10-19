@@ -144,6 +144,8 @@ const monOf = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
             <p class="r-small r-m0">{{ i.location_name }}<template v-if="i.state"> · {{ i.state }}</template> · period {{ periodLabel(i.period) }} · due {{ dateLabel(i.due_date) }}</p>
             <p class="r-xs r-muted r-m0">{{ i.authority || 'Authority not recorded' }}<template v-if="i.act_code"> · {{ actLabel(i.act_code) }}</template></p>
             <p class="r-xs r-m0 r-ret-prov"><ProvBadge :rule="i.provenance" /> <span class="r-muted">{{ i.provenance?.source }}</span><template v-if="i.provenance?.note"><span class="r-muted"> — {{ i.provenance.note }}</span></template></p>
+            <p v-if="i.conflict" class="r-xs r-m0" data-test="return-conflict"><span class="r-badge r-warn">Sources disagree</span> {{ i.conflict }} — check the due date with the authority.</p>
+            <p v-if="i.portal_only || i.format_note" class="r-xs r-m0 r-muted" data-test="return-portal-only">{{ i.format_note || 'portal only, no printable format' }}: file it on the authority’s portal.</p>
             <p v-if="i.reference || i.note" class="r-xs r-m0">Recorded<template v-if="i.reference">: reference <span class="r-mono">{{ i.reference }}</span></template><template v-if="i.note"> · {{ i.note }}</template><template v-if="i.updated_at"> · {{ dateLabel(i.updated_at) }}</template></p>
 
             <form v-if="editing?.id === i.id" class="r-soft r-ret-form" :aria-label="'Record ' + (RETURN_STATUS[editing.status]?.label || '') + ' for ' + i.obligation" @submit.prevent="save(i)">
