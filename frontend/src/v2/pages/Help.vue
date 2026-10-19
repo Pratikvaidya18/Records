@@ -30,7 +30,7 @@ const diag = computed(() => `records-v2 · ${route.path} · ${new Date().toISOSt
         <ol class="r-small r-help-steps">
           <li>Create an account and choose your organisation kind (<RLink :to="P.signUp">Create account</RLink>), or <RLink :to="P.signIn">sign in</RLink>.</li>
           <li>Add your establishments under Establishments and locations, or load the synthetic demo company.</li>
-          <li>Upload your data in the Records input template (.xlsx or .csv, up to 25 MB). Blank cells stay “not supplied”.</li>
+          <li>Upload your data in the Records input template (.xlsx or .csv, up to 10 MB). Blank cells stay “not supplied”.</li>
           <li>Run the mandatory checks (always free), choose registers, generate, preview and download the ZIP.</li>
           <li>Record what you file under Obligations, reminders and filing evidence. A downloaded file is not a filed return.</li>
         </ol>
