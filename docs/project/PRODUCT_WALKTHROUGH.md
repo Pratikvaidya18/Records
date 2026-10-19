@@ -80,4 +80,15 @@ location scope → period) is saved per user.
 | contractor.demo@records.example | contractor_admin (Contractor administrator) | contractor | the employer, its contracts, sites and assignments |
 | contractor.preparer.demo@records.example | contractor_preparer (Contractor preparer) | contractor | contracts read-only; assigns workers |
 
+Phase 2, governance (workstream D): the kind `platform` org "Records platform (synthetic)" (fixed id
+`org_706c6174666f726d00000001`, shared with the administration personas) holds the compliance authoring roles,
+with the same password. One release needs three different people: the author drafts and runs the sandbox, the
+checker approves with the evidence, the publisher publishes or rolls back. The server refuses any other order.
+
+| Email | Role | Workspace menu | Scope |
+|---|---|---|---|
+| author.demo@records.example | compliance_author (Compliance author) | governance | drafts layouts (GOV01), rule versions (GOV02), configuration (GOV05) and obligation-library changes; runs the sandbox; creates and submits releases |
+| checker.demo@records.example | compliance_checker (Compliance checker) | governance | reads everything, runs the sandbox, approves / rejects / requests changes on releases it did not make |
+| publisher.demo@records.example | release_publisher (Release publisher) | governance | publishes approved releases it neither made nor checked; previews and executes rollback |
+
 Roles and capabilities: docs/project/CONTRACTS_ROLES.md; enforced server-side (backend/platform/roles.go).

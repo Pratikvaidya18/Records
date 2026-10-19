@@ -90,3 +90,50 @@ requests" view and in the case timeline.
 **To C.** RUN10 "Request a Karma advisor" calls C's `POST /api/v2/service/requests` `{type: "advisory", title, notes, subject: {bundle_id?, period}}`; B adds no service-request model.
 **To F — component master.** `GET /api/v2/facts/classification` returns, per earning and deduction key, the org's s.2(y) decision and the owner's Component_Mapping_Master fields (`master: {salary_head, head_type, is_regular, pf_includible, esi_includible, mw_includible, bonus_related, leave_encashment, ot_related}`); `PUT /facts/classification/{key}` (fact.write) writes them with a note. Go: `s.componentMaster(orgID) map[key]ComponentMaster`. Nothing is inferred from a component's name.
 **Owner mapping reference.** `backend/platform/ownerref/rr_mapping.v1.json` (INPUT_SCHEMA 131, SYNONYM_DICTIONARY 150, RECOGNITION_SCHEMA 25, Component_Mapping_Master columns; source sha256, provenance owner_supplied_unverified) and `GET /api/v2/mapping/reference`.
+
+## Workstream D notes (governance, register builder, obligation library)
+
+**Platform org.** `seed_platform.go`: `PlatformOrgID = "org_706c6174666f726d00000001"`, `PlatformOrgName`,
+`EnsurePlatformOrg`, `SeedPlatform`; other workstreams add personas to `PlatformPersonas` from their own file. Every
+`/gov/*` handler also refuses callers outside a kind `platform` org (`platform_only`), whatever their capabilities.
+
+**API (all under /api/v2).** GOV01 `/gov/fields`, `/gov/test-datasets`, `/gov/orgs`, `/gov/layouts` (list, create
+blank|copy), `/gov/layouts/import` (multipart xlsx: sheets, then a draft), `/gov/layouts/{id}` (GET, PUT autosave with
+`expected_revision` → 409 `stale_revision`, DELETE archive), `/revisions/{rev}`, `/restore`, `/diff?from&to`
+(revision | current | base | published), `/validate`, `/preview` (`format: pdf|png`, real renderer, synthetic data).
+GOV02 `/gov/params?date`, `/gov/rules` CRUD (drafts only). GOV03 `/gov/sandbox/runs`. GOV04 `/gov/releases`,
+`/{id}/submit|review|publish|rollback`, `/{id}/rollback-preview`, `/gov/publications`. GOV05 `/gov/config`,
+`/gov/config/{id}`, public `GET /config/labels`. Owner sitemap: `/gov/rr/summary|obligations|obligation?key=|changes|
+scope-rules|scope-test|matching/preview|assets|assets/zip|assets/{id}/preview|assets/{id}/layout|queue`; tenant
+CL-RUN-04 `GET/POST /rr/template-resolver`, `GET /rr/template-status?key=` (`blocks_generation` when NOT_FOUND).
+
+**Safe calculations.** The binding grammar gains `op.sum|diff|product:<numeric bindings>` and `op.count:att=<code>`
+(`library/ops.go`, resolved in `statutory/ops.go`); nothing is evaluated as an expression. **Page setup**
+(`statutory.PageSetup`, passed by `statutory.WithPageSetup(ctx)`): minimum size, margins, watermark zone; bundles of
+builder formats use it via `s.govRenderContext`. **Dry run** `(*statutory.Renderer).Inspect` returns cells and the
+page plan without printing.
+
+**Runtime layering.** Published builder formats are merged into a clone of the catalogue (`library.Clone` + `Merge`;
+embedded catalogues never change); `s.libFor(orgID)` adds org-scoped formats (library, entry, preview, bundles and
+applicability use it). Published rule versions layer over params.v1.json (`compliance.Overlay`,
+`Engine.WithOverlay`); `s.comp` is a view over the layered engine. `returnsout` keeps the engine it was built with
+(published rule versions do not reach return files until it reads `s.comp`). Template retirements stamp `valid_to`.
+
+**For B.** `s.GovWorkflowToggle("require_approval_before_download")` returns the published GOV05 toggle. D's
+release review (maker ≠ checker ≠ publisher, evidence bound to the content hash) is implemented in
+`gov_releases.go` because B's approvals were not merged when it was built; B's approvals are org-scoped while
+releases are platform-scoped, so unifying them (registering `layout_release` / `rule_release` subjects) is left for
+phase 3.
+
+**Obligation library.** `backend/rrlib/obligations.v1.json` encodes REGISTER_MASTER (1,519), RETURNS_MASTER (134),
+APPLICABILITY_MATRIX, STATE_ACT_COVERAGE, RECOGNITION_SCHEMA and TEMPLATE_INVENTORY (2,170) from the owner's
+workbook (`tools/owner_rr/build_obligations.py`; source sha256 recorded; owner_supplied_unverified; the xlsx is not
+committed). Each obligation is linked to a library format when the form number and state match (HIGH); others are
+REVIEW / LOW / NOT_FOUND and appear in the resolver queue (OPS-TPL-01) and the tenant resolver (CL-RUN-04).
+
+## Workstream F notes (validation rules and masters)
+
+**Catalogue.** `GET /api/v2/validation/rules` (public) returns every rule (130 owner rules with the owner's ids, flags, exception bucket, message and fix hint, plus Records extensions), families and `counts.plan_cumulative` per plan. Source: `backend/compliance/rules/catalogue.v1.json`; owner encoding `owner_rules.v1.json` with its sha256 manifest.
+**Masters.** `GET /api/v2/masters`, `GET/PUT /masters/{component_mapping|statutory_rates|company_policy|mw_rates|designation_mw}`, `POST /masters/{name}/upload` (xlsx sheet or csv), `GET /masters/template.xlsx`; `GET /masters/mw_rates?seed=1&state=` lists the owner minimum-wage rows to seed from. Stored behind the `rulesMastersRepo` interface (file store today), so a PostgreSQL store can replace it without changing the handlers.
+**From B — component master.** Validation reads Component_Mapping_Master as the uploaded master with B's RUN07 classification (`s.componentMaster`) overlaid per earning/deduction key; fields confirmed in RUN07 win. Validation does not write to B's classification; it changes only through `PUT /facts/classification/{key}`.
+**Run and bundle gates.** A rule with `stop_run` that fails sets `run_blocked` and `stop_run_by` on the validation report. A failing `register_blocking` rule makes bundle generation fail for its `registers_blocked` with "blocked by validation rule <id>: <message>" (`s.bundleRegisterBlock`, bundles.go).

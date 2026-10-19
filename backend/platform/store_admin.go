@@ -131,6 +131,8 @@ type adminState struct {
 	Credits creditState `json:"credits"`
 	// in-app notifications per org (admin_notify.go)
 	Notifications map[string][]Notification `json:"notifications"`
+	// online payment intents and processed webhook events (admin_payments.go)
+	Payments paymentState `json:"payments"`
 }
 
 func newAdminState() *adminState {
@@ -156,6 +158,7 @@ func (a *adminState) fill() {
 		a.Notifications = map[string][]Notification{}
 	}
 	a.Credits.fill()
+	a.Payments.fill()
 }
 
 // adminRepository is the administration part of Repository (embedded there).

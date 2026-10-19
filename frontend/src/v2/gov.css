@@ -6,3 +6,15 @@
 .gv-page .r-card>h2:first-child{margin-top:0}
 .gv-page .r-table input:not([type=checkbox]):not([type=radio]),.gv-page .r-table select{width:100%;min-width:90px}
 .gv-page .r-page-head{margin-bottom:18px}
+.gv-page{min-width:0;max-width:100%}
+.gv-page .r-card,.gv-page .gb-main,.gv-page .r-table-wrap{min-width:0;max-width:100%}
+.gv-page .r-table-wrap{overflow-x:auto}
+.gv-page .gb-cols{table-layout:fixed;min-width:680px;width:100%}
+.gv-page .gb-cols .gb-num{max-width:52px;min-width:44px}
+.gv-page .gb-cols td{padding-left:6px;padding-right:6px}
+.gv-page .gb-cols .c-order{width:92px}.gv-page .gb-cols .c-no{width:58px}.gv-page .gb-cols .c-head{width:30%}.gv-page .gb-cols .c-local{width:18%}
+.gv-page .gb-cols .c-group{width:15%}.gv-page .gb-cols .c-act{width:78px}
+.gv-page .gb-cols td:first-child .r-btn{min-height:32px;padding:0 6px}
+.gv-page .gb-cols .gb-handle{padding:0 2px}
+.gv-page .gb-steps button{white-space:nowrap}
+@media (max-width: 640px){.gv-page .gb-steps ol{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.gv-page .gb-actionbar{padding:8px 10px}.gv-page .gb-actionbar .r-small{display:none}}

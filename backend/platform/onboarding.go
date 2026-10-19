@@ -768,9 +768,10 @@ func (s *Server) handlePolicyMaster(w http.ResponseWriter, r *http.Request, _ pa
 
 type locationProfileRow struct {
 	workforce.Location
-	Profile    LocationProfile `json:"profile"`
-	PINStates  []string        `json:"pin_states"`
-	Suggestion Jurisdiction    `json:"jurisdiction_suggestion"`
+	Profile              LocationProfile `json:"profile"`
+	PINStates            []string        `json:"pin_states"`
+	Suggestion           Jurisdiction    `json:"jurisdiction_suggestion"`
+	MissingRegistrations []string        `json:"missing_registrations"`
 }
 
 // locationSuggestJurisdiction: no labour-office directory is loaded, so the
@@ -800,12 +801,28 @@ func (s *Server) locRow(l workforce.Location, p LocationProfile) locationProfile
 	if p.Jurisdiction.Status == "" {
 		p.Jurisdiction.Status = "unmapped"
 	}
+	if p.IndustryTags == nil {
+		p.IndustryTags = []string{}
+	}
+	if p.Contractors == nil {
+		p.Contractors = []LocationContractor{}
+	}
+	if p.RegValidTo == nil {
+		p.RegValidTo = map[string]string{}
+	}
+	if p.CountryCode == "" {
+		p.CountryCode = "IN"
+	}
 	p.LocationID, p.OrgID = l.ID, l.OrgID
 	ps := locationStatesForPIN(l.PIN)
 	if ps == nil {
 		ps = []string{}
 	}
-	return locationProfileRow{Location: l, Profile: p, PINStates: ps, Suggestion: locationSuggestJurisdiction(l, p)}
+	miss := locationMissingRegistrations(l)
+	if miss == nil {
+		miss = []string{}
+	}
+	return locationProfileRow{Location: l, Profile: p, PINStates: ps, Suggestion: locationSuggestJurisdiction(l, p), MissingRegistrations: miss}
 }
 
 func (s *Server) handleEntityLocations(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
@@ -864,100 +881,18 @@ func (s *Server) handleGetLocationProfile(w http.ResponseWriter, r *http.Request
 	if e, err := s.repo.Entity(a.Org.ID, l.EntityID); err == nil {
 		ent = e.Name
 	}
+	ests, _ := s.repo.ListEstablishments(a.Org.ID)
+	mine := []Establishment{}
+	for _, x := range ests {
+		if x.EntityID == l.EntityID {
+			mine = append(mine, x)
+		}
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"location": s.locRow(l, pr), "entity_name": ent, "activity_types": onboardingActivityTypes,
-		"establishment_categories": onboardingEstCategories, "scenario_tags": onboardingLocScenarioTags, "headcount_bands": onboardingHeadcountBands, "states": indianStates})
+		"establishment_categories": onboardingEstCategories, "establishment_types": establishmentTypes, "registration_keys": registrationKeys,
+		"type_registrations": locationTypeRegistrations, "industry_tags": onboardingIndustryTags, "establishments": mine,
+		"scenario_tags": onboardingLocScenarioTags, "headcount_bands": onboardingHeadcountBands, "states": indianStates})
 	return nil
-}
-
-type locationProfileInput struct {
-	Name          string   `json:"name"`
-	Address       string   `json:"address"`
-	PIN           string   `json:"pin"`
-	State         string   `json:"state"`
-	City          string   `json:"city"`
-	District      string   `json:"district"`
-	ActivityType  string   `json:"activity_type"`
-	Establishment string   `json:"establishment"`
-	ScenarioTags  []string `json:"scenario_tags"`
-	HeadcountBand string   `json:"headcount_band"`
-	StartDate     string   `json:"start_date"`
-	Notes         string   `json:"notes"`
-	Code          string   `json:"code"` // only when the location has no code yet
-}
-
-var onboardingEstForCategory = map[string][]string{"se": {"shop", "commercial"}, "factory": {"factory"}, "construction": {"bocw_site"}, "other": {"commercial"}}
-
-func locationApplyProfile(l *workforce.Location, p *LocationProfile, in locationProfileInput, creating bool) []string {
-	var errs []string
-	l.Name, l.Address, l.City, l.PIN = in.Name, in.Address, in.City, strings.TrimSpace(in.PIN)
-	if in.State == "" && l.PIN != "" {
-		if c := locationStatesForPIN(l.PIN); len(c) == 1 {
-			in.State = c[0]
-		}
-	}
-	l.State = in.State
-	if l.PIN != "" && !pinRe.MatchString(l.PIN) {
-		errs = append(errs, "Invalid pincode.")
-	}
-	if p.Code == "" || creating {
-		c := strings.ToUpper(strings.TrimSpace(in.Code))
-		if !entityCodeRe.MatchString(c) {
-			errs = append(errs, "location code is required (2 to 20 letters, digits, - or _)")
-		}
-		p.Code = c
-	}
-	var ok bool
-	if p.District, ok = cleanText(in.District, 80); !ok {
-		errs = append(errs, "district must be plain text")
-	}
-	if !contains(onboardingActivityTypes, in.ActivityType) {
-		errs = append(errs, "activity type must be one of "+strings.Join(onboardingActivityTypes, ", "))
-	}
-	if !contains(onboardingEstCategories, in.Establishment) {
-		errs = append(errs, "establishment type must be one of "+strings.Join(onboardingEstCategories, ", "))
-	}
-	p.ActivityType, p.Establishment = in.ActivityType, in.Establishment
-	p.ScenarioTags = []string{}
-	for _, t := range in.ScenarioTags {
-		t = strings.ToLower(strings.TrimSpace(t))
-		if t == "" {
-			continue
-		}
-		if !contains(onboardingLocScenarioTags, t) {
-			errs = append(errs, "scenario tag must be pe, contractor or bocw")
-		} else if !contains(p.ScenarioTags, t) {
-			p.ScenarioTags = append(p.ScenarioTags, t)
-		}
-	}
-	if in.HeadcountBand != "" && !contains(onboardingHeadcountBands, in.HeadcountBand) {
-		errs = append(errs, "headcount band must be one of "+strings.Join(onboardingHeadcountBands, ", "))
-	}
-	p.HeadcountBand = in.HeadcountBand
-	if in.StartDate != "" && !validDate(in.StartDate) {
-		errs = append(errs, "start date must be YYYY-MM-DD")
-	}
-	p.StartDate = in.StartDate
-	if p.Notes, ok = cleanText(in.Notes, 600); !ok {
-		errs = append(errs, "notes must be plain text")
-	}
-	// establishment types used by applicability follow the category and tags
-	types := append([]string{}, onboardingEstForCategory[p.Establishment]...)
-	if contains(p.ScenarioTags, "contractor") || contains(p.ScenarioTags, "pe") {
-		types = append(types, "contractor_site")
-	}
-	if contains(p.ScenarioTags, "bocw") && !contains(types, "bocw_site") {
-		types = append(types, "bocw_site")
-	}
-	if creating || len(l.EstablishmentTypes) == 0 {
-		l.EstablishmentTypes = types
-	} else {
-		for _, t := range types {
-			if !contains(l.EstablishmentTypes, t) {
-				l.EstablishmentTypes = append(l.EstablishmentTypes, t)
-			}
-		}
-	}
-	return errs
 }
 
 func (s *Server) handlePutLocationProfile(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {

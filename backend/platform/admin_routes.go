@@ -20,6 +20,7 @@ type adminRuntime struct {
 	quit      chan struct{}
 	stopOnce  sync.Once
 	wg        sync.WaitGroup
+	payments  PaymentProvider // nil: online payment not configured
 }
 
 func (s *Server) registerAdminRoutes(rt *router) {
@@ -73,6 +74,14 @@ func (s *Server) registerAdminRoutes(rt *router) {
 	rt.addCap("PUT", "/billing/settings", "billing.manage", s.handlePutBillingSettings)
 	rt.addCap("GET", "/billing/queries", "billing.read", s.handleListBillingQueries)
 	rt.addCap("POST", "/billing/queries", "billing.manage", s.handleCreateBillingQuery)
+	// online payment (admin_payments.go)
+	rt.addCap("GET", "/billing/payments/config", "billing.read", s.handlePaymentConfig)
+	rt.addCap("POST", "/billing/payments/orders", "billing.manage", s.handleCreatePaymentOrder)
+	rt.addCap("POST", "/billing/payments/verify", "billing.manage", s.handleVerifyPayment)
+	rt.addCap("POST", "/billing/payments/bank-transfer", "billing.manage", s.handleBankTransferInvoice)
+	rt.add("POST", "/billing/payments/razorpay/webhook", false, s.handleRazorpayWebhook)
+	rt.addCap("GET", "/admin/billing/unpaid", "billing.manage_platform", s.handleUnpaidInvoices)
+	rt.addCap("POST", "/admin/billing/invoices/{id}/record-payment", "billing.manage_platform", s.handleRecordBankPayment)
 	// owner sitemap: admin console (ADM-*)
 	rt.addCap("GET", "/admin/dashboard", "admin.dashboard", s.handleAdminDashboard)
 	rt.addCap("GET", "/admin/changes", "changelog.read", s.handleChangeLog)
