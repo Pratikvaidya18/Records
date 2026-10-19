@@ -403,6 +403,14 @@ def parse_sheet(ws, rel, binder, index_row):
             notes.append("column %s \"%s\" under \"%s\" left unbound: a rate per component is not a recorded fact "
                          "(rule would have bound %s)" % (c["key"], c["label"], c["group"], c["binding"]))
             c["binding"], c["confidence"] = "", 0.0
+    # The bonus registers cover an accounting year: one wage month's days or
+    # payment date is not the bonus fact the heading asks for.
+    if act_code == "bonus":
+        for c in cols:
+            if c["binding"].startswith(("month.", "earn.", "deduct.")):
+                notes.append("column %s \"%s\" left unbound: annual bonus register; the monthly fact %s is not the "
+                             "accounting-year figure" % (c["key"], c["label"], c["binding"]))
+                c["binding"], c["confidence"] = "", 0.0
     legible = [c for c in cols if re.search(r"[A-Za-z]{3,}", c["label"]) and not re.match(r"^Column\d+$", c["label"])]
     if len(legible) < max(2, len(cols) // 2):
         notes.append("most column headings on this pack sheet are not legible text (OCR or placeholder headings such "
@@ -753,6 +761,14 @@ def write_coverage(entries, index_rows, review_count, rules, manifest):
             "not in force (Central fallback)" if r["class"].startswith("final") else "draft/unknown: not used (Central fallback)")
         L.append("| %s | %s | %s | %s | %s | %s |" % (r["state"], r["act_code"], r["rules_status"], treated,
                                                      r["in_force_from"] or "-", r["basis"] or "-"))
+    L.append("")
+    L.append("## Rendering")
+    L.append("")
+    L.append("Every entry renders with the statutory renderer: PDF in the Karma statutory style, and XLSX in template mode "
+             "filling the pack sheet itself at its column/data_start_row (only that sheet kept, header values written in "
+             "the value area, the sheet's K-watermark header picture restored). Sample renders of the synthetic demo "
+             "dataset: `docs/research/karma_pack_renders/` (produced by `TestKarmaPackDemoRenders` in backend/platform "
+             "with the Chromium engine).")
     L.append("")
     L.append("## Listed in INDEX.xlsx but not supplied (Part 2: state old-law workbooks)")
     L.append("")

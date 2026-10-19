@@ -185,7 +185,7 @@ Unknown headings are left unbound (rendered blank and reported as missing facts)
 | Labour Code | code_wages | 41 | 1011 | 381 | 37.7% | 11 |
 | Old law | apprentices | 1 | 20 | 4 | 20.0% | 0 |
 | Old law | bocw | 14 | 275 | 199 | 72.4% | 0 |
-| Old law | bonus | 2 | 24 | 11 | 45.8% | 0 |
+| Old law | bonus | 2 | 24 | 7 | 29.2% | 0 |
 | Old law | clpra | 1 | 19 | 5 | 26.3% | 0 |
 | Old law | clra | 12 | 182 | 140 | 76.9% | 0 |
 | Old law | common | 1 | 16 | 13 | 81.2% | 0 |
@@ -200,7 +200,7 @@ Unknown headings are left unbound (rendered blank and reported as missing facts)
 | Old law | mb | 2 | 42 | 34 | 81.0% | 2 |
 | Old law | mw | 3 | 71 | 61 | 85.9% | 0 |
 | Old law | pf | 1 | 22 | 13 | 59.1% | 0 |
-| **All** | | 269 | 4879 | 1554 | 31.9% | 20 |
+| **All** | | 269 | 4879 | 1550 | 31.8% | 20 |
 
 ## State Labour Code rules status (from the pack's file names and sheets)
 
@@ -301,6 +301,10 @@ Used by the compliance engine (`code_rules.final`, provenance owner_supplied_unv
 | Uttarakhand | code_ir | final-in-force-on-publication | state final | 2026-08-25 | no 'From' date printed; in force on publication per the file-name label; date taken from the rules line: Uttarakhand Industrial Relations Rules 2026, Notification No.1117/VIII-1/2026-39(Shram)/2018 dt 25-08-2026, Uttarakhand Gazette Extraordinary serial 56 (final; number visually verified on govt-host copy p1; in force from date of publication per r.1(3), OCR-read; draft No.511 dt 30-04-2026) |
 | Uttarakhand | code_oshwc | draft | draft/unknown: not used (Central fallback) | - | - |
 | Uttarakhand | code_ss | draft | draft/unknown: not used (Central fallback) | - | - |
+
+## Rendering
+
+Every entry renders with the statutory renderer: PDF in the Karma statutory style, and XLSX in template mode filling the pack sheet itself at its column/data_start_row (only that sheet kept, header values written in the value area, the sheet's K-watermark header picture restored). Sample renders of the synthetic demo dataset: `docs/research/karma_pack_renders/` (produced by `TestKarmaPackDemoRenders` in backend/platform with the Chromium engine).
 
 ## Listed in INDEX.xlsx but not supplied (Part 2: state old-law workbooks)
 

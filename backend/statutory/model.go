@@ -567,9 +567,21 @@ func isZero(s string) bool {
 	return strings.Trim(strings.TrimPrefix(s, "-"), "0.") == ""
 }
 
+var womenOnlyRe = regexp.MustCompile(`\bregister (of|for) women employees?\b`)
+
 func detectMode(e workforce.FormatEntry) string {
+	// A combined wage register (e.g. Code on Wages Form IV "Register of wages,
+	// overtime, advances, fines and deductions") prints one row per employee
+	// with net pay and at most one event column: it is not an event register.
+	events, netPaid := 0, false
 	for _, c := range e.Columns {
 		if strings.HasPrefix(c.Binding, "event.") {
+			events++
+		}
+		netPaid = netPaid || c.Binding == "month.net_paid"
+	}
+	for _, c := range e.Columns {
+		if strings.HasPrefix(c.Binding, "event.") && !(netPaid && events == 1) {
 			if p := strings.SplitN(c.Binding, ".", 3); len(p) == 3 {
 				return modeEvent + p[1]
 			}
@@ -586,7 +598,7 @@ func detectMode(e workforce.FormatEntry) string {
 		}
 	}
 	text := strings.ToLower(e.Title + " " + strings.Join(e.TitleLines, " "))
-	if strings.Contains(text, "overtime") || strings.Contains(text, "over-time") || strings.Contains(text, "over time") {
+	if !netPaid && (strings.Contains(text, "overtime") || strings.Contains(text, "over-time") || strings.Contains(text, "over time")) {
 		for _, c := range e.Columns {
 			if c.Binding == "month.ot_hours" || c.Binding == "earn.ot_wages" {
 				return modeOvertime
@@ -734,6 +746,20 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 		}
 	default:
 		m.Mode = modeBlank
+	}
+	// A register of women employees lists women only (gender F). Employees
+	// whose gender is not supplied are left out and reported, never guessed.
+	if womenOnlyRe.MatchString(strings.ToLower(e.Title)) && len(bases) > 0 {
+		kept := bases[:0:0]
+		for _, b := range bases {
+			switch {
+			case b.emp != nil && b.emp.Gender == "F":
+				kept = append(kept, b)
+			case b.emp == nil || b.emp.Gender == "":
+				addMissing("gender (register of women employees)", "emp.gender", b.code, "value_not_supplied")
+			}
+		}
+		bases = kept
 	}
 
 	if len(e.Columns) == 0 && len(e.HeaderFields) > 0 {
