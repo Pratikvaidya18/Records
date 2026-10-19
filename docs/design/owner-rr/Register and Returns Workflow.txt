@@ -1,0 +1,429 @@
+
+
+1) Master State Machine Overview
+
+There are 3 parallel lifecycles that interact:
+Library Lifecycle (Admin): obligations + templates + rules + pricing → published release
+Client Lifecycle (Onboarding + Scope): group/company/location/profile → scope version created
+Monthly Run Lifecycle (Client/Ops): run_id created → processing → outputs → locked pack
+
+Billing is a cross-cutting gate.
+
+2) Library Lifecycle (Karma Admin)
+
+LIB-0 Draft
+
+Owner: Maker (Admin)
+Entry: Any new/edited obligation/template/rule/pricing config
+Exit condition: Submitted for approval
+
+Artifacts
+Draft docs in Mongo:
+obligations, variants, template_assets, template_mappings, rules, pricing
+
+Hard gate
+Draft changes do not affect clients until published.
+
+LIB-1 Review
+
+Owner: Checker (Admin)
+Entry: Draft submitted
+Exit condition: Approved or rejected
+
+Checks
+No overlapping active variants for same state_scope + AG + archetype
+Templates mapped for key obligations
+Rules library integrity (required columns present)
+Pricing SKUs valid
+
+LIB-2 Release Published (Release vX)
+
+Owner: Checker
+Entry: Approved and published
+Exit condition: Next release drafted
+
+Artifacts
+library_releases document created:
+release_id, version, effective_from, notes, hash of included objects
+
+Impact rule (critical)
+All scope generations and runs reference a release_id for reproducibility.
+
+3) Client Onboarding + Scope Lifecycle (Client + Ops)
+
+CL-0 Tenant Created
+
+Owner: Client Group Admin
+Entry: Group created
+Exit: At least one company created
+
+Artifacts:
+tenant record, wallet mode (tenant/company billing)
+
+CL-1 Company Created (Legal entity)
+
+Owner: Company Admin
+Entry: Company KYC saved
+Exit: Locations uploaded
+
+Artifacts:
+company record + statutory IDs (optional)
+Hard gate:
+Without company, no scope, no runs.
+
+CL-2 Locations Uploaded
+
+Owner: Company Admin/SPOC
+Entry: Bulk upload complete
+Exit: Jurisdiction mapping at least “basic” is done (or deferred)
+
+Artifacts:
+locations list, raw loc codes
+jurisdiction suggestions
+
+Hard gate:
+Without locations, scope cannot generate.
+
+CL-3 Profile + Policies Completed
+
+Owner: Company Admin
+Entry: Industry tags + AG + scenario + headcount entered
+Exit: Scope built
+
+Artifacts:
+compliance profile record
+policy record (weekly off/leave)
+
+Soft gate:
+Scope can generate with partial profile but marks “Incomplete profile” warnings.
+
+CL-4 Scope Built (scope_version_id)
+
+Owner: Company Admin (Ops optional)
+Entry: “Generate scope” clicked
+Exit: Scope accepted (or overrides recorded)
+
+Artifacts:
+scope_version_id
+scope_matrix entries: location → act → obligations
+“why applicable” reasons and domain requirements pulled from release
+
+Hard gates:
+Scope build requires active library_release_id.
+If many obligations have template_status NOT_FOUND at library level, scope still generates but run will later block in template resolver.
+
+CL-5 Scope Overrides (Hold/Exclude) optional
+
+Owner: Company Admin
+Entry: Client holds/excludes items
+Exit: Overrides saved
+
+Artifacts:
+scope_override records with reason, evidence (if exempt)
+
+Hard rules:
+Exempt exclusion requires attachment.
+Overrides are auditable.
+
+CL-6 Billing Activated (Subscription + Credits)
+
+Owner: Billing Admin
+Entry: Plan chosen + payment success OR trial activated
+Exit: Monthly runs generation allowed
+
+Hard gate:
+If subscription inactive and no trial, generation is blocked.
+If credits insufficient, generation blocked until top-up.
+
+4) Monthly Run Lifecycle (Core Engine) — Run State Machine
+
+Each month, per company, you create a run_id.
+
+RUN-0 Run Created (DRAFT)
+
+Owner: SPOC/Admin
+Entry: Create run (company + month)
+Exit: Run setup saved
+
+Artifacts:
+rr_run created with run_id, company_id, period_month, release_id reference
+
+RUN-1 Run Setup Completed (SETUP_DONE)
+
+Owner: SPOC/Admin
+Inputs: Company, period, AG, scenario type, generate mode (Clean/Exceptions)
+Exit: Applicability resolved
+
+Hard gates:
+Must select period month
+Must select scenario type and AG
+
+Artifacts:
+run_setup stored
+step status updated
+
+RUN-2 Applicability Resolved (APPLICABILITY_DONE)
+
+Owner: System auto (Ops can assist)
+Entry: After setup or manual “Resolve applicability”
+Exit: Templates resolved OR template resolver opened
+
+What happens:
+System resolves run obligations from:
+scope_version + release rules + run setup scenario
+Creates run applicability list with include/exclude flags
+
+Artifacts:
+rr_run_applicability list (same columns as Config_Applicability sheet)
+
+Hard gate:
+If user excludes items: reason required, exempt requires evidence
+
+RUN-3 Template Readiness (TEMPLATES_OK)
+
+Owner: SPOC/Admin/Ops
+Entry: Any included item has template_status NOT_FOUND/LOW/REVIEW
+Exit: All included items have template_status HIGH OR generation configured to skip (not recommended)
+
+Hard gate:
+If ANY included obligation has NOT_FOUND template, Register Preview and Generate Pack are blocked.
+
+Artifacts:
+rr_template_mappings (register_key → template_asset_id/path)
+template_status updated per run (and optionally at library level)
+
+Exception:
+In “With exceptions” mode you may allow skipping NOT_FOUND items, but system must force explicit acknowledgement.
+
+RUN-4 Upload Intake Done (UPLOADS_DONE)
+
+Owner: SPOC (Ops optional)
+Entry: Raw files uploaded and classified
+Exit: Required domains uploaded or waived
+
+Required minimum packs (based on run applicability domains):
+Employee mandatory if any register requires employee domain
+Earnings mandatory if wage-based registers in applicability
+AttLeave mandatory for muster/leave registers
+Accident mandatory only if accident registers are included
+
+Hard gates:
+Upload parse must succeed (header row detected)
+Unknown files must be classified before mapping
+
+Artifacts:
+rr_uploads, classification metadata
+
+RUN-5 Mapping Approved (MAPPING_APPROVED)
+
+Owner: SPOC (Ops can approve in assisted mode)
+Entry: Mapping manager completed per domain
+Exit: Mandatory fields mapped + conflicts resolved + mapping approved
+
+Hard gates:
+Cannot approve mapping until:
+all mandatory middle-layer fields for that domain are mapped
+no conflicts (canonical field mapped twice unless merged)
+Once approved, mapping is saved as a reusable template for next month (delta-only prompts later)
+
+Artifacts:
+rr_mapping_templates and rr_mapping_versions
+
+RUN-6 Middle Layer Built (MIDDLE_READY)
+
+Owner: System job (Go worker)
+Entry: Mapping approved + uploads available
+Exit: Middle layer tables created and visible
+
+What happens:
+apply mapping + transforms
+produce:
+Middle_Employee
+Middle_Earnings
+Middle_AttLeave
+Middle_Accident
+
+Artifacts:
+rr_middle_employee, rr_middle_earnings, rr_middle_attleave, rr_middle_accident
+lineage metadata references uploads + mapping version
+
+Hard gates:
+Missing emp_code or period fields can be critical (usually stop-run rules)
+
+RUN-7 Location/State Derived (LOCATION_RESOLVED)
+
+Owner: SPOC/Admin
+Entry: loc_code unresolved or state missing in middle layer
+Exit: loc_code → state/city/zone resolved enough for template selection
+
+Hard gates:
+If state_scope templates are required and state missing → preview/generation blocked.
+
+Artifacts:
+rr_location_resolver updates
+may update middle rows’ state mapping keys
+
+RUN-8 Rules Locked for Run (RULES_CONFIGURED) optional
+
+Owner: Admin/SPOC/Ops
+Entry: default rules loaded for run
+Exit: rules overrides saved (optional)
+
+Artifacts:
+rr_rules_override_per_run
+
+RUN-9 Validations Executed (VALIDATED)
+
+Owner: System (Go worker)
+Entry: “Run validations” clicked
+Exit: Audit issues + anomalies + score produced
+
+What happens:
+execute rule library (active_flag=Y)
+apply stop-run and register-blocking semantics
+generate:
+audit issues list
+anomaly/variance report
+compliance score
+recommendations
+tasks (optional auto-create)
+
+Artifacts:
+rr_audit_issues
+rr_anomaly_reports
+rr_compliance_scores
+tasks (optional)
+
+Hard gate:
+If stop-run failures exist and generate_mode=Clean → generation blocked until issues closed
+
+RUN-10 Register Readiness Computed (READY_TO_GENERATE)
+
+Owner: System
+Entry: after validations or manual “Compute preview”
+Exit: Register preview list produced
+
+What happens:
+For each included register:
+check template mapped
+check required domain data exists
+check register-blocking rules pass
+compute missing_fields
+
+Artifacts:
+rr_register_preview list (Register_Preview sheet)
+
+RUN-11 Credit Precheck (CREDIT_OK)
+
+Owner: System
+Entry: generate pack clicked
+Exit: credits reserved or blocked
+
+Hard gate:
+if wallet balance < estimate → block and route to checkout
+
+Artifacts:
+credit reservation record
+
+RUN-12 Generation Running (GENERATING)
+
+Owner: System (renderer worker)
+Entry: generation started
+Exit: outputs created + credits deducted for successes
+
+What happens:
+render each ready register using template
+generate:
+individual register PDFs
+pack PDF
+index page
+exceptions appendix (if exceptions mode)
+optional audit appendix
+
+Artifacts:
+rr_generation_jobs, rr_output_files
+
+Credit rule:
+reserve first, deduct only for Generated items
+release reserved credits for skipped/failed
+
+RUN-13 Generated (GENERATED)
+
+Owner: System
+Entry: generation complete
+Exit: pack stored in repository; optionally locked
+
+Artifacts:
+pack record + downloads available
+generation log list (Generation_Log sheet)
+
+RUN-14 Locked as Final (LOCKED) optional
+
+Owner: Company Admin/Reviewer
+Entry: “Lock pack” clicked
+Exit: immutable final for inspection
+
+Hard gate:
+comment required if exceptions mode
+only Admin/Reviewer roles
+
+Artifacts:
+pack status = LOCKED
+lock metadata and activity log
+
+5) Returns Workflow (per return instance)
+
+Each return instance has its own status machine.
+
+RET-0 Not Started
+return instance created by scope/run
+due date computed
+
+RET-1 Draft Prepared
+return generated/uploaded
+
+RET-2 Filed
+filing date + ack uploaded (if evidence_required)
+
+Hard gates:
+Cannot mark filed without ack if evidence required
+
+RET-3 Evidence Verified (optional)
+Karma Ops verifies ack/challan and marks verified
+
+6) Records/Notices Workflow (maintain-only)
+
+REC-0 Evidence Missing
+
+REC-1 Evidence Uploaded
+
+REC-2 Evidence Expiring (optional reminder)
+
+REC-3 Evidence Replaced (versioned)
+
+7) Billing + Credits Workflow
+
+BILL-0 Subscription Inactive
+view-only allowed
+generate blocked
+
+BILL-1 Trial Active (optional)
+limited credits
+generate allowed within limits
+
+BILL-2 Subscription Active
+monthly included credits + wallet top-ups
+
+BILL-3 Credit Purchase
+payment intent → success → credits added
+
+BILL-4 Consumption
+reserve → deduct on success → release on fail
+
+8) Responsibilities (Client vs Ops vs Admin) at each stage
+Admin: library, templates, rules, pricing, releases
+Client Admin: company setup, scope acceptance, lock packs, billing
+Client SPOC: uploads, mapping approvals, run execution, evidence uploads
+Ops: assists mapping/template resolution, chasers, resolves disputes, reviews high-risk findings
+
+
