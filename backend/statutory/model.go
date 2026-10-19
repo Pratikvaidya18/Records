@@ -296,6 +296,11 @@ func (r *resolver) cell(b string, rc rowCtx) (string, int) {
 		return r.header(b)
 	case b == "calc.age":
 		return r.age(rc), resOK
+	case b == "emp.skill_category":
+		if rc.emp == nil {
+			return "", resOK
+		}
+		return skillLabel(rc.emp.SkillCategory), resOK
 	case b == "calc.age_sex":
 		if rc.emp == nil {
 			return "", resOK
@@ -901,6 +906,22 @@ func finishModel(m *docModel, unknown map[string]bool) *docModel {
 		m.Totals = totals
 	}
 	return m
+}
+
+// skillLabel prints a skill category code as the words registers use
+// ("semi_skilled" -> "Semi-skilled"); unknown values print as supplied.
+func skillLabel(k string) string {
+	switch k {
+	case "unskilled":
+		return "Unskilled"
+	case "semi_skilled":
+		return "Semi-skilled"
+	case "skilled":
+		return "Skilled"
+	case "highly_skilled":
+		return "Highly skilled"
+	}
+	return k
 }
 
 // categoryOrder is the print order of skill categories in category registers.

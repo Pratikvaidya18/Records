@@ -169,10 +169,10 @@ func TestCategoryMode(t *testing.T) {
 		t.Fatalf("mode %s rows %d", m.Mode, len(m.Rows))
 	}
 	// unskilled first; E3 has no nature of work and no basic -> blank, reported
-	if got := m.Rows[0]; got[0] != "unskilled" || got[1] != "" || got[2] != "1" || got[3] != "0" || got[4] != "12000.00" || got[5] != "" {
+	if got := m.Rows[0]; got[0] != "Unskilled" || got[1] != "" || got[2] != "1" || got[3] != "0" || got[4] != "12000.00" || got[5] != "" {
 		t.Fatalf("unskilled row %q", got)
 	}
-	if got := m.Rows[1]; got[0] != "skilled" || got[1] != "Assembles parts; Keeps stores" || got[2] != "1" || got[3] != "1" || got[4] != "15000.00 – 18000.00" || got[5] != "15000.00 – 18000.00" {
+	if got := m.Rows[1]; got[0] != "Skilled" || got[1] != "Assembles parts; Keeps stores" || got[2] != "1" || got[3] != "1" || got[4] != "15000.00 – 18000.00" || got[5] != "15000.00 – 18000.00" {
 		t.Fatalf("skilled row %q", got)
 	}
 	if m.Totals != nil {

@@ -46,7 +46,7 @@ async function upload() {
       <section class="r-card" aria-labelledby="r-up-h">
         <h2 id="r-up-h">Upload a dataset</h2>
         <ol class="r-small r-muted r-up-steps">
-          <li><a href="/api/v2/templates/input.xlsx" download>Download the Records input template</a> (sheets: Locations, Employees, Monthly, Attendance, Events).</li>
+          <li><a href="/api/v2/templates/input.xlsx" download>Download the Records input template</a> (sheets: Locations, Employees, Monthly, Attendance, Events, and optional Accidents and Maternity).</li>
           <li>Fill it from your payroll and attendance exports.</li>
           <li>Upload the .xlsx (or a .csv in the same layout).</li>
         </ol>
