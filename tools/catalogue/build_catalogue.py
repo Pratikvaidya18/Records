@@ -1238,10 +1238,73 @@ def write_report(out, problems, nfiles):
              "Bound excluding day columns: %.1f%%." % (
                  pct(conf["0.9"] + conf["0.6"]), nday,
                  100.0 * (conf["0.9"] + conf["0.6"] - nday) / max(1, ncols - nday)))
+    nbbd = sum(1 for e in fm for c in e["columns"] if c["binding"] == BLANK_BY_DESIGN)
+    L.append("")
+    L.append("Of the bound columns, %d are `blank_by_design` (filled by hand; see below). Bound to a data field "
+             "(excluding blank_by_design): %.1f%%." % (nbbd, pct(conf["0.9"] + conf["0.6"] - nbbd)))
+    L.append("")
+    L.append("### Coverage by act_code")
+    L.append("")
+    L.append("| act_code | columns | bound | % | blank_by_design | unbound |")
+    L.append("|---|---|---|---|---|---|")
+    for act in sorted(set(e["act_code"] for e in fm)):
+        cs = [c for e in fm if e["act_code"] == act for c in e["columns"]]
+        nb = sum(1 for c in cs if c["binding"])
+        L.append("| %s | %d | %d | %.1f%% | %d | %d |" % (act, len(cs), nb, 100.0 * nb / max(1, len(cs)),
+                                                          sum(1 for c in cs if c["binding"] == BLANK_BY_DESIGN),
+                                                          len(cs) - nb))
     hf = [h for e in fm for h in e["header_fields"]]
     L.append("")
     L.append("Header fields: %d, bound %d (%.1f%%)." % (len(hf), sum(1 for h in hf if h["binding"]),
                                                        100.0 * sum(1 for h in hf if h["binding"]) / max(1, len(hf))))
+    with open(BINDINGS, encoding="utf-8") as fh:
+        bdoc = json.load(fh)
+    L.append("")
+    L.append("## Blank by design")
+    L.append("")
+    L.append("Columns bound to `blank_by_design` are filled by hand on the printed register. The renderer leaves "
+             "them blank and does not report them as missing facts.")
+    L.append("")
+    L.append("| columns | label | reason |")
+    L.append("|---|---|---|")
+    bbd = collections.Counter(norm_label(c["label"]) for e in fm for c in e["columns"] if c["binding"] == BLANK_BY_DESIGN)
+    bbd.update(norm_label(h["label"]) for e in fm for h in e["header_fields"] if h["binding"] == BLANK_BY_DESIGN)
+    reasons = [(re.compile(r["match"], re.I), r.get("note", "").split("blank by design: ")[-1])
+               for r in bdoc["column_rules"] + bdoc["header_rules"] if r["binding"] == BLANK_BY_DESIGN]
+    for k, v in sorted(bbd.items(), key=lambda kv: (-kv[1], kv[0])):
+        why = next((w for rx, w in reasons if rx.search(k)), "")
+        L.append("| %d | %s | %s |" % (v, k.replace("|", "/"), why))
+    L.append("")
+    L.append("## Needs review")
+    L.append("")
+    L.append("Unbound labels deliberately left unbound (binding them to an existing field would change their legal "
+             "meaning, or the canonical model has no field for them yet). From `needs_review` in bindings.json; "
+             "the first matching group is shown.")
+    L.append("")
+    L.append("| unbound columns | reason | labels |")
+    L.append("|---|---|---|")
+    ubl = collections.Counter()
+    for e in fm:
+        for c in e["columns"]:
+            if not c["binding"]:
+                ubl[norm_label(c["label"]) or "(empty)"] += 1
+    groups = [(re.compile(r["match"], re.I), r["reason"], collections.Counter()) for r in bdoc.get("needs_review", [])]
+    other = collections.Counter()
+    for k, v in ubl.items():
+        for rx, _, cnt in groups:
+            if rx.search(k):
+                cnt[k] += v
+                break
+        else:
+            other[k] += v
+    for _, why, cnt in groups:
+        if cnt:
+            labels = ", ".join("`%s`" % k.replace("|", "/").replace("`", "'") for k, _ in cnt.most_common(8))
+            more = " (+%d more)" % (len(cnt) - 8) if len(cnt) > 8 else ""
+            L.append("| %d | %s | %s%s |" % (sum(cnt.values()), why, labels, more))
+    if other:
+        L.append("| %d | not yet classified | %s |" % (sum(other.values()), ", ".join(
+            "`%s`" % k.replace("|", "/").replace("`", "'") for k, _ in other.most_common(20))))
     L.append("")
     L.append("## Most frequent unbound column labels (top 60)")
     L.append("")

@@ -5,7 +5,10 @@
   "Labels are normalised before matching: lower case, curly quotes made straight, whitespace collapsed, trailing ':' '-' '.' removed.",
   "Optional 'group' / 'not_group' regexes test the parent (merged) heading; optional 'title' / 'not_title' test the entry title and file name.",
   "confidence 0.9 = exact or near-exact statutory label; 0.6 = weaker or generic label. Anything not matched stays unbound (binding \"\").",
-  "Binding key grammar is documented in backend/workforce/types.go and enforced by tools/catalogue/build_catalogue.py and backend/library."
+  "Binding key grammar is documented in backend/workforce/types.go and enforced by tools/catalogue/build_catalogue.py and backend/library.",
+  "'blank_by_design' marks a column that is filled by hand on the printed register (e.g. the Inspector's remarks, a photograph). The renderer leaves it blank and does NOT report it as a missing fact. Use it only where the column is truly hand-filled; every such rule carries its reason in 'note'.",
+  "'prev' / 'next' regexes test the normalised label of the neighbouring column (used where a generic label such as 'Total' or 'Other' is only unambiguous by position).",
+  "'needs_review' lists unbound labels deliberately left unbound, with the reason; REPORT.md prints them with their current counts."
  ],
  "column_rules": [
   {
@@ -1613,6 +1616,60 @@
    "match": "^total number of women workers employed$",
    "binding": "calc.count_women",
    "note": "added by binding-coverage pass 2026-10-19 (catalogue workstream)"
+  }
+ ],
+ "needs_review": [
+  {
+   "match": "^normal (earnings|wages)$",
+   "reason": "overtime registers: earnings at the normal rate for the period are not a canonical fact; gross minus OT wages would also include allowances, bonus and arrears"
+  },
+  {
+   "match": "^wages of overtime on each occasion$",
+   "reason": "per-occasion overtime wages are not modelled (only month totals: ot_hours, earn.ot_wages, ot_dates, ot_extent)"
+  },
+  {
+   "match": "^other cash payments|^other allowances/cash payment|^\\*others$",
+   "reason": "may include incentives, arrears or reimbursements; binding to earn.other_allowance would understate or mislabel"
+  },
+  {
+   "match": "minimum rates? of wages payable|^rate minimum wages",
+   "reason": "the notified minimum rate is not the rate paid (month.rate_of_wages); it belongs to the compliance parameter tables. NOTE: an older rule binds '^minimum rate of wages( payable)?$' to month.rate_of_wages - review that rule too"
+  },
+  {
+   "match": "^date on which woman gives payment period$|^date on which wages on account of leave are paid and amount thereof$",
+   "reason": "Maharashtra MB Form 10 variants: the label is garbled / does not say whether leave is under section 9 or 10"
+  },
+  {
+   "match": "^actual (number|no\\.?) of days worked$|^total wages (earned by (the )?workman during the period|actually paid)$|^period of employment$",
+   "reason": "service certificate / employment card: totals over the whole employment period, not a wage-month fact; needs a cross-period aggregate"
+  },
+  {
+   "match": "show ?cause notice|show cause issued",
+   "reason": "whether a show-cause notice was served (employer action) is not the same fact as whether the worker showed cause (event.*.showed_cause)"
+  },
+  {
+   "match": "^(from|to|to \\(date\\)|from \\(date\\)|from-to \\(date\\)|applied from|leave granted from|leave availed (from|to)|date of appli|date of application|date application|date of applied|no\\.? of days|no of days|balance|balance due|availed|reasons?|whether|nature of leave|leave |accumulat|at credit|earned|year|month|monthly earned|kind of leave|festival|casual|sick|total leave|total no\\.? of days|number of days|balance |if refused|if leave refused|refusal|payment for leave|date of discharge|date and amount of payment made in lieu|period of leave|holidays with wages|calendar year|total cols|total of cols|cash equivalent|date of amount of payment|amount of leave requested|accumulated|adult/child|sickness|authorised leave|lock- out|involuntary|others$|date from which|(empty))",
+   "reason": "leave-application / annual leave-account registers (S&E leave books, Factories Form 20): need a leave-application model (applied on, from, to, days, granted/refused, reason, yearly balances), which is not in the canonical data yet"
+  },
+  {
+   "match": "^(date of payment|amount paid|no\\.? of installments to be recovered|date on which recovery completed|date of which deduction completed|act or omission|date on which fine recovery completed|recovery type|particulars|date of damage/loss|amount|explanation heard in presence of|number of instalments|first month/year|last month/year|date of complete recovery|postponements? (granted|grounds)|absence from duty with date|fine and deduction on account of damage|deduction advances fines damages)",
+   "reason": "combined advances/damages/fines registers (Tamil Nadu Chennai format, Gujarat Form C) and one-off labels: one row mixes event kinds, the renderer prints one event kind per register"
+  },
+  {
+   "match": "^(society|insurance|lta|cca|edu\\.allo|shift allowance|flexi|vpf|education cess|loan|recoveries|hold salary|house rent|atten- dance bonus|special basic|leave wages|rate of h\\.?r\\.?a|rate h\\.r\\.a|conveyance or any other allowance payable|employer share pf|receipt by employee|total unpaid amounts accumulated|wages paid)",
+   "reason": "earning/deduction components with no canonical key; adding a key needs a Code on Wages s.2(y) classification decision"
+  },
+  {
+   "match": "^(deposited on|12% a/c|8\\.33% a/c|3\\.67% a/c|pf - total|0\\.75% ee|3\\.25% er|esi - total|lwf emplo|bank acc)",
+   "reason": "statement of statutory deductions and remittances: remittance facts belong to the returns workstream"
+  },
+  {
+   "match": "hours|interval|^w$|^co$|^plh$|time|^date$|^form$|^to$|relay|letter of groups|certificat",
+   "reason": "establishment working hours / shifts / daily time records and Factories adult-worker register particulars are not modelled"
+  },
+  {
+   "match": "^(surname|nationality|mobile|pan|servie book no|education level|date of joining vendor|date of deputation|permanent resident|date of termination/resignation|bank account details|salary break up|bank name & bank account|if the building worker is/was beneficiary|please mention the date of suspension|units of work done/number of days worked|daily hours of work done|5|form 15|remark s|highly skilled|skilled|semi skilled|unskilled|total number of maternity leave availed)",
+   "reason": "one-off employee-master or layout labels (some are mis-detected headings); not yet in the canonical model"
   }
  ]
 }

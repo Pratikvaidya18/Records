@@ -105,6 +105,55 @@ var demoEmps = []demoEmp{
 	{"KD028", "Simran Kaur", "Harjeet Singh", "F", "1991-09-09", "2019-12-02", "", "Key Account Manager", "Sales", "highly_skilled", "permanent", "direct", 3, 20000, 0, 8000, 1600, 2400, false},
 }
 
+// demoMaster holds the optional employee-master facts the demo supplies.
+// They are deliberately incomplete (e.g. Bengaluru and Gurugram staff have no
+// nature-of-work text, few employees have a permanent address), so registers
+// that print them still show missing facts.
+var demoMaster = map[string]workforce.Employee{
+	"KD009": {NatureOfWork: "Supervises the assembly shift", PermanentAddress: "Synthetic village Khed, Taluk Khed, District Pune", BloodGroup: "O+", AadhaarMasked: "XXXX XXXX 4109"},
+	"KD010": {NatureOfWork: "Inspects assembled parts against drawings", BloodGroup: "B+"},
+	"KD011": {NatureOfWork: "Operates press and drilling machines", PermanentAddress: "Synthetic village Shirur, Taluk Shirur, District Pune"},
+	"KD012": {NatureOfWork: "Packs finished goods for dispatch"},
+	"KD013": {NatureOfWork: "Fits and maintains machine parts"},
+	"KD014": {NatureOfWork: "Moves material between assembly stations", BloodGroup: "A+"},
+	"KD015": {NatureOfWork: "Assembles light engineering components"},
+	"KD016": {NatureOfWork: "Maintains plant electrical systems"},
+	"KD017": {NatureOfWork: "Plans the production schedule", BankName: "Synthetic Co-operative Bank", BankAccountMasked: "XXXXXXXX1717", BankIFSC: "SYNB0000017"},
+	"KD018": {NatureOfWork: "Keeps stores and issues material", PermanentAddress: "Synthetic village Melur, Taluk Melur, District Madurai", IdentificationMarks: "Mole on left cheek (synthetic)"},
+	"KD019": {NatureOfWork: "Leads the housekeeping crew", PermanentAddress: "Synthetic village Vadipatti, District Madurai", IdentificationMarks: "Scar on right forearm (synthetic)"},
+	"KD020": {NatureOfWork: "Loads and unloads trucks", PermanentAddress: "Synthetic village Arani, District Tiruvannamalai", IdentificationMarks: "Mole on chin (synthetic)", BloodGroup: "O-"},
+	"KD021": {NatureOfWork: "Cleans offices and shop floor", IdentificationMarks: "Scar on left knee (synthetic)"},
+	"KD022": {NatureOfWork: "Operates forklift in the warehouse", PermanentAddress: "Synthetic village Polur, District Tiruvannamalai"},
+	"KD023": {NatureOfWork: "Cleans offices and shop floor"},
+	"KD024": {NatureOfWork: "Handles material in the warehouse"},
+	"KD027": {TerminationReason: "Resigned (synthetic)"},
+}
+
+// demoAccidents are synthetic accident-book entries (ESI-covered workers).
+// Some optional particulars are left blank on purpose.
+var demoAccidents = map[string]map[string][]workforce.Accident{
+	"KD014": {"2026-08": {{NoticeDate: "2026-08-12", NoticeTime: "11:20", Date: "2026-08-12", Time: "10:45", Place: "Assembly line 2, Pune plant (synthetic)",
+		Cause: "Hand caught between trolley and rack (synthetic)", Nature: "Bruise and laceration, left hand (synthetic)",
+		Activity: "Pushing a material trolley to the line", Shift: "General shift",
+		NoticeBy: "Sachin Patil, Shift Supervisor, Pune plant (synthetic)", Witnesses: "Ganesh Jadhav, Machine Operator; Rupali More, Assembler (synthetic)",
+		ReportDate: "2026-08-13", ReturnDate: "2026-08-17", DaysAbsent: "4"}}},
+	"KD020": {"2026-09": {{NoticeDate: "2026-09-21", Date: "2026-09-21", Time: "22:10", Place: "Loading bay, Chennai site (synthetic)",
+		Cause: "Slipped on wet ramp (synthetic)", Nature: "Sprained right ankle (synthetic)", Activity: "Unloading cartons from a truck",
+		Shift: "Night shift", NoticeBy: "Demo Site Supervisor, Chennai site (synthetic)"}}},
+}
+
+// demoMaternity: one synthetic maternity case, reported in the month the
+// entries were made (notice and proof of pregnancy; delivery is expected
+// after the demo periods, so later dates are blank).
+var demoMaternity = map[string]map[string]workforce.MaternityCase{
+	"KD017": {"2026-08": {DaysEmployed: "248", NoticeDate: "2026-08-10", ProofPregnancyDate: "2026-08-10", Nominee: "Rajendra Bhosale (synthetic)"}},
+}
+
+// demoLeaveOpening is the synthetic earned-leave balance (days) on the first
+// demo period for Pune plant staff; the Maharashtra muster roll prints the
+// running leave account. Other locations do not supply it.
+const demoLeaveEarnedPerMonth = "1.5"
+
 // demoHolidays are national holidays observed at all demo locations.
 var demoHolidays = map[string]bool{"2025-10-02": true, "2025-10-20": true, "2025-12-25": true, "2026-08-15": true}
 
@@ -308,6 +357,10 @@ func buildDemoDataset(locIDs map[string]string) demoBuild {
 			Address:    fmt.Sprintf("Synthetic address %d, %s", i+1, demoLocations[e.loc].City),
 			LocationID: locID(e.loc),
 		}
+		if x, ok := demoMaster[e.code]; ok {
+			emp.NatureOfWork, emp.PermanentAddress, emp.IdentificationMarks, emp.BloodGroup = x.NatureOfWork, x.PermanentAddress, x.IdentificationMarks, x.BloodGroup
+			emp.AadhaarMasked, emp.BankAccountMasked, emp.BankName, emp.BankIFSC, emp.TerminationReason = x.AadhaarMasked, x.BankAccountMasked, x.BankName, x.BankIFSC, x.TerminationReason
+		}
 		if !e.noUAN {
 			emp.UAN = fmt.Sprintf("1009%08d", 4100+i+1)
 			emp.PFNo = fmt.Sprintf("SYN/%s/%05d", strings.ToUpper(demoLocations[e.loc].State[:2]), i+1)
@@ -411,6 +464,57 @@ func demoMonth(e demoEmp, period, locationID string) workforce.MonthRecord {
 		leave = nil
 	}
 	next := periodStart(period).AddDate(0, 1, 6).Format("2006-01-02")
+	// Event particulars (show cause, hearing, recovery) for the planted events.
+	for i := range fin {
+		fin[i].ShowedCause, fin[i].HeardBy, fin[i].RealisedOn = "Yes, 2025-12-08", "Demo Plant Manager (synthetic)", next
+	}
+	for i := range dam {
+		// heard_by left blank on purpose: a missing fact the register shows
+		dam[i].ShowedCause, dam[i].FirstRecovery, dam[i].LastRecovery, dam[i].RealisedOn = "Yes, 2026-08-19", next, next, next
+	}
+	for i := range adv {
+		adv[i].Repaid = "1500.00 recovered with each month's wages from 2025-11-07; no postponement (synthetic)"
+		adv[i].FirstRecovery = next
+	}
+	var otRate, otDates, otExtent, otPaid, normalHours string
+	if loc.State == "Maharashtra" {
+		normalHours = "8"
+	}
+	if otHours > 0 {
+		otRate = fmtMoney(roundDiv(2*(e.basic+e.da)*100, 208))
+		var days []string
+		for d := 0; d < len(att) && int64(len(days))*2 < otHours; d++ {
+			if att[d] == "P" && d%3 == 1 {
+				days = append(days, fmt.Sprintf("%02d", d+1))
+			}
+		}
+		otDates = strings.Join(days, ", ")
+		otExtent = "2 h on each date"
+		if otHours != int64(len(days))*2 {
+			otExtent = fmt.Sprintf("2 h on each date (%d h in all)", otHours)
+		}
+		otPaid = next
+	}
+	var lvOpen, lvEarned, lvClose string
+	if loc.State == "Maharashtra" && (period == "2026-08" || period == "2026-09") {
+		// Earned-leave account (days) for the two consecutive demo months:
+		// closing = opening + earned − EL availed; September opens with
+		// August's closing balance.
+		open := int64(400 + demoRand(e.code, "leave")%9*100) // 4..12 days, in hundredths
+		if period == "2026-09" {
+			open += 150 - demoELAvailed(e, "2026-08")*100
+		}
+		lvOpen, lvEarned = demoQty(open), demoLeaveEarnedPerMonth
+		lvClose = demoQty(open + 150 - demoELAvailed(e, period)*100)
+	}
+	var mat *workforce.MaternityCase
+	if mc, ok := demoMaternity[e.code][period]; ok {
+		mat = &mc
+	}
+	var accs []workforce.Accident
+	if a, ok := demoAccidents[e.code][period]; ok {
+		accs = append(accs, a...)
+	}
 	return workforce.MonthRecord{
 		EmployeeCode: e.code, LocationID: locationID, Period: period,
 		RateOfWages: fmtMoney((e.basic + e.da) * 100), RateBasis: "monthly",
@@ -427,8 +531,25 @@ func demoMonth(e demoEmp, period, locationID string) workforce.MonthRecord {
 		NetPaid:     fmtMoney(statedGross - total),
 		PaymentDate: next, PaymentMode: "bank_transfer",
 		Remarks: strings.Join(remarks, "; "),
-		Fines:   fin, Damages: dam, Advances: adv,
+		OTRate:  otRate, OTDates: otDates, OTExtent: otExtent, OTPaymentDate: otPaid, NormalHours: normalHours,
+		LeaveOpening: lvOpen, LeaveEarned: lvEarned, LeaveClosing: lvClose,
+		Fines: fin, Damages: dam, Advances: adv, Accidents: accs, Maternity: mat,
 	}
+}
+
+// demoELAvailed is the earned leave (EL days) the demo books in a period:
+// every leave day after the first casual-leave day (see demoMonth).
+func demoELAvailed(e demoEmp, period string) int64 {
+	if l := countCodes(demoAttendance(e, period))["L"]; l > 1 {
+		return int64(l - 1)
+	}
+	return 0
+}
+
+// demoQty formats hundredths as a quantity the way the upload parser
+// normalises it ("6.5", "7").
+func demoQty(hundredths int64) string {
+	return strings.TrimSuffix(strings.TrimRight(fmtMoney(hundredths), "0"), ".")
 }
 
 // demoContentHash hashes the dataset content with location ids replaced by
