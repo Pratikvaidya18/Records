@@ -3,14 +3,18 @@ import {mountAt, settle, btn, link, apiCalls} from '../src/v2/testing/harness.js
 import {matchPath, redirectFor} from '../src/v2/router.js';
 import {demoReturns} from '../src/v2/testing/mockApi.js';
 import cfg from '../../docs/design/Records_UI_UX/MENU_CONFIG.json';
+import {OWNER_SCREENS, ownerItemsFor} from '../src/v2/nav.js';
 
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); document.body.innerHTML = ''; window.history.replaceState(null, '', '/'); });
 
 const SCREEN = Object.fromEntries(cfg.screens.map(s => [s.id, s]));
 const MENU = Object.fromEntries(cfg.menus.map(m => [m.id, m]));
 const sidebar = w => w.findAll('.r-nav-group').map(g => [g.find('.r-nav-section').text(), g.findAll('.r-nav-label').map(l => l.text())]);
-const expected = (ws, drop = []) => [...MENU.myspace.groups, ...MENU[ws].groups]
-  .map(g => [g.label, g.screenIds.filter(id => !drop.includes(id)).map(id => SCREEN[id].title)]).filter(([, items]) => items.length);
+// MENU_CONFIG items first, then the owner-sitemap items nav.js adds to the group (filtered by the role's capabilities).
+const OWNER = Object.fromEntries(OWNER_SCREENS.map(s => [s.id, s]));
+const expected = (ws, drop = [], caps = null) => [...MENU.myspace.groups, ...MENU[ws].groups]
+  .map(g => [g.label, [...g.screenIds.filter(id => !drop.includes(id)).map(id => SCREEN[id].title),
+    ...ownerItemsFor(MENU[ws], g.id).filter(id => !caps || OWNER[id].caps.every(c => caps.includes(c))).map(id => OWNER[id].title)]]).filter(([, items]) => items.length);
 const navHref = (w, id) => w.find(`.r-nav-item[data-nav="${id}"]`).attributes('href');
 const wide = () => vi.stubGlobal('matchMedia', q => ({matches: /1200px/.test(q), media: q, addEventListener() {}, removeEventListener() {}}));
 const READ = ['workspace.read', 'run.read', 'source.read', 'mapping.read', 'validation.read', 'output.read', 'repository.read', 'inspection.read', 'return.read', 'obligation.read', 'location.read', 'organization.read', 'approval.read', 'billing.read'];
@@ -20,10 +24,10 @@ test('sidebar: groups and labels exactly from MENU_CONFIG for the workspace (fal
   expect(sidebar(w)).toEqual(expected('company'));
   expect(sidebar(w)).toEqual([
     ['MySpace', ['MySpace Records']],
-    ['Work', ['Workspace overview', 'Work queue and history', 'My approvals']],
-    ['Prepare', ['Run details and scope', 'Upload or connect source', 'Input templates and synonyms', 'Returns overview']],
-    ['Records', ['Documents and evidence repository', 'Inspection pack builder', 'Obligations, reminders and filing evidence']],
-    ['Organization', ['Companies and group', 'Company profile and history', 'Establishments and locations', 'People and access']],
+    ['Work', ['Workspace overview', 'Work queue and history', 'My approvals', 'Compliance score', 'Anomaly and variance report', 'Recommendations', 'Trends and hotspots', 'Tasks', 'SLA and escalations']],
+    ['Prepare', ['Run details and scope', 'Upload or connect source', 'Input templates and synonyms', 'Returns overview', 'Scope builder', 'Scope matrix', 'Scope overrides', 'Scope change requests', 'Applicability config']],
+    ['Records', ['Documents and evidence repository', 'Inspection pack builder', 'Obligations, reminders and filing evidence', 'Evidence vault', 'Records workspace', 'Upload or replace evidence', 'Records binder', 'Register viewer', 'Binder export centre']],
+    ['Organization', ['Companies and group', 'Company profile and history', 'Establishments and locations', 'People and access', 'Score configuration', 'Anomaly categories']],
     ['Account', ['Billing, checkout and invoices', 'Help and product status']],
   ]);
   expect(navHref(w, 'RUN01')).toBe('/records/workspace/runs/new/context');
@@ -43,15 +47,15 @@ test('sidebar: groups and labels exactly from MENU_CONFIG for the workspace (fal
 
 test('sidebar: workspace and capabilities from /me; items the role cannot use are hidden', async () => {
   let {w} = await mountAt('/records/workspace/repository', {me: {workspace: 'review', role: 'reviewer', role_label: 'Independent reviewer', capabilities: [...READ, 'approval.decide']}});
-  expect(sidebar(w)).toEqual(expected('review'));
+  expect(sidebar(w)).toEqual(expected('review', [], [...READ, 'approval.decide']));
   expect(w.find('.r-top-who').text()).toContain('Independent reviewer');
   w.unmount();
   ({w} = await mountAt('/records/workspace', {me: {workspace: 'audit', role: 'auditor', capabilities: READ}}));
-  expect(sidebar(w)).toEqual(expected('audit'));
+  expect(sidebar(w)).toEqual(expected('audit', [], READ));
   w.unmount();
   const userCaps = [...READ, 'source.write', 'validation.run', 'output.create', 'return.write'];
   ({w} = await mountAt('/records/workspace', {me: {workspace: 'company', role: 'company_user', capabilities: userCaps}}));
-  expect(sidebar(w)).toEqual(expected('company', ['ORG04']));                      // access.manage needed
+  expect(sidebar(w)).toEqual(expected('company', ['ORG04'], userCaps));                      // access.manage needed
   w.unmount();
   ({w} = await mountAt('/records/workspace/access', {me: {workspace: 'company', role: 'company_user', capabilities: userCaps}}));
   expect(w.find('[data-unavailable=ORG04]').text()).toContain('You do not have access to this screen.');

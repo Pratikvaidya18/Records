@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 # Usage: python3 -I qa/h_encode_scope_library.py "<owner workbook.xlsx>" backend/platform/scope_library.v1.json
 # Encodes the owner's obligation reference (REGISTER_MASTER, APPLICABILITY_MATRIX,
 # STATE_ACT_COVERAGE, INPUT_SCHEMA) into backend/platform/scope_library.v1.json.

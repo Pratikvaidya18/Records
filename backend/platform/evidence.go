@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Evidence and records (workstream H): CL-EVD-01 evidence vault with
@@ -275,11 +277,16 @@ func (s *Server) hScopedEvidence(a *authCtx) ([]RecordEvidence, *apiError) {
 }
 
 func (s *Server) hHandleListEvidence(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	limit, offset, e := hPageParams(r)
+	if e != nil {
+		return e
+	}
 	list, e := s.hScopedEvidence(a)
 	if e != nil {
 		return e
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": list, "types": hEvidenceTypes, "allowed": []string{"pdf", "png", "jpg", "xlsx", "docx"}, "max_bytes": hEvidenceMaxBytes})
+	page, next := hPage(list, limit, offset)
+	writeJSON(w, http.StatusOK, map[string]any{"items": page, "next_offset": next, "total": len(list), "types": hEvidenceTypes, "allowed": []string{"pdf", "png", "jpg", "xlsx", "docx"}, "max_bytes": hEvidenceMaxBytes})
 	return nil
 }
 
@@ -323,13 +330,9 @@ func (s *Server) hHandleVault(w http.ResponseWriter, r *http.Request, _ params, 
 	uploads := []map[string]any{}
 	for i := len(dss) - 1; i >= 0; i-- {
 		d := dss[i]
-		if a.scoped() {
-			full, err := s.repo.Dataset(a.Org.ID, d.ID)
-			if err != nil {
-				continue
-			}
+		if a.scoped() { // the list carries the employees, so no per-dataset load
 			in := false
-			for _, e := range full.Employees {
+			for _, e := range d.Employees {
 				if a.inScope(e.LocationID) {
 					in = true
 				}
@@ -800,6 +803,12 @@ func (s *Server) hHandleBinderTree(w http.ResponseWriter, r *http.Request, _ par
 		Domains    []string       `json:"data_domains,omitempty"`
 		StateScope string         `json:"state_scope,omitempty"`
 	}
+	locNames := map[string]string{}
+	if ls, err := s.repo.ListLocations(a.Org.ID); err == nil {
+		for _, l := range ls {
+			locNames[l.ID] = l.Name
+		}
+	}
 	tree := map[string]map[string]map[string][]reg{} // period → location → act
 	locName := map[string]string{}
 	seen := map[string]bool{} // newest version wins per period/location/format
@@ -844,7 +853,7 @@ func (s *Server) hHandleBinderTree(w http.ResponseWriter, r *http.Request, _ par
 			if act == "" {
 				act = "other"
 			}
-			add(sk.Period, sk.LocationID, s.locationLabel(a.Org.ID, sk.LocationID), act, reg{BundleID: b.ID, FormatID: sk.FormatID, FormCode: fm.FormCode,
+			add(sk.Period, sk.LocationID, locNames[sk.LocationID], act, reg{BundleID: b.ID, FormatID: sk.FormatID, FormCode: fm.FormCode,
 				Title: fm.Title, Status: "skipped", Reason: sk.State + ": " + sk.Reason, PackVer: pk.Version, Locked: pk.Lock != nil})
 		}
 	}
