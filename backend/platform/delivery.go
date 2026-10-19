@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package platform
 
 // RUN15 Secure delivery and receipts. An approved artefact version (bundle
@@ -121,6 +123,10 @@ func (s *Server) handleListDeliveryLinks(w http.ResponseWriter, r *http.Request,
 		return repoErr(err)
 	}
 	q := r.URL.Query()
+	off, lim, pe := reviewPage(r)
+	if pe != nil {
+		return pe
+	}
 	names := s.memberNames(a.Org.ID)
 	out := []map[string]any{}
 	for _, l := range list {
@@ -142,7 +148,8 @@ func (s *Server) handleListDeliveryLinks(w http.ResponseWriter, r *http.Request,
 		}
 		out = append(out, v)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"links": out, "note": deliveryNote})
+	out, page := reviewSlice(out, off, lim)
+	writeJSON(w, http.StatusOK, map[string]any{"links": out, "note": deliveryNote, "page": page})
 	return nil
 }
 
@@ -266,6 +273,10 @@ func (s *Server) handleListReceipts(w http.ResponseWriter, r *http.Request, _ pa
 		return repoErr(err)
 	}
 	q := r.URL.Query()
+	off, lim, pe := reviewPage(r)
+	if pe != nil {
+		return pe
+	}
 	links := map[string]DeliveryLink{}
 	if ls, err := s.repo.ListDeliveryLinks(a.Org.ID); err == nil {
 		for _, l := range ls {
@@ -294,7 +305,8 @@ func (s *Server) handleListReceipts(w http.ResponseWriter, r *http.Request, _ pa
 		}
 		out = append(out, x)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"receipts": out, "note": deliveryNote})
+	out, page := reviewSlice(out, off, lim)
+	writeJSON(w, http.StatusOK, map[string]any{"receipts": out, "note": deliveryNote, "page": page})
 	return nil
 }
 

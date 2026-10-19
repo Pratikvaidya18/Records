@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
 // Workstream B pages for Root.vue (screen id → [component, props]).
 import MyApprovals from '../MyApprovals.vue';
 import InputTemplates from '../InputTemplates.vue';

@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // Standalone pages for the owner-sitemap screens B builds inside the run
 // (CL-RUN-05 upload intake, CL-RUN-08..12 fact views): the same components

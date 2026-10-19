@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // RUN09 Missing information requests for one bundle: group the bundle's
 // missing facts by field, prepare a request addressed to a member (in-app;
