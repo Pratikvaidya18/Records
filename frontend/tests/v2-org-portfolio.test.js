@@ -181,7 +181,8 @@ test('CL-LOC-01..05: company locations, bulk upload errors, location detail with
   expect(w.find('#ld-code').attributes('readonly')).toBeDefined();
   expect(w.text()).toContain('Confidence'); expect(w.text()).toContain('not loaded');
   expect(w.find('[data-test=clra-block]').text()).toContain('Contract labour (CLRA)');
-  expect(w.text()).toContain('Expected for these establishment types but not recorded');
+  const missing = w.find('[data-test=missing-registrations]').text();
+  expect(missing).toContain('Registrations not recorded'); expect(missing).not.toMatch(/\b[a-z]+_[a-z_]+\b/); // labels, never raw keys
   await w.find('[data-test=ag-central]').setChecked(); await w.find('[data-test=save-location]').trigger('submit'); await settle();
   const put = JSON.parse(apiCalls(mock, 'PUT', '/locations/loc-1/profile')[0].body);
   expect(put).toMatchObject({appropriate_government: 'central', establishment_types: ['commercial', 'contractor_site']}); expect(put.contractors[0].name).toBe('Synthetic Housekeeping Co'); expect(put.bocw).toBe(null);
@@ -330,5 +331,42 @@ test('header context switcher: entity → location scope → period, saved on th
   expect(w.find('[data-test=ctx-period]').text()).toBe('Sep 2026');
   expect(wctx.version).toBeGreaterThan(0);
   expect(apiCalls(mock, 'GET', '/datasets').length).toBeGreaterThan(1);           // lists reloaded for the new context
+  w.unmount();
+});
+
+// Onboarding at scale: the Locations list and every location picker page
+// through GET /locations (search, filters, show more, select all matching).
+const manyLocations = n => Array.from({length: n}, (_, i) => ({id: `loc-${String(i).padStart(4, '0')}`, org_id: 'org-1', name: `Synthetic site ${String(i).padStart(4, '0')}`,
+  address: 'Synthetic road', pin: '641604', state: i % 2 ? 'Tamil Nadu' : 'Karnataka', city: 'Synthetic city', establishment_types: [i % 3 ? 'shop' : 'factory'], registrations: {}}));
+
+test('Locations list pages 100 at a time, searches and filters on the server', async () => {
+  const {w, mock} = await mountAt('/records/workspace/locations', {locations: manyLocations(130), ...me('company', 'company_admin')});
+  await settle();
+  expect(w.findAll('tbody tr')).toHaveLength(100);
+  expect(w.find('[data-test=locations-count]').text()).toContain('130');
+  await w.find('[data-test=locations-more]').trigger('click'); await settle();
+  expect(w.findAll('tbody tr')).toHaveLength(130);
+  expect(w.find('[data-test=locations-more]').exists()).toBe(false);
+  vi.useFakeTimers();
+  await w.find('[data-test=locations-search]').setValue('site 012');
+  await vi.advanceTimersByTimeAsync(300); vi.useRealTimers(); await settle();
+  expect(w.findAll('tbody tr')).toHaveLength(10); // 0120-0129
+  expect(apiCalls(mock, 'GET', '/locations').some(c => c.url.includes('q=site+012'))).toBe(true);
+  w.unmount();
+});
+
+test('location picker: select all matching a filter, then labels the selection by name', async () => {
+  const {w, mock} = await mountAt('/records/workspace/runs/new/context', {locations: manyLocations(80), ...me('company', 'company_admin')});
+  await settle();
+  const picker = w.find('[data-test=location-picker]');
+  expect(picker.exists()).toBe(true);
+  expect(picker.findAll('input[type=checkbox]')).toHaveLength(50); // first page only
+  await picker.find('button.r-link-btn').trigger('click'); await settle(); // Select all
+  expect(picker.find('[data-test=location-picker-count]').text()).toContain('80 of 80');
+  await picker.findAll('button.r-link-btn')[1].trigger('click'); await settle(); // Clear
+  await picker.find('select[aria-label=State]').setValue('Karnataka'); await settle();
+  await picker.find('[data-test=location-select-all]').trigger('click'); await settle();
+  expect(picker.find('[data-test=location-picker-count]').text()).toContain('40 of 80');
+  expect(apiCalls(mock, 'GET', '/locations').some(c => c.url.includes('fields=id') && c.url.includes('state=Karnataka'))).toBe(true);
   w.unmount();
 });

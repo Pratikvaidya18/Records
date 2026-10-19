@@ -157,7 +157,7 @@ export function createMockApi(opts = {}) {
       const q = (query.q || '').toLowerCase(), ids = query.ids ? query.ids.split(',') : null;
       const m = state.locations.filter(l => (!ids || ids.includes(l.id)) && (!query.state || l.state === query.state) && (!query.zone || l.zone === query.zone)
         && (!query.type || (l.establishment_types || []).includes(query.type)) && (!q || [l.name, l.code, l.city, l.pin, l.address].some(v => String(v || '').toLowerCase().includes(q))))
-        .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+;  // kept in insertion order so fixtures read predictably (the server orders by name)
       const count = (key, vals) => Object.entries(vals.reduce((o, v) => (v ? (o[v] = (o[v] || 0) + 1, o) : o), {})).map(([value, n]) => ({value, count: n})).sort((a, b) => a.value.localeCompare(b.value));
       const facets = {states: count('state', state.locations.map(l => l.state)), zones: count('zone', state.locations.map(l => l.zone)), types: count('type', state.locations.flatMap(l => l.establishment_types || []))};
       if (query.fields === 'id') return json(200, {ids: m.map(l => l.id), total: m.length, total_in_scope: state.locations.length, facets});
