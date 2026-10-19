@@ -33,7 +33,7 @@ var pinRe = regexp.MustCompile(`^[1-9][0-9]{5}$`)
 // stateAliases maps an accepted spelling to the name the format catalogue
 // uses. Delhi's formats are catalogued under "New Delhi" (formats/source), so
 // a location entered as "Delhi" is stored as "New Delhi"; otherwise it would
-// silently match no Delhi format (scenario SC-035, PG-14).
+// silently match no Delhi format (scenario SC-035, PG-15).
 var stateAliases = map[string]string{"Delhi": "New Delhi"}
 
 // canonicalState returns the canonical spelling of a state (case-insensitive).

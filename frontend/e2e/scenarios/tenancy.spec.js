@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Scenarios SC-160..SC-166: tenant isolation. A second organisation can neither
 // read nor change the first one's bundles, datasets, returns, notices, MySpace
 // conversation or members: every direct id answers 404 and no list leaks them.

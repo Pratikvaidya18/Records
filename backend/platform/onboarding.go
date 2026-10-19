@@ -57,6 +57,7 @@ func (s *Server) registerOnboardingRoutes() {
 	rt.addCap("GET", "/tenants", "workspace.read", s.handleListTenants)
 	rt.addCap("POST", "/tenants", "tenant.create", s.handleCreateTenant)
 	rt.addCap("PUT", "/me/tenant", "context.set", s.handleSwitchTenant)
+	s.registerOnboardingImportRoutes()
 }
 
 // ---------- reference lists ----------
@@ -607,9 +608,17 @@ func onboardingProfileGaps(d *complianceProfile) []string {
 
 func (s *Server) docGet(kind string) handlerFunc {
 	return func(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-		e, f, ae := s.entityFromPath(a, p["id"])
+		e, f, ae := s.entityFromPathLite(a, p["id"])
 		if ae != nil {
 			return ae
+		}
+		if kind == "profile" {
+			ds, err := s.repo.ListDatasets(a.Org.ID)
+			if err != nil {
+				return repoErr(err)
+			}
+			sort.SliceStable(ds, func(i, j int) bool { return ds[i].CreatedAt.After(ds[j].CreatedAt) })
+			f.datasets = ds
 		}
 		d, err := s.repo.EntityDoc(a.Org.ID, e.ID, kind)
 		var data any
@@ -662,7 +671,7 @@ func (s *Server) docGet(kind string) handlerFunc {
 
 func (s *Server) docPut(kind string) handlerFunc {
 	return func(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-		e, f, ae := s.entityFromPath(a, p["id"])
+		e, f, ae := s.entityFromPathLite(a, p["id"])
 		if ae != nil {
 			return ae
 		}
@@ -826,7 +835,7 @@ func (s *Server) locRow(l workforce.Location, p LocationProfile) locationProfile
 }
 
 func (s *Server) handleEntityLocations(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-	e, f, ae := s.entityFromPath(a, p["id"])
+	e, f, ae := s.entityFromPathLite(a, p["id"])
 	if ae != nil {
 		return ae
 	}
@@ -834,12 +843,12 @@ func (s *Server) handleEntityLocations(w http.ResponseWriter, r *http.Request, p
 	if err != nil {
 		return repoErr(err)
 	}
-	rows := []locationProfileRow{}
-	for _, l := range locs {
+	page, next := entityPage(locs, r, func(x workforce.Location) string { return x.ID }, 500, 2000)
+	rows := make([]locationProfileRow, 0, len(page))
+	for _, l := range page {
 		rows = append(rows, s.locRow(l, profs[l.ID]))
 	}
-	rows, next := entityPage(rows, r, func(x locationProfileRow) string { return x.ID }, 500, 2000)
-	writeJSON(w, http.StatusOK, map[string]any{"entity": e, "items": rows, "next": next, "activity_types": onboardingActivityTypes, "establishment_categories": onboardingEstCategories,
+	writeJSON(w, http.StatusOK, map[string]any{"entity": e, "items": rows, "next": next, "total": len(locs), "activity_types": onboardingActivityTypes, "establishment_categories": onboardingEstCategories,
 		"scenario_tags": onboardingLocScenarioTags, "headcount_bands": onboardingHeadcountBands})
 	return nil
 }
@@ -1054,16 +1063,16 @@ func (s *Server) handleLocationTemplate(w http.ResponseWriter, r *http.Request, 
 }
 
 func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-	ent, _, ae := s.entityFromPath(a, p["id"])
+	ent, _, ae := s.entityFromPathLite(a, p["id"])
 	if ae != nil {
 		return ae
 	}
 	if a.roleScopedOnly() {
 		return errOutOfScope
 	}
-	r.Body = http.MaxBytesReader(w, r.Body, 2<<20+64<<10)
-	if err := r.ParseMultipartForm(2 << 20); err != nil {
-		return errf(http.StatusBadRequest, "invalid_upload", "expected multipart/form-data with a 'file' field of at most 2 MB")
+	r.Body = http.MaxBytesReader(w, r.Body, onboardingImportMaxBytes+64<<10)
+	if err := r.ParseMultipartForm(1 << 20); err != nil {
+		return errf(http.StatusBadRequest, "invalid_upload", "expected multipart/form-data with a 'file' field of at most 25 MB")
 	}
 	defer r.MultipartForm.RemoveAll()
 	fh, _, err := r.FormFile("file")
@@ -1071,9 +1080,9 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 		return errf(http.StatusBadRequest, "invalid_upload", "missing 'file' field")
 	}
 	defer fh.Close()
-	data, err := io.ReadAll(io.LimitReader(fh, 2<<20+1))
-	if err != nil || len(data) > 2<<20 {
-		return errf(http.StatusBadRequest, "invalid_upload", "file too large (max 2 MB)")
+	data, err := io.ReadAll(io.LimitReader(fh, onboardingImportMaxBytes+1))
+	if err != nil || len(data) > onboardingImportMaxBytes {
+		return errf(http.StatusBadRequest, "invalid_upload", "file too large (max 25 MB)")
 	}
 	book, err := readXLSX(data)
 	if err != nil {

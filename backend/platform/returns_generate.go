@@ -57,13 +57,32 @@ var returnFileNameRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$`)
 // findReturn resolves a calendar item id of the caller's org within the
 // caller's location scope (nil when unknown or out of scope).
 func (s *Server) findReturn(a *authCtx, id string) (*workforce.ReturnDue, *apiError) {
-	items, _, e := s.calendar(a.Org.ID, s.now().AddDate(-3, 0, 0).Format("2006-01"), s.now().AddDate(0, 2, 0).Format("2006-01"))
-	if e != nil {
-		return nil, e
+	first, last := s.now().AddDate(-3, 0, 0), s.now().AddDate(0, 2, 0)
+	find := func(from, to string) (*workforce.ReturnDue, *apiError) {
+		items, _, e := s.calendar(a.Org.ID, from, to)
+		if e != nil {
+			return nil, e
+		}
+		for i := range items {
+			if items[i].ID == id && a.inScope(items[i].LocationID) {
+				return &items[i], nil
+			}
+		}
+		return nil, nil
 	}
-	for i := range items {
-		if items[i].ID == id && a.inScope(items[i].LocationID) {
-			return &items[i], nil
+	if it, e := find(first.Format("2006-01"), last.Format("2006-01")); it != nil || e != nil {
+		return it, e
+	}
+	// An owner-calendar row is folded into the researched item with the same
+	// due date only when that item's wage period is inside the range, so a
+	// list that starts at the due month shows the row as its own item. Look
+	// in the short windows the pages use (one month before to two after).
+	for m := last; !m.Before(first); m = m.AddDate(0, -1, 0) {
+		if it, e := find(m.AddDate(0, -1, 0).Format("2006-01"), m.AddDate(0, 2, 0).Format("2006-01")); it != nil || e != nil {
+			return it, e
+		}
+		if it, e := find(m.Format("2006-01"), m.AddDate(0, 3, 0).Format("2006-01")); it != nil || e != nil {
+			return it, e
 		}
 	}
 	return nil, nil

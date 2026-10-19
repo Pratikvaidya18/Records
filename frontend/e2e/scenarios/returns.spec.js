@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Scenarios SC-110..SC-124: returns calendar, filing evidence, generated return
 // files (EPF ECR, ESIC, PT, LWF), the Sep 2026 straddle, Karnataka LWF blocked,
 // portal-only items and the owner-calendar conflict.

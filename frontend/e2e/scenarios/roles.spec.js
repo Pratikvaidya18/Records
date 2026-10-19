@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Scenarios SC-140..SC-152: roles. Each persona sees exactly its MENU_CONFIG
 // menu filtered by the capabilities the server grants; forbidden actions are
 // hidden and refused by the API (403); a location user is limited to its

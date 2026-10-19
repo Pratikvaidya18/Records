@@ -122,7 +122,7 @@ test('PR-04 validation tiers, test-mode checkout and Platinum restructuring', as
   await page.getByRole('button', { name: 'Run validation' }).click()
   await expect(page.getByText('PREM_MIN_WAGE').first()).toBeVisible({ timeout: 30_000 })
   await center(page.getByText('PREM_MIN_WAGE'))
-  await caption(page, 'Premium: KD020 is below the minimum wage — labelled SAMPLE TABLE because Tamil Nadu notified rates are not yet loaded', 2800)
+  await caption(page, 'Premium: KD020 is below the Tamil Nadu minimum wage — the rate comes from the owner-supplied table and is labelled as unverified until the notification is checked', 2800)
   await shot(page, '13-min-wage')
   await center(page.getByText('BASIC_PF_BASE'))
   await caption(page, 'September 2026 straddles the EPF ceiling change (₹15,000 → ₹25,000 from 17 Sep 2026): flagged so the split is a deliberate decision', 2800)

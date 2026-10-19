@@ -13,9 +13,11 @@ async function leave() {
   setActing(null); session.actingEnded = false;
   resetStore();
   try { await loadMe(); } catch { /* the shell shows the error */ }
-  navigate('/records/workspace/admin/security?tab=support');
+  navigate(supportHome());
 }
-async function dismissEnded() { session.actingEnded = false; resetStore(); try { await loadMe(); } catch { /* */ } navigate('/records/workspace/admin/security?tab=support'); }
+async function dismissEnded() { session.actingEnded = false; resetStore(); try { await loadMe(); } catch { /* */ } navigate(supportHome()); }
+// Karma users return to their service queue; platform support to the support access tab.
+const supportHome = () => session.access?.workspace === 'karma' ? '/records/workspace/service' : '/records/workspace/admin/security?tab=support';
 </script>
 <template>
   <div v-if="session.acting" class="r-acting" role="status" data-test="support-banner">

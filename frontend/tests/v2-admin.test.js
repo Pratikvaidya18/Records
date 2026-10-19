@@ -186,3 +186,25 @@ test('CL-BILL-02 wallet and the bundle preview row with blocker details', async 
   expect(row.text()).toContain('MISSING_SCOPE · establishment_name_address — Establishment name and address are required');
   w.unmount();
 });
+
+test('CL-BILL-04: the Pay online button is disabled with the reason when the gateway is not configured; bank transfer still raises an invoice', async () => {
+  const quote = {label: 'PROFORMA', buyer_name: 'Rao Textiles', lines: [{description: '100 credits', sac: '998314', quantity: 1, unit_price: '2500.00', amount: '2500.00'}], subtotal: '2500.00',
+    gst: {kind: 'intra', rate_percent: '18.00', cgst: '225.00', sgst: '225.00'}, total: '2950.00', credits: 100, kind: 'credits'};
+  const posts = [];
+  const routes = {
+    'GET /billing/wallet': () => json(200, {credits_mode: false, available: 0, wallet: {}, skus: [{id: 'cr-100', name: '100 credits', price: '2500.00'}], credit_plans: [], rules: {}}),
+    'GET /billing/settings': () => json(200, {settings: {}}),
+    'GET /billing/payments/config': () => json(200, {online: false, test_mode: true, bank_transfer: true, reason: 'Online payment not configured'}),
+    'POST /billing/credits/quote': () => json(200, {quote}),
+    'POST /billing/payments/bank-transfer': ({body}) => { posts.push(body); return json(201, {invoice: {...quote, number: 'TEST-CR-2026-000007', status: 'unpaid'}}); },
+  };
+  const {w} = await mountAt('/records/workspace/billing/checkout', {routes});
+  await settle();
+  const pay = w.find('[data-test=pay-online]');
+  expect(pay.element.disabled).toBe(true);
+  expect(w.find('[data-test=pay-online-reason]').text()).toBe('Online payment not configured');
+  await btn(w, 'Invoice me for bank transfer').trigger('click'); await settle();
+  expect(posts).toHaveLength(1);
+  expect(w.find('[data-test=bank-invoice]').text()).toContain('TEST-CR-2026-000007');
+  w.unmount();
+});

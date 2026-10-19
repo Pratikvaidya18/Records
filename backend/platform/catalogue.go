@@ -424,6 +424,7 @@ func (s *Server) handleApplicability(w http.ResponseWriter, r *http.Request, _ p
 	if e != nil {
 		return e
 	}
+	items = s.applicabilityPerContractor(a.Org.ID, items) // one CLRA row per contractor (location_profile.go)
 	writeJSON(w, http.StatusOK, map[string]any{"items": items})
 	return nil
 }

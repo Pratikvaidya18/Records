@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Shared helpers for the QA scenario suites (frontend/e2e/scenarios/*.spec.js).
 // Each suite registers its own organisations with runTag emails, so suites are
 // independent of each other and of product-journey.spec.js. The seeded demo
@@ -395,4 +396,12 @@ export function pdfText(buf, name = 'x.pdf') {
   const f = path.join(outDir, `pdftext-${process.pid}-${name.replace(/[^A-Za-z0-9.]+/g, '_')}`)
   fs.writeFileSync(f, buf)
   return execFileSync('pdftotext', ['-layout', f, '-'], { encoding: 'utf-8' })
+}
+
+/** Write a plain workbook from row arrays: {SheetName: [[header...], [row...]]}. */
+export function tableWorkbook(name, sheetsRows) {
+  fs.mkdirSync(outDir, { recursive: true })
+  const out = path.join(outDir, name)
+  execFileSync('python3', ['-I', path.join(here, 'xlsx_tool.py'), 'table', out], { input: JSON.stringify({ sheets: sheetsRows }), encoding: 'utf-8', maxBuffer: 256 << 20 })
+  return out
 }

@@ -181,12 +181,13 @@ test('screens without a backend render Unavailable with title, goal and reason â
   }
 });
 
-test('GOV02 is Unavailable for authoring but shows the read-only regime and parameters with provenance', async () => {
-  const {w, mock} = await mountAt('/records/workspace/governance/rules');
-  expect(w.find('[data-unavailable=GOV02]').text()).toContain('Not available in this build.');
-  expect(apiCalls(mock, 'GET', '/parameters')[0].url).toMatch(/^\/api\/v2\/parameters\?date=\d{4}-\d{2}-\d{2}$/);
-  expect(w.text()).toContain('pf.wage_ceiling');
-  expect(w.find('[data-test=regime]').text()).toContain('Labour Codes');
+test('GOV02 (built in phase 2 D) is the governance menu\'s screen: a company administrator has no access, a rule.read user gets the screen', async () => {
+  let {w} = await mountAt('/records/workspace/governance/rules');
+  expect(w.text()).toContain('You do not have access to this screen.');
+  w.unmount();
+  ({w} = await mountAt('/records/workspace/governance/rules', {me: {role: 'compliance_author', role_label: 'Compliance author', workspace: 'governance', capabilities: ['workspace.read', 'rule.read'], location_ids: []}}));
+  expect(w.find('#r-main').text()).toContain('Legal sources and effective-dated rules');
+  expect(w.text()).not.toContain('You do not have access to this screen.');
   w.unmount();
 });
 

@@ -140,8 +140,9 @@ test('CL-COMP-03 settings, CL-PROF-01/02 profile and thresholds, CL-POL-01 polic
   w.unmount();
 });
 
-const LOC = (id, code, status = 'unmapped') => ({id, org_id: 'org-1', entity_id: 'ent-a', name: 'Site ' + code, address: 'Synthetic', pin: '600032', state: 'Tamil Nadu', city: 'Chennai', establishment_types: ['commercial'],
-  profile: {code, district: 'Chennai', activity_type: 'office', establishment: 'se', scenario_tags: [], headcount_band: '10-19', start_date: '', notes: '', jurisdiction: {status}},
+const LOC = (id, code, status = 'unmapped') => ({id, org_id: 'org-1', entity_id: 'ent-a', name: 'Site ' + code, address: 'Synthetic', pin: '600032', state: 'Tamil Nadu', city: 'Chennai', establishment_types: ['commercial', 'contractor_site'],
+  appropriate_government: 'state', registrations: {}, missing_registrations: ['se', 'clra_rc'],
+  profile: {code, district: 'Chennai', activity_type: 'office', establishment: 'se', scenario_tags: [], industry_tags: [], contractors: [{name: 'Synthetic Housekeeping Co'}], registration_valid_to: {}, headcount_band: '10-19', start_date: '', notes: '', mw_zone: '', jurisdiction: {status}},
   pin_states: ['Tamil Nadu', 'Puducherry'], jurisdiction_suggestion: {suggested_office: 'Labour office for Chennai district, Tamil Nadu', suggested_circle: 'Chennai', confidence: 55, basis: 'The labour-office directory is not loaded in this build.'}});
 
 test('CL-LOC-01..05: company locations, bulk upload errors, location detail with jurisdiction accept, mapping screen and resolver', async () => {
@@ -149,8 +150,13 @@ test('CL-LOC-01..05: company locations, bulk upload errors, location detail with
   const locs = [LOC('loc-1', 'CHN01'), LOC('loc-2', 'CHN02', 'accepted')];
   Object.assign(api.routes, {
     'GET /entities/:id/locations': () => ok(200, {entity: {id: 'ent-a', name: 'Rao Textiles Pvt Ltd'}, items: locs, activity_types: ['office', 'factory'], establishment_categories: ['se', 'factory'], scenario_tags: ['pe', 'contractor', 'bocw'], headcount_bands: ['10-19']}),
-    'POST /entities/:id/locations/upload': () => ok(422, {error: 'the file has 2 problem(s); nothing was saved', errors: ['Duplicate location code found: CHN01 (rows 2 and 3).', 'Invalid pincode in row 4.']}),
-    'GET /locations/:id/profile': () => ok(200, {location: locs[0], activity_types: ['office', 'factory'], establishment_categories: ['se', 'factory'], scenario_tags: ['pe', 'contractor', 'bocw'], headcount_bands: ['10-19'], states: ['Tamil Nadu']}),
+    'POST /onboarding/imports': () => ok(202, {id: 'imp-1', status: 'queued', counts: {}, errors: []}),
+    'GET /onboarding/imports/:id': () => ok(200, {id: 'imp-1', status: 'invalid', rows: 3, processed: 3, counts: {}, error_count: 2, message: 'the file has 2 problem(s); nothing was saved',
+      errors: ['Locations row 3: Duplicate location code found: CHN01 (rows 2 and 3).', 'Locations row 4: Invalid pincode in row 4.']}),
+    'GET /locations/:id/profile': () => ok(200, {location: locs[0], activity_types: ['office', 'factory'], establishment_types: ['shop', 'commercial', 'factory', 'contractor_site', 'bocw_site', 'ismw'],
+      registration_keys: ['se', 'clra_rc', 'pf_code', 'esi_code', 'factory_licence'], type_registrations: {commercial: ['se'], contractor_site: ['clra_rc'], factory: ['factory_licence']}, industry_tags: ['textiles'], establishments: [],
+      scenario_tags: ['pe', 'contractor', 'bocw'], headcount_bands: ['10-19'], states: ['Tamil Nadu']}),
+    'PUT /locations/:id/profile': ({body}) => ok(200, {...locs[0], establishment_types: body.establishment_types, appropriate_government: body.appropriate_government}),
     'POST /locations/:id/jurisdiction': ({body}) => ok(200, {...locs[0], profile: {...locs[0].profile, jurisdiction: {status: body.action === 'accept' ? 'accepted' : body.action, office: 'Labour office for Chennai district, Tamil Nadu'}}}),
     'GET /jurisdictions': () => ok(200, {items: locs.map(l => ({...l, entity_name: 'Rao Textiles Pvt Ltd'})), counts: {unmapped: 1, accepted: 1}, note: 'The labour-office directory is not loaded in this build.'}),
     'GET /location-resolver': ({query}) => ok(200, {unresolved: [{raw_code: 'CHN-HO', norm: 'chnho', count: 2, last_seen: '2026-10-18T00:00:00Z', suggestions: [{location_id: 'loc-1', name: 'Site CHN01', code: 'CHN01', score: 70, why: 'contains the location code'}]}],
@@ -159,7 +165,7 @@ test('CL-LOC-01..05: company locations, bulk upload errors, location detail with
   });
   let {w, mock} = await mountAt('/records/workspace/organizations/ent-a/locations', {routes: api.routes, ...me('company', 'company_admin')});
   const t = w.find('[data-test=company-locations]').text();
-  expect(t).toContain('CHN01'); expect(t).toContain('Unmapped'); expect(t).toContain('Mapped'); expect(t).toContain('10-19');
+  expect(t).toContain('CHN01'); expect(t).toContain('Unmapped'); expect(t).toContain('Mapped'); expect(t).toContain('10-19'); expect(t).toContain('Contractor site'); expect(t).toContain('1 contractor');
   w.unmount();
 
   ({w, mock} = await mountAt('/records/workspace/organizations/ent-a/locations/upload', {routes: api.routes, ...me('company', 'company_admin')}));
@@ -168,11 +174,17 @@ test('CL-LOC-01..05: company locations, bulk upload errors, location detail with
   Object.defineProperty(input.element, 'files', {value: [new File(['x'], 'locations.xlsx')]});
   await input.trigger('change'); await w.find('[data-test=loc-upload]').trigger('click'); await settle();
   expect(w.find('[data-test=upload-errors]').text()).toContain('Duplicate location code found: CHN01'); expect(w.text()).toContain('Invalid pincode in row 4.');
+  expect(w.find('[data-test=error-report]').exists()).toBe(true); expect(w.find('[data-test=import-commit]').exists()).toBe(false);
   w.unmount();
 
   ({w, mock} = await mountAt('/records/workspace/organizations/ent-a/locations/loc-1', {routes: api.routes, ...me('company', 'company_admin')}));
   expect(w.find('#ld-code').attributes('readonly')).toBeDefined();
   expect(w.text()).toContain('Confidence'); expect(w.text()).toContain('not loaded');
+  expect(w.find('[data-test=clra-block]').text()).toContain('Contract labour (CLRA)');
+  expect(w.text()).toContain('Expected for these establishment types but not recorded');
+  await w.find('[data-test=ag-central]').setChecked(); await w.find('[data-test=save-location]').trigger('submit'); await settle();
+  const put = JSON.parse(apiCalls(mock, 'PUT', '/locations/loc-1/profile')[0].body);
+  expect(put).toMatchObject({appropriate_government: 'central', establishment_types: ['commercial', 'contractor_site']}); expect(put.contractors[0].name).toBe('Synthetic Housekeeping Co'); expect(put.bocw).toBe(null);
   await w.find('[data-test=jur-accept]').trigger('click'); await settle();
   expect(JSON.parse(apiCalls(mock, 'POST', '/locations/loc-1/jurisdiction')[0].body)).toEqual({action: 'accept', reason: ''});
   expect(w.find('[data-test=jur-status]').text()).toContain('Mapped (accepted)');

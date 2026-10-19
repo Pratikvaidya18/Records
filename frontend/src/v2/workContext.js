@@ -23,6 +23,7 @@ export const wctx = reactive({
   requiresClient: false,
   clientRequired: false,
   orgKind: '',
+  orgName: '',         // the org the context belongs to (the client org under support access)
   version: 0,          // bumped on every confirmed switch
 });
 
@@ -35,6 +36,7 @@ function apply(v) {
   wctx.requiresClient = Boolean(v?.requires_client);
   wctx.clientRequired = Boolean(v?.client_required);
   wctx.orgKind = v?.org_kind || '';
+  wctx.orgName = v?.org_name || '';
   wctx.loaded = true; wctx.available = true; wctx.error = null;
 }
 
@@ -64,9 +66,16 @@ export async function saveContext(next) {
 
 export function resetContext() {
   Object.assign(wctx, {loaded: false, available: true, error: null, context: {entity_id: '', location_ids: [], period: ''}, entity: null,
-    entities: [], locations: [], periods: [], requiresClient: false, clientRequired: false, orgKind: ''});
+    entities: [], locations: [], periods: [], requiresClient: false, clientRequired: false, orgKind: '', orgName: ''});
 }
 watch(() => session.user?.id, (id, old) => { if (id !== old) resetContext(); });
+// Starting or ending support access (phase 2 E) switches the org every request
+// acts in, so the context of the previous org must not stay on screen.
+watch(() => session.acting?.org_id || '', (id, old) => {
+  if (id === old) return;
+  resetContext(); wctx.version++;
+  if (session.user) loadContext().catch(() => {});
+});
 
 // ---- labels ----
 export const entityNoun = computed(() => ({consultant: 'client', contractor: 'employer'})[wctx.orgKind || session.org?.kind] || 'company');
