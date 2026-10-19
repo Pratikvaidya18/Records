@@ -324,6 +324,8 @@ func ValidBinding(b string) bool {
 		return len(parts) == 2 && accFields[parts[1]]
 	case "mat":
 		return len(parts) == 2 && matFields[parts[1]]
+	case "op":
+		return validOp(b) // safe calculations (ops.go)
 	}
 	return false
 }

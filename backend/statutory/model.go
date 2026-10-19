@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"interim-registers/library"
 	"interim-registers/workforce"
 )
 
@@ -56,6 +57,7 @@ type docModel struct {
 	DaysInMon int
 	Cards     [][]headerVal // form mode: resolved fields per card
 	CardRef   []string      // form mode: employee code per card
+	Setup     PageSetup     // builder page setup (pagesetup.go); zero = defaults
 }
 
 var (
@@ -103,6 +105,9 @@ func isMoneyBinding(b string) bool {
 	if strings.HasPrefix(b, "mat.") && strings.HasSuffix(b, "_amount") {
 		return true
 	}
+	if strings.HasPrefix(b, "op.") {
+		return library.MoneyOp(b)
+	}
 	switch b {
 	case "month.gross", "month.total_deductions", "month.net_paid", "calc.total_earnings", "calc.total_deductions", "calc.basic_da",
 		"calc.allowances", "calc.year_salary_wage", "bonus.amount", "bonus.puja_interim_paid", "bonus.net_payable":
@@ -135,7 +140,7 @@ func (rc rowCtx) code() string {
 func perEmployeeBinding(b string) bool {
 	for _, p := range []string{"emp.", "month.", "earn.", "deduct.", "leave.", "calc.total_", "calc.basic_da", "calc.age", "calc.name_address",
 		"calc.period_wages", "calc.ot_hours_wages", "mat.", "rate.", "bonus.", "calc.allowances", "calc.home_state_district",
-		"calc.displacement_paid", "calc.journey_paid", "calc.year_", "calc.cal_year_"} {
+		"calc.displacement_paid", "calc.journey_paid", "calc.year_", "calc.cal_year_", "op."} {
 		if strings.HasPrefix(b, p) {
 			return true
 		}
@@ -296,6 +301,8 @@ func (r *resolver) cell(b string, rc rowCtx) (string, int) {
 		return "", resBlank
 	case isSignBinding(b), b == blankByDesign:
 		return "", resBlank
+	case strings.HasPrefix(b, "op."):
+		return r.op(b, rc) // safe calculations (ops.go)
 	case b == "calc.serial":
 		return strconv.Itoa(rc.serial), resOK
 	case b == "calc.period_from", b == "calc.period_to", b == "calc.period_from_to", b == "calc.count_men", b == "calc.count_women":
@@ -560,6 +567,8 @@ func (r *resolver) knownColumnBinding(b string) bool {
 		return true
 	case isSignBinding(b), attDayRe.MatchString(b), attTimeRe.MatchString(b), b == blankByDesign:
 		return true
+	case strings.HasPrefix(b, "op."):
+		return knownOp(b)
 	case strings.HasPrefix(b, "rate."):
 		return rateKeys[strings.TrimPrefix(b, "rate.")]
 	case strings.HasPrefix(b, "bonus."):

@@ -60,7 +60,7 @@ type Employee struct {
 	Designation    string `json:"designation,omitempty"`
 	Department     string `json:"department,omitempty"`
 	SkillCategory  string `json:"skill_category,omitempty"` // unskilled | semi_skilled | skilled | highly_skilled
-	Nature         string `json:"nature,omitempty"`         // permanent | temporary | contract | apprentice
+	Nature         string `json:"nature,omitempty"`         // permanent | temporary | contract | apprentice | fixed_term
 	EngagedVia     string `json:"engaged_via,omitempty"`    // direct | contractor
 	UAN            string `json:"uan,omitempty"`
 	PFNo           string `json:"pf_no,omitempty"`
@@ -131,12 +131,15 @@ type MonthRecord struct {
 	Attendance   []string          `json:"attendance,omitempty"` // index 0 = day 1; P A L WO H HD or ""
 	Earnings     map[string]string `json:"earnings"`
 	Deductions   map[string]string `json:"deductions"`
-	Gross        string            `json:"gross"`
-	TotalDeduct  string            `json:"total_deductions"`
-	NetPaid      string            `json:"net_paid"`
-	PaymentDate  string            `json:"payment_date,omitempty"`
-	PaymentMode  string            `json:"payment_mode,omitempty"`
-	Remarks      string            `json:"remarks,omitempty"`
+	// Employer contributions for the month, when supplied (exact INR):
+	// pf_epf (EPF account share), eps (pension), edli, esi, lwf. Blank = not supplied.
+	Employer    map[string]string `json:"employer_contributions,omitempty"`
+	Gross       string            `json:"gross"`
+	TotalDeduct string            `json:"total_deductions"`
+	NetPaid     string            `json:"net_paid"`
+	PaymentDate string            `json:"payment_date,omitempty"`
+	PaymentMode string            `json:"payment_mode,omitempty"`
+	Remarks     string            `json:"remarks,omitempty"`
 	// Piece work, overtime and leave-balance facts (optional; blank = not supplied).
 	UnitsWorked   string `json:"units_worked,omitempty"`    // units of work done (piece-rated workers)
 	NormalHours   string `json:"normal_hours,omitempty"`    // normal working hours per day
@@ -467,6 +470,13 @@ type Finding struct {
 	Remedy     string     `json:"remedy,omitempty"`
 	Rule       Provenance `json:"rule"`
 	Source     string     `json:"source,omitempty"`
+	// Catalogue rule that produced the finding (compliance/rules/catalogue.v1.json),
+	// its family, legal reference and the rule's effective interval.
+	RuleID        string `json:"rule_id,omitempty"`
+	Family        string `json:"family,omitempty"`
+	LegalRef      string `json:"legal_ref,omitempty"`
+	EffectiveFrom string `json:"effective_from,omitempty"`
+	EffectiveTo   string `json:"effective_to,omitempty"`
 }
 
 type ValidationReport struct {
@@ -478,6 +488,12 @@ type ValidationReport struct {
 	LockedByTier map[string]int `json:"locked_by_tier"` // count of findings in higher tiers not shown
 	Unchecked    []string       `json:"unchecked"`      // checks that could not run and why
 	Parameters   []ParamUse     `json:"parameters"`
+	// Rule catalogue outcomes: one per catalogue rule, per-family counts
+	// and the overall counts (they reconcile: see RuleFamilySummary).
+	CatalogueVersion string              `json:"catalogue_version,omitempty"`
+	Rules            []RuleOutcome       `json:"rules,omitempty"`
+	Families         []RuleFamilySummary `json:"families,omitempty"`
+	RuleTotals       *RuleFamilySummary  `json:"rule_totals,omitempty"`
 }
 
 type ParamUse struct {

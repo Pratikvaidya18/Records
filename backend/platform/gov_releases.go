@@ -1,0 +1,716 @@
+package platform
+
+// GOV04 review, publication and rollback. A release bundles draft layouts,
+// rule versions and configurations. Separation of duties is enforced here,
+// on the server, for every release: the maker (who created and submitted
+// it) cannot review it, and neither the maker nor the checker can publish
+// it. Submission requires passed sandbox evidence for the exact content;
+// what the checker approved is frozen and is exactly what is published.
+// Publishing creates a new library version per layout, layers the rule
+// versions over the embedded parameters and activates the configuration;
+// rollback restores the previous published versions and keeps the full
+// history. Approved historical outputs are never rewritten.
+//
+// Workstream B's Approval API was not merged when this was built, so
+// release review is implemented here (see CONTRACTS_PHASE2.md).
+
+import (
+	"fmt"
+	"net/http"
+	"sort"
+	"strings"
+
+	"interim-registers/workforce"
+)
+
+var openReleaseStatuses = []string{"draft", "in_review", "changes_requested", "approved"}
+
+func canMake(a *authCtx) bool {
+	return a.can("layout.write") || a.can("rule.write") || a.can("configuration.write")
+}
+
+func (rel *GovRelease) event(a *authCtx, action, note string, s *Server) {
+	rel.History = append(rel.History, ReleaseEvent{At: s.now(), By: a.User.ID, ByName: actorName(a), Action: action, Note: truncate(strings.TrimSpace(note), 1000)})
+	rel.UpdatedAt = s.now()
+}
+
+type releaseReq struct {
+	Title     string   `json:"title"`
+	Note      string   `json:"note"`
+	LayoutIDs []string `json:"layout_ids"`
+	RuleIDs   []string `json:"rule_ids"`
+	ConfigIDs []string `json:"config_ids"`
+}
+
+// checkItemsFree: an item can be in only one open release at a time, and
+// rules and configurations must still be drafts.
+func checkItemsFree(g *govState, items []ReleaseItem, self string) *apiError {
+	for _, it := range items {
+		switch it.Kind {
+		case "rule":
+			if g.Rules[it.ID].Status != "draft" {
+				return errf(http.StatusConflict, "not_draft", "rule version %s is %s, not a draft", it.Label, g.Rules[it.ID].Status)
+			}
+		case "config":
+			if g.Configs[it.ID].Status != "draft" {
+				return errf(http.StatusConflict, "not_draft", "configuration %s is %s, not a draft", it.ID, g.Configs[it.ID].Status)
+			}
+		}
+		for _, rel := range g.Releases {
+			if rel.ID == self || !contains(openReleaseStatuses, rel.Status) {
+				continue
+			}
+			for _, x := range rel.Items {
+				if x.Kind == it.Kind && x.ID == it.ID {
+					return errf(http.StatusConflict, "in_other_release", "%s is already in the open release %q", it.Label, rel.Title)
+				}
+			}
+		}
+	}
+	return nil
+}
+
+func (s *Server) handleCreateRelease(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	if e := govGuard(a); e != nil {
+		return e
+	}
+	if !canMake(a) {
+		return errForbidden("layout.write")
+	}
+	var req releaseReq
+	if e := decodeJSON(r, &req); e != nil {
+		return e
+	}
+	title := strings.TrimSpace(req.Title)
+	if title == "" || len(title) > 160 {
+		return errf(http.StatusUnprocessableEntity, "invalid_title", "give the release a title (at most 160 characters)")
+	}
+	var out GovRelease
+	var ae *apiError
+	err := s.repo.GovMutate(func(g *govState) error {
+		items, e := resolveItems(g, req.LayoutIDs, req.RuleIDs, req.ConfigIDs)
+		if e == nil {
+			e = checkItemsFree(g, items, "")
+		}
+		if e != nil {
+			ae = e
+			return ErrConflict
+		}
+		rel := GovRelease{ID: newID("rel_"), Title: title, Note: truncate(strings.TrimSpace(req.Note), 2000), Items: items, ContentHash: contentHash(items),
+			Status: "draft", MakerID: a.User.ID, MakerName: actorName(a), CreatedAt: s.now(), History: []ReleaseEvent{}}
+		rel.event(a, "created", "", s)
+		g.Releases[rel.ID] = rel
+		out = rel
+		return nil
+	})
+	if ae != nil {
+		return ae
+	}
+	if err != nil {
+		return repoErr(err)
+	}
+	writeJSON(w, http.StatusCreated, s.releaseView(out))
+	return nil
+}
+
+// releaseView adds the evidence and freshness the screens need.
+func (s *Server) releaseView(rel GovRelease) map[string]any {
+	var ev *SandboxRun
+	var fresh, live string
+	var runs []map[string]any
+	s.repo.GovRead(func(g *govState) {
+		if run, ok := g.Runs[rel.EvidenceID]; ok {
+			ev = &run
+		}
+		if rel.Status == "draft" || rel.Status == "changes_requested" {
+			l, ru, c := itemIDs(rel.Items)
+			if items, e := resolveItems(g, l, ru, c); e == nil {
+				live = contentHash(items)
+			}
+			// latest run for the current content
+			var best *SandboxRun
+			for _, run := range g.Runs {
+				if run.ContentHash == live && (best == nil || run.RanAt.After(best.RanAt)) {
+					x := run
+					best = &x
+				}
+			}
+			if best != nil {
+				ev = best
+			}
+		}
+		if ev != nil {
+			if rel.Status == "draft" || rel.Status == "changes_requested" {
+				fresh = evidenceState(g, *ev)
+			} else if ev.ContentHash == rel.ContentHash {
+				fresh = "current"
+			} else {
+				fresh = "stale"
+			}
+		}
+		for _, run := range g.Runs {
+			if run.ReleaseID == rel.ID {
+				runs = append(runs, map[string]any{"id": run.ID, "status": run.Status, "ran_at": run.RanAt, "ran_by_name": run.RanByName,
+					"content_hash": run.ContentHash, "result_hash": run.ResultHash})
+			}
+		}
+	})
+	sort.Slice(runs, func(i, j int) bool { return fmt.Sprint(runs[i]["ran_at"]) > fmt.Sprint(runs[j]["ran_at"]) })
+	items := make([]map[string]any, 0, len(rel.Items))
+	for _, it := range rel.Items {
+		m := map[string]any{"kind": it.Kind, "id": it.ID, "revision": it.Revision, "hash": it.Hash, "label": it.Label, "format_id": it.FormatID, "scope": it.Scope}
+		if it.Layout != nil {
+			m["entry"] = buildEntry(*it.Layout, "builder_draft")
+			m["target_org_name"] = it.Layout.TargetOrgName
+			if it.Layout.Base != nil {
+				m["changes_from_base"] = diffDrafts(LayoutDraft{DocType: it.Layout.Draft.DocType, Entry: *it.Layout.Base, Page: it.Layout.Draft.Page, Tests: it.Layout.Draft.Tests}, it.Layout.Draft)
+			}
+		}
+		if it.Rule != nil {
+			m["rule"] = ruleView(*it.Rule)
+		}
+		if it.Config != nil {
+			m["config"] = configView(*it.Config)
+		}
+		items = append(items, m)
+	}
+	var evView any
+	if ev != nil {
+		evView = runView(*ev, nil)
+	}
+	if runs == nil {
+		runs = []map[string]any{}
+	}
+	return map[string]any{"id": rel.ID, "title": rel.Title, "note": rel.Note, "items": items, "content_hash": rel.ContentHash, "live_content_hash": live,
+		"status": rel.Status, "maker_id": rel.MakerID, "maker_name": rel.MakerName, "checker_id": rel.CheckerID, "checker_name": rel.CheckerName,
+		"publisher_id": rel.PublisherID, "publisher_name": rel.PublisherName, "evidence": evView, "evidence_freshness": fresh, "runs": runs,
+		"history": rel.History, "publications": rel.Publications, "created_at": rel.CreatedAt, "updated_at": rel.UpdatedAt}
+}
+
+func (s *Server) handleListReleases(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	if e := govGuard(a); e != nil {
+		return e
+	}
+	var rels []GovRelease
+	s.repo.GovRead(func(g *govState) {
+		for _, x := range g.Releases {
+			rels = append(rels, x)
+		}
+	})
+	sort.Slice(rels, func(i, j int) bool { return rels[i].UpdatedAt.After(rels[j].UpdatedAt) })
+	out := []map[string]any{}
+	for _, x := range rels {
+		out = append(out, map[string]any{"id": x.ID, "title": x.Title, "status": x.Status, "items": len(x.Items), "maker_name": x.MakerName,
+			"checker_name": x.CheckerName, "publisher_name": x.PublisherName, "updated_at": x.UpdatedAt, "labels": releaseLabels(x)})
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"items": out})
+	return nil
+}
+
+func releaseLabels(x GovRelease) []string {
+	var out []string
+	for _, it := range x.Items {
+		out = append(out, it.Label)
+	}
+	return out
+}
+
+func (s *Server) getRelease(id string) (GovRelease, *apiError) {
+	var rel GovRelease
+	var ok bool
+	s.repo.GovRead(func(g *govState) { rel, ok = g.Releases[id] })
+	if !ok {
+		return rel, errNotFoundAPI
+	}
+	return rel, nil
+}
+
+func (s *Server) handleGetRelease(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+	if e := govGuard(a); e != nil {
+		return e
+	}
+	rel, e := s.getRelease(p["id"])
+	if e != nil {
+		return e
+	}
+	writeJSON(w, http.StatusOK, s.releaseView(rel))
+	return nil
+}
+
+// mutateRelease runs fn on one release under the store lock.
+func (s *Server) mutateRelease(id string, fn func(g *govState, rel *GovRelease) *apiError) (GovRelease, *apiError) {
+	var out GovRelease
+	var ae *apiError
+	err := s.repo.GovMutate(func(g *govState) error {
+		rel, ok := g.Releases[id]
+		if !ok {
+			ae = errNotFoundAPI
+			return ErrNotFound
+		}
+		if e := fn(g, &rel); e != nil {
+			ae = e
+			return ErrConflict
+		}
+		g.Releases[rel.ID] = rel
+		out = rel
+		return nil
+	})
+	if ae != nil {
+		return out, ae
+	}
+	if err != nil {
+		return out, repoErr(err)
+	}
+	return out, nil
+}
+
+func (s *Server) handleUpdateRelease(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+	if e := govGuard(a); e != nil {
+		return e
+	}
+	var req releaseReq
+	if e := decodeJSON(r, &req); e != nil {
+		return e
+	}
+	rel, e := s.mutateRelease(p["id"], func(g *govState, rel *GovRelease) *apiError {
+		if rel.MakerID != a.User.ID || !canMake(a) {
+			return errf(http.StatusForbidden, "not_maker", "only the author who created this release can change it")
+		}
+		if rel.Status != "draft" && rel.Status != "changes_requested" {
+			return errf(http.StatusConflict, "not_editable", "a release that is %s cannot be changed", rel.Status)
+		}
+		items, e := resolveItems(g, req.LayoutIDs, req.RuleIDs, req.ConfigIDs)
+		if e == nil {
+			e = checkItemsFree(g, items, rel.ID)
+		}
+		if e != nil {
+			return e
+		}
+		if t := strings.TrimSpace(req.Title); t != "" {
+			rel.Title = truncate(t, 160)
+		}
+		rel.Note = truncate(strings.TrimSpace(req.Note), 2000)
+		rel.Items, rel.ContentHash = items, contentHash(items)
+		rel.event(a, "edited", "", s)
+		return nil
+	})
+	if e != nil {
+		return e
+	}
+	writeJSON(w, http.StatusOK, s.releaseView(rel))
+	return nil
+}
+
+// handleSubmitRelease freezes the content and sends it to a checker. Passed
+// sandbox evidence for exactly this content is required.
+func (s *Server) handleSubmitRelease(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+	if e := govGuard(a); e != nil {
+		return e
+	}
+	var req struct {
+		Note string `json:"note"`
+	}
+	if e := decodeJSON(r, &req); e != nil {
+		return e
+	}
+	rel, e := s.mutateRelease(p["id"], func(g *govState, rel *GovRelease) *apiError {
+		if rel.MakerID != a.User.ID || !canMake(a) {
+			return errf(http.StatusForbidden, "not_maker", "only the author who created this release can submit it")
+		}
+		if rel.Status != "draft" && rel.Status != "changes_requested" {
+			return errf(http.StatusConflict, "not_submittable", "a release that is %s cannot be submitted", rel.Status)
+		}
+		l, ru, c := itemIDs(rel.Items)
+		items, e := resolveItems(g, l, ru, c)
+		if e != nil {
+			return e
+		}
+		if e := checkItemsFree(g, items, rel.ID); e != nil {
+			return e
+		}
+		hash := contentHash(items)
+		var best *SandboxRun
+		var stale bool
+		for _, run := range g.Runs {
+			x := run
+			if run.ContentHash == hash {
+				if best == nil || run.RanAt.After(best.RanAt) {
+					best = &x
+				}
+			} else if run.ReleaseID == rel.ID {
+				stale = true
+			}
+		}
+		switch {
+		case best == nil && stale:
+			return errf(http.StatusConflict, "evidence_stale", "the content changed after the last sandbox run; run the sandbox again before submitting")
+		case best == nil:
+			return errf(http.StatusConflict, "evidence_required", "run the sandbox on this release before submitting it for review")
+		case best.Status != "passed":
+			return errf(http.StatusConflict, "evidence_failed", "the latest sandbox run for this content did not pass (%s); fix the drafts and run it again", best.Status)
+		}
+		for i := range items {
+			switch items[i].Kind {
+			case "layout":
+				x := g.Layouts[items[i].ID]
+				x.History = nil
+				items[i].Layout = &x
+			case "rule":
+				x := g.Rules[items[i].ID]
+				items[i].Rule = &x
+			case "config":
+				x := g.Configs[items[i].ID]
+				items[i].Config = &x
+			}
+		}
+		rel.Items, rel.ContentHash, rel.EvidenceID, rel.Status = items, hash, best.ID, "in_review"
+		rel.CheckerID, rel.CheckerName = "", ""
+		rel.event(a, "submitted", req.Note+fmt.Sprintf(" (evidence %s, result %s…)", best.ID, best.ResultHash[:12]), s)
+		return nil
+	})
+	if e != nil {
+		return e
+	}
+	writeJSON(w, http.StatusOK, s.releaseView(rel))
+	return nil
+}
+
+func (s *Server) handleReviewRelease(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+	if e := govGuard(a); e != nil {
+		return e
+	}
+	var req struct {
+		Decision string `json:"decision"` // approve | reject | changes_requested
+		Note     string `json:"note"`
+	}
+	if e := decodeJSON(r, &req); e != nil {
+		return e
+	}
+	rel, e := s.mutateRelease(p["id"], func(g *govState, rel *GovRelease) *apiError {
+		if rel.Status != "in_review" {
+			return errf(http.StatusConflict, "not_in_review", "this release is %s, not awaiting review", rel.Status)
+		}
+		if rel.MakerID == a.User.ID {
+			return errf(http.StatusForbidden, "self_review_denied", "you made this release; an independent checker must review it")
+		}
+		if run, ok := g.Runs[rel.EvidenceID]; !ok || run.ContentHash != rel.ContentHash || run.Status != "passed" {
+			return errf(http.StatusConflict, "evidence_missing", "the sandbox evidence for this release is missing or does not match it")
+		}
+		switch req.Decision {
+		case "approve":
+			rel.Status = "approved"
+		case "reject":
+			rel.Status = "rejected"
+		case "changes_requested":
+			rel.Status = "changes_requested"
+		default:
+			return errf(http.StatusBadRequest, "invalid_decision", "decision must be approve, reject or changes_requested")
+		}
+		if req.Decision != "approve" && strings.TrimSpace(req.Note) == "" {
+			return errf(http.StatusUnprocessableEntity, "note_required", "say what needs to change")
+		}
+		rel.CheckerID, rel.CheckerName = a.User.ID, actorName(a)
+		rel.event(a, map[string]string{"approve": "approved", "reject": "rejected", "changes_requested": "changes requested"}[req.Decision], req.Note, s)
+		return nil
+	})
+	if e != nil {
+		return e
+	}
+	writeJSON(w, http.StatusOK, s.releaseView(rel))
+	return nil
+}
+
+// checkLayering verifies the published state would load (library merge and
+// rule overlay) before a publication or rollback is committed.
+func (s *Server) checkLayering(g *govState) *apiError {
+	var global []LibraryPublication
+	byOrg := map[string][]LibraryPublication{}
+	for _, p := range g.Publications {
+		if p.Status != "active" {
+			continue
+		}
+		if p.Scope == "org" {
+			byOrg[p.TargetOrgID] = append(byOrg[p.TargetOrgID], p)
+		} else {
+			global = append(global, p)
+		}
+	}
+	entries := func(ps []LibraryPublication) (out []workforce.FormatEntry) {
+		for _, p := range ps {
+			out = append(out, p.Entry)
+		}
+		return out
+	}
+	lib, err := mergeLib(s.gov.baseLib, entries(global))
+	if err != nil {
+		return errf(http.StatusConflict, "library_conflict", "the formats cannot be added to the library: %v", err)
+	}
+	for _, ps := range byOrg {
+		if _, err := mergeLib(lib, entries(ps)); err != nil {
+			return errf(http.StatusConflict, "library_conflict", "the formats cannot be added to the library: %v", err)
+		}
+	}
+	base, err := s.baseEngine()
+	if err != nil {
+		return errf(http.StatusInternalServerError, "registry", "%v", err)
+	}
+	if _, err := base.WithOverlay(publishedOverlay(g)); err != nil {
+		return errf(http.StatusConflict, "rule_conflict", "the rule versions cannot be layered: %v", err)
+	}
+	return nil
+}
+
+func (s *Server) handlePublishRelease(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+	if e := govGuard(a); e != nil {
+		return e
+	}
+	var req struct {
+		Note string `json:"note"`
+	}
+	if e := decodeJSON(r, &req); e != nil {
+		return e
+	}
+	rel, e := s.mutateRelease(p["id"], func(g *govState, rel *GovRelease) *apiError {
+		if rel.Status != "approved" {
+			return errf(http.StatusConflict, "not_approved", "only an approved release can be published (this one is %s)", rel.Status)
+		}
+		if rel.MakerID == a.User.ID || rel.CheckerID == a.User.ID {
+			return errf(http.StatusForbidden, "separation_of_duties", "the maker and the checker of a release cannot publish it")
+		}
+		if run, ok := g.Runs[rel.EvidenceID]; !ok || run.ContentHash != rel.ContentHash || run.Status != "passed" {
+			return errf(http.StatusConflict, "evidence_missing", "the sandbox evidence for this release is missing or does not match it")
+		}
+		now := s.now()
+		rel.Publications = nil
+		for _, it := range rel.Items {
+			switch it.Kind {
+			case "layout":
+				l := *it.Layout
+				_, latest := publishedVersion(g, l.FormatID)
+				for i := range g.Publications {
+					if g.Publications[i].FormatID == l.FormatID && g.Publications[i].Status == "active" {
+						g.Publications[i].Status = "superseded"
+					}
+				}
+				entry := buildEntry(l, "builder_published")
+				entry.Notes = append(entry.Notes, fmt.Sprintf("Version %d, release %s, published %s.", latest+1, rel.ID, now.Format("2006-01-02")))
+				pub := LibraryPublication{ID: newID("pub_"), FormatID: l.FormatID, Version: latest + 1, LayoutID: l.ID, Revision: l.Revision, Hash: l.Hash,
+					ReleaseID: rel.ID, Scope: l.Scope, TargetOrgID: l.TargetOrgID, Entry: entry, Page: l.Draft.Page, Status: "active",
+					PublishedAt: now, PublishedBy: actorName(a)}
+				g.Publications = append(g.Publications, pub)
+				rel.Publications = append(rel.Publications, pub.ID)
+			case "rule":
+				x := *it.Rule
+				x.Status, x.PublishedAt, x.ReleaseID, x.UpdatedAt = "published", &now, rel.ID, now
+				g.Rules[x.ID] = x
+			case "config":
+				x := *it.Config
+				prev, has := activeConfig(g)
+				if has {
+					prev.Status = "superseded"
+					g.Configs[prev.ID] = prev
+					x.Version = prev.Version + 1
+				} else {
+					x.Version = 1
+				}
+				x.Status, x.PublishedAt, x.ReleaseID, x.UpdatedAt = "published", &now, rel.ID, now
+				g.Configs[x.ID] = x
+			}
+		}
+		if e := s.checkLayering(g); e != nil {
+			return e
+		}
+		rel.Status, rel.PublisherID, rel.PublisherName = "published", a.User.ID, actorName(a)
+		rel.event(a, "published", req.Note, s)
+		return nil
+	})
+	if e != nil {
+		return e
+	}
+	if err := s.govReload(); err != nil {
+		return errf(http.StatusInternalServerError, "reload_failed", "published, but the runtime could not reload: %v", err)
+	}
+	writeJSON(w, http.StatusOK, s.releaseView(rel))
+	return nil
+}
+
+type rollbackStep struct {
+	Kind   string `json:"kind"`
+	Label  string `json:"label"`
+	Before string `json:"before"`
+	After  string `json:"after"`
+}
+
+// rollbackPlan says what a rollback would do, or why it cannot.
+func rollbackPlan(g *govState, rel GovRelease) ([]rollbackStep, *apiError) {
+	if rel.Status != "published" {
+		return nil, errf(http.StatusConflict, "not_published", "only a published release can be rolled back (this one is %s)", rel.Status)
+	}
+	steps := []rollbackStep{}
+	mine := map[string]bool{}
+	for _, id := range rel.Publications {
+		mine[id] = true
+	}
+	for _, p := range g.Publications {
+		if !mine[p.ID] {
+			continue
+		}
+		if p.Status != "active" {
+			return nil, errf(http.StatusConflict, "superseded", "%s version %d was superseded by a later release; roll that release back first", p.FormatID, p.Version)
+		}
+		prev := 0
+		for _, q := range g.Publications {
+			if q.FormatID == p.FormatID && q.Version < p.Version && q.Status == "superseded" && q.Version > prev {
+				prev = q.Version
+			}
+		}
+		after := "removed from the library (no earlier version)"
+		if prev > 0 {
+			after = fmt.Sprintf("version %d becomes current again", prev)
+		}
+		steps = append(steps, rollbackStep{Kind: "layout", Label: p.Entry.FormCode + " · " + p.Entry.Title, Before: fmt.Sprintf("version %d", p.Version), After: after})
+	}
+	for _, it := range rel.Items {
+		switch it.Kind {
+		case "rule":
+			x := g.Rules[it.ID]
+			if x.Status != "published" {
+				continue
+			}
+			steps = append(steps, rollbackStep{Kind: "rule", Label: it.Label, Before: "in force from " + x.Param.EffectiveFrom, After: "withdrawn; the earlier value applies again"})
+		case "config":
+			x := g.Configs[it.ID]
+			act, _ := activeConfig(g)
+			if act.ID != x.ID {
+				return nil, errf(http.StatusConflict, "superseded", "the configuration was superseded by a later release; roll that release back first")
+			}
+			steps = append(steps, rollbackStep{Kind: "config", Label: it.Label, Before: fmt.Sprintf("version %d", x.Version), After: "the previous labels and toggles apply again"})
+		}
+	}
+	return steps, nil
+}
+
+func (s *Server) handleRollbackPreview(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+	if e := govGuard(a); e != nil {
+		return e
+	}
+	var steps []rollbackStep
+	var e *apiError
+	var found bool
+	s.repo.GovRead(func(g *govState) {
+		rel, ok := g.Releases[p["id"]]
+		if !ok {
+			return
+		}
+		found = true
+		steps, e = rollbackPlan(g, rel)
+	})
+	if !found {
+		return errNotFoundAPI
+	}
+	if e != nil {
+		writeJSON(w, http.StatusOK, map[string]any{"possible": false, "reason": e.Msg, "steps": []rollbackStep{}})
+		return nil
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"possible": true, "steps": steps,
+		"note": "Rollback is recorded in the release history. Outputs already generated with the rolled-back version are not changed."})
+	return nil
+}
+
+func (s *Server) handleRollbackRelease(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+	if e := govGuard(a); e != nil {
+		return e
+	}
+	var req struct {
+		Note string `json:"note"`
+	}
+	if e := decodeJSON(r, &req); e != nil {
+		return e
+	}
+	if strings.TrimSpace(req.Note) == "" {
+		return errf(http.StatusUnprocessableEntity, "note_required", "say why the release is rolled back")
+	}
+	rel, e := s.mutateRelease(p["id"], func(g *govState, rel *GovRelease) *apiError {
+		if rel.MakerID == a.User.ID {
+			return errf(http.StatusForbidden, "separation_of_duties", "the maker of a release cannot roll it back")
+		}
+		if _, e := rollbackPlan(g, *rel); e != nil {
+			return e
+		}
+		now := s.now()
+		mine := map[string]bool{}
+		for _, id := range rel.Publications {
+			mine[id] = true
+		}
+		for i := range g.Publications {
+			p := &g.Publications[i]
+			if !mine[p.ID] {
+				continue
+			}
+			p.Status = "rolled_back"
+			prev := -1
+			for j, q := range g.Publications {
+				if q.FormatID == p.FormatID && q.Version < p.Version && q.Status == "superseded" && (prev < 0 || q.Version > g.Publications[prev].Version) {
+					prev = j
+				}
+			}
+			if prev >= 0 {
+				g.Publications[prev].Status = "active"
+			}
+		}
+		for _, it := range rel.Items {
+			switch it.Kind {
+			case "rule":
+				x := g.Rules[it.ID]
+				x.Status, x.UpdatedAt = "rolled_back", now
+				g.Rules[x.ID] = x
+			case "config":
+				x := g.Configs[it.ID]
+				x.Status, x.UpdatedAt = "rolled_back", now
+				g.Configs[x.ID] = x
+				var prev *GovConfig
+				for _, c := range g.Configs {
+					if c.Status == "superseded" && (prev == nil || c.Version > prev.Version) {
+						cc := c
+						prev = &cc
+					}
+				}
+				if prev != nil {
+					prev.Status = "published"
+					g.Configs[prev.ID] = *prev
+				}
+			}
+		}
+		if e := s.checkLayering(g); e != nil {
+			return e
+		}
+		rel.Status = "rolled_back"
+		rel.event(a, "rolled back", req.Note, s)
+		return nil
+	})
+	if e != nil {
+		return e
+	}
+	if err := s.govReload(); err != nil {
+		return errf(http.StatusInternalServerError, "reload_failed", "rolled back, but the runtime could not reload: %v", err)
+	}
+	writeJSON(w, http.StatusOK, s.releaseView(rel))
+	return nil
+}
+
+func (s *Server) handleListPublications(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	if e := govGuard(a); e != nil {
+		return e
+	}
+	out := []map[string]any{}
+	s.repo.GovRead(func(g *govState) {
+		for i := len(g.Publications) - 1; i >= 0; i-- {
+			p := g.Publications[i]
+			out = append(out, map[string]any{"id": p.ID, "format_id": p.FormatID, "version": p.Version, "title": p.Entry.Title, "form_code": p.Entry.FormCode,
+				"state": p.Entry.State, "act_code": p.Entry.ActCode, "scope": p.Scope, "target_org_id": p.TargetOrgID, "status": p.Status,
+				"release_id": p.ReleaseID, "published_at": p.PublishedAt, "published_by": p.PublishedBy, "revision": p.Revision})
+		}
+	})
+	writeJSON(w, http.StatusOK, map[string]any{"items": out})
+	return nil
+}
