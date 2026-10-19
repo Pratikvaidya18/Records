@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
 // Workstream B: RUN05 map your own file (with CL-RUN-05 intake) and RUN06
 // templates, versions and synonyms.
 import {test, expect, afterEach, vi} from 'vitest';

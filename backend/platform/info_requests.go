@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package platform
 
 // RUN09 Missing information requests. A bundle's missing facts are grouped
@@ -324,6 +326,10 @@ func (s *Server) handleListInfoRequests(w http.ResponseWriter, r *http.Request, 
 		return repoErr(err)
 	}
 	q := r.URL.Query()
+	off, lim, pe := reviewPage(r)
+	if pe != nil {
+		return pe
+	}
 	names := s.memberNames(a.Org.ID)
 	out := []map[string]any{}
 	counts := map[string]int{}
@@ -355,7 +361,8 @@ func (s *Server) handleListInfoRequests(w http.ResponseWriter, r *http.Request, 
 		delete(v, "items")
 		out = append(out, v)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"requests": out, "counts": counts})
+	out, page := reviewSlice(out, off, lim)
+	writeJSON(w, http.StatusOK, map[string]any{"requests": out, "counts": counts, "page": page})
 	return nil
 }
 

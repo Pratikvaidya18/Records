@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // RUN05 Map fields and review overrides — "map your own file" — with the
 // owner's CL-RUN-05 upload intake. Upload one or more XLSX/CSV files in any

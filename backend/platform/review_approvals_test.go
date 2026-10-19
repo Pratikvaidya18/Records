@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
 package platform
 
 import (
@@ -112,6 +113,12 @@ func TestApprovalMakerCheckerAndExactVersion(t *testing.T) {
 	if n := len(box["approvals"].([]any)); n != 2 {
 		t.Fatalf("reviewer inbox %d: %v", n, box)
 	}
+	pg := bExpect(t, k.rev.do("GET", "/approvals?box=for_me&limit=1", nil), 200, "")
+	if len(pg["approvals"].([]any)) != 1 || pg["page"].(map[string]any)["next_offset"].(float64) != 1 || pg["page"].(map[string]any)["total"].(float64) != 2 {
+		t.Fatalf("pagination %v", pg["page"])
+	}
+	bExpect(t, k.rev.do("GET", "/approvals?limit=0", nil), 400, "invalid_limit")
+	bExpect(t, k.rev.do("GET", "/approvals?offset=-1", nil), 400, "invalid_offset")
 	mine := bExpect(t, k.prep.do("GET", "/approvals?box=mine", nil), 200, "")
 	if n := len(mine["approvals"].([]any)); n != 1 {
 		t.Fatalf("preparer requested %d", n)

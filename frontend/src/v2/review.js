@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
 // Workstream B (phase 2): API helpers and labels for approvals, facts and
 // classification, missing-information requests, advisory, delivery and
 // mapping. Every call goes through api() so errors stay visible.

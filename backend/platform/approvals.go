@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package platform
 
 // RUN12 Review and exact-version approval, HOME04 My approvals
@@ -21,6 +23,7 @@ import (
 	"encoding/hex"
 	"net/http"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -325,6 +328,10 @@ func (s *Server) visibleApprovals(a *authCtx) ([]Approval, error) {
 
 func (s *Server) handleListApprovals(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	q := r.URL.Query()
+	off, lim, pe := reviewPage(r)
+	if pe != nil {
+		return pe
+	}
 	list, err := s.visibleApprovals(a)
 	if err != nil {
 		return repoErr(err)
@@ -370,7 +377,8 @@ func (s *Server) handleListApprovals(w http.ResponseWriter, r *http.Request, _ p
 		}
 		out = append(out, v)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"approvals": out, "counts": counts})
+	out, page := reviewSlice(out, off, lim)
+	writeJSON(w, http.StatusOK, map[string]any{"approvals": out, "counts": counts, "page": page})
 	return nil
 }
 
@@ -619,7 +627,7 @@ func (s *Server) reviewState(a *authCtx, sub reviewSubject) map[string]any {
 	out := map[string]any{"subject_type": sub.Type, "subject_id": sub.ID, "title": sub.Title, "version_hash": sub.VersionHash,
 		"artefact_sha256": sub.ArtefactSHA, "review_state": state, "approvals": history,
 		"require_approval_before_download": settings.RequireApprovalBeforeDownload || s.platformRequiresApproval(),
-		"platform_requires_approval": s.platformRequiresApproval(), "ready": sub.VersionHash != ""}
+		"platform_requires_approval":       s.platformRequiresApproval(), "ready": sub.VersionHash != ""}
 	if current != nil {
 		out["current_approval_id"] = current.ID
 	}
@@ -753,4 +761,49 @@ func (s *Server) platformRequiresApproval() bool {
 	s.gov.mu.RLock()
 	defer s.gov.mu.RUnlock()
 	return s.gov.workflow["require_approval_before_download"]
+}
+
+// reviewPageDefault and reviewPageMax bound every list of workstream B so a
+// response never grows with an org's history.
+const (
+	reviewPageDefault = 100
+	reviewPageMax     = 500
+)
+
+// reviewPage reads ?limit and ?offset with strict validation.
+func reviewPage(r *http.Request) (offset, limit int, e *apiError) {
+	q := r.URL.Query()
+	limit = reviewPageDefault
+	if v := q.Get("limit"); v != "" {
+		n, err := strconv.Atoi(v)
+		if err != nil || n < 1 || n > reviewPageMax {
+			return 0, 0, errf(http.StatusBadRequest, "invalid_limit", "limit must be between 1 and %d", reviewPageMax)
+		}
+		limit = n
+	}
+	if v := q.Get("offset"); v != "" {
+		n, err := strconv.Atoi(v)
+		if err != nil || n < 0 {
+			return 0, 0, errf(http.StatusBadRequest, "invalid_offset", "offset must be a non-negative integer")
+		}
+		offset = n
+	}
+	return offset, limit, nil
+}
+
+// reviewSlice cuts one page from a filtered list and describes it.
+func reviewSlice[T any](items []T, offset, limit int) ([]T, map[string]any) {
+	total := len(items)
+	if offset > total {
+		offset = total
+	}
+	end := offset + limit
+	if end > total {
+		end = total
+	}
+	page := map[string]any{"offset": offset, "limit": limit, "total": total}
+	if end < total {
+		page["next_offset"] = end
+	}
+	return items[offset:end], page
 }

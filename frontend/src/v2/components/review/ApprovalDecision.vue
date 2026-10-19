@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // The reviewer's decision on one exact version: approve, request changes or
 // reject, always with a note. The server enforces maker ≠ checker, the
