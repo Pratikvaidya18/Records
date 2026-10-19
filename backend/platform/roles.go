@@ -171,3 +171,41 @@ func init() {
 		roleTable[id] = d
 	}
 }
+
+// phase 2: administration (workstream E) — CMS, pricing, platform billing,
+// operations, audit, privacy and support access. The administration roles
+// live only in the kind "platform" org; tenant administrators additionally
+// read their own org's audit log, run privacy actions for their own org and
+// grant time-bound support access (admin_*.go).
+var adminRoleDefs = []roleDef{
+	{ID: "cms_editor", Label: "CMS / labels editor", Workspace: "administration", OrgKinds: []string{"platform"},
+		Caps: caps([]string{"workspace.read", "content.read", "content.write"})},
+	{ID: "pricing_editor", Label: "Pricing / entitlements editor", Workspace: "administration", OrgKinds: []string{"platform"},
+		Caps: caps([]string{"workspace.read", "pricing.read", "pricing.write"})},
+	{ID: "billing_admin", Label: "Finance / billing administrator", Workspace: "administration", OrgKinds: []string{"platform"},
+		Caps: caps([]string{"workspace.read", "billing.read", "billing.manage_platform", "pricing.read"})},
+	{ID: "platform_admin", Label: "Platform administrator", Workspace: "administration", OrgKinds: []string{"platform"}, Admin: true,
+		Caps: caps([]string{"workspace.read", "organization.read", "access.manage", "audit.read", "operations.read", "operations.manage",
+			"content.read", "pricing.read"})},
+	{ID: "privacy_admin", Label: "Privacy administrator", Workspace: "administration", OrgKinds: []string{"platform"},
+		Caps: caps([]string{"workspace.read", "audit.read", "privacy.manage"})},
+	{ID: "support_operator", Label: "Support operator", Workspace: "administration", OrgKinds: []string{"platform"},
+		Caps: caps([]string{"workspace.read", "support.access", "operations.read"})},
+}
+
+// tenantAdminCaps are added to every tenant administrator role: their own
+// org's audit log, privacy export/delete/retention, and support grants.
+var tenantAdminCaps = []string{"audit.read", "privacy.manage", "support.grant"}
+
+func init() {
+	for id, d := range roleTable {
+		if d.Admin && !contains(d.OrgKinds, "platform") {
+			d.Caps = caps(d.Caps, tenantAdminCaps)
+			roleTable[id] = d
+		}
+	}
+	for _, d := range adminRoleDefs {
+		roleTable[d.ID] = d
+		roleOrder = append(roleOrder, d.ID)
+	}
+}

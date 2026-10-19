@@ -324,7 +324,7 @@ func (s *Server) handleValidations(w http.ResponseWriter, r *http.Request, _ par
 		periods = ds.Periods
 	}
 	sub := filterDataset(ds, locs, periods)
-	rep, err := safeCall(func() workforce.ValidationReport { return s.comp.Validate(sub, locs, periods, req.Tier) })
+	rep, err := safeCall(func() workforce.ValidationReport { return s.compFor(a.Org.ID).Validate(sub, locs, periods, req.Tier) })
 	if err != nil {
 		return errf(http.StatusInternalServerError, "compliance_failed", "validation could not be completed")
 	}
@@ -350,7 +350,7 @@ func (s *Server) handleRestructure(w http.ResponseWriter, r *http.Request, _ par
 	if e := s.requireTier(a.Org.ID, workforce.TierPlatinum); e != nil {
 		return e
 	}
-	rep, err := safeCall(func() workforce.RestructureReport { return s.comp.Restructure(ds, req.Period) })
+	rep, err := safeCall(func() workforce.RestructureReport { return s.compFor(a.Org.ID).Restructure(ds, req.Period) })
 	if err != nil {
 		return errf(http.StatusInternalServerError, "compliance_failed", "restructure analysis could not be completed")
 	}
