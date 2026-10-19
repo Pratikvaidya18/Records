@@ -165,14 +165,14 @@ func contractStatus(c Contract, today string) string {
 	return "active"
 }
 
-func monthOf(date string) string {
+func contractMonthOf(date string) string {
 	if len(date) >= 7 {
 		return date[:7]
 	}
 	return date
 }
 
-func periodsOverlap(af, at, bf, bt string) bool { return af <= bt && bf <= at }
+func contractPeriodsOverlap(af, at, bf, bt string) bool { return af <= bt && bf <= at }
 
 type contractView struct {
 	Contract
@@ -228,7 +228,7 @@ func (s *Server) contractViews(a *authCtx, cs []Contract, period string) ([]cont
 		}
 		seen := map[string]bool{}
 		for _, x := range as {
-			if x.ContractID == c.ID && periodsOverlap(x.PeriodFrom, x.PeriodTo, period, period) && !seen[x.EmployeeCode] {
+			if x.ContractID == c.ID && contractPeriodsOverlap(x.PeriodFrom, x.PeriodTo, period, period) && !seen[x.EmployeeCode] {
 				seen[x.EmployeeCode] = true
 				v.Assigned++
 			}
@@ -431,18 +431,18 @@ func (s *Server) handleListAssignments(w http.ResponseWriter, r *http.Request, p
 	if err != nil {
 		return repoErr(err)
 	}
-	items := []assignmentView{}
+	orgTestItems := []assignmentView{}
 	for _, x := range as {
-		if x.ContractID != c.ID || (period != "" && !periodsOverlap(x.PeriodFrom, x.PeriodTo, period, period)) {
+		if x.ContractID != c.ID || (period != "" && !contractPeriodsOverlap(x.PeriodFrom, x.PeriodTo, period, period)) {
 			continue
 		}
 		v := assignmentView{Assignment: x}
 		for _, y := range as {
-			if y.ID != x.ID && y.EmployeeCode == x.EmployeeCode && y.ContractID != x.ContractID && periodsOverlap(x.PeriodFrom, x.PeriodTo, y.PeriodFrom, y.PeriodTo) {
+			if y.ID != x.ID && y.EmployeeCode == x.EmployeeCode && y.ContractID != x.ContractID && contractPeriodsOverlap(x.PeriodFrom, x.PeriodTo, y.PeriodFrom, y.PeriodTo) {
 				v.Concurrent = true
 			}
 		}
-		items = append(items, v)
+		orgTestItems = append(orgTestItems, v)
 	}
 	emps, ds, err := s.latestWorkers(a)
 	if err != nil {
@@ -476,8 +476,8 @@ func (s *Server) handleListAssignments(w http.ResponseWriter, r *http.Request, p
 	if err != nil {
 		return repoErr(err)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"contract": views[0], "items": items, "candidates": cands, "dataset_id": ds.ID, "dataset_name": ds.Name,
-		"periods": ds.Periods, "contract_months": [2]string{monthOf(c.StartDate), monthOf(c.EndDate)}})
+	writeJSON(w, http.StatusOK, map[string]any{"contract": views[0], "items": orgTestItems, "candidates": cands, "dataset_id": ds.ID, "dataset_name": ds.Name,
+		"periods": ds.Periods, "contract_months": [2]string{contractMonthOf(c.StartDate), contractMonthOf(c.EndDate)}})
 	return nil
 }
 
@@ -497,8 +497,8 @@ func (s *Server) handleAddAssignments(w http.ResponseWriter, r *http.Request, p 
 	var errs []string
 	if !validPeriod(in.PeriodFrom) || !validPeriod(in.PeriodTo) || in.PeriodTo < in.PeriodFrom {
 		errs = append(errs, "period_from and period_to are required (YYYY-MM, from ≤ to)")
-	} else if in.PeriodFrom < monthOf(c.StartDate) || in.PeriodTo > monthOf(c.EndDate) {
-		errs = append(errs, "the assignment must fall within the contract ("+monthOf(c.StartDate)+" to "+monthOf(c.EndDate)+")")
+	} else if in.PeriodFrom < contractMonthOf(c.StartDate) || in.PeriodTo > contractMonthOf(c.EndDate) {
+		errs = append(errs, "the assignment must fall within the contract ("+contractMonthOf(c.StartDate)+" to "+contractMonthOf(c.EndDate)+")")
 	}
 	if len(in.EmployeeCodes) == 0 || len(in.EmployeeCodes) > 500 {
 		errs = append(errs, "choose between 1 and 500 workers")
@@ -535,7 +535,7 @@ func (s *Server) handleAddAssignments(w http.ResponseWriter, r *http.Request, p 
 		var overlaps []string
 		for _, n := range add {
 			for _, x := range existing {
-				if x.EmployeeCode == n.EmployeeCode && periodsOverlap(n.PeriodFrom, n.PeriodTo, x.PeriodFrom, x.PeriodTo) {
+				if x.EmployeeCode == n.EmployeeCode && contractPeriodsOverlap(n.PeriodFrom, n.PeriodTo, x.PeriodFrom, x.PeriodTo) {
 					where := "this contract"
 					if x.ContractID != c.ID {
 						where = "another contract"
@@ -552,7 +552,7 @@ func (s *Server) handleAddAssignments(w http.ResponseWriter, r *http.Request, p 
 		for _, pd := range periodsBetween(in.PeriodFrom, in.PeriodTo) {
 			n := map[string]bool{}
 			for _, x := range existing {
-				if x.ContractID == c.ID && periodsOverlap(x.PeriodFrom, x.PeriodTo, pd, pd) {
+				if x.ContractID == c.ID && contractPeriodsOverlap(x.PeriodFrom, x.PeriodTo, pd, pd) {
 					n[x.EmployeeCode] = true
 				}
 			}
@@ -589,7 +589,7 @@ func (s *Server) handleDeleteAssignment(w http.ResponseWriter, r *http.Request, 
 	return nil
 }
 
-func maskTail(v string, keep int) string {
+func contractMaskTail(v string, keep int) string {
 	if v == "" {
 		return ""
 	}
@@ -668,7 +668,7 @@ func (s *Server) handleAudience(w http.ResponseWriter, r *http.Request, p params
 	rows := []row{}
 	seen := map[string]bool{}
 	for _, x := range as {
-		if !include[x.ContractID] || !periodsOverlap(x.PeriodFrom, x.PeriodTo, period, period) || seen[x.EmployeeCode] {
+		if !include[x.ContractID] || !contractPeriodsOverlap(x.PeriodFrom, x.PeriodTo, period, period) || seen[x.EmployeeCode] {
 			continue
 		}
 		seen[x.EmployeeCode] = true
@@ -679,7 +679,7 @@ func (s *Server) handleAudience(w http.ResponseWriter, r *http.Request, p params
 		if view == "contractor" {
 			rw.UAN, rw.ESINo, rw.DOB, rw.FatherSpouse, rw.Gross = e.UAN, e.ESINo, e.DOB, e.FatherOrSpouse, m.Gross
 		} else {
-			rw.UAN, rw.ESINo = maskTail(e.UAN, 4), maskTail(e.ESINo, 4)
+			rw.UAN, rw.ESINo = contractMaskTail(e.UAN, 4), contractMaskTail(e.ESINo, 4)
 		}
 		rows = append(rows, rw)
 	}

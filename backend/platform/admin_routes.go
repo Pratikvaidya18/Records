@@ -56,6 +56,27 @@ func (s *Server) registerAdminRoutes(rt *router) {
 	rt.addCap("POST", "/admin/operations/notice-packs/{id}/cancel", "operations.manage", s.handleOpsCancelNoticePack)
 	rt.addCap("POST", "/admin/operations/intake", "operations.manage", s.handleOpsIntake)
 
+	// owner sitemap: notifications, activity, credits and billing (CL-*)
+	rt.addCap("GET", "/notifications", "workspace.read", s.handleNotifications)
+	rt.addCap("POST", "/notifications/read", "notifications.ack", s.handleNotificationsRead)
+	rt.addCap("GET", "/activity", "activity.read", s.handleActivity)
+	rt.addCap("GET", "/billing/wallet", "billing.read", s.handleWallet)
+	rt.addCap("POST", "/billing/credits/estimate", "billing.read", s.handleCreditEstimate)
+	rt.addCap("GET", "/billing/usage", "billing.read", s.handleUsage)
+	rt.addCap("POST", "/billing/credits/quote", "billing.manage", s.handleCreditQuote)
+	rt.addCap("POST", "/billing/credits/checkout", "billing.manage", s.handleCreditCheckout)
+	rt.addCap("GET", "/billing/invoices", "billing.read", s.handleInvoices)
+	rt.addCap("GET", "/billing/invoices/{id}/{doc}", "billing.read", s.handleInvoicePDF)
+	rt.addCap("GET", "/billing/settings", "billing.read", s.handleGetBillingSettings)
+	rt.addCap("PUT", "/billing/settings", "billing.manage", s.handlePutBillingSettings)
+	rt.addCap("GET", "/billing/queries", "billing.read", s.handleListBillingQueries)
+	rt.addCap("POST", "/billing/queries", "billing.manage", s.handleCreateBillingQuery)
+	// owner sitemap: admin console (ADM-*)
+	rt.addCap("GET", "/admin/dashboard", "admin.dashboard", s.handleAdminDashboard)
+	rt.addCap("GET", "/admin/changes", "changelog.read", s.handleChangeLog)
+	rt.addCap("GET", "/admin/invoices/next-number", "billing.manage_platform", s.handleInvoiceNumberPreview)
+	s.configRoutes(rt, "/admin/invoices", "billing.manage_platform", "billing.manage_platform", invoiceKind)
+
 	s.startSweeper()
 }
 

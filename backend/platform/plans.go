@@ -127,6 +127,9 @@ func (s *Server) effectiveTier(orgID string) (string, []Entitlement, error) {
 			t = e.Tier
 		}
 	}
+	if ct := s.creditTier(orgID); tierRank[ct] > tierRank[t] { // phase 2: a credits plan grants its tier
+		t = ct
+	}
 	return t, ents, nil
 }
 

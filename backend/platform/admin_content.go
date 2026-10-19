@@ -60,14 +60,14 @@ func contentBlockFor(key string) (contentBlock, bool) {
 }
 
 var (
-	htmlLikeRe = regexp.MustCompile(`<[A-Za-z/!?]|&#|&[A-Za-z]+;`)
-	mdLinkRe   = regexp.MustCompile(`\[([^\[\]\n]{1,120})\]\(([^()\s]{1,500})\)`)
+	cmsHTMLLikeRe = regexp.MustCompile(`<[A-Za-z/!?]|&#|&[A-Za-z]+;`)
+	cmsLinkRe     = regexp.MustCompile(`\[([^\[\]\n]{1,120})\]\(([^()\s]{1,500})\)`)
 	// a link-like construct that the strict link rule did not accept
-	looseLinkRe = regexp.MustCompile(`\]\(`)
+	cmsLooseLinkRe = regexp.MustCompile(`\]\(`)
 )
 
 // safeLink accepts only absolute http(s) URLs with a host and no credentials.
-func safeLink(raw string) bool {
+func cmsSafeLink(raw string) bool {
 	u, err := url.Parse(raw)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil {
 		return false
@@ -100,19 +100,19 @@ func checkCopy(b contentBlock, v string) string {
 	if b.Kind == "lines" && strings.Count(v, "\n") > 3 {
 		return "At most 4 lines."
 	}
-	if htmlLikeRe.MatchString(v) {
+	if cmsHTMLLikeRe.MatchString(v) {
 		return "HTML is not allowed. Use **bold**, *italic* or [label](https://example.com)."
 	}
 	if b.Kind == "rich" {
-		for _, m := range mdLinkRe.FindAllStringSubmatch(v, -1) {
-			if !safeLink(m[2]) {
+		for _, m := range cmsLinkRe.FindAllStringSubmatch(v, -1) {
+			if !cmsSafeLink(m[2]) {
 				return fmt.Sprintf("Link %q is not allowed: only http:// and https:// addresses.", truncate(m[2], 60))
 			}
 		}
-		if len(looseLinkRe.FindAllString(v, -1)) != len(mdLinkRe.FindAllString(v, -1)) {
+		if len(cmsLooseLinkRe.FindAllString(v, -1)) != len(cmsLinkRe.FindAllString(v, -1)) {
 			return "A link is malformed. Write [label](https://example.com)."
 		}
-	} else if mdLinkRe.MatchString(v) {
+	} else if cmsLinkRe.MatchString(v) {
 		return "Links are allowed only in text blocks, not in titles."
 	}
 	return ""

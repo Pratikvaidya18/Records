@@ -13,7 +13,6 @@ import (
 	"net/http"
 	"sort"
 	"strings"
-	"time"
 )
 
 func (s *Server) registerPortfolioRoutes() {
@@ -349,6 +348,9 @@ func (s *Server) handleCreateClient(w http.ResponseWriter, r *http.Request, _ pa
 		if errors.Is(err, ErrConflict) {
 			return errf(http.StatusConflict, "duplicate_entity", "a client named %q already exists", ent.Name)
 		}
+		if errors.Is(err, ErrDuplicateCode) {
+			return errDupCode
+		}
 		return repoErr(err)
 	}
 	if in.Engagement != nil {
@@ -436,7 +438,7 @@ func (s *Server) handleGetClient(w http.ResponseWriter, r *http.Request, p param
 		targets = append(targets, target{memberRef: m, HasAccess: s.memberCanSee(a, m, ent, eng)})
 	}
 	hist, _ := s.repo.EntityHistory(a.Org.ID, ent.ID)
-	reverse(hist)
+	orgReverse(hist)
 	writeJSON(w, http.StatusOK, map[string]any{"client": ent, "stats": s.statsFor(a, ent, f), "engagement": eng,
 		"status": func() string {
 			if eng == nil {
@@ -658,4 +660,3 @@ func (s *Server) handleListHandoffs(w http.ResponseWriter, r *http.Request, _ pa
 	return nil
 }
 
-var _ = time.Time{}
