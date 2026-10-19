@@ -1,0 +1,722 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
+package platform
+
+import (
+	"archive/zip"
+	"bytes"
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"interim-registers/compliance"
+	"interim-registers/library"
+	"interim-registers/workforce"
+)
+
+// newEnvReal serves the real format library and compliance engine with the
+// fake renderer, on the synthetic demo company.
+func newEnvReal(t *testing.T, rend workforce.Renderer) *testEnv {
+	t.Helper()
+	lib, err := library.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	eng, err := compliance.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	clock := &testClock{t: time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC)}
+	fr, _ := rend.(*fakeRenderer)
+	srv, err := NewServer(Config{DataDir: dir, Clock: clock.Now, TestModePayments: true}, lib, rend, eng)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	mux.Handle("/api/v2/", srv.Handler())
+	hs := httptest.NewServer(mux)
+	e := &testEnv{t: t, srv: srv, http: hs, rend: fr, clock: clock, dir: dir}
+	t.Cleanup(func() { hs.Close(); srv.Close() })
+	return e
+}
+
+type quickPresetView struct {
+	ID          string       `json:"id"`
+	Kind        string       `json:"kind"`
+	Unavailable string       `json:"unavailable"`
+	LocationID  string       `json:"location_id"`
+	Contractor  string       `json:"contractor"`
+	Summary     quickSummary `json:"summary"`
+}
+
+func quickList(t *testing.T, c *client, query string) (map[string]quickPresetView, map[string]any) {
+	t.Helper()
+	r := c.do("GET", "/quick-bundles"+query, nil)
+	if r.Status != http.StatusOK {
+		t.Fatalf("quick-bundles: %d %s", r.Status, r.Body)
+	}
+	var body struct {
+		Presets []json.RawMessage `json:"presets"`
+	}
+	if err := json.Unmarshal(r.Body, &body); err != nil {
+		t.Fatal(err)
+	}
+	out := map[string]quickPresetView{}
+	for _, raw := range body.Presets {
+		var v quickPresetView
+		if err := json.Unmarshal(raw, &v); err != nil {
+			// notices and returns summaries have another shape
+			var head struct{ ID, Kind, Unavailable string }
+			_ = json.Unmarshal(raw, &head)
+			v = quickPresetView{ID: head.ID, Kind: head.Kind, Unavailable: head.Unavailable}
+		}
+		out[v.ID] = v
+	}
+	return out, r.json(t)
+}
+
+// TestQuickPresetsResolveOnDemoData checks what each preset contains on the
+// synthetic demo company (Bengaluru shop, Pune factory, Chennai contractor
+// site, Gurugram shop) for the last closed month, Sep 2026.
+func TestQuickPresetsResolveOnDemoData(t *testing.T) {
+	e := newEnvReal(t, &fakeRenderer{})
+	c := e.client().mustRegister("quick-demo@example.com")
+	c.sample()
+	ps, raw := quickList(t, c, "")
+	ctx := raw["context"].(map[string]any)
+	if ctx["period_end"] != "2026-09" || ctx["last_closed_month"] != "2026-09" {
+		t.Fatalf("context: %v", ctx)
+	}
+	for _, h := range raw["hidden"].([]any) {
+		m := h.(map[string]any)
+		if !strings.Contains(m["reason"].(string), "Returns") {
+			t.Errorf("hidden %v: reason must point to Returns", m["id"])
+		}
+	}
+	for _, id := range []string{"pt", "lwf"} {
+		if _, ok := ps[id]; ok {
+			t.Errorf("preset %s must not be offered (PG-18)", id)
+		}
+	}
+	lib, _ := library.Load()
+	acts := func(v quickPresetView) map[string]bool {
+		m := map[string]bool{}
+		for k := range v.Summary.ByAct {
+			m[strings.ToLower(k)] = true
+		}
+		return m
+	}
+	for id, v := range ps {
+		t.Logf("%-16s unavailable=%q registers=%d locations=%v period=%s..%s by_act=%v blocked=%d credits=%v",
+			id, v.Unavailable, v.Summary.Registers, v.Summary.LocationNames, v.Summary.PeriodFrom, v.Summary.PeriodTo, v.Summary.ByAct, v.Summary.BlockedLayouts, v.Summary.Credits)
+	}
+	month := ps["month_registers"]
+	if month.Summary.Registers == 0 || month.Summary.Locations != 4 || month.Summary.PeriodFrom != "2026-09" || month.Summary.PeriodTo != "2026-09" {
+		t.Fatalf("month registers: %+v", month.Summary)
+	}
+	// Every other register preset is a subset of the month's registers or
+	// annual ones; each names only its own Acts.
+	if a := acts(ps["se"]); len(a) != 1 || !a["se"] {
+		t.Errorf("S&E pack Acts: %v", a)
+	}
+	// Sep 2026 is a Labour Code period: the contractor site's OSH Code and
+	// Code on Wages registers replace the CLRA forms.
+	if a := acts(ps["clra"]); len(a) == 0 || a["se"] || a["code_ss"] || a["code_ir"] {
+		t.Errorf("CLRA pack Acts: %v", a)
+	}
+	if ps["clra"].Contractor == "" || ps["clra"].Summary.LocationNames[0] != "Chennai contractor site" {
+		t.Errorf("CLRA pack: contractor %q at %v", ps["clra"].Contractor, ps["clra"].Summary.LocationNames)
+	}
+	for _, id := range []string{"labour", "factory"} {
+		if ps[id].Summary.Locations != 1 {
+			t.Errorf("%s pack must cover the one chosen location: %+v", id, ps[id].Summary)
+		}
+	}
+	if ps["factory"].Summary.LocationNames[0] != "Pune plant" {
+		t.Errorf("factory default location: %v", ps["factory"].Summary.LocationNames)
+	}
+	if ps["bocw"].Unavailable == "" || !strings.Contains(ps["bocw"].Unavailable, "construction site") {
+		t.Errorf("BOCW pack has no site in the demo and must say so: %q", ps["bocw"].Unavailable)
+	}
+	for _, id := range []string{"pf", "esi"} {
+		if ps[id].Summary.Registers == 0 || ps[id].Summary.Locations == 0 {
+			t.Errorf("%s pack is empty: %+v", id, ps[id].Summary)
+		}
+	}
+	// Annual registers are annual formats only; the month's registers none.
+	req := ps["annual"].Summary.Request
+	if req.PeriodFrom != "2026-09" {
+		t.Errorf("annual request: %+v", req)
+	}
+	if ps["annual"].Summary.Registers == 0 {
+		t.Errorf("annual pack is empty")
+	}
+	_ = lib
+	for _, id := range []string{"notices", "returns"} {
+		if _, ok := ps[id]; !ok {
+			t.Errorf("preset %s missing", id)
+		}
+	}
+	if ps["month_registers"].Summary.Credits["credits_mode"] != false {
+		t.Errorf("credits note: %v", ps["month_registers"].Summary.Credits)
+	}
+}
+
+// TestQuickPresetFormsMatchFilter runs the month and annual presets and
+// checks every generated item's format against the preset's rule.
+func TestQuickPresetFormsMatchFilter(t *testing.T) {
+	e := newEnvReal(t, &fakeRenderer{})
+	c := e.client().mustRegister("quick-forms@example.com")
+	c.sample()
+	lib, _ := library.Load()
+	for _, tc := range []struct {
+		preset string
+		ok     func(workforce.FormatEntry) bool
+	}{
+		{"month_registers", func(f workforce.FormatEntry) bool { return f.Kind == "register" && f.Frequency != "annual" }},
+		{"annual", func(f workforce.FormatEntry) bool { return f.Frequency == "annual" }},
+		{"se", func(f workforce.FormatEntry) bool { return f.ActCode == "se" }},
+		{"pf", func(f workforce.FormatEntry) bool { return f.Kind != "" }},
+	} {
+		r := c.do("POST", "/quick-bundles/run", map[string]any{"preset": tc.preset})
+		if r.Status != http.StatusAccepted {
+			t.Fatalf("%s: %d %s", tc.preset, r.Status, r.Body)
+		}
+		b := c.waitBundle(r.json(t)["id"].(string))
+		for _, raw := range b["items"].([]any) {
+			it := raw.(map[string]any)
+			f, ok := lib.Get(it["format_id"].(string))
+			if !ok || !tc.ok(f) {
+				t.Errorf("%s: item %v does not match the preset", tc.preset, it["format_id"])
+			}
+			if it["period"] != "2026-09" {
+				t.Errorf("%s: period %v", tc.preset, it["period"])
+			}
+		}
+		o := b["origin"].(map[string]any)
+		if o["preset"] != tc.preset || o["key"] == "" {
+			t.Errorf("%s: origin %v", tc.preset, o)
+		}
+	}
+}
+
+// TestQuickContractorPack keeps only CLRA registers of the chosen contractor's site.
+func TestQuickContractorPack(t *testing.T) {
+	e := newEnvReal(t, &fakeRenderer{})
+	c := e.client().mustRegister("quick-clra@example.com")
+	c.sample()
+	r := c.do("POST", "/quick-bundles/preview", map[string]any{"preset": "clra"})
+	if r.Status != http.StatusUnprocessableEntity || !strings.Contains(string(r.Body), "contractor_required") {
+		t.Fatalf("no contractor: %d %s", r.Status, r.Body)
+	}
+	r = c.do("POST", "/quick-bundles/preview", map[string]any{"preset": "clra", "contractor": "Nobody LLP"})
+	if r.Status != http.StatusUnprocessableEntity {
+		t.Fatalf("unknown contractor: %d %s", r.Status, r.Body)
+	}
+	r = c.do("POST", "/quick-bundles/run", map[string]any{"preset": "clra", "contractor": "demo facility services llp (synthetic)"})
+	if r.Status != http.StatusAccepted {
+		t.Fatalf("run: %d %s", r.Status, r.Body)
+	}
+	b := c.waitBundle(r.json(t)["id"].(string))
+	if len(b["items"].([]any)) == 0 {
+		t.Fatal("no items")
+	}
+	for _, raw := range b["items"].([]any) {
+		it := raw.(map[string]any)
+		if !contains([]string{"clra", "code_oshwc", "code_wages"}, it["act_code"].(string)) || it["location_name"] != "Chennai contractor site" {
+			t.Errorf("item %v %v", it["act_code"], it["location_name"])
+		}
+	}
+}
+
+// TestQuickLocationPresetNeedsLocation: a location preset refuses to run
+// without one and a scoped user cannot pick a location outside scope.
+func TestQuickLocationPresetNeedsLocation(t *testing.T) {
+	e := newEnvReal(t, &fakeRenderer{})
+	c := e.client().mustRegister("quick-loc@example.com")
+	c.sample()
+	r := c.do("POST", "/quick-bundles/run", map[string]any{"preset": "labour"})
+	if r.Status != http.StatusUnprocessableEntity || !strings.Contains(string(r.Body), "location_required") {
+		t.Fatalf("%d %s", r.Status, r.Body)
+	}
+	r = c.do("POST", "/quick-bundles/run", map[string]any{"preset": "notices"})
+	if r.Status != http.StatusUnprocessableEntity {
+		t.Fatalf("notices is not a register bundle: %d %s", r.Status, r.Body)
+	}
+	r = c.do("POST", "/quick-bundles/run", map[string]any{"preset": "nope"})
+	if r.Status != http.StatusBadRequest {
+		t.Fatalf("unknown preset: %d", r.Status)
+	}
+}
+
+// ---------- saved presets and schedule ----------
+
+func TestSavedPresetCRUDAndVisibility(t *testing.T) {
+	e := newEnv(t)
+	c := e.client().mustRegister("preset-owner@example.com")
+	c.sample()
+	r := c.do("POST", "/bundle-presets", map[string]any{"name": "Monthly S&E", "base": "custom", "act_codes": []string{"se"}, "period_rule": "last_closed_month", "visibility": "private"})
+	if r.Status != http.StatusCreated {
+		t.Fatalf("create: %d %s", r.Status, r.Body)
+	}
+	id := r.json(t)["id"].(string)
+	for _, bad := range []map[string]any{
+		{"name": ""},
+		{"name": "x", "period_rule": "someday"},
+		{"name": "x", "period_rule": "fixed", "period_from": "2026-09", "period_to": "2026-01"},
+		{"name": "x", "schedule": map[string]any{"monthly": true, "day": 31}},
+		{"name": "x", "base": "labour"},
+		{"name": "x", "base": "notices"},
+	} {
+		if r := c.do("POST", "/bundle-presets", bad); r.Status != http.StatusUnprocessableEntity {
+			t.Errorf("%v: %d %s", bad, r.Status, r.Body)
+		}
+	}
+	// Another org does not see it.
+	o := e.client().mustRegister("preset-other@example.com")
+	if r := o.do("POST", "/bundle-presets/"+id+"/run", nil); r.Status != http.StatusNotFound {
+		t.Fatalf("other org run: %d", r.Status)
+	}
+	if r := o.do("GET", "/bundle-presets", nil); strings.Contains(string(r.Body), id) {
+		t.Fatal("other org lists the preset")
+	}
+	// One click rerun.
+	r = c.do("POST", "/bundle-presets/"+id+"/run", nil)
+	if r.Status != http.StatusAccepted {
+		t.Fatalf("run: %d %s", r.Status, r.Body)
+	}
+	b := c.waitBundle(r.json(t)["id"].(string))
+	if b["origin"].(map[string]any)["saved_name"] != "Monthly S&E" {
+		t.Fatalf("origin: %v", b["origin"])
+	}
+	if r := c.do("PUT", "/bundle-presets/"+id, map[string]any{"name": "Monthly S&E (renamed)", "act_codes": []string{"se"}}); r.Status != http.StatusOK {
+		t.Fatalf("update: %d %s", r.Status, r.Body)
+	}
+	if r := c.do("DELETE", "/bundle-presets/"+id, nil); r.Status != http.StatusNoContent {
+		t.Fatalf("delete: %d %s", r.Status, r.Body)
+	}
+}
+
+// TestScheduledPresetIdempotent: the monthly schedule creates one bundle
+// per preset and period however many passes run, waits (and says so once)
+// while the period has no data, and notifies when the bundle is ready.
+func TestScheduledPresetIdempotent(t *testing.T) {
+	e := newEnv(t)
+	c := e.client().mustRegister("preset-sched@example.com")
+	c.sample()
+	r := c.do("POST", "/bundle-presets", map[string]any{"name": "S&E every month", "act_codes": []string{"se"}, "schedule": map[string]any{"monthly": true, "day": 3}})
+	if r.Status != http.StatusCreated {
+		t.Fatalf("create: %d %s", r.Status, r.Body)
+	}
+	id := r.json(t)["id"].(string)
+	countScheduled := func() (n int, last string) {
+		bs, _ := e.srv.repo.ListBundles(c.org)
+		for _, b := range bs {
+			if b.Origin != nil && b.Origin.Scheduled && b.Origin.SavedPresetID == id {
+				n++
+				last = b.ID
+			}
+		}
+		return
+	}
+	// 18 Oct 2026: Sep 2026 has closed and day 3 has passed.
+	for i := 0; i < 3; i++ {
+		e.srv.runQuickSchedules()
+	}
+	n, bid := countScheduled()
+	if n != 1 {
+		t.Fatalf("scheduled bundles after 3 passes: %d", n)
+	}
+	b := c.waitBundle(bid)
+	if b["request"].(map[string]any)["period_to"] != "2026-09" {
+		t.Fatalf("period: %v", b["request"])
+	}
+	time.Sleep(50 * time.Millisecond)
+	e.srv.runQuickSchedules()
+	if n, _ := countScheduled(); n != 1 {
+		t.Fatalf("after finish: %d", n)
+	}
+	// The run log lost (a restart between creating and recording): the
+	// bundle is found, not created again.
+	if _, err := e.srv.repo.UpdateBundlePreset(c.org, id, func(p *BundlePreset) error { p.Runs = nil; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	e.srv.runQuickSchedules()
+	if n, _ := countScheduled(); n != 1 {
+		t.Fatalf("after losing the run log: %d", n)
+	}
+	p, _ := e.srv.repo.BundlePreset(c.org, id)
+	if len(p.Runs) != 1 || p.Runs[0].State != "started" || p.Runs[0].BundleID != bid {
+		t.Fatalf("runs: %+v", p.Runs)
+	}
+	waitNote := func(sub string) bool {
+		deadline := time.Now().Add(3 * time.Second)
+		for time.Now().Before(deadline) {
+			if strings.Contains(string(c.do("GET", "/notifications", nil).Body), sub) {
+				return true
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
+		return false
+	}
+	if !waitNote(`Scheduled pack \"S&E every month\" for Sep 2026 is ready`) && !waitNote("is ready") {
+		t.Fatalf("no ready notification: %s", c.do("GET", "/notifications", nil).Body)
+	}
+	// November: Oct 2026 has no data, so the run waits and notifies once.
+	e.clock.Advance(20 * 24 * time.Hour)
+	e.srv.runQuickSchedules()
+	e.srv.runQuickSchedules()
+	if n, _ := countScheduled(); n != 1 {
+		t.Fatalf("no data must not create a bundle: %d", n)
+	}
+	p, _ = e.srv.repo.BundlePreset(c.org, id)
+	last := p.Runs[len(p.Runs)-1]
+	if last.Period != "2026-10" || last.State != "waiting" || !strings.Contains(last.Reason, "Oct 2026") || !last.Notified {
+		t.Fatalf("waiting run: %+v", last)
+	}
+	notes := strings.Count(string(c.do("GET", "/notifications", nil).Body), "is waiting")
+	if notes != 1 {
+		t.Fatalf("waiting notifications: %d", notes)
+	}
+}
+
+// TestScheduleBeforeDayWaits: nothing runs before the schedule day.
+func TestScheduleBeforeDayWaits(t *testing.T) {
+	e := newEnv(t)
+	c := e.client().mustRegister("preset-day@example.com")
+	c.sample()
+	if r := c.do("POST", "/bundle-presets", map[string]any{"name": "Late", "act_codes": []string{"se"}, "schedule": map[string]any{"monthly": true, "day": 25}}); r.Status != http.StatusCreated {
+		t.Fatal(r.Status)
+	}
+	e.srv.runQuickSchedules()
+	bs, _ := e.srv.repo.ListBundles(c.org)
+	if len(bs) != 0 {
+		t.Fatalf("ran before its day: %d", len(bs))
+	}
+}
+
+// ---------- blocked layouts (PG-17) ----------
+
+func TestBlockedLayoutReportedNotDone(t *testing.T) {
+	lib := newFakeLib()
+	// A Karnataka S&E format whose only column is unbound: an empty register.
+	lib.entries = append(lib.entries, workforce.FormatEntry{ID: "se-karnataka-form-unbound", ActCode: "se", State: "Karnataka", FormCode: "Form V", Title: "Register extracted without bindings",
+		Regime: "pre_code", EstTypes: []string{"shop", "commercial"}, Columns: []workforce.Column{{Key: "c01", Label: "(29) (30) (31)", Binding: ""}}})
+	e := newEnvLib(t, lib)
+	c := e.client().mustRegister("blocked@example.com")
+	ds := c.sample()
+	loc := firstLocation(t, c, "Bengaluru HQ office")
+	r := c.do("POST", "/bundles", map[string]any{"dataset_id": ds, "period_from": "2026-09", "period_to": "2026-09", "location_ids": []string{loc}, "act_codes": []string{"se"}})
+	if r.Status != http.StatusAccepted {
+		t.Fatalf("%d %s", r.Status, r.Body)
+	}
+	b := c.waitBundle(r.json(t)["id"].(string))
+	var blocked map[string]any
+	for _, raw := range b["items"].([]any) {
+		if it := raw.(map[string]any); it["format_id"] == "se-karnataka-form-unbound" {
+			blocked = it
+		}
+	}
+	if blocked == nil || blocked["status"] == "done" || !strings.HasPrefix(blocked["blocked"].(string), "blocked — layout has no data bindings") {
+		t.Fatalf("item: %v", blocked)
+	}
+	zr := downloadZip(t, c, "/bundles/"+b["id"].(string)+"/download.zip")
+	readme, index := zipText(t, zr, "README.txt"), zipText(t, zr, "index.csv")
+	if !strings.Contains(readme, "Blocked (not generated") || !strings.Contains(readme, "blocked — layout has no data bindings") {
+		t.Fatalf("README:\n%s", readme)
+	}
+	if !strings.Contains(index, ",blocked,") {
+		t.Fatalf("index.csv:\n%s", index)
+	}
+	for _, f := range zr.File {
+		if strings.Contains(f.Name, "Form V") {
+			t.Fatalf("blocked item in the ZIP: %s", f.Name)
+		}
+	}
+	// A single file of a blocked item says why.
+	n := int(blocked["n"].(float64))
+	if r := c.do("GET", "/bundles/"+b["id"].(string)+"/files/"+itoa(n), nil); r.Status != http.StatusConflict || !strings.Contains(string(r.Body), "no data bindings") {
+		t.Fatalf("blocked file: %d %s", r.Status, r.Body)
+	}
+}
+
+// ---------- reuse by content hash ----------
+
+func TestReuseUnchangedItemsFromPreviousVersion(t *testing.T) {
+	e := newEnv(t)
+	c := e.client().mustRegister("reuse@example.com")
+	ds := c.sample()
+	req := map[string]any{"dataset_id": ds, "period_from": "2026-08", "period_to": "2026-09", "act_codes": []string{"se"}}
+	r := c.do("POST", "/bundles", req)
+	first := c.waitBundle(r.json(t)["id"].(string))
+	rendered := len(e.rend.requests())
+	if rendered == 0 {
+		t.Fatal("nothing rendered")
+	}
+	r = c.do("POST", "/bundles", req)
+	second := c.waitBundle(r.json(t)["id"].(string))
+	if got := len(e.rend.requests()); got != rendered {
+		t.Fatalf("unchanged items were rendered again: %d → %d", rendered, got)
+	}
+	o := second["origin"].(map[string]any)
+	if o["previous_id"] != first["id"] || int(o["reused"].(float64)) != len(second["items"].([]any)) {
+		t.Fatalf("origin: %v", o)
+	}
+	fi, si := first["items"].([]any), second["items"].([]any)
+	for i := range si {
+		a, b := fi[i].(map[string]any), si[i].(map[string]any)
+		if b["reused_from"] != first["id"] || a["pdf_sha256"] != b["pdf_sha256"] || a["input_hash"] != b["input_hash"] || a["missing_count"] != b["missing_count"] {
+			t.Fatalf("item %d: %v vs %v", i, a, b)
+		}
+	}
+	zr := downloadZip(t, c, "/bundles/"+second["id"].(string)+"/download.zip")
+	if !strings.Contains(zipText(t, zr, "README.txt"), "Reused unchanged from the previous version "+first["id"].(string)) {
+		t.Fatal("README does not list reused items")
+	}
+	// Changed data for one location: only that location is rendered again.
+	loc := firstLocation(t, c, "Bengaluru HQ office")
+	dsx, _ := e.srv.repo.Dataset(c.org, ds)
+	for i := range dsx.Months {
+		if dsx.Months[i].LocationID == loc && dsx.Months[i].Period == "2026-09" {
+			dsx.Months[i].DaysWorked = "19"
+			break
+		}
+	}
+	if err := e.srv.repo.PutDataset(dsx); err != nil {
+		t.Fatal(err)
+	}
+	before := len(e.rend.requests())
+	r = c.do("POST", "/bundles", req)
+	third := c.waitBundle(r.json(t)["id"].(string))
+	again := e.rend.requests()[before:]
+	if len(again) == 0 {
+		t.Fatal("changed data was not rendered again")
+	}
+	for _, q := range again {
+		if q.Location.ID != loc || q.Period != "2026-09" {
+			t.Fatalf("rendered again without a change: %s %s", q.Location.Name, q.Period)
+		}
+	}
+	if third["origin"].(map[string]any)["previous_id"] != second["id"] {
+		t.Fatalf("previous: %v", third["origin"])
+	}
+}
+
+// ---------- concurrency ----------
+
+type slowRenderer struct {
+	fakeRenderer
+	inFlight, peak atomic.Int32
+	delay          time.Duration
+}
+
+func (s *slowRenderer) Render(ctx context.Context, r workforce.RenderRequest) (*workforce.RenderResult, error) {
+	n := s.inFlight.Add(1)
+	for {
+		p := s.peak.Load()
+		if n <= p || s.peak.CompareAndSwap(p, n) {
+			break
+		}
+	}
+	time.Sleep(s.delay)
+	s.inFlight.Add(-1)
+	return s.fakeRenderer.Render(ctx, r)
+}
+
+func TestBundleWorkersBounded(t *testing.T) {
+	t.Setenv("RECORDS_BUNDLE_WORKERS", "3")
+	if bundleWorkerCount() != 3 {
+		t.Fatal("RECORDS_BUNDLE_WORKERS ignored")
+	}
+	t.Setenv("RECORDS_BUNDLE_WORKERS", "99")
+	if n := bundleWorkerCount(); n < 2 || n > 4 {
+		t.Fatalf("out-of-range setting must fall back to 2..4: %d", n)
+	}
+	t.Setenv("RECORDS_BUNDLE_WORKERS", "3")
+	rend := &slowRenderer{delay: 40 * time.Millisecond}
+	e := newEnvRend(t, rend)
+	c := e.client().mustRegister("workers@example.com")
+	ds := c.sample()
+	start := time.Now()
+	r := c.do("POST", "/bundles", map[string]any{"dataset_id": ds, "period_from": "2026-01", "period_to": "2026-09", "act_codes": []string{"se"}})
+	if r.Status != http.StatusAccepted {
+		t.Fatalf("%d %s", r.Status, r.Body)
+	}
+	total := int(r.json(t)["total"].(float64))
+	b := c.waitBundle(r.json(t)["id"].(string))
+	took := time.Since(start)
+	if b["status"] != "done" || total < 9 {
+		t.Fatalf("status %v total %d", b["status"], total)
+	}
+	if p := rend.peak.Load(); p != 3 {
+		t.Fatalf("peak concurrent renders %d, want exactly the pool size 3", p)
+	}
+	if serial := time.Duration(total) * rend.delay; took >= serial {
+		t.Fatalf("no speed-up: %v for %d items (serial %v)", took, total, serial)
+	}
+	o := b["origin"].(map[string]any)
+	if o["first_done_at"] == nil {
+		t.Fatal("first_done_at not recorded")
+	}
+	t.Logf("%d items in %v with 3 workers (serial would be %v)", total, took, time.Duration(total)*rend.delay)
+}
+
+// ---------- progress and downloads ----------
+
+func TestProgressLongPollAndDownloads(t *testing.T) {
+	rend := &slowRenderer{delay: 30 * time.Millisecond}
+	e := newEnvRend(t, rend)
+	c := e.client().mustRegister("progress@example.com")
+	ds := c.sample()
+	r := c.do("POST", "/bundles", map[string]any{"dataset_id": ds, "period_from": "2026-09", "period_to": "2026-09"})
+	id := r.json(t)["id"].(string)
+	since, seen := "", 0
+	deadline := time.Now().Add(10 * time.Second)
+	var last map[string]any
+	for time.Now().Before(deadline) {
+		r := c.do("GET", "/bundles/"+id+"/progress?since="+since, nil)
+		if r.Status != http.StatusOK {
+			t.Fatalf("progress: %d %s", r.Status, r.Body)
+		}
+		last = r.json(t)
+		seen++
+		if last["fingerprint"] == since {
+			t.Fatal("long poll returned without a change before the bundle finished")
+		}
+		since = last["fingerprint"].(string)
+		if s := last["status"]; s == "done" || s == "partial" || s == "failed" {
+			break
+		}
+	}
+	if last["status"] != "partial" { // the fake PF format always fails
+		t.Fatalf("final: %v", last["status"])
+	}
+	if seen < 2 {
+		t.Fatalf("progress answered %d time(s)", seen)
+	}
+	// Single file: inline PDF named by the convention.
+	var doneN int
+	var it map[string]any
+	for _, raw := range last["items"].([]any) {
+		if x := raw.(map[string]any); x["status"] == "done" {
+			doneN, it = int(x["n"].(float64)), x
+			break
+		}
+	}
+	f := c.do("GET", "/bundles/"+id+"/files/"+itoa(doneN), nil)
+	if f.Status != http.StatusOK || f.Header.Get("Content-Type") != "application/pdf" || !strings.HasPrefix(f.Header.Get("Content-Disposition"), "inline;") {
+		t.Fatalf("file: %d %v", f.Status, f.Header)
+	}
+	base := it["pdf_path"].(string)[strings.LastIndex(it["pdf_path"].(string), "/")+1:]
+	if !strings.Contains(f.Header.Get("Content-Disposition"), strings.ReplaceAll(base, " ", "%20")) {
+		t.Fatalf("file name %q not in %q", base, f.Header.Get("Content-Disposition"))
+	}
+	if parts := strings.Split(it["pdf_path"].(string), "/"); len(parts) != 4 || parts[1] != strings.ToUpper(it["act_code"].(string)) || parts[2] != it["period"] {
+		t.Fatalf("path convention <Location>/<Act>/<Period>/<Form> - <Title>.pdf: %v", it["pdf_path"])
+	}
+	x := c.do("GET", "/bundles/"+id+"/files/"+itoa(doneN)+"?type=xlsx&disposition=attachment", nil)
+	if x.Status != http.StatusOK || !strings.HasPrefix(x.Header.Get("Content-Disposition"), "attachment;") {
+		t.Fatalf("xlsx: %d %v", x.Status, x.Header)
+	}
+	if b := c.do("GET", "/bundles/"+id+"/files/"+itoa(doneN)+"?type=exe", nil); b.Status != http.StatusBadRequest {
+		t.Fatalf("bad type: %d", b.Status)
+	}
+	// Per-location ZIP: only that location's files, with its own index and README.
+	loc := it["location_id"].(string)
+	zr := downloadZip(t, c, "/bundles/"+id+"/locations/"+loc+"/download.zip")
+	for _, f := range zr.File {
+		if f.Name != "index.csv" && f.Name != "README.txt" && !strings.HasPrefix(f.Name, it["location_name"].(string)+"/") {
+			t.Fatalf("other location's file in the location ZIP: %s", f.Name)
+		}
+	}
+	if !strings.Contains(zipText(t, zr, "README.txt"), it["location_name"].(string)) {
+		t.Fatal("README does not name the location")
+	}
+	if r := c.do("GET", "/bundles/"+id+"/locations/loc_nope/download.zip", nil); r.Status != http.StatusNotFound {
+		t.Fatalf("unknown location: %d", r.Status)
+	}
+	// Another org sees none of it.
+	o := e.client().mustRegister("progress-other@example.com")
+	for _, p := range []string{"/progress", "/files/1", "/locations/" + loc + "/download.zip"} {
+		if r := o.do("GET", "/bundles/"+id+p, nil); r.Status != http.StatusNotFound {
+			t.Fatalf("other org %s: %d", p, r.Status)
+		}
+	}
+}
+
+// ---------- helpers ----------
+
+
+
+// newEnvLib serves a given fake library with the fake renderer.
+func newEnvLib(t *testing.T, lib fakeLib) *testEnv {
+	t.Helper()
+	dir := t.TempDir()
+	clock := &testClock{t: time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC)}
+	rend := &fakeRenderer{}
+	srv, err := NewServer(Config{DataDir: dir, Clock: clock.Now, TestModePayments: true}, lib, rend, fakeCompliance{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	mux.Handle("/api/v2/", srv.Handler())
+	hs := httptest.NewServer(mux)
+	e := &testEnv{t: t, srv: srv, http: hs, rend: rend, clock: clock, dir: dir}
+	t.Cleanup(func() { hs.Close(); srv.Close() })
+	return e
+}
+
+func firstLocation(t *testing.T, c *client, name string) string {
+	t.Helper()
+	r := c.do("GET", "/locations", nil)
+	var body struct {
+		Locations []workforce.Location `json:"locations"`
+	}
+	if err := json.Unmarshal(r.Body, &body); err != nil {
+		t.Fatal(err)
+	}
+	for _, l := range body.Locations {
+		if l.Name == name {
+			return l.ID
+		}
+	}
+	t.Fatalf("no location %s", name)
+	return ""
+}
+
+func downloadZip(t *testing.T, c *client, path string) *zip.Reader {
+	t.Helper()
+	r := c.do("GET", path, nil)
+	if r.Status != http.StatusOK {
+		t.Fatalf("%s: %d %s", path, r.Status, r.Body)
+	}
+	zr, err := zip.NewReader(bytes.NewReader(r.Body), int64(len(r.Body)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return zr
+}
+
+func zipText(t *testing.T, zr *zip.Reader, name string) string {
+	t.Helper()
+	for _, f := range zr.File {
+		if f.Name == name {
+			rc, err := f.Open()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer rc.Close()
+			var buf bytes.Buffer
+			_, _ = buf.ReadFrom(rc)
+			return buf.String()
+		}
+	}
+	t.Fatalf("%s not in the ZIP", name)
+	return ""
+}

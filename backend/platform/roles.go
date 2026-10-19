@@ -331,14 +331,14 @@ func init() {
 
 // phase 2: compliance alerts and reminders (workstream N) — calendar,
 // reminder settings, outbox and the manual run (alerts*.go). Every tenant
-// role reads the calendar and sets its own channel preferences;
+// role reads the calendar and sets its own channel preferences and feed
 // administrators configure the rules, read the outbox and run reminders.
 func init() {
 	for id, d := range roleTable {
 		if contains(d.OrgKinds, "platform") || strings.HasPrefix(id, "karma_") || !contains(d.Caps, "workspace.read") {
 			continue
 		}
-		add := []string{"alerts.read"}
+		add := []string{"alerts.read", "alerts.subscribe"} // subscribe: the member's own channel preferences and calendar feed
 		if d.Admin {
 			add = append(add, "alerts.configure", "alerts.outbox", "alerts.run")
 		}

@@ -28,14 +28,14 @@ func (s *Server) registerAlertRoutes() {
 	rt.addCap("GET", "/alerts/settings", "alerts.read", s.handleAlertsGetSettings)
 	rt.addCap("PUT", "/alerts/settings", "alerts.configure", s.handleAlertsPutSettings)
 	rt.addCap("GET", "/alerts/preferences", "alerts.read", s.handleAlertsGetPrefs)
-	rt.addCap("PUT", "/alerts/preferences", "alerts.read", s.handleAlertsPutPrefs)
+	rt.addCap("PUT", "/alerts/preferences", "alerts.subscribe", s.handleAlertsPutPrefs)
 	rt.addCap("GET", "/alerts/reminders", "alerts.read", s.handleAlertsMine)
 	rt.addCap("GET", "/alerts/outbox", "alerts.outbox", s.handleAlertsOutbox)
 	rt.addCap("GET", "/alerts/runs", "alerts.outbox", s.handleAlertsRuns)
 	rt.addCap("POST", "/reminders/run", "alerts.run", s.handleRemindersRun)
 	rt.addCap("GET", "/alerts/feed", "alerts.read", s.handleAlertsFeedStatus)
-	rt.addCap("POST", "/alerts/feed", "alerts.read", s.handleAlertsFeedCreate)
-	rt.addCap("DELETE", "/alerts/feed", "alerts.read", s.handleAlertsFeedRevoke)
+	rt.addCap("POST", "/alerts/feed", "alerts.subscribe", s.handleAlertsFeedCreate)
+	rt.addCap("DELETE", "/alerts/feed", "alerts.subscribe", s.handleAlertsFeedRevoke)
 	rt.addCap("GET", "/alerts/penalties", "workspace.read", s.handlePenalties)
 	// The feed is read by calendar applications that cannot sign in; the
 	// revocable token in the URL is the credential (only its hash is kept).

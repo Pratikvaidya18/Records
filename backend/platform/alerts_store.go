@@ -48,14 +48,14 @@ type ReminderSettings struct {
 
 // ReminderPrefs is one user's channel opt-in.
 type ReminderPrefs struct {
-	OrgID      string          `json:"org_id"`
-	UserID     string          `json:"user_id"`
-	Email      bool            `json:"email"`
-	WhatsApp   bool            `json:"whatsapp"`
-	Phone      string          `json:"phone,omitempty"` // E.164; shown masked
-	Language   string          `json:"language"`        // en | hi
-	OptOut     map[string]bool `json:"opt_out"`         // reminder kinds the user turned off
-	UpdatedAt  time.Time       `json:"updated_at"`
+	OrgID     string          `json:"org_id"`
+	UserID    string          `json:"user_id"`
+	Email     bool            `json:"email"`
+	WhatsApp  bool            `json:"whatsapp"`
+	Phone     string          `json:"phone,omitempty"` // E.164; shown masked
+	Language  string          `json:"language"`        // en | hi
+	OptOut    map[string]bool `json:"opt_out"`         // reminder kinds the user turned off
+	UpdatedAt time.Time       `json:"updated_at"`
 }
 
 // SentReminder is the idempotency record: one per item, recipient, stage,

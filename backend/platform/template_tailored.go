@@ -774,8 +774,9 @@ func (req *tplRequirements) tplBuildSheets() {
 		counts["sheets"]++
 		for _, c := range cols {
 			counts["columns"]++
-			if c.Key {
-				counts["key"]++
+			if c.Key && c.Class == "required" {
+				counts["key"]++ // row keys are counted apart from the required facts
+				continue
 			}
 			counts[c.Class]++
 		}
@@ -862,8 +863,9 @@ func tplWorkbook(req *tplRequirements) ([]byte, error) {
 	}
 	readme := [][]string{
 		{"Records input template, tailored to your scope"},
-		{fmt.Sprintf("Scope: %d location(s), %s to %s, %s checks. You need to fill %d columns for %d registers and returns.",
-			len(req.locs), req.Scope.PeriodFrom, req.Scope.PeriodTo, req.Tier, req.Counts["columns"], len(req.Forms))},
+		{fmt.Sprintf("Scope: %d location(s), %s to %s, %s checks. You need to fill %d columns for %d registers and returns; %d more only when they apply; %d optional (checks only).",
+			len(req.locs), req.Scope.PeriodFrom, req.Scope.PeriodTo, req.Tier, req.Counts["key"]+req.Counts["required"], len(req.Forms),
+			req.Counts["conditional"], req.Counts["optional"])},
 		{"Row 1 holds the column names: do not rename them. Row 2 of each data sheet is an EXAMPLE row: overwrite or delete it. Locations is pre-filled with your locations."},
 		{"Columns are ordered: row keys first, then required, then conditional (fill only when it applies), then optional (used only by checks)."},
 		{"Sheets marked 'fill only if this happened' can be left empty or deleted when nothing happened in the period."},
@@ -972,12 +974,12 @@ type tplGap struct {
 }
 
 type tplCheckResult struct {
-	DatasetID string    `json:"dataset_id"`
-	Forms     []tplForm `json:"forms"`
-	Ready     []string  `json:"ready"`
-	NotReady  []string  `json:"not_ready"`
-	Gaps      []tplGap  `json:"gaps"`
-	Counts    map[string]int
+	DatasetID string         `json:"dataset_id"`
+	Forms     []tplForm      `json:"forms"`
+	Ready     []string       `json:"ready"`
+	NotReady  []string       `json:"not_ready"`
+	Gaps      []tplGap       `json:"gaps"`
+	Counts    map[string]int `json:"counts"`
 }
 
 // tplCheck reports, per applicable output, the required columns that are

@@ -52,6 +52,11 @@ type Location struct {
 	// whether the central or the state rules and formats of CLRA, BOCW and
 	// ISMW apply to the location (compliance/resolve_scope.go).
 	AppropriateGovernment string `json:"appropriate_government,omitempty"`
+	// AGByAct, when set, decides the appropriate government per Act code
+	// ("central" | "state") and replaces the single AppropriateGovernment
+	// switch in Resolve. It is computed by the layered applicability model
+	// (compliance/layered.go) for one request and never stored.
+	AGByAct map[string]string `json:"-"`
 }
 
 // ---------- canonical workforce facts ----------

@@ -46,27 +46,13 @@ func (e *Engine) restructureLine(p *prepared) (workforce.RestructureLine, restru
 	c.core, c.other, c.excl = zero(), zero(), zero()
 	for _, k := range sortedRatKeys(p.earn) {
 		v := p.earn[k]
-		if d, ok := e.cls[k]; ok && k != "basic" && k != "da" {
-			// The organisation's recorded decision replaces the default.
-			switch d.Class {
-			case ClassWages:
-				c.other = add(c.other, v)
-			case ClassExcluded:
-				if proviso50[d.Clause] {
-					c.excl = add(c.excl, v)
-				} // (j), (k): excluded and outside the 50% proviso
-			}
-			// ClassNotWages: not remuneration; left out of the test.
-			continue
-		}
-		switch {
-		case k == "basic" || k == "da":
+		switch t, _, _ := e.s2yTreatment(k); t {
+		case S2YCore:
 			c.core = add(c.core, v)
-		case excludedKeys[k] != "":
-			c.excl = add(c.excl, v)
-		case outsideMonth[k]:
-		default:
+		case S2YWages:
 			c.other = add(c.other, v)
+		case S2YExcluded:
+			c.excl = add(c.excl, v)
 		}
 	}
 	c.total = add(add(c.core, c.other), c.excl)

@@ -68,8 +68,9 @@ func TestEveryRouteDeclaresCapability(t *testing.T) {
 			t.Errorf("%s %s: capability %q missing or unknown", rt.method, path, rt.cap)
 		}
 		// Applicability is a computation without storage (documented); the
-		// MySpace transcript is the caller's own history, not org data.
-		if isMutating(rt.method) && read[rt.cap] && path != "/applicability" && !strings.HasPrefix(path, "/myspace/") {
+		// MySpace transcript is the caller's own history, not org data. The
+		// tailored-template POSTs carry a scope body and store nothing.
+		if isMutating(rt.method) && read[rt.cap] && path != "/applicability" && !strings.HasPrefix(path, "/myspace/") && !strings.HasPrefix(path, "/templates/") {
 			t.Errorf("%s %s mutates but needs only read capability %q", rt.method, path, rt.cap)
 		}
 	}
