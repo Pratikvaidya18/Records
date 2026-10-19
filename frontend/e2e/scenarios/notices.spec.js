@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Scenarios SC-130..SC-139: notice data, notices packs for Maharashtra and
 // Karnataka, language selection, the free (never charged) download and the
 // fallback when no PDF engine is configured.
