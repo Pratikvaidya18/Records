@@ -75,10 +75,10 @@ var govWorkflowToggles = map[string]string{
 	"require_approval_before_download": "Bundles and return files can be downloaded only after an independent reviewer approved that exact version (read by the run and approval screens).",
 }
 
-const maxLabelLen = 60
+const govMaxLabelLen = 60
 
 // configIssues validates labels and toggles against the schema.
-func configIssues(labels map[string]string, workflow map[string]bool) []govIssue {
+func govConfigIssues(labels map[string]string, workflow map[string]bool) []govIssue {
 	out := []govIssue{}
 	ids := make([]string, 0, len(labels))
 	for id := range labels {
@@ -91,38 +91,38 @@ func configIssues(labels map[string]string, workflow map[string]bool) []govIssue
 		f := "labels." + id
 		switch {
 		case !ok:
-			out = append(out, issue("error", "unknown_screen", f, fmt.Sprintf("%s is not a screen id in MENU_CONFIG. Ids and routes cannot be edited.", truncate(id, 20))))
+			out = append(out, govNewIssue("error", "unknown_screen", f, fmt.Sprintf("%s is not a screen id in MENU_CONFIG. Ids and routes cannot be edited.", truncate(id, 20))))
 			continue
 		case strings.TrimSpace(label) == "":
-			out = append(out, issue("error", "empty_label", f, fmt.Sprintf("%s: a label cannot be empty (hiding a screen is not a label change).", id)))
+			out = append(out, govNewIssue("error", "empty_label", f, fmt.Sprintf("%s: a label cannot be empty (hiding a screen is not a label change).", id)))
 			continue
-		case utf8.RuneCountInString(label) > maxLabelLen:
-			out = append(out, issue("error", "too_long", f, fmt.Sprintf("%s: labels are at most %d characters.", id, maxLabelLen)))
+		case utf8.RuneCountInString(label) > govMaxLabelLen:
+			out = append(out, govNewIssue("error", "too_long", f, fmt.Sprintf("%s: labels are at most %d characters.", id, govMaxLabelLen)))
 		case strings.ContainsAny(label, "<>{}`\\"):
-			out = append(out, issue("error", "unsafe_text", f, fmt.Sprintf("%s: labels are plain text (no < > { } ` or \\).", id)))
+			out = append(out, govNewIssue("error", "unsafe_text", f, fmt.Sprintf("%s: labels are plain text (no < > { } ` or \\).", id)))
 		}
-		if why := unsafeText(label); why != "" {
-			out = append(out, issue("error", "unsafe_text", f, fmt.Sprintf("%s: the label %s.", id, why)))
+		if why := govUnsafeText(label); why != "" {
+			out = append(out, govNewIssue("error", "unsafe_text", f, fmt.Sprintf("%s: the label %s.", id, why)))
 		}
 		if strings.Contains(strings.ToLower(title), "mandatory") && !strings.Contains(strings.ToLower(label), "mandatory") {
-			out = append(out, issue("error", "legal_meaning", f, fmt.Sprintf("%s: %q describes mandatory checks; the new label must still say they are mandatory.", id, title)))
+			out = append(out, govNewIssue("error", "legal_meaning", f, fmt.Sprintf("%s: %q describes mandatory checks; the new label must still say they are mandatory.", id, title)))
 		}
 	}
 	for k := range workflow {
 		if _, ok := govWorkflowToggles[k]; !ok {
-			out = append(out, issue("error", "unknown_toggle", "workflow."+k, fmt.Sprintf("%s is not a workflow toggle this build supports.", truncate(k, 40))))
+			out = append(out, govNewIssue("error", "unknown_toggle", "workflow."+k, fmt.Sprintf("%s is not a workflow toggle this build supports.", truncate(k, 40))))
 		}
 	}
 	return out
 }
 
-func configView(c GovConfig) map[string]any {
+func govConfigView(c GovConfig) map[string]any {
 	return map[string]any{"id": c.ID, "labels": c.Labels, "workflow": c.Workflow, "note": c.Note, "status": c.Status, "hash": c.Hash, "version": c.Version,
 		"release_id": c.ReleaseID, "created_by_name": c.CreatedName, "created_at": c.CreatedAt, "updated_at": c.UpdatedAt, "published_at": c.PublishedAt,
-		"issues": configIssues(c.Labels, c.Workflow)}
+		"issues": govConfigIssues(c.Labels, c.Workflow)}
 }
 
-func (s *Server) handleConfigLabels(w http.ResponseWriter, r *http.Request, _ params, _ *authCtx) *apiError {
+func (s *Server) handleGovConfigLabels(w http.ResponseWriter, r *http.Request, _ params, _ *authCtx) *apiError {
 	s.gov.mu.RLock()
 	labels, workflow, id := s.gov.labels, s.gov.workflow, s.gov.config
 	s.gov.mu.RUnlock()
@@ -136,7 +136,7 @@ func (s *Server) handleConfigLabels(w http.ResponseWriter, r *http.Request, _ pa
 	return nil
 }
 
-func (s *Server) handleGetConfig(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+func (s *Server) handleGovGetConfig(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	if e := govGuard(a); e != nil {
 		return e
 	}
@@ -147,12 +147,12 @@ func (s *Server) handleGetConfig(w http.ResponseWriter, r *http.Request, _ param
 		for _, c := range g.Configs {
 			all = append(all, c)
 		}
-		active, has = activeConfig(g)
+		active, has = govActiveConfig(g)
 	})
 	sort.Slice(all, func(i, j int) bool { return all[i].CreatedAt.After(all[j].CreatedAt) })
 	items := []map[string]any{}
 	for _, c := range all {
-		items = append(items, configView(c))
+		items = append(items, govConfigView(c))
 	}
 	screens := []map[string]string{}
 	for id, t := range govScreens {
@@ -165,19 +165,19 @@ func (s *Server) handleGetConfig(w http.ResponseWriter, r *http.Request, _ param
 	}
 	var act any
 	if has {
-		act = configView(active)
+		act = govConfigView(active)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"active": act, "items": items, "schema": map[string]any{"screens": screens, "toggles": toggles, "max_label_length": maxLabelLen}})
+	writeJSON(w, http.StatusOK, map[string]any{"active": act, "items": items, "schema": map[string]any{"screens": screens, "toggles": toggles, "max_label_length": govMaxLabelLen}})
 	return nil
 }
 
-type configReq struct {
+type govConfigReq struct {
 	Labels   map[string]string `json:"labels"`
 	Workflow map[string]bool   `json:"workflow"`
 	Note     string            `json:"note"`
 }
 
-func cleanConfig(req *configReq) {
+func govCleanConfig(req *govConfigReq) {
 	if req.Labels == nil {
 		req.Labels = map[string]string{}
 	}
@@ -189,7 +189,7 @@ func cleanConfig(req *configReq) {
 	}
 }
 
-func configRejected(issues []govIssue) *apiError {
+func govConfigRejected(issues []govIssue) *apiError {
 	for _, i := range issues {
 		if i.Level == "error" {
 			return &apiError{Status: http.StatusUnprocessableEntity, Code: i.Code, Msg: i.Message, Extra: map[string]any{"issues": issues, "field": i.Field}}
@@ -198,39 +198,39 @@ func configRejected(issues []govIssue) *apiError {
 	return nil
 }
 
-func (s *Server) handleCreateConfig(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+func (s *Server) handleGovCreateConfig(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	if e := govGuard(a); e != nil {
 		return e
 	}
-	var req configReq
+	var req govConfigReq
 	if e := decodeJSON(r, &req); e != nil {
 		return e
 	}
-	cleanConfig(&req)
-	if e := configRejected(configIssues(req.Labels, req.Workflow)); e != nil {
+	govCleanConfig(&req)
+	if e := govConfigRejected(govConfigIssues(req.Labels, req.Workflow)); e != nil {
 		return e
 	}
 	now := s.now()
 	c := GovConfig{ID: newID("cfg_"), Labels: req.Labels, Workflow: req.Workflow, Note: truncate(strings.TrimSpace(req.Note), 500), Status: "draft",
-		CreatedBy: a.User.ID, CreatedName: actorName(a), CreatedAt: now, UpdatedAt: now}
-	c.Hash = hashJSON([]any{c.Labels, c.Workflow})
+		CreatedBy: a.User.ID, CreatedName: govActorName(a), CreatedAt: now, UpdatedAt: now}
+	c.Hash = govHashJSON([]any{c.Labels, c.Workflow})
 	if err := s.repo.GovMutate(func(g *govState) error { g.Configs[c.ID] = c; return nil }); err != nil {
 		return repoErr(err)
 	}
-	writeJSON(w, http.StatusCreated, configView(c))
+	writeJSON(w, http.StatusCreated, govConfigView(c))
 	return nil
 }
 
-func (s *Server) handleUpdateConfig(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+func (s *Server) handleGovUpdateConfig(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
 	if e := govGuard(a); e != nil {
 		return e
 	}
-	var req configReq
+	var req govConfigReq
 	if e := decodeJSON(r, &req); e != nil {
 		return e
 	}
-	cleanConfig(&req)
-	if e := configRejected(configIssues(req.Labels, req.Workflow)); e != nil {
+	govCleanConfig(&req)
+	if e := govConfigRejected(govConfigIssues(req.Labels, req.Workflow)); e != nil {
 		return e
 	}
 	var out GovConfig
@@ -240,12 +240,12 @@ func (s *Server) handleUpdateConfig(w http.ResponseWriter, r *http.Request, p pa
 		if !ok {
 			return ErrNotFound
 		}
-		if c.Status != "draft" || inOpenRelease(g, "config", c.ID) {
+		if c.Status != "draft" || govInOpenRelease(g, "config", c.ID) {
 			conflict = errf(http.StatusConflict, "not_draft", "only a draft that is not awaiting review can be changed")
 			return ErrConflict
 		}
 		c.Labels, c.Workflow, c.Note, c.UpdatedAt = req.Labels, req.Workflow, truncate(strings.TrimSpace(req.Note), 500), s.now()
-		c.Hash = hashJSON([]any{c.Labels, c.Workflow})
+		c.Hash = govHashJSON([]any{c.Labels, c.Workflow})
 		g.Configs[c.ID] = c
 		out = c
 		return nil
@@ -256,11 +256,11 @@ func (s *Server) handleUpdateConfig(w http.ResponseWriter, r *http.Request, p pa
 	if err != nil {
 		return repoErr(err)
 	}
-	writeJSON(w, http.StatusOK, configView(out))
+	writeJSON(w, http.StatusOK, govConfigView(out))
 	return nil
 }
 
-func (s *Server) handleDeleteConfig(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+func (s *Server) handleGovDeleteConfig(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
 	if e := govGuard(a); e != nil {
 		return e
 	}
@@ -270,7 +270,7 @@ func (s *Server) handleDeleteConfig(w http.ResponseWriter, r *http.Request, p pa
 		if !ok {
 			return ErrNotFound
 		}
-		if c.Status != "draft" || inOpenRelease(g, "config", c.ID) {
+		if c.Status != "draft" || govInOpenRelease(g, "config", c.ID) {
 			conflict = errf(http.StatusConflict, "not_draft", "only a draft that is not awaiting review can be discarded")
 			return ErrConflict
 		}

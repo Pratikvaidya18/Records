@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"interim-registers/compliance"
+	"interim-registers/rrlib"
 	"interim-registers/statutory"
 	"interim-registers/workforce"
 )
@@ -21,27 +22,27 @@ import (
 
 // LayoutTest is one stored test case: a synthetic dataset slice and the
 // exact cell values the register must print for it.
-type LayoutTest struct {
-	ID         string            `json:"id"`
-	Name       string            `json:"name"`
-	Kind       string            `json:"kind"`    // positive | negative | boundary
-	Dataset    string            `json:"dataset"` // demo | demo_one | empty
-	Location   string            `json:"location"`
-	Period     string            `json:"period"`
-	ExpectRows *int              `json:"expect_rows,omitempty"`
-	Expect     []LayoutTestValue `json:"expect"`
+type GovLayoutTest struct {
+	ID         string               `json:"id"`
+	Name       string               `json:"name"`
+	Kind       string               `json:"kind"`    // positive | negative | boundary
+	Dataset    string               `json:"dataset"` // demo | demo_one | empty
+	Location   string               `json:"location"`
+	Period     string               `json:"period"`
+	ExpectRows *int                 `json:"expect_rows,omitempty"`
+	Expect     []GovLayoutTestValue `json:"expect"`
 }
 
 // LayoutTestValue is one expected cell: row (1-based) and column key. An
 // empty Value expects a blank cell (a missing fact or a blank by design).
-type LayoutTestValue struct {
+type GovLayoutTestValue struct {
 	Row    int    `json:"row"`
 	Column string `json:"column"`
 	Value  string `json:"value"`
 }
 
 // LayoutPage is the builder's page setup.
-type LayoutPage struct {
+type GovLayoutPage struct {
 	Size          string  `json:"size"`        // auto | A4 | A3
 	Orientation   string  `json:"orientation"` // portrait | landscape
 	RepeatHeaders bool    `json:"repeat_headers"`
@@ -52,7 +53,7 @@ type LayoutPage struct {
 	WatermarkZone string  `json:"watermark_zone"` // centre | footer
 }
 
-func (p LayoutPage) setup() statutory.PageSetup {
+func (p GovLayoutPage) setup() statutory.PageSetup {
 	size := p.Size
 	if size == "auto" {
 		size = ""
@@ -63,28 +64,28 @@ func (p LayoutPage) setup() statutory.PageSetup {
 
 // LayoutDraft is the editable content of a layout. Entry carries the scope,
 // headings, header block, columns and bindings in the catalogue's own shape.
-type LayoutDraft struct {
+type GovLayoutDraft struct {
 	DocType       string                `json:"doc_type"` // statutory | client | hybrid
 	Entry         workforce.FormatEntry `json:"entry"`
 	LocalLanguage string                `json:"local_language"`         // "" or a language code (kn, hi, ta, mr…)
 	LocalLabels   map[string]string     `json:"local_labels,omitempty"` // column key → second-language heading
-	Page          LayoutPage            `json:"page"`
-	Tests         []LayoutTest          `json:"tests"`
+	Page          GovLayoutPage         `json:"page"`
+	Tests         []GovLayoutTest       `json:"tests"`
 	Notes         string                `json:"notes,omitempty"`
 }
 
 // LayoutRevision is one saved state of a draft (autosave history).
-type LayoutRevision struct {
-	Revision  int         `json:"revision"`
-	Hash      string      `json:"hash"`
-	SavedAt   time.Time   `json:"saved_at"`
-	SavedBy   string      `json:"saved_by"`
-	SavedName string      `json:"saved_by_name"`
-	Note      string      `json:"note,omitempty"`
-	Draft     LayoutDraft `json:"draft"`
+type GovLayoutRevision struct {
+	Revision  int            `json:"revision"`
+	Hash      string         `json:"hash"`
+	SavedAt   time.Time      `json:"saved_at"`
+	SavedBy   string         `json:"saved_by"`
+	SavedName string         `json:"saved_by_name"`
+	Note      string         `json:"note,omitempty"`
+	Draft     GovLayoutDraft `json:"draft"`
 }
 
-type LayoutOrigin struct {
+type GovLayoutOrigin struct {
 	Kind       string `json:"kind"` // blank | copy | import
 	FormatID   string `json:"format_id,omitempty"`
 	FileName   string `json:"file_name,omitempty"`
@@ -98,12 +99,12 @@ type GovLayout struct {
 	Scope         string                 `json:"scope"` // global | org
 	TargetOrgID   string                 `json:"target_org_id,omitempty"`
 	TargetOrgName string                 `json:"target_org_name,omitempty"`
-	Origin        LayoutOrigin           `json:"origin"`
+	Origin        GovLayoutOrigin        `json:"origin"`
 	Base          *workforce.FormatEntry `json:"base,omitempty"` // copied format as it was (legal-heading diff)
-	Draft         LayoutDraft            `json:"draft"`
+	Draft         GovLayoutDraft         `json:"draft"`
 	Revision      int                    `json:"revision"`
 	Hash          string                 `json:"hash"`
-	History       []LayoutRevision       `json:"history"`
+	History       []GovLayoutRevision    `json:"history"`
 	Status        string                 `json:"status"` // draft | archived
 	CreatedBy     string                 `json:"created_by"`
 	CreatedName   string                 `json:"created_by_name"`
@@ -149,7 +150,7 @@ type GovConfig struct {
 
 // ---------- releases (GOV04) ----------
 
-type ReleaseItem struct {
+type GovReleaseItem struct {
 	Kind     string `json:"kind"` // layout | rule | config
 	ID       string `json:"id"`
 	Revision int    `json:"revision,omitempty"`
@@ -161,9 +162,10 @@ type ReleaseItem struct {
 	Layout *GovLayout `json:"layout,omitempty"`
 	Rule   *GovRule   `json:"rule,omitempty"`
 	Config *GovConfig `json:"config,omitempty"`
+	Change *GovChange `json:"change,omitempty"`
 }
 
-type ReleaseEvent struct {
+type GovReleaseEvent struct {
 	At     time.Time `json:"at"`
 	By     string    `json:"by"`
 	ByName string    `json:"by_name"`
@@ -172,27 +174,27 @@ type ReleaseEvent struct {
 }
 
 type GovRelease struct {
-	ID            string         `json:"id"`
-	Title         string         `json:"title"`
-	Note          string         `json:"note,omitempty"`
-	Items         []ReleaseItem  `json:"items"`
-	ContentHash   string         `json:"content_hash"`
-	Status        string         `json:"status"` // draft | in_review | changes_requested | rejected | approved | published | rolled_back
-	MakerID       string         `json:"maker_id"`
-	MakerName     string         `json:"maker_name"`
-	CheckerID     string         `json:"checker_id,omitempty"`
-	CheckerName   string         `json:"checker_name,omitempty"`
-	PublisherID   string         `json:"publisher_id,omitempty"`
-	PublisherName string         `json:"publisher_name,omitempty"`
-	EvidenceID    string         `json:"evidence_id,omitempty"`
-	Publications  []string       `json:"publications,omitempty"`
-	History       []ReleaseEvent `json:"history"`
-	CreatedAt     time.Time      `json:"created_at"`
-	UpdatedAt     time.Time      `json:"updated_at"`
+	ID            string            `json:"id"`
+	Title         string            `json:"title"`
+	Note          string            `json:"note,omitempty"`
+	Items         []GovReleaseItem  `json:"items"`
+	ContentHash   string            `json:"content_hash"`
+	Status        string            `json:"status"` // draft | in_review | changes_requested | rejected | approved | published | rolled_back
+	MakerID       string            `json:"maker_id"`
+	MakerName     string            `json:"maker_name"`
+	CheckerID     string            `json:"checker_id,omitempty"`
+	CheckerName   string            `json:"checker_name,omitempty"`
+	PublisherID   string            `json:"publisher_id,omitempty"`
+	PublisherName string            `json:"publisher_name,omitempty"`
+	EvidenceID    string            `json:"evidence_id,omitempty"`
+	Publications  []string          `json:"publications,omitempty"`
+	History       []GovReleaseEvent `json:"history"`
+	CreatedAt     time.Time         `json:"created_at"`
+	UpdatedAt     time.Time         `json:"updated_at"`
 }
 
 // LibraryPublication is one published version of a builder format.
-type LibraryPublication struct {
+type GovLibraryPublication struct {
 	ID          string                `json:"id"`
 	FormatID    string                `json:"format_id"`
 	Version     int                   `json:"version"`
@@ -203,7 +205,7 @@ type LibraryPublication struct {
 	Scope       string                `json:"scope"`
 	TargetOrgID string                `json:"target_org_id,omitempty"`
 	Entry       workforce.FormatEntry `json:"entry"`
-	Page        LayoutPage            `json:"page"`
+	Page        GovLayoutPage         `json:"page"`
 	Status      string                `json:"status"` // active | superseded | rolled_back
 	PublishedAt time.Time             `json:"published_at"`
 	PublishedBy string                `json:"published_by"`
@@ -211,32 +213,37 @@ type LibraryPublication struct {
 
 // ---------- sandbox evidence (GOV03) ----------
 
-type SandboxRun struct {
-	ID          string            `json:"id"`
-	ReleaseID   string            `json:"release_id,omitempty"`
-	Items       []ReleaseItem     `json:"items"` // kind, id, revision, hash only
-	ContentHash string            `json:"content_hash"`
-	Datasets    map[string]string `json:"dataset_hashes"`
-	Status      string            `json:"status"` // passed | failed | error
-	Summary     string            `json:"summary"`
-	Layouts     []sandboxLayout   `json:"layouts"`
-	Rules       *sandboxRules     `json:"rules,omitempty"`
-	Configs     []sandboxConfig   `json:"configs,omitempty"`
-	ResultHash  string            `json:"result_hash"`
-	RanBy       string            `json:"ran_by"`
-	RanByName   string            `json:"ran_by_name"`
-	RanAt       time.Time         `json:"ran_at"`
+type GovSandboxRun struct {
+	ID          string             `json:"id"`
+	ReleaseID   string             `json:"release_id,omitempty"`
+	Items       []GovReleaseItem   `json:"items"` // kind, id, revision, hash only
+	ContentHash string             `json:"content_hash"`
+	Datasets    map[string]string  `json:"dataset_hashes"`
+	Status      string             `json:"status"` // passed | failed | error
+	Summary     string             `json:"summary"`
+	Layouts     []govSandboxLayout `json:"layouts"`
+	Rules       *govSandboxRules   `json:"rules,omitempty"`
+	Configs     []govSandboxConfig `json:"configs,omitempty"`
+	Library     *govSandboxLibrary `json:"library,omitempty"`
+	ResultHash  string             `json:"result_hash"`
+	RanBy       string             `json:"ran_by"`
+	RanByName   string             `json:"ran_by_name"`
+	RanAt       time.Time          `json:"ran_at"`
 }
 
 // ---------- state ----------
 
 type govState struct {
-	Layouts      map[string]GovLayout  `json:"layouts"`
-	Rules        map[string]GovRule    `json:"rules"`
-	Configs      map[string]GovConfig  `json:"configs"`
-	Releases     map[string]GovRelease `json:"releases"`
-	Runs         map[string]SandboxRun `json:"runs"`
-	Publications []LibraryPublication  `json:"publications"`
+	Layouts      map[string]GovLayout     `json:"layouts"`
+	Rules        map[string]GovRule       `json:"rules"`
+	Configs      map[string]GovConfig     `json:"configs"`
+	Releases     map[string]GovRelease    `json:"releases"`
+	Runs         map[string]GovSandboxRun `json:"runs"`
+	Publications []GovLibraryPublication  `json:"publications"`
+	// Owner sitemap ADM-LIB/VAR/SCOPE/TPL (gov_rr.go)
+	Changes      map[string]GovChange      `json:"changes"`
+	Assets       map[string]rrlib.Asset    `json:"assets"`
+	OrgTemplates map[string]GovOrgTemplate `json:"org_templates"` // key org_id|register_key
 }
 
 func (g *govState) init() {
@@ -253,7 +260,16 @@ func (g *govState) init() {
 		g.Releases = map[string]GovRelease{}
 	}
 	if g.Runs == nil {
-		g.Runs = map[string]SandboxRun{}
+		g.Runs = map[string]GovSandboxRun{}
+	}
+	if g.Changes == nil {
+		g.Changes = map[string]GovChange{}
+	}
+	if g.Assets == nil {
+		g.Assets = map[string]rrlib.Asset{}
+	}
+	if g.OrgTemplates == nil {
+		g.OrgTemplates = map[string]GovOrgTemplate{}
 	}
 }
 
@@ -305,4 +321,38 @@ func (f *FileStore) GovOrgs() ([]workforce.Org, error) {
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out, nil
+}
+
+// ---------- obligation library changes (owner sitemap, gov_rr.go) ----------
+
+// GovChange is one draft change to the obligation library: an obligation
+// edit or retirement, a template assignment, a variant, a scope rule, a
+// matching configuration or a template retirement. Payload is validated per
+// kind; it is published through a release like any other item.
+type GovChange struct {
+	ID          string          `json:"id"`
+	Kind        string          `json:"kind"`
+	Target      string          `json:"target"` // register key, format id or rule id
+	Payload     json.RawMessage `json:"payload"`
+	Note        string          `json:"note,omitempty"`
+	Status      string          `json:"status"` // draft | published | rolled_back
+	Hash        string          `json:"hash"`
+	ReleaseID   string          `json:"release_id,omitempty"`
+	CreatedBy   string          `json:"created_by"`
+	CreatedName string          `json:"created_by_name"`
+	CreatedAt   time.Time       `json:"created_at"`
+	UpdatedAt   time.Time       `json:"updated_at"`
+	PublishedAt *time.Time      `json:"published_at,omitempty"`
+}
+
+// GovOrgTemplate is a tenant's confirmed template for one register (CL-RUN-04).
+type GovOrgTemplate struct {
+	OrgID    string    `json:"org_id"`
+	Key      string    `json:"register_key"`
+	FormatID string    `json:"format_id"`
+	Approved bool      `json:"approved"`
+	By       string    `json:"by"`
+	ByName   string    `json:"by_name"`
+	At       time.Time `json:"at"`
+	Note     string    `json:"note,omitempty"`
 }
