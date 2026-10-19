@@ -163,6 +163,7 @@ func (s *Server) routes() {
 	rt.addCap("DELETE", "/myspace/conversation", "workspace.read", s.handleClearConversation)
 	// statutory display notices and abstracts (notices.go)
 	s.noticeRoutes()
+	s.registerOrgRoutes() // phase 2 A: entities, portfolios, contracts, work context
 }
 
 // repoErr maps repository errors to API errors (ErrNotFound → 404).

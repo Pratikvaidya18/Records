@@ -147,6 +147,9 @@ func (s *Server) handleCreateLocation(w http.ResponseWriter, r *http.Request, _ 
 		return validationErr(errs)
 	}
 	l.ID, l.OrgID = newID("loc_"), a.Org.ID
+	if e := s.assignLocationEntity(a, &l, nil); e != nil { // phase 2 A
+		return e
+	}
 	if err := s.repo.PutLocation(l); err != nil {
 		if errors.Is(err, ErrConflict) {
 			return errf(http.StatusConflict, "duplicate_location", "a location named %q already exists", l.Name)
@@ -170,8 +173,12 @@ func (s *Server) handleGetLocation(w http.ResponseWriter, r *http.Request, p par
 }
 
 func (s *Server) handleUpdateLocation(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-	if _, err := s.repo.Location(a.Org.ID, p["id"]); err != nil {
+	old, err := s.repo.Location(a.Org.ID, p["id"])
+	if err != nil {
 		return repoErr(err)
+	}
+	if !a.inScope(old.ID) { // phase 2 A: another entity's location is out of the work context
+		return errNotFoundAPI
 	}
 	var in workforce.Location
 	if e := decodeJSON(r, &in); e != nil {
@@ -182,6 +189,9 @@ func (s *Server) handleUpdateLocation(w http.ResponseWriter, r *http.Request, p 
 		return validationErr(errs)
 	}
 	l.ID, l.OrgID = p["id"], a.Org.ID
+	if e := s.assignLocationEntity(a, &l, &old); e != nil { // phase 2 A
+		return e
+	}
 	if err := s.repo.PutLocation(l); err != nil {
 		if errors.Is(err, ErrConflict) {
 			return errf(http.StatusConflict, "duplicate_location", "a location named %q already exists", l.Name)
@@ -193,6 +203,9 @@ func (s *Server) handleUpdateLocation(w http.ResponseWriter, r *http.Request, p 
 }
 
 func (s *Server) handleDeleteLocation(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+	if !a.inScope(p["id"]) { // phase 2 A: only locations in the work context
+		return errNotFoundAPI
+	}
 	if err := s.repo.DeleteLocation(a.Org.ID, p["id"]); err != nil {
 		return repoErr(err)
 	}
@@ -208,12 +221,18 @@ func (s *Server) ensureLocations(orgID string, want []workforce.Location) (map[s
 		return nil, err
 	}
 	byName := map[string]string{}
+	entityOf := map[string]string{}
 	for _, l := range existing {
 		byName[strings.ToLower(l.Name)] = l.ID
+		entityOf[l.ID] = l.EntityID
 	}
 	out := map[string]string{}
 	for _, l := range want {
 		if id, ok := byName[strings.ToLower(l.Name)]; ok {
+			// phase 2 A: never reuse another entity's (client's) location
+			if l.EntityID != "" && entityOf[id] != "" && entityOf[id] != l.EntityID {
+				return nil, ErrConflict
+			}
 			out[l.Name] = id
 			continue
 		}

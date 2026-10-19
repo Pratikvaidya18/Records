@@ -21,6 +21,13 @@ type authCtx struct {
 	Role        roleDef
 	LocationIDs []string
 	caps        map[string]bool
+	// phase 2 workstream A (entities.go): the persisted work context, the
+	// active entity, the role-level location scope before the context
+	// narrowed LocationIDs, and whether a consultant still has to choose a client.
+	Ctx          WorkContext
+	activeEntity *Entity
+	roleLocs     []string
+	needsClient  bool
 }
 
 type handlerFunc func(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError
@@ -132,6 +139,10 @@ func (rt *router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		if rte.cap != "" && !a.can(rte.cap) {
 			writeErr(w, errForbidden(rte.cap))
+			return
+		}
+		if e := rt.s.contextGate(rte.cap, a); e != nil { // phase 2 A: consultant client gate
+			writeErr(w, e)
 			return
 		}
 		if e := rte.h(w, r, p, a); e != nil {

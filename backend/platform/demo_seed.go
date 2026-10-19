@@ -37,6 +37,9 @@ var DemoPersonas = []DemoPersona{
 // SeedDemo creates the demo organisation, its sample dataset and the
 // personas unless the administrator account already exists.
 func (s *Server) SeedDemo() error {
+	if err := s.seedOrgDemo(); err != nil { // phase 2 A: consultant and contractor tenants (demo_seed_org.go)
+		return err
+	}
 	if _, err := s.repo.UserByEmail(DemoPersonas[0].Email); err == nil {
 		return nil
 	} else if !errors.Is(err, ErrNotFound) {

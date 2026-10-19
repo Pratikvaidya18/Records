@@ -217,7 +217,9 @@ func (s *Server) authenticate(r *http.Request) (*authCtx, *apiError) {
 	if err != nil {
 		return nil, errUnauth
 	}
-	return newAuthCtx(u, o, sess), nil
+	a := newAuthCtx(u, o, sess)
+	s.applyWorkContext(a) // phase 2 A: scope to the active entity (entities.go)
+	return a, nil
 }
 
 // newAuthCtx resolves the caller's role. A user whose role is unknown gets
@@ -417,7 +419,7 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request, _ params, a *a
 		capsList = append(capsList, c)
 	}
 	sort.Strings(capsList)
-	loc := a.LocationIDs
+	loc := a.roleLocs // the role's own scope, not the work context's
 	if loc == nil {
 		loc = []string{}
 	}

@@ -234,3 +234,21 @@ func init() {
 		roleOrder = append(roleOrder, d.ID)
 	}
 }
+
+// phase 2: organisation and portfolios (workstream A) — entities, the
+// header work context, consultant clients and handoffs, contractor
+// contracts and worker assignments (entities.go, portfolio.go, contracts.go).
+// context.set is every user's own header preference (like MySpace history).
+var orgPortfolioCaps = map[string][]string{
+	"consultant_admin":    {"client.read", "client.manage", "client.handoff"},
+	"consultant_preparer": {"client.read", "client.handoff"},
+	"contractor_admin":    {"contract.read", "contract.write", "assignment.read", "assignment.write"},
+	"contractor_preparer": {"contract.read", "assignment.read", "assignment.write"},
+}
+
+func init() {
+	for id, d := range roleTable {
+		d.Caps = caps(d.Caps, []string{"context.set"}, orgPortfolioCaps[id])
+		roleTable[id] = d
+	}
+}

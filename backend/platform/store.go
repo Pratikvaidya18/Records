@@ -219,6 +219,7 @@ type Repository interface {
 	ListChat(orgID, userID string) ([]ChatMessage, error)
 	AppendChat(m ChatMessage, keep int) error
 	ClearChat(orgID, userID string) error
+	orgRepository // phase 2 workstream A: entities, portfolios, contracts, work context (store_org.go)
 
 	reviewRepository // phase 2 workstream B (store_review.go)
 }
@@ -251,6 +252,7 @@ type fileState struct {
 	InvoiceSeq    int                           `json:"invoice_seq"`
 	Returns       map[string]ReturnStatus       `json:"returns"` // key org_id|return id
 	Chats         map[string][]chatRecord       `json:"chats"`   // key org_id|user_id
+	Org2          orgState                      `json:"org2"`    // phase 2 workstream A (store_org.go)
 	Review        reviewState                   `json:"review"`  // phase 2 workstream B (store_review.go)
 }
 
@@ -317,6 +319,7 @@ func (f *FileStore) initMaps() {
 	if st.Chats == nil {
 		st.Chats = map[string][]chatRecord{}
 	}
+	st.Org2.init()      // phase 2 workstream A (store_org.go)
 	st.initReviewMaps() // phase 2 workstream B
 }
 
