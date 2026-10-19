@@ -14,7 +14,7 @@ import {P} from '../nav.js';
     <div class="r-grid-2">
       <section class="r-card r-raised" aria-labelledby="it-t">
         <h2 id="it-t">Records input template</h2>
-        <p class="r-small">One workbook with sheets for Locations, Employees, Monthly wages, Attendance and Events, plus a README sheet that describes every column. Leave a cell blank when a fact is not known — blank is never treated as zero.</p>
+        <p class="r-small">One workbook with sheets for Locations, Employees, Monthly wages, Attendance and Events, optional Accidents and Maternity, plus a README sheet that describes every column. Leave a cell blank when a fact is not known — blank is never treated as zero.</p>
         <div class="r-row"><a class="r-btn r-primary" href="/api/v2/templates/input.xlsx" download>Download template (.xlsx)</a><RLink :to="P.run('sources')" class="r-btn">Upload in a run</RLink></div>
       </section>
       <section class="r-card" aria-labelledby="it-c">

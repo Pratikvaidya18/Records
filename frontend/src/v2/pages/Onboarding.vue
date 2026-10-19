@@ -102,7 +102,7 @@ async function locationSaved() {
         <div class="r-onb-choice">
           <div class="r-soft">
             <h3>1. Download the input template</h3>
-            <p class="r-small r-muted">One workbook with sheets for Locations, Employees, Monthly wages, Attendance and Events. Leave a cell blank when a fact is not known — blank is never treated as zero.</p>
+            <p class="r-small r-muted">One workbook with sheets for Locations, Employees, Monthly wages, Attendance and Events, with optional Accidents and Maternity sheets. Leave a cell blank when a fact is not known — blank is never treated as zero.</p>
             <a class="r-btn" href="/api/v2/templates/input.xlsx" download>Download template (.xlsx)</a>
           </div>
           <div class="r-soft">
