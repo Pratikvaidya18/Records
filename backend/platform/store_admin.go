@@ -124,6 +124,10 @@ type adminState struct {
 	Configs        map[string][]ConfigVersion   `json:"configs"`
 	Ops            OpsState                     `json:"ops"`
 	Sweeps         []SweepRun                   `json:"sweeps"`
+	// credits, invoices and billing settings (admin_credits.go)
+	Credits creditState `json:"credits"`
+	// in-app notifications per org (admin_notify.go)
+	Notifications map[string][]Notification `json:"notifications"`
 }
 
 func newAdminState() *adminState {
@@ -145,6 +149,10 @@ func (a *adminState) fill() {
 	if a.Configs == nil {
 		a.Configs = map[string][]ConfigVersion{}
 	}
+	if a.Notifications == nil {
+		a.Notifications = map[string][]Notification{}
+	}
+	a.Credits.fill()
 }
 
 // adminRepository is the administration part of Repository (embedded there).

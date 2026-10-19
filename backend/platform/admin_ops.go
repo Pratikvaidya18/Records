@@ -13,6 +13,7 @@ package platform
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"sort"
 	"strconv"
@@ -98,7 +99,7 @@ type durStats struct {
 	MaxMS int64 `json:"max_ms"`
 }
 
-func stats(ms []int64) durStats {
+func opsDurStats(ms []int64) durStats {
 	if len(ms) == 0 {
 		return durStats{}
 	}
@@ -237,7 +238,7 @@ func (s *Server) handleOperations(w http.ResponseWriter, r *http.Request, _ para
 				ErrorCode: errorCode(it), Error: it.Error, Blockers: it.Blockers, At: at, Retryable: contains(terminalBundle, b.Status)})
 		}
 	}
-	bq.Durations = stats(bdur)
+	bq.Durations = opsDurStats(bdur)
 
 	nq := queue{Name: "notice_packs", Label: "Notices packs", Workers: 1, Counts: map[string]int{}}
 	if st, e := s.noticeStore(); e == nil {
@@ -273,7 +274,7 @@ func (s *Server) handleOperations(w http.ResponseWriter, r *http.Request, _ para
 					Status: "failed", ErrorCode: map[bool]string{true: "INTERRUPTED", false: "PACK_FAILED"}[strings.Contains(p.Error, "restart")], Error: p.Error, At: p.CreatedAt})
 			}
 		}
-		nq.Durations = stats(ndur)
+		nq.Durations = opsDurStats(ndur)
 	} else {
 		nq.Note = "Notices store unavailable"
 	}
@@ -300,7 +301,7 @@ func (s *Server) handleOperations(w http.ResponseWriter, r *http.Request, _ para
 			}
 		}
 	}
-	rq.Durations = stats(rdur)
+	rq.Durations = opsDurStats(rdur)
 
 	sort.Slice(jobs, func(i, j int) bool { return jobs[i].CreatedAt.After(jobs[j].CreatedAt) })
 	sort.Slice(fails, func(i, j int) bool { return fails[i].At.After(fails[j].At) })
@@ -350,6 +351,14 @@ func (s *Server) handleOpsRetryBundle(w http.ResponseWriter, r *http.Request, p 
 	if err != nil {
 		return repoErr(err)
 	}
+	// credits orgs: the retried items are reserved again before they run
+	pre := req.Items
+	if len(pre) == 0 {
+		pre = retryableItems(b0)
+	}
+	if e := s.rereserve(b0, pre); e != nil {
+		return e
+	}
 	var ns []int
 	b, err := s.jobs.update(b0.OrgID, b0.ID, func(b *Bundle) {
 		can := retryableItems(*b)
@@ -358,7 +367,7 @@ func (s *Server) handleOpsRetryBundle(w http.ResponseWriter, r *http.Request, p 
 			want = can
 		}
 		for _, n := range want {
-			if !containsInt(can, n) {
+			if !opsContainsInt(can, n) {
 				ns = nil
 				return
 			}
@@ -380,11 +389,12 @@ func (s *Server) handleOpsRetryBundle(w http.ResponseWriter, r *http.Request, p 
 		return errf(http.StatusConflict, "not_retryable", "only failed or cancelled items of a finished bundle can be retried")
 	}
 	s.jobs.enqueueItems(b, ns)
+	s.notify(b.OrgID, "ops", fmt.Sprintf("Operations retried %d register(s) of a pack", len(ns)), "The same pack and file names are kept.", "/records/workspace/runs/"+b.ID+"/preview")
 	writeJSON(w, http.StatusAccepted, map[string]any{"id": b.ID, "org_id": b.OrgID, "status": b.Status, "retried_items": ns})
 	return nil
 }
 
-func containsInt(xs []int, v int) bool {
+func opsContainsInt(xs []int, v int) bool {
 	for _, x := range xs {
 		if x == v {
 			return true
@@ -424,6 +434,7 @@ func (s *Server) handleOpsCancelBundle(w http.ResponseWriter, r *http.Request, p
 	if cancelled == 0 {
 		return errf(http.StatusConflict, "not_cancellable", "the bundle has no queued items (status %s)", b.Status)
 	}
+	s.notify(b.OrgID, "ops", fmt.Sprintf("Operations cancelled %d queued register(s) of a pack", cancelled), "Cancelled registers are not charged.", "/records/workspace/runs/"+b.ID+"/preview")
 	if b.Done+b.Failed == b.Total {
 		s.finishBundle(b)
 		b, _ = s.repo.BundleByID(b.ID)
@@ -496,6 +507,11 @@ func (s *Server) handleOpsIntake(w http.ResponseWriter, r *http.Request, _ param
 	})
 	if err != nil {
 		return repoErr(err)
+	}
+	if req.Paused {
+		s.notifyAll("system", "New processing jobs are paused: "+reason, "Existing jobs continue. Try again later.")
+	} else {
+		s.notifyAll("system", "Processing has resumed", "New register packs and notices packs can be started again.")
 	}
 	writeJSON(w, http.StatusOK, out)
 	return nil

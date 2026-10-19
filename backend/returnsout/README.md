@@ -73,4 +73,8 @@ Files:
 
 - PT for other states, and the annual or half-yearly PT returns (KA Form 5, MH III-B annual, TN Form-14/15).
 - Karnataka LWF (amounts not sourced) and other states' LWF.
-- Half-yearly and annual returns: CLRA XXIV/XXV, ISMW XXIII/XXIV, MW Form III, Bonus Form D, Factories annual (TN Form 22), MH S&E Form R, and the Labour Code unified returns. Their templates are in `formats/returns_karma_v0.9`; their due dates are in the calendar (owner pack).
+- TN Factories Form 22: the owner's template holds only the heading and a layout note, so there is nothing to fill; the workbench lists it as an unsupported format.
+
+## Return workbench (RET02) — annual and half-yearly returns
+
+`workbench_schema_gen.py` reads the owner templates of CLRA XXIV/XXV, ISMW XXIII/XXIV, MW Form III, Bonus Form D, TN Factories Form 22, MH S&E Form R and the Central Labour Code returns (OSH Form XVII and XVIII, SS Form XXIII and XXVI) with openpyxl at build time into `workbench_schema.v1.json` (fields, repeatable tables, Men/Women/children/Total sum checks, template sha256). The platform (`backend/platform/workbench.go`) prefills fields from the workspace where a binding exists, keeps saved versions, checks required fields, number/date formats and totals, and `FillWorkbench` fills the owner's template through `workbench_fill.py`: every value is text (data_type "s"), never a formula; table rows are inserted when more are entered than the template holds. Rebuild the schema after a template changes (a sha256 mismatch refuses to fill). Prepared from your data; Records does not file returns.

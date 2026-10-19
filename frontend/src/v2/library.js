@@ -24,7 +24,7 @@ export async function fetchLibrary(params = {}) {
   return api('/library' + (s ? '?' + s : ''));
 }
 
-export const REGIME_LABEL = {pre_code: 'Pre-code Acts', labour_code: 'Labour Codes'};
+export const REGIME_LABEL = {pre_code: 'Pre-code Acts', transition: 'Transition month (Codes from 21 Nov 2025)', labour_code: 'Labour Codes'};
 export const FORMAT_STATUS = {
   source_format: {label: 'Source format', cls: 'r-outline'},
   binding_reviewed: {label: 'Bindings reviewed', cls: 'r-teal'},

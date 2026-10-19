@@ -8,7 +8,10 @@ package platform
 // tenant is skipped when its administrator persona already exists.
 
 import (
+	"encoding/json"
 	"errors"
+	"fmt"
+	"strings"
 	"time"
 
 	"interim-registers/workforce"
@@ -119,7 +122,7 @@ func (s *Server) seedConsultantDemo() error {
 		label string
 	}
 	clients := []client{
-		{ent: Entity{Kind: "client", Name: "Synthetic Textiles Pvt Ltd", LegalForm: "private_limited", PANMasked: maskPAN("AAACS1234T"),
+		{ent: Entity{Kind: "client", Name: "Synthetic Textiles Pvt Ltd", Code: "STX01", CommonName: "Synthetic Textiles", LegalForm: "private_limited", PANMasked: maskPAN("AAACS1234T"),
 			CIN: "U17110TN2015PTC000001", GroupName: "Synthetic Textiles group", Address: "Synthetic address: 4 Demo Mill Road, Tiruppur", State: "Tamil Nadu",
 			Industry: "Knitted garments", Registrations: map[string]string{"pf_code": "SYN-TN-PF-1001", "esi_code": "SYN-TN-ESI-1001", "factory_licence": "SYN-TN-FAC-1001"}},
 			locs: []workforce.Location{
@@ -136,7 +139,7 @@ func (s *Server) seedConsultantDemo() error {
 				Services: []string{"registers", "returns", "notices"}, StartDate: "2026-04-01", EndDate: "2027-03-31",
 				Contacts:   []ClientContact{{Name: "Meena Iyer (synthetic)", Role: "HR manager", Email: "hr@textiles.synthetic.example"}},
 				PreparerID: prep.ID, ReviewerID: admin.ID}},
-		{ent: Entity{Kind: "client", Name: "Synthetic Retail Ltd", LegalForm: "public_limited", PANMasked: maskPAN("AAACR5678R"),
+		{ent: Entity{Kind: "client", Name: "Synthetic Retail Ltd", Code: "SRL01", CommonName: "Synthetic Retail", LegalForm: "public_limited", PANMasked: maskPAN("AAACR5678R"),
 			CIN: "L52100MH2010PLC000002", Address: "Synthetic address: 9 Demo Market Lane, Mumbai", State: "Maharashtra", Industry: "Retail stores",
 			Registrations: map[string]string{"pf_code": "SYN-MH-PF-2001", "esi_code": "SYN-MH-ESI-2001"}},
 			locs: []workforce.Location{
@@ -153,7 +156,7 @@ func (s *Server) seedConsultantDemo() error {
 				Services: []string{"registers", "inspection_packs"}, StartDate: "2026-07-01", EndDate: "2027-06-30",
 				Contacts:   []ClientContact{{Name: "Rohan Desai (synthetic)", Role: "Store operations", Phone: "+91 00000 00002"}},
 				PreparerID: admin.ID}},
-		{ent: Entity{Kind: "client", Name: "Synthetic Software Services LLP", LegalForm: "llp", Address: "Synthetic address: Tower B, Demo Tech Park, Hyderabad",
+		{ent: Entity{Kind: "client", Name: "Synthetic Software Services LLP", Code: "SSS01", LegalForm: "llp", Address: "Synthetic address: Tower B, Demo Tech Park, Hyderabad",
 			State: "Telangana", Industry: "Software services", Registrations: map[string]string{"pf_code": "SYN-TG-PF-3001"}},
 			locs: []workforce.Location{
 				{Name: "Hyderabad tech park office", Address: "Synthetic address: Tower B, Demo Tech Park, Madhapur", State: "Telangana", City: "Hyderabad", Zone: "South", PIN: "500081",
@@ -177,6 +180,9 @@ func (s *Server) seedConsultantDemo() error {
 			if err := s.repo.PutLocation(l); err != nil {
 				return err
 			}
+			if err := s.seedLocProfile(l, fmt.Sprintf("%s-L%d", ent.Code, len(ids)+1)); err != nil {
+				return err
+			}
 			ids[l.Name] = l.ID
 		}
 		if len(c.from) > 0 {
@@ -198,6 +204,17 @@ func (s *Server) seedConsultantDemo() error {
 			}
 		}
 		if i == 0 {
+			if err := s.seedDoc(ent, "profile", complianceProfile{IndustryTags: []string{"textiles", "manufacturing"}, AGDefault: "derived",
+				ScenarioFlags: []string{}, HeadcountCurrent: orgSeedIntP(17), HeadcountPeak: orgSeedIntP(22), WomenPresent: "Y", WomenCount: orgSeedIntP(6),
+				WageBands: []wageBand{}, Notes: "Synthetic demo profile"}, admin); err != nil {
+				return err
+			}
+			if err := s.seedDoc(ent, "policies", companyPolicies{Default: policyRow{CompanyCode: ent.Code, WagePaymentDueDay: orgSeedIntP(7), WeeklyOffPattern: "Sunday",
+				OTRateMultiplier: orgSeedFloatP(2), LeaveEncashmentMode: "SeparationOnly", RoundingPolicy: "Nearest rupee", LeaveCLDays: orgSeedFloatP(8), LeaveSLDays: orgSeedFloatP(7), LeaveELDays: orgSeedFloatP(15)},
+				Overrides: []policyRow{{CompanyCode: ent.Code, EstablishmentCode: "STX01-L1", WagePaymentDueDay: orgSeedIntP(7), WeeklyOffPattern: "Rotational",
+					OTRateMultiplier: orgSeedFloatP(2), Notes: "Knitting unit runs a rotational weekly off (synthetic)"}}}, admin); err != nil {
+				return err
+			}
 			ack := now.Add(time.Hour)
 			h := Handoff{ID: newID("hof_"), OrgID: org.ID, EntityID: ent.ID, FromUserID: admin.ID, FromName: admin.Name, ToUserID: prep.ID, ToName: prep.Name,
 				Subject: "source_data", Note: "September 2026 payroll received from the client (synthetic). Please map and validate before generating registers.",
@@ -222,6 +239,7 @@ func (s *Server) seedContractorDemo() error {
 		return err
 	}
 	next := emp
+	next.Code, next.CommonName = "SFS01", "Synthetic Facility"
 	next.LegalForm, next.Address, next.State, next.Industry = "llp", "Synthetic address: 15 Demo Service Road, Pune", "Maharashtra", "Facility management services"
 	next.Registrations = map[string]string{"pf_code": "SYN-MH-PF-5001", "esi_code": "SYN-MH-ESI-5001", "lwf_registration": "SYN-MH-LWF-5001"}
 	next.Version, next.UpdatedAt = emp.Version+1, now
@@ -241,6 +259,9 @@ func (s *Server) seedContractorDemo() error {
 	for i := range sites {
 		sites[i].ID, sites[i].OrgID, sites[i].EntityID = newID("loc_"), org.ID, next.ID
 		if err := s.repo.PutLocation(sites[i]); err != nil {
+			return err
+		}
+		if err := s.seedLocProfile(sites[i], fmt.Sprintf("SFS-S%d", i+1)); err != nil {
 			return err
 		}
 		ids[sites[i].Name] = sites[i].ID
@@ -280,3 +301,37 @@ func (s *Server) seedContractorDemo() error {
 	}
 	return nil
 }
+
+// seedLocProfile gives a seeded location its code and onboarding profile.
+func (s *Server) seedLocProfile(l workforce.Location, code string) error {
+	p := LocationProfile{OrgID: l.OrgID, LocationID: l.ID, Code: code, District: l.City, ScenarioTags: []string{},
+		Jurisdiction: Jurisdiction{Status: "unmapped"}, UpdatedAt: s.now()}
+	switch {
+	case contains(l.EstablishmentTypes, "factory"):
+		p.ActivityType, p.Establishment = "factory", "factory"
+	case contains(l.EstablishmentTypes, "contractor_site"):
+		p.ActivityType, p.Establishment, p.ScenarioTags = "project", "other", []string{"contractor"}
+	case strings.Contains(strings.ToLower(l.Name), "warehouse"):
+		p.ActivityType, p.Establishment = "warehouse", "se"
+	case strings.Contains(strings.ToLower(l.Name), "store"):
+		p.ActivityType, p.Establishment = "store", "se"
+	default:
+		p.ActivityType, p.Establishment = "office", "se"
+	}
+	return s.repo.PutLocationProfile(p)
+}
+
+// seedDoc stores one onboarding document for a seeded entity.
+func (s *Server) seedDoc(e Entity, kind string, v any, actor User) error {
+	data, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	now := s.now()
+	return s.repo.PutEntityDoc(EntityDoc{OrgID: e.OrgID, EntityID: e.ID, Kind: kind, Data: data, Version: 1, UpdatedAt: now, UpdatedBy: actor.Name},
+		EntityChange{ID: newID("ech_"), OrgID: e.OrgID, EntityID: e.ID, Version: e.Version, Action: kind + "_updated",
+			Changes: diffDocs(kind, nil, data), Note: "Synthetic demo seed", ActorID: actor.ID, ActorName: actor.Name, At: now}, 0)
+}
+
+func orgSeedIntP(v int) *int           { return &v }
+func orgSeedFloatP(v float64) *float64 { return &v }

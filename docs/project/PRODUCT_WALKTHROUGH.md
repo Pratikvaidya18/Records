@@ -55,4 +55,14 @@ The password is public: **`demo-password-2026`**. Never put real data in these a
 | auditor.demo@records.example | auditor (Auditor / read only) | audit | read only; cannot spend the trial allowance |
 | location.demo@records.example | location_user | company | Bengaluru HQ office only |
 
+Phase 2, managed service (workstream C): a separate kind `karma` org, "Karma Management (synthetic)", is seeded
+with the same password. Karma users work client requests in the service queue (KAR01/KAR02) and enter a client
+workspace only while that client's administrator has granted support access (read or prepare, time-bound);
+every request they make there is listed to the client as "Karma operator X on behalf of client Y".
+
+| Email | Role | Workspace menu | Scope |
+|---|---|---|---|
+| karma.manager.demo@records.example | karma_manager (Karma service manager) | karma | every case of the Karma team: triage, assign, priority, resolve escalations, internal check before delivery; never in a client workspace |
+| karma.operator.demo@records.example | karma_operator (Karma operator) | karma | only cases assigned to them; a client workspace only under that client's active grant |
+
 Roles and capabilities: docs/project/CONTRACTS_ROLES.md; enforced server-side (backend/platform/roles.go).

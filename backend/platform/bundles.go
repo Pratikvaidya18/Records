@@ -341,6 +341,10 @@ func (s *Server) handleCreateBundle(w http.ResponseWriter, r *http.Request, _ pa
 	if err != nil {
 		return repoErr(err)
 	}
+	if e := s.reserveCredits(a, b); e != nil { // phase 2: credit-gated generation (admin_credits.go)
+		_ = s.repo.DeleteBundle(b.OrgID, b.ID)
+		return e
+	}
 	s.jobs.enqueue(b)
 	writeJSON(w, http.StatusAccepted, map[string]any{"id": b.ID, "status": b.Status, "total": b.Total, "not_rendered": len(b.Skipped)})
 	return nil
@@ -397,6 +401,7 @@ func (s *Server) finishBundle(b Bundle) {
 	if err != nil {
 		log.Printf("platform: bundle %s: %v", b.ID, err)
 	}
+	s.onBundleFinished(b) // phase 2: settle credits, notify (admin_credits.go)
 }
 
 func csvSafe(v string) string {
@@ -713,6 +718,9 @@ func (s *Server) chargeDownload(a *authCtx, bundleID string) *apiError {
 		return repoErr(err)
 	}
 	if len(ents) > 0 {
+		return nil
+	}
+	if s.creditsMode(orgID) { // phase 2: credits orgs pay at generation, downloads are free
 		return nil
 	}
 	var denied, forbidden bool

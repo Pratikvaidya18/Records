@@ -230,7 +230,7 @@ func advisoryPages(rep *advisoryReport, org string) []string {
 		n := 3
 		fmt.Fprintf(&b, `<div class="th"><h3>%s <span class="sev">%s · %s · %d</span></h3>`, esc(t.Title), esc(t.Severity), esc(t.Tier), t.Count)
 		if len(t.Employees) > 0 {
-			emp := strings.Join(firstN(t.Employees, 12), ", ")
+			emp := strings.Join(bFirstN(t.Employees, 12), ", ")
 			fmt.Fprintf(&b, `<p class="sm">Employees: %s</p>`, esc(emp))
 			n += lines(emp, 95)
 		}
@@ -263,7 +263,7 @@ func advisoryPages(rep *advisoryReport, org string) []string {
 		if rows > 0 {
 			add(tb.String(), rows+2)
 		}
-		for _, c := range firstN(rs.Caveats, 4) {
+		for _, c := range bFirstN(rs.Caveats, 4) {
 			add(`<p class="sm">• `+esc(c)+`</p>`, lines(c, 90))
 		}
 	}
@@ -283,7 +283,7 @@ func advisoryPages(rep *advisoryReport, org string) []string {
 	}
 	if len(rep.Unchecked) > 0 {
 		add(`<h2>Not checked</h2>`, 2)
-		for _, x := range firstN(rep.Unchecked, 12) {
+		for _, x := range bFirstN(rep.Unchecked, 12) {
 			add(`<p class="sm">• `+esc(x)+`</p>`, lines(x, 90))
 		}
 	}

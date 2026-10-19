@@ -281,6 +281,7 @@ func (s *Server) runSweep(trigger, by, orgID string) (SweepRun, error) {
 			run.Deleted[k] += v
 		}
 		run.Completed = append(run.Completed, r.ID)
+		s.notify(r.OrgID, "system", "Organisation data deleted after the 7-day hold", "", "/records/workspace/admin/security")
 		s.auditSystem(r.OrgID, "privacy.delete_executed", r.ID, fmt.Sprintf("org data deleted after the 7-day hold: %v", counts))
 	}
 	for _, it := range p.Delete {
@@ -449,6 +450,7 @@ func (s *Server) handleCreateDeleteRequest(w http.ResponseWriter, r *http.Reques
 	if err != nil {
 		return repoErr(err)
 	}
+	s.notify(a.Org.ID, "system", "Data deletion requested", "It runs after the 7-day hold ("+d.ExecuteAfter.Format("02 Jan 2006")+") unless cancelled.", "/records/workspace/admin/security")
 	writeJSON(w, http.StatusCreated, d)
 	return nil
 }

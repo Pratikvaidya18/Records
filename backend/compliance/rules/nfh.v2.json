@@ -1,0 +1,721 @@
+{
+ "version": "nfh.v2",
+ "note": "Encoded from the owner's workbooks (read-only) by tools/owner_data/extract_tables.py. Status owner_supplied_unverified: not checked against gazette text.",
+ "states": [
+  {
+   "state": "Andhra Pradesh",
+   "state_label": "Andhra Pradesh",
+   "act": "Section 3 (1) - Andhra Pradesh Factories and Establishments (National, Festivals, & Other Holidays) Act, 1974",
+   "mandatory_holidays_text": "26th January, 1st May, 15th August, 2nd October, and four other holidays each of one whole day for such festivals",
+   "fixed_dates": [
+    "01-26",
+    "05-01",
+    "08-15",
+    "10-02"
+   ],
+   "additional_festival_holidays": 4,
+   "total_holidays": 8,
+   "if_working_on_holiday": "Double Wages OR Substitute Holiday",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 2
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 2",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Assam",
+   "state_label": "Assam",
+   "act": "Section 11 (10) - Assam Shops and Establishment Act, 1971",
+   "mandatory_holidays_text": "26th January, 1st May, 15th August, 2nd October.",
+   "fixed_dates": [
+    "01-26",
+    "05-01",
+    "08-15",
+    "10-02"
+   ],
+   "additional_festival_holidays": 0,
+   "total_holidays": 4,
+   "if_working_on_holiday": "-",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 3
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 3",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Bihar",
+   "state_label": "Bihar",
+   "act": "Section 3 (1) - Bihar Industrial Establishment (National and Festival holiday and Casual Leave) Act, 1976",
+   "mandatory_holidays_text": "26th January, 1st May, 15th August, 2nd October and four other holidays on any festivals out of the festivals mentioned in the Scheduel.",
+   "fixed_dates": [
+    "01-26",
+    "05-01",
+    "08-15",
+    "10-02"
+   ],
+   "additional_festival_holidays": 4,
+   "total_holidays": 8,
+   "if_working_on_holiday": "Double Wages OR Substitute Holiday",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 4
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 4",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Chandigarh",
+   "state_label": "Chandigarh",
+   "act": "Section 3 (1) - Punjab Industrial Establishment (National and Festival holidays and Casual and Sick Leave) Act, 1965",
+   "mandatory_holidays_text": "26th January, 15th August, 2nd October and four or five other holidays on any festivals out of the festivals mentioned in the Scheduel.",
+   "fixed_dates": [
+    "01-26",
+    "08-15",
+    "10-02"
+   ],
+   "additional_festival_holidays": 4,
+   "total_holidays": 7,
+   "if_working_on_holiday": "Double Wages OR Substitute Holiday",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 5
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 5",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Chhattisgarh",
+   "state_label": "Chhattisgarh",
+   "act": "Madhya Pradesh (Standing Orders) Act, 1961",
+   "mandatory_holidays_text": "-",
+   "fixed_dates": [],
+   "additional_festival_holidays": 0,
+   "total_holidays": null,
+   "if_working_on_holiday": "-",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 6
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 6",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Delhi",
+   "state_label": "Delhi",
+   "act": "Section 16 (2)(3) Delhi Shops and Establishment Act, 1954",
+   "mandatory_holidays_text": "-",
+   "fixed_dates": [],
+   "additional_festival_holidays": 0,
+   "total_holidays": null,
+   "if_working_on_holiday": "-",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 7
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 7",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Dadra and Nagar Haveli and Daman and Diu",
+   "state_label": "Dadra and Nagar Haveli & Daman and Diu",
+   "act": "Section 24 (1) - Goa, Daman and Diu Shops and Establishments Act, 1973",
+   "mandatory_holidays_text": "26th Janaury, 1st May, 15th August, 2nd October, 19th December and additional 2 holidays to be availed of after prior fixation and declaration made in the prescribed manner by each establishment in the first month of the year.",
+   "fixed_dates": [
+    "01-26",
+    "05-01",
+    "08-15",
+    "10-02",
+    "12-19"
+   ],
+   "additional_festival_holidays": 2,
+   "total_holidays": 7,
+   "if_working_on_holiday": "-",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 8
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 8",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Goa",
+   "state_label": "Goa",
+   "act": "Section 24 (1) - Goa, Daman and Diu Shops and Establishments Act, 1973",
+   "mandatory_holidays_text": "26th Janaury, 1st May, 15th August, 2nd October, 19th December and additional 2 holidays to be availed of after prior fixation and declaration made in the prescribed manner by each establishment in the first month of the year.",
+   "fixed_dates": [
+    "01-26",
+    "05-01",
+    "08-15",
+    "10-02",
+    "12-19"
+   ],
+   "additional_festival_holidays": 2,
+   "total_holidays": 7,
+   "if_working_on_holiday": "-",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 9
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 9",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Gujarat",
+   "state_label": "Gujarat",
+   "act": "Section 18 (7) - Gujarat Shops and Establishments (Regulation of Empoyment and Conditions of Service) Act, 2019",
+   "mandatory_holidays_text": "26th January, 15th August, and 2nd October and five such other festivals holidays as may be agreed between the employer ans workers before the commencement of the year.",
+   "fixed_dates": [
+    "01-26",
+    "08-15",
+    "10-02"
+   ],
+   "additional_festival_holidays": 0,
+   "total_holidays": 3,
+   "if_working_on_holiday": "Double Wages OR Substitute Holiday",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 10
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 10",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Haryana",
+   "state_label": "Haryana",
+   "act": "Section 3(1) -Punjab Industrial Establishment (National and Festival Holidays and Casual and Sick Leave) Act, 1965",
+   "mandatory_holidays_text": "26th January, 15th August and 2nd October and five other holidays on any of the festivals",
+   "fixed_dates": [
+    "01-26",
+    "08-15",
+    "10-02"
+   ],
+   "additional_festival_holidays": 5,
+   "total_holidays": 8,
+   "if_working_on_holiday": "Double Wages OR Substitute Holiday",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 11
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 11",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Himachal Pradesh",
+   "state_label": "Himachal Pradesh",
+   "act": "Section 12 - Himachal Pradesh Shops and Commercial Act, 1969",
+   "mandatory_holidays_text": "26th January, 15th August, 2nd October and three such other with wages in a year connection with such festivals as the government may declare from time to time by notification.",
+   "fixed_dates": [
+    "01-26",
+    "08-15",
+    "10-02"
+   ],
+   "additional_festival_holidays": 0,
+   "total_holidays": 3,
+   "if_working_on_holiday": "Double Wages",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 12
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 12",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Jammu and Kashmir",
+   "state_label": "Jammu and Kashmir",
+   "act": "Section 3 (1) - Jammu and Kashmir Industrial Establishments (National and Festival) Holidays Act, 1974",
+   "mandatory_holidays_text": "26th January, 15th August, and 2nd October and four other holidays each of one whole day for such festivals",
+   "fixed_dates": [
+    "01-26",
+    "08-15",
+    "10-02"
+   ],
+   "additional_festival_holidays": 4,
+   "total_holidays": 7,
+   "if_working_on_holiday": "Double Wages OR Substitute Holiday",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 13
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 13",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Jharkhand",
+   "state_label": "Jharkhand",
+   "act": "Section 12A - Bihar Shops and Establishment Act, 1953",
+   "mandatory_holidays_text": "26th January, 15th August, 2nd October and five such other with wages in a year connection with such festivals as the government may declare from time to time under this Act.",
+   "fixed_dates": [
+    "01-26",
+    "08-15",
+    "10-02"
+   ],
+   "additional_festival_holidays": 0,
+   "total_holidays": 3,
+   "if_working_on_holiday": "Double Wages",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 14
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 14",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Karnataka",
+   "state_label": "Karnataka",
+   "act": "Section 3 - Karnataka Industrial Establishments (National and Festival Holidays) Act, 1963",
+   "mandatory_holidays_text": "26th January, 15th August, 2nd October, and 7 more holidays including 1st May, 1st November",
+   "fixed_dates": [
+    "01-26",
+    "05-01",
+    "08-15",
+    "10-02",
+    "11-01"
+   ],
+   "additional_festival_holidays": 0,
+   "total_holidays": 5,
+   "if_working_on_holiday": "Double Wages OR Substitute Holiday",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 15
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 15",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Kerala",
+   "state_label": "Kerala",
+   "act": "Kerala Industrial Establishment (National and Festival Holidays) Act, 1958",
+   "mandatory_holidays_text": "26th January, 15th August, 1st May, 2nd October and nine other holidays each of one whole day for such festivals as the Inspector may, in consultation with the employer and the employees specify in respect of any industrial establishment.",
+   "fixed_dates": [
+    "01-26",
+    "05-01",
+    "08-15",
+    "10-02"
+   ],
+   "additional_festival_holidays": 9,
+   "total_holidays": 13,
+   "if_working_on_holiday": "Double Wages OR Substitute Holiday",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 16
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 16",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Madhya Pradesh",
+   "state_label": "Madhya Pradesh",
+   "act": "Section 13 (2) Madhya Pradesh Shops and Establishment Act, 1958",
+   "mandatory_holidays_text": "As per Notification",
+   "fixed_dates": [],
+   "additional_festival_holidays": 0,
+   "total_holidays": null,
+   "if_working_on_holiday": "-",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 17
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 17",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Maharashtra",
+   "state_label": "Maharashtra",
+   "act": "Section 18(7) - Maharashtra Shops and Establishments (Regulation of Employment and Conditions of Service) Act, 2017",
+   "mandatory_holidays_text": "26th January, 1st May, 15th August and 2nd October and 4 Other festival Holidays",
+   "fixed_dates": [
+    "01-26",
+    "05-01",
+    "08-15",
+    "10-02"
+   ],
+   "additional_festival_holidays": 0,
+   "total_holidays": 4,
+   "if_working_on_holiday": "Double Wages AND Substitute Holiday",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 18
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 18",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Manipur",
+   "state_label": "Manipur",
+   "act": "-",
+   "mandatory_holidays_text": "",
+   "fixed_dates": [],
+   "additional_festival_holidays": 0,
+   "total_holidays": null,
+   "if_working_on_holiday": "-",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 19
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 19",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Meghalaya",
+   "state_label": "Meghalaya",
+   "act": "Section 14 - Meghalaya Shops and Establishments Act, 2004",
+   "mandatory_holidays_text": "26th January, 1st May, 15th August, 2nd October",
+   "fixed_dates": [
+    "01-26",
+    "05-01",
+    "08-15",
+    "10-02"
+   ],
+   "additional_festival_holidays": 0,
+   "total_holidays": 4,
+   "if_working_on_holiday": "-",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 20
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 20",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Nagaland",
+   "state_label": "Nagaland",
+   "act": "Section 11 - Nagaland Shops and Establishments Act, 1982",
+   "mandatory_holidays_text": "-",
+   "fixed_dates": [],
+   "additional_festival_holidays": 0,
+   "total_holidays": null,
+   "if_working_on_holiday": "Fine up to Rs. 250/- for first time and Rs. 500 for second or subsequent offence.",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 21
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 21",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Odisha",
+   "state_label": "Odisha",
+   "act": "-",
+   "mandatory_holidays_text": "-",
+   "fixed_dates": [],
+   "additional_festival_holidays": 0,
+   "total_holidays": null,
+   "if_working_on_holiday": "-",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 22
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 22",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Puducherry",
+   "state_label": "Pondicherry",
+   "act": "Section 3 - Puducherry Industrial Establishment (National, Festival and Holidays) Act,",
+   "mandatory_holidays_text": "26th January, 1st May, 15th August, 2nd October and three other holidays each of one whole day for such festival in consultation with employer and employees specify in respect of any industrial establishment.",
+   "fixed_dates": [
+    "01-26",
+    "05-01",
+    "08-15",
+    "10-02"
+   ],
+   "additional_festival_holidays": 3,
+   "total_holidays": 7,
+   "if_working_on_holiday": "Double Wages OR Substitute Holiday",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 23
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 23",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Punjab",
+   "state_label": "Punjab",
+   "act": "Section 3 (1) - Punjab Industrial Establishment (National and Festival holidays and Casual and Sick Leave) Act, 1965",
+   "mandatory_holidays_text": "26th January, 15th August, 2nd October and four or five other holidays on any festivals out of the festivals mentioned in the Scheduel.",
+   "fixed_dates": [
+    "01-26",
+    "08-15",
+    "10-02"
+   ],
+   "additional_festival_holidays": 4,
+   "total_holidays": 7,
+   "if_working_on_holiday": "Double Wages OR Substitute Holiday",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 24
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 24",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Rajasthan",
+   "state_label": "Rajasthan",
+   "act": "-",
+   "mandatory_holidays_text": "-",
+   "fixed_dates": [],
+   "additional_festival_holidays": 0,
+   "total_holidays": null,
+   "if_working_on_holiday": "-",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 25
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 25",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Sikkim",
+   "state_label": "Sikkim",
+   "act": "-",
+   "mandatory_holidays_text": "-",
+   "fixed_dates": [],
+   "additional_festival_holidays": 0,
+   "total_holidays": null,
+   "if_working_on_holiday": "-",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 26
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 26",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Tamil Nadu",
+   "state_label": "Tamil Nadu",
+   "act": "Section 3 - Tamil Nadu Industrial Establishments (National Festival and Special Holidays) Act, 1958",
+   "mandatory_holidays_text": "26th January, 1st May, 15th August, 2nd October and five other holidays each of one whole day for such festivals as the Inspector may, in consultation with employer and employees specify in respect of any industrial establishment.",
+   "fixed_dates": [
+    "01-26",
+    "05-01",
+    "08-15",
+    "10-02"
+   ],
+   "additional_festival_holidays": 5,
+   "total_holidays": 9,
+   "if_working_on_holiday": "Double Wages OR Substitute Holiday",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 27
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 27",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Telangana",
+   "state_label": "Telangana",
+   "act": "Section 3 - Telangana Factories and Establishments (National, Festival and other Holidays) Act, 1974",
+   "mandatory_holidays_text": "26th January, 1st May, 15th August and the 2nd October and four other holidays",
+   "fixed_dates": [
+    "01-26",
+    "05-01",
+    "08-15",
+    "10-02"
+   ],
+   "additional_festival_holidays": 4,
+   "total_holidays": 8,
+   "if_working_on_holiday": "Double Wages OR Substitute Holiday",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 28
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 28",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Tripura",
+   "state_label": "Tripura",
+   "act": "-",
+   "mandatory_holidays_text": "-",
+   "fixed_dates": [],
+   "additional_festival_holidays": 0,
+   "total_holidays": null,
+   "if_working_on_holiday": "-",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 29
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 29",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Uttar Pradesh",
+   "state_label": "Uttar Pradesh",
+   "act": "Section 3 - Uttar Pradesh Industrial Establsihment (National Holidays) Act, 1961",
+   "mandatory_holidays_text": "-",
+   "fixed_dates": [],
+   "additional_festival_holidays": 0,
+   "total_holidays": null,
+   "if_working_on_holiday": "Double Wages OR Substitute Holiday",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 30
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 30",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Uttarakhand",
+   "state_label": "Uttarakhand",
+   "act": "Section 5 - Uttarakhand Dookan aur Vanijya Adhishthan Niyamavali, 1963",
+   "mandatory_holidays_text": "26th Jnauary, 15th August, 2nd October, 14th April, Holi Parewa, Diwali parewa, Kartiki Poornima, Idu'l Fitr",
+   "fixed_dates": [
+    "04-14",
+    "08-15",
+    "10-02"
+   ],
+   "additional_festival_holidays": 0,
+   "total_holidays": 3,
+   "if_working_on_holiday": "",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 31
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 31",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "West Bengal",
+   "state_label": "West Bengal",
+   "act": "Section 5 (4) - West Bengal Shops and Establishments Act, 1963",
+   "mandatory_holidays_text": "As per Notification",
+   "fixed_dates": [],
+   "additional_festival_holidays": 0,
+   "total_holidays": null,
+   "if_working_on_holiday": "Section 13 - (Explanation) Twice the Wages",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+    "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01",
+    "sheet": "Sheet1",
+    "row": 32
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx / Sheet1 row 32",
+    "status": "owner_supplied_unverified"
+   }
+  }
+ ]
+}

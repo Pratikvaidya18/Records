@@ -584,7 +584,7 @@ func (s *Server) handleDecideInfoRequest(w http.ResponseWriter, r *http.Request,
 		v.ID, v.CreatedAt, v.ParentID = newID("ds_"), now, ds.ID
 		v.Provenance = fmt.Sprintf("supplied via request %s by %s", rq.ID, names[rq.AnsweredBy])
 		v.Name = truncate(ds.Name+" · v"+fmt.Sprint(datasetVersionNumber(s, a.Org.ID, ds)+1)+" (request "+rq.ID+")", 160)
-		v.SourceHash = "sha256:" + hashParts("dataset-version-v1", ds.SourceHash, rq.ID, rq.AnsweredBy)
+		v.SourceHash = "sha256:" + bHashParts("dataset-version-v1", ds.SourceHash, rq.ID, rq.AnsweredBy)
 		if err := s.repo.PutDataset(v); err != nil {
 			return repoErr(err)
 		}
@@ -616,8 +616,8 @@ func applyAnswers(ds workforce.Dataset, rq InfoRequest) (workforce.Dataset, int)
 	v.Employees = append([]workforce.Employee(nil), ds.Employees...)
 	v.Months = make([]workforce.MonthRecord, len(ds.Months))
 	for i, m := range ds.Months {
-		m.Earnings = cloneMap(m.Earnings)
-		m.Deductions = cloneMap(m.Deductions)
+		m.Earnings = bCloneMap(m.Earnings)
+		m.Deductions = bCloneMap(m.Deductions)
 		v.Months[i] = m
 	}
 	v.Periods = append([]string(nil), ds.Periods...)
@@ -659,7 +659,7 @@ func applyAnswers(ds workforce.Dataset, rq InfoRequest) (workforce.Dataset, int)
 	return v, n
 }
 
-func cloneMap(m map[string]string) map[string]string {
+func bCloneMap(m map[string]string) map[string]string {
 	if m == nil {
 		return nil
 	}

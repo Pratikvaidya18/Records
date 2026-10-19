@@ -37,13 +37,14 @@ type govHolder struct {
 	engine   *compliance.Engine // base engine when the injected one is the real engine
 	global   workforce.Library  // base + global publications
 	perOrg   map[string]workforce.Library
-	active   []LibraryPublication // active publications
-	pages    map[string]LayoutPage
+	active   []GovLibraryPublication // active publications
+	pages    map[string]GovLayoutPage
 	comp     workforce.Compliance // layered compliance (or baseComp)
 	overlay  []compliance.Param
 	labels   map[string]string
 	workflow map[string]bool
-	config   string // active configuration id
+	config   string     // active configuration id
+	rr       govRRCache // obligation library view (gov_rr.go)
 }
 
 func (s *Server) registerGovernanceRoutes(rt *router) {
@@ -60,50 +61,71 @@ func (s *Server) registerGovernanceRoutes(rt *router) {
 		log.Printf("governance: published content could not be loaded: %v", err)
 	}
 
+	// owner sitemap: obligation library, variants, scope rules, templates, resolver (gov_rr.go)
+	rt.addCap("GET", "/gov/rr/summary", "layout.read", s.handleGovRRSummary)
+	rt.addCap("GET", "/gov/rr/obligations", "layout.read", s.handleGovListObligations)
+	rt.addCap("GET", "/gov/rr/obligation", "layout.read", s.handleGovGetObligation)
+	rt.addCap("GET", "/gov/rr/changes", "layout.read", s.handleGovListChanges)
+	rt.addCap("POST", "/gov/rr/changes", "layout.read", s.handleGovCreateChange) // per-kind write capability checked in the handler
+	rt.addCap("PUT", "/gov/rr/changes/{id}", "layout.read", s.handleGovUpdateChange)
+	rt.addCap("DELETE", "/gov/rr/changes/{id}", "layout.read", s.handleGovDeleteChange)
+	rt.addCap("GET", "/gov/rr/scope-rules", "rule.read", s.handleGovScopeRules)
+	rt.addCap("POST", "/gov/rr/scope-test", "rule.read", s.handleGovScopeTest)
+	rt.addCap("POST", "/gov/rr/matching/preview", "layout.read", s.handleGovMatchPreview)
+	rt.addCap("GET", "/gov/rr/assets", "layout.read", s.handleGovListAssets)
+	rt.addCap("POST", "/gov/rr/assets/zip", "layout.write", s.handleGovIngestZip)
+	rt.addCap("GET", "/gov/rr/assets/{id}/preview", "layout.read", s.handleGovAssetPreview)
+	rt.addCap("POST", "/gov/rr/assets/{id}/layout", "layout.write", s.handleGovAssetLayout)
+	rt.addCap("GET", "/gov/rr/queue", "layout.read", s.handleGovResolverQueue)
+	// tenant template resolver (CL-RUN-04)
+	rt.addCap("GET", "/rr/template-resolver", "output.read", s.handleRRTemplateResolver)
+	rt.addCap("POST", "/rr/template-resolver", "output.create", s.handleRRConfirmTemplate)
+	rt.addCap("GET", "/rr/template-status", "output.read", s.handleRRTemplateStatus)
+
 	// public: screen label overrides and workflow toggles (GOV05)
-	rt.add("GET", "/config/labels", false, s.handleConfigLabels)
+	rt.add("GET", "/config/labels", false, s.handleGovConfigLabels)
 	// GOV01 builder
 	rt.addCap("GET", "/gov/fields", "layout.read", s.handleGovFields)
 	rt.addCap("GET", "/gov/test-datasets", "layout.read", s.handleGovTestDatasets)
 	rt.addCap("GET", "/gov/orgs", "layout.read", s.handleGovOrgs)
-	rt.addCap("GET", "/gov/layouts", "layout.read", s.handleListLayouts)
-	rt.addCap("POST", "/gov/layouts", "layout.write", s.handleCreateLayout)
-	rt.addCap("POST", "/gov/layouts/import", "layout.write", s.handleImportLayout)
-	rt.addCap("GET", "/gov/layouts/{id}", "layout.read", s.handleGetLayout)
-	rt.addCap("PUT", "/gov/layouts/{id}", "layout.write", s.handleSaveLayout)
-	rt.addCap("DELETE", "/gov/layouts/{id}", "layout.write", s.handleArchiveLayout)
-	rt.addCap("GET", "/gov/layouts/{id}/revisions/{rev}", "layout.read", s.handleLayoutRevision)
-	rt.addCap("POST", "/gov/layouts/{id}/restore", "layout.write", s.handleRestoreLayout)
-	rt.addCap("GET", "/gov/layouts/{id}/diff", "layout.read", s.handleLayoutDiff)
-	rt.addCap("POST", "/gov/layouts/{id}/validate", "layout.read", s.handleValidateLayout)
-	rt.addCap("POST", "/gov/layouts/{id}/preview", "layout.read", s.handlePreviewLayout)
+	rt.addCap("GET", "/gov/layouts", "layout.read", s.handleGovListLayouts)
+	rt.addCap("POST", "/gov/layouts", "layout.write", s.handleGovCreateLayout)
+	rt.addCap("POST", "/gov/layouts/import", "layout.write", s.handleGovImportLayout)
+	rt.addCap("GET", "/gov/layouts/{id}", "layout.read", s.handleGovGetLayout)
+	rt.addCap("PUT", "/gov/layouts/{id}", "layout.write", s.handleGovSaveLayout)
+	rt.addCap("DELETE", "/gov/layouts/{id}", "layout.write", s.handleGovArchiveLayout)
+	rt.addCap("GET", "/gov/layouts/{id}/revisions/{rev}", "layout.read", s.handleGovLayoutRevision)
+	rt.addCap("POST", "/gov/layouts/{id}/restore", "layout.write", s.handleGovRestoreLayout)
+	rt.addCap("GET", "/gov/layouts/{id}/diff", "layout.read", s.handleGovLayoutDiff)
+	rt.addCap("POST", "/gov/layouts/{id}/validate", "layout.read", s.handleGovValidateLayout)
+	rt.addCap("POST", "/gov/layouts/{id}/preview", "layout.read", s.handleGovPreviewLayout)
 	// GOV02 rules
 	rt.addCap("GET", "/gov/params", "rule.read", s.handleGovParams)
-	rt.addCap("GET", "/gov/rules", "rule.read", s.handleListRules)
-	rt.addCap("POST", "/gov/rules", "rule.write", s.handleCreateRule)
-	rt.addCap("GET", "/gov/rules/{id}", "rule.read", s.handleGetRule)
-	rt.addCap("PUT", "/gov/rules/{id}", "rule.write", s.handleUpdateRule)
-	rt.addCap("DELETE", "/gov/rules/{id}", "rule.write", s.handleDeleteRule)
+	rt.addCap("GET", "/gov/rules", "rule.read", s.handleGovListRules)
+	rt.addCap("POST", "/gov/rules", "rule.write", s.handleGovCreateRule)
+	rt.addCap("GET", "/gov/rules/{id}", "rule.read", s.handleGovGetRule)
+	rt.addCap("PUT", "/gov/rules/{id}", "rule.write", s.handleGovUpdateRule)
+	rt.addCap("DELETE", "/gov/rules/{id}", "rule.write", s.handleGovDeleteRule)
 	// GOV03 sandbox
-	rt.addCap("GET", "/gov/sandbox/runs", "sandbox.read", s.handleListRuns)
-	rt.addCap("POST", "/gov/sandbox/runs", "sandbox.run", s.handleCreateRun)
-	rt.addCap("GET", "/gov/sandbox/runs/{id}", "sandbox.read", s.handleGetRun)
+	rt.addCap("GET", "/gov/sandbox/runs", "sandbox.read", s.handleGovListRuns)
+	rt.addCap("POST", "/gov/sandbox/runs", "sandbox.run", s.handleGovCreateRun)
+	rt.addCap("GET", "/gov/sandbox/runs/{id}", "sandbox.read", s.handleGovGetRun)
 	// GOV04 releases (maker rules are checked per action in gov_releases.go)
-	rt.addCap("GET", "/gov/releases", "release.read", s.handleListReleases)
-	rt.addCap("POST", "/gov/releases", "release.read", s.handleCreateRelease)
-	rt.addCap("GET", "/gov/releases/{id}", "release.read", s.handleGetRelease)
-	rt.addCap("PUT", "/gov/releases/{id}", "release.read", s.handleUpdateRelease)
-	rt.addCap("POST", "/gov/releases/{id}/submit", "release.read", s.handleSubmitRelease)
-	rt.addCap("POST", "/gov/releases/{id}/review", "release.review", s.handleReviewRelease)
-	rt.addCap("POST", "/gov/releases/{id}/publish", "release.publish", s.handlePublishRelease)
-	rt.addCap("GET", "/gov/releases/{id}/rollback-preview", "release.read", s.handleRollbackPreview)
-	rt.addCap("POST", "/gov/releases/{id}/rollback", "release.publish", s.handleRollbackRelease)
-	rt.addCap("GET", "/gov/publications", "release.read", s.handleListPublications)
+	rt.addCap("GET", "/gov/releases", "release.read", s.handleGovListReleases)
+	rt.addCap("POST", "/gov/releases", "release.read", s.handleGovCreateRelease)
+	rt.addCap("GET", "/gov/releases/{id}", "release.read", s.handleGovGetRelease)
+	rt.addCap("PUT", "/gov/releases/{id}", "release.read", s.handleGovUpdateRelease)
+	rt.addCap("POST", "/gov/releases/{id}/submit", "release.read", s.handleGovSubmitRelease)
+	rt.addCap("POST", "/gov/releases/{id}/review", "release.review", s.handleGovReviewRelease)
+	rt.addCap("POST", "/gov/releases/{id}/publish", "release.publish", s.handleGovPublishRelease)
+	rt.addCap("GET", "/gov/releases/{id}/rollback-preview", "release.read", s.handleGovRollbackPreview)
+	rt.addCap("POST", "/gov/releases/{id}/rollback", "release.publish", s.handleGovRollbackRelease)
+	rt.addCap("GET", "/gov/publications", "release.read", s.handleGovListPublications)
 	// GOV05 configuration
-	rt.addCap("GET", "/gov/config", "configuration.read", s.handleGetConfig)
-	rt.addCap("POST", "/gov/config", "configuration.write", s.handleCreateConfig)
-	rt.addCap("PUT", "/gov/config/{id}", "configuration.write", s.handleUpdateConfig)
-	rt.addCap("DELETE", "/gov/config/{id}", "configuration.write", s.handleDeleteConfig)
+	rt.addCap("GET", "/gov/config", "configuration.read", s.handleGovGetConfig)
+	rt.addCap("POST", "/gov/config", "configuration.write", s.handleGovCreateConfig)
+	rt.addCap("PUT", "/gov/config/{id}", "configuration.write", s.handleGovUpdateConfig)
+	rt.addCap("DELETE", "/gov/config/{id}", "configuration.write", s.handleGovDeleteConfig)
 }
 
 // ---------- guards and helpers ----------
@@ -117,13 +139,13 @@ func govGuard(a *authCtx) *apiError {
 	return nil
 }
 
-func hashJSON(v any) string {
+func govHashJSON(v any) string {
 	b, _ := json.Marshal(v)
 	h := sha256.Sum256(b)
 	return hex.EncodeToString(h[:])
 }
 
-func actorName(a *authCtx) string {
+func govActorName(a *authCtx) string {
 	if a.User.Name != "" {
 		return a.User.Name
 	}
@@ -220,7 +242,7 @@ func (v govEngineView) Engine() *compliance.Engine { return v.current() }
 // ---------- reload ----------
 
 // publishedOverlay returns the published rule versions in publication order.
-func publishedOverlay(g *govState) []compliance.Param {
+func govPublishedOverlay(g *govState) []compliance.Param {
 	var rules []GovRule
 	for _, r := range g.Rules {
 		if r.Status == "published" && r.PublishedAt != nil {
@@ -241,7 +263,7 @@ func publishedOverlay(g *govState) []compliance.Param {
 }
 
 // activeConfig is the latest published configuration.
-func activeConfig(g *govState) (GovConfig, bool) {
+func govActiveConfig(g *govState) (GovConfig, bool) {
 	var best GovConfig
 	found := false
 	for _, c := range g.Configs {
@@ -258,7 +280,7 @@ func activeConfig(g *govState) (GovConfig, bool) {
 // mergeLib returns base with extra merged. A real catalogue is cloned and
 // merged with library.Merge (validating every entry); other libraries are
 // wrapped.
-func mergeLib(base workforce.Library, extra []workforce.FormatEntry) (workforce.Library, error) {
+func govMergeLib(base workforce.Library, extra []workforce.FormatEntry) (workforce.Library, error) {
 	if len(extra) == 0 {
 		return base, nil
 	}
@@ -274,26 +296,26 @@ func mergeLib(base workforce.Library, extra []workforce.FormatEntry) (workforce.
 			return nil, err
 		}
 		if _, dup := base.Get(e.ID); dup {
-			return nil, errDuplicateFormat(e.ID)
+			return nil, govErrDuplicateFormat(e.ID)
 		}
 	}
-	return overlayLib{base: base, extra: extra}, nil
+	return govOverlayLib{base: base, extra: extra}, nil
 }
 
-type errDuplicateFormat string
+type govErrDuplicateFormat string
 
-func (e errDuplicateFormat) Error() string { return "duplicate format id " + string(e) }
+func (e govErrDuplicateFormat) Error() string { return "duplicate format id " + string(e) }
 
-type overlayLib struct {
+type govOverlayLib struct {
 	base  workforce.Library
 	extra []workforce.FormatEntry
 }
 
-func (o overlayLib) All() []workforce.FormatEntry {
+func (o govOverlayLib) All() []workforce.FormatEntry {
 	return append(o.base.All(), o.extra...)
 }
 
-func (o overlayLib) Get(id string) (workforce.FormatEntry, bool) {
+func (o govOverlayLib) Get(id string) (workforce.FormatEntry, bool) {
 	for _, e := range o.extra {
 		if e.ID == id {
 			return e, true
@@ -305,7 +327,8 @@ func (o overlayLib) Get(id string) (workforce.FormatEntry, bool) {
 // govReload rebuilds the layered library, compliance engine and
 // configuration from the governance store.
 func (s *Server) govReload() error {
-	var pubs []LibraryPublication
+	var pubs []GovLibraryPublication
+	var retired map[string]string
 	var overlay []compliance.Param
 	var cfg GovConfig
 	var hasCfg bool
@@ -315,13 +338,14 @@ func (s *Server) govReload() error {
 				pubs = append(pubs, p)
 			}
 		}
-		overlay = publishedOverlay(g)
-		cfg, hasCfg = activeConfig(g)
+		overlay = govPublishedOverlay(g)
+		retired = govRetirements(g)
+		cfg, hasCfg = govActiveConfig(g)
 	})
 	sort.Slice(pubs, func(i, j int) bool { return pubs[i].FormatID < pubs[j].FormatID })
 	var globalExtra []workforce.FormatEntry
 	byOrg := map[string][]workforce.FormatEntry{}
-	pages := map[string]LayoutPage{}
+	pages := map[string]GovLayoutPage{}
 	for _, p := range pubs {
 		pages[p.FormatID] = p.Page
 		if p.Scope == "org" {
@@ -331,13 +355,16 @@ func (s *Server) govReload() error {
 		}
 	}
 	g := &s.gov
-	global, err := mergeLib(g.baseLib, globalExtra)
+	global, err := govMergeLib(g.baseLib, globalExtra)
 	if err != nil {
 		return err
 	}
+	if len(retired) > 0 {
+		global = govRetiredLib{base: global, retired: retired}
+	}
 	perOrg := map[string]workforce.Library{}
 	for org, extra := range byOrg {
-		l, err := mergeLib(global, extra)
+		l, err := govMergeLib(global, extra)
 		if err != nil {
 			return err
 		}
@@ -358,6 +385,7 @@ func (s *Server) govReload() error {
 		g.labels, g.workflow, g.config = cfg.Labels, cfg.Workflow, cfg.ID
 	}
 	g.mu.Unlock()
+	s.govInvalidateRR()
 	return nil
 }
 
@@ -371,7 +399,7 @@ func (s *Server) GovWorkflowToggle(key string) bool {
 
 // baseRegistry is the registry rule drafts are checked against: the
 // injected engine's (or the embedded params.v1.json) plus published rules.
-func (s *Server) baseEngine() (*compliance.Engine, error) {
+func (s *Server) govBaseEngine() (*compliance.Engine, error) {
 	if s.gov.engine != nil {
 		return s.gov.engine, nil
 	}

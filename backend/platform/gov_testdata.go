@@ -43,7 +43,7 @@ func govDemoSet() govDemoData {
 		govDemo = govDemoData{ds: b.ds, locs: locs, hash: b.ds.SourceHash,
 			org: workforce.Org{ID: govDemoOrgID, Name: demoOrgName, Kind: "company"}}
 		if govDemo.hash == "" {
-			govDemo.hash = hashJSON(b.ds)
+			govDemo.hash = govHashJSON(b.ds)
 		}
 	})
 	return govDemo
@@ -56,7 +56,7 @@ var govTestDatasets = []struct{ ID, Label, Description string }{
 	{"empty", "No employees", "The location with no employees for the month (boundary: an empty register)."},
 }
 
-func validTestDataset(id string) bool {
+func govValidTestDataset(id string) bool {
 	for _, d := range govTestDatasets {
 		if d.ID == id {
 			return true
@@ -75,7 +75,7 @@ func (d govDemoData) location(name string) (workforce.Location, bool) {
 }
 
 // request builds the render request of one test case for entry.
-func (d govDemoData) request(entry workforce.FormatEntry, t LayoutTest) (workforce.RenderRequest, error) {
+func (d govDemoData) request(entry workforce.FormatEntry, t GovLayoutTest) (workforce.RenderRequest, error) {
 	loc, ok := d.location(t.Location)
 	if !ok {
 		return workforce.RenderRequest{}, fmt.Errorf("unknown test location %q", t.Location)
