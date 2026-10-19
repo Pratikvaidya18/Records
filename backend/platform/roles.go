@@ -3,6 +3,7 @@ package platform
 import (
 	"net/http"
 	"sort"
+	"strings"
 )
 
 // Roles and capabilities (docs/project/CONTRACTS_ROLES.md). Role ids and
@@ -249,6 +250,48 @@ var orgPortfolioCaps = map[string][]string{
 func init() {
 	for id, d := range roleTable {
 		d.Caps = caps(d.Caps, []string{"context.set"}, orgPortfolioCaps[id])
+		roleTable[id] = d
+	}
+}
+
+// phase 2: scope, evidence, insights and tasks (workstream H) — scope
+// builder/overrides/change requests, records evidence, pack locks,
+// compliance score and anomalies, tasks with in-app chasers.
+// scope.review decides client scope disputes: Karma roles (workstream C)
+// when they exist; never the client roles that raise them.
+var scopeCapsH = struct{ all, work, admin, decide, karma []string }{
+	all:    []string{"task.read", "insights.read"},
+	work:   []string{"scope.request", "evidence.write", "insights.run", "task.write"},
+	admin:  []string{"scope.manage", "pack.lock", "insights.configure", "task.manage"},
+	decide: []string{"pack.lock", "task.write"},
+	karma:  []string{"scope.review", "task.read", "task.write", "insights.read"},
+}
+
+func init() {
+	for id, d := range roleTable {
+		if contains(d.OrgKinds, "platform") {
+			if id == "support_operator" { // interim reviewer of scope disputes until workstream C's Karma roles land
+				d.Caps = caps(d.Caps, scopeCapsH.karma)
+				roleTable[id] = d
+			}
+			continue
+		}
+		add := []string{}
+		if contains(d.Caps, "workspace.read") {
+			add = append(add, scopeCapsH.all...)
+		}
+		switch {
+		case strings.HasPrefix(id, "karma_"):
+			add = append(add, scopeCapsH.karma...)
+		case d.Admin:
+			add = append(add, scopeCapsH.work...)
+			add = append(add, scopeCapsH.admin...)
+		case contains(d.Caps, "approval.decide") && !contains(d.Caps, "output.create"):
+			add = append(add, scopeCapsH.decide...)
+		case contains(d.Caps, "output.create"):
+			add = append(add, scopeCapsH.work...)
+		}
+		d.Caps = caps(d.Caps, add)
 		roleTable[id] = d
 	}
 }
