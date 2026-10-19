@@ -76,7 +76,7 @@ type ownerRefDoc struct {
 	Master     []map[string]any   `json:"component_master_columns"`
 }
 
-var ownerRef = func() ownerRefDoc {
+var rrOwnerRef = func() ownerRefDoc {
 	var d ownerRefDoc
 	if err := json.Unmarshal(ownerRefJSON, &d); err != nil {
 		panic("platform: ownerref/rr_mapping.v1.json: " + err.Error())
@@ -88,7 +88,7 @@ var ownerRef = func() ownerRefDoc {
 // Records target.
 var ownerByTarget = func() map[string][]ownerField {
 	m := map[string][]ownerField{}
-	for _, f := range ownerRef.Schema {
+	for _, f := range rrOwnerRef.Schema {
 		if f.Target == nil {
 			continue
 		}
@@ -107,7 +107,7 @@ var ownerByTarget = func() map[string][]ownerField {
 // ownerSynonymIndex: normalised header → owner synonym (first wins).
 var ownerSynonymIndex = func() map[string]ownerSynonym {
 	m := map[string]ownerSynonym{}
-	for _, s := range ownerRef.Synonyms {
+	for _, s := range rrOwnerRef.Synonyms {
 		k := mapLabel(s.Header)
 		if _, ok := m[k]; !ok {
 			m[k] = s
@@ -119,7 +119,7 @@ var ownerSynonymIndex = func() map[string]ownerSynonym {
 // ownerCanonical: normalised owner canonical field name → Records target.
 var ownerCanonical = func() map[string]string {
 	m := map[string]string{}
-	for _, f := range ownerRef.Schema {
+	for _, f := range rrOwnerRef.Schema {
 		if f.Target != nil && *f.Target != "d1..d31" {
 			m[mapLabel(f.Field)] = *f.Target
 		}
@@ -147,7 +147,7 @@ func dataTypeOf(t mapTarget) string {
 var intakeTypes = []string{"employee", "earnings", "attleave", "accident"}
 
 // detectDataType classifies a file from its proposed targets.
-func detectDataType(props []proposal) (string, map[string]int) {
+func detectDataType(props []mapProposal) (string, map[string]int) {
 	counts := map[string]int{}
 	for _, p := range props {
 		if p.Target == "" || p.Status != "proposed" {
@@ -177,8 +177,8 @@ func recognise(headers []string) map[string]any {
 	}
 	var best *ownerRecognition
 	bestPct := -1.0
-	for i := range ownerRef.Recognize {
-		r := &ownerRef.Recognize[i]
+	for i := range rrOwnerRef.Recognize {
+		r := &rrOwnerRef.Recognize[i]
 		if len(r.Required) == 0 {
 			continue
 		}
@@ -203,9 +203,9 @@ func recognise(headers []string) map[string]any {
 
 // ---------- transforms ----------
 
-// Transform is an optional per-target conversion applied to a source cell
+// MapTransform is an optional per-target conversion applied to a source cell
 // before the template parser validates it.
-type Transform struct {
+type MapTransform struct {
 	Kind   string            `json:"kind"`             // trim | date | split | merge | month_year | lookup
 	Format string            `json:"format,omitempty"` // date: DD-MM-YYYY | DD/MM/YYYY | MM/DD/YYYY | DD-Mon-YYYY | Mon-YYYY | MM/YYYY
 	Sep    string            `json:"sep,omitempty"`    // split / merge separator
@@ -214,19 +214,19 @@ type Transform struct {
 	Table  map[string]string `json:"table,omitempty"`  // lookup: source value → value
 }
 
-var monthNames = map[string]int{"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "sept": 9, "oct": 10, "nov": 11, "dec": 12,
+var mapMonthNames = map[string]int{"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "sept": 9, "oct": 10, "nov": 11, "dec": 12,
 	"january": 1, "february": 2, "march": 3, "april": 4, "june": 6, "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12}
 
-func monthNum(s string) (int, bool) {
+func mapMonthNum(s string) (int, bool) {
 	s = strings.ToLower(strings.TrimSpace(s))
-	if n, ok := monthNames[s]; ok {
+	if n, ok := mapMonthNames[s]; ok {
 		return n, true
 	}
 	n, err := strconv.Atoi(s)
 	return n, err == nil && n >= 1 && n <= 12
 }
 
-func validTransform(t Transform, headers map[string]int) error {
+func validTransform(t MapTransform, headers map[string]int) error {
 	switch t.Kind {
 	case "", "trim":
 	case "date":
@@ -254,7 +254,7 @@ func validTransform(t Transform, headers map[string]int) error {
 }
 
 // apply converts one value; "" message means success.
-func (t Transform) apply(v string, row []mapCell, headers map[string]int) (string, string) {
+func (t MapTransform) apply(v string, row []mapCell, headers map[string]int) (string, string) {
 	v = strings.TrimSpace(v)
 	switch t.Kind {
 	case "", "trim":
@@ -286,7 +286,7 @@ func (t Transform) apply(v string, row []mapCell, headers map[string]int) (strin
 		if v == "" && y == "" {
 			return "", ""
 		}
-		m, ok := monthNum(v)
+		m, ok := mapMonthNum(v)
 		yr, err := strconv.Atoi(y)
 		if !ok || err != nil || yr < 1900 || yr > 2099 {
 			return "", "month and year do not make a wage period (" + v + " / " + y + ")"
@@ -324,7 +324,7 @@ func parseDateFormat(format, v string) (string, string) {
 		if len(p) != 2 {
 			return bad()
 		}
-		m, ok := monthNum(p[0])
+		m, ok := mapMonthNum(p[0])
 		y, err := strconv.Atoi(p[1])
 		if !ok || err != nil || y < 1900 {
 			return bad()
@@ -339,7 +339,7 @@ func parseDateFormat(format, v string) (string, string) {
 	var err1, err2 error
 	switch format {
 	case "MM/DD/YYYY":
-		mm, ok := monthNum(p[0])
+		mm, ok := mapMonthNum(p[0])
 		if !ok {
 			return bad()
 		}
@@ -347,7 +347,7 @@ func parseDateFormat(format, v string) (string, string) {
 		d, err1 = strconv.Atoi(p[1])
 	default: // DD-MM-YYYY, DD/MM/YYYY, DD.MM.YYYY, DD-Mon-YYYY
 		d, err1 = strconv.Atoi(p[0])
-		mm, ok := monthNum(p[1])
+		mm, ok := mapMonthNum(p[1])
 		if !ok {
 			return bad()
 		}
@@ -489,13 +489,13 @@ func (s *Server) handleGetBatch(w http.ResponseWriter, r *http.Request, p params
 
 func (s *Server) handlePatchMappingUpload(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
 	var req struct {
-		DataType   *string              `json:"data_type"`
-		SiteTags   []string             `json:"site_tags"`
-		Ignored    *bool                `json:"ignored"`
-		TemplateID *string              `json:"template_id"`
-		Mappings   map[string]string    `json:"mappings"`
-		Defaults   map[string]string    `json:"defaults"`
-		Transforms map[string]Transform `json:"transforms"`
+		DataType   *string                 `json:"data_type"`
+		SiteTags   []string                `json:"site_tags"`
+		Ignored    *bool                   `json:"ignored"`
+		TemplateID *string                 `json:"template_id"`
+		Mappings   map[string]string       `json:"mappings"`
+		Defaults   map[string]string       `json:"defaults"`
+		Transforms map[string]MapTransform `json:"transforms"`
 	}
 	if e := decodeJSON(r, &req); e != nil {
 		return e
@@ -574,7 +574,7 @@ func (s *Server) handleConvertBatch(w http.ResponseWriter, r *http.Request, p pa
 		return &apiError{Status: http.StatusConflict, Code: "packs_missing", Msg: "upload the missing packs or waive the optional ones before mapping",
 			Extra: map[string]any{"pack_status": st}}
 	}
-	var files []fileMap
+	var files []mapFile
 	var errs []uploadError
 	for _, ms := range list {
 		if ms.Ignored {
@@ -732,7 +732,7 @@ func (s *Server) handleApproveMappingTemplate(w http.ResponseWriter, r *http.Req
 }
 
 func (s *Server) handleMappingReference(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	writeJSON(w, http.StatusOK, map[string]any{"version": ownerRef.Version, "provenance": ownerRef.Provenance, "sources": ownerRef.Sources,
-		"input_schema": ownerRef.Schema, "synonyms": ownerRef.Synonyms, "recognition": ownerRef.Recognize, "component_master_columns": ownerRef.Master})
+	writeJSON(w, http.StatusOK, map[string]any{"version": rrOwnerRef.Version, "provenance": rrOwnerRef.Provenance, "sources": rrOwnerRef.Sources,
+		"input_schema": rrOwnerRef.Schema, "synonyms": rrOwnerRef.Synonyms, "recognition": rrOwnerRef.Recognize, "component_master_columns": rrOwnerRef.Master})
 	return nil
 }
