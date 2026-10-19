@@ -132,17 +132,21 @@ func validationErr(errs []string) *apiError {
 }
 
 func (s *Server) handleListLocations(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	if locationListPaged(r) { // phase 2 A: paged and filtered (location_list.go)
+		return s.handleLocationPage(w, r, a)
+	}
 	all, err := s.repo.ListLocations(a.Org.ID)
 	if err != nil {
 		return repoErr(err)
 	}
 	locs := []workforce.Location{}
+	scope := locationScopeSet(a)
 	for _, l := range all {
-		if a.inScope(l.ID) {
+		if scope == nil || scope[l.ID] {
 			locs = append(locs, l)
 		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"locations": locs, "states": indianStates, "establishment_types": establishmentTypes})
+	writeJSON(w, http.StatusOK, map[string]any{"locations": locs, "total": len(locs), "states": indianStates, "establishment_types": establishmentTypes})
 	return nil
 }
 

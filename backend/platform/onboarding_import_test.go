@@ -314,6 +314,19 @@ func TestOnboardingImportAtScaleAndEmployeesAcrossManyLocations(t *testing.T) {
 	if page.Status != 200 || page.json(t)["next"] == "" {
 		t.Fatalf("paged list %d", page.Status)
 	}
+	// GET /locations paged, searched and filtered (every location picker uses it)
+	var orgListTime, searchTime time.Duration
+	for _, c := range []struct {
+		path string
+		took *time.Duration
+	}{{"/locations?limit=100", &orgListTime}, {"/locations?limit=20&q=l0099&type=factory", &searchTime}} {
+		start = time.Now()
+		r := a.do("GET", c.path, nil)
+		*c.took = time.Since(start)
+		if r.Status != 200 || r.json(t)["total"].(float64) < 1 {
+			t.Fatalf("%s %d %.200s", c.path, r.Status, r.Body)
+		}
+	}
 	// re-upload: idempotent upsert of every row
 	start = time.Now()
 	m2 := a.startImport(wb)
@@ -362,8 +375,8 @@ func TestOnboardingImportAtScaleAndEmployeesAcrossManyLocations(t *testing.T) {
 	if got := len(up.json(t)["location_ids"].([]any)); got != spread {
 		t.Fatalf("employee upload spans %d locations, want %d", got, spread)
 	}
-	report := fmt.Sprintf("| %d locations | validate %s | commit %s | paged list (500) %s | re-validate %s | resolve 1 month %s (%d rows) | %d employees across %d locations upload %s |\n",
-		n, validate.Round(time.Millisecond), commit.Round(time.Millisecond), listTime.Round(time.Millisecond), revalidate.Round(time.Millisecond),
+	report := fmt.Sprintf("| %d locations | validate %s | commit %s | paged list (500) %s | /locations page (100) %s | search %s | re-validate %s | resolve 1 month %s (%d rows) | %d employees across %d locations upload %s |\n",
+		n, validate.Round(time.Millisecond), commit.Round(time.Millisecond), listTime.Round(time.Millisecond), orgListTime.Round(time.Millisecond), searchTime.Round(time.Millisecond), revalidate.Round(time.Millisecond),
 		resolve.Round(time.Millisecond), len(items), spread*2, spread, uploadTime.Round(time.Millisecond))
 	t.Log(report)
 	if p := os.Getenv("RECORDS_SCALE_REPORT"); p != "" {
