@@ -110,6 +110,8 @@ var demoEmps = []demoEmp{
 // nature-of-work text, few employees have a permanent address), so registers
 // that print them still show missing facts.
 var demoMaster = map[string]workforce.Employee{
+	"KD001": {BloodGroup: "B+", AadhaarMasked: "XXXX XXXX 0001"},
+	"KD002": {BloodGroup: "A+"},
 	"KD009": {NatureOfWork: "Supervises the assembly shift", PermanentAddress: "Synthetic village Khed, Taluk Khed, District Pune", BloodGroup: "O+", AadhaarMasked: "XXXX XXXX 4109"},
 	"KD010": {NatureOfWork: "Inspects assembled parts against drawings", BloodGroup: "B+"},
 	"KD011": {NatureOfWork: "Operates press and drilling machines", PermanentAddress: "Synthetic village Shirur, Taluk Shirur, District Pune"},
@@ -149,9 +151,9 @@ var demoMaternity = map[string]map[string]workforce.MaternityCase{
 	"KD017": {"2026-08": {DaysEmployed: "248", NoticeDate: "2026-08-10", ProofPregnancyDate: "2026-08-10", Nominee: "Rajendra Bhosale (synthetic)"}},
 }
 
-// demoLeaveOpening is the synthetic earned-leave balance (days) on the first
-// demo period for Pune plant staff; the Maharashtra muster roll prints the
-// running leave account. Other locations do not supply it.
+// demoLeaveEarnedPerMonth is the earned leave (days) accrued each month on
+// the synthetic Pune plant leave account, which the Maharashtra muster roll
+// prints. Other locations do not supply a leave account.
 const demoLeaveEarnedPerMonth = "1.5"
 
 // demoHolidays are national holidays observed at all demo locations.
@@ -466,7 +468,7 @@ func demoMonth(e demoEmp, period, locationID string) workforce.MonthRecord {
 	next := periodStart(period).AddDate(0, 1, 6).Format("2006-01-02")
 	// Event particulars (show cause, hearing, recovery) for the planted events.
 	for i := range fin {
-		fin[i].ShowedCause, fin[i].HeardBy, fin[i].RealisedOn = "Yes, 2025-12-08", "Demo Plant Manager (synthetic)", next
+		fin[i].ShowedCause, fin[i].HeardBy, fin[i].RealisedOn = "Yes, 2025-12-10", "Demo Plant Manager (synthetic)", next
 	}
 	for i := range dam {
 		// heard_by left blank on purpose: a missing fact the register shows

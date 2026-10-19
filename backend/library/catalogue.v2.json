@@ -2665,7 +2665,7 @@
     },
     {
      "label": "2. Serial Number in the Register of Workmen Employed:",
-     "binding": "",
+     "binding": "emp.code",
      "cell": "A14"
     },
     {
@@ -2680,7 +2680,7 @@
     },
     {
      "label": "5. Wage rate (with particulars of unit, in case of piece work)",
-     "binding": "",
+     "binding": "month.rate_of_wages",
      "cell": "A17"
     },
     {
@@ -2700,7 +2700,7 @@
     },
     {
      "label": "4. Wage rate (with particulars of unit, in case of piece work)",
-     "binding": "",
+     "binding": "month.rate_of_wages",
      "cell": "A21"
     },
     {
@@ -8561,7 +8561,7 @@
     },
     {
      "label": "2. Serial Number in the Register of Workmen Employed:",
-     "binding": "",
+     "binding": "emp.code",
      "cell": "A12"
     },
     {
@@ -8571,7 +8571,7 @@
     },
     {
      "label": "4. Wage rate (with particulars of unit, in case of piece work)",
-     "binding": "",
+     "binding": "month.rate_of_wages",
      "cell": "A14"
     },
     {
@@ -11575,7 +11575,7 @@
     },
     {
      "label": "2. Serial Number in the Register of Workmen Employed:",
-     "binding": "",
+     "binding": "emp.code",
      "cell": "A14"
     },
     {
@@ -11585,7 +11585,7 @@
     },
     {
      "label": "4. Wage rate (with particulars of unit, in case of piece work)",
-     "binding": "",
+     "binding": "month.rate_of_wages",
      "cell": "A16"
     },
     {
@@ -18306,7 +18306,7 @@
     },
     {
      "label": "2. Serial Number in the Register of Workmen Employed:",
-     "binding": "",
+     "binding": "emp.code",
      "cell": "A14"
     },
     {
@@ -18316,7 +18316,7 @@
     },
     {
      "label": "4. Wage rate (with particulars of unit, in case of piece work)",
-     "binding": "",
+     "binding": "month.rate_of_wages",
      "cell": "A16"
     },
     {
@@ -18765,7 +18765,7 @@
     },
     {
      "label": "2. Serial Number in the Register of Workmen Employed:",
-     "binding": "",
+     "binding": "emp.code",
      "cell": "A14"
     },
     {
@@ -18775,7 +18775,7 @@
     },
     {
      "label": "4. Wage rate (with particulars of unit, in case of piece work)",
-     "binding": "",
+     "binding": "month.rate_of_wages",
      "cell": "A16"
     },
     {
@@ -22720,7 +22720,7 @@
     },
     {
      "label": "2. Serial Number in the Register of Workmen Employed:",
-     "binding": "",
+     "binding": "emp.code",
      "cell": "A14"
     },
     {
@@ -22730,7 +22730,7 @@
     },
     {
      "label": "4. Wage rate (with particulars of unit, in case of piece work)",
-     "binding": "",
+     "binding": "month.rate_of_wages",
      "cell": "A16"
     },
     {
@@ -25719,7 +25719,7 @@
     },
     {
      "label": "2. Serial Number in the Register of Workmen Employed:",
-     "binding": "",
+     "binding": "emp.code",
      "cell": "A13"
     },
     {
@@ -25729,7 +25729,7 @@
     },
     {
      "label": "4. Wage rate (with particulars of unit, in case of piece work)",
-     "binding": "",
+     "binding": "month.rate_of_wages",
      "cell": "A15"
     },
     {
@@ -29674,7 +29674,7 @@
     },
     {
      "label": "2. Serial Number in the Register of Workmen Employed:",
-     "binding": "",
+     "binding": "emp.code",
      "cell": "A14"
     },
     {
@@ -29684,7 +29684,7 @@
     },
     {
      "label": "4. Wage rate (with particulars of unit, in case of piece work)",
-     "binding": "",
+     "binding": "month.rate_of_wages",
      "cell": "A16"
     },
     {
@@ -32087,7 +32087,7 @@
     },
     {
      "label": "2. Serial Number in the Register of Workmen Employed:",
-     "binding": "",
+     "binding": "emp.code",
      "cell": "A14"
     },
     {
@@ -32097,7 +32097,7 @@
     },
     {
      "label": "4. Wage rate (with particulars of unit, in case of piece work)",
-     "binding": "",
+     "binding": "month.rate_of_wages",
      "cell": "A16"
     },
     {
@@ -35086,7 +35086,7 @@
     },
     {
      "label": "2. Serial Number in the Register of Workmen Employed:",
-     "binding": "",
+     "binding": "emp.code",
      "cell": "A14"
     },
     {
@@ -35096,7 +35096,7 @@
     },
     {
      "label": "4. Wage rate (with particulars of unit, in case of piece work)",
-     "binding": "",
+     "binding": "month.rate_of_wages",
      "cell": "A16"
     },
     {
@@ -37843,7 +37843,7 @@
     },
     {
      "label": "2. Serial Number in the Register of Workmen Employed:",
-     "binding": ""
+     "binding": "emp.code"
     },
     {
      "label": "3. Nature of employment/designation:",
@@ -37851,7 +37851,7 @@
     },
     {
      "label": "4. Wage rate (with particulars of unit, in case of piece work)",
-     "binding": ""
+     "binding": "month.rate_of_wages"
     },
     {
      "label": "5. Wage Period",
@@ -41212,7 +41212,7 @@
     },
     {
      "label": "2. Serial Number in the Register of Workmen Employed:",
-     "binding": "",
+     "binding": "emp.code",
      "cell": "A14"
     },
     {
@@ -41222,7 +41222,7 @@
     },
     {
      "label": "4. Wage rate (with particulars of unit, in case of piece work)",
-     "binding": "",
+     "binding": "month.rate_of_wages",
      "cell": "A16"
     },
     {
@@ -44201,7 +44201,7 @@
     },
     {
      "label": "2. Serial Number in the Register of Workmen Employed:",
-     "binding": "",
+     "binding": "emp.code",
      "cell": "A14"
     },
     {
@@ -44211,7 +44211,7 @@
     },
     {
      "label": "4. Wage rate (with particulars of unit, in case of piece work)",
-     "binding": "",
+     "binding": "month.rate_of_wages",
      "cell": "A16"
     },
     {
@@ -47229,7 +47229,7 @@
     },
     {
      "label": "2. Serial Number in the Register of Workmen Employed:",
-     "binding": "",
+     "binding": "emp.code",
      "cell": "A14"
     },
     {
@@ -47239,7 +47239,7 @@
     },
     {
      "label": "4. Wage rate (with particulars of unit, in case of piece work)",
-     "binding": "",
+     "binding": "month.rate_of_wages",
      "cell": "A16"
     },
     {
@@ -50218,7 +50218,7 @@
     },
     {
      "label": "2. Serial Number in the Register of Workmen Employed:",
-     "binding": "",
+     "binding": "emp.code",
      "cell": "A14"
     },
     {
@@ -50228,7 +50228,7 @@
     },
     {
      "label": "4. Wage rate (with particulars of unit, in case of piece work)",
-     "binding": "",
+     "binding": "month.rate_of_wages",
      "cell": "A16"
     },
     {
@@ -53648,7 +53648,7 @@
     },
     {
      "label": "2. Serial Number in the Register of Workmen Employed:",
-     "binding": ""
+     "binding": "emp.code"
     },
     {
      "label": "3. Nature of employment/designation:",
@@ -53656,7 +53656,7 @@
     },
     {
      "label": "4. Wage rate (with particulars of unit, in case of piece work)",
-     "binding": ""
+     "binding": "month.rate_of_wages"
     },
     {
      "label": "5. Wage Period",
@@ -56327,7 +56327,7 @@
     },
     {
      "label": "2. Serial Number in the Register of Workmen Employed:",
-     "binding": "",
+     "binding": "emp.code",
      "cell": "A14"
     },
     {
@@ -56337,7 +56337,7 @@
     },
     {
      "label": "4. Wage rate (with particulars of unit, in case of piece work)",
-     "binding": "",
+     "binding": "month.rate_of_wages",
      "cell": "A16"
     },
     {
@@ -59315,7 +59315,7 @@
     },
     {
      "label": "2. Serial Number in the Register of Workmen Employed:",
-     "binding": "",
+     "binding": "emp.code",
      "cell": "A12"
     },
     {
@@ -59325,7 +59325,7 @@
     },
     {
      "label": "4. Wage rate (with particulars of unit, in case of piece work)",
-     "binding": "",
+     "binding": "month.rate_of_wages",
      "cell": "A14"
     },
     {
@@ -62350,7 +62350,7 @@
     },
     {
      "label": "2. Serial Number in the Register of Workmen Employed:",
-     "binding": "",
+     "binding": "emp.code",
      "cell": "A14"
     },
     {
@@ -62360,7 +62360,7 @@
     },
     {
      "label": "4. Wage rate (with particulars of unit, in case of piece work)",
-     "binding": "",
+     "binding": "month.rate_of_wages",
      "cell": "A16"
     },
     {
@@ -78758,7 +78758,7 @@
     },
     {
      "label": "Age of Employee/D.O.B.",
-     "binding": ""
+     "binding": "emp.dob"
     },
     {
      "label": "Date of Joining",
@@ -78766,11 +78766,11 @@
     },
     {
      "label": "Blood Group",
-     "binding": ""
+     "binding": "emp.blood_group"
     },
     {
      "label": "Aadhar Card No.",
-     "binding": ""
+     "binding": "emp.aadhaar_masked"
     },
     {
      "label": "Employee Signature",
@@ -78778,7 +78778,7 @@
     },
     {
      "label": "Approved Signature",
-     "binding": ""
+     "binding": "sign.employer"
     }
    ],
    "title_lines": [
@@ -85936,7 +85936,7 @@
     },
     {
      "label": "Age of Employee/D.O.B.",
-     "binding": ""
+     "binding": "emp.dob"
     },
     {
      "label": "Date of Joining",
@@ -85944,11 +85944,11 @@
     },
     {
      "label": "Blood Group",
-     "binding": ""
+     "binding": "emp.blood_group"
     },
     {
      "label": "Aadhar Card No.",
-     "binding": ""
+     "binding": "emp.aadhaar_masked"
     },
     {
      "label": "Employee Signature",
@@ -85956,7 +85956,7 @@
     },
     {
      "label": "Approved Signature",
-     "binding": ""
+     "binding": "sign.employer"
     }
    ],
    "title_lines": [

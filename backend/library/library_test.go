@@ -103,7 +103,9 @@ func TestSourceHashesMatchManifest(t *testing.T) {
 func TestValidBinding(t *testing.T) {
 	good := []string{"", "emp.name", "emp.uan", "month.net_paid", "earn.basic", "deduct.pf", "att.day:1", "att.day:31",
 		"leave.EL", "loc.principal_employer", "loc.registrations.pf_code", "org.name", "calc.serial",
-		"event.fines.amount", "event.advances.installment", "sign.employee", "sign.employer"}
+		"event.fines.amount", "event.advances.installment", "sign.employee", "sign.employer",
+		"blank_by_design", "emp.nature_of_work", "emp.aadhaar_masked", "month.ot_rate", "month.leave_closing", "earn.washing_allowance",
+		"calc.age_sex", "calc.count_men", "event.damages.showed_cause", "event.advances.date_amount", "acc.notice_date", "mat.leave_s10"}
 	for _, b := range good {
 		if !ValidBinding(b) {
 			t.Errorf("ValidBinding(%q) = false", b)
@@ -111,7 +113,8 @@ func TestValidBinding(t *testing.T) {
 	}
 	bad := []string{"emp", "emp.salary", "emp.name.x", "month.attendance", "earn.gross", "deduct.loan", "att.day:0",
 		"att.day:32", "att.day:01", "att.day:", "att.day:x", "leave.el", "loc.registrations", "loc.registrations.PF",
-		"org.pan", "calc.total", "event.fines", "event.bonus.amount", "sign.witness", "foo.bar", " emp.name", "EMP.name"}
+		"org.pan", "calc.total", "event.fines", "event.bonus.amount", "sign.witness", "foo.bar", " emp.name", "EMP.name",
+		"blank_by_design.x", "blank", "acc", "acc.bogus", "mat.bogus", "mat.advance.date", "event.fines.bogus", "emp.aadhaar"}
 	for _, b := range bad {
 		if ValidBinding(b) {
 			t.Errorf("ValidBinding(%q) = true", b)
