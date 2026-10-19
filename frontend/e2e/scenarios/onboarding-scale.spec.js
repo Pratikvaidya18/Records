@@ -41,14 +41,15 @@ async function bulk(api, file) {
 }
 
 // A private API with an empty DATA_DIR, so the timings measure this suite alone.
-let apiProc, base
+let apiProc, base, stackDir
 test.beforeAll(async () => {
   requireApiBin()
   const port = await freePort()
-  apiProc = await startApi({ dataDir: path.join(outDir, `stack-scale-${process.pid}-${Date.now()}`, 'data'), port })
+  stackDir = path.join(outDir, `stack-scale-${process.pid}-${Date.now()}`)
+  apiProc = await startApi({ dataDir: path.join(stackDir, 'data'), port })
   base = `http://127.0.0.1:${port}`
 })
-test.afterAll(async () => { await stop(apiProc) })
+test.afterAll(async () => { await stop(apiProc); if (stackDir) fs.rmSync(stackDir, { recursive: true, force: true }) })
 
 const orgs = {}
 for (const [id, n] of [['SC-200', 1], ['SC-201', 1000], ['SC-202', 10000]]) {
