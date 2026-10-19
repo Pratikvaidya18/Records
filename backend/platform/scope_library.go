@@ -2,21 +2,24 @@
 
 package platform
 
-// The obligation library used by the scope builder (workstream H): the
-// owner's REGISTER_MASTER, APPLICABILITY_MATRIX, STATE_ACT_COVERAGE and
-// INPUT_SCHEMA sheets ("Registers Returns Engine Complete Repository.xlsx"),
-// encoded to scope_library.v1.json by qa/h_encode_scope_library.py with the
-// workbook's sha256. Status owner_supplied_unverified. When workstream D's
-// governed obligation library lands, hObligationLibrary() is the one place
-// to switch the source (docs/project/CONTRACTS_PHASE2.md, workstream H notes).
+// The obligation library used by the scope builder (workstream H). Register
+// obligations come from workstream D's governed library (package rrlib,
+// REGISTER_MASTER), so scope and the admin library never disagree. The
+// sheets rrlib does not carry — INPUT_SCHEMA for the data-required drawer,
+// plus APPLICABILITY_MATRIX and STATE_ACT_COVERAGE — come from
+// scope_library.v1.json (qa/h_encode_scope_library.py, same workbook sha256).
+// Status owner_supplied_unverified.
 
 import (
 	_ "embed"
 	"encoding/json"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
+
+	"interim-registers/rrlib"
 )
 
 //go:embed scope_library.v1.json
@@ -105,6 +108,14 @@ func hObligationLibrary() *hObligationLib {
 		if err := json.Unmarshal(hScopeLibraryJSON, &l); err != nil {
 			panic("platform: scope_library.v1.json: " + err.Error())
 		}
+		rr, err := rrlib.Load()
+		if err != nil {
+			panic("platform: obligation library: " + err.Error())
+		}
+		if rr.Source.SHA256 != l.Source.SHA256 {
+			panic("platform: scope_library.v1.json and the obligation library come from different workbooks")
+		}
+		l.Registers = hRegistersFrom(rr)
 		l.byKey = map[string]*hLibRegister{}
 		for i := range l.Registers {
 			l.byKey[l.Registers[i].Key] = &l.Registers[i]
@@ -112,6 +123,39 @@ func hObligationLibrary() *hObligationLib {
 		hOblLib = &l
 	})
 	return hOblLib
+}
+
+// hRegistersFrom maps rrlib's REGISTER_MASTER rows to the scope builder's
+// register shape (numeric threshold and SLA, split domains, "-" as blank).
+func hRegistersFrom(rr *rrlib.Library) []hLibRegister {
+	dash := func(v string) string {
+		if v == "-" {
+			return ""
+		}
+		return v
+	}
+	var out []hLibRegister
+	for _, o := range rr.Obligations {
+		if o.Kind != "register" {
+			continue
+		}
+		f := o.Fields
+		hc, _ := strconv.Atoi(strings.TrimSpace(f["headcount_threshold"]))
+		sla, _ := strconv.Atoi(strings.TrimSpace(f["sla_days"]))
+		var doms []string
+		for _, d := range strings.Split(f["data_domains_required"], ",") {
+			if d = strings.TrimSpace(d); d != "" {
+				doms = append(doms, d)
+			}
+		}
+		out = append(out, hLibRegister{Key: o.Key, Row: o.SourceRow, StateScope: o.State, Act: o.Act, StateRules: dash(f["state_rules_reference"]),
+			Name: o.Name, FormID: dash(o.FormID), RuleRef: dash(f["rule_reference"]), Gov: o.AG, Est: o.EstType, Scenario: o.Scenario,
+			Industry: dash(f["industry_applicability"]), Headcount: hc, Frequency: o.Frequency, FormatType: f["format_type"],
+			MaintainedBy: f["maintained_by"], Retention: dash(f["retention_period"]), SLADays: sla, Penalty: dash(f["penalty_for_non_maintenance"]),
+			LCMapping: dash(f["labour_code_mapping"]), LCReady: f["labour_code_ready"], Domains: doms, Template: o.OwnerTpl, AutoGen: o.AutoGen,
+			Priority: f["priority_tier"], Remarks: dash(f["remarks"])})
+	}
+	return out
 }
 
 func (l *hObligationLib) sourceCite(sheet string, row int) string {

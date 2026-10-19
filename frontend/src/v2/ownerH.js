@@ -19,7 +19,7 @@ export const HP = {
 export const SCOPE_STATUS = {
   applicable: {label: 'Applicable', cls: 'r-ok'}, not_applicable: {label: 'Not applicable', cls: ''},
   insufficient_evidence: {label: 'Needs facts', cls: 'r-warn'}, format_not_supplied: {label: 'Format not supplied', cls: 'r-warn'},
-  superseded: {label: 'Superseded by Labour Code', cls: ''}, held: {label: 'Held', cls: 'r-warn'}, excluded: {label: 'Excluded', cls: 'r-err'},
+  superseded: {label: 'Superseded by Labour Code', cls: ''}, not_computed: {label: 'Due date not computed', cls: ''}, held: {label: 'Held', cls: 'r-warn'}, excluded: {label: 'Excluded', cls: 'r-err'},
 };
 export const ITEM_TYPE = {register: 'Register', return: 'Return', record: 'Record'};
 export const EVIDENCE_STATUS = {missing: {label: 'Missing', cls: 'r-err'}, uploaded: {label: 'Uploaded', cls: 'r-ok'}, expiring: {label: 'Expiring', cls: 'r-warn'}, expired: {label: 'Expired', cls: 'r-err'}};

@@ -73,4 +73,4 @@ function csv(a) {
     </HDrawer>
   </div>
 </template>
-<style>.h-anom{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start}@media (max-width:860px){.h-anom{grid-template-columns:1fr}}</style>
+<style>.h-anom aside .r-link-btn{text-align:left}.h-anom{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start}@media (max-width:860px){.h-anom{grid-template-columns:1fr}}</style>

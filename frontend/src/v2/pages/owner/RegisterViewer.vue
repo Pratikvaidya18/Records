@@ -91,6 +91,6 @@ async function dl() { try { await downloadFile(`/bundles/${encodeURIComponent(se
 .h-tree-r .active{font-weight:700;text-decoration:underline}
 .h-tree-filters{display:flex;flex-direction:column;gap:6px;margin:8px 0}
 .h-frame{width:100%;height:66vh;border:1px solid var(--r-rule);border-radius:10px;margin:10px 0}
-@media (max-width:1200px){.h-viewer{grid-template-columns:260px minmax(0,1fr)}.h-meta{grid-column:1/-1}}
+@media (max-width:1680px){.h-viewer{grid-template-columns:260px minmax(0,1fr)}.h-meta{grid-column:1/-1}.h-meta .h-kv{grid-template-columns:minmax(120px,30%) 1fr}}
 @media (max-width:760px){.h-viewer{grid-template-columns:minmax(0,1fr)}.h-tree{max-height:none}}
 </style>
