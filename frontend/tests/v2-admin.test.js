@@ -6,6 +6,7 @@ import {test, expect, afterEach, vi} from 'vitest';
 import {mountAt, settle, btn} from '../src/v2/testing/harness.js';
 import {richTokens, copy, COPY_DEFAULTS, escapeHtml} from '../src/v2/content.js';
 import {session, setActing} from '../src/v2/api.js';
+import {money} from '../src/v2/constants.js';
 
 afterEach(() => { setActing(null); session.actingEnded = false; vi.unstubAllGlobals(); document.body.innerHTML = ''; window.history.replaceState(null, '', '/'); });
 
@@ -206,5 +207,20 @@ test('CL-BILL-04: the Pay online button is disabled with the reason when the gat
   await btn(w, 'Invoice me for bank transfer').trigger('click'); await settle();
   expect(posts).toHaveLength(1);
   expect(w.find('[data-test=bank-invoice]').text()).toContain('TEST-CR-2026-000007');
+  w.unmount();
+});
+
+test('ADM03: the plan total shown before purchase is the server quote and equals the order amount', async () => {
+  const {w, mock} = await mountAt('/app/billing?plan=premium');
+  await w.find('select').setValue('3'); await settle();
+  const quote = w.find('[data-test=plan-quote]');
+  expect(quote.text()).toMatch(/\d+ employees? × .+ × 3 months/);
+  expect(quote.text()).toContain('GST 18%');
+  const shown = w.find('[data-test=plan-quote-total]').text();
+  const qcall = mock.calls.filter(c => c.url === '/api/v2/checkout/quote').pop();
+  expect(JSON.parse(qcall.body)).toEqual({plan_id: 'premium', tier: 'premium', months: 3});
+  await btn(w, 'Confirm test-mode purchase').trigger('click'); await settle();
+  const order = mock.state.orders[mock.state.orders.length - 1].public;
+  expect(shown).toBe(money(order.amount));
   w.unmount();
 });

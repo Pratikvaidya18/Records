@@ -127,6 +127,16 @@ export function createMockApi(opts = {}) {
     seq: 1,
   };
   const calls = [];
+  const planQuote = body => {
+    const plan = demoPlans().plans.find(p => p.id === body.plan_id);
+    if (!plan || !Number(plan.price_inr_month)) return null;
+    const hc = Math.max(1, Number(body.headcount) || 0, ...state.datasets.map(d => d.employees.length));
+    const sub = Math.round(Number(plan.price_inr_month) * 100) * hc * body.months;
+    const gst = Math.round(sub * 18 / 100);
+    const rs = p => (p / 100).toFixed(2);
+    return {plan_id: plan.id, plan_name: plan.name, tier: plan.tier, months: body.months, headcount: hc, unit_price_inr_employee_month: plan.price_inr_month,
+      subtotal: rs(sub), gst_label: 'GST 18% (illustrative — business to confirm)', gst_rate_percent: '18', gst: rs(gst), amount: rs(sub + gst), currency: 'INR'};
+  };
   const summary = d => ({id: d.id, name: d.name, origin: d.origin, periods: d.periods, employee_count: d.employees.length, created_at: d.created_at});
   const routes = {
     'POST /auth/register': ({body}) => {
@@ -196,12 +206,17 @@ export function createMockApi(opts = {}) {
       return json(200, b);
     },
     'GET /bundles/:id/download.zip': () => state.subscription?.tier === 'free' ? json(402, {error: 'Downloading needs a paid plan', code: 'payment_required', required_tier: 'basic'}) : json(200, 'ZIP'),
+    // Same arithmetic as the server's planCheckoutQuote: billable headcount ×
+    // unit price × months + 18% GST, in paise.
+    'POST /checkout/quote': ({body}) => {
+      const q = planQuote(body);
+      return q ? json(200, {quote: q, test_mode: true}) : json(422, {error: 'unknown plan', code: 'invalid_plan'});
+    },
     'POST /checkout': ({body, headers}) => {
       const key = headers['Idempotency-Key'];
       const prior = state.orders.find(o => o.key === key);
       if (prior) return json(200, prior.public);
-      const plan = demoPlans().plans.find(p => p.id === body.plan_id);
-      const order = {id: 'ord-' + state.seq++, amount: (plan?.price_inr_month || 0) * body.months, status: 'paid_test', plan_id: body.plan_id, tier: body.tier, months: body.months, created_at: '2026-10-18T09:00:00Z'};
+      const order = {id: 'ord-' + state.seq++, amount: planQuote(body)?.amount || '0.00', status: 'paid_test', plan_id: body.plan_id, tier: body.tier, months: body.months, created_at: '2026-10-18T09:00:00Z'};
       state.orders.push({key, public: order});
       state.subscription = {tier: body.tier, status: 'active', trial_bundles_left: 3, test_mode: true, entitlements: [{id: 'ent-' + order.id, tier: body.tier, valid_until: '2027-01-18T00:00:00Z', order_id: order.id, test_mode: true}]};
       return json(201, order);

@@ -28,10 +28,26 @@ async function loadOrders() {
 onMounted(async () => {
   await Promise.all([load(), loadOrders(), refreshMe().catch(() => {})]);
   if (!plans.value.some(p => p.id === planId.value)) planId.value = plans.value.find(p => Number(p.price_inr_month) > 0)?.id || '';
+  loadQuote();
 });
 const plan = computed(() => plans.value.find(p => p.id === planId.value));
 const paid = computed(() => plans.value.filter(p => Number(p.price_inr_month) > 0));
-const total = computed(() => plan.value ? Number(plan.value.price_inr_month) * months.value : 0);
+// The total shown is the server's quote (POST /checkout/quote), priced by the
+// same function as the order: billable headcount × unit price × months + GST.
+const quote = ref(null);
+const quoteError = ref(null);
+const quoting = ref(false);
+let quoteSeq = 0;
+async function loadQuote() {
+  const my = ++quoteSeq;
+  quote.value = null; quoteError.value = null;
+  if (!plan.value) return;
+  quoting.value = true;
+  try { const r = await api('/checkout/quote', {method: 'POST', body: {plan_id: plan.value.id, tier: plan.value.tier, months: months.value}}); if (my === quoteSeq) quote.value = r.quote; }
+  catch (e) { if (my === quoteSeq) quoteError.value = e; }
+  finally { if (my === quoteSeq) quoting.value = false; }
+}
+watch([planId, months], loadQuote);
 const sub = computed(() => session.subscription);
 const ent = computed(() => [...(sub.value?.entitlements || [])].sort((a, b) => String(b.valid_until).localeCompare(String(a.valid_until)))[0]);
 
@@ -82,10 +98,19 @@ async function checkout() {
             </div>
           </fieldset>
           <label class="r-field r-months"><span>Months</span><select v-model.number="months"><option :value="1">1 month</option><option :value="3">3 months</option><option :value="12">12 months</option></select></label>
-          <p v-if="plan" class="r-total">Total <strong>{{ money(total) }}</strong> <span class="r-xs r-muted">illustrative, test mode, excl. taxes</span></p>
+          <p v-if="quoting && !quote" class="r-small r-muted" role="status"><span class="r-spinner" aria-hidden="true"></span> Pricing…</p>
+          <ApiAlert :error="quoteError" title="The price could not be quoted." @dismiss="quoteError = null" />
+          <table v-if="quote" class="r-table r-bill-quote" data-test="plan-quote" aria-label="Price before purchase">
+            <tbody>
+              <tr><td>{{ quote.plan_name }}: {{ quote.headcount }} employee{{ quote.headcount === 1 ? '' : 's' }} × {{ money(quote.unit_price_inr_employee_month) }} × {{ quote.months }} month{{ quote.months === 1 ? '' : 's' }}</td><td class="r-num">{{ money(quote.subtotal) }}</td></tr>
+              <tr><td>{{ quote.gst_label }}</td><td class="r-num">{{ money(quote.gst) }}</td></tr>
+              <tr class="r-bill-total r-total"><td>Total</td><td class="r-num"><strong data-test="plan-quote-total">{{ money(quote.amount) }}</strong></td></tr>
+            </tbody>
+          </table>
+          <p v-if="quote" class="r-xs r-muted r-m0">Billed for {{ quote.headcount }} employees: the larger of the employees on your locations and the most in any one dataset. Illustrative prices, test mode.</p>
           <ApiAlert :error="error" title="Test checkout failed." @dismiss="error = null" />
           <div v-if="result" class="r-alert r-ok" role="status"><span class="r-alert-icon" aria-hidden="true">✓</span><div>Test order <strong class="r-mono">{{ result.id }}</strong> recorded · {{ money(result.amount) }} · status <strong>{{ result.status }}</strong>. No money was charged.</div></div>
-          <button type="submit" class="r-btn r-primary r-lg" :disabled="!plan || busy">{{ busy ? 'Recording test order…' : 'Confirm test-mode purchase' }}</button>
+          <button type="submit" class="r-btn r-primary r-lg" :disabled="!plan || !quote || busy">{{ busy ? 'Recording test order…' : quote ? `Confirm test-mode purchase of ${money(quote.amount)}` : 'Confirm test-mode purchase' }}</button>
           <p class="r-xs r-muted">Attempt reference <span class="r-mono">{{ attemptKey.slice(0, 8) }}</span> — retrying after a network error will not create a second order.</p>
         </form>
       </section>
@@ -115,4 +140,6 @@ async function checkout() {
 .r-bill-plans{display:grid;gap:10px;margin-top:8px}
 .r-months{max-width:220px}
 .r-total{font-size:18px;margin:0}
+.r-bill-quote td{font-size:14.5px}
+.r-bill-total td{border-top:2px solid var(--r-rule-strong)}
 </style>
