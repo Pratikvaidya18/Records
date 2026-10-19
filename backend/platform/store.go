@@ -248,7 +248,7 @@ type fileState struct {
 	Entitlements  map[string]Entitlement        `json:"entitlements"`
 	InvoiceSeq    int                           `json:"invoice_seq"`
 	Returns       map[string]ReturnStatus       `json:"returns"` // key org_id|return id
-	Chats         map[string][]ChatMessage      `json:"chats"`   // key org_id|user_id
+	Chats         map[string][]chatRecord       `json:"chats"`   // key org_id|user_id
 }
 
 type FileStore struct {
@@ -312,7 +312,7 @@ func (f *FileStore) initMaps() {
 		st.Returns = map[string]ReturnStatus{}
 	}
 	if st.Chats == nil {
-		st.Chats = map[string][]ChatMessage{}
+		st.Chats = map[string][]chatRecord{}
 	}
 }
 

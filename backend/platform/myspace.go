@@ -30,8 +30,8 @@ type ChatMessage struct {
 	ID        string          `json:"id"`
 	OrgID     string          `json:"-"`
 	UserID    string          `json:"-"`
-	Role      string          `json:"role"`   // user | assistant
-	Source    string          `json:"source"` // typed | menu | rail (how a user turn was started)
+	Role      string          `json:"role"`             // user | assistant
+	Source    string          `json:"source,omitempty"` // typed | menu | rail (how a user turn was started)
 	Text      string          `json:"text"`
 	Card      json.RawMessage `json:"card,omitempty"`
 	CreatedAt time.Time       `json:"created_at"`
@@ -43,22 +43,10 @@ type chatRecord struct {
 	OrgID     string          `json:"org_id"`
 	UserID    string          `json:"user_id"`
 	Role      string          `json:"role"`
-	Source    string          `json:"source"`
+	Source    string          `json:"source,omitempty"`
 	Text      string          `json:"text"`
 	Card      json.RawMessage `json:"card,omitempty"`
 	CreatedAt time.Time       `json:"created_at"`
-}
-
-func (m ChatMessage) MarshalJSON() ([]byte, error) {
-	type pub struct {
-		ID        string          `json:"id"`
-		Role      string          `json:"role"`
-		Source    string          `json:"source,omitempty"`
-		Text      string          `json:"text"`
-		Card      json.RawMessage `json:"card,omitempty"`
-		CreatedAt time.Time       `json:"created_at"`
-	}
-	return json.Marshal(pub{m.ID, m.Role, m.Source, m.Text, m.Card, m.CreatedAt})
 }
 
 func chatKey(orgID, userID string) string { return orgID + "|" + userID }
@@ -149,9 +137,9 @@ func (f *FileStore) ListChat(orgID, userID string) ([]ChatMessage, error) {
 	defer f.mu.RUnlock()
 	src := f.st.Chats[chatKey(orgID, userID)]
 	out := make([]ChatMessage, 0, len(src))
-	for _, m := range src {
-		if m.OrgID == orgID && m.UserID == userID { // defence in depth
-			out = append(out, m)
+	for _, r := range src {
+		if r.OrgID == orgID && r.UserID == userID { // defence in depth
+			out = append(out, ChatMessage(r))
 		}
 	}
 	return out, nil
@@ -161,7 +149,7 @@ func (f *FileStore) AppendChat(m ChatMessage, keep int) error {
 	key := chatKey(m.OrgID, m.UserID)
 	return f.mutate(func(st *fileState) (func(), error) {
 		u := restoreKey(st.Chats, key)
-		list := append(append([]ChatMessage(nil), st.Chats[key]...), m)
+		list := append(append([]chatRecord(nil), st.Chats[key]...), chatRecord(m))
 		if keep > 0 && len(list) > keep {
 			list = list[len(list)-keep:]
 		}
@@ -177,14 +165,4 @@ func (f *FileStore) ClearChat(orgID, userID string) error {
 		delete(st.Chats, key)
 		return u, nil
 	})
-}
-
-// Stored form keeps org and user ids (the API form hides them).
-func (m *ChatMessage) UnmarshalJSON(b []byte) error {
-	var r chatRecord
-	if err := json.Unmarshal(b, &r); err != nil {
-		return err
-	}
-	*m = ChatMessage(r)
-	return nil
 }

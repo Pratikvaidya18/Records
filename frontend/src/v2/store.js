@@ -130,6 +130,20 @@ export function setRunRange(from, to) {
   run.periods = ps.length ? ps : [from];
 }
 
+/**
+ * The POST /applicability and POST /bundles request for a selection. Shared by
+ * BundleBuilder (the run's Forms step) and the MySpace assistant so both send
+ * exactly the same shape.
+ */
+export function buildBundleRequest({datasetId, from, to, acts = [], scope = 'locations', locationIds = [], zones = [], inspection = '', formatIds = []}) {
+  const r = {dataset_id: datasetId, period_from: from, period_to: to};
+  if (acts.length) r.act_codes = [...acts];
+  if (scope === 'locations') r.location_ids = [...locationIds]; else r.zones = [...zones];
+  if (inspection) r.inspection = inspection;
+  if (formatIds.length) r.format_ids = [...formatIds];
+  return r;
+}
+
 /** Subscription tier from /me. Missing or inactive subscription means Free. */
 export const currentTier = computed(() => {
   const s = session.subscription;

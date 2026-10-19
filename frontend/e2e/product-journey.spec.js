@@ -315,10 +315,66 @@ test('PR-10 roles: auditor is read-only, a location user sees one location', asy
   }
 })
 
-test('PR-11 MySpace: one place for upcoming returns, missing information and jobs', async ({ page }) => {
+test('PR-11 MySpace: a guided conversation for returns, registers, missing facts and rules', async ({ page }) => {
   startClock(page)
   await signIn(page)
   await page.goto('/myspace/records')
-  await caption(page, 'MySpace Records: the cross-workspace home with upcoming returns, missing information, approvals and processing jobs', 2800)
+  const last = () => page.locator('[data-test=msg-assistant]').last()
+  const ask = async text => {
+    const box = page.getByLabel('Ask Records', { exact: true })
+    await box.fill(text)
+    await box.press('Enter')
+  }
+  await expect(page.getByRole('log', { name: 'Conversation with Records' })).toBeVisible()
+  await expect(page.locator('[data-test=ms-opening]')).toContainText('Here is where things stand', { timeout: 30_000 })
+  await caption(page, 'MySpace Records is a conversation: it opens with what is due, the latest data and the last bundle, read from this workspace', 2800)
   await shot(page, '32-myspace')
+
+  await page.getByRole('group', { name: 'Suggestions' }).getByRole('button', { name: "What's due this month?" }).click()
+  await expect(last().locator('[data-test=chat-return]').first()).toBeVisible({ timeout: 30_000 })
+  await caption(page, 'Asking what is due this month gives a returns card from the live calendar, with due dates and status', 2600)
+  await shot(page, '33-myspace-returns')
+
+  await ask('Prepare labour inspection registers for Bengaluru for September 2026')
+  const generate = last().getByRole('button', { name: /^Generate bundle \(\d+ registers?\)$/ })
+  await expect(generate).toBeVisible({ timeout: 30_000 })
+  await expect(last().locator('[data-test=chat-understood]')).toContainText('Bengaluru')
+  await caption(page, 'The assistant understood Bengaluru, September 2026 and a labour inspection, and lists the registers that apply and why. Nothing is generated yet', 3000)
+  await shot(page, '34-myspace-applicability')
+  await generate.click()
+  await caption(page, 'Generating needs that explicit click. The progress below comes from the server as each register is rendered', 2200)
+  await expect(page.locator('[data-test=chat-progress-status]').last()).toHaveText(/Done|Partial/, { timeout: 240_000 })
+  await caption(page, 'Done: the bundle opens in Preview or downloads as a ZIP from the same card', 2200)
+  await shot(page, '35-myspace-bundle-done')
+
+  await ask("What's missing?")
+  await expect(last().getByRole('link', { name: 'Open preview' })).toBeVisible({ timeout: 30_000 })
+  await expect(last()).toContainText(/missing/i)
+  await caption(page, 'What is missing: the facts left blank in that bundle, grouped by register and by the field that is needed', 2600)
+  await shot(page, '36-myspace-missing')
+
+  await ask('What is the PF wage ceiling?')
+  await expect(last()).toContainText('₹15,000', { timeout: 30_000 })
+  await expect(last()).toContainText('until 16 Sep 2026')
+  await expect(last()).toContainText('₹25,000')
+  await expect(last()).toContainText('from 17 Sep 2026')
+  await caption(page, 'The PF wage ceiling with its dates and source: ₹15,000 until 16 Sep 2026, then ₹25,000 from 17 Sep 2026. Legal sign-off stays with the reviewer', 3000)
+  await shot(page, '37-myspace-pf-ceiling')
+
+  await page.locator('aside.r-rail [data-test=rail-return]').first().click()
+  await expect(page).toHaveURL(/\/myspace\/records$/)
+  const filed = last()
+  await filed.getByRole('button', { name: 'Mark as filed', exact: true }).click()
+  await filed.getByLabel(/Reference number/).fill('SYN-ESI-2026-0002')
+  await caption(page, 'Clicking a return in the right rail opens it here in the conversation, and filing is recorded with the challan reference', 2600)
+  await filed.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByText(/marked as filed, reference SYN-ESI-2026-0002/)).toBeVisible()
+  await shot(page, '38-myspace-rail-filed')
+
+  await page.locator('nav[aria-label=Workspace] a', { hasText: 'Inspection pack builder' }).click()
+  await expect(page).toHaveURL(/\/myspace\/records$/)
+  await last().getByRole('button', { name: 'PF', exact: true }).click()
+  await expect(last()).toContainText('PF inspection pack', { timeout: 30_000 })
+  await caption(page, 'The menu works inline too: Inspection pack builder asks for the type, and choosing PF lists the registers that apply', 2800)
+  await shot(page, '39-myspace-menu-pf')
 })

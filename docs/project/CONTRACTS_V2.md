@@ -47,6 +47,9 @@ Sessions use an HttpOnly cookie `records_session` (SameSite=Strict). Every mutat
 | GET | /bundles/{id}/items/{n}.pdf | — | inline PDF for preview |
 | POST | /checkout | `{plan_id,tier,months}` | **TEST MODE**. Creates an order `{id,amount,status:"paid_test"}` and an entitlement. Clearly labelled; no real payment. |
 | GET | /orders | — | list of test-mode orders/invoices |
+| GET | /myspace/conversation | — | `{messages:[{id,role,source?,text,card?,created_at}],limit:100}`: the caller's own MySpace transcript in this org (last 100). Capability `workspace.read`. |
+| POST | /myspace/messages | `{role:"user"\|"assistant",text,source?:"typed"\|"menu"\|"rail",card?:object}` | 201 message. Text ≤ 4000 chars, card a JSON object ≤ 16 KB (413 above). Per user and org; never shared. |
+| DELETE | /myspace/conversation | — | 204: clears the caller's own transcript only. |
 
 Errors: `{error, code}` with the appropriate status. No route may return a 2xx with a hidden failure.
 

@@ -1,6 +1,8 @@
 <script setup>
 // Right rail (desktop ≥1200px): upcoming returns and missing information,
-// from real data, with honest empty states.
+// from real data, with honest empty states. On MySpace a plain click on a
+// return, the latest bundle's missing facts or a job opens it in the
+// conversation (inline.js); everywhere else these links navigate.
 import {onMounted, watch, computed} from 'vue';
 import RLink from './RLink.vue';
 import Icon from './Icon.vue';
@@ -19,6 +21,9 @@ const next3 = computed(() => returns.items.value.slice(0, 3));
 const monShort = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
 const day = d => Number(String(d || '').slice(8, 10)) || '—';
 const v = computed(() => missing.validation.value);
+const retInline = i => ({intent: 'return', source: 'rail', text: `${i.obligation} · ${i.location_name} · ${periodLabel(i.period)}`, ref: {...i}});
+const missInline = b => ({intent: 'missing', source: 'rail', text: `Missing information in bundle ${b.id}`, ref: {bundleId: b.id}});
+const jobInline = b => ({intent: 'job', source: 'rail', text: `Processing job ${b.id}`, ref: {bundleId: b.id}});
 const jobs = computed(() => byNewest(store.bundles).filter(b => b.status === 'queued' || b.status === 'running').slice(0, 3));
 </script>
 
@@ -33,7 +38,7 @@ const jobs = computed(() => byNewest(store.bundles).filter(b => b.status === 'qu
       <ul v-else class="r-rail-list">
         <li v-for="i in next3" :key="i.id" class="r-rail-date">
           <div class="r-date-sq" aria-hidden="true"><small>{{ monShort(i.due_date) }}</small>{{ day(i.due_date) }}</div>
-          <div class="r-rail-date-txt"><strong>{{ i.obligation }}</strong><p class="r-m0">{{ i.location_name }} · {{ periodLabel(i.period) }}</p><span class="r-badge" :class="RETURN_STATUS[i.status]?.cls">{{ RETURN_STATUS[i.status]?.label || i.status }}</span></div>
+          <div class="r-rail-date-txt"><RLink :to="P.reminders" :inline="retInline(i)" class="r-rail-item-link" data-test="rail-return"><strong>{{ i.obligation }}</strong></RLink><p class="r-m0">{{ i.location_name }} · {{ periodLabel(i.period) }}</p><span class="r-badge" :class="RETURN_STATUS[i.status]?.cls">{{ RETURN_STATUS[i.status]?.label || i.status }}</span></div>
         </li>
       </ul>
       <RLink to="/records/workspace/returns/reminders" class="r-rail-link">View returns <Icon name="arrowRight" :size="15" /></RLink>
@@ -47,7 +52,7 @@ const jobs = computed(() => byNewest(store.bundles).filter(b => b.status === 'qu
           <div v-if="!missing.loaded.value" class="r-xs r-muted">Loading…</div>
           <div v-else-if="missing.error.value" class="r-small">Latest bundle could not be read.<p class="r-xs r-muted r-m0">{{ missing.error.value.message }}</p></div>
           <div v-else-if="!missing.latest.value" class="r-small">No bundle generated yet<p class="r-xs r-muted r-m0">Missing facts are counted when registers are generated.</p></div>
-          <div v-else class="r-small"><template v-if="missing.missing.value">{{ missing.missing.value }} missing facts</template><template v-else>No missing facts</template> in bundle <span class="r-mono">{{ missing.latest.value.id }}</span>
+          <div v-else class="r-small"><RLink :to="P.bundle(missing.latest.value.id)" :inline="missInline(missing.latest.value)" class="r-rail-item-link"><template v-if="missing.missing.value">{{ missing.missing.value }} missing facts</template><template v-else>No missing facts</template> in bundle <span class="r-mono">{{ missing.latest.value.id }}</span></RLink>
             <p class="r-xs r-m0"><RLink :to="'/records/workspace/runs/' + encodeURIComponent(missing.latest.value.id) + '/preview'">Open Preview</RLink></p></div>
         </li>
         <li class="r-rail-flag" data-test="rail-missing-validation">
@@ -61,7 +66,7 @@ const jobs = computed(() => byNewest(store.bundles).filter(b => b.status === 'qu
     <section class="r-rail-sec" aria-labelledby="rail-job-h">
       <h2 id="rail-job-h">Processing jobs <span v-if="jobs.length" class="r-badge r-accent">{{ jobs.length }}</span></h2>
       <p v-if="!jobs.length" class="r-small r-rail-empty" data-test="rail-jobs-empty">Nothing generating now.</p>
-      <ul v-else class="r-rail-list"><li v-for="b in jobs" :key="b.id" class="r-small"><RLink :to="P.processing(b.id)" class="r-mono">{{ b.id }}</RLink> · {{ b.done ?? 0 }} of {{ b.total ?? '?' }} registers</li></ul>
+      <ul v-else class="r-rail-list"><li v-for="b in jobs" :key="b.id" class="r-small"><RLink :to="P.processing(b.id)" :inline="jobInline(b)" class="r-mono">{{ b.id }}</RLink> · {{ b.done ?? 0 }} of {{ b.total ?? '?' }} registers</li></ul>
     </section>
     <section class="r-rail-sec" aria-labelledby="rail-apr-h">
       <h2 id="rail-apr-h">Approvals</h2>
@@ -80,6 +85,8 @@ const jobs = computed(() => byNewest(store.bundles).filter(b => b.status === 'qu
 .r-rail-date{display:flex;gap:12px;align-items:flex-start}
 .r-rail-date .r-date-sq{width:44px;height:50px;font-size:18px}
 .r-rail-date-txt{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.r-rail-item-link{color:inherit;text-decoration:none}
+.r-rail-item-link:hover strong,.r-rail-item-link:hover{text-decoration:underline;text-underline-offset:3px}
 .r-rail-date-txt strong{font-size:13.5px;font-weight:600;color:var(--r-head);line-height:1.35}
 .r-rail-date-txt p{font-size:12.5px;color:var(--r-text-2)}
 .r-rail-date-txt .r-badge{font-size:11.5px;margin-top:4px}
