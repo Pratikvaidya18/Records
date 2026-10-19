@@ -21,6 +21,9 @@ type authCtx struct {
 	Role        roleDef
 	LocationIDs []string
 	caps        map[string]bool
+	// phase 2: administration — set when acting in a client org under a
+	// support access grant (admin_grants.go)
+	Grant *SupportGrant
 	// phase 2 workstream A (entities.go): the persisted work context, the
 	// active entity, the role-level location scope before the context
 	// narrowed LocationIDs, and whether a consultant still has to choose a client.
@@ -93,6 +96,9 @@ func isMutating(m string) bool {
 const apiPrefix = "/api/v2"
 
 func (rt *router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	rec := rt.s.beginAudit(w, r) // phase 2: administration — audit log (admin_audit.go)
+	defer rec.finish()
+	w = rec
 	h := w.Header()
 	h.Set("X-Content-Type-Options", "nosniff")
 	h.Set("Cache-Control", "no-store")
@@ -121,10 +127,12 @@ func (rt *router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			allowed = append(allowed, rte.method)
 			continue
 		}
+		rec.matched(&rte, p)
 		var a *authCtx
 		if rte.auth || rte.csrf {
 			var aerr *apiError
-			a, aerr = rt.s.authenticate(r)
+			a, aerr = rt.s.authenticateActing(r) // phase 2: support access grants (admin_grants.go)
+			rec.auth = a
 			if aerr != nil && rte.auth {
 				writeErr(w, aerr)
 				return
@@ -139,6 +147,10 @@ func (rt *router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		if rte.cap != "" && !a.can(rte.cap) {
 			writeErr(w, errForbidden(rte.cap))
+			return
+		}
+		if e := a.grantGate(r.Method); e != nil { // phase 2: read-only support access
+			writeErr(w, e)
 			return
 		}
 		if e := rt.s.contextGate(rte.cap, a); e != nil { // phase 2 A: consultant client gate

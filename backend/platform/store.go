@@ -143,6 +143,9 @@ type BundleItem struct {
 	PDFSHA256        string         `json:"pdf_sha256,omitempty"`
 	XLSXSHA256       string         `json:"xlsx_sha256,omitempty"`
 	MissingByBinding map[string]int `json:"missing_by_binding,omitempty"`
+	// Blockers are the renderer's named blockers when it refused the item
+	// (render.BlockedError: code, field, message). Phase 2: operations.
+	Blockers []ItemBlocker `json:"blockers,omitempty"`
 }
 
 type Bundle struct {
@@ -166,6 +169,7 @@ type Bundle struct {
 
 // Repository is the persistence port. Keep it narrow (see package comment).
 type Repository interface {
+	adminRepository // phase 2: administration (store_admin.go)
 	// CreateAccount stores a new user, org and trial subscription atomically.
 	// It returns ErrConflict when the (normalised) email already exists.
 	CreateAccount(u User, o workforce.Org, sub Subscription) error
@@ -222,6 +226,7 @@ type Repository interface {
 	orgRepository // phase 2 workstream A: entities, portfolios, contracts, work context (store_org.go)
 
 	reviewRepository // phase 2 workstream B (store_review.go)
+	govRepository    // phase 2 workstream D: governance (store_gov.go)
 }
 
 // ReturnStatus is user-recorded filing progress for one return instance. It is
@@ -250,10 +255,12 @@ type fileState struct {
 	Orders        map[string]orderRecord        `json:"orders"`
 	Entitlements  map[string]Entitlement        `json:"entitlements"`
 	InvoiceSeq    int                           `json:"invoice_seq"`
-	Returns       map[string]ReturnStatus       `json:"returns"` // key org_id|return id
-	Chats         map[string][]chatRecord       `json:"chats"`   // key org_id|user_id
-	Org2          orgState                      `json:"org2"`    // phase 2 workstream A (store_org.go)
-	Review        reviewState                   `json:"review"`  // phase 2 workstream B (store_review.go)
+	Returns       map[string]ReturnStatus       `json:"returns"`         // key org_id|return id
+	Chats         map[string][]chatRecord       `json:"chats"`           // key org_id|user_id
+	Admin         *adminState                   `json:"admin,omitempty"` // phase 2: administration (store_admin.go)
+	Org2          orgState                      `json:"org2"`            // phase 2 workstream A (store_org.go)
+	Review        reviewState                   `json:"review"`          // phase 2 workstream B (store_review.go)
+	Gov           govState                      `json:"gov"`             // phase 2 workstream D (store_gov.go)
 }
 
 type FileStore struct {
@@ -319,8 +326,14 @@ func (f *FileStore) initMaps() {
 	if st.Chats == nil {
 		st.Chats = map[string][]chatRecord{}
 	}
+	if st.Admin == nil {
+		st.Admin = newAdminState()
+	} else {
+		st.Admin.fill()
+	} // phase 2: administration
 	st.Org2.init()      // phase 2 workstream A (store_org.go)
 	st.initReviewMaps() // phase 2 workstream B
+	st.Gov.init()       // phase 2 workstream D (store_gov.go)
 }
 
 // persist writes the state atomically. Caller holds f.mu (write).

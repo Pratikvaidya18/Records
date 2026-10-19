@@ -38,6 +38,7 @@ type Server struct {
 	jobs    *jobRunner
 	retgen  workforce.ReturnGenerator // optional (SetReturnGenerator)
 	notices noticeHolder              // notices packs (notices.go; SetNoticeGenerator)
+	gov     govHolder                 // phase 2 D: governance runtime (gov.go)
 
 	checkoutMu sync.Mutex // serialises idempotency-key handling
 	chargeMu   sync.Mutex // serialises trial download charging
@@ -46,6 +47,7 @@ type Server struct {
 	returnsMu  sync.Mutex // serialises stored return-file generations
 	previewSem chan struct{}
 	dummyHash  string
+	admin      adminRuntime // phase 2: administration (admin_routes.go)
 }
 
 // NewServer opens the store under cfg.DataDir and starts the bundle worker
@@ -92,7 +94,7 @@ func NewServer(cfg Config, lib workforce.Library, r workforce.Renderer, c workfo
 func (s *Server) Handler() http.Handler { return s.router }
 
 // Close stops the bundle workers (in-flight items finish first).
-func (s *Server) Close() { s.jobs.stop(); s.stopNotices() }
+func (s *Server) Close() { s.jobs.stop(); s.stopNotices(); s.stopAdmin() }
 
 func (s *Server) now() time.Time { return s.cfg.Clock().UTC() }
 
@@ -163,8 +165,10 @@ func (s *Server) routes() {
 	rt.addCap("DELETE", "/myspace/conversation", "workspace.read", s.handleClearConversation)
 	// statutory display notices and abstracts (notices.go)
 	s.noticeRoutes()
-	s.registerReviewRoutes() // phase 2 B: approvals, facts, requests, advisory, delivery, mapping
-	s.registerOrgRoutes() // phase 2 A: entities, portfolios, contracts, work context
+	s.registerAdminRoutes(rt)      // phase 2: administration (admin_routes.go)
+	s.registerGovernanceRoutes(rt) // phase 2 D: governance GOV01–GOV05 (gov.go)
+	s.registerReviewRoutes()       // phase 2 B: approvals, facts, requests, advisory, delivery, mapping
+	s.registerOrgRoutes()          // phase 2 A: entities, portfolios, contracts, work context
 }
 
 // repoErr maps repository errors to API errors (ErrNotFound → 404).

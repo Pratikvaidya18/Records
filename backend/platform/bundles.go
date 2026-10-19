@@ -96,7 +96,12 @@ func (j *jobRunner) update(orgID, id string, fn func(b *Bundle)) (Bundle, error)
 
 func (j *jobRunner) run(t itemTask) {
 	s := j.s
+	skip := false
 	b, err := j.update(t.orgID, t.bundleID, func(b *Bundle) {
+		if b.Items[t.n-1].Status != "queued" { // phase 2: cancelled by operations (admin_ops.go)
+			skip = true
+			return
+		}
 		if b.Status == "queued" {
 			b.Status = "running"
 		}
@@ -104,6 +109,9 @@ func (j *jobRunner) run(t itemTask) {
 	})
 	if err != nil {
 		log.Printf("platform: bundle %s: %v", t.bundleID, err)
+		return
+	}
+	if skip {
 		return
 	}
 	it := b.Items[t.n-1]
@@ -124,6 +132,7 @@ func (j *jobRunner) run(t itemTask) {
 		x := &b.Items[t.n-1]
 		if rerr != nil {
 			x.Status, x.Error = "failed", truncate(rerr.Error(), 500)
+			x.Blockers = itemBlockers(rerr) // phase 2: keep the renderer\'s blocker details
 			b.Failed++
 		} else {
 			x.Status, x.Pages, x.MissingCount = "done", res.Pages, len(res.Missing)
@@ -167,7 +176,7 @@ func truncate(s string, n int) string {
 
 // renderItem gathers the facts for one item and calls the renderer.
 func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, error) {
-	entry, ok := s.lib.Get(it.FormatID)
+	entry, ok := s.libFor(b.OrgID).Get(it.FormatID) // phase 2 D
 	if !ok {
 		return nil, fmt.Errorf("format %s is no longer in the library", it.FormatID)
 	}
@@ -206,7 +215,7 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
-	return safeRender(ctx, s.rend, workforce.RenderRequest{
+	return safeRender(s.govRenderContext(ctx, entry.ID), s.rend, workforce.RenderRequest{ // phase 2 D: builder page setup
 		// phase 2 A: Org is the location's legal employer (entities.go)
 		Entry: entry, Org: s.employerOrg(org, loc), Location: loc, Period: it.Period, Employees: emps, Months: months, History: history,
 		Watermark: true, Status: bundleStatusText, PreparedAt: s.now(),
@@ -250,6 +259,9 @@ func sanitizeName(s string) string {
 const maxActiveBundlesPerOrg = 3
 
 func (s *Server) handleCreateBundle(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	if e := s.intakeOpen(w); e != nil { // phase 2: operations intake switch
+		return e
+	}
 	var req workforce.BundleRequest
 	if e := decodeJSON(r, &req); e != nil {
 		return e
@@ -278,7 +290,7 @@ func (s *Server) handleCreateBundle(w http.ResponseWriter, r *http.Request, _ pa
 			b.Skipped = append(b.Skipped, ap)
 			continue
 		}
-		entry, ok := s.lib.Get(ap.FormatID)
+		entry, ok := s.libFor(a.Org.ID).Get(ap.FormatID) // phase 2 D
 		if !ok {
 			ap.State, ap.Reason = "format_not_supplied", "format not found in the library"
 			b.Skipped = append(b.Skipped, ap)
@@ -368,6 +380,8 @@ func (s *Server) finishBundle(b Bundle) {
 		switch {
 		case zerr != nil:
 			x.Status, x.Error = "failed", "bundle archive could not be assembled: "+truncate(zerr.Error(), 300)
+		case x.Done == 0 && allCancelled(x): // phase 2: cancelled by operations
+			x.Status = "cancelled"
 		case x.Failed == 0:
 			x.Status = "done"
 		case x.Done == 0:

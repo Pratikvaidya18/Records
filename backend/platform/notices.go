@@ -516,6 +516,9 @@ func (s *Server) handlePutNoticeData(w http.ResponseWriter, r *http.Request, p p
 const maxNoticeLocations = 20
 
 func (s *Server) handleCreateNoticePack(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	if e := s.intakeOpen(w); e != nil { // phase 2: operations intake switch
+		return e
+	}
 	var req NoticePackRequest
 	if e := decodeJSON(r, &req); e != nil {
 		return e
@@ -618,6 +621,9 @@ func (s *Server) runNoticePack(t noticeTask) {
 	st, e := s.noticeStore()
 	g := s.noticeGen()
 	if e != nil || g == nil {
+		return
+	}
+	if cur, err := st.pack(t.orgID, t.id); err == nil && cur.Status != "queued" { // phase 2: cancelled by operations
 		return
 	}
 	pk, err := st.updatePack(t.orgID, t.id, func(p *NoticePack) { p.Status = "running" })

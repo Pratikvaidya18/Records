@@ -37,7 +37,7 @@ func (s *Server) handleLibrary(w http.ResponseWriter, r *http.Request, _ params,
 	if len(text) > 200 {
 		return errf(http.StatusBadRequest, "bad_query", "q too long")
 	}
-	all := s.lib.All()
+	all := s.libFor(s.optionalOrgID(r)).All() // phase 2 D: + builder publications for this org
 	out := []formatSummary{}
 	byAct, byState := map[string]int{}, map[string]int{}
 	for _, e := range all {
@@ -68,7 +68,7 @@ func (s *Server) handleLibrary(w http.ResponseWriter, r *http.Request, _ params,
 }
 
 func (s *Server) handleLibraryEntry(w http.ResponseWriter, r *http.Request, p params, _ *authCtx) *apiError {
-	e, ok := s.lib.Get(p["id"])
+	e, ok := s.libFor(s.optionalOrgID(r)).Get(p["id"]) // phase 2 D
 	if !ok {
 		return errNotFoundAPI
 	}
@@ -77,7 +77,7 @@ func (s *Server) handleLibraryEntry(w http.ResponseWriter, r *http.Request, p pa
 }
 
 func (s *Server) handleLibraryPreview(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-	e, ok := s.lib.Get(p["id"])
+	e, ok := s.libFor(a.Org.ID).Get(p["id"]) // phase 2 D
 	if !ok {
 		return errNotFoundAPI
 	}
@@ -96,7 +96,7 @@ func (s *Server) handleLibraryPreview(w http.ResponseWriter, r *http.Request, p 
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 60*time.Second)
 	defer cancel()
-	res, err := safeRender(ctx, s.rend, workforce.RenderRequest{
+	res, err := safeRender(s.govRenderContext(ctx, e.ID), s.rend, workforce.RenderRequest{
 		Entry: e, Org: a.Org, Location: workforce.Location{State: e.State}, Period: period,
 		Watermark: true, Status: "Blank format preview", PreparedAt: s.now(),
 	})
@@ -377,7 +377,7 @@ func (s *Server) checkBundleRequest(a *authCtx, req *workforce.BundleRequest) (w
 		req.ActCodes[i] = strings.ToLower(strings.TrimSpace(c))
 	}
 	for _, id := range req.FormatIDs {
-		if _, ok := s.lib.Get(id); !ok {
+		if _, ok := s.libFor(a.Org.ID).Get(id); !ok { // phase 2 D
 			return workforce.Dataset{}, nil, errf(http.StatusUnprocessableEntity, "unknown_format", "unknown format_id %q", id)
 		}
 	}
@@ -389,7 +389,11 @@ func (s *Server) checkBundleRequest(a *authCtx, req *workforce.BundleRequest) (w
 }
 
 func (s *Server) resolve(locs []workforce.Location, req workforce.BundleRequest) ([]workforce.Applicability, *apiError) {
-	items, err := safeCall(func() []workforce.Applicability { return s.comp.Resolve(s.lib, locs, req) })
+	lib := s.lib
+	if len(locs) > 0 {
+		lib = s.libFor(locs[0].OrgID) // phase 2 D: + builder publications for this org
+	}
+	items, err := safeCall(func() []workforce.Applicability { return s.comp.Resolve(lib, locs, req) })
 	if err != nil {
 		return nil, errf(http.StatusInternalServerError, "compliance_failed", "applicability could not be resolved")
 	}

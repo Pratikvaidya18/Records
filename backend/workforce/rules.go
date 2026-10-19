@@ -1,0 +1,53 @@
+package workforce
+
+// Validation rule catalogue and per-rule outcomes (workstream F). Each rule
+// in the compliance engine's catalogue reports one outcome per validation
+// run, so that a report says which rules ran, passed, failed, could not be
+// checked (with reasons), did not apply, or were locked by the plan tier.
+// Unknown, not run and unsupported never count as passed.
+
+// Rule outcome states.
+const (
+	RulePassed        = "passed"         // evaluated on every applicable record; no finding above info
+	RuleFailed        = "failed"         // at least one finding of severity warning or above
+	RulePartial       = "partial"        // evaluated on some records and passed there; others could not be checked
+	RuleNotChecked    = "not_checked"    // could not be evaluated: inputs or parameters missing (reasons given)
+	RuleNotApplicable = "not_applicable" // nothing in scope the rule applies to (reason given)
+	RuleLocked        = "locked"         // the rule's tier is above the plan; it ran, only counts are shown
+)
+
+// RuleOutcome is the result of one catalogue rule in one validation run.
+type RuleOutcome struct {
+	ID            string     `json:"id"`
+	Family        string     `json:"family"`
+	Title         string     `json:"title"`
+	Tier          string     `json:"tier"`
+	Status        string     `json:"status"`
+	LegacyCode    string     `json:"legacy_code,omitempty"`
+	Evaluations   int        `json:"evaluations"`        // records/groups the rule was evaluated on
+	Passed        int        `json:"passed_evaluations"` // of which clean
+	Findings      int        `json:"findings"`
+	Unchecked     []string   `json:"unchecked,omitempty"` // reasons some or all records could not be checked
+	Reason        string     `json:"reason,omitempty"`    // not_applicable / locked explanation
+	LegalRef      string     `json:"legal_ref"`
+	Provenance    Provenance `json:"provenance"`
+	EffectiveFrom string     `json:"effective_from,omitempty"`
+	EffectiveTo   string     `json:"effective_to,omitempty"`
+}
+
+// RuleFamilySummary counts rule outcomes for one family (or all rules).
+// Rules = Passed + Failed + Partial + NotChecked + NotApplicable + Locked,
+// and Run = Passed + Failed + Partial.
+type RuleFamilySummary struct {
+	Family        string `json:"family"`
+	Label         string `json:"label"`
+	Rules         int    `json:"rules"`
+	Run           int    `json:"run"`
+	Passed        int    `json:"passed"`
+	Failed        int    `json:"failed"`
+	Partial       int    `json:"partial"`
+	NotChecked    int    `json:"not_checked"`
+	NotApplicable int    `json:"not_applicable"`
+	Locked        int    `json:"locked"`
+	Findings      int    `json:"findings"`
+}

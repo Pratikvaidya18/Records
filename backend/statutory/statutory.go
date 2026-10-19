@@ -78,6 +78,11 @@ func blocked(code, field, msg string) error {
 
 // prepare builds the model, checks scripts, plans pages and writes the HTML.
 func prepare(req workforce.RenderRequest) (*document, error) {
+	return prepareWith(req, PageSetup{})
+}
+
+// prepareWith is prepare with a builder page setup (pagesetup.go).
+func prepareWith(req workforce.RenderRequest, setup PageSetup) (*document, error) {
 	if strings.TrimSpace(req.Entry.ID) == "" {
 		return nil, blocked("INVALID_FORMAT", "entry.id", "The format entry has no id.")
 	}
@@ -86,6 +91,7 @@ func prepare(req workforce.RenderRequest) (*document, error) {
 	if err != nil {
 		return nil, blocked("INVALID_PERIOD", "period", err.Error())
 	}
+	m.Setup = setup
 	metrics, err := render.PinnedMetrics()
 	if err != nil {
 		return nil, err
@@ -184,7 +190,7 @@ func prepare(req workforce.RenderRequest) (*document, error) {
 // Render produces the filled register as PDF and XLSX.
 func (r *Renderer) Render(ctx context.Context, req workforce.RenderRequest) (*workforce.RenderResult, error) {
 	req.Entry = completeDayColumns(req.Entry, req.Period)
-	doc, err := prepare(req)
+	doc, err := prepareWith(req, pageSetupFrom(ctx))
 	if err != nil {
 		return nil, err
 	}

@@ -84,7 +84,8 @@ func planByID(id string) (plan, bool) {
 }
 
 func (s *Server) handlePlans(w http.ResponseWriter, r *http.Request, _ params, _ *authCtx) *apiError {
-	writeJSON(w, http.StatusOK, map[string]any{"plans": plans, "tiers": tiers, "currency": "INR", "price_note": priceNote, "payments": s.paymentsMode(), "test_mode": s.cfg.TestModePayments})
+	ps, ver := s.currentPlans() // phase 2: published pricing (admin_pricing.go)
+	writeJSON(w, http.StatusOK, map[string]any{"plans": ps, "pricing_version": ver, "tiers": tiers, "currency": "INR", "price_note": priceNote, "payments": s.paymentsMode(), "test_mode": s.cfg.TestModePayments})
 	return nil
 }
 
@@ -194,7 +195,7 @@ func (s *Server) handleCheckout(w http.ResponseWriter, r *http.Request, _ params
 			return errf(http.StatusBadRequest, "invalid_idempotency_key", "Idempotency-Key must be printable ASCII")
 		}
 	}
-	p, ok := planByID(req.PlanID)
+	p, ok := s.currentPlan(req.PlanID) // phase 2: published pricing applies to new checkouts
 	if !ok {
 		return errf(http.StatusUnprocessableEntity, "invalid_plan", "unknown plan_id %q", req.PlanID)
 	}

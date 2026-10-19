@@ -274,7 +274,11 @@ func planLayout(m *docModel, ms measurer, status string) (*layoutPlan, error) {
 		if !ok {
 			return nil, lastErr
 		}
+		if !m.Setup.allows(sz) { // builder page setup (pagesetup.go)
+			continue
+		}
 		pc := pageClassFor(sz, ncols)
+		m.Setup.apply(&pc)
 		// On A3 only: smaller type, then tighter minimum widths (more wrapping
 		// of headings and text; numbers are never wrapped or shrunk below 5.5pt).
 		for _, v := range []struct {
@@ -907,7 +911,13 @@ table.g td.note{text-align:center;color:%s;font-style:normal}
 	if req.Watermark {
 		wh := H * 0.52
 		ww := wh * watermarkW / watermarkH
-		fmt.Fprintf(&d, ".wm{position:absolute;z-index:0;pointer-events:none;left:%spt;top:%spt;width:%spt;height:%spt;background:url(data:image/png;base64,%s) center/contain no-repeat}\n", f2((W-ww)/2), f2((H-wh)/2), f2(ww), f2(wh), base64.StdEncoding.EncodeToString(as.watermark))
+		left, top := (W-ww)/2, (H-wh)/2
+		if m.Setup.WatermarkZone == "footer" { // small mark in the bottom-right margin (pagesetup.go)
+			wh = math.Max(math.Min(pc.MB-6, 28), 10)
+			ww = wh * watermarkW / watermarkH
+			left, top = W-pc.MR-ww, H-wh-3
+		}
+		fmt.Fprintf(&d, ".wm{position:absolute;z-index:0;pointer-events:none;left:%spt;top:%spt;width:%spt;height:%spt;background:url(data:image/png;base64,%s) center/contain no-repeat}\n", f2(left), f2(top), f2(ww), f2(wh), base64.StdEncoding.EncodeToString(as.watermark))
 	}
 	d.WriteString("</style></head><body>\n")
 	total := len(lp.Pages)

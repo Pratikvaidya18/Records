@@ -335,7 +335,7 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request, _ params
 	now := s.now()
 	org := workforce.Org{ID: newID("org_"), Name: orgName, Kind: req.OrgKind, CreatedAt: now}
 	u := User{ID: newID("usr_"), OrgID: org.ID, Name: name, Email: email, PasswordHash: ph, CreatedAt: now, Role: defaultAdminRole(org.Kind)}
-	sub := Subscription{OrgID: org.ID, Status: "trial", TrialTier: workforce.TierFree, BundleLimit: trialBundleCap, CreatedAt: now}
+	sub := Subscription{OrgID: org.ID, Status: "trial", TrialTier: workforce.TierFree, BundleLimit: s.trialAllowance(), CreatedAt: now} // phase 2: published pricing
 	if err := s.repo.CreateAccount(u, org, sub); err != nil {
 		if errors.Is(err, ErrConflict) {
 			return errf(http.StatusConflict, "email_taken", "an account with this email already exists")
@@ -429,6 +429,6 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request, _ params, a *a
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"user": viewUser(a.User), "org": a.Org, "csrf": a.Session.CSRF, "subscription": sub,
 		"role": a.Role.ID, "role_label": a.Role.Label, "workspace": a.Role.Workspace, "org_kind": kind,
-		"capabilities": capsList, "location_ids": loc})
+		"capabilities": capsList, "location_ids": loc, "acting": a.actingView()})
 	return nil
 }
