@@ -54,6 +54,13 @@ const GovRules = {name: 'GovRules', render: () => h(Unavailable, {screenId: 'GOV
   h(Rules, {embedded: true}),
 ])};
 
+// Owner-sitemap screens (phase 2 workstream H), loaded on first use.
+const OWNER_PAGES = Object.fromEntries(Object.entries(import.meta.glob('./pages/owner/*.vue')).map(([path, load]) => [path.split('/').pop().replace('.vue', ''), defineAsyncComponent(load)]));
+const OWNER_PAGE_OF = {'CL-SCOPE-01': 'ScopeBuilder', 'CL-SCOPE-02': 'ScopeMatrix', 'CL-SCOPE-03': 'ObligationDetail', 'CL-SCOPE-04': 'ScopeOverrides', 'CL-SCOPE-05': 'ScopeRequests',
+  'CL-RUN-03': 'ApplicabilityConfig', 'CL-EVD-01': 'EvidenceVault', 'CL-REC-01': 'RecordsWorkspace', 'CL-REC-02': 'EvidenceUpload', 'CL-REC-03': 'RecordsBinder',
+  'CL-REP-02': 'RegisterViewer', 'CL-REP-04': 'BinderExport', 'CL-INS-01': 'InsightsScore', 'CL-INS-02': 'Anomalies', 'CL-INS-03': 'Recommendations', 'CL-INS-04': 'Trends',
+  'CL-TASK-01': 'Tasks', 'CL-TASK-02': 'TaskDetail', 'CL-TASK-03': 'TaskSla', 'ADM-SCORE-01': 'ScoreConfig', 'ADM-ANOM-01': 'AnomalyConfig'};
+
 // Screen id (or extra route name) → [component, props].
 const PAGES = {
   PUB01: [Landing], PUB02: [Pricing], PUB03: [Coverage], PUB04: [Login], PUB05: [Onboarding], PUB06: [Help], signup: [Signup],
@@ -68,6 +75,7 @@ const PAGES = {
 const EXTRA_TITLES = {signup: 'Create your account', data: 'Data', 'library-detail': 'Format', classic: 'Classic mapping workspace', 'notice-data': 'Notice data'};
 function pageFor(name) {
   if (PAGES[name]) return PAGES[name];
+  if (OWNER_PAGE_OF[name]) return [OWNER_PAGES[OWNER_PAGE_OF[name]]];
   if (/^RUN\d+$/.test(name)) return [Records];
   return [Unavailable, {screenId: name}];
 }

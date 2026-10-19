@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Insights (workstream H): CL-INS-01 compliance score, ADM-SCORE-01 score

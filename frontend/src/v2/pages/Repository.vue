@@ -7,6 +7,8 @@ import {ref, reactive, computed, onMounted} from 'vue';
 import RLink from '../components/RLink.vue';
 import ApiAlert from '../components/ApiAlert.vue';
 import Library from './Library.vue';
+import PackLock from '../components/owner/PackLock.vue'; // phase 2 H: lock as final
+import {refreshPacks} from '../components/owner/packs.js';
 import {downloadFile, openPdf} from '../api.js';
 import {route, setQuery} from '../router.js';
 import {store, refreshBundles, refreshLocations, bundleDetail, locationName, byNewest} from '../store.js';
@@ -32,7 +34,7 @@ const f = reactive({
 async function load() {
   loading.value = true; error.value = null;
   try {
-    await Promise.all([refreshBundles(), store.locations ? null : refreshLocations().catch(() => {})]);
+    await Promise.all([refreshBundles(), store.locations ? null : refreshLocations().catch(() => {}), refreshPacks()]);
     const list = byNewest(store.bundles).slice(0, MAX_DETAIL);
     const got = await Promise.allSettled(list.map(b => bundleDetail(b.id)));
     const d = {};
@@ -121,6 +123,7 @@ async function download(b) {
                 <td class="r-small">{{ dateLabel(b.created_at) }}</td>
                 <td class="r-nowrap">
                   <button type="button" class="r-btn r-sm" :disabled="!canDownload(b) || downloading === b.id" :aria-label="'Download ZIP of ' + b.id" @click="download(b)">{{ downloading === b.id ? 'Preparing…' : 'Download ZIP' }}</button>
+                  <PackLock :bundle="b" />
                 </td>
               </tr>
               <tr v-if="!shownBundles.length"><td colspan="7" class="r-empty">No bundles match these filters.</td></tr>
