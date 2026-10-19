@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Persistence for workstream H (phase 2): scope versions, scope overrides
@@ -59,7 +61,7 @@ type ScopeItem struct {
 	AutoGeneration        string   `json:"auto_generation"` // Y | N
 	TemplateStatus        string   `json:"template_status"` // mapped | not_found
 	Domains               []string `json:"data_domains"`    // Employee | Earnings | AttLeave | Accident
-	Status                string   `json:"status"`          // applicable | not_applicable | insufficient_evidence | format_not_supplied
+	Status                string   `json:"status"`          // applicable | not_applicable | insufficient_evidence | format_not_supplied | superseded | not_computed
 	Remarks               string   `json:"remarks,omitempty"`
 	Priority              string   `json:"priority,omitempty"`
 	Penalty               string   `json:"penalty,omitempty"`

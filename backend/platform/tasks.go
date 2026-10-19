@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Tasks (workstream H): CL-TASK-01 tasks home (mine / all / overdue / by
@@ -226,6 +228,10 @@ func (s *Server) hVisibleTasks(a *authCtx) ([]WorkTask, *apiError) {
 }
 
 func (s *Server) hHandleListTasks(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	limit, offset, e := hPageParams(r)
+	if e != nil {
+		return e
+	}
 	s.hSweepSLA(a.Org.ID)
 	list, e := s.hVisibleTasks(a)
 	if e != nil {
@@ -280,7 +286,8 @@ func (s *Server) hHandleListTasks(w http.ResponseWriter, r *http.Request, _ para
 			members = append(members, map[string]string{"id": u.ID, "name": u.Name})
 		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": items, "counts": counts, "by_run": byRun, "types": hTaskTypes, "members": members, "me": a.User.ID})
+	page, next := hPage(items, limit, offset)
+	writeJSON(w, http.StatusOK, map[string]any{"items": page, "next_offset": next, "total": len(items), "counts": counts, "by_run": byRun, "types": hTaskTypes, "members": members, "me": a.User.ID})
 	return nil
 }
 
@@ -303,9 +310,15 @@ func (s *Server) hHandleGetTask(w http.ResponseWriter, r *http.Request, p params
 	}
 	v := hTaskView(t, s.now())
 	atts := []RecordEvidence{}
-	for _, id := range t.Attachments {
-		if ev, err := s.repo.RecordEvidence(a.Org.ID, id); err == nil {
-			atts = append(atts, ev)
+	if len(t.Attachments) > 0 {
+		all, err := s.repo.ListRecordEvidence(a.Org.ID)
+		if err != nil {
+			return repoErr(err)
+		}
+		for _, ev := range all {
+			if contains(t.Attachments, ev.ID) {
+				atts = append(atts, ev)
+			}
 		}
 	}
 	v["attachments"] = atts
