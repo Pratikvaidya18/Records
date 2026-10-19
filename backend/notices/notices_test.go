@@ -420,3 +420,48 @@ func TestGenerateWithLibreOffice(t *testing.T) {
 		}
 	}
 }
+
+// TestRenderMatrix generates packs for synthetic locations across the
+// state rules and writes them to RECORDS_NOTICES_RENDER_DIR for visual QA
+// (qa/verify_notices.py, pdftoppm). Skipped unless that variable is set.
+func TestRenderMatrix(t *testing.T) {
+	dir := os.Getenv("RECORDS_NOTICES_RENDER_DIR")
+	if dir == "" {
+		t.Skip("set RECORDS_NOTICES_RENDER_DIR")
+	}
+	p := loadPack(t)
+	g := &Generator{Pack: p, Engine: testEngine(t), TempDir: t.TempDir()}
+	tr := true
+	rows := map[string][]map[string]string{
+		"wage_rates": {{"category": "Unskilled (illustrative)", "basic": "15,000", "vda": "1,200", "total_day": "623", "total_month": "16,200"}},
+		"fines":      {{"act_or_omission": "Wilful damage to property (synthetic)", "approval_ref": "Synthetic approval 01-04-2026", "max_fine": "3% of wages"}},
+		"icc":        {{"name": "A. Presiding (synthetic)", "role": "Presiding Officer", "contact": "icc@records.example"}},
+		"rest_days":  {{"employee_group": "All", "rest_day": "Sunday", "effective_from": "2026-01-01"}},
+		"shifts":     {{"shift": "General", "from": "09:00", "to": "17:30", "rest_interval": "13:00 to 13:30", "weekly_holiday": "Sunday"}},
+	}
+	var packs []*LocationPack
+	for i, c := range []struct{ state, sphere string }{{"Delhi", "Central"}, {"Andhra Pradesh", "State"}, {"Uttar Pradesh", "State"}, {"Rajasthan", "State"}, {"Tamil Nadu", "State"}, {"Gujarat", "State"}} {
+		s := src(c.state, c.sphere, 350, map[string]string{"women_employed": "Yes", "include_old_law": "Yes", "clra_applicable": "Yes", "ismw_applicable": "Yes",
+			"notice_date": "2026-10-19", "inspector_cum_facilitator_name_address": "Inspector-cum-Facilitator (synthetic), Demo Office", "holidays_source": HolidaySourceCalendar}, rows)
+		s.Location.ID = "loc_" + string(rune('a'+i))
+		s.Location.Name = "Synthetic " + c.state + " site"
+		lp, err := g.Generate(context.Background(), s, Options{IncludeDraft: &tr}, time.Date(2026, 10, 19, 0, 0, 0, 0, time.UTC))
+		if err != nil {
+			t.Fatal(err)
+		}
+		lp.Folder = lp.LocationName
+		for _, r := range lp.Report {
+			if r.Status == "docx_only" {
+				t.Errorf("%s %s %s: %s", c.state, r.ItemID, r.Lang, r.Note)
+			}
+		}
+		packs = append(packs, lp)
+	}
+	z, _, err := Zip(packs, "render matrix (synthetic)", nil, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "matrix.zip"), z, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
