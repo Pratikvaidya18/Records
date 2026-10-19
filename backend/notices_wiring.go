@@ -33,6 +33,16 @@ func wireNotices(srv *platform.Server, formatsDir string, getenv func(string) st
 			extra = append(extra, abs)
 		}
 	}
+	// Noto Sans for the other Indic scripts: TTF converted unchanged from the
+	// statutory renderer's pinned @fontsource WOFF2 files (OFL; hashes in
+	// backend/notices/fonts/FONTS_MANIFEST.json), so no system font package
+	// is needed.
+	noticeFonts := filepath.Join(filepath.Dir(formatsDir), "..", "backend", "notices", "fonts")
+	if fi, err := os.Stat(noticeFonts); err == nil && fi.IsDir() {
+		if abs, err := filepath.Abs(noticeFonts); err == nil {
+			extra = append(extra, abs)
+		}
+	}
 	eng, why := notices.NewEngine(getenv, extra)
 	g := &notices.Generator{Pack: pack, Engine: eng, Why: why}
 	if why != nil {
