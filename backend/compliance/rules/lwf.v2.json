@@ -1,0 +1,1729 @@
+{
+ "version": "lwf.v2",
+ "note": "Encoded from the owner's workbooks (read-only) by tools/owner_data/extract_tables.py. Status owner_supplied_unverified: not checked against gazette text. 'current' = Matrix/Labour Welfare Fund.xlsx; the earlier statewise matrix is kept for comparison.",
+ "states": [
+  {
+   "state": "Andhra Pradesh",
+   "state_label": "Andhra Pradesh",
+   "applicable": true,
+   "frequency": "Yearly",
+   "employee_contribution": 30.0,
+   "employer_contribution": 70.0,
+   "deduction_months": [
+    12
+   ],
+   "when_to_deduct": "From December Salary",
+   "payment_deadline": "31st January",
+   "applicability": "Any Employer/Establishment employing one or more employees/persons",
+   "employees_covered": "All employees except those employed mainly in a managerial capacity or who is employed as an apprentice or on part-time basis",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 5,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 5",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Chandigarh",
+   "state_label": "Chandigarh",
+   "applicable": true,
+   "frequency": "Monthly",
+   "employee_contribution": 5.0,
+   "employer_contribution": 20.0,
+   "deduction_months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "when_to_deduct": "From Monlthy Salary",
+   "payment_deadline": "15th October & 15th April",
+   "applicability": "Any Employer/Establishment employing ten or more employees/persons",
+   "employees_covered": "All Employees who draws salary upto Rs 15,000 per month",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 6,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 6",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Chhattisgarh",
+   "state_label": "Chhattisgarh",
+   "applicable": true,
+   "frequency": "Half Yearly",
+   "employee_contribution": 15.0,
+   "employer_contribution": 45.0,
+   "deduction_months": [
+    6,
+    12
+   ],
+   "when_to_deduct": "From June and December Salary",
+   "payment_deadline": "15th July & 15th January",
+   "applicability": "Any Employer/Establishment employing one or more employees/persons",
+   "employees_covered": "All employees except those above managerial or supervisory capacity drawing salary above Rs 10,000 per month",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 7,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 7",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Delhi",
+   "state_label": "Delhi",
+   "applicable": true,
+   "frequency": "Half Yearly",
+   "employee_contribution": 0.75,
+   "employer_contribution": 2.25,
+   "deduction_months": [
+    6,
+    12
+   ],
+   "when_to_deduct": "From June and December Salary",
+   "payment_deadline": "15th July & 15th January",
+   "applicability": "Any Employer/Establishment employing five or more employees/persons",
+   "employees_covered": "All employees except those working in the managerial or supervisory capacity and drawing wages exceeding Rupees Two thousand Five Hundred only per month.",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 8,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 8",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Goa",
+   "state_label": "Goa",
+   "applicable": true,
+   "frequency": "Half Yearly",
+   "employee_contribution": 60.0,
+   "employer_contribution": 180.0,
+   "deduction_months": [
+    6,
+    12
+   ],
+   "when_to_deduct": "From June and December Salary",
+   "payment_deadline": "31st July & 31st January",
+   "applicability": "Any Employer/Establishment employing one or more employees/persons",
+   "employees_covered": "All employees except those working in managerial or supervisory capacity and drawing wages exceeding rupees one thousand six hundred only per month",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 9,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 9",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Gujarat",
+   "state_label": "Gujarat",
+   "applicable": true,
+   "frequency": "Half Yearly",
+   "employee_contribution": 6.0,
+   "employer_contribution": 12.0,
+   "deduction_months": [
+    6,
+    12
+   ],
+   "when_to_deduct": "From June and December Salary",
+   "payment_deadline": "31st July & 31st January",
+   "applicability": "Any Employer/Establishment employing ten or more employees/persons",
+   "employees_covered": "All employees except those working in managerial or supervisory capacity and drawing wages exceeding rupees three thousand and five hundred per month",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 10,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 10",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Haryana",
+   "state_label": "Haryana",
+   "applicable": true,
+   "frequency": "Monthly",
+   "employee_contribution": 35.0,
+   "employer_contribution": 70.0,
+   "deduction_months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "when_to_deduct": "From Montly Salary",
+   "payment_deadline": "Last day of the Month (Choice to pay Quarterly, Half Yearly or Annually)",
+   "applicability": "Any Employer/Establishment employing ten or more employees/persons",
+   "employees_covered": "All employees are covered",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 11,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 11",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Karnataka",
+   "state_label": "Karnataka",
+   "applicable": true,
+   "frequency": "Yearly",
+   "employee_contribution": 50.0,
+   "employer_contribution": 100.0,
+   "deduction_months": [
+    12
+   ],
+   "when_to_deduct": "December Salary",
+   "payment_deadline": "15th January",
+   "applicability": "Any Employer/Establishment employing ten or more employees/persons",
+   "employees_covered": "All employees who are employed for wages to do any work skilled or unskilled, manual or clerical, in an establishment.",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 12,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 12",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Kerala",
+   "state_label": "Kerala",
+   "applicable": true,
+   "frequency": "Monthly",
+   "employee_contribution": 50.0,
+   "employer_contribution": 50.0,
+   "deduction_months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "when_to_deduct": "Monthly Salary",
+   "payment_deadline": "5th of Every Month",
+   "applicability": "Any Employer/Establishment employing one or more employees/persons",
+   "employees_covered": "All employees are covered",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 13,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 13",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Madhya Pradesh",
+   "state_label": "Madhya Pradesh",
+   "applicable": true,
+   "frequency": "Half Yearly",
+   "employee_contribution": 10.0,
+   "employer_contribution": 50.0,
+   "deduction_months": [
+    6,
+    12
+   ],
+   "when_to_deduct": "From June and December Salary",
+   "payment_deadline": "15th July & 15th January",
+   "applicability": "Any Employer/Establishment employing one or more employees/persons",
+   "employees_covered": "All employees except those working in the managerial or supervisory capacity and drawing salary exceeding Rs 10,000 per month",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 14,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 14",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Maharashtra",
+   "state_label": "Maharashtra",
+   "applicable": true,
+   "frequency": "Half Yearly",
+   "employee_contribution": 25.0,
+   "employer_contribution": 75.0,
+   "deduction_months": [
+    6,
+    12
+   ],
+   "when_to_deduct": "From June and December Salary",
+   "payment_deadline": "15th July & 15th January",
+   "applicability": "Any Employer/Establishment employing five or more employees/persons",
+   "employees_covered": "All employees except those working in the managerial or supervisory capacity not exceeding Rs. 3000/- per month",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 15,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 15",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Maharashtra",
+   "state_label": "Maharashtra",
+   "applicable": true,
+   "frequency": "Half Yearly",
+   "employee_contribution": 25.0,
+   "employer_contribution": 75.0,
+   "deduction_months": [
+    6,
+    12
+   ],
+   "when_to_deduct": "30th June 31st December",
+   "payment_deadline": "15th July 15th January",
+   "applicability": "",
+   "employees_covered": "All employees except those working in the managerial or supervisory capacity and drawing wages exceeding Rs. 3000/- per month",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 16,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 16",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Odisha",
+   "state_label": "Odisha",
+   "applicable": true,
+   "frequency": "Half Yearly",
+   "employee_contribution": 10.0,
+   "employer_contribution": 20.0,
+   "deduction_months": [
+    6,
+    12
+   ],
+   "when_to_deduct": "From June and December Salary",
+   "payment_deadline": "15th July & 15th January",
+   "applicability": "Any Employer/Establishment employing twenty or more employees/persons",
+   "employees_covered": "All employees except those working in the managerial or supervisory capacity and who is employed as an apprentice or on part-time basis.",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 17,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 17",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Punjab",
+   "state_label": "Punjab",
+   "applicable": true,
+   "frequency": "Monthly",
+   "employee_contribution": 5.0,
+   "employer_contribution": 20.0,
+   "deduction_months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "when_to_deduct": "From Monthly Salary",
+   "payment_deadline": "15th April & 15th October",
+   "applicability": "Any Employer/Establishment employing ten or more employees/persons",
+   "employees_covered": "Any person who is employed for hire or reward to do any work, skilled or unskilled, manual or clerical, in an establishment.",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 18,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 18",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Tamil Nadu",
+   "state_label": "Tamil Nadu (Differs acccording to Municipalities)",
+   "applicable": true,
+   "frequency": "Yearly",
+   "employee_contribution": 20.0,
+   "employer_contribution": 40.0,
+   "deduction_months": [
+    12
+   ],
+   "when_to_deduct": "From December Salary",
+   "payment_deadline": "31st January",
+   "applicability": "Any Employer/Establishment employing five or more employees/persons",
+   "employees_covered": "All employees except those working in managerial or supervisory capacity and drawing wages exceeding rupees Fifteen thousand per month or who is employed as an apprentice or on part-time basis",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 19,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 19",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Telangana",
+   "state_label": "Telangana",
+   "applicable": true,
+   "frequency": "Yearly",
+   "employee_contribution": 2.0,
+   "employer_contribution": 5.0,
+   "deduction_months": [
+    12
+   ],
+   "when_to_deduct": "From December Salary",
+   "payment_deadline": "31st January",
+   "applicability": "Any Employer/Establishment employing twenty or more employees/persons",
+   "employees_covered": "All Employees except those working in the managerial or supervisory capacity and drawing wages exceeding rupees one thousand six hundred per month",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 20,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 20",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "West Bengal",
+   "state_label": "West Bengal",
+   "applicable": true,
+   "frequency": "Half Yearly",
+   "employee_contribution": 3.0,
+   "employer_contribution": 30.0,
+   "deduction_months": [
+    6,
+    12
+   ],
+   "when_to_deduct": "From June and December Salary",
+   "payment_deadline": "15th July & 15th January",
+   "applicability": "Any Employer/Establishment employing ten or more employees/persons",
+   "employees_covered": "All Employees except those working in the managerial or supervisory capacity and drawing wages exceeding rupees one thousand six hundred per month",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 21,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 21",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Andaman & Nicobar Islands",
+   "state_label": "Andaman and Nicobar Islands",
+   "applicable": false,
+   "frequency": "-",
+   "employee_contribution": null,
+   "employer_contribution": null,
+   "deduction_months": [],
+   "when_to_deduct": "-",
+   "payment_deadline": "-",
+   "applicability": "-",
+   "employees_covered": "-",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 22,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 22",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Arunachal Pradesh",
+   "state_label": "Arunachal Pradesh",
+   "applicable": false,
+   "frequency": "-",
+   "employee_contribution": null,
+   "employer_contribution": null,
+   "deduction_months": [],
+   "when_to_deduct": "-",
+   "payment_deadline": "-",
+   "applicability": "-",
+   "employees_covered": "-",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 23,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 23",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Assam",
+   "state_label": "Assam",
+   "applicable": false,
+   "frequency": "-",
+   "employee_contribution": null,
+   "employer_contribution": null,
+   "deduction_months": [],
+   "when_to_deduct": "-",
+   "payment_deadline": "-",
+   "applicability": "-",
+   "employees_covered": "-",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 24,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 24",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Bihar",
+   "state_label": "Bihar",
+   "applicable": false,
+   "frequency": "-",
+   "employee_contribution": null,
+   "employer_contribution": null,
+   "deduction_months": [],
+   "when_to_deduct": "-",
+   "payment_deadline": "-",
+   "applicability": "-",
+   "employees_covered": "-",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 25,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 25",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Dadra and Nagar Haveli and Daman and Diu",
+   "state_label": "Dadra and Nagar Haveli",
+   "applicable": false,
+   "frequency": "-",
+   "employee_contribution": null,
+   "employer_contribution": null,
+   "deduction_months": [],
+   "when_to_deduct": "-",
+   "payment_deadline": "-",
+   "applicability": "-",
+   "employees_covered": "-",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 26,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 26",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Dadra and Nagar Haveli and Daman and Diu",
+   "state_label": "Daman and Diu",
+   "applicable": false,
+   "frequency": "-",
+   "employee_contribution": null,
+   "employer_contribution": null,
+   "deduction_months": [],
+   "when_to_deduct": "-",
+   "payment_deadline": "-",
+   "applicability": "-",
+   "employees_covered": "-",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 27,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 27",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Himachal Pradesh",
+   "state_label": "Himachal Pradesh",
+   "applicable": false,
+   "frequency": "-",
+   "employee_contribution": null,
+   "employer_contribution": null,
+   "deduction_months": [],
+   "when_to_deduct": "-",
+   "payment_deadline": "-",
+   "applicability": "-",
+   "employees_covered": "-",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 28,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 28",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Jammu and Kashmir",
+   "state_label": "Jammu and Kashmir",
+   "applicable": false,
+   "frequency": "-",
+   "employee_contribution": null,
+   "employer_contribution": null,
+   "deduction_months": [],
+   "when_to_deduct": "-",
+   "payment_deadline": "-",
+   "applicability": "-",
+   "employees_covered": "-",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 29,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 29",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Jharkhand",
+   "state_label": "Jharkhand",
+   "applicable": false,
+   "frequency": "-",
+   "employee_contribution": null,
+   "employer_contribution": null,
+   "deduction_months": [],
+   "when_to_deduct": "-",
+   "payment_deadline": "-",
+   "applicability": "-",
+   "employees_covered": "-",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 30,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 30",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Ladakh",
+   "state_label": "Ladakh",
+   "applicable": false,
+   "frequency": "-",
+   "employee_contribution": null,
+   "employer_contribution": null,
+   "deduction_months": [],
+   "when_to_deduct": "-",
+   "payment_deadline": "-",
+   "applicability": "-",
+   "employees_covered": "-",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 31,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 31",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Lakshadweep",
+   "state_label": "Lakshadweep",
+   "applicable": false,
+   "frequency": "-",
+   "employee_contribution": null,
+   "employer_contribution": null,
+   "deduction_months": [],
+   "when_to_deduct": "-",
+   "payment_deadline": "-",
+   "applicability": "-",
+   "employees_covered": "-",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 32,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 32",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Manipur",
+   "state_label": "Manipur",
+   "applicable": false,
+   "frequency": "-",
+   "employee_contribution": null,
+   "employer_contribution": null,
+   "deduction_months": [],
+   "when_to_deduct": "-",
+   "payment_deadline": "-",
+   "applicability": "-",
+   "employees_covered": "-",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 33,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 33",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Meghalaya",
+   "state_label": "Meghalaya",
+   "applicable": false,
+   "frequency": "-",
+   "employee_contribution": null,
+   "employer_contribution": null,
+   "deduction_months": [],
+   "when_to_deduct": "-",
+   "payment_deadline": "-",
+   "applicability": "-",
+   "employees_covered": "-",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 34,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 34",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Mizoram",
+   "state_label": "Mizoram",
+   "applicable": false,
+   "frequency": "-",
+   "employee_contribution": null,
+   "employer_contribution": null,
+   "deduction_months": [],
+   "when_to_deduct": "-",
+   "payment_deadline": "-",
+   "applicability": "-",
+   "employees_covered": "-",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 35,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 35",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Nagaland",
+   "state_label": "Nagaland",
+   "applicable": false,
+   "frequency": "-",
+   "employee_contribution": null,
+   "employer_contribution": null,
+   "deduction_months": [],
+   "when_to_deduct": "-",
+   "payment_deadline": "-",
+   "applicability": "-",
+   "employees_covered": "-",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 36,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 36",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Puducherry",
+   "state_label": "Puducherry",
+   "applicable": false,
+   "frequency": "-",
+   "employee_contribution": null,
+   "employer_contribution": null,
+   "deduction_months": [],
+   "when_to_deduct": "-",
+   "payment_deadline": "-",
+   "applicability": "-",
+   "employees_covered": "-",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 37,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 37",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Rajasthan",
+   "state_label": "Rajasthan",
+   "applicable": false,
+   "frequency": "-",
+   "employee_contribution": null,
+   "employer_contribution": null,
+   "deduction_months": [],
+   "when_to_deduct": "-",
+   "payment_deadline": "-",
+   "applicability": "-",
+   "employees_covered": "-",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 38,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 38",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Sikkim",
+   "state_label": "Sikkim",
+   "applicable": false,
+   "frequency": "-",
+   "employee_contribution": null,
+   "employer_contribution": null,
+   "deduction_months": [],
+   "when_to_deduct": "-",
+   "payment_deadline": "-",
+   "applicability": "-",
+   "employees_covered": "-",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 39,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 39",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Tripura",
+   "state_label": "Tripura",
+   "applicable": false,
+   "frequency": "-",
+   "employee_contribution": null,
+   "employer_contribution": null,
+   "deduction_months": [],
+   "when_to_deduct": "-",
+   "payment_deadline": "-",
+   "applicability": "-",
+   "employees_covered": "-",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 40,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 40",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Uttar Pradesh",
+   "state_label": "Uttar Pradesh",
+   "applicable": false,
+   "frequency": "-",
+   "employee_contribution": null,
+   "employer_contribution": null,
+   "deduction_months": [],
+   "when_to_deduct": "-",
+   "payment_deadline": "-",
+   "applicability": "-",
+   "employees_covered": "-",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 41,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 41",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Uttarakhand",
+   "state_label": "Uttarakhand",
+   "applicable": false,
+   "frequency": "-",
+   "employee_contribution": null,
+   "employer_contribution": null,
+   "deduction_months": [],
+   "when_to_deduct": "-",
+   "payment_deadline": "-",
+   "applicability": "-",
+   "employees_covered": "-",
+   "source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 42,
+    "label": "current"
+   },
+   "provenance": {
+    "source": "Matrix/Labour Welfare Fund.xlsx / LWF row 42",
+    "status": "owner_supplied_unverified"
+   }
+  }
+ ],
+ "earlier": [
+  {
+   "state": "Andhra Pradesh",
+   "state_label": "Andhra Pradesh",
+   "applicable": true,
+   "frequency": "Yearly",
+   "employee_contribution": 30.0,
+   "employer_contribution": 70.0,
+   "deduction_months": [
+    12
+   ],
+   "when_to_deduct": "From December Salary",
+   "payment_deadline": "31st January",
+   "applicability": "The Provisions of the Act shall be restricted to any Employer/Establishment employing one or more persons/employee",
+   "employees_covered": "All Employees except those working in the managerial or supervisory capacity and Apprentices",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 5,
+    "label": "earlier matrix"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx / LWF row 5",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Chandigarh",
+   "state_label": "Chandigarh",
+   "applicable": true,
+   "frequency": "Monthly",
+   "employee_contribution": 5.0,
+   "employer_contribution": 20.0,
+   "deduction_months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "when_to_deduct": "From Monlthy Salary",
+   "payment_deadline": "15th October & 15th April",
+   "applicability": "The Provisions of the Act shall be restricted to any Employer/Establishment employing one or more persons/employee",
+   "employees_covered": "All Employees who draws salary upto Rs 15,000 per month",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 6,
+    "label": "earlier matrix"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx / LWF row 6",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Chhattisgarh",
+   "state_label": "Chhattisgarh",
+   "applicable": true,
+   "frequency": "Half Yearly",
+   "employee_contribution": 15.0,
+   "employer_contribution": 45.0,
+   "deduction_months": [
+    6,
+    12
+   ],
+   "when_to_deduct": "From June and December Salary",
+   "payment_deadline": "15th July & 15th January",
+   "applicability": "The Provisions of the Act shall be restricted to any Employer/Establishment employing ten or more persons/employee",
+   "employees_covered": "All employees except those above managerial or supervisory capacity drawing salary above Rs 10,000 per month",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 7,
+    "label": "earlier matrix"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx / LWF row 7",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Delhi",
+   "state_label": "Delhi",
+   "applicable": true,
+   "frequency": "Half Yearly",
+   "employee_contribution": 0.75,
+   "employer_contribution": 2.25,
+   "deduction_months": [
+    6,
+    12
+   ],
+   "when_to_deduct": "From June and December Salary",
+   "payment_deadline": "15th July & 15th January",
+   "applicability": "The Provisions of the Act shall be restricted to any Employer/Establishment employing five or more persons/employee",
+   "employees_covered": "All employees except those above managerial or supervisory capacity",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 8,
+    "label": "earlier matrix"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx / LWF row 8",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Goa",
+   "state_label": "Goa",
+   "applicable": true,
+   "frequency": "Half Yearly",
+   "employee_contribution": 120.0,
+   "employer_contribution": 240.0,
+   "deduction_months": [
+    6,
+    12
+   ],
+   "when_to_deduct": "From June and December Salary",
+   "payment_deadline": "31st July & 31st January",
+   "applicability": "The Provisions of the Act shall be restricted to any Employer/Establishment employing five or more persons/employee",
+   "employees_covered": "All employees except those above managerial or supervisory capacity",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 9,
+    "label": "earlier matrix"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx / LWF row 9",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Gujarat",
+   "state_label": "Gujarat",
+   "applicable": true,
+   "frequency": "Half Yearly",
+   "employee_contribution": 6.0,
+   "employer_contribution": 12.0,
+   "deduction_months": [
+    6,
+    12
+   ],
+   "when_to_deduct": "From June and December Salary",
+   "payment_deadline": "31st July & 31st January",
+   "applicability": "The Provisions of the Act shall be restricted to any Employer/Establishment employing five or more persons/employee",
+   "employees_covered": "All employees except those above managerial or supervisory capacity",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 10,
+    "label": "earlier matrix"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx / LWF row 10",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Haryana",
+   "state_label": "Haryana",
+   "applicable": true,
+   "frequency": "Monthly",
+   "employee_contribution": 31.0,
+   "employer_contribution": 62.0,
+   "deduction_months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "when_to_deduct": "From Montly Salary",
+   "payment_deadline": "Last day of the Month (Choice to pay Quarterly, Half Yearly or Annually)",
+   "applicability": "The Provisions of the Act shall be restricted to any Employer/Establishment employing ten or more persons/employee",
+   "employees_covered": "All employees are covered",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 11,
+    "label": "earlier matrix"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx / LWF row 11",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Karnataka",
+   "state_label": "Karnataka",
+   "applicable": true,
+   "frequency": "Yearly",
+   "employee_contribution": 20.0,
+   "employer_contribution": 40.0,
+   "deduction_months": [
+    12
+   ],
+   "when_to_deduct": "December Salary",
+   "payment_deadline": "15th January",
+   "applicability": "The Provisions of the Act shall be restricted to any Employer/Establishment employing fifty or more persons/employee",
+   "employees_covered": "Effective December 2020 all employees except those working in the managerial or supervisory capacity",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 12,
+    "label": "earlier matrix"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx / LWF row 12",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Kerala",
+   "state_label": "Kerala",
+   "applicable": true,
+   "frequency": "Monthly",
+   "employee_contribution": 50.0,
+   "employer_contribution": 50.0,
+   "deduction_months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "when_to_deduct": "Monthly Salary",
+   "payment_deadline": "5th of Every Month",
+   "applicability": "The Provisions of the Act shall be restricted to any Employer/Establishment employing one or more persons/employee",
+   "employees_covered": "All employees are covered",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 13,
+    "label": "earlier matrix"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx / LWF row 13",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Madhya Pradesh",
+   "state_label": "Madhya Pradesh",
+   "applicable": true,
+   "frequency": "Half Yearly",
+   "employee_contribution": 10.0,
+   "employer_contribution": 30.0,
+   "deduction_months": [
+    6,
+    12
+   ],
+   "when_to_deduct": "From June and December Salary",
+   "payment_deadline": "15th July & 15th January",
+   "applicability": "The Provisions of the Act shall be restricted to any Employer/Establishment employing one or more persons/employee",
+   "employees_covered": "All employees except those working in the managerial or supervisory capacity and drawing salary exceeding Rs 10,000 per month",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 14,
+    "label": "earlier matrix"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx / LWF row 14",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Maharashtra",
+   "state_label": "Maharashtra",
+   "applicable": true,
+   "frequency": "Half Yearly",
+   "employee_contribution": 6.0,
+   "employer_contribution": 18.0,
+   "deduction_months": [
+    6,
+    12
+   ],
+   "when_to_deduct": "From June and December Salary",
+   "payment_deadline": "15th July & 15th January",
+   "applicability": "The Provisions of the Act shall be restricted to any Employer/Establishment employing five or more persons/employee",
+   "employees_covered": "All employees except those working in the managerial or supervisory capacity not exceeding Rs. 3000/- per month",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 15,
+    "label": "earlier matrix"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx / LWF row 15",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Maharashtra",
+   "state_label": "Maharashtra",
+   "applicable": true,
+   "frequency": "Half Yearly",
+   "employee_contribution": 12.0,
+   "employer_contribution": 36.0,
+   "deduction_months": [
+    6,
+    12
+   ],
+   "when_to_deduct": "30th June 31st December",
+   "payment_deadline": "15th July 15th January",
+   "applicability": "",
+   "employees_covered": "All employees except those working in the managerial or supervisory capacity and drawing wages exceeding Rs. 3000/- per month",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 16,
+    "label": "earlier matrix"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx / LWF row 16",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Odisha",
+   "state_label": "Odisha",
+   "applicable": true,
+   "frequency": "Half Yearly",
+   "employee_contribution": 10.0,
+   "employer_contribution": 20.0,
+   "deduction_months": [
+    6,
+    12
+   ],
+   "when_to_deduct": "From June and December Salary",
+   "payment_deadline": "15th July & 15th January",
+   "applicability": "The Provisions of the Act shall be restricted to any Employer/Establishment employing twenty or more persons/employee",
+   "employees_covered": "All employees except those working in the managerial or supervisory capacity",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 17,
+    "label": "earlier matrix"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx / LWF row 17",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Punjab",
+   "state_label": "Punjab",
+   "applicable": true,
+   "frequency": "Monthly",
+   "employee_contribution": 5.0,
+   "employer_contribution": 20.0,
+   "deduction_months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "when_to_deduct": "From Monthly Salary",
+   "payment_deadline": "15th April & 15th October",
+   "applicability": "The Provisions of the Act shall be restricted to any Employer/Establishment employing twenty or more persons/employee",
+   "employees_covered": "All employees are covered",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 18,
+    "label": "earlier matrix"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx / LWF row 18",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Tamil Nadu",
+   "state_label": "Tamil Nadu",
+   "applicable": true,
+   "frequency": "Yearly",
+   "employee_contribution": 20.0,
+   "employer_contribution": 40.0,
+   "deduction_months": [
+    12
+   ],
+   "when_to_deduct": "From December Salary",
+   "payment_deadline": "31st January",
+   "applicability": "The Provisions of the Act shall be restricted to any Employer/Establishment employing five or more persons/employee",
+   "employees_covered": "All employees except those working in the managerial or supervisory capacity and drawing salary exceeding Rs 15,000 per month",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 19,
+    "label": "earlier matrix"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx / LWF row 19",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "Telangana",
+   "state_label": "Telangana",
+   "applicable": true,
+   "frequency": "Yearly",
+   "employee_contribution": 2.0,
+   "employer_contribution": 5.0,
+   "deduction_months": [
+    12
+   ],
+   "when_to_deduct": "From December Salary",
+   "payment_deadline": "31st January",
+   "applicability": "The Provisions of the Act shall be restricted to any Employer/Establishment employing twenty or more persons/employee",
+   "employees_covered": "All employees except those working in the managerial or supervisory capacity",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 20,
+    "label": "earlier matrix"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx / LWF row 20",
+    "status": "owner_supplied_unverified"
+   }
+  },
+  {
+   "state": "West Bengal",
+   "state_label": "West Bengal",
+   "applicable": true,
+   "frequency": "Half Yearly",
+   "employee_contribution": 3.0,
+   "employer_contribution": 15.0,
+   "deduction_months": [
+    6,
+    12
+   ],
+   "when_to_deduct": "From June and December Salary",
+   "payment_deadline": "15th July & 15th January",
+   "applicability": "The Provisions of the Act shall be restricted to any Employer/Establishment employing ten or more persons/employee",
+   "employees_covered": "All employees except those working in the managerial or supervisory capacity",
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 21,
+    "label": "earlier matrix"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx / LWF row 21",
+    "status": "owner_supplied_unverified"
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "state": "Goa",
+   "current": [
+    60.0,
+    180.0
+   ],
+   "current_source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 9,
+    "label": "current"
+   },
+   "earlier": [
+    120.0,
+    240.0
+   ],
+   "earlier_source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 9,
+    "label": "earlier matrix"
+   }
+  },
+  {
+   "state": "Haryana",
+   "current": [
+    35.0,
+    70.0
+   ],
+   "current_source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 11,
+    "label": "current"
+   },
+   "earlier": [
+    31.0,
+    62.0
+   ],
+   "earlier_source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 11,
+    "label": "earlier matrix"
+   }
+  },
+  {
+   "state": "Karnataka",
+   "current": [
+    50.0,
+    100.0
+   ],
+   "current_source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 12,
+    "label": "current"
+   },
+   "earlier": [
+    20.0,
+    40.0
+   ],
+   "earlier_source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 12,
+    "label": "earlier matrix"
+   }
+  },
+  {
+   "state": "Madhya Pradesh",
+   "current": [
+    10.0,
+    50.0
+   ],
+   "current_source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 14,
+    "label": "current"
+   },
+   "earlier": [
+    10.0,
+    30.0
+   ],
+   "earlier_source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 14,
+    "label": "earlier matrix"
+   }
+  },
+  {
+   "state": "Maharashtra",
+   "current": [
+    25.0,
+    75.0
+   ],
+   "current_source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 15,
+    "label": "current"
+   },
+   "earlier": [
+    6.0,
+    18.0
+   ],
+   "earlier_source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 15,
+    "label": "earlier matrix"
+   }
+  },
+  {
+   "state": "Maharashtra",
+   "current": [
+    25.0,
+    75.0
+   ],
+   "current_source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 15,
+    "label": "current"
+   },
+   "earlier": [
+    12.0,
+    36.0
+   ],
+   "earlier_source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 16,
+    "label": "earlier matrix"
+   }
+  },
+  {
+   "state": "Maharashtra",
+   "current": [
+    25.0,
+    75.0
+   ],
+   "current_source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 16,
+    "label": "current"
+   },
+   "earlier": [
+    6.0,
+    18.0
+   ],
+   "earlier_source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 15,
+    "label": "earlier matrix"
+   }
+  },
+  {
+   "state": "Maharashtra",
+   "current": [
+    25.0,
+    75.0
+   ],
+   "current_source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 16,
+    "label": "current"
+   },
+   "earlier": [
+    12.0,
+    36.0
+   ],
+   "earlier_source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 16,
+    "label": "earlier matrix"
+   }
+  },
+  {
+   "state": "West Bengal",
+   "current": [
+    3.0,
+    30.0
+   ],
+   "current_source": {
+    "file": "Matrix/Labour Welfare Fund.xlsx",
+    "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e",
+    "sheet": "LWF",
+    "row": 21,
+    "label": "current"
+   },
+   "earlier": [
+    3.0,
+    15.0
+   ],
+   "earlier_source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+    "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba",
+    "sheet": "LWF",
+    "row": 21,
+    "label": "earlier matrix"
+   }
+  }
+ ]
+}

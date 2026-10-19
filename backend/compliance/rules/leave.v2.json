@@ -1,0 +1,1830 @@
+{
+ "version": "leave.v2",
+ "note": "Encoded from the owner's workbooks (read-only) by tools/owner_data/extract_tables.py. Status owner_supplied_unverified: not checked against gazette text.",
+ "states": [
+  {
+   "state": "Andhra Pradesh",
+   "state_label": "Andhra Pradesh",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "during his first twelve months and further continuous service",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "during his first twelve months and further continuous service",
+   "earned_leave_days": 15.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 60.0,
+   "accumulation": "60 days",
+   "eligibility": "Section 30: Applies to every employee who has served for a period of not less than two hundred and forty days during a continuous period of twelve months in any establishment. CL/SL to be given in first 12 months",
+   "encashment": "Section 30(7) Pay the amount in respect of the period of leave",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 3
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 3",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Assam",
+   "state_label": "Assam",
+   "sick_leave_days": 7.0,
+   "sick_leave_remarks": "during his first twelve months and further continuous service",
+   "casual_leave_days": 8.0,
+   "casual_leave_remarks": "during his first twelve months and further continuous service",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "After 12 months of continuous service",
+   "el_carry_forward_max": 45.0,
+   "accumulation": "30 days",
+   "eligibility": "Section 17: Every employer in an establishment shall be entitled, after twelve months continuous service in that establishment. CL/SL to be given in first 12 months",
+   "encashment": "Sections 17(5) & 17(10), Assam Shops and Establishments Act, 2022: Provides for encashment of earned leave exceeding 45 days where leave is refused by the employer, and payment of wages for leave due upon discharge, resignation, retirement, death or permanent disablement.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 4
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 4",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Bihar",
+   "state_label": "Bihar",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "half wages on production of medical certificate every year",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "full pay every year",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 45.0,
+   "accumulation": "45 days",
+   "eligibility": "Section 16: Applies to every employee who has served for a period of not less than two hundred and forty days during a continuous period of twelve months in any establishment. CL/SL to be given in first 12 months",
+   "encashment": "Sec. 16(9), Bihar Shops and Establishments Act, 1953: Provides payment of wages in lieu of unavailed earned leave upon discharge, dismissal, resignation or other specified termination of employment.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 5
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 5",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Chandigarh",
+   "state_label": "Chandigarh",
+   "sick_leave_days": 7.0,
+   "sick_leave_remarks": "NA",
+   "casual_leave_days": 7.0,
+   "casual_leave_remarks": "NA",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 30.0,
+   "accumulation": "30",
+   "eligibility": "Section 14: Applies to every employee who has been in employment for not less Ihan twenty days in a year shall be entitled to one days' earned leave for every such twenty days. Provided that a young person shall be entitled to one day's earned leave for every fifteen days of employment during the year.",
+   "encashment": "Section 14(1)(b); the employee is entitled to:leave with wages or wages in lieu of unavailed leave.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 6
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 6",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Chhattisgarh",
+   "state_label": "Chhattisgarh",
+   "sick_leave_days": null,
+   "sick_leave_remarks": "No Provision for sick leave",
+   "casual_leave_days": 8.0,
+   "casual_leave_remarks": "NA",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "After 12 months of continuous service",
+   "el_carry_forward_max": 45.0,
+   "accumulation": "45",
+   "eligibility": "Section 11: Applies to every employee who has served for a period of not less than two hundred and forty days during a continuous period of twelve months in any establishment. CL/SL to be given in first 12 months",
+   "encashment": "Section 11 (5)- Full wages for the period of leave due to hirn.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 7
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 7",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Delhi",
+   "state_label": "Delhi",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "(sick leave or casual leave both combined) (after one month of continuous employment)",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "(sick leave or casual leave both combined) (after one month of continuous employment)",
+   "earned_leave_days": 15.0,
+   "earned_leave_remarks": "(after 12 months of continuous service) (after 4 months of continuous service)",
+   "el_carry_forward_max": 45.0,
+   "accumulation": "45",
+   "eligibility": "Section 22: After 12 months of continuous employment; however, 5 days of privilege leave accrue for every completed 4 months of continuous employment.",
+   "encashment": "Section 22(2), Delhi Shops and Establishments Act, 1954 — provides for payment of full wages for the period of privilege leave due but not availed, where the employee is discharged before being allowed the leave or quits employment after the leave was applied for and refused.",
+   "earned_leave_is_annual": false,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 8
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 8",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Dadra and Nagar Haveli and Daman and Diu",
+   "state_label": "Dadra and Nagar Haveli & Daman and Diu",
+   "sick_leave_days": 7.0,
+   "sick_leave_remarks": "During twelve months of continuous service",
+   "casual_leave_days": 7.0,
+   "casual_leave_remarks": "During twelve months of continuous service",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 63.0,
+   "accumulation": "63",
+   "eligibility": "Section 18: Applies to every employee who has served for a period of not less than two hundred and forty days during a continuous period of twelve months in any establishment. CL/SL to be given in first 12 months",
+   "encashment": "Sec. 18(6), Gujarat Shops and Establishments Act, 2019 (as adapted to DNH & DD) — Leave encashment of earned leave exceeding 45 days where leave is refused, and payment of leave wages upon specified separation events.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 9
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 9",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Goa",
+   "state_label": "Goa",
+   "sick_leave_days": 9.0,
+   "sick_leave_remarks": "During twelve months of continuous service",
+   "casual_leave_days": 6.0,
+   "casual_leave_remarks": "During twelve months of continuous service",
+   "earned_leave_days": 15.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 45.0,
+   "accumulation": "45",
+   "eligibility": "Section 23: Applies to every employee who has served for a period of not less than two hundred and forty days during a continuous period of twelve months in any establishment. CL/SL to be given in first 12 months",
+   "encashment": "Sec. 23(5)–(6), Goa, Daman and Diu Shops and Establishments Act, 1973 — Payment/encashment of wages for earned leave due upon discharge or where leave is refused and the employee quits.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 10
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 10",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Gujarat",
+   "state_label": "Gujarat",
+   "sick_leave_days": 7.0,
+   "sick_leave_remarks": "-",
+   "casual_leave_days": 7.0,
+   "casual_leave_remarks": "-",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 63.0,
+   "accumulation": "63 days",
+   "eligibility": "Section 18: Every employer who has been in employment for not less than twenty days in a year shall be entitled to one days earned leave for every such twenty days. CL/SL to be given in first 12 months",
+   "encashment": "Section 18 (6) - Pay him full wages for the period of leave due to him.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 11
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 11",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Haryana",
+   "state_label": "Haryana",
+   "sick_leave_days": 7.0,
+   "sick_leave_remarks": "-",
+   "casual_leave_days": 7.0,
+   "casual_leave_remarks": "-",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 30.0,
+   "accumulation": "30 days",
+   "eligibility": "Section 14: Every employer who has been in employment for not less than twenty days in a year shall be entitled to one days earned leave for every such twenty days. CL/SL to be given in first 12 months",
+   "encashment": "Sec. 14(1)(b), Haryana Shops and Commercial Establishments Act, 1958 — Provides for payment of wages in lieu of unavailed earned leave upon cessation of employment, subject to the statutory conditions.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 12
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 12",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Himachal Pradesh",
+   "state_label": "Himachal Pradesh",
+   "sick_leave_days": 7.0,
+   "sick_leave_remarks": "-",
+   "casual_leave_days": 7.0,
+   "casual_leave_remarks": "-",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 30.0,
+   "accumulation": "30",
+   "eligibility": "Section 14: Every employer in an establishment shall be entitled, after twelve months continuous service in that establishment. CL/SL to be given in first 12 months",
+   "encashment": "Sec. 14(1)(b), Himachal Pradesh Shops and Commercial Establishments Act, 1969 — Provides for payment of wages in lieu of unavailed earned leave when an employee is discharged, dismissed or leaves service.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 13
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 13",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Jammu and Kashmir",
+   "state_label": "Jammu and Kashmir",
+   "sick_leave_days": null,
+   "sick_leave_remarks": "No Provision for sick leave",
+   "casual_leave_days": 14.0,
+   "casual_leave_remarks": "-",
+   "earned_leave_days": 30.0,
+   "earned_leave_remarks": "After every 12 months continuous payment",
+   "el_carry_forward_max": 90.0,
+   "accumulation": "90",
+   "eligibility": "Section 16: Applies to every employee who has served for a period of not less than two hundred and forty days during a continuous period of twelve months in any establishment. CL/SL to be given in first 12 months",
+   "encashment": "Sec. 16(5), J&K Shops and Establishments Act, 2025 — Leave encashment of earned leave exceeding 30 days where leave is refused; payment of leave wages upon specified separation events.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 14
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 14",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Jharkhand",
+   "state_label": "Jharkhand",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "half-pay every year",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "full pay every year",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 45.0,
+   "accumulation": "45",
+   "eligibility": "Section 16: Every employer who has been in employment for not less than twenty days in a year shall be entitled to one days earned leave for every such twenty days. CL/SL to be given in first 12 months",
+   "encashment": "Sec. 16(8), Jharkhand Shops and Establishments Act, 1953 — Provides for payment of wages for earned leave refused by the employer when the employee has 45 days of leave to their credit; the corresponding leave balance is reduced upon payment.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 15
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 15",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Karnataka",
+   "state_label": "Karnataka",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "During first twelve months of continuous service",
+   "casual_leave_days": null,
+   "casual_leave_remarks": "During first twelve months of continuous service",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "(one day for every twenty days’ work)",
+   "el_carry_forward_max": 45.0,
+   "accumulation": "45",
+   "eligibility": "Section 15: Every employer in an establishment shall be entitled, after twelve months continuous service in that establishment. CL/SL to be given in first 12 months",
+   "encashment": "Section 15 (13) - pay him the amount payable in respect of the leave not taken",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 16
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 16",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Kerala",
+   "state_label": "Kerala",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "during his first twelve months and further continuous service",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "during his first twelve months and further continuous service",
+   "earned_leave_days": 12.0,
+   "earned_leave_remarks": "after 12 months of continuous service",
+   "el_carry_forward_max": 24.0,
+   "accumulation": "24",
+   "eligibility": "Section 13: Applies to every employee who has served for a period of not less than two hundred and forty days during a continuous period of twelve months in any establishment. CL/SL to be given in first 12 months",
+   "encashment": "Section 13 (3) - Pay him the amount payable under this Act in respect of the holidays.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 17
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 17",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Madhya Pradesh",
+   "state_label": "Madhya Pradesh",
+   "sick_leave_days": null,
+   "sick_leave_remarks": "No Provision for sick leave",
+   "casual_leave_days": 14.0,
+   "casual_leave_remarks": "-",
+   "earned_leave_days": 30.0,
+   "earned_leave_remarks": "after 12 months of continuous service",
+   "el_carry_forward_max": 90.0,
+   "accumulation": "90",
+   "eligibility": "Section 26: Applies to every employee who has served for a period of not less than two hundred and forty days during a continuous period of twelve months in any establishment. CL/SL to be given in first 12 months",
+   "encashment": "Section 26 (2) - the employer will pay the amount payable in respect of the leave.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 18
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 18",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Maharashtra",
+   "state_label": "Maharashtra",
+   "sick_leave_days": null,
+   "sick_leave_remarks": "No Provision for sick leave",
+   "casual_leave_days": 8.0,
+   "casual_leave_remarks": "Every Quarter 2 Leaves",
+   "earned_leave_days": 5.0,
+   "earned_leave_remarks": "(for every 60 days worked) for every 240 days worked)",
+   "el_carry_forward_max": 45.0,
+   "accumulation": "45",
+   "eligibility": "Section 18: Every employer in an establishment shall be entitled, after twelve months continuous service in that establishment. CL/SL to be given in first 12 months",
+   "encashment": "Section 18 (6) - pay him full wages for the period of leave due to him in excess of 45 days.",
+   "earned_leave_is_annual": false,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 19
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 19",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Manipur",
+   "state_label": "Manipur",
+   "sick_leave_days": null,
+   "sick_leave_remarks": "NA",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "full pay every year",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "after 12 months of continuous service",
+   "el_carry_forward_max": 45.0,
+   "accumulation": "45",
+   "eligibility": "No specific qualifying-period requirement stated",
+   "encashment": "No provision for leave encashment",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 20
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 20",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Meghalaya",
+   "state_label": "Meghalaya",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "during every 12 months of continuous service",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "during every 12 months of continuous service",
+   "earned_leave_days": 16.0,
+   "earned_leave_remarks": "after 12 months of continuous service",
+   "el_carry_forward_max": 30.0,
+   "accumulation": "30",
+   "eligibility": "Section 11: Applies to every employee who has served for a period of not less than 12 months. CL/SL to be given in first 12 months",
+   "encashment": "Sec. 11(3)–(4), Meghalaya Shops and Establishment Act, 2004 — Provides for payment of wages for unavailed privilege leave upon discharge or resignation after refusal of leave, and payment of medical/casual leave wages upon discharge during sickness or accident.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 21
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 21",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Nagaland",
+   "state_label": "Nagaland",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "during every 12 months of continuous service",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "during every 12 months of continuous service",
+   "earned_leave_days": 16.0,
+   "earned_leave_remarks": "after 12 months of continuous service",
+   "el_carry_forward_max": 30.0,
+   "accumulation": "30",
+   "eligibility": "Section 13: After 12 months of continuous service – 16 days privilege leave",
+   "encashment": "Sec. 13(3) – Payment for unavailed privilege leave on discharge or resignation after refusal of leave",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 22
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 22",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Odisha",
+   "state_label": "Odisha",
+   "sick_leave_days": 15.0,
+   "sick_leave_remarks": "After 12 months of continuous service",
+   "casual_leave_days": null,
+   "casual_leave_remarks": "No provision for casual leave",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "after 240 days of continuous service",
+   "el_carry_forward_max": 30.0,
+   "accumulation": "30 days",
+   "eligibility": "Section 14: Every employer who has been in employment for not less than twenty days in a year shall be entitled to one days earned leave for every such twenty days. CL/SL to be given in first 12 months",
+   "encashment": "Sec. 14(12), Odisha Shops and Commercial Establishments Act, 1956 — Provides for payment of wages for unavailed earned leave where employment is terminated before the leave is availed or the employee quits after applying for leave which was not granted.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 23
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 23",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Puducherry",
+   "state_label": "Pondicherry",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "during 12 months of continuous service",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "during 12 months of continuous service",
+   "earned_leave_days": 12.0,
+   "earned_leave_remarks": "After every 12 months continuous payment",
+   "el_carry_forward_max": 24.0,
+   "accumulation": "24",
+   "eligibility": "Section 28: After 12 months’ continuous service, 12 days of holidays with wages are available in the subsequent 12 months.",
+   "encashment": "Sec. 28(3), Puducherry Shops and Establishments Act, 1964 — Payment for unavailed leave upon discharge or resignation after refusal of leave.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 24
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 24",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Punjab",
+   "state_label": "Punjab",
+   "sick_leave_days": 7.0,
+   "sick_leave_remarks": "-",
+   "casual_leave_days": 7.0,
+   "casual_leave_remarks": "-",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "after 20 days of continuous service",
+   "el_carry_forward_max": 30.0,
+   "accumulation": "30 days",
+   "eligibility": "Section 14: Every employer who has been in employment for not less than twenty days in a year shall be entitled to one days earned leave for every such twenty days. CL/SL to be given in first 12 months",
+   "encashment": "Sec. 14(1)(b), Punjab Shops and Commercial Establishments Act, 1958 — Provides for payment of wages in lieu of unavailed earned leave upon cessation of employment, subject to the statutory conditions.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 25
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 25",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Rajasthan",
+   "state_label": "Rajasthan",
+   "sick_leave_days": null,
+   "sick_leave_remarks": "No Provision for sick leave",
+   "casual_leave_days": null,
+   "casual_leave_remarks": "No provision for casual leave",
+   "earned_leave_days": 30.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 30.0,
+   "accumulation": "30 days",
+   "eligibility": "Section 14: Every employer in an establishment shall be entitled, after twelve months continuous service in that establishment. CL/SL to be given in first 12 months",
+   "encashment": "Section 14 (11) - Pay hhim the amount payable in respect of the leave not taken.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 26
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 26",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Sikkim",
+   "state_label": "Sikkim",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "During twelve months of continuous service",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "during 12 months of continuous service",
+   "earned_leave_days": 20.0,
+   "earned_leave_remarks": "After every 12 months continuous employment",
+   "el_carry_forward_max": 60.0,
+   "accumulation": "60 days",
+   "eligibility": "Section 49: Every employer in an establishment shall be entitled, after twelve months continuous service in that establishment. CL/SL to be given in first 12 months",
+   "encashment": "Sec. 49(3), Sikkim Shops and Commercial Establishments Act, 1983 — Provides for payment of the amount payable for unavailed holidays/earned leave where the employee is discharged before availing the leave or quits employment after the leave is refused.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 27
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 27",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Tamil Nadu",
+   "state_label": "Tamil Nadu",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "during the first twelve months and further continuous service",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "during the first twelve months and further continuous service",
+   "earned_leave_days": 12.0,
+   "earned_leave_remarks": "after 12 months of continuous service",
+   "el_carry_forward_max": 45.0,
+   "accumulation": "45 days",
+   "eligibility": "Section 30: Every employer in an establishment shall be entitled, after twelve months continuous service in that establishment. CL/SL to be given in first 12 months",
+   "encashment": "Section 25 (3) - pay him the amount payable, under this Act in respect of the holidays.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 28
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 28",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Telangana",
+   "state_label": "Telangana",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "during the first twelve months and further continuous service",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "during the first twelve months and further continuous service",
+   "earned_leave_days": 15.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 60.0,
+   "accumulation": "60 days",
+   "eligibility": "Section 30: Employee must have worked 240 days or more during 12 continuous months to become entitled to 15 days' leave with wages in the subsequent 12 months.",
+   "encashment": "Section 30 (7 )- the employer shall pay him the amount, payment in respect of the period of leave.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 29
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 29",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Tripura",
+   "state_label": "Tripura",
+   "sick_leave_days": 14.0,
+   "sick_leave_remarks": "half pay every year (Max carry forward days- 112 days)",
+   "casual_leave_days": 1.0,
+   "casual_leave_remarks": "(after 1 month of continuous employment) (full pay for every year)",
+   "earned_leave_days": 5.0,
+   "earned_leave_remarks": "(after 4 months of continuous service) (after 12 months of continuous service)",
+   "el_carry_forward_max": 56.0,
+   "accumulation": "56 days",
+   "eligibility": "Section 12: Every employer in an establishment shall be entitled, after twelve months continuous service in that establishment. CL/SL to be given in first 12 months",
+   "encashment": "Section 12 – Wages for privilege leave due at termination",
+   "earned_leave_is_annual": false,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 30
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 30",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Uttar Pradesh",
+   "state_label": "Uttar Pradesh",
+   "sick_leave_days": 15.0,
+   "sick_leave_remarks": "after 6 months of continuous service",
+   "casual_leave_days": 10.0,
+   "casual_leave_remarks": "subject to such conditions as may be prescribed",
+   "earned_leave_days": 15.0,
+   "earned_leave_remarks": "after 12 months of continuous service",
+   "el_carry_forward_max": 45.0,
+   "accumulation": "45 days",
+   "eligibility": "Section 10: Every employer in an establishment shall be entitled, after twelve months continuous service in that establishment. CL/SL to be given in first 12 months",
+   "encashment": "Section 10 (7) - Wages for the number of days for which the earned leave is due to him.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 31
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 31",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Uttarakhand",
+   "state_label": "Uttarakhand",
+   "sick_leave_days": null,
+   "sick_leave_remarks": "No Provision for sick leave",
+   "casual_leave_days": 8.0,
+   "casual_leave_remarks": "-",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 45.0,
+   "accumulation": "45 days",
+   "eligibility": "Section 11: Every employer in an establishment shall be entitled, after twelve months continuous service in that establishment. CL/SL to be given in first 12 months",
+   "encashment": "Section 11(5), Uttarakhand Shops and Establishments Act, 2017 — Provides for encashment of earned leave exceeding 45 days where leave is refused, and payment of full wages for leave due upon specified separation events.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 32
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 32",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "West Bengal",
+   "state_label": "West Bengal",
+   "sick_leave_days": 14.0,
+   "sick_leave_remarks": "half pay every year (Max carry forward days-56 days)",
+   "casual_leave_days": 10.0,
+   "casual_leave_remarks": "full pay every year",
+   "earned_leave_days": 14.0,
+   "earned_leave_remarks": "after 12 months of continuous service",
+   "el_carry_forward_max": 28.0,
+   "accumulation": "28 days",
+   "eligibility": "Section 12: Every employer in an establishment shall be entitled, after twelve months continuous service in that establishment. CL/SL to be given in first 12 months",
+   "encashment": "Section 12 — On termination by or under the employer's orders, the employee is entitled to wages for the period of privilege leave due to their credit at termination.",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 33
+   },
+   "provenance": {
+    "source": "Matrix/Leave Policy Matrix.xlsx / Sheet1 row 33",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  }
+ ],
+ "earlier": [
+  {
+   "state": "Andhra Pradesh",
+   "state_label": "Andhra Pradesh",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "during his first twelve months and further continuous service",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "during his first twelve months and further continuous service",
+   "earned_leave_days": 15.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 60.0,
+   "accumulation": "60 days",
+   "eligibility": "Applies to every employee who has served for a period of not less than two hundred and forty days during a continuous period of twelve months in any establishment. CL/SL to be given in first 12 months",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 2
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 2",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Assam",
+   "state_label": "Assam",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "during his first twelve months and further continuous service",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "during his first twelve months and further continuous service",
+   "earned_leave_days": 16.0,
+   "earned_leave_remarks": "After 12 months of continuous service",
+   "el_carry_forward_max": 30.0,
+   "accumulation": "30 days",
+   "eligibility": "Every employer in an establishment shall be entitled, after twelve months continuous service in that establishment. CL/SL to be given in first 12 months",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 3
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 3",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Bihar",
+   "state_label": "Bihar",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "half wages on production of medical certificate every year",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "full pay every year",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 45.0,
+   "accumulation": "45 days",
+   "eligibility": "Applies to every employee who has served for a period of not less than two hundred and forty days during a continuous period of twelve months in any establishment. CL/SL to be given in first 12 months",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 4
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 4",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Chandigarh",
+   "state_label": "Chandigarh",
+   "sick_leave_days": 7.0,
+   "sick_leave_remarks": "NA",
+   "casual_leave_days": 7.0,
+   "casual_leave_remarks": "NA",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 30.0,
+   "accumulation": "",
+   "eligibility": "",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 5
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 5",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Chhattisgarh",
+   "state_label": "Chhattisgarh",
+   "sick_leave_days": null,
+   "sick_leave_remarks": "No Provision for sick leave",
+   "casual_leave_days": 14.0,
+   "casual_leave_remarks": "",
+   "earned_leave_days": 30.0,
+   "earned_leave_remarks": "After 12 months of continuous service",
+   "el_carry_forward_max": null,
+   "accumulation": "90 days",
+   "eligibility": "Applies to every employee who has served for a period of not less than two hundred and forty days during a continuous period of twelve months in any establishment. CL/SL to be given in first 12 months",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 6
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 6",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Delhi",
+   "state_label": "Delhi",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "(sick leave or casual leave both combined) (after one month of continuous employment)",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "(sick leave or casual leave both combined) (after one month of continuous employment)",
+   "earned_leave_days": 15.0,
+   "earned_leave_remarks": "(after 12 months of continuous service) (after 4 months of continuous service)",
+   "el_carry_forward_max": 45.0,
+   "accumulation": "",
+   "eligibility": "",
+   "encashment": "",
+   "earned_leave_is_annual": false,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 7
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 7",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Dadra and Nagar Haveli and Daman and Diu",
+   "state_label": "Dadra and Nagar Haveli & Daman and Diu",
+   "sick_leave_days": 9.0,
+   "sick_leave_remarks": "During twelve months of continuous service",
+   "casual_leave_days": 6.0,
+   "casual_leave_remarks": "During twelve months of continuous service",
+   "earned_leave_days": 15.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 45.0,
+   "accumulation": "maximum of 45 days",
+   "eligibility": "Applies to every employee who has served for a period of not less than two hundred and forty days during a continuous period of twelve months in any establishment. CL/SL to be given in first 12 months",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 8
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 8",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Goa",
+   "state_label": "Goa",
+   "sick_leave_days": 9.0,
+   "sick_leave_remarks": "During twelve months of continuous service",
+   "casual_leave_days": 6.0,
+   "casual_leave_remarks": "During twelve months of continuous service",
+   "earned_leave_days": 15.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 45.0,
+   "accumulation": "",
+   "eligibility": "Applies to every employee who has served for a period of not less than two hundred and forty days during a continuous period of twelve months in any establishment. CL/SL to be given in first 12 months",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 9
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 9",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Gujarat",
+   "state_label": "Gujarat",
+   "sick_leave_days": 7.0,
+   "sick_leave_remarks": "",
+   "casual_leave_days": 7.0,
+   "casual_leave_remarks": "",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 30.0,
+   "accumulation": "30 days",
+   "eligibility": "Every employer who has been in employment for not less than twenty days in a year shall be entitled to one days earned leave for every such twenty days. CL/SL to be given in first 12 months",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 10
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 10",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Haryana",
+   "state_label": "Haryana",
+   "sick_leave_days": 7.0,
+   "sick_leave_remarks": "-",
+   "casual_leave_days": 7.0,
+   "casual_leave_remarks": "-",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 30.0,
+   "accumulation": "30 days",
+   "eligibility": "Every employer who has been in employment for not less than twenty days in a year shall be entitled to one days earned leave for every such twenty days. CL/SL to be given in first 12 months",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 11
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 11",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Himachal Pradesh",
+   "state_label": "Himachal Pradesh",
+   "sick_leave_days": 7.0,
+   "sick_leave_remarks": "",
+   "casual_leave_days": 7.0,
+   "casual_leave_remarks": "",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": null,
+   "accumulation": "90 days",
+   "eligibility": "Every employer in an establishment shall be entitled, after twelve months continuous service in that establishment. CL/SL to be given in first 12 months",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 12
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 12",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Jammu and Kashmir",
+   "state_label": "Jammu and Kashmir",
+   "sick_leave_days": null,
+   "sick_leave_remarks": "No Provision for sick leave",
+   "casual_leave_days": 14.0,
+   "casual_leave_remarks": "",
+   "earned_leave_days": 30.0,
+   "earned_leave_remarks": "After every 12 months continuous payment",
+   "el_carry_forward_max": null,
+   "accumulation": "45 days",
+   "eligibility": "Applies to every employee who has served for a period of not less than two hundred and forty days during a continuous period of twelve months in any establishment. CL/SL to be given in first 12 months",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 13
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 13",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Jharkhand",
+   "state_label": "Jharkhand",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "half-pay every year",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "full pay every year",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 45.0,
+   "accumulation": "30 days (but without limit if refused leave)",
+   "eligibility": "Every employer who has been in employment for not less than twenty days in a year shall be entitled to one days earned leave for every such twenty days. CL/SL to be given in first 12 months",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 14
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 14",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Karnataka",
+   "state_label": "Karnataka",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "During first twelve months of continuous service",
+   "casual_leave_days": null,
+   "casual_leave_remarks": "-",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "(one day for every twenty days’ work)",
+   "el_carry_forward_max": 45.0,
+   "accumulation": "24 days",
+   "eligibility": "Every employer in an establishment shall be entitled, after twelve months continuous service in that establishment. CL/SL to be given in first 12 months",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 15
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 15",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Kerala",
+   "state_label": "Kerala",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "during his first twelve months and further continuous service",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "during his first twelve months and further continuous service",
+   "earned_leave_days": 12.0,
+   "earned_leave_remarks": "after 12 months of continuous service",
+   "el_carry_forward_max": 24.0,
+   "accumulation": "90 days",
+   "eligibility": "Applies to every employee who has served for a period of not less than two hundred and forty days during a continuous period of twelve months in any establishment. CL/SL to be given in first 12 months",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 16
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 16",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Madhya Pradesh",
+   "state_label": "Madhya Pradesh",
+   "sick_leave_days": null,
+   "sick_leave_remarks": "No Provision for sick leave",
+   "casual_leave_days": 14.0,
+   "casual_leave_remarks": "",
+   "earned_leave_days": 30.0,
+   "earned_leave_remarks": "after 12 months of continuous service",
+   "el_carry_forward_max": null,
+   "accumulation": "45 days",
+   "eligibility": "Applies to every employee who has served for a period of not less than two hundred and forty days during a continuous period of twelve months in any establishment. CL/SL to be given in first 12 months",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 17
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 17",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Maharashtra",
+   "state_label": "Maharashtra",
+   "sick_leave_days": null,
+   "sick_leave_remarks": "No Provision for sick leave",
+   "casual_leave_days": 8.0,
+   "casual_leave_remarks": "Every Quarter 2 Leaves",
+   "earned_leave_days": 5.0,
+   "earned_leave_remarks": "(for every 60 days worked) for every 240 days worked)",
+   "el_carry_forward_max": 45.0,
+   "accumulation": "30 days",
+   "eligibility": "Every employer in an establishment shall be entitled, after twelve months continuous service in that establishment. CL/SL to be given in first 12 months",
+   "encashment": "",
+   "earned_leave_is_annual": false,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 18
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 18",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Manipur",
+   "state_label": "Manipur",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "For half wage after 12 months of continuous service",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "full pay every year",
+   "earned_leave_days": 30.0,
+   "earned_leave_remarks": "after 12 months of continuous service",
+   "el_carry_forward_max": null,
+   "accumulation": "",
+   "eligibility": "",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 19
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 19",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Meghalaya",
+   "state_label": "Meghalaya",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "during every 12 months of continuous service",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "during every 12 months of continuous service",
+   "earned_leave_days": 16.0,
+   "earned_leave_remarks": "after 12 months of continuous service",
+   "el_carry_forward_max": 30.0,
+   "accumulation": "3 times entitlement (45 days)",
+   "eligibility": "Applies to every employee who has served for a period of not less than 12 months. CL/SL to be given in first 12 months",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 20
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 20",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Nagaland",
+   "state_label": "Nagaland",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "during every 12 months of continuous service",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "during every 12 months of continuous service",
+   "earned_leave_days": 16.0,
+   "earned_leave_remarks": "after 12 months of continuous service",
+   "el_carry_forward_max": 30.0,
+   "accumulation": "",
+   "eligibility": "",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 21
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 21",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Odisha",
+   "state_label": "Odisha",
+   "sick_leave_days": 15.0,
+   "sick_leave_remarks": "After 12 months of continuous service",
+   "casual_leave_days": null,
+   "casual_leave_remarks": "No provision for casual leave",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "after 240 days of continuous service",
+   "el_carry_forward_max": 30.0,
+   "accumulation": "30 days",
+   "eligibility": "Every employer who has been in employment for not less than twenty days in a year shall be entitled to one days earned leave for every such twenty days. CL/SL to be given in first 12 months",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 22
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 22",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Puducherry",
+   "state_label": "Pondicherry",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "during 12 months of continuous service",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "during 12 months of continuous service",
+   "earned_leave_days": 12.0,
+   "earned_leave_remarks": "After every 12 months continuous payment",
+   "el_carry_forward_max": 24.0,
+   "accumulation": "",
+   "eligibility": "",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 23
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 23",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Punjab",
+   "state_label": "Punjab",
+   "sick_leave_days": 7.0,
+   "sick_leave_remarks": "",
+   "casual_leave_days": 7.0,
+   "casual_leave_remarks": "",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "after 20 days of continuous service",
+   "el_carry_forward_max": 30.0,
+   "accumulation": "30 days",
+   "eligibility": "",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 24
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 24",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Rajasthan",
+   "state_label": "Rajasthan",
+   "sick_leave_days": null,
+   "sick_leave_remarks": "No Provision for sick leave",
+   "casual_leave_days": null,
+   "casual_leave_remarks": "No provision for casual leave",
+   "earned_leave_days": 30.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 30.0,
+   "accumulation": "24 days",
+   "eligibility": "Every employer in an establishment shall be entitled, after twelve months continuous service in that establishment. CL/SL to be given in first 12 months",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 25
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 25",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Sikkim",
+   "state_label": "Sikkim",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "During twelve months of continuous service",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "during 12 months of continuous service",
+   "earned_leave_days": 20.0,
+   "earned_leave_remarks": "After every 12 months continuous employment",
+   "el_carry_forward_max": 60.0,
+   "accumulation": "",
+   "eligibility": "",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 26
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 26",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Tamil Nadu",
+   "state_label": "Tamil Nadu",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "during the first twelve months and further continuous service",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "during the first twelve months and further continuous service",
+   "earned_leave_days": 12.0,
+   "earned_leave_remarks": "after 12 months of continuous service",
+   "el_carry_forward_max": 45.0,
+   "accumulation": "",
+   "eligibility": "Every employer in an establishment shall be entitled, after twelve months continuous service in that establishment. CL/SL to be given in first 12 months",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 27
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 27",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Telangana",
+   "state_label": "Telangana",
+   "sick_leave_days": 12.0,
+   "sick_leave_remarks": "during the first twelve months and further continuous service",
+   "casual_leave_days": 12.0,
+   "casual_leave_remarks": "during the first twelve months and further continuous service",
+   "earned_leave_days": 15.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 60.0,
+   "accumulation": "",
+   "eligibility": "",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 28
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 28",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Tripura",
+   "state_label": "Tripura",
+   "sick_leave_days": 14.0,
+   "sick_leave_remarks": "half pay every year (Max carry forward days- 112 days)",
+   "casual_leave_days": 1.0,
+   "casual_leave_remarks": "(after 1 month of continuous employment) (full pay for every year)",
+   "earned_leave_days": 5.0,
+   "earned_leave_remarks": "(after 4 months of continuous service) (after 12 months of continuous service)",
+   "el_carry_forward_max": 56.0,
+   "accumulation": "45 days",
+   "eligibility": "Every employer in an establishment shall be entitled, after twelve months continuous service in that establishment. CL/SL to be given in first 12 months",
+   "encashment": "",
+   "earned_leave_is_annual": false,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 29
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 29",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Uttar Pradesh",
+   "state_label": "Uttar Pradesh",
+   "sick_leave_days": 15.0,
+   "sick_leave_remarks": "after 6 months of continuous service",
+   "casual_leave_days": 10.0,
+   "casual_leave_remarks": "subject to such conditions as may be prescribed",
+   "earned_leave_days": 15.0,
+   "earned_leave_remarks": "after 12 months of continuous service",
+   "el_carry_forward_max": 45.0,
+   "accumulation": "45 days",
+   "eligibility": "Every employer in an establishment shall be entitled, after twelve months continuous service in that establishment. CL/SL to be given in first 12 months",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 30
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 30",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "Uttarakhand",
+   "state_label": "Uttarakhand",
+   "sick_leave_days": null,
+   "sick_leave_remarks": "No Provision for sick leave",
+   "casual_leave_days": 8.0,
+   "casual_leave_remarks": "",
+   "earned_leave_days": 18.0,
+   "earned_leave_remarks": "After 240 days of continuous service",
+   "el_carry_forward_max": 45.0,
+   "accumulation": "38 days (SL for 56 days)",
+   "eligibility": "Every employer in an establishment shall be entitled, after twelve months continuous service in that establishment. CL/SL to be given in first 12 months",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 31
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 31",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  },
+  {
+   "state": "West Bengal",
+   "state_label": "West Bengal",
+   "sick_leave_days": 14.0,
+   "sick_leave_remarks": "half pay every year (Max carry forward days-56 days)",
+   "casual_leave_days": 10.0,
+   "casual_leave_remarks": "full pay every year",
+   "earned_leave_days": 14.0,
+   "earned_leave_remarks": "after 12 months of continuous service",
+   "el_carry_forward_max": 28.0,
+   "accumulation": "",
+   "eligibility": "",
+   "encashment": "",
+   "earned_leave_is_annual": true,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 32
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx / Sheet1 row 32",
+    "status": "owner_supplied_unverified",
+    "note": "State S&E leave entitlements per the owner's matrix; not verified against the Acts."
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "state": "Assam",
+   "fields": {
+    "sick_leave_days": [
+     7.0,
+     12.0
+    ],
+    "casual_leave_days": [
+     8.0,
+     12.0
+    ],
+    "earned_leave_days": [
+     18.0,
+     16.0
+    ],
+    "el_carry_forward_max": [
+     45.0,
+     30.0
+    ]
+   },
+   "current_source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 4
+   },
+   "earlier_source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 3
+   }
+  },
+  {
+   "state": "Chhattisgarh",
+   "fields": {
+    "casual_leave_days": [
+     8.0,
+     14.0
+    ],
+    "earned_leave_days": [
+     18.0,
+     30.0
+    ],
+    "el_carry_forward_max": [
+     45.0,
+     null
+    ]
+   },
+   "current_source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 7
+   },
+   "earlier_source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 6
+   }
+  },
+  {
+   "state": "Dadra and Nagar Haveli and Daman and Diu",
+   "fields": {
+    "sick_leave_days": [
+     7.0,
+     9.0
+    ],
+    "casual_leave_days": [
+     7.0,
+     6.0
+    ],
+    "earned_leave_days": [
+     18.0,
+     15.0
+    ],
+    "el_carry_forward_max": [
+     63.0,
+     45.0
+    ]
+   },
+   "current_source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 9
+   },
+   "earlier_source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 8
+   }
+  },
+  {
+   "state": "Gujarat",
+   "fields": {
+    "el_carry_forward_max": [
+     63.0,
+     30.0
+    ]
+   },
+   "current_source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 11
+   },
+   "earlier_source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 10
+   }
+  },
+  {
+   "state": "Himachal Pradesh",
+   "fields": {
+    "el_carry_forward_max": [
+     30.0,
+     null
+    ]
+   },
+   "current_source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 13
+   },
+   "earlier_source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 12
+   }
+  },
+  {
+   "state": "Jammu and Kashmir",
+   "fields": {
+    "el_carry_forward_max": [
+     90.0,
+     null
+    ]
+   },
+   "current_source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 14
+   },
+   "earlier_source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 13
+   }
+  },
+  {
+   "state": "Madhya Pradesh",
+   "fields": {
+    "el_carry_forward_max": [
+     90.0,
+     null
+    ]
+   },
+   "current_source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 18
+   },
+   "earlier_source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 17
+   }
+  },
+  {
+   "state": "Manipur",
+   "fields": {
+    "sick_leave_days": [
+     null,
+     12.0
+    ],
+    "earned_leave_days": [
+     18.0,
+     30.0
+    ],
+    "el_carry_forward_max": [
+     45.0,
+     null
+    ]
+   },
+   "current_source": {
+    "file": "Matrix/Leave Policy Matrix.xlsx",
+    "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3",
+    "sheet": "Sheet1",
+    "row": 20
+   },
+   "earlier_source": {
+    "file": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+    "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369",
+    "sheet": "Sheet1",
+    "row": 19
+   }
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "note": "Owner source files encoded into owner_rules.v1.json. The files themselves are not committed.",
+ "files": [
+  {
+   "path": "Latest/validation_rules.xlsx",
+   "sha256": "3a2a5f7cb4e17b7814e9c9c426d6ab4f0927f04a0eb4fa8a4a2a7bdfccaec4a0"
+  },
+  {
+   "path": "Implementation /Validation_Rule_Library.xlsx",
+   "sha256": "030f958d145df960d2c723a749cfe356c1500c01da184812ddff805293f25b9e"
+  },
+  {
+   "path": "Implementation /rules_library_registers.xlsx",
+   "sha256": "a4941424f2fe92a830206ad86da669f1eb9862fe13bf4256a4be30d240f9f4b5"
+  }
+ ]
+}

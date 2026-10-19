@@ -44,6 +44,7 @@ func (s *Server) registerOrgRoutes() {
 	rt.addCap("GET", "/entities/{id}/history", "organization.read", s.handleEntityHistory)
 	s.registerPortfolioRoutes()
 	s.registerContractRoutes()
+	s.registerOnboardingRoutes()
 	if err := s.migrateEntities(); err != nil {
 		// Not fatal: entities are also ensured lazily per org.
 		log.Printf("platform: entity migration: %v", err)
@@ -74,11 +75,16 @@ func (s *Server) migrateEntities() error {
 // ---------- validation ----------
 
 var (
-	legalForms   = []string{"private_limited", "public_limited", "llp", "partnership", "proprietorship", "trust", "society", "government", "other"}
-	entityKinds  = []string{"company", "client", "employer"}
-	panRe        = regexp.MustCompile(`^[A-Z]{5}[0-9]{4}[A-Z]$`)
-	cinRe        = regexp.MustCompile(`^[LU][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$`)
-	entityFields = []string{"name", "kind", "legal_form", "pan_masked", "cin", "group_name", "parent_entity_id", "address", "state", "industry", "status"}
+	entityLegalForms   = []string{"private_limited", "public_limited", "llp", "partnership", "proprietorship", "trust", "society", "government", "other"}
+	entityKindList  = []string{"company", "client", "employer"}
+	entityPANRe        = regexp.MustCompile(`^[A-Z]{5}[0-9]{4}[A-Z]$`)
+	entityCINRe        = regexp.MustCompile(`^[LU][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$`)
+	entityCodeRe       = regexp.MustCompile(`^[A-Z0-9][A-Z0-9_-]{1,19}$`)
+	entityGSTINRe      = regexp.MustCompile(`^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$`)
+	// entity registrations: the location keys plus the company-level ones
+	// of CL-COMP-02 (CLRA principal-employer registration, BOCW cess).
+	entityRegistrationKeys = append(append([]string{}, registrationKeys...), "clra_pe_registration", "bocw_cess")
+	entityFields           = []string{"name", "code", "common_name", "gstin", "signatory_name", "signatory_designation", "kind", "legal_form", "pan_masked", "cin", "group_name", "parent_entity_id", "address", "state", "industry", "status"}
 )
 
 // maskPAN keeps only the last four characters of a PAN.
@@ -95,6 +101,11 @@ func maskPAN(p string) string {
 type entityInput struct {
 	Kind           string            `json:"kind"`
 	Name           string            `json:"name"`
+	Code           string            `json:"code"`
+	CommonName     string            `json:"common_name"`
+	GSTIN          string            `json:"gstin"`
+	SignatoryName  string            `json:"signatory_name"`
+	SignatoryDesig string            `json:"signatory_designation"`
 	LegalForm      string            `json:"legal_form"`
 	PAN            string            `json:"pan"`
 	PANMasked      string            `json:"pan_masked"`
@@ -130,22 +141,35 @@ func (s *Server) normaliseEntity(a *authCtx, in entityInput, base Entity) (Entit
 	if e.Name, ok = cleanText(in.Name, 160); !ok || e.Name == "" {
 		errs = append(errs, "name is required (max 160 characters)")
 	}
+	switch code := strings.ToUpper(strings.TrimSpace(in.Code)); {
+	case code == "" && !base.IsDefault:
+		errs = append(errs, "company code is required (2 to 20 letters, digits, - or _)")
+	case code != "" && !entityCodeRe.MatchString(code):
+		errs = append(errs, "company code must be 2 to 20 letters, digits, - or _")
+	default:
+		e.Code = code
+	}
+	if g := strings.ToUpper(strings.TrimSpace(in.GSTIN)); g != "" && !entityGSTINRe.MatchString(g) {
+		errs = append(errs, "GSTIN format invalid.")
+	} else {
+		e.GSTIN = g
+	}
 	if base.ID == "" {
 		k := in.Kind
 		if k == "" {
 			k = allowedEntityKind(a.Org.Kind)
 		}
-		if !contains(entityKinds, k) || k != allowedEntityKind(a.Org.Kind) {
+		if !contains(entityKindList, k) || k != allowedEntityKind(a.Org.Kind) {
 			errs = append(errs, "kind must be "+quote(allowedEntityKind(a.Org.Kind))+" in this organisation")
 		}
 		e.Kind = k
 	}
-	if in.LegalForm != "" && !contains(legalForms, in.LegalForm) {
-		errs = append(errs, "legal_form must be one of "+strings.Join(legalForms, ", "))
+	if in.LegalForm != "" && !contains(entityLegalForms, in.LegalForm) {
+		errs = append(errs, "legal_form must be one of "+strings.Join(entityLegalForms, ", "))
 	}
 	e.LegalForm = in.LegalForm
 	switch pan := strings.ToUpper(strings.TrimSpace(in.PAN)); {
-	case pan != "" && !panRe.MatchString(pan):
+	case pan != "" && !entityPANRe.MatchString(pan):
 		errs = append(errs, "pan must be 10 characters: five letters, four digits, one letter (it is stored masked)")
 	case pan != "":
 		e.PANMasked = maskPAN(pan)
@@ -154,7 +178,7 @@ func (s *Server) normaliseEntity(a *authCtx, in entityInput, base Entity) (Entit
 	case in.PANMasked != base.PANMasked:
 		errs = append(errs, "pan_masked cannot be edited; send pan to replace it")
 	}
-	if c := strings.ToUpper(strings.TrimSpace(in.CIN)); c != "" && !cinRe.MatchString(c) {
+	if c := strings.ToUpper(strings.TrimSpace(in.CIN)); c != "" && !entityCINRe.MatchString(c) {
 		errs = append(errs, "cin must be the 21-character corporate identity number")
 	} else {
 		e.CIN = c
@@ -163,7 +187,8 @@ func (s *Server) normaliseEntity(a *authCtx, in entityInput, base Entity) (Entit
 		dst *string
 		v   string
 		max int
-	}{{&e.GroupName, in.GroupName, 160}, {&e.Address, in.Address, 300}, {&e.Industry, in.Industry, 160}} {
+	}{{&e.GroupName, in.GroupName, 160}, {&e.Address, in.Address, 300}, {&e.Industry, in.Industry, 160},
+		{&e.CommonName, in.CommonName, 80}, {&e.SignatoryName, in.SignatoryName, 120}, {&e.SignatoryDesig, in.SignatoryDesig, 120}} {
 		v, ok := cleanText(f.v, f.max)
 		if !ok {
 			errs = append(errs, "text fields must be plain text")
@@ -194,8 +219,8 @@ func (s *Server) normaliseEntity(a *authCtx, in entityInput, base Entity) (Entit
 	}
 	e.Registrations = map[string]string{}
 	for k, v := range in.Registrations {
-		if !contains(registrationKeys, k) {
-			errs = append(errs, "unknown registration key "+quote(k)+"; allowed: "+strings.Join(registrationKeys, ", "))
+		if !contains(entityRegistrationKeys, k) {
+			errs = append(errs, "unknown registration key "+quote(k)+"; allowed: "+strings.Join(entityRegistrationKeys, ", "))
 			continue
 		}
 		v, ok := cleanText(v, 80)
@@ -247,6 +272,16 @@ func diffEntity(a, b Entity) []FieldChange {
 		switch f {
 		case "name":
 			return e.Name
+		case "code":
+			return e.Code
+		case "common_name":
+			return e.CommonName
+		case "gstin":
+			return e.GSTIN
+		case "signatory_name":
+			return e.SignatoryName
+		case "signatory_designation":
+			return e.SignatoryDesig
 		case "kind":
 			return e.Kind
 		case "legal_form":
@@ -561,8 +596,8 @@ func (s *Server) loadOrgFacts(a *authCtx) (orgFacts, error) {
 		return f, err
 	}
 	now := s.now()
-	if items, _, e := s.calendar(a.Org.ID, now.AddDate(0, -3, 0).Format("2006-01"), now.AddDate(0, 2, 0).Format("2006-01")); e == nil {
-		f.returns, f.retOK = items, true
+	if orgTestItems, _, e := s.calendar(a.Org.ID, now.AddDate(0, -3, 0).Format("2006-01"), now.AddDate(0, 2, 0).Format("2006-01")); e == nil {
+		f.returns, f.retOK = orgTestItems, true
 	}
 	return f, nil
 }
@@ -669,6 +704,8 @@ func (s *Server) entityFromPath(a *authCtx, id string) (Entity, orgFacts, *apiEr
 	return Entity{}, f, errNotFoundAPI
 }
 
+var errDupCode = &apiError{Status: http.StatusConflict, Code: "duplicate_code", Msg: "Company code already exists."}
+
 // ---------- handlers: entities ----------
 
 func (s *Server) handleListEntities(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
@@ -687,7 +724,7 @@ func (s *Server) handleListEntities(w http.ResponseWriter, r *http.Request, _ pa
 		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": out, "default_entity_id": defaultID, "active_entity_id": a.Ctx.EntityID,
-		"entity_kind": allowedEntityKind(a.Org.Kind), "legal_forms": legalForms, "registration_keys": registrationKeys,
+		"entity_kind": allowedEntityKind(a.Org.Kind), "legal_forms": entityLegalForms, "registration_keys": entityRegistrationKeys,
 		"returns_available": f.retOK, "note": "Each entity keeps its own legal identity. A group view lists companies side by side; it never merges their facts, approvals or outputs."})
 	return nil
 }
@@ -712,6 +749,9 @@ func (s *Server) handleCreateEntity(w http.ResponseWriter, r *http.Request, _ pa
 	if err := s.repo.PutEntity(e, ch, 0); err != nil {
 		if errors.Is(err, ErrConflict) {
 			return errf(http.StatusConflict, "duplicate_entity", "an entity named %q already exists in this organisation", e.Name)
+		}
+		if errors.Is(err, ErrDuplicateCode) {
+			return errDupCode
 		}
 		return repoErr(err)
 	}
@@ -761,7 +801,7 @@ func (s *Server) handleGetEntity(w http.ResponseWriter, r *http.Request, p param
 	if err != nil {
 		return repoErr(err)
 	}
-	reverse(hist)
+	orgReverse(hist)
 	var parent *Entity
 	children := []Entity{}
 	for _, x := range f.all {
@@ -774,12 +814,12 @@ func (s *Server) handleGetEntity(w http.ResponseWriter, r *http.Request, p param
 		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"entity": e, "stats": s.statsFor(a, e, f), "locations": locs, "datasets": datasets,
-		"bundles": bundles, "history": hist, "parent": parent, "children": children, "legal_forms": legalForms,
-		"registration_keys": registrationKeys, "active": a.Ctx.EntityID == e.ID})
+		"bundles": bundles, "history": hist, "parent": parent, "children": children, "legal_forms": entityLegalForms,
+		"registration_keys": entityRegistrationKeys, "active": a.Ctx.EntityID == e.ID})
 	return nil
 }
 
-func reverse[T any](x []T) {
+func orgReverse[T any](x []T) {
 	for i, j := 0, len(x)-1; i < j; i, j = i+1, j-1 {
 		x[i], x[j] = x[j], x[i]
 	}
@@ -819,6 +859,8 @@ func (s *Server) handleUpdateEntity(w http.ResponseWriter, r *http.Request, p pa
 				Extra: map[string]any{"current_version": cur.Version}}
 		case errors.Is(err, ErrConflict):
 			return errf(http.StatusConflict, "duplicate_entity", "an entity named %q already exists in this organisation", e.Name)
+		case errors.Is(err, ErrDuplicateCode):
+			return errDupCode
 		}
 		return repoErr(err)
 	}
@@ -852,7 +894,7 @@ func (s *Server) handleEntityHistory(w http.ResponseWriter, r *http.Request, p p
 	if err != nil {
 		return repoErr(err)
 	}
-	reverse(hist)
+	orgReverse(hist)
 	writeJSON(w, http.StatusOK, map[string]any{"items": hist})
 	return nil
 }

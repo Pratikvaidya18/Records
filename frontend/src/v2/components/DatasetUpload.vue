@@ -18,7 +18,8 @@ const error = ref(null);
 const notice = ref('');
 
 function pick(e) { file.value = e.target.files?.[0] || null; uploadErrors.value = []; notice.value = ''; }
-const tooBig = computed(() => file.value && file.value.size > 25 * 1024 * 1024);
+// The API accepts at most 10 MB (backend/platform/datasets.go maxUploadBytes).
+const tooBig = computed(() => file.value && file.value.size > 10 * 1024 * 1024);
 const badType = computed(() => file.value && !/\.(xlsx|csv)$/i.test(file.value.name));
 
 async function upload() {
@@ -54,7 +55,7 @@ async function upload() {
           <label class="r-field"><span>Workbook</span><input ref="fileInput" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" @change="pick" aria-describedby="r-up-hint" /></label>
           <p id="r-up-hint" class="r-xs r-muted">
             <template v-if="badType"><span class="r-field-error">Choose an .xlsx or .csv file.</span></template>
-            <template v-else-if="tooBig"><span class="r-field-error">This file is larger than 25 MB.</span></template>
+            <template v-else-if="tooBig"><span class="r-field-error">This file is larger than 10 MB, the upload limit.</span></template>
             <template v-else-if="file">{{ file.name }} · {{ (file.size / 1024).toFixed(0) }} KB</template>
             <template v-else>No file chosen.</template>
           </p>

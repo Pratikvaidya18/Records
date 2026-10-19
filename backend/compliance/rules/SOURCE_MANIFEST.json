@@ -1,0 +1,81 @@
+{
+ "note": "Owner source files read by tools/owner_data/extract_tables.py. Paths are relative to 'Repository Shared with PV Sir/'. The files are not committed.",
+ "files": [
+  {
+   "path": "Matrix/Labour Welfare Fund.xlsx",
+   "sha256": "ba19360fdec618435021127d9e82eb8f999b687aaf84de34825ec29699231a1e"
+  },
+  {
+   "path": "Matrix/Leave Policy Matrix.xlsx",
+   "sha256": "f179a7a4011f978dcbec474969318f237345c44c37ae55ecef879fbf1ae7b9d3"
+  },
+  {
+   "path": "Minimum wages PAN India along with Notifications/Gujarat-Minimum-Wages-1st-Apr-26-to-30th-Sept-2026.xlsx",
+   "sha256": "70efe7b3f9575527bdaeef58c0b6f16b0e7e7760e695de6739877a566798635e"
+  },
+  {
+   "path": "Minimum wages PAN India along with Notifications/Maharashtra minimum wages 2026 (First half) (Jan to Jun 2026).xlsx",
+   "sha256": "de268e81200ab2b71245ca90dd221acdddf4985d22dbae61e419391206658a19"
+  },
+  {
+   "path": "Minimum wages PAN India along with Notifications/Matrix(s)/Labour Welfare Fund Matrix- Statewise (1).xlsx",
+   "sha256": "754db66ca350f303dc99136d8ea211eb24372fe03462606fe4480305671d32ba"
+  },
+  {
+   "path": "Minimum wages PAN India along with Notifications/Matrix(s)/Leave Policy Matrix.xlsx",
+   "sha256": "b218008b78c27e20d411906f4f2dc97cb9344d9fdab35e275804d6e89d845369"
+  },
+  {
+   "path": "Minimum wages PAN India along with Notifications/Matrix(s)/NFH Matrix.xlsx",
+   "sha256": "df10b6b76f0e2ef772ea19afc84a1219dd68c930c99df26d7c35a288aa462e01"
+  },
+  {
+   "path": "Minimum wages PAN India along with Notifications/Minimum Wages (first half 2025)/Minimum Wages Matrix - 2025.xlsx",
+   "sha256": "613307c637a184e3cb13efe308f3d725dfb1478d3d16a75884c87b22d55ee402"
+  },
+  {
+   "path": "Minimum wages PAN India along with Notifications/Minimum Wages (second half 2025)/Minimum-Wages-Matrix-2025.xlsx",
+   "sha256": "faa3fdef7c6982f50b726e7b061056a96bb0cfd76ca63a77322990a4f074b906"
+  },
+  {
+   "path": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Haryana Minimum Wages w.e.f 1st April, 2026.pdf",
+   "sha256": "317fecc1a45516f0250cb389bf5b97bf31d5f687c71b33f459343fe32f5d8569"
+  },
+  {
+   "path": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/MP-Minimum Wage 01-04-2026 to 30-09-2026.pdf",
+   "sha256": "73c4c908f24b4c5c292ac0f79f4f990947a8d92d4e520c552b0928af21e598a8"
+  },
+  {
+   "path": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Maharashtra MW Jan - June 2026.pdf",
+   "sha256": "84151aa34b1af2aa3bb4f4f1ba950f105e64065c6b6cb336c1ace0a8587751f0"
+  },
+  {
+   "path": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Minimum Wages Matrix (First Half - 2026).xlsx",
+   "sha256": "4017b0b7fd2bd5ad78798b8fdb0274d22538e20b04727ad79ee94fd621339022"
+  },
+  {
+   "path": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Notificationregardingrevisionofminimumwages01stApr2026Uttarakhhand (1).pdf",
+   "sha256": "d19c003deaf1958976f9ce6fe3324d491b1d478dc86ad13686f74513b91c739b"
+  },
+  {
+   "path": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Notificationregardingrevisionofminimumwagesw.e.f01stMay2026inPunjab.pdf",
+   "sha256": "286f705e75d8f67238a63d5ed5a62dff05cb3962300be033203f7fa12179520c"
+  },
+  {
+   "path": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Odisha_MW_APR26.pdf",
+   "sha256": "ef8fadecd68cd18bcc94d7c7e554490757281e9336f499d6e2f617d815ebde65"
+  },
+  {
+   "path": "Minimum wages PAN India along with Notifications/Minimum Wages Second Half 2026/Maharashtra MW July to Dec'26.xlsx",
+   "sha256": "36b602ef7e404ad13cf1b1e3f179cbbab99ae2f32390afa81e0c21b752ede78c"
+  },
+  {
+   "path": "Minimum wages PAN India along with Notifications/Minimum Wages for Karnataka 2026-27.xlsx",
+   "sha256": "9271b4ae5e5573bf1566e970db4ab88fba436704fd1f73a1bb4df0462a9a7420"
+  },
+  {
+   "path": "Minimum wages PAN India along with Notifications/Tamil Nadu Minimum Wages w.e.f 1st April, 2026.xlsx",
+   "sha256": "a62b038a9993186a9365b614f2fdaeb278abdbafba59553304fc55ec8d109660"
+  }
+ ]
+}

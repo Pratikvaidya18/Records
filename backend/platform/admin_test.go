@@ -352,7 +352,7 @@ func TestSupportGrantScopeExpiryAttribution(t *testing.T) {
 	client.sample()
 	plat := platformOrgID(t, e)
 	g := client.do("GET", "/support/grants", nil).json(t)
-	if !strings.Contains(string(mustJSON(g["grantees"])), plat) {
+	if !strings.Contains(string(adminMustJSON(g["grantees"])), plat) {
 		t.Fatalf("platform org not offered: %v", g["grantees"])
 	}
 	// validation
@@ -443,7 +443,7 @@ func TestSupportGrantScopeExpiryAttribution(t *testing.T) {
 	}
 }
 
-func mustJSON(v any) []byte { b, _ := json.Marshal(v); return b }
+func adminMustJSON(v any) []byte { b, _ := json.Marshal(v); return b }
 
 // ---------- privacy ----------
 
@@ -473,7 +473,7 @@ func TestPrivacyExportZipContents(t *testing.T) {
 	for _, want := range []string{"README.txt", "manifest.json", "organisation.json", "members.json", "locations.json", "retention.json",
 		"support-grants.json", "datasets/" + ds + ".json", "bundles/" + id + ".json", "audit/" + month + ".jsonl"} {
 		if _, ok := files[want]; !ok {
-			t.Fatalf("export lacks %s (has %v)", want, keysOf(files))
+			t.Fatalf("export lacks %s (has %v)", want, adminKeysOf(files))
 		}
 	}
 	if bytes.Contains(files["members.json"], []byte("argon2")) || bytes.Contains(files["members.json"], []byte("password_hash")) {
@@ -498,7 +498,7 @@ func TestPrivacyExportZipContents(t *testing.T) {
 	}
 }
 
-func keysOf(m map[string][]byte) []string {
+func adminKeysOf(m map[string][]byte) []string {
 	var out []string
 	for k := range m {
 		out = append(out, k)
@@ -805,7 +805,7 @@ func TestPricingValidationVersioningAndNewCheckoutsOnly(t *testing.T) {
 	builtin := base["builtin"].(map[string]any)
 	cfg := func(mut func(c map[string]any)) map[string]any {
 		var c map[string]any
-		_ = json.Unmarshal(mustJSON(builtin), &c)
+		_ = json.Unmarshal(adminMustJSON(builtin), &c)
 		mut(c)
 		return c
 	}
