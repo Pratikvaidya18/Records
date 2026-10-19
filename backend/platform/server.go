@@ -163,6 +163,7 @@ func (s *Server) routes() {
 	rt.addCap("DELETE", "/myspace/conversation", "workspace.read", s.handleClearConversation)
 	// statutory display notices and abstracts (notices.go)
 	s.noticeRoutes()
+	s.registerReviewRoutes() // phase 2 B: approvals, facts, requests, advisory, delivery, mapping
 	s.registerOrgRoutes() // phase 2 A: entities, portfolios, contracts, work context
 }
 

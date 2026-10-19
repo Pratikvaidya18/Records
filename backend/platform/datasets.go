@@ -27,6 +27,8 @@ type datasetSummary struct {
 	CreatedAt     time.Time `json:"created_at"`
 	Synthetic     bool      `json:"synthetic"`
 	Notes         []string  `json:"notes,omitempty"`
+	ParentID      string    `json:"parent_id,omitempty"`  // phase 2 B: dataset versions
+	Provenance    string    `json:"provenance,omitempty"` // phase 2 B: dataset versions
 }
 
 func summarise(ds workforce.Dataset) datasetSummary {
@@ -45,7 +47,8 @@ func summarise(ds workforce.Dataset) datasetSummary {
 		}
 	}
 	return datasetSummary{ID: ds.ID, Name: ds.Name, Origin: ds.Origin, Periods: ds.Periods, EmployeeCount: len(ds.Employees),
-		MonthCount: len(ds.Months), LocationIDs: locs, SourceHash: ds.SourceHash, CreatedAt: ds.CreatedAt, Synthetic: ds.Origin == "sample"}
+		MonthCount: len(ds.Months), LocationIDs: locs, SourceHash: ds.SourceHash, CreatedAt: ds.CreatedAt, Synthetic: ds.Origin == "sample",
+		ParentID: ds.ParentID, Provenance: ds.Provenance}
 }
 
 func (s *Server) handleListDatasets(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {

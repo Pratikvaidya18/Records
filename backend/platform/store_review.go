@@ -151,25 +151,10 @@ type DeliveryReceipt struct {
 	ArtefactSHA256 string    `json:"artefact_sha256"`
 	Who            string    `json:"who"` // user id, or "external:<recipient name>"
 	WhoLabel       string    `json:"who_label"`
-	Channel        string    `json:"channel"` // link | member
+	Channel        string    `json:"channel"`  // link | member
+	Approved       bool      `json:"approved"` // the version was approved when downloaded
 	IPHash         string    `json:"ip_hash"`
 	At             time.Time `json:"at"`
-}
-
-// ServiceRequest is a request to the managed service (Karma), e.g. an
-// advisory review. Workstream C's queue reads these.
-type ServiceRequest struct {
-	ID          string    `json:"id"`
-	OrgID       string    `json:"org_id"`
-	Type        string    `json:"type"` // advisory
-	Subject     string    `json:"subject"`
-	Detail      string    `json:"detail,omitempty"`
-	BundleID    string    `json:"bundle_id,omitempty"`
-	DatasetID   string    `json:"dataset_id,omitempty"`
-	Period      string    `json:"period,omitempty"`
-	Status      string    `json:"status"` // open | in_progress | closed
-	RequestedBy string    `json:"requested_by"`
-	CreatedAt   time.Time `json:"created_at"`
 }
 
 // MappingVersion is one saved version of a mapping template.
@@ -212,18 +197,19 @@ type Synonym struct {
 // MappingSession is an uploaded client file staged for mapping. It holds
 // the parsed cells until it is converted or expires.
 type MappingSession struct {
-	ID        string     `json:"id"`
-	OrgID     string     `json:"org_id"`
-	Filename  string     `json:"filename"`
-	SHA256    string     `json:"sha256"`
-	Sheet     string     `json:"sheet"`
-	Sheets    []string   `json:"sheets"`
-	Headers   []string   `json:"headers"`
-	Rows      [][]string `json:"rows"`
-	CreatedBy string     `json:"created_by"`
-	CreatedAt time.Time  `json:"created_at"`
-	ExpiresAt time.Time  `json:"expires_at"`
-	DatasetID string     `json:"dataset_id,omitempty"` // set once converted
+	ID        string      `json:"id"`
+	OrgID     string      `json:"org_id"`
+	Filename  string      `json:"filename"`
+	SHA256    string      `json:"sha256"`
+	Sheet     string      `json:"sheet"`
+	Sheets    []string    `json:"sheets"`
+	Headers   []string    `json:"headers"`
+	HeaderRow int         `json:"header_row"` // 1-based row of the headers
+	Cells     [][]mapCell `json:"cells,omitempty"`
+	CreatedBy string      `json:"created_by"`
+	CreatedAt time.Time   `json:"created_at"`
+	ExpiresAt time.Time   `json:"expires_at"`
+	DatasetID string      `json:"dataset_id,omitempty"` // set once converted
 }
 
 // ---------- repository ----------
@@ -256,9 +242,6 @@ type reviewRepository interface {
 	AddReceipt(r DeliveryReceipt) error
 	ListReceipts(orgID string) ([]DeliveryReceipt, error)
 
-	PutServiceRequest(r ServiceRequest) error
-	ListServiceRequests(orgID string) ([]ServiceRequest, error)
-
 	PutMappingTemplate(t MappingTemplate) error
 	MappingTemplate(orgID, id string) (MappingTemplate, error)
 	ListMappingTemplates(orgID string) ([]MappingTemplate, error)
@@ -271,16 +254,15 @@ type reviewRepository interface {
 }
 
 type reviewState struct {
-	Approvals       map[string]Approval        `json:"approvals"`
-	Settings        map[string]ReviewSettings  `json:"settings"`
-	Classes         map[string]ComponentClass  `json:"component_classes"` // org|key
-	InfoRequests    map[string]InfoRequest     `json:"info_requests"`
-	Links           map[string]DeliveryLink    `json:"delivery_links"`
-	Receipts        map[string]DeliveryReceipt `json:"delivery_receipts"`
-	ServiceRequests map[string]ServiceRequest  `json:"service_requests"`
-	Templates       map[string]MappingTemplate `json:"mapping_templates"`
-	Synonyms        map[string]Synonym         `json:"synonyms"`
-	Sessions        map[string]MappingSession  `json:"mapping_sessions"`
+	Approvals    map[string]Approval        `json:"approvals"`
+	Settings     map[string]ReviewSettings  `json:"settings"`
+	Classes      map[string]ComponentClass  `json:"component_classes"` // org|key
+	InfoRequests map[string]InfoRequest     `json:"info_requests"`
+	Links        map[string]DeliveryLink    `json:"delivery_links"`
+	Receipts     map[string]DeliveryReceipt `json:"delivery_receipts"`
+	Templates    map[string]MappingTemplate `json:"mapping_templates"`
+	Synonyms     map[string]Synonym         `json:"synonyms"`
+	Sessions     map[string]MappingSession  `json:"mapping_sessions"`
 }
 
 func (st *fileState) initReviewMaps() {
@@ -302,9 +284,6 @@ func (st *fileState) initReviewMaps() {
 	}
 	if r.Receipts == nil {
 		r.Receipts = map[string]DeliveryReceipt{}
-	}
-	if r.ServiceRequests == nil {
-		r.ServiceRequests = map[string]ServiceRequest{}
 	}
 	if r.Templates == nil {
 		r.Templates = map[string]MappingTemplate{}
@@ -502,14 +481,6 @@ func (f *FileStore) AddReceipt(r DeliveryReceipt) error {
 func (f *FileStore) ListReceipts(orgID string) ([]DeliveryReceipt, error) {
 	return rvList(f, func(r *reviewState) map[string]DeliveryReceipt { return r.Receipts }, func(a DeliveryReceipt) string { return a.OrgID }, orgID,
 		func(a, b DeliveryReceipt) bool { return a.At.After(b.At) }), nil
-}
-
-func (f *FileStore) PutServiceRequest(r ServiceRequest) error {
-	return rvPut(f, func(r *reviewState) map[string]ServiceRequest { return r.ServiceRequests }, func(a ServiceRequest) string { return a.OrgID }, r.ID, r)
-}
-func (f *FileStore) ListServiceRequests(orgID string) ([]ServiceRequest, error) {
-	return rvList(f, func(r *reviewState) map[string]ServiceRequest { return r.ServiceRequests }, func(a ServiceRequest) string { return a.OrgID }, orgID,
-		func(a, b ServiceRequest) bool { return a.CreatedAt.After(b.CreatedAt) }), nil
 }
 
 func (f *FileStore) PutMappingTemplate(t MappingTemplate) error {

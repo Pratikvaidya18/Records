@@ -271,6 +271,11 @@ type Dataset struct {
 	Months     []MonthRecord `json:"months"`
 	SourceHash string        `json:"source_hash,omitempty"`
 	CreatedAt  time.Time     `json:"created_at"`
+	// ParentID and Provenance are set on a new dataset version derived from
+	// another (e.g. "supplied via request <id> by <user>"); the parent is
+	// never changed.
+	ParentID   string `json:"parent_id,omitempty"`
+	Provenance string `json:"provenance,omitempty"`
 }
 
 // ---------- format catalogue ----------
