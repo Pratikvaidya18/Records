@@ -1,6 +1,7 @@
 package returnsout
 
 import (
+	"context"
 	"fmt"
 	"math/big"
 	"regexp"
@@ -30,13 +31,14 @@ type ecrVariant struct {
 	ceiling compliance.Param
 	label   string
 	lines   []string
+	rows    [][]string // per member: the 11 ECR values, then emp code
 	totals  map[string]*big.Rat
 	count   int
 }
 
 func cleanName(s string) string { return strings.Join(strings.Fields(s), " ") }
 
-func (c *run) ecr() error {
+func (c *run) ecr(ctx context.Context) error {
 	reg := c.g.reg
 	ceilings := reg.Within("epf.wage_ceiling", "Central", "", c.first, c.last)
 	eeRate, ok1 := reg.Lookup("epf.employee_rate", "Central", "", c.first)
@@ -265,6 +267,7 @@ func (c *run) ecr() error {
 				v.totals[k].Add(v.totals[k], x)
 			}
 			v.lines = append(v.lines, strings.Join(fields, ECRSeparator))
+			v.rows = append(v.rows, append(append([]string{}, fields...), m.EmployeeCode))
 			v.count++
 			c.res.Lines = append(c.res.Lines, l)
 			if okPF && pf.Cmp(ee) != 0 {
@@ -304,6 +307,70 @@ func (c *run) ecr() error {
 		}
 		data := []byte(strings.Join(v.lines, "\n") + "\n")
 		c.addFile(name, "text/plain; charset=utf-8", "upload", v.label, desc, v.count, data)
+		if err := c.ecrTemplate(ctx, v, suffix); err != nil {
+			return err
+		}
 	}
 	return nil
+}
+
+// FormVIIFrom is the first wage month for which the owner's pack prescribes
+// Form VII under the EPF Scheme 2026 (G.S.R. 525(E), in force 01-07-2026)
+// instead of the ECR 1952 working format.
+const FormVIIFrom = "2026-07"
+
+var provFormVII = workforce.Provenance{
+	Source: "Owner's Karma Returns Pack v0.9: C-EPF-VII Form VII (para 24(2)(ix) of the EPF Scheme 2026, G.S.R. 525(E) dt 29-06-2026, https://egazette.gov.in/WriteReadData/2026/273957.pdf p.123), applicable from 2026-07-01; K-EPF-ECR1952 applicable to 2026-06-30",
+	Status: "owner_supplied_unverified",
+	Note:   "The pack marks Form VII 'Verified against official text'; Records could not fetch the gazette, so it stays owner_supplied_unverified. Form VII has 14 columns and no 'refund of advances' column.",
+}
+
+// ecrTemplate fills the owner's template for the variant: the ECR 1952 working
+// format up to June 2026, Form VII from July 2026.
+func (c *run) ecrTemplate(ctx context.Context, v *ecrVariant, suffix string) error {
+	base := fmt.Sprintf("%s_%s%s.xlsx", c.req.Return.Period, slug(c.req.Location.Name), suffix)
+	if c.req.Return.Period < FormVIIFrom {
+		var rows [][]string
+		for _, r := range v.rows {
+			rows = append(rows, r[:11])
+		}
+		cols := make([]tableCol, 11)
+		for i := range cols {
+			cols[i] = tableCol{Col: i + 1, Numeric: i >= 2}
+		}
+		return c.templateFile(ctx, tmplECR1952, "ECR_"+base, "statement_xlsx", v.label,
+			"ECR member table in the owner's K-EPF-ECR1952 template (same values as the text file)", v.count,
+			[]cellVal{{Cell: "I8", Value: periodText(c.req.Return.Period)}}, &tableReq{StartRow: 11, Columns: cols, Rows: rows})
+	}
+	if !c.seenParam["formvii"] {
+		c.seenParam["formvii"] = true
+		c.rule("form_vii", "From wage month "+FormVIIFrom+": Form VII columns 1-14 = establishment EPF code, UAN, name, gross, EPF/EPS/EDLI wages, employee PF, employer EPS, employer PF (EPF-EPS difference), NCP days, principal employer's EPF code and engagement period (contract workers only).", provFormVII)
+		c.finding("RET_EPF_SCHEME_2026", "warning", false, "", "file", "", "", "Wage month "+c.req.Return.Period+" falls under the EPF Scheme 2026 (owner's pack: Form VII from 01-07-2026). The #~# text keeps the ECR 2.0 portal layout; confirm the portal's current upload layout before upload.", provFormVII)
+	}
+	code := ""
+	if c.req.Location.Registrations != nil {
+		code = strings.TrimSpace(c.req.Location.Registrations["pf_code"])
+	}
+	if code == "" {
+		c.datasetWarning("pf_code", "RET_FORMVII_MISSING", "loc.registrations.pf_code", "The location has no EPF code; Form VII column 1 is blank.", provFormVII)
+	}
+	var rows [][]string
+	for _, r := range v.rows {
+		row := append([]string{code}, r[:10]...)
+		row = append(row, "", "", "")
+		if e := c.emps[r[11]]; e != nil && e.EngagedVia == "contractor" {
+			c.finding("RET_FORMVII_MISSING", "warning", false, r[11], "principal_employer", "", "principal employer's EPF code, engagement from/to", "Contract worker: Form VII columns 12-14 (principal employer's EPF code and period of engagement) are not in the data and are left blank.", provFormVII)
+		}
+		if r[10] != "0" {
+			c.finding("RET_FORMVII_REFUND", "warning", false, r[11], "refund_of_advances", r[10], "", "Form VII has no refund-of-advances column; the refund is only in the #~# text.", provFormVII)
+		}
+		rows = append(rows, row)
+	}
+	cols := make([]tableCol, 14)
+	for i := range cols {
+		cols[i] = tableCol{Col: i + 1, Numeric: i >= 3 && i <= 10}
+	}
+	return c.templateFile(ctx, tmplFormVII, "FormVII_"+base, "statement_xlsx", v.label,
+		"Form VII (EPF Scheme 2026) member table in the owner's C-EPF-VII template", v.count,
+		[]cellVal{{Cell: "M7", Value: periodText(c.req.Return.Period)}}, &tableReq{StartRow: 10, Columns: cols, Rows: rows})
 }

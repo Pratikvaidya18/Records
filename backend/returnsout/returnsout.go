@@ -30,10 +30,12 @@ const Version = "returnsout-1.0"
 
 // Format identifiers per calendar rule key.
 var formatByRule = map[string]string{
-	"pf_ecr":         "epf_ecr_2_0",
-	"esi":            "esic_mc_upload",
-	"pt_karnataka":   "pt_statement_karnataka",
-	"pt_maharashtra": "pt_statement_maharashtra",
+	"pf_ecr":          "epf_ecr_2_0",
+	"esi":             "esic_mc_upload",
+	"pt_karnataka":    "pt_statement_karnataka",
+	"pt_maharashtra":  "pt_statement_maharashtra",
+	"lwf_maharashtra": "lwf_statement_maharashtra",
+	"lwf_karnataka":   "lwf_statement_karnataka",
 }
 
 // Generator implements workforce.ReturnGenerator.
@@ -41,14 +43,16 @@ type Generator struct {
 	eng  *compliance.Engine
 	reg  *compliance.Registry
 	rend workforce.Renderer // statements (PT); may be nil when only uploads are needed
+	cfg  Config
 }
 
 var _ workforce.ReturnGenerator = (*Generator)(nil)
 
 // New returns a generator over the compliance engine's parameters. rend
 // renders the PT statement PDF/XLSX in the statutory register style.
-func New(eng *compliance.Engine, rend workforce.Renderer) *Generator {
-	return &Generator{eng: eng, reg: eng.Registry(), rend: rend}
+// cfg locates the owner's return templates (formats/returns_karma_v0.9).
+func New(eng *compliance.Engine, rend workforce.Renderer, cfg Config) *Generator {
+	return &Generator{eng: eng, reg: eng.Registry(), rend: rend, cfg: cfg}
 }
 
 // RuleKey finds the calendar rule an item id was computed from.
@@ -111,9 +115,13 @@ func (g *Generator) Generate(ctx context.Context, req workforce.ReturnOutputRequ
 	var err error
 	switch req.RuleKey {
 	case "pf_ecr":
-		err = c.ecr()
+		err = c.ecr(ctx)
 	case "esi":
-		err = c.esic()
+		err = c.esic(ctx)
+	case "lwf_maharashtra":
+		err = c.lwf(ctx, "Maharashtra")
+	case "lwf_karnataka":
+		err = c.lwf(ctx, "Karnataka")
 	case "pt_karnataka":
 		err = c.pt(ctx, "Karnataka")
 	case "pt_maharashtra":

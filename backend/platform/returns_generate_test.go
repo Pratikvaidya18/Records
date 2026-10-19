@@ -23,7 +23,7 @@ func returnsEnv(t *testing.T) *testEnv {
 	if err != nil {
 		t.Fatal(err)
 	}
-	srv.SetReturnGenerator(returnsout.New(eng, rend))
+	srv.SetReturnGenerator(returnsout.New(eng, rend, returnsout.Config{TemplatesDir: "../../formats/returns_karma_v0.9"}))
 	mux := http.NewServeMux()
 	mux.Handle("/api/v2/", srv.Handler())
 	hs := httptest.NewServer(mux)
@@ -72,7 +72,7 @@ func TestGenerateReturnFiles(t *testing.T) {
 		t.Fatalf("response %v %v", g["note"], g["format"])
 	}
 	files := g["files"].([]any)
-	if len(files) != 1 {
+	if len(files) != 2 || files[1].(map[string]any)["name"] != "FormVII_2026-08_Pune-plant.xlsx" {
 		t.Fatalf("files %v", files)
 	}
 	f := files[0].(map[string]any)
@@ -128,10 +128,10 @@ func TestGenerateReturnFiles(t *testing.T) {
 	}
 	// 2026-09 straddles the ceiling change: one file per basis plus a warning.
 	sg := r.json(t)
-	if len(sg["files"].([]any)) != 2 || sg["status"] != "ready_with_warnings" {
+	if len(sg["files"].([]any)) != 4 || sg["status"] != "ready_with_warnings" {
 		t.Fatalf("straddle files %v status %v", sg["files"], sg["status"])
 	}
-	if r := lu.do("POST", "/returns/"+blr+"/generate", map[string]any{"epf_ceiling": "25000.00"}); r.Status != 200 || len(r.json(t)["files"].([]any)) != 1 {
+	if r := lu.do("POST", "/returns/"+blr+"/generate", map[string]any{"epf_ceiling": "25000.00"}); r.Status != 200 || len(r.json(t)["files"].([]any)) != 2 {
 		t.Fatalf("chosen basis: %d %s", r.Status, r.Body)
 	}
 	if r := lu.do("POST", "/returns/"+blr+"/generate", map[string]any{"epf_ceiling": "20000"}); r.Status != 400 || r.json(t)["code"] != "invalid_epf_ceiling" {
@@ -159,12 +159,16 @@ func TestGenerateReturnFiles(t *testing.T) {
 	}
 	pt := returnItem(t, admin, "2026-08", "2026-08", "Bengaluru HQ office", "Professional tax", "2026-08")
 	pr := admin.do("POST", "/returns/"+pt+"/generate", map[string]any{})
-	if pr.Status != 200 || len(pr.json(t)["files"].([]any)) != 2 {
+	if pr.Status != 200 || len(pr.json(t)["files"].([]any)) != 3 {
 		t.Fatalf("pt %d %s", pr.Status, pr.Body)
 	}
 	lwf := returnItem(t, admin, "2025-12", "2025-12", "Pune plant", "Labour welfare", "2025-12")
-	if r := admin.do("POST", "/returns/"+lwf+"/generate", map[string]any{}); r.Status != 422 || r.json(t)["code"] != "format_not_supported" {
+	if r := admin.do("POST", "/returns/"+lwf+"/generate", map[string]any{}); r.Status != 200 || r.json(t)["format"] != "lwf_statement_maharashtra" {
 		t.Fatalf("lwf %d %s", r.Status, r.Body)
+	}
+	// An obligation without a generated format (Tamil Nadu has no PT/LWF rule here; use a central pack return when present).
+	if r := admin.do("POST", "/returns/ret_00000000000000000000/generate", map[string]any{}); r.Status != 404 {
+		t.Fatalf("unknown item %d", r.Status)
 	}
 
 	// Another organisation cannot generate or download.
@@ -202,7 +206,9 @@ func TestGenerateReturnFiles(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
+					if strings.HasSuffix(fm["name"].(string), ".txt") {
 					write(fm["name"].(string), b)
+				}
 				}
 			}
 		}

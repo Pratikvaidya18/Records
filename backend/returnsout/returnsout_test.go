@@ -28,7 +28,7 @@ var loc = workforce.Location{ID: "loc_1", Name: "Bengaluru HQ", State: "Karnatak
 func gen(t *testing.T) (*Generator, *fakeRend) {
 	t.Helper()
 	f := &fakeRend{}
-	return New(compliance.MustNew(), f), f
+	return New(compliance.MustNew(), f, Config{TemplatesDir: "../../formats/returns_karma_v0.9"}), f
 }
 
 func emp(code, name, uan, dob string) workforce.Employee {
@@ -45,7 +45,7 @@ func month(code, period, basic, da, gross, days string) workforce.MonthRecord {
 
 func request(rule, period string, emps []workforce.Employee, months []workforce.MonthRecord) workforce.ReturnOutputRequest {
 	l := loc
-	if rule == "pt_maharashtra" {
+	if rule == "pt_maharashtra" || rule == "lwf_maharashtra" {
 		l.State = "Maharashtra"
 	}
 	return workforce.ReturnOutputRequest{
@@ -69,7 +69,7 @@ func run1(t *testing.T, req workforce.ReturnOutputRequest) *workforce.ReturnOutp
 func ecrLines(t *testing.T, res *workforce.ReturnOutputResult, variant string) map[string]string {
 	t.Helper()
 	for _, f := range res.Files {
-		if f.Variant == variant {
+		if f.Variant == variant && f.Kind == "upload" {
 			out := map[string]string{}
 			for _, l := range strings.Split(strings.TrimSuffix(string(f.Data), "\n"), "\n") {
 				out[strings.SplitN(l, ECRSeparator, 2)[0]] = l
@@ -79,6 +79,16 @@ func ecrLines(t *testing.T, res *workforce.ReturnOutputResult, variant string) m
 	}
 	t.Fatalf("no file for variant %q: %+v", variant, res.Files)
 	return nil
+}
+
+func uploads(res *workforce.ReturnOutputResult) []workforce.ReturnOutputFile {
+	var out []workforce.ReturnOutputFile
+	for _, f := range res.Files {
+		if f.Kind == "upload" {
+			out = append(out, f)
+		}
+	}
+	return out
 }
 
 func hasFinding(res *workforce.ReturnOutputResult, check, empCode string) bool {
@@ -157,8 +167,8 @@ func TestECRStraddleMonth(t *testing.T) {
 	}
 	req := request("pf_ecr", "2026-09", emps, months)
 	res := run1(t, req)
-	if len(res.Files) != 2 || !hasFinding(res, "RET_ECR_STRADDLE", "") {
-		t.Fatalf("straddle month must give one file per basis with a warning: %d files", len(res.Files))
+	if len(uploads(res)) != 2 || len(res.Files) != 4 || !hasFinding(res, "RET_ECR_STRADDLE", "") {
+		t.Fatalf("straddle month must give one file (and one Form VII workbook) per basis with a warning: %d files", len(res.Files))
 	}
 	a, b := ecrLines(t, res, "ceiling 15000.00"), ecrLines(t, res, "ceiling 25000.00")
 	if w := "100000000001#~#Asha Rao#~#25000#~#15000#~#15000#~#15000#~#1800#~#1250#~#550#~#0#~#0"; a["100000000001"] != w {
@@ -178,8 +188,8 @@ func TestECRStraddleMonth(t *testing.T) {
 	// choosing a basis gives one file
 	req.EPFCeiling = "25000.00"
 	one := run1(t, req)
-	if len(one.Files) != 1 || one.Files[0].Variant != "" || strings.Contains(one.Files[0].Name, "_ceiling") || !strings.Contains(string(one.Files[0].Data), "#~#20000#~#20000#~#20000#~#2400#~#1666#~#734#~#") {
-		t.Errorf("chosen basis files %+v", one.Files)
+	if one := uploads(one); len(one) != 1 || one[0].Variant != "" || strings.Contains(one[0].Name, "_ceiling") || !strings.Contains(string(one[0].Data), "#~#20000#~#20000#~#20000#~#2400#~#1666#~#734#~#") {
+		t.Errorf("chosen basis files %d", len(one))
 	}
 	req.EPFCeiling = "20000"
 	g, _ := gen(t)
@@ -204,10 +214,11 @@ func TestECRMissingFactsWithheldNeverZero(t *testing.T) {
 		month("E4", "2026-08", "", "", "12000.00", "31"),
 	}
 	res := run1(t, request("pf_ecr", "2026-08", emps, months))
-	if len(res.Files) != 1 || res.Files[0].Lines != 1 {
-		t.Fatalf("only E1 may be written: %+v", res.Files)
+	up := uploads(res)
+	if len(up) != 1 || up[0].Lines != 1 {
+		t.Fatalf("only E1 may be written: %d", len(up))
 	}
-	body := string(res.Files[0].Data)
+	body := string(up[0].Data)
 	if strings.Contains(body, "No Uan") || strings.Contains(body, "Basic Missing") {
 		t.Fatalf("withheld members written: %q", body)
 	}
@@ -316,10 +327,10 @@ func TestESICEligibilityOTAndReasonCodes(t *testing.T) {
 	m5 := month("E5", "2026-08", "10000.00", "", "10000.00", "31") // no IP number
 	m6 := month("E6", "2026-08", "10000.00", "", "10000.00", "20") // left? no; normal
 	res := run1(t, request("esi", "2026-08", emps, []workforce.MonthRecord{m1, m2, m3, m4, m5, m6}))
-	if len(res.Files) != 1 {
-		t.Fatalf("files %+v", res.Files)
+	if len(uploads(res)) != 1 || len(res.Files) != 2 {
+		t.Fatalf("files %d", len(res.Files))
 	}
-	sheet := readSheet(t, res.Files[0].Data)
+	sheet := readSheet(t, uploads(res)[0].Data)
 	for _, s := range []string{"9900000001", "22000.00", ">26<", "9900000003", "05/08/2026", "9900000006"} {
 		if !strings.Contains(sheet, s) {
 			t.Errorf("sheet lacks %q", s)
@@ -360,7 +371,7 @@ func TestESICContributionPeriodContinuation(t *testing.T) {
 		month("E1", "2026-08", "23000.00", "", "23000.00", "31"), // above, but coverage continues
 	}
 	res := run1(t, request("esi", "2026-08", emps, months))
-	if len(res.Files) != 1 || !hasFinding(res, "RET_ESI_CONTINUED", "E1") {
+	if len(uploads(res)) != 1 || !hasFinding(res, "RET_ESI_CONTINUED", "E1") {
 		t.Fatalf("coverage must continue: %+v", res.Findings)
 	}
 	// 0.75% × 23000 = 172.50 → 173 (rounded up)
@@ -387,7 +398,7 @@ func TestPTKarnatakaAndMaharashtra(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if res.Totals["pt_payable"] != "400.00" || len(res.Files) != 2 {
+	if res.Totals["pt_payable"] != "400.00" || len(res.Files) != 3 {
 		t.Fatalf("Karnataka totals %v files %d", res.Totals, len(res.Files))
 	}
 	rr := rend.reqs[len(rend.reqs)-1]
@@ -418,10 +429,10 @@ func TestRuleKeyAndUnsupported(t *testing.T) {
 	if k, ok := g.RuleKey(item); !ok || k != "esi" {
 		t.Fatalf("rule key %q %v", k, ok)
 	}
-	if g.Supports("lwf_maharashtra") || !g.Supports("pf_ecr") {
+	if g.Supports("clra_half_yearly") || !g.Supports("pf_ecr") || !g.Supports("lwf_maharashtra") {
 		t.Error("supports")
 	}
-	_, err := g.Generate(context.Background(), request("lwf_maharashtra", "2026-06", nil, nil))
+	_, err := g.Generate(context.Background(), request("clra_half_yearly", "2026-06", nil, nil))
 	var re *workforce.ReturnRequestError
 	if !errors.As(err, &re) || re.Code != "format_not_supported" {
 		t.Errorf("unsupported: %v", err)

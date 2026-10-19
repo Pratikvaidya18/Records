@@ -245,6 +245,30 @@
    }
   },
   {
+   "key": "lwf.employee_contribution",
+   "value": "25.00",
+   "unit": "INR/half-year per employee",
+   "effective_from": "2024-03-18",
+   "jurisdiction": "Maharashtra",
+   "provenance": {
+    "source": "Owner's Karma Returns Pack v0.9, Universe_Statutory row MH-LWF-HY: 'Half-yearly LWF contribution (Rs25 employee + Rs75 employer)', Maharashtra LWF Act 1953 s.6BB(2) as substituted by Mah. Act XXV of 2024 (Gazette 18-03-2024); pack copy https://j1.ghostlinelegal.com/admin/uploads/advocacy/notificationThe%20Maharashtra%20Labour%20Welfare%20Fund%20(Amendment)%20Act,%202024.pdf",
+    "status": "owner_supplied_unverified",
+    "note": "Pack status 'Verified against gazette copy (third-party host)'. Deducted in the June and December wages. Employee exclusions are not modelled."
+   }
+  },
+  {
+   "key": "lwf.employer_contribution",
+   "value": "75.00",
+   "unit": "INR/half-year per employee",
+   "effective_from": "2024-03-18",
+   "jurisdiction": "Maharashtra",
+   "provenance": {
+    "source": "Owner's Karma Returns Pack v0.9, Universe_Statutory row MH-LWF-HY (Rs75 employer), Maharashtra LWF Act 1953 s.6BB(2) as substituted by Mah. Act XXV of 2024",
+    "status": "owner_supplied_unverified",
+    "note": "Pack status 'Verified against gazette copy (third-party host)'."
+   }
+  },
+  {
    "key": "min_wage.daily_divisor",
    "value": "26",
    "unit": "days",

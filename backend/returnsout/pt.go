@@ -108,6 +108,8 @@ func (c *run) pt(ctx context.Context, state string) error {
 	var months []workforce.MonthRecord
 	total := new(big.Rat)
 	count := 0
+	groups := map[string]*ptGroup{}
+	var order []string
 	for _, m := range c.recs {
 		emp := c.emps[m.EmployeeCode]
 		cp := *m
@@ -159,6 +161,19 @@ func (c *run) pt(ctx context.Context, state string) error {
 			line.Values = map[string]string{"gross": compliance.Money(g), "pt_payable": compliance.Money(amt), "pt_deducted": cp.Deductions[ptDeductedKey], "slab": cp.Remarks}
 			total.Add(total, amt)
 			count++
+			gk := cp.Remarks
+			gr := groups[gk]
+			if gr == nil {
+				gr = &ptGroup{slab: gk, rate: amt, deducted: new(big.Rat), allDeducted: true}
+				groups[gk] = gr
+				order = append(order, gk)
+			}
+			gr.n++
+			if d, okD, errD := dec(m.Deductions["pt"]); errD == nil && okD {
+				gr.deducted.Add(gr.deducted, d)
+			} else {
+				gr.allDeducted = false
+			}
 			if d, okD, errD := dec(m.Deductions["pt"]); errD == nil && okD && d.Cmp(amt) != 0 {
 				c.finding("RET_PT_PAYROLL_DIFF", "warning", false, m.EmployeeCode, "deduct.pt", compliance.Money(d), compliance.Money(amt),
 					fmt.Sprintf("Payroll PT %s differs from the %s slab amount %s for gross %s.", compliance.Money(d), state, compliance.Money(amt), compliance.Money(g)), p.Provenance)
@@ -193,9 +208,51 @@ func (c *run) pt(ctx context.Context, state string) error {
 		return fmt.Errorf("rendering the PT statement: empty PDF")
 	}
 	base := fmt.Sprintf("PT_%s_%s_%s", strings.ReplaceAll(state, " ", ""), c.req.Return.Period, slug(c.req.Location.Name))
+	if err := c.ptTemplate(ctx, state, base, groups, order, count == len(c.recs), total); err != nil {
+		return err
+	}
 	c.addFile(base+".pdf", "application/pdf", "statement", "", fmt.Sprintf("%s professional tax statement for %s, %s (%d employee(s))", state, c.req.Location.Name, c.req.Return.Period, len(c.recs)), count, res.PDF)
 	if len(res.XLSX) > 0 {
 		c.addFile(base+".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "statement_xlsx", "", "Same statement as an Excel workbook", count, res.XLSX)
 	}
 	return nil
+}
+
+type ptGroup struct {
+	slab        string
+	rate        *big.Rat
+	n           int
+	deducted    *big.Rat
+	allDeducted bool
+}
+
+// ptTemplate fills the owner's slab-wise K-PT-STMT statement.
+func (c *run) ptTemplate(ctx context.Context, state, base string, groups map[string]*ptGroup, order []string, complete bool, total *big.Rat) error {
+	var rows [][]string
+	for _, k := range order {
+		g := groups[k]
+		deductible := new(big.Rat).Mul(g.rate, big.NewRat(int64(g.n), 1))
+		ded, diff := "", ""
+		if g.allDeducted {
+			ded = compliance.Money(g.deducted)
+			diff = compliance.Money(new(big.Rat).Sub(g.deducted, deductible))
+		}
+		rows = append(rows, []string{g.slab, compliance.Money(g.rate), fmt.Sprint(g.n), compliance.Money(deductible), ded, diff})
+	}
+	totalS := ""
+	if complete {
+		totalS = compliance.Money(total)
+	}
+	reg := ""
+	if c.req.Location.Registrations != nil {
+		reg = strings.TrimSpace(c.req.Location.Registrations["pt_registration"])
+	}
+	if reg == "" {
+		c.datasetWarning("pt_registration", "RET_PT_MISSING", "loc.registrations.pt_registration", "The location has no PT registration number; the statement's registration cell is blank.", engineering(""))
+	}
+	cols := []tableCol{{1, false}, {2, true}, {3, true}, {4, true}, {5, true}, {6, true}}
+	return c.templateFile(ctx, tmplPTStmt, base+"_slabwise.xlsx", "statement_xlsx", "",
+		"Slab-wise PT statement in the owner's K-PT-STMT template (tax deductible computed; tax deducted from payroll)", len(rows),
+		[]cellVal{{Cell: "E8", Value: state}, {Cell: "E9", Value: reg}, {Cell: "E10", Value: periodText(c.req.Return.Period)},
+			{Cell: "E20", Value: totalS, Numeric: true, AfterTable: true}}, &tableReq{StartRow: 12, Columns: cols, Rows: rows})
 }
