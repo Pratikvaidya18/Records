@@ -620,18 +620,22 @@ func TestResolvePrePostCode(t *testing.T) {
 	if stateOf(items, "clra-tn-xiii", "2025-10") != "applicable" || stateOf(items, "pow-tn-wages", "2025-10") != "applicable" || stateOf(items, "cow-central-wages", "2025-10") != "" {
 		t.Errorf("2025-10: %+v", items)
 	}
-	// 2025-12: the Codes govern calculations, but Tamil Nadu has no final Code
-	// rules recorded, so its pre-code formats remain operative and say so.
-	if stateOf(items, "clra-tn-xiii", "2025-12") != "applicable" || stateOf(items, "pow-tn-wages", "2025-12") != "applicable" || stateOf(items, "cow-central-wages", "2025-12") != "" {
-		t.Errorf("2025-12 pre-code formats: %+v", items)
+	// 2025-12 (D-015, owner guide): Tamil Nadu has no final Code rules, so the
+	// Central Code format applies as interim practice and old-law formats do not.
+	if stateOf(items, "clra-tn-xiii", "2025-12") != "" || stateOf(items, "pow-tn-wages", "2025-12") != "" || stateOf(items, "cow-central-wages", "2025-12") != "applicable" {
+		t.Errorf("2025-12 central fallback: %+v", items)
 	}
 	for _, a := range items {
-		if a.Period == "2025-12" && a.FormatID == "clra-tn-xiii" && !strings.Contains(a.Reason, "Pre-code state format used: Tamil Nadu") {
-			t.Errorf("reason must explain the pre-code format: %q", a.Reason)
+		if a.Period == "2025-12" && a.FormatID == "cow-central-wages" && !strings.HasPrefix(a.Reason, FallbackReason+": no final code_wages rules recorded for Tamil Nadu") {
+			t.Errorf("reason must state the central fallback basis: %q", a.Reason)
 		}
 		if a.State == "format_not_supplied" && strings.Contains(a.FormatID, "code_wages") {
-			t.Errorf("a Labour Code act has no pre-code edition to be missing: %+v", a)
+			t.Errorf("code_wages is served by the Central format: %+v", a)
 		}
+	}
+	// CLRA was replaced by the OSH Code; no OSH format in this library → reported.
+	if stateOf(items, "format_not_supplied:code_oshwc:Tamil Nadu", "2025-12") != "format_not_supplied" {
+		t.Errorf("missing OSH Code format not reported: %+v", items)
 	}
 	// 2025-11 transition: both sets, flagged.
 	for _, id := range []string{"clra-tn-xiii", "cow-central-wages"} {
@@ -710,7 +714,7 @@ func TestResolveFilters(t *testing.T) {
 }
 
 // Once a state's final Code rules are in force, its periods need Labour Code
-// formats and a missing one is reported, never silently replaced.
+// formats; old-law formats stop and a Code with no format is reported.
 func TestResolveAfterStateFinalRules(t *testing.T) {
 	base := eng_(t).Registry()
 	reg := *base
@@ -720,11 +724,18 @@ func TestResolveAfterStateFinalRules(t *testing.T) {
 		t.Fatal(err)
 	}
 	items := e.Resolve(lib, []workforce.Location{locTN}, workforce.BundleRequest{PeriodFrom: "2025-12", PeriodTo: "2025-12"})
-	if stateOf(items, "format_not_supplied:clra:Tamil Nadu", "2025-12") != "format_not_supplied" || stateOf(items, "clra-tn-xiii", "2025-12") != "" {
+	if stateOf(items, "format_not_supplied:code_oshwc:Tamil Nadu", "2025-12") != "format_not_supplied" || stateOf(items, "clra-tn-xiii", "2025-12") != "" {
 		t.Errorf("clra after final rules: %+v", items)
 	}
+	// Final rules in force but no Tamil Nadu Code format in this library: the
+	// Central format is offered and the reason says the state format is missing.
 	if stateOf(items, "cow-central-wages", "2025-12") != "applicable" || stateOf(items, "pow-tn-wages", "2025-12") != "" {
 		t.Errorf("wages after final rules: %+v", items)
+	}
+	for _, a := range items {
+		if a.FormatID == "cow-central-wages" && !strings.Contains(a.Reason, "but no state format in the library") {
+			t.Errorf("reason: %q", a.Reason)
+		}
 	}
 }
 

@@ -14,7 +14,7 @@ Each decision records the date, context, choice, alternatives and who owns any o
 | D-008 | 2026-10-18 | Output rows print quantity fields without the exact-scale zero padding: `26.000000` → `26`, and `750.500000` → `750.50`, with rates keeping at least 2 decimals. Canonical facts keep scale 6. This never rounds. | The independent verifier found that the register printed `26.000000` days and `1000.000000` rates. Those values are numerically exact but not faithful to the source or readable. | Engineering default. **Pending** form reviewer confirmation of the printed number format |
 | D-009 | 2026-10-18 | The first vertical slice targets the existing **CLRA Form XVII draft** template (labelled unqualified), not Karnataka Form T. | The approved bilingual Form T specimen and the worker bundles are absent (B-01, B-02). Form XVII is the only register template already in the source. | Engineering. Form T stays the first qualification target once B-01/B-02 are resolved |
 | D-010 | 2026-10-18 | The container runs Chromium without its internal sandbox only under an explicit operator acknowledgement (`RECORDS_CHROMIUM_NO_SANDBOX=acknowledged-controlled-html`), which the demo compose file sets. Without it, rendering fails closed. | Docker's default seccomp profile blocks the user namespaces the sandbox needs for a non-root user. This was verified: "No usable sandbox", with every item failed closed. The alternatives (`--cap-add SYS_ADMIN`, `seccomp=unconfined`) loosen the whole container. Chromium only prints Go-generated, escaped, script-free HTML under a strict CSP with networking disabled. The container is non-root, read-only and has no-new-privileges. Manifests record `chromium_sandbox: false`. | **Pending security review.** For production, prefer a custom seccomp profile that permits the sandbox. |
-| D-011 | 2026-10-18 | Register formats follow each state's final Labour Code rules date. Calculations follow the Codes from 21 Nov 2025. | Research (MoLE FAQ): existing rules and forms continue, to the extent consistent with the Codes, until a state's final rules. For the four demo states only drafts were found. | Engineering, based on research. **Pending legal review.** |
+| D-011 | 2026-10-18 | Register formats follow each state's final Labour Code rules date. Calculations follow the Codes from 21 Nov 2025. | Research (MoLE FAQ): existing rules and forms continue, to the extent consistent with the Codes, until a state's final rules. For the four demo states only drafts were found. | Engineering, based on research. **Pending legal review.** Format selection superseded by D-015 (owner instruction). |
 | D-012 | 2026-10-18 | The PF/ESI inspection packs contain wage registers, muster-cum-wage rolls and employee registers, plus PF/ESI statements and the accident book (ESI). They do not include fines, advances, deductions, overtime or leave registers. | Output review showed the earlier preset pulled in every Payment of Wages register. | Engineering. **Pending SME confirmation.** |
 
 ## D-013 Owner UI/UX menus bundle is the navigation authority (2026-10-18)
@@ -33,3 +33,37 @@ type) with deterministic rules, and answers only with cards built from the works
 data or spend entitlements (generating a bundle) require an explicit click. Conversations are stored per user
 and org on the server. No AI service is connected: that would send client data to a third party and needs
 separate permission. The UI says so under the composer.
+
+## D-015 Register format regime follows the owner's Karma Registers Pack guide (2026-10-19)
+Source: the owner-supplied Karma Registers Pack v1.0, `Registers/README.md` §3 and §4 (Karma Registers v1.0
+18-10-2026). Quoted: "the Codes commenced 21-11-2025. Central Code Rules (CoW G.S.R. 343(E), IR 342(E), SS 344(E),
+OSH 345(E)) apply from 08-05-2026 and superseded the old central rules. Where a state has not finalised its Code
+rules, use the Central Code format as interim practice (stated in the footer/period text) and keep old-law
+registers for historical periods." and "months ending on/before 20-11-2025 = old law".
+This is the owner's instruction, recorded as such. It is not legal advice and nothing here is legal verification.
+
+Implemented in `backend/compliance/resolve.go` (`Resolve`, `basisFor`), replacing D-011's behaviour of keeping
+pre-code state formats after the Codes when no state final rules were recorded:
+- Wage months ending on/before 20-11-2025: old-law formats. 2025-11 (contains 21-11-2025) stays a transition month
+  offering both sets, flagged, as before.
+- Later months, per state and Code: the state's own Labour Code formats once its final rules are in force on or
+  before the first day of the wage month (`code_rules.final`, jurisdiction = state, category = Code act code).
+  Otherwise the Central Code format, with "Central fallback — interim practice per owner guide" and the exact
+  reason (no final rules recorded / state draft not used / final but not yet in force / final from a later date) on
+  every applicability row. State draft formats are listed as `not_applicable` ("State draft not used"). Old-law
+  formats do not apply; an old-law Act whose Code has no applicable format is reported as `format_not_supplied`.
+- The 13 state final-rules dates are taken from the pack's file-name statuses and sheets, provenance
+  `owner_supplied_unverified` (`params.v1.json`; table in `docs/research/KARMA_PACK_COVERAGE.md`). Where no date is
+  printed, the date is used only when the label says "in-force-on-publication" and the rules line states the gazette
+  or notification date (Bihar CoW 01-07-2026, Uttarakhand IR 25-08-2026). Not treated as in force: Mizoram SS
+  ("final-not-yet-in-force-date-to-be-notified"), Ladakh OSH ("final", no date), Tripura OSH ("unclear ...").
+  A final date inside a wage month (Bihar OSH 19-12-2025) applies from the next full month.
+- Central old-law formats apply to central-sphere establishments; for state locations only the Payment of Bonus
+  formats apply (pack note: "Payment of Bonus Rules 1975 are central rules applicable in all states").
+- Tests: `backend/compliance/regime_karma_test.go`, updated `TestResolvePrePostCode`, `TestResolveAfterStateFinalRules`.
+
+Open for the owner: (1) the guide files State Shops & Establishments registers under old laws, so they stop after
+20-11-2025 although S&E Acts are state Acts the Codes do not repeal; (2) central-sphere establishments are not
+modelled on a location; (3) the Central Code formats state "applicable from 08-05-2026" but are used as interim
+practice from 21-11-2025, as the pack's master workbook does. **Pending legal review.**
+
