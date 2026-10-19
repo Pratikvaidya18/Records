@@ -280,3 +280,12 @@ func (g *Generator) runHelper(ctx context.Context, helper []byte, name string, t
 	}
 	return b, nil
 }
+
+//go:embed returns_reference.v1.json
+var returnsReferenceJSON []byte
+
+// ReturnsReference is the owner's returns universe and logic (Engine
+// Repository RETURNS_MASTER / RETURNS_LOGIC and the PanIndia Returns Universe
+// checklists), encoded by tools/returns_reference/convert_reference.py.
+// Provenance: owner_supplied_unverified.
+func (g *Generator) ReturnsReference() []byte { return returnsReferenceJSON }
