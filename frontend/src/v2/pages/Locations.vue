@@ -6,7 +6,7 @@ import ApiAlert from '../components/ApiAlert.vue';
 import {api} from '../api.js';
 import {store, refreshLocations} from '../store.js';
 import {EST_TYPES} from '../constants.js';
-import {P} from '../nav.js';
+import {P, can} from '../nav.js';
 
 const editing = ref(null);     // null | 'new' | location
 const confirmId = ref('');
@@ -41,7 +41,7 @@ async function remove(l) {
   <div>
     <div class="r-page-head">
       <div><h1>Locations</h1><p>Each establishment or site. State and establishment type decide which registers can apply.</p></div>
-      <button type="button" class="r-btn r-primary" :disabled="editing === 'new'" @click="startAdd">Add location</button>
+      <button v-if="can('location.manage')" type="button" class="r-btn r-primary" :disabled="editing === 'new'" @click="startAdd">Add location</button>
     </div>
     <ApiAlert :error="error" @dismiss="error = null" />
     <p v-if="notice" class="r-alert r-ok" role="status">{{ notice }}</p>
@@ -66,9 +66,9 @@ async function remove(l) {
               <td class="r-small"><template v-if="l.principal_employer || l.contractor">PE: {{ l.principal_employer || '—' }}<br>Contractor: {{ l.contractor || '—' }}</template><span v-else class="r-muted">—</span></td>
               <td class="r-small">{{ Object.keys(l.registrations || {}).length || '—' }}</td>
               <td class="r-nowrap">
-                <button type="button" class="r-btn r-sm" @click="startEdit(l)" :aria-label="'Edit ' + l.name">Edit</button>
+                <button v-if="can('location.manage')" type="button" class="r-btn r-sm" @click="startEdit(l)" :aria-label="'Edit ' + l.name">Edit</button>
                 <RLink :to="P.noticeData(l.id)" class="r-btn r-sm r-nd-link" :aria-label="'Notice data for ' + l.name">Notice data</RLink>
-                <button type="button" class="r-btn r-sm r-danger" :disabled="busyId === l.id" @click="remove(l)" :aria-label="(confirmId === l.id ? 'Confirm delete ' : 'Delete ') + l.name">{{ busyId === l.id ? 'Deleting…' : confirmId === l.id ? 'Confirm delete' : 'Delete' }}</button>
+                <button v-if="can('location.manage')" type="button" class="r-btn r-sm r-danger" :disabled="busyId === l.id" @click="remove(l)" :aria-label="(confirmId === l.id ? 'Confirm delete ' : 'Delete ') + l.name">{{ busyId === l.id ? 'Deleting…' : confirmId === l.id ? 'Confirm delete' : 'Delete' }}</button>
                 <button v-if="confirmId === l.id" type="button" class="r-btn r-sm r-ghost" @click="confirmId = ''">Keep</button>
               </td>
             </tr>
