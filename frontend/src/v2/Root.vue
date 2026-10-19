@@ -31,6 +31,7 @@ import Pricing from './pages/Pricing.vue';
 import Signup from './pages/Signup.vue';
 import Login from './pages/Login.vue';
 import Help from './pages/Help.vue';
+import RuleCatalogue from './pages/RuleCatalogue.vue';
 import MySpace from './pages/MySpace.vue';
 import Overview from './pages/Overview.vue';
 import Queue from './pages/Queue.vue';
@@ -68,8 +69,7 @@ const GovRules = {name: 'GovRules', render: () => h(Unavailable, {screenId: 'GOV
 
 // Screen id (or extra route name) → [component, props].
 const PAGES = {
-  KAR01: [ServiceQueue], KAR02: [ServiceCase], RET02: [ReturnWork], 'returns-evidence': [ReturnsInsight, {mode: 'vault'}], 'returns-summary': [ReturnsInsight, {mode: 'summary'}], ops: [OpsCenter], 'ops-queue': [OpsCenter], 'ops-client': [OpsCenter], // phase 2 C
-  PUB01: [Landing], PUB02: [Pricing], PUB03: [Coverage], PUB04: [Login], PUB05: [Onboarding], PUB06: [Help], signup: [Signup],
+  PUB01: [Landing], PUB02: [Pricing], PUB03: [Coverage], PUB04: [Login], PUB05: [Onboarding], PUB06: [Help], signup: [Signup], 'rule-catalogue': [RuleCatalogue],
   HOME01: [MySpace], HOME02: [Overview], HOME03: [Queue],
   ORG02: [OrgProfile], ORG03: [Locations], ORG04: [Members],
   RUN06: [InputTemplates],
@@ -82,8 +82,9 @@ const PAGES = {
 };
 Object.assign(PAGES, D_PAGES); // phase 2 D (pages/gov/index.js)
 Object.assign(PAGES, ORG_PAGES); // phase 2 A: ORG01/02, CON01/02, CTR01/02 and the CL-* onboarding screens
-const EXTRA_TITLES = {signup: 'Create your account', data: 'Data', 'library-detail': 'Format', classic: 'Classic mapping workspace', 'notice-data': 'Notice data', ...B_TITLES};
+const EXTRA_TITLES = {signup: 'Create your account', 'rule-catalogue': 'Rule catalogue', data: 'Data', 'library-detail': 'Format', classic: 'Classic mapping workspace', 'notice-data': 'Notice data', ...B_TITLES};
 Object.assign(EXTRA_TITLES, ORG_TITLES);
+Object.assign(PAGES, {KAR01: [ServiceQueue], KAR02: [ServiceCase], RET02: [ReturnWork], 'returns-evidence': [ReturnsInsight, {mode: 'vault'}], 'returns-summary': [ReturnsInsight, {mode: 'summary'}], ops: [OpsCenter], 'ops-queue': [OpsCenter], 'ops-client': [OpsCenter]}); // phase 2 C
 Object.assign(EXTRA_TITLES, {'returns-evidence': 'Returns evidence vault', 'returns-summary': 'Returns summary', ops: 'Ops control centre', 'ops-queue': 'Ops queue', 'ops-client': 'Client timeline and notes'}); // phase 2 C
 function pageFor(name) {
   if (PAGES[name]) return PAGES[name];
@@ -115,7 +116,7 @@ async function guard() {
 }
 
 // Public screens a signed-in person reaches from the workspace menu stay inside the app shell.
-const IN_APP_WHEN_SIGNED_IN = new Set(['PUB06']);
+const IN_APP_WHEN_SIGNED_IN = new Set(['PUB06', 'rule-catalogue']);
 const inApp = computed(() => route.auth || (Boolean(session.user) && IN_APP_WHEN_SIGNED_IN.has(route.name)));
 const forbidden = computed(() => route.auth && Boolean(session.user) && !allowed(route.name));
 const page = computed(() => forbidden.value ? [Unavailable, {screenId: route.name, forbidden: true}] : needsClientFor(route.name) ? [ChooseClient] : pageFor(route.name)); // phase 2 A: consultant client gate

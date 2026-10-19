@@ -53,15 +53,40 @@ export function demoLibrary() {
   return {formats, counts: {by_act: {clra: 120, se: 85, factories: 40}, by_state: {Karnataka: 30, Maharashtra: 28, 'Tamil Nadu': 25, Central: 12}}};
 }
 
+export function demoRuleCatalogue() {
+  const prov = {source: 'Owner validation rule library', status: 'owner_supplied_unverified'};
+  const rules = [
+    {id: 'INTE-016', origin: 'owner', family: 'identity_master', exception_bucket: 'Identity/Master', title: 'Duplicate UAN detected', tier: 'free', severity: 'error', flags: {active: true, stop_run: false, register_blocking: true, registers_blocked: ['PF Register']}, legal_ref: 'EPF Scheme 1952 para 36B', provenance: prov, implementation_status: 'implemented'},
+    {id: 'MAPP-022', origin: 'owner', family: 'data_quality', exception_bucket: 'Mapping', title: 'Low synonym coverage', tier: 'free', severity: 'error', flags: {active: true}, legal_ref: 'Records ingestion contract', provenance: prov, implementation_status: 'not_checkable', status_reason: 'mapping metadata is not passed to validation'},
+    {id: 'DED-002', origin: 'records_extension', family: 'deductions_fines', exception_bucket: 'Deductions', title: 'Fines within 3% of wages', tier: 'basic', severity: 'error', flags: {active: true}, legal_ref: 'Payment of Wages Act 1936 s.8(5)', provenance: {source: 'Payment of Wages Act', status: 'corroborated_secondary'}, implementation_status: 'implemented'},
+  ];
+  return {version: 'rules.v1', total: rules.length, rules,
+    counts: {by_tier: {free: 2, basic: 1, premium: 0, platinum: 0}, plan_cumulative: {free: 2, basic: 3, premium: 3, platinum: 3}, by_origin: {owner: 2, records_extension: 1}},
+    families: [{id: 'identity_master', label: 'Identity and employee master', rules: 1}, {id: 'data_quality', label: 'Data quality', rules: 1}, {id: 'deductions_fines', label: 'Deductions and fines', rules: 1}]};
+}
+
 export function demoReport(tier = 'free') {
   return {
     tier, regime: 'labour_code', checks_run: 14, checks_passed: 11,
     findings: [
-      {id: 'f1', tier: 'free', check: 'arith.gross', severity: 'error', blocking: true, employee: 'E004', location_id: 'loc-ggn', period: '2026-09', field: 'gross', observed: '20500.00', expected: '20000.00', message: 'Gross does not equal the sum of earnings.', remedy: 'Correct the gross or the earning components.', rule: {source: 'Records arithmetic rule', status: 'engineering_default'}},
-      {id: 'f2', tier: 'free', check: 'identity.uan', severity: 'warning', blocking: false, employee: 'E002', location_id: 'loc-blr', period: '2026-09', field: 'uan', observed: '', expected: '12-digit UAN', message: 'UAN not supplied.', remedy: 'Add the UAN in the Employees sheet.', rule: {source: 'EPF Scheme 1952 para 36', status: 'official_verified'}},
+      {id: 'f1', tier: 'free', check: 'arith.gross', rule_id: 'ARITH-001', family: 'arithmetic', legal_ref: 'Payment of Wages Act 1936 s.13A', severity: 'error', blocking: true, employee: 'E004', location_id: 'loc-ggn', period: '2026-09', field: 'gross', observed: '20500.00', expected: '20000.00', message: 'Gross does not equal the sum of earnings.', remedy: 'Correct the gross or the earning components.', rule: {source: 'Records arithmetic rule', status: 'engineering_default'}},
+      {id: 'f2', tier: 'free', check: 'identity.uan', rule_id: 'INTE-011', family: 'identity_master', severity: 'warning', blocking: false, employee: 'E002', location_id: 'loc-blr', period: '2026-09', field: 'uan', observed: '', expected: '12-digit UAN', message: 'UAN not supplied.', remedy: 'Add the UAN in the Employees sheet.', rule: {source: 'EPF Scheme 1952 para 36', status: 'official_verified'}},
     ],
     locked_by_tier: {premium: 12, basic: 0},
     unchecked: ['Minimum wage: table not loaded for Haryana'],
+    rules: [
+      {id: 'ARITH-001', origin: 'records_extension', exception_bucket: 'Payroll', family: 'arithmetic', title: 'Gross = Σ earnings', tier: 'free', status: 'failed', evaluations: 4, passed_evaluations: 3, findings: 1},
+      {id: 'INTE-011', origin: 'owner', exception_bucket: 'Identity/Master', family: 'identity_master', title: 'UAN missing or invalid', tier: 'free', status: 'failed', evaluations: 4, passed_evaluations: 3, findings: 1},
+      {id: 'MAPP-022', origin: 'owner', exception_bucket: 'Mapping', family: 'data_quality', title: 'Low synonym coverage', tier: 'free', status: 'not_checked', unchecked: ['mapping metadata is not passed to validation']},
+    ],
+    families: [
+      {family: 'arithmetic', label: 'Arithmetic', rules: 1, run: 1, passed: 0, failed: 1, partial: 0, not_checked: 0, not_applicable: 0, locked: 0, findings: 1},
+      {family: 'identity_master', label: 'Identity and employee master', rules: 1, run: 1, passed: 0, failed: 1, partial: 0, not_checked: 0, not_applicable: 0, locked: 0, findings: 1},
+      {family: 'data_quality', label: 'Data quality', rules: 1, run: 0, passed: 0, failed: 0, partial: 0, not_checked: 1, not_applicable: 0, locked: 0, findings: 0},
+    ],
+    rule_totals: {family: 'all', label: 'All rules', rules: 3, run: 2, passed: 0, failed: 2, partial: 0, not_checked: 1, not_applicable: 0, locked: 0, findings: 2},
+    buckets: [{bucket: 'Identity/Master', rules: 1, failed: 1, findings: 1}, {bucket: 'Payroll', rules: 1, failed: 1, findings: 1}],
+    register_blocks: [{rule_id: 'INTE-016', message: 'Duplicate UAN detected', registers: ['PF Register'], location_id: 'loc-blr', period: '2026-09'}],
     parameters: [{key: 'pf.wage_ceiling', value: '25000', effective_from: '2026-09-17', provenance: {source: 'S.O. 5109(E)', status: 'corroborated_secondary'}}],
   };
 }
@@ -116,6 +141,7 @@ export function createMockApi(opts = {}) {
     'POST /auth/logout': () => { state.authed = false; return json(204, null); },
     'GET /me': () => json(200, {user: state.user, org: state.org, csrf: state.csrf, subscription: state.subscription, ...(opts.me || {})}),
     'GET /plans': () => json(200, demoPlans()),
+    'GET /validation/rules': () => json(200, demoRuleCatalogue()),
     'GET /locations': () => json(200, state.locations),
     'POST /locations': ({body}) => { const l = {...body, id: 'loc-' + state.seq++, org_id: state.org.id}; state.locations.push(l); return json(201, l); },
     'PUT /locations/:id': ({body, params}) => { const i = state.locations.findIndex(l => l.id === params.id); if (i < 0) return json(404, {error: 'not found', code: 'not_found'}); state.locations[i] = {...body, id: params.id}; return json(200, state.locations[i]); },
@@ -237,7 +263,7 @@ export function createMockApi(opts = {}) {
     if (typeof rawBody === 'string') { try { body = JSON.parse(rawBody); } catch { body = null; } }
     const r = resolve(method, path);
     if (!r) return json(404, {error: 'no route ' + method + ' ' + path, code: 'not_found'});
-    const isAuthRoute = path.startsWith('/auth/') || path === '/plans';
+    const isAuthRoute = path.startsWith('/auth/') || path === '/plans' || path === '/validation/rules';
     if (!isAuthRoute && !state.authed && !(opts.publicLibrary && path === '/library')) return json(401, {error: 'unauthorized', code: 'unauthorized'});
     if (method !== 'GET' && !path.startsWith('/auth/') && headers['X-CSRF-Token'] !== state.csrf) return json(403, {error: 'csrf', code: 'csrf'});
     return r.fn({body, query, params: r.params, headers});
