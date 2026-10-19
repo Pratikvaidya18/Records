@@ -370,3 +370,34 @@ func locationMissingRegistrations(l workforce.Location) []string {
 	}
 	return out
 }
+
+// applicabilityPerContractor repeats each applicable CLRA row once per
+// contractor at the site: under CLRA each contractor keeps its own
+// registers (workmen, wages, muster roll) for the workers it engages there.
+// Bundles still render one set per site until employees carry the
+// contractor that engages them.
+func (s *Server) applicabilityPerContractor(orgID string, items []workforce.Applicability) []workforce.Applicability {
+	profs, err := s.repo.LocationProfiles(orgID)
+	if err != nil {
+		return items
+	}
+	out := make([]workforce.Applicability, 0, len(items))
+	for _, it := range items {
+		cs := profs[it.LocationID].Contractors
+		if it.State != "applicable" || len(cs) == 0 {
+			out = append(out, it)
+			continue
+		}
+		if f, ok := s.lib.Get(it.FormatID); !ok || f.ActCode != "clra" {
+			out = append(out, it)
+			continue
+		}
+		for _, c := range cs {
+			x := it
+			x.Contractor = c.Name
+			x.Reason += "; kept by contractor " + c.Name
+			out = append(out, x)
+		}
+	}
+	return out
+}

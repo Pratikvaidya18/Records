@@ -525,6 +525,9 @@ type Applicability struct {
 	Period     string `json:"period"`
 	State      string `json:"state"` // applicable | not_applicable | insufficient_evidence | format_not_supplied
 	Reason     string `json:"reason"`
+	// Contractor names the contractor a CLRA row is kept for when a site
+	// has several contractors (platform applicability preview).
+	Contractor string `json:"contractor,omitempty"`
 }
 
 type BundleRequest struct {

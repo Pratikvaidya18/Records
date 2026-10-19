@@ -57,6 +57,7 @@ func (s *Server) registerOnboardingRoutes() {
 	rt.addCap("GET", "/tenants", "workspace.read", s.handleListTenants)
 	rt.addCap("POST", "/tenants", "tenant.create", s.handleCreateTenant)
 	rt.addCap("PUT", "/me/tenant", "context.set", s.handleSwitchTenant)
+	s.registerOnboardingImportRoutes()
 }
 
 // ---------- reference lists ----------
@@ -1061,9 +1062,9 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 	if a.roleScopedOnly() {
 		return errOutOfScope
 	}
-	r.Body = http.MaxBytesReader(w, r.Body, 2<<20+64<<10)
-	if err := r.ParseMultipartForm(2 << 20); err != nil {
-		return errf(http.StatusBadRequest, "invalid_upload", "expected multipart/form-data with a 'file' field of at most 2 MB")
+	r.Body = http.MaxBytesReader(w, r.Body, onboardingImportMaxBytes+64<<10)
+	if err := r.ParseMultipartForm(1 << 20); err != nil {
+		return errf(http.StatusBadRequest, "invalid_upload", "expected multipart/form-data with a 'file' field of at most 25 MB")
 	}
 	defer r.MultipartForm.RemoveAll()
 	fh, _, err := r.FormFile("file")
@@ -1071,9 +1072,9 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 		return errf(http.StatusBadRequest, "invalid_upload", "missing 'file' field")
 	}
 	defer fh.Close()
-	data, err := io.ReadAll(io.LimitReader(fh, 2<<20+1))
-	if err != nil || len(data) > 2<<20 {
-		return errf(http.StatusBadRequest, "invalid_upload", "file too large (max 2 MB)")
+	data, err := io.ReadAll(io.LimitReader(fh, onboardingImportMaxBytes+1))
+	if err != nil || len(data) > onboardingImportMaxBytes {
+		return errf(http.StatusBadRequest, "invalid_upload", "file too large (max 25 MB)")
 	}
 	book, err := readXLSX(data)
 	if err != nil {
