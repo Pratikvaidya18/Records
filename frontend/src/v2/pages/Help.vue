@@ -4,11 +4,13 @@
 // and a safe diagnostic reference. Public.
 import {computed, ref} from 'vue';
 import RLink from '../components/RLink.vue';
+import {copy, richText, loadCopy} from '../content.js'; // phase 2 E: CMS copy
 import {session} from '../api.js';
 import {route} from '../router.js';
 import {SCREENS, MENUS, IMPLEMENTATION, UNAVAILABLE_REASON, statusOf, screenHref, access, P} from '../nav.js';
 
 const STATUS = {live: {label: 'Available', cls: 'r-ok'}, partial: {label: 'Partly available', cls: 'r-teal'}, unavailable: {label: 'Unavailable', cls: 'r-warn'}};
+loadCopy(); // phase 2 E
 const filter = ref(session.user ? 'mine' : 'all');
 const mine = computed(() => new Set([...MENUS.myspace.groups, ...(MENUS[access.value.workspace]?.groups || [])].flatMap(g => g.screenIds)));
 const rows = computed(() => Object.values(SCREENS)
@@ -21,8 +23,9 @@ const diag = computed(() => `records-v2 · ${route.path} · ${new Date().toISOSt
 <template>
   <div class="r-help">
     <div class="r-page-head">
-      <div><p class="r-eyebrow">Help</p><h1>Help and product status</h1><p>What Records can do in this build, what it cannot yet do and why, and where to go when a journey is blocked. Help is not a legal opinion.</p></div>
+      <div><p class="r-eyebrow">Help</p><h1>Help and product status</h1><p v-html="richText(copy('help.intro'))"></p></div>
     </div>
+    <p v-if="copy('help.notice')" class="r-alert r-warn" role="note" data-test="help-notice" v-html="richText(copy('help.notice'))"></p>
 
     <div class="r-grid-2">
       <section class="r-card" aria-labelledby="h-start">

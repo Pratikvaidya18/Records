@@ -48,6 +48,7 @@ import Data from './pages/Data.vue';
 import LibraryDetail from './pages/LibraryDetail.vue';
 import Billing from './pages/Billing.vue';
 import NoticeData from './pages/NoticeData.vue';
+import {ADMIN_PAGES} from './pages/admin/index.js'; // phase 2 E
 import {B_PAGES, B_TITLES} from './pages/review/index.js'; // phase 2 B
 // The classic pilot mapping workspace is large; load it only when opened.
 const ClassicApp = defineAsyncComponent(() => import('../App.vue'));
@@ -68,6 +69,7 @@ const PAGES = {
   REP01: [Repository], REP02: [InspectionPack], ADM03: [Billing],
   GOV02: [GovRules],
   data: [Data], 'library-detail': [LibraryDetail], 'notice-data': [NoticeData],
+  ...ADMIN_PAGES, // phase 2 E (pages/admin/index.js)
   ...B_PAGES, // phase 2 B (pages/review/index.js)
 };
 Object.assign(PAGES, ORG_PAGES); // phase 2 A: ORG01/02, CON01/02, CTR01/02 and the CL-* onboarding screens

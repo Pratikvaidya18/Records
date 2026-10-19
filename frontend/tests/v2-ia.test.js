@@ -8,7 +8,12 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); document.body.inner
 
 const SCREEN = Object.fromEntries(cfg.screens.map(s => [s.id, s]));
 const MENU = Object.fromEntries(cfg.menus.map(m => [m.id, m]));
-const sidebar = w => w.findAll('.r-nav-group').map(g => [g.find('.r-nav-section').text(), g.findAll('.r-nav-label').map(l => l.text())]);
+// The MENU_CONFIG part of the sidebar, in order. Phase-2 workstreams append owner-sitemap items
+// (admin-nav.js, review-nav.js, gov-nav.js); sidebarAll shows everything.
+const CORE_TITLES = new Set(cfg.screens.map(s => s.title));
+const CORE_GROUPS = new Set(cfg.menus.flatMap(m => m.groups.map(g => g.label)));
+const sidebarAll = w => w.findAll('.r-nav-group').map(g => [g.find('.r-nav-section').text(), g.findAll('.r-nav-label').map(l => l.text())]);
+const sidebar = w => sidebarAll(w).filter(([g]) => CORE_GROUPS.has(g)).map(([g, items]) => [g, items.filter(t => CORE_TITLES.has(t))]).filter(([, items]) => items.length);
 const expected = (ws, drop = []) => [...MENU.myspace.groups, ...MENU[ws].groups]
   .map(g => [g.label, g.screenIds.filter(id => !drop.includes(id)).map(id => SCREEN[id].title)]).filter(([, items]) => items.length);
 const navHref = (w, id) => w.find(`.r-nav-item[data-nav="${id}"]`).attributes('href');
