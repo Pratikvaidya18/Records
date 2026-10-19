@@ -30,6 +30,7 @@ test and screenshot runs at the time, so timings vary between runs.
 | 1 | 0.69 s | 0.32 s | 237 ms | 0.93 s | 0.37 s | 0.33 s |
 | 2 | 0.54 s | 0.13 s | 104 ms | 0.68 s | 0.57 s | 0.42 s |
 | 3 | 1.39 s | 0.25 s | 119 ms | 0.80 s | 0.42 s | 0.51 s |
+| 4 | 0.55 s | 0.16 s | 97 ms | 0.67 s (all unchanged) | 0.28 s | 0.29 s |
 
 Against `ENGINEERING_STANDARDS.md` §4 budgets:
 
@@ -51,6 +52,25 @@ Against `ENGINEERING_STANDARDS.md` §4 budgets:
   holds all of them, with formula-like cells neutralised.
 - Re-uploading a file is idempotent: rows upsert by company code and location code, existing locations keep
   their id, jurisdiction decisions, aliases and worker assignments.
-- Known limit: the existing `GET /locations` (ORG03 list and run screens) is not paginated; with 10,000
-  locations it returns the whole list. Paging it changes several shared screens and is listed in
-  `GAPS_AND_BLOCKERS.md` for the phase 3 storage work.
+- `GET /locations` pages (limit up to 500, cursor `after`) and filters by search, state, establishment type,
+  company and zone; `fields=id` returns every matching id for "select all matching". With 10,000 locations a
+  page of 100 took 41 ms and a filtered search 38 ms (run 4 below). Every screen that lists or picks
+  locations uses it (`components/LocationPicker.vue`); the work context answers with counts when an
+  organisation has more than 500 locations.
+- Re-uploading a file is "no change": identical rows are counted as unchanged and not written (PG-20).
+- Import jobs (status, counts, first errors) are stored with the state, and the validated plan and error
+  report beside it, so a restart keeps a ready plan committable for its 30 minutes; a job interrupted while
+  checking or saving is reported as failed (a commit is one atomic write).
+
+## Crowded store (PG-21)
+
+`TestLocationBulkWritesOnACrowdedStore` fills the store with 30,000 locations of six other organisations,
+then uploads 1,000 locations (legacy CL-LOC-02 file) and imports a 10,000-location workbook:
+
+| Run | Other locations in the store | Upload 1,000 | Import 10,000 (validate + commit) |
+|---|---|---|---|
+| 1 | 30,000 | 0.55 s | 1.13 s |
+
+Before the fix every new row was compared with every stored location (and every stored code), so the same
+upload took 9 to 13 s and 10,000 rows exceeded the 120 s write timeout. Both paths now build one name/code
+index per organisation and save once.
