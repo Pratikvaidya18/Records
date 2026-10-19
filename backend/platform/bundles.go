@@ -603,7 +603,9 @@ func (s *Server) handleGetBundle(w http.ResponseWriter, r *http.Request, p param
 	if !bundleInScope(a, b) {
 		return errNotFoundAPI
 	}
-	writeJSON(w, http.StatusOK, bundleView(b))
+	v := bundleView(b)
+	v["review_state"], v["manifest_hash"] = s.bundleReviewState(a, b), bundleManifestHash(b) // phase 2 B (approvals.go)
+	writeJSON(w, http.StatusOK, v)
 	return nil
 }
 
@@ -654,6 +656,10 @@ func (s *Server) handleDownloadBundle(w http.ResponseWriter, r *http.Request, p 
 	if b.ZipSHA256 == "" || (b.Status != "done" && b.Status != "partial") {
 		return errf(http.StatusConflict, "bundle_not_ready", "bundle is %s; download is available when it is done or partial", b.Status)
 	}
+	approved, e := s.requireApprovedDownload(a, b) // phase 2 B: org setting (approvals.go)
+	if e != nil {
+		return e
+	}
 	data, err := s.arts.Get("bundles/" + b.ID + ".zip")
 	if err != nil {
 		return repoErr(err)
@@ -667,6 +673,7 @@ func (s *Server) handleDownloadBundle(w http.ResponseWriter, r *http.Request, p 
 	if !b.Downloaded {
 		_, _ = s.jobs.update(a.Org.ID, b.ID, func(x *Bundle) { x.Downloaded = true })
 	}
+	s.recordMemberReceipt(a, r, "bundle", b.ID, b.ZipSHA256, approved) // phase 2 B (delivery.go)
 	w.Header().Set("Content-Type", "application/zip")
 	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="records-bundle-%s.zip"`, b.ID))
 	w.Header().Set("X-Content-SHA256", b.ZipSHA256)
