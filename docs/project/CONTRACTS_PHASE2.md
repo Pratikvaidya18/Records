@@ -64,3 +64,31 @@ request id) into an append-only audit log; ADM04 views and exports it. No reques
 - **D — Governance and register builder:** GOV01, GOV02, GOV03, GOV04, GOV05.
 - **E — Administration:** ADM01, ADM02, ADM04, ADM05, audit middleware, support access grants, privacy
   export/delete, retention settings.
+
+## Workstream C notes (managed service, support access grants, return workbench)
+
+**To B — service requests.** C owns `POST /api/v2/service/requests` (capability `service.request`, held by every
+client role except auditors). Body `{type: prepare_registers|prepare_returns|advisory|notices|other, title?, notes,
+subject: {entity_id?, location_id?, period?, bundle_id?}}` → 201 `{id, status: "new", ...}`. "Request a Karma advisor"
+(RUN10) should call this endpoint with `type: "advisory"` instead of adding its own; `GET /api/v2/service/requests`
+(workspace.read) lists the org's requests with their client-visible timeline. Each request is a case in the Karma
+queue (KAR01/KAR02).
+
+**To E — support access grants (C implements the model now; E builds ADM04 and the "Grant Karma access" screen on it).**
+Stored in `backend/platform/store_grants.go`:
+`SupportGrant {id, client_org_id, grantee_org_id (a kind=karma org), scope: read|prepare, expires_at, created_by,
+created_at, revoked_at?, revoked_by?, note, case_id?}`. API (client side, CSRF as usual):
+- `GET /api/v2/support/providers` (access.manage) → karma orgs a grant can name.
+- `POST /api/v2/support/grants` (access.manage) `{scope, hours (1–720) | expires_at, grantee_org_id?, note?, case_id?}` → 201.
+- `GET /api/v2/support/grants` (organization.read) → this org's grants, newest first, with `active`.
+- `POST /api/v2/support/grants/{id}/revoke` (access.manage) → 200; revoking ends any Karma session under it at once.
+- `GET /api/v2/support/activity` (organization.read) → every request a Karma user made in this org under a grant:
+  `{at, grant_id, scope, actor_name, actor_email, karma_org_name, method, route, status, summary}` where `summary` reads
+  "Karma operator X on behalf of client Y: …".
+Go helper for other workstreams: `s.activeGrant(granteeOrgID, clientOrgID) (SupportGrant, bool)`.
+Karma side: `POST /api/v2/service/grants/{id}/enter` switches the karma user's session into the client org with the
+grant's capabilities (read: the read set; prepare: read + validation.run, output.create, return.write; never
+access/billing/location management or source.write); `POST /api/v2/service/support/exit` leaves. `GET /me` then carries
+`support: {grant_id, scope, client_org_id, client_org_name, karma_org_name, expires_at}`. A grant that expires or is
+revoked drops the session back to the karma org on its next request. E's audit middleware may record these calls as
+well; C's activity log is the client-visible attribution and stays.
