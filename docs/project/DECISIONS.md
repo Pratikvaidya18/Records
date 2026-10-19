@@ -125,3 +125,14 @@ PDFs, contracts, leave files, employee master CSVs with names, addresses and dat
 column-header layout of the master template is used as a field reference. Only derived, sourced reference tables
 (owner_supplied_unverified, with source file and sha256) are committed — never the owner's raw workbooks or PDFs.
 The owner should remove client data from shared bundles and confirm deletion of the scratchpad copy at session end.
+
+## D-019 Owner approves a live-data regression on the transferred client files, with safeguards (2026-10-19)
+The owner (Pratik Vaidya) approved using the real client files in the transfers (salary and attendance registers,
+employee masters, raw returns data, e.g. `Raw Data for the Returns - Dentsu`, `weprocess-main/media/`) for a
+regression test of the product. Safeguards, which supersede D-018 only for this purpose: the files are processed
+only inside the private session container, on a separate local instance with its own data directory; nothing
+derived from them (files, rows, names, codes, amounts, screenshots, video) is committed, pushed or published; only
+anonymised aggregate results go to the repository (file counts, parse and mapping hit rates, error categories,
+pass/fail per step); macros and embedded content are never executed; working copies and the instance's data
+directory are deleted when the run ends. Reference material in the transfers (notifications, matrices, calendars,
+holiday lists, register formats) remains usable as owner-supplied, unverified sources as before.
