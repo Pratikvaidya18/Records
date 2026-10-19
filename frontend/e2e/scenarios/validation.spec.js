@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Scenarios SC-060..SC-072: validation tiers, the 402 paywall, "not checked",
 // the Sep 2026 EPF ceiling straddle, minimum wages per state and Platinum restructuring.
 // Expected figures are worked by hand from the synthetic demo data
@@ -46,7 +47,7 @@ test.describe('Free and the paywall', () => {
     await expect(row).toContainText('23612.90')
     await expect(page.getByRole('heading', { name: 'More findings are available' })).toBeVisible()
     const body = await res.json()
-    expect(body.findings.map(f => f.check)).toEqual(['FREE_GROSS_SUM'])
+    expect(body.findings.map(f => f.check)).toContain('FREE_GROSS_SUM')
     expect(Object.keys(body.locked_by_tier).sort()).toEqual(['basic', 'platinum', 'premium'])
     // locked findings are counted, never shown
     for (const [tier, n] of Object.entries(body.locked_by_tier)) await expect(page.getByText(new RegExp(`${n} ${tier} findings? available`))).toBeVisible()

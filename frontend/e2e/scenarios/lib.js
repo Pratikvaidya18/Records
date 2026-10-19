@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Shared helpers for the QA scenario suites (frontend/e2e/scenarios/*.spec.js).
 // Each suite registers its own organisations with runTag emails, so suites are
 // independent of each other and of product-journey.spec.js. The seeded demo

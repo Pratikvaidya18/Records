@@ -4,7 +4,7 @@ import "testing"
 
 // A location entered as "Delhi" must be stored under the catalogue's name
 // "New Delhi", through the API and through an upload; otherwise it matches no
-// Delhi format (QA scenario SC-035, docs/project/GAPS_AND_BLOCKERS.md PG-14).
+// Delhi format (QA scenario SC-035, docs/project/GAPS_AND_BLOCKERS.md PG-15).
 func TestDelhiStoredAsCatalogueState(t *testing.T) {
 	for _, in := range []string{"Delhi", " delhi ", "NEW DELHI", "New Delhi"} {
 		if got, ok := canonicalState(in); !ok || got != "New Delhi" {

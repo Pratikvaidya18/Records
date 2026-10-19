@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Scenarios SC-170..SC-176: TEST MODE billing — a purchase for each plan,
 // idempotent retries, the server-side headcount, and the 402 → upgrade flow.
 // Expected amounts are worked by hand: unit price × billable headcount ×
@@ -91,8 +92,8 @@ test('SC-175 402 → upgrade: Premium checks refused on the trial, "Compare plan
   await ctx.close()
 })
 
-test('SC-176 the total shown before a test purchase matches the order the server records (PG-18)', async ({ browser }) => {
-  test.fail(true, 'PG-18: the Billing page shows unit price × months (e.g. ₹60.00) while the server charges per employee × months plus GST (₹1,982.40 for 28 employees)')
+test('SC-176 the total shown before a test purchase matches the order the server records (PG-19)', async ({ browser }) => {
+  test.fail(true, 'PG-19: the Billing page shows unit price × months (e.g. ₹60.00) while the server charges per employee × months plus GST (₹1,982.40 for 28 employees)')
   const ctx = await browser.newContext()
   await newOrg(ctx.request, { who: 'total', demo: true })
   const page = await ctx.newPage()

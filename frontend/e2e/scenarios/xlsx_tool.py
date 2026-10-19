@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 """Workbook helper for the QA scenario suites (frontend/e2e/scenarios).
 
 usage:

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Scenarios SC-020..SC-034: onboarding, organisation kinds and locations.
 import { test, expect } from '@playwright/test'
 import { Api, newOrg, email, PASSWORD } from './lib.js'
@@ -217,7 +218,7 @@ test('SC-034 onboarding steps cannot be skipped: "Continue to data" needs a loca
   await ctx.close()
 })
 
-test('SC-035 a location entered as "Delhi" is stored as the catalogue\'s "New Delhi" and gets the Delhi formats (PG-14)', async ({ playwright }) => {
+test('SC-035 a location entered as "Delhi" is stored as the catalogue\'s "New Delhi" and gets the Delhi formats (PG-15, fixed)', async ({ playwright }) => {
   const req = await playwright.request.newContext({ baseURL: test.info().project.use.baseURL })
   const o = await newOrg(req, { who: 'delhi', demo: true })
   const r = await o.api.post('/locations', { name: 'Delhi branch', state: 'Delhi', city: 'Delhi', establishment_types: ['shop'] })

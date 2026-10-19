@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Scenarios SC-180..SC-184 (format library and coverage) and SC-190..SC-194
 // (public site: landing CTAs, coverage, pricing, help, internal link crawl).
 import { test, expect } from '@playwright/test'

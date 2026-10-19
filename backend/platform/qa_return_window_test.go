@@ -14,7 +14,7 @@ import (
 // Every item a returns list shows can be recorded as filed. An owner-calendar
 // row stands alone in a list that starts at its due month but is folded into
 // the researched item in a longer range, so it must still be found then
-// (QA scenario SC-266, PG-21).
+// (QA scenario SC-266, PG-22).
 func TestStatusForAnItemOnlyListedInAShortWindow(t *testing.T) {
 	clock := &testClock{t: time.Date(2026, 10, 19, 9, 0, 0, 0, time.UTC)}
 	srv, err := NewServer(Config{DataDir: t.TempDir(), Clock: clock.Now, TestModePayments: true}, newFakeLib(), &fakeRenderer{}, compliance.MustNew())

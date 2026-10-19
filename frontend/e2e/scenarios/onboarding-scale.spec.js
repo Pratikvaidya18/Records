@@ -88,8 +88,8 @@ test('SC-203 re-uploading the same locations file creates nothing twice', async 
   record('scale-timings.jsonl', { scenario: 'SC-203', reupload_status: r.status, errors: r.body?.errors?.length })
 })
 
-test('SC-204 re-upload is idempotent: the same file is accepted as "no change" (PG-19)', async () => {
-  test.fail(true, 'PG-19: re-uploading an identical locations file answers 422 with a duplicate-code error per row instead of an idempotent "0 added, N unchanged" result')
+test('SC-204 re-upload is idempotent: the same file is accepted as "no change" (PG-20)', async () => {
+  test.fail(true, 'PG-20: re-uploading an identical locations file answers 422 with a duplicate-code error per row instead of an idempotent "0 added, N unchanged" result')
   const o = orgs[1]
   test.skip(!o, 'needs SC-200')
   const r = await bulk(o.api, tableWorkbook('locations-1-again.xlsx', { Locations: locationRows(1, 'L') }))

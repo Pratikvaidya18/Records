@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Scenarios SC-080..SC-085: applicability and regimes, each with a real bundle
 // generated, downloaded and checked (index.csv, README, hashes, PDF text).
 // Effective dating (docs/project/CONTRACTS_V2.md): the Labour Codes commence on
@@ -158,8 +159,8 @@ test('SC-085 the applicability step shows the regime of each wage period with it
   await ctx.close()
 })
 
-test('SC-083b the Bihar Code wage register carries the Patna employees (known defect PG-16)', async () => {
-  test.fail(true, 'PG-16: the catalogue entry for Bihar Code on Wages Form IV has one extracted column ("(29) (30) (3l) (32) (33)") and no bindings, so the register renders without employee rows while the item reports done')
+test('SC-083b the Bihar Code wage register carries the Patna employees (known defect PG-17)', async () => {
+  test.fail(true, 'PG-17: the catalogue entry for Bihar Code on Wages Form IV has one extracted column ("(29) (30) (3l) (32) (33)") and no bindings, so the register renders without employee rows while the item reports done')
   const b = await makeBundle(o.api, { dataset_id: ds.id, period_from: '2026-09', period_to: '2026-09', location_ids: [loc[PATNA]], format_ids: ['karma-lc-bihar-code-wages-iv-register-of-wages-overtime-advances-fine'] })
   const z = await bundleZip(o.api, b.id)
   const text = pdfText(z.files.get(z.index[0].pdf_path), 'bihar-iv.pdf')

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Scenarios SC-001..SC-016: sign-up, sign-in and session.
 import { test, expect } from '@playwright/test'
 import { Api, newOrg, email, PASSWORD, uiSignIn } from './lib.js'
