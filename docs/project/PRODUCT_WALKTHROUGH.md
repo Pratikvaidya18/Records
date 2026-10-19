@@ -91,4 +91,21 @@ checker approves with the evidence, the publisher publishes or rolls back. The s
 | checker.demo@records.example | compliance_checker (Compliance checker) | governance | reads everything, runs the sandbox, approves / rejects / requests changes on releases it did not make |
 | publisher.demo@records.example | release_publisher (Release publisher) | governance | publishes approved releases it neither made nor checked; previews and executes rollback |
 
+The same platform organisation holds the administration personas (same password). None of them can read a
+tenant's payroll data; a support operator opens a client workspace only under that client's support access grant,
+and every request is recorded in the client's audit log with the operator's name and the grant.
+
+| Email | Role | Workspace menu | Scope |
+|---|---|---|---|
+| platform_admin.demo@records.example | platform_admin (Platform administrator) | administration | admin dashboard, processing operations (retry, cancel, pause intake), audit log of every organisation, change log; platform people and access |
+| cms_editor.demo@records.example | cms_editor (CMS / labels editor) | administration | public copy blocks: draft, preview, publish, roll back (ADM01) |
+| pricing_editor.demo@records.example | pricing_editor (Pricing / entitlements editor) | administration | plans, credits plans, credit packs and consumption rules: draft, publish to new checkouts, roll back (ADM02, ADM-PRC-02/03) |
+| billing_admin.demo@records.example | billing_admin (Finance / billing administrator) | administration | invoice configuration (ADM-INV-01), orders of every organisation, records bank-transfer payments |
+| privacy_admin.demo@records.example | privacy_admin (Privacy administrator) | administration | retention, legal holds and deletion requests of every organisation; runs the sweep; audit log of every organisation |
+| support_operator.demo@records.example | support_operator (Support operator) | administration | client workspaces only under an active grant (read-only or prepare); operations view (read) |
+
+Tenant administrators (admin.demo, consultant.demo, contractor.demo) also see their own audit log, grant and
+revoke support access, export their organisation's data, set retention and request deletion (7-day hold) under
+Audit, privacy, retention and support access.
+
 Roles and capabilities: docs/project/CONTRACTS_ROLES.md; enforced server-side (backend/platform/roles.go).

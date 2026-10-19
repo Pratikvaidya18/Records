@@ -55,6 +55,27 @@ author/checker check on releases and switches over when B is merged.
 Middleware records every mutating API call (actor, org, method, route pattern, subject id, status, time,
 request id) into an append-only audit log; ADM04 views and exports it. No request bodies are stored.
 
+Delivered (E): `DATA_DIR/audit/<org_id>/<YYYY-MM>.jsonl`, one line per mutating call and per call made under a
+support grant: `{seq, time, request_id, org_id, actor_id, actor_email, actor_role, actor_org_id, on_behalf_of,
+grant_id, method, route, subject_id, status, error_code, duration_ms, action, detail, prev}`; `prev` is the sha256
+of the previous line (genesis from org and month) and `<YYYY-MM>.head.json` holds the count and last hash, so an
+edited, removed or truncated line is detected by `GET /audit/verify`. `GET /audit` (filters, newest first,
+`limit`) and `GET /audit/export.csv` (formula-neutralised) read it: own org for `audit.read`, every org for
+`audit.platform`. System entries (`actor_id: system`) record retention and deletion. Other workstreams need no
+call: the router records every request. `s.auditSystem(orgID, action, subject, detail)` adds an explicit entry.
+
+Support access (E): `SupportGrant {id, org_id, grantee_org_id, scope: read|prepare, reason, expires_at,
+revoked_at}`; header `X-Records-Acting-Org`; `s.activeGrant(user, clientOrgID)`; capability `support.access`. A
+grant's capabilities mirror the client's own auditor role (read) or preparer role (prepare) minus administration
+capabilities; a read grant refuses every mutation. `GET /me` carries `acting`.
+
+Credits (E): an org on a credits plan reserves credits when a pack is created (402 `insufficient_credits` /
+`subscription_inactive`), is charged per register generated, released for failed or cancelled items and refunded
+when the archive fails; `POST /billing/credits/estimate` prices a request first. Orgs without a credits plan keep
+plan entitlements and the trial allowance. Payments: TEST MODE checkout, bank-transfer invoices recorded by the
+platform billing administrator, and a `PaymentProvider` adapter (Razorpay) enabled only by
+`RECORDS_RAZORPAY_KEY_ID/KEY_SECRET/WEBHOOK_SECRET` (go-live steps: GAPS PG-13).
+
 ## Workstreams and screens
 - **A — Organisation and portfolios:** ORG01, ORG02 (complete), CON01, CON02, CTR01, CTR02, header context
   switcher, and fix PG-06 (client switcher).
