@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
 // Workstream E screen registry: route name (screen id) → [component, props].
 // Root.vue spreads it into its PAGES table.
 import AdminContent from './AdminContent.vue';

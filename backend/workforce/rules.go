@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package workforce
 
 // Validation rule catalogue and per-rule outcomes (workstream F). Each rule

@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // ADM05 Processing operations (workstream E): GET /admin/operations — queues
 // of every worker, active jobs per organisation, failures with error codes and

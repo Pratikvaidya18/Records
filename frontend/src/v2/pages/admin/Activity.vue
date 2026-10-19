@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // CL-ACT-01 Activity log (workstream E): GET /activity — the audit trail in
 // plain words. Administrators and auditors see the organisation; other roles

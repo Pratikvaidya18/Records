@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package platform
 
 // Phase 2, workstream A: legal entities (ORG01 companies and group, ORG02
@@ -22,10 +24,12 @@ package platform
 
 import (
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -54,19 +58,13 @@ func (s *Server) registerOrgRoutes() {
 // migrateEntities gives every org its default entity and assigns
 // locations without one to it.
 func (s *Server) migrateEntities() error {
-	fs, ok := s.repo.(*FileStore)
-	if !ok {
-		return nil
+	orgs, err := s.repo.ListOrgs()
+	if err != nil {
+		return fmt.Errorf("list orgs for entity migration: %w", err)
 	}
-	fs.mu.RLock()
-	var orgs []workforce.Org
-	for _, o := range fs.st.Orgs {
-		orgs = append(orgs, o)
-	}
-	fs.mu.RUnlock()
 	for _, o := range orgs {
 		if _, err := s.repo.EnsureDefaultEntity(o, s.now()); err != nil {
-			return err
+			return fmt.Errorf("default entity for org %s: %w", o.ID, err)
 		}
 	}
 	return nil
@@ -87,8 +85,8 @@ var (
 	entityFields           = []string{"name", "code", "common_name", "gstin", "signatory_name", "signatory_designation", "kind", "legal_form", "pan_masked", "cin", "group_name", "parent_entity_id", "address", "state", "industry", "status"}
 )
 
-// maskPAN keeps only the last four characters of a PAN.
-func maskPAN(p string) string {
+// entityMaskPAN keeps only the last four characters of a PAN.
+func entityMaskPAN(p string) string {
 	p = strings.ToUpper(strings.TrimSpace(p))
 	if len(p) < 4 {
 		return ""
@@ -172,7 +170,7 @@ func (s *Server) normaliseEntity(a *authCtx, in entityInput, base Entity) (Entit
 	case pan != "" && !entityPANRe.MatchString(pan):
 		errs = append(errs, "pan must be 10 characters: five letters, four digits, one letter (it is stored masked)")
 	case pan != "":
-		e.PANMasked = maskPAN(pan)
+		e.PANMasked = entityMaskPAN(pan)
 	case in.PANMasked == "":
 		e.PANMasked = ""
 	case in.PANMasked != base.PANMasked:
@@ -357,11 +355,8 @@ func (s *Server) entityAllowed(a *authCtx, e Entity, all []Entity, locs []workfo
 	if e.OrgID != a.Org.ID {
 		return false
 	}
-	if a.Role.ID == "consultant_preparer" && e.Kind == "client" {
-		eng, err := s.repo.Engagement(a.Org.ID, e.ID)
-		if err != nil || (eng.PreparerID != a.User.ID && eng.ReviewerID != a.User.ID) {
-			return false
-		}
+	if a.Role.ID == "consultant_preparer" && e.Kind == "client" && !s.preparerClients(a)[e.ID] {
+		return false
 	}
 	if a.Role.Scoped {
 		for _, l := range entityLocations(e, all, locs) {
@@ -372,6 +367,26 @@ func (s *Server) entityAllowed(a *authCtx, e Entity, all []Entity, locs []workfo
 		return false
 	}
 	return true
+}
+
+// preparerClients is the set of clients whose engagement names the caller
+// as preparer or reviewer, loaded once per request so list screens do not
+// read one engagement per client.
+func (s *Server) preparerClients(a *authCtx) map[string]bool {
+	if a.clientAccess != nil {
+		return a.clientAccess
+	}
+	a.clientAccess = map[string]bool{}
+	engs, err := s.repo.ListEngagements(a.Org.ID)
+	if err != nil {
+		return a.clientAccess // fail closed: no client is visible
+	}
+	for _, e := range engs {
+		if e.PreparerID == a.User.ID || e.ReviewerID == a.User.ID {
+			a.clientAccess[e.EntityID] = true
+		}
+	}
+	return a.clientAccess
 }
 
 // orgEntities ensures the default entity exists and returns every entity
@@ -454,15 +469,15 @@ func (s *Server) applyWorkContext(a *authCtx) {
 	a.LocationIDs = ids
 }
 
-// clientGatedCaps are the scoped-work capabilities a consultant may use
+// entityClientGatedCaps are the scoped-work capabilities a consultant may use
 // only with a client chosen (MENU_CONFIG: "client mandatory before scoped
 // source work").
-var clientGatedCaps = map[string]bool{"source.write": true, "validation.run": true, "output.create": true, "return.write": true,
+var entityClientGatedCaps = map[string]bool{"source.write": true, "validation.run": true, "output.create": true, "return.write": true,
 	"dataset.delete": true, "location.manage": true, "applicability.read": true}
 
 // contextGate is called by the router after the capability check.
 func (s *Server) contextGate(capability string, a *authCtx) *apiError {
-	if a != nil && a.needsClient && clientGatedCaps[capability] {
+	if a != nil && a.needsClient && entityClientGatedCaps[capability] {
 		return &apiError{Status: http.StatusConflict, Code: "client_required", Msg: "choose a client before working on client data"}
 	}
 	return nil
@@ -538,19 +553,19 @@ func (s *Server) employerOrg(org workforce.Org, loc workforce.Location) workforc
 
 // ---------- views ----------
 
-type entityStats struct {
-	Locations      int        `json:"locations"`
-	Employees      int        `json:"employees"`
-	EmployeesFrom  string     `json:"employees_dataset_id,omitempty"`
-	OpenReturns    *int       `json:"open_returns"`
-	OverdueReturns *int       `json:"overdue_returns"`
-	NextDue        *nextDue   `json:"next_due"`
-	Children       int        `json:"children"`
-	LastBundle     *bundleRef `json:"last_bundle"`
-	MissingFacts   *int       `json:"missing_facts"`
+type entityStatsView struct {
+	Locations      int              `json:"locations"`
+	Employees      int              `json:"employees"`
+	EmployeesFrom  string           `json:"employees_dataset_id,omitempty"`
+	OpenReturns    *int             `json:"open_returns"`
+	OverdueReturns *int             `json:"overdue_returns"`
+	NextDue        *entityNextDue   `json:"next_due"`
+	Children       int              `json:"children"`
+	LastBundle     *entityBundleRef `json:"last_bundle"`
+	MissingFacts   *int             `json:"missing_facts"`
 }
 
-type nextDue struct {
+type entityNextDue struct {
 	ID           string `json:"id"`
 	Obligation   string `json:"obligation"`
 	DueDate      string `json:"due_date"`
@@ -559,7 +574,7 @@ type nextDue struct {
 	Period       string `json:"period"`
 }
 
-type bundleRef struct {
+type entityBundleRef struct {
 	ID         string    `json:"id"`
 	Status     string    `json:"status"`
 	Done       int       `json:"done"`
@@ -571,11 +586,11 @@ type bundleRef struct {
 
 type entityView struct {
 	Entity
-	Stats entityStats `json:"stats"`
+	Stats entityStatsView `json:"stats"`
 }
 
-// orgFacts are the org-wide inputs the per-entity statistics are cut from.
-type orgFacts struct {
+// entityOrgFacts are the org-wide inputs the per-entity statistics are cut from.
+type entityOrgFacts struct {
 	all      []Entity
 	locs     []workforce.Location
 	datasets []workforce.Dataset // newest first
@@ -584,8 +599,8 @@ type orgFacts struct {
 	retOK    bool
 }
 
-func (s *Server) loadOrgFacts(a *authCtx) (orgFacts, error) {
-	var f orgFacts
+func (s *Server) loadOrgFacts(a *authCtx) (entityOrgFacts, error) {
+	var f entityOrgFacts
 	var err error
 	if f.all, f.locs, err = s.orgEntities(a.Org.ID); err != nil {
 		return f, err
@@ -616,9 +631,9 @@ func (a *authCtx) visibleLocs(locs []workforce.Location) map[string]bool {
 	return in
 }
 
-func (s *Server) statsFor(a *authCtx, e Entity, f orgFacts) entityStats {
+func (s *Server) statsFor(a *authCtx, e Entity, f entityOrgFacts) entityStatsView {
 	in := a.visibleLocs(entityLocations(e, f.all, f.locs))
-	st := entityStats{Locations: len(in)}
+	st := entityStatsView{Locations: len(in)}
 	for _, x := range f.all {
 		if x.ParentEntityID == e.ID {
 			st.Children++
@@ -638,7 +653,7 @@ func (s *Server) statsFor(a *authCtx, e Entity, f orgFacts) entityStats {
 	}
 	if f.retOK {
 		open, overdue := 0, 0
-		var next *nextDue
+		var next *entityNextDue
 		for _, r := range f.returns {
 			if !in[r.LocationID] || (r.Status != "due" && r.Status != "overdue") {
 				continue
@@ -648,15 +663,15 @@ func (s *Server) statsFor(a *authCtx, e Entity, f orgFacts) entityStats {
 				overdue++
 			}
 			if next == nil || r.DueDate < next.DueDate {
-				next = &nextDue{ID: r.ID, Obligation: r.Obligation, DueDate: r.DueDate, Status: r.Status, LocationName: r.LocationName, Period: r.Period}
+				next = &entityNextDue{ID: r.ID, Obligation: r.Obligation, DueDate: r.DueDate, Status: r.Status, LocationName: r.LocationName, Period: r.Period}
 			}
 		}
 		st.OpenReturns, st.OverdueReturns, st.NextDue = &open, &overdue, next
 	}
 	if len(in) > 0 {
 		for _, b := range f.bundles {
-			if bundleWithin(b, in) {
-				st.LastBundle = &bundleRef{ID: b.ID, Status: b.Status, Done: b.Done, Total: b.Total, CreatedAt: b.CreatedAt}
+			if entityBundleWithin(b, in) {
+				st.LastBundle = &entityBundleRef{ID: b.ID, Status: b.Status, Done: b.Done, Total: b.Total, CreatedAt: b.CreatedAt}
 				if b.Status == "done" || b.Status == "partial" {
 					m := 0
 					for _, it := range b.Items {
@@ -671,8 +686,8 @@ func (s *Server) statsFor(a *authCtx, e Entity, f orgFacts) entityStats {
 	return st
 }
 
-// bundleWithin: every location of the bundle is in the set.
-func bundleWithin(b Bundle, in map[string]bool) bool {
+// entityBundleWithin: every location of the bundle is in the set.
+func entityBundleWithin(b Bundle, in map[string]bool) bool {
 	ids := b.Request.LocationIDs
 	if len(ids) == 0 {
 		for _, it := range b.Items {
@@ -690,7 +705,7 @@ func bundleWithin(b Bundle, in map[string]bool) bool {
 	return true
 }
 
-func (s *Server) entityFromPath(a *authCtx, id string) (Entity, orgFacts, *apiError) {
+func (s *Server) entityFromPath(a *authCtx, id string) (Entity, entityOrgFacts, *apiError) {
 	f, err := s.loadOrgFacts(a)
 	if err != nil {
 		return Entity{}, f, repoErr(err)
@@ -706,7 +721,31 @@ func (s *Server) entityFromPath(a *authCtx, id string) (Entity, orgFacts, *apiEr
 	return Entity{}, f, errNotFoundAPI
 }
 
-var errDupCode = &apiError{Status: http.StatusConflict, Code: "duplicate_code", Msg: "Company code already exists."}
+// entityPage cuts an ordered list for keyset paging: the items after the
+// one whose id is ?after=, at most ?limit= (default def, capped at max).
+// next is the id to pass as after for the following page, or "".
+func entityPage[T any](items []T, r *http.Request, id func(T) string, def, max int) ([]T, string) {
+	limit := def
+	if v, err := strconv.Atoi(r.URL.Query().Get("limit")); err == nil && v > 0 {
+		limit = min(v, max)
+	}
+	if after := r.URL.Query().Get("after"); after != "" {
+		for i, x := range items {
+			if id(x) == after {
+				items = items[i+1:]
+				break
+			}
+		}
+	}
+	if len(items) > limit {
+		return items[:limit], id(items[limit-1])
+	}
+	return items, ""
+}
+
+func entityChangeID(c EntityChange) string { return c.ID }
+
+var entityErrDupCode = &apiError{Status: http.StatusConflict, Code: "duplicate_code", Msg: "Company code already exists."}
 
 // ---------- handlers: entities ----------
 
@@ -725,7 +764,8 @@ func (s *Server) handleListEntities(w http.ResponseWriter, r *http.Request, _ pa
 			out = append(out, entityView{Entity: e, Stats: s.statsFor(a, e, f)})
 		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": out, "default_entity_id": defaultID, "active_entity_id": a.Ctx.EntityID,
+	out, next := entityPage(out, r, func(v entityView) string { return v.ID }, 200, 1000)
+	writeJSON(w, http.StatusOK, map[string]any{"items": out, "next": next, "default_entity_id": defaultID, "active_entity_id": a.Ctx.EntityID,
 		"entity_kind": allowedEntityKind(a.Org.Kind), "legal_forms": entityLegalForms, "registration_keys": entityRegistrationKeys,
 		"returns_available": f.retOK, "note": "Each entity keeps its own legal identity. A group view lists companies side by side; it never merges their facts, approvals or outputs."})
 	return nil
@@ -753,7 +793,7 @@ func (s *Server) handleCreateEntity(w http.ResponseWriter, r *http.Request, _ pa
 			return errf(http.StatusConflict, "duplicate_entity", "an entity named %q already exists in this organisation", e.Name)
 		}
 		if errors.Is(err, ErrDuplicateCode) {
-			return errDupCode
+			return entityErrDupCode
 		}
 		return repoErr(err)
 	}
@@ -793,10 +833,10 @@ func (s *Server) handleGetEntity(w http.ResponseWriter, r *http.Request, p param
 			datasets = append(datasets, dsRef{ID: d.ID, Name: d.Name, Origin: d.Origin, Periods: d.Periods, Employees: n, CreatedAt: d.CreatedAt})
 		}
 	}
-	bundles := []bundleRef{}
+	bundles := []entityBundleRef{}
 	for _, b := range f.bundles {
-		if len(in) > 0 && bundleWithin(b, in) {
-			bundles = append(bundles, bundleRef{ID: b.ID, Status: b.Status, Done: b.Done, Total: b.Total, CreatedAt: b.CreatedAt, PeriodFrom: b.Request.PeriodFrom, PeriodTo: b.Request.PeriodTo})
+		if len(in) > 0 && entityBundleWithin(b, in) {
+			bundles = append(bundles, entityBundleRef{ID: b.ID, Status: b.Status, Done: b.Done, Total: b.Total, CreatedAt: b.CreatedAt, PeriodFrom: b.Request.PeriodFrom, PeriodTo: b.Request.PeriodTo})
 		}
 	}
 	hist, err := s.repo.EntityHistory(a.Org.ID, e.ID)
@@ -804,6 +844,7 @@ func (s *Server) handleGetEntity(w http.ResponseWriter, r *http.Request, p param
 		return repoErr(err)
 	}
 	orgReverse(hist)
+	hist, histNext := entityPage(hist, r, entityChangeID, 50, 50)
 	var parent *Entity
 	children := []Entity{}
 	for _, x := range f.all {
@@ -816,7 +857,7 @@ func (s *Server) handleGetEntity(w http.ResponseWriter, r *http.Request, p param
 		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"entity": e, "stats": s.statsFor(a, e, f), "locations": locs, "datasets": datasets,
-		"bundles": bundles, "history": hist, "parent": parent, "children": children, "legal_forms": entityLegalForms,
+		"bundles": bundles, "history": hist, "history_next": histNext, "parent": parent, "children": children, "legal_forms": entityLegalForms,
 		"registration_keys": entityRegistrationKeys, "active": a.Ctx.EntityID == e.ID})
 	return nil
 }
@@ -862,7 +903,7 @@ func (s *Server) handleUpdateEntity(w http.ResponseWriter, r *http.Request, p pa
 		case errors.Is(err, ErrConflict):
 			return errf(http.StatusConflict, "duplicate_entity", "an entity named %q already exists in this organisation", e.Name)
 		case errors.Is(err, ErrDuplicateCode):
-			return errDupCode
+			return entityErrDupCode
 		}
 		return repoErr(err)
 	}
@@ -897,13 +938,14 @@ func (s *Server) handleEntityHistory(w http.ResponseWriter, r *http.Request, p p
 		return repoErr(err)
 	}
 	orgReverse(hist)
-	writeJSON(w, http.StatusOK, map[string]any{"items": hist})
+	hist, next := entityPage(hist, r, entityChangeID, 100, 500)
+	writeJSON(w, http.StatusOK, map[string]any{"items": hist, "next": next})
 	return nil
 }
 
 // ---------- handlers: work context ----------
 
-type contextEntity struct {
+type workContextEntity struct {
 	ID             string   `json:"id"`
 	Name           string   `json:"name"`
 	Kind           string   `json:"kind"`
@@ -919,13 +961,13 @@ func (s *Server) contextView(a *authCtx) (map[string]any, *apiError) {
 		return nil, repoErr(err)
 	}
 	consultant := a.Org.Kind == "consultant"
-	ents := []contextEntity{}
+	ents := []workContextEntity{}
 	visible := map[string]bool{}
 	for _, e := range all {
 		if !s.entityAllowed(a, e, all, locs) || e.Status == "inactive" || (consultant && e.Kind != "client") {
 			continue
 		}
-		ce := contextEntity{ID: e.ID, Name: e.Name, Kind: e.Kind, IsDefault: e.IsDefault, ParentEntityID: e.ParentEntityID, Status: e.Status, LocationIDs: []string{}}
+		ce := workContextEntity{ID: e.ID, Name: e.Name, Kind: e.Kind, IsDefault: e.IsDefault, ParentEntityID: e.ParentEntityID, Status: e.Status, LocationIDs: []string{}}
 		for _, l := range entityLocations(e, all, locs) {
 			if !a.Role.Scoped || contains(a.roleLocs, l.ID) {
 				ce.LocationIDs = append(ce.LocationIDs, l.ID)

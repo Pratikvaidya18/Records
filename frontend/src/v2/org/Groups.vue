@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // CL-TEN-01 Tenant switcher (group selection) and CL-TEN-02 Create group.
 // Switching moves this session into the chosen group; every list then

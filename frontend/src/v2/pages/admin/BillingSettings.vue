@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // CL-BILL-07 Billing settings: legal name, GSTIN, billing address, contacts,
 // purchase orders and cost centres (GET/PUT /billing/settings).

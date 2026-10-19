@@ -55,6 +55,8 @@ type vctx struct {
 	rs     map[string]*ruleRun
 	hidden []workforce.Finding // findings of locked tiers (counted, used only for owner run flags)
 	ds     workforce.Dataset
+	recsBy map[string][]*prepared // ruleRecsBy cache
+	mwMemo map[string]ruleMWMemo  // ruleMWLookup cache per run
 }
 
 func (c *vctx) visible(tier string) bool { return tierRank[tier] <= c.tierMax }
@@ -586,7 +588,7 @@ func (c *vctx) basicChecks() {
 		if !haveW {
 			c.skipC("BASIC_PF_BASE", "PF base: basic (or DA where the dataset uses DA) not supplied for some records")
 		} else if len(ceilings) == 0 {
-			c.skipC("BASIC_PF_BASE", "PF base: no EPF wage ceiling in force for " + p.r.Period)
+			c.skipC("BASIC_PF_BASE", "PF base: no EPF wage ceiling in force for "+p.r.Period)
 		} else {
 			for _, cp := range ceilings {
 				c.use(cp)
@@ -652,7 +654,7 @@ func (c *vctx) basicChecks() {
 		if g == nil {
 			c.skipC("BASIC_ESI_ELIGIBILITY", "ESI: gross not supplied for some records")
 		} else if ceil, ok := reg.Lookup("esi.wage_ceiling", "Central", "", p.first); !ok {
-			c.skipC("BASIC_ESI_ELIGIBILITY", "ESI: no wage ceiling in force for " + p.r.Period)
+			c.skipC("BASIC_ESI_ELIGIBILITY", "ESI: no wage ceiling in force for "+p.r.Period)
 		} else {
 			eeRate, _ := reg.Lookup("esi.employee_rate", "Central", "", p.first)
 			exempt, _ := reg.Lookup("esi.employee_exempt_avg_daily_wage", "Central", "", p.first)
@@ -856,7 +858,7 @@ func (c *vctx) premiumChecks() {
 		// PREM_PT
 		if p.loc != nil {
 			if !reg.HasKey("pt.slabs", state) {
-				c.skipC("PREM_PT", "professional tax: no sourced slab for state " + state)
+				c.skipC("PREM_PT", "professional tax: no sourced slab for state "+state)
 			} else if pt, ok := reg.Lookup("pt.slabs", state, "", p.first); !ok {
 				c.skipC("PREM_PT", fmt.Sprintf("professional tax: no sourced slab for %s in force on %s", state, p.first))
 			} else if g := p.v("gross"); g == nil {
@@ -868,7 +870,7 @@ func (c *vctx) premiumChecks() {
 				}
 				exp, ok := slabAmount(pt, g, gender, p.r.Period[5:7])
 				if !ok {
-					c.skipC("PREM_PT", "professional tax: gender not supplied (or not M/F) for some " + state + " employees")
+					c.skipC("PREM_PT", "professional tax: gender not supplied (or not M/F) for some "+state+" employees")
 				} else {
 					c.use(pt)
 					var fs []workforce.Finding
@@ -1025,6 +1027,6 @@ func (c *vctx) platinumChecks() {
 	}
 	if len(pre) > 0 {
 		sort.Strings(pre)
-		c.skipC("PLAT_WAGE_DEFINITION", "50% wage rule: not applicable to pre-code wage periods " + strings.Join(pre, ", "))
+		c.skipC("PLAT_WAGE_DEFINITION", "50% wage rule: not applicable to pre-code wage periods "+strings.Join(pre, ", "))
 	}
 }

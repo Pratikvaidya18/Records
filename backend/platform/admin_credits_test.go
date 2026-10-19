@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package platform
 
 import (
@@ -204,9 +206,9 @@ func TestBillingSettingsActivityDashboardChangeLog(t *testing.T) {
 		}
 	}
 	ok := c.do("PUT", "/billing/settings", map[string]any{"legal_name": "Synthetic Settings Pvt Ltd", "gstin": "29ABCDE1234F1Z5", "billing_address": "1 Synthetic Road, Bengaluru",
-		"contacts": []map[string]string{{"name": "Finance Desk", "email": "finance@example.com", "role": "finance"}},
+		"contacts":        []map[string]string{{"name": "Finance Desk", "email": "finance@example.com", "role": "finance"}},
 		"purchase_orders": []map[string]string{{"number": "PO/2026/17", "valid_until": "2027-03-31", "amount_limit": "50000"}},
-		"cost_centres": []map[string]string{{"code": "HR-01", "name": "Human resources"}}, "default_po": "PO/2026/17", "default_cost_centre": "HR-01"})
+		"cost_centres":    []map[string]string{{"code": "HR-01", "name": "Human resources"}}, "default_po": "PO/2026/17", "default_cost_centre": "HR-01"})
 	if ok.Status != 200 {
 		t.Fatalf("settings %d %s", ok.Status, ok.Body)
 	}
@@ -229,7 +231,7 @@ func TestBillingSettingsActivityDashboardChangeLog(t *testing.T) {
 			t.Fatalf("preparer sees others: %v", it)
 		}
 	}
-	if len(mine["items"].([]any)) == 0 || !strings.Contains(string(mustJSONText(mine)), "Loaded the synthetic demo data") {
+	if len(mine["items"].([]any)) == 0 || !strings.Contains(string(creditTestJSON(mine)), "Loaded the synthetic demo data") {
 		t.Fatalf("preparer activity %v", mine)
 	}
 	// dashboard and change log: platform only
@@ -266,4 +268,4 @@ func TestBillingSettingsActivityDashboardChangeLog(t *testing.T) {
 	}
 }
 
-func mustJSONText(v any) []byte { return adminMustJSON(v) }
+func creditTestJSON(v any) []byte { return adminMustJSON(v) }

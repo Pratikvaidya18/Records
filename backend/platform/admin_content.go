@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package platform
 
 // CMS and product labels (phase 2, workstream E; ADM01).
@@ -23,40 +25,40 @@ import (
 	"unicode/utf8"
 )
 
-type contentBlock struct {
+type cmsBlock struct {
 	Key      string `json:"key"`
 	Kind     string `json:"kind"` // plain | lines | rich
 	Max      int    `json:"max"`
 	Optional bool   `json:"optional,omitempty"`
 }
 
-// contentSchema must match frontend/src/v2/content/copy-defaults.json
+// cmsSchema must match frontend/src/v2/content/copy-defaults.json
 // (keys, kinds, limits; TestContentSchemaMatchesFrontend).
-var contentSchema = func() []contentBlock {
-	out := []contentBlock{
+var cmsSchema = func() []cmsBlock {
+	out := []cmsBlock{
 		{Key: "landing.hero.eyebrow", Kind: "plain", Max: 80},
 		{Key: "landing.hero.title", Kind: "lines", Max: 160},
 		{Key: "landing.hero.sub", Kind: "rich", Max: 400},
 	}
 	for i := 1; i <= 3; i++ {
-		out = append(out, contentBlock{Key: fmt.Sprintf("landing.value.%d.title", i), Kind: "plain", Max: 80},
-			contentBlock{Key: fmt.Sprintf("landing.value.%d.body", i), Kind: "rich", Max: 300})
+		out = append(out, cmsBlock{Key: fmt.Sprintf("landing.value.%d.title", i), Kind: "plain", Max: 80},
+			cmsBlock{Key: fmt.Sprintf("landing.value.%d.body", i), Kind: "rich", Max: 300})
 	}
 	for i := 1; i <= 5; i++ {
-		out = append(out, contentBlock{Key: fmt.Sprintf("landing.faq.%d.q", i), Kind: "plain", Max: 160},
-			contentBlock{Key: fmt.Sprintf("landing.faq.%d.a", i), Kind: "rich", Max: 600})
+		out = append(out, cmsBlock{Key: fmt.Sprintf("landing.faq.%d.q", i), Kind: "plain", Max: 160},
+			cmsBlock{Key: fmt.Sprintf("landing.faq.%d.a", i), Kind: "rich", Max: 600})
 	}
-	return append(out, contentBlock{Key: "help.intro", Kind: "rich", Max: 400},
-		contentBlock{Key: "help.notice", Kind: "rich", Max: 400, Optional: true})
+	return append(out, cmsBlock{Key: "help.intro", Kind: "rich", Max: 400},
+		cmsBlock{Key: "help.notice", Kind: "rich", Max: 400, Optional: true})
 }()
 
-func contentBlockFor(key string) (contentBlock, bool) {
-	for _, b := range contentSchema {
+func cmsBlockFor(key string) (cmsBlock, bool) {
+	for _, b := range cmsSchema {
 		if b.Key == key {
 			return b, true
 		}
 	}
-	return contentBlock{}, false
+	return cmsBlock{}, false
 }
 
 var (
@@ -75,8 +77,8 @@ func cmsSafeLink(raw string) bool {
 	return true
 }
 
-// checkCopy validates one block value; it returns a message or "".
-func checkCopy(b contentBlock, v string) string {
+// cmsCheckCopy validates one block value; it returns a message or "".
+func cmsCheckCopy(b cmsBlock, v string) string {
 	if !utf8.ValidString(v) {
 		return "Not valid text."
 	}
@@ -118,7 +120,7 @@ func checkCopy(b contentBlock, v string) string {
 	return ""
 }
 
-func validateContent(raw json.RawMessage) (json.RawMessage, map[string]string) {
+func cmsValidateContent(raw json.RawMessage) (json.RawMessage, map[string]string) {
 	var in struct {
 		Blocks map[string]string `json:"blocks"`
 	}
@@ -128,7 +130,7 @@ func validateContent(raw json.RawMessage) (json.RawMessage, map[string]string) {
 	fields := map[string]string{}
 	clean := map[string]string{}
 	for k, v := range in.Blocks {
-		b, ok := contentBlockFor(k)
+		b, ok := cmsBlockFor(k)
 		if !ok {
 			fields[k] = "Unknown copy block."
 			continue
@@ -139,7 +141,7 @@ func validateContent(raw json.RawMessage) (json.RawMessage, map[string]string) {
 		} else {
 			v = strings.TrimSpace(v)
 		}
-		if msg := checkCopy(b, v); msg != "" {
+		if msg := cmsCheckCopy(b, v); msg != "" {
 			fields[k] = msg
 			continue
 		}
@@ -152,7 +154,7 @@ func validateContent(raw json.RawMessage) (json.RawMessage, map[string]string) {
 	return out, nil
 }
 
-var contentKind = configKind{kind: "content", validate: validateContent,
+var cmsContentKind = adminConfigKind{kind: "content", validate: cmsValidateContent,
 	builtin: func() json.RawMessage { return json.RawMessage(`{"blocks":{}}`) }}
 
 // GET /content (public): the published overrides.
@@ -175,6 +177,6 @@ func (s *Server) handlePublicContent(w http.ResponseWriter, r *http.Request, _ p
 // GET /admin/content/schema: keys, kinds and limits (labels and built-in
 // text live with the site, frontend/src/v2/content/copy-defaults.json).
 func (s *Server) handleContentSchema(w http.ResponseWriter, r *http.Request, _ params, _ *authCtx) *apiError {
-	writeJSON(w, http.StatusOK, map[string]any{"blocks": contentSchema, "rich_text": "**bold**, *italic*, [label](https://…) — http and https links only; HTML is rejected"})
+	writeJSON(w, http.StatusOK, map[string]any{"blocks": cmsSchema, "rich_text": "**bold**, *italic*, [label](https://…) — http and https links only; HTML is rejected"})
 	return nil
 }

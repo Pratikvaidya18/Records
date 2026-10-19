@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package compliance
 
 import (
@@ -56,7 +58,7 @@ func init() {
 		return nil
 	})
 	locRule("ruleCLRA005", func(c *vctx, r *Rule, loc *workforce.Location, w []string) []workforce.Finding {
-		return locF(c, r, loc, "loc.principal_employer", orBlank(loc.PrincipalEmployer), "PE representative certifies disbursement", "Contractor wages are disbursed in the presence of the principal employer's representative (certification not captured).")
+		return locF(c, r, loc, "loc.principal_employer", ruleOrBlank(loc.PrincipalEmployer), "PE representative certifies disbursement", "Contractor wages are disbursed in the presence of the principal employer's representative (certification not captured).")
 	})
 	reg("ruleCLRA001", func(c *vctx, r *Rule) {
 		cl := contractLocs(c)
@@ -445,8 +447,12 @@ func init() {
 			c.eval(r, fs)
 		})
 	}
-	share("ruleDATA121", "completeness.address_missing_max_pct", func(e *workforce.Employee, _ []*prepared) (bool, bool) { return strings.TrimSpace(e.Address) == "", true }, "emp.address", "High missing address rate.")
-	share("ruleDATA122", "completeness.nominee_missing_max_pct", func(e *workforce.Employee, _ []*prepared) (bool, bool) { return strings.TrimSpace(e.Nominee) == "", true }, "emp.nominee", "Low nominee coverage.")
+	share("ruleDATA121", "completeness.address_missing_max_pct", func(e *workforce.Employee, _ []*prepared) (bool, bool) {
+		return strings.TrimSpace(e.Address) == "", true
+	}, "emp.address", "High missing address rate.")
+	share("ruleDATA122", "completeness.nominee_missing_max_pct", func(e *workforce.Employee, _ []*prepared) (bool, bool) {
+		return strings.TrimSpace(e.Nominee) == "", true
+	}, "emp.nominee", "Low nominee coverage.")
 	share("ruleDATA123", "completeness.attendance_missing_max_pct", func(e *workforce.Employee, ps []*prepared) (bool, bool) {
 		for _, p := range ps {
 			if !hasAttendance(p.r.Attendance) {
@@ -858,7 +864,7 @@ func init() {
 			}
 			pb, okb := b.ded["pf"]
 			if !okb || pb.Sign() == 0 {
-				return []workforce.Finding{c.nf(r, b, "", "deduct.pf", moneyOrBlank(pb, okb), "PF continues", "PF stopped without an exit.")}, true
+				return []workforce.Finding{c.nf(r, b, "", "deduct.pf", ruleMoneyOrBlank(pb, okb), "PF continues", "PF stopped without an exit.")}, true
 			}
 			return nil, true
 		}, r)
@@ -969,9 +975,9 @@ func init() {
 				return
 			}
 			type grp struct {
-				sum  map[string]*big.Rat
-				n    map[string]int
-				any  *prepared
+				sum map[string]*big.Rat
+				n   map[string]int
+				any *prepared
 			}
 			groups := map[string]*grp{}
 			for _, p := range c.recs {

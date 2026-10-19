@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package platform
 
 // Administration state (phase 2, workstream E): support access grants,
@@ -11,6 +13,7 @@ package platform
 
 import (
 	"encoding/json"
+	"fmt"
 	"sort"
 	"strings"
 	"time"
@@ -204,7 +207,7 @@ func (f *FileStore) AdminRead(fn func(st *adminState)) error {
 	c, err := cloneAdmin(f.st.Admin)
 	f.mu.RUnlock()
 	if err != nil {
-		return err
+		return fmt.Errorf("admin state: copy for reading: %w", err)
 	}
 	fn(c)
 	return nil

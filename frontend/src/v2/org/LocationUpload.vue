@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // CL-LOC-02 Bulk upload locations: XLSX with the owner's template columns.
 // All-or-nothing: any error (missing column, duplicate code, invalid pincode)

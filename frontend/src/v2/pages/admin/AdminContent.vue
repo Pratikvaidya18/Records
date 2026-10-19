@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // ADM01 CMS and product labels (workstream E): edit the public site's copy
 // blocks from a fixed schema, preview them at desktop, tablet and phone width,
@@ -9,7 +10,8 @@ import ApiAlert from '../../components/ApiAlert.vue';
 import RLink from '../../components/RLink.vue';
 import {api} from '../../api.js';
 import {can} from '../../nav.js';
-import {COPY_BLOCKS, copy, richText, loadCopy} from '../../content.js';
+import {COPY_BLOCKS, copy, loadCopy} from '../../content.js';
+import RichText from '../../components/admin/RichText.vue';
 import {fieldErrors, when, useLoader, STATUS_CLASS} from '../../components/admin/adminUi.js';
 
 const st = useLoader(() => api('/admin/content'));
@@ -137,14 +139,14 @@ const pc = k => copy(k, preview.value);
             <div class="r-adm-pv-hero">
               <p class="r-adm-pv-eyebrow">{{ pc('landing.hero.eyebrow') }}</p>
               <h3><template v-for="(l, i) in pc('landing.hero.title').split('\n')" :key="i">{{ l }}<br v-if="i < pc('landing.hero.title').split('\n').length - 1"></template></h3>
-              <p v-html="richText(pc('landing.hero.sub'))"></p>
+              <RichText :text="pc('landing.hero.sub')" />
             </div>
             <div class="r-adm-pv-values">
-              <div v-for="i in 3" :key="i"><strong>{{ pc(`landing.value.${i}.title`) }}</strong><p v-html="richText(pc(`landing.value.${i}.body`))"></p></div>
+              <div v-for="i in 3" :key="i"><strong>{{ pc(`landing.value.${i}.title`) }}</strong><RichText :text="pc(`landing.value.${i}.body`)" /></div>
             </div>
-            <details v-for="i in 5" :key="'f' + i" class="r-adm-pv-faq"><summary>{{ pc(`landing.faq.${i}.q`) }}</summary><p v-html="richText(pc(`landing.faq.${i}.a`))"></p></details>
-            <p class="r-adm-pv-help" v-html="richText(pc('help.intro'))"></p>
-            <p v-if="preview['help.notice']" class="r-alert r-warn" v-html="richText(pc('help.notice'))"></p>
+            <details v-for="i in 5" :key="'f' + i" class="r-adm-pv-faq"><summary>{{ pc(`landing.faq.${i}.q`) }}</summary><RichText :text="pc(`landing.faq.${i}.a`)" /></details>
+            <RichText class="r-adm-pv-help" :text="pc('help.intro')" />
+            <RichText v-if="preview['help.notice']" class="r-alert r-warn" :text="pc('help.notice')" />
           </div>
           <p class="r-xs r-muted">The preview renders exactly as the site does: text is escaped and only bold, italic and http(s) links are applied. <RLink to="/records">Open the landing page</RLink> · <RLink to="/records/help">Help</RLink></p>
         </aside>

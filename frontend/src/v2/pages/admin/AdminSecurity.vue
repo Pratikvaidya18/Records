@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // ADM04 Audit, privacy, retention and support access (workstream E).
 // Audit log: GET /audit (+ export.csv, verify). Support access: /support/grants

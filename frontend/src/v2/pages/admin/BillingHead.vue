@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // Shared head of the billing screens (CL-BILL-01..07): title, TEST MODE note, tabs.
 import AdminTabs from '../../components/admin/AdminTabs.vue';

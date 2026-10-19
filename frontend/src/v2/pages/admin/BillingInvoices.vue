@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // CL-BILL-05 Invoices and GST and CL-BILL-06 Payment status and receipts:
 // GET /billing/invoices, PDFs from /billing/invoices/{id}/invoice.pdf and

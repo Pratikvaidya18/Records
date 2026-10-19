@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // CL-NTF-01 Notifications centre (workstream E): GET /notifications,
 // POST /notifications/read. In-app only — nothing is emailed or texted.

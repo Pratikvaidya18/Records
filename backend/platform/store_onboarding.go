@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package platform
 
 // Phase 2 workstream A, owner sitemap onboarding: per-entity documents
@@ -178,7 +180,7 @@ func (f *FileStore) PutEntityDoc(d EntityDoc, ch EntityChange, expectVersion int
 		}
 		u1 := restoreKey(o.Docs, k)
 		o.Docs[k] = d
-		u2 := appendHistory(st, ch)
+		u2 := entityAppendHistory(st, ch)
 		return func() { u2(); u1() }, nil
 	})
 }

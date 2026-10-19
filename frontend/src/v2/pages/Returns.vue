@@ -12,7 +12,7 @@ import {SVC, workbenchFormsOf} from '../managed.js'; // phase 2 C: workbench lin
 import {api, asList} from '../api.js';
 import {route, setQuery} from '../router.js';
 import {store, refreshLocations} from '../store.js';
-import {P} from '../nav.js';
+import {P, can} from '../nav.js';
 import {RETURN_STATUS, RETURN_MARKS, actLabel, periodLabel, dateLabel, monthOf} from '../constants.js';
 
 // mode: 'overview' (RET01) lists obligations; 'reminders' (RET03) also records preparation and filing evidence.
@@ -165,7 +165,7 @@ const monOf = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
               <div class="r-form-actions"><button type="submit" class="r-btn r-primary" :disabled="saving">{{ saving ? 'Saving…' : 'Save' }}</button><button type="button" class="r-btn r-ghost" @click="editing = null">Cancel</button></div>
             </form>
             <p v-else-if="mode === 'overview'" class="r-xs r-m0"><RLink :to="P.reminders">Record evidence for this obligation</RLink></p>
-            <div v-else class="r-row r-ret-actions">
+            <div v-else-if="can('return.write')" class="r-row r-ret-actions">
               <button v-for="m in RETURN_MARKS" :key="m.status" type="button" class="r-btn r-sm" :disabled="i.status === m.status" @click="startMark(i, m.status)">{{ m.label }}</button>
               <button v-if="['prepared', 'filed', 'acknowledged'].includes(i.status)" type="button" class="r-link-btn r-xs" @click="startMark(i, 'due')">Reopen as due</button>
             </div>

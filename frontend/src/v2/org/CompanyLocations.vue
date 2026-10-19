@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved. -->
 <script setup>
 // CL-LOC-01 Locations list for one company: codes, activity and
 // establishment type, scenario tags, headcount band, jurisdiction mapping

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package platform
 
 // phase 2: administration (workstream E). This init runs after every other
@@ -14,18 +16,18 @@ package platform
 //     org's own log (their own and colleagues' actions) and opens ADM04 to
 //     find the grants given to them
 
-var everyRoleCaps = []string{"activity.read", "notifications.ack"}
+var adminEveryRoleCaps = []string{"activity.read", "notifications.ack"}
 
-var changelogRoles = []string{"platform_admin", "cms_editor", "pricing_editor", "billing_admin", "privacy_admin",
+var adminChangelogRoles = []string{"platform_admin", "cms_editor", "pricing_editor", "billing_admin", "privacy_admin",
 	"compliance_author", "compliance_checker", "release_publisher"}
 
 func init() {
 	for id, d := range roleTable {
-		add := append([]string(nil), everyRoleCaps...)
+		add := append([]string(nil), adminEveryRoleCaps...)
 		if contains(d.OrgKinds, "platform") {
 			add = append(add, "admin.dashboard")
 		}
-		if contains(changelogRoles, id) {
+		if contains(adminChangelogRoles, id) {
 			add = append(add, "changelog.read")
 		}
 		switch id {

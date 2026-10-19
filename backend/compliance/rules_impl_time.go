@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions. All rights reserved.
+
 package compliance
 
 import (
@@ -297,7 +299,7 @@ func init() {
 		c.useP(r, hi)
 		a1, _ := ruleAge(p.emp.DOB, p.first)
 		a2, _ := ruleAge(p.emp.DOB, p.last)
-		return (a1 >= atoiDec(lo.Value) || a2 >= atoiDec(lo.Value)) && a1 < atoiDec(hi.Value)
+		return (a1 >= ruleAtoiDec(lo.Value) || a2 >= ruleAtoiDec(lo.Value)) && a1 < ruleAtoiDec(hi.Value)
 	}
 	reg("ruleCHILD002", func(c *vctx, r *Rule) {
 		c.ruleEachRec(r, func(p *prepared) ([]workforce.Finding, bool) {
@@ -331,7 +333,7 @@ func init() {
 			}
 			var fs []workforce.Finding
 			for d, s := range p.r.InOut {
-				if segs, ok := ruleParseInOut(s); ok && ruleOverlapsNight(segs, ratInt(ns), ratInt(ne)) {
+				if segs, ok := ruleParseInOut(s); ok && ruleOverlapsNight(segs, ruleRatInt(ns), ruleRatInt(ne)) {
 					fs = append(fs, c.nf(r, p, "", fmt.Sprintf("att.in:%d", d+1), s, fmt.Sprintf("no work %s:00–%s:00", num(ns), num(ne)), "Adolescent worked at night."))
 				}
 			}
@@ -383,7 +385,7 @@ func init() {
 				return nil, false
 			}
 			rem := strings.ToLower(p.r.Remarks)
-			if !strings.Contains(rem, "arrear") && !periodRefRe.MatchString(rem) {
+			if !strings.Contains(rem, "arrear") && !rulePeriodRefRe.MatchString(rem) {
 				return []workforce.Finding{c.nf(r, p, "", "earn.arrears", money(v), "arrears reference in remarks", "Unexplained arrears: no reference to the period they relate to.")}, true
 			}
 			return nil, true
@@ -752,7 +754,7 @@ func init() {
 		if !ok {
 			return
 		}
-		w := ratInt(win)
+		w := ruleRatInt(win)
 		c.ruleEachRec(r, func(p *prepared) ([]workforce.Finding, bool) {
 			if !hasAttendance(p.r.Attendance) {
 				return nil, false
@@ -931,15 +933,15 @@ func init() {
 	})
 }
 
-func ratInt(r *big.Rat) int {
+func ruleRatInt(r *big.Rat) int {
 	f, _ := r.Float64()
 	return int(f)
 }
 
-func atoiDec(s string) int {
+func ruleAtoiDec(s string) int {
 	v, ok := ruleDec(s)
 	if !ok {
 		return 0
 	}
-	return ratInt(v)
+	return ruleRatInt(v)
 }
