@@ -143,6 +143,10 @@ func (s *Server) handleInputTemplate(w http.ResponseWriter, r *http.Request, _ p
 func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	r.Body = http.MaxBytesReader(w, r.Body, maxUploadBytes+64<<10)
 	if err := r.ParseMultipartForm(maxUploadBytes); err != nil {
+		var tooBig *http.MaxBytesError
+		if errors.As(err, &tooBig) {
+			return errf(http.StatusRequestEntityTooLarge, "too_large", "file exceeds %d bytes (10 MB)", maxUploadBytes)
+		}
 		return errf(http.StatusBadRequest, "invalid_upload", "expected multipart/form-data with a 'file' field of at most %d bytes", maxUploadBytes)
 	}
 	if r.MultipartForm != nil {
