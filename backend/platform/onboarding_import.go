@@ -587,8 +587,9 @@ func (s *Server) newOnboardingBuilder(a *authCtx) (*onboardingBuilder, error) {
 // ---------- Entities sheet ----------
 
 func (b *onboardingBuilder) importEntities(sh onboardingSheet) {
+	before := len(b.errs)
 	sh.requireCols([]string{"Company Code", "Legal Name"}, &b.errs)
-	if len(b.errs) > 0 {
+	if len(b.errs) > before {
 		return
 	}
 	type pending struct {
@@ -855,8 +856,9 @@ func (b *onboardingBuilder) plannedIndex(sh onboardingSheet, rw []xcell, n int) 
 }
 
 func (b *onboardingBuilder) importContractors(sh onboardingSheet) {
+	before := len(b.errs)
 	sh.requireCols([]string{"Location Code", "Contractor Name"}, &b.errs)
-	if len(b.errs) > 0 {
+	if len(b.errs) > before {
 		return
 	}
 	// contractors listed in the file replace the location's list
@@ -899,8 +901,9 @@ func (b *onboardingBuilder) importContractors(sh onboardingSheet) {
 }
 
 func (b *onboardingBuilder) importRegistrations(sh onboardingSheet) {
+	before := len(b.errs)
 	sh.requireCols([]string{"Location Code", "Registration Key", "Number"}, &b.errs)
-	if len(b.errs) > 0 {
+	if len(b.errs) > before {
 		return
 	}
 	for i, rw := range sh.rows[1:] {

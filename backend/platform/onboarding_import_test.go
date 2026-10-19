@@ -197,14 +197,14 @@ func TestOnboardingImportUpsertDryRunCommitAndContractors(t *testing.T) {
 		t.Fatalf("re-upload %v", m2)
 	}
 	orgMustStatus(t, a.do("POST", "/onboarding/imports/"+m2["id"].(string)+"/commit", nil), 200, "recommit")
+	after := map[string]string{}
 	for _, l := range a.do("GET", "/locations", nil).json(t)["locations"].([]any) {
 		lm := l.(map[string]any)
-		found := false
-		for _, id := range ids {
-			found = found || id == lm["id"]
-		}
-		if !found {
-			t.Fatalf("re-upload created a new location %v", lm["name"])
+		after[lm["name"].(string)] = lm["id"].(string)
+	}
+	for code, l := range byCode {
+		if after[l["name"].(string)] != ids[code] {
+			t.Fatalf("re-upload changed the id of %s", code)
 		}
 	}
 	// another organisation cannot see the import

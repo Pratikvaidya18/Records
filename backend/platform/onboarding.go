@@ -608,9 +608,17 @@ func onboardingProfileGaps(d *complianceProfile) []string {
 
 func (s *Server) docGet(kind string) handlerFunc {
 	return func(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-		e, f, ae := s.entityFromPath(a, p["id"])
+		e, f, ae := s.entityFromPathLite(a, p["id"])
 		if ae != nil {
 			return ae
+		}
+		if kind == "profile" {
+			ds, err := s.repo.ListDatasets(a.Org.ID)
+			if err != nil {
+				return repoErr(err)
+			}
+			sort.SliceStable(ds, func(i, j int) bool { return ds[i].CreatedAt.After(ds[j].CreatedAt) })
+			f.datasets = ds
 		}
 		d, err := s.repo.EntityDoc(a.Org.ID, e.ID, kind)
 		var data any
@@ -663,7 +671,7 @@ func (s *Server) docGet(kind string) handlerFunc {
 
 func (s *Server) docPut(kind string) handlerFunc {
 	return func(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-		e, f, ae := s.entityFromPath(a, p["id"])
+		e, f, ae := s.entityFromPathLite(a, p["id"])
 		if ae != nil {
 			return ae
 		}
@@ -827,7 +835,7 @@ func (s *Server) locRow(l workforce.Location, p LocationProfile) locationProfile
 }
 
 func (s *Server) handleEntityLocations(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-	e, f, ae := s.entityFromPath(a, p["id"])
+	e, f, ae := s.entityFromPathLite(a, p["id"])
 	if ae != nil {
 		return ae
 	}
@@ -835,12 +843,12 @@ func (s *Server) handleEntityLocations(w http.ResponseWriter, r *http.Request, p
 	if err != nil {
 		return repoErr(err)
 	}
-	rows := []locationProfileRow{}
-	for _, l := range locs {
+	page, next := entityPage(locs, r, func(x workforce.Location) string { return x.ID }, 500, 2000)
+	rows := make([]locationProfileRow, 0, len(page))
+	for _, l := range page {
 		rows = append(rows, s.locRow(l, profs[l.ID]))
 	}
-	rows, next := entityPage(rows, r, func(x locationProfileRow) string { return x.ID }, 500, 2000)
-	writeJSON(w, http.StatusOK, map[string]any{"entity": e, "items": rows, "next": next, "activity_types": onboardingActivityTypes, "establishment_categories": onboardingEstCategories,
+	writeJSON(w, http.StatusOK, map[string]any{"entity": e, "items": rows, "next": next, "total": len(locs), "activity_types": onboardingActivityTypes, "establishment_categories": onboardingEstCategories,
 		"scenario_tags": onboardingLocScenarioTags, "headcount_bands": onboardingHeadcountBands})
 	return nil
 }
@@ -1055,7 +1063,7 @@ func (s *Server) handleLocationTemplate(w http.ResponseWriter, r *http.Request, 
 }
 
 func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-	ent, _, ae := s.entityFromPath(a, p["id"])
+	ent, _, ae := s.entityFromPathLite(a, p["id"])
 	if ae != nil {
 		return ae
 	}

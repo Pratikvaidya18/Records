@@ -396,3 +396,11 @@ export function pdfText(buf, name = 'x.pdf') {
   fs.writeFileSync(f, buf)
   return execFileSync('pdftotext', ['-layout', f, '-'], { encoding: 'utf-8' })
 }
+
+/** Write a plain workbook from row arrays: {SheetName: [[header...], [row...]]}. */
+export function tableWorkbook(name, sheetsRows) {
+  fs.mkdirSync(outDir, { recursive: true })
+  const out = path.join(outDir, name)
+  execFileSync('python3', ['-I', path.join(here, 'xlsx_tool.py'), 'table', out], { input: JSON.stringify({ sheets: sheetsRows }), encoding: 'utf-8', maxBuffer: 256 << 20 })
+  return out
+}

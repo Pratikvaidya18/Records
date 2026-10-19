@@ -705,6 +705,26 @@ func entityBundleWithin(b Bundle, in map[string]bool) bool {
 	return true
 }
 
+// entityFromPathLite resolves an entity the caller may see without the
+// per-entity statistics (datasets, bundles, returns calendar): for
+// handlers that only need the entity and its locations.
+func (s *Server) entityFromPathLite(a *authCtx, id string) (Entity, entityOrgFacts, *apiError) {
+	var f entityOrgFacts
+	var err error
+	if f.all, f.locs, err = s.orgEntities(a.Org.ID); err != nil {
+		return Entity{}, f, repoErr(err)
+	}
+	for _, e := range f.all {
+		if e.ID == id {
+			if !s.entityAllowed(a, e, f.all, f.locs) {
+				return Entity{}, f, errNotFoundAPI
+			}
+			return e, f, nil
+		}
+	}
+	return Entity{}, f, errNotFoundAPI
+}
+
 func (s *Server) entityFromPath(a *authCtx, id string) (Entity, entityOrgFacts, *apiError) {
 	f, err := s.loadOrgFacts(a)
 	if err != nil {
@@ -869,7 +889,7 @@ func orgReverse[T any](x []T) {
 }
 
 func (s *Server) handleUpdateEntity(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-	old, _, ae := s.entityFromPath(a, p["id"])
+	old, _, ae := s.entityFromPathLite(a, p["id"])
 	if ae != nil {
 		return ae
 	}
@@ -912,7 +932,7 @@ func (s *Server) handleUpdateEntity(w http.ResponseWriter, r *http.Request, p pa
 }
 
 func (s *Server) handleDeleteEntity(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-	e, _, ae := s.entityFromPath(a, p["id"])
+	e, _, ae := s.entityFromPathLite(a, p["id"])
 	if ae != nil {
 		return ae
 	}
@@ -929,7 +949,7 @@ func (s *Server) handleDeleteEntity(w http.ResponseWriter, r *http.Request, p pa
 }
 
 func (s *Server) handleEntityHistory(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-	e, _, ae := s.entityFromPath(a, p["id"])
+	e, _, ae := s.entityFromPathLite(a, p["id"])
 	if ae != nil {
 		return ae
 	}
