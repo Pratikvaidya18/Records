@@ -71,3 +71,25 @@ cd backend/storage && RECORDS_TEST_DSN='postgres://records_runtime:…@127.0.0.1
 ```
 
 The test IDs are fixed, so drop and recreate the database before each run. Never commit a DSN.
+
+## QA scenario suites (frontend/e2e/scenarios)
+
+1,406 Playwright tests (scenario matrix: `docs/project/SCENARIO_MATRIX.md`). Each suite registers its own synthetic organisations; the seeded demo personas are only read. Run them against a private stack, never the shared 8080/5173 servers:
+
+```sh
+cd backend && go build -buildvcs=false -o /tmp/records-api .
+DATA=$(mktemp -d)
+RECORDS_DEVELOPMENT_MODE=synthetic-only DATA_DIR=$DATA RECORDS_LISTEN=127.0.0.1:8097 \
+RECORDS_PDF_ENGINE=chromium RECORDS_CHROMIUM_PATH=$CHROME RECORDS_CHROMIUM_SHA256=$(sha256sum $CHROME | cut -d' ' -f1) \
+RECORDS_SOFFICE_PATH=/usr/lib/libreoffice/program/soffice.bin RECORDS_SOFFICE_SHA256=$(sha256sum /usr/lib/libreoffice/program/soffice.bin | cut -d' ' -f1) \
+RECORDS_FORMATS_DIR=$PWD/../formats/source /tmp/records-api &
+cd ../frontend && RECORDS_API_PROXY=http://127.0.0.1:8097 npx vite --host 127.0.0.1 --port 5197 --strictPort &
+# open /records and /myspace/records once so Vite finishes dependency optimisation before the run
+RECORDS_E2E_BASE_URL=http://127.0.0.1:5197 RECORDS_E2E_CHROMIUM=$CHROME RECORDS_E2E_API_BIN=/tmp/records-api npm run test:scenarios
+```
+
+- `RECORDS_API_PROXY` overrides the Vite proxy target (default unchanged, `http://localhost:8080`).
+- `RECORDS_E2E_API_BIN` lets the notices (no-PDF engine), onboarding-at-scale and payments suites start their own private APIs on free ports (fresh DATA_DIR, fake Razorpay gateway); without it those suites skip with that reason.
+- Use a fresh API per run: failed sign-ins in the lockout scenario count towards the per-IP limit (20 per hour).
+- `matrix.spec.js` (1,241 data-driven tests) needs only the API and takes about 1.5 minutes.
+- Three tests are `test.fail` records of open gaps (SC-083b PG-17, SC-176 PG-19, SC-204 PG-20); they pass while the gap exists and flag when it is fixed.
