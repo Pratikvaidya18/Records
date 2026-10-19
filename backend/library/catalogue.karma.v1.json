@@ -4910,8 +4910,8 @@
      "label": "Date of Payment",
      "group": "",
      "number": "(12)",
-     "binding": "month.payment_date",
-     "confidence": 0.9,
+     "binding": "",
+     "confidence": 0.0,
      "cell": "L8",
      "col": 12
     },
@@ -4930,8 +4930,8 @@
      "label": "Remarks",
      "group": "",
      "number": "(14)",
-     "binding": "month.remarks",
-     "confidence": 0.6,
+     "binding": "",
+     "confidence": 0.0,
      "cell": "N8",
      "col": 14
     }
@@ -4957,6 +4957,8 @@
    "source_status": "Karma format - not yet verified vs official",
    "preferred": true,
    "notes": [
+    "column c12 \"Date of Payment\" left unbound: annual bonus register; the monthly fact month.payment_date is not the accounting-year figure",
+    "column c14 \"Remarks\" left unbound: annual bonus register; the monthly fact month.remarks is not the accounting-year figure",
     "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods))",
     "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
     "INDEX source: template_library_v3: Central/Common_Acts/Bonus_Form_A_Register_of_Bonus.xlsx"
@@ -5037,8 +5039,8 @@
      "label": "Days Worked",
      "group": "",
      "number": "(5)",
-     "binding": "month.days_worked",
-     "confidence": 0.9,
+     "binding": "",
+     "confidence": 0.0,
      "cell": "E8",
      "col": 5
     },
@@ -5077,8 +5079,8 @@
      "label": "Date of Payment",
      "group": "",
      "number": "(9)",
-     "binding": "month.payment_date",
-     "confidence": 0.9,
+     "binding": "",
+     "confidence": 0.0,
      "cell": "I8",
      "col": 9
     },
@@ -5114,6 +5116,8 @@
    "source_status": "Karma format - not yet verified vs official",
    "preferred": true,
    "notes": [
+    "column c05 \"Days Worked\" left unbound: annual bonus register; the monthly fact month.days_worked is not the accounting-year figure",
+    "column c09 \"Date of Payment\" left unbound: annual bonus register; the monthly fact month.payment_date is not the accounting-year figure",
     "Old-law format: the pack applies it to wage periods up to 20-11-2025 (Applicable: as per Act/Rules to 20-11-2025 (Codes from 21-11-2025; Central old rules superseded by Code Central Rules 08-05-2026 - historical periods))",
     "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
     "INDEX source: template_library_v3: _Central/Payment_of_Bonus/Form C - Register of Details of Bonus (Excel - PDF).xlsx"
