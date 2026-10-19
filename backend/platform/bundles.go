@@ -274,6 +274,7 @@ func (s *Server) handleCreateBundle(w http.ResponseWriter, r *http.Request, _ pa
 	if e != nil {
 		return e
 	}
+	apps = s.scopeApplyOverrides(a.Org.ID, apps) // phase 2 H: held/excluded obligations are not rendered
 	locName := map[string]string{}
 	for _, l := range locs {
 		locName[l.ID] = l.Name
