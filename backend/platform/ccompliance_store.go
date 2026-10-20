@@ -65,6 +65,12 @@ type CCDocument struct {
 	ReviewedBy  string     `json:"reviewed_by,omitempty"`
 	ReviewedAt  *time.Time `json:"reviewed_at,omitempty"`
 	Superseded  bool       `json:"superseded"`
+	// Statutory is the parsed ECR or ESIC file behind a PF or ESI challan;
+	// its totals are the document's amount (never a typed figure).
+	Statutory *CCStatFile `json:"statutory,omitempty"`
+	// StatementOnly marks a row loaded by bulk import with the stated
+	// details but no file yet; the proof file is still owed.
+	StatementOnly bool `json:"statement_only,omitempty"`
 }
 
 // ccDocBytesRef is the evidence-store reference for a document's bytes.
@@ -76,6 +82,8 @@ type ccState struct {
 	Version   int                   `json:"version"`
 	Access    map[string]CCAccess   `json:"access"` // org|user
 	Documents map[string]CCDocument `json:"documents"`
+	Links     map[string]CCLink     `json:"links"`      // contractor consents to principal-employer tenants
+	LinkCodes map[string]ccLinkCode `json:"link_codes"` // sha256 of an unredeemed code
 }
 
 // ccRepo is the storage port of the contractor-compliance layer.
@@ -108,6 +116,8 @@ func openCCStore(dir string) (*ccFileStore, error) {
 	}
 	hInitMap(&c.st.Access)
 	hInitMap(&c.st.Documents)
+	hInitMap(&c.st.Links)
+	hInitMap(&c.st.LinkCodes)
 	return c, nil
 }
 

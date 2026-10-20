@@ -292,6 +292,8 @@ describe('GOV01 everything about a register is editable in the builder', () => {
     await wrapper.findAll('.gb-steps button').find(b => b.text().includes('Page')).trigger('click'); await settle();
     await wrapper.find('select[aria-label="Print profile"]').setValue('bound_register_a3');
     await wrapper.find('select[aria-label="Wide registers"]').setValue('never');
+    expect(wrapper.find('[data-test=gb-joining-dates]').text()).toContain('Rule default'); // phase 2 A (R07.14)
+    await wrapper.find('[data-test=gb-joining-dates]').setValue('site');
     await vi.advanceTimersByTimeAsync(2000); await settle();
     await vi.waitFor(() => expect(saved.bodies.length).toBeGreaterThan(0));
     const d = saved.bodies.at(-1).draft;
@@ -299,6 +301,7 @@ describe('GOV01 everything about a register is editable in the builder', () => {
     expect(d.entry.columns[1]).toMatchObject({binding: 'const:As per notification', confidence: 1});
     expect(d.entry.inspections).toEqual(['factory']);
     expect(d.page).toMatchObject({print_profile: 'bound_register_a3', split_wide: 'never'});
+    expect(d.entry.joining_dates).toBe('site');
   });
   it('limits an organisation layout to locations and contractors, and copies it to other states', async () => {
     vi.useFakeTimers({shouldAdvanceTime: true});

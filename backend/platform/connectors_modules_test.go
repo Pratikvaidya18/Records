@@ -287,6 +287,14 @@ func TestWagesModuleBridgeAndManualFallback(t *testing.T) {
 	}
 	id, hash := prop["id"].(string), prop["proposal_hash"].(string)
 	step := map[string]any{"proposal_hash": hash}
+	an := admin.do("GET", "/modules/wages_restructuring/proposals/"+id+"/analysis", nil)
+	if an.Status != http.StatusOK {
+		t.Fatalf("analysis: %d %s", an.Status, an.Body)
+	}
+	am := an.json(t)
+	if am["before"] == nil || am["after"] == nil || !strings.Contains(am["after_source"].(string), "not stored") || am["esi"] == nil {
+		t.Fatalf("analysis shape: %v", am)
+	}
 	// The maker cannot approve their own proposal.
 	if r := admin.do("POST", "/modules/wages_restructuring/proposals/"+id+"/review", step); r.Status != http.StatusForbidden || !strings.Contains(string(r.Body), "maker_checker") {
 		t.Fatalf("self review: %d %s", r.Status, r.Body)
@@ -300,6 +308,9 @@ func TestWagesModuleBridgeAndManualFallback(t *testing.T) {
 		t.Fatalf("apply: %d %s", r.Status, r.Body)
 	}
 	done := r.json(t)["proposal"].(map[string]any)
+	if src := admin.do("GET", "/modules/wages_restructuring/proposals/"+id+"/analysis", nil).json(t)["after_source"].(string); !strings.HasPrefix(src, "applied dataset version") {
+		t.Fatalf("after apply, analysis reads %q", src)
+	}
 	nd := admin.do("GET", "/datasets/"+done["result_dataset_id"].(string), nil).json(t)
 	if nd["parent_id"] != ds["id"] || !strings.HasPrefix(nd["provenance"].(string), "connector wages.complymgmt.ai proposal "+id) {
 		t.Fatalf("new version: %v %v", nd["parent_id"], nd["provenance"])
