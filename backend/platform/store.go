@@ -278,6 +278,7 @@ type FileStore struct {
 	path  string
 	st    fileState
 	clock func() time.Time
+	tx    *fileTx // workstream U: set only on a batch's shadow store (store_bulk.go)
 }
 
 // OpenFileStore loads (or creates) DataDir/platform.json.
@@ -405,6 +406,10 @@ func (f *FileStore) mutate(fn func(st *fileState) (undo func(), err error)) erro
 	undo, err := fn(&f.st)
 	if err != nil {
 		return err
+	}
+	if f.tx != nil { // workstream U: inside a batch, persisted once at its end (store_bulk.go)
+		f.tx.undos = append(f.tx.undos, undo)
+		return nil
 	}
 	if err := f.persist(); err != nil {
 		if undo != nil {

@@ -188,6 +188,11 @@ var actRules = []struct {
 	re   *regexp.Regexp
 	code string
 }{
+	// Matched before the Codes' "osh" pattern, which "POSH" would otherwise hit.
+	{regexp.MustCompile(`\bposh\b|sexual harassment`), "posh"},
+	{regexp.MustCompile(`ease of compliance`), "eoc"},
+	{regexp.MustCompile(`child labour|child and adolescent`), "clpra"},
+	{regexp.MustCompile(`employment exchange`), "eecnv"},
 	{regexp.MustCompile(`contract labour|clra`), "clra"},
 	{regexp.MustCompile(`inter.?state|ismw|migrant`), "ismw"},
 	{regexp.MustCompile(`building|bocw|construction`), "bocw"},
@@ -223,7 +228,10 @@ func ActCode(act string) string {
 	return ""
 }
 
-var nonAlnum = regexp.MustCompile(`[^a-z0-9]+`)
+var (
+	nonAlnum    = regexp.MustCompile(`[^a-z0-9]+`)
+	formWordsRe = regexp.MustCompile(`\bforms?\b|\bno\.?\b|\bregister\b`)
+)
 
 // FormIDs splits an owner form id ("EoC Form A / Form XIII") into its
 // normalised alternatives ("a", "xiii").
@@ -232,7 +240,7 @@ func FormIDs(id string) []string {
 	for _, part := range strings.Split(id, "/") {
 		p := strings.ToLower(part)
 		p = strings.ReplaceAll(p, "eoc", " ")
-		p = regexp.MustCompile(`\bforms?\b|\bno\.?\b|\bregister\b`).ReplaceAllString(p, " ")
+		p = formWordsRe.ReplaceAllString(p, " ")
 		p = strings.Trim(nonAlnum.ReplaceAllString(p, " "), " ")
 		p = strings.Join(strings.Fields(p), " ")
 		if p != "" && p != "state" && p != "-" {
@@ -247,6 +255,19 @@ func normState(s string) string {
 	switch s {
 	case "new delhi", "nct of delhi", "delhi":
 		return "delhi"
+	// The owner's sheets, the Karma pack and the format catalogue spell three
+	// UTs differently; without these aliases their formats never matched.
+	case "andaman & nicobar", "andaman and nicobar", "andaman and nicobar islands", "andaman & nicobar islands":
+		return "andaman and nicobar"
+	case "jammu & kashmir", "jammu and kashmir":
+		return "jammu and kashmir"
+	case "dadra nagar haveli & daman diu", "dadra and nagar haveli and daman and diu", "dadra & nagar haveli and daman & diu",
+		"dadra nagar haveli and daman diu":
+		return "dnhdd"
+	case "pondicherry":
+		return "puducherry"
+	case "orissa":
+		return "odisha"
 	case "common", "central", "all":
 		return "central"
 	}

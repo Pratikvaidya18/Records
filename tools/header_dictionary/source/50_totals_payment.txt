@@ -1,0 +1,172 @@
+# Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+# Totals, rates, wage period and payment columns.
+
+@ tot.gross gross other
+basis: Form II register of wages ("Total"), Minimum Wages Central Rules Form X ("Gross wages payable") (https://labour.gov.in)
+en HIGH M: Gross | Gross Salary | Gross Pay | Gross Earnings | Gross Wages | Gross Total | Total Gross | Earned Gross | Gross Earned | Gross Payable | Gross Wages Payable | Gross Salary Earned | Gross Earning | Total Emoluments | Emoluments | Gross Emoluments | Total Remuneration | Gross Remuneration | Gross Salary Paid | Gross Wages Paid | Gross Pay Earned | Gross Amount Earned | Gross (Earned) | Actual Gross | Gross Monthly Earnings | Monthly Gross Earned | Earned Salary | Earned Wages | Total Earned Salary | Gross Income (Salary) | Gross Salary (A) | Total Earnings (A) | Gross Pay (A) | Total Gross Earnings | Total Gross Salary | Total Gross Wages | Gross Wage | Grs Salary | Grs Pay | Grs Earnings | Gross Sal | Gross Sal. | Gr Salary | Gr Pay | G Total Earnings
+en MEDIUM M: Groos Salary | Gross Sallary | Gross Salery | Groos | Grosss | Gross Erning | Gross Earnig
+hi-Latn MEDIUM M: Kul Vetan | Sakal Vetan | Kul Majduri | Kul Mazdoori | Kul Pagar | Ekun Vetan | Ekun Pagar | Sakal Pagar | Kul Arjit Vetan | Kul Kamai | Kul Aay | Kul Upaarjan | Kul Paarishramik | Sakal Paarishramik
+hi-Deva HIGH: कुल वेतन | सकल वेतन | कुल मजदूरी | कुल पगार | कुल अर्जित वेतन | कुल कमाई | कुल पारिश्रमिक | सकल पारिश्रमिक | सकल मजदूरी | कुल परिलब्धियाँ
+mr-Deva HIGH: एकूण वेतन | एकूण पगार | ढोबळ वेतन | एकूण मजुरी
+gu-Gujr HIGH: કુલ પગાર | કુલ વેતન | એકંદર પગાર
+ta-Taml HIGH: மொத்த சம்பளம் | மொத்த ஊதியம்
+kn-Knda HIGH: ಒಟ್ಟು ವೇತನ | ಒಟ್ಟು ಸಂಬಳ
+te-Telu HIGH: స్థూల వేతనం | మొత్తం వేతనం
+ml-Mlym HIGH: മൊത്ത ശമ്പളം | ആകെ ശമ്പളം
+bn-Beng HIGH: মোট বেতন | মোট মজুরি
+pa-Guru MEDIUM: ਕੁੱਲ ਤਨਖਾਹ
+or-Orya MEDIUM: ମୋଟ ଦରମା
+
+@ amb.total_earnings gross other ambiguous=gross,net_paid,earn_basic
+note: Confirm whether this is basic, gross, net or another amount, including its period and units.
+en MEDIUM: Total Earnings | Total Earning | Earnings Total | Earnings | Earning | Total Salary | Total Pay | Total Wages | Total Wage | Salary Total | Wages Total | Total Amount | Grand Total | Total Payable | Salary Payable | Wages Payable | Amount Payable | Payable | Payable Amount | Salary Amount | Wage Amount | Wages Amount | Monthly Salary Paid | Total Remuneration Payable | Earnings (Total) | Total (Earnings)
+hi-Latn MEDIUM: Vetan | Pagar | Tankhwah | Tankha | Tankhah | Majduri | Mazdoori | Majuri | Mehantana | Mehnatana | Paarishramik | Kul | Kul Rashi | Vetan Rashi | Pagar Rakkam | Rozi | Dihadi Rashi | Salary Rashi | Vetanam | Sambalam | Ootiyam | Sambalamu | Jeetham | Shambalam | Beton | Mojuri | Pagaar
+hi-Deva MEDIUM: वेतन | पगार | तनख्वाह | मजदूरी | मेहनताना | पारिश्रमिक | कुल | कुल राशि | वेतन राशि
+mr-Deva MEDIUM: पगार | वेतन | मजुरी | एकूण | एकूण रक्कम
+gu-Gujr MEDIUM: પગાર | વેતન | મજૂરી | કુલ
+ta-Taml MEDIUM: சம்பளம் | ஊதியம் | கூலி | மொத்தம்
+kn-Knda MEDIUM: ವೇತನ | ಸಂಬಳ | ಕೂಲಿ | ಒಟ್ಟು
+te-Telu MEDIUM: జీతం | వేతనం | కూలి | మొత్తం
+ml-Mlym MEDIUM: ശമ്പളം | വേതനം | കൂലി | ആകെ
+bn-Beng MEDIUM: বেতন | মজুরি | মোট
+pa-Guru LOW: ਤਨਖਾਹ
+or-Orya LOW: ଦରମା
+
+@ tot.total_deductions total_deductions other
+basis: Form II register of wages ("Total" of deductions), Ease of Compliance Rules, 2017 (https://labour.gov.in)
+en HIGH M: Total Deductions | Total Deduction | Total Ded | Total Deds | Total Dedn | Tot Ded | Tot Deductions | Ded Total | Deduction Total | Deductions Total | Gross Deductions | Gross Deduction | Total Recoveries and Deductions | Total Deductions (B) | Deductions (B) | Total (B) | Total Deductions Amount | Sum of Deductions | Deductions Sum | Total Dedcutions | Total Deductins | Total Deductons | Total Deducation | Total Dedution | All Deductions | Total Deductions/Recoveries | Deductions Including Recoveries | Total Statutory and Other Deductions | Total Ded.
+hi-Latn MEDIUM M: Kul Katauti | Kul Katautiyan | Kul Kapat | Ekun Kapat | Kul Kataoti | Sakal Katauti | Kul Vasuli
+hi-Deva HIGH: कुल कटौती | कुल कटौतियाँ | कुल कटौतियां | सकल कटौती
+mr-Deva HIGH: एकूण कपात | एकूण वजावट
+gu-Gujr HIGH: કુલ કપાત
+ta-Taml HIGH: மொத்தப் பிடித்தம் | மொத்த பிடித்தம்
+kn-Knda HIGH: ಒಟ್ಟು ಕಡಿತ
+te-Telu HIGH: మొత్తం మినహాయింపులు
+ml-Mlym HIGH: ആകെ കിഴിവ്
+bn-Beng HIGH: মোট কর্তন
+
+@ tot.net_paid net_paid other
+basis: Form II register of wages ("Net payment"), Minimum Wages Central Rules Form X ("Net amount paid"), CLRA Form XVII (https://labour.gov.in)
+en HIGH M: Net Pay | Net Salary | Net Wages | Net Paid | Net Payable | Net Amount | Take Home | Take Home Pay | Take Home Salary | Net Amount Paid | Amount Paid | Net Salary Payable | Net Take Home | Net Wage | Net Payment | Net Pay Amount | Net Salary Paid | Net Wages Paid | Net Wages Payable | Net Amount Payable | Net Transfer Amount | Bank Transfer Amount | Amount Credited | Net Credited | Net Credit | Net In Hand | In Hand Salary | In-hand Salary | Inhand Salary | Net Disbursed | Amount Disbursed | Disbursement Amount | Net Payout | Payout Amount | Salary Credited | Net Salary Credited | Amount Transferred | Net Remitted | Net Payable Salary | Net Pay (A-B) | Net (A-B) | Net Pay (A - B) | Net Salary (A-B) | Net Payable (A-B) | Amount Actually Paid | Net Amount Paid to Employee | Paid Amount | Net Pay Out | Net Paybale | Nett Pay | Nett Salary | Nett Amount | Net Sal | Net Sal. | NetPay | Net Salary (Rounded) | Rounded Net Pay | Net Pay Rounded | Net Earnings | Net Earning | Net Salary Amount Paid | Cash Paid | Cash Amount Paid | Amount Paid in Cash | Bank Amount
+en MEDIUM M: Net | Nett | Net Payble | Net Paybel | Net Payament | Take-home | Takehome | Net Ammount | Net Sallary | Net Salery
+hi-Latn MEDIUM M: Shudh Vetan | Shuddh Vetan | Shudh Rashi | Shudh Bhugtan | Dey Rashi | Bhugtan Rashi | Bhugtan Ki Gayi Rashi | Haath Mein Vetan | Nivval Vetan | Nivval Pagar | Niwal Pagar | Hatat Padnara Pagar | Shuddh Bhugtan | Chukaya Gaya | Net Vetan | Prapt Rashi
+hi-Deva HIGH: शुद्ध वेतन | शुद्ध राशि | शुद्ध भुगतान | देय राशि | भुगतान राशि | भुगतान की गई राशि | शुद्ध देय | शुद्ध मजदूरी | निवल वेतन | प्राप्त राशि | हाथ में वेतन
+mr-Deva HIGH: निव्वळ वेतन | निव्वळ पगार | निव्वळ देय | हातात मिळणारा पगार | दिलेली रक्कम
+gu-Gujr HIGH: ચોખ્ખો પગાર | ચૂકવેલ રકમ | ચોખ્ખી રકમ
+ta-Taml HIGH: நிகர சம்பளம் | நிகர ஊதியம் | வழங்கப்பட்ட தொகை
+kn-Knda HIGH: ನಿವ್ವಳ ವೇತನ | ನಿವ್ವಳ ಸಂಬಳ
+te-Telu HIGH: నికర వేతనం | నికర జీతం
+ml-Mlym HIGH: അറ്റ ശമ്പളം
+bn-Beng HIGH: নিট বেতন | প্রদত্ত পরিমাণ
+pa-Guru MEDIUM: ਸ਼ੁੱਧ ਤਨਖਾਹ
+or-Orya MEDIUM: ନିଟ୍ ଦରମା
+
+@ rate.wages rate_of_wages other
+basis: Form II register of wages ("Rate of wage"), Minimum Wages Central Rules Form X ("Minimum rates of wages payable", "Rates of wages actually paid"), CLRA Form XVII ("Daily rate of wages/piece rate")
+en HIGH M: Rate of Wages | Rate of Wage | Wage Rate | Wages Rate | Monthly Rate | Daily Rate | Daily Wage Rate | Daily Wages Rate | Rate per Day | Per Day Rate | Per Day Wages | Per Day Wage | Daily Wage | Daily Wages | Rate of Pay | Pay Rate | Salary Rate | Rate of Salary | Gross Rate | Fixed Gross | Fixed Salary | Fixed Monthly Salary | Fixed Pay | Monthly Fixed Pay | Standard Salary | Monthly Salary Rate | Monthly Wage Rate | Monthly Rate of Wages | Rate of Wages (Monthly) | Rate of Wages (Daily) | Minimum Rates of Wages Payable | Minimum Rate of Wages | Minimum Wage Rate | Minimum Wages Rate | Min Wage Rate | Min Wages Rate | MW Rate | Minimum Wages | Minimum Wage | Rates of Wages Actually Paid | Rate of Wages Actually Paid | Actual Rate of Wages | Daily Rate of Wages | Daily Rate of Wages/Piece Rate | Piece Rate | Piece Rate of Wages | Rate per Piece | Per Piece Rate | Rate per Unit | Per Unit Rate | Hourly Wage Rate | Wage Rate per Hour | Rate of Wages Payable | Contracted Rate | Agreed Rate | Wages Rate per Day | CTC per Month | Monthly CTC | Fixed CTC | Gross Fixed | Fixed Gross Salary | Gross Salary (Fixed) | Gross Rate per Month | Salary (Fixed) | Monthly Gross (Fixed) | Standard Gross | Master Gross | Rated Gross | Gross as per Appointment | Salary as per Offer | Offered Salary | Salary Structure Gross | Wage Rate (Rs) | Daily Rate (Rs) | Rate/Day | Rate Per Day (Rs)
+en MEDIUM M: Rate | Rates | Wages Rate/Day | Dly Rate | Rt of Wages | Rate of Wges | Minimun Wages | Minimun Wage
+hi-Latn MEDIUM M: Mazdoori Dar | Majduri Dar | Vetan Dar | Dainik Dar | Dainik Majduri | Dainik Vetan | Nyuntam Vetan | Nyuntam Majduri | Nimnatam Vetan | Pagar Dar | Rozana Dar | Dihadi Dar | Prati Din Dar | Masik Dar | Majuri Dar | Kimaan Vetan | Kiman Vetan | Dar
+hi-Deva HIGH: मजदूरी की दर | मजदूरी दर | वेतन दर | दैनिक दर | दैनिक मजदूरी | न्यूनतम वेतन | न्यूनतम मजदूरी | प्रति दिन दर | मासिक दर | दर | मजदूरी की दरें | वास्तविक भुगतान की गई दर
+mr-Deva HIGH: मजुरीचा दर | मजुरी दर | किमान वेतन | किमान मजुरी | दैनिक मजुरी | रोजंदारी
+gu-Gujr MEDIUM: વેતન દર | લઘુતમ વેતન | દૈનિક વેતન | રોજનો દર
+ta-Taml MEDIUM: ஊதிய விகிதம் | குறைந்தபட்ச ஊதியம் | தினக்கூலி
+kn-Knda MEDIUM: ವೇತನ ದರ | ಕನಿಷ್ಠ ವೇತನ | ದಿನಗೂಲಿ
+te-Telu MEDIUM: వేతన రేటు | కనీస వేతనం | రోజు కూలి
+ml-Mlym MEDIUM: വേതന നിരക്ക് | മിനിമം കൂലി | ദിവസക്കൂലി
+bn-Beng MEDIUM: মজুরির হার | ন্যূনতম মজুরি | দৈনিক মজুরি
+
+@ amb.ctc rate_of_wages other ambiguous=rate_of_wages,gross
+note: Cost to company includes employer contributions and annual items; it is neither the rate of wages nor the gross paid. Usually leave unused, or convert to a monthly rate first.
+en MEDIUM M: CTC | Cost to Company | Annual CTC | CTC Annual | CTC (Annual) | CTC per Annum | Yearly CTC | Total CTC | CTC Total | Annual Package | Package | Salary Package | Annual Salary | Yearly Salary | Salary per Annum | Gross per Annum | Annual Gross | Gross Annual | LPA | CTC (LPA) | Total Cost to Company | Cost to Company (Annual)
+
+@ rate.basic rate_basic other
+basis: Minimum-wage notifications (rate of basic) ; common usage
+en HIGH M: Basic Rate | Rate of Basic | Basic Rate per Day | Fixed Basic | Basic (Fixed) | Monthly Basic | Basic per Month | Basic Monthly | Basic Rate (Monthly) | Basic per Day | Daily Basic | Daily Basic Rate | Basic Rate (Daily) | Rated Basic | Master Basic | Standard Basic | Full Basic | Actual Basic Rate | Basic as per Structure | Basic (Rate) | Basic Salary (Fixed) | Basic Salary Rate | Fixed Basic Pay | Basic Wage Rate | Minimum Basic | Min Basic | Basic (Gross) | Gross Basic Rate
+hi-Deva MEDIUM: मूल वेतन दर | मूल दर | निश्चित मूल वेतन
+hi-Latn LOW: Mool Dar | Mool Vetan Dar
+
+@ rate.da rate_da other
+basis: Minimum-wage notifications (rate of VDA) ; common usage
+en HIGH M: DA Rate | Rate of DA | VDA Rate | Rate of VDA | Fixed DA Rate | Monthly DA | DA per Month | DA Monthly | Daily DA | DA per Day | VDA per Day | VDA per Month | Monthly VDA | Daily VDA | DA (Fixed) | VDA (Fixed) | Rated DA | Master DA | Standard DA | Full DA | DA (Rate) | VDA (Rate) | DA Rate (Monthly) | VDA Rate (Daily) | Rate of Dearness Allowance | Dearness Allowance Rate | Variable DA Rate | Variable Dearness Allowance Rate | Special Allowance Rate (VDA)
+hi-Deva MEDIUM: महंगाई भत्ता दर | परिवर्तनीय महंगाई भत्ता दर
+hi-Latn LOW: Mahangai Bhatta Dar | VDA Dar
+
+@ rate.allowances rate_allowances other
+basis: common usage (rate of allowances per wage period)
+en HIGH M: Allowance Rate | Allowances Rate | Rate of Allowances | Rate of Allowance | Fixed Allowances | Fixed Allowance Rate | Monthly Allowances | Allowances per Month | Allowances (Fixed) | Rated Allowances | Master Allowances | Standard Allowances | Total Fixed Allowances | Fixed Allowances Total | Other Allowances Rate | Allowances (Rate)
+hi-Deva MEDIUM: भत्तों की दर | भत्ता दर
+hi-Latn LOW: Bhatta Dar
+
+@ rate.basis rate_basis other
+basis: common usage (wage period: monthly, daily, piece rate)
+en HIGH: Rate Basis | Wage Basis | Salary Basis | Pay Basis | Payment Basis | Basis of Pay | Basis of Wages | Wage Type | Salary Type | Pay Type | Wages Type | Daily/Monthly | Monthly/Daily | Daily or Monthly | Monthly or Daily | Time Rate/Piece Rate | Time/Piece | Time or Piece Rated | Rate Type | Wage Rate Type | Wage Mode | Wages Basis | Salary Mode (Daily/Monthly) | Daily Rated/Monthly Rated | Monthly Rated/Daily Rated | Monthly Rated | Daily Rated | Piece Rated | Time Rated
+hi-Deva MEDIUM: वेतन का आधार | मजदूरी का आधार | दैनिक/मासिक
+hi-Latn LOW: Vetan Adhar | Dainik/Masik
+
+@ tot.wage_period_kind wage_period_kind other
+basis: Code on Wages, 2019 s.16 (wage period: daily, weekly, fortnightly, monthly)
+en HIGH: Wage Period Type | Wage Period Kind | Duration of Wage Period | Wage Period (Daily/Weekly/Fortnightly/Monthly) | Payment Frequency | Pay Frequency | Salary Frequency | Wage Frequency | Frequency of Payment | Pay Cycle | Payroll Frequency | Payroll Cycle | Wage Payment Period | Period of Wage Payment | Wage Cycle | Salary Cycle
+hi-Deva MEDIUM: मजदूरी अवधि | वेतन अवधि का प्रकार | भुगतान आवृत्ति
+
+@ tot.period period other
+basis: Form II register of wages ("Wage period"); common usage
+en HIGH: Salary Month | Pay Month | Wage Month | Pay Period | Wage Period | Salary Period | Payroll Month | Payroll Period | Processing Month | Payroll Processing Month | Salary For The Month | Wages For The Month | Salary for Month | For the Month | Month of Salary | Month of Wages | Month and Year | Month & Year | Month/Year | Month-Year | Month Year | MonthYear | Year Month | Year-Month | YYYY-MM | MM-YYYY | MM/YYYY | Month (YYYY-MM) | Period (YYYY-MM) | Wage Month (YYYY-MM) | Pay Month (YYYY-MM) | Salary Month (MM-YYYY) | Period of Payment | Wage Period From-To | Payroll Run Month | Payroll Run | Pay Run Month | Run Month | Attendance Month | Earning Month | Earnings Month | Accounting Month | Period Month | Calendar Month | Month Name | Month of Payment of Wages | Salary Month Year | Pay Mth | Sal Month | Sal Mth | Wage Mth
+en MEDIUM: Salry Month | Salery Month | Montth | Mnth | Mth
+hi-Latn MEDIUM: Vetan Maah | Vetan Mah | Vetan Mahina | Mahina | Maah | Mah | Maas | Mahina Varsh | Maah Varsh | Pagar Mahina | Pagaracha Mahina | Vetan Kalavadhi | Majduri Avadhi | Vetan Avadhi
+hi-Deva HIGH: वेतन माह | वेतन मास | वेतन का महीना | माह | महीना | मास | माह/वर्ष | माह-वर्ष | वेतन अवधि | मजदूरी अवधि का माह
+mr-Deva HIGH: पगाराचा महिना | महिना | वेतन महिना | वेतन कालावधी
+gu-Gujr MEDIUM: પગાર મહિનો | મહિનો | માસ
+ta-Taml MEDIUM: சம்பள மாதம் | மாதம்
+kn-Knda MEDIUM: ವೇತನ ತಿಂಗಳು | ತಿಂಗಳು
+te-Telu MEDIUM: జీతం నెల | నెల
+ml-Mlym MEDIUM: ശമ്പള മാസം | മാസം
+bn-Beng MEDIUM: বেতনের মাস | মাস
+
+@ amb.month period other ambiguous=period,payment_date
+note: Confirm whether this is the wage month (YYYY-MM) or a date.
+en MEDIUM: Month | Date | Months | Dt | Dated | Mon | Period | Year
+
+@ tot.payment_date payment_date other
+basis: Form II register of wages ("Date of payment"), Minimum Wages Central Rules Form X
+en HIGH: Payment Date | Pay Date | Date of Payment | Paid On | Salary Paid On | Disbursement Date | Date of Disbursement | Credit Date | Salary Credit Date | Salary Credited On | Credited On | Payment Dt | Pmt Date | Pmt Dt | Paid Date | Date Paid | Wages Paid On | Date of Payment of Wages | Wage Payment Date | Salary Payment Date | Salary Date | Date of Salary Payment | Date of Salary Credit | Transfer Date | Bank Transfer Date | NEFT Date | Transaction Date | Txn Date | Value Date | Payout Date | Date of Credit | Release Date | Salary Release Date | Disbursal Date | Date of Disbursal | Cheque Date | Paid Dt | Payment Made On | Date on which Paid | Date on Which Wages Paid | Payment Date (DD/MM/YYYY) | Date of Payment (DD-MM-YYYY) | Pay Dt | Paymnet Date | Payement Date
+hi-Latn MEDIUM: Bhugtan Tithi | Bhugtan Dinank | Bhugtan Ki Tarikh | Vetan Bhugtan Tithi | Bhugtan Ki Tithi | Adayagi Tarikh | Payment Tarikh | Pagar Dilyachi Tarikh | Adaa Karne Ki Tithi
+hi-Deva HIGH: भुगतान तिथि | भुगतान दिनांक | भुगतान की तिथि | भुगतान की तारीख | वेतन भुगतान तिथि | अदायगी तिथि | मजदूरी भुगतान की तारीख
+mr-Deva HIGH: पगार दिल्याची तारीख | प्रदान दिनांक | अदा केल्याचा दिनांक | वेतन प्रदान दिनांक
+gu-Gujr MEDIUM: ચુકવણી તારીખ | પગાર ચૂકવ્યાની તારીખ
+ta-Taml MEDIUM: பணம் செலுத்திய தேதி | சம்பளம் வழங்கிய தேதி
+kn-Knda MEDIUM: ಪಾವತಿ ದಿನಾಂಕ
+te-Telu MEDIUM: చెల్లింపు తేదీ
+ml-Mlym MEDIUM: പണമടച്ച തീയതി
+bn-Beng MEDIUM: প্রদানের তারিখ
+
+@ tot.payment_mode payment_mode other
+basis: Code on Wages, 2019 s.43 (payment in coin, currency, cheque or bank credit)
+en HIGH: Payment Mode | Mode of Payment | Pay Mode | Payment Type | Payment Method | Method of Payment | Salary Mode | Salary Payment Mode | Disbursement Mode | Mode of Disbursement | Bank/Cash | Cash/Bank | Cash or Bank | Bank or Cash | Cash/Cheque/Bank | Payment Through | Paid Through | Paid By | Payment By | Mode of Salary Payment | Mode of Wage Payment | Wage Payment Mode | Transfer Mode | Transfer Type | Payment Channel | Pmt Mode | Pay Method | Bank Transfer/Cash | NEFT/Cash | Cash/NEFT | Payment Mode (Cash/Bank) | Salary Payment Method | Mode | Payment Medium
+hi-Latn MEDIUM: Bhugtan Ka Madhyam | Bhugtan Prakar | Bhugtan Vidhi | Bhugtan Paddhati | Rokh/Bank | Nakad/Bank
+hi-Deva HIGH: भुगतान का माध्यम | भुगतान का तरीका | भुगतान विधि | भुगतान प्रकार | नकद/बैंक | बैंक/नकद
+mr-Deva HIGH: प्रदानाची पद्धत | रोख/बँक | बँक/रोख | पगार देण्याची पद्धत
+gu-Gujr MEDIUM: ચુકવણીની રીત | રોકડ/બેંક
+ta-Taml LOW: பணம் செலுத்தும் முறை
+kn-Knda LOW: ಪಾವತಿ ವಿಧಾನ
+te-Telu LOW: చెల్లింపు విధానం
+
+@ tot.payment_ref payment_ref other
+basis: Form II register of wages ("Receipt by employee/Bank transaction ID"), Ease of Compliance Rules, 2017
+en HIGH: UTR | UTR No | UTR Number | UTR Ref | Transaction ID | Transaction Id | Txn ID | Txn No | Transaction No | Transaction Number | Transaction Ref | Transaction Reference | Transaction Ref No | Txn Ref | Txn Ref No | Payment Reference | Payment Ref | Payment Ref No | Payment Reference No | Payment Reference Number | Bank Ref | Bank Ref No | Bank Reference | Bank Reference No | Bank Reference Number | Bank Transaction ID | Bank Transaction No | Bank Txn ID | Receipt by Employee/Bank Transaction ID | Bank Transaction ID/Receipt | Cheque No | Cheque Number | Chq No | Chq Number | Cheque/UTR No | Cheque/Transaction No | Cheque/DD No | DD No | NEFT Ref | NEFT Ref No | NEFT Reference | NEFT UTR | RTGS UTR | IMPS Ref | IMPS Ref No | UPI Ref | UPI Ref No | UPI Transaction ID | Voucher No | Voucher Number | Payment Voucher No | Receipt No | Receipt Number | Salary Transfer Ref | Batch Ref | Bank Batch No | Instrument No | Instrument Number | Credit Ref | Reference No | Reference Number | Ref No | Ref Number | Ref. No.
+hi-Latn MEDIUM: Len Den Sankhya | Lenden Kramank | Bhugtan Sandarbh | Chek Sankhya | Rasid Sankhya | Pavti Kramank
+hi-Deva HIGH: लेन-देन संख्या | लेनदेन आईडी | भुगतान संदर्भ | चेक संख्या | चेक नंबर | रसीद संख्या | संदर्भ संख्या
+mr-Deva HIGH: व्यवहार क्रमांक | धनादेश क्रमांक | पावती क्रमांक | संदर्भ क्रमांक
+gu-Gujr MEDIUM: વ્યવહાર નંબર | ચેક નંબર
+
+@ tot.remarks remarks other
+basis: Form II register of wages ("Remarks")
+en HIGH: Remarks | Remark | Notes | Note | Comments | Comment | Narration | Observations | Observation | Remarks (if any) | Remarks If Any | Any Remarks | Other Remarks | Additional Remarks | General Remarks | HR Remarks | Payroll Remarks | Payroll Notes | Admin Remarks | Reviewer Remarks | Remarks/Notes | Notes/Remarks | Description | Details | Particulars | Additional Information | Additional Info | Info | Explanation | Reason | Rmks | Rmk | Remaks | Remakrs | Remarkss | Comment(s)
+hi-Latn MEDIUM: Tippani | Tippaniyan | Abhyukti | Abhiyukti | Vivaran | Shera | Shere | Nond | Abhipray
+hi-Deva HIGH: टिप्पणी | टिप्पणियाँ | अभ्युक्ति | अभियुक्ति | विवरण | विशेष टिप्पणी
+mr-Deva HIGH: शेरा | शेरे | टिप्पणी | नोंद | अभिप्राय
+gu-Gujr HIGH: ટિપ્પણી | નોંધ | રિમાર્ક
+ta-Taml HIGH: குறிப்பு | குறிப்புகள்
+kn-Knda HIGH: ಷರಾ | ಟಿಪ್ಪಣಿ
+te-Telu HIGH: వ్యాఖ్యలు | గమనిక
+ml-Mlym HIGH: അഭിപ്രായം | കുറിപ്പ്
+bn-Beng HIGH: মন্তব্য

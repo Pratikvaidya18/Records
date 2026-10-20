@@ -5,6 +5,8 @@
 import {ref, reactive, computed, onMounted} from 'vue';
 import ApiAlert from '../../components/ApiAlert.vue';
 import RLink from '../../components/RLink.vue';
+import WagesRestructure from '../../components/WagesRestructure.vue';
+import {run} from '../../store.js';
 import {api, HP, saveBlob} from '../../ownerH.js';
 import {can} from '../../nav.js';
 const PR = {P0: 'r-err', P1: 'r-warn', P2: ''};
@@ -20,6 +22,8 @@ async function create(ids) {
   try { const r = await api('/insights/recommendations/tasks', {method: 'POST', body: {ids}}); notice.value = `${r.created.length} task(s) created${r.skipped.length ? ', ' + r.skipped.length + ' already had one' : ''}.`; sel.value = []; await load(); }
   catch (e) { error.value = e; } finally { busy.value = false; }
 }
+// The Code on Wages 50% finding links to restructuring on the wages site.
+const wageRec = computed(() => (data.value?.items || []).find(x => (x.rule_ids || []).some(id => id === 'PLAT_WAGE_DEFINITION' || id === 'COW-001')));
 const p0 = computed(() => (data.value?.items || []).filter(x => x.priority === 'P0' && !x.task_id).map(x => x.id));
 async function xlsx() { try { await saveBlob('/insights/recommendations.xlsx', 'recommendations.xlsx'); } catch (e) { error.value = e; } }
 </script>
@@ -47,6 +51,7 @@ async function xlsx() { try { await saveBlob('/insights/recommendations.xlsx', '
             <td class="r-xs r-mono">{{ x.rule_ids.join(', ') }}</td><td class="r-small">{{ (x.locations || []).join(', ') || '—' }}</td><td class="r-small">{{ x.suggested_owner_role }}</td><td class="r-small">{{ x.suggested_due_date }}</td>
             <td><RLink v-if="x.task_id" :to="HP.task(x.task_id)">Open task</RLink><button v-else-if="can('task.write')" type="button" class="r-btn r-sm" :aria-label="'Create task: ' + x.title" @click="create([x.id])">Create task</button></td></tr></tbody></table>
       </div>
+      <WagesRestructure v-if="wageRec" :dataset-id="run.datasetId" :period="wageRec.period || ''" :affected="wageRec.count" />
     </template>
   </div>
 </template>

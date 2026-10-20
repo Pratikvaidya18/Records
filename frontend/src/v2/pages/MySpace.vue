@@ -10,6 +10,7 @@ import RLink from '../components/RLink.vue';
 import Icon from '../components/Icon.vue';
 import ChatCard from '../components/ChatCard.vue';
 import TemplateBuilder from '../components/TemplateBuilder.vue'; // workstream T
+import QuickBundles from '../components/QuickBundles.vue'; // phase 2 Q
 import {session} from '../api.js';
 import {store, hasSampleData} from '../store.js';
 import {MENUS, access, P, can} from '../nav.js';
@@ -157,6 +158,13 @@ function onGenerate(card, msg) {
   });
 }
 
+// phase 2 Q: a quick bundle started here is followed in the conversation.
+function onQuickStarted({id, title, total}) {
+  const a = push({role: 'assistant', text: `Generating ${title}: bundle ${id}${total ? ', ' + total + ' register' + (total === 1 ? '' : 's') : ''}. The counts below come from the server as each register is rendered.`,
+    card: {type: 'progress', bundleId: id, href: P.processing(id)}});
+  persist(a);
+}
+
 // ---- sidebar and right-rail clicks (inline.js) ----
 function drainBus() {
   while (chatBus.queue.length) {
@@ -241,6 +249,8 @@ const SOURCE = {menu: 'from the menu', rail: 'from the right rail'};
       </button>
       <div v-if="templateOpen" id="ms-tpl" class="r-ms-tpl-panel"><TemplateBuilder heading="Your input template" /></div>
     </div>
+
+    <QuickBundles v-if="can('output.read')" variant="compact" :navigate="false" @started="onQuickStarted" /><!-- phase 2 Q -->
 
     <p v-if="historyError" class="r-ms-histerr r-xs" role="status">Earlier messages could not be loaded ({{ historyError.message }}). New messages may not be saved.</p>
 

@@ -49,7 +49,8 @@ var cmsSchema = func() []cmsBlock {
 			cmsBlock{Key: fmt.Sprintf("landing.faq.%d.a", i), Kind: "rich", Max: 600})
 	}
 	return append(out, cmsBlock{Key: "help.intro", Kind: "rich", Max: 400},
-		cmsBlock{Key: "help.notice", Kind: "rich", Max: 400, Optional: true})
+		cmsBlock{Key: "help.notice", Kind: "rich", Max: 400, Optional: true},
+		cmsBlock{Key: "wages.url", Kind: "plain", Max: 200, Optional: true}) // restructuring site address (wages_handoff.go)
 }()
 
 func cmsBlockFor(key string) (cmsBlock, bool) {

@@ -13,6 +13,7 @@ import ApiAlert from '../ApiAlert.vue';
 import RLink from '../RLink.vue';
 import HDrawer from '../owner/HDrawer.vue';
 import AdvisoryCharts from './AdvisoryCharts.vue';
+import WagesRestructure from '../WagesRestructure.vue';
 import './review.css';
 import {api, downloadFile} from '../../api.js';
 import {can, P} from '../../nav.js';
@@ -156,6 +157,12 @@ const isExternal = l => /^https:\/\//.test(l || '');
           <h3>What Karma's managed service can take on</h3>
           <ul class="r-small"><li v-for="m in rep.summary.managed_service" :key="m">{{ m }}</li></ul>
         </template>
+      </section>
+
+      <section v-if="Number(rep.restructure?.employees_with_excess) > 0" class="r-card" aria-labelledby="adv-rs-h">
+        <h2 id="adv-rs-h">Code on Wages restructuring (Platinum)</h2>
+        <p class="r-small">{{ rep.restructure.employees_with_excess }} of {{ rep.restructure.employees }} employee(s) above the 50% cap · total excess Rs {{ rep.restructure.total_excess }} · employer PF impact Rs {{ rep.restructure.employer_pf_delta_per_month }} per month.</p>
+        <WagesRestructure compact :dataset-id="run.datasetId" :period="period" :affected="Number(rep.restructure.employees_with_excess)" @imported="load" />
       </section>
 
       <section class="r-card" aria-labelledby="adv-f-h">

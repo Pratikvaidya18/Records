@@ -17,6 +17,9 @@ import (
 
 // locationProfileInput is the editor and import body for one location.
 type locationProfileInput struct {
+	// EffectiveFrom dates the change in the location's history (R03.06);
+	// blank means today. Registers for earlier periods keep the old values.
+	EffectiveFrom         string               `json:"effective_from,omitempty"`
 	Code                  string               `json:"code"` // read-only once set
 	Name                  string               `json:"name"`
 	Address               string               `json:"address"`
@@ -99,6 +102,8 @@ func locationApplyAddress(l *workforce.Location, p *LocationProfile, in location
 	}
 	if p.MWZone, ok = cleanText(in.MWZone, 40); !ok {
 		errs = append(errs, "minimum-wage zone must be plain text")
+	} else if p.MWZone != "" {
+		l.MWZone = p.MWZone // the checks read the zone from the location record
 	}
 	switch c := strings.ToUpper(strings.TrimSpace(in.CountryCode)); c {
 	case "", "IN":
