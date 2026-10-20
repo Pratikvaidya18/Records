@@ -214,6 +214,11 @@ func (s *Server) handleCreateDeliveryLink(w http.ResponseWriter, r *http.Request
 	// return generation; never for notices packs).
 	switch sub.Type {
 	case "bundle":
+		if b, err := s.repo.Bundle(a.Org.ID, sub.ID); err == nil { // workstream O1: every register signed first (D-025)
+			if e := s.requireSignedRegisters(b); e != nil {
+				return e
+			}
+		}
 		if e := s.chargeDownload(a, sub.ID); e != nil {
 			return e
 		}

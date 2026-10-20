@@ -744,6 +744,9 @@ func (s *Server) hHandleLockPack(w http.ResponseWriter, r *http.Request, p param
 	if (b.Status != "done" && b.Status != "partial") || b.ZipSHA256 == "" {
 		return errf(http.StatusConflict, "not_generated", "only a generated pack can be locked (status %s)", b.Status)
 	}
+	if e := s.requireSignedRegisters(b); e != nil { // workstream O1: every register signed first (D-025, signature_gate.go)
+		return e
+	}
 	data, err := s.arts.Get("bundles/" + b.ID + ".zip")
 	if err != nil || sha256Hex(data) != b.ZipSHA256 {
 		return errf(http.StatusInternalServerError, "integrity", "the stored pack failed its integrity check; it cannot be locked")

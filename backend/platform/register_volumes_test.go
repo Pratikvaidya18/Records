@@ -170,10 +170,10 @@ func TestSignatoryFollowsTheForm(t *testing.T) {
 			t.Errorf("%v: %s, want %s", c.footer, got.Party, c.party)
 		}
 	}
-	if ok, _ := (registerSignatory{Party: "contractor"}).signableBy("company"); ok {
+	if ok, _ := signableBy(registerSignatory{Party: "contractor"}, "company"); ok {
 		t.Error("a company may not sign as the contractor")
 	}
-	if ok, _ := (registerSignatory{Party: "principal_employer"}).signableBy("contractor"); ok {
+	if ok, _ := signableBy(registerSignatory{Party: "principal_employer"}, "contractor"); ok {
 		t.Error("a contractor may not sign as the principal employer")
 	}
 }
