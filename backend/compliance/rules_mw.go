@@ -104,6 +104,10 @@ func (c *vctx) mwFloor(p *prepared) (mwFloorResult, bool) {
 	if ruleHasType(p.loc, "shop", "commercial") {
 		sched = ruleSchedShops
 	}
+	// 2a. notified rates that prevail over owner rows for the same cycle (owner ruling D-022, freshness.go)
+	if r, ok := c.researchMWPrevailing(state, p.loc.MWZone, skill, sched, p.first); ok {
+		return r, true
+	}
 	if fl, ok := c.mwLookup(state, p.loc.MWZone, skill, desig, sched, p.first); ok {
 		note := "owner table " + strings.Join(fl.entries, ",")
 		if fl.note != "" {

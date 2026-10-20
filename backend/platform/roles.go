@@ -395,3 +395,16 @@ func init() {
 		roleTable[id] = d
 	}
 }
+
+// phase 2: contractor compliance (workstream Y) — the contract RAG status
+// per site and month (ccompliance.go). The principal employer of a client
+// site reads it for its own sites; the contractor's own administrators and
+// preparers read it for every site.
+func init() {
+	for _, id := range []string{"principal_employer", "contractor_admin", "contractor_preparer"} {
+		if d, ok := roleTable[id]; ok {
+			d.Caps = caps(d.Caps, []string{"cc.read"})
+			roleTable[id] = d
+		}
+	}
+}

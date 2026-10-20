@@ -50,6 +50,7 @@ type Server struct {
 	dummyHash  string
 	admin      adminRuntime     // phase 2: administration (admin_routes.go)
 	quick      quickRuntime     // phase 2 Q: saved preset schedule (bundle_saved.go)
+	cc         ccHolder         // workstream Y: contractor compliance (ccompliance*.go)
 	alerts     alertsHolder     // phase 2 N: compliance alerts and reminders (alerts.go)
 	conns      connectorsHolder // workstream I: connectors (connectors.go)
 }
@@ -196,6 +197,9 @@ func (s *Server) routes() {
 	s.registerConnectorRoutes()    // workstream I: HRMS connectors and sister-module connectors (connectors.go)
 	s.registerFreshnessRoutes(rt)  // workstream V: parameter freshness (freshness.go)
 	s.registerSettingsRoutes(rt)   // workstream K: settings and decisions registry (settings.go)
+
+	// workstream Y: contractor compliance (ccompliance.go)
+	s.registerContractorComplianceRoutes()
 }
 
 // repoErr maps repository errors to API errors (ErrNotFound → 404).

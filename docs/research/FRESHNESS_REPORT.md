@@ -185,6 +185,14 @@ they are recorded for review only.
 
 ## 7. Conflicts for the owner
 
+**All 14 resolved under owner ruling D-022 (20 Oct 2026): the officially notified value in force wins.** Karnataka
+22 May 2026 (VC-001 to VC-012) and Haryana highly skilled (VC-013): the notified rates are applied by validation
+(`prevails_over_owner` rows, provenance note "applied under D-022"); the owner rows stay in `params.minwage.v2.json` for
+history and are no longer used for that cycle. VC-014: 31 Oct 2026 is the effective due date of the September 2026 PF
+remittance in the returns calendar (original 15 Oct 2026 kept in the item note). Labour Codes: the switch date is the
+commencement in force, 21 Nov 2025 (already the engine's regime and format switch); 8 May 2026 is recorded as a fact.
+The table below is kept as the record of what differed.
+
 | Id | Family | Jurisdiction | Date | Subject | Owner value | Researched value | Source |
 |---|---|---|---|---|---|---|---|
 | VC-001 | min_wage | Karnataka | 2026-05-22 | Zone -1 / unskilled | 24407.23 | 23376.43 | [link](https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-karnataka-may-2026/) |

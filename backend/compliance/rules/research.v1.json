@@ -2970,6 +2970,8 @@
     "source_kind": "secondary",
     "note": "notification challenged in the Karnataka High Court (status unsettled)"
    },
+   "prevails_over_owner": true,
+   "ruling": "D-022",
    "conflict": "VC-001"
   },
   {
@@ -2995,6 +2997,8 @@
     "source_kind": "secondary",
     "note": "notification challenged in the Karnataka High Court (status unsettled)"
    },
+   "prevails_over_owner": true,
+   "ruling": "D-022",
    "conflict": "VC-002"
   },
   {
@@ -3020,6 +3024,8 @@
     "source_kind": "secondary",
     "note": "notification challenged in the Karnataka High Court (status unsettled)"
    },
+   "prevails_over_owner": true,
+   "ruling": "D-022",
    "conflict": "VC-003"
   },
   {
@@ -3045,6 +3051,8 @@
     "source_kind": "secondary",
     "note": "notification challenged in the Karnataka High Court (status unsettled)"
    },
+   "prevails_over_owner": true,
+   "ruling": "D-022",
    "conflict": "VC-004"
   },
   {
@@ -3070,6 +3078,8 @@
     "source_kind": "secondary",
     "note": "notification challenged in the Karnataka High Court (status unsettled)"
    },
+   "prevails_over_owner": true,
+   "ruling": "D-022",
    "conflict": "VC-005"
   },
   {
@@ -3095,6 +3105,8 @@
     "source_kind": "secondary",
     "note": "notification challenged in the Karnataka High Court (status unsettled)"
    },
+   "prevails_over_owner": true,
+   "ruling": "D-022",
    "conflict": "VC-006"
   },
   {
@@ -3120,6 +3132,8 @@
     "source_kind": "secondary",
     "note": "notification challenged in the Karnataka High Court (status unsettled)"
    },
+   "prevails_over_owner": true,
+   "ruling": "D-022",
    "conflict": "VC-007"
   },
   {
@@ -3145,6 +3159,8 @@
     "source_kind": "secondary",
     "note": "notification challenged in the Karnataka High Court (status unsettled)"
    },
+   "prevails_over_owner": true,
+   "ruling": "D-022",
    "conflict": "VC-008"
   },
   {
@@ -3170,6 +3186,8 @@
     "source_kind": "secondary",
     "note": "notification challenged in the Karnataka High Court (status unsettled)"
    },
+   "prevails_over_owner": true,
+   "ruling": "D-022",
    "conflict": "VC-009"
   },
   {
@@ -3195,6 +3213,8 @@
     "source_kind": "secondary",
     "note": "notification challenged in the Karnataka High Court (status unsettled)"
    },
+   "prevails_over_owner": true,
+   "ruling": "D-022",
    "conflict": "VC-010"
   },
   {
@@ -3220,6 +3240,8 @@
     "source_kind": "secondary",
     "note": "notification challenged in the Karnataka High Court (status unsettled)"
    },
+   "prevails_over_owner": true,
+   "ruling": "D-022",
    "conflict": "VC-011"
   },
   {
@@ -3245,6 +3267,8 @@
     "source_kind": "secondary",
     "note": "notification challenged in the Karnataka High Court (status unsettled)"
    },
+   "prevails_over_owner": true,
+   "ruling": "D-022",
    "conflict": "VC-012"
   },
   {
@@ -4041,6 +4065,8 @@
     "sha256": "34619cb60fccafd92f45e1f6ea4d45066ea158f5cd3a3de4a97359c38cd08dc3",
     "source_kind": "secondary"
    },
+   "prevails_over_owner": true,
+   "ruling": "D-022",
    "owner_check": "matches owner row(s) MW-05994"
   },
   {
@@ -4065,6 +4091,8 @@
     "sha256": "34619cb60fccafd92f45e1f6ea4d45066ea158f5cd3a3de4a97359c38cd08dc3",
     "source_kind": "secondary"
    },
+   "prevails_over_owner": true,
+   "ruling": "D-022",
    "owner_check": "matches owner row(s) MW-05995"
   },
   {
@@ -4089,6 +4117,8 @@
     "sha256": "34619cb60fccafd92f45e1f6ea4d45066ea158f5cd3a3de4a97359c38cd08dc3",
     "source_kind": "secondary"
    },
+   "prevails_over_owner": true,
+   "ruling": "D-022",
    "owner_check": "matches owner row(s) MW-05996"
   },
   {
@@ -4113,6 +4143,8 @@
     "sha256": "34619cb60fccafd92f45e1f6ea4d45066ea158f5cd3a3de4a97359c38cd08dc3",
     "source_kind": "secondary"
    },
+   "prevails_over_owner": true,
+   "ruling": "D-022",
    "conflict": "VC-013"
   },
   {
@@ -5870,8 +5902,10 @@
    "research_value": 23376.43,
    "research_ref": "RMW-0097",
    "research_source": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-karnataka-may-2026/",
-   "decision": "owner",
-   "note": "Both kept. The owner row is applied; the owner decides which value is right."
+   "decision": "notification",
+   "note": "Resolved under D-022: the notified value is applied; the owner row is kept for history and no longer used.",
+   "status": "resolved",
+   "resolution": "D-022 (owner ruling, 20 Oct 2026): the officially notified value in force wins; owner rows kept for history only"
   },
   {
    "id": "VC-002",
@@ -5889,8 +5923,10 @@
    "research_value": 25714.07,
    "research_ref": "RMW-0098",
    "research_source": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-karnataka-may-2026/",
-   "decision": "owner",
-   "note": "Both kept. The owner row is applied; the owner decides which value is right."
+   "decision": "notification",
+   "note": "Resolved under D-022: the notified value is applied; the owner row is kept for history and no longer used.",
+   "status": "resolved",
+   "resolution": "D-022 (owner ruling, 20 Oct 2026): the officially notified value in force wins; owner rows kept for history only"
   },
   {
    "id": "VC-003",
@@ -5908,8 +5944,10 @@
    "research_value": 28285.47,
    "research_ref": "RMW-0099",
    "research_source": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-karnataka-may-2026/",
-   "decision": "owner",
-   "note": "Both kept. The owner row is applied; the owner decides which value is right."
+   "decision": "notification",
+   "note": "Resolved under D-022: the notified value is applied; the owner row is kept for history and no longer used.",
+   "status": "resolved",
+   "resolution": "D-022 (owner ruling, 20 Oct 2026): the officially notified value in force wins; owner rows kept for history only"
   },
   {
    "id": "VC-004",
@@ -5927,8 +5965,10 @@
    "research_value": 31114.02,
    "research_ref": "RMW-0100",
    "research_source": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-karnataka-may-2026/",
-   "decision": "owner",
-   "note": "Both kept. The owner row is applied; the owner decides which value is right."
+   "decision": "notification",
+   "note": "Resolved under D-022: the notified value is applied; the owner row is kept for history and no longer used.",
+   "status": "resolved",
+   "resolution": "D-022 (owner ruling, 20 Oct 2026): the officially notified value in force wins; owner rows kept for history only"
   },
   {
    "id": "VC-005",
@@ -5946,8 +5986,10 @@
    "research_value": 21251.3,
    "research_ref": "RMW-0101",
    "research_source": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-karnataka-may-2026/",
-   "decision": "owner",
-   "note": "Both kept. The owner row is applied; the owner decides which value is right."
+   "decision": "notification",
+   "note": "Resolved under D-022: the notified value is applied; the owner row is kept for history and no longer used.",
+   "status": "resolved",
+   "resolution": "D-022 (owner ruling, 20 Oct 2026): the officially notified value in force wins; owner rows kept for history only"
   },
   {
    "id": "VC-006",
@@ -5965,8 +6007,10 @@
    "research_value": 23376.43,
    "research_ref": "RMW-0102",
    "research_source": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-karnataka-may-2026/",
-   "decision": "owner",
-   "note": "Both kept. The owner row is applied; the owner decides which value is right."
+   "decision": "notification",
+   "note": "Resolved under D-022: the notified value is applied; the owner row is kept for history and no longer used.",
+   "status": "resolved",
+   "resolution": "D-022 (owner ruling, 20 Oct 2026): the officially notified value in force wins; owner rows kept for history only"
   },
   {
    "id": "VC-007",
@@ -5984,8 +6028,10 @@
    "research_value": 25714.07,
    "research_ref": "RMW-0103",
    "research_source": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-karnataka-may-2026/",
-   "decision": "owner",
-   "note": "Both kept. The owner row is applied; the owner decides which value is right."
+   "decision": "notification",
+   "note": "Resolved under D-022: the notified value is applied; the owner row is kept for history and no longer used.",
+   "status": "resolved",
+   "resolution": "D-022 (owner ruling, 20 Oct 2026): the officially notified value in force wins; owner rows kept for history only"
   },
   {
    "id": "VC-008",
@@ -6003,8 +6049,10 @@
    "research_value": 28285.47,
    "research_ref": "RMW-0104",
    "research_source": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-karnataka-may-2026/",
-   "decision": "owner",
-   "note": "Both kept. The owner row is applied; the owner decides which value is right."
+   "decision": "notification",
+   "note": "Resolved under D-022: the notified value is applied; the owner row is kept for history and no longer used.",
+   "status": "resolved",
+   "resolution": "D-022 (owner ruling, 20 Oct 2026): the officially notified value in force wins; owner rows kept for history only"
   },
   {
    "id": "VC-009",
@@ -6022,8 +6070,10 @@
    "research_value": 19319.36,
    "research_ref": "RMW-0105",
    "research_source": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-karnataka-may-2026/",
-   "decision": "owner",
-   "note": "Both kept. The owner row is applied; the owner decides which value is right."
+   "decision": "notification",
+   "note": "Resolved under D-022: the notified value is applied; the owner row is kept for history and no longer used.",
+   "status": "resolved",
+   "resolution": "D-022 (owner ruling, 20 Oct 2026): the officially notified value in force wins; owner rows kept for history only"
   },
   {
    "id": "VC-010",
@@ -6041,8 +6091,10 @@
    "research_value": 21251.3,
    "research_ref": "RMW-0106",
    "research_source": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-karnataka-may-2026/",
-   "decision": "owner",
-   "note": "Both kept. The owner row is applied; the owner decides which value is right."
+   "decision": "notification",
+   "note": "Resolved under D-022: the notified value is applied; the owner row is kept for history and no longer used.",
+   "status": "resolved",
+   "resolution": "D-022 (owner ruling, 20 Oct 2026): the officially notified value in force wins; owner rows kept for history only"
   },
   {
    "id": "VC-011",
@@ -6060,8 +6112,10 @@
    "research_value": 23376.43,
    "research_ref": "RMW-0107",
    "research_source": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-karnataka-may-2026/",
-   "decision": "owner",
-   "note": "Both kept. The owner row is applied; the owner decides which value is right."
+   "decision": "notification",
+   "note": "Resolved under D-022: the notified value is applied; the owner row is kept for history and no longer used.",
+   "status": "resolved",
+   "resolution": "D-022 (owner ruling, 20 Oct 2026): the officially notified value in force wins; owner rows kept for history only"
   },
   {
    "id": "VC-012",
@@ -6079,8 +6133,10 @@
    "research_value": 25714.07,
    "research_ref": "RMW-0108",
    "research_source": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-karnataka-may-2026/",
-   "decision": "owner",
-   "note": "Both kept. The owner row is applied; the owner decides which value is right."
+   "decision": "notification",
+   "note": "Resolved under D-022: the notified value is applied; the owner row is kept for history and no longer used.",
+   "status": "resolved",
+   "resolution": "D-022 (owner ruling, 20 Oct 2026): the officially notified value in force wins; owner rows kept for history only"
   },
   {
    "id": "VC-013",
@@ -6098,8 +6154,10 @@
    "research_value": 19425.85,
    "research_ref": "RMW-0143",
    "research_source": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-haryana-april-2026/",
-   "decision": "owner",
-   "note": "Both kept. The owner row is applied; the owner decides which value is right."
+   "decision": "notification",
+   "note": "Resolved under D-022: the notified value is applied; the owner row is kept for history and no longer used.",
+   "status": "resolved",
+   "resolution": "D-022 (owner ruling, 20 Oct 2026): the officially notified value in force wins; owner rows kept for history only"
   },
   {
    "id": "VC-014",
@@ -6117,8 +6175,10 @@
    "research_value": "2026-10-31",
    "research_ref": "RPAR-004",
    "research_source": "https://www.sgcms.com/regulatory-updates/epfo-extends-ecr-due-date-for-september-2026-to-31-october-2026/",
-   "decision": "owner",
-   "note": "EPFO extension for September 2026 only (as reported). For workstreams N and R: calendar not changed."
+   "decision": "notification",
+   "note": "Resolved under D-022: 31 Oct 2026 is applied as the effective due date (returns calendar); the owner row is kept.",
+   "status": "resolved",
+   "resolution": "D-022 (owner ruling, 20 Oct 2026): the officially notified value in force wins; owner rows kept for history only"
   }
  ],
  "owner_reference_access": "The owner reference folders in the transfer (minimum wages second half 2026, 2026 gazettes, compliance calendars, holiday notifications) could not be listed from this session: the session permission check refused access. They remain to be compared with params.minwage.v2.json."
