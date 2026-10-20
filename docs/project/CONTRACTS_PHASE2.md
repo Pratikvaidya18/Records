@@ -521,3 +521,5 @@ case in `alertsReminderKindOf`). Items are addressed to the contractor's team, t
 principal employer; N's run delivers in-app live and email/WhatsApp into the outbox.
 **Not built.** Bulk import kind in U's framework; a principal-employer tenant that holds contractors from several contractor tenants
 (today one principal-employer login per contractor tenant); ECR file parsing (amounts are stated by the uploader).
+
+**F — grouped findings (PG-L08). To B (upload path):** set `Dataset.MappedFields` to the canonical fields the column mapping bound (`emp.<field>`, `month.<field>`, `earn.<key>`, `deduct.<key>`, `attendance`, `earnings`). With it, a repeated finding on an unbound field says "Column not mapped: …"; without it, the engine infers it only when no record of the upload has the field ("Column not mapped or empty: …"). `POST /validations` groups by default (`count`, `employees`, `members`, `cause` on the finding; `findings_before_grouping` on the report); send `"group": false` for individual findings. Advisory, insights and scores still receive individual findings.
