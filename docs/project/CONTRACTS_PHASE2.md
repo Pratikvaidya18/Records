@@ -250,6 +250,23 @@ requests and H's tasks. Task due-soon and in-app chasers stay with H; N adds onl
 **Outbox mode.** `Notifier` adapters (SMTP, WhatsApp Cloud API) are configured only with every `RECORDS_SMTP_*` / `RECORDS_WHATSAPP_*` key
 and `RECORDS_NOTIFY_LIVE=1`; until then messages stay "not sent — channel not configured" (GAPS PG-25). Storage: `DATA_DIR/alerts.json`
 behind `alertsRepo`. Scheduler: `RECORDS_REMINDER_INTERVAL` (off when unset); idempotent per item, recipient, stage, channel and day.
+**Return priority (shared with C's returns queue).** `ReturnPriorityScore(PriorityInput{DaysUntil, PenaltyFamily, Readiness,
+Online}, PriorityWeights)` in `alerts_priority.go`: score = 100 × Σ weight × component / Σ weight over urgency (1 overdue, else
+1 − days/horizon), exposure (1 sourced PF/ESI interest or damages, 0.7 other sourced, 0.4 unsourced), readiness (1 data pending,
+0.2 ready) and mode (1 offline, 0.5 online); bands high ≥ 70, medium ≥ 40. Weights and horizon are org settings
+(`ReminderSettings.priority`); `GET /alerts/priority/returns` lists open returns ranked. Return items in the calendar carry `priority`.
+**Data-gap chasers.** T's readiness ledger (`readinessCalendar`, bridged in `alerts_bridges.go`) becomes `data_gap` items and the
+`data_gap` reminder type; a gap that names the return it blocks marks that return `data_pending`. Links go to the MySpace card.
+**Settings registry (K).** `GET /alerts/settings/schema` and `GET /alerts/internal/settings/schema` describe every key, default and
+range (`AlertsSettingsSchema()`); `PUT /alerts/settings` and `PUT /alerts/internal/settings` store them versioned.
+**Internal alerts (platform and Karma).** On V's parameter review (V owns cycles, quarterly items and close-outs; bridged in
+`alerts_bridges.go`): lead-time, due-day, daily overdue and escalation alerts for each open minimum-wage cycle and each quarter's
+checklist, to `compliance_author`, `karma_manager`, `karma_operator`, `platform_admin` (settings: recipients, lead days, escalation
+days and roles, per-state rate owner, quarterly close days N). The first alert opens an H task for the owner (rates and release
+links); later alerts go into its history; V's close-out closes it. A published cycle notifies each tenant org with a location in the
+state ("Revised minimum wages for <state> effective <date>; re-validate <period>"), listed at `GET /alerts/mw-notices` with
+`POST /alerts/mw-notices/{id}/revalidate` (validation.run). `s.AlertsMWPublished(key, state, effective, period)` may be called by any
+publishing path. Screen CL-CAL-05 Internal alerts; capabilities `alerts.internal`, `alerts.internal.configure` (platform admin).
 **To R.** Set `ownerPenaltyMatrixLoader` (alerts_penalties.go) to return the G_PENALTY_MATRIX rows; the penalty screen then shows them
 beside the public-source entries as owner_supplied_unverified.
 
