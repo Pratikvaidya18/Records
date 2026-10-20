@@ -134,6 +134,7 @@ func (e *Engine) ReturnsCalendar(locs []workforce.Location, from, to, today stri
 		}
 	}
 	addPack(locs, periods, from, to, today, &items, &unsupported, ruleOf)
+	addUniverse(locs, periods, today, &items, &unsupported)
 	sort.SliceStable(items, func(i, j int) bool {
 		if items[i].DueDate != items[j].DueDate {
 			return items[i].DueDate < items[j].DueDate

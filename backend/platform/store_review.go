@@ -203,6 +203,40 @@ type Synonym struct {
 	Sharing     string     `json:"sharing"` // private | submitted_for_review
 	SubmittedAt *time.Time `json:"submitted_at,omitempty"`
 	SubmittedBy string     `json:"submitted_by,omitempty"`
+	// Learning (mapping_learning.go): origin is "" (added by hand) |
+	// learned | promoted | promotion_rejected (the last two live in the
+	// platform org). EntityID scopes a consultant's synonym to one client.
+	Origin          string          `json:"origin,omitempty"`
+	EntityID        string          `json:"entity_id,omitempty"`
+	Ignore          bool            `json:"ignore,omitempty"` // learned: leave this column unused
+	Status          string          `json:"status,omitempty"` // "" | ambiguous (conflicting choices)
+	Candidates      []string        `json:"candidates,omitempty"`
+	Confirmations   int             `json:"confirmations,omitempty"`
+	Confidence      float64         `json:"confidence,omitempty"`
+	Provenance      string          `json:"provenance,omitempty"`
+	LastConfirmedBy string          `json:"last_confirmed_by,omitempty"`
+	LastConfirmedAt *time.Time      `json:"last_confirmed_at,omitempty"`
+	History         []SynonymChoice `json:"history,omitempty"`
+}
+
+// SynonymChoice is one recorded decision for a synonym's label.
+type SynonymChoice struct {
+	Target  string    `json:"target"` // "" with Ignore
+	Ignore  bool      `json:"ignore,omitempty"`
+	By      string    `json:"by"`
+	At      time.Time `json:"at"`
+	Session string    `json:"session,omitempty"`
+	Via     string    `json:"via"` // convert | edit
+}
+
+// synonymKey is the uniqueness key of a synonym: one per label and scope
+// in a tenant; promotion decisions are kept per label and field.
+func synonymKey(s Synonym) string {
+	k := s.OrgID + "\x00" + s.EntityID + "\x00" + s.Label
+	if s.Origin == "promoted" || s.Origin == "promotion_rejected" {
+		k += "\x00" + s.Origin + "\x00" + s.Target
+	}
+	return k
 }
 
 // MappingSession is an uploaded client file staged for mapping. It holds
@@ -276,6 +310,7 @@ type reviewRepository interface {
 	DeleteMappingTemplate(orgID, id string) error
 	PutSynonym(s Synonym) error
 	ListSynonyms(orgID string) ([]Synonym, error)
+	ListAllSynonyms() ([]Synonym, error)
 	DeleteSynonym(orgID, id string) error
 	PutMappingSession(m MappingSession) error
 	MappingSession(orgID, id string) (MappingSession, error)
@@ -544,7 +579,7 @@ func (f *FileStore) PutSynonym(s Synonym) error {
 			return nil, ErrNotFound
 		}
 		for _, x := range mm {
-			if x.OrgID == s.OrgID && x.ID != s.ID && x.Label == s.Label {
+			if x.ID != s.ID && synonymKey(x) == synonymKey(s) {
 				return nil, ErrConflict
 			}
 		}
@@ -555,6 +590,19 @@ func (f *FileStore) PutSynonym(s Synonym) error {
 }
 func (f *FileStore) ListSynonyms(orgID string) ([]Synonym, error) {
 	return rvList(f, mSynonyms, oSynonym, orgID, func(a, b Synonym) bool { return a.Label < b.Label }), nil
+}
+
+// ListAllSynonyms is every tenant's synonyms, for the governed promotion
+// queue only (mapping_learning.go); never shown to a tenant.
+func (f *FileStore) ListAllSynonyms() ([]Synonym, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := make([]Synonym, 0, len(f.st.Review.Synonyms))
+	for _, v := range f.st.Review.Synonyms {
+		out = append(out, v)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
+	return out, nil
 }
 func (f *FileStore) DeleteSynonym(orgID, id string) error {
 	return rvDelete(f, mSynonyms, oSynonym, orgID, id)

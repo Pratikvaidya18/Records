@@ -7,4 +7,5 @@ export const N_PAGES = {
   'CL-CAL-02': [defineAsyncComponent(() => import('./ReminderSettings.vue'))],
   'CL-CAL-03': [defineAsyncComponent(() => import('./Outbox.vue'))],
   'CL-CAL-04': [defineAsyncComponent(() => import('./PenaltyReference.vue'))],
+  'CL-CAL-05': [defineAsyncComponent(() => import('./InternalAlerts.vue'))],
 };

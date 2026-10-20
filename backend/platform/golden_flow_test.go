@@ -13,6 +13,7 @@ package platform
 import (
 	"archive/zip"
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/csv"
 	"encoding/hex"
@@ -35,6 +36,7 @@ import (
 	"interim-registers/library"
 	"interim-registers/notices"
 	"interim-registers/returnsout"
+	"interim-registers/workforce"
 )
 
 const gjPeriod = "2025-10" // a whole wage month before the Labour Codes (CLRA kept per contractor)
@@ -141,11 +143,34 @@ func gjCSV(rows []gjRow, revised bool) []byte {
 
 func gjMoney(v int) string { return strconv.Itoa(v) + ".00" }
 
+// gjRenderer records like fakeRenderer and, like the real renderer, reports
+// a bank IFSC column it could not fill as a missing value per employee, so a
+// missing-information request can be raised for it.
+type gjRenderer struct{ fakeRenderer }
+
+func (f *gjRenderer) Render(ctx context.Context, r workforce.RenderRequest) (*workforce.RenderResult, error) {
+	res, err := f.fakeRenderer.Render(ctx, r)
+	if err != nil {
+		return res, err
+	}
+	for _, c := range r.Entry.Columns {
+		if c.Binding != "emp.bank_ifsc" {
+			continue
+		}
+		for _, e := range r.Employees {
+			if e.BankIFSC == "" {
+				res.Missing = append(res.Missing, workforce.MissingFact{FormatID: r.Entry.ID, Column: c.Label, Binding: c.Binding, Employee: e.Code, Reason: "value_not_supplied"})
+			}
+		}
+	}
+	return res, nil
+}
+
 // gj is the journey's state and its small assertion helpers.
 type gj struct {
 	t     *testing.T
 	e     *testEnv
-	rend  *fakeRenderer
+	rend  *gjRenderer
 	admin *client
 }
 
@@ -197,7 +222,7 @@ func gjEnv(t *testing.T) *gj {
 		t.Fatal(err)
 	}
 	clock := &testClock{t: time.Date(2026, 10, 20, 9, 0, 0, 0, time.UTC)}
-	rend := &fakeRenderer{}
+	rend := &gjRenderer{}
 	srv, err := NewServer(Config{DataDir: t.TempDir(), Clock: clock.Now, TestModePayments: true}, lib, rend, eng)
 	if err != nil {
 		t.Fatal(err)
@@ -207,7 +232,7 @@ func gjEnv(t *testing.T) *gj {
 	mux.Handle("/api/v2/", srv.Handler())
 	hs := httptest.NewServer(mux)
 	t.Cleanup(func() { hs.Close(); srv.Close() })
-	e := &testEnv{t: t, srv: srv, http: hs, rend: rend, clock: clock}
+	e := &testEnv{t: t, srv: srv, http: hs, rend: &rend.fakeRenderer, clock: clock}
 	if dir := filepath.Join("..", "..", "formats", "notices_karma_v1.0"); dirExists(dir) {
 		p, err := notices.LoadPack(dir)
 		if err != nil {
@@ -547,6 +572,9 @@ func TestGoldenFlow(t *testing.T) {
 		perCon := map[string]int{}
 		for _, it := range items {
 			x := obj(it)
+			if str(x["status"]) != "done" {
+				t.Logf("not rendered: %s %s %s: %v", x["location_name"], x["contractor"], x["format_id"], x["error"])
+			}
 			if str(x["status"]) != "done" && !strings.Contains(str(x["error"]), "blocked") {
 				t.Errorf("item %v %s: %s %v", x["n"], x["format_id"], x["status"], x["error"])
 			}
@@ -581,6 +609,7 @@ func TestGoldenFlow(t *testing.T) {
 			t.Fatal("nothing rendered")
 		}
 		pure := map[string]int{}
+		pureF := map[string]int{}
 		for _, rq := range reqs {
 			// a contractor's register carries that contractor in its header
 			// (the location's contractor line) and lists only its workers
@@ -607,8 +636,16 @@ func TestGoldenFlow(t *testing.T) {
 					only = false
 				}
 			}
+			if con != "" && !only {
+				var who []string
+				for _, e := range rq.Employees {
+					who = append(who, e.Code+"/"+e.Contractor)
+				}
+				t.Logf("contractor %s register %s printed %v", con, rq.Entry.ID, who)
+			}
 			if only {
 				pure[con]++
+				pureF[con+"|"+rq.Entry.ID]++
 				want = map[string]bool{}
 				for _, r := range rows {
 					if r.Location == rq.Location.Name && r.Contractor == con {
@@ -640,9 +677,10 @@ func TestGoldenFlow(t *testing.T) {
 				t.Errorf("%s %s totals gross %d net %d, want %d %d", rq.Location.Name, rq.Entry.ID, gross, net, wantGross, wantNet)
 			}
 		}
-		for c, n := range perCon {
-			if pure[c] < n {
-				t.Errorf("contractor %s: %d registers in the bundle, %d rendered with only its workers", c, n, pure[c])
+		for _, it := range items {
+			x := obj(it)
+			if c := str(x["contractor"]); c != "" && str(x["status"]) == "done" && pureF[c+"|"+str(x["format_id"])] == 0 {
+				t.Errorf("%s register %s for %s was not rendered with only its workers", x["location_name"], x["format_id"], c)
 			}
 		}
 	})
@@ -754,24 +792,26 @@ func TestGoldenFlow(t *testing.T) {
 	step("GJ-09 advisory report: citations and next steps; penalties alongside", func(t *testing.T) {
 		g.t = t
 		rep := g.ok(g.admin.do("GET", "/advisory?period="+gjPeriod+"&dataset_id="+dsID, nil), 200, "advisory")
-		if str(rep["label"]) != "Advisory, not legal advice" || str(rep["regime"]) != "pre_code" || len(arr(rep["themes"])) == 0 {
+		if str(rep["label"]) != "Advisory, not legal advice" || str(rep["regime"]) != "pre_code" || len(arr(rep["groups"])) == 0 || len(arr(rep["next_steps"])) == 0 {
 			t.Fatalf("advisory: %.400v", rep)
 		}
-		for _, th := range arr(rep["themes"]) {
-			x := obj(th)
-			if str(obj(x["rule"])["source"]) == "" {
-				t.Errorf("theme %s has no citation", x["code"])
-			}
-			if str(x["remedy"]) == "" && str(x["code"]) != "ATT-014" { // ATT-014: PG-26
-				t.Errorf("theme %s has no next step", x["code"])
+		for _, gr := range arr(rep["groups"]) {
+			for _, pa := range arr(obj(gr)["paras"]) {
+				x := obj(pa)
+				if str(obj(obj(x["provision"])["citation"])["legal_ref"]) == "" {
+					t.Errorf("paragraph %s has no citation", x["no"])
+				}
+				if str(x["recommendation"]) == "" {
+					t.Errorf("paragraph %s has no recommendation", x["no"])
+				}
 			}
 		}
 		var ar advisoryReport
 		if err := json.Unmarshal(g.admin.do("GET", "/advisory?period="+gjPeriod+"&dataset_id="+dsID, nil).Body, &ar); err != nil {
 			t.Fatal(err)
 		}
-		doc, pages, err := advisoryHTML(&ar, "Golden Group (synthetic)")
-		if err != nil || pages == 0 || !strings.Contains(string(doc), "Advisory, not legal advice") || !strings.Contains(string(doc), "Suggested remediation") {
+		doc, pages, _, err := advisoryHTML(&ar)
+		if err != nil || pages == 0 || !strings.Contains(string(doc), "Advisory, not legal advice") || !strings.Contains(string(doc), "Recommendation.") {
 			t.Fatalf("advisory HTML: %v pages %d", err, pages)
 		}
 		pen := g.ok(g.admin.do("GET", "/alerts/penalties", nil), 200, "penalties")
@@ -840,7 +880,7 @@ func TestGoldenFlow(t *testing.T) {
 		}
 		ap := g.ok(g.admin.do("POST", "/approvals", map[string]any{"subject_type": "bundle", "subject_id": bundleID, "reviewer_id": revID, "note": "October 2025 registers"}), 201, "approval")
 		vh := str(ap["version_hash"])
-		if r := g.admin.do("POST", "/approvals/"+str(ap["id"])+"/decision", map[string]any{"decision": "approve", "expected_version_hash": vh}); r.Status != 403 {
+		if r := g.admin.do("POST", "/approvals/"+str(ap["id"])+"/decision", map[string]any{"decision": "approve", "note": "self check", "expected_version_hash": vh}); r.Status != 403 {
 			t.Fatalf("maker approved own request: %d %s", r.Status, r.Body)
 		}
 		revClient = g.e.login(revEmail, "golden-pass-2026")
@@ -873,15 +913,20 @@ func TestGoldenFlow(t *testing.T) {
 
 	step("GJ-12 locked as final, binder exported with every register, audit trail intact", func(t *testing.T) {
 		g.t = t
-		if r := revClient.do("POST", "/bundles/"+bundleID+"/lock", map[string]any{"confirm": true, "comment": "x"}); r.Status != 403 {
-			t.Errorf("reviewer locked a pack: %d", r.Status)
+		// a preparer cannot lock; the approver locks the approved version as final
+		prep := g.e.login(prepEmail, "golden-pass-2026")
+		if r := prep.do("POST", "/bundles/"+bundleID+"/lock", map[string]any{"confirm": true, "comment": "x"}); r.Status != 403 {
+			t.Errorf("preparer locked a pack: %d", r.Status)
 		}
-		lk := g.ok(g.admin.do("POST", "/bundles/"+bundleID+"/lock", map[string]any{"confirm": true, "comment": "Final October 2025 registers, approved"}), 201, "lock")
-		if str(lk["zip_sha256"]) != str(bundle["zip_sha256"]) {
+		lk := g.ok(revClient.do("POST", "/bundles/"+bundleID+"/lock", map[string]any{"confirm": true, "comment": "Final October 2025 registers, approved"}), 201, "lock")
+		if str(lk["zip_sha256"]) != str(bundle["zip_sha256"]) || str(lk["locked_name"]) != "Golden reviewer" {
 			t.Errorf("lock %v", lk)
 		}
 		if r := g.admin.do("POST", "/bundles/"+bundleID+"/lock", map[string]any{"confirm": true, "comment": "again"}); r.Status != 409 {
 			t.Errorf("second lock %d", r.Status)
+		}
+		if l := g.ok(g.admin.do("GET", "/bundles/"+bundleID+"/lock", nil), 200, "lock state"); l["intact"] != true {
+			t.Errorf("lock not intact: %v", l)
 		}
 		bz := g.admin.do("GET", "/binder/export.zip?period_from="+gjPeriod+"&period_to="+gjPeriod+"&include=registers,returns,records", nil)
 		if bz.Status != 200 {

@@ -9,9 +9,10 @@ import {can} from '../nav.js';
 import {refreshDatasets, refreshLocations} from '../store.js';
 import {num} from '../constants.js';
 import TemplateBuilder from './TemplateBuilder.vue'; // workstream T: tailored template and upload check
-import UploadReadiness from './UploadReadiness.vue';
+import ReadinessLedger from './ReadinessLedger.vue'; // workstream T: readiness ledger after upload
 
 const emit = defineEmits(['uploaded']);
+const props = defineProps({showLedger: {type: Boolean, default: true}}); // the Data page shows the ledger on the dataset page
 const file = ref(null);
 const fileInput = ref(null);
 const uploading = ref(false);
@@ -74,7 +75,7 @@ async function upload() {
       </section>
     </div>
 
-    <UploadReadiness v-if="readiness" :dataset-id="readiness.id" :periods="readiness.periods || []" />
+    <div v-if="readiness && props.showLedger" class="r-section"><ReadinessLedger refresh :dataset-id="readiness.id" :periods="readiness.periods || []" /></div>
 
     <div class="r-section"><TemplateBuilder /></div>
 
