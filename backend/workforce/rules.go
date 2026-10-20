@@ -81,3 +81,23 @@ type ExceptionBucketSummary struct {
 	Failed   int    `json:"failed"`
 	Findings int    `json:"findings"`
 }
+
+// RestructureComponent is one earning of one employee in the Code on Wages
+// s.2(y) analysis, with the treatment the engine applied to it. It carries
+// the employee code only: the restructuring workbook leaves Records without
+// names, bank, PAN, Aadhaar or UAN.
+type RestructureComponent struct {
+	Employee  string `json:"employee"`
+	Period    string `json:"period"`
+	Key       string `json:"key"`
+	Amount    string `json:"amount"`
+	Treatment string `json:"treatment"` // core | wages | excluded | excluded_outside_proviso | not_wages | outside_month
+	Clause    string `json:"clause,omitempty"`
+	Source    string `json:"source"` // s.2(y) definition | organisation decision | default
+}
+
+// RestructureExporter is implemented by an engine that can list the
+// per-component treatment behind its restructure analysis.
+type RestructureExporter interface {
+	RestructureComponents(ds Dataset, period string) []RestructureComponent
+}
