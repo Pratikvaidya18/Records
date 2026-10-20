@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"time"
 
 	"interim-registers/workforce"
 )
@@ -113,10 +114,33 @@ var (
 	successorOf  = map[string]string{"clra": "code_oshwc", "factories": "code_oshwc", "bocw": "code_oshwc", "ismw": "code_oshwc", "mw": "code_wages", "pow": "code_wages", "er": "code_wages", "bonus": "code_wages", "mb": "code_ss", "esi": "code_ss", "pf": "code_ss", "pg": "code_ss", "ec": "code_ss", "iesoa": "code_ir"}
 	allStateActs = map[string]bool{"bonus": true} // pre-code Central rules applied in every state (pack note: Payment of Bonus Rules 1975)
 	// continuingActs are state Acts the Labour Codes do not repeal, so their
-	// formats stay in use after 21-11-2025 (the owner's Returns pack files them
-	// under "Continuing_Acts").
+	// formats stay in use after the commencement (the owner's Returns pack
+	// files them under "Continuing_Acts"; decision D-017). It is the fallback
+	// only: the governed parameter labour_codes.continuing_act (category = Act
+	// code, value 1 or 0) decides, so the decision changes through a
+	// reviewed rule release, never a code change.
 	continuingActs = map[string]bool{"se": true, "pt": true, "lwf": true}
 )
+
+// continuing reports whether an old-law state Act's formats stay in use in a
+// Labour Code wage period starting on first (decision D-017).
+func (e *Engine) continuing(act, first string) bool {
+	if p, ok := e.reg.Lookup("labour_codes.continuing_act", "Central", act, first); ok {
+		return strings.TrimSpace(p.Value) != "0" && strings.TrimSpace(p.Value) != "0.00"
+	}
+	return continuingActs[act]
+}
+
+// oldLawLastDay is the last day of old-law wage periods: the day before the
+// Labour Codes commencement, as DD-MM-YYYY (20-11-2025 for the 21-11-2025
+// commencement).
+func (e *Engine) oldLawLastDay() string {
+	t, err := time.Parse("2006-01-02", e.commencement)
+	if err != nil {
+		return e.commencement
+	}
+	return t.AddDate(0, 0, -1).Format("02-01-2006")
+}
 
 // FallbackReason is stated on every applicability row that uses a Central
 // Labour Code format for a state (decision D-015).
@@ -276,8 +300,8 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 				// Which Labour Code basis governs this entry, if any.
 				var note string
 				use := regimeMatches(f.Regime, regime)
-				if !use && f.Regime == RegimePreCode && regime == RegimeLabourCode && continuingActs[f.ActCode] {
-					use, note = true, "Continuing state Act: not repealed by the Labour Codes, format stays in use after 20-11-2025"
+				if !use && f.Regime == RegimePreCode && regime == RegimeLabourCode && e.continuing(f.ActCode, first) {
+					use, note = true, "Continuing state Act: not repealed by the Labour Codes, format stays in use after "+e.oldLawLastDay()
 					if strings.Contains(formatText(f), "in lieu of") {
 						note += " (combined register that also stood in for repealed central forms: confirm with your compliance reviewer)"
 					}
@@ -303,7 +327,7 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 						continue
 					}
 				} else if !use && explicit {
-					reason := "Old-law format: wage period " + per + " is after 20-11-2025; owner guide keeps old-law registers for historical periods"
+					reason := "Old-law format: wage period " + per + " is after " + e.oldLawLastDay() + "; owner guide keeps old-law registers for historical periods"
 					if f.Regime == RegimeLabourCode {
 						reason = "Labour Code format: wage period " + per + " ends before the Labour Codes commencement (" + e.commencement + ")"
 					}
@@ -362,7 +386,7 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 				if note != "" {
 					a.Reason = note + "; " + a.Reason
 				} else if f.Regime == RegimePreCode && regime != RegimeTransition {
-					a.Reason += "; old law: wage period ends on/before 20-11-2025"
+					a.Reason += "; old law: wage period ends on/before " + e.oldLawLastDay()
 				}
 				if regime == RegimeTransition {
 					a.Reason += fmt.Sprintf(" — transition month: wage period contains %s; split the period (format regime %s)", e.commencement, f.Regime)

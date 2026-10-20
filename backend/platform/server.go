@@ -186,6 +186,7 @@ func (s *Server) routes() {
 	s.registerAlertRoutes()        // phase 2 N: compliance calendar, reminders, outbox, penalty reference (alerts.go)
 	s.registerQuickRoutes(rt)      // phase 2 Q: quick bundles, saved presets, bundle output (bundle_quick.go)
 	s.registerTemplateRoutes()     // workstream T: tailored input template (template_tailored.go)
+	s.registerSettingsRoutes(rt)   // workstream K: settings and decisions registry (settings.go)
 }
 
 // repoErr maps repository errors to API errors (ErrNotFound → 404).
