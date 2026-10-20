@@ -517,3 +517,44 @@ func TestSettingsCapabilityAndTenantIsolation(t *testing.T) {
 		t.Fatalf("tenant sees platform keys")
 	}
 }
+
+// Settings other workstreams handed over (Q pack thresholds, S learning
+// thresholds, F wages address): a stored value replaces the deployment
+// variable; until then the variable or the built-in default applies.
+func TestSettingsHandedOverKeys(t *testing.T) {
+	t.Setenv("RECORDS_PACK_SYNC_MAX_ITEMS", "90")
+	e := newGovEnv(t)
+	adm := e.persona(adminEmail("platform_admin"))
+	checker := e.persona("checker.demo@records.example")
+	if got := e.srv.packSettings(); got.SyncMaxItems != 90 || got.SyncMaxMonths != 3 {
+		t.Fatalf("fallback: %+v", got)
+	}
+	if r := settingsPut(adm, "packs.sync_max_items", map[string]any{"scope": "platform", "value": 200, "reason": "larger quick packs"}); r.Status != 200 {
+		t.Fatalf("packs: %d %s", r.Status, r.Body)
+	}
+	if got := e.srv.packSettings(); got.SyncMaxItems != 200 || !strings.Contains(got.Source, "settings registry") {
+		t.Fatalf("registry value not used: %+v", got)
+	}
+	r := settingsPut(adm, "mapping.promotion_min_orgs", map[string]any{"scope": "platform", "value": 5, "reason": "stricter promotion"})
+	if r.Status != 202 {
+		t.Fatalf("promotion threshold is sensitive: %d %s", r.Status, r.Body)
+	}
+	if e.srv.learningSettings().PromotionMinOrgs != learnDefaultMinOrgs {
+		t.Fatalf("pending threshold applied")
+	}
+	checker.do("POST", "/settings/changes/"+r.json(t)["id"].(string)+"/decision", map[string]any{"decision": "approve"})
+	if e.srv.learningSettings().PromotionMinOrgs != 5 {
+		t.Fatalf("approved threshold not applied")
+	}
+	if e.srv.wagesSiteURL() != "https://wages.complymgmt.ai" {
+		t.Fatalf("wages default: %s", e.srv.wagesSiteURL())
+	}
+	settingsPut(adm, "integrations.wages_url", map[string]any{"scope": "platform", "value": "https://wages-uat.complymgmt.ai/", "reason": "test site"})
+	if e.srv.wagesSiteURL() != "https://wages-uat.complymgmt.ai" {
+		t.Fatalf("wages url: %s", e.srv.wagesSiteURL())
+	}
+	// externally versioned settings point at their schema
+	if it := settingsItem(t, adm, "reminders.org_settings", ""); it["schema_endpoint"] != "/alerts/settings/schema" {
+		t.Fatalf("schema link: %v", it)
+	}
+}
