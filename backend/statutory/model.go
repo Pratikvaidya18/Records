@@ -58,6 +58,7 @@ type docModel struct {
 	Cards     [][]headerVal // form mode: resolved fields per card
 	CardRef   []string      // form mode: employee code per card
 	Setup     PageSetup     // builder page setup (pagesetup.go); zero = defaults
+	Profile   PrintProfile  // print profile (printprofile.go); zero = standard
 }
 
 var (

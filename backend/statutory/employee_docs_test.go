@@ -6,13 +6,23 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/x509"
+	"crypto/x509/pkix"
+	"fmt"
+	"math/big"
 	"os"
 	"os/exec"
 	"strings"
 	"testing"
+	"time"
 
 	"interim-registers/library"
+	"interim-registers/pdfdoc"
 	"interim-registers/render"
+	"interim-registers/signing"
 	"interim-registers/workforce"
 )
 
@@ -31,11 +41,16 @@ func empDocCatalogueEntry(t *testing.T, id string) workforce.FormatEntry {
 
 func TestEmployeeDocKindFromCatalogue(t *testing.T) {
 	cases := map[string]string{
-		"otpl-goa-clra-form-xix-wage-slip":          DocWageSlip,
-		"otpl-goa-mw-form-xi-wage-slips":            DocWageSlip,
-		"karma-lc-central-code-wages-v-wage-slip":   DocWageSlip,
-		"otpl-goa-clra-form-xiv-employment-card":    DocEmploymentCard,
-		"otpl-goa-clra-form-xv-service-certificate": "",
+		"otpl-goa-clra-form-xix-wage-slip":                                   DocWageSlip,
+		"otpl-goa-mw-form-xi-wage-slips":                                     DocWageSlip,
+		"karma-lc-central-code-wages-v-wage-slip":                            DocWageSlip,
+		"otpl-goa-clra-form-xiv-employment-card":                             DocEmploymentCard,
+		"otpl-goa-clra-form-xv-service-certificate":                          DocServiceCertificate,
+		"otpl-goa-clra-form-o-leave-book":                                    DocLeaveCard,
+		"otpl-gujarat-se-form-n-leave-book-word-pdf":                         DocLeaveCard,
+		"otpl-andhra-pradesh-factories-form-15-register-of-leave-with-wages": DocLeaveCard,
+		"karma-lc-central-code-oshwc-xx-register-for-leave-with-wages":       "",
+		"otpl-goa-clra-form-xii-register-of-contractors":                     "",
 	}
 	for id, want := range cases {
 		if got := EmployeeDocKind(empDocCatalogueEntry(t, id)); got != want {
@@ -57,11 +72,16 @@ func (f *empDocFakePrinter) print(_ context.Context, html []byte, p render.Print
 	f.calls++
 	f.htmls = append(f.htmls, html)
 	f.pages = append(f.pages, len(p.Pages))
-	return []byte("%PDF-1.7 fake " + render.Hash(html)), render.PrintInfo{Engine: "fake", Planned: len(p.Pages)}, nil
+	pages := make([][]string, len(p.Pages))
+	for i := range pages {
+		pages[i] = []string{fmt.Sprintf("fake page %d of %s", i+1, render.Hash(html)[:12])}
+	}
+	return pdfdoc.SimplePDF(pages), render.PrintInfo{Engine: "fake", Planned: len(p.Pages)}, nil
 }
 
 func TestEmployeeDocsBulkWageSlipsAndCards(t *testing.T) {
-	for _, id := range []string{"otpl-goa-clra-form-xix-wage-slip", "otpl-goa-mw-form-xi-wage-slips", "karma-lc-central-code-wages-v-wage-slip", "otpl-goa-clra-form-xiv-employment-card"} {
+	for _, id := range []string{"otpl-goa-clra-form-xix-wage-slip", "otpl-goa-mw-form-xi-wage-slips", "karma-lc-central-code-wages-v-wage-slip", "otpl-goa-clra-form-xiv-employment-card",
+		"otpl-goa-clra-form-xv-service-certificate", "otpl-goa-clra-form-o-leave-book", "otpl-andhra-pradesh-factories-form-15-register-of-leave-with-wages"} {
 		t.Run(id, func(t *testing.T) {
 			req := syntheticRequest(empDocCatalogueEntry(t, id))
 			req.Employees[0].AadhaarMasked = "123412341234"
@@ -71,7 +91,7 @@ func TestEmployeeDocsBulkWageSlipsAndCards(t *testing.T) {
 				t.Fatal(err)
 			}
 			n := len(req.Employees)
-			if len(res.Docs) != n || fp.calls != n+1 || fp.pages[n] != n || fp.pages[0] != 1 {
+			if len(res.Docs) != n || fp.calls != 1 || fp.pages[0] != n {
 				t.Fatalf("docs %d, print calls %d, pages %v", len(res.Docs), fp.calls, fp.pages)
 			}
 			zr, err := zip.NewReader(bytes.NewReader(res.ZIP), int64(len(res.ZIP)))
@@ -88,6 +108,11 @@ func TestEmployeeDocsBulkWageSlipsAndCards(t *testing.T) {
 				t.Errorf("zip: %d employee PDFs, %d entries", pdfs, len(zr.File))
 			}
 			d0 := res.Docs[0]
+			if one, err := pdfdoc.Parse(d0.PDF); err != nil {
+				t.Fatalf("per-employee PDF: %v", err)
+			} else if refs, _ := one.PageRefs(); len(refs) != 1 || !bytes.Contains(d0.PDF, []byte("fake page 1 of")) || !bytes.Contains(res.Docs[2].PDF, []byte("fake page 3 of")) {
+				t.Error("per-employee PDF is not that employee's page")
+			}
 			if len(d0.VerificationHash) != 64 || !bytes.Contains(fp.htmls[0], []byte(d0.VerificationHash)) || !bytes.Contains(fp.htmls[0], []byte("Employee code "+d0.EmployeeCode)) || !bytes.Contains(fp.htmls[0], []byte("September 2026")) {
 				t.Error("page does not carry employee code, period and verification hash")
 			}
@@ -132,8 +157,8 @@ func TestEmployeeDocsWageSlipValuesAndRules(t *testing.T) {
 	if err != nil || len(cards) != len(creq.Employees) {
 		t.Fatalf("cards %d err %v", len(cards), err)
 	}
-	if _, _, err := PlanEmployeeDocs(syntheticRequest(empDocCatalogueEntry(t, "otpl-goa-clra-form-xv-service-certificate"))); err == nil {
-		t.Error("service certificate accepted by the slip/card generator")
+	if _, _, err := PlanEmployeeDocs(syntheticRequest(empDocCatalogueEntry(t, "otpl-goa-clra-form-xii-register-of-contractors"))); err == nil {
+		t.Error("a register accepted by the employee document generator")
 	}
 	if MaskID("123412345678") != "XXXXXXXX5678" || MaskID("12") != "XX" {
 		t.Error("mask")
@@ -167,5 +192,28 @@ func TestEmployeeDocsChromium(t *testing.T) {
 		if !strings.Contains(string(txt), want) {
 			t.Errorf("PDF text lacks %q", want)
 		}
+	}
+	// The extracted Chromium page signs and verifies, also with poppler.
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	tmpl := &x509.Certificate{SerialNumber: big.NewInt(7), Subject: pkix.Name{CommonName: "Test Signatory (SYNTHETIC)"}, NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(time.Hour)}
+	der, _ := x509.CreateCertificate(rand.Reader, tmpl, tmpl, key.Public(), key)
+	cert, _ := x509.ParseCertificate(der)
+	signed, _, err := signing.SignPDF(context.Background(), res.Docs[3].PDF, &signing.LocalSigner{Key: key, Cert: cert, Provider: "pem"}, signing.Appearance{Name: "Asha Rao", Designation: "HR Manager"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep := signing.VerifyPDF(signed); !rep.AllValid {
+		t.Fatalf("signed slip does not verify: %+v", rep)
+	}
+	if path, err := exec.LookPath("pdfsig"); err == nil {
+		f := t.TempDir() + "/signed.pdf"
+		_ = os.WriteFile(f, signed, 0o600)
+		out, _ := exec.Command(path, f).CombinedOutput()
+		if !strings.Contains(string(out), "Signature is Valid") {
+			t.Errorf("pdfsig: %s", out)
+		}
+	}
+	if out := os.Getenv("RECORDS_EMPDOC_SIGNED_OUT"); out != "" {
+		_ = os.WriteFile(out, signed, 0o600)
 	}
 }

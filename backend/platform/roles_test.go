@@ -72,6 +72,7 @@ func TestEveryRouteDeclaresCapability(t *testing.T) {
 		// tailored-template POSTs and the quick-bundle previews carry a scope
 		// body and store nothing.
 		preview := path == "/quick-bundles/preview" || path == "/bundle-presets/{id}/preview"
+		preview = preview || path == "/signing/verify" // workstream O1: checks an uploaded PDF, stores nothing
 		if isMutating(rt.method) && read[rt.cap] && path != "/applicability" && !strings.HasPrefix(path, "/myspace/") && !strings.HasPrefix(path, "/templates/") && !preview {
 			t.Errorf("%s %s mutates but needs only read capability %q", rt.method, path, rt.cap)
 		}

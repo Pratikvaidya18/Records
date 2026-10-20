@@ -3,12 +3,15 @@
 package statutory
 
 // Employee documents: the per-employee forms the law requires the employer to
-// issue (wage slips such as MW Form XI / CLRA Form XIX / Code on Wages Form V,
-// and the CLRA Form XIV employment card). The catalogue entry supplies the
+// issue or keep per worker (wage slips such as MW Form XI / CLRA Form XIX /
+// Code on Wages Form V, the CLRA Form XIV employment card, the CLRA Form XV
+// service certificate, and leave cards / leave books such as CLRA Form O and
+// the S&E and Factories leave books). The catalogue entry supplies the
 // format (title lines, field labels and bindings); values come from the same
 // resolver the registers use, so a slip never disagrees with the wage register.
 // Each employee gets one A4 page; the bulk output is one PDF per employee in a
-// ZIP plus one combined PDF.
+// ZIP plus one combined PDF. The combined PDF is printed once and each
+// employee's page is extracted from it (pdfdoc), so a run costs one print.
 
 import (
 	"archive/zip"
@@ -23,6 +26,7 @@ import (
 	"strings"
 	"time"
 
+	"interim-registers/pdfdoc"
 	"interim-registers/render"
 	"interim-registers/workforce"
 )
@@ -32,13 +36,24 @@ const EmployeeDocVersion = "employee-docs-1.0"
 
 // Employee document kinds.
 const (
-	DocWageSlip       = "wage_slip"
-	DocEmploymentCard = "employment_card"
+	DocWageSlip           = "wage_slip"
+	DocEmploymentCard     = "employment_card"
+	DocServiceCertificate = "service_certificate"
+	DocLeaveCard          = "leave_card"
 )
 
+// EmployeeDocKinds lists the kinds in display order with their names.
+var EmployeeDocKinds = []struct{ ID, Label string }{
+	{DocWageSlip, "Wage slips"}, {DocEmploymentCard, "Employment cards"},
+	{DocServiceCertificate, "Service certificates"}, {DocLeaveCard, "Leave cards and leave books"},
+}
+
 var (
-	empDocSlipRe = regexp.MustCompile(`(?i)\bwage[\s-]*slips?\b|\bpay[\s-]*slips?\b`)
-	empDocCardRe = regexp.MustCompile(`(?i)\bemployment[\s-]*cards?\b`)
+	empDocSlipRe  = regexp.MustCompile(`(?i)\bwage[\s-]*slips?\b|\bpay[\s-]*slips?\b`)
+	empDocCardRe  = regexp.MustCompile(`(?i)\bemployment[\s-]*cards?\b`)
+	empDocSvcRe   = regexp.MustCompile(`(?i)\bservice[\s-]*certificates?\b`)
+	empDocLeaveRe = regexp.MustCompile(`(?i)\bleave[\s-]*(?:cards?|books?)\b`)
+	empDocLWWRe   = regexp.MustCompile(`(?i)\bleave\s+with\s+wages\b`)
 	// Identifiers that are masked to their last four characters (PII minimisation,
 	// ENGINEERING_STANDARDS §3 Data).
 	empDocMaskRe = regexp.MustCompile(`(?i)aadhaar|aadhar|bank_account|bank\.account|account_no|\bpan\b|\.pan$`)
@@ -54,6 +69,15 @@ func EmployeeDocKind(e workforce.FormatEntry) string {
 		return DocWageSlip
 	case empDocCardRe.MatchString(text):
 		return DocEmploymentCard
+	case empDocSvcRe.MatchString(text):
+		return DocServiceCertificate
+	case empDocLeaveRe.MatchString(text):
+		return DocLeaveCard
+	case e.ActCode == "factories" && empDocLWWRe.MatchString(text):
+		// The Factories Rules' register of leave with wages (Form 15 in the
+		// model rules) is kept with a separate page for each worker, which is
+		// the worker's leave card.
+		return DocLeaveCard
 	}
 	return ""
 }
@@ -114,7 +138,7 @@ func PlanEmployeeDocs(req workforce.RenderRequest) ([]EmployeeDoc, []workforce.M
 func planEmployeePages(req workforce.RenderRequest) ([]empDocPage, []workforce.MissingFact, error) {
 	kind := EmployeeDocKind(req.Entry)
 	if kind == "" {
-		return nil, nil, blocked("NOT_AN_EMPLOYEE_DOCUMENT", req.Entry.ID, "This format is not a wage slip or employment card.")
+		return nil, nil, blocked("NOT_AN_EMPLOYEE_DOCUMENT", req.Entry.ID, "This format is not a wage slip, employment card, service certificate or leave card.")
 	}
 	if !periodRe.MatchString(req.Period) {
 		return nil, nil, blocked("INVALID_PERIOD", "period", "Period must be YYYY-MM.")
@@ -135,8 +159,8 @@ func planEmployeePages(req workforce.RenderRequest) ([]empDocPage, []workforce.M
 			continue
 		}
 		mr, ok := months[emp.Code]
-		// A wage slip is issued for a wage period actually paid; an employment
-		// card is issued to every workman on the roll.
+		// A wage slip is issued for a wage period actually paid; cards,
+		// service certificates and leave cards cover every worker on the roll.
 		if kind == DocWageSlip && !ok {
 			continue
 		}
@@ -253,26 +277,22 @@ func (r *Renderer) RenderEmployeeDocs(ctx context.Context, req workforce.RenderR
 	if res.Missing == nil {
 		res.Missing = []workforce.MissingFact{}
 	}
-	var infos []render.PrintInfo
-	for i := range pages {
-		html, plan, err := empDocHTML(metrics, req, periodTxt, pages[i:i+1])
-		if err != nil {
-			return nil, err
-		}
-		pdf, info, err := print(ctx, html, plan)
-		if err != nil {
-			return nil, err
-		}
-		pages[i].doc.PDF, pages[i].doc.PDFSHA256 = pdf, sha(pdf)
-		infos = append(infos, info)
-		res.Docs = append(res.Docs, pages[i].doc)
-	}
 	html, plan, err := empDocHTML(metrics, req, periodTxt, pages)
 	if err != nil {
 		return nil, err
 	}
-	if res.Combined, _, err = print(ctx, html, plan); err != nil {
+	combined, info, err := print(ctx, html, plan)
+	if err != nil {
 		return nil, err
+	}
+	res.Combined = combined
+	for i := range pages {
+		one, err := pdfdoc.ExtractPages(combined, []int{i})
+		if err != nil {
+			return nil, fmt.Errorf("employee document %s: %w", pages[i].doc.EmployeeCode, err)
+		}
+		pages[i].doc.PDF, pages[i].doc.PDFSHA256 = one, sha(one)
+		res.Docs = append(res.Docs, pages[i].doc)
 	}
 	res.Manifest = map[string]any{
 		"generator_version": EmployeeDocVersion,
@@ -294,9 +314,7 @@ func (r *Renderer) RenderEmployeeDocs(ctx context.Context, req workforce.RenderR
 		"pii_policy":        "Aadhaar, bank account and PAN are printed as the last four characters only.",
 		"prepared_at":       preparedAt(req).UTC().Format(time.RFC3339),
 	}
-	if len(infos) > 0 {
-		res.Manifest["pdf_engine"] = infos[0]
-	}
+	res.Manifest["pdf_engine"] = info
 	if res.ZIP, err = empDocZIP(res); err != nil {
 		return nil, err
 	}
@@ -438,7 +456,7 @@ table.hd td{border:0;border-bottom:0.5pt solid %s}
 			break
 		}
 	}
-	for pi, p := range pages {
+	for _, p := range pages {
 		fmt.Fprintf(&d, "<div class=\"pg\" data-employee=\"%s\"><div class=\"ct\"><div class=\"rule\"></div>\n", esc(p.doc.EmployeeCode))
 		for i, t := range p.title {
 			cls := "tl"
@@ -460,8 +478,9 @@ table.hd td{border:0;border-bottom:0.5pt solid %s}
 		}
 		d.WriteString("</table>\n")
 		fmt.Fprintf(&d, "<div class=\"sig\"><div>%s</div></div>\n</div>\n", esc(sigLabel))
-		fmt.Fprintf(&d, "<div class=\"pf\">Employee code %s · Period %s · Verification sha256 %s<br>Prepared with Records by Karma · %s · Page %d of %d</div>\n</div>\n",
-			esc(p.doc.EmployeeCode), esc(periodTxt), esc(p.doc.VerificationHash), esc(nonEmpty(req.Status, "not legally certified")), pi+1, len(pages))
+		// No "page n of N": each page is also issued on its own.
+		fmt.Fprintf(&d, "<div class=\"pf\">Employee code %s · Period %s · Verification sha256 %s<br>Prepared with Records by Karma · %s</div>\n</div>\n",
+			esc(p.doc.EmployeeCode), esc(periodTxt), esc(p.doc.VerificationHash), esc(nonEmpty(req.Status, "not legally certified")))
 		plan.Pages = append(plan.Pages, sz)
 	}
 	d.WriteString("</body></html>\n")
