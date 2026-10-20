@@ -34,6 +34,8 @@ var ConsultantDemoPersonas = []DemoPersona{
 var ContractorDemoPersonas = []DemoPersona{
 	{Email: "contractor.demo@records.example", Name: "Charan Contractor (synthetic)", Role: "contractor_admin"},
 	{Email: "contractor.preparer.demo@records.example", Name: "Priti Preparer (synthetic)", Role: "contractor_preparer"},
+	// R04.05: the client's principal employer, scoped to its own site
+	{Email: "pe.demo@records.example", Name: "Prakash Principal Employer (synthetic)", Role: "principal_employer", Location: "Chakan client site"},
 }
 
 // seedOrgDemo seeds both tenants (called from SeedDemo).
@@ -270,6 +272,12 @@ func (s *Server) seedContractorDemo() error {
 			return err
 		}
 		ids[sites[i].Name] = sites[i].ID
+	}
+	if pe, ok := users["principal_employer"]; ok { // R04.05: scope the principal employer to its site
+		pe.LocationIDs = []string{ids["Chakan client site"]}
+		if err := s.repo.PutUser(pe); err != nil {
+			return fmt.Errorf("scope principal employer: %w", err)
+		}
 	}
 	ds := orgSeedRemappedDataset(org.ID, contractorDemoOrgName+" — synthetic payroll (demo pattern)",
 		map[string]string{"Pune plant": ids["Chakan client site"], "Chennai contractor site": ids["Guindy client site"]}, now)
