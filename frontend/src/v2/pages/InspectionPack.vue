@@ -1,6 +1,7 @@
 <script setup>
 // REP02 Inspection pack builder: the bundle builder with an inspection preset
 // (labour, PF, ESI, PT, LWF, factory, BOCW) for chosen locations and periods.
+import ModulePrompt from '../components/integrations/ModulePrompt.vue'; // workstream I
 import {onMounted} from 'vue';
 import RLink from '../components/RLink.vue';
 import BundleBuilder from '../components/BundleBuilder.vue';
@@ -22,6 +23,7 @@ onMounted(() => { Promise.allSettled([refreshDatasets(), refreshLocations()]); }
       <RLink :to="P.repository" class="r-btn">Earlier packs in the repository</RLink>
     </div>
     <p class="r-alert r-warn r-small" role="note"><span class="r-alert-icon" aria-hidden="true">!</span><span>Supporting documents beyond registers and display notices (licences, challans), redaction and sharing with an inspector are not available in this build. The pack is the ZIP of generated registers with its README and index; statutory display notices and abstracts are generated separately below.</span></p>
+    <ModulePrompt need="inspection" /><!-- workstream I -->
     <BundleBuilder mode="inspection" />
     <NoticesSection />
   </div>
