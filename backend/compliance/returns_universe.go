@@ -294,15 +294,25 @@ func addUniverse(locs []workforce.Location, periods []string, today string, item
 			}
 		}
 	}
+	// Owner ruling D-022: an authority's extension is applied as the effective
+	// due date; the original date stays in the note. The owner calendar lists
+	// the remittance by due month, so its row is matched on the due date.
 	for _, x := range universe.Extensions {
 		for i := range *items {
 			it := &(*items)[i]
-			if it.ActCode == x.ActCode && it.Period == x.Period && it.DueDate == x.OriginalDue {
-				msg := fmt.Sprintf("%s extended the due date to %s (%s; source: %v)", x.Authority, x.ExtendedDue, x.Basis, x.Source["url"])
-				if it.Conflict == "" {
-					it.Conflict = msg
-				} else if !strings.Contains(it.Conflict, msg) {
-					it.Conflict += " | " + msg
+			calRow := it.Origin == "owner_calendar" && it.PeriodBasis == "due_month" && strings.HasPrefix(strings.ToLower(it.Obligation), strings.ToLower(x.ActCode)+" remittance")
+			if it.ActCode == x.ActCode && it.DueDate == x.OriginalDue && (it.Period == x.Period || calRow) {
+				msg := fmt.Sprintf("%s extended the due date from %s to %s (%s; source: %v); applied under owner ruling D-022", x.Authority, x.OriginalDue, x.ExtendedDue, x.Basis, x.Source["url"])
+				it.DueDate = x.ExtendedDue
+				st := dueStatus(it.DueDate, today)
+				it.ComputedStatus = st
+				if it.Status == "due" || it.Status == "overdue" {
+					it.Status = st
+				}
+				if it.Note == "" {
+					it.Note = msg
+				} else if !strings.Contains(it.Note, msg) {
+					it.Note += " | " + msg
 				}
 			}
 		}
