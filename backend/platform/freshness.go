@@ -136,7 +136,7 @@ func (s *Server) FreshnessReviewItems() []FreshnessReviewItem {
 		}
 		out = append(out, FreshnessReviewItem{ID: "freshness:" + v.ID, Status: v.Status, DueDate: due, Label: v.Label,
 			Title: fmt.Sprintf("Parameter due for review: %s %s (%s)", v.FamilyLabel, v.Jurisdiction, v.Status),
-			Link:  "/records/admin/freshness?id=" + v.ID})
+			Link:  "/records/workspace/admin/freshness?id=" + v.ID})
 	}
 	sort.SliceStable(out, func(i, j int) bool {
 		if out[i].Status != out[j].Status {

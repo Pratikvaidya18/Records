@@ -150,7 +150,7 @@ func (s *Server) FreshnessQuarterlyEnsure() (int, error) {
 	if err == nil && created > 0 {
 		s.notify(PlatformOrgID, "reminder", fmt.Sprintf("Quarterly parameter review opened: %d items (quarter from %s)", created, items[0].Quarter),
 			"PT, LWF, EPF/ESI, bonus, gratuity, NFH and holidays, leave, Labour Code rules, return due dates and penalties: confirm unchanged or update, with a source.",
-			"/records/admin/freshness?tab=reviews")
+			"/records/workspace/admin/freshness?tab=quarterly")
 	}
 	return created, err
 }

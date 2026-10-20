@@ -356,7 +356,8 @@ func init() {
 		if !ok {
 			continue
 		}
-		add := []string{"alerts.internal", "alerts.subscribe"}
+		// task.read/task.write: the revision and review tasks these alerts open (H's tasks)
+		add := []string{"alerts.internal", "alerts.subscribe", "task.read", "task.write"}
 		if id == "platform_admin" {
 			add = append(add, "alerts.internal.configure")
 		}
