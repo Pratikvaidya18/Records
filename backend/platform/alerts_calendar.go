@@ -26,34 +26,38 @@ import (
 
 // CalendarItem is one dated obligation or action.
 type CalendarItem struct {
-	ID            string   `json:"id"`
-	Kind          string   `json:"kind"` // return | register | register_lock | register_annual | notice | licence | payroll_upload | missing_data | task
-	Title         string   `json:"title"`
-	LocationID    string   `json:"location_id,omitempty"`
-	LocationName  string   `json:"location_name,omitempty"`
-	EntityID      string   `json:"entity_id,omitempty"`
-	Period        string   `json:"period,omitempty"`
-	DueDate       string   `json:"due_date"`
-	Status        string   `json:"status"` // upcoming | due_today | overdue | done
-	DaysUntil     int      `json:"days_until"`
-	Done          bool     `json:"done"`
-	State         string   `json:"state,omitempty"` // kind-specific detail (e.g. generated_not_locked)
-	Act           string   `json:"act,omitempty"`
-	Recurrence    string   `json:"recurrence"` // monthly | annual | half_yearly | once
-	PenaltyFamily string   `json:"penalty_family,omitempty"`
-	Exposure      string   `json:"exposure,omitempty"` // "Possible exposure: …" on overdue items only
-	Link          string   `json:"link"`
-	Source        string   `json:"source"`
-	Note          string   `json:"note,omitempty"`
-	Assignees     []string `json:"-"` // user ids addressed directly (requests, tasks)
-	LocationIDs   []string `json:"-"` // org-wide items that touch several locations
+	ID            string         `json:"id"`
+	Kind          string         `json:"kind"` // return | register | register_lock | register_annual | notice | licence | payroll_upload | missing_data | task
+	Title         string         `json:"title"`
+	LocationID    string         `json:"location_id,omitempty"`
+	LocationName  string         `json:"location_name,omitempty"`
+	EntityID      string         `json:"entity_id,omitempty"`
+	Period        string         `json:"period,omitempty"`
+	DueDate       string         `json:"due_date"`
+	Status        string         `json:"status"` // upcoming | due_today | overdue | done
+	DaysUntil     int            `json:"days_until"`
+	Done          bool           `json:"done"`
+	State         string         `json:"state,omitempty"` // kind-specific detail (e.g. generated_not_locked)
+	Act           string         `json:"act,omitempty"`
+	Recurrence    string         `json:"recurrence"` // monthly | annual | half_yearly | once
+	PenaltyFamily string         `json:"penalty_family,omitempty"`
+	Exposure      string         `json:"exposure,omitempty"` // "Possible exposure: …" on overdue items only
+	Priority      *PriorityScore `json:"priority,omitempty"` // returns: shared score (alerts_priority.go)
+	Online        bool           `json:"online,omitempty"`   // returns: filed on a portal
+	BlocksRef     string         `json:"blocks,omitempty"`   // data gaps: the item the gap blocks
+	Link          string         `json:"link"`
+	Source        string         `json:"source"`
+	Note          string         `json:"note,omitempty"`
+	Assignees     []string       `json:"-"` // user ids addressed directly (requests, tasks)
+	LocationIDs   []string       `json:"-"` // org-wide items that touch several locations
 }
 
 // alertsKindLabels name the calendar kinds.
 var alertsKindLabels = map[string]string{
 	"return": "Return or remittance", "register": "Monthly registers", "register_lock": "Lock registers",
 	"register_annual": "Annual registers", "notice": "Notice display review", "licence": "Licence or registration renewal",
-	"payroll_upload": "Payroll data upload", "missing_data": "Missing information", "task": "Task",
+	"payroll_upload": "Payroll data upload", "missing_data": "Missing information", "task": "Task", "data_gap": "Data gap",
+	"mw_revision": "Minimum wage revision", "freshness_review": "Quarterly freshness review",
 }
 
 // alertsRegistrationLabels name the location registration keys.
@@ -151,12 +155,14 @@ func (s *Server) buildCalendar(in alertsCalendarInput) ([]CalendarItem, []string
 	out = append(out, s.alertsLicences(in, byID, end)...)
 	out = append(out, s.alertsRequests(in, byID, inWindow)...)
 	out = append(out, s.alertsTasks(in, byID, inWindow)...)
+	out = append(out, s.alertsLedgerItems(in, inWindow)...)
 	for i := range out {
 		if l, ok := byID[out[i].LocationID]; ok {
 			out[i].LocationName, out[i].EntityID = l.Name, l.EntityID
 		}
 		alertsFinish(&out[i], in.Today)
 	}
+	alertsApplyPriority(out, in.Settings.Priority)
 	sort.SliceStable(out, func(i, j int) bool {
 		if out[i].DueDate != out[j].DueDate {
 			return out[i].DueDate < out[j].DueDate
@@ -180,7 +186,7 @@ func (s *Server) alertsReturns(in alertsCalendarInput, byID map[string]alertsLoc
 			state = f.State
 		}
 		out = append(out, CalendarItem{ID: "ret:" + it.ID, Kind: "return", Title: it.Obligation, LocationID: it.LocationID, Period: it.Period,
-			DueDate: it.DueDate, Done: done, State: state, Act: it.ActCode, Recurrence: "monthly", PenaltyFamily: penaltyFamilyForAct(it.ActCode),
+			DueDate: it.DueDate, Done: done, State: state, Act: it.ActCode, Recurrence: "monthly", Online: it.PortalOnly, PenaltyFamily: penaltyFamilyForAct(it.ActCode),
 			Link: "/records/workspace/returns/" + it.ID, Source: "Returns calendar (" + alertsOr(it.Provenance.Source, it.Origin) + ")"})
 	}
 	return out, nil
@@ -412,6 +418,9 @@ func (s *Server) alertsRequests(in alertsCalendarInput, byID map[string]alertsLo
 		it := CalendarItem{ID: "req:" + r.ID, Kind: "missing_data", Title: title, DueDate: due, State: r.Status, Recurrence: "once",
 			Link: "/records/workspace/runs/" + r.BundleID + "/requests?request=" + r.ID, Source: "Missing-information requests",
 			Assignees: []string{who}, LocationIDs: r.LocationIDs}
+		if r.BundleID == "" { // workstream T: a request from the readiness ledger belongs to a dataset, not a bundle
+			it.Link = "/records/workspace/data?dataset=" + r.DatasetID
+		}
 		if len(r.LocationIDs) == 1 {
 			it.LocationID = r.LocationIDs[0]
 		}

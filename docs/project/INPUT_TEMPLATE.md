@@ -122,3 +122,24 @@ sheets.
 - Decide whether to add columns for employer PF share, LWF number, token number, compensatory rest and leave date ranges
   (each needs a register binding first, otherwise the tailored template never asks for them).
 - Yearly leave sheet and per-occasion OT rows: keep Records' monthly grain (current) or accept the Karma grain on upload.
+
+## 4. Register readiness ledger (after upload, on the dataset page, Home and MySpace)
+
+`backend/platform/readiness_ledger.go`, UI `ReadinessLedger.vue` and `ReadinessChat.vue`.
+
+- **Applicable as per onboarding**: N registers, M returns: the requirement engine's outputs (onboarding locations, types and
+  registrations, scope overrides), plus applicable layouts not yet bound to data (pending on Karma, "nothing to fill").
+- **Possible with the data you gave**: outputs whose required columns are all filled, each with Generate.
+- **Pending**, grouped by the missing input: "designation blank for 12 employees → Form XIII, Form T" (fix: answer in MySpace, send a
+  request, upload a corrected file), "nature_of_work not recorded for 1 location" (fix: complete the location record), "no accident data
+  for 2 location-months → Form 30" (fix: none this period, kept as evidence; or fill the Accidents sheet only if it happened), "layout not
+  yet bound" (Karma). Conditional and optional columns never make an output pending.
+- **Incremental unlock**: each refresh is compared with the last for the same scope; "3 more registers are now possible: …" appears on the
+  ledger, in the notifications centre and in the MySpace conversation.
+- **Conversational completion**: MySpace "Complete my data" asks one small group at a time (one column at one location, at most 25 rows,
+  with the organisation's existing values to pick from; or Yes/No for events); answers become a new dataset version, the original upload is
+  never changed.
+
+Demo data (Bengaluru shop, October 2025, free checks): 33 registers applicable, 20 possible, 13 pending in 12 groups (4 layouts not yet
+bound; aadhaar, blood group, nature of work and permanent address for the ID card and Form M; normal hours for the overtime registers;
+leave closing balances for Form N; fines/advances and maternity data, which a "none this period" declaration settles).

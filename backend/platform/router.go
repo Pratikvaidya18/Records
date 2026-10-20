@@ -158,9 +158,7 @@ func (rt *router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			writeErr(w, e)
 			return
 		}
-		if e := rte.h(w, r, p, a); e != nil {
-			writeErr(w, e)
-		}
+		rt.s.intakeServe(w, r, &rte, p, a) // workstream U: intake formats and control totals on uploads, then the handler (intake_formats.go)
 		return
 	}
 	if len(allowed) > 0 {

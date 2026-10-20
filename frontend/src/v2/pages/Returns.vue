@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // Returns & reminders: statutory remittances and returns per location and
 // period (GET /returns?from&to), with what a person has recorded against each
@@ -14,6 +15,7 @@ import {route, setQuery} from '../router.js';
 import {store, refreshLocations} from '../store.js';
 import {P, can} from '../nav.js';
 import {RETURN_STATUS, RETURN_MARKS, actLabel, periodLabel, dateLabel, monthOf} from '../constants.js';
+import BulkUploadCard from '../components/BulkUploadCard.vue'; // workstream U: bulk upload
 
 // mode: 'overview' (RET01) lists obligations; 'reminders' (RET03) also records preparation and filing evidence.
 const props = defineProps({mode: {type: String, default: 'reminders'}});
@@ -115,7 +117,7 @@ const monOf = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
     <section v-if="mode === 'overview'" class="r-card r-soft-card r-section-b" aria-labelledby="r-direct-h">
       <h2 id="r-direct-h" class="r-m0">Prepare a return directly</h2>
       <p class="r-small">Annual and half-yearly returns (CLRA, ISMW, Minimum Wages, Bonus, Maharashtra S&amp;E, Labour Code returns) are prepared field by field in the return workbench from the owner’s templates, prefilled from your data and editable. No register run is needed. Prepared from your data; Records does not file returns.</p>
-      <div class="r-row"><RLink to="/records/workspace/returns/new" class="r-btn r-primary">Open the return workbench</RLink><RLink to="/records/workspace/returns/evidence" class="r-btn">Evidence vault</RLink><RLink to="/records/workspace/returns/summary" class="r-btn">Returns summary</RLink></div>
+      <div class="r-row"><RLink to="/records/workspace/returns/new" class="r-btn r-primary">Open the return workbench</RLink><RLink to="/records/workspace/returns/evidence" class="r-btn">Evidence vault</RLink><RLink to="/records/workspace/returns/queue" class="r-btn">Returns queue</RLink><RLink to="/records/workspace/returns/summary" class="r-btn">Returns summary</RLink></div>
     </section>
 
     <form class="r-card r-ret-filters" aria-label="Returns period" @submit.prevent="load">
@@ -184,6 +186,7 @@ const monOf = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
       </ul>
       <p v-else class="r-small">The server listed nothing as unsupported for this range.</p>
     </section>
+    <BulkUploadCard kind="return_filings" />
   </div>
 </template>
 

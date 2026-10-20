@@ -78,7 +78,7 @@ func (s *Server) rwReferenceFor(it workforce.ReturnDue) map[string]any {
 	}
 	var master, logic, checklist []map[string]any
 	for _, m := range d.Master {
-		if rrStr(m, "act_key") == act && (rrStr(m, "state_scope") == "Common" || rrStr(m, "state_scope") == it.State) && len(master) < 4 {
+		if rrStr(m, "act_key") == act && (rrStr(m, "state_scope") == "Common" || workforce.SameState(rrStr(m, "state_scope"), it.State)) && len(master) < 4 {
 			master = append(master, m)
 		}
 	}
