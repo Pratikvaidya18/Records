@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Generated return files (POST /returns/{id}/generate, GET
@@ -21,6 +23,7 @@ import (
 	"strings"
 	"time"
 
+	"interim-registers/render"
 	"interim-registers/workforce"
 )
 
@@ -166,6 +169,13 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 		var re *workforce.ReturnRequestError
 		if errors.As(gerr, &re) {
 			return errf(http.StatusBadRequest, re.Code, "%s", re.Msg)
+		}
+		// A renderer refusal names the value or setting to repair; it is the
+		// caller's to fix, so it is not reported as a server failure.
+		var be *render.BlockedError
+		if errors.As(gerr, &be) {
+			return &apiError{Status: http.StatusUnprocessableEntity, Code: "return_render_blocked", Msg: "the return file could not be printed: " + rgBlockerText(be),
+				Extra: map[string]any{"blockers": be.Blockers}}
 		}
 		return errf(http.StatusInternalServerError, "generation_failed", "the return file could not be generated: %s", truncate(gerr.Error(), 300))
 	}
@@ -330,4 +340,12 @@ func defaultReturnDataset(list []workforce.Dataset, locationID, period string) w
 		}
 	}
 	return list[len(list)-1]
+}
+
+func rgBlockerText(be *render.BlockedError) string {
+	var parts []string
+	for _, b := range be.Blockers {
+		parts = append(parts, b.Code+" ("+b.Field+"): "+b.Message)
+	}
+	return truncate(strings.Join(parts, "; "), 400)
 }
