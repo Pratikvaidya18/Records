@@ -48,9 +48,10 @@ type Server struct {
 	returnsMu  sync.Mutex // serialises stored return-file generations
 	previewSem chan struct{}
 	dummyHash  string
-	admin      adminRuntime // phase 2: administration (admin_routes.go)
-	quick      quickRuntime // phase 2 Q: saved preset schedule (bundle_saved.go)
-	alerts     alertsHolder // phase 2 N: compliance alerts and reminders (alerts.go)
+	admin      adminRuntime     // phase 2: administration (admin_routes.go)
+	quick      quickRuntime     // phase 2 Q: saved preset schedule (bundle_saved.go)
+	alerts     alertsHolder     // phase 2 N: compliance alerts and reminders (alerts.go)
+	conns      connectorsHolder // workstream I: connectors (connectors.go)
 }
 
 // NewServer opens the store under cfg.DataDir and starts the bundle worker
@@ -104,8 +105,9 @@ func (s *Server) Close() {
 	s.stopNotices()
 	s.imports.stop()
 	s.stopAdmin()
-	s.stopAlerts() // phase 2 N: reminder scheduler (alerts.go)
-	s.stopBulk()   // workstream U: bulk import jobs (bulk_import.go)
+	s.stopAlerts()     // phase 2 N: reminder scheduler (alerts.go)
+	s.stopBulk()       // workstream U: bulk import jobs (bulk_import.go)
+	s.stopConnectors() // workstream I: scheduled connector syncs (connectors.go)
 }
 
 func (s *Server) now() time.Time { return s.cfg.Clock().UTC() }
@@ -189,6 +191,7 @@ func (s *Server) routes() {
 	s.registerTemplateRoutes()     // workstream T: tailored input template (template_tailored.go)
 	s.registerBulkRoutes()         // workstream U: bulk uploads and intake formats (bulk_import.go, intake_formats.go)
 	s.registerLayersRoutes()       // workstream P: layered applicability (applicability_layers.go)
+	s.registerConnectorRoutes()    // workstream I: HRMS connectors and sister-module connectors (connectors.go)
 }
 
 // repoErr maps repository errors to API errors (ErrNotFound → 404).
