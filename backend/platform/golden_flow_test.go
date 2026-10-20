@@ -102,9 +102,9 @@ func gjSundays() map[int]bool {
 // gjCSV is the client-format file; revised renames Net Pay, drops Skill and
 // adds OT Hours.
 func gjCSV(rows []gjRow, revised bool) []byte {
-	head := []string{"Emp ID", "Employee Name", "Father/Husband Name", "Gender", "DOB", "Date of Joining", "Designation", "Dept", "Branch", "Contractor Firm",
+	head := []string{"Emp ID", "Employee Name", "Father/Husband Name", "Gender", "DOB", "Date of Joining", "Designation", "Dept", "Branch", "Agency Firm Nm",
 		"Address", "Mobile No", "PAN No", "Bank A/c No", "Nominee", "Wage Month", "Monthly Rate", "Paid Days", "Days Present", "Basic Salary", "D.A.", "HRA",
-		"Conv Allow", "Gross Earnings", "PF Deduction", "ESIC Ded", "Prof Tax", "Total Deductions", "Net Pay", "Pay Date", "Pay Mode", "UAN No", "ESI IP No", "Skill"}
+		"CNV-ALW", "Gross Earnings", "PF Deduction", "ESIC-EE Amt", "Prof Tax", "Total Deductions", "Net Pay", "Pay Date", "Pay Mode", "UAN No", "ESI IP No", "Skill"}
 	if revised {
 		head[28] = "Net Salary"
 		head = append(head[:33], "OT Hours")
@@ -250,6 +250,7 @@ func TestGoldenFlow(t *testing.T) {
 	)
 
 	t.Run("GJ-01 onboard a group: 2 companies, 4 locations, contractors, central sphere", func(t *testing.T) {
+		g.t = t
 		g.admin = g.e.client().mustRegister("golden.admin@example.test")
 		ents := [][]string{
 			{"GIND", "Golden Industries Pvt Ltd (synthetic)", "Golden Industries", "", "", "", "private_limited", "Synthetic address: 1 Demo Road, Pune", "Maharashtra", "", "manufacturing", "IN"},
@@ -312,6 +313,7 @@ func TestGoldenFlow(t *testing.T) {
 	})
 
 	t.Run("GJ-02 tailored template, client file, synonyms and a saved mapping template", func(t *testing.T) {
+		g.t = t
 		var ids []string
 		for _, id := range locID {
 			ids = append(ids, id)
@@ -330,12 +332,12 @@ func TestGoldenFlow(t *testing.T) {
 				t.Errorf("%s → %q, want %s", h, cols[h]["target"], want)
 			}
 		}
-		for _, h := range []string{"Conv Allow", "Contractor Firm", "ESIC Ded"} {
+		for _, h := range []string{"CNV-ALW", "Agency Firm Nm", "ESIC-EE Amt"} {
 			if str(cols[h]["target"]) != "" {
 				t.Fatalf("%s already mapped: %v", h, cols[h])
 			}
 		}
-		for label, target := range map[string]string{"Conv Allow": "earn_conveyance", "Contractor Firm": "contractor", "ESIC Ded": "deduct_esi"} {
+		for label, target := range map[string]string{"CNV-ALW": "earn_conveyance", "Agency Firm Nm": "contractor", "ESIC-EE Amt": "deduct_esi"} {
 			g.ok(g.admin.do("POST", "/mapping/synonyms", map[string]any{"label": label, "target": target}), 201, "synonym "+label)
 		}
 		// "Days Present" is ambiguous: a decision, never a synonym
@@ -346,7 +348,7 @@ func TestGoldenFlow(t *testing.T) {
 		maps := map[string]string{}
 		for _, c := range arr(v["columns"]) {
 			h, tg := str(obj(c)["header"]), str(obj(c)["target"])
-			if h == "Conv Allow" && str(obj(c)["source"]) != "synonym" {
+			if h == "CNV-ALW" && str(obj(c)["source"]) != "synonym" {
 				t.Errorf("Conv Allow source %v", obj(c)["source"])
 			}
 			if _, err := strconv.Atoi(h); err == nil {
@@ -363,6 +365,7 @@ func TestGoldenFlow(t *testing.T) {
 	})
 
 	t.Run("GJ-03 a revised file: template matched, drift shown, only new columns undecided", func(t *testing.T) {
+		g.t = t
 		up := g.ok(g.admin.mapUpload("golden-client-revised.csv", gjCSV(rows, true), nil), 201, "upload 2")
 		match := false
 		for _, m := range arr(up["template_matches"]) {
@@ -397,6 +400,7 @@ func TestGoldenFlow(t *testing.T) {
 	})
 
 	t.Run("GJ-04 validate at Free, Basic, Premium, Platinum; lower tiers list what did not run", func(t *testing.T) {
+		g.t = t
 		ds := g.ok(g.admin.do("GET", "/datasets/"+dsID, nil), 200, "dataset")
 		if len(arr(ds["employees"])) != 8 || len(arr(ds["months"])) != 8 {
 			t.Fatalf("dataset sizes %d/%d", len(arr(ds["employees"])), len(arr(ds["months"])))
@@ -451,6 +455,7 @@ func TestGoldenFlow(t *testing.T) {
 	})
 
 	t.Run("GJ-05 applicability per location, the central sphere and the why view", func(t *testing.T) {
+		g.t = t
 		g.ok(g.admin.do("POST", "/scope/versions", map[string]any{"period": gjPeriod, "note": "golden journey"}), 201, "scope")
 		rows := arr(g.ok(g.admin.do("GET", "/scope/applicability", nil), 200, "applicability")["rows"])
 		acts := map[string]map[string]bool{}
@@ -511,6 +516,7 @@ func TestGoldenFlow(t *testing.T) {
 	})
 
 	t.Run("GJ-06 quick bundle: registers per location and per contractor, rows reconciled", func(t *testing.T) {
+		g.t = t
 		pv := g.ok(g.admin.do("POST", "/quick-bundles/preview", map[string]any{"preset": "month_registers", "dataset_id": dsID, "period_from": gjPeriod, "period_to": gjPeriod}), 200, "preview")
 		run := g.ok(g.admin.do("POST", "/quick-bundles/run", map[string]any{"preset": "month_registers", "dataset_id": dsID, "period_from": gjPeriod, "period_to": gjPeriod}), 202, "run")
 		bundleID = str(run["id"])
@@ -624,6 +630,7 @@ func TestGoldenFlow(t *testing.T) {
 	})
 
 	t.Run("GJ-07 returns files: ECR, ESIC and PT reconcile; LWF says it is not generated; verify_ecr.py passes", func(t *testing.T) {
+		g.t = t
 		items := arr(g.ok(g.admin.do("GET", "/returns?from="+gjPeriod+"&to="+gjPeriod, nil), 200, "returns")["items"])
 		dir := t.TempDir()
 		seen := map[string]int{}
@@ -702,6 +709,7 @@ func TestGoldenFlow(t *testing.T) {
 	})
 
 	t.Run("GJ-08 notices for every location", func(t *testing.T) {
+		g.t = t
 		if g.e.srv.noticeGen() == nil {
 			t.Skip("notices pack not present")
 		}
@@ -726,6 +734,7 @@ func TestGoldenFlow(t *testing.T) {
 	})
 
 	t.Run("GJ-09 advisory report: citations and next steps; penalties alongside", func(t *testing.T) {
+		g.t = t
 		rep := g.ok(g.admin.do("GET", "/advisory?period="+gjPeriod+"&dataset_id="+dsID, nil), 200, "advisory")
 		if str(rep["label"]) != "Advisory, not legal advice" || str(rep["regime"]) != "pre_code" || len(arr(rep["themes"])) == 0 {
 			t.Fatalf("advisory: %.400v", rep)
@@ -754,6 +763,7 @@ func TestGoldenFlow(t *testing.T) {
 	})
 
 	t.Run("GJ-10 missing-information request answered; a new dataset version", func(t *testing.T) {
+		g.t = t
 		m := g.ok(g.admin.do("POST", "/members", map[string]any{"email": prepEmail, "name": "Golden preparer", "role": "company_user", "initial_password": "golden-pass-2026"}), 201, "preparer")
 		prepID = str(m["id"])
 		g.ok(g.admin.do("POST", "/members", map[string]any{"email": revEmail, "name": "Golden reviewer", "role": "reviewer", "initial_password": "golden-pass-2026"}), 201, "reviewer")
@@ -803,6 +813,7 @@ func TestGoldenFlow(t *testing.T) {
 	})
 
 	t.Run("GJ-11 approved by a different user, delivered by link, receipt recorded", func(t *testing.T) {
+		g.t = t
 		users := arr(g.ok(g.admin.do("GET", "/members", nil), 200, "members")["members"])
 		revID := ""
 		for _, u := range users {
@@ -850,6 +861,7 @@ func TestGoldenFlow(t *testing.T) {
 	})
 
 	t.Run("GJ-12 locked as final, binder exported with every register, audit trail intact", func(t *testing.T) {
+		g.t = t
 		if r := revClient.do("POST", "/bundles/"+bundleID+"/lock", map[string]any{"confirm": true, "comment": "x"}); r.Status != 403 {
 			t.Errorf("reviewer locked a pack: %d", r.Status)
 		}
