@@ -712,7 +712,7 @@ func waitLong(t *testing.T, c *client, id string) map[string]any {
 	for time.Now().Before(deadline) {
 		m := c.do("GET", "/bundles/"+id, nil).json(t)
 		switch m["status"] {
-		case "done", "partial", "failed":
+		case "done", "partial", "failed", "blocked":
 			return m
 		}
 		time.Sleep(20 * time.Millisecond)
@@ -988,5 +988,116 @@ func TestPackDurationRule(t *testing.T) {
 	}
 	if r := c2.do("GET", "/pack-links/"+tok+"/download.zip", nil); r.Status != http.StatusGone {
 		t.Fatalf("expired link: %d", r.Status)
+	}
+}
+
+// ---------- register-blocking rules decided before rendering (PG-L09) ----------
+
+// blockingCompliance reports owner register-blocking rules from validation.
+type blockingCompliance struct {
+	fakeCompliance
+	blocks []workforce.RuleBlock
+}
+
+func (b blockingCompliance) Validate(ds workforce.Dataset, locs []workforce.Location, periods []string, tier string) workforce.ValidationReport {
+	r := b.fakeCompliance.Validate(ds, locs, periods, tier)
+	for _, x := range b.blocks {
+		if x.StopRun {
+			r.StopRunBy = append(r.StopRunBy, x)
+		} else {
+			r.RegisterBlocks = append(r.RegisterBlocks, x)
+		}
+	}
+	return r
+}
+
+func newEnvComp(t *testing.T, comp workforce.Compliance) *testEnv {
+	t.Helper()
+	dir := t.TempDir()
+	clock := &testClock{t: time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC)}
+	rend := &fakeRenderer{}
+	srv, err := NewServer(Config{DataDir: dir, Clock: clock.Now, TestModePayments: true}, newFakeLib(), rend, comp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	mux.Handle("/api/v2/", srv.Handler())
+	hs := httptest.NewServer(mux)
+	e := &testEnv{t: t, srv: srv, http: hs, rend: rend, clock: clock, dir: dir}
+	t.Cleanup(func() { hs.Close(); srv.Close() })
+	return e
+}
+
+func TestFullyBlockedBundleFinishesAtOnce(t *testing.T) {
+	e := newEnvComp(t, blockingCompliance{blocks: []workforce.RuleBlock{{RuleID: "R-STOP-01", Message: "Wage below the minimum wage", StopRun: true, FixHint: "correct the basic wage"}}})
+	c := e.client().mustRegister("blocked-all@example.com")
+	ds := c.sample()
+	start := time.Now()
+	r := c.do("POST", "/bundles", map[string]any{"dataset_id": ds, "period_from": "2025-10", "period_to": "2026-09"})
+	if r.Status != http.StatusAccepted {
+		t.Fatalf("%d %s", r.Status, r.Body)
+	}
+	m := r.json(t)
+	if m["status"] != "blocked" {
+		t.Fatalf("create answered %v, want blocked at once", m["status"])
+	}
+	b := c.do("GET", "/bundles/"+m["id"].(string), nil).json(t)
+	if took := time.Since(start); took > 5*time.Second {
+		t.Fatalf("took %v", took)
+	}
+	if b["status"] != "blocked" || b["finished_at"] == nil || !strings.Contains(b["error"].(string), "R-STOP-01: Wage below the minimum wage") {
+		t.Fatalf("bundle: %v %v", b["status"], b["error"])
+	}
+	if int(b["failed"].(float64)) != int(b["total"].(float64)) {
+		t.Fatalf("failed %v of %v", b["failed"], b["total"])
+	}
+	for _, raw := range b["items"].([]any) {
+		it := raw.(map[string]any)
+		if !strings.HasPrefix(it["blocked"].(string), "blocked — validation rule R-STOP-01") {
+			t.Fatalf("item reason: %v", it["blocked"])
+		}
+	}
+	if n := len(e.rend.requests()); n != 0 {
+		t.Fatalf("%d blocked items were rendered", n)
+	}
+	// It holds no queue slot: three more bundles can still be started.
+	if bs, _ := e.srv.repo.ListBundlesByStatus("queued", "running"); len(bs) != 0 {
+		t.Fatalf("active bundles: %d", len(bs))
+	}
+	if !strings.Contains(string(c.do("GET", "/notifications", nil).Body), "Register pack blocked") {
+		t.Fatal("no notification")
+	}
+}
+
+func TestPartlyBlockedBundleSkipsBlockedItems(t *testing.T) {
+	e := newEnvComp(t, blockingCompliance{})
+	c := e.client().mustRegister("blocked-part@example.com")
+	ds := c.sample()
+	blr := firstLocation(t, c, "Bengaluru HQ office")
+	e.srv.comp = blockingCompliance{blocks: []workforce.RuleBlock{{RuleID: "R-PF-02", Message: "PF wages missing", Registers: []string{"ALL"}, LocationID: blr}}}
+	r := c.do("POST", "/bundles", map[string]any{"dataset_id": ds, "period_from": "2025-10", "period_to": "2025-10"})
+	if r.Status != http.StatusAccepted {
+		t.Fatalf("%d %s", r.Status, r.Body)
+	}
+	b := waitLong(t, c, r.json(t)["id"].(string))
+	blocked, done := 0, 0
+	for _, raw := range b["items"].([]any) {
+		it := raw.(map[string]any)
+		if it["location_id"] == blr {
+			blocked++
+			if it["blocked"] == nil || it["status"] != "failed" {
+				t.Fatalf("Bengaluru item not blocked: %v", it)
+			}
+		} else if it["status"] == "done" {
+			done++
+		}
+	}
+	for _, q := range e.rend.requests() {
+		if q.Location.ID == blr {
+			t.Fatal("a blocked item was rendered")
+		}
+	}
+	if blocked == 0 || done == 0 || b["status"] != "partial" {
+		t.Fatalf("blocked %d done %d status %v", blocked, done, b["status"])
 	}
 }
