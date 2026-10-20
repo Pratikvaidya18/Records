@@ -16,6 +16,7 @@ import {useUnsaved} from '../workContext.js';
 import {dateLabel} from '../constants.js';
 import {companyPath, resolveEntityId, errorList, label, regLabel, ALL_STATES} from './ui.js';
 import CompanyTabs from './CompanyTabs.vue';
+import LocationApplicability from './LocationApplicability.vue';
 
 const creating = computed(() => route.params.locationId === 'new');
 const loading = ref(true), error = ref(null), errs = ref([]), saved = ref(''), busy = ref('');
@@ -44,6 +45,7 @@ async function load() {
     } else {
       const d = await api(`/locations/${encodeURIComponent(route.params.locationId)}/profile`);
       meta.value = d; loc.value = d.location; fill(d.location);
+      loadHistory();
     }
   } catch (e) { error.value = e; }
   finally { loading.value = false; initial = JSON.stringify(f); }
@@ -67,8 +69,23 @@ const regKeys = computed(() => [...new Set([...expectedRegs.value, ...Object.key
 const otherRegKeys = computed(() => (meta.value?.registration_keys || []).filter(k => !regKeys.value.includes(k)));
 const newReg = ref('');
 
+// R03.06: a change is kept as dated history; the date decides which
+// registers (periods) show the old or the new values.
+const effectiveFrom = ref('');
+const hist = ref({items: [], next: '', total: 0}), histErr = ref(null);
+async function loadHistory(more = false) {
+  if (creating.value || !loc.value) return;
+  try {
+    const q = more && hist.value.next ? `?after=${encodeURIComponent(hist.value.next)}` : '';
+    const h = await api(`/locations/${encodeURIComponent(loc.value.id)}/history${q}`);
+    hist.value = {items: more ? [...hist.value.items, ...(h.items || [])] : (h.items || []), next: h.next || '', total: h.total || 0};
+  } catch (e) { histErr.value = e; }
+}
+const FIELD_LABEL = {name: 'Name', address: 'Address', pin: 'Pincode', city: 'City', state: 'State', district: 'District', zone: 'Zone', mw_zone: 'Minimum wage zone',
+  establishment_types: 'Establishment types', appropriate_government: 'Appropriate government', principal_employer: 'Principal employer', contractor: 'Contractor',
+  manager_name: 'Manager', code: 'Location code', entity_id: 'Company', registrations: 'Registrations', contractors: 'Contractors'};
 function body() {
-  const b = {...f, contractors: has('contractor_site') ? f.contractors.map(c => ({...c, max_workers: Number(c.max_workers) || 0})) : [],
+  const b = {...f, effective_from: creating.value ? '' : effectiveFrom.value, contractors: has('contractor_site') ? f.contractors.map(c => ({...c, max_workers: Number(c.max_workers) || 0})) : [],
     bocw: has('bocw_site') ? {...f.bocw} : null, ismw: has('ismw') ? {...f.ismw} : null};
   return b;
 }
@@ -93,7 +110,8 @@ async function save() {
     const r = await api(`/locations/${encodeURIComponent(id)}/profile`, {method: 'PUT', body: body()});
     initial = JSON.stringify(f);
     if (creating.value) { navigate(companyPath(ent.value.id, '/locations/' + encodeURIComponent(id)), {replace: true}); await load(); saved.value = 'Location added. Confirm its jurisdiction below.'; return; }
-    loc.value = r; fill(r); initial = JSON.stringify(f); saved.value = 'Saved.';
+    loc.value = r; fill(r); initial = JSON.stringify(f); saved.value = effectiveFrom.value ? `Saved, effective from ${dateLabel(effectiveFrom.value)}.` : 'Saved.';
+    effectiveFrom.value = ''; loadHistory();
   } catch (e) { errs.value = errorList(e); }
   finally { busy.value = ''; }
 }
@@ -204,9 +222,12 @@ const conf = c => c >= 70 ? ['High', 'r-ok'] : c >= 40 ? ['Medium', 'r-warn'] : 
             <button type="button" class="r-btn r-sm" :disabled="!newReg" @click="f.registrations[newReg] = ''; newReg = ''">Add</button></div>
         </section>
         <section class="r-card"><label class="r-field"><span>Notes</span><textarea v-model="f.notes" rows="2" maxlength="600" :disabled="!manage"></textarea></label></section>
-        <div v-if="manage" class="o-sticky"><button type="submit" class="r-btn r-primary" :disabled="Boolean(busy)" data-test="save-location">{{ busy === 'save' ? 'Saving…' : creating ? 'Add location' : 'Save location' }}</button></div>
+        <div v-if="manage" class="o-sticky">
+          <label v-if="!creating" class="r-field o-eff"><span>Change takes effect from <small>optional, default today</small></span><input v-model="effectiveFrom" type="date" data-test="effective-from" /></label>
+          <button type="submit" class="r-btn r-primary" :disabled="Boolean(busy)" data-test="save-location">{{ busy === 'save' ? 'Saving…' : creating ? 'Add location' : 'Save location' }}</button></div>
       </form>
-      <section v-if="!creating && loc" class="r-card" aria-labelledby="ld-j">
+      <div v-if="!creating && loc" class="r-stack">
+      <section class="r-card" aria-labelledby="ld-j">
         <h2 id="ld-j">Jurisdiction</h2>
         <p class="r-small r-muted">Jurisdiction improves due date accuracy and correct authority mapping.</p>
         <p><span class="r-badge" :class="j.status === 'accepted' || j.status === 'overridden' ? 'r-ok' : j.status === 'deferred' ? 'r-warn' : 'r-outline'" data-test="jur-status">{{ {accepted: 'Mapped (accepted)', overridden: 'Mapped (override)', deferred: 'Deferred', unmapped: 'Unmapped'}[j.status] || j.status }}</span>
@@ -232,6 +253,22 @@ const conf = c => c >= 70 ? ['High', 'r-ok'] : c >= 40 ? ['Medium', 'r-warn'] : 
           <div class="r-row"><button type="submit" class="r-btn r-primary r-sm" :disabled="Boolean(busy)">Save override</button><button type="button" class="r-btn r-sm r-ghost" @click="ov.open = false">Cancel</button></div>
         </form>
       </section>
+      <LocationApplicability :location-id="loc.id" />
+      <section class="r-card" aria-labelledby="ld-hist" data-test="location-history">
+        <h2 id="ld-hist">History</h2>
+        <p class="r-small r-muted">Every change is kept with the date it took effect. Registers for earlier periods use the values then in force.</p>
+        <ApiAlert :error="histErr" @dismiss="histErr = null" />
+        <p v-if="!hist.items.length" class="r-small r-muted">No changes recorded yet.</p>
+        <ol v-else class="o-hist">
+          <li v-for="h in hist.items" :key="h.id">
+            <p class="r-m0"><strong>{{ {created: 'Created', updated: 'Changed', deleted: 'Deleted'}[h.action] || h.action }}</strong> · effective {{ dateLabel(h.effective_from) }}
+              <span class="r-xs r-muted">v{{ h.version }} · {{ h.actor_name || 'system' }} · {{ {form: 'form', profile: 'location detail', upload: 'bulk upload', import: 'workbook import', contract: 'contract'}[h.source] || h.source }}</span></p>
+            <ul class="r-xs o-hist-changes"><li v-for="c in h.changes" :key="c.field"><span class="r-muted">{{ FIELD_LABEL[c.field] || label(c.field) }}:</span> <template v-if="h.action === 'updated'"><s>{{ c.from || '—' }}</s> → </template>{{ h.action === 'deleted' ? c.from : c.to || '—' }}</li></ul>
+          </li>
+        </ol>
+        <button v-if="hist.next" type="button" class="r-btn r-sm" @click="loadHistory(true)">Show older changes</button>
+      </section>
+      </div>
     </div>
   </div>
 </template>

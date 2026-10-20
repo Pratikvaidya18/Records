@@ -7,6 +7,7 @@ package platform
 // an id from another org is ErrNotFound.
 
 import (
+	"fmt"
 	"sort"
 	"time"
 )
@@ -62,13 +63,19 @@ const quickMaxRuns = 24
 
 type quickState struct {
 	Presets map[string]BundlePreset `json:"presets"`
+	Links   map[string]PackLink     `json:"links"` // by token hash (bundle_packs.go)
 }
 
 func (q *quickState) init() {
 	if q.Presets == nil {
 		q.Presets = map[string]BundlePreset{}
 	}
+	if q.Links == nil {
+		q.Links = map[string]PackLink{}
+	}
 }
+
+const quickMaxLinks = 5000
 
 type quickRepository interface {
 	PutBundlePreset(p BundlePreset) error
@@ -80,6 +87,39 @@ type quickRepository interface {
 	// UpdateBundlePreset applies fn under the store lock; an error from fn
 	// leaves the preset unchanged and is returned.
 	UpdateBundlePreset(orgID, id string, fn func(*BundlePreset) error) (BundlePreset, error)
+	// PutPackLink stores an expiring pack link (expired links are pruned).
+	PutPackLink(l PackLink) error
+	PackLink(hash string) (PackLink, error)
+}
+
+func (f *FileStore) PutPackLink(l PackLink) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		before := make(map[string]PackLink, len(st.Quick.Links))
+		for k, v := range st.Quick.Links {
+			before[k] = v
+		}
+		now := f.clock()
+		for k, v := range st.Quick.Links {
+			if !now.Before(v.ExpiresAt) {
+				delete(st.Quick.Links, k)
+			}
+		}
+		if len(st.Quick.Links) >= quickMaxLinks {
+			return nil, fmt.Errorf("too many open download links")
+		}
+		st.Quick.Links[l.Hash] = l
+		return func() { st.Quick.Links = before }, nil
+	})
+}
+
+func (f *FileStore) PackLink(hash string) (PackLink, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	l, ok := f.st.Quick.Links[hash]
+	if !ok {
+		return PackLink{}, ErrNotFound
+	}
+	return l, nil
 }
 
 func (f *FileStore) PutBundlePreset(p BundlePreset) error {

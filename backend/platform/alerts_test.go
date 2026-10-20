@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"sort"
 	"strings"
 	"sync"
 	"testing"
@@ -467,7 +468,9 @@ func TestAlertsRunOutboxInAppAndTenancy(t *testing.T) {
 		t.Fatalf("org B sees org A's outbox: %d", n)
 	}
 	// in-app: addressed notifications
-	ntf := func(c *client) []any { return c.do("GET", "/notifications?kind=reminder", nil).json(t)["items"].([]any) }
+	ntf := func(c *client) []any {
+		return c.do("GET", "/notifications?kind=reminder", nil).json(t)["items"].([]any)
+	}
 	if len(ntf(a)) == 0 {
 		t.Fatal("administrator has in-app reminders")
 	}
@@ -602,5 +605,340 @@ func TestPenaltyLibraryIntegrity(t *testing.T) {
 	}
 	if r := a.do("GET", "/alerts/penalties?family=nope", nil); r.Status != 400 {
 		t.Fatalf("unknown family: %d", r.Status)
+	}
+}
+
+// ---------- priority score and data-gap chasers ----------
+
+func TestAlertsReturnPriorityScore(t *testing.T) {
+	w := alertsDefaultPriority() // 0.4 urgency, 0.25 exposure, 0.25 readiness, 0.1 mode, horizon 30
+	// overdue PF return, data pending, offline: every component 1 → 100
+	if p := ReturnPriorityScore(PriorityInput{DaysUntil: -2, PenaltyFamily: "pf_late", Readiness: "data_pending"}, w); p.Score != 100 || p.Band != "high" {
+		t.Fatalf("overdue, pending, offline PF: %+v", p)
+	}
+	// 15 days out (urgency 0.5), LWF unsourced (0.4), data ready (0.2), online (0.5):
+	// 100 × (0.4×0.5 + 0.25×0.4 + 0.25×0.2 + 0.1×0.5) / 1.0 = 40 → medium
+	if p := ReturnPriorityScore(PriorityInput{DaysUntil: 15, PenaltyFamily: "lwf_late", Readiness: "data_ready", Online: true}, w); p.Score != 40 || p.Band != "medium" || p.Mode != "online" {
+		t.Fatalf("hand-worked medium: %+v", p)
+	}
+	// beyond the horizon, ready, online, unsourced → low
+	if p := ReturnPriorityScore(PriorityInput{DaysUntil: 60, PenaltyFamily: "lwf_late", Readiness: "data_ready", Online: true}, w); p.Band != "low" {
+		t.Fatalf("far away: %+v", p)
+	}
+	// weights are settings: urgency only
+	if p := ReturnPriorityScore(PriorityInput{DaysUntil: 15}, PriorityWeights{Urgency: 1, HorizonDays: 30}); p.Score != 50 {
+		t.Fatalf("urgency-only weights: %+v", p)
+	}
+	set := alertsDefaultSettings("o")
+	set.Priority = PriorityWeights{Urgency: 2, HorizonDays: 30}
+	if errs := alertsValidateSettings(&set); len(errs) == 0 {
+		t.Fatal("a weight above 1 is refused")
+	}
+}
+
+func TestAlertsDataGapChasersFromReadinessLedger(t *testing.T) {
+	e := newAlertsEnv(t, time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC))
+	a := e.client().mustRegister("gap-a@example.com")
+	loc := alertsMkLocation(t, a, "Bengaluru office")
+	if r := a.do("POST", "/members", map[string]any{"email": "gap-prep@example.com", "name": "Pran Preparer", "role": "preparer", "initial_password": "correct horse battery"}); r.Status != 201 {
+		t.Fatalf("member: %d %s", r.Status, r.Body)
+	}
+	prep := e.client().alertsLogin("gap-prep@example.com", "correct horse battery")
+	prepID := prep.do("GET", "/me", nil).json(t)["user"].(map[string]any)["id"].(string)
+	retID := "ret:epf-" + loc + "-2026-10"
+	prevReadiness := alertsReadinessSource
+	alertsReadinessSource = func(_ *Server, orgID string) []alertsReadinessGap {
+		return []alertsReadinessGap{{ID: "g1", Title: "Attendance for 2026-10 (Bengaluru office)", BlocksKind: "return", BlocksRef: retID, LocationID: loc,
+			Period: "2026-10", OwnerUserID: prepID, DueDate: "2026-10-17", ChatLink: "/myspace/records?card=gap-g1"}}
+	}
+	t.Cleanup(func() { alertsReadinessSource = prevReadiness })
+
+	pr := a.do("GET", "/alerts/priority/returns", nil)
+	if pr.Status != 200 {
+		t.Fatalf("priority: %d %s", pr.Status, pr.Body)
+	}
+	var found map[string]any
+	for _, x := range pr.json(t)["items"].([]any) {
+		if x.(map[string]any)["id"] == retID {
+			found = x.(map[string]any)
+		}
+	}
+	if found == nil || found["priority"].(map[string]any)["readiness"] != "data_pending" {
+		t.Fatalf("the ledger gap marks the return data pending: %v", found)
+	}
+	if r := a.do("POST", "/reminders/run", nil); r.Status != 200 {
+		t.Fatalf("run: %d", r.Status)
+	}
+	var gapNote map[string]any
+	for _, x := range prep.do("GET", "/notifications?kind=reminder", nil).json(t)["items"].([]any) {
+		if strings.HasPrefix(x.(map[string]any)["title"].(string), "Data needed:") {
+			gapNote = x.(map[string]any)
+		}
+	}
+	if gapNote == nil || gapNote["link"] != "/myspace/records?card=gap-g1" {
+		t.Fatalf("the preparer who owes the data gets the chaser linking to the chat card: %v", gapNote)
+	}
+	sc := a.do("GET", "/alerts/settings/schema", nil).json(t)
+	if !strings.Contains(fmt.Sprint(sc["settings"]), "priority.readiness") {
+		t.Fatalf("schema lists the priority weights: %v", sc)
+	}
+}
+
+// ---------- internal alerts: MW revision watch and freshness review ----------
+
+// alertsFakeReview is a mutable stand-in for V's review workflow.
+type alertsFakeReview struct {
+	mu sync.Mutex
+	st alertsReviewState
+}
+
+func (f *alertsFakeReview) install(t *testing.T) {
+	prev := alertsReviewSource
+	alertsReviewSource = func(*Server) alertsReviewState {
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		out := f.st
+		out.MW = append([]alertsMWCycle(nil), f.st.MW...)
+		out.Quarterly = append([]alertsQuarterItem(nil), f.st.Quarterly...)
+		out.Published = append([]alertsMWPublication(nil), f.st.Published...)
+		return out
+	}
+	t.Cleanup(func() { alertsReviewSource = prev })
+}
+
+func (f *alertsFakeReview) edit(fn func(st *alertsReviewState)) {
+	f.mu.Lock()
+	fn(&f.st)
+	f.mu.Unlock()
+}
+
+func alertsSetDay(e *testEnv, y, m, d int) {
+	e.clock.mu.Lock()
+	e.clock.t = time.Date(y, time.Month(m), d, 4, 30, 0, 0, time.UTC) // 10:00 IST
+	e.clock.mu.Unlock()
+}
+
+func alertsReminderStages(t *testing.T, c *client, kind string) []string {
+	t.Helper()
+	var out []string
+	r := c.do("GET", "/alerts/reminders", nil)
+	if r.Status != 200 {
+		t.Fatalf("reminders: %d %s", r.Status, r.Body)
+	}
+	for _, x := range r.json(t)["items"].([]any) {
+		m := x.(map[string]any)
+		if m["kind"] == kind {
+			out = append(out, m["stage"].(string))
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+func alertsFindTask(t *testing.T, c *client, prefix string) map[string]any {
+	t.Helper()
+	var found map[string]any
+	r := c.do("GET", "/tasks?limit=100", nil)
+	if r.Status != 200 {
+		t.Fatalf("tasks: %d %s", r.Status, r.Body)
+	}
+	for _, x := range r.json(t)["items"].([]any) {
+		tk := x.(map[string]any)
+		if tt, ok := tk["task"].(map[string]any); ok {
+			tk = tt
+		}
+		if strings.HasPrefix(fmt.Sprint(tk["title"]), prefix) {
+			if found != nil {
+				t.Fatalf("one task per subject, found two for %q", prefix)
+			}
+			found = tk
+		}
+	}
+	return found
+}
+
+func TestAlertsMWRevisionSequenceToPublish(t *testing.T) {
+	e := newAlertsEnv(t, time.Date(2026, 10, 2, 4, 30, 0, 0, time.UTC))
+	if err := e.srv.SeedPlatform(); err != nil {
+		t.Fatal(err)
+	}
+	fake := &alertsFakeReview{st: alertsReviewState{MW: []alertsMWCycle{{ItemID: "mw:Karnataka:2026-11-01", State: "Karnataka", Label: "MW/VDA revision",
+		Expected: "2026-11-01", Status: "upcoming", Source: "synthetic test calendar"}}}}
+	fake.install(t)
+	author := e.client().alertsLogin("author.demo@records.example", DemoPassword)
+	padmin := e.client().alertsLogin("platform_admin.demo@records.example", DemoPassword)
+	tenant := e.client().mustRegister("mw-client@example.com")
+	alertsMkLocation(t, tenant, "Bengaluru office") // Karnataka
+	other := e.client().mustRegister("mw-other@example.com")
+	if r := other.do("POST", "/locations", map[string]any{"name": "Delhi office", "state": "Delhi", "city": "New Delhi", "establishment_types": []string{"shop"}}); r.Status != 201 {
+		t.Fatalf("location: %d %s", r.Status, r.Body)
+	}
+	if r := tenant.do("GET", "/alerts/internal", nil); r.Status != 403 {
+		t.Fatalf("tenants cannot see internal alerts: %d", r.Status)
+	}
+	ov := author.do("GET", "/alerts/internal", nil)
+	if ov.Status != 200 {
+		t.Fatalf("overview: %d %s", ov.Status, ov.Body)
+	}
+	authorID := author.do("GET", "/me", nil).json(t)["user"].(map[string]any)["id"].(string)
+	set := ov.json(t)["settings"].(map[string]any)
+	set["state_assignees"] = map[string]string{"Karnataka": authorID}
+	if r := author.do("PUT", "/alerts/internal/settings", set); r.Status != 403 {
+		t.Fatalf("only the platform administrator changes internal settings: %d", r.Status)
+	}
+	if r := padmin.do("PUT", "/alerts/internal/settings", set); r.Status != 200 {
+		t.Fatalf("settings: %d %s", r.Status, r.Body)
+	}
+	run := func() {
+		t.Helper()
+		// the clock moves by weeks, past the session timeouts: sign in again
+		author.alertsLogin("author.demo@records.example", DemoPassword)
+		padmin.alertsLogin("platform_admin.demo@records.example", DemoPassword)
+		tenant.alertsLogin("mw-client@example.com", "correct horse battery")
+		other.alertsLogin("mw-other@example.com", "correct horse battery")
+		if r := author.do("POST", "/alerts/internal/run", nil); r.Status != 200 {
+			t.Fatalf("run: %d %s", r.Status, r.Body)
+		}
+	}
+	run() // 2 Oct: T-30
+	run() // same day again: nothing new
+	for _, d := range [][3]int{{2026, 10, 10}, {2026, 10, 18}, {2026, 10, 25}, {2026, 10, 31}, {2026, 11, 1}, {2026, 11, 2}, {2026, 11, 4}} {
+		alertsSetDay(e, d[0], d[1], d[2])
+		run()
+	}
+	if got := strings.Join(alertsReminderStages(t, author, "mw_revision"), ","); got != "T-1,T-14,T-30,T-7,due_today,overdue,overdue" {
+		t.Fatalf("author's alert sequence: %s", got)
+	}
+	if esc := strings.Join(alertsReminderStages(t, padmin, "mw_revision"), ","); !strings.Contains(esc, "escalated") {
+		t.Fatalf("after 3 days overdue the platform administrator is escalated to: %s", esc)
+	}
+	task := alertsFindTask(t, author, "Karnataka MW/VDA revision")
+	if task == nil || task["owner_id"] != authorID || task["status"] == "done" || len(task["history"].([]any)) < 7 ||
+		!strings.Contains(fmt.Sprint(task["summary"]), "/governance/releases") || !strings.Contains(fmt.Sprint(task["summary"]), "/governance/rules") {
+		t.Fatalf("revision task: %v", task)
+	}
+	// V closes the cycle as published with rates effective 1 Nov
+	fake.edit(func(st *alertsReviewState) {
+		st.MW[0].Status = "current"
+		st.Published = append(st.Published, alertsMWPublication{Key: "mw:Karnataka:2026-11-01|c1", State: "Karnataka", Effective: "2026-11-01"})
+	})
+	alertsSetDay(e, 2026, 11, 5)
+	run()
+	before := len(alertsReminderStages(t, author, "mw_revision"))
+	run()
+	if len(alertsReminderStages(t, author, "mw_revision")) != before {
+		t.Fatal("no more alerts once the cycle is closed")
+	}
+	if tk := alertsFindTask(t, author, "Karnataka MW/VDA revision"); tk["status"] != "done" {
+		t.Fatalf("the close-out closes the task: %v", tk["status"])
+	}
+	var notice map[string]any
+	for _, x := range tenant.do("GET", "/notifications?kind=reminder", nil).json(t)["items"].([]any) {
+		if x.(map[string]any)["title"] == "Revised minimum wages for Karnataka effective 2026-11-01; re-validate 2026-11" {
+			if notice != nil {
+				t.Fatal("the client is told once")
+			}
+			notice = x.(map[string]any)
+		}
+	}
+	if notice == nil {
+		t.Fatal("the Karnataka client is told about the revised rates")
+	}
+	if n := len(other.do("GET", "/alerts/mw-notices", nil).json(t)["items"].([]any)); n != 0 {
+		t.Fatal("an org without a Karnataka location gets no notice")
+	}
+	ns := tenant.do("GET", "/alerts/mw-notices", nil).json(t)["items"].([]any)
+	if len(ns) != 1 {
+		t.Fatalf("client notices: %v", ns)
+	}
+	nid := ns[0].(map[string]any)["id"].(string)
+	if r := tenant.do("POST", "/alerts/mw-notices/"+nid+"/revalidate", nil); r.Status != 422 {
+		t.Fatalf("no data for 2026-11 yet: %d %s", r.Status, r.Body)
+	}
+	if r := other.do("POST", "/alerts/mw-notices/"+nid+"/revalidate", nil); r.Status != 404 {
+		t.Fatalf("another org's notice: %d", r.Status)
+	}
+}
+
+func TestAlertsMWRevalidateOneClick(t *testing.T) {
+	e := newAlertsEnv(t, time.Date(2026, 10, 2, 4, 30, 0, 0, time.UTC))
+	a := e.client().mustRegister("mw-reval@example.com")
+	a.sample()
+	var period string
+	var dss []map[string]any
+	if err := json.Unmarshal(a.do("GET", "/datasets", nil).Body, &dss); err != nil {
+		t.Fatal(err)
+	}
+	for _, d := range dss {
+		ps := d["periods"].([]any)
+		period = ps[len(ps)-1].(string)
+	}
+	if period == "" {
+		t.Skip("sample dataset has no periods")
+	}
+	if n := e.srv.AlertsMWPublished("synthetic|1", "Karnataka", period+"-01", period); n != 1 {
+		t.Fatalf("orgs notified: %d", n)
+	}
+	if n := e.srv.AlertsMWPublished("synthetic|1", "Karnataka", period+"-01", period); n != 0 {
+		t.Fatal("a publication is announced once")
+	}
+	nid := a.do("GET", "/alerts/mw-notices", nil).json(t)["items"].([]any)[0].(map[string]any)["id"].(string)
+	r := a.do("POST", "/alerts/mw-notices/"+nid+"/revalidate", nil)
+	if r.Status != 200 || !strings.Contains(fmt.Sprint(r.json(t)["result"]), "checks run") {
+		t.Fatalf("revalidate: %d %s", r.Status, r.Body)
+	}
+}
+
+func TestAlertsQuarterlyFreshnessReview(t *testing.T) {
+	e := newAlertsEnv(t, time.Date(2026, 10, 2, 4, 30, 0, 0, time.UTC))
+	if err := e.srv.SeedPlatform(); err != nil {
+		t.Fatal(err)
+	}
+	fake := &alertsFakeReview{st: alertsReviewState{Quarterly: []alertsQuarterItem{
+		{ID: "q:2026-10-01:pt:Karnataka", Quarter: "2026-10-01", Family: "Professional tax slabs", State: "Karnataka"},
+		{ID: "q:2026-10-01:lwf:Delhi", Quarter: "2026-10-01", Family: "Labour welfare fund rates", State: "Delhi"}}}}
+	fake.install(t)
+	author := e.client().alertsLogin("author.demo@records.example", DemoPassword)
+	padmin := e.client().alertsLogin("platform_admin.demo@records.example", DemoPassword)
+	qs := author.do("GET", "/alerts/internal", nil).json(t)["quarters"].([]any)
+	if len(qs) != 1 {
+		t.Fatalf("one checklist per quarter: %v", qs)
+	}
+	q := qs[0].(map[string]any)
+	if q["due_date"] != "2026-10-16" || q["total"].(float64) != 2 || q["closed"].(float64) != 0 {
+		t.Fatalf("checklist: %v", q)
+	}
+	author.do("POST", "/alerts/internal/run", nil) // 2 Oct: 14 days to the close-out date, no lead time matches
+	alertsSetDay(e, 2026, 10, 20)                  // 4 days past: overdue and escalated
+	author.do("POST", "/alerts/internal/run", nil)
+	if got := strings.Join(alertsReminderStages(t, padmin, "freshness_review"), ","); !strings.Contains(got, "escalated") {
+		t.Fatalf("an open review past its window escalates: %s", got)
+	}
+	tk := alertsFindTask(t, author, "Quarterly freshness review")
+	if tk == nil || tk["status"] == "done" {
+		t.Fatalf("checklist task: %v", tk)
+	}
+	fake.edit(func(st *alertsReviewState) { st.Quarterly[0].Closed = true })
+	if q := author.do("GET", "/alerts/internal", nil).json(t)["quarters"].([]any)[0].(map[string]any); q["closed"].(float64) != 1 {
+		t.Fatalf("progress: %v", q)
+	}
+	fake.edit(func(st *alertsReviewState) { st.Quarterly[1].Closed = true })
+	alertsSetDay(e, 2026, 10, 21)
+	author.alertsLogin("author.demo@records.example", DemoPassword)
+	padmin.alertsLogin("platform_admin.demo@records.example", DemoPassword)
+	before := len(alertsReminderStages(t, padmin, "freshness_review"))
+	author.do("POST", "/alerts/internal/run", nil)
+	if len(alertsReminderStages(t, padmin, "freshness_review")) != before {
+		t.Fatal("a closed review is not chased")
+	}
+	if tk := alertsFindTask(t, author, "Quarterly freshness review"); tk["status"] != "done" {
+		t.Fatalf("closing every item closes the task: %v", tk["status"])
+	}
+	// the next quarter's items make a second checklist
+	fake.edit(func(st *alertsReviewState) {
+		st.Quarterly = append(st.Quarterly, alertsQuarterItem{ID: "q:2027-01-01:pt:Karnataka", Quarter: "2027-01-01", Family: "Professional tax slabs", State: "Karnataka"})
+	})
+	if n := len(author.do("GET", "/alerts/internal", nil).json(t)["quarters"].([]any)); n != 2 {
+		t.Fatalf("2027-Q1 checklist: %d", n)
 	}
 }

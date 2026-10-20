@@ -105,6 +105,24 @@ in KAR02 "Open client workspace" sets the acting org in the browser (`api.js` se
 behalf of client Y" is read from E's audit entries for the grant and shown in the client's "Managed service
 requests" view and in the case timeline.
 
+**Returns desk — paths, queue, packs (C; to R and N).** Every return in the universe (`GET /api/v2/returns/universe`,
+paginated, `platform/returns_universe.go`) is an `RDReturn {id: tpl:<form>|gen:<rule>|rm:<master row>, name, form, act,
+act_code, state, frequency, mode: online|offline|hybrid, portal{name,url}, authority, filed_by, paths: [derived?, direct],
+template, generator, fields[], tables[], generic_form, steps[], documents[], copies, signatures, due, penalty,
+provenance, sources[]}`. Until R delivers, the universe is assembled from the workbench templates, the return-file
+generators and the owner's RETURNS_MASTER rows (a row without a field list gets a generic form, flagged
+`generic_form`). **R:** set `rdUniverseLoader func() []RDReturn`; its entries replace ours by id and add new ones; give
+each return its `fields`/`tables` (the direct-entry form) and `paths`. The workbench opens a direct draft for any
+universe id (`POST /workbench/drafts {form_id, path: derived|direct}`); derived drafts exist for templates with
+bindings, and generator returns are derived from their calendar item. **N:** the queue (`GET /returns/queue`, sorted
+overdue first, then by due date, filed last; filters location_id, act, authority, mode, status, readiness) reads
+`penaltyExposure(penaltyFamilyForAct(act))` and sends chasers with `alertsNotify` (`POST /returns/queue/{id}/chase`,
+in-app only, recorded in the return's filing history). Packs: `POST /returns/packs {return_ids}` →
+`GET /returns/packs/{id}/download.zip` (INDEX.csv/html; online: upload files, FILING_GUIDE, ACKNOWLEDGEMENT_RECORD;
+offline: RETURN, COVERING_LETTER and ACKNOWLEDGEMENT_SLIP as PDF, or HTML when no print engine is configured, and the
+guide). Letters take designation from the return's authority and office/circle/district from A's location
+jurisdiction; anything not on record (office postal address always, for now) is a marked `[VERIFY: …]` blank.
+
 ## Workstream B notes (approvals, facts, requests, advisory, delivery, mapping)
 
 **Approvals (all).** `GET/POST /api/v2/approvals`, `GET /approvals/{id}`, `POST /approvals/{id}/decision {decision: approve|reject|request_changes, note, expected_version_hash?}`, `POST /approvals/{id}/withdraw`, `GET /review/subjects/{type}/{id}` (review state preview → submitted → approved → released). Subject types bundle, return_generation, notice_pack are built in. **To D:** register `layout_release` / `rule_release` with `registerApprovalSubject(type, resolver)` (approvals.go; the resolver returns the current version hash) and call `s.requestApproval(a, approvalReq{...})`; maker ≠ checker and stale-version checks then apply. The bundle download gate reads both the org setting (`PUT /review/settings`) and D's published workflow toggle `require_approval_before_download`.
@@ -131,7 +149,7 @@ CL-RUN-04 `GET/POST /rr/template-resolver`, `GET /rr/template-status?key=` (`blo
 **Safe calculations.** The binding grammar gains `op.sum|diff|product:<numeric bindings>` and `op.count:att=<code>`
 (`library/ops.go`, resolved in `statutory/ops.go`); nothing is evaluated as an expression. **Page setup**
 (`statutory.PageSetup`, passed by `statutory.WithPageSetup(ctx)`): minimum size, margins, watermark zone; bundles of
-builder formats use it via `s.govRenderContext`. **Dry run** `(*statutory.Renderer).Inspect` returns cells and the
+builder formats use it via `govRenderPage` (the page setup of the version used). **Dry run** `(*statutory.Renderer).Inspect` returns cells and the
 page plan without printing.
 
 **Runtime layering.** Published builder formats are merged into a clone of the catalogue (`library.Clone` + `Merge`;
@@ -151,6 +169,31 @@ APPLICABILITY_MATRIX, STATE_ACT_COVERAGE, RECOGNITION_SCHEMA and TEMPLATE_INVENT
 workbook (`tools/owner_rr/build_obligations.py`; source sha256 recorded; owner_supplied_unverified; the xlsx is not
 committed). Each obligation is linked to a library format when the form number and state match (HIGH); others are
 REVIEW / LOW / NOT_FOUND and appear in the resolver queue (OPS-TPL-01) and the tenant resolver (CL-RUN-04).
+
+**Date-wise versions.** Every publication carries `effective_from` (YYYY-MM-DD) and optional `effective_to`.
+`POST /gov/releases/{id}/publish` takes `effective_from` (default: first day of next month), `effective_to` and
+`acknowledge_locked_packs`; a past date over locked final packs of that format (H's `FinalPackLock`) answers 409
+`backdated_over_locked_packs` with `locked_packs` until acknowledged. Publishing clips the version in force to the
+day before and supersedes later-starting ones; rollback restores both. `GET /gov/releases/{id}/publish-preview
+?effective_from=` returns the default date, the timeline and the locked packs per layout. A wage period uses the
+version in force on its first day (else one that starts inside it): `s.govEntryFor(orgID, formatID, period)` is used
+by bundles (`renderItem`) and the library preview (`?period=`); the library listing shows the version in force
+today. Release items carry `timeline`, `changes_from_published` and `published_version`; `/gov/publications`
+carries `effective_from`, `effective_to`, `layout_id`, `replaces_base`.
+
+**Editing a published format.** `POST /gov/layouts/{id}/edit-published` `{publication_id, expected_revision}` starts a
+new draft revision from that version's draft (409 `history_pruned` if gone); `/diff?from=published` and the submit
+step show what changed against it.
+
+**PG-17 (formats with no data bindings).** A bundle item whose layout has no column or header bound to employee or
+wage data (only serial, signature, location, org, period or hand-filled columns) fails as blocked with code
+`NO_DATA_BINDINGS` ("Layout has no data bindings … open it in the register builder") instead of printing an empty
+register as done. `GET /gov/library/needs-bindings?q=` lists those catalogue formats (62 of 701 by this rule; the gap
+row counted 94 with a looser definition) with the fixing draft's `layout_id`. `POST /gov/layouts` with
+`{start: "copy", format_id, replace: true}` drafts a fix under the same format id (one open fix per format; a second
+gets 409 `already_fixing` with `layout_id`); once published it overrides the catalogue entry from its effective date
+(`library.Catalogue.Override` on a clone). **For Q:** D changed only `renderItem` in `bundles.go` (version lookup
+and the blocker); bundle presets are Q's. A preset that includes such a format will show it as blocked.
 
 ## Workstream F notes (validation rules and masters)
 
@@ -208,3 +251,94 @@ snapshot stores its config version and components, per company, location, Act an
 daily overdue chaser to the owner (level 1); after 3 days overdue, administrators are chased (level 2). Chasers are
 in-app only. Only the owner or a holder of `task.manage` closes a task. Finding tasks auto-close when a recomputed
 snapshot of the same period no longer has the finding.
+
+## Workstream N notes (compliance calendar, reminders, outbox, penalty reference)
+
+**Screens.** CL-CAL-01 Compliance calendar, CL-CAL-02 Reminder settings, CL-CAL-03 Outbox, CL-CAL-04 Penalty reference
+(`frontend/src/v2/alerts-nav.js`, pages in `pages/alerts/`), the "Due and overdue" widget on HOME02 and MySpace intents
+`due_week`, `overdue_all`, `penalty` (`chat-alerts.js`). Capabilities: `alerts.read` and `alerts.subscribe` (every tenant role),
+`alerts.configure`, `alerts.outbox`, `alerts.run` (tenant administrators).
+**API.** `GET /alerts/calendar?from&to&view=month|year&location_id&entity_id&kind`, `GET /alerts/summary?days`, `GET|PUT /alerts/settings`,
+`GET|PUT /alerts/preferences`, `GET /alerts/reminders`, `GET /alerts/outbox`, `GET /alerts/runs`, `POST /reminders/run`,
+`GET|POST|DELETE /alerts/feed`, public `GET /alerts/calendar.ics?token=` (revocable; sha256 stored), `GET /alerts/penalties?family&q`.
+**Sources, not copies.** The calendar is recomputed from the returns calendar (+ C's filing state), bundles and pack locks (H), notices
+packs, location registrations (`registration_valid_to`, contractor `licence_valid_to`, BOCW end date), datasets, B's information
+requests and H's tasks. Task due-soon and in-app chasers stay with H; N adds only email/WhatsApp copies of task reminders.
+**In-app.** Reminders are E's notifications with `kind: "reminder"` and the new optional `user_ids` (addressed members only).
+**Outbox mode.** `Notifier` adapters (SMTP, WhatsApp Cloud API) are configured only with every `RECORDS_SMTP_*` / `RECORDS_WHATSAPP_*` key
+and `RECORDS_NOTIFY_LIVE=1`; until then messages stay "not sent — channel not configured" (GAPS PG-25). Storage: `DATA_DIR/alerts.json`
+behind `alertsRepo`. Scheduler: `RECORDS_REMINDER_INTERVAL` (off when unset); idempotent per item, recipient, stage, channel and day.
+**To R.** Set `ownerPenaltyMatrixLoader` (alerts_penalties.go) to return the G_PENALTY_MATRIX rows; the penalty screen then shows them
+beside the public-source entries as owner_supplied_unverified.
+
+## Workstream P notes (layered applicability)
+
+Model and sources: `docs/research/APPLICABILITY_MODEL.md`. Per-Act appropriate government: `backend/compliance/sphere.v1.json`
+(provenance records_research_unverified). `compliance.ResolveLayered` groups registers as Company-level / Location /
+Contractor with `why[]` per register. API: `/applicability/sphere`, `/entities/{id}/applicability-defaults`,
+`/locations/{id}/applicability-settings`, `/entities/{id}/applicability-layers?period=`.
+
+**To A.** P stores its defaults and location overrides in its own entity doc `applicability_layers` (no change to your
+`profile`/`settings` docs; they are read as fallbacks: industry tags, AG default, headcounts; settings `ag_overrides`).
+Additive UI: one card in `CompanySettings.vue`, one card in `LocationDetail.vue`, a tab "Applicability" (route
+`CL-APP-01`, `/organizations/:id/applicability`) in `CompanyTabs.vue`/`routes.js`/`pages.js`; the tab list assertion in
+`tests/v2-org-portfolio.test.js` gained 'Applicability'. Contractors are read from the location profile and
+`Location.Contractor`.
+**To F.** `workforce.Employee` gains `mw_scheduled_employment` and `mw_appropriate_government` (central|state), as
+optional Employees columns of the upload (with mapping synonyms). Call
+`compliance.ResolveEmployeeMW(emp, loc, "YYYY-MM-DD", nil)` → `{act, government, government_source, area ("Central" or
+the State), scheduled_employment, scheduled_source, zone, zone_source, skill, skill_source, basis}`; pass a
+`*MWLocationDefault` (from `compliance.MWDefaultFor`) to use the location's per-Act decision and industry. When
+`loc.AGByAct` is set it is used; otherwise `loc.AppropriateGovernment`, else State.
+**To T.** Take the scope from `LayeredResult.groups[].registers[]` with status `applicable` or `to_confirm`;
+`format_ids` lists the library formats (empty when no format renders the owner row).
+**To H.** `Resolve` honours `Location.AGByAct` (json "-", never stored) when set; with no map nothing changes.
+
+## Workstream F — Code on Wages 50% rule: restructure on wages.complymgmt.ai (hand-off)
+
+**What.** Wherever the s.2(y) / 50% finding appears (check `PLAT_WAGE_DEFINITION`, rule `COW-001`), the card "Restructure on wages.complymgmt.ai — 3 steps" (`frontend/src/v2/components/WagesRestructure.vue`): (1) download the restructuring workbook, (2) open the wages site and upload it, (3) bring the returned structure back, which re-validates. Records sends nothing to the other site.
+**Where it is shown.** Validation results (with the finding group, and in "More findings are available" below Platinum), RestructurePanel, advisory (B: AdvisoryStep under the restructuring section), insights recommendations and the anomaly report (H: new category `excluded_pay`, fed by the engine finding; saved anomaly configurations get new default categories appended), MySpace (intent "restructure my wages" → card `restructure`). **Readiness ledger:** no screen exists yet; its owner should render `<WagesRestructure :dataset-id :period :affected />` next to the s.2(y) row.
+**API.** `GET /api/v2/restructure/handoff` (public: url, host, steps, tier_required), `GET /restructure/workbook.xlsx?dataset_id&period` (validation.run, Platinum; sheets Read me / Employees / Components / Component structure; employee codes only), `POST /restructure/import` (fact.write; the "Component structure" sheet as xlsx or csv; each changed row becomes the organisation's component decision, the same record RUN07 writes, note "brought back from <host>").
+**Address.** CMS block `wages.url` (ADM01) when published, else `RECORDS_WAGES_URL`, else `https://wages.complymgmt.ai`; http(s) only. **To I:** when the module connector for wages.complymgmt.ai lands, the card should take its entitlement and deep link from the connector and keep the manual three steps as the fallback.
+**Tier.** Below Platinum the card shows "available on Platinum" with the link; the workbook download is refused (402) server-side.
+**Fix included.** With the real engine `s.comp` is the governance view, which did not pass `WithWageClassification` / `WithMasters` through; RUN07 decisions and validation masters were silently ignored. The view now delegates both (wages_handoff.go); the round-trip test runs on the real engine.
+**Plan statement (D-020).** Reports below Platinum carry `not_on_plan` (per family: rules not included and the plans that include them) and `plan_statement` ("… This is not a full check."), shown in the results and the MySpace validation card.
+**Categories.** Every rule has `category` (statutory | arithmetic | logical | data_quality | cross_domain); reports carry `categories` summaries, findings carry `category`, `GET /validation/rules` returns `categories` with per-plan counts.
+
+## Workstream V notes (parameter freshness and review cycles)
+
+**Data.** `backend/compliance/freshness.v1.json` (one entry per parameter family and jurisdiction: as_of,
+covered_through, last_verified, next_expected_revision, cycle, research result, conflicts), `mw_calendar.v1.json`
+(minimum-wage revision calendar: cycle, basis, last notification seen, effective date held, for 36 states/UTs and the
+Central sphere) and `rules/research.v1.json` (researched rows, provenance `records_research_unverified`, sources with
+sha256, conflicts with owner values, unreachable sites). Generated by `tools/freshness/build_freshness.py`; report in
+`docs/research/FRESHNESS_REPORT.md`. Go: `compliance.FreshnessEntries/FreshnessFor/FreshnessStatus/FreshnessView`,
+`compliance.MWCalendar/MWCycleStatus/QuarterlyReviewItems`, `compliance.Research()`.
+
+**API.** Public `GET /freshness` (no tenant data). Platform org only: `GET /admin/freshness` (`freshness.read`),
+`POST /admin/freshness/review` (`freshness.review`), `GET /admin/freshness/reviews`, `POST /admin/freshness/reviews/close`
+(JSON or multipart with `file`; minimum wages close as `published` with a published GOV04 release carrying
+`min_wage.monthly` rows for the state, or `no_revision`; quarterly items as `updated` or `confirmed_unchanged`; a https
+source is always required), `POST /admin/freshness/quarterly/run`, `GET|PUT /admin/freshness/settings`. Screen
+ADM-FRESH-01 `/records/workspace/admin/freshness` (administration › platform, governance › govern).
+
+**To F (validation).** `ValidationReport.freshness` lists the families a run used, with status and `stale_for_period`.
+Two small hooks in F's files: `c.noteFresh` in `c.use` (validate.go) and, in `mwFloor` (rules_mw.go), a researched row
+is consulted only after the owner tables have no row in force on the date (step 2b), before params.v1.json. Owner rows
+always win; a research row prints "[researched rate, not owner-verified]".
+
+**To N (alerts).** One close-out route only: freshness close-outs live at `POST /admin/freshness/reviews/close`
+(`handleFreshnessClose`, freshness_reviews.go); N's `/alerts/freshness/{id}/close` (`handleAlertFreshnessClose`) closes
+N's checklist entries and should not record a second parameter close-out. Wire N's sources to V:
+`alertsMWRevisionSource = func(s *Server) []MWRevisionExpectation` from `s.FreshnessMWExpectations()` (state, label,
+expected date, source, status, item id; a watched date no longer listed has been closed here) and
+`alertsFreshnessSource` from `FreshnessReviewFamilies()`. V also posts in-app "Parameter due for review" notifications
+(kind `reminder`) to the platform org once a week per due/stale family (`s.FreshnessReviewNotify`) and one per
+quarterly batch (`s.FreshnessQuarterlyEnsure`, idempotent; safe for N's scheduler to call).
+
+**To R / N (returns calendar).** Conflict VC-014: EPFO extended the September 2026 ECR / PF remittance to 31 Oct 2026
+(circular 13.10.2026, secondary); the owner calendar row has 15 Oct 2026. Not changed by V.
+
+**To K (settings).** Review settings (upcoming N days, overdue M days, quarter start months, per-state cycle overrides)
+are stored in `DATA_DIR/freshness_reviews.json` behind `freshnessReviewStore` until the settings registry carries them;
+keys `upcoming_days`, `overdue_days`, `quarter_start_months`, `cycles`.
