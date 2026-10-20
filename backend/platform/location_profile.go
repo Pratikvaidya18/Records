@@ -102,6 +102,8 @@ func locationApplyAddress(l *workforce.Location, p *LocationProfile, in location
 	}
 	if p.MWZone, ok = cleanText(in.MWZone, 40); !ok {
 		errs = append(errs, "minimum-wage zone must be plain text")
+	} else if p.MWZone != "" {
+		l.MWZone = p.MWZone // the checks read the zone from the location record
 	}
 	switch c := strings.ToUpper(strings.TrimSpace(in.CountryCode)); c {
 	case "", "IN":

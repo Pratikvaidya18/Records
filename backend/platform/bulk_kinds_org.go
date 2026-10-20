@@ -37,7 +37,7 @@ func bulkMembersKind() *bulkKind {
 			{Name: "Name", Req: true, Help: "Full name (new members; an existing member's name is not changed here).", Example: "Synthetic Preparer"},
 			{Name: "Role", Req: true, Help: "Role id as listed on People and access, e.g. company_preparer, location_user, auditor.", Example: "location_user"},
 			{Name: "Locations", Help: "Location codes or names separated by ; — only for a location user.", Example: "PNQ01"},
-			{Name: "Initial Password", Help: fmt.Sprintf("New members only, %d to %d characters; share it privately. Never stored in the file Records keeps.", minPasswordLen, maxPasswordLen), Example: "synthetic-start-2026"},
+			{Name: "Initial Password", Help: fmt.Sprintf("New members only, %d to %d characters; share it privately. Ignored for existing members: upload never changes a password.", minPasswordLen, maxPasswordLen), Example: "synthetic-start-2026"},
 		},
 		Notes: []string{"Existing members are matched by email; their role and locations are updated. Members are not removed by upload.",
 			"The organisation keeps at least one administrator: a file that would remove the last one is refused."},
@@ -121,10 +121,6 @@ func planBulkMembers(c *bulkCtx) error {
 				}
 				return nil
 			})
-			return
-		}
-		if pw != "" {
-			c.fail(r, email, "leave Initial Password blank for an existing member; passwords are not changed by upload")
 			return
 		}
 		d, _ := effectiveRole(cur, a.Org.Kind)

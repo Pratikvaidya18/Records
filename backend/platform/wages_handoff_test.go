@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"interim-registers/compliance"
+	"interim-registers/workforce"
 )
 
 // newRealEngineEnv runs the platform with the real compliance engine (behind
@@ -204,5 +205,30 @@ func TestWagesWorkbookGateContentAndRoundTrip(t *testing.T) {
 	}
 	if r := c.wagesImport("returned.csv", []byte("component_key,new_s2y_class,new_clause\nbonus,excluded,a\n")); r.Status != 200 {
 		t.Fatalf("csv import %d %s", r.Status, r.Body)
+	}
+}
+
+// The engine's s.2(y) finding surfaces as the excluded-pay anomaly, whose
+// fix points to the restructuring hand-off; a configuration saved before
+// the category existed still gets it.
+func TestWagesExcludedPayAnomaly(t *testing.T) {
+	cfg := hDefaultAnomalyConfig("org")
+	ds := workforce.Dataset{Employees: []workforce.Employee{{Code: "E1", Name: "Synthetic One"}}}
+	f := workforce.Finding{Check: "PLAT_WAGE_DEFINITION", Severity: "warning", Employee: "E1", LocationID: "L1", Period: "2026-08", Field: "earnings", Observed: "30000.00 excluded", Expected: "≤ 25000.00"}
+	out, _ := hComputeAnomalies(cfg, ds, []workforce.Location{{ID: "L1", Name: "Site"}}, []workforce.Finding{f})
+	var got *InsightAnomaly
+	for i := range out {
+		if out[i].Key == "excluded_pay" {
+			got = &out[i]
+		}
+	}
+	if got == nil || len(got.Rows) != 1 || !strings.Contains(got.Fix, "wages.complymgmt.ai") || strings.Contains(got.Finding, "%!") {
+		t.Fatalf("excluded_pay anomaly %+v", got)
+	}
+	old := cfg
+	old.Categories = old.Categories[:len(old.Categories)-1]
+	merged := hWithNewCategories(old, cfg)
+	if len(merged.Categories) != len(cfg.Categories) || merged.Categories[len(merged.Categories)-1].Key != "excluded_pay" {
+		t.Fatalf("merged categories %v", merged.Categories)
 	}
 }
