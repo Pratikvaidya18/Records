@@ -437,9 +437,9 @@ type FormatEntry struct {
 	// set in the register builder). "" = the capacity the form's signature line
 	// names, else the employer (D-025).
 	SignatoryCapacity string `json:"signatory_capacity,omitempty"`
-	SourceStatus string `json:"source_status,omitempty"`
-	RulesStatus  string `json:"rules_status,omitempty"`
-	Preferred    *bool  `json:"preferred,omitempty"`
+	SourceStatus      string `json:"source_status,omitempty"`
+	RulesStatus       string `json:"rules_status,omitempty"`
+	Preferred         *bool  `json:"preferred,omitempty"`
 }
 
 type FormatSource struct {

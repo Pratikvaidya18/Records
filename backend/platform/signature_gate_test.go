@@ -36,7 +36,6 @@ func (c *client) handSign(t *testing.T, bundleID string, n int, scan []byte) res
 	return c.raw("POST", "/bundles/"+bundleID+"/items/"+itoa(n)+"/hand-signed", &buf, mw.FormDataContentType(), map[string]string{"X-CSRF-Token": c.csrf})
 }
 
-
 func TestUnsignedRegistersBlockLockUntilSignedDigitallyOrByHand(t *testing.T) {
 	enforceSignatures(t)
 	_, c := statutoryFakeEnv(t)
@@ -44,7 +43,9 @@ func TestUnsignedRegistersBlockLockUntilSignedDigitallyOrByHand(t *testing.T) {
 	r := c.do("POST", "/bundles", map[string]any{"dataset_id": ds, "period_from": "2026-09", "period_to": "2026-09", "location_ids": []string{pune}})
 	id := r.json(t)["id"].(string)
 	waitBundleDone(t, c, id)
-	lock := func() resp { return c.do("POST", "/bundles/"+id+"/lock", map[string]any{"confirm": true, "comment": "Final for inspection"}) }
+	lock := func() resp {
+		return c.do("POST", "/bundles/"+id+"/lock", map[string]any{"confirm": true, "comment": "Final for inspection"})
+	}
 	if r := lock(); r.Status != http.StatusConflict || !strings.Contains(string(r.Body), "unsigned_registers") {
 		t.Fatalf("lock of unsigned pack: %d %s", r.Status, r.Body)
 	}
