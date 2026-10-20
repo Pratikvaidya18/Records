@@ -807,7 +807,7 @@ func intakePDFTables(ctx context.Context, data []byte) ([][][]string, [][]int, *
 		if strings.Contains(strings.ToLower(string(out)), "password") {
 			return nil, nil, errIntakePwd
 		}
-		return nil, nil, errf(http.StatusUnprocessableEntity, "conversion_failed", "the PDF could not be read; export the table as .xlsx or .csv")
+		return nil, nil, errf(http.StatusUnsupportedMediaType, "unsupported_file", "the PDF could not be read; export the table as .xlsx or .csv")
 	}
 	text := string(out)
 	if len(strings.Join(strings.Fields(text), "")) < 20 {
