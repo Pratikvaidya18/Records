@@ -21,9 +21,11 @@ import Contracts from './Contracts.vue';
 import Assignments from './Assignments.vue';
 import LayeredApplicability from './LayeredApplicability.vue';
 import AudienceCopies from './AudienceCopies.vue';
+import EmployeeTransfers from './EmployeeTransfers.vue';
 import ContractorCompliance from './ContractorCompliance.vue'; // workstream Y
 import ContractCompliance from './ContractCompliance.vue'; // workstream Y
 import ContractorPortal from './ContractorPortal.vue'; // workstream Y
+import PEContractors from './PEContractors.vue'; // workstream Y
 export {default as ChooseClient} from './ChooseClient.vue';
 
 export const ORG_PAGES = {
@@ -32,5 +34,5 @@ export const ORG_PAGES = {
   'CL-LOC-01': [CompanyLocations], 'CL-LOC-02': [LocationUpload], 'CL-LOC-03': [LocationDetail], 'CL-LOC-04': [Jurisdictions], 'CL-LOC-05': [Resolver],
   'CL-TEN-01': [Groups], 'CL-TEN-02': [Groups],
   'CL-APP-01': [LayeredApplicability],
-  CON01: [Clients], CON02: [ClientEngagement], CTR01: [Contracts], CTR02: [Assignments], CTR03: [AudienceCopies], CTR04: [ContractorCompliance], CTR05: [ContractCompliance], CTR06: [ContractorPortal],
+  CON01: [Clients], CON02: [ClientEngagement], CTR01: [Contracts], CTR02: [Assignments], CTR03: [AudienceCopies], CTR04: [ContractorCompliance], CTR05: [ContractCompliance], CTR06: [ContractorPortal], CTR07: [PEContractors], 'EMP-TR-01': [EmployeeTransfers],
 };

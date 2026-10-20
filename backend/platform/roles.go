@@ -407,6 +407,15 @@ var ccRoleCaps = map[string][]string{
 	"contractor_admin":    {"cc.read", "cc.portal", "cc.invite", "cc.configure"},
 	"contractor_preparer": {"cc.read", "cc.portal"},
 	"contractor_user":     {"cc.read", "cc.portal", "context.set"},
+	// a principal employer's own company tenant: contracts its contractors
+	// chose to share from their tenants (ccompliance_pe.go)
+	"company_admin":   {"cc.pe", "cc.pe.manage"},
+	"group_admin":     {"cc.pe", "cc.pe.manage"},
+	"company_user":    {"cc.pe"},
+	"preparer":        {"cc.pe"},
+	"reviewer":        {"cc.pe"},
+	"client_approver": {"cc.pe"},
+	"auditor":         {"cc.pe"},
 }
 
 func init() {

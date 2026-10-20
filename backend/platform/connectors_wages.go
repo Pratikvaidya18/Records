@@ -260,7 +260,7 @@ func (p *wagesHTTPProvider) do(ctx context.Context, method, path string, body an
 	req.Header.Set("Content-Type", "application/json")
 	res, err := p.client.Do(req)
 	if err != nil {
-		return fmt.Errorf("wages API unreachable: %w", connScrub(err))
+		return errors.New("the wages API could not be reached")
 	}
 	defer res.Body.Close()
 	b, _ := io.ReadAll(io.LimitReader(res.Body, 1<<20+1))
@@ -369,6 +369,7 @@ func (s *Server) registerWagesModuleRoutes() {
 	rt.addCap("POST", base+"/proposals", "source.write", s.handleWagesPropose)
 	rt.addCap("POST", base+"/proposals/{id}/review", "approval.decide", s.handleWagesReview)
 	rt.addCap("POST", base+"/proposals/{id}/apply", "approval.decide", s.handleWagesApply)
+	s.registerWagesAnalysisRoutes() // connectors_wages_analysis.go
 }
 
 func wagesManualSteps() map[string]any {
