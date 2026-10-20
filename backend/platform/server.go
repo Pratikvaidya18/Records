@@ -50,6 +50,7 @@ type Server struct {
 	dummyHash  string
 	admin      adminRuntime // phase 2: administration (admin_routes.go)
 	quick      quickRuntime // phase 2 Q: saved preset schedule (bundle_saved.go)
+	cc         ccHolder     // workstream Y: contractor compliance (ccompliance*.go)
 	alerts     alertsHolder // phase 2 N: compliance alerts and reminders (alerts.go)
 }
 
@@ -184,6 +185,7 @@ func (s *Server) routes() {
 	s.registerOrgRoutes()          // phase 2 A: entities, portfolios, contracts, work context
 	s.registerScopeRoutes()        // phase 2 H: scope, evidence, insights, tasks (scope.go)
 	s.registerRuleRoutes(rt)       // workstream F: rule catalogue and validation masters (rules_catalogue.go)
+	s.registerAmendRoutes()        // phase 2 O2: amendments after lock (amend.go)
 	s.registerAlertRoutes()        // phase 2 N: compliance calendar, reminders, outbox, penalty reference (alerts.go)
 	s.registerQuickRoutes(rt)      // phase 2 Q: quick bundles, saved presets, bundle output (bundle_quick.go)
 	s.registerTemplateRoutes()     // workstream T: tailored input template (template_tailored.go)
@@ -191,6 +193,10 @@ func (s *Server) routes() {
 	s.registerBulkRoutes()         // workstream U: bulk uploads and intake formats (bulk_import.go, intake_formats.go)
 	s.registerLayersRoutes()       // workstream P: layered applicability (applicability_layers.go)
 	s.registerFreshnessRoutes(rt)  // workstream V: parameter freshness (freshness.go)
+	s.registerSettingsRoutes(rt)   // workstream K: settings and decisions registry (settings.go)
+
+	// workstream Y: contractor compliance (ccompliance.go)
+	s.registerContractorComplianceRoutes()
 }
 
 // repoErr maps repository errors to API errors (ErrNotFound → 404).
