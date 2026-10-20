@@ -3,7 +3,7 @@
 package platform
 
 // A small QR code encoder (ISO/IEC 18004, byte mode, error correction level
-// M, versions 1–10) for the two-factor enrolment link, so no third-party
+// M, versions 1–15) for the two-factor enrolment link, so no third-party
 // library or service ever sees the shared secret. Output is an SVG of dark
 // modules. The construction follows the standard: finder, separator, timing
 // and alignment patterns, format and version information, Reed–Solomon
@@ -16,13 +16,15 @@ import (
 	"strings"
 )
 
-// qrBlocksM: per version (index 1–10), the level-M block layout as
+// qrBlocksM: per version (index 1–15), the level-M block layout as
 // {ec codewords per block, blocks of group 1, data per block in group 1,
 // blocks of group 2, data per block in group 2}.
-var qrBlocksM = [11][5]int{{}, {10, 1, 16, 0, 0}, {16, 1, 28, 0, 0}, {26, 1, 44, 0, 0}, {18, 2, 32, 0, 0}, {24, 2, 43, 0, 0},
-	{16, 4, 27, 0, 0}, {18, 4, 31, 0, 0}, {22, 2, 38, 2, 39}, {22, 3, 36, 2, 37}, {26, 4, 43, 1, 44}}
+var qrBlocksM = [16][5]int{{}, {10, 1, 16, 0, 0}, {16, 1, 28, 0, 0}, {26, 1, 44, 0, 0}, {18, 2, 32, 0, 0}, {24, 2, 43, 0, 0},
+	{16, 4, 27, 0, 0}, {18, 4, 31, 0, 0}, {22, 2, 38, 2, 39}, {22, 3, 36, 2, 37}, {26, 4, 43, 1, 44},
+	{30, 1, 50, 4, 51}, {22, 6, 36, 2, 37}, {22, 8, 37, 1, 38}, {24, 4, 40, 5, 41}, {24, 5, 41, 5, 42}}
 
-var qrAlign = [11][]int{{}, {}, {6, 18}, {6, 22}, {6, 26}, {6, 30}, {6, 34}, {6, 22, 38}, {6, 24, 42}, {6, 26, 46}, {6, 28, 50}}
+var qrAlign = [16][]int{{}, {}, {6, 18}, {6, 22}, {6, 26}, {6, 30}, {6, 34}, {6, 22, 38}, {6, 24, 42}, {6, 26, 46}, {6, 28, 50},
+	{6, 30, 54}, {6, 32, 58}, {6, 34, 62}, {6, 26, 46, 66}, {6, 26, 48, 70}}
 
 func qrGFMul(x, y byte) byte {
 	z := 0
@@ -75,7 +77,7 @@ func (q *qrCode) set(x, y int, dark bool) { q.mod[y][x], q.fn[y][x] = dark, true
 func qrEncode(text string) (*qrCode, error) {
 	data := []byte(text)
 	ver := 0
-	for v := 1; v <= 10; v++ {
+	for v := 1; v <= 15; v++ {
 		b := qrBlocksM[v]
 		capBits := (b[1]*b[2] + b[3]*b[4]) * 8
 		cc := 8
