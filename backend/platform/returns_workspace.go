@@ -128,7 +128,7 @@ func rwSniff(b []byte) (string, string, bool) {
 
 func (s *Server) rwView(a *authCtx, it workforce.ReturnDue) map[string]any {
 	f, has := s.rwFiling(a.Org.ID, it.ID)
-	today := s.now().Format("2006-01-02")
+	today := s.statutoryNow().Format("2006-01-02")
 	view := map[string]any{"return": it, "status": rwStatus(it, f, has, today), "evidence_required": true,
 		"note": "Generated or prepared files are drafts for filing on the portal. Records does not file returns; record the filing here with its acknowledgement."}
 	if has {
@@ -508,7 +508,7 @@ func (s *Server) handleRWVault(w http.ResponseWriter, r *http.Request, _ params,
 // GET /returns/summary?from=&to= — the returns summary dashboard (CL-RET-04).
 func (s *Server) handleRWSummary(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	q := r.URL.Query()
-	now := s.now()
+	now := s.statutoryNow()
 	from, to := q.Get("from"), q.Get("to")
 	if from == "" {
 		from = now.AddDate(0, -3, 0).Format("2006-01")
