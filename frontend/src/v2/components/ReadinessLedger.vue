@@ -5,6 +5,7 @@
 // grouped by the missing input with a one-click fix path. `refresh` posts
 // (after an upload or an answer: the server keeps the snapshot and announces
 // outputs that became possible); otherwise the ledger is only read.
+import ModulePrompt from './integrations/ModulePrompt.vue'; // workstream I
 import {ref, reactive, computed, watch} from 'vue';
 import ApiAlert from './ApiAlert.vue';
 import RLink from './RLink.vue';
@@ -147,6 +148,7 @@ const chatLink = () => '/myspace/records?complete=' + encodeURIComponent(led.val
       </div>
       <p v-else class="r-small r-muted">Nothing is pending: every applicable output can be produced from this data.</p>
     </template>
+    <ModulePrompt need="licence" compact /><!-- workstream I: licences live in the experience platform -->
   </section>
 </template>
 
