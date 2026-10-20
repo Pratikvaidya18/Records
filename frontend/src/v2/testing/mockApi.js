@@ -65,12 +65,25 @@ export function demoRuleCatalogue() {
     families: [{id: 'identity_master', label: 'Identity and employee master', rules: 1}, {id: 'data_quality', label: 'Data quality', rules: 1}, {id: 'deductions_fines', label: 'Deductions and fines', rules: 1}]};
 }
 
+// D-020: plans below Platinum state what they do not include.
+const DEMO_NOT_ON_PLAN = {
+  free: [{family: 'pf_epf', label: 'Provident fund (EPF)', rules: 21, tiers: ['basic']}, {family: 'esi', label: 'ESI', rules: 13, tiers: ['basic']}, {family: 'code_on_wages_definition', label: 'Code on Wages wage definition', rules: 3, tiers: ['platinum']}],
+  basic: [{family: 'wages_minimum', label: 'Minimum wages', rules: 10, tiers: ['premium']}, {family: 'code_on_wages_definition', label: 'Code on Wages wage definition', rules: 3, tiers: ['platinum']}],
+  premium: [{family: 'code_on_wages_definition', label: 'Code on Wages wage definition', rules: 3, tiers: ['platinum']}],
+};
+const PLAN_NAME = {free: 'Free', basic: 'Basic', premium: 'Premium'};
+
 export function demoReport(tier = 'free') {
+  const gaps = DEMO_NOT_ON_PLAN[tier] || [];
+  const planGap = gaps.length ? {not_on_plan: gaps, plan_statement: `Not included on the ${PLAN_NAME[tier]} plan, so no result is given for them: ${gaps.map(g => `${g.label} (${g.rules} rules)`).join(', ')} — ${gaps.reduce((n, g) => n + g.rules, 0)} of 289 rules. This is not a full check.`} : {};
+  const wageDef = tier === 'platinum' ? [{id: 'f3', tier: 'platinum', check: 'PLAT_WAGE_DEFINITION', rule_id: 'COW-001', family: 'code_on_wages_definition', severity: 'warning', blocking: false, employee: 'E004', location_id: 'loc-ggn', period: '2026-09', field: 'earnings', observed: '30000.00 excluded', expected: '≤ 25000.00', message: 'Excluded components exceed 50% of total remuneration: 5000.00 is added back to wages.', rule: {source: 'Code on Wages 2019 s.2(y)', status: 'corroborated_secondary'}}] : [];
   return {
+    ...planGap,
     tier, regime: 'labour_code', checks_run: 14, checks_passed: 11,
     findings: [
       {id: 'f1', tier: 'free', check: 'arith.gross', rule_id: 'ARITH-001', family: 'arithmetic', legal_ref: 'Payment of Wages Act 1936 s.13A', severity: 'error', blocking: true, employee: 'E004', location_id: 'loc-ggn', period: '2026-09', field: 'gross', observed: '20500.00', expected: '20000.00', message: 'Gross does not equal the sum of earnings.', remedy: 'Correct the gross or the earning components.', rule: {source: 'Records arithmetic rule', status: 'engineering_default'}},
       {id: 'f2', tier: 'free', check: 'identity.uan', rule_id: 'INTE-011', family: 'identity_master', severity: 'warning', blocking: false, employee: 'E002', location_id: 'loc-blr', period: '2026-09', field: 'uan', observed: '', expected: '12-digit UAN', message: 'UAN not supplied.', remedy: 'Add the UAN in the Employees sheet.', rule: {source: 'EPF Scheme 1952 para 36', status: 'official_verified'}},
+      ...wageDef,
     ],
     locked_by_tier: {premium: 12, basic: 0},
     unchecked: ['Minimum wage: table not loaded for Haryana'],
@@ -193,6 +206,9 @@ export function createMockApi(opts = {}) {
       if (rank.indexOf(body.tier) > rank.indexOf(state.subscription?.tier || 'free')) return json(402, {error: 'upgrade required', code: 'payment_required', required_tier: body.tier});
       return json(200, demoReport(body.tier));
     },
+    'GET /restructure/handoff': () => json(200, {url: 'https://wages.complymgmt.ai', host: 'wages.complymgmt.ai', tier_required: 'platinum', title: 'Restructure on wages.complymgmt.ai — 3 steps', steps: []}),
+    'GET /restructure/workbook.xlsx': () => state.subscription?.tier !== 'platinum' ? json(402, {error: 'upgrade required', code: 'payment_required', required_tier: 'platinum'}) : json(200, 'PK'),
+    'POST /restructure/import': () => json(200, {applied: [{key: 'hra', class: 'wages', clause: '', previous: 'excluded f'}], rows: 1, next: 'Re-validate to see the effect on the s.2(y) finding.'}),
     'POST /restructure': ({body}) => state.subscription?.tier !== 'platinum' ? json(402, {error: 'upgrade required', code: 'payment_required', required_tier: 'platinum'}) : json(200, {
       period: body.period, rule: {source: 'Code on Wages, 2019 s.2(y)', status: 'official_verified'}, summary: {employees: '4', affected: '1'},
       caveats: ['Proposal only; legal review required.'],
@@ -290,7 +306,7 @@ export function createMockApi(opts = {}) {
     if (typeof rawBody === 'string') { try { body = JSON.parse(rawBody); } catch { body = null; } }
     const r = resolve(method, path);
     if (!r) return json(404, {error: 'no route ' + method + ' ' + path, code: 'not_found'});
-    const isAuthRoute = path.startsWith('/auth/') || path === '/plans' || path === '/validation/rules';
+    const isAuthRoute = path.startsWith('/auth/') || path === '/plans' || path === '/validation/rules' || path === '/restructure/handoff';
     if (!isAuthRoute && !state.authed && !(opts.publicLibrary && path === '/library')) return json(401, {error: 'unauthorized', code: 'unauthorized'});
     if (method !== 'GET' && !path.startsWith('/auth/') && headers['X-CSRF-Token'] !== state.csrf) return json(403, {error: 'csrf', code: 'csrf'});
     return r.fn({body, query, params: r.params, headers});

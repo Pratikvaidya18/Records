@@ -4,6 +4,8 @@ package compliance
 
 import (
 	"fmt"
+	"strings"
+	"testing"
 
 	"interim-registers/workforce"
 )
@@ -65,4 +67,42 @@ var rcRcasesWages = []rcase{
 	{"BONU-089", "within the salary limit, 12 × 22 days worked, marked not eligible", rcBoth(rcBonusNotEligible, rcBonusYear("22")), "fail"},
 	{"BONU-089", "within the salary limit, 12 × 2 = 24 days worked, not eligible", rcBoth(rcBonusNotEligible, rcBonusYear("2")), "pass"},
 	{"BONU-089", "exactly 30 days (12 × 2.5), marked not eligible", rcBoth(rcBonusNotEligible, rcBonusYear("2.5")), "fail"},
+}
+
+// D-020: a Free, Basic or Premium result states which families it does not
+// include, with counts; Platinum includes everything.
+func TestRulePlanStatement(t *testing.T) {
+	f := rcRBase()
+	d := ds(f.emps, f.months...)
+	e := eng_(t)
+	for _, c := range []struct {
+		tier, plan string
+		empty      bool
+	}{{workforce.TierFree, "the Free plan", false}, {workforce.TierBasic, "the Basic plan", false}, {workforce.TierPremium, "the Premium plan", false}, {workforce.TierPlatinum, "", true}} {
+		rep := e.Validate(d, f.locs, nil, c.tier)
+		if c.empty {
+			if rep.PlanStatement != "" || len(rep.NotOnPlan) != 0 {
+				t.Errorf("%s: %q", c.tier, rep.PlanStatement)
+			}
+			continue
+		}
+		n := 0
+		for _, g := range rep.NotOnPlan {
+			n += g.Rules
+			for _, tr := range g.Tiers {
+				if tierRank[tr] <= tierRank[c.tier] {
+					t.Errorf("%s: %s lists tier %s, which the plan includes", c.tier, g.Family, tr)
+				}
+			}
+		}
+		if n != rep.RuleTotals.Locked {
+			t.Errorf("%s: %d rules not on the plan, %d locked outcomes", c.tier, n, rep.RuleTotals.Locked)
+		}
+		if !strings.Contains(rep.PlanStatement, "Not included on "+c.plan) || !strings.Contains(rep.PlanStatement, "This is not a full check.") {
+			t.Errorf("%s: %q", c.tier, rep.PlanStatement)
+		}
+	}
+	if rep := e.Validate(d, f.locs, nil, workforce.TierFree); !strings.Contains(rep.PlanStatement, "Provident fund (EPF) (") {
+		t.Errorf("free plan statement does not name PF: %q", rep.PlanStatement)
+	}
 }
