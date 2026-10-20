@@ -23,9 +23,9 @@ export const REQUEST_STATE = {
 };
 export const LINK_STATE = {active: {label: 'Active', cls: 'r-ok'}, expired: {label: 'Expired', cls: 'r-outline'}, revoked: {label: 'Revoked', cls: 'r-err'}};
 export const SOURCE_LABEL = {
-  template: 'Saved mapping', synonym: 'Org synonym', canonical: 'Field name', dictionary: 'Owner dictionary', suggestion: 'Suggestion (rule-based)', none: 'No match',
+  template: 'Saved mapping', synonym: 'Org synonym', canonical: 'Field name', dictionary: 'Owner dictionary', records_dictionary: 'Records dictionary', suggestion: 'Suggestion (rule-based)', none: 'No match',
 };
-export const SOURCE_CLASS = {template: 'r-ok', synonym: 'r-teal', canonical: 'r-info', dictionary: 'r-accent', suggestion: 'r-outline', none: 'r-outline'};
+export const SOURCE_CLASS = {template: 'r-ok', synonym: 'r-teal', canonical: 'r-info', dictionary: 'r-accent', records_dictionary: 'r-info', suggestion: 'r-outline', none: 'r-outline'};
 export const DATA_TYPE_LABEL = {employee: 'Employee', earnings: 'Earnings', attleave: 'Attendance / leave', accident: 'Accident', combined: 'Employee + earnings', unknown: 'Unknown', key: 'Key'};
 export const CLASS_LABEL = {wages: 'Wages', excluded: 'Excluded under s.2(y)', not_wages: 'Not wages'};
 
