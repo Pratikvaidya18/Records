@@ -8,6 +8,9 @@ import RLink from './RLink.vue';
 import ApiAlert from './ApiAlert.vue';
 import ProvBadge from './ProvBadge.vue';
 import RestructurePanel from './RestructurePanel.vue';
+import WagesRestructure from './WagesRestructure.vue';
+import TraceView from './TraceView.vue';
+import FreshnessBadges from './FreshnessBadges.vue'; // workstream V
 import {api} from '../api.js';
 import {can} from '../nav.js';
 import {store, run, runDataset, runDatasetPeriods, setRunDataset, locationName, currentTier, hasTier} from '../store.js';
@@ -22,10 +25,11 @@ const sevFilter = ref('');
 // rule outcomes the server reports, so counts and rows always agree.
 const famFilter = ref('');
 const bucketFilter = ref('');
+const catFilter = ref('');
 const STATUS_COLS = [['run', 'Run'], ['passed', 'Passed'], ['failed', 'Failed'], ['partial', 'Partly checked'], ['not_checked', 'Not checked'], ['not_applicable', 'Not applicable'], ['locked', 'Locked']];
 
 const datasetModel = computed({get: () => run.datasetId, set: v => setRunDataset(v)});
-watch(() => run.datasetId, () => { report.value = null; famFilter.value = ''; bucketFilter.value = ''; });
+watch(() => run.datasetId, () => { report.value = null; famFilter.value = ''; bucketFilter.value = ''; catFilter.value = ''; });
 
 const canRun = computed(() => can('validation.run') && (run.datasetId && run.periods.length && run.locationIds.length && !running.value));
 const whyNot = computed(() => !run.datasetId ? 'Choose a dataset.' : !run.periods.length ? 'Choose at least one period.' : !run.locationIds.length ? 'Choose at least one location.' : '');
@@ -46,12 +50,15 @@ async function go() {
 const ruleById = computed(() => Object.fromEntries((report.value?.rules || []).map(r => [r.id, r])));
 const allFindings = computed(() => report.value?.findings || []);
 const findings = computed(() => allFindings.value.filter(f =>
-  (!famFilter.value || f.family === famFilter.value) && (!bucketFilter.value || ruleById.value[f.rule_id]?.exception_bucket === bucketFilter.value)));
+  (!famFilter.value || f.family === famFilter.value) && (!bucketFilter.value || ruleById.value[f.rule_id]?.exception_bucket === bucketFilter.value) &&
+  (!catFilter.value || (f.category || ruleById.value[f.rule_id]?.category) === catFilter.value)));
+const categories = computed(() => report.value?.categories || []);
 const families = computed(() => report.value?.families || []);
 const buckets = computed(() => (report.value?.buckets || []).filter(b => b.findings > 0));
 const notCheckedRules = computed(() => (report.value?.rules || []).filter(r => r.status === 'not_checked' || r.status === 'partial'));
-function pickFamily(f) { famFilter.value = famFilter.value === f ? '' : f; bucketFilter.value = ''; }
-function pickBucket(b) { bucketFilter.value = bucketFilter.value === b ? '' : b; famFilter.value = ''; }
+function pickFamily(f) { famFilter.value = famFilter.value === f ? '' : f; bucketFilter.value = ''; catFilter.value = ''; }
+function pickCategory(c) { catFilter.value = catFilter.value === c ? '' : c; famFilter.value = ''; bucketFilter.value = ''; }
+function pickBucket(b) { bucketFilter.value = bucketFilter.value === b ? '' : b; famFilter.value = ''; catFilter.value = ''; }
 const sevCounts = computed(() => findings.value.reduce((m, f) => (m[f.severity] = (m[f.severity] || 0) + 1, m), {}));
 const groups = computed(() => SEVERITIES.filter(s => !sevFilter.value || s === sevFilter.value).map(sev => {
   const list = findings.value.filter(f => f.severity === sev);
@@ -59,6 +66,16 @@ const groups = computed(() => SEVERITIES.filter(s => !sevFilter.value || s === s
   for (const f of list) (byCheck[f.check] ||= []).push(f);
   return {sev, count: list.length, checks: Object.entries(byCheck).map(([check, items]) => ({check, items}))};
 }).filter(g => g.count));
+const WAGE_DEF_CHECKS = ['PLAT_WAGE_DEFINITION', 'COW-001'];
+const wagesNote = ref('');
+// The returned structure changes the component classification: re-validate
+// so the 50% finding reflects it, and keep the confirmation above the results.
+function onWagesImported(r) {
+  const n = r?.applied?.length || 0;
+  wagesNote.value = `${n} component decision${n === 1 ? '' : 's'} recorded from the restructured structure. The results below are re-validated.`;
+  go();
+}
+const wagePeriod = computed(() => [...(run.periods || [])].sort().at(-1) || '');
 const locked = computed(() => Object.entries(report.value?.locked_by_tier || {}).filter(([, n]) => n > 0).sort((a, b) => tierRank(a[0]) - tierRank(b[0])));
 const blocking = computed(() => findings.value.filter(f => f.blocking).length);
 </script>
@@ -125,6 +142,16 @@ const blocking = computed(() => findings.value.filter(f => f.blocking).length);
         </div>
       </section>
 
+      <FreshnessBadges :items="report.freshness || []" />
+      <p v-if="wagesNote" class="r-alert r-ok r-section" role="status" data-test="wages-revalidated">{{ wagesNote }}</p>
+      <section v-if="report.plan_statement" class="r-alert r-warn r-section r-plan-gap" role="note" aria-labelledby="r-notplan" data-test="plan-gap">
+        <span class="r-alert-icon" aria-hidden="true">!</span>
+        <div><h2 id="r-notplan">Not a full check on your plan</h2>
+          <p class="r-small r-m0">{{ report.plan_statement }}</p>
+          <ul class="r-small r-plan-gap-list"><li v-for="g in report.not_on_plan" :key="g.family"><strong>{{ g.label }}</strong> — {{ g.rules }} rule{{ g.rules === 1 ? '' : 's' }} not included (on {{ g.tiers.map(t => TIER_SHORT[t] || t).join(' / ') }})</li></ul>
+          <RLink to="/records/workspace/billing">Compare plans</RLink></div>
+      </section>
+
       <section v-if="report.run_blocked" class="r-alert r-err r-section" role="alert" aria-labelledby="r-stop">
         <h2 id="r-stop">Run blocked</h2>
         <p class="r-small">These rules stop the run: registers and returns are not generated from this data until they are fixed.</p>
@@ -134,6 +161,22 @@ const blocking = computed(() => findings.value.filter(f => f.blocking).length);
         <h2 id="r-blocks">Registers blocked</h2>
         <p class="r-small r-muted">Bundle generation refuses these registers for the location and period shown, naming the rule.</p>
         <ul class="r-small r-block-list"><li v-for="b in report.register_blocks" :key="b.rule_id + b.location_id + b.period + b.employee"><code>{{ b.rule_id }}</code> {{ b.message }} → {{ (b.registers || []).join(', ') }}<span v-if="b.location_id" class="r-muted"> · {{ locationName(b.location_id) }} {{ b.period }}</span><span v-if="b.employee" class="r-muted"> · {{ b.employee }}</span></li></ul>
+      </section>
+
+      <section v-if="categories.length" class="r-card r-flush r-section" aria-labelledby="r-cat">
+        <div class="r-card-head"><h2 id="r-cat">Rules by category</h2><span class="r-xs r-muted">Statutory, arithmetic, logical, data quality and cross-domain</span></div>
+        <div class="r-table-wrap" tabindex="0" role="region" aria-label="Rule outcomes by category">
+          <table class="r-table r-cat-table">
+            <thead><tr><th scope="col">Category</th><th scope="col" class="r-num">Rules</th><th v-for="[k, l] in STATUS_COLS" :key="k" scope="col" class="r-num">{{ l }}</th></tr></thead>
+            <tbody>
+              <tr v-for="c in categories" :key="c.family" :class="{'r-fam-on': catFilter === c.family}">
+                <th scope="row"><button type="button" class="r-link-btn" :aria-pressed="catFilter === c.family" @click="pickCategory(c.family)">{{ c.label }}</button></th>
+                <td class="r-num">{{ c.rules }}</td>
+                <td v-for="[k] in STATUS_COLS" :key="k" class="r-num" :class="{'r-err-text': k === 'failed' && c.failed}">{{ c[k] || 0 }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section v-if="families.length" class="r-card r-flush r-section" aria-labelledby="r-fam">
@@ -163,11 +206,12 @@ const blocking = computed(() => findings.value.filter(f => f.blocking).length);
           <li v-for="[t, n] in locked" :key="t"><strong>{{ n }} {{ TIER_SHORT[t]?.toLowerCase() || t }} finding{{ n === 1 ? '' : 's' }} available</strong> — found by {{ TIER_LABEL[t] || t }} checks on this data and not shown on your plan.</li>
         </ul>
         <RLink to="/records/workspace/billing" class="r-btn r-primary">Upgrade in Billing</RLink>
+        <WagesRestructure v-if="!hasTier('platinum') && report.regime !== 'pre_code'" compact :dataset-id="run.datasetId" :period="wagePeriod" />
       </section>
 
       <section class="r-section" aria-labelledby="r-findings">
         <h2 id="r-findings">Findings</h2>
-        <p v-if="famFilter || bucketFilter" class="r-small">Showing {{ findings.length }} of {{ allFindings.length }} findings ({{ famFilter ? families.find(f => f.family === famFilter)?.label : bucketFilter }}). <button type="button" class="r-link-btn" @click="famFilter = ''; bucketFilter = ''">Show all</button></p>
+        <p v-if="famFilter || bucketFilter || catFilter" class="r-small">Showing {{ findings.length }} of {{ allFindings.length }} findings ({{ catFilter ? categories.find(c => c.family === catFilter)?.label : famFilter ? families.find(f => f.family === famFilter)?.label : bucketFilter }}). <button type="button" class="r-link-btn" @click="famFilter = ''; bucketFilter = ''; catFilter = ''">Show all</button></p>
         <p v-if="!findings.length" class="r-alert r-ok" role="status">No findings at this depth for the selected periods and locations.</p>
         <div v-for="g in groups" :key="g.sev" class="r-sev-group">
           <h3><span class="r-badge" :class="SEVERITY_CLASS[g.sev]">{{ SEVERITY_LABEL[g.sev] }}</span> {{ g.count }} finding{{ g.count === 1 ? '' : 's' }}</h3>
@@ -183,12 +227,14 @@ const blocking = computed(() => findings.value.filter(f => f.blocking).length);
                     <td><code v-if="f.field">{{ f.field }}</code><span v-else>—</span></td>
                     <td class="r-num">{{ f.observed || '—' }}</td>
                     <td class="r-num">{{ f.expected || '—' }}</td>
-                    <td class="r-small">{{ f.message }}<template v-if="f.remedy"><br><strong>Remedy:</strong> {{ f.remedy }}</template></td>
+                    <td class="r-small">{{ f.message }}<template v-if="f.remedy"><br><strong>Remedy:</strong> {{ f.remedy }}</template><TraceView v-if="f.trace" :trace="f.trace" /></td>
                     <td><ProvBadge :rule="f.rule" /><br><span class="r-xs r-muted">{{ TIER_SHORT[f.tier] || f.tier }}</span><span v-if="f.rule_id && f.rule_id !== f.check" class="r-xs r-mono"> · {{ f.rule_id }}</span><span v-if="f.legal_ref" class="r-xs r-muted r-src"> · {{ f.legal_ref }}</span><span v-if="f.rule?.source" class="r-xs r-muted r-src"> · {{ f.rule.source }}</span></td>
                   </tr>
                 </tbody>
               </table>
             </div>
+            <WagesRestructure v-if="WAGE_DEF_CHECKS.includes(c.check)" :dataset-id="run.datasetId" :period="c.items.map(i => i.period).filter(Boolean).sort().at(-1) || wagePeriod"
+              :affected="new Set(c.items.map(i => i.employee)).size" @imported="onWagesImported" />
           </details>
         </div>
       </section>
@@ -217,6 +263,8 @@ const blocking = computed(() => findings.value.filter(f => f.blocking).length);
 </template>
 
 <style>
+.r-plan-gap h2{font-size:1rem;margin:0 0 4px}
+.r-plan-gap-list{margin:6px 0}
 .r-val-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;margin-top:12px}
 @media (max-width:900px){.r-val-grid{grid-template-columns:minmax(0,1fr)}}
 .r-val-form .r-check .r-badge{margin-left:2px}

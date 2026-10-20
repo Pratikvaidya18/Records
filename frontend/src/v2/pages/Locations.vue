@@ -7,6 +7,7 @@ import {api, asList} from '../api.js';
 import {store, refreshLocations, rememberLocations} from '../store.js';
 import {EST_TYPES} from '../constants.js';
 import {P, can} from '../nav.js';
+import BulkUploadCard from '../components/BulkUploadCard.vue'; // workstream U: bulk upload
 
 const editing = ref(null);     // null | 'new' | location
 const confirmId = ref('');
@@ -114,6 +115,7 @@ async function remove(l) {
         <div v-if="next" class="r-card-body"><button type="button" class="r-btn r-sm" :disabled="more" data-test="locations-more" @click="list(true)">{{ more ? 'Loading…' : `Show more (${(total - rows.length).toLocaleString('en-IN')} left)` }}</button></div>
       </div>
     </section>
+    <BulkUploadCard kind="registrations" />
   </div>
 </template>
 

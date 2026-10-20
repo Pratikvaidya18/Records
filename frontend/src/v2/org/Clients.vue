@@ -15,6 +15,7 @@ import {can, P} from '../nav.js';
 import {wctx, saveContext, loadContext, hasUnsaved, unsaved} from '../workContext.js';
 import {num, dateLabel, periodLabel, BUNDLE_STATUS} from '../constants.js';
 import {errorList, label} from './ui.js';
+import BulkUploadCard from '../components/BulkUploadCard.vue'; // workstream U: bulk upload
 
 const d = ref(null), loading = ref(true), error = ref(null), busy = ref(''), confirm = ref(''), view = ref('cards'), q = ref('');
 const adding = ref(false), errs = ref([]);
@@ -114,5 +115,6 @@ const toggleService = (s, on) => { const x = new Set(f.services); on ? x.add(s) 
       </table></div></section>
       <p class="r-xs r-muted r-section">{{ d.note }}</p>
     </template>
+    <BulkUploadCard kind="clients" />
   </div>
 </template>

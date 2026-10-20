@@ -67,8 +67,8 @@ func (e *Engine) restructureLine(p *prepared) (workforce.RestructureLine, restru
 	c.ceiling = ceil
 	rate, _ := e.reg.Lookup("epf.employer_rate", "Central", "", p.first)
 	ce := mustDec(ceil.Value)
-	baseNow := minRat(c.core, ce)
-	baseCode := minRat(c.wagesCode, ce)
+	baseNow := EPFWages(c.core, ce)
+	baseCode := EPFWages(c.wagesCode, ce)
 	delta := sub(applyRounding(percentOf(baseCode, mustDec(rate.Value)), rate.Rounding),
 		applyRounding(percentOf(baseNow, mustDec(rate.Value)), rate.Rounding))
 

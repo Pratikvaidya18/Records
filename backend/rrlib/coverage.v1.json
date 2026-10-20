@@ -12,8 +12,8 @@
   "obligations": 1519,
   "printable_ready": 266,
   "central_form_fallback": 62,
-  "owner_generic_template": 1144,
-  "layout_without_bindings": 9,
+  "owner_generic_template": 1113,
+  "linked_not_printable": 40,
   "review_needed": 24,
   "missing": 14,
   "matcher_act_mismatch": 2
@@ -24,7 +24,7 @@
    "printable_ready": 5,
    "central_form_fallback": 19,
    "owner_generic_template": 17,
-   "layout_without_bindings": 1,
+   "linked_not_printable": 1,
    "review_needed": 0,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -33,8 +33,8 @@
    "obligations": 42,
    "printable_ready": 16,
    "central_form_fallback": 0,
-   "owner_generic_template": 26,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 25,
+   "linked_not_printable": 1,
    "review_needed": 0,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -43,8 +43,8 @@
    "obligations": 42,
    "printable_ready": 0,
    "central_form_fallback": 0,
-   "owner_generic_template": 41,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 40,
+   "linked_not_printable": 1,
    "review_needed": 0,
    "missing": 1,
    "matcher_act_mismatch": 0
@@ -53,8 +53,8 @@
    "obligations": 42,
    "printable_ready": 11,
    "central_form_fallback": 0,
-   "owner_generic_template": 28,
-   "layout_without_bindings": 1,
+   "owner_generic_template": 27,
+   "linked_not_printable": 2,
    "review_needed": 2,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -63,8 +63,8 @@
    "obligations": 42,
    "printable_ready": 16,
    "central_form_fallback": 0,
-   "owner_generic_template": 26,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 25,
+   "linked_not_printable": 1,
    "review_needed": 0,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -74,7 +74,7 @@
    "printable_ready": 5,
    "central_form_fallback": 0,
    "owner_generic_template": 0,
-   "layout_without_bindings": 0,
+   "linked_not_printable": 0,
    "review_needed": 0,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -83,8 +83,8 @@
    "obligations": 42,
    "printable_ready": 0,
    "central_form_fallback": 0,
-   "owner_generic_template": 42,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 41,
+   "linked_not_printable": 1,
    "review_needed": 0,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -93,8 +93,8 @@
    "obligations": 42,
    "printable_ready": 15,
    "central_form_fallback": 0,
-   "owner_generic_template": 23,
-   "layout_without_bindings": 4,
+   "owner_generic_template": 22,
+   "linked_not_printable": 5,
    "review_needed": 0,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -104,7 +104,7 @@
    "printable_ready": 12,
    "central_form_fallback": 0,
    "owner_generic_template": 0,
-   "layout_without_bindings": 0,
+   "linked_not_printable": 0,
    "review_needed": 0,
    "missing": 3,
    "matcher_act_mismatch": 1
@@ -114,7 +114,7 @@
    "printable_ready": 0,
    "central_form_fallback": 19,
    "owner_generic_template": 22,
-   "layout_without_bindings": 1,
+   "linked_not_printable": 1,
    "review_needed": 0,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -123,8 +123,8 @@
    "obligations": 42,
    "printable_ready": 5,
    "central_form_fallback": 0,
-   "owner_generic_template": 35,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 34,
+   "linked_not_printable": 1,
    "review_needed": 2,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -133,8 +133,8 @@
    "obligations": 40,
    "printable_ready": 5,
    "central_form_fallback": 0,
-   "owner_generic_template": 33,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 32,
+   "linked_not_printable": 1,
    "review_needed": 2,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -143,8 +143,8 @@
    "obligations": 42,
    "printable_ready": 6,
    "central_form_fallback": 0,
-   "owner_generic_template": 36,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 35,
+   "linked_not_printable": 1,
    "review_needed": 0,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -153,8 +153,8 @@
    "obligations": 42,
    "printable_ready": 10,
    "central_form_fallback": 0,
-   "owner_generic_template": 30,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 29,
+   "linked_not_printable": 1,
    "review_needed": 1,
    "missing": 1,
    "matcher_act_mismatch": 0
@@ -163,8 +163,8 @@
    "obligations": 42,
    "printable_ready": 0,
    "central_form_fallback": 0,
-   "owner_generic_template": 41,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 40,
+   "linked_not_printable": 1,
    "review_needed": 0,
    "missing": 1,
    "matcher_act_mismatch": 0
@@ -173,8 +173,8 @@
    "obligations": 42,
    "printable_ready": 10,
    "central_form_fallback": 0,
-   "owner_generic_template": 28,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 27,
+   "linked_not_printable": 1,
    "review_needed": 3,
    "missing": 1,
    "matcher_act_mismatch": 0
@@ -183,8 +183,8 @@
    "obligations": 41,
    "printable_ready": 11,
    "central_form_fallback": 0,
-   "owner_generic_template": 29,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 28,
+   "linked_not_printable": 1,
    "review_needed": 1,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -193,8 +193,8 @@
    "obligations": 42,
    "printable_ready": 14,
    "central_form_fallback": 0,
-   "owner_generic_template": 28,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 27,
+   "linked_not_printable": 1,
    "review_needed": 0,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -204,7 +204,7 @@
    "printable_ready": 0,
    "central_form_fallback": 0,
    "owner_generic_template": 42,
-   "layout_without_bindings": 0,
+   "linked_not_printable": 0,
    "review_needed": 0,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -214,7 +214,7 @@
    "printable_ready": 0,
    "central_form_fallback": 24,
    "owner_generic_template": 12,
-   "layout_without_bindings": 1,
+   "linked_not_printable": 1,
    "review_needed": 0,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -223,8 +223,8 @@
    "obligations": 42,
    "printable_ready": 15,
    "central_form_fallback": 0,
-   "owner_generic_template": 27,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 26,
+   "linked_not_printable": 1,
    "review_needed": 0,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -234,7 +234,7 @@
    "printable_ready": 12,
    "central_form_fallback": 0,
    "owner_generic_template": 24,
-   "layout_without_bindings": 0,
+   "linked_not_printable": 0,
    "review_needed": 2,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -243,8 +243,8 @@
    "obligations": 42,
    "printable_ready": 0,
    "central_form_fallback": 0,
-   "owner_generic_template": 41,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 40,
+   "linked_not_printable": 1,
    "review_needed": 0,
    "missing": 1,
    "matcher_act_mismatch": 0
@@ -253,8 +253,8 @@
    "obligations": 42,
    "printable_ready": 0,
    "central_form_fallback": 0,
-   "owner_generic_template": 41,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 40,
+   "linked_not_printable": 1,
    "review_needed": 0,
    "missing": 1,
    "matcher_act_mismatch": 0
@@ -263,8 +263,8 @@
    "obligations": 42,
    "printable_ready": 0,
    "central_form_fallback": 0,
-   "owner_generic_template": 41,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 40,
+   "linked_not_printable": 1,
    "review_needed": 0,
    "missing": 1,
    "matcher_act_mismatch": 0
@@ -273,8 +273,8 @@
    "obligations": 42,
    "printable_ready": 0,
    "central_form_fallback": 0,
-   "owner_generic_template": 41,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 40,
+   "linked_not_printable": 1,
    "review_needed": 0,
    "missing": 1,
    "matcher_act_mismatch": 0
@@ -283,8 +283,8 @@
    "obligations": 42,
    "printable_ready": 16,
    "central_form_fallback": 0,
-   "owner_generic_template": 26,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 25,
+   "linked_not_printable": 1,
    "review_needed": 0,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -293,8 +293,8 @@
    "obligations": 42,
    "printable_ready": 10,
    "central_form_fallback": 0,
-   "owner_generic_template": 31,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 30,
+   "linked_not_printable": 1,
    "review_needed": 1,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -303,8 +303,8 @@
    "obligations": 42,
    "printable_ready": 6,
    "central_form_fallback": 0,
-   "owner_generic_template": 35,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 34,
+   "linked_not_printable": 1,
    "review_needed": 0,
    "missing": 1,
    "matcher_act_mismatch": 0
@@ -313,8 +313,8 @@
    "obligations": 42,
    "printable_ready": 10,
    "central_form_fallback": 0,
-   "owner_generic_template": 27,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 26,
+   "linked_not_printable": 1,
    "review_needed": 5,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -323,8 +323,8 @@
    "obligations": 42,
    "printable_ready": 9,
    "central_form_fallback": 0,
-   "owner_generic_template": 32,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 31,
+   "linked_not_printable": 1,
    "review_needed": 1,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -333,8 +333,8 @@
    "obligations": 42,
    "printable_ready": 0,
    "central_form_fallback": 0,
-   "owner_generic_template": 41,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 40,
+   "linked_not_printable": 1,
    "review_needed": 0,
    "missing": 1,
    "matcher_act_mismatch": 0
@@ -343,8 +343,8 @@
    "obligations": 41,
    "printable_ready": 11,
    "central_form_fallback": 0,
-   "owner_generic_template": 30,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 29,
+   "linked_not_printable": 1,
    "review_needed": 0,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -353,8 +353,8 @@
    "obligations": 42,
    "printable_ready": 11,
    "central_form_fallback": 0,
-   "owner_generic_template": 29,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 28,
+   "linked_not_printable": 1,
    "review_needed": 2,
    "missing": 0,
    "matcher_act_mismatch": 1
@@ -363,8 +363,8 @@
    "obligations": 42,
    "printable_ready": 0,
    "central_form_fallback": 0,
-   "owner_generic_template": 41,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 40,
+   "linked_not_printable": 1,
    "review_needed": 0,
    "missing": 1,
    "matcher_act_mismatch": 0
@@ -373,8 +373,8 @@
    "obligations": 42,
    "printable_ready": 15,
    "central_form_fallback": 0,
-   "owner_generic_template": 26,
-   "layout_without_bindings": 1,
+   "owner_generic_template": 25,
+   "linked_not_printable": 2,
    "review_needed": 0,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -383,8 +383,8 @@
    "obligations": 42,
    "printable_ready": 0,
    "central_form_fallback": 0,
-   "owner_generic_template": 42,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 41,
+   "linked_not_printable": 1,
    "review_needed": 0,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -393,8 +393,8 @@
    "obligations": 42,
    "printable_ready": 10,
    "central_form_fallback": 0,
-   "owner_generic_template": 30,
-   "layout_without_bindings": 0,
+   "owner_generic_template": 29,
+   "linked_not_printable": 1,
    "review_needed": 2,
    "missing": 0,
    "matcher_act_mismatch": 0
@@ -405,7 +405,7 @@
   "printable_ready": 673,
   "central_form_fallback": 0,
   "owner_generic_template": 0,
-  "layout_without_bindings": 0,
+  "linked_not_printable": 0,
   "review_needed": 737,
   "missing": 109,
   "matcher_act_mismatch": 412
@@ -8610,8 +8610,8 @@
    "appropriate_government": "Both",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-andaman-and-nicobar-clra-form-xii-register-of-contractors",
-   "status": "layout_without_bindings",
-   "method": "jurisdiction_rule:ut-central-rules (form_act_jurisdiction_unique)",
+   "status": "linked_not_printable",
+   "method": "jurisdiction_rule:ut-central-rules (form_act_jurisdiction_unique); central_form_fallback",
    "format_id": "karma-ol-central-clra-xii-register-of-contractors",
    "format_state": "Central",
    "format_origin": "karma_pack_v1",
@@ -8851,8 +8851,8 @@
    "appropriate_government": "Both",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-dadra-nagar-haveli-and-daman-diu-clra-form-xii-register-of-contractors",
-   "status": "layout_without_bindings",
-   "method": "jurisdiction_rule:dnhdd-central-rules (form_act_jurisdiction_unique)",
+   "status": "linked_not_printable",
+   "method": "jurisdiction_rule:dnhdd-central-rules (form_act_jurisdiction_unique); central_form_fallback",
    "format_id": "karma-ol-central-clra-xii-register-of-contractors",
    "format_state": "Central",
    "format_origin": "karma_pack_v1",
@@ -9092,8 +9092,8 @@
    "appropriate_government": "Both",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-lakshadweep-clra-form-xii-register-of-contractors",
-   "status": "layout_without_bindings",
-   "method": "jurisdiction_rule:ut-central-rules (form_act_jurisdiction_unique)",
+   "status": "linked_not_printable",
+   "method": "jurisdiction_rule:ut-central-rules (form_act_jurisdiction_unique); central_form_fallback",
    "format_id": "karma-ol-central-clra-xii-register-of-contractors",
    "format_state": "Central",
    "format_origin": "karma_pack_v1",
@@ -12491,7 +12491,7 @@
    "bound_columns": 16,
    "columns": 26,
    "rule_id": "chd-punjab-wage-rules",
-   "note": "official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
+   "note": "rule chd-punjab-wage-rules points to Punjab, which has no single matching layout; official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
   },
   {
    "key": "Chandigarh|MW|EoC Form D / Form V|Muster Roll (MW)",
@@ -12511,7 +12511,7 @@
    "bound_columns": 38,
    "columns": 39,
    "rule_id": "chd-punjab-wage-rules",
-   "note": "official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
+   "note": "rule chd-punjab-wage-rules points to Punjab, which has no single matching layout; official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
   },
   {
    "key": "Chandigarh|MW|EoC Form C / Form I|Register of Fines (MW)",
@@ -12531,7 +12531,7 @@
    "bound_columns": 3,
    "columns": 11,
    "rule_id": "chd-punjab-wage-rules",
-   "note": "official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
+   "note": "rule chd-punjab-wage-rules points to Punjab, which has no single matching layout; official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
   },
   {
    "key": "Chandigarh|MW|EoC Form C / Form II|Register of Deductions (MW)",
@@ -12551,7 +12551,7 @@
    "bound_columns": 3,
    "columns": 13,
    "rule_id": "chd-punjab-wage-rules",
-   "note": "official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
+   "note": "rule chd-punjab-wage-rules points to Punjab, which has no single matching layout; official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
   },
   {
    "key": "Chandigarh|MW|Form IV|Overtime Register (MW)",
@@ -12571,7 +12571,7 @@
    "bound_columns": 5,
    "columns": 12,
    "rule_id": "chd-punjab-wage-rules",
-   "note": "official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
+   "note": "rule chd-punjab-wage-rules points to Punjab, which has no single matching layout; official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
   },
   {
    "key": "Chandigarh|MW|Form XI|Wage Slips (MW)",
@@ -12591,7 +12591,7 @@
    "bound_columns": 21,
    "columns": 22,
    "rule_id": "chd-punjab-wage-rules",
-   "note": "official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
+   "note": "rule chd-punjab-wage-rules points to Punjab, which has no single matching layout; official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
   },
   {
    "key": "Puducherry|MW|EoC Form B / Form X|Register of Wages (MW)",
@@ -13460,7 +13460,7 @@
    "name": "Register of Leave",
    "appropriate_government": "State",
    "matcher_status": "REVIEW",
-   "status": "layout_without_bindings",
+   "status": "linked_not_printable",
    "method": "form_act_jurisdiction_best_title",
    "format_id": "se-assam-assam-leave-format",
    "format_state": "Assam",
@@ -13571,7 +13571,7 @@
    "name": "Register of Wages",
    "appropriate_government": "State",
    "matcher_status": "REVIEW",
-   "status": "layout_without_bindings",
+   "status": "linked_not_printable",
    "method": "act_jurisdiction_unique",
    "format_id": "se-chhattisgarh-form-i-register-of-leave",
    "format_state": "Chhattisgarh",
@@ -13589,7 +13589,7 @@
    "name": "Register of Employees",
    "appropriate_government": "State",
    "matcher_status": "REVIEW",
-   "status": "layout_without_bindings",
+   "status": "linked_not_printable",
    "method": "act_jurisdiction_unique",
    "format_id": "se-chhattisgarh-form-i-register-of-leave",
    "format_state": "Chhattisgarh",
@@ -13607,7 +13607,7 @@
    "name": "Register of Leave",
    "appropriate_government": "State",
    "matcher_status": "REVIEW",
-   "status": "layout_without_bindings",
+   "status": "linked_not_printable",
    "method": "act_jurisdiction_unique",
    "format_id": "se-chhattisgarh-form-i-register-of-leave",
    "format_state": "Chhattisgarh",
@@ -13625,7 +13625,7 @@
    "name": "Attendance Register",
    "appropriate_government": "State",
    "matcher_status": "REVIEW",
-   "status": "layout_without_bindings",
+   "status": "linked_not_printable",
    "method": "act_jurisdiction_unique",
    "format_id": "se-chhattisgarh-form-i-register-of-leave",
    "format_state": "Chhattisgarh",
@@ -15098,7 +15098,7 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-uttar-pradesh-se-form-h-register-of-leave",
-   "status": "layout_without_bindings",
+   "status": "linked_not_printable",
    "method": "form_act_jurisdiction_unique",
    "format_id": "se-uttar-pradesh-form-h-leave-noida",
    "format_state": "Uttar Pradesh",
@@ -15793,13 +15793,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-andhra-pradesh-factories-form-25-muster-roll",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-andhra-pradesh-factories-form-25-muster-roll",
    "format_state": "Andhra Pradesh",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
-   "columns": 60
+   "columns": 60,
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated."
   },
   {
    "key": "Andhra Pradesh|Factories|Form 15|Register of Leave with Wages",
@@ -15884,14 +15885,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-arunachal-pradesh-factories-form-25-28-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-arunachal-pradesh-factories-form-25-28-muster-roll-cum-wages",
    "format_state": "Arunachal Pradesh",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
    "columns": 60,
-   "note": "official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated.; official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
   },
   {
    "key": "Arunachal Pradesh|Factories|Form 15/18|Register of Leave with Wages",
@@ -15978,13 +15979,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-assam-factories-form-25-28-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-assam-factories-form-25-28-muster-roll-cum-wages",
    "format_state": "Assam",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
-   "columns": 60
+   "columns": 60,
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated."
   },
   {
    "key": "Assam|Factories|Form 15/18|Register of Leave with Wages",
@@ -16068,13 +16070,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-bihar-factories-form-25-28-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-bihar-factories-form-25-28-muster-roll-cum-wages",
    "format_state": "Bihar",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
-   "columns": 60
+   "columns": 60,
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated."
   },
   {
    "key": "Bihar|Factories|Form 15/18|Register of Leave with Wages",
@@ -16158,13 +16161,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-chhattisgarh-factories-form-25-28-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-chhattisgarh-factories-form-25-28-muster-roll-cum-wages",
    "format_state": "Chhattisgarh",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
-   "columns": 60
+   "columns": 60,
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated."
   },
   {
    "key": "Chhattisgarh|Factories|Form 15/18|Register of Leave with Wages",
@@ -16248,13 +16252,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-goa-factories-form-25-28-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-goa-factories-form-25-28-muster-roll-cum-wages",
    "format_state": "Goa",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
-   "columns": 60
+   "columns": 60,
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated."
   },
   {
    "key": "Goa|Factories|Form 15/18|Register of Leave with Wages",
@@ -16338,13 +16343,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-gujarat-factories-form-28-muster-roll",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-gujarat-factories-form-28-muster-roll",
    "format_state": "Gujarat",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
-   "columns": 60
+   "columns": 60,
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated."
   },
   {
    "key": "Gujarat|Factories|Form 15|Register of Leave with Wages",
@@ -16428,13 +16434,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-haryana-factories-form-25-28-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-haryana-factories-form-25-28-muster-roll-cum-wages",
    "format_state": "Haryana",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
-   "columns": 60
+   "columns": 60,
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated."
   },
   {
    "key": "Haryana|Factories|Form 15/18|Register of Leave with Wages",
@@ -16518,13 +16525,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-himachal-pradesh-factories-form-25-28-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-himachal-pradesh-factories-form-25-28-muster-roll-cum-wages",
    "format_state": "Himachal Pradesh",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
-   "columns": 60
+   "columns": 60,
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated."
   },
   {
    "key": "Himachal Pradesh|Factories|Form 15/18|Register of Leave with Wages",
@@ -16608,13 +16616,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-jharkhand-factories-form-25-28-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-jharkhand-factories-form-25-28-muster-roll-cum-wages",
    "format_state": "Jharkhand",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
-   "columns": 60
+   "columns": 60,
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated."
   },
   {
    "key": "Jharkhand|Factories|Form 15/18|Register of Leave with Wages",
@@ -16698,13 +16707,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-karnataka-factories-form-22-muster-roll-cum-register-of-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-karnataka-factories-form-22-muster-roll-cum-register-of-wages",
    "format_state": "Karnataka",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
-   "columns": 60
+   "columns": 60,
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated."
   },
   {
    "key": "Karnataka|Factories|Form 17|Register of Leave with Wages",
@@ -16788,13 +16798,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-kerala-factories-form-25-28-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-kerala-factories-form-25-28-muster-roll-cum-wages",
    "format_state": "Kerala",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
-   "columns": 60
+   "columns": 60,
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated."
   },
   {
    "key": "Kerala|Factories|Form 15/18|Register of Leave with Wages",
@@ -16878,13 +16889,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-madhya-pradesh-factories-form-25-28-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-madhya-pradesh-factories-form-25-28-muster-roll-cum-wages",
    "format_state": "Madhya Pradesh",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
-   "columns": 60
+   "columns": 60,
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated."
   },
   {
    "key": "Madhya Pradesh|Factories|Form 15/18|Register of Leave with Wages",
@@ -17059,14 +17071,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-manipur-factories-form-25-28-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-manipur-factories-form-25-28-muster-roll-cum-wages",
    "format_state": "Manipur",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
    "columns": 60,
-   "note": "official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated.; official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
   },
   {
    "key": "Manipur|Factories|Form 15/18|Register of Leave with Wages",
@@ -17154,14 +17166,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-meghalaya-factories-form-25-28-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-meghalaya-factories-form-25-28-muster-roll-cum-wages",
    "format_state": "Meghalaya",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
    "columns": 60,
-   "note": "official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated.; official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
   },
   {
    "key": "Meghalaya|Factories|Form 15/18|Register of Leave with Wages",
@@ -17249,14 +17261,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-mizoram-factories-form-25-28-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-mizoram-factories-form-25-28-muster-roll-cum-wages",
    "format_state": "Mizoram",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
    "columns": 60,
-   "note": "official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated.; official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
   },
   {
    "key": "Mizoram|Factories|Form 15/18|Register of Leave with Wages",
@@ -17344,14 +17356,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-nagaland-factories-form-25-28-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-nagaland-factories-form-25-28-muster-roll-cum-wages",
    "format_state": "Nagaland",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
    "columns": 60,
-   "note": "official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated.; official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
   },
   {
    "key": "Nagaland|Factories|Form 15/18|Register of Leave with Wages",
@@ -17438,13 +17450,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-new-delhi-factories-form-25-muster-roll-cum-register-of-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-new-delhi-factories-form-25-muster-roll-cum-register-of-wages",
    "format_state": "New Delhi",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
-   "columns": 60
+   "columns": 60,
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated."
   },
   {
    "key": "New Delhi|Factories|Form 15|Register of Leave with Wages",
@@ -17528,13 +17541,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-odisha-factories-form-25-28-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-odisha-factories-form-25-28-muster-roll-cum-wages",
    "format_state": "Odisha",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
-   "columns": 60
+   "columns": 60,
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated."
   },
   {
    "key": "Odisha|Factories|Form 15/18|Register of Leave with Wages",
@@ -17618,13 +17632,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-punjab-factories-form-25-28-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-punjab-factories-form-25-28-muster-roll-cum-wages",
    "format_state": "Punjab",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
-   "columns": 60
+   "columns": 60,
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated."
   },
   {
    "key": "Punjab|Factories|Form 15/18|Register of Leave with Wages",
@@ -17708,13 +17723,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-rajasthan-factories-form-25-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-rajasthan-factories-form-25-muster-roll-cum-wages",
    "format_state": "Rajasthan",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
-   "columns": 60
+   "columns": 60,
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated."
   },
   {
    "key": "Rajasthan|Factories|Form 15|Register of Leave with Wages",
@@ -17799,14 +17815,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-sikkim-factories-form-25-28-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-sikkim-factories-form-25-28-muster-roll-cum-wages",
    "format_state": "Sikkim",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
    "columns": 60,
-   "note": "official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated.; official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
   },
   {
    "key": "Sikkim|Factories|Form 15/18|Register of Leave with Wages",
@@ -17893,13 +17909,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-tamil-nadu-factories-form-22-muster-roll-cum-wages-register",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-tamil-nadu-factories-form-22-muster-roll-cum-wages-register",
    "format_state": "Tamil Nadu",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
-   "columns": 60
+   "columns": 60,
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated."
   },
   {
    "key": "Tamil Nadu|Factories|Form 18|Register of Leave with Wages",
@@ -17983,13 +18000,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-telangana-factories-form-25-muster-roll",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-telangana-factories-form-25-muster-roll",
    "format_state": "Telangana",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
-   "columns": 60
+   "columns": 60,
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated."
   },
   {
    "key": "Telangana|Factories|Form 15|Register of Leave with Wages",
@@ -18074,14 +18092,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-tripura-factories-form-25-28-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-tripura-factories-form-25-28-muster-roll-cum-wages",
    "format_state": "Tripura",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
    "columns": 60,
-   "note": "official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated.; official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
   },
   {
    "key": "Tripura|Factories|Form 15/18|Register of Leave with Wages",
@@ -18168,13 +18186,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-uttar-pradesh-factories-form-23-muster-roll",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-uttar-pradesh-factories-form-23-muster-roll",
    "format_state": "Uttar Pradesh",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
-   "columns": 60
+   "columns": 60,
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated."
   },
   {
    "key": "Uttar Pradesh|Factories|Form 17|Register of Leave with Wages",
@@ -18259,14 +18278,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-uttarakhand-factories-form-25-28-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-uttarakhand-factories-form-25-28-muster-roll-cum-wages",
    "format_state": "Uttarakhand",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
    "columns": 60,
-   "note": "official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated.; official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
   },
   {
    "key": "Uttarakhand|Factories|Form 15/18|Register of Leave with Wages",
@@ -18353,13 +18372,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-west-bengal-factories-form-25-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-west-bengal-factories-form-25-muster-roll-cum-wages",
    "format_state": "West Bengal",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
-   "columns": 60
+   "columns": 60,
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated."
   },
   {
    "key": "West Bengal|Factories|Form 18|Register of Leave with Wages",
@@ -18444,14 +18464,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-chandigarh-factories-form-25-28-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-chandigarh-factories-form-25-28-muster-roll-cum-wages",
    "format_state": "Chandigarh",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
    "columns": 60,
-   "note": "official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated.; official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
   },
   {
    "key": "Chandigarh|Factories|Form 15/18|Register of Leave with Wages",
@@ -18538,13 +18558,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-puducherry-factories-form-25-28-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-puducherry-factories-form-25-28-muster-roll-cum-wages",
    "format_state": "Puducherry",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
-   "columns": 60
+   "columns": 60,
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated."
   },
   {
    "key": "Puducherry|Factories|Form 15/18|Register of Leave with Wages",
@@ -18629,14 +18650,14 @@
    "appropriate_government": "State",
    "matcher_status": "HIGH",
    "matcher_format": "otpl-jammu-and-kashmir-factories-form-25-28-muster-roll-cum-wages",
-   "status": "owner_generic_template",
+   "status": "linked_not_printable",
    "method": "owner_template_v3",
    "format_id": "otpl-jammu-and-kashmir-factories-form-25-28-muster-roll-cum-wages",
    "format_state": "Jammu and Kashmir",
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
    "columns": 60,
-   "note": "official form text not obtained: J\u0026K has its own rules (e.g. CLRA J\u0026K Rules 1972, amended by SRO 104/2017 and SRO 153/2018 which substitutes Form XIII); Ladakh may continue them. The official text is on rgp.jk.gov.in, which was unreachable (connection reset) on 2026-10-19 and 2026-10-20."
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated.; official form text not obtained: J\u0026K has its own rules (e.g. CLRA J\u0026K Rules 1972, amended by SRO 104/2017 and SRO 153/2018 which substitutes Form XIII); Ladakh may continue them. The official text is on rgp.jk.gov.in, which was unreachable (connection reset) on 2026-10-19 and 2026-10-20."
   },
   {
    "key": "Jammu \u0026 Kashmir|Factories|Form 15/18|Register of Leave with Wages",
@@ -28698,7 +28719,7 @@
    "bound_columns": 20,
    "columns": 30,
    "rule_id": "chd-punjab-wage-rules",
-   "note": "official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
+   "note": "rule chd-punjab-wage-rules points to Punjab, which has no single matching layout; official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
   },
   {
    "key": "Chandigarh|PoW|Form I / State-specific|Register of Fines (PoW)",
@@ -28718,7 +28739,7 @@
    "bound_columns": 4,
    "columns": 13,
    "rule_id": "chd-punjab-wage-rules",
-   "note": "official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
+   "note": "rule chd-punjab-wage-rules points to Punjab, which has no single matching layout; official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
   },
   {
    "key": "Chandigarh|PoW|Form II / State-specific|Register of Deductions (PoW)",
@@ -28738,7 +28759,7 @@
    "bound_columns": 4,
    "columns": 15,
    "rule_id": "chd-punjab-wage-rules",
-   "note": "official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
+   "note": "rule chd-punjab-wage-rules points to Punjab, which has no single matching layout; official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
   },
   {
    "key": "Puducherry|PoW|Form IV / State-specific|Register of Wages (PoW)",

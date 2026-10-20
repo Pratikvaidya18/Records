@@ -198,10 +198,11 @@ func TestPFCeilingByDate(t *testing.T) {
 	if fs := findings(run("2026-09", "2400"), "BASIC_PF_AMOUNT"); len(fs) != 0 {
 		t.Errorf("2026-09 2400 accepted: %+v", fs)
 	}
-	// Rounding: basic 12345.67 → 12% = 1481.4804 → nearest rupee 1481.
-	m := month("E1", "L-KA", "2026-08", map[string]string{"basic": "12345.67"}, map[string]string{"pf": "1481"})
+	// Rounding: EPF wages are whole rupees as in the ECR (EPFWages):
+	// basic 12345.67 → 12346; 12% = 1481.52 → nearest rupee 1482.
+	m := month("E1", "L-KA", "2026-08", map[string]string{"basic": "12345.67"}, map[string]string{"pf": "1482"})
 	if fs := findings(e.Validate(ds(E, m), []workforce.Location{locKA}, nil, workforce.TierBasic), "BASIC_PF_AMOUNT"); len(fs) != 0 {
-		t.Errorf("rounded PF 1481 should pass: %+v", fs)
+		t.Errorf("rounded PF 1482 should pass: %+v", fs)
 	}
 	// Wages below the ceiling in a straddle month: no ambiguity, no warning.
 	m = month("E1", "L-KA", "2026-09", map[string]string{"basic": "14000"}, map[string]string{"pf": "1680"})

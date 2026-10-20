@@ -126,11 +126,34 @@ test('RUN07: fact views with tiles, missing-required filter, export; classificat
   w.unmount();
 });
 
+const advPara = (no, statute, rag, sev, loc, extra = {}) => ({no, check: 'C' + no, title: `Finding ${no}`, statute, tier: 'premium', category: 'wages_minimum', severity: sev, likelihood: 'high', rag,
+  blocking: 0, count: 2, employees: 2, locations: [loc], observation: `Observation ${no}`, examples: ['E1'],
+  provision: {act: 'Minimum Wages Act, 1948', section_rule: 's.12', forms: ['MW Register'], paraphrase: 'Pay at least the notified rate.', footnote: 1,
+    citation: {rule_id: 'R' + no, title: 'T', legal_ref: 'MW Act 1948 s.12', source: 'State notification', status: 'official_verified', link: 'https://www.indiacode.nic.in', link_label: 'India Code (official text)'}},
+  risk: {possible_exposure: 'Possible exposure: fine up to Rs 500. Reference only; verify with your adviser.', penalty_ids: ['reg-mw-s22a'], no_penalty_on_file: false, inspection: 'Inspector may call.', reputational: 'Claims.'},
+  recommendation: `Fix ${no}`, dos: ['Do A', 'Do B'], donts: ['Dont A', 'Dont B'], owner: 'Payroll processor', due: '2026-11-17', evidence: ['Wage register'],
+  task: {title: `MW finding ${no}`, type: 'audit_fix', severity: 'high', period: '2026-09', link: {type: 'none', id: ''}, due_date: '2026-10-25', summary: 'S'}, ...extra});
+const advReport = audience => ({label: 'Advisory, not legal advice', footer: 'Advisory, not legal advice; verify with your adviser', brand: 'ComplyMgmt.ai Records',
+  disclaimer: 'This report is advisory and is not legal advice.', audience, audience_label: audience === 'management' ? 'Management' : 'Compliance executive',
+  report_version: 'advisory-report-v2', data_snapshot_hash: 'a'.repeat(64), generated_at: '2026-10-18T09:00:00Z', tier: 'premium', org_name: 'Demo', period: '2026-09',
+  dataset: {name: 'Demo'}, locations: ['Bengaluru', 'Pune'], mandatory: {blocking: 1},
+  summary: {rag: 'Red', rag_counts: {Red: 1, Amber: 1, Green: 0}, counts: {findings: 4, paragraphs: 2}, score: 72, score_note: 'From Insights.', trend: [{period: '2026-08', score: 70}, {period: '2026-09', score: 72}],
+    heat: {statutes: ['MW', 'EPF'], rows: [{location: 'Bengaluru', cells: [{statute: 'MW', rag: 'R', count: 2}, {statute: 'EPF', rag: '', count: 0}]}]},
+    by_statute: [{code: 'MW', findings: 2, rag: 'Red'}, {code: 'EPF', findings: 2, rag: 'Amber'}], top_risks: ['Below minimum wage'],
+    decisions: [{decision: 'Decide on wage restructuring', why: 'Excess above 50%.', link: 'https://wages.complymgmt.ai'}],
+    locations_ranked: [{name: 'Bengaluru', rag: 'Red', findings: 2, blocking: 0}], costs: [{label: 'Shortfall', amount: '100.00', basis: 'b'}], effort_hours: 1.5, effort_basis: 'e', managed_service: ['Monthly registers']},
+  groups: [{no: '3.1', code: 'EPF', name: 'Provident fund', paras: [advPara('3.1.1', 'EPF', 'Amber', 'warning', 'Pune')]},
+    {no: '3.2', code: 'MW', name: 'Minimum wages', paras: [advPara('3.2.1', 'MW', 'Red', 'error', 'Bengaluru')]}],
+  footnotes: [{n: 1, text: 'MW Act 1948 s.12. Source: State notification', link: 'https://www.indiacode.nic.in'}],
+  penalties: [{id: 'reg-mw-s22a', statutes: ['MW'], provision: 's.22A', offence: 'Register', fine_imprisonment: 'Fine up to Rs 500', compounding: 'Not stated', if_not_rectified: 'If not rectified by 2026-10-25'}],
+  action_plan: [{horizon: 'immediate', action: '3.2.1 Fix', owner: 'Payroll processor', due: '2026-10-25', evidence: 'Wage register', link: '/records/workspace/tasks', task: {title: 'MW', type: 'audit_fix', severity: 'high', period: '2026-09', link: {type: 'none', id: ''}, due_date: '2026-10-25', summary: 'S'}},
+    {horizon: '90 days', action: 'Decide on wage restructuring', owner: 'Management', due: '2026-12-17', evidence: 'Note', link: 'https://wages.complymgmt.ai'}],
+  scope: {data_used: ['Dataset Demo'], tier_note: 'Plan tier premium.', checks_not_run_count: 3, legal_sources: [{name: 'Catalogue', version: 'v1', status: 'ok'}]},
+  annexures: {exceptions: audience === 'management' ? [] : [{id: 'f1', employee_code: 'E1', para: '3.2.1', component: 'basic', problem: 'Below', fix: 'Pay', citation: {legal_ref: 'MW s.12'}}], exceptions_total: 1, glossary: [{term: 'RAG', meaning: 'Rating'}]},
+  classification_decisions: [], assumptions: [], unchecked: [], expert_review: 'Not reviewed by an expert.'});
+
 test('RUN10: advisory is labelled not legal advice; 402 keeps mandatory checks reachable; advisor request goes to the service queue', async () => {
   let svc = null;
-  const report = {label: 'Advisory, not legal advice', disclaimer: 'This report is advisory and is not legal advice.', tier: 'premium', dataset: {name: 'Demo'}, period: '2026-09', locations: ['Bengaluru'],
-    generated_at: '2026-10-18T09:00:00Z', summary: {findings: 2}, themes: [{code: 'PREM_MW', title: 'Minimum wage', severity: 'error', tier: 'premium', count: 2, employees: ['E1'], examples: ['E1 below'], remedy: 'Pay the difference', rule: {source: 'notification', status: 'official'}}],
-    mandatory: {blocking: 1}, classification_decisions: [], assumptions: ['Scope'], unchecked: [], expert_review: 'Not reviewed by an expert.'};
   let {w} = await mountAt('/records/workspace/runs/new/advisory', {routes: {
     'GET /advisory': () => ({status: 402, body: {error: 'needs premium', code: 'payment_required', required_tier: 'premium'}}), 'GET /service/requests': () => ok({requests: []}),
   }});
@@ -139,16 +162,53 @@ test('RUN10: advisory is labelled not legal advice; 402 keeps mandatory checks r
   expect(w.text()).toContain('Mandatory checks stay free');
   w.unmount();
   ({w} = await mountAt('/records/workspace/runs/new/advisory', {tier: 'premium', routes: {
-    'GET /advisory': () => ok(report), 'GET /service/requests': () => ok({requests: []}),
+    'GET /advisory': () => ok(advReport('compliance')), 'GET /service/requests': () => ok({requests: []}),
     'POST /service/requests': ({body}) => { svc = body; return {status: 201, body: {id: 'svc_1', status: 'new'}}; },
   }}));
   await settle();
-  expect(w.text()).toContain('Pay the difference');
   expect(w.text()).toContain('mandatory blockers (not advisory)');
   await w.find('[data-test=advisory-step] form').trigger('submit');
   await settle();
   expect(svc).toMatchObject({type: 'advisory'});
   expect(w.text()).toContain('A request is not a review');
+  w.unmount();
+});
+
+test('RUN10: three report versions, filters by statute, a drawer with citation, do\'s and don\'ts and penalty, and Raise task', async () => {
+  const seen = [];
+  let task = null;
+  const {w} = await mountAt('/records/workspace/runs/new/advisory?audience=management', {tier: 'premium', routes: {
+    'GET /advisory': ({query}) => { seen.push(query.audience); return ok(advReport(query.audience)); }, 'GET /service/requests': () => ok({requests: []}),
+    'POST /tasks': ({body}) => { task = body; return {status: 201, body: {id: 'tsk_1'}}; },
+  }});
+  await settle();
+  expect(seen).toContain('management');
+  const sel = w.find('[data-test=advisory-audience]');
+  expect(sel.text()).toContain('Payroll processor');
+  expect(sel.text()).toContain('Compliance executive');
+  expect(w.find('[data-test=advisory-rag]').text()).toContain('Red');
+  expect(w.text()).toContain('Locations ranked');
+  expect(w.text()).toContain('What Karma\'s managed service can take on');
+  expect(w.text()).toContain('Open wages.complymgmt.ai');
+  expect(w.findAll('.adv-row')).toHaveLength(2);
+  await w.find('[data-test=advisory-filters] select').setValue('MW');
+  await settle();
+  expect(w.findAll('.adv-row')).toHaveLength(1);
+  await w.find('[data-test="advisory-para-3.2.1"]').trigger('click');
+  await settle();
+  const d = document.body.querySelector('[data-test=advisory-drawer]') || w.find('[data-test=advisory-drawer]').element;
+  expect(d.textContent).toContain('MW Act 1948 s.12');
+  expect(d.textContent).toContain('India Code (official text)');
+  expect(d.textContent).toContain('Do A');
+  expect(d.textContent).toContain('Dont B');
+  expect(d.textContent).toContain('verify with your adviser');
+  const raise = w.findAll('button').filter(b => b.text() === 'Raise task');
+  await raise[raise.length - 1].trigger('click'); // the drawer's button
+  await settle();
+  expect(task).toMatchObject({type: 'audit_fix', severity: 'high', title: 'MW finding 3.2.1'});
+  await w.find('[data-test=advisory-audience] input[value=payroll]').setValue(true);
+  await settle();
+  expect(seen).toContain('payroll');
   w.unmount();
 });
 
@@ -171,4 +231,21 @@ test('MySpace intents: approvals, approve <bundle> and unanswered requests', () 
   expect(parse('approve bdl_0123456789abcdef01234567').intent).toBe('approve');
   expect(parse("who hasn't answered missing info").intent).toBe('unanswered');
   expect(parse('what is missing in my bundle').intent).toBe('missing');
+  expect(parse('advisory for management').intent).toBe('advisory');
+  expect(parse('show me the advisory report for payroll').intent).toBe('advisory');
+});
+
+test('MySpace: "advisory for management" answers with the management version and links to the others', async () => {
+  const {advisoryAnswer} = await import('../src/v2/chat-review.js');
+  const {setSessionForTest} = await import('../src/v2/testing/harness.js').catch(() => ({}));
+  void setSessionForTest;
+  const r = await advisoryAnswer({text: 'advisory for management'}).catch(e => ({error: e}));
+  if (r.card) {
+    expect(r.card).toMatchObject({type: 'advisory', audience: 'management'});
+    expect(r.card.href).toContain('audience=management');
+    expect(r.card.versions.map(v => v.id)).toEqual(['management', 'payroll', 'compliance']);
+    expect(r.text).toContain('no employee names');
+  } else {
+    expect(r.text).toContain('advisory.read');
+  }
 });

@@ -45,6 +45,11 @@ func (c *vctx) run(r *Rule) *ruleRun {
 // It passes when it produced no finding above "info". Findings of locked
 // tiers are only counted.
 func (c *vctx) eval(r *Rule, fs []workforce.Finding) {
+	if c.e.roff[r.ID] {
+		return // switched off by a rule override (settings: validation.rule_overrides)
+	}
+	r = c.ov(r)
+	c.applyOv(r, fs)
 	rr := c.run(r)
 	if !c.visible(r.Tier) {
 		n := 0
@@ -83,6 +88,10 @@ func (c *vctx) eval(r *Rule, fs []workforce.Finding) {
 
 // unchk records why rule r could not be evaluated on some records.
 func (c *vctx) unchk(r *Rule, reason string) {
+	if c.e.roff[r.ID] {
+		return
+	}
+	r = c.ov(r)
 	rr := c.run(r)
 	if rr.seen[reason] {
 		return
@@ -115,7 +124,7 @@ func (c *vctx) useP(r *Rule, p Param) {
 }
 
 func ruleStamp(f *workforce.Finding, r *Rule) {
-	f.RuleID, f.Family, f.LegalRef = r.ID, r.Family, r.LegalRef
+	f.RuleID, f.Family, f.Category, f.LegalRef = r.ID, r.Family, r.Category, r.LegalRef
 	f.EffectiveFrom, f.EffectiveTo = r.EffectiveFrom, r.EffectiveTo
 	if f.Rule.Source == "" {
 		f.Rule = r.Provenance
@@ -177,7 +186,7 @@ func (c *vctx) recsFor(r *Rule) []*prepared {
 // of the legacy tier functions.
 func (c *vctx) runCatalogueRules() {
 	for i := range ruleCat.Rules {
-		r := &ruleCat.Rules[i]
+		r := c.ov(&ruleCat.Rules[i])
 		if r.ImplementationStatus != "implemented" || !r.Flags.Active || !strings.HasPrefix(r.Impl, "rule") {
 			continue
 		}
@@ -196,6 +205,7 @@ func (c *vctx) runCatalogueRules() {
 // and the owner run flags (stop-run and register blocks).
 func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 	fams := map[string]*workforce.RuleFamilySummary{}
+	cats := map[string]*workforce.RuleFamilySummary{}
 	buckets := map[string]*workforce.ExceptionBucketSummary{}
 	total := &workforce.RuleFamilySummary{Family: "all", Label: "All rules"}
 	findingsBy := map[string]int{}
@@ -203,13 +213,15 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 		findingsBy[f.RuleID]++
 	}
 	for i := range ruleCat.Rules {
-		r := &ruleCat.Rules[i]
+		r := c.ov(&ruleCat.Rules[i])
 		rr := c.rs[r.ID]
-		o := workforce.RuleOutcome{ID: r.ID, Origin: r.Origin, Bucket: r.ExceptionBucket, Family: r.Family, Title: r.Title, Tier: r.Tier,
+		o := workforce.RuleOutcome{ID: r.ID, Origin: r.Origin, Bucket: r.ExceptionBucket, Family: r.Family, Category: r.Category, Title: r.Title, Tier: r.Tier,
 			LegacyCode: r.LegacyCode, LegalRef: r.LegalRef, Provenance: r.Provenance, EffectiveFrom: r.EffectiveFrom, EffectiveTo: r.EffectiveTo}
 		switch {
 		case r.ImplementationStatus == "payroll_engine":
 			o.Status, o.Reason = workforce.RuleNotApplicable, r.StatusReason
+		case c.e.roff[r.ID]:
+			o.Status, o.Reason = workforce.RuleInactive, "switched off by a platform setting (validation.rule_overrides): listed, not run"
 		case !r.Flags.Active:
 			o.Status, o.Reason = workforce.RuleInactive, "owner active_flag = N: listed, not run"
 		case !c.visible(r.Tier):
@@ -225,6 +237,9 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 			switch {
 			case rr.failed:
 				o.Status = workforce.RuleFailed
+			case rr.evals > 0 && len(rr.skips) == 0 && len(c.unverifiedFor(r)) > 0:
+				// R07.09: a pass on values not yet verified is only a partial check.
+				o.Status, o.Unchecked = workforce.RulePartial, []string{"values not yet verified: " + strings.Join(c.unverifiedFor(r), "; ")}
 			case rr.evals > 0 && len(rr.skips) == 0:
 				o.Status = workforce.RulePassed
 			case rr.evals > 0:
@@ -233,6 +248,18 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 				o.Status = workforce.RuleNotChecked
 			default:
 				o.Status, o.Reason = workforce.RuleNotApplicable, r.NotApplicableReason
+			}
+			// R07: inputs withheld or unavailable at the source are not checked,
+			// never passed and never "not applicable".
+			if gone := c.statedFor(r, workforce.ValueWithheld, workforce.ValueUnavailable); len(gone) > 0 {
+				reason := "inputs withheld or unavailable at the source: " + strings.Join(gone, "; ")
+				switch o.Status {
+				case workforce.RulePassed:
+					o.Status = workforce.RulePartial
+				case workforce.RuleNotApplicable:
+					o.Status, o.Reason = workforce.RuleNotChecked, ""
+				}
+				o.Unchecked = append(o.Unchecked, reason)
 			}
 		}
 		if o.Status == workforce.RuleNotChecked && r.ImplementationStatus == "not_checkable" {
@@ -248,6 +275,11 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 			fs = &workforce.RuleFamilySummary{Family: r.Family, Label: ruleFamilyLabel(r.Family)}
 			fams[r.Family] = fs
 		}
+		cs := cats[r.Category]
+		if cs == nil {
+			cs = &workforce.RuleFamilySummary{Family: r.Category, Label: ruleCategoryLabel(r.Category)}
+			cats[r.Category] = cs
+		}
 		b := buckets[r.ExceptionBucket]
 		if b == nil {
 			b = &workforce.ExceptionBucketSummary{Bucket: r.ExceptionBucket}
@@ -258,7 +290,7 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 		if o.Status == workforce.RuleFailed {
 			b.Failed++
 		}
-		for _, s := range []*workforce.RuleFamilySummary{fs, total} {
+		for _, s := range []*workforce.RuleFamilySummary{fs, cs, total} {
 			s.Rules++
 			s.Findings += o.Findings
 			switch o.Status {
@@ -287,7 +319,13 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 			rep.Families = append(rep.Families, *s)
 		}
 	}
+	for _, cl := range RuleCategoryLabels {
+		if s := cats[cl.ID]; s != nil {
+			rep.Categories = append(rep.Categories, *s)
+		}
+	}
 	rep.RuleTotals = total
+	rep.NotOnPlan, rep.PlanStatement = c.planGaps()
 	for _, b := range buckets {
 		rep.Buckets = append(rep.Buckets, *b)
 	}
@@ -297,7 +335,7 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 	// owner run flags: from visible and locked findings alike (a safeguard is never premium-only)
 	seen := map[string]bool{}
 	add := func(f workforce.Finding, visible bool) {
-		r := ruleByID[f.RuleID]
+		r := c.ov(ruleByID[f.RuleID])
 		if r == nil || f.Severity == "info" || !(r.Flags.StopRun || r.Flags.RegisterBlocking) {
 			return
 		}
@@ -397,3 +435,78 @@ func registerLabelMatches(label string, e workforce.FormatEntry) bool {
 }
 
 func ruleErr(format string, a ...any) string { return fmt.Sprintf(format, a...) }
+
+// planGaps lists the families with rules above the report's plan, so a Free,
+// Basic or Premium result states plainly what it does not cover.
+func (c *vctx) planGaps() ([]workforce.PlanGap, string) {
+	byFam := map[string]*workforce.PlanGap{}
+	tiers := map[string]map[string]bool{}
+	n := 0
+	for i := range ruleCat.Rules {
+		r := &ruleCat.Rules[i]
+		if c.visible(r.Tier) || !r.Flags.Active || r.ImplementationStatus == "payroll_engine" {
+			continue
+		}
+		g := byFam[r.Family]
+		if g == nil {
+			g = &workforce.PlanGap{Family: r.Family, Label: ruleFamilyLabel(r.Family)}
+			byFam[r.Family], tiers[r.Family] = g, map[string]bool{}
+		}
+		g.Rules++
+		tiers[r.Family][r.Tier] = true
+		n++
+	}
+	if n == 0 {
+		return nil, ""
+	}
+	var out []workforce.PlanGap
+	var parts []string
+	for _, fl := range RuleFamilyLabels {
+		g := byFam[fl.ID]
+		if g == nil {
+			continue
+		}
+		for _, t := range tierOrder {
+			if tiers[fl.ID][t] {
+				g.Tiers = append(g.Tiers, t)
+			}
+		}
+		out = append(out, *g)
+		parts = append(parts, fmt.Sprintf("%s (%d rule%s)", g.Label, g.Rules, map[bool]string{true: "", false: "s"}[g.Rules == 1]))
+	}
+	plan := "this"
+	for _, t := range tierOrder {
+		if tierRank[t] == c.tierMax {
+			plan = "the " + strings.ToUpper(t[:1]) + t[1:]
+		}
+	}
+	return out, fmt.Sprintf("Not included on %s plan, so no result is given for them: %s — %d of %d rules. This is not a full check.", plan, strings.Join(parts, ", "), n, len(ruleCat.Rules))
+}
+
+// statedFor lists the records whose inputs to rule r carry one of the value
+// states, as "field (employee period)".
+func (c *vctx) statedFor(r *Rule, states ...string) []string {
+	if c.unverified == nil {
+		c.unverified = map[string][]string{}
+		for _, p := range c.recs {
+			for f, st := range p.r.ValueStates {
+				c.unverified[st+"|"+f] = append(c.unverified[st+"|"+f], p.r.EmployeeCode+" "+p.r.Period)
+			}
+		}
+	}
+	if len(c.unverified) == 0 {
+		return nil
+	}
+	var out []string
+	for _, in := range r.Inputs {
+		f := strings.TrimPrefix(in, "month.")
+		for _, st := range states {
+			for _, who := range c.unverified[st+"|"+f] {
+				out = append(out, f+" ("+who+")")
+			}
+		}
+	}
+	return out
+}
+
+func (c *vctx) unverifiedFor(r *Rule) []string { return c.statedFor(r, workforce.ValueUnverified) }
