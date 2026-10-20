@@ -9,6 +9,7 @@ import RLink from '../../components/RLink.vue';
 import HDrawer from '../../components/owner/HDrawer.vue';
 import {api, HP, fmtTime, saveBlob} from '../../ownerH.js';
 import {can} from '../../nav.js';
+import BulkUploadCard from '../../components/BulkUploadCard.vue'; // workstream U: bulk upload
 
 const data = ref(null), error = ref(null), loading = ref(true), revoking = ref(null), note = ref(''), show = ref('active'), notice = ref('');
 async function load() { loading.value = true; try { data.value = await api('/scope/overrides'); } catch (e) { error.value = e; } finally { loading.value = false; } }
@@ -47,5 +48,6 @@ async function evidence(o) { try { await saveBlob('/evidence/' + encodeURICompon
       <label class="r-field"><span>Why is it revoked? *</span><textarea v-model="note" rows="3" aria-label="Why is it revoked"></textarea></label>
       <template #actions><button type="button" class="r-btn r-ghost" @click="revoking = null">Cancel</button><button type="button" class="r-btn r-primary" :disabled="!note.trim()" @click="revoke">Revoke override</button></template>
     </HDrawer>
+    <BulkUploadCard kind="scope_overrides" />
   </div>
 </template>
