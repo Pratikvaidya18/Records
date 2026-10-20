@@ -152,8 +152,8 @@ note: "Kharchi" is commonly a cash advance for expenses paid during the month an
 en MEDIUM: Kharchi | Kharachi | Kharchi Amount | Kharchi Paid | Weekly Kharchi | Kharchi Amt
 hi-Deva MEDIUM: खर्ची | खर्चा
 
-@ ded.loan deduct_other deduction
-note: Records has no loan field; loan instalments are kept with other deductions (the register of advances is for advances).
+@ amb.loan deduct_other deduction ambiguous=deduct_other,deduct_advance
+note: Records has no loan field. Choose other deduction for a loan instalment, or advance recovery if the employer records the loan in the register of advances.
 hint: Recovery of loans for specified purposes is a permitted deduction from wages (Payment of Wages Act, 1936 s.7(2)(ff)/(fff); Code on Wages, 2019 s.18) (hint, verify).
 basis: Payment of Wages Act, 1936 s.7 (India Code, https://www.indiacode.nic.in)
 en HIGH MD: Loan | Staff Loan | Employee Loan | Personal Loan | Housing Loan | House Building Loan | House Building Advance | HBA | Vehicle Loan | Two Wheeler Loan | Car Loan | Scooter Loan | Computer Loan | Laptop Loan | Mobile Loan | Company Loan | Salary Loan | Soft Loan | Interest Free Loan | Education Loan | Medical Loan | Marriage Loan | Festival Loan | Emergency Loan | Welfare Loan | Labour Welfare Fund Loan | Consumer Loan | Bank Loan
@@ -180,8 +180,8 @@ hi-Deva HIGH: कैंटीन | कैन्टीन | कैंटीन �
 mr-Deva HIGH: कॅन्टीन | उपहारगृह | उपहारगृह कपात | भोजन कपात | खानावळ
 gu-Gujr MEDIUM: કેન્ટીન | ભોજન કપાત
 
-@ ded.transport deduct_other deduction
-note: Records has no transport-recovery field; it is kept with other deductions.
+@ amb.transport_recovery deduct_other deduction ambiguous=deduct_other
+note: Records has no transport-recovery field. Record it as an other deduction, or leave it unused if the transport charge is not deducted from wages.
 basis: common usage
 en HIGH DV: Transport | Conveyance | Vehicle
 en HIGH MD: Transport Charges | Bus | Bus Charges | Bus Fare | Cab | Cab Charges | Pick Up and Drop | Pickup Drop | Transport Facility | Company Transport | Shuttle | Shuttle Charges | Bus Pass | Van Charges | Van
