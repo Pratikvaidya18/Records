@@ -145,8 +145,13 @@ func (s *Server) wbEngine() (workbenchEngine, map[string]wbForm, []string, *apiE
 // an annual one, ending with the draft's period month.
 func wbMonths(f wbForm, period string) []string {
 	n := 12
-	if f.Frequency == "half-yearly" {
+	switch f.Frequency {
+	case "half-yearly":
 		n = 6
+	case "monthly":
+		n = 1
+	case "quarterly":
+		n = 3
 	}
 	t, err := time.Parse("2006-01", period)
 	if err != nil {
@@ -1116,6 +1121,9 @@ func (s *Server) wbDraftView(a *authCtx, f wbForm, d WorkbenchDraft) (map[string
 		return nil, err
 	}
 	pre, why, _ := wbComputePrefill(f, data)
+	if wbDraftPath(d) == "direct" {
+		pre, why = map[string]wbPrefill{}, map[string]string{}
+	}
 	values, tables, n := d.wbCurrent()
 	if values == nil {
 		values = map[string]string{}
@@ -1169,7 +1177,7 @@ func (s *Server) wbDraftView(a *authCtx, f wbForm, d WorkbenchDraft) (map[string
 		"id": d.ID, "form_id": f.ID, "form": wbFormSummary(f), "fields": f.Fields, "tables": f.Tables, "checks": f.Checks, "notes": f.Notes,
 		"location_id": d.LocationID, "location_name": data.loc.Name, "state": data.loc.State, "period": d.Period, "period_label": wbPeriodLabel(f, d.Period),
 		"months": data.months, "return_id": d.ReturnID,
-		"values": values, "table_rows": tables, "version": n, "prefill": prefillView, "not_prefilled": why2, "edited": edited,
+		"path": wbDraftPath(d), "values": values, "table_rows": tables, "version": n, "prefill": prefillView, "not_prefilled": why2, "edited": edited,
 		"dataset": map[string]any{"id": dsID, "name": data.dsName(), "records": len(data.records)},
 		"stale":   len(stale) > 0 || (d.PrefillFrom != "" && d.PrefillFrom != dsID), "stale_fields": stale,
 		"validation": val, "versions": versions, "generations": gens,
@@ -1208,7 +1216,7 @@ func (s *Server) handleWBWorkbenchForms(w http.ResponseWriter, r *http.Request, 
 }
 
 func (s *Server) handleWBListDrafts(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	_, forms, _, e := s.wbEngine()
+	_, _, _, e := s.wbEngine()
 	if e != nil {
 		return e
 	}
@@ -1231,11 +1239,11 @@ func (s *Server) handleWBListDrafts(w http.ResponseWriter, r *http.Request, _ pa
 		if (q.Get("form") != "" && d.FormID != q.Get("form")) || (q.Get("location_id") != "" && d.LocationID != q.Get("location_id")) || (q.Get("period") != "" && d.Period != q.Get("period")) {
 			continue
 		}
-		f := forms[d.FormID]
+		f, _ := s.wbFormFor(d.FormID)
 		_, _, n := d.wbCurrent()
 		items = append(items, map[string]any{"id": d.ID, "form_id": d.FormID, "form": f.Form, "title": f.Title, "location_id": d.LocationID,
 			"location_name": names[d.LocationID], "period": d.Period, "period_label": wbPeriodLabel(f, d.Period), "version": n,
-			"generated": len(d.Generations) > 0, "updated_at": d.UpdatedAt})
+			"generated": len(d.Generations) > 0, "path": wbDraftPath(d), "updated_at": d.UpdatedAt})
 	}
 	from, to, next, pe := svcPage(r, len(items))
 	if pe != nil {
@@ -1248,8 +1256,7 @@ func (s *Server) handleWBListDrafts(w http.ResponseWriter, r *http.Request, _ pa
 // POST /workbench/drafts {form_id, location_id, period, return_id}: opens the
 // draft for that return, creating it (prefilled) when there is none.
 func (s *Server) handleWBOpenDraft(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	_, forms, _, e := s.wbEngine()
-	if e != nil {
+	if _, _, _, e := s.wbEngine(); e != nil {
 		return e
 	}
 	var in struct {
@@ -1257,12 +1264,17 @@ func (s *Server) handleWBOpenDraft(w http.ResponseWriter, r *http.Request, _ par
 		LocationID string `json:"location_id"`
 		Period     string `json:"period"`
 		ReturnID   string `json:"return_id"`
+		Path       string `json:"path"`
 	}
 	if e := decodeJSON(r, &in); e != nil {
 		return e
 	}
-	f, ok := forms[in.FormID]
+	f, ok := s.wbFormFor(in.FormID)
 	fields := map[string]string{}
+	path, perr := s.wbPathFor(in.FormID, in.Path)
+	if ok && perr != "" {
+		fields["path"] = perr
+	}
 	if !ok {
 		fields["form_id"] = "Choose a return form."
 	} else if !f.Supported {
@@ -1287,8 +1299,12 @@ func (s *Server) handleWBOpenDraft(w http.ResponseWriter, r *http.Request, _ par
 		return repoErr(err)
 	}
 	pre, _, rows := wbComputePrefill(f, data)
+	if path == "direct" {
+		// Direct entry: no calculation and no prefill, only validated entry.
+		pre, rows = map[string]wbPrefill{}, map[string][]string{}
+	}
 	now := s.now()
-	d := WorkbenchDraft{ID: newID("wbd_"), OrgID: a.Org.ID, FormID: f.ID, LocationID: in.LocationID, Period: in.Period, ReturnID: in.ReturnID,
+	d := WorkbenchDraft{ID: newID("wbd_"), OrgID: a.Org.ID, FormID: f.ID, Path: path, LocationID: in.LocationID, Period: in.Period, ReturnID: in.ReturnID,
 		Prefill: map[string]string{}, PrefillAt: now, CreatedBy: a.User.ID, CreatedAt: now, UpdatedAt: now, Versions: []WorkbenchVersion{}, Generations: []WorkbenchGeneration{}}
 	for id, p := range pre {
 		d.Prefill[id] = p.Value
@@ -1297,7 +1313,7 @@ func (s *Server) handleWBOpenDraft(w http.ResponseWriter, r *http.Request, _ par
 		b, _ := json.Marshal(row)
 		d.Prefill["table:"+tid] = string(b)
 	}
-	if data.ds != nil {
+	if data.ds != nil && path != "direct" {
 		d.PrefillFrom = data.ds.ID
 	}
 	status := http.StatusCreated
@@ -1316,7 +1332,7 @@ func (s *Server) handleWBOpenDraft(w http.ResponseWriter, r *http.Request, _ par
 }
 
 func (s *Server) wbScopedDraft(a *authCtx, id string) (WorkbenchDraft, wbForm, workbenchEngine, *apiError) {
-	eng, forms, _, e := s.wbEngine()
+	eng, _, _, e := s.wbEngine()
 	if e != nil {
 		return WorkbenchDraft{}, wbForm{}, nil, e
 	}
@@ -1324,7 +1340,7 @@ func (s *Server) wbScopedDraft(a *authCtx, id string) (WorkbenchDraft, wbForm, w
 	if err != nil || !a.inScope(d.LocationID) {
 		return WorkbenchDraft{}, wbForm{}, nil, errNotFoundAPI
 	}
-	f, ok := forms[d.FormID]
+	f, ok := s.wbFormFor(d.FormID)
 	if !ok {
 		return WorkbenchDraft{}, wbForm{}, nil, errf(http.StatusGone, "form_retired", "this return form is no longer in the workbench")
 	}
@@ -1472,6 +1488,9 @@ func (s *Server) handleWBRefreshPrefill(w http.ResponseWriter, r *http.Request, 
 	if e != nil {
 		return e
 	}
+	if wbDraftPath(d) == "direct" {
+		return errf(http.StatusConflict, "direct_entry", "a direct-entry return has no prefill; enter its values")
+	}
 	data, err := s.wbLoadData(a.Org.ID, f, d.LocationID, d.Period)
 	if err != nil {
 		return repoErr(err)
@@ -1569,7 +1588,13 @@ func (s *Server) handleWBGenerateDraft(w http.ResponseWriter, r *http.Request, p
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 90*time.Second)
 	defer cancel()
-	out, tsha, err := eng.FillWorkbench(ctx, f.ID, ver.Values, ver.Tables, s.now())
+	var out []byte
+	var tsha string
+	if f.Path != "" {
+		out, tsha, err = eng.FillWorkbench(ctx, f.ID, ver.Values, ver.Tables, s.now())
+	} else {
+		out, err = wbGenericXLSX(f, data, d.Period, ver)
+	}
 	if err != nil {
 		return errf(http.StatusInternalServerError, "generation_failed", "the return could not be generated: %s", truncate(err.Error(), 300))
 	}

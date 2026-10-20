@@ -49,6 +49,7 @@ Legend: **Done** = built, own tests pass, screens on GitHub. **In progress** = a
 | Z | Independent Go bug hunt: static analysis, race detector, fuzzing, cross-consistency of totals | In progress |
 | P | Layered applicability: company defaults and location overrides with sources, appropriate government per Act (sphere table with legal basis), registers grouped company / location / contractor, contractor engagements, minimum-wage government per employee | Done (pending legal review of the sphere table) |
 | Q | Quick bundles (one-click presets), saved presets, monthly schedule, inline output viewer, faster generation, PT / LWF presets (PG-18) | In progress |
+| V | Parameter freshness: registry per family and state (200 entries), researched rows with sources (187 minimum-wage, 12 other, 22 Labour Code rule reports), 14 conflicts for the owner, minimum-wage revision calendar with close-out by published release, quarterly reviews, Data freshness screen, badges on validation and coverage | Done — `docs/research/FRESHNESS_REPORT.md`, `screens/V` |
 
 ## 3. Release (after sections 1 and 2)
 

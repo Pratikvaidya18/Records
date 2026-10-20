@@ -133,6 +133,7 @@ type WorkbenchDraft struct {
 	LocationID  string                `json:"location_id"`
 	Period      string                `json:"period"` // last month of the return period, YYYY-MM
 	ReturnID    string                `json:"return_id,omitempty"`
+	Path        string                `json:"path,omitempty"` // derived (prefilled from data) | direct (entry only)
 	Prefill     map[string]string     `json:"prefill"`
 	PrefillFrom string                `json:"prefill_from,omitempty"` // dataset id
 	PrefillAt   time.Time             `json:"prefill_at"`
@@ -292,7 +293,7 @@ func (f *FileStore) PutDraft(d WorkbenchDraft) (WorkbenchDraft, error) {
 	var out WorkbenchDraft
 	err := f.mutate(func(st *fileState) (func(), error) {
 		for _, x := range st.Service.Drafts {
-			if x.OrgID == d.OrgID && x.FormID == d.FormID && x.LocationID == d.LocationID && x.Period == d.Period {
+			if x.OrgID == d.OrgID && x.FormID == d.FormID && x.LocationID == d.LocationID && x.Period == d.Period && x.Path == d.Path {
 				out = wbCloneDraft(x)
 				return nil, ErrConflict
 			}
