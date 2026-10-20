@@ -89,7 +89,13 @@ func (j *jobRunner) update(orgID, id string, fn func(b *Bundle)) (Bundle, error)
 	if err != nil {
 		return b, err
 	}
+	// fn mutates its own copy: the store hands out values whose slices and
+	// pointers are shared with concurrent readers (GET /bundles/{id}).
 	b.Items = append([]BundleItem(nil), b.Items...)
+	if b.Origin != nil {
+		o := *b.Origin
+		b.Origin = &o
+	}
 	fn(&b)
 	return b, j.s.repo.PutBundle(b)
 }
