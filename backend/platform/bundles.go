@@ -222,6 +222,7 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 			emps = append(emps, e)
 		}
 	}
+	emps = transferRenderEmployees(entry, ds.Employees, emps, loc.ID, it.Period) // phase 2 A (R07.14): employee_transfers.go
 	if it.Contractor != "" { // phase 2 A: this contractor's register at the site (location_profile.go)
 		loc, emps, months, history = s.contractorRenderFacts(b.OrgID, it.Contractor, loc, emps, months, history)
 	}
@@ -349,7 +350,7 @@ func (s *Server) createBundle(w http.ResponseWriter, a *authCtx, req workforce.B
 		return Bundle{}, &apiError{Status: http.StatusUnprocessableEntity, Code: "no_applicable_formats",
 			Msg: "no format is applicable to this request; nothing to prepare", Extra: map[string]any{"not_rendered": b.Skipped}}
 	}
-	s.quickStamp(&b, origin) // phase 2 Q: preset and the previous version whose unchanged items are reused (bundle_output.go)
+	s.quickStamp(&b, origin, a) // phase 2 Q: preset and the previous version whose unchanged items are reused (bundle_output.go)
 	// One org cannot queue unbounded render work for the shared workers.
 	s.bundleMu.Lock()
 	active, err := s.repo.ListBundlesByStatus("queued", "running")
@@ -501,6 +502,7 @@ func (s *Server) assembleZip(b Bundle) ([]byte, error) {
 		}
 		_ = cw.Write(row)
 	}
+	quickIndexUnticked(cw, b, s.locationLabel) // phase 2 Q: registers unticked before generation, and by whom (bundle_packs.go)
 	cw.Flush()
 	if err := add("index.csv", ic.Bytes()); err != nil {
 		return nil, err
