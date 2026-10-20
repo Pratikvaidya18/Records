@@ -332,8 +332,10 @@ func TestGoldenFlow(t *testing.T) {
 				t.Errorf("%s → %q, want %s", h, cols[h]["target"], want)
 			}
 		}
+		// none of them is an organisation decision yet; the Records header
+		// dictionary may already suggest one ("ESIC-EE Amt" → deduct_esi)
 		for _, h := range []string{"CNV-ALW", "Agency Firm Nm", "ESIC-EE Amt"} {
-			if str(cols[h]["target"]) != "" {
+			if src := str(cols[h]["source"]); src == "synonym" || src == "template" {
 				t.Fatalf("%s already mapped: %v", h, cols[h])
 			}
 		}
