@@ -435,6 +435,9 @@ func (s *Server) layersInput(a *authCtx, e Entity, f entityOrgFacts, period stri
 		for _, c := range pr.Contractors {
 			ll.Contractors = append(ll.Contractors, c.Name)
 		}
+		if c := strings.TrimSpace(l.Contractor); c != "" && !contains(ll.Contractors, c) {
+			ll.Contractors = append(ll.Contractors, c)
+		}
 		if ov, ok := d.Locations[l.ID]; ok {
 			ll.Overrides, ll.Engagements, ll.MWScheduledEmployment = ov.LocationOverrides, ov.Engagements, ov.MWScheduledEmployment
 		}

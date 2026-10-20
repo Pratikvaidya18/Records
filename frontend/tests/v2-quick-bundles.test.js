@@ -147,3 +147,77 @@ test('bundle preview: blocked items say why, reused items are marked, and View o
   await btn(dlg, 'Close').trigger('click');
   expect(w.find('[role="dialog"]').exists()).toBe(false);
 });
+
+test('pack builder: a purpose pack comes pre-ticked, unticking a location and a register is sent, and a long pack goes to Downloads', async () => {
+  const items = [
+    {format_id: 'f-wage', form_code: 'Form IV', title: 'Register of wages', act_code: 'code_wages', location_id: 'loc-blr', location_name: 'Bengaluru HQ office', period: '2026-09'},
+    {format_id: 'f-wage', form_code: 'Form IV', title: 'Register of wages', act_code: 'code_wages', location_id: 'loc-pune', location_name: 'Pune plant', period: '2026-09'},
+    {format_id: 'f-acc', form_code: 'Form XIX', title: 'Register of accidents', act_code: 'code_oshwc', location_id: 'loc-pune', location_name: 'Pune plant', period: '2026-09'},
+  ];
+  const previews = [];
+  let downloads = [];
+  const cat = catalogue();
+  cat.presets.push({id: 'esi', title: 'ESI inspection pack', kind: 'registers', summary: summary({registers: 3, locations: 2})});
+  const routes = {
+    'GET /quick-bundles': () => json(200, cat),
+    'GET /bundle-presets': () => json(200, {presets: []}),
+    'GET /packs/downloads': () => json(200, {downloads}),
+    'POST /quick-bundles/preview': ({body}) => {
+      previews.push(body);
+      const ex = body.exclude || {};
+      const keep = items.filter(i => !(ex.location_ids || []).includes(i.location_id) && !(ex.format_ids || []).includes(i.format_id));
+      const long = body.period_rule === 'last_financial_year';
+      return json(200, {...summary({registers: keep.length, locations: new Set(keep.map(i => i.location_id)).size}), items: keep, unticked: items.length - keep.length, background: long,
+        delivery: long ? 'Longer than 3 month(s): it runs in the background and appears in Downloads.' : 'Generated here; download it from this page when it is ready.'});
+    },
+    'POST /quick-bundles/run': ({body}) => {
+      if (body.period_rule === 'last_financial_year') { downloads = [{id: 'b-long', title: 'ESI inspection pack', status: 'done', done: 3, total: 3, period_from: '2025-04', period_to: '2026-03', download_path: '/bundles/b-long/download.zip', link_expires_at: '2026-10-27T00:00:00Z'}]; return json(202, {id: 'b-long', total: 3, origin: {background: true}}); }
+      return json(202, {id: 'b-short', total: 1, origin: {background: false}});
+    },
+  };
+  const {w, mock} = await mountAt('/records/workspace', {routes});
+  await w.find('[data-test="qb-review-esi"]').trigger('click');
+  await settle();
+  const pr = w.find('[data-test="pack-review"]');
+  expect(previews[0]).toEqual({shape: 'purpose', period_rule: 'last_closed_month', preset: 'esi'});
+  expect(pr.find('[data-test="pr-what"]').text()).toContain('3 registers · 2 locations');
+  // Everything is ticked; untick Bengaluru and the accident register.
+  const boxes = pr.findAll('input[type="checkbox"]');
+  expect(boxes.every(b => b.element.checked)).toBe(true);
+  await pr.find('input[aria-label="Include Bengaluru HQ office"]').setValue(false);
+  await settle();
+  await pr.find('input[aria-label^="Include Form XIX"]').setValue(false);
+  await settle();
+  expect(previews.at(-1).exclude).toEqual({location_ids: ['loc-blr'], periods: [], format_ids: ['f-acc'], items: []});
+  expect(pr.find('[data-test="pr-what"]').text()).toContain('1 register · 1 location');
+  expect(pr.find('[data-test="pr-what"]').text()).toContain('2 unticked');
+  await btn(pr, 'Generate (1 register)').trigger('click');
+  await settle();
+  expect(sent(mock, 'POST', '/quick-bundles/run').exclude).toEqual({location_ids: ['loc-blr'], periods: [], format_ids: ['f-acc'], items: []});
+  expect(window.location.pathname).toBe('/records/workspace/runs/b-short/processing');
+});
+
+test('pack builder: a 12-month pack runs in the background and is listed under Downloads', async () => {
+  let downloads = [];
+  const routes = {
+    'GET /quick-bundles': () => json(200, catalogue()),
+    'GET /bundle-presets': () => json(200, {presets: []}),
+    'GET /packs/downloads': () => json(200, {downloads}),
+    'POST /quick-bundles/preview': ({body}) => json(200, {...summary({registers: 24, period_from: '2025-04', period_to: '2026-03'}), items: [], unticked: 0,
+      background: body.period_rule === 'last_financial_year', delivery: body.period_rule === 'last_financial_year' ? 'It runs in the background and appears in Downloads.' : 'Generated here.'}),
+    'POST /quick-bundles/run': () => { downloads = [{id: 'b-long', title: 'Act-wise pack: SE', status: 'done', done: 24, total: 24, period_from: '2025-04', period_to: '2026-03', download_path: '/bundles/b-long/download.zip', link_expires_at: '2026-10-27T00:00:00Z'}]; return json(202, {id: 'b-long', total: 24, origin: {background: true}}); },
+  };
+  const {w, mock} = await mountAt('/records/workspace?downloads=1', {routes});
+  const pr = w.find('[data-test="pack-review"]');
+  expect(pr.exists()).toBe(true);
+  await pr.find('select[aria-label="Pack period"]').setValue('last_financial_year');
+  await settle();
+  expect(pr.find('[data-test="pr-delivery"]').text()).toContain('background');
+  await btn(pr, 'Start in the background (24 registers)').trigger('click');
+  await settle();
+  expect(sent(mock, 'POST', '/quick-bundles/run')).toMatchObject({shape: 'act', act_codes: ['se'], period_rule: 'last_financial_year'});
+  expect(window.location.pathname).toBe('/records/workspace');
+  expect(pr.find('[data-test="pr-background"]').text()).toContain('b-long is running in the background');
+  expect(pr.find('[data-test="pr-downloads"]').text()).toContain('Act-wise pack: SE');
+  expect(btn(pr, 'Download ZIP').exists()).toBe(true);
+});

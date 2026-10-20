@@ -22,7 +22,7 @@ var alertsReminderKinds = map[string]string{
 	"return_due": "Returns and remittances due", "register_pending": "Registers not generated for a closed period",
 	"register_lock": "Registers generated but not locked", "licence_expiry": "Licences and registrations expiring",
 	"payroll_missing": "Payroll for the period not uploaded", "missing_data": "Missing-information requests unanswered",
-	"notice_review": "Notice display reviews", "task_overdue": "Tasks overdue (email and WhatsApp; in-app chasers come from Tasks)",
+	"notice_review": "Notice display reviews", "data_gap": "Data gaps blocking registers or returns (readiness ledger)", "task_overdue": "Tasks overdue (email and WhatsApp; in-app chasers come from Tasks)",
 }
 
 // alertsReminderKindOf maps a calendar kind to its reminder type.
@@ -44,6 +44,10 @@ func alertsReminderKindOf(calKind string) string {
 		return "notice_review"
 	case "task":
 		return "task_overdue"
+	case "data_gap":
+		return "data_gap"
+	case "mw_revision", "freshness_review":
+		return calKind
 	}
 	return ""
 }
@@ -101,6 +105,8 @@ func alertsSafeLabel(it CalendarItem) string {
 		return "A missing-information request"
 	case "task":
 		return "A task assigned to you"
+	case "data_gap":
+		return "Data needed for your registers or returns"
 	case "licence":
 		return "A licence or registration renewal"
 	case "return":

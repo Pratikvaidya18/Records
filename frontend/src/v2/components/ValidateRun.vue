@@ -9,6 +9,7 @@ import ApiAlert from './ApiAlert.vue';
 import ProvBadge from './ProvBadge.vue';
 import RestructurePanel from './RestructurePanel.vue';
 import WagesRestructure from './WagesRestructure.vue';
+import FreshnessBadges from './FreshnessBadges.vue'; // workstream V
 import {api} from '../api.js';
 import {can} from '../nav.js';
 import {store, run, runDataset, runDatasetPeriods, setRunDataset, locationName, currentTier, hasTier} from '../store.js';
@@ -140,6 +141,7 @@ const blocking = computed(() => findings.value.filter(f => f.blocking).length);
         </div>
       </section>
 
+      <FreshnessBadges :items="report.freshness || []" />
       <p v-if="wagesNote" class="r-alert r-ok r-section" role="status" data-test="wages-revalidated">{{ wagesNote }}</p>
       <section v-if="report.plan_statement" class="r-alert r-warn r-section r-plan-gap" role="note" aria-labelledby="r-notplan" data-test="plan-gap">
         <span class="r-alert-icon" aria-hidden="true">!</span>
