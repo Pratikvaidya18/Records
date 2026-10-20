@@ -17,6 +17,9 @@ import (
 
 // locationProfileInput is the editor and import body for one location.
 type locationProfileInput struct {
+	// EffectiveFrom dates the change in the location's history (R03.06);
+	// blank means today. Registers for earlier periods keep the old values.
+	EffectiveFrom         string               `json:"effective_from,omitempty"`
 	Code                  string               `json:"code"` // read-only once set
 	Name                  string               `json:"name"`
 	Address               string               `json:"address"`
