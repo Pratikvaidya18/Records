@@ -56,6 +56,7 @@ import ReturnWork from './pages/ReturnWork.vue'; // phase 2 C
 import ReturnsInsight from './pages/ReturnsInsight.vue'; // phase 2 C
 import OpsCenter from './pages/OpsCenter.vue'; // phase 2 C
 import ReturnsDesk from './pages/ReturnsDesk.vue'; // phase 2 C
+import ReturnFormEditor from './pages/ReturnFormEditor.vue'; // phase 2 C
 import {B_PAGES, B_TITLES} from './pages/review/index.js'; // phase 2 B
 import {ADMIN_PAGES} from './pages/admin/index.js'; // phase 2 E
 import {D_PAGES} from './pages/gov/index.js'; // phase 2 D: governance and owner-sitemap library/template screens
@@ -105,8 +106,8 @@ Object.assign(PAGES, I_PAGES); // workstream I (pages/integrations/index.js)
 Object.assign(PAGES, ORG_PAGES); // phase 2 A: ORG01/02, CON01/02, CTR01/02 and the CL-* onboarding screens
 const EXTRA_TITLES = {signup: 'Create your account', 'rule-catalogue': 'Rule catalogue', data: 'Data', 'library-detail': 'Format', classic: 'Classic mapping workspace', 'notice-data': 'Notice data', ...B_TITLES};
 Object.assign(EXTRA_TITLES, ORG_TITLES);
-Object.assign(PAGES, {KAR01: [ServiceQueue], KAR02: [ServiceCase], RET02: [ReturnWork], 'returns-evidence': [ReturnsInsight, {mode: 'vault'}], 'returns-summary': [ReturnsInsight, {mode: 'summary'}], 'returns-queue': [ReturnsDesk], ops: [OpsCenter], 'ops-queue': [OpsCenter], 'ops-client': [OpsCenter]}); // phase 2 C
-Object.assign(EXTRA_TITLES, {'returns-evidence': 'Returns evidence vault', 'returns-summary': 'Returns summary', 'returns-queue': 'Returns queue', ops: 'Ops control centre', 'ops-queue': 'Ops queue', 'ops-client': 'Client timeline and notes'}); // phase 2 C
+Object.assign(PAGES, {KAR01: [ServiceQueue], KAR02: [ServiceCase], RET02: [ReturnWork], 'returns-evidence': [ReturnsInsight, {mode: 'vault'}], 'returns-summary': [ReturnsInsight, {mode: 'summary'}], 'returns-queue': [ReturnsDesk], 'returns-form': [ReturnFormEditor], ops: [OpsCenter], 'ops-queue': [OpsCenter], 'ops-client': [OpsCenter]}); // phase 2 C
+Object.assign(EXTRA_TITLES, {'returns-evidence': 'Returns evidence vault', 'returns-summary': 'Returns summary', 'returns-queue': 'Returns queue', 'returns-form': 'Returns form editor', ops: 'Ops control centre', 'ops-queue': 'Ops queue', 'ops-client': 'Client timeline and notes'}); // phase 2 C
 function pageFor(name) {
   if (PAGES[name]) return PAGES[name];
   if (OWNER_PAGE_OF[name]) return [OWNER_PAGES[OWNER_PAGE_OF[name]]];

@@ -95,7 +95,7 @@ const sorted = computed(() => [...items.value].sort((a, b) => rdSortKey(a) - rdS
           <td class="r-small">{{ x.status }}</td>
           <td class="r-xs">{{ x.penalty || '—' }}</td>
           <td class="r-small"><span class="r-badge" :class="rdReadiness(x.readiness).cls" :title="x.readiness_detail">{{ rdReadiness(x.readiness).label }}</span></td>
-          <td class="r-small">{{ x.mode }}<div v-if="x.portal" class="r-xs"><a :href="x.portal.url" target="_blank" rel="noopener">{{ x.portal.name }}</a></div></td>
+          <td class="r-small">{{ x.mode }}<div v-if="x.portal" class="r-xs"><a v-if="x.portal.url" :href="x.portal.url" target="_blank" rel="noopener">{{ x.portal.name }}</a><span v-else>{{ x.portal.name }}</span></div></td>
           <td><button v-if="!x.filed && can('return.write')" type="button" class="r-btn r-sm" @click="chase(x)">Remind</button><div v-if="x.last_chase" class="r-xs r-muted">reminded {{ day(x.last_chase) }}</div></td>
         </tr></tbody></table></div>
     </section>

@@ -17,7 +17,7 @@ import {api, downloadFile, session} from '../api.js';
 import {can} from '../nav.js';
 import {route, navigate} from '../router.js';
 import {store, refreshLocations} from '../store.js';
-import {SVC, when, day} from '../managed.js';
+import {SVC, when, day, rfPath} from '../managed.js';
 
 const rid = computed(() => route.params.returnId || 'new');
 const mode = computed(() => rid.value.startsWith('wbd_') ? 'draft' : rid.value.startsWith('ret_') ? 'item' : 'new');
@@ -210,6 +210,7 @@ watch(rid, load);
           <label><input v-model="pick.path" type="radio" value="direct" /> Direct — enter exactly the return’s fields; validated and saved as versions</label>
           <small v-if="uni.paths.includes('derived') && !uni.template_form">Derived: generate it from its calendar item (Returns queue).</small>
           <small v-if="uni.generic_form">No field list is encoded for this return yet: a generic form is used — check it against the notified form.</small>
+          <RLink :to="rfPath(uni.id)" class="r-small" data-testid="edit-form">{{ uni.generic_form ? 'Finish this form in the form editor' : 'Edit this form' }}</RLink>
           <span v-if="pickErr.path" class="r-field-error">{{ pickErr.path }}</span></fieldset>
         <div class="r-field"><span>Location</span><LocationPicker v-model="pick.location" label="Location" />
           <span v-if="pickErr.location_id" class="r-field-error">{{ pickErr.location_id }}</span></div>
