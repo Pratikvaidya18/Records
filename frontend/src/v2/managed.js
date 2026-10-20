@@ -14,6 +14,7 @@ export const SVC = {
   newWorkbench: (form, loc, period, item) => `/records/workspace/returns/new?${new URLSearchParams(Object.entries({form, location: loc, period, item}).filter(([, v]) => v)).toString()}`,
   vault: '/records/workspace/returns/evidence',
   summary: '/records/workspace/returns/summary',
+  returnsQueue: '/records/workspace/returns/queue',
   requests: '/records/help#managed-service',
 };
 
@@ -83,3 +84,9 @@ export function day(d) {
   if (Number.isNaN(t.getTime())) return String(d);
   return t.toLocaleDateString('en-IN', {day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC'});
 }
+
+// Returns queue (phase 2 C): readiness labels and the client-side urgency key,
+// which mirrors the server's order (filed last, overdue first, then by due date).
+const READINESS = {ready: {label: 'Data ready', cls: 'r-ok'}, partial: {label: 'Partial data', cls: 'r-warn'}, no_data: {label: 'No data', cls: 'r-err'}};
+export const rdReadiness = k => READINESS[k] || {label: k || '—', cls: 'r-outline'};
+export const rdSortKey = x => (x.filed ? 2e6 : 0) + (!x.filed && x.days_to_due < 0 ? 0 : 1e6) + x.days_to_due;
