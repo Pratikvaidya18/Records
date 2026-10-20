@@ -105,6 +105,24 @@ in KAR02 "Open client workspace" sets the acting org in the browser (`api.js` se
 behalf of client Y" is read from E's audit entries for the grant and shown in the client's "Managed service
 requests" view and in the case timeline.
 
+**Returns desk — paths, queue, packs (C; to R and N).** Every return in the universe (`GET /api/v2/returns/universe`,
+paginated, `platform/returns_universe.go`) is an `RDReturn {id: tpl:<form>|gen:<rule>|rm:<master row>, name, form, act,
+act_code, state, frequency, mode: online|offline|hybrid, portal{name,url}, authority, filed_by, paths: [derived?, direct],
+template, generator, fields[], tables[], generic_form, steps[], documents[], copies, signatures, due, penalty,
+provenance, sources[]}`. Until R delivers, the universe is assembled from the workbench templates, the return-file
+generators and the owner's RETURNS_MASTER rows (a row without a field list gets a generic form, flagged
+`generic_form`). **R:** set `rdUniverseLoader func() []RDReturn`; its entries replace ours by id and add new ones; give
+each return its `fields`/`tables` (the direct-entry form) and `paths`. The workbench opens a direct draft for any
+universe id (`POST /workbench/drafts {form_id, path: derived|direct}`); derived drafts exist for templates with
+bindings, and generator returns are derived from their calendar item. **N:** the queue (`GET /returns/queue`, sorted
+overdue first, then by due date, filed last; filters location_id, act, authority, mode, status, readiness) reads
+`penaltyExposure(penaltyFamilyForAct(act))` and sends chasers with `alertsNotify` (`POST /returns/queue/{id}/chase`,
+in-app only, recorded in the return's filing history). Packs: `POST /returns/packs {return_ids}` →
+`GET /returns/packs/{id}/download.zip` (INDEX.csv/html; online: upload files, FILING_GUIDE, ACKNOWLEDGEMENT_RECORD;
+offline: RETURN, COVERING_LETTER and ACKNOWLEDGEMENT_SLIP as PDF, or HTML when no print engine is configured, and the
+guide). Letters take designation from the return's authority and office/circle/district from A's location
+jurisdiction; anything not on record (office postal address always, for now) is a marked `[VERIFY: …]` blank.
+
 ## Workstream B notes (approvals, facts, requests, advisory, delivery, mapping)
 
 **Approvals (all).** `GET/POST /api/v2/approvals`, `GET /approvals/{id}`, `POST /approvals/{id}/decision {decision: approve|reject|request_changes, note, expected_version_hash?}`, `POST /approvals/{id}/withdraw`, `GET /review/subjects/{type}/{id}` (review state preview → submitted → approved → released). Subject types bundle, return_generation, notice_pack are built in. **To D:** register `layout_release` / `rule_release` with `registerApprovalSubject(type, resolver)` (approvals.go; the resolver returns the current version hash) and call `s.requestApproval(a, approvalReq{...})`; maker ≠ checker and stale-version checks then apply. The bundle download gate reads both the org setting (`PUT /review/settings`) and D's published workflow toggle `require_approval_before_download`.
