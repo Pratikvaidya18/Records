@@ -51,6 +51,7 @@ type Server struct {
 	admin      adminRuntime // phase 2: administration (admin_routes.go)
 	quick      quickRuntime // phase 2 Q: saved preset schedule (bundle_saved.go)
 	alerts     alertsHolder // phase 2 N: compliance alerts and reminders (alerts.go)
+	cc         ccHolder     // workstream Y: contractor compliance (ccompliance*.go)
 }
 
 // NewServer opens the store under cfg.DataDir and starts the bundle worker
@@ -177,20 +178,21 @@ func (s *Server) routes() {
 	rt.addCap("DELETE", "/myspace/conversation", "workspace.read", s.handleClearConversation)
 	// statutory display notices and abstracts (notices.go)
 	s.noticeRoutes()
-	s.registerServiceRoutes()      // phase 2 C: managed service and return workbench (service.go, workbench.go)
-	s.registerAdminRoutes(rt)      // phase 2: administration (admin_routes.go)
-	s.registerGovernanceRoutes(rt) // phase 2 D: governance GOV01–GOV05 (gov.go)
-	s.registerReviewRoutes()       // phase 2 B: approvals, facts, requests, advisory, delivery, mapping
-	s.registerOrgRoutes()          // phase 2 A: entities, portfolios, contracts, work context
-	s.registerScopeRoutes()        // phase 2 H: scope, evidence, insights, tasks (scope.go)
-	s.registerRuleRoutes(rt)       // workstream F: rule catalogue and validation masters (rules_catalogue.go)
-	s.registerAlertRoutes()        // phase 2 N: compliance calendar, reminders, outbox, penalty reference (alerts.go)
-	s.registerQuickRoutes(rt)      // phase 2 Q: quick bundles, saved presets, bundle output (bundle_quick.go)
-	s.registerTemplateRoutes()     // workstream T: tailored input template (template_tailored.go)
-	s.registerReadinessRoutes()    // workstream T: register readiness ledger (readiness_ledger.go)
-	s.registerBulkRoutes()         // workstream U: bulk uploads and intake formats (bulk_import.go, intake_formats.go)
-	s.registerLayersRoutes()       // workstream P: layered applicability (applicability_layers.go)
-	s.registerFreshnessRoutes(rt)  // workstream V: parameter freshness (freshness.go)
+	s.registerServiceRoutes()              // phase 2 C: managed service and return workbench (service.go, workbench.go)
+	s.registerAdminRoutes(rt)              // phase 2: administration (admin_routes.go)
+	s.registerGovernanceRoutes(rt)         // phase 2 D: governance GOV01–GOV05 (gov.go)
+	s.registerReviewRoutes()               // phase 2 B: approvals, facts, requests, advisory, delivery, mapping
+	s.registerOrgRoutes()                  // phase 2 A: entities, portfolios, contracts, work context
+	s.registerScopeRoutes()                // phase 2 H: scope, evidence, insights, tasks (scope.go)
+	s.registerRuleRoutes(rt)               // workstream F: rule catalogue and validation masters (rules_catalogue.go)
+	s.registerAlertRoutes()                // phase 2 N: compliance calendar, reminders, outbox, penalty reference (alerts.go)
+	s.registerQuickRoutes(rt)              // phase 2 Q: quick bundles, saved presets, bundle output (bundle_quick.go)
+	s.registerTemplateRoutes()             // workstream T: tailored input template (template_tailored.go)
+	s.registerReadinessRoutes()            // workstream T: register readiness ledger (readiness_ledger.go)
+	s.registerBulkRoutes()                 // workstream U: bulk uploads and intake formats (bulk_import.go, intake_formats.go)
+	s.registerLayersRoutes()               // workstream P: layered applicability (applicability_layers.go)
+	s.registerContractorComplianceRoutes() // workstream Y: contractor compliance (ccompliance.go)
+	s.registerFreshnessRoutes(rt)          // workstream V: parameter freshness (freshness.go)
 }
 
 // repoErr maps repository errors to API errors (ErrNotFound → 404).

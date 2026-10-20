@@ -48,6 +48,7 @@ Legend: **Done** = built, own tests pass, screens on GitHub. **In progress** = a
 | K | Settings and decisions registry: everything configurable, versioned, per environment (UAT / prod) and org | In progress |
 | Z | Independent Go bug hunt: static analysis, race detector, fuzzing, cross-consistency of totals | In progress |
 | P | Layered applicability: company defaults and location overrides with sources, appropriate government per Act (sphere table with legal basis), registers grouped company / location / contractor, contractor engagements, minimum-wage government per employee | Done (pending legal review of the sphere table) |
+| Y | Contractor compliance for principal employers: RAG per contract and site per month (licence, validity, headcount vs limit, wages paid by due date) on the principal-employer login (CTR04). Uploads, challan reconciliation, MW check, release recommendation, report, chasers, bulk not yet built | In progress |
 | Q | Quick bundles (one-click presets), saved presets, monthly schedule, inline output viewer, faster generation, PT / LWF presets (PG-18) | In progress |
 | V | Parameter freshness: registry per family and state (200 entries), researched rows with sources (187 minimum-wage, 12 other, 22 Labour Code rule reports), 14 conflicts for the owner, minimum-wage revision calendar with close-out by published release, quarterly reviews, Data freshness screen, badges on validation and coverage | Done — `docs/research/FRESHNESS_REPORT.md`, `screens/V` |
 
