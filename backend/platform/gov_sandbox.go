@@ -292,6 +292,13 @@ func (s *Server) handleGovCreateRun(w http.ResponseWriter, r *http.Request, _ pa
 		passed = passed && sc.Passed
 		cfgResults = append(cfgResults, sc)
 	}
+	// Library changes count toward the verdict: a release's review accepts
+	// only a "passed" run as evidence.
+	if len(changes) > 0 {
+		res := s.govSandboxChanges(changes)
+		passed = passed && res.Passed
+		run.Library = &res
+	}
 	run.Status = "passed"
 	if !passed {
 		run.Status = "failed"
@@ -300,11 +307,6 @@ func (s *Server) handleGovCreateRun(w http.ResponseWriter, r *http.Request, _ pa
 		if l.RenderErr != "" {
 			run.Status = "error"
 		}
-	}
-	if len(changes) > 0 {
-		res := s.govSandboxChanges(changes)
-		passed = passed && res.Passed
-		run.Library = &res
 	}
 	run.Configs = cfgResults
 	run.Summary = govSummariseRun(run, cfgResults)

@@ -768,8 +768,8 @@ func ResolveLayered(c workforce.Compliance, lib workforce.Library, obl *rrlib.Li
 		locRegs, contrRegs := x.registersFor(l, v, company, companyIdx, true)
 		lg.Registers = locRegs
 		tail = append(tail, lg)
-		if len(contrRegs) == 0 {
-			continue
+		if len(contrRegs) == 0 || (len(v.Engagements) == 0 && !anyApplies(contrRegs)) {
+			continue // no contract labour here: no contractor groups of "does not apply" rows
 		}
 		engs := v.Engagements
 		if len(engs) == 0 {
@@ -871,6 +871,15 @@ func engagementOverrides(locID string, en ContractorEngagement, base []AGOverrid
 			Reason: fmt.Sprintf("contractor engagement %s: %s", who, firstNonEmpty(en.Basis, "the principal employer's establishment decides it"))})
 	}
 	return append(out, base...)
+}
+
+func anyApplies(rs []LayeredRegister) bool {
+	for _, r := range rs {
+		if r.Status != "not_applicable" {
+			return true
+		}
+	}
+	return false
 }
 
 func firstNonEmpty(xs ...string) string {

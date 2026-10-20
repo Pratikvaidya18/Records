@@ -78,6 +78,10 @@ var roleTable = func() map[string]roleDef {
 		{ID: "consultant_preparer", Label: "Consultant preparer", Workspace: "consultant", OrgKinds: []string{"consultant"}, Caps: consultant},
 		{ID: "contractor_admin", Label: "Contractor administrator", Workspace: "contractor", OrgKinds: []string{"contractor"}, Admin: true, Caps: caps(contractor, adminCaps)},
 		{ID: "contractor_preparer", Label: "Contractor preparer", Workspace: "contractor", OrgKinds: []string{"contractor"}, Caps: contractor},
+		// phase 2 A (R04.05): the client's principal employer at its own sites;
+		// masked worker lists and audience copies only (audience_copy.go).
+		{ID: "principal_employer", Label: "Principal employer (client site)", Workspace: "principal_employer", OrgKinds: []string{"contractor"}, Scoped: true,
+			Caps: []string{"workspace.read", "contract.read", "audience.read", "output.audience"}},
 	}
 	m := map[string]roleDef{}
 	for _, d := range defs {
@@ -88,7 +92,7 @@ var roleTable = func() map[string]roleDef {
 
 // roleOrder is the display order of /roles.
 var roleOrder = []string{"company_admin", "group_admin", "company_user", "location_user", "preparer",
-	"consultant_admin", "consultant_preparer", "contractor_admin", "contractor_preparer",
+	"consultant_admin", "consultant_preparer", "contractor_admin", "contractor_preparer", "principal_employer",
 	"reviewer", "client_approver", "auditor"}
 
 // defaultAdminRole is the role of an account's registering user, and of
@@ -247,8 +251,8 @@ var orgPortfolioCaps = map[string][]string{
 	"preparer":            {"policy.write"},
 	"consultant_admin":    {"client.read", "client.manage", "client.handoff", "tenant.create", "policy.write"},
 	"consultant_preparer": {"client.read", "client.handoff", "policy.write"},
-	"contractor_admin":    {"contract.read", "contract.write", "assignment.read", "assignment.write", "tenant.create", "policy.write"},
-	"contractor_preparer": {"contract.read", "assignment.read", "assignment.write", "policy.write"},
+	"contractor_admin":    {"contract.read", "contract.write", "assignment.read", "assignment.write", "tenant.create", "policy.write", "audience.read", "output.audience"},
+	"contractor_preparer": {"contract.read", "assignment.read", "assignment.write", "policy.write", "audience.read", "output.audience"},
 }
 
 func init() {
@@ -367,6 +371,25 @@ func init() {
 			if d.Admin {
 				add = append(add, "connector.manage")
 			}
+		}
+		d.Caps = caps(d.Caps, add)
+		roleTable[id] = d
+	}
+}
+
+// phase 2: internal alerts (workstream N) — minimum-wage revision watch and
+// the quarterly freshness review for the platform and Karma teams
+// (alerts_internal.go). The platform administrator changes their settings.
+func init() {
+	for _, id := range []string{"compliance_author", "karma_manager", "karma_operator", "platform_admin"} {
+		d, ok := roleTable[id]
+		if !ok {
+			continue
+		}
+		// task.read/task.write: the revision and review tasks these alerts open (H's tasks)
+		add := []string{"alerts.internal", "alerts.subscribe", "task.read", "task.write"}
+		if id == "platform_admin" {
+			add = append(add, "alerts.internal.configure")
 		}
 		d.Caps = caps(d.Caps, add)
 		roleTable[id] = d

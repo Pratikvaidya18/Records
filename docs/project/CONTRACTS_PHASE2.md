@@ -105,12 +105,64 @@ in KAR02 "Open client workspace" sets the acting org in the browser (`api.js` se
 behalf of client Y" is read from E's audit entries for the grant and shown in the client's "Managed service
 requests" view and in the case timeline.
 
+**Returns desk — paths, queue, packs (C; to R and N).** Every return in the universe (`GET /api/v2/returns/universe`,
+paginated, `platform/returns_universe.go`) is an `RDReturn {id: tpl:<form>|gen:<rule>|rm:<master row>, name, form, act,
+act_code, state, frequency, mode: online|offline|hybrid, portal{name,url}, authority, filed_by, paths: [derived?, direct],
+template, generator, fields[], tables[], generic_form, steps[], documents[], copies, signatures, due, penalty,
+provenance, sources[]}`. Until R delivers, the universe is assembled from the workbench templates, the return-file
+generators and the owner's RETURNS_MASTER rows (a row without a field list gets a generic form, flagged
+`generic_form`). **R:** set `rdUniverseLoader func() []RDReturn`; its entries replace ours by id and add new ones; give
+each return its `fields`/`tables` (the direct-entry form) and `paths`. The workbench opens a direct draft for any
+universe id (`POST /workbench/drafts {form_id, path: derived|direct}`); derived drafts exist for templates with
+bindings, and generator returns are derived from their calendar item. **N:** the queue (`GET /returns/queue`, sorted
+overdue first, then by due date, filed last; filters location_id, act, authority, mode, status, readiness) reads
+`penaltyExposure(penaltyFamilyForAct(act))` and sends chasers with `alertsNotify` (`POST /returns/queue/{id}/chase`,
+in-app only, recorded in the return's filing history). Packs: `POST /returns/packs {return_ids}` →
+`GET /returns/packs/{id}/download.zip` (INDEX.csv/html; online: upload files, FILING_GUIDE, ACKNOWLEDGEMENT_RECORD;
+offline: RETURN, COVERING_LETTER and ACKNOWLEDGEMENT_SLIP as PDF, or HTML when no print engine is configured, and the
+guide). Letters take designation from the return's authority and office/circle/district from A's location
+jurisdiction; anything not on record (office postal address always, for now) is a marked `[VERIFY: …]` blank.
+
 ## Workstream B notes (approvals, facts, requests, advisory, delivery, mapping)
 
 **Approvals (all).** `GET/POST /api/v2/approvals`, `GET /approvals/{id}`, `POST /approvals/{id}/decision {decision: approve|reject|request_changes, note, expected_version_hash?}`, `POST /approvals/{id}/withdraw`, `GET /review/subjects/{type}/{id}` (review state preview → submitted → approved → released). Subject types bundle, return_generation, notice_pack are built in. **To D:** register `layout_release` / `rule_release` with `registerApprovalSubject(type, resolver)` (approvals.go; the resolver returns the current version hash) and call `s.requestApproval(a, approvalReq{...})`; maker ≠ checker and stale-version checks then apply. The bundle download gate reads both the org setting (`PUT /review/settings`) and D's published workflow toggle `require_approval_before_download`.
 **To C.** RUN10 "Request a Karma advisor" calls C's `POST /api/v2/service/requests` `{type: "advisory", title, notes, subject: {bundle_id?, period}}`; B adds no service-request model.
 **To F — component master.** `GET /api/v2/facts/classification` returns, per earning and deduction key, the org's s.2(y) decision and the owner's Component_Mapping_Master fields (`master: {salary_head, head_type, is_regular, pf_includible, esi_includible, mw_includible, bonus_related, leave_encashment, ot_related}`); `PUT /facts/classification/{key}` (fact.write) writes them with a note. Go: `s.componentMaster(orgID) map[key]ComponentMaster`. Nothing is inferred from a component's name.
 **Owner mapping reference.** `backend/platform/ownerref/rr_mapping.v1.json` (INPUT_SCHEMA 131, SYNONYM_DICTIONARY 150, RECOGNITION_SCHEMA 25, Component_Mapping_Master columns; source sha256, provenance owner_supplied_unverified) and `GET /api/v2/mapping/reference`.
+
+## Workstream S notes (header dictionary and learned synonyms; coordinates with B on R06.06/R06.08)
+
+- **Learned synonyms.** On convert, every column decided by hand becomes an org synonym with
+  `origin: "learned"`. A column counts as decided by hand when it was unmatched, ambiguous or a
+  conflict, when the user overrode the proposal, or when the user left it unused (learned as
+  `ignore`). Each learned synonym keeps:
+  - a provenance: "learned from <user> on <date>, session <id>";
+  - a confirmation count;
+  - a confidence: 0.85, plus 0.03 per confirmation, capped at 0.95;
+  - a history of every choice.
+
+  `PUT /mapping/synonyms/{id}` edits it, `DELETE` forgets it, and `GET /mapping/synonyms?origin=learned|manual`
+  filters the list. The convert response carries `learned: {new, items, note}`
+  (backend/platform/mapping_learning.go).
+- **Precedence.** Learned synonyms sit with org synonyms: below a saved template, above canonical
+  names and the dictionaries.
+  - An override of a learned proposal the user saw switches the leading field.
+  - Two different choices for one header within the conflict window, from files staged before the
+    first was converted, make the synonym ambiguous. The user is asked next time.
+- **Per-client scope (for B, R06.08).** `Synonym.entity_id` is the active client entity when a
+  consultant works in a client (`synonymScope`). A client-scoped synonym wins over an
+  organisation-wide one, and other clients never see it. Manual synonyms created inside a client
+  are client-scoped too. B's per-client template scoping should use the same `entity_id` rule.
+- **Governed promotion.** The candidate queue is `GET /admin/header-dictionary/candidates` (platform
+  org, `configuration.read`). Candidates are label and field pairs learned or submitted by at least
+  `promotion_min_orgs` organisations (default 3, `RECORDS_SYNONYM_PROMOTION_MIN_ORGS`, settings
+  schema `LearningSettingsSchema` for K). The queue shows only label, field and organisation count.
+  - Approve or reject with `POST .../{id}/approve|reject` (`release.review`). Approval needs the
+    threshold.
+  - Approved pairs are stored as platform-org synonyms with `origin: "promoted"` and the provenance
+    "promoted from tenant usage, reviewed by <user>". They then propose through the
+    `records_dictionary` source for every tenant.
+  - Nothing reaches another tenant before approval.
 
 ## Workstream D notes (governance, register builder, obligation library)
 
@@ -250,5 +302,168 @@ requests and H's tasks. Task due-soon and in-app chasers stay with H; N adds onl
 **Outbox mode.** `Notifier` adapters (SMTP, WhatsApp Cloud API) are configured only with every `RECORDS_SMTP_*` / `RECORDS_WHATSAPP_*` key
 and `RECORDS_NOTIFY_LIVE=1`; until then messages stay "not sent — channel not configured" (GAPS PG-25). Storage: `DATA_DIR/alerts.json`
 behind `alertsRepo`. Scheduler: `RECORDS_REMINDER_INTERVAL` (off when unset); idempotent per item, recipient, stage, channel and day.
+**Return priority (shared with C's returns queue).** `ReturnPriorityScore(PriorityInput{DaysUntil, PenaltyFamily, Readiness,
+Online}, PriorityWeights)` in `alerts_priority.go`: score = 100 × Σ weight × component / Σ weight over urgency (1 overdue, else
+1 − days/horizon), exposure (1 sourced PF/ESI interest or damages, 0.7 other sourced, 0.4 unsourced), readiness (1 data pending,
+0.2 ready) and mode (1 offline, 0.5 online); bands high ≥ 70, medium ≥ 40. Weights and horizon are org settings
+(`ReminderSettings.priority`); `GET /alerts/priority/returns` lists open returns ranked. Return items in the calendar carry `priority`.
+**Data-gap chasers.** T's readiness ledger (`readinessCalendar`, bridged in `alerts_bridges.go`) becomes `data_gap` items and the
+`data_gap` reminder type; a gap that names the return it blocks marks that return `data_pending`. Links go to the MySpace card.
+**Settings registry (K).** `GET /alerts/settings/schema` and `GET /alerts/internal/settings/schema` describe every key, default and
+range (`AlertsSettingsSchema()`); `PUT /alerts/settings` and `PUT /alerts/internal/settings` store them versioned.
+**Internal alerts (platform and Karma).** On V's parameter review (V owns cycles, quarterly items and close-outs; bridged in
+`alerts_bridges.go`): lead-time, due-day, daily overdue and escalation alerts for each open minimum-wage cycle and each quarter's
+checklist, to `compliance_author`, `karma_manager`, `karma_operator`, `platform_admin` (settings: recipients, lead days, escalation
+days and roles, per-state rate owner, quarterly close days N). The first alert opens an H task for the owner (rates and release
+links); later alerts go into its history; V's close-out closes it. A published cycle notifies each tenant org with a location in the
+state ("Revised minimum wages for <state> effective <date>; re-validate <period>"), listed at `GET /alerts/mw-notices` with
+`POST /alerts/mw-notices/{id}/revalidate` (validation.run). `s.AlertsMWPublished(key, state, effective, period)` may be called by any
+publishing path. Screen CL-CAL-05 Internal alerts; capabilities `alerts.internal`, `alerts.internal.configure` (platform admin).
 **To R.** Set `ownerPenaltyMatrixLoader` (alerts_penalties.go) to return the G_PENALTY_MATRIX rows; the penalty screen then shows them
 beside the public-source entries as owner_supplied_unverified.
+
+## Workstream O2 notes (amendments after lock)
+
+**Model.** `PackAmendment {id, original_bundle_id, amended_bundle_id, number, reason, reference_kind, reference, dataset_id,
+original_dataset_id, changes{rows_added, rows_removed, rows_changed, fields_changed, employees_changed, examples}}`
+(`store_amend.go`, `fileState.Amend`). `POST /packs/{id}/amend` (pack.lock) works only on a pack H has locked as final, needs a
+reason, a reference kind (late_data | arrears | court_direction | inspector_direction | authority_direction | error_correction), a
+reference and a changed dataset version holding the pack's periods with at least one changed row; it creates a new bundle with the
+original's request on that dataset. The original bundle, ZIP and lock are never touched. `GET /packs/{id}/amendments` (chain,
+`delivery_target` = latest approved version, delivery history per version, `flagged_returns` = filed/acknowledged returns of the
+original's locations and periods marked `may_need_revision` with a link); `GET /amendments/{id}`.
+**Printing.** The amended bundle carries `origin.amends`; every page footer reads "Amended version N of <original>, dated …,
+reason …" (`amendStatusText`, one line in `renderItem`) and the ZIP gains `AMENDMENT.txt` with the change summary (one hook in
+`assembleZip`).
+**To B.** Approval subject `pack_amendment` (registered from `amend.go`): version hash binds the amended manifest, reason and
+reference; maker ≠ checker and delivery's `approval_required` apply unchanged.
+**To C.** `flagged_returns` is computed from the returns calendar status; the workbench may show the same flag from it.
+**Not built yet (O2):** amendment screens (Amend dialog on CL-REP-01, chain view), display-notice proof (item 9) and year-end
+consolidation (item 10).
+## Workstream P notes (layered applicability)
+
+Model and sources: `docs/research/APPLICABILITY_MODEL.md`. Per-Act appropriate government: `backend/compliance/sphere.v1.json`
+(provenance records_research_unverified). `compliance.ResolveLayered` groups registers as Company-level / Location /
+Contractor with `why[]` per register. API: `/applicability/sphere`, `/entities/{id}/applicability-defaults`,
+`/locations/{id}/applicability-settings`, `/entities/{id}/applicability-layers?period=`.
+
+**To A.** P stores its defaults and location overrides in its own entity doc `applicability_layers` (no change to your
+`profile`/`settings` docs; they are read as fallbacks: industry tags, AG default, headcounts; settings `ag_overrides`).
+Additive UI: one card in `CompanySettings.vue`, one card in `LocationDetail.vue`, a tab "Applicability" (route
+`CL-APP-01`, `/organizations/:id/applicability`) in `CompanyTabs.vue`/`routes.js`/`pages.js`; the tab list assertion in
+`tests/v2-org-portfolio.test.js` gained 'Applicability'. Contractors are read from the location profile and
+`Location.Contractor`.
+**To F.** `workforce.Employee` gains `mw_scheduled_employment` and `mw_appropriate_government` (central|state), as
+optional Employees columns of the upload (with mapping synonyms). Call
+`compliance.ResolveEmployeeMW(emp, loc, "YYYY-MM-DD", nil)` → `{act, government, government_source, area ("Central" or
+the State), scheduled_employment, scheduled_source, zone, zone_source, skill, skill_source, basis}`; pass a
+`*MWLocationDefault` (from `compliance.MWDefaultFor`) to use the location's per-Act decision and industry. When
+`loc.AGByAct` is set it is used; otherwise `loc.AppropriateGovernment`, else State.
+**To T.** Take the scope from `LayeredResult.groups[].registers[]` with status `applicable` or `to_confirm`;
+`format_ids` lists the library formats (empty when no format renders the owner row).
+**To H.** `Resolve` honours `Location.AGByAct` (json "-", never stored) when set; with no map nothing changes.
+
+## Workstream F — Code on Wages 50% rule: restructure on wages.complymgmt.ai (hand-off)
+
+**What.** Wherever the s.2(y) / 50% finding appears (check `PLAT_WAGE_DEFINITION`, rule `COW-001`), the card "Restructure on wages.complymgmt.ai — 3 steps" (`frontend/src/v2/components/WagesRestructure.vue`): (1) download the restructuring workbook, (2) open the wages site and upload it, (3) bring the returned structure back, which re-validates. Records sends nothing to the other site.
+**Where it is shown.** Validation results (with the finding group, and in "More findings are available" below Platinum), RestructurePanel, advisory (B: AdvisoryStep under the restructuring section), insights recommendations and the anomaly report (H: new category `excluded_pay`, fed by the engine finding; saved anomaly configurations get new default categories appended), MySpace (intent "restructure my wages" → card `restructure`). **Readiness ledger:** no screen exists yet; its owner should render `<WagesRestructure :dataset-id :period :affected />` next to the s.2(y) row.
+**API.** `GET /api/v2/restructure/handoff` (public: url, host, steps, tier_required), `GET /restructure/workbook.xlsx?dataset_id&period` (validation.run, Platinum; sheets Read me / Employees / Components / Component structure; employee codes only), `POST /restructure/import` (fact.write; the "Component structure" sheet as xlsx or csv; each changed row becomes the organisation's component decision, the same record RUN07 writes, note "brought back from <host>").
+**Address.** CMS block `wages.url` (ADM01) when published, else `RECORDS_WAGES_URL`, else `https://wages.complymgmt.ai`; http(s) only. **To I:** when the module connector for wages.complymgmt.ai lands, the card should take its entitlement and deep link from the connector and keep the manual three steps as the fallback.
+**Tier.** Below Platinum the card shows "available on Platinum" with the link; the workbook download is refused (402) server-side.
+**Fix included.** With the real engine `s.comp` is the governance view, which did not pass `WithWageClassification` / `WithMasters` through; RUN07 decisions and validation masters were silently ignored. The view now delegates both (wages_handoff.go); the round-trip test runs on the real engine.
+**Plan statement (D-020).** Reports below Platinum carry `not_on_plan` (per family: rules not included and the plans that include them) and `plan_statement` ("… This is not a full check."), shown in the results and the MySpace validation card.
+**Categories.** Every rule has `category` (statutory | arithmetic | logical | data_quality | cross_domain); reports carry `categories` summaries, findings carry `category`, `GET /validation/rules` returns `categories` with per-plan counts.
+
+## Workstream V notes (parameter freshness and review cycles)
+
+**Data.** `backend/compliance/freshness.v1.json` (one entry per parameter family and jurisdiction: as_of,
+covered_through, last_verified, next_expected_revision, cycle, research result, conflicts), `mw_calendar.v1.json`
+(minimum-wage revision calendar: cycle, basis, last notification seen, effective date held, for 36 states/UTs and the
+Central sphere) and `rules/research.v1.json` (researched rows, provenance `records_research_unverified`, sources with
+sha256, conflicts with owner values, unreachable sites). Generated by `tools/freshness/build_freshness.py`; report in
+`docs/research/FRESHNESS_REPORT.md`. Go: `compliance.FreshnessEntries/FreshnessFor/FreshnessStatus/FreshnessView`,
+`compliance.MWCalendar/MWCycleStatus/QuarterlyReviewItems`, `compliance.Research()`.
+
+**API.** Public `GET /freshness` (no tenant data). Platform org only: `GET /admin/freshness` (`freshness.read`),
+`POST /admin/freshness/review` (`freshness.review`), `GET /admin/freshness/reviews`, `POST /admin/freshness/reviews/close`
+(JSON or multipart with `file`; minimum wages close as `published` with a published GOV04 release carrying
+`min_wage.monthly` rows for the state, or `no_revision`; quarterly items as `updated` or `confirmed_unchanged`; a https
+source is always required), `POST /admin/freshness/quarterly/run`, `GET|PUT /admin/freshness/settings`. Screen
+ADM-FRESH-01 `/records/workspace/admin/freshness` (administration › platform, governance › govern).
+
+**To F (validation).** `ValidationReport.freshness` lists the families a run used, with status and `stale_for_period`.
+Two small hooks in F's files: `c.noteFresh` in `c.use` (validate.go) and, in `mwFloor` (rules_mw.go), a researched row
+is consulted only after the owner tables have no row in force on the date (step 2b), before params.v1.json. Owner rows
+always win; a research row prints "[researched rate, not owner-verified]".
+
+**To N (alerts).** One close-out route only: freshness close-outs live at `POST /admin/freshness/reviews/close`
+(`handleFreshnessClose`, freshness_reviews.go); N's `/alerts/freshness/{id}/close` (`handleAlertFreshnessClose`) closes
+N's checklist entries and should not record a second parameter close-out. Wire N's sources to V:
+`alertsMWRevisionSource = func(s *Server) []MWRevisionExpectation` from `s.FreshnessMWExpectations()` (state, label,
+expected date, source, status, item id; a watched date no longer listed has been closed here) and
+`alertsFreshnessSource` from `FreshnessReviewFamilies()`. V also posts in-app "Parameter due for review" notifications
+(kind `reminder`) to the platform org once a week per due/stale family (`s.FreshnessReviewNotify`) and one per
+quarterly batch (`s.FreshnessQuarterlyEnsure`, idempotent; safe for N's scheduler to call).
+
+**To R / N (returns calendar).** Conflict VC-014: EPFO extended the September 2026 ECR / PF remittance to 31 Oct 2026
+(circular 13.10.2026, secondary); the owner calendar row has 15 Oct 2026. Not changed by V.
+
+**To K (settings).** Review settings (upcoming N days, overdue M days, quarter start months, per-state cycle overrides)
+are stored in `DATA_DIR/freshness_reviews.json` behind `freshnessReviewStore` until the settings registry carries them;
+keys `upcoming_days`, `overdue_days`, `quarter_start_months`, `cycles`.
+
+## Workstream T notes (tailored input template, register readiness ledger)
+
+**Template.** `GET /templates/input.xlsx?scope=…`, `POST /templates/input.xlsx`, `GET|POST /templates/requirements`, `POST /templates/check`
+(`template_tailored.go`, details in `INPUT_TEMPLATE.md`). Applicable outputs whose layout has no data bindings (PG-17) are listed as
+`unbound_layouts`, never asked for in the template.
+**Readiness ledger.** `GET /readiness/ledger` (read), `POST /readiness/refresh` (stores the scope's snapshot, announces outputs that became
+possible: in-app notification `kind: readiness` and an assistant message with card `readiness_unlock` in the user's MySpace conversation),
+`GET /readiness/question` (next small group), `POST /readiness/answers` (new dataset version, provenance "supplied in chat by <user>",
+through B's `applyAnswers`), `POST /readiness/declarations` ("none this period" per event sheet, location and month; each stored as a
+`RecordEvidence` with `subject_type: declaration`), `POST /readiness/requests` (B's `InfoRequest` with `bundle_id` empty and `dataset_id`
+set; answered and accepted through B's `/requests/{id}/answer|decision` unchanged). State in `DATA_DIR/readiness/<org>.json`.
+**To N — reminders.** `s.readinessCalendar(orgID, inWindow, today)` returns pending readiness groups as `missing_data` calendar items
+(id `rdy:<dataset>:<group>`, due seven days after the group was first seen, link to the dataset page); N's `alertsReadinessSource`
+bridge (alerts_bridges.go) turns them into `data_gap` items, so N's rules, stages and channels apply unchanged. Its chat links
+(`/myspace/records?readiness=<dataset>:<group>`) open "Complete my data" in MySpace. Groups sent as requests are chased through the request (`alertsRequests`).
+**To B.** Requests created from the ledger have no bundle: the requests screen should open them from the dataset
+(`/records/workspace/data?dataset=<id>`) when `bundle_id` is empty; N's request reminders already link there for such requests
+(one line in `alertsRequests`).
+
+## Workstream R notes (state coverage, returns universe)
+
+**Register coverage.** `backend/rrlib/coverage.v1.json` (schema `records-state-coverage-v1`, regenerated by
+`go test ./rrlib -run TestCoverageFile -update`, which also writes `docs/research/COVERAGE_BY_STATE.md`) resolves every
+REGISTER_MASTER obligation: `status` (printable_ready | central_form_fallback | owner_generic_template |
+linked_not_printable | review_needed | missing), `method`, `format_id`, `bound_columns`, `rule_id`,
+`central_sphere_format` and, for missing rows, the reason and what was tried. Go: `rrlib.Resolve(lib, formats, j)` /
+`ResolveWith(..., check)`, `rrlib.LoadJurisdictions()`. Rules and blockers with their sources (URL, retrieval date,
+sha256) are in `backend/rrlib/jurisdictions.v1.json`.
+**To D.** The matcher's HIGH needs form number and state but not the Act: 412 of its 673 HIGH links point to another
+Act's format. Coverage requires the Act; the resolver queue can read `coverage.v1.json` for a deterministic link and
+its method. `rrlib.ActCode` now maps POSH (was code_oshwc), EoC 2017, Child Labour and Employment Exchanges, and
+`normState` aliases the A&N, J&K and DNH&DD spellings.
+**Formats added.** `library/catalogue.researched.v1.json` (origin `researched_official`: six Puducherry CLRA forms from
+labour.py.gov.in) and `library/catalogue.ownertpl.v1.json` (origin `owner_template_v3`: 2,065 layouts of the owner's
+Register Template Library v3, generic, not official specimens), both built by `tools/coverage/build_layouts.py` and
+merged in `library.Load()`. Both are old-law (`valid_to` 2025-11-20).
+
+**Returns universe.** `backend/compliance/returns_universe.v1.json` (372 obligations keyed jurisdiction|Act|form|filer,
+from the owner's PanIndia Returns Universe v1 sheets A-F plus RETURNS_MASTER; built by
+`tools/owner_rr/build_returns_universe.py`; report `docs/research/RETURNS_UNIVERSE.md`). Every due text carries a
+formula (`compliance.ParseDueFormula`; grammar in `returns_universe.go`). `ReturnsCalendar` adds universe items
+(origin `owner_universe_rule`) where they add a date, corroborates an item of the same Act on the same date, and
+reports obligations whose applicability Records cannot tell as unsupported. Dated extensions
+(`extensions`, e.g. EPFO's 31 Oct 2026 for the September 2026 ECR, VC-014) are written into the `conflict` of the
+item they concern; the owner's calendar row is not changed.
+**To N (penalties).** The owner's G_PENALTY_MATRIX is in `backend/compliance/penalty_matrix.v1.json` (schema
+`records-penalty-matrix-v1`, 23 rows, verbatim text, `act_code` per row, provenance owner_supplied_unverified,
+workbook sha256). N's penalty library can read it with `encoding/json`; it is not legal advice.
+
+## Workstream F — value states, calculation traces, leave law per location, central minimum wages
+
+**To B — value states on the upload path (BRD R07.05–R07.09).** `workforce.ParseValueState(cell) (value, state)` reads a cell as uploaded: blank → `blank`; `0`/`0.00` → `zero`; `NA`, `N/A`, `not applicable` → `not_applicable`; `withheld` → `withheld`; `unavailable`, `not available`, `NAV` → `unavailable`; a leading `?` or trailing `(unverified)` → `unverified` (value kept). Store the value as today and, when the state is not the one the text implies (not_applicable, withheld, unavailable, unverified), record it in `MonthRecord.ValueStates[field]` with canonical field keys (`gross`, `total_deductions`, `net_paid`, `days_payable`, `days_worked`, `rate_of_wages`, `ot_hours`, `earn.<key>`, `deduct.<key>`). Validation then treats each state as itself: blank is missing (REGI-098), not applicable is not missing, withheld and unavailable make the rules that need the value **not checked** with the reason, and a rule that passes on unverified values is **partly checked** ("values not yet verified: gross (E1 2026-08)").
+**Calculation traces (R09.08).** Findings of computed checks (gross, deductions and net arithmetic, employee PF, employee ESI, minimum wage rate and pro-rata, overtime) carry `trace`: formula, operands (field, value, value state, record source · field), parameters (key, value, effective dates, provenance status, rule id), intermediate steps, rounding stage and precision, result. Shown under "How this was calculated" in the validation results; the advisory workbook (`GET /api/v2/advisory/report.xlsx`, B) gains a "Calculation traces" sheet in its detailed versions.
+**Leave law per location.** `rules_leave_regime.go` picks the leave law for each location and period from its establishment type: factory → Factories Act s.79 to 20 Nov 2025, OSH&WC Code s.32 from 21 Nov 2025; shop/commercial → the state's S&E row (owner leave matrix); contractor site → the site's type, else "leave law not known". New rule LEAVE-007 (leave due paid on leaving).
+**Central-sphere minimum wages.** Employees whose appropriate government is the Centre (P's `ResolveEmployeeMW`) are checked against `rules/central_mw.v1.json`. **To V (freshness):** new source files `backend/compliance/rules/central_mw.v1.json` and `backend/compliance/rules/central_mw.SOURCE_MANIFEST.json`, produced by `tools/central_mw/encode_central_mw.py`; revisions are due every 1 April and 1 October (the October 2026 VDA rests on one secondary table; April 2025 – March 2026 is not on file).

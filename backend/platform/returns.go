@@ -31,7 +31,7 @@ func (s *Server) calendar(orgID, from, to string) ([]workforce.ReturnDue, []work
 	if err != nil {
 		return nil, nil, repoErr(err)
 	}
-	items, unsupported := rc.ReturnsCalendar(locs, from, to, s.now().Format("2006-01-02"))
+	items, unsupported := rc.ReturnsCalendar(locs, from, to, s.statutoryNow().Format("2006-01-02"))
 	recorded, err := s.repo.ListReturnStatuses(orgID)
 	if err != nil {
 		return nil, nil, repoErr(err)
@@ -47,7 +47,7 @@ func (s *Server) calendar(orgID, from, to string) ([]workforce.ReturnDue, []work
 
 func (s *Server) handleListReturns(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	q := r.URL.Query()
-	now := s.now()
+	now := s.statutoryNow()
 	from, to := q.Get("from"), q.Get("to")
 	if from == "" {
 		from = now.AddDate(0, -3, 0).Format("2006-01")

@@ -79,6 +79,15 @@ def inspect(path):
     print(json.dumps({"sheets": {ws.title: ws.max_row for ws in wb.worksheets}}))
 
 
+def cells(path):
+    """Every sheet's rows as lists of display strings (formulas as written)."""
+    wb = openpyxl.load_workbook(path, read_only=True)
+    out = {}
+    for ws in wb.worksheets:
+        out[ws.title] = [["" if v is None else str(v) for v in row] for row in ws.iter_rows(values_only=True)]
+    print(json.dumps({"sheets": out}))
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "build":
         build(sys.argv[2], sys.argv[3], json.load(sys.stdin))
@@ -86,5 +95,7 @@ if __name__ == "__main__":
         table(sys.argv[2], json.load(sys.stdin))
     elif sys.argv[1] == "inspect":
         inspect(sys.argv[2])
+    elif sys.argv[1] == "cells":
+        cells(sys.argv[2])
     else:
-        raise SystemExit("usage: build TEMPLATE OUT < spec | inspect FILE")
+        raise SystemExit("usage: build TEMPLATE OUT < spec | table OUT < spec | inspect FILE | cells FILE")

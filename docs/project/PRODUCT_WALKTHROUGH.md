@@ -79,6 +79,7 @@ location scope → period) is saved per user.
 | consultant.preparer.demo@records.example | consultant_preparer (Consultant preparer) | consultant | only clients whose engagement names them (Synthetic Textiles Pvt Ltd) |
 | contractor.demo@records.example | contractor_admin (Contractor administrator) | contractor | the employer, its contracts, sites and assignments |
 | contractor.preparer.demo@records.example | contractor_preparer (Contractor preparer) | contractor | contracts read-only; assigns workers |
+| pe.demo@records.example | principal_employer (Principal employer, client site) | principal_employer | Chakan client site only: contracts, masked worker list and audience copies of registers (personal data removed, labelled not the statutory register); no datasets or statutory registers |
 
 Phase 2, governance (workstream D): the kind `platform` org "Records platform (synthetic)" (fixed id
 `org_706c6174666f726d00000001`, shared with the administration personas) holds the compliance authoring roles,

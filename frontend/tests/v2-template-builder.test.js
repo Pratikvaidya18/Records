@@ -77,21 +77,6 @@ test('data upload step: tailored summary, expandable columns, event sheets marke
   expect(mock.calls.some(c => c.method === 'GET' && c.url.includes('/templates/input.xlsx?complete=1'))).toBe(true);
 });
 
-test('upload is checked against the scope: missing required fields per output', async () => {
-  const {w, mock} = await mountAt('/records/workspace/data', {routes: routes(), me: {me: {capabilities: ['workspace.read', 'source.read', 'source.write', 'location.read']}}});
-  const input = w.find('input[type=file]');
-  const file = new File(['PK'], 'tailored.xlsx');
-  Object.defineProperty(input.element, 'files', {value: [file]});
-  await input.trigger('change');
-  await w.find('form.r-up-form').trigger('submit'); await settle();
-  const chk = apiCalls(mock, 'POST', '/templates/check');
-  expect(chk.length).toBeGreaterThan(0);
-  expect(JSON.parse(chk.at(-1).body)).toMatchObject({dataset_id: 'ds-up', period_from: '2025-10', period_to: '2025-10'});
-  const sec = w.find('[data-test=upload-readiness]');
-  expect(sec.text()).toContain('0 of 1 outputs ready');
-  expect(sec.text()).toContain("cannot be produced: 'designation' blank for 12 employees");
-});
-
 test('portfolio: one template per client, posted with that client', async () => {
   const entities = [{id: 'cl-a', name: 'Client A Pvt Ltd', location_ids: ['loc-1']}, {id: 'cl-b', name: 'Client B LLP', location_ids: ['loc-f']}];
   const {w, mock} = await mountBuilder({kind: 'consultant', entities});

@@ -4,7 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"strings"
+
+	"interim-registers/workforce"
 )
 
 // Calendar is the pack's 2026 state holiday calendar (MASTER_TEMPLATE.xlsx
@@ -59,11 +60,8 @@ func (c *Calendar) ForState(state string) []CalendarHoliday {
 	if c == nil {
 		return nil
 	}
-	if strings.EqualFold(state, "New Delhi") {
-		state = "Delhi"
-	}
 	for k, v := range c.States {
-		if strings.EqualFold(k, state) {
+		if workforce.SameState(k, state) {
 			return v
 		}
 	}

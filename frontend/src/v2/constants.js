@@ -82,6 +82,7 @@ export const PROVENANCE = {
   corroborated_secondary: {label: 'Corroborated', cls: 'r-teal', title: 'Corroborated by secondary sources'},
   owner_supplied_unverified: {label: 'Unverified', cls: 'r-warn', title: 'Owner supplied, not yet verified'},
   engineering_default: {label: 'Default', cls: 'r-outline', title: 'Engineering default, no legal source'},
+  records_research_unverified: {label: 'Researched', cls: 'r-info', title: 'Researched by Records from the cited source; not verified against the gazette'}, // workstream V
 };
 
 export const BUNDLE_STATUS = {

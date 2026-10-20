@@ -8,7 +8,7 @@ import {store, run, refreshDatasets, refreshLocations, refreshBundles, bundleDet
 import {can, access, P} from './nav.js';
 import {parse, mergeEntities, missingFor, isFollowUp, understoodChips, topicOf, inspectionLabel, periodText, dateText, addMonths, LEXICON} from './assistant.js';
 import {monthOf, todayISO, sortPeriods} from './constants.js';
-import {approvalsAnswer, approveAnswer, unansweredAnswer} from './chat-review.js'; // phase 2 B
+import {approvalsAnswer, approveAnswer, unansweredAnswer, advisoryAnswer} from './chat-review.js'; // phase 2 B
 import {dueWeekAnswer, overdueAnswer, penaltyAnswer} from './chat-alerts.js'; // phase 2 N
 
 export const CARD_LIMIT = 15 * 1024; // the server accepts 16 KB; keep a margin
@@ -132,6 +132,7 @@ const HANDLERS = {
   returns: (p, e) => returnsAnswer(e),
   return: p => singleReturn(p.ref),
   validate: (p, e) => validateAnswer(e),
+  restructure: (p, e) => restructureAnswer(e),
   prepare: (p, e) => applicabilityAnswer(e),
   missing: (p, e) => missingAnswer(e, p.ref),
   job: p => ({text: `Bundle ${p.ref?.bundleId} — live status from the server.`, card: {type: 'progress', bundleId: p.ref?.bundleId, href: P.processing(p.ref?.bundleId)}}),
@@ -143,7 +144,7 @@ const HANDLERS = {
   inspections: () => runStart('inspection'),
   karma_help: () => karmaHelp(), // phase 2 C
   karma_status: () => karmaStatus(), // phase 2 C
-  approvals: () => approvalsAnswer(), approve: p => approveAnswer(p), unanswered: () => unansweredAnswer(), // phase 2 B (chat-review.js)
+  approvals: () => approvalsAnswer(), approve: p => approveAnswer(p), unanswered: () => unansweredAnswer(), advisory: p => advisoryAnswer(p), // phase 2 B (chat-review.js)
   due_week: () => dueWeekAnswer(), overdue_all: () => overdueAnswer(), penalty: (p, e) => penaltyAnswer(p, e), // phase 2 N (chat-alerts.js)
 };
 
@@ -258,7 +259,19 @@ async function validateAnswer(e) {
   const locked = Object.values(rep?.locked_by_tier || {}).reduce((s, n) => s + (Number(n) || 0), 0);
   const text = !f.length ? `Free mandatory checks passed for ${periods.map(periodText).join(', ')}: ${rep.checks_passed} of ${rep.checks_run} checks, no findings.`
     : `Free mandatory checks on ${periods.map(periodText).join(', ')} found ${errs} error${errs === 1 ? '' : 's'} and ${counts.warning || 0} warning${counts.warning === 1 ? '' : 's'}.`;
-  return {text, card: {type: 'validation', href: P.run('validation'), dataset: {id: ds.id, name: clip(ds.name, 80)}, periods, tier: 'free', checks_run: rep.checks_run, checks_passed: rep.checks_passed, counts, blocking: store.lastValidation.blocking, findings: f.length, top, unchecked: (rep?.unchecked || []).length, locked}};
+  // D-020: a result on a lower plan says what it does not include.
+  const notOnPlan = (rep?.not_on_plan || []).map(g => ({label: g.label, rules: g.rules}));
+  return {text: rep?.plan_statement ? `${text} ${rep.plan_statement}` : text,
+    card: {type: 'validation', href: P.run('validation'), dataset: {id: ds.id, name: clip(ds.name, 80)}, periods, tier: 'free', checks_run: rep.checks_run, checks_passed: rep.checks_passed, counts, blocking: store.lastValidation.blocking, findings: f.length, top, unchecked: (rep?.unchecked || []).length, locked, notOnPlan}};
+}
+
+// ---- Code on Wages 50% rule: restructure on the wages site ----
+function restructureAnswer(e) {
+  const months = e.period?.months || datasetPeriods().slice(-1);
+  const ds = datasetFor(months);
+  const period = ds ? (months.filter(m => (ds.periods || []).includes(m)).at(-1) || '') : '';
+  return {text: 'Code on Wages s.2(y): when excluded allowances are above 50% of total remuneration, the excess counts as wages. Restructure in three steps: download the restructuring workbook, upload it on wages.complymgmt.ai, then bring the restructured structure back here and re-validate. Nothing is sent to that site automatically.',
+    card: {type: 'restructure', datasetId: ds?.id || '', period, href: P.run('validation')}};
 }
 
 // ---- applicability → confirm → bundle ----

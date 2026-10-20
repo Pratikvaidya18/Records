@@ -42,7 +42,8 @@ func (s *Server) registerContractRoutes() {
 	rt.addCap("GET", "/contracts/{id}/assignments", "assignment.read", s.handleListAssignments)
 	rt.addCap("POST", "/contracts/{id}/assignments", "assignment.write", s.handleAddAssignments)
 	rt.addCap("DELETE", "/contracts/{id}/assignments/{aid}", "assignment.write", s.handleDeleteAssignment)
-	rt.addCap("GET", "/contracts/{id}/audience", "assignment.read", s.handleAudience)
+	rt.addCap("GET", "/contracts/{id}/audience", "audience.read", s.handleAudience)
+	s.registerAudienceRoutes() // R04.05: audience copies (audience_copy.go)
 }
 
 var contractLicenceKeys = []string{"clra_licence", "pe_registration", "bocw_registration", "ismw_licence"}
@@ -618,6 +619,9 @@ func (s *Server) handleAudience(w http.ResponseWriter, r *http.Request, p params
 	}
 	if view != "principal_employer" && view != "contractor" {
 		return errf(http.StatusBadRequest, "forbidden_audience", "view must be principal_employer or contractor")
+	}
+	if view == "contractor" && a.Role.ID == audienceRoleID { // R04.05: the principal employer sees only its masked view
+		return errf(http.StatusForbidden, "forbidden_audience", "the principal employer sees the masked view only")
 	}
 	period := q.Get("period")
 	if !validPeriod(period) {

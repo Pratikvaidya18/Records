@@ -293,8 +293,8 @@ func (s *Server) opsItems(queue string, c opsClient) []opsItem {
 			out = append(out, *g)
 		}
 	case "returns":
-		from := s.now().AddDate(0, -6, 0).Format("2006-01")
-		to := s.now().Format("2006-01")
+		from := s.statutoryNow().AddDate(0, -6, 0).Format("2006-01")
+		to := s.statutoryNow().Format("2006-01")
 		items, _, e := s.calendar(org.ID, from, to)
 		if e != nil {
 			break
@@ -307,7 +307,7 @@ func (s *Server) opsItems(queue string, c opsClient) []opsItem {
 				}
 			}
 		})
-		today := s.now().Format("2006-01-02")
+		today := s.statutoryNow().Format("2006-01-02")
 		for _, it := range items {
 			f, has := filings[it.ID]
 			st := rwStatus(it, f, has, today)

@@ -4,6 +4,7 @@ import {ref, watch, computed} from 'vue';
 import RLink from './RLink.vue';
 import ApiAlert from './ApiAlert.vue';
 import ProvBadge from './ProvBadge.vue';
+import WagesRestructure from './WagesRestructure.vue';
 import {api} from '../api.js';
 import {hasTier} from '../store.js';
 import {periodLabel} from '../constants.js';
@@ -43,6 +44,7 @@ const SUMMARY_LABEL = {employees: 'Employees analysed', affected: 'Employees aff
       <span v-if="reason" class="r-small r-muted">{{ reason }} <RLink v-if="!allowed" to="/records/workspace/billing">Upgrade</RLink></span>
     </div>
     <ApiAlert :error="error" @dismiss="error = null" />
+    <WagesRestructure :dataset-id="datasetId" :period="period" :affected="report ? Number(report.summary?.employees_with_excess || 0) : null" @imported="run" />
     <template v-if="report">
       <div class="r-alert r-warn r-restr-caveat" role="note">
         <span class="r-alert-icon" aria-hidden="true">!</span>
