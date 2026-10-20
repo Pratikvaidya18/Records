@@ -85,24 +85,28 @@ type ResearchProvenance struct {
 
 // ResearchMWRow is one researched minimum-wage row.
 type ResearchMWRow struct {
-	ID                  string             `json:"id"`
-	State               string             `json:"state"`
-	Zone                string             `json:"zone"`
-	SkillCategory       string             `json:"skill_category"`
-	ScheduledEmployment string             `json:"scheduled_employment"`
-	Category            string             `json:"category"`
-	EffectiveFrom       string             `json:"effective_from"`
-	EffectiveTo         string             `json:"effective_to"`
-	EffectiveToBasis    string             `json:"effective_to_basis"`
-	RateBasis           string             `json:"rate_basis"`
-	Monthly             float64            `json:"mw_rate_monthly"`
-	Daily               float64            `json:"mw_rate_daily"`
-	BasicMonthly        float64            `json:"basic_monthly"`
-	VDAMonthly          float64            `json:"vda_monthly"`
-	SourceID            string             `json:"source_id"`
-	Conflict            string             `json:"conflict,omitempty"`
-	OwnerCheck          string             `json:"owner_check,omitempty"`
-	Provenance          ResearchProvenance `json:"provenance"`
+	ID                  string  `json:"id"`
+	State               string  `json:"state"`
+	Zone                string  `json:"zone"`
+	SkillCategory       string  `json:"skill_category"`
+	ScheduledEmployment string  `json:"scheduled_employment"`
+	Category            string  `json:"category"`
+	EffectiveFrom       string  `json:"effective_from"`
+	EffectiveTo         string  `json:"effective_to"`
+	EffectiveToBasis    string  `json:"effective_to_basis"`
+	RateBasis           string  `json:"rate_basis"`
+	Monthly             float64 `json:"mw_rate_monthly"`
+	Daily               float64 `json:"mw_rate_daily"`
+	BasicMonthly        float64 `json:"basic_monthly"`
+	VDAMonthly          float64 `json:"vda_monthly"`
+	SourceID            string  `json:"source_id"`
+	Conflict            string  `json:"conflict,omitempty"`
+	OwnerCheck          string  `json:"owner_check,omitempty"`
+	// PrevailsOverOwner: the notified value wins over the owner row for the
+	// same cycle (owner ruling D-022); the owner row is kept for history.
+	PrevailsOverOwner bool               `json:"prevails_over_owner,omitempty"`
+	Ruling            string             `json:"ruling,omitempty"`
+	Provenance        ResearchProvenance `json:"provenance"`
 }
 
 // ResearchConflict is a researched value that differs from an owner value.
@@ -118,7 +122,9 @@ type ResearchConflict struct {
 	ResearchValue  any      `json:"research_value"`
 	ResearchRef    string   `json:"research_ref"`
 	ResearchSource string   `json:"research_source"`
-	Decision       string   `json:"decision"`
+	Decision       string   `json:"decision"` // notification: the notified value is applied (D-022)
+	Status         string   `json:"status"`   // resolved
+	Resolution     string   `json:"resolution,omitempty"`
 	Note           string   `json:"note"`
 }
 
@@ -370,13 +376,37 @@ func (c *vctx) researchMW(state, zone, skill, sched, date string) (mwFloorResult
 		prefix: "[researched rate, not owner-verified] "}, true
 }
 
+// researchMWPrevailing applies notified rates that the owner ruled prevail
+// over the owner rows of the same cycle (D-022: the officially notified value
+// in force wins). Only rows marked prevails_over_owner are considered.
+func (c *vctx) researchMWPrevailing(state, zone, skill, sched, date string) (mwFloorResult, bool) {
+	fl, ok := researchMWLookupWhere(state, zone, skill, sched, date, func(r *ResearchMWRow) bool { return r.PrevailsOverOwner })
+	if !ok {
+		return mwFloorResult{}, false
+	}
+	c.noteFresh("min_wage", state)
+	lbl := skill
+	if lbl == "" {
+		lbl = "the employee's category"
+	}
+	fl.source.Note = "Notified rate applied under owner ruling D-022 (the officially notified value in force wins); the owner table row for this cycle is kept for history only."
+	return mwFloorResult{monthly: fl.monthly, label: lbl, source: "notified_d022", note: fl.note + "; notified rate applied under D-022", prov: fl.source}, true
+}
+
 // researchMWLookup returns the lowest researched monthly rate in force on
 // date for the state, narrowed by zone, scheduled employment and skill when
 // known (the same narrowing as the owner tables).
 func researchMWLookup(state, zone, skill, sched, date string) (ruleMWFloor, bool) {
+	return researchMWLookupWhere(state, zone, skill, sched, date, nil)
+}
+
+func researchMWLookupWhere(state, zone, skill, sched, date string, only func(*ResearchMWRow) bool) (ruleMWFloor, bool) {
 	var cands []*ResearchMWRow
 	latest := ""
 	for _, r := range researchMWByS[ruleStateKey(state)] {
+		if only != nil && !only(r) {
+			continue
+		}
 		if r.Monthly <= 0 || r.EffectiveFrom == "" || r.EffectiveFrom > date || (r.EffectiveTo != "" && r.EffectiveTo < date) {
 			continue
 		}

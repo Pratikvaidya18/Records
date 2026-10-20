@@ -168,6 +168,9 @@ def build(root):
         row = {'id': f'RMW-{i:04d}', **{k: v for k, v in r.items() if v not in (None, '') or k in ('zone', 'skill_category', 'effective_to')}}
         row['provenance'] = prov(r['source_id'], r.get('note', ''))
         row.pop('note', None)
+        if (r['state'], r['effective_from']) in R.MW_PREVAILS:
+            row['prevails_over_owner'] = True
+            row['ruling'] = 'D-022'
         mw_rows.append(row)
     other_rows = []
     for i, (fam, jur, key, val, unit, frm, to, sid, note) in enumerate(R.OTHER_ROWS, 1):
@@ -254,6 +257,15 @@ def build(root):
                                   'research_ref': r['id'], 'research_source': r['provenance']['source_url'], 'decision': 'owner',
                                   'note': 'Owner matrix value differs from the 2026 Haryana Labour Welfare Board ceiling; both kept.'})
 
+    for c in conflicts:
+        c['decision'] = 'notification'
+        c['status'] = 'resolved'
+        c['resolution'] = R.D022
+        if c['family'] == 'min_wage':
+            c['note'] = 'Resolved under D-022: the notified value is applied; the owner row is kept for history and no longer used.'
+        elif c['family'] == 'returns_due_dates':
+            c['note'] = 'Resolved under D-022: 31 Oct 2026 is applied as the effective due date (returns calendar); the owner row is kept.'
+
     research = {
         'version': 'research.v1', 'retrieved': R.RETRIEVED, 'built': BUILD_DATE,
         'note': ('Researched parameter rows (workstream V freshness review). Status of every row: records_research_unverified. '
@@ -282,8 +294,8 @@ def build(root):
              'held_rows': owner_rows + research_rows + param_rows, 'absence_is_data': family == 'code_rules',
              'conflicts': sorted({c['id'] for c in conflicts if c['family'] == family and state_key(c['jurisdiction']) == state_key(jur)}),
              'note': note, 'sources': sorted(set(sources or [])), 'held_in': held_in or []}
-        if e['conflicts'] and result in ('confirmed', 'newer_found', 'not_checked'):
-            e['research_result'] = 'conflict' if result != 'newer_found' else 'newer_found_with_conflict'
+        if e['conflicts'] and result in ('confirmed', 'newer_found', 'not_checked', 'conflict'):
+            e['research_result'] = 'resolved_d022'
         e['status_at_build'] = status_on(e, BUILD_DATE)
         entries.append(e)
         return e
