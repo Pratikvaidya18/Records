@@ -144,3 +144,11 @@ consistency, attendance and component-mapping rules; Basic adds PF, ESI, payment
 returns-readiness rules; Premium adds minimum wages, PT, LWF, leave, overtime, bonus, state rules and risk
 analytics; Platinum adds Code on Wages s.2(y) restructuring. This is a recorded departure from R10.02
 (BRD_TRACEABILITY.md); the product must still state plainly on Free results which checks were not run.
+
+## D-021 Scope split between Records and sister modules (2026-10-20)
+Built inside Records: contractor compliance for principal employers, employee documents (wage slips, employment
+cards, service certificates, leave cards), digital signing and bound-register printing, amendments after lock,
+display-notice proof, year-end consolidation, and HRMS/payroll connectors. Delivered through connectors to sister
+ComplyMgmt.ai modules, with a subscribe prompt when the client is not subscribed: inspection handling and
+licences/registrations (main experience platform), statutory payments and challans (Payroll Compliance module),
+wage restructuring (wages.complymgmt.ai).
