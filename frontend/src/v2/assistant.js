@@ -35,6 +35,10 @@ export const LEXICON = {
     {id: 'karma_status', terms: {'service requests': 8, 'service request': 7, 'my requests': 6, 'request status': 6, 'karma requests': 7, 'karma request': 6, 'status of my requests': 8}},
     {id: 'karma_help', terms: {karma: 4, 'help from karma': 9, 'ask karma': 8, 'karma advisor': 8, 'karma team': 6, 'request help': 7, 'managed service': 6, 'expert help': 5, 'need help': 4, 'madad': 3}},
     {id: 'runstart', terms: {'new run': 6, 'start a run': 6, 'run details': 6, 'new register run': 7, 'guided run': 6}},
+    // workstream I: needs handled in sister ComplyMgmt.ai modules (chat-modules.js)
+    {id: 'module_challan', terms: {'pf challan': 9, 'esi challan': 9, 'file challan': 9, 'pay challan': 9, 'file pf challan': 12, 'pay pf': 7, 'pay esi': 7, 'statutory payment': 8, 'statutory payments': 8}},
+    {id: 'module_licence', terms: {'renew licence': 10, 'renew license': 10, 'licence renewal': 10, 'license renewal': 10, 'clra licence': 8, 'renew clra licence': 12, 'renew registration': 9, 'trade licence': 7}},
+    {id: 'module_inspection', terms: {'inspection notice': 10, 'notice received': 9, 'inspector visit': 9, 'inspector came': 9, 'show cause notice': 9, 'inspection notice received': 12}},
     // phase 2 N: compliance calendar and penalty reference (chat-alerts.js)
     {id: 'due_week', terms: {'due this week': 9, 'this week': 6, 'next 7 days': 7, 'due next week': 8, 'is hafte': 6, 'what due': 2}},
     {id: 'overdue_all', terms: {'what overdue': 7, 'everything overdue': 8, 'all overdue': 7, 'overdue items': 7, 'what is late': 6, 'kya baki hai': 6}},
