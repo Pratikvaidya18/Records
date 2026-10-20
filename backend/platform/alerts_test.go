@@ -721,7 +721,11 @@ func alertsSetDay(e *testEnv, y, m, d int) {
 func alertsReminderStages(t *testing.T, c *client, kind string) []string {
 	t.Helper()
 	var out []string
-	for _, x := range c.do("GET", "/alerts/reminders", nil).json(t)["items"].([]any) {
+	r := c.do("GET", "/alerts/reminders", nil)
+	if r.Status != 200 {
+		t.Fatalf("reminders: %d %s", r.Status, r.Body)
+	}
+	for _, x := range r.json(t)["items"].([]any) {
 		m := x.(map[string]any)
 		if m["kind"] == kind {
 			out = append(out, m["stage"].(string))
@@ -734,7 +738,11 @@ func alertsReminderStages(t *testing.T, c *client, kind string) []string {
 func alertsFindTask(t *testing.T, c *client, prefix string) map[string]any {
 	t.Helper()
 	var found map[string]any
-	for _, x := range c.do("GET", "/tasks?limit=100", nil).json(t)["items"].([]any) {
+	r := c.do("GET", "/tasks?limit=100", nil)
+	if r.Status != 200 {
+		t.Fatalf("tasks: %d %s", r.Status, r.Body)
+	}
+	for _, x := range r.json(t)["items"].([]any) {
 		tk := x.(map[string]any)
 		if tt, ok := tk["task"].(map[string]any); ok {
 			tk = tt
