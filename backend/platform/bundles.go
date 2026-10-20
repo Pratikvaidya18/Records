@@ -231,7 +231,7 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 	return s.renderOrReuse(govRenderPage(ctx, page), b, it, page, workforce.RenderRequest{ // phase 2 D: builder page setup
 		// phase 2 A: Org is the location's legal employer (entities.go)
 		Entry: entry, Org: s.employerOrg(org, loc), Location: loc, Period: it.Period, Employees: emps, Months: months, History: history,
-		Watermark: true, Status: bundleStatusText, PreparedAt: s.now(),
+		Watermark: true, Status: amendStatusText(b), PreparedAt: s.now(),
 	})
 }
 
@@ -508,6 +508,11 @@ func (s *Server) assembleZip(b Bundle) ([]byte, error) {
 	// validation summary (free tier: mandatory checks, always available)
 	if vs, ok := s.validationSummary(b); ok {
 		if err := add("validation-summary.json", vs); err != nil {
+			return nil, err
+		}
+	}
+	if note, ok := s.amendZipNote(b); ok { // phase 2 O2: amended version of a locked pack (amend.go)
+		if err := add("AMENDMENT.txt", note); err != nil {
 			return nil, err
 		}
 	}

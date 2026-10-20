@@ -47,6 +47,8 @@ Legend: **Done** = built, own tests pass, screens on GitHub. **In progress** = a
 | I | Connectors: HRMS / payroll (SFTP / CSV, REST, Keka, Darwinbox, greytHR, Zoho, SuccessFactors, Oracle shells); module connectors with subscribe prompts (inspections and licences: experience platform; challans: Payroll Compliance; restructuring: wages.complymgmt.ai) | In progress |
 | K | Settings and decisions registry: everything configurable, versioned, per environment (UAT / prod) and org | In progress |
 | Z | Independent Go bug hunt: static analysis, race detector, fuzzing, cross-consistency of totals | In progress |
+| O2 | Amendments after lock: amended version linked to the locked original (reason, reference, changed dataset), amendment line on every page, AMENDMENT.txt change summary, maker-checker approval, delivery target and history, filed returns flagged (API and tests; screens next) | In progress |
+| O2 | Display-notice proof (photos, review, coverage, expiry) and year-end consolidation (annual registers and returns from 12 months, YoY, completeness) | Next |
 | Q | Quick bundles (one-click presets), saved presets, monthly schedule, inline output viewer, faster generation, PT / LWF presets (PG-18) | In progress |
 
 ## 3. Release (after sections 1 and 2)
