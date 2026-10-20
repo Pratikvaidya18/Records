@@ -12,14 +12,15 @@ import {AP} from '../../alerts.js';
 
 const data = ref(null), error = ref(null), saved = ref(''), prefSaved = ref('');
 const form = reactive({lead: '', overdue_daily: true, escalate_after_days: 3, quiet_start: '', quiet_end: '', timezone: 'Asia/Kolkata',
-  channels: {in_app: true, email: false, whatsapp: false}, kinds: {}, escalate_roles: [], register_due_day: 10, payroll_upload_day: 5, licence_lead_days: 30});
+  channels: {in_app: true, email: false, whatsapp: false}, kinds: {}, escalate_roles: [], register_due_day: 10, payroll_upload_day: 5, licence_lead_days: 30,
+  priority: {urgency: 0.4, exposure: 0.25, readiness: 0.25, mode: 0.1, horizon_days: 30}});
 const prefs = reactive({email: false, whatsapp: false, phone: '', language: 'en', opt_out: {}});
 const prefView = ref(null);
 
 function fill(s) {
   Object.assign(form, {lead: (s.lead_days || []).join(', '), overdue_daily: s.overdue_daily, escalate_after_days: s.escalate_after_days, quiet_start: s.quiet_start, quiet_end: s.quiet_end,
     timezone: s.timezone, channels: {...s.channels}, escalate_roles: [...(s.escalate_roles || [])], register_due_day: s.register_due_day, payroll_upload_day: s.payroll_upload_day,
-    licence_lead_days: s.licence_lead_days, kinds: Object.fromEntries(Object.entries(s.kinds || {}).map(([k, v]) => [k, {enabled: v.enabled, roles: [...(v.roles || [])]}]))});
+    licence_lead_days: s.licence_lead_days, priority: {...(s.priority || form.priority)}, kinds: Object.fromEntries(Object.entries(s.kinds || {}).map(([k, v]) => [k, {enabled: v.enabled, roles: [...(v.roles || [])]}]))});
 }
 async function load() {
   error.value = null;
@@ -36,7 +37,8 @@ async function save() {
   const lead = form.lead.split(/[,\s]+/).filter(Boolean).map(Number);
   const body = {lead_days: lead, overdue_daily: form.overdue_daily, escalate_after_days: Number(form.escalate_after_days), escalate_roles: form.escalate_roles,
     quiet_start: form.quiet_start, quiet_end: form.quiet_end, timezone: form.timezone, channels: form.channels, kinds: form.kinds,
-    register_due_day: Number(form.register_due_day), payroll_upload_day: Number(form.payroll_upload_day), licence_lead_days: Number(form.licence_lead_days)};
+    register_due_day: Number(form.register_due_day), payroll_upload_day: Number(form.payroll_upload_day), licence_lead_days: Number(form.licence_lead_days),
+    priority: Object.fromEntries(Object.entries(form.priority).map(([k, v]) => [k, Number(v)]))};
   try { const r = await api('/alerts/settings', {method: 'PUT', body}); fill(r.settings); data.value.settings = r.settings; saved.value = `Saved as version ${r.settings.version}.`; }
   catch (e) { error.value = e; }
 }
@@ -75,6 +77,9 @@ function toggleRole(list, id) { const i = list.indexOf(id); if (i < 0) list.push
           <label>Registers due on day<input v-model="form.register_due_day" type="number" min="1" max="28" aria-label="Register due day"></label>
           <label>Payroll upload due on day<input v-model="form.payroll_upload_day" type="number" min="1" max="28" aria-label="Payroll upload day"></label>
           <p class="r-xs r-muted n-wide">Quiet hours hold email and WhatsApp until they end; in-app reminders still appear. Register and payroll days are of the month after the wage period: practice defaults, not statutory dates.</p>
+          <div class="n-wide"><span class="n-lbl">Return priority weights (0 to 1; the same score orders the returns queue)</span>
+            <label v-for="k in ['urgency', 'exposure', 'readiness', 'mode']" :key="k" class="n-check">{{ k }} <input v-model="form.priority[k]" type="number" step="0.05" min="0" max="1" :aria-label="'Priority weight ' + k" class="n-num"></label>
+            <label class="n-check">horizon (days) <input v-model="form.priority.horizon_days" type="number" min="1" max="120" aria-label="Priority horizon days" class="n-num"></label></div>
           <div class="n-wide"><span class="n-lbl">Channels for the organisation</span>
             <label class="n-check"><input v-model="form.channels.in_app" type="checkbox" aria-label="In-app"> In-app</label>
             <label class="n-check"><input v-model="form.channels.email" type="checkbox" aria-label="Email (outbox)"> Email (outbox)</label>
@@ -118,5 +123,6 @@ function toggleRole(list, id) { const i = list.indexOf(id); if (i < 0) list.push
 .n-wide { grid-column: 1 / -1; }
 .n-lbl { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 4px; }
 .n-roles { min-width: 16rem; }
+.n-num { width: 5.5rem; }
 input[type=text], input[type=number], input[type=tel], input[type=time], select { max-width: 100%; }
 </style>

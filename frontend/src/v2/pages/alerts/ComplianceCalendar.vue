@@ -14,6 +14,7 @@ import {AP, CAL_STATUS, CAL_KIND, getCalendar, monthLabel, dayLabel, addMonth, d
 const view = ref('month'), from = ref(''), data = ref(null), error = ref(null), loading = ref(false), notice = ref('');
 const loc = ref(''), kind = ref(''), status = ref('');
 const feed = ref(null), feedUrl = ref('');
+const PRIORITY = {high: 'r-err', medium: 'r-warn', low: ''};
 
 async function load() {
   loading.value = true; error.value = null;
@@ -100,6 +101,7 @@ async function revokeFeed() {
               <div class="n-item-top">
                 <span class="r-badge" :class="CAL_STATUS[i.status]?.cls">{{ CAL_STATUS[i.status]?.label }}</span>
                 <RLink :to="i.link" class="n-title">{{ i.title }}</RLink>
+                <span v-if="i.priority && !i.done" class="r-badge" :class="PRIORITY[i.priority.band]" :title="'urgency ' + i.priority.components.urgency + ', exposure ' + i.priority.components.exposure + ', readiness ' + i.priority.components.readiness + ', mode ' + i.priority.components.mode" data-test="cal-priority">Priority {{ i.priority.band }} · {{ i.priority.score }} · {{ i.priority.readiness === 'data_pending' ? 'data pending' : i.priority.readiness === 'data_ready' ? 'data ready' : 'data unknown' }} · {{ i.priority.mode }}</span>
               </div>
               <p class="r-xs r-muted n-meta">{{ CAL_KIND[i.kind] }}<template v-if="i.location_name"> · {{ i.location_name }}</template><template v-if="!i.done"> · {{ daysText(i.days_until) }}</template><template v-if="i.state"> · {{ i.state.replace(/_/g, ' ') }}</template></p>
               <p v-if="i.exposure" class="n-exposure r-xs" data-test="cal-exposure">{{ i.exposure }}</p>

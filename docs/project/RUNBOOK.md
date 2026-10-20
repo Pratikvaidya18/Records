@@ -89,7 +89,7 @@ The first item of every release run is the golden journey, alone on one private 
 | GJ-09 | Advisory report with citations and next steps, its PDF, the penalty reference |
 | GJ-10 | A missing-information request answered by another member creates a new dataset version |
 | GJ-11 | Maker-checker approval by a different user, delivery by link, receipt with the artefact hash |
-| GJ-12 | Lock as final, binder with every register and return (hashes checked), audit chain verifies |
+| GJ-12 | A preparer cannot lock; the approver locks as final, binder with every register and return (hashes checked), audit chain verifies |
 
 ```sh
 # private stack as below (API on 8097 with a fresh DATA_DIR, Vite on 5197), then:

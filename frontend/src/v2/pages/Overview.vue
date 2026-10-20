@@ -1,4 +1,5 @@
 <script setup>
+import ReadinessLedger from '../components/ReadinessLedger.vue'; // workstream T
 // HOME02 Workspace overview: what needs attention in this workspace. Summary
 // cards (Ready to prepare, Missing information, Awaiting review, Upcoming
 // returns) each open the matching worklist. Real data only.
@@ -71,6 +72,7 @@ const periodText = b => b.request?.period_from ? (b.request.period_from === b.re
     <WorkHero :to="can('output.create') ? P.run('context') : ''" cta="Start a guided run" />
     <ApiAlert v-for="(e, i) in errors" :key="i" :error="e" @dismiss="errors.splice(i, 1)" />
     <QuickBundles v-if="can('output.read')" class="r-card" /><!-- phase 2 Q: one-click presets -->
+    <ReadinessLedger v-if="can('source.read') && store.datasets?.length" compact class="r-section" /><!-- workstream T -->
     <p v-if="loading" class="r-muted" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading your organisation…</p>
 
     <div v-else class="r-dash-cards">
