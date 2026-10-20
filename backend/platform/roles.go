@@ -351,6 +351,32 @@ func init() {
 	}
 }
 
+// phase 2: connectors (workstream I) — HRMS / payroll connectors and module
+// connectors to sister ComplyMgmt.ai products (connectors*.go). Every tenant
+// role reads the integrations catalogue and the module cards and may open a
+// subscribed module (module.open mints a signed hand-off); tenant
+// administrators configure, test and sync connectors (connector.manage).
+// The platform billing and platform administrators record module
+// subscriptions (module.entitle, local plan data).
+func init() {
+	for id, d := range roleTable {
+		var add []string
+		switch {
+		case id == "platform_admin" || id == "billing_admin":
+			add = []string{"module.entitle"}
+		case contains(d.OrgKinds, "platform") || strings.HasPrefix(id, "karma_") || !contains(d.Caps, "workspace.read"):
+			continue
+		default:
+			add = []string{"connector.read", "module.read", "module.open"}
+			if d.Admin {
+				add = append(add, "connector.manage")
+			}
+		}
+		d.Caps = caps(d.Caps, add)
+		roleTable[id] = d
+	}
+}
+
 // phase 2: internal alerts (workstream N) — minimum-wage revision watch and
 // the quarterly freshness review for the platform and Karma teams
 // (alerts_internal.go). The platform administrator changes their settings.
@@ -367,5 +393,29 @@ func init() {
 		}
 		d.Caps = caps(d.Caps, add)
 		roleTable[id] = d
+	}
+}
+
+// phase 2: contractor compliance (workstream Y) — contract RAG status per
+// site and month, documents and the payment-release advice
+// (ccompliance*.go). The principal employer of a client site reads its own
+// sites and accepts or rejects documents; the contractor's team uploads;
+// contractor_user is an invited external user (for example a
+// sub-contractor's accountant) limited to the contracts it was invited to.
+var ccRoleCaps = map[string][]string{
+	"principal_employer":  {"cc.read", "cc.review"},
+	"contractor_admin":    {"cc.read", "cc.portal", "cc.invite", "cc.configure"},
+	"contractor_preparer": {"cc.read", "cc.portal"},
+	"contractor_user":     {"cc.read", "cc.portal", "context.set"},
+}
+
+func init() {
+	roleTable["contractor_user"] = roleDef{ID: "contractor_user", Label: "Contractor user (invited)", Workspace: "contractor_portal", OrgKinds: []string{"contractor"}}
+	roleOrder = append(roleOrder, "contractor_user")
+	for id, add := range ccRoleCaps {
+		if d, ok := roleTable[id]; ok {
+			d.Caps = caps(d.Caps, add)
+			roleTable[id] = d
+		}
 	}
 }

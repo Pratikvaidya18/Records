@@ -12,19 +12,24 @@ package platform
 //   direct   a form with exactly the return's fields, validated entry only,
 //            saved as versioned drafts and generated
 //
-// Workstream R owns the full universe (about 300 returns, with their field
-// lists). Until R sets rdUniverseLoader, the universe is assembled from what
-// this build holds: the owner templates of the workbench, the return-file
-// generators and the owner's RETURNS_MASTER rows. A master row without a
-// field list gets a generic form that says so.
+// Sources, in order: the owner templates of the workbench, the return-file
+// generators, the owner's RETURNS_MASTER rows, then workstream R's returns
+// universe (compliance.ReturnsUniverse), deduplicated against the others by
+// state, Act and form (or name). A return without its own field list gets a
+// generic form that says so; reviewed edits from the returns form editor
+// are applied last.
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"net/http"
 	"regexp"
 	"sort"
 	"strings"
 	"sync"
+
+	"interim-registers/compliance"
 )
 
 // RDPortal is the online filing portal of a return.
@@ -35,7 +40,7 @@ type RDPortal struct {
 
 // RDReturn is one return of the universe.
 type RDReturn struct {
-	ID          string     `json:"id"` // tpl:<form> | gen:<rule key> | rm:<master row>
+	ID          string     `json:"id"` // tpl:<form> | gen:<rule key> | rm:<master row> | ru:<universe key hash>
 	Name        string     `json:"name"`
 	Form        string     `json:"form"`
 	Act         string     `json:"act"`
@@ -57,14 +62,21 @@ type RDReturn struct {
 	Copies      string     `json:"copies"`
 	Signatures  string     `json:"signatures"`
 	Due         string     `json:"due"`
+	DueFormula  string     `json:"due_formula,omitempty"` // compliance.ParseDueFormula syntax
+	DueConflict bool       `json:"due_conflict,omitempty"`
+	Kind        string     `json:"kind,omitempty"` // return | notice
+	Threshold   string     `json:"threshold,omitempty"`
 	Penalty     string     `json:"penalty,omitempty"`
 	Provenance  string     `json:"provenance"`
 	Sources     []RDPortal `json:"sources,omitempty"`
+	// Set by a reviewed edit from the returns form editor.
+	Bindings       map[string]string `json:"bindings,omitempty"` // field id or table.column letter -> dataset field
+	Calcs          map[string]string `json:"calcs,omitempty"`
+	Layout         *RFLayout         `json:"layout,omitempty"`
+	Verified       bool              `json:"verified"`
+	VerifiedSource string            `json:"verified_source,omitempty"`
+	FormVersion    int               `json:"form_version,omitempty"`
 }
-
-// rdUniverseLoader is workstream R's hook: when set, its returns replace the
-// built-in assembly (entries with the same id win; others are added).
-var rdUniverseLoader func() []RDReturn
 
 var rdCache struct {
 	mu   sync.Mutex
@@ -298,7 +310,8 @@ func (s *Server) rdAssemble() []RDReturn {
 			out = append(out, r)
 		}
 	}
-	return out
+	obs, _ := compliance.ReturnsUniverse()
+	return rdMergeUniverse(out, obs, checklist)
 }
 
 func rdFillOffline(r *RDReturn, c map[string]any, templateMode string) {
@@ -337,19 +350,6 @@ func (s *Server) rdUniverse() ([]RDReturn, map[string]RDReturn) {
 		return rdCache.list, rdCache.byID
 	}
 	list := s.rdAssemble()
-	if rdUniverseLoader != nil {
-		idx := map[string]int{}
-		for i, r := range list {
-			idx[r.ID] = i
-		}
-		for _, r := range rdUniverseLoader() {
-			if i, ok := idx[r.ID]; ok {
-				list[i] = r
-			} else {
-				list = append(list, r)
-			}
-		}
-	}
 	sort.SliceStable(list, func(i, j int) bool { return list[i].ID < list[j].ID })
 	by := map[string]RDReturn{}
 	for _, r := range list {
@@ -361,8 +361,8 @@ func (s *Server) rdUniverse() ([]RDReturn, map[string]RDReturn) {
 
 // rdForItem finds the universe entry of a calendar item: its generator, the
 // owner template named in its format note, or none.
-func (s *Server) rdForItem(it rdItem) (RDReturn, bool) {
-	_, by := s.rdUniverse()
+func (s *Server) rdForItem(orgID string, it rdItem) (RDReturn, bool) {
+	_, by := s.rdUniverseFor(orgID)
 	if it.generator != "" {
 		if r, ok := by["gen:"+it.generator]; ok {
 			return r, true
@@ -379,12 +379,12 @@ func (s *Server) rdForItem(it rdItem) (RDReturn, bool) {
 func rdSummary(r RDReturn) map[string]any {
 	return map[string]any{"id": r.ID, "name": r.Name, "form": r.Form, "act": r.Act, "act_code": r.ActCode, "state": r.State, "frequency": r.Frequency,
 		"mode": r.Mode, "portal": r.Portal, "authority": r.Authority, "paths": r.Paths, "template_form": r.Template, "generator": r.Generator,
-		"fields": len(r.Fields), "tables": len(r.Tables), "generic_form": r.GenericForm, "due": r.Due, "penalty": r.Penalty, "provenance": r.Provenance}
+		"fields": len(r.Fields), "tables": len(r.Tables), "generic_form": r.GenericForm, "verified": r.Verified, "form_version": r.FormVersion, "due_formula": r.DueFormula, "kind": r.Kind, "due": r.Due, "penalty": r.Penalty, "provenance": r.Provenance}
 }
 
 // GET /returns/universe?q=&state=&path=&mode=&act=
 func (s *Server) handleRDUniverse(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	list, _ := s.rdUniverse()
+	list, _ := s.rdUniverseFor(a.Org.ID)
 	q := r.URL.Query()
 	text := strings.ToLower(strings.TrimSpace(q.Get("q")))
 	items := []map[string]any{}
@@ -423,4 +423,134 @@ func rdActFromForm(id string) string {
 		}
 	}
 	return ""
+}
+
+var rdNormRe = regexp.MustCompile(`[^a-z0-9]+`)
+
+// rdNorm compares form and return names loosely: case, punctuation and the
+// word "form" do not distinguish two returns.
+func rdNorm(s string) string {
+	return rdNormRe.ReplaceAllString(strings.ReplaceAll(strings.ToLower(s), "form", ""), "")
+}
+
+func rdDedupKeys(state, act, form, name, freq string) []string {
+	if state == compliance.UniverseAllIndia || state == "Common" {
+		state = ""
+	}
+	f := rdNorm(strings.ToLower(freq))
+	var out []string
+	if c := rdFormCore(form); c != "" {
+		out = append(out, state+"|"+act+"|f:"+c+"|"+f)
+	}
+	if n := rdNorm(name); n != "" {
+		out = append(out, state+"|"+act+"|n:"+n+"|"+f)
+	}
+	return out
+}
+
+// rdFormCore is the form number without qualifiers: "Form XXV (Central) /
+// State Form" and "Form XXV" are the same form.
+func rdFormCore(form string) string {
+	if i := strings.IndexAny(form, "(/;"); i >= 0 {
+		form = form[:i]
+	}
+	return rdNorm(form)
+}
+
+// rdModeOfFiling reads the universe's filing mode ("Online", "Offline (urgent)",
+// "Online/Offline (varies)").
+func rdModeOfFiling(v string) string {
+	l := strings.ToLower(v)
+	on := strings.Contains(l, "online") || strings.Contains(l, "portal")
+	off := strings.Contains(l, "offline") || strings.Contains(l, "paper") || strings.Contains(l, "physical")
+	switch {
+	case on && off, strings.Contains(l, "varies"):
+		return "hybrid"
+	case on:
+		return "online"
+	}
+	return "offline"
+}
+
+// rdMergeUniverse adds R's obligations that the earlier sources do not hold
+// and gives the matching ones the due formula, kind and threshold they lack.
+func rdMergeUniverse(out []RDReturn, obs []compliance.UniverseObligation, checklist func(string) map[string]any) []RDReturn {
+	idx := map[string]int{}
+	for i, r := range out {
+		for _, k := range rdDedupKeys(r.State, r.ActCode, r.Form, r.Name, r.Frequency) {
+			if _, dup := idx[k]; !dup {
+				idx[k] = i
+			}
+		}
+	}
+	for _, o := range obs {
+		due, formula := "", ""
+		if len(o.Due) > 0 {
+			due, formula = o.Due[0].Text, o.Due[0].Formula
+		}
+		match := -1
+		for _, k := range rdDedupKeys(o.State, o.ActCode, o.Form, o.Return, o.Frequency) {
+			if i, ok := idx[k]; ok {
+				match = i
+				break
+			}
+		}
+		if match >= 0 {
+			r := &out[match]
+			if r.DueFormula == "" {
+				r.DueFormula, r.DueConflict = formula, o.DueConflict
+			}
+			if r.Kind == "" {
+				r.Kind = o.Kind
+			}
+			if r.Threshold == "" {
+				r.Threshold = o.Threshold
+			}
+			continue
+		}
+		h := sha256.Sum256([]byte(o.Key))
+		r := RDReturn{ID: "ru:" + hex.EncodeToString(h[:8]), Name: o.Return, Form: o.Form, Act: o.Act, ActCode: o.ActCode, Frequency: strings.ToLower(o.Frequency),
+			Mode: rdModeOfFiling(o.FilingMode), Authority: o.FilingAuthority, FiledBy: rdTitle(o.Filer), Paths: []string{"direct"}, Due: due, DueFormula: formula,
+			DueConflict: o.DueConflict, Kind: o.Kind, Threshold: o.Threshold, Penalty: o.Penalty, Fields: rdGenericFields(), GenericForm: true,
+			Provenance: "returns universe (" + o.Provenance + ")"}
+		if o.State != compliance.UniverseAllIndia {
+			r.State = o.State
+		}
+		if p := strings.TrimSpace(o.Portal); strings.HasPrefix(p, "http") {
+			r.Portal = &RDPortal{Name: "Filing portal", URL: p}
+		} else if p != "" {
+			r.Portal = &RDPortal{Name: p}
+		}
+		rdFillOffline(&r, checklist(r.ActCode), o.FilingMode)
+		out = append(out, r) // R's obligations are unique among themselves; only the earlier sources are matched
+
+	}
+	return out
+}
+
+func rdTitle(s string) string {
+	if s == "" {
+		return "Employer"
+	}
+	return strings.ToUpper(s[:1]) + s[1:]
+}
+
+// rdUniverseFor is the universe as an organisation sees it: the shared list
+// with the form versions its reviewers approved and it applied.
+func (s *Server) rdUniverseFor(orgID string) ([]RDReturn, map[string]RDReturn) {
+	list, by := s.rdUniverse()
+	applied := s.rfApplied(orgID)
+	if len(applied) == 0 {
+		return list, by
+	}
+	out := make([]RDReturn, len(list))
+	by2 := make(map[string]RDReturn, len(by))
+	for i, r := range list {
+		if v, ok := applied[r.ID]; ok {
+			r = rfApply(r, v.Spec, v.N)
+		}
+		out[i] = r
+		by2[r.ID] = r
+	}
+	return out, by2
 }

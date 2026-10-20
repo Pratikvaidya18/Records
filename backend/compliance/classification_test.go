@@ -8,9 +8,10 @@ import (
 	"interim-registers/workforce"
 )
 
-// Organisation decisions replace the default s.2(y) treatment of a key in
-// the 50% rule; keys without a decision keep the default; basic/DA cannot
-// be reclassified; the receiver engine is unchanged.
+// Organisation decisions set the s.2(y) treatment of a key in the 50% rule;
+// a key s.2(y) does not name and nobody decided is unknown and its records
+// are not computed (R08.06); basic/DA cannot be reclassified; the receiver
+// engine is unchanged.
 func TestWageClassificationDecisions(t *testing.T) {
 	base := eng_(t)
 	E := []workforce.Employee{emp("E1")}
@@ -22,9 +23,14 @@ func TestWageClassificationDecisions(t *testing.T) {
 		}
 		return rep.Employees[0], rep
 	}
-	// Default: HRA excluded (f), special = wages. T 20000, excl 10000 = cap → no excess.
-	if l, _ := line(base); l.ExcessOver50 != "0.00" || l.WagesPerCode != "10000.00" {
-		t.Fatalf("default: %+v", l)
+	// No decision: special is unknown, so the record is not computed.
+	if rep := base.Restructure(ds(E, month("E1", "L-KA", "2025-12", earn, nil)), "2025-12"); len(rep.Employees) != 0 ||
+		rep.Summary["records_not_computed_unknown_class"] != "1" || rep.Summary["unknown_components"] != "special" || !strings.Contains(rep.Caveats[0], "special is unknown") {
+		t.Fatalf("unknown: %+v", rep.Summary)
+	}
+	// Special decided as wages: HRA excluded (f). T 20000, excl 10000 = cap → no excess.
+	if l, _ := line(base.WithWageClassification(map[string]workforce.WageComponentClass{"special": {Class: ClassWages}})); l.ExcessOver50 != "0.00" || l.WagesPerCode != "10000.00" {
+		t.Fatalf("special wages: %+v", l)
 	}
 	// Org decision: special allowance is excluded under (e) → excl 12000, excess 2000.
 	cls := map[string]workforce.WageComponentClass{"special": {Class: ClassExcluded, Clause: "e"}, "basic": {Class: ClassNotWages}}
@@ -42,7 +48,7 @@ func TestWageClassificationDecisions(t *testing.T) {
 		t.Errorf("not wages: %+v", l)
 	}
 	// HRA decided as wages: no exclusions at all.
-	l, _ = line(base.WithWageClassification(map[string]workforce.WageComponentClass{"hra": {Class: ClassWages}}))
+	l, _ = line(base.WithWageClassification(map[string]workforce.WageComponentClass{"hra": {Class: ClassWages}, "special": {Class: ClassWages}}))
 	if l.Exclusions != "0.00" || l.WagesPerCode != "20000.00" {
 		t.Errorf("hra wages: %+v", l)
 	}
@@ -52,8 +58,8 @@ func TestWageClassificationDecisions(t *testing.T) {
 		t.Errorf("clause k: %+v", l)
 	}
 	// The base engine is unchanged; validation reads the decisions too.
-	if l, _ := line(base); l.ExcessOver50 != "0.00" {
-		t.Errorf("base mutated: %+v", l)
+	if rep := base.Restructure(ds(E, month("E1", "L-KA", "2025-12", earn, nil)), "2025-12"); len(rep.Employees) != 0 {
+		t.Errorf("base mutated: %+v", rep.Employees)
 	}
 	m := month("E1", "L-KA", "2025-12", earn, nil)
 	r := c.Validate(ds(E, m), []workforce.Location{locKA}, nil, workforce.TierPlatinum)

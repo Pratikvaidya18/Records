@@ -58,6 +58,7 @@ type docModel struct {
 	Cards     [][]headerVal // form mode: resolved fields per card
 	CardRef   []string      // form mode: employee code per card
 	Setup     PageSetup     // builder page setup (pagesetup.go); zero = defaults
+	Profile   PrintProfile  // print profile (printprofile.go); zero = standard
 }
 
 var (
@@ -135,6 +136,23 @@ func (rc rowCtx) code() string {
 		return rc.month.EmployeeCode
 	}
 	return ""
+}
+
+// handFilledRegister reports a register whose columns were all reviewed as
+// filled by hand, serial or establishment details: it has no employee rows.
+func handFilledRegister(e workforce.FormatEntry) bool {
+	hand := false
+	for _, c := range e.Columns {
+		switch {
+		case c.Binding == blankByDesign:
+			hand = true
+		case c.Binding == "calc.serial", strings.HasPrefix(c.Binding, "loc."), strings.HasPrefix(c.Binding, "org."), strings.HasPrefix(c.Binding, "sign."),
+			strings.HasPrefix(c.Binding, library.ConstPrefix):
+		default:
+			return false
+		}
+	}
+	return hand
 }
 
 func perEmployeeBinding(b string) bool {
@@ -308,6 +326,8 @@ func (r *resolver) cell(b string, rc rowCtx) (string, int) {
 		return "", resBlank
 	case isSignBinding(b), b == blankByDesign:
 		return "", resBlank
+	case strings.HasPrefix(b, library.ConstPrefix): // constant set in the builder
+		return strings.TrimPrefix(b, library.ConstPrefix), resOK
 	case strings.HasPrefix(b, "op."):
 		return r.op(b, rc) // safe calculations (ops.go)
 	case b == "calc.serial":
@@ -574,6 +594,8 @@ func (r *resolver) knownColumnBinding(b string) bool {
 		return true
 	case isSignBinding(b), attDayRe.MatchString(b), attTimeRe.MatchString(b), b == blankByDesign:
 		return true
+	case strings.HasPrefix(b, library.ConstPrefix):
+		return library.ValidConstant(strings.TrimPrefix(b, library.ConstPrefix))
 	case strings.HasPrefix(b, "op."):
 		return knownOp(b)
 	case strings.HasPrefix(b, "rate."):
@@ -836,6 +858,11 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 		months[req.Months[i].EmployeeCode] = &req.Months[i]
 	}
 	switch {
+	case handFilledRegister(req.Entry):
+		// an establishment-level register reviewed as filled by hand (no
+		// column takes employee data): print the ruled form, not one row
+		// per employee
+		m.Mode = modeBlank
 	case len(req.Months) > 0:
 		seen := map[string]bool{}
 		for i := range req.Employees {
@@ -1047,7 +1074,9 @@ func finishModel(m *docModel, unknown map[string]bool) *docModel {
 	hasMoney := false
 	totals := make([]string, len(m.Columns))
 	for j, c := range m.Columns {
-		if !m.Money[j] {
+		// builder print option: "sum" totals a numeric column, "none" drops
+		// the total of a money column
+		if c.Total == "none" || (!m.Money[j] && c.Total != "sum") {
 			continue
 		}
 		hasMoney = true

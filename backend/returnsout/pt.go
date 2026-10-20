@@ -1,13 +1,17 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package returnsout
 
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math/big"
 	"strings"
 
 	"interim-registers/compliance"
+	"interim-registers/render"
 	"interim-registers/workforce"
 )
 
@@ -135,7 +139,7 @@ func (c *run) pt(ctx context.Context, state string) error {
 		g, okG, errG := dec(m.Gross)
 		gender := ""
 		if emp != nil {
-			gender = strings.TrimSpace(emp.Gender)
+			gender = ptGender(emp.Gender)
 		}
 		switch {
 		case errG != nil:
@@ -147,8 +151,12 @@ func (c *run) pt(ctx context.Context, state string) error {
 		if len(reasons) == 0 {
 			var ok bool
 			amt, ok = compliance.SlabAmount(p, g, gender, month)
-			if !ok {
+			switch {
+			case ok:
+			case ptGendered(p) && gender != "M" && gender != "F":
 				block("emp.gender", gender, "M or F", "the "+state+" slab depends on gender and the employee's gender is not M or F")
+			default:
+				block("gross", compliance.Money(g), "a salary within a "+state+" slab", "no "+state+" slab in force covers a gross salary of "+compliance.Money(g))
 			}
 		}
 		if len(reasons) > 0 {
@@ -201,13 +209,21 @@ func (c *run) pt(ctx context.Context, state string) error {
 		Employees: emps, Months: months, Watermark: true,
 		Status: "Prepared from your data for upload · not filed · verify before submission", PreparedAt: c.req.PreparedAt,
 	})
+	base := fmt.Sprintf("PT_%s_%s_%s", strings.ReplaceAll(state, " ", ""), c.req.Return.Period, slug(c.req.Location.Name))
+	// A statement the renderer refuses (a value it cannot print exactly, a
+	// character no pinned font covers, no PDF engine) is a named finding: the
+	// slab-wise statement does not need the renderer and is still produced.
+	var be *render.BlockedError
+	if errors.As(err, &be) {
+		c.ptBlocked(be)
+		return c.ptTemplate(ctx, state, base, groups, order, count == len(c.recs), total)
+	}
 	if err != nil {
 		return fmt.Errorf("rendering the PT statement: %w", err)
 	}
 	if res == nil || len(res.PDF) == 0 {
 		return fmt.Errorf("rendering the PT statement: empty PDF")
 	}
-	base := fmt.Sprintf("PT_%s_%s_%s", strings.ReplaceAll(state, " ", ""), c.req.Return.Period, slug(c.req.Location.Name))
 	if err := c.ptTemplate(ctx, state, base, groups, order, count == len(c.recs), total); err != nil {
 		return err
 	}
@@ -255,4 +271,33 @@ func (c *run) ptTemplate(ctx context.Context, state, base string, groups map[str
 		"Slab-wise PT statement in the owner's K-PT-STMT template (tax deductible computed; tax deducted from payroll)", len(rows),
 		[]cellVal{{Cell: "E8", Value: state}, {Cell: "E9", Value: reg}, {Cell: "E10", Value: periodText(c.req.Return.Period)},
 			{Cell: "E20", Value: totalS, Numeric: true, AfterTable: true}}, &tableReq{StartRow: 12, Columns: cols, Rows: rows})
+}
+
+// ptGender reads the common spellings of the two genders the gendered slabs
+// name; anything else is kept as given so the finding shows what was supplied.
+func ptGender(v string) string {
+	switch strings.ToUpper(strings.TrimSpace(v)) {
+	case "M", "MALE":
+		return "M"
+	case "F", "FEMALE":
+		return "F"
+	}
+	return strings.TrimSpace(v)
+}
+
+func ptGendered(p compliance.Param) bool {
+	for _, s := range p.Slabs {
+		if s.Gender != "" {
+			return true
+		}
+	}
+	return false
+}
+
+// ptBlocked records each renderer blocker as a blocking finding.
+func (c *run) ptBlocked(be *render.BlockedError) {
+	for _, b := range be.Blockers {
+		c.finding("RET_PT_STATEMENT_BLOCKED", "error", true, "", b.Field, b.Code, "", "The PT statement PDF was not produced: "+b.Message+" ("+b.Code+"). The slab-wise statement is still provided.",
+			engineering("The statutory renderer refuses values it cannot print exactly rather than altering them."))
+	}
 }

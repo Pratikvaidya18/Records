@@ -318,6 +318,10 @@ type Dataset struct {
 	// never changed.
 	ParentID   string `json:"parent_id,omitempty"`
 	Provenance string `json:"provenance,omitempty"`
+	// MappedFields lists the canonical fields the upload's column mapping
+	// bound (emp.<field>, month.<field>, earn.<key>, deduct.<key>,
+	// attendance, earnings). Set by the upload path; empty when unknown.
+	MappedFields []string `json:"mapped_fields,omitempty"`
 }
 
 // ---------- format catalogue ----------
@@ -378,6 +382,13 @@ type Column struct {
 	Repeat     string  `json:"repeat,omitempty"` // "days" for 1..31 daily columns
 	Cell       string  `json:"cell,omitempty"`   // heading cell in the source sheet, e.g. "F15"
 	Col        int     `json:"col,omitempty"`    // 1-based source column index
+	// Print options set in the register builder (all optional):
+	// WidthMM is a minimum printed width; NoWrap keeps each value on one
+	// line; Total is "" (money columns are totalled), "sum" (total this
+	// numeric column) or "none" (no total).
+	WidthMM float64 `json:"width_mm,omitempty"`
+	NoWrap  bool    `json:"no_wrap,omitempty"`
+	Total   string  `json:"total,omitempty"`
 }
 
 type HeaderField struct {
@@ -515,10 +526,18 @@ type Finding struct {
 	Family   string `json:"family,omitempty"`
 	Category string `json:"category,omitempty"` // owner-facing top-level category
 	// Trace shows how the expected value was computed (BRD R09.08).
-	Trace         *CalcTrace `json:"trace,omitempty"`
-	LegalRef      string     `json:"legal_ref,omitempty"`
-	EffectiveFrom string     `json:"effective_from,omitempty"`
-	EffectiveTo   string     `json:"effective_to,omitempty"`
+	Trace *CalcTrace `json:"trace,omitempty"`
+	// A grouped finding (GAPS PG-L08) stands for Count findings of one rule,
+	// location, period and field: Employees lists the codes, Members the
+	// individual findings (for the export), Cause says whether a column
+	// mapping is the cause (column_not_mapped | column_empty | data).
+	Count         int             `json:"count,omitempty"`
+	Employees     []string        `json:"employees,omitempty"`
+	Members       []FindingMember `json:"members,omitempty"`
+	Cause         string          `json:"cause,omitempty"`
+	LegalRef      string          `json:"legal_ref,omitempty"`
+	EffectiveFrom string          `json:"effective_from,omitempty"`
+	EffectiveTo   string          `json:"effective_to,omitempty"`
 }
 
 type ValidationReport struct {
@@ -545,6 +564,9 @@ type ValidationReport struct {
 	StopRunBy      []RuleBlock              `json:"stop_run_by,omitempty"`
 	RegisterBlocks []RuleBlock              `json:"register_blocks,omitempty"`
 	Buckets        []ExceptionBucketSummary `json:"buckets,omitempty"`
+	// FindingsBeforeGrouping is the number of findings before per-employee
+	// findings were grouped (0 when not grouped).
+	FindingsBeforeGrouping int `json:"findings_before_grouping,omitempty"`
 	// Freshness of the parameter families the run used (workstream V).
 	Freshness []ParamFreshness `json:"freshness,omitempty"`
 	// NotOnPlan lists, per family, the rules whose results this plan does not

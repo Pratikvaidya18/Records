@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/big"
 	"sort"
+	"strings"
 
 	"interim-registers/workforce"
 )
@@ -34,6 +35,7 @@ var (
 type restructCalc struct {
 	core, other, excl, total, excess, wagesCode *big.Rat
 	ceiling                                     Param
+	unknown                                     []string // components without a decision: not computed
 }
 
 // restructureLine computes the s.2(y) analysis for one month record.
@@ -47,6 +49,10 @@ func (e *Engine) restructureLine(p *prepared) (workforce.RestructureLine, restru
 	for _, k := range sortedRatKeys(p.earn) {
 		v := p.earn[k]
 		switch t, _, _ := e.s2yTreatment(k); t {
+		case S2YUnknown:
+			if v.Sign() != 0 {
+				c.unknown = append(c.unknown, k)
+			}
 		case S2YCore:
 			c.core = add(c.core, v)
 		case S2YWages:
@@ -54,6 +60,9 @@ func (e *Engine) restructureLine(p *prepared) (workforce.RestructureLine, restru
 		case S2YExcluded:
 			c.excl = add(c.excl, v)
 		}
+	}
+	if len(c.unknown) > 0 {
+		return workforce.RestructureLine{}, c, false
 	}
 	c.total = add(add(c.core, c.other), c.excl)
 	limit := percentOf(c.total, mustDec(capP.Value))
@@ -107,7 +116,8 @@ func (e *Engine) Restructure(ds workforce.Dataset, period string) workforce.Rest
 		}
 	}
 	totalExcess, totalDelta := zero(), zero()
-	withExcess, skipped := 0, 0
+	withExcess, skipped, unknownRecs := 0, 0, 0
+	unknownKeys := map[string]bool{}
 	ceilingUsed := ""
 	for i := range ds.Months {
 		m := &ds.Months[i]
@@ -117,6 +127,13 @@ func (e *Engine) Restructure(ds workforce.Dataset, period string) workforce.Rest
 		p := e.prepare(m, c)
 		line, calc, ok := e.restructureLine(p)
 		if !ok {
+			if len(calc.unknown) > 0 {
+				unknownRecs++
+				for _, k := range calc.unknown {
+					unknownKeys[k] = true
+				}
+				continue
+			}
 			skipped++
 			continue
 		}
@@ -134,6 +151,7 @@ func (e *Engine) Restructure(ds workforce.Dataset, period string) workforce.Rest
 	rep.Summary["employees"] = fmt.Sprint(len(rep.Employees))
 	rep.Summary["employees_with_excess"] = fmt.Sprint(withExcess)
 	rep.Summary["records_skipped_no_basic"] = fmt.Sprint(skipped)
+	rep.Summary["records_not_computed_unknown_class"] = fmt.Sprint(unknownRecs)
 	rep.Summary["total_excess_over_50pct"] = money(totalExcess)
 	rep.Summary["total_employer_pf_delta_per_month"] = money(totalDelta)
 	rep.Summary["exclusion_cap_pct"] = capP.Value
@@ -141,7 +159,7 @@ func (e *Engine) Restructure(ds workforce.Dataset, period string) workforce.Rest
 
 	rep.Caveats = []string{
 		"Proposals only. This is not legal advice; confirm with the client's counsel before changing pay structures.",
-		"Wages = basic + DA (retaining allowance has no input key). Counted as exclusions under the first proviso: HRA (f), conveyance (d), overtime (h), bonus (a). Other allowances (special, other_allowance, incentive and unknown keys) are not in the s.2(y) exclusion list and are treated as wages; some advisers treat incentive as commission (i) — review.",
+		"Wages = basic + DA (retaining allowance has no input key). Counted as exclusions under the first proviso: HRA (f), conveyance (d), overtime (h), bonus (a). Any other allowance (special, other_allowance, incentive and others) needs the organisation's decision: until it is classified its treatment is unknown and the records that pay it are not computed.",
 		"Arrears and leave encashment are left out of the monthly test because they relate to other periods or leave; they may need separate treatment.",
 		"Variable items (OT, bonus) are counted in the month paid, which can trigger an add-back in that month only; some advisers test on fixed pay. Confirm the policy.",
 		"Employer PF delta = 12% × (min(wages per Code, ceiling) − min(basic + DA, ceiling)), each rounded to the nearest rupee; many employers contribute only on the capped wage. Uncapped contributions would raise the impact.",
@@ -150,8 +168,17 @@ func (e *Engine) Restructure(ds workforce.Dataset, period string) workforce.Rest
 		"The same definition applies under the Code on Social Security 2020 s.2(88), so the ESI and gratuity wage bases rise by the same excess.",
 		"Statutory text cited from secondary commentary; the bare act was not reachable from the build environment.",
 	}
+	if unknownRecs > 0 {
+		keys := make([]string, 0, len(unknownKeys))
+		for k := range unknownKeys {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		rep.Summary["unknown_components"] = strings.Join(keys, ",")
+		rep.Caveats = append([]string{fmt.Sprintf("Not computed for %d record(s): the s.2(y) treatment of %s is unknown (no organisation decision). Classify it in Facts and classification; Records does not guess.", unknownRecs, strings.Join(keys, ", "))}, rep.Caveats...)
+	}
 	if len(e.cls) > 0 {
-		rep.Caveats = append([]string{"Organisation component decisions applied: " + e.classificationSummary() + ". Components without a decision use the default treatment below."}, rep.Caveats...)
+		rep.Caveats = append([]string{"Organisation component decisions applied: " + e.classificationSummary() + ". Components without a decision are unknown unless s.2(y) names them."}, rep.Caveats...)
 		rep.Summary["org_classification_decisions"] = fmt.Sprint(len(e.cls))
 	}
 	if regime == RegimePreCode {

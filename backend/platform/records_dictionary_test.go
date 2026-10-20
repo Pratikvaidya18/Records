@@ -144,7 +144,24 @@ func TestRecordsDictHeaderSamples(t *testing.T) {
 		{"EPF (Employee)", "deduct_pf", false},
 		{"PF EE Share", "deduct_pf", false},
 		{"ER PF", "deduct_pf", true},
-		{"VPF", "deduct_pf", false},
+		// live-regression PG-L04: never the statutory share, never a department,
+		// never an allowance for amounts that are not wages
+		{"VPF", "deduct_other", true},
+		{"Voluntary PF", "deduct_other", true},
+		{"VPF Deduction", "deduct_other", true},
+		{"Cost Centre", "department", true},
+		{"Cost Center Code", "department", true},
+		{"Gratuity", "earn_other_allowance", true},
+		{"Gratuity Paid", "earn_other_allowance", true},
+		{"Hold Salary", "deduct_other", true},
+		{"Salary on Hold", "deduct_other", true},
+		{"Notice Period Payment", "earn_other_allowance", true},
+		{"Telephone Reimbursement", "earn_other_allowance", true},
+		{"Medical Reimbursement", "earn_other_allowance", true},
+		{"Fuel Reimb.", "earn_other_allowance", true},
+		{"Reimbursement Amt", "earn_other_allowance", true},
+		{"ELWF", "deduct_lwf", false},
+		{"Department", "department", false},
 		{"E.S.I.C.", "deduct_esi", false},
 		{"ESI @ 0.75%", "deduct_esi", false},
 		{"Prof. Tax", "deduct_pt", false},
@@ -159,7 +176,21 @@ func TestRecordsDictHeaderSamples(t *testing.T) {
 		{"Salary Adv.", "deduct_advance", false},
 		{"Agrim Katauti", "deduct_advance", false},
 		{"Kharchi", "deduct_advance", true},
-		{"Loan EMI", "deduct_other", false},
+		{"Loan EMI", "deduct_other", true},
+		{"Loan", "deduct_other", true},
+		{"Staff Loan Ded.", "deduct_other", true},
+		{"Transport Recovery", "deduct_other", true},
+		{"Bus Deduction", "deduct_other", true},
+		{"NETGROSSTOTAL", "gross", false},
+		{"GrossTotal", "gross", false},
+		{"TOTALDEDUCTION", "total_deductions", false},
+		{"NETPAY", "net_paid", false},
+		{"LOP/LWP", "leave_other", true},
+		{"LOP / LWP Days", "leave_other", true},
+		{"State", "home_state", true},
+		{"Work State", "home_state", true},
+		{"Pay Days", "days_payable", false},
+		{"Total Paid Days", "days_payable", false},
 		{"Canteen Ded.", "deduct_canteen", false},
 		{"Jurmana", "deduct_fines", false},
 		{"Damage/Loss", "deduct_damage", false},
@@ -291,7 +322,7 @@ func TestRecordsDictReferenceView(t *testing.T) {
 	if all["provenance"] != "records_research_unverified" || all["total"].(float64) < 3000 || len(all["entries"].([]any)) != 5 {
 		t.Fatalf("view %v %v", all["provenance"], all["total"])
 	}
-	hi := bExpect(t, k.audit.do("GET", "/mapping/records-dictionary?lang=hi&kind=deduction&q=bhavishya", nil), 200, "")
+	hi := bExpect(t, k.audit.do("GET", "/mapping/records-dictionary?lang=hi&kind=deduction&q=karmchari%20bhavishya", nil), 200, "")
 	es := hi["entries"].([]any)
 	if hi["matched"].(float64) == 0 || len(es) == 0 {
 		t.Fatalf("filtered %v", hi)
@@ -310,4 +341,39 @@ func TestRecordsDictReferenceView(t *testing.T) {
 	}
 	bExpect(t, k.audit.do("GET", "/mapping/records-dictionary?limit=0", nil), 400, "invalid_limit")
 	bExpect(t, k.audit.do("GET", "/mapping/records-dictionary?offset=-1", nil), 400, "invalid_offset")
+}
+
+// Live regression PG-L04: two headers for one field. The header that names the
+// field most directly is proposed; the other asks instead of both becoming a
+// conflict. Unrelated collisions still go to the user.
+func TestRecordsDictCollisionPrefersTheDirectHeader(t *testing.T) {
+	k := newReviewKit(t)
+	csv := "Emp No,Location,Site,Pay Days,Total Paid Days\n" +
+		"E1,Bengaluru HQ office,Plant 2,30,30\n"
+	c := bCols(t, bExpect(t, k.prep.mapUpload("collide.csv", []byte(csv), nil), 201, ""))
+	check := func(h, target, status string) {
+		t.Helper()
+		if x := c[h]; x["target"] != target || x["status"] != status {
+			t.Fatalf("%s: %v", h, x)
+		}
+	}
+	check("Location", "location_name", "proposed")
+	check("Site", "", "ambiguous")
+	check("Total Paid Days", "days_payable", "proposed")
+	check("Pay Days", "", "ambiguous")
+	if r := c["Site"]["rationale"].(string); !strings.Contains(r, "“Location” is proposed for location_name") {
+		t.Fatalf("site rationale %q", r)
+	}
+	if cands := c["Site"]["candidates"].([]any); len(cands) != 1 || cands[0] != "location_name" {
+		t.Fatalf("site candidates %v", cands)
+	}
+	// two equally direct headers from the same source stay a conflict for
+	// the user; a strictly stronger source wins
+	props := []mapProposal{{Header: "Father Name", Source: "suggestion"}, {Header: "Guardian Name", Source: "suggestion"}, {Header: "Fathers Name", Source: "canonical"}}
+	if k := conflictKeeper("father_or_spouse", props, []int{0, 1}); k != -1 {
+		t.Fatalf("tie resolved to %d", k)
+	}
+	if k := conflictKeeper("father_or_spouse", props, []int{0, 1, 2}); k != 2 {
+		t.Fatalf("stronger source not kept: %d", k)
+	}
 }

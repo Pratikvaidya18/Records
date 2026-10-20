@@ -14,37 +14,37 @@ import (
 
 // wbFormFor resolves a workbench form id: an owner template, or a universe
 // return (tpl:, gen:, rm: ids) shown as a generated form.
-func (s *Server) wbFormFor(id string) (wbForm, bool) {
+func (s *Server) wbFormFor(orgID, id string) (wbForm, bool) {
+	_, by := s.rdUniverseFor(orgID)
 	_, forms, _, e := s.wbEngine()
 	if e == nil {
-		if f, ok := forms[id]; ok {
+		tid := strings.TrimPrefix(id, "tpl:")
+		if f, ok := forms[tid]; ok {
+			if r, ok := by["tpl:"+tid]; ok && r.FormVersion > 0 {
+				f = wbRelabel(f, r)
+			}
 			return f, true
 		}
-		if strings.HasPrefix(id, "tpl:") {
-			f, ok := forms[strings.TrimPrefix(id, "tpl:")]
-			return f, ok
-		}
 	}
-	_, by := s.rdUniverse()
 	r, ok := by[id]
 	if !ok || r.Template != "" {
 		return wbForm{}, false
 	}
 	return wbForm{ID: r.ID, Supported: true, Form: r.Form, Title: r.Name, Frequency: r.Frequency, FiledBy: r.FiledBy, Reference: r.Act,
-		Due: r.Due, Mode: r.Mode, Fields: r.Fields, Tables: r.Tables}, true
+		Due: r.Due, Mode: r.Mode, Fields: r.Fields, Tables: r.Tables, Bindings: r.Bindings, Calcs: r.Calcs}, true
 }
 
 // wbPathFor checks the requested path against the return's declared paths.
 // Derived entry of a generated return file happens on its calendar item.
-func (s *Server) wbPathFor(id, path string) (string, string) {
-	_, by := s.rdUniverse()
+func (s *Server) wbPathFor(orgID, id, path string) (string, string) {
+	_, by := s.rdUniverseFor(orgID)
 	key := id
 	if !strings.Contains(id, ":") {
 		key = "tpl:" + id
 	}
 	r, ok := by[key]
 	if path == "" {
-		if ok && r.Template != "" && contains(r.Paths, "derived") {
+		if ok && (r.Template != "" || len(r.Bindings)+len(r.Calcs) > 0) && contains(r.Paths, "derived") {
 			return "derived", ""
 		}
 		return "direct", ""
@@ -55,7 +55,7 @@ func (s *Server) wbPathFor(id, path string) (string, string) {
 	if !ok || !contains(r.Paths, path) {
 		return "", "This return does not support the " + path + " path."
 	}
-	if path == "derived" && r.Template == "" {
+	if path == "derived" && r.Template == "" && len(r.Bindings)+len(r.Calcs) == 0 {
 		return "", "Generate this return from its calendar item (derived from your data); the workbench offers direct entry."
 	}
 	return path, ""
@@ -100,4 +100,24 @@ func wbGenericXLSX(f wbForm, data *wbData, period string, ver WorkbenchVersion) 
 		return nil, fmt.Errorf("write generic return %s: %w", f.ID, err)
 	}
 	return b, nil
+}
+
+// wbRelabel shows an owner template with the labels, hints and required
+// flags of the org's reviewed form version; its cells stay as they are.
+func wbRelabel(f wbForm, r RDReturn) wbForm {
+	by := map[string]wbField{}
+	for _, x := range r.Fields {
+		by[x.ID] = x
+	}
+	fields := make([]wbField, len(f.Fields))
+	for i, x := range f.Fields {
+		if y, ok := by[x.ID]; ok {
+			x.Label, x.Hint, x.Required = y.Label, y.Hint, y.Required
+		}
+		fields[i] = x
+	}
+	f.Fields = fields
+	f.Title, f.Due = r.Name, r.Due
+	f.Bindings, f.Calcs = r.Bindings, r.Calcs
+	return f
 }

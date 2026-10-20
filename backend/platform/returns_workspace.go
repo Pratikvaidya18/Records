@@ -586,6 +586,7 @@ func (s *Server) registerReturnWorkspaceRoutes() {
 	rt.addCap("GET", "/returns/evidence", "return.read", s.handleRWVault)
 	rt.addCap("GET", "/returns/summary", "return.read", s.handleRWSummary)
 	rt.addCap("GET", "/returns/universe", "return.read", s.handleRDUniverse)
+	s.registerReturnFormRoutes()
 	rt.addCap("GET", "/returns/queue", "return.read", s.handleRDQueue)
 	rt.addCap("POST", "/returns/queue/{id}/chase", "return.write", s.handleRDChase)
 	rt.addCap("POST", "/returns/packs", "output.create", s.handleRDPackCreate)

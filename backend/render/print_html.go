@@ -34,6 +34,10 @@ var (
 	A4Landscape = PageSize{"a4_landscape", 841.89, 595.28}
 	A3Portrait  = PageSize{"a3_portrait", 841.89, 1190.55}
 	A3Landscape = PageSize{"a3_landscape", 1190.55, 841.89}
+	// Legal (8.5 x 14 in) for registers whose prescribed or customary bound
+	// book is legal size (bound-register print profiles, statutory/printprofile.go).
+	LegalPortrait  = PageSize{"legal_portrait", 612, 1008}
+	LegalLandscape = PageSize{"legal_landscape", 1008, 612}
 )
 
 // PrintPlan is what the caller promises the printed PDF will contain.
@@ -260,7 +264,7 @@ func VerifyPrintedPDF(pdf []byte, plan PrintPlan) ([][2]float64, []string, error
 	}
 	for _, s := range sizes {
 		matched := ""
-		for _, p := range []PageSize{A4Portrait, A4Landscape, A3Portrait, A3Landscape} {
+		for _, p := range []PageSize{A4Portrait, A4Landscape, A3Portrait, A3Landscape, LegalPortrait, LegalLandscape} {
 			if near(s[0], p.W) && near(s[1], p.H) {
 				matched = p.Name
 			}

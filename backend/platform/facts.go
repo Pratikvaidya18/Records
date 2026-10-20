@@ -256,14 +256,8 @@ func bFirstN(list []string, n int) []string {
 }
 
 func (s *Server) handleGetClassification(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	decisions, err := s.repo.ListComponentClasses(a.Org.ID)
-	if err != nil {
-		return repoErr(err)
-	}
-	byKey := map[string]ComponentClass{}
-	for _, d := range decisions {
-		byKey[d.Key] = d
-	}
+	scope := s.clientScope(a)
+	byKey := s.scopedClasses(a.Org.ID, scope) // R06.08: a client's decisions win over the organisation's
 	// Optional amounts from a dataset, to show which components are paid.
 	totals, counts := map[string]*big.Rat{}, map[string]int{}
 	if id := r.URL.Query().Get("dataset_id"); id != "" {
@@ -293,7 +287,7 @@ func (s *Server) handleGetClassification(w http.ResponseWriter, r *http.Request,
 	rows := []map[string]any{}
 	for _, k := range workforce.EarningKeys {
 		row := map[string]any{"key": k, "label": earningLabels[k], "status": "not_classified", "default_treatment": compliance.DefaultWageTreatment(k),
-			"fixed": k == "basic" || k == "da", "records": counts[k]}
+			"fixed": k == "basic" || k == "da", "records": counts[k], "unknown": !compliance.NamedInS2Y(k)}
 		if t := totals[k]; t != nil {
 			row["total"] = t.FloatString(2)
 		}
@@ -301,6 +295,8 @@ func (s *Server) handleGetClassification(w http.ResponseWriter, r *http.Request,
 			row["status"] = "decided"
 			if d.Class == "" {
 				row["status"] = "not_classified"
+			} else {
+				row["unknown"] = false
 			}
 			row["decision"] = map[string]any{"class": d.Class, "clause": d.Clause, "note": d.Note, "decided_by": d.DecidedBy,
 				"decided_by_name": names[d.DecidedBy], "decided_at": d.DecidedAt, "previous": d.Previous}
@@ -324,7 +320,8 @@ func (s *Server) handleGetClassification(w http.ResponseWriter, r *http.Request,
 		"component_master": map[string]any{"columns": rrOwnerRef.Master, "provenance": rrOwnerRef.Provenance,
 			"enums": map[string][]string{"head_type": headTypes, "includible": includibleVals, "yn": {"Y", "N"}}},
 		"classes": []map[string]string{{"id": compliance.ClassWages, "label": "Wages"}, {"id": compliance.ClassExcluded, "label": "Excluded allowance under s.2(y)"}, {"id": compliance.ClassNotWages, "label": "Not wages"}},
-		"note":    "Decisions are the organisation's own; a component's name never decides them. Without a decision the engine's default applies, as shown. Deductions do not change wages under s.2(y). This is not legal advice."})
+		"scope":   map[string]any{"entity_id": scope, "client_scoped": scope != ""}, "pending_requests": s.pendingClassRequests(a.Org.ID, scope),
+		"note": "Decisions are the organisation's own (or, for a consultant in a client, that client's); a component's name never decides them. A component s.2(y) does not name stays unknown until decided, and the results that depend on it are not computed. Deductions do not change wages under s.2(y). This is not legal advice."})
 	return nil
 }
 
@@ -372,16 +369,13 @@ func (s *Server) handlePutClassification(w http.ResponseWriter, r *http.Request,
 	if cm.SalaryHead == "" {
 		cm.SalaryHead = earningLabels[key] + deductionLabels[key]
 	}
-	c := ComponentClass{OrgID: a.Org.ID, Key: key, Class: d.Class, Clause: d.Clause, Note: note, DecidedBy: a.User.ID, DecidedAt: s.now(), Master: cm}
-	if list, err := s.repo.ListComponentClasses(a.Org.ID); err == nil {
-		for _, x := range list {
-			if x.Key == key {
-				c.Previous = &struct {
-					Class  string `json:"class"`
-					Clause string `json:"clause,omitempty"`
-				}{x.Class, x.Clause}
-			}
-		}
+	scope := s.clientScope(a)
+	c := ComponentClass{OrgID: a.Org.ID, EntityID: scope, Key: key, Class: d.Class, Clause: d.Clause, Note: note, DecidedBy: a.User.ID, DecidedAt: s.now(), Master: cm}
+	if x, ok := s.scopedClasses(a.Org.ID, scope)[key]; ok {
+		c.Previous = &struct {
+			Class  string `json:"class"`
+			Clause string `json:"clause,omitempty"`
+		}{x.Class, x.Clause}
 	}
 	if err := s.repo.PutComponentClass(c); err != nil {
 		return repoErr(err)
@@ -391,7 +385,7 @@ func (s *Server) handlePutClassification(w http.ResponseWriter, r *http.Request,
 }
 
 func (s *Server) handleDeleteClassification(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-	if err := s.repo.DeleteComponentClass(a.Org.ID, p["key"]); err != nil {
+	if err := s.repo.DeleteComponentClass(a.Org.ID, s.clientScope(a), p["key"]); err != nil {
 		return repoErr(err)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"key": p["key"], "status": "not_classified"})
@@ -457,8 +451,7 @@ func (m ComponentMaster) clean(deduction bool) (ComponentMaster, *apiError) {
 // earning/deduction key (for workstream F's rules).
 func (s *Server) componentMaster(orgID string) map[string]ComponentMaster {
 	out := map[string]ComponentMaster{}
-	list, _ := s.repo.ListComponentClasses(orgID)
-	for _, c := range list {
+	for _, c := range s.scopedClassList(orgID, "") {
 		if !c.Master.empty() {
 			out[c.Key] = c.Master
 		}

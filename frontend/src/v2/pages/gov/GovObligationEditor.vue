@@ -18,6 +18,12 @@ const busy = ref(false);
 const form = reactive({fields: {}, retire_from: '', template_format_id: '', rule_pack: '', note: ''});
 const v = reactive({state: '', city: '', appropriate_government: '', scenario: '', effective_from: '', effective_to: '', overrides: {frequency: '', form_id: '', remarks: '', template_format_id: ''}});
 const lib = reactive({q: '', results: []});
+// Unlink a template, or mark the obligation not applicable with a reason;
+// each is a draft change published through a reviewed release.
+const na = reactive({reason: ''});
+async function unlinkTemplate() { await saveDraft({unlink_template: true}); }
+async function markNotApplicable() { await saveDraft({not_applicable: true, not_applicable_reason: na.reason.trim()}); na.reason = ''; }
+async function markApplicable() { await saveDraft({applicable_again: true}); }
 const write = computed(() => can('layout.write'));
 
 async function load() {
@@ -95,6 +101,16 @@ const LABEL = k => k.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
             <li v-if="!d.candidates.length" class="r-muted r-small">No library format matches.</li></ul>
           <form class="r-row" @submit.prevent="searchLib"><label class="r-field gb-grow"><span>Browse the library</span><input v-model="lib.q" type="search" aria-label="Browse the library" /></label><button class="r-btn r-sm" type="submit">Search</button></form>
           <ul class="oe-cands"><li v-for="f in lib.results" :key="f.id"><label class="r-check"><input v-model="form.template_format_id" type="radio" name="oe-tpl" :value="f.id" :disabled="!write" /> {{ f.form_code }} {{ f.title }} <span class="r-xs r-muted">· {{ f.state }}</span></label></li></ul>
+          <div v-if="write" class="oe-link r-section-sm">
+            <button v-if="d.obligation.linked_format_id && !form.template_format_id" type="button" class="r-btn r-sm" :disabled="busy" @click="unlinkTemplate">Unlink {{ d.obligation.linked_format_id }}</button>
+            <p class="r-xs r-muted">Unlinking leaves the obligation without a template until a new one is chosen; generation is blocked for it meanwhile. Saved as a draft change for review.</p>
+          </div>
+          <h3>Does it apply?</h3>
+          <p v-if="d.obligation.template_status === 'NOT_APPLICABLE'" class="r-small">Marked not applicable after review: {{ d.obligation.not_applicable_reason }} <button v-if="write" type="button" class="r-btn r-sm" :disabled="busy" @click="markApplicable">Make it applicable again</button></p>
+          <div v-else-if="write" class="r-row">
+            <label class="r-field gb-grow"><span>Not applicable because… (at least 10 characters; the checker sees it)</span><input v-model="na.reason" maxlength="500" aria-label="Reason it does not apply" placeholder="For example: the Act does not extend to this state" /></label>
+            <button type="button" class="r-btn r-sm" :disabled="busy || na.reason.trim().length < 10" @click="markNotApplicable">Mark not applicable</button>
+          </div>
           <h3>Owner template files</h3>
           <ul class="r-small"><li v-for="a in d.assets" :key="a.asset_id">{{ a.zip_path }} <span class="r-badge r-outline">{{ a.origin === 'zip' ? 'ingested' : 'listed in inventory' }}</span></li><li v-if="!d.assets.length" class="r-muted">None in the owner's inventory for this form and state.</li></ul>
         </section>

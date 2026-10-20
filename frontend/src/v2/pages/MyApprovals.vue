@@ -43,7 +43,7 @@ const shown = computed(() => {
   const s = search.value.trim().toLowerCase();
   return s ? items.value.filter(a => [a.title, a.subject_id, a.requested_by_name, a.reviewer_name].join(' ').toLowerCase().includes(s)) : items.value;
 });
-const openRequests = computed(() => requests.value.filter(r => r.status === 'open'));
+const openRequests = computed(() => requests.value.filter(r => r.status === 'sent'));
 function reset() { status.value = ''; type.value = ''; search.value = ''; }
 async function toggle(a) {
   if (open.value === a.id) { open.value = null; return; }
@@ -109,7 +109,7 @@ function decided() { open.value = null; load(); }
       <p v-if="!requests.length" class="r-small r-muted">None. Preparers can ask you for missing facts from a bundle; you answer them here, in the app.</p>
       <ul v-else class="r-actions-list">
         <li v-for="r in requests" :key="r.id"><span><strong>{{ r.title }}</strong><br><span class="r-xs r-muted">from {{ r.created_by_name }} · {{ r.item_count }} value(s) · {{ r.answered_count }} answered<template v-if="r.due_date"> · due {{ r.due_date }}</template></span></span>
-          <span class="r-row"><span class="r-badge" :class="REQUEST_STATE[r.status]?.cls">{{ REQUEST_STATE[r.status]?.label }}</span><RLink :to="P.run('requests', r.bundle_id) + '?request=' + encodeURIComponent(r.id)" class="r-btn r-sm">{{ r.status === 'open' ? 'Answer' : 'Open' }}</RLink></span></li>
+          <span class="r-row"><span class="r-badge" :class="REQUEST_STATE[r.status]?.cls">{{ REQUEST_STATE[r.status]?.label }}</span><RLink :to="P.run('requests', r.bundle_id) + '?request=' + encodeURIComponent(r.id)" class="r-btn r-sm">{{ r.status === 'sent' ? 'Answer' : 'Open' }}</RLink></span></li>
       </ul>
     </section>
   </div>

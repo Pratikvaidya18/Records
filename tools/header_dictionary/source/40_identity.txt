@@ -129,7 +129,7 @@ bn-Beng HIGH: পদবী | পদ
 
 @ id.department department identity
 basis: common usage
-en HIGH: Department | Dept | Deptt | Dept. | Dept Name | Department Name | Division | Division Name | Function | Function Name | Section | Section Name | Sub Department | Sub-Department | Sub Dept | Department Code | Dept Code | Business Unit | BU | Unit/Department | Department/Section | Dept/Section | Department/Division | Vertical | Team | Team Name | Process | Line of Business | LOB | Shop | Shop Floor | Cost Centre | Cost Center | Cost Centre Name | CC | Profit Centre | Work Area | Area of Work
+en HIGH: Department | Dept | Deptt | Dept. | Dept Name | Department Name | Division | Division Name | Function | Function Name | Section | Section Name | Sub Department | Sub-Department | Sub Dept | Department Code | Dept Code | Business Unit | BU | Unit/Department | Department/Section | Dept/Section | Department/Division | Vertical | Team | Team Name | Process | Line of Business | LOB | Shop | Shop Floor | Work Area | Area of Work
 en MEDIUM: Departmnet | Depatment | Departmet | Deparment | Dpt | Dpt.
 hi-Latn MEDIUM: Vibhag | Vibhaag | Anubhag | Vibhag Ka Naam | Khata | Vibhaag Naam
 hi-Deva HIGH: विभाग | अनुभाग | विभाग का नाम | खंड
@@ -485,3 +485,13 @@ en HIGH: Outward Fare | Outward Journey Fare | Journey Outward Fare | Onward Far
 @ id.journey_return journey_return_fare identity
 basis: Inter-State Migrant Workmen Central Rules, 1980 (journey particulars)
 en HIGH: Return Fare | Return Journey Fare | Journey Return Fare | Fare (Return) | Fare Return | Fare Paid Return | Homeward Fare | Homeward Journey Fare
+
+@ amb.cost_centre department identity ambiguous=department
+note: A cost centre is an accounting code; it is not the employee's department, even where the two coincide. Usually leave this column unused.
+en MEDIUM: Cost Centre | Cost Center | Cost Centre Name | Cost Center Name | Cost Centre Code | Cost Center Code | CC | CC Code | Profit Centre | Profit Center | Cost Centre/Department | Cost Ctr | Costcentre | Costcenter
+
+@ amb.state home_state identity ambiguous=home_state
+note: A "State" column usually names the work location's state, which Records takes from the location master; map it only if it is the employee's home state, otherwise leave it unused.
+en MEDIUM: State | State Name | Work State | State of Work | Location State | Branch State | Site State | State/UT | State / UT | State Code | ST | Rajya
+hi-Deva MEDIUM: राज्य | राज्य का नाम
+mr-Deva MEDIUM: राज्य

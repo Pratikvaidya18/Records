@@ -19,7 +19,7 @@ export const RESULT_LABEL = {
   newer_found: 'newer notification found and loaded', newer_found_with_conflict: 'newer rows loaded; conflict with owner rows',
   newer_found_not_loaded: 'newer notification found, not loadable', confirmed: 'held values confirmed', conflict: 'conflicts with owner rows',
   no_newer_found: 'no newer notification found', not_found: 'searched, nothing newer found', not_checked: 'not re-checked in this review',
-  not_held: 'not held', gap: 'gap: no value held for the current period', both_dates_recorded: 'both dates recorded for the owner',
+  resolved_d022: 'conflict resolved under D-022 (notified value applied)', not_held: 'not held', gap: 'gap: no value held for the current period', both_dates_recorded: 'both dates recorded for the owner',
 };
 
 export const getPublicFreshness = (q = {}) => api('/freshness?' + new URLSearchParams(q));

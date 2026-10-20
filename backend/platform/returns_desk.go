@@ -150,7 +150,7 @@ func (s *Server) rdQueue(a *authCtx, from, to string) ([]rdQueueRow, *apiError) 
 			Filed: st == "Filed" || st == "Evidence verified" || st == "Evidence pending", Mode: "offline", Paths: []string{"direct"}}
 		row.Penalty = penaltyExposure(penaltyFamilyForAct(it.ActCode))
 		freq := ""
-		if u, ok := s.rdForItem(s.rdItemOf(it)); ok {
+		if u, ok := s.rdForItem(a.Org.ID, s.rdItemOf(it)); ok {
 			row.Universe, row.Mode, row.Portal, row.Paths, freq = u.ID, u.Mode, u.Portal, u.Paths, u.Frequency
 			if row.Penalty == "" && u.Penalty != "" {
 				row.Penalty = "Owner reference: " + u.Penalty + " (owner_supplied_unverified)"

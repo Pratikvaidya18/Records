@@ -109,10 +109,16 @@ requests" view and in the case timeline.
 paginated, `platform/returns_universe.go`) is an `RDReturn {id: tpl:<form>|gen:<rule>|rm:<master row>, name, form, act,
 act_code, state, frequency, mode: online|offline|hybrid, portal{name,url}, authority, filed_by, paths: [derived?, direct],
 template, generator, fields[], tables[], generic_form, steps[], documents[], copies, signatures, due, penalty,
-provenance, sources[]}`. Until R delivers, the universe is assembled from the workbench templates, the return-file
-generators and the owner's RETURNS_MASTER rows (a row without a field list gets a generic form, flagged
-`generic_form`). **R:** set `rdUniverseLoader func() []RDReturn`; its entries replace ours by id and add new ones; give
-each return its `fields`/`tables` (the direct-entry form) and `paths`. The workbench opens a direct draft for any
+provenance, sources[], due_formula, kind, verified, form_version}`. Sources: workbench templates, return-file
+generators, RETURNS_MASTER rows, then **R's `compliance.ReturnsUniverse()`** (ids `ru:<hash of key>`), matched against
+the earlier sources by state, Act, form number and frequency (or name); a match gives the existing return R's due
+formula, kind and threshold, the rest are added with a generic form (`generic_form`). **Returns form editor**
+(`GET/PUT /returns/forms/{id}`, `POST …/submit`, `POST …/apply`, `platform/returns_forms.go`): fields, tables and
+columns with dataset bindings (`library.ValidBinding`) and safe calculations (`library.ParseOp`), printed layout,
+filing guide, due formula (`compliance.ParseDueFormula`), authority, and "verified against the notified form" with a
+source. Saves are versions per org; a version is used only after B's approvals approve exactly that version
+(subject `return_form`, maker ≠ checker) and it is applied; a verified version clears `generic_form`. Owner templates
+keep their cells (fields relabelled and bound, not added or removed). The workbench opens a direct draft for any
 universe id (`POST /workbench/drafts {form_id, path: derived|direct}`); derived drafts exist for templates with
 bindings, and generator returns are derived from their calendar item. **N:** the queue (`GET /returns/queue`, sorted
 overdue first, then by due date, filed last; filters location_id, act, authority, mode, status, readiness) reads
@@ -226,7 +232,13 @@ register as done. `GET /gov/library/needs-bindings?q=` lists those catalogue for
 row counted 94 with a looser definition) with the fixing draft's `layout_id`. `POST /gov/layouts` with
 `{start: "copy", format_id, replace: true}` drafts a fix under the same format id (one open fix per format; a second
 gets 409 `already_fixing` with `layout_id`); once published it overrides the catalogue entry from its effective date
-(`library.Catalogue.Override` on a clone). **For Q:** D changed only `renderItem` in `bundles.go` (version lookup
+(`library.Catalogue.Override` on a clone). **Everything editable in the builder** (owner, 20 Oct 2026): see the
+register-layout section of CONFIGURATION.md. New: column `width_mm`, `no_wrap` and `total`; constant bindings
+`const:<text>`; `page.print_profile` and `page.split_wide`; wide registers print in parts (`statutory/panels.go`);
+organisation layouts' `applies` (locations, contractors) applied in the layered `Resolve`; `GET /gov/orgs/{id}/locations`,
+`POST /gov/layouts/{id}/clone`, `start: "layout"`, explicit `confirm_replace`; obligation unlink and not applicable;
+change kind `layout_verify` with `POST /gov/rr/assets/gazette`, and `GET /gov/coverage` counting verified layouts as
+official. **For Q:** D changed only `renderItem` in `bundles.go` (version lookup
 and the blocker); bundle presets are Q's. A preset that includes such a format will show it as blocked.
 
 ## Workstream F notes (validation rules and masters)
@@ -322,6 +334,49 @@ publishing path. Screen CL-CAL-05 Internal alerts; capabilities `alerts.internal
 **To R.** Set `ownerPenaltyMatrixLoader` (alerts_penalties.go) to return the G_PENALTY_MATRIX rows; the penalty screen then shows them
 beside the public-source entries as owner_supplied_unverified.
 
+## Workstream O2 notes (amendments after lock)
+
+**Model.** `PackAmendment {id, original_bundle_id, amended_bundle_id, number, reason, reference_kind, reference, dataset_id,
+original_dataset_id, changes{rows_added, rows_removed, rows_changed, fields_changed, employees_changed, examples}}`
+(`store_amend.go`, `fileState.Amend`). `POST /packs/{id}/amend` (pack.lock) works only on a pack H has locked as final, needs a
+reason, a reference kind (late_data | arrears | court_direction | inspector_direction | authority_direction | error_correction), a
+reference and a changed dataset version holding the pack's periods with at least one changed row; it creates a new bundle with the
+original's request on that dataset. The original bundle, ZIP and lock are never touched. `GET /packs/{id}/amendments` (chain,
+`delivery_target` = latest approved version, delivery history per version, `flagged_returns` = filed/acknowledged returns of the
+original's locations and periods marked `may_need_revision` with a link); `GET /amendments/{id}`.
+**Printing.** The amended bundle carries `origin.amends`; every page footer reads "Amended version N of <original>, dated …,
+reason …" (`amendStatusText`, one line in `renderItem`) and the ZIP gains `AMENDMENT.txt` with the change summary (one hook in
+`assembleZip`).
+**To B.** Approval subject `pack_amendment` (registered from `amend.go`): version hash binds the amended manifest, reason and
+reference; maker ≠ checker and delivery's `approval_required` apply unchanged.
+**To C.** `flagged_returns` is computed from the returns calendar status; the workbench may show the same flag from it.
+**Screens.** Repository: "Amend" (locked original, `pack.lock`) and "Versions" on each bundle row (`components/owner/PackAmend.vue`);
+O2-NTC-01 Notice display proof (`/records/workspace/notices/proof`) and O2-YE-01 Year-end consolidation (`/records/workspace/year-end`)
+in the work group (`o2-nav.js`, `pages/o2/`).
+
+**Display-notice proof.** `NoticeProof {id, location_id, item_id, lang, displayed_on, captured_at, fingerprint, sha256, status:
+pending|accepted|rejected, review_note}` (`notice_proof.go`, `fileState.Proofs`; photos in `DATA_DIR/notice-proofs/<org>/<id>.bin`).
+`GET /notices/proofs/coverage[?location_id]`, `GET /notices/proofs[?status&location_id]`, `POST /notices/proofs` (multipart, evidence.write:
+hDetectKind then decode and re-encode, so no EXIF/XMP/ICC survives; capture date read from EXIF first; longer side ≤ 1600 px; JPG or PNG
+only), `POST /notices/proofs/{id}/review {decision: accept|reject, note}` (pack.lock; reject needs a reason; the uploader cannot review),
+`GET /notices/proofs/{id}/photo`. Coverage per applicable notice (notices engine `Decide`): proven | expiring | expired | renewal_needed |
+pending_review | rejected | missing. `renewal_needed` = the notice's content fingerprint (its templates' merge fields and lists: wage rates,
+holidays, address …) differs from the one at upload. **To K:** cycle and expiring window are registry keys `notices.proof_cycle_days`
+(default 365) and `notices.proof_reminder_days` (default 30), org-settable with `organization.manage`. **To N:** missing, expiring,
+expired, changed and rejected proofs are calendar items of kind `notice` (`nproof:<location>:<item>`, one line in `buildCalendar`), so
+N's reminder rules, lead days and outbox apply. **To H:** inspection packs (`request.inspection` set) carry the accepted photographs as
+`annexure/display-proof/<location>/<item>_<lang>_<date>.<ext>` with `INDEX.txt` (one hook in `assembleZip`).
+
+**Year-end consolidation.** `GET /yearend/overview?basis=fy|cy&year=&location_id=` (repository.read): twelve months per location with the
+chosen source (newest locked pack covering the month, or its approved amendment's dataset, else the newest dataset holding rows; earlier
+consolidations are never read), completeness (`missing_months`, `unlocked_months`, `amended_months`, monthly registers `never_generated`),
+year-on-year figures (distinct and average headcount, Σ gross, Σ net, Σ OT hours, Σ leave days, free-tier findings) with change and per cent,
+annual registers (Q's `annual` filter) and year-end returns (C's workbench forms: calendar-year forms end in December, other annual forms
+in March, half-yearly in June and December). `POST /yearend/builds {basis, year, location_ids?}` (output.create) stores a consolidated
+dataset (`origin: consolidated`, provenance per month) and starts the annual-register bundle for the year's last month with origin
+`{preset: annual, filter: annual}`; `GET /yearend/builds`. Returns open in the workbench with `POST /workbench/drafts {form_id, location_id,
+period}`, which picks the consolidated dataset (most rows). **To Q:** two quick presets of kind `yearend` (`yearend_registers`,
+`yearend_returns`) whose summary is the last financial year's completeness and whose action opens the year-end screen.
 ## Workstream P notes (layered applicability)
 
 Model and sources: `docs/research/APPLICABILITY_MODEL.md`. Per-Act appropriate government: `backend/compliance/sphere.v1.json`
@@ -387,6 +442,8 @@ expected date, source, status, item id; a watched date no longer listed has been
 (kind `reminder`) to the platform org once a week per due/stale family (`s.FreshnessReviewNotify`) and one per
 quarterly batch (`s.FreshnessQuarterlyEnsure`, idempotent; safe for N's scheduler to call).
 
+**D-022 (20 Oct 2026).** All conflicts resolved: notified Karnataka (22 May 2026) and Haryana rates prevail in `mwFloor` step 2a (owner rows kept for history); the EPFO extension is applied as the effective due date in `addUniverse` (returns_universe.go, original date in the note; R's conflict test updated); switch date 21 Nov 2025.
+
 **To R / N (returns calendar).** Conflict VC-014: EPFO extended the September 2026 ECR / PF remittance to 31 Oct 2026
 (circular 13.10.2026, secondary); the owner calendar row has 15 Oct 2026. Not changed by V.
 
@@ -449,3 +506,32 @@ workbook sha256). N's penalty library can read it with `encoding/json`; it is no
 **Calculation traces (R09.08).** Findings of computed checks (gross, deductions and net arithmetic, employee PF, employee ESI, minimum wage rate and pro-rata, overtime) carry `trace`: formula, operands (field, value, value state, record source · field), parameters (key, value, effective dates, provenance status, rule id), intermediate steps, rounding stage and precision, result. Shown under "How this was calculated" in the validation results; the advisory workbook (`GET /api/v2/advisory/report.xlsx`, B) gains a "Calculation traces" sheet in its detailed versions.
 **Leave law per location.** `rules_leave_regime.go` picks the leave law for each location and period from its establishment type: factory → Factories Act s.79 to 20 Nov 2025, OSH&WC Code s.32 from 21 Nov 2025; shop/commercial → the state's S&E row (owner leave matrix); contractor site → the site's type, else "leave law not known". New rule LEAVE-007 (leave due paid on leaving).
 **Central-sphere minimum wages.** Employees whose appropriate government is the Centre (P's `ResolveEmployeeMW`) are checked against `rules/central_mw.v1.json`. **To V (freshness):** new source files `backend/compliance/rules/central_mw.v1.json` and `backend/compliance/rules/central_mw.SOURCE_MANIFEST.json`, produced by `tools/central_mw/encode_central_mw.py`; revisions are due every 1 April and 1 October (the October 2026 VDA rests on one secondary table; April 2025 – March 2026 is not on file).
+
+## Workstream Y notes (contractor compliance for principal employers)
+
+**Model.** An engagement is A's `Contract` in a contractor tenant. The principal employer reads it through A's
+`principal_employer` role (scoped to its sites); no other principal-employer role exists. Roles and capabilities (`roles.go`,
+block "phase 2: contractor compliance"): `cc.read` (principal_employer, contractor_admin, contractor_preparer, contractor_user),
+`cc.portal` uploads (contractor_admin, contractor_preparer, contractor_user), `cc.review` accept/reject (principal_employer only, so
+the contractor never approves its own documents), `cc.invite` and `cc.configure` (contractor_admin). New role `contractor_user`
+(workspace `contractor_portal`): an invited external user who sees and uploads only for the contracts on its access list.
+**API (under /api/v2).** `GET /cc/dashboard?period=`, `GET /cc/contracts/{id}?period=` (items, reasons, six-month trend, advisory
+recommendation hold | release_with_conditions | release, documents), `GET /cc/report.pdf|report.xlsx?period=` (advisory print path:
+pinned fonts, Karma K, Chromium; XLSX formula-neutralised), `GET /cc/portal/contracts?period=`, `POST /cc/contracts/{id}/documents`
+(multipart `file`, `period`, `item_key` and the item's fields: amount + paid_on, valid_from/valid_to, headcount, reference; H's
+`hDetectKind` and evidence byte store), `GET /cc/documents/{id}/download`, `POST /cc/documents/{id}/review {decision, note}`,
+`POST /cc/contracts/{id}/invite {email, name, initial_password}`.
+**Checks.** Per item: present, for the period, valid (validity covers the month), not rejected; pending until its due day. CLRA
+licence in force (an uploaded licence's validity and worker limit override the site profile) and deployed ≤ limit; PF and ESI challans
+against employee deductions plus employer contributions in the wage records (employees' share only when employer figures are absent);
+minimum wages via F's engine (`Validate` at premium tier, family `wages_minimum`) on the contract workers; wages paid by the due day.
+**To K.** Settings are entries of K's registry, area "Contractor compliance": `cc.checklist_enabled`, `cc.due_days`, `cc.wage_due_day`,
+`cc.challan_tolerance_inr`, `cc.expiry_warn_days`, `cc.rag_thresholds`, `cc.hold_on_red` (org value: `cc.configure`). They are
+appended to `settingDefs` from `ccompliance_store.go`'s init; no edit to K's files.
+**To N.** Calendar kind `contractor_item` (reminder kind `contractor_items`) from `ccCalendarItems` (one line in `buildCalendar`, one
+case in `alertsReminderKindOf`). Items are addressed to the contractor's team, the invited users of that contract and the site's
+principal employer; N's run delivers in-app live and email/WhatsApp into the outbox.
+**Not built.** Bulk import kind in U's framework; a principal-employer tenant that holds contractors from several contractor tenants
+(today one principal-employer login per contractor tenant); ECR file parsing (amounts are stated by the uploader).
+
+**F — grouped findings (PG-L08). To B (upload path):** set `Dataset.MappedFields` to the canonical fields the column mapping bound (`emp.<field>`, `month.<field>`, `earn.<key>`, `deduct.<key>`, `attendance`, `earnings`). With it, a repeated finding on an unbound field says "Column not mapped: …"; without it, the engine infers it only when no record of the upload has the field ("Column not mapped or empty: …"). `POST /validations` groups by default (`count`, `employees`, `members`, `cause` on the finding; `findings_before_grouping` on the report); send `"group": false` for individual findings. Advisory, insights and scores still receive individual findings.

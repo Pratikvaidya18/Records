@@ -15,11 +15,12 @@ export const REVIEW_STATE = {
 export const APPROVAL_STATE = {
   pending: {label: 'Pending', cls: 'r-info'}, approved: {label: 'Approved', cls: 'r-ok'}, rejected: {label: 'Rejected', cls: 'r-err'},
   changes_requested: {label: 'Changes requested', cls: 'r-warn'}, withdrawn: {label: 'Withdrawn', cls: 'r-outline'},
-  stale: {label: 'Stale: artefact changed', cls: 'r-warn'},
+  stale: {label: 'Stale: artefact changed', cls: 'r-warn'}, superseded: {label: 'Superseded: an input changed', cls: 'r-warn'},
 };
 export const SUBJECT_LABEL = {bundle: 'Register bundle', return_generation: 'Return file', notice_pack: 'Notices pack', layout_release: 'Layout release', rule_release: 'Rule release'};
 export const REQUEST_STATE = {
-  open: {label: 'Open', cls: 'r-info'}, answered: {label: 'Answered', cls: 'r-accent'}, accepted: {label: 'Accepted', cls: 'r-ok'}, rejected: {label: 'Rejected', cls: 'r-err'},
+  prepared: {label: 'Prepared (draft)', cls: 'r-outline'}, sent: {label: 'Sent', cls: 'r-info'}, open: {label: 'Sent', cls: 'r-info'}, answered: {label: 'Answered', cls: 'r-accent'},
+  validated: {label: 'Validated', cls: 'r-ok'}, accepted: {label: 'Validated', cls: 'r-ok'}, resolved: {label: 'Resolved', cls: 'r-ok'}, rejected: {label: 'Rejected', cls: 'r-err'},
 };
 export const LINK_STATE = {active: {label: 'Active', cls: 'r-ok'}, expired: {label: 'Expired', cls: 'r-outline'}, revoked: {label: 'Revoked', cls: 'r-err'}};
 export const SOURCE_LABEL = {

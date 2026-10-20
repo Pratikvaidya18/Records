@@ -19,6 +19,7 @@ import (
 	"strings"
 	"time"
 
+	"interim-registers/library"
 	"interim-registers/render"
 	"interim-registers/statutory"
 	"interim-registers/workforce"
@@ -73,12 +74,19 @@ func govListingEntry(versions []GovLibraryPublication, today string, base *workf
 		}
 	}
 	e := pick.Entry
+	ownFrom, ownTo := e.ValidFrom, e.ValidTo // the form's own validity, as authored
 	e.ValidFrom, e.ValidTo = versions[0].EffectiveFrom, versions[len(versions)-1].EffectiveTo
 	if base != nil { // before the first version the catalogue entry applies
 		e.ValidFrom = base.ValidFrom
 		if base.ValidTo == "" || (e.ValidTo != "" && base.ValidTo > e.ValidTo) {
 			e.ValidTo = base.ValidTo
 		}
+	}
+	if ownFrom > e.ValidFrom {
+		e.ValidFrom = ownFrom
+	}
+	if ownTo != "" && (e.ValidTo == "" || ownTo < e.ValidTo) {
+		e.ValidTo = ownTo
 	}
 	return e
 }
@@ -118,19 +126,45 @@ func govRenderPage(ctx context.Context, page *GovLayoutPage) context.Context {
 	if page == nil {
 		return ctx
 	}
-	return statutory.WithPageSetup(ctx, page.setup())
+	ctx = statutory.WithPageSetup(ctx, page.setup())
+	if p, ok := statutory.PrintProfileByID(page.PrintProfile); ok && page.PrintProfile != "standard" {
+		ctx = statutory.WithPrintProfile(ctx, p)
+	}
+	return ctx
 }
 
 // ---------- layouts without data bindings (gaps PG-17) ----------
 
+// govHandFilled mirrors the renderer's hand-filled register: every column
+// reviewed, at least one filled by hand.
+func govHandFilled(e workforce.FormatEntry) bool {
+	hand := false
+	for _, c := range e.Columns {
+		switch {
+		case c.Binding == "blank_by_design":
+			hand = true
+		case c.Binding == "calc.serial", strings.HasPrefix(c.Binding, "loc."), strings.HasPrefix(c.Binding, "org."), strings.HasPrefix(c.Binding, "sign."),
+			strings.HasPrefix(c.Binding, library.ConstPrefix):
+		default:
+			return false
+		}
+	}
+	return hand
+}
+
 func govDataBinding(b string) bool {
 	return !(b == "" || b == "blank_by_design" || b == "calc.serial" || strings.HasPrefix(b, "sign.") ||
-		strings.HasPrefix(b, "loc.") || strings.HasPrefix(b, "org.") || strings.HasPrefix(b, "calc.period"))
+		strings.HasPrefix(b, "loc.") || strings.HasPrefix(b, "org.") || strings.HasPrefix(b, "calc.period") || strings.HasPrefix(b, library.ConstPrefix))
 }
 
 // govNoDataBindings reports a format none of whose columns or header
 // fields is bound to employee or wage data: it would print an empty register.
+// A register whose every column was reviewed (filled by hand, serial or
+// establishment details) is not blocked: it prints as a ruled form.
 func govNoDataBindings(e workforce.FormatEntry) bool {
+	if govHandFilled(e) {
+		return false
+	}
 	for _, c := range e.Columns {
 		if govDataBinding(c.Binding) {
 			return false
@@ -212,7 +246,7 @@ func govPublishVersion(g *govState, l GovLayout, rel *GovRelease, from, to strin
 	_, latest := govPublishedVersion(g, l.FormatID)
 	pub := GovLibraryPublication{ID: newID("pub_"), FormatID: l.FormatID, Version: latest + 1, LayoutID: l.ID, Revision: l.Revision, Hash: l.Hash,
 		ReleaseID: rel.ID, Scope: l.Scope, TargetOrgID: l.TargetOrgID, Page: l.Draft.Page, Status: "active", PublishedAt: now, PublishedBy: by,
-		EffectiveFrom: from, EffectiveTo: to, ReplacesBase: l.ReplacesBase}
+		EffectiveFrom: from, EffectiveTo: to, ReplacesBase: l.ReplacesBase, Applies: l.Draft.Applies}
 	for i := range g.Publications {
 		p := &g.Publications[i]
 		if p.FormatID != l.FormatID || p.Status != "active" {
@@ -381,4 +415,44 @@ func govLibraryEntries(versions map[string][]GovLibraryPublication, today string
 		}
 	}
 	return global, byOrg
+}
+
+// ---------- where a layout applies (builder applicability) ----------
+
+// govLimitApplicability marks an item not applicable when the version of its
+// layout in force for the period is limited to other locations or
+// contractors of the organisation.
+func (s *Server) govLimitApplicability(items []workforce.Applicability, locs []workforce.Location) []workforce.Applicability {
+	g := &s.gov
+	if !g.ready || len(items) == 0 {
+		return items
+	}
+	orgOf := make(map[string]string, len(locs))
+	for _, l := range locs {
+		orgOf[l.ID] = l.OrgID
+	}
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+	for i, it := range items {
+		versions := g.versions[it.FormatID]
+		if len(versions) == 0 || it.State != "applicable" {
+			continue
+		}
+		var mine []GovLibraryPublication
+		for _, v := range versions {
+			if v.Scope == "org" && v.TargetOrgID == orgOf[it.LocationID] {
+				mine = append(mine, v)
+			}
+		}
+		v, ok := govVersionForPeriod(mine, it.Period)
+		if !ok || v.Applies == nil {
+			continue
+		}
+		if a := v.Applies; len(a.LocationIDs) > 0 && !contains(a.LocationIDs, it.LocationID) {
+			items[i].State, items[i].Reason = "not_applicable", "The register builder limits this layout to other locations of the organisation."
+		} else if len(a.Contractors) > 0 && it.Contractor != "" && !contains(a.Contractors, it.Contractor) {
+			items[i].State, items[i].Reason = "not_applicable", "The register builder limits this layout to other contractors at this site."
+		}
+	}
+	return items
 }

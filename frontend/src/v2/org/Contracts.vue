@@ -12,6 +12,7 @@ import {can} from '../nav.js';
 import {wctx, useUnsaved} from '../workContext.js';
 import {dateLabel, periodLabel, num} from '../constants.js';
 import {errorList, companyPath, regLabel} from './ui.js';
+import BulkUploadCard from '../components/BulkUploadCard.vue'; // workstream U: bulk upload
 
 const d = ref(null), loading = ref(true), error = ref(null), errs = ref([]), notice = ref(''), busy = ref(''), editing = ref(null), confirmId = ref('');
 const blank = () => ({principal_employer_name: '', principal_employer_address: '', location_id: '', work_order: '', nature_of_work: '', start_date: '', end_date: '', headcount_cap: '', licences: {clra_licence: '', pe_registration: ''}, version: 0});
@@ -112,5 +113,6 @@ const emp = computed(() => d.value?.employer || {});
       </section>
       <p class="r-xs r-muted r-section">{{ d.note }}</p>
     </template>
+    <BulkUploadCard kind="contracts" />
   </div>
 </template>

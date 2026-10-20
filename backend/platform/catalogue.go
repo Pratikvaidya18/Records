@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"interim-registers/compliance"
 	"interim-registers/workforce"
 )
 
@@ -297,6 +298,9 @@ func (s *Server) handleValidations(w http.ResponseWriter, r *http.Request, _ par
 		Periods     []string `json:"periods"`
 		LocationIDs []string `json:"location_ids"`
 		Tier        string   `json:"tier"`
+		// Group per-employee findings of one rule, location and period
+		// (PG-L08); false returns every finding individually.
+		Group *bool `json:"group"`
 	}
 	if e := decodeJSON(r, &req); e != nil {
 		return e
@@ -324,9 +328,12 @@ func (s *Server) handleValidations(w http.ResponseWriter, r *http.Request, _ par
 		periods = ds.Periods
 	}
 	sub := filterDataset(ds, locs, periods)
-	rep, err := safeCall(func() workforce.ValidationReport { return s.compFor(a.Org.ID).Validate(sub, locs, periods, req.Tier) })
+	rep, err := safeCall(func() workforce.ValidationReport { return s.compForCtx(a).Validate(sub, locs, periods, req.Tier) })
 	if err != nil {
 		return errf(http.StatusInternalServerError, "compliance_failed", "validation could not be completed")
+	}
+	if req.Group == nil || *req.Group {
+		rep = compliance.GroupFindings(rep, sub, compliance.FindingGroupMin)
 	}
 	writeJSON(w, http.StatusOK, rep)
 	return nil
@@ -350,7 +357,7 @@ func (s *Server) handleRestructure(w http.ResponseWriter, r *http.Request, _ par
 	if e := s.requireTier(a.Org.ID, workforce.TierPlatinum); e != nil {
 		return e
 	}
-	rep, err := safeCall(func() workforce.RestructureReport { return s.compFor(a.Org.ID).Restructure(ds, req.Period) })
+	rep, err := safeCall(func() workforce.RestructureReport { return s.compForCtx(a).Restructure(ds, req.Period) })
 	if err != nil {
 		return errf(http.StatusInternalServerError, "compliance_failed", "restructure analysis could not be completed")
 	}

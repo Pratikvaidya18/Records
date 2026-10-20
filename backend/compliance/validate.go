@@ -1057,6 +1057,10 @@ func (c *vctx) platinumChecks() {
 		}
 		line, calc, ok := c.e.restructureLine(p)
 		if !ok {
+			if len(calc.unknown) > 0 {
+				c.skipC("PLAT_WAGE_DEFINITION", "50% wage rule: s.2(y) treatment unknown for "+strings.Join(calc.unknown, ", ")+" (classify it in Facts and classification)")
+				continue
+			}
 			c.skipC("PLAT_WAGE_DEFINITION", "50% wage rule: earnings.basic not supplied for some records")
 			continue
 		}

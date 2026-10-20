@@ -286,16 +286,16 @@ CHECK_NOTES = {
     ('min_wage', 'Kerala'): ('newer_found_not_loaded', ['mw_kl_may26'],
                              'April 2026 shops rates are district- and grade-wise (DA differs by district); not encoded because locations carry no Kerala district grade.'),
     ('min_wage', 'Delhi'): ('not_found', [], 'No April 2026 or October 2026 Delhi order found; aggregators repeat the April 2025 rates (Rs 18,456 unskilled) and FactoHR reports a fake October 2025 DA order. labour.delhi.gov.in unreachable.'),
-    ('min_wage', 'Haryana'): ('confirmed', ['mw_hr_apr26'], 'April 2026 rates as held; no October 2026 revision found. hrylabour.gov.in unreachable.'),
+    ('min_wage', 'Haryana'): ('confirmed', ['mw_hr_apr26'], 'April 2026 notified rates applied under D-022 (highly skilled 19,425.85, owner row 19,425.84 kept for history); no October 2026 revision found. hrylabour.gov.in unreachable.'),
     ('min_wage', 'Bihar'): ('confirmed', [], 'TeamLease RegTech (via search) reports Rs 436/452/551/672 per day from 1 Apr 2026 = owner rows x26; no October 2026 revision found.'),
     ('min_wage', 'Uttarakhand'): ('not_found', [], 'April 2026 revision held (notification 1203/4-01/2024 of 23 Apr 2026, as reported); no October 2026 revision found.'),
     ('min_wage', 'Rajasthan'): ('not_found', [], 'No 2026 revision found; last reported rate Rs 285/day unskilled.'),
-    ('min_wage', 'Karnataka'): ('conflict', ['mw_ka_may26'], '22 May 2026 notification: published figures differ from the owner table (see conflicts). Writ appeals pending before a Division Bench (LiveLaw 21 Sep 2026; Bar & Bench).'),
+    ('min_wage', 'Karnataka'): ('conflict', ['mw_ka_may26'], '22 May 2026 notification: published figures differ from the owner table; under D-022 the notified figures are applied and the owner rows kept for history. Writ appeals pending before a Division Bench (LiveLaw 21 Sep 2026; Bar & Bench).'),
     ('min_wage', 'Central'): ('newer_found', ['mw_cs_oct26', 'mw_cs_oct26_dcps', 'mw_cs_apr26'], 'Central sphere VDA from 1 Oct 2026 (CPI-IW 424.80 to 431.42). April 2026 order listed but its PDF was not read.'),
     ('esi', 'Central'): ('not_found', ['esi_azb', 'esi_draft_reg'], 'No revision of the Rs 21,000 ESI ceiling or the 0.75%/3.25% rates found. ESIC treats the CoSS wage definition as in force from 21 Nov 2025 and the Central SS Rules from 8 May 2026 (as reported). Draft ESI (General) Regulations 2026 published Aug 2026. esic.gov.in unreachable.'),
     ('gratuity', 'Central'): ('not_found', [], 'No Code-era notification of the gratuity ceiling found; params.rules.v1.json holds Rs 20 lakh only to 20 Nov 2025. Reports of Rs 25 lakh concern Central Government employees, not the Code.'),
     ('holidays', 'Central'): ('not_held', [], 'No dated 2026 or 2027 holiday lists are held in the repository (only the owner NFH matrix). The owner\'s Holiday Notification 2025 and 2026 files could not be opened from this session (access refused); a Bihar 2027 government holiday list was published 16 Oct 2026 (DCPS).'),
-    ('labour_codes', 'Central'): ('both_dates_recorded', [], 'Codes commenced 21 Nov 2025 (S.O. 5319-5322(E)); Central rules G.S.R. 342-345(E) published 8 May 2026. The choice of date per purpose is the owner\'s (D-011/D-015).'),
+    ('labour_codes', 'Central'): ('resolved_d022', [], 'Switch date 21 Nov 2025, the commencement in force (S.O. 5319-5322(E)), per owner ruling D-022; Central rules G.S.R. 342-345(E) of 8 May 2026 recorded as a fact only.'),
 }
 
 # Last minimum-wage notification seen per jurisdiction: (notification date, number or reference, effective date, source id).
@@ -330,3 +330,9 @@ MW_CYCLE_BASIS = {
     'irregular_12m': 'no fixed cycle in the notifications held; reviewed twelve months after the last one',
     'sector_wise': 'sector-wise notifications on separate dates (Kerala); reviewed twelve months after the last one held',
 }
+
+# Owner decision D-022 (20 Oct 2026): where a researched value conflicts with an owner row, the value officially
+# notified and in force wins; the owner rows are kept for history but no longer used.
+D022 = 'D-022 (owner ruling, 20 Oct 2026): the officially notified value in force wins; owner rows kept for history only'
+# States whose researched minimum-wage rows prevail over the owner rows for the same cycle.
+MW_PREVAILS = {('Karnataka', '2026-05-22'), ('Haryana', '2026-04-01')}

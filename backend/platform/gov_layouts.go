@@ -128,7 +128,8 @@ func (s *Server) handleGovFields(w http.ResponseWriter, r *http.Request, _ param
 		"fields": library.Fields(), "operations": library.Operations, "attendance_codes": library.AttendanceCodes,
 		"blocks": govBlocks, "header_presets": govHeaderPresets,
 		"scope": map[string]any{"acts": acts, "states": states, "kinds": govKinds, "frequencies": govFrequencies, "regimes": govRegimes,
-			"doc_types": govDocTypes, "establishment_types": govEstTypes, "languages": govLanguages},
+			"doc_types": govDocTypes, "establishment_types": govEstTypes, "languages": govLanguages, "inspections": govInspections,
+			"print_profiles": statutory.PrintProfiles},
 		"standard_margins_mm": statutory.StandardMarginsMM,
 		"note":                "Every field comes from the canonical binding grammar. Calculations are typed operations from a fixed list; nothing an author types is ever run as code.",
 	})
@@ -164,14 +165,18 @@ func (s *Server) handleGovOrgs(w http.ResponseWriter, r *http.Request, _ params,
 // ---------- create / import ----------
 
 type govCreateLayoutReq struct {
-	Start       string `json:"start"` // blank | copy
+	Start       string `json:"start"` // blank | copy (a library format) | layout (a builder layout)
 	FormatID    string `json:"format_id"`
+	LayoutID    string `json:"layout_id"`
 	Title       string `json:"title"`
 	Scope       string `json:"scope"`
 	TargetOrgID string `json:"target_org_id"`
 	// Replace publishes the copy under the source format's own id (to fix
-	// a catalogue format, e.g. one without data bindings).
-	Replace bool `json:"replace"`
+	// a catalogue format, e.g. one without data bindings). It is never the
+	// default: ConfirmReplace must repeat the format id, and the result
+	// still goes through review before it replaces anything.
+	Replace        bool   `json:"replace"`
+	ConfirmReplace string `json:"confirm_replace"`
 }
 
 func (s *Server) govNewLayout(a *authCtx, entry workforce.FormatEntry, origin GovLayoutOrigin, base *workforce.FormatEntry, scope, target string) (GovLayout, *apiError) {
@@ -262,11 +267,39 @@ func (s *Server) handleGovCreateLayout(w http.ResponseWriter, r *http.Request, _
 		if t := strings.TrimSpace(req.Title); t != "" {
 			entry.Title = t
 		}
+	case "layout":
+		src, e := s.govGetLayout(req.LayoutID)
+		if e != nil {
+			return errf(http.StatusUnprocessableEntity, "unknown_layout", "choose an existing layout to start from")
+		}
+		entry = govCloneEntry(src.Draft.Entry)
+		b := govCloneEntry(src.Draft.Entry)
+		base = &b
+		origin.LayoutID, origin.FormatID = src.ID, src.FormatID
+		if t := strings.TrimSpace(req.Title); t != "" {
+			entry.Title = t
+		}
+		if req.Replace {
+			return errf(http.StatusBadRequest, "invalid_start", "a builder layout is changed by editing it, not by replacing it")
+		}
+		l, e := s.govNewLayout(a, entry, origin, base, req.Scope, req.TargetOrgID)
+		if e != nil {
+			return e
+		}
+		govCopyDraftSettings(&l, src)
+		if err := s.repo.GovMutate(func(g *govState) error { g.Layouts[l.ID] = l; return nil }); err != nil {
+			return repoErr(err)
+		}
+		writeJSON(w, http.StatusCreated, s.govLayoutView(l))
+		return nil
 	default:
-		return errf(http.StatusBadRequest, "invalid_start", "start must be blank or copy (use /gov/layouts/import for a workbook)")
+		return errf(http.StatusBadRequest, "invalid_start", "start must be blank, copy or layout (use /gov/layouts/import for a workbook)")
 	}
 	if req.Replace && base == nil {
 		return errf(http.StatusBadRequest, "invalid_start", "only a copied format can replace its original")
+	}
+	if req.Replace && req.ConfirmReplace != base.ID {
+		return errf(http.StatusBadRequest, "confirm_replace", "replacing the original is a separate action: confirm it by repeating the format id %s", base.ID)
 	}
 	l, e := s.govNewLayout(a, entry, origin, base, req.Scope, req.TargetOrgID)
 	if e != nil {
@@ -725,6 +758,23 @@ func govCheckDraftSafety(d *GovLayoutDraft) []govIssue {
 			out = append(out, govNewIssue("error", "invalid_binding", fmt.Sprintf("header_fields[%d]", i), fmt.Sprintf("Header %q: %q is not a field. Choose one from the list.", h.Label, truncate(h.Binding, 80))))
 		}
 	}
+	if a := d.Applies; a != nil {
+		if len(a.LocationIDs) > 500 || len(a.Contractors) > 200 {
+			out = append(out, govNewIssue("error", "too_large", "applies", "A layout may name at most 500 locations and 200 contractors."))
+		}
+		for _, id := range a.LocationIDs {
+			if !govLocIDRe.MatchString(id) {
+				out = append(out, govNewIssue("error", "invalid_location", "applies.location_ids", "A location id is not valid."))
+				break
+			}
+		}
+		for _, c := range a.Contractors {
+			if strings.TrimSpace(c) == "" || len(c) > 200 || govUnsafeText(c) != "" {
+				out = append(out, govNewIssue("error", "invalid_contractor", "applies.contractors", "A contractor name is empty, too long or not plain text."))
+				break
+			}
+		}
+	}
 	for _, t := range d.Tests {
 		if len(t.Expect) > govMaxLayoutExpect {
 			out = append(out, govNewIssue("error", "too_large", "tests", fmt.Sprintf("A test case may check at most %d cells.", govMaxLayoutExpect)))
@@ -1078,6 +1128,12 @@ func (s *Server) govStructuralIssues(l GovLayout) []govIssue {
 			out = append(out, govNewIssue("error", "invalid_establishment_type", "entry.establishment_types", "Unknown establishment type "+t+"."))
 		}
 	}
+	for _, t := range e.Inspections {
+		if !contains(govInspections, t) {
+			out = append(out, govNewIssue("error", "invalid_inspection", "entry.inspections", "Unknown inspection "+truncate(t, 30)+"."))
+		}
+	}
+	text(e.RuleRef, "entry.rule_ref", "The rule reference")
 	for _, v := range []struct{ d, f string }{{e.ValidFrom, "entry.valid_from"}, {e.ValidTo, "entry.valid_to"}} {
 		if v.d != "" && !validDate(v.d) {
 			out = append(out, govNewIssue("error", "invalid_date", v.f, "Dates must be real dates (YYYY-MM-DD)."))
@@ -1119,6 +1175,12 @@ func (s *Server) govStructuralIssues(l GovLayout) []govIssue {
 		text(c.Label, f+".label", fmt.Sprintf("Heading %q", name))
 		text(c.Group, f+".group", fmt.Sprintf("Group of %q", name))
 		text(c.Number, f+".number", fmt.Sprintf("Number of %q", name))
+		if c.WidthMM != 0 && (c.WidthMM < 5 || c.WidthMM > 150) {
+			out = append(out, govNewIssue("error", "invalid_width", f+".width_mm", fmt.Sprintf("The width of %q must be between 5 and 150 mm (or empty).", name)))
+		}
+		if c.Total != "" && c.Total != "sum" && c.Total != "none" {
+			out = append(out, govNewIssue("error", "invalid_total", f+".total", fmt.Sprintf("Choose automatic, sum or no total for %q.", name)))
+		}
 		if c.Number != "" {
 			if numbers[c.Number] {
 				out = append(out, govNewIssue("warning", "duplicate_number", f+".number", fmt.Sprintf("Column number %s is used twice.", c.Number)))
@@ -1147,6 +1209,12 @@ func (s *Server) govStructuralIssues(l GovLayout) []govIssue {
 	}
 	if err := d.Page.setup().Validate(); err != nil {
 		out = append(out, govNewIssue("error", "invalid_page", "page", "Page setup: "+err.Error()+"."))
+	}
+	if _, ok := statutory.PrintProfileByID(d.Page.PrintProfile); d.Page.PrintProfile != "" && !ok {
+		out = append(out, govNewIssue("error", "invalid_page", "page.print_profile", "Choose one of the print profiles."))
+	}
+	if d.Page.SplitWide != "" && d.Page.SplitWide != "auto" && d.Page.SplitWide != "never" {
+		out = append(out, govNewIssue("error", "invalid_page", "page.split_wide", "Choose whether a register too wide for A3 may print in parts."))
 	}
 	if d.Page.Orientation != "portrait" && d.Page.Orientation != "landscape" {
 		out = append(out, govNewIssue("error", "invalid_page", "page.orientation", "Choose portrait or landscape."))
@@ -1218,6 +1286,7 @@ type govTestResult struct {
 	Missing  int               `json:"missing"`
 	Pages    int               `json:"pages"`
 	PageSize string            `json:"page_size"`
+	Parts    int               `json:"parts,omitempty"` // >1: printed in parts across pages
 	Blockers []render.Blocker  `json:"blockers"`
 	Cells    [][]string        `json:"cells,omitempty"`
 	Columns  []string          `json:"columns,omitempty"`
@@ -1232,7 +1301,7 @@ func (s *Server) govRunTest(ctx context.Context, ins govInspector, entry workfor
 		tr.Failures = append(tr.Failures, err.Error())
 		return tr
 	}
-	in, err := ins.Inspect(statutory.WithPageSetup(ctx, page.setup()), req)
+	in, err := ins.Inspect(govRenderPage(ctx, &page), req)
 	if err != nil {
 		var be *render.BlockedError
 		if errors.As(err, &be) {
@@ -1241,7 +1310,7 @@ func (s *Server) govRunTest(ctx context.Context, ins govInspector, entry workfor
 		tr.Failures = append(tr.Failures, "The register could not be planned: "+err.Error())
 		return tr
 	}
-	tr.Rows, tr.Missing, tr.Pages, tr.PageSize, tr.Blockers = len(in.Rows), len(in.Missing), in.Pages, in.PageSize, in.Blockers
+	tr.Rows, tr.Missing, tr.Pages, tr.PageSize, tr.Blockers, tr.Parts = len(in.Rows), len(in.Missing), in.Pages, in.PageSize, in.Blockers, in.Parts
 	for _, c := range in.Columns {
 		tr.Columns = append(tr.Columns, c.Key)
 	}
@@ -1311,7 +1380,7 @@ type govMissingByColumn struct {
 }
 
 func (s *Server) govValidateLayout(ctx context.Context, l GovLayout) govLayoutValidation {
-	v := govLayoutValidation{Revision: l.Revision, Hash: l.Hash, Issues: s.govStructuralIssues(l), Tests: []govTestResult{}, Missing: []govMissingByColumn{},
+	v := govLayoutValidation{Revision: l.Revision, Hash: l.Hash, Issues: append(s.govStructuralIssues(l), s.govAppliesIssues(l)...), Tests: []govTestResult{}, Missing: []govMissingByColumn{},
 		Overflow: []render.Blocker{}, CheckedAt: s.now(),
 		Note: "Passing these checks proves the layout prints and matches its test values on synthetic data. It does not prove legal correctness; an independent checker reviews that."}
 	entry := govBuildEntry(l, "builder_draft")
@@ -1335,7 +1404,7 @@ func (s *Server) govValidateLayout(ctx context.Context, l GovLayout) govLayoutVa
 			if err != nil {
 				continue
 			}
-			in, err := ins.Inspect(statutory.WithPageSetup(ctx, l.Draft.Page.setup()), req)
+			in, err := ins.Inspect(govRenderPage(ctx, &l.Draft.Page), req)
 			if err != nil {
 				continue
 			}
@@ -1355,6 +1424,13 @@ func (s *Server) govValidateLayout(ctx context.Context, l GovLayout) govLayoutVa
 		if want == "A4" && strings.HasPrefix(strings.ToLower(v.PageSize), "a3") {
 			v.Issues = append(v.Issues, govNewIssue("warning", "page_size_escalated", "page.size",
 				fmt.Sprintf("The columns do not fit on A4, so the renderer used %s. Nothing is shrunk or cut off; remove or narrow columns to keep A4.", v.PageSize)))
+		}
+		for _, tr := range v.Tests {
+			if tr.Parts > 1 {
+				v.Issues = append(v.Issues, govNewIssue("warning", "printed_in_parts", "entry.columns",
+					fmt.Sprintf("The columns are too wide for one A3 page, so the register prints in %d parts; each part repeats the serial number and the employee. Remove or narrow columns to print it in one part.", tr.Parts)))
+				break
+			}
 		}
 		if len(v.Overflow) > 0 {
 			v.Issues = append(v.Issues, govNewIssue("error", "overflow", "entry.columns", "The register cannot be printed without cutting off text: "+v.Overflow[0].Message))
@@ -1462,7 +1538,7 @@ func (s *Server) handleGovPreviewLayout(w http.ResponseWriter, r *http.Request, 
 	ctx, cancel := context.WithTimeout(r.Context(), 90*time.Second)
 	defer cancel()
 	rr.PreparedAt = s.now()
-	res, err := safeRender(statutory.WithPageSetup(ctx, l.Draft.Page.setup()), s.rend, rr)
+	res, err := safeRender(govRenderPage(ctx, &l.Draft.Page), s.rend, rr)
 	if err != nil {
 		var be *render.BlockedError
 		if errors.As(err, &be) {
@@ -1661,4 +1737,144 @@ func govFirstPagePNG(ctx context.Context, pdf []byte) ([]byte, error) {
 		return nil, fmt.Errorf("pdftoppm: %v %s", err, truncate(string(out), 200))
 	}
 	return os.ReadFile(filepath.Join(dir, "page.png"))
+}
+
+// govInspections are the inspections a register can be asked for in.
+var govInspections = []string{"labour", "pf", "esi", "pt", "lwf", "factory", "bocw"}
+
+var govLocIDRe = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
+
+// govAppliesIssues checks a layout's location and contractor limits against
+// its target organisation (read outside any store mutation).
+func (s *Server) govAppliesIssues(l GovLayout) []govIssue {
+	a := l.Draft.Applies
+	if a == nil || (len(a.LocationIDs) == 0 && len(a.Contractors) == 0) {
+		return nil
+	}
+	if l.Scope != "org" || l.TargetOrgID == "" {
+		return []govIssue{govNewIssue("error", "applies_needs_org", "applies", "Limiting a layout to locations or contractors needs the layout to be for one organisation (scope).")}
+	}
+	locs, err := s.repo.ListLocations(l.TargetOrgID)
+	if err != nil {
+		return []govIssue{govNewIssue("error", "applies_unchecked", "applies", "The organisation's locations could not be read.")}
+	}
+	known, contractors := map[string]bool{}, map[string]bool{}
+	for _, x := range locs {
+		known[x.ID] = true
+		if x.Contractor != "" {
+			contractors[x.Contractor] = true
+		}
+	}
+	var out []govIssue
+	for _, id := range a.LocationIDs {
+		if !known[id] {
+			out = append(out, govNewIssue("error", "unknown_location", "applies.location_ids", "A chosen location is not one of "+l.TargetOrgName+"'s locations."))
+			break
+		}
+	}
+	for _, c := range a.Contractors {
+		if !contractors[c] {
+			out = append(out, govNewIssue("warning", "unknown_contractor", "applies.contractors", fmt.Sprintf("No location of %s names the contractor %q yet.", l.TargetOrgName, truncate(c, 60))))
+		}
+	}
+	return out
+}
+
+// handleGovOrgLocations lists an organisation's locations and contractors
+// for the builder's applicability step (GET /gov/orgs/{id}/locations).
+func (s *Server) handleGovOrgLocations(w http.ResponseWriter, _ *http.Request, p params, a *authCtx) *apiError {
+	if e := govGuard(a); e != nil {
+		return e
+	}
+	locs, err := s.repo.ListLocations(p["id"])
+	if err != nil {
+		return repoErr(err)
+	}
+	out := make([]map[string]string, 0, len(locs))
+	seen := map[string]bool{}
+	var contractors []string
+	for _, l := range locs {
+		out = append(out, map[string]string{"id": l.ID, "name": l.Name, "state": l.State, "contractor": l.Contractor})
+		if l.Contractor != "" && !seen[l.Contractor] {
+			seen[l.Contractor] = true
+			contractors = append(contractors, l.Contractor)
+		}
+	}
+	sort.Strings(contractors)
+	writeJSON(w, http.StatusOK, map[string]any{"items": out, "contractors": contractors})
+	return nil
+}
+
+// govCopyDraftSettings copies everything but the entry from src's draft into
+// a new layout (page, tests, second language, notes); the copy has its own
+// id, format id and history, and src is not touched.
+func govCopyDraftSettings(l *GovLayout, src GovLayout) {
+	d := src.Draft
+	l.Draft.DocType, l.Draft.Page, l.Draft.LocalLanguage, l.Draft.Notes = d.DocType, d.Page, d.LocalLanguage, d.Notes
+	l.Draft.Tests = append([]GovLayoutTest(nil), d.Tests...)
+	if len(l.Draft.Tests) == 0 {
+		l.Draft.Tests = []GovLayoutTest{{ID: "t1", Name: "Demo month", Kind: "positive", Dataset: "demo", Location: "Bengaluru HQ office", Period: "2026-09", Expect: []GovLayoutTestValue{}}}
+	}
+	l.Draft.LocalLabels = map[string]string{}
+	for k, v := range d.LocalLabels {
+		l.Draft.LocalLabels[k] = v
+	}
+	l.Hash = govHashJSON(l.Draft)
+	l.History[0].Hash, l.History[0].Draft = l.Hash, l.Draft
+}
+
+// handleGovCloneLayout copies a layout to other states (POST
+// /gov/layouts/{id}/clone {states}): one new, independent draft per state,
+// each with its own format id, history and review; the source is unchanged.
+func (s *Server) handleGovCloneLayout(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+	if e := govGuard(a); e != nil {
+		return e
+	}
+	var req struct {
+		States []string `json:"states"`
+	}
+	if e := decodeJSON(r, &req); e != nil {
+		return e
+	}
+	if len(req.States) == 0 || len(req.States) > 40 {
+		return errf(http.StatusBadRequest, "invalid_states", "choose 1 to 40 states")
+	}
+	src, e := s.govGetLayout(p["id"])
+	if e != nil {
+		return e
+	}
+	_, known := s.govScopeOptions()
+	var out []GovLayout
+	seen := map[string]bool{}
+	for _, st := range req.States {
+		if !contains(known, st) || seen[st] || st == src.Draft.Entry.State {
+			return errf(http.StatusUnprocessableEntity, "invalid_state", "%q is not a state to copy to (unknown, repeated or the layout's own)", truncate(st, 60))
+		}
+		seen[st] = true
+		entry := govCloneEntry(src.Draft.Entry)
+		entry.State = st
+		base := govCloneEntry(src.Draft.Entry)
+		l, e := s.govNewLayout(a, entry, GovLayoutOrigin{Kind: "clone", LayoutID: src.ID, FormatID: src.FormatID}, &base, src.Scope, src.TargetOrgID)
+		if e != nil {
+			return e
+		}
+		govCopyDraftSettings(&l, src)
+		l.History[0].Note = fmt.Sprintf("Copied from %s for %s", src.FormatID, st)
+		out = append(out, l)
+	}
+	if err := s.repo.GovMutate(func(g *govState) error {
+		for _, l := range out {
+			g.Layouts[l.ID] = l
+		}
+		return nil
+	}); err != nil {
+		return repoErr(err)
+	}
+	views := make([]map[string]any, 0, len(out))
+	for _, l := range out {
+		views = append(views, map[string]any{"id": l.ID, "format_id": l.FormatID, "state": l.Draft.Entry.State, "title": l.Draft.Entry.Title})
+	}
+	writeJSON(w, http.StatusCreated, map[string]any{"items": views,
+		"note": "Each copy is a separate draft: edit it for the state, then send it for review. The original layout is unchanged."})
+	return nil
 }

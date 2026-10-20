@@ -678,7 +678,7 @@ func (s *Server) handleMWRevalidate(w http.ResponseWriter, _ *http.Request, p pa
 	}
 	sub := filterDataset(full, locs, []string{n.Period})
 	rep, err := safeCall(func() workforce.ValidationReport {
-		return s.compFor(a.Org.ID).Validate(sub, locs, []string{n.Period}, workforce.TierFree)
+		return s.compForCtx(a).Validate(sub, locs, []string{n.Period}, workforce.TierFree)
 	})
 	if err != nil {
 		return errf(http.StatusInternalServerError, "compliance_failed", "validation could not be completed")

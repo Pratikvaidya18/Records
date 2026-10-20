@@ -68,6 +68,20 @@ const groups = computed(() => SEVERITIES.filter(s => !sevFilter.value || s === s
 }).filter(g => g.count));
 const WAGE_DEF_CHECKS = ['PLAT_WAGE_DEFINITION', 'COW-001'];
 const wagesNote = ref('');
+// Export (PG-L08): grouped findings expand to one row per employee.
+const CSV_COLS = ['rule_id', 'check', 'severity', 'tier', 'category', 'location_id', 'period', 'employee', 'field', 'observed', 'expected', 'message', 'cause'];
+const csvCell = v => { let x = String(v ?? ''); if (/^[=+\-@\t\r]/.test(x)) x = "'" + x; return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+function findingRows(list) {
+  return list.flatMap(f => f.members?.length
+    ? f.members.map(m => ({...f, employee: m.employee, location_id: m.location_id || f.location_id, period: m.period || f.period, observed: m.observed, expected: m.expected, message: m.message}))
+    : [f]);
+}
+function saveCSV(list, name) {
+  const lines = [CSV_COLS.join(','), ...findingRows(list).map(r => CSV_COLS.map(k => csvCell(r[k])).join(','))];
+  const url = URL.createObjectURL(new Blob([lines.join('\n') + '\n'], {type: 'text/csv'}));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
 // The returned structure changes the component classification: re-validate
 // so the 50% finding reflects it, and keep the confirmation above the results.
 function onWagesImported(r) {
@@ -210,7 +224,9 @@ const blocking = computed(() => findings.value.filter(f => f.blocking).length);
       </section>
 
       <section class="r-section" aria-labelledby="r-findings">
-        <h2 id="r-findings">Findings</h2>
+        <div class="r-spread"><h2 id="r-findings">Findings</h2>
+          <button v-if="allFindings.length" type="button" class="r-btn r-sm" data-test="export-findings" @click="saveCSV(allFindings, 'findings-' + (report.tier || 'run') + '.csv')">Export findings (CSV, one row per employee)</button></div>
+        <p v-if="report.findings_before_grouping > allFindings.length" class="r-small r-muted" data-test="grouped-note">{{ report.findings_before_grouping }} findings, shown as {{ allFindings.length }}: repeated findings of one rule, location and period are grouped with a count; the export lists every employee.</p>
         <p v-if="famFilter || bucketFilter || catFilter" class="r-small">Showing {{ findings.length }} of {{ allFindings.length }} findings ({{ catFilter ? categories.find(c => c.family === catFilter)?.label : famFilter ? families.find(f => f.family === famFilter)?.label : bucketFilter }}). <button type="button" class="r-link-btn" @click="famFilter = ''; bucketFilter = ''; catFilter = ''">Show all</button></p>
         <p v-if="!findings.length" class="r-alert r-ok" role="status">No findings at this depth for the selected periods and locations.</p>
         <div v-for="g in groups" :key="g.sev" class="r-sev-group">
@@ -222,7 +238,8 @@ const blocking = computed(() => findings.value.filter(f => f.blocking).length);
                 <thead><tr><th scope="col">Employee</th><th scope="col">Location · period</th><th scope="col">Field</th><th scope="col">Observed</th><th scope="col">Expected</th><th scope="col">What it means / remedy</th><th scope="col">Rule</th></tr></thead>
                 <tbody>
                   <tr v-for="f in c.items" :key="f.id">
-                    <td><span class="r-mono">{{ f.employee || '—' }}</span><span v-if="f.blocking" class="r-badge r-err r-xs r-block">Blocking</span></td>
+                    <td><template v-if="f.count"><strong data-test="group-count">{{ f.count }} employees</strong><br><button type="button" class="r-link-btn r-xs" @click="saveCSV([f], (f.rule_id || f.check) + '-' + (f.period || 'all') + '.csv')">Download list</button></template>
+                      <span v-else class="r-mono">{{ f.employee || '—' }}</span><span v-if="f.cause === 'column_not_mapped' || f.cause === 'column_empty'" class="r-badge r-warn r-xs">Column not mapped</span><span v-if="f.blocking" class="r-badge r-err r-xs r-block">Blocking</span></td>
                     <td class="r-small">{{ f.location_id ? locationName(f.location_id) : '—' }}<br><span class="r-muted">{{ f.period || '' }}</span></td>
                     <td><code v-if="f.field">{{ f.field }}</code><span v-else>—</span></td>
                     <td class="r-num">{{ f.observed || '—' }}</td>
