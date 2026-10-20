@@ -1,0 +1,326 @@
+# Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+# Deductions from wages. State names follow the States that levy professional
+# tax and the States with a Labour Welfare Fund law.
+
+@ ded.pf deduct_pf deduction
+hint: The employee's provident fund contribution is a permitted deduction from wages (Payment of Wages Act, 1936 s.7(2); Code on Wages, 2019 s.18) (hint, verify).
+basis: EPF and MP Act, 1952 / Code on Social Security, 2020 (https://www.epfindia.gov.in); Form II register of wages ("PF")
+en HIGH XMCD: PF | EPF | Provident Fund | Employees Provident Fund | Employee Provident Fund | Employees' Provident Fund
+en HIGH XM: PF 12% | PF @ 12% | EPF 12% | EPF @ 12% | PF (Employee) | EPF (Employee) | PF Employee 12% | Employee PF 12% | Employee Share of PF | Employees Share of PF | Employee's Share of PF | Employee Contribution to PF | Employees Contribution to PF | Contribution to PF | Contribution to Provident Fund | PF Contribution (Employee) | EPF Contribution (Employee) | PF Deducted | Provident Fund Deducted | PF Deduction Amount | PF Ded Amt | EPF Ded | EPF Deduction | PF Dedn | PF Recovery | A/c 1 Employee Share | EPF Employee Share | EPF EE Share | PF EE Share | PF on Arrears | PF Arrears | Arrear PF | PF Arrear | PF on Arrear | EPF Arrears | PF Wages Contribution | Prov Fund | Prov. Fund | Provident Fund (Employee) | Provident Fund Employee Share | PF Contri | PF Contbn | PF Contrib | Provident Fund Contribution Employee
+en MEDIUM M: Provident Fund Contribution | Provident Fund Deduction | P F | Providend Fund | Provident Fun | Provident Fnd | Providant Fund | Provident Fund Ded | GPF | General Provident Fund | GPF Subscription | GPF Contribution | GPF Deduction | CPF | Contributory Provident Fund | CPF Contribution | CPF Deduction | GPF Advance Recovery | PF Total Employee
+hi-Latn MEDIUM M: Bhavishya Nidhi | Karmchari Bhavishya Nidhi | Bhavishya Nidhi Katauti | Bhavishya Nidhi Ansh | Bhavishyanidhi | Karmachari Bhavishya Nidhi | Bhavishya Nidhi Anshdan | Samanya Bhavishya Nidhi
+mr-Latn MEDIUM: Bhavishya Nirvah Nidhi | Bhavishya Nirvah Nidhi Vargani
+ta-Latn LOW: Varungala Vaippu Nidhi
+hi-Deva HIGH: भविष्य निधि | कर्मचारी भविष्य निधि | भविष्य निधि कटौती | भविष्य निधि अंशदान | भ.नि. | सामान्य भविष्य निधि | ई.पी.एफ. | पी.एफ. | पीएफ
+mr-Deva HIGH: भविष्य निर्वाह निधी | भविष्य निर्वाह निधी वर्गणी | भ.नि.नि.
+gu-Gujr MEDIUM: ભવિષ્ય નિધિ | પીએફ | પ્રોવિડન્ટ ફંડ
+ta-Taml MEDIUM: வருங்கால வைப்பு நிதி | பி.எஃப்
+kn-Knda MEDIUM: ಭವಿಷ್ಯ ನಿಧಿ | ಪಿಎಫ್
+te-Telu MEDIUM: భవిష్య నిధి | పిఎఫ్
+ml-Mlym MEDIUM: പ്രൊവിഡന്റ് ഫണ്ട് | ഭാവി നിധി
+bn-Beng MEDIUM: ভবিষ্যনিধি | প্রভিডেন্ট ফান্ড
+
+@ ded.vpf deduct_pf deduction
+note: Voluntary PF is the employee's own additional contribution; it is a provident fund deduction.
+basis: EPF Scheme, 1952 (voluntary contribution) (https://www.epfindia.gov.in)
+en HIGH XMD: VPF | Voluntary PF | Voluntary Provident Fund | Voluntary EPF
+en HIGH M: VPF Contribution | Voluntary PF Contribution | VPF (Employee) | Additional PF | Addl PF | Additional Provident Fund | Voluntary Contribution PF | Voluntary PF Deduction | VPF Ded | VPF Amt Deducted | Higher PF Contribution | Extra PF
+en MEDIUM M: Volantary PF | Voluntry PF | Voluntary Provident Fnd
+hi-Latn LOW: Swaichhik Bhavishya Nidhi
+hi-Deva MEDIUM: स्वैच्छिक भविष्य निधि
+
+@ amb.pf_employer deduct_pf other ambiguous=deduct_pf
+note: The employer's PF, EPS, EDLI and admin charges are employer costs, not deductions from the employee's wages; Records has no field for them. Usually leave this column unused.
+basis: EPF and MP Act, 1952 (employer contributions) (https://www.epfindia.gov.in)
+en MEDIUM XE: PF | EPF | Provident Fund
+en MEDIUM M: Employer PF 12% | Employer PF Contribution 12% | PF Employer 12% | Employer Share of PF | Employers Share of PF | Employer's Share of PF | Employer Contribution to PF | Employers Contribution to PF | Employer Share PF Welfare Fund | Employer Share PF | EPS | Pension Fund | Pension Fund Contribution | Employee Pension Scheme | Employees Pension Scheme | EPS Contribution | EPS 8.33% | EPS @ 8.33% | EPS Employer | EPS (Employer) | EPS Share | Pension Contribution | Family Pension Fund | FPF | A/c 10 | Account 10 | EPF Employer 3.67% | Employer EPF 3.67% | EPF A/c 1 Employer | EDLI | EDLI Contribution | EDLI Charges | EDLI 0.5% | A/c 21 | Account 21 | EPF Admin Charges | PF Admin Charges | Admin Charges | Administrative Charges | Admin Charges PF | A/c 2 | Account 2 | EDLI Admin Charges | A/c 22 | PF Admin | PF Employer Total | Employer PF Total | Total Employer PF | Employer Contribution PF and Pension | Company PF | Company Contribution PF | Company Share PF | PF Company Share
+hi-Deva MEDIUM: नियोक्ता भविष्य निधि अंशदान | कर्मचारी पेंशन योजना | नियोक्ता अंशदान
+
+@ ded.esi deduct_esi deduction
+hint: The employee's ESI contribution is a permitted deduction from wages (ESI Act, 1948 s.40; Payment of Wages Act s.7(2)) (hint, verify).
+basis: ESI Act, 1948 / Code on Social Security, 2020 (https://www.esic.gov.in); Form II register of wages ("ESIC")
+en HIGH XMCD: ESI | ESIC | Employee State Insurance | Employees State Insurance | Employees' State Insurance | ESI Contribution
+en HIGH XM: ESI 0.75% | ESI @ 0.75% | ESIC 0.75% | ESIC @ 0.75% | ESI 1.75% | ESI (Employee) | ESIC (Employee) | Employee Share of ESI | Employees Share of ESI | Employee's Share of ESI | Employee Contribution to ESI | Employees Contribution to ESI | ESI Deducted | ESIC Deducted | ESI Ded Amt | ESIC Dedn | ESI Dedn | ESIC Recovery | ESI Recovery | ESI Arrears | Arrear ESI | ESIC Arrears | Employees State Insurance Corporation | ESIC Employee 0.75% | E S I C | ESI Contri | ESIC Contri | Employee State Insurance Contribution | Employees State Insurance Contribution | ESI Corporation
+en MEDIUM M: E S I | ESI Corp | Employee State Insurence | Employees State Insurence | Esic Employee Contribution | ESIS | ESIS Contribution
+hi-Latn MEDIUM M: Rajya Bima | Karmchari Rajya Bima | Karmachari Rajya Bima | Rajya Bima Katauti | Karmchari Rajya Bima Anshdan | Rajya Kamgar Vima | Kamgar Rajya Vima
+hi-Deva HIGH: कर्मचारी राज्य बीमा | राज्य बीमा | ई.एस.आई. | ई.एस.आई.सी. | ईएसआई | ईएसआईसी | कर्मचारी राज्य बीमा अंशदान | रा.बी.
+mr-Deva HIGH: कर्मचारी राज्य विमा | राज्य कामगार विमा | ई.एस.आय.सी.
+gu-Gujr MEDIUM: કર્મચારી રાજ્ય વીમો | ઈએસઆઈ | ઇએસઆઇસી
+ta-Taml MEDIUM: தொழிலாளர் அரசு காப்பீடு | இ.எஸ்.ஐ
+kn-Knda MEDIUM: ನೌಕರರ ರಾಜ್ಯ ವಿಮೆ | ಇಎಸ್ಐ
+te-Telu MEDIUM: ఉద్యోగుల రాష్ట్ర బీమా | ఈఎస్ఐ
+ml-Mlym MEDIUM: ഇഎസ്ഐ
+bn-Beng MEDIUM: কর্মচারী রাজ্য বীমা | ইএসআই
+
+@ amb.esi_employer deduct_esi other ambiguous=deduct_esi
+note: The employer's ESI contribution is an employer cost, not a deduction from wages; Records has no field for it. Usually leave this column unused.
+basis: ESI Act, 1948 (employer contribution) (https://www.esic.gov.in)
+en MEDIUM XE: ESI | ESIC | Employee State Insurance | Employees State Insurance
+en MEDIUM M: ESI 3.25% | ESI @ 3.25% | ESIC 3.25% | ESIC @ 3.25% | ESI 4.75% | Employer Share of ESI | Employers Share of ESI | Employer's Share of ESI | Employer Contribution to ESI | Employers Contribution to ESI | ESI Employer Total | Company ESI | Company Contribution ESI | Total ESI | ESI Total | Total ESIC | ESIC Total | ESI (EE+ER) | ESI EE ER
+hi-Deva MEDIUM: नियोक्ता राज्य बीमा अंशदान
+
+@ ded.pt deduct_pt deduction
+hint: Professional tax is levied under State laws (Constitution of India art. 276) and deducted by the employer (hint, verify the State schedule).
+basis: State professional tax Acts (State commercial tax department portals); Constitution of India art. 276
+vars: STATE=Maharashtra|Karnataka|West Bengal|Tamil Nadu|Telangana|Andhra Pradesh|Gujarat|Madhya Pradesh|Kerala|Assam|Odisha|Orissa|Bihar|Jharkhand|Meghalaya|Tripura|Sikkim|Mizoram|Manipur|Nagaland|Puducherry|Pondicherry
+vars: CODE=MH|KA|WB|TN|TS|TG|AP|GJ|MP|KL|AS|OD|OR|BR|JH|ML|TR|SK|MZ|MN|NL|PY|KAR|MAH|GUJ
+en HIGH XMD: PT | Professional Tax | Profession Tax | Prof Tax | P Tax | PTax | Professions Tax | Prof. Tax | P.Tax
+en HIGH M: PT Deducted | Professional Tax Deducted | Prof Tax Ded | PT Ded Amt | Profession Tax Deducted | Professional Tax (PT) | Professional Tax Employee | PT Employee | Employee PT | PT (Employee) | Professional Tax Recovery | Profession Tax Recovery | PT Arrears | Professional Tax Arrears | Tax on Professions | Tax on Professions Trades Callings and Employments | Professional Tax Monthly | Monthly PT | PT Monthly | PT Feb | PT February | Profession Tax (Monthly) | State Professional Tax | State PT
+en HIGH: {STATE} Professional Tax | {STATE} Profession Tax | {STATE} PT | {STATE} P Tax | {STATE} Prof Tax | Professional Tax {STATE} | Profession Tax {STATE} | PT {STATE} | PT - {STATE} | Professional Tax - {STATE} | {CODE} PT | PT {CODE} | PT-{CODE} | {CODE} Professional Tax | Professional Tax {CODE} | {CODE} P Tax | {CODE}PT
+en MEDIUM M: Profesional Tax | Proffessional Tax | Professinal Tax | Profession Tex | Professional Tex | Prof. Tax Ded | Proff Tax | Prof Tex | P.T | PTAX Ded | WBPT | MHPT | KAPT | TNPT | GJPT | MPPT | APPT | TSPT | Punjab State Development Tax | PSDT | State Development Tax | Development Tax | Punjab Development Tax
+hi-Latn MEDIUM M: Vyavsay Kar | Vyavasay Kar | Vyavsaay Kar | Vyavasaya Kar | Vritti Kar | Vyavsayik Kar | Peshevar Kar
+gu-Latn MEDIUM: Vyavsay Vero | Vyavasay Vero | Vyavsay Vera
+kn-Latn MEDIUM: Vrutti Terige | Vritti Terige | Vrutti Tereege
+ta-Latn MEDIUM: Thozhil Vari | Tholil Vari | Thozhil Vari Pidithham
+te-Latn MEDIUM: Vruthi Pannu | Vrutti Pannu
+ml-Latn MEDIUM: Thozhil Nikuthi | Tholil Nikuthi
+bn-Latn LOW: Brittikar | Pesha Kar
+hi-Deva HIGH: व्यवसाय कर | वृत्ति कर | व्यावसायिक कर | पेशेवर कर | प्रोफेशनल टैक्स
+mr-Deva HIGH: व्यवसाय कर | व्यवसायकर
+gu-Gujr HIGH: વ્યવસાય વેરો | વ્યવસાયવેરો
+kn-Knda HIGH: ವೃತ್ತಿ ತೆರಿಗೆ
+ta-Taml HIGH: தொழில் வரி
+te-Telu HIGH: వృత్తి పన్ను
+ml-Mlym HIGH: തൊഴിൽ നികുതി
+bn-Beng MEDIUM: বৃত্তিকর | পেশা কর
+or-Orya MEDIUM: ବୃତ୍ତି କର
+
+@ ded.lwf deduct_lwf deduction
+hint: Labour welfare fund contributions are levied under State Labour Welfare Fund Acts at fixed amounts and periodicity (hint, verify the State schedule).
+basis: State Labour Welfare Fund Acts (e.g. Maharashtra Labour Welfare Fund Act, 1953; Karnataka Labour Welfare Fund Act, 1965)
+vars: STATE=Andhra Pradesh|Chandigarh|Chhattisgarh|Delhi|Goa|Gujarat|Haryana|Karnataka|Kerala|Madhya Pradesh|Maharashtra|Odisha|Punjab|Tamil Nadu|Telangana|West Bengal
+vars: CODE=AP|CH|CG|DL|GA|GJ|HR|KA|KL|MP|MH|OD|PB|TN|TS|TG|WB
+en HIGH XMCD: LWF | Labour Welfare Fund | Labor Welfare Fund
+en HIGH M: LWF (Employee) | LWF Deducted | Labour Welfare Fund (Employee) | Labour Welfare Fund Contribution | Labour Welfare Fund Deduction | Labour Welfare | Labor Welfare | Welfare Fund | Welfare Fund Contribution | Labour Welfare Fund Employee Share | LWF Half Yearly | LWF Yearly | LWF Annual | LWF June | LWF December | LWF Jun | LWF Dec | Employee Welfare Fund | Workers Welfare Fund | Labour Welfare Board | Labour Welfare Board Contribution | Shops Welfare Fund | Shops and Establishments Welfare Fund | Shops & Commercial Establishments Welfare Fund
+en HIGH: {STATE} LWF | {STATE} Labour Welfare Fund | Labour Welfare Fund {STATE} | LWF {STATE} | LWF - {STATE} | {CODE} LWF | LWF {CODE} | LWF-{CODE} | {CODE}LWF
+en MEDIUM M: MLWF | KLWF | GLWF | HLWF | TNLWF | PLWF | DLWF | WBLWF | Labour Welafre Fund | Labour Welfair Fund | Labour Walfare Fund | L W F | Welfare | Welfare Contribution | MWF
+hi-Latn MEDIUM: Shram Kalyan Nidhi | Shramik Kalyan Nidhi | Kalyan Nidhi | Shram Kalyan Kosh | Majdoor Kalyan Nidhi | Kamgar Kalyan Nidhi | Kamgar Kalyan Nidhi Vargani | Kalyan Kosh
+hi-Deva HIGH: श्रम कल्याण निधि | श्रमिक कल्याण निधि | कल्याण निधि | श्रम कल्याण कोष | मजदूर कल्याण निधि
+mr-Deva HIGH: कामगार कल्याण निधी | कामगार कल्याण निधी वर्गणी | कल्याण निधी
+gu-Gujr MEDIUM: શ્રમ કલ્યાણ નિધિ | શ્રમયોગી કલ્યાણ ફાળો
+kn-Knda MEDIUM: ಕಾರ್ಮಿಕ ಕಲ್ಯಾಣ ನಿಧಿ
+ta-Taml MEDIUM: தொழிலாளர் நல நிதி
+te-Telu MEDIUM: కార్మిక సంక్షేమ నిధి
+
+@ amb.lwf_employer deduct_lwf other ambiguous=deduct_lwf
+note: The employer's LWF share is an employer cost, not a deduction from wages; Records has no field for it. Usually leave this column unused.
+en MEDIUM XE: LWF | Labour Welfare Fund
+en MEDIUM M: Employer Share of LWF | LWF Total | Total LWF | LWF (EE+ER) | Company LWF
+
+@ ded.tds deduct_tds deduction
+hint: Income tax deducted at source under Income-tax Act s.192 is a permitted deduction from wages (hint, verify).
+basis: Income-tax Act s.192 (https://incometaxindia.gov.in); Form II register of wages ("Income Tax")
+en HIGH XMD: TDS | Income Tax | IT | Inc Tax | I Tax | ITax
+en HIGH M: TDS on Salary | TDS Salary | TDS (Salary) | Tax Deducted at Source | Tax Deducted at Source on Salary | TDS 192 | TDS u/s 192 | TDS Under Section 192 | TDS Sec 192 | Section 192 TDS | Income Tax (TDS) | IT TDS | TDS IT | Income Tax TDS | TDS Income Tax | Income Tax Deducted | Tax Deducted | TDS Deducted | Income Tax Deducted at Source | Income Tax on Salary | Salary TDS | Monthly TDS | TDS Monthly | TDS Recovery | Income Tax Recovery | TDS Arrears | Income Tax Arrears | Tax Recovery | Withholding Tax | Tax Withheld | Income Tax and Cess | Income Tax incl Cess | TDS incl Cess | Health and Education Cess | Health & Education Cess | Education Cess | Edu Cess | HEC | Surcharge on Income Tax | Income Tax Surcharge | TDS 192(1) | Income Tax (Employee) | Employee Income Tax | Employee TDS
+en MEDIUM M: T D S | Incometax | Income-Tax | Incom Tax | Income Tex | Inc. Tax | I.Tax | IncTax | TDS Ammount | Tds Amt Deducted | Cess | Surcharge
+hi-Latn MEDIUM M: Aaykar | Aayakar | Aaykar Katauti | Aay Kar | Aykar | Ayakar | Srot Par Kar Katauti | Aaykar Kapat
+hi-Deva HIGH: आयकर | आय कर | आयकर कटौती | स्रोत पर कर कटौती | टीडीएस | टी.डी.एस.
+mr-Deva HIGH: आयकर | आयकर कपात | उद्गम कर कपात
+gu-Gujr HIGH: આવકવેરો | ટીડીએસ
+ta-Taml HIGH: வருமான வரி | டிடிஎஸ்
+kn-Knda HIGH: ಆದಾಯ ತೆರಿಗೆ | ಟಿಡಿಎಸ್
+te-Telu HIGH: ఆదాయపు పన్ను | టిడిఎస్
+ml-Mlym HIGH: ആദായനികുതി | ആദായ നികുതി
+bn-Beng HIGH: আয়কর | টিডিএস
+pa-Guru MEDIUM: ਆਮਦਨ ਕਰ
+or-Orya MEDIUM: ଆୟକର
+
+@ amb.tax deduct_tds deduction ambiguous=deduct_tds,deduct_pt
+note: "Tax" alone may be income tax (TDS) or professional tax; check the amounts (professional tax is a small fixed amount).
+en MEDIUM M: Tax | Taxes | Tax Deduction | Tax Ded | Taxes Deducted | Statutory Tax | Govt Tax | Govt. Tax
+hi-Deva MEDIUM: कर | कर कटौती
+hi-Latn MEDIUM: Kar | Kar Katauti
+
+@ ded.advance deduct_advance deduction
+hint: Recovery of advances is a permitted deduction from wages (Payment of Wages Act, 1936 s.7(2)(f); Code on Wages, 2019 s.18) (hint, verify).
+basis: Payment of Wages Act, 1936 s.7 (India Code, https://www.indiacode.nic.in); Register of advances, Ease of Compliance Rules, 2017
+en HIGH XMD: Advance | Salary Advance | Wage Advance | Festival Advance | Adv | Sal Adv | Salary Adv | Imprest | Travel Advance | Tour Advance | Medical Advance | Personal Advance | Staff Advance | Cash Advance | Emergency Advance | Marriage Advance | Education Advance | Bicycle Advance | Cycle Advance | Advance Salary
+en HIGH M: Advance Recovered | Advances | Advances Recovered | Advance Instalment | Advance Installment | Advance Repayment | Advance Against Salary | Advance Against Wages | Advance Paid Recovery | Recovery of Advance | Recovery of Advances | Adv Recovery | Adv Rec | Adv Ded | Adv Dedn | Salary Advance Recovery | Salary Advance EMI | Advance EMI | Festival Advance Recovery | Festival Adv | Fest Adv | Fest Advance | Imprest Recovery | Travel Advance Recovery | Tour Advance Recovery | Advance Adjustment | Advance Adjusted | Advance Deducted | Advances Deducted | Wage Advance Recovery | Interim Advance Recovery | Mid Month Advance | Mid-Month Advance | Weekly Advance | Weekly Payment Advance | Weekly Kharchi Advance | Kharchi Recovery | Kharchi Deduction | Kharchi Katauti | Kharchi Advance | Kharchi Adjusted | Kharchi Ded
+en MEDIUM M: Advnce | Advanse | Advence | Adavance | Advance Recovry | Avance | Advance Taken
+hi-Latn MEDIUM M: Agrim | Agrim Katauti | Agrim Vasuli | Agrim Rashi | Peshgi | Peshgi Katauti | Peshgi Vasuli | Upad | Uchal | Uchal Katauti | Uchal Vasuli | Advance Katauti | Kharchi Vasuli | Peshagi | Pesgi
+gu-Latn MEDIUM: Upad Kapat | Upaad | Upad Vasuli
+hi-Deva HIGH: अग्रिम | अग्रिम कटौती | अग्रिम वसूली | पेशगी | पेशगी वसूली | एडवांस | त्योहार अग्रिम | वेतन अग्रिम | खर्ची वसूली | खर्ची कटौती
+mr-Deva HIGH: उचल | उचल कपात | अग्रिम कपात | आगाऊ रक्कम | सण अग्रिम | उचल वसुली
+gu-Gujr HIGH: ઉપાડ | ઉપાડ કપાત | એડવાન્સ
+ta-Taml MEDIUM: முன்பணம் | முன்பணம் பிடித்தம்
+kn-Knda MEDIUM: ಮುಂಗಡ | ಮುಂಗಡ ವಸೂಲಿ
+te-Telu MEDIUM: అడ్వాన్స్ | ముందస్తు
+bn-Beng MEDIUM: অগ্রিম | অগ্রিম কর্তন
+
+@ amb.kharchi deduct_advance deduction ambiguous=deduct_advance,earn_other_allowance
+note: "Kharchi" is commonly a cash advance for expenses paid during the month and recovered at month end; in some sheets it is the amount paid. Check the column's section.
+en MEDIUM: Kharchi | Kharachi | Kharchi Amount | Kharchi Paid | Weekly Kharchi | Kharchi Amt
+hi-Deva MEDIUM: खर्ची | खर्चा
+
+@ ded.loan deduct_other deduction
+note: Records has no loan field; loan instalments are kept with other deductions (the register of advances is for advances).
+hint: Recovery of loans for specified purposes is a permitted deduction from wages (Payment of Wages Act, 1936 s.7(2)(ff)/(fff); Code on Wages, 2019 s.18) (hint, verify).
+basis: Payment of Wages Act, 1936 s.7 (India Code, https://www.indiacode.nic.in)
+en HIGH MD: Loan | Staff Loan | Employee Loan | Personal Loan | Housing Loan | House Building Loan | House Building Advance | HBA | Vehicle Loan | Two Wheeler Loan | Car Loan | Scooter Loan | Computer Loan | Laptop Loan | Mobile Loan | Company Loan | Salary Loan | Soft Loan | Interest Free Loan | Education Loan | Medical Loan | Marriage Loan | Festival Loan | Emergency Loan | Welfare Loan | Labour Welfare Fund Loan | Consumer Loan | Bank Loan
+en HIGH M: Loan EMI | EMI | Loan Instalment | Loan Installment | Loan Repayment | Loans | Loan Recovered | Loan Ded | Loan Dedn | Loan Rec | Loan Interest | Interest on Loan | Loan Interest Recovery | Interest Recovery | Loan Principal | Principal Recovery | EMI Deduction | EMI Recovery | Monthly EMI | Loan (EMI) | Loans and Advances | Loan & Advance | Loan and Advance | Loan/Advance | Advance and Loan | Housing Loan EMI | Vehicle Loan EMI | Personal Loan EMI | HBA Recovery | HBA Interest | Conveyance Advance Recovery | Motor Car Advance | Motor Cycle Advance | Computer Advance | Computer Advance Recovery
+en MEDIUM M: Lone | Loan Emi Ded | Loan Instalmnt | Installment | Instalment | Inst | Instl
+hi-Latn MEDIUM M: Rin | Rin Katauti | Rin Vasuli | Karz | Karza | Karj | Karj Hapta | Hapta | Kist | Rin Kist | Karz Kist | Loan Kist | Rin Kisht | Kisht
+mr-Latn MEDIUM: Karj Hafta | Hafta | Karja Hapta | Karj Vasuli
+hi-Deva HIGH: ऋण | ऋण कटौती | ऋण वसूली | कर्ज | कर्ज़ | किस्त | ऋण किस्त | लोन | लोन किस्त | गृह निर्माण अग्रिम
+mr-Deva HIGH: कर्ज हप्ता | हप्ता | कर्ज वसुली | कर्ज कपात
+gu-Gujr MEDIUM: લોન | લોન હપ્તો | હપ્તો
+ta-Taml MEDIUM: கடன் | கடன் தவணை
+kn-Knda MEDIUM: ಸಾಲ | ಸಾಲದ ಕಂತು
+te-Telu MEDIUM: రుణం | రుణ వాయిదా
+bn-Beng MEDIUM: ঋণ | ঋণের কিস্তি
+
+@ ded.canteen deduct_canteen deduction
+hint: Deductions for amenities and services supplied by the employer are permitted only where authorised (Payment of Wages Act, 1936 s.7(2)(e)) (hint, verify).
+basis: Payment of Wages Act, 1936 s.7 (India Code, https://www.indiacode.nic.in); common usage
+en HIGH MD: Canteen | Canteen Charges | Canteen Bill | Food Deduction | Meal Deduction | Mess | Mess Charges | Mess Bill | Tiffin | Lunch | Food Charges | Meal Charges | Food Coupon Deduction | Canteen Coupon | Canteen Coupons
+en HIGH M: Canteen Deducted | Canteen Ded Amt | Canteen Recovered | Food Recovery | Meal Recovery | Mess Deduction | Mess Recovery | Tiffin Deduction | Tiffin Charges | Lunch Deduction | Lunch Charges | Tea Charges | Tea Deduction | Snacks Deduction | Canteen Subscription | Canteen Dues | Food Bill | Canteen Exp | Canteen Expenses | Meal Card Deduction | Canteen Contribution | Subsidised Canteen Recovery | Employee Canteen Share | Canteen Employee Share | Breakfast Deduction | Dinner Deduction | Food Deduction Ded
+en MEDIUM M: Cantin | Kanteen | Canten | Cantee | Canteen Rec | Food Ded | Meal Ded | Mess Ded
+hi-Latn MEDIUM M: Bhojan Katauti | Canteen Katauti | Khana Katauti | Bhojnalay | Bhojanalay Katauti | Jalpan Katauti | Kanteen Katauti | Khanavali
+hi-Deva HIGH: कैंटीन | कैन्टीन | कैंटीन कटौती | भोजन कटौती | भोजनालय | भोजनालय कटौती | खाना कटौती | जलपान कटौती
+mr-Deva HIGH: कॅन्टीन | उपहारगृह | उपहारगृह कपात | भोजन कपात | खानावळ
+gu-Gujr MEDIUM: કેન્ટીન | ભોજન કપાત
+
+@ ded.transport deduct_other deduction
+note: Records has no transport-recovery field; it is kept with other deductions.
+basis: common usage
+en HIGH DV: Transport | Conveyance | Vehicle
+en HIGH MD: Transport Charges | Bus | Bus Charges | Bus Fare | Cab | Cab Charges | Pick Up and Drop | Pickup Drop | Transport Facility | Company Transport | Shuttle | Shuttle Charges | Bus Pass | Van Charges | Van
+en HIGH M: Transport Recovered | Bus Fare Recovery | Bus Deducted | Transport Ded Amt | Bus Ded | Cab Ded | Transport Dedn | Transportation Deduction | Transportation Recovery | Transport Contribution | Transport Subsidy Recovery | Bus Pass Recovery | Vehicle Usage Recovery | Car Usage Recovery | Own Car Use Recovery | Vehicle Recovery
+hi-Latn LOW: Bus Katauti | Vahan Katauti | Yatayat Katauti | Parivahan Katauti
+hi-Deva MEDIUM: बस कटौती | वाहन कटौती | परिवहन कटौती | यातायात कटौती | बस किराया कटौती
+mr-Deva MEDIUM: बस कपात | वाहन कपात
+
+@ ded.accommodation deduct_other deduction
+note: Records has no accommodation-recovery field; it is kept with other deductions.
+hint: Deductions for house accommodation and for amenities and services are permitted only where authorised (Payment of Wages Act, 1936 s.7(2)(d), (e)) (hint, verify).
+basis: Payment of Wages Act, 1936 s.7 (India Code, https://www.indiacode.nic.in)
+en HIGH DV: House Rent | Rent
+en HIGH MD: Quarter Rent | Quarters Rent | Quarters | Accommodation | Room Rent | Hostel Rent | Hostel Charges | Licence Fee | License Fee | Electricity Charges | Electricity | Water Charges | Light Charges | Electricity and Water | Electricity & Water | Quarter Electricity | Quarter Charges | Housing | Company Accommodation | Company Lease | Lodging | Lodging Charges | Boarding Charges | Guest House Charges | Dormitory Charges | Accommodation Charges | Housing Charges | Maintenance Charges | Society Maintenance | Furniture Hire Charges | Furniture Rent
+en HIGH M: Rent Recovered | Quarter Rent Recovered | House Rent Recovered | HRA Recovery | HRA Deduction | Accommodation Recovered | Licence Fee Recovery | License Fee Recovery | Electricity Bill Recovery | Electricity Bill | Water Bill | Power Charges | Power Bill | Quarter Allotment Recovery | Rent Free Accommodation Recovery | Perquisite Rent Recovery
+hi-Latn MEDIUM: Kiraya Katauti | Makan Kiraya Katauti | Awas Kiraya | Awas Shulk | Bijli Katauti | Bijli Bill | Pani Shulk | Bijli Pani | Quarter Kiraya | Kiraya
+hi-Deva HIGH: किराया कटौती | मकान किराया कटौती | आवास शुल्क | आवास किराया | बिजली कटौती | बिजली बिल | पानी शुल्क | बिजली पानी | किराया | लाइसेंस शुल्क
+mr-Deva MEDIUM: घरभाडे कपात | वीज बिल | वीज आकार | पाणी पट्टी | खोली भाडे
+
+@ amb.rent earn_hra earning ambiguous=earn_hra,deduct_other
+note: "Rent" may be a house rent allowance paid or a rent recovery; check the column's section.
+en MEDIUM: Rent | Rent Amount | Rent Amt | Rent Paid
+hi-Latn MEDIUM: Kiraya Rashi
+
+@ ded.fines deduct_fines deduction
+hint: Fines are permitted only for notified acts and omissions and within the statutory limit (Payment of Wages Act, 1936 s.8; Code on Wages, 2019 s.19) (hint, verify).
+basis: Payment of Wages Act, 1936 s.8 (India Code, https://www.indiacode.nic.in); Register of fines, Ease of Compliance Rules, 2017
+en HIGH MD: Fine | Fines | Penalty | Penalties | Fine Imposed | Fines Imposed | Fines Realised | Fine Realised | Late Coming Fine | Late Fine | Late Penalty | Disciplinary Fine | Fine Amount Imposed
+en HIGH M: Fine Ded | Fine Dedn | Fines Ded | Fine Recovered | Fines Recovered | Penalty Recovered | Penalty Ded | Penalty Recovery | Fine/Penalty | Fine & Penalty | Fine and Penalty | Fines and Penalties | Amount of Fine | Amount of Fine Realised | Fine Deducted | Late Mark Fine | Absence Fine | Indiscipline Fine | Misconduct Fine
+en MEDIUM M: Finne | Fyne | Panalty | Penality | Penalaty
+hi-Latn MEDIUM M: Jurmana | Jurmaana | Jurmana Katauti | Dand | Dand Rashi | Arthdand | Dand Katauti | Jurmana Vasuli
+hi-Deva HIGH: जुर्माना | जुर्माना कटौती | दंड | दण्ड | दंड राशि | अर्थदंड | जुर्माना वसूली
+mr-Deva HIGH: दंड | दंड कपात | दंड रक्कम
+gu-Gujr MEDIUM: દંડ | દંડ કપાત
+ta-Taml MEDIUM: அபராதம்
+kn-Knda MEDIUM: ದಂಡ
+te-Telu MEDIUM: జరిమానా
+bn-Beng MEDIUM: জরিমানা
+
+@ ded.damage deduct_damage deduction
+hint: Deductions for damage to or loss of goods or money are permitted only where directly attributable to the employee's neglect or default, after an opportunity to show cause (Payment of Wages Act, 1936 s.10; Code on Wages, 2019 s.18) (hint, verify).
+basis: Payment of Wages Act, 1936 ss.7(2)(c), 10 (India Code, https://www.indiacode.nic.in); Register of deductions for damage or loss
+en HIGH MD: Damage | Damages | Damage or Loss | Damage/Loss | Damage & Loss | Damage and Loss | Loss of Goods | Loss Recovery | Breakage | Breakages | Breakage Charges | Shortage | Shortages | Cash Shortage | Stock Shortage | Material Loss | Material Damage | Tool Loss | Equipment Damage | Damaged Goods | Loss or Damage | Loss/Damage | Losses
+en HIGH M: Damage Recovered | Damages Recovered | Damage Ded | Damage Dedn | Damages Ded | Breakage Recovered | Shortage Recovered | Shortage Ded | Cash Shortage Recovery | Material Loss Recovery | Tool Loss Recovery | Recovery for Damage | Recovery for Loss | Deduction for Damage or Loss | Deductions for Damage or Loss | Damage Charges | Damage Amount Recovered | Asset Damage Recovery | Asset Loss Recovery | Laptop Damage Recovery | ID Card Loss | ID Card Loss Recovery | Lost ID Card
+en MEDIUM M: Damadge | Damge | Breakge | Shortege
+hi-Latn MEDIUM M: Nuksan | Nuksaan | Nuksan Katauti | Kshati | Kshati Purti | Hani | Toot Phoot | Tootfoot | Nukasan Vasuli | Nuksan Vasuli
+hi-Deva HIGH: नुकसान | नुकसान कटौती | क्षति | क्षतिपूर्ति कटौती | हानि | टूट फूट | नुकसान वसूली
+mr-Deva HIGH: नुकसान | नुकसान भरपाई | तूट | मोडतोड | नुकसान कपात
+gu-Gujr MEDIUM: નુકસાન | નુકસાન કપાત
+
+@ ded.society deduct_society deduction
+hint: Deductions for payments to co-operative societies are permitted where authorised (Payment of Wages Act, 1936 s.7(2)) (hint, verify).
+basis: Payment of Wages Act, 1936 s.7 (India Code, https://www.indiacode.nic.in); Form II register of wages ("Society")
+en HIGH MD: Society | Co-op Society | Co op Society | Coop Society | Cooperative Society | Co-operative Society | Co-operative | Cooperative | Credit Society | Co-op Credit Society | Cooperative Credit Society | Co-operative Credit Society | Thrift Society | Thrift and Credit Society | Employees Co-op Society | Employees Cooperative Society | Staff Co-op Society | Consumer Society | Consumers Co-op Society | Housing Society | Co-op Bank | Cooperative Bank | Co-operative Bank | Society Loan | Society Share | Society Deposit | Society Subscription | Society Contribution | Society Dues | Thrift Fund | Thrift Deposit | Recurring Deposit Society | Society RD | Co-op Store | Cooperative Store | Society Store | Credit Co-op
+en HIGH M: Society Ded | Society Dedn | Society Recovered | Society EMI | Society Loan EMI | Society Loan Recovery | Society Interest | Co-op Loan | Co-op Recovery | Coop Ded | Coop Recovery | Society Shares | Share Capital Society | Society Membership | Society Thrift | Co-op Thrift | Co-op Dues | Co-op Society Dues | Society Instalment | Society Installment | Co Society | Cooperative Society Deduction
+en MEDIUM M: Socity | Soceity | Sociey | Societ | Coop | Co-op | Co op
+hi-Latn MEDIUM M: Sahakari Samiti | Sahakari Sanstha | Sahkari Samiti | Sahkari Sanstha | Sahakari Bank | Sahkari Bank | Sahakari Pat Sanstha | Patsanstha | Pat Sanstha | Sahakari Bhandar | Sahakari Samiti Katauti | Samiti Katauti | Sahkari | Sahakari
+hi-Deva HIGH: सहकारी समिति | सहकारी संस्था | सहकारी बैंक | सहकारी भंडार | सहकारी समिति कटौती | समिति | सोसाइटी | सोसायटी
+mr-Deva HIGH: पतसंस्था | सहकारी पतसंस्था | सोसायटी | सहकारी संस्था | पतपेढी | सोसायटी कर्ज
+gu-Gujr MEDIUM: સહકારી મંડળી | મંડળી | સોસાયટી | ધિરાણ મંડળી
+ta-Taml MEDIUM: கூட்டுறவு சங்கம் | கூட்டுறவு
+kn-Knda MEDIUM: ಸಹಕಾರ ಸಂಘ
+te-Telu MEDIUM: సహకార సంఘం
+bn-Beng MEDIUM: সমবায় সমিতি
+
+@ ded.union deduct_other deduction
+note: Records has no union-subscription field; it is kept with other deductions.
+basis: Trade Unions Act, 1926 / Industrial Relations Code, 2020 (check-off of union subscriptions) (India Code, https://www.indiacode.nic.in)
+en HIGH MD: Union Fee | Union Fees | Union Subscription | Union Dues | Union Fund | Union Membership | Union Membership Fee | Trade Union Subscription | Trade Union Fee | Trade Union Dues | Union Contribution | Union Levy | Union Donation | Union | Union Check Off | Union Checkoff | Check Off | Association Fee | Association Subscription | Staff Association Fee | Officers Association | Employees Association | Association Dues | Association | Federation Fee
+en MEDIUM M: Unoin Fee | Union Subcription | Union Subs | Union Sub | Uninon Fee
+hi-Latn MEDIUM: Sangh Shulk | Union Chanda | Sangathan Shulk | Union Shulk | Sangh Chanda | Union Vargani | Sanghatana Vargani | Chanda
+hi-Deva HIGH: संघ शुल्क | यूनियन चंदा | यूनियन शुल्क | संगठन शुल्क | संघ चंदा | चंदा | श्रमिक संघ शुल्क
+mr-Deva HIGH: युनियन वर्गणी | संघटना वर्गणी | वर्गणी
+gu-Gujr MEDIUM: યુનિયન ફાળો | સંઘ ફી
+
+@ ded.insurance deduct_insurance deduction
+hint: Insurance premium deductions (e.g. Life Insurance Corporation, postal insurance, Central government insurance schemes) are permitted where authorised (Payment of Wages Act, 1936 s.7(2)) (hint, verify).
+basis: Payment of Wages Act, 1936 s.7 (India Code, https://www.indiacode.nic.in); Form II register of wages ("Insurance")
+en HIGH XMD: Insurance | GPA | GMC | GTLI | GHI | GMI | GTL | LIC | Mediclaim | Medical Insurance | Health Insurance | Life Insurance | Group Insurance | Group Personal Accident | Group Mediclaim | Group Medical Cover | Group Medical Insurance | Group Health Insurance | Group Term Life Insurance | Group Term Life | Group Term Insurance | Term Insurance | Accident Insurance | Personal Accident Insurance | Insurance Premium | Parents Insurance | Parental Insurance | Parents Mediclaim | Top Up Insurance | Top-up Mediclaim | Super Top Up | Spouse Insurance | Family Floater | Family Insurance | Voluntary Insurance | Voluntary Parental Cover | Group Insurance Scheme | GIS | CGEGIS | CGHS | CGHS Contribution | Insurance Premium Employee | Workmen Compensation Insurance | Life Cover
+en HIGH M: LIC Premium | LIC Deduction | LIC Ded | LIC Policy | LIC Policies | LIC Recovery | Life Insurance Premium | Mediclaim Premium | Medical Insurance Premium | Health Insurance Premium | Insurance Ded | Insurance Dedn | Insurance Recovered | Insurance Contribution | Insurance (Employee) | Employee Insurance | Insurance Employee Share | Mediclaim (Employee) | GMC Premium | GPA Premium | GTLI Premium | Group Mediclaim Premium | Group Insurance Premium | Group Insurance Scheme Deduction | GIS Deduction | Postal Life Insurance | Postal Insurance | Postal Life Insurance Premium | RPLI | Rural Postal Life Insurance | PMJJBY | PMSBY | PM Jeevan Jyoti Bima | PM Suraksha Bima | Pradhan Mantri Jeevan Jyoti Bima Yojana | Pradhan Mantri Suraksha Bima Yojana | Accident Cover | Medical Cover | Mediclaim Policy | Health Cover | Hospitalisation Insurance | Hospitalization Insurance | Insurance Cover Recovery
+en MEDIUM M: Insurence | Insurnace | Insuarance | Insurance Premiun | Mediclame | Mediclaime | Medi Claim | Medi-claim | Med Claim | Med Insurance | Ins | Insur | Ins Premium
+hi-Latn MEDIUM M: Bima | Beema | Bima Kist | Bima Premium | Jeevan Bima | Swasthya Bima | Samuh Bima | Durghatna Bima | Bima Katauti | Vima | Vima Hapta | Jivan Vima | Aarogya Vima
+hi-Deva HIGH: बीमा | बीमा प्रीमियम | जीवन बीमा | स्वास्थ्य बीमा | समूह बीमा | दुर्घटना बीमा | बीमा कटौती | बीमा किस्त | एल.आई.सी. | एलआईसी | डाक जीवन बीमा
+mr-Deva HIGH: विमा | विमा हप्ता | जीवन विमा | आरोग्य विमा | गट विमा | अपघात विमा
+gu-Gujr MEDIUM: વીમો | વીમા પ્રીમિયમ | જીવન વીમો | એલઆઈસી
+ta-Taml MEDIUM: காப்பீடு | ஆயுள் காப்பீடு | மருத்துவக் காப்பீடு
+kn-Knda MEDIUM: ವಿಮೆ | ಜೀವ ವಿಮೆ
+te-Telu MEDIUM: బీమా | జీవిత బీమా
+ml-Mlym MEDIUM: ഇൻഷുറൻസ്
+bn-Beng MEDIUM: বীমা | জীবন বীমা
+
+@ amb.insurance_employer deduct_insurance other ambiguous=deduct_insurance
+note: The employer's insurance premium is an employer cost, not a deduction from wages; Records has no field for it. Usually leave this column unused.
+en MEDIUM XE: Insurance | Mediclaim | GMC | GPA | GTLI
+en MEDIUM M: Employer Insurance Premium | Company Paid Insurance | Insurance Employer Share | Insurance (Company)
+
+@ ded.nps deduct_other deduction
+note: Records has no NPS field; the employee's NPS contribution is kept with other deductions.
+basis: PFRDA (National Pension System) (https://www.pfrda.org.in); Income-tax Act s.80CCD
+en HIGH XMCD: NPS | National Pension Scheme | National Pension System | CPS | Contributory Pension Scheme | Contributory Pension | New Pension Scheme | NPS Tier I | NPS Tier 1
+en HIGH M: NPS Tier II | NPS Tier 2 | NPS (Employee) | Employee NPS 10% | NPS 10% | NPS @ 10% | NPS Contribution (Employee) | APY | Atal Pension Yojana | APY Contribution | DCPS | Defined Contribution Pension Scheme | NPS Voluntary | Voluntary NPS | NPS 80CCD(1) | NPS 80CCD(1B) | Pension Deduction | Pension Contribution (Employee) | Superannuation (Employee) | Employee Superannuation | Superannuation Contribution Employee
+en MEDIUM M: N P S | NPS Ded Amt | Nps Contri | Superannuation
+hi-Latn MEDIUM: Rashtriya Pension Pranali | Rashtriya Pension Yojana | Ansdayi Pension Yojana | Atal Pension | Pension Katauti
+hi-Deva HIGH: राष्ट्रीय पेंशन प्रणाली | अंशदायी पेंशन योजना | अटल पेंशन योजना | एनपीएस | पेंशन कटौती
+mr-Deva MEDIUM: राष्ट्रीय निवृत्तिवेतन योजना | परिभाषित अंशदान निवृत्तिवेतन योजना
+
+@ amb.nps_employer deduct_other other ambiguous=deduct_other
+note: The employer's NPS or superannuation contribution is an employer cost, not a deduction from wages; Records has no field for it. Usually leave this column unused.
+en MEDIUM XE: NPS | National Pension Scheme | Superannuation
+en MEDIUM M: Employer NPS 10% | Employer NPS 14% | NPS 14% | NPS @ 14% | NPS 80CCD(2) | Corporate NPS | Company NPS | Employer Superannuation | Superannuation Fund | Superannuation (Employer) | Superannuation Contribution | Super Annuation
+
+@ ded.other deduct_other deduction
+basis: Form II register of wages ("Others", "Recoveries"), Ease of Compliance Rules, 2017 (https://labour.gov.in)
+en HIGH MP: Other Deduction | Oth Deduction | Others Deduction | Misc Deduction | Miscellaneous Deduction | Sundry Deduction | Other Recovery | Misc Recovery | Miscellaneous Recovery | Sundry Recovery | Additional Deduction | Addl Deduction | Extra Deduction | General Deduction | Excess Payment Recovery | Excess Paid Recovery | Excess Salary Recovery | Over Payment Recovery | Overpayment Recovery | Salary Recovery | Wage Recovery | Payroll Recovery | Previous Month Recovery | Last Month Recovery | Arrear Recovery | Arrears Recovery | Adjustment Deduction | Salary Adjustment Deduction | Manual Deduction | One Time Deduction | Onetime Deduction | Voluntary Deduction | Court Order Deduction | Court Attachment | Attachment of Wages | Garnishee | Maintenance Deduction | Mobile Recovery | Mobile Deduction | Phone Bill Recovery | Telephone Recovery | Telephone Deduction | Internet Recovery | ID Card Recovery | Uniform Recovery | Uniform Deduction | Shoe Recovery | Shoe Deduction | Tool Recovery | Notice Pay Recovery | Notice Period Recovery | Notice Shortfall Recovery | Notice Buyout | Notice Period Buyout | Notice Pay Deduction | Training Cost Recovery | Bond Recovery | Bond Amount Recovery | Joining Bonus Recovery | Relocation Recovery | Gift Recovery | Club Fee | Club Subscription | Club Membership | Recreation Club | Sports Club | Gym Deduction | Gym Fee | Library Fee | Temple Fund | Charity | Donation | Donations | PM Relief Fund | Prime Minister's National Relief Fund | PM Cares | PM CARES Fund | CM Relief Fund | Chief Minister's Relief Fund | Flag Day Fund | Armed Forces Flag Day Fund | Benevolent Fund | Staff Benevolent Fund | Welfare Society | Death Relief Fund | Death Fund | Funeral Fund | Mutual Benefit Fund | Employee Welfare Trust | Absence Deduction | Absent Deduction | Absenteeism Deduction | LOP Deduction | LWP Deduction | Loss of Pay Deduction | Leave Without Pay Deduction | Late Deduction | Late Mark Deduction | Late Coming Deduction | Half Day Deduction | Short Hours Deduction | Short Attendance Deduction | Leave Deduction | Unauthorised Absence Deduction | Strike Deduction | Go Slow Deduction | Perquisite Recovery | Perquisite Deduction | Salary Hold | Salary on Hold | Stop Payment | Advance Tax Recovery | Rounding Off Deduction | Round Off Deduction | Previous Employer Recovery | Gratuity Recovery | Leave Encashment Recovery | Excess Leave Recovery | Excess Incentive Recovery | Excess Bonus Recovery | Excess Allowance Recovery | Asset Recovery | Laptop Recovery | SIM Card Recovery | Data Card Recovery | Key Loss Recovery | Medical Recovery | Medical Bill Recovery | Hospital Recovery
+en HIGH M: Other Deductions | Oth Ded | Others Ded | Other Ded | Misc Ded | Misc Dedn | Oth Dedn | Other Dedn | Other Recoveries | Others Recovery | Others Recoveries | Recoveries Others | Deductions Others | Deduction Others | Others (Deductions) | Deductions (Others) | Other Deductions Total | Recovery | Recoveries | Recov | Recovered | Amount Recovered | Recovery Amount | Total Recovery | Total Recoveries | Sundry Recoveries | Recovery (Others) | Recovery Others
+en MEDIUM M: Other Deductn | Other Dedcution | Othr Deduction | Misc Recov | Recovry | Recovary | Recovey
+hi-Latn MEDIUM M: Anya Katauti | Anya Katautiyan | Vividh Katauti | Vasuli | Wasooli | Vasooli | Katauti Anya | Itar Kapat | Anya Kapat | Itar Vasuli | Dharmada | Daan | Chanda Daan
+hi-Deva HIGH: अन्य कटौती | अन्य कटौतियाँ | विविध कटौती | वसूली | अन्य वसूली | दान | धर्मादा | प्रधानमंत्री राहत कोष | मुख्यमंत्री राहत कोष | अनुपस्थिति कटौती
+mr-Deva HIGH: इतर कपात | इतर वसुली | वसुली | विविध कपात | धर्मादाय | देणगी
+gu-Gujr MEDIUM: અન્ય કપાત | વસૂલાત | પરચુરણ કપાત
+ta-Taml MEDIUM: இதர பிடித்தம் | பிற பிடித்தங்கள்
+kn-Knda MEDIUM: ಇತರ ಕಡಿತ
+te-Telu MEDIUM: ఇతర మినహాయింపులు
+bn-Beng MEDIUM: অন্যান্য কর্তন
+
+@ amb.deductions total_deductions other ambiguous=total_deductions,deduct_other
+note: "Deductions" alone may be the total of all deductions or a single other deduction; compare it with the other deduction columns.
+en MEDIUM: Deduction | Deductions | Ded | Deds | Dedn | Dedns | Deducted | Less | Less Deductions | Deduction Amount | Deductions Amount | Deduction Amt | Deductions Amt
+hi-Latn MEDIUM: Katauti | Kataoti | Kataouti | Katautiyan | Kapat | Kapaat
+hi-Deva MEDIUM: कटौती | कटौतियाँ | कटौतियां
+mr-Deva MEDIUM: कपात
+gu-Gujr MEDIUM: કપાત
+ta-Taml MEDIUM: பிடித்தம் | பிடித்தங்கள்
+kn-Knda MEDIUM: ಕಡಿತ
+te-Telu MEDIUM: మినహాయింపు | కోత
+bn-Beng MEDIUM: কর্তন
+
+@ amb.round_off deduct_other other ambiguous=deduct_other,earn_other_allowance
+note: A rounding adjustment may be added to or deducted from pay; check the sign of the values.
+en MEDIUM M: Round Off | Rounding Off | Rounding | Round Off Adjustment | Rounding Adjustment | Rounding Difference | Round Off Diff | Roundoff | Net Pay Rounding | Coin Adjustment | Paise Adjustment | Rounded Off | Adjustment | Adjustments | Salary Adjustment | Pay Adjustment | Misc Adjustment | Other Adjustment | Previous Month Adjustment | Adj | Adjst | Adjmt
+hi-Latn MEDIUM: Samayojan | Puran Ank
+hi-Deva MEDIUM: समायोजन | पूर्णांकन

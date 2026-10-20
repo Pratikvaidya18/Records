@@ -115,6 +115,7 @@ type RuleLeaveState struct {
 	EarnedRemarks   string               `json:"earned_leave_remarks"`
 	CarryForwardMax *float64             `json:"el_carry_forward_max"`
 	Annual          bool                 `json:"earned_leave_is_annual"`
+	Encashment      string               `json:"encashment"`
 	Provenance      workforce.Provenance `json:"provenance"`
 }
 

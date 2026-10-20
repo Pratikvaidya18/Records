@@ -1,0 +1,487 @@
+# Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+# Employee master and identity columns. Aadhaar, PAN and bank account numbers
+# map to fields that Records stores masked (last four digits only).
+
+@ id.employee_code employee_code identity
+basis: Form A/Form I employee register, Ease of Compliance Rules, 2017 (https://labour.gov.in); common usage
+en HIGH N: Emp Code | Employee Code | Emp ID | Employee ID | Staff ID | Staff Code | Worker ID | Worker Code | Associate ID | Associate Code | Payroll Code | Payroll ID | E Code | ECode | Emp Cd | Empl Code | Empl ID | EmpCode | EmpID | Labour ID | Contract Worker ID | HRMS ID | HR ID | Employee Ref | Employee Reference | Unique Employee ID | Employee Unique ID
+en HIGH NV: Token | Ticket | Badge | Personnel | Pers | Emp | Employee | Staff | Workman | Gate Pass | Punch Card | Clock Card | Payroll | Card | EmpNo
+en HIGH: Employee No | Emp No | Employee Number | Emp Number | Token No | Token Number | Ticket No | Ticket Number | Badge No | Badge ID | Personnel No | Personnel Number | Pers No | Staff No | Staff Number | Worker No | Worker Number | Workman No | Card No | Punch Card No | Clock No | Gate Pass No | Employee Code No | Emp Code No | Employee ID No | Emp ID No | E-Code | E Code No | Employee Serial No | Muster Roll No | Register Serial No | Sl No in Employee Register | Serial No in Register of Employees | Code No | Payroll No | Payroll Number | Staff ID No | Associate No | Associate Number | Worker Code No
+en MEDIUM: Code | ID | Emp. Code | Emp Cod | Employe Code | Employee Cd | Employe ID | Empolyee Code | Emplyee Code | Employee Id Number
+hi-Latn MEDIUM: Karmchari Kramank | Karmchari Code | Karmchari Sankhya | Karmachari Kramank | Karmchari Kod | Karmchari ID | Kamgar Kramank | Kamgar Code | Token Kramank | Kramank | Karmchari Sanket | Kaamgaar Kramank
+hi-Deva HIGH: कर्मचारी क्रमांक | कर्मचारी कोड | कर्मचारी संख्या | कर्मचारी आईडी | कर्मचारी सं. | कर्मचारी कूट | टोकन नंबर | टोकन क्रमांक
+mr-Deva HIGH: कामगार क्रमांक | कर्मचारी क्रमांक | कामगार कोड | टोकन क्रमांक
+gu-Gujr MEDIUM: કર્મચારી કોડ | કર્મચારી નંબર | ટોકન નંબર
+ta-Taml MEDIUM: பணியாளர் எண் | ஊழியர் எண்
+kn-Knda MEDIUM: ನೌಕರರ ಸಂಖ್ಯೆ | ಉದ್ಯೋಗಿ ಸಂಖ್ಯೆ
+te-Telu MEDIUM: ఉద్యోగి సంఖ్య | ఉద్యోగి కోడ్
+ml-Mlym MEDIUM: ജീവനക്കാരന്റെ നമ്പർ
+bn-Beng MEDIUM: কর্মচারী নম্বর | কর্মী কোড
+
+@ id.name name identity
+basis: Form A/Form I employee register; Form II register of wages ("Name"), Ease of Compliance Rules, 2017
+en HIGH: Employee Name | Emp Name | Full Name | Worker Name | Staff Name | Name of Employee | Name of the Employee | Employee Full Name | Name of Worker | Name of the Worker | Name of Workman | Name of the Workman | Workman Name | Associate Name | Employee's Name | Employees Name | Name of Employee (in Full) | Name in Full | Full Name of Employee | Name of Person Employed | Name of the Person Employed | Employee Name (as per Aadhaar) | Name as per Aadhaar | Name as per Bank | Name as per PAN | Name as per Records | Emp Full Name | Empl Name | Name of the Contract Labour | Name of Contract Labour | Contract Labour Name | Labour Name | Labourer Name | Name of Labour | Candidate Name | Member Name | Insured Person Name | IP Name | Name of Insured Person | Member Name (as per UAN) | Name of Member | Beneficiary Name | Payee Name | Staff Full Name | Employee Nm | Emp Nm
+en MEDIUM: Employe Name | Empolyee Name | Emplyee Name | Employee Nmae | Name of Emp | Name of Empl | Nam | E Name | Ename | EmpName | Worker | Workman
+hi-Latn MEDIUM: Karmchari Ka Naam | Karmchari Naam | Karmachari Ka Naam | Karmchari Ka Nam | Kamgar Ka Naam | Kamgarache Nav | Kamgarache Naav | Shramik Ka Naam | Majdoor Ka Naam | Poora Naam | Pura Naam | Naam | Nam
+hi-Deva HIGH: कर्मचारी का नाम | कर्मचारी नाम | श्रमिक का नाम | मजदूर का नाम | पूरा नाम | नाम | कामगार का नाम
+mr-Deva HIGH: कामगाराचे नाव | कर्मचाऱ्याचे नाव | पूर्ण नाव | नाव
+gu-Gujr HIGH: કર્મચારીનું નામ | નામ | પૂરું નામ
+ta-Taml HIGH: பணியாளர் பெயர் | ஊழியர் பெயர் | பெயர்
+kn-Knda HIGH: ನೌಕರರ ಹೆಸರು | ಉದ್ಯೋಗಿಯ ಹೆಸರು | ಹೆಸರು
+te-Telu HIGH: ఉద్యోగి పేరు | పేరు
+ml-Mlym HIGH: ജീവനക്കാരന്റെ പേര് | പേര്
+bn-Beng HIGH: কর্মচারীর নাম | নাম
+pa-Guru MEDIUM: ਕਰਮਚਾਰੀ ਦਾ ਨਾਮ | ਨਾਮ
+or-Orya MEDIUM: କର୍ମଚାରୀଙ୍କ ନାମ
+
+@ id.father_or_spouse father_or_spouse identity
+basis: Form A/Form I employee register ("Father's/Husband's name"), Ease of Compliance Rules, 2017; EPFO/ESIC registration forms
+en HIGH: Father Name | Fathers Name | Father's Name | Father/Husband Name | Father or Husband Name | Father or Spouse Name | Father Spouse Name | Father/Spouse Name | Father's/Husband's Name | Fathers/Husbands Name | Father's or Husband's Name | Name of Father/Husband | Name of Father or Husband | Name of Father | Father | Husband Name | Husband's Name | Husbands Name | Spouse Name | Spouse | Guardian Name | Guardian | Father/Guardian Name | Father or Guardian Name | F/H Name | F H Name | FH Name | S/o D/o W/o | S/O | D/O | S/o | Son of | Daughter of | Wife of | Relation Name | Relative Name | Name of Relative | Father/Husband | Father's/Spouse Name | Father / Mother / Spouse Name | Father/Mother Name | Mother Name | Mother's Name | Mothers Name | Parent Name | Parent's Name | Parents Name | Father's Full Name | Husband's Full Name
+en MEDIUM: Fater Name | Fathers Nmae | Father Nm | Fthr Name | Fath Name | Father Husband | Fathers Husbands Name
+hi-Latn MEDIUM: Pita Ka Naam | Pita Ka Nam | Pita Pati Ka Naam | Pita/Pati Ka Naam | Pati Ka Naam | Pita Ya Pati Ka Naam | Vadilanche Nav | Vadilache Nav | Navryache Nav | Valid | Pitaji Ka Naam
+hi-Deva HIGH: पिता का नाम | पिता/पति का नाम | पिता या पति का नाम | पति का नाम | अभिभावक का नाम | पिता | पति/पिता का नाम
+mr-Deva HIGH: वडिलांचे नाव | वडिलांचे/पतीचे नाव | पतीचे नाव
+gu-Gujr HIGH: પિતાનું નામ | પિતા/પતિનું નામ | પતિનું નામ
+ta-Taml HIGH: தந்தை பெயர் | தந்தை/கணவர் பெயர்
+kn-Knda HIGH: ತಂದೆಯ ಹೆಸರು | ತಂದೆ/ಪತಿಯ ಹೆಸರು
+te-Telu HIGH: తండ్రి పేరు | తండ్రి/భర్త పేరు
+ml-Mlym HIGH: പിതാവിന്റെ പേര്
+bn-Beng HIGH: পিতার নাম | পিতা/স্বামীর নাম
+
+@ id.gender gender identity
+basis: Form A employee register ("Sex"); common usage
+en HIGH: Gender | Sex | M/F | Male/Female | Gender (M/F) | Sex (M/F) | Gender Code | Sex Code | Gender (Male/Female) | Male Female | M F | Gender/Sex | Sex/Gender | Gendar | Gender Type | Gen | Gndr | Male/Female/Transgender | Gender Identity
+hi-Latn MEDIUM: Ling | Stri/Purush | Purush/Stri | Purush/Mahila | Linga
+hi-Deva HIGH: लिंग | स्त्री/पुरुष | पुरुष/महिला | पुरुष/स्त्री
+mr-Deva HIGH: लिंग | स्त्री/पुरुष
+gu-Gujr HIGH: જાતિ | લિંગ
+ta-Taml HIGH: பாலினம்
+kn-Knda HIGH: ಲಿಂಗ
+te-Telu HIGH: లింగం
+ml-Mlym HIGH: ലിംഗം
+bn-Beng HIGH: লিঙ্গ
+
+@ id.dob dob identity
+basis: Form A employee register ("Date of birth"); common usage
+en HIGH X: Date of Birth | DOB | Birth Date | Birthdate | Birth Dt | Date Of Birth (DD/MM/YYYY) | DOB (DD/MM/YYYY) | DOB (DD-MM-YYYY) | Date of Birth (DD-MM-YYYY) | DOB (DD-MMM-YYYY) | Date of Birth (YYYY-MM-DD) | DOB (YYYY-MM-DD) | Birthday | Dt of Birth | Dt. of Birth | Date Birth | DtOB | D-O-B | Birth Date (DD/MM/YYYY) | DOB as per Aadhaar | Date of Birth as per Records | Emp DOB | Employee DOB | Employee Date of Birth
+en MEDIUM: Date of Brith | Date of Brth | Dob Date | Date of Birh | Birth Day
+hi-Latn MEDIUM: Janm Tithi | Janma Tithi | Janmtithi | Janm Dinank | Janma Dinank | Janm Tarikh | Janma Tarikh | Janam Tithi | Janam Tarikh
+hi-Deva HIGH: जन्म तिथि | जन्मतिथि | जन्म दिनांक | जन्म तारीख | जन्म की तारीख | जन्म तिथी
+mr-Deva HIGH: जन्म तारीख | जन्मतारीख | जन्म दिनांक
+gu-Gujr HIGH: જન્મ તારીખ
+ta-Taml HIGH: பிறந்த தேதி
+kn-Knda HIGH: ಜನ್ಮ ದಿನಾಂಕ | ಹುಟ್ಟಿದ ದಿನಾಂಕ
+te-Telu HIGH: పుట్టిన తేదీ | జన్మ తేదీ
+ml-Mlym HIGH: ജനന തീയതി
+bn-Beng HIGH: জন্ম তারিখ
+
+@ id.doj doj identity
+basis: Form A employee register ("Date of entry into service"); EPFO ECR/ESIC registration ("Date of joining")
+en HIGH X: Date of Joining | DOJ | Joining Date | Date Joined | Join Date | Date of Appointment | Appointment Date | Date of Entry | Entry Date | Joining Dt | Date of Employment | Employment Date | Employment Start Date | Start Date | Hire Date | Date of Hire | Service Start Date | Date of Entry into Service | Date of Entry in Service | Date of Commencement of Employment | Commencement Date | Date of Engagement | Engagement Date | Dt of Joining | Dt. of Joining | Date Of Joining (DD/MM/YYYY) | DOJ (DD/MM/YYYY) | DOJ (DD-MM-YYYY) | DOJ (YYYY-MM-DD) | Joined On | Joining On | Date of Joining Service | Original Date of Joining | Group DOJ | DOJ in Company | Date of Joining in Organisation | Date of Joining the Establishment | Date of Deployment | Deployment Date | Onboarding Date | Effective Date of Joining | DOJ (Group) | Date of Joining (Group)
+en MEDIUM: Date of Joinning | Date of Joning | Date of Jioning | Joinng Date | Joining Dated | Doj Date
+hi-Latn MEDIUM: Niyukti Tithi | Niyukti Dinank | Karyagrahan Tithi | Bharti Tithi | Bharti Dinank | Kaam Par Aane Ki Tithi | Seva Mein Pravesh Ki Tithi | Rujhu Dinank | Ruju Tarikh | Kamavar Hajar Tarikh
+hi-Deva HIGH: नियुक्ति तिथि | नियुक्ति दिनांक | कार्यग्रहण तिथि | कार्यभार ग्रहण तिथि | भर्ती तिथि | भर्ती दिनांक | सेवा में प्रवेश की तिथि | नियुक्ति की तारीख | कार्य ग्रहण दिनांक
+mr-Deva HIGH: रुजू दिनांक | रुजू तारीख | नियुक्ती दिनांक | कामावर हजर तारीख
+gu-Gujr HIGH: જોડાવાની તારીખ | નિમણૂક તારીખ
+ta-Taml HIGH: பணியில் சேர்ந்த தேதி | சேர்ந்த தேதி
+kn-Knda HIGH: ಸೇರಿದ ದಿನಾಂಕ | ನೇಮಕಾತಿ ದಿನಾಂಕ
+te-Telu HIGH: చేరిన తేదీ | నియామక తేదీ
+ml-Mlym HIGH: ചേർന്ന തീയതി
+bn-Beng HIGH: যোগদানের তারিখ
+
+@ id.recruitment_date recruitment_date identity
+basis: Inter-State Migrant Workmen (Regulation of Employment and Conditions of Service) Central Rules, 1980 (register of workmen: date of recruitment)
+en HIGH: Date of Recruitment | Recruitment Date | Recruited On | Date Recruited | Migrant Recruitment Date | Date of Recruitment (Migrant)
+
+@ id.dol dol identity
+basis: Form A employee register ("Date of exit"); EPFO exit date ("DOE"); common usage
+en HIGH X: Date of Leaving | DOL | Leaving Date | Exit Date | Relieving Date | Date of Exit | Date of Separation | Separation Date | Last Working Day | LWD | Last Working Date | Last Day Worked | Date of Relieving | Termination Date | Date of Termination | Date of Discharge | Discharge Date | Date of Discharge/Dismissal | Date of Dismissal | Dismissal Date | Date of Cessation | Cessation Date | Date of Cessation of Employment | Date of Exit from Service | DOE | Exit Dt | Leaving Dt | Dt of Leaving | Dt. of Leaving | Left On | Left Date | Date Left | Resigned On | Relieved On | Date Relieved | Retirement Date | Date of Retirement | Superannuation Date | Date of Superannuation | End Date | Employment End Date | Service End Date | Date of Death | Date of Exit (DD/MM/YYYY) | DOL (DD/MM/YYYY) | Exit Date (DD-MM-YYYY) | Separation Dt | Date of Resignation | Resignation Date
+en MEDIUM: Date of Leaveing | Date of Leving | Leving Date | Releiving Date | Releving Date | Relieveing Date
+hi-Latn MEDIUM: Seva Samapti Tithi | Seva Mukti Tithi | Kaam Chhodne Ki Tithi | Tyagpatra Tithi | Karyamukti Tithi | Sevanivritti Tithi | Kamavarun Kami Tarikh
+hi-Deva HIGH: सेवा समाप्ति तिथि | सेवा मुक्ति तिथि | कार्यमुक्ति तिथि | काम छोड़ने की तिथि | सेवानिवृत्ति तिथि | त्यागपत्र तिथि | सेवा से निकास की तिथि
+mr-Deva HIGH: कामावरून कमी केल्याची तारीख | सेवा समाप्ती दिनांक | कार्यमुक्त दिनांक | सेवानिवृत्ती दिनांक
+gu-Gujr MEDIUM: નોકરી છોડ્યાની તારીખ | છૂટા થયાની તારીખ
+ta-Taml MEDIUM: பணி விலகிய தேதி
+kn-Knda MEDIUM: ಸೇವೆ ತೊರೆದ ದಿನಾಂಕ
+te-Telu MEDIUM: విడిచిన తేదీ
+bn-Beng MEDIUM: চাকরি ছাড়ার তারিখ
+
+@ id.termination_reason termination_reason identity
+basis: EPFO exit reason codes; Form A employee register ("Reason for exit")
+en HIGH: Reason for Leaving | Reason of Leaving | Reason of Exit | Reason for Exit | Exit Reason | Leaving Reason | Separation Reason | Reason for Separation | Reason for Termination | Termination Reason | Cause of Exit | Cause of Leaving | Exit Type | Separation Type | Mode of Exit | Exit Mode | Reason for Discharge | Reason for Discharge/Dismissal | Reason of Discharge | Reason for Cessation | Exit Code | Reason Code (Exit) | Leaving Reason Code | Reason of Separation | Reason for Relieving
+hi-Latn LOW: Sewa Samapti Ka Karan | Chhodne Ka Karan | Kami Karnyache Karan
+hi-Deva MEDIUM: सेवा समाप्ति का कारण | छोड़ने का कारण | निकास का कारण
+mr-Deva MEDIUM: कामावरून कमी करण्याचे कारण | सोडण्याचे कारण
+
+@ id.designation designation identity
+basis: Form A employee register ("Designation"); Form II register of wages ("Designation")
+en HIGH: Designation | Desig | Desg | Desgn | Designation Name | Job Title | Title | Position | Position Title | Role | Job Role | Post | Post Name | Name of Post | Cadre | Designation/Category | Designation/Occupation | Occupation | Designation Code | Job Designation | Current Designation | Present Designation | Grade/Designation | Designation/Grade | Job Position | Rank | Trade | Trade Name | Job Name | Job | Job Profile | Profession | Employee Designation | Emp Designation | Worker Designation | Designation of Employee | Category/Designation | Designations | Desig. | Dsg
+en MEDIUM: Designaton | Desigantion | Designtion | Desination | Disignation | Dsignation | Deignation
+hi-Latn MEDIUM: Padnaam | Padnam | Pad | Pad Naam | Pad Ka Naam | Hudda | Huddha | Padvi | Vyavsay
+hi-Deva HIGH: पदनाम | पद | पद का नाम | पदवी | व्यवसाय | ओहदा
+mr-Deva HIGH: हुद्दा | पदनाम | पद
+gu-Gujr HIGH: હોદ્દો | પદ
+ta-Taml HIGH: பதவி | பணிநிலை
+kn-Knda HIGH: ಹುದ್ದೆ | ಪದನಾಮ
+te-Telu HIGH: హోదా | పదవి
+ml-Mlym HIGH: തസ്തിക | പദവി
+bn-Beng HIGH: পদবী | পদ
+
+@ id.department department identity
+basis: common usage
+en HIGH: Department | Dept | Deptt | Dept. | Dept Name | Department Name | Division | Division Name | Function | Function Name | Section | Section Name | Sub Department | Sub-Department | Sub Dept | Department Code | Dept Code | Business Unit | BU | Unit/Department | Department/Section | Dept/Section | Department/Division | Vertical | Team | Team Name | Process | Line of Business | LOB | Shop | Shop Floor | Cost Centre | Cost Center | Cost Centre Name | CC | Profit Centre | Work Area | Area of Work
+en MEDIUM: Departmnet | Depatment | Departmet | Deparment | Dpt | Dpt.
+hi-Latn MEDIUM: Vibhag | Vibhaag | Anubhag | Vibhag Ka Naam | Khata | Vibhaag Naam
+hi-Deva HIGH: विभाग | अनुभाग | विभाग का नाम | खंड
+mr-Deva HIGH: विभाग | खाते | उपविभाग
+gu-Gujr HIGH: વિભાગ | ખાતું
+ta-Taml HIGH: துறை | பிரிவு
+kn-Knda HIGH: ಇಲಾಖೆ | ವಿಭಾಗ
+te-Telu HIGH: విభాగం
+ml-Mlym HIGH: വകുപ്പ് | വിഭാഗം
+bn-Beng HIGH: বিভাগ
+
+@ id.location location_name identity
+basis: Ease of Compliance Rules, 2017 ("Name of the establishment"); common usage
+en HIGH: Location | Branch | Site | Work Location | Establishment | Branch Name | Location Name | Unit | Plant | Factory | Office | Work Place | Workplace | Place of Work | Work Site | Worksite | Site Name | Unit Name | Plant Name | Factory Name | Office Name | Office Location | Base Location | Branch Office | Location Code | Branch Code | Site Code | Unit Code | Plant Code | Name of Establishment | Name of the Establishment | Establishment Name | Name of Factory | Name of the Factory | Name of Shop/Establishment | Shop Name | Store | Store Name | Outlet | Outlet Name | Depot | Warehouse | Godown | Project Site | Project Location | Project | Project Name | Deployment Location | Deployed At | Client Site | Client Location | Client Name / Site | Posted At | Place of Posting | Posting Location | Location of Work | Location of Work Place | Place of Employment | Workplace Location | Work Station | Workstation Location | Zone | Region | Circle | Area | Territory | Cluster | City | Work City | Location/Branch | Branch/Location | Site/Location | Location/Site | Unit/Location | Sub Location | Sub-Location | Building | Campus | Hub | Mine | Estate | Garden | Mill | Workshop | Office Address Location
+en MEDIUM: Locaton | Loaction | Brach | Branh | Locn | Loc | Bnch | Brn
+hi-Latn MEDIUM: Sthan | Karyasthal | Karya Sthal | Shakha | Shakha Ka Naam | Sansthan | Sansthan Ka Naam | Karkhana | Karkhane Ka Naam | Kaam Ki Jagah | Ikai | Karyalay | Daftar | Kamache Thikan | Thikan
+hi-Deva HIGH: स्थान | कार्यस्थल | कार्य स्थल | शाखा | शाखा का नाम | संस्थान | संस्थान का नाम | कारखाना | कारखाने का नाम | कार्यालय | इकाई | प्रतिष्ठान | प्रतिष्ठान का नाम
+mr-Deva HIGH: कामाचे ठिकाण | ठिकाण | शाखा | आस्थापना | आस्थापनेचे नाव | कारखाना | कार्यालय
+gu-Gujr HIGH: સ્થળ | શાખા | કામનું સ્થળ | સંસ્થા | કારખાનું
+ta-Taml HIGH: இடம் | கிளை | பணியிடம் | நிறுவனம்
+kn-Knda HIGH: ಸ್ಥಳ | ಶಾಖೆ | ಕೆಲಸದ ಸ್ಥಳ | ಸಂಸ್ಥೆ
+te-Telu HIGH: ప్రదేశం | శాఖ | పని ప్రదేశం | సంస్థ
+ml-Mlym HIGH: സ്ഥലം | ശാഖ | ജോലിസ്ഥലം
+bn-Beng HIGH: স্থান | শাখা | কর্মস্থল | প্রতিষ্ঠান
+
+@ id.contractor contractor identity
+basis: Contract Labour (Regulation and Abolition) Central Rules, 1971 / OSH Code, 2020 (registers of contractors); common usage
+en HIGH: Contractor | Contractor Name | Name of Contractor | Name of the Contractor | Contractor Firm | Contractor Firm Name | Contractor Agency | Agency | Agency Name | Name of Agency | Manpower Agency | Manpower Supplier | Manpower Contractor | Labour Contractor | Labour Supplier | Contractor Code | Contractor ID | Agency Code | Contractor/Agency | Agency/Contractor | Vendor | Vendor Name | Vendor Code | Service Provider | Service Provider Name | Outsourcing Agency | Staffing Agency | Staffing Partner | Third Party Agency | Third Party Vendor | Sub Contractor | Subcontractor | Sub-Contractor | Contractor Licence Holder | Principal Contractor | Name and Address of Contractor | Contractor Establishment | Outsourcing Partner | Placement Agency | Security Agency | Housekeeping Agency
+en MEDIUM: Contrator | Contracter | Contactor | Contractor Nm | Contr Name | Contr
+hi-Latn MEDIUM: Thekedar | Thekedaar | Thekedar Ka Naam | Theka Agency | Thekedar Firm | Thekedar Sanstha | Kantraktdar | Thekedarache Nav
+hi-Deva HIGH: ठेकेदार | ठेकेदार का नाम | ठेकेदार फर्म | ठेका एजेंसी | संविदाकार | ठेकेदारी संस्था
+mr-Deva HIGH: कंत्राटदार | कंत्राटदाराचे नाव | ठेकेदार
+gu-Gujr HIGH: કોન્ટ્રાક્ટર | ઠેકેદાર | કોન્ટ્રાક્ટરનું નામ
+ta-Taml MEDIUM: ஒப்பந்ததாரர் | ஒப்பந்தக்காரர்
+kn-Knda MEDIUM: ಗುತ್ತಿಗೆದಾರ
+te-Telu MEDIUM: కాంట్రాక్టర్ | గుత్తేదారు
+ml-Mlym MEDIUM: കരാറുകാരൻ
+bn-Beng MEDIUM: ঠিকাদার
+
+@ id.engaged_via engaged_via identity
+basis: common usage
+en HIGH: Engaged Via | Engagement Type | Engagement Mode | Mode of Engagement | Direct/Contract | Direct or Contract | Direct/Contractor | Hiring Type | Hire Type | Hiring Mode | Mode of Hiring | Sourcing Type | Recruitment Type | Employment Through | Engaged Through | Employed Through | On Roll/Off Roll | On Roll / Off Roll | Payroll Type | Payroll Category | Roll Type | On Rolls | Off Rolls | Roll Status | Direct/Indirect | Direct Indirect | Labour Type | Labor Type
+hi-Deva MEDIUM: प्रत्यक्ष/ठेका
+
+@ id.nature nature identity
+basis: Form A employee register ("Category: permanent / temporary / ...") ; common usage
+en HIGH: Employment Type | Emp Type | Employee Type | Type of Employment | Nature of Employment | Employment Nature | Employment Status | Category of Employment | Employment Category | Worker Type | Worker Category | Workman Category | Permanent/Temporary | Permanent/Contract | Permanent/Casual | Staff Type | Staff Category | Employee Category | Emp Category | Type of Employee | Employee Status Type | Contract Type | Type of Contract | Employment Term | Tenure Type | Appointment Type | Type of Appointment | Status of Employment | Nature of Appointment | Employee Class | Worker Class | Class of Employee | Classification of Employee | Category (Permanent/Temporary/Casual/Badli/Apprentice) | Regular/Casual | Fixed Term | Fixed Term/Permanent
+hi-Latn MEDIUM: Rozgar Ka Prakar | Niyojan Ka Prakar | Sthayi/Asthayi | Karmchari Shreni | Naukri Ka Prakar | Kayam/Hangami
+hi-Deva HIGH: रोजगार का प्रकार | नियोजन का प्रकार | स्थायी/अस्थायी | कर्मचारी श्रेणी | नियुक्ति का प्रकार | सेवा का प्रकार
+mr-Deva HIGH: कायम/हंगामी | नोकरीचा प्रकार | कामगार प्रकार | कर्मचारी प्रकार
+gu-Gujr MEDIUM: કાયમી/હંગામી | નોકરીનો પ્રકાર
+
+@ amb.status nature identity ambiguous=nature,termination_reason
+note: "Status" may be the type of employment or whether the employee is active or has left; check the values.
+en MEDIUM: Status | Emp Status | Employee Status | Active/Inactive | Active Status | Employment Active
+
+@ id.skill skill_category identity
+basis: Minimum-wage notifications (unskilled, semi-skilled, skilled, highly skilled) (https://clc.gov.in)
+en HIGH: Skill | Skill Category | Skill Level | Skill Type | Skill Grade | Skill Class | Skill Classification | Category of Skill | Skilled/Unskilled | Skilled/Semi-skilled/Unskilled | Skill Category (Unskilled/Semi-skilled/Skilled/Highly Skilled) | Minimum Wage Category | Min Wage Category | MW Category | Wage Category | Category as per Minimum Wages | Skill Set Category | Worker Skill | Skilled Category | Skilled Unskilled | Skill Level (MW) | Classification (Skill) | Category of Worker (Skill) | Skill Cat | Skl Category
+en MEDIUM: Skil Category | Skill Catagory | Skill Categry | Skilled
+hi-Latn MEDIUM: Kaushal Shreni | Kaushal Star | Kushal/Akushal | Kushal Ardhkushal Akushal | Kaushal Shreni (Nyuntam Vetan) | Kushal | Akushal | Ardh Kushal | Ardhkushal | Kushalta
+hi-Deva HIGH: कौशल श्रेणी | कौशल स्तर | कुशल/अकुशल | कुशल/अर्धकुशल/अकुशल | अकुशल | अर्धकुशल | कुशल | अति कुशल | न्यूनतम वेतन श्रेणी
+mr-Deva HIGH: कुशल/अकुशल | कौशल्य श्रेणी | कौशल्य वर्ग
+gu-Gujr MEDIUM: કુશળ/અકુશળ | કૌશલ્ય શ્રેણી
+ta-Taml LOW: திறன் பிரிவு
+kn-Knda LOW: ಕೌಶಲ ವರ್ಗ
+
+@ amb.category skill_category identity ambiguous=skill_category,designation,nature
+note: "Category" may be the minimum-wage skill category, the designation or the type of employment; check the values.
+en MEDIUM: Category | Cat | Catg | Grade | Grade Name | Grade Code | Band | Level | Emp Grade | Employee Grade | Class | Classification | Shreni
+hi-Deva MEDIUM: श्रेणी | वर्ग | ग्रेड
+mr-Deva MEDIUM: वर्ग | श्रेणी
+
+@ id.nature_of_work nature_of_work identity
+basis: CLRA Central Rules (register of workmen: nature of employment / designation); Form A employee register ("Nature of work")
+en HIGH: Nature of Work | Work Nature | Nature of Job | Nature of Duties | Job Description | Work Description | Type of Work | Work Type | Description of Work | Nature of Work Performed | Job Duties | Work Assigned | Activity | Work Activity | Job Type | Type of Job | Work Category | Nature of Work (Contract Labour) | Kind of Work
+hi-Latn MEDIUM: Kaam Ka Prakar | Karya Ka Prakar | Kaam Ka Swaroop | Karya Ki Prakriti | Kamache Swaroop
+hi-Deva HIGH: काम का प्रकार | कार्य का प्रकार | कार्य की प्रकृति | काम का स्वरूप | कार्य विवरण
+mr-Deva HIGH: कामाचे स्वरूप | कामाचा प्रकार
+gu-Gujr MEDIUM: કામનો પ્રકાર | કામની પ્રકૃતિ
+
+@ id.uan uan identity
+basis: EPFO Universal Account Number (https://www.epfindia.gov.in)
+en HIGH XN: UAN | Universal Account | EPF UAN | PF UAN | UAN ID | Member UAN | Employee UAN
+en HIGH: Universal Account Number | UAN No. | U.A.N. No | UAN Code | UAN (EPFO) | UAN Num | UAN Nbr | UAN/PF No | UAN Number (12 Digits) | UANNo | UAN NO | EPFO UAN | Universal Acc No | Universal A/c No
+en MEDIUM: UNA | UAN Nmber | Uan Numbr | Univarsal Account Number
+hi-Deva HIGH: यूएएन | यू.ए.एन. | सार्वभौमिक खाता संख्या | यूएएन संख्या | यूएएन नंबर
+mr-Deva MEDIUM: यूएएन क्रमांक | सार्वत्रिक खाते क्रमांक
+
+@ id.pf_no pf_no identity
+basis: EPFO member ID (https://www.epfindia.gov.in)
+en HIGH NV: PF | PF Account | EPF | EPF Account | PF Member | EPF Member | Provident Fund | Provident Fund Account | PF A/c | PF Ac | EPF A/c | PF Acct | Member ID
+en HIGH: PF No | PF Number | PF Account No | PF Account Number | EPF No | EPF Number | EPF Account No | EPF Account Number | PF A/c No | PF Ac No | Member ID (EPF) | PF Member ID | EPF Member ID | EPFO Member ID | Provident Fund No | Provident Fund Number | Provident Fund Account No | PF Ref No | PF Code No (Member) | Member Id | MID | EPF Member Id | PF Membership No | PF Membership Number | GPF No | GPF Number | GPF Account No | CPF No | CPF Account No | PF Index No | PF Index Number | PF Acc No | PF Acct No | Old PF No | PF No (Old)
+en MEDIUM: PF NUM | P F No | PFNo | PF.No | PF No. | P.F. No | P.F. No.
+hi-Latn LOW: Bhavishya Nidhi Khata Sankhya | Bhavishya Nidhi Kramank | PF Kramank
+hi-Deva HIGH: भविष्य निधि खाता संख्या | भविष्य निधि क्रमांक | पीएफ नंबर | पीएफ क्रमांक | भविष्य निधि सं.
+mr-Deva HIGH: भविष्य निर्वाह निधी क्रमांक | पीएफ क्रमांक
+gu-Gujr MEDIUM: પીએફ નંબર
+
+@ id.esi_no esi_no identity
+basis: ESIC insurance number (IP number) (https://www.esic.gov.in)
+en HIGH NV: ESI | ESIC | IP | ESI IP | ESIC IP | Insurance | ESI Insurance | ESI Card | ESIC Card | Pehchan Card | ESI Pehchan Card | Insured Person | ESIC Insurance | ESI Account | ESI Member
+en HIGH: ESI No | ESIC No | IP Number | ESI Number | ESIC Number | ESI IP No | ESIC IP No | IP No | Insurance No | Insurance Number | ESI Insurance No | ESIC IP Number | ESI IP Number | ESI Card No | ESIC Card No | Pehchan Card No | Insured Person No | Insured Person Number | IP No (ESIC) | ESI No. | ESIC No. | E.S.I. No | E.S.I.C. No | ESI Code No (Employee) | ESIC Insurance Number | ESI Insurance Number | IP Code | ESI Reg No | ESIC Reg No | ESI Registration No | ESIC Registration Number | ESI Account No | ESIC Account No | IP Num | ESIC IP | ESI IP | IPNo
+en MEDIUM: ESIC NUM | ESINo | ESICNo | ESI.No | E S I No | E S I C No
+hi-Latn LOW: Bima Sankhya | Rajya Bima Sankhya | Beema Sankhya | Bima Kramank
+hi-Deva HIGH: बीमा संख्या | बीमाकृत व्यक्ति संख्या | ईएसआई नंबर | ईएसआईसी नंबर | ई.एस.आई. संख्या | पहचान कार्ड संख्या | बीमा क्रमांक
+mr-Deva HIGH: विमा क्रमांक | ईएसआयसी क्रमांक | विमाधारक क्रमांक
+gu-Gujr MEDIUM: ઇએસઆઇ નંબર | વીમા નંબર
+
+@ id.pan pan identity
+basis: Income-tax Act s.139A (PAN) (https://incometaxindia.gov.in); stored masked (last four only)
+en HIGH XN: PAN | PAN Card | Permanent Account | Income Tax PAN | Employee PAN | Emp PAN
+en HIGH: Permanent Account Number | PAN No. | P.A.N. No | PAN Card No | PAN Card Number | PAN (Masked) | Masked PAN | PAN Last 4 | PAN Last Four | PAN ID | PAN Details | PAN of Employee | Employee PAN No | IT PAN | PAN Num | PANNo | PAN NO | PAN (Income Tax) | Income Tax PAN No | PAN / Permanent Account Number
+en MEDIUM: PAN Nmber | Pan Numbr | Pancard | Pancard No | PAN Crd No
+hi-Latn LOW: Sthayi Lekha Sankhya | Sthayee Khata Sankhya | Pan Kramank
+hi-Deva HIGH: पैन | पैन नंबर | पैन संख्या | स्थायी लेखा संख्या | स्थायी खाता संख्या | पैन कार्ड
+mr-Deva HIGH: पॅन | पॅन क्रमांक | कायम खाते क्रमांक | पॅन कार्ड
+gu-Gujr MEDIUM: પાન નંબર | પાન કાર્ડ
+
+@ id.aadhaar aadhaar_masked identity
+basis: Aadhaar (Targeted Delivery of Financial and Other Subsidies, Benefits and Services) Act, 2016 (https://uidai.gov.in); stored masked (last four only)
+en HIGH N: Aadhaar | Aadhar | Adhaar | Adhar | Aadhaar Card | Aadhar Card | Adhaar Card | Adhar Card | UID | UIDAI | Aadhaar ID | Aadhar ID | Aadhaar Card | Aadhaar UID | Aadhaar Reference
+en HIGH: Aadhaar No | Aadhar No | Adhaar No | Adhar No | Aadhaar Number | Aadhar Number | Adhaar Number | Adhar Number | Aadhaar Card No | Aadhar Card No | Adhaar Card No | Adhar Card No | Aadhaar Card Number | Aadhar Card Number | UID No | UID Number | UIDAI No | UIDAI Number | Aadhaar (Masked) | Aadhar (Masked) | Masked Aadhaar | Masked Aadhar | Aadhaar Last 4 | Aadhar Last 4 | Aadhaar Last Four | Aadhaar No (Masked) | Aadhaar Number (Masked) | Aadhaar ID No | Aadhaar UID No | Unique Identification Number | Unique ID Number | Aadhaar No. | Aadhaar Num | AadhaarNo | AadharNo | Aadhaar Seeded | Aadhaar Linked No | Aadhaar/UID | UID/Aadhaar | Aadhaar Card No. | Aadhaar Reference No | Virtual ID | VID | Aadhaar VID
+en MEDIUM: Aadhhar | Aadahr | Aadaar | Aadar | Adhhar | Aadhaar Nmber | Aadhar Numbr | Aadhar Crd No | Adhar Crd
+hi-Latn MEDIUM: Aadhaar Sankhya | Aadhar Sankhya | Aadhar Kramank | Aadhaar Kramank | Aadhar Kramaank
+hi-Deva HIGH: आधार | आधार संख्या | आधार नंबर | आधार कार्ड | आधार कार्ड संख्या | आधार कार्ड नंबर | आधार क्रमांक
+mr-Deva HIGH: आधार क्रमांक | आधार कार्ड क्रमांक
+gu-Gujr HIGH: આધાર | આધાર નંબર | આધાર કાર્ડ નંબર
+ta-Taml HIGH: ஆதார் | ஆதார் எண்
+kn-Knda HIGH: ಆಧಾರ್ | ಆಧಾರ್ ಸಂಖ್ಯೆ
+te-Telu HIGH: ఆధార్ | ఆధార్ సంఖ్య
+ml-Mlym HIGH: ആധാർ | ആധാർ നമ്പർ
+bn-Beng HIGH: আধার | আধার নম্বর
+pa-Guru MEDIUM: ਆਧਾਰ | ਆਧਾਰ ਨੰਬਰ
+or-Orya MEDIUM: ଆଧାର | ଆଧାର ନମ୍ବର
+
+@ id.bank_account bank_account_masked identity
+basis: Payment of wages by bank transfer (Code on Wages, 2019 s.43); stored masked (last four only)
+en HIGH NV: Bank Account | Bank A/c | Bank Ac | Bank Acct | Account | A/c | Ac | Acct | Salary Account | Salary A/c | SB Account | SB A/c | Savings Account | Savings A/c | Saving Account | Beneficiary Account | Beneficiary A/c | Bank Acc | Acc | Credit Account | Payee Account | Employee Bank Account | Emp Bank Account
+en HIGH: Bank Account | Salary Account | Bank A/c | Savings Account | Beneficiary Account | Bank Account No | Bank Account Number | Bank A/c No | Bank A/C Number | Bank Ac No | Bank Acct No | Account No | Account Number | A/c No | Ac No | Acct No | Acc No | Salary Account No | Salary Account Number | Salary A/c No | SB Account No | SB A/c No | Savings Account No | Savings Bank Account No | Beneficiary Account No | Beneficiary Account Number | Bank Account (Masked) | Account No (Masked) | Masked Account No | Masked Bank Account | Bank Account Last 4 | Account Last 4 | Bank Details | Bank A/c Details | Bank Account Details | Account Details | Bank Acc No | Bank Acc Number | Credit Account No | Account No. | A/C No. | Bank A/C No. | Ac. No | Bank Ac. No | Payee Account No | AccountNo | AcNo | BankAcNo | Bank Account No. | Account Num | Bank Account Num | Bank A/c Num
+en MEDIUM: Bank Acount No | Bank Accont No | Account Numbr | Acount No | Acoount No | Accout No | Bnk Ac No | Bnk Acc No
+hi-Latn MEDIUM: Bank Khata | Bank Khata Sankhya | Khata Sankhya | Khata Kramank | Bachat Khata | Bank Khate Kramank | Khate Kramank | Bank Khata Number
+hi-Deva HIGH: बैंक खाता | बैंक खाता संख्या | खाता संख्या | खाता क्रमांक | बचत खाता संख्या | बैंक खाता नंबर | खाता नंबर | बैंक खाता क्रमांक
+mr-Deva HIGH: बँक खाते क्रमांक | खाते क्रमांक | बचत खाते क्रमांक | बँक खाते
+gu-Gujr HIGH: બેંક ખાતા નંબર | ખાતા નંબર | બચત ખાતા નંબર
+ta-Taml HIGH: வங்கிக் கணக்கு எண் | கணக்கு எண்
+kn-Knda HIGH: ಬ್ಯಾಂಕ್ ಖಾತೆ ಸಂಖ್ಯೆ | ಖಾತೆ ಸಂಖ್ಯೆ
+te-Telu HIGH: బ్యాంక్ ఖాతా సంఖ్య | ఖాతా సంఖ్య
+ml-Mlym HIGH: ബാങ്ക് അക്കൗണ്ട് നമ്പർ | അക്കൗണ്ട് നമ്പർ
+bn-Beng HIGH: ব্যাংক অ্যাকাউন্ট নম্বর | অ্যাকাউন্ট নম্বর
+
+@ id.bank_name bank_name identity
+basis: common usage
+en HIGH: Bank Name | Bank | Name of Bank | Name of the Bank | Beneficiary Bank | Beneficiary Bank Name | Salary Bank | Salary Bank Name | Employee Bank | Bank Name and Branch | Bank & Branch | Bank and Branch | Bank/Branch | Bank Branch Name | Bank Branch | Banker | Bankers | Bank Name (Salary) | Paying Bank | Payee Bank | Credit Bank | Bank Nm | BankName | Bank Details (Name)
+en MEDIUM: Bnk Name | Bank Nme | Bannk Name
+hi-Latn MEDIUM: Bank Ka Naam | Bank Ka Nam | Bankeche Nav | Bankche Nav
+hi-Deva HIGH: बैंक का नाम | बैंक | बैंक नाम | बैंक शाखा
+mr-Deva HIGH: बँकेचे नाव | बँक | बँक शाखा
+gu-Gujr HIGH: બેંકનું નામ | બેંક
+ta-Taml HIGH: வங்கியின் பெயர் | வங்கி
+kn-Knda HIGH: ಬ್ಯಾಂಕ್ ಹೆಸರು
+te-Telu HIGH: బ్యాంక్ పేరు
+ml-Mlym HIGH: ബാങ്കിന്റെ പേര്
+bn-Beng HIGH: ব্যাংকের নাম
+
+@ id.ifsc bank_ifsc identity
+basis: Reserve Bank of India IFSC (https://www.rbi.org.in)
+en HIGH XN: IFSC | IFS | Bank IFSC | Branch IFSC | Beneficiary IFSC | Salary Bank IFSC | IFSC Code | IFS Code | Bank IFSC Code | Branch IFSC Code
+en HIGH: IFSC No. | IFSC Code No | IFSC Code Number | Indian Financial System Code | IFSC (Bank) | IFSC/MICR | IFSC Cd | IFSCCode | IFSC CODE | Bank IFSC No | Bank Branch IFSC | NEFT IFSC | RTGS IFSC | IFSC of Bank | IFSC of Branch | Bank Code (IFSC) | IFSC Details
+en MEDIUM: IFCS | ISFC | IFSC Cod | IFC Code | IFSE Code | ISFC Code | IFCS Code
+hi-Deva HIGH: आईएफएससी | आईएफएससी कोड | आई.एफ.एस.सी.
+mr-Deva MEDIUM: आयएफएससी कोड
+gu-Gujr MEDIUM: આઈએફએસસી કોડ
+
+@ id.mobile mobile identity
+basis: common usage
+en HIGH N: Mobile | Phone | Contact | Cell | Mob | Mobile Phone | Telephone | Tel | WhatsApp | Contact Mobile | Registered Mobile | Personal Mobile | Employee Mobile | Emp Mobile | Mobile Phone | Phone Contact
+en HIGH: Mobile No | Mobile Number | Phone No | Phone Number | Contact No | Contact Number | Cell No | Cell Number | Mob No | Mob. No. | Mobile No. | Telephone No | Telephone Number | Tel No | WhatsApp No | WhatsApp Number | Registered Mobile No | Registered Mobile Number | Mobile (Registered) | Mobile/Phone | Phone/Mobile | Contact Details | Contact Detail | Mobile Contact | Primary Mobile | Primary Contact No | Personal Contact No | Personal Mobile No | Alternate Mobile | Alternate Mobile No | Emergency Contact No | Mobile No (Aadhaar Linked) | Aadhaar Linked Mobile | Mobile Num | MobileNo | Mob Number | Contact Num | Ph No | Ph. No. | Phone No. | Mobile No.(+91)
+en MEDIUM: Mobil No | Moblie No | Mobile Nmber | Mobaile No | Contect No | Cantact No
+hi-Latn MEDIUM: Mobile Sankhya | Mobile Kramank | Sampark Sankhya | Sampark Number | Phone Kramank | Durbhash Sankhya | Bhramanbhash Kramank
+hi-Deva HIGH: मोबाइल नंबर | मोबाइल संख्या | मोबाइल | संपर्क नंबर | संपर्क संख्या | दूरभाष संख्या | फोन नंबर | मोबाईल नंबर
+mr-Deva HIGH: मोबाईल क्रमांक | भ्रमणध्वनी क्रमांक | संपर्क क्रमांक | दूरध्वनी क्रमांक
+gu-Gujr HIGH: મોબાઇલ નંબર | ફોન નંબર | સંપર્ક નંબર
+ta-Taml HIGH: கைபேசி எண் | தொலைபேசி எண் | மொபைல் எண்
+kn-Knda HIGH: ಮೊಬೈಲ್ ಸಂಖ್ಯೆ | ದೂರವಾಣಿ ಸಂಖ್ಯೆ
+te-Telu HIGH: మొబైల్ నంబర్ | ఫోన్ నంబర్
+ml-Mlym HIGH: മൊബൈൽ നമ്പർ | ഫോൺ നമ്പർ
+bn-Beng HIGH: মোবাইল নম্বর | ফোন নম্বর
+
+@ id.address address identity
+basis: Form A employee register ("Present address"); common usage
+en HIGH: Address | Present Address | Current Address | Local Address | Residential Address | Residence Address | Communication Address | Correspondence Address | Address (Present) | Present Residential Address | Current Residential Address | Postal Address | Mailing Address | Address for Communication | Address Line 1 | Address 1 | Address Line | Street Address | Full Address | Present Add | Current Add | Local Add | Res Address | Addr | Add | Address of Employee | Employee Address | Address (Local) | Present Address (Full) | Address (Current) | Temporary Address | Local Residence Address
+en MEDIUM: Adress | Addres | Adddress | Addess | Present Adress | Current Adress
+hi-Latn MEDIUM: Pata | Vartaman Pata | Sthaniya Pata | Abhi Ka Pata | Patra Vyavhar Ka Pata | Patta | Sadhyacha Patta | Rahne Ka Pata
+hi-Deva HIGH: पता | वर्तमान पता | स्थानीय पता | पत्राचार का पता | निवास का पता | निवास पता
+mr-Deva HIGH: पत्ता | सध्याचा पत्ता | स्थानिक पत्ता | पत्रव्यवहाराचा पत्ता | राहण्याचा पत्ता
+gu-Gujr HIGH: સરનામું | હાલનું સરનામું | સ્થાનિક સરનામું
+ta-Taml HIGH: முகவரி | தற்போதைய முகவரி
+kn-Knda HIGH: ವಿಳಾಸ | ಪ್ರಸ್ತುತ ವಿಳಾಸ
+te-Telu HIGH: చిరునామా | ప్రస్తుత చిరునామా
+ml-Mlym HIGH: വിലാസം | ഇപ്പോഴത്തെ വിലാസം
+bn-Beng HIGH: ঠিকানা | বর্তমান ঠিকানা
+
+@ id.permanent_address permanent_address identity
+basis: Form A employee register ("Permanent address"); common usage
+en HIGH: Permanent Address | Perm Address | Permanent Add | Perm Add | Native Address | Home Address | Native Place Address | Native Place | Home Town Address | Hometown Address | Permanent Residential Address | Permanent Residence | Address (Permanent) | Permanent Home Address | Village Address | Address of Native Place | Permanent Address (Full) | Native Village | Home Town | Hometown | Address in Home State | Native Address (Migrant)
+en MEDIUM: Permenant Address | Permanant Address | Parmanent Address | Permanent Adress | Permnent Address
+hi-Latn MEDIUM: Sthayi Pata | Sthai Pata | Sthayee Pata | Sthaayi Pata | Mool Niwas | Mool Niwas Ka Pata | Ghar Ka Pata | Kayamcha Patta | Gaon Ka Pata | Paitrik Pata
+hi-Deva HIGH: स्थायी पता | मूल निवास | मूल निवास का पता | घर का पता | गाँव का पता | पैतृक पता
+mr-Deva HIGH: कायमचा पत्ता | मूळ पत्ता | गावचा पत्ता
+gu-Gujr HIGH: કાયમી સરનામું | વતનનું સરનામું
+ta-Taml HIGH: நிரந்தர முகவரி
+kn-Knda HIGH: ಖಾಯಂ ವಿಳಾಸ | ಶಾಶ್ವತ ವಿಳಾಸ
+te-Telu HIGH: శాశ్వత చిరునామా
+ml-Mlym HIGH: സ്ഥിര വിലാസം
+bn-Beng HIGH: স্থায়ী ঠিকানা
+
+@ id.home_state home_state identity
+basis: Inter-State Migrant Workmen Central Rules, 1980 (home state of the migrant workman); OSH Code, 2020
+en HIGH: Home State | Native State | State of Domicile | Domicile State | Domicile | State of Origin | Origin State | Migrant Home State | Home State (Migrant) | State (Native) | Permanent State | Native State Name | State of Native Place | Home State Name
+hi-Deva MEDIUM: गृह राज्य | मूल राज्य | अधिवास राज्य
+hi-Latn LOW: Grih Rajya | Mool Rajya
+
+@ id.home_district home_district identity
+basis: Inter-State Migrant Workmen Central Rules, 1980 (home district of the migrant workman)
+en HIGH: Home District | Native District | District of Domicile | Domicile District | District of Origin | Origin District | Migrant Home District | Permanent District | Native District Name | Home District (Migrant)
+hi-Deva MEDIUM: गृह जिला | मूल जिला
+hi-Latn LOW: Grih Jila | Mool Jila
+
+@ id.nationality nationality identity
+basis: Form A employee register ("Nationality")
+en HIGH: Nationality | Citizenship | Country of Citizenship | Nationality/Citizenship | Citizen Of | Nation | Country of Nationality | Nationalty | Nationallity
+hi-Latn MEDIUM: Rashtriyata | Nagrikta
+hi-Deva HIGH: राष्ट्रीयता | नागरिकता
+mr-Deva HIGH: राष्ट्रीयत्व | नागरिकत्व
+gu-Gujr MEDIUM: રાષ્ટ્રીયતા
+ta-Taml MEDIUM: தேசியம் | குடியுரிமை
+
+@ id.blood_group blood_group identity
+basis: common usage
+en HIGH: Blood Group | Blood Grp | Blood Type | Blood Gr | Blood Group (ABO) | BG | B Group | Bld Group | Blood | Blood Groop | Blood Gruop
+hi-Latn MEDIUM: Rakt Samuh | Rakt Samooh | Raktgat | Rakt Gat | Rakta Gat
+hi-Deva HIGH: रक्त समूह | रक्त ग्रुप | ब्लड ग्रुप
+mr-Deva HIGH: रक्तगट
+gu-Gujr MEDIUM: બ્લડ ગ્રુપ | રક્ત જૂથ
+ta-Taml MEDIUM: இரத்த வகை
+kn-Knda MEDIUM: ರಕ್ತದ ಗುಂಪು
+te-Telu MEDIUM: రక్త గ్రూపు
+ml-Mlym MEDIUM: രക്തഗ്രൂപ്പ്
+bn-Beng MEDIUM: রক্তের গ্রুপ
+
+@ id.identification_marks identification_marks identity
+basis: Form A employee register ("Mark of identification"); EPF and ESI forms
+en HIGH: Identification Mark | Identification Marks | Mark of Identification | Marks of Identification | Identification Mark(s) | ID Mark | ID Marks | Identity Mark | Identity Marks | Physical Identification Mark | Visible Identification Mark | Distinguishing Mark | Distinguishing Marks | Personal Identification Mark | Identification | Mole | Body Mark | Ident Mark | Indentification Mark | Identfication Mark
+hi-Latn MEDIUM: Pehchan Chinh | Pehchan Chinha | Pahchan Chinh | Pahchan Chinha | Shariri Pehchan Chinh | Olakh Chinha | Olkhiche Chinha
+hi-Deva HIGH: पहचान चिह्न | पहचान चिन्ह | शारीरिक पहचान चिह्न | पहचान के निशान
+mr-Deva HIGH: ओळख चिन्ह | ओळखीची खूण
+gu-Gujr MEDIUM: ઓળખ ચિહ્ન | ઓળખની નિશાની
+ta-Taml MEDIUM: அடையாளக் குறி
+
+@ id.education education_level identity
+basis: Form A employee register ("Educational level"); common usage
+en HIGH: Education | Qualification | Qualifications | Educational Qualification | Educational Qualifications | Edu Qualification | Edu Qual | Highest Qualification | Highest Education | Education Level | Level of Education | Educational Level | Academic Qualification | Education Details | Qualification Details | Educational Background | Schooling | Literacy | Literate/Illiterate | Literacy Status | Highest Degree | Degree | Edu. Qualification | Educational Qual | Qual | Qualfication | Qulification | Qualificaton | Eduction
+hi-Latn MEDIUM: Shaikshik Yogyata | Shiksha | Shaikshanik Patrata | Shikshan | Yogyata | Saksharta
+hi-Deva HIGH: शैक्षिक योग्यता | शिक्षा | योग्यता | शैक्षणिक योग्यता | साक्षरता
+mr-Deva HIGH: शैक्षणिक पात्रता | शिक्षण | पात्रता
+gu-Gujr MEDIUM: શૈક્ષણિક લાયકાત | અભ્યાસ | લાયકાત
+ta-Taml MEDIUM: கல்வித் தகுதி | கல்வி
+kn-Knda MEDIUM: ವಿದ್ಯಾರ್ಹತೆ | ಶಿಕ್ಷಣ
+te-Telu MEDIUM: విద్యార్హత | విద్య
+ml-Mlym MEDIUM: വിദ്യാഭ്യാസ യോഗ്യത
+bn-Beng MEDIUM: শিক্ষাগত যোগ্যতা
+
+@ id.place_of_birth place_of_birth identity
+basis: common usage (service book, employee master)
+en HIGH: Place of Birth | Birth Place | Birthplace | POB | Place Of Birth (City) | City of Birth | Town of Birth | Born At | Native Place of Birth
+hi-Latn MEDIUM: Janm Sthan | Janma Sthan | Janmsthan | Janmasthan
+hi-Deva HIGH: जन्म स्थान | जन्मस्थान
+mr-Deva HIGH: जन्म ठिकाण | जन्मस्थळ
+gu-Gujr MEDIUM: જન્મ સ્થળ
+
+@ id.nominee nominee identity
+basis: EPF Form 2, ESIC Form 1, Payment of Gratuity Form F (nominations); common usage
+en HIGH: Nominee | Nominee Name | Name of Nominee | Name of the Nominee | Nominee Details | Nominee/Relationship | Nominee and Relationship | Nominee & Relation | Nominee Relation | Nominee (Relation) | Nomination | Nomination Details | Nominee Name and Relation | Name of Nominee and Relationship | Nominee for PF | PF Nominee | ESI Nominee | Gratuity Nominee | Nominee Name (PF) | Beneficiary/Nominee | Nominee 1 | Nominee1 | Primary Nominee | Nomini | Nomine | Nominee Nam
+hi-Latn MEDIUM: Namankit Vyakti | Namit Vyakti | Nominee Ka Naam | Varis | Waris | Varas | Varasdar | Varisdar
+hi-Deva HIGH: नामिती | नामांकित व्यक्ति | नामित व्यक्ति | वारिस | नॉमिनी | नामिती का नाम
+mr-Deva HIGH: वारस | वारसदार | नामनिर्देशित व्यक्ती
+gu-Gujr MEDIUM: વારસદાર | નોમિની
+ta-Taml MEDIUM: வாரிசு | நியமனதாரர்
+
+@ id.family_details family_details identity
+basis: EPF Form 2 / ESIC family particulars; common usage
+en HIGH: Family Details | Family Members | Family Particulars | Particulars of Family | Family Information | Family Info | Dependents | Dependants | Dependent Details | Dependant Details | Dependents Details | Family Member Details | Family Composition | Family Detail | Family Members Details | Dependent Family Members | Details of Family Members | Particulars of Family Members | Family | Dependent | Dependant | Family Dependants | ESI Family Details | Family (ESI)
+hi-Latn MEDIUM: Parivar Vivaran | Parivar Ka Vivaran | Parivar Ke Sadasya | Ashrit | Ashrit Sadasya | Kutumb Mahiti | Kutumb Tapshil
+hi-Deva HIGH: परिवार विवरण | परिवार का विवरण | परिवार के सदस्य | आश्रित | आश्रित सदस्य | पारिवारिक विवरण
+mr-Deva HIGH: कुटुंब माहिती | कुटुंबाचा तपशील | कुटुंबातील सदस्य | अवलंबित
+gu-Gujr MEDIUM: કુટુંબની વિગત | કુટુંબના સભ્યો
+
+@ id.pension_scheme pension_scheme identity
+basis: EPS 1995 / NPS (https://www.epfindia.gov.in, https://www.pfrda.org.in); common usage
+en HIGH: Pension Scheme | Pension Scheme Applicable | EPS Applicable | EPS Eligible | EPS Member | Pension Member | Pension Eligibility | Pension Type | Type of Pension Scheme | Pension Scheme (EPS/NPS) | Old Pension Scheme/New Pension Scheme | OPS/NPS | Pension Option | Pension Scheme Opted | Pension Status | EPS Status | Covered Under EPS | EPS Yes/No | Higher Pension Option | Pension Category
+hi-Deva MEDIUM: पेंशन योजना | पेंशन योजना लागू
+mr-Deva MEDIUM: निवृत्तिवेतन योजना
+hi-Latn LOW: Pension Yojana | Nivruttivetan Yojana
+
+@ id.service_book service_book_no identity
+basis: Service book (government and public sector employment); common usage
+en HIGH N: Service Book | Service Record | Service Register | Service Card | Service Book Ref
+en HIGH: Service Book No | Service Book Number | SB No | Service Record No | Service Record Number | Service Register No | Service Book No. | S.B. No | Service Card No | Service Book Ref No
+hi-Deva MEDIUM: सेवा पुस्तिका संख्या | सेवा पुस्तिका क्रमांक | सेवा पुस्तिका
+mr-Deva MEDIUM: सेवा पुस्तक क्रमांक | सेवापुस्तक
+hi-Latn LOW: Seva Pustika | Seva Pustika Sankhya | Sevapustak Kramank
+
+@ id.pay_scale pay_scale identity
+basis: Central Civil Services (Revised Pay) Rules (pay level/matrix) (https://doe.gov.in); common usage
+en HIGH: Pay Scale | Scale of Pay | Pay Band | Pay Level | Level in Pay Matrix | Pay Matrix Level | Pay Matrix | Pay Grade | Salary Grade | Salary Band | Pay Band and Grade Pay | Scale | Grade Scale | Wage Scale | Salary Scale | Time Scale | Pay Structure | Pay Range | Salary Range | Level (Pay Matrix) | 7th CPC Level | Pay Level (7th CPC) | Pay Scale (Pre-revised) | Revised Pay Scale | Pay Band/Level | Scale of Wages | Wage Band | Wage Grade | Payscale | Pay Scael
+hi-Latn MEDIUM: Vetanman | Vetan Man | Vetan Kram | Vetan Star | Vetan Shrenee | Vetan Matrix | Vetan Bandh | Vetanshreni | Pagar Shreni | Vetan Shreni
+hi-Deva HIGH: वेतनमान | वेतन मान | वेतन स्तर | वेतन श्रेणी | वेतन बैंड | वेतन मैट्रिक्स स्तर
+mr-Deva HIGH: वेतनश्रेणी | वेतन स्तर | पगार श्रेणी
+gu-Gujr MEDIUM: પગાર ધોરણ | વેતન શ્રેણી
+kn-Knda LOW: ವೇತನ ಶ್ರೇಣಿ
+
+@ id.posting posting_details identity
+basis: Service book / employee register (posting details); common usage
+en HIGH: Posting Details | Posting | Postings | Posting History | Transfer Details | Transfer History | Posting/Transfer Details | Deployment Details | Deployment History | Assignment Details | Assignment History | Previous Postings | Place of Posting History | Posting Particulars
+hi-Deva MEDIUM: तैनाती विवरण | पदस्थापना विवरण | स्थानांतरण विवरण
+mr-Deva MEDIUM: पदस्थापना तपशील | बदली तपशील
+
+@ id.promotion promotion_details identity
+basis: Service book / employee register (promotions); common usage
+en HIGH: Promotion Details | Promotions | Promotion | Promotion History | Promotion Date | Date of Promotion | Promotions with Dates | Promotion Particulars | Last Promotion | Last Promotion Date | Career Progression | Promotion/Increment Details | Promotion and Increment
+hi-Deva MEDIUM: पदोन्नति विवरण | पदोन्नति | पदोन्नति तिथि
+mr-Deva MEDIUM: पदोन्नती तपशील | बढती
+hi-Latn LOW: Padonnati | Padonnati Vivaran | Badhti
+
+@ id.journey_detail journey_mode identity
+basis: Inter-State Migrant Workmen Central Rules, 1980 (journey particulars)
+en HIGH: Journey Mode | Mode of Journey | Mode of Travel | Travel Mode | Mode of Transport | Means of Travel | Conveyance Mode | Mode of Journey (Migrant)
+hi-Deva MEDIUM: यात्रा का साधन | यात्रा का माध्यम
+
+@ id.journey_from journey_from identity
+basis: Inter-State Migrant Workmen Central Rules, 1980 (journey particulars)
+en HIGH: Journey From | Travel From | From Place | From Station | Place of Departure | Origin of Journey | Journey Origin | Journey Start Place | Starting Station
+
+@ id.journey_to journey_to identity
+basis: Inter-State Migrant Workmen Central Rules, 1980 (journey particulars)
+en HIGH: Journey To | Travel To | To Place | To Station | Place of Arrival | Destination | Journey Destination | Destination of Journey | Journey End Place | Destination Station
+
+@ id.journey_fare journey_outward_fare identity
+basis: Inter-State Migrant Workmen Central Rules, 1980 (journey particulars)
+en HIGH: Outward Fare | Outward Journey Fare | Journey Outward Fare | Onward Fare | Onward Journey Fare | Fare (Outward) | Fare Outward | Fare Paid Outward
+
+@ id.journey_return journey_return_fare identity
+basis: Inter-State Migrant Workmen Central Rules, 1980 (journey particulars)
+en HIGH: Return Fare | Return Journey Fare | Journey Return Fare | Fare (Return) | Fare Return | Fare Paid Return | Homeward Fare | Homeward Journey Fare

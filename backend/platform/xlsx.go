@@ -179,7 +179,12 @@ func readXLSXSheets(data []byte, want func(name string) bool) (*xlsxBook, error)
 	files := map[string]*zip.File{}
 	for _, f := range zr.File {
 		lower := strings.ToLower(f.Name)
-		if strings.Contains(lower, "vbaproject") || strings.HasSuffix(lower, ".bin") || strings.Contains(lower, "activex") {
+		// Printer settings (xl/printerSettings/printerSettingsN.bin) are a
+		// binary DEVMODE blob that Excel writes whenever a print setup was
+		// saved; they hold no code and are never read. Any other .bin part
+		// (vbaProject, OLE embeddings, ActiveX) is still refused.
+		printerSettings := strings.HasPrefix(lower, "xl/printersettings/") && strings.HasSuffix(lower, ".bin") && !strings.Contains(strings.TrimPrefix(lower, "xl/printersettings/"), "/")
+		if strings.Contains(lower, "vbaproject") || strings.HasSuffix(lower, ".bin") && !printerSettings || strings.Contains(lower, "activex") {
 			return nil, errMacro
 		}
 		files[f.Name] = f
@@ -403,6 +408,11 @@ func parseSheetXML(b []byte, shared []string, cells *int) ([][]xcell, error) {
 			var x xcell
 			switch c.T {
 			case "s":
+				if strings.TrimSpace(c.V) == "" {
+					// <c t="s"></c>: a shared-string cell with no index is
+					// an empty cell (Excel and LibreOffice read it so).
+					break
+				}
 				i, err := strconv.Atoi(strings.TrimSpace(c.V))
 				if err != nil || i < 0 || i >= len(shared) {
 					return nil, fmt.Errorf("cell %s: bad shared string index", c.R)

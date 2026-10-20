@@ -1,4 +1,5 @@
 <script setup>
+import ReadinessLedger from '../components/ReadinessLedger.vue'; // workstream T
 // HOME02 Workspace overview: what needs attention in this workspace. Summary
 // cards (Ready to prepare, Missing information, Awaiting review, Upcoming
 // returns) each open the matching worklist. Real data only.
@@ -7,6 +8,8 @@ import RLink from '../components/RLink.vue';
 import ApiAlert from '../components/ApiAlert.vue';
 import Icon from '../components/Icon.vue';
 import WorkHero from '../components/WorkHero.vue';
+import QuickBundles from '../components/QuickBundles.vue'; // phase 2 Q
+import DueOverdueWidget from '../components/alerts/DueOverdueWidget.vue'; // phase 2 N
 import {session} from '../api.js';
 import {store, refreshDatasets, refreshLocations, refreshBundles, currentTier, runningBundles, byNewest} from '../store.js';
 import {useUpcomingReturns, useMissingInfo} from '../insights.js';
@@ -68,6 +71,8 @@ const periodText = b => b.request?.period_from ? (b.request.period_from === b.re
     </div>
     <WorkHero :to="can('output.create') ? P.run('context') : ''" cta="Start a guided run" />
     <ApiAlert v-for="(e, i) in errors" :key="i" :error="e" @dismiss="errors.splice(i, 1)" />
+    <QuickBundles v-if="can('output.read')" class="r-card" /><!-- phase 2 Q: one-click presets -->
+    <ReadinessLedger v-if="can('source.read') && store.datasets?.length" compact class="r-section" /><!-- workstream T -->
     <p v-if="loading" class="r-muted" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading your organisation…</p>
 
     <div v-else class="r-dash-cards">
@@ -102,6 +107,7 @@ const periodText = b => b.request?.period_from ? (b.request.period_from === b.re
     </div>
 
     <div v-if="!loading" class="r-dash-grid r-section">
+      <DueOverdueWidget /><!-- phase 2 N: compliance calendar -->
       <section class="r-card r-flush" aria-labelledby="d-next">
         <div class="r-card-head"><h2 id="d-next">Next steps</h2><span class="r-xs r-muted">Based on your data, not statutory due dates</span></div>
         <ul class="r-actions-list">

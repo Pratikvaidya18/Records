@@ -48,3 +48,38 @@ test('pricing shows rule counts per plan from the catalogue', async () => {
   expect(counts).toContain('3');
   w.unmount();
 });
+
+test('categories: validation results filter by category; catalogue and pricing show counts per category and plan', async () => {
+  let {w} = await mountAt('/app/validate?dataset=ds-demo&period=2026-09');
+  await w.find('form[aria-label="Validation settings"]').trigger('submit');
+  await settle();
+  const rows = w.findAll('.r-cat-table tbody tr');
+  expect(rows.map(r => r.find('th').text())).toEqual(['Arithmetic', 'Data quality / completeness']);
+  await rows[1].find('button').trigger('click');
+  expect(w.text()).toContain('Showing 1 of 2 findings (Data quality / completeness)');
+  expect(w.find('.r-sev-group').text()).toContain('E002');
+  w.unmount();
+  ({w} = await mountAt('/records/help/rules', {authed: false}));
+  await settle();
+  expect(w.find('[data-category="statutory"]').text()).toContain('Statutory');
+  const cat = w.findAll('select').find(s => s.text().includes('All categories'));
+  await cat.setValue('statutory');
+  expect(w.findAll('tr[data-rule]').map(r => r.attributes('data-rule'))).toEqual(['DED-002']);
+  w.unmount();
+  ({w} = await mountAt('/records/pricing', {authed: false}));
+  await settle();
+  expect(w.find('.r-matrix-cat[data-category="data_quality"]').text()).toContain('Data quality / completeness rules');
+  w.unmount();
+});
+
+test('a computed finding opens its calculation: operands with source and value state, steps and rounding', async () => {
+  const {w} = await mountAt('/app/validate?dataset=ds-demo&period=2026-09');
+  await w.find('form[aria-label="Validation settings"]').trigger('submit');
+  await settle();
+  const tr = w.find('[data-test="trace"]');
+  expect(tr.text()).toContain('How this was calculated');
+  expect(tr.text()).toContain('gross = Σ earnings = 20000.00');
+  expect(tr.text()).toContain('Not yet verified · upload sheet Monthly row 5 · earn.basic');
+  expect(tr.text()).toContain('none: exact comparison of supplied amounts');
+  w.unmount();
+});

@@ -72,6 +72,33 @@ cd backend/storage && RECORDS_TEST_DSN='postgres://records_runtime:…@127.0.0.1
 
 The test IDs are fixed, so drop and recreate the database before each run. Never commit a DSN.
 
+## Release pipeline: golden journey first
+
+The first item of every release run is the golden journey, alone on one private stack (no other suite running against it). It is one continuous synthetic flow with assertions at every step:
+
+| Step | What it proves |
+|---|---|
+| GJ-01 | Sign-up; bulk onboarding of 2 companies, 4 locations (factory under the state, S&E office, a contractor site with 2 contractors, a central-sphere site), contractors and registrations; re-upload changes nothing |
+| GJ-02 | Tailored input template; a client-format file mapped with organisation synonyms (an ambiguous header is refused as a synonym) and saved as a template |
+| GJ-03 | A revised file: template matched, drift (renamed, dropped, added columns) shown, only new columns undecided |
+| GJ-04 | Conversion reconciles every figure; validation at Free, Basic, Premium and Platinum, each lower tier listing the deeper checks as not run; no finding contradicted by the data |
+| GJ-05 | Applicability per location, Central CLRA formats for the central-sphere site, the why view |
+| GJ-06 | Quick bundle: registers per location and per contractor; a sample register (TN CLRA Form XXVII) reconciles row by row and in total |
+| GJ-07 | ECR, ESIC and PT files reconcile; LWF answers "not generated"; `qa/verify_ecr.py` passes |
+| GJ-08 | Notices for every location |
+| GJ-09 | Advisory report with citations and next steps, its PDF, the penalty reference |
+| GJ-10 | A missing-information request answered by another member creates a new dataset version |
+| GJ-11 | Maker-checker approval by a different user, delivery by link, receipt with the artefact hash |
+| GJ-12 | A preparer cannot lock; the approver locks as final, binder with every register and return (hashes checked), audit chain verifies |
+
+```sh
+# private stack as below (API on 8097 with a fresh DATA_DIR, Vite on 5197), then:
+cd frontend && RECORDS_E2E_BASE_URL=http://127.0.0.1:5197 RECORDS_E2E_CHROMIUM=$CHROME npm run test:golden
+cd ../backend && go test ./platform/ -run TestGoldenFlow -count=1   # API twin, real library and engine, fake renderer
+```
+
+A failure stops the release; run the other suites only after it passes. It takes about 10 to 15 minutes, most of it rendering about 54 registers.
+
 ## QA scenario suites (frontend/e2e/scenarios)
 
 1,413 Playwright tests (scenario matrix: `docs/project/SCENARIO_MATRIX.md`). Each suite registers its own synthetic organisations; the seeded demo personas are only read. Run them against a private stack, never the shared 8080/5173 servers:

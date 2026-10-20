@@ -24,6 +24,24 @@ var catalogueJSON []byte
 //go:embed catalogue.karma.v1.json
 var karmaJSON []byte
 
+// researchedJSON holds layouts transcribed from official form PDFs and
+// ownerTplJSON the owner's generic Register Template Library v3 layouts for
+// jurisdictions with no own forms (tools/coverage/build_layouts.py).
+//
+//go:embed catalogue.researched.v1.json
+var researchedJSON []byte
+
+//go:embed catalogue.ownertpl.v1.json
+var ownerTplJSON []byte
+
+// OwnerTemplateOrigin is FormatSource.Origin for the owner's generic v3
+// templates; coverage counts them apart from official layouts.
+const OwnerTemplateOrigin = "owner_template_v3"
+
+// ResearchedOrigin is FormatSource.Origin for layouts transcribed from an
+// official form published by a government department.
+const ResearchedOrigin = "researched_official"
+
 // KarmaOrigin is FormatSource.Origin for entries from the Karma Registers Pack.
 const KarmaOrigin = "karma_pack_v1"
 
@@ -61,6 +79,15 @@ func Load() (*Catalogue, error) {
 	}
 	if err := c.Merge(k.entries); err != nil {
 		return nil, fmt.Errorf("karma pack: %w", err)
+	}
+	for name, raw := range map[string][]byte{"researched": researchedJSON, "owner templates": ownerTplJSON} {
+		x, err := Parse(raw)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", name, err)
+		}
+		if err := c.Merge(x.entries); err != nil {
+			return nil, fmt.Errorf("%s: %w", name, err)
+		}
 	}
 	return c, nil
 }

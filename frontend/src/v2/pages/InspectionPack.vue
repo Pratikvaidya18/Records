@@ -7,11 +7,11 @@ import BundleBuilder from '../components/BundleBuilder.vue';
 import NoticesSection from '../components/NoticesSection.vue';
 import {route} from '../router.js';
 import {seedRun, run, refreshDatasets, refreshLocations} from '../store.js';
-import {INSPECTIONS} from '../constants.js';
+import {REGISTER_INSPECTIONS} from '../quickBundles.js'; // phase 2 Q: PT and LWF are returns (PG-18)
 import {P} from '../nav.js';
 
 seedRun(route.query);
-if (typeof route.query.inspection === 'string' && INSPECTIONS.some(i => i.value === route.query.inspection)) run.inspection = route.query.inspection;
+if (typeof route.query.inspection === 'string' && REGISTER_INSPECTIONS.some(i => i.value === route.query.inspection)) run.inspection = route.query.inspection;
 onMounted(() => { Promise.allSettled([refreshDatasets(), refreshLocations()]); });
 </script>
 

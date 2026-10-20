@@ -94,7 +94,7 @@ test('ORG02: profile, registrations, locations, datasets and bundles, and the ap
   const h = w.find('[data-test=history]').text();
   expect(h).toContain('PF establishment code'); expect(h).toContain('SYN-PF-1'); expect(h).toContain('SYN-PF-2'); expect(h).toContain('Effective'); expect(h).toContain('PF code re-issued');
   expect(h).toContain('earlier run');                               // bundle bdl_1 covers 2026-04 onwards
-  expect(w.findAll('.o-tab').map(t => t.text())).toEqual(['Profile and history', 'Locations', 'Compliance profile', 'Thresholds', 'Policies', 'Wage structure', 'Settings']);
+  expect(w.findAll('.o-tab').map(t => t.text())).toEqual(['Profile and history', 'Locations', 'Compliance profile', 'Thresholds', 'Policies', 'Wage structure', 'Settings', 'Applicability']);
   w.unmount();
 });
 
@@ -157,6 +157,8 @@ test('CL-LOC-01..05: company locations, bulk upload errors, location detail with
       registration_keys: ['se', 'clra_rc', 'pf_code', 'esi_code', 'factory_licence'], type_registrations: {commercial: ['se'], contractor_site: ['clra_rc'], factory: ['factory_licence']}, industry_tags: ['textiles'], establishments: [],
       scenario_tags: ['pe', 'contractor', 'bocw'], headcount_bands: ['10-19'], states: ['Tamil Nadu']}),
     'PUT /locations/:id/profile': ({body}) => ok(200, {...locs[0], establishment_types: body.establishment_types, appropriate_government: body.appropriate_government}),
+    'GET /locations/:id/history': () => ok(200, {items: [{id: 'lch-2', version: 2, action: 'updated', effective_from: '2026-08-01', source: 'profile', actor_name: 'Asha Admin',
+      changes: [{field: 'address', from: '1 Old Synthetic Road', to: '2 New Synthetic Road'}]}, {id: 'lch-1', version: 1, action: 'created', effective_from: '2026-04-01', source: 'import', changes: []}], next: '', total: 2}),
     'POST /locations/:id/jurisdiction': ({body}) => ok(200, {...locs[0], profile: {...locs[0].profile, jurisdiction: {status: body.action === 'accept' ? 'accepted' : body.action, office: 'Labour office for Chennai district, Tamil Nadu'}}}),
     'GET /jurisdictions': () => ok(200, {items: locs.map(l => ({...l, entity_name: 'Rao Textiles Pvt Ltd'})), counts: {unmapped: 1, accepted: 1}, note: 'The labour-office directory is not loaded in this build.'}),
     'GET /location-resolver': ({query}) => ok(200, {unresolved: [{raw_code: 'CHN-HO', norm: 'chnho', count: 2, last_seen: '2026-10-18T00:00:00Z', suggestions: [{location_id: 'loc-1', name: 'Site CHN01', code: 'CHN01', score: 70, why: 'contains the location code'}]}],
@@ -183,8 +185,12 @@ test('CL-LOC-01..05: company locations, bulk upload errors, location detail with
   expect(w.find('[data-test=clra-block]').text()).toContain('Contract labour (CLRA)');
   const missing = w.find('[data-test=missing-registrations]').text();
   expect(missing).toContain('Registrations not recorded'); expect(missing).not.toMatch(/\b[a-z]+_[a-z_]+\b/); // labels, never raw keys
+  const hist = w.find('[data-test=location-history]').text(); // R03.06: dated history, the old value kept
+  expect(hist).toContain('Address'); expect(hist).toContain('1 Old Synthetic Road'); expect(hist).toContain('2 New Synthetic Road'); expect(hist).toContain('v2');
+  await w.find('[data-test=effective-from]').setValue('2026-10-01');
   await w.find('[data-test=ag-central]').setChecked(); await w.find('[data-test=save-location]').trigger('submit'); await settle();
   const put = JSON.parse(apiCalls(mock, 'PUT', '/locations/loc-1/profile')[0].body);
+  expect(put.effective_from).toBe('2026-10-01');
   expect(put).toMatchObject({appropriate_government: 'central', establishment_types: ['commercial', 'contractor_site']}); expect(put.contractors[0].name).toBe('Synthetic Housekeeping Co'); expect(put.bocw).toBe(null);
   await w.find('[data-test=jur-accept]').trigger('click'); await settle();
   expect(JSON.parse(apiCalls(mock, 'POST', '/locations/loc-1/jurisdiction')[0].body)).toEqual({action: 'accept', reason: ''});
