@@ -328,6 +328,10 @@ var rcRcases4 = []rcase{
 	{"RECON-005", "Σ PF 3500", rcDed(0, "pf", "1700.00"), "fail"},
 	{"RECON-006", "PT registration present", rcNoop, "pass"},
 	{"RECON-006", "no PT registration", rcSetL(func(l *workforce.Location) { delete(l.Registrations, "pt") }), "fail"},
+	{"RECON-006", "PT registration under the location key pt_registration", rcSetL(func(l *workforce.Location) {
+		l.Registrations["pt_registration"] = l.Registrations["pt"]
+		delete(l.Registrations, "pt")
+	}), "pass"},
 
 	// ---------- anomalies and risk ----------
 	{"ANOM-001", "same gross", rcTwoMonths, "pass"},

@@ -38,6 +38,7 @@ type Rule struct {
 	ID                   string               `json:"id"`
 	Origin               string               `json:"origin"` // owner | records_extension
 	Family               string               `json:"family"`
+	Category             string               `json:"category"` // statutory | arithmetic | logical | data_quality | cross_domain
 	Title                string               `json:"title"`
 	Description          string               `json:"description"`
 	Tier                 string               `json:"tier"`
@@ -82,6 +83,33 @@ type RuleCatalogue struct {
 	Version string `json:"version"`
 	Note    string `json:"note"`
 	Rules   []Rule `json:"rules"`
+}
+
+// RuleCategoryLabels names the owner-facing top-level categories in display order.
+var RuleCategoryLabels = []struct{ ID, Label string }{
+	{"statutory", "Statutory"}, {"arithmetic", "Arithmetic"}, {"logical", "Logical / consistency"},
+	{"data_quality", "Data quality / completeness"}, {"cross_domain", "Cross-domain"},
+}
+
+func ruleCategoryLabel(c string) string {
+	for _, x := range RuleCategoryLabels {
+		if x.ID == c {
+			return x.Label
+		}
+	}
+	return c
+}
+
+// RuleCountsByCategory counts rules per category and tier.
+func RuleCountsByCategory() map[string]map[string]int {
+	out := map[string]map[string]int{}
+	for _, r := range ruleCat.Rules {
+		if out[r.Category] == nil {
+			out[r.Category] = map[string]int{}
+		}
+		out[r.Category][r.Tier]++
+	}
+	return out
 }
 
 // RuleFamilyLabels names the families in display order.

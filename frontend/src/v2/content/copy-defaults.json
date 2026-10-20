@@ -170,6 +170,15 @@
    "max": 400,
    "default": "",
    "optional": true
+  },
+  {
+   "key": "wages.url",
+   "label": "Restructuring site address (Code on Wages 50% hand-off; https only, blank = default https://wages.complymgmt.ai)",
+   "group": "Links",
+   "kind": "plain",
+   "max": 200,
+   "default": "",
+   "optional": true
   }
  ]
 }

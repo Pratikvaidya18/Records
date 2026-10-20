@@ -240,7 +240,8 @@ def generated(req, notes):
     g = req["generated"]
     wb = Workbook()
     ws = wb.active
-    ws.title = (g.get("sheet") or "Register")[:31]
+    # Excel forbids []:*?/\ in sheet names (layout titles such as "Form A/B" carry them)
+    ws.title = re.sub(r"[\[\]:*?/\\]", "-", g.get("sheet") or "Register")[:31].strip("'") or "Register"
     n = max(1, len(g["labels"]))
     plain = Font(name=FONT, size=9)
     bold = Font(name=FONT, size=9, bold=True)

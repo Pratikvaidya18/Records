@@ -10,6 +10,9 @@ import RLink from '../components/RLink.vue';
 import Icon from '../components/Icon.vue';
 import ChatCard from '../components/ChatCard.vue';
 import TemplateBuilder from '../components/TemplateBuilder.vue'; // workstream T
+import ReadinessLedger from '../components/ReadinessLedger.vue'; // workstream T
+import ReadinessChat from '../components/ReadinessChat.vue'; // workstream T
+import QuickBundles from '../components/QuickBundles.vue'; // phase 2 Q
 import {session} from '../api.js';
 import {store, hasSampleData} from '../store.js';
 import {MENUS, access, P, can} from '../nav.js';
@@ -39,6 +42,10 @@ const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(p
 const SHORTCUTS_KEY = 'records.myspace.shortcuts';
 const shortcutsOpen = ref(true);
 const templateOpen = ref(false); // workstream T: "download my template"
+// ?complete=<dataset> (ledger) or ?readiness=<dataset>:<group> (reminder links)
+const completeParams = new URLSearchParams(window.location.search);
+const completeFor = completeParams.get('complete') || (completeParams.get('readiness') || '').split(':')[0];
+const completeOpen = ref(Boolean(completeFor)); // workstream T: conversational completion
 try { shortcutsOpen.value = localStorage.getItem(SHORTCUTS_KEY) !== 'closed'; } catch { /* storage unavailable */ }
 function toggleShortcuts() {
   shortcutsOpen.value = !shortcutsOpen.value;
@@ -157,6 +164,13 @@ function onGenerate(card, msg) {
   });
 }
 
+// phase 2 Q: a quick bundle started here is followed in the conversation.
+function onQuickStarted({id, title, total}) {
+  const a = push({role: 'assistant', text: `Generating ${title}: bundle ${id}${total ? ', ' + total + ' register' + (total === 1 ? '' : 's') : ''}. The counts below come from the server as each register is rendered.`,
+    card: {type: 'progress', bundleId: id, href: P.processing(id)}});
+  persist(a);
+}
+
 // ---- sidebar and right-rail clicks (inline.js) ----
 function drainBus() {
   while (chatBus.queue.length) {
@@ -239,8 +253,17 @@ const SOURCE = {menu: 'from the menu', rail: 'from the right rail'};
       <button type="button" class="r-btn r-sm" :aria-expanded="templateOpen" aria-controls="ms-tpl" data-test="ms-template-toggle" @click="templateOpen = !templateOpen">
         <Icon name="upload" :size="15" /> Download my template
       </button>
+      <button v-if="store.datasets?.length" type="button" class="r-btn r-sm" :aria-expanded="completeOpen" aria-controls="ms-complete" data-test="ms-complete-toggle" @click="completeOpen = !completeOpen">
+        <Icon name="approval" :size="15" /> Complete my data
+      </button>
       <div v-if="templateOpen" id="ms-tpl" class="r-ms-tpl-panel"><TemplateBuilder heading="Your input template" /></div>
+      <div v-if="completeOpen" id="ms-complete" class="r-ms-tpl-panel">
+        <ReadinessLedger compact :dataset-id="completeFor" />
+        <ReadinessChat :dataset-id="completeFor" class="r-section" />
+      </div>
     </div>
+
+    <QuickBundles v-if="can('output.read')" variant="compact" :navigate="false" @started="onQuickStarted" /><!-- phase 2 Q -->
 
     <p v-if="historyError" class="r-ms-histerr r-xs" role="status">Earlier messages could not be loaded ({{ historyError.message }}). New messages may not be saved.</p>
 

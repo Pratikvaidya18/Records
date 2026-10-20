@@ -31,6 +31,17 @@ func RuleDocMarkdown() string {
 	for _, t := range tierOrder {
 		fmt.Fprintf(&b, "| %s | %d | %d |\n", t, own[t], cum[t])
 	}
+	b.WriteString("\n### Categories\n\nEvery rule has one owner-facing category besides its family and tier: **Statutory** (a requirement of an Act, rule or notification), **Arithmetic** (sums and computations in the data), **Logical / consistency** (dates, attendance and balances that must agree), **Data quality / completeness** (identifiers, masters, mappings and register particulars) and **Cross-domain** (agreement between registers, returns and periods, and risk analytics).\n\n| Category | Free | Basic | Premium | Platinum | Total |\n|---|---|---|---|---|---|\n")
+	byCat := RuleCountsByCategory()
+	for _, c := range RuleCategoryLabels {
+		n := 0
+		var cells []string
+		for _, t := range tierOrder {
+			cells = append(cells, fmt.Sprint(byCat[c.ID][t]))
+			n += byCat[c.ID][t]
+		}
+		fmt.Fprintf(&b, "| %s (`%s`) | %s | %d |\n", c.Label, c.ID, strings.Join(cells, " | "), n)
+	}
 	b.WriteString("\n| Family | Rules |\n|---|---|\n")
 	for _, f := range RuleFamilyLabels {
 		fmt.Fprintf(&b, "| %s (`%s`) | %d |\n", f.Label, f.ID, byFam[f.ID])
@@ -64,7 +75,7 @@ Owner integrity, payroll arithmetic, mapping, completeness, consistency, readine
 
 Owner Critical → critical (blocking), High → error, Medium → warning, Low → warning (owner severity is kept on the rule).
 `)
-	b.WriteString("\n## Rules\n\n| ID | Origin | Family | Bucket | Title | Tier | Severity | Flags | Legal reference | Source | Provenance | Effective | Implementation | Tests | Status |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
+	b.WriteString("\n## Rules\n\n| ID | Origin | Category | Family | Bucket | Title | Tier | Severity | Flags | Legal reference | Source | Provenance | Effective | Implementation | Tests | Status |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
 	rules := append([]Rule(nil), ruleCat.Rules...)
 	sort.SliceStable(rules, func(a, b int) bool {
 		if rules[a].Origin != rules[b].Origin {
@@ -92,7 +103,7 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 		if r.LegacyCode != "" {
 			code += " (check " + r.LegacyCode + ")"
 		}
-		fmt.Fprintf(&b, "| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |\n", r.ID, r.Origin, r.Family, esc(r.ExceptionBucket), esc(r.Title), r.Tier, r.Severity,
+		fmt.Fprintf(&b, "| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |\n", r.ID, r.Origin, ruleCategoryLabel(r.Category), r.Family, esc(r.ExceptionBucket), esc(r.Title), r.Tier, r.Severity,
 			esc(strings.Join(fl, "; ")), esc(r.LegalRef), esc(ruleDocSource(&r)), r.Provenance.Status, eff, esc(code), ruleDocTests(&r), esc(st))
 	}
 	b.WriteString("\n## Cross-map: owner rules → implementation → tests\n\nEach owner rule id with the function that implements it, the Records rules folded into it, and its tests (`backend/compliance/rules_cases_*_test.go`, table-driven, run by `TestRuleCases`; `TestRuleCoverage` enforces a passing and a failing case for every runnable rule).\n\n| Owner rule | Group | Implementation | Folded Records rules | Tests | Status |\n|---|---|---|---|---|---|\n")

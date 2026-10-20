@@ -188,6 +188,11 @@ var actRules = []struct {
 	re   *regexp.Regexp
 	code string
 }{
+	// Matched before the Codes' "osh" pattern, which "POSH" would otherwise hit.
+	{regexp.MustCompile(`\bposh\b|sexual harassment`), "posh"},
+	{regexp.MustCompile(`ease of compliance`), "eoc"},
+	{regexp.MustCompile(`child labour|child and adolescent`), "clpra"},
+	{regexp.MustCompile(`employment exchange`), "eecnv"},
 	{regexp.MustCompile(`contract labour|clra`), "clra"},
 	{regexp.MustCompile(`inter.?state|ismw|migrant`), "ismw"},
 	{regexp.MustCompile(`building|bocw|construction`), "bocw"},
@@ -223,7 +228,10 @@ func ActCode(act string) string {
 	return ""
 }
 
-var nonAlnum = regexp.MustCompile(`[^a-z0-9]+`)
+var (
+	nonAlnum    = regexp.MustCompile(`[^a-z0-9]+`)
+	formWordsRe = regexp.MustCompile(`\bforms?\b|\bno\.?\b|\bregister\b`)
+)
 
 // FormIDs splits an owner form id ("EoC Form A / Form XIII") into its
 // normalised alternatives ("a", "xiii").
@@ -232,7 +240,7 @@ func FormIDs(id string) []string {
 	for _, part := range strings.Split(id, "/") {
 		p := strings.ToLower(part)
 		p = strings.ReplaceAll(p, "eoc", " ")
-		p = regexp.MustCompile(`\bforms?\b|\bno\.?\b|\bregister\b`).ReplaceAllString(p, " ")
+		p = formWordsRe.ReplaceAllString(p, " ")
 		p = strings.Trim(nonAlnum.ReplaceAllString(p, " "), " ")
 		p = strings.Join(strings.Fields(p), " ")
 		if p != "" && p != "state" && p != "-" {
@@ -243,10 +251,8 @@ func FormIDs(id string) []string {
 }
 
 func normState(s string) string {
-	s = strings.ToLower(strings.TrimSpace(strings.ReplaceAll(s, "_", " ")))
+	s = workforce.StateKey(s)
 	switch s {
-	case "new delhi", "nct of delhi", "delhi":
-		return "delhi"
 	case "common", "central", "all":
 		return "central"
 	}

@@ -49,6 +49,7 @@ func (s *Server) registerOnboardingRoutes() {
 	rt.addCap("POST", "/entities/{id}/locations/upload", "location.manage", s.handleLocationUpload)
 	rt.addCap("GET", "/locations/{id}/profile", "location.read", s.handleGetLocationProfile)
 	rt.addCap("PUT", "/locations/{id}/profile", "location.manage", s.handlePutLocationProfile)
+	rt.addCap("GET", "/locations/{id}/history", "location.read", s.handleLocationHistory) // R03.06 (location_history.go)
 	rt.addCap("GET", "/jurisdictions", "location.read", s.handleJurisdictions)
 	rt.addCap("POST", "/locations/{id}/jurisdiction", "location.manage", s.handleJurisdictionDecision)
 	rt.addCap("GET", "/location-resolver", "location.read", s.handleResolver)
@@ -913,7 +914,12 @@ func (s *Server) handlePutLocationProfile(w http.ResponseWriter, r *http.Request
 	if e := decodeJSON(r, &in); e != nil {
 		return e
 	}
+	before, beforeP := l, pr
+	effective, emsg := locationEffectiveDate(in.EffectiveFrom)
 	errs := locationApplyProfile(&l, &pr, in, false)
+	if emsg != "" {
+		errs = append(errs, emsg)
+	}
 	nl, lerrs := normaliseLocation(l)
 	errs = append(errs, lerrs...)
 	if len(errs) > 0 {
@@ -924,13 +930,15 @@ func (s *Server) handlePutLocationProfile(w http.ResponseWriter, r *http.Request
 	if pr.Jurisdiction.Status == "" {
 		pr.Jurisdiction.Status = "unmapped"
 	}
-	if err := s.repo.PutLocationProfile(pr); err != nil {
+	// Location, profile and the dated history entry in one write (R03.06).
+	plan := OnboardingPlan{OrgID: a.Org.ID, Locations: []workforce.Location{nl}, Profiles: []LocationProfile{pr}}
+	if ch, changed := s.locationChange(a, before, beforeP, nl, pr, false, effective, "profile"); changed {
+		plan.LocationChanges = []LocationChange{ch}
+	}
+	if err := s.repo.ApplyOnboardingPlan(plan); err != nil {
 		if errors.Is(err, ErrDuplicateCode) {
 			return errf(http.StatusConflict, "duplicate_location_code", "Duplicate location code found: %s.", pr.Code)
 		}
-		return repoErr(err)
-	}
-	if err := s.repo.PutLocation(nl); err != nil {
 		if errors.Is(err, ErrConflict) {
 			return errf(http.StatusConflict, "duplicate_location", "a location named %q already exists", nl.Name)
 		}
@@ -1219,6 +1227,9 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 		if status != "unchanged" {
 			pr.UpdatedAt = now
 			plan.Locations, plan.Profiles = append(plan.Locations, nl), append(plan.Profiles, pr)
+			if ch, ok := s.locationChange(a, cur, profs[cur.ID], nl, pr, !updating, "", "upload"); ok { // R03.06
+				plan.LocationChanges = append(plan.LocationChanges, ch)
+			}
 		}
 		rowsOut = append(rowsOut, uploadRow{nl, pr, status})
 	}

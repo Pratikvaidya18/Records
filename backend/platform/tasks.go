@@ -116,6 +116,19 @@ func (s *Server) hCheckLink(a *authCtx, l WorkTaskLink) *apiError {
 }
 
 func (s *Server) hNewTask(a *authCtx, in hTaskInput) (WorkTask, *apiError) {
+	t, e := s.hBuildTask(a, in)
+	if e != nil {
+		return WorkTask{}, e
+	}
+	if err := s.repo.PutWorkTask(t); err != nil {
+		return WorkTask{}, repoErr(err)
+	}
+	return t, nil
+}
+
+// hBuildTask validates a new task and fills its defaults without saving it
+// (the bulk task import saves many in one batch, bulk_kinds_work.go).
+func (s *Server) hBuildTask(a *authCtx, in hTaskInput) (WorkTask, *apiError) {
 	in.Title, in.Summary = strings.TrimSpace(in.Title), strings.TrimSpace(in.Summary)
 	if in.Title == "" || len(in.Title) > 200 {
 		return WorkTask{}, errf(http.StatusBadRequest, "title_required", "a title is required (at most 200 characters)")
@@ -179,9 +192,6 @@ func (s *Server) hNewTask(a *authCtx, in hTaskInput) (WorkTask, *apiError) {
 		Period: in.Period, RunID: in.RunID, Link: in.Link, Checklist: cl, Summary: in.Summary, OwnerID: owner.ID, OwnerName: owner.Name, DueDate: in.DueDate,
 		SLADays: days, Comments: []WorkTaskComment{}, Attachments: []string{}, CreatedBy: a.User.ID, CreatedAt: now, UpdatedAt: now,
 		History: []ScopeHistoryEntry{{At: now, By: a.User.ID, ByName: a.User.Name, Action: "created", Note: "owner " + owner.Name + ", due " + in.DueDate}}}
-	if err := s.repo.PutWorkTask(t); err != nil {
-		return WorkTask{}, repoErr(err)
-	}
 	return t, nil
 }
 

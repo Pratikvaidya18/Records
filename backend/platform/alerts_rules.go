@@ -25,7 +25,7 @@ func alertsDefaultSettings(orgID string) ReminderSettings {
 	}
 	return ReminderSettings{OrgID: orgID, Version: 0, LeadDays: []int{7, 3, 1, 0}, OverdueDaily: true, EscalateAfterDays: 3,
 		QuietStart: "21:00", QuietEnd: "08:00", Timezone: "Asia/Kolkata", Channels: map[string]bool{"in_app": true, "email": false, "whatsapp": false},
-		Kinds: kinds, RegisterDueDay: 10, PayrollUploadDay: 5, LicenceLeadDays: 30}
+		Kinds: kinds, RegisterDueDay: 10, PayrollUploadDay: 5, LicenceLeadDays: 30, Priority: alertsDefaultPriority()}
 }
 
 // alertsMember is a recipient candidate.
@@ -228,6 +228,9 @@ func alertsInAppText(d alertsDelivery) (string, string) {
 	if d.Item.LocationName != "" {
 		body += " · " + d.Item.LocationName
 	}
+	if p := d.Item.Priority; p != nil {
+		body += fmt.Sprintf(" · priority %s (%d)", p.Band, p.Score)
+	}
 	body += " · due " + d.Item.DueDate
 	if d.Stage == "overdue" || d.Stage == "escalated" {
 		if x := penaltyExposure(d.Item.PenaltyFamily); x != "" {
@@ -291,6 +294,23 @@ func alertsValidateSettings(set *ReminderSettings) []string {
 	}
 	if set.LicenceLeadDays < 0 || set.LicenceLeadDays > 180 {
 		errs = append(errs, "licence lead days must be 0 to 180")
+	}
+	pw := set.Priority
+	if pw == (PriorityWeights{}) {
+		set.Priority = alertsDefaultPriority()
+	} else {
+		for _, v := range []float64{pw.Urgency, pw.Exposure, pw.Readiness, pw.Mode} {
+			if v < 0 || v > 1 {
+				errs = append(errs, "priority weights must be 0 to 1")
+				break
+			}
+		}
+		if pw.Urgency+pw.Exposure+pw.Readiness+pw.Mode == 0 {
+			errs = append(errs, "at least one priority weight must be above 0")
+		}
+		if pw.HorizonDays < 1 || pw.HorizonDays > 120 {
+			errs = append(errs, "priority horizon must be 1 to 120 days")
+		}
 	}
 	return errs
 }

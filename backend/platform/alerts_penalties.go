@@ -94,11 +94,15 @@ func penaltyExposure(family string) string {
 	}
 	for _, e := range lib.Entries {
 		if e.Family == family && !e.Unsourced && e.PenaltySummary != "" {
-			prov := e.ProvisionOld
+			// Old law first (most periods on file are pre-code), then the
+			// Labour Code provision where one is named.
+			prov := strings.TrimSpace(e.ProvisionOld + ", " + e.ActOld)
+			prov = strings.Trim(prov, ", ")
 			if e.ProvisionCode != "" && e.ActCode != "" {
-				prov = e.ProvisionCode + " " + e.ActCode
-			} else if e.ActOld != "" {
-				prov += " " + e.ActOld
+				if prov != "" {
+					prov += "; "
+				}
+				prov += "Labour Code: " + e.ProvisionCode + ", " + e.ActCode
 			}
 			return "Possible exposure: " + e.PenaltySummary + " (" + strings.TrimSpace(prov) + "). Reference only — " + penaltyVerify + "."
 		}

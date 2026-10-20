@@ -31,6 +31,23 @@ export async function approveAnswer(p) {
   return {text, card: {type: 'approve', bundleId: id, state: sub.review_state, stateLabel: st.label, version: sub.version_hash, href: P.run('approval', id), canDecide: can('approval.decide')}};
 }
 
+// "advisory for management": the advisory report in the version asked for.
+// Links only; the report is built on the advisory screen (Premium and up).
+const ADVISORY_VERSIONS = [['management', 'Management', /\b(management|board|leadership|director|summary)\b/i],
+  ['payroll', 'Payroll processor', /\b(payroll|processor|row)\b/i], ['compliance', 'Compliance executive', /\b(compliance|executive|obligation)/i]];
+
+export async function advisoryAnswer(p) {
+  if (!can('advisory.read')) return denied('read the advisory report', 'advisory.read');
+  const text = String(p?.text || '');
+  const pick = ADVISORY_VERSIONS.find(v => v[2].test(text)) || ADVISORY_VERSIONS[0];
+  const versions = ADVISORY_VERSIONS.map(([id, label]) => ({id, label, href: P.run('advisory') + '?audience=' + id}));
+  const lead = pick[0] === 'management' ? 'The management version has the score and trend, top risks, locations ranked, cost and effort, decisions and what the managed service can take on, with no employee names.'
+    : pick[0] === 'payroll' ? 'The payroll processor version lists each row to correct in the payroll file, with the exact fix and its citation.'
+      : 'The compliance executive version groups findings by obligation with exposure, evidence, owners and due dates.';
+  return {text: `${lead} It is advisory, not legal advice; verify with your adviser. Open it to read it on screen or download the PDF and the findings XLSX.`,
+    card: {type: 'advisory', audience: pick[0], label: pick[1], href: P.run('advisory') + '?audience=' + pick[0], versions}};
+}
+
 export async function unansweredAnswer() {
   if (!can('collection.read')) return denied('read information requests', 'collection.read');
   const r = await listRequests({status: 'open'});
