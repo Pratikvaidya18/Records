@@ -25,6 +25,7 @@ type RuleOutcome struct {
 	Origin        string     `json:"origin"` // owner | records_extension
 	Bucket        string     `json:"exception_bucket"`
 	Family        string     `json:"family"`
+	Category      string     `json:"category"`
 	Title         string     `json:"title"`
 	Tier          string     `json:"tier"`
 	Status        string     `json:"status"`

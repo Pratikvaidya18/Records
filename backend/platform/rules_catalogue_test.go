@@ -65,3 +65,28 @@ func TestRulesMergeClassificationWins(t *testing.T) {
 		t.Fatalf("no classification changed rows: %+v", out)
 	}
 }
+
+func TestRulesCatalogueCategories(t *testing.T) {
+	e := newEnv(t)
+	m := e.client().do("GET", "/validation/rules", nil).json(t)
+	cats := m["categories"].([]any)
+	if len(cats) != 5 {
+		t.Fatalf("categories %v", cats)
+	}
+	sum := 0.0
+	for _, c := range cats {
+		cm := c.(map[string]any)
+		sum += cm["rules"].(float64)
+		if cm["plan_cumulative"].(map[string]any)["platinum"].(float64) != cm["rules"].(float64) {
+			t.Fatalf("%v: platinum count differs from total", cm["id"])
+		}
+	}
+	if sum != m["total"].(float64) {
+		t.Fatalf("categories add to %v, total %v", sum, m["total"])
+	}
+	for _, r := range m["rules"].([]any) {
+		if r.(map[string]any)["category"] == "" {
+			t.Fatalf("rule without category %v", r.(map[string]any)["id"])
+		}
+	}
+}

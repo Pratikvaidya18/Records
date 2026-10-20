@@ -23,10 +23,11 @@ const sevFilter = ref('');
 // rule outcomes the server reports, so counts and rows always agree.
 const famFilter = ref('');
 const bucketFilter = ref('');
+const catFilter = ref('');
 const STATUS_COLS = [['run', 'Run'], ['passed', 'Passed'], ['failed', 'Failed'], ['partial', 'Partly checked'], ['not_checked', 'Not checked'], ['not_applicable', 'Not applicable'], ['locked', 'Locked']];
 
 const datasetModel = computed({get: () => run.datasetId, set: v => setRunDataset(v)});
-watch(() => run.datasetId, () => { report.value = null; famFilter.value = ''; bucketFilter.value = ''; });
+watch(() => run.datasetId, () => { report.value = null; famFilter.value = ''; bucketFilter.value = ''; catFilter.value = ''; });
 
 const canRun = computed(() => can('validation.run') && (run.datasetId && run.periods.length && run.locationIds.length && !running.value));
 const whyNot = computed(() => !run.datasetId ? 'Choose a dataset.' : !run.periods.length ? 'Choose at least one period.' : !run.locationIds.length ? 'Choose at least one location.' : '');
@@ -47,12 +48,15 @@ async function go() {
 const ruleById = computed(() => Object.fromEntries((report.value?.rules || []).map(r => [r.id, r])));
 const allFindings = computed(() => report.value?.findings || []);
 const findings = computed(() => allFindings.value.filter(f =>
-  (!famFilter.value || f.family === famFilter.value) && (!bucketFilter.value || ruleById.value[f.rule_id]?.exception_bucket === bucketFilter.value)));
+  (!famFilter.value || f.family === famFilter.value) && (!bucketFilter.value || ruleById.value[f.rule_id]?.exception_bucket === bucketFilter.value) &&
+  (!catFilter.value || (f.category || ruleById.value[f.rule_id]?.category) === catFilter.value)));
+const categories = computed(() => report.value?.categories || []);
 const families = computed(() => report.value?.families || []);
 const buckets = computed(() => (report.value?.buckets || []).filter(b => b.findings > 0));
 const notCheckedRules = computed(() => (report.value?.rules || []).filter(r => r.status === 'not_checked' || r.status === 'partial'));
-function pickFamily(f) { famFilter.value = famFilter.value === f ? '' : f; bucketFilter.value = ''; }
-function pickBucket(b) { bucketFilter.value = bucketFilter.value === b ? '' : b; famFilter.value = ''; }
+function pickFamily(f) { famFilter.value = famFilter.value === f ? '' : f; bucketFilter.value = ''; catFilter.value = ''; }
+function pickCategory(c) { catFilter.value = catFilter.value === c ? '' : c; famFilter.value = ''; bucketFilter.value = ''; }
+function pickBucket(b) { bucketFilter.value = bucketFilter.value === b ? '' : b; famFilter.value = ''; catFilter.value = ''; }
 const sevCounts = computed(() => findings.value.reduce((m, f) => (m[f.severity] = (m[f.severity] || 0) + 1, m), {}));
 const groups = computed(() => SEVERITIES.filter(s => !sevFilter.value || s === sevFilter.value).map(sev => {
   const list = findings.value.filter(f => f.severity === sev);
@@ -156,6 +160,22 @@ const blocking = computed(() => findings.value.filter(f => f.blocking).length);
         <ul class="r-small r-block-list"><li v-for="b in report.register_blocks" :key="b.rule_id + b.location_id + b.period + b.employee"><code>{{ b.rule_id }}</code> {{ b.message }} → {{ (b.registers || []).join(', ') }}<span v-if="b.location_id" class="r-muted"> · {{ locationName(b.location_id) }} {{ b.period }}</span><span v-if="b.employee" class="r-muted"> · {{ b.employee }}</span></li></ul>
       </section>
 
+      <section v-if="categories.length" class="r-card r-flush r-section" aria-labelledby="r-cat">
+        <div class="r-card-head"><h2 id="r-cat">Rules by category</h2><span class="r-xs r-muted">Statutory, arithmetic, logical, data quality and cross-domain</span></div>
+        <div class="r-table-wrap" tabindex="0" role="region" aria-label="Rule outcomes by category">
+          <table class="r-table r-cat-table">
+            <thead><tr><th scope="col">Category</th><th scope="col" class="r-num">Rules</th><th v-for="[k, l] in STATUS_COLS" :key="k" scope="col" class="r-num">{{ l }}</th></tr></thead>
+            <tbody>
+              <tr v-for="c in categories" :key="c.family" :class="{'r-fam-on': catFilter === c.family}">
+                <th scope="row"><button type="button" class="r-link-btn" :aria-pressed="catFilter === c.family" @click="pickCategory(c.family)">{{ c.label }}</button></th>
+                <td class="r-num">{{ c.rules }}</td>
+                <td v-for="[k] in STATUS_COLS" :key="k" class="r-num" :class="{'r-err-text': k === 'failed' && c.failed}">{{ c[k] || 0 }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <section v-if="families.length" class="r-card r-flush r-section" aria-labelledby="r-fam">
         <div class="r-card-head"><h2 id="r-fam">Rules by family</h2><span class="r-xs r-muted">{{ report.rule_totals?.rules }} rules · <RLink to="/records/help/rules">rule catalogue</RLink></span></div>
         <div class="r-table-wrap" tabindex="0" role="region" aria-label="Rule outcomes by family">
@@ -188,7 +208,7 @@ const blocking = computed(() => findings.value.filter(f => f.blocking).length);
 
       <section class="r-section" aria-labelledby="r-findings">
         <h2 id="r-findings">Findings</h2>
-        <p v-if="famFilter || bucketFilter" class="r-small">Showing {{ findings.length }} of {{ allFindings.length }} findings ({{ famFilter ? families.find(f => f.family === famFilter)?.label : bucketFilter }}). <button type="button" class="r-link-btn" @click="famFilter = ''; bucketFilter = ''">Show all</button></p>
+        <p v-if="famFilter || bucketFilter || catFilter" class="r-small">Showing {{ findings.length }} of {{ allFindings.length }} findings ({{ catFilter ? categories.find(c => c.family === catFilter)?.label : famFilter ? families.find(f => f.family === famFilter)?.label : bucketFilter }}). <button type="button" class="r-link-btn" @click="famFilter = ''; bucketFilter = ''; catFilter = ''">Show all</button></p>
         <p v-if="!findings.length" class="r-alert r-ok" role="status">No findings at this depth for the selected periods and locations.</p>
         <div v-for="g in groups" :key="g.sev" class="r-sev-group">
           <h3><span class="r-badge" :class="SEVERITY_CLASS[g.sev]">{{ SEVERITY_LABEL[g.sev] }}</span> {{ g.count }} finding{{ g.count === 1 ? '' : 's' }}</h3>

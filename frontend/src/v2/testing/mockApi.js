@@ -56,13 +56,14 @@ export function demoLibrary() {
 export function demoRuleCatalogue() {
   const prov = {source: 'Owner validation rule library', status: 'owner_supplied_unverified'};
   const rules = [
-    {id: 'INTE-016', origin: 'owner', family: 'identity_master', exception_bucket: 'Identity/Master', title: 'Duplicate UAN detected', tier: 'free', severity: 'error', flags: {active: true, stop_run: false, register_blocking: true, registers_blocked: ['PF Register']}, legal_ref: 'EPF Scheme 1952 para 36B', provenance: prov, implementation_status: 'implemented'},
-    {id: 'MAPP-022', origin: 'owner', family: 'data_quality', exception_bucket: 'Mapping', title: 'Low synonym coverage', tier: 'free', severity: 'error', flags: {active: true}, legal_ref: 'Records ingestion contract', provenance: prov, implementation_status: 'not_checkable', status_reason: 'mapping metadata is not passed to validation'},
-    {id: 'DED-002', origin: 'records_extension', family: 'deductions_fines', exception_bucket: 'Deductions', title: 'Fines within 3% of wages', tier: 'basic', severity: 'error', flags: {active: true}, legal_ref: 'Payment of Wages Act 1936 s.8(5)', provenance: {source: 'Payment of Wages Act', status: 'corroborated_secondary'}, implementation_status: 'implemented'},
+    {id: 'INTE-016', origin: 'owner', family: 'identity_master', category: 'data_quality', exception_bucket: 'Identity/Master', title: 'Duplicate UAN detected', tier: 'free', severity: 'error', flags: {active: true, stop_run: false, register_blocking: true, registers_blocked: ['PF Register']}, legal_ref: 'EPF Scheme 1952 para 36B', provenance: prov, implementation_status: 'implemented'},
+    {id: 'MAPP-022', origin: 'owner', family: 'data_quality', category: 'data_quality', exception_bucket: 'Mapping', title: 'Low synonym coverage', tier: 'free', severity: 'error', flags: {active: true}, legal_ref: 'Records ingestion contract', provenance: prov, implementation_status: 'not_checkable', status_reason: 'mapping metadata is not passed to validation'},
+    {id: 'DED-002', origin: 'records_extension', family: 'deductions_fines', category: 'statutory', exception_bucket: 'Deductions', title: 'Fines within 3% of wages', tier: 'basic', severity: 'error', flags: {active: true}, legal_ref: 'Payment of Wages Act 1936 s.8(5)', provenance: {source: 'Payment of Wages Act', status: 'corroborated_secondary'}, implementation_status: 'implemented'},
   ];
   return {version: 'rules.v1', total: rules.length, rules,
     counts: {by_tier: {free: 2, basic: 1, premium: 0, platinum: 0}, plan_cumulative: {free: 2, basic: 3, premium: 3, platinum: 3}, by_origin: {owner: 2, records_extension: 1}},
-    families: [{id: 'identity_master', label: 'Identity and employee master', rules: 1}, {id: 'data_quality', label: 'Data quality', rules: 1}, {id: 'deductions_fines', label: 'Deductions and fines', rules: 1}]};
+    families: [{id: 'identity_master', label: 'Identity and employee master', rules: 1}, {id: 'data_quality', label: 'Data quality', rules: 1}, {id: 'deductions_fines', label: 'Deductions and fines', rules: 1}],
+    categories: [{id: 'statutory', label: 'Statutory', rules: 1, by_tier: {basic: 1}, plan_cumulative: {free: 0, basic: 1, premium: 1, platinum: 1}}, {id: 'data_quality', label: 'Data quality / completeness', rules: 2, by_tier: {free: 2}, plan_cumulative: {free: 2, basic: 2, premium: 2, platinum: 2}}]};
 }
 
 // D-020: plans below Platinum state what they do not include.
@@ -81,8 +82,8 @@ export function demoReport(tier = 'free') {
     ...planGap,
     tier, regime: 'labour_code', checks_run: 14, checks_passed: 11,
     findings: [
-      {id: 'f1', tier: 'free', check: 'arith.gross', rule_id: 'ARITH-001', family: 'arithmetic', legal_ref: 'Payment of Wages Act 1936 s.13A', severity: 'error', blocking: true, employee: 'E004', location_id: 'loc-ggn', period: '2026-09', field: 'gross', observed: '20500.00', expected: '20000.00', message: 'Gross does not equal the sum of earnings.', remedy: 'Correct the gross or the earning components.', rule: {source: 'Records arithmetic rule', status: 'engineering_default'}},
-      {id: 'f2', tier: 'free', check: 'identity.uan', rule_id: 'INTE-011', family: 'identity_master', severity: 'warning', blocking: false, employee: 'E002', location_id: 'loc-blr', period: '2026-09', field: 'uan', observed: '', expected: '12-digit UAN', message: 'UAN not supplied.', remedy: 'Add the UAN in the Employees sheet.', rule: {source: 'EPF Scheme 1952 para 36', status: 'official_verified'}},
+      {id: 'f1', tier: 'free', check: 'arith.gross', rule_id: 'ARITH-001', family: 'arithmetic', category: 'arithmetic', legal_ref: 'Payment of Wages Act 1936 s.13A', severity: 'error', blocking: true, employee: 'E004', location_id: 'loc-ggn', period: '2026-09', field: 'gross', observed: '20500.00', expected: '20000.00', message: 'Gross does not equal the sum of earnings.', remedy: 'Correct the gross or the earning components.', rule: {source: 'Records arithmetic rule', status: 'engineering_default'}},
+      {id: 'f2', tier: 'free', check: 'identity.uan', rule_id: 'INTE-011', family: 'identity_master', category: 'data_quality', severity: 'warning', blocking: false, employee: 'E002', location_id: 'loc-blr', period: '2026-09', field: 'uan', observed: '', expected: '12-digit UAN', message: 'UAN not supplied.', remedy: 'Add the UAN in the Employees sheet.', rule: {source: 'EPF Scheme 1952 para 36', status: 'official_verified'}},
       ...wageDef,
     ],
     locked_by_tier: {premium: 12, basic: 0},
@@ -96,6 +97,10 @@ export function demoReport(tier = 'free') {
       {family: 'arithmetic', label: 'Arithmetic', rules: 1, run: 1, passed: 0, failed: 1, partial: 0, not_checked: 0, not_applicable: 0, locked: 0, findings: 1},
       {family: 'identity_master', label: 'Identity and employee master', rules: 1, run: 1, passed: 0, failed: 1, partial: 0, not_checked: 0, not_applicable: 0, locked: 0, findings: 1},
       {family: 'data_quality', label: 'Data quality', rules: 1, run: 0, passed: 0, failed: 0, partial: 0, not_checked: 1, not_applicable: 0, locked: 0, findings: 0},
+    ],
+    categories: [
+      {family: 'arithmetic', label: 'Arithmetic', rules: 1, run: 1, passed: 0, failed: 1, partial: 0, not_checked: 0, not_applicable: 0, locked: 0, findings: 1},
+      {family: 'data_quality', label: 'Data quality / completeness', rules: 2, run: 1, passed: 0, failed: 1, partial: 0, not_checked: 1, not_applicable: 0, locked: 0, findings: 1},
     ],
     rule_totals: {family: 'all', label: 'All rules', rules: 3, run: 2, passed: 0, failed: 2, partial: 0, not_checked: 1, not_applicable: 0, locked: 0, findings: 2},
     buckets: [{bucket: 'Identity/Master', rules: 1, failed: 1, findings: 1}, {bucket: 'Payroll', rules: 1, failed: 1, findings: 1}],

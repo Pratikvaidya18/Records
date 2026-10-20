@@ -6,6 +6,7 @@ import ApiAlert from '../../components/ApiAlert.vue';
 import RLink from '../../components/RLink.vue';
 import HDrawer from '../../components/owner/HDrawer.vue';
 import HPill from '../../components/owner/HPill.vue';
+import WagesRestructure from '../../components/WagesRestructure.vue';
 import {api, HP, SEV, fmtTime} from '../../ownerH.js';
 import {can, access} from '../../nav.js';
 const data = ref(null), error = ref(null), loading = ref(true), busy = ref(false), rows = ref(null), notice = ref('');
@@ -62,6 +63,7 @@ function csv(a) {
           <div class="h-row-actions"><button type="button" class="r-btn r-sm" @click="rows = a">View impacted rows</button>
             <button v-if="can('task.write')" type="button" class="r-btn r-sm" @click="tasks(a)">Create tasks</button>
             <button v-if="!a.acknowledged && can('insights.run')" type="button" class="r-btn r-sm r-ghost" @click="ack(a)">Mark as acknowledged</button></div>
+          <WagesRestructure v-if="a.key === 'excluded_pay'" compact :dataset-id="rep.dataset_id" :period="a.rowsShown.map(r => r.period).sort().at(-1) || ''" :affected="new Set(a.rowsShown.map(r => r.emp_code).filter(Boolean)).size" />
         </section>
       </div>
     </div>
