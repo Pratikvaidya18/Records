@@ -646,8 +646,8 @@ func versionGate(v MappingVersion) map[string]any {
 		}
 	}
 	conflicts := 0
-	for _, n := range targetCount {
-		if n > 1 {
+	for t, n := range targetCount {
+		if n > 1 && !summableTargets[t] {
 			conflicts++
 		}
 	}
