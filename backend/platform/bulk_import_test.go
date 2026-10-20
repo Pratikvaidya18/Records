@@ -563,7 +563,7 @@ func TestBulkInfoAnswers(t *testing.T) {
 			emp := ds.Employees[0]
 			rid = newID("irq_")
 			if err := e.srv.repo.PutInfoRequest(InfoRequest{ID: rid, OrgID: c.org, DatasetID: ds.ID, Title: "Synthetic request", AssigneeID: me, Fields: []string{"emp.blood_group"},
-				Items: []InfoRequestItem{{Field: "emp.blood_group", Label: "Blood group", Kind: "text", EmployeeCode: emp.Code, LocationID: emp.LocationID}},
+				Items:  []InfoRequestItem{{Field: "emp.blood_group", Label: "Blood group", Kind: "text", EmployeeCode: emp.Code, LocationID: emp.LocationID}},
 				Status: "open", CreatedBy: me, CreatedAt: e.srv.now(), History: []ApprovalEvent{}}); err != nil {
 				t.Fatal(err)
 			}

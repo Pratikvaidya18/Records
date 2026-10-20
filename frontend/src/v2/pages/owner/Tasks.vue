@@ -11,6 +11,7 @@ import {api, HP, SEV, TASK_STATUS} from '../../ownerH.js';
 import {route, setQuery} from '../../router.js';
 import {can} from '../../nav.js';
 import {store, locationName, refreshLocations} from '../../store.js';
+import BulkUploadCard from '../../components/BulkUploadCard.vue'; // workstream U: bulk upload
 const TABS = {mine: 'My tasks', all: 'All tasks', overdue: 'Overdue', by_run: 'By run'};
 const view = ref(TABS[route.query.view] ? route.query.view : 'mine');
 const data = ref(null), error = ref(null), loading = ref(true), creating = ref(false), notice = ref('');
@@ -55,5 +56,6 @@ const groups = computed(() => { const m = {}; for (const x of data.value?.items 
       </form>
       <template #actions><button type="button" class="r-btn r-ghost" @click="creating = false">Cancel</button><button type="button" class="r-btn r-primary" :disabled="!nt.title.trim()" @click="create">Create task</button></template>
     </HDrawer>
+    <BulkUploadCard kind="tasks" />
   </div>
 </template>

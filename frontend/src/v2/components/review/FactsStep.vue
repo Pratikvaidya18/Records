@@ -16,6 +16,7 @@ import {route, setQuery} from '../../router.js';
 import {run, runDataset, runDatasetPeriods} from '../../store.js';
 import {periodLabel, dateLabel, money} from '../../constants.js';
 import {q, CLASS_LABEL} from '../../review.js';
+import BulkUploadCard from '../BulkUploadCard.vue'; // workstream U: bulk upload
 
 const TABS = [
   {id: 'employee', label: 'Employee'}, {id: 'earnings', label: 'Earnings'}, {id: 'attleave', label: 'Attendance / leave'},
@@ -200,5 +201,6 @@ const enums = computed(() => data.value?.component_master?.enums || {head_type: 
         <p class="r-xs r-muted r-card-body">{{ data.source_note }}</p>
       </section>
     </template>
+    <BulkUploadCard kind="classification" />
   </div>
 </template>
