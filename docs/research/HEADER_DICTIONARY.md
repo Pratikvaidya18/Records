@@ -98,17 +98,17 @@ only in the dictionary view.
 
 | | Entries |
 |---|---|
-| Total distinct normalised labels | 20,942 |
-| Concepts | 226 |
-| Ambiguous labels | 1,489 |
+| Total distinct normalised labels | 21,001 |
+| Concepts | 227 |
+| Ambiguous labels | 2,086 |
 
 | Kind | Entries |
 |---|---|
 | Earnings | 7,497 |
 | Deductions | 5,777 |
-| Attendance and leave | 2,752 |
-| Identity | 2,560 |
-| Other (totals, rates, period, payment) | 2,356 |
+| Attendance and leave | 2,780 |
+| Identity | 2,573 |
+| Other (totals, rates, period, payment) | 2,374 |
 
 | Language | Entries | | Script | Entries |
 |---|---|---|---|---|
@@ -191,3 +191,17 @@ Real registers showed proposals that were wrong. These labels now ask the user i
   allowances. Reimbursements are collected in `source/12_reimbursements.txt`.
 
 "ELWF" now maps to the employee LWF. Synthetic cases for each are in `TestRecordsDictHeaderSamples`.
+
+Second round of PG-L04 fixes:
+- **Loans:** Records has no loan field, so a loan asks the user to choose between other deduction and
+  advance recovery.
+- **Transport recovery:** asks before it is recorded as an other deduction.
+- **"State":** asks, with home state as the only candidate field. The work state comes from the
+  location master.
+- **"LOP/LWP" columns:** now recognised, and they ask.
+- **Run-together export headers:** forms such as `NETGROSSTOTAL`, `TOTALDEDUCTION` and `NETPAY` now
+  map to the gross, total deductions and net paid fields.
+- **Two headers for one field:** when two columns propose the same field, the header that names the
+  field most directly is proposed and the other asks. "Location" beats "Site", and "Total Paid Days"
+  beats "Pay Days". Otherwise a strictly stronger source wins. Equal candidates stay a conflict for
+  the user (`conflictKeeper` in `mapping_v2.go`).
