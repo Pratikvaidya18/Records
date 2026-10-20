@@ -10,6 +10,7 @@ import RichText from '../components/admin/RichText.vue';
 import {session} from '../api.js';
 import {route} from '../router.js';
 import {SCREENS, MENUS, IMPLEMENTATION, UNAVAILABLE_REASON, statusOf, screenHref, access, P} from '../nav.js';
+import IntakeFormats from '../components/IntakeFormats.vue'; // workstream U: supported upload formats
 
 const STATUS = {live: {label: 'Available', cls: 'r-ok'}, partial: {label: 'Partly available', cls: 'r-teal'}, unavailable: {label: 'Unavailable', cls: 'r-warn'}};
 loadCopy(); // phase 2 E
@@ -77,6 +78,7 @@ const diag = computed(() => `records-v2 · ${route.path} · ${new Date().toISOSt
         </table>
       </div>
     </section>
+    <IntakeFormats />
   </div>
 </template>
 

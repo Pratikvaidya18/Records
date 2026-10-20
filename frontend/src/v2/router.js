@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Hand-rolled history router (no dependency), in the style of src/EntryApp.vue.
 // Routes are the owner's proposedRoute values (MENU_CONFIG.json); the route
 // name is the screen id. URL state is navigation only: it never grants
@@ -10,6 +11,7 @@ import {ORG_ROUTES, ORG_REDIRECTS} from './org/routes.js'; // phase 2 A
 const EXTRA = [
   ['/records/workspace/returns/evidence', 'returns-evidence', true], // phase 2 C: CL-RET-03
   ['/records/workspace/returns/summary', 'returns-summary', true], // phase 2 C: CL-RET-04
+  ['/records/workspace/returns/queue', 'returns-queue', true], // phase 2 C: returns queue and packs
   ['/records/workspace/ops', 'ops', true], // phase 2 C: OPS-CC-01
   ['/records/workspace/ops/clients/:clientId', 'ops-client', true], // phase 2 C: OPS-CLIENT-01
   ['/records/workspace/ops/:queue', 'ops-queue', true], // phase 2 C: OPS queues and OPS-QA-01

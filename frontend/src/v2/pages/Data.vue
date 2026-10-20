@@ -7,6 +7,7 @@ import DatasetUpload from '../components/DatasetUpload.vue';
 import {route, setQuery} from '../router.js';
 import {store, refreshDatasets, refreshLocations} from '../store.js';
 import {num, dateLabel, sortPeriods} from '../constants.js';
+import BulkUploadCard from '../components/BulkUploadCard.vue'; // workstream U: bulk upload
 
 const error = ref(null);
 const loading = ref(true);
@@ -16,7 +17,7 @@ onMounted(async () => {
   try { await Promise.all([refreshDatasets(), refreshLocations()]); } catch (e) { error.value = e; }
   finally { loading.value = false; }
 });
-function uploaded(ds) { if (ds?.id) setQuery({dataset: ds.id}); }
+function uploaded(ds) { if (ds?.id) setQuery({dataset: ds.id, fresh: '1'}); } // fresh: the readiness ledger refreshes (workstream T)
 </script>
 
 <template>
@@ -27,7 +28,7 @@ function uploaded(ds) { if (ds?.id) setQuery({dataset: ds.id}); }
         <RLink to="/records/workspace/runs/new/sources" class="r-btn">Use in a Records run</RLink>
       </div>
       <ApiAlert :error="error" @dismiss="error = null" />
-      <DatasetUpload @uploaded="uploaded" />
+      <DatasetUpload :show-ledger="false" @uploaded="uploaded" />
 
       <section class="r-card r-flush r-section" aria-labelledby="r-ds-h">
         <div class="r-card-head"><h2 id="r-ds-h">Datasets</h2><span class="r-badge">{{ store.datasets?.length || 0 }}</span></div>
@@ -51,5 +52,6 @@ function uploaded(ds) { if (ds?.id) setQuery({dataset: ds.id}); }
       </section>
     </template>
     <DatasetDetail v-else :id="selected" :key="selected" />
+    <BulkUploadCard kind="employee_changes" />
   </div>
 </template>

@@ -2,7 +2,7 @@
 import {ref, computed, onMounted, watch} from 'vue';
 import RLink from './RLink.vue';
 import ApiAlert from './ApiAlert.vue';
-import UploadReadiness from './UploadReadiness.vue'; // workstream T
+import ReadinessLedger from './ReadinessLedger.vue'; // workstream T
 import {api} from '../api.js';
 import {locationName} from '../store.js';
 import {num, dec, periodLabel, sortPeriods, dateLabel} from '../constants.js';
@@ -16,6 +16,7 @@ const loc = ref('');
 const period = ref('');
 const page = ref(0);
 const PAGE = 50;
+const fresh = new URLSearchParams(window.location.search).get('fresh') === '1'; // just uploaded (workstream T)
 
 onMounted(async () => {
   try {
@@ -53,7 +54,7 @@ const sumMap = m => Object.values(m || {}).filter(v => v !== '').length;
           <RLink :to="'/records/workspace/runs/new/documents?dataset=' + encodeURIComponent(ds.id)" class="r-btn r-primary">Generate registers</RLink>
         </div>
       </div>
-      <UploadReadiness v-if="!embedded" :dataset-id="ds.id" :periods="ds.periods || []" />
+      <ReadinessLedger v-if="!embedded" :compact="!fresh" :refresh="fresh" :dataset-id="ds.id" :periods="ds.periods || []" />
       <div class="r-period-strip" role="list" aria-label="Periods in this dataset">
         <span v-for="p in sortPeriods(ds.periods)" :key="p" role="listitem" class="r-badge r-outline">{{ periodLabel(p) }} · {{ periodCounts[p] || 0 }} records</span>
       </div>

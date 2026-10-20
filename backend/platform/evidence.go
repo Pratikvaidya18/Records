@@ -970,7 +970,8 @@ func (s *Server) hHandleBinderExport(w http.ResponseWriter, r *http.Request, _ p
 				continue
 			}
 			for _, it := range b.Items {
-				k := it.Period + "|" + it.LocationID + "|" + it.FormatID
+				// a CLRA register is kept once per contractor at a site
+				k := it.Period + "|" + it.LocationID + "|" + it.FormatID + "|" + strings.ToLower(it.Contractor)
 				if it.Status != "done" || !inLoc(it.LocationID) || !inPer(it.Period) || taken[k] {
 					continue
 				}

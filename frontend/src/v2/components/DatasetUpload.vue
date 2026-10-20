@@ -8,10 +8,12 @@ import {api} from '../api.js';
 import {can} from '../nav.js';
 import {refreshDatasets, refreshLocations} from '../store.js';
 import {num} from '../constants.js';
+import {publicSetting, UPLOAD_DEFAULT_BYTES} from '../settings.js'; // workstream K: effective upload limit
 import TemplateBuilder from './TemplateBuilder.vue'; // workstream T: tailored template and upload check
-import UploadReadiness from './UploadReadiness.vue';
+import ReadinessLedger from './ReadinessLedger.vue'; // workstream T: readiness ledger after upload
 
 const emit = defineEmits(['uploaded']);
+const props = defineProps({showLedger: {type: Boolean, default: true}}); // the Data page shows the ledger on the dataset page
 const file = ref(null);
 const fileInput = ref(null);
 const uploading = ref(false);
@@ -21,9 +23,10 @@ const notice = ref('');
 const readiness = ref(null); // workstream T: the uploaded dataset, checked against the scope
 
 function pick(e) { file.value = e.target.files?.[0] || null; uploadErrors.value = []; notice.value = ''; }
-// The API accepts at most 10 MB (backend/platform/datasets.go maxUploadBytes).
-const tooBig = computed(() => file.value && file.value.size > 10 * 1024 * 1024);
-const badType = computed(() => file.value && !/\.(xlsx|csv)$/i.test(file.value.name));
+// The API's limit is the uploads.max_bytes setting (10 MB built in; settings.js reads the effective value).
+const limitBytes = computed(() => Number(publicSetting('uploads.max_bytes', UPLOAD_DEFAULT_BYTES)) || UPLOAD_DEFAULT_BYTES);
+const tooBig = computed(() => file.value && file.value.size > limitBytes.value);
+const badType = computed(() => file.value && !/\.(xlsx|csv|xls|xlsb|ods)$/i.test(file.value.name)); // workstream U: legacy workbooks are converted server-side (intake_formats.go)
 
 async function upload() {
   if (!file.value || tooBig.value || badType.value) return;
@@ -51,15 +54,15 @@ async function upload() {
       <section class="r-card" aria-labelledby="r-up-h">
         <h2 id="r-up-h">Upload a dataset</h2>
         <ol class="r-small r-muted r-up-steps">
-          <li>Build your template below: it asks only for the columns your registers need. The <a href="/api/v2/templates/input.xlsx?complete=1" download>complete template</a> (every column) stays available.</li>
+          <li>Build your template below: it asks only for the columns your registers need. The <a href="/api/v2/templates/input.xlsx" download>complete template</a> (every column) stays available.</li>
           <li>Fill it from your payroll and attendance exports.</li>
           <li>Upload the .xlsx (or a .csv in the same layout).</li>
         </ol>
         <form class="r-up-form" @submit.prevent="upload">
-          <label class="r-field"><span>Workbook</span><input ref="fileInput" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" @change="pick" aria-describedby="r-up-hint" /></label>
+          <label class="r-field"><span>Workbook</span><input ref="fileInput" type="file" accept=".xlsx,.csv,.xls,.xlsb,.ods,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" @change="pick" aria-describedby="r-up-hint" /></label>
           <p id="r-up-hint" class="r-xs r-muted">
             <template v-if="badType"><span class="r-field-error">Choose an .xlsx or .csv file.</span></template>
-            <template v-else-if="tooBig"><span class="r-field-error">This file is larger than 10 MB, the upload limit.</span></template>
+            <template v-else-if="tooBig"><span class="r-field-error">This file is larger than {{ Math.round(limitBytes / 1048576) }} MB, the upload limit.</span></template>
             <template v-else-if="file">{{ file.name }} · {{ (file.size / 1024).toFixed(0) }} KB</template>
             <template v-else>No file chosen.</template>
           </p>
@@ -74,7 +77,7 @@ async function upload() {
       </section>
     </div>
 
-    <UploadReadiness v-if="readiness" :dataset-id="readiness.id" :periods="readiness.periods || []" />
+    <div v-if="readiness && props.showLedger" class="r-section"><ReadinessLedger refresh :dataset-id="readiness.id" :periods="readiness.periods || []" /></div>
 
     <div class="r-section"><TemplateBuilder /></div>
 

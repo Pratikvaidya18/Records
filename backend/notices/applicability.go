@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+
+	"interim-registers/workforce"
 )
 
 // Options are the per-request choices. A nil pointer keeps the location's
@@ -56,8 +58,10 @@ var LocalLanguage = map[string]string{
 }
 
 func localLanguage(state string) string {
-	if l, ok := LocalLanguage[state]; ok {
-		return l
+	for k, l := range LocalLanguage {
+		if workforce.SameState(k, state) {
+			return l
+		}
 	}
 	return "hi"
 }

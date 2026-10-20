@@ -32,6 +32,10 @@ type Engine struct {
 	cls map[string]workforce.WageComponentClass
 	// masters holds the organisation's validation masters (WithMasters); nil = none recorded.
 	masters *workforce.OrgMasters
+	// rov holds rules as changed by WithRuleOverrides (tier, severity,
+	// active); roff the rules an override switched off. nil = catalogue as is.
+	rov  map[string]*Rule
+	roff map[string]bool
 }
 
 var _ workforce.Compliance = (*Engine)(nil)

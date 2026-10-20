@@ -41,11 +41,25 @@ func TestOwnerPackConflicts(t *testing.T) {
 		}
 	}
 	sort.Strings(got)
+	// Also: the September 2026 PF remittance (15 Oct) carries EPFO's dated
+	// extension to 31 Oct (returns universe extensions); the returns
+	// universe's Factories Form 22 and CLRA Form XXV rows have owner sources
+	// giving different half-yearly dates, each listed.
 	want := []string{
+		"L-HR|sourced_rule|2026-09|2026-10-15",
+		"L-KA|sourced_rule|2026-09|2026-10-15",
 		"L-MH|owner_calendar|2026-01|2026-01-15",
 		"L-MH|owner_calendar|2026-02|2026-02-15",
+		"L-MH|owner_universe_rule|2025-12|2026-01-15",
+		"L-MH|owner_universe_rule|2026-06|2026-07-15",
+		"L-MH|owner_universe_rule|2026-06|2026-07-31",
+		"L-MH|owner_universe_rule|2026-12|2027-01-15",
 		"L-MH|sourced_rule|2025-12|2026-01-31",
 		"L-MH|sourced_rule|2026-01|2026-02-28",
+		"L-MH|sourced_rule|2026-09|2026-10-15",
+		"L-TN|owner_universe_rule|2026-06|2026-08-15",
+		"L-TN|owner_universe_rule|2026-12|2027-02-15",
+		"L-TN|sourced_rule|2026-09|2026-10-15",
 	}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("conflicts changed:\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))

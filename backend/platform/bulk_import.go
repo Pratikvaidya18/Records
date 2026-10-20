@@ -78,7 +78,7 @@ type bulkKind struct {
 	Cols     []bulkCol
 	Notes    []string
 	MaxRows  int
-	OrgKinds []string                                         // empty: every kind of organisation
+	OrgKinds []string                                        // empty: every kind of organisation
 	Prefill  func(s *Server, a *authCtx) ([][]string, error) // optional: the caller's current rows instead of the example
 	Plan     func(c *bulkCtx) error
 }
@@ -214,7 +214,9 @@ func (s *Server) stopBulk() {
 func (h *bulkHolder) put(r *bulkJobRec, now time.Time) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	busy := func(x *bulkJobRec) bool { return x.Status == "validating" || x.Status == "committing" || x.Status == "queued" }
+	busy := func(x *bulkJobRec) bool {
+		return x.Status == "validating" || x.Status == "committing" || x.Status == "queued"
+	}
 	for id, x := range h.recs {
 		if now.Sub(x.CreatedAt) > bulkKeep && !busy(x) {
 			delete(h.recs, id)
@@ -278,6 +280,7 @@ func (h *bulkHolder) view(r *bulkJobRec) BulkJob {
 func (s *Server) registerBulkRoutes() {
 	rt := s.router
 	rt.addCap("GET", "/bulk/kinds", "workspace.read", s.handleBulkKinds)
+	rt.add("GET", "/intake/formats", false, s.handleIntakeFormats) // product information, like /plans
 	bulkKindsMu.Lock()
 	ids := append([]string{}, bulkOrder...)
 	bulkKindsMu.Unlock()
@@ -320,7 +323,7 @@ func (s *Server) handleBulkKinds(w http.ResponseWriter, r *http.Request, _ param
 			cols = append(cols, map[string]any{"name": c.Name, "required": c.Req, "help": c.Help})
 		}
 		out = append(out, map[string]any{"id": k.ID, "title": k.Title, "screen": k.Screen, "capability": k.Cap, "can_commit": a.can(k.Cap),
-			"max_rows": k.MaxRows, "columns": cols, "notes": k.Notes, "template": "/bulk/" + k.ID + "/template.xlsx"})
+			"max_rows": k.MaxRows, "columns": cols, "notes": k.Notes, "template": "/bulk/" + k.ID + "/template.xlsx", "prefill": k.Prefill != nil})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": out, "limits": map[string]any{"max_bytes": bulkMaxBytes}})
 	return nil
@@ -541,7 +544,9 @@ func (s *Server) runBulkValidation(k *bulkKind, rec *bulkJobRec) {
 	h := s.bulk()
 	defer h.wg.Done()
 	if !s.bulkAcquire(h) {
-		h.update(rec, func(x *bulkJobRec) { x.Status, x.Message, x.data = "failed", "the server stopped before checking the file", nil })
+		h.update(rec, func(x *bulkJobRec) {
+			x.Status, x.Message, x.data = "failed", "the server stopped before checking the file", nil
+		})
 		return
 	}
 	defer func() { <-h.sem }()
@@ -696,18 +701,18 @@ func bulkDateCol(col string) bool {
 
 // bulkCtx is what a kind's Plan works with.
 type bulkCtx struct {
-	s       *Server
-	a       *authCtx
-	ctx     context.Context
-	k       *bulkKind
-	commit  bool // planning for the commit (expensive work such as hashing happens only then)
-	rows    []bulkRow
-	res     []BulkRowResult
-	apply   []func(tx Repository) error
-	keys    map[string]int
-	onRow   func(n int)
-	jobID   string
-	after   []func() // run once the batch is saved (explicit audit entries)
+	s      *Server
+	a      *authCtx
+	ctx    context.Context
+	k      *bulkKind
+	commit bool // planning for the commit (expensive work such as hashing happens only then)
+	rows   []bulkRow
+	res    []BulkRowResult
+	apply  []func(tx Repository) error
+	keys   map[string]int
+	onRow  func(n int)
+	jobID  string
+	after  []func() // run once the batch is saved (explicit audit entries)
 }
 
 func (c *bulkCtx) each(fn func(r bulkRow)) error {
