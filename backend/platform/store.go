@@ -175,6 +175,7 @@ type Bundle struct {
 type Repository interface {
 	adminRepository // phase 2: administration (store_admin.go)
 	quickRepository // phase 2 Q: saved bundle presets (store_quick.go)
+	amendRepository // phase 2 O2: amendments after lock (store_amend.go)
 	// CreateAccount stores a new user, org and trial subscription atomically.
 	// It returns ErrConflict when the (normalised) email already exists.
 	CreateAccount(u User, o workforce.Org, sub Subscription) error
@@ -271,6 +272,7 @@ type fileState struct {
 	Gov           govState                      `json:"gov"`             // phase 2 workstream D (store_gov.go)
 	Scope         scopeState                    `json:"scope"`           // phase 2 workstream H (store_scope.go)
 	Quick         quickState                    `json:"quick"`           // phase 2 Q (store_quick.go)
+	Amend         amendState                    `json:"amend"`           // phase 2 O2 (store_amend.go)
 }
 
 type FileStore struct {
@@ -348,6 +350,7 @@ func (f *FileStore) initMaps() {
 	st.Service.init()   // phase 2 workstream C (store_service.go)
 	st.Scope.init()     // phase 2 workstream H (store_scope.go)
 	st.Quick.init()     // phase 2 Q (store_quick.go)
+	st.Amend.init()     // phase 2 O2 (store_amend.go)
 }
 
 // persist writes the state atomically. Caller holds f.mu (write).
