@@ -120,6 +120,26 @@ type OnboardingPlan struct {
 	Establishments []Establishment
 	Locations      []workforce.Location
 	Profiles       []LocationProfile // same order as Locations
+	// LocationChanges are appended to the locations' histories in the same
+	// write (R03.06: a changed address is kept as dated history).
+	LocationChanges []LocationChange
+}
+
+// LocationChange is one append-only entry of a location's history: the
+// fields that changed, from and to, and the date the change took effect.
+// Entries are never edited; the previous value is always recoverable.
+type LocationChange struct {
+	ID            string        `json:"id"`
+	OrgID         string        `json:"org_id"`
+	LocationID    string        `json:"location_id"`
+	Version       int           `json:"version"`        // 1 = created
+	Action        string        `json:"action"`         // created | updated | deleted
+	EffectiveFrom string        `json:"effective_from"` // YYYY-MM-DD
+	Changes       []FieldChange `json:"changes"`
+	Source        string        `json:"source"` // form | profile | upload | import | contract
+	ActorID       string        `json:"actor_id,omitempty"`
+	ActorName     string        `json:"actor_name,omitempty"`
+	At            time.Time     `json:"at"`
 }
 
 // LocationAlias maps a raw location code from a client file to a location.
@@ -192,6 +212,11 @@ type onboardingRepository interface {
 	DeleteOnboardingImport(orgID, id string) error
 	PutOnboardingImportPayload(orgID, id string, p OnboardingImportPayload) error
 	OnboardingImportPayload(orgID, id string) (OnboardingImportPayload, error)
+
+	// Location history (R03.06): append-only, oldest first.
+	AppendLocationChanges(chs []LocationChange) error
+	LocationHistory(orgID, locationID string) ([]LocationChange, error)
+	ListLocationHistory(orgID string) (map[string][]LocationChange, error)
 
 	ListAliases(orgID string) ([]LocationAlias, error)
 	PutAlias(a LocationAlias) error // ErrConflict when the code maps elsewhere
@@ -622,6 +647,13 @@ func (f *FileStore) ApplyOnboardingPlan(p OnboardingPlan) error {
 			st.Locations[l.ID] = l
 			o.LocProfiles[l.ID] = p.Profiles[i]
 		}
+		for _, ch := range p.LocationChanges {
+			if ch.OrgID != p.OrgID {
+				rollback()
+				return nil, ErrNotFound
+			}
+			undo = append(undo, locationAppendHistory(st, ch))
+		}
 		return rollback, nil
 	})
 }
@@ -767,4 +799,71 @@ func (f *FileStore) OnboardingImportPayload(orgID, id string) (OnboardingImportP
 		return OnboardingImportPayload{}, ErrNotFound
 	}
 	return p, nil
+}
+
+// ---------- location history ----------
+
+func locationAppendHistory(st *fileState, ch LocationChange) func() {
+	key := ch.LocationID
+	old, had := st.Org2.LocHistory[key]
+	n := len(old)
+	ch.Version = n + 1
+	ch.Changes = append([]FieldChange{}, ch.Changes...)
+	st.Org2.LocHistory[key] = append(old, ch)
+	return func() {
+		if had {
+			st.Org2.LocHistory[key] = st.Org2.LocHistory[key][:n]
+		} else {
+			delete(st.Org2.LocHistory, key)
+		}
+	}
+}
+
+func (f *FileStore) AppendLocationChanges(chs []LocationChange) error {
+	return f.mutate(func(st *fileState) (func(), error) {
+		var undo []func()
+		rollback := func() {
+			for i := len(undo) - 1; i >= 0; i-- {
+				undo[i]()
+			}
+		}
+		for _, ch := range chs {
+			l, ok := st.Locations[ch.LocationID]
+			if (!ok || l.OrgID != ch.OrgID) && ch.Action != "deleted" {
+				rollback()
+				return nil, ErrNotFound
+			}
+			undo = append(undo, locationAppendHistory(st, ch))
+		}
+		return rollback, nil
+	})
+}
+
+func (f *FileStore) LocationHistory(orgID, locationID string) ([]LocationChange, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := []LocationChange{}
+	for _, ch := range f.st.Org2.LocHistory[locationID] {
+		if ch.OrgID == orgID {
+			ch.Changes = append([]FieldChange{}, ch.Changes...)
+			out = append(out, ch)
+		}
+	}
+	return out, nil
+}
+
+// ListLocationHistory returns every location's history of an org (for
+// rendering past periods with the address then in force).
+func (f *FileStore) ListLocationHistory(orgID string) (map[string][]LocationChange, error) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	out := map[string][]LocationChange{}
+	for id, chs := range f.st.Org2.LocHistory {
+		for _, ch := range chs {
+			if ch.OrgID == orgID {
+				out[id] = append(out[id], ch)
+			}
+		}
+	}
+	return out, nil
 }
