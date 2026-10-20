@@ -4,6 +4,7 @@ import RLink from '../components/RLink.vue';
 import {fetchLibrary, summarise, REGIME_LABEL} from '../library.js';
 import {actLabel, num} from '../constants.js';
 import {session} from '../api.js';
+import FreshnessPanel from '../components/FreshnessPanel.vue'; // workstream V
 
 const data = ref(null);
 const allActs = ref([]);
@@ -85,6 +86,7 @@ const maxState = computed(() => Math.max(1, ...states.value.map(([, n]) => n)));
         </div>
       </section>
     </div>
+    <FreshnessPanel :filter="text" />
     <p class="r-small r-muted r-section">States not listed have no state-specific format in the library yet; central forms are listed as “Central”. Sign up to preview any blank format rendered in its printed register layout.</p>
   </div>
 </template>

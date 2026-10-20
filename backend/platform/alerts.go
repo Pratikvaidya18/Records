@@ -31,7 +31,7 @@ func (s *Server) registerAlertRoutes() {
 	rt.addCap("PUT", "/alerts/settings", "alerts.configure", s.handleAlertsPutSettings)
 	rt.addCap("GET", "/alerts/preferences", "alerts.subscribe", s.handleAlertsGetPrefs)
 	rt.addCap("PUT", "/alerts/preferences", "alerts.subscribe", s.handleAlertsPutPrefs)
-	rt.addCap("GET", "/alerts/reminders", "alerts.read", s.handleAlertsMine)
+	rt.addCap("GET", "/alerts/reminders", "alerts.subscribe", s.handleAlertsMine)
 	rt.addCap("GET", "/alerts/outbox", "alerts.outbox", s.handleAlertsOutbox)
 	rt.addCap("GET", "/alerts/runs", "alerts.outbox", s.handleAlertsRuns)
 	rt.addCap("POST", "/reminders/run", "alerts.run", s.handleRemindersRun)

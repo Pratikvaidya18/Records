@@ -538,7 +538,8 @@ func (s *Server) tplRequirementsFor(a *authCtx, in tplScopeIn) (*tplRequirements
 		if govNoDataBindings(ent) { // gaps PG-17: nothing in the upload can fill it
 			if k := ap.FormatID + "|" + ap.LocationID; !skipSeen[k] {
 				skipSeen[k] = true
-				req.Unbound = append(req.Unbound, tplSkipped{FormatID: ap.FormatID, Label: tplFormLabel(ent), LocationID: ap.LocationID, State: "no_data_bindings",
+				code, rest, _ := strings.Cut(tplFormLabel(ent), " (")
+				req.Unbound = append(req.Unbound, tplSkipped{FormatID: ap.FormatID, Label: code + " " + tplShortTitle(ent.Title) + " (" + rest, LocationID: ap.LocationID, State: "no_data_bindings",
 					Reason: "The layout has no data bindings yet; it needs binding in the register builder before it can be produced."})
 			}
 			continue

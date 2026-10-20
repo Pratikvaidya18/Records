@@ -686,8 +686,6 @@ func TestProgressLongPollAndDownloads(t *testing.T) {
 
 // ---------- helpers ----------
 
-
-
 // newEnvLib serves a given fake library with the fake renderer.
 func newEnvLib(t *testing.T, lib fakeLib) *testEnv {
 	t.Helper()
@@ -948,9 +946,6 @@ func TestPackDurationRule(t *testing.T) {
 	}
 	i := strings.Index(msg.Body, "/pack-links/")
 	tok := msg.Body[i+len("/pack-links/") : i+len("/pack-links/")+48]
-	for _, ex := range []string{"short", "outbox"} {
-		_ = ex
-	}
 	// No outbox e-mail for the in-portal pack.
 	st.read(func(x *alertsState) {
 		for _, m := range x.Outbox {

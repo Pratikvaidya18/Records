@@ -369,7 +369,10 @@ func (s *Server) alertsInternalTask(it CalendarItem, stage string, set InternalA
 	if err := s.repo.PutWorkTask(t); err != nil {
 		return
 	}
-	_ = st.mutate(func(x *alertsState) error { x.InternalTasks[it.ID] = alertsTaskRef{TaskID: t.ID, OrgID: t.OrgID}; return nil })
+	_ = st.mutate(func(x *alertsState) error {
+		x.InternalTasks[it.ID] = alertsTaskRef{TaskID: t.ID, OrgID: t.OrgID}
+		return nil
+	})
 }
 
 // alertsCloseFinishedTasks closes the tasks of cycles V has closed and of
@@ -404,7 +407,12 @@ func (s *Server) alertsCloseFinishedTasks(items []CalendarItem) {
 			t.History = append(t.History, ScopeHistoryEntry{At: now, By: "system", ByName: "Internal alerts", Action: action})
 			return nil
 		})
-		_ = st.mutate(func(x *alertsState) error { r := x.InternalTasks[id]; r.Closed = true; x.InternalTasks[id] = r; return nil })
+		_ = st.mutate(func(x *alertsState) error {
+			r := x.InternalTasks[id]
+			r.Closed = true
+			x.InternalTasks[id] = r
+			return nil
+		})
 	}
 }
 
@@ -522,7 +530,7 @@ func (s *Server) handleInternalOverview(w http.ResponseWriter, _ *http.Request, 
 	writeJSON(w, http.StatusOK, map[string]any{"today": today, "settings": set, "min_wage": mw, "quarters": alertsQuarterChecklists(rv.Quarterly, set.FreshnessDays),
 		"tasks": tasks, "people": people, "review_link": alertsOr(rv.Link, "/records/admin/freshness?tab=reviews"),
 		"links": map[string]string{"rates": alertsMWRatesLink, "release": alertsMWReleaseLink},
-		"note": "Revision cycles and quarterly items come from the parameter review, where they are closed with a source. Alerts and chasers are in-app; email and WhatsApp stay in the outbox."})
+		"note":  "Revision cycles and quarterly items come from the parameter review, where they are closed with a source. Alerts and chasers are in-app; email and WhatsApp stay in the outbox."})
 	return nil
 }
 
@@ -677,7 +685,12 @@ func (s *Server) handleMWRevalidate(w http.ResponseWriter, _ *http.Request, p pa
 	}
 	now := s.now()
 	res := fmt.Sprintf("%d checks run, %d passed, %d findings", rep.ChecksRun, rep.ChecksPassed, len(rep.Findings))
-	_ = st.mutate(func(x *alertsState) error { v := x.MWNotices[n.ID]; v.RevalidatedAt, v.Result = &now, res; x.MWNotices[n.ID] = v; return nil })
+	_ = st.mutate(func(x *alertsState) error {
+		v := x.MWNotices[n.ID]
+		v.RevalidatedAt, v.Result = &now, res
+		x.MWNotices[n.ID] = v
+		return nil
+	})
 	writeJSON(w, http.StatusOK, map[string]any{"notice_id": n.ID, "dataset_id": ds.ID, "period": n.Period, "result": res,
 		"link": "/records/workspace/runs/new/validation"})
 	return nil
