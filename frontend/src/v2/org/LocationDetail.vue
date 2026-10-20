@@ -16,6 +16,7 @@ import {useUnsaved} from '../workContext.js';
 import {dateLabel} from '../constants.js';
 import {companyPath, resolveEntityId, errorList, label, regLabel, ALL_STATES} from './ui.js';
 import CompanyTabs from './CompanyTabs.vue';
+import LocationApplicability from './LocationApplicability.vue';
 
 const creating = computed(() => route.params.locationId === 'new');
 const loading = ref(true), error = ref(null), errs = ref([]), saved = ref(''), busy = ref('');
@@ -252,6 +253,7 @@ const conf = c => c >= 70 ? ['High', 'r-ok'] : c >= 40 ? ['Medium', 'r-warn'] : 
           <div class="r-row"><button type="submit" class="r-btn r-primary r-sm" :disabled="Boolean(busy)">Save override</button><button type="button" class="r-btn r-sm r-ghost" @click="ov.open = false">Cancel</button></div>
         </form>
       </section>
+      <LocationApplicability :location-id="loc.id" />
       <section class="r-card" aria-labelledby="ld-hist" data-test="location-history">
         <h2 id="ld-hist">History</h2>
         <p class="r-small r-muted">Every change is kept with the date it took effect. Registers for earlier periods use the values then in force.</p>

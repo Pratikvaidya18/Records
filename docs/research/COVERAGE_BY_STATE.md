@@ -12,7 +12,7 @@ Nothing here is legal verification. Old-law registers apply to wage months up to
 | printable_ready | The jurisdiction's own layout (official or owner-supplied) for the same Act and form number, with data bindings |
 | central_form_fallback | Another jurisdiction's form under a recorded rule with cited sources (`jurisdictions.v1.json`); pending legal review |
 | owner_generic_template | The owner's generic v3 layout for that jurisdiction; printable with bindings, but not the notified form |
-| layout_without_bindings | A layout is linked but none of its columns is bound to data (PG-17) |
+| linked_not_printable | A layout is linked but none of its columns is bound to data (PG-17), or the renderer cannot plan it on a page (e.g. wider than A3 landscape) |
 | review_needed | Candidates exist but none is unambiguous (or only other jurisdictions have the form) |
 | missing | No layout; when the form text could not be obtained the reason and what was tried are given |
 
@@ -23,55 +23,55 @@ Nothing here is legal verification. Old-law registers apply to wage months up to
 | Obligations | 1519 | 1519 |
 | printable_ready | 673 (HIGH) | 266 |
 | central_form_fallback | 0 | 62 |
-| owner_generic_template | 0 | 1144 |
-| layout_without_bindings | — | 9 |
+| owner_generic_template | 0 | 1113 |
+| linked_not_printable | — | 40 |
 | review_needed | 737 (REVIEW+LOW) | 24 |
 | missing | 109 (NOT_FOUND) | 14 |
 
-The matcher's HIGH links include 2 on a format of a different Act (it requires form number and state, not Act); coverage does not count those.
+Before: the resolver-queue matcher (`Index.Match`) over the owner and Karma catalogues; its HIGH status needs the form number and state to match, not the Act, and 412 of its 673 HIGH links point to a format of a different Act (for example a CLRA register matched to a Labour Code OSH form with the same number). Coverage requires the Act to match, so those count as review or are resolved afresh.
 
 ## By state / UT
 
-| State / UT | Obligations | Ready | Central fallback | Owner template | No bindings | Review | Missing |
+| State / UT | Obligations | Ready | Central fallback | Owner template | Not printable | Review | Missing |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Andaman & Nicobar | 42 | 5 | 19 | 17 | 1 | 0 | 0 |
-| Andhra Pradesh | 42 | 16 | 0 | 26 | 0 | 0 | 0 |
-| Arunachal Pradesh | 42 | 0 | 0 | 41 | 0 | 0 | 1 |
-| Assam | 42 | 11 | 0 | 28 | 1 | 2 | 0 |
-| Bihar | 42 | 16 | 0 | 26 | 0 | 0 | 0 |
+| Andhra Pradesh | 42 | 16 | 0 | 25 | 1 | 0 | 0 |
+| Arunachal Pradesh | 42 | 0 | 0 | 40 | 1 | 0 | 1 |
+| Assam | 42 | 11 | 0 | 27 | 2 | 2 | 0 |
+| Bihar | 42 | 16 | 0 | 25 | 1 | 0 | 0 |
 | Central | 5 | 5 | 0 | 0 | 0 | 0 | 0 |
-| Chandigarh | 42 | 0 | 0 | 42 | 0 | 0 | 0 |
-| Chhattisgarh | 42 | 15 | 0 | 23 | 4 | 0 | 0 |
+| Chandigarh | 42 | 0 | 0 | 41 | 1 | 0 | 0 |
+| Chhattisgarh | 42 | 15 | 0 | 22 | 5 | 0 | 0 |
 | Common | 15 | 12 | 0 | 0 | 0 | 0 | 3 |
 | Dadra Nagar Haveli & Daman Diu | 42 | 0 | 19 | 22 | 1 | 0 | 0 |
-| Goa | 42 | 5 | 0 | 35 | 0 | 2 | 0 |
-| Gujarat | 40 | 5 | 0 | 33 | 0 | 2 | 0 |
-| Haryana | 42 | 6 | 0 | 36 | 0 | 0 | 0 |
-| Himachal Pradesh | 42 | 10 | 0 | 30 | 0 | 1 | 1 |
-| Jammu & Kashmir | 42 | 0 | 0 | 41 | 0 | 0 | 1 |
-| Jharkhand | 42 | 10 | 0 | 28 | 0 | 3 | 1 |
-| Karnataka | 41 | 11 | 0 | 29 | 0 | 1 | 0 |
-| Kerala | 42 | 14 | 0 | 28 | 0 | 0 | 0 |
+| Goa | 42 | 5 | 0 | 34 | 1 | 2 | 0 |
+| Gujarat | 40 | 5 | 0 | 32 | 1 | 2 | 0 |
+| Haryana | 42 | 6 | 0 | 35 | 1 | 0 | 0 |
+| Himachal Pradesh | 42 | 10 | 0 | 29 | 1 | 1 | 1 |
+| Jammu & Kashmir | 42 | 0 | 0 | 40 | 1 | 0 | 1 |
+| Jharkhand | 42 | 10 | 0 | 27 | 1 | 3 | 1 |
+| Karnataka | 41 | 11 | 0 | 28 | 1 | 1 | 0 |
+| Kerala | 42 | 14 | 0 | 27 | 1 | 0 | 0 |
 | Ladakh | 42 | 0 | 0 | 42 | 0 | 0 | 0 |
 | Lakshadweep | 37 | 0 | 24 | 12 | 1 | 0 | 0 |
-| Madhya Pradesh | 42 | 15 | 0 | 27 | 0 | 0 | 0 |
+| Madhya Pradesh | 42 | 15 | 0 | 26 | 1 | 0 | 0 |
 | Maharashtra | 38 | 12 | 0 | 24 | 0 | 2 | 0 |
-| Manipur | 42 | 0 | 0 | 41 | 0 | 0 | 1 |
-| Meghalaya | 42 | 0 | 0 | 41 | 0 | 0 | 1 |
-| Mizoram | 42 | 0 | 0 | 41 | 0 | 0 | 1 |
-| Nagaland | 42 | 0 | 0 | 41 | 0 | 0 | 1 |
-| New Delhi | 42 | 16 | 0 | 26 | 0 | 0 | 0 |
-| Odisha | 42 | 10 | 0 | 31 | 0 | 1 | 0 |
-| Puducherry | 42 | 6 | 0 | 35 | 0 | 0 | 1 |
-| Punjab | 42 | 10 | 0 | 27 | 0 | 5 | 0 |
-| Rajasthan | 42 | 9 | 0 | 32 | 0 | 1 | 0 |
-| Sikkim | 42 | 0 | 0 | 41 | 0 | 0 | 1 |
-| Tamil Nadu | 41 | 11 | 0 | 30 | 0 | 0 | 0 |
-| Telangana | 42 | 11 | 0 | 29 | 0 | 2 | 0 |
-| Tripura | 42 | 0 | 0 | 41 | 0 | 0 | 1 |
-| Uttar Pradesh | 42 | 15 | 0 | 26 | 1 | 0 | 0 |
-| Uttarakhand | 42 | 0 | 0 | 42 | 0 | 0 | 0 |
-| West Bengal | 42 | 10 | 0 | 30 | 0 | 2 | 0 |
+| Manipur | 42 | 0 | 0 | 40 | 1 | 0 | 1 |
+| Meghalaya | 42 | 0 | 0 | 40 | 1 | 0 | 1 |
+| Mizoram | 42 | 0 | 0 | 40 | 1 | 0 | 1 |
+| Nagaland | 42 | 0 | 0 | 40 | 1 | 0 | 1 |
+| New Delhi | 42 | 16 | 0 | 25 | 1 | 0 | 0 |
+| Odisha | 42 | 10 | 0 | 30 | 1 | 1 | 0 |
+| Puducherry | 42 | 6 | 0 | 34 | 1 | 0 | 1 |
+| Punjab | 42 | 10 | 0 | 26 | 1 | 5 | 0 |
+| Rajasthan | 42 | 9 | 0 | 31 | 1 | 1 | 0 |
+| Sikkim | 42 | 0 | 0 | 40 | 1 | 0 | 1 |
+| Tamil Nadu | 41 | 11 | 0 | 29 | 1 | 0 | 0 |
+| Telangana | 42 | 11 | 0 | 28 | 1 | 2 | 0 |
+| Tripura | 42 | 0 | 0 | 40 | 1 | 0 | 1 |
+| Uttar Pradesh | 42 | 15 | 0 | 25 | 2 | 0 | 0 |
+| Uttarakhand | 42 | 0 | 0 | 41 | 1 | 0 | 0 |
+| West Bengal | 42 | 10 | 0 | 29 | 1 | 2 | 0 |
 
 ## Jurisdiction rules
 
@@ -96,7 +96,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 
 | Act | Form | Register | Status | Method | Format | Bound/cols | Central-sphere |
 |---|---|---|---|---|---|---|---|
-| clra | Form XII/VIII | Register of Contractors | layout_without_bindings | jurisdiction_rule:ut-central-rules (form_act_jurisdiction_unique) | karma-ol-central-clra-xii-register-of-contractors | 0/7 | karma-ol-central-clra-xii-register-of-contractors |
+| clra | Form XII/VIII | Register of Contractors | linked_not_printable | jurisdiction_rule:ut-central-rules (form_act_jurisdiction_unique); central_form_fallback | karma-ol-central-clra-xii-register-of-contractors | 0/7 | karma-ol-central-clra-xii-register-of-contractors |
 | clra | EoC Form A / Form XIII | Register of Persons Employed | central_form_fallback | jurisdiction_rule:ut-central-rules (form_act_jurisdiction_unique) | karma-ol-central-clra-a-eoc-form-a-register-of-persons-employed | 10/14 | karma-ol-central-clra-a-eoc-form-a-register-of-persons-employed |
 | clra | Form XIV | Employment Card | owner_generic_template | owner_template_v3 | otpl-andaman-and-nicobar-clra-form-xiv-employment-card | 13/13 |  |
 | clra | Form XV | Service Certificate | owner_generic_template | owner_template_v3 | otpl-andaman-and-nicobar-clra-form-xv-service-certificate | 10/12 |  |
@@ -166,7 +166,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | Form H | Register of Leave | owner_generic_template | owner_template_v3 | otpl-andhra-pradesh-se-form-h-register-of-leave | 7/15 |  |
 | se | Form I | Attendance Register | owner_generic_template | owner_template_v3 | otpl-andhra-pradesh-se-form-i-attendance-register | 35/40 |  |
 | factories | Form 12 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-andhra-pradesh-factories-form-12-register-of-adult-workers | 9/19 |  |
-| factories | Form 25 | Muster Roll | owner_generic_template | owner_template_v3 | otpl-andhra-pradesh-factories-form-25-muster-roll | 52/60 |  |
+| factories | Form 25 | Muster Roll | linked_not_printable | owner_template_v3 | otpl-andhra-pradesh-factories-form-25-muster-roll | 52/60 |  |
 | factories | Form 15 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-andhra-pradesh-factories-form-15-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-andhra-pradesh-factories-form-10-overtime-register | 10/16 |  |
 | factories | Form 18 | Notice of Accident | owner_generic_template | owner_template_v3 | otpl-andhra-pradesh-factories-form-18-notice-of-accident | 7/24 |  |
@@ -213,7 +213,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | State Form | Register of Leave | owner_generic_template | owner_template_v3 | otpl-arunachal-pradesh-se-state-form-register-of-leave | 7/15 |  |
 | se | State Form | Attendance Register | missing |  |  | 0/0 |  |
 | factories | Form 12/14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-arunachal-pradesh-factories-form-12-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25/28 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-arunachal-pradesh-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25/28 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-arunachal-pradesh-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15/18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-arunachal-pradesh-factories-form-15-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10/11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-arunachal-pradesh-factories-form-10-11-overtime-register | 10/16 |  |
 | factories | Form 18/26 | Accident Register | owner_generic_template | owner_template_v3 | otpl-arunachal-pradesh-factories-form-18-26-accident-register | 7/24 |  |
@@ -257,10 +257,10 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | mw | Form XI | Wage Slips (MW) | owner_generic_template | owner_template_v3 | otpl-assam-mw-form-xi-wage-slips | 21/22 |  |
 | se | State Form | Register of Wages | printable_ready | form_act_jurisdiction_best_title | se-assam-form-iv-a-register-of-wages | 9/10 |  |
 | se | State Form | Register of Employees | review_needed |  | candidates: se-assam-assam-leave-format, se-assam-form-i-register-of-fines, se-assam-form-ii-register-of-deduction-for-damage-or-loss, se-assam-form-iv-a-register-of-wages, se-assam-form-iv-overtime-register | 0/0 |  |
-| se | State Form | Register of Leave | layout_without_bindings | form_act_jurisdiction_best_title | se-assam-assam-leave-format | 0/11 |  |
+| se | State Form | Register of Leave | linked_not_printable | form_act_jurisdiction_best_title | se-assam-assam-leave-format | 0/11 |  |
 | se | State Form | Attendance Register | review_needed |  | candidates: se-assam-assam-leave-format, se-assam-form-i-register-of-fines, se-assam-form-ii-register-of-deduction-for-damage-or-loss, se-assam-form-iv-a-register-of-wages, se-assam-form-iv-overtime-register | 0/0 |  |
 | factories | Form 12/14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-assam-factories-form-12-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25/28 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-assam-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25/28 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-assam-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15/18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-assam-factories-form-15-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10/11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-assam-factories-form-10-11-overtime-register | 10/16 |  |
 | factories | Form 18/26 | Accident Register | owner_generic_template | owner_template_v3 | otpl-assam-factories-form-18-26-accident-register | 7/24 |  |
@@ -307,7 +307,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | Form G | Register of Leave | owner_generic_template | owner_template_v3 | otpl-bihar-se-form-g-register-of-leave | 7/15 |  |
 | se | Form F | Attendance Register | owner_generic_template | owner_template_v3 | otpl-bihar-se-form-f-attendance-register | 35/40 |  |
 | factories | Form 12/14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-bihar-factories-form-12-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25/28 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-bihar-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25/28 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-bihar-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15/18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-bihar-factories-form-15-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10/11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-bihar-factories-form-10-11-overtime-register | 10/16 |  |
 | factories | Form 18/26 | Accident Register | owner_generic_template | owner_template_v3 | otpl-bihar-factories-form-18-26-accident-register | 7/24 |  |
@@ -364,7 +364,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | State Form | Register of Leave | owner_generic_template | owner_template_v3 | otpl-chandigarh-se-form-f-register-of-leave | 7/15 |  |
 | se | State Form | Attendance Register | owner_generic_template | owner_template_v3 | otpl-chandigarh-se-form-e-attendance-register | 35/40 |  |
 | factories | Form 12/14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-chandigarh-factories-form-12-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25/28 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-chandigarh-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25/28 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-chandigarh-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15/18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-chandigarh-factories-form-15-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10/11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-chandigarh-factories-form-10-11-overtime-register | 10/16 |  |
 | factories | Form 18/26 | Accident Register | owner_generic_template | owner_template_v3 | otpl-chandigarh-factories-form-18-26-accident-register | 7/24 |  |
@@ -406,12 +406,12 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | mw | Form II | Register of Deductions (MW) | printable_ready | form_act_jurisdiction_unique | se-chhattisgarh-form-ii-register-of-deduction | 10/11 |  |
 | mw | Form IV | Overtime Register (MW) | printable_ready | form_act_jurisdiction_unique | se-chhattisgarh-form-iv-overtime-register | 13/15 |  |
 | mw | Form XI | Wage Slips (MW) | printable_ready | form_act_jurisdiction_unique | se-chhattisgarh-form-x-register-of-wages | 19/21 |  |
-| se | State Form | Register of Wages | layout_without_bindings | act_jurisdiction_unique | se-chhattisgarh-form-i-register-of-leave | 0/7 |  |
-| se | State Form | Register of Employees | layout_without_bindings | act_jurisdiction_unique | se-chhattisgarh-form-i-register-of-leave | 0/7 |  |
-| se | State Form | Register of Leave | layout_without_bindings | act_jurisdiction_unique | se-chhattisgarh-form-i-register-of-leave | 0/7 |  |
-| se | State Form | Attendance Register | layout_without_bindings | act_jurisdiction_unique | se-chhattisgarh-form-i-register-of-leave | 0/7 |  |
+| se | State Form | Register of Wages | linked_not_printable | act_jurisdiction_unique | se-chhattisgarh-form-i-register-of-leave | 0/7 |  |
+| se | State Form | Register of Employees | linked_not_printable | act_jurisdiction_unique | se-chhattisgarh-form-i-register-of-leave | 0/7 |  |
+| se | State Form | Register of Leave | linked_not_printable | act_jurisdiction_unique | se-chhattisgarh-form-i-register-of-leave | 0/7 |  |
+| se | State Form | Attendance Register | linked_not_printable | act_jurisdiction_unique | se-chhattisgarh-form-i-register-of-leave | 0/7 |  |
 | factories | Form 12/14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-chhattisgarh-factories-form-12-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25/28 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-chhattisgarh-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25/28 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-chhattisgarh-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15/18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-chhattisgarh-factories-form-15-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10/11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-chhattisgarh-factories-form-10-11-overtime-register | 10/16 |  |
 | factories | Form 18/26 | Accident Register | owner_generic_template | owner_template_v3 | otpl-chhattisgarh-factories-form-18-26-accident-register | 7/24 |  |
@@ -455,7 +455,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 
 | Act | Form | Register | Status | Method | Format | Bound/cols | Central-sphere |
 |---|---|---|---|---|---|---|---|
-| clra | Form XII/VIII | Register of Contractors | layout_without_bindings | jurisdiction_rule:dnhdd-central-rules (form_act_jurisdiction_unique) | karma-ol-central-clra-xii-register-of-contractors | 0/7 | karma-ol-central-clra-xii-register-of-contractors |
+| clra | Form XII/VIII | Register of Contractors | linked_not_printable | jurisdiction_rule:dnhdd-central-rules (form_act_jurisdiction_unique); central_form_fallback | karma-ol-central-clra-xii-register-of-contractors | 0/7 | karma-ol-central-clra-xii-register-of-contractors |
 | clra | EoC Form A / Form XIII | Register of Persons Employed | central_form_fallback | jurisdiction_rule:dnhdd-central-rules (form_act_jurisdiction_unique) | karma-ol-central-clra-a-eoc-form-a-register-of-persons-employed | 10/14 | karma-ol-central-clra-a-eoc-form-a-register-of-persons-employed |
 | clra | Form XIV | Employment Card | owner_generic_template | owner_template_v3 | otpl-dadra-nagar-haveli-and-daman-diu-clra-form-xiv-employment-card | 13/13 |  |
 | clra | Form XV | Service Certificate | owner_generic_template | owner_template_v3 | otpl-dadra-nagar-haveli-and-daman-diu-clra-form-xv-service-certificate | 10/12 |  |
@@ -525,7 +525,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | State Form | Register of Leave | owner_generic_template | owner_template_v3 | otpl-goa-se-form-f-register-of-leave | 7/15 |  |
 | se | State Form | Attendance Register | owner_generic_template | owner_template_v3 | otpl-goa-se-form-e-attendance-register | 35/40 |  |
 | factories | Form 12/14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-goa-factories-form-12-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25/28 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-goa-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25/28 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-goa-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15/18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-goa-factories-form-15-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10/11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-goa-factories-form-10-11-overtime-register | 10/16 |  |
 | factories | Form 18/26 | Accident Register | owner_generic_template | owner_template_v3 | otpl-goa-factories-form-18-26-accident-register | 7/24 |  |
@@ -570,7 +570,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | Form G | Register of Leave | owner_generic_template | owner_template_v3 | otpl-gujarat-se-form-g-register-of-leave | 7/15 |  |
 | se | Form F / EoC Form D | Muster Roll | owner_generic_template | owner_template_v3 | otpl-gujarat-se-form-f-muster-roll | 35/40 |  |
 | factories | Form 12 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-gujarat-factories-form-12-register-of-adult-workers | 9/19 |  |
-| factories | Form 28 | Muster Roll | owner_generic_template | owner_template_v3 | otpl-gujarat-factories-form-28-muster-roll | 52/60 |  |
+| factories | Form 28 | Muster Roll | linked_not_printable | owner_template_v3 | otpl-gujarat-factories-form-28-muster-roll | 52/60 |  |
 | factories | Form 15 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-gujarat-factories-form-15-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-gujarat-factories-form-10-overtime-register | 10/16 |  |
 | factories | Form 29 | Accident Register | owner_generic_template | owner_template_v3 | otpl-gujarat-factories-form-29-accident-register | 7/24 |  |
@@ -617,7 +617,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | Form F | Register of Leave | owner_generic_template | owner_template_v3 | otpl-haryana-se-form-f-register-of-leave | 7/15 |  |
 | se | Form E | Attendance Register | owner_generic_template | owner_template_v3 | otpl-haryana-se-form-e-attendance-register | 35/40 |  |
 | factories | Form 12/14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-haryana-factories-form-12-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25/28 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-haryana-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25/28 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-haryana-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15/18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-haryana-factories-form-15-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10/11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-haryana-factories-form-10-11-overtime-register | 10/16 |  |
 | factories | Form 18/26 | Accident Register | owner_generic_template | owner_template_v3 | otpl-haryana-factories-form-18-26-accident-register | 7/24 |  |
@@ -664,7 +664,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | State Form | Register of Leave | missing |  |  | 0/0 |  |
 | se | State Form | Attendance Register | owner_generic_template | owner_template_v3 | otpl-himachal-pradesh-se-form-e-attendance-register | 35/40 |  |
 | factories | Form 12/14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-himachal-pradesh-factories-form-12-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25/28 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-himachal-pradesh-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25/28 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-himachal-pradesh-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15/18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-himachal-pradesh-factories-form-15-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10/11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-himachal-pradesh-factories-form-10-11-overtime-register | 10/16 |  |
 | factories | Form 18/26 | Accident Register | owner_generic_template | owner_template_v3 | otpl-himachal-pradesh-factories-form-18-26-accident-register | 7/24 |  |
@@ -711,7 +711,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | State Form | Register of Leave | owner_generic_template | owner_template_v3 | otpl-jammu-and-kashmir-se-form-f-register-of-leave | 7/15 |  |
 | se | State Form | Attendance Register | missing |  |  | 0/0 |  |
 | factories | Form 12/14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-jammu-and-kashmir-factories-form-12-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25/28 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-jammu-and-kashmir-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25/28 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-jammu-and-kashmir-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15/18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-jammu-and-kashmir-factories-form-15-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10/11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-jammu-and-kashmir-factories-form-10-11-overtime-register | 10/16 |  |
 | factories | Form 18/26 | Accident Register | owner_generic_template | owner_template_v3 | otpl-jammu-and-kashmir-factories-form-18-26-accident-register | 7/24 |  |
@@ -758,7 +758,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | State Form | Register of Leave | missing |  |  | 0/0 |  |
 | se | State Form | Attendance Register | owner_generic_template | owner_template_v3 | otpl-jharkhand-se-form-f-attendance-register | 35/40 |  |
 | factories | Form 12/14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-jharkhand-factories-form-12-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25/28 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-jharkhand-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25/28 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-jharkhand-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15/18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-jharkhand-factories-form-15-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10/11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-jharkhand-factories-form-10-11-overtime-register | 10/16 |  |
 | factories | Form 18/26 | Accident Register | owner_generic_template | owner_template_v3 | otpl-jharkhand-factories-form-18-26-accident-register | 7/24 |  |
@@ -804,7 +804,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | Form M | Register of Employees | owner_generic_template | owner_template_v3 | otpl-karnataka-se-form-m-register-of-employees | 18/19 |  |
 | se | Form N | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-karnataka-se-form-n-register-of-leave-with-wages | 7/15 |  |
 | factories | Form 14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-karnataka-factories-form-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 22 | Muster Roll cum Register of Wages | owner_generic_template | owner_template_v3 | otpl-karnataka-factories-form-22-muster-roll-cum-register-of-wages | 52/60 |  |
+| factories | Form 22 | Muster Roll cum Register of Wages | linked_not_printable | owner_template_v3 | otpl-karnataka-factories-form-22-muster-roll-cum-register-of-wages | 52/60 |  |
 | factories | Form 17 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-karnataka-factories-form-17-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-karnataka-factories-form-11-overtime-register | 10/16 |  |
 | factories | Form 27 | Notice of Accident | owner_generic_template | owner_template_v3 | otpl-karnataka-factories-form-27-notice-of-accident | 7/24 |  |
@@ -851,7 +851,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | Form K | Register of Leave | owner_generic_template | owner_template_v3 | otpl-kerala-se-form-k-register-of-leave | 7/15 |  |
 | se | Form I | Attendance Register | owner_generic_template | owner_template_v3 | otpl-kerala-se-form-i-attendance-register | 35/40 |  |
 | factories | Form 12/14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-kerala-factories-form-12-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25/28 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-kerala-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25/28 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-kerala-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15/18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-kerala-factories-form-15-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10/11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-kerala-factories-form-10-11-overtime-register | 10/16 |  |
 | factories | Form 18/26 | Accident Register | owner_generic_template | owner_template_v3 | otpl-kerala-factories-form-18-26-accident-register | 7/24 |  |
@@ -922,7 +922,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 
 | Act | Form | Register | Status | Method | Format | Bound/cols | Central-sphere |
 |---|---|---|---|---|---|---|---|
-| clra | Form XII/VIII | Register of Contractors | layout_without_bindings | jurisdiction_rule:ut-central-rules (form_act_jurisdiction_unique) | karma-ol-central-clra-xii-register-of-contractors | 0/7 | karma-ol-central-clra-xii-register-of-contractors |
+| clra | Form XII/VIII | Register of Contractors | linked_not_printable | jurisdiction_rule:ut-central-rules (form_act_jurisdiction_unique); central_form_fallback | karma-ol-central-clra-xii-register-of-contractors | 0/7 | karma-ol-central-clra-xii-register-of-contractors |
 | clra | EoC Form A / Form XIII | Register of Persons Employed | central_form_fallback | jurisdiction_rule:ut-central-rules (form_act_jurisdiction_unique) | karma-ol-central-clra-a-eoc-form-a-register-of-persons-employed | 10/14 | karma-ol-central-clra-a-eoc-form-a-register-of-persons-employed |
 | clra | Form XIV | Employment Card | owner_generic_template | owner_template_v3 | otpl-lakshadweep-clra-form-xiv-employment-card | 13/13 |  |
 | clra | Form XV | Service Certificate | owner_generic_template | owner_template_v3 | otpl-lakshadweep-clra-form-xv-service-certificate | 10/12 |  |
@@ -987,7 +987,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | Form G | Register of Leave | owner_generic_template | owner_template_v3 | otpl-madhya-pradesh-se-form-g-register-of-leave | 7/15 |  |
 | se | Form F | Attendance Register | owner_generic_template | owner_template_v3 | otpl-madhya-pradesh-se-form-f-attendance-register | 35/40 |  |
 | factories | Form 12/14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-madhya-pradesh-factories-form-12-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25/28 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-madhya-pradesh-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25/28 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-madhya-pradesh-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15/18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-madhya-pradesh-factories-form-15-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10/11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-madhya-pradesh-factories-form-10-11-overtime-register | 10/16 |  |
 | factories | Form 18/26 | Accident Register | owner_generic_template | owner_template_v3 | otpl-madhya-pradesh-factories-form-18-26-accident-register | 7/24 |  |
@@ -1077,7 +1077,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | State Form | Register of Leave | owner_generic_template | owner_template_v3 | otpl-manipur-se-state-form-register-of-leave | 7/15 |  |
 | se | State Form | Attendance Register | missing |  |  | 0/0 |  |
 | factories | Form 12/14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-manipur-factories-form-12-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25/28 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-manipur-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25/28 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-manipur-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15/18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-manipur-factories-form-15-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10/11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-manipur-factories-form-10-11-overtime-register | 10/16 |  |
 | factories | Form 18/26 | Accident Register | owner_generic_template | owner_template_v3 | otpl-manipur-factories-form-18-26-accident-register | 7/24 |  |
@@ -1124,7 +1124,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | State Form | Register of Leave | owner_generic_template | owner_template_v3 | otpl-meghalaya-se-state-form-register-of-leave | 7/15 |  |
 | se | State Form | Attendance Register | missing |  |  | 0/0 |  |
 | factories | Form 12/14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-meghalaya-factories-form-12-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25/28 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-meghalaya-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25/28 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-meghalaya-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15/18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-meghalaya-factories-form-15-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10/11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-meghalaya-factories-form-10-11-overtime-register | 10/16 |  |
 | factories | Form 18/26 | Accident Register | owner_generic_template | owner_template_v3 | otpl-meghalaya-factories-form-18-26-accident-register | 7/24 |  |
@@ -1171,7 +1171,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | State Form | Register of Leave | owner_generic_template | owner_template_v3 | otpl-mizoram-se-state-form-register-of-leave | 7/15 |  |
 | se | State Form | Attendance Register | missing |  |  | 0/0 |  |
 | factories | Form 12/14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-mizoram-factories-form-12-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25/28 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-mizoram-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25/28 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-mizoram-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15/18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-mizoram-factories-form-15-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10/11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-mizoram-factories-form-10-11-overtime-register | 10/16 |  |
 | factories | Form 18/26 | Accident Register | owner_generic_template | owner_template_v3 | otpl-mizoram-factories-form-18-26-accident-register | 7/24 |  |
@@ -1218,7 +1218,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | State Form | Register of Leave | owner_generic_template | owner_template_v3 | otpl-nagaland-se-state-form-register-of-leave | 7/15 |  |
 | se | State Form | Attendance Register | missing |  |  | 0/0 |  |
 | factories | Form 12/14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-nagaland-factories-form-12-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25/28 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-nagaland-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25/28 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-nagaland-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15/18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-nagaland-factories-form-15-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10/11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-nagaland-factories-form-10-11-overtime-register | 10/16 |  |
 | factories | Form 18/26 | Accident Register | owner_generic_template | owner_template_v3 | otpl-nagaland-factories-form-18-26-accident-register | 7/24 |  |
@@ -1265,7 +1265,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | Form F | Register of Leave | owner_generic_template | owner_template_v3 | otpl-new-delhi-se-form-f-register-of-leave | 7/15 |  |
 | se | Form E | Attendance Register | owner_generic_template | owner_template_v3 | otpl-new-delhi-se-form-e-attendance-register | 35/40 |  |
 | factories | Form 12 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-new-delhi-factories-form-12-register-of-adult-workers | 9/19 |  |
-| factories | Form 25 | Muster Roll cum Register of Wages | owner_generic_template | owner_template_v3 | otpl-new-delhi-factories-form-25-muster-roll-cum-register-of-wages | 52/60 |  |
+| factories | Form 25 | Muster Roll cum Register of Wages | linked_not_printable | owner_template_v3 | otpl-new-delhi-factories-form-25-muster-roll-cum-register-of-wages | 52/60 |  |
 | factories | Form 15 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-new-delhi-factories-form-15-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-new-delhi-factories-form-10-overtime-register | 10/16 |  |
 | factories | Form 18 | Notice of Accident | owner_generic_template | owner_template_v3 | otpl-new-delhi-factories-form-18-notice-of-accident | 7/24 |  |
@@ -1312,7 +1312,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | Form G | Register of Leave | owner_generic_template | owner_template_v3 | otpl-odisha-se-form-g-register-of-leave | 7/15 |  |
 | se | Form F | Attendance Register | owner_generic_template | owner_template_v3 | otpl-odisha-se-form-f-attendance-register | 35/40 |  |
 | factories | Form 12/14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-odisha-factories-form-12-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25/28 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-odisha-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25/28 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-odisha-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15/18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-odisha-factories-form-15-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10/11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-odisha-factories-form-10-11-overtime-register | 10/16 |  |
 | factories | Form 18/26 | Accident Register | owner_generic_template | owner_template_v3 | otpl-odisha-factories-form-18-26-accident-register | 7/24 |  |
@@ -1359,7 +1359,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | State Form | Register of Leave | owner_generic_template | owner_template_v3 | otpl-puducherry-se-form-f-register-of-leave | 7/15 |  |
 | se | State Form | Attendance Register | missing |  |  | 0/0 |  |
 | factories | Form 12/14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-puducherry-factories-form-12-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25/28 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-puducherry-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25/28 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-puducherry-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15/18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-puducherry-factories-form-15-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10/11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-puducherry-factories-form-10-11-overtime-register | 10/16 |  |
 | factories | Form 18/26 | Accident Register | owner_generic_template | owner_template_v3 | otpl-puducherry-factories-form-18-26-accident-register | 7/24 |  |
@@ -1406,7 +1406,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | Form F | Register of Leave | review_needed |  | candidates: se-karnataka-form-f-register-of-leave-with-wages, se-kerala-form-f-format | 0/0 |  |
 | se | Form E | Attendance Register | owner_generic_template | owner_template_v3 | otpl-punjab-se-form-e-attendance-register | 35/40 |  |
 | factories | Form 12/14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-punjab-factories-form-12-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25/28 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-punjab-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25/28 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-punjab-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15/18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-punjab-factories-form-15-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10/11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-punjab-factories-form-10-11-overtime-register | 10/16 |  |
 | factories | Form 18/26 | Accident Register | owner_generic_template | owner_template_v3 | otpl-punjab-factories-form-18-26-accident-register | 7/24 |  |
@@ -1453,7 +1453,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | Form H | Register of Leave | owner_generic_template | owner_template_v3 | otpl-rajasthan-se-form-h-register-of-leave | 7/15 |  |
 | se | Form G | Attendance Register | owner_generic_template | owner_template_v3 | otpl-rajasthan-se-form-g-attendance-register | 35/40 |  |
 | factories | Form 12 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-rajasthan-factories-form-12-register-of-adult-workers | 9/19 |  |
-| factories | Form 25 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-rajasthan-factories-form-25-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-rajasthan-factories-form-25-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-rajasthan-factories-form-15-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-rajasthan-factories-form-10-overtime-register | 10/16 |  |
 | factories | Form 18 | Notice of Accident | owner_generic_template | owner_template_v3 | otpl-rajasthan-factories-form-18-notice-of-accident | 7/24 |  |
@@ -1500,7 +1500,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | State Form | Register of Leave | owner_generic_template | owner_template_v3 | otpl-sikkim-se-state-form-register-of-leave | 7/15 |  |
 | se | State Form | Attendance Register | missing |  |  | 0/0 |  |
 | factories | Form 12/14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-sikkim-factories-form-12-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25/28 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-sikkim-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25/28 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-sikkim-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15/18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-sikkim-factories-form-15-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10/11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-sikkim-factories-form-10-11-overtime-register | 10/16 |  |
 | factories | Form 18/26 | Accident Register | owner_generic_template | owner_template_v3 | otpl-sikkim-factories-form-18-26-accident-register | 7/24 |  |
@@ -1546,7 +1546,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | Form F | Register of Persons Employed | owner_generic_template | owner_template_v3 | otpl-tamil-nadu-se-form-f-register-of-persons-employed | 18/19 |  |
 | se | Form O | Register of Leave | owner_generic_template | owner_template_v3 | otpl-tamil-nadu-se-form-o-register-of-leave | 7/15 |  |
 | factories | Form 14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-tamil-nadu-factories-form-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 22 | Muster Roll cum Wages Register | owner_generic_template | owner_template_v3 | otpl-tamil-nadu-factories-form-22-muster-roll-cum-wages-register | 52/60 |  |
+| factories | Form 22 | Muster Roll cum Wages Register | linked_not_printable | owner_template_v3 | otpl-tamil-nadu-factories-form-22-muster-roll-cum-wages-register | 52/60 |  |
 | factories | Form 18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-tamil-nadu-factories-form-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-tamil-nadu-factories-form-10-overtime-register | 10/16 |  |
 | factories | Form 26 | Notice of Accident | owner_generic_template | owner_template_v3 | otpl-tamil-nadu-factories-form-26-notice-of-accident | 7/24 |  |
@@ -1593,7 +1593,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | Form H | Register of Leave | owner_generic_template | owner_template_v3 | otpl-telangana-se-form-h-register-of-leave | 7/15 |  |
 | se | Form I | Attendance Register | printable_ready | form_act_jurisdiction_unique | se-telangana-form-i-register-of-fines | 10/11 |  |
 | factories | Form 12 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-telangana-factories-form-12-register-of-adult-workers | 9/19 |  |
-| factories | Form 25 | Muster Roll | owner_generic_template | owner_template_v3 | otpl-telangana-factories-form-25-muster-roll | 52/60 |  |
+| factories | Form 25 | Muster Roll | linked_not_printable | owner_template_v3 | otpl-telangana-factories-form-25-muster-roll | 52/60 |  |
 | factories | Form 15 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-telangana-factories-form-15-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-telangana-factories-form-10-overtime-register | 10/16 |  |
 | factories | Form 18 | Notice of Accident | owner_generic_template | owner_template_v3 | otpl-telangana-factories-form-18-notice-of-accident | 7/24 |  |
@@ -1640,7 +1640,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | State Form | Register of Leave | owner_generic_template | owner_template_v3 | otpl-tripura-se-state-form-register-of-leave | 7/15 |  |
 | se | State Form | Attendance Register | missing |  |  | 0/0 |  |
 | factories | Form 12/14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-tripura-factories-form-12-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25/28 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-tripura-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25/28 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-tripura-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15/18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-tripura-factories-form-15-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10/11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-tripura-factories-form-10-11-overtime-register | 10/16 |  |
 | factories | Form 18/26 | Accident Register | owner_generic_template | owner_template_v3 | otpl-tripura-factories-form-18-26-accident-register | 7/24 |  |
@@ -1684,10 +1684,10 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | mw | Form XI | Wage Slips (MW) | printable_ready | form_act_jurisdiction_unique | se-uttar-pradesh-form-xi-wage-slip-up | 10/10 |  |
 | se | Form F | Register of Wages | owner_generic_template | owner_template_v3 | otpl-uttar-pradesh-se-form-f-register-of-wages | 53/54 |  |
 | se | Form D | Register of Employees | owner_generic_template | owner_template_v3 | otpl-uttar-pradesh-se-form-d-register-of-employees | 18/19 |  |
-| se | Form H | Register of Leave | layout_without_bindings | form_act_jurisdiction_unique | se-uttar-pradesh-form-h-leave-noida | 0/7 |  |
+| se | Form H | Register of Leave | linked_not_printable | form_act_jurisdiction_unique | se-uttar-pradesh-form-h-leave-noida | 0/7 |  |
 | se | Form G | Attendance Register | owner_generic_template | owner_template_v3 | otpl-uttar-pradesh-se-form-g-attendance-register | 35/40 |  |
 | factories | Form 14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-uttar-pradesh-factories-form-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 23 | Muster Roll | owner_generic_template | owner_template_v3 | otpl-uttar-pradesh-factories-form-23-muster-roll | 52/60 |  |
+| factories | Form 23 | Muster Roll | linked_not_printable | owner_template_v3 | otpl-uttar-pradesh-factories-form-23-muster-roll | 52/60 |  |
 | factories | Form 17 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-uttar-pradesh-factories-form-17-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-uttar-pradesh-factories-form-10-overtime-register | 10/16 |  |
 | factories | Form 22 | Notice of Accident | owner_generic_template | owner_template_v3 | otpl-uttar-pradesh-factories-form-22-notice-of-accident | 7/24 |  |
@@ -1734,7 +1734,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | State Form | Register of Leave | owner_generic_template | owner_template_v3 | otpl-uttarakhand-se-form-h-register-of-leave | 7/15 |  |
 | se | State Form | Attendance Register | owner_generic_template | owner_template_v3 | otpl-uttarakhand-se-form-g-attendance-register | 35/40 |  |
 | factories | Form 12/14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-uttarakhand-factories-form-12-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25/28 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-uttarakhand-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25/28 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-uttarakhand-factories-form-25-28-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 15/18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-uttarakhand-factories-form-15-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 10/11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-uttarakhand-factories-form-10-11-overtime-register | 10/16 |  |
 | factories | Form 18/26 | Accident Register | owner_generic_template | owner_template_v3 | otpl-uttarakhand-factories-form-18-26-accident-register | 7/24 |  |
@@ -1781,7 +1781,7 @@ Each obligation with its status, method and linked format. Central-sphere: the C
 | se | Form I | Register of Leave | owner_generic_template | owner_template_v3 | otpl-west-bengal-se-form-i-register-of-leave | 7/15 |  |
 | se | Form H | Attendance Register | owner_generic_template | owner_template_v3 | otpl-west-bengal-se-form-h-attendance-register | 35/40 |  |
 | factories | Form 14 | Register of Adult Workers | owner_generic_template | owner_template_v3 | otpl-west-bengal-factories-form-14-register-of-adult-workers | 9/19 |  |
-| factories | Form 25 | Muster Roll cum Wages | owner_generic_template | owner_template_v3 | otpl-west-bengal-factories-form-25-muster-roll-cum-wages | 52/60 |  |
+| factories | Form 25 | Muster Roll cum Wages | linked_not_printable | owner_template_v3 | otpl-west-bengal-factories-form-25-muster-roll-cum-wages | 52/60 |  |
 | factories | Form 18 | Register of Leave with Wages | owner_generic_template | owner_template_v3 | otpl-west-bengal-factories-form-18-register-of-leave-with-wages | 8/18 |  |
 | factories | Form 11 | Overtime Register | owner_generic_template | owner_template_v3 | otpl-west-bengal-factories-form-11-overtime-register | 10/16 |  |
 | factories | Form 26 | Notice of Accident | owner_generic_template | owner_template_v3 | otpl-west-bengal-factories-form-26-notice-of-accident | 7/24 |  |

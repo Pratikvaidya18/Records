@@ -181,6 +181,7 @@ type tplRequirements struct {
 	Locations      []map[string]string  `json:"locations"`
 	Forms          []tplForm            `json:"forms"`
 	Skipped        []tplSkipped         `json:"skipped_by_override"`
+	Unbound        []tplSkipped         `json:"unbound_layouts"`
 	Sheets         []tplSheet           `json:"sheets"`
 	LocationFields []tplLocField        `json:"location_fields"`
 	Counts         map[string]int       `json:"counts"`
@@ -508,7 +509,7 @@ func (s *Server) tplRequirementsFor(a *authCtx, in tplScopeIn) (*tplRequirements
 		return nil, e
 	}
 	apps = s.scopeApplyOverrides(a.Org.ID, apps)
-	req := &tplRequirements{Scope: in, Tier: in.Tier, Forms: []tplForm{}, Skipped: []tplSkipped{}, LocationFields: []tplLocField{},
+	req := &tplRequirements{Scope: in, Tier: in.Tier, Forms: []tplForm{}, Skipped: []tplSkipped{}, Unbound: []tplSkipped{}, LocationFields: []tplLocField{},
 		byKey: map[string]*tplField{}, locs: locs, formByID: map[string]*tplForm{}}
 	for _, l := range locs {
 		req.Locations = append(req.Locations, map[string]string{"id": l.ID, "name": l.Name, "state": l.State, "types": strings.Join(l.EstablishmentTypes, ";")})
@@ -532,6 +533,14 @@ func (s *Server) tplRequirementsFor(a *authCtx, in tplScopeIn) (*tplRequirements
 			continue
 		}
 		if ap.State != "applicable" {
+			continue
+		}
+		if govNoDataBindings(ent) { // gaps PG-17: nothing in the upload can fill it
+			if k := ap.FormatID + "|" + ap.LocationID; !skipSeen[k] {
+				skipSeen[k] = true
+				req.Unbound = append(req.Unbound, tplSkipped{FormatID: ap.FormatID, Label: tplFormLabel(ent), LocationID: ap.LocationID, State: "no_data_bindings",
+					Reason: "The layout has no data bindings yet; it needs binding in the register builder before it can be produced."})
+			}
 			continue
 		}
 		i, seen := formIdx[ent.ID]

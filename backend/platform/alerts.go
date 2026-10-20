@@ -26,8 +26,10 @@ func (s *Server) registerAlertRoutes() {
 	rt.addCap("GET", "/alerts/calendar", "alerts.read", s.handleAlertsCalendar)
 	rt.addCap("GET", "/alerts/summary", "alerts.read", s.handleAlertsSummary)
 	rt.addCap("GET", "/alerts/settings", "alerts.read", s.handleAlertsGetSettings)
+	rt.addCap("GET", "/alerts/settings/schema", "alerts.read", s.handleAlertsSettingsSchema)
+	rt.addCap("GET", "/alerts/priority/returns", "alerts.read", s.handleAlertsReturnPriority)
 	rt.addCap("PUT", "/alerts/settings", "alerts.configure", s.handleAlertsPutSettings)
-	rt.addCap("GET", "/alerts/preferences", "alerts.read", s.handleAlertsGetPrefs)
+	rt.addCap("GET", "/alerts/preferences", "alerts.subscribe", s.handleAlertsGetPrefs)
 	rt.addCap("PUT", "/alerts/preferences", "alerts.subscribe", s.handleAlertsPutPrefs)
 	rt.addCap("GET", "/alerts/reminders", "alerts.read", s.handleAlertsMine)
 	rt.addCap("GET", "/alerts/outbox", "alerts.outbox", s.handleAlertsOutbox)
@@ -40,6 +42,7 @@ func (s *Server) registerAlertRoutes() {
 	// The feed is read by calendar applications that cannot sign in; the
 	// revocable token in the URL is the credential (only its hash is kept).
 	rt.add("GET", "/alerts/calendar.ics", false, s.handleAlertsICS)
+	s.registerInternalAlertRoutes() // MW revision watch, freshness review, client MW notices (alerts_internal.go)
 	s.startAlertsScheduler(os.Getenv("RECORDS_REMINDER_INTERVAL"))
 }
 
@@ -67,6 +70,9 @@ func (s *Server) alertsSettingsFor(orgID string) (ReminderSettings, *apiError) {
 	}
 	if set.Channels == nil {
 		set.Channels = def.Channels
+	}
+	if set.Priority == (PriorityWeights{}) {
+		set.Priority = def.Priority
 	}
 	return set, nil
 }
@@ -301,7 +307,7 @@ func (s *Server) runReminders(orgID, by string) (ReminderRun, error) {
 // alertsNotify adds an in-app notification addressed to one member
 // (notifications centre, admin_notify.go).
 func (s *Server) alertsNotify(orgID, title, body, link, userID string) {
-	if !strings.HasPrefix(link, "/records/") {
+	if !strings.HasPrefix(link, "/records/") && !strings.HasPrefix(link, "/myspace/") {
 		link = ""
 	}
 	n := Notification{ID: newID("ntf_"), OrgID: orgID, Kind: "reminder", Title: truncate(title, 160), Body: truncate(body, 400), Link: link,
@@ -748,6 +754,9 @@ func (s *Server) alertsSchedulerStatus() map[string]any {
 
 // alertsSweepAll runs every tenant org's rules once.
 func (s *Server) alertsSweepAll() {
+	if run, err := s.runInternalReminders("scheduler"); err == nil && (run.Counts["in_app"] > 0 || run.Deferred > 0) {
+		s.auditSystem(PlatformOrgID, "reminders.internal_run", run.ID, fmt.Sprintf("in-app %d, deferred %d", run.Counts["in_app"], run.Deferred))
+	}
 	orgs, err := s.repo.ListOrgs()
 	if err != nil {
 		return
