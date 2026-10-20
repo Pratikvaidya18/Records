@@ -63,6 +63,10 @@ func (s *Server) registerMappingRoutes() {
 	rt.addCap("POST", "/mapping/synonyms", "mapping.write", s.handleCreateSynonym)
 	rt.addCap("DELETE", "/mapping/synonyms/{id}", "mapping.write", s.handleDeleteSynonym)
 	rt.addCap("POST", "/mapping/synonyms/{id}/submit", "mapping.write", s.handleSubmitSynonym)
+	rt.addCap("PUT", "/mapping/synonyms/{id}", "mapping.write", s.handleUpdateSynonym)
+	rt.addCap("GET", "/admin/header-dictionary/candidates", "configuration.read", s.handleListPromotionCandidates)
+	rt.addCap("POST", "/admin/header-dictionary/candidates/{id}/approve", "release.review", s.handleDecidePromotion(true))
+	rt.addCap("POST", "/admin/header-dictionary/candidates/{id}/reject", "release.review", s.handleDecidePromotion(false))
 	rt.addCap("GET", "/mapping/records-dictionary", "mapping.read", s.handleRecordsDictionary)
 	s.registerIntakeRoutes() // CL-RUN-05..07 (mapping_rr.go)
 }
@@ -283,6 +287,7 @@ func (s *Server) handleMappingUpload(w http.ResponseWriter, r *http.Request, _ p
 	if !a.can("source.write") {
 		return errForbidden("source.write")
 	}
+	maxUploadBytes := s.kUploadMax() // workstream K: uploads.max_bytes (settings.go)
 	r.Body = http.MaxBytesReader(w, r.Body, maxUploadBytes+64<<10)
 	if err := r.ParseMultipartForm(maxUploadBytes); err != nil {
 		return errf(http.StatusBadRequest, "invalid_upload", "expected multipart/form-data with a 'file' field of at most %d bytes", maxUploadBytes)
@@ -296,7 +301,7 @@ func (s *Server) handleMappingUpload(w http.ResponseWriter, r *http.Request, _ p
 	}
 	defer f.Close()
 	data, err := io.ReadAll(io.LimitReader(f, maxUploadBytes+1))
-	if err != nil || len(data) > maxUploadBytes {
+	if err != nil || int64(len(data)) > maxUploadBytes {
 		return errf(http.StatusRequestEntityTooLarge, "too_large", "file exceeds %d bytes", maxUploadBytes)
 	}
 	if len(data) == 0 {
@@ -482,11 +487,8 @@ func (s *Server) mappingView(a *authCtx, ms MappingSession, templateID string) (
 		tpl = &t
 		tv = &t.Versions[len(t.Versions)-1]
 	}
-	syns, _ := s.repo.ListSynonyms(a.Org.ID)
-	synBy := map[string]Synonym{}
-	for _, x := range syns {
-		synBy[x.Label] = x
-	}
+	synBy := s.scopedSynonyms(a) // manual and learned (mapping_learning.go)
+	promoted := s.promotedIndex()
 	names := s.memberNames(a.Org.ID)
 	canon := map[string]string{}
 	for k, id := range ownerCanonical {
@@ -524,6 +526,9 @@ func (s *Server) mappingView(a *authCtx, ms MappingSession, templateID string) (
 		// suggestion stands; the Records dictionary decides only the headers
 		// the curated list does not cover or where it disagrees.
 		rd, rdOK := recordsDict.lookup(key)
+		if pm, ok := promoted[key]; ok && (!rdOK || rd.Fuzzy) {
+			rd, rdOK = pm, true
+		}
 		if rdOK && !rd.Ambiguous && curatedAliases[key] == rd.Entry.Target {
 			rdOK = false
 		}
@@ -536,9 +541,7 @@ func (s *Server) mappingView(a *authCtx, ms MappingSession, templateID string) (
 				p.Status, p.Rationale = "unused", "Saved mapping “"+tpl.Name+"” leaves this column unused."
 			}
 		case synBy[key].ID != "":
-			x := synBy[key]
-			p.Target, p.Source, p.Confidence, p.Status, p.Synonym = x.Target, "synonym", 0.9, "proposed", x.ID
-			p.Rationale = "Your organisation's synonym “" + x.Label + "” → " + x.Target + " (added by " + names[x.CreatedBy] + ")."
+			proposeFromSynonym(&p, synBy[key], names)
 		case canon[key] != "" && amb == "":
 			p.Target, p.Source, p.Confidence, p.Status = canon[key], "canonical", 0.95, "proposed"
 			p.Rationale = "The header is a canonical field name (Records input template or the owner's input schema)."
@@ -694,12 +697,13 @@ type mapFile struct {
 	defaults   map[string]string
 	transforms map[string]MapTransform
 	headers    map[string]int
+	unused     map[string]bool // headers explicitly left unused (learned as "ignore")
 }
 
 // fileMapping validates a mapping against a staged file. strict adds the
 // per-file required fields of a single-file conversion.
 func (s *Server) fileMapping(ms MappingSession, req convertReq, batch bool) (mapFile, []uploadError) {
-	fm := mapFile{ms: ms, colOf: map[string]int{}, srcOf: map[string]string{}, defaults: map[string]string{}, transforms: map[string]MapTransform{}, headers: map[string]int{}}
+	fm := mapFile{ms: ms, colOf: map[string]int{}, srcOf: map[string]string{}, defaults: map[string]string{}, transforms: map[string]MapTransform{}, headers: map[string]int{}, unused: map[string]bool{}}
 	for i, h := range ms.Headers {
 		fm.headers[h] = i
 	}
@@ -719,6 +723,7 @@ func (s *Server) fileMapping(ms MappingSession, req convertReq, batch bool) (map
 			continue
 		}
 		if t == "" {
+			fm.unused[h] = true
 			continue
 		}
 		if _, ok := targetIndex[t]; !ok {
@@ -953,13 +958,14 @@ func (s *Server) convertFiles(w http.ResponseWriter, a *authCtx, files []mapFile
 	if err := s.repo.PutDataset(ds); err != nil {
 		return repoErr(err)
 	}
+	learned := s.learnFromFiles(a, files) // before the staged cells are released
 	for _, f := range files {
 		x := f.ms
 		x.DatasetID = ds.ID
 		x.Cells = nil // the client cells are no longer needed
 		_ = s.repo.PutMappingSession(x)
 	}
-	writeJSON(w, http.StatusCreated, map[string]any{"dataset": summarise(ds), "summary": summary})
+	writeJSON(w, http.StatusCreated, map[string]any{"dataset": summarise(ds), "summary": summary, "learned": learnedSummary(learned)})
 	return nil
 }
 
@@ -1411,8 +1417,18 @@ func (s *Server) handleDeleteMappingTemplate(w http.ResponseWriter, r *http.Requ
 // ---------- synonyms ----------
 
 func (s *Server) synonymView(x Synonym, names map[string]string) map[string]any {
+	origin, scope := "manual", "organisation (private)"
+	if x.Origin != "" {
+		origin = x.Origin
+	}
+	if x.EntityID != "" {
+		scope = "client (private)"
+	}
 	return map[string]any{"id": x.ID, "label": x.Label, "target": x.Target, "created_by_name": names[x.CreatedBy], "created_at": x.CreatedAt,
-		"sharing": x.Sharing, "submitted_at": x.SubmittedAt, "submitted_by_name": names[x.SubmittedBy], "scope": "organisation (private)"}
+		"sharing": x.Sharing, "submitted_at": x.SubmittedAt, "submitted_by_name": names[x.SubmittedBy], "scope": scope, "entity_id": x.EntityID,
+		"origin": origin, "ignore": x.Ignore, "status": x.Status, "candidates": x.Candidates, "confirmations": x.Confirmations,
+		"confidence": x.Confidence, "provenance": x.Provenance, "last_confirmed_by_name": names[x.LastConfirmedBy],
+		"last_confirmed_at": x.LastConfirmedAt, "history": synonymHistoryView(x, names)}
 }
 
 func (s *Server) handleListSynonyms(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
@@ -1420,9 +1436,17 @@ func (s *Server) handleListSynonyms(w http.ResponseWriter, r *http.Request, _ pa
 	if pe != nil {
 		return pe
 	}
-	list, err := s.repo.ListSynonyms(a.Org.ID)
+	all, err := s.repo.ListSynonyms(a.Org.ID)
 	if err != nil {
 		return repoErr(err)
+	}
+	origin, scope := r.URL.Query().Get("origin"), s.synonymScope(a)
+	list := []Synonym{}
+	for _, x := range all {
+		if x.EntityID != "" && x.EntityID != scope || origin == "learned" && x.Origin != "learned" || origin == "manual" && x.Origin != "" {
+			continue
+		}
+		list = append(list, x)
 	}
 	list, page := reviewSlice(list, off, lim)
 	names := s.memberNames(a.Org.ID)
@@ -1453,7 +1477,8 @@ func (s *Server) handleCreateSynonym(w http.ResponseWriter, r *http.Request, _ p
 	if amb, _ := ambiguousHeader(label); amb != "" {
 		return errf(http.StatusUnprocessableEntity, "ambiguous_label", "“%s” is ambiguous and cannot be a synonym: %s", label, amb)
 	}
-	x := Synonym{ID: newID("syn_"), OrgID: a.Org.ID, Label: label, Target: req.Target, CreatedBy: a.User.ID, CreatedAt: s.now(), Sharing: "private"}
+	x := Synonym{ID: newID("syn_"), OrgID: a.Org.ID, Label: label, Target: req.Target, CreatedBy: a.User.ID, CreatedAt: s.now(), Sharing: "private",
+		EntityID: s.synonymScope(a)}
 	if err := s.repo.PutSynonym(x); err != nil {
 		if err == ErrConflict {
 			return errf(http.StatusConflict, "synonym_exists", "a synonym for “%s” already exists; delete it first to change its field", label)

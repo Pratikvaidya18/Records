@@ -188,8 +188,11 @@ func (s *Server) routes() {
 	s.registerAlertRoutes()        // phase 2 N: compliance calendar, reminders, outbox, penalty reference (alerts.go)
 	s.registerQuickRoutes(rt)      // phase 2 Q: quick bundles, saved presets, bundle output (bundle_quick.go)
 	s.registerTemplateRoutes()     // workstream T: tailored input template (template_tailored.go)
+	s.registerReadinessRoutes()    // workstream T: register readiness ledger (readiness_ledger.go)
 	s.registerBulkRoutes()         // workstream U: bulk uploads and intake formats (bulk_import.go, intake_formats.go)
 	s.registerLayersRoutes()       // workstream P: layered applicability (applicability_layers.go)
+	s.registerFreshnessRoutes(rt)  // workstream V: parameter freshness (freshness.go)
+	s.registerSettingsRoutes(rt)   // workstream K: settings and decisions registry (settings.go)
 }
 
 // repoErr maps repository errors to API errors (ErrNotFound → 404).

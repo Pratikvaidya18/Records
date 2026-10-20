@@ -147,8 +147,9 @@ test('run stepper: the 12 steps of runStepper; moving between them keeps dataset
   expect(w.find('input[type=checkbox][value=loc-ggn]').element.checked).toBe(false);   // kept
   await w.find('[data-step=documents]').trigger('click'); await settle();
   expect(btn(w, 'PF').attributes('aria-pressed')).toBe('true');                         // preset kept
-  expect(w.findAll('select')[1].element.value).toBe('2026-08');
-  expect(w.findAll('select')[2].element.value).toBe('2026-09');
+  const bbSelects = w.find('form[aria-labelledby=r-bb-h]').findAll('select'); // the builder's own selects (Home quick bundles add one above)
+  expect(bbSelects[1].element.value).toBe('2026-08');
+  expect(bbSelects[2].element.value).toBe('2026-09');
   await w.find('form[aria-labelledby=r-bb-h]').trigger('submit'); await settle();
   expect(JSON.parse(apiCalls(mock, 'POST', '/bundles')[0].body)).toMatchObject({dataset_id: 'ds-demo', period_from: '2026-08', period_to: '2026-09', inspection: 'pf', location_ids: ['loc-blr', 'loc-pune', 'loc-chn']});
   expect(window.location.pathname).toMatch(/^\/records\/workspace\/runs\/b-\d+\/processing$/);

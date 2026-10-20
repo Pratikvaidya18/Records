@@ -187,3 +187,48 @@ test('MySpace intents: due this week, overdue, penalty for late PF', async () =>
   expect(w.find('[data-test=chat-alerts-penalty]').text()).toContain('verify with your adviser');
   w.unmount();
 });
+
+test('CL-CAL-01 return priority badge shows band, score, readiness and mode', async () => {
+  const ret = {...items[0], priority: {score: 88, band: 'high', readiness: 'data_pending', mode: 'offline', components: {urgency: 1, exposure: 1, readiness: 1, mode: 1}}};
+  const routes = {'GET /alerts/calendar': () => json(200, {from: '2026-10', to: '2026-10', today: '2026-10-19', items: [ret], counts: {overdue: 1}, notes: []}), 'GET /alerts/feed': () => json(200, {active: false})};
+  const {w} = await open('/records/workspace/alerts/calendar', {...me(ADMIN), routes});
+  expect(w.find('[data-test=cal-priority]').text()).toBe('Priority high · 88 · data pending · offline');
+  w.unmount();
+});
+
+test('HOME02 minimum-wage notice with one-click re-validation', async () => {
+  let posted = 0;
+  const routes = {
+    'GET /alerts/summary': () => json(200, {today: '2026-11-05', until: '2026-11-12', days: 7, due: [], overdue: [], counts: {due: 0, overdue: 0}}),
+    'GET /alerts/mw-notices': () => json(200, {items: [{id: 'mwn-1', state: 'Karnataka', effective_date: '2026-11-01', period: '2026-11', location_ids: ['loc-blr']}]}),
+    'POST /alerts/mw-notices/:id/revalidate': () => { posted++; return json(200, {result: '12 checks run, 12 passed, 0 findings'}); },
+  };
+  const {w} = await open('/records/workspace', {...me([...ADMIN, 'validation.run']), routes});
+  const n = w.find('[data-test=mw-notice]');
+  expect(n.text()).toContain('Revised minimum wages for Karnataka');
+  await btn(w, 'Re-validate 2026-11').trigger('click'); await settle();
+  expect(posted).toBe(1);
+  expect(w.find('[data-test=mw-notice]').text()).toContain('Done: 12 checks run');
+  w.unmount();
+});
+
+test('CL-CAL-05 internal alerts: revision cycles, quarterly progress, settings for the platform administrator', async () => {
+  let put = null;
+  const overview = {today: '2026-10-19', settings: {version: 1, recipients: ['compliance_author', 'karma_manager', 'karma_operator', 'platform_admin'], escalate_roles: ['karma_manager', 'platform_admin'], lead_days: [30, 14, 7, 1, 0], escalate_after_days: 3, state_assignees: {}, freshness_owner: '', freshness_close_days: 15, channels: {in_app: true}},
+    min_wage: [{cycle: {item_id: 'mw:Karnataka:2027-04-01', state: 'Karnataka', label: 'MW/VDA revision', expected: '2027-04-01', status: 'upcoming'}, days_until: 164}],
+    quarters: [{quarter: '2026-10-01', due_date: '2026-10-16', total: 2, closed: 1, items: [{id: 'q1', state: 'Karnataka', family: 'Professional tax slabs', closed: true}, {id: 'q2', state: 'Delhi', family: 'Labour welfare fund rates', closed: false}]}],
+    tasks: {}, people: [{id: 'u-author', name: 'Anita Author (synthetic)', role: 'compliance_author'}], review_link: '/records/admin/freshness?tab=reviews', links: {rates: '/records/workspace/governance/rules', release: '/records/workspace/governance/releases'}, note: 'Alerts are in-app.'};
+  const routes = {'GET /alerts/internal': () => json(200, overview), 'PUT /alerts/internal/settings': ({body}) => { put = body; return json(200, {settings: {...body, version: 2}}); },
+    'POST /alerts/internal/run': () => json(200, {run: {counts: {in_app: 4}}})};
+  const caps = ['workspace.read', 'alerts.internal', 'alerts.internal.configure', 'alerts.subscribe', 'task.read'];
+  const {w} = await open('/records/workspace/alerts/internal', {...me(caps, 'platform_admin'), orgKind: 'platform', routes});
+  expect(w.find('h1').text()).toBe('Internal alerts');
+  expect(w.find('[data-test=mw-row]').text()).toContain('Karnataka');
+  expect(w.find('[data-test=quarter]').text()).toContain('1 of 2 closed');
+  await w.find('select[aria-label="Rate owner Karnataka"]').setValue('u-author');
+  await btn(w, 'Save settings').trigger('click'); await settle();
+  expect(put.state_assignees).toEqual({Karnataka: 'u-author'});
+  await btn(w, 'Run alerts now').trigger('click'); await settle();
+  expect(w.find('[data-test=int-notice]').text()).toContain('4 in-app alerts');
+  w.unmount();
+});

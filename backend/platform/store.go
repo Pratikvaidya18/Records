@@ -138,6 +138,9 @@ type BundleItem struct {
 	Title        string `json:"title,omitempty"`
 	Regime       string `json:"regime,omitempty"`
 	LocationName string `json:"location_name,omitempty"`
+	// audience, when set, renders this item as an audience copy (phase 2 A,
+	// audience_copy.go); never stored.
+	audience string
 	// Contractor is set on CLRA items kept per contractor at a site (phase 2 A).
 	Contractor       string         `json:"contractor,omitempty"`
 	PDFPath          string         `json:"pdf_path,omitempty"`

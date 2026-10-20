@@ -147,11 +147,12 @@ func (s *Server) handleInputTemplate(w http.ResponseWriter, r *http.Request, _ p
 }
 
 func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	maxUploadBytes := s.kUploadMax() // workstream K: uploads.max_bytes (settings.go)
 	r.Body = http.MaxBytesReader(w, r.Body, maxUploadBytes+64<<10)
 	if err := r.ParseMultipartForm(maxUploadBytes); err != nil {
 		var tooBig *http.MaxBytesError
 		if errors.As(err, &tooBig) {
-			return errf(http.StatusRequestEntityTooLarge, "too_large", "file exceeds %d bytes (10 MB)", maxUploadBytes)
+			return errf(http.StatusRequestEntityTooLarge, "too_large", "file exceeds %d bytes (%d MB)", maxUploadBytes, maxUploadBytes>>20)
 		}
 		return errf(http.StatusBadRequest, "invalid_upload", "expected multipart/form-data with a 'file' field of at most %d bytes", maxUploadBytes)
 	}
@@ -164,7 +165,7 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 	}
 	defer f.Close()
 	data, err := io.ReadAll(io.LimitReader(f, maxUploadBytes+1))
-	if err != nil || len(data) > maxUploadBytes {
+	if err != nil || int64(len(data)) > maxUploadBytes {
 		return errf(http.StatusRequestEntityTooLarge, "too_large", "file exceeds %d bytes", maxUploadBytes)
 	}
 	if len(data) == 0 {
@@ -258,6 +259,9 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 	}
 	for i := range pu.employees {
 		pu.employees[i].LocationID = fix(pu.employees[i].LocationID)
+		for j := range pu.employees[i].Assignments { // phase 2 A (R07.14)
+			pu.employees[i].Assignments[j].LocationID = fix(pu.employees[i].Assignments[j].LocationID)
+		}
 	}
 	for i := range pu.months {
 		pu.months[i].LocationID = fix(pu.months[i].LocationID)

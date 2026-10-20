@@ -81,7 +81,8 @@
     "ID-014"
    ],
    "interpretation": "Also flags identifiers with control characters or stray spaces, and an invalid wage period, as invalid format.",
-   "legacy_code": "FREE_IDENTITY"
+   "legacy_code": "FREE_IDENTITY",
+   "category": "data_quality"
   },
   {
    "id": "INTE-002",
@@ -158,7 +159,8 @@
    "folds": [
     "ID-010"
    ],
-   "interpretation": "Invalid format = digits in the name or a placeholder (test, NA, xxx)."
+   "interpretation": "Invalid format = digits in the name or a placeholder (test, NA, xxx).",
+   "category": "data_quality"
   },
   {
    "id": "INTE-003",
@@ -245,7 +247,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": "establishment_code = the location id; a code not among the locations supplied is invalid."
+   "interpretation": "establishment_code = the location id; a code not among the locations supplied is invalid.",
+   "category": "data_quality"
   },
   {
    "id": "INTE-004",
@@ -343,7 +346,8 @@
    "folds": [
     "ID-012"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "INTE-005",
@@ -440,7 +444,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "INTE-006",
@@ -539,7 +544,8 @@
    "folds": [
     "ID-009"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "INTE-007",
@@ -649,7 +655,8 @@
     "REG-001"
    ],
    "interpretation": "The former BASIC_REGISTER_FIELDS check is split into INTE-005..008; its findings keep check code BASIC_REGISTER_FIELDS for INTE-007 only.",
-   "legacy_code": "BASIC_REGISTER_FIELDS"
+   "legacy_code": "BASIC_REGISTER_FIELDS",
+   "category": "data_quality"
   },
   {
    "id": "INTE-008",
@@ -756,7 +763,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "INTE-009",
@@ -863,7 +871,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "INTE-010",
@@ -967,7 +976,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "INTE-011",
@@ -1073,7 +1083,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "INTE-012",
@@ -1183,7 +1194,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": "esic_applicability = ESI deducted in scope, or ESI wages within the ceiling at a location with an ESI code."
+   "interpretation": "esic_applicability = ESI deducted in scope, or ESI wages within the ceiling at a location with an ESI code.",
+   "category": "data_quality"
   },
   {
    "id": "INTE-013",
@@ -1289,7 +1301,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "INTE-014",
@@ -1393,7 +1406,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": "Mobile is normalised (spaces, +91 removed) before the ^[6-9][0-9]{9}$ test."
+   "interpretation": "Mobile is normalised (spaces, +91 removed) before the ^[6-9][0-9]{9}$ test.",
+   "category": "data_quality"
   },
   {
    "id": "INTE-015",
@@ -1504,7 +1518,8 @@
    "folds": [
     "ID-005"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "INTE-016",
@@ -1617,7 +1632,8 @@
    "folds": [
     "ID-003"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "INTE-017",
@@ -1740,7 +1756,8 @@
    "folds": [
     "ID-004"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "INTE-018",
@@ -1864,7 +1881,8 @@
    "folds": [
     "ID-007"
    ],
-   "interpretation": "Masked account numbers are compared together with the IFSC."
+   "interpretation": "Masked account numbers are compared together with the IFSC.",
+   "category": "data_quality"
   },
   {
    "id": "INTE-019",
@@ -1983,7 +2001,8 @@
    "folds": [
     "DATE-003"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "logical"
   },
   {
    "id": "INTE-020",
@@ -2102,7 +2121,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "MAPP-021",
@@ -2198,7 +2218,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": "Datasets loaded through the Records input template (origin upload/sample/api) use the template's fixed mapping profile; any other origin has no profile."
+   "interpretation": "Datasets loaded through the Records input template (origin upload/sample/api) use the template's fixed mapping profile; any other origin has no profile.",
+   "category": "data_quality"
   },
   {
    "id": "MAPP-022",
@@ -2312,7 +2333,8 @@
    "implementation_status": "not_checkable",
    "status_reason": "not checkable in this build: the Records input template is a fixed mapping, and mapping-profile, synonym and header metadata from the classic mapping workspace are not passed to validation",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "MAPP-023",
@@ -2438,7 +2460,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": "rows_loaded = month records in the validation scope."
+   "interpretation": "rows_loaded = month records in the validation scope.",
+   "category": "data_quality"
   },
   {
    "id": "MAPP-024",
@@ -2552,7 +2575,8 @@
    "implementation_status": "not_checkable",
    "status_reason": "not checkable in this build: the Records input template is a fixed mapping, and mapping-profile, synonym and header metadata from the classic mapping workspace are not passed to validation",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "MAPP-025",
@@ -2656,7 +2680,8 @@
    "implementation_status": "not_applicable",
    "status_reason": "Records does not accept OCR or scanned inputs in this build, so no file carries an OCR flag",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "PAYR-026",
@@ -2752,7 +2777,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "arithmetic"
   },
   {
    "id": "PAYR-027",
@@ -2878,7 +2904,8 @@
     "ARITH-003"
    ],
    "interpretation": "Owner tolerance ±₹1: a difference above ₹1 is an error; a non-zero difference within ₹1 is a warning (exactness, V08).",
-   "legacy_code": "FREE_NET"
+   "legacy_code": "FREE_NET",
+   "category": "arithmetic"
   },
   {
    "id": "PAYR-028",
@@ -2974,7 +3001,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "arithmetic"
   },
   {
    "id": "PAYR-029",
@@ -3079,7 +3107,8 @@
     "ATT-001"
    ],
    "interpretation": "",
-   "legacy_code": "FREE_DAYS_RANGE"
+   "legacy_code": "FREE_DAYS_RANGE",
+   "category": "arithmetic"
   },
   {
    "id": "PAYR-030",
@@ -3175,7 +3204,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": "LOP days are read from leave_days LOP when supplied."
+   "interpretation": "LOP days are read from leave_days LOP when supplied.",
+   "category": "arithmetic"
   },
   {
    "id": "PAYR-031",
@@ -3282,7 +3312,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "arithmetic"
   },
   {
    "id": "PAYR-032",
@@ -3384,7 +3415,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "arithmetic"
   },
   {
    "id": "PAYR-033",
@@ -3501,7 +3533,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": "An arrears reference is any remark naming the arrears (the word 'arrear' or a period)."
+   "interpretation": "An arrears reference is any remark naming the arrears (the word 'arrear' or a period).",
+   "category": "arithmetic"
   },
   {
    "id": "PAYR-034",
@@ -3620,7 +3653,8 @@
    "folds": [
     "DED-011"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "arithmetic"
   },
   {
    "id": "PAYR-035",
@@ -3732,7 +3766,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "arithmetic"
   },
   {
    "id": "COMP-036",
@@ -3804,7 +3839,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "COMP-037",
@@ -3876,7 +3912,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "COMP-038",
@@ -3948,7 +3985,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "COMP-039",
@@ -4020,7 +4058,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "COMP-040",
@@ -4092,7 +4131,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "COMP-041",
@@ -4164,7 +4204,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "COMP-042",
@@ -4236,7 +4277,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "PAYM-043",
@@ -4307,7 +4349,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "PAYM-044",
@@ -4379,7 +4422,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "PAYM-045",
@@ -4450,7 +4494,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "PAYM-046",
@@ -4524,7 +4569,8 @@
    "folds": [
     "PAY-007"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "PAYM-047",
@@ -4598,7 +4644,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "ATTE-048",
@@ -4712,7 +4759,8 @@
    "folds": [
     "REG-003"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "logical"
   },
   {
    "id": "ATTE-049",
@@ -4844,7 +4892,8 @@
    "folds": [
     "ARITH-005"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "logical"
   },
   {
    "id": "ATTE-050",
@@ -4961,7 +5010,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "logical"
   },
   {
    "id": "ATTE-051",
@@ -5035,7 +5085,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": "Holiday calendar = the owner's NFH matrix: a fixed national/state holiday falls in the month but no holiday is recorded."
+   "interpretation": "Holiday calendar = the owner's NFH matrix: a fixed national/state holiday falls in the month but no holiday is recorded.",
+   "category": "logical"
   },
   {
    "id": "ATTE-052",
@@ -5109,7 +5160,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "logical"
   },
   {
    "id": "ATTE-053",
@@ -5181,7 +5233,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "logical"
   },
   {
    "id": "PF-054",
@@ -5303,7 +5356,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "PF-055",
@@ -5438,7 +5492,8 @@
     "PF-003"
    ],
    "interpretation": "",
-   "legacy_code": "BASIC_STATUTORY_IDS"
+   "legacy_code": "BASIC_STATUTORY_IDS",
+   "category": "statutory"
   },
   {
    "id": "PF-056",
@@ -5544,7 +5599,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "PF-057",
@@ -5679,7 +5735,8 @@
     "PF-002"
    ],
    "interpretation": "",
-   "legacy_code": "BASIC_PF_AMOUNT"
+   "legacy_code": "BASIC_PF_AMOUNT",
+   "category": "statutory"
   },
   {
    "id": "PF-058",
@@ -5813,7 +5870,8 @@
    "folds": [
     "PF-010"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "PF-059",
@@ -5888,7 +5946,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "PF-060",
@@ -5963,7 +6022,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "PF-061",
@@ -6035,7 +6095,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "PF-062",
@@ -6110,7 +6171,8 @@
    "folds": [
     "PF-006"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "PF-063",
@@ -6181,7 +6243,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "ESI-064",
@@ -6303,7 +6366,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "ESI-065",
@@ -6435,7 +6499,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": "Former ESI half of BASIC_STATUTORY_IDS; findings now carry check code ESI-065."
+   "interpretation": "Former ESI half of BASIC_STATUTORY_IDS; findings now carry check code ESI-065.",
+   "category": "statutory"
   },
   {
    "id": "ESI-066",
@@ -6568,7 +6633,8 @@
     "ESI-002"
    ],
    "interpretation": "",
-   "legacy_code": "BASIC_ESI_AMOUNT"
+   "legacy_code": "BASIC_ESI_AMOUNT",
+   "category": "statutory"
   },
   {
    "id": "ESI-067",
@@ -6700,7 +6766,8 @@
    "folds": [
     "ESI-007"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "ESI-068",
@@ -6822,7 +6889,8 @@
     "ESI-001"
    ],
    "interpretation": "",
-   "legacy_code": "BASIC_ESI_ELIGIBILITY"
+   "legacy_code": "BASIC_ESI_ELIGIBILITY",
+   "category": "statutory"
   },
   {
    "id": "ESI-069",
@@ -6898,7 +6966,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "ESI-070",
@@ -6973,7 +7042,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "PROF-071",
@@ -7068,7 +7138,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "PROF-072",
@@ -7190,7 +7261,8 @@
     "PT-001"
    ],
    "interpretation": "",
-   "legacy_code": "PREM_PT"
+   "legacy_code": "PREM_PT",
+   "category": "statutory"
   },
   {
    "id": "PROF-073",
@@ -7261,7 +7333,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "LABO-074",
@@ -7388,7 +7461,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "LABO-075",
@@ -7465,7 +7539,8 @@
    "folds": [
     "LWF-002"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "LABO-076",
@@ -7544,7 +7619,8 @@
     "LWF-001"
    ],
    "interpretation": "",
-   "legacy_code": "PREM_LWF"
+   "legacy_code": "PREM_LWF",
+   "category": "statutory"
   },
   {
    "id": "MINI-077",
@@ -7672,7 +7748,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "MINI-078",
@@ -7786,7 +7863,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "MINI-079",
@@ -7936,7 +8014,8 @@
     "MW-001"
    ],
    "interpretation": "",
-   "legacy_code": "PREM_MIN_WAGE"
+   "legacy_code": "PREM_MIN_WAGE",
+   "category": "statutory"
   },
   {
    "id": "MINI-080",
@@ -8010,7 +8089,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "MINI-081",
@@ -8085,7 +8165,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "LEAV-082",
@@ -8194,7 +8275,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": "leave policy grade = the state leave policy in the owner's matrix (or the Company_Policy_Master)."
+   "interpretation": "leave policy grade = the state leave policy in the owner's matrix (or the Company_Policy_Master).",
+   "category": "statutory"
   },
   {
    "id": "LEAV-083",
@@ -8298,7 +8380,8 @@
    "folds": [
     "LEAVE-006"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "LEAV-084",
@@ -8417,7 +8500,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "LEAV-085",
@@ -8490,7 +8574,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "LEAV-086",
@@ -8562,7 +8647,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "LEAV-087",
@@ -8633,7 +8719,8 @@
    "implementation_status": "not_checkable",
    "status_reason": "leave encashment days are not captured in the canonical model (only the amount, earn.leave_encashment)",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "BONU-088",
@@ -8742,7 +8829,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "BONU-089",
@@ -8872,7 +8960,8 @@
    "folds": [
     "BON-002"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "OVER-090",
@@ -8989,7 +9078,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": "Former first two branches of PREM_OT; findings now carry check code OVER-090."
+   "interpretation": "Former first two branches of PREM_OT; findings now carry check code OVER-090.",
+   "category": "statutory"
   },
   {
    "id": "OVER-091",
@@ -9126,7 +9216,8 @@
     "OT-002"
    ],
    "interpretation": "",
-   "legacy_code": "PREM_OT"
+   "legacy_code": "PREM_OT",
+   "category": "statutory"
   },
   {
    "id": "SEPA-092",
@@ -9201,7 +9292,8 @@
    "folds": [
     "DATE-005"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "logical"
   },
   {
    "id": "SEPA-093",
@@ -9272,7 +9364,8 @@
    "implementation_status": "not_checkable",
    "status_reason": "FnF status is not captured in the canonical model",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "logical"
   },
   {
    "id": "SEPA-094",
@@ -9344,7 +9437,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": "The canonical model has no notice-period fields, so any notice-pay recovery lacks them."
+   "interpretation": "The canonical model has no notice-period fields, so any notice-pay recovery lacks them.",
+   "category": "logical"
   },
   {
    "id": "CONT-095",
@@ -9453,7 +9547,8 @@
    "folds": [
     "CLRA-003"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "CONT-096",
@@ -9572,7 +9667,8 @@
    "folds": [
     "CLRA-002"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "REGI-097",
@@ -9690,7 +9786,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "REGI-098",
@@ -9811,7 +9908,8 @@
     "DQ-003"
    ],
    "interpretation": "FREE_MISSING (gross, total deductions, net) plus paid days.",
-   "legacy_code": "FREE_MISSING"
+   "legacy_code": "FREE_MISSING",
+   "category": "data_quality"
   },
   {
    "id": "REGI-099",
@@ -9909,7 +10007,8 @@
    "folds": [
     "PAY-003"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "RISK-100",
@@ -10022,7 +10121,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "cross_domain"
   },
   {
    "id": "RISK-101",
@@ -10146,7 +10246,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "cross_domain"
   },
   {
    "id": "RISK-102",
@@ -10256,7 +10357,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "cross_domain"
   },
   {
    "id": "STAT-103",
@@ -10330,7 +10432,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "STAT-104",
@@ -10404,7 +10507,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "STAT-105",
@@ -10478,7 +10582,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "STAT-106",
@@ -10555,7 +10660,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "STAT-107",
@@ -10631,7 +10737,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "STAT-108",
@@ -10711,7 +10818,8 @@
    "folds": [
     "ATT-009"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "STAT-109",
@@ -10790,7 +10898,8 @@
    "folds": [
     "OT-003"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "STAT-110",
@@ -10872,7 +10981,8 @@
     "WOMEN-001",
     "WOMEN-002"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "statutory"
   },
   {
    "id": "DATA-121",
@@ -10947,7 +11057,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "DATA-122",
@@ -11022,7 +11133,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "DATA-123",
@@ -11097,7 +11209,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "DATA-124",
@@ -11173,7 +11286,8 @@
    "folds": [
     "RECON-004"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "DATA-125",
@@ -11248,7 +11362,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "data_quality"
   },
   {
    "id": "XDOM-131",
@@ -11322,7 +11437,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "cross_domain"
   },
   {
    "id": "XDOM-132",
@@ -11396,7 +11512,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "cross_domain"
   },
   {
    "id": "XDOM-133",
@@ -11470,7 +11587,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "cross_domain"
   },
   {
    "id": "XDOM-134",
@@ -11549,7 +11667,8 @@
     "DATE-002"
    ],
    "interpretation": "",
-   "legacy_code": "FREE_DATES"
+   "legacy_code": "FREE_DATES",
+   "category": "cross_domain"
   },
   {
    "id": "XDOM-135",
@@ -11625,7 +11744,8 @@
    "folds": [
     "CLRA-006"
    ],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "cross_domain"
   },
   {
    "id": "RETN-141",
@@ -11696,7 +11816,8 @@
    "implementation_status": "payroll_engine",
    "status_reason": "not applicable: payroll engine scope (MOVED TO PAYROLL COMPLIANCE ENGINE — Not part of Registers & Returns Engine)",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "cross_domain"
   },
   {
    "id": "RETN-142",
@@ -11767,7 +11888,8 @@
    "implementation_status": "payroll_engine",
    "status_reason": "not applicable: payroll engine scope (MOVED TO PAYROLL COMPLIANCE ENGINE — Not part of Registers & Returns Engine)",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "cross_domain"
   },
   {
    "id": "RETN-143",
@@ -11838,7 +11960,8 @@
    "implementation_status": "payroll_engine",
    "status_reason": "not applicable: payroll engine scope (MOVED TO PAYROLL COMPLIANCE ENGINE — Not part of Registers & Returns Engine)",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "cross_domain"
   },
   {
    "id": "RETN-144",
@@ -11910,7 +12033,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "cross_domain"
   },
   {
    "id": "RETN-145",
@@ -11984,7 +12108,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "cross_domain"
   },
   {
    "id": "RETN-146",
@@ -12057,7 +12182,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "cross_domain"
   },
   {
    "id": "RETN-147",
@@ -12128,7 +12254,8 @@
    "implementation_status": "not_checkable",
    "status_reason": "vacancy data for the ER-1 return is not captured in the canonical model",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "cross_domain"
   },
   {
    "id": "RETN-148",
@@ -12201,7 +12328,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "cross_domain"
   },
   {
    "id": "RETN-149",
@@ -12275,7 +12403,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": "Form filing is not captured: an eligible leaver is reported not checked for that employee, never passed."
+   "interpretation": "Form filing is not captured: an eligible leaver is reported not checked for that employee, never passed.",
+   "category": "cross_domain"
   },
   {
    "id": "RETN-150",
@@ -12348,7 +12477,8 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "",
+   "category": "cross_domain"
   },
   {
    "id": "ID-002",
@@ -12380,6 +12510,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -12415,6 +12546,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -12449,6 +12581,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -12482,6 +12615,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -12515,6 +12649,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -12550,6 +12685,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "arithmetic",
    "implementation_status": "implemented"
   },
   {
@@ -12584,6 +12720,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "arithmetic",
    "implementation_status": "implemented"
   },
   {
@@ -12623,6 +12760,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "arithmetic",
    "implementation_status": "implemented"
   },
   {
@@ -12659,6 +12797,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "arithmetic",
    "implementation_status": "implemented"
   },
   {
@@ -12694,6 +12833,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "arithmetic",
    "implementation_status": "implemented"
   },
   {
@@ -12729,6 +12869,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "arithmetic",
    "implementation_status": "implemented"
   },
   {
@@ -12763,6 +12904,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "arithmetic",
    "implementation_status": "implemented"
   },
   {
@@ -12797,6 +12939,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "arithmetic",
    "implementation_status": "implemented"
   },
   {
@@ -12830,6 +12973,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "logical",
    "implementation_status": "implemented"
   },
   {
@@ -12863,6 +13007,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "logical",
    "implementation_status": "implemented"
   },
   {
@@ -12896,6 +13041,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "logical",
    "implementation_status": "implemented"
   },
   {
@@ -12932,6 +13078,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "logical",
    "implementation_status": "implemented"
   },
   {
@@ -12966,6 +13113,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "logical",
    "implementation_status": "implemented"
   },
   {
@@ -13000,6 +13148,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "logical",
    "implementation_status": "implemented"
   },
   {
@@ -13034,6 +13183,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "logical",
    "implementation_status": "implemented"
   },
   {
@@ -13071,6 +13221,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "logical",
    "implementation_status": "implemented"
   },
   {
@@ -13106,6 +13257,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "logical",
    "implementation_status": "implemented"
   },
   {
@@ -13139,6 +13291,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "logical",
    "implementation_status": "implemented"
   },
   {
@@ -13172,6 +13325,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "logical",
    "implementation_status": "implemented"
   },
   {
@@ -13206,6 +13360,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "logical",
    "implementation_status": "implemented"
   },
   {
@@ -13241,6 +13396,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "logical",
    "implementation_status": "implemented"
   },
   {
@@ -13274,6 +13430,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "logical",
    "implementation_status": "implemented"
   },
   {
@@ -13307,6 +13464,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "logical",
    "implementation_status": "implemented"
   },
   {
@@ -13340,6 +13498,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "logical",
    "implementation_status": "implemented"
   },
   {
@@ -13374,6 +13533,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "logical",
    "implementation_status": "implemented"
   },
   {
@@ -13407,6 +13567,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "logical",
    "implementation_status": "implemented"
   },
   {
@@ -13441,6 +13602,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -13480,6 +13642,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -13520,6 +13683,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -13563,6 +13727,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -13596,6 +13761,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -13632,6 +13798,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -13670,6 +13837,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -13706,6 +13874,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "logical",
    "implementation_status": "implemented"
   },
   {
@@ -13745,6 +13914,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -13781,6 +13951,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -13818,6 +13989,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -13856,6 +14028,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -13892,6 +14065,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -13925,6 +14099,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -13957,6 +14132,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -13992,6 +14168,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14029,6 +14206,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14065,6 +14243,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14098,6 +14277,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14133,6 +14313,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14169,6 +14350,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14201,6 +14383,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14234,6 +14417,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14267,6 +14451,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14300,6 +14485,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14333,6 +14519,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14366,6 +14553,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14403,6 +14591,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14438,6 +14627,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14471,6 +14661,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14504,6 +14695,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14539,6 +14731,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14578,6 +14771,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14615,6 +14809,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14649,6 +14844,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14685,6 +14881,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14718,6 +14915,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14755,6 +14953,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14792,6 +14991,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14827,6 +15027,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14862,6 +15063,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14898,6 +15100,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14934,6 +15137,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -14968,6 +15172,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15002,6 +15207,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15039,6 +15245,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15074,6 +15281,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15111,6 +15319,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15146,6 +15355,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15182,6 +15392,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15218,6 +15429,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15255,6 +15467,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15294,6 +15507,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15329,6 +15543,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15365,6 +15580,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15400,6 +15616,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15434,6 +15651,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15468,6 +15686,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15505,6 +15724,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15540,6 +15760,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15573,6 +15794,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15609,6 +15831,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15643,6 +15866,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15678,6 +15902,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15712,6 +15937,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15746,6 +15972,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15787,16 +16014,17 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
    "id": "LEAVE-003",
    "family": "leave",
    "title": "Earned-leave balance within the carry-forward cap",
-   "description": "Earned leave carried forward may not exceed 30 days for a factory worker (excess is lost or encashed).",
+   "description": "Earned leave carried forward may not exceed the limit of the location's leave law: 30 days in a factory (Factories Act s.79, OSH&WC Code s.32 from the Code date); the state Shops and Establishments limit in a shop or commercial establishment (owner leave matrix).",
    "tier": "premium",
    "severity": "warning",
-   "legal_ref": "Factories Act 1948 s.79(5); OSH&WC Code 2020 s.32(1)(vii)",
+   "legal_ref": "Factories Act 1948 s.79(5); OSH&WC Code 2020 s.32(1)(vii); state Shops and Establishments Acts",
    "provenance": {
     "source": "Factories Act 1948 Ch. VI; OSH&WC Code 2020 (from 2025-11-21). Secondary: https://www.casemine.com/in/column/working-hours-under-the-factories-act,-1948/view ; https://labour.gov.in/en/faqs-occupational-safety-health-and-working-conditions-osh-code-2020 ; https://www.advocatekhoj.com/library/bareacts/factories/79.php",
     "status": "corroborated_secondary"
@@ -15805,18 +16033,16 @@
    "effective_to": "",
    "inputs": [
     "month.leave_closing",
-    "loc.establishment_types"
+    "loc.establishment_types",
+    "loc.state"
    ],
    "params": [
-    "leave.el_carry_forward_max"
+    "leave.el_carry_forward_max",
+    "leave.v2"
    ],
-   "applies_when": {
-    "establishment_types": [
-     "factory"
-    ]
-   },
+   "applies_when": {},
    "unchecked_reason": "not checked: {reason}",
-   "not_applicable_reason": "no factory records with an earned-leave balance",
+   "not_applicable_reason": "no records with an earned-leave balance at a location whose leave law is known",
    "impl": "ruleLEAVE003",
    "origin": "records_extension",
    "exception_bucket": "Leave",
@@ -15826,6 +16052,47 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
+   "implementation_status": "implemented"
+  },
+  {
+   "id": "LEAVE-007",
+   "family": "leave",
+   "title": "Leave due paid on leaving",
+   "description": "An employee who leaves with earned leave due is paid for it: Factories Act s.79(11), OSH&WC Code s.32 from the Code date, and the state Shops and Establishments Act where its encashment provision is on file.",
+   "tier": "premium",
+   "severity": "error",
+   "legal_ref": "Factories Act 1948 s.79(11); OSH&WC Code 2020 s.32; state Shops and Establishments Acts (encashment on termination)",
+   "provenance": {
+    "source": "Factories Act 1948 Ch. VI; OSH&WC Code 2020 (from 2025-11-21). Secondary: https://www.casemine.com/in/column/working-hours-under-the-factories-act,-1948/view ; https://labour.gov.in/en/faqs-occupational-safety-health-and-working-conditions-osh-code-2020 ; https://www.advocatekhoj.com/library/bareacts/factories/79.php",
+    "status": "corroborated_secondary",
+    "note": "S&E provisions from the owner's Leave Policy Matrix (owner_supplied_unverified)."
+   },
+   "effective_from": "",
+   "effective_to": "",
+   "inputs": [
+    "emp.dol",
+    "month.leave_closing",
+    "earn.leave_encashment",
+    "earn.leave_wages",
+    "loc.establishment_types"
+   ],
+   "params": [
+    "leave.v2"
+   ],
+   "applies_when": {},
+   "unchecked_reason": "not checked: {reason}",
+   "not_applicable_reason": "no leaver with a leave balance in the periods in scope",
+   "impl": "ruleLEAVE007",
+   "origin": "records_extension",
+   "exception_bucket": "Leave",
+   "flags": {
+    "active": true,
+    "stop_run": false,
+    "register_blocking": false,
+    "registers_blocked": []
+   },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15860,6 +16127,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15893,6 +16161,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "logical",
    "implementation_status": "implemented"
   },
   {
@@ -15926,6 +16195,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -15959,6 +16229,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "logical",
    "implementation_status": "implemented"
   },
   {
@@ -15993,6 +16264,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "logical",
    "implementation_status": "implemented"
   },
   {
@@ -16032,6 +16304,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -16069,6 +16342,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -16107,6 +16381,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -16142,6 +16417,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -16176,6 +16452,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -16209,6 +16486,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -16242,6 +16520,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -16280,6 +16559,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -16313,6 +16593,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -16347,6 +16628,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -16381,6 +16663,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -16416,6 +16699,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -16452,6 +16736,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -16488,6 +16773,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -16525,6 +16811,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -16561,6 +16848,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -16597,6 +16885,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -16634,6 +16923,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -16667,6 +16957,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "statutory",
    "implementation_status": "implemented"
   },
   {
@@ -16703,6 +16994,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -16736,6 +17028,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -16771,6 +17064,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -16806,6 +17100,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -16841,6 +17136,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -16875,6 +17171,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -16911,6 +17208,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -16945,6 +17243,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -16981,6 +17280,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -17014,6 +17314,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -17047,6 +17348,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -17079,6 +17381,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -17112,6 +17415,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "cross_domain",
    "implementation_status": "implemented"
   },
   {
@@ -17146,6 +17450,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "cross_domain",
    "implementation_status": "implemented"
   },
   {
@@ -17180,6 +17485,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "cross_domain",
    "implementation_status": "implemented"
   },
   {
@@ -17217,6 +17523,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "cross_domain",
    "implementation_status": "implemented"
   },
   {
@@ -17250,6 +17557,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "cross_domain",
    "implementation_status": "implemented"
   },
   {
@@ -17286,6 +17594,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "cross_domain",
    "implementation_status": "implemented"
   },
   {
@@ -17321,6 +17630,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "cross_domain",
    "implementation_status": "implemented"
   },
   {
@@ -17354,6 +17664,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "cross_domain",
    "implementation_status": "implemented"
   },
   {
@@ -17387,6 +17698,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "cross_domain",
    "implementation_status": "implemented"
   },
   {
@@ -17420,6 +17732,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "cross_domain",
    "implementation_status": "implemented"
   },
   {
@@ -17453,6 +17766,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "cross_domain",
    "implementation_status": "implemented"
   },
   {
@@ -17486,6 +17800,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -17521,6 +17836,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -17554,6 +17870,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -17591,6 +17908,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -17624,6 +17942,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -17657,6 +17976,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -17689,6 +18009,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -17726,6 +18047,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -17765,6 +18087,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -17800,6 +18123,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -17832,6 +18156,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -17865,6 +18190,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   },
   {
@@ -17902,6 +18228,7 @@
     "register_blocking": false,
     "registers_blocked": []
    },
+   "category": "data_quality",
    "implementation_status": "implemented"
   }
  ]

@@ -893,13 +893,12 @@ func init() {
 			var fs []workforce.Finding
 			hit := false
 			for _, md := range n.FixedDates {
-				if md[:2] != p.r.Period[5:7] {
+				day, ok := nfhDay(md, p.r.Period)
+				if !ok {
 					continue
 				}
 				hit = true
-				var day int
-				fmt.Sscanf(md[3:], "%d", &day)
-				if day >= 1 && day <= len(p.r.Attendance) {
+				if day <= len(p.r.Attendance) && c.nfhEmployed(p, day) {
 					code := strings.ToUpper(strings.TrimSpace(p.r.Attendance[day-1]))
 					if code == "P" || code == "HD" {
 						f := c.nf(r, p, "", fmt.Sprintf("att.day:%d", day), code, n.IfWorking, "Worked on a mandatory holiday ("+p.r.Period+"-"+md[3:]+"): "+n.IfWorking+".")
