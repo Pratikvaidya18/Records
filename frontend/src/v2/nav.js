@@ -13,6 +13,7 @@ import {H_SCREENS, H_CAPS, H_IMPLEMENTATION, ownerItemsFor, OWNER_PARENT} from '
 import {N_SCREENS, N_CAPS, N_IMPLEMENTATION, alertItemsFor} from './alerts-nav.js'; // phase 2 N: compliance calendar, reminders, outbox, penalty reference
 import {V_SCREENS, V_CAPS, V_IMPLEMENTATION, freshItemsFor} from './fresh-nav.js'; // workstream V: data freshness
 import {K_SCREENS, K_CAPS, K_IMPLEMENTATION, settingsItemsFor} from './settings-nav.js'; // workstream K: settings and decisions
+import {O2_SCREENS, O2_IMPLEMENTATION, o2ItemsFor} from './o2-nav.js'; // phase 2 O2: display-notice proof, year-end consolidation
 
 export const SCREENS = Object.fromEntries(screens.map(s => [s.id, s]));
 Object.assign(SCREENS, E_SCREENS); // phase 2 E (admin-nav.js)
@@ -21,6 +22,7 @@ Object.assign(SCREENS, D_SCREENS); // phase 2 D (gov-nav.js)
 Object.assign(SCREENS, H_SCREENS); // phase 2 H (scope-nav.js)
 Object.assign(SCREENS, N_SCREENS); // phase 2 N (alerts-nav.js)
 Object.assign(SCREENS, V_SCREENS); // workstream V (fresh-nav.js)
+Object.assign(SCREENS, O2_SCREENS); // phase 2 O2 (o2-nav.js)
 Object.assign(SCREENS, K_SCREENS); // workstream K (settings-nav.js)
 export const MENUS = Object.fromEntries(menus.map(m => [m.id, m]));
 export const RUN_STEPS = runStepper.map(s => ({...s, slug: SCREENS[s.screenId].proposedRoute.split('/').pop()}));
@@ -99,6 +101,7 @@ Object.assign(IMPLEMENTATION, D_IMPLEMENTATION); // phase 2 D (gov-nav.js)
 Object.assign(IMPLEMENTATION, H_IMPLEMENTATION); // phase 2 H (scope-nav.js)
 Object.assign(IMPLEMENTATION, N_IMPLEMENTATION); // phase 2 N (alerts-nav.js)
 Object.assign(IMPLEMENTATION, V_IMPLEMENTATION); // workstream V (fresh-nav.js)
+Object.assign(IMPLEMENTATION, O2_IMPLEMENTATION); // phase 2 O2 (o2-nav.js)
 Object.assign(IMPLEMENTATION, K_IMPLEMENTATION); // workstream K (settings-nav.js)
 export const UNAVAILABLE_REASON = {
   ORG01: 'Each account is one organisation in this build. Group structures and multiple legal entities are not modelled yet.',
@@ -146,7 +149,7 @@ export const sidebar = computed(() => {
   const ws = MENUS[access.value.workspace] || MENUS.company;
   return [...MENUS.myspace.groups, ...ws.groups, ...(D_GROUPS[ws.id] || [])].map(g => ({ // phase 2 D: extra groups (gov-nav.js)
     id: g.id, label: g.label,
-    items: [...g.screenIds, ...((MENUS.myspace.groups.includes(g) ? E_MENU.myspace : E_MENU[ws.id])?.[g.id] || []), ...(B_MENU[ws.id]?.[g.id] || []), ...(D_MENU[ws.id]?.[g.id] || []), ...ownerItemsFor(ws, g.id), ...alertItemsFor(ws, g.id), ...freshItemsFor(ws, g.id), ...settingsItemsFor(ws, g.id)].filter(allowed) // phase 2 E, B: extra items (admin-nav.js, review-nav.js)
+    items: [...g.screenIds, ...((MENUS.myspace.groups.includes(g) ? E_MENU.myspace : E_MENU[ws.id])?.[g.id] || []), ...(B_MENU[ws.id]?.[g.id] || []), ...(D_MENU[ws.id]?.[g.id] || []), ...ownerItemsFor(ws, g.id), ...alertItemsFor(ws, g.id), ...freshItemsFor(ws, g.id), ...settingsItemsFor(ws, g.id), ...o2ItemsFor(ws, g.id)].filter(allowed) // phase 2 E, B: extra items (admin-nav.js, review-nav.js)
       .map(id => ({id, label: labelFor(id, SCREENS[id].title), to: screenHref(id), status: statusOf(id)})), // phase 2 D: published label overrides (gov-nav.js)
   })).filter(g => g.items.length);
 });

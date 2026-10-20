@@ -338,8 +338,33 @@ reason …" (`amendStatusText`, one line in `renderItem`) and the ZIP gains `AME
 **To B.** Approval subject `pack_amendment` (registered from `amend.go`): version hash binds the amended manifest, reason and
 reference; maker ≠ checker and delivery's `approval_required` apply unchanged.
 **To C.** `flagged_returns` is computed from the returns calendar status; the workbench may show the same flag from it.
-**Not built yet (O2):** amendment screens (Amend dialog on CL-REP-01, chain view), display-notice proof (item 9) and year-end
-consolidation (item 10).
+**Screens.** Repository: "Amend" (locked original, `pack.lock`) and "Versions" on each bundle row (`components/owner/PackAmend.vue`);
+O2-NTC-01 Notice display proof (`/records/workspace/notices/proof`) and O2-YE-01 Year-end consolidation (`/records/workspace/year-end`)
+in the work group (`o2-nav.js`, `pages/o2/`).
+
+**Display-notice proof.** `NoticeProof {id, location_id, item_id, lang, displayed_on, captured_at, fingerprint, sha256, status:
+pending|accepted|rejected, review_note}` (`notice_proof.go`, `fileState.Proofs`; photos in `DATA_DIR/notice-proofs/<org>/<id>.bin`).
+`GET /notices/proofs/coverage[?location_id]`, `GET /notices/proofs[?status&location_id]`, `POST /notices/proofs` (multipart, evidence.write:
+hDetectKind then decode and re-encode, so no EXIF/XMP/ICC survives; capture date read from EXIF first; longer side ≤ 1600 px; JPG or PNG
+only), `POST /notices/proofs/{id}/review {decision: accept|reject, note}` (pack.lock; reject needs a reason; the uploader cannot review),
+`GET /notices/proofs/{id}/photo`. Coverage per applicable notice (notices engine `Decide`): proven | expiring | expired | renewal_needed |
+pending_review | rejected | missing. `renewal_needed` = the notice's content fingerprint (its templates' merge fields and lists: wage rates,
+holidays, address …) differs from the one at upload. **To K:** cycle and expiring window are registry keys `notices.proof_cycle_days`
+(default 365) and `notices.proof_reminder_days` (default 30), org-settable with `organization.manage`. **To N:** missing, expiring,
+expired, changed and rejected proofs are calendar items of kind `notice` (`nproof:<location>:<item>`, one line in `buildCalendar`), so
+N's reminder rules, lead days and outbox apply. **To H:** inspection packs (`request.inspection` set) carry the accepted photographs as
+`annexure/display-proof/<location>/<item>_<lang>_<date>.<ext>` with `INDEX.txt` (one hook in `assembleZip`).
+
+**Year-end consolidation.** `GET /yearend/overview?basis=fy|cy&year=&location_id=` (repository.read): twelve months per location with the
+chosen source (newest locked pack covering the month, or its approved amendment's dataset, else the newest dataset holding rows; earlier
+consolidations are never read), completeness (`missing_months`, `unlocked_months`, `amended_months`, monthly registers `never_generated`),
+year-on-year figures (distinct and average headcount, Σ gross, Σ net, Σ OT hours, Σ leave days, free-tier findings) with change and per cent,
+annual registers (Q's `annual` filter) and year-end returns (C's workbench forms: calendar-year forms end in December, other annual forms
+in March, half-yearly in June and December). `POST /yearend/builds {basis, year, location_ids?}` (output.create) stores a consolidated
+dataset (`origin: consolidated`, provenance per month) and starts the annual-register bundle for the year's last month with origin
+`{preset: annual, filter: annual}`; `GET /yearend/builds`. Returns open in the workbench with `POST /workbench/drafts {form_id, location_id,
+period}`, which picks the consolidated dataset (most rows). **To Q:** two quick presets of kind `yearend` (`yearend_registers`,
+`yearend_returns`) whose summary is the last financial year's completeness and whose action opens the year-end screen.
 ## Workstream P notes (layered applicability)
 
 Model and sources: `docs/research/APPLICABILITY_MODEL.md`. Per-Act appropriate government: `backend/compliance/sphere.v1.json`
