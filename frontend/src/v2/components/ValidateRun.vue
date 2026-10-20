@@ -8,6 +8,7 @@ import RLink from './RLink.vue';
 import ApiAlert from './ApiAlert.vue';
 import ProvBadge from './ProvBadge.vue';
 import RestructurePanel from './RestructurePanel.vue';
+import WagesRestructure from './WagesRestructure.vue';
 import {api} from '../api.js';
 import {can} from '../nav.js';
 import {store, run, runDataset, runDatasetPeriods, setRunDataset, locationName, currentTier, hasTier} from '../store.js';
@@ -59,6 +60,16 @@ const groups = computed(() => SEVERITIES.filter(s => !sevFilter.value || s === s
   for (const f of list) (byCheck[f.check] ||= []).push(f);
   return {sev, count: list.length, checks: Object.entries(byCheck).map(([check, items]) => ({check, items}))};
 }).filter(g => g.count));
+const WAGE_DEF_CHECKS = ['PLAT_WAGE_DEFINITION', 'COW-001'];
+const wagesNote = ref('');
+// The returned structure changes the component classification: re-validate
+// so the 50% finding reflects it, and keep the confirmation above the results.
+function onWagesImported(r) {
+  const n = r?.applied?.length || 0;
+  wagesNote.value = `${n} component decision${n === 1 ? '' : 's'} recorded from the restructured structure. The results below are re-validated.`;
+  go();
+}
+const wagePeriod = computed(() => [...(run.periods || [])].sort().at(-1) || '');
 const locked = computed(() => Object.entries(report.value?.locked_by_tier || {}).filter(([, n]) => n > 0).sort((a, b) => tierRank(a[0]) - tierRank(b[0])));
 const blocking = computed(() => findings.value.filter(f => f.blocking).length);
 </script>
@@ -125,6 +136,15 @@ const blocking = computed(() => findings.value.filter(f => f.blocking).length);
         </div>
       </section>
 
+      <p v-if="wagesNote" class="r-alert r-ok r-section" role="status" data-test="wages-revalidated">{{ wagesNote }}</p>
+      <section v-if="report.plan_statement" class="r-alert r-warn r-section r-plan-gap" role="note" aria-labelledby="r-notplan" data-test="plan-gap">
+        <span class="r-alert-icon" aria-hidden="true">!</span>
+        <div><h2 id="r-notplan">Not a full check on your plan</h2>
+          <p class="r-small r-m0">{{ report.plan_statement }}</p>
+          <ul class="r-small r-plan-gap-list"><li v-for="g in report.not_on_plan" :key="g.family"><strong>{{ g.label }}</strong> — {{ g.rules }} rule{{ g.rules === 1 ? '' : 's' }} not included (on {{ g.tiers.map(t => TIER_SHORT[t] || t).join(' / ') }})</li></ul>
+          <RLink to="/records/workspace/billing">Compare plans</RLink></div>
+      </section>
+
       <section v-if="report.run_blocked" class="r-alert r-err r-section" role="alert" aria-labelledby="r-stop">
         <h2 id="r-stop">Run blocked</h2>
         <p class="r-small">These rules stop the run: registers and returns are not generated from this data until they are fixed.</p>
@@ -163,6 +183,7 @@ const blocking = computed(() => findings.value.filter(f => f.blocking).length);
           <li v-for="[t, n] in locked" :key="t"><strong>{{ n }} {{ TIER_SHORT[t]?.toLowerCase() || t }} finding{{ n === 1 ? '' : 's' }} available</strong> — found by {{ TIER_LABEL[t] || t }} checks on this data and not shown on your plan.</li>
         </ul>
         <RLink to="/records/workspace/billing" class="r-btn r-primary">Upgrade in Billing</RLink>
+        <WagesRestructure v-if="!hasTier('platinum') && report.regime !== 'pre_code'" compact :dataset-id="run.datasetId" :period="wagePeriod" />
       </section>
 
       <section class="r-section" aria-labelledby="r-findings">
@@ -189,6 +210,8 @@ const blocking = computed(() => findings.value.filter(f => f.blocking).length);
                 </tbody>
               </table>
             </div>
+            <WagesRestructure v-if="WAGE_DEF_CHECKS.includes(c.check)" :dataset-id="run.datasetId" :period="c.items.map(i => i.period).filter(Boolean).sort().at(-1) || wagePeriod"
+              :affected="new Set(c.items.map(i => i.employee)).size" @imported="onWagesImported" />
           </details>
         </div>
       </section>
@@ -217,6 +240,8 @@ const blocking = computed(() => findings.value.filter(f => f.blocking).length);
 </template>
 
 <style>
+.r-plan-gap h2{font-size:1rem;margin:0 0 4px}
+.r-plan-gap-list{margin:6px 0}
 .r-val-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;margin-top:12px}
 @media (max-width:900px){.r-val-grid{grid-template-columns:minmax(0,1fr)}}
 .r-val-form .r-check .r-badge{margin-left:2px}

@@ -538,6 +538,11 @@ type ValidationReport struct {
 	Buckets        []ExceptionBucketSummary `json:"buckets,omitempty"`
 	// Freshness of the parameter families the run used (workstream V).
 	Freshness []ParamFreshness `json:"freshness,omitempty"`
+	// NotOnPlan lists, per family, the rules whose results this plan does not
+	// include, and PlanStatement says so in one sentence (owner decision
+	// D-020: a lower-plan result never reads as a full check).
+	NotOnPlan     []PlanGap `json:"not_on_plan,omitempty"`
+	PlanStatement string    `json:"plan_statement,omitempty"`
 }
 
 // ParamFreshness is the freshness of one parameter family in one
