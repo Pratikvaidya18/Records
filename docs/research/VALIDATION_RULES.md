@@ -2,14 +2,14 @@
 
 Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (run `RECORDS_UPDATE_DOCS=1 go test ./compliance -run TestRuleDocs`). Do not edit by hand.
 
-**289 rules**: 130 owner rules (canonical ids from the owner's rule workbooks) and 159 Records extensions (origin `records_extension`).
+**290 rules**: 130 owner rules (canonical ids from the owner's rule workbooks) and 160 Records extensions (origin `records_extension`).
 
 | Tier | Rules in the tier | Rules a plan at this tier runs |
 |---|---|---|
 | free | 113 | 113 |
 | basic | 87 | 200 |
-| premium | 86 | 286 |
-| platinum | 3 | 289 |
+| premium | 87 | 287 |
+| platinum | 3 | 290 |
 
 ### Categories
 
@@ -17,7 +17,7 @@ Every rule has one owner-facing category besides its family and tier: **Statutor
 
 | Category | Free | Basic | Premium | Platinum | Total |
 |---|---|---|---|---|---|
-| Statutory (`statutory`) | 2 | 60 | 76 | 3 | 141 |
+| Statutory (`statutory`) | 2 | 60 | 77 | 3 | 142 |
 | Arithmetic (`arithmetic`) | 18 | 0 | 0 | 0 | 18 |
 | Logical / consistency (`logical`) | 32 | 0 | 0 | 0 | 32 |
 | Data quality / completeness (`data_quality`) | 56 | 12 | 1 | 0 | 69 |
@@ -39,7 +39,7 @@ Every rule has one owner-facing category besides its family and tier: **Statutor
 | Bonus (`bonus`) | 9 |
 | Gratuity (`gratuity`) | 6 |
 | Maternity (`maternity`) | 10 |
-| Leave (`leave`) | 13 |
+| Leave (`leave`) | 14 |
 | Overtime (`overtime_hours`) | 6 |
 | Equal remuneration (`equal_remuneration`) | 3 |
 | Contract labour (`contract_labour`) | 5 |
@@ -54,14 +54,14 @@ Every rule has one owner-facing category besides its family and tier: **Statutor
 
 | Implementation status | Rules |
 |---|---|
-| implemented | 280 |
+| implemented | 281 |
 | not_applicable | 1 |
 | not_checkable | 5 |
 | payroll_engine | 3 |
 
 | Rule provenance status | Rules |
 |---|---|
-| corroborated_secondary | 75 |
+| corroborated_secondary | 76 |
 | engineering_default | 83 |
 | owner_supplied_unverified | 131 |
 
@@ -317,7 +317,8 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 | MAT-010 | records_extension | Statutory | maternity | Maternity | Maternity benefit paid with a maternity record | premium | warning |  | Maternity Benefit Act 1961 s.5; register Form 10 | Maternity Benefit Act 1961; Code on Social Security 2020 ss.59–83 (from 2025-11-21). Secondary: https://taggd.in/hr-glossary/maternity-benefit-act/ ; https://palakkad.icai.org/detail/59369.aspx | corroborated_secondary |  | ruleMAT010 | TestRuleCases/MAT-010 | implemented |
 | LEAVE-001 | records_extension | Statutory | leave | Leave | Leave codes in attendance = leave days | premium | error |  | S&E / Factories leave registers | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | vctx.premiumChecks (check PREM_LEAVE) | TestRuleCases/LEAVE-001 | implemented |
 | LEAVE-002 | records_extension | Statutory | leave | Leave | Earned leave accrues at least one day per 20 days worked | premium | warning |  | Factories Act 1948 s.79(1); OSH&WC Code 2020 s.32(1)(vii) | Factories Act 1948 Ch. VI; OSH&WC Code 2020 (from 2025-11-21). Secondary: https://www.casemine.com/in/column/working-hours-under-the-factories-act,-1948/view ; https://labour.gov.in/en/faqs-occupational-safety-health-and-working-conditions-osh-code-2020 ; leave: https://www.advocatekhoj.com/library/bareacts/factories/79.php ; https://acuitylaw.co.in/md/faqs/faqs-on-the-occupational-safety-health-and-working-conditions-code-2020-and-the-occupational-safety-health-and-working-conditions-central-rules-2026/ | corroborated_secondary |  | ruleLEAVE002 | TestRuleCases/LEAVE-002 | implemented |
-| LEAVE-003 | records_extension | Statutory | leave | Leave | Earned-leave balance within the carry-forward cap | premium | warning |  | Factories Act 1948 s.79(5); OSH&WC Code 2020 s.32(1)(vii) | Factories Act 1948 Ch. VI; OSH&WC Code 2020 (from 2025-11-21). Secondary: https://www.casemine.com/in/column/working-hours-under-the-factories-act,-1948/view ; https://labour.gov.in/en/faqs-occupational-safety-health-and-working-conditions-osh-code-2020 ; https://www.advocatekhoj.com/library/bareacts/factories/79.php | corroborated_secondary |  | ruleLEAVE003 | TestRuleCases/LEAVE-003 | implemented |
+| LEAVE-003 | records_extension | Statutory | leave | Leave | Earned-leave balance within the carry-forward cap | premium | warning |  | Factories Act 1948 s.79(5); OSH&WC Code 2020 s.32(1)(vii); state Shops and Establishments Acts | Factories Act 1948 Ch. VI; OSH&WC Code 2020 (from 2025-11-21). Secondary: https://www.casemine.com/in/column/working-hours-under-the-factories-act,-1948/view ; https://labour.gov.in/en/faqs-occupational-safety-health-and-working-conditions-osh-code-2020 ; https://www.advocatekhoj.com/library/bareacts/factories/79.php | corroborated_secondary |  | ruleLEAVE003 | TestRuleCases/LEAVE-003 | implemented |
+| LEAVE-007 | records_extension | Statutory | leave | Leave | Leave due paid on leaving | premium | error |  | Factories Act 1948 s.79(11); OSH&WC Code 2020 s.32; state Shops and Establishments Acts (encashment on termination) | Factories Act 1948 Ch. VI; OSH&WC Code 2020 (from 2025-11-21). Secondary: https://www.casemine.com/in/column/working-hours-under-the-factories-act,-1948/view ; https://labour.gov.in/en/faqs-occupational-safety-health-and-working-conditions-osh-code-2020 ; https://www.advocatekhoj.com/library/bareacts/factories/79.php | corroborated_secondary |  | ruleLEAVE007 | TestRuleCases/LEAVE-007 | implemented |
 | LEAVE-004 | records_extension | Statutory | leave | Leave | Leave availed within the balance | premium | error |  | Factories Act 1948 s.79; S&E leave registers | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleLEAVE004 | TestRuleCases/LEAVE-004 | implemented |
 | LEAVE-005 | records_extension | Logical / consistency | leave | Leave | Opening balance = previous month's closing | free | error |  | Records data integrity (leave register continuity) | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleLEAVE005 | TestRuleCases/LEAVE-005 | implemented |
 | OT-004 | records_extension | Statutory | overtime_hours | Overtime | Overtime consent under the OSH Code (flag) | premium | info |  | OSH&WC Code 2020 s.27 | https://labour.gov.in/en/faqs-occupational-safety-health-and-working-conditions-osh-code-2020 | corroborated_secondary | 2025-11-21 | ruleOT004 | TestRuleCases/OT-004 | implemented |

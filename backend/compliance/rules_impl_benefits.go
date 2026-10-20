@@ -25,8 +25,8 @@ func init() {
 			if p.loc == nil || (p.r.LeaveClosing == "" && len(p.r.LeaveClosingBy) == 0 && len(p.leave) == 0) {
 				return nil, false
 			}
-			if ruleLeaveFor(p.loc.State) == nil {
-				return []workforce.Finding{c.nf(r, p, "", "leave_policy", "(none for "+p.loc.State+")", "a state leave policy", "Leave policy unmapped.")}, true
+			if g := c.leaveRegime(p); g.Kind == leaveNone {
+				return []workforce.Finding{c.nf(r, p, "", "leave_policy", "(none: "+g.Reason+")", "the leave law for the location's establishment type", "Leave policy unmapped: "+g.Reason+".")}, true
 			}
 			return nil, true
 		})
@@ -54,10 +54,11 @@ func init() {
 	reg("ruleLEAV084", func(c *vctx, r *Rule) {
 		c.ruleEachRec(r, func(p *prepared) ([]workforce.Finding, bool) {
 			earned, ok := ruleDec(p.r.LeaveEarned)
-			if !ok || p.loc == nil || !ruleHasType(p.loc, "shop", "commercial") {
+			g := c.leaveRegime(p)
+			if !ok || g.factory() || p.loc == nil || !ruleHasType(p.loc, "shop", "commercial") {
 				return nil, false
 			}
-			lp := ruleLeaveFor(p.loc.State)
+			lp := g.SE
 			if lp == nil || lp.EarnedLeave == nil || !lp.Annual {
 				c.unchk(r, "no annual earned-leave entitlement in the owner's leave matrix for "+p.loc.State)
 				return nil, false
@@ -139,7 +140,8 @@ func init() {
 		c.ruleEachRec(r, func(p *prepared) ([]workforce.Finding, bool) {
 			earned, ok := ruleDec(p.r.LeaveEarned)
 			dw := p.v("days_worked")
-			if !ok || dw == nil || !ruleHasType(p.loc, "factory") {
+			g := c.leaveRegime(p)
+			if !ok || dw == nil || !g.factory() {
 				return nil, false
 			}
 			per, ok := c.ruleParamDec(r, "leave.el_days_per_day_earned", "Central", "", p.first)
@@ -149,7 +151,7 @@ func init() {
 			q := quo(dw, per)
 			exp := new(big.Rat).SetInt(new(big.Int).Quo(q.Num(), q.Denom()))
 			if earned.Cmp(exp) < 0 {
-				return []workforce.Finding{c.nf(r, p, "", "leave_earned", num(earned), "≥ "+num(exp)+" ("+num(dw)+" days ÷ "+num(per)+")", "Earned leave credited below one day per 20 days worked.")}, true
+				return []workforce.Finding{leaveRegimeFinding(c.nf(r, p, "", "leave_earned", num(earned), "≥ "+num(exp)+" ("+num(dw)+" days ÷ "+num(per)+")", "Earned leave credited below one day per 20 days worked."), g)}, true
 			}
 			return nil, true
 		})
@@ -157,17 +159,63 @@ func init() {
 	reg("ruleLEAVE003", func(c *vctx, r *Rule) {
 		c.ruleEachRec(r, func(p *prepared) ([]workforce.Finding, bool) {
 			cl, ok := ruleDec(p.r.LeaveClosing)
-			if !ok || !ruleHasType(p.loc, "factory") {
+			g := c.leaveRegime(p)
+			if !ok || g.Kind == leaveNone {
 				return nil, false
 			}
-			mx, ok := c.ruleParamDec(r, "leave.el_carry_forward_max", "Central", "", p.first)
-			if !ok {
+			var mx *big.Rat
+			switch {
+			case g.factory():
+				if mx, ok = c.ruleParamDec(r, "leave.el_carry_forward_max", "Central", "", p.first); !ok {
+					return nil, false
+				}
+			case g.SE != nil && g.SE.CarryForwardMax != nil:
+				mx = roundHalfUp(new(big.Rat).SetFloat64(*g.SE.CarryForwardMax), 2)
+			default:
+				c.unchk(r, "no earned-leave carry-forward limit on file for "+p.loc.State+" (Shops and Establishments)")
 				return nil, false
 			}
 			if cl.Cmp(mx) > 0 {
-				return []workforce.Finding{c.nf(r, p, "", "leave_closing", num(cl), "≤ "+num(mx), "Earned-leave balance above the 30-day carry-forward cap.")}, true
+				return []workforce.Finding{leaveRegimeFinding(c.nf(r, p, "", "leave_closing", num(cl), "≤ "+num(mx), "Earned-leave balance above the "+num(mx)+"-day carry-forward limit."), g)}, true
 			}
 			return nil, true
+		})
+	})
+	// LEAVE-007: on leaving, the leave due is paid (Factories Act s.79(11),
+	// OSH&WC Code s.32, and the state S&E Acts whose encashment provision is
+	// on file).
+	reg("ruleLEAVE007", func(c *vctx, r *Rule) {
+		c.ruleEachRec(r, func(p *prepared) ([]workforce.Finding, bool) {
+			if p.emp == nil || !isDate(p.emp.DOL) || p.emp.DOL < p.first || p.emp.DOL > p.last {
+				return nil, false
+			}
+			bal, ok := ruleDec(p.r.LeaveClosing)
+			if !ok {
+				bal, ok = ruleDec(p.r.LeaveOpening)
+			}
+			if !ok || bal.Sign() <= 0 {
+				return nil, false
+			}
+			g := c.leaveRegime(p)
+			switch {
+			case g.Kind == leaveNone:
+				c.unchk(r, "leave law not known: "+g.Reason)
+				return nil, false
+			case g.Kind == leaveSEAct && strings.TrimSpace(g.SE.Encashment) == "":
+				c.unchk(r, "no encashment-on-exit provision on file for "+p.loc.State+" (Shops and Establishments)")
+				return nil, false
+			}
+			paid := zero()
+			for _, k := range []string{"leave_encashment", "leave_wages"} {
+				if v, ok := p.earn[k]; ok {
+					paid = add(paid, v)
+				}
+			}
+			if paid.Sign() > 0 {
+				return nil, true
+			}
+			return []workforce.Finding{leaveRegimeFinding(c.nf(r, p, "", "earn.leave_encashment", "(none; "+num(bal)+" days due)", "wages for the leave due",
+				"Left on "+p.emp.DOL+" with "+num(bal)+" days of leave due, but no leave encashment or leave wages were paid."), g)}, true
 		})
 	})
 	reg("ruleLEAVE004", func(c *vctx, r *Rule) {
