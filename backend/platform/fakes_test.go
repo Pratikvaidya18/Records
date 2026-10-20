@@ -268,7 +268,7 @@ func (c *client) sample() string {
 
 func (c *client) waitBundle(id string) map[string]any {
 	c.e.t.Helper()
-	deadline := time.Now().Add(15 * time.Second)
+	deadline := time.Now().Add(90 * time.Second) // generous for go test -race
 	for time.Now().Before(deadline) {
 		r := c.do("GET", "/bundles/"+id, nil)
 		m := r.json(c.e.t)

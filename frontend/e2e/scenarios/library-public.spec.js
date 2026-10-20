@@ -68,12 +68,12 @@ test('SC-183 coverage counts by Act and by state equal the library API counts', 
   await expect(page.locator('#r-cov-count')).toContainText(lib.formats.length.toLocaleString('en-IN'))
   const byState = page.getByRole('region', { name: /By state or UT/ })
   await expect(byState).toContainText('Karnataka')
-  await expect(byState).toContainText(String(lib.counts.by_state.Karnataka))
+  await expect(byState).toContainText(lib.counts.by_state.Karnataka.toLocaleString('en-IN'))
   await page.getByLabel('Filter by name').fill('Bihar')
-  await expect(byState.getByRole('row', { name: /Bihar/ }).first()).toContainText(String(lib.counts.by_state.Bihar))
+  await expect(byState.getByRole('row', { name: /Bihar/ }).first()).toContainText(lib.counts.by_state.Bihar.toLocaleString('en-IN'))
   const byAct = page.getByRole('region', { name: /By Act or Code/ })
   await page.getByLabel('Filter by name').fill('')
-  await expect(byAct).toContainText(String(lib.counts.by_act.clra))
+  await expect(byAct).toContainText(lib.counts.by_act.clra.toLocaleString('en-IN')) // counts are shown with Indian digit grouping
 })
 
 test('SC-184 a library entry that does not exist is "not found", not a blank page', async ({ browser }) => {

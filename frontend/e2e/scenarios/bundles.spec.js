@@ -48,6 +48,14 @@ for (const [id, preset, label, period, locName] of PRESETS) {
     // generate a small real bundle inside the preset
     const pick = [...new Set(applicable.map(i => i.format_id))].slice(0, 2)
     const b = await makeBundle(o.api, { dataset_id: o.dataset.id, period_from: period, period_to: period, location_ids: [L[locName].id], inspection: preset, format_ids: pick })
+    if (preset === 'bocw') {
+      // the BOCW site has no wage records in the dataset: register-blocking rule MAPP-023 refuses
+      // every register before rendering instead of printing empty ones
+      expect(b.status).toBe('blocked')
+      for (const it of b.items) expect(it.blocked).toContain('MAPP-023')
+      await ctx.close()
+      return
+    }
     expect(b.status).toBe('done')
     const z = await bundleZip(o.api, b.id)
     expect(z.index.map(r => r.format_id).sort()).toEqual([...pick].sort())
@@ -56,18 +64,19 @@ for (const [id, preset, label, period, locName] of PRESETS) {
   })
 }
 
-test('SC-095 PT and LWF presets: no register format in the library, said plainly; generating is refused (422) (PG-18)', async ({ browser }) => {
+test('SC-095 PT and LWF are not register presets: the page says why and points to Returns; the API refuses a PT pack (422) (PG-18)', async ({ browser }) => {
   const { ctx, page } = await signedInContext(browser, o.email)
   await page.goto('/records/workspace/runs/new/documents')
-  for (const label of ['PT', 'LWF']) {
-    await page.getByRole('group', { name: 'Inspection presets' }).getByRole('button', { name: label, exact: true }).click()
-    await page.getByRole('button', { name: 'Check applicability' }).click()
-    await expect(page.getByText('No formats matched this request.')).toBeVisible()
-    const [res] = await Promise.all([page.waitForResponse(r => r.url().endsWith('/api/v2/bundles') && r.request().method() === 'POST'), page.getByRole('button', { name: 'Generate bundle' }).click()])
-    expect(res.status()).toBe(422)
-    expect((await res.json()).code).toBe('no_applicable_formats')
-    await expect(page.getByRole('alert')).toContainText('no format is applicable to this request')
-    await page.getByRole('button', { name: 'Dismiss message' }).click()
+  const presets = page.getByRole('group', { name: 'Inspection presets' })
+  await expect(presets.getByRole('button').first()).toBeVisible()
+  for (const label of ['PT', 'LWF']) await expect(presets.getByRole('button', { name: label, exact: true })).toHaveCount(0)
+  const why = page.locator('[data-test=no-register-presets]')
+  await expect(why).toContainText('Professional Tax is a return and a challan, not a register')
+  await expect(why).toContainText('Labour Welfare Fund is a contribution return, not a register')
+  await expect(why.getByRole('link', { name: 'Returns' })).toHaveAttribute('href', '/records/workspace/returns/reminders')
+  for (const inspection of ['pt', 'lwf']) {
+    const r = await o.api.post('/bundles', { dataset_id: o.dataset.id, period_from: '2026-09', period_to: '2026-09', inspection })
+    expect(r.status, inspection).toBe(422)
   }
   await ctx.close()
 })

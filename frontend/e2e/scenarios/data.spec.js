@@ -22,12 +22,12 @@ async function open(browser) {
 
 /** Upload through the Data page; returns the API response. */
 async function uiUpload(page, file) {
-  await page.locator('input[type=file]').setInputFiles(file)
+  await page.getByRole('region', { name: 'Upload a dataset' }).locator('input[type=file]').setInputFiles(file)
   const [res] = await Promise.all([page.waitForResponse(r => r.url().includes('/datasets/upload')), page.getByRole('button', { name: 'Upload and check' }).click()])
   return res
 }
 
-const good = (periods = ['2026-08', '2026-09'], extra = {}) => ({ sheets: sheets({ Locations: [locRow] }, workforce({ location: LOC, periods, n: 3, prefix: 'MY' }), extra) })
+const good = (periods = ['2026-08', '2026-09'], extra = {}) => ({ sheets: sheets({ Locations: [{ ...locRow }] }, workforce({ location: LOC, periods, n: 3, prefix: 'MY' }), extra) })
 
 async function expectRejected(page, res, problems) {
   expect(res.status()).toBe(422)
@@ -45,7 +45,7 @@ async function expectRejected(page, res, problems) {
 
 test('SC-040 the input template downloads from the Data page and opens with every input sheet', async ({ browser }) => {
   const { ctx, page } = await open(browser)
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download the Records input template' }).click()])
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('region', { name: 'Upload a dataset' }).getByRole('link', { name: 'complete template' }).click()])
   expect(dl.suggestedFilename()).toBe('records-input-template.xlsx')
   const f = path.join(outDir, 'downloaded-template.xlsx')
   fs.mkdirSync(outDir, { recursive: true })
@@ -106,7 +106,7 @@ test('SC-049 a macro-enabled workbook is refused (vbaProject part, and .xlsm by 
   // the page does not even offer .xlsm; the API refuses it by extension too
   const xlsm = path.join(outDir, 'SC-049.xlsm')
   fs.copyFileSync(await buildWorkbook(api, 'SC-049-plain.xlsx', good(['2026-09'])), xlsm)
-  await page.locator('input[type=file]').setInputFiles(xlsm)
+  await page.getByRole('region', { name: 'Upload a dataset' }).locator('input[type=file]').setInputFiles(xlsm)
   await expect(page.getByText('Choose an .xlsx or .csv file.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Upload and check' })).toBeDisabled()
   const r = await uploadFile(api, xlsm)
@@ -120,7 +120,7 @@ test('SC-050 an oversized file (> 10 MB) is stopped in the page with the real li
   const spec = good(['2026-09'])
   spec.pad_bytes = 11 * 1024 * 1024
   const file = await buildWorkbook(api, 'SC-050-big.xlsx', spec)
-  await page.locator('input[type=file]').setInputFiles(file)
+  await page.getByRole('region', { name: 'Upload a dataset' }).locator('input[type=file]').setInputFiles(file)
   await expect(page.getByText('This file is larger than 10 MB, the upload limit.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Upload and check' })).toBeDisabled()
   const r = await uploadFile(api, file)
@@ -133,7 +133,7 @@ test('SC-051 an unsupported file type is refused in the page and by the API (415
   const { ctx, page, api } = await open(browser)
   const f = path.join(outDir, 'payroll.pdf')
   fs.writeFileSync(f, '%PDF-1.4 synthetic')
-  await page.locator('input[type=file]').setInputFiles(f)
+  await page.getByRole('region', { name: 'Upload a dataset' }).locator('input[type=file]').setInputFiles(f)
   await expect(page.getByText('Choose an .xlsx or .csv file.')).toBeVisible()
   const r = await api.call('POST', '/datasets/upload', { multipart: { file: { name: 'payroll.pdf', mimeType: 'application/pdf', buffer: fs.readFileSync(f) } } })
   expect(r.status).toBe(415)

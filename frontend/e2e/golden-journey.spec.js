@@ -463,7 +463,7 @@ test('GJ-10 a missing-information request is answered by another member and crea
   await pc.close()
   const d = await api.post(`/requests/${rq.body.id}/decision`, { decision: 'accept', note: 'checked against the bank letters' })
   expect(d.status).toBe(200)
-  expect(d.body.status).toBe('accepted')
+  expect(d.body.status).toBe('validated') // R11.06: answers checked and applied (stored "accepted" reads as validated)
   const nd = (await api.get('/datasets/' + d.body.result_dataset_id)).body
   expect(nd.id).not.toBe(S.ds)
   expect(nd.name).toContain('v2')
@@ -473,6 +473,18 @@ test('GJ-10 a missing-information request is answered by another member and crea
     else expect(e.bank_ifsc ?? '').toBe('')
   }
   for (const e of (await api.get('/datasets/' + S.ds)).body.employees) expect(e.bank_ifsc ?? '').toBe('')
+  // R11.06 / R12.04: resolving needs output from the new version, and an approval covers the dataset version
+  const early = await api.post(`/requests/${rq.body.id}/decision`, { decision: 'resolve', note: 'regenerated' })
+  expect(early.status).toBe(409)
+  expect(early.body.code).toBe('not_regenerated')
+  const regen = await api.post('/quick-bundles/run', { preset: 'clra', dataset_id: nd.id, contractor: CON['Golden Chennai contract site'][0], period_from: P, period_to: P })
+  expect(regen.status, JSON.stringify(regen.body)).toBe(202)
+  S.bundle = await waitJob(api, '/bundles/' + regen.body.id, 840_000)
+  expect(S.bundle.items.filter(x => x.status === 'done').length).toBeGreaterThan(0)
+  const res = await api.post(`/requests/${rq.body.id}/decision`, { decision: 'resolve', note: 'the regenerated pack uses the answers' })
+  expect(res.status, JSON.stringify(res.body)).toBe(200)
+  expect(res.body.status).toBe('resolved')
+  expect(res.body.resolved_bundle_id).toBeTruthy()
 })
 
 test('GJ-11 approved by a different user, delivered by link, the receipt recorded', async ({ browser }) => {

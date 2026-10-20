@@ -175,3 +175,16 @@ describe('several entities at once, follow-ups and what is still missing', () =>
     finally { delete LEXICON.places['navi mumbai']; }
   });
 });
+
+// Release round: asking when a challan is due is a due-date question (returns),
+// while filing or paying one opens the challans module prompt.
+describe('challan questions', () => {
+  test('"pf challan kab hai" asks for the due date', () => {
+    expect(parse('pf challan kab hai', ctx).intent).toBe('returns');
+    expect(parse('when is the esi challan due', ctx).intent).toBe('returns');
+  });
+  test('filing or paying a challan is the module prompt', () => {
+    expect(parse('file pf challan', ctx).intent).toBe('module_challan');
+    expect(parse('pay esi challan', ctx).intent).toBe('module_challan');
+  });
+});

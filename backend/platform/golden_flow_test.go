@@ -246,6 +246,25 @@ func gjEnv(t *testing.T) *gj {
 	return &gj{t: t, e: e, rend: rend}
 }
 
+// gjWaitBundle waits for a bundle and fails the calling (sub)test, not the parent.
+func gjWaitBundle(t *testing.T, c *client, id string) map[string]any {
+	t.Helper()
+	for deadline := time.Now().Add(90 * time.Second); time.Now().Before(deadline); {
+		r := c.do("GET", "/bundles/"+id, nil)
+		var m map[string]any
+		if err := json.Unmarshal(r.Body, &m); err != nil {
+			t.Fatalf("bundle %s: %d %s", id, r.Status, r.Body)
+		}
+		switch m["status"] {
+		case "done", "partial", "failed", "blocked":
+			return m
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	t.Fatalf("bundle %s did not finish", id)
+	return nil
+}
+
 func dirExists(p string) bool {
 	st, err := os.Stat(p)
 	return err == nil && st.IsDir()
@@ -563,7 +582,7 @@ func TestGoldenFlow(t *testing.T) {
 		pv := g.ok(g.admin.do("POST", "/quick-bundles/preview", map[string]any{"preset": "month_registers", "dataset_id": dsID, "period_from": gjPeriod, "period_to": gjPeriod}), 200, "preview")
 		run := g.ok(g.admin.do("POST", "/quick-bundles/run", map[string]any{"preset": "month_registers", "dataset_id": dsID, "period_from": gjPeriod, "period_to": gjPeriod}), 202, "run")
 		bundleID = str(run["id"])
-		bundle = g.admin.waitBundle(bundleID)
+		bundle = gjWaitBundle(t, g.admin, bundleID)
 		items := arr(bundle["items"])
 		if len(items) != num(pv["registers"]) || len(items) == 0 {
 			t.Fatalf("bundle has %d items, preview said %v", len(items), pv["registers"])
@@ -876,7 +895,7 @@ func TestGoldenFlow(t *testing.T) {
 		// are regenerated from the new version before approval.
 		regen := g.ok(g.admin.do("POST", "/quick-bundles/run", map[string]any{"preset": "month_registers", "dataset_id": nd, "period_from": gjPeriod, "period_to": gjPeriod}), 202, "regenerate")
 		bundleID = str(regen["id"])
-		bundle = g.admin.waitBundle(bundleID)
+		bundle = gjWaitBundle(t, g.admin, bundleID)
 		ds := g.ok(g.admin.do("GET", "/datasets/"+nd, nil), 200, "new version")
 		if !strings.Contains(str(ds["name"]), "v2") || !strings.Contains(str(ds["provenance"]), "Golden preparer") {
 			t.Errorf("version name %q provenance %q", ds["name"], ds["provenance"])

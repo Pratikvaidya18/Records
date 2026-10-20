@@ -64,7 +64,7 @@ test('SC-080 Oct 2025 (old law): the S&E pack for Bengaluru through the UI — p
   const z = checkBundleZip(fs.readFileSync(f))
   expect(z.index.length).toBeGreaterThanOrEqual(4)
   for (const r of z.index) {
-    expect(r.format_id).toMatch(/^se-karnataka-/)
+    expect(r.format_id).toMatch(/^(se-karnataka-|otpl-karnataka-se-)/) // the owner template library adds Karnataka S&E layouts
     expect(r.regime).toBe('pre_code')
     expect(r.status).toBe('done')
     expect(r.pdf_path.startsWith(`${BLR}/SE/2025-10/`)).toBe(true)
@@ -121,11 +121,12 @@ test('SC-083 Sep 2026 Bihar (state final rules in force): Bihar Code formats, no
   expect(applicable.filter(i => /^karma-lc-central-code-wages/.test(i.format_id))).toHaveLength(0)
   const wages = applicable.find(i => i.format_id === 'karma-lc-bihar-code-wages-iv-register-of-wages-overtime-advances-fine')
   expect(wages.reason).toMatch(/State final: Bihar code_wages final rules in force from 2026-07-01/)
+  // PG-17: the Bihar Form IV layout has no data bindings. The renderer now
+  // refuses it (NO_DATA_BINDINGS) instead of printing an empty register.
   const b = await makeBundle(o.api, { ...req, format_ids: [wages.format_id] })
-  const z = await bundleZip(o.api, b.id)
-  expect(z.index[0].format_id).toBe(wages.format_id)
-  expect(z.index[0].pdf_path.startsWith(`${PATNA}/CODE_WAGES/2026-09/`)).toBe(true)
-  expect(z.index[0].status).toBe('done')
+  expect(b.items[0].format_id).toBe(wages.format_id)
+  expect(b.items[0].status).toBe('failed')
+  expect(b.items[0].blockers.map(x => x.code)).toEqual(['NO_DATA_BINDINGS'])
   // Nov 2025 in Bihar: the final rules were not yet in force, so the state Code formats are not used
   const nov = (await o.api.post('/applicability', { ...req, period_from: '2025-11', period_to: '2025-11' })).body.items
   for (const i of nov.filter(x => /^karma-lc-bihar-/.test(x.format_id))) expect(i.state).toBe('not_applicable')
@@ -160,7 +161,7 @@ test('SC-085 the applicability step shows the regime of each wage period with it
 })
 
 test('SC-083b the Bihar Code wage register carries the Patna employees (known defect PG-17)', async () => {
-  test.fail(true, 'PG-17: the catalogue entry for Bihar Code on Wages Form IV has one extracted column ("(29) (30) (3l) (32) (33)") and no bindings, so the register renders without employee rows while the item reports done')
+  test.fail(true, 'PG-17: the catalogue entry for Bihar Code on Wages Form IV has one extracted column ("(29) (30) (3l) (32) (33)") and no bindings, so the register cannot be generated (refused as NO_DATA_BINDINGS)')
   const b = await makeBundle(o.api, { dataset_id: ds.id, period_from: '2026-09', period_to: '2026-09', location_ids: [loc[PATNA]], format_ids: ['karma-lc-bihar-code-wages-iv-register-of-wages-overtime-advances-fine'] })
   const z = await bundleZip(o.api, b.id)
   const text = pdfText(z.files.get(z.index[0].pdf_path), 'bihar-iv.pdf')
