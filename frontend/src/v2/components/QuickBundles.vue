@@ -45,13 +45,14 @@ async function load() {
 }
 onMounted(load);
 
-const count = p => p.kind === 'notices' ? p.summary?.locations : p.kind === 'returns' ? p.summary?.generatable : p.summary?.registers;
+const count = p => p.kind === 'notices' ? p.summary?.locations : p.kind === 'returns' ? p.summary?.generatable : p.kind === 'yearend' ? p.summary?.with_data : p.summary?.registers; // phase 2 O2: year-end presets
 const unavailable = p => p.unavailable || (p.kind !== 'registers' && p.summary && !p.summary.available ? p.summary.reason : '') || (p.kind === 'registers' && p.summary && !p.summary.registers ? p.summary.empty : '');
-const what = p => p.kind === 'notices' ? `${p.summary?.locations || 0} location(s): ${(p.summary?.location_names || []).join(', ')}`
+const what = p => p.kind === 'yearend' ? `${p.summary?.label || ''}: ${p.summary?.with_data || 0} of ${p.summary?.location_months || 0} location-months with data, ${p.summary?.unlocked_months || 0} not locked` // phase 2 O2
+  : p.kind === 'notices' ? `${p.summary?.locations || 0} location(s): ${(p.summary?.location_names || []).join(', ')}`
   : p.kind === 'returns' ? `${p.summary?.returns || 0} return(s) due for ${periodLabel(p.summary?.period)}, ${p.summary?.generatable || 0} with a file Records can prepare`
   : summaryLine(p.summary);
 const actsOf = p => Object.entries(p.summary?.by_act || {}).map(([a, n]) => `${actLabel(a.toLowerCase())}: ${n}`);
-const goLabel = p => p.kind === 'notices' ? 'Generate notices' : p.kind === 'returns' ? `Prepare ${count(p) || 0} file(s)` : `Generate (${count(p) || 0} register${count(p) === 1 ? '' : 's'})`;
+const goLabel = p => p.kind === 'yearend' ? 'Open year-end' : p.kind === 'notices' ? 'Generate notices' : p.kind === 'returns' ? `Prepare ${count(p) || 0} file(s)` : `Generate (${count(p) || 0} register${count(p) === 1 ? '' : 's'})`;
 const locationsFor = p => (data.value?.locations || []);
 
 function started(p, id, total) {
@@ -65,6 +66,7 @@ async function go(p) {
   if (busy.value || unavailable(p) || !canCreate.value) return;
   busy.value = p.id; msg[p.id] = null;
   try {
+    if (p.kind === 'yearend') { navigate(p.summary.link); return; } // phase 2 O2: built on the year-end screen
     if (p.kind === 'notices') {
       const r = await api('/notices/packs', {method: 'POST', body: {location_ids: p.summary.location_ids}});
       msg[p.id] = {ok: true, text: `Notices pack ${r.id} started for ${p.summary.locations} location(s).`, link: P.inspection};
@@ -147,7 +149,7 @@ function reviewPreset(p) { review.value = {start: {shape: 'purpose', preset: p.i
     <ul v-if="data" class="r-qb-list">
       <li v-for="p in presets" :key="p.id" class="r-qb-item" :class="{off: !!unavailable(p), open: shown(p)}" :data-test="'qb-' + p.id">
         <button v-if="!isFull" type="button" class="r-qb-row" :aria-expanded="open === p.id" @click="open = open === p.id ? '' : p.id">
-          <strong>{{ p.title }}</strong><span class="r-xs r-muted">{{ unavailable(p) ? 'Not available' : (count(p) ?? '—') + (p.kind === 'notices' ? ' loc.' : p.kind === 'returns' ? ' files' : ' reg.') }}</span>
+          <strong>{{ p.title }}</strong><span class="r-xs r-muted">{{ unavailable(p) ? 'Not available' : (count(p) ?? '—') + (p.kind === 'notices' ? ' loc.' : p.kind === 'returns' ? ' files' : p.kind === 'yearend' ? ' months' : ' reg.') }}</span>
         </button>
         <template v-else><h3>{{ p.title }}</h3></template>
         <div v-if="shown(p)" class="r-qb-body">

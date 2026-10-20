@@ -8,6 +8,7 @@ import RLink from '../components/RLink.vue';
 import ApiAlert from '../components/ApiAlert.vue';
 import Library from './Library.vue';
 import PackLock from '../components/owner/PackLock.vue'; // phase 2 H: lock as final
+import PackAmend from '../components/owner/PackAmend.vue'; // phase 2 O2: amendments after lock
 import {refreshPacks} from '../components/owner/packs.js';
 import {downloadFile, openPdf} from '../api.js';
 import {route, setQuery} from '../router.js';
@@ -124,6 +125,7 @@ async function download(b) {
                 <td class="r-nowrap">
                   <button type="button" class="r-btn r-sm" :disabled="!canDownload(b) || downloading === b.id" :aria-label="'Download ZIP of ' + b.id" @click="download(b)">{{ downloading === b.id ? 'Preparing…' : 'Download ZIP' }}</button>
                   <PackLock :bundle="b" />
+                  <PackAmend :bundle="b" />
                 </td>
               </tr>
               <tr v-if="!shownBundles.length"><td colspan="7" class="r-empty">No bundles match these filters.</td></tr>

@@ -152,6 +152,7 @@ func (s *Server) buildCalendar(in alertsCalendarInput) ([]CalendarItem, []string
 	out = append(out, s.alertsRegisters(in, locs, inWindow)...)
 	out = append(out, s.alertsPayroll(in, locs, inWindow)...)
 	out = append(out, s.alertsNotices(in, locs, inWindow)...)
+	out = append(out, s.noticeProofCalendar(in, locs, inWindow)...) // phase 2 O2: display-notice proof (notice_proof.go)
 	out = append(out, s.alertsLicences(in, byID, end)...)
 	out = append(out, s.alertsRequests(in, byID, inWindow)...)
 	out = append(out, s.alertsTasks(in, byID, inWindow)...)
