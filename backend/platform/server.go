@@ -188,6 +188,8 @@ func (s *Server) routes() {
 	s.registerScopeRoutes()        // phase 2 H: scope, evidence, insights, tasks (scope.go)
 	s.registerRuleRoutes(rt)       // workstream F: rule catalogue and validation masters (rules_catalogue.go)
 	s.registerAmendRoutes()        // phase 2 O2: amendments after lock (amend.go)
+	s.registerNoticeProofRoutes()  // phase 2 O2: display-notice proof (notice_proof.go)
+	s.registerYearEndRoutes()      // phase 2 O2: year-end consolidation (yearend.go)
 	s.registerAlertRoutes()        // phase 2 N: compliance calendar, reminders, outbox, penalty reference (alerts.go)
 	s.registerQuickRoutes(rt)      // phase 2 Q: quick bundles, saved presets, bundle output (bundle_quick.go)
 	s.registerTemplateRoutes()     // workstream T: tailored input template (template_tailored.go)

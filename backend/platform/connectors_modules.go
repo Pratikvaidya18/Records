@@ -138,6 +138,9 @@ func (s *Server) moduleURL(key string) string {
 	if v := strings.TrimSpace(s.cmsBlock("module." + key + ".url")); v != "" && cmsSafeLink(v) {
 		return strings.TrimRight(v, "/")
 	}
+	if v := s.connSettingURL("integrations.module_" + key + "_url"); v != "" {
+		return v
+	}
 	if v := strings.TrimSpace(os.Getenv("RECORDS_MODULE_" + strings.ToUpper(key) + "_URL")); v != "" && cmsSafeLink(v) {
 		return strings.TrimRight(v, "/")
 	}
@@ -147,6 +150,9 @@ func (s *Server) moduleURL(key string) string {
 func (s *Server) platformURL() string { return s.moduleURL("platform") }
 
 func (s *Server) pricingURL() string {
+	if v := s.connSettingURL("integrations.platform_pricing_url"); v != "" {
+		return v
+	}
 	if v := strings.TrimSpace(os.Getenv("RECORDS_PLATFORM_PRICING_URL")); v != "" && cmsSafeLink(v) {
 		return v
 	}
@@ -272,7 +278,11 @@ func (s *Server) entitlements() ModuleEntitlements {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if h.ents == nil {
-		if u := strings.TrimSpace(os.Getenv("RECORDS_PLATFORM_ENTITLEMENTS_URL")); u != "" {
+		u := s.connSettingURL("integrations.platform_entitlements_url")
+		if u == "" {
+			u = strings.TrimSpace(os.Getenv("RECORDS_PLATFORM_ENTITLEMENTS_URL"))
+		}
+		if u != "" {
 			h.ents = &platformEntitlements{url: u, token: os.Getenv("RECORDS_PLATFORM_ENTITLEMENTS_TOKEN"), client: h.client, allowLAN: h.allowLAN, now: s.now, cache: map[string]ModuleEntitlement{}}
 		} else {
 			h.ents = localEntitlements{s: s}
@@ -409,7 +419,10 @@ func (s *Server) modulePrompt(d moduleDef) map[string]any {
 	plan := strings.TrimSpace(s.cmsBlock("module." + d.ID + ".plan"))
 	price := strings.TrimSpace(s.cmsBlock("module." + d.ID + ".price"))
 	base := s.platformURL()
-	subscribe := strings.TrimSpace(os.Getenv("RECORDS_PLATFORM_SUBSCRIBE_URL"))
+	subscribe := s.connSettingURL("integrations.platform_subscribe_url")
+	if subscribe == "" {
+		subscribe = strings.TrimSpace(os.Getenv("RECORDS_PLATFORM_SUBSCRIBE_URL"))
+	}
 	if subscribe == "" || !cmsSafeLink(subscribe) {
 		subscribe = base + "/subscribe"
 	}
