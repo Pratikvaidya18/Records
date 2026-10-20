@@ -83,13 +83,13 @@ The first item of every release run is the golden journey, alone on one private 
 | GJ-03 | A revised file: template matched, drift (renamed, dropped, added columns) shown, only new columns undecided |
 | GJ-04 | Conversion reconciles every figure; validation at Free, Basic, Premium and Platinum, each lower tier listing the deeper checks as not run; no finding contradicted by the data |
 | GJ-05 | Applicability per location, Central CLRA formats for the central-sphere site, the why view |
-| GJ-06 | Quick bundle: registers per location and per contractor; a sample register (TN CLRA Form XXVII) reconciles row by row and in total |
+| GJ-06 | Quick bundles: the month previewed for every location and the contractor pack for every contractor; one contractor's pack rendered, its TN CLRA Form XXVII listing only its workers and reconciling row by row and in total (the API twin renders the whole month, about 130 registers) |
 | GJ-07 | ECR, ESIC and PT files reconcile; LWF answers "not generated"; `qa/verify_ecr.py` passes |
 | GJ-08 | Notices for every location |
-| GJ-09 | Advisory report with citations and next steps, its PDF, the penalty reference |
+| GJ-09 | The advisory report in each version (payroll, compliance, management): cited paragraphs with recommendations, penalties with sources, next steps with owners, no employee data for management, each PDF |
 | GJ-10 | A missing-information request answered by another member creates a new dataset version |
 | GJ-11 | Maker-checker approval by a different user, delivery by link, receipt with the artefact hash |
-| GJ-12 | A preparer cannot lock; the approver locks as final, binder with every register and return (hashes checked), audit chain verifies |
+| GJ-12 | A preparer cannot lock; the approver locks as final; binder with every register and return (hashes checked); audit chain verifies |
 
 ```sh
 # private stack as below (API on 8097 with a fresh DATA_DIR, Vite on 5197), then:
@@ -97,7 +97,7 @@ cd frontend && RECORDS_E2E_BASE_URL=http://127.0.0.1:5197 RECORDS_E2E_CHROMIUM=$
 cd ../backend && go test ./platform/ -run TestGoldenFlow -count=1   # API twin, real library and engine, fake renderer
 ```
 
-A failure stops the release; run the other suites only after it passes. It takes about 10 to 15 minutes, most of it rendering about 54 registers.
+A failure stops the release; run the other suites only after it passes. It takes about 2 minutes, most of it rendering one contractor pack and the advisory PDFs; the API twin takes about 10 seconds.
 
 ## QA scenario suites (frontend/e2e/scenarios)
 
