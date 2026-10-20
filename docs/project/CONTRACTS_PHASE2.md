@@ -130,6 +130,40 @@ jurisdiction; anything not on record (office postal address always, for now) is 
 **To F — component master.** `GET /api/v2/facts/classification` returns, per earning and deduction key, the org's s.2(y) decision and the owner's Component_Mapping_Master fields (`master: {salary_head, head_type, is_regular, pf_includible, esi_includible, mw_includible, bonus_related, leave_encashment, ot_related}`); `PUT /facts/classification/{key}` (fact.write) writes them with a note. Go: `s.componentMaster(orgID) map[key]ComponentMaster`. Nothing is inferred from a component's name.
 **Owner mapping reference.** `backend/platform/ownerref/rr_mapping.v1.json` (INPUT_SCHEMA 131, SYNONYM_DICTIONARY 150, RECOGNITION_SCHEMA 25, Component_Mapping_Master columns; source sha256, provenance owner_supplied_unverified) and `GET /api/v2/mapping/reference`.
 
+## Workstream S notes (header dictionary and learned synonyms; coordinates with B on R06.06/R06.08)
+
+- **Learned synonyms.** On convert, every column decided by hand becomes an org synonym with
+  `origin: "learned"`. A column counts as decided by hand when it was unmatched, ambiguous or a
+  conflict, when the user overrode the proposal, or when the user left it unused (learned as
+  `ignore`). Each learned synonym keeps:
+  - a provenance: "learned from <user> on <date>, session <id>";
+  - a confirmation count;
+  - a confidence: 0.85, plus 0.03 per confirmation, capped at 0.95;
+  - a history of every choice.
+
+  `PUT /mapping/synonyms/{id}` edits it, `DELETE` forgets it, and `GET /mapping/synonyms?origin=learned|manual`
+  filters the list. The convert response carries `learned: {new, items, note}`
+  (backend/platform/mapping_learning.go).
+- **Precedence.** Learned synonyms sit with org synonyms: below a saved template, above canonical
+  names and the dictionaries.
+  - An override of a learned proposal the user saw switches the leading field.
+  - Two different choices for one header within the conflict window, from files staged before the
+    first was converted, make the synonym ambiguous. The user is asked next time.
+- **Per-client scope (for B, R06.08).** `Synonym.entity_id` is the active client entity when a
+  consultant works in a client (`synonymScope`). A client-scoped synonym wins over an
+  organisation-wide one, and other clients never see it. Manual synonyms created inside a client
+  are client-scoped too. B's per-client template scoping should use the same `entity_id` rule.
+- **Governed promotion.** The candidate queue is `GET /admin/header-dictionary/candidates` (platform
+  org, `configuration.read`). Candidates are label and field pairs learned or submitted by at least
+  `promotion_min_orgs` organisations (default 3, `RECORDS_SYNONYM_PROMOTION_MIN_ORGS`, settings
+  schema `LearningSettingsSchema` for K). The queue shows only label, field and organisation count.
+  - Approve or reject with `POST .../{id}/approve|reject` (`release.review`). Approval needs the
+    threshold.
+  - Approved pairs are stored as platform-org synonyms with `origin: "promoted"` and the provenance
+    "promoted from tenant usage, reviewed by <user>". They then propose through the
+    `records_dictionary` source for every tenant.
+  - Nothing reaches another tenant before approval.
+
 ## Workstream D notes (governance, register builder, obligation library)
 
 **Platform org.** `seed_platform.go`: `PlatformOrgID = "org_706c6174666f726d00000001"`, `PlatformOrgName`,
@@ -268,6 +302,23 @@ requests and H's tasks. Task due-soon and in-app chasers stay with H; N adds onl
 **Outbox mode.** `Notifier` adapters (SMTP, WhatsApp Cloud API) are configured only with every `RECORDS_SMTP_*` / `RECORDS_WHATSAPP_*` key
 and `RECORDS_NOTIFY_LIVE=1`; until then messages stay "not sent — channel not configured" (GAPS PG-25). Storage: `DATA_DIR/alerts.json`
 behind `alertsRepo`. Scheduler: `RECORDS_REMINDER_INTERVAL` (off when unset); idempotent per item, recipient, stage, channel and day.
+**Return priority (shared with C's returns queue).** `ReturnPriorityScore(PriorityInput{DaysUntil, PenaltyFamily, Readiness,
+Online}, PriorityWeights)` in `alerts_priority.go`: score = 100 × Σ weight × component / Σ weight over urgency (1 overdue, else
+1 − days/horizon), exposure (1 sourced PF/ESI interest or damages, 0.7 other sourced, 0.4 unsourced), readiness (1 data pending,
+0.2 ready) and mode (1 offline, 0.5 online); bands high ≥ 70, medium ≥ 40. Weights and horizon are org settings
+(`ReminderSettings.priority`); `GET /alerts/priority/returns` lists open returns ranked. Return items in the calendar carry `priority`.
+**Data-gap chasers.** T's readiness ledger (`readinessCalendar`, bridged in `alerts_bridges.go`) becomes `data_gap` items and the
+`data_gap` reminder type; a gap that names the return it blocks marks that return `data_pending`. Links go to the MySpace card.
+**Settings registry (K).** `GET /alerts/settings/schema` and `GET /alerts/internal/settings/schema` describe every key, default and
+range (`AlertsSettingsSchema()`); `PUT /alerts/settings` and `PUT /alerts/internal/settings` store them versioned.
+**Internal alerts (platform and Karma).** On V's parameter review (V owns cycles, quarterly items and close-outs; bridged in
+`alerts_bridges.go`): lead-time, due-day, daily overdue and escalation alerts for each open minimum-wage cycle and each quarter's
+checklist, to `compliance_author`, `karma_manager`, `karma_operator`, `platform_admin` (settings: recipients, lead days, escalation
+days and roles, per-state rate owner, quarterly close days N). The first alert opens an H task for the owner (rates and release
+links); later alerts go into its history; V's close-out closes it. A published cycle notifies each tenant org with a location in the
+state ("Revised minimum wages for <state> effective <date>; re-validate <period>"), listed at `GET /alerts/mw-notices` with
+`POST /alerts/mw-notices/{id}/revalidate` (validation.run). `s.AlertsMWPublished(key, state, effective, period)` may be called by any
+publishing path. Screen CL-CAL-05 Internal alerts; capabilities `alerts.internal`, `alerts.internal.configure` (platform admin).
 **To R.** Set `ownerPenaltyMatrixLoader` (alerts_penalties.go) to return the G_PENALTY_MATRIX rows; the penalty screen then shows them
 beside the public-source entries as owner_supplied_unverified.
 
@@ -343,6 +394,25 @@ quarterly batch (`s.FreshnessQuarterlyEnsure`, idempotent; safe for N's schedule
 are stored in `DATA_DIR/freshness_reviews.json` behind `freshnessReviewStore` until the settings registry carries them;
 keys `upcoming_days`, `overdue_days`, `quarter_start_months`, `cycles`.
 
+## Workstream T notes (tailored input template, register readiness ledger)
+
+**Template.** `GET /templates/input.xlsx?scope=…`, `POST /templates/input.xlsx`, `GET|POST /templates/requirements`, `POST /templates/check`
+(`template_tailored.go`, details in `INPUT_TEMPLATE.md`). Applicable outputs whose layout has no data bindings (PG-17) are listed as
+`unbound_layouts`, never asked for in the template.
+**Readiness ledger.** `GET /readiness/ledger` (read), `POST /readiness/refresh` (stores the scope's snapshot, announces outputs that became
+possible: in-app notification `kind: readiness` and an assistant message with card `readiness_unlock` in the user's MySpace conversation),
+`GET /readiness/question` (next small group), `POST /readiness/answers` (new dataset version, provenance "supplied in chat by <user>",
+through B's `applyAnswers`), `POST /readiness/declarations` ("none this period" per event sheet, location and month; each stored as a
+`RecordEvidence` with `subject_type: declaration`), `POST /readiness/requests` (B's `InfoRequest` with `bundle_id` empty and `dataset_id`
+set; answered and accepted through B's `/requests/{id}/answer|decision` unchanged). State in `DATA_DIR/readiness/<org>.json`.
+**To N — reminders.** `s.readinessCalendar(orgID, inWindow, today)` returns pending readiness groups as `missing_data` calendar items
+(id `rdy:<dataset>:<group>`, due seven days after the group was first seen, link to the dataset page); N's `alertsReadinessSource`
+bridge (alerts_bridges.go) turns them into `data_gap` items, so N's rules, stages and channels apply unchanged. Its chat links
+(`/myspace/records?readiness=<dataset>:<group>`) open "Complete my data" in MySpace. Groups sent as requests are chased through the request (`alertsRequests`).
+**To B.** Requests created from the ledger have no bundle: the requests screen should open them from the dataset
+(`/records/workspace/data?dataset=<id>`) when `bundle_id` is empty; N's request reminders already link there for such requests
+(one line in `alertsRequests`).
+
 ## Workstream R notes (state coverage, returns universe)
 
 **Register coverage.** `backend/rrlib/coverage.v1.json` (schema `records-state-coverage-v1`, regenerated by
@@ -372,4 +442,3 @@ item they concern; the owner's calendar row is not changed.
 **To N (penalties).** The owner's G_PENALTY_MATRIX is in `backend/compliance/penalty_matrix.v1.json` (schema
 `records-penalty-matrix-v1`, 23 rows, verbatim text, `act_code` per row, provenance owner_supplied_unverified,
 workbook sha256). N's penalty library can read it with `encoding/json`; it is not legal advice.
-

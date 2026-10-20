@@ -31,7 +31,7 @@ type rcWageArea struct {
 
 var rcWageAreas = []rcWageArea{
 	{"Minimum-wage floor by state, zone, skill and schedule", []string{"MINI-079", "MINI-077", "MINI-078", "MINI-081", "STAT-103", "STAT-104", "MW-002"}, "mw",
-		"Precedence: organisation MW_Rate_Master, then the owner's minimum-wage tables (zone, shops and commercial schedule, designation, skill; the lowest candidate after filtering), then the research table in params.v1.json. Both the rate of wages and the pro-rata earned basic + DA are compared. A state with no row in force is reported as \"no rate on file\" (not checked, never passed)."},
+		"Each employee's appropriate government comes from workstream P's resolver (employee mw_appropriate_government / mw_scheduled_employment, else the location's per-Act decision). Central-sphere employees are checked only against the Central Government rates (see Central sphere below). For the State: precedence: organisation MW_Rate_Master, then the owner's minimum-wage tables (zone, shops and commercial schedule, designation, skill; the lowest candidate after filtering), then the research table in params.v1.json. Both the rate of wages and the pro-rata earned basic + DA are compared. A state with no row in force is reported as \"no rate on file\" (not checked, never passed)."},
 	{"VDA / minimum-wage revisions", []string{"MW-004", "MW-003"}, "vda",
 		"MW-004 flags a location-period whose latest revision on file is older than the VDA cycle (6 months, engineering default); MW-003 flags a revision dated inside the wage month (pro-rate from the revision date)."},
 	{"Overtime at twice the ordinary rate", []string{"OVER-091", "OVER-090", "PAY-006"}, "central",
@@ -206,6 +206,31 @@ func rcWageDoc() string {
 		c := rcStateCoverage(st)
 		fmt.Fprintf(&b, "| %s | %s | %s | %s | %s | %s | %s | %s | %s |\n", st, c.latest, c.inForce[0], c.inForce[1], c.vda, c.pt, c.lwf, c.nfh, c.leave)
 	}
+	b.WriteString("\n## Central sphere minimum wages\n\n" + ruleCentralMW.Note + " Tests: `MINI-079/central …` cases, `TestCentralMWAreasAndMessage`.\n\n| Scheduled employment | Periods on file (effective from) | Rows | Provenance |\n|---|---|---|---|\n")
+	type cm struct {
+		periods map[string]bool
+		rows    int
+		prov    map[string]bool
+		label   string
+	}
+	byEmp := map[string]*cm{}
+	var order []string
+	for _, e := range ruleCentralMW.Entries {
+		x := byEmp[e.ScheduledEmployment]
+		if x == nil {
+			x = &cm{periods: map[string]bool{}, prov: map[string]bool{}, label: e.EmploymentLabel}
+			byEmp[e.ScheduledEmployment] = x
+			order = append(order, e.ScheduledEmployment)
+		}
+		x.periods[e.EffectiveFrom] = true
+		x.prov[e.Provenance.Status] = true
+		x.rows++
+	}
+	for _, k := range order {
+		x := byEmp[k]
+		fmt.Fprintf(&b, "| %s (`%s`) | %s | %d | %s |\n", x.label, k, strings.Join(ruleSortedKeys(x.periods), ", "), x.rows, strings.Join(ruleSortedKeys(x.prov), ", "))
+	}
+	fmt.Fprintf(&b, "\nAreas: %s. Area A: %d cities, area B: %d cities, area C: %s. %s\n", ruleCentralMW.Areas.Source, len(ruleCentralMW.Areas.A), len(ruleCentralMW.Areas.B), ruleCentralMW.Areas.C, ruleCentralMW.Areas.Note)
 	b.WriteString("\n## Leave law and holidays per state\n\nFactory locations in every state use the Factories Act s.79 (to 20 Nov 2025) and the OSH&WC Code s.32 (from 21 Nov 2025): 1 day per 20 days worked, 30 days carry-forward, leave due paid on leaving (`TestLeaveRegimeByLocation`, `LEAVE-002`, `LEAVE-003`, `LEAVE-007` cases). Shop and commercial locations use the state row below; national and festival holidays come from the owner's NFH matrix (`NFH-001`, `ATT-014`).\n\n| State / UT | S&E earned leave a year | S&E carry-forward limit | S&E encashment on leaving on file | NFH fixed dates |\n|---|---|---|---|---|\n")
 	var noSE, noNFH []string
 	for _, st := range rcCanonicalStates {
@@ -248,6 +273,7 @@ func rcWageDoc() string {
 		fmt.Fprintf(&b, "- **No minimum-wage rate in force for %s** (reported as \"no rate on file\": MINI-079 not checked, MINI-081 failed): %d states/UTs: %s.\n", d[:7], len(noRate), strings.Join(noRate, ", "))
 	}
 	b.WriteString("  Most rows in the owner's tables end on 30 September 2026 and the October 2026 VDA revisions are not in the owner data yet; several states' latest revision on file is 1 January 2025. Rows without a monthly rate (daily-only or partial extracts, e.g. Odisha's April 2026 rows, which carry only a daily figure of 10) are not used as a floor. Loading the current notifications into MW_Rate_Master (Masters → minimum-wage rates) makes these checkable.\n")
+	b.WriteString("- **Central sphere**: no central rate on file from April 2025 to March 2026 (the October 2025 order in the owner's folder is a scanned image) and for scheduled employments other than those listed; the October 2026 VDA rests on one secondary table (basic rates and the CPI-IW move are corroborated).\n")
 	b.WriteString("- **Professional tax slabs** are sourced for Karnataka and Maharashtra only; PROF-072 is not checked in other levying states.\n")
 	b.WriteString("- **Bonus** for accounting years ending after 20 Nov 2025: the Code on Wages thresholds are not loaded, so bonus rules report not checked.\n")
 	b.WriteString("- **Leave encashment days** (LEAV-087) are not captured by the input template.\n")

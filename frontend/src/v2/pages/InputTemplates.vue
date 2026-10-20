@@ -64,8 +64,13 @@ const synForm = ref({label: '', target: ''});
 const fields = ref([]);
 const synSearch = ref('');
 const bulk = ref('');
+// Learned synonyms come from hand-made decisions on convert; they can be
+// edited, forgotten and their history read.
+const synOrigin = ref('');
+const synEdit = ref({id: '', target: ''});
+watch(synOrigin, () => loadSyns());
 async function loadSyns() {
-  try { const r = await api('/mapping/synonyms'); syns.value = r.synonyms; synNote.value = r.note; } catch (e) { error.value = e; }
+  try { const r = await api('/mapping/synonyms' + (synOrigin.value ? '?origin=' + synOrigin.value : '')); syns.value = r.synonyms; synNote.value = r.note; } catch (e) { error.value = e; }
   try { if (!ref0.value) ref0.value = await api('/mapping/reference'); } catch { /* optional */ }
   try { if (!fields.value.length) fields.value = (await api('/mapping/fields')).fields; } catch { /* optional */ }
 }
@@ -83,7 +88,12 @@ function exportCsv() {
   const blob = new Blob([rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n')], {type: 'text/csv'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'records-synonyms.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
-async function delSyn(s) { try { await api('/mapping/synonyms/' + s.id, {method: 'DELETE'}); loadSyns(); } catch (e) { error.value = e; } }
+async function delSyn(s) { try { await api('/mapping/synonyms/' + s.id, {method: 'DELETE'}); notice.value = s.origin === 'learned' ? `Forgot the learned mapping for “${s.label}”.` : ''; loadSyns(); } catch (e) { error.value = e; } }
+async function saveSynEdit(s) {
+  const t = synEdit.value.target;
+  try { await api('/mapping/synonyms/' + s.id, {method: 'PUT', body: t === '__ignore__' ? {ignore: true} : {target: t}}); synEdit.value = {id: '', target: ''}; loadSyns(); } catch (e) { error.value = e; }
+}
+const synTargetText = s => s.status === 'ambiguous' ? 'ambiguous: ' + (s.candidates || []).join(' or ') : s.ignore ? 'leave unused' : s.target;
 async function submitSyn(s) { try { const r = await api(`/mapping/synonyms/${s.id}/submit`, {method: 'POST'}); notice.value = r.review_note; loadSyns(); } catch (e) { error.value = e; } }
 const ownerSyns = computed(() => {
   const s = synSearch.value.trim().toLowerCase();
@@ -161,13 +171,19 @@ onMounted(() => { loadTemplates(); loadManager(); loadSyns(); });
           <label class="r-field"><span class="r-label">canonical_field</span><select v-model="synForm.target" required><option value="" disabled>Choose</option><option v-for="f in fields" :key="f.id" :value="f.id">{{ f.label }} ({{ f.id }})</option></select></label>
           <div class="r-field"><span class="r-label">&nbsp;</span><button type="submit" class="r-btn r-primary">Add synonym row</button></div>
         </form>
+        <label class="r-field it-origin"><span class="r-label">Show</span><select v-model="synOrigin" aria-label="Synonym origin"><option value="">All synonyms</option><option value="learned">Learned from your choices</option><option value="manual">Added by hand</option></select></label>
         <div class="r-table-wrap" tabindex="0" role="region" aria-label="Organisation synonyms">
           <table class="r-table" data-test="synonym-table">
-            <thead><tr><th scope="col">canonical_field</th><th scope="col">synonym_header</th><th scope="col">data_type</th><th scope="col">notes</th><th scope="col"></th></tr></thead>
-            <tbody><tr v-if="!syns.length"><td colspan="5" class="r-muted r-small">No synonyms yet.</td></tr>
-              <tr v-for="s in syns" :key="s.id"><td class="r-mono r-xs">{{ s.target }}</td><td>{{ s.label }}</td><td>{{ DATA_TYPE_LABEL[fields.find(f => f.id === s.target)?.data_type] || '—' }}</td>
-                <td class="r-xs">{{ s.sharing === 'submitted_for_review' ? 'Submitted for governed review ' + dateLabel(s.submitted_at) : 'Private to this organisation' }} · added by {{ s.created_by_name }}</td>
-                <td class="r-nowrap"><button v-if="s.sharing === 'private' && can('mapping.write')" type="button" class="r-link-btn r-xs" @click="submitSyn(s)">Share globally (submit for review)</button> <button v-if="can('mapping.write')" type="button" class="r-link-btn r-xs" @click="delSyn(s)">Delete</button></td></tr></tbody>
+            <thead><tr><th scope="col">canonical_field</th><th scope="col">synonym_header</th><th scope="col">data_type</th><th scope="col">origin</th><th scope="col">notes</th><th scope="col"></th></tr></thead>
+            <tbody><tr v-if="!syns.length"><td colspan="6" class="r-muted r-small">No synonyms yet.</td></tr>
+              <tr v-for="s in syns" :key="s.id" :data-origin="s.origin"><td class="r-mono r-xs">
+                  <template v-if="synEdit.id === s.id"><select v-model="synEdit.target" :aria-label="'New field for ' + s.label"><option value="__ignore__">Leave unused</option><option v-for="f in fields" :key="f.id" :value="f.id">{{ f.label }} ({{ f.id }})</option></select> <button type="button" class="r-link-btn r-xs" :disabled="!synEdit.target" @click="saveSynEdit(s)">Save</button></template>
+                  <template v-else>{{ synTargetText(s) }}</template></td>
+                <td>{{ s.label }}</td><td>{{ DATA_TYPE_LABEL[fields.find(f => f.id === s.target)?.data_type] || '—' }}</td>
+                <td class="r-xs"><span class="r-badge" :class="s.origin === 'learned' ? 'r-info' : 'r-outline'">{{ s.origin === 'learned' ? 'Learned' : 'Added by hand' }}</span><span v-if="s.origin === 'learned'"> · confirmed {{ s.confirmations }}×</span><span v-if="s.scope === 'client (private)'"> · this client</span></td>
+                <td class="r-xs">{{ s.sharing === 'submitted_for_review' ? 'Submitted for governed review ' + dateLabel(s.submitted_at) : 'Private to this organisation' }} · {{ s.origin === 'learned' ? s.provenance : 'added by ' + s.created_by_name }}
+                  <details v-if="s.history?.length" class="r-xs"><summary>History ({{ s.history.length }})</summary><ol><li v-for="(h, i) in s.history" :key="i">{{ h.ignore ? 'leave unused' : h.target }} · {{ h.by_name }} · {{ dateLabel(h.at) }} · {{ h.via }}</li></ol></details></td>
+                <td class="r-nowrap"><button v-if="s.sharing === 'private' && can('mapping.write')" type="button" class="r-link-btn r-xs" @click="submitSyn(s)">Share globally (submit for review)</button> <button v-if="can('mapping.write')" type="button" class="r-link-btn r-xs" @click="synEdit = {id: s.id, target: s.ignore ? '__ignore__' : s.target}">Edit</button> <button v-if="can('mapping.write')" type="button" class="r-link-btn r-xs" @click="delSyn(s)">{{ s.origin === 'learned' ? 'Forget this' : 'Delete' }}</button></td></tr></tbody>
           </table>
         </div>
         <details class="r-section"><summary class="r-small">Bulk import and export</summary>
