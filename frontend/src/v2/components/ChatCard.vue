@@ -196,7 +196,7 @@ const tierOf = s => s === 'critical' || s === 'error' ? 'r-err' : s === 'warning
 
     <!-- clarifying question / fallback -->
     <ChatService v-else-if="card.type === 'service'" :card="card" :uid="uid" @note="t => emit('note', t)" />
-    <ChatReview v-else-if="['approvals', 'approve', 'unanswered'].includes(card.type)" :card="card" /><!-- phase 2 B -->
+    <ChatReview v-else-if="['approvals', 'approve', 'unanswered', 'advisory'].includes(card.type)" :card="card" /><!-- phase 2 B -->
     <div v-else-if="card.type === 'clarify'" class="r-cc-chips" role="group" aria-label="Choose an answer">
       <button v-for="c in card.chips" :key="c.label" type="button" class="r-chip" @click="emit('chip', {pending: card.pending, patch: c.patch, label: c.label})">{{ c.label }}</button>
     </div>
