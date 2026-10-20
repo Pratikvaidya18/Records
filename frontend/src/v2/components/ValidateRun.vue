@@ -9,6 +9,7 @@ import ApiAlert from './ApiAlert.vue';
 import ProvBadge from './ProvBadge.vue';
 import RestructurePanel from './RestructurePanel.vue';
 import WagesRestructure from './WagesRestructure.vue';
+import TraceView from './TraceView.vue';
 import FreshnessBadges from './FreshnessBadges.vue'; // workstream V
 import {api} from '../api.js';
 import {can} from '../nav.js';
@@ -226,7 +227,7 @@ const blocking = computed(() => findings.value.filter(f => f.blocking).length);
                     <td><code v-if="f.field">{{ f.field }}</code><span v-else>—</span></td>
                     <td class="r-num">{{ f.observed || '—' }}</td>
                     <td class="r-num">{{ f.expected || '—' }}</td>
-                    <td class="r-small">{{ f.message }}<template v-if="f.remedy"><br><strong>Remedy:</strong> {{ f.remedy }}</template></td>
+                    <td class="r-small">{{ f.message }}<template v-if="f.remedy"><br><strong>Remedy:</strong> {{ f.remedy }}</template><TraceView v-if="f.trace" :trace="f.trace" /></td>
                     <td><ProvBadge :rule="f.rule" /><br><span class="r-xs r-muted">{{ TIER_SHORT[f.tier] || f.tier }}</span><span v-if="f.rule_id && f.rule_id !== f.check" class="r-xs r-mono"> · {{ f.rule_id }}</span><span v-if="f.legal_ref" class="r-xs r-muted r-src"> · {{ f.legal_ref }}</span><span v-if="f.rule?.source" class="r-xs r-muted r-src"> · {{ f.rule.source }}</span></td>
                   </tr>
                 </tbody>

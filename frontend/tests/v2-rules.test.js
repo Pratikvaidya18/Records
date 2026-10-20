@@ -71,3 +71,15 @@ test('categories: validation results filter by category; catalogue and pricing s
   expect(w.find('.r-matrix-cat[data-category="data_quality"]').text()).toContain('Data quality / completeness rules');
   w.unmount();
 });
+
+test('a computed finding opens its calculation: operands with source and value state, steps and rounding', async () => {
+  const {w} = await mountAt('/app/validate?dataset=ds-demo&period=2026-09');
+  await w.find('form[aria-label="Validation settings"]').trigger('submit');
+  await settle();
+  const tr = w.find('[data-test="trace"]');
+  expect(tr.text()).toContain('How this was calculated');
+  expect(tr.text()).toContain('gross = Σ earnings = 20000.00');
+  expect(tr.text()).toContain('Not yet verified · upload sheet Monthly row 5 · earn.basic');
+  expect(tr.text()).toContain('none: exact comparison of supplied amounts');
+  w.unmount();
+});

@@ -209,6 +209,11 @@ type MonthRecord struct {
 	Accidents []Accident     `json:"accidents,omitempty"`
 	Maternity *MaternityCase `json:"maternity,omitempty"`
 	Source    string         `json:"source,omitempty"` // provenance: file/sheet/row/hash
+	// ValueStates records, per canonical field (gross, net_paid,
+	// total_deductions, days_payable, days_worked, rate_of_wages, ot_hours,
+	// earn.<key>, deduct.<key>), a state other than the one the text implies
+	// (valuestate.go): not_applicable, withheld, unavailable, unverified.
+	ValueStates map[string]string `json:"value_states,omitempty"`
 }
 
 // Event is one fine, deduction for damage/loss, or advance. The optional
@@ -506,12 +511,14 @@ type Finding struct {
 	Source     string     `json:"source,omitempty"`
 	// Catalogue rule that produced the finding (compliance/rules/catalogue.v1.json),
 	// its family, legal reference and the rule's effective interval.
-	RuleID        string `json:"rule_id,omitempty"`
-	Family        string `json:"family,omitempty"`
-	Category      string `json:"category,omitempty"` // owner-facing top-level category
-	LegalRef      string `json:"legal_ref,omitempty"`
-	EffectiveFrom string `json:"effective_from,omitempty"`
-	EffectiveTo   string `json:"effective_to,omitempty"`
+	RuleID   string `json:"rule_id,omitempty"`
+	Family   string `json:"family,omitempty"`
+	Category string `json:"category,omitempty"` // owner-facing top-level category
+	// Trace shows how the expected value was computed (BRD R09.08).
+	Trace         *CalcTrace `json:"trace,omitempty"`
+	LegalRef      string     `json:"legal_ref,omitempty"`
+	EffectiveFrom string     `json:"effective_from,omitempty"`
+	EffectiveTo   string     `json:"effective_to,omitempty"`
 }
 
 type ValidationReport struct {

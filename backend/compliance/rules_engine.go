@@ -226,6 +226,9 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 			switch {
 			case rr.failed:
 				o.Status = workforce.RuleFailed
+			case rr.evals > 0 && len(rr.skips) == 0 && len(c.unverifiedFor(r)) > 0:
+				// R07.09: a pass on values not yet verified is only a partial check.
+				o.Status, o.Unchecked = workforce.RulePartial, []string{"values not yet verified: " + strings.Join(c.unverifiedFor(r), "; ")}
 			case rr.evals > 0 && len(rr.skips) == 0:
 				o.Status = workforce.RulePassed
 			case rr.evals > 0:
@@ -234,6 +237,18 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 				o.Status = workforce.RuleNotChecked
 			default:
 				o.Status, o.Reason = workforce.RuleNotApplicable, r.NotApplicableReason
+			}
+			// R07: inputs withheld or unavailable at the source are not checked,
+			// never passed and never "not applicable".
+			if gone := c.statedFor(r, workforce.ValueWithheld, workforce.ValueUnavailable); len(gone) > 0 {
+				reason := "inputs withheld or unavailable at the source: " + strings.Join(gone, "; ")
+				switch o.Status {
+				case workforce.RulePassed:
+					o.Status = workforce.RulePartial
+				case workforce.RuleNotApplicable:
+					o.Status, o.Reason = workforce.RuleNotChecked, ""
+				}
+				o.Unchecked = append(o.Unchecked, reason)
 			}
 		}
 		if o.Status == workforce.RuleNotChecked && r.ImplementationStatus == "not_checkable" {
@@ -456,3 +471,31 @@ func (c *vctx) planGaps() ([]workforce.PlanGap, string) {
 	}
 	return out, fmt.Sprintf("Not included on %s plan, so no result is given for them: %s — %d of %d rules. This is not a full check.", plan, strings.Join(parts, ", "), n, len(ruleCat.Rules))
 }
+
+// statedFor lists the records whose inputs to rule r carry one of the value
+// states, as "field (employee period)".
+func (c *vctx) statedFor(r *Rule, states ...string) []string {
+	if c.unverified == nil {
+		c.unverified = map[string][]string{}
+		for _, p := range c.recs {
+			for f, st := range p.r.ValueStates {
+				c.unverified[st+"|"+f] = append(c.unverified[st+"|"+f], p.r.EmployeeCode+" "+p.r.Period)
+			}
+		}
+	}
+	if len(c.unverified) == 0 {
+		return nil
+	}
+	var out []string
+	for _, in := range r.Inputs {
+		f := strings.TrimPrefix(in, "month.")
+		for _, st := range states {
+			for _, who := range c.unverified[st+"|"+f] {
+				out = append(out, f+" ("+who+")")
+			}
+		}
+	}
+	return out
+}
+
+func (c *vctx) unverifiedFor(r *Rule) []string { return c.statedFor(r, workforce.ValueUnverified) }
