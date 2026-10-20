@@ -393,6 +393,9 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request, _ params, _
 	if err != nil {
 		return repoErr(err)
 	}
+	if s.mfaLoginStep(w, u) { // workstream K: second factor for enrolled users (mfa.go)
+		return nil
+	}
 	sess, err := s.startSession(w, u)
 	if err != nil {
 		return repoErr(err)
