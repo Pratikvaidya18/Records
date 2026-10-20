@@ -52,7 +52,7 @@ async function upload() {
       <section class="r-card" aria-labelledby="r-up-h">
         <h2 id="r-up-h">Upload a dataset</h2>
         <ol class="r-small r-muted r-up-steps">
-          <li>Build your template below: it asks only for the columns your registers need. The <a href="/api/v2/templates/input.xlsx?complete=1" download>complete template</a> (every column) stays available.</li>
+          <li>Build your template below: it asks only for the columns your registers need. The <a href="/api/v2/templates/input.xlsx" download>complete template</a> (every column) stays available.</li>
           <li>Fill it from your payroll and attendance exports.</li>
           <li>Upload the .xlsx (or a .csv in the same layout).</li>
         </ol>
