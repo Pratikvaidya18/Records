@@ -51,6 +51,7 @@ func (s *Server) alertsSettingsFor(orgID string) (ReminderSettings, *apiError) {
 		return ReminderSettings{}, errf(http.StatusInternalServerError, "storage", "storage error")
 	}
 	set := alertsDefaultSettings(orgID)
+	s.kAlertDefaults(&set) // workstream K: reminders.default_* (settings.go)
 	st.read(func(a *alertsState) {
 		if v, ok := a.Settings[orgID]; ok {
 			set = v

@@ -339,8 +339,8 @@ func (s *Server) createBundle(w http.ResponseWriter, a *authCtx, req workforce.B
 		used[strings.ToLower(dir+"/"+name)] = true
 		it.PDFPath, it.XLSXPath = dir+"/"+name+".pdf", dir+"/"+name+".xlsx"
 		b.Items = append(b.Items, it)
-		if len(b.Items) > maxBundleItems {
-			return Bundle{}, errf(http.StatusUnprocessableEntity, "too_many_items", "the request resolves to more than %d items; narrow it", maxBundleItems)
+		if lim := s.settingInt(a.Org.ID, "bundles.max_items"); len(b.Items) > lim { // workstream K (settings.go)
+			return Bundle{}, errf(http.StatusUnprocessableEntity, "too_many_items", "the request resolves to more than %d items; narrow it", lim)
 		}
 	}
 	b.Total = len(b.Items)
@@ -362,7 +362,7 @@ func (s *Server) createBundle(w http.ResponseWriter, a *authCtx, req workforce.B
 			n++
 		}
 	}
-	if n >= maxActiveBundlesPerOrg {
+	if n >= s.settingInt(a.Org.ID, "bundles.max_active_per_org") { // workstream K (settings.go)
 		s.bundleMu.Unlock()
 		if w != nil { // nil for a scheduled run (bundle_saved.go)
 			w.Header().Set("Retry-After", "30")

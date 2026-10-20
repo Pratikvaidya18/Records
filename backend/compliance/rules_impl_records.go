@@ -207,7 +207,7 @@ func init() {
 		return nil, true
 	})
 	migRule("ruleMIG003", func(c *vctx, r *Rule, e *workforce.Employee) ([]workforce.Finding, bool) {
-		if !isDate(e.DisplacementPaidDate) || !isDate(e.DisplacementDate) || e.RecruitmentDate > "2025-11-20" {
+		if !isDate(e.DisplacementPaidDate) || !isDate(e.DisplacementDate) || e.RecruitmentDate >= c.e.commencement { // ISMW Act rule: recruitments before the Labour Codes commencement (governed labour_codes.commencement)
 			return nil, false
 		}
 		if e.DisplacementPaidDate > e.DisplacementDate {
