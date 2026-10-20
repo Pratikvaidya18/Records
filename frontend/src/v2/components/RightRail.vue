@@ -6,6 +6,7 @@
 import {onMounted, watch, computed} from 'vue';
 import RLink from './RLink.vue';
 import Icon from './Icon.vue';
+import QuickBundles from './QuickBundles.vue'; // phase 2 Q
 import {store, byNewest} from '../store.js';
 import {P, can} from '../nav.js';
 import {useUpcomingReturns, useMissingInfo} from '../insights.js';
@@ -63,6 +64,7 @@ const jobs = computed(() => byNewest(store.bundles).filter(b => b.status === 'qu
         </li>
       </ul>
     </section>
+    <div v-if="can('output.read')" class="r-rail-sec"><QuickBundles variant="rail" /></div><!-- phase 2 Q -->
     <section class="r-rail-sec" aria-labelledby="rail-job-h">
       <h2 id="rail-job-h">Processing jobs <span v-if="jobs.length" class="r-badge r-accent">{{ jobs.length }}</span></h2>
       <p v-if="!jobs.length" class="r-small r-rail-empty" data-test="rail-jobs-empty">Nothing generating now.</p>

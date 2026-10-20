@@ -35,8 +35,8 @@ func TestLoadCountsAndOrder(t *testing.T) {
 		if !ok || got.ID != e.ID {
 			t.Fatalf("Get(%q) failed", e.ID)
 		}
-		if e.Source.Origin == KarmaOrigin {
-			continue // checked in karma_test.go
+		if e.Source.Origin == KarmaOrigin || e.Source.Origin == OwnerTemplateOrigin || e.Source.Origin == ResearchedOrigin {
+			continue // checked in karma_test.go and coverage_layouts_test.go
 		}
 		if e.Status != "source_format" || e.Source.Origin != "owner_supplied" || e.Regime != "pre_code" {
 			t.Errorf("%s: status/origin/regime = %q/%q/%q", e.ID, e.Status, e.Source.Origin, e.Regime)
@@ -86,8 +86,8 @@ func TestSourceHashesMatchManifest(t *testing.T) {
 	c := mustLoad(t)
 	covered := map[string]bool{}
 	for _, e := range c.All() {
-		if e.Source.Origin == KarmaOrigin {
-			continue // formats/karma_registers_v1/SOURCE_MANIFEST.json: karma_test.go
+		if e.Source.Origin == KarmaOrigin || e.Source.Origin == OwnerTemplateOrigin || e.Source.Origin == ResearchedOrigin {
+			continue // karma_test.go; coverage_layouts_test.go (sources cited, not committed)
 		}
 		sha, ok := want[e.Source.Path]
 		if !ok {

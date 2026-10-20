@@ -54,3 +54,9 @@
 .o-label-strip{padding:10px 14px;border-radius:10px;font-size:13.5px;font-weight:600;margin:0 0 12px}
 .o-label-strip.redacted{background:var(--r-warn-bg);color:var(--r-warn);border:1px solid #EBD9B8}
 .o-label-strip.full{background:var(--r-info-bg);color:var(--r-info);border:1px solid #CFDBF5}
+/* R03.06 location history */
+.o-eff{margin:0;min-width:220px}
+.o-sticky{align-items:flex-end}
+.o-hist{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.o-hist>li{border-left:2px solid var(--r-rule);padding-left:12px}
+.o-hist-changes{margin:4px 0 0;padding-left:16px;overflow-wrap:anywhere}

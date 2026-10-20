@@ -657,13 +657,13 @@ func (s *Server) handleQuickRun(w http.ResponseWriter, r *http.Request, _ params
 
 func (s *Server) registerQuickRoutes(rt *router) {
 	rt.addCap("GET", "/quick-bundles", "output.read", s.handleQuickBundles)
-	rt.addCap("POST", "/quick-bundles/preview", "output.read", s.handleQuickPreview)
+	rt.addCap("POST", "/quick-bundles/preview", "output.create", s.handleQuickPreview)
 	rt.addCap("POST", "/quick-bundles/run", "output.create", s.handleQuickRun)
 	rt.addCap("GET", "/bundle-presets", "output.read", s.handleListPresets)
 	rt.addCap("POST", "/bundle-presets", "output.create", s.handleCreatePreset)
 	rt.addCap("PUT", "/bundle-presets/{id}", "output.create", s.handleUpdatePreset)
 	rt.addCap("DELETE", "/bundle-presets/{id}", "output.create", s.handleDeletePreset)
-	rt.addCap("POST", "/bundle-presets/{id}/preview", "output.read", s.handlePresetPreview)
+	rt.addCap("POST", "/bundle-presets/{id}/preview", "output.create", s.handlePresetPreview)
 	rt.addCap("POST", "/bundle-presets/{id}/run", "output.create", s.handlePresetRun)
 	rt.addCap("GET", "/bundles/{id}/progress", "output.read", s.handleBundleProgress)
 	rt.addCap("GET", "/bundles/{id}/files/{n}", "output.read", s.handleBundleFile)

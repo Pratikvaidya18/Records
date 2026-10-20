@@ -240,11 +240,9 @@ function addCalc() {
 function editCalc(c) {
   const m = /^op\.(sum|diff|product|count):(.+)$/.exec(c.binding);
   if (!m) return;
-  calc.op = m[1];
-  nextTick(() => {
-    if (m[1] === 'count') calc.code = m[2].replace('att=', ''); else calc.args = m[2].split(',');
-    Object.assign(calc, {label: c.label, group: c.group || '', editKey: c.key});
-  });
+  // editKey first, so the operation watcher keeps the loaded operands
+  Object.assign(calc, {editKey: c.key, op: m[1], label: c.label, group: c.group || ''});
+  if (m[1] === 'count') calc.code = m[2].replace('att=', ''); else calc.args = m[2].split(',');
 }
 function cancelCalcEdit() { Object.assign(calc, {label: '', editKey: ''}); calc.args = Array(opDef.value.min_operands).fill(''); }
 const calcCols = computed(() => cols.value.filter(c => /^op\.|^calc\./.test(c.binding)));
@@ -293,6 +291,38 @@ async function validate() {
   catch (e) { error.value = e; } finally { validating.value = false; }
 }
 const valStale = computed(() => val.value && L.value && val.value.hash !== L.value.hash);
+// issueStep maps a validation issue to the builder step that fixes it, so
+// each problem gets a "Fix" button instead of a bare message.
+function issueStep(i) {
+  const f = i.field || '';
+  if (/\.binding$|^entry\.header_fields/.test(f)) return 'bind';
+  if (/^entry\.columns/.test(f) || ['no_columns', 'legal_column_removed', 'orphan_label'].includes(i.code)) return 'columns';
+  if (/^page/.test(f) || ['overflow', 'page_size_escalated', 'repeat_headers_required', 'invalid_page'].includes(i.code)) return 'page';
+  if (/^tests/.test(f) || i.code === 'test_failed') return 'test';
+  return 'scope';
+}
+const STEP_NAME = Object.fromEntries(STEPS.map(([id, label]) => [id, label]));
+// fieldIssues are the current validation messages for one draft field, shown
+// next to that field.
+const fieldIssues = computed(() => {
+  const m = {};
+  for (const i of (valStale.value ? [] : val.value?.issues || [])) (m[i.field || ''] ||= []).push(i);
+  return m;
+});
+function colIssues(i) { return Object.entries(fieldIssues.value).filter(([f]) => f.startsWith(`entry.columns[${i}]`)).flatMap(([, v]) => v); }
+const unconfirmedIssues = computed(() => (val.value?.issues || []).filter(i => i.code === 'unconfirmed_binding').length);
+async function confirmAllAndRevalidate() { confirmAll(); await validate(); }
+// expectFromSample records a printed cell as an expected value, so nobody has
+// to type a value from memory.
+function expectFromSample(tr, row, colIdx) {
+  const t = draft.value.tests.find(x => x.id === tr.id);
+  const key = tr.columns?.[colIdx];
+  if (!t || !key) return;
+  const value = tr.cells[row][colIdx] ?? '';
+  (t.expect ||= []).push({row: row + 1, column: key, value});
+  notice.value = `Test “${t.name}” now expects row ${row + 1}, “${colLabel(key)}” to print ${value === '' ? 'blank' : '“' + value + '”'}.`;
+}
+const emptyTests = computed(() => (valStale.value ? [] : val.value?.tests || []).filter(t => t.rows === 0 && t.kind !== 'boundary'));
 function colLabel(k) { return cols.value.find(c => c.key === k)?.label || k; }
 
 // ---------- history / compare ----------
@@ -310,6 +340,30 @@ async function restore(rev) {
 
 // ---------- submit ----------
 const sub = reactive({title: '', busy: '', release: null, run: null});
+// What changed: against the published version, else the original format,
+// else the first revision.
+const changed = reactive({label: '', items: null});
+async function loadChanged() {
+  if (!L.value) return;
+  const refs = [];
+  if (L.value.publications.some(p => p.status === 'active')) refs.push('published');
+  if (L.value.base_format) refs.push('base');
+  refs.push('1');
+  for (const from of refs) {
+    try {
+      const r = await g(`/layouts/${encodeURIComponent(L.value.id)}/diff?from=${from}&to=current`);
+      changed.items = r.changes; changed.label = r.from; return;
+    } catch { /* try the next reference */ }
+  }
+  changed.items = []; changed.label = '';
+}
+watch(() => [step.value, L.value?.revision], ([st]) => { if (st === 'submit') loadChanged(); });
+const CHANGE_TEXT = {scope: 'changed', column_added: 'column added', column_removed: 'column removed', label_changed: 'heading changed', binding_changed: 'field changed', group_changed: 'group changed', number_changed: 'number changed', local_label_changed: 'second-language heading changed', moved: 'moved', header_changed: 'header field changed', tests_changed: 'tests changed'};
+const sandboxProblems = computed(() => (sub.run?.layouts || []).flatMap(l => [
+  ...(l.issues || []).filter(i => i.level === 'error').map(i => ({text: i.message, step: issueStep(i)})),
+  ...(l.tests || []).filter(t => !t.passed).flatMap(t => (t.failures || []).map(f => ({text: `Test “${t.name}”: ${f}`, step: 'test'}))),
+  ...(l.render_error ? [{text: l.render_error, step: 'preview'}] : []),
+]));
 async function createRelease() {
   sub.busy = 'release'; error.value = null;
   try {
@@ -344,7 +398,7 @@ onMounted(async () => {
   if (route.query.format) { start.mode = 'copy'; start.picked = route.query.format; }
 });
 watch(() => route.full, () => { if (route.name === 'GOV01' || route.name === 'ADM-TPL-03') sync(); });
-onBeforeUnmount(() => { window.removeEventListener('keydown', onKeys); window.removeEventListener('beforeunload', beforeUnload); clearTimeout(saveTimer); clearTimeout(snapTimer); if (pv.url) URL.revokeObjectURL(pv.url); if (pv.img) URL.revokeObjectURL(pv.img); if (save.state === 'unsaved') autosave(); });
+onBeforeUnmount(() => { window.removeEventListener('keydown', onKeys); window.removeEventListener('beforeunload', beforeUnload); clearTimeout(saveTimer); clearTimeout(snapTimer); clearTimeout(qTimer); if (pv.url) URL.revokeObjectURL(pv.url); if (pv.img) URL.revokeObjectURL(pv.img); if (save.state === 'unsaved') autosave(); });
 
 const saveText = computed(() => ({saved: `Saved · revision ${save.rev}`, saving: 'Saving…', unsaved: 'Unsaved changes', error: 'Not saved', conflict: 'Someone saved a newer revision'}[save.state]));
 const est = computed(() => ref_.scope.establishment_types || []);
@@ -377,10 +431,11 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
         <div v-if="start.mode" class="gb-start-form">
           <label class="r-field"><span>Name of the register (you can change it later)</span><input v-model="start.title" aria-label="Register name" placeholder="For example: Register of wages (client format)" /></label>
           <template v-if="start.mode === 'copy'">
-            <form class="r-row" @submit.prevent="searchFormats"><label class="r-field gb-grow"><span>Search the format library</span><input v-model="start.q" type="search" aria-label="Search the format library" placeholder="Act, state, form number or title" /></label><button class="r-btn" type="submit">Search</button></form>
+            <form class="r-row" @submit.prevent="searchFormats"><label class="r-field gb-grow"><span>Find the format to copy</span><input v-model="start.q" type="search" aria-label="Search the format library" placeholder="Any words: state, Act, form number or title, e.g. Karnataka wages" /></label><button class="r-btn" type="submit">Search</button></form>
+            <p class="r-xs r-muted">Every word you type must appear; the list updates as you type. Pick one, then create the draft.</p>
             <ul class="gb-results">
               <li v-for="f in start.results" :key="f.id"><label class="r-check"><input v-model="start.picked" type="radio" name="gb-format" :value="f.id" /> <strong>{{ f.form_code }}</strong> {{ f.title }} <span class="r-muted r-small">· {{ f.state }} · {{ f.act_code }} · {{ f.column_count }} columns</span></label></li>
-              <li v-if="!start.results.length" class="r-muted r-small">Search to list formats.</li>
+              <li v-if="!start.results.length" class="r-muted r-small">{{ allFormats.length ? 'No format has all of these words. Try fewer words, or the form number alone.' : 'Loading the library…' }}</li>
             </ul>
             <button type="button" class="r-btn r-primary" :disabled="!start.picked || start.busy" @click="createFrom('copy')">Create draft from this format</button>
           </template>
@@ -410,14 +465,28 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
                 <td><a :href="`${BASE}?layout=${l.id}`" @click.prevent="open(l.id)"><strong>{{ l.form_code || 'No form number' }}</strong> · {{ l.title }}</a><br><span class="r-xs r-muted">{{ l.doc_type }} · started {{ l.origin }} · {{ l.created_by_name }}</span></td>
                 <td class="r-small">{{ l.state || '—' }} · {{ l.act_code || '—' }}<br>{{ l.scope === 'org' ? 'Only ' + l.target_org_name : 'All organisations' }}</td>
                 <td>{{ l.columns }}</td><td>{{ l.revision }}</td>
-                <td><span v-if="l.published_version" class="r-badge r-ok">Version {{ l.published_version }}</span><span v-else class="r-badge r-outline">Not published</span></td>
+                <td><span v-if="l.published_version" class="r-badge r-ok">Version {{ l.published_version }}</span><span v-else class="r-badge r-outline">Not published</span>
+                  <button v-if="l.published_version && write" type="button" class="r-btn r-sm gb-edit-pub" :aria-label="'Edit published version of ' + (l.form_code || l.title)" @click="editPublished(l)">Edit published version</button></td>
                 <td class="r-small">{{ fmtDate(l.updated_at) }}</td>
               </tr>
-              <tr v-if="!layouts.length"><td colspan="6" class="r-empty">No layouts yet. Start one above.</td></tr>
+              <tr v-if="!layouts.length"><td colspan="6" class="r-empty">No layouts yet. Start one above: copying a library format is the quickest way.</td></tr>
             </tbody>
           </table>
         </div>
       </section>
+      <details class="r-card gb-needs" :open="needs.open" @toggle="needs.open = $event.target.open; if (needs.open && !needs.items.length) loadNeeds().catch(e => { error = e; })">
+        <summary><strong>Library formats needing bindings</strong> <span class="r-small r-muted">{{ needs.total ? `(${needs.total})` : '' }} — bundles block these instead of printing empty registers</span></summary>
+        <p class="r-small r-muted">These formats have no column linked to employee or wage data. “Fix in builder” opens a draft that keeps the same format id; once approved and published it replaces the empty one.</p>
+        <form class="r-row" @submit.prevent="loadNeeds().catch(e => { error = e; })"><label class="r-field gb-grow"><span>Filter</span><input v-model="needs.q" type="search" aria-label="Filter formats needing bindings" placeholder="State, form number or title" /></label><button class="r-btn" type="submit">Filter</button></form>
+        <div class="r-table-wrap" tabindex="0" role="region" aria-label="Formats needing bindings"><table class="r-table r-small">
+          <thead><tr><th scope="col">Format</th><th scope="col">State · Act</th><th scope="col">Columns</th><th scope="col"><span class="r-sr">Action</span></th></tr></thead>
+          <tbody>
+            <tr v-for="f in needs.items.slice(0, 50)" :key="f.id"><td><strong>{{ f.form_code || '—' }}</strong> · {{ f.title }}<br><span class="r-xs r-muted">{{ f.id }}</span></td><td>{{ f.state }} · {{ f.act_code }}</td><td>{{ f.columns }}</td>
+              <td><button type="button" class="r-btn r-sm" :disabled="!write || needs.busy === f.id" :aria-label="(f.layout_id ? 'Continue fixing ' : 'Fix in builder ') + f.id" @click="fixFormat(f)">{{ f.layout_id ? 'Continue fixing' : 'Fix in builder' }}</button></td></tr>
+            <tr v-if="!needs.items.length"><td colspan="4" class="r-empty">{{ needs.total ? 'None match the filter.' : 'Every library format has at least one data binding.' }}</td></tr>
+          </tbody></table></div>
+        <p v-if="needs.items.length > 50" class="r-xs r-muted">Showing 50 of {{ needs.items.length }}; filter to narrow.</p>
+      </details>
     </template>
 
     <!-- ===== editor ===== -->
@@ -520,13 +589,14 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
                     <tr v-for="(c, i) in cols" :key="c.key" :draggable="write" :class="{drag: dragFrom === i}" @dragstart="dragFrom = i" @dragover.prevent @drop="onDrop(i)">
                       <td class="r-nowrap"><span class="gb-handle" aria-hidden="true">⋮⋮</span><button type="button" class="r-btn r-sm r-ghost" :disabled="!write || i === 0" :aria-label="'Move column ' + (i + 1) + ' up'" @click="move(i, -1)">↑</button><button type="button" class="r-btn r-sm r-ghost" :disabled="!write || i === cols.length - 1" :aria-label="'Move column ' + (i + 1) + ' down'" @click="move(i, 1)">↓</button></td>
                       <td><input v-model="c.number" class="gb-num" :aria-label="'Column ' + (i + 1) + ' number'" :disabled="!write" /></td>
-                      <td><input v-model="c.label" :aria-label="'Column ' + (i + 1) + ' heading'" :disabled="!write" /></td>
+                      <td><input v-model="c.label" :aria-label="'Column ' + (i + 1) + ' heading'" :disabled="!write" placeholder="Heading as printed, e.g. Mobile number" :aria-invalid="colIssues(i).some(x => x.level === 'error') || null" />
+                        <span v-for="(x, k) in colIssues(i)" :key="k" class="gb-inline-err r-xs" :class="x.level">{{ x.message }}</span></td>
                       <td v-if="draft.local_language"><input v-model="draft.local_labels[c.key]" :aria-label="'Column ' + (i + 1) + ' local heading'" :disabled="!write" /></td>
                       <td><input v-model="c.group" list="gb-groups" :aria-label="'Column ' + (i + 1) + ' group'" :disabled="!write" /></td>
-                      <td class="r-small">{{ describeBinding(c.binding, byBinding) }}</td>
-                      <td><button type="button" class="r-btn r-sm r-ghost" :disabled="!write" :aria-label="'Remove column ' + (i + 1)" @click="removeColumn(i)">Remove</button></td>
+                      <td class="r-small">{{ describeBinding(c.binding, byBinding) }} <button type="button" class="r-link-btn r-xs" :disabled="!write" :aria-label="'Choose field for column ' + (i + 1)" @click="pick({type: 'col', key: c.key}, {title: 'Field for “' + (c.label || 'column ' + (i + 1)) + '”'})">{{ c.binding ? 'Change' : 'Choose field' }}</button></td>
+                      <td><button v-if="editableCalc(c)" type="button" class="r-btn r-sm r-ghost" :disabled="!write" :aria-label="'Edit calculation ' + c.label" @click="editCalc(c); go('calc')">Edit</button><button type="button" class="r-btn r-sm r-ghost" :disabled="!write" :aria-label="'Remove column ' + (i + 1)" @click="removeColumn(i)">Remove</button></td>
                     </tr>
-                    <tr v-if="!cols.length"><td colspan="7" class="r-empty">No columns yet. Add a block above.</td></tr>
+                    <tr v-if="!cols.length"><td colspan="7" class="r-empty">No columns yet. Add a ready-made block above, or “+ Add one column”.</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -537,12 +607,12 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
               <h2 id="s-bind">4. Bind each column to a field</h2>
               <p class="r-small r-muted">Choose where each column's value comes from. Search by plain words; every option is described. A column the employer fills by hand can be marked so.</p>
               <p v-if="unbound.length" class="r-alert r-warn" role="status">{{ unbound.length }} column(s) still need a field: {{ unbound.map(c => c.label).join(', ') }}.</p>
-              <p v-if="unconfirmed.length" class="r-alert r-info" role="status">{{ unconfirmed.length }} suggested field(s) from the imported sheet need your confirmation. <button v-if="write" type="button" class="r-btn r-sm" @click="confirmAll">Confirm all suggestions</button></p>
+              <p v-if="unconfirmed.length" class="r-alert r-info" role="status">{{ unconfirmed.length }} suggested field(s) need your confirmation (copied or imported columns arrive as suggestions). Check them below, or confirm all at once. <button v-if="write" type="button" class="r-btn r-sm" @click="confirmAll">Confirm all suggestions</button></p>
               <ul class="gb-bind">
                 <li v-for="(c, i) in cols" :key="c.key" :class="{missing: !c.binding, suggest: c.binding && c.confidence < 1}">
                   <span class="gb-bind-n">{{ c.number || i + 1 }}</span>
                   <span class="gb-bind-label"><strong>{{ c.label }}</strong><span v-if="c.group" class="r-xs r-muted"> · {{ c.group }}</span></span>
-                  <span class="gb-bind-field">{{ describeBinding(c.binding, byBinding) }}<span v-if="c.binding && c.confidence < 1" class="r-badge r-info">Suggested</span><br><span class="r-xs r-muted">{{ byBinding[c.binding]?.description }}</span></span>
+                  <span class="gb-bind-field">{{ c.binding ? describeBinding(c.binding, byBinding) : 'No field yet' }}<span v-if="c.binding && c.confidence < 1" class="r-badge r-info">Suggested</span><br><span class="r-xs r-muted">{{ c.binding ? byBinding[c.binding]?.description : 'Choose where the value comes from, or mark it filled by hand.' }}</span></span>
                   <span class="r-row">
                     <button type="button" class="r-btn r-sm" :disabled="!write" :aria-label="'Choose field for ' + c.label" @click="pick({type: 'col', key: c.key}, {title: 'Field for “' + c.label + '”'})">{{ c.binding ? 'Change' : 'Choose field' }}</button>
                     <button v-if="c.binding && c.confidence < 1" type="button" class="r-btn r-sm r-primary" :disabled="!write" @click="c.confidence = 1">Confirm</button>
@@ -574,9 +644,11 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
                 <label class="r-field"><span>Group (optional)</span><input v-model="calc.group" list="gb-groups" aria-label="Calculated column group" /></label>
               </div>
               <p class="r-small">Result: <strong>{{ calcBinding ? describeBinding(calcBinding, byBinding) : '—' }}</strong></p>
-              <button type="button" class="r-btn r-primary" :disabled="!write || !calcBinding" @click="addCalc">Add calculated column</button>
+              <div class="r-row"><button type="button" class="r-btn r-primary" :disabled="!write || !calcBinding" @click="addCalc">{{ calc.editKey ? 'Update calculated column' : 'Add calculated column' }}</button>
+                <button v-if="calc.editKey" type="button" class="r-btn" @click="cancelCalcEdit">Cancel</button>
+                <span v-if="!calcBinding" class="r-xs r-muted">Choose {{ calc.op === 'count' ? 'an attendance code' : 'every number field' }} above first.</span></div>
               <h3 class="r-section-sm">Calculated columns in this layout</h3>
-              <ul class="r-small"><li v-for="c in calcCols" :key="c.key"><strong>{{ c.label }}</strong> = {{ describeBinding(c.binding, byBinding) }}</li><li v-if="!calcCols.length" class="r-muted">None yet.</li></ul>
+              <ul class="r-small gb-calcs"><li v-for="c in calcCols" :key="c.key" :class="{on: calc.editKey === c.key}"><strong>{{ c.label }}</strong> = {{ describeBinding(c.binding, byBinding) }} <button v-if="editableCalc(c)" type="button" class="r-btn r-sm" :disabled="!write" :aria-label="'Edit ' + c.label" @click="editCalc(c)">Edit</button></li><li v-if="!calcCols.length" class="r-muted">None yet. Build one above; it appears here and in step 3.</li></ul>
               <details class="r-section-sm" :open="expert" @toggle="expert = $event.target.open"><summary>Expert view: the typed definitions</summary>
                 <p class="r-small r-muted">Read-only. Each definition is checked against a fixed grammar on the server.</p>
                 <ul class="r-small"><li v-for="c in calcCols" :key="c.key"><code>{{ c.binding }}</code></li></ul>
@@ -630,7 +702,7 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
             <!-- 8 test -->
             <section v-if="step === 'test'" class="r-card" aria-labelledby="s-test">
               <h2 id="s-test">8. Test cases and validation</h2>
-              <p class="r-small r-muted">Each test case picks a synthetic month and states the exact values some cells must print. Validation runs every test through the renderer and checks the layout before it can be sent for approval.</p>
+              <p class="r-small r-muted">A test case is a made-up month of demo data. Press “Validate” first: you will see what the register prints, and you can click any value to make the test expect it. Validation must pass before the layout can be sent for approval.</p>
               <div v-for="(t, ti) in draft.tests" :key="t.id" class="gb-test">
                 <div class="r-form-grid">
                   <label class="r-field"><span>Test name</span><input v-model="t.name" :aria-label="'Test ' + (ti + 1) + ' name'" :disabled="!write" /></label>
@@ -655,9 +727,17 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
               <div v-if="val" class="gb-val r-section-sm" aria-live="polite">
                 <p class="r-alert" :class="val.ok ? 'r-ok' : 'r-err'" role="status"><strong>{{ val.ok ? 'Ready for approval.' : `${val.counts.error || 0} problem(s) to fix before approval.` }}</strong>&nbsp;{{ val.counts.warning || 0 }} warning(s). Revision {{ val.revision }}<span v-if="valStale"> — the layout changed since; validate again.</span></p>
                 <p class="r-small r-muted">{{ val.note }}</p>
-                <ul class="gb-issues"><li v-for="(i, k) in val.issues" :key="k"><span class="r-badge" :class="ISSUE_TONE[i.level]">{{ i.level }}</span> {{ i.message }}</li></ul>
+                <p v-if="unconfirmedIssues" class="r-alert r-info">{{ unconfirmedIssues }} of these are suggested fields waiting for a yes. <button v-if="write" type="button" class="r-btn r-sm r-primary" @click="confirmAllAndRevalidate">Confirm all suggested fields and validate again</button></p>
+                <ul class="gb-issues"><li v-for="(i, k) in val.issues" :key="k"><span class="r-badge" :class="ISSUE_TONE[i.level]">{{ i.level }}</span> {{ i.message }} <button v-if="i.code !== 'unconfirmed_binding' || !write" type="button" class="r-link-btn r-xs" @click="go(issueStep(i))">Fix in “{{ STEP_NAME[issueStep(i)] }}”</button></li></ul>
+                <p v-for="t in emptyTests" :key="'e' + t.id" class="r-alert r-warn">Test “{{ t.name }}” printed no rows for {{ draft.tests.find(x => x.id === t.id)?.location }} in {{ draft.tests.find(x => x.id === t.id)?.period }}: nothing in that month fits this register. Pick another location or month above, or set the test kind to “Boundary”.</p>
                 <h3>Test results</h3>
                 <ul class="gb-issues"><li v-for="tr in val.tests" :key="tr.id"><span class="r-badge" :class="tr.passed ? 'r-ok' : 'r-err'">{{ tr.passed ? 'Passed' : 'Failed' }}</span> <strong>{{ tr.name }}</strong> · {{ tr.rows }} row(s), {{ tr.pages }} page(s) on {{ tr.page_size }}, {{ tr.missing }} missing value(s)<ul v-if="tr.failures.length" class="r-small"><li v-for="(f, k) in tr.failures" :key="k">{{ f }}</li></ul></li></ul>
+                <template v-for="tr in val.tests" :key="'s' + tr.id"><div v-if="tr.cells?.length && tr.columns?.length" class="gb-sample">
+                  <h3>What “{{ tr.name }}” prints (first rows)</h3>
+                  <p class="r-xs r-muted">Click a value to make it an expected value of the test, then validate again.</p>
+                  <div class="r-table-wrap" tabindex="0" role="region" :aria-label="'Printed sample of ' + tr.name"><table class="r-table r-small"><thead><tr><th scope="col">Row</th><th v-for="k in tr.columns" :key="k" scope="col">{{ colLabel(k) }}</th></tr></thead><tbody>
+                    <tr v-for="(row, ri) in tr.cells" :key="ri"><th scope="row">{{ ri + 1 }}</th><td v-for="(v, ci) in row" :key="ci"><button type="button" class="gb-cell" :disabled="!write" :aria-label="`Expect row ${ri + 1} ${colLabel(tr.columns[ci])} to print ${v || 'blank'}`" @click="expectFromSample(tr, ri, ci)">{{ v || '—' }}</button></td></tr>
+                  </tbody></table></div></div></template>
                 <h3>Missing bindings and data</h3>
                 <table v-if="val.missing_bindings.length" class="r-table r-small"><thead><tr><th scope="col">Column</th><th scope="col">Field</th><th scope="col">Why</th><th scope="col">Cells</th></tr></thead><tbody>
                   <tr v-for="(m, k) in val.missing_bindings" :key="k"><td>{{ m.column }}</td><td>{{ describeBinding(m.binding, byBinding) }}</td><td>{{ m.reason === 'unbound_column' ? 'No field chosen' : 'Not in the test data' }}</td><td>{{ m.count }}</td></tr>
@@ -676,8 +756,15 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
                 <li><strong>Validate</strong> (step 8). <span v-if="val" class="r-badge" :class="val.ok && !valStale ? 'r-ok' : 'r-warn'">{{ val.ok && !valStale ? 'Ready' : 'Not ready' }}</span></li>
                 <li><strong>Put it in a release</strong> with a title the checker will see.</li>
                 <li><strong>Run the sandbox</strong>: every test, a real page render and a comparison with what is published now. The evidence is stored with hashes.</li>
-                <li><strong>Submit</strong>. A compliance checker (not you) approves, then a release publisher (neither of you) publishes it as a new library version.</li>
+                <li><strong>Submit</strong>. A compliance checker (not you) approves, then a release publisher (neither of you) publishes it as a new library version from a date they choose (by default the start of the next month).</li>
               </ol>
+              <div class="r-card r-soft-card gb-changed" aria-live="polite">
+                <h3 class="r-m0">What changed{{ changed.label ? ' since ' + changed.label : '' }}</h3>
+                <p v-if="changed.items === null" class="r-small r-muted">Working out the changes…</p>
+                <ul v-else-if="changed.items.length" class="r-small"><li v-for="(c, k) in changed.items" :key="k"><strong>{{ c.label }}</strong>: {{ CHANGE_TEXT[c.kind] || c.kind.replace(/_/g, ' ') }}<span v-if="c.before || c.after"> ({{ c.before || '—' }} → {{ c.after || '—' }})</span></li></ul>
+                <p v-else class="r-small">No differences yet.</p>
+                <p class="r-xs r-muted">The checker sees the same list. Check it says what you meant to change.</p>
+              </div>
               <div v-if="openRelease" class="r-card r-soft-card">
                 <p>In release <strong>{{ openRelease.title }}</strong> · <span class="r-badge" :class="STATUS_TONE[openRelease.status]">{{ STATUS_TEXT[openRelease.status] }}</span> <span v-if="!openRelease.current && openRelease.status !== 'draft'" class="r-badge r-warn">The layout changed after submission</span></p>
                 <div v-if="['draft', 'changes_requested'].includes(openRelease.status)" class="r-row">
@@ -685,6 +772,9 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
                   <button type="button" class="r-btn r-primary" :disabled="!!sub.busy || !write" @click="submitRelease">{{ sub.busy === 'submit' ? 'Submitting…' : 'Submit for approval' }}</button>
                 </div>
                 <p v-if="sub.run" class="r-small" role="status"><span class="r-badge" :class="STATUS_TONE[sub.run.status]">Sandbox {{ STATUS_TEXT[sub.run.status] }}</span> {{ sub.run.summary }} · result {{ sub.run.result_hash?.slice(0, 12) }}…</p>
+                <div v-if="sandboxProblems.length" class="r-alert r-err" role="alert"><div><strong>Why the sandbox failed</strong>
+                  <ul class="r-small"><li v-for="(x, k) in sandboxProblems" :key="k">{{ x.text }} <button type="button" class="r-link-btn r-xs" @click="go(x.step)">Fix in “{{ STEP_NAME[x.step] }}”</button></li></ul>
+                  <p class="r-xs">Fix it, validate again in step 8, then run the sandbox again.</p></div></div>
                 <a class="r-btn r-sm" :href="`/records/workspace/governance/releases?release=${openRelease.id}`" @click.prevent="navigate(`/records/workspace/governance/releases?release=${openRelease.id}`)">Open the release</a>
               </div>
               <div v-else-if="write" class="r-row">
@@ -692,7 +782,7 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
                 <button type="button" class="r-btn r-primary" :disabled="!!sub.busy" @click="createRelease">{{ sub.busy === 'release' ? 'Creating…' : 'Create release' }}</button>
               </div>
               <h3 class="r-section-sm">Published versions</h3>
-              <ul class="r-small"><li v-for="p in L.publications" :key="p.id">Version {{ p.version }} · <span class="r-badge" :class="STATUS_TONE[p.status]">{{ STATUS_TEXT[p.status] }}</span> · {{ fmtDate(p.published_at) }} by {{ p.published_by }}</li><li v-if="!L.publications.length" class="r-muted">Not published yet.</li></ul>
+              <ul class="r-small"><li v-for="p in L.publications" :key="p.id">Version {{ p.version }} · <span class="r-badge" :class="STATUS_TONE[p.status]">{{ STATUS_TEXT[p.status] }}</span> · in force {{ p.effective_from || '—' }} to {{ p.effective_to || 'open' }} · published {{ fmtDate(p.published_at) }}</li><li v-if="!L.publications.length" class="r-muted">Not published yet.</li></ul>
             </section>
 
             <details class="gb-side r-card" aria-label="Draft history" :open="histOpen" @toggle="histOpen = $event.target.open">
@@ -733,6 +823,14 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
 .gb-choice span{font-size:var(--r-fs-sm);color:var(--r-text-2)}
 .gb-choice.on,.gb-choice:hover{border-color:var(--r-orange-line);background:var(--r-orange-tint)}
 .gb-start-form{display:grid;gap:12px;margin-top:8px}
+.gb-inline-err{display:block;color:var(--r-red,#b42318);margin-top:2px}
+.gb-inline-err.warning{color:var(--r-text-2)}
+.gb-cell{font:inherit;background:none;border:1px dashed transparent;padding:0 2px;cursor:pointer;color:inherit;text-align:left}
+.gb-cell:hover:not(:disabled),.gb-cell:focus-visible{border-color:var(--r-orange-line)}
+.gb-calcs li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0}
+.gb-calcs li.on{background:var(--r-orange-tint)}
+.gb-edit-pub{margin-top:4px}
+.gb-needs summary{cursor:pointer}
 .gb-results{list-style:none;padding:0;margin:0;max-height:260px;overflow:auto;display:grid;gap:4px}
 .gb-grow{flex:1;min-width:220px}
 .gb-sheet td,.gb-sheet th{font-size:12px;padding:2px 6px;white-space:nowrap}

@@ -5,14 +5,17 @@ package platform
 //
 // "Map your own file": any XLSX/CSV is staged (POST /mapping/uploads), its
 // columns listed with sample values, and every column gets a mapProposal from
-// one of four distinct sources, in precedence order:
+// one of these distinct sources, in precedence order:
 //
-//	template   a saved client mapping template of this organisation
-//	synonym    an organisation synonym (org-private)
-//	canonical  the header is the canonical field name itself
-//	suggestion the curated header dictionary (rule-based; never AI, never a
-//	           legal classification: mapping "HRA" to earn_hra says nothing
-//	           about its treatment under s.2(y))
+//	template           a saved client mapping template of this organisation
+//	synonym            an organisation synonym (org-private)
+//	canonical          the header is the canonical field name itself
+//	dictionary         the owner's synonym dictionary (owner supplied)
+//	records_dictionary the Records header dictionary (research, unverified;
+//	                   records_dictionary.go)
+//	suggestion         the curated header aliases (rule-based; never AI, never
+//	                   a legal classification: mapping "HRA" to earn_hra says
+//	                   nothing about its treatment under s.2(y))
 //
 // Ambiguous headers ("paid days", "salary") get candidates but no pick, and
 // two columns proposing one field are both marked as a conflict; nothing is
@@ -60,6 +63,7 @@ func (s *Server) registerMappingRoutes() {
 	rt.addCap("POST", "/mapping/synonyms", "mapping.write", s.handleCreateSynonym)
 	rt.addCap("DELETE", "/mapping/synonyms/{id}", "mapping.write", s.handleDeleteSynonym)
 	rt.addCap("POST", "/mapping/synonyms/{id}/submit", "mapping.write", s.handleSubmitSynonym)
+	rt.addCap("GET", "/mapping/records-dictionary", "mapping.read", s.handleRecordsDictionary)
 	s.registerIntakeRoutes() // CL-RUN-05..07 (mapping_rr.go)
 }
 
@@ -198,6 +202,8 @@ var curatedAliases = func() map[string]string {
 	add("designation", "job title", "position", "designation")
 	add("department", "dept", "department")
 	add("skill_category", "skill", "skill category", "skill level")
+	add("mw_scheduled_employment", "scheduled employment", "mw scheduled employment", "minimum wage employment")
+	add("mw_appropriate_government", "mw appropriate government", "minimum wage government", "mw government")
 	add("uan", "uan no", "uan number", "universal account number")
 	add("pf_no", "pf no", "pf number", "pf account no", "pf account number")
 	add("esi_no", "esi no", "esic no", "ip number", "esi number", "esic number", "esi ip no")
@@ -514,6 +520,13 @@ func (s *Server) mappingView(a *authCtx, ms MappingSession, templateID string) (
 		}
 		key := mapLabel(h)
 		amb, cands := ambiguousHeader(key)
+		// Where the curated alias already names the same field the curated
+		// suggestion stands; the Records dictionary decides only the headers
+		// the curated list does not cover or where it disagrees.
+		rd, rdOK := recordsDict.lookup(key)
+		if rdOK && !rd.Ambiguous && curatedAliases[key] == rd.Entry.Target {
+			rdOK = false
+		}
 		switch {
 		case tv != nil && bHasKey(tv.Mappings, key):
 			p.Target, p.Source, p.Confidence = tv.Mappings[key], "template", 0.97
@@ -550,6 +563,8 @@ func (s *Server) mappingView(a *authCtx, ms MappingSession, templateID string) (
 				p.Confidence = 0.5
 			}
 			p.Rationale = "Owner synonym dictionary: “" + os.Header + "” → " + os.Canonical + " (" + os.Confidence + " confidence, owner supplied, unverified)."
+		case rdOK:
+			rd.propose(&p)
 		case curatedAliases[key] != "":
 			p.Target, p.Source, p.Confidence, p.Status = curatedAliases[key], "suggestion", 0.75, "proposed"
 			p.Rationale = "Suggested by the curated header dictionary (rule-based, not AI). Check meaning, units and period before accepting."
@@ -628,7 +643,7 @@ func (s *Server) mappingView(a *authCtx, ms MappingSession, templateID string) (
 	for k, v := range map[string]any{"id": ms.ID, "filename": ms.Filename, "sha256": ms.SHA256, "sheet": ms.Sheet, "sheets": ms.Sheets,
 		"header_row": ms.HeaderRow, "row_count": len(ms.Cells), "columns": props, "expires_at": ms.ExpiresAt, "dataset_id": ms.DatasetID,
 		"template_matches": matches, "targets": mappingTargets(),
-		"precedence": []string{"template", "synonym", "canonical", "dictionary", "suggestion"},
+		"precedence": []string{"template", "synonym", "canonical", "dictionary", "records_dictionary", "suggestion"},
 		"note":       "Nothing is saved until you convert. Suggestions are rule-based and never decide statutory treatment."} {
 		out[k] = v
 	}

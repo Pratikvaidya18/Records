@@ -7,6 +7,7 @@ import {session} from '../src/v2/api.js';
 import {route} from '../src/v2/router.js';
 import GovBuilder from '../src/v2/pages/gov/GovBuilder.vue';
 import GovReleases from '../src/v2/pages/gov/GovReleases.vue';
+import GovVersions from '../src/v2/pages/gov/GovVersions.vue';
 import GovConfig from '../src/v2/pages/gov/GovConfig.vue';
 import GovLegalRules from '../src/v2/pages/gov/GovLegalRules.vue';
 import TemplateResolver from '../src/v2/pages/gov/TemplateResolver.vue';
@@ -35,6 +36,7 @@ function as(role, caps, id = 'usr_me') {
 const AUTHOR = ['workspace.read', 'layout.read', 'layout.write', 'rule.read', 'rule.write', 'sandbox.read', 'sandbox.run', 'release.read', 'configuration.read', 'configuration.write'];
 const CHECKER = ['workspace.read', 'layout.read', 'rule.read', 'sandbox.read', 'sandbox.run', 'release.read', 'release.review', 'release.check', 'configuration.read'];
 const PUBLISHER = ['workspace.read', 'layout.read', 'rule.read', 'sandbox.read', 'release.read', 'release.publish', 'configuration.read'];
+const pubBtn = w => w.findAll('button').find(b => b.text().startsWith('Publish release'));
 const btn = (w, t) => w.findAll('button').find(b => b.text().trim() === t || b.attributes('aria-label') === t);
 
 const FIELDS = {fields: [
@@ -127,6 +129,60 @@ describe('GOV01 register builder', () => {
     expect(wrapper.find('input[aria-label="Register title"]').element.value).toBe('Edited title');
     expect(btn(wrapper, 'Save my edits on top')).toBeTruthy();
   });
+  it('edits a calculated column in place', async () => {
+    vi.useFakeTimers({shouldAdvanceTime: true});
+    as('compliance_author', AUTHOR);
+    const saved = {rev: 1, cols: [{key: 'c1', label: 'Gross', binding: 'op.sum:earn.basic,earn.hra', confidence: 1, group: '', number: '1'}], bodies: []}; builderHandlers(saved);
+    Object.assign(route, {query: {layout: 'lay_1', step: 'calc'}});
+    wrapper = mount(GovBuilder, {attachTo: document.body}); await settle();
+    await btn(wrapper, 'Edit Gross').trigger('click'); await settle();
+    expect(btn(wrapper, 'Update calculated column')).toBeTruthy();
+    await btn(wrapper, 'Operand 2').trigger('click'); await settle();
+    await wrapper.find('input[aria-label="Search fields"]').setValue('name');
+    expect(wrapper.findAll('.gp-opt').length).toBe(0); // numbers only
+    await wrapper.find('input[aria-label="Search fields"]').setValue('basic');
+    await wrapper.find('.gp-opt').trigger('click');
+    await btn(wrapper, 'Update calculated column').trigger('click'); await settle();
+    await vi.advanceTimersByTimeAsync(2000); await settle();
+    const cols = saved.bodies.at(-1).draft.entry.columns;
+    expect(cols.length).toBe(1);
+    expect(cols[0]).toMatchObject({key: 'c1', label: 'Gross', binding: 'op.sum:earn.basic,earn.basic'});
+  });
+  it('turns a printed value into an expected value and links issues to their step', async () => {
+    as('compliance_author', AUTHOR); const saved = {rev: 3, cols: [{key: 'c1', label: 'Name', binding: 'emp.name', confidence: 1}], bodies: []}; builderHandlers(saved);
+    handlers.unshift(['POST', /validate$/, () => res(200, {ok: false, revision: 3, hash: 'h3', counts: {error: 1}, note: '', issues: [{level: 'error', code: 'unconfirmed_binding', field: 'entry.columns[0].binding', message: 'Column “Name” has a suggested field.'}],
+      tests: [{id: 't1', name: 'Bengaluru', kind: 'positive', passed: true, failures: [], rows: 2, pages: 1, missing: 0, columns: ['c1'], cells: [['Asha Rao'], ['Ravi K']]}], missing_bindings: [], overflow: []})]);
+    Object.assign(route, {query: {layout: 'lay_1', step: 'test'}});
+    wrapper = mount(GovBuilder, {attachTo: document.body}); await settle();
+    await btn(wrapper, 'Validate layout and run tests').trigger('click'); await settle();
+    expect(wrapper.text()).toContain('What “Bengaluru” prints');
+    await btn(wrapper, 'Expect row 2 Name to print Ravi K').trigger('click'); await settle();
+    expect(wrapper.find('input[aria-label="Test 1 expectation 1 value"]').element.value).toBe('Ravi K');
+    expect(btn(wrapper, 'Confirm all suggested fields and validate again')).toBeTruthy();
+  });
+  it('lists library formats needing bindings and opens a fixing draft', async () => {
+    as('compliance_author', AUTHOR); const saved = {rev: 1, cols: [], bodies: []}; builderHandlers(saved);
+    handlers.unshift(['GET', /needs-bindings$/, () => res(200, {total: 2, items: [{id: 'ka-x', form_code: 'Form X', title: 'Accident book', state: 'Karnataka', act_code: 'se', columns: 3}, {id: 'ka-y', form_code: 'Form Y', title: 'Notice', state: 'Karnataka', act_code: 'se', columns: 1, layout_id: 'lay_9'}]})],
+      ['POST', /\/gov\/layouts$/, () => res(409, {error: 'already', code: 'already_fixing', layout_id: 'lay_7'})]);
+    window.history.replaceState(null, '', '/records/workspace/builder'); Object.assign(route, {query: {}});
+    wrapper = mount(GovBuilder, {attachTo: document.body}); await settle();
+    const d = wrapper.find('details.gb-needs'); d.element.open = true; await d.trigger('toggle'); await settle();
+    expect(wrapper.text()).toContain('(2)');
+    expect(btn(wrapper, 'Continue fixing ka-y')).toBeTruthy();
+    await btn(wrapper, 'Fix in builder ka-x').trigger('click'); await settle();
+    expect(calls.find(c => c.method === 'POST' && c.path === '/api/v2/gov/layouts').body).toEqual({start: 'copy', format_id: 'ka-x', replace: true});
+    expect(window.location.search).toContain('layout=lay_7');
+  });
+  it('shows what changed against the published version before submit', async () => {
+    as('compliance_author', AUTHOR); const saved = {rev: 2, cols: [], bodies: []}; builderHandlers(saved);
+    handlers.unshift(['GET', /\/gov\/layouts\/lay_1$/, () => res(200, {...layout(2), publications: [{id: 'pub_1', version: 1, status: 'active', effective_from: '2026-01-01'}]})],
+      ['GET', /\/diff$/, (_, u) => res(200, {from: u.searchParams.get('from') === 'published' ? 'published version 1' : 'x', to: 'current', changes: [{kind: 'label_changed', label: 'Gross', before: 'Total', after: 'Gross'}]})]);
+    Object.assign(route, {name: 'GOV01', query: {layout: 'lay_1', step: 'submit'}});
+    wrapper = mount(GovBuilder, {attachTo: document.body}); await settle();
+    expect(wrapper.text()).toContain('What changed since published version 1');
+    expect(wrapper.text()).toContain('Gross: heading changed (Total → Gross)');
+    expect(wrapper.text()).toContain('in force 2026-01-01 to open');
+  });
   it('is read-only for a checker', async () => {
     as('compliance_checker', CHECKER); const saved = {rev: 1, cols: [], bodies: []}; builderHandlers(saved);
     Object.assign(route, {query: {layout: 'lay_1', step: 'scope'}});
@@ -142,6 +198,9 @@ describe('GOV04 releases: separation of duties in the UI', () => {
   function relHandlers(r) {
     handlers.push(['GET', /\/gov\/releases$/, () => res(200, {items: [{id: 'rel_1', title: 'R1', status: r.status, items: 1, maker_name: 'Maker'}]})],
       ['GET', /\/gov\/releases\/rel_1$/, () => res(200, r)], ['GET', /rollback-preview$/, () => res(200, {possible: true, steps: [{label: 'F1', before: 'version 1', after: 'removed'}]})],
+      ['GET', /publish-preview$/, (_, u) => res(200, {effective_from: u.searchParams.get('effective_from') || '2026-11-01', default_effective_from: '2026-11-01', layouts: [{format_id: 'rb-1', label: 'F1', backdated: false,
+        locked_packs: u.searchParams.get('effective_from') === '2026-09-01' ? [{org_id: 'org_1', bundle_id: 'bun_1', period: '2026-09'}] : [],
+        timeline: [{id: 'pub_1', version: 1, effective_from: '2026-01-01', effective_to: '', status: 'active'}]}]})],
       ['POST', /\/gov\/releases\/rel_1\/(review|publish|rollback)$/, () => res(200, r)]);
   }
   it('lets a checker approve someone else\'s release', async () => {
@@ -164,13 +223,49 @@ describe('GOV04 releases: separation of duties in the UI', () => {
     as('release_publisher', PUBLISHER, 'usr_pub'); relHandlers(rel('approved', {checker_id: 'usr_checker'}));
     Object.assign(route, {query: {release: 'rel_1'}});
     wrapper = mount(GovReleases); await settle();
-    await btn(wrapper, 'Publish release').trigger('click'); await settle();
-    expect(calls.some(c => c.path.endsWith('/publish'))).toBe(true);
+    expect(wrapper.find('input[aria-label="Effective from"]').element.value).toBe('2026-11-01');
+    expect(wrapper.text()).toContain('ends 2026-10-31');
+    await pubBtn(wrapper).trigger('click'); await settle();
+    expect(calls.find(c => c.path.endsWith('/publish')).body).toMatchObject({effective_from: '2026-11-01', acknowledge_locked_packs: false});
     wrapper.unmount();
     as('release_publisher', PUBLISHER, 'usr_checker'); handlers = []; relHandlers(rel('approved', {checker_id: 'usr_checker'}));
     wrapper = mount(GovReleases); await settle();
-    expect(btn(wrapper, 'Publish release')).toBeUndefined();
+    expect(pubBtn(wrapper)).toBeUndefined();
     expect(wrapper.text()).toContain('you cannot publish it');
+  });
+});
+
+describe('GOV04 date-wise publishing and ADM-TPL-05 timeline', () => {
+  it('asks for the effective date and needs an acknowledgement before back-dating over locked packs', async () => {
+    as('release_publisher', PUBLISHER, 'usr_pub');
+    const r = {id: 'rel_1', title: 'R1', status: 'approved', items: [], impact: {}, maker_id: 'usr_maker', checker_id: 'usr_checker', history: [], evidence: null};
+    handlers.push(['GET', /\/gov\/releases$/, () => res(200, {items: []})], ['GET', /\/gov\/releases\/rel_1$/, () => res(200, r)],
+      ['GET', /publish-preview$/, (_, u) => res(200, {effective_from: u.searchParams.get('effective_from') || '2026-11-01', default_effective_from: '2026-11-01',
+        layouts: [{format_id: 'rb-1', label: 'F1', locked_packs: u.searchParams.get('effective_from') === '2026-09-01' ? [{org_id: 'o', bundle_id: 'bun_1', period: '2026-09'}] : [], timeline: []}]})],
+      ['POST', /publish$/, () => res(200, r)]);
+    Object.assign(route, {query: {release: 'rel_1'}});
+    wrapper = mount(GovReleases); await settle();
+    const date = wrapper.find('input[aria-label="Effective from"]');
+    await date.setValue('2026-09-01'); await date.trigger('change'); await settle();
+    expect(wrapper.text()).toContain('1 locked pack(s) already printed the previous version');
+    expect(pubBtn(wrapper).attributes('disabled')).toBeDefined();
+    await wrapper.find('input[aria-label="Publish over locked packs"]').setValue(true);
+    await pubBtn(wrapper).trigger('click'); await settle();
+    expect(calls.find(c => c.path.endsWith('/publish')).body).toMatchObject({effective_from: '2026-09-01', acknowledge_locked_packs: true});
+  });
+  it('shows a timeline per format and edits from the published version', async () => {
+    as('compliance_author', AUTHOR);
+    handlers.push(['GET', /\/gov\/publications$/, () => res(200, {items: [
+      {id: 'pub_2', format_id: 'rb-1', layout_id: 'lay_1', version: 2, revision: 4, form_code: 'F1', title: 'Wages', status: 'active', effective_from: '2099-01-01', scope: 'global'},
+      {id: 'pub_1', format_id: 'rb-1', layout_id: 'lay_1', version: 1, revision: 2, form_code: 'F1', title: 'Wages', status: 'active', effective_from: '2026-01-01', effective_to: '2098-12-31', scope: 'global'}]})],
+      ['GET', /\/rr\/changes$/, () => res(200, {items: []})], ['GET', /\/gov\/layouts\/lay_1$/, () => res(200, {id: 'lay_1', revision: 7})],
+      ['POST', /edit-published$/, () => res(200, {id: 'lay_1', revision: 8})]);
+    wrapper = mount(GovVersions); await settle();
+    const rows = wrapper.findAll('.gv-tl-bar li').map(li => li.text());
+    expect(rows[0]).toContain('Version 1'); expect(rows[0]).toContain('2026-01-01 → 2098-12-31'); expect(rows[0]).toContain('In force today');
+    expect(rows[1]).toContain('Scheduled');
+    await btn(wrapper, 'Edit F1').trigger('click'); await settle();
+    expect(calls.find(c => c.path.endsWith('/edit-published')).body).toEqual({publication_id: 'pub_2', expected_revision: 7});
   });
 });
 

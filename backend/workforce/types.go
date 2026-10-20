@@ -72,8 +72,13 @@ type Employee struct {
 	Designation    string `json:"designation,omitempty"`
 	Department     string `json:"department,omitempty"`
 	SkillCategory  string `json:"skill_category,omitempty"` // unskilled | semi_skilled | skilled | highly_skilled
-	Nature         string `json:"nature,omitempty"`         // permanent | temporary | contract | apprentice | fixed_term
-	EngagedVia     string `json:"engaged_via,omitempty"`    // direct | contractor
+	// MWScheduledEmployment and MWAppropriateGovernment (central | state)
+	// override the location's minimum-wage defaults for this employee
+	// (compliance.ResolveEmployeeMW); empty = from the location.
+	MWScheduledEmployment   string `json:"mw_scheduled_employment,omitempty"`
+	MWAppropriateGovernment string `json:"mw_appropriate_government,omitempty"`
+	Nature                  string `json:"nature,omitempty"`      // permanent | temporary | contract | apprentice | fixed_term
+	EngagedVia              string `json:"engaged_via,omitempty"` // direct | contractor
 	// Contractor names the contractor that engages this worker at a contract
 	// labour site (matches a contractor on the location's profile); CLRA
 	// registers are kept per contractor, each listing its own workers.
