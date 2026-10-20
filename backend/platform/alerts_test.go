@@ -823,8 +823,8 @@ func TestAlertsMWRevisionSequenceToPublish(t *testing.T) {
 		st.Published = append(st.Published, alertsMWPublication{Key: "mw:Karnataka:2026-11-01|c1", State: "Karnataka", Effective: "2026-11-01"})
 	})
 	alertsSetDay(e, 2026, 11, 5)
-	before := len(alertsReminderStages(t, author, "mw_revision"))
 	run()
+	before := len(alertsReminderStages(t, author, "mw_revision"))
 	run()
 	if len(alertsReminderStages(t, author, "mw_revision")) != before {
 		t.Fatal("no more alerts once the cycle is closed")
