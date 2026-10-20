@@ -433,7 +433,7 @@ func TestTplRoundTripUploadsAndGenerates(t *testing.T) {
 	if b.Status != http.StatusAccepted {
 		t.Fatalf("bundle %d %s", b.Status, b.Body)
 	}
-	done := c.waitBundle(b.json(t)["id"].(string))
+	done := tplWaitBundle(t, c, b.json(t)["id"].(string))
 	items, _ := done["items"].([]any)
 	got := map[string]string{}
 	for _, it := range items {
@@ -467,4 +467,21 @@ func TestTplRoundTripUploadsAndGenerates(t *testing.T) {
 	if !found || len(res2.NotReady) == 0 {
 		t.Fatalf("designation gap not reported: %+v", res2.Gaps)
 	}
+}
+
+// tplWaitBundle waits longer than waitBundle: the round trip renders every
+// applicable register of the real catalogue.
+func tplWaitBundle(t *testing.T, c *client, id string) map[string]any {
+	t.Helper()
+	deadline := time.Now().Add(120 * time.Second)
+	for time.Now().Before(deadline) {
+		m := c.do("GET", "/bundles/"+id, nil).json(t)
+		switch m["status"] {
+		case "done", "partial", "failed":
+			return m
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	t.Fatalf("bundle %s did not finish", id)
+	return nil
 }

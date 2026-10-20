@@ -16,7 +16,7 @@ onMounted(async () => {
   try { await Promise.all([refreshDatasets(), refreshLocations()]); } catch (e) { error.value = e; }
   finally { loading.value = false; }
 });
-function uploaded(ds) { if (ds?.id) setQuery({dataset: ds.id}); }
+function uploaded(ds) { if (ds?.id) setQuery({dataset: ds.id, fresh: '1'}); } // fresh: the readiness ledger refreshes (workstream T)
 </script>
 
 <template>
@@ -27,7 +27,7 @@ function uploaded(ds) { if (ds?.id) setQuery({dataset: ds.id}); }
         <RLink to="/records/workspace/runs/new/sources" class="r-btn">Use in a Records run</RLink>
       </div>
       <ApiAlert :error="error" @dismiss="error = null" />
-      <DatasetUpload @uploaded="uploaded" />
+      <DatasetUpload :show-ledger="false" @uploaded="uploaded" />
 
       <section class="r-card r-flush r-section" aria-labelledby="r-ds-h">
         <div class="r-card-head"><h2 id="r-ds-h">Datasets</h2><span class="r-badge">{{ store.datasets?.length || 0 }}</span></div>
