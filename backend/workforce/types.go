@@ -495,6 +495,7 @@ type Finding struct {
 	// its family, legal reference and the rule's effective interval.
 	RuleID        string `json:"rule_id,omitempty"`
 	Family        string `json:"family,omitempty"`
+	Category      string `json:"category,omitempty"` // owner-facing top-level category
 	LegalRef      string `json:"legal_ref,omitempty"`
 	EffectiveFrom string `json:"effective_from,omitempty"`
 	EffectiveTo   string `json:"effective_to,omitempty"`
@@ -514,6 +515,7 @@ type ValidationReport struct {
 	CatalogueVersion string              `json:"catalogue_version,omitempty"`
 	Rules            []RuleOutcome       `json:"rules,omitempty"`
 	Families         []RuleFamilySummary `json:"families,omitempty"`
+	Categories       []RuleFamilySummary `json:"categories,omitempty"` // per category: family holds the category id
 	RuleTotals       *RuleFamilySummary  `json:"rule_totals,omitempty"`
 	// Owner run flags: RunBlocked is set when a stop_run rule failed (no
 	// registers or returns may be generated from this data); RegisterBlocks
