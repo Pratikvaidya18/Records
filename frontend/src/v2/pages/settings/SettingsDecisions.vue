@@ -344,6 +344,7 @@ async function doImport(apply) {
                   <li v-if="testResult.sent">A test message was sent.</li>
                 </ul>
               </div>
+              <label v-else-if="it.schema.type === 'enum'" class="r-field"><span>Value</span><select v-model="form.value" aria-label="Value"><option v-for="o in it.schema.options" :key="o" :value="o">{{ o }}</option></select></label>
               <label v-else-if="it.schema.type === 'bool'" class="r-field r-check"><input v-model="form.value" type="checkbox" aria-label="Value" /> <span>On</span></label>
               <label v-else-if="it.schema.type === 'int_list'" class="r-field"><span>Values (comma separated, {{ it.schema.min }} to {{ it.schema.max }})</span><input v-model="form.value" aria-label="Value" /></label>
               <div v-else-if="it.schema.type === 'int_map'" class="r-form-grid">

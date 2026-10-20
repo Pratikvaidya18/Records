@@ -66,6 +66,7 @@ type settingDef struct {
 	Min, Max    int64
 	MapKeys     []string // int_map: the keys every value must carry
 	MaxLen      int      // text
+	Options     []string // enum: allowed values
 	Default     func() any
 	Cap         string   // capability that changes the platform and environment values
 	OrgCap      string   // tenant capability that sets the caller's own org value ("" = only the platform sets org values)
@@ -305,6 +306,12 @@ func settingValidate(d settingDef, raw json.RawMessage) (json.RawMessage, string
 			return nil, m
 		}
 		out = n
+	case "enum":
+		var t string
+		if !dec(&t) || !contains(d.Options, t) {
+			return nil, "must be one of " + strings.Join(d.Options, ", ")
+		}
+		out = t
 	case "bool":
 		var b bool
 		if !dec(&b) {
@@ -429,6 +436,9 @@ func settingSchema(d settingDef) map[string]any {
 	}
 	if len(d.MapKeys) > 0 {
 		m["keys"] = d.MapKeys
+	}
+	if len(d.Options) > 0 {
+		m["options"] = d.Options
 	}
 	if d.Type == "provider" {
 		m["provider"] = providerByID[strings.TrimPrefix(d.Key, "providers.")]

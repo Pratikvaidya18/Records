@@ -255,7 +255,7 @@ func (s *Server) runInternalReminders(by string) (ReminderRun, error) {
 		ev = alertsEvaluate("internal", items, rs, plain, local, func(k string) bool { _, ok := x.Sent[k]; return ok })
 	})
 	run := ReminderRun{ID: newID("rmr_"), OrgID: "internal", By: by, At: now, Counts: map[string]int{}, Deferred: ev.Deferred}
-	base := alertsBaseURL()
+	base := s.publicBaseURL()
 	var fresh []alertsDelivery
 	err = st.mutate(func(x *alertsState) error {
 		for _, d := range ev.Deliveries {

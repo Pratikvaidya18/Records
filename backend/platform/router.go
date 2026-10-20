@@ -158,6 +158,10 @@ func (rt *router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			writeErr(w, e)
 			return
 		}
+		if e := rt.s.mfaGate(&rte, a); e != nil { // workstream K: two-factor enrolment policy (mfa.go)
+			writeErr(w, e)
+			return
+		}
 		rt.s.intakeServe(w, r, &rte, p, a) // workstream U: intake formats and control totals on uploads, then the handler (intake_formats.go)
 		return
 	}

@@ -4,4 +4,5 @@ import {defineAsyncComponent} from 'vue';
 
 export const K_PAGES = {
   'ADM-SET-01': [defineAsyncComponent(() => import('./SettingsDecisions.vue'))],
+  'CL-SEC-01': [defineAsyncComponent(() => import('./AccountSecurity.vue'))],
 };
