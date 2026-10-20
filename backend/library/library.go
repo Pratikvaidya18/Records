@@ -89,6 +89,9 @@ func Load() (*Catalogue, error) {
 			return nil, fmt.Errorf("%s: %w", name, err)
 		}
 	}
+	if err := applyLayoutRepairs(c); err != nil { // repairs.go (PG-27)
+		return nil, fmt.Errorf("layout repairs: %w", err)
+	}
 	return c, nil
 }
 

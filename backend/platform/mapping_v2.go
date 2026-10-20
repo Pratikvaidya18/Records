@@ -1006,7 +1006,8 @@ func (s *Server) convertFiles(w http.ResponseWriter, a *authCtx, files []mapFile
 		src = bHashParts(append([]string{"mapped-batch-v1"}, hs...)...)
 	}
 	ds := workforce.Dataset{ID: newID("ds_"), OrgID: a.Org.ID, Name: name, Origin: "upload", Periods: sortedPeriods(pu.months),
-		Employees: pu.employees, Months: pu.months, SourceHash: "sha256:" + src, CreatedAt: s.now(), Provenance: prov + mapSumNote(sums)}
+		Employees: pu.employees, Months: pu.months, SourceHash: "sha256:" + src, CreatedAt: s.now(), Provenance: prov + mapSumNote(sums),
+		MappedFields: filesMappedFields(files)}
 	if err := s.repo.PutDataset(ds); err != nil {
 		return repoErr(err)
 	}

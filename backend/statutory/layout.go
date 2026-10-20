@@ -946,8 +946,8 @@ table.g td.note{text-align:center;color:%s;font-style:normal}
 	d.WriteString("</style></head><body>\n")
 	prof := lp.Prof
 	total := prof.Total
-	serialOf := func(pi int) int { return prof.Front + pi + 1 }
-	if prof.Front > 0 {
+	serialOf := func(pi int) int { return prof.Front + prof.Offset + pi + 1 }
+	if prof.Front > 0 && !prof.Cont {
 		d.WriteString("<div class=\"pg\" data-page=\"1\" data-kind=\"opening-certificate\">\n")
 		fmt.Fprintf(&d, "<div class=\"ps\">%s</div>\n", esc(prof.serialLine(m, 1)))
 		d.WriteString("<div class=\"ct\"><div class=\"rule\"><i></i></div><div class=\"oc\"><h1>Certificate of opening</h1>\n")
@@ -1006,7 +1006,7 @@ table.g td.note{text-align:center;color:%s;font-style:normal}
 		d.WriteString("</div>\n")
 	}
 	for k := 0; k < prof.Blank; k++ { // blank ruled pages that keep the bound book's page count
-		n := prof.Front + len(lp.Pages) + k + 1
+		n := prof.Front + prof.Offset + len(lp.Pages) + k + 1
 		fmt.Fprintf(&d, "<div class=\"pg\" data-page=\"%d\" data-kind=\"blank-ruled\">\n", n)
 		fmt.Fprintf(&d, "<div class=\"ps\">%s</div>\n", esc(prof.serialLine(m, n)))
 		d.WriteString("<div class=\"ct\"><div class=\"rule\"><i></i></div>\n")
