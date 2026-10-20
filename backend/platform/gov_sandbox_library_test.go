@@ -15,7 +15,7 @@ func TestGovSandboxFailsOnInvalidLibraryChange(t *testing.T) {
 	var list struct {
 		Items []govObligationRow `json:"items"`
 	}
-	decodeInto(t, author.do("GET", "/gov/rr/obligations?kind=register&status=NOT_FOUND&state=Karnataka", nil), &list)
+	decodeInto(t, author.do("GET", "/gov/rr/obligations?kind=register&state=Karnataka", nil), &list)
 	if len(list.Items) == 0 {
 		t.Fatal("no obligation to edit")
 	}
