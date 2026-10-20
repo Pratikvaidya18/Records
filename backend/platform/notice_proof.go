@@ -67,7 +67,7 @@ type NoticeProof struct {
 	ItemID      string     `json:"item_id"`
 	Title       string     `json:"title"`
 	Lang        string     `json:"lang"`
-	DisplayedOn string     `json:"displayed_on"`           // YYYY-MM-DD (from the user, else the capture date)
+	DisplayedOn string     `json:"displayed_on"`          // YYYY-MM-DD (from the user, else the capture date)
 	CapturedAt  string     `json:"captured_at,omitempty"` // EXIF DateTimeOriginal, the only metadata kept
 	Fingerprint string     `json:"fingerprint"`           // notice content at upload time
 	ContentType string     `json:"content_type"`
@@ -252,8 +252,8 @@ type noticeProofCover struct {
 	Status    string       `json:"status"` // proven | expiring | expired | renewal_needed | pending_review | rejected | missing
 	Reason    string       `json:"reason"`
 	ExpiresOn string       `json:"expires_on,omitempty"`
-	Proof     *NoticeProof `json:"proof,omitempty"`   // the accepted proof in force
-	Latest    *NoticeProof `json:"latest,omitempty"`  // the newest upload
+	Proof     *NoticeProof `json:"proof,omitempty"`  // the accepted proof in force
+	Latest    *NoticeProof `json:"latest,omitempty"` // the newest upload
 	History   int          `json:"uploads"`
 }
 

@@ -176,9 +176,9 @@ type Bundle struct {
 
 // Repository is the persistence port. Keep it narrow (see package comment).
 type Repository interface {
-	adminRepository // phase 2: administration (store_admin.go)
-	quickRepository // phase 2 Q: saved bundle presets (store_quick.go)
-	amendRepository // phase 2 O2: amendments after lock (store_amend.go)
+	adminRepository       // phase 2: administration (store_admin.go)
+	quickRepository       // phase 2 Q: saved bundle presets (store_quick.go)
+	amendRepository       // phase 2 O2: amendments after lock (store_amend.go)
 	noticeProofRepository // phase 2 O2: display-notice proof (notice_proof.go)
 	yearEndRepository     // phase 2 O2: year-end consolidation (yearend.go)
 	// CreateAccount stores a new user, org and trial subscription atomically.
