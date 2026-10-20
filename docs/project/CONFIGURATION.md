@@ -77,3 +77,115 @@ engineering constants 10.
 Remaining hard-coded text: `platform/scope.go:351` ("Old law: wage period ends on or before 20-11-2025") and the
 notices field help in `notices/fields.go:78` still print the date literally; they should read the governed
 commencement (owners H and the notices engine).
+
+## Register layouts: every property is editable in the register builder (workstream D)
+
+Owner instruction (20 Oct 2026): everything about a register must be editable in the register builder, so users can
+close finishing work and edge cases from the front end, without editing code or JSON. Layouts come from three sources:
+library entries (owner catalogue and Karma pack), owner templates (`catalogue.ownertpl`) and researched official
+entries. All three have the same `workforce.FormatEntry` shape, and the builder edits it directly.
+
+**Change control** is the same for every row below. The builder saves an autosaved draft with a revision history. The
+draft goes into a release with sandbox evidence, which a checker reviews and a publisher publishes from a chosen
+effective date (GOV04; author ≠ checker ≠ publisher). Each version is date-effective, so a wage period uses the version
+in force on its first day. Nothing reaches tenants unreviewed.
+
+Obligation-level changes are draft changes released the same way (ADM-LIB-02, ADM-TPL-05): links, applicability and
+verification.
+
+"Before" means the state on 19 Oct 2026. "Now" means the state after this change.
+
+### Entry metadata (step 2 "Scope")
+
+| Property | JSON | Before | Now |
+|---|---|---|---|
+| Title | `title` | Editable | Editable |
+| Form code | `form_code` | Editable | Editable |
+| Act | `act_code` (`act` derived) | Editable | Editable |
+| State or Central | `state` | Editable | Editable |
+| Rule reference | `rule_ref` | Editable, not checked | Editable; checked as plain text |
+| Regime (old law / Labour Codes) | `regime` | Editable | Editable |
+| Valid from / to (the form's own validity) | `valid_from`, `valid_to` | Editable, but publication overwrote it with the effective dates | Editable; the published entry keeps the narrower of the form's validity and the version timeline |
+| Kind | `kind` | Editable | Editable |
+| Frequency | `frequency` | Editable | Editable |
+| Establishment types | `establishment_types` | Editable | Editable |
+| Inspections | `inspections` | **Not editable** | Checkboxes; validated against the known list |
+| Language / bilingual headings | `language`, `local_language`, `local_labels` | Editable (second-language heading per column) | Editable |
+| Notes for the checker | draft `notes` | **Not editable** | Text box; shown in the release |
+| Document type | draft `doc_type` | Editable | Editable |
+
+### Printed text (steps 2 and 3)
+
+| Property | JSON | Before | Now |
+|---|---|---|---|
+| Title lines | `title_lines` | Editable | Editable |
+| Header fields (label and binding) | `header_fields` | Editable (add, remove, bind) | Editable |
+| Footer lines | `footer_lines` | Editable | Editable |
+
+### Columns (steps 3 to 5)
+
+| Property | JSON | Before | Now |
+|---|---|---|---|
+| Add, remove, reorder | `columns[]` | Editable (blocks, single column, drag and arrows) | Editable |
+| Heading | `label` | Editable | Editable, with the issue shown next to the field |
+| Group (shared heading) | `group` | Editable | Editable |
+| Column number | `number` | Editable (with "number 1, 2, 3…") | Editable |
+| Binding to a field | `binding` | Editable (field picker, confirm suggestions, filled by hand) | Editable; bindable from the column row |
+| Calculation | `binding` `op.*` | Add only | Add and edit in place |
+| Constant text | `binding` `const:<text>` | **Not available** | "Print a constant text" (1–80 characters, plain text, never a formula) |
+| Minimum width | `width_mm` | **Not available** | 5–150 mm |
+| Wrap | `no_wrap` | **Not available** | "Keep each value on one line" |
+| Total row | `total` | **Not available** (money columns only) | Automatic, sum, or none |
+| Source cell, header rows, data start row | `cell`, `col`, `header_rows`, `data_start_row` | Read-only | Read-only on purpose: they record where the owner template's text came from (provenance), not how the register prints |
+
+### Page (step 6)
+
+| Property | JSON | Before | Now |
+|---|---|---|---|
+| Page size, orientation | `page.size`, `page.orientation` | Editable | Editable |
+| Margins, watermark zone | `page.margin_*_mm`, `page.watermark_zone` | Editable | Editable |
+| Repeat headings | `page.repeat_headers` | Editable (always on for registers) | Editable |
+| Print profile | `page.print_profile` | **Not available** | Any of O1's print profiles (A3 or Legal bound register, …); an organisation's own profile wins |
+| Wide registers | `page.split_wide` | **Not available**: registers wider than A3 were blocked | Printed in up to four parts, each repeating the serial number and the employee (default), or kept in one part |
+
+### Applicability and the coverage model
+
+| Property | Where | Before | Now |
+|---|---|---|---|
+| Which organisations | layout scope (global / one organisation) | Editable | Editable |
+| Which locations and contractors | draft `applies` (organisation layouts) | **Not available** | Tick the locations and contractors. Elsewhere the engine reports the register "not applicable" with the reason |
+| Link a layout to an obligation | `obligation_edit.template_format_id` | Editable (ADM-LIB-02) | Editable |
+| Unlink | `obligation_edit.unlink_template` | **Not available** | "Unlink" in the obligation editor; generation is blocked until a new template is chosen |
+| Obligation not applicable | `obligation_edit.not_applicable` with reason | **Not available** | "Mark not applicable" with a reason of at least 10 characters; "Make it applicable again" reverses it |
+| Verified against the notified form | change `layout_verify` (citation, optional gazette PDF) | **Not available** | ADM-TPL-05. Once its release is published, the layout's origin becomes `verified_official`, and `GET /gov/coverage` counts it as official, not as an owner template |
+
+### Creating registers
+
+| Action | Before | Now |
+|---|---|---|
+| Start from an existing format | Library search by exact phrase | One picker over the library, owner templates, researched forms and the builder's own layouts, with state, Act, form-code and source filters. The copy always gets its own id and history. The screen says the original does not change, and a test proves the source stays byte-identical after the copy is edited, published and used in a bundle |
+| Replace a library format itself | `replace: true` on the copy request | A separate, explicit action ("Fix in builder", with a confirmation dialog and `confirm_replace` set to the format id), still reviewed before it replaces anything |
+| Start from scratch | Editable | Editable |
+| Copy to other states | **Not available** | "Copy this layout to other states" creates one independent draft per state |
+
+### API added
+
+- `GET /gov/orgs/{id}/locations`
+- `POST /gov/layouts/{id}/clone`
+- `POST /gov/layouts` with `start: "layout"` and `confirm_replace`
+- `POST /gov/rr/assets/gazette` (PDF only, 15 MB)
+- `GET /gov/coverage` (live coverage over the published library)
+- Change kind `layout_verify`
+- `obligation_edit` fields `unlink_template`, `not_applicable`, `not_applicable_reason` and `applicable_again`
+
+### Tests
+
+- Go (`backend/platform/gov_config_test.go`):
+  - `TestGovBuilderEditsEveryEntryProperty`
+  - `TestGovColumnPrintOptionsRender`
+  - `TestGovLayoutApplicabilityByLocation`
+  - `TestGovObligationUnlinkAndNotApplicable`
+  - `TestGovLayoutVerificationCountsAsOfficial`
+  - `TestGovCopyLeavesTheOriginalUnchanged`
+- Go (`gov_test.go`): `TestGovOverflowShownBeforeApproval` covers splitting into parts.
+- Vitest (`frontend/tests/v2-governance.test.js`): the "everything about a register is editable" group.

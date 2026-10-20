@@ -74,6 +74,7 @@ func (s *Server) registerGovernanceRoutes(rt *router) {
 	rt.addCap("POST", "/gov/rr/matching/preview", "layout.read", s.handleGovMatchPreview)
 	rt.addCap("GET", "/gov/rr/assets", "layout.read", s.handleGovListAssets)
 	rt.addCap("POST", "/gov/rr/assets/zip", "layout.write", s.handleGovIngestZip)
+	rt.addCap("POST", "/gov/rr/assets/gazette", "layout.write", s.handleGovUploadGazette)
 	rt.addCap("GET", "/gov/rr/assets/{id}/preview", "layout.read", s.handleGovAssetPreview)
 	rt.addCap("POST", "/gov/rr/assets/{id}/layout", "layout.write", s.handleGovAssetLayout)
 	rt.addCap("GET", "/gov/rr/queue", "layout.read", s.handleGovResolverQueue)
@@ -88,6 +89,9 @@ func (s *Server) registerGovernanceRoutes(rt *router) {
 	rt.addCap("GET", "/gov/fields", "layout.read", s.handleGovFields)
 	rt.addCap("GET", "/gov/test-datasets", "layout.read", s.handleGovTestDatasets)
 	rt.addCap("GET", "/gov/orgs", "layout.read", s.handleGovOrgs)
+	rt.addCap("POST", "/gov/layouts/{id}/clone", "layout.write", s.handleGovCloneLayout)
+	rt.addCap("GET", "/gov/coverage", "layout.read", s.handleGovCoverage)
+	rt.addCap("GET", "/gov/orgs/{id}/locations", "layout.read", s.handleGovOrgLocations)
 	rt.addCap("GET", "/gov/layouts", "layout.read", s.handleGovListLayouts)
 	rt.addCap("POST", "/gov/layouts", "layout.write", s.handleGovCreateLayout)
 	rt.addCap("POST", "/gov/layouts/import", "layout.write", s.handleGovImportLayout)
@@ -216,7 +220,7 @@ func (v govEngineView) Validate(ds workforce.Dataset, locs []workforce.Location,
 	return v.current().Validate(ds, locs, periods, tier)
 }
 func (v govEngineView) Resolve(lib workforce.Library, locs []workforce.Location, req workforce.BundleRequest) []workforce.Applicability {
-	return v.current().Resolve(lib, locs, req)
+	return v.s.govLimitApplicability(v.current().Resolve(lib, locs, req), locs)
 }
 func (v govEngineView) Restructure(ds workforce.Dataset, period string) workforce.RestructureReport {
 	return v.current().Restructure(ds, period)
@@ -324,6 +328,7 @@ func (o govOverlayLib) Get(id string) (workforce.FormatEntry, bool) {
 func (s *Server) govReload() error {
 	var pubs []GovLibraryPublication
 	var retired map[string]string
+	var verified map[string]govLayoutVerify
 	var overlay []compliance.Param
 	var cfg GovConfig
 	var hasCfg bool
@@ -334,7 +339,7 @@ func (s *Server) govReload() error {
 			}
 		}
 		overlay = govPublishedOverlay(g)
-		retired = govRetirements(g)
+		retired, verified = govRetirements(g), govVerifications(g)
 		cfg, hasCfg = govActiveConfig(g)
 	})
 	g := &s.gov
@@ -344,8 +349,8 @@ func (s *Server) govReload() error {
 	if err != nil {
 		return err
 	}
-	if len(retired) > 0 {
-		global = govRetiredLib{base: global, retired: retired}
+	if len(retired) > 0 || len(verified) > 0 {
+		global = govRetiredLib{base: global, retired: retired, verified: verified}
 	}
 	perOrg := map[string]workforce.Library{}
 	for org, extra := range byOrg {

@@ -35,7 +35,7 @@ const layouts = ref([]);
 const loading = ref(true);
 const error = ref(null);
 const notice = ref('');
-const start = reactive({mode: '', title: '', q: '', results: [], picked: '', file: null, sheets: null, sheet: '', heading: 0, group: 0, busy: false});
+const start = reactive({mode: '', title: '', q: '', state: '', act: '', source: '', form: '', results: [], picked: '', file: null, sheets: null, sheet: '', heading: 0, group: 0, busy: false});
 
 async function loadRefs() {
   const [f, t] = await Promise.all([g('/fields'), g('/test-datasets')]);
@@ -50,11 +50,26 @@ async function loadList() {
 // The library is fetched once and filtered here so that every word counts
 // ("Karnataka wages" finds Karnataka wage registers), not the exact phrase.
 const allFormats = ref([]);
+// SOURCE_TEXT names where a format comes from, for the "start from" picker.
+const SOURCE_TEXT = {owner_template_v3: 'Owner template', researched_official: 'Researched official form', karma_pack_v1: 'Karma registers pack',
+  records_builder: 'Published builder layout', verified_official: 'Verified official form', layout: 'Builder layout (draft or published)'};
+const sourceOf = f => f.source?.origin === 'layout' ? 'layout' : (SOURCE_TEXT[f.source?.origin] ? f.source.origin : 'library');
 async function searchFormats() {
-  if (!allFormats.value.length) allFormats.value = (await api('/library')).formats || [];
+  if (!allFormats.value.length) {
+    const [lib, lay] = await Promise.all([api('/library'), g('/layouts').catch(() => ({items: []}))]);
+    // builder layouts (any status) can be copied too; their drafts are not in the library
+    const own = (lay.items || []).map(l => ({id: l.id, layout: true, form_code: l.form_code, title: l.title, state: l.state, act_code: l.act_code, column_count: l.columns, source: {origin: 'layout'}}));
+    allFormats.value = [...own, ...(lib.formats || [])];
+  }
   const words = start.q.toLowerCase().split(/\s+/).filter(Boolean);
-  start.results = allFormats.value.filter(f => words.every(w => [f.id, f.form_code, f.title, f.state, f.act_code, f.act].join(' ').toLowerCase().includes(w))).slice(0, 40);
+  const fc = start.form.trim().toLowerCase();
+  start.results = allFormats.value.filter(f => (!start.state || f.state === start.state) && (!start.act || f.act_code === start.act) && (!start.source || sourceOf(f) === start.source)
+    && (!fc || (f.form_code || '').toLowerCase().includes(fc))
+    && words.every(w => [f.id, f.form_code, f.title, f.state, f.act_code, f.act].join(' ').toLowerCase().includes(w))).slice(0, 60);
 }
+const pickStates = computed(() => [...new Set(allFormats.value.map(f => f.state).filter(Boolean))].sort());
+const pickActs = computed(() => [...new Set(allFormats.value.map(f => f.act_code).filter(Boolean))].sort());
+watch(() => [start.state, start.act, start.source, start.form], () => searchFormats().catch(() => {}));
 watch(() => start.mode, m => { if (m === 'copy' && !start.results.length) searchFormats().catch(e => { error.value = e; }); });
 let qTimer;
 watch(() => start.q, () => { clearTimeout(qTimer); qTimer = setTimeout(() => searchFormats().catch(() => {}), 250); });
@@ -67,8 +82,10 @@ async function loadNeeds() {
 }
 async function fixFormat(f) {
   if (f.layout_id) { open(f.layout_id, 'bind'); return; }
+  // replacing a library format is never the default: say so and ask first
+  if (!window.confirm(`Fix ${f.id} itself? Your draft will replace this library format for every organisation once it is approved and published from a date. To make a separate register instead, use "Start from an existing format".`)) return;
   needs.busy = f.id; error.value = null;
-  try { const l = await g('/layouts', {method: 'POST', body: {start: 'copy', format_id: f.id, replace: true}}); open(l.id, 'columns'); }
+  try { const l = await g('/layouts', {method: 'POST', body: {start: 'copy', format_id: f.id, replace: true, confirm_replace: f.id}}); open(l.id, 'columns'); }
   catch (e) { if (e.body?.layout_id) open(e.body.layout_id, 'bind'); else error.value = e; }
   finally { needs.busy = ''; }
 }
@@ -86,7 +103,9 @@ async function editPublished(item) {
 async function createFrom(mode) {
   start.busy = true; error.value = null;
   try {
-    const body = mode === 'copy' ? {start: 'copy', format_id: start.picked, title: start.title} : {start: 'blank', title: start.title};
+    const picked = allFormats.value.find(f => f.id === start.picked);
+    const body = mode !== 'copy' ? {start: 'blank', title: start.title}
+      : picked?.layout ? {start: 'layout', layout_id: picked.id, title: start.title} : {start: 'copy', format_id: start.picked, title: start.title};
     const l = await g('/layouts', {method: 'POST', body});
     open(l.id, 'scope');
   } catch (e) { error.value = e; } finally { start.busy = false; }
@@ -125,6 +144,8 @@ function setLayout(l) {
   L.value = l; applying = true;
   draft.value = clone(l.draft);
   draft.value.local_labels = draft.value.local_labels || {};
+  draft.value.entry.inspections ||= [];
+  draft.value.entry.establishment_types ||= [];
   lastSnap = JSON.stringify(draft.value);
   save.rev = l.revision; save.state = 'saved'; save.conflict = null;
   setTimeout(() => { applying = false; }, 0);
@@ -249,6 +270,43 @@ const calcCols = computed(() => cols.value.filter(c => /^op\.|^calc\./.test(c.bi
 const editableCalc = c => /^op\./.test(c.binding);
 const expert = ref(false);
 const histOpen = ref(false);
+
+// ---------- copy to other states ----------
+const cloneSel = reactive({states: [], busy: false, done: []});
+async function cloneToStates() {
+  cloneSel.busy = true; error.value = null;
+  try {
+    await autosave();
+    const r = await g(`/layouts/${encodeURIComponent(L.value.id)}/clone`, {method: 'POST', body: {states: cloneSel.states}});
+    cloneSel.done = r.items || []; cloneSel.states = [];
+    notice.value = `${cloneSel.done.length} copy(ies) made, one per state. Each is a separate draft to edit and send for review; this layout is unchanged.`;
+  } catch (e) { error.value = e; } finally { cloneSel.busy = false; }
+}
+
+// ---------- where it applies (organisation layouts) ----------
+const orgLocs = reactive({org: '', items: [], contractors: []});
+watch(() => [scopeSel.scope, scopeSel.org], async ([sc, org]) => {
+  if (sc !== 'org' || !org || orgLocs.org === org) return;
+  try { const r = await g(`/orgs/${encodeURIComponent(org)}/locations`); Object.assign(orgLocs, {org, items: r.items || [], contractors: r.contractors || []}); } catch (e) { error.value = e; }
+}, {immediate: true});
+function appliesList(k) { return draft.value?.applies?.[k] || []; }
+function toggleApplies(k, v, on) {
+  const a = (draft.value.applies ||= {location_ids: [], contractors: []});
+  a[k] = (a[k] || []).filter(x => x !== v);
+  if (on) a[k].push(v);
+  if (!a.location_ids?.length && !a.contractors?.length) draft.value.applies = null;
+}
+
+// ---------- constant text columns ----------
+function setConstant(c) {
+  const cur = c.binding?.startsWith('const:') ? c.binding.slice(6) : '';
+  const t = window.prompt(`Text printed in every row of “${c.label}” (up to 80 characters, plain text):`, cur);
+  if (t === null) return;
+  const v = t.trim();
+  if (!v || v.length > 80 || /^[=+\-@]/.test(v)) { error.value = {message: 'A constant is 1 to 80 characters of plain text and cannot start with = + - or @.'}; return; }
+  c.binding = 'const:' + v; c.confidence = 1;
+}
+const optOpen = ref('');
 
 // ---------- preview ----------
 const pv = reactive({test: '', dataset: 'demo', location: '', period: '', url: '', img: '', busy: false, pages: '', missing: '', sha: '', imgNote: ''});
@@ -412,6 +470,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKeys); window.re
 
 const saveText = computed(() => ({saved: `Saved · revision ${save.rev}`, saving: 'Saving…', unsaved: 'Unsaved changes', error: 'Not saved', conflict: 'Someone saved a newer revision'}[save.state]));
 const est = computed(() => ref_.scope.establishment_types || []);
+const INSPECTION_TEXT = {labour: 'Labour department', pf: 'Provident fund (EPFO)', esi: 'ESI', pt: 'Professional tax', lwf: 'Labour welfare fund', factory: 'Factories', bocw: 'Building and construction'};
 const EST_TEXT = {shop: 'Shop', commercial: 'Commercial establishment', factory: 'Factory', contractor_site: 'Contractor site', bocw_site: 'Building / construction site'};
 const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Labour Codes (from 21 Nov 2025)', any: 'Either'};
 </script>
@@ -442,12 +501,19 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
           <label class="r-field"><span>Name of the register (you can change it later)</span><input v-model="start.title" aria-label="Register name" placeholder="For example: Register of wages (client format)" /></label>
           <template v-if="start.mode === 'copy'">
             <form class="r-row" @submit.prevent="searchFormats"><label class="r-field gb-grow"><span>Find the format to copy</span><input v-model="start.q" type="search" aria-label="Search the format library" placeholder="Any words: state, Act, form number or title, e.g. Karnataka wages" /></label><button class="r-btn" type="submit">Search</button></form>
-            <p class="r-xs r-muted">Every word you type must appear; the list updates as you type. Pick one, then create the draft.</p>
+            <div class="r-form-grid gb-pickfilters">
+              <label class="r-field"><span>State</span><select v-model="start.state" aria-label="Filter by state"><option value="">Any state</option><option v-for="x in pickStates" :key="x" :value="x">{{ x }}</option></select></label>
+              <label class="r-field"><span>Act</span><select v-model="start.act" aria-label="Filter by Act"><option value="">Any Act</option><option v-for="x in pickActs" :key="x" :value="x">{{ x }}</option></select></label>
+              <label class="r-field"><span>Form number</span><input v-model="start.form" aria-label="Filter by form number" placeholder="e.g. XIII" /></label>
+              <label class="r-field"><span>Source</span><select v-model="start.source" aria-label="Filter by source"><option value="">Every source</option><option value="library">Records library</option><option v-for="(t, k) in SOURCE_TEXT" :key="k" :value="k">{{ t }}</option></select></label>
+            </div>
+            <p class="r-xs r-muted">Searches the whole library, the owner templates, researched official forms and the builder's own layouts. Every word you type must appear; the list updates as you type.</p>
+            <p class="r-alert r-info gb-original" role="note"><strong>The original will not change.</strong> You get a new register with its own id and version history. Fixing a library format itself is a separate action ("Library formats needing bindings" below) and is reviewed before it replaces anything.</p>
             <ul class="gb-results">
-              <li v-for="f in start.results" :key="f.id"><label class="r-check"><input v-model="start.picked" type="radio" name="gb-format" :value="f.id" /> <strong>{{ f.form_code }}</strong> {{ f.title }} <span class="r-muted r-small">· {{ f.state }} · {{ f.act_code }} · {{ f.column_count }} columns</span></label></li>
+              <li v-for="f in start.results" :key="f.id"><label class="r-check"><input v-model="start.picked" type="radio" name="gb-format" :value="f.id" /> <strong>{{ f.form_code }}</strong> {{ f.title }} <span class="r-muted r-small">· {{ f.state }} · {{ f.act_code }} · {{ f.column_count }} columns · {{ SOURCE_TEXT[sourceOf(f)] || 'Records library' }}</span></label></li>
               <li v-if="!start.results.length" class="r-muted r-small">{{ allFormats.length ? 'No format has all of these words. Try fewer words, or the form number alone.' : 'Loading the library…' }}</li>
             </ul>
-            <button type="button" class="r-btn r-primary" :disabled="!start.picked || start.busy" @click="createFrom('copy')">Create draft from this format</button>
+            <button type="button" class="r-btn r-primary" :disabled="!start.picked || start.busy" @click="createFrom('copy')">Create a new register from this format</button>
           </template>
           <template v-else-if="start.mode === 'import'">
             <label class="r-field"><span>Owner workbook (.xlsx)</span><input type="file" accept=".xlsx" aria-label="Owner workbook" @change="start.file = $event.target.files[0]; start.sheets = null" /></label>
@@ -554,11 +620,26 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
               <fieldset class="r-section-sm"><legend class="r-label">Applies to these establishments</legend>
                 <div class="r-checks"><label v-for="t in est" :key="t" class="r-check"><input v-model="draft.entry.establishment_types" type="checkbox" :value="t" :disabled="!write" /> {{ EST_TEXT[t] || t }}</label></div>
               </fieldset>
+              <fieldset class="r-section-sm"><legend class="r-label">Inspections it is produced for</legend>
+                <div class="r-checks"><label v-for="t in ref_.scope.inspections || []" :key="t" class="r-check"><input v-model="draft.entry.inspections" type="checkbox" :value="t" :disabled="!write" /> {{ INSPECTION_TEXT[t] || t }}</label></div>
+              </fieldset>
               <fieldset class="r-section-sm"><legend class="r-label">Who can use it once published</legend>
                 <label class="gb-radio"><input v-model="scopeSel.scope" type="radio" value="global" :disabled="!write" /> <span>Every organisation (global library)</span></label>
                 <label class="gb-radio"><input v-model="scopeSel.scope" type="radio" value="org" :disabled="!write" /> <span>Only one organisation (a client format)</span></label>
                 <label v-if="scopeSel.scope === 'org'" class="r-field"><span>Organisation</span><select v-model="scopeSel.org" aria-label="Organisation"><option value="">Choose…</option><option v-for="o in orgs" :key="o.id" :value="o.id">{{ o.name }}</option></select></label>
               </fieldset>
+              <fieldset v-if="scopeSel.scope === 'org' && orgLocs.items.length" class="r-section-sm gb-applies"><legend class="r-label">Limit it to some locations or contractors (optional)</legend>
+                <p class="r-xs r-muted">Leave everything unticked to use it wherever the rules apply it. Ticked: only there; elsewhere it shows as not applicable with the reason.</p>
+                <div class="r-checks"><label v-for="x in orgLocs.items" :key="x.id" class="r-check"><input type="checkbox" :checked="appliesList('location_ids').includes(x.id)" :disabled="!write" :aria-label="'Only at ' + x.name" @change="toggleApplies('location_ids', x.id, $event.target.checked)" /> {{ x.name }} <span class="r-xs r-muted">{{ x.state }}</span></label></div>
+                <div v-if="orgLocs.contractors.length" class="r-checks r-section-sm"><label v-for="c in orgLocs.contractors" :key="c" class="r-check"><input type="checkbox" :checked="appliesList('contractors').includes(c)" :disabled="!write" :aria-label="'Only for ' + c" @change="toggleApplies('contractors', c, $event.target.checked)" /> {{ c }}</label></div>
+              </fieldset>
+              <label class="r-field r-section-sm"><span>Notes for the checker (optional)</span><textarea v-model="draft.notes" rows="2" maxlength="2000" :disabled="!write" aria-label="Notes for the checker" placeholder="What you changed and why, the source you followed"></textarea></label>
+              <details class="r-section-sm gb-clone"><summary><strong>Copy this layout to other states</strong></summary>
+                <p class="r-xs r-muted">Makes one new draft per state, each with its own id, history and review. This layout does not change. Edit each copy for its state's rules before sending it for review.</p>
+                <div class="r-checks gb-clone-states"><label v-for="x in ref_.scope.states.filter(x => x !== draft.entry.state && x !== 'Central')" :key="x" class="r-check"><input v-model="cloneSel.states" type="checkbox" :value="x" :disabled="!write" /> {{ x }}</label></div>
+                <button type="button" class="r-btn r-sm" :disabled="!write || !cloneSel.states.length || cloneSel.busy" @click="cloneToStates">{{ cloneSel.busy ? 'Copying…' : `Make ${cloneSel.states.length || ''} copy(ies)` }}</button>
+                <ul v-if="cloneSel.done.length" class="r-small"><li v-for="c in cloneSel.done" :key="c.id"><a :href="`${BASE}?layout=${c.id}`" @click.prevent="open(c.id)">{{ c.state }}: {{ c.title }}</a> <span class="r-xs r-muted">{{ c.format_id }}</span></li></ul>
+              </details>
               <div class="r-form-grid r-section-sm">
                 <label class="r-field"><span>Lines printed above the header (one per line)</span><textarea :value="lines('title_lines')" rows="3" :disabled="!write" aria-label="Title lines" @input="setLines('title_lines', $event.target.value)"></textarea></label>
                 <label class="r-field"><span>Footer lines (for example signature captions)</span><textarea :value="lines('footer_lines')" rows="3" :disabled="!write" aria-label="Footer lines" @input="setLines('footer_lines', $event.target.value)"></textarea></label>
@@ -596,7 +677,8 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
                 <table class="r-table gb-cols">
                   <thead><tr><th scope="col" class="c-order"><span class="r-sr">Order</span></th><th scope="col" class="c-no">No.</th><th scope="col" class="c-head">Heading</th><th v-if="draft.local_language" scope="col" class="c-local">{{ ref_.scope.languages[draft.local_language] }}</th><th scope="col" class="c-group">Group</th><th scope="col" class="c-field">Field</th><th scope="col" class="c-act"><span class="r-sr">Actions</span></th></tr></thead>
                   <tbody>
-                    <tr v-for="(c, i) in cols" :key="c.key" :draggable="write" :class="{drag: dragFrom === i}" @dragstart="dragFrom = i" @dragover.prevent @drop="onDrop(i)">
+                    <template v-for="(c, i) in cols" :key="c.key">
+                    <tr :draggable="write" :class="{drag: dragFrom === i}" @dragstart="dragFrom = i" @dragover.prevent @drop="onDrop(i)">
                       <td class="r-nowrap"><span class="gb-handle" aria-hidden="true">⋮⋮</span><button type="button" class="r-btn r-sm r-ghost" :disabled="!write || i === 0" :aria-label="'Move column ' + (i + 1) + ' up'" @click="move(i, -1)">↑</button><button type="button" class="r-btn r-sm r-ghost" :disabled="!write || i === cols.length - 1" :aria-label="'Move column ' + (i + 1) + ' down'" @click="move(i, 1)">↓</button></td>
                       <td><input v-model="c.number" class="gb-num" :aria-label="'Column ' + (i + 1) + ' number'" :disabled="!write" /></td>
                       <td><input v-model="c.label" :aria-label="'Column ' + (i + 1) + ' heading'" :disabled="!write" placeholder="Heading as printed, e.g. Mobile number" :aria-invalid="colIssues(i).some(x => x.level === 'error') || null" />
@@ -604,8 +686,16 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
                       <td v-if="draft.local_language"><input v-model="draft.local_labels[c.key]" :aria-label="'Column ' + (i + 1) + ' local heading'" :disabled="!write" /></td>
                       <td><input v-model="c.group" list="gb-groups" :aria-label="'Column ' + (i + 1) + ' group'" :disabled="!write" /></td>
                       <td class="r-small">{{ describeBinding(c.binding, byBinding) }} <button type="button" class="r-link-btn r-xs" :disabled="!write" :aria-label="'Choose field for column ' + (i + 1)" @click="pick({type: 'col', key: c.key}, {title: 'Field for “' + (c.label || 'column ' + (i + 1)) + '”'})">{{ c.binding ? 'Change' : 'Choose field' }}</button></td>
-                      <td><button v-if="editableCalc(c)" type="button" class="r-btn r-sm r-ghost" :disabled="!write" :aria-label="'Edit calculation ' + c.label" @click="editCalc(c); go('calc')">Edit</button><button type="button" class="r-btn r-sm r-ghost" :disabled="!write" :aria-label="'Remove column ' + (i + 1)" @click="removeColumn(i)">Remove</button></td>
+                      <td><button v-if="editableCalc(c)" type="button" class="r-btn r-sm r-ghost" :disabled="!write" :aria-label="'Edit calculation ' + c.label" @click="editCalc(c); go('calc')">Edit</button><button type="button" class="r-btn r-sm r-ghost" :aria-expanded="optOpen === c.key" :aria-label="'Print options of column ' + (i + 1)" @click="optOpen = optOpen === c.key ? '' : c.key">Options</button><button type="button" class="r-btn r-sm r-ghost" :disabled="!write" :aria-label="'Remove column ' + (i + 1)" @click="removeColumn(i)">Remove</button></td>
                     </tr>
+                    <tr v-if="optOpen === c.key" class="gb-colopts"><td></td><td :colspan="draft.local_language ? 6 : 5">
+                      <div class="r-row">
+                        <label class="r-field"><span>Minimum width (mm, empty = automatic)</span><input :value="c.width_mm || ''" type="number" min="5" max="150" :disabled="!write" :aria-label="'Column ' + (i + 1) + ' width'" @input="c.width_mm = $event.target.value === '' ? undefined : +$event.target.value" /></label>
+                        <label class="r-check"><input v-model="c.no_wrap" type="checkbox" :disabled="!write" :aria-label="'Column ' + (i + 1) + ' on one line'" /> Keep each value on one line</label>
+                        <label class="r-field"><span>Total row</span><select :value="c.total || ''" :disabled="!write" :aria-label="'Column ' + (i + 1) + ' total'" @change="c.total = $event.target.value || undefined"><option value="">Automatic (money columns)</option><option value="sum">Add up this column</option><option value="none">No total</option></select></label>
+                        <button type="button" class="r-btn r-sm" :disabled="!write" :aria-label="'Constant text for column ' + (i + 1)" @click="setConstant(c)">Print a constant text</button>
+                      </div></td></tr>
+                    </template>
                     <tr v-if="!cols.length"><td colspan="7" class="r-empty">No columns yet. Add a ready-made block above, or “+ Add one column”.</td></tr>
                   </tbody>
                 </table>
@@ -671,6 +761,8 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
               <div class="r-form-grid">
                 <label class="r-field"><span>Page size</span><select v-model="draft.page.size" :disabled="!write" aria-label="Page size"><option value="auto">Smallest that fits (A4, then A3)</option><option value="A4">A4 (warn if it needs A3)</option><option value="A3">A3</option></select></label>
                 <label class="r-field"><span>Orientation</span><select v-model="draft.page.orientation" :disabled="!write" aria-label="Orientation"><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label>
+                <label class="r-field"><span>Print profile (an organisation's own choice wins)</span><select :value="draft.page.print_profile || ''" :disabled="!write" aria-label="Print profile" @change="draft.page.print_profile = $event.target.value || undefined"><option value="">Standard (loose sheets)</option><option v-for="p in (ref_.scope.print_profiles || []).filter(p => p.id !== 'standard')" :key="p.id" :value="p.id">{{ p.label }}</option></select></label>
+                <label class="r-field"><span>Too wide for one A3 page</span><select :value="draft.page.split_wide || 'auto'" :disabled="!write" aria-label="Wide registers" @change="draft.page.split_wide = $event.target.value === 'auto' ? undefined : $event.target.value"><option value="auto">Print in parts that repeat the serial number and employee</option><option value="never">Keep in one part (validation reports it as too wide)</option></select></label>
               </div>
               <label class="r-check r-section-sm"><input v-model="draft.page.repeat_headers" type="checkbox" :disabled="!write || draft.entry.kind === 'register'" /> Repeat the column headings on every page <span v-if="draft.entry.kind === 'register'" class="r-small r-muted">(always on for registers)</span></label>
               <fieldset class="r-section-sm"><legend class="r-label">Margins in millimetres (empty = standard)</legend>
@@ -841,6 +933,10 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
 .gb-calcs li.on{background:var(--r-orange-tint)}
 .gb-edit-pub{margin-top:4px}
 .gb-needs summary{cursor:pointer}
+.gb-pickfilters{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.gb-colopts td{background:var(--r-surface-2)}
+.gb-clone summary{cursor:pointer}
+.gb-clone-states{max-height:180px;overflow:auto}
 .gb-results{list-style:none;padding:0;margin:0;max-height:260px;overflow:auto;display:grid;gap:4px}
 .gb-grow{flex:1;min-width:220px}
 .gb-sheet td,.gb-sheet th{font-size:12px;padding:2px 6px;white-space:nowrap}

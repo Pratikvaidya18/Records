@@ -40,7 +40,7 @@ func formPart(e workforce.FormatEntry) string {
 
 func dataBound(b string) bool {
 	return b != "" && b != BlankByDesign && b != "calc.serial" && !strings.HasPrefix(b, "loc.") &&
-		!strings.HasPrefix(b, "org.") && !strings.HasPrefix(b, "sign.") && !strings.HasPrefix(b, "calc.period")
+		!strings.HasPrefix(b, "org.") && !strings.HasPrefix(b, "sign.") && !strings.HasPrefix(b, "calc.period") && !strings.HasPrefix(b, ConstPrefix)
 }
 
 func boundColumns(e workforce.FormatEntry) int {

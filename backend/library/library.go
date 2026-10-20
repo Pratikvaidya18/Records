@@ -42,6 +42,10 @@ const OwnerTemplateOrigin = "owner_template_v3"
 // official form published by a government department.
 const ResearchedOrigin = "researched_official"
 
+// VerifiedOrigin is FormatSource.Origin for a layout a reviewed release
+// verified against the notified form; coverage counts it as official.
+const VerifiedOrigin = "verified_official"
+
 // KarmaOrigin is FormatSource.Origin for entries from the Karma Registers Pack.
 const KarmaOrigin = "karma_pack_v1"
 
@@ -311,6 +315,9 @@ const BlankByDesign = "blank_by_design"
 func ValidBinding(b string) bool {
 	if b == "" || b == BlankByDesign {
 		return true
+	}
+	if t, ok := strings.CutPrefix(b, ConstPrefix); ok {
+		return ValidConstant(t)
 	}
 	for _, p := range []string{"att.day:", "att.in:", "att.out:"} {
 		if rest, ok := strings.CutPrefix(b, p); ok {

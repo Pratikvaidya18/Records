@@ -226,7 +226,13 @@ register as done. `GET /gov/library/needs-bindings?q=` lists those catalogue for
 row counted 94 with a looser definition) with the fixing draft's `layout_id`. `POST /gov/layouts` with
 `{start: "copy", format_id, replace: true}` drafts a fix under the same format id (one open fix per format; a second
 gets 409 `already_fixing` with `layout_id`); once published it overrides the catalogue entry from its effective date
-(`library.Catalogue.Override` on a clone). **For Q:** D changed only `renderItem` in `bundles.go` (version lookup
+(`library.Catalogue.Override` on a clone). **Everything editable in the builder** (owner, 20 Oct 2026): see the
+register-layout section of CONFIGURATION.md. New: column `width_mm`, `no_wrap` and `total`; constant bindings
+`const:<text>`; `page.print_profile` and `page.split_wide`; wide registers print in parts (`statutory/panels.go`);
+organisation layouts' `applies` (locations, contractors) applied in the layered `Resolve`; `GET /gov/orgs/{id}/locations`,
+`POST /gov/layouts/{id}/clone`, `start: "layout"`, explicit `confirm_replace`; obligation unlink and not applicable;
+change kind `layout_verify` with `POST /gov/rr/assets/gazette`, and `GET /gov/coverage` counting verified layouts as
+official. **For Q:** D changed only `renderItem` in `bundles.go` (version lookup
 and the blocker); bundle presets are Q's. A preset that includes such a format will show it as blocked.
 
 ## Workstream F notes (validation rules and masters)

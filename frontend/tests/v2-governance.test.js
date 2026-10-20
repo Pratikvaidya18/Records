@@ -8,6 +8,7 @@ import {route} from '../src/v2/router.js';
 import GovBuilder from '../src/v2/pages/gov/GovBuilder.vue';
 import GovReleases from '../src/v2/pages/gov/GovReleases.vue';
 import GovVersions from '../src/v2/pages/gov/GovVersions.vue';
+import GovObligationEditor from '../src/v2/pages/gov/GovObligationEditor.vue';
 import GovConfig from '../src/v2/pages/gov/GovConfig.vue';
 import GovLegalRules from '../src/v2/pages/gov/GovLegalRules.vue';
 import TemplateResolver from '../src/v2/pages/gov/TemplateResolver.vue';
@@ -48,7 +49,8 @@ const FIELDS = {fields: [
 ], blocks: [{id: 'employee_identity', label: 'Employee identity', description: 'Identity', columns: [{label: 'Sl. No.', binding: 'calc.serial', confidence: 1}, {label: 'Name of employee', binding: 'emp.name', confidence: 1}]}],
 operations: [{id: 'sum', label: 'Add numbers', description: 'Adds', min_operands: 2, max_operands: 6}, {id: 'count', label: 'Count attendance days', description: 'Counts', min_operands: 1, max_operands: 1}],
 attendance_codes: ['P', 'A'], header_presets: [{label: 'Name of the establishment', binding: 'loc.name'}],
-scope: {acts: {se: 'Shops Act'}, states: ['Karnataka'], kinds: ['register'], frequencies: ['monthly'], regimes: ['pre_code'], doc_types: ['statutory', 'client', 'hybrid'], establishment_types: ['shop'], languages: {kn: 'Kannada'}},
+scope: {acts: {se: 'Shops Act'}, states: ['Karnataka', 'Kerala', 'Tamil Nadu'], kinds: ['register'], frequencies: ['monthly'], regimes: ['pre_code'], doc_types: ['statutory', 'client', 'hybrid'], establishment_types: ['shop'], languages: {kn: 'Kannada'},
+  inspections: ['labour', 'factory'], print_profiles: [{id: 'standard', label: 'Standard'}, {id: 'bound_register_a3', label: 'Bound register on A3'}]},
 standard_margins_mm: [8.5, 9.9, 10.6, 9.9]};
 const TESTDATA = {datasets: [{id: 'demo', label: 'Synthetic demo company'}], locations: [{name: 'Bengaluru HQ office', state: 'Karnataka', periods: ['2026-09']}]};
 function layout(rev = 1, cols = []) {
@@ -171,8 +173,12 @@ describe('GOV01 register builder', () => {
     const d = wrapper.find('details.gb-needs'); d.element.open = true; await d.trigger('toggle'); await settle();
     expect(wrapper.text()).toContain('(2)');
     expect(btn(wrapper, 'Continue fixing ka-y')).toBeTruthy();
+    vi.stubGlobal('confirm', () => false); // replacing the original is never the default
     await btn(wrapper, 'Fix in builder ka-x').trigger('click'); await settle();
-    expect(calls.find(c => c.method === 'POST' && c.path === '/api/v2/gov/layouts').body).toEqual({start: 'copy', format_id: 'ka-x', replace: true});
+    expect(calls.some(c => c.method === 'POST' && c.path === '/api/v2/gov/layouts')).toBe(false);
+    vi.stubGlobal('confirm', () => true);
+    await btn(wrapper, 'Fix in builder ka-x').trigger('click'); await settle();
+    expect(calls.find(c => c.method === 'POST' && c.path === '/api/v2/gov/layouts').body).toEqual({start: 'copy', format_id: 'ka-x', replace: true, confirm_replace: 'ka-x'});
     expect(window.location.search).toContain('layout=lay_7');
   });
   it('shows what changed against the published version before submit', async () => {
@@ -234,6 +240,112 @@ describe('GOV04 releases: separation of duties in the UI', () => {
     wrapper = mount(GovReleases); await settle();
     expect(pubBtn(wrapper)).toBeUndefined();
     expect(wrapper.text()).toContain('you cannot publish it');
+  });
+});
+
+describe('GOV01 everything about a register is editable in the builder', () => {
+  function h(saved) {
+    handlers.push(['GET', /\/gov\/fields$/, () => res(200, FIELDS)], ['GET', /\/gov\/test-datasets$/, () => res(200, TESTDATA)],
+      ['GET', /\/gov\/orgs$/, () => res(200, {items: [{id: 'org_t', name: 'Tenant'}]})],
+      ['GET', /\/gov\/orgs\/org_t\/locations$/, () => res(200, {items: [{id: 'loc_a', name: 'Plant A', state: 'Karnataka'}, {id: 'loc_b', name: 'Site B', state: 'Kerala', contractor: 'Acme LLP'}], contractors: ['Acme LLP']})],
+      ['GET', /\/gov\/layouts$/, () => res(200, {items: [{id: 'lay_9', form_code: 'F9', title: 'Own draft', state: 'Karnataka', act_code: 'se', columns: 4}]})],
+      ['GET', /\/gov\/layouts\/lay_1$/, () => res(200, {...layout(saved.rev, saved.cols), scope: saved.scope || 'global', target_org_id: saved.org || ''})],
+      ['PUT', /\/gov\/layouts\/lay_1$/, b => { saved.rev++; saved.cols = b.draft.entry.columns; saved.bodies.push(b); return res(200, {...layout(saved.rev, saved.cols), draft: b.draft, scope: b.scope, target_org_id: b.target_org_id}); }],
+      ['POST', /\/gov\/layouts$/, () => res(201, layout())],
+      ['POST', /\/gov\/layouts\/lay_1\/clone$/, b => res(201, {items: b.states.map((st, i) => ({id: 'lay_c' + i, format_id: 'rb-c' + i, state: st, title: 'Client sheet'}))})]);
+  }
+  it('picks a template from every source with filters, says the original will not change and copies a builder layout', async () => {
+    as('compliance_author', AUTHOR); h({rev: 1, cols: [], bodies: []});
+    handlers.unshift(['GET', /\/library$/, () => res(200, {formats: [
+      {id: 'se-ka-1', form_code: 'Form T', title: 'Muster roll', state: 'Karnataka', act_code: 'se', column_count: 30, source: {origin: 'karma_pack_v1'}},
+      {id: 'otpl-tn-1', form_code: 'Form XXVI', title: 'Register of employment', state: 'Tamil Nadu', act_code: 'clra', column_count: 15, source: {origin: 'owner_template_v3'}}]})]);
+    window.history.replaceState(null, '', '/records/workspace/builder'); Object.assign(route, {query: {}});
+    wrapper = mount(GovBuilder, {attachTo: document.body}); await settle();
+    await wrapper.findAll('button').find(b => b.text().includes('Start from an existing format')).trigger('click'); await settle();
+    expect(wrapper.text()).toContain('The original will not change.');
+    expect(wrapper.findAll('.gb-results input[type=radio]').length).toBe(3);
+    await wrapper.find('select[aria-label="Filter by source"]').setValue('owner_template_v3'); await settle();
+    expect(wrapper.findAll('.gb-results li').map(x => x.text()).join()).toContain('Owner template');
+    expect(wrapper.findAll('.gb-results input[type=radio]').length).toBe(1);
+    await wrapper.find('select[aria-label="Filter by source"]').setValue(''); await wrapper.find('select[aria-label="Filter by state"]').setValue('Karnataka'); await settle();
+    expect(wrapper.findAll('.gb-results input[type=radio]').length).toBe(2);
+    await wrapper.find('input[value="lay_9"]').setValue(true);
+    await btn(wrapper, 'Create a new register from this format').trigger('click'); await settle();
+    expect(calls.find(c => c.method === 'POST' && c.path === '/api/v2/gov/layouts').body).toMatchObject({start: 'layout', layout_id: 'lay_9'});
+  });
+  it('edits column print options, a constant, inspections, the print profile and splitting', async () => {
+    vi.useFakeTimers({shouldAdvanceTime: true});
+    as('compliance_author', AUTHOR);
+    const saved = {rev: 1, cols: [{key: 'c1', label: 'Days', binding: 'month.days_worked', confidence: 1}, {key: 'c2', label: 'Basis', binding: '', confidence: 0}], bodies: []}; h(saved);
+    window.history.replaceState(null, '', '/records/workspace/builder?layout=lay_1&step=columns');
+    Object.assign(route, {name: 'GOV01', query: {layout: 'lay_1', step: 'columns'}, full: '/records/workspace/builder?layout=lay_1&step=columns'});
+    wrapper = mount(GovBuilder, {attachTo: document.body}); await settle();
+    await btn(wrapper, 'Print options of column 1').trigger('click'); await settle();
+    await wrapper.find('input[aria-label="Column 1 width"]').setValue('30');
+    await wrapper.find('input[aria-label="Column 1 on one line"]').setValue(true);
+    await wrapper.find('select[aria-label="Column 1 total"]').setValue('sum');
+    await btn(wrapper, 'Print options of column 2').trigger('click'); await settle();
+    vi.stubGlobal('prompt', () => 'As per notification');
+    await btn(wrapper, 'Constant text for column 2').trigger('click'); await settle();
+    await wrapper.findAll('.gb-steps button').find(b => b.text().includes('Scope')).trigger('click'); await settle();
+    await wrapper.find('input[type=checkbox][value="factory"]').setValue(true);
+    await wrapper.findAll('.gb-steps button').find(b => b.text().includes('Page')).trigger('click'); await settle();
+    await wrapper.find('select[aria-label="Print profile"]').setValue('bound_register_a3');
+    await wrapper.find('select[aria-label="Wide registers"]').setValue('never');
+    await vi.advanceTimersByTimeAsync(2000); await settle();
+    await vi.waitFor(() => expect(saved.bodies.length).toBeGreaterThan(0));
+    const d = saved.bodies.at(-1).draft;
+    expect(d.entry.columns[0]).toMatchObject({width_mm: 30, no_wrap: true, total: 'sum'});
+    expect(d.entry.columns[1]).toMatchObject({binding: 'const:As per notification', confidence: 1});
+    expect(d.entry.inspections).toEqual(['factory']);
+    expect(d.page).toMatchObject({print_profile: 'bound_register_a3', split_wide: 'never'});
+  });
+  it('limits an organisation layout to locations and contractors, and copies it to other states', async () => {
+    vi.useFakeTimers({shouldAdvanceTime: true});
+    as('compliance_author', AUTHOR); const saved = {rev: 1, cols: [], bodies: [], scope: 'org', org: 'org_t'}; h(saved);
+    Object.assign(route, {query: {layout: 'lay_1', step: 'scope'}});
+    wrapper = mount(GovBuilder, {attachTo: document.body}); await settle();
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Plant A'));
+    await wrapper.find('input[aria-label="Only at Plant A"]').setValue(true);
+    await wrapper.find('input[aria-label="Only for Acme LLP"]').setValue(true);
+    await vi.advanceTimersByTimeAsync(2000); await settle();
+    await vi.waitFor(() => expect(saved.bodies.at(-1)?.draft.applies).toEqual({location_ids: ['loc_a'], contractors: ['Acme LLP']}));
+    await wrapper.find('details.gb-clone input[value="Kerala"]').setValue(true);
+    await wrapper.find('details.gb-clone input[value="Tamil Nadu"]').setValue(true);
+    await wrapper.findAll('details.gb-clone button').find(b => b.text().startsWith('Make')).trigger('click'); await settle();
+    expect(calls.find(c => c.path.endsWith('/clone')).body).toEqual({states: ['Kerala', 'Tamil Nadu']});
+    expect(wrapper.text()).toContain('this layout is unchanged');
+  });
+  it('marks an obligation not applicable with a reason and unlinks its template', async () => {
+    as('compliance_author', AUTHOR);
+    handlers.push(['GET', /\/gov\/rr\/summary$/, () => res(200, {editable_fields: ['remarks'], counts: {}, states: ['Karnataka']})],
+      ['GET', /\/gov\/rr\/obligation$/, () => res(200, {obligation: {key: 'KA|SE|T|Reg', state: 'Karnataka', template_status: 'HIGH', linked_format_id: 'se-ka-1'}, fields: {remarks: ''}, candidates: [], assets: [], changes: [], variants: [], owner_fields: {}})],
+      ['POST', /\/gov\/rr\/changes$/, () => res(201, {id: 'chg_1'})]);
+    Object.assign(route, {query: {key: 'KA|SE|T|Reg'}});
+    wrapper = mount(GovObligationEditor); await settle();
+    await btn(wrapper, 'Unlink se-ka-1').trigger('click'); await settle();
+    expect(calls.filter(c => c.method === 'POST').at(-1).body.payload).toMatchObject({register_key: 'KA|SE|T|Reg', unlink_template: true});
+    expect(btn(wrapper, 'Mark not applicable').attributes('disabled')).toBeDefined();
+    await wrapper.find('input[aria-label="Reason it does not apply"]').setValue('The Act does not extend to this establishment.');
+    await btn(wrapper, 'Mark not applicable').trigger('click'); await settle();
+    expect(calls.filter(c => c.method === 'POST').at(-1).body.payload).toMatchObject({not_applicable: true, not_applicable_reason: 'The Act does not extend to this establishment.'});
+  });
+  it('records a verification against the notified form with a gazette PDF', async () => {
+    as('compliance_author', AUTHOR);
+    handlers.push(['GET', /\/gov\/publications$/, () => res(200, {items: []})], ['GET', /\/gov\/rr\/changes$/, () => res(200, {items: []})],
+      ['GET', /\/library$/, () => res(200, {formats: [{id: 'otpl-tn-1', form_code: 'Form XXVII', title: 'Wage register', state: 'Tamil Nadu', source: {origin: 'owner_template_v3'}}]})],
+      ['POST', /\/gov\/rr\/assets\/gazette$/, () => res(201, {asset: {asset_id: 'gaz-1'}})], ['POST', /\/gov\/rr\/changes$/, () => res(201, {id: 'chg_2'})]);
+    wrapper = mount(GovVersions); await settle();
+    await wrapper.find('input[aria-label="Find the layout to verify"]').setValue('XXVII');
+    await wrapper.find('input[aria-label="Find the layout to verify"]').element.closest('form').dispatchEvent(new Event('submit')); await settle();
+    await wrapper.find('input[name="ver"][value="otpl-tn-1"]').setValue(true);
+    await wrapper.find('input[aria-label="Citation of the notified form"]').setValue('TN CLRA Rules 1975, Form XXVII');
+    const input = wrapper.find('input[aria-label="Gazette PDF"]');
+    Object.defineProperty(input.element, 'files', {value: [new File(['%PDF-1.4'], 'g.pdf', {type: 'application/pdf'})]});
+    await input.trigger('change');
+    await btn(wrapper, 'Save verification as draft').trigger('click'); await settle();
+    expect(calls.some(c => c.path.endsWith('/gov/rr/assets/gazette'))).toBe(true);
+    expect(calls.filter(c => c.method === 'POST' && c.path.endsWith('/rr/changes')).at(-1).body).toEqual({kind: 'layout_verify', payload: {format_id: 'otpl-tn-1', citation: 'TN CLRA Rules 1975, Form XXVII', asset_id: 'gaz-1'}});
   });
 });
 

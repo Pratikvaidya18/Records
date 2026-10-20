@@ -382,6 +382,13 @@ type Column struct {
 	Repeat     string  `json:"repeat,omitempty"` // "days" for 1..31 daily columns
 	Cell       string  `json:"cell,omitempty"`   // heading cell in the source sheet, e.g. "F15"
 	Col        int     `json:"col,omitempty"`    // 1-based source column index
+	// Print options set in the register builder (all optional):
+	// WidthMM is a minimum printed width; NoWrap keeps each value on one
+	// line; Total is "" (money columns are totalled), "sum" (total this
+	// numeric column) or "none" (no total).
+	WidthMM float64 `json:"width_mm,omitempty"`
+	NoWrap  bool    `json:"no_wrap,omitempty"`
+	Total   string  `json:"total,omitempty"`
 }
 
 type HeaderField struct {
