@@ -20,9 +20,10 @@ async function submit() {
   if (fieldErr.email || fieldErr.password) { document.getElementById(fieldErr.email ? 'li-email' : 'li-password')?.focus(); return; }
   busy.value = true;
   try {
-    await login(f.email.trim(), f.password);
+    const r = await login(f.email.trim(), f.password);
     resetStore();
-    navigate(next);
+    // phase 2 A (R04.05): a principal employer's login opens its audience copies
+    navigate(r?.user?.role === 'principal_employer' && !route.query.next ? '/records/workspace/audience' : next);
   } catch (e) {
     error.value = e.status === 401 ? 'Email or password is incorrect.' : e.message;
     f.password = '';
