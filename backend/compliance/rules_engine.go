@@ -115,7 +115,7 @@ func (c *vctx) useP(r *Rule, p Param) {
 }
 
 func ruleStamp(f *workforce.Finding, r *Rule) {
-	f.RuleID, f.Family, f.LegalRef = r.ID, r.Family, r.LegalRef
+	f.RuleID, f.Family, f.Category, f.LegalRef = r.ID, r.Family, r.Category, r.LegalRef
 	f.EffectiveFrom, f.EffectiveTo = r.EffectiveFrom, r.EffectiveTo
 	if f.Rule.Source == "" {
 		f.Rule = r.Provenance
@@ -196,6 +196,7 @@ func (c *vctx) runCatalogueRules() {
 // and the owner run flags (stop-run and register blocks).
 func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 	fams := map[string]*workforce.RuleFamilySummary{}
+	cats := map[string]*workforce.RuleFamilySummary{}
 	buckets := map[string]*workforce.ExceptionBucketSummary{}
 	total := &workforce.RuleFamilySummary{Family: "all", Label: "All rules"}
 	findingsBy := map[string]int{}
@@ -205,7 +206,7 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 	for i := range ruleCat.Rules {
 		r := &ruleCat.Rules[i]
 		rr := c.rs[r.ID]
-		o := workforce.RuleOutcome{ID: r.ID, Origin: r.Origin, Bucket: r.ExceptionBucket, Family: r.Family, Title: r.Title, Tier: r.Tier,
+		o := workforce.RuleOutcome{ID: r.ID, Origin: r.Origin, Bucket: r.ExceptionBucket, Family: r.Family, Category: r.Category, Title: r.Title, Tier: r.Tier,
 			LegacyCode: r.LegacyCode, LegalRef: r.LegalRef, Provenance: r.Provenance, EffectiveFrom: r.EffectiveFrom, EffectiveTo: r.EffectiveTo}
 		switch {
 		case r.ImplementationStatus == "payroll_engine":
@@ -248,6 +249,11 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 			fs = &workforce.RuleFamilySummary{Family: r.Family, Label: ruleFamilyLabel(r.Family)}
 			fams[r.Family] = fs
 		}
+		cs := cats[r.Category]
+		if cs == nil {
+			cs = &workforce.RuleFamilySummary{Family: r.Category, Label: ruleCategoryLabel(r.Category)}
+			cats[r.Category] = cs
+		}
 		b := buckets[r.ExceptionBucket]
 		if b == nil {
 			b = &workforce.ExceptionBucketSummary{Bucket: r.ExceptionBucket}
@@ -258,7 +264,7 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 		if o.Status == workforce.RuleFailed {
 			b.Failed++
 		}
-		for _, s := range []*workforce.RuleFamilySummary{fs, total} {
+		for _, s := range []*workforce.RuleFamilySummary{fs, cs, total} {
 			s.Rules++
 			s.Findings += o.Findings
 			switch o.Status {
@@ -285,6 +291,11 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 	for _, fl := range RuleFamilyLabels {
 		if s := fams[fl.ID]; s != nil {
 			rep.Families = append(rep.Families, *s)
+		}
+	}
+	for _, cl := range RuleCategoryLabels {
+		if s := cats[cl.ID]; s != nil {
+			rep.Categories = append(rep.Categories, *s)
 		}
 	}
 	rep.RuleTotals = total

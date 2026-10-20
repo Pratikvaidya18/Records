@@ -106,3 +106,36 @@ func TestRulePlanStatement(t *testing.T) {
 		t.Errorf("free plan statement does not name PF: %q", rep.PlanStatement)
 	}
 }
+
+// Every rule has one of the owner-facing categories; a report's category
+// summaries add up to its rule totals.
+func TestRuleCategories(t *testing.T) {
+	valid := map[string]bool{}
+	for _, c := range RuleCategoryLabels {
+		valid[c.ID] = true
+	}
+	for _, r := range ruleCat.Rules {
+		if !valid[r.Category] {
+			t.Errorf("%s: category %q", r.ID, r.Category)
+		}
+	}
+	for id, want := range map[string]string{"PAYR-026": "arithmetic", "INTE-001": "data_quality", "RISK-100": "cross_domain", "INTE-019": "logical", "MINI-079": "statutory", "PF-001": "statutory"} {
+		if r, ok := ruleByID[id]; ok && r.Category != want {
+			t.Errorf("%s: category %s, want %s", id, r.Category, want)
+		}
+	}
+	f := rcRBase()
+	rep := eng_(t).Validate(ds(f.emps, f.months...), f.locs, nil, workforce.TierPlatinum)
+	sum := 0
+	for _, c := range rep.Categories {
+		sum += c.Rules
+	}
+	if sum != rep.RuleTotals.Rules || len(rep.Categories) != len(RuleCategoryLabels) {
+		t.Errorf("categories add to %d rules, totals %d (%d categories)", sum, rep.RuleTotals.Rules, len(rep.Categories))
+	}
+	for _, fd := range rep.Findings {
+		if fd.RuleID != "" && fd.Category == "" {
+			t.Errorf("finding %s/%s without category", fd.Check, fd.RuleID)
+		}
+	}
+}
