@@ -472,14 +472,27 @@ workbook sha256). N's penalty library can read it with `encoding/json`; it is no
 
 ## Workstream Y notes (contractor compliance for principal employers)
 
-**First slice (built).** `GET /api/v2/cc/dashboard?period=YYYY-MM` (capability `cc.read`: A's `principal_employer` role, scoped to
-its sites, plus `contractor_admin` and `contractor_preparer`; contractor tenants only). Per contract and month: RAG with reasons from
-the data kept in Records — CLRA licence number (contract), its validity (site profile `registration_valid_to.clra_licence`), workers
-assigned in the month against `headcount_cap`, wage records and payment dates of those workers against the wage due day. Per site:
-the worst status. Thresholds, wage due day and expiry warning are read from `ccSettingsFor(orgID)` (`ccompliance_store.go`,
-defaults until saved). Screen CTR04 (`/records/workspace/contractor-compliance`) in the principal-employer and contractor menus.
-**To K.** List `contractors.compliance_policy` in the settings registry once it lands (kind external until a settings screen exists).
-**Not built yet:** contractor document uploads per engagement and month (portal, `contractor_user` role, invited external users),
-PE-held contractor register across contractor tenants with link codes, challan reconciliation, minimum-wage check of contract
-workers, payment-release recommendation, PDF/XLSX report, chasers through N, bulk import kind through U, settings screen, screenshots.
-The store types for these (`CCContractor`, `CCEngagement`, `CCAccess`, `CCDocument`) are declared but not yet used by any route.
+**Model.** An engagement is A's `Contract` in a contractor tenant. The principal employer reads it through A's
+`principal_employer` role (scoped to its sites); no other principal-employer role exists. Roles and capabilities (`roles.go`,
+block "phase 2: contractor compliance"): `cc.read` (principal_employer, contractor_admin, contractor_preparer, contractor_user),
+`cc.portal` uploads (contractor_admin, contractor_preparer, contractor_user), `cc.review` accept/reject (principal_employer only, so
+the contractor never approves its own documents), `cc.invite` and `cc.configure` (contractor_admin). New role `contractor_user`
+(workspace `contractor_portal`): an invited external user who sees and uploads only for the contracts on its access list.
+**API (under /api/v2).** `GET /cc/dashboard?period=`, `GET /cc/contracts/{id}?period=` (items, reasons, six-month trend, advisory
+recommendation hold | release_with_conditions | release, documents), `GET /cc/report.pdf|report.xlsx?period=` (advisory print path:
+pinned fonts, Karma K, Chromium; XLSX formula-neutralised), `GET /cc/portal/contracts?period=`, `POST /cc/contracts/{id}/documents`
+(multipart `file`, `period`, `item_key` and the item's fields: amount + paid_on, valid_from/valid_to, headcount, reference; H's
+`hDetectKind` and evidence byte store), `GET /cc/documents/{id}/download`, `POST /cc/documents/{id}/review {decision, note}`,
+`POST /cc/contracts/{id}/invite {email, name, initial_password}`.
+**Checks.** Per item: present, for the period, valid (validity covers the month), not rejected; pending until its due day. CLRA
+licence in force (an uploaded licence's validity and worker limit override the site profile) and deployed ≤ limit; PF and ESI challans
+against employee deductions plus employer contributions in the wage records (employees' share only when employer figures are absent);
+minimum wages via F's engine (`Validate` at premium tier, family `wages_minimum`) on the contract workers; wages paid by the due day.
+**To K.** Settings are entries of K's registry, area "Contractor compliance": `cc.checklist_enabled`, `cc.due_days`, `cc.wage_due_day`,
+`cc.challan_tolerance_inr`, `cc.expiry_warn_days`, `cc.rag_thresholds`, `cc.hold_on_red` (org value: `cc.configure`). They are
+appended to `settingDefs` from `ccompliance_store.go`'s init; no edit to K's files.
+**To N.** Calendar kind `contractor_item` (reminder kind `contractor_items`) from `ccCalendarItems` (one line in `buildCalendar`, one
+case in `alertsReminderKindOf`). Items are addressed to the contractor's team, the invited users of that contract and the site's
+principal employer; N's run delivers in-app live and email/WhatsApp into the outbox.
+**Not built.** Bulk import kind in U's framework; a principal-employer tenant that holds contractors from several contractor tenants
+(today one principal-employer login per contractor tenant); ECR file parsing (amounts are stated by the uploader).
