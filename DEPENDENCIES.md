@@ -6,6 +6,11 @@
 - `backend/storage/go.mod` and `go.sum` describe the pgx-based repository. The database is not provisioned or wired into the executable.
 - `frontend/package-lock.json` pins npm dependencies. Install with `npm ci`; installed packages are not committed.
 - Required `go:embed` JSON, SQL, renderer scripts, workbook and font assets are included.
+- PDF signing (workstream O1, D-023) adds no new module and no binary. `backend/pdfdoc` (PDF reader, page
+  extraction, incremental update) and `backend/signing` (CMS / PAdES signer and verifier) use the Go standard
+  library. PKCS#12 files are read with `golang.org/x/crypto/pkcs12` from `golang.org/x/crypto` v0.37.0, already pinned
+  in `go.mod` (BSD-3-Clause). Tests use poppler `pdfsig` (already present for the output verifier) when available, and
+  `openssl` only to export a throwaway PKCS#12 test file; neither is needed at run time.
 
 ## Experimental Form XVII and summary renderer
 

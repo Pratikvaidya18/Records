@@ -45,13 +45,14 @@ async function load() {
 }
 onMounted(load);
 
-const count = p => p.kind === 'notices' ? p.summary?.locations : p.kind === 'returns' ? p.summary?.generatable : p.summary?.registers;
+const count = p => p.kind === 'notices' ? p.summary?.locations : p.kind === 'returns' ? p.summary?.generatable : p.kind === 'employee_docs' ? p.summary?.documents : p.summary?.registers;
 const unavailable = p => p.unavailable || (p.kind !== 'registers' && p.summary && !p.summary.available ? p.summary.reason : '') || (p.kind === 'registers' && p.summary && !p.summary.registers ? p.summary.empty : '');
 const what = p => p.kind === 'notices' ? `${p.summary?.locations || 0} location(s): ${(p.summary?.location_names || []).join(', ')}`
   : p.kind === 'returns' ? `${p.summary?.returns || 0} return(s) due for ${periodLabel(p.summary?.period)}, ${p.summary?.generatable || 0} with a file Records can prepare`
+  : p.kind === 'employee_docs' ? `${p.summary?.documents || 0} document(s) for ${periodLabel(p.summary?.period)}: ${Object.entries(p.summary?.by_kind || {}).map(([k, n]) => k + ' ' + n).join(', ')}` // workstream O1
   : summaryLine(p.summary);
 const actsOf = p => Object.entries(p.summary?.by_act || {}).map(([a, n]) => `${actLabel(a.toLowerCase())}: ${n}`);
-const goLabel = p => p.kind === 'notices' ? 'Generate notices' : p.kind === 'returns' ? `Prepare ${count(p) || 0} file(s)` : `Generate (${count(p) || 0} register${count(p) === 1 ? '' : 's'})`;
+const goLabel = p => p.kind === 'notices' ? 'Generate notices' : p.kind === 'returns' ? `Prepare ${count(p) || 0} file(s)` : p.kind === 'employee_docs' ? `Prepare ${count(p) || 0} document(s)` : `Generate (${count(p) || 0} register${count(p) === 1 ? '' : 's'})`;
 const locationsFor = p => (data.value?.locations || []);
 
 function started(p, id, total) {
@@ -68,6 +69,9 @@ async function go(p) {
     if (p.kind === 'notices') {
       const r = await api('/notices/packs', {method: 'POST', body: {location_ids: p.summary.location_ids}});
       msg[p.id] = {ok: true, text: `Notices pack ${r.id} started for ${p.summary.locations} location(s).`, link: P.inspection};
+    } else if (p.kind === 'employee_docs') { // workstream O1: its own generator (empdocs.go)
+      const r = await api('/employee-docs/runs', {method: 'POST', body: {dataset_id: p.summary.dataset_id, location_id: p.location_id, period: p.summary.period}});
+      msg[p.id] = {ok: true, text: `Preparing ${count(p)} employee document(s) for ${r.location_name}.`, link: '/records/workspace/employee-documents'};
     } else if (p.kind === 'returns') {
       let ok = 0; const fails = [];
       for (const it of p.summary.items.filter(i => i.generatable)) {
@@ -147,7 +151,7 @@ function reviewPreset(p) { review.value = {start: {shape: 'purpose', preset: p.i
     <ul v-if="data" class="r-qb-list">
       <li v-for="p in presets" :key="p.id" class="r-qb-item" :class="{off: !!unavailable(p), open: shown(p)}" :data-test="'qb-' + p.id">
         <button v-if="!isFull" type="button" class="r-qb-row" :aria-expanded="open === p.id" @click="open = open === p.id ? '' : p.id">
-          <strong>{{ p.title }}</strong><span class="r-xs r-muted">{{ unavailable(p) ? 'Not available' : (count(p) ?? '—') + (p.kind === 'notices' ? ' loc.' : p.kind === 'returns' ? ' files' : ' reg.') }}</span>
+          <strong>{{ p.title }}</strong><span class="r-xs r-muted">{{ unavailable(p) ? 'Not available' : (count(p) ?? '—') + (p.kind === 'notices' ? ' loc.' : p.kind === 'returns' ? ' files' : p.kind === 'employee_docs' ? ' docs' : ' reg.') }}</span>
         </button>
         <template v-else><h3>{{ p.title }}</h3></template>
         <div v-if="shown(p)" class="r-qb-body">

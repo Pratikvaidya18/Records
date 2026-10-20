@@ -165,3 +165,27 @@ wage restructuring (wages.complymgmt.ai).
 3. The owner has shared all source material held. Register forms still missing for the north-east states, J&K,
    Ladakh, Uttarakhand and the UTs stay on the owner's generic templates and are listed as blocked (PG-28); no
    further owner input is expected.
+
+## D-023 PDF signing is built in-house on the Go standard library (2026-10-20)
+Owner item 6(a) asks for PAdES signatures on output PDFs from a pluggable signer. The only maintained, permissively
+licensed Go PDF signing library found, `github.com/digitorus/pdfsign` (BSD-2-Clause), requires Go 1.25 or later in
+every tagged release (v0.9.0 and v1.0.0-rc1 to rc5). The repository builds with Go 1.24.7 and its module is set to
+Go 1.23. The library would also raise the shared `golang.org/x/crypto` and `golang.org/x/text` versions for every
+workstream. It was therefore not adopted.
+
+Instead Records signs by incremental update itself. `backend/pdfdoc` reads classic cross-reference PDFs (Chromium
+print output and Records' own updates; cross-reference streams are refused, not guessed), extracts pages and appends
+updates. `backend/signing` builds a detached CMS SignedData with encoding/asn1: SubFilter `ETSI.CAdES.detached`,
+signed attributes content-type, message-digest and ESS signing-certificate-v2, signing time in `/M`. It adds a
+visible block on the last page (name, designation, date, reason "Authorised signatory", SHA-256 of the unsigned
+document) and verifies byte ranges, digest, signature and bytes added after signing. Every signature is checked with
+poppler `pdfsig` in the tests ("Signature is Valid"; "Digest Mismatch" after tampering).
+
+Providers come only from the environment (`RECORDS_SIGN_PROVIDER`): `pkcs12` or `pem` (a local certificate for UAT
+and testing, reported as "test certificate: not a recognised DSC"), `service` (a Class 3 DSC signing service or an
+Aadhaar eSign ASP behind a small JSON contract: digest in, CMS out), or `esign_asp` (reported as needing an ESP/ASP
+agreement). No account or credential was created. Without a provider, Sign is disabled and the reason is shown.
+Tests use throwaway self-signed certificates generated in the test. Not yet done: timestamps (PAdES B-T) and LTV
+data (B-LT), and trust in the CCA India root chain, which a PDF reader with that root shows.
+**Pending owner**: choice of DSC / eSign provider and the signatory for production.
+

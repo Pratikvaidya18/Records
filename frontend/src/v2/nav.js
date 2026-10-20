@@ -11,6 +11,7 @@ import {E_SCREENS, E_CAPS, E_IMPLEMENTATION, E_MENU} from './admin-nav.js'; // p
 import {D_SCREENS, D_CAPS, D_IMPLEMENTATION, D_MENU, D_GROUPS, labelFor} from './gov-nav.js'; // phase 2 D: governance and owner-sitemap screens
 import {H_SCREENS, H_CAPS, H_IMPLEMENTATION, ownerItemsFor, OWNER_PARENT} from './scope-nav.js'; // phase 2 H: scope, evidence, insights and tasks
 import {N_SCREENS, N_CAPS, N_IMPLEMENTATION, alertItemsFor} from './alerts-nav.js'; // phase 2 N: compliance calendar, reminders, outbox, penalty reference
+import {O1_SCREENS, O1_CAPS, O1_IMPLEMENTATION, empDocItemsFor} from './empdocs-nav.js'; // workstream O1: employee documents and signing
 import {V_SCREENS, V_CAPS, V_IMPLEMENTATION, freshItemsFor} from './fresh-nav.js'; // workstream V: data freshness
 import {K_SCREENS, K_CAPS, K_IMPLEMENTATION, settingsItemsFor} from './settings-nav.js'; // workstream K: settings and decisions
 
@@ -20,6 +21,7 @@ Object.assign(SCREENS, B_SCREENS); // phase 2 B (review-nav.js)
 Object.assign(SCREENS, D_SCREENS); // phase 2 D (gov-nav.js)
 Object.assign(SCREENS, H_SCREENS); // phase 2 H (scope-nav.js)
 Object.assign(SCREENS, N_SCREENS); // phase 2 N (alerts-nav.js)
+Object.assign(SCREENS, O1_SCREENS); // workstream O1 (empdocs-nav.js)
 Object.assign(SCREENS, V_SCREENS); // workstream V (fresh-nav.js)
 Object.assign(SCREENS, K_SCREENS); // workstream K (settings-nav.js)
 export const MENUS = Object.fromEntries(menus.map(m => [m.id, m]));
@@ -52,6 +54,7 @@ SCREENS.CTR04 = {id: 'CTR04', title: 'Contractor compliance', proposedRoute: '/r
 MENUS.principal_employer.groups[0].screenIds.unshift('CTR04');
 MENUS.contractor = {...MENUS.contractor, groups: MENUS.contractor.groups.map(g => g.id === 'contracts' ? {...g, screenIds: [...g.screenIds, 'CTR04']} : g)};
 N_CAPS.forEach(c => KNOWN_CAPS.add(c)); ADMIN_CAPS.push(...N_CAPS); // phase 2 N
+O1_CAPS.forEach(c => KNOWN_CAPS.add(c)); ADMIN_CAPS.push(...O1_CAPS); // workstream O1
 V_CAPS.forEach(c => KNOWN_CAPS.add(c)); // workstream V
 K_CAPS.forEach(c => KNOWN_CAPS.add(c)); // workstream K
 ['service.read', 'service.manage', 'service.work', 'service.request', 'support.access'].forEach(c => KNOWN_CAPS.add(c)); // phase 2 C: managed service
@@ -98,6 +101,7 @@ Object.assign(IMPLEMENTATION, B_IMPLEMENTATION); // phase 2 B (review-nav.js)
 Object.assign(IMPLEMENTATION, D_IMPLEMENTATION); // phase 2 D (gov-nav.js)
 Object.assign(IMPLEMENTATION, H_IMPLEMENTATION); // phase 2 H (scope-nav.js)
 Object.assign(IMPLEMENTATION, N_IMPLEMENTATION); // phase 2 N (alerts-nav.js)
+Object.assign(IMPLEMENTATION, O1_IMPLEMENTATION); // workstream O1 (empdocs-nav.js)
 Object.assign(IMPLEMENTATION, V_IMPLEMENTATION); // workstream V (fresh-nav.js)
 Object.assign(IMPLEMENTATION, K_IMPLEMENTATION); // workstream K (settings-nav.js)
 export const UNAVAILABLE_REASON = {
@@ -146,7 +150,7 @@ export const sidebar = computed(() => {
   const ws = MENUS[access.value.workspace] || MENUS.company;
   return [...MENUS.myspace.groups, ...ws.groups, ...(D_GROUPS[ws.id] || [])].map(g => ({ // phase 2 D: extra groups (gov-nav.js)
     id: g.id, label: g.label,
-    items: [...g.screenIds, ...((MENUS.myspace.groups.includes(g) ? E_MENU.myspace : E_MENU[ws.id])?.[g.id] || []), ...(B_MENU[ws.id]?.[g.id] || []), ...(D_MENU[ws.id]?.[g.id] || []), ...ownerItemsFor(ws, g.id), ...alertItemsFor(ws, g.id), ...freshItemsFor(ws, g.id), ...settingsItemsFor(ws, g.id)].filter(allowed) // phase 2 E, B: extra items (admin-nav.js, review-nav.js)
+    items: [...g.screenIds, ...((MENUS.myspace.groups.includes(g) ? E_MENU.myspace : E_MENU[ws.id])?.[g.id] || []), ...(B_MENU[ws.id]?.[g.id] || []), ...(D_MENU[ws.id]?.[g.id] || []), ...ownerItemsFor(ws, g.id), ...alertItemsFor(ws, g.id), ...empDocItemsFor(ws, g.id), ...freshItemsFor(ws, g.id), ...settingsItemsFor(ws, g.id)].filter(allowed) // phase 2 E, B: extra items (admin-nav.js, review-nav.js)
       .map(id => ({id, label: labelFor(id, SCREENS[id].title), to: screenHref(id), status: statusOf(id)})), // phase 2 D: published label overrides (gov-nav.js)
   })).filter(g => g.items.length);
 });

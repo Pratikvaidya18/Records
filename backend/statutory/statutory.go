@@ -82,7 +82,7 @@ func prepare(req workforce.RenderRequest) (*document, error) {
 }
 
 // prepareWith is prepare with a builder page setup (pagesetup.go).
-func prepareWith(req workforce.RenderRequest, setup PageSetup) (*document, error) {
+func prepareWith(req workforce.RenderRequest, setup PageSetup, profile ...PrintProfile) (*document, error) {
 	if strings.TrimSpace(req.Entry.ID) == "" {
 		return nil, blocked("INVALID_FORMAT", "entry.id", "The format entry has no id.")
 	}
@@ -92,6 +92,9 @@ func prepareWith(req workforce.RenderRequest, setup PageSetup) (*document, error
 		return nil, blocked("INVALID_PERIOD", "period", err.Error())
 	}
 	m.Setup = setup
+	if len(profile) > 0 {
+		m.Profile = profile[0]
+	}
 	metrics, err := render.PinnedMetrics()
 	if err != nil {
 		return nil, err
@@ -176,7 +179,16 @@ func prepareWith(req workforce.RenderRequest, setup PageSetup) (*document, error
 			return nil, err
 		}
 	}
-	for range lp.Pages {
+	lp.Prof = planProfile(m, len(lp.Pages), req.Period) // print profile pages (printprofile.go)
+	lp.Facts = renderFacts{location: req.Location.Name, address: req.Location.Address, org: req.Org.Name, preparedOn: preparedAt(req).Format("02 Jan 2006")}
+	for _, t := range append(lp.Prof.certificateLines(m, lp.Facts), m.Profile.OpenedBy) {
+		for _, ch := range t {
+			if ch >= 0x20 && classifyRune(metrics, ch) == "" {
+				return nil, blocked("script_font_unavailable", fmt.Sprintf("U+%04X in %.40q", ch, t), "No pinned font covers this character in the register's opening certificate.")
+			}
+		}
+	}
+	for i := 0; i < lp.Prof.Total; i++ {
 		pp.Pages = append(pp.Pages, lp.PC.Size)
 	}
 	doc.Print = pp
@@ -190,7 +202,7 @@ func prepareWith(req workforce.RenderRequest, setup PageSetup) (*document, error
 // Render produces the filled register as PDF and XLSX.
 func (r *Renderer) Render(ctx context.Context, req workforce.RenderRequest) (*workforce.RenderResult, error) {
 	req.Entry = completeDayColumns(req.Entry, req.Period)
-	doc, err := prepareWith(req, pageSetupFrom(ctx))
+	doc, err := prepareWith(req, pageSetupFrom(ctx), printProfileFrom(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -202,7 +214,7 @@ func (r *Renderer) Render(ctx context.Context, req workforce.RenderRequest) (*wo
 	if err != nil {
 		return nil, err
 	}
-	res := &workforce.RenderResult{PDF: pdf, PDFSHA256: sha(pdf), Pages: len(doc.Plan.Pages), Missing: doc.Model.Missing}
+	res := &workforce.RenderResult{PDF: pdf, PDFSHA256: sha(pdf), Pages: len(doc.Print.Pages), Missing: doc.Model.Missing}
 	if res.Missing == nil {
 		res.Missing = []workforce.MissingFact{}
 	}
@@ -252,6 +264,7 @@ func manifest(doc *document, info render.PrintInfo, xo *xlsxOutcome, req workfor
 		"page_size":         doc.Plan.PC.Size.Name,
 		"page_sizes":        sizes,
 		"rows_per_page":     rowsPerPage,
+		"print_profile":     map[string]any{"id": nonEmpty(doc.Model.Profile.ID, "standard"), "opening_certificate_pages": doc.Plan.Prof.Front, "blank_ruled_pages": doc.Plan.Prof.Blank, "binding_margin_mm": doc.Model.Profile.BindingMarginMM, "page_serials": doc.Model.Profile.PageSerials},
 		"font_sizes_pt":     map[string]float64{"body": doc.Plan.PC.Body, "heading": doc.Plan.PC.Head},
 		"pdf_engine":        info,
 		"pdf_sha256":        res.PDFSHA256,

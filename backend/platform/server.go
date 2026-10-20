@@ -197,6 +197,7 @@ func (s *Server) routes() {
 	s.registerConnectorRoutes()    // workstream I: HRMS connectors and sister-module connectors (connectors.go)
 	s.registerFreshnessRoutes(rt)  // workstream V: parameter freshness (freshness.go)
 	s.registerSettingsRoutes(rt)   // workstream K: settings and decisions registry (settings.go)
+	s.registerEmpDocRoutes(rt)     // workstream O1: employee documents, signing, print profiles (empdocs.go)
 
 	// workstream Y: contractor compliance (ccompliance.go)
 	s.registerContractorComplianceRoutes()
