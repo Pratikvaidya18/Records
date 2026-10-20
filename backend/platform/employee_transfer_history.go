@@ -87,10 +87,12 @@ func (s *Server) handleListTransfers(w http.ResponseWriter, r *http.Request, p p
 type transferSiteMonth struct {
 	LocationID   string `json:"location_id"`
 	LocationName string `json:"location_name"`
-	Wages        bool   `json:"wages"`               // a Monthly row at this site: wage, attendance and event registers
-	Employment   bool   `json:"employment_register"` // registers of employment, cards
-	DOJ          string `json:"register_doj,omitempty"`
+	Wages        bool   `json:"wages"`                  // a Monthly row at this site: wage, attendance and event registers
+	Employment   bool   `json:"employment_register"`    // registers of employment, cards
+	DOJ          string `json:"register_doj,omitempty"` // printed by site-based registers (joining_dates = site)
 	DOL          string `json:"register_dol,omitempty"`
+	CompanyDOJ   string `json:"company_doj,omitempty"` // printed by establishment registers (joining_dates = establishment)
+	CompanyDOL   string `json:"company_dol,omitempty"`
 }
 
 // transferView: assignments with names and, per dataset period, each site
@@ -132,6 +134,7 @@ func transferView(d workforce.Dataset, e workforce.Employee, names map[string]st
 			sm := transferSiteMonth{LocationID: loc, LocationName: names[loc], Wages: wages[loc+"|"+p], Employment: assignedDuring(e, loc, p)}
 			if sm.Employment {
 				sm.DOJ, sm.DOL = e.DOJ, e.DOL
+				sm.CompanyDOJ, sm.CompanyDOL = e.DOJ, e.DOL
 				if len(e.Assignments) > 0 {
 					sm.DOJ, sm.DOL = transferSiteDates(e, loc, p)
 				}

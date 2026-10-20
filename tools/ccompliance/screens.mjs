@@ -45,8 +45,6 @@ await upload(adm, other, { period: '2026-09', item_key: 'wage_proof', amount: '6
 
 const cu = await session('sub.accounts@records.example', desk)
 await upload(cu, chakan, { period: '2026-09', item_key: 'wage_proof', amount: '90000.00', paid_on: '2026-10-06', reference: 'SYN-UTR-1' })
-await upload(cu, chakan, { period: '2026-09', item_key: 'pf_challan', amount: '1200.00', paid_on: '2026-10-14', reference: 'SYN-TRRN-1' })
-await upload(cu, chakan, { period: '2026-09', item_key: 'esi_challan', amount: '400.00', paid_on: '2026-10-14', reference: 'SYN-ESIC-1' })
 
 const pe = await session('pe.demo@records.example', desk)
 await pe.goto(BASE + '/records/workspace/contractor-compliance?period=2026-09')
@@ -69,4 +67,16 @@ const cuPhone = await session('sub.accounts@records.example', phone)
 await cuPhone.goto(BASE + '/records/workspace/contractor-portal')
 await cuPhone.locator('[data-test=cp-form]').waitFor({ timeout: 30000 })
 await shot(cuPhone, 'y06-portal-phone')
+// one principal-employer account across contractor tenants: link code, consent, view
+const co = await session('admin.demo@records.example', desk)
+const code = (await call(co, 'POST', '/cc/pe/link-codes')).code
+await call(adm, 'POST', '/cc/links', { code, contract_ids: [chakan, other] })
+await co.goto(BASE + '/records/workspace/contractors-linked')
+await co.locator('[data-test=pe-contractors]').waitFor({ timeout: 30000 })
+await shot(co, 'y07-pe-across-tenants')
+await adm.goto(BASE + '/records/workspace/contractor-portal')
+await adm.locator('[data-test=cp-form]').waitFor({ timeout: 30000 })
+await adm.getByLabel('Item').selectOption('pf_challan')
+await adm.locator('[data-test=cp-stat-note]').scrollIntoViewIfNeeded()
+await shot(adm, 'y08-portal-pf-from-ecr-and-sharing')
 await browser.close()
