@@ -200,14 +200,7 @@ func RuleLWFTable() []RuleLWFState     { return ruleLWF.States }
 func RuleLeaveTable() []RuleLeaveState { return ruleLeave.States }
 func RuleNFHTable() []RuleNFHState     { return ruleNFH.States }
 
-func ruleStateKey(s string) string {
-	s = strings.ToLower(strings.TrimSpace(s))
-	s = strings.ReplaceAll(s, "&", "and")
-	if s == "new delhi" || s == "nct of delhi" {
-		return "delhi"
-	}
-	return s
-}
+func ruleStateKey(s string) string { return workforce.StateKey(s) }
 
 func ruleLWFFor(state string) (*RuleLWFState, *RuleLWFState) {
 	var cur, old *RuleLWFState

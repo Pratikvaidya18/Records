@@ -243,10 +243,8 @@ func FormIDs(id string) []string {
 }
 
 func normState(s string) string {
-	s = strings.ToLower(strings.TrimSpace(strings.ReplaceAll(s, "_", " ")))
+	s = workforce.StateKey(s)
 	switch s {
-	case "new delhi", "nct of delhi", "delhi":
-		return "delhi"
 	case "common", "central", "all":
 		return "central"
 	}
