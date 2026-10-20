@@ -1,8 +1,9 @@
 # Connectors (workstream I, decision D-021)
 
-Status 20 October 2026: the backend is built and tested against local fakes. The Integrations screen, the Home
-module cards, the in-page subscribe prompts and the MySpace intents are **not built yet** (see "Not done").
-No vendor account was created and no vendor or module API was called.
+Status 20 October 2026: built and tested against local fakes: backend, the Integrations screen (CL-INT-01), the
+Home module cards, the subscribe prompts on the returns overview, the readiness ledger and the inspection pack,
+and the MySpace intents. Screens: `docs/evidence/phase2/screens/I`. No vendor account was created and no vendor or
+module API was called.
 
 ## Architecture
 
@@ -37,8 +38,11 @@ scheduled syncs by `auditSystem` (`connector.sync`).
 A configuration stores references only: `env:RECORDS_CONN_<ORGTAG>_<NAME>` or `setting:connectors.<name>`.
 `<ORGTAG>` is the first 8 hex digits of sha256("records-connector-env:" + org id), shown in the catalogue as
 `env_prefix`, so one tenant cannot reference another tenant's or the platform's variables. A secret value in
-`settings`, or any unknown field, is refused. `setting:` references resolve through `connectorSettingLookup`,
-which K's settings registry wires; until then they resolve to nothing and the connector reads "not configured".
+`settings`, or any unknown field, is refused. `setting:<key>` references resolve through K's settings registry
+(`connectors_settings.go`): the registry value must itself be an env reference for the organisation
+(`integrations.hrms_secret_ref`, set by a tenant administrator); a plain value is never used as a secret. The
+module and platform addresses are registry settings too (`integrations.module_platform_url`, `module_payroll_url`,
+`platform_entitlements_url`, `platform_pricing_url`, `platform_subscribe_url`), ahead of the env variables.
 
 ### Intake (BRD R05 API inputs)
 
@@ -129,9 +133,18 @@ the API: F's three steps (`/restructure/handoff`, `/restructure/workbook.xlsx`, 
    loses open proposals). MFA for the reviewer step waits for the OTP / MFA provider decision.
 6. E-mail intake: mail provider and mailbox approval.
 
+## Frontend
+
+`frontend/src/v2`: `connectors-nav.js` (CL-INT-01 under organisation setup), `connectors.js`,
+`pages/integrations/Integrations.vue` (catalogue, configure with secret references, test, sync now, result with
+counts, provenance, validation and readiness, history; read-only without `connector.manage`),
+`components/integrations/ModuleCards.vue` (Home), `ModulePrompt.vue` (returns overview: challan; readiness ledger:
+licence; inspection pack: inspection; Open with hand-off when subscribed, otherwise Subscribe, Request a demo as
+a Karma service request, plans and prices), `chat-modules.js` + `ChatModule.vue` (MySpace intents
+`module_challan`, `module_licence`, `module_inspection`). Tests: `tests/v2-integrations.test.js`.
+
 ## Not done
 
-- Frontend: Integrations screen (catalogue, configure, test, sync now, history), Home module cards, subscribe
-  prompts in the returns pack / readiness / inspection pack pages, MySpace intents ("file PF challan", "renew
-  CLRA licence", "inspection notice received"), and their vitest.
-- Screenshots in `docs/evidence/phase2/screens/I/`.
+- The wage restructuring bridge has no screen of its own yet (proposals are made through the API); the
+  restructuring prompt appears through the module catalogue.
+- Licence-expiry prompts are shown on the readiness ledger generally, not tied to a specific expiring licence item.

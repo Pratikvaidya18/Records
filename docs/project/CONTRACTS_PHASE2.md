@@ -338,8 +338,33 @@ reason …" (`amendStatusText`, one line in `renderItem`) and the ZIP gains `AME
 **To B.** Approval subject `pack_amendment` (registered from `amend.go`): version hash binds the amended manifest, reason and
 reference; maker ≠ checker and delivery's `approval_required` apply unchanged.
 **To C.** `flagged_returns` is computed from the returns calendar status; the workbench may show the same flag from it.
-**Not built yet (O2):** amendment screens (Amend dialog on CL-REP-01, chain view), display-notice proof (item 9) and year-end
-consolidation (item 10).
+**Screens.** Repository: "Amend" (locked original, `pack.lock`) and "Versions" on each bundle row (`components/owner/PackAmend.vue`);
+O2-NTC-01 Notice display proof (`/records/workspace/notices/proof`) and O2-YE-01 Year-end consolidation (`/records/workspace/year-end`)
+in the work group (`o2-nav.js`, `pages/o2/`).
+
+**Display-notice proof.** `NoticeProof {id, location_id, item_id, lang, displayed_on, captured_at, fingerprint, sha256, status:
+pending|accepted|rejected, review_note}` (`notice_proof.go`, `fileState.Proofs`; photos in `DATA_DIR/notice-proofs/<org>/<id>.bin`).
+`GET /notices/proofs/coverage[?location_id]`, `GET /notices/proofs[?status&location_id]`, `POST /notices/proofs` (multipart, evidence.write:
+hDetectKind then decode and re-encode, so no EXIF/XMP/ICC survives; capture date read from EXIF first; longer side ≤ 1600 px; JPG or PNG
+only), `POST /notices/proofs/{id}/review {decision: accept|reject, note}` (pack.lock; reject needs a reason; the uploader cannot review),
+`GET /notices/proofs/{id}/photo`. Coverage per applicable notice (notices engine `Decide`): proven | expiring | expired | renewal_needed |
+pending_review | rejected | missing. `renewal_needed` = the notice's content fingerprint (its templates' merge fields and lists: wage rates,
+holidays, address …) differs from the one at upload. **To K:** cycle and expiring window are registry keys `notices.proof_cycle_days`
+(default 365) and `notices.proof_reminder_days` (default 30), org-settable with `organization.manage`. **To N:** missing, expiring,
+expired, changed and rejected proofs are calendar items of kind `notice` (`nproof:<location>:<item>`, one line in `buildCalendar`), so
+N's reminder rules, lead days and outbox apply. **To H:** inspection packs (`request.inspection` set) carry the accepted photographs as
+`annexure/display-proof/<location>/<item>_<lang>_<date>.<ext>` with `INDEX.txt` (one hook in `assembleZip`).
+
+**Year-end consolidation.** `GET /yearend/overview?basis=fy|cy&year=&location_id=` (repository.read): twelve months per location with the
+chosen source (newest locked pack covering the month, or its approved amendment's dataset, else the newest dataset holding rows; earlier
+consolidations are never read), completeness (`missing_months`, `unlocked_months`, `amended_months`, monthly registers `never_generated`),
+year-on-year figures (distinct and average headcount, Σ gross, Σ net, Σ OT hours, Σ leave days, free-tier findings) with change and per cent,
+annual registers (Q's `annual` filter) and year-end returns (C's workbench forms: calendar-year forms end in December, other annual forms
+in March, half-yearly in June and December). `POST /yearend/builds {basis, year, location_ids?}` (output.create) stores a consolidated
+dataset (`origin: consolidated`, provenance per month) and starts the annual-register bundle for the year's last month with origin
+`{preset: annual, filter: annual}`; `GET /yearend/builds`. Returns open in the workbench with `POST /workbench/drafts {form_id, location_id,
+period}`, which picks the consolidated dataset (most rows). **To Q:** two quick presets of kind `yearend` (`yearend_registers`,
+`yearend_returns`) whose summary is the last financial year's completeness and whose action opens the year-end screen.
 ## Workstream P notes (layered applicability)
 
 Model and sources: `docs/research/APPLICABILITY_MODEL.md`. Per-Act appropriate government: `backend/compliance/sphere.v1.json`
@@ -472,14 +497,27 @@ workbook sha256). N's penalty library can read it with `encoding/json`; it is no
 
 ## Workstream Y notes (contractor compliance for principal employers)
 
-**First slice (built).** `GET /api/v2/cc/dashboard?period=YYYY-MM` (capability `cc.read`: A's `principal_employer` role, scoped to
-its sites, plus `contractor_admin` and `contractor_preparer`; contractor tenants only). Per contract and month: RAG with reasons from
-the data kept in Records — CLRA licence number (contract), its validity (site profile `registration_valid_to.clra_licence`), workers
-assigned in the month against `headcount_cap`, wage records and payment dates of those workers against the wage due day. Per site:
-the worst status. Thresholds, wage due day and expiry warning are read from `ccSettingsFor(orgID)` (`ccompliance_store.go`,
-defaults until saved). Screen CTR04 (`/records/workspace/contractor-compliance`) in the principal-employer and contractor menus.
-**To K.** List `contractors.compliance_policy` in the settings registry once it lands (kind external until a settings screen exists).
-**Not built yet:** contractor document uploads per engagement and month (portal, `contractor_user` role, invited external users),
-PE-held contractor register across contractor tenants with link codes, challan reconciliation, minimum-wage check of contract
-workers, payment-release recommendation, PDF/XLSX report, chasers through N, bulk import kind through U, settings screen, screenshots.
-The store types for these (`CCContractor`, `CCEngagement`, `CCAccess`, `CCDocument`) are declared but not yet used by any route.
+**Model.** An engagement is A's `Contract` in a contractor tenant. The principal employer reads it through A's
+`principal_employer` role (scoped to its sites); no other principal-employer role exists. Roles and capabilities (`roles.go`,
+block "phase 2: contractor compliance"): `cc.read` (principal_employer, contractor_admin, contractor_preparer, contractor_user),
+`cc.portal` uploads (contractor_admin, contractor_preparer, contractor_user), `cc.review` accept/reject (principal_employer only, so
+the contractor never approves its own documents), `cc.invite` and `cc.configure` (contractor_admin). New role `contractor_user`
+(workspace `contractor_portal`): an invited external user who sees and uploads only for the contracts on its access list.
+**API (under /api/v2).** `GET /cc/dashboard?period=`, `GET /cc/contracts/{id}?period=` (items, reasons, six-month trend, advisory
+recommendation hold | release_with_conditions | release, documents), `GET /cc/report.pdf|report.xlsx?period=` (advisory print path:
+pinned fonts, Karma K, Chromium; XLSX formula-neutralised), `GET /cc/portal/contracts?period=`, `POST /cc/contracts/{id}/documents`
+(multipart `file`, `period`, `item_key` and the item's fields: amount + paid_on, valid_from/valid_to, headcount, reference; H's
+`hDetectKind` and evidence byte store), `GET /cc/documents/{id}/download`, `POST /cc/documents/{id}/review {decision, note}`,
+`POST /cc/contracts/{id}/invite {email, name, initial_password}`.
+**Checks.** Per item: present, for the period, valid (validity covers the month), not rejected; pending until its due day. CLRA
+licence in force (an uploaded licence's validity and worker limit override the site profile) and deployed ≤ limit; PF and ESI challans
+against employee deductions plus employer contributions in the wage records (employees' share only when employer figures are absent);
+minimum wages via F's engine (`Validate` at premium tier, family `wages_minimum`) on the contract workers; wages paid by the due day.
+**To K.** Settings are entries of K's registry, area "Contractor compliance": `cc.checklist_enabled`, `cc.due_days`, `cc.wage_due_day`,
+`cc.challan_tolerance_inr`, `cc.expiry_warn_days`, `cc.rag_thresholds`, `cc.hold_on_red` (org value: `cc.configure`). They are
+appended to `settingDefs` from `ccompliance_store.go`'s init; no edit to K's files.
+**To N.** Calendar kind `contractor_item` (reminder kind `contractor_items`) from `ccCalendarItems` (one line in `buildCalendar`, one
+case in `alertsReminderKindOf`). Items are addressed to the contractor's team, the invited users of that contract and the site's
+principal employer; N's run delivers in-app live and email/WhatsApp into the outbox.
+**Not built.** Bulk import kind in U's framework; a principal-employer tenant that holds contractors from several contractor tenants
+(today one principal-employer login per contractor tenant); ECR file parsing (amounts are stated by the uploader).

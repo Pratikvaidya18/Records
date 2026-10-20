@@ -63,7 +63,9 @@ import {labelFor, loadLabelOverrides} from './gov-nav.js'; // phase 2 D: publish
 import {N_PAGES} from './pages/alerts/index.js'; // phase 2 N: compliance calendar, reminders, outbox, penalty reference
 import {O1_PAGES} from './pages/empdocs/index.js'; // workstream O1: employee documents and signing
 import {V_PAGES} from './pages/freshness/index.js'; // workstream V: data freshness
+import {O2_PAGES} from './pages/o2/index.js'; // phase 2 O2: display-notice proof, year-end consolidation
 import {K_PAGES} from './pages/settings/index.js'; // workstream K: settings and decisions
+import {I_PAGES} from './pages/integrations/index.js'; // workstream I: integrations
 // The classic pilot mapping workspace is large; load it only when opened.
 const ClassicApp = defineAsyncComponent(() => import('../App.vue'));
 
@@ -97,7 +99,9 @@ Object.assign(PAGES, D_PAGES); // phase 2 D (pages/gov/index.js)
 Object.assign(PAGES, N_PAGES); // phase 2 N (pages/alerts/index.js)
 Object.assign(PAGES, O1_PAGES); // workstream O1 (pages/empdocs/index.js)
 Object.assign(PAGES, V_PAGES); // workstream V (pages/freshness/index.js)
+Object.assign(PAGES, O2_PAGES); // phase 2 O2 (pages/o2/index.js)
 Object.assign(PAGES, K_PAGES); // workstream K (pages/settings/index.js)
+Object.assign(PAGES, I_PAGES); // workstream I (pages/integrations/index.js)
 Object.assign(PAGES, ORG_PAGES); // phase 2 A: ORG01/02, CON01/02, CTR01/02 and the CL-* onboarding screens
 const EXTRA_TITLES = {signup: 'Create your account', 'rule-catalogue': 'Rule catalogue', data: 'Data', 'library-detail': 'Format', classic: 'Classic mapping workspace', 'notice-data': 'Notice data', ...B_TITLES};
 Object.assign(EXTRA_TITLES, ORG_TITLES);

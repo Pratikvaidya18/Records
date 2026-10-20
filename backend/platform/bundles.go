@@ -525,6 +525,9 @@ func (s *Server) assembleZip(b Bundle) ([]byte, error) {
 			return nil, err
 		}
 	}
+	if err := s.noticeProofAnnexure(b, add); err != nil { // phase 2 O2: display proof annexure in inspection packs (notice_proof.go)
+		return nil, err
+	}
 	if note, ok := s.amendZipNote(b); ok { // phase 2 O2: amended version of a locked pack (amend.go)
 		if err := add("AMENDMENT.txt", note); err != nil {
 			return nil, err
