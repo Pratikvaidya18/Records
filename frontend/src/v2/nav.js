@@ -13,6 +13,7 @@ import {H_SCREENS, H_CAPS, H_IMPLEMENTATION, ownerItemsFor, OWNER_PARENT} from '
 import {N_SCREENS, N_CAPS, N_IMPLEMENTATION, alertItemsFor} from './alerts-nav.js'; // phase 2 N: compliance calendar, reminders, outbox, penalty reference
 import {V_SCREENS, V_CAPS, V_IMPLEMENTATION, freshItemsFor} from './fresh-nav.js'; // workstream V: data freshness
 import {K_SCREENS, K_CAPS, K_IMPLEMENTATION, settingsItemsFor} from './settings-nav.js'; // workstream K: settings and decisions
+import {I_SCREENS, I_CAPS, I_IMPLEMENTATION, integrationItemsFor} from './connectors-nav.js'; // workstream I: integrations
 
 export const SCREENS = Object.fromEntries(screens.map(s => [s.id, s]));
 Object.assign(SCREENS, E_SCREENS); // phase 2 E (admin-nav.js)
@@ -22,6 +23,7 @@ Object.assign(SCREENS, H_SCREENS); // phase 2 H (scope-nav.js)
 Object.assign(SCREENS, N_SCREENS); // phase 2 N (alerts-nav.js)
 Object.assign(SCREENS, V_SCREENS); // workstream V (fresh-nav.js)
 Object.assign(SCREENS, K_SCREENS); // workstream K (settings-nav.js)
+Object.assign(SCREENS, I_SCREENS); // workstream I (connectors-nav.js)
 export const MENUS = Object.fromEntries(menus.map(m => [m.id, m]));
 export const RUN_STEPS = runStepper.map(s => ({...s, slug: SCREENS[s.screenId].proposedRoute.split('/').pop()}));
 export const RUN_SLUGS = Object.fromEntries(Object.values(SCREENS).filter(s => s.id.startsWith('RUN') && s.proposedRoute.includes('/runs/:runId/')).map(s => [s.proposedRoute.split('/').pop(), s.id]));
@@ -60,6 +62,7 @@ MENUS.contractor = {...MENUS.contractor, groups: MENUS.contractor.groups.map(g =
 N_CAPS.forEach(c => KNOWN_CAPS.add(c)); ADMIN_CAPS.push(...N_CAPS); // phase 2 N
 V_CAPS.forEach(c => KNOWN_CAPS.add(c)); // workstream V
 K_CAPS.forEach(c => KNOWN_CAPS.add(c)); // workstream K
+I_CAPS.forEach(c => KNOWN_CAPS.add(c)); ADMIN_CAPS.push(...I_CAPS); // workstream I
 ['service.read', 'service.manage', 'service.work', 'service.request', 'support.access'].forEach(c => KNOWN_CAPS.add(c)); // phase 2 C: managed service
 const WORKSPACE_BY_KIND = {company: 'company', consultant: 'consultant', contractor: 'contractor'};
 
@@ -106,6 +109,7 @@ Object.assign(IMPLEMENTATION, H_IMPLEMENTATION); // phase 2 H (scope-nav.js)
 Object.assign(IMPLEMENTATION, N_IMPLEMENTATION); // phase 2 N (alerts-nav.js)
 Object.assign(IMPLEMENTATION, V_IMPLEMENTATION); // workstream V (fresh-nav.js)
 Object.assign(IMPLEMENTATION, K_IMPLEMENTATION); // workstream K (settings-nav.js)
+Object.assign(IMPLEMENTATION, I_IMPLEMENTATION); // workstream I (connectors-nav.js)
 export const UNAVAILABLE_REASON = {
   ORG01: 'Each account is one organisation in this build. Group structures and multiple legal entities are not modelled yet.',
   CON01: 'Each client is a separate organisation account today. There is no consultant portfolio, client switcher or assignment list yet, so no client is listed.',
@@ -152,7 +156,7 @@ export const sidebar = computed(() => {
   const ws = MENUS[access.value.workspace] || MENUS.company;
   return [...MENUS.myspace.groups, ...ws.groups, ...(D_GROUPS[ws.id] || [])].map(g => ({ // phase 2 D: extra groups (gov-nav.js)
     id: g.id, label: g.label,
-    items: [...g.screenIds, ...((MENUS.myspace.groups.includes(g) ? E_MENU.myspace : E_MENU[ws.id])?.[g.id] || []), ...(B_MENU[ws.id]?.[g.id] || []), ...(D_MENU[ws.id]?.[g.id] || []), ...ownerItemsFor(ws, g.id), ...alertItemsFor(ws, g.id), ...freshItemsFor(ws, g.id), ...settingsItemsFor(ws, g.id)].filter(allowed) // phase 2 E, B: extra items (admin-nav.js, review-nav.js)
+    items: [...g.screenIds, ...((MENUS.myspace.groups.includes(g) ? E_MENU.myspace : E_MENU[ws.id])?.[g.id] || []), ...(B_MENU[ws.id]?.[g.id] || []), ...(D_MENU[ws.id]?.[g.id] || []), ...ownerItemsFor(ws, g.id), ...alertItemsFor(ws, g.id), ...freshItemsFor(ws, g.id), ...settingsItemsFor(ws, g.id), ...integrationItemsFor(ws, g.id)].filter(allowed) // phase 2 E, B: extra items (admin-nav.js, review-nav.js)
       .map(id => ({id, label: labelFor(id, SCREENS[id].title), to: screenHref(id), status: statusOf(id)})), // phase 2 D: published label overrides (gov-nav.js)
   })).filter(g => g.items.length);
 });

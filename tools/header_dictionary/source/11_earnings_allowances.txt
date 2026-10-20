@@ -5,8 +5,8 @@
 @ earn.medical earn_medical_allowance earning
 basis: common usage; Income-tax Act (medical reimbursement rules, https://incometaxindia.gov.in)
 en HIGH MA: Medical Allowance | Med Allowance | Medical Allow Earned
-en HIGH M: Medical | Medical Allow | Med Allow | Med Alw | Medical Alw | Medical Reimbursement | Medical Reimb | Med Reimb | Medical Reimbursment | Medical Allowance Paid | Medical Allowance Earned
-en MEDIUM M: Med | Medical Expenses Reimbursement | Medical Bill Reimbursement | Medical Exp Reimb | Health Allowance | Medical Benefit | Medical Aid | Medical Assistance | Medicare Allowance | Medical Allowence | Medical All | MA
+en HIGH M: Medical | Medical Allow | Med Allow | Med Alw | Medical Alw | Medical Allowance Paid | Medical Allowance Earned
+en MEDIUM M: Med | Health Allowance | Medical Benefit | Medical Aid | Medical Assistance | Medicare Allowance | Medical Allowence | Medical All | MA
 hi-Latn MEDIUM: Chikitsa Bhatta | Chikitsa Bhata | Aushadh Bhatta | Dawa Bhatta | Vaidyakiya Bhatta
 hi-Deva HIGH: चिकित्सा भत्ता | औषध भत्ता | दवा भत्ता
 mr-Deva HIGH: वैद्यकीय भत्ता
@@ -30,7 +30,7 @@ mr-Deva MEDIUM: धुलाई भत्ता
 hint: Possibly a sum to defray special expenses of the employment, excluded by Code on Wages, 2019 s.2(y)(e) (hint, verify; not settled).
 basis: common usage
 en HIGH MA: Uniform Allowance | Dress Allowance | Uniform Maintenance Allowance | Kit Allowance | Shoe Allowance | Footwear Allowance | Uniform and Shoe Allowance | Liveries Allowance | Livery Allowance | Kit Maintenance Allowance | Safety Shoe Allowance
-en HIGH M: Uniform Allow | Dress Allow | Uniform Alw | Uniform Reimbursement | Uniform Reimb
+en HIGH M: Uniform Allow | Dress Allow | Uniform Alw
 hi-Latn MEDIUM: Vardi Bhatta | Vardi Bhata | Poshak Bhatta | Uniform Bhatta
 hi-Deva HIGH: वर्दी भत्ता | पोशाक भत्ता | पोशाक
 mr-Deva MEDIUM: गणवेश भत्ता
@@ -44,7 +44,7 @@ hi-Latn MEDIUM: Vardi
 note: Meal vouchers and food coupons are often a non-cash benefit; confirm they are paid as wages before mapping.
 basis: common usage
 en HIGH MA: Food Allowance | Meal Allowance | Lunch Allowance | Tiffin Allowance | Canteen Allowance | Refreshment Allowance | Tea Allowance | Snacks Allowance | Dinner Allowance | Breakfast Allowance | Mess Allowance | Ration Allowance | Food and Beverage Allowance | Night Meal Allowance | Meal Subsidy Allowance
-en HIGH M: Food Allow | Meal Allow | Lunch Allow | Food Alw | Meal Alw | Meal Coupons | Meal Coupon | Meal Vouchers | Meal Voucher | Food Coupons | Food Coupon | Food Vouchers | Food Card | Meal Card | Food Reimbursement | Meal Reimbursement | Canteen Subsidy | Food Subsidy | Meal Subsidy
+en HIGH M: Food Allow | Meal Allow | Lunch Allow | Food Alw | Meal Alw | Meal Coupons | Meal Coupon | Meal Vouchers | Meal Voucher | Food Coupons | Food Coupon | Food Vouchers | Food Card | Meal Card | Canteen Subsidy | Food Subsidy | Meal Subsidy
 hi-Latn MEDIUM: Bhojan Bhatta | Bhojan Bhata | Khana Bhatta | Khaana Bhatta | Nashta Bhatta | Chai Bhatta | Jalpan Bhatta | Ration Bhatta
 hi-Deva HIGH: भोजन भत्ता | खाना भत्ता | नाश्ता भत्ता | जलपान भत्ता | राशन भत्ता
 mr-Deva MEDIUM: जेवण भत्ता
@@ -95,14 +95,14 @@ hi-Deva MEDIUM: जोखिम भत्ता | खतरा भत्ता |
 hint: Possibly a sum to defray special expenses of the employment, excluded by Code on Wages, 2019 s.2(y)(e) (hint, verify; not settled).
 basis: common usage
 en HIGH MA: Tool Allowance | Tools Allowance | Tool Kit Allowance | Equipment Allowance | Instrument Allowance | Implement Allowance | Gadget Allowance | Laptop Allowance | Computer Allowance | Device Allowance | Own Tool Allowance | Tools and Equipment Allowance | Cycle Allowance | Bicycle Allowance
-en HIGH M: Tool Allow | Tools Allow | Tool Alw | Tool Reimbursement | Gadget Reimbursement | Laptop Reimbursement | Device Reimbursement
+en HIGH M: Tool Allow | Tools Allow | Tool Alw
 hi-Latn LOW: Auzar Bhatta | Aujar Bhatta | Upkaran Bhatta | Cycle Bhatta | Saikil Bhatta
 hi-Deva MEDIUM: औज़ार भत्ता | औजार भत्ता | उपकरण भत्ता | साइकिल भत्ता
 
 @ earn.communication earn_other_allowance earning
 basis: common usage
 en HIGH MA: Mobile Allowance | Phone Allowance | Telephone Allowance | Tel Allowance | Cell Phone Allowance | Cellphone Allowance | Communication Allowance | Internet Allowance | Broadband Allowance | Data Card Allowance | Data Allowance | WiFi Allowance | Wifi Allowance | Mob Allowance | Mobile Phone Allowance | Mobile and Internet Allowance | Telephone and Internet Allowance | Work From Home Allowance | WFH Allowance | Home Office Allowance | Remote Work Allowance | Connectivity Allowance | Telecom Allowance
-en HIGH M: Mobile Allow | Phone Allow | Tel Allow | Mob Allow | Mobile Reimbursement | Mobile Reimb | Phone Reimbursement | Phone Reimb | Telephone Reimbursement | Telephone Reimb | Internet Reimbursement | Internet Reimb | Mobile Bill Reimbursement | Phone Bill Reimbursement | Broadband Reimbursement | Mobile Expenses | Telephone Expenses | Communication Reimbursement | WFH Reimbursement | Mobile and Internet Reimbursement
+en HIGH M: Mobile Allow | Phone Allow | Tel Allow | Mob Allow | Mobile Expenses | Telephone Expenses
 en MEDIUM M: Phone Bill | Mobile Bill | Mobile Allowence | Telephone Allowence | Mobile Exp | Tel Exp | Mobile Charges | Telephone Charges | Internet Charges
 hi-Latn LOW: Doorbhash Bhatta | Durbhash Bhatta | Mobile Bhatta | Sanchar Bhatta
 hi-Deva MEDIUM: दूरभाष भत्ता | मोबाइल भत्ता | संचार भत्ता | टेलीफोन भत्ता
@@ -110,14 +110,14 @@ hi-Deva MEDIUM: दूरभाष भत्ता | मोबाइल भत�
 @ earn.driver earn_other_allowance earning
 basis: common usage
 en HIGH MA: Driver Allowance | Chauffeur Allowance | Driver Salary Allowance | Driver Wages Allowance
-en HIGH M: Driver Salary | Driver's Salary | Drivers Salary | Driver Salary Reimbursement | Driver Reimbursement | Chauffeur Reimbursement | Driver Wages | Driver Batta
+en HIGH M: Driver Salary | Driver's Salary | Drivers Salary | Driver Wages | Driver Batta
 hi-Latn LOW: Chalak Bhatta | Driver Bhatta
 hi-Deva MEDIUM: चालक भत्ता | ड्राइवर भत्ता
 
 @ earn.books earn_other_allowance earning
 basis: common usage
 en HIGH MA: Books Allowance | Book Allowance | Books and Periodicals Allowance | Books & Periodicals Allowance | Periodicals Allowance | Newspaper Allowance | Newspapers Allowance | Magazine Allowance | Journal Allowance | Journals Allowance | Research Allowance | Learning Allowance | Learning and Development Allowance | Professional Development Allowance | Academic Allowance | Library Allowance | Self Development Allowance | Training Allowance | Certification Allowance
-en HIGH M: Books and Periodicals | Books & Periodicals | Books Periodicals | Book and Periodicals | Books & Periodicals Reimbursement | Books and Periodicals Reimbursement | Book Reimbursement | Books Reimbursement | Newspaper Reimbursement | Periodicals Reimbursement | Journal Reimbursement | Learning Reimbursement | Books Allow | Newspaper | Newspapers | Newspaper and Periodicals | Newspapers & Periodicals
+en HIGH M: Books and Periodicals | Books & Periodicals | Books Periodicals | Book and Periodicals | Books Allow | Newspaper | Newspapers | Newspaper and Periodicals | Newspapers & Periodicals
 hi-Latn LOW: Pustak Bhatta | Akhbar Bhatta | Samachar Patra Bhatta
 hi-Deva MEDIUM: पुस्तक भत्ता | समाचार पत्र भत्ता | अखबार भत्ता
 
@@ -125,7 +125,7 @@ hi-Deva MEDIUM: पुस्तक भत्ता | समाचार पत�
 hint: Income-tax Rules r.2BB(2): limited exemption for children education (₹100 per month per child) and hostel (₹300 per month per child), up to two children (hint, verify; old regime).
 basis: Income-tax Rules, 1962 r.2BB (https://incometaxindia.gov.in); Central government CEA orders (https://doe.gov.in)
 en HIGH MA: Children Education Allowance | Child Education Allowance | Children Educational Allowance | Children Edu Allowance | Child Edu Allowance | Education Allowance | Edu Allowance | Educational Allowance | Children Hostel Allowance | Child Hostel Allowance | Hostel Allowance | Hostel Subsidy Allowance | Tuition Fee Allowance | Tuition Allowance | School Fee Allowance | Children Tuition Allowance | Child Care Allowance | Creche Allowance | Day Care Allowance | Hostel Expenditure Allowance
-en HIGH XM: CEA | Children Education | Child Education | Children Education Reimbursement | Child Education Reimbursement | CEA Reimbursement | Hostel Subsidy | Hostel Reimbursement | Tuition Fee Reimbursement | Education Reimbursement | Creche Reimbursement | Children Edu Allow | Edu Allow | Education Allow
+en HIGH XM: CEA | Children Education | Child Education | Hostel Subsidy | Children Edu Allow | Edu Allow | Education Allow
 en MEDIUM M: Hostel | Children Education Allowence | Education Allowence | CHA | Children Educ Allowance
 hi-Latn MEDIUM: Shiksha Bhatta | Bal Shiksha Bhatta | Santan Shiksha Bhatta | Santaan Shiksha Bhatta | Bachchon Ka Shiksha Bhatta | Chhatravas Bhatta | Chhatrawas Bhatta
 hi-Deva HIGH: शिक्षा भत्ता | बाल शिक्षा भत्ता | संतान शिक्षा भत्ता | सन्तान शिक्षा भत्ता | छात्रावास भत्ता | छात्रावास अनुदान
@@ -136,7 +136,7 @@ gu-Gujr MEDIUM: શિક્ષણ ભથ્થું
 hint: Income-tax Act s.10(5) exempts leave travel concession within limits (hint, verify; old regime). Under the Code on Wages, 2019 s.2(y)(d) the value of a travelling concession is excluded from wages (hint, verify).
 basis: Income-tax Act s.10(5) (https://incometaxindia.gov.in); Code on Wages, 2019 s.2(y) (India Code, https://www.indiacode.nic.in)
 en HIGH XMA: Leave Travel Allowance | LTA
-en HIGH XM: Leave Travel Assistance | Leave Travel Concession | LTC | Leave Travel Assistance Allowance | LTA Reimbursement | LTC Reimbursement | Leave Travel Reimbursement | Leave Fare Concession | Leave Fare Assistance | LFA | LTA Paid | LTA Allow | Home Travel Concession | Home Town Travel Concession | Holiday Travel Allowance | Travel Concession
+en HIGH XM: Leave Travel Assistance | Leave Travel Concession | LTC | Leave Travel Assistance Allowance | Leave Fare Concession | Leave Fare Assistance | LFA | LTA Paid | LTA Allow | Home Travel Concession | Home Town Travel Concession | Holiday Travel Allowance | Travel Concession
 en MEDIUM M: Leave Travel Allowence | Leave Travel Alw | L T A | Leave Travel | Leave Travel Assist | Annual Travel Allowance
 hi-Latn MEDIUM: Avkash Yatra Riyayat | Avakash Yatra Riyayat | Chhutti Yatra Riyayat | Gruh Nagar Yatra Riyayat
 hi-Deva HIGH: अवकाश यात्रा रियायत | छुट्टी यात्रा रियायत | गृह नगर यात्रा रियायत
@@ -147,7 +147,7 @@ note: Daily, tour or halting allowances on duty travel are usually reimbursement
 hint: May be a sum to defray special expenses of the employment, excluded by Code on Wages, 2019 s.2(y)(e) (hint, verify).
 basis: common usage
 en HIGH MA: Daily Allowance on Tour | Tour Allowance | Halting Allowance | Halt Allowance | Per Diem Allowance | Boarding Allowance | Lodging Allowance | Boarding and Lodging Allowance | Outstation Allowance | Out Station Allowance | Overseas Allowance | Foreign Allowance | Foreign Travel Allowance | International Allowance | Expatriate Allowance | Expat Allowance | Deputation Allowance | Transfer Allowance | Relocation Allowance | Travelling Daily Allowance | Daily Allowance Tour | Journey Daily Allowance | Business Travel Allowance | Incidental Allowance | Incidentals Allowance
-en HIGH M: Per Diem | Per-Diem | Daily Allowance | Batta | Daily Batta | Night Batta | Tour Batta | Bata | Daily Bata | Food Batta | DA on Tour | TA DA | TA/DA | Tour Expenses | Travel Expenses | Travel Exp Reimbursement | Outstation Allowance Paid | Relocation Reimbursement | Transfer Grant | Composite Transfer Grant | CTG | Deputation Pay
+en HIGH M: Per Diem | Per-Diem | Daily Allowance | Batta | Daily Batta | Night Batta | Tour Batta | Bata | Daily Bata | Food Batta | DA on Tour | TA DA | TA/DA | Tour Expenses | Travel Expenses | Outstation Allowance Paid | Transfer Grant | Composite Transfer Grant | CTG | Deputation Pay
 en MEDIUM M: Daily Allowence | Tour Allow | Halting | Outstation | Out Station | Deputation
 hi-Latn MEDIUM: Dainik Bhatta | Dainik Bhata | Daura Bhatta | Pravas Dainik Bhatta | Thahrav Bhatta | Videsh Bhatta | Pratiniyukti Bhatta | Sthanantaran Bhatta
 hi-Deva HIGH: दैनिक भत्ता | दौरा भत्ता | ठहराव भत्ता | विदेश भत्ता | प्रतिनियुक्ति भत्ता | स्थानांतरण भत्ता | यात्रा व्यय
@@ -249,8 +249,8 @@ hi-Latn MEDIUM: Anugrah Rashi | Anugrah Rashi Bhugtan | Sanugrah Anudan
 hi-Deva HIGH: अनुग्रह राशि | अनुग्रह भुगतान | सानुग्रह राशि
 mr-Deva MEDIUM: सानुग्रह रक्कम
 
-@ earn.gratuity earn_other_allowance earning
-note: Records has no gratuity field; a gratuity paid on exit is kept with other payments. A monthly gratuity provision is an employer cost, not a payment.
+@ amb.gratuity earn_other_allowance earning ambiguous=earn_other_allowance
+note: Gratuity is not wages and Records has no field for it; it must not be added to the monthly allowances. Usually leave this column unused (a monthly gratuity provision is an employer cost).
 hint: Code on Wages, 2019 s.2(y)(j) excludes gratuity payable on termination of employment from wages (hint, verify).
 basis: Code on Wages, 2019 s.2(y) (India Code, https://www.indiacode.nic.in); Payment of Gratuity Act, 1972 / Code on Social Security, 2020 Chapter V
 en HIGH M: Gratuity | Gratuity Paid | Gratuity Payment | Gratuity Payable | Gratuity Settlement | Gratuity on Exit | Gratuity (Final Settlement) | Gratuity Amount Paid | Gratuity Payout | Gratuity Settled
@@ -297,10 +297,10 @@ en MEDIUM M: Sunday Wages | Sunday Pay | Holiday Working Pay | Holiday Work Pay 
 hi-Latn LOW: Ravivar Bhatta | Chhutti Kaam Bhatta
 hi-Deva MEDIUM: रविवार भत्ता | अवकाश कार्य भत्ता
 
-@ earn.notice_pay earn_other_allowance earning
-note: Pay in lieu of notice has no field of its own; it is kept with other payments.
+@ amb.notice_pay earn_other_allowance earning ambiguous=earn_other_allowance
+note: Pay in lieu of notice is a terminal payment with no field of its own; confirm before adding it to the monthly allowances, or leave it unused.
 basis: Industrial Disputes Act, 1947 s.25F / Industrial Relations Code, 2020 s.70 (notice pay on retrenchment) (India Code, https://www.indiacode.nic.in)
-en HIGH M: Notice Pay | Notice Period Pay | Pay in Lieu of Notice | Notice Pay Paid | Notice Period Payment | Salary in Lieu of Notice | Wages in Lieu of Notice | Notice Pay (Earning) | Notice Period Salary | Notice Salary | One Month Notice Pay | Notice Wages | In Lieu of Notice | Notice Period Compensation
+en HIGH M: Notice Period Payment | Notice Pay | Notice Period Pay | Pay in Lieu of Notice | Notice Pay Paid | Notice Period Payment | Salary in Lieu of Notice | Wages in Lieu of Notice | Notice Pay (Earning) | Notice Period Salary | Notice Salary | One Month Notice Pay | Notice Wages | In Lieu of Notice | Notice Period Compensation
 en MEDIUM M: Notice Pay Payable
 hi-Latn LOW: Notice Vetan | Suchana Vetan
 hi-Deva MEDIUM: सूचना वेतन | नोटिस वेतन | नोटिस के बदले वेतन
@@ -404,6 +404,6 @@ hi-Latn LOW: Pravasi Yatra Bhatta
 @ earn.misc_named earn_other_allowance earning
 basis: common usage
 en HIGH MA: Entertainment Allowance | Professional Allowance | Technical Allowance | Qualification Allowance | Skill Allowance | Responsibility Allowance | Charge Allowance | Additional Charge Allowance | Officiating Allowance | Acting Allowance | Duty Allowance | Cash Handling Allowance | Cash Allowance | Cashier Allowance | Treasury Allowance | Key Allowance | Teaching Allowance | Language Allowance | Hindi Allowance | Stenography Allowance | Typing Allowance | Computer Operator Allowance | Supervisory Allowance | Supervision Allowance | Leadership Allowance | Lead Allowance | Team Lead Allowance | Managerial Allowance | Management Allowance | Executive Allowance | Grade Allowance | Position Allowance | Designation Allowance | Role Allowance | Job Allowance | Specialist Allowance | Certification Bonus Allowance | Marriage Allowance | Festival Allowance | Fitness Allowance | Gym Allowance | Wellness Allowance | Health Club Allowance | Club Allowance | Sports Allowance | Gift Allowance | Birthday Allowance | Anniversary Allowance | Domestic Help Allowance | Servant Allowance | Attendant Allowance | Utility Allowance | Electricity Allowance | Water Allowance | Gas Allowance | Fuel and Light Allowance | Furniture Allowance | Furnishing Allowance | Family Allowance | Dependent Allowance | Spouse Allowance | Children Allowance | Child Allowance | Disability Allowance | Handicapped Allowance | Conveyance for Handicapped Allowance | Blind Allowance | Constant Attendance Allowance | Nursing Allowance | Patient Care Allowance | Operation Theatre Allowance | Non Practising Allowance | NPA Allowance | Emergency Allowance | Standby Allowance | On Call Allowance | Call Out Allowance | Availability Allowance | Weather Allowance | Rain Allowance | Monsoon Allowance | Summer Allowance | Heat Wave Allowance | Fixed Medical Allowance | Washing and Uniform Allowance | Personal Pay Allowance | Interim Allowance | Transition Allowance | Protection Allowance | Pay Protection Allowance | Equalisation Allowance | Parity Allowance | Settling Allowance | Settlement Allowance | Hire Allowance | Kitchen Allowance | Cook Allowance | Accommodation Maintenance Allowance | Generator Allowance | Leave Allowance
-en HIGH XM: NPA | Non Practising Allowance Paid | Entertainment Allow | Technical Allow | Skill Allow | Responsibility Allow | Cash Handling Allow | On Call Pay | Standby Pay | Callout Pay | Fitness Reimbursement | Gym Reimbursement | Wellness Reimbursement | Club Reimbursement | Entertainment Reimbursement | Utility Reimbursement | Electricity Reimbursement | Domestic Help Reimbursement | Attendant Reimbursement | Gift Voucher | Gift Vouchers | Gift Card | Gift Coupons | Festival Gift | Long Service Gift
+en HIGH XM: NPA | Non Practising Allowance Paid | Entertainment Allow | Technical Allow | Skill Allow | Responsibility Allow | Cash Handling Allow | On Call Pay | Standby Pay | Callout Pay | Gift Voucher | Gift Vouchers | Gift Card | Gift Coupons | Festival Gift | Long Service Gift
 hi-Latn LOW: Manoranjan Bhatta | Takniki Bhatta | Kaushal Bhatta | Uttardayitva Bhatta | Prabhar Bhatta | Atirikt Prabhar Bhatta | Nakad Sanchalan Bhatta | Hindi Protsahan Bhatta | Parivar Bhatta | Vikalang Bhatta | Paricharak Bhatta | Nursing Bhatta | Kathin Karya Bhatta
 hi-Deva MEDIUM: मनोरंजन भत्ता | तकनीकी भत्ता | कौशल भत्ता | उत्तरदायित्व भत्ता | प्रभार भत्ता | अतिरिक्त प्रभार भत्ता | नकद संचालन भत्ता | हिंदी प्रोत्साहन भत्ता | परिवार भत्ता | विकलांग भत्ता | परिचारक भत्ता | नर्सिंग भत्ता | त्योहार भत्ता | विवाह भत्ता | बिजली भत्ता | पर्यवेक्षण भत्ता
