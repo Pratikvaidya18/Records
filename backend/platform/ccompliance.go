@@ -29,6 +29,7 @@ package platform
 //	GET /api/v2/cc/report.xlsx|report.pdf      cc.read   (ccompliance_report.go)
 
 import (
+	"fmt"
 	"net/http"
 	"sort"
 	"strings"
@@ -45,6 +46,7 @@ func (s *Server) registerContractorComplianceRoutes() {
 	rt.addCap("GET", "/cc/report.pdf", "cc.read", s.handleCCReportPDF)
 	rt.addCap("POST", "/cc/documents/{id}/review", "cc.review", s.handleCCReview)
 	s.registerCCPortalRoutes()
+	s.registerCCPERoutes() // one principal-employer account across contractor tenants (ccompliance_pe.go)
 }
 
 // CCIssue is one reason behind a RAG status.
@@ -98,7 +100,8 @@ type ccInput struct {
 	LicenceTo    string // from the site profile; an uploaded licence's validity wins
 	Assigned     []string
 	Months       map[string]workforce.MonthRecord
-	Docs         []CCDocument // the contract's current documents, any period
+	Employees    map[string]workforce.Employee // assigned workers' masters (UAN, ESI number)
+	Docs         []CCDocument                  // the contract's current documents, any period
 	MWFindings   int
 	MWChecked    bool
 	Settings     CCSettings
@@ -261,6 +264,10 @@ func ccCheckContract(in ccInput) CCContractStatus {
 			fail("invalid", it.Label+": payment date "+ccOr(d.PaidOn, "missing")+" is not for "+in.Period+".")
 		default:
 			st.Status = "ok"
+			if d.StatementOnly {
+				st.Detail = "Details loaded in bulk; the proof file is still to be uploaded."
+				add(it.Key, "minor", it.Label+": details given, proof file not uploaded yet.")
+			}
 			if it.Fields == "validity" && d.ValidTo < warnBy {
 				st.Detail = "Expires " + d.ValidTo + "."
 				add(it.Key, "minor", it.Label+" expires on "+d.ValidTo+".")
@@ -339,6 +346,13 @@ func ccReconcile(out *CCContractStatus, in ccInput, recs []workforce.MonthRecord
 			out.ESIExpected = fmtMoney(expected)
 		}
 		d := ccLatestDoc(in.Docs, p.item, in.Period, true)
+		if d != nil && d.Review != "rejected" && d.Statutory != nil {
+			if probs := ccReconcileStat(d.Statutory, p.label+" "+map[string]string{ccFormatECR: "ECR", ccFormatESIC: "contribution file"}[d.Statutory.Format], in.Employees, ccRecsByCode(recs), in.Settings.ChallanTolerance); len(probs) > 0 {
+				msg := fmt.Sprintf("%d difference(s) between the %s file and the wage records: %s", len(probs), p.label, strings.Join(ccFirst(probs, 5), "; "))
+				add(p.check, "major", truncate(msg, 900))
+			}
+			continue
+		}
 		if d == nil || d.Review == "rejected" || d.Amount == "" {
 			continue
 		}
@@ -354,6 +368,21 @@ func ccReconcile(out *CCContractStatus, in ccInput, recs []workforce.MonthRecord
 			add(p.check, "major", p.label+" challan ₹"+fmtMoney(got)+" differs from ₹"+fmtMoney(expected)+" computed from the wage records (tolerance ₹"+fmtMoney(tol)+").")
 		}
 	}
+}
+
+func ccRecsByCode(recs []workforce.MonthRecord) map[string]workforce.MonthRecord {
+	out := make(map[string]workforce.MonthRecord, len(recs))
+	for _, r := range recs {
+		out[r.EmployeeCode] = r
+	}
+	return out
+}
+
+func ccFirst(xs []string, n int) []string {
+	if len(xs) <= n {
+		return xs
+	}
+	return append(append([]string(nil), xs[:n]...), fmt.Sprintf("and %d more", len(xs)-n))
 }
 
 func ccNote(n string) string {
@@ -510,6 +539,7 @@ func (s *Server) ccStatus(orgID string, d *ccOrgData, c Contract, period string)
 		}
 	}
 	months := map[string]workforce.MonthRecord{}
+	emps := map[string]workforce.Employee{}
 	mw, checked := 0, false
 	if ds := d.dataset(period); ds != nil {
 		in := map[string]bool{}
@@ -526,6 +556,7 @@ func (s *Server) ccStatus(orgID string, d *ccOrgData, c Contract, period string)
 		for _, e := range ds.Employees {
 			if in[e.Code] {
 				sub.Employees = append(sub.Employees, e)
+				emps[e.Code] = e
 			}
 		}
 		if len(sub.Months) > 0 {
@@ -547,7 +578,7 @@ func (s *Server) ccStatus(orgID string, d *ccOrgData, c Contract, period string)
 		}
 	}
 	return ccCheckContract(ccInput{Contract: c, Period: period, Today: d.today, LicenceTo: d.profiles[c.LocationID].RegValidTo["clra_licence"],
-		Assigned: assigned, Months: months, Docs: docs, MWFindings: mw, MWChecked: checked, Settings: d.set, LocationName: d.locs[c.LocationID].Name})
+		Assigned: assigned, Months: months, Employees: emps, Docs: docs, MWFindings: mw, MWChecked: checked, Settings: d.set, LocationName: d.locs[c.LocationID].Name})
 }
 
 // ccVisible lists the contracts the caller may read: in scope, and for an
