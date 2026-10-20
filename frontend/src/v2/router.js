@@ -12,6 +12,7 @@ const EXTRA = [
   ['/records/workspace/returns/evidence', 'returns-evidence', true], // phase 2 C: CL-RET-03
   ['/records/workspace/returns/summary', 'returns-summary', true], // phase 2 C: CL-RET-04
   ['/records/workspace/returns/queue', 'returns-queue', true], // phase 2 C: returns queue and packs
+  ['/records/workspace/returns/forms/:formReturnId', 'returns-form', true], // phase 2 C: returns form editor
   ['/records/workspace/ops', 'ops', true], // phase 2 C: OPS-CC-01
   ['/records/workspace/ops/clients/:clientId', 'ops-client', true], // phase 2 C: OPS-CLIENT-01
   ['/records/workspace/ops/:queue', 'ops-queue', true], // phase 2 C: OPS queues and OPS-QA-01

@@ -90,3 +90,12 @@ export function day(d) {
 const READINESS = {ready: {label: 'Data ready', cls: 'r-ok'}, partial: {label: 'Partial data', cls: 'r-warn'}, no_data: {label: 'No data', cls: 'r-err'}};
 export const rdReadiness = k => READINESS[k] || {label: k || '—', cls: 'r-outline'};
 export const rdSortKey = x => (x.filed ? 2e6 : 0) + (!x.filed && x.days_to_due < 0 ? 0 : 1e6) + x.days_to_due;
+
+// Returns form editor (phase 2 C): list fields edited as one line per entry,
+// and blank rows with the next free id.
+export const rfLines = t => String(t || '').split('\n').map(s => s.trim()).filter(Boolean);
+export const rfToLines = a => (a || []).join('\n');
+const rfNextID = (prefix, ids) => { let n = 1; while (ids.includes(prefix + n)) n++; return prefix + n; };
+export const rfBlankField = fields => ({id: rfNextID('F', fields.map(f => f.id)), label: '', kind: 'text', required: false, binding: '', calc: ''});
+export const rfBlankTable = tables => ({id: rfNextID('T', tables.map(t => t.id)), title: '', capacity: 20, columns: [{label: '', kind: 'text', required: false, binding: '', calc: ''}]});
+export const rfPath = id => `/records/workspace/returns/forms/${encodeURIComponent(id)}`;

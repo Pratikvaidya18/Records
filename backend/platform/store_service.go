@@ -150,6 +150,8 @@ type serviceState struct {
 	Drafts  map[string]WorkbenchDraft `json:"drafts"`
 	// CL-RET-02/03: filing details and evidence per return item (key org|return id).
 	Filings map[string]ReturnFiling `json:"filings"`
+	// Returns form editor: one edit record per org and universe return (key org|return id).
+	FormEdits map[string]ReturnFormEdit `json:"form_edits,omitempty"`
 	// OPS queues: per-item owner, tags and notes (key karma org|queue|client org|item key),
 	// client notes (key karma org|client org) and QA reruns.
 	OpsItems map[string]OpsItemState `json:"ops_items"`
@@ -160,6 +162,9 @@ type serviceState struct {
 func (s *serviceState) init() {
 	if s.Filings == nil {
 		s.Filings = map[string]ReturnFiling{}
+	}
+	if s.FormEdits == nil {
+		s.FormEdits = map[string]ReturnFormEdit{}
 	}
 	if s.OpsItems == nil {
 		s.OpsItems = map[string]OpsItemState{}
@@ -326,7 +331,7 @@ func (f *FileStore) UpdateDraft(orgID, id string, fn func(*WorkbenchDraft) error
 }
 
 func cloneServiceAux(st *serviceState) serviceState {
-	aux := serviceState{Filings: st.Filings, OpsItems: st.OpsItems, OpsNotes: st.OpsNotes, QARuns: st.QARuns}
+	aux := serviceState{Filings: st.Filings, OpsItems: st.OpsItems, OpsNotes: st.OpsNotes, QARuns: st.QARuns, FormEdits: st.FormEdits}
 	var out serviceState
 	b, _ := json.Marshal(aux)
 	_ = json.Unmarshal(b, &out)
@@ -349,8 +354,10 @@ func (f *FileStore) ServiceMutate(fn func(st *serviceState) error) error {
 		}
 		old := cloneServiceAux(&st.Service)
 		st.Service.Filings, st.Service.OpsItems, st.Service.OpsNotes, st.Service.QARuns = work.Filings, work.OpsItems, work.OpsNotes, work.QARuns
+		st.Service.FormEdits = work.FormEdits
 		return func() {
 			st.Service.Filings, st.Service.OpsItems, st.Service.OpsNotes, st.Service.QARuns = old.Filings, old.OpsItems, old.OpsNotes, old.QARuns
+			st.Service.FormEdits = old.FormEdits
 		}, nil
 	})
 }
