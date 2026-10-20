@@ -52,6 +52,7 @@ func (s *Server) registerMappingRoutes() {
 	rt.addCap("POST", "/mapping/uploads", "mapping.write", s.handleMappingUpload)
 	rt.addCap("GET", "/mapping/uploads/{id}", "mapping.read", s.handleGetMappingUpload)
 	rt.addCap("POST", "/mapping/uploads/{id}/convert", "mapping.write", s.handleMappingConvert)
+	rt.addCap("POST", "/mapping/uploads/{id}/header", "mapping.write", s.handleMappingHeaderRow)
 	rt.addCap("GET", "/mapping/templates", "mapping.read", s.handleListMappingTemplates)
 	rt.addCap("POST", "/mapping/templates", "mapping.write", s.handleCreateMappingTemplate)
 	rt.addCap("GET", "/mapping/templates/{id}", "mapping.read", s.handleGetMappingTemplate)
@@ -91,7 +92,10 @@ type mapTarget struct {
 	OwnerMandatory bool     `json:"owner_mandatory,omitempty"`
 	OwnerPattern   string   `json:"owner_format_pattern,omitempty"`
 	OwnerRule      string   `json:"owner_validation_rule,omitempty"`
-	col            string
+	// Summable components accept several source columns: their values are
+	// added (PG-L04) and the sum names each column in the trace.
+	Summable bool `json:"summable,omitempty"`
+	col      string
 }
 
 var keyTargets = map[string]bool{"employee_code": true, "location_name": true, "period": true}
@@ -156,6 +160,7 @@ var mappingTargetList = func() []mapTarget {
 				t.col = c.Name
 			}
 			t.DataType = dataTypeOf(t)
+			t.Summable = (group == "earnings" || group == "deductions") && c.Kind == kMoney
 			for _, of := range ownerByTarget[id] {
 				t.OwnerFields = append(t.OwnerFields, of.Field)
 				t.OwnerMandatory = t.OwnerMandatory || of.Mandatory
@@ -315,7 +320,14 @@ func (s *Server) handleMappingUpload(w http.ResponseWriter, r *http.Request, _ p
 		if ext == ".xlsm" || ext == ".xltm" {
 			return errf(http.StatusUnprocessableEntity, "invalid_upload", "%s", errMacro.Error())
 		}
-		book, err := readXLSX(data)
+		// Parse only the chosen sheet when one is named, so a broken or
+		// over-wide sheet elsewhere does not block it (PG-L03).
+		want := strings.TrimSpace(r.FormValue("sheet"))
+		var only func(string) bool
+		if want != "" {
+			only = func(n string) bool { return strings.EqualFold(strings.TrimSpace(n), want) }
+		}
+		book, err := readXLSXSheets(data, only)
 		if err != nil {
 			return errf(http.StatusUnprocessableEntity, "invalid_upload", "%s", err.Error())
 		}
@@ -330,19 +342,14 @@ func (s *Server) handleMappingUpload(w http.ResponseWriter, r *http.Request, _ p
 		return errf(http.StatusUnsupportedMediaType, "unsupported_file", "upload an .xlsx workbook or a .csv file")
 	}
 	want := strings.TrimSpace(r.FormValue("sheet"))
-	sheet := ""
-	for _, n := range order {
-		if want != "" && strings.EqualFold(n, want) {
-			sheet = n
-		}
-	}
+	sheet := mapFindSheet(order, want)
 	if want != "" && sheet == "" {
 		return errf(http.StatusBadRequest, "unknown_sheet", "the file has no sheet %q", want)
 	}
 	if sheet == "" {
 		best := -1
 		for _, n := range order {
-			if strings.EqualFold(n, "README") {
+			if strings.EqualFold(strings.TrimSpace(n), "README") {
 				continue
 			}
 			if len(sheets[n]) > best {
@@ -350,63 +357,22 @@ func (s *Server) handleMappingUpload(w http.ResponseWriter, r *http.Request, _ p
 			}
 		}
 	}
-	rows := sheets[sheet]
-	hdr := -1
-	for i := 0; i < len(rows) && i < 10; i++ {
-		n := 0
-		for _, c := range rows[i] {
-			if strings.TrimSpace(c.V) != "" {
-				n++
-			}
+	var rows [][]mapCell
+	for _, row := range sheets[sheet] {
+		out := make([]mapCell, len(row))
+		for i, c := range row {
+			out[i] = mapCell{V: c.V, N: c.Numeric, F: c.Formula, E: c.Error}
 		}
-		if n >= 2 {
-			hdr = i
-			break
-		}
+		rows = append(rows, out)
 	}
-	if hdr < 0 {
-		return errf(http.StatusUnprocessableEntity, "no_header", "no header row was found in the first 10 rows of sheet %q", sheet)
+	tplID := strings.TrimSpace(r.FormValue("template_id"))
+	hdr, chosen, e := s.mapHeaderFor(a, r.FormValue("header_row"), tplID, rows)
+	if e != nil {
+		return e
 	}
-	var headers []string
-	for _, c := range rows[hdr] {
-		headers = append(headers, strings.TrimSpace(c.V))
-	}
-	for len(headers) > 0 && headers[len(headers)-1] == "" {
-		headers = headers[:len(headers)-1]
-	}
-	seen := map[string]int{}
-	for i, h := range headers {
-		if h == "" {
-			headers[i] = "Column " + colName(i)
-		}
-		k := strings.ToLower(headers[i])
-		seen[k]++
-		if seen[k] > 1 {
-			headers[i] = headers[i] + " (" + strconv.Itoa(seen[k]) + ")"
-		}
-	}
-	var data2 [][]mapCell
-	for _, row := range rows[hdr+1:] {
-		empty := true
-		out := make([]mapCell, len(headers))
-		for i := range headers {
-			if i < len(row) {
-				out[i] = mapCell{V: row[i].V, N: row[i].Numeric, F: row[i].Formula, E: row[i].Error}
-				if strings.TrimSpace(row[i].V) != "" {
-					empty = false
-				}
-			}
-		}
-		if empty {
-			continue
-		}
-		if len(data2) >= maxMapRows {
-			return errf(http.StatusUnprocessableEntity, "too_many_rows", "the sheet has more than %d data rows; split the file", maxMapRows)
-		}
-		data2 = append(data2, out)
-	}
-	if len(data2) == 0 {
-		return errf(http.StatusUnprocessableEntity, "no_rows", "sheet %q has a header but no data rows", sheet)
+	headers, data2, e := mapStageRows(rows, hdr, sheet)
+	if e != nil {
+		return e
 	}
 	name, _ := cleanText(filepath.Base(fh.Filename), 160)
 	now := s.now()
@@ -418,9 +384,8 @@ func (s *Server) handleMappingUpload(w http.ResponseWriter, r *http.Request, _ p
 	} else if _, e := s.batchSessions(a, batch); e != nil {
 		return errf(http.StatusBadRequest, "invalid_batch", "no such intake batch (it may have expired)")
 	}
-	tplID := strings.TrimSpace(r.FormValue("template_id"))
 	ms := MappingSession{ID: newID("map_"), OrgID: a.Org.ID, Filename: name, SHA256: sha256Hex(data), Sheet: sheet, Sheets: order,
-		Headers: headers, HeaderRow: hdr + 1, Cells: data2, CreatedBy: a.User.ID, CreatedAt: now, ExpiresAt: now.Add(mappingTTL),
+		Headers: headers, HeaderRow: hdr + 1, HeaderChosen: chosen, Cells: data2, Raw: rows, CreatedBy: a.User.ID, CreatedAt: now, ExpiresAt: now.Add(mappingTTL),
 		BatchID: batch, TemplateID: tplID}
 	if err := s.repo.PutMappingSession(ms); err != nil {
 		return repoErr(err)
@@ -593,6 +558,12 @@ func (s *Server) mappingView(a *authCtx, ms MappingSession, templateID string) (
 		if len(idx) < 2 {
 			continue
 		}
+		if summableTargets[t] {
+			for _, i := range idx {
+				props[i].Rationale += " Several columns point to " + t + ": they are added together (the sum names each column in the trace). Leave a column unused if it should not count."
+			}
+			continue
+		}
 		for _, i := range idx {
 			props[i].Status, props[i].Candidates = "conflict", []string{t}
 			props[i].Rationale = "More than one column points to " + t + ". Choose the authoritative column; no collision is resolved automatically."
@@ -644,7 +615,7 @@ func (s *Server) mappingView(a *authCtx, ms MappingSession, templateID string) (
 		"proposed_share": share, "site_values": siteVals, "data_type": ms.DataType, "site_tags": ms.SiteTags, "ignored": ms.Ignored, "draft": ms.Draft,
 		"owner_reference": map[string]any{"version": rrOwnerRef.Version, "provenance": rrOwnerRef.Provenance}}
 	for k, v := range map[string]any{"id": ms.ID, "filename": ms.Filename, "sha256": ms.SHA256, "sheet": ms.Sheet, "sheets": ms.Sheets,
-		"header_row": ms.HeaderRow, "row_count": len(ms.Cells), "columns": props, "expires_at": ms.ExpiresAt, "dataset_id": ms.DatasetID,
+		"header_row": ms.HeaderRow, "header_chosen": ms.HeaderChosen, "header_candidates": mapHeaderChoices(ms.Raw, ms.HeaderRow), "row_count": len(ms.Cells), "columns": props, "expires_at": ms.ExpiresAt, "dataset_id": ms.DatasetID,
 		"template_matches": matches, "targets": mappingTargets(),
 		"precedence": []string{"template", "synonym", "canonical", "dictionary", "records_dictionary", "suggestion"},
 		"note":       "Nothing is saved until you convert. Suggestions are rule-based and never decide statutory treatment."} {
@@ -693,6 +664,7 @@ type convertReq struct {
 type mapFile struct {
 	ms         MappingSession
 	colOf      map[string]int    // target → source column
+	sumOf      map[string][]int  // target → further columns added to colOf's (summable targets)
 	srcOf      map[string]string // target → source header (or "default …")
 	defaults   map[string]string
 	transforms map[string]MapTransform
@@ -703,7 +675,7 @@ type mapFile struct {
 // fileMapping validates a mapping against a staged file. strict adds the
 // per-file required fields of a single-file conversion.
 func (s *Server) fileMapping(ms MappingSession, req convertReq, batch bool) (mapFile, []uploadError) {
-	fm := mapFile{ms: ms, colOf: map[string]int{}, srcOf: map[string]string{}, defaults: map[string]string{}, transforms: map[string]MapTransform{}, headers: map[string]int{}, unused: map[string]bool{}}
+	fm := mapFile{ms: ms, colOf: map[string]int{}, sumOf: map[string][]int{}, srcOf: map[string]string{}, defaults: map[string]string{}, transforms: map[string]MapTransform{}, headers: map[string]int{}, unused: map[string]bool{}}
 	for i, h := range ms.Headers {
 		fm.headers[h] = i
 	}
@@ -731,7 +703,12 @@ func (s *Server) fileMapping(ms MappingSession, req convertReq, batch bool) (map
 			continue
 		}
 		if prev, dup := fm.srcOf[t]; dup {
-			add(h, "duplicate target "+t+" (also "+prev+")")
+			if !summableTargets[t] {
+				add(h, "duplicate target "+t+" (also "+prev+")")
+				continue
+			}
+			fm.sumOf[t] = append(fm.sumOf[t], i)
+			fm.srcOf[t] = prev + " + " + h
 			continue
 		}
 		fm.colOf[t], fm.srcOf[t] = i, h
@@ -739,6 +716,10 @@ func (s *Server) fileMapping(ms MappingSession, req convertReq, batch bool) (map
 	for t, tr := range req.Transforms {
 		if _, ok := fm.colOf[t]; !ok {
 			add(t, "a transform is set for a field that is not mapped")
+			continue
+		}
+		if len(fm.sumOf[t]) > 0 {
+			add(fm.srcOf[t], "a field added from several columns cannot have a transform")
 			continue
 		}
 		if err := validTransform(tr, fm.headers); err != nil {
@@ -805,6 +786,9 @@ func (fm mapFile) value(row []mapCell, t string) (xcell, string) {
 	i, ok := fm.colOf[t]
 	if !ok {
 		return xcell{V: fm.defaults[t]}, ""
+	}
+	if extra := fm.sumOf[t]; len(extra) > 0 {
+		return mapSumCells(row, append([]int{i}, extra...))
 	}
 	c := row[i]
 	x := xcell{V: c.V, Numeric: c.N, Formula: c.F, Error: c.E}
@@ -913,6 +897,8 @@ func (s *Server) convertFiles(w http.ResponseWriter, a *authCtx, files []mapFile
 		rows += len(f.ms.Cells)
 	}
 	summary := map[string]any{"employees": len(pu.employees), "month_records": len(pu.months), "periods": sortedPeriods(pu.months), "rows": rows, "files": len(files)}
+	sums := mapSumTrace(files)
+	summary["sums"] = sums
 	if dryRun {
 		writeJSON(w, http.StatusOK, map[string]any{"valid": true, "summary": summary})
 		return nil
@@ -956,7 +942,7 @@ func (s *Server) convertFiles(w http.ResponseWriter, a *authCtx, files []mapFile
 		src = bHashParts(append([]string{"mapped-batch-v1"}, hs...)...)
 	}
 	ds := workforce.Dataset{ID: newID("ds_"), OrgID: a.Org.ID, Name: name, Origin: "upload", Periods: sortedPeriods(pu.months),
-		Employees: pu.employees, Months: pu.months, SourceHash: "sha256:" + src, CreatedAt: s.now(), Provenance: prov}
+		Employees: pu.employees, Months: pu.months, SourceHash: "sha256:" + src, CreatedAt: s.now(), Provenance: prov + mapSumNote(sums)}
 	if err := s.repo.PutDataset(ds); err != nil {
 		return repoErr(err)
 	}
@@ -973,7 +959,7 @@ func (s *Server) convertFiles(w http.ResponseWriter, a *authCtx, files []mapFile
 		if tplVer > 0 {
 			x.TemplateID, x.TemplateVersion = templateID, tplVer
 		}
-		x.Cells = nil // the client cells are no longer needed
+		x.Cells, x.Raw = nil, nil // the client cells are no longer needed
 		_ = s.repo.PutMappingSession(x)
 	}
 	writeJSON(w, http.StatusCreated, map[string]any{"dataset": summarise(ds), "summary": summary, "learned": learnedSummary(learned), "classification_request_id": classReq})
@@ -1139,7 +1125,7 @@ func cleanMappings(in map[string]string) (map[string]string, *apiError) {
 			if _, ok := targetIndex[t]; !ok {
 				return nil, errf(http.StatusBadRequest, "invalid_mappings", "unknown field %q", t)
 			}
-			if prev, dup := used[t]; dup && prev != k {
+			if prev, dup := used[t]; dup && prev != k && !summableTargets[t] {
 				return nil, errf(http.StatusBadRequest, "invalid_mappings", "%s is mapped from two columns (%s, %s)", t, prev, k)
 			}
 			used[t] = k
@@ -1157,6 +1143,7 @@ type templateReq struct {
 	EffectiveFrom   string                  `json:"effective_from"`
 	SourceFile      string                  `json:"source_file"`
 	SourceSheet     string                  `json:"source_sheet"`
+	HeaderRow       int                     `json:"header_row"`
 	Note            string                  `json:"note"`
 	ExpectedVersion int                     `json:"expected_version"`
 	Confirm         bool                    `json:"confirm"`
@@ -1212,7 +1199,7 @@ func (s *Server) newVersion(a *authCtx, req templateReq, n int) (MappingVersion,
 	sf, _ := cleanText(req.SourceFile, 160)
 	ss, _ := cleanText(req.SourceSheet, 80)
 	return MappingVersion{Version: n, Mappings: m, Headers: headers, Defaults: defs, SavedBy: a.User.ID, SavedAt: s.now(), Note: note,
-		Transforms: trs, EffectiveFrom: req.EffectiveFrom, SourceFile: sf, SourceSheet: ss}, nil
+		Transforms: trs, EffectiveFrom: req.EffectiveFrom, SourceFile: sf, SourceSheet: ss, HeaderRow: max(0, min(req.HeaderRow, mapHeaderScan))}, nil
 }
 
 func (s *Server) templateView(t MappingTemplate, full bool, names map[string]string) map[string]any {
@@ -1233,7 +1220,7 @@ func (s *Server) templateView(t MappingTemplate, full bool, names map[string]str
 			x := t.Versions[i]
 			vs = append(vs, map[string]any{"version": x.Version, "mappings": x.Mappings, "defaults": x.Defaults, "saved_at": x.SavedAt,
 				"saved_by_name": names[x.SavedBy], "note": x.Note, "transforms": x.Transforms, "effective_from": x.EffectiveFrom,
-				"source_file": x.SourceFile, "source_sheet": x.SourceSheet, "approved_at": x.ApprovedAt, "approved_by_name": names[x.ApprovedBy]})
+				"source_file": x.SourceFile, "source_sheet": x.SourceSheet, "header_row": x.HeaderRow, "approved_at": x.ApprovedAt, "approved_by_name": names[x.ApprovedBy]})
 		}
 		v["versions"] = vs
 		v["mappings"], v["defaults"], v["transforms"] = cur.Mappings, cur.Defaults, cur.Transforms
