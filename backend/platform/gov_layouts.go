@@ -435,6 +435,9 @@ func (s *Server) handleGovImportLayout(w http.ResponseWriter, r *http.Request, _
 	if e := govGuard(a); e != nil {
 		return e
 	}
+	// The cap covers the whole request: ParseMultipartForm spools parts past
+	// its memory limit to temporary files without any bound of its own.
+	r.Body = http.MaxBytesReader(w, r.Body, govMaxImportBytes+64<<10)
 	if err := r.ParseMultipartForm(govMaxImportBytes); err != nil {
 		return errf(http.StatusBadRequest, "invalid_upload", "expected multipart/form-data with a 'file' field of at most %d bytes", govMaxImportBytes)
 	}
