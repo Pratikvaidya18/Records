@@ -10,6 +10,7 @@ import (
 	"os"
 	"sort"
 	"strings"
+	"sync"
 	"testing"
 
 	"interim-registers/library"
@@ -21,7 +22,21 @@ var covUpdate = flag.Bool("update", false, "rewrite coverage.v1.json and COVERAG
 
 const covMD = "../../docs/research/COVERAGE_BY_STATE.md"
 
+var (
+	covOnce   sync.Once
+	covResult *Coverage
+)
+
 func covCompute(t *testing.T) *Coverage {
+	t.Helper()
+	covOnce.Do(func() { covResult = covComputeOnce(t) })
+	if covResult == nil {
+		t.Fatal("coverage not computed")
+	}
+	return covResult
+}
+
+func covComputeOnce(t *testing.T) *Coverage {
 	t.Helper()
 	l, err := Load()
 	if err != nil {
@@ -35,7 +50,7 @@ func covCompute(t *testing.T) *Coverage {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return Resolve(l, cat.All(), j)
+	return ResolveWith(l, cat.All(), j, covPrintCheck)
 }
 
 func TestCoverageFile(t *testing.T) {
@@ -190,7 +205,7 @@ func CoverageMarkdown(cov *Coverage) string {
 	w("| printable_ready | The jurisdiction's own layout (official or owner-supplied) for the same Act and form number, with data bindings |\n")
 	w("| central_form_fallback | Another jurisdiction's form under a recorded rule with cited sources (`jurisdictions.v1.json`); pending legal review |\n")
 	w("| owner_generic_template | The owner's generic v3 layout for that jurisdiction; printable with bindings, but not the notified form |\n")
-	w("| layout_without_bindings | A layout is linked but none of its columns is bound to data (PG-17) |\n")
+	w("| linked_not_printable | A layout is linked but none of its columns is bound to data (PG-17), or the renderer cannot plan it on a page (e.g. wider than A3 landscape) |\n")
 	w("| review_needed | Candidates exist but none is unambiguous (or only other jurisdictions have the form) |\n")
 	w("| missing | No layout; when the form text could not be obtained the reason and what was tried are given |\n\n")
 	t := cov.Totals
@@ -199,11 +214,11 @@ func CoverageMarkdown(cov *Coverage) string {
 	w("| printable_ready | %d (HIGH) | %d |\n", cov.Baseline.Ready, t.Ready)
 	w("| central_form_fallback | 0 | %d |\n", t.Fallback)
 	w("| owner_generic_template | 0 | %d |\n", t.OwnerTemplate)
-	w("| layout_without_bindings | — | %d |\n", t.Unbound)
+	w("| linked_not_printable | — | %d |\n", t.Unbound)
 	w("| review_needed | %d (REVIEW+LOW) | %d |\n", cov.Baseline.Review, t.Review)
 	w("| missing | %d (NOT_FOUND) | %d |\n\n", cov.Baseline.Missing, t.Missing)
 	w("Before: the resolver-queue matcher (`Index.Match`) over the owner and Karma catalogues; its HIGH status needs the form number and state to match, not the Act, and %d of its %d HIGH links point to a format of a different Act (for example a CLRA register matched to a Labour Code OSH form with the same number). Coverage requires the Act to match, so those count as review or are resolved afresh.\n\n", cov.Baseline.MatcherWrong, cov.Baseline.Ready)
-	w("## By state / UT\n\n| State / UT | Obligations | Ready | Central fallback | Owner template | No bindings | Review | Missing |\n|---|---:|---:|---:|---:|---:|---:|---:|\n")
+	w("## By state / UT\n\n| State / UT | Obligations | Ready | Central fallback | Owner template | Not printable | Review | Missing |\n|---|---:|---:|---:|---:|---:|---:|---:|\n")
 	var states []string
 	for s := range cov.ByState {
 		states = append(states, s)

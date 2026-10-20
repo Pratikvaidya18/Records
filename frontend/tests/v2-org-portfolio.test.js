@@ -94,7 +94,7 @@ test('ORG02: profile, registrations, locations, datasets and bundles, and the ap
   const h = w.find('[data-test=history]').text();
   expect(h).toContain('PF establishment code'); expect(h).toContain('SYN-PF-1'); expect(h).toContain('SYN-PF-2'); expect(h).toContain('Effective'); expect(h).toContain('PF code re-issued');
   expect(h).toContain('earlier run');                               // bundle bdl_1 covers 2026-04 onwards
-  expect(w.findAll('.o-tab').map(t => t.text())).toEqual(['Profile and history', 'Locations', 'Compliance profile', 'Thresholds', 'Policies', 'Wage structure', 'Settings']);
+  expect(w.findAll('.o-tab').map(t => t.text())).toEqual(['Profile and history', 'Locations', 'Compliance profile', 'Thresholds', 'Policies', 'Wage structure', 'Settings', 'Applicability']);
   w.unmount();
 });
 

@@ -9,6 +9,7 @@
 import {ref, computed, watch, onMounted} from 'vue';
 import ApiAlert from '../ApiAlert.vue';
 import RLink from '../RLink.vue';
+import WagesRestructure from '../WagesRestructure.vue';
 import './review.css';
 import {api, downloadFile} from '../../api.js';
 import {can, P} from '../../nav.js';
@@ -105,6 +106,7 @@ const sevOrder = computed(() => rep.value?.themes || []);
         <h2 id="adv-rs-h">Code on Wages restructuring (Platinum)</h2>
         <p class="r-small">{{ rep.restructure.summary.employees_with_excess }} of {{ rep.restructure.summary.employees }} employee(s) above the 50% cap · total excess {{ money(rep.restructure.summary.total_excess_over_50pct) }} · employer PF impact {{ money(rep.restructure.summary.total_employer_pf_delta_per_month) }} per month.</p>
         <ul class="r-small"><li v-for="(c, i) in rep.restructure.caveats.slice(0, 4)" :key="i">{{ c }}</li></ul>
+        <WagesRestructure v-if="Number(rep.restructure.summary.employees_with_excess) > 0" compact :dataset-id="run.datasetId" :period="period" :affected="Number(rep.restructure.summary.employees_with_excess)" @imported="load" />
       </section>
       <section class="r-card" aria-labelledby="adv-as-h">
         <h2 id="adv-as-h">Scope and assumptions</h2>

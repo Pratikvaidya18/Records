@@ -7,8 +7,9 @@
 // parent shows progress itself (MySpace posts it in the conversation).
 import {ref, reactive, computed, onMounted} from 'vue';
 import RLink from './RLink.vue';
+import PackReview from './PackReview.vue';
 import {api} from '../api.js';
-import {navigate} from '../router.js';
+import {navigate, route} from '../router.js';
 import {P, can} from '../nav.js';
 import {refreshBundles} from '../store.js';
 import {actLabel, periodLabel} from '../constants.js';
@@ -119,6 +120,12 @@ async function remove(s) {
   finally { busy.value = ''; }
 }
 const shown = p => isFull.value || open.value === p.id;
+// Pack builder with unticking and Downloads (owner pack requirements);
+// a notification about a ready background pack opens it (?downloads=1).
+const review = ref(isFullVariant() && route.query?.downloads ? {start: null} : null);
+function isFullVariant() { return props.variant === 'full'; }
+const PURPOSE_IDS = ['labour', 'factory', 'pf', 'esi', 'clra', 'bocw', 'se', 'annual', 'audit'];
+function reviewPreset(p) { review.value = {start: {shape: 'purpose', preset: p.id, location_id: p.location_id || '', contractor: p.contractor || ''}}; }
 </script>
 
 <template>
@@ -132,6 +139,8 @@ const shown = p => isFull.value || open.value === p.id;
         </select></label>
     </div>
     <p v-if="isFull" class="r-small r-muted r-m0">One click: each shows what it will contain and what it costs before anything is generated.<template v-if="data?.context?.note"> {{ data.context.note }}</template></p>
+    <div v-if="isFull && data" class="r-qb-actions"><button type="button" class="r-btn r-sm" data-test="qb-build" @click="review = review ? null : {start: null}">{{ review ? 'Hide the pack builder' : 'Build a pack: by Act, by location, a single register · Downloads' }}</button></div>
+    <PackReview v-if="isFull && data && review" :key="JSON.stringify(review.start)" :locations="data.locations || []" :purposes="presets" :start="review.start" @close="review = null" />
     <p v-if="loading && !data" class="r-xs r-muted" role="status"><span class="r-spinner" aria-hidden="true"></span> Working out what each pack contains…</p>
     <p v-else-if="error" class="r-small r-qb-err" role="alert">Quick bundles are not available right now ({{ error.message }}). <button type="button" class="r-link-btn" @click="load">Retry</button></p>
 
@@ -162,6 +171,7 @@ const shown = p => isFull.value || open.value === p.id;
           <div class="r-qb-actions">
             <button type="button" class="r-btn r-sm r-primary" :disabled="!!unavailable(p) || !canCreate || !!busy" @click="go(p)">{{ busy === p.id ? 'Starting…' : goLabel(p) }}</button>
             <button v-if="p.kind === 'registers' && !unavailable(p) && canCreate && saving.id !== p.id" type="button" class="r-link-btn r-xs" @click="startSave(p)">Save as preset</button>
+            <button v-if="isFull && PURPOSE_IDS.includes(p.id) && !unavailable(p) && canCreate" type="button" class="r-link-btn r-xs" :data-test="'qb-review-' + p.id" @click="reviewPreset(p)">Review and untick</button>
           </div>
           <form v-if="saving.id === p.id" class="r-qb-save" :aria-label="'Save ' + p.title + ' as a preset'" @submit.prevent="doSave(p)">
             <label class="r-field"><span>Name</span><input v-model="saving.name" maxlength="120" required /></label>

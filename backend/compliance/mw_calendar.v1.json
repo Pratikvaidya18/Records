@@ -1,0 +1,848 @@
+{
+ "version": "mw_calendar.v1",
+ "built": "2026-10-19",
+ "note": "Minimum-wage revision calendar per state/UT and the Central sphere. cycle and the expected dates are an expectation drawn from the notifications held (cycle_basis), not a statutory deadline; the cycles, the upcoming window (N days) and the overdue margin (M days) are platform settings. Status is computed at read time with the review close-outs recorded by the platform team (published rule release or \"no revision notified this cycle\").",
+ "entries": [
+  {
+   "jurisdiction": "Andaman & Nicobar Islands",
+   "cycle": "jan_jul",
+   "cycle_label": "half-yearly, 1 January and 1 July",
+   "cycle_basis": "special allowance / VDA revised from 1 January and 1 July (notifications held for these dates)",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-07-01",
+    "2026-01-01"
+   ],
+   "as_of": "2026-01-01",
+   "covered_through": "2026-06-30",
+   "last_notification": null,
+   "next_expected_revision": "2026-07-01",
+   "following_expected_revision": "2027-01-01",
+   "sources": [],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Andhra Pradesh",
+   "cycle": "apr_oct",
+   "cycle_label": "half-yearly VDA, 1 April and 1 October",
+   "cycle_basis": "VDA revised twice a year from 1 April and 1 October on the CPI-IW average (state VDA practice; e.g. UP and Bihar Code on Wages rules r.5, as reported)",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-10-01",
+    "2026-04-01"
+   ],
+   "as_of": "2026-04-01",
+   "covered_through": "2026-09-30",
+   "last_notification": {
+    "date": "2026-09-28",
+    "number": "Commissioner of Labour, Vijayawada (A.P. Gazette Extraordinary, same day)",
+    "effective_from": "2026-10-01",
+    "source_id": "mw_ap_oct26",
+    "source_url": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-andhra-pradesh-october-2026/",
+    "sha256": "9ece949c1bddc36fe2d370a9e02c5e8440dbd694d4f8f85a141d2ae53655d0fa",
+    "source_kind": "secondary"
+   },
+   "next_expected_revision": "2026-10-01",
+   "following_expected_revision": "2027-04-01",
+   "sources": [
+    "mw_ap_oct26"
+   ],
+   "note": "October 2026 VDA notified 28 Sep 2026 (Rs 9,171.20/month reported), but the source table does not add up (e.g. 3,700 + 9,171.20 is printed as 12,647.20) and is headed \"Apr-Sep 2026\"; not loaded."
+  },
+  {
+   "jurisdiction": "Arunachal Pradesh",
+   "cycle": "irregular_12m",
+   "cycle_label": "irregular; review twelve months after the last notification",
+   "cycle_basis": "no fixed cycle in the notifications held; reviewed twelve months after the last one",
+   "effective_dates_held": [
+    "2016-04-01",
+    "2025-01-01"
+   ],
+   "as_of": "2025-01-01",
+   "covered_through": "2025-06-30",
+   "last_notification": null,
+   "next_expected_revision": "2026-01-01",
+   "following_expected_revision": "2027-01-01",
+   "sources": [],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Assam",
+   "cycle": "jan_jul",
+   "cycle_label": "half-yearly, 1 January and 1 July",
+   "cycle_basis": "special allowance / VDA revised from 1 January and 1 July (notifications held for these dates)",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-06-01",
+    "2026-01-01"
+   ],
+   "as_of": "2026-01-01",
+   "covered_through": "2026-06-30",
+   "last_notification": null,
+   "next_expected_revision": "2026-07-01",
+   "following_expected_revision": "2027-01-01",
+   "sources": [],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Bihar",
+   "cycle": "apr_oct",
+   "cycle_label": "half-yearly VDA, 1 April and 1 October",
+   "cycle_basis": "VDA revised twice a year from 1 April and 1 October on the CPI-IW average (state VDA practice; e.g. UP and Bihar Code on Wages rules r.5, as reported)",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-10-01",
+    "2026-04-01"
+   ],
+   "as_of": "2026-04-01",
+   "covered_through": "2026-09-30",
+   "last_notification": null,
+   "next_expected_revision": "2026-10-01",
+   "following_expected_revision": "2027-04-01",
+   "sources": [],
+   "note": "TeamLease RegTech (via search) reports Rs 436/452/551/672 per day from 1 Apr 2026 = owner rows x26; no October 2026 revision found."
+  },
+  {
+   "jurisdiction": "Central",
+   "cycle": "apr_oct",
+   "cycle_label": "half-yearly VDA, 1 April and 1 October",
+   "cycle_basis": "VDA revised twice a year from 1 April and 1 October on the CPI-IW average (state VDA practice; e.g. UP and Bihar Code on Wages rules r.5, as reported)",
+   "effective_dates_held": [
+    "2026-10-01"
+   ],
+   "as_of": "2026-10-01",
+   "covered_through": "2027-03-31",
+   "last_notification": {
+    "date": "2026-09-30",
+    "number": "Labour Bureau File No. 6/1/2026-VDA",
+    "effective_from": "2026-10-01",
+    "source_id": "mw_cs_oct26",
+    "source_url": "https://www.sgcms.com/regulatory-updates/central-sphere-vda-revision-w-e-f-1-october-2026-revised-minimum-wages/",
+    "sha256": "ec9d00d1d3ab9961b37e01e5866a470ff954dc69c3542490ce7441a48c44776f",
+    "source_kind": "secondary"
+   },
+   "next_expected_revision": "2027-04-01",
+   "following_expected_revision": "2027-10-01",
+   "sources": [
+    "mw_cs_apr26",
+    "mw_cs_oct26",
+    "mw_cs_oct26_dcps"
+   ],
+   "note": "Central sphere VDA from 1 Oct 2026 (CPI-IW 424.80 to 431.42). April 2026 order listed but its PDF was not read. Central-sphere rows are reference only: locations are matched by state."
+  },
+  {
+   "jurisdiction": "Chandigarh",
+   "cycle": "apr_oct",
+   "cycle_label": "half-yearly VDA, 1 April and 1 October",
+   "cycle_basis": "VDA revised twice a year from 1 April and 1 October on the CPI-IW average (state VDA practice; e.g. UP and Bihar Code on Wages rules r.5, as reported)",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-10-01",
+    "2026-04-01"
+   ],
+   "as_of": "2026-04-01",
+   "covered_through": "2026-09-30",
+   "last_notification": {
+    "date": "2026-09-07",
+    "number": "Chandigarh Administration notification (rates 01.04.2026 to 30.09.2026)",
+    "effective_from": "2026-04-01",
+    "source_id": "mw_ch_apr26",
+    "source_url": "https://www.sgcms.com/regulatory-updates/chandigarh-minimum-wages-revision-april-2026-september-2026-notification/",
+    "sha256": "387f9da47ce781bb14899aaf192fa20860fec3367c0e5c4916ea42f8b56218c3",
+    "source_kind": "secondary"
+   },
+   "next_expected_revision": "2026-10-01",
+   "following_expected_revision": "2027-04-01",
+   "sources": [
+    "mw_ch_apr26"
+   ],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Chhattisgarh",
+   "cycle": "apr_oct",
+   "cycle_label": "half-yearly VDA, 1 April and 1 October",
+   "cycle_basis": "VDA revised twice a year from 1 April and 1 October on the CPI-IW average (state VDA practice; e.g. UP and Bihar Code on Wages rules r.5, as reported)",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-11-01",
+    "2026-04-01",
+    "2026-10-01"
+   ],
+   "as_of": "2026-10-01",
+   "covered_through": "2027-03-31",
+   "last_notification": {
+    "date": "2026-10-01",
+    "number": "8/New Way/Sh.A/2026/2660",
+    "effective_from": "2026-10-01",
+    "source_id": "mw_cg_oct26",
+    "source_url": "https://www.dcpsol.com/chhattisgarh-minimum-wages-notification-october-2026",
+    "sha256": "20e986930f0fdd43005408d8d0c86eae27c7aee72fbfe3e00c8c4882ba97e07b",
+    "source_kind": "secondary"
+   },
+   "next_expected_revision": "2027-04-01",
+   "following_expected_revision": "2027-10-01",
+   "sources": [
+    "mw_cg_may26",
+    "mw_cg_oct26"
+   ],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Dadra and Nagar Haveli and Daman and Diu",
+   "cycle": "annual_apr",
+   "cycle_label": "annual, 1 April",
+   "cycle_basis": "one notification a year effective 1 April (notifications held for these dates)",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-04-01",
+    "2026-04-01"
+   ],
+   "as_of": "2026-04-01",
+   "covered_through": "2027-03-31",
+   "last_notification": null,
+   "next_expected_revision": "2027-04-01",
+   "following_expected_revision": "2028-04-01",
+   "sources": [],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Delhi",
+   "cycle": "apr_oct",
+   "cycle_label": "half-yearly VDA, 1 April and 1 October",
+   "cycle_basis": "VDA revised twice a year from 1 April and 1 October on the CPI-IW average (state VDA practice; e.g. UP and Bihar Code on Wages rules r.5, as reported)",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-10-01"
+   ],
+   "as_of": "2025-10-01",
+   "covered_through": "2026-03-31",
+   "last_notification": null,
+   "next_expected_revision": "2026-04-01",
+   "following_expected_revision": "2026-10-01",
+   "sources": [],
+   "note": "No April 2026 or October 2026 Delhi order found; aggregators repeat the April 2025 rates (Rs 18,456 unskilled) and FactoHR reports a fake October 2025 DA order. labour.delhi.gov.in unreachable."
+  },
+  {
+   "jurisdiction": "Goa",
+   "cycle": "apr_oct",
+   "cycle_label": "half-yearly VDA, 1 April and 1 October",
+   "cycle_basis": "VDA revised twice a year from 1 April and 1 October on the CPI-IW average (state VDA practice; e.g. UP and Bihar Code on Wages rules r.5, as reported)",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-10-01",
+    "2026-04-01"
+   ],
+   "as_of": "2026-04-01",
+   "covered_through": "2026-09-30",
+   "last_notification": {
+    "date": "2026-04-29",
+    "number": "VDA_April_2026",
+    "effective_from": "2026-04-01",
+    "source_id": "mw_ga_apr26",
+    "source_url": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-goa-2/",
+    "sha256": "8b2914303865daafa8c0ef8c98e19728774cb09ef8b10f341c8394f79954d41f",
+    "source_kind": "secondary"
+   },
+   "next_expected_revision": "2026-10-01",
+   "following_expected_revision": "2027-04-01",
+   "sources": [
+    "mw_ga_apr26"
+   ],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Gujarat",
+   "cycle": "apr_oct",
+   "cycle_label": "half-yearly VDA, 1 April and 1 October",
+   "cycle_basis": "VDA revised twice a year from 1 April and 1 October on the CPI-IW average (state VDA practice; e.g. UP and Bihar Code on Wages rules r.5, as reported)",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-10-01",
+    "2026-04-01",
+    "2026-10-01"
+   ],
+   "as_of": "2026-10-01",
+   "covered_through": "2027-03-31",
+   "last_notification": {
+    "date": "2026-10-05",
+    "number": "Special allowance order 01-10-2026 to 31-03-2027",
+    "effective_from": "2026-10-01",
+    "source_id": "mw_gj_oct26",
+    "source_url": "https://www.sgcms.com/regulatory-updates/minwagegujarat/",
+    "sha256": "de21c0abbe016793903b3819cb23d1445ea5d72e27a084cf8f2c3d4ad18e69ad",
+    "source_kind": "secondary"
+   },
+   "next_expected_revision": "2027-04-01",
+   "following_expected_revision": "2027-10-01",
+   "sources": [
+    "mw_gj_oct26"
+   ],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Haryana",
+   "cycle": "apr_oct",
+   "cycle_label": "half-yearly VDA, 1 April and 1 October",
+   "cycle_basis": "VDA revised twice a year from 1 April and 1 October on the CPI-IW average (state VDA practice; e.g. UP and Bihar Code on Wages rules r.5, as reported)",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-07-01",
+    "2026-01-01",
+    "2026-04-01"
+   ],
+   "as_of": "2026-04-01",
+   "covered_through": "",
+   "last_notification": {
+    "date": "2026-04-01",
+    "number": "Gazette notification (reported as No. 2/25/26-2 Lab.)",
+    "effective_from": "2026-04-01",
+    "source_id": "mw_hr_apr26",
+    "source_url": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-haryana-april-2026/",
+    "sha256": "34619cb60fccafd92f45e1f6ea4d45066ea158f5cd3a3de4a97359c38cd08dc3",
+    "source_kind": "secondary"
+   },
+   "next_expected_revision": "2026-10-01",
+   "following_expected_revision": "2027-04-01",
+   "sources": [
+    "mw_hr_apr26"
+   ],
+   "note": "April 2026 rates as held; no October 2026 revision found. hrylabour.gov.in unreachable."
+  },
+  {
+   "jurisdiction": "Himachal Pradesh",
+   "cycle": "irregular_12m",
+   "cycle_label": "irregular; review twelve months after the last notification",
+   "cycle_basis": "no fixed cycle in the notifications held; reviewed twelve months after the last one",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-04-01"
+   ],
+   "as_of": "2025-04-01",
+   "covered_through": "2025-09-30",
+   "last_notification": null,
+   "next_expected_revision": "2026-04-01",
+   "following_expected_revision": "2027-04-01",
+   "sources": [],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Jammu and Kashmir",
+   "cycle": "irregular_12m",
+   "cycle_label": "irregular; review twelve months after the last notification",
+   "cycle_basis": "no fixed cycle in the notifications held; reviewed twelve months after the last one",
+   "effective_dates_held": [
+    "2022-10-17",
+    "2025-01-01"
+   ],
+   "as_of": "2025-01-01",
+   "covered_through": "2025-06-30",
+   "last_notification": null,
+   "next_expected_revision": "2026-01-01",
+   "following_expected_revision": "2027-01-01",
+   "sources": [],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Jharkhand",
+   "cycle": "apr_oct",
+   "cycle_label": "half-yearly VDA, 1 April and 1 October",
+   "cycle_basis": "VDA revised twice a year from 1 April and 1 October on the CPI-IW average (state VDA practice; e.g. UP and Bihar Code on Wages rules r.5, as reported)",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-10-01",
+    "2026-04-01"
+   ],
+   "as_of": "2026-04-01",
+   "covered_through": "2026-09-30",
+   "last_notification": {
+    "date": "2026-05-25",
+    "number": "JHMWR2026May25 (s.6 Code on Wages)",
+    "effective_from": "2026-04-01",
+    "source_id": "mw_jh_may26",
+    "source_url": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-jharkhand-may-2026/",
+    "sha256": "6eec145f797868578d16015c9ff0f5cdeac637d14382c9172bd47b7404909ab1",
+    "source_kind": "secondary"
+   },
+   "next_expected_revision": "2026-10-01",
+   "following_expected_revision": "2027-04-01",
+   "sources": [
+    "mw_jh_may26"
+   ],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Karnataka",
+   "cycle": "annual_apr",
+   "cycle_label": "annual, 1 April",
+   "cycle_basis": "one notification a year effective 1 April (notifications held for these dates)",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-04-01",
+    "2026-04-01",
+    "2026-05-22"
+   ],
+   "as_of": "2026-05-22",
+   "covered_through": "",
+   "last_notification": {
+    "date": "2026-05-22",
+    "number": "Final notification (81 scheduled employments; challenged before the High Court)",
+    "effective_from": "2026-05-22",
+    "source_id": "mw_ka_may26",
+    "source_url": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-karnataka-may-2026/",
+    "sha256": "fa2f585c4ec52b1fbfc7a1d1f5772ef6e80e8b2cc2d2132f68efa75bde36a79d",
+    "source_kind": "secondary"
+   },
+   "next_expected_revision": "2027-04-01",
+   "following_expected_revision": "2028-04-01",
+   "sources": [
+    "mw_ka_may26"
+   ],
+   "note": "22 May 2026 notification: published figures differ from the owner table (see conflicts). Writ appeals pending before a Division Bench (LiveLaw 21 Sep 2026; Bar & Bench)."
+  },
+  {
+   "jurisdiction": "Kerala",
+   "cycle": "sector_wise",
+   "cycle_label": "sector-wise notifications; review twelve months after the last one",
+   "cycle_basis": "sector-wise notifications on separate dates (Kerala); reviewed twelve months after the last one held",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-10-01",
+    "2026-04-01"
+   ],
+   "as_of": "2026-04-01",
+   "covered_through": "2026-04-30",
+   "last_notification": {
+    "date": "2026-04-01",
+    "number": "Shops and commercial establishments DA (district-wise)",
+    "effective_from": "2026-04-01",
+    "source_id": "mw_kl_may26",
+    "source_url": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-kerala-may-2026/",
+    "sha256": "ed1d0ca7d9783a1821d44d61d5d5893737dd381745059800e48a73c0fc213419",
+    "source_kind": "secondary"
+   },
+   "next_expected_revision": "2027-04-01",
+   "following_expected_revision": "2028-04-01",
+   "sources": [
+    "mw_kl_may26"
+   ],
+   "note": "April 2026 shops rates are district- and grade-wise (DA differs by district); not encoded because locations carry no Kerala district grade."
+  },
+  {
+   "jurisdiction": "Ladakh",
+   "cycle": "irregular_12m",
+   "cycle_label": "irregular; review twelve months after the last notification",
+   "cycle_basis": "no fixed cycle in the notifications held; reviewed twelve months after the last one",
+   "effective_dates_held": [
+    "2022-11-02",
+    "2025-01-01"
+   ],
+   "as_of": "2025-01-01",
+   "covered_through": "2025-06-30",
+   "last_notification": null,
+   "next_expected_revision": "2026-01-01",
+   "following_expected_revision": "2027-01-01",
+   "sources": [],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Lakshadweep",
+   "cycle": "irregular_12m",
+   "cycle_label": "irregular; review twelve months after the last notification",
+   "cycle_basis": "no fixed cycle in the notifications held; reviewed twelve months after the last one",
+   "effective_dates_held": [],
+   "as_of": "",
+   "covered_through": "",
+   "last_notification": null,
+   "next_expected_revision": "",
+   "following_expected_revision": "",
+   "sources": [],
+   "note": "No minimum-wage rows held for this jurisdiction."
+  },
+  {
+   "jurisdiction": "Madhya Pradesh",
+   "cycle": "apr_oct",
+   "cycle_label": "half-yearly VDA, 1 April and 1 October",
+   "cycle_basis": "VDA revised twice a year from 1 April and 1 October on the CPI-IW average (state VDA practice; e.g. UP and Bihar Code on Wages rules r.5, as reported)",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-10-01",
+    "2026-04-01",
+    "2026-10-01"
+   ],
+   "as_of": "2026-10-01",
+   "covered_through": "2027-03-31",
+   "last_notification": {
+    "date": "2026-10-01",
+    "number": "VDA order 01.10.2026 to 31.03.2027",
+    "effective_from": "2026-10-01",
+    "source_id": "mw_mp_oct26",
+    "source_url": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-madhya-pradesh-october-2026/",
+    "sha256": "0ba858ab2eef7ee5d4f7125b69afea8f70511c981e07bae36e583c4b9d0ed42c",
+    "source_kind": "secondary"
+   },
+   "next_expected_revision": "2027-04-01",
+   "following_expected_revision": "2027-10-01",
+   "sources": [
+    "mw_mp_oct26"
+   ],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Maharashtra",
+   "cycle": "jan_jul",
+   "cycle_label": "half-yearly, 1 January and 1 July",
+   "cycle_basis": "special allowance / VDA revised from 1 January and 1 July (notifications held for these dates)",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-07-01",
+    "2026-01-01",
+    "2026-07-01"
+   ],
+   "as_of": "2026-07-01",
+   "covered_through": "2026-12-31",
+   "last_notification": {
+    "date": "2026-08-05",
+    "number": "Labour Commissioner special allowance notification (01.07.2026 to 31.12.2026)",
+    "effective_from": "2026-07-01",
+    "source_id": "mw_mh_aug26",
+    "source_url": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-maharashtra-august-2026/",
+    "sha256": "f01e3d9fd9542ae92c4d3770eec5a59348d94055835a94b4bfba9382e7a910d7",
+    "source_kind": "secondary"
+   },
+   "next_expected_revision": "2027-01-01",
+   "following_expected_revision": "2027-07-01",
+   "sources": [
+    "mw_mh_aug26"
+   ],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Manipur",
+   "cycle": "irregular_12m",
+   "cycle_label": "irregular; review twelve months after the last notification",
+   "cycle_basis": "no fixed cycle in the notifications held; reviewed twelve months after the last one",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-03-12"
+   ],
+   "as_of": "2025-03-12",
+   "covered_through": "2025-08-31",
+   "last_notification": null,
+   "next_expected_revision": "2026-03-01",
+   "following_expected_revision": "2027-03-01",
+   "sources": [],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Meghalaya",
+   "cycle": "apr_oct",
+   "cycle_label": "half-yearly VDA, 1 April and 1 October",
+   "cycle_basis": "VDA revised twice a year from 1 April and 1 October on the CPI-IW average (state VDA practice; e.g. UP and Bihar Code on Wages rules r.5, as reported)",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-04-01",
+    "2026-10-01"
+   ],
+   "as_of": "2026-10-01",
+   "covered_through": "2027-03-31",
+   "last_notification": {
+    "date": "2026-10-01",
+    "number": "LE&SD.9/2023/Pt/33",
+    "effective_from": "2026-10-01",
+    "source_id": "mw_ml_oct26",
+    "source_url": "https://www.dcpsol.com/meghalaya-minimum-wages-vda-revision-october-2026",
+    "sha256": "76c9366c391430e0b3588ace7cd3d126fd42605c36752e9ddfb119a0680af22d",
+    "source_kind": "secondary"
+   },
+   "next_expected_revision": "2027-04-01",
+   "following_expected_revision": "2027-10-01",
+   "sources": [
+    "mw_ml_oct26"
+   ],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Mizoram",
+   "cycle": "irregular_12m",
+   "cycle_label": "irregular; review twelve months after the last notification",
+   "cycle_basis": "no fixed cycle in the notifications held; reviewed twelve months after the last one",
+   "effective_dates_held": [
+    "2023-04-01",
+    "2025-01-01"
+   ],
+   "as_of": "2025-01-01",
+   "covered_through": "2025-06-30",
+   "last_notification": null,
+   "next_expected_revision": "2026-01-01",
+   "following_expected_revision": "2027-01-01",
+   "sources": [],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Nagaland",
+   "cycle": "irregular_12m",
+   "cycle_label": "irregular; review twelve months after the last notification",
+   "cycle_basis": "no fixed cycle in the notifications held; reviewed twelve months after the last one",
+   "effective_dates_held": [
+    "2019-06-14",
+    "2025-01-01"
+   ],
+   "as_of": "2025-01-01",
+   "covered_through": "2025-06-30",
+   "last_notification": null,
+   "next_expected_revision": "2026-01-01",
+   "following_expected_revision": "2027-01-01",
+   "sources": [],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Odisha",
+   "cycle": "apr_oct",
+   "cycle_label": "half-yearly VDA, 1 April and 1 October",
+   "cycle_basis": "VDA revised twice a year from 1 April and 1 October on the CPI-IW average (state VDA practice; e.g. UP and Bihar Code on Wages rules r.5, as reported)",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-10-01",
+    "2026-04-01",
+    "2026-10-01"
+   ],
+   "as_of": "2026-10-01",
+   "covered_through": "2027-03-31",
+   "last_notification": {
+    "date": "2026-10-08",
+    "number": "Odisha_SMW_OCT26 (VDA order)",
+    "effective_from": "2026-10-01",
+    "source_id": "mw_od_oct26",
+    "source_url": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-odisha-october-2026/",
+    "sha256": "23cbae2be01b7d99e98e8d5b3401566f36903c1135889bbad038df1e22ffd4a0",
+    "source_kind": "secondary"
+   },
+   "next_expected_revision": "2027-04-01",
+   "following_expected_revision": "2027-10-01",
+   "sources": [
+    "mw_od_oct26"
+   ],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Puducherry",
+   "cycle": "irregular_12m",
+   "cycle_label": "irregular; review twelve months after the last notification",
+   "cycle_basis": "no fixed cycle in the notifications held; reviewed twelve months after the last one",
+   "effective_dates_held": [
+    "2024-09-20",
+    "2025-01-01"
+   ],
+   "as_of": "2025-01-01",
+   "covered_through": "2025-06-30",
+   "last_notification": null,
+   "next_expected_revision": "2026-01-01",
+   "following_expected_revision": "2027-01-01",
+   "sources": [],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Punjab",
+   "cycle": "irregular_6m",
+   "cycle_label": "irregular; review six months after the last notification",
+   "cycle_basis": "no fixed cycle in the notifications held; reviewed six months after the last one",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-09-01",
+    "2026-05-01"
+   ],
+   "as_of": "2026-05-01",
+   "covered_through": "2026-10-31",
+   "last_notification": {
+    "date": "2026-05-01",
+    "number": "Revision of minimum wages notification 01.05.2026",
+    "effective_from": "2026-05-01",
+    "source_id": "mw_pb_may26",
+    "source_url": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-punjab-may-2026/",
+    "sha256": "cf27dc337614ceed698e5f5ad2c0d3f2104cbda85dcdae8b40f5f528879fec7d",
+    "source_kind": "secondary"
+   },
+   "next_expected_revision": "2026-11-01",
+   "following_expected_revision": "2027-05-01",
+   "sources": [
+    "mw_pb_may26"
+   ],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Rajasthan",
+   "cycle": "irregular_12m",
+   "cycle_label": "irregular; review twelve months after the last notification",
+   "cycle_basis": "no fixed cycle in the notifications held; reviewed twelve months after the last one",
+   "effective_dates_held": [
+    "2023-01-01",
+    "2025-01-01"
+   ],
+   "as_of": "2025-01-01",
+   "covered_through": "2025-06-30",
+   "last_notification": null,
+   "next_expected_revision": "2026-01-01",
+   "following_expected_revision": "2027-01-01",
+   "sources": [],
+   "note": "No 2026 revision found; last reported rate Rs 285/day unskilled."
+  },
+  {
+   "jurisdiction": "Sikkim",
+   "cycle": "irregular_12m",
+   "cycle_label": "irregular; review twelve months after the last notification",
+   "cycle_basis": "no fixed cycle in the notifications held; reviewed twelve months after the last one",
+   "effective_dates_held": [
+    "2022-07-11",
+    "2025-01-01"
+   ],
+   "as_of": "2025-01-01",
+   "covered_through": "2025-06-30",
+   "last_notification": null,
+   "next_expected_revision": "2026-01-01",
+   "following_expected_revision": "2027-01-01",
+   "sources": [],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Tamil Nadu",
+   "cycle": "annual_apr",
+   "cycle_label": "annual, 1 April",
+   "cycle_basis": "one notification a year effective 1 April (notifications held for these dates)",
+   "effective_dates_held": [
+    "2025-04-01",
+    "2025-09-11",
+    "2026-04-01"
+   ],
+   "as_of": "2026-04-01",
+   "covered_through": "2027-03-31",
+   "last_notification": null,
+   "next_expected_revision": "2027-04-01",
+   "following_expected_revision": "2028-04-01",
+   "sources": [],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Telangana",
+   "cycle": "apr_oct",
+   "cycle_label": "half-yearly VDA, 1 April and 1 October",
+   "cycle_basis": "VDA revised twice a year from 1 April and 1 October on the CPI-IW average (state VDA practice; e.g. UP and Bihar Code on Wages rules r.5, as reported)",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-10-01",
+    "2026-04-01",
+    "2026-06-01"
+   ],
+   "as_of": "2026-06-01",
+   "covered_through": "",
+   "last_notification": {
+    "date": "2026-05-30",
+    "number": "G.O.Ms.No.6, LET&F",
+    "effective_from": "2026-06-01",
+    "source_id": "mw_tg_may26",
+    "source_url": "https://www.sgcms.com/regulatory-updates/telangana-minimum-rate-of-wages-may-2026/",
+    "sha256": "2de3a6d76e95c20ee9e321d72631e9965b85b8f52a213d21a8f594c2f900c2b1",
+    "source_kind": "secondary"
+   },
+   "next_expected_revision": "2026-10-01",
+   "following_expected_revision": "2027-04-01",
+   "sources": [
+    "mw_tg_apr26",
+    "mw_tg_may26"
+   ],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Tripura",
+   "cycle": "apr_oct",
+   "cycle_label": "half-yearly VDA, 1 April and 1 October",
+   "cycle_basis": "VDA revised twice a year from 1 April and 1 October on the CPI-IW average (state VDA practice; e.g. UP and Bihar Code on Wages rules r.5, as reported)",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-10-01"
+   ],
+   "as_of": "2025-10-01",
+   "covered_through": "2026-03-31",
+   "last_notification": null,
+   "next_expected_revision": "2026-04-01",
+   "following_expected_revision": "2026-10-01",
+   "sources": [],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Uttar Pradesh",
+   "cycle": "apr_oct",
+   "cycle_label": "half-yearly VDA, 1 April and 1 October",
+   "cycle_basis": "VDA revised twice a year from 1 April and 1 October on the CPI-IW average (state VDA practice; e.g. UP and Bihar Code on Wages rules r.5, as reported)",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-10-01",
+    "2026-04-01"
+   ],
+   "as_of": "2026-04-01",
+   "covered_through": "2026-09-30",
+   "last_notification": {
+    "date": "2026-04-17",
+    "number": "UP minimum wages order (April 2026)",
+    "effective_from": "2026-04-01",
+    "source_id": "mw_up_apr26",
+    "source_url": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-uttar-pradesh-april-2026/",
+    "sha256": "71de55be7d1fc998678e0567861cc704e5301f8cb07633cf5dc10e4f4c2732ec",
+    "source_kind": "secondary"
+   },
+   "next_expected_revision": "2026-10-01",
+   "following_expected_revision": "2027-04-01",
+   "sources": [
+    "mw_up_apr26"
+   ],
+   "note": ""
+  },
+  {
+   "jurisdiction": "Uttarakhand",
+   "cycle": "apr_oct",
+   "cycle_label": "half-yearly VDA, 1 April and 1 October",
+   "cycle_basis": "VDA revised twice a year from 1 April and 1 October on the CPI-IW average (state VDA practice; e.g. UP and Bihar Code on Wages rules r.5, as reported)",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-04-01",
+    "2026-04-01"
+   ],
+   "as_of": "2026-04-01",
+   "covered_through": "2026-09-30",
+   "last_notification": null,
+   "next_expected_revision": "2026-10-01",
+   "following_expected_revision": "2027-04-01",
+   "sources": [],
+   "note": "April 2026 revision held (notification 1203/4-01/2024 of 23 Apr 2026, as reported); no October 2026 revision found."
+  },
+  {
+   "jurisdiction": "West Bengal",
+   "cycle": "jan_jul",
+   "cycle_label": "half-yearly, 1 January and 1 July",
+   "cycle_basis": "special allowance / VDA revised from 1 January and 1 July (notifications held for these dates)",
+   "effective_dates_held": [
+    "2025-01-01",
+    "2025-07-01",
+    "2026-01-01",
+    "2026-07-01"
+   ],
+   "as_of": "2026-07-01",
+   "covered_through": "2026-12-31",
+   "last_notification": {
+    "date": "2026-06-22",
+    "number": "Labour Department notification (01.07.2026 to 31.12.2026)",
+    "effective_from": "2026-07-01",
+    "source_id": "mw_wb_jul26",
+    "source_url": "https://www.sgcms.com/regulatory-updates/minimum-rate-of-wages-west-bengal-july-2026/",
+    "sha256": "2b6612cda42c83f5f096cdafa2e9c05047f09a41ee0f4ece7d889b523dc64230",
+    "source_kind": "secondary"
+   },
+   "next_expected_revision": "2027-01-01",
+   "following_expected_revision": "2027-07-01",
+   "sources": [
+    "mw_wb_jul26"
+   ],
+   "note": ""
+  }
+ ]
+}

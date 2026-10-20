@@ -540,14 +540,32 @@ func hDefaultAnomalyConfig(orgID string) InsightAnomalyConfig {
 		{Key: "pf_esi_base", Label: "PF/ESI base anomalies", Enabled: true, Severity: "medium", Threshold: 0, Unit: "", Help: "From the engine's PF and ESI checks when the plan includes them."},
 		{Key: "contractor_headcount", Label: "Contractor headcount vs wage sheet mismatch", Enabled: true, Severity: "low", Threshold: 0, Unit: "workers", Help: "Contractor site headcount on record differs from the workers on the wage sheet."},
 		{Key: "pay_variance", Label: "Month-over-month pay variance", Enabled: true, Severity: "low", Threshold: 25, Unit: "% change in gross", Help: "Gross pay changed by more than this percentage with the same paid days."},
+		{Key: "excluded_pay", Label: "Excluded pay above 50% (Code on Wages s.2(y))", Enabled: true, Severity: "medium", Threshold: 50, Unit: "% of total remuneration", Help: "From the engine's s.2(y) wage-definition check (Platinum): excluded allowances above 50% of total remuneration are added back to wages. Restructure on wages.complymgmt.ai."},
 	}}
 }
 
 func (s *Server) hAnomalyConfig(orgID string) InsightAnomalyConfig {
 	if l, err := s.repo.ListInsightAnomalyConfigs(orgID); err == nil && len(l) > 0 {
-		return l[0]
+		return hWithNewCategories(l[0], hDefaultAnomalyConfig(orgID))
 	}
 	return hDefaultAnomalyConfig(orgID)
+}
+
+// hWithNewCategories appends default categories added after an org saved
+// its configuration, so a new category is on until the org decides.
+func hWithNewCategories(saved, def InsightAnomalyConfig) InsightAnomalyConfig {
+	have := map[string]bool{}
+	for _, c := range saved.Categories {
+		have[c.Key] = true
+	}
+	cats := append([]InsightAnomalyCategory(nil), saved.Categories...)
+	for _, c := range def.Categories {
+		if !have[c.Key] {
+			cats = append(cats, c)
+		}
+	}
+	saved.Categories = cats
+	return saved
 }
 
 func hRat(v string) (*big.Rat, bool) {
@@ -716,7 +734,7 @@ func hComputeAnomalies(cfg InsightAnomalyConfig, ds workforce.Dataset, locs []wo
 	}
 	// engine checks (visible at the plan tier)
 	engineCat := map[string]string{"PREM_MIN_WAGE": "min_wage", "FREE_ATTENDANCE_COUNT": "attendance_payroll", "PREM_OT": "ot", "PREM_LEAVE": "leave",
-		"BASIC_PF_BASE": "pf_esi_base", "BASIC_PF_AMOUNT": "pf_esi_base", "BASIC_ESI_ELIGIBILITY": "pf_esi_base", "BASIC_ESI_AMOUNT": "pf_esi_base"}
+		"BASIC_PF_BASE": "pf_esi_base", "BASIC_PF_AMOUNT": "pf_esi_base", "BASIC_ESI_ELIGIBILITY": "pf_esi_base", "BASIC_ESI_AMOUNT": "pf_esi_base", "PLAT_WAGE_DEFINITION": "excluded_pay"}
 	seenEngine := map[string]bool{}
 	for _, f := range findings {
 		k, ok := engineCat[f.Check]
@@ -736,11 +754,13 @@ func hComputeAnomalies(cfg InsightAnomalyConfig, ds workforce.Dataset, locs []wo
 		"attendance_payroll": "%d employee-months where payroll days do not match the muster roll or paid days are not explained.",
 		"ot":                 "%d employee-months where overtime hours and overtime wages do not go together.", "leave": "%d employee-months where the leave balance does not carry over.",
 		"pf_esi_base": "%d PF/ESI base or amount findings from the engine.", "contractor_headcount": "%d contractor site months where the headcount on record differs from the wage sheet.",
-		"pay_variance": "%d employee-months with a gross pay change above the threshold at the same paid days."}
+		"pay_variance": "%d employee-months with a gross pay change above the threshold at the same paid days.",
+		"excluded_pay": "%d employee-months where excluded allowances are above 50%% of total remuneration (Code on Wages s.2(y))."}
 	fix := map[string]string{"weekly_off": "Record the weekly off days in the muster roll or the compensatory off given.", "min_wage": "Check the rate change and pay arrears where the rate is below the notified minimum.",
 		"attendance_payroll": "Reconcile the muster roll with the paid days and correct the source.", "ot": "Pay overtime at the statutory rate or correct the hours.",
 		"leave": "Correct the opening balance to the previous closing balance.", "pf_esi_base": "Recompute PF/ESI on the correct wage base.",
-		"contractor_headcount": "Update the site headcount or add the missing workers to the wage sheet.", "pay_variance": "Confirm the change (arrears, increment, recovery) and note it."}
+		"contractor_headcount": "Update the site headcount or add the missing workers to the wage sheet.", "pay_variance": "Confirm the change (arrears, increment, recovery) and note it.",
+		"excluded_pay": "Restructure on wages.complymgmt.ai in three steps: download the restructuring workbook, upload it there, bring the restructured structure back and re-validate."}
 	out := []InsightAnomaly{}
 	for _, c := range cfg.Categories {
 		rs := rows[c.Key]

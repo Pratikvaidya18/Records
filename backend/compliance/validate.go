@@ -57,6 +57,7 @@ type vctx struct {
 	ds     workforce.Dataset
 	recsBy map[string][]*prepared // ruleRecsBy cache
 	mwMemo map[string]ruleMWMemo  // ruleMWLookup cache per run
+	fresh  map[string]bool        // parameter families used (freshness.go)
 }
 
 func (c *vctx) visible(tier string) bool { return tierRank[tier] <= c.tierMax }
@@ -77,6 +78,7 @@ func (c *vctx) use(p Param) {
 	if c.cur != "" && !c.visible(c.cur) {
 		return
 	}
+	c.noteFresh(paramFamily(p.Key), p.Jurisdiction)
 	u := p.Use()
 	k := u.Key + "@" + u.EffectiveFrom
 	if !c.seenParams[k] {
@@ -249,6 +251,7 @@ func (e *Engine) Validate(ds workforce.Dataset, locs []workforce.Location, perio
 		c.params = []workforce.ParamUse{}
 	}
 	rep.Unchecked, rep.Parameters = c.unchecked, c.params
+	rep.Freshness = c.freshnessReport()
 	return rep
 }
 

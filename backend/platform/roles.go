@@ -346,3 +346,22 @@ func init() {
 		roleTable[id] = d
 	}
 }
+
+// phase 2: internal alerts (workstream N) — minimum-wage revision watch and
+// the quarterly freshness review for the platform and Karma teams
+// (alerts_internal.go). The platform administrator changes their settings.
+func init() {
+	for _, id := range []string{"compliance_author", "karma_manager", "karma_operator", "platform_admin"} {
+		d, ok := roleTable[id]
+		if !ok {
+			continue
+		}
+		// task.read/task.write: the revision and review tasks these alerts open (H's tasks)
+		add := []string{"alerts.internal", "alerts.subscribe", "task.read", "task.write"}
+		if id == "platform_admin" {
+			add = append(add, "alerts.internal.configure")
+		}
+		d.Caps = caps(d.Caps, add)
+		roleTable[id] = d
+	}
+}
