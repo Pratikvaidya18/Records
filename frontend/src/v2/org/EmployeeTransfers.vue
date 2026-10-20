@@ -86,12 +86,14 @@ async function save() {
           <tbody><tr v-for="(a, i) in h.assignments" :key="i"><td>{{ a.location_name }}</td><td>{{ a.from ? dateLabel(a.from) : 'joining' }}</td><td>{{ a.to ? dateLabel(a.to) : 'now' }}</td><td class="r-small">{{ a.reason || '—' }}</td></tr></tbody>
         </table></div>
         <h3 class="r-label r-section">Registers that include this employee</h3>
+        <p class="r-xs r-muted">Which dates a register prints is a property of its layout (register builder, page setup): site-based registers print the dates of deployment at the site, the others the dates of joining and leaving the establishment.</p>
         <div class="r-table-wrap"><table class="r-table" data-test="tr-registers">
           <thead><tr><th scope="col">Month</th><th scope="col">Site</th><th scope="col">Wage, attendance and event registers</th><th scope="col">Registers of employment (dates printed)</th></tr></thead>
           <tbody><template v-for="p in h.periods" :key="p.period"><tr v-for="(s, i) in p.sites" :key="s.location_id">
             <td v-if="i === 0" :rowspan="p.sites.length">{{ periodLabel(p.period) }}</td><td>{{ s.location_name }}</td>
             <td>{{ s.wages ? 'Yes' : 'No (no wage row here)' }}</td>
-            <td>{{ s.employment_register ? 'Yes · joined ' + (s.register_doj ? dateLabel(s.register_doj) : '—') + (s.register_dol ? ' · left ' + dateLabel(s.register_dol) : '') : 'No' }}</td></tr></template></tbody>
+            <td><template v-if="s.employment_register">Yes<span class="o-sub">Site registers (CLRA, ISMW, BOCW): joined {{ s.register_doj ? dateLabel(s.register_doj) : '—' }}<template v-if="s.register_dol"> · left {{ dateLabel(s.register_dol) }}</template></span>
+              <span class="o-sub">Establishment registers: joined {{ s.company_doj ? dateLabel(s.company_doj) : '—' }}<template v-if="s.company_dol"> · left {{ dateLabel(s.company_dol) }}</template></span></template><template v-else>No</template></td></tr></template></tbody>
         </table></div>
         <div v-if="can('source.write') && !editing" class="r-row r-section-sm"><button type="button" class="r-btn" data-test="tr-correct" @click="startEdit">Correct the dates</button></div>
         <form v-if="editing" class="r-section r-stack" novalidate aria-label="Correct transfers" @submit.prevent="save">
