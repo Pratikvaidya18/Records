@@ -297,3 +297,36 @@ CHECK_NOTES = {
     ('holidays', 'Central'): ('not_held', [], 'No dated 2026 or 2027 holiday lists are held in the repository (only the owner NFH matrix). The owner\'s Holiday Notification 2025 and 2026 files could not be opened from this session (access refused); a Bihar 2027 government holiday list was published 16 Oct 2026 (DCPS).'),
     ('labour_codes', 'Central'): ('both_dates_recorded', [], 'Codes commenced 21 Nov 2025 (S.O. 5319-5322(E)); Central rules G.S.R. 342-345(E) published 8 May 2026. The choice of date per purpose is the owner\'s (D-011/D-015).'),
 }
+
+# Last minimum-wage notification seen per jurisdiction: (notification date, number or reference, effective date, source id).
+# Number '' = not printed by the source. Jurisdictions not listed: only the owner matrix is held (no notification identified).
+MW_LAST_NOTIFICATION = {
+    'Central': ('2026-09-30', 'Labour Bureau File No. 6/1/2026-VDA', '2026-10-01', 'mw_cs_oct26'),
+    'Gujarat': ('2026-10-05', 'Special allowance order 01-10-2026 to 31-03-2027', '2026-10-01', 'mw_gj_oct26'),
+    'Odisha': ('2026-10-08', 'Odisha_SMW_OCT26 (VDA order)', '2026-10-01', 'mw_od_oct26'),
+    'Madhya Pradesh': ('2026-10-01', 'VDA order 01.10.2026 to 31.03.2027', '2026-10-01', 'mw_mp_oct26'),
+    'Andhra Pradesh': ('2026-09-28', 'Commissioner of Labour, Vijayawada (A.P. Gazette Extraordinary, same day)', '2026-10-01', 'mw_ap_oct26'),
+    'Chhattisgarh': ('2026-10-01', '8/New Way/Sh.A/2026/2660', '2026-10-01', 'mw_cg_oct26'),
+    'Meghalaya': ('2026-10-01', 'LE&SD.9/2023/Pt/33', '2026-10-01', 'mw_ml_oct26'),
+    'Chandigarh': ('2026-09-07', 'Chandigarh Administration notification (rates 01.04.2026 to 30.09.2026)', '2026-04-01', 'mw_ch_apr26'),
+    'Maharashtra': ('2026-08-05', 'Labour Commissioner special allowance notification (01.07.2026 to 31.12.2026)', '2026-07-01', 'mw_mh_aug26'),
+    'West Bengal': ('2026-06-22', 'Labour Department notification (01.07.2026 to 31.12.2026)', '2026-07-01', 'mw_wb_jul26'),
+    'Telangana': ('2026-05-30', 'G.O.Ms.No.6, LET&F', '2026-06-01', 'mw_tg_may26'),
+    'Jharkhand': ('2026-05-25', 'JHMWR2026May25 (s.6 Code on Wages)', '2026-04-01', 'mw_jh_may26'),
+    'Karnataka': ('2026-05-22', 'Final notification (81 scheduled employments; challenged before the High Court)', '2026-05-22', 'mw_ka_may26'),
+    'Punjab': ('2026-05-01', 'Revision of minimum wages notification 01.05.2026', '2026-05-01', 'mw_pb_may26'),
+    'Goa': ('2026-04-29', 'VDA_April_2026', '2026-04-01', 'mw_ga_apr26'),
+    'Uttar Pradesh': ('2026-04-17', 'UP minimum wages order (April 2026)', '2026-04-01', 'mw_up_apr26'),
+    'Haryana': ('2026-04-01', 'Gazette notification (reported as No. 2/25/26-2 Lab.)', '2026-04-01', 'mw_hr_apr26'),
+    'Kerala': ('2026-04-01', 'Shops and commercial establishments DA (district-wise)', '2026-04-01', 'mw_kl_may26'),
+}
+
+# Basis for each cycle assumption (shown with the expected dates).
+MW_CYCLE_BASIS = {
+    'apr_oct': 'VDA revised twice a year from 1 April and 1 October on the CPI-IW average (state VDA practice; e.g. UP and Bihar Code on Wages rules r.5, as reported)',
+    'jan_jul': 'special allowance / VDA revised from 1 January and 1 July (notifications held for these dates)',
+    'annual_apr': 'one notification a year effective 1 April (notifications held for these dates)',
+    'irregular_6m': 'no fixed cycle in the notifications held; reviewed six months after the last one',
+    'irregular_12m': 'no fixed cycle in the notifications held; reviewed twelve months after the last one',
+    'sector_wise': 'sector-wise notifications on separate dates (Kerala); reviewed twelve months after the last one held',
+}

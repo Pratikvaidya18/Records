@@ -61,6 +61,15 @@ type Location struct {
 
 // ---------- canonical workforce facts ----------
 
+// EmployeeAssignment is one dated stay of an employee at a site. To is the
+// last day there (blank: still there). Dates are YYYY-MM-DD.
+type EmployeeAssignment struct {
+	LocationID string `json:"location_id"`
+	From       string `json:"from,omitempty"`
+	To         string `json:"to,omitempty"`
+	Reason     string `json:"reason,omitempty"`
+}
+
 type Employee struct {
 	Code           string `json:"code"`
 	Name           string `json:"name"`
@@ -79,6 +88,10 @@ type Employee struct {
 	MWAppropriateGovernment string `json:"mw_appropriate_government,omitempty"`
 	Nature                  string `json:"nature,omitempty"`      // permanent | temporary | contract | apprentice | fixed_term
 	EngagedVia              string `json:"engaged_via,omitempty"` // direct | contractor
+	// Assignments are the employee's dated site assignments (BRD R07.14),
+	// oldest first: the first is LocationID from the date of joining, each
+	// transfer opens the next. Empty means one site throughout.
+	Assignments []EmployeeAssignment `json:"assignments,omitempty"`
 	// Contractor names the contractor that engages this worker at a contract
 	// labour site (matches a contractor on the location's profile); CLRA
 	// registers are kept per contractor, each listing its own workers.
@@ -525,11 +538,35 @@ type ValidationReport struct {
 	StopRunBy      []RuleBlock              `json:"stop_run_by,omitempty"`
 	RegisterBlocks []RuleBlock              `json:"register_blocks,omitempty"`
 	Buckets        []ExceptionBucketSummary `json:"buckets,omitempty"`
+	// Freshness of the parameter families the run used (workstream V).
+	Freshness []ParamFreshness `json:"freshness,omitempty"`
 	// NotOnPlan lists, per family, the rules whose results this plan does not
 	// include, and PlanStatement says so in one sentence (owner decision
 	// D-020: a lower-plan result never reads as a full check).
 	NotOnPlan     []PlanGap `json:"not_on_plan,omitempty"`
 	PlanStatement string    `json:"plan_statement,omitempty"`
+}
+
+// ParamFreshness is the freshness of one parameter family in one
+// jurisdiction: the latest effective date held, when it was last checked
+// against a source, the next expected revision and the status on the day of
+// the run. StaleForPeriod is set when the period validated starts after the
+// data held (Warning says why).
+type ParamFreshness struct {
+	ID             string   `json:"id"`
+	Family         string   `json:"family"`
+	FamilyLabel    string   `json:"family_label"`
+	Jurisdiction   string   `json:"jurisdiction"`
+	AsOf           string   `json:"as_of"`
+	CoveredThrough string   `json:"covered_through,omitempty"`
+	LastVerified   string   `json:"last_verified"`
+	NextExpected   string   `json:"next_expected_revision,omitempty"`
+	Status         string   `json:"status"` // fresh | due | stale | unknown
+	Label          string   `json:"label"`
+	ResearchResult string   `json:"research_result,omitempty"`
+	Conflicts      []string `json:"conflicts,omitempty"`
+	StaleForPeriod bool     `json:"stale_for_period"`
+	Warning        string   `json:"warning,omitempty"`
 }
 
 type ParamUse struct {

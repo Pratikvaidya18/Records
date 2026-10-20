@@ -27,7 +27,7 @@ const (
 	CovReady         = "printable_ready"        // own-jurisdiction official or owner-supplied layout with data bindings
 	CovFallback      = "central_form_fallback"  // another jurisdiction's form under a recorded rule (pending legal review)
 	CovOwnerTemplate = "owner_generic_template" // the owner's generic v3 layout; printable, not an official specimen
-	CovUnbound       = "layout_without_bindings"
+	CovUnbound       = "linked_not_printable"   // linked layout has no bound column, or cannot be planned on a page
 	CovReview        = "review_needed"
 	CovMissing       = "missing"
 )
@@ -171,7 +171,7 @@ type CoverageTotals struct {
 	Ready         int `json:"printable_ready"`
 	Fallback      int `json:"central_form_fallback"`
 	OwnerTemplate int `json:"owner_generic_template"`
-	Unbound       int `json:"layout_without_bindings"`
+	Unbound       int `json:"linked_not_printable"`
 	Review        int `json:"review_needed"`
 	Missing       int `json:"missing"`
 	MatcherWrong  int `json:"matcher_act_mismatch"`
@@ -200,17 +200,17 @@ func (t *CoverageTotals) add(it CoverageItem) {
 
 // Coverage is the report written to coverage.v1.json.
 type Coverage struct {
-	Schema    string                     `json:"schema"`
-	Note      string                     `json:"note"`
-	Source    Source                     `json:"source"`
-	Formats   int                        `json:"formats_considered"`
-	Totals    CoverageTotals             `json:"totals"`
-	ByState   map[string]*CoverageTotals `json:"by_state"`
-	Baseline  CoverageTotals             `json:"baseline_matcher"` // matcher HIGH = linked, before coverage rules
-	Rules     []JurisdictionRule         `json:"rules"`
-	Blocked   []Blocked                  `json:"blocked"`
+	Schema    string                        `json:"schema"`
+	Note      string                        `json:"note"`
+	Source    Source                        `json:"source"`
+	Formats   int                           `json:"formats_considered"`
+	Totals    CoverageTotals                `json:"totals"`
+	ByState   map[string]*CoverageTotals    `json:"by_state"`
+	Baseline  CoverageTotals                `json:"baseline_matcher"` // matcher HIGH = linked, before coverage rules
+	Rules     []JurisdictionRule            `json:"rules"`
+	Blocked   []Blocked                     `json:"blocked"`
 	Citations map[string]JurisdictionSource `json:"sources"`
-	Items     []CoverageItem             `json:"items"`
+	Items     []CoverageItem                `json:"items"`
 }
 
 // CoverageSchema is the schema of coverage.v1.json.
@@ -249,6 +249,14 @@ func formParts(id string) (all []string, eoc map[string]bool) {
 	return all, eoc
 }
 
+// covFormat is a format with its normalised state, form ids and title words.
+type covFormat struct {
+	e     workforce.FormatEntry
+	state string
+	forms []string
+	words map[string]bool
+}
+
 type covCand struct {
 	e     workforce.FormatEntry
 	eoc   bool
@@ -257,8 +265,17 @@ type covCand struct {
 	title float64
 }
 
+// PrintCheck reports why a layout cannot be printed ("" when it can). The
+// renderer's dry run (statutory.Inspect) is the check used for the report.
+type PrintCheck func(workforce.FormatEntry) string
+
 // Resolve computes the coverage of every register obligation in l against formats.
 func Resolve(l *Library, formats []workforce.FormatEntry, j *Jurisdictions) *Coverage {
+	return ResolveWith(l, formats, j, nil)
+}
+
+// ResolveWith is Resolve with a printability check applied to every linked layout.
+func ResolveWith(l *Library, formats []workforce.FormatEntry, j *Jurisdictions, check PrintCheck) *Coverage {
 	ix := NewIndex(formats)
 	var before []workforce.FormatEntry
 	for _, e := range formats {
@@ -267,12 +284,12 @@ func Resolve(l *Library, formats []workforce.FormatEntry, j *Jurisdictions) *Cov
 		}
 	}
 	bix := NewIndex(before)
-	byForm := map[string][]workforce.FormatEntry{}
+	byForm := map[string][]covFormat{}
 	for _, e := range formats {
 		if e.Regime == "labour_code" || e.Kind == "return" || e.Kind == "notice" {
 			continue // old-law register obligations are met by old-law layouts only (D-015)
 		}
-		byForm[e.ActCode] = append(byForm[e.ActCode], e)
+		byForm[e.ActCode] = append(byForm[e.ActCode], covFormat{e: e, state: normState(e.State), forms: FormIDs(e.FormCode), words: words(e.Title)})
 	}
 	cov := &Coverage{Schema: CoverageSchema, Source: l.Source, Formats: len(formats), ByState: map[string]*CoverageTotals{},
 		Rules: j.Rules, Blocked: j.Blocked, Citations: j.Sources,
@@ -281,7 +298,7 @@ func Resolve(l *Library, formats []workforce.FormatEntry, j *Jurisdictions) *Cov
 		if o.Kind != "register" {
 			continue
 		}
-		it := resolveOne(o, ix, byForm, j)
+		it := resolveOne(o, ix, byForm, j, check)
 		cov.Items = append(cov.Items, it)
 		cov.Totals.add(it)
 		st := o.State
@@ -303,7 +320,7 @@ func Resolve(l *Library, formats []workforce.FormatEntry, j *Jurisdictions) *Cov
 	return cov
 }
 
-func resolveOne(o Obligation, ix *Index, byForm map[string][]workforce.FormatEntry, j *Jurisdictions) CoverageItem {
+func resolveOne(o Obligation, ix *Index, byForm map[string][]covFormat, j *Jurisdictions, check PrintCheck) CoverageItem {
 	it := CoverageItem{Key: o.Key, State: o.State, Act: o.Act, ActCode: o.ActCode, FormID: o.FormID, Name: o.Name, AG: o.AG}
 	cands, st := ix.Match(o, DefaultMatch, 5)
 	it.MatcherStatus = st
@@ -319,13 +336,15 @@ func resolveOne(o Obligation, ix *Index, byForm map[string][]workforce.FormatEnt
 			if code == "" || i == 1 && o.ActCode == "eoc" {
 				continue
 			}
-			for _, e := range byForm[code] {
-				if normState(e.State) != normState(state) || !origin(e.Source.Origin) {
+			ns := normState(state)
+			for _, x := range byForm[code] {
+				e := x.e
+				if x.state != ns || !origin(e.Source.Origin) {
 					continue
 				}
-				c := covCand{e: e, act: code == o.ActCode, title: jaccard(ow, words(e.Title))}
+				c := covCand{e: e, act: code == o.ActCode, title: jaccard(ow, x.words)}
 				fm := false
-				for _, f := range FormIDs(e.FormCode) {
+				for _, f := range x.forms {
 					for _, x := range forms {
 						if f == x {
 							fm = true
@@ -352,9 +371,13 @@ func resolveOne(o Obligation, ix *Index, byForm map[string][]workforce.FormatEnt
 		it.FormatID, it.FormatState, it.FormatOrigin = c.e.ID, c.e.State, c.e.Source.Origin
 		it.BoundColumns, it.Columns = boundColumns(c.e), len(c.e.Columns)
 		it.Status, it.Method = status, method
-		if it.BoundColumns == 0 && status == CovReady {
+		if it.BoundColumns == 0 && status != CovFallback {
 			it.Status = CovUnbound
 			it.Note = "linked layout has no bound data column (PG-17)"
+		} else if check != nil {
+			if why := check(c.e); why != "" {
+				it.Status, it.Note = CovUnbound, "linked layout cannot be printed: "+why
+			}
 		}
 	}
 	if o.AG == "Central" || o.AG == "Both" {
@@ -383,6 +406,9 @@ func resolveOne(o Obligation, ix *Index, byForm map[string][]workforce.FormatEnt
 			if it.BoundColumns == 0 {
 				it.Status, it.Note = CovUnbound, "fallback layout has no bound data column (PG-17)"
 			}
+			if it.Status == CovUnbound {
+				it.Method += "; " + string(CovFallback)
+			}
 			return it
 		}
 		it.RuleID = r.ID
@@ -393,7 +419,7 @@ func resolveOne(o Obligation, ix *Index, byForm map[string][]workforce.FormatEnt
 		if c, _, ok := pickOne(p, len(forms) > 0, false); ok {
 			link(c, CovOwnerTemplate, MethodOwnerTemplate)
 			if b := j.blocked(o.State, o.ActCode); b != nil {
-				it.Note = "official form text not obtained: " + b.Reason
+				it.Note = strings.TrimPrefix(it.Note+"; official form text not obtained: "+b.Reason, "; ")
 			}
 			return it
 		}
@@ -401,11 +427,11 @@ func resolveOne(o Obligation, ix *Index, byForm map[string][]workforce.FormatEnt
 	// 4. Nothing printable.
 	var other []covCand
 	for _, code := range []string{o.ActCode} {
-		for _, e := range byForm[code] {
-			if official(e.Source.Origin) {
-				for _, f := range FormIDs(e.FormCode) {
+		for _, x := range byForm[code] {
+			if official(x.e.Source.Origin) {
+				for _, f := range x.forms {
 					if contains(forms, f) {
-						other = append(other, covCand{e: e})
+						other = append(other, covCand{e: x.e})
 						break
 					}
 				}
