@@ -64,12 +64,15 @@ func preparedAt(req workforce.RenderRequest) time.Time {
 
 // document is the planned PDF input (exposed to tests).
 type document struct {
-	Model   *docModel
-	Plan    *layoutPlan
-	HTML    []byte
-	Print   render.PrintPlan
-	Fonts   map[string]string // file -> sha256 of fonts embedded in the HTML
-	Scripts []string
+	Model *docModel
+	Plan  *layoutPlan
+	HTML  []byte
+	Print render.PrintPlan
+	Fonts map[string]string // file -> sha256 of fonts embedded in the HTML
+	// DataPages counts the register pages over all parts; Parts is 1 unless a
+	// wide register is printed in parts (panels.go).
+	DataPages, Parts int
+	Scripts          []string
 }
 
 func blocked(code, field, msg string) error {
@@ -133,6 +136,18 @@ func prepareWith(req workforce.RenderRequest, setup PageSetup, profile ...PrintP
 		}
 	}
 	lp, err := planLayout(m, measurer{metrics}, req.Status)
+	var panels []panel
+	if be := (*blockErr)(nil); errors.As(err, &be) && be.code == "LAYOUT_TOO_WIDE" && m.Mode != modeForm && !setup.NoSplit {
+		// too wide even for A3: print in parts that repeat the identifying columns (panels.go)
+		if ps, perr := planPanels(m, measurer{metrics}, req.Status); perr == nil {
+			panels, lp, err = ps, ps[0].lp, nil
+			for _, p := range ps[1:] {
+				for k, v := range p.lp.Scripts {
+					lp.Scripts[k] = lp.Scripts[k] || v
+				}
+			}
+		}
+	}
 	if err != nil {
 		var be *blockErr
 		if errors.As(err, &be) {
@@ -180,6 +195,23 @@ func prepareWith(req workforce.RenderRequest, setup PageSetup, profile ...PrintP
 		}
 	}
 	lp.Prof = planProfile(m, len(lp.Pages), req.Period) // print profile pages (printprofile.go)
+	doc.DataPages, doc.Parts = len(lp.Pages), 1
+	if len(panels) > 0 {
+		doc.DataPages, doc.Parts = 0, len(panels)
+		for _, p := range panels {
+			doc.DataPages += len(p.lp.Pages)
+		}
+		prof := planProfile(m, doc.DataPages, req.Period)
+		off := 0
+		for i, p := range panels {
+			p.lp.Prof = prof
+			p.lp.Prof.Offset, p.lp.Prof.Cont = off, i > 0
+			if i < len(panels)-1 {
+				p.lp.Prof.Blank = 0
+			}
+			off += len(p.lp.Pages)
+		}
+	}
 	lp.Facts = renderFacts{location: req.Location.Name, address: req.Location.Address, org: req.Org.Name, preparedOn: preparedAt(req).Format("02 Jan 2006")}
 	for _, t := range append(lp.Prof.certificateLines(m, lp.Facts), m.Profile.OpenedBy) {
 		for _, ch := range t {
@@ -192,7 +224,16 @@ func prepareWith(req workforce.RenderRequest, setup PageSetup, profile ...PrintP
 		pp.Pages = append(pp.Pages, lp.PC.Size)
 	}
 	doc.Print = pp
-	doc.HTML = buildHTML(m, lp, as, req)
+	if len(panels) == 0 {
+		doc.HTML = buildHTML(m, lp, as, req)
+	} else {
+		docs := make([][]byte, len(panels))
+		for i, p := range panels {
+			p.lp.Facts = lp.Facts
+			docs[i] = buildHTML(p.m, p.lp, as, req)
+		}
+		doc.HTML = joinPanelHTML(docs)
+	}
 	if err := render.CheckPrintableHTML(doc.HTML); err != nil {
 		return nil, err
 	}

@@ -112,9 +112,14 @@ var profileFormNoRe = regexp.MustCompile(`(?i)^\s*form\s+`)
 // profilePlan is the page plan the profile adds around the data pages.
 type profilePlan struct {
 	Front, Blank, Total int
-	Year                string
-	FormNo              string
-	Title               string
+	// Offset is the number of data pages printed before this part of a
+	// register split across pages (panels.go); Cont marks a later part, which
+	// has no opening certificate of its own.
+	Offset int
+	Cont   bool
+	Year   string
+	FormNo string
+	Title  string
 }
 
 func planProfile(m *docModel, dataPages int, period string) profilePlan {

@@ -53,6 +53,9 @@ type GovLayoutPage struct {
 	MarginBottom  float64 `json:"margin_bottom_mm"`
 	MarginLeft    float64 `json:"margin_left_mm"`
 	WatermarkZone string  `json:"watermark_zone"` // centre | footer
+	// SplitWide: "" or "auto" prints a register too wide for A3 in parts
+	// that repeat the identifying columns; "never" reports it as overflow.
+	SplitWide string `json:"split_wide,omitempty"`
 }
 
 func (p GovLayoutPage) setup() statutory.PageSetup {
@@ -61,7 +64,7 @@ func (p GovLayoutPage) setup() statutory.PageSetup {
 		size = ""
 	}
 	return statutory.PageSetup{MinSize: size, MarginTop: p.MarginTop, MarginRight: p.MarginRight, MarginBottom: p.MarginBottom,
-		MarginLeft: p.MarginLeft, WatermarkZone: p.WatermarkZone}
+		MarginLeft: p.MarginLeft, WatermarkZone: p.WatermarkZone, NoSplit: p.SplitWide == "never"}
 }
 
 // LayoutDraft is the editable content of a layout. Entry carries the scope,

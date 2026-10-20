@@ -1148,6 +1148,9 @@ func (s *Server) govStructuralIssues(l GovLayout) []govIssue {
 	if err := d.Page.setup().Validate(); err != nil {
 		out = append(out, govNewIssue("error", "invalid_page", "page", "Page setup: "+err.Error()+"."))
 	}
+	if d.Page.SplitWide != "" && d.Page.SplitWide != "auto" && d.Page.SplitWide != "never" {
+		out = append(out, govNewIssue("error", "invalid_page", "page.split_wide", "Choose whether a register too wide for A3 may print in parts."))
+	}
 	if d.Page.Orientation != "portrait" && d.Page.Orientation != "landscape" {
 		out = append(out, govNewIssue("error", "invalid_page", "page.orientation", "Choose portrait or landscape."))
 	}
@@ -1218,6 +1221,7 @@ type govTestResult struct {
 	Missing  int               `json:"missing"`
 	Pages    int               `json:"pages"`
 	PageSize string            `json:"page_size"`
+	Parts    int               `json:"parts,omitempty"` // >1: printed in parts across pages
 	Blockers []render.Blocker  `json:"blockers"`
 	Cells    [][]string        `json:"cells,omitempty"`
 	Columns  []string          `json:"columns,omitempty"`
@@ -1241,7 +1245,7 @@ func (s *Server) govRunTest(ctx context.Context, ins govInspector, entry workfor
 		tr.Failures = append(tr.Failures, "The register could not be planned: "+err.Error())
 		return tr
 	}
-	tr.Rows, tr.Missing, tr.Pages, tr.PageSize, tr.Blockers = len(in.Rows), len(in.Missing), in.Pages, in.PageSize, in.Blockers
+	tr.Rows, tr.Missing, tr.Pages, tr.PageSize, tr.Blockers, tr.Parts = len(in.Rows), len(in.Missing), in.Pages, in.PageSize, in.Blockers, in.Parts
 	for _, c := range in.Columns {
 		tr.Columns = append(tr.Columns, c.Key)
 	}
@@ -1355,6 +1359,13 @@ func (s *Server) govValidateLayout(ctx context.Context, l GovLayout) govLayoutVa
 		if want == "A4" && strings.HasPrefix(strings.ToLower(v.PageSize), "a3") {
 			v.Issues = append(v.Issues, govNewIssue("warning", "page_size_escalated", "page.size",
 				fmt.Sprintf("The columns do not fit on A4, so the renderer used %s. Nothing is shrunk or cut off; remove or narrow columns to keep A4.", v.PageSize)))
+		}
+		for _, tr := range v.Tests {
+			if tr.Parts > 1 {
+				v.Issues = append(v.Issues, govNewIssue("warning", "printed_in_parts", "entry.columns",
+					fmt.Sprintf("The columns are too wide for one A3 page, so the register prints in %d parts; each part repeats the serial number and the employee. Remove or narrow columns to print it in one part.", tr.Parts)))
+				break
+			}
 		}
 		if len(v.Overflow) > 0 {
 			v.Issues = append(v.Issues, govNewIssue("error", "overflow", "entry.columns", "The register cannot be printed without cutting off text: "+v.Overflow[0].Message))

@@ -138,6 +138,22 @@ func (rc rowCtx) code() string {
 	return ""
 }
 
+// handFilledRegister reports a register whose columns were all reviewed as
+// filled by hand, serial or establishment details: it has no employee rows.
+func handFilledRegister(e workforce.FormatEntry) bool {
+	hand := false
+	for _, c := range e.Columns {
+		switch {
+		case c.Binding == blankByDesign:
+			hand = true
+		case c.Binding == "calc.serial", strings.HasPrefix(c.Binding, "loc."), strings.HasPrefix(c.Binding, "org."), strings.HasPrefix(c.Binding, "sign."):
+		default:
+			return false
+		}
+	}
+	return hand
+}
+
 func perEmployeeBinding(b string) bool {
 	for _, p := range []string{"emp.", "month.", "earn.", "deduct.", "leave.", "calc.total_", "calc.basic_da", "calc.age", "calc.name_address",
 		"calc.period_wages", "calc.ot_hours_wages", "mat.", "rate.", "bonus.", "calc.allowances", "calc.home_state_district",
@@ -837,6 +853,11 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 		months[req.Months[i].EmployeeCode] = &req.Months[i]
 	}
 	switch {
+	case handFilledRegister(req.Entry):
+		// an establishment-level register reviewed as filled by hand (no
+		// column takes employee data): print the ruled form, not one row
+		// per employee
+		m.Mode = modeBlank
 	case len(req.Months) > 0:
 		seen := map[string]bool{}
 		for i := range req.Employees {

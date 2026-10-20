@@ -123,6 +123,22 @@ func govRenderPage(ctx context.Context, page *GovLayoutPage) context.Context {
 
 // ---------- layouts without data bindings (gaps PG-17) ----------
 
+// govHandFilled mirrors the renderer's hand-filled register: every column
+// reviewed, at least one filled by hand.
+func govHandFilled(e workforce.FormatEntry) bool {
+	hand := false
+	for _, c := range e.Columns {
+		switch {
+		case c.Binding == "blank_by_design":
+			hand = true
+		case c.Binding == "calc.serial", strings.HasPrefix(c.Binding, "loc."), strings.HasPrefix(c.Binding, "org."), strings.HasPrefix(c.Binding, "sign."):
+		default:
+			return false
+		}
+	}
+	return hand
+}
+
 func govDataBinding(b string) bool {
 	return !(b == "" || b == "blank_by_design" || b == "calc.serial" || strings.HasPrefix(b, "sign.") ||
 		strings.HasPrefix(b, "loc.") || strings.HasPrefix(b, "org.") || strings.HasPrefix(b, "calc.period"))
@@ -130,7 +146,12 @@ func govDataBinding(b string) bool {
 
 // govNoDataBindings reports a format none of whose columns or header
 // fields is bound to employee or wage data: it would print an empty register.
+// A register whose every column was reviewed (filled by hand, serial or
+// establishment details) is not blocked: it prints as a ruled form.
 func govNoDataBindings(e workforce.FormatEntry) bool {
+	if govHandFilled(e) {
+		return false
+	}
 	for _, c := range e.Columns {
 		if govDataBinding(c.Binding) {
 			return false
