@@ -518,6 +518,11 @@ type ValidationReport struct {
 	StopRunBy      []RuleBlock              `json:"stop_run_by,omitempty"`
 	RegisterBlocks []RuleBlock              `json:"register_blocks,omitempty"`
 	Buckets        []ExceptionBucketSummary `json:"buckets,omitempty"`
+	// NotOnPlan lists, per family, the rules whose results this plan does not
+	// include, and PlanStatement says so in one sentence (owner decision
+	// D-020: a lower-plan result never reads as a full check).
+	NotOnPlan     []PlanGap `json:"not_on_plan,omitempty"`
+	PlanStatement string    `json:"plan_statement,omitempty"`
 }
 
 type ParamUse struct {

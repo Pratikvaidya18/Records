@@ -101,3 +101,11 @@ type RestructureComponent struct {
 type RestructureExporter interface {
 	RestructureComponents(ds Dataset, period string) []RestructureComponent
 }
+
+// PlanGap is one rule family with rules outside the plan the report was run on.
+type PlanGap struct {
+	Family string   `json:"family"`
+	Label  string   `json:"label"`
+	Rules  int      `json:"rules"`
+	Tiers  []string `json:"tiers"` // plans that include them
+}
