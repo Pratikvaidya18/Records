@@ -37,6 +37,7 @@ func (s *Server) registerSettingsRoutes(rt *router) {
 	rt.addCap("GET", "/settings/{key}/history", "settings.read", s.handleSettingsHistory)
 	rt.addCap("POST", "/settings/{key}/preview", "settings.read", s.handleSettingsPreview)
 	rt.addCap("PUT", "/settings/{key}", "settings.propose", s.handleSettingsPut)
+	s.registerProviderRoutes(rt) // external providers (providers.go)
 }
 
 // ---------- resolution ----------
