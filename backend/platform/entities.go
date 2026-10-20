@@ -49,6 +49,7 @@ func (s *Server) registerOrgRoutes() {
 	s.registerPortfolioRoutes()
 	s.registerContractRoutes()
 	s.registerOnboardingRoutes()
+	s.registerTransferRoutes() // R07.14 transfer history (employee_transfer_history.go)
 	if err := s.migrateEntities(); err != nil {
 		// Not fatal: entities are also ensured lazily per org.
 		log.Printf("platform: entity migration: %v", err)
