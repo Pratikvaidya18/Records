@@ -370,6 +370,12 @@ func planWith(m *docModel, ms measurer, pc pageClass, status string) (*layoutPla
 		if m.Totals != nil && m.Totals[j] != "" {
 			mw = math.Max(mw, ms.width(m.Totals[j], pc.Body, true)+2*pad)
 		}
+		if c.NoWrap { // builder print option: each value on one line
+			for _, r := range m.Rows {
+				mw = math.Max(mw, ms.width(r[j], pc.Body, false)+2*pad)
+			}
+		}
+		mw = math.Max(mw, c.WidthMM*72/25.4) // builder print option: minimum width
 		minW[j] = math.Ceil(mw*4) / 4
 		switch {
 		case isDayCol(c) || c.Binding == "calc.serial":

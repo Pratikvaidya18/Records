@@ -4,6 +4,7 @@ package library
 
 import (
 	"strings"
+	"unicode/utf8"
 )
 
 // Safe calculations (register builder, workstream D). A column may be bound
@@ -142,4 +143,21 @@ func MoneyOp(b string) bool {
 func validOp(b string) bool {
 	_, _, ok := ParseOp(b)
 	return ok
+}
+
+// ConstPrefix starts a constant column binding: "const:<text>" prints the
+// same text in every row (for example a fixed rate or "As per rules").
+const ConstPrefix = "const:"
+
+// ValidConstant accepts 1 to 80 printable characters, never a formula.
+func ValidConstant(t string) bool {
+	if t == "" || utf8.RuneCountInString(t) > 80 || strings.ContainsAny(t[:1], "=+-@") {
+		return false
+	}
+	for _, r := range t {
+		if r < 0x20 || r == 0x7f {
+			return false
+		}
+	}
+	return true
 }

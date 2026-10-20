@@ -64,7 +64,7 @@ func (r *Renderer) Inspect(ctx context.Context, req workforce.RenderRequest) (*I
 	for _, h := range m.Header {
 		in.Header = append(in.Header, InspectHeader{Label: h.Label, Value: h.Value})
 	}
-	doc, err := prepareWith(req, pageSetupFrom(ctx))
+	doc, err := prepareWith(req, pageSetupFrom(ctx), printProfileFrom(ctx))
 	if err != nil {
 		var be *render.BlockedError
 		if errors.As(err, &be) {
