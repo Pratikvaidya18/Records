@@ -42,6 +42,10 @@ func (s *Server) wagesSiteURL() string {
 	if v := strings.TrimSpace(s.cmsBlock(wagesCMSKey)); v != "" && cmsSafeLink(v) {
 		return strings.TrimRight(v, "/")
 	}
+	var reg string
+	if s.settingIfSet("", "integrations.wages_url", &reg) && cmsSafeLink(reg) { // workstream K (settings.go)
+		return strings.TrimRight(reg, "/")
+	}
 	if v := strings.TrimSpace(os.Getenv("RECORDS_WAGES_URL")); v != "" && cmsSafeLink(v) {
 		return strings.TrimRight(v, "/")
 	}

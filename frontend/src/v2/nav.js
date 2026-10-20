@@ -12,6 +12,7 @@ import {D_SCREENS, D_CAPS, D_IMPLEMENTATION, D_MENU, D_GROUPS, labelFor} from '.
 import {H_SCREENS, H_CAPS, H_IMPLEMENTATION, ownerItemsFor, OWNER_PARENT} from './scope-nav.js'; // phase 2 H: scope, evidence, insights and tasks
 import {N_SCREENS, N_CAPS, N_IMPLEMENTATION, alertItemsFor} from './alerts-nav.js'; // phase 2 N: compliance calendar, reminders, outbox, penalty reference
 import {V_SCREENS, V_CAPS, V_IMPLEMENTATION, freshItemsFor} from './fresh-nav.js'; // workstream V: data freshness
+import {K_SCREENS, K_CAPS, K_IMPLEMENTATION, settingsItemsFor} from './settings-nav.js'; // workstream K: settings and decisions
 
 export const SCREENS = Object.fromEntries(screens.map(s => [s.id, s]));
 Object.assign(SCREENS, E_SCREENS); // phase 2 E (admin-nav.js)
@@ -20,6 +21,7 @@ Object.assign(SCREENS, D_SCREENS); // phase 2 D (gov-nav.js)
 Object.assign(SCREENS, H_SCREENS); // phase 2 H (scope-nav.js)
 Object.assign(SCREENS, N_SCREENS); // phase 2 N (alerts-nav.js)
 Object.assign(SCREENS, V_SCREENS); // workstream V (fresh-nav.js)
+Object.assign(SCREENS, K_SCREENS); // workstream K (settings-nav.js)
 export const MENUS = Object.fromEntries(menus.map(m => [m.id, m]));
 export const RUN_STEPS = runStepper.map(s => ({...s, slug: SCREENS[s.screenId].proposedRoute.split('/').pop()}));
 export const RUN_SLUGS = Object.fromEntries(Object.values(SCREENS).filter(s => s.id.startsWith('RUN') && s.proposedRoute.includes('/runs/:runId/')).map(s => [s.proposedRoute.split('/').pop(), s.id]));
@@ -36,8 +38,22 @@ const ADMIN_CAPS = [...READ, ...WRITE, ...ADMIN, ...B_CAPS, ...H_CAPS];
 // phase 2 A: portfolio, contract and onboarding capabilities the server now enforces
 const A_CAPS = ['client.manage', 'client.handoff', 'contract.read', 'contract.write', 'assignment.read', 'assignment.write', 'context.set', 'tenant.create', 'policy.write'];
 A_CAPS.forEach(c => KNOWN_CAPS.add(c)); ADMIN_CAPS.push(...A_CAPS);
+// phase 2 A (R04.05): audience copies for the principal employer of a client site, and the
+// principal employer's own workspace (role principal_employer, scoped to its sites)
+['audience.read', 'output.audience'].forEach(c => KNOWN_CAPS.add(c));
+SCREENS.CTR03 = {id: 'CTR03', title: 'Audience copies', proposedRoute: '/records/workspace/audience', requiredCapabilities: ['output.audience'],
+  goal: 'What the principal employer of a client site receives: masked worker lists and register copies with personal data removed, labelled as not the statutory register.'};
+MENUS.contractor = {...MENUS.contractor, groups: MENUS.contractor.groups.map(g => g.id === 'contracts' ? {...g, screenIds: [...g.screenIds, 'CTR03']} : g)};
+MENUS.principal_employer = {id: 'principal_employer', label: 'Principal employer', groups: [{id: 'sites', label: 'Your sites', screenIds: ['CTR03', 'CTR01']}]};
+// workstream Y: contractor compliance status per site and month (cc.read)
+KNOWN_CAPS.add('cc.read');
+SCREENS.CTR04 = {id: 'CTR04', title: 'Contractor compliance', proposedRoute: '/records/workspace/contractor-compliance', requiredCapabilities: ['cc.read'],
+  goal: 'RAG status per contract and site for a month, with reasons: licence and validity, workers deployed against the licence limit, wages paid by the due date.'};
+MENUS.principal_employer.groups[0].screenIds.unshift('CTR04');
+MENUS.contractor = {...MENUS.contractor, groups: MENUS.contractor.groups.map(g => g.id === 'contracts' ? {...g, screenIds: [...g.screenIds, 'CTR04']} : g)};
 N_CAPS.forEach(c => KNOWN_CAPS.add(c)); ADMIN_CAPS.push(...N_CAPS); // phase 2 N
 V_CAPS.forEach(c => KNOWN_CAPS.add(c)); // workstream V
+K_CAPS.forEach(c => KNOWN_CAPS.add(c)); // workstream K
 ['service.read', 'service.manage', 'service.work', 'service.request', 'support.access'].forEach(c => KNOWN_CAPS.add(c)); // phase 2 C: managed service
 const WORKSPACE_BY_KIND = {company: 'company', consultant: 'consultant', contractor: 'contractor'};
 
@@ -83,6 +99,7 @@ Object.assign(IMPLEMENTATION, D_IMPLEMENTATION); // phase 2 D (gov-nav.js)
 Object.assign(IMPLEMENTATION, H_IMPLEMENTATION); // phase 2 H (scope-nav.js)
 Object.assign(IMPLEMENTATION, N_IMPLEMENTATION); // phase 2 N (alerts-nav.js)
 Object.assign(IMPLEMENTATION, V_IMPLEMENTATION); // workstream V (fresh-nav.js)
+Object.assign(IMPLEMENTATION, K_IMPLEMENTATION); // workstream K (settings-nav.js)
 export const UNAVAILABLE_REASON = {
   ORG01: 'Each account is one organisation in this build. Group structures and multiple legal entities are not modelled yet.',
   CON01: 'Each client is a separate organisation account today. There is no consultant portfolio, client switcher or assignment list yet, so no client is listed.',
@@ -94,7 +111,7 @@ export const UNAVAILABLE_REASON = {
   GOV03: PHASE2, GOV04: PHASE2, GOV05: PHASE2,
   ADM01: PHASE2, ADM02: PHASE2, ADM04: PHASE2, ADM05: PHASE2,
 };
-Object.assign(IMPLEMENTATION, {ORG01: 'live', ORG02: 'live', CON01: 'live', CON02: 'live', CTR01: 'live', CTR02: 'live'}); // phase 2 A
+Object.assign(IMPLEMENTATION, {ORG01: 'live', ORG02: 'live', CON01: 'live', CON02: 'live', CTR01: 'live', CTR02: 'live', CTR03: 'live', CTR04: 'live'}); // phase 2 A; CTR04 workstream Y
 export const statusOf = id => IMPLEMENTATION[id] || 'unavailable';
 
 // ---- paths ----
@@ -129,7 +146,7 @@ export const sidebar = computed(() => {
   const ws = MENUS[access.value.workspace] || MENUS.company;
   return [...MENUS.myspace.groups, ...ws.groups, ...(D_GROUPS[ws.id] || [])].map(g => ({ // phase 2 D: extra groups (gov-nav.js)
     id: g.id, label: g.label,
-    items: [...g.screenIds, ...((MENUS.myspace.groups.includes(g) ? E_MENU.myspace : E_MENU[ws.id])?.[g.id] || []), ...(B_MENU[ws.id]?.[g.id] || []), ...(D_MENU[ws.id]?.[g.id] || []), ...ownerItemsFor(ws, g.id), ...alertItemsFor(ws, g.id), ...freshItemsFor(ws, g.id)].filter(allowed) // phase 2 E, B: extra items (admin-nav.js, review-nav.js)
+    items: [...g.screenIds, ...((MENUS.myspace.groups.includes(g) ? E_MENU.myspace : E_MENU[ws.id])?.[g.id] || []), ...(B_MENU[ws.id]?.[g.id] || []), ...(D_MENU[ws.id]?.[g.id] || []), ...ownerItemsFor(ws, g.id), ...alertItemsFor(ws, g.id), ...freshItemsFor(ws, g.id), ...settingsItemsFor(ws, g.id)].filter(allowed) // phase 2 E, B: extra items (admin-nav.js, review-nav.js)
       .map(id => ({id, label: labelFor(id, SCREENS[id].title), to: screenHref(id), status: statusOf(id)})), // phase 2 D: published label overrides (gov-nav.js)
   })).filter(g => g.items.length);
 });

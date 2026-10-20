@@ -111,7 +111,7 @@ func TestResearchRowsProvenance(t *testing.T) {
 		if c.Family == "min_wage" && !rows[c.ResearchRef] {
 			t.Errorf("conflict %s references unknown row %s", c.ID, c.ResearchRef)
 		}
-		if c.Decision != "owner" || len(c.OwnerValue) == 0 {
+		if c.Decision != "notification" || len(c.OwnerValue) == 0 {
 			t.Errorf("conflict %s: decision %q, owner value %v", c.ID, c.Decision, c.OwnerValue)
 		}
 	}
@@ -240,16 +240,23 @@ func TestValidationCarriesFreshness(t *testing.T) {
 	if _, ok := freshOf(rep, "epf/Central"); !ok {
 		t.Errorf("EPF parameters used but no epf/Central freshness: %+v", rep.Freshness)
 	}
-	// Karnataka, June 2026: the owner row wins over the conflicting researched row.
-	rep = freshRun(t, freshLoc("L-KA2", "Karnataka", "Zone -1"), "2026-06", "24000.00")
+	// Karnataka, June 2026: under owner ruling D-022 the notified rate (23,376.43) is applied, not the owner row (24,407.23).
+	rep = freshRun(t, freshLoc("L-KA2", "Karnataka", "Zone -1"), "2026-06", "23000.00")
 	kf, ok := freshOf(rep, "min_wage/Karnataka")
-	if !ok || len(kf.Conflicts) == 0 {
-		t.Fatalf("Karnataka freshness missing or without conflicts: %+v", kf)
+	if !ok || len(kf.Conflicts) == 0 || kf.ResearchResult != "resolved_d022" {
+		t.Fatalf("Karnataka freshness: %+v", kf)
 	}
+	n := 0
 	for _, x := range rep.Findings {
-		if x.Check == "PREM_MIN_WAGE" && (strings.Contains(x.Message, "researched") || !strings.Contains(x.Message, "24407.23")) {
-			t.Errorf("owner Karnataka rate not applied: %s", x.Message)
+		if x.Check == "PREM_MIN_WAGE" {
+			n++
+			if !strings.Contains(x.Message, "23376.43") || strings.Contains(x.Message, "24407.23") || !strings.Contains(x.Rule.Note, "D-022") {
+				t.Errorf("notified Karnataka rate not applied: %s / %s", x.Message, x.Rule.Note)
+			}
 		}
+	}
+	if n != 1 {
+		t.Errorf("Karnataka minimum-wage findings: %d", n)
 	}
 	// Haryana, November 2026: the rate held is as of April 2026 and the October revision is missing.
 	rep = freshRun(t, freshLoc("L-HR", "Haryana", ""), "2026-11", "16000.00")
@@ -387,5 +394,51 @@ func TestQuarterlyReviewItems(t *testing.T) {
 	}
 	if q := QuarterStart(day("2027-01-10"), fy); q.Format("2006-01-02") != "2026-11-01" {
 		t.Errorf("custom quarters across the year: %s", q.Format("2006-01-02"))
+	}
+}
+
+// Owner ruling D-022: every conflict is resolved in favour of the notified
+// value; Haryana highly skilled uses the notified 19,425.85; the Labour Codes
+// switch on 21 Nov 2025; the September 2026 PF due date is 31 Oct 2026.
+func TestOwnerRulingD022(t *testing.T) {
+	for _, c := range Research().Conflicts {
+		if c.Status != "resolved" || c.Decision != "notification" || !strings.Contains(c.Resolution, "D-022") {
+			t.Errorf("conflict %s not resolved under D-022: %+v", c.ID, c)
+		}
+	}
+	fl, ok := researchMWLookupWhere("Haryana", "", "highly_skilled", "", "2026-06-01", func(r *ResearchMWRow) bool { return r.PrevailsOverOwner })
+	if v, _ := fl.monthly.Float64(); !ok || v != 19425.85 {
+		t.Errorf("Haryana highly skilled: %v %v", ok, v)
+	}
+	// owner rows remain held for history
+	held := false
+	for _, e := range RuleMWEntries("Karnataka") {
+		if e.EffectiveFrom == "2026-05-22" && e.Monthly == 24407.23 {
+			held = true
+		}
+	}
+	if !held {
+		t.Error("owner Karnataka row no longer held")
+	}
+	e := MustNew()
+	if d, _ := e.Commencement(); d != "2025-11-21" || e.Regime("2025-10") != "pre_code" || e.Regime("2025-12") != "labour_code" {
+		t.Errorf("Labour Code switch: %s, 2025-10 %s, 2025-12 %s", d, e.Regime("2025-10"), e.Regime("2025-12"))
+	}
+	loc := workforce.Location{ID: "L-PF", Name: "PF site (synthetic)", State: "Maharashtra", EstablishmentTypes: []string{"factory"}}
+	items, _ := e.ReturnsCalendar([]workforce.Location{loc}, "2026-09", "2026-10", "2026-10-20")
+	moved := 0
+	for _, it := range items {
+		if it.ActCode == "pf" && strings.Contains(it.Note, "D-022") {
+			moved++
+			if it.DueDate != "2026-10-31" || it.ComputedStatus != "due" {
+				t.Errorf("PF item %s: due %s status %s", it.Obligation, it.DueDate, it.ComputedStatus)
+			}
+		}
+		if it.ActCode == "pf" && (it.Period == "2026-09" || it.PeriodBasis == "due_month") && strings.HasPrefix(strings.ToLower(it.Obligation), "pf remittance") && it.DueDate == "2026-10-15" {
+			t.Errorf("PF remittance still due 15 Oct 2026: %+v", it)
+		}
+	}
+	if moved == 0 {
+		t.Error("no PF item carries the extended due date")
 	}
 }

@@ -41,13 +41,12 @@ func TestOwnerPackConflicts(t *testing.T) {
 		}
 	}
 	sort.Strings(got)
-	// Also: the September 2026 PF remittance (15 Oct) carries EPFO's dated
-	// extension to 31 Oct (returns universe extensions); the returns
+	// The September 2026 PF remittance is due 31 Oct 2026 (EPFO extension
+	// applied as the effective date under owner ruling D-022, original date in
+	// the note), so it is no longer a conflict; the returns
 	// universe's Factories Form 22 and CLRA Form XXV rows have owner sources
 	// giving different half-yearly dates, each listed.
 	want := []string{
-		"L-HR|sourced_rule|2026-09|2026-10-15",
-		"L-KA|sourced_rule|2026-09|2026-10-15",
 		"L-MH|owner_calendar|2026-01|2026-01-15",
 		"L-MH|owner_calendar|2026-02|2026-02-15",
 		"L-MH|owner_universe_rule|2025-12|2026-01-15",
@@ -56,13 +55,17 @@ func TestOwnerPackConflicts(t *testing.T) {
 		"L-MH|owner_universe_rule|2026-12|2027-01-15",
 		"L-MH|sourced_rule|2025-12|2026-01-31",
 		"L-MH|sourced_rule|2026-01|2026-02-28",
-		"L-MH|sourced_rule|2026-09|2026-10-15",
 		"L-TN|owner_universe_rule|2026-06|2026-08-15",
 		"L-TN|owner_universe_rule|2026-12|2027-02-15",
-		"L-TN|sourced_rule|2026-09|2026-10-15",
 	}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("conflicts changed:\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+
+	for _, it := range items {
+		if it.Origin == "sourced_rule" && it.ActCode == "pf" && it.Period == "2026-09" && (it.DueDate != "2026-10-31" || !strings.Contains(it.Note, "D-022")) {
+			t.Errorf("September 2026 PF under D-022: %s %s %q", it.LocationID, it.DueDate, it.Note)
+		}
 	}
 
 	find := func(loc, origin, obligationPrefix, period string) *workforce.ReturnDue {

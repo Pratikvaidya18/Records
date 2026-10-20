@@ -789,34 +789,52 @@ func TestGoldenFlow(t *testing.T) {
 		}
 	})
 
-	step("GJ-09 advisory report: citations and next steps; penalties alongside", func(t *testing.T) {
+	step("GJ-09 advisory report for each audience: citations, penalties, next steps", func(t *testing.T) {
 		g.t = t
-		rep := g.ok(g.admin.do("GET", "/advisory?period="+gjPeriod+"&dataset_id="+dsID, nil), 200, "advisory")
-		if str(rep["label"]) != "Advisory, not legal advice" || str(rep["regime"]) != "pre_code" || len(arr(rep["groups"])) == 0 || len(arr(rep["next_steps"])) == 0 {
-			t.Fatalf("advisory: %.400v", rep)
-		}
-		for _, gr := range arr(rep["groups"]) {
-			for _, pa := range arr(obj(gr)["paras"]) {
-				x := obj(pa)
-				if str(obj(obj(x["provision"])["citation"])["legal_ref"]) == "" {
-					t.Errorf("paragraph %s has no citation", x["no"])
-				}
-				if str(x["recommendation"]) == "" {
-					t.Errorf("paragraph %s has no recommendation", x["no"])
+		for _, aud := range []string{"payroll", "compliance", "management"} {
+			raw := g.admin.do("GET", "/advisory?period="+gjPeriod+"&dataset_id="+dsID+"&audience="+aud, nil)
+			rep := g.ok(raw, 200, "advisory "+aud)
+			if str(rep["label"]) != "Advisory, not legal advice" || str(rep["regime"]) != "pre_code" || str(rep["audience"]) != aud {
+				t.Fatalf("%s: label %v regime %v audience %v", aud, rep["label"], rep["regime"], rep["audience"])
+			}
+			if len(arr(rep["groups"])) == 0 || len(arr(rep["next_steps"])) == 0 || len(arr(rep["penalties"])) == 0 {
+				t.Errorf("%s: groups %d, next steps %d, penalties %d", aud, len(arr(rep["groups"])), len(arr(rep["next_steps"])), len(arr(rep["penalties"])))
+			}
+			for _, gr := range arr(rep["groups"]) {
+				for _, pa := range arr(obj(gr)["paras"]) {
+					x := obj(pa)
+					if str(obj(obj(x["provision"])["citation"])["legal_ref"]) == "" {
+						t.Errorf("%s: paragraph %s has no citation", aud, x["no"])
+					}
+					if str(x["recommendation"]) == "" {
+						t.Errorf("%s: paragraph %s has no recommendation", aud, x["no"])
+					}
 				}
 			}
+			for _, p := range arr(rep["penalties"]) {
+				if x := obj(p); str(x["fine_imprisonment"]) == "" || len(arr(x["sources"])) == 0 {
+					t.Errorf("%s: penalty %s has no amount or source", aud, x["id"])
+				}
+			}
+			for _, n := range arr(rep["next_steps"]) {
+				if x := obj(n); str(x["action"]) == "" || str(x["owner"]) == "" {
+					t.Errorf("%s: next step without action or owner: %v", aud, x)
+				}
+			}
+			if aud == "management" && bytes.Contains(raw.Body, []byte(`"GJ0`)) {
+				t.Errorf("the management version carries employee codes")
+			}
+			var ar advisoryReport
+			if err := json.Unmarshal(raw.Body, &ar); err != nil {
+				t.Fatal(err)
+			}
+			doc, pages, _, err := advisoryHTML(&ar)
+			if err != nil || pages == 0 || !strings.Contains(string(doc), "Advisory, not legal advice") {
+				t.Fatalf("%s advisory HTML: %v pages %d", aud, err, pages)
+			}
 		}
-		var ar advisoryReport
-		if err := json.Unmarshal(g.admin.do("GET", "/advisory?period="+gjPeriod+"&dataset_id="+dsID, nil).Body, &ar); err != nil {
-			t.Fatal(err)
-		}
-		doc, pages, _, err := advisoryHTML(&ar)
-		if err != nil || pages == 0 || !strings.Contains(string(doc), "Advisory, not legal advice") || !strings.Contains(string(doc), "Recommendation.") {
-			t.Fatalf("advisory HTML: %v pages %d", err, pages)
-		}
-		pen := g.ok(g.admin.do("GET", "/alerts/penalties", nil), 200, "penalties")
-		if len(arr(pen["items"])) == 0 || str(pen["disclaimer"]) == "" {
-			t.Errorf("penalties: %.300v", pen)
+		if r := g.admin.do("GET", "/advisory?period="+gjPeriod+"&dataset_id="+dsID+"&audience=board", nil); r.Status != 400 {
+			t.Errorf("unknown audience: %d", r.Status)
 		}
 	})
 

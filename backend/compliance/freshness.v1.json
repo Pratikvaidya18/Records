@@ -1468,11 +1468,11 @@
    "owner_rows": 0,
    "research_rows": 0,
    "param_rows": 1,
-   "research_result": "both_dates_recorded",
+   "research_result": "resolved_d022",
    "held_rows": 1,
    "absence_is_data": false,
    "conflicts": [],
-   "note": "Codes commenced 21 Nov 2025 (S.O. 5319-5322(E)); Central rules G.S.R. 342-345(E) published 8 May 2026. The choice of date per purpose is the owner's (D-011/D-015).",
+   "note": "Switch date 21 Nov 2025, the commencement in force (S.O. 5319-5322(E)), per owner ruling D-022; Central rules G.S.R. 342-345(E) of 8 May 2026 recorded as a fact only.",
    "sources": [],
    "held_in": [
     "params.v1.json"
@@ -3874,13 +3874,13 @@
    "owner_rows": 46,
    "research_rows": 4,
    "param_rows": 4,
-   "research_result": "conflict",
+   "research_result": "resolved_d022",
    "held_rows": 54,
    "absence_is_data": false,
    "conflicts": [
     "VC-013"
    ],
-   "note": "April 2026 rates as held; no October 2026 revision found. hrylabour.gov.in unreachable.",
+   "note": "April 2026 notified rates applied under D-022 (highly skilled 19,425.85, owner row 19,425.84 kept for history); no October 2026 revision found. hrylabour.gov.in unreachable.",
    "sources": [
     "mw_hr_apr26"
    ],
@@ -3999,7 +3999,7 @@
    "owner_rows": 748,
    "research_rows": 12,
    "param_rows": 0,
-   "research_result": "conflict",
+   "research_result": "resolved_d022",
    "held_rows": 760,
    "absence_is_data": false,
    "conflicts": [
@@ -4016,7 +4016,7 @@
     "VC-011",
     "VC-012"
    ],
-   "note": "22 May 2026 notification: published figures differ from the owner table (see conflicts). Writ appeals pending before a Division Bench (LiveLaw 21 Sep 2026; Bar & Bench).",
+   "note": "22 May 2026 notification: published figures differ from the owner table; under D-022 the notified figures are applied and the owner rows kept for history. Writ appeals pending before a Division Bench (LiveLaw 21 Sep 2026; Bar & Bench).",
    "sources": [
     "mw_ka_may26"
    ],
@@ -5823,7 +5823,7 @@
    "owner_rows": 729,
    "research_rows": 0,
    "param_rows": 0,
-   "research_result": "conflict",
+   "research_result": "resolved_d022",
    "held_rows": 729,
    "absence_is_data": false,
    "conflicts": [

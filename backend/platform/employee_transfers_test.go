@@ -25,7 +25,9 @@ func TestEmployeeTransfersAreDatedAndRegistersFollowThem(t *testing.T) {
 		{"W3", "Synthetic late mover", "TA01", "2026-01-01", "contractor", "contract"}}
 	transfers := [][]string{{"employee_code", "location_name", "effective_date", "reason"},
 		{"W1", "TB01", "2026-08-15", "Transfer"}, {"W3", "TB01", "2026-09-10", "Transfer"}}
-	month := func(code, loc, p string) []string { return []string{code, loc, p, "26", "20000.00", "0.00", "20000.00"} }
+	month := func(code, loc, p string) []string {
+		return []string{code, loc, p, "26", "20000.00", "0.00", "20000.00"}
+	}
 	hdr := []string{"employee_code", "location_name", "period", "days_worked", "gross", "total_deductions", "net_paid"}
 	upload := func(months ...[]string) resp {
 		wb, err := writeXLSX([]xlsxSheet{{Name: "Employees", Rows: emps}, {Name: "Monthly", Rows: append([][]string{hdr}, months...)}, {Name: "Transfers", Rows: transfers}})
