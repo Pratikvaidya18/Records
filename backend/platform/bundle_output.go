@@ -52,6 +52,17 @@ type BundleOrigin struct {
 	Reused        int        `json:"reused"`
 	FirstDoneAt   *time.Time `json:"first_done_at,omitempty"`
 	Amends        *AmendRef  `json:"amends,omitempty"` // phase 2 O2: amended version of a locked pack (amend.go)
+	// Owner pack requirements (bundle_packs.go): the pack shape, the
+	// registers unticked before generation and by whom, and whether the
+	// pack runs as a background job delivered through Downloads.
+	Shape       string       `json:"shape,omitempty"`
+	ExcludeKey  string       `json:"exclude_key,omitempty"`
+	Unticked    []PackUntick `json:"unticked,omitempty"`
+	UntickedBy  string       `json:"unticked_by,omitempty"`
+	Background  bool         `json:"background,omitempty"`
+	RequestedBy string       `json:"requested_by,omitempty"` // user id
+	LinkExpires *time.Time   `json:"link_expires_at,omitempty"`
+	exclude     *packExclude // the selection, while the bundle is created
 }
 
 // BundleItemMeta is embedded in BundleItem.
@@ -98,9 +109,10 @@ func quickBundleKey(req workforce.BundleRequest, o *BundleOrigin) string {
 		From, To, Inspection                string
 		Acts, Locations, Zones, Formats     []string
 		Preset, Contractor, Filter, SavedID string
-	}{req.PeriodFrom, req.PeriodTo, req.Inspection, norm(req.ActCodes), norm(req.LocationIDs), norm(req.Zones), norm(req.FormatIDs), "", "", "", ""}
+		Exclude                             string
+	}{req.PeriodFrom, req.PeriodTo, req.Inspection, norm(req.ActCodes), norm(req.LocationIDs), norm(req.Zones), norm(req.FormatIDs), "", "", "", "", ""}
 	if o != nil {
-		k.Preset, k.Contractor, k.Filter, k.SavedID = o.Preset, strings.ToLower(o.Contractor), o.Filter, o.SavedPresetID
+		k.Preset, k.Contractor, k.Filter, k.SavedID, k.Exclude = o.Preset, strings.ToLower(o.Contractor), o.Filter, o.SavedPresetID, o.ExcludeKey
 	}
 	b, _ := json.Marshal(k)
 	h := sha256.Sum256(b)
@@ -129,12 +141,16 @@ func (s *Server) quickPrevious(b Bundle) (Bundle, bool) {
 }
 
 // quickStamp sets a new bundle's origin: its key and the previous version.
-func (s *Server) quickStamp(b *Bundle, origin *BundleOrigin) {
+func (s *Server) quickStamp(b *Bundle, origin *BundleOrigin, a *authCtx) {
 	o := BundleOrigin{}
 	if origin != nil {
 		o = *origin
 	}
-	o.Key, o.Reused, o.FirstDoneAt = quickBundleKey(b.Request, &o), 0, nil
+	o.Key, o.Reused, o.FirstDoneAt, o.exclude = quickBundleKey(b.Request, &o), 0, nil, nil
+	if a != nil {
+		o.RequestedBy = a.User.ID
+	}
+	o.Background = packBackground(s.packSettings(), b.Request, len(b.Items)) // owner duration rule (bundle_packs.go)
 	b.Origin = &o
 	if prev, ok := s.quickPrevious(*b); ok {
 		o.PreviousID = prev.ID
@@ -232,13 +248,16 @@ func quickItemOutcome(b *Bundle, x *BundleItem, res *workforce.RenderResult, rer
 	x.InputHash, _ = res.Manifest[quickManifestHash].(string)
 	x.ReusedFrom, _ = res.Manifest[quickManifestReused].(string)
 	if b.Origin != nil {
+		// copy on write: readers may be encoding the previous Origin (race)
+		o := *b.Origin
 		if x.ReusedFrom != "" {
-			b.Origin.Reused++
+			o.Reused++
 		}
-		if b.Origin.FirstDoneAt == nil {
+		if o.FirstDoneAt == nil {
 			now := time.Now().UTC()
-			b.Origin.FirstDoneAt = &now
+			o.FirstDoneAt = &now
 		}
+		b.Origin = &o
 	}
 }
 
@@ -311,6 +330,13 @@ func (s *Server) quickReadme(p func(string, ...any), b Bundle) {
 			if it.ReusedFrom != "" {
 				p("  [%d] %s", it.N, it.PDFPath)
 			}
+		}
+	}
+	if b.Origin != nil && len(b.Origin.Unticked) > 0 {
+		p("")
+		p("Unticked before generation by %s (%d register(s), not generated; also in index.csv):", b.Origin.UntickedBy, len(b.Origin.Unticked))
+		for _, u := range b.Origin.Unticked {
+			p("  %s @ %s %s — unticked %s", u.FormatID, s.locationLabel(b.OrgID, u.LocationID), u.Period, u.What)
 		}
 	}
 	p("")

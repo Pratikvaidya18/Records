@@ -1,0 +1,36 @@
+{
+ "note": "Sources of central_mw.v1.json. Owner paths are relative to 'Repository Shared with PV Sir/'; owner files and web copies are not committed.",
+ "files": [
+  {
+   "path": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+   "sha256": "37a69b44a33dcfd29bfc94c915c2610f0e0af145ab1cdfa606a3121e916c58c4"
+  },
+  {
+   "path": "Minimum wages PAN India along with Notifications/Minimum Wages Second Half 2026/Central MW - OrderregardingrevisionofVDAandminimumwagesw.e.f01stOct2026.pdf",
+   "sha256": "e43fd12ea747732a979ca7214368491e24e335df598690782f3be1ea7368f778"
+  },
+  {
+   "path": "Minimum wages PAN India along with Notifications/Minimum Wages (second half 2025)/NotificationregardingrevisionofSpecialAllowancesVDAandminimumwagesw.e.f01stOct2025 (1).pdf",
+   "sha256": "5c76735c1e8854c3e76cb3cea05ae3be73133815c903381755689df3cd6a2aa5"
+  },
+  {
+   "path": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+   "sha256": "6906972a17dea79118a1c2823d85b764355666da0bc7a0be3ca03d368f0fbc13"
+  }
+ ],
+ "web": [
+  {
+   "url": "https://www.staffnews.in/?p=168800",
+   "sha256": "3fe7e7ed6ba41c8613196a1ce410f38a418a301441928fc9988104e77f09e9f6",
+   "used_for": "October 2026 consolidated table"
+  },
+  {
+   "url": "https://www.karmactive.com/?p=281711",
+   "used_for": "CPI-IW 424.80 to 431.42 (corroboration only)"
+  }
+ ],
+ "not_machine_read": [
+  "Minimum wages PAN India along with Notifications/Minimum Wages Second Half 2026/Central MW - OrderregardingrevisionofVDAandminimumwagesw.e.f01stOct2026.pdf (scanned; area annexure only has a text layer)",
+  "Minimum wages PAN India along with Notifications/Minimum Wages (second half 2025)/NotificationregardingrevisionofSpecialAllowancesVDAandminimumwagesw.e.f01stOct2025 (1).pdf (scanned)"
+ ]
+}

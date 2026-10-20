@@ -11,6 +11,7 @@ import {api, asList, session} from '../api.js';
 import {store, refreshLocations, locationName} from '../store.js';
 import {can} from '../nav.js';
 import {dateLabel} from '../constants.js';
+import BulkUploadCard from '../components/BulkUploadCard.vue'; // workstream U: bulk upload
 
 const members = ref([]);
 const roles = ref([]);
@@ -127,6 +128,7 @@ async function remove(m) {
         </div>
       </section>
     </template>
+    <BulkUploadCard kind="members" />
   </div>
 </template>
 

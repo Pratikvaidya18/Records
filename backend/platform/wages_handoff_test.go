@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"interim-registers/compliance"
+	"interim-registers/workforce"
 )
 
 // newRealEngineEnv runs the platform with the real compliance engine (behind
@@ -204,5 +205,63 @@ func TestWagesWorkbookGateContentAndRoundTrip(t *testing.T) {
 	}
 	if r := c.wagesImport("returned.csv", []byte("component_key,new_s2y_class,new_clause\nbonus,excluded,a\n")); r.Status != 200 {
 		t.Fatalf("csv import %d %s", r.Status, r.Body)
+	}
+}
+
+// The engine's s.2(y) finding surfaces as the excluded-pay anomaly, whose
+// fix points to the restructuring hand-off; a configuration saved before
+// the category existed still gets it.
+func TestWagesExcludedPayAnomaly(t *testing.T) {
+	cfg := hDefaultAnomalyConfig("org")
+	ds := workforce.Dataset{Employees: []workforce.Employee{{Code: "E1", Name: "Synthetic One"}}}
+	f := workforce.Finding{Check: "PLAT_WAGE_DEFINITION", Severity: "warning", Employee: "E1", LocationID: "L1", Period: "2026-08", Field: "earnings", Observed: "30000.00 excluded", Expected: "≤ 25000.00"}
+	out, _ := hComputeAnomalies(cfg, ds, []workforce.Location{{ID: "L1", Name: "Site"}}, []workforce.Finding{f})
+	var got *InsightAnomaly
+	for i := range out {
+		if out[i].Key == "excluded_pay" {
+			got = &out[i]
+		}
+	}
+	if got == nil || len(got.Rows) != 1 || !strings.Contains(got.Fix, "wages.complymgmt.ai") || strings.Contains(got.Finding, "%!") {
+		t.Fatalf("excluded_pay anomaly %+v", got)
+	}
+	old := cfg
+	old.Categories = old.Categories[:len(old.Categories)-1]
+	merged := hWithNewCategories(old, cfg)
+	if len(merged.Categories) != len(cfg.Categories) || merged.Categories[len(merged.Categories)-1].Key != "excluded_pay" {
+		t.Fatalf("merged categories %v", merged.Categories)
+	}
+}
+
+// R09.08: the advisory workbook carries the calculation behind each
+// computed value (the demo's planted gross error for KD013).
+func TestAdvisoryWorkbookTraces(t *testing.T) {
+	e := newRealEngineEnv(t)
+	c := e.client().mustRegister("trace@example.com")
+	ds := c.sample()
+	if r := c.do("GET", "/advisory/report.xlsx?dataset_id="+ds+"&period=2026-08", nil); r.Status != http.StatusPaymentRequired {
+		t.Fatalf("advisory below Premium: %d", r.Status)
+	}
+	if r := c.do("POST", "/checkout", map[string]any{"plan_id": "premium", "months": 1}); r.Status != 201 {
+		t.Fatalf("checkout %d %s", r.Status, r.Body)
+	}
+	r := c.do("GET", "/advisory/report.xlsx?dataset_id="+ds+"&period=2026-08", nil)
+	if r.Status != 200 || !bytes.HasPrefix(r.Body, []byte("PK")) {
+		t.Fatalf("advisory xlsx %d %s", r.Status, r.Body)
+	}
+	rows := wagesCells(t, r.Body, "Calculation traces")
+	if len(rows) < 2 || strings.Join(rows[0], ",") != strings.Join(advisoryTraceHeader, ",") {
+		t.Fatalf("header %v", rows[0])
+	}
+	var gross, operand, result bool
+	for _, row := range rows[1:] {
+		if row[1] == "FREE_GROSS_SUM" && row[3] == "KD013" {
+			gross = true
+			operand = operand || (row[6] == "operand" && row[8] == "earn.basic" && row[10] == "supplied" && strings.Contains(row[11], "earn.basic"))
+			result = result || (row[6] == "result" && row[9] == "23612.90")
+		}
+	}
+	if !gross || !operand || !result {
+		t.Fatalf("KD013 gross trace: gross=%v operand=%v result=%v", gross, operand, result)
 	}
 }

@@ -12,7 +12,10 @@ import (
 // Inputs are plain decimal strings ("30000.00", "-12.5", "26"). An empty
 // string means "not supplied" and is never treated as zero.
 
-var decPattern = regexp.MustCompile(`^-?[0-9]+(\.[0-9]+)?$`)
+// decPattern bounds the integer part to 18 digits so every accepted value
+// still parses after it is rendered with two decimals (Money) into a
+// register, return file or stored dataset.
+var decPattern = regexp.MustCompile(`^-?[0-9]{1,18}(\.[0-9]+)?$`)
 
 // parseDec returns (value, supplied, error). Blank → (nil, false, nil).
 func parseDec(s string) (*big.Rat, bool, error) {

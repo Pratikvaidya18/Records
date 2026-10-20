@@ -8,6 +8,7 @@ import {can} from '../nav.js';
 import {useDoc} from './useDoc.js';
 import {label} from './ui.js';
 import DocPage from './DocPage.vue';
+import ApplicabilityDefaults from './ApplicabilityDefaults.vue';
 
 const EVIDENCE = {return_filing_ack: 'Return filing acknowledgement', challan_receipt: 'Challan / payment receipt', register_signed_copy: 'Signed copy of locked registers',
   notice_display_photo: 'Photo of displayed notices', inspection_visit_note: 'Inspection visit note'};
@@ -75,5 +76,6 @@ function toggleReviewer(id, on) {
       <div v-if="manage" class="o-sticky"><button type="submit" class="r-btn r-primary" :disabled="st.saving" data-test="save-settings">{{ st.saving ? 'Saving…' : 'Save settings' }}</button></div>
       <p v-else class="r-small r-muted">Your role can view these settings; an administrator changes them.</p>
     </form>
+    <ApplicabilityDefaults v-if="st.entity" :entity-id="st.entity.id" class="r-section-sm" />
   </DocPage>
 </template>

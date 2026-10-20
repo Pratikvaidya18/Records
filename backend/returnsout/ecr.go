@@ -242,7 +242,7 @@ func (c *run) ecr(ctx context.Context) error {
 		}
 		for _, v := range variants {
 			ceil := compliance.MustDec(v.ceiling.Value)
-			epfW := compliance.MinRat(wagesR, ceil)
+			epfW := compliance.EPFWages(wages, ceil)
 			epsW := new(big.Rat).Set(epfW)
 			if over58 {
 				epsW = new(big.Rat)

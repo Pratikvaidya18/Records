@@ -384,11 +384,12 @@ func (s *Server) handlePutRetention(w http.ResponseWriter, r *http.Request, _ pa
 		return e
 	}
 	f := map[string]string{}
-	if req.BundlesMonths == nil || *req.BundlesMonths < 0 || *req.BundlesMonths > privacyMaxRetentionMonths {
-		f["bundles_months"] = "0 (keep) to 120 months."
+	maxMonths := s.settingInt("", "privacy.retention_max_months") // workstream K (settings.go)
+	if req.BundlesMonths == nil || *req.BundlesMonths < 0 || *req.BundlesMonths > maxMonths {
+		f["bundles_months"] = fmt.Sprintf("0 (keep) to %d months.", maxMonths)
 	}
-	if req.DatasetsMonths == nil || *req.DatasetsMonths < 0 || *req.DatasetsMonths > privacyMaxRetentionMonths {
-		f["datasets_months"] = "0 (keep) to 120 months."
+	if req.DatasetsMonths == nil || *req.DatasetsMonths < 0 || *req.DatasetsMonths > maxMonths {
+		f["datasets_months"] = fmt.Sprintf("0 (keep) to %d months.", maxMonths)
 	}
 	if len(f) > 0 {
 		return &apiError{Status: http.StatusUnprocessableEntity, Code: "validation_failed", Msg: "check the highlighted fields", Extra: map[string]any{"fields": f}}

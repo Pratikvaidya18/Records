@@ -15,6 +15,45 @@
    }
   },
   {
+   "key": "labour_codes.continuing_act",
+   "value": "1",
+   "unit": "flag",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "category": "se",
+   "provenance": {
+    "source": "Owner decision D-017 (docs/project/DECISIONS.md): state Shops and Establishments Acts are not repealed by the Labour Codes; the owner's Returns pack files them under Continuing_Acts",
+    "status": "owner_supplied_unverified",
+    "note": "1 = the state's old-law formats stay in use after the commencement; 0 = they stop. Change through a reviewed rule release (GOV02/GOV04). Owner confirmation requested."
+   }
+  },
+  {
+   "key": "labour_codes.continuing_act",
+   "value": "1",
+   "unit": "flag",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "category": "pt",
+   "provenance": {
+    "source": "Owner decision D-017 (docs/project/DECISIONS.md): state Professional Tax Acts are not repealed by the Labour Codes; the owner's Returns pack files them under Continuing_Acts",
+    "status": "owner_supplied_unverified",
+    "note": "1 = the state's old-law formats stay in use after the commencement; 0 = they stop. Change through a reviewed rule release (GOV02/GOV04). Owner confirmation requested."
+   }
+  },
+  {
+   "key": "labour_codes.continuing_act",
+   "value": "1",
+   "unit": "flag",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "category": "lwf",
+   "provenance": {
+    "source": "Owner decision D-017 (docs/project/DECISIONS.md): state Labour Welfare Fund Acts are not repealed by the Labour Codes; the owner's Returns pack files them under Continuing_Acts",
+    "status": "owner_supplied_unverified",
+    "note": "1 = the state's old-law formats stay in use after the commencement; 0 = they stop. Change through a reviewed rule release (GOV02/GOV04). Owner confirmation requested."
+   }
+  },
+  {
    "key": "epf.wage_ceiling",
    "value": "15000.00",
    "unit": "INR/month",

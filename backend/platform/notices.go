@@ -590,7 +590,7 @@ func (s *Server) handleCreateNoticePack(w http.ResponseWriter, r *http.Request, 
 			active++
 		}
 	}
-	if active >= maxActiveBundlesPerOrg {
+	if active >= s.settingInt(a.Org.ID, "bundles.max_active_per_org") { // workstream K (settings.go)
 		s.bundleMu.Unlock()
 		w.Header().Set("Retry-After", "30")
 		return errf(http.StatusTooManyRequests, "too_many_active_packs", "%d notices packs are already being prepared; wait for one to finish", active)

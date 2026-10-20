@@ -13,23 +13,25 @@ export const ORG_ROUTES = [
   [O + '/:organizationId/policies', 'CL-POL-01', true],
   [O + '/:organizationId/wage-structure', 'CL-POL-02', true],
   [O + '/:organizationId/locations', 'CL-LOC-01', true],
+  [O + '/:organizationId/applicability', 'CL-APP-01', true], // workstream P
   [O + '/:organizationId/locations/upload', 'CL-LOC-02', true],
   [O + '/:organizationId/locations/:locationId', 'CL-LOC-03', true],
   ['/records/workspace/jurisdictions', 'CL-LOC-04', true],
   ['/records/workspace/location-resolver', 'CL-LOC-05', true],
   ['/records/workspace/groups', 'CL-TEN-01', true],
   ['/records/workspace/groups/new', 'CL-TEN-02', true],
+  ['/records/workspace/audience', 'CTR03', true], // R04.05: principal-employer audience copies
 ];
 export const ORG_TITLES = {
   'CL-COMP-02': 'Add or edit company', 'CL-COMP-03': 'Company settings', 'CL-PROF-01': 'Compliance profile', 'CL-PROF-02': 'Thresholds and applicability inputs',
   'CL-POL-01': 'Policies', 'CL-POL-02': 'Wage structure notes', 'CL-LOC-01': 'Company locations', 'CL-LOC-02': 'Bulk upload locations',
   'CL-LOC-03': 'Location detail', 'CL-LOC-04': 'Jurisdiction mapping', 'CL-LOC-05': 'Location mapping resolver',
-  'CL-TEN-01': 'Groups', 'CL-TEN-02': 'Create group',
+  'CL-TEN-01': 'Groups', 'CL-TEN-02': 'Create group', CTR03: 'Audience copies', 'CL-APP-01': 'Applicability by level',
 };
 // Which sidebar item each belongs under (AppShell highlights it).
 export const ORG_PARENT = {
   'CL-COMP-02': 'ORG01', 'CL-COMP-03': 'ORG01', 'CL-PROF-01': 'ORG01', 'CL-PROF-02': 'ORG01', 'CL-POL-01': 'ORG01', 'CL-POL-02': 'ORG01',
-  'CL-LOC-01': 'ORG03', 'CL-LOC-02': 'ORG03', 'CL-LOC-03': 'ORG03', 'CL-LOC-04': 'ORG03', 'CL-LOC-05': 'ORG03', 'CL-TEN-01': 'ORG01', 'CL-TEN-02': 'ORG01',
+  'CL-LOC-01': 'ORG03', 'CL-LOC-02': 'ORG03', 'CL-LOC-03': 'ORG03', 'CL-LOC-04': 'ORG03', 'CL-LOC-05': 'ORG03', 'CL-TEN-01': 'ORG01', 'CL-TEN-02': 'ORG01', 'CL-APP-01': 'ORG01',
 };
 // The owner's sitemap paths (/app/...) open the same screens.
 const c = p => O + '/' + encodeURIComponent(p.companyId);

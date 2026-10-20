@@ -303,7 +303,15 @@ func buildInputSheets() []sheetSpec {
 		colSpec{Name: "remarks", Req: "optional", Kind: kText},
 	)
 	bonus := sheetSpec{Name: "Bonus", Help: "Optional. Payment of Bonus register facts; at most one row per employee, location and month (the month the bonus was paid). The matching Monthly row must exist.", Cols: bonCols}
-	return []sheetSpec{locs, emps, monthly, att, events, accidents, maternity, bonus}
+	// phase 2 A (R07.14): transfers between sites as dated assignments (employee_transfers.go)
+	transfers := sheetSpec{Name: "Transfers", Help: "Optional. One row per transfer between sites. The employee's Employees location is the first site, from the date of joining; each transfer moves them on its effective date. Monthly rows still name the site that paid each month.", Cols: []colSpec{
+		// no example values: an example row would move the example employee
+		{Name: "employee_code", Req: "required", Kind: kText},
+		{Name: "location_name", Req: "required", Kind: kText, Help: "The site the employee moves to (from Locations)."},
+		{Name: "effective_date", Req: "required", Kind: kDate, Units: "YYYY-MM-DD", Help: "First day at the new site."},
+		{Name: "reason", Req: "optional", Kind: kText},
+	}}
+	return []sheetSpec{locs, emps, monthly, att, events, accidents, maternity, bonus, transfers}
 }
 
 func sheetByName(name string) (sheetSpec, bool) {
@@ -345,7 +353,7 @@ func kindLabel(c colSpec) string {
 // per sheet, plus a README sheet describing every column.
 func inputTemplateXLSX() ([]byte, error) {
 	var sheets []xlsxSheet
-	var bonusSheet *xlsxSheet
+	var bonusSheet, transferSheet *xlsxSheet
 	readme := [][]string{
 		{"Records input template (v2)"},
 		{"Fill one sheet per topic. Row 1 holds the column names (do not rename them). Row 2 is an EXAMPLE row: overwrite or delete it."},
@@ -387,6 +395,10 @@ func inputTemplateXLSX() ([]byte, error) {
 			bonusSheet = &sheet
 			continue
 		}
+		if sh.Name == "Transfers" { // phase 2 A: last, after Bonus, so earlier sheets keep their positions
+			transferSheet = &sheet
+			continue
+		}
 		sheets = append(sheets, sheet)
 	}
 	readme = append(readme, []string{}, []string{"Sheet notes"})
@@ -398,6 +410,9 @@ func inputTemplateXLSX() ([]byte, error) {
 	sheets = append(sheets, nsheets...)
 	if bonusSheet != nil {
 		sheets = append(sheets, *bonusSheet)
+	}
+	if transferSheet != nil {
+		sheets = append(sheets, *transferSheet)
 	}
 	readme = append(readme, nreadme...)
 	sheets = append(sheets, xlsxSheet{Name: "README", Rows: readme, Widths: []float64{14, 22, 13, 34, 90}, Bold: 0})
@@ -561,6 +576,14 @@ func datasetToSheets(ds workforce.Dataset, locs []workforce.Location) []xlsxShee
 	if len(bnrows) > 1 {
 		out = append(out, xlsxSheet{Name: bns.Name, Rows: bnrows, Bold: 1})
 	}
+	if tr := transferSheetRows(ds, locName); len(tr) > 0 { // phase 2 A (R07.14): employee_transfers.go
+		ts, _ := sheetByName("Transfers")
+		rows := [][]string{hdr(ts)}
+		for _, v := range tr {
+			rows = append(rows, row(ts, v))
+		}
+		out = append(out, xlsxSheet{Name: ts.Name, Rows: rows, Bold: 1})
+	}
 	return out
 }
 
@@ -697,10 +720,12 @@ func normCell(c colSpec, x xcell) (string, string) {
 	case kTime:
 		if x.Numeric {
 			f, err := strconv.ParseFloat(v, 64)
-			if err != nil || f < 0 || f >= 1 {
+			if err != nil || !(f >= 0 && f < 1) { // also refuses NaN
 				return "", "time must be HH:MM"
 			}
-			m := int(f*24*60 + 0.5)
+			// a fraction within half a minute of midnight rounds to 24:00,
+			// which is not a valid HH:MM; it is the last minute of the day
+			m := min(int(f*24*60+0.5), 24*60-1)
 			return fmt.Sprintf("%02d:%02d", m/60, m%60), ""
 		}
 		if len(v) != 5 || v[2] != ':' {
@@ -1210,6 +1235,10 @@ func parseUpload(raw map[string]rawSheet, existing []workforce.Location, sourceT
 				pu.months[i].Bonus = &bc
 			}
 		}
+	}
+	if rs, ok := get("Transfers"); ok { // phase 2 A (R07.14): employee_transfers.go
+		sh, _ := sheetByName("Transfers")
+		transfersApply(pu, sh.Name, readSheet(sh, rs, el), resolveLoc, empIdx, el)
 	}
 	if len(el.list) == 0 && len(pu.months) == 0 {
 		el.add("Monthly", 0, "", "no monthly rows found")

@@ -4,6 +4,7 @@ package compliance
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 
 	"interim-registers/workforce"
@@ -69,12 +70,8 @@ func init() {
 			var fs []workforce.Finding
 			hit := false
 			for _, md := range n.FixedDates {
-				if len(md) != 5 || md[:2] != p.r.Period[5:7] {
-					continue
-				}
-				var day int
-				fmt.Sscanf(md[3:], "%d", &day)
-				if day < 1 || day > len(p.r.Attendance) || !c.nfhEmployed(p, day) {
+				day, ok := nfhDay(md, p.r.Period)
+				if !ok || day > len(p.r.Attendance) || !c.nfhEmployed(p, day) {
 					continue
 				}
 				hit = true
@@ -88,6 +85,20 @@ func init() {
 			return fs, hit
 		})
 	})
+}
+
+// nfhDay returns the day of month of a fixed holiday "MM-DD" when it falls
+// in period (YYYY-MM). ATT-014 and NFH-001 both read the NFH matrix through
+// it, so they agree on which days are holidays.
+func nfhDay(md, period string) (int, bool) {
+	if len(md) != 5 || md[2] != '-' || len(period) < 7 || md[:2] != period[5:7] {
+		return 0, false
+	}
+	d, err := strconv.Atoi(md[3:])
+	if err != nil || d < 1 || d > 31 {
+		return 0, false
+	}
+	return d, true
 }
 
 // nfhEmployed reports whether the employee was in service on day d of the period.

@@ -499,13 +499,15 @@ func demoMonth(e demoEmp, period, locationID string) workforce.MonthRecord {
 	ot := roundDiv(2*(e.basic+e.da)*100*otHours, 208)
 	gross := basic + da + hra + conv + special + ot
 
-	base := basic + da
+	// EPF wages are whole rupees (compliance.EPFWages); ESI coverage is
+	// tested on gross less overtime (compliance.ESIExcludedEarnings).
+	base := roundDiv(basic+da, 100) * 100
 	if ceil := demoPFCeiling(period) * 100; base > ceil {
 		base = ceil
 	}
 	pf := roundDiv(base*12, 10000) * 100
 	var esi int64
-	if gross <= 2100000 {
+	if gross-ot <= 2100000 {
 		esi = (gross*75 + 999999) / 1000000 * 100
 	}
 	pt := demoPT(loc.State, e.gender, gross) * 100

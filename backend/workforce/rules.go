@@ -25,6 +25,7 @@ type RuleOutcome struct {
 	Origin        string     `json:"origin"` // owner | records_extension
 	Bucket        string     `json:"exception_bucket"`
 	Family        string     `json:"family"`
+	Category      string     `json:"category"`
 	Title         string     `json:"title"`
 	Tier          string     `json:"tier"`
 	Status        string     `json:"status"`
@@ -100,4 +101,61 @@ type RestructureComponent struct {
 // per-component treatment behind its restructure analysis.
 type RestructureExporter interface {
 	RestructureComponents(ds Dataset, period string) []RestructureComponent
+}
+
+// PlanGap is one rule family with rules outside the plan the report was run on.
+type PlanGap struct {
+	Family string   `json:"family"`
+	Label  string   `json:"label"`
+	Rules  int      `json:"rules"`
+	Tiers  []string `json:"tiers"` // plans that include them
+}
+
+// CalcTrace is the calculation behind a computed (expected) value: the
+// operands with where they came from and their value state, the parameters
+// with rule ids and effective dates, the intermediate values, and the
+// rounding stage and precision (BRD R09.08).
+type CalcTrace struct {
+	Formula  string         `json:"formula"`
+	Operands []TraceOperand `json:"operands"`
+	Params   []TraceParam   `json:"params,omitempty"`
+	Steps    []TraceStep    `json:"steps,omitempty"`
+	Rounding *TraceRounding `json:"rounding,omitempty"`
+	Result   string         `json:"result"`
+}
+
+// TraceOperand is one input value: field, value, value state and source
+// (the record's file/sheet/row and the field read).
+type TraceOperand struct {
+	Name   string `json:"name"`
+	Field  string `json:"field"`
+	Value  string `json:"value"`
+	State  string `json:"state"`
+	Source string `json:"source,omitempty"`
+}
+
+// TraceParam is one effective-dated parameter used.
+type TraceParam struct {
+	Key           string `json:"key"`
+	Value         string `json:"value"`
+	Unit          string `json:"unit,omitempty"`
+	EffectiveFrom string `json:"effective_from,omitempty"`
+	EffectiveTo   string `json:"effective_to,omitempty"`
+	Status        string `json:"status"`
+	Source        string `json:"source,omitempty"`
+	RuleID        string `json:"rule_id,omitempty"`
+}
+
+// TraceStep is one intermediate value.
+type TraceStep struct {
+	Label string `json:"label"`
+	Expr  string `json:"expr"`
+	Value string `json:"value"`
+}
+
+// TraceRounding says where rounding happens and to what precision.
+type TraceRounding struct {
+	Stage     string `json:"stage"`
+	Mode      string `json:"mode"`
+	Precision int    `json:"precision"` // decimal places
 }
