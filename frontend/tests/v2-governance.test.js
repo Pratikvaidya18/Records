@@ -89,9 +89,10 @@ describe('GOV01 register builder', () => {
     wrapper = mount(GovBuilder, {attachTo: document.body}); await settle();
     await btn(wrapper, 'Add block Employee identity').trigger('click');
     await vi.advanceTimersByTimeAsync(2000); await settle();
+    await vi.waitFor(() => expect(saved.bodies.length).toBeGreaterThan(0));
     expect(saved.bodies[0].expected_revision).toBe(1);
     expect(saved.bodies[0].draft.entry.columns.map(c => c.binding)).toEqual(['calc.serial', 'emp.name']);
-    expect(wrapper.find('[data-test="save-state"]').text()).toContain('revision 2');
+    await vi.waitFor(() => expect(wrapper.find('[data-test="save-state"]').text()).toContain('revision 2'));
     await btn(wrapper, 'Undo').trigger('click'); await settle();
     expect(wrapper.findAll('.gb-cols tbody tr').length).toBe(1); // only the empty-state row
     await btn(wrapper, 'Redo').trigger('click'); await settle();
@@ -107,7 +108,7 @@ describe('GOV01 register builder', () => {
     expect(wrapper.text()).toContain('Basic wages + House rent allowance (HRA)');
     await btn(wrapper, 'Add calculated column').trigger('click'); await settle();
     await vi.advanceTimersByTimeAsync(2000); await settle();
-    expect(saved.bodies.at(-1).draft.entry.columns.at(-1).binding).toBe('op.sum:earn.basic,earn.hra');
+    await vi.waitFor(() => expect(saved.bodies.at(-1).draft.entry.columns.at(-1).binding).toBe('op.sum:earn.basic,earn.hra'));
   });
   it('shows validation results, missing bindings and test failures', async () => {
     as('compliance_author', AUTHOR); const saved = {rev: 3, cols: [], bodies: []}; builderHandlers(saved);
@@ -125,7 +126,7 @@ describe('GOV01 register builder', () => {
     wrapper = mount(GovBuilder, {attachTo: document.body}); await settle();
     await wrapper.find('input[aria-label="Register title"]').setValue('Edited title');
     await vi.advanceTimersByTimeAsync(2000); await settle();
-    expect(wrapper.text()).toContain('Someone saved revision 9');
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Someone saved revision 9'));
     expect(wrapper.find('input[aria-label="Register title"]').element.value).toBe('Edited title');
     expect(btn(wrapper, 'Save my edits on top')).toBeTruthy();
   });
@@ -144,6 +145,7 @@ describe('GOV01 register builder', () => {
     await wrapper.find('.gp-opt').trigger('click');
     await btn(wrapper, 'Update calculated column').trigger('click'); await settle();
     await vi.advanceTimersByTimeAsync(2000); await settle();
+    await vi.waitFor(() => expect(saved.bodies.length).toBeGreaterThan(0));
     const cols = saved.bodies.at(-1).draft.entry.columns;
     expect(cols.length).toBe(1);
     expect(cols[0]).toMatchObject({key: 'c1', label: 'Gross', binding: 'op.sum:earn.basic,earn.basic'});
