@@ -205,8 +205,10 @@ func (c dropFolderConnector) Pull(ctx context.Context, rc *connRun, resource, cu
 		pattern = resource + "*.csv"
 	}
 	files, err := c.files(dir, pattern)
-	if err != nil {
-		return ConnPull{}, fmt.Errorf("read drop folder: %w", err)
+	if errors.Is(err, os.ErrNotExist) {
+		return ConnPull{}, errors.New("the drop folder does not exist yet on the server")
+	} else if err != nil {
+		return ConnPull{}, errors.New("the drop folder could not be read")
 	}
 	pull := ConnPull{Reported: 0, Cursor: cursor}
 	reportedKnown := false
@@ -251,6 +253,10 @@ func (c dropFolderConnector) Pull(ctx context.Context, rc *connRun, resource, cu
 func readCapped(path string) ([]byte, error) {
 	f, err := os.Open(path) // #nosec G304 -- path is inside the organisation's drop area (dropDir)
 	if err != nil {
+		var pe *os.PathError
+		if errors.As(err, &pe) {
+			return nil, pe.Err // never echo the server path
+		}
 		return nil, err
 	}
 	defer f.Close()

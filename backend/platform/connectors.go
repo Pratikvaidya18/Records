@@ -380,7 +380,7 @@ func connKey(orgID, id string) string { return orgID + "|" + id }
 
 var (
 	connEnvRefRe     = regexp.MustCompile(`^env:(RECORDS_CONN_[A-Z0-9]{8}_[A-Z0-9_]{1,64})$`)
-	connSettingRefRe = regexp.MustCompile(`^setting:(connectors\.[a-z0-9_.-]{1,96})$`)
+	connSettingRefRe = regexp.MustCompile(`^setting:([a-z][a-z0-9_.-]{1,96})$`)
 )
 
 // connOrgTag is the tag an organisation's env references must carry
@@ -406,7 +406,7 @@ func connCheckRef(orgID, ref string) string {
 	if connSettingRefRe.MatchString(ref) {
 		return ""
 	}
-	return "a secret is given by reference only: env:RECORDS_CONN_" + connOrgTag(orgID) + "_<NAME> or setting:connectors.<name>"
+	return "a secret is given by reference only: env:RECORDS_CONN_" + connOrgTag(orgID) + "_<NAME> or setting:<registry key>"
 }
 
 // connResolveRef returns the secret a reference points to ("" if unset).
