@@ -55,8 +55,8 @@ function onboardingWorkbook() {
 // PT = 200 for a man in Maharashtra; net = gross − PF − ESI − PT.
 const NAMES = ['Arjun Rao', 'Bina Kale', 'Chetan Nair', 'Divya Menon', 'Eshan Iyer', 'Farah Ali', 'Gopal Joshi', 'Hema Patil']
 const DAYS = Array.from({ length: 31 }, (_, i) => String(i + 1))
-const H = ['Emp ID', 'Employee Name', 'Father/Husband Name', 'Gender', 'DOB', 'Date of Joining', 'Designation', 'Dept', 'Branch', 'Contractor Firm', 'Address', 'Mobile No', 'PAN No', 'Bank A/c No', 'Nominee',
-  'Wage Month', 'Monthly Rate', 'Paid Days', 'Days Present', 'Basic Salary', 'D.A.', 'HRA', 'Conv Allow', 'Gross Earnings', 'PF Deduction', 'ESIC Ded', 'Prof Tax', 'Total Deductions', 'Net Pay', 'Pay Date', 'Pay Mode',
+const H = ['Emp ID', 'Employee Name', 'Father/Husband Name', 'Gender', 'DOB', 'Date of Joining', 'Designation', 'Dept', 'Branch', 'Agency Firm Nm', 'Address', 'Mobile No', 'PAN No', 'Bank A/c No', 'Nominee',
+  'Wage Month', 'Monthly Rate', 'Paid Days', 'Days Present', 'Basic Salary', 'D.A.', 'HRA', 'CNV-ALW', 'Gross Earnings', 'PF Deduction', 'ESIC-EE Amt', 'Prof Tax', 'Total Deductions', 'Net Pay', 'Pay Date', 'Pay Mode',
   'UAN No', 'ESI IP No', 'Skill', ...DAYS]
 const sunday = d => new Date(Date.UTC(2025, 9, d)).getUTCDay() === 0
 const PRESENT = DAYS.filter(d => !sunday(+d)).length
@@ -73,10 +73,10 @@ function payroll() {
       const gender = k ? 'F' : 'M', pt = l.state === 'Maharashtra' && gender === 'M' ? 200 : 0
       const cons = CON[l.name] || []
       const r = { 'Emp ID': `GJ${String(n).padStart(3, '0')}`, 'Employee Name': NAMES[n - 1], 'Father/Husband Name': `Synthetic Parent ${n}`, Gender: gender, DOB: `1990-0${1 + (n % 8)}-15`,
-        'Date of Joining': '2024-04-01', Designation: 'Operator', Dept: 'Operations', Branch: l.name, 'Contractor Firm': cons.length ? cons[k % cons.length] : '', Address: `Synthetic address ${n} Demo Road`,
+        'Date of Joining': '2024-04-01', Designation: 'Operator', Dept: 'Operations', Branch: l.name, 'Agency Firm Nm': cons.length ? cons[k % cons.length] : '', Address: `Synthetic address ${n} Demo Road`,
         'Mobile No': String(9000000000 + n), 'PAN No': `ABCPE${1000 + n}F`, 'Bank A/c No': `XXXXXX${1000 + n}`, Nominee: `Synthetic Nominee ${n}`, 'Wage Month': P, 'Monthly Rate': String(basic + da),
-        'Paid Days': '31', 'Days Present': String(PRESENT), 'Basic Salary': money(basic), 'D.A.': money(da), HRA: money(hra), 'Conv Allow': money(conv), 'Gross Earnings': money(gross),
-        'PF Deduction': money(pf), 'ESIC Ded': money(esi), 'Prof Tax': money(pt), 'Total Deductions': money(pf + esi + pt), 'Net Pay': money(gross - pf - esi - pt), 'Pay Date': '2025-11-07',
+        'Paid Days': '31', 'Days Present': String(PRESENT), 'Basic Salary': money(basic), 'D.A.': money(da), HRA: money(hra), 'CNV-ALW': money(conv), 'Gross Earnings': money(gross),
+        'PF Deduction': money(pf), 'ESIC-EE Amt': money(esi), 'Prof Tax': money(pt), 'Total Deductions': money(pf + esi + pt), 'Net Pay': money(gross - pf - esi - pt), 'Pay Date': '2025-11-07',
         'Pay Mode': 'bank_transfer', 'UAN No': String(101100000000 + n), 'ESI IP No': String(3100000000 + n), Skill: 'skilled',
         _n: { basic, da, gross, pf, esi, pt, net: gross - pf - esi - pt, location: l.name } }
       for (const d of DAYS) r[d] = sunday(+d) ? 'WO' : 'P'
@@ -170,8 +170,8 @@ test('GJ-02 tailored template, a client-format file, mapping with synonyms and a
   expect(col('Emp ID').target).toBe('employee_code')
   expect(col('Basic Salary').target).toBe('earn_basic')
   expect(col('Branch').target).toBe('location_name')
-  for (const h of ['Conv Allow', 'Contractor Firm', 'ESIC Ded']) expect(col(h).target, h).toBe('')
-  for (const [label, target] of [['Conv Allow', 'earn_conveyance'], ['Contractor Firm', 'contractor'], ['ESIC Ded', 'deduct_esi']]) {
+  for (const h of ['CNV-ALW', 'Agency Firm Nm', 'ESIC-EE Amt']) expect(col(h).target, h).toBe('')
+  for (const [label, target] of [['CNV-ALW', 'earn_conveyance'], ['Agency Firm Nm', 'contractor'], ['ESIC-EE Amt', 'deduct_esi']]) {
     const r = await api.post('/mapping/synonyms', { label, target })
     expect(r.status, `${label}: ${JSON.stringify(r.body)}`).toBe(201)
   }
@@ -180,7 +180,7 @@ test('GJ-02 tailored template, a client-format file, mapping with synonyms and a
   expect(amb.status).toBe(422)
   expect(amb.body.code).toBe('ambiguous_label')
   const v = (await api.get(`/mapping/uploads/${up.body.id}`)).body
-  expect(v.columns.find(c => c.header === 'Conv Allow')).toMatchObject({ source: 'synonym', target: 'earn_conveyance' })
+  expect(v.columns.find(c => c.header === 'CNV-ALW')).toMatchObject({ source: 'synonym', target: 'earn_conveyance' })
   const m = Object.fromEntries(v.columns.map(c => [c.header, DAYS.includes(c.header) ? 'd' + c.header : c.target]))
   Object.assign(m, { 'Bank A/c No': 'bank_account_masked', 'Paid Days': 'days_payable', 'Days Present': 'days_worked' })
   expect(Object.entries(m).filter(([, t]) => !t).map(([h]) => h), 'every column is decided').toEqual([])
@@ -220,7 +220,7 @@ test('GJ-04 validate at Free, Basic, Premium and Platinum; each lower tier lists
     expect(m.net_paid).toBe(r['Net Pay'])
     expect(m.earnings.conveyance).toBe('1600.00')
     expect(m.days_worked).toBe(String(PRESENT))
-    expect(ds.employees.find(e => e.code === r['Emp ID']).contractor ?? '').toBe(r['Contractor Firm'])
+    expect(ds.employees.find(e => e.code === r['Emp ID']).contractor ?? '').toBe(r['Agency Firm Nm'])
   }
   const ranks = ['free', 'basic', 'premium', 'platinum']
   let prev = 0
@@ -297,7 +297,7 @@ test('GJ-06 quick bundle: registers per location and per contractor; a sample re
   const sheet = Object.values(JSON.parse(execFileSync('python3', ['-I', path.join(scenariosDir, 'xlsx_tool.py'), 'cells', f], { encoding: 'utf-8' })).sheets)[0]
   const head = sheet.find(r => r.includes('Gross wages'))
   const gi = head.indexOf('Gross wages'), ni = head.indexOf('Net wages'), pi = head.indexOf('Provident Fund'), ei = head.indexOf('E.S.I')
-  const mine = ofLoc('Golden Chennai contract site').filter(r => r['Contractor Firm'] === alpha)
+  const mine = ofLoc('Golden Chennai contract site').filter(r => r['Agency Firm Nm'] === alpha)
   const body = sheet.filter(r => mine.some(m => r.includes(m['Employee Name'])))
   expect(body).toHaveLength(mine.length)
   for (const r of mine) {
@@ -307,7 +307,7 @@ test('GJ-06 quick bundle: registers per location and per contractor; a sample re
     expect(+row[pi]).toBe(r._n.pf)
     expect(+row[ei]).toBe(r._n.esi)
   }
-  for (const other of S.rows.filter(r => r['Contractor Firm'] && r['Contractor Firm'] !== alpha)) expect(sheet.flat().join('|')).not.toContain(other['Employee Name'])
+  for (const other of S.rows.filter(r => r['Agency Firm Nm'] && r['Agency Firm Nm'] !== alpha)) expect(sheet.flat().join('|')).not.toContain(other['Employee Name'])
   const total = sheet.find(r => r[0] === 'Total' && r.length > gi && r[gi] !== '')
   expect(+total[gi]).toBe(sum(mine, n => n.gross))
   expect(+total[ni]).toBe(sum(mine, n => n.net))
