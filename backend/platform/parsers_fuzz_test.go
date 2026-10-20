@@ -65,10 +65,16 @@ func FuzzNormCell(f *testing.F) {
 		f.Add(s, false)
 	}
 	sheets := buildInputSheets()
+	f.Add("0.99999", false)
 	f.Fuzz(func(t *testing.T, v string, formula bool) {
 		for _, sh := range sheets {
 			for _, c := range sh.Cols {
-				_, _ = normCell(c, xcell{V: v, Formula: formula})
+				for _, numeric := range []bool{false, true} {
+					out, msg := normCell(c, xcell{V: v, Formula: formula, Numeric: numeric})
+					if c.Kind == kTime && msg == "" && out != "" && !validHHMM(out) {
+						t.Fatalf("time cell %q (numeric %v) gave %q", v, numeric, out)
+					}
+				}
 			}
 		}
 	})

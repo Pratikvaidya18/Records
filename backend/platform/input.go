@@ -695,10 +695,12 @@ func normCell(c colSpec, x xcell) (string, string) {
 	case kTime:
 		if x.Numeric {
 			f, err := strconv.ParseFloat(v, 64)
-			if err != nil || f < 0 || f >= 1 {
+			if err != nil || !(f >= 0 && f < 1) { // also refuses NaN
 				return "", "time must be HH:MM"
 			}
-			m := int(f*24*60 + 0.5)
+			// a fraction within half a minute of midnight rounds to 24:00,
+			// which is not a valid HH:MM; it is the last minute of the day
+			m := min(int(f*24*60+0.5), 24*60-1)
 			return fmt.Sprintf("%02d:%02d", m/60, m%60), ""
 		}
 		if len(v) != 5 || v[2] != ':' {
