@@ -27,6 +27,9 @@ type PageSetup struct {
 	// the default) or "footer" (a small mark in the bottom margin, clear of
 	// every printed value).
 	WatermarkZone string `json:"watermark_zone"`
+	// NoSplit keeps a register too wide for A3 in one part: it is then
+	// reported as too wide instead of printed in parts (panels.go).
+	NoSplit bool `json:"no_split,omitempty"`
 }
 
 // Validate checks the ranges the renderer accepts.

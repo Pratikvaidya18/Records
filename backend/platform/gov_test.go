@@ -264,14 +264,27 @@ func TestGovOverflowShownBeforeApproval(t *testing.T) {
 	author := e.persona("author.demo@records.example")
 	l := buildDemoLayout(t, author)
 	d := l.Draft
-	for i := 0; i < 70; i++ {
+	d.Page.SplitWide = "never" // the author keeps it in one part
+	for i := 0; i < 90; i++ {
 		d.Entry.Columns = append(d.Entry.Columns, workforce.Column{Key: "w" + string(rune('a'+i/26)) + string(rune('a'+i%26)), Label: "Permanent address of the employee as recorded", Binding: "emp.permanent_address", Confidence: 1})
 	}
-	decodeInto(t, author.do("PUT", "/gov/layouts/"+l.ID, map[string]any{"expected_revision": l.Revision, "draft": d}), &l)
+	if r := author.do("PUT", "/gov/layouts/"+l.ID, map[string]any{"expected_revision": l.Revision, "draft": d}); r.Status != 200 {
+		t.Fatalf("save: %d %.300s", r.Status, r.Body)
+	} else {
+		decodeInto(t, r, &l)
+	}
 	var v govLayoutValidation
 	decodeInto(t, author.do("POST", "/gov/layouts/"+l.ID+"/validate", map[string]any{}), &v)
 	if v.OK || len(v.Overflow) == 0 || !hasIssue(v.Issues, "overflow") {
 		t.Fatalf("overflow not reported: %+v", v.Issues)
+	}
+	// allowed to split, it prints in parts, with a warning
+	d.Page.SplitWide = "auto"
+	decodeInto(t, author.do("PUT", "/gov/layouts/"+l.ID, map[string]any{"expected_revision": l.Revision, "draft": d}), &l)
+	v = govLayoutValidation{}
+	decodeInto(t, author.do("POST", "/gov/layouts/"+l.ID+"/validate", map[string]any{}), &v)
+	if hasIssue(v.Issues, "overflow") || !hasIssue(v.Issues, "printed_in_parts") {
+		t.Fatalf("split not reported: %+v", v.Issues)
 	}
 }
 
