@@ -61,6 +61,9 @@ func spaCSP(razorpay bool) string {
 		frame += " https://checkout.razorpay.com https://api.razorpay.com"
 		connect += " https://checkout.razorpay.com https://api.razorpay.com https://lumberjack.razorpay.com"
 	}
+	// blob: frames show a register PDF the page fetched from the API (the
+	// inline viewer); the API itself keeps X-Frame-Options DENY.
+	frame += " blob:"
 	return "default-src 'self'; script-src " + script + "; connect-src " + connect + "; img-src 'self' data: https://checkout.razorpay.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src " + frame + "; object-src 'self'; base-uri 'none'; form-action 'self'"
 }
 

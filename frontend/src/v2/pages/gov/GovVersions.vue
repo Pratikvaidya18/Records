@@ -3,8 +3,10 @@
 // ADM-TPL-05 Template versioning and retirement: every published version of
 // builder formats, and effective-dated retirement of any library format (a
 // draft change published through a release). Nothing already generated is
-// rewritten.
-import {onMounted, reactive, ref} from 'vue';
+// rewritten. Versions are date-wise: each one is in force from its date, so
+// the timeline shows which version a wage period uses.
+import {computed, onMounted, reactive, ref} from 'vue';
+import {navigate} from '../../router.js';
 import ApiAlert from '../../components/ApiAlert.vue';
 import {api} from '../../api.js';
 import {can} from '../../nav.js';
@@ -18,6 +20,32 @@ const r = reactive({q: '', results: [], format_id: '', retire_from: '', reason: 
 async function load() { try { pubs.value = (await g('/publications')).items; retires.value = (await g('/rr/changes?kind=template_retire')).items; } catch (e) { error.value = e; } }
 onMounted(load);
 async function search() { r.results = ((await api('/library?q=' + encodeURIComponent(r.q))).formats || []).slice(0, 20); }
+const today = new Date().toISOString().slice(0, 10);
+// formats groups the publications into one timeline per format (oldest first).
+const formats = computed(() => {
+  const m = new Map();
+  for (const p of pubs.value) {
+    if (!m.has(p.format_id)) m.set(p.format_id, {id: p.format_id, form_code: p.form_code, title: p.title, layout_id: p.layout_id, replaces_base: p.replaces_base, versions: []});
+    m.get(p.format_id).versions.push(p);
+  }
+  for (const f of m.values()) f.versions.sort((a, b) => a.version - b.version);
+  return [...m.values()];
+});
+function phase(p) {
+  if (p.status !== 'active') return {text: STATUS_TEXT[p.status] || p.status, tone: STATUS_TONE[p.status] || 'r-outline'};
+  if (p.effective_from && p.effective_from > today) return {text: 'Scheduled', tone: 'r-info'};
+  if (p.effective_to && p.effective_to < today) return {text: 'Ended', tone: 'r-outline'};
+  return {text: 'In force today', tone: 'r-ok'};
+}
+async function edit(f) {
+  error.value = null;
+  try {
+    const l = await g('/layouts/' + encodeURIComponent(f.layout_id));
+    const pub = f.versions.filter(p => p.status === 'active' && p.layout_id === l.id).at(-1);
+    if (pub) await g(`/layouts/${encodeURIComponent(l.id)}/edit-published`, {method: 'POST', body: {publication_id: pub.id, expected_revision: l.revision}});
+    navigate(`/records/workspace/builder?layout=${encodeURIComponent(l.id)}&step=scope`);
+  } catch (e) { error.value = e; }
+}
 async function save() { error.value = null; try { await g('/rr/changes', {method: 'POST', body: {kind: 'template_retire', payload: {format_id: r.format_id, retire_from: r.retire_from, reason: r.reason}}}); notice.value = 'Draft retirement saved. Publish it through a release.'; await load(); } catch (e) { error.value = e; } }
 </script>
 <template>
@@ -25,11 +53,19 @@ async function save() { error.value = null; try { await g('/rr/changes', {method
     <div class="r-page-head"><div><p class="r-eyebrow">Templates · ADM-TPL-05</p><h1>Template versions and retirement</h1><p>Published versions of builder formats and effective-dated retirements. A retired format stops applying from its date; earlier periods keep using it.</p></div></div>
     <ApiAlert :error="error" @dismiss="error = null" />
     <p v-if="notice" class="r-alert r-ok" role="status">{{ notice }}</p>
-    <section class="r-card r-flush" aria-label="Published versions"><div class="r-panel-head gv-ph"><h2>Published versions</h2></div>
-      <table class="r-table"><thead><tr><th scope="col">Format</th><th scope="col">Version</th><th scope="col">Scope</th><th scope="col">Status</th><th scope="col">Published</th></tr></thead><tbody>
-        <tr v-for="p in pubs" :key="p.id"><td><strong>{{ p.form_code }}</strong> {{ p.title }}<br><span class="r-xs r-mono">{{ p.format_id }}</span></td><td>{{ p.version }} <span class="r-xs r-muted">(rev {{ p.revision }})</span></td><td>{{ p.scope === 'org' ? 'one organisation' : 'all' }}</td><td><span class="r-badge" :class="STATUS_TONE[p.status]">{{ STATUS_TEXT[p.status] }}</span></td><td class="r-small">{{ fmtDate(p.published_at) }} · {{ p.published_by }}</td></tr>
-        <tr v-if="!pubs.length"><td colspan="5" class="r-empty">Nothing published from the builder yet.</td></tr>
-      </tbody></table></section>
+    <section class="r-card" aria-labelledby="gv-tl"><h2 id="gv-tl">Version timeline per format</h2>
+      <p class="r-small r-muted">A wage period uses the version in force on its first day. Rolled-back and replaced versions stay listed for the record.</p>
+      <div v-for="f in formats" :key="f.id" class="gv-tl">
+        <div class="gv-tl-head"><div><strong>{{ f.form_code }}</strong> {{ f.title }} <span v-if="f.replaces_base" class="r-badge r-info">Replaces the library format</span><br><span class="r-xs r-mono">{{ f.id }}</span></div>
+          <button v-if="can('layout.write') && f.layout_id" type="button" class="r-btn r-sm" :aria-label="'Edit ' + (f.form_code || f.id)" @click="edit(f)">Edit (new draft from the current version)</button></div>
+        <ol class="gv-tl-bar">
+          <li v-for="p in f.versions" :key="p.id" :class="{off: p.status !== 'active'}"><span class="v">Version {{ p.version }}</span>
+            <span class="d">{{ p.effective_from || 'from the start' }} → {{ p.effective_to || 'open' }}</span>
+            <span class="r-badge" :class="phase(p).tone">{{ phase(p).text }}</span>
+            <span class="r-xs r-muted">rev {{ p.revision }} · {{ p.scope === 'org' ? 'one organisation' : 'all' }} · published {{ fmtDate(p.published_at) }} by {{ p.published_by }}</span></li>
+        </ol>
+      </div>
+      <p v-if="!formats.length" class="r-empty">Nothing published from the builder yet. Publish a layout through a release and its versions appear here.</p></section>
     <section v-if="can('layout.write')" class="r-card r-section-sm" aria-labelledby="gv-ret"><h2 id="gv-ret">Retire a format</h2>
       <form class="r-row" @submit.prevent="search"><label class="r-field gb-grow"><span>Find the format</span><input v-model="r.q" type="search" aria-label="Find the format" /></label><button class="r-btn" type="submit">Search</button></form>
       <ul class="oe-cands"><li v-for="x in r.results" :key="x.id"><label class="r-check"><input v-model="r.format_id" type="radio" :value="x.id" name="ret" /> {{ x.form_code }} {{ x.title }} · {{ x.state }}<span v-if="x.valid_to" class="r-xs r-muted"> · in force until {{ x.valid_to }}</span></label></li></ul>
@@ -38,3 +74,11 @@ async function save() { error.value = null; try { await g('/rr/changes', {method
     <section class="r-card r-section-sm"><h2>Retirements</h2><ul class="r-small"><li v-for="c in retires" :key="c.id">{{ c.label }} — {{ c.payload.reason }} <span class="r-badge" :class="STATUS_TONE[c.status]">{{ STATUS_TEXT[c.status] }}</span></li><li v-if="!retires.length" class="r-muted">None.</li></ul></section>
   </div>
 </template>
+<style>
+.gv-tl{border-top:1px solid var(--r-rule);padding:10px 0}
+.gv-tl-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:start}
+.gv-tl-bar{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.gv-tl-bar li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 10px;border-left:4px solid var(--r-orange);background:var(--r-surface-2);border-radius:6px}
+.gv-tl-bar li.off{border-left-color:var(--r-rule);opacity:.75}
+.gv-tl-bar .d{font-variant-numeric:tabular-nums}
+</style>

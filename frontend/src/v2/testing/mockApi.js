@@ -262,6 +262,9 @@ export function createMockApi(opts = {}) {
     },
     'DELETE /myspace/conversation': () => { state.chat = []; return json(204, null); },
     'GET /templates/input.xlsx': () => json(200, 'XLSX'),
+    // phase 2 Q: quick bundles and saved presets (empty unless a test supplies them)
+    'GET /quick-bundles': () => json(200, {presets: [], hidden: [], locations: [], contractors: [], context: {}}),
+    'GET /bundle-presets': () => json(200, {presets: []}),
     ...(opts.routes || {}),
   };
 
