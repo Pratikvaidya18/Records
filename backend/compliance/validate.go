@@ -791,7 +791,7 @@ func (c *vctx) premiumChecks() {
 					ran = true
 					if rate.Cmp(roundHalfUp(floor, 2)) < 0 {
 						f := newFinding("PREM_MIN_WAGE", p, "warning", "rate_of_wages", money(rate), "≥ "+money(floor),
-							fmt.Sprintf("%s%s rate %s is below the %s minimum %s for %s (%s).", prefix, p.r.RateBasis, money(rate), state, money(floor), fl.label, fl.note))
+							fmt.Sprintf("%s%s rate %s is below the %s minimum %s for %s (%s).", prefix, p.r.RateBasis, money(rate), mwGovLabel(fl, state), money(floor), fl.label, fl.note))
 						f.Rule = fl.prov
 						fs = append(fs, f)
 					}

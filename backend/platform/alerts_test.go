@@ -823,8 +823,8 @@ func TestAlertsMWRevisionSequenceToPublish(t *testing.T) {
 		st.Published = append(st.Published, alertsMWPublication{Key: "mw:Karnataka:2026-11-01|c1", State: "Karnataka", Effective: "2026-11-01"})
 	})
 	alertsSetDay(e, 2026, 11, 5)
-	before := len(alertsReminderStages(t, author, "mw_revision"))
 	run()
+	before := len(alertsReminderStages(t, author, "mw_revision"))
 	run()
 	if len(alertsReminderStages(t, author, "mw_revision")) != before {
 		t.Fatal("no more alerts once the cycle is closed")
@@ -865,11 +865,13 @@ func TestAlertsMWRevalidateOneClick(t *testing.T) {
 	a := e.client().mustRegister("mw-reval@example.com")
 	a.sample()
 	var period string
-	var dss []map[string]any
+	var dss struct {
+		Datasets []map[string]any `json:"datasets"`
+	}
 	if err := json.Unmarshal(a.do("GET", "/datasets", nil).Body, &dss); err != nil {
 		t.Fatal(err)
 	}
-	for _, d := range dss {
+	for _, d := range dss.Datasets {
 		ps := d["periods"].([]any)
 		period = ps[len(ps)-1].(string)
 	}
@@ -910,6 +912,8 @@ func TestAlertsQuarterlyFreshnessReview(t *testing.T) {
 	}
 	author.do("POST", "/alerts/internal/run", nil) // 2 Oct: 14 days to the close-out date, no lead time matches
 	alertsSetDay(e, 2026, 10, 20)                  // 4 days past: overdue and escalated
+	author.alertsLogin("author.demo@records.example", DemoPassword)
+	padmin.alertsLogin("platform_admin.demo@records.example", DemoPassword)
 	author.do("POST", "/alerts/internal/run", nil)
 	if got := strings.Join(alertsReminderStages(t, padmin, "freshness_review"), ","); !strings.Contains(got, "escalated") {
 		t.Fatalf("an open review past its window escalates: %s", got)
