@@ -151,10 +151,14 @@ func (s *Server) handleListLocations(w http.ResponseWriter, r *http.Request, _ p
 }
 
 func (s *Server) handleCreateLocation(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	var in workforce.Location
-	if e := decodeJSON(r, &in); e != nil {
+	var body struct {
+		workforce.Location
+		EffectiveFrom string `json:"effective_from,omitempty"` // phase 2 A: dated history (location_history.go)
+	}
+	if e := decodeJSON(r, &body); e != nil {
 		return e
 	}
+	in := body.Location
 	l, errs := normaliseLocation(in)
 	if len(errs) > 0 {
 		return validationErr(errs)
@@ -169,6 +173,7 @@ func (s *Server) handleCreateLocation(w http.ResponseWriter, r *http.Request, _ 
 		}
 		return repoErr(err)
 	}
+	s.noteLocationChange(a, workforce.Location{}, l, true, body.EffectiveFrom, "form") // phase 2 A: R03.06
 	writeJSON(w, http.StatusCreated, l)
 	return nil
 }
@@ -193,11 +198,17 @@ func (s *Server) handleUpdateLocation(w http.ResponseWriter, r *http.Request, p 
 	if !a.inScope(old.ID) { // phase 2 A: another entity's location is out of the work context
 		return errNotFoundAPI
 	}
-	var in workforce.Location
-	if e := decodeJSON(r, &in); e != nil {
+	var body struct {
+		workforce.Location
+		EffectiveFrom string `json:"effective_from,omitempty"` // phase 2 A: dated history (location_history.go)
+	}
+	if e := decodeJSON(r, &body); e != nil {
 		return e
 	}
-	l, errs := normaliseLocation(in)
+	l, errs := normaliseLocation(body.Location)
+	if _, msg := locationEffectiveDate(body.EffectiveFrom); msg != "" {
+		errs = append(errs, msg)
+	}
 	if len(errs) > 0 {
 		return validationErr(errs)
 	}
@@ -211,6 +222,7 @@ func (s *Server) handleUpdateLocation(w http.ResponseWriter, r *http.Request, p 
 		}
 		return repoErr(err)
 	}
+	s.noteLocationChange(a, old, l, false, body.EffectiveFrom, "form") // phase 2 A: R03.06
 	writeJSON(w, http.StatusOK, l)
 	return nil
 }
@@ -218,6 +230,14 @@ func (s *Server) handleUpdateLocation(w http.ResponseWriter, r *http.Request, p 
 func (s *Server) handleDeleteLocation(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
 	if !a.inScope(p["id"]) { // phase 2 A: only locations in the work context
 		return errNotFoundAPI
+	}
+	if old, err := s.repo.Location(a.Org.ID, p["id"]); err == nil { // phase 2 A: R03.06, the last state stays in the history
+		ch := LocationChange{ID: newID("lch_"), OrgID: a.Org.ID, LocationID: old.ID, Action: "deleted", Source: "form", At: s.now(),
+			EffectiveFrom: s.now().Format("2006-01-02"), ActorID: a.User.ID, ActorName: a.User.Name,
+			Changes: locationDiff(old, LocationProfile{}, workforce.Location{}, LocationProfile{})}
+		if err := s.repo.AppendLocationChanges([]LocationChange{ch}); err != nil {
+			return repoErr(err)
+		}
 	}
 	if err := s.repo.DeleteLocation(a.Org.ID, p["id"]); err != nil {
 		return repoErr(err)

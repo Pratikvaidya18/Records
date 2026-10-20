@@ -1049,6 +1049,13 @@ func (b *onboardingBuilder) finishLocations() {
 			continue
 		}
 		keepL, keepP = append(keepL, l), append(keepP, b.plan.Profiles[i])
+		cur, existed := b.locByCode[code]
+		if existed && cur.ID != l.ID {
+			existed = false
+		}
+		if ch, ok := b.s.locationChange(b.a, cur, b.profByID[cur.ID], l, b.plan.Profiles[i], !existed, "", "import"); ok { // R03.06
+			b.plan.LocationChanges = append(b.plan.LocationChanges, ch)
+		}
 	}
 	b.plan.Locations, b.plan.Profiles = keepL, keepP
 }

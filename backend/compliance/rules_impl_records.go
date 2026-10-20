@@ -758,7 +758,8 @@ func init() {
 			if !ok || v.Sign() == 0 || p.loc == nil {
 				return nil, false
 			}
-			if strings.TrimSpace(p.loc.Registrations["pt"]) == "" {
+			// pt_registration is the key locations are saved with; pt is the older one
+			if strings.TrimSpace(p.loc.Registrations["pt_registration"]) == "" && strings.TrimSpace(p.loc.Registrations["pt"]) == "" {
 				return []workforce.Finding{c.nf(r, p, "", "loc.registrations.pt", "(blank)", "PT registration", "PT deducted at a location with no PT registration.")}, true
 			}
 			return nil, true

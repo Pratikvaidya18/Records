@@ -48,6 +48,12 @@ func SlabAmount(p Param, wage *big.Rat, gender, month string) (*big.Rat, bool) {
 // before comparing with the ESI wage ceiling (validate.go basicChecks).
 var ESIExcludedEarnings = []string{"ot_wages", "bonus", "arrears", "leave_encashment"}
 
+// EPFWages is the EPF wage of a month: basic + DA rounded half-up to the
+// rupee (ECR 2.0 carries whole rupees), capped at the wage ceiling. The
+// validator, the ECR file and the advisory analysis all use it, so a PF
+// deduction that one accepts the others accept too.
+func EPFWages(basicDA, ceiling *big.Rat) *big.Rat { return minRat(roundHalfUp(basicDA, 0), ceiling) }
+
 // DueRuleKeys lists the calendar rule keys (returns.go) in calendar order.
 func DueRuleKeys() []string {
 	out := make([]string, 0, len(dueRules))

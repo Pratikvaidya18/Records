@@ -12,8 +12,10 @@ const TIER_ICON = {free: 'checkCircle', basic: 'shield', premium: 'layers', plat
 const {plans, tiers, error, loading, load, matrix, limitRows} = usePlans();
 // Rule counts come from the engine's catalogue; a failure only hides the counts.
 const ruleCounts = ref(null);
+const ruleCategories = ref([]);
 async function loadRuleCounts() {
-  try { ruleCounts.value = (await api('/validation/rules'))?.counts?.plan_cumulative || null; } catch { ruleCounts.value = null; }
+  try { const c = await api('/validation/rules'); ruleCounts.value = c?.counts?.plan_cumulative || null; ruleCategories.value = c?.categories || []; }
+  catch { ruleCounts.value = null; ruleCategories.value = []; }
 }
 onMounted(() => { load(); loadRuleCounts(); });
 
@@ -62,6 +64,10 @@ function choose(p) {
                 <span v-if="tierRank(p.tier) >= tierRank(row.tier)" class="r-yes">✓<span class="r-sr">Included</span></span>
                 <span v-else class="r-no">—<span class="r-sr">Not included</span></span>
               </td>
+            </tr>
+            <tr v-for="c in ruleCategories" :key="'c-' + c.id" class="r-matrix-cat" :data-category="c.id">
+              <th scope="row">{{ c.label }} rules</th>
+              <td v-for="p in plans" :key="p.id" class="r-c">{{ c.plan_cumulative?.[p.tier] ?? '—' }}</td>
             </tr>
             <tr v-for="row in limitRows" :key="'l-' + row.key">
               <th scope="row">{{ row.label }}</th>

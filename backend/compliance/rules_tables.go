@@ -9,6 +9,7 @@ import (
 	"math/big"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
 	"interim-registers/workforce"
@@ -114,6 +115,7 @@ type RuleLeaveState struct {
 	EarnedRemarks   string               `json:"earned_leave_remarks"`
 	CarryForwardMax *float64             `json:"el_carry_forward_max"`
 	Annual          bool                 `json:"earned_leave_is_annual"`
+	Encashment      string               `json:"encashment"`
 	Provenance      workforce.Provenance `json:"provenance"`
 }
 
@@ -200,13 +202,16 @@ func RuleLWFTable() []RuleLWFState     { return ruleLWF.States }
 func RuleLeaveTable() []RuleLeaveState { return ruleLeave.States }
 func RuleNFHTable() []RuleNFHState     { return ruleNFH.States }
 
-func ruleStateKey(s string) string {
-	s = strings.ToLower(strings.TrimSpace(s))
-	s = strings.ReplaceAll(s, "&", "and")
-	if s == "new delhi" || s == "nct of delhi" {
-		return "delhi"
-	}
-	return s
+func ruleStateKey(s string) string { return workforce.StateKey(s) }
+
+// ruleRat converts a number read from an owner JSON table to an exact
+// decimal. big.Rat.SetFloat64 keeps the binary approximation (0.1 becomes
+// 3602879701896397/36028797018963968), so an LWF contribution compared with
+// Cmp would never equal the payroll amount; the shortest decimal form of
+// the float is the value the table states.
+func ruleRat(f float64) *big.Rat {
+	r, _ := new(big.Rat).SetString(strconv.FormatFloat(f, 'f', -1, 64))
+	return r
 }
 
 func ruleLWFFor(state string) (*RuleLWFState, *RuleLWFState) {
@@ -359,7 +364,7 @@ func ruleMWLookup(state, zone, skill, designation, sched, date string) (ruleMWFl
 	}
 	sort.Slice(cands, func(a, b int) bool { return cands[a].Monthly < cands[b].Monthly })
 	low := cands[0]
-	f.monthly = new(big.Rat).SetFloat64(low.Monthly)
+	f.monthly = ruleRat(low.Monthly)
 	f.monthly = roundHalfUp(f.monthly, 2)
 	f.n = len(cands)
 	vals := map[float64]bool{}

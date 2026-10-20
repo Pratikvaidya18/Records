@@ -1047,12 +1047,12 @@ func init() {
 				c.unchk(r, "no owner LWF rate for "+p.loc.State)
 				return nil, false
 			}
-			exp := new(big.Rat).SetFloat64(*cur.Employer)
+			exp := ruleRat(*cur.Employer)
 			if er.Cmp(exp) == 0 || er.Sign() == 0 {
 				return nil, true
 			}
 			msg := "Employer LWF differs from the owner's LWF master."
-			if old != nil && old.Employer != nil && new(big.Rat).SetFloat64(*old.Employer).Cmp(er) == 0 {
+			if old != nil && old.Employer != nil && ruleRat(*old.Employer).Cmp(er) == 0 {
 				msg += fmt.Sprintf(" It matches the earlier matrix (%v): sources conflict.", *old.Employer)
 			}
 			f := c.nf(r, p, "", "employer.lwf", money(er), money(exp), msg)
@@ -1275,7 +1275,7 @@ func (c *vctx) lwfChecks() {
 		if !due {
 			continue
 		}
-		exp := new(big.Rat).SetFloat64(*cur.Employee)
+		exp := ruleRat(*cur.Employee)
 		have, ok := p.ded["lwf"]
 		var fs []workforce.Finding
 		switch {
@@ -1285,7 +1285,7 @@ func (c *vctx) lwfChecks() {
 			fs = append(fs, f)
 		case have.Cmp(exp) != 0:
 			msg := fmt.Sprintf("LWF amount mismatch with slab: %s deducted, the owner's LWF master gives %s for %s.", money(have), money(exp), p.loc.State)
-			if old != nil && old.Employee != nil && new(big.Rat).SetFloat64(*old.Employee).Cmp(have) == 0 {
+			if old != nil && old.Employee != nil && ruleRat(*old.Employee).Cmp(have) == 0 {
 				msg += fmt.Sprintf(" The earlier owner matrix gives %v: the sources conflict (both kept).", *old.Employee)
 			}
 			f := newFinding("PREM_LWF", p, "warning", "deduct.lwf", money(have), money(exp), msg)

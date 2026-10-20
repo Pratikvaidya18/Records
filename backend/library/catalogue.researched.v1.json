@@ -1,0 +1,1021 @@
+{
+ "schema": "records-format-catalogue-v2",
+ "generated_from": "tools/coverage/build_layouts.py: official Puducherry CLRA forms (labour.py.gov.in, retrieved 2026-10-19)",
+ "formats": [
+  {
+   "id": "res-puducherry-clra-xii-register-of-contractors",
+   "act": "Contract Labour (Regulation and Abolition) Act, 1970",
+   "act_code": "clra",
+   "state": "Puducherry",
+   "form_code": "Form XII",
+   "title": "Register of Contractors",
+   "rule_ref": "rule 74",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "once",
+   "language": "en",
+   "establishment_types": [
+    "contractor_site"
+   ],
+   "inspections": [
+    "labour"
+   ],
+   "source": {
+    "path": "researched/puducherry/loeengform-xii-register-contractors.pdf",
+    "sha256": "8f496894117851489964699f7f20418ce749a6ca73606dab03c07e451fc4247e",
+    "type": "researched",
+    "origin": "researched_official",
+    "cite": "The Puducherry Contract Labour (Regulation and Abolition) Rules, 1973, Form XII, rule 74; Puducherry Labour Department forms page, https://labour.py.gov.in/sites/default/files/loeengform-xii-register-contractors.pdf, retrieved 2026-10-19"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "Sl. No.",
+     "group": "",
+     "number": "1",
+     "binding": "calc.serial",
+     "confidence": 0.9
+    },
+    {
+     "key": "c02",
+     "label": "Name and address of contractor",
+     "group": "",
+     "number": "2",
+     "binding": "loc.contractor",
+     "confidence": 0.9
+    },
+    {
+     "key": "c03",
+     "label": "Nature of work on contract",
+     "group": "",
+     "number": "3",
+     "binding": "loc.nature_of_work",
+     "confidence": 0.9
+    },
+    {
+     "key": "c04",
+     "label": "Location of contract work",
+     "group": "",
+     "number": "4",
+     "binding": "loc.address",
+     "confidence": 0.9
+    },
+    {
+     "key": "c05",
+     "label": "From",
+     "group": "Period of contract",
+     "number": "5",
+     "binding": "",
+     "confidence": 0.9
+    },
+    {
+     "key": "c06",
+     "label": "To",
+     "group": "Period of contract",
+     "number": "6",
+     "binding": "",
+     "confidence": 0.9
+    },
+    {
+     "key": "c07",
+     "label": "Maximum No. of men employed by contractor",
+     "group": "",
+     "number": "7",
+     "binding": "loc.headcount",
+     "confidence": 0.9
+    }
+   ],
+   "header_fields": [
+    {
+     "label": "Name and address of the principal employer:",
+     "binding": "loc.principal_employer"
+    },
+    {
+     "label": "Name and address of the establishment:",
+     "binding": "loc.name"
+    }
+   ],
+   "title_lines": [
+    "The Puducherry Contract Labour (Regulation and Abolition) Rules, 1973",
+    "Form XII",
+    "(See rule 74)",
+    "Register of Contractors"
+   ],
+   "footer_lines": [],
+   "orientation": "landscape",
+   "status": "source_format",
+   "notes": [
+    "Layout transcribed from the official PDF; column headings as printed. Old-law form, used for periods up to 20-11-2025 (D-015).",
+    "The contract period columns have no canonical field yet; they print blank and are reported missing."
+   ]
+  },
+  {
+   "id": "res-puducherry-clra-xiii-register-of-workmen",
+   "act": "Contract Labour (Regulation and Abolition) Act, 1970",
+   "act_code": "clra",
+   "state": "Puducherry",
+   "form_code": "Form XIII",
+   "title": "Register of workmen employed by contractor",
+   "rule_ref": "rule 75",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "once",
+   "language": "en",
+   "establishment_types": [
+    "contractor_site"
+   ],
+   "inspections": [
+    "labour"
+   ],
+   "source": {
+    "path": "researched/puducherry/loeengform-xiii-register-workmen-employed-contractor.pdf",
+    "sha256": "c2f066eea98caef1c73ce88a43439e9a733038a2b6fa0763efabd41e10189896",
+    "type": "researched",
+    "origin": "researched_official",
+    "cite": "The Puducherry Contract Labour (Regulation and Abolition) Rules, 1973, Form XIII, rule 75; Puducherry Labour Department forms page, https://labour.py.gov.in/sites/default/files/loeengform-xiii-register-workmen-employed-contractor.pdf, retrieved 2026-10-19"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "Sl. No.",
+     "group": "",
+     "number": "1",
+     "binding": "calc.serial",
+     "confidence": 0.9
+    },
+    {
+     "key": "c02",
+     "label": "Name and surname of worker",
+     "group": "",
+     "number": "2",
+     "binding": "emp.name",
+     "confidence": 0.9
+    },
+    {
+     "key": "c03",
+     "label": "Age and sex",
+     "group": "",
+     "number": "3",
+     "binding": "calc.age_sex",
+     "confidence": 0.9
+    },
+    {
+     "key": "c04",
+     "label": "Father's/Husband's name",
+     "group": "",
+     "number": "4",
+     "binding": "emp.father_or_spouse",
+     "confidence": 0.9
+    },
+    {
+     "key": "c05",
+     "label": "Nature of employment/Designation",
+     "group": "",
+     "number": "5",
+     "binding": "emp.designation",
+     "confidence": 0.9
+    },
+    {
+     "key": "c06",
+     "label": "Permanent home address of workmen (village & Tehsil/Taluk & District)",
+     "group": "",
+     "number": "6",
+     "binding": "emp.permanent_address",
+     "confidence": 0.9
+    },
+    {
+     "key": "c07",
+     "label": "Local address",
+     "group": "",
+     "number": "7",
+     "binding": "emp.address",
+     "confidence": 0.9
+    },
+    {
+     "key": "c08",
+     "label": "Date of commencement of employment",
+     "group": "",
+     "number": "8",
+     "binding": "emp.doj",
+     "confidence": 0.9
+    },
+    {
+     "key": "c09",
+     "label": "Signature or thumb impression of workman",
+     "group": "",
+     "number": "9",
+     "binding": "sign.employee",
+     "confidence": 0.9
+    },
+    {
+     "key": "c10",
+     "label": "Date of termination of employment",
+     "group": "",
+     "number": "10",
+     "binding": "emp.dol",
+     "confidence": 0.9
+    },
+    {
+     "key": "c11",
+     "label": "Reason for termination",
+     "group": "",
+     "number": "11",
+     "binding": "emp.termination_reason",
+     "confidence": 0.9
+    },
+    {
+     "key": "c12",
+     "label": "Remarks",
+     "group": "",
+     "number": "12",
+     "binding": "month.remarks",
+     "confidence": 0.9
+    }
+   ],
+   "header_fields": [
+    {
+     "label": "Name and address of contractor:",
+     "binding": "loc.contractor"
+    },
+    {
+     "label": "Name and location of work:",
+     "binding": "loc.nature_of_work"
+    },
+    {
+     "label": "Name and address of the establishment in/under which contractor is carried on:",
+     "binding": "loc.name"
+    },
+    {
+     "label": "Name and address of principal employer:",
+     "binding": "loc.principal_employer"
+    }
+   ],
+   "title_lines": [
+    "The Puducherry Contract Labour (Regulation and Abolition) Rules, 1973",
+    "Form XIII",
+    "(See rule 75)",
+    "Register of workmen employed by contractor"
+   ],
+   "footer_lines": [],
+   "orientation": "landscape",
+   "status": "source_format",
+   "notes": [
+    "Layout transcribed from the official PDF; column headings as printed. Old-law form, used for periods up to 20-11-2025 (D-015)."
+   ]
+  },
+  {
+   "id": "res-puducherry-clra-xiv-employment-card",
+   "act": "Contract Labour (Regulation and Abolition) Act, 1970",
+   "act_code": "clra",
+   "state": "Puducherry",
+   "form_code": "Form XIV",
+   "title": "Employment card",
+   "rule_ref": "rule 76",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "card",
+   "frequency": "once",
+   "language": "en",
+   "establishment_types": [
+    "contractor_site"
+   ],
+   "inspections": [
+    "labour"
+   ],
+   "source": {
+    "path": "researched/puducherry/loeengform-xiv-employment-card.pdf",
+    "sha256": "1a38fb41db37a6dc0766f4207d2a78a40a972a9c3cdc0c24a212b6e8864af7ff",
+    "type": "researched",
+    "origin": "researched_official",
+    "cite": "The Puducherry Contract Labour (Regulation and Abolition) Rules, 1973, Form XIV, rule 76; Puducherry Labour Department forms page, https://labour.py.gov.in/sites/default/files/loeengform-xiv-employment-card.pdf, retrieved 2026-10-19"
+   },
+   "columns": [],
+   "header_fields": [
+    {
+     "label": "Name and address of contractor:",
+     "binding": "loc.contractor"
+    },
+    {
+     "label": "Nature and location of work:",
+     "binding": "loc.nature_of_work"
+    },
+    {
+     "label": "Name and address of establishment in/under which contract is carried on:",
+     "binding": "loc.name"
+    },
+    {
+     "label": "Name and address of principal employer:",
+     "binding": "loc.principal_employer"
+    },
+    {
+     "label": "1. Name of the workman:",
+     "binding": "emp.name"
+    },
+    {
+     "label": "2. Sl. No. in the register of workman employed:",
+     "binding": "emp.code"
+    },
+    {
+     "label": "3. Nature of employment/Designation:",
+     "binding": "emp.designation"
+    },
+    {
+     "label": "4. Wage rate (with particulars of unit, in case of piece-work):",
+     "binding": "month.rate_of_wages"
+    },
+    {
+     "label": "5. Wage period:",
+     "binding": "calc.period"
+    },
+    {
+     "label": "6. Tenure of employment:",
+     "binding": ""
+    },
+    {
+     "label": "7. Remarks:",
+     "binding": ""
+    }
+   ],
+   "title_lines": [
+    "The Puducherry Contract Labour (Regulation and Abolition) Rules, 1973",
+    "Form XIV",
+    "(See rule 76)",
+    "Employment card"
+   ],
+   "footer_lines": [],
+   "orientation": "portrait",
+   "status": "source_format",
+   "notes": [
+    "Layout transcribed from the official PDF; column headings as printed. Old-law form, used for periods up to 20-11-2025 (D-015)."
+   ]
+  },
+  {
+   "id": "res-puducherry-clra-xv-service-certificate",
+   "act": "Contract Labour (Regulation and Abolition) Act, 1970",
+   "act_code": "clra",
+   "state": "Puducherry",
+   "form_code": "Form XV",
+   "title": "Service certificate",
+   "rule_ref": "rule 77",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "card",
+   "frequency": "once",
+   "language": "en",
+   "establishment_types": [
+    "contractor_site"
+   ],
+   "inspections": [
+    "labour"
+   ],
+   "source": {
+    "path": "researched/puducherry/loeengform-xv-service-register.pdf",
+    "sha256": "e0385f10ce3859763709032dd498d9130bc27d10f73e6d278199adaca04c86e7",
+    "type": "researched",
+    "origin": "researched_official",
+    "cite": "The Puducherry Contract Labour (Regulation and Abolition) Rules, 1973, Form XV, rule 77; Puducherry Labour Department forms page, https://labour.py.gov.in/sites/default/files/loeengform-xv-service-register.pdf, retrieved 2026-10-19"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "Sl. No.",
+     "group": "",
+     "number": "1",
+     "binding": "calc.serial",
+     "confidence": 0.9
+    },
+    {
+     "key": "c02",
+     "label": "From",
+     "group": "Total period for which employed",
+     "number": "2",
+     "binding": "emp.doj",
+     "confidence": 0.9
+    },
+    {
+     "key": "c03",
+     "label": "To",
+     "group": "Total period for which employed",
+     "number": "3",
+     "binding": "emp.dol",
+     "confidence": 0.9
+    },
+    {
+     "key": "c04",
+     "label": "Nature of work done",
+     "group": "",
+     "number": "4",
+     "binding": "emp.designation",
+     "confidence": 0.9
+    },
+    {
+     "key": "c05",
+     "label": "Rate of wage (with particulars of units in case of piece-work)",
+     "group": "",
+     "number": "5",
+     "binding": "month.rate_of_wages",
+     "confidence": 0.9
+    },
+    {
+     "key": "c06",
+     "label": "Remarks",
+     "group": "",
+     "number": "6",
+     "binding": "month.remarks",
+     "confidence": 0.9
+    }
+   ],
+   "header_fields": [
+    {
+     "label": "Name and address of contractor:",
+     "binding": "loc.contractor"
+    },
+    {
+     "label": "Nature and location of work:",
+     "binding": "loc.nature_of_work"
+    },
+    {
+     "label": "Name and address of the workman:",
+     "binding": "emp.name"
+    },
+    {
+     "label": "Age or date of birth:",
+     "binding": "emp.dob"
+    },
+    {
+     "label": "Identification marks:",
+     "binding": "emp.identification_marks"
+    },
+    {
+     "label": "Father's/Husband's name:",
+     "binding": "emp.father_or_spouse"
+    },
+    {
+     "label": "Name and address of establishment in/under which contractor is carried on:",
+     "binding": "loc.name"
+    },
+    {
+     "label": "Name and address of principal employer:",
+     "binding": "loc.principal_employer"
+    }
+   ],
+   "title_lines": [
+    "The Puducherry Contract Labour (Regulation and Abolition) Rules, 1973",
+    "Form XV",
+    "(See rule 77)",
+    "Service certificate"
+   ],
+   "footer_lines": [],
+   "orientation": "portrait",
+   "status": "source_format",
+   "notes": [
+    "Layout transcribed from the official PDF; column headings as printed. Old-law form, used for periods up to 20-11-2025 (D-015).",
+    "The PDF is titled 'Service Register'; the obligation calls it Service Certificate (rule 77)."
+   ]
+  },
+  {
+   "id": "res-puducherry-clra-xvi-muster-roll",
+   "act": "Contract Labour (Regulation and Abolition) Act, 1970",
+   "act_code": "clra",
+   "state": "Puducherry",
+   "form_code": "Form XVI",
+   "title": "Muster Roll",
+   "rule_ref": "rule 78(2)(a)",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "monthly",
+   "language": "en",
+   "establishment_types": [
+    "contractor_site"
+   ],
+   "inspections": [
+    "labour"
+   ],
+   "source": {
+    "path": "researched/puducherry/loeengform-xvi-muster-roll.pdf",
+    "sha256": "18dd31e8be146504b52b27e9352cb5020a35ad812874cee6c14dc7f47b373d5e",
+    "type": "researched",
+    "origin": "researched_official",
+    "cite": "The Puducherry Contract Labour (Regulation and Abolition) Rules, 1973, Form XVI, rule 78(2)(a); Puducherry Labour Department forms page, https://labour.py.gov.in/sites/default/files/loeengform-xvi-muster-roll.pdf, retrieved 2026-10-19"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "Sl. No.",
+     "group": "",
+     "number": "",
+     "binding": "calc.serial",
+     "confidence": 0.9
+    },
+    {
+     "key": "c02",
+     "label": "Name of workman",
+     "group": "",
+     "number": "",
+     "binding": "emp.name",
+     "confidence": 0.9
+    },
+    {
+     "key": "c03",
+     "label": "Father's/Husband's name",
+     "group": "",
+     "number": "",
+     "binding": "emp.father_or_spouse",
+     "confidence": 0.9
+    },
+    {
+     "key": "c04",
+     "label": "Sex",
+     "group": "",
+     "number": "",
+     "binding": "emp.gender",
+     "confidence": 0.9
+    },
+    {
+     "key": "d01",
+     "label": "1",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:1",
+     "confidence": 0.9
+    },
+    {
+     "key": "d02",
+     "label": "2",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:2",
+     "confidence": 0.9
+    },
+    {
+     "key": "d03",
+     "label": "3",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:3",
+     "confidence": 0.9
+    },
+    {
+     "key": "d04",
+     "label": "4",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:4",
+     "confidence": 0.9
+    },
+    {
+     "key": "d05",
+     "label": "5",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:5",
+     "confidence": 0.9
+    },
+    {
+     "key": "d06",
+     "label": "6",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:6",
+     "confidence": 0.9
+    },
+    {
+     "key": "d07",
+     "label": "7",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:7",
+     "confidence": 0.9
+    },
+    {
+     "key": "d08",
+     "label": "8",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:8",
+     "confidence": 0.9
+    },
+    {
+     "key": "d09",
+     "label": "9",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:9",
+     "confidence": 0.9
+    },
+    {
+     "key": "d10",
+     "label": "10",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:10",
+     "confidence": 0.9
+    },
+    {
+     "key": "d11",
+     "label": "11",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:11",
+     "confidence": 0.9
+    },
+    {
+     "key": "d12",
+     "label": "12",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:12",
+     "confidence": 0.9
+    },
+    {
+     "key": "d13",
+     "label": "13",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:13",
+     "confidence": 0.9
+    },
+    {
+     "key": "d14",
+     "label": "14",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:14",
+     "confidence": 0.9
+    },
+    {
+     "key": "d15",
+     "label": "15",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:15",
+     "confidence": 0.9
+    },
+    {
+     "key": "d16",
+     "label": "16",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:16",
+     "confidence": 0.9
+    },
+    {
+     "key": "d17",
+     "label": "17",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:17",
+     "confidence": 0.9
+    },
+    {
+     "key": "d18",
+     "label": "18",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:18",
+     "confidence": 0.9
+    },
+    {
+     "key": "d19",
+     "label": "19",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:19",
+     "confidence": 0.9
+    },
+    {
+     "key": "d20",
+     "label": "20",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:20",
+     "confidence": 0.9
+    },
+    {
+     "key": "d21",
+     "label": "21",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:21",
+     "confidence": 0.9
+    },
+    {
+     "key": "d22",
+     "label": "22",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:22",
+     "confidence": 0.9
+    },
+    {
+     "key": "d23",
+     "label": "23",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:23",
+     "confidence": 0.9
+    },
+    {
+     "key": "d24",
+     "label": "24",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:24",
+     "confidence": 0.9
+    },
+    {
+     "key": "d25",
+     "label": "25",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:25",
+     "confidence": 0.9
+    },
+    {
+     "key": "d26",
+     "label": "26",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:26",
+     "confidence": 0.9
+    },
+    {
+     "key": "d27",
+     "label": "27",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:27",
+     "confidence": 0.9
+    },
+    {
+     "key": "d28",
+     "label": "28",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:28",
+     "confidence": 0.9
+    },
+    {
+     "key": "d29",
+     "label": "29",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:29",
+     "confidence": 0.9
+    },
+    {
+     "key": "d30",
+     "label": "30",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:30",
+     "confidence": 0.9
+    },
+    {
+     "key": "d31",
+     "label": "31",
+     "group": "Date",
+     "number": "",
+     "binding": "att.day:31",
+     "confidence": 0.9
+    },
+    {
+     "key": "c36",
+     "label": "Remarks",
+     "group": "",
+     "number": "",
+     "binding": "month.remarks",
+     "confidence": 0.9
+    }
+   ],
+   "header_fields": [
+    {
+     "label": "Name and address of contractor:",
+     "binding": "loc.contractor"
+    },
+    {
+     "label": "Nature and location of work:",
+     "binding": "loc.nature_of_work"
+    },
+    {
+     "label": "Name and address of establishment in/under which contract is carried on:",
+     "binding": "loc.name"
+    },
+    {
+     "label": "Name and address of principal employer:",
+     "binding": "loc.principal_employer"
+    },
+    {
+     "label": "For the month of:",
+     "binding": "calc.period"
+    }
+   ],
+   "title_lines": [
+    "The Puducherry Contract Labour (Regulation and Abolition) Rules, 1973",
+    "Form XVI",
+    "(See rule 78(2)(a))",
+    "Muster Roll"
+   ],
+   "footer_lines": [],
+   "orientation": "landscape",
+   "status": "source_format",
+   "notes": [
+    "Layout transcribed from the official PDF; column headings as printed. Old-law form, used for periods up to 20-11-2025 (D-015)."
+   ]
+  },
+  {
+   "id": "res-puducherry-clra-xvii-register-of-wages",
+   "act": "Contract Labour (Regulation and Abolition) Act, 1970",
+   "act_code": "clra",
+   "state": "Puducherry",
+   "form_code": "Form XVII",
+   "title": "Register of wages",
+   "rule_ref": "rule 78(2)(a)",
+   "regime": "pre_code",
+   "valid_to": "2025-11-20",
+   "kind": "register",
+   "frequency": "monthly",
+   "language": "en",
+   "establishment_types": [
+    "contractor_site"
+   ],
+   "inspections": [
+    "labour"
+   ],
+   "source": {
+    "path": "researched/puducherry/loeengform-xvii-register-wages.pdf",
+    "sha256": "bbf7c0c2c4d7ed8a3a783c946ff0a8f57fb04cfec94777aa1d4d67673a63173d",
+    "type": "researched",
+    "origin": "researched_official",
+    "cite": "The Puducherry Contract Labour (Regulation and Abolition) Rules, 1973, Form XVII, rule 78(2)(a); Puducherry Labour Department forms page, https://labour.py.gov.in/sites/default/files/loeengform-xvii-register-wages.pdf, retrieved 2026-10-19"
+   },
+   "columns": [
+    {
+     "key": "c01",
+     "label": "Sl. No.",
+     "group": "",
+     "number": "1",
+     "binding": "calc.serial",
+     "confidence": 0.9
+    },
+    {
+     "key": "c02",
+     "label": "Name of workman",
+     "group": "",
+     "number": "2",
+     "binding": "emp.name",
+     "confidence": 0.9
+    },
+    {
+     "key": "c03",
+     "label": "Sl. No. in the register of workmen",
+     "group": "",
+     "number": "3",
+     "binding": "emp.code",
+     "confidence": 0.9
+    },
+    {
+     "key": "c04",
+     "label": "Designation/Nature of work done",
+     "group": "",
+     "number": "4",
+     "binding": "emp.designation",
+     "confidence": 0.9
+    },
+    {
+     "key": "c05",
+     "label": "No. of days worked",
+     "group": "",
+     "number": "5",
+     "binding": "month.days_worked",
+     "confidence": 0.9
+    },
+    {
+     "key": "c06",
+     "label": "Units of work done",
+     "group": "",
+     "number": "6",
+     "binding": "month.units_worked",
+     "confidence": 0.9
+    },
+    {
+     "key": "c07",
+     "label": "Daily rate of wages/piece-rate",
+     "group": "",
+     "number": "7",
+     "binding": "month.rate_of_wages",
+     "confidence": 0.9
+    },
+    {
+     "key": "c08",
+     "label": "Basic wages",
+     "group": "Amount of wage earned",
+     "number": "8",
+     "binding": "earn.basic",
+     "confidence": 0.9
+    },
+    {
+     "key": "c09",
+     "label": "Dearness allowance",
+     "group": "Amount of wage earned",
+     "number": "9",
+     "binding": "earn.da",
+     "confidence": 0.9
+    },
+    {
+     "key": "c10",
+     "label": "Overtime",
+     "group": "Amount of wage earned",
+     "number": "10",
+     "binding": "earn.ot_wages",
+     "confidence": 0.9
+    },
+    {
+     "key": "c11",
+     "label": "Other cash payment",
+     "group": "Amount of wage earned",
+     "number": "11",
+     "binding": "op.sum:earn.hra,earn.special,earn.other_allowance",
+     "confidence": 0.9
+    },
+    {
+     "key": "c12",
+     "label": "Total",
+     "group": "Amount of wage earned",
+     "number": "12",
+     "binding": "month.gross",
+     "confidence": 0.9
+    },
+    {
+     "key": "c13",
+     "label": "Deductions (if any) (indicate nature)",
+     "group": "",
+     "number": "13",
+     "binding": "month.total_deductions",
+     "confidence": 0.9
+    },
+    {
+     "key": "c14",
+     "label": "Net amount paid",
+     "group": "",
+     "number": "14",
+     "binding": "month.net_paid",
+     "confidence": 0.9
+    },
+    {
+     "key": "c15",
+     "label": "Signature/thumb impression of workman",
+     "group": "",
+     "number": "15",
+     "binding": "sign.employee",
+     "confidence": 0.9
+    },
+    {
+     "key": "c16",
+     "label": "Initial of contractor or his representative",
+     "group": "",
+     "number": "16",
+     "binding": "sign.employer",
+     "confidence": 0.9
+    }
+   ],
+   "header_fields": [
+    {
+     "label": "Name and address of contractor:",
+     "binding": "loc.contractor"
+    },
+    {
+     "label": "Nature and location of work:",
+     "binding": "loc.nature_of_work"
+    },
+    {
+     "label": "Name and address of establishment in/under which contract is carried on:",
+     "binding": "loc.name"
+    },
+    {
+     "label": "Name and address of principal employer:",
+     "binding": "loc.principal_employer"
+    },
+    {
+     "label": "Wage period:",
+     "binding": "calc.period"
+    }
+   ],
+   "title_lines": [
+    "The Puducherry Contract Labour (Regulation and Abolition) Rules, 1973",
+    "Form XVII",
+    "(See rule 78(2)(a))",
+    "Register of wages"
+   ],
+   "footer_lines": [],
+   "orientation": "landscape",
+   "status": "source_format",
+   "notes": [
+    "Layout transcribed from the official PDF; column headings as printed. Old-law form, used for periods up to 20-11-2025 (D-015)."
+   ]
+  }
+ ]
+}

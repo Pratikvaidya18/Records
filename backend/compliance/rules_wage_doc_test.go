@@ -31,7 +31,7 @@ type rcWageArea struct {
 
 var rcWageAreas = []rcWageArea{
 	{"Minimum-wage floor by state, zone, skill and schedule", []string{"MINI-079", "MINI-077", "MINI-078", "MINI-081", "STAT-103", "STAT-104", "MW-002"}, "mw",
-		"Precedence: organisation MW_Rate_Master, then the owner's minimum-wage tables (zone, shops and commercial schedule, designation, skill; the lowest candidate after filtering), then the research table in params.v1.json. Both the rate of wages and the pro-rata earned basic + DA are compared. A state with no row in force is reported as \"no rate on file\" (not checked, never passed)."},
+		"Each employee's appropriate government comes from workstream P's resolver (employee mw_appropriate_government / mw_scheduled_employment, else the location's per-Act decision). Central-sphere employees are checked only against the Central Government rates (see Central sphere below). For the State: precedence: organisation MW_Rate_Master, then the owner's minimum-wage tables (zone, shops and commercial schedule, designation, skill; the lowest candidate after filtering), then the research table in params.v1.json. Both the rate of wages and the pro-rata earned basic + DA are compared. A state with no row in force is reported as \"no rate on file\" (not checked, never passed)."},
 	{"VDA / minimum-wage revisions", []string{"MW-004", "MW-003"}, "vda",
 		"MW-004 flags a location-period whose latest revision on file is older than the VDA cycle (6 months, engineering default); MW-003 flags a revision dated inside the wage month (pro-rate from the revision date)."},
 	{"Overtime at twice the ordinary rate", []string{"OVER-091", "OVER-090", "PAY-006"}, "central",
@@ -54,7 +54,9 @@ var rcWageAreas = []rcWageArea{
 		"The EPF wage ceiling changes from ₹15,000 to ₹25,000 from 17 Sep 2026 (params.v1.json): a September 2026 record is flagged so the split is a deliberate decision; from October 2026 the new ceiling applies."},
 	{"ESI wage base", []string{"ESI-064", "ESI-066", "ESI-068", "ESI-069", "ESI-070", "ESI-005", "ESI-006"}, "central",
 		"0.75% of gross (rounded up) up to ₹21,000; continuation to the end of the contribution period; low-wage exemption; base consistent with the component master."},
-	{"Leave encashment wages", []string{"LEAV-085", "LEAV-086", "LEAV-087"}, "leave",
+	{"Leave by establishment type, per location", []string{"LEAV-082", "LEAVE-002", "LEAVE-003", "LEAV-084", "STAT-106", "STAT-107", "LEAVE-004", "LEAVE-005", "LEAV-083", "LEAVE-007"}, "leave",
+		"The leave law is chosen for each location and wage period (rules_leave_regime.go): a factory follows the Factories Act 1948 ch. VIII s.79 and that state's Factories Rules (1 day of annual leave with wages per 20 days worked, 30 days carry-forward, leave due paid on leaving) and, from 21 Nov 2025, the OSH&WC Code 2020 s.32 with the same quantities; a shop or commercial establishment follows its state's Shops and Establishments Act from the owner's leave matrix (earned leave a year, carry-forward limit, encashment on leaving); a contractor site follows the type of the site and, recorded only as a contractor site, is reported as leave law not known. A company with factory and shop locations gets each location's own rule. State Factories Rules are not encoded separately: their annual-leave quantities follow s.79."},
+	{"Leave encashment wages", []string{"LEAV-085", "LEAV-086", "LEAV-087", "LEAVE-007"}, "leave",
 		"Encashment only on separation or the annual window, not monthly. LEAV-087 (days encashed within the balance) is not checkable: encashment days are not captured in the input template."},
 	{"National and festival holiday wages", []string{"NFH-001", "ATT-014", "ATTE-051", "ATT-004"}, "nfh",
 		"A notified holiday inside the period is paid (not marked absent); work on it needs double wages or a substitute holiday."},
@@ -204,6 +206,61 @@ func rcWageDoc() string {
 		c := rcStateCoverage(st)
 		fmt.Fprintf(&b, "| %s | %s | %s | %s | %s | %s | %s | %s | %s |\n", st, c.latest, c.inForce[0], c.inForce[1], c.vda, c.pt, c.lwf, c.nfh, c.leave)
 	}
+	b.WriteString("\n## Central sphere minimum wages\n\n" + ruleCentralMW.Note + " Tests: `MINI-079/central …` cases, `TestCentralMWAreasAndMessage`.\n\n| Scheduled employment | Periods on file (effective from) | Rows | Provenance |\n|---|---|---|---|\n")
+	type cm struct {
+		periods map[string]bool
+		rows    int
+		prov    map[string]bool
+		label   string
+	}
+	byEmp := map[string]*cm{}
+	var order []string
+	for _, e := range ruleCentralMW.Entries {
+		x := byEmp[e.ScheduledEmployment]
+		if x == nil {
+			x = &cm{periods: map[string]bool{}, prov: map[string]bool{}, label: e.EmploymentLabel}
+			byEmp[e.ScheduledEmployment] = x
+			order = append(order, e.ScheduledEmployment)
+		}
+		x.periods[e.EffectiveFrom] = true
+		x.prov[e.Provenance.Status] = true
+		x.rows++
+	}
+	for _, k := range order {
+		x := byEmp[k]
+		fmt.Fprintf(&b, "| %s (`%s`) | %s | %d | %s |\n", x.label, k, strings.Join(ruleSortedKeys(x.periods), ", "), x.rows, strings.Join(ruleSortedKeys(x.prov), ", "))
+	}
+	fmt.Fprintf(&b, "\nAreas: %s. Area A: %d cities, area B: %d cities, area C: %s. %s\n", ruleCentralMW.Areas.Source, len(ruleCentralMW.Areas.A), len(ruleCentralMW.Areas.B), ruleCentralMW.Areas.C, ruleCentralMW.Areas.Note)
+	b.WriteString("\n## Leave law and holidays per state\n\nFactory locations in every state use the Factories Act s.79 (to 20 Nov 2025) and the OSH&WC Code s.32 (from 21 Nov 2025): 1 day per 20 days worked, 30 days carry-forward, leave due paid on leaving (`TestLeaveRegimeByLocation`, `LEAVE-002`, `LEAVE-003`, `LEAVE-007` cases). Shop and commercial locations use the state row below; national and festival holidays come from the owner's NFH matrix (`NFH-001`, `ATT-014`).\n\n| State / UT | S&E earned leave a year | S&E carry-forward limit | S&E encashment on leaving on file | NFH fixed dates |\n|---|---|---|---|---|\n")
+	var noSE, noNFH []string
+	for _, st := range rcCanonicalStates {
+		l, n := ruleLeaveFor(st), ruleNFHFor(st)
+		el, cf, enc, nfh := "no rule on file", "—", "—", "no list on file"
+		if l != nil {
+			el, cf, enc = "not stated", "not stated", "no"
+			if l.EarnedLeave != nil {
+				el = fmt.Sprintf("%g", *l.EarnedLeave)
+				if !l.Annual {
+					el += " (not an annual figure: " + strings.ReplaceAll(l.EarnedRemarks, "|", "/") + ")"
+				}
+			}
+			if l.CarryForwardMax != nil {
+				cf = fmt.Sprintf("%g days", *l.CarryForwardMax)
+			}
+			if strings.TrimSpace(l.Encashment) != "" {
+				enc = "yes"
+			}
+		} else {
+			noSE = append(noSE, st)
+		}
+		if n != nil && len(n.FixedDates) > 0 {
+			nfh = strings.Join(n.FixedDates, ", ")
+		} else {
+			noNFH = append(noNFH, st)
+		}
+		fmt.Fprintf(&b, "| %s | %s | %s | %s | %s |\n", st, el, cf, enc, nfh)
+	}
+	fmt.Fprintf(&b, "\nShops and Establishments leave: **no rule on file** for %d states/UTs: %s. Their shop locations report LEAV-082 (leave policy unmapped) and leave rules are not checked there.\n\nNational and festival holidays: **no list on file** for %d states/UTs: %s. NFH-001 and ATT-014 report not checked there.\n", len(noSE), strings.Join(noSE, ", "), len(noNFH), strings.Join(noNFH, ", "))
 	b.WriteString("\n## Gaps and not-checked conditions\n\n")
 	for i, d := range rcWageInForce {
 		var noRate []string
@@ -216,6 +273,7 @@ func rcWageDoc() string {
 		fmt.Fprintf(&b, "- **No minimum-wage rate in force for %s** (reported as \"no rate on file\": MINI-079 not checked, MINI-081 failed): %d states/UTs: %s.\n", d[:7], len(noRate), strings.Join(noRate, ", "))
 	}
 	b.WriteString("  Most rows in the owner's tables end on 30 September 2026 and the October 2026 VDA revisions are not in the owner data yet; several states' latest revision on file is 1 January 2025. Rows without a monthly rate (daily-only or partial extracts, e.g. Odisha's April 2026 rows, which carry only a daily figure of 10) are not used as a floor. Loading the current notifications into MW_Rate_Master (Masters → minimum-wage rates) makes these checkable.\n")
+	b.WriteString("- **Central sphere**: no central rate on file from April 2025 to March 2026 (the October 2025 order in the owner's folder is a scanned image) and for scheduled employments other than those listed; the October 2026 VDA rests on one secondary table (basic rates and the CPI-IW move are corroborated).\n")
 	b.WriteString("- **Professional tax slabs** are sourced for Karnataka and Maharashtra only; PROF-072 is not checked in other levying states.\n")
 	b.WriteString("- **Bonus** for accounting years ending after 20 Nov 2025: the Code on Wages thresholds are not loaded, so bonus rules report not checked.\n")
 	b.WriteString("- **Leave encashment days** (LEAV-087) are not captured by the input template.\n")

@@ -19,8 +19,10 @@ export const LEXICON = {
     // phase 2 B: approvals and missing-information requests (chat-review.js)
     {id: 'unanswered', terms: {unanswered: 7, answered: 6, 'not answered': 7, 'no answer': 6, 'not replied': 6, replied: 4, responded: 4}},
     {id: 'approve', terms: {approve: 6, 'sign off': 5, signoff: 4}},
+    {id: 'advisory', terms: {advisory: 7, 'advisory report': 8, 'advisory for management': 9, 'management report': 6, 'board report': 5, 'report for management': 7, 'management summary': 6, 'compliance report': 4}},
     {id: 'approvals', terms: {approvals: 6, approval: 4, 'pending approvals': 7, 'approval inbox': 7, 'awaiting review': 6}},
     {id: 'missing', terms: {missing: 4, gaps: 3, gap: 3, blank: 2, blanks: 2, incomplete: 2, 'missing information': 5, 'missing facts': 5, 'missing data': 5, 'kya missing': 2}},
+    {id: 'restructure', terms: {restructure: 7, restructuring: 7, 'restructure my wages': 10, 'restructure wages': 9, 'wage restructuring': 9, 'salary restructuring': 8, 'restructure salary': 8, 'wage definition': 6, '50 percent': 5, 'fifty percent': 5, 'wages.complymgmt.ai': 9}},
     {id: 'explain', terms: {ceiling: 4, ceilings: 4, changed: 3, change: 2, changes: 2, 'labour codes': 5, 'labour code': 5, 'code on wages': 4, 'wage code': 4, regime: 4, 'which formats': 5, 'formats apply': 5, formats: 2, rate: 2, rates: 2, threshold: 3, limit: 2, slab: 3, slabs: 3, 'minimum wage': 4, 'min wage': 4, effective: 2, explain: 3, meaning: 2, commencement: 3, overtime: 3, 'what is': 1}},
     {id: 'validate', terms: {validate: 5, validation: 5, verify: 3, check: 2, checks: 2, errors: 3, error: 2, findings: 3, anomalies: 3, anomaly: 3, mistakes: 3, 'check my data': 6, 'data check': 6, 'data ok': 4, 'data correct': 4, reconcile: 2, sahi: 2, galti: 3}},
     {id: 'prepare', terms: {prepare: 3, generate: 4, build: 3, make: 2, create: 2, register: 2, registers: 2, pack: 3, packs: 3, bundle: 3, inspection: 2, forms: 1, 'muster roll': 2, 'wage register': 2, 'payroll register': 2, 'attendance register': 2, applicability: 3, 'which registers': 4, 'what applies': 3, banao: 3, bana: 2, taiyar: 3}},
@@ -33,6 +35,10 @@ export const LEXICON = {
     {id: 'karma_status', terms: {'service requests': 8, 'service request': 7, 'my requests': 6, 'request status': 6, 'karma requests': 7, 'karma request': 6, 'status of my requests': 8}},
     {id: 'karma_help', terms: {karma: 4, 'help from karma': 9, 'ask karma': 8, 'karma advisor': 8, 'karma team': 6, 'request help': 7, 'managed service': 6, 'expert help': 5, 'need help': 4, 'madad': 3}},
     {id: 'runstart', terms: {'new run': 6, 'start a run': 6, 'run details': 6, 'new register run': 7, 'guided run': 6}},
+    // phase 2 N: compliance calendar and penalty reference (chat-alerts.js)
+    {id: 'due_week', terms: {'due this week': 9, 'this week': 6, 'next 7 days': 7, 'due next week': 8, 'is hafte': 6, 'what due': 2}},
+    {id: 'overdue_all', terms: {'what overdue': 7, 'everything overdue': 8, 'all overdue': 7, 'overdue items': 7, 'what is late': 6, 'kya baki hai': 6}},
+    {id: 'penalty', terms: {penalty: 7, penalties: 7, fines: 4, 'late fee': 6, damages: 6, exposure: 5, consequence: 4, consequences: 4, 'what happens if': 5, jurmana: 6}},
   ],
   // Words removed before matching (English filler and light Hinglish).
   stopwords: ['the', 'a', 'an', 'my', 'me', 'please', 'pls', 'can', 'you', 'could', 'would', 'show', 'tell', 'give', 'i', 'we', 'our', 'us', 'is', 'are', 'be',
