@@ -6,10 +6,12 @@
 // old one forward; compare shows the changes; approve needs every
 // mandatory field mapped and no conflicts). Synonyms are private to the
 // organisation; sharing one with every organisation is only submitted for
-// governed review. The owner's synonym dictionary is shown read-only.
+// governed review. The owner's synonym dictionary and the Records header
+// dictionary are shown read-only.
 import {ref, computed, onMounted, watch} from 'vue';
 import RLink from '../components/RLink.vue';
 import ApiAlert from '../components/ApiAlert.vue';
+import RecordsDictionary from '../components/mapping/RecordsDictionary.vue';
 import '../components/review/review.css';
 import {api} from '../api.js';
 import {P, can} from '../nav.js';
@@ -181,6 +183,7 @@ onMounted(() => { loadTemplates(); loadManager(); loadSyns(); });
         </div>
         <p class="r-xs r-muted r-card-body" v-if="ref0">Source: {{ ref0.sources?.[0]?.file }} (sha256 {{ ref0.sources?.[0]?.sha256?.slice(0, 12) }}…). The Records field is our crosswalk.</p>
       </section>
+      <RecordsDictionary />
     </div>
 
     <section v-if="tab === 'records'" class="r-card r-raised" aria-labelledby="it-r-h">

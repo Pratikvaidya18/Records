@@ -111,6 +111,10 @@ func (c *vctx) mwFloor(p *prepared) (mwFloorResult, bool) {
 		}
 		return mwFloorResult{monthly: fl.monthly, label: lbl, source: "owner_table", note: note, prov: fl.source}, true
 	}
+	// 2b. researched rows, only for dates no owner row covers (freshness.go)
+	if r, ok := c.researchMW(state, p.loc.MWZone, skill, sched, p.first); ok {
+		return r, true
+	}
 	// 3. research / SAMPLE table
 	reg := c.e.reg
 	switch {

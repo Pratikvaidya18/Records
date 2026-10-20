@@ -8,7 +8,7 @@ import {companyPath} from './ui.js';
 const props = defineProps({entityId: {type: String, required: true}, name: {type: String, default: ''}});
 const TABS = [
   ['ORG02', '', 'Profile and history'], ['CL-LOC-01', '/locations', 'Locations'], ['CL-PROF-01', '/compliance-profile', 'Compliance profile'],
-  ['CL-PROF-02', '/thresholds', 'Thresholds'], ['CL-POL-01', '/policies', 'Policies'], ['CL-POL-02', '/wage-structure', 'Wage structure'], ['CL-COMP-03', '/settings', 'Settings'],
+  ['CL-PROF-02', '/thresholds', 'Thresholds'], ['CL-POL-01', '/policies', 'Policies'], ['CL-POL-02', '/wage-structure', 'Wage structure'], ['CL-COMP-03', '/settings', 'Settings'], ['CL-APP-01', '/applicability', 'Applicability'],
 ];
 </script>
 <template>
