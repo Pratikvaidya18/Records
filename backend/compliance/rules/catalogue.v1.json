@@ -16021,10 +16021,10 @@
    "id": "LEAVE-003",
    "family": "leave",
    "title": "Earned-leave balance within the carry-forward cap",
-   "description": "Earned leave carried forward may not exceed 30 days for a factory worker (excess is lost or encashed).",
+   "description": "Earned leave carried forward may not exceed the limit of the location's leave law: 30 days in a factory (Factories Act s.79, OSH&WC Code s.32 from the Code date); the state Shops and Establishments limit in a shop or commercial establishment (owner leave matrix).",
    "tier": "premium",
    "severity": "warning",
-   "legal_ref": "Factories Act 1948 s.79(5); OSH&WC Code 2020 s.32(1)(vii)",
+   "legal_ref": "Factories Act 1948 s.79(5); OSH&WC Code 2020 s.32(1)(vii); state Shops and Establishments Acts",
    "provenance": {
     "source": "Factories Act 1948 Ch. VI; OSH&WC Code 2020 (from 2025-11-21). Secondary: https://www.casemine.com/in/column/working-hours-under-the-factories-act,-1948/view ; https://labour.gov.in/en/faqs-occupational-safety-health-and-working-conditions-osh-code-2020 ; https://www.advocatekhoj.com/library/bareacts/factories/79.php",
     "status": "corroborated_secondary"
@@ -16033,19 +16033,57 @@
    "effective_to": "",
    "inputs": [
     "month.leave_closing",
+    "loc.establishment_types",
+    "loc.state"
+   ],
+   "params": [
+    "leave.el_carry_forward_max",
+    "leave.v2"
+   ],
+   "applies_when": {},
+   "unchecked_reason": "not checked: {reason}",
+   "not_applicable_reason": "no records with an earned-leave balance at a location whose leave law is known",
+   "impl": "ruleLEAVE003",
+   "origin": "records_extension",
+   "exception_bucket": "Leave",
+   "flags": {
+    "active": true,
+    "stop_run": false,
+    "register_blocking": false,
+    "registers_blocked": []
+   },
+   "category": "statutory",
+   "implementation_status": "implemented"
+  },
+  {
+   "id": "LEAVE-007",
+   "family": "leave",
+   "title": "Leave due paid on leaving",
+   "description": "An employee who leaves with earned leave due is paid for it: Factories Act s.79(11), OSH&WC Code s.32 from the Code date, and the state Shops and Establishments Act where its encashment provision is on file.",
+   "tier": "premium",
+   "severity": "error",
+   "legal_ref": "Factories Act 1948 s.79(11); OSH&WC Code 2020 s.32; state Shops and Establishments Acts (encashment on termination)",
+   "provenance": {
+    "source": "Factories Act 1948 Ch. VI; OSH&WC Code 2020 (from 2025-11-21). Secondary: https://www.casemine.com/in/column/working-hours-under-the-factories-act,-1948/view ; https://labour.gov.in/en/faqs-occupational-safety-health-and-working-conditions-osh-code-2020 ; https://www.advocatekhoj.com/library/bareacts/factories/79.php",
+    "status": "corroborated_secondary",
+    "note": "S&E provisions from the owner's Leave Policy Matrix (owner_supplied_unverified)."
+   },
+   "effective_from": "",
+   "effective_to": "",
+   "inputs": [
+    "emp.dol",
+    "month.leave_closing",
+    "earn.leave_encashment",
+    "earn.leave_wages",
     "loc.establishment_types"
    ],
    "params": [
-    "leave.el_carry_forward_max"
+    "leave.v2"
    ],
-   "applies_when": {
-    "establishment_types": [
-     "factory"
-    ]
-   },
+   "applies_when": {},
    "unchecked_reason": "not checked: {reason}",
-   "not_applicable_reason": "no factory records with an earned-leave balance",
-   "impl": "ruleLEAVE003",
+   "not_applicable_reason": "no leaver with a leave balance in the periods in scope",
+   "impl": "ruleLEAVE007",
    "origin": "records_extension",
    "exception_bucket": "Leave",
    "flags": {
