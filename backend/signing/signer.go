@@ -241,10 +241,14 @@ func Unavailable(provider, reason string) Signer {
 //	         RECORDS_SIGN_SERVICE_REFERENCE, optional RECORDS_SIGN_SERVICE_CERT_FILE
 //
 // Secrets are read from files so they never appear in the process list.
-func FromEnv() Signer {
-	p := strings.TrimSpace(os.Getenv("RECORDS_SIGN_PROVIDER"))
+func FromEnv() Signer { return FromLookup(os.Getenv) }
+
+// FromLookup is FromEnv reading the same names through getenv (the
+// platform's provider settings supply it, with the environment as fallback).
+func FromLookup(getenv func(string) string) Signer {
+	p := strings.TrimSpace(getenv("RECORDS_SIGN_PROVIDER"))
 	read := func(name string) ([]byte, string) {
-		path := strings.TrimSpace(os.Getenv(name))
+		path := strings.TrimSpace(getenv(name))
 		if path == "" {
 			return nil, name + " is not set"
 		}
@@ -286,7 +290,7 @@ func FromEnv() Signer {
 		}
 		return s
 	case "service":
-		u, err := url.Parse(strings.TrimSpace(os.Getenv("RECORDS_SIGN_SERVICE_URL")))
+		u, err := url.Parse(strings.TrimSpace(getenv("RECORDS_SIGN_SERVICE_URL")))
 		if err != nil || u.Scheme != "https" || u.Host == "" {
 			return Unavailable(p, "RECORDS_SIGN_SERVICE_URL must be an https address")
 		}
@@ -294,7 +298,7 @@ func FromEnv() Signer {
 		if why != "" {
 			return Unavailable(p, why)
 		}
-		s := &ServiceSigner{URL: u.String(), Token: strings.TrimSpace(string(tok)), Reference: os.Getenv("RECORDS_SIGN_SERVICE_REFERENCE")}
+		s := &ServiceSigner{URL: u.String(), Token: strings.TrimSpace(string(tok)), Reference: getenv("RECORDS_SIGN_SERVICE_REFERENCE")}
 		if c, _ := read("RECORDS_SIGN_SERVICE_CERT_FILE"); c != nil {
 			if b, _ := pem.Decode(c); b != nil {
 				s.Cert, _ = x509.ParseCertificate(b.Bytes)

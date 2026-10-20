@@ -189,3 +189,45 @@ test('a role without settings.read gets the no-access state; no banner outside U
   expect(w.find('[data-test=uat-banner]').exists()).toBe(false);
   w.unmount();
 });
+
+const emailProvider = {key: 'providers.email', area: 'Providers', label: 'Email', description: 'Sends reminders.', kind: 'editable', class: 'business', sensitive: true, decision: null,
+  scopes: ['platform', 'environment'], read_by: 'the Email adapter', can_edit: {platform: true, environment: true}, default: {enabled: false, mode: 'smtp', fields: {}},
+  effective: {value: {enabled: false, mode: 'smtp', fields: {}}, source: 'default'}, layers: {}, scheduled: [], pending: [],
+  schema: {type: 'provider', secret_reference_help: 'A reference, never the secret.', provider: {id: 'email', label: 'Email', modes: ['smtp', 'api'], adapter: 'wired',
+    where: 'From your email service.', decision: 'Owner approval of live sending.', test: 'Connects to the SMTP host.',
+    fields: [{name: 'host', label: 'SMTP host', kind: 'host', env: 'RECORDS_SMTP_HOST', modes: ['smtp'], required: true, help: 'Host.'},
+      {name: 'password', label: 'SMTP password', kind: 'secret', env: 'RECORDS_SMTP_PASSWORD', modes: ['smtp'], required: true, help: 'Reference.'},
+      {name: 'api_key', label: 'Email API key', kind: 'secret', modes: ['api'], required: true, help: 'Reference.'},
+      {name: 'from', label: 'From address', kind: 'email', env: 'RECORDS_SMTP_FROM', required: true, help: 'Sender.'}]}}};
+
+test('Providers: inline help, secrets as references only, test connection, then a change that waits for approval', async () => {
+  const tests = [], puts = [];
+  const {w} = await mountAt('/records/workspace/admin/settings', {routes: {...me('platform_admin', ['settings.read', 'settings.propose', 'settings.write', 'settings.approve']),
+    'GET /settings': () => json(200, {...platformState(), areas: ['Providers'], items: [emailProvider]}),
+    'POST /settings/providers/email/test': ({body}) => { tests.push(body); return json(200, {ok: true, sent: false, checks: [{name: 'connect', ok: true, detail: 'reached smtp.records.example:587'}, {name: 'send', ok: true, detail: 'not sent: live sending is not approved'}]}); },
+    'PUT /settings/providers.email': ({body}) => { puts.push(body); return json(202, {id: 'stc_p', status: 'pending'}); }}});
+  await vi.waitFor(() => expect(w.find('[data-key="providers.email"]').exists()).toBe(true), {timeout: 8000});
+  const card = w.find('[data-key="providers.email"]');
+  expect(card.find('[data-test=provider-help]').text()).toContain('Owner approval of live sending.');
+  expect(card.find('[data-test=provider-help]').text()).toContain('Adapter in this build');
+  await card.findAll('button').find(b => b.text() === 'Change').trigger('click');
+  await card.find('input[aria-label="Provider on"]').setValue(true);
+  await card.find('input[aria-label="SMTP host"]').setValue('smtp.records.example');
+  await card.find('input[aria-label="From address"]').setValue('records@records.example');
+  expect(card.find('input[aria-label="Email API key"]').exists()).toBe(false); // fields follow the mode
+  await card.find('input[aria-label="SMTP password"]').setValue('plain-secret');
+  await btn(w, 'Test connection').trigger('click'); await settle();
+  expect(w.find('[data-test=field-error]').text()).toContain('never the secret itself');
+  expect(tests).toHaveLength(0);
+  await card.find('input[aria-label="SMTP password"]').setValue('env:RECORDS_SMTP_PASSWORD');
+  await btn(w, 'Test connection').trigger('click'); await settle();
+  expect(tests[0].value).toEqual({enabled: true, mode: 'smtp', fields: {host: 'smtp.records.example', password: 'env:RECORDS_SMTP_PASSWORD', from: 'records@records.example'}});
+  expect(card.find('[data-test=provider-test]').text()).toContain('not sent: live sending is not approved');
+  await card.find('select[aria-label="Scope"]').setValue('environment');
+  await card.find('select[aria-label="Environment"]').setValue('prod');
+  await card.find('input[aria-label="Reason"]').setValue('Go-live email');
+  await btn(w, 'Request change').trigger('click'); await settle();
+  expect(puts[0]).toMatchObject({scope: 'environment', scope_id: 'prod', value: {enabled: true, mode: 'smtp'}});
+  expect(w.text()).toContain('waits for approval by a second person');
+  w.unmount();
+});
