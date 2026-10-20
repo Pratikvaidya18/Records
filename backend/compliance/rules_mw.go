@@ -61,6 +61,13 @@ func normSkill(s string) string {
 // research/SAMPLE table in params.v1.json. When the research table also has
 // a rate that differs, the message says so (both are shown, none is hidden).
 func (c *vctx) mwFloor(p *prepared) (mwFloorResult, bool) {
+	// 0. appropriate government (workstream P): central-sphere employees use
+	// the Central Government rates only.
+	if p.emp != nil {
+		if em := ResolveEmployeeMW(*p.emp, *p.loc, p.first, nil); em.Government == "central" {
+			return c.centralFloor(p, em)
+		}
+	}
 	state := p.loc.State
 	skill := c.mwSkill(p)
 	desig := ""

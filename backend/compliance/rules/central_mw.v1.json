@@ -1,0 +1,3238 @@
+{
+ "version": "central_mw.v1",
+ "note": "Central Government (central sphere) minimum wages per day: basic + VDA by scheduled employment, area (A/B/C; mines above/below ground) and skill. Monthly floor = daily total x min_wage.daily_divisor. April 2025 to March 2026 is not on file (the owner's October 2025 order is a scanned image): those months report no central rate on file.",
+ "area_classification": {
+  "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf Annexure I (classification of areas; Part II of the notification dated 19.01.2017)",
+  "A": [
+   "Ahmedabad",
+   "Bengaluru",
+   "Delhi",
+   "Greater Mumbai",
+   "Kolkata",
+   "Navi Mumbai",
+   "Hyderabad",
+   "Kanpur",
+   "Chennai",
+   "Nagpur",
+   "Lucknow",
+   "Pune",
+   "Faridabad",
+   "Ghaziabad",
+   "Noida",
+   "Secunderabad",
+   "Gurgaon"
+  ],
+  "B": [
+   "Agra",
+   "Ajmer",
+   "Aligarh",
+   "Allahabad",
+   "Amravati",
+   "Amritsar",
+   "Asansol",
+   "Aurangabad",
+   "Bareilly",
+   "Belgaum",
+   "Bhavnagar",
+   "Bhiwandi",
+   "Bhopal",
+   "Bhubaneswar",
+   "Bikaner",
+   "Bokaro Steel City",
+   "Chandigarh",
+   "Coimbatore",
+   "Cuttack",
+   "Dehradun",
+   "Dhanbad",
+   "Durgapur",
+   "Durg-Bhilai Nagar",
+   "Erode",
+   "Firozabad",
+   "Goa",
+   "Gorakhpur",
+   "Greater Visakhapatnam",
+   "Gulbarga",
+   "Guntur",
+   "Guwahati",
+   "Gwalior",
+   "Hubli-Dharwad",
+   "Indore",
+   "Jabalpur",
+   "Jaipur",
+   "Jalandhar",
+   "Jalandhar Cantt",
+   "Jammu",
+   "Jamnagar",
+   "Jamshedpur",
+   "Jhansi",
+   "Jodhpur",
+   "Kannur",
+   "Kochi",
+   "Kolhapur",
+   "Kollam",
+   "Kota",
+   "Kozhikode",
+   "Ludhiana",
+   "Madurai",
+   "Malappuram",
+   "Malegaon",
+   "Mangalore",
+   "Meerut",
+   "Moradabad",
+   "Mysore",
+   "Nanded-Waghala",
+   "Nasik",
+   "Nellore",
+   "Panchkula",
+   "Patna",
+   "Port Blair",
+   "Puducherry",
+   "Raipur",
+   "Raurkela",
+   "Rajkot",
+   "Ranchi",
+   "Saharanpur",
+   "Salem",
+   "Sangli",
+   "Shillong",
+   "Siliguri",
+   "Solapur",
+   "Srinagar",
+   "Surat",
+   "Thiruvananthapuram",
+   "Thrissur",
+   "Tiruchirappalli",
+   "Tiruppur",
+   "Ujjain",
+   "Vadodara",
+   "Varanasi",
+   "Vasai-Virar City",
+   "Vijayawada",
+   "Visakhapatnam",
+   "Warangal"
+  ],
+  "C": "all other areas to which the Act or the Code extends",
+  "aliases": {
+   "Bangalore": "Bengaluru",
+   "Bangaluru": "Bengaluru",
+   "Mumbai": "Greater Mumbai",
+   "New Delhi": "Delhi",
+   "Gurugram": "Gurgaon",
+   "Calcutta": "Kolkata",
+   "Madras": "Chennai",
+   "Poona": "Pune",
+   "Prayagraj": "Allahabad",
+   "Belagavi": "Belgaum",
+   "Mysuru": "Mysore",
+   "Kalaburagi": "Gulbarga",
+   "Mangaluru": "Mangalore",
+   "Hubballi-Dharwad": "Hubli-Dharwad",
+   "Hubballi": "Hubli-Dharwad",
+   "Cochin": "Kochi",
+   "Ernakulam": "Kochi",
+   "Trivandrum": "Thiruvananthapuram",
+   "Rourkela": "Raurkela",
+   "Bhubaneshwar": "Bhubaneswar",
+   "Nashik": "Nasik",
+   "Vizag": "Visakhapatnam",
+   "Pondicherry": "Puducherry",
+   "Trichy": "Tiruchirappalli",
+   "Calicut": "Kozhikode",
+   "Bhilai": "Durg-Bhilai Nagar",
+   "Faridabad Complex": "Faridabad",
+   "Panaji": "Goa",
+   "Thane": "Greater Mumbai"
+  },
+  "note": "Cities are listed with their urban agglomeration (UA) or municipal corporation; a location is matched by its city name, so a suburb outside the listed name falls to area C. Record the area on the location to override."
+ },
+ "entries": [
+  {
+   "id": "CMW-2026-04-agriculture-A-unskilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "A",
+   "skill_category": "unskilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 333,
+   "vda_daily": 195,
+   "total_daily": 528,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-agriculture-A-semi_skilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "A",
+   "skill_category": "semi_skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 364,
+   "vda_daily": 214,
+   "total_daily": 578,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-agriculture-A-skilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "A",
+   "skill_category": "skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 395,
+   "vda_daily": 232,
+   "total_daily": 627,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-agriculture-A-highly_skilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "A",
+   "skill_category": "highly_skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 438,
+   "vda_daily": 256,
+   "total_daily": 694,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-agriculture-B-unskilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "B",
+   "skill_category": "unskilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 303,
+   "vda_daily": 180,
+   "total_daily": 483,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-agriculture-B-semi_skilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "B",
+   "skill_category": "semi_skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 335,
+   "vda_daily": 195,
+   "total_daily": 530,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-agriculture-B-skilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "B",
+   "skill_category": "skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 364,
+   "vda_daily": 214,
+   "total_daily": 578,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-agriculture-B-highly_skilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "B",
+   "skill_category": "highly_skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 407,
+   "vda_daily": 238,
+   "total_daily": 645,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-agriculture-C-unskilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "C",
+   "skill_category": "unskilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 300,
+   "vda_daily": 178,
+   "total_daily": 478,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-agriculture-C-semi_skilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "C",
+   "skill_category": "semi_skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 307,
+   "vda_daily": 181,
+   "total_daily": 488,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-agriculture-C-skilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "C",
+   "skill_category": "skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 334,
+   "vda_daily": 195,
+   "total_daily": 529,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-agriculture-C-highly_skilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "C",
+   "skill_category": "highly_skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 364,
+   "vda_daily": 214,
+   "total_daily": 578,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-construction-A-unskilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "unskilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 523,
+   "vda_daily": 304,
+   "total_daily": 827,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-construction-A-semi_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "semi_skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 579,
+   "vda_daily": 339,
+   "total_daily": 918,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-construction-A-skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 637,
+   "vda_daily": 371,
+   "total_daily": 1008,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-construction-A-highly_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "highly_skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 693,
+   "vda_daily": 401,
+   "total_daily": 1094,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-construction-B-unskilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "unskilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 437,
+   "vda_daily": 256,
+   "total_daily": 693,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-construction-B-semi_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "semi_skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 494,
+   "vda_daily": 287,
+   "total_daily": 781,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-construction-B-skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 579,
+   "vda_daily": 339,
+   "total_daily": 918,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-construction-B-highly_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "highly_skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 637,
+   "vda_daily": 371,
+   "total_daily": 1008,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-construction-C-unskilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "unskilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 350,
+   "vda_daily": 206,
+   "total_daily": 556,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-construction-C-semi_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "semi_skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 410,
+   "vda_daily": 240,
+   "total_daily": 650,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-construction-C-skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 494,
+   "vda_daily": 287,
+   "total_daily": 781,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-construction-C-highly_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "highly_skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 579,
+   "vda_daily": 339,
+   "total_daily": 918,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-mines-above_ground-unskilled",
+   "scheduled_employment": "mines",
+   "employment_label": "Specified non-coal mines (gypsum, barytes, bauxite, manganese, ... magnetite)",
+   "area": "above_ground",
+   "skill_category": "unskilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 350,
+   "vda_daily": 206,
+   "total_daily": 556,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-mines-above_ground-semi_skilled",
+   "scheduled_employment": "mines",
+   "employment_label": "Specified non-coal mines (gypsum, barytes, bauxite, manganese, ... magnetite)",
+   "area": "above_ground",
+   "skill_category": "semi_skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 437,
+   "vda_daily": 256,
+   "total_daily": 693,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-mines-above_ground-skilled",
+   "scheduled_employment": "mines",
+   "employment_label": "Specified non-coal mines (gypsum, barytes, bauxite, manganese, ... magnetite)",
+   "area": "above_ground",
+   "skill_category": "skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 523,
+   "vda_daily": 304,
+   "total_daily": 827,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-mines-above_ground-highly_skilled",
+   "scheduled_employment": "mines",
+   "employment_label": "Specified non-coal mines (gypsum, barytes, bauxite, manganese, ... magnetite)",
+   "area": "above_ground",
+   "skill_category": "highly_skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 610,
+   "vda_daily": 354,
+   "total_daily": 964,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-mines-below_ground-unskilled",
+   "scheduled_employment": "mines",
+   "employment_label": "Specified non-coal mines (gypsum, barytes, bauxite, manganese, ... magnetite)",
+   "area": "below_ground",
+   "skill_category": "unskilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 437,
+   "vda_daily": 256,
+   "total_daily": 693,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-mines-below_ground-semi_skilled",
+   "scheduled_employment": "mines",
+   "employment_label": "Specified non-coal mines (gypsum, barytes, bauxite, manganese, ... magnetite)",
+   "area": "below_ground",
+   "skill_category": "semi_skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 523,
+   "vda_daily": 304,
+   "total_daily": 827,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-mines-below_ground-skilled",
+   "scheduled_employment": "mines",
+   "employment_label": "Specified non-coal mines (gypsum, barytes, bauxite, manganese, ... magnetite)",
+   "area": "below_ground",
+   "skill_category": "skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 610,
+   "vda_daily": 354,
+   "total_daily": 964,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-mines-below_ground-highly_skilled",
+   "scheduled_employment": "mines",
+   "employment_label": "Specified non-coal mines (gypsum, barytes, bauxite, manganese, ... magnetite)",
+   "area": "below_ground",
+   "skill_category": "highly_skilled",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 683,
+   "vda_daily": 395,
+   "total_daily": 1078,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-loading_unloading-A-all",
+   "scheduled_employment": "loading_unloading",
+   "employment_label": "Loading and unloading (railway goods sheds, godowns, warehouses, docks and ports, airports)",
+   "area": "A",
+   "skill_category": "",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 523,
+   "vda_daily": 304,
+   "total_daily": 827,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-loading_unloading-B-all",
+   "scheduled_employment": "loading_unloading",
+   "employment_label": "Loading and unloading (railway goods sheds, godowns, warehouses, docks and ports, airports)",
+   "area": "B",
+   "skill_category": "",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 437,
+   "vda_daily": 256,
+   "total_daily": 693,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-loading_unloading-C-all",
+   "scheduled_employment": "loading_unloading",
+   "employment_label": "Loading and unloading (railway goods sheds, godowns, warehouses, docks and ports, airports)",
+   "area": "C",
+   "skill_category": "",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 350,
+   "vda_daily": 206,
+   "total_daily": 556,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-sweeping_cleaning-A-all",
+   "scheduled_employment": "sweeping_cleaning",
+   "employment_label": "Sweeping and cleaning",
+   "area": "A",
+   "skill_category": "",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 523,
+   "vda_daily": 304,
+   "total_daily": 827,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-sweeping_cleaning-B-all",
+   "scheduled_employment": "sweeping_cleaning",
+   "employment_label": "Sweeping and cleaning",
+   "area": "B",
+   "skill_category": "",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 437,
+   "vda_daily": 256,
+   "total_daily": 693,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-sweeping_cleaning-C-all",
+   "scheduled_employment": "sweeping_cleaning",
+   "employment_label": "Sweeping and cleaning",
+   "area": "C",
+   "skill_category": "",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 350,
+   "vda_daily": 206,
+   "total_daily": 556,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-watch_ward_without_arms-A-all",
+   "scheduled_employment": "watch_ward_without_arms",
+   "employment_label": "Watch and ward (without arms)",
+   "area": "A",
+   "skill_category": "",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 637,
+   "vda_daily": 371,
+   "total_daily": 1008,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-watch_ward_without_arms-B-all",
+   "scheduled_employment": "watch_ward_without_arms",
+   "employment_label": "Watch and ward (without arms)",
+   "area": "B",
+   "skill_category": "",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 579,
+   "vda_daily": 339,
+   "total_daily": 918,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-watch_ward_without_arms-C-all",
+   "scheduled_employment": "watch_ward_without_arms",
+   "employment_label": "Watch and ward (without arms)",
+   "area": "C",
+   "skill_category": "",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 494,
+   "vda_daily": 287,
+   "total_daily": 781,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-watch_ward_with_arms-A-all",
+   "scheduled_employment": "watch_ward_with_arms",
+   "employment_label": "Watch and ward (with arms)",
+   "area": "A",
+   "skill_category": "",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 693,
+   "vda_daily": 401,
+   "total_daily": 1094,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-watch_ward_with_arms-B-all",
+   "scheduled_employment": "watch_ward_with_arms",
+   "employment_label": "Watch and ward (with arms)",
+   "area": "B",
+   "skill_category": "",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 637,
+   "vda_daily": 371,
+   "total_daily": 1008,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-04-watch_ward_with_arms-C-all",
+   "scheduled_employment": "watch_ward_with_arms",
+   "employment_label": "Watch and ward (with arms)",
+   "area": "C",
+   "skill_category": "",
+   "effective_from": "2026-04-01",
+   "effective_to": "2026-09-30",
+   "basic_daily": 579,
+   "vda_daily": 339,
+   "total_daily": 918,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf",
+    "ref": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf (CLC orders dated 30.03.2026, text layer)",
+    "status": "owner_supplied_unverified",
+    "note": "Official CLC orders (owner copy), transcribed from the PDF text layer and checked basic + VDA = total; the construction A-area unskilled total prints 821 where 523 + 304 = 827."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-agriculture-A-unskilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "A",
+   "skill_category": "unskilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 333,
+   "vda_daily": 204,
+   "total_daily": 537,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-agriculture-A-semi_skilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "A",
+   "skill_category": "semi_skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 364,
+   "vda_daily": 223,
+   "total_daily": 587,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-agriculture-A-skilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "A",
+   "skill_category": "skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 395,
+   "vda_daily": 242,
+   "total_daily": 637,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-agriculture-A-highly_skilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "A",
+   "skill_category": "highly_skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 438,
+   "vda_daily": 267,
+   "total_daily": 705,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-agriculture-B-unskilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "B",
+   "skill_category": "unskilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 303,
+   "vda_daily": 188,
+   "total_daily": 491,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-agriculture-B-semi_skilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "B",
+   "skill_category": "semi_skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 335,
+   "vda_daily": 204,
+   "total_daily": 539,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-agriculture-B-skilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "B",
+   "skill_category": "skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 364,
+   "vda_daily": 223,
+   "total_daily": 587,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-agriculture-B-highly_skilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "B",
+   "skill_category": "highly_skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 407,
+   "vda_daily": 248,
+   "total_daily": 655,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-agriculture-C-unskilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "C",
+   "skill_category": "unskilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 300,
+   "vda_daily": 186,
+   "total_daily": 486,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-agriculture-C-semi_skilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "C",
+   "skill_category": "semi_skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 307,
+   "vda_daily": 189,
+   "total_daily": 496,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-agriculture-C-skilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "C",
+   "skill_category": "skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 334,
+   "vda_daily": 204,
+   "total_daily": 538,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-agriculture-C-highly_skilled",
+   "scheduled_employment": "agriculture",
+   "employment_label": "Agriculture",
+   "area": "C",
+   "skill_category": "highly_skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 364,
+   "vda_daily": 223,
+   "total_daily": 587,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-construction-A-unskilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "unskilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 523,
+   "vda_daily": 317,
+   "total_daily": 840,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-construction-A-semi_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "semi_skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 579,
+   "vda_daily": 354,
+   "total_daily": 933,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-construction-A-skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 637,
+   "vda_daily": 387,
+   "total_daily": 1024,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-construction-A-highly_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "highly_skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 693,
+   "vda_daily": 418,
+   "total_daily": 1111,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-construction-B-unskilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "unskilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 437,
+   "vda_daily": 267,
+   "total_daily": 704,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-construction-B-semi_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "semi_skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 494,
+   "vda_daily": 300,
+   "total_daily": 794,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-construction-B-skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 579,
+   "vda_daily": 354,
+   "total_daily": 933,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-construction-B-highly_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "highly_skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 637,
+   "vda_daily": 387,
+   "total_daily": 1024,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-construction-C-unskilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "unskilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 350,
+   "vda_daily": 215,
+   "total_daily": 565,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-construction-C-semi_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "semi_skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 410,
+   "vda_daily": 251,
+   "total_daily": 661,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-construction-C-skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 494,
+   "vda_daily": 300,
+   "total_daily": 794,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-construction-C-highly_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "highly_skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 579,
+   "vda_daily": 354,
+   "total_daily": 933,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-mines-above_ground-unskilled",
+   "scheduled_employment": "mines",
+   "employment_label": "Specified non-coal mines (gypsum, barytes, bauxite, manganese, ... magnetite)",
+   "area": "above_ground",
+   "skill_category": "unskilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 350,
+   "vda_daily": 215,
+   "total_daily": 565,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-mines-above_ground-semi_skilled",
+   "scheduled_employment": "mines",
+   "employment_label": "Specified non-coal mines (gypsum, barytes, bauxite, manganese, ... magnetite)",
+   "area": "above_ground",
+   "skill_category": "semi_skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 437,
+   "vda_daily": 267,
+   "total_daily": 704,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-mines-above_ground-skilled",
+   "scheduled_employment": "mines",
+   "employment_label": "Specified non-coal mines (gypsum, barytes, bauxite, manganese, ... magnetite)",
+   "area": "above_ground",
+   "skill_category": "skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 523,
+   "vda_daily": 317,
+   "total_daily": 840,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-mines-above_ground-highly_skilled",
+   "scheduled_employment": "mines",
+   "employment_label": "Specified non-coal mines (gypsum, barytes, bauxite, manganese, ... magnetite)",
+   "area": "above_ground",
+   "skill_category": "highly_skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 610,
+   "vda_daily": 369,
+   "total_daily": 979,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-mines-below_ground-unskilled",
+   "scheduled_employment": "mines",
+   "employment_label": "Specified non-coal mines (gypsum, barytes, bauxite, manganese, ... magnetite)",
+   "area": "below_ground",
+   "skill_category": "unskilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 437,
+   "vda_daily": 267,
+   "total_daily": 704,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-mines-below_ground-semi_skilled",
+   "scheduled_employment": "mines",
+   "employment_label": "Specified non-coal mines (gypsum, barytes, bauxite, manganese, ... magnetite)",
+   "area": "below_ground",
+   "skill_category": "semi_skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 523,
+   "vda_daily": 317,
+   "total_daily": 840,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-mines-below_ground-skilled",
+   "scheduled_employment": "mines",
+   "employment_label": "Specified non-coal mines (gypsum, barytes, bauxite, manganese, ... magnetite)",
+   "area": "below_ground",
+   "skill_category": "skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 610,
+   "vda_daily": 369,
+   "total_daily": 979,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-mines-below_ground-highly_skilled",
+   "scheduled_employment": "mines",
+   "employment_label": "Specified non-coal mines (gypsum, barytes, bauxite, manganese, ... magnetite)",
+   "area": "below_ground",
+   "skill_category": "highly_skilled",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 683,
+   "vda_daily": 412,
+   "total_daily": 1095,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-loading_unloading-A-all",
+   "scheduled_employment": "loading_unloading",
+   "employment_label": "Loading and unloading (railway goods sheds, godowns, warehouses, docks and ports, airports)",
+   "area": "A",
+   "skill_category": "",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 523,
+   "vda_daily": 317,
+   "total_daily": 840,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-loading_unloading-B-all",
+   "scheduled_employment": "loading_unloading",
+   "employment_label": "Loading and unloading (railway goods sheds, godowns, warehouses, docks and ports, airports)",
+   "area": "B",
+   "skill_category": "",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 437,
+   "vda_daily": 267,
+   "total_daily": 704,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-loading_unloading-C-all",
+   "scheduled_employment": "loading_unloading",
+   "employment_label": "Loading and unloading (railway goods sheds, godowns, warehouses, docks and ports, airports)",
+   "area": "C",
+   "skill_category": "",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 350,
+   "vda_daily": 215,
+   "total_daily": 565,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-sweeping_cleaning-A-all",
+   "scheduled_employment": "sweeping_cleaning",
+   "employment_label": "Sweeping and cleaning",
+   "area": "A",
+   "skill_category": "",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 523,
+   "vda_daily": 317,
+   "total_daily": 840,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-sweeping_cleaning-B-all",
+   "scheduled_employment": "sweeping_cleaning",
+   "employment_label": "Sweeping and cleaning",
+   "area": "B",
+   "skill_category": "",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 437,
+   "vda_daily": 267,
+   "total_daily": 704,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-sweeping_cleaning-C-all",
+   "scheduled_employment": "sweeping_cleaning",
+   "employment_label": "Sweeping and cleaning",
+   "area": "C",
+   "skill_category": "",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 350,
+   "vda_daily": 215,
+   "total_daily": 565,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-watch_ward_without_arms-A-all",
+   "scheduled_employment": "watch_ward_without_arms",
+   "employment_label": "Watch and ward (without arms)",
+   "area": "A",
+   "skill_category": "",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 637,
+   "vda_daily": 387,
+   "total_daily": 1024,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-watch_ward_without_arms-B-all",
+   "scheduled_employment": "watch_ward_without_arms",
+   "employment_label": "Watch and ward (without arms)",
+   "area": "B",
+   "skill_category": "",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 579,
+   "vda_daily": 354,
+   "total_daily": 933,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-watch_ward_without_arms-C-all",
+   "scheduled_employment": "watch_ward_without_arms",
+   "employment_label": "Watch and ward (without arms)",
+   "area": "C",
+   "skill_category": "",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 494,
+   "vda_daily": 300,
+   "total_daily": 794,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-watch_ward_with_arms-A-all",
+   "scheduled_employment": "watch_ward_with_arms",
+   "employment_label": "Watch and ward (with arms)",
+   "area": "A",
+   "skill_category": "",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 693,
+   "vda_daily": 418,
+   "total_daily": 1111,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-watch_ward_with_arms-B-all",
+   "scheduled_employment": "watch_ward_with_arms",
+   "employment_label": "Watch and ward (with arms)",
+   "area": "B",
+   "skill_category": "",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 637,
+   "vda_daily": 387,
+   "total_daily": 1024,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2026-10-watch_ward_with_arms-C-all",
+   "scheduled_employment": "watch_ward_with_arms",
+   "employment_label": "Watch and ward (with arms)",
+   "area": "C",
+   "skill_category": "",
+   "effective_from": "2026-10-01",
+   "effective_to": "",
+   "basic_daily": 579,
+   "vda_daily": 354,
+   "total_daily": 933,
+   "source": {
+    "url": "https://www.staffnews.in/?p=168800",
+    "ref": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)"
+   },
+   "provenance": {
+    "source": "https://www.staffnews.in/?p=168800 (consolidated table of the order dated 30.09.2026)",
+    "status": "corroborated_secondary",
+    "note": "Single secondary table for the VDA amounts; the basic rates match the official April 2026 orders and the CPI-IW move (424.80 to 431.42) is reported by https://www.karmactive.com/?p=281711. The official order in the owner's folder is a scanned image not machine-read here: verify against it."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-10-construction-A-unskilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "unskilled",
+   "effective_from": "2024-10-01",
+   "effective_to": "2025-03-31",
+   "basic_daily": 523,
+   "vda_daily": 260,
+   "total_daily": 783,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 4,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 4"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 4",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-10-construction-B-unskilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "unskilled",
+   "effective_from": "2024-10-01",
+   "effective_to": "2025-03-31",
+   "basic_daily": 437,
+   "vda_daily": 218,
+   "total_daily": 655,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 5,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 5"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 5",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-10-construction-C-unskilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "unskilled",
+   "effective_from": "2024-10-01",
+   "effective_to": "2025-03-31",
+   "basic_daily": 350,
+   "vda_daily": 176,
+   "total_daily": 526,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 6,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 6"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 6",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-10-construction-A-semi_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "semi_skilled",
+   "effective_from": "2024-10-01",
+   "effective_to": "2025-03-31",
+   "basic_daily": 579,
+   "vda_daily": 289,
+   "total_daily": 868,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 7,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 7"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 7",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-10-construction-B-semi_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "semi_skilled",
+   "effective_from": "2024-10-01",
+   "effective_to": "2025-03-31",
+   "basic_daily": 494,
+   "vda_daily": 245,
+   "total_daily": 739,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 8,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 8"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 8",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-10-construction-C-semi_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "semi_skilled",
+   "effective_from": "2024-10-01",
+   "effective_to": "2025-03-31",
+   "basic_daily": 410,
+   "vda_daily": 204,
+   "total_daily": 614,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 9,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 9"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 9",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-10-construction-A-skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "skilled",
+   "effective_from": "2024-10-01",
+   "effective_to": "2025-03-31",
+   "basic_daily": 637,
+   "vda_daily": 317,
+   "total_daily": 954,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 10,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 10"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 10",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-10-construction-B-skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "skilled",
+   "effective_from": "2024-10-01",
+   "effective_to": "2025-03-31",
+   "basic_daily": 579,
+   "vda_daily": 289,
+   "total_daily": 868,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 11,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 11"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 11",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-10-construction-C-skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "skilled",
+   "effective_from": "2024-10-01",
+   "effective_to": "2025-03-31",
+   "basic_daily": 494,
+   "vda_daily": 245,
+   "total_daily": 739,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 12,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 12"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 12",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-10-construction-A-highly_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "highly_skilled",
+   "effective_from": "2024-10-01",
+   "effective_to": "2025-03-31",
+   "basic_daily": 693,
+   "vda_daily": 342,
+   "total_daily": 1035,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 13,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 13"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 13",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-10-construction-B-highly_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "highly_skilled",
+   "effective_from": "2024-10-01",
+   "effective_to": "2025-03-31",
+   "basic_daily": 637,
+   "vda_daily": 317,
+   "total_daily": 954,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 14,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 14"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 14",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-10-construction-C-highly_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "highly_skilled",
+   "effective_from": "2024-10-01",
+   "effective_to": "2025-03-31",
+   "basic_daily": 579,
+   "vda_daily": 289,
+   "total_daily": 868,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 15,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 15"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 15",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-04-construction-A-unskilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "unskilled",
+   "effective_from": "2024-04-01",
+   "effective_to": "2024-09-30",
+   "basic_daily": 523,
+   "vda_daily": 255,
+   "total_daily": 778,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 24,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 24"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 24",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-04-construction-B-unskilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "unskilled",
+   "effective_from": "2024-04-01",
+   "effective_to": "2024-09-30",
+   "basic_daily": 437,
+   "vda_daily": 214,
+   "total_daily": 651,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 25,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 25"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 25",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-04-construction-C-unskilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "unskilled",
+   "effective_from": "2024-04-01",
+   "effective_to": "2024-09-30",
+   "basic_daily": 350,
+   "vda_daily": 172,
+   "total_daily": 522,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 26,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 26"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 26",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-04-construction-A-semi_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "semi_skilled",
+   "effective_from": "2024-04-01",
+   "effective_to": "2024-09-30",
+   "basic_daily": 579,
+   "vda_daily": 283,
+   "total_daily": 862,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 27,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 27"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 27",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-04-construction-B-semi_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "semi_skilled",
+   "effective_from": "2024-04-01",
+   "effective_to": "2024-09-30",
+   "basic_daily": 494,
+   "vda_daily": 240,
+   "total_daily": 734,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 28,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 28"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 28",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-04-construction-C-semi_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "semi_skilled",
+   "effective_from": "2024-04-01",
+   "effective_to": "2024-09-30",
+   "basic_daily": 410,
+   "vda_daily": 200,
+   "total_daily": 610,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 29,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 29"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 29",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-04-construction-A-skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "skilled",
+   "effective_from": "2024-04-01",
+   "effective_to": "2024-09-30",
+   "basic_daily": 637,
+   "vda_daily": 311,
+   "total_daily": 948,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 30,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 30"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 30",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-04-construction-B-skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "skilled",
+   "effective_from": "2024-04-01",
+   "effective_to": "2024-09-30",
+   "basic_daily": 579,
+   "vda_daily": 283,
+   "total_daily": 862,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 31,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 31"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 31",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-04-construction-C-skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "skilled",
+   "effective_from": "2024-04-01",
+   "effective_to": "2024-09-30",
+   "basic_daily": 494,
+   "vda_daily": 240,
+   "total_daily": 734,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 32,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 32"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 32",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-04-construction-A-highly_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "highly_skilled",
+   "effective_from": "2024-04-01",
+   "effective_to": "2024-09-30",
+   "basic_daily": 693,
+   "vda_daily": 335,
+   "total_daily": 1028,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 33,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 33"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 33",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-04-construction-B-highly_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "highly_skilled",
+   "effective_from": "2024-04-01",
+   "effective_to": "2024-09-30",
+   "basic_daily": 637,
+   "vda_daily": 311,
+   "total_daily": 948,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 34,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 34"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 34",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2024-04-construction-C-highly_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "highly_skilled",
+   "effective_from": "2024-04-01",
+   "effective_to": "2024-09-30",
+   "basic_daily": 579,
+   "vda_daily": 283,
+   "total_daily": 862,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 35,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 35"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 35",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-10-construction-A-unskilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "unskilled",
+   "effective_from": "2023-10-01",
+   "effective_to": "2024-03-31",
+   "basic_daily": 523,
+   "vda_daily": 228,
+   "total_daily": 751,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 43,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 43"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 43",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-10-construction-B-unskilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "unskilled",
+   "effective_from": "2023-10-01",
+   "effective_to": "2024-03-31",
+   "basic_daily": 437,
+   "vda_daily": 191,
+   "total_daily": 628,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 44,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 44"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 44",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-10-construction-C-unskilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "unskilled",
+   "effective_from": "2023-10-01",
+   "effective_to": "2024-03-31",
+   "basic_daily": 350,
+   "vda_daily": 154,
+   "total_daily": 504,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 45,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 45"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 45",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-10-construction-A-semi_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "semi_skilled",
+   "effective_from": "2023-10-01",
+   "effective_to": "2024-03-31",
+   "basic_daily": 579,
+   "vda_daily": 253,
+   "total_daily": 832,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 46,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 46"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 46",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-10-construction-B-semi_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "semi_skilled",
+   "effective_from": "2023-10-01",
+   "effective_to": "2024-03-31",
+   "basic_daily": 494,
+   "vda_daily": 215,
+   "total_daily": 709,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 47,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 47"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 47",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-10-construction-C-semi_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "semi_skilled",
+   "effective_from": "2023-10-01",
+   "effective_to": "2024-03-31",
+   "basic_daily": 410,
+   "vda_daily": 179,
+   "total_daily": 589,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 48,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 48"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 48",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-10-construction-A-skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "skilled",
+   "effective_from": "2023-10-01",
+   "effective_to": "2024-03-31",
+   "basic_daily": 637,
+   "vda_daily": 278,
+   "total_daily": 915,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 49,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 49"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 49",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-10-construction-B-skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "skilled",
+   "effective_from": "2023-10-01",
+   "effective_to": "2024-03-31",
+   "basic_daily": 579,
+   "vda_daily": 253,
+   "total_daily": 832,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 50,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 50"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 50",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-10-construction-C-skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "skilled",
+   "effective_from": "2023-10-01",
+   "effective_to": "2024-03-31",
+   "basic_daily": 494,
+   "vda_daily": 215,
+   "total_daily": 709,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 51,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 51"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 51",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-10-construction-A-highly_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "highly_skilled",
+   "effective_from": "2023-10-01",
+   "effective_to": "2024-03-31",
+   "basic_daily": 693,
+   "vda_daily": 299,
+   "total_daily": 992,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 52,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 52"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 52",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-10-construction-B-highly_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "highly_skilled",
+   "effective_from": "2023-10-01",
+   "effective_to": "2024-03-31",
+   "basic_daily": 637,
+   "vda_daily": 278,
+   "total_daily": 915,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 53,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 53"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 53",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-10-construction-C-highly_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "highly_skilled",
+   "effective_from": "2023-10-01",
+   "effective_to": "2024-03-31",
+   "basic_daily": 579,
+   "vda_daily": 253,
+   "total_daily": 832,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 54,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 54"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 54",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-04-construction-A-unskilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "unskilled",
+   "effective_from": "2023-04-01",
+   "effective_to": "2023-09-30",
+   "basic_daily": 523,
+   "vda_daily": 213,
+   "total_daily": 736,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 63,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 63"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 63",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-04-construction-B-unskilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "unskilled",
+   "effective_from": "2023-04-01",
+   "effective_to": "2023-09-30",
+   "basic_daily": 437,
+   "vda_daily": 179,
+   "total_daily": 616,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 64,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 64"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 64",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-04-construction-C-unskilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "unskilled",
+   "effective_from": "2023-04-01",
+   "effective_to": "2023-09-30",
+   "basic_daily": 350,
+   "vda_daily": 144,
+   "total_daily": 494,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 65,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 65"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 65",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-04-construction-A-semi_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "semi_skilled",
+   "effective_from": "2023-04-01",
+   "effective_to": "2023-09-30",
+   "basic_daily": 579,
+   "vda_daily": 237,
+   "total_daily": 816,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 66,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 66"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 66",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-04-construction-B-semi_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "semi_skilled",
+   "effective_from": "2023-04-01",
+   "effective_to": "2023-09-30",
+   "basic_daily": 494,
+   "vda_daily": 201,
+   "total_daily": 695,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 67,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 67"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 67",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-04-construction-C-semi_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "semi_skilled",
+   "effective_from": "2023-04-01",
+   "effective_to": "2023-09-30",
+   "basic_daily": 410,
+   "vda_daily": 167,
+   "total_daily": 577,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 68,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 68"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 68",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-04-construction-A-skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "skilled",
+   "effective_from": "2023-04-01",
+   "effective_to": "2023-09-30",
+   "basic_daily": 637,
+   "vda_daily": 260,
+   "total_daily": 897,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 69,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 69"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 69",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-04-construction-B-skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "skilled",
+   "effective_from": "2023-04-01",
+   "effective_to": "2023-09-30",
+   "basic_daily": 579,
+   "vda_daily": 237,
+   "total_daily": 816,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 70,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 70"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 70",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-04-construction-C-skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "skilled",
+   "effective_from": "2023-04-01",
+   "effective_to": "2023-09-30",
+   "basic_daily": 494,
+   "vda_daily": 201,
+   "total_daily": 695,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 71,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 71"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 71",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-04-construction-A-highly_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "A",
+   "skill_category": "highly_skilled",
+   "effective_from": "2023-04-01",
+   "effective_to": "2023-09-30",
+   "basic_daily": 693,
+   "vda_daily": 280,
+   "total_daily": 973,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 72,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 72"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 72",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-04-construction-B-highly_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "B",
+   "skill_category": "highly_skilled",
+   "effective_from": "2023-04-01",
+   "effective_to": "2023-09-30",
+   "basic_daily": 637,
+   "vda_daily": 260,
+   "total_daily": 897,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 73,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 73"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 73",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  },
+  {
+   "id": "CMW-2023-04-construction-C-highly_skilled",
+   "scheduled_employment": "construction",
+   "employment_label": "Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines)",
+   "area": "C",
+   "skill_category": "highly_skilled",
+   "effective_from": "2023-04-01",
+   "effective_to": "2023-09-30",
+   "basic_daily": 579,
+   "vda_daily": 237,
+   "total_daily": 816,
+   "source": {
+    "file": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx",
+    "sheet": "Central 2024-2025",
+    "row": 74,
+    "ref": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 74"
+   },
+   "provenance": {
+    "source": "Minimum wages PAN India along with Notifications/Central mw 2024 - 2025.xlsx / Central 2024-2025 row 74",
+    "status": "owner_supplied_unverified",
+    "note": "Owner workbook; construction only for these periods."
+   },
+   "daily_basis": true
+  }
+ ]
+}
