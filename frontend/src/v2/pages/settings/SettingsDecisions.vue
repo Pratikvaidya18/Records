@@ -10,7 +10,7 @@
 import {computed, onMounted, reactive, ref} from 'vue';
 import ApiAlert from '../../components/ApiAlert.vue';
 import RLink from '../../components/RLink.vue';
-import {api} from '../../api.js';
+import {api, session} from '../../api.js';
 import {when} from '../../components/admin/adminUi.js';
 import {loadEnvSettings} from '../../settings.js';
 
@@ -58,7 +58,7 @@ function showValue(it, v) {
   if (v === null || v === undefined) return 'inherited';
   if (it.schema?.unit === 'bytes' && typeof v === 'number') return `${Math.round(v / 1048576)} MB`;
   if (it.schema?.type === 'rule_overrides') { const n = Object.keys(v).length; return n ? `${n} rule override(s)` : 'catalogue as built (no overrides)'; }
-  if (it.schema?.type === 'int_map') return Object.entries(v).map(([k, n]) => `${k} ${n}`).join(', ');
+  if (it.schema?.type === 'int_map') return (it.schema.keys || Object.keys(v)).filter(k => k in v).map(k => `${k} ${v[k]}`).join(', ');
   if (Array.isArray(v)) return v.join(', ');
   return String(v) + (it.schema?.unit && it.schema.unit !== 'bytes' ? ' ' + it.schema.unit : '');
 }
@@ -220,14 +220,14 @@ async function doImport(apply) {
       <div class="r-card-head"><h2>Waiting for approval ({{ st.pending.length }})</h2></div>
       <ul class="r-actions-list">
         <li v-for="c in st.pending" :key="c.id">
-          <span><strong class="r-mono">{{ c.key }}</strong> at {{ c.scope }}{{ c.scope_id ? ' ' + c.scope_id : '' }}: {{ show(c.old) }} → {{ show(c.new) }} · {{ c.requested_by }} · {{ c.reason }}<template v-if="c.decision_note"> · note: {{ c.decision_note }}</template></span>
+          <span><strong class="r-mono">{{ c.key }}</strong> at {{ c.scope }}{{ c.scope_id ? ' ' + c.scope_id : '' }}: {{ c.old === null ? 'inherited' : show(c.old) }} → {{ show(c.new) }} · {{ c.requested_by }} · {{ c.reason }}<template v-if="c.decision_note"> · note: {{ c.decision_note }}</template></span>
           <span class="r-set-actions">
             <template v-if="st.can_approve">
               <input v-model="decide.note" :aria-label="'Review note for ' + c.key" placeholder="Review note" @focus="decide.id = c.id" />
               <button type="button" class="r-btn r-primary r-xs" @click="decideChange(c, 'approve')">Approve</button>
               <button type="button" class="r-btn r-xs" @click="decideChange(c, 'reject')">Reject</button>
             </template>
-            <button type="button" class="r-btn r-xs" @click="withdraw(c)">Withdraw</button>
+            <button v-if="c.requested_by === session.user?.email" type="button" class="r-btn r-xs" @click="withdraw(c)">Withdraw</button>
           </span>
         </li>
       </ul>
@@ -300,7 +300,7 @@ async function doImport(apply) {
               <div v-else-if="it.schema.type === 'rule_overrides'" class="r-set-rules">
                 <table class="r-table r-xs"><thead><tr><th>Rule id</th><th>Plan tier</th><th>Severity</th><th>Runs</th><th></th></tr></thead>
                   <tbody><tr v-for="(r, i) in form.rows" :key="i">
-                    <td><input v-model="r.id" :aria-label="'Rule id ' + (i + 1)" placeholder="e.g. MINW-001" /></td>
+                    <td><input v-model="r.id" :aria-label="'Rule id ' + (i + 1)" placeholder="e.g. MINI-077" /></td>
                     <td><select v-model="r.tier" :aria-label="'Tier ' + (i + 1)"><option value="">as catalogue</option><option v-for="t in it.schema.tiers" :key="t" :value="t">{{ t }}</option></select></td>
                     <td><select v-model="r.severity" :aria-label="'Severity ' + (i + 1)"><option value="">as catalogue</option><option v-for="t in it.schema.severities" :key="t" :value="t">{{ t }}</option></select></td>
                     <td><select v-model="r.active" :aria-label="'Runs ' + (i + 1)"><option value="">as catalogue</option><option value="true">on</option><option value="false">off</option></select></td>
