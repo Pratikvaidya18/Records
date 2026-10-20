@@ -1,0 +1,6 @@
+health (GET /api/v2/plans) 200
+login 200
+dataset Karma Demo Manufacturing Pvt Ltd — synthetic demonstration data
+bundle 202 bdl_00586e7d0959bcd7b501f9b1
+bundle status done done karma-lc-central-code-wages-v-wage-slip pages=1
+zip 200 129676 bytes 41.4s

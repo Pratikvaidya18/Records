@@ -1,0 +1,2 @@
+ok  	interim-registers/compliance	35.383s
+exit 0

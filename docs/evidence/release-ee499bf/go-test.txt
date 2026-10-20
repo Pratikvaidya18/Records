@@ -1,0 +1,26 @@
+ok  	interim-registers	62.441s
+ok  	interim-registers/access	0.029s
+ok  	interim-registers/commercial	0.193s
+ok  	interim-registers/compliance	5.485s
+ok  	interim-registers/decimal	0.003s
+ok  	interim-registers/integration	0.153s
+ok  	interim-registers/internal/collectionplan	0.020s
+ok  	interim-registers/internal/establishmentscope	2.254s
+ok  	interim-registers/internal/formtpreview	0.423s
+ok  	interim-registers/internal/formtsourceoutput	9.863s
+ok  	interim-registers/library	4.627s
+ok  	interim-registers/newrulesandbox	0.007s
+ok  	interim-registers/notices	28.355s
+ok  	interim-registers/pdfdoc	0.052s
+ok  	interim-registers/platform	364.604s
+ok  	interim-registers/privacy	0.216s
+ok  	interim-registers/recordpack	0.038s
+ok  	interim-registers/render	2.233s
+ok  	interim-registers/returns	0.105s
+ok  	interim-registers/returnsout	16.669s
+ok  	interim-registers/rrlib	57.497s
+ok  	interim-registers/signing	0.334s
+ok  	interim-registers/statutory	29.024s
+ok  	interim-registers/wagebridge	0.174s
+ok  	interim-registers/workforce	0.038s
+exit 0

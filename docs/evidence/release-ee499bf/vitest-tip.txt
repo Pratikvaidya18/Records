@@ -1,0 +1,30 @@
+
+ RUN  v5.0.5 /tmp/claude-0/-home-user-Records/2570bc23-5666-5c87-8435-b99f022fd9b6/scratchpad/rel/frontend
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+
+ Test Files  57 passed (57)
+      Tests  781 passed (781)
+   Start at  20:45:39
+   Duration  157.24s (tests 54%, environment 28%, import 16%, transform 2%)
+
+Environment  jsdom was created 57 times · 41.77s total, 28% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
