@@ -119,3 +119,30 @@ test('the Employee documents quick bundle starts a run for the chosen location',
   expect(sent(mock, 'POST', '/employee-docs/runs')).toEqual({dataset_id: 'ds-demo', location_id: 'loc-chn', period: '2026-09'});
   expect(card.text()).toContain('Preparing 11 employee document(s) for Chennai contractor site.');
 });
+
+test('register bundle Sign step signs in the prescribed capacities and lists forms for another signatory', async () => {
+  const {mount} = await import('@vue/test-utils');
+  const {createMockApi} = await import('../src/v2/testing/mockApi.js');
+  const {settle: s2} = await import('../src/v2/testing/harness.js');
+  const BundleSign = (await import('../src/v2/components/BundleSign.vue')).default;
+  let versions = [];
+  const mock = createMockApi({routes: {
+    'GET /bundles/b-1/signed': () => json(200, {versions, signing: {available: true, provider: 'pem', test_only: true}, plan: [
+      {n: 1, form_code: 'Form XIII', signatory: {party: 'employer', capacity: 'Employer'}, signable: true},
+      {n: 2, form_code: 'Form XXIII', signatory: {party: 'manager', capacity: 'Manager'}, signable: true},
+      {n: 3, form_code: 'Form XVI', signatory: {party: 'contractor', capacity: 'Contractor'}, signable: false, reason: "The form prescribes the contractor's signature; the contractor signs it in its own workspace."},
+    ]}),
+    'POST /bundles/b-1/sign': () => { versions = [{n: 1, signed: 2, unsigned: 1, name: 'Asha Rao', designation: 'HR Manager', provider: 'pem', test_only: true}]; return json(200, {n: 1, signed: 2, unsigned: 1}); },
+    'GET /bundles/b-1/signed/1/verify': () => json(200, {version: 1, signed: 2, valid: 2}),
+  }});
+  vi.stubGlobal('fetch', vi.fn(mock.fetch));
+  const w = mount(BundleSign, {props: {bundleId: 'b-1'}});
+  await s2();
+  expect(w.text()).toContain('Employer (1), Manager (1)');
+  expect(w.find('[data-test=bs-others]').text()).toContain("Form XVI — The form prescribes the contractor's signature");
+  await w.find('[data-test=bs-sign]').trigger('click'); await s2();
+  expect(apiCalls(mock, 'POST', '/bundles/b-1/sign').length).toBe(1);
+  expect(w.find('[data-test=bs-msg]').text()).toBe('Signed 2 register(s) as version 1. 1 left for another signatory.');
+  await w.find('[data-test=bs-verify-1]').trigger('click'); await s2();
+  expect(w.find('[data-test=bs-ver-1]').text()).toContain('2 of 2 valid');
+});

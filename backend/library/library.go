@@ -42,6 +42,11 @@ const OwnerTemplateOrigin = "owner_template_v3"
 // official form published by a government department.
 const ResearchedOrigin = "researched_official"
 
+// GazetteCopyOrigin marks a Labour Code format transcribed word for word from
+// the rules' Gazette text (e.g. OSH (Central) Rules 2026, rule 6), with the
+// copy's address and retrieval date in Source.Cite.
+const GazetteCopyOrigin = "researched_gazette_copy"
+
 // VerifiedOrigin is FormatSource.Origin for a layout a reviewed release
 // verified against the notified form; coverage counts it as official.
 const VerifiedOrigin = "verified_official"
@@ -280,7 +285,9 @@ var (
 	calcKeys   = set("serial", "period", "total_earnings", "total_deductions", "basic_da",
 		"age", "age_sex", "name_address", "period_from", "period_to", "period_wages", "ot_hours_wages", "count_men", "count_women",
 		"period_from_to", "allowances", "home_state_district", "displacement_paid", "journey_paid",
-		"year_days_worked", "year_salary_wage", "cal_year_days_worked")
+		"year_days_worked", "year_salary_wage", "cal_year_days_worked",
+		// letter of appointment particulars, OSH (Central) Rules 2026 rule 6 (statutory/appointment.go)
+		"appt_uan_esi", "appt_employment_type", "appt_social_security", "appt_maternity")
 	eventKinds  = set("fines", "damages", "advances", "recoveries")
 	eventFields = set("date", "amount", "particulars", "installment", "showed_cause", "heard_by", "first_recovery", "last_recovery", "repaid", "realised_on",
 		"date_amount", "particulars_date", "type")
