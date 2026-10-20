@@ -28,52 +28,20 @@ import (
 	"time"
 
 	"interim-registers/signing"
+	"interim-registers/statutory"
 	"interim-registers/workforce"
 )
 
-// registerSignatory is the capacity a form prescribes for its signature.
-type registerSignatory struct {
-	Party    string `json:"party"`    // employer | manager | occupier | principal_employer | contractor
-	Capacity string `json:"capacity"` // printed in the signature block
-	Basis    string `json:"basis"`    // the form's own words, or why the default applies
-}
+// registerSignatory is the capacity a register is signed in: set in the
+// register builder, else the form's own signature line, else the employer
+// (statutory.SignatoryOf, D-025).
+type registerSignatory = statutory.Signatory
 
-func signatoryFor(e workforce.FormatEntry) registerSignatory {
-	lines := append([]string{}, e.FooterLines...)
-	for _, h := range e.HeaderFields {
-		if strings.HasPrefix(h.Binding, "sign.") {
-			lines = append(lines, h.Label)
-		}
-	}
-	for _, c := range e.Columns {
-		if c.Binding == "sign.employer" {
-			lines = append(lines, c.Label)
-		}
-	}
-	for _, l := range lines {
-		t := strings.ToLower(l)
-		if !strings.Contains(t, "sign") && !strings.Contains(t, "employer") && !strings.Contains(t, "manager") {
-			continue
-		}
-		switch {
-		case strings.Contains(t, "principal employer"):
-			return registerSignatory{"principal_employer", "Principal employer's representative", strings.TrimSpace(l)}
-		case strings.Contains(t, "contractor"):
-			return registerSignatory{"contractor", "Contractor", strings.TrimSpace(l)}
-		case strings.Contains(t, "occupier"):
-			return registerSignatory{"occupier", "Occupier", strings.TrimSpace(l)}
-		case strings.Contains(t, "manager"):
-			return registerSignatory{"manager", "Manager", strings.TrimSpace(l)}
-		case strings.Contains(t, "employer"):
-			return registerSignatory{"employer", "Employer", strings.TrimSpace(l)}
-		}
-	}
-	return registerSignatory{"employer", "Employer", "The form names no signatory; signed as the employer who maintains the register."}
-}
+func signatoryFor(e workforce.FormatEntry) registerSignatory { return statutory.SignatoryOf(e) }
 
 // signableBy reports whether an organisation of this kind may sign in the
 // prescribed capacity.
-func (r registerSignatory) signableBy(orgKind string) (bool, string) {
+func signableBy(r registerSignatory, orgKind string) (bool, string) {
 	switch {
 	case r.Party == "contractor" && orgKind != "contractor":
 		return false, "The form prescribes the contractor's signature; the contractor signs it in its own workspace."
@@ -85,15 +53,18 @@ func (r registerSignatory) signableBy(orgKind string) (bool, string) {
 
 // SignedRegister is one register in a signed version.
 type SignedRegister struct {
-	N         int               `json:"n"`
-	Path      string            `json:"path"`
-	FormCode  string            `json:"form_code"`
-	Title     string            `json:"title"`
-	Location  string            `json:"location"`
-	Period    string            `json:"period"`
-	Signatory registerSignatory `json:"signatory"`
-	Signed    bool              `json:"signed"`
-	Reason    string            `json:"reason,omitempty"`
+	N          int               `json:"n"`
+	Path       string            `json:"path"`
+	FormatID   string            `json:"format_id"`
+	LocationID string            `json:"location_id"`
+	Contractor string            `json:"contractor,omitempty"`
+	FormCode   string            `json:"form_code"`
+	Title      string            `json:"title"`
+	Location   string            `json:"location"`
+	Period     string            `json:"period"`
+	Signatory  registerSignatory `json:"signatory"`
+	Signed     bool              `json:"signed"`
+	Reason     string            `json:"reason,omitempty"`
 	*signing.Result
 }
 
@@ -151,7 +122,7 @@ func (s *Server) handleBundleSign(w http.ResponseWriter, r *http.Request, p para
 	if b.Status != "done" && b.Status != "partial" {
 		return errf(http.StatusConflict, "bundle_not_ready", "bundle is %s; registers are signed when it is done", b.Status)
 	}
-	signer := empDocSigner()
+	signer := empDocSignerFor(s) // workstream K: signing provider settings
 	st := signer.Status()
 	if !st.Available {
 		return &apiError{Status: http.StatusConflict, Code: "signer_unavailable", Msg: st.Reason, Extra: map[string]any{"provider": st.Provider}}
@@ -176,8 +147,8 @@ func (s *Server) handleBundleSign(w http.ResponseWriter, r *http.Request, p para
 			continue
 		}
 		entry, _ := lib.Get(it.FormatID)
-		reg := SignedRegister{N: it.N, Path: it.PDFPath, FormCode: it.FormCode, Title: it.Title, Location: it.LocationName, Period: it.Period, Signatory: signatoryFor(entry)}
-		if ok, why := reg.Signatory.signableBy(org.Kind); !ok {
+		reg := SignedRegister{N: it.N, Path: it.PDFPath, FormatID: it.FormatID, LocationID: it.LocationID, Contractor: it.Contractor, FormCode: it.FormCode, Title: it.Title, Location: it.LocationName, Period: it.Period, Signatory: signatoryFor(entry)}
+		if ok, why := signableBy(reg.Signatory, org.Kind); !ok {
 			reg.Reason = why
 			ver.Registers = append(ver.Registers, reg)
 			ver.Unsigned++
@@ -308,7 +279,7 @@ func (s *Server) handleBundleSigned(w http.ResponseWriter, _ *http.Request, p pa
 		}
 		entry, _ := lib.Get(it.FormatID)
 		sg := signatoryFor(entry)
-		ok, why := sg.signableBy(org.Kind)
+		ok, why := signableBy(sg, org.Kind)
 		plan = append(plan, map[string]any{"n": it.N, "form_code": it.FormCode, "title": it.Title, "location": it.LocationName, "period": it.Period, "signatory": sg, "signable": ok, "reason": why})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"versions": vers, "plan": plan, "signing": s.empDocSigningStatus(b.OrgID)})

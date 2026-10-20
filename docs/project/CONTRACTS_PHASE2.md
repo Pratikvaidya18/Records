@@ -548,3 +548,18 @@ the portal (the item shows "proof file not uploaded yet"). PF and ESI rows are r
 (today one principal-employer login per contractor tenant); ECR file parsing (amounts are stated by the uploader).
 
 **F — grouped findings (PG-L08). To B (upload path):** set `Dataset.MappedFields` to the canonical fields the column mapping bound (`emp.<field>`, `month.<field>`, `earn.<key>`, `deduct.<key>`, `attendance`, `earnings`). With it, a repeated finding on an unbound field says "Column not mapped: …"; without it, the engine infers it only when no record of the upload has the field ("Column not mapped or empty: …"). `POST /validations` groups by default (`count`, `employees`, `members`, `cause` on the finding; `findings_before_grouping` on the report); send `"group": false` for individual findings. Advisory, insights and scores still receive individual findings.
+
+## Workstream K notes (settings, providers, two-factor sign-in)
+
+**To U (OCR).** Read the OCR provider through `s.OCRSettings() (OCRSettings, bool)` (`platform/providers_send.go`):
+`ok=false` means nothing is stored and the engine keeps its own defaults; otherwise honour `Enabled` (off = do not run
+OCR), `Mode` (`default` = the in-deployment engine, `vision` = the model endpoint), `Languages` (Tesseract codes such
+as `eng+hin+kan`), and for vision `VisionURL` with `VisionKey` (already resolved from its env/file reference; never log
+or return it). Vision mode sends client documents to a third party and is off unless the owner approved the provider.
+**To everyone sending messages.** Use `s.alertsNotifiers()["email"|"whatsapp"]` and `s.smsNotifier()`; they read the
+stored providers (environment as fallback) and send only when `RECORDS_NOTIFY_LIVE=1`. Links use `s.publicBaseURL()`.
+**Two-factor sign-in.** `POST /auth/login` answers `{mfa_required, challenge, methods}` for enrolled users; the client
+finishes with `POST /auth/mfa/verify {challenge, code}` (TOTP, recovery or emailed/SMS code; `POST /auth/mfa/otp`).
+Account screen CL-SEC-01 (`/auth/mfa`, `/auth/mfa/enrol`, `/enrol/confirm`, `/recovery-codes`, `/disable`;
+`/auth/mfa/reset/{user}` for administrators). A route may answer 403 `mfa_enrolment_required` when the organisation
+blocks unenrolled required users.

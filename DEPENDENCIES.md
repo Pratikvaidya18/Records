@@ -54,4 +54,9 @@ The preview expects `run_worker.py`, `author_workbooks.mjs`, `readback_workbooks
 - `RECORDS_ORIGINAL_TEMPLATE_TESTS=1` also requires `RECORDS_ORIGINAL_TEMPLATE_DIR` for separately supplied blank input workbooks. Otherwise that optional test is skipped.
 - Python privacy-vector regeneration needs the separately maintained `privacy-next` source. The included frozen vectors can still be tested without it; regeneration skips when absent.
 - `RECORDS_TEST_DSN` is a test database connection string, not a production setting. Never commit its value. Native PostgreSQL tests skip without an explicitly configured database.
+- `jsqr` **1.4.0** (npm, Apache-2.0, pure JavaScript, no dependencies; tarball sha256
+  `b5299b37917a1fe7a8cab9dd5cc6b8accf82663add80abe5bf7761a921cc6602`, integrity
+  `sha512-dxLob7q65Xg2DvstYkRpkYtmKm2sPJ9oFhrhmudT1dZvNFFTlroai3AWSpLey/w5vMcLBXRgOJsbXpdN9HzU/A==`): frontend dev
+  dependency, used only by `frontend/tests/v2-mfa-qr.test.js` to prove the server's two-factor enrolment QR codes decode
+  to the exact `otpauth://` address. It is never bundled into the application.
 - Native renderer and native Form T checks remain opt-in. Their environment flags and fixture requirements are defined in the relevant test source. A skipped test is not a passing integration.
