@@ -145,9 +145,11 @@ func TestNoticeProofUploadReviewCoverageAndExpiry(t *testing.T) {
 		t.Fatalf("after rejection: %v", c)
 	}
 	bExpect(t, admin.do("POST", "/notices/proofs/"+id+"/review", map[string]any{"decision": "accept"}), 409, "already_reviewed")
+	e.clock.Advance(time.Minute)
 	own := bExpect(t, proofUpload(admin, map[string]string{"location_id": blr, "item_id": itemID, "displayed_on": "2026-10-02"}, "n.jpg", proofJPEG(t, 64, 48, "2026:10:02 09:30:00")), 201, "")
 	bExpect(t, admin.do("POST", "/notices/proofs/"+own["id"].(string)+"/review", map[string]any{"decision": "accept"}), 403, "maker_checker")
 
+	e.clock.Advance(time.Minute)
 	up2 := bExpect(t, proofUpload(prep, map[string]string{"location_id": blr, "item_id": itemID, "displayed_on": "2026-10-03"}, "n2.jpg", proofJPEG(t, 64, 48, "2026:10:03 09:30:00")), 201, "")
 	bExpect(t, admin.do("POST", "/notices/proofs/"+up2["id"].(string)+"/review", map[string]any{"decision": "accept", "note": "clear"}), 200, "")
 	c := proofCover(t, admin, blr, itemID)
@@ -206,6 +208,7 @@ func TestNoticeProofStatusRenewalOnChange(t *testing.T) {
 	if c := noticeProofStatus(need, []NoticeProof{acc}, "2026-10-20", pol); c.Status != "proven" || c.ExpiresOn != "2027-04-01" {
 		t.Fatalf("unchanged: %+v", c)
 	}
+	acc.UploadedAt = time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
 	pending := NoticeProof{ID: "p2", Status: "pending", UploadedAt: time.Date(2026, 10, 19, 0, 0, 0, 0, time.UTC)}
 	acc.Fingerprint = "old-rates"
 	if c := noticeProofStatus(need, []NoticeProof{pending, acc}, "2026-10-20", pol); c.Status != "pending_review" {

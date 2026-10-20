@@ -294,7 +294,8 @@ func noticeProofStatus(need noticeProofNeed, proofs []NoticeProof, today string,
 			c.Status, c.Reason = "proven", "Accepted photograph on display since "+acc.DisplayedOn+"."
 		}
 	}
-	if c.Latest != nil && (acc == nil || c.Latest.ID != acc.ID) && c.Status != "proven" {
+	// Only an upload made after the accepted one can replace it.
+	if c.Latest != nil && (acc == nil || c.Latest.UploadedAt.After(acc.UploadedAt)) && c.Status != "proven" {
 		switch c.Latest.Status {
 		case "pending":
 			c.Status, c.Reason = "pending_review", "A photograph uploaded on "+c.Latest.UploadedAt.Format("2006-01-02")+" waits for review."
