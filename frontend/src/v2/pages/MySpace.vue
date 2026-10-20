@@ -9,6 +9,7 @@ import {ref, reactive, computed, onMounted, onUnmounted, nextTick, watch} from '
 import RLink from '../components/RLink.vue';
 import Icon from '../components/Icon.vue';
 import ChatCard from '../components/ChatCard.vue';
+import TemplateBuilder from '../components/TemplateBuilder.vue'; // workstream T
 import {session} from '../api.js';
 import {store, hasSampleData} from '../store.js';
 import {MENUS, access, P, can} from '../nav.js';
@@ -37,6 +38,7 @@ const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(p
 // ---- workspace shortcuts (menu work one click away), collapsible ----
 const SHORTCUTS_KEY = 'records.myspace.shortcuts';
 const shortcutsOpen = ref(true);
+const templateOpen = ref(false); // workstream T: "download my template"
 try { shortcutsOpen.value = localStorage.getItem(SHORTCUTS_KEY) !== 'closed'; } catch { /* storage unavailable */ }
 function toggleShortcuts() {
   shortcutsOpen.value = !shortcutsOpen.value;
@@ -233,6 +235,12 @@ const SOURCE = {menu: 'from the menu', rail: 'from the right rail'};
         <li v-for="s in shortcuts" :key="s.label"><RLink :to="s.to" class="r-ms-sc"><Icon :name="s.icon" :size="16" />{{ s.label }}</RLink></li>
       </ul>
     </nav>
+    <div v-if="can('source.read')" class="r-ms-tpl">
+      <button type="button" class="r-btn r-sm" :aria-expanded="templateOpen" aria-controls="ms-tpl" data-test="ms-template-toggle" @click="templateOpen = !templateOpen">
+        <Icon name="upload" :size="15" /> Download my template
+      </button>
+      <div v-if="templateOpen" id="ms-tpl" class="r-ms-tpl-panel"><TemplateBuilder heading="Your input template" /></div>
+    </div>
 
     <p v-if="historyError" class="r-ms-histerr r-xs" role="status">Earlier messages could not be loaded ({{ historyError.message }}). New messages may not be saved.</p>
 
@@ -424,4 +432,6 @@ const SOURCE = {menu: 'from the menu', rail: 'from the right rail'};
   .r-ms-head-actions{padding-top:0}
   .r-ms-foot{font-size:11.5px;text-align:left}
 }
+.r-ms-tpl{margin:8px 0}
+.r-ms-tpl-panel{margin-top:8px}
 </style>
