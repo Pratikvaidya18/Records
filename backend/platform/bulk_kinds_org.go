@@ -54,9 +54,16 @@ func planBulkMembers(c *bulkCtx) error {
 	for _, u := range users {
 		byEmail[strings.ToLower(u.Email)] = u
 	}
-	locs, _, err := s.bulkLocations(a)
+	locs, locNames, err := s.bulkLocations(a)
 	if err != nil {
 		return err
+	}
+	namesOf := func(ids []string) string {
+		var out []string
+		for _, id := range ids {
+			out = append(out, locNames[id])
+		}
+		return strings.Join(out, ";")
 	}
 	finalAdmin := map[string]bool{} // user id or new email -> admin after the file
 	for _, u := range users {
@@ -128,7 +135,7 @@ func planBulkMembers(c *bulkCtx) error {
 		if curRole == "" {
 			curRole = cur.Role
 		}
-		changes := bulkDiff("role", curRole, role, "locations", strings.Join(cur.LocationIDs, ";"), strings.Join(clean, ";"))
+		changes := bulkDiff("role", curRole, role, "locations", namesOf(cur.LocationIDs), namesOf(clean))
 		if len(changes) == 0 {
 			c.unchanged(r, email)
 			return

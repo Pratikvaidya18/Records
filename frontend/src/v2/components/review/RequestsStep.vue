@@ -15,6 +15,7 @@ import {api, session} from '../../api.js';
 import {dateLabel, periodLabel} from '../../constants.js';
 import {refreshDatasets} from '../../store.js';
 import {REQUEST_STATE, requestCandidates, createRequest, listRequests, getRequest, answerRequest, decideRequest, reviewers} from '../../review.js';
+import BulkUploadCard from '../BulkUploadCard.vue'; // workstream U: bulk upload
 
 const props = defineProps({bundleId: {type: String, required: true}});
 const cand = ref(null);
@@ -199,5 +200,6 @@ const inputType = it => it.kind === 'date' ? 'date' : it.kind === 'money' || it.
           <span class="r-row"><span class="r-badge" :class="REQUEST_STATE[r.status]?.cls">{{ REQUEST_STATE[r.status]?.label }}</span><button type="button" class="r-btn r-sm" @click="openRequest(r.id)">Open</button></span></li>
       </ul>
     </section>
+    <BulkUploadCard kind="info_answers" />
   </div>
 </template>

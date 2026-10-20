@@ -736,7 +736,12 @@ func (s *Server) compForCtx(a *authCtx) workforce.Compliance {
 	return s.compForScope(a.Org.ID, s.clientScope(a))
 }
 
+// compForScope also applies the organisation's rule settings (workstream K).
 func (s *Server) compForScope(orgID, entityID string) workforce.Compliance {
+	return s.withRuleSettings(orgID, s.compForScopeBase(orgID, entityID)) // workstream K: validation.rule_overrides (settings.go)
+}
+
+func (s *Server) compForScopeBase(orgID, entityID string) workforce.Compliance {
 	if wc, ok := s.comp.(workforce.WageClassifier); ok {
 		if cls := s.classificationMap(orgID, entityID); len(cls) > 0 {
 			return s.withMasters(orgID, wc.WithWageClassification(cls)) // workstream F: validation masters

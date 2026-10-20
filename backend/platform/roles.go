@@ -78,6 +78,10 @@ var roleTable = func() map[string]roleDef {
 		{ID: "consultant_preparer", Label: "Consultant preparer", Workspace: "consultant", OrgKinds: []string{"consultant"}, Caps: consultant},
 		{ID: "contractor_admin", Label: "Contractor administrator", Workspace: "contractor", OrgKinds: []string{"contractor"}, Admin: true, Caps: caps(contractor, adminCaps)},
 		{ID: "contractor_preparer", Label: "Contractor preparer", Workspace: "contractor", OrgKinds: []string{"contractor"}, Caps: contractor},
+		// phase 2 A (R04.05): the client's principal employer at its own sites;
+		// masked worker lists and audience copies only (audience_copy.go).
+		{ID: "principal_employer", Label: "Principal employer (client site)", Workspace: "principal_employer", OrgKinds: []string{"contractor"}, Scoped: true,
+			Caps: []string{"workspace.read", "contract.read", "audience.read", "output.audience"}},
 	}
 	m := map[string]roleDef{}
 	for _, d := range defs {
@@ -88,7 +92,7 @@ var roleTable = func() map[string]roleDef {
 
 // roleOrder is the display order of /roles.
 var roleOrder = []string{"company_admin", "group_admin", "company_user", "location_user", "preparer",
-	"consultant_admin", "consultant_preparer", "contractor_admin", "contractor_preparer",
+	"consultant_admin", "consultant_preparer", "contractor_admin", "contractor_preparer", "principal_employer",
 	"reviewer", "client_approver", "auditor"}
 
 // defaultAdminRole is the role of an account's registering user, and of
@@ -247,8 +251,8 @@ var orgPortfolioCaps = map[string][]string{
 	"preparer":            {"policy.write"},
 	"consultant_admin":    {"client.read", "client.manage", "client.handoff", "tenant.create", "policy.write"},
 	"consultant_preparer": {"client.read", "client.handoff", "policy.write"},
-	"contractor_admin":    {"contract.read", "contract.write", "assignment.read", "assignment.write", "tenant.create", "policy.write"},
-	"contractor_preparer": {"contract.read", "assignment.read", "assignment.write", "policy.write"},
+	"contractor_admin":    {"contract.read", "contract.write", "assignment.read", "assignment.write", "tenant.create", "policy.write", "audience.read", "output.audience"},
+	"contractor_preparer": {"contract.read", "assignment.read", "assignment.write", "policy.write", "audience.read", "output.audience"},
 }
 
 func init() {
@@ -347,6 +351,32 @@ func init() {
 	}
 }
 
+// phase 2: connectors (workstream I) — HRMS / payroll connectors and module
+// connectors to sister ComplyMgmt.ai products (connectors*.go). Every tenant
+// role reads the integrations catalogue and the module cards and may open a
+// subscribed module (module.open mints a signed hand-off); tenant
+// administrators configure, test and sync connectors (connector.manage).
+// The platform billing and platform administrators record module
+// subscriptions (module.entitle, local plan data).
+func init() {
+	for id, d := range roleTable {
+		var add []string
+		switch {
+		case id == "platform_admin" || id == "billing_admin":
+			add = []string{"module.entitle"}
+		case contains(d.OrgKinds, "platform") || strings.HasPrefix(id, "karma_") || !contains(d.Caps, "workspace.read"):
+			continue
+		default:
+			add = []string{"connector.read", "module.read", "module.open"}
+			if d.Admin {
+				add = append(add, "connector.manage")
+			}
+		}
+		d.Caps = caps(d.Caps, add)
+		roleTable[id] = d
+	}
+}
+
 // phase 2: internal alerts (workstream N) — minimum-wage revision watch and
 // the quarterly freshness review for the platform and Karma teams
 // (alerts_internal.go). The platform administrator changes their settings.
@@ -363,5 +393,18 @@ func init() {
 		}
 		d.Caps = caps(d.Caps, add)
 		roleTable[id] = d
+	}
+}
+
+// phase 2: contractor compliance (workstream Y) — the contract RAG status
+// per site and month (ccompliance.go). The principal employer of a client
+// site reads it for its own sites; the contractor's own administrators and
+// preparers read it for every site.
+func init() {
+	for _, id := range []string{"principal_employer", "contractor_admin", "contractor_preparer"} {
+		if d, ok := roleTable[id]; ok {
+			d.Caps = caps(d.Caps, []string{"cc.read"})
+			roleTable[id] = d
+		}
 	}
 }

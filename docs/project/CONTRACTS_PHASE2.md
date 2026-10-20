@@ -322,6 +322,24 @@ publishing path. Screen CL-CAL-05 Internal alerts; capabilities `alerts.internal
 **To R.** Set `ownerPenaltyMatrixLoader` (alerts_penalties.go) to return the G_PENALTY_MATRIX rows; the penalty screen then shows them
 beside the public-source entries as owner_supplied_unverified.
 
+## Workstream O2 notes (amendments after lock)
+
+**Model.** `PackAmendment {id, original_bundle_id, amended_bundle_id, number, reason, reference_kind, reference, dataset_id,
+original_dataset_id, changes{rows_added, rows_removed, rows_changed, fields_changed, employees_changed, examples}}`
+(`store_amend.go`, `fileState.Amend`). `POST /packs/{id}/amend` (pack.lock) works only on a pack H has locked as final, needs a
+reason, a reference kind (late_data | arrears | court_direction | inspector_direction | authority_direction | error_correction), a
+reference and a changed dataset version holding the pack's periods with at least one changed row; it creates a new bundle with the
+original's request on that dataset. The original bundle, ZIP and lock are never touched. `GET /packs/{id}/amendments` (chain,
+`delivery_target` = latest approved version, delivery history per version, `flagged_returns` = filed/acknowledged returns of the
+original's locations and periods marked `may_need_revision` with a link); `GET /amendments/{id}`.
+**Printing.** The amended bundle carries `origin.amends`; every page footer reads "Amended version N of <original>, dated …,
+reason …" (`amendStatusText`, one line in `renderItem`) and the ZIP gains `AMENDMENT.txt` with the change summary (one hook in
+`assembleZip`).
+**To B.** Approval subject `pack_amendment` (registered from `amend.go`): version hash binds the amended manifest, reason and
+reference; maker ≠ checker and delivery's `approval_required` apply unchanged.
+**To C.** `flagged_returns` is computed from the returns calendar status; the workbench may show the same flag from it.
+**Not built yet (O2):** amendment screens (Amend dialog on CL-REP-01, chain view), display-notice proof (item 9) and year-end
+consolidation (item 10).
 ## Workstream P notes (layered applicability)
 
 Model and sources: `docs/research/APPLICABILITY_MODEL.md`. Per-Act appropriate government: `backend/compliance/sphere.v1.json`
@@ -387,6 +405,8 @@ expected date, source, status, item id; a watched date no longer listed has been
 (kind `reminder`) to the platform org once a week per due/stale family (`s.FreshnessReviewNotify`) and one per
 quarterly batch (`s.FreshnessQuarterlyEnsure`, idempotent; safe for N's scheduler to call).
 
+**D-022 (20 Oct 2026).** All conflicts resolved: notified Karnataka (22 May 2026) and Haryana rates prevail in `mwFloor` step 2a (owner rows kept for history); the EPFO extension is applied as the effective due date in `addUniverse` (returns_universe.go, original date in the note; R's conflict test updated); switch date 21 Nov 2025.
+
 **To R / N (returns calendar).** Conflict VC-014: EPFO extended the September 2026 ECR / PF remittance to 31 Oct 2026
 (circular 13.10.2026, secondary); the owner calendar row has 15 Oct 2026. Not changed by V.
 
@@ -449,3 +469,17 @@ workbook sha256). N's penalty library can read it with `encoding/json`; it is no
 **Calculation traces (R09.08).** Findings of computed checks (gross, deductions and net arithmetic, employee PF, employee ESI, minimum wage rate and pro-rata, overtime) carry `trace`: formula, operands (field, value, value state, record source · field), parameters (key, value, effective dates, provenance status, rule id), intermediate steps, rounding stage and precision, result. Shown under "How this was calculated" in the validation results; the advisory workbook (`GET /api/v2/advisory/report.xlsx`, B) gains a "Calculation traces" sheet in its detailed versions.
 **Leave law per location.** `rules_leave_regime.go` picks the leave law for each location and period from its establishment type: factory → Factories Act s.79 to 20 Nov 2025, OSH&WC Code s.32 from 21 Nov 2025; shop/commercial → the state's S&E row (owner leave matrix); contractor site → the site's type, else "leave law not known". New rule LEAVE-007 (leave due paid on leaving).
 **Central-sphere minimum wages.** Employees whose appropriate government is the Centre (P's `ResolveEmployeeMW`) are checked against `rules/central_mw.v1.json`. **To V (freshness):** new source files `backend/compliance/rules/central_mw.v1.json` and `backend/compliance/rules/central_mw.SOURCE_MANIFEST.json`, produced by `tools/central_mw/encode_central_mw.py`; revisions are due every 1 April and 1 October (the October 2026 VDA rests on one secondary table; April 2025 – March 2026 is not on file).
+
+## Workstream Y notes (contractor compliance for principal employers)
+
+**First slice (built).** `GET /api/v2/cc/dashboard?period=YYYY-MM` (capability `cc.read`: A's `principal_employer` role, scoped to
+its sites, plus `contractor_admin` and `contractor_preparer`; contractor tenants only). Per contract and month: RAG with reasons from
+the data kept in Records — CLRA licence number (contract), its validity (site profile `registration_valid_to.clra_licence`), workers
+assigned in the month against `headcount_cap`, wage records and payment dates of those workers against the wage due day. Per site:
+the worst status. Thresholds, wage due day and expiry warning are read from `ccSettingsFor(orgID)` (`ccompliance_store.go`,
+defaults until saved). Screen CTR04 (`/records/workspace/contractor-compliance`) in the principal-employer and contractor menus.
+**To K.** List `contractors.compliance_policy` in the settings registry once it lands (kind external until a settings screen exists).
+**Not built yet:** contractor document uploads per engagement and month (portal, `contractor_user` role, invited external users),
+PE-held contractor register across contractor tenants with link codes, challan reconciliation, minimum-wage check of contract
+workers, payment-release recommendation, PDF/XLSX report, chasers through N, bulk import kind through U, settings screen, screenshots.
+The store types for these (`CCContractor`, `CCEngagement`, `CCAccess`, `CCDocument`) are declared but not yet used by any route.
