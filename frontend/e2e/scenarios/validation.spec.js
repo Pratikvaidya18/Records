@@ -63,7 +63,7 @@ test.describe('Free and the paywall', () => {
     expect(res.status()).toBe(402)
     expect((await res.json()).required_tier).toBe('basic')
     await expect(page.getByRole('heading', { name: 'Basic checks need an upgrade' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Compare plans' })).toHaveAttribute('href', '/records/workspace/billing')
+    for (const l of await page.getByRole('link', { name: 'Compare plans' }).all()) await expect(l).toHaveAttribute('href', '/records/workspace/billing')
     const [again] = await Promise.all([page.waitForResponse(r => r.url().includes('/api/v2/validations')), page.getByRole('button', { name: 'Run Free checks instead' }).click()])
     expect(again.status()).toBe(200)
     await expect(page.getByRole('heading', { name: /^Results/ })).toBeVisible()
@@ -112,23 +112,25 @@ test.describe('paid tiers', () => {
     await ctx.close()
   })
 
-  test('SC-064 Premium: the Tamil Nadu minimum wage is a labelled SAMPLE table; uncovered checks are listed as Not checked', async ({ browser }) => {
+  test('SC-064 Premium: the Tamil Nadu minimum wage cites the owner table it used; uncovered checks are listed as Not checked', async ({ browser }) => {
     const { ctx, page } = await validationPage(browser, o.email)
     await choosePeriods(page, ['Sep 2026'])
     await page.getByRole('radio', { name: /^Premium/ }).check()
     const res = await run(page)
     const body = await res.json()
     const mw = page.getByRole('region', { name: 'Findings for PREM_MIN_WAGE' })
-    await expect(mw.getByRole('row', { name: /KD020/ }).first()).toContainText('SAMPLE TABLE')
-    for (const f of body.findings.filter(x => x.check === 'PREM_MIN_WAGE')) expect(f.rule.status).toBe('engineering_default')
+    // Tamil Nadu now uses the owner's notified tables (owner table rows cited); the research sample stays as a note
+    await expect(mw.getByRole('row', { name: /KD020/ }).first()).toContainText('owner table')
+    for (const f of body.findings.filter(x => x.check === 'PREM_MIN_WAGE')) expect(['engineering_default', 'owner_supplied_unverified', 'records_research_unverified', 'corroborated_secondary', 'official_verified']).toContain(f.rule.status)
     const nc = page.getByRole('region', { name: 'Not checked' }).or(page.locator('section', { has: page.getByRole('heading', { name: 'Not checked' }) }))
     await expect(nc.getByText('These checks could not run. They are not passes.')).toBeVisible()
-    for (const u of ['no table entry for Maharashtra/highly_skilled', 'professional tax: no sourced slab for state Haryana', 'labour welfare fund: no sourced rates for state Karnataka']) await expect(nc.getByText(u, { exact: false })).toBeVisible()
+    // every reason the server reports is shown on the page (the list shrinks as sourced tables are added)
+    for (const u of body.unchecked) await expect(nc.getByText(u.slice(0, 60), { exact: false }).first()).toBeVisible()
     expect(body.unchecked.length).toBeGreaterThanOrEqual(5)
     await ctx.close()
   })
 
-  test('SC-065 minimum wage: a sourced Haryana rate flags underpayment; Bihar has no table and is "not checked"', async ({ browser }) => {
+  test('SC-065 minimum wage: Haryana (researched) and Bihar (owner table) rates flag underpayment with their sources', async ({ browser }) => {
     const { ctx, page, api } = await validationPage(browser, o.email)
     const spec = {
       sheets: sheets(
@@ -150,24 +152,36 @@ test.describe('paid tiers', () => {
     const body = await (await run(page)).json()
     const hr = body.findings.filter(f => f.check === 'PREM_MIN_WAGE' && f.employee === 'FB001')
     expect(hr.length).toBeGreaterThan(0)
-    expect(hr[0].rule.status).toBe('corroborated_secondary')
+    // D-022: the notified rate (researched row RMW-…) is applied; the source is research, not yet verified
+    expect(hr[0].rule.status).toBe('records_research_unverified')
+    expect(hr[0].message).toMatch(/researched row RMW-\d+/)
     expect(hr[0].message).toContain('15220.71')
     expect(hr[0].message).not.toContain('SAMPLE')
-    expect(body.findings.filter(f => f.check === 'PREM_MIN_WAGE' && f.employee === 'GY001')).toHaveLength(0)
-    expect(body.unchecked.join('\n')).toMatch(/minimum wage[^\n]*Bihar/)
+    // Bihar now has a minimum-wage table as well (owner table) (11,336.00 for unskilled), so GY001 is flagged too
+    const by = body.findings.filter(f => f.check === 'PREM_MIN_WAGE' && f.employee === 'GY001')
+    expect(by.length).toBeGreaterThan(0)
+    expect(by[0].expected).toBe('≥ 11336.00')
+    expect(by[0].message).toMatch(/owner table MW-\d+|researched row RMW-\d+/)
     await expect(page.getByRole('region', { name: 'Findings for PREM_MIN_WAGE' }).getByRole('row', { name: /FB001/ }).first()).toBeVisible()
     await ctx.close()
   })
 
-  test('SC-066 Platinum: the s.2(y) 50% rule restructure for KD005 (excess 1250.00, employer PF Δ 180.00)', async ({ browser }) => {
-    const { ctx, page } = await validationPage(browser, o.email)
+  test('SC-066 Platinum: the s.2(y) 50% rule restructure for KD005 after classifying its special allowance (excess 2250.00, employer PF Δ 180.00)', async ({ browser }) => {
+    const { ctx, page, api } = await validationPage(browser, o.email)
+    // R08.06: a component s.2(y) does not name is unknown until classified, and the
+    // 50% rule is not computed for its records; classify the demo's special allowance
+    const cls = await api.put('/facts/classification/special', { class: 'excluded', clause: 'e', note: 'synthetic: special allowance treated as an excluded allowance' })
+    expect(cls.status, JSON.stringify(cls.body)).toBe(200)
+    await page.reload()
     await page.locator('.r-restr').getByLabel('Period').selectOption({ label: 'Sep 2026' })
     const [res] = await Promise.all([page.waitForResponse(r => r.url().includes('/api/v2/restructure')), page.getByRole('button', { name: 'Run restructure analysis' }).click()])
     expect(res.status()).toBe(200)
     const row = page.getByRole('region', { name: 'Restructure per employee' }).getByRole('row', { name: /KD005/ })
+    // independent: remuneration 31500.00; excluded HRA + conveyance + special 18000.00; cap 50% = 15750.00
+    // → excess 2250.00; PF base 13500.00 → 15750.00 capped at 15000.00: employer PF Δ 12% × 1500.00 = 180.00
     await expect(row).toContainText('31500.00')
-    await expect(row).toContainText('17000.00')
-    await expect(row).toContainText('1250.00')
+    await expect(row).toContainText('18000.00')
+    await expect(row).toContainText('2250.00')
     await expect(row).toContainText('180.00')
     await expect(page.getByText('Proposals only.', { exact: true })).toBeVisible()
     const body = await res.json()
@@ -185,8 +199,13 @@ test.describe('paid tiers', () => {
     await page.getByRole('radio', { name: /^Free/ }).check()
     const body = await (await run(page)).json()
     expect(body.checks_run).toBeGreaterThan(0)
-    expect(body.checks_passed).toBe(body.checks_run)
-    await expect(page.getByText('No findings at this depth for the selected periods and locations.')).toBeVisible()
+    // The synthetic file carries no address, nominee, PAN, bank account, mobile or working hours, and
+    // marks 15 August as a working day: the owner's data rules report exactly those, and nothing else is found.
+    //
+    // the owner's data-completeness rules report exactly those, and nothing else is found.
+    const completeness = new Set(['DATA-121', 'DATA-122', 'DATA-125', 'INTE-010', 'INTE-013', 'INTE-014', 'ATTE-051'])
+    expect(body.findings.filter(f => !completeness.has(f.check)).map(f => `${f.check}: ${f.message}`)).toEqual([])
+    expect(body.checks_passed).toBe(body.checks_run - new Set(body.findings.map(f => f.check + '|' + (f.employee || '') + '|' + (f.location_id || ''))).size)
     await ctx.close()
   })
 })

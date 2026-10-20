@@ -110,7 +110,7 @@ export async function uiSignIn(page, addr, password = PASSWORD) {
   await page.waitForURL(/\/(myspace|records\/(workspace|onboarding))/)
 }
 
-export const TERMINAL = new Set(['done', 'partial', 'failed'])
+export const TERMINAL = new Set(['done', 'partial', 'failed', 'blocked']) // blocked: every item refused by register-blocking rules
 
 /** Poll a bundle (or notices pack) until it reaches a terminal status. */
 export async function waitJob(api, p, timeout = 300_000) {

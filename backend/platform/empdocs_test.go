@@ -66,7 +66,8 @@ type empDocOptionsView struct {
 func empDocWait(t *testing.T, c *client, id string) EmpDocRun {
 	t.Helper()
 	var run EmpDocRun
-	for i := 0; i < 200; i++ {
+	// generous deadline: under -race a run of Chromium-free fake renders still takes seconds
+	for deadline := time.Now().Add(90 * time.Second); time.Now().Before(deadline); {
 		r := c.do("GET", "/employee-docs/runs/"+id, nil)
 		if r.Status != http.StatusOK {
 			t.Fatalf("get run: %d %s", r.Status, r.Body)

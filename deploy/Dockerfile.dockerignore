@@ -1,0 +1,16 @@
+# Build context filter for deploy/Dockerfile (BuildKit reads <Dockerfile>.dockerignore).
+# Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+# Host installs and outputs must not reach the image: npm ci runs inside the build.
+.git
+**/node_modules
+frontend/dist
+frontend/test-results
+frontend/playwright-report
+docs/*
+!docs/design
+docs/design/*
+!docs/design/Records_UI_UX
+qa
+tools
+**/*.mp4
+**/*.webm

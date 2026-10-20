@@ -79,7 +79,7 @@ test('SC-175 402 → upgrade: Premium checks refused on the trial, "Compare plan
   await page.getByRole('radio', { name: /^Premium/ }).check()
   await page.getByRole('button', { name: 'Run validation' }).click()
   await expect(page.getByRole('heading', { name: 'Premium checks need an upgrade' })).toBeVisible()
-  await page.getByRole('link', { name: 'Compare plans' }).click()
+  await page.getByRole('link', { name: 'Compare plans' }).first().click() // the Platinum restructuring card has its own link further down
   await page.waitForURL(/\/records\/workspace\/billing/)
   await page.getByRole('radio', { name: /^Premium/ }).check()
   await page.getByRole('button', { name: 'Confirm test-mode purchase' }).click()
