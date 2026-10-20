@@ -178,8 +178,10 @@ async function saveDraft() {
   try { await api('/mapping/uploads/' + sel.value.id, {method: 'PATCH', body: body()}); notice.value = 'Draft mapping saved for ' + sel.value.filename + '.'; await loadBatch(); }
   catch (e) { error.value = e; issues.value = e.body?.errors || []; } finally { busy.value = false; }
 }
+// Columns decided by hand are learned as synonyms on convert (mapping_learning.go).
+const learnedNote = ref('');
 async function convert(dryRun) {
-  busy.value = true; error.value = null; issues.value = []; notice.value = ''; result.value = null;
+  busy.value = true; error.value = null; issues.value = []; notice.value = ''; result.value = null; learnedNote.value = '';
   try {
     let r;
     if (multi.value) {
@@ -192,6 +194,8 @@ async function convert(dryRun) {
     else {
       result.value = r.dataset;
       notice.value = `Dataset “${r.dataset.name}” created through the template parser: ${r.dataset.employee_count} employee(s), ${r.dataset.month_record_count} record(s).`;
+      const n = r.learned?.new || 0;
+      learnedNote.value = n ? `Saved ${n} new mapping${n === 1 ? '' : 's'} for next time` : '';
       await refreshDatasets().catch(() => {});
       setRunDataset(r.dataset.id);
       emit('converted', r.dataset);
@@ -277,6 +281,7 @@ function setLookup(c, text) {
       <ul class="r-small"><li v-for="(x, i) in issues.slice(0, 50)" :key="i"><strong>{{ x.sheet }}<template v-if="x.row"> row {{ x.row }}</template><template v-if="x.column"> · {{ x.column }}</template></strong>: {{ x.message }}</li></ul>
     </div>
     <p v-if="notice" class="r-alert r-ok r-small" role="status"><span class="r-alert-icon" aria-hidden="true">✓</span><span>{{ notice }}</span></p>
+    <p v-if="learnedNote" class="r-alert r-info r-small" role="status" data-test="learned-toast"><span>{{ learnedNote }} — <RLink :to="P.templates + '?tab=synonyms'">review</RLink></span></p>
     <p v-if="result" class="r-small">Next: <RLink :to="P.run('source-review')">review the dataset</RLink> or <RLink :to="P.run('validation')">run mandatory checks</RLink>.</p>
 
     <!-- mapping workspace -->
