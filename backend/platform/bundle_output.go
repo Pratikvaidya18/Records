@@ -51,6 +51,7 @@ type BundleOrigin struct {
 	PreviousID    string     `json:"previous_id,omitempty"`
 	Reused        int        `json:"reused"`
 	FirstDoneAt   *time.Time `json:"first_done_at,omitempty"`
+	Amends        *AmendRef  `json:"amends,omitempty"` // phase 2 O2: amended version of a locked pack (amend.go)
 	// Owner pack requirements (bundle_packs.go): the pack shape, the
 	// registers unticked before generation and by whom, and whether the
 	// pack runs as a background job delivered through Downloads.
