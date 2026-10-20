@@ -401,3 +401,32 @@ test('CTR03 principal employer: audience copies only, labelled, masked worker li
   expect(nav).toContain('Audience copies'); expect(nav).not.toContain('Worker assignments');
   w.unmount();
 });
+
+// R07.14: transfer history, registers per site and month, dated correction as a new dataset version.
+test('EMP-TR-01 employee transfers: history, registers per site and month, correction saves a new version', async () => {
+  const view = (ds, from) => ({employee: {code: 'W1', name: 'Synthetic mover', doj: '2026-01-01', location_id: 'loc-blr'},
+    assignments: [{location_id: 'loc-blr', location_name: 'Bengaluru HQ office', from: '2026-01-01', to: '2026-08-14', reason: 'joined'}, {location_id: 'loc-pune', location_name: 'Pune plant', from, reason: 'Transfer'}],
+    periods: [{period: '2026-08', sites: [{location_id: 'loc-blr', location_name: 'Bengaluru HQ office', wages: true, employment_register: true, register_doj: '2026-01-01', register_dol: '2026-08-14'},
+      {location_id: 'loc-pune', location_name: 'Pune plant', wages: true, employment_register: true, register_doj: from}]}],
+    dataset: ds});
+  let body = null;
+  const routes = {
+    'GET /datasets/:id/transfers': () => ok(200, {items: [{code: 'W1', name: 'Synthetic mover', transfers: 1, current_site: 'Pune plant'}]}),
+    'GET /datasets/:id/employees/:code/transfers': () => ok(200, view({id: 'ds-demo', name: 'Demo'}, '2026-08-15')),
+    'POST /datasets/:id/employees/:code/transfers': ({body: b}) => { body = b; return ok(201, view({id: 'ds-v2', name: 'Demo', parent_id: 'ds-demo', provenance: 'transfer correction for employee W1: Order'}, '2026-08-20')); },
+  };
+  const {w} = await mountAt('/records/workspace/transfers?dataset=ds-demo', {routes, ...me('company', 'company_admin', {capabilities: [...ADMIN, 'source.read', 'source.write']})});
+  await settle();
+  await w.find('[data-test=tr-employees] button').trigger('click'); await settle();
+  expect(w.find('[data-test=tr-assignments]').text()).toContain('Pune plant');
+  const regs = w.find('[data-test=tr-registers]').text();
+  expect(regs).toContain('left 14 Aug 2026'); expect(regs).toContain('joined 15 Aug 2026');
+  await w.find('[data-test=tr-correct]').trigger('click');
+  await w.find('[data-test=tr-from-1]').setValue('2026-08-20'); await w.find('[data-test=tr-to-0]').setValue('2026-08-19');
+  await w.find('[data-test=tr-reason]').setValue('Transfer order dated 20 Aug');
+  await w.find('form[aria-label="Correct transfers"]').trigger('submit'); await settle();
+  expect(body).toMatchObject({reason: 'Transfer order dated 20 Aug', assignments: [{location_id: 'loc-blr', to: '2026-08-19'}, {location_id: 'loc-pune', from: '2026-08-20'}]});
+  expect(w.text()).toContain('Saved as a new dataset version');
+  expect(w.find('[data-test=tr-detail]').text()).toContain('Corrected version');
+  w.unmount();
+});
