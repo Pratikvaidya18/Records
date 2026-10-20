@@ -144,7 +144,24 @@ func TestRecordsDictHeaderSamples(t *testing.T) {
 		{"EPF (Employee)", "deduct_pf", false},
 		{"PF EE Share", "deduct_pf", false},
 		{"ER PF", "deduct_pf", true},
-		{"VPF", "deduct_pf", false},
+		// live-regression PG-L04: never the statutory share, never a department,
+		// never an allowance for amounts that are not wages
+		{"VPF", "deduct_other", true},
+		{"Voluntary PF", "deduct_other", true},
+		{"VPF Deduction", "deduct_other", true},
+		{"Cost Centre", "department", true},
+		{"Cost Center Code", "department", true},
+		{"Gratuity", "earn_other_allowance", true},
+		{"Gratuity Paid", "earn_other_allowance", true},
+		{"Hold Salary", "deduct_other", true},
+		{"Salary on Hold", "deduct_other", true},
+		{"Notice Period Payment", "earn_other_allowance", true},
+		{"Telephone Reimbursement", "earn_other_allowance", true},
+		{"Medical Reimbursement", "earn_other_allowance", true},
+		{"Fuel Reimb.", "earn_other_allowance", true},
+		{"Reimbursement Amt", "earn_other_allowance", true},
+		{"ELWF", "deduct_lwf", false},
+		{"Department", "department", false},
 		{"E.S.I.C.", "deduct_esi", false},
 		{"ESI @ 0.75%", "deduct_esi", false},
 		{"Prof. Tax", "deduct_pt", false},
@@ -291,7 +308,7 @@ func TestRecordsDictReferenceView(t *testing.T) {
 	if all["provenance"] != "records_research_unverified" || all["total"].(float64) < 3000 || len(all["entries"].([]any)) != 5 {
 		t.Fatalf("view %v %v", all["provenance"], all["total"])
 	}
-	hi := bExpect(t, k.audit.do("GET", "/mapping/records-dictionary?lang=hi&kind=deduction&q=bhavishya", nil), 200, "")
+	hi := bExpect(t, k.audit.do("GET", "/mapping/records-dictionary?lang=hi&kind=deduction&q=karmchari%20bhavishya", nil), 200, "")
 	es := hi["entries"].([]any)
 	if hi["matched"].(float64) == 0 || len(es) == 0 {
 		t.Fatalf("filtered %v", hi)

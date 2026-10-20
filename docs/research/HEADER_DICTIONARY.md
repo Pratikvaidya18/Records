@@ -98,17 +98,17 @@ only in the dictionary view.
 
 | | Entries |
 |---|---|
-| Total distinct normalised labels | 21,022 |
-| Concepts | 223 |
-| Ambiguous labels | 1,164 |
+| Total distinct normalised labels | 20,942 |
+| Concepts | 226 |
+| Ambiguous labels | 1,489 |
 
 | Kind | Entries |
 |---|---|
-| Earnings | 7,634 |
-| Deductions | 5,781 |
+| Earnings | 7,497 |
+| Deductions | 5,777 |
 | Attendance and leave | 2,752 |
-| Identity | 2,551 |
-| Other (totals, rates, period, payment) | 2,304 |
+| Identity | 2,560 |
+| Other (totals, rates, period, payment) | 2,356 |
 
 | Language | Entries | | Script | Entries |
 |---|---|---|---|---|
@@ -181,3 +181,13 @@ label and field pair learned by enough organisations (default 3) joins the share
 after a platform reviewer approves it. It then carries the provenance "promoted from tenant usage,
 reviewed by <user>" and proposes as a `records_dictionary` match. The rules are in
 `docs/project/CONTRACTS_PHASE2.md` (workstream S notes) and `backend/platform/mapping_learning.go`.
+
+## Live-regression corrections (PG-L04)
+
+Real registers showed proposals that were wrong. These labels now ask the user instead of proposing a field:
+- **VPF and voluntary PF:** never the statutory employee share; leave unused or record as an other deduction.
+- **Cost centre and profit centre:** an accounting code, not the department.
+- **Gratuity, notice-period payments, held salary and every reimbursement:** not wages, and not monthly
+  allowances. Reimbursements are collected in `source/12_reimbursements.txt`.
+
+"ELWF" now maps to the employee LWF. Synthetic cases for each are in `TestRecordsDictHeaderSamples`.
