@@ -31,7 +31,7 @@ func (s *Server) wbFormFor(orgID, id string) (wbForm, bool) {
 		return wbForm{}, false
 	}
 	return wbForm{ID: r.ID, Supported: true, Form: r.Form, Title: r.Name, Frequency: r.Frequency, FiledBy: r.FiledBy, Reference: r.Act,
-		Due: r.Due, Mode: r.Mode, Fields: r.Fields, Tables: r.Tables}, true
+		Due: r.Due, Mode: r.Mode, Fields: r.Fields, Tables: r.Tables, Bindings: r.Bindings, Calcs: r.Calcs}, true
 }
 
 // wbPathFor checks the requested path against the return's declared paths.
@@ -44,7 +44,7 @@ func (s *Server) wbPathFor(orgID, id, path string) (string, string) {
 	}
 	r, ok := by[key]
 	if path == "" {
-		if ok && r.Template != "" && contains(r.Paths, "derived") {
+		if ok && (r.Template != "" || len(r.Bindings)+len(r.Calcs) > 0) && contains(r.Paths, "derived") {
 			return "derived", ""
 		}
 		return "direct", ""
@@ -55,7 +55,7 @@ func (s *Server) wbPathFor(orgID, id, path string) (string, string) {
 	if !ok || !contains(r.Paths, path) {
 		return "", "This return does not support the " + path + " path."
 	}
-	if path == "derived" && r.Template == "" {
+	if path == "derived" && r.Template == "" && len(r.Bindings)+len(r.Calcs) == 0 {
 		return "", "Generate this return from its calendar item (derived from your data); the workbench offers direct entry."
 	}
 	return path, ""
@@ -118,5 +118,6 @@ func wbRelabel(f wbForm, r RDReturn) wbForm {
 	}
 	f.Fields = fields
 	f.Title, f.Due = r.Name, r.Due
+	f.Bindings, f.Calcs = r.Bindings, r.Calcs
 	return f
 }

@@ -3,6 +3,7 @@
 package platform
 
 import (
+	"fmt"
 	"net/url"
 	"strings"
 	"testing"
@@ -184,3 +185,122 @@ func TestReturnFormEditorKeepsTemplateCells(t *testing.T) {
 	fields[0].(map[string]any)["hint"] = "As on the licence"
 	svcStatus(t, admin.do("PUT", path, map[string]any{"spec": spec, "base_version": 0}), 200, "relabel")
 }
+
+// rftApplied edits a return's form, has it approved and applies it.
+func rftApplied(t *testing.T, admin, reviewer *client, rid string, spec map[string]any) {
+	t.Helper()
+	path := "/returns/forms/" + url.PathEscape(rid)
+	svcStatus(t, admin.do("PUT", path, map[string]any{"spec": spec, "base_version": 0}), 200, "save")
+	ap := svcStatus(t, admin.do("POST", path+"/submit", map[string]any{}), 201, "submit")
+	svcStatus(t, reviewer.do("POST", "/approvals/"+ap["approval_id"].(string)+"/decision", map[string]any{"decision": "approve", "note": "ok"}), 200, "approve")
+	svcStatus(t, admin.do("POST", path+"/apply", nil), 200, "apply")
+}
+
+func TestReturnFormBindingsPrefillDerivedDraft(t *testing.T) {
+	e := returnsEnv(t)
+	admin := e.login(personaEmail("company_admin"), DemoPassword)
+	reviewer := e.login(personaEmail("reviewer"), DemoPassword)
+	var rid string
+	for _, x := range rftUniverse(t, admin, "") {
+		if strings.HasPrefix(x["id"].(string), "ru:") && x["generic_form"] == true && x["frequency"] == "monthly" {
+			rid = x["id"].(string)
+			break
+		}
+	}
+	if rid == "" {
+		t.Fatal("no monthly generic return")
+	}
+	var locID, locName string
+	for _, l := range svcStatus(t, admin.do("GET", "/locations", nil), 200, "locations")["locations"].([]any) {
+		if m := l.(map[string]any); m["name"] == "Bengaluru HQ office" {
+			locID, locName = m["id"].(string), m["name"].(string)
+		}
+	}
+	// before the edit a generic return has no derived path
+	svcStatus(t, admin.do("POST", "/workbench/drafts", map[string]any{"form_id": rid, "location_id": locID, "period": "2026-08", "path": "derived"}), 422, "derived before binding")
+	rftApplied(t, admin, reviewer, rid, map[string]any{"name": "Monthly return (test)", "mode": "offline", "layout": map[string]any{"orientation": "portrait", "font_pt": 9},
+		"fields": []map[string]any{{"id": "F1", "label": "Establishment", "kind": "text", "binding": "loc.name"},
+			{"id": "F2", "label": "Gross wages", "kind": "money", "binding": "month.gross"},
+			{"id": "F3", "label": "Basic and DA", "kind": "money", "calc": "op.sum:earn.basic,earn.da"},
+			{"id": "F4", "label": "Remarks", "kind": "text"}},
+		"tables": []map[string]any{{"id": "T1", "title": "Employees", "capacity": 500, "columns": []map[string]any{
+			{"label": "Name", "kind": "text", "binding": "emp.name"}, {"label": "Gross", "kind": "money", "binding": "month.gross"}}}}})
+	if x := rftFind(rftUniverse(t, admin, ""), rid); !strings.Contains(strings.Join(svcStrs(x["paths"].([]any)), ","), "derived") {
+		t.Fatalf("bound return does not offer the derived path: %v", x["paths"])
+	}
+	d := svcStatus(t, admin.do("POST", "/workbench/drafts", map[string]any{"form_id": rid, "location_id": locID, "period": "2026-08", "path": "derived"}), 201, "derived draft")
+	if d["path"] != "derived" {
+		t.Fatalf("path %v", d["path"])
+	}
+	// hand-computed from the dataset the draft names
+	ds, err := e.srv.repo.Dataset(admin.org, d["dataset"].(map[string]any)["id"].(string))
+	if err != nil {
+		t.Fatal(err)
+	}
+	names := map[string]string{}
+	for _, emp := range ds.Employees {
+		names[emp.Code] = emp.Name
+	}
+	gross, bda := 0.0, 0.0
+	recs := 0
+	var firstName string
+	for _, m := range ds.Months {
+		if m.LocationID == locID && m.Period == "2026-08" {
+			var g, b, da float64
+			_, _ = fmtSscan(m.Gross, &g)
+			_, _ = fmtSscan(m.Earnings["basic"], &b)
+			_, _ = fmtSscan(m.Earnings["da"], &da)
+			gross, bda, recs = gross+g, bda+b+da, recs+1
+			if firstName == "" || names[m.EmployeeCode] < firstName {
+				firstName = names[m.EmployeeCode]
+			}
+		}
+	}
+	if recs == 0 {
+		t.Fatal("no demo records for the period")
+	}
+	vals := d["values"].(map[string]any)
+	pre := d["prefill"].(map[string]any)
+	if vals["F1"] != locName || rftNum(t, vals["F2"]) != gross || vals["F4"] != nil && vals["F4"] != "" {
+		t.Fatalf("values %v (gross %.2f)", vals, gross)
+	}
+	if bda == 0 || rftNum(t, vals["F3"]) != bda {
+		t.Fatalf("calc F3 %v want %.2f", vals["F3"], bda)
+	}
+	src := pre["F2"].(map[string]any)["source"].(string)
+	if !strings.Contains(src, ds.Name) || !strings.Contains(src, "month.gross") || !strings.Contains(pre["F1"].(map[string]any)["source"].(string), locName) {
+		t.Fatalf("trace %v", pre)
+	}
+	if !strings.Contains(pre["F3"].(map[string]any)["source"].(string), "calculated as op.sum:earn.basic,earn.da") {
+		t.Fatalf("calc trace %v", pre["F3"])
+	}
+	rows := d["table_rows"].(map[string]any)["T1"].([]any)
+	if len(rows) != recs {
+		t.Fatalf("table rows %d want %d", len(rows), recs)
+	}
+	// the prefilled draft saves and generates like any other
+	tables := map[string][][]string{"T1": {}}
+	for _, r := range rows {
+		tables["T1"] = append(tables["T1"], svcStrs(r.([]any)))
+	}
+	v := map[string]string{}
+	for k, x := range vals {
+		if s, ok := x.(string); ok {
+			v[k] = s
+		}
+	}
+	svcStatus(t, admin.do("PUT", "/workbench/drafts/"+d["id"].(string), map[string]any{"values": v, "table_rows": tables, "base_version": 0}), 200, "save")
+	svcStatus(t, admin.do("POST", "/workbench/drafts/"+d["id"].(string)+"/generate", nil), 200, "generate")
+}
+
+func rftNum(t *testing.T, v any) float64 {
+	t.Helper()
+	s, _ := v.(string)
+	var f float64
+	if _, err := fmtSscan(s, &f); err != nil {
+		t.Fatalf("not a number: %v", v)
+	}
+	return f
+}
+
+func fmtSscan(s string, f *float64) (int, error) { return fmt.Sscan(s, f) }
