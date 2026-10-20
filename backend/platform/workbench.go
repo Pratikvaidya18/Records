@@ -1239,7 +1239,7 @@ func (s *Server) handleWBListDrafts(w http.ResponseWriter, r *http.Request, _ pa
 		if (q.Get("form") != "" && d.FormID != q.Get("form")) || (q.Get("location_id") != "" && d.LocationID != q.Get("location_id")) || (q.Get("period") != "" && d.Period != q.Get("period")) {
 			continue
 		}
-		f, _ := s.wbFormFor(d.FormID)
+		f, _ := s.wbFormFor(d.OrgID, d.FormID)
 		_, _, n := d.wbCurrent()
 		items = append(items, map[string]any{"id": d.ID, "form_id": d.FormID, "form": f.Form, "title": f.Title, "location_id": d.LocationID,
 			"location_name": names[d.LocationID], "period": d.Period, "period_label": wbPeriodLabel(f, d.Period), "version": n,
@@ -1269,9 +1269,9 @@ func (s *Server) handleWBOpenDraft(w http.ResponseWriter, r *http.Request, _ par
 	if e := decodeJSON(r, &in); e != nil {
 		return e
 	}
-	f, ok := s.wbFormFor(in.FormID)
+	f, ok := s.wbFormFor(a.Org.ID, in.FormID)
 	fields := map[string]string{}
-	path, perr := s.wbPathFor(in.FormID, in.Path)
+	path, perr := s.wbPathFor(a.Org.ID, in.FormID, in.Path)
 	if ok && perr != "" {
 		fields["path"] = perr
 	}
@@ -1340,7 +1340,7 @@ func (s *Server) wbScopedDraft(a *authCtx, id string) (WorkbenchDraft, wbForm, w
 	if err != nil || !a.inScope(d.LocationID) {
 		return WorkbenchDraft{}, wbForm{}, nil, errNotFoundAPI
 	}
-	f, ok := s.wbFormFor(d.FormID)
+	f, ok := s.wbFormFor(d.OrgID, d.FormID)
 	if !ok {
 		return WorkbenchDraft{}, wbForm{}, nil, errf(http.StatusGone, "form_retired", "this return form is no longer in the workbench")
 	}

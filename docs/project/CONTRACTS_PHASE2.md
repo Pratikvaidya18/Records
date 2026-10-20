@@ -109,10 +109,16 @@ requests" view and in the case timeline.
 paginated, `platform/returns_universe.go`) is an `RDReturn {id: tpl:<form>|gen:<rule>|rm:<master row>, name, form, act,
 act_code, state, frequency, mode: online|offline|hybrid, portal{name,url}, authority, filed_by, paths: [derived?, direct],
 template, generator, fields[], tables[], generic_form, steps[], documents[], copies, signatures, due, penalty,
-provenance, sources[]}`. Until R delivers, the universe is assembled from the workbench templates, the return-file
-generators and the owner's RETURNS_MASTER rows (a row without a field list gets a generic form, flagged
-`generic_form`). **R:** set `rdUniverseLoader func() []RDReturn`; its entries replace ours by id and add new ones; give
-each return its `fields`/`tables` (the direct-entry form) and `paths`. The workbench opens a direct draft for any
+provenance, sources[], due_formula, kind, verified, form_version}`. Sources: workbench templates, return-file
+generators, RETURNS_MASTER rows, then **R's `compliance.ReturnsUniverse()`** (ids `ru:<hash of key>`), matched against
+the earlier sources by state, Act, form number and frequency (or name); a match gives the existing return R's due
+formula, kind and threshold, the rest are added with a generic form (`generic_form`). **Returns form editor**
+(`GET/PUT /returns/forms/{id}`, `POST …/submit`, `POST …/apply`, `platform/returns_forms.go`): fields, tables and
+columns with dataset bindings (`library.ValidBinding`) and safe calculations (`library.ParseOp`), printed layout,
+filing guide, due formula (`compliance.ParseDueFormula`), authority, and "verified against the notified form" with a
+source. Saves are versions per org; a version is used only after B's approvals approve exactly that version
+(subject `return_form`, maker ≠ checker) and it is applied; a verified version clears `generic_form`. Owner templates
+keep their cells (fields relabelled and bound, not added or removed). The workbench opens a direct draft for any
 universe id (`POST /workbench/drafts {form_id, path: derived|direct}`); derived drafts exist for templates with
 bindings, and generator returns are derived from their calendar item. **N:** the queue (`GET /returns/queue`, sorted
 overdue first, then by due date, filed last; filters location_id, act, authority, mode, status, readiness) reads
