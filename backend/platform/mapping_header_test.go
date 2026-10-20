@@ -3,6 +3,7 @@
 package platform
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -103,4 +104,39 @@ func TestMappingSumsColumnsIntoOneField(t *testing.T) {
 	}
 	// a template may save several columns for one component
 	bExpect(t, k.prep.do("POST", "/mapping/templates", map[string]any{"name": "Sum template", "mappings": synthMappings}), 201, "")
+}
+
+// F's grouped findings: a column left unmapped is named as such, because
+// the conversion records the fields the mapping bound.
+func TestMappedFieldsNameAnUnmappedColumn(t *testing.T) {
+	k := advisoryKitFree(t) // real compliance engine
+	csv := strings.SplitN(clientCSV, "\n", 2)[0] + "\n"
+	for i := 1; i <= 12; i++ { // grouping starts at compliance.FindingGroupMin employees
+		csv += fmt.Sprintf("CF%03d,Employee %d,Parent %d,Bengaluru HQ office,2026-09,20000.00,8000.00,30,28000.00,2400.00,25600.00,\n", i, i, i)
+	}
+	up := bExpect(t, k.admin.mapUpload("client.csv", []byte(csv), nil), 201, "")
+	mappings := map[string]string{"Emp No": "employee_code", "Employee Name": "name", "Father's Name": "", "Branch": "location_name",
+		"Salary Month": "period", "Basic Pay": "earn_basic", "HRA": "earn_hra", "Paid Days": "days_payable", "Gross Salary": "gross",
+		"Total Deductions": "total_deductions", "Net Pay": "net_paid", "Remarks (client)": "remarks"}
+	conv := bExpect(t, k.admin.do("POST", "/mapping/uploads/"+up["id"].(string)+"/convert", map[string]any{"mappings": mappings, "name": "Unmapped father"}), 201, "")
+	dsID := conv["dataset"].(map[string]any)["id"].(string)
+	ds, _ := k.e.srv.repo.Dataset(k.admin.org, dsID)
+	mf := strings.Join(ds.MappedFields, ",")
+	if !strings.Contains(mf, "emp.name") || !strings.Contains(mf, "earn.basic") || strings.Contains(mf, "emp.father_or_spouse") {
+		t.Fatalf("mapped fields %v", ds.MappedFields)
+	}
+	rep := bExpect(t, k.admin.do("POST", "/validations", map[string]any{"dataset_id": dsID, "periods": []string{"2026-09"}, "tier": "free"}), 200, "")
+	found := ""
+	for _, f := range rep["findings"].([]any) {
+		m := f.(map[string]any)["message"].(string)
+		if strings.HasPrefix(m, "Column not mapped: father_or_spouse") {
+			found = m
+		}
+	}
+	if found == "" {
+		t.Fatalf("no 'Column not mapped' finding for father_or_spouse: %.2000v", rep["findings"])
+	}
+	if len(templateMappedFields) < 50 || !strings.Contains(strings.Join(templateMappedFields, ","), "emp.father_or_spouse") {
+		t.Fatalf("template fields %d", len(templateMappedFields))
+	}
 }

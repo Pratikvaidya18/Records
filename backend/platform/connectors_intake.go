@@ -293,6 +293,7 @@ func (s *Server) connSync(ctx context.Context, hc hrmsConnector, cfg ConnectorCo
 	ds.Origin = "api"
 	ds.SourceHash = "sha256:" + sha256Hex(b)
 	ds.Provenance = "connector " + hc.Info().Name + " " + run.ID
+	ds.MappedFields = filesMappedFields(files) // workstream B: what the field map bound (F's grouped findings)
 	if parent != nil {
 		ds.ParentID = parent.ID
 		run.ParentDatasetID = parent.ID
