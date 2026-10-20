@@ -61,6 +61,9 @@ func TestValidateLatencyBudget(t *testing.T) {
 	if testing.Short() {
 		t.Skip("latency budget skipped in -short")
 	}
+	if raceEnabled {
+		t.Skip("latency budget is not measured under the race detector")
+	}
 	d, locs := rulesBenchDataset()
 	e := MustNew()
 	best := time.Duration(0)
