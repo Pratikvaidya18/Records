@@ -867,7 +867,9 @@ func (s *Server) settingImpact(d *settingDef, orgID string, val json.RawMessage)
 			due[k] = s.now().AddDate(0, 0, n).Format("2006-01-02")
 		}
 		return map[string]any{"due_if_created_today": due, "note": "Applies to tasks created from now on; existing due dates do not move."}
-	case "uploads.max_bytes", "bundles.max_items", "bundles.max_active_per_org", "privacy.retention_max_months", "tasks.due_soon_days", "tasks.escalate_after_days":
+	case "uploads.max_bytes", "uploads.max_columns", "uploads.max_rows", "uploads.max_cells": // workstream U: what the new limit allows
+		return s.uploadLimitImpact(d, orgID, val)
+	case "bundles.max_items", "bundles.max_active_per_org", "privacy.retention_max_months", "tasks.due_soon_days", "tasks.escalate_after_days":
 		var n int64
 		_ = json.Unmarshal(val, &n)
 		var cur int64

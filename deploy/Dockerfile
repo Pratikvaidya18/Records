@@ -36,6 +36,18 @@ FROM mcr.microsoft.com/playwright:v1.55.0-noble
 # The renderers run Python isolated (-I), which ignores PYTHONPATH, so openpyxl goes
 # into the system interpreter's dist-packages (Ubuntu 24.04 Python 3.12).
 COPY --from=py /out /usr/lib/python3/dist-packages/
+# OCR for scanned uploads (workstream U, D-OCR in DEPENDENCIES.md): Tesseract 5 (Apache-2.0) with English and
+# Indic language packs, and poppler to rasterise image-only PDFs. Versions and checksums are pinned; the build fails
+# if the binary differs from the qualified one, and the language packs are hashed into a manifest checked at run time.
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      tesseract-ocr=5.3.4-1build5 tesseract-ocr-eng=1:4.1.0-2 tesseract-ocr-osd=1:4.1.0-2 tesseract-ocr-hin=1:4.1.0-2 \
+      tesseract-ocr-kan=1:4.1.0-2 tesseract-ocr-tam=1:4.1.0-2 tesseract-ocr-tel=1:4.1.0-2 tesseract-ocr-mar=1:4.1.0-2 \
+      tesseract-ocr-guj=1:4.1.0-2 tesseract-ocr-ben=1:4.1.0-2 poppler-utils=24.02.0-1ubuntu9.10 \
+ && rm -rf /var/lib/apt/lists/* \
+ && echo "9f831cab7525c3dab04af41bda35182af7ea1df9dceeaaa2f3bf207ac45c06a5  /usr/bin/tesseract" | sha256sum -c - \
+ && mkdir -p /app && sha256sum /usr/bin/tesseract | cut -d' ' -f1 > /app/tesseract.sha256 \
+ && (cd /usr/share/tesseract-ocr/5/tessdata && sha256sum *.traineddata) > /app/tessdata.sha256 \
+ && chmod 0444 /app/tesseract.sha256 /app/tessdata.sha256
 RUN mkdir -p /data && chown pwuser /data
 COPY --from=api /out/records-api /app/records-api
 COPY --from=web /src/frontend/dist /app/web

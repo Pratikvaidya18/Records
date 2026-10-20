@@ -323,6 +323,7 @@ async function doImport(apply) {
               </template>
               <p v-else-if="preview.due_if_created_today" class="r-xs">A task created today would be due: {{ Object.entries(preview.due_if_created_today).map(([k, d]) => k + ' ' + d).join(', ') }}. {{ preview.note }}</p>
               <p v-else-if="preview.current" class="r-xs">Now {{ preview.current }}; after the change {{ preview.proposed }}.</p>
+              <ul v-if="preview.allows" class="r-xs" data-test="preview-allows"><li v-for="x in preview.allows" :key="x">{{ x }}</li></ul><!-- workstream U: what an upload cap allows -->
               <p v-else class="r-xs">The value is valid.</p>
             </div>
             <div class="r-form-actions">

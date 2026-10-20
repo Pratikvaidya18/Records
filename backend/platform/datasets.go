@@ -13,7 +13,7 @@ import (
 	"interim-registers/workforce"
 )
 
-const maxUploadBytes = 10 << 20
+const maxUploadBytes = 50 << 20 // default of the uploads.max_bytes setting (workstream K registry)
 
 type datasetSummary struct {
 	ID            string    `json:"id"`

@@ -21,6 +21,7 @@ import {can, P} from '../../nav.js';
 import {refreshDatasets, setRunDataset, store} from '../../store.js';
 import {SOURCE_LABEL, SOURCE_CLASS, DATA_TYPE_LABEL} from '../../review.js';
 import BulkUploadCard from '../BulkUploadCard.vue'; // workstream U: bulk upload
+import OcrReview from '../OcrReview.vue'; // workstream U: confirm values read by OCR
 
 const emit = defineEmits(['converted']);
 const batch = ref('');
@@ -404,6 +405,7 @@ function setLookup(c, text) {
         </fieldset>
       </div>
     </section>
+    <OcrReview />
     <BulkUploadCard kind="synonyms" />
   </div>
 </template>
