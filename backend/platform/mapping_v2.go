@@ -564,6 +564,17 @@ func (s *Server) mappingView(a *authCtx, ms MappingSession, templateID string) (
 			}
 			continue
 		}
+		if keep := conflictKeeper(t, props, idx); keep >= 0 {
+			for _, i := range idx {
+				if i == keep {
+					continue
+				}
+				props[i].Status, props[i].Candidates, props[i].Target, props[i].Confidence = "ambiguous", []string{t}, "", 0
+				props[i].Rationale = "Column “" + props[keep].Header + "” is proposed for " + t + ". Choose this column instead only if it is the authoritative one; otherwise leave it unused."
+			}
+			props[keep].Rationale += " Other columns also matched " + t + "; this one is proposed because " + conflictReason + "."
+			continue
+		}
 		for _, i := range idx {
 			props[i].Status, props[i].Candidates = "conflict", []string{t}
 			props[i].Rationale = "More than one column points to " + t + ". Choose the authoritative column; no collision is resolved automatically."
@@ -647,6 +658,59 @@ func (s *Server) mappingView(a *authCtx, ms MappingSession, templateID string) (
 }
 
 func bHasKey(m map[string]string, k string) bool { _, ok := m[k]; return ok }
+
+// conflictSourceRank orders proposal sources by precedence.
+var conflictSourceRank = map[string]int{"template": 0, "synonym": 1, "canonical": 2, "dictionary": 3, "records_dictionary": 4, "suggestion": 5}
+
+// conflictPreference lists, for fields that registers often carry under
+// several headers at once, the headers in the order that names the field
+// most directly (live regression PG-L04: "Location" with "Site", "Total paid
+// days" with "Pay days").
+var conflictPreference = map[string][]string{
+	"location_name": {"location name", "work location", "location", "branch name", "branch", "establishment name", "establishment",
+		"name of the establishment", "unit name", "unit", "plant name", "plant", "factory", "office location", "office", "site name", "site",
+		"work site", "project site", "client site", "project"},
+	"days_payable": {"days payable", "total payable days", "total paid days", "no of payable days", "no of paid days", "payable days",
+		"paid days", "net paid days", "net payable days", "salary days", "days paid", "pay days", "paydays"},
+}
+
+const conflictReason = "it names the field most directly or has the stronger source"
+
+// conflictKeeper picks the one proposal of a collision to keep: for the
+// fields in conflictPreference the header that names the field most
+// directly, otherwise the one with a strictly better source; -1 keeps the
+// collision for the user.
+func conflictKeeper(target string, props []mapProposal, idx []int) int {
+	pos := func(i int) int {
+		for n, l := range conflictPreference[target] {
+			if mapLabel(props[i].Header) == l {
+				return n
+			}
+		}
+		return 1 << 20
+	}
+	if k := conflictUnique(idx, pos); k >= 0 && pos(k) < 1<<20 {
+		return k
+	}
+	return conflictUnique(idx, func(i int) int { return conflictSourceRank[props[i].Source] })
+}
+
+// conflictUnique is the index with the strictly lowest score, or -1 on a tie.
+func conflictUnique(idx []int, score func(int) int) int {
+	best, tie := -1, false
+	for _, i := range idx {
+		switch {
+		case best < 0 || score(i) < score(best):
+			best, tie = i, false
+		case score(i) == score(best):
+			tie = true
+		}
+	}
+	if tie {
+		return -1
+	}
+	return best
+}
 
 // ---------- convert ----------
 
@@ -942,7 +1006,8 @@ func (s *Server) convertFiles(w http.ResponseWriter, a *authCtx, files []mapFile
 		src = bHashParts(append([]string{"mapped-batch-v1"}, hs...)...)
 	}
 	ds := workforce.Dataset{ID: newID("ds_"), OrgID: a.Org.ID, Name: name, Origin: "upload", Periods: sortedPeriods(pu.months),
-		Employees: pu.employees, Months: pu.months, SourceHash: "sha256:" + src, CreatedAt: s.now(), Provenance: prov + mapSumNote(sums)}
+		Employees: pu.employees, Months: pu.months, SourceHash: "sha256:" + src, CreatedAt: s.now(), Provenance: prov + mapSumNote(sums),
+		MappedFields: filesMappedFields(files)}
 	if err := s.repo.PutDataset(ds); err != nil {
 		return repoErr(err)
 	}
