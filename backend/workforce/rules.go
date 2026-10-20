@@ -159,3 +159,13 @@ type TraceRounding struct {
 	Mode      string `json:"mode"`
 	Precision int    `json:"precision"` // decimal places
 }
+
+// FindingMember is one employee's finding inside a grouped finding.
+type FindingMember struct {
+	Employee   string `json:"employee"`
+	LocationID string `json:"location_id,omitempty"`
+	Period     string `json:"period,omitempty"`
+	Observed   string `json:"observed,omitempty"`
+	Expected   string `json:"expected,omitempty"`
+	Message    string `json:"message,omitempty"`
+}
