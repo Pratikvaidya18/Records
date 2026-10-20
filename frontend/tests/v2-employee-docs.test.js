@@ -134,6 +134,7 @@ test('register bundle Sign step signs in the prescribed capacities and lists for
     ]}),
     'POST /bundles/b-1/sign': () => { versions = [{n: 1, signed: 2, unsigned: 1, name: 'Asha Rao', designation: 'HR Manager', provider: 'pem', test_only: true}]; return json(200, {n: 1, signed: 2, unsigned: 1}); },
     'GET /bundles/b-1/signed/1/verify': () => json(200, {version: 1, signed: 2, valid: 2}),
+    'GET /bundles/b-1/signatures': () => json(200, {enforcement: 'enforce', blocked: false, unsigned: 0, registers: []}),
   }});
   vi.stubGlobal('fetch', vi.fn(mock.fetch));
   const w = mount(BundleSign, {props: {bundleId: 'b-1'}});
@@ -145,4 +146,30 @@ test('register bundle Sign step signs in the prescribed capacities and lists for
   expect(w.find('[data-test=bs-msg]').text()).toBe('Signed 2 register(s) as version 1. 1 left for another signatory.');
   await w.find('[data-test=bs-verify-1]').trigger('click'); await s2();
   expect(w.find('[data-test=bs-ver-1]').text()).toContain('2 of 2 valid');
+});
+
+test('unsigned registers show as a blocker and a hand-signed scan can be uploaded', async () => {
+  const {mount} = await import('@vue/test-utils');
+  const {createMockApi} = await import('../src/v2/testing/mockApi.js');
+  const {settle: s2} = await import('../src/v2/testing/harness.js');
+  const BundleSign = (await import('../src/v2/components/BundleSign.vue')).default;
+  let signedN = [];
+  const mock = createMockApi({routes: {
+    'GET /bundles/b-2/signed': () => json(200, {versions: [], signing: {available: false, reason: 'No signing provider is configured.'}, plan: [{n: 1, form_code: 'Form I', signatory: {capacity: 'Employer'}, signable: true}]}),
+    'GET /bundles/b-2/signatures': () => json(200, {enforcement: 'enforce', blocked: !signedN.includes(1), unsigned: signedN.includes(1) ? 0 : 1,
+      registers: [{n: 1, form_code: 'Form I', title: 'Employee register', location: 'Pune plant', capacity: 'Employer', signed: signedN.includes(1) ? 'hand' : ''}]}),
+    'POST /bundles/b-2/items/1/hand-signed': () => { signedN = [1]; return json(201, {n: 1}); },
+  }});
+  vi.stubGlobal('fetch', vi.fn(mock.fetch));
+  const w = mount(BundleSign, {props: {bundleId: 'b-2'}});
+  await s2();
+  expect(w.find('[data-test=bs-blocker]').text()).toContain('cannot be locked as final, delivered or shared');
+  expect(w.find('[data-test=bs-off]').text()).toContain('No signing provider');
+  await w.find('[data-test=bs-hand] input[type=text]').setValue('Asha Rao');
+  const input = w.find('[data-test=bs-scan-1]');
+  Object.defineProperty(input.element, 'files', {value: [new File(['%PDF-1.7 scan'], 'scan.pdf', {type: 'application/pdf'})]});
+  await input.trigger('change'); await s2();
+  expect(apiCalls(mock, 'POST', '/bundles/b-2/items/1/hand-signed').length).toBe(1);
+  expect(w.find('[data-test=bs-msg]').text()).toContain('Register 1 recorded as signed by hand.');
+  expect(w.find('[data-test=bs-blocker]').exists()).toBe(false);
 });

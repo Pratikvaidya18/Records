@@ -882,7 +882,8 @@ func (s *Server) registerEmpDocRoutes(rt *router) {
 	rt.addCap("POST", "/signing/verify", "output.read", s.handleSigningVerify)
 	rt.addCap("GET", "/print/profiles", "output.read", s.handlePrintProfiles)
 	rt.addCap("GET", "/register-volumes", "output.read", s.handleRegisterVolumes)
-	s.registerBundleSignRoutes(rt) // register bundle signing (bundle_sign.go)
+	s.registerBundleSignRoutes(rt)    // register bundle signing (bundle_sign.go)
+	s.registerSignatureGateRoutes(rt) // signature enforcement, registers of record (signature_gate.go)
 }
 
 // phase 2: employee documents and signing (workstream O1) — tenant
