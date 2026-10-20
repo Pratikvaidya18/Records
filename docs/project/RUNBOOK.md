@@ -37,6 +37,8 @@ Routes: `/records` (landing preview), `/myspace/records` (handoff preview, not a
 ```sh
 # Go (held renderer tests excluded)
 cd backend && go test -buildvcs=false -skip 'TestApplicationRealRendererSyntheticSequence|TestApplicationGoPrivacy' ./...
+# The held tests pass with the Chromium PDF engine (they default to the held PyMuPDF engine):
+RECORDS_PDF_ENGINE=chromium RECORDS_CHROMIUM_PATH=$CHROME RECORDS_CHROMIUM_SHA256=$(sha256sum $CHROME | cut -d' ' -f1) go test -buildvcs=false ./...
 # As root, one permissions test skips. To execute it, drop the DAC override:
 setpriv --bounding-set=-dac_override,-dac_read_search --inh-caps=-dac_override,-dac_read_search -- go test -buildvcs=false -skip '...' ./...
 
@@ -44,6 +46,15 @@ setpriv --bounding-set=-dac_override,-dac_read_search --inh-caps=-dac_override,-
 cd frontend && npm run build
 npm exec -- vitest run --maxWorkers=1 --no-file-parallelism --exclude '**/*live*' --exclude '**/flow.test.js'
 # Live API suites (API running): tests/flow.test.js tests/*live*.test.js
+# The three Form T suites are opt-in: start a second API with RECORDS_FORM_T_SOURCE_READINESS=enabled
+# RECORDS_FORM_T_COMPLETE_SOURCE=enabled RECORDS_FORM_T_SOURCE_OUTPUT=enabled (e.g. on 8081) and set
+# FORM_T_SOURCE_QA_BASE_URL, FORM_T_COMPLETE_SOURCE_QA_BASE_URL, FORM_T_SOURCE_OUTPUT_QA_BASE_URL to it.
+# source-evidence-live needs the external evidence bridge (G14) and form-t-source-output-live-api the
+# frozen external source-output worker (RECORDS_FORM_T_SOURCE_OUTPUT_WORKER_ROOT): neither is in the repository.
+# Release walkthrough video (RW-01..RW-11; API started with a throwaway UAT signing certificate):
+#   RECORDS_E2E_VIDEO=1 RECORDS_E2E_SLOWMO=200 RECORDS_E2E_CAPTION_MS=2600 RECORDS_E2E_BUILD=<commit> \
+#   RECORDS_E2E_ARTIFACTS=<dir>/artifacts npx playwright test e2e/release-walkthrough.spec.js --output <dir>/results
+#   python3 -I qa/make_product_video.py <dir> <commit>
 
 # Browser journeys (API with chromium engine + Vite running)
 RECORDS_E2E_CHROMIUM=/absolute/path/to/chrome npx playwright test

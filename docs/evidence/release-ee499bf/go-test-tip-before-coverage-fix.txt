@@ -1,0 +1,30 @@
+ok  	interim-registers	46.708s
+ok  	interim-registers/access	0.010s
+ok  	interim-registers/commercial	0.098s
+ok  	interim-registers/compliance	5.273s
+ok  	interim-registers/decimal	0.003s
+ok  	interim-registers/integration	0.095s
+ok  	interim-registers/internal/collectionplan	0.018s
+ok  	interim-registers/internal/establishmentscope	1.864s
+ok  	interim-registers/internal/formtpreview	0.351s
+ok  	interim-registers/internal/formtsourceoutput	8.000s
+ok  	interim-registers/library	4.114s
+ok  	interim-registers/newrulesandbox	0.008s
+ok  	interim-registers/notices	11.098s
+ok  	interim-registers/pdfdoc	0.014s
+ok  	interim-registers/platform	290.209s
+ok  	interim-registers/privacy	0.134s
+ok  	interim-registers/recordpack	0.007s
+ok  	interim-registers/render	1.711s
+ok  	interim-registers/returns	0.064s
+ok  	interim-registers/returnsout	9.190s
+--- FAIL: TestCoverageFile (0.02s)
+    coverage_test.go:77: coverage.v1.json is stale: run go test ./rrlib -run TestCoverageFile -update
+FAIL
+FAIL	interim-registers/rrlib	37.982s
+ok  	interim-registers/signing	1.055s
+ok  	interim-registers/statutory	25.593s
+ok  	interim-registers/wagebridge	0.171s
+ok  	interim-registers/workforce	0.003s
+FAIL
+exit 1

@@ -1,0 +1,2 @@
+ok  	interim-registers/platform	1550.355s
+exit 0
