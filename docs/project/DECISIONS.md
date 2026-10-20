@@ -152,3 +152,16 @@ display-notice proof, year-end consolidation, and HRMS/payroll connectors. Deliv
 ComplyMgmt.ai modules, with a subscribe prompt when the client is not subscribed: inspection handling and
 licences/registrations (main experience platform), statutory payments and challans (Payroll Compliance module),
 wage restructuring (wages.complymgmt.ai).
+
+## D-022 Owner rulings on PF rounding, rate conflicts and missing state forms (2026-10-20)
+1. PF is computed on EPF wages rounded to the rupee, matching the ECR file. The validator change from the Go
+   quality review (`compliance.EPFWages`) stands.
+2. Where a researched value conflicts with an owner row, the value that is officially notified and in force wins:
+   the Karnataka minimum wages of the final notification of 22 May 2026 (VC-001 to VC-012) and the Haryana
+   highly-skilled figure as notified (VC-013). The owner rows are kept for history but no longer used. For the
+   Labour Codes the commencement date in force, 21 Nov 2025, is the switch date; the Central rules publication
+   (8 May 2026) is recorded as a fact only. The EPFO extension of the September 2026 PF due date to 31 Oct 2026
+   is applied as the effective due date.
+3. The owner has shared all source material held. Register forms still missing for the north-east states, J&K,
+   Ladakh, Uttarakhand and the UTs stay on the owner's generic templates and are listed as blocked (PG-28); no
+   further owner input is expected.

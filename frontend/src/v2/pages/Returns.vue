@@ -15,6 +15,7 @@ import {route, setQuery} from '../router.js';
 import {store, refreshLocations} from '../store.js';
 import {P, can} from '../nav.js';
 import {RETURN_STATUS, RETURN_MARKS, actLabel, periodLabel, dateLabel, monthOf} from '../constants.js';
+import BulkUploadCard from '../components/BulkUploadCard.vue'; // workstream U: bulk upload
 
 // mode: 'overview' (RET01) lists obligations; 'reminders' (RET03) also records preparation and filing evidence.
 const props = defineProps({mode: {type: String, default: 'reminders'}});
@@ -185,6 +186,7 @@ const monOf = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
       </ul>
       <p v-else class="r-small">The server listed nothing as unsupported for this range.</p>
     </section>
+    <BulkUploadCard kind="return_filings" />
   </div>
 </template>
 
