@@ -157,17 +157,44 @@ func transferRenderEmployees(entry workforce.FormatEntry, all []workforce.Employ
 			}
 		}
 	}
+	site := transferJoiningDates(entry) == "site"
 	out := make([]workforce.Employee, len(emps))
 	for i, e := range emps {
 		if len(e.Assignments) > 0 {
 			e.LocationID = loc
-			// Registers of employment are kept per establishment: a transferred
-			// worker's date of joining and leaving are those of this site.
-			e.DOJ, e.DOL = transferSiteDates(e, loc, period)
+			// The format decides (layout property joining_dates): site-based
+			// registers print the dates of deployment at this site; registers
+			// of the establishment keep the dates of joining and leaving the
+			// employer.
+			if site {
+				e.DOJ, e.DOL = transferSiteDates(e, loc, period)
+			}
 		}
 		out[i] = e
 	}
 	return out
+}
+
+// transferSiteActs keep their registers per site (work place): the CLRA
+// registers kept by the contractor in respect of each establishment, ISMW
+// registers per establishment, BOCW registers per building site. Their
+// "date of commencement / termination of employment" is at that site.
+var transferSiteActs = map[string]bool{"clra": true, "ismw": true, "bocw": true}
+
+// transferJoiningDates is the effective joining_dates of a format: the
+// layout's own setting, else "site" for the site-based Acts and
+// "establishment" for every other register (Shops and Establishments,
+// Factories, Maternity Benefit, Minimum Wages and other wage registers
+// count service with the employer).
+func transferJoiningDates(entry workforce.FormatEntry) string {
+	switch entry.JoiningDates {
+	case "site", "establishment":
+		return entry.JoiningDates
+	}
+	if transferSiteActs[entry.ActCode] {
+		return "site"
+	}
+	return "establishment"
 }
 
 // transferSiteDates are the dates of joining and leaving loc printed in loc's

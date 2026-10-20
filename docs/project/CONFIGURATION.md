@@ -189,3 +189,32 @@ verification.
   - `TestGovCopyLeavesTheOriginalUnchanged`
 - Go (`gov_test.go`): `TestGovOverflowShownBeforeApproval` covers splitting into parts.
 - Vitest (`frontend/tests/v2-governance.test.js`): the "everything about a register is editable" group.
+
+## Joining and leaving dates of transferred workers (layout property `joining_dates`)
+
+A worker transferred between sites (Transfers sheet, screen EMP-TR-01) has two possible "date of joining /
+leaving" values: joining the establishment (the employer, company) and deployment at the site. Which one a
+register prints is a property of its layout, editable in the register builder (Page setup, "Joining/leaving
+date printed"): `establishment`, `site`, or blank for the rule default below
+(`platform/employee_transfers.go`, `transferJoiningDates`). Workers who were never transferred print their
+dates of joining and leaving either way.
+
+Defaults set from the rule text, for every catalogue format with a date of joining or leaving column:
+
+| Act | Forms (states) | Default | Reason |
+|---|---|---|---|
+| CLRA | Form XIII / IX / 9 Register of workmen employed by contractor (central pattern: 16 states; Odisha, Rajasthan, Goa, Haryana) | site | CLRA Central Rules r.75–78 and the state rules: the contractor keeps the register "in respect of each establishment"; its "date of commencement / termination of employment" is at that establishment. |
+| CLRA | Form XV / XI / 11 Service certificate (17 states; Goa, Odisha, Rajasthan, Haryana) | site | r.77: certificate of the work done "in the establishment"; the period of employment is at that site. |
+| CLRA | Form XXVI Register of employment of contract labour (Tamil Nadu) | site | Kept per establishment under the state rules. |
+| CLRA | Muster-roll and wage registers with a joining column: Form II (Maharashtra), Form T (Karnataka, combined S&E pattern used for contract labour), Form A (Gujarat), statement of deductions (Karnataka) | site | Kept by the contractor for each establishment (r.78); the joining date is the start of work there. |
+| BOCW | Form IX Register of building workers employed by the employer (Maharashtra) | site | BOCW Rules: register per building or construction work; the date is of employment on that work. |
+| ISMW | all forms (none in the catalogue binds a joining date yet) | site | ISMW Rules: registers per establishment where the migrant workmen are deployed. |
+| Shops and Establishments | Form II Muster-roll-cum-wage (Maharashtra), Form T (Karnataka), Form IX Leave with wage (Bihar) | establishment | The register of the establishment records service with the employer; leave and continuity count from joining the employer. |
+| Factories | Form 20 Register of leave with wages, Form II Muster roll cum wage register (Maharashtra) | establishment | Leave with wages (s.79) and wage registers count continuous service with the employer; the form does not ask for the date of deployment. |
+| Maternity Benefit | Form A / Form 10 Muster roll (36 states) | establishment | Eligibility (80 days in 12 months, s.5) counts work for the employer, so the date of joining the employer is printed. |
+| Minimum Wages | Form II Muster roll cum wages register (Maharashtra) | establishment | Wage register of the employer; no site deployment column. |
+| Any other register with a date of joining column | — | establishment | Unless the form says otherwise, the date of joining is joining the employer. |
+
+Tests: Go `TestTransferJoiningDatesFollowTheFormatSetting` (both settings and every default),
+`TestEmployeeTransfersAreDatedAndRegistersFollowThem` (rendered CLRA registers at two sites); vitest
+`v2-governance.test.js` (the builder saves `joining_dates`) and `v2-org-portfolio.test.js` (EMP-TR-01 shows both dates).
