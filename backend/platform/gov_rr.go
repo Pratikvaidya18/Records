@@ -1046,7 +1046,7 @@ func (s *Server) govAssetMatches(o rrlib.Obligation, n int) []rrlib.Asset {
 	forms := rrlib.FormIDs(o.FormID)
 	var out []rrlib.Asset
 	for _, x := range s.govAssets() {
-		if !strings.EqualFold(strings.ReplaceAll(x.State, "_", " "), o.State) {
+		if !workforce.SameState(x.State, o.State) {
 			continue
 		}
 		for _, f := range rrlib.FormIDs(x.FormID) {
@@ -1362,13 +1362,10 @@ func (s *Server) handleRRTemplateResolver(w http.ResponseWriter, r *http.Request
 	if err != nil {
 		return repoErr(err)
 	}
-	states := map[string]bool{"Common": true, "Central": true}
+	states := map[string]bool{"common": true, "central": true}
 	for _, l := range locs {
 		if a.inScope(l.ID) {
-			states[l.State] = true
-			if l.State == "New Delhi" {
-				states["Delhi"] = true
-			}
+			states[workforce.StateKey(l.State)] = true
 		}
 	}
 	mine := map[string]GovOrgTemplate{}
@@ -1384,7 +1381,7 @@ func (s *Server) handleRRTemplateResolver(w http.ResponseWriter, r *http.Request
 	counts := map[string]int{}
 	for _, o := range v.obligations {
 		st := v.status[o.Key]
-		if !states[o.State] || v.retired[o.Key] != "" || o.Kind != "register" {
+		if !states[workforce.StateKey(o.State)] || v.retired[o.Key] != "" || o.Kind != "register" {
 			continue
 		}
 		choice, has := mine[o.Key]

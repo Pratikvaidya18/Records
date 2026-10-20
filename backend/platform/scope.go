@@ -152,7 +152,7 @@ func (s *Server) hBuildScope(orgID string, locs []workforce.Location, period str
 		// 1. owner obligation library
 		for i := range lib.Registers {
 			r := &lib.Registers[i]
-			if r.StateScope != loc.State && r.StateScope != "Common" && r.StateScope != "Central" {
+			if !workforce.SameState(r.StateScope, loc.State) && r.StateScope != "Common" && r.StateScope != "Central" {
 				continue
 			}
 			it := s.hOwnerItem(loc, f, r, regime)
