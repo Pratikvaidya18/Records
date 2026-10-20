@@ -47,6 +47,7 @@ Legend: **Done** = built, own tests pass, screens on GitHub. **In progress** = a
 | I | Connectors: HRMS / payroll (SFTP / CSV, REST, Keka, Darwinbox, greytHR, Zoho, SuccessFactors, Oracle shells); module connectors with subscribe prompts (inspections and licences: experience platform; challans: Payroll Compliance; restructuring: wages.complymgmt.ai) | In progress |
 | K | Settings and decisions registry: everything configurable, versioned, per environment (UAT / prod) and org | In progress |
 | Z | Independent Go bug hunt: static analysis, race detector, fuzzing, cross-consistency of totals | In progress |
+| P | Layered applicability: company defaults and location overrides with sources, appropriate government per Act (sphere table with legal basis), registers grouped company / location / contractor, contractor engagements, minimum-wage government per employee | Done (pending legal review of the sphere table) |
 | Q | Quick bundles (one-click presets), saved presets, monthly schedule, inline output viewer, faster generation, PT / LWF presets (PG-18) | In progress |
 
 ## 3. Release (after sections 1 and 2)

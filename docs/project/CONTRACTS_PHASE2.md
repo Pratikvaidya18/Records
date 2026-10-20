@@ -252,3 +252,26 @@ and `RECORDS_NOTIFY_LIVE=1`; until then messages stay "not sent — channel not 
 behind `alertsRepo`. Scheduler: `RECORDS_REMINDER_INTERVAL` (off when unset); idempotent per item, recipient, stage, channel and day.
 **To R.** Set `ownerPenaltyMatrixLoader` (alerts_penalties.go) to return the G_PENALTY_MATRIX rows; the penalty screen then shows them
 beside the public-source entries as owner_supplied_unverified.
+
+## Workstream P notes (layered applicability)
+
+Model and sources: `docs/research/APPLICABILITY_MODEL.md`. Per-Act appropriate government: `backend/compliance/sphere.v1.json`
+(provenance records_research_unverified). `compliance.ResolveLayered` groups registers as Company-level / Location /
+Contractor with `why[]` per register. API: `/applicability/sphere`, `/entities/{id}/applicability-defaults`,
+`/locations/{id}/applicability-settings`, `/entities/{id}/applicability-layers?period=`.
+
+**To A.** P stores its defaults and location overrides in its own entity doc `applicability_layers` (no change to your
+`profile`/`settings` docs; they are read as fallbacks: industry tags, AG default, headcounts; settings `ag_overrides`).
+Additive UI: one card in `CompanySettings.vue`, one card in `LocationDetail.vue`, a tab "Applicability" (route
+`CL-APP-01`, `/organizations/:id/applicability`) in `CompanyTabs.vue`/`routes.js`/`pages.js`; the tab list assertion in
+`tests/v2-org-portfolio.test.js` gained 'Applicability'. Contractors are read from the location profile and
+`Location.Contractor`.
+**To F.** `workforce.Employee` gains `mw_scheduled_employment` and `mw_appropriate_government` (central|state), as
+optional Employees columns of the upload (with mapping synonyms). Call
+`compliance.ResolveEmployeeMW(emp, loc, "YYYY-MM-DD", nil)` → `{act, government, government_source, area ("Central" or
+the State), scheduled_employment, scheduled_source, zone, zone_source, skill, skill_source, basis}`; pass a
+`*MWLocationDefault` (from `compliance.MWDefaultFor`) to use the location's per-Act decision and industry. When
+`loc.AGByAct` is set it is used; otherwise `loc.AppropriateGovernment`, else State.
+**To T.** Take the scope from `LayeredResult.groups[].registers[]` with status `applicable` or `to_confirm`;
+`format_ids` lists the library formats (empty when no format renders the owner row).
+**To H.** `Resolve` honours `Location.AGByAct` (json "-", never stored) when set; with no map nothing changes.
