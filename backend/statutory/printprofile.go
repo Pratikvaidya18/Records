@@ -37,10 +37,21 @@ type PrintProfile struct {
 	// MinPages pads the register with blank ruled pages to this many pages
 	// (including the certificate); 0 = no padding.
 	MinPages int `json:"min_pages"`
+	// Numbering: "" or "document" (pages 1..N in each printed register) or
+	// "volume" (pages run on across the months of a year in one bound volume;
+	// the caller passes the volume number and this register's first page).
+	Numbering string `json:"numbering,omitempty"`
+	// VolumePages is the certified size of one bound volume in volume numbering.
+	VolumePages int `json:"volume_pages,omitempty"`
 	// Filled by the caller for each register.
-	OpenedBy string `json:"-"`
-	OpenedOn string `json:"-"` // e.g. "20 Oct 2026"; default the preparation date
+	OpenedBy  string `json:"-"`
+	OpenedOn  string `json:"-"` // e.g. "20 Oct 2026"; default the preparation date
+	Volume    int    `json:"-"` // volume numbering: volume number (1, 2, ...)
+	StartPage int    `json:"-"` // volume numbering: register page number of this document's first page
 }
+
+// VolumeMode reports whether pages run on across the registers of a volume.
+func (p PrintProfile) VolumeMode() bool { return p.Numbering == "volume" }
 
 // PrintProfiles are the profiles an organisation may choose.
 var PrintProfiles = []PrintProfile{
@@ -53,6 +64,8 @@ var PrintProfiles = []PrintProfile{
 		BindingMarginMM: 18, OpeningCertificate: true, PageSerials: true, PageSize: "A3"},
 	{ID: "bound_register_legal", Label: "Bound register on legal size", Blurb: "Bound register printed on legal paper (8.5 x 14 in).",
 		BindingMarginMM: 18, OpeningCertificate: true, PageSerials: true, PageSize: "Legal"},
+	{ID: "bound_register_volume", Label: "Bound register, pages numbered through the year", Blurb: "One bound volume per register, location and year: pages run on from month to month, the opening certificate is the first page of each volume, and a volume closes at 200 pages.",
+		BindingMarginMM: 18, OpeningCertificate: true, PageSerials: true, Numbering: "volume", VolumePages: 200},
 }
 
 // PrintProfileByID returns a profile; unknown ids give ok=false.
@@ -117,15 +130,31 @@ type profilePlan struct {
 	// has no opening certificate of its own.
 	Offset int
 	Cont   bool
-	Year   string
-	FormNo string
-	Title  string
+	// Start is the register page number of the document's first page (1
+	// unless a volume runs on); Volume and VolumeSize apply to volume numbering.
+	Start, Volume, VolumeSize int
+	Year                      string
+	FormNo                    string
+	Title                     string
 }
 
 func planProfile(m *docModel, dataPages int, period string) profilePlan {
 	p := m.Profile
-	pp := profilePlan{Total: dataPages, Year: strings.SplitN(period, "-", 2)[0]}
+	pp := profilePlan{Total: dataPages, Start: 1, Year: strings.SplitN(period, "-", 2)[0]}
 	if !p.active() {
+		return pp
+	}
+	pp.FormNo = strings.TrimSpace(profileFormNoRe.ReplaceAllString(m.Entry.FormCode, ""))
+	pp.Title = joinNonEmpty(" ", m.Entry.FormCode, m.Entry.Title)
+	if p.VolumeMode() {
+		// The certificate opens the volume only; no blank padding, since the
+		// next month's register continues on the next page.
+		pp.Start, pp.Volume = max(1, p.StartPage), max(1, p.Volume)
+		if p.OpeningCertificate && pp.Start == 1 {
+			pp.Front = 1
+		}
+		pp.Total = pp.Front + dataPages
+		pp.VolumeSize = max(p.VolumePages, pp.Start-1+pp.Total)
 		return pp
 	}
 	if p.OpeningCertificate {
@@ -140,7 +169,20 @@ func planProfile(m *docModel, dataPages int, period string) profilePlan {
 	return pp
 }
 
-// sheetNo is the printed sheet number of page n, e.g. "XIII/2026/0012".
+// page is the register page number of the document's n-th page.
+func (pp profilePlan) page(n int) int { return max(pp.Start, 1) - 1 + n }
+
+// footerTotal is the "of N" figure: the document's pages, or the volume's
+// certified size in volume numbering.
+func (pp profilePlan) footerTotal() int {
+	if pp.Volume > 0 {
+		return pp.VolumeSize
+	}
+	return pp.Total
+}
+
+// sheetNo is the printed sheet number of register page n, e.g.
+// "XIII/2026/0012" (volume numbering: "XIII/2026/V1/0012").
 func (pp profilePlan) sheetNo(n int) string {
 	f := strings.Map(func(r rune) rune {
 		if r == ' ' || r == '/' {
@@ -151,14 +193,24 @@ func (pp profilePlan) sheetNo(n int) string {
 	if f == "" {
 		f = "REG"
 	}
+	if pp.Volume > 0 {
+		return fmt.Sprintf("%s/%s/V%d/%04d", f, pp.Year, pp.Volume, n)
+	}
 	return fmt.Sprintf("%s/%s/%04d", f, pp.Year, n)
 }
 
-// serialLine is the running header of page n.
+// serialLine is the running header of the document's n-th page.
 func (pp profilePlan) serialLine(m *docModel, n int) string {
-	s := fmt.Sprintf("Page %d of register %s, %s, Sheet No. %s", n, nonEmpty(m.Entry.FormCode, "register"), pp.Year, pp.sheetNo(n))
-	if n < pp.Total {
-		s += fmt.Sprintf(" · continued on page %d", n+1)
+	p, vol := pp.page(n), ""
+	if pp.Volume > 0 {
+		vol = fmt.Sprintf(" volume %d,", pp.Volume)
+	}
+	s := fmt.Sprintf("Page %d of register %s, %s,%s Sheet No. %s", p, nonEmpty(m.Entry.FormCode, "register"), pp.Year, vol, pp.sheetNo(p))
+	switch {
+	case n < pp.Total:
+		s += fmt.Sprintf(" · continued on page %d", p+1)
+	case pp.Volume > 0:
+		s += " · next month continues on page " + fmt.Sprint(p+1)
 	}
 	return s
 }
@@ -176,6 +228,11 @@ func (pp profilePlan) certificateLines(m *docModel, req renderFacts) []string {
 		"Employer: " + req.org,
 		"Period: " + m.PeriodTxt,
 		fmt.Sprintf("This register contains %d pages, serially numbered 1 to %d, Sheet Nos. %s to %s, including this certificate.", pp.Total, pp.Total, pp.sheetNo(1), pp.sheetNo(pp.Total)),
+	}
+	if pp.Volume > 0 {
+		lines[3] = "Period: " + pp.Year + ", from " + m.PeriodTxt
+		lines[4] = fmt.Sprintf("This is volume %d of this register for %s. It contains %d pages, serially numbered 1 to %d, Sheet Nos. %s to %s, including this certificate; each month's entries continue on the next page.",
+			pp.Volume, pp.Year, pp.VolumeSize, pp.VolumeSize, pp.sheetNo(1), pp.sheetNo(pp.VolumeSize))
 	}
 	if pp.Blank > 0 {
 		lines = append(lines, fmt.Sprintf("Pages %d to %d are blank ruled pages kept in the book for later entries.", pp.Total-pp.Blank+1, pp.Total))

@@ -120,6 +120,13 @@ func TestEmployeeDocsOnDemoDataGenerateSignVerify(t *testing.T) {
 		}
 	}
 	t.Logf("employee documents by location: %v", found)
+	// Sep 2026: no demo state has final OSH rules, so the Central rule 6
+	// letter of appointment applies at every location (D-015 interim practice).
+	for name, kinds := range found {
+		if kinds["appointment_letter:res-central-code-oshwc-rule-6-letter-of-appointment"] == 0 {
+			t.Errorf("%s: no rule 6 letter of appointment in Sep 2026", name)
+		}
+	}
 	if site == "" {
 		t.Fatal("no employee document applies anywhere on the demo company")
 	}
@@ -251,7 +258,7 @@ func TestEmployeeDocsAccessAndPrintProfileSetting(t *testing.T) {
 		t.Errorf("junk upload: %d", r.Status)
 	}
 	pr := c.do("GET", "/print/profiles", nil).json(t)
-	if pr["selected"] != "standard" || len(pr["profiles"].([]any)) != 5 {
+	if pr["selected"] != "standard" || len(pr["profiles"].([]any)) != 6 {
 		t.Fatalf("profiles %v", pr)
 	}
 	if r := c.do("PUT", "/settings/print.register_profile", map[string]any{"scope": "org", "value": "bound_register_fixed", "reason": "Bound books for inspection"}); r.Status >= 300 {

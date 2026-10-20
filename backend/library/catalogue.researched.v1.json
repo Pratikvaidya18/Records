@@ -1016,6 +1016,121 @@
    "notes": [
     "Layout transcribed from the official PDF; column headings as printed. Old-law form, used for periods up to 20-11-2025 (D-015)."
    ]
+  },
+  {
+   "id": "res-central-code-oshwc-rule-6-letter-of-appointment",
+   "act": "Occupational Safety, Health and Working Conditions Code, 2020",
+   "act_code": "code_oshwc",
+   "state": "Central",
+   "form_code": "Rule 6 format",
+   "title": "Letter of appointment to employee",
+   "rule_ref": "rule 6; Code s.6(1)(f)",
+   "regime": "labour_code",
+   "valid_from": "2026-05-08",
+   "kind": "card",
+   "frequency": "once",
+   "language": "en",
+   "establishment_types": [
+    "shop",
+    "commercial",
+    "factory",
+    "contractor_site",
+    "bocw_site"
+   ],
+   "inspections": [
+    "labour",
+    "factory"
+   ],
+   "source": {
+    "path": "researched/central/osh-central-rules-2026-rule-6.txt",
+    "sha256": "f74074cd8ebe23562c15dd2cae89dbdadb0dac7dcd41039b516468fe0cb85be6",
+    "type": "researched",
+    "origin": "researched_gazette_copy",
+    "cite": "The Occupational Safety, Health and Working Conditions (Central) Rules, 2026, rule 6 (format), G.S.R. 345(E), 8 May 2026; text as reproduced from the Gazette at https://www.taxheal.com/occupational-safety-health-and-working-conditions-central-rules-2026.html, retrieved 2026-10-20; to be checked against the official Gazette copy"
+   },
+   "columns": [],
+   "header_fields": [
+    {
+     "label": "(i) Name of employee:",
+     "binding": "emp.name"
+    },
+    {
+     "label": "(ii) Date of birth:",
+     "binding": "emp.dob"
+    },
+    {
+     "label": "(iii) Father's / Mother's name:",
+     "binding": "emp.father_or_spouse"
+    },
+    {
+     "label": "(iv) Aadhaar number (after obtaining consent):",
+     "binding": "emp.aadhaar_masked"
+    },
+    {
+     "label": "(v) Labour Identification Number of the establishment:",
+     "binding": "loc.registrations.lin"
+    },
+    {
+     "label": "(vi) Universal Account Number and / or Insurance Number (if available):",
+     "binding": "calc.appt_uan_esi"
+    },
+    {
+     "label": "(vii) Designation:",
+     "binding": "emp.designation"
+    },
+    {
+     "label": "(viii) Type of Employment (Regular/Fixed-term employment/Contractual):",
+     "binding": "calc.appt_employment_type"
+    },
+    {
+     "label": "(ix) Category of skill:",
+     "binding": "emp.skill_category"
+    },
+    {
+     "label": "(x) Date of joining:",
+     "binding": "emp.doj"
+    },
+    {
+     "label": "(xi) Wages/Basic/Pay and Dearness Allowance:",
+     "binding": "calc.basic_da"
+    },
+    {
+     "label": "(xii) Other allowance including accommodation whichever is/are applicable:",
+     "binding": "calc.allowances"
+    },
+    {
+     "label": "(xiii) Applicability of social security [Employees' Provident Fund Organisation and Employees' State Insurance Corporation] benefits:",
+     "binding": "calc.appt_social_security"
+    },
+    {
+     "label": "(xiv) Broad Nature of duties to be performed:",
+     "binding": "emp.nature_of_work"
+    },
+    {
+     "label": "(xv) Benefits available under Chapter VI (Maternity Benefit) of the Code on Social Security, 2020 (36 of 2020) (in case of women employee):",
+     "binding": "calc.appt_maternity"
+    },
+    {
+     "label": "(xvi) Any other information:",
+     "binding": "blank_by_design"
+    }
+   ],
+   "title_lines": [
+    "The Occupational Safety, Health and Working Conditions (Central) Rules, 2026",
+    "6. Letter of appointment to employee",
+    "Format"
+   ],
+   "footer_lines": [
+    "Signature / Digital Signature of Employer"
+   ],
+   "orientation": "portrait",
+   "status": "source_format",
+   "notes": [
+    "The sixteen particulars and their order follow the format in rule 6 word for word; no other text is added.",
+    "(iii) prints the father's or spouse's name as recorded in the employee master; (iv) prints the Aadhaar number masked to its last four digits.",
+    "(v) is the location's registration 'lin'; (xiii) states EPFO / ESIC applicability only where a UAN / PF number or an ESI insurance number is on record.",
+    "The format applies from the rules' notification (8 May 2026); a state whose own OSH rules are final uses its own format, which is not in the catalogue until supplied."
+   ]
   }
  ]
 }

@@ -97,8 +97,8 @@ test('CTR06 invited contractor user: own engagement only, upload with the item\'
   expect(w.find('h1').text()).toBe('Monthly documents');
   expect(w.find('[data-test=cp-contract-ctr-1]').text()).toContain('Missing');
   expect(w.find('[data-test=cp-invite]').exists()).toBe(false); // only administrators invite
-  await w.find('select[aria-label="Item"]').setValue('pf_challan'); await settle();
-  await w.find('input[aria-label="Amount"]').setValue('7550.00');
+  await w.find('select[aria-label="Item"]').setValue('wage_proof'); await settle();
+  await w.find('input[aria-label="Amount"]').setValue('90000.00');
   await w.find('input[aria-label="Paid on"]').setValue('2026-10-12');
   const input = w.find('input[aria-label="File"]');
   Object.defineProperty(input.element, 'files', {value: [new File(['%PDF-1.4'], 'pf.pdf', {type: 'application/pdf'})]});
@@ -110,4 +110,51 @@ test('CTR06 invited contractor user: own engagement only, upload with the item\'
   const nav = w.find('nav').text();
   expect(nav).toContain('Contractor portal');
   expect(nav).not.toContain('Audience copies');
+});
+
+const companyAdmin = {me: {workspace: 'company', role: 'company_admin', role_label: 'Company administrator', capabilities: ['workspace.read', 'organization.read', 'cc.pe', 'cc.pe.manage'], location_ids: []}};
+
+test('CTR07 principal employer across tenants: contractors, contracts, link code and revocation', async () => {
+  let revoked = false;
+  const routes = {
+    'GET /cc/pe/dashboard': () => ok(200, {period: '2026-09', trend_periods: trend, counts: {red: 1, amber: 0, green: 0}, sites: [], expiring: [], note: 'Only contracts each contractor has chosen to share are shown.',
+      contractors: [{link_id: 'ccl-1', name: 'Synthetic Facility Services', rag: 'red', contracts: 1, missing: 2, expiring: 1, trend: ['', '', 'green', 'amber', 'amber', 'red']}],
+      contracts: [{...status, link_id: 'ccl-1', contractor_name: 'Synthetic Facility Services', recommendation: 'hold'}]}),
+    'GET /cc/pe/links': () => ok(200, {items: [{id: 'ccl-1', contractor_name: 'Synthetic Facility Services', contract_ids: ['ctr-1'], consented_at: '2026-10-19T10:00:00Z', revoked_at: revoked ? '2026-10-20T10:00:00Z' : null}]}),
+    'POST /cc/pe/link-codes': () => ok(201, {code: 'PE-SYNTHCODE1', expires_at: '2026-10-27T10:00:00Z'}),
+    'DELETE /cc/pe/links/:id': () => { revoked = true; return ok(200, {}); },
+  };
+  const {w, mock} = await open('/records/workspace/contractors-linked', {routes, ...companyAdmin}, '[data-test=pe-contractors]');
+  expect(w.find('h1').text()).toBe('Contractors across tenants');
+  expect(w.find('[data-test=pe-contractors]').text()).toContain('Synthetic Facility Services');
+  expect(w.find('[data-test=pe-contracts]').text()).toContain('Hold payment');
+  await w.find('[data-test=pe-issue]').trigger('click'); await settle();
+  expect(w.find('[data-test=pe-code]').text()).toContain('PE-SYNTHCODE1');
+  await btn(w, 'Revoke').trigger('click'); await settle();
+  expect(apiCalls(mock, 'DELETE', '/cc/pe/links/ccl-1')).toHaveLength(1);
+  expect(w.find('[data-test=pe-link-list]').text()).toContain('Revoked');
+  expect(w.find('nav').text()).toContain('Contractors across tenants');
+});
+
+test('CTR06 contractor administrator: PF challan needs the ECR file, and consent to share', async () => {
+  const admin = {me: {workspace: 'contractor', role: 'contractor_admin', role_label: 'Contractor administrator', capabilities: ['workspace.read', 'contract.read', 'cc.read', 'cc.portal', 'cc.invite'], location_ids: []}};
+  let shared = null;
+  const routes = {
+    'GET /cc/portal/contracts': () => ok(200, {period: '2026-09', items: [status], max_bytes: 10485760,
+      checklist: [{key: 'pf_challan', label: 'PF challan with ECR', fields: 'amount_paid'}, {key: 'wage_proof', label: 'Wage payment proof', fields: 'amount_paid'}]}),
+    'GET /cc/links': () => ok(200, {items: []}),
+    'POST /cc/links': ({body}) => { shared = body; return ok(201, {id: 'ccl-1'}); },
+  };
+  const {w} = await open('/records/workspace/contractor-portal', {routes, ...admin}, '[data-test=cp-form]');
+  await w.find('select[aria-label="Item"]').setValue('pf_challan'); await settle();
+  expect(w.find('input[aria-label="Amount"]').exists()).toBe(false);
+  expect(w.find('[data-test=cp-stat-note]').text()).toContain('EPFO ECR 2.0 text file');
+  const main = w.find('input[aria-label="File"]');
+  Object.defineProperty(main.element, 'files', {value: [new File(['%PDF-1.4'], 'trrn.pdf', {type: 'application/pdf'})]});
+  await main.trigger('change'); await settle();
+  expect(btn(w, 'Upload').attributes('disabled')).toBeDefined(); // the ECR is still missing
+  await w.find('input[aria-label="Link code"]').setValue('PE-SYNTHCODE1');
+  await w.find('[data-test=cp-share] input[type=checkbox]').setValue(true);
+  await w.find('[data-test=cp-share]').trigger('submit'); await settle();
+  expect(shared).toEqual({code: 'PE-SYNTHCODE1', contract_ids: ['ctr-1']});
 });

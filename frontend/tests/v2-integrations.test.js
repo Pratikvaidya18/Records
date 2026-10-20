@@ -136,3 +136,48 @@ test('MySpace module intents', () => {
   expect(parse('inspection notice received').intent).toBe('module_inspection');
   expect(parse("what's due this week").intent).toBe('due_week');
 });
+
+test('CL-INT-02 wage restructuring: propose, 50% test and PF / ESI effect, approve, apply; manual fallback', async () => {
+  const run0 = {id: 'wp1', period: '2026-09', status: 'proposed', proposal_hash: 'h1', provider: 'synthetic-only', engine_version: 'fx-1', rule_version: 'fx-r1',
+    changes: [{employee_code: 'SYN001', location_id: 'loc1', field: 'basic_pay', old: '15000.00', new: '18000.00', evidence: 'fixture://synthetic'}], evidence: ['fixture://synthetic']};
+  let run = run0;
+  const line = (ex, pf) => ({employee: 'SYN001', total_remuneration: '30000.00', wages_as_paid: ex === '0.00' ? '18000.00' : '15000.00', exclusions: ex === '0.00' ? '12000.00' : '15000.00',
+    excess_over_50pct: ex, wages_per_code: '18000.00', pf_base_now: '15000.00', pf_base_per_code: pf, employer_pf_delta: ex === '0.00' ? '0.00' : '360.00'});
+  const analysis = () => ({proposal: run, period: '2026-09', after_source: run.status === 'applied' ? 'applied dataset version ds_new' : 'proposal laid over the original (not stored)',
+    before: {summary: {employees_with_excess: '1', total_excess_over_50pct: '3000.00', total_employer_pf_delta_per_month: '360.00'}, employees: [line('3000.00', '18000.00')]},
+    after: {summary: {employees_with_excess: '0', total_excess_over_50pct: '0.00', total_employer_pf_delta_per_month: '0.00'}, employees: [line('0.00', '18000.00')]},
+    esi: {wage_ceiling: '21000', basis: 'Today: gross less overtime.', rows: [{employee: 'SYN001', esi_base_now: '30000.00', covered_now: false, esi_base_per_code_before: '18000.00', esi_base_per_code_after: '18000.00', covered_after: true}, {employee: 'SYN002', esi_base_now: '12000.00', covered_now: true, esi_base_per_code_before: '', esi_base_per_code_after: '', covered_after: null}]},
+    note: 'For review only.'});
+  const view = {module: {id: 'wages_restructuring', state: 'subscribed', needs: ['restructuring']}, mode: 'bridge'};
+  const routes = {
+    'GET /modules/wages_restructuring/restructure': () => json(200, {...view, runs: run.status ? [run] : []}),
+    'GET /datasets': () => json(200, {datasets: [{id: 'ds1', name: 'Synthetic payroll', periods: ['2026-08', '2026-09']}]}),
+    'POST /modules/wages_restructuring/proposals': () => json(201, {proposal: run, sent: {rows: 1, note: 'Only opaque row tokens were sent.'}}),
+    'GET /modules/wages_restructuring/proposals/wp1/analysis': () => json(200, analysis()),
+    'POST /modules/wages_restructuring/proposals/wp1/review': () => { run = {...run, status: 'approved'}; return json(200, {proposal: run}); },
+    'POST /modules/wages_restructuring/proposals/wp1/apply': () => { run = {...run, status: 'applied', result_dataset_id: 'ds_new'}; return json(200, {proposal: run}); },
+  };
+  const {w, mock} = await open('/records/workspace/integrations/wages', {...me([...ADMIN, 'approval.decide']), routes});
+  expect(w.find('h1').text()).toBe('Wage restructuring');
+  expect(w.find('[data-test=wr-period]').element.value).toBe('2026-09');
+  await w.find('[data-test=wr-send]').trigger('click'); await settle();
+  expect(JSON.parse(apiCalls(mock, 'POST', '/modules/wages_restructuring/proposals')[0].body)).toEqual({dataset_id: 'ds1', period: '2026-09', mode: 'restructure'});
+  expect(w.find('[data-test=wr-changes]').text()).toContain('18,000.00');
+  expect(w.find('[data-test=wr-summary]').text()).toContain('1 → 0');
+  expect(w.find('[data-test=wr-test]').text()).toContain('3,000.00 → 0.00');
+  expect(w.find('[data-test=wr-detail]').text()).toContain('₹21,000.00');
+  expect(w.find('[data-test=wr-esi]').text()).toContain('30,000.00');
+  expect(w.find('[data-test=wr-esi]').text()).toContain('Not computed');
+  await w.find('[data-test=wr-approve]').trigger('click'); await settle();
+  expect(JSON.parse(apiCalls(mock, 'POST', '/modules/wages_restructuring/proposals/wp1/review')[0].body).proposal_hash).toBe('h1');
+  await w.find('[data-test=wr-apply]').trigger('click'); await settle();
+  expect(w.find('[data-test=wr-dataset-link]').exists()).toBe(true);
+  expect(w.find('[data-test=wr-detail]').text()).toContain('applied dataset version ds_new');
+  w.unmount();
+  // Without the wages API: the three-step hand-off.
+  const r2 = await open('/records/workspace/integrations/wages', {...me(ADMIN), routes: {
+    'GET /modules/wages_restructuring/restructure': () => json(200, {module: {state: 'subscribed'}, mode: 'manual', manual: {note: 'The wages API is not configured.'}, runs: []}),
+    'GET /datasets': () => json(200, {datasets: []})}});
+  expect(r2.w.find('[data-test=wr-manual]').text()).toContain('wages API is not configured');
+  r2.w.unmount();
+});

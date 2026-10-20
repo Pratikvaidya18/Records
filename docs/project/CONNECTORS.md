@@ -141,10 +141,13 @@ counts, provenance, validation and readiness, history; read-only without `connec
 `components/integrations/ModuleCards.vue` (Home), `ModulePrompt.vue` (returns overview: challan; readiness ledger:
 licence; inspection pack: inspection; Open with hand-off when subscribed, otherwise Subscribe, Request a demo as
 a Karma service request, plans and prices), `chat-modules.js` + `ChatModule.vue` (MySpace intents
-`module_challan`, `module_licence`, `module_inspection`). Tests: `tests/v2-integrations.test.js`.
+`module_challan`, `module_licence`, `module_inspection`). `pages/integrations/WageRestructuring.vue` (CL-INT-02): send a dataset period, review the changes with
+the Code on Wages s.2(y) 50% test and the PF / ESI effect before → after (`GET /modules/wages_restructuring/proposals/{id}/analysis`,
+computed by the same Restructure engine as F's report; ESI today = gross less overtime, bonus, arrears and leave
+encashment, under the Code = the 50%-rule wages, against the ESI ceiling in force), approve (a different person),
+apply as a new dataset version; F's three steps when the wages API is not connected.
+Tests: `tests/v2-integrations.test.js`.
 
 ## Not done
 
-- The wage restructuring bridge has no screen of its own yet (proposals are made through the API); the
-  restructuring prompt appears through the module catalogue.
 - Licence-expiry prompts are shown on the readiness ledger generally, not tied to a specific expiring licence item.

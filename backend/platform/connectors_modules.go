@@ -448,6 +448,9 @@ type moduleCard struct {
 // moduleCards pulls the read-only summary from the module's API.
 func (s *Server) moduleCards(ctx context.Context, a *authCtx, d moduleDef) map[string]any {
 	k := strings.ToUpper(d.Key)
+	if len(d.Cards) == 0 {
+		return map[string]any{"configured": false, "note": "This module has no summary cards."}
+	}
 	api := strings.TrimSpace(os.Getenv("RECORDS_MODULE_" + k + "_API_URL"))
 	if api == "" {
 		return map[string]any{"configured": false, "note": "Summary not configured (RECORDS_MODULE_" + k + "_API_URL)."}

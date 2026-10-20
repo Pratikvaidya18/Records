@@ -217,3 +217,54 @@ func TestEmployeeDocsChromium(t *testing.T) {
 		_ = os.WriteFile(out, signed, 0o600)
 	}
 }
+
+// The OSH (Central) Rules 2026 rule 6 letter of appointment prints the sixteen
+// particulars of the format, in order, with the employee's values.
+func TestAppointmentLetterRule6Format(t *testing.T) {
+	e := empDocCatalogueEntry(t, "res-central-code-oshwc-rule-6-letter-of-appointment")
+	if EmployeeDocKind(e) != DocAppointmentLetter || len(e.HeaderFields) != 16 || e.FooterLines[0] != "Signature / Digital Signature of Employer" {
+		t.Fatalf("entry %+v", e)
+	}
+	req := syntheticRequest(e)
+	req.Period = "2026-09"
+	req.Location.Registrations = map[string]string{"lin": "1-2345-6789-0"}
+	req.Employees[1].Nature, req.Employees[1].AadhaarMasked, req.Employees[1].DOB = "fixed_term", "123412341234", "1990-02-01"
+	req.Employees[1].NatureOfWork = "Material handling at the Peenya plant"
+	docs, _, err := PlanEmployeeDocs(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(docs) != len(req.Employees) {
+		t.Fatalf("%d letters for %d employees", len(docs), len(req.Employees))
+	}
+	fp := &empDocFakePrinter{}
+	res, err := New(Config{Print: fp.print}).RenderEmployeeDocs(context.Background(), req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	html := string(fp.htmls[0])
+	page := html[strings.Index(html, `data-employee="KD-002"`):]
+	page = page[:strings.Index(page, `data-employee="KD-003"`)]
+	last := 0
+	for _, h := range e.HeaderFields {
+		i := strings.Index(page, htmlEsc(h.Label))
+		if i < last {
+			t.Fatalf("particular %q missing or out of order", h.Label)
+		}
+		last = i
+	}
+	for _, want := range []string{"Bharat Synthetic", "1990-02-01", "XXXXXXXX1234", "1-2345-6789-0", "UAN 100900010001; Insurance No. 5300004401",
+		"Fixed-term employment", "Employees&#39; Provident Fund Organisation: applicable; Employees&#39; State Insurance Corporation: applicable",
+		"Applicable as provided in Chapter VI (Maternity Benefit)", "Material handling at the Peenya plant", "Signature / Digital Signature of Employer", "6. Letter of appointment to employee"} {
+		if !strings.Contains(page, want) {
+			t.Errorf("letter lacks %q", want)
+		}
+	}
+	if strings.Contains(page, "123412341234") || len(res.Docs) != len(req.Employees) {
+		t.Error("unmasked Aadhaar or wrong document count")
+	}
+}
+
+func htmlEsc(s string) string {
+	return strings.NewReplacer("&", "&amp;", "'", "&#39;", "<", "&lt;", ">", "&gt;", `"`, "&#34;").Replace(s)
+}

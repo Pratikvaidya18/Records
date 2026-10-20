@@ -398,17 +398,22 @@ type HeaderField struct {
 }
 
 type FormatEntry struct {
-	ID           string        `json:"id"`        // e.g. "clra-karnataka-form-xxiii"
-	Act          string        `json:"act"`       // human name, e.g. "Contract Labour (Regulation and Abolition) Act, 1970"
-	ActCode      string        `json:"act_code"`  // clra | se | factories | bocw | mw | pow | er | mb | pg | bonus | pf | esi | pt | lwf | code_wages | code_oshwc | code_ss | code_ir
-	State        string        `json:"state"`     // "Central" for central forms
-	FormCode     string        `json:"form_code"` // e.g. "Form XXIII"
-	Title        string        `json:"title"`
-	RuleRef      string        `json:"rule_ref,omitempty"`
-	Regime       string        `json:"regime"`               // pre_code | labour_code
-	ValidFrom    string        `json:"valid_from,omitempty"` // YYYY-MM-DD, "" = unknown
-	ValidTo      string        `json:"valid_to,omitempty"`
-	Kind         string        `json:"kind"`      // register | return | notice | card | slip | statement
+	ID        string `json:"id"`        // e.g. "clra-karnataka-form-xxiii"
+	Act       string `json:"act"`       // human name, e.g. "Contract Labour (Regulation and Abolition) Act, 1970"
+	ActCode   string `json:"act_code"`  // clra | se | factories | bocw | mw | pow | er | mb | pg | bonus | pf | esi | pt | lwf | code_wages | code_oshwc | code_ss | code_ir
+	State     string `json:"state"`     // "Central" for central forms
+	FormCode  string `json:"form_code"` // e.g. "Form XXIII"
+	Title     string `json:"title"`
+	RuleRef   string `json:"rule_ref,omitempty"`
+	Regime    string `json:"regime"`               // pre_code | labour_code
+	ValidFrom string `json:"valid_from,omitempty"` // YYYY-MM-DD, "" = unknown
+	ValidTo   string `json:"valid_to,omitempty"`
+	Kind      string `json:"kind"` // register | return | notice | card | slip | statement
+	// JoiningDates decides which dates a transferred worker's "date of
+	// joining / leaving" columns print: "establishment" (joining the
+	// employer) or "site" (deployment at this site); "" = the rule default
+	// by Act (platform/employee_transfers.go). Editable in the builder.
+	JoiningDates string        `json:"joining_dates,omitempty"`
 	Frequency    string        `json:"frequency"` // monthly | event | annual | once
 	Language     string        `json:"language"`  // en | en+kn | hi | ...
 	EstTypes     []string      `json:"establishment_types"`

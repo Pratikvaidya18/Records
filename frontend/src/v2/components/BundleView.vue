@@ -6,6 +6,7 @@ import {ref, computed, onMounted, onUnmounted} from 'vue';
 import RLink from './RLink.vue';
 import ApiAlert from './ApiAlert.vue';
 import PdfViewer from './PdfViewer.vue'; // phase 2 Q: inline register viewer
+import BundleSign from './BundleSign.vue'; // workstream O1: sign the registers
 import {api, downloadFile, openPdf} from '../api.js';
 import {refreshLocations, locationName, store, noteBundle} from '../store.js';
 import {BUNDLE_STATUS, TERMINAL_BUNDLE, APPLICABILITY, actLabel, periodLabel, dateLabel} from '../constants.js';
@@ -139,6 +140,7 @@ async function download() {
         <ul class="r-small"><li v-for="(s, i) in bundle.not_rendered" :key="i"><span class="r-badge" :class="APPLICABILITY[s.state]?.cls">{{ APPLICABILITY[s.state]?.label || s.state }}</span> {{ s.format_id || '—' }} · {{ locationName(s.location_id) }} · {{ s.period }} — {{ s.reason }}</li></ul>
       </template>
       <p class="r-alert r-warn r-small"><span class="r-alert-icon" aria-hidden="true">!</span><span>A generated or downloaded file is not a filed return or a certified register. Review it, sign where required and file it yourself; then record it under Obligations, reminders and filing evidence.</span></p>
+      <BundleSign v-if="canDownload" :bundle-id="id" />
       <div class="r-row">
         <RLink :to="'/records/workspace/repository?bundle=' + encodeURIComponent(id)" class="r-btn">Open in Repository</RLink>
         <RLink to="/records/workspace/returns/reminders" class="r-btn r-ghost">Obligations, reminders and filing evidence</RLink>

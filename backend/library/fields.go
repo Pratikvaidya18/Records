@@ -61,6 +61,8 @@ var fieldLabels = map[string]string{
 	"calc.serial": "Serial number", "calc.period": "Wage period (month and year)", "calc.total_earnings": "Total earnings (computed)",
 	"calc.total_deductions": "Total deductions (computed)", "calc.basic_da": "Basic + DA (computed)", "calc.age": "Age in years",
 	"calc.age_sex": "Age and sex", "calc.name_address": "Name and address", "calc.period_from": "Wage period from", "calc.period_to": "Wage period to",
+	"calc.appt_uan_esi": "UAN and / or ESI insurance number", "calc.appt_employment_type": "Type of employment (Regular / Fixed-term / Contractual)",
+	"calc.appt_social_security": "Applicability of EPFO and ESIC benefits", "calc.appt_maternity": "Maternity benefit (Chapter VI, Code on Social Security), women employees",
 	"calc.period_from_to": "Wage period (from – to)", "calc.allowances": "Allowances (sum supplied)", "calc.count_men": "Number of men employed",
 	"calc.count_women": "Number of women employed", "calc.period_wages": "Wage period and wages payable", "calc.ot_hours_wages": "Overtime hours and wages",
 	"loc.name": "Establishment name", "loc.address": "Establishment address", "loc.state": "State", "loc.city": "City",

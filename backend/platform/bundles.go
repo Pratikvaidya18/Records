@@ -244,8 +244,7 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 	if it.audience != "" { // phase 2 A (R04.05): an audience copy, personal data removed (audience_copy.go)
 		return s.renderAudienceCopy(govRenderPage(ctx, page), req)
 	}
-	ctx, reuseKey := s.withPrintProfile(ctx, b.OrgID, page) // workstream O1: bound-register print profile (empdocs.go)
-	return s.renderOrReuse(govRenderPage(ctx, page), b, it, reuseKey, req)
+	return s.renderWithProfile(ctx, b, it, page, req) // workstream O1: print profile and bound volumes (register_volumes.go)
 }
 
 // ---------- paths ----------

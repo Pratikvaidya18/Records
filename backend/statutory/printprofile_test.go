@@ -5,6 +5,7 @@ package statutory
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"strings"
@@ -115,5 +116,48 @@ func TestBoundRegisterChromium(t *testing.T) {
 		if !strings.Contains(strings.Join(strings.Fields(string(txt)), " "), want) {
 			t.Errorf("PDF text lacks %q", want)
 		}
+	}
+}
+
+func TestVolumeNumberingRunsOnAcrossMonths(t *testing.T) {
+	p, _ := PrintProfileByID("bound_register_volume")
+	render1 := func(start int) (string, render.PrintPlan, map[string]any) {
+		q := p
+		q.Volume, q.StartPage, q.OpenedBy = 1, start, "Asha Rao, HR Manager (SYNTHETIC)"
+		var html []byte
+		var plan render.PrintPlan
+		cfg := Config{SkipXLSX: true, Print: func(_ context.Context, h []byte, pp render.PrintPlan) ([]byte, render.PrintInfo, error) {
+			html, plan = h, pp
+			return []byte("%PDF-1.7 fake"), render.PrintInfo{}, nil
+		}}
+		res, err := New(cfg).Render(WithPrintProfile(context.Background(), q), syntheticRequest(finesEntry("")))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(html), plan, res.Manifest["print_profile"].(map[string]any)
+	}
+	// First month opens the volume with the certificate on page 1.
+	h1, plan1, m1 := render1(1)
+	if !strings.Contains(h1, "Certificate of opening") || !strings.Contains(h1, "This is volume 1 of this register for 2026. It contains 200 pages") {
+		t.Fatal("first month does not open the volume")
+	}
+	if m1["first_page"] != 1 || m1["last_page"] != len(plan1.Pages) || m1["volume"] != 1 || m1["numbering"] != "volume" {
+		t.Fatalf("manifest %v", m1)
+	}
+	if !strings.Contains(h1, "Page 2 of register Form XXI, 2026, volume 1, Sheet No. XXI/2026/V1/0002") || !strings.Contains(h1, "of 200") {
+		t.Error("serial header or volume footer missing")
+	}
+	// The next month continues where the first ended, without a certificate.
+	next := len(plan1.Pages) + 1
+	h2, plan2, m2 := render1(next)
+	if strings.Contains(h2, "Certificate of opening") {
+		t.Error("a continuing month repeats the opening certificate")
+	}
+	want := fmt.Sprintf("Page %d of register Form XXI, 2026, volume 1, Sheet No. XXI/2026/V1/%04d", next, next)
+	if !strings.Contains(h2, want) || m2["first_page"] != next || m2["last_page"] != next-1+len(plan2.Pages) {
+		t.Errorf("continuation: want %q, manifest %v", want, m2)
+	}
+	if strings.Contains(h2, `data-kind="blank-ruled"`) {
+		t.Error("volume numbering must not pad with blank pages")
 	}
 }
