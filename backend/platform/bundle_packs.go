@@ -67,6 +67,11 @@ func (s *Server) packSettings() packSettingsT {
 		LinkTTLHours:  env("RECORDS_PACK_LINK_TTL_HOURS", packDefaultLinkTTLHours, 1, 90*24),
 		Source:        "deployment defaults (moves to the settings registry, workstream K)",
 	}
+	m := s.settingIfSet("", "packs.sync_max_months", &set.SyncMaxMonths) // workstream K (settings.go)
+	i := s.settingIfSet("", "packs.sync_max_items", &set.SyncMaxItems)
+	if h := s.settingIfSet("", "packs.link_ttl_hours", &set.LinkTTLHours); m || i || h {
+		set.Source = "settings registry (Settings and decisions)"
+	}
 	set.LinkTTL = time.Duration(set.LinkTTLHours) * time.Hour
 	return set
 }
@@ -247,7 +252,9 @@ func (s *Server) packDelivered(b Bundle) {
 	exp := link.ExpiresAt
 	_, _ = s.jobs.update(b.OrgID, b.ID, func(x *Bundle) {
 		if x.Origin != nil {
-			x.Origin.LinkExpires = &exp
+			o := *x.Origin // copy on write: readers may be encoding the previous Origin
+			o.LinkExpires = &exp
+			x.Origin = &o
 		}
 	})
 	title := b.Origin.PresetTitle

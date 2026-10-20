@@ -47,9 +47,11 @@ func TestGovObligationLibraryTemplatesAndResolver(t *testing.T) {
 		Items []govObligationRow `json:"items"`
 		Total int                `json:"total"`
 	}
-	decodeInto(t, author.do("GET", "/gov/rr/obligations?kind=register&status=NOT_FOUND&state=Karnataka", nil), &list)
+	// State registers link to Act-aware library formats; the unresolved
+	// registers left are mostly the central ("Common") ones every company sees.
+	decodeInto(t, author.do("GET", "/gov/rr/obligations?kind=register&status=NOT_FOUND", nil), &list)
 	if list.Total == 0 {
-		t.Fatalf("no NOT_FOUND Karnataka registers")
+		t.Fatalf("no NOT_FOUND registers")
 	}
 	key := list.Items[0].Key
 	var det map[string]any
@@ -118,8 +120,17 @@ func TestGovObligationLibraryTemplatesAndResolver(t *testing.T) {
 	if st["items"][key]["status"] != "MAPPED" || st["items"][key]["format_id"] != formatID {
 		t.Fatalf("assignment not live: %v", st)
 	}
-	// tenant confirmation of another register
-	key2 := list.Items[1].Key
+	// tenant confirmation of another unresolved register
+	decodeInto(t, tenant.do("GET", "/rr/template-resolver", nil), &res)
+	key2 := ""
+	for _, it := range res.Items {
+		if k, _ := it["register_key"].(string); k != key && key2 == "" {
+			key2 = k
+		}
+	}
+	if key2 == "" {
+		t.Fatalf("tenant resolver has no second register: %v", res.Items)
+	}
 	if r := tenant.do("POST", "/rr/template-resolver", map[string]any{"register_key": key2, "format_id": formatID, "approved": true}); r.Status != 200 {
 		t.Fatalf("tenant confirm: %d %s", r.Status, r.Body)
 	}
