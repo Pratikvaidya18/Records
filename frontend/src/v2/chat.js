@@ -8,7 +8,7 @@ import {store, run, refreshDatasets, refreshLocations, refreshBundles, bundleDet
 import {can, access, P} from './nav.js';
 import {parse, mergeEntities, missingFor, isFollowUp, understoodChips, topicOf, inspectionLabel, periodText, dateText, addMonths, LEXICON} from './assistant.js';
 import {monthOf, todayISO, sortPeriods} from './constants.js';
-import {approvalsAnswer, approveAnswer, unansweredAnswer} from './chat-review.js'; // phase 2 B
+import {approvalsAnswer, approveAnswer, unansweredAnswer, advisoryAnswer} from './chat-review.js'; // phase 2 B
 import {dueWeekAnswer, overdueAnswer, penaltyAnswer} from './chat-alerts.js'; // phase 2 N
 
 export const CARD_LIMIT = 15 * 1024; // the server accepts 16 KB; keep a margin
@@ -144,7 +144,7 @@ const HANDLERS = {
   inspections: () => runStart('inspection'),
   karma_help: () => karmaHelp(), // phase 2 C
   karma_status: () => karmaStatus(), // phase 2 C
-  approvals: () => approvalsAnswer(), approve: p => approveAnswer(p), unanswered: () => unansweredAnswer(), // phase 2 B (chat-review.js)
+  approvals: () => approvalsAnswer(), approve: p => approveAnswer(p), unanswered: () => unansweredAnswer(), advisory: p => advisoryAnswer(p), // phase 2 B (chat-review.js)
   due_week: () => dueWeekAnswer(), overdue_all: () => overdueAnswer(), penalty: (p, e) => penaltyAnswer(p, e), // phase 2 N (chat-alerts.js)
 };
 

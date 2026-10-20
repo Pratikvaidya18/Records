@@ -5,6 +5,7 @@
 // chose for themselves. Assigning a template creates a draft library change.
 import {onMounted, reactive, ref} from 'vue';
 import ApiAlert from '../../components/ApiAlert.vue';
+import HeaderPromotionQueue from '../../components/mapping/HeaderPromotionQueue.vue';
 import {navigate} from '../../router.js';
 import {can} from '../../nav.js';
 import {g, STATUS_TONE, TEMPLATE_TEXT} from '../../gov.js';
@@ -40,6 +41,7 @@ async function assign(row, formatID) {
         <tr v-if="data && !data.items.length"><td colspan="4" class="r-empty">Nothing in the queue for these filters.</td></tr>
       </tbody></table></div>
     </section>
+    <HeaderPromotionQueue v-if="can('configuration.read')" />
   </div>
 </template>
 <style>.qq-top{list-style:none;padding:0;margin:0;display:grid;gap:4px}</style>

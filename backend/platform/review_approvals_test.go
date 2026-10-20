@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 import (
@@ -10,7 +11,6 @@ import (
 	"time"
 
 	"interim-registers/compliance"
-	"interim-registers/render"
 )
 
 // ---------- helpers (workstream B tests) ----------
@@ -511,16 +511,9 @@ func TestAdvisoryTierGateAndLabel(t *testing.T) {
 	bExpect(t, k.audit.do("GET", "/advisory?dataset_id="+k.ds+"&period=2030-01", nil), 422, "no_records")
 	other := k.e.client().mustRegister("other-adv@example.test")
 	bExpect(t, other.do("GET", "/advisory?dataset_id="+k.ds+"&period=2026-08", nil), 404, "")
-	// The HTML for the PDF passes the print path's CSP checks.
-	rep := &advisoryReport{Label: advisoryLabel, Disclaimer: advisoryDisclaimer, Period: "2026-08", Dataset: map[string]any{"name": "<b>x</b>"},
-		Themes: []advisoryTheme{{Title: "A <script>", Remedy: "r", Examples: []string{"onload=x"}}}, Mandatory: map[string]any{"blocking": 0}}
-	doc, pages, err := advisoryHTML(rep, "Org & Co")
-	if err != nil || pages != 1 {
-		t.Fatalf("html %v %d", err, pages)
-	}
-	if err := render.CheckPrintableHTML(doc); err != nil {
-		t.Fatalf("not printable: %v", err)
-	}
+	// Every audience version prints through the CSP-checked path (see
+	// advisory_test.go for the content checks).
+	bExpect(t, k.audit.do("GET", "/advisory?dataset_id="+k.ds+"&period=2026-08&audience=board", nil), 400, "invalid_audience")
 }
 
 // ---------- mapping ----------

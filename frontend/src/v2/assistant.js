@@ -19,6 +19,7 @@ export const LEXICON = {
     // phase 2 B: approvals and missing-information requests (chat-review.js)
     {id: 'unanswered', terms: {unanswered: 7, answered: 6, 'not answered': 7, 'no answer': 6, 'not replied': 6, replied: 4, responded: 4}},
     {id: 'approve', terms: {approve: 6, 'sign off': 5, signoff: 4}},
+    {id: 'advisory', terms: {advisory: 7, 'advisory report': 8, 'advisory for management': 9, 'management report': 6, 'board report': 5, 'report for management': 7, 'management summary': 6, 'compliance report': 4}},
     {id: 'approvals', terms: {approvals: 6, approval: 4, 'pending approvals': 7, 'approval inbox': 7, 'awaiting review': 6}},
     {id: 'missing', terms: {missing: 4, gaps: 3, gap: 3, blank: 2, blanks: 2, incomplete: 2, 'missing information': 5, 'missing facts': 5, 'missing data': 5, 'kya missing': 2}},
     {id: 'restructure', terms: {restructure: 7, restructuring: 7, 'restructure my wages': 10, 'restructure wages': 9, 'wage restructuring': 9, 'salary restructuring': 8, 'restructure salary': 8, 'wage definition': 6, '50 percent': 5, 'fifty percent': 5, 'wages.complymgmt.ai': 9}},

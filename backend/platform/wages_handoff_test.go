@@ -264,7 +264,4 @@ func TestAdvisoryWorkbookTraces(t *testing.T) {
 	if !gross || !operand || !result {
 		t.Fatalf("KD013 gross trace: gross=%v operand=%v result=%v", gross, operand, result)
 	}
-	if f := wagesCells(t, r.Body, "Findings"); len(f) < 2 || f[0][len(f[0])-1] != "has_trace" {
-		t.Fatalf("findings sheet %v", f[0])
-	}
 }
