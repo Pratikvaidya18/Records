@@ -196,6 +196,9 @@ func rfApply(r RDReturn, sp RFSpec, version int) RDReturn {
 		}
 		r.Tables = append(r.Tables, wt)
 	}
+	if len(r.Bindings)+len(r.Calcs) > 0 && !contains(r.Paths, "derived") {
+		r.Paths = append([]string{"derived"}, r.Paths...)
+	}
 	l := sp.Layout
 	r.Layout = &l
 	r.Verified, r.VerifiedSource, r.FormVersion = sp.Verified, sp.VerifiedSource, version
