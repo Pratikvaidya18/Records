@@ -8,6 +8,8 @@ import {api} from '../api.js';
 import {can} from '../nav.js';
 import {refreshDatasets, refreshLocations} from '../store.js';
 import {num} from '../constants.js';
+import TemplateBuilder from './TemplateBuilder.vue'; // workstream T: tailored template and upload check
+import UploadReadiness from './UploadReadiness.vue';
 
 const emit = defineEmits(['uploaded']);
 const file = ref(null);
@@ -16,6 +18,7 @@ const uploading = ref(false);
 const uploadErrors = ref([]);
 const error = ref(null);
 const notice = ref('');
+const readiness = ref(null); // workstream T: the uploaded dataset, checked against the scope
 
 function pick(e) { file.value = e.target.files?.[0] || null; uploadErrors.value = []; notice.value = ''; }
 // The API accepts at most 10 MB (backend/platform/datasets.go maxUploadBytes).
@@ -33,6 +36,7 @@ async function upload() {
     file.value = null; if (fileInput.value) fileInput.value.value = '';
     await Promise.all([refreshDatasets(), refreshLocations()]).catch(() => {});
     emit('uploaded', ds);
+    readiness.value = ds;
   } catch (e) {
     if (e.status === 422 && Array.isArray(e.body?.errors)) uploadErrors.value = e.body.errors;
     else error.value = e;
@@ -47,7 +51,7 @@ async function upload() {
       <section class="r-card" aria-labelledby="r-up-h">
         <h2 id="r-up-h">Upload a dataset</h2>
         <ol class="r-small r-muted r-up-steps">
-          <li><a href="/api/v2/templates/input.xlsx" download>Download the Records input template</a> (sheets: Locations, Employees, Monthly, Attendance, Events, and optional Accidents and Maternity).</li>
+          <li>Build your template below: it asks only for the columns your registers need. The <a href="/api/v2/templates/input.xlsx?complete=1" download>complete template</a> (every column) stays available.</li>
           <li>Fill it from your payroll and attendance exports.</li>
           <li>Upload the .xlsx (or a .csv in the same layout).</li>
         </ol>
@@ -69,6 +73,10 @@ async function upload() {
         <RLink to="/records/workspace/classic-mapping" class="r-btn">Open classic mapping workspace</RLink>
       </section>
     </div>
+
+    <UploadReadiness v-if="readiness" :dataset-id="readiness.id" :periods="readiness.periods || []" />
+
+    <div class="r-section"><TemplateBuilder /></div>
 
     <section v-if="uploadErrors.length" class="r-card r-flush r-section r-up-errors" aria-labelledby="r-ue-h">
       <div class="r-card-head"><h2 id="r-ue-h">The file was not accepted: {{ uploadErrors.length }} problem{{ uploadErrors.length === 1 ? '' : 's' }}</h2><span class="r-badge r-err">Nothing was imported</span></div>
