@@ -18,11 +18,12 @@ Source format (one concept per block):
 Flags expand each listed label once (never combined with one another; the mapper's
 deterministic fallback covers combinations):
     X dotted acronym (HRA -> H.R.A.)         A "Allowance" spellings and short forms
-    M amount suffixes (Amt, Amount, Rs, INR)  D deduction suffixes (Deduction, Ded, Recovery)
+    M amount suffixes (Amt, Amount)  D deduction suffixes (Deduction, Ded, Recovery)
     C employee-share forms (EE PF, PF Employee Share)
-    E employer-share forms (ER PF, PF Employer Share)
+    E employer-share forms (ER PF, PF Employer Share); the bare label itself is not emitted
     Y day-count forms (No of X, Total X)      H hour forms (X Hrs, X Hours)
     P plural (+s)                             N number forms (X No, X Number)
+    V variants only: the bare label is not emitted (it belongs to another concept)
 
 Usage: python3 -I build.py [--check]
 """
@@ -41,10 +42,10 @@ CONF = {'HIGH', 'MEDIUM', 'LOW'}
 LANG_NAMES = {'en': 'English', 'hi': 'Hindi', 'mr': 'Marathi', 'gu': 'Gujarati', 'ta': 'Tamil', 'te': 'Telugu',
               'kn': 'Kannada', 'ml': 'Malayalam', 'bn': 'Bengali', 'pa': 'Punjabi', 'or': 'Odia'}
 
-ALLOW = ['Allowances', 'Allow', 'Alw', 'Allw', 'Allce']
-ALLOW_MISSPELT = ['Allowence', 'Allownce']
-MONEY = ['Amt', 'Amount', '(Rs.)', 'INR', '(₹)']
-DEDUCT = ['Deduction', 'Ded', 'Dedn', 'Recovery']
+ALLOW = ['Allowances', 'Allow', 'Alw']
+ALLOW_MISSPELT = ['Allowence']
+MONEY = ['Amt', 'Amount']
+DEDUCT = ['Deduction', 'Ded', 'Recovery']
 EMPLOYEE = ['Employee {x}', 'Emp {x}', 'EE {x}', '{x} Employee', '{x} EE', '{x} Employee Share',
             '{x} Employee Contribution', '{x} Contribution', '{x} Contri', '{x} Emp Share', '{x} Emp']
 EMPLOYER = ['Employer {x}', 'ER {x}', '{x} Employer', '{x} ER', '{x} Employer Share',
@@ -63,7 +64,9 @@ def map_label(s):
 
 def expand_flags(label, flags):
     """Yield (display, misspelt) variants for one source label."""
-    out = [(label, False)]
+    # An employer-share line names the base only to build its variants: the
+    # bare label ("PF") belongs to the employee-share concept.
+    out = [] if ('E' in flags or 'V' in flags) else [(label, False)]
     low = label.lower()
     if 'X' in flags:
         toks = label.split(' ')
@@ -143,7 +146,7 @@ def parse(path):
         if lang not in LANG_NAMES:
             raise SourceError(f'{where}: unknown language {lang}')
         flags = head[2] if len(head) == 3 else ''
-        if set(flags) - set('XAMDCEYHPN'):
+        if set(flags) - set('XAMDCEYHPNV'):
             raise SourceError(f'{where}: unknown flag in {flags}')
         for label in (x.strip() for x in rest.split('|')):
             if label:
@@ -183,6 +186,7 @@ def build():
     entries = {}
     explicit = {}
     dropped = []
+    conflicts = []
     rank = {'HIGH': 0, 'MEDIUM': 1, 'LOW': 2}
     for c in concepts:
         for t in c['terms']:
@@ -194,7 +198,7 @@ def build():
                     conf = t['conf']
                     if misspelt and conf == 'HIGH':
                         conf = 'MEDIUM'
-                    is_explicit = display == label
+                    is_explicit = display == label and not set('EV') & set(t['flags'])
                     e = {'label': key, 'display': display, 'target': c['target'], 'concept': c['id'], 'kind': c['kind'],
                          'lang': t['lang'], 'script': t['script'], 'confidence': conf}
                     if c['ambiguous']:
@@ -212,14 +216,17 @@ def build():
                         continue
                     old_explicit, old_where = explicit[key]
                     if is_explicit and old_explicit:
-                        raise SourceError(f'"{display}" ({t["where"]}, {c["id"]}) and {old_where} ({old["concept"]}) '
+                        conflicts.append(f'"{display}" ({t["where"]}, {c["id"]}) and {old_where} ({old["concept"]}) '
                                           'normalise to the same label with different targets; make it one ambiguous concept')
+                        continue
                     if is_explicit and not old_explicit:
                         dropped.append(old['display'])
                         entries[key] = e
                         explicit[key] = (True, t['where'])
                     else:
                         dropped.append(display)
+    if conflicts:
+        raise SourceError('\n'.join(conflicts))
     out_entries = sorted(entries.values(), key=lambda e: (e['kind'], e['concept'], e['label']))
 
     def count(field):
@@ -229,7 +236,8 @@ def build():
         return dict(sorted(m.items()))
 
     used = {e['concept'] for e in out_entries}
-    doc = {
+    columns = ['label', 'display', 'target', 'concept', 'kind', 'lang', 'script', 'confidence', 'ambiguous']
+    header = {
         'version': 'records-header-dictionary-v1',
         'provenance': 'records_research_unverified',
         'generator': 'tools/header_dictionary/build.py',
@@ -243,9 +251,12 @@ def build():
                    'by_confidence': count('confidence'), 'expansion_collisions_dropped': len(dropped)},
         'concepts': [{k: c[k] for k in ('id', 'target', 'kind', 'ambiguous', 'candidates', 'hint', 'basis', 'note')}
                      for c in concepts if c['id'] in used],
-        'entries': out_entries,
+        'entry_columns': columns,
     }
-    return json.dumps(doc, ensure_ascii=False, indent=0, separators=(',', ':')) + '\n'
+    # One entry per line, as a row of entry_columns: readable diffs, half the size of objects.
+    head = json.dumps(header, ensure_ascii=False, indent=1)
+    rows = [json.dumps([e.get(k, False) for k in columns], ensure_ascii=False, separators=(',', ':')) for e in out_entries]
+    return head[:-2] + ',\n "entries": [\n' + ',\n'.join(rows) + '\n ]\n}\n'
 
 
 def main():

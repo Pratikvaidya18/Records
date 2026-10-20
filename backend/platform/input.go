@@ -120,6 +120,8 @@ func buildInputSheets() []sheetSpec {
 		{Name: "designation", Req: "optional", Kind: kText, Example: "Executive"},
 		{Name: "department", Req: "optional", Kind: kText, Example: "Administration"},
 		{Name: "skill_category", Req: "conditional", Kind: kEnum, Enum: skills, Help: "Needed for minimum-wage checks.", Example: "skilled"},
+		{Name: "mw_scheduled_employment", Req: "optional", Kind: kText, Help: "Minimum wages: the scheduled employment, when it differs from the location's (empty = from the location and its industry)."},
+		{Name: "mw_appropriate_government", Req: "optional", Kind: kEnum, Enum: []string{"central", "state"}, Help: "Minimum wages: central or state, when it differs from the location's (empty = from the location)."},
 		{Name: "nature", Req: "optional", Kind: kEnum, Enum: natures, Example: "permanent"},
 		{Name: "engaged_via", Req: "optional", Kind: kEnum, Enum: engagedVia, Example: "direct"},
 		{Name: "contractor", Req: "optional", Kind: kText, Help: "Contract workers: the contractor that engages them (as named on the location). CLRA registers are prepared per contractor."},

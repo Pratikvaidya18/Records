@@ -34,6 +34,10 @@ export const LEXICON = {
     {id: 'karma_status', terms: {'service requests': 8, 'service request': 7, 'my requests': 6, 'request status': 6, 'karma requests': 7, 'karma request': 6, 'status of my requests': 8}},
     {id: 'karma_help', terms: {karma: 4, 'help from karma': 9, 'ask karma': 8, 'karma advisor': 8, 'karma team': 6, 'request help': 7, 'managed service': 6, 'expert help': 5, 'need help': 4, 'madad': 3}},
     {id: 'runstart', terms: {'new run': 6, 'start a run': 6, 'run details': 6, 'new register run': 7, 'guided run': 6}},
+    // phase 2 N: compliance calendar and penalty reference (chat-alerts.js)
+    {id: 'due_week', terms: {'due this week': 9, 'this week': 6, 'next 7 days': 7, 'due next week': 8, 'is hafte': 6, 'what due': 2}},
+    {id: 'overdue_all', terms: {'what overdue': 7, 'everything overdue': 8, 'all overdue': 7, 'overdue items': 7, 'what is late': 6, 'kya baki hai': 6}},
+    {id: 'penalty', terms: {penalty: 7, penalties: 7, fines: 4, 'late fee': 6, damages: 6, exposure: 5, consequence: 4, consequences: 4, 'what happens if': 5, jurmana: 6}},
   ],
   // Words removed before matching (English filler and light Hinglish).
   stopwords: ['the', 'a', 'an', 'my', 'me', 'please', 'pls', 'can', 'you', 'could', 'would', 'show', 'tell', 'give', 'i', 'we', 'our', 'us', 'is', 'are', 'be',

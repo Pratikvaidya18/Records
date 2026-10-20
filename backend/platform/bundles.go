@@ -192,6 +192,7 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 	if err != nil {
 		return nil, fmt.Errorf("location no longer exists")
 	}
+	loc = s.locationForPeriod(b.OrgID, loc, it.Period) // phase 2 A: the address in force in that period (R03.06, location_history.go)
 	org, err := s.repo.Org(b.OrgID)
 	if err != nil {
 		return nil, fmt.Errorf("organisation not found")
