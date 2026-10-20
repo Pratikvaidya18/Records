@@ -21,7 +21,9 @@ const q = ref('');
 const area = ref('');
 const busy = ref(false);
 const editing = ref('');
-const form = reactive({scope: '', env: 'uat', value: null, rows: [], reason: '', note: '', from: '', reset: false});
+const form = reactive({scope: '', env: 'uat', value: null, rows: [], reason: '', note: '', from: '', reset: false, provider: null, to: ''});
+const testResult = ref(null);
+const SECRET_REF = /^(env:[A-Z][A-Z0-9_]{1,80}|file:\/[A-Za-z0-9._/-]{1,200}|vault:[a-z0-9][a-z0-9/_.-]{1,120})$/;
 const fieldErr = ref('');
 const preview = ref(null);
 const history = reactive({key: '', items: [], compare: []});
@@ -57,6 +59,7 @@ const show = v => (v === null || v === undefined ? '—' : typeof v === 'object'
 function showValue(it, v) {
   if (v === null || v === undefined) return 'inherited';
   if (it.schema?.unit === 'bytes' && typeof v === 'number') return `${Math.round(v / 1048576)} MB`;
+  if (it.schema?.type === 'provider') return v.enabled ? `on · ${v.mode}` : 'off (or not stored: environment variables apply)';
   if (it.schema?.type === 'rule_overrides') { const n = Object.keys(v).length; return n ? `${n} rule override(s)` : 'catalogue as built (no overrides)'; }
   if (it.schema?.type === 'int_map') return (it.schema.keys || Object.keys(v)).filter(k => k in v).map(k => `${k} ${v[k]}`).join(', ');
   if (Array.isArray(v)) return v.join(', ');
@@ -75,6 +78,8 @@ function startEdit(it) {
   Object.assign(form, {scope: scopes.includes('org') && !st.value.platform ? 'org' : scopes[0], env: st.value.environment || 'uat', reason: '', note: '', from: '', reset: false});
   const v = JSON.parse(JSON.stringify(it.effective?.value ?? it.default));
   form.value = it.schema.type === 'int_list' ? v.join(', ') : v;
+  testResult.value = null;
+  form.provider = it.schema.type === 'provider' ? {enabled: Boolean(v.enabled), mode: v.mode, fields: {...(v.fields || {})}} : null;
   form.rows = it.schema.type === 'rule_overrides' ? Object.entries(v || {}).map(([id, o]) => ({id, tier: o.tier || '', severity: o.severity || '', active: o.active === undefined ? '' : String(o.active)})) : [];
 }
 function buildValue(it) {
@@ -82,6 +87,11 @@ function buildValue(it) {
   if (t === 'int') return Number(form.value);
   if (t === 'int_list') return String(form.value).split(',').map(x => x.trim()).filter(Boolean).map(Number);
   if (t === 'int_map') return Object.fromEntries(Object.entries(form.value).map(([k, n]) => [k, Number(n)]));
+  if (t === 'provider') {
+    const fields = {};
+    for (const f of providerFields(it)) { const x = String(form.provider.fields[f.name] || '').trim(); if (x) fields[f.name] = x; }
+    return {enabled: form.provider.enabled, mode: form.provider.mode, fields};
+  }
   if (t === 'rule_overrides') {
     const out = {};
     for (const r of form.rows) {
@@ -105,6 +115,13 @@ function localError(it, v) {
   if (s.type === 'int_map' && !Object.values(v).every(inRange)) return `Each value must be a whole number from ${s.min} to ${s.max}.`;
   if (s.type === 'time' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) return 'Enter a time as HH:MM.';
   if (s.type === 'url' && !/^https:\/\//.test(v || '')) return 'Enter an https:// address.';
+  if (s.type === 'provider') {
+    for (const f of s.provider.fields.filter(f => !f.modes?.length || f.modes.includes(v.mode))) {
+      const x = v.fields[f.name] || '';
+      if ((f.kind === 'secret' || f.kind === 'secret_file') && x && !SECRET_REF.test(x)) return `${f.label}: give a reference (env:NAME, file:/path or vault:path), never the secret itself.`;
+      if (v.enabled && f.required && !x) return `${f.label}: required when the provider is on.`;
+    }
+  }
   return '';
 }
 const scopeId = () => (form.scope === 'environment' ? form.env : form.scope === 'org' ? (st.value.org_id || '') : '');
@@ -140,6 +157,17 @@ async function save(it) {
   } catch (e) {
     if (e.status === 422) fieldErr.value = e.body?.fields?.value || e.body?.fields?.reason || e.message; else err.value = e;
   } finally { busy.value = false; }
+}
+
+// ---- providers ----
+const providerFields = it => (it.schema.provider?.fields || []).filter(f => !f.modes?.length || f.modes.includes(form.provider?.mode));
+async function testProvider(it) {
+  testResult.value = null; fieldErr.value = '';
+  const v = buildValue(it);
+  const local = localError(it, v);
+  if (local) { fieldErr.value = local; return; }
+  try { testResult.value = await api(`/settings/providers/${encodeURIComponent(it.schema.provider.id)}/test`, {method: 'POST', body: {value: v, to: form.to}}); }
+  catch (e) { if (e.status === 422) fieldErr.value = e.message; else err.value = e; }
 }
 
 // ---- approvals ----
@@ -256,6 +284,13 @@ async function doImport(apply) {
           </div>
         </header>
         <p class="r-small">{{ it.description }}</p>
+        <details v-if="it.schema?.type === 'provider'" class="r-set-help r-xs" data-test="provider-help">
+          <summary>How to set it up <span class="r-badge" :class="it.schema.provider.adapter === 'wired' ? 'r-ok' : 'r-warn'">{{ it.schema.provider.adapter === 'wired' ? 'Adapter in this build' : 'Configuration only: no adapter yet' }}</span></summary>
+          <p><strong>Where to get the credentials:</strong> {{ it.schema.provider.where }}</p>
+          <p><strong>Owner decision needed:</strong> {{ it.schema.provider.decision }}</p>
+          <p><strong>Test connection:</strong> {{ it.schema.provider.test }}</p>
+          <p><strong>Secrets:</strong> {{ it.schema.secret_reference_help }}</p>
+        </details>
 
         <template v-if="it.kind === 'editable'">
           <p class="r-set-eff" data-test="effective">In force: <strong>{{ showValue(it, it.effective.value) }}</strong>
@@ -292,6 +327,23 @@ async function doImport(apply) {
             <template v-if="!form.reset">
               <label v-if="it.schema.type === 'int'" class="r-field"><span>Value{{ it.schema.unit ? ' (' + it.schema.unit + ')' : '' }} — {{ it.schema.min }} to {{ it.schema.max }}</span>
                 <input v-model.number="form.value" type="number" :min="it.schema.min" :max="it.schema.max" aria-label="Value" /></label>
+              <div v-else-if="it.schema.type === 'provider'" class="r-set-provider" data-test="provider-form">
+                <label class="r-field r-check"><input v-model="form.provider.enabled" type="checkbox" aria-label="Provider on" /> <span>On in this layer</span></label>
+                <label class="r-field"><span>Mode</span><select v-model="form.provider.mode" aria-label="Mode"><option v-for="m in it.schema.provider.modes" :key="m" :value="m">{{ m }}</option></select></label>
+                <div class="r-form-grid">
+                  <label v-for="f in providerFields(it)" :key="f.name" class="r-field"><span>{{ f.label }}{{ f.required ? ' *' : '' }}</span>
+                    <select v-if="f.kind === 'enum'" v-model="form.provider.fields[f.name]" :aria-label="f.label"><option value=""></option><option v-for="o in f.options" :key="o" :value="o">{{ o }}</option></select>
+                    <textarea v-else-if="f.kind === 'dlt_templates'" v-model="form.provider.fields[f.name]" rows="3" class="r-mono" :aria-label="f.label"></textarea>
+                    <input v-else v-model="form.provider.fields[f.name]" :aria-label="f.label" :placeholder="f.kind === 'secret' || f.kind === 'secret_file' ? 'env:' + (f.env || 'NAME') + ' or file:/path' : ''" autocomplete="off" />
+                    <span class="r-xs r-muted">{{ f.help }}<template v-if="f.env"> Environment fallback: <span class="r-mono">{{ f.env }}</span>.</template></span></label>
+                </div>
+                <label v-if="it.schema.provider.id === 'whatsapp'" class="r-field"><span>Your number for the test (+91…)</span><input v-model="form.to" aria-label="Test number" /></label>
+                <button type="button" class="r-btn r-xs" @click="testProvider(it)">Test connection</button>
+                <ul v-if="testResult" class="r-set-checks r-xs" data-test="provider-test">
+                  <li v-for="c in testResult.checks" :key="c.name"><span class="r-badge" :class="c.ok ? 'r-ok' : 'r-err'">{{ c.ok ? 'OK' : 'Check' }}</span> {{ c.name }}: {{ c.detail }}</li>
+                  <li v-if="testResult.sent">A test message was sent.</li>
+                </ul>
+              </div>
               <label v-else-if="it.schema.type === 'bool'" class="r-field r-check"><input v-model="form.value" type="checkbox" aria-label="Value" /> <span>On</span></label>
               <label v-else-if="it.schema.type === 'int_list'" class="r-field"><span>Values (comma separated, {{ it.schema.min }} to {{ it.schema.max }})</span><input v-model="form.value" aria-label="Value" /></label>
               <div v-else-if="it.schema.type === 'int_map'" class="r-form-grid">
@@ -405,6 +457,9 @@ async function doImport(apply) {
 .r-set-compare{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .r-set-compare pre{white-space:pre-wrap;word-break:break-all;margin:0}
 .r-set-rules{overflow-x:auto}
+.r-set-help p{margin:4px 0}
+.r-set-checks{list-style:none;padding:0;margin:8px 0}
+.r-set-checks li{margin:2px 0}
 .r-warn-text{color:#8a5a00}
 .r-table{width:100%;border-collapse:collapse}
 .r-table th,.r-table td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--r-border,#e5e7eb);vertical-align:top}
