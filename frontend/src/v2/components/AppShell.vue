@@ -5,6 +5,7 @@ import RLink from './RLink.vue';
 import Icon from './Icon.vue';
 import RightRail from './RightRail.vue';
 import SupportBanner from './admin/SupportBanner.vue'; // phase 2 E
+import UatBanner from './UatBanner.vue'; // workstream K: RECORDS_ENV=uat
 import NotificationBell from './admin/NotificationBell.vue'; // phase 2 E
 import ContextSwitcher from './ContextSwitcher.vue'; // phase 2 A
 import {wctx} from '../workContext.js';
@@ -92,6 +93,7 @@ async function signOut() {
       </div>
     </header>
     <SupportBanner />
+    <UatBanner />
     <p v-if="hasSampleData" class="r-band-notice" role="note"><strong>Synthetic data</strong><span>This organisation has the built-in demo dataset loaded. All names and numbers in it are invented.</span></p>
     <div class="r-app-frame">
       <aside id="r-side" class="r-side" aria-label="Records navigation">

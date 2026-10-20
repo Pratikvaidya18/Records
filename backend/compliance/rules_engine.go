@@ -45,6 +45,11 @@ func (c *vctx) run(r *Rule) *ruleRun {
 // It passes when it produced no finding above "info". Findings of locked
 // tiers are only counted.
 func (c *vctx) eval(r *Rule, fs []workforce.Finding) {
+	if c.e.roff[r.ID] {
+		return // switched off by a rule override (settings: validation.rule_overrides)
+	}
+	r = c.ov(r)
+	c.applyOv(r, fs)
 	rr := c.run(r)
 	if !c.visible(r.Tier) {
 		n := 0
@@ -83,6 +88,10 @@ func (c *vctx) eval(r *Rule, fs []workforce.Finding) {
 
 // unchk records why rule r could not be evaluated on some records.
 func (c *vctx) unchk(r *Rule, reason string) {
+	if c.e.roff[r.ID] {
+		return
+	}
+	r = c.ov(r)
 	rr := c.run(r)
 	if rr.seen[reason] {
 		return
@@ -177,7 +186,7 @@ func (c *vctx) recsFor(r *Rule) []*prepared {
 // of the legacy tier functions.
 func (c *vctx) runCatalogueRules() {
 	for i := range ruleCat.Rules {
-		r := &ruleCat.Rules[i]
+		r := c.ov(&ruleCat.Rules[i])
 		if r.ImplementationStatus != "implemented" || !r.Flags.Active || !strings.HasPrefix(r.Impl, "rule") {
 			continue
 		}
@@ -204,13 +213,15 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 		findingsBy[f.RuleID]++
 	}
 	for i := range ruleCat.Rules {
-		r := &ruleCat.Rules[i]
+		r := c.ov(&ruleCat.Rules[i])
 		rr := c.rs[r.ID]
 		o := workforce.RuleOutcome{ID: r.ID, Origin: r.Origin, Bucket: r.ExceptionBucket, Family: r.Family, Category: r.Category, Title: r.Title, Tier: r.Tier,
 			LegacyCode: r.LegacyCode, LegalRef: r.LegalRef, Provenance: r.Provenance, EffectiveFrom: r.EffectiveFrom, EffectiveTo: r.EffectiveTo}
 		switch {
 		case r.ImplementationStatus == "payroll_engine":
 			o.Status, o.Reason = workforce.RuleNotApplicable, r.StatusReason
+		case c.e.roff[r.ID]:
+			o.Status, o.Reason = workforce.RuleInactive, "switched off by a platform setting (validation.rule_overrides): listed, not run"
 		case !r.Flags.Active:
 			o.Status, o.Reason = workforce.RuleInactive, "owner active_flag = N: listed, not run"
 		case !c.visible(r.Tier):
@@ -324,7 +335,7 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 	// owner run flags: from visible and locked findings alike (a safeguard is never premium-only)
 	seen := map[string]bool{}
 	add := func(f workforce.Finding, visible bool) {
-		r := ruleByID[f.RuleID]
+		r := c.ov(ruleByID[f.RuleID])
 		if r == nil || f.Severity == "info" || !(r.Flags.StopRun || r.Flags.RegisterBlocking) {
 			return
 		}

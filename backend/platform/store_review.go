@@ -656,6 +656,10 @@ func (s *Server) classificationMap(orgID string) map[string]workforce.WageCompon
 // compFor is the compliance engine with the org's s.2(y) component
 // decisions applied (when the engine supports them and the org has any).
 func (s *Server) compFor(orgID string) workforce.Compliance {
+	return s.withRuleSettings(orgID, s.compForOrg(orgID)) // workstream K: validation.rule_overrides (settings.go)
+}
+
+func (s *Server) compForOrg(orgID string) workforce.Compliance {
 	if wc, ok := s.comp.(workforce.WageClassifier); ok {
 		if cls := s.classificationMap(orgID); len(cls) > 0 {
 			return s.withMasters(orgID, wc.WithWageClassification(cls)) // workstream F: validation masters

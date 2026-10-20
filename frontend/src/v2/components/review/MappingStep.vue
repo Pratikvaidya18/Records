@@ -20,6 +20,7 @@ import {api} from '../../api.js';
 import {can, P} from '../../nav.js';
 import {refreshDatasets, setRunDataset, store} from '../../store.js';
 import {SOURCE_LABEL, SOURCE_CLASS, DATA_TYPE_LABEL} from '../../review.js';
+import BulkUploadCard from '../BulkUploadCard.vue'; // workstream U: bulk upload
 
 const emit = defineEmits(['converted']);
 const batch = ref('');
@@ -250,7 +251,7 @@ function setLookup(c, text) {
       <h2 id="mp-in-h">Upload and classify your own files</h2>
       <p class="r-small r-muted">Any XLSX or CSV export: payroll, employee master, attendance or accidents. Each file is classified and its columns are proposed for review. Files in the Records template can still be uploaded directly in Sources.</p>
       <div class="r-row">
-        <input ref="fileInput" type="file" accept=".xlsx,.csv,.txt" multiple aria-label="Files to map" data-test="map-file" />
+        <input ref="fileInput" type="file" accept=".xlsx,.csv,.txt,.xls,.xlsb,.ods,.docx,.html,.htm,.pdf" multiple aria-label="Files to map" data-test="map-file" />
         <button type="button" class="r-btn r-primary" :disabled="uploading || !can('mapping.write')" @click="upload">{{ uploading ? 'Reading…' : 'Upload and classify' }}</button>
       </div>
       <div v-if="files.length" class="r-table-wrap r-section" tabindex="0" role="region" aria-label="Upload intake">
@@ -372,5 +373,6 @@ function setLookup(c, text) {
         </fieldset>
       </div>
     </section>
+    <BulkUploadCard kind="synonyms" />
   </div>
 </template>
