@@ -47,6 +47,7 @@ func (s *Server) registerRuleRoutes(rt *router) {
 	rt.addCap("GET", "/masters/{name}", "workspace.read", s.handleGetMaster)
 	rt.addCap("PUT", "/masters/{name}", "organization.manage", s.handlePutMaster)
 	rt.addCap("POST", "/masters/{name}/upload", "organization.manage", s.handleUploadMaster)
+	s.registerWagesHandoffRoutes(rt) // s.2(y) restructuring hand-off (wages_handoff.go)
 }
 
 // ---------- catalogue ----------
@@ -55,6 +56,7 @@ type ruleView struct {
 	ID                   string               `json:"id"`
 	Origin               string               `json:"origin"`
 	Family               string               `json:"family"`
+	Category             string               `json:"category"`
 	Bucket               string               `json:"exception_bucket"`
 	RuleGroup            string               `json:"rule_group,omitempty"`
 	Title                string               `json:"title"`
@@ -91,10 +93,22 @@ func (s *Server) handleRuleCatalogue(w http.ResponseWriter, r *http.Request, _ p
 			byStatus[x.ImplementationStatus]++
 			byProv[x.Provenance.Status]++
 			byBucket[x.ExceptionBucket]++
-			views = append(views, ruleView{ID: x.ID, Origin: x.Origin, Family: x.Family, Bucket: x.ExceptionBucket, RuleGroup: x.RuleGroup, Title: x.Title,
+			views = append(views, ruleView{ID: x.ID, Origin: x.Origin, Family: x.Family, Category: x.Category, Bucket: x.ExceptionBucket, RuleGroup: x.RuleGroup, Title: x.Title,
 				Description: x.Description, Tier: x.Tier, Severity: x.Severity, OwnerSeverity: x.OwnerSeverity, Flags: x.Flags, FixHint: x.FixHint,
 				LegalRef: x.LegalRef, Provenance: x.Provenance, EffectiveFrom: x.EffectiveFrom, EffectiveTo: x.EffectiveTo, LegacyCode: x.LegacyCode,
 				ImplementationStatus: x.ImplementationStatus, StatusReason: x.StatusReason, Interpretation: x.Interpretation})
+		}
+		// categories with per-tier and cumulative per-plan counts (pricing comparison)
+		byCat := compliance.RuleCountsByCategory()
+		cats := []map[string]any{}
+		for _, c := range compliance.RuleCategoryLabels {
+			plan, run, total := map[string]int{}, 0, 0
+			for _, t := range []string{workforce.TierFree, workforce.TierBasic, workforce.TierPremium, workforce.TierPlatinum} {
+				run += byCat[c.ID][t]
+				plan[t] = run
+				total += byCat[c.ID][t]
+			}
+			cats = append(cats, map[string]any{"id": c.ID, "label": c.Label, "rules": total, "by_tier": byCat[c.ID], "plan_cumulative": plan})
 		}
 		fams := []map[string]any{}
 		for _, f := range compliance.RuleFamilyLabels {
@@ -104,7 +118,7 @@ func (s *Server) handleRuleCatalogue(w http.ResponseWriter, r *http.Request, _ p
 			"version": cat.Version, "note": cat.Note, "total": len(views),
 			"counts": map[string]any{"by_tier": own, "plan_cumulative": cum, "by_family": byFam, "by_origin": byOrigin,
 				"by_implementation_status": byStatus, "by_provenance_status": byProv, "by_bucket": byBucket},
-			"families": fams, "rules": views,
+			"families": fams, "categories": cats, "rules": views,
 		})
 		rulesCatalogueOnce.body = body
 	})

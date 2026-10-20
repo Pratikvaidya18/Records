@@ -222,6 +222,9 @@ type orgState struct {
 	// Imports are onboarding workbook import jobs (status and counts); the
 	// validated plan and error report are kept beside the state file.
 	Imports map[string]OnboardingImportJob `json:"onboarding_imports"`
+	// LocHistory is each location's append-only change history (R03.06),
+	// key location id, oldest first.
+	LocHistory map[string][]LocationChange `json:"location_history"`
 }
 
 func (o *orgState) init() {
@@ -269,6 +272,9 @@ func (o *orgState) init() {
 	}
 	if o.Imports == nil {
 		o.Imports = map[string]OnboardingImportJob{}
+	}
+	if o.LocHistory == nil {
+		o.LocHistory = map[string][]LocationChange{}
 	}
 }
 

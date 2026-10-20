@@ -5,14 +5,17 @@ package platform
 //
 // "Map your own file": any XLSX/CSV is staged (POST /mapping/uploads), its
 // columns listed with sample values, and every column gets a mapProposal from
-// one of four distinct sources, in precedence order:
+// one of these distinct sources, in precedence order:
 //
-//	template   a saved client mapping template of this organisation
-//	synonym    an organisation synonym (org-private)
-//	canonical  the header is the canonical field name itself
-//	suggestion the curated header dictionary (rule-based; never AI, never a
-//	           legal classification: mapping "HRA" to earn_hra says nothing
-//	           about its treatment under s.2(y))
+//	template           a saved client mapping template of this organisation
+//	synonym            an organisation synonym (org-private)
+//	canonical          the header is the canonical field name itself
+//	dictionary         the owner's synonym dictionary (owner supplied)
+//	records_dictionary the Records header dictionary (research, unverified;
+//	                   records_dictionary.go)
+//	suggestion         the curated header aliases (rule-based; never AI, never
+//	                   a legal classification: mapping "HRA" to earn_hra says
+//	                   nothing about its treatment under s.2(y))
 //
 // Ambiguous headers ("paid days", "salary") get candidates but no pick, and
 // two columns proposing one field are both marked as a conflict; nothing is
@@ -60,6 +63,11 @@ func (s *Server) registerMappingRoutes() {
 	rt.addCap("POST", "/mapping/synonyms", "mapping.write", s.handleCreateSynonym)
 	rt.addCap("DELETE", "/mapping/synonyms/{id}", "mapping.write", s.handleDeleteSynonym)
 	rt.addCap("POST", "/mapping/synonyms/{id}/submit", "mapping.write", s.handleSubmitSynonym)
+	rt.addCap("PUT", "/mapping/synonyms/{id}", "mapping.write", s.handleUpdateSynonym)
+	rt.addCap("GET", "/admin/header-dictionary/candidates", "configuration.read", s.handleListPromotionCandidates)
+	rt.addCap("POST", "/admin/header-dictionary/candidates/{id}/approve", "release.review", s.handleDecidePromotion(true))
+	rt.addCap("POST", "/admin/header-dictionary/candidates/{id}/reject", "release.review", s.handleDecidePromotion(false))
+	rt.addCap("GET", "/mapping/records-dictionary", "mapping.read", s.handleRecordsDictionary)
 	s.registerIntakeRoutes() // CL-RUN-05..07 (mapping_rr.go)
 }
 
@@ -198,6 +206,8 @@ var curatedAliases = func() map[string]string {
 	add("designation", "job title", "position", "designation")
 	add("department", "dept", "department")
 	add("skill_category", "skill", "skill category", "skill level")
+	add("mw_scheduled_employment", "scheduled employment", "mw scheduled employment", "minimum wage employment")
+	add("mw_appropriate_government", "mw appropriate government", "minimum wage government", "mw government")
 	add("uan", "uan no", "uan number", "universal account number")
 	add("pf_no", "pf no", "pf number", "pf account no", "pf account number")
 	add("esi_no", "esi no", "esic no", "ip number", "esi number", "esic number", "esi ip no")
@@ -476,11 +486,8 @@ func (s *Server) mappingView(a *authCtx, ms MappingSession, templateID string) (
 		tpl = &t
 		tv = &t.Versions[len(t.Versions)-1]
 	}
-	syns, _ := s.repo.ListSynonyms(a.Org.ID)
-	synBy := map[string]Synonym{}
-	for _, x := range syns {
-		synBy[x.Label] = x
-	}
+	synBy := s.scopedSynonyms(a) // manual and learned (mapping_learning.go)
+	promoted := s.promotedIndex()
 	names := s.memberNames(a.Org.ID)
 	canon := map[string]string{}
 	for k, id := range ownerCanonical {
@@ -514,6 +521,16 @@ func (s *Server) mappingView(a *authCtx, ms MappingSession, templateID string) (
 		}
 		key := mapLabel(h)
 		amb, cands := ambiguousHeader(key)
+		// Where the curated alias already names the same field the curated
+		// suggestion stands; the Records dictionary decides only the headers
+		// the curated list does not cover or where it disagrees.
+		rd, rdOK := recordsDict.lookup(key)
+		if pm, ok := promoted[key]; ok && (!rdOK || rd.Fuzzy) {
+			rd, rdOK = pm, true
+		}
+		if rdOK && !rd.Ambiguous && curatedAliases[key] == rd.Entry.Target {
+			rdOK = false
+		}
 		switch {
 		case tv != nil && bHasKey(tv.Mappings, key):
 			p.Target, p.Source, p.Confidence = tv.Mappings[key], "template", 0.97
@@ -523,9 +540,7 @@ func (s *Server) mappingView(a *authCtx, ms MappingSession, templateID string) (
 				p.Status, p.Rationale = "unused", "Saved mapping “"+tpl.Name+"” leaves this column unused."
 			}
 		case synBy[key].ID != "":
-			x := synBy[key]
-			p.Target, p.Source, p.Confidence, p.Status, p.Synonym = x.Target, "synonym", 0.9, "proposed", x.ID
-			p.Rationale = "Your organisation's synonym “" + x.Label + "” → " + x.Target + " (added by " + names[x.CreatedBy] + ")."
+			proposeFromSynonym(&p, synBy[key], names)
 		case canon[key] != "" && amb == "":
 			p.Target, p.Source, p.Confidence, p.Status = canon[key], "canonical", 0.95, "proposed"
 			p.Rationale = "The header is a canonical field name (Records input template or the owner's input schema)."
@@ -550,6 +565,8 @@ func (s *Server) mappingView(a *authCtx, ms MappingSession, templateID string) (
 				p.Confidence = 0.5
 			}
 			p.Rationale = "Owner synonym dictionary: “" + os.Header + "” → " + os.Canonical + " (" + os.Confidence + " confidence, owner supplied, unverified)."
+		case rdOK:
+			rd.propose(&p)
 		case curatedAliases[key] != "":
 			p.Target, p.Source, p.Confidence, p.Status = curatedAliases[key], "suggestion", 0.75, "proposed"
 			p.Rationale = "Suggested by the curated header dictionary (rule-based, not AI). Check meaning, units and period before accepting."
@@ -628,7 +645,7 @@ func (s *Server) mappingView(a *authCtx, ms MappingSession, templateID string) (
 	for k, v := range map[string]any{"id": ms.ID, "filename": ms.Filename, "sha256": ms.SHA256, "sheet": ms.Sheet, "sheets": ms.Sheets,
 		"header_row": ms.HeaderRow, "row_count": len(ms.Cells), "columns": props, "expires_at": ms.ExpiresAt, "dataset_id": ms.DatasetID,
 		"template_matches": matches, "targets": mappingTargets(),
-		"precedence": []string{"template", "synonym", "canonical", "dictionary", "suggestion"},
+		"precedence": []string{"template", "synonym", "canonical", "dictionary", "records_dictionary", "suggestion"},
 		"note":       "Nothing is saved until you convert. Suggestions are rule-based and never decide statutory treatment."} {
 		out[k] = v
 	}
@@ -679,12 +696,13 @@ type mapFile struct {
 	defaults   map[string]string
 	transforms map[string]MapTransform
 	headers    map[string]int
+	unused     map[string]bool // headers explicitly left unused (learned as "ignore")
 }
 
 // fileMapping validates a mapping against a staged file. strict adds the
 // per-file required fields of a single-file conversion.
 func (s *Server) fileMapping(ms MappingSession, req convertReq, batch bool) (mapFile, []uploadError) {
-	fm := mapFile{ms: ms, colOf: map[string]int{}, srcOf: map[string]string{}, defaults: map[string]string{}, transforms: map[string]MapTransform{}, headers: map[string]int{}}
+	fm := mapFile{ms: ms, colOf: map[string]int{}, srcOf: map[string]string{}, defaults: map[string]string{}, transforms: map[string]MapTransform{}, headers: map[string]int{}, unused: map[string]bool{}}
 	for i, h := range ms.Headers {
 		fm.headers[h] = i
 	}
@@ -704,6 +722,7 @@ func (s *Server) fileMapping(ms MappingSession, req convertReq, batch bool) (map
 			continue
 		}
 		if t == "" {
+			fm.unused[h] = true
 			continue
 		}
 		if _, ok := targetIndex[t]; !ok {
@@ -938,13 +957,14 @@ func (s *Server) convertFiles(w http.ResponseWriter, a *authCtx, files []mapFile
 	if err := s.repo.PutDataset(ds); err != nil {
 		return repoErr(err)
 	}
+	learned := s.learnFromFiles(a, files) // before the staged cells are released
 	for _, f := range files {
 		x := f.ms
 		x.DatasetID = ds.ID
 		x.Cells = nil // the client cells are no longer needed
 		_ = s.repo.PutMappingSession(x)
 	}
-	writeJSON(w, http.StatusCreated, map[string]any{"dataset": summarise(ds), "summary": summary})
+	writeJSON(w, http.StatusCreated, map[string]any{"dataset": summarise(ds), "summary": summary, "learned": learnedSummary(learned)})
 	return nil
 }
 
@@ -1396,8 +1416,18 @@ func (s *Server) handleDeleteMappingTemplate(w http.ResponseWriter, r *http.Requ
 // ---------- synonyms ----------
 
 func (s *Server) synonymView(x Synonym, names map[string]string) map[string]any {
+	origin, scope := "manual", "organisation (private)"
+	if x.Origin != "" {
+		origin = x.Origin
+	}
+	if x.EntityID != "" {
+		scope = "client (private)"
+	}
 	return map[string]any{"id": x.ID, "label": x.Label, "target": x.Target, "created_by_name": names[x.CreatedBy], "created_at": x.CreatedAt,
-		"sharing": x.Sharing, "submitted_at": x.SubmittedAt, "submitted_by_name": names[x.SubmittedBy], "scope": "organisation (private)"}
+		"sharing": x.Sharing, "submitted_at": x.SubmittedAt, "submitted_by_name": names[x.SubmittedBy], "scope": scope, "entity_id": x.EntityID,
+		"origin": origin, "ignore": x.Ignore, "status": x.Status, "candidates": x.Candidates, "confirmations": x.Confirmations,
+		"confidence": x.Confidence, "provenance": x.Provenance, "last_confirmed_by_name": names[x.LastConfirmedBy],
+		"last_confirmed_at": x.LastConfirmedAt, "history": synonymHistoryView(x, names)}
 }
 
 func (s *Server) handleListSynonyms(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
@@ -1405,9 +1435,17 @@ func (s *Server) handleListSynonyms(w http.ResponseWriter, r *http.Request, _ pa
 	if pe != nil {
 		return pe
 	}
-	list, err := s.repo.ListSynonyms(a.Org.ID)
+	all, err := s.repo.ListSynonyms(a.Org.ID)
 	if err != nil {
 		return repoErr(err)
+	}
+	origin, scope := r.URL.Query().Get("origin"), s.synonymScope(a)
+	list := []Synonym{}
+	for _, x := range all {
+		if x.EntityID != "" && x.EntityID != scope || origin == "learned" && x.Origin != "learned" || origin == "manual" && x.Origin != "" {
+			continue
+		}
+		list = append(list, x)
 	}
 	list, page := reviewSlice(list, off, lim)
 	names := s.memberNames(a.Org.ID)
@@ -1438,7 +1476,8 @@ func (s *Server) handleCreateSynonym(w http.ResponseWriter, r *http.Request, _ p
 	if amb, _ := ambiguousHeader(label); amb != "" {
 		return errf(http.StatusUnprocessableEntity, "ambiguous_label", "“%s” is ambiguous and cannot be a synonym: %s", label, amb)
 	}
-	x := Synonym{ID: newID("syn_"), OrgID: a.Org.ID, Label: label, Target: req.Target, CreatedBy: a.User.ID, CreatedAt: s.now(), Sharing: "private"}
+	x := Synonym{ID: newID("syn_"), OrgID: a.Org.ID, Label: label, Target: req.Target, CreatedBy: a.User.ID, CreatedAt: s.now(), Sharing: "private",
+		EntityID: s.synonymScope(a)}
 	if err := s.repo.PutSynonym(x); err != nil {
 		if err == ErrConflict {
 			return errf(http.StatusConflict, "synonym_exists", "a synonym for “%s” already exists; delete it first to change its field", label)

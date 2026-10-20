@@ -19,6 +19,7 @@ Status: **automated** (a test asserts it), **automated (expected failure)** (a `
 | g. Returns | 11 | 0 | 0 | 0 |
 | h. Notices | 7 | 0 | 0 | 0 |
 | i. MySpace chat | 8 | 0 | 0 | 0 |
+| i0. Golden journey | 12 | 0 | 0 | 0 |
 | i2. Mapping loop | 7 | 0 | 0 | 0 |
 | j. Roles | 12 | 0 | 0 | 0 |
 | k. Tenancy | 7 | 0 | 0 | 0 |
@@ -29,7 +30,9 @@ Status: **automated** (a test asserts it), **automated (expected failure)** (a `
 | o. Resilience and scale | 1 | 0 | 0 | 0 |
 | p. Public site | 5 | 0 | 0 | 0 |
 
-Scenario rows: 198 (two of them are data-driven matrices: SC-M1 = 540 tests, SC-M2 = 701 tests). Sitemap screens: 106. Workflow states: 25. Security baseline: 26. Latency budgets: 6.
+Scenario rows: 210 (two of them are data-driven matrices: SC-M1 = 540 tests, SC-M2 = 701 tests). Sitemap screens: 106. Workflow states: 25. Security baseline: 26. Latency budgets: 6.
+
+Golden journey (release gate, run first and alone): `frontend/e2e/golden-journey.spec.js` (12 steps) and its API twin `backend/platform/golden_flow_test.go`.
 
 Automated Playwright tests in `frontend/e2e/scenarios`: **1,413** (mapping-loop 7, auth 12, onboarding 16, onboarding-scale 16, data 18, validation 8, regimes 7, bundles 15, returns 11, notices 7, roles 12, tenancy 7, billing 7, payments 11, library-public 10, myspace 8, matrix 1,241).
 
@@ -341,6 +344,23 @@ Automated Playwright tests in `frontend/e2e/scenarios`: **1,413** (mapping-loop 
 | SC-304 | Preparer | Own org with one location | Upload a revised file (renamed, dropped, added) | Drift lists missing_in_file and new_in_file; only those columns need a decision; synonym reused | `frontend/e2e/scenarios/mapping-loop.spec.js` › SC-304 | automated |
 | SC-305 | Preparer | Own org with one location | Save v2, compare v1/v2, restore v1 | Changes listed; v3 equals v1; stale version 409 | `frontend/e2e/scenarios/mapping-loop.spec.js` › SC-305 | automated |
 | SC-306 | Preparer | Own org with one location | Convert the revised file and validate | Dataset with both employees; no arithmetic findings | `frontend/e2e/scenarios/mapping-loop.spec.js` › SC-306 | automated |
+
+## i0. Golden journey (release gate)
+
+| ID | Persona | Preconditions | Steps | Expected result | Test | Status |
+|---|---|---|---|---|---|---|
+| GJ-01 | Company admin, preparer, reviewer, external recipient | Private stack, fresh org, synthetic group | Sign up; bulk-onboard 2 companies, 4 locations (factory, S&E office, contractor site with 2 contractors, central-sphere site), contractors, registrations; upload again | Counts 2/4/3; entity, state and appropriate government per location; contractors on the profile; re-upload all unchanged | `frontend/e2e/golden-journey.spec.js` › GJ-01; `backend/platform/golden_flow_test.go` › TestGoldenFlow/GJ-01 | automated |
+| GJ-02 | Company admin, preparer, reviewer, external recipient | Private stack, fresh org, synthetic group | Tailored template; upload a client CSV; add organisation synonyms; try a synonym for an ambiguous header; save a template | Dictionary proposals; synonyms become the source; ambiguous label 422; template gate complete | `frontend/e2e/golden-journey.spec.js` › GJ-02; `backend/platform/golden_flow_test.go` › TestGoldenFlow/GJ-02 | automated |
+| GJ-03 | Company admin, preparer, reviewer, external recipient | Private stack, fresh org, synthetic group | Upload a revised file (renamed, dropped, added) | Template matched ≥ 80%; drift lists the changes; only the new columns undecided; converted with provenance | `frontend/e2e/golden-journey.spec.js` › GJ-03; `backend/platform/golden_flow_test.go` › TestGoldenFlow/GJ-03 | automated |
+| GJ-04 | Company admin, preparer, reviewer, external recipient | Private stack, fresh org, synthetic group | Validate at Free, Basic, Premium, Platinum | Every figure reconciles; deeper tiers listed as not run; checks grow with the tier; no zone, registration or arithmetic finding contradicted by the data | `frontend/e2e/golden-journey.spec.js` › GJ-04; `backend/platform/golden_flow_test.go` › TestGoldenFlow/GJ-04 | automated |
+| GJ-05 | Company admin, preparer, reviewer, external recipient | Private stack, fresh org, synthetic group | Generate scope; read applicability and the why view | Acts per location; Central CLRA formats at the central-sphere site, Tamil Nadu formats at the state site; why names triggers and regime | `frontend/e2e/golden-journey.spec.js` › GJ-05; `backend/platform/golden_flow_test.go` › TestGoldenFlow/GJ-05 | automated |
+| GJ-06 | Company admin, preparer, reviewer, external recipient | Private stack, fresh org, synthetic group | Quick bundle for the month; open TN CLRA Form XXVII for one contractor | Registers per location and per contractor (own folder); the register lists only that contractor's workers; rows and totals reconcile | `frontend/e2e/golden-journey.spec.js` › GJ-06; `backend/platform/golden_flow_test.go` › TestGoldenFlow/GJ-06 | automated |
+| GJ-07 | Company admin, preparer, reviewer, external recipient | Private stack, fresh org, synthetic group | Generate every return of the month; run qa/verify_ecr.py | ECR, ESIC and PT totals reconcile; LWF 422 not supported; 8 ECR member lines verified independently | `frontend/e2e/golden-journey.spec.js` › GJ-07; `backend/platform/golden_flow_test.go` › TestGoldenFlow/GJ-07 | automated |
+| GJ-08 | Company admin, preparer, reviewer, external recipient | Private stack, fresh org, synthetic group | Notices pack for all locations | Files for every location; ZIP downloads | `frontend/e2e/golden-journey.spec.js` › GJ-08; `backend/platform/golden_flow_test.go` › TestGoldenFlow/GJ-08 | automated |
+| GJ-09 | Company admin, preparer, reviewer, external recipient | Private stack, fresh org, synthetic group | Advisory report JSON and PDF; penalty reference | Citations and next steps per theme; minimum-wage theme present; PDF text; penalty families (PG-26: no audience views) | `frontend/e2e/golden-journey.spec.js` › GJ-09; `backend/platform/golden_flow_test.go` › TestGoldenFlow/GJ-09 | automated |
+| GJ-10 | Company admin, preparer, reviewer, external recipient | Private stack, fresh org, synthetic group | Request missing bank IFSC; another member answers; accept | 8 items; new dataset version v2 with the answers; the original unchanged | `frontend/e2e/golden-journey.spec.js` › GJ-10; `backend/platform/golden_flow_test.go` › TestGoldenFlow/GJ-10 | automated |
+| GJ-11 | Company admin, preparer, reviewer, external recipient | Private stack, fresh org, synthetic group | Deliver before approval; self-approve; approve as the reviewer; deliver by link; download | 409; 403 maker-checker; approved; shared page; download hash = bundle hash; one link receipt | `frontend/e2e/golden-journey.spec.js` › GJ-11; `backend/platform/golden_flow_test.go` › TestGoldenFlow/GJ-11 | automated |
+| GJ-12 | Company admin, preparer, reviewer, external recipient | Private stack, fresh org, synthetic group | Preparer tries to lock; the approver locks; lock again; export the binder; verify the audit chain | 403; 201 by the approver with the bundle hash; 409; every register and return in the binder with matching hashes; audit verifies; pack.lock recorded | `frontend/e2e/golden-journey.spec.js` › GJ-12; `backend/platform/golden_flow_test.go` › TestGoldenFlow/GJ-12 | automated |
 
 ## Owner sitemap screens (106 ids in the sitemap text; 104 in the crosswalk count)
 

@@ -51,6 +51,7 @@ var quickPresets = []quickPreset{
 	{ID: "bocw", Title: "BOCW site pack", Blurb: "Building and construction workers registers for one site.", Kind: "registers", Inspection: "bocw", Pick: "location", Period: "last_closed_month", LocTypes: []string{"bocw_site", "construction"}},
 	{ID: "se", Title: "Shops and establishments pack", Blurb: "Shops and Establishments Act registers, all locations.", Kind: "registers", Acts: []string{"se"}, Period: "last_closed_month"},
 	{ID: "annual", Title: "Annual registers", Blurb: "Registers kept once a year (bonus, leave, annual summaries), all locations.", Kind: "registers", Filter: "annual", Period: "last_closed_month"},
+	{ID: "audit", Title: "Audit pack", Blurb: "Every register for the financial year to date, all locations, for an internal or statutory audit.", Kind: "registers", Period: "financial_year_to_date"},
 	{ID: "notices", Title: "Notices and abstracts for display", Blurb: "The statutory notices and abstracts each location must display.", Kind: "notices"},
 	{ID: "returns", Title: "Returns files for the month", Blurb: "The return files due for the last closed month that Records can prepare.", Kind: "returns", Period: "last_closed_month"},
 }
@@ -212,6 +213,12 @@ type quickSelection struct {
 	Zones      []string `json:"zones,omitempty"`
 	Acts       []string `json:"act_codes,omitempty"`
 	Inspection string   `json:"inspection,omitempty"`
+	// Pack shapes (owner requirement): single (one register at one location
+	// for one month), act (the chosen Acts across locations), location (one
+	// location across Acts), purpose (a quick preset). "" = the preset.
+	Shape    string      `json:"shape,omitempty"`
+	FormatID string      `json:"format_id,omitempty"`
+	Exclude  packExclude `json:"exclude,omitempty"`
 }
 
 // quickContractor is one contractor the org engages, with its sites.
@@ -261,6 +268,10 @@ func (s *Server) quickContractors(a *authCtx, locs []workforce.Location) []quick
 // strict is set for scheduled runs (the last closed month must be in the data).
 func (s *Server) quickRequest(a *authCtx, sel quickSelection, strict bool) (workforce.BundleRequest, *BundleOrigin, string, *apiError) {
 	var req workforce.BundleRequest
+	shapeTitle, e := packShape(&sel)
+	if e != nil {
+		return req, nil, "", e
+	}
 	p, ok := quickPresetByID(sel.Preset)
 	if sel.Preset == "custom" {
 		p, ok = quickPreset{ID: "custom", Title: "Custom", Kind: "registers", Period: "last_closed_month"}, true
@@ -290,12 +301,25 @@ func (s *Server) quickRequest(a *authCtx, sel quickSelection, strict bool) (work
 	if cf != from || ct != to {
 		note = strings.TrimSpace(note + fmt.Sprintf(" The data covers %s to %s of the range asked for.", periodWords(cf), periodWords(ct)))
 	}
+	if sel.Shape == "single" { // one register for one month: the last month of the range
+		cf = ct
+	}
 	req = workforce.BundleRequest{DatasetID: ds.ID, PeriodFrom: cf, PeriodTo: ct, Inspection: p.Inspection, ActCodes: append([]string(nil), p.Acts...)}
 	if p.ID == "custom" {
 		req.Inspection, req.ActCodes = sel.Inspection, append([]string(nil), sel.Acts...)
+		if sel.FormatID != "" {
+			req.FormatIDs = []string{sel.FormatID}
+		}
 	}
 	req.LocationIDs, req.Zones = append([]string(nil), sel.LocIDs...), append([]string(nil), sel.Zones...)
-	origin := &BundleOrigin{Preset: p.ID, PresetTitle: p.Title, Filter: p.Filter, PeriodRule: rule}
+	origin := &BundleOrigin{Preset: p.ID, PresetTitle: p.Title, Filter: p.Filter, PeriodRule: rule, Shape: sel.Shape}
+	if shapeTitle != "" {
+		origin.PresetTitle = shapeTitle
+	}
+	if !sel.Exclude.empty() {
+		ex := sel.Exclude.normalised()
+		origin.exclude, origin.ExcludeKey, origin.UntickedBy = &ex, ex.key(), strings.TrimSpace(a.User.Name+" <"+a.User.Email+">")
+	}
 	switch p.Pick {
 	case "location":
 		if sel.LocationID == "" && len(sel.LocIDs) == 0 {
@@ -329,9 +353,10 @@ func (s *Server) quickRequest(a *authCtx, sel quickSelection, strict bool) (work
 // quickFilterApps narrows resolved items to a preset's selection. Items the
 // preset did not ask for are dropped, not reported as "not rendered".
 func (s *Server) quickFilterApps(orgID string, apps []workforce.Applicability, origin *BundleOrigin) []workforce.Applicability {
-	if origin == nil || (origin.Filter == "" && origin.Contractor == "") {
+	if origin == nil || (origin.Filter == "" && origin.Contractor == "" && origin.exclude == nil) {
 		return apps
 	}
+	origin.Unticked = nil
 	lib := s.libFor(orgID)
 	out := apps[:0:0]
 	for _, ap := range apps {
@@ -345,6 +370,11 @@ func (s *Server) quickFilterApps(orgID string, apps []workforce.Applicability, o
 			if ap.Contractor != "" && !strings.EqualFold(ap.Contractor, origin.Contractor) {
 				continue
 			}
+		}
+		// Unticked by the person before generating: recorded, not rendered.
+		if why := origin.exclude.match(ap); why != "" && ap.State == "applicable" {
+			origin.Unticked = append(origin.Unticked, PackUntick{FormatID: ap.FormatID, LocationID: ap.LocationID, Period: ap.Period, Contractor: ap.Contractor, What: why})
+			continue
 		}
 		out = append(out, ap)
 	}
@@ -379,10 +409,27 @@ type quickSummary struct {
 	Previous       map[string]any          `json:"previous,omitempty"`
 	Note           string                  `json:"note,omitempty"`
 	Empty          string                  `json:"empty,omitempty"`
+	// Items are the registers that will be generated, for ticking and
+	// unticking before generation; Unticked counts those left out.
+	Items      []quickSummaryItem `json:"items"`
+	Unticked   int                `json:"unticked"`
+	Background bool               `json:"background"`
+	Delivery   string             `json:"delivery"`
+}
+
+type quickSummaryItem struct {
+	FormatID     string `json:"format_id"`
+	FormCode     string `json:"form_code"`
+	Title        string `json:"title"`
+	ActCode      string `json:"act_code"`
+	LocationID   string `json:"location_id"`
+	LocationName string `json:"location_name"`
+	Period       string `json:"period"`
+	Contractor   string `json:"contractor,omitempty"`
 }
 
 func (s *Server) quickSummarise(a *authCtx, req workforce.BundleRequest, origin *BundleOrigin, note string) (quickSummary, *apiError) {
-	sum := quickSummary{ByAct: map[string]int{}, LocationNames: []string{}, Note: note}
+	sum := quickSummary{ByAct: map[string]int{}, LocationNames: []string{}, Note: note, Items: []quickSummaryItem{}}
 	_, locs, e := s.checkBundleRequest(a, &req)
 	if e != nil {
 		return sum, e
@@ -423,7 +470,17 @@ func (s *Server) quickSummarise(a *authCtx, req workforce.BundleRequest, origin 
 			sum.LocationNames = append(sum.LocationNames, locName[ap.LocationID])
 		}
 		b.Items = append(b.Items, BundleItem{N: len(b.Items) + 1, FormatID: ap.FormatID, ActCode: f.ActCode, Regime: s.comp.Regime(ap.Period)})
+		if len(sum.Items) < maxBundleItems {
+			sum.Items = append(sum.Items, quickSummaryItem{FormatID: f.ID, FormCode: f.FormCode, Title: f.Title, ActCode: f.ActCode, LocationID: ap.LocationID,
+				LocationName: locName[ap.LocationID], Period: ap.Period, Contractor: ap.Contractor})
+		}
 	}
+	if origin != nil {
+		sum.Unticked = len(origin.Unticked)
+	}
+	set := s.packSettings()
+	sum.Background = packBackground(set, req, sum.Registers)
+	sum.Delivery = packDeliveryText(set, sum.Background)
 	sort.Strings(sum.LocationNames)
 	sum.Locations = len(seenLoc)
 	sum.Credits = s.quickCredits(a.Org.ID, b)
@@ -657,15 +714,18 @@ func (s *Server) handleQuickRun(w http.ResponseWriter, r *http.Request, _ params
 
 func (s *Server) registerQuickRoutes(rt *router) {
 	rt.addCap("GET", "/quick-bundles", "output.read", s.handleQuickBundles)
-	rt.addCap("POST", "/quick-bundles/preview", "output.read", s.handleQuickPreview)
+	rt.addCap("POST", "/quick-bundles/preview", "output.create", s.handleQuickPreview)
 	rt.addCap("POST", "/quick-bundles/run", "output.create", s.handleQuickRun)
 	rt.addCap("GET", "/bundle-presets", "output.read", s.handleListPresets)
 	rt.addCap("POST", "/bundle-presets", "output.create", s.handleCreatePreset)
 	rt.addCap("PUT", "/bundle-presets/{id}", "output.create", s.handleUpdatePreset)
 	rt.addCap("DELETE", "/bundle-presets/{id}", "output.create", s.handleDeletePreset)
-	rt.addCap("POST", "/bundle-presets/{id}/preview", "output.read", s.handlePresetPreview)
+	rt.addCap("POST", "/bundle-presets/{id}/preview", "output.create", s.handlePresetPreview)
 	rt.addCap("POST", "/bundle-presets/{id}/run", "output.create", s.handlePresetRun)
 	rt.addCap("GET", "/bundles/{id}/progress", "output.read", s.handleBundleProgress)
 	rt.addCap("GET", "/bundles/{id}/files/{n}", "output.read", s.handleBundleFile)
 	rt.addCap("GET", "/bundles/{id}/locations/{locationId}/download.zip", "output.read", s.handleBundleLocationZip)
+	rt.addCap("GET", "/packs/downloads", "output.read", s.handlePackDownloads)
+	rt.addCap("GET", "/packs/settings", "output.read", s.handlePackSettings)
+	rt.addCap("GET", "/pack-links/{token}/download.zip", "output.read", s.handlePackLink)
 }

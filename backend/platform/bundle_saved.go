@@ -455,7 +455,13 @@ func (s *Server) presetActor(p BundlePreset) (*authCtx, string) {
 // quickBundleFinished notifies when a scheduled bundle is ready.
 func (s *Server) quickBundleFinished(b Bundle) {
 	x, err := s.repo.Bundle(b.OrgID, b.ID)
-	if err != nil || x.Origin == nil || !x.Origin.Scheduled {
+	if err != nil || x.Origin == nil {
+		return
+	}
+	if x.Origin.Background {
+		s.packDelivered(x) // owner duration rule: Downloads, notification, e-mail outbox (bundle_packs.go)
+	}
+	if !x.Origin.Scheduled {
 		return
 	}
 	blocked := 0

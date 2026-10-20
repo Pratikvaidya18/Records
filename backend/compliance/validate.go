@@ -52,11 +52,13 @@ type vctx struct {
 	cur        string // tier currently running
 	daState    int    // 0 unknown, 1 some record carries DA, 2 none does
 	// rule catalogue bookkeeping (rules_engine.go)
-	rs     map[string]*ruleRun
-	hidden []workforce.Finding // findings of locked tiers (counted, used only for owner run flags)
-	ds     workforce.Dataset
-	recsBy map[string][]*prepared // ruleRecsBy cache
-	mwMemo map[string]ruleMWMemo  // ruleMWLookup cache per run
+	rs         map[string]*ruleRun
+	unverified map[string][]string // value states: "state|field" → records
+	hidden     []workforce.Finding // findings of locked tiers (counted, used only for owner run flags)
+	ds         workforce.Dataset
+	recsBy     map[string][]*prepared // ruleRecsBy cache
+	mwMemo     map[string]ruleMWMemo  // ruleMWLookup cache per run
+	fresh      map[string]bool        // parameter families used (freshness.go)
 }
 
 func (c *vctx) visible(tier string) bool { return tierRank[tier] <= c.tierMax }
@@ -77,6 +79,7 @@ func (c *vctx) use(p Param) {
 	if c.cur != "" && !c.visible(c.cur) {
 		return
 	}
+	c.noteFresh(paramFamily(p.Key), p.Jurisdiction)
 	u := p.Use()
 	k := u.Key + "@" + u.EffectiveFrom
 	if !c.seenParams[k] {
@@ -249,6 +252,7 @@ func (e *Engine) Validate(ds workforce.Dataset, locs []workforce.Location, perio
 		c.params = []workforce.ParamUse{}
 	}
 	rep.Unchecked, rep.Parameters = c.unchecked, c.params
+	rep.Freshness = c.freshnessReport()
 	return rep
 }
 
@@ -372,7 +376,16 @@ func (c *vctx) freeChecks() {
 		// FREE_MISSING (blank is not zero)
 		fs = nil
 		for _, fv := range [][2]string{{"days_payable", r.DaysPayable}, {"gross", r.Gross}, {"total_deductions", r.TotalDeduct}, {"net_paid", r.NetPaid}} {
-			if strings.TrimSpace(fv[1]) == "" {
+			if strings.TrimSpace(fv[1]) != "" {
+				continue
+			}
+			// Value states (R07): not applicable is not missing; withheld and
+			// unavailable are not checked, with the reason; blank is missing.
+			switch st := r.StateOf(fv[0], fv[1]); st {
+			case workforce.ValueNotApplicable:
+			case workforce.ValueWithheld, workforce.ValueUnavailable:
+				c.skipC("FREE_MISSING", fv[0]+" "+map[string]string{workforce.ValueWithheld: "withheld by the source", workforce.ValueUnavailable: "unavailable from the source"}[st]+" for some records: not checked")
+			default:
 				fs = append(fs, newFinding("FREE_MISSING", p, "error", fv[0], "(blank)", "a value (0 if truly zero)", fv[0]+" not supplied; blank is treated as not supplied, never as zero."))
 			}
 		}
@@ -383,8 +396,12 @@ func (c *vctx) freeChecks() {
 			s := sumMap(p.earn)
 			fs = nil
 			if s.Cmp(g) != 0 {
-				fs = append(fs, newFinding("FREE_GROSS_SUM", p, "error", "gross", money(g), money(s),
-					fmt.Sprintf("Gross %s does not equal the sum of earnings %s (difference %s).", money(g), money(s), money(sub(g, s)))))
+				f := newFinding("FREE_GROSS_SUM", p, "error", "gross", money(g), money(s),
+					fmt.Sprintf("Gross %s does not equal the sum of earnings %s (difference %s).", money(g), money(s), money(sub(g, s))))
+				f.Trace = &workforce.CalcTrace{Formula: "gross = Σ earnings", Operands: append([]workforce.TraceOperand{traceOp(p, "gross", "gross", g)}, traceMapOps(p, "earn.", p.earn)...),
+					Steps:    []workforce.TraceStep{traceStep("Σ earnings", "sum of the earning components", s), traceStep("difference", "gross − Σ earnings", sub(g, s))},
+					Rounding: &workforce.TraceRounding{Stage: "none: exact comparison of supplied amounts", Mode: "exact", Precision: 2}, Result: money(s)}
+				fs = append(fs, f)
 			}
 			c.done("FREE_GROSS_SUM", fs)
 		}
@@ -393,8 +410,12 @@ func (c *vctx) freeChecks() {
 			s := sumMap(p.ded)
 			fs = nil
 			if s.Cmp(t) != 0 {
-				fs = append(fs, newFinding("FREE_DEDUCT_SUM", p, "error", "total_deductions", money(t), money(s),
-					fmt.Sprintf("Total deductions %s does not equal the sum of deductions %s.", money(t), money(s))))
+				f := newFinding("FREE_DEDUCT_SUM", p, "error", "total_deductions", money(t), money(s),
+					fmt.Sprintf("Total deductions %s does not equal the sum of deductions %s.", money(t), money(s)))
+				f.Trace = &workforce.CalcTrace{Formula: "total deductions = Σ deductions", Operands: append([]workforce.TraceOperand{traceOp(p, "total deductions", "total_deductions", t)}, traceMapOps(p, "deduct.", p.ded)...),
+					Steps:    []workforce.TraceStep{traceStep("Σ deductions", "sum of the deduction components", s)},
+					Rounding: &workforce.TraceRounding{Stage: "none: exact comparison of supplied amounts", Mode: "exact", Precision: 2}, Result: money(s)}
+				fs = append(fs, f)
 			}
 			c.done("FREE_DEDUCT_SUM", fs)
 		}
@@ -408,8 +429,13 @@ func (c *vctx) freeChecks() {
 				if absRat(sub(exp, n)).Cmp(mustDec("1")) <= 0 {
 					sev = "warning"
 				}
-				fs = append(fs, newFinding("FREE_NET", p, sev, "net_paid", money(n), money(exp),
-					fmt.Sprintf("Net paid %s ≠ gross %s − deductions %s.", money(n), money(g), money(t))))
+				f := newFinding("FREE_NET", p, sev, "net_paid", money(n), money(exp),
+					fmt.Sprintf("Net paid %s ≠ gross %s − deductions %s.", money(n), money(g), money(t)))
+				f.Trace = &workforce.CalcTrace{Formula: "net paid = gross − total deductions",
+					Operands: []workforce.TraceOperand{traceOp(p, "gross", "gross", g), traceOp(p, "total deductions", "total_deductions", t), traceOp(p, "net paid", "net_paid", n)},
+					Steps:    []workforce.TraceStep{traceStep("expected net", "gross − total deductions", exp), traceStep("difference", "net paid − expected", sub(n, exp))},
+					Rounding: &workforce.TraceRounding{Stage: "comparison: a difference within ₹1 is a warning (owner PAYR-027), above ₹1 an error", Mode: "exact", Precision: 2}, Result: money(exp)}
+				fs = append(fs, f)
 			}
 			c.done("FREE_NET", fs)
 		}
@@ -639,11 +665,15 @@ func (c *vctx) basicChecks() {
 					fs = append(fs, newFinding("BASIC_PF_AMOUNT", p, "info", "deduct.pf", "0.00", expStr,
 						"No PF deducted and wages exceed the ceiling: valid only for an 'excluded employee' (joined with wages above the ceiling and never a member). Verify."))
 				case pf.Cmp(exps[0]) < 0:
-					fs = append(fs, newFinding("BASIC_PF_AMOUNT", p, "error", "deduct.pf", money(pf), expStr,
-						fmt.Sprintf("Employee PF %s is below 12%% of the PF base (expected %s, rounded to nearest rupee).", money(pf), expStr)))
+					f := newFinding("BASIC_PF_AMOUNT", p, "error", "deduct.pf", money(pf), expStr,
+						fmt.Sprintf("Employee PF %s is below 12%% of the PF base (expected %s, rounded to nearest rupee).", money(pf), expStr))
+					f.Trace = c.pfTrace(p, wages, pf, empRate, ceilings, exps)
+					fs = append(fs, f)
 				default:
-					fs = append(fs, newFinding("BASIC_PF_AMOUNT", p, "warning", "deduct.pf", money(pf), expStr,
-						fmt.Sprintf("Employee PF %s differs from 12%% of the PF base (expected %s).", money(pf), expStr)))
+					f := newFinding("BASIC_PF_AMOUNT", p, "warning", "deduct.pf", money(pf), expStr,
+						fmt.Sprintf("Employee PF %s differs from 12%% of the PF base (expected %s).", money(pf), expStr))
+					f.Trace = c.pfTrace(p, wages, pf, empRate, ceilings, exps)
+					fs = append(fs, f)
 				}
 				c.done("BASIC_PF_AMOUNT", fs)
 			}
@@ -700,8 +730,15 @@ func (c *vctx) basicChecks() {
 					if diff.Cmp(mustDec("1")) <= 0 {
 						sev = "warning"
 					}
-					fs = append(fs, newFinding("BASIC_ESI_AMOUNT", p, sev, "deduct.esi", money(esi), money(exp),
-						fmt.Sprintf("Employee ESI %s ≠ 0.75%% of gross %s = %s (rounded up to the rupee).", money(esi), money(g), money(exp))))
+					f := newFinding("BASIC_ESI_AMOUNT", p, sev, "deduct.esi", money(esi), money(exp),
+						fmt.Sprintf("Employee ESI %s ≠ 0.75%% of gross %s = %s (rounded up to the rupee).", money(esi), money(g), money(exp)))
+					raw := percentOf(g, mustDec(eeRate.Value))
+					f.Trace = &workforce.CalcTrace{Formula: "employee ESI = round(employee rate × gross), gross within the ESI ceiling",
+						Operands: []workforce.TraceOperand{traceOp(p, "gross", "gross", g), traceOp(p, "ESI deducted", "deduct.esi", esi)},
+						Params:   []workforce.TraceParam{traceParam(eeRate, ruleIDFor("BASIC_ESI_AMOUNT")), traceParam(ceil, ruleIDFor("BASIC_ESI_ELIGIBILITY"))},
+						Steps:    []workforce.TraceStep{traceStep("rate × gross (unrounded)", eeRate.Value+"% × "+money(g), raw), traceStep("expected ESI", "rounded", exp)},
+						Rounding: traceRounding("final amount", eeRate.Rounding), Result: money(exp)}
+					fs = append(fs, f)
 				}
 				c.done("BASIC_ESI_AMOUNT", fs)
 			}
@@ -788,8 +825,10 @@ func (c *vctx) premiumChecks() {
 					ran = true
 					if rate.Cmp(roundHalfUp(floor, 2)) < 0 {
 						f := newFinding("PREM_MIN_WAGE", p, "warning", "rate_of_wages", money(rate), "≥ "+money(floor),
-							fmt.Sprintf("%s%s rate %s is below the %s minimum %s for %s (%s).", prefix, p.r.RateBasis, money(rate), state, money(floor), fl.label, fl.note))
+							fmt.Sprintf("%s%s rate %s is below the %s minimum %s for %s (%s).", prefix, p.r.RateBasis, money(rate), mwGovLabel(fl, state), money(floor), fl.label, fl.note))
 						f.Rule = fl.prov
+						f.Trace = mwTrace(p, fl, "rate of wages ("+p.r.RateBasis+") ≥ minimum ("+p.r.RateBasis+")", []workforce.TraceOperand{traceOp(p, "rate of wages", "rate_of_wages", rate)},
+							[]workforce.TraceStep{traceStep("minimum ("+p.r.RateBasis+")", map[bool]string{true: "monthly minimum ÷ daily divisor", false: "monthly minimum"}[p.r.RateBasis == "daily"], floor)}, floor)
 						fs = append(fs, f)
 					}
 				}
@@ -802,6 +841,9 @@ func (c *vctx) premiumChecks() {
 						f := newFinding("PREM_MIN_WAGE", p, "warning", "earn.basic+da", money(w), "≥ "+money(exp),
 							fmt.Sprintf("%searned basic+DA %s is below the pro-rata minimum %s (%s × %s/%d days; %s).", prefix, money(w), money(roundHalfUp(exp, 2)), money(min), num(dp), p.dim, fl.note))
 						f.Rule = fl.prov
+						f.Trace = mwTrace(p, fl, "earned basic + DA ≥ monthly minimum × days payable ÷ days in month",
+							[]workforce.TraceOperand{traceOp(p, "basic", "earn.basic", p.earn["basic"]), traceOp(p, "DA", "earn.da", p.earn["da"]), traceOp(p, "days payable", "days_payable", dp)},
+							[]workforce.TraceStep{traceStep("earned basic + DA", "basic + DA", w), traceStep("pro-rata minimum", money(min)+" × "+num(dp)+" ÷ "+ruleItoa(p.dim), exp)}, exp)
 						fs = append(fs, f)
 					}
 				}
@@ -843,6 +885,13 @@ func (c *vctx) premiumChecks() {
 				if diff.Cmp(mustDec("-1")) < 0 {
 					f := newFinding("PREM_OT", p, "error", "earn.ot_wages", money(otW), money(exp),
 						fmt.Sprintf("OT wages %s below %s h × hourly %s × %s = %s.", money(otW), num(otH), money(hourly), mult.Value, money(exp)))
+					f.Trace = &workforce.CalcTrace{Formula: "OT wages ≥ OT hours × ordinary hourly rate × multiplier; hourly rate = (basic + DA) ÷ days payable ÷ hours per day",
+						Operands: []workforce.TraceOperand{traceOp(p, "OT hours", "ot_hours", otH), traceOp(p, "basic", "earn.basic", p.earn["basic"]), traceOp(p, "DA", "earn.da", p.earn["da"]),
+							traceOp(p, "days payable", "days_payable", dp), traceOp(p, "OT wages", "earn.ot_wages", otW)},
+						Params: []workforce.TraceParam{traceParam(mult, ruleIDFor("PREM_OT")), traceParam(hpd, ruleIDFor("PREM_OT"))},
+						Steps: []workforce.TraceStep{traceStep("basic + DA", "wages for the ordinary rate", w), traceStep("hourly rate (unrounded)", "(basic + DA) ÷ "+num(dp)+" ÷ "+hpd.Value, hourly),
+							traceStep("expected OT wages", num(otH)+" × hourly × "+mult.Value, exp)},
+						Rounding: &workforce.TraceRounding{Stage: "final amount only (the hourly rate is not rounded); ₹1 tolerance", Mode: "half up to the paisa", Precision: 2}, Result: money(exp)}
 					fs = append(fs, f)
 				} else if diff.Cmp(mustDec("1")) > 0 {
 					fs = append(fs, newFinding("PREM_OT", p, "info", "earn.ot_wages", money(otW), money(exp),

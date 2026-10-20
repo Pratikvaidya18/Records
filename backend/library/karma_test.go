@@ -41,8 +41,16 @@ func TestKarmaMergedWithOwnerCatalogue(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Len() != own.Len()+k.Len() {
-		t.Fatalf("merged %d, want %d + %d", c.Len(), own.Len(), k.Len())
+	r, err := Parse(researchedJSON)
+	if err != nil {
+		t.Fatal(err)
+	}
+	o, err := Parse(ownerTplJSON)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Len() != own.Len()+k.Len()+r.Len()+o.Len() {
+		t.Fatalf("merged %d, want %d + %d + %d + %d", c.Len(), own.Len(), k.Len(), r.Len(), o.Len())
 	}
 	for _, e := range own.All() {
 		if got, ok := c.Get(e.ID); !ok || got.Source.Origin != "owner_supplied" {

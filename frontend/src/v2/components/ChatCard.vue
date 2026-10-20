@@ -17,12 +17,14 @@ import ChatProgress from './ChatProgress.vue';
 import ChatReturns from './ChatReturns.vue';
 import ChatRunStart from './ChatRunStart.vue';
 import ChatService from './ChatService.vue'; // phase 2 C
+import WagesRestructure from './WagesRestructure.vue'; // s.2(y) restructuring hand-off
 import {downloadFile} from '../api.js';
 import {P, can} from '../nav.js';
 import {fmtValue, REGIME_LABEL} from '../chat.js';
 import {dateText, periodText} from '../assistant.js';
 import {APPLICABILITY, BUNDLE_STATUS, SEVERITY_LABEL, SEVERITY_CLASS, dateLabel, num} from '../constants.js';
 import ChatReview from './ChatReview.vue'; // phase 2 B
+import ChatAlerts from './alerts/ChatAlerts.vue'; // phase 2 N
 
 const props = defineProps({card: {type: Object, required: true}, uid: {type: String, required: true}, confirmed: {type: String, default: ''}, busy: {type: Boolean, default: false}, stale: {type: Boolean, default: false}});
 const emit = defineEmits(['ask', 'chip', 'generate', 'check', 'note', 'edit']);
@@ -104,8 +106,15 @@ const tierOf = s => s === 'critical' || s === 'error' ? 'r-err' : s === 'warning
       <ul v-if="card.top.length" class="r-cc-list r-cc-findings">
         <li v-for="(f, n) in card.top" :key="n"><span class="r-badge" :class="tierOf(f.severity)">{{ SEVERITY_LABEL[f.severity] || f.severity }}</span> <code class="r-cc-code">{{ f.check }}</code> {{ f.message }}<span class="r-xs r-muted"> {{ [f.employee, f.location, f.period && periodText(f.period)].filter(Boolean).join(' · ') }}</span></li>
       </ul>
+      <p v-if="card.notOnPlan?.length" class="r-xs r-m0" data-test="chat-plan-gap"><strong>Not included on your plan:</strong> {{ card.notOnPlan.map(g => `${g.label} (${g.rules})`).join(', ') }}. This is not a full check.</p>
       <p class="r-xs r-muted r-m0">{{ card.dataset.name }} · Free mandatory checks<template v-if="card.unchecked"> · {{ card.unchecked }} not checked (listed in full checks, never counted as passed)</template></p>
       <div class="r-cc-actions"><RLink :to="P.run('validation')" class="r-btn r-sm r-primary">Open full checks</RLink></div>
+    </div>
+
+    <!-- Code on Wages 50% rule: restructuring hand-off -->
+    <div v-else-if="card.type === 'restructure'" data-test="chat-restructure">
+      <WagesRestructure compact :dataset-id="card.datasetId" :period="card.period" />
+      <div class="r-cc-actions"><RLink :to="card.href || P.run('validation')" class="r-btn r-sm">Open validation results</RLink></div>
     </div>
 
     <!-- applicability → confirm -->
@@ -196,7 +205,8 @@ const tierOf = s => s === 'critical' || s === 'error' ? 'r-err' : s === 'warning
 
     <!-- clarifying question / fallback -->
     <ChatService v-else-if="card.type === 'service'" :card="card" :uid="uid" @note="t => emit('note', t)" />
-    <ChatReview v-else-if="['approvals', 'approve', 'unanswered'].includes(card.type)" :card="card" /><!-- phase 2 B -->
+    <ChatReview v-else-if="['approvals', 'approve', 'unanswered', 'advisory'].includes(card.type)" :card="card" /><!-- phase 2 B -->
+    <ChatAlerts v-else-if="['alerts_due', 'alerts_penalty'].includes(card.type)" :card="card" /><!-- phase 2 N -->
     <div v-else-if="card.type === 'clarify'" class="r-cc-chips" role="group" aria-label="Choose an answer">
       <button v-for="c in card.chips" :key="c.label" type="button" class="r-chip" @click="emit('chip', {pending: card.pending, patch: c.patch, label: c.label})">{{ c.label }}</button>
     </div>
