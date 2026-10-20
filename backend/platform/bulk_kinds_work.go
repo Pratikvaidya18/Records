@@ -308,14 +308,7 @@ func bulkClassificationKind() *bulkKind {
 
 func planBulkClassification(c *bulkCtx) error {
 	s, a := c.s, c.a
-	list, err := s.repo.ListComponentClasses(a.Org.ID)
-	if err != nil {
-		return fmt.Errorf("list classifications: %w", err)
-	}
-	byKey := map[string]ComponentClass{}
-	for _, x := range list {
-		byKey[x.Key] = x
-	}
+	byKey := s.scopedClasses(a.Org.ID, s.clientScope(a)) // R06.08: the client's own decisions
 	return c.each(func(r bulkRow) {
 		key := strings.ToLower(strings.TrimSpace(r.get("Component Key")))
 		if !c.claim(r, key) {
@@ -370,7 +363,7 @@ func planBulkClassification(c *bulkCtx) error {
 			c.unchanged(r, key)
 			return
 		}
-		x := ComponentClass{OrgID: a.Org.ID, Key: key, Class: d.Class, Clause: d.Clause, Note: note, DecidedBy: a.User.ID, DecidedAt: s.now(), Master: cm}
+		x := ComponentClass{OrgID: a.Org.ID, EntityID: s.clientScope(a), Key: key, Class: d.Class, Clause: d.Clause, Note: note, DecidedBy: a.User.ID, DecidedAt: s.now(), Master: cm}
 		if exists {
 			x.Previous = &struct {
 				Class  string `json:"class"`

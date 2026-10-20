@@ -105,6 +105,11 @@ func TestWagesWorkbookGateContentAndRoundTrip(t *testing.T) {
 	if r := c.do("POST", "/checkout", map[string]any{"plan_id": "platinum", "months": 1}); r.Status != 201 {
 		t.Fatalf("checkout %d %s", r.Status, r.Body)
 	}
+	// R08.06: a component nobody classified is unknown and its records are
+	// not computed, so the organisation decides special allowance first.
+	if r := c.do("PUT", "/facts/classification/special", map[string]any{"class": "wages", "note": "Organisation policy"}); r.Status != 200 {
+		t.Fatalf("classify special %d %s", r.Status, r.Body)
+	}
 	r := c.do("GET", path, nil)
 	if r.Status != 200 || !bytes.HasPrefix(r.Body, []byte("PK")) {
 		t.Fatalf("workbook %d", r.Status)

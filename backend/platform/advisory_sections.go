@@ -634,11 +634,9 @@ func advisoryCosts(in *advisoryInput) []map[string]string {
 // organisation s.2(y) decision.
 func (s *Server) unclassifiedPaid(in *advisoryInput) []string {
 	decided := map[string]bool{}
-	if list, err := s.repo.ListComponentClasses(in.a.Org.ID); err == nil {
-		for _, c := range list {
-			if c.Class != "" {
-				decided[c.Key] = true
-			}
+	for _, c := range s.scopedClassList(in.a.Org.ID, s.clientScope(in.a)) {
+		if c.Class != "" {
+			decided[c.Key] = true
 		}
 	}
 	seen := map[string]bool{}

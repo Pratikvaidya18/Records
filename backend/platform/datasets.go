@@ -277,6 +277,9 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 	if err := s.repo.PutDataset(ds); err != nil {
 		return repoErr(err)
 	}
+	// R08.06 (workstream B): paid components nobody has classified raise a
+	// prepared classification request; a failure here does not undo the upload.
+	_, _ = s.raiseClassificationRequest(a, ds, "")
 	if nu != nil {
 		byName := map[string]string{}
 		for i, l := range pu.newLocs {

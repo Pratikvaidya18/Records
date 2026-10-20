@@ -854,6 +854,11 @@ func TestGoldenFlow(t *testing.T) {
 		if nd == "" || nd == dsID {
 			t.Fatalf("no new dataset version: %v", d)
 		}
+		// R12.04: an approval covers the dataset version, so the registers
+		// are regenerated from the new version before approval.
+		regen := g.ok(g.admin.do("POST", "/quick-bundles/run", map[string]any{"preset": "month_registers", "dataset_id": nd, "period_from": gjPeriod, "period_to": gjPeriod}), 202, "regenerate")
+		bundleID = str(regen["id"])
+		bundle = g.admin.waitBundle(bundleID)
 		ds := g.ok(g.admin.do("GET", "/datasets/"+nd, nil), 200, "new version")
 		if !strings.Contains(str(ds["name"]), "v2") || !strings.Contains(str(ds["provenance"]), "Golden preparer") {
 			t.Errorf("version name %q provenance %q", ds["name"], ds["provenance"])

@@ -234,7 +234,7 @@ func (s *Server) hHandleComputeScore(w http.ResponseWriter, r *http.Request, _ p
 	out := []InsightScoreSnapshot{}
 	for _, per := range periods {
 		sub := filterDataset(ds, locs, []string{per})
-		rep, err := safeCall(func() workforce.ValidationReport { return s.compFor(a.Org.ID).Validate(sub, locs, []string{per}, tier) })
+		rep, err := safeCall(func() workforce.ValidationReport { return s.compForCtx(a).Validate(sub, locs, []string{per}, tier) })
 		if err != nil {
 			return errf(http.StatusInternalServerError, "compliance_failed", "validation could not be completed")
 		}
@@ -816,7 +816,7 @@ func (s *Server) hHandleComputeAnomalies(w http.ResponseWriter, r *http.Request,
 		return repoErr(err)
 	}
 	tier, _, _ := s.effectiveTier(a.Org.ID)
-	rep, _ := safeCall(func() workforce.ValidationReport { return s.compFor(a.Org.ID).Validate(ds, locs, ds.Periods, tier) })
+	rep, _ := safeCall(func() workforce.ValidationReport { return s.compForCtx(a).Validate(ds, locs, ds.Periods, tier) })
 	cfg := s.hAnomalyConfig(a.Org.ID)
 	an, nc := hComputeAnomalies(cfg, ds, locs, rep.Findings)
 	if nc == nil {
