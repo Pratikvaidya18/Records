@@ -228,18 +228,23 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 			emps = append(emps, e)
 		}
 	}
-	emps = transferRenderEmployees(entry, ds.Employees, emps, loc.ID, it.Period) // phase 2 A (R07.14): employee_transfers.go
+	// phase 2 A (R07.14): employees transferred in or out follow their dated assignments (employee_transfers.go)
+	emps = transferRenderEmployees(entry, ds.Employees, emps, loc.ID, it.Period)
 	if it.Contractor != "" { // phase 2 A: this contractor's register at the site (location_profile.go)
 		loc, emps, months, history = s.contractorRenderFacts(b.OrgID, it.Contractor, loc, emps, months, history)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	// phase 2 Q: an unchanged item of the previous version is reused by its input hash (bundle_output.go)
-	return s.renderOrReuse(govRenderPage(ctx, page), b, it, page, workforce.RenderRequest{ // phase 2 D: builder page setup
+	req := workforce.RenderRequest{ // phase 2 D: builder page setup
 		// phase 2 A: Org is the location's legal employer (entities.go)
 		Entry: entry, Org: s.employerOrg(org, loc), Location: loc, Period: it.Period, Employees: emps, Months: months, History: history,
 		Watermark: true, Status: bundleStatusText, PreparedAt: s.now(),
-	})
+	}
+	if it.audience != "" { // phase 2 A (R04.05): an audience copy, personal data removed (audience_copy.go)
+		return s.renderAudienceCopy(govRenderPage(ctx, page), req)
+	}
+	return s.renderOrReuse(govRenderPage(ctx, page), b, it, page, req)
 }
 
 // ---------- paths ----------
