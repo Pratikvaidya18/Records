@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"interim-registers/compliance"
 	"interim-registers/workforce"
 )
 
@@ -148,22 +149,25 @@ func TestSampleDatasetDeterministicAndArithmetic(t *testing.T) {
 		if leave != cnt["L"] {
 			t.Fatalf("%s %s leave %d vs L %d", m.EmployeeCode, m.Period, leave, cnt["L"])
 		}
-		// PF: 12% of min(basic+DA, ceiling) rounded to rupee
+		// PF: 12% of the EPF wage (basic + DA rounded to the rupee, capped
+		// at the ceiling), rounded to the rupee, as the validator and ECR
 		ceiling := big.NewRat(15000, 1)
 		if m.Period == "2026-09" {
 			ceiling = big.NewRat(25000, 1)
 		}
-		base := new(big.Rat).Add(rat(t, m.Earnings["basic"]), rat(t, m.Earnings["da"]))
-		if base.Cmp(ceiling) > 0 {
-			base = ceiling
-		}
+		base := compliance.EPFWages(new(big.Rat).Add(rat(t, m.Earnings["basic"]), rat(t, m.Earnings["da"])), ceiling)
 		wantPF := ratRoundHalfUp(new(big.Rat).Mul(base, big.NewRat(12, 100)))
 		if rat(t, m.Deductions["pf"]).Cmp(new(big.Rat).SetInt(wantPF)) != 0 {
 			t.Fatalf("%s %s PF %s want %s", m.EmployeeCode, m.Period, m.Deductions["pf"], wantPF)
 		}
-		// ESI: 0.75% of gross (Σ earnings), rounded up, when gross ≤ 21000
+		// ESI: 0.75% of gross (Σ earnings), rounded up, when gross less
+		// overtime (the coverage wage, compliance.ESIExcludedEarnings) ≤ 21000
 		wantESI := big.NewInt(0)
-		if earn.Cmp(big.NewRat(21000, 1)) <= 0 {
+		cover := new(big.Rat).Set(earn)
+		if v := m.Earnings["ot_wages"]; v != "" {
+			cover.Sub(cover, rat(t, v))
+		}
+		if cover.Cmp(big.NewRat(21000, 1)) <= 0 {
 			wantESI = ratCeil(new(big.Rat).Mul(earn, big.NewRat(75, 10000)))
 			if e.ESINo == "" {
 				t.Fatalf("%s ESI deducted without ESI number", e.Code)

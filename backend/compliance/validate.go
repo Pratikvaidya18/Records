@@ -621,21 +621,21 @@ func (c *vctx) basicChecks() {
 				var exps []*big.Rat
 				matched := false
 				for _, cp := range ceilings {
-					exp := applyRounding(percentOf(minRat(wages, mustDec(cp.Value)), rate), empRate.Rounding)
+					exp := applyRounding(percentOf(EPFWages(wages, mustDec(cp.Value)), rate), empRate.Rounding)
 					exps = append(exps, exp)
 					if exp.Cmp(pf) == 0 {
 						matched = true
 					}
 				}
 				maxCeil := mustDec(ceilings[len(ceilings)-1].Value)
-				uncapped := applyRounding(percentOf(wages, rate), empRate.Rounding)
+				uncapped := applyRounding(percentOf(roundHalfUp(wages, 0), rate), empRate.Rounding)
 				expStr := joinMoney(exps)
 				switch {
 				case matched:
-				case wages.Cmp(maxCeil) > 0 && pf.Cmp(uncapped) == 0:
+				case roundHalfUp(wages, 0).Cmp(maxCeil) > 0 && pf.Cmp(uncapped) == 0:
 					fs = append(fs, newFinding("BASIC_PF_AMOUNT", p, "info", "deduct.pf", money(pf), expStr,
 						"PF deducted on uncapped wages (12% of "+money(wages)+"). Permissible as a voluntary higher contribution; confirm the employer's policy."))
-				case pf.Sign() == 0 && wages.Cmp(maxCeil) > 0:
+				case pf.Sign() == 0 && roundHalfUp(wages, 0).Cmp(maxCeil) > 0:
 					fs = append(fs, newFinding("BASIC_PF_AMOUNT", p, "info", "deduct.pf", "0.00", expStr,
 						"No PF deducted and wages exceed the ceiling: valid only for an 'excluded employee' (joined with wages above the ceiling and never a member). Verify."))
 				case pf.Cmp(exps[0]) < 0:
@@ -661,7 +661,7 @@ func (c *vctx) basicChecks() {
 			c.use(ceil)
 			c.use(eeRate)
 			elig := new(big.Rat).Set(g)
-			for _, k := range []string{"ot_wages", "bonus", "arrears", "leave_encashment"} {
+			for _, k := range ESIExcludedEarnings {
 				if v, ok := p.earn[k]; ok {
 					elig = sub(elig, v)
 				}
