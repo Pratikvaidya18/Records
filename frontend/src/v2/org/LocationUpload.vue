@@ -79,7 +79,7 @@ const SHEETS = [
         <h2 id="lu-h">1. Choose the workbook</h2>
         <label class="o-drop" :class="{over}" @dragover.prevent="over = true" @dragleave="over = false" @drop.prevent="onDrop">
           <strong>Drop XLSX here</strong><span class="o-sub">or choose a file (up to 25 MB, 20,000 locations)</span>
-          <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="r-section-sm" data-test="loc-file" @change="pick($event.target.files[0])" />
+          <input type="file" accept=".xlsx,.xls,.xlsb,.ods,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="r-section-sm" data-test="loc-file" @change="pick($event.target.files[0])" />
         </label>
         <p v-if="file" class="r-small r-section-sm">Ready: <strong>{{ file.name }}</strong> ({{ Math.ceil(file.size / 1024) }} KB)</p>
         <div class="r-row r-section-sm"><button type="button" class="r-btn r-primary" :disabled="!file || Boolean(busy) || running" :title="file ? '' : 'Choose a file first'" data-test="loc-upload" @click="validate">{{ busy === 'validate' ? 'Uploading…' : '2. Check the file' }}</button></div>
