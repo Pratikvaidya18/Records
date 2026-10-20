@@ -158,7 +158,7 @@ func handFilledRegister(e workforce.FormatEntry) bool {
 func perEmployeeBinding(b string) bool {
 	for _, p := range []string{"emp.", "month.", "earn.", "deduct.", "leave.", "calc.total_", "calc.basic_da", "calc.age", "calc.name_address",
 		"calc.period_wages", "calc.ot_hours_wages", "mat.", "rate.", "bonus.", "calc.allowances", "calc.home_state_district",
-		"calc.displacement_paid", "calc.journey_paid", "calc.year_", "calc.cal_year_", "op."} {
+		"calc.displacement_paid", "calc.journey_paid", "calc.year_", "calc.cal_year_", "op.", apptPrefix} {
 		if strings.HasPrefix(b, p) {
 			return true
 		}
@@ -326,6 +326,8 @@ func (r *resolver) cell(b string, rc rowCtx) (string, int) {
 		return "", resBlank
 	case isSignBinding(b), b == blankByDesign:
 		return "", resBlank
+	case strings.HasPrefix(b, apptPrefix): // appointment letter particulars (appointment.go)
+		return apptCell(b, rc), resOK
 	case strings.HasPrefix(b, library.ConstPrefix): // constant set in the builder
 		return strings.TrimPrefix(b, library.ConstPrefix), resOK
 	case strings.HasPrefix(b, "op."):
@@ -594,6 +596,8 @@ func (r *resolver) knownColumnBinding(b string) bool {
 		return true
 	case isSignBinding(b), attDayRe.MatchString(b), attTimeRe.MatchString(b), b == blankByDesign:
 		return true
+	case strings.HasPrefix(b, apptPrefix):
+		return apptKnown[b]
 	case strings.HasPrefix(b, library.ConstPrefix):
 		return library.ValidConstant(strings.TrimPrefix(b, library.ConstPrefix))
 	case strings.HasPrefix(b, "op."):

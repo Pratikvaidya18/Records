@@ -531,7 +531,20 @@ appended to `settingDefs` from `ccompliance_store.go`'s init; no edit to K's fil
 **To N.** Calendar kind `contractor_item` (reminder kind `contractor_items`) from `ccCalendarItems` (one line in `buildCalendar`, one
 case in `alertsReminderKindOf`). Items are addressed to the contractor's team, the invited users of that contract and the site's
 principal employer; N's run delivers in-app live and email/WhatsApp into the outbox.
-**Not built.** Bulk import kind in U's framework; a principal-employer tenant that holds contractors from several contractor tenants
+**One principal-employer account across contractor tenants.** A company tenant's administrator issues a one-time link code
+(`POST /cc/pe/link-codes`, `cc.pe.manage`; 7 days; sha256 stored); the contractor's administrator redeems it choosing the contracts
+to share (`POST /cc/links {code, contract_ids}`, `cc.invite`) — the consent. The company then reads only those contracts
+(`GET /cc/pe/dashboard`, `/cc/pe/links/{id}/contracts/{cid}`, `/cc/pe/documents/{id}/download|review`, `/cc/pe/report.xlsx`; `cc.pe`).
+Either side revokes (`DELETE /cc/pe/links/{id}` or `/cc/links/{id}`); access ends at once. Issue, consent and revocation are in
+both tenants' audit logs. Screen CTR07.
+**Statutory files, not typed figures.** A PF challan upload carries the EPFO ECR 2.0 text file (`ecr`; 11 fields per line separated
+by `#~#`: UAN, name, gross, EPF, EPS, EDLI wages, EPF, EPS and EPF-EPS difference remitted, NCP days, refunds) and an ESI challan the
+ESIC monthly contribution file (`esic_file`, the portal template as XLSX or CSV); the amount is their total, and each member is
+reconciled per worker (UAN or IP number) with the wage records. Malformed files are refused with each problem named by line or row.
+ESI shares use the governed `esi.employee_rate` / `esi.employer_rate` (rounded up to the rupee). The challan or TRRN receipt is the
+proof file; its PDF is not parsed.
+**Bulk (U).** Kind `contractor_documents`: one row per engagement, month and item with the stated details; the proof file follows on
+the portal (the item shows "proof file not uploaded yet"). PF and ESI rows are refused (they need the files).
 (today one principal-employer login per contractor tenant); ECR file parsing (amounts are stated by the uploader).
 
 **F — grouped findings (PG-L08). To B (upload path):** set `Dataset.MappedFields` to the canonical fields the column mapping bound (`emp.<field>`, `month.<field>`, `earn.<key>`, `deduct.<key>`, `attendance`, `earnings`). With it, a repeated finding on an unbound field says "Column not mapped: …"; without it, the engine infers it only when no record of the upload has the field ("Column not mapped or empty: …"). `POST /validations` groups by default (`count`, `employees`, `members`, `cause` on the finding; `findings_before_grouping` on the report); send `"group": false` for individual findings. Advisory, insights and scores still receive individual findings.

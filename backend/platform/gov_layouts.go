@@ -1213,6 +1213,9 @@ func (s *Server) govStructuralIssues(l GovLayout) []govIssue {
 	if _, ok := statutory.PrintProfileByID(d.Page.PrintProfile); d.Page.PrintProfile != "" && !ok {
 		out = append(out, govNewIssue("error", "invalid_page", "page.print_profile", "Choose one of the print profiles."))
 	}
+	if j := d.Entry.JoiningDates; j != "" && j != "site" && j != "establishment" { // phase 2 A (R07.14): employee_transfers.go
+		out = append(out, govNewIssue("error", "invalid_page", "entry.joining_dates", "Choose which joining and leaving dates the register prints: of the establishment or of this site."))
+	}
 	if d.Page.SplitWide != "" && d.Page.SplitWide != "auto" && d.Page.SplitWide != "never" {
 		out = append(out, govNewIssue("error", "invalid_page", "page.split_wide", "Choose whether a register too wide for A3 may print in parts."))
 	}

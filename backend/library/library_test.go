@@ -35,7 +35,7 @@ func TestLoadCountsAndOrder(t *testing.T) {
 		if !ok || got.ID != e.ID {
 			t.Fatalf("Get(%q) failed", e.ID)
 		}
-		if e.Source.Origin == KarmaOrigin || e.Source.Origin == OwnerTemplateOrigin || e.Source.Origin == ResearchedOrigin {
+		if e.Source.Origin == KarmaOrigin || e.Source.Origin == OwnerTemplateOrigin || e.Source.Origin == ResearchedOrigin || e.Source.Origin == GazetteCopyOrigin { // gazette copies: gazette_copy_test.go
 			continue // checked in karma_test.go and coverage_layouts_test.go
 		}
 		if e.Status != "source_format" || e.Source.Origin != "owner_supplied" || e.Regime != "pre_code" {
@@ -86,7 +86,7 @@ func TestSourceHashesMatchManifest(t *testing.T) {
 	c := mustLoad(t)
 	covered := map[string]bool{}
 	for _, e := range c.All() {
-		if e.Source.Origin == KarmaOrigin || e.Source.Origin == OwnerTemplateOrigin || e.Source.Origin == ResearchedOrigin {
+		if e.Source.Origin == KarmaOrigin || e.Source.Origin == OwnerTemplateOrigin || e.Source.Origin == ResearchedOrigin || e.Source.Origin == GazetteCopyOrigin { // gazette copies: gazette_copy_test.go
 			continue // karma_test.go; coverage_layouts_test.go (sources cited, not committed)
 		}
 		sha, ok := want[e.Source.Path]
@@ -220,7 +220,7 @@ func TestFilter(t *testing.T) {
 		}
 	}
 	for _, e := range c.Filter("", "", "labour_code", "") {
-		if e.Source.Origin != KarmaOrigin {
+		if e.Source.Origin != KarmaOrigin && e.Source.Origin != GazetteCopyOrigin {
 			t.Fatalf("labour_code filter returned owner entry %s", e.ID)
 		}
 	}

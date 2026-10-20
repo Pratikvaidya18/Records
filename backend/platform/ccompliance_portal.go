@@ -145,7 +145,9 @@ func ccUploadFields(r *http.Request, it CCChecklistItem, doc *CCDocument) []stri
 	switch it.Fields {
 	case "amount_paid":
 		doc.Amount, doc.PaidOn = v("amount"), v("paid_on")
-		if p, err := parseMoney(doc.Amount); err != nil || p <= 0 {
+		if ccStatPart[it.Key] != "" {
+			doc.Amount = "" // read from the statutory file, never typed
+		} else if p, err := parseMoney(doc.Amount); err != nil || p <= 0 {
 			errs = append(errs, "amount is required (rupees, up to 2 decimals)")
 		}
 		if !validDate(doc.PaidOn) {
@@ -199,6 +201,16 @@ func (s *Server) handleCCUpload(w http.ResponseWriter, r *http.Request, p params
 	if errs := ccUploadFields(r, *it, &doc); len(errs) > 0 {
 		return &apiError{Status: http.StatusBadRequest, Code: "validation", Msg: strings.Join(errs, "; "), Extra: map[string]any{"errors": errs}}
 	}
+	if part := ccStatPart[key]; part != "" {
+		sf, errs := s.ccReadStatPart(r, part, period)
+		if len(errs) > 0 {
+			return &apiError{Status: http.StatusUnprocessableEntity, Code: "invalid_statutory_file", Msg: strings.Join(ccFirst(errs, 5), "; "), Extra: map[string]any{"errors": errs}}
+		}
+		doc.Statutory = sf
+		if sf.TotalEE+sf.TotalER > 0 {
+			doc.Amount = fmtMoney(sf.TotalEE + sf.TotalER)
+		}
+	}
 	if err := s.hPutEvidenceBytes(a.Org.ID, doc.ID, data); err != nil {
 		return errf(http.StatusInternalServerError, "storage", "the file could not be stored")
 	}
@@ -230,6 +242,35 @@ func (s *Server) handleCCUpload(w http.ResponseWriter, r *http.Request, p params
 	return nil
 }
 
+// ccStatPart names the multipart field carrying the statutory file whose
+// figures a challan's amount is read from.
+var ccStatPart = map[string]string{"pf_challan": "ecr", "esi_challan": "esic_file"}
+
+// ccReadStatPart reads and parses the statutory file of a challan upload.
+func (s *Server) ccReadStatPart(r *http.Request, part, period string) (*CCStatFile, []string) {
+	f, hdr, err := r.FormFile(part)
+	if err != nil {
+		if part == "ecr" {
+			return nil, []string{"attach the EPFO ECR 2.0 text file as 'ecr' (amounts are read from it)"}
+		}
+		return nil, []string{"attach the ESIC monthly contribution file as 'esic_file' (.xlsx or .csv)"}
+	}
+	defer f.Close()
+	b, err := io.ReadAll(io.LimitReader(f, ccStatMaxBytes+1))
+	if err != nil {
+		return nil, []string{"the statutory file could not be read"}
+	}
+	if part == "ecr" {
+		return ccParseECR(hdr.Filename, b)
+	}
+	at := ccMonthEnd(period)
+	ee, er, ok := s.ccESIRates(at)
+	if !ok {
+		at = ""
+	}
+	return ccParseESIC(hdr.Filename, b, ee, er, at)
+}
+
 func (s *Server) ccDocFor(a *authCtx, id string) (CCDocument, *apiError) {
 	st, err := s.ccStore()
 	if err != nil {
@@ -252,6 +293,14 @@ func (s *Server) handleCCDownload(w http.ResponseWriter, _ *http.Request, p para
 	if e != nil {
 		return e
 	}
+	return s.ccServeDoc(w, d)
+}
+
+// ccServeDoc sends a document's bytes after the integrity check.
+func (s *Server) ccServeDoc(w http.ResponseWriter, d CCDocument) *apiError {
+	if d.StatementOnly {
+		return errf(http.StatusNotFound, "no_file", "only the details of this document were loaded; the file has not been uploaded")
+	}
 	data, err := s.hEvidenceBytes(ccDocBytesRef(d))
 	if err != nil {
 		if errors.Is(err, ErrNotFound) {
@@ -268,6 +317,11 @@ func (s *Server) handleCCDownload(w http.ResponseWriter, _ *http.Request, p para
 }
 
 func (s *Server) handleCCReview(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+	return s.ccReviewDoc(w, r, a, func() (CCDocument, *apiError) { return s.ccDocFor(a, p["id"]) })
+}
+
+// ccReviewDoc records the principal employer's decision on a document.
+func (s *Server) ccReviewDoc(w http.ResponseWriter, r *http.Request, a *authCtx, find func() (CCDocument, *apiError)) *apiError {
 	var req struct {
 		Decision string `json:"decision"`
 		Note     string `json:"note"`
@@ -282,7 +336,7 @@ func (s *Server) handleCCReview(w http.ResponseWriter, r *http.Request, p params
 	if !ok || (req.Decision == "reject" && note == "") {
 		return errf(http.StatusBadRequest, "note_required", "a plain-text note (max 500 characters) is required to reject")
 	}
-	d, e := s.ccDocFor(a, p["id"])
+	d, e := find()
 	if e != nil {
 		return e
 	}
@@ -291,9 +345,12 @@ func (s *Server) handleCCReview(w http.ResponseWriter, r *http.Request, p params
 		return repoErr(err)
 	}
 	now := s.now()
-	d.Review, d.ReviewNote, d.ReviewedBy, d.ReviewedAt = map[string]string{"accept": "accepted", "reject": "rejected"}[req.Decision], note, a.User.Name, &now
+	d.Review, d.ReviewNote, d.ReviewedBy, d.ReviewedAt = map[string]string{"accept": "accepted", "reject": "rejected"}[req.Decision], note, a.User.Name+" ("+a.Org.Name+")", &now
 	if err := st.mutate(func(x *ccState) error { x.Documents[d.ID] = d; return nil }); err != nil {
 		return repoErr(err)
+	}
+	if d.OrgID != a.Org.ID {
+		s.auditSystem(d.OrgID, "cc.document.review", d.ID, d.Review+" by principal employer "+a.Org.Name)
 	}
 	writeJSON(w, http.StatusOK, d)
 	return nil
