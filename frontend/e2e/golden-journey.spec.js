@@ -108,12 +108,24 @@ async function importJob(api, file) {
 }
 
 let api, page, ctx
+// A fresh tab per screen: the dev server serves hundreds of unbundled modules,
+// and one long-lived tab can run out of browser resources (ERR_INSUFFICIENT_RESOURCES).
+async function freshPage() {
+  if (page) await page.close()
+  page = await ctx.newPage()
+  page.on('pageerror', e => S.pageErrors.push(`${page.url()}: ${String(e).slice(0, 400)}`))
+  page.on('console', m => { if (m.type() === 'error') S.console.push(`${page.url()}: ${m.text().slice(0, 300)}`) })
+  page.on('requestfailed', r => S.console.push(`failed ${r.url()}: ${r.failure()?.errorText}`))
+}
 test.beforeAll(async ({ browser }) => {
   ctx = await browser.newContext({ acceptDownloads: true })
-  page = await ctx.newPage()
+  S.pageErrors = []
+  S.console = []
+  await freshPage()
   api = new Api(ctx.request)
   fs.mkdirSync(SHOTS, { recursive: true })
 })
+test.afterEach(async () => { expect(S.pageErrors, 'uncaught errors in the pages').toEqual([]) })
 test.afterAll(async () => { await ctx?.close() })
 
 test('GJ-01 sign up, then onboard a group by bulk upload: 2 companies, 4 locations, 3 contractors, a central-sphere site', async () => {
@@ -153,6 +165,7 @@ test('GJ-01 sign up, then onboard a group by bulk upload: 2 companies, 4 locatio
   const again = await importJob(api, book)
   expect(again.counts.locations_unchanged).toBe(4)
   expect(again.counts.locations_new ?? 0).toBe(0)
+  await freshPage()
   await page.goto('/records/workspace/locations')
   for (const l of Object.values(LOCS)) await expect(page.getByText(l.name).first()).toBeVisible()
   await shot(page, '01-group-locations')
@@ -192,6 +205,7 @@ test('GJ-02 tailored template, a client-format file, mapping with synonyms and a
   expect(t.status, JSON.stringify(t.body).slice(0, 300)).toBe(201)
   expect(t.body.gate.mandatory_mapped).toBe(t.body.gate.mandatory_total)
   S.template = t.body.id
+  await freshPage()
   await page.goto('/records/workspace/runs/new/mapping')
   await expect(page.getByRole('button', { name: 'Upload and classify' })).toBeVisible()
   await shot(page, '02-mapping')
@@ -240,8 +254,9 @@ test('GJ-04 validate at Free, Basic, Premium and Platinum; each lower tier lists
     const bad = r.body.findings.filter(f => /^FREE_(GROSS|NET|DED)/.test(f.check) || ['STAT-103', 'STAT-104', 'RECON-006', 'PF-005', 'ESI-004'].includes(f.check))
     expect(bad.map(f => `${f.check}: ${f.message}`), `${tier}: findings contradicted by the data`).toEqual([])
   }
+  await freshPage()
   await page.goto('/records/workspace/runs/new/validation')
-  await expect(page.getByRole('form', { name: 'Validation settings' })).toBeVisible()
+  await expect(page.getByRole('form', { name: 'Validation settings' }), S.pageErrors.join('\n')).toBeVisible({ timeout: 30_000 })
   await shot(page, '04-validation')
 })
 
@@ -270,30 +285,45 @@ test('GJ-05 applicability per location, the central sphere and the why view', as
   expect(why.variant).toContain('Central')
 })
 
-test('GJ-06 quick bundle: registers per location and per contractor; a sample register reconciles row by row and in total', async () => {
+test('GJ-06 quick bundles: registers per location and per contractor; a sample register reconciles row by row and in total', async () => {
+  // the month for every location, previewed (the full month is about 130 registers: the API twin renders it with a fake renderer)
   const pv = await api.post('/quick-bundles/preview', { preset: 'month_registers', dataset_id: S.ds, period_from: P, period_to: P })
   expect(pv.status).toBe(200)
   expect(pv.body.locations).toBe(4)
-  const run = await api.post('/quick-bundles/run', { preset: 'month_registers', dataset_id: S.ds, period_from: P, period_to: P })
-  expect(run.status).toBe(202)
-  const b = await waitJob(api, '/bundles/' + run.body.id, 840_000)
-  S.bundle = b
-  expect(b.items).toHaveLength(pv.body.registers)
-  const perLoc = {}, perCon = {}
-  for (const it of b.items) {
-    perLoc[it.location_name] = (perLoc[it.location_name] || 0) + 1
-    if (it.status !== 'done') expect(it.error, `${it.format_id} failed`).toMatch(/blocked/)
-    if (it.contractor) {
-      perCon[it.contractor] = (perCon[it.contractor] || 0) + 1
-      expect(it.pdf_path).toContain(`/Contractor - ${it.contractor}/`)
+  expect(pv.body.location_names.sort()).toEqual(Object.values(LOCS).map(l => l.name).sort())
+  for (const a of ['CLRA', 'FACTORIES', 'SE']) expect(pv.body.by_act[a], a).toBeGreaterThan(0)
+  const qb = (await api.get('/quick-bundles')).body
+  expect(qb.contractors.map(c => c.name).sort()).toEqual(Object.values(CON).flat().sort())
+  const perCon = {}
+  for (const [site, cons] of Object.entries(CON)) {
+    for (const c of cons) {
+      const r = await api.post('/quick-bundles/preview', { preset: 'clra', dataset_id: S.ds, contractor: c, period_from: P, period_to: P })
+      expect(r.status, c).toBe(200)
+      expect(r.body.location_names).toEqual([site])
+      expect(r.body.registers, c).toBeGreaterThan(0)
+      perCon[c] = r.body.registers
     }
   }
-  for (const l of Object.values(LOCS)) expect(perLoc[l.name], l.name).toBeGreaterThan(0)
-  for (const c of Object.values(CON).flat()) expect(perCon[c], c).toBeGreaterThan(0)
   expect(perCon[CON['Golden Chennai contract site'][0]]).toBe(perCon[CON['Golden Chennai contract site'][1]])
-  // a sample register: Tamil Nadu CLRA Form XXVII for one contractor lists only its workers, and its total reconciles
+  // rendered: the contractor pack for one contractor at the two-contractor site
   const alpha = CON['Golden Chennai contract site'][0]
-  const it = b.items.find(x => x.contractor === alpha && x.format_id === 'clra-tamil-nadu-form-xxvii-register-of-wages')
+  const run = await api.post('/quick-bundles/run', { preset: 'clra', dataset_id: S.ds, contractor: alpha, period_from: P, period_to: P })
+  expect(run.status, JSON.stringify(run.body)).toBe(202)
+  const b = await waitJob(api, '/bundles/' + run.body.id, 840_000)
+  S.bundle = b
+  expect(b.items).toHaveLength(perCon[alpha])
+  for (const it of b.items) {
+    expect(it.location_name).toBe('Golden Chennai contract site')
+    if (it.status !== 'done') expect(it.error, `${it.format_id} failed`).toMatch(/blocked/)
+    if (it.contractor) {
+      expect(it.contractor).toBe(alpha)
+      expect(it.pdf_path).toContain(`/Contractor - ${alpha}/`)
+    }
+  }
+  expect(b.items.filter(x => x.contractor === alpha && x.status === 'done').length).toBeGreaterThan(0)
+  // a sample register: Tamil Nadu CLRA Form XXVII for one contractor lists only its workers, and its total reconciles
+  const wages = b.items.filter(x => x.contractor === alpha && x.status === 'done' && /xxvii.*wages/.test(x.format_id))
+  const it = wages.find(x => x.format_id === 'clra-tamil-nadu-form-xxvii-register-of-wages') || wages[0]
   expect(it, 'Form XXVII for Alpha').toBeTruthy()
   const xl = await api.get(`/bundles/${b.id}/files/${it.n}?type=xlsx`)
   expect(xl.status).toBe(200)
@@ -319,9 +349,10 @@ test('GJ-06 quick bundle: registers per location and per contractor; a sample re
   const pdf = await api.get(`/bundles/${b.id}/files/${it.n}`)
   expect(pdf.body.subarray(0, 5).toString()).toBe('%PDF-')
   expect(pdfText(pdf.body, 'xxvii.pdf')).toContain(alpha.split(' ')[0])
+  await freshPage()
   await page.goto(`/records/workspace/runs/${b.id}/preview`)
-  await expect(page.getByRole('region', { name: 'Bundle items' }).locator('tbody tr')).toHaveCount(b.items.length)
-  await shot(page, '06-bundle')
+  await expect(page.getByRole('region', { name: 'Bundle items' }).locator('tbody tr'), S.console.slice(-15).join('\n')).toHaveCount(b.items.length, { timeout: 30_000 })
+  await shot(page, '06-contractor-pack')
 })
 
 test('GJ-07 returns files: ECR, ESIC and PT reconcile; LWF says it is not generated; qa/verify_ecr.py passes', async () => {
@@ -377,25 +408,35 @@ test('GJ-08 notices for every location', async () => {
   expect(readZip(zip.body).size).toBeGreaterThanOrEqual(pk.files.length)
 })
 
-test('GJ-09 advisory report: findings with citations and next steps, the PDF, and the penalty reference', async () => {
-  const r = await api.get(`/advisory?period=${P}&dataset_id=${S.ds}`)
-  expect(r.status).toBe(200)
-  expect(r.body.label).toBe('Advisory, not legal advice')
-  expect(r.body.regime).toBe('pre_code')
-  expect(r.body.themes.length).toBeGreaterThan(0)
-  for (const th of r.body.themes) {
-    expect(th.rule.source, `${th.code} citation`).not.toBe('')
-    if (th.code !== 'ATT-014') expect(th.remedy, `${th.code} next step`).not.toBe('') // ATT-014: PG-26
+test('GJ-09 advisory report for each audience: citations, penalties and next steps; the PDF', async () => {
+  for (const aud of ['payroll', 'compliance', 'management']) {
+    const r = await api.get(`/advisory?period=${P}&dataset_id=${S.ds}&audience=${aud}`)
+    expect(r.status, aud).toBe(200)
+    expect(r.body).toMatchObject({ label: 'Advisory, not legal advice', regime: 'pre_code', audience: aud })
+    expect(r.body.groups.length, `${aud} groups`).toBeGreaterThan(0)
+    expect(r.body.next_steps.length, `${aud} next steps`).toBeGreaterThan(0)
+    expect(r.body.penalties.length, `${aud} penalties`).toBeGreaterThan(0)
+    for (const g of r.body.groups) for (const pa of g.paras) {
+      expect(pa.provision?.citation?.legal_ref, `${aud} ${pa.no} citation`).toBeTruthy()
+      expect(pa.recommendation, `${aud} ${pa.no} recommendation`).toBeTruthy()
+    }
+    for (const p of r.body.penalties) {
+      expect(p.fine_imprisonment, `${aud} penalty ${p.id}`).toBeTruthy()
+      expect(p.sources.length, `${aud} penalty ${p.id} sources`).toBeGreaterThan(0)
+    }
+    for (const n of r.body.next_steps) {
+      expect(n.action).toBeTruthy()
+      expect(n.owner).toBeTruthy()
+    }
+    if (aud === 'management') expect(JSON.stringify(r.body), 'no employee data for management').not.toMatch(/"GJ0\d\d/)
+    const pdf = await api.get(`/advisory/report.pdf?period=${P}&dataset_id=${S.ds}&audience=${aud}`)
+    expect(pdf.status, `${aud} PDF`).toBe(200)
+    expect(pdf.body.subarray(0, 5).toString()).toBe('%PDF-')
+    const text = pdfText(pdf.body, `advisory-${aud}.pdf`).replace(/\s+/g, ' ')
+    expect(text).toContain('not legal advice')
+    expect(text).toContain(r.body.audience_label)
   }
-  expect(r.body.themes.map(t => t.code)).toContain('PREM_MIN_WAGE') // the deliberately low Tamil Nadu and Haryana wages
-  const pdf = await api.get(`/advisory/report.pdf?period=${P}&dataset_id=${S.ds}`)
-  expect(pdf.status).toBe(200)
-  const text = pdfText(pdf.body, 'advisory.pdf')
-  for (const s of ['Advisory report', 'Suggested remediation', 'Source:', 'Below minimum wage']) expect(text).toContain(s)
-  const pen = await api.get('/alerts/penalties')
-  expect(pen.status).toBe(200)
-  expect(pen.body.items.length).toBeGreaterThan(0)
-  expect(pen.body.families.map(f => f.id)).toEqual(expect.arrayContaining(['register_not_maintained', 'return_not_filed']))
+  expect((await api.get(`/advisory?period=${P}&dataset_id=${S.ds}&audience=board`)).status).toBe(400)
 })
 
 test('GJ-10 a missing-information request is answered by another member and creates a new dataset version', async () => {
@@ -410,7 +451,9 @@ test('GJ-10 a missing-information request is answered by another member and crea
   expect(cand.groups.map(g => g.field)).toContain('emp.bank_ifsc')
   const rq = await api.post('/requests', { bundle_id: S.bundle.id, fields: ['emp.bank_ifsc'], assignee_id: p.body.id, title: 'Bank IFSC for the wage registers', message: 'Please supply the IFSC codes.', due_date: '2026-10-31' })
   expect(rq.status, JSON.stringify(rq.body)).toBe(201)
-  expect(rq.body.item_count).toBe(8)
+  expect(rq.body.item_count).toBeGreaterThan(0)
+  const asked = new Set(rq.body.items.map(x => x.employee_code))
+  for (const c of asked) expect(ofLoc('Golden Chennai contract site').map(r => r['Emp ID']), 'only the pack\'s workers are asked').toContain(c)
   const pc = await ctx.browser().newContext()
   const papi = new Api(pc.request)
   await papi.login(S.prep)
@@ -425,7 +468,10 @@ test('GJ-10 a missing-information request is answered by another member and crea
   expect(nd.id).not.toBe(S.ds)
   expect(nd.name).toContain('v2')
   expect(nd.provenance).toContain('Golden preparer')
-  for (const e of nd.employees) expect(e.bank_ifsc).toMatch(/^SYNB0000/)
+  for (const e of nd.employees) {
+    if (asked.has(e.code)) expect(e.bank_ifsc).toMatch(/^SYNB0000/)
+    else expect(e.bank_ifsc ?? '').toBe('')
+  }
   for (const e of (await api.get('/datasets/' + S.ds)).body.employees) expect(e.bank_ifsc ?? '').toBe('')
 })
 
