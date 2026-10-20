@@ -32,6 +32,24 @@ func rcState(st string) func(*rfx) {
 	return rcSetL(func(l *workforce.Location) { l.State, l.MWZone = st, "" })
 }
 
+// rcCentral puts E1 (and E2) in the central sphere for minimum wages.
+func rcCentral(sched, desig, rate, period string) func(*rfx) {
+	return func(f *rfx) {
+		for i := range f.emps {
+			f.emps[i].MWAppropriateGovernment, f.emps[i].MWScheduledEmployment = "central", sched
+			if desig != "" {
+				f.emps[i].Designation = desig
+			}
+		}
+		for i := range f.months {
+			if period != "" {
+				f.months[i] = rcRMonth(f.months[i].EmployeeCode, period)
+			}
+			f.months[i].RateOfWages = rate
+		}
+	}
+}
+
 func rcLeaveBal(open, earned, closing string) func(*rfx) {
 	return rcSetM(0, func(m *workforce.MonthRecord) { m.LeaveOpening, m.LeaveEarned, m.LeaveClosing = open, earned, closing })
 }
@@ -60,6 +78,16 @@ var rcRcasesWages = []rcase{
 		m.Earnings = map[string]string{"basic": "10000.00", "da": "2000.00", "hra": "1000.00"}
 		rcRFix(m)
 	})), "fail"},
+
+	// MINI-079, central sphere: Central Government rates (rules/central_mw.v1.json)
+	{"MINI-079", "central construction, Bengaluru (A), skilled, Aug 2026: 32000 ≥ 1008 × 26", rcCentral("Construction", "", "32000.00", ""), "pass"},
+	{"MINI-079", "central construction, Bengaluru (A), skilled, Aug 2026: 26000 < 26208", rcCentral("Construction", "", "26000.00", ""), "fail"},
+	{"MINI-079", "central construction, Oct 2026 (VDA revised): 26500 < 1024 × 26 = 26624", rcCentral("Construction", "", "26500.00", "2026-10"), "fail"},
+	{"MINI-079", "central construction, Mysuru (area B): 24000 ≥ 918 × 26 = 23868", rcBoth(rcCentral("Construction", "", "24000.00", ""), rcSetL(func(l *workforce.Location) { l.City = "Mysuru" })), "pass"},
+	{"MINI-079", "central construction, Mysuru (area B): 23800 < 23868", rcBoth(rcCentral("Construction", "", "23800.00", ""), rcSetL(func(l *workforce.Location) { l.City = "Mysuru" })), "fail"},
+	{"MINI-079", "central watch and ward with arms, area A: 28000 < 1094 × 26 = 28444", rcCentral("Watch and ward", "Armed guard", "28000.00", ""), "fail"},
+	{"MINI-079", "central construction, Aug 2025: no central rate on file", rcCentral("Construction", "", "32000.00", "2025-08"), "unchecked"},
+	{"MINI-079", "central sphere, employment without a central rate on file", rcCentral("Shop and establishment", "", "32000.00", ""), "unchecked"},
 
 	// NFH-001: a national holiday inside the period is a paid holiday
 	{"NFH-001", "15 Aug 2026 marked H", rcNoop, "pass"},
@@ -188,5 +216,38 @@ func TestLeaveRegimeByLocation(t *testing.T) {
 		if g.Kind != x.kind || !strings.Contains(g.Law, x.inLaw) || (g.Kind == leaveNone && g.Reason == "") {
 			t.Errorf("%v %s %s: %+v", x.types, x.state, x.per, g)
 		}
+	}
+}
+
+// Central-sphere areas follow Annexure I of the CLC orders; the finding
+// names the Central Government rate and its table row.
+func TestCentralMWAreasAndMessage(t *testing.T) {
+	for city, want := range map[string]string{"Bengaluru": "A", "Bangalore": "A", "New Delhi": "A", "Gurugram": "A", "Mysuru": "B", "Kochi": "B", "Port Blair": "B", "Hosur": "C"} {
+		if got, _ := ruleCentralArea(&workforce.Location{Name: "x", City: city}); got != want {
+			t.Errorf("%s: area %s, want %s", city, got, want)
+		}
+	}
+	if got, how := ruleCentralArea(&workforce.Location{Name: "Site"}); got != "" || !strings.Contains(how, "city not recorded") {
+		t.Errorf("no city: %q %q", got, how)
+	}
+	for _, e := range ruleCentralMW.Entries {
+		if e.BasicDaily+e.VDADaily != e.TotalDaily || e.Provenance.Status == "" {
+			t.Errorf("%s: %d + %d != %d or no provenance", e.ID, e.BasicDaily, e.VDADaily, e.TotalDaily)
+		}
+	}
+	f := rcRBase()
+	rcCentral("Construction", "", "26000.00", "")(f)
+	rep := eng_(t).Validate(ds(f.emps, f.months...), f.locs, nil, workforce.TierPlatinum)
+	found := false
+	for _, fd := range rep.Findings {
+		if fd.Check == "PREM_MIN_WAGE" && fd.Field == "rate_of_wages" {
+			found = true
+			if !strings.Contains(fd.Message, "below the Central Government minimum 26208.00") || !strings.Contains(fd.Message, "CMW-2026-04-construction-A-skilled") {
+				t.Errorf("message %q", fd.Message)
+			}
+		}
+	}
+	if !found {
+		t.Error("no central minimum-wage finding")
 	}
 }

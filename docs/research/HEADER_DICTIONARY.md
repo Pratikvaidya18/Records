@@ -172,3 +172,12 @@ The research uses public law and portals only. No client file was opened (decisi
   context would make the meaning clear.
 - **Day columns.** The day columns `1` to `31` map to the muster-roll days `d1` to `d31`. A file that
   uses bare numbers for something else gets these as proposals to reject.
+
+## Learned synonyms and governed promotion
+
+Choices made by hand on convert are learned as org synonyms. Each one is scoped to the client entity
+when a consultant works in a client, and each one can be edited, forgotten and its history read. A
+label and field pair learned by enough organisations (default 3) joins the shared dictionary only
+after a platform reviewer approves it. It then carries the provenance "promoted from tenant usage,
+reviewed by <user>" and proposes as a `records_dictionary` match. The rules are in
+`docs/project/CONTRACTS_PHASE2.md` (workstream S notes) and `backend/platform/mapping_learning.go`.

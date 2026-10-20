@@ -532,7 +532,7 @@ func (s *Server) rlFinishGroup(orgID string, g *rlGroup, rows map[string][]rlRow
 				g.Suggestions = s.rlOrgSuggestions(orgID, g.Sheet, g.Column)
 			}
 			sort.Strings(g.Suggestions)
-			g.Fixes = append(g.Fixes, rlFix{Action: "chat", Label: "Answer in MySpace", Link: "/myspace?complete=" + dsID},
+			g.Fixes = append(g.Fixes, rlFix{Action: "chat", Label: "Answer in MySpace", Link: "/myspace/records?complete=" + dsID},
 				rlFix{Action: "request", Label: "Send a request"})
 		}
 		g.Fixes = append(g.Fixes, rlFix{Action: "upload", Label: "Upload a corrected file", Link: "/records/workspace/data"})
@@ -656,6 +656,11 @@ type rlQuestion struct {
 
 const rlQuestionMax = 25
 
+// rlCategorical are columns where one value often fits a whole group, so the
+// question offers the organisation's existing values as a list.
+var rlCategorical = map[string]bool{"designation": true, "department": true, "skill_category": true, "nature": true, "engaged_via": true,
+	"contractor": true, "nature_of_work": true, "gender": true, "nationality": true, "wage_period_kind": true, "payment_mode": true, "rate_basis": true}
+
 // rlNextQuestion asks for one small group: one column at one location (at
 // most 25 rows), or one yes/no about events at one location and month.
 func rlNextQuestion(led *rlLedger, skip map[string]bool) *rlQuestion {
@@ -691,7 +696,7 @@ func rlNextQuestion(led *rlLedger, skip map[string]bool) *rlQuestion {
 		switch {
 		case g.Column == "contractor":
 			q.Prompt = fmt.Sprintf("Contractor for these %d workers at %s?", len(q.Items), first.LocationName)
-		case len(g.Enum) > 0 || len(g.Suggestions) > 0:
+		case len(g.Enum) > 0 || len(g.Suggestions) > 0 && rlCategorical[g.Column]:
 			q.Prompt = fmt.Sprintf("For %d %s at %s I need %s — pick from the list or type it.", len(q.Items), who, first.LocationName, g.Column)
 		default:
 			q.Prompt = fmt.Sprintf("For %d %s at %s I need %s.", len(q.Items), who, first.LocationName, g.Column)
