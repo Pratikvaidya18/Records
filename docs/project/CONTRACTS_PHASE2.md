@@ -130,6 +130,40 @@ jurisdiction; anything not on record (office postal address always, for now) is 
 **To F — component master.** `GET /api/v2/facts/classification` returns, per earning and deduction key, the org's s.2(y) decision and the owner's Component_Mapping_Master fields (`master: {salary_head, head_type, is_regular, pf_includible, esi_includible, mw_includible, bonus_related, leave_encashment, ot_related}`); `PUT /facts/classification/{key}` (fact.write) writes them with a note. Go: `s.componentMaster(orgID) map[key]ComponentMaster`. Nothing is inferred from a component's name.
 **Owner mapping reference.** `backend/platform/ownerref/rr_mapping.v1.json` (INPUT_SCHEMA 131, SYNONYM_DICTIONARY 150, RECOGNITION_SCHEMA 25, Component_Mapping_Master columns; source sha256, provenance owner_supplied_unverified) and `GET /api/v2/mapping/reference`.
 
+## Workstream S notes (header dictionary and learned synonyms; coordinates with B on R06.06/R06.08)
+
+- **Learned synonyms.** On convert, every column decided by hand becomes an org synonym with
+  `origin: "learned"`. A column counts as decided by hand when it was unmatched, ambiguous or a
+  conflict, when the user overrode the proposal, or when the user left it unused (learned as
+  `ignore`). Each learned synonym keeps:
+  - a provenance: "learned from <user> on <date>, session <id>";
+  - a confirmation count;
+  - a confidence: 0.85, plus 0.03 per confirmation, capped at 0.95;
+  - a history of every choice.
+
+  `PUT /mapping/synonyms/{id}` edits it, `DELETE` forgets it, and `GET /mapping/synonyms?origin=learned|manual`
+  filters the list. The convert response carries `learned: {new, items, note}`
+  (backend/platform/mapping_learning.go).
+- **Precedence.** Learned synonyms sit with org synonyms: below a saved template, above canonical
+  names and the dictionaries.
+  - An override of a learned proposal the user saw switches the leading field.
+  - Two different choices for one header within the conflict window, from files staged before the
+    first was converted, make the synonym ambiguous. The user is asked next time.
+- **Per-client scope (for B, R06.08).** `Synonym.entity_id` is the active client entity when a
+  consultant works in a client (`synonymScope`). A client-scoped synonym wins over an
+  organisation-wide one, and other clients never see it. Manual synonyms created inside a client
+  are client-scoped too. B's per-client template scoping should use the same `entity_id` rule.
+- **Governed promotion.** The candidate queue is `GET /admin/header-dictionary/candidates` (platform
+  org, `configuration.read`). Candidates are label and field pairs learned or submitted by at least
+  `promotion_min_orgs` organisations (default 3, `RECORDS_SYNONYM_PROMOTION_MIN_ORGS`, settings
+  schema `LearningSettingsSchema` for K). The queue shows only label, field and organisation count.
+  - Approve or reject with `POST .../{id}/approve|reject` (`release.review`). Approval needs the
+    threshold.
+  - Approved pairs are stored as platform-org synonyms with `origin: "promoted"` and the provenance
+    "promoted from tenant usage, reviewed by <user>". They then propose through the
+    `records_dictionary` source for every tenant.
+  - Nothing reaches another tenant before approval.
+
 ## Workstream D notes (governance, register builder, obligation library)
 
 **Platform org.** `seed_platform.go`: `PlatformOrgID = "org_706c6174666f726d00000001"`, `PlatformOrgName`,
@@ -359,3 +393,22 @@ quarterly batch (`s.FreshnessQuarterlyEnsure`, idempotent; safe for N's schedule
 **To K (settings).** Review settings (upcoming N days, overdue M days, quarter start months, per-state cycle overrides)
 are stored in `DATA_DIR/freshness_reviews.json` behind `freshnessReviewStore` until the settings registry carries them;
 keys `upcoming_days`, `overdue_days`, `quarter_start_months`, `cycles`.
+
+## Workstream T notes (tailored input template, register readiness ledger)
+
+**Template.** `GET /templates/input.xlsx?scope=…`, `POST /templates/input.xlsx`, `GET|POST /templates/requirements`, `POST /templates/check`
+(`template_tailored.go`, details in `INPUT_TEMPLATE.md`). Applicable outputs whose layout has no data bindings (PG-17) are listed as
+`unbound_layouts`, never asked for in the template.
+**Readiness ledger.** `GET /readiness/ledger` (read), `POST /readiness/refresh` (stores the scope's snapshot, announces outputs that became
+possible: in-app notification `kind: readiness` and an assistant message with card `readiness_unlock` in the user's MySpace conversation),
+`GET /readiness/question` (next small group), `POST /readiness/answers` (new dataset version, provenance "supplied in chat by <user>",
+through B's `applyAnswers`), `POST /readiness/declarations` ("none this period" per event sheet, location and month; each stored as a
+`RecordEvidence` with `subject_type: declaration`), `POST /readiness/requests` (B's `InfoRequest` with `bundle_id` empty and `dataset_id`
+set; answered and accepted through B's `/requests/{id}/answer|decision` unchanged). State in `DATA_DIR/readiness/<org>.json`.
+**To N — reminders.** `s.readinessCalendar(orgID, inWindow, today)` returns pending readiness groups as `missing_data` calendar items
+(id `rdy:<dataset>:<group>`, due seven days after the group was first seen, link to the dataset page); N's `alertsReadinessSource`
+bridge (alerts_bridges.go) turns them into `data_gap` items, so N's rules, stages and channels apply unchanged. Its chat links
+(`/myspace/records?readiness=<dataset>:<group>`) open "Complete my data" in MySpace. Groups sent as requests are chased through the request (`alertsRequests`).
+**To B.** Requests created from the ledger have no bundle: the requests screen should open them from the dataset
+(`/records/workspace/data?dataset=<id>`) when `bundle_id` is empty; N's request reminders already link there for such requests
+(one line in `alertsRequests`).
