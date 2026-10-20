@@ -12491,7 +12491,7 @@
    "bound_columns": 16,
    "columns": 26,
    "rule_id": "chd-punjab-wage-rules",
-   "note": "official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
+   "note": "rule chd-punjab-wage-rules points to Punjab, which has no single matching layout; official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
   },
   {
    "key": "Chandigarh|MW|EoC Form D / Form V|Muster Roll (MW)",
@@ -12511,7 +12511,7 @@
    "bound_columns": 38,
    "columns": 39,
    "rule_id": "chd-punjab-wage-rules",
-   "note": "official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
+   "note": "rule chd-punjab-wage-rules points to Punjab, which has no single matching layout; official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
   },
   {
    "key": "Chandigarh|MW|EoC Form C / Form I|Register of Fines (MW)",
@@ -12531,7 +12531,7 @@
    "bound_columns": 3,
    "columns": 11,
    "rule_id": "chd-punjab-wage-rules",
-   "note": "official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
+   "note": "rule chd-punjab-wage-rules points to Punjab, which has no single matching layout; official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
   },
   {
    "key": "Chandigarh|MW|EoC Form C / Form II|Register of Deductions (MW)",
@@ -12551,7 +12551,7 @@
    "bound_columns": 3,
    "columns": 13,
    "rule_id": "chd-punjab-wage-rules",
-   "note": "official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
+   "note": "rule chd-punjab-wage-rules points to Punjab, which has no single matching layout; official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
   },
   {
    "key": "Chandigarh|MW|Form IV|Overtime Register (MW)",
@@ -12571,7 +12571,7 @@
    "bound_columns": 5,
    "columns": 12,
    "rule_id": "chd-punjab-wage-rules",
-   "note": "official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
+   "note": "rule chd-punjab-wage-rules points to Punjab, which has no single matching layout; official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
   },
   {
    "key": "Chandigarh|MW|Form XI|Wage Slips (MW)",
@@ -12591,7 +12591,7 @@
    "bound_columns": 21,
    "columns": 22,
    "rule_id": "chd-punjab-wage-rules",
-   "note": "official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
+   "note": "rule chd-punjab-wage-rules points to Punjab, which has no single matching layout; official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
   },
   {
    "key": "Puducherry|MW|EoC Form B / Form X|Register of Wages (MW)",
@@ -15892,7 +15892,7 @@
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
    "columns": 60,
-   "note": "official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated.; official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
   },
   {
    "key": "Arunachal Pradesh|Factories|Form 15/18|Register of Leave with Wages",
@@ -17078,7 +17078,7 @@
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
    "columns": 60,
-   "note": "official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated.; official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
   },
   {
    "key": "Manipur|Factories|Form 15/18|Register of Leave with Wages",
@@ -17173,7 +17173,7 @@
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
    "columns": 60,
-   "note": "official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated.; official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
   },
   {
    "key": "Meghalaya|Factories|Form 15/18|Register of Leave with Wages",
@@ -17268,7 +17268,7 @@
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
    "columns": 60,
-   "note": "official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated.; official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
   },
   {
    "key": "Mizoram|Factories|Form 15/18|Register of Leave with Wages",
@@ -17363,7 +17363,7 @@
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
    "columns": 60,
-   "note": "official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated.; official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
   },
   {
    "key": "Nagaland|Factories|Form 15/18|Register of Leave with Wages",
@@ -17822,7 +17822,7 @@
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
    "columns": 60,
-   "note": "official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated.; official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
   },
   {
    "key": "Sikkim|Factories|Form 15/18|Register of Leave with Wages",
@@ -18099,7 +18099,7 @@
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
    "columns": 60,
-   "note": "official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated.; official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
   },
   {
    "key": "Tripura|Factories|Form 15/18|Register of Leave with Wages",
@@ -18285,7 +18285,7 @@
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
    "columns": 60,
-   "note": "official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated.; official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
   },
   {
    "key": "Uttarakhand|Factories|Form 15/18|Register of Leave with Wages",
@@ -18471,7 +18471,7 @@
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
    "columns": 60,
-   "note": "official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated.; official form text not obtained: State/UT rules prescribing these registers were not obtained from a public source."
   },
   {
    "key": "Chandigarh|Factories|Form 15/18|Register of Leave with Wages",
@@ -18657,7 +18657,7 @@
    "format_origin": "owner_template_v3",
    "bound_columns": 52,
    "columns": 60,
-   "note": "official form text not obtained: J\u0026K has its own rules (e.g. CLRA J\u0026K Rules 1972, amended by SRO 104/2017 and SRO 153/2018 which substitutes Form XIII); Ladakh may continue them. The official text is on rgp.jk.gov.in, which was unreachable (connection reset) on 2026-10-19 and 2026-10-20."
+   "note": "linked layout cannot be printed: LAYOUT_TOO_WIDE: Columns need 1140pt but the widest page offers 1135pt; no value was shrunk or truncated.; official form text not obtained: J\u0026K has its own rules (e.g. CLRA J\u0026K Rules 1972, amended by SRO 104/2017 and SRO 153/2018 which substitutes Form XIII); Ladakh may continue them. The official text is on rgp.jk.gov.in, which was unreachable (connection reset) on 2026-10-19 and 2026-10-20."
   },
   {
    "key": "Jammu \u0026 Kashmir|Factories|Form 15/18|Register of Leave with Wages",
@@ -28719,7 +28719,7 @@
    "bound_columns": 20,
    "columns": 30,
    "rule_id": "chd-punjab-wage-rules",
-   "note": "official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
+   "note": "rule chd-punjab-wage-rules points to Punjab, which has no single matching layout; official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
   },
   {
    "key": "Chandigarh|PoW|Form I / State-specific|Register of Fines (PoW)",
@@ -28739,7 +28739,7 @@
    "bound_columns": 4,
    "columns": 13,
    "rule_id": "chd-punjab-wage-rules",
-   "note": "official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
+   "note": "rule chd-punjab-wage-rules points to Punjab, which has no single matching layout; official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
   },
   {
    "key": "Chandigarh|PoW|Form II / State-specific|Register of Deductions (PoW)",
@@ -28759,7 +28759,7 @@
    "bound_columns": 4,
    "columns": 15,
    "rule_id": "chd-punjab-wage-rules",
-   "note": "official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
+   "note": "rule chd-punjab-wage-rules points to Punjab, which has no single matching layout; official form text not obtained: Punjab Minimum Wages Rules 1950 and Punjab Payment of Wages Rules 1937 forms are not in the format library and their text was not obtained."
   },
   {
    "key": "Puducherry|PoW|Form IV / State-specific|Register of Wages (PoW)",
