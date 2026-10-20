@@ -52,7 +52,7 @@ SCREENS.CTR03 = {id: 'CTR03', title: 'Audience copies', proposedRoute: '/records
 MENUS.contractor = {...MENUS.contractor, groups: MENUS.contractor.groups.map(g => g.id === 'contracts' ? {...g, screenIds: [...g.screenIds, 'CTR03']} : g)};
 MENUS.principal_employer = {id: 'principal_employer', label: 'Principal employer', groups: [{id: 'sites', label: 'Your sites', screenIds: ['CTR03', 'CTR01']}]};
 // workstream Y: contractor compliance status per site and month (cc.read)
-['cc.read', 'cc.portal', 'cc.review', 'cc.invite', 'cc.configure'].forEach(c => KNOWN_CAPS.add(c));
+['cc.read', 'cc.portal', 'cc.review', 'cc.invite', 'cc.configure', 'cc.pe', 'cc.pe.manage'].forEach(c => KNOWN_CAPS.add(c));
 SCREENS.CTR04 = {id: 'CTR04', title: 'Contractor compliance', proposedRoute: '/records/workspace/contractor-compliance', requiredCapabilities: ['cc.read'],
   goal: 'RAG status per contract and site for a month, with reasons: licence and validity, workers deployed against the licence limit, wages paid by the due date.'};
 MENUS.principal_employer.groups[0].screenIds.unshift('CTR04');
@@ -61,6 +61,9 @@ SCREENS.CTR05 = {id: 'CTR05', title: 'Contract compliance', proposedRoute: '/rec
 SCREENS.CTR06 = {id: 'CTR06', title: 'Contractor portal', proposedRoute: '/records/workspace/contractor-portal', requiredCapabilities: ['cc.portal'],
   goal: 'Upload each month\'s registers, wage proof, PF/ESI challans, PT/LWF, licences, policies and headcount for your engagements.'};
 MENUS.contractor = {...MENUS.contractor, groups: MENUS.contractor.groups.map(g => g.id === 'contracts' ? {...g, screenIds: [...g.screenIds, 'CTR06']} : g)};
+SCREENS.CTR07 = {id: 'CTR07', title: 'Contractors across tenants', proposedRoute: '/records/workspace/contractors-linked', requiredCapabilities: ['cc.pe'],
+  goal: 'The contracts your contractors chose to share from their own accounts: status, reasons, licences and the advisory payment column; link codes and revocation.'};
+MENUS.company = {...MENUS.company, groups: MENUS.company.groups.map(g => g.id === 'organization' ? {...g, screenIds: [...g.screenIds, 'CTR07']} : g)};
 MENUS.contractor_portal = {id: 'contractor_portal', label: 'Contractor portal', groups: [{id: 'engagements', label: 'Your engagements', screenIds: ['CTR06', 'CTR04']}]};
 MENUS.contractor = {...MENUS.contractor, groups: MENUS.contractor.groups.map(g => g.id === 'contracts' ? {...g, screenIds: [...g.screenIds, 'CTR04']} : g)};
 N_CAPS.forEach(c => KNOWN_CAPS.add(c)); ADMIN_CAPS.push(...N_CAPS); // phase 2 N
@@ -128,7 +131,7 @@ export const UNAVAILABLE_REASON = {
   GOV03: PHASE2, GOV04: PHASE2, GOV05: PHASE2,
   ADM01: PHASE2, ADM02: PHASE2, ADM04: PHASE2, ADM05: PHASE2,
 };
-Object.assign(IMPLEMENTATION, {ORG01: 'live', ORG02: 'live', CON01: 'live', CON02: 'live', CTR01: 'live', CTR02: 'live', CTR03: 'live', CTR04: 'live', CTR05: 'live', CTR06: 'live'}); // phase 2 A; CTR04-06 workstream Y
+Object.assign(IMPLEMENTATION, {ORG01: 'live', ORG02: 'live', CON01: 'live', CON02: 'live', CTR01: 'live', CTR02: 'live', CTR03: 'live', CTR04: 'live', CTR05: 'live', CTR06: 'live', CTR07: 'live'}); // phase 2 A; CTR04-07 workstream Y
 export const statusOf = id => IMPLEMENTATION[id] || 'unavailable';
 
 // ---- paths ----
