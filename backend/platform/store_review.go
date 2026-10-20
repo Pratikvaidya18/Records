@@ -195,6 +195,7 @@ type MappingVersion struct {
 	EffectiveFrom string                  `json:"effective_from,omitempty"` // YYYY-MM
 	SourceFile    string                  `json:"source_file,omitempty"`
 	SourceSheet   string                  `json:"source_sheet,omitempty"`
+	HeaderRow     int                     `json:"header_row,omitempty"` // 1-based header row of the source sheet (PG-L01)
 	ApprovedBy    string                  `json:"approved_by,omitempty"`
 	ApprovedAt    *time.Time              `json:"approved_at,omitempty"`
 }
@@ -274,10 +275,14 @@ type MappingSession struct {
 	Headers   []string    `json:"headers"`
 	HeaderRow int         `json:"header_row"` // 1-based row of the headers
 	Cells     [][]mapCell `json:"cells,omitempty"`
-	CreatedBy string      `json:"created_by"`
-	CreatedAt time.Time   `json:"created_at"`
-	ExpiresAt time.Time   `json:"expires_at"`
-	DatasetID string      `json:"dataset_id,omitempty"` // set once converted
+	// Raw keeps the sheet's rows from row 1 so the header row can be
+	// chosen again (PG-L01); released with Cells on conversion.
+	Raw          [][]mapCell `json:"raw,omitempty"`
+	HeaderChosen bool        `json:"header_chosen,omitempty"` // picked by the user or a template
+	CreatedBy    string      `json:"created_by"`
+	CreatedAt    time.Time   `json:"created_at"`
+	ExpiresAt    time.Time   `json:"expires_at"`
+	DatasetID    string      `json:"dataset_id,omitempty"` // set once converted
 	// Upload intake (CL-RUN-05): the batch, user overrides and the saved
 	// draft mapping of this file.
 	BatchID    string   `json:"batch_id"`

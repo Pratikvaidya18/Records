@@ -132,3 +132,43 @@ test('RUN06: template versions compare, restore and approve gate; synonyms share
   expect(w.text()).toContain('owner supplied, unverified');
   w.unmount();
 });
+
+test('PG-L01/03/04: sheet and header row on upload, header picker on the mapping step, columns that add into one field', async () => {
+  let header = null; let converted = null;
+  const sumTargets = [...targets, {id: 'earn_other_allowance', label: 'other allowance', data_type: 'earnings', summable: true}];
+  const v = {...view, sheet: ' Salary Register ', header_row: 3, header_chosen: false, targets: sumTargets,
+    header_candidates: [{row: 1, preview: ['Synthetic Industries'], current: false}, {row: 2, preview: ['For the month of September 2026'], current: false}, {row: 3, preview: ['Emp No', 'Employee Name'], current: true}],
+    columns: [...view.columns.slice(0, 7), col('Washing Allowance', 'earn_other_allowance', 'dictionary', 'proposed', 0.85), col('Uniform Allowance', 'earn_other_allowance', 'dictionary', 'proposed', 0.85)]};
+  const {w, mock} = await mountAt('/records/workspace/runs/new/mapping', {routes: {
+    'GET /mapping/templates': () => ok({templates: []}),
+    'POST /mapping/uploads': () => ({status: 201, body: v}),
+    'POST /mapping/uploads/map_1/header': ({body}) => { header = body; return ok({...v, header_row: 2, header_chosen: true}); },
+    'GET /mapping/batches/bat_1': () => ok({files: [{id: 'map_1', file_name: 'register.xlsx', file_path: 'register.xlsx › Salary Register', file_type: 'XLSX', detected_data_type: 'combined', data_type: 'combined', site_tags: [], auto_process_eligible: 'Y', ocr_needed: 'N', notes: '', row_count: 2}], pack_status: {packs: [], ready: false}}),
+    'POST /mapping/uploads/map_1/convert': ({body}) => { converted = body; return ok({valid: true, summary: {employees: 2, month_records: 2, periods: ['2026-09'], sums: [{trace: 'earn_other_allowance = Washing Allowance + Uniform Allowance'}]}}); },
+  }});
+  attachFile(w);
+  await w.find('[data-test=upload-sheet]').setValue(' Salary Register ');
+  await w.find('[data-test=upload-header-row]').setValue('3');
+  await btn(w, 'Upload and classify').trigger('click');
+  await settle();
+  const up = apiCalls(mock, 'POST', '/mapping/uploads')[0].body;
+  expect(up.get('sheet')).toBe('Salary Register');
+  expect(up.get('header_row')).toBe('3');
+  const pick = w.find('[data-test=header-row] select');
+  expect(pick.text()).toContain('Row 1: Synthetic Industries');
+  await btn(w, 'Accept all proposals').trigger('click');
+  const rows = () => w.findAll('[data-header]');
+  const accept = async i => { const b = rows()[i].findAll('button').find(x => x.text() === 'Accept proposal'); if (b) await b.trigger('click'); };
+  for (let i = 0; i < rows().length; i++) await accept(i);
+  expect(w.findAll('[data-test=sum-badge]')).toHaveLength(2);
+  expect(w.text()).not.toContain('Duplicate field');
+  expect(w.find('[data-test=map-gate]').text()).toContain('Conflicts: 0');
+  await btn(w, 'Validate').trigger('click');
+  await settle();
+  expect(converted.mappings['Washing Allowance']).toBe('earn_other_allowance');
+  expect(converted.mappings['Uniform Allowance']).toBe('earn_other_allowance');
+  await pick.setValue('2');
+  await settle();
+  expect(header).toEqual({header_row: 2});
+  w.unmount();
+});
