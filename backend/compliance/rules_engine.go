@@ -288,6 +288,7 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 		}
 	}
 	rep.RuleTotals = total
+	rep.NotOnPlan, rep.PlanStatement = c.planGaps()
 	for _, b := range buckets {
 		rep.Buckets = append(rep.Buckets, *b)
 	}
@@ -397,3 +398,50 @@ func registerLabelMatches(label string, e workforce.FormatEntry) bool {
 }
 
 func ruleErr(format string, a ...any) string { return fmt.Sprintf(format, a...) }
+
+// planGaps lists the families with rules above the report's plan, so a Free,
+// Basic or Premium result states plainly what it does not cover.
+func (c *vctx) planGaps() ([]workforce.PlanGap, string) {
+	byFam := map[string]*workforce.PlanGap{}
+	tiers := map[string]map[string]bool{}
+	n := 0
+	for i := range ruleCat.Rules {
+		r := &ruleCat.Rules[i]
+		if c.visible(r.Tier) || !r.Flags.Active || r.ImplementationStatus == "payroll_engine" {
+			continue
+		}
+		g := byFam[r.Family]
+		if g == nil {
+			g = &workforce.PlanGap{Family: r.Family, Label: ruleFamilyLabel(r.Family)}
+			byFam[r.Family], tiers[r.Family] = g, map[string]bool{}
+		}
+		g.Rules++
+		tiers[r.Family][r.Tier] = true
+		n++
+	}
+	if n == 0 {
+		return nil, ""
+	}
+	var out []workforce.PlanGap
+	var parts []string
+	for _, fl := range RuleFamilyLabels {
+		g := byFam[fl.ID]
+		if g == nil {
+			continue
+		}
+		for _, t := range tierOrder {
+			if tiers[fl.ID][t] {
+				g.Tiers = append(g.Tiers, t)
+			}
+		}
+		out = append(out, *g)
+		parts = append(parts, fmt.Sprintf("%s (%d rule%s)", g.Label, g.Rules, map[bool]string{true: "", false: "s"}[g.Rules == 1]))
+	}
+	plan := "this"
+	for _, t := range tierOrder {
+		if tierRank[t] == c.tierMax {
+			plan = "the " + strings.ToUpper(t[:1]) + t[1:]
+		}
+	}
+	return out, fmt.Sprintf("Not included on %s plan, so no result is given for them: %s — %d of %d rules. This is not a full check.", plan, strings.Join(parts, ", "), n, len(ruleCat.Rules))
+}
