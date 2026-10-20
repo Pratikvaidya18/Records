@@ -90,6 +90,17 @@ func (s *Server) settingDecode(orgID, key string, v any) {
 	}
 }
 
+// settingIfSet decodes key into v only when a stored value (not the
+// built-in default) applies, so a deployment variable can stay the fallback.
+func (s *Server) settingIfSet(orgID, key string, v any) bool {
+	d := settingByKey[key]
+	if d == nil {
+		return false
+	}
+	r := s.settingResolve(d, orgID)
+	return r.Source != "default" && json.Unmarshal(r.Value, v) == nil
+}
+
 // settingInt is the effective whole-number value of key for orgID.
 func (s *Server) settingInt(orgID, key string) int {
 	var n int
@@ -206,7 +217,7 @@ func settingDecisionView(id string) any {
 func (s *Server) settingItem(d *settingDef, a *authCtx, orgID string, pending []SettingChange) map[string]any {
 	it := map[string]any{"key": d.Key, "area": d.Area, "label": d.Label, "description": d.Description, "kind": d.Kind, "class": d.Class,
 		"sensitive": d.Sensitive, "decision": settingDecisionView(d.Decision), "scopes": d.Scopes, "read_by": d.ReadBy,
-		"link": d.Link, "link_label": d.LinkLabel, "can_edit": settingCanEdit(d, a)}
+		"link": d.Link, "link_label": d.LinkLabel, "schema_endpoint": d.SchemaURL, "can_edit": settingCanEdit(d, a)}
 	switch d.Kind {
 	case settingKindEditable:
 		it["schema"] = settingSchema(*d)
@@ -983,11 +994,11 @@ func (s *Server) handleSettingsImport(w http.ResponseWriter, r *http.Request, _ 
 	sort.Strings(keys)
 	type row struct {
 		Key, Status, Message string
-		Current, Incoming  json.RawMessage
-		Sensitive          bool
-		ChangeID           string
-		norm               json.RawMessage
-		def                *settingDef
+		Current, Incoming    json.RawMessage
+		Sensitive            bool
+		ChangeID             string
+		norm                 json.RawMessage
+		def                  *settingDef
 	}
 	rows := []*row{}
 	invalid := 0
@@ -1067,4 +1078,3 @@ func (s *Server) handleSettingsImport(w http.ResponseWriter, r *http.Request, _ 
 	writeJSON(w, http.StatusOK, map[string]any{"applied": req.Apply, "scope": req.Scope, "scope_id": req.ScopeID, "items": out, "invalid": invalid})
 	return nil
 }
-
