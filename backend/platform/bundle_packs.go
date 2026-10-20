@@ -272,7 +272,9 @@ func (s *Server) packDelivered(b Bundle) {
 	// only after the notification and the outbox e-mail exist.
 	_, _ = s.jobs.update(b.OrgID, b.ID, func(x *Bundle) {
 		if x.Origin != nil {
-			x.Origin.LinkExpires = &exp
+			o := *x.Origin // copy on write: readers may be encoding the previous Origin
+			o.LinkExpires = &exp
+			x.Origin = &o
 		}
 	})
 }
