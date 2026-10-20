@@ -376,3 +376,28 @@ test('location picker: select all matching a filter, then labels the selection b
   expect(apiCalls(mock, 'GET', '/locations').some(c => c.url.includes('fields=id') && c.url.includes('state=Karnataka'))).toBe(true);
   w.unmount();
 });
+
+// R04.05: the principal employer's own workspace shows only its audience
+// copies and contracts; copies are labelled as not the statutory register.
+test('CTR03 principal employer: audience copies only, labelled, masked worker list', async () => {
+  vi.stubGlobal('URL', Object.assign(URL, {createObjectURL: () => 'blob:x', revokeObjectURL: () => {}}));
+  const pe = {me: {workspace: 'principal_employer', role: 'principal_employer', role_label: 'Principal employer (client site)',
+    capabilities: ['workspace.read', 'contract.read', 'audience.read', 'output.audience', 'context.set'], location_ids: ['loc-chakan']}};
+  const routes = {
+    'GET /contracts': () => ok(200, {items: [{id: 'ctr-1', location_name: 'Chakan client site', work_order: 'WO/SYN/1', principal_employer_name: 'Synthetic Auto Components Ltd'}]}),
+    'GET /audience/bundles': () => ok(200, {items: [{id: 'bdl-1', status: 'done', period: '2026-09', items: 3, sites: ['Chakan client site'], created_at: '2026-10-01T00:00:00Z'}]}),
+    'GET /audience/bundles/:id': () => ({status: 200, body: 'PK', headers: {'Content-Type': 'application/zip'}}),
+    'GET /contracts/:id/audience': () => ok(200, {view: 'principal_employer', items: [{code: 'KD011', name: 'Ganesh Jadhav', designation: 'Machine Operator', uan: 'XXXXXXXX0011', esi_no: '', days_worked: '26', net_paid: '18000.00'}], redacted_fields: ['date of birth', 'father or spouse']}),
+  };
+  const {w, mock} = await mountAt('/records/workspace/audience', {routes, ...pe});
+  await settle();
+  expect(w.find('[data-test=audience-notice]').text()).toContain('not the statutory register');
+  expect(w.find('[data-test=audience-bundles]').text()).toContain('Chakan client site');
+  expect(w.find('[data-test=audience-workers]').text()).toContain('XXXXXXXX0011');
+  expect(w.find('[data-test=audience-workers]').text()).not.toContain('Date of birth');
+  await w.find('[data-test=audience-zip]').trigger('click'); await settle();
+  expect(apiCalls(mock, 'GET', '/audience/bundles/bdl-1.zip')).toHaveLength(1);
+  const nav = w.find('nav').text();
+  expect(nav).toContain('Audience copies'); expect(nav).not.toContain('Worker assignments');
+  w.unmount();
+});
