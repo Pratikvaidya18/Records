@@ -40,12 +40,14 @@ const (
 	DocEmploymentCard     = "employment_card"
 	DocServiceCertificate = "service_certificate"
 	DocLeaveCard          = "leave_card"
+	DocAppointmentLetter  = "appointment_letter"
 )
 
 // EmployeeDocKinds lists the kinds in display order with their names.
 var EmployeeDocKinds = []struct{ ID, Label string }{
 	{DocWageSlip, "Wage slips"}, {DocEmploymentCard, "Employment cards"},
 	{DocServiceCertificate, "Service certificates"}, {DocLeaveCard, "Leave cards and leave books"},
+	{DocAppointmentLetter, "Letters of appointment"},
 }
 
 var (
@@ -54,6 +56,7 @@ var (
 	empDocSvcRe   = regexp.MustCompile(`(?i)\bservice[\s-]*certificates?\b`)
 	empDocLeaveRe = regexp.MustCompile(`(?i)\bleave[\s-]*(?:cards?|books?)\b`)
 	empDocLWWRe   = regexp.MustCompile(`(?i)\bleave\s+with\s+wages\b`)
+	empDocApptRe  = regexp.MustCompile(`(?i)\b(?:letter\s+of\s+appointment|appointment\s+(?:letter|order))\b`)
 	// Identifiers that are masked to their last four characters (PII minimisation,
 	// ENGINEERING_STANDARDS §3 Data).
 	empDocMaskRe = regexp.MustCompile(`(?i)aadhaar|aadhar|bank_account|bank\.account|account_no|\bpan\b|\.pan$`)
@@ -65,6 +68,10 @@ var (
 func EmployeeDocKind(e workforce.FormatEntry) string {
 	text := strings.Join(append([]string{e.Title, e.Kind}, e.TitleLines...), " ")
 	switch {
+	case empDocApptRe.MatchString(text):
+		// Only formats a statute or rules prescribe are in the catalogue
+		// (e.g. OSH (Central) Rules 2026, rule 6); none is invented.
+		return DocAppointmentLetter
 	case e.Kind == "slip" || empDocSlipRe.MatchString(text):
 		return DocWageSlip
 	case empDocCardRe.MatchString(text):
@@ -472,11 +479,13 @@ table.hd td{border:0;border-bottom:0.5pt solid %s}
 			}
 			d.WriteString("</table>\n")
 		}
-		d.WriteString("<table>")
-		for _, f := range p.doc.Fields {
-			fmt.Fprintf(&d, "<tr><td class=\"l\">%s</td><td>%s</td></tr>", esc(f.Label), esc(f.Value))
+		if len(p.doc.Fields) > 0 {
+			d.WriteString("<table>")
+			for _, f := range p.doc.Fields {
+				fmt.Fprintf(&d, "<tr><td class=\"l\">%s</td><td>%s</td></tr>", esc(f.Label), esc(f.Value))
+			}
+			d.WriteString("</table>\n")
 		}
-		d.WriteString("</table>\n")
 		fmt.Fprintf(&d, "<div class=\"sig\"><div>%s</div></div>\n</div>\n", esc(sigLabel))
 		// No "page n of N": each page is also issued on its own.
 		fmt.Fprintf(&d, "<div class=\"pf\">Employee code %s · Period %s · Verification sha256 %s<br>Prepared with Records by Karma · %s</div>\n</div>\n",

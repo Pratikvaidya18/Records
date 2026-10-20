@@ -863,20 +863,6 @@ func (s *Server) printProfileFor(orgID string) statutory.PrintProfile {
 	return p
 }
 
-// withPrintProfile puts the organisation's print profile on a render context
-// and returns what the reuse hash must include (bundles.go renderItem).
-func (s *Server) withPrintProfile(ctx context.Context, orgID string, page any) (context.Context, any) {
-	p := s.printProfileFor(orgID)
-	if p.ID == "standard" {
-		return ctx, page
-	}
-	return statutory.WithPrintProfile(ctx, p), struct {
-		Page    any
-		Profile statutory.PrintProfile
-		By      string
-	}{page, p, p.OpenedBy}
-}
-
 // GET /print/profiles
 func (s *Server) handlePrintProfiles(w http.ResponseWriter, _ *http.Request, _ params, a *authCtx) *apiError {
 	writeJSON(w, http.StatusOK, map[string]any{"profiles": statutory.PrintProfiles, "selected": s.printProfileFor(a.Org.ID).ID, "setting": "print.register_profile"})
@@ -895,6 +881,8 @@ func (s *Server) registerEmpDocRoutes(rt *router) {
 	rt.addCap("GET", "/signing/status", "output.read", s.handleSigningStatus)
 	rt.addCap("POST", "/signing/verify", "output.read", s.handleSigningVerify)
 	rt.addCap("GET", "/print/profiles", "output.read", s.handlePrintProfiles)
+	rt.addCap("GET", "/register-volumes", "output.read", s.handleRegisterVolumes)
+	s.registerBundleSignRoutes(rt) // register bundle signing (bundle_sign.go)
 }
 
 // phase 2: employee documents and signing (workstream O1) — tenant
@@ -908,7 +896,7 @@ func init() {
 	}
 	settingDefs = append(settingDefs,
 		settingDef{Key: "print.register_profile", Area: "Printing and signing", Label: "Register print profile",
-			Description: "How registers are laid out for printing: standard, bound_register, bound_register_fixed (24-page book with blank ruled pages), bound_register_a3 or bound_register_legal. Bound profiles add an opening certificate, page serials on every page and an 18 mm binding margin.",
+			Description: "How registers are laid out for printing: standard, bound_register, bound_register_fixed (24-page book with blank ruled pages), bound_register_a3, bound_register_legal, or bound_register_volume (pages numbered through the year in 200-page volumes). Bound profiles add an opening certificate, page serials on every page and an 18 mm binding margin.",
 			Kind:        settingKindEditable, Class: "org_preference", Type: "text", MaxLen: 40, Default: func() any { return "standard" },
 			Cap: settingsEditCap, OrgCap: "organization.manage", Scopes: settingsAllScopes, ReadBy: "platform/empdocs.go printProfileFor, bundles.go renderItem"},
 		settingDef{Key: "signing.signatory_name", Area: "Printing and signing", Label: "Authorised signatory name",

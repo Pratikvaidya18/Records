@@ -189,3 +189,32 @@ Tests use throwaway self-signed certificates generated in the test. Not yet done
 data (B-LT), and trust in the CCA India root chain, which a PDF reader with that root shows.
 **Pending owner**: choice of DSC / eSign provider and the signatory for production.
 
+## D-024 Statutory appointment letters, register signing capacity and page numbering through a volume (2026-10-20)
+Owner rule: every output strictly in the statutory format; nothing invented.
+- **Letters of appointment.** Built only where a statute or rules prescribe the format. The OSH Code s.6(1)(f)
+  format is in rule 6 of the OSH (Central) Rules, 2026 (G.S.R. 345(E), 8 May 2026). Its sixteen particulars are
+  transcribed word for word in `formats/source/researched/central/osh-central-rules-2026-rule-6.txt`, and the catalogue
+  entry `res-central-code-oshwc-rule-6-letter-of-appointment` (origin `researched_gazette_copy`) pins its sha256. The text comes from a third-party reproduction of the Gazette, because egazette.gov.in
+  could not be reached. It needs checking against the official copy. The format applies from 8 May 2026 through the
+  applicability engine: Central formats are the interim practice for states without final OSH rules (D-015). It
+  is editable in the register builder like any catalogue format.
+  No state appointment-order format is in the owner's packs or the researched sources, so none is built:
+  - **Final OSH rules, own format not supplied:** Andhra Pradesh, Bihar, Mizoram, Rajasthan, Uttar Pradesh. Their
+    rule-6 equivalent applies, and no letter is generated there until the form is supplied.
+  - **Himachal Pradesh:** a secondary source cites "Form 4"; the text was not obtained.
+  - **State S&E rules:** no prescribed appointment-order form was found.
+  - **Old law:** the CLRA Form XIV employment card already serves contract workmen.
+- **Signing registers.** A finished bundle is signed register by register, in the capacity the form prescribes.
+  The form's own signature line decides it: Employer, Manager, Occupier, Contractor, or the Principal employer's
+  representative. A form with no signature line is signed as the employer who maintains it, and says so.
+  A contractor's form is not signed by the principal employer, nor the reverse; it is listed with that reason.
+  Signed copies are a numbered version beside the bundle. The signatory's name and designation come from the
+  settings `signing.signatory_name` and `signing.signatory_designation`.
+- **Page numbering.** The print profile `bound_register_volume` numbers pages through the year in one bound volume per
+  register, location, contractor and year (200 pages). The opening certificate opens each volume, and each month
+  continues on the next page. The ledger (`GET /register-volumes`) keeps every month's pages, so a reprint with the
+  same page count keeps them. A reprint of another length voids its old range and takes new pages. A month that
+  does not fit opens the next volume. Per-document numbering stays available in the other profiles.
+**Pending owner / legal**: check rule 6 against the Gazette copy, supply state OSH appointment formats, and confirm
+the signing capacity of forms that print no signature line.
+
