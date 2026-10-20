@@ -1,0 +1,455 @@
+# Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+# Attendance, leave and hours. Muster rolls (Factories Act Form 25 and State
+# equivalents; Form V/muster roll under the Ease of Compliance Rules, 2017)
+# head the daily columns 1..31.
+
+@ att.days_worked days_worked attendance
+basis: Form II register of wages ("No. of days worked"), Ease of Compliance Rules, 2017 (https://labour.gov.in); CLRA Central Rules Form XVII ("days worked")
+en HIGH Y: Days Worked | Worked Days | Work Days | Actual Days Worked | Days Actually Worked | Days Attended | Attended Days | Attendance Days | Days on Duty | Duty Days | Man Days | Mandays | Man-days | Shifts Worked | Duties Performed | Duties | Total Attendance | Attendance | Total Duties | No of Days Worked | Number of Days Worked | No of Duties | Days Worked in Month | Days Worked During the Month | Effective Days Worked | Physical Days | Physical Attendance
+en MEDIUM Y: Present | Total Present | Days Wrkd | Days Wkd | Wrk Days | Wkd Days | Days Workd | Day Worked | Atendance | Attendence | Attendance Total | Att Days | Attn Days | Atten Days | Work Day | Shift Count | Shifts | No of Shifts | Duty | Duty Count | Total Duty | P Days | Total P
+hi-Latn MEDIUM: Hajri | Hajiri | Haziri | Hazri | Hajari | Hajeri | Total Hajri | Kul Hajri | Hajri Din | Hajri Ke Din | Hajir Din | Upasthiti | Upasthit Din | Upasthiti Din | Upasthiti Divas | Kaam Ke Din | Kam Ke Din | Kary Divas | Karya Divas | Karyadivas | Kaam Din | Dihadi | Dihadi Din | Diwas Kaam | Hajri Diwas | Haziri Din
+hi-Deva HIGH: हाजिरी | हाज़िरी | हाजरी | कुल हाजिरी | उपस्थिति | उपस्थित दिन | उपस्थिति दिवस | उपस्थिति दिन | काम के दिन | कार्य दिवस | कार्य दिन | कार्यदिवस | दिहाड़ी | कुल उपस्थिति | काम किए गए दिन
+mr-Deva HIGH: हजेरी | एकूण हजेरी | हजर दिवस | कामाचे दिवस | उपस्थिती | उपस्थित दिवस
+gu-Gujr MEDIUM: હાજરી | હાજર દિવસ | કામના દિવસ | કુલ હાજરી
+ta-Taml MEDIUM: வருகை நாட்கள் | வேலை நாட்கள் | வருகை
+kn-Knda MEDIUM: ಹಾಜರಾತಿ | ಹಾಜರಿ ದಿನಗಳು | ಕೆಲಸದ ದಿನಗಳು
+te-Telu MEDIUM: హాజరు | హాజరు రోజులు | పని దినాలు
+ml-Mlym MEDIUM: ഹാജർ | ജോലി ദിവസങ്ങൾ
+bn-Beng MEDIUM: হাজিরা | উপস্থিতি | কাজের দিন
+
+@ amb.present_days days_worked attendance ambiguous=days_worked,days_payable
+note: Present, paid and payable days mean different things (paid days usually add weekly offs, holidays and paid leave). Choose after checking the source definition.
+en MEDIUM: Present Days | Days Present | Total Present Days | No of Present Days | No of Days Present | Present Day | Working Days | Total Working Days | No of Working Days | Working Day | Days | Total Days | No of Days | Number of Days | Day Count | Month Days | Days in Month | Calendar Days | Total Days in Month | Month Days Total
+hi-Latn MEDIUM: Din | Kul Din | Divas | Kul Divas
+hi-Deva MEDIUM: दिन | कुल दिन | दिवस | कुल दिवस | माह के दिन
+mr-Deva MEDIUM: एकूण दिवस
+
+@ att.days_payable days_payable attendance
+basis: common usage (payroll "paid days" = days for which wages are payable)
+en MEDIUM Y: Pay Days | Days Paid | Salary Days | Paid Days Total | Total Paid Days | Total Payable Days | No of Paid Days | No of Payable Days | Earned Days | Wage Days | Net Paid Days | Net Payable Days | Days for Payment | Payment Days | Salary Paid Days | Salary Payable Days | Billable Days | PayDays | Paid Day | Payable Day | Days Payable for Wages | Effective Days | Effective Paid Days | Wages Days | Days Earned | Earned Days for Salary | Days Considered for Salary | Days for Salary
+hi-Latn LOW: Vetan Din | Bhugtan Din | Dey Din | Vetan Divas | Pagar Divas | Pagari Divas
+hi-Deva MEDIUM: वेतन दिवस | भुगतान दिवस | देय दिवस | वेतन के दिन
+mr-Deva MEDIUM: पगारी दिवस | वेतन दिवस | देय दिवस
+
+@ amb.paid_days days_payable attendance ambiguous=days_payable,days_worked
+note: Paid, worked, attendance and leave days mean different things. Choose after checking the source definition.
+en MEDIUM: Paid Days | Payable Days | Days Payable (Paid) | Paid/Present Days | Present/Paid Days
+
+@ amb.lop leave_other attendance ambiguous=leave_other,days_payable
+note: Records has no loss-of-pay field. Leave without pay may be recorded as other leave; otherwise derive the days payable and leave this column unused.
+en MEDIUM Y: LOP | LOP Days | Loss of Pay | Loss of Pay Days | LWP | LWP Days | Leave Without Pay | Leave Without Pay Days | Leave Without Wages | Absent Days | Absent | Days Absent | Absence | Absences | Absenteeism | No Pay Days | No Pay | Unpaid Days | Unpaid Leave | Unpaid Leave Days | Absent Day | Total Absent | Total Absent Days | Absent Count | Absent (A) | ABS | Abs Days | LOP Day | Loss Off Pay | Loss Of Pay Day | Leave Without Salary | Extra Ordinary Leave | EOL | Unauthorised Absence | Unauthorized Absence | UA Days | Late Mark Days | Half Days | Half Day | HD | A Days | Days Not Worked | Non Working Days | Unpaid Absence
+hi-Latn MEDIUM: Anupasthiti | Anupasthit Din | Gair Hajir | Gairhajir | Gairhajri | Gair Hajri | Ghair Hazri | Gairhaziri | Gerhajeri | Gairhajeri | Bina Vetan Avkash | Avaitnik Avkash | Khada | Khade
+hi-Deva MEDIUM: अनुपस्थिति | अनुपस्थित दिन | गैरहाजिरी | गैर हाजिर | गैरहाज़िरी | बिना वेतन अवकाश | अवैतनिक अवकाश | असाधारण अवकाश
+mr-Deva MEDIUM: गैरहजेरी | गैरहजर दिवस | बिनपगारी रजा | असाधारण रजा
+gu-Gujr MEDIUM: ગેરહાજરી | ગેરહાજર દિવસ | પગાર વગરની રજા
+ta-Taml LOW: விடுப்பு சம்பளமில்லா | வராத நாட்கள்
+kn-Knda LOW: ಗೈರುಹಾಜರಿ
+te-Telu LOW: గైర్హాజరు
+bn-Beng LOW: অনুপস্থিতি
+
+@ att.weekly_offs weekly_offs attendance
+basis: Factories Act, 1948 s.52 / OSH Code, 2020 s.26 (weekly holiday); common usage
+en HIGH Y: Weekly Off | Weekly Offs | WO | WOs | WO Days | Week Off | Week Offs | Weekly Holiday | Weekly Holidays | Weekly Rest | Weekly Rest Day | Weekly Rest Days | Rest Days | Rest Day | Weekly Off Days | Weekly Off Day | Off Days | Off Day | WOFF | W Off | Wkly Off | Wk Off | Weekoff | Weekoffs | Weeklyoff | Sundays | Sunday | Sunday Off | Sundays Off | Weekend Off | Weekends | WO Count | Weekly Offs Paid | Paid Weekly Off | Paid Weekly Offs | Off | Offs | Wk Offs | Wkly Offs
+hi-Latn MEDIUM: Saptahik Avkash | Saptahik Chhutti | Saptahik Chutti | Hafte Ki Chhutti | Ravivar | Ravivaar | Itvaar | Aathavdi Sutti | Saptahik Sutti | Week Off Din
+hi-Deva HIGH: साप्ताहिक अवकाश | साप्ताहिक छुट्टी | साप्ताहिक विश्राम | रविवार | हफ्ते की छुट्टी | साप्ताहिक अवकाश दिवस
+mr-Deva HIGH: साप्ताहिक सुट्टी | आठवडी सुट्टी | रविवार
+gu-Gujr MEDIUM: અઠવાડિક રજા | સાપ્તાહિક રજા | રવિવાર
+ta-Taml MEDIUM: வார விடுமுறை
+kn-Knda MEDIUM: ವಾರದ ರಜೆ
+te-Telu MEDIUM: వారపు సెలవు
+bn-Beng MEDIUM: সাপ্তাহিক ছুটি
+
+@ amb.w_o weekly_offs attendance ambiguous=weekly_offs,father_or_spouse
+note: "W/O" may be weekly off (muster rolls) or "wife of" (employee master); check the values.
+en MEDIUM: W/O | W O
+
+@ att.holidays holidays attendance
+basis: State National and Festival Holidays Acts; Form V muster roll, Ease of Compliance Rules, 2017; common usage
+en HIGH Y: Holidays | Holiday | Paid Holidays | Paid Holiday | Public Holidays | Public Holiday | PH | National Holidays | National Holiday | Festival Holidays | Festival Holiday | National and Festival Holidays | National & Festival Holidays | NFH | NH | FH | NH/FH | NH FH | NH & FH | General Holidays | General Holiday | GH | Declared Holidays | Declared Holiday | Holiday Days | Paid Holiday Days | Statutory Holidays | Gazetted Holidays | Gazetted Holiday | Festival Days | National Days | NH Days | FH Days | NFH Days | PH Days | Hol | Hols | Holidys | Holi Days | Company Holidays | Company Holiday | Closed Holidays | Mandatory Holidays
+hi-Latn MEDIUM: Rashtriya Avkash | Tyohar Avkash | Sarvajanik Avkash | Sarvajanik Chhutti | Tyohar Chhutti | Rashtriya Chhutti | Rajpatrit Avkash | Sarkari Chhutti | Sanvaidhanik Avkash
+hi-Deva HIGH: राष्ट्रीय अवकाश | त्योहार अवकाश | सार्वजनिक अवकाश | सार्वजनिक छुट्टी | राजपत्रित अवकाश | त्योहार छुट्टी | राष्ट्रीय एवं त्योहार अवकाश | अवकाश दिवस
+mr-Deva HIGH: सार्वजनिक सुट्टी | सण सुट्टी | राष्ट्रीय सुट्टी | भरपगारी सुट्टी
+gu-Gujr MEDIUM: જાહેર રજા | તહેવારની રજા | રાષ્ટ્રીય રજા
+ta-Taml MEDIUM: பொது விடுமுறை | தேசிய விடுமுறை | பண்டிகை விடுமுறை
+kn-Knda MEDIUM: ಸಾರ್ವಜನಿಕ ರಜೆ | ಹಬ್ಬದ ರಜೆ
+te-Telu MEDIUM: ప్రభుత్వ సెలవు | పండుగ సెలవు
+ml-Mlym MEDIUM: പൊതു അവധി
+bn-Beng MEDIUM: সরকারি ছুটি | উৎসব ছুটি
+
+@ att.ot_hours ot_hours attendance
+basis: Form II register of wages ("Overtime hours worked"), Ease of Compliance Rules, 2017 (https://labour.gov.in); Register of overtime
+en HIGH H: OT Hours | OT Hrs | Overtime Hours | Overtime Hrs | OT Hr | Overtime Hr | Extra Hours | Extra Hrs | Excess Hours | Total OT Hours | Total OT Hrs | Total Overtime Hours | OT Hours Worked | Overtime Hours Worked | Hours of Overtime | No of OT Hours | No of Overtime Hours | Overtime Worked | OT Worked | Overtime (Hours) | OT (Hours) | OT (Hrs) | OT Time | Overtime Time | Single OT Hours | Double OT Hours | OT Hours Single | OT Hours Double | Holiday OT Hours | Sunday OT Hours | OT Hours Payable | Payable OT Hours | Approved OT Hours | OT Hours Approved | Extra Time Hours | Overtime Duration | OT Duration | OT Mins | OT Minutes | Overtime Minutes | Extra Duty Hours | Over Time Hours | Over Time Hrs | Total Hours of Overtime | OT Hours (Total) | OT Hours in Month
+en MEDIUM: OT Hours Paid | OT Hrs Paid | OTHrs | OTHours | OT Hrs. | O.T. Hrs | O T Hrs | O.T. Hours | Overtme Hours | Overtime Hourse | OT Hourse | Hrs OT | Hours OT | Extra Hrs Worked
+hi-Latn MEDIUM: Atirikt Ghante | Overtime Ghante | OT Ghante | Atirikt Samay Ghante | Samayopari Ghante | Jyada Ghante | Atirikt Samay
+hi-Deva HIGH: अतिरिक्त घंटे | ओवरटाइम घंटे | अतिरिक्त समय | अतिकाल घंटे | समयोपरि घंटे | ओटी घंटे
+mr-Deva MEDIUM: जादा तास | अतिरिक्त तास | ओव्हरटाईम तास
+gu-Gujr MEDIUM: ઓવરટાઇમ કલાક | વધારાના કલાક
+ta-Taml LOW: மிகை நேரம்
+kn-Knda LOW: ಹೆಚ್ಚುವರಿ ಗಂಟೆಗಳು
+te-Telu LOW: అదనపు గంటలు
+
+@ att.ot_rate ot_rate attendance
+basis: Register of overtime (rate of overtime wages); common usage
+en HIGH: OT Rate | Overtime Rate | OT Rate per Hour | Overtime Rate per Hour | OT Rate/Hr | OT Rate Per Hr | Rate of Overtime | Rate of Overtime Wages | Overtime Wage Rate | OT Wage Rate | OT Per Hour | OT Per Hr | Per Hour OT Rate | Hourly OT Rate | OT Hourly Rate | Overtime Hourly Rate | Rate per Hour (OT) | OT Rate (Rs/Hr) | Overtime Rate of Wages | Normal Rate for OT | OT Rate Double | Double OT Rate | OT Rate Single
+en MEDIUM: Hourly Rate | Rate per Hour | Per Hour Rate | Hour Rate | Rate/Hr
+hi-Deva MEDIUM: ओवरटाइम दर | अतिरिक्त समय दर | समयोपरि दर
+hi-Latn LOW: Overtime Dar | Atirikt Samay Dar
+
+@ att.ot_dates ot_dates attendance
+basis: Register of overtime ("dates on which overtime worked"); common usage
+en HIGH: OT Dates | Overtime Dates | Dates of Overtime | Date(s) on which Overtime Worked | Dates on which Overtime Worked | Date on which Overtime Worked | OT Date | Overtime Date | OT Worked Dates | OT Days Dates | Dates of OT
+hi-Deva MEDIUM: ओवरटाइम तिथियां | अतिरिक्त समय तिथि
+
+@ att.ot_extent ot_extent attendance
+basis: Register of overtime ("extent of overtime on each occasion")
+en HIGH: OT Extent | Extent of Overtime | Extent of Overtime on Each Occasion | Overtime Extent | OT Hours per Day | OT Daily Hours | Daily OT Hours | OT Per Occasion
+
+@ att.ot_payment_date ot_payment_date attendance
+basis: Register of overtime ("date on which overtime payment made")
+en HIGH: OT Payment Date | Overtime Payment Date | Date of OT Payment | Date of Overtime Payment | OT Paid On | Overtime Paid On | OT Paid Date | Date on which Overtime Wages Paid | Date on which Overtime Payment Made | OT Pay Date
+
+@ att.normal_hours normal_hours attendance
+basis: Factories Act, 1948 s.54 / OSH Code, 2020 s.25 (daily hours); common usage
+en HIGH H: Normal Hours | Normal Working Hours | Normal Hrs | Working Hours | Work Hours | Hours per Day | Daily Hours | Daily Working Hours | Shift Hours | Standard Hours | Standard Working Hours | Duty Hours | Normal Hours per Day | Normal Hours of Work | Hours of Work | Ordinary Hours | Regular Hours | Regular Hrs | Scheduled Hours | Contract Hours | Daily Work Hours
+en MEDIUM: Wrk Hrs | Work Hrs | Duty Hrs | Shift Hrs | Std Hrs | Std Hours
+hi-Latn LOW: Kaam Ke Ghante | Karya Ghante | Duty Ghante
+hi-Deva MEDIUM: कार्य घंटे | काम के घंटे | ड्यूटी घंटे | सामान्य कार्य घंटे
+mr-Deva MEDIUM: कामाचे तास | कामाचे तास प्रतिदिन
+
+@ amb.hours normal_hours attendance ambiguous=normal_hours,ot_hours
+note: "Hours" alone may be the normal daily hours, the total hours worked in the month or the overtime hours; check the values.
+en MEDIUM: Hours | Hrs | Hours Worked | Hrs Worked | Total Hours | Total Hrs | Total Hours Worked | Worked Hours | Actual Hours | Man Hours | Manhours | Total Working Hours
+hi-Deva MEDIUM: घंटे | कुल घंटे
+hi-Latn MEDIUM: Ghante | Kul Ghante
+
+@ att.units_worked units_worked attendance
+basis: CLRA Central Rules Form XVII and Minimum Wages registers ("units of work done") (https://labour.gov.in)
+en HIGH: Units | Units Worked | Units of Work Done | Units Produced | Production Units | Output Units | Quantity Produced | Qty Produced | Pieces | Pieces Produced | Piece Count | No of Pieces | Number of Pieces | Pcs | Pcs Produced | No of Pcs | Work Done (Units) | Work Done | Piece Work Units | Output | Output Qty | Production Qty | Production Quantity | Total Production | Total Output | Total Units | Tonnage | Tons Loaded | Bags | No of Bags | Quantity | Qty | Piece Rate Units | Units of Work | Total Attendance/Units of Work Done | Attendance/Units of Work Done | Total Pieces | Dozens | Kgs | Meters Produced | Metres Produced
+hi-Latn LOW: Nag | Nag Sankhya | Utpadan Matra | Kaam Ki Matra
+hi-Deva MEDIUM: नग | उत्पादन मात्रा | काम की मात्रा | कुल उत्पादन | किया गया कार्य
+mr-Deva MEDIUM: नग | उत्पादन | कामाचे प्रमाण
+
+@ att.leave_el leave_el attendance
+basis: Factories Act, 1948 s.79 / OSH Code, 2020 s.32 (annual leave with wages); common usage
+en HIGH XY: EL | PL | AL | Earned Leave | Privilege Leave | Annual Leave | Leave with Wages | Annual Leave with Wages | E.L. | P.L.
+en HIGH: EL Taken | EL Availed | PL Taken | PL Availed | AL Taken | AL Availed | Earned Leave Taken | Earned Leave Availed | Privilege Leave Taken | Privilege Leave Availed | Annual Leave Taken | Annual Leave Availed | Leave with Wages Availed | Leave With Wages Taken | Leave with Wages Enjoyed | EL Used | PL Used | EL Days | PL Days | AL Days | EL Days Taken | PL Days Taken | Earned Leaves | Privilege Leaves | Annual Leaves | ELs | PLs | EL Leave | PL Leave | Earn Leave | Earned Leaves Taken | Leave Availed (EL) | EL Enjoyed | PL Enjoyed | Earned Leave Days | Privilege Leave Days | Paid Leave | Paid Leave Days | Paid Leaves | Leave Paid | PL/EL | EL/PL
+en MEDIUM: Earn Leave Taken | Earned Lv | Privilage Leave | Privelege Leave | Privilege Leav | Earned Leav | Ernd Leave | Annual Lv
+hi-Latn MEDIUM: Arjit Avkash | Arjit Chhutti | Upbhogit Arjit Avkash | Vishesh Adhikar Avkash | Arjit Raja | Varshik Avkash | Sashulk Avkash | Savetan Avkash | Pagari Raja | Hakka Raja
+hi-Deva HIGH: अर्जित अवकाश | अर्जित छुट्टी | विशेषाधिकार अवकाश | वार्षिक अवकाश | सवेतन अवकाश | वेतन सहित अवकाश
+mr-Deva HIGH: अर्जित रजा | हक्क रजा | भरपगारी रजा | पगारी रजा | वार्षिक रजा
+gu-Gujr MEDIUM: હક રજા | અર્જિત રજા | પગારી રજા
+ta-Taml MEDIUM: ஈட்டிய விடுப்பு | சம்பள விடுப்பு
+kn-Knda MEDIUM: ಗಳಿಕೆ ರಜೆ | ಗಳಿಸಿದ ರಜೆ
+te-Telu MEDIUM: ఆర్జిత సెలవు
+ml-Mlym MEDIUM: ആർജിത അവധി
+bn-Beng MEDIUM: অর্জিত ছুটি
+
+@ att.leave_cl leave_cl attendance
+basis: State Shops and Establishments Acts (casual leave); common usage
+en HIGH XY: CL | Casual Leave | C.L.
+en HIGH: CL Taken | CL Availed | Casual Leave Taken | Casual Leave Availed | Casual Leaves | CL Days | CLs | CL Used | CL Enjoyed | Casual Leave Days | CL Leave | Casual Lv | Leave Availed (CL) | Special Casual Leave Taken
+en MEDIUM: Casual Leav | Casul Leave | Causal Leave | Cassual Leave | Casual Leaves Taken
+hi-Latn MEDIUM: Aakasmik Avkash | Akasmik Avkash | Aakasmik Chhutti | Akasmik Chhutti | Kirkol Raja | Neemittik Avkash | Naimittik Avkash
+hi-Deva HIGH: आकस्मिक अवकाश | आकस्मिक छुट्टी | नैमित्तिक अवकाश
+mr-Deva HIGH: किरकोळ रजा | नैमित्तिक रजा
+gu-Gujr MEDIUM: પરચુરણ રજા | કેઝ્યુઅલ રજા
+ta-Taml MEDIUM: தற்செயல் விடுப்பு
+kn-Knda MEDIUM: ಸಾಂದರ್ಭಿಕ ರಜೆ
+te-Telu MEDIUM: సాధారణ సెలవు | క్యాజువల్ లీవ్
+ml-Mlym MEDIUM: ആകസ്മിക അവധി
+bn-Beng MEDIUM: নৈমিত্তিক ছুটি
+
+@ att.leave_sl leave_sl attendance
+basis: State Shops and Establishments Acts (sick leave); common usage
+en HIGH XY: SL | Sick Leave | S.L. | Medical Leave
+en HIGH: SL Taken | SL Availed | Sick Leave Taken | Sick Leave Availed | Sick Leaves | SL Days | SLs | SL Used | SL Enjoyed | Sick Leave Days | SL Leave | Medical Leave Taken | Medical Leave Availed | Medical Leaves | Sickness Leave | Leave Availed (SL) | Half Pay Leave | HPL | Commuted Leave | Commuted Leave Taken | Sick/Medical Leave | SL/ML Taken
+en MEDIUM: Sick Leav | Sik Leave | Seek Leave | Medical Lv | Sick Lv
+hi-Latn MEDIUM: Bimari Avkash | Beemari Chhutti | Rugnata Avkash | Chikitsa Avkash | Vaidyakiya Raja | Ardh Vetan Avkash | Rugna Raja
+hi-Deva HIGH: बीमारी अवकाश | चिकित्सा अवकाश | रुग्णता अवकाश | अर्ध वेतन अवकाश | रुग्ण अवकाश | परिवर्तित अवकाश
+mr-Deva HIGH: वैद्यकीय रजा | आजारी रजा | अर्धपगारी रजा | रुग्ण रजा
+gu-Gujr MEDIUM: માંદગી રજા | તબીબી રજા
+ta-Taml MEDIUM: மருத்துவ விடுப்பு | நோய் விடுப்பு
+kn-Knda MEDIUM: ವೈದ್ಯಕೀಯ ರಜೆ | ಅನಾರೋಗ್ಯ ರಜೆ
+te-Telu MEDIUM: అనారోగ్య సెలవు | వైద్య సెలవు
+ml-Mlym MEDIUM: രോഗാവധി
+bn-Beng MEDIUM: অসুস্থতাজনিত ছুটি
+
+@ att.leave_ml leave_ml attendance
+basis: Maternity Benefit Act, 1961 s.5 / Code on Social Security, 2020 s.60 (India Code, https://www.indiacode.nic.in)
+en HIGH Y: Maternity Leave | Maternity Leave Days | Maternity Leave Taken | Maternity Leave Availed | Maternity Days | Maternity Leaves | Maternity Absence | Maternity Lv | MTL | Maternity Leave (Days) | Adoption Leave | Commissioning Mother Leave | Miscarriage Leave | Tubectomy Leave | Medical Termination Leave
+en MEDIUM: Maternty Leave | Maternity Leav | Maternaty Leave
+hi-Latn MEDIUM: Prasuti Avkash | Prasooti Avkash | Matritva Avkash | Maatritva Avkash | Prasuti Chhutti | Prasuti Raja | Baal Dattak Avkash
+hi-Deva HIGH: प्रसूति अवकाश | मातृत्व अवकाश | प्रसूति छुट्टी | दत्तक ग्रहण अवकाश
+mr-Deva HIGH: प्रसूती रजा | मातृत्व रजा
+gu-Gujr MEDIUM: પ્રસૂતિ રજા
+ta-Taml MEDIUM: மகப்பேறு விடுப்பு
+kn-Knda MEDIUM: ಹೆರಿಗೆ ರಜೆ
+te-Telu MEDIUM: ప్రసూతి సెలవు
+ml-Mlym MEDIUM: പ്രസവാവധി
+bn-Beng MEDIUM: মাতৃত্বকালীন ছুটি
+
+@ amb.ml leave_ml attendance ambiguous=leave_ml,leave_sl
+note: "ML" may be maternity leave or medical leave; check the employer's leave codes.
+en MEDIUM: ML | M.L. | ML Taken | ML Availed | ML Days | MLs
+
+@ att.leave_other leave_other attendance
+basis: common usage
+en HIGH Y: Other Leave | Other Leaves | Special Leave | Comp Off | Compensatory Off | C Off | COFF | Comp Offs | Compensatory Leave | Comp Off Availed | Comp Off Taken | CO | Paternity Leave | PTL | Bereavement Leave | Marriage Leave | Study Leave | Optional Holiday | Optional Holidays | OH | RH | Restricted Holiday | Restricted Holidays | Floating Holiday | Floating Holidays | Election Leave | Quarantine Leave | Special Casual Leave | SCL | Duty Leave | On Duty | OD | OD Days | On Duty Days | Accident Leave | Injury Leave | Disablement Leave | Hospital Leave | Special Disability Leave | Sabbatical | Sabbatical Leave | Child Care Leave | CCL | Menstrual Leave | Period Leave | Family Care Leave | Compassionate Leave | Exam Leave | Examination Leave | Lay Off Days | Layoff Days | Lay-off Days | Strike Days | Lockout Days | Leave Others | Other Leave Taken | Other Leaves Taken | Misc Leave | Additional Leave | Birthday Leave | Volunteer Leave | Work From Home Days | WFH Days | Remote Work Days | Training Days | Tour Days | Outdoor Duty Days
+en MEDIUM: Comp-Off | Compoff | Comp. Off | Compansatory Off | Paternity Leav | Spl Leave | Spl. Leave
+hi-Latn MEDIUM: Anya Avkash | Pitritva Avkash | Vishesh Avkash | Pratikar Avkash | Pratipurak Avkash | Vaikalpik Avkash | Pratibandhit Avkash | Shishu Dekhbhal Avkash | Itar Raja | Badli Raja | Badli Sutti
+hi-Deva HIGH: अन्य अवकाश | पितृत्व अवकाश | विशेष अवकाश | प्रतिकर अवकाश | प्रतिपूरक अवकाश | वैकल्पिक अवकाश | प्रतिबंधित अवकाश | बाल देखभाल अवकाश | कर्तव्य अवकाश | ले-ऑफ दिवस
+mr-Deva HIGH: इतर रजा | पितृत्व रजा | विशेष रजा | बदली रजा | बदली सुट्टी | पर्यायी सुट्टी
+gu-Gujr MEDIUM: અન્ય રજા | ખાસ રજા
+
+@ amb.leave_generic leave_el attendance ambiguous=leave_el,leave_cl,leave_sl,leave_other
+note: A total of leave days does not say which leave type it is; map each type separately or choose the type this file uses.
+en MEDIUM: Leave Taken | Leaves Taken | Total Leave | Total Leaves | Leave Days | Leaves | Leave Availed | Leaves Availed | Total Leave Taken | Total Leave Days | No of Leaves | No of Leave Days | Leave Count | Leave Days Taken | Leave Used | Lv | Lv Days | Paid Leave Taken | Approved Leave | Leave Enjoyed | Avkash | Chhutti | Chutti | Raja | Sutti
+hi-Deva MEDIUM: अवकाश | छुट्टी | कुल अवकाश | कुल छुट्टी
+mr-Deva MEDIUM: रजा | सुट्टी | एकूण रजा
+gu-Gujr MEDIUM: રજા
+
+@ att.leave_opening leave_opening attendance
+basis: Factories Act Form 15 / Register of leave with wages (opening balance); common usage
+vars: L=EL|PL|Earned Leave|Privilege Leave|Leave|AL|Annual Leave
+en HIGH: {L} Opening | {L} Opening Balance | {L} Op Bal | {L} OB | {L} Op Balance | Opening {L} | Opening {L} Balance | Opening Balance {L} | {L} Balance Opening | {L} Brought Forward | {L} B/F | {L} BF | {L} Carried Forward from Previous Month | {L} Opening Bal | {L} Opening (Days) | {L} Balance at Start | {L} Balance at Beginning
+en HIGH: Opening Balance | Opening Leave | Leave Brought Forward | Balance Brought Forward | Leave at Credit Opening | Leave to Credit at Beginning | Leave at Credit at the Beginning
+hi-Deva MEDIUM: अर्जित अवकाश प्रारंभिक शेष | प्रारंभिक अवकाश शेष | अवकाश प्रारंभिक शेष | आरंभिक शेष
+mr-Deva MEDIUM: सुरुवातीची रजा शिल्लक | आरंभीची शिल्लक रजा
+
+@ att.leave_earned leave_earned attendance
+basis: Factories Act, 1948 s.79 (leave earned: one day for every twenty days of work) / OSH Code, 2020 s.32
+vars: L=EL|PL|Earned Leave|Privilege Leave|Leave|AL|Annual Leave
+en HIGH: {L} Earned | {L} Accrued | {L} Credited | {L} Credit | {L} Accrual | {L} Earned During Month | {L} Earned This Month | {L} Added | {L} Earned (Days) | Accrued {L} | Credited {L} | {L} Accumulated | {L} Earned in Month
+en HIGH: Leave Earned During the Month | Leave Accrued | Leave Credited | Leave Accrual | Leave Credit | Earned During Month | Accrued Leave | Leave Earned in Month | Leaves Earned | Leaves Credited
+hi-Deva MEDIUM: अर्जित अवकाश जमा | अवकाश जमा | माह में अर्जित अवकाश
+mr-Deva MEDIUM: जमा रजा | मिळालेली रजा
+
+@ att.leave_closing leave_closing attendance
+basis: Factories Act Form 15 / Register of leave with wages (balance); common usage
+vars: L=EL|PL|Earned Leave|Privilege Leave|AL|Annual Leave
+en HIGH: {L} Balance | {L} Closing | {L} Closing Balance | {L} Cl Bal | {L} CB | {L} Bal | {L} Closing Bal | Closing {L} | Closing {L} Balance | Closing Balance {L} | Balance {L} | {L} Balance Closing | {L} Carried Forward | {L} C/F | {L} CF | {L} Available | Available {L} | {L} Remaining | Remaining {L} | {L} Balance (Days) | {L} Bal Days | {L} Outstanding | {L} at Credit | {L} Balance at End
+en HIGH: Leave Balance | Leave Closing Balance | Closing Leave Balance | Leave Closing | Closing Leave | Leave Bal | Leave Carried Forward | Balance Leave | Leave Balance at End of Month | Leaves Balance | Leaves Remaining | Available Leave | Available Leaves | Balance of Leave | Leave at Credit | Leave to Credit at End | Closing Balance | Balance Carried Forward | Leave C/F
+en MEDIUM: Leave Balence | Leave Ballance | Lv Bal | Lv Balance
+hi-Deva MEDIUM: अवकाश शेष | शेष अवकाश | अर्जित अवकाश शेष | अंतिम शेष | शेष छुट्टी
+mr-Deva MEDIUM: शिल्लक रजा | रजा शिल्लक | अखेरची शिल्लक
+gu-Gujr MEDIUM: બાકી રજા | રજા બેલેન્સ
+
+@ att.cl_account leave_cl_closing attendance
+basis: common usage (leave account by type)
+vars: L=CL|Casual Leave
+en HIGH: {L} Balance | {L} Closing | {L} Closing Balance | {L} Cl Bal | {L} CB | {L} Bal | Closing {L} | Closing {L} Balance | Balance {L} | {L} Available | Available {L} | {L} Remaining | {L} Carried Forward | {L} C/F
+hi-Deva MEDIUM: आकस्मिक अवकाश शेष
+mr-Deva MEDIUM: किरकोळ रजा शिल्लक
+
+@ att.cl_opening leave_cl_opening attendance
+basis: common usage (leave account by type)
+vars: L=CL|Casual Leave
+en HIGH: {L} Opening | {L} Opening Balance | {L} Op Bal | {L} OB | Opening {L} | Opening {L} Balance | {L} Brought Forward | {L} B/F
+
+@ att.cl_earned leave_cl_earned attendance
+basis: common usage (leave account by type)
+vars: L=CL|Casual Leave
+en HIGH: {L} Earned | {L} Accrued | {L} Credited | {L} Credit | {L} Accrual | Credited {L} | Accrued {L} | {L} Entitlement | {L} Entitled
+
+@ att.sl_account leave_sl_closing attendance
+basis: common usage (leave account by type)
+vars: L=SL|Sick Leave|Medical Leave
+en HIGH: {L} Balance | {L} Closing | {L} Closing Balance | {L} Cl Bal | {L} CB | {L} Bal | Closing {L} | Closing {L} Balance | Balance {L} | {L} Available | Available {L} | {L} Remaining | {L} Carried Forward | {L} C/F
+hi-Deva MEDIUM: चिकित्सा अवकाश शेष
+mr-Deva MEDIUM: वैद्यकीय रजा शिल्लक
+
+@ att.sl_opening leave_sl_opening attendance
+basis: common usage (leave account by type)
+vars: L=SL|Sick Leave|Medical Leave
+en HIGH: {L} Opening | {L} Opening Balance | {L} Op Bal | {L} OB | Opening {L} | Opening {L} Balance | {L} Brought Forward | {L} B/F
+
+@ att.sl_earned leave_sl_earned attendance
+basis: common usage (leave account by type)
+vars: L=SL|Sick Leave|Medical Leave
+en HIGH: {L} Earned | {L} Accrued | {L} Credited | {L} Credit | {L} Accrual | Credited {L} | Accrued {L} | {L} Entitlement | {L} Entitled
+
+@ att.other_account leave_other_closing attendance
+basis: common usage (leave account by type)
+vars: L=Comp Off|Compensatory Off|Other Leave|Optional Holiday|RH|Restricted Holiday|Paternity Leave
+en HIGH: {L} Balance | {L} Closing Balance | {L} Bal | Closing {L} Balance | {L} Available | Available {L} | {L} Remaining
+
+@ att.other_opening leave_other_opening attendance
+basis: common usage (leave account by type)
+vars: L=Comp Off|Compensatory Off|Other Leave|Optional Holiday|RH|Restricted Holiday|Paternity Leave
+en HIGH: {L} Opening | {L} Opening Balance | {L} Op Bal | Opening {L} Balance
+
+@ att.other_earned leave_other_earned attendance
+basis: common usage (leave account by type)
+vars: L=Comp Off|Compensatory Off|Other Leave|Optional Holiday|RH|Restricted Holiday|Paternity Leave
+en HIGH: {L} Earned | {L} Accrued | {L} Credited | {L} Credit | {L} Entitlement
+
+@ att.shift shift attendance
+basis: common usage
+en HIGH: Shift | Shift Code | Shift Name | Shift Type | Shift Timing | Shift Timings | Shift Group | Shift Pattern | Shift Schedule | Roster | Roster Shift | Duty Shift | Shift Details | Shift (A/B/C/G) | Work Shift | Assigned Shift | Shift Roster | Relay | Shift Time | Shift Hours (From-To)
+en MEDIUM: Shft | Sft | Shit Code
+hi-Latn LOW: Pali | Paali | Paali Kram | Shift Samay
+hi-Deva MEDIUM: पाली | शिफ्ट | पाली समय | पाली क्रम
+mr-Deva MEDIUM: पाळी | पाळी वेळ
+gu-Gujr LOW: પાળી | શિફ્ટ
+
+@ att.tour_details tour_details attendance
+basis: Form V/muster roll (tour details), Ease of Compliance Rules, 2017
+en HIGH: Tour Details | Tour | Tours | Tour Particulars | Outdoor Duty Details | OD Details | On Duty Details | Assignment Outside Workplace | Brief Details of Tour | Tour Remarks | Tour/Assignment Details | Field Visit Details | Business Travel Details
+hi-Deva MEDIUM: दौरा विवरण | दौरा
+mr-Deva MEDIUM: दौरा तपशील
+
+@ att.day01 d1 attendance
+note: Muster-roll day column 1.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 1 | 01 | Day 1 | D1 | 1st | Day1 | Day 01 | D01 | Day01
+
+@ att.day02 d2 attendance
+note: Muster-roll day column 2.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 2 | 02 | Day 2 | D2 | 2nd | Day2 | Day 02 | D02 | Day02
+
+@ att.day03 d3 attendance
+note: Muster-roll day column 3.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 3 | 03 | Day 3 | D3 | 3rd | Day3 | Day 03 | D03 | Day03
+
+@ att.day04 d4 attendance
+note: Muster-roll day column 4.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 4 | 04 | Day 4 | D4 | 4th | Day4 | Day 04 | D04 | Day04
+
+@ att.day05 d5 attendance
+note: Muster-roll day column 5.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 5 | 05 | Day 5 | D5 | 5th | Day5 | Day 05 | D05 | Day05
+
+@ att.day06 d6 attendance
+note: Muster-roll day column 6.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 6 | 06 | Day 6 | D6 | 6th | Day6 | Day 06 | D06 | Day06
+
+@ att.day07 d7 attendance
+note: Muster-roll day column 7.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 7 | 07 | Day 7 | D7 | 7th | Day7 | Day 07 | D07 | Day07
+
+@ att.day08 d8 attendance
+note: Muster-roll day column 8.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 8 | 08 | Day 8 | D8 | 8th | Day8 | Day 08 | D08 | Day08
+
+@ att.day09 d9 attendance
+note: Muster-roll day column 9.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 9 | 09 | Day 9 | D9 | 9th | Day9 | Day 09 | D09 | Day09
+
+@ att.day10 d10 attendance
+note: Muster-roll day column 10.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 10 | Day 10 | D10 | 10th | Day10
+
+@ att.day11 d11 attendance
+note: Muster-roll day column 11.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 11 | Day 11 | D11 | 11th | Day11
+
+@ att.day12 d12 attendance
+note: Muster-roll day column 12.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 12 | Day 12 | D12 | 12th | Day12
+
+@ att.day13 d13 attendance
+note: Muster-roll day column 13.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 13 | Day 13 | D13 | 13th | Day13
+
+@ att.day14 d14 attendance
+note: Muster-roll day column 14.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 14 | Day 14 | D14 | 14th | Day14
+
+@ att.day15 d15 attendance
+note: Muster-roll day column 15.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 15 | Day 15 | D15 | 15th | Day15
+
+@ att.day16 d16 attendance
+note: Muster-roll day column 16.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 16 | Day 16 | D16 | 16th | Day16
+
+@ att.day17 d17 attendance
+note: Muster-roll day column 17.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 17 | Day 17 | D17 | 17th | Day17
+
+@ att.day18 d18 attendance
+note: Muster-roll day column 18.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 18 | Day 18 | D18 | 18th | Day18
+
+@ att.day19 d19 attendance
+note: Muster-roll day column 19.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 19 | Day 19 | D19 | 19th | Day19
+
+@ att.day20 d20 attendance
+note: Muster-roll day column 20.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 20 | Day 20 | D20 | 20th | Day20
+
+@ att.day21 d21 attendance
+note: Muster-roll day column 21.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 21 | Day 21 | D21 | 21st | Day21
+
+@ att.day22 d22 attendance
+note: Muster-roll day column 22.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 22 | Day 22 | D22 | 22nd | Day22
+
+@ att.day23 d23 attendance
+note: Muster-roll day column 23.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 23 | Day 23 | D23 | 23rd | Day23
+
+@ att.day24 d24 attendance
+note: Muster-roll day column 24.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 24 | Day 24 | D24 | 24th | Day24
+
+@ att.day25 d25 attendance
+note: Muster-roll day column 25.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 25 | Day 25 | D25 | 25th | Day25
+
+@ att.day26 d26 attendance
+note: Muster-roll day column 26.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 26 | Day 26 | D26 | 26th | Day26
+
+@ att.day27 d27 attendance
+note: Muster-roll day column 27.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 27 | Day 27 | D27 | 27th | Day27
+
+@ att.day28 d28 attendance
+note: Muster-roll day column 28.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 28 | Day 28 | D28 | 28th | Day28
+
+@ att.day29 d29 attendance
+note: Muster-roll day column 29.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 29 | Day 29 | D29 | 29th | Day29
+
+@ att.day30 d30 attendance
+note: Muster-roll day column 30.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 30 | Day 30 | D30 | 30th | Day30
+
+@ att.day31 d31 attendance
+note: Muster-roll day column 31.
+basis: Factories Act Form 25 muster roll; Form V/muster roll, Ease of Compliance Rules, 2017 (daily attendance columns 1 to 31)
+en MEDIUM: 31 | Day 31 | D31 | 31st | Day31
+

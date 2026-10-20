@@ -208,3 +208,22 @@ snapshot stores its config version and components, per company, location, Act an
 daily overdue chaser to the owner (level 1); after 3 days overdue, administrators are chased (level 2). Chasers are
 in-app only. Only the owner or a holder of `task.manage` closes a task. Finding tasks auto-close when a recomputed
 snapshot of the same period no longer has the finding.
+
+## Workstream N notes (compliance calendar, reminders, outbox, penalty reference)
+
+**Screens.** CL-CAL-01 Compliance calendar, CL-CAL-02 Reminder settings, CL-CAL-03 Outbox, CL-CAL-04 Penalty reference
+(`frontend/src/v2/alerts-nav.js`, pages in `pages/alerts/`), the "Due and overdue" widget on HOME02 and MySpace intents
+`due_week`, `overdue_all`, `penalty` (`chat-alerts.js`). Capabilities: `alerts.read` and `alerts.subscribe` (every tenant role),
+`alerts.configure`, `alerts.outbox`, `alerts.run` (tenant administrators).
+**API.** `GET /alerts/calendar?from&to&view=month|year&location_id&entity_id&kind`, `GET /alerts/summary?days`, `GET|PUT /alerts/settings`,
+`GET|PUT /alerts/preferences`, `GET /alerts/reminders`, `GET /alerts/outbox`, `GET /alerts/runs`, `POST /reminders/run`,
+`GET|POST|DELETE /alerts/feed`, public `GET /alerts/calendar.ics?token=` (revocable; sha256 stored), `GET /alerts/penalties?family&q`.
+**Sources, not copies.** The calendar is recomputed from the returns calendar (+ C's filing state), bundles and pack locks (H), notices
+packs, location registrations (`registration_valid_to`, contractor `licence_valid_to`, BOCW end date), datasets, B's information
+requests and H's tasks. Task due-soon and in-app chasers stay with H; N adds only email/WhatsApp copies of task reminders.
+**In-app.** Reminders are E's notifications with `kind: "reminder"` and the new optional `user_ids` (addressed members only).
+**Outbox mode.** `Notifier` adapters (SMTP, WhatsApp Cloud API) are configured only with every `RECORDS_SMTP_*` / `RECORDS_WHATSAPP_*` key
+and `RECORDS_NOTIFY_LIVE=1`; until then messages stay "not sent — channel not configured" (GAPS PG-25). Storage: `DATA_DIR/alerts.json`
+behind `alertsRepo`. Scheduler: `RECORDS_REMINDER_INTERVAL` (off when unset); idempotent per item, recipient, stage, channel and day.
+**To R.** Set `ownerPenaltyMatrixLoader` (alerts_penalties.go) to return the G_PENALTY_MATRIX rows; the penalty screen then shows them
+beside the public-source entries as owner_supplied_unverified.

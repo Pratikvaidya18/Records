@@ -5,6 +5,7 @@
 import {ref, computed, onMounted, onUnmounted} from 'vue';
 import RLink from './RLink.vue';
 import ApiAlert from './ApiAlert.vue';
+import PdfViewer from './PdfViewer.vue'; // phase 2 Q: inline register viewer
 import {api, downloadFile, openPdf} from '../api.js';
 import {refreshLocations, locationName, store, noteBundle} from '../store.js';
 import {BUNDLE_STATUS, TERMINAL_BUNDLE, APPLICABILITY, actLabel, periodLabel, dateLabel} from '../constants.js';
@@ -21,17 +22,28 @@ let timer = null;
 let alive = true;
 let failures = 0;
 
+// phase 2 Q: progress by long poll (answers as soon as an item changes);
+// the plain bundle read remains the fallback when the long poll is refused.
+let since = '';
+let longPoll = true;
+async function readBundle() {
+  if (longPoll) {
+    try { const b = await api(`/bundles/${encodeURIComponent(props.id)}/progress?since=${encodeURIComponent(since)}`); since = b.fingerprint || ''; return b; }
+    catch { longPoll = false; }
+  }
+  return api(`/bundles/${encodeURIComponent(props.id)}`);
+}
 async function poll() {
   timer = null;
   try {
-    bundle.value = await api(`/bundles/${encodeURIComponent(props.id)}`);
+    bundle.value = await readBundle();
     noteBundle(bundle.value);
     error.value = null; failures = 0;
   } catch (e) {
     error.value = e; failures++;
     if (e.status === 404 || e.status === 401 || failures >= 5) { polling.value = false; return; }
   }
-  if (alive && !TERMINAL_BUNDLE.has(bundle.value?.status)) { polling.value = true; timer = setTimeout(poll, POLL_MS * (failures ? 2 : 1)); }
+  if (alive && !TERMINAL_BUNDLE.has(bundle.value?.status)) { polling.value = true; timer = setTimeout(poll, longPoll && !failures ? 0 : POLL_MS * (failures ? 2 : 1)); }
   else polling.value = false;
 }
 onMounted(() => { if (!store.locations) refreshLocations().catch(() => {}); poll(); });
@@ -50,6 +62,19 @@ const scopeText = computed(() => req.value.zones?.length ? 'Zones: ' + req.value
 // Items are numbered from 1 by the API (items/{n}.pdf, n = 1..len(items)).
 const itemUrl = (i, n) => `/api/v2/bundles/${encodeURIComponent(props.id)}/items/${i.n ?? n + 1}.pdf`;
 
+// phase 2 Q: blocked items, reuse, the inline viewer and per-location ZIPs
+const viewing = ref(null);
+const blockedCount = computed(() => (bundle.value?.items || []).filter(i => i.blocked).length);
+const reusedCount = computed(() => bundle.value?.origin?.reused || 0);
+const doneLocations = computed(() => { const m = new Map(); for (const i of bundle.value?.items || []) if (i.status === 'done' && !m.has(i.location_id)) m.set(i.location_id, i.location_name || locationName(i.location_id)); return [...m]; });
+const locZip = ref('');
+async function downloadLocation() {
+  if (!locZip.value) return;
+  dlError.value = null;
+  const name = (doneLocations.value.find(([id]) => id === locZip.value) || [])[1] || locZip.value;
+  try { await downloadFile(`/bundles/${encodeURIComponent(props.id)}/locations/${encodeURIComponent(locZip.value)}/download.zip`, `records-bundle-${props.id} - ${name}.zip`); }
+  catch (e) { dlError.value = e; }
+}
 async function pdf(e, href) { dlError.value = null; try { await openPdf(e, href); } catch (err) { dlError.value = err; } }
 async function download() {
   downloading.value = true; dlError.value = null;
@@ -72,6 +97,9 @@ async function download() {
       </div>
       <div v-if="bundle" class="r-dl-box">
         <button type="button" class="r-btn r-primary r-lg" :disabled="!canDownload || downloading" @click="download" aria-describedby="r-dl-why">{{ downloading ? 'Preparing download…' : 'Download ZIP' }}</button>
+        <span v-if="canDownload && doneLocations.length > 1" class="r-bv-loczip"><label class="r-sr" for="r-bv-loc">One location</label>
+          <select id="r-bv-loc" v-model="locZip"><option value="">One location…</option><option v-for="[lid, lname] in doneLocations" :key="lid" :value="lid">{{ lname }}</option></select>
+          <button type="button" class="r-btn r-sm" :disabled="!locZip" @click="downloadLocation">Download location ZIP</button></span>
         <span id="r-dl-why" class="r-xs r-muted">{{ !bundle ? '' : canDownload ? 'PDF + XLSX per register, README and index.csv' : bundle.status === 'failed' ? 'Nothing to download: generation failed.' : 'Available when generation finishes.' }}</span>
       </div>
     </div>
@@ -85,7 +113,8 @@ async function download() {
         <span class="r-small r-muted" aria-live="polite"><template v-if="polling && !terminal"><span class="r-spinner" aria-hidden="true"></span> Updating from the server…</template><template v-else-if="terminal">Final status</template></span>
       </div>
       <div class="r-progress r-bprog" role="progressbar" :aria-valuenow="bundle.done || 0" aria-valuemin="0" :aria-valuemax="bundle.total || 0" :aria-label="'Formats generated: ' + (bundle.done || 0) + ' of ' + (bundle.total || 0)"><span :style="{width: pct + '%'}"></span></div>
-      <p class="r-small" data-test="bundle-progress"><strong>{{ bundle.done || 0 }}</strong> of <strong>{{ bundle.total || 0 }}</strong> registers generated<template v-if="missingTotal"> · {{ missingTotal }} missing facts reported</template></p>
+      <p class="r-small" data-test="bundle-progress"><strong>{{ bundle.done || 0 }}</strong> of <strong>{{ bundle.total || 0 }}</strong> registers generated<template v-if="missingTotal"> · {{ missingTotal }} missing facts reported</template><template v-if="blockedCount"> · {{ blockedCount }} blocked</template><template v-if="reusedCount"> · {{ reusedCount }} reused unchanged from the previous version</template></p>
+      <p v-if="bundle.origin?.saved_name || bundle.origin?.preset_title" class="r-xs r-muted r-m0">{{ bundle.origin.saved_name ? (bundle.origin.scheduled ? 'Scheduled run of “' : 'Saved preset “') + bundle.origin.saved_name + '”' : 'Quick bundle: ' + bundle.origin.preset_title }}<template v-if="bundle.origin.contractor"> · {{ bundle.origin.contractor }}</template></p>
       <p v-if="bundle.status === 'partial'" class="r-alert r-warn">Some registers could not be generated. The ZIP contains the ones that were; failed items are listed below with the reason.</p>
       <p v-if="bundle.status === 'failed'" class="r-alert r-err">Generation failed. See item errors below, fix the data and generate again.</p>
     </section>
@@ -128,19 +157,20 @@ async function download() {
           <tbody>
             <tr v-for="(it, n) in bundle.items" :key="n">
               <td class="r-num">{{ n + 1 }}</td>
-              <td><RLink :to="'/records/workspace/library/' + encodeURIComponent(it.format_id)">{{ it.form_code ? it.form_code + ' · ' : '' }}{{ it.format_id }}</RLink></td>
+              <td><RLink :to="'/records/workspace/library/' + encodeURIComponent(it.format_id)">{{ it.form_code ? it.form_code + ' · ' : '' }}{{ it.format_id }}</RLink><br v-if="it.pdf_path"><span v-if="it.pdf_path" class="r-xs r-muted r-mono">{{ it.pdf_path }}</span></td>
               <td>{{ it.location_name || locationName(it.location_id) }}</td>
               <td>{{ it.period }}</td>
-              <td><span class="r-badge" :class="BUNDLE_STATUS[it.status]?.cls">{{ BUNDLE_STATUS[it.status]?.label || it.status }}</span><br><span v-if="it.error" class="r-xs r-err-text">{{ it.error }}</span><ul v-if="it.blockers?.length" class="r-xs r-err-text r-blockers" :aria-label="'Blockers of item ' + (n + 1)"><li v-for="(b, k) in it.blockers" :key="k"><span class="r-mono">{{ b.code }}</span><template v-if="b.field"> · {{ b.field }}</template> — {{ b.message }}</li></ul></td>
+              <td><span v-if="it.blocked" class="r-badge r-warn">Blocked</span><span v-else class="r-badge" :class="BUNDLE_STATUS[it.status]?.cls">{{ BUNDLE_STATUS[it.status]?.label || it.status }}</span><span v-if="it.reused_from" class="r-badge r-outline">Reused</span><br><span v-if="it.blocked" class="r-xs" data-test="item-blocked">{{ it.blocked }}</span><span v-else-if="it.error" class="r-xs r-err-text">{{ it.error }}</span><ul v-if="it.blockers?.length" class="r-xs r-err-text r-blockers" :aria-label="'Blockers of item ' + (n + 1)"><li v-for="(b, k) in it.blockers" :key="k"><span class="r-mono">{{ b.code }}</span><template v-if="b.field"> · {{ b.field }}</template> — {{ b.message }}</li></ul></td>
               <td class="r-num">{{ it.pages ?? '—' }}</td>
               <td class="r-num"><span v-if="it.missing_count" class="r-badge r-warn">{{ it.missing_count }}</span><span v-else-if="it.status === 'done'">0</span><span v-else>—</span></td>
-              <td><a v-if="it.status === 'done'" :href="itemUrl(it, n)" target="_blank" rel="noopener" @click="pdf($event, itemUrl(it, n))">Open PDF</a><span v-else class="r-xs r-muted">{{ it.status === 'failed' ? 'Not generated' : 'Not ready' }}</span></td>
+              <td><template v-if="it.status === 'done'"><button type="button" class="r-link-btn" :aria-label="'View ' + (it.form_code || it.format_id) + ' inline'" @click="viewing = it">View</button> · <a :href="itemUrl(it, n)" target="_blank" rel="noopener" @click="pdf($event, itemUrl(it, n))">Open PDF</a></template><span v-else class="r-xs r-muted">{{ it.blocked ? 'Blocked' : it.status === 'failed' ? 'Not generated' : 'Not ready' }}</span></td>
             </tr>
           </tbody>
         </table>
       </div>
       <p class="r-xs r-muted r-card-body">Outputs are prepared from your data; legal certification remains with your compliance reviewer. Missing facts are left blank in the register and listed in index.csv.</p>
     </section>
+    <PdfViewer v-if="viewing" :bundle-id="id" :item="viewing" @close="viewing = null" />
     <div v-if="bundle && view !== 'package'" class="r-form-actions">
       <button type="button" class="r-btn r-primary" :disabled="!terminal" @click="emit('next')">{{ view === 'processing' ? 'Continue to Preview' : 'Continue to Delivery' }}</button>
       <span v-if="!terminal" class="r-small r-muted">Available when generation finishes.</span>
@@ -153,4 +183,6 @@ async function download() {
 .r-bprog{margin:14px 0 8px}
 .r-err-text{color:var(--r-err)}
 .r-m0{margin:0}
+.r-bv-loczip{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.r-bv-loczip select{min-height:32px;max-width:100%}
 </style>

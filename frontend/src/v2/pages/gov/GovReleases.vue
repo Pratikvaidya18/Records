@@ -24,7 +24,25 @@ const form = reactive({open: false, title: '', note: '', layouts: [], rules: [],
 const drafts = reactive({layouts: [], rules: [], configs: [], changes: []});
 
 async function loadList() { list.value = (await g('/releases')).items || []; }
-async function loadRel(id) { rel.value = id ? await g('/releases/' + encodeURIComponent(id)) : null; rb.value = null; if (rel.value?.status === 'published' && can('release.publish')) rb.value = await g(`/releases/${id}/rollback-preview`); }
+async function loadRel(id) {
+  rel.value = id ? await g('/releases/' + encodeURIComponent(id)) : null; rb.value = null; pp.data = null; pp.from = ''; pp.ack = false;
+  if (rel.value?.status === 'published' && can('release.publish')) rb.value = await g(`/releases/${id}/rollback-preview`);
+  if (rel.value?.status === 'approved' && can('release.publish')) await loadPublishPreview();
+}
+// Publishing asks for the date the new versions take effect (default: the
+// next wage period) and warns before back-dating over locked packs.
+const pp = reactive({from: '', to: '', ack: false, data: null});
+async function loadPublishPreview() {
+  pp.data = await g(`/releases/${rel.value.id}/publish-preview` + (pp.from ? '?effective_from=' + pp.from : ''));
+  if (!pp.from) pp.from = pp.data.default_effective_from;
+}
+const lockedPacks = computed(() => (pp.data?.layouts || []).flatMap(l => (l.locked_packs || []).map(k => ({...k, label: l.label}))));
+const backdated = computed(() => pp.from && pp.from < new Date().toISOString().slice(0, 10));
+async function publish() {
+  await act('publish', {note: note.value, effective_from: pp.from, ...(pp.to ? {effective_to: pp.to} : {}), acknowledge_locked_packs: pp.ack},
+    `Published. Wage periods from ${pp.from} use the new versions; earlier periods keep the previous ones.`);
+  if (error.value?.code === 'backdated_over_locked_packs') await loadPublishPreview().catch(() => {});
+}
 async function load() {
   loading.value = true; error.value = null;
   try { await Promise.all([loadList(), loadRel(route.query.release)]); } catch (e) { error.value = e; } finally { loading.value = false; }
@@ -59,6 +77,7 @@ async function runSandbox() {
 const isMaker = computed(() => rel.value && rel.value.maker_id === me());
 const isChecker = computed(() => rel.value && rel.value.checker_id === me());
 const ev = computed(() => rel.value?.evidence);
+function dayBefore(d) { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - 1); return t.toISOString().slice(0, 10); }
 const ACTIONS = {created: 'Created', edited: 'Edited', submitted: 'Submitted for review', approved: 'Approved', rejected: 'Rejected', 'changes requested': 'Changes requested', published: 'Published', 'rolled back': 'Rolled back'};
 </script>
 
@@ -109,7 +128,9 @@ const ACTIONS = {created: 'Created', edited: 'Edited', submitted: 'Submitted for
         <div v-for="it in rel.items" :key="it.kind + it.id" class="gr-item">
           <p><span class="r-badge r-outline">{{ KIND_TEXT[it.kind] }}</span> <strong>{{ it.label }}</strong><span v-if="it.revision" class="r-xs r-muted"> · revision {{ it.revision }}</span><span v-if="it.scope" class="r-xs r-muted"> · {{ it.scope === 'org' ? 'only ' + it.target_org_name : 'all organisations' }}</span></p>
           <details v-if="it.entry"><summary>Printed columns ({{ it.entry.columns.length }})</summary><ol class="r-small"><li v-for="c in it.entry.columns" :key="c.key">{{ c.label }} <span class="r-muted">← {{ c.binding }}</span></li></ol></details>
-          <details v-if="it.changes_from_base?.length" open><summary>Changes from the original format ({{ it.changes_from_base.length }})</summary><ul class="r-small"><li v-for="(c, k) in it.changes_from_base" :key="k">{{ c.label }}: {{ c.kind.replace(/_/g, ' ') }} ({{ c.before || '—' }} → {{ c.after || '—' }})</li></ul></details>
+          <details v-if="it.changes_from_published?.length" open><summary>Changes from published version {{ it.published_version }} ({{ it.changes_from_published.length }})</summary><ul class="r-small"><li v-for="(c, k) in it.changes_from_published" :key="k">{{ c.label }}: {{ c.kind.replace(/_/g, ' ') }} ({{ c.before || '—' }} → {{ c.after || '—' }})</li></ul></details>
+          <details v-if="it.timeline?.length"><summary>Versions in force ({{ it.timeline.length }})</summary><ol class="r-xs"><li v-for="v in it.timeline" :key="v.id">Version {{ v.version }}: {{ v.effective_from || 'start' }} → {{ v.effective_to || 'open' }} <span class="r-badge" :class="STATUS_TONE[v.status]">{{ STATUS_TEXT[v.status] }}</span></li></ol></details>
+          <details v-if="it.changes_from_base?.length && !it.changes_from_published?.length" open><summary>Changes from the original format ({{ it.changes_from_base.length }})</summary><ul class="r-small"><li v-for="(c, k) in it.changes_from_base" :key="k">{{ c.label }}: {{ c.kind.replace(/_/g, ' ') }} ({{ c.before || '—' }} → {{ c.after || '—' }})</li></ul></details>
           <p v-if="it.rule" class="r-small">Source: {{ it.rule.param.provenance.source }} <span class="r-badge r-outline">{{ it.rule.param.provenance.status }}</span> · {{ it.rule.interval }} · reason: {{ it.rule.reason }}</p>
           <ul v-if="it.config" class="r-small"><li v-for="(v, k) in it.config.labels" :key="k">{{ k }} → “{{ v }}”</li><li v-for="(v, k) in it.config.workflow" :key="k">{{ k }} = {{ v ? 'on' : 'off' }}</li></ul>
           <pre v-if="it.change" class="gr-pre">{{ JSON.stringify(it.change.payload, null, 2) }}</pre>
@@ -145,7 +166,21 @@ const ACTIONS = {created: 'Created', edited: 'Edited', submitted: 'Submitted for
           </template>
           <template v-if="can('release.publish') && rel.status === 'approved'">
             <p v-if="isMaker || isChecker" class="r-alert r-warn">You made or checked this release, so you cannot publish it.</p>
-            <button v-else type="button" class="r-btn r-primary" :disabled="!!busy" @click="act('publish', {note}, 'Published. The new versions are live in the library and the engine.')">Publish release</button>
+            <template v-else>
+              <div class="r-form-grid">
+                <label class="r-field"><span>In force from (first day it applies)</span><input v-model="pp.from" type="date" aria-label="Effective from" @change="loadPublishPreview().catch(e => { error = e; })" /></label>
+                <label class="r-field"><span>In force until (optional)</span><input v-model="pp.to" type="date" aria-label="Effective to" :min="pp.from" /></label>
+              </div>
+              <p class="r-xs r-muted">Default {{ pp.data?.default_effective_from || 'the start of next month' }}: the next wage period. Wage periods before this date keep the version in force then.</p>
+              <div v-for="l in pp.data?.layouts || []" :key="l.format_id" class="gr-tl"><p class="r-small r-m0"><strong>{{ l.label }}</strong> — versions in force</p>
+                <ol class="r-xs"><li v-for="v in l.timeline" :key="v.id">Version {{ v.version }}: {{ v.effective_from || 'start' }} → {{ v.effective_to || 'open' }} <span class="r-badge" :class="STATUS_TONE[v.status]">{{ STATUS_TEXT[v.status] }}</span><span v-if="v.effective_from >= pp.from && v.status === 'active'" class="r-badge r-warn">will be replaced</span><span v-else-if="v.status === 'active' && (!v.effective_to || v.effective_to >= pp.from)" class="r-badge r-info">ends {{ dayBefore(pp.from) }}</span></li>
+                  <li v-if="!l.timeline.length">No earlier version: the new version applies from {{ pp.from }}.</li></ol></div>
+              <div v-if="backdated && lockedPacks.length" class="r-alert r-warn" role="alert"><div><strong>This date is in the past.</strong> {{ lockedPacks.length }} locked pack(s) already printed the previous version for these periods; they stay as they are.
+                <ul class="r-xs"><li v-for="k in lockedPacks.slice(0, 10)" :key="k.bundle_id + k.period">{{ k.label }} · {{ k.period }} · pack {{ k.bundle_id }}</li></ul>
+                <label class="r-check"><input v-model="pp.ack" type="checkbox" aria-label="Publish over locked packs" /> I understand: publish from this date anyway</label></div></div>
+              <p v-else-if="backdated" class="r-alert r-info">This date is in the past. No locked pack is affected; bundles generated again will use the new version.</p>
+              <button type="button" class="r-btn r-primary" :disabled="!!busy || !pp.from || (backdated && lockedPacks.length && !pp.ack)" @click="publish">Publish release from {{ pp.from || '…' }}</button>
+            </template>
           </template>
           <template v-if="can('release.publish') && rel.status === 'published' && rb">
             <h3>Rollback</h3>
@@ -182,5 +217,7 @@ const ACTIONS = {created: 'Created', edited: 'Edited', submitted: 'Submitted for
 .gr-actions{display:grid;gap:10px;margin:14px 0;padding:12px;border-radius:12px;background:var(--r-surface-2)}
 .gr-actions:empty{display:none}
 .gr-hist{display:grid;gap:6px;padding-left:18px}
+.gr-tl{border:1px solid var(--r-rule);border-radius:10px;padding:8px 10px;background:#fff}
+.gr-tl ol{margin:4px 0 0;padding-left:18px}
 @media (max-width: 900px){.gr-grid{grid-template-columns:1fr}.gr-people{grid-template-columns:1fr}}
 </style>
