@@ -387,6 +387,8 @@ expected date, source, status, item id; a watched date no longer listed has been
 (kind `reminder`) to the platform org once a week per due/stale family (`s.FreshnessReviewNotify`) and one per
 quarterly batch (`s.FreshnessQuarterlyEnsure`, idempotent; safe for N's scheduler to call).
 
+**D-022 (20 Oct 2026).** All conflicts resolved: notified Karnataka (22 May 2026) and Haryana rates prevail in `mwFloor` step 2a (owner rows kept for history); the EPFO extension is applied as the effective due date in `addUniverse` (returns_universe.go, original date in the note; R's conflict test updated); switch date 21 Nov 2025.
+
 **To R / N (returns calendar).** Conflict VC-014: EPFO extended the September 2026 ECR / PF remittance to 31 Oct 2026
 (circular 13.10.2026, secondary); the owner calendar row has 15 Oct 2026. Not changed by V.
 
