@@ -77,6 +77,12 @@ async function runSandbox() {
 const isMaker = computed(() => rel.value && rel.value.maker_id === me());
 const isChecker = computed(() => rel.value && rel.value.checker_id === me());
 const ev = computed(() => rel.value?.evidence);
+// foldIssues shows each distinct warning once, with how often it occurs.
+function foldIssues(list) {
+  const m = new Map();
+  for (const i of list || []) { if (i.level === 'info') continue; const k = i.level + '|' + i.message; if (m.has(k)) m.get(k).n++; else m.set(k, {...i, n: 1}); }
+  return [...m.values()];
+}
 function dayBefore(d) { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - 1); return t.toISOString().slice(0, 10); }
 const ACTIONS = {created: 'Created', edited: 'Edited', submitted: 'Submitted for review', approved: 'Approved', rejected: 'Rejected', 'changes requested': 'Changes requested', published: 'Published', 'rolled back': 'Rolled back'};
 </script>
@@ -142,7 +148,7 @@ const ACTIONS = {created: 'Created', edited: 'Edited', submitted: 'Submitted for
           <p class="r-small">{{ ev.summary }}</p>
           <p class="r-xs r-muted">Content hash {{ ev.content_hash.slice(0, 16) }}… · result hash {{ ev.result_hash.slice(0, 16) }}… · demo dataset {{ (ev.dataset_hashes?.synthetic_demo || '').slice(0, 24) }}…</p>
           <ul class="r-small"><li v-for="l in ev.layouts" :key="l.layout_id">{{ l.title }}: {{ l.tests.filter(t => t.passed).length }}/{{ l.tests.length }} tests passed · baseline {{ l.baseline }}<template v-for="(d, k) in l.diffs" :key="k">; {{ d.cells_changed }} cell(s) differ, columns +{{ d.columns_added.length }}/−{{ d.columns_removed.length }}</template> · page snapshot {{ l.pdf_sha256?.slice(0, 12) }}…
-            <ul v-if="l.issues.filter(i => i.level !== 'info').length"><li v-for="(i, k) in l.issues.filter(i => i.level !== 'info')" :key="k"><span class="r-badge" :class="ISSUE_TONE[i.level]">{{ i.level }}</span> {{ i.message }}</li></ul></li></ul>
+            <ul v-if="foldIssues(l.issues).length"><li v-for="(i, k) in foldIssues(l.issues)" :key="k"><span class="r-badge" :class="ISSUE_TONE[i.level]">{{ i.level }}</span> {{ i.message }}<strong v-if="i.n > 1"> (×{{ i.n }})</strong></li></ul></li></ul>
           <p v-if="ev.rules" class="r-small">Rules on the demo dataset: {{ ev.rules.baseline.findings }} findings before, {{ ev.rules.candidate.findings }} after (+{{ ev.rules.added.length }}, −{{ ev.rules.removed.length }}, ~{{ ev.rules.changed.length }}); {{ ev.rules.parameters_changed.length }} parameter value(s) change.</p>
           <a class="r-small" :href="`/records/workspace/governance/sandbox?run=${ev.id}`" @click.prevent="navigate(`/records/workspace/governance/sandbox?run=${ev.id}`)">Open the full evidence</a>
         </div>

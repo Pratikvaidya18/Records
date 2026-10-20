@@ -131,7 +131,7 @@ CL-RUN-04 `GET/POST /rr/template-resolver`, `GET /rr/template-status?key=` (`blo
 **Safe calculations.** The binding grammar gains `op.sum|diff|product:<numeric bindings>` and `op.count:att=<code>`
 (`library/ops.go`, resolved in `statutory/ops.go`); nothing is evaluated as an expression. **Page setup**
 (`statutory.PageSetup`, passed by `statutory.WithPageSetup(ctx)`): minimum size, margins, watermark zone; bundles of
-builder formats use it via `s.govRenderContext`. **Dry run** `(*statutory.Renderer).Inspect` returns cells and the
+builder formats use it via `govRenderPage` (the page setup of the version used). **Dry run** `(*statutory.Renderer).Inspect` returns cells and the
 page plan without printing.
 
 **Runtime layering.** Published builder formats are merged into a clone of the catalogue (`library.Clone` + `Merge`;
@@ -151,6 +151,31 @@ APPLICABILITY_MATRIX, STATE_ACT_COVERAGE, RECOGNITION_SCHEMA and TEMPLATE_INVENT
 workbook (`tools/owner_rr/build_obligations.py`; source sha256 recorded; owner_supplied_unverified; the xlsx is not
 committed). Each obligation is linked to a library format when the form number and state match (HIGH); others are
 REVIEW / LOW / NOT_FOUND and appear in the resolver queue (OPS-TPL-01) and the tenant resolver (CL-RUN-04).
+
+**Date-wise versions.** Every publication carries `effective_from` (YYYY-MM-DD) and optional `effective_to`.
+`POST /gov/releases/{id}/publish` takes `effective_from` (default: first day of next month), `effective_to` and
+`acknowledge_locked_packs`; a past date over locked final packs of that format (H's `FinalPackLock`) answers 409
+`backdated_over_locked_packs` with `locked_packs` until acknowledged. Publishing clips the version in force to the
+day before and supersedes later-starting ones; rollback restores both. `GET /gov/releases/{id}/publish-preview
+?effective_from=` returns the default date, the timeline and the locked packs per layout. A wage period uses the
+version in force on its first day (else one that starts inside it): `s.govEntryFor(orgID, formatID, period)` is used
+by bundles (`renderItem`) and the library preview (`?period=`); the library listing shows the version in force
+today. Release items carry `timeline`, `changes_from_published` and `published_version`; `/gov/publications`
+carries `effective_from`, `effective_to`, `layout_id`, `replaces_base`.
+
+**Editing a published format.** `POST /gov/layouts/{id}/edit-published` `{publication_id, expected_revision}` starts a
+new draft revision from that version's draft (409 `history_pruned` if gone); `/diff?from=published` and the submit
+step show what changed against it.
+
+**PG-17 (formats with no data bindings).** A bundle item whose layout has no column or header bound to employee or
+wage data (only serial, signature, location, org, period or hand-filled columns) fails as blocked with code
+`NO_DATA_BINDINGS` ("Layout has no data bindings … open it in the register builder") instead of printing an empty
+register as done. `GET /gov/library/needs-bindings?q=` lists those catalogue formats (62 of 701 by this rule; the gap
+row counted 94 with a looser definition) with the fixing draft's `layout_id`. `POST /gov/layouts` with
+`{start: "copy", format_id, replace: true}` drafts a fix under the same format id (one open fix per format; a second
+gets 409 `already_fixing` with `layout_id`); once published it overrides the catalogue entry from its effective date
+(`library.Catalogue.Override` on a clone). **For Q:** D changed only `renderItem` in `bundles.go` (version lookup
+and the blocker); bundle presets are Q's. A preset that includes such a format will show it as blocked.
 
 ## Workstream F notes (validation rules and masters)
 
