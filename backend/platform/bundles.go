@@ -363,6 +363,12 @@ func (s *Server) createBundle(w http.ResponseWriter, a *authCtx, req workforce.B
 			Msg: "no format is applicable to this request; nothing to prepare", Extra: map[string]any{"not_rendered": b.Skipped}}
 	}
 	s.quickStamp(&b, origin, a) // phase 2 Q: preset and the previous version whose unchanged items are reused (bundle_output.go)
+	if s.preblockBundle(&b) {   // phase 2 Q (PG-L09): every item blocked by validation rules: finished now, nothing queued or charged
+		if err := s.repo.PutBundle(b); err != nil {
+			return Bundle{}, repoErr(err)
+		}
+		return b, nil
+	}
 	// One org cannot queue unbounded render work for the shared workers.
 	s.bundleMu.Lock()
 	active, err := s.repo.ListBundlesByStatus("queued", "running")
