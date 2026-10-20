@@ -346,3 +346,29 @@ func init() {
 		roleTable[id] = d
 	}
 }
+
+// phase 2: connectors (workstream I) — HRMS / payroll connectors and module
+// connectors to sister ComplyMgmt.ai products (connectors*.go). Every tenant
+// role reads the integrations catalogue and the module cards and may open a
+// subscribed module (module.open mints a signed hand-off); tenant
+// administrators configure, test and sync connectors (connector.manage).
+// The platform billing and platform administrators record module
+// subscriptions (module.entitle, local plan data).
+func init() {
+	for id, d := range roleTable {
+		var add []string
+		switch {
+		case id == "platform_admin" || id == "billing_admin":
+			add = []string{"module.entitle"}
+		case contains(d.OrgKinds, "platform") || strings.HasPrefix(id, "karma_") || !contains(d.Caps, "workspace.read"):
+			continue
+		default:
+			add = []string{"connector.read", "module.read", "module.open"}
+			if d.Admin {
+				add = append(add, "connector.manage")
+			}
+		}
+		d.Caps = caps(d.Caps, add)
+		roleTable[id] = d
+	}
+}
