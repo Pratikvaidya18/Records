@@ -310,6 +310,16 @@ const fieldIssues = computed(() => {
   return m;
 });
 function colIssues(i) { return Object.entries(fieldIssues.value).filter(([f]) => f.startsWith(`entry.columns[${i}]`)).flatMap(([, v]) => v); }
+// shownIssues folds repeated messages into one line with a count, errors first.
+const shownIssues = computed(() => {
+  const m = new Map();
+  for (const i of val.value?.issues || []) {
+    const k = i.level + '|' + i.message;
+    if (m.has(k)) m.get(k).n++; else m.set(k, {...i, n: 1});
+  }
+  const rank = {error: 0, warning: 1, info: 2};
+  return [...m.values()].sort((x, y) => rank[x.level] - rank[y.level]);
+});
 const unconfirmedIssues = computed(() => (val.value?.issues || []).filter(i => i.code === 'unconfirmed_binding').length);
 async function confirmAllAndRevalidate() { confirmAll(); await validate(); }
 // expectFromSample records a printed cell as an expected value, so nobody has
@@ -728,7 +738,7 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
                 <p class="r-alert" :class="val.ok ? 'r-ok' : 'r-err'" role="status"><strong>{{ val.ok ? 'Ready for approval.' : `${val.counts.error || 0} problem(s) to fix before approval.` }}</strong>&nbsp;{{ val.counts.warning || 0 }} warning(s). Revision {{ val.revision }}<span v-if="valStale"> — the layout changed since; validate again.</span></p>
                 <p class="r-small r-muted">{{ val.note }}</p>
                 <p v-if="unconfirmedIssues" class="r-alert r-info">{{ unconfirmedIssues }} of these are suggested fields waiting for a yes. <button v-if="write" type="button" class="r-btn r-sm r-primary" @click="confirmAllAndRevalidate">Confirm all suggested fields and validate again</button></p>
-                <ul class="gb-issues"><li v-for="(i, k) in val.issues" :key="k"><span class="r-badge" :class="ISSUE_TONE[i.level]">{{ i.level }}</span> {{ i.message }} <button v-if="i.code !== 'unconfirmed_binding' || !write" type="button" class="r-link-btn r-xs" @click="go(issueStep(i))">Fix in “{{ STEP_NAME[issueStep(i)] }}”</button></li></ul>
+                <ul class="gb-issues"><li v-for="(i, k) in shownIssues" :key="k"><span class="r-badge" :class="ISSUE_TONE[i.level]">{{ i.level }}</span> {{ i.message }}<strong v-if="i.n > 1"> (×{{ i.n }})</strong> <button v-if="i.code !== 'unconfirmed_binding' || !write" type="button" class="r-link-btn r-xs" @click="go(issueStep(i))">Fix in “{{ STEP_NAME[issueStep(i)] }}”</button></li></ul>
                 <p v-for="t in emptyTests" :key="'e' + t.id" class="r-alert r-warn">Test “{{ t.name }}” printed no rows for {{ draft.tests.find(x => x.id === t.id)?.location }} in {{ draft.tests.find(x => x.id === t.id)?.period }}: nothing in that month fits this register. Pick another location or month above, or set the test kind to “Boundary”.</p>
                 <h3>Test results</h3>
                 <ul class="gb-issues"><li v-for="tr in val.tests" :key="tr.id"><span class="r-badge" :class="tr.passed ? 'r-ok' : 'r-err'">{{ tr.passed ? 'Passed' : 'Failed' }}</span> <strong>{{ tr.name }}</strong> · {{ tr.rows }} row(s), {{ tr.pages }} page(s) on {{ tr.page_size }}, {{ tr.missing }} missing value(s)<ul v-if="tr.failures.length" class="r-small"><li v-for="(f, k) in tr.failures" :key="k">{{ f }}</li></ul></li></ul>
