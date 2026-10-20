@@ -276,7 +276,7 @@ func TestRLRequestAndReminder(t *testing.T) {
 		t.Fatalf("request %d %s", r.Status, r.Body)
 	}
 	rq := r.json(t)
-	if rq["status"] != "open" || !strings.Contains(string(r.Body), "emp.designation") {
+	if rq["status"] != "sent" || !strings.Contains(string(r.Body), "emp.designation") {
 		t.Fatalf("request %s", r.Body)
 	}
 	if dup := c.do("POST", "/readiness/requests", rlScope(blanked, loc, "2025-10", map[string]any{"group_id": "col:Employees.designation", "assignee_id": uid})); dup.Status != http.StatusConflict {
