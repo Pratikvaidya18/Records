@@ -62,9 +62,9 @@ func init() {
 				c.unchk(r, "no annual earned-leave entitlement in the owner's leave matrix for "+p.loc.State)
 				return nil, false
 			}
-			per := roundHalfUp(quo(new(big.Rat).SetFloat64(*lp.EarnedLeave), mustDec("12")), 2)
+			per := roundHalfUp(quo(ruleRat(*lp.EarnedLeave), mustDec("12")), 2)
 			if earned.Cmp(per) < 0 {
-				f := c.nf(r, p, "", "leave_earned", num(earned), "≥ "+num(per)+" ("+num(new(big.Rat).SetFloat64(*lp.EarnedLeave))+" days a year)", "Leave accrual mismatch with the state leave policy.")
+				f := c.nf(r, p, "", "leave_earned", num(earned), "≥ "+num(per)+" ("+num(ruleRat(*lp.EarnedLeave))+" days a year)", "Leave accrual mismatch with the state leave policy.")
 				f.Rule = lp.Provenance
 				return []workforce.Finding{f}, true
 			}
