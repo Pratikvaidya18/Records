@@ -151,6 +151,7 @@ func (s *Server) buildCalendar(in alertsCalendarInput) ([]CalendarItem, []string
 	out = append(out, s.alertsLicences(in, byID, end)...)
 	out = append(out, s.alertsRequests(in, byID, inWindow)...)
 	out = append(out, s.alertsTasks(in, byID, inWindow)...)
+	out = append(out, s.readinessCalendar(in.OrgID, inWindow, in.Today)...) // workstream T: pending readiness inputs
 	for i := range out {
 		if l, ok := byID[out[i].LocationID]; ok {
 			out[i].LocationName, out[i].EntityID = l.Name, l.EntityID
@@ -412,6 +413,9 @@ func (s *Server) alertsRequests(in alertsCalendarInput, byID map[string]alertsLo
 		it := CalendarItem{ID: "req:" + r.ID, Kind: "missing_data", Title: title, DueDate: due, State: r.Status, Recurrence: "once",
 			Link: "/records/workspace/runs/" + r.BundleID + "/requests?request=" + r.ID, Source: "Missing-information requests",
 			Assignees: []string{who}, LocationIDs: r.LocationIDs}
+		if r.BundleID == "" { // workstream T: a request from the readiness ledger belongs to a dataset, not a bundle
+			it.Link = "/records/workspace/data?dataset=" + r.DatasetID
+		}
 		if len(r.LocationIDs) == 1 {
 			it.LocationID = r.LocationIDs[0]
 		}

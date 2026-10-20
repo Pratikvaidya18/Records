@@ -227,3 +227,21 @@ and `RECORDS_NOTIFY_LIVE=1`; until then messages stay "not sent — channel not 
 behind `alertsRepo`. Scheduler: `RECORDS_REMINDER_INTERVAL` (off when unset); idempotent per item, recipient, stage, channel and day.
 **To R.** Set `ownerPenaltyMatrixLoader` (alerts_penalties.go) to return the G_PENALTY_MATRIX rows; the penalty screen then shows them
 beside the public-source entries as owner_supplied_unverified.
+
+## Workstream T notes (tailored input template, register readiness ledger)
+
+**Template.** `GET /templates/input.xlsx?scope=…`, `POST /templates/input.xlsx`, `GET|POST /templates/requirements`, `POST /templates/check`
+(`template_tailored.go`, details in `INPUT_TEMPLATE.md`). Applicable outputs whose layout has no data bindings (PG-17) are listed as
+`unbound_layouts`, never asked for in the template.
+**Readiness ledger.** `GET /readiness/ledger` (read), `POST /readiness/refresh` (stores the scope's snapshot, announces outputs that became
+possible: in-app notification `kind: readiness` and an assistant message with card `readiness_unlock` in the user's MySpace conversation),
+`GET /readiness/question` (next small group), `POST /readiness/answers` (new dataset version, provenance "supplied in chat by <user>",
+through B's `applyAnswers`), `POST /readiness/declarations` ("none this period" per event sheet, location and month; each stored as a
+`RecordEvidence` with `subject_type: declaration`), `POST /readiness/requests` (B's `InfoRequest` with `bundle_id` empty and `dataset_id`
+set; answered and accepted through B's `/requests/{id}/answer|decision` unchanged). State in `DATA_DIR/readiness/<org>.json`.
+**To N — reminders.** `s.readinessCalendar(orgID, inWindow, today)` returns pending readiness groups as `missing_data` calendar items
+(id `rdy:<dataset>:<group>`, due seven days after the group was first seen, link to the dataset page); one line in `buildCalendar` adds
+them, so N's rules, stages and channels apply unchanged. Groups sent as requests are chased through the request (`alertsRequests`).
+**To B.** Requests created from the ledger have no bundle: the requests screen should open them from the dataset
+(`/records/workspace/data?dataset=<id>`) when `bundle_id` is empty; N's request reminders already link there for such requests
+(one line in `alertsRequests`).
