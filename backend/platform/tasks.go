@@ -145,7 +145,7 @@ func (s *Server) hBuildTask(a *authCtx, in hTaskInput) (WorkTask, *apiError) {
 	if in.Severity == "" {
 		in.Severity = "medium"
 	}
-	days, ok := hTaskSLA.Days[in.Severity]
+	days, ok := s.kTaskSLA(a.Org.ID).Days[in.Severity] // workstream K: tasks.sla_days (settings.go)
 	if !ok {
 		return WorkTask{}, errf(http.StatusBadRequest, "invalid_severity", "severity must be critical, high, medium or low")
 	}
@@ -490,7 +490,8 @@ func (s *Server) hSweepSLA(orgID string) map[string]int {
 	}
 	now := s.now()
 	today := now.Format("2006-01-02")
-	soon := now.AddDate(0, 0, hTaskSLA.DueSoonDays).Format("2006-01-02")
+	sla := s.kTaskSLA(orgID) // workstream K: tasks.* settings (settings.go)
+	soon := now.AddDate(0, 0, sla.DueSoonDays).Format("2006-01-02")
 	var admins []User
 	if us, err := s.repo.ListUsers(orgID); err == nil {
 		org, _ := s.repo.Org(orgID)
@@ -516,7 +517,7 @@ func (s *Server) hSweepSLA(orgID string) map[string]int {
 			late := int(now.Sub(d).Hours() / 24)
 			send(t, t.OwnerID, "overdue", 1, fmt.Sprintf("Overdue by %d day(s): %s (due %s)", late, t.Title, t.DueDate))
 			level := 1
-			if late >= hTaskSLA.EscalateAfter {
+			if late >= sla.EscalateAfter {
 				level = 2
 				for _, ad := range admins {
 					if ad.ID != t.OwnerID {
@@ -553,7 +554,7 @@ func (s *Server) hHandleTaskSLA(w http.ResponseWriter, r *http.Request, _ params
 	rows := []map[string]any{}
 	for _, t := range list {
 		v := hTaskView(t, now)
-		if t.Status != "done" && (v["overdue"].(bool) || t.Escalation > 0 || t.DueDate <= now.AddDate(0, 0, hTaskSLA.DueSoonDays).Format("2006-01-02")) {
+		if t.Status != "done" && (v["overdue"].(bool) || t.Escalation > 0 || t.DueDate <= now.AddDate(0, 0, s.kTaskSLA(a.Org.ID).DueSoonDays).Format("2006-01-02")) {
 			rows = append(rows, v)
 		}
 	}
@@ -567,7 +568,7 @@ func (s *Server) hHandleTaskSLA(w http.ResponseWriter, r *http.Request, _ params
 			hist = append(hist, c)
 		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"policy": hTaskSLA, "attention": rows, "chasers": hist,
+	writeJSON(w, http.StatusOK, map[string]any{"policy": s.kTaskSLA(a.Org.ID), "attention": rows, "chasers": hist,
 		"note": "Chasers are in-app only: no email or SMS is sent."})
 	return nil
 }
