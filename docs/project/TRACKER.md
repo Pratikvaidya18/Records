@@ -41,7 +41,15 @@ Legend: **Done** = built, own tests pass, screens on GitHub. **In progress** = a
 | X | BRD / PRD traceability: every R01–R18 clause, the 7 journeys and acceptance criteria checked against code and tests, with status and owner | In progress |
 | V | Legal data freshness: every rate, slab, ceiling, due date and Labour Code notification checked for newer notifications (owner's 2026 notifications and gazettes plus public sources); "as of / last verified" shown; stale warnings | In progress |
 | L | Live-data regression on the transferred client files (approved, D-019): intake, mapping hit rate, conversion, validation by tier, bundles, returns; anonymised results only; copies deleted after | In progress |
+| Y | Contractor compliance for principal employers: contractor uploads, checks, RAG per contractor / site / month, PE dashboard, payment-release recommendation (advisory), chasers | In progress |
+| O1 | Employee documents (wage slips, employment cards, service certificates, leave cards) and digital signing (PAdES, DSC / eSign provider pluggable) and bound-register print profiles | In progress |
+| O2 | Amendments after lock (versioned, approved, linked), display-notice photo proof with renewals, year-end consolidation with year-on-year comparison | In progress |
+| I | Connectors: HRMS / payroll (SFTP / CSV, REST, Keka, Darwinbox, greytHR, Zoho, SuccessFactors, Oracle shells); module connectors with subscribe prompts (inspections and licences: experience platform; challans: Payroll Compliance; restructuring: wages.complymgmt.ai) | In progress |
+| K | Settings and decisions registry: everything configurable, versioned, per environment (UAT / prod) and org | In progress |
+| Z | Independent Go bug hunt: static analysis, race detector, fuzzing, cross-consistency of totals | In progress |
+| P | Layered applicability: company defaults and location overrides with sources, appropriate government per Act (sphere table with legal basis), registers grouped company / location / contractor, contractor engagements, minimum-wage government per employee | Done (pending legal review of the sphere table) |
 | Q | Quick bundles (one-click presets), saved presets, monthly schedule, inline output viewer, faster generation, PT / LWF presets (PG-18) | In progress |
+| V | Parameter freshness: registry per family and state (200 entries), researched rows with sources (187 minimum-wage, 12 other, 22 Labour Code rule reports), 14 conflicts for the owner, minimum-wage revision calendar with close-out by published release, quarterly reviews, Data freshness screen, badges on validation and coverage | Done — `docs/research/FRESHNESS_REPORT.md`, `screens/V` |
 
 ## 3. Release (after sections 1 and 2)
 

@@ -686,8 +686,6 @@ func TestProgressLongPollAndDownloads(t *testing.T) {
 
 // ---------- helpers ----------
 
-
-
 // newEnvLib serves a given fake library with the fake renderer.
 func newEnvLib(t *testing.T, lib fakeLib) *testEnv {
 	t.Helper()
@@ -753,4 +751,225 @@ func zipText(t *testing.T, zr *zip.Reader, name string) string {
 	}
 	t.Fatalf("%s not in the ZIP", name)
 	return ""
+}
+
+// ---------- owner pack shapes, unticking and the duration rule ----------
+
+func runPack(t *testing.T, c *client, body map[string]any) map[string]any {
+	t.Helper()
+	r := c.do("POST", "/quick-bundles/run", body)
+	if r.Status != http.StatusAccepted {
+		t.Fatalf("%v: %d %s", body, r.Status, r.Body)
+	}
+	return c.waitBundle(r.json(t)["id"].(string))
+}
+
+// TestPackShapesOnDemoData: each pack shape on the synthetic demo company.
+func TestPackShapesOnDemoData(t *testing.T) {
+	e := newEnvReal(t, &fakeRenderer{})
+	c := e.client().mustRegister("pack-shapes@example.com")
+	c.sample()
+	pune := firstLocation(t, c, "Pune plant")
+	items := func(b map[string]any) []map[string]any {
+		var out []map[string]any
+		for _, raw := range b["items"].([]any) {
+			out = append(out, raw.(map[string]any))
+		}
+		return out
+	}
+	// (b) Act-wise across locations: S&E registers at every shop.
+	act := runPack(t, c, map[string]any{"shape": "act", "act_codes": []string{"se"}})
+	locs := map[string]bool{}
+	for _, it := range items(act) {
+		if it["act_code"] != "se" {
+			t.Fatalf("act pack holds %v", it["act_code"])
+		}
+		locs[it["location_name"].(string)] = true
+	}
+	if len(locs) != 2 || act["origin"].(map[string]any)["preset_title"] != "Act-wise pack: SE" {
+		t.Fatalf("act pack: %v %v", locs, act["origin"])
+	}
+	// (c) Location-wise across Acts: Pune only, several Acts.
+	loc := runPack(t, c, map[string]any{"shape": "location", "location_id": pune})
+	acts := map[string]bool{}
+	for _, it := range items(loc) {
+		if it["location_id"] != pune {
+			t.Fatalf("location pack holds %v", it["location_name"])
+		}
+		acts[it["act_code"].(string)] = true
+	}
+	if len(acts) < 2 {
+		t.Fatalf("location pack Acts: %v", acts)
+	}
+	// (a) A single register for one month.
+	one := items(loc)[0]
+	single := runPack(t, c, map[string]any{"shape": "single", "location_id": pune, "format_id": one["format_id"], "period_rule": "last_3_closed_months"})
+	if got := items(single); len(got) != 1 || got[0]["format_id"] != one["format_id"] || got[0]["period"] != "2026-09" {
+		t.Fatalf("single: %v", got)
+	}
+	// (d) Purpose packs, including audit; month_registers is not a purpose.
+	for _, purpose := range []string{"pf", "esi", "se", "annual"} {
+		if b := runPack(t, c, map[string]any{"shape": "purpose", "preset": purpose}); len(items(b)) == 0 {
+			t.Errorf("purpose %s is empty", purpose)
+		}
+	}
+	if b := runPack(t, c, map[string]any{"shape": "purpose", "preset": "labour", "location_id": pune}); len(items(b)) == 0 {
+		t.Error("labour purpose pack is empty")
+	}
+	if r := c.do("POST", "/quick-bundles/run", map[string]any{"shape": "purpose", "preset": "month_registers"}); r.Status != http.StatusUnprocessableEntity {
+		t.Errorf("month_registers as purpose: %d", r.Status)
+	}
+	if r := c.do("POST", "/quick-bundles/run", map[string]any{"shape": "act"}); r.Status != http.StatusUnprocessableEntity {
+		t.Errorf("act pack without Acts: %d", r.Status)
+	}
+	if r := c.do("POST", "/quick-bundles/run", map[string]any{"shape": "bogus"}); r.Status != http.StatusBadRequest {
+		t.Errorf("unknown shape: %d", r.Status)
+	}
+}
+
+// TestPackUntickReflectedInZipAndIndex: a pre-ticked purpose pack with a
+// location, a register and a single item unticked.
+func TestPackUntickReflectedInZipAndIndex(t *testing.T) {
+	e := newEnvReal(t, &fakeRenderer{})
+	c := e.client().mustRegister("pack-untick@example.com")
+	c.sample()
+	ggn := firstLocation(t, c, "Gurugram sales office")
+	r := c.do("POST", "/quick-bundles/preview", map[string]any{"shape": "purpose", "preset": "esi"})
+	if r.Status != http.StatusOK {
+		t.Fatalf("preview: %d %s", r.Status, r.Body)
+	}
+	var full quickSummary
+	_ = json.Unmarshal(r.Body, &full)
+	if len(full.Items) != full.Registers || full.Unticked != 0 {
+		t.Fatalf("pre-ticked preview: %d items for %d registers", len(full.Items), full.Registers)
+	}
+	var someFormat, oneItem string
+	for _, it := range full.Items {
+		if it.LocationID != ggn && someFormat == "" {
+			someFormat = it.FormatID
+		}
+	}
+	for _, it := range full.Items {
+		if it.LocationID != ggn && it.FormatID != someFormat {
+			oneItem = it.FormatID + "|" + it.LocationID + "|" + it.Period
+			break
+		}
+	}
+	ex := map[string]any{"location_ids": []string{ggn}, "format_ids": []string{someFormat}, "items": []string{oneItem}}
+	r = c.do("POST", "/quick-bundles/preview", map[string]any{"shape": "purpose", "preset": "esi", "exclude": ex})
+	var part quickSummary
+	_ = json.Unmarshal(r.Body, &part)
+	if part.Unticked == 0 || part.Registers+part.Unticked != full.Registers {
+		t.Fatalf("unticked preview: %d + %d vs %d", part.Registers, part.Unticked, full.Registers)
+	}
+	b := runPack(t, c, map[string]any{"shape": "purpose", "preset": "esi", "exclude": ex})
+	if len(b["items"].([]any)) != part.Registers {
+		t.Fatalf("items %d, preview %d", len(b["items"].([]any)), part.Registers)
+	}
+	zr := downloadZip(t, c, "/bundles/"+b["id"].(string)+"/download.zip")
+	for _, f := range zr.File {
+		if strings.HasPrefix(f.Name, "Gurugram sales office/") {
+			t.Fatalf("unticked location in the ZIP: %s", f.Name)
+		}
+	}
+	index, readme := zipText(t, zr, "index.csv"), zipText(t, zr, "README.txt")
+	if n := strings.Count(index, ",unticked,"); n != part.Unticked {
+		t.Fatalf("index.csv unticked rows %d, want %d:\n%s", n, part.Unticked, index)
+	}
+	for _, want := range []string{"unticked location by Test User <pack-untick@example.com>", "unticked register by", "unticked item by"} {
+		if !strings.Contains(index, want) {
+			t.Errorf("index.csv lacks %q", want)
+		}
+	}
+	if !strings.Contains(readme, "Unticked before generation by Test User <pack-untick@example.com>") {
+		t.Fatalf("README:\n%s", readme)
+	}
+	// A different selection is a different pack: nothing reused from the full one.
+	if b["origin"].(map[string]any)["exclude_key"] == "" {
+		t.Fatal("exclude_key not recorded")
+	}
+}
+
+// TestPackDurationRule: up to 3 months is generated in the portal; a
+// 12-month pack runs in the background, is listed under Downloads, notifies
+// in-app, and writes an e-mail with an expiring link to the outbox (not sent).
+func TestPackDurationRule(t *testing.T) {
+	e := newEnv(t)
+	c := e.client().mustRegister("pack-duration@example.com")
+	c.sample()
+	r := c.do("GET", "/packs/settings", nil)
+	if r.json(t)["sync_max_months"].(float64) != 3 {
+		t.Fatalf("settings: %s", r.Body)
+	}
+	short := runPack(t, c, map[string]any{"shape": "act", "act_codes": []string{"se"}, "period_rule": "last_3_closed_months"})
+	if short["origin"].(map[string]any)["background"] == true {
+		t.Fatal("a 3-month pack must be generated in the portal")
+	}
+	r = c.do("POST", "/quick-bundles/preview", map[string]any{"shape": "act", "act_codes": []string{"se"}, "period_rule": "fixed", "period_from": "2025-10", "period_to": "2026-09"})
+	if r.json(t)["background"] != true || !strings.Contains(r.json(t)["delivery"].(string), "Downloads") {
+		t.Fatalf("preview must announce background delivery: %s", r.Body)
+	}
+	long := runPack(t, c, map[string]any{"shape": "act", "act_codes": []string{"se"}, "period_rule": "fixed", "period_from": "2025-10", "period_to": "2026-09"})
+	if long["origin"].(map[string]any)["background"] != true {
+		t.Fatalf("a 12-month pack must run in the background: %v", long["origin"])
+	}
+	// Downloads lists only the background pack, with its link expiry.
+	var dl map[string]any
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) {
+		r = c.do("GET", "/packs/downloads", nil)
+		list := r.json(t)["downloads"].([]any)
+		if len(list) == 1 && list[0].(map[string]any)["link_expires_at"] != nil {
+			dl = list[0].(map[string]any)
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if dl == nil || dl["id"] != long["id"] || dl["download_path"] == nil {
+		t.Fatalf("downloads: %s", r.Body)
+	}
+	if !strings.Contains(string(c.do("GET", "/notifications", nil).Body), "Your pack is ready in Downloads") {
+		t.Fatal("no in-app notification")
+	}
+	// The e-mail is in the outbox, not sent, with an expiring link.
+	st, _ := e.srv.alertsStore()
+	var msg OutboxMessage
+	st.read(func(x *alertsState) {
+		for _, m := range x.Outbox {
+			if m.MessageType == "pack_ready" && m.ItemID == long["id"] {
+				msg = m
+			}
+		}
+	})
+	if msg.ID == "" || msg.Status != outboxNotSent || msg.Channel != "email" || msg.ToMasked == "pack-duration@example.com" {
+		t.Fatalf("outbox: %+v", msg)
+	}
+	i := strings.Index(msg.Body, "/pack-links/")
+	tok := msg.Body[i+len("/pack-links/") : i+len("/pack-links/")+48]
+	// No outbox e-mail for the in-portal pack.
+	st.read(func(x *alertsState) {
+		for _, m := range x.Outbox {
+			if m.ItemID == short["id"] {
+				t.Fatal("a portal pack must not e-mail")
+			}
+		}
+	})
+	// The link works for the recipient only, and expires.
+	if r := c.do("GET", "/pack-links/"+tok+"/download.zip", nil); r.Status != http.StatusOK || r.Header.Get("Content-Type") != "application/zip" {
+		t.Fatalf("link: %d %s", r.Status, r.Body)
+	}
+	o := e.client().mustRegister("pack-other@example.com")
+	if r := o.do("GET", "/pack-links/"+tok+"/download.zip", nil); r.Status != http.StatusNotFound {
+		t.Fatalf("another org used the link: %d", r.Status)
+	}
+	e.clock.Advance(8 * 24 * time.Hour)
+	c2 := e.client()
+	if r := c2.do("POST", "/auth/login", map[string]any{"email": "pack-duration@example.com", "password": "correct horse battery"}); r.Status != http.StatusOK {
+		t.Fatalf("login: %d", r.Status)
+	} else {
+		c2.csrf = r.json(t)["csrf"].(string)
+	}
+	if r := c2.do("GET", "/pack-links/"+tok+"/download.zip", nil); r.Status != http.StatusGone {
+		t.Fatalf("expired link: %d", r.Status)
+	}
 }

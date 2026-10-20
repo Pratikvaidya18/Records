@@ -42,6 +42,7 @@ type ReminderSettings struct {
 	RegisterDueDay    int                         `json:"register_due_day"`     // day of the month after the wage period
 	PayrollUploadDay  int                         `json:"payroll_upload_day"`   // day of the month after the wage period
 	LicenceLeadDays   int                         `json:"licence_lead_days"`    // first reminder before an expiry
+	Priority          PriorityWeights             `json:"priority"`             // return priority weights (alerts_priority.go)
 	UpdatedBy         string                      `json:"updated_by,omitempty"` // user id
 	UpdatedAt         time.Time                   `json:"updated_at"`
 }
@@ -125,6 +126,11 @@ type alertsState struct {
 	Outbox   map[string]OutboxMessage    `json:"outbox"`
 	Tokens   map[string]ICSToken         `json:"ics_tokens"` // hash
 	Runs     []ReminderRun               `json:"runs"`
+	// internal alerts (alerts_internal.go)
+	Internal            *InternalAlertSettings   `json:"internal,omitempty"`
+	InternalTasks       map[string]alertsTaskRef `json:"internal_tasks"`       // alert subject → task
+	NoticedPublications map[string]bool          `json:"noticed_publications"` // published revisions already sent to tenants
+	MWNotices           map[string]MWNotice      `json:"mw_notices"`
 }
 
 // alertsRepo is the storage port of the alerts layer.
@@ -166,6 +172,9 @@ func openAlertsStore(dir string) (*alertsFileStore, error) {
 	hInitMap(&a.st.Sent)
 	hInitMap(&a.st.Outbox)
 	hInitMap(&a.st.Tokens)
+	hInitMap(&a.st.InternalTasks)
+	hInitMap(&a.st.NoticedPublications)
+	hInitMap(&a.st.MWNotices)
 	return a, nil
 }
 

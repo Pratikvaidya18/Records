@@ -42,7 +42,9 @@ const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(p
 const SHORTCUTS_KEY = 'records.myspace.shortcuts';
 const shortcutsOpen = ref(true);
 const templateOpen = ref(false); // workstream T: "download my template"
-const completeFor = new URLSearchParams(window.location.search).get('complete') || '';
+// ?complete=<dataset> (ledger) or ?readiness=<dataset>:<group> (reminder links)
+const completeParams = new URLSearchParams(window.location.search);
+const completeFor = completeParams.get('complete') || (completeParams.get('readiness') || '').split(':')[0];
 const completeOpen = ref(Boolean(completeFor)); // workstream T: conversational completion
 try { shortcutsOpen.value = localStorage.getItem(SHORTCUTS_KEY) !== 'closed'; } catch { /* storage unavailable */ }
 function toggleShortcuts() {

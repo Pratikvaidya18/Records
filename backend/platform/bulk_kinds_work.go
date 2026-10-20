@@ -14,7 +14,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"sort"
 	"strings"
 	"time"
 
@@ -82,8 +81,7 @@ func planBulkEmployeeChanges(c *bulkCtx) error {
 		}
 		return nil
 	}
-	sort.SliceStable(sets, func(i, j int) bool { return sets[i].CreatedAt.After(sets[j].CreatedAt) })
-	parentID := sets[0].ID
+	parentID := bulkNewestDataset(sets).ID
 	parent, err := s.repo.Dataset(a.Org.ID, parentID)
 	if err != nil {
 		return fmt.Errorf("load dataset: %w", err)
@@ -229,6 +227,24 @@ func planBulkEmployeeChanges(c *bulkCtx) error {
 		c.change(r, code, !exists, changes, apply)
 	})
 	return err
+}
+
+// bulkNewestDataset is the newest dataset; among datasets saved at the same
+// instant, a derived version wins over its parent.
+func bulkNewestDataset(sets []workforce.Dataset) workforce.Dataset {
+	parents := map[string]bool{}
+	for _, d := range sets {
+		if d.ParentID != "" {
+			parents[d.ParentID] = true
+		}
+	}
+	best := sets[0]
+	for _, d := range sets[1:] {
+		if d.CreatedAt.After(best.CreatedAt) || (d.CreatedAt.Equal(best.CreatedAt) && parents[best.ID] && !parents[d.ID]) {
+			best = d
+		}
+	}
+	return best
 }
 
 // bulkSetEmployee overwrites the employee's fields named in vals (json names).
@@ -516,7 +532,9 @@ func planBulkScopeOverrides(c *bulkCtx) error {
 			Name: it.Name + " — " + it.LocationName, Action: action, Reason: reason, Notes: notes, EvidenceID: evID, Status: "active",
 			CreatedBy: a.User.ID, CreatedAt: now, History: []ScopeHistoryEntry{{At: now, By: a.User.ID, ByName: a.User.Name, Action: action, Note: notes}}}
 		c.change(r, key, true, []string{action + ": " + reason}, func(tx Repository) error { return tx.PutScopeOverride(o) })
-		c.after = append(c.after, func() { s.auditSystem(a.Org.ID, "scope.override."+action, o.ID, it.Name+" @ "+it.LocationName+": "+reason) })
+		c.after = append(c.after, func() {
+			s.auditSystem(a.Org.ID, "scope.override."+action, o.ID, it.Name+" @ "+it.LocationName+": "+reason)
+		})
 	})
 }
 
@@ -795,7 +813,7 @@ func bulkInfoAnswersKind() *bulkKind {
 			{Name: "Value", Help: "Blank leaves the item unanswered.", Example: "Synthetic Parent"},
 			{Name: "Submit", Help: "Y on any row submits that request once the file is saved; otherwise the answers are saved as a draft.", Example: "N"},
 		},
-		Notes: []string{"Only the member a request is addressed to can answer it. Values are checked exactly as on the request screen."},
+		Notes:   []string{"Only the member a request is addressed to can answer it. Values are checked exactly as on the request screen."},
 		Prefill: prefillBulkInfo,
 		Plan:    planBulkInfoAnswers}
 }

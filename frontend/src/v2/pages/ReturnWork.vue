@@ -29,16 +29,22 @@ const missing = ref(false);
 // ---------- new ----------
 const forms = ref([]);
 const drafts = ref([]);
-const pick = reactive({form: route.query.form || '', location: route.query.location || '', period: route.query.period || ''});
+const qForm = route.query.form || '';
+const pick = reactive({form: qForm && !qForm.includes(':') ? 'tpl:' + qForm : qForm, location: route.query.location || '', period: route.query.period || '', path: ''});
+// Every return in the universe declares its paths: derived (computed from your
+// data with a trace) and/or direct (entered field by field).
+const universe = ref([]);
+const uni = computed(() => universe.value.find(u => u.id === pick.form));
+watch(uni, u => { pick.path = u?.paths?.includes('derived') && u.template_form ? 'derived' : 'direct'; });
 const pickErr = ref({});
 const refRows = ref([]);
 const refQ = ref('');
-const formOf = id => forms.value.find(f => f.id === id);
+const formOf = id => forms.value.find(f => f.id === id || 'tpl:' + f.id === id);
 async function loadNew() {
   loading.value = true; error.value = null;
   try {
-    const [f, d] = await Promise.all([api('/workbench/forms'), api('/workbench/drafts').catch(() => ({items: []}))]);
-    forms.value = f.items || []; drafts.value = d.items || [];
+    const [f, d, u] = await Promise.all([api('/workbench/forms'), api('/workbench/drafts').catch(() => ({items: []})), api('/returns/universe?limit=200').catch(() => ({items: []}))]);
+    forms.value = f.items || []; drafts.value = d.items || []; universe.value = u.items || [];
     if (!store.locations) await refreshLocations().catch(() => {});
   } catch (e) { error.value = e; }
   finally { loading.value = false; }
@@ -49,7 +55,7 @@ async function searchRef() {
 async function openDraft() {
   pickErr.value = {}; error.value = null;
   try {
-    const d = await api('/workbench/drafts', {method: 'POST', body: {form_id: pick.form, location_id: pick.location, period: pick.period, return_id: route.query.item || ''}});
+    const d = await api('/workbench/drafts', {method: 'POST', body: {form_id: pick.form, path: pick.path, location_id: pick.location, period: pick.period, return_id: route.query.item || ''}});
     navigate(SVC.workbench(d.id), {replace: true});
   } catch (e) { pickErr.value = e.body?.fields || {}; error.value = e; }
 }
@@ -196,9 +202,15 @@ watch(rid, load);
       <div class="r-page-head"><div><p class="r-eyebrow">Returns</p><h1>Standalone return workbench</h1>
         <p>Annual and half-yearly returns prepared field by field from the owner’s templates, prefilled from your data where it holds the fact. Prepared from your data; Records does not file returns.</p></div></div>
       <form class="r-card r-form-grid" aria-label="Open a return" @submit.prevent="openDraft">
-        <label class="r-field"><span>Return form</span><select v-model="pick.form" :aria-invalid="pickErr.form_id ? 'true' : null"><option value="">Choose…</option>
-          <option v-for="f in forms" :key="f.id" :value="f.id" :disabled="!f.supported">{{ f.form }} — {{ f.title.slice(0, 70) }} ({{ f.frequency }}){{ f.supported ? '' : ' — unsupported format' }}</option></select>
+        <label class="r-field"><span>Return</span><select v-model="pick.form" :aria-invalid="pickErr.form_id ? 'true' : null"><option value="">Choose…</option>
+          <option v-for="u in universe" :key="u.id" :value="u.id">{{ u.form || u.name }} — {{ u.name.slice(0, 70) }}{{ u.state ? ' · ' + u.state : '' }} ({{ u.frequency || 'as notified' }}, {{ u.mode }})</option></select>
           <span v-if="pickErr.form_id" class="r-field-error">{{ pickErr.form_id }}</span></label>
+        <fieldset v-if="uni" class="r-field" data-testid="path-choice"><legend>How to prepare it</legend>
+          <label v-if="uni.paths.includes('derived') && uni.template_form"><input v-model="pick.path" type="radio" value="derived" /> Derived — computed from your registers and data, with a trace</label>
+          <label><input v-model="pick.path" type="radio" value="direct" /> Direct — enter exactly the return’s fields; validated and saved as versions</label>
+          <small v-if="uni.paths.includes('derived') && !uni.template_form">Derived: generate it from its calendar item (Returns queue).</small>
+          <small v-if="uni.generic_form">No field list is encoded for this return yet: a generic form is used — check it against the notified form.</small>
+          <span v-if="pickErr.path" class="r-field-error">{{ pickErr.path }}</span></fieldset>
         <div class="r-field"><span>Location</span><LocationPicker v-model="pick.location" label="Location" />
           <span v-if="pickErr.location_id" class="r-field-error">{{ pickErr.location_id }}</span></div>
         <label class="r-field"><span>Last month of the return period</span><input v-model="pick.period" type="month" :aria-invalid="pickErr.period ? 'true' : null" />
@@ -212,7 +224,7 @@ watch(rid, load);
         <div class="r-card-head"><h2>Your returns in the workbench</h2></div>
         <p v-if="!drafts.length" class="r-empty">None yet. Choose a form above, or open one from a returns calendar item.</p>
         <div v-else class="r-table-wrap"><table class="r-table"><thead><tr><th>Return</th><th>Location</th><th>Period</th><th>Version</th><th>Updated</th></tr></thead>
-          <tbody><tr v-for="x in drafts" :key="x.id"><td><RLink :to="SVC.workbench(x.id)">{{ x.form }}</RLink> <span class="r-xs r-muted">{{ x.title.slice(0, 60) }}</span></td><td class="r-small">{{ x.location_name }}</td><td class="r-small">{{ x.period_label }}</td><td class="r-small">{{ x.version || 'not saved' }}<span v-if="x.generated" class="r-badge r-ok">generated</span></td><td class="r-small">{{ day(x.updated_at) }}</td></tr></tbody></table></div>
+          <tbody><tr v-for="x in drafts" :key="x.id"><td><RLink :to="SVC.workbench(x.id)">{{ x.form }}</RLink> <span class="r-xs r-muted">{{ x.title.slice(0, 60) }}</span></td><td class="r-small">{{ x.location_name }}</td><td class="r-small">{{ x.period_label }}</td><td class="r-small">{{ x.version || 'not saved' }}<span v-if="x.path" class="r-badge r-outline">{{ x.path }}</span><span v-if="x.generated" class="r-badge r-ok">generated</span></td><td class="r-small">{{ day(x.updated_at) }}</td></tr></tbody></table></div>
       </section>
       <section class="r-card r-section" aria-labelledby="h-universe"><h2 id="h-universe">Other returns in the owner’s returns universe</h2>
         <p class="r-small r-muted">Reference only (owner_supplied_unverified): due-date formula and penalty from the owner’s Engine Repository. Only the forms above have a template to fill.</p>
@@ -225,7 +237,7 @@ watch(rid, load);
     <!-- draft -->
     <template v-if="mode === 'draft' && d">
       <div class="r-page-head">
-        <div><p class="r-eyebrow">Return workbench · {{ d.form.reference || d.form.form }}</p><h1>{{ d.form.form }} — {{ d.location_name }}</h1>
+        <div><p class="r-eyebrow">Return workbench · {{ d.form.reference || d.form.form }}</p><h1>{{ d.form.form }} — {{ d.location_name }} <span v-if="d.path" class="r-badge r-outline" data-testid="draft-path">{{ d.path }}</span></h1>
           <p>{{ d.form.title }} · {{ d.period_label }} · {{ d.form.frequency }} · filed by {{ d.form.filed_by }}</p></div>
         <div class="r-row"><span class="r-badge r-outline">Version {{ d.version || 'not saved' }}</span>
           <span class="r-badge" :class="complete ? 'r-ok' : 'r-warn'" data-test="wb-complete">{{ complete ? 'All required fields valid' : (d.validation.missing.length + ' missing · ' + d.validation.errors.length + ' to correct') }}</span></div>

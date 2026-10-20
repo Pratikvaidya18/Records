@@ -190,6 +190,7 @@ func (s *Server) routes() {
 	s.registerReadinessRoutes()    // workstream T: register readiness ledger (readiness_ledger.go)
 	s.registerBulkRoutes()         // workstream U: bulk uploads and intake formats (bulk_import.go, intake_formats.go)
 	s.registerLayersRoutes()       // workstream P: layered applicability (applicability_layers.go)
+	s.registerFreshnessRoutes(rt)  // workstream V: parameter freshness (freshness.go)
 }
 
 // repoErr maps repository errors to API errors (ErrNotFound → 404).
