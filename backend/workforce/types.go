@@ -433,6 +433,10 @@ type FormatEntry struct {
 	// status from the pack file name (e.g. "final", "draft"); Preferred marks the
 	// entry to use when the same form for the same jurisdiction exists in more than
 	// one source (nil = no comparison made).
+	// SignatoryCapacity is who signs the register (statutory.SignatoryCapacities;
+	// set in the register builder). "" = the capacity the form's signature line
+	// names, else the employer (D-025).
+	SignatoryCapacity string `json:"signatory_capacity,omitempty"`
 	SourceStatus string `json:"source_status,omitempty"`
 	RulesStatus  string `json:"rules_status,omitempty"`
 	Preferred    *bool  `json:"preferred,omitempty"`
