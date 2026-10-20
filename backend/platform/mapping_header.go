@@ -286,3 +286,73 @@ func mapSumNote(sums []map[string]any) string {
 	}
 	return "; sums: " + strings.Join(parts, "; ")
 }
+
+// mappedFieldKey is the canonical field a mapping target binds, in the form
+// workstream F's grouped findings read (Dataset.MappedFields): emp.<field>,
+// month.<field>, earn.<key>, deduct.<key> or attendance; "" for none.
+func mappedFieldKey(target string) string {
+	t, ok := targetIndex[target]
+	if !ok {
+		return ""
+	}
+	col := t.sheetCol()
+	switch t.Sheet {
+	case "Employees":
+		return "emp." + col
+	case "Attendance":
+		return "attendance"
+	case "Monthly":
+		if k, ok := strings.CutPrefix(col, "earn_"); ok {
+			return "earn." + k
+		}
+		if k, ok := strings.CutPrefix(col, "deduct_"); ok {
+			return "deduct." + k
+		}
+		return "month." + col
+	}
+	return ""
+}
+
+// mappedFields turns bound targets into Dataset.MappedFields; "earnings"
+// is set when any earning component is bound.
+func mappedFields(targets []string) []string {
+	seen := map[string]bool{}
+	for _, t := range targets {
+		k := mappedFieldKey(t)
+		if k == "" {
+			continue
+		}
+		seen[k] = true
+		if strings.HasPrefix(k, "earn.") {
+			seen["earnings"] = true
+		}
+		if keyTargets[t] { // keys are on both sheets
+			seen["emp."+t], seen["month."+t] = true, true
+		}
+	}
+	return sortedKeys(seen)
+}
+
+// filesMappedFields are the fields bound by columns or defaults of files.
+func filesMappedFields(files []mapFile) []string {
+	var ts []string
+	for _, f := range files {
+		for t := range f.colOf {
+			ts = append(ts, t)
+		}
+		for t := range f.defaults {
+			ts = append(ts, t)
+		}
+	}
+	return mappedFields(ts)
+}
+
+// templateMappedFields: an upload in the Records input template binds every
+// template column.
+var templateMappedFields = func() []string {
+	var ts []string
+	for _, t := range mappingTargets() {
+		ts = append(ts, t.ID)
+	}
+	return mappedFields(ts)
+}()

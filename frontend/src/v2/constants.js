@@ -92,8 +92,9 @@ export const BUNDLE_STATUS = {
   partial: {label: 'Partial', cls: 'r-warn'},
   failed: {label: 'Failed', cls: 'r-err'},
   cancelled: {label: 'Cancelled', cls: ''}, // phase 2 E: cancelled by operations
+  blocked: {label: 'Blocked', cls: 'r-warn'}, // phase 2 Q: every register blocked by validation rules (PG-L09)
 };
-export const TERMINAL_BUNDLE = new Set(['done', 'failed', 'partial', 'cancelled']);
+export const TERMINAL_BUNDLE = new Set(['done', 'failed', 'partial', 'cancelled', 'blocked']);
 
 export const APPLICABILITY = {
   applicable: {label: 'Applicable', cls: 'r-ok'},
