@@ -258,6 +258,9 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 	}
 	for i := range pu.employees {
 		pu.employees[i].LocationID = fix(pu.employees[i].LocationID)
+		for j := range pu.employees[i].Assignments { // phase 2 A (R07.14)
+			pu.employees[i].Assignments[j].LocationID = fix(pu.employees[i].Assignments[j].LocationID)
+		}
 	}
 	for i := range pu.months {
 		pu.months[i].LocationID = fix(pu.months[i].LocationID)

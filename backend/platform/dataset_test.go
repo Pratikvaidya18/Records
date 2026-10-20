@@ -277,7 +277,7 @@ func TestInputTemplateRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !reflect.DeepEqual(book.Order, []string{"Locations", "Employees", "Monthly", "Attendance", "Events", "Accidents", "Maternity",
-		"Notices", "Notice_Wage_Rates", "Notice_Fines", "Notice_Rest_Days", "Notice_Comp_Holidays", "Notice_Shifts", "Notice_Workers", "Notice_ICC", "Notice_Holidays", "Bonus", "README"}) {
+		"Notices", "Notice_Wage_Rates", "Notice_Fines", "Notice_Rest_Days", "Notice_Comp_Holidays", "Notice_Shifts", "Notice_Workers", "Notice_ICC", "Notice_Holidays", "Bonus", "Transfers", "README"}) {
 		t.Fatalf("sheets %v", book.Order)
 	}
 	if len(book.Sheets["README"]) < 100 {
