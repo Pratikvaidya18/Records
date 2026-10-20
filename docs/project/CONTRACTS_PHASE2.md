@@ -322,6 +322,24 @@ publishing path. Screen CL-CAL-05 Internal alerts; capabilities `alerts.internal
 **To R.** Set `ownerPenaltyMatrixLoader` (alerts_penalties.go) to return the G_PENALTY_MATRIX rows; the penalty screen then shows them
 beside the public-source entries as owner_supplied_unverified.
 
+## Workstream O2 notes (amendments after lock)
+
+**Model.** `PackAmendment {id, original_bundle_id, amended_bundle_id, number, reason, reference_kind, reference, dataset_id,
+original_dataset_id, changes{rows_added, rows_removed, rows_changed, fields_changed, employees_changed, examples}}`
+(`store_amend.go`, `fileState.Amend`). `POST /packs/{id}/amend` (pack.lock) works only on a pack H has locked as final, needs a
+reason, a reference kind (late_data | arrears | court_direction | inspector_direction | authority_direction | error_correction), a
+reference and a changed dataset version holding the pack's periods with at least one changed row; it creates a new bundle with the
+original's request on that dataset. The original bundle, ZIP and lock are never touched. `GET /packs/{id}/amendments` (chain,
+`delivery_target` = latest approved version, delivery history per version, `flagged_returns` = filed/acknowledged returns of the
+original's locations and periods marked `may_need_revision` with a link); `GET /amendments/{id}`.
+**Printing.** The amended bundle carries `origin.amends`; every page footer reads "Amended version N of <original>, dated …,
+reason …" (`amendStatusText`, one line in `renderItem`) and the ZIP gains `AMENDMENT.txt` with the change summary (one hook in
+`assembleZip`).
+**To B.** Approval subject `pack_amendment` (registered from `amend.go`): version hash binds the amended manifest, reason and
+reference; maker ≠ checker and delivery's `approval_required` apply unchanged.
+**To C.** `flagged_returns` is computed from the returns calendar status; the workbench may show the same flag from it.
+**Not built yet (O2):** amendment screens (Amend dialog on CL-REP-01, chain view), display-notice proof (item 9) and year-end
+consolidation (item 10).
 ## Workstream P notes (layered applicability)
 
 Model and sources: `docs/research/APPLICABILITY_MODEL.md`. Per-Act appropriate government: `backend/compliance/sphere.v1.json`
