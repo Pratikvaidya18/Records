@@ -8,13 +8,13 @@ Every case runs in `TestRuleCases/<rule>/<case>`; `TestRuleCoverage` requires a 
 
 ### Minimum-wage floor by state, zone, skill and schedule
 
-Precedence: organisation MW_Rate_Master, then the owner's minimum-wage tables (zone, shops and commercial schedule, designation, skill; the lowest candidate after filtering), then the research table in params.v1.json. Both the rate of wages and the pro-rata earned basic + DA are compared. A state with no row in force is reported as "no rate on file" (not checked, never passed).
+Each employee's appropriate government comes from workstream P's resolver (employee mw_appropriate_government / mw_scheduled_employment, else the location's per-Act decision). Central-sphere employees are checked only against the Central Government rates (see Central sphere below). For the State: precedence: organisation MW_Rate_Master, then the owner's minimum-wage tables (zone, shops and commercial schedule, designation, skill; the lowest candidate after filtering), then the research table in params.v1.json. Both the rate of wages and the pro-rata earned basic + DA are compared. A state with no row in force is reported as "no rate on file" (not checked, never passed).
 
 States covered: 13 of 36: Andhra Pradesh, Bihar, Chhattisgarh, Goa, Gujarat, Haryana, Karnataka, Madhya Pradesh, Maharashtra, Punjab, Tamil Nadu, Uttarakhand, Dadra and Nagar Haveli and Daman and Diu (see the state table).
 
 | Rule | Title | Tier | Status | Test cases |
 |---|---|---|---|---|
-| MINI-079 | Below minimum wage | premium | implemented | `MINI-079/MH shop Zone I skilled at 32000` (pass)<br>`MINI-079/MH shop Zone I skilled at 12000` (fail)<br>`MINI-079/Lakshadweep: no rate on file, not checked` (unchecked)<br>`MINI-079/New Delhi, Aug 2026: owner Delhi rows end 31 Mar 2026, no rate on file` (unchecked)<br>`MINI-079/New Delhi matches the owner's Delhi table (Jan 2026): 12000 below the floor` (fail) |
+| MINI-079 | Below minimum wage | premium | implemented | `MINI-079/MH shop Zone I skilled at 32000` (pass)<br>`MINI-079/MH shop Zone I skilled at 12000` (fail)<br>`MINI-079/Lakshadweep: no rate on file, not checked` (unchecked)<br>`MINI-079/New Delhi, Aug 2026: owner Delhi rows end 31 Mar 2026, no rate on file` (unchecked)<br>`MINI-079/New Delhi matches the owner's Delhi table (Jan 2026): 12000 below the floor` (fail)<br>`MINI-079/central construction, Bengaluru (A), skilled, Aug 2026: 32000 ≥ 1008 × 26` (pass)<br>`MINI-079/central construction, Bengaluru (A), skilled, Aug 2026: 26000 < 26208` (fail)<br>`MINI-079/central construction, Oct 2026 (VDA revised): 26500 < 1024 × 26 = 26624` (fail)<br>`MINI-079/central construction, Mysuru (area B): 24000 ≥ 918 × 26 = 23868` (pass)<br>`MINI-079/central construction, Mysuru (area B): 23800 < 23868` (fail)<br>`MINI-079/central watch and ward with arms, area A: 28000 < 1094 × 26 = 28444` (fail)<br>`MINI-079/central construction, Aug 2025: no central rate on file` (unchecked)<br>`MINI-079/central sphere, employment without a central rate on file` (unchecked) |
 | MINI-077 | MW category unmapped | premium | implemented | `MINI-077/skill recorded` (pass)<br>`MINI-077/skill blank, no map` (fail)<br>`MINI-077/skill blank, Designation_to_MW_Map` (pass) |
 | MINI-078 | MW zone missing | premium | implemented | `MINI-078/zone recorded` (pass)<br>`MINI-078/zone blank` (fail) |
 | MINI-081 | MW rate master missing effective rate for this month. | premium | implemented | `MINI-081/Karnataka rate in force` (pass)<br>`MINI-081/Lakshadweep: no rate` (fail) |
@@ -183,6 +183,25 @@ States covered: All states and union territories (central law; thresholds in par
 | ESI-005 | ESI coverage continues to the end of the contribution period | basic | implemented | `ESI-005/covered Jul, above ceiling Aug, deducted` (pass)<br>`ESI-005/covered Jul, above ceiling Aug, stopped` (fail) |
 | ESI-006 | Low-wage employees pay no employee ESI share | basic | implemented | `ESI-006/average daily 580: share payable` (pass)<br>`ESI-006/average daily 176 exactly: no share` (fail) |
 
+### Leave by establishment type, per location
+
+The leave law is chosen for each location and wage period (rules_leave_regime.go): a factory follows the Factories Act 1948 ch. VIII s.79 and that state's Factories Rules (1 day of annual leave with wages per 20 days worked, 30 days carry-forward, leave due paid on leaving) and, from 21 Nov 2025, the OSH&WC Code 2020 s.32 with the same quantities; a shop or commercial establishment follows its state's Shops and Establishments Act from the owner's leave matrix (earned leave a year, carry-forward limit, encashment on leaving); a contractor site follows the type of the site and, recorded only as a contractor site, is reported as leave law not known. A company with factory and shop locations gets each location's own rule. State Factories Rules are not encoded separately: their annual-leave quantities follow s.79.
+
+States covered: 31 of 36: Andhra Pradesh, Assam, Bihar, Chhattisgarh, Goa, Gujarat, Haryana, Himachal Pradesh, Jharkhand, Karnataka, Kerala, Madhya Pradesh, Maharashtra, Manipur, Meghalaya, Nagaland, Odisha, Punjab, Rajasthan, Sikkim, Tamil Nadu, Telangana, Tripura, Uttar Pradesh, Uttarakhand, West Bengal, Chandigarh, Dadra and Nagar Haveli and Daman and Diu, Delhi, Jammu and Kashmir, Puducherry (see the state table).
+
+| Rule | Title | Tier | Status | Test cases |
+|---|---|---|---|---|
+| LEAV-082 | Leave policy unmapped | premium | implemented | `LEAV-082/KA has a leave policy` (pass)<br>`LEAV-082/Lakshadweep has none` (fail)<br>`LEAV-082/factory: Factories Act / OSH Code` (pass)<br>`LEAV-082/Karnataka shop: S&E rule on file` (pass)<br>`LEAV-082/Mizoram shop: no S&E leave rule on file` (fail)<br>`LEAV-082/contractor site without its type` (fail)<br>`LEAV-082/contractor site that is a factory` (pass) |
+| LEAVE-002 | Earned leave accrues at least one day per 20 days worked | premium | implemented | `LEAVE-002/factory 25 days → 1.5 ≥ 1` (pass)<br>`LEAVE-002/factory 25 days → 0` (fail) |
+| LEAVE-003 | Earned-leave balance within the carry-forward cap | premium | implemented | `LEAVE-003/factory balance 30` (pass)<br>`LEAVE-003/factory balance 30.5` (fail)<br>`LEAVE-003/Karnataka shop: 45 days (S&E limit)` (pass)<br>`LEAVE-003/Karnataka shop: 46 days above the S&E limit 45` (fail)<br>`LEAVE-003/factory: 31 days above 30` (fail)<br>`LEAVE-003/Mizoram shop: no leave law on file` (na) |
+| LEAV-084 | Leave accrual mismatch | premium | implemented | `LEAV-084/KA 18 a year: 1.5 a month` (pass)<br>`LEAV-084/KA 1.0 a month` (fail) |
+| STAT-106 | KA EL accrual mismatch | premium | implemented | `STAT-106/KA 25 days worked → 1 day` (pass)<br>`STAT-106/KA 25 days worked, 0.5 credited` (fail) |
+| STAT-107 | MH EL accrual mismatch | premium | implemented | `STAT-107/MH shop 1.75 a month` (pass)<br>`STAT-107/MH shop 1.5 a month` (fail) |
+| LEAVE-004 | Leave availed within the balance | premium | implemented | `LEAVE-004/EL 1 of 11.5` (pass)<br>`LEAVE-004/EL 3 of 2` (fail) |
+| LEAVE-005 | Opening balance = previous month's closing | free | implemented | `LEAVE-005/July closing 10 = Aug opening 10` (pass)<br>`LEAVE-005/July closing 10, Aug opening 12` (fail) |
+| LEAV-083 | Negative leave balance | premium | implemented | `LEAV-083/closing 11.5` (pass)<br>`LEAV-083/closing −1` (fail) |
+| LEAVE-007 | Leave due paid on leaving | premium | implemented | `LEAVE-007/Karnataka shop leaver paid 5 days' encashment` (pass)<br>`LEAVE-007/Karnataka shop leaver with 5 days due, nothing paid` (fail)<br>`LEAVE-007/factory leaver with 5 days due, nothing paid` (fail)<br>`LEAVE-007/contractor site without its type: not checked` (unchecked) |
+
 ### Leave encashment wages
 
 Encashment only on separation or the annual window, not monthly. LEAV-087 (days encashed within the balance) is not checkable: encashment days are not captured in the input template.
@@ -194,6 +213,7 @@ States covered: 31 of 36: Andhra Pradesh, Assam, Bihar, Chhattisgarh, Goa, Gujar
 | LEAV-085 | Leave encashment paid without separation/annual basis. Classification risk. | premium | implemented | `LEAV-085/encashment on exit` (pass)<br>`LEAV-085/encashment without exit or window` (fail) |
 | LEAV-086 | Repeated monthly leave encashment detected; may be treated as regular allowance. | premium | implemented | `LEAV-086/encashment in July only` (pass)<br>`LEAV-086/encashment in July and August` (fail) |
 | LEAV-087 | Encashment days exceed available leave balance. | premium | not_checkable: leave encashment days are not captured in the canonical model (only the amount, earn.leave_encashment) | TestRuleCatalogue (status) |
+| LEAVE-007 | Leave due paid on leaving | premium | implemented | `LEAVE-007/Karnataka shop leaver paid 5 days' encashment` (pass)<br>`LEAVE-007/Karnataka shop leaver with 5 days due, nothing paid` (fail)<br>`LEAVE-007/factory leaver with 5 days due, nothing paid` (fail)<br>`LEAVE-007/contractor site without its type: not checked` (unchecked) |
 
 ### National and festival holiday wages
 
@@ -294,11 +314,75 @@ States covered: All states and union territories (central law; thresholds in par
 | Lakshadweep | — | no rate on file | no rate on file | — | — | not levied | — | — |
 | Puducherry | 2025-01-01 | no rate on file | no rate on file | stale (MW-004 flags) | — | not levied | 01-26, 05-01, 08-15, 10-02 | yes |
 
+## Central sphere minimum wages
+
+Central Government (central sphere) minimum wages per day: basic + VDA by scheduled employment, area (A/B/C; mines above/below ground) and skill. Monthly floor = daily total x min_wage.daily_divisor. April 2025 to March 2026 is not on file (the owner's October 2025 order is a scanned image): those months report no central rate on file. Tests: `MINI-079/central …` cases, `TestCentralMWAreasAndMessage`.
+
+| Scheduled employment | Periods on file (effective from) | Rows | Provenance |
+|---|---|---|---|
+| Agriculture (`agriculture`) | 2026-04-01, 2026-10-01 | 24 | corroborated_secondary, owner_supplied_unverified |
+| Construction or maintenance of roads, runways or building operations (incl. specified cabling and lines) (`construction`) | 2023-04-01, 2023-10-01, 2024-04-01, 2024-10-01, 2026-04-01, 2026-10-01 | 72 | corroborated_secondary, owner_supplied_unverified |
+| Specified non-coal mines (gypsum, barytes, bauxite, manganese, ... magnetite) (`mines`) | 2026-04-01, 2026-10-01 | 16 | corroborated_secondary, owner_supplied_unverified |
+| Loading and unloading (railway goods sheds, godowns, warehouses, docks and ports, airports) (`loading_unloading`) | 2026-04-01, 2026-10-01 | 6 | corroborated_secondary, owner_supplied_unverified |
+| Sweeping and cleaning (`sweeping_cleaning`) | 2026-04-01, 2026-10-01 | 6 | corroborated_secondary, owner_supplied_unverified |
+| Watch and ward (without arms) (`watch_ward_without_arms`) | 2026-04-01, 2026-10-01 | 6 | corroborated_secondary, owner_supplied_unverified |
+| Watch and ward (with arms) (`watch_ward_with_arms`) | 2026-04-01, 2026-10-01 | 6 | corroborated_secondary, owner_supplied_unverified |
+
+Areas: Minimum wages PAN India along with Notifications/Minimum Wages First half - 2026/Central-Minimum-Wages-Notification-April-2026.pdf Annexure I (classification of areas; Part II of the notification dated 19.01.2017). Area A: 17 cities, area B: 87 cities, area C: all other areas to which the Act or the Code extends. Cities are listed with their urban agglomeration (UA) or municipal corporation; a location is matched by its city name, so a suburb outside the listed name falls to area C. Record the area on the location to override.
+
+## Leave law and holidays per state
+
+Factory locations in every state use the Factories Act s.79 (to 20 Nov 2025) and the OSH&WC Code s.32 (from 21 Nov 2025): 1 day per 20 days worked, 30 days carry-forward, leave due paid on leaving (`TestLeaveRegimeByLocation`, `LEAVE-002`, `LEAVE-003`, `LEAVE-007` cases). Shop and commercial locations use the state row below; national and festival holidays come from the owner's NFH matrix (`NFH-001`, `ATT-014`).
+
+| State / UT | S&E earned leave a year | S&E carry-forward limit | S&E encashment on leaving on file | NFH fixed dates |
+|---|---|---|---|---|
+| Andhra Pradesh | 15 | 60 days | yes | 01-26, 05-01, 08-15, 10-02 |
+| Arunachal Pradesh | no rule on file | — | — | no list on file |
+| Assam | 18 | 45 days | yes | 01-26, 05-01, 08-15, 10-02 |
+| Bihar | 18 | 45 days | yes | 01-26, 05-01, 08-15, 10-02 |
+| Chhattisgarh | 18 | 45 days | yes | no list on file |
+| Goa | 15 | 45 days | yes | 01-26, 05-01, 08-15, 10-02, 12-19 |
+| Gujarat | 18 | 63 days | yes | 01-26, 08-15, 10-02 |
+| Haryana | 18 | 30 days | yes | 01-26, 08-15, 10-02 |
+| Himachal Pradesh | 18 | 30 days | yes | 01-26, 08-15, 10-02 |
+| Jharkhand | 18 | 45 days | yes | 01-26, 08-15, 10-02 |
+| Karnataka | 18 | 45 days | yes | 01-26, 05-01, 08-15, 10-02, 11-01 |
+| Kerala | 12 | 24 days | yes | 01-26, 05-01, 08-15, 10-02 |
+| Madhya Pradesh | 30 | 90 days | yes | no list on file |
+| Maharashtra | 5 (not an annual figure: (for every 60 days worked) for every 240 days worked)) | 45 days | yes | 01-26, 05-01, 08-15, 10-02 |
+| Manipur | 18 | 45 days | yes | no list on file |
+| Meghalaya | 16 | 30 days | yes | 01-26, 05-01, 08-15, 10-02 |
+| Mizoram | no rule on file | — | — | no list on file |
+| Nagaland | 16 | 30 days | yes | no list on file |
+| Odisha | 18 | 30 days | yes | no list on file |
+| Punjab | 18 | 30 days | yes | 01-26, 08-15, 10-02 |
+| Rajasthan | 30 | 30 days | yes | no list on file |
+| Sikkim | 20 | 60 days | yes | no list on file |
+| Tamil Nadu | 12 | 45 days | yes | 01-26, 05-01, 08-15, 10-02 |
+| Telangana | 15 | 60 days | yes | 01-26, 05-01, 08-15, 10-02 |
+| Tripura | 5 (not an annual figure: (after 4 months of continuous service) (after 12 months of continuous service)) | 56 days | yes | no list on file |
+| Uttar Pradesh | 15 | 45 days | yes | no list on file |
+| Uttarakhand | 18 | 45 days | yes | 04-14, 08-15, 10-02 |
+| West Bengal | 14 | 28 days | yes | no list on file |
+| Andaman and Nicobar Islands | no rule on file | — | — | no list on file |
+| Chandigarh | 18 | 30 days | yes | 01-26, 08-15, 10-02 |
+| Dadra and Nagar Haveli and Daman and Diu | 18 | 63 days | yes | 01-26, 05-01, 08-15, 10-02, 12-19 |
+| Delhi | 15 (not an annual figure: (after 12 months of continuous service) (after 4 months of continuous service)) | 45 days | yes | no list on file |
+| Jammu and Kashmir | 30 | 90 days | yes | 01-26, 08-15, 10-02 |
+| Ladakh | no rule on file | — | — | no list on file |
+| Lakshadweep | no rule on file | — | — | no list on file |
+| Puducherry | 12 | 24 days | yes | 01-26, 05-01, 08-15, 10-02 |
+
+Shops and Establishments leave: **no rule on file** for 5 states/UTs: Arunachal Pradesh, Mizoram, Andaman and Nicobar Islands, Ladakh, Lakshadweep. Their shop locations report LEAV-082 (leave policy unmapped) and leave rules are not checked there.
+
+National and festival holidays: **no list on file** for 16 states/UTs: Arunachal Pradesh, Chhattisgarh, Madhya Pradesh, Manipur, Mizoram, Nagaland, Odisha, Rajasthan, Sikkim, Tripura, Uttar Pradesh, West Bengal, Andaman and Nicobar Islands, Delhi, Ladakh, Lakshadweep. NFH-001 and ATT-014 report not checked there.
+
 ## Gaps and not-checked conditions
 
 - **No minimum-wage rate in force for 2026-09** (reported as "no rate on file": MINI-079 not checked, MINI-081 failed): 23 states/UTs: Andaman and Nicobar Islands, Arunachal Pradesh, Assam, Chandigarh, Delhi, Himachal Pradesh, Jammu and Kashmir, Jharkhand, Kerala, Ladakh, Lakshadweep, Manipur, Meghalaya, Mizoram, Nagaland, Odisha, Puducherry, Rajasthan, Sikkim, Telangana, Tripura, Uttar Pradesh, West Bengal.
 - **No minimum-wage rate in force for 2026-10** (reported as "no rate on file": MINI-079 not checked, MINI-081 failed): 31 states/UTs: Andaman and Nicobar Islands, Andhra Pradesh, Arunachal Pradesh, Assam, Bihar, Chandigarh, Chhattisgarh, Delhi, Goa, Gujarat, Haryana, Himachal Pradesh, Jammu and Kashmir, Jharkhand, Kerala, Ladakh, Lakshadweep, Madhya Pradesh, Manipur, Meghalaya, Mizoram, Nagaland, Odisha, Puducherry, Rajasthan, Sikkim, Telangana, Tripura, Uttar Pradesh, Uttarakhand, West Bengal.
   Most rows in the owner's tables end on 30 September 2026 and the October 2026 VDA revisions are not in the owner data yet; several states' latest revision on file is 1 January 2025. Rows without a monthly rate (daily-only or partial extracts, e.g. Odisha's April 2026 rows, which carry only a daily figure of 10) are not used as a floor. Loading the current notifications into MW_Rate_Master (Masters → minimum-wage rates) makes these checkable.
+- **Central sphere**: no central rate on file from April 2025 to March 2026 (the October 2025 order in the owner's folder is a scanned image) and for scheduled employments other than those listed; the October 2026 VDA rests on one secondary table (basic rates and the CPI-IW move are corroborated).
 - **Professional tax slabs** are sourced for Karnataka and Maharashtra only; PROF-072 is not checked in other levying states.
 - **Bonus** for accounting years ending after 20 Nov 2025: the Code on Wages thresholds are not loaded, so bonus rules report not checked.
 - **Leave encashment days** (LEAV-087) are not captured by the input template.

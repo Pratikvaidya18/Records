@@ -105,6 +105,24 @@ in KAR02 "Open client workspace" sets the acting org in the browser (`api.js` se
 behalf of client Y" is read from E's audit entries for the grant and shown in the client's "Managed service
 requests" view and in the case timeline.
 
+**Returns desk — paths, queue, packs (C; to R and N).** Every return in the universe (`GET /api/v2/returns/universe`,
+paginated, `platform/returns_universe.go`) is an `RDReturn {id: tpl:<form>|gen:<rule>|rm:<master row>, name, form, act,
+act_code, state, frequency, mode: online|offline|hybrid, portal{name,url}, authority, filed_by, paths: [derived?, direct],
+template, generator, fields[], tables[], generic_form, steps[], documents[], copies, signatures, due, penalty,
+provenance, sources[]}`. Until R delivers, the universe is assembled from the workbench templates, the return-file
+generators and the owner's RETURNS_MASTER rows (a row without a field list gets a generic form, flagged
+`generic_form`). **R:** set `rdUniverseLoader func() []RDReturn`; its entries replace ours by id and add new ones; give
+each return its `fields`/`tables` (the direct-entry form) and `paths`. The workbench opens a direct draft for any
+universe id (`POST /workbench/drafts {form_id, path: derived|direct}`); derived drafts exist for templates with
+bindings, and generator returns are derived from their calendar item. **N:** the queue (`GET /returns/queue`, sorted
+overdue first, then by due date, filed last; filters location_id, act, authority, mode, status, readiness) reads
+`penaltyExposure(penaltyFamilyForAct(act))` and sends chasers with `alertsNotify` (`POST /returns/queue/{id}/chase`,
+in-app only, recorded in the return's filing history). Packs: `POST /returns/packs {return_ids}` →
+`GET /returns/packs/{id}/download.zip` (INDEX.csv/html; online: upload files, FILING_GUIDE, ACKNOWLEDGEMENT_RECORD;
+offline: RETURN, COVERING_LETTER and ACKNOWLEDGEMENT_SLIP as PDF, or HTML when no print engine is configured, and the
+guide). Letters take designation from the return's authority and office/circle/district from A's location
+jurisdiction; anything not on record (office postal address always, for now) is a marked `[VERIFY: …]` blank.
+
 ## Workstream B notes (approvals, facts, requests, advisory, delivery, mapping)
 
 **Approvals (all).** `GET/POST /api/v2/approvals`, `GET /approvals/{id}`, `POST /approvals/{id}/decision {decision: approve|reject|request_changes, note, expected_version_hash?}`, `POST /approvals/{id}/withdraw`, `GET /review/subjects/{type}/{id}` (review state preview → submitted → approved → released). Subject types bundle, return_generation, notice_pack are built in. **To D:** register `layout_release` / `rule_release` with `registerApprovalSubject(type, resolver)` (approvals.go; the resolver returns the current version hash) and call `s.requestApproval(a, approvalReq{...})`; maker ≠ checker and stale-version checks then apply. The bundle download gate reads both the org setting (`PUT /review/settings`) and D's published workflow toggle `require_approval_before_download`.
@@ -284,6 +302,23 @@ requests and H's tasks. Task due-soon and in-app chasers stay with H; N adds onl
 **Outbox mode.** `Notifier` adapters (SMTP, WhatsApp Cloud API) are configured only with every `RECORDS_SMTP_*` / `RECORDS_WHATSAPP_*` key
 and `RECORDS_NOTIFY_LIVE=1`; until then messages stay "not sent — channel not configured" (GAPS PG-25). Storage: `DATA_DIR/alerts.json`
 behind `alertsRepo`. Scheduler: `RECORDS_REMINDER_INTERVAL` (off when unset); idempotent per item, recipient, stage, channel and day.
+**Return priority (shared with C's returns queue).** `ReturnPriorityScore(PriorityInput{DaysUntil, PenaltyFamily, Readiness,
+Online}, PriorityWeights)` in `alerts_priority.go`: score = 100 × Σ weight × component / Σ weight over urgency (1 overdue, else
+1 − days/horizon), exposure (1 sourced PF/ESI interest or damages, 0.7 other sourced, 0.4 unsourced), readiness (1 data pending,
+0.2 ready) and mode (1 offline, 0.5 online); bands high ≥ 70, medium ≥ 40. Weights and horizon are org settings
+(`ReminderSettings.priority`); `GET /alerts/priority/returns` lists open returns ranked. Return items in the calendar carry `priority`.
+**Data-gap chasers.** T's readiness ledger (`readinessCalendar`, bridged in `alerts_bridges.go`) becomes `data_gap` items and the
+`data_gap` reminder type; a gap that names the return it blocks marks that return `data_pending`. Links go to the MySpace card.
+**Settings registry (K).** `GET /alerts/settings/schema` and `GET /alerts/internal/settings/schema` describe every key, default and
+range (`AlertsSettingsSchema()`); `PUT /alerts/settings` and `PUT /alerts/internal/settings` store them versioned.
+**Internal alerts (platform and Karma).** On V's parameter review (V owns cycles, quarterly items and close-outs; bridged in
+`alerts_bridges.go`): lead-time, due-day, daily overdue and escalation alerts for each open minimum-wage cycle and each quarter's
+checklist, to `compliance_author`, `karma_manager`, `karma_operator`, `platform_admin` (settings: recipients, lead days, escalation
+days and roles, per-state rate owner, quarterly close days N). The first alert opens an H task for the owner (rates and release
+links); later alerts go into its history; V's close-out closes it. A published cycle notifies each tenant org with a location in the
+state ("Revised minimum wages for <state> effective <date>; re-validate <period>"), listed at `GET /alerts/mw-notices` with
+`POST /alerts/mw-notices/{id}/revalidate` (validation.run). `s.AlertsMWPublished(key, state, effective, period)` may be called by any
+publishing path. Screen CL-CAL-05 Internal alerts; capabilities `alerts.internal`, `alerts.internal.configure` (platform admin).
 **To R.** Set `ownerPenaltyMatrixLoader` (alerts_penalties.go) to return the G_PENALTY_MATRIX rows; the penalty screen then shows them
 beside the public-source entries as owner_supplied_unverified.
 
@@ -320,3 +355,41 @@ the State), scheduled_employment, scheduled_source, zone, zone_source, skill, sk
 **Fix included.** With the real engine `s.comp` is the governance view, which did not pass `WithWageClassification` / `WithMasters` through; RUN07 decisions and validation masters were silently ignored. The view now delegates both (wages_handoff.go); the round-trip test runs on the real engine.
 **Plan statement (D-020).** Reports below Platinum carry `not_on_plan` (per family: rules not included and the plans that include them) and `plan_statement` ("… This is not a full check."), shown in the results and the MySpace validation card.
 **Categories.** Every rule has `category` (statutory | arithmetic | logical | data_quality | cross_domain); reports carry `categories` summaries, findings carry `category`, `GET /validation/rules` returns `categories` with per-plan counts.
+
+## Workstream V notes (parameter freshness and review cycles)
+
+**Data.** `backend/compliance/freshness.v1.json` (one entry per parameter family and jurisdiction: as_of,
+covered_through, last_verified, next_expected_revision, cycle, research result, conflicts), `mw_calendar.v1.json`
+(minimum-wage revision calendar: cycle, basis, last notification seen, effective date held, for 36 states/UTs and the
+Central sphere) and `rules/research.v1.json` (researched rows, provenance `records_research_unverified`, sources with
+sha256, conflicts with owner values, unreachable sites). Generated by `tools/freshness/build_freshness.py`; report in
+`docs/research/FRESHNESS_REPORT.md`. Go: `compliance.FreshnessEntries/FreshnessFor/FreshnessStatus/FreshnessView`,
+`compliance.MWCalendar/MWCycleStatus/QuarterlyReviewItems`, `compliance.Research()`.
+
+**API.** Public `GET /freshness` (no tenant data). Platform org only: `GET /admin/freshness` (`freshness.read`),
+`POST /admin/freshness/review` (`freshness.review`), `GET /admin/freshness/reviews`, `POST /admin/freshness/reviews/close`
+(JSON or multipart with `file`; minimum wages close as `published` with a published GOV04 release carrying
+`min_wage.monthly` rows for the state, or `no_revision`; quarterly items as `updated` or `confirmed_unchanged`; a https
+source is always required), `POST /admin/freshness/quarterly/run`, `GET|PUT /admin/freshness/settings`. Screen
+ADM-FRESH-01 `/records/workspace/admin/freshness` (administration › platform, governance › govern).
+
+**To F (validation).** `ValidationReport.freshness` lists the families a run used, with status and `stale_for_period`.
+Two small hooks in F's files: `c.noteFresh` in `c.use` (validate.go) and, in `mwFloor` (rules_mw.go), a researched row
+is consulted only after the owner tables have no row in force on the date (step 2b), before params.v1.json. Owner rows
+always win; a research row prints "[researched rate, not owner-verified]".
+
+**To N (alerts).** One close-out route only: freshness close-outs live at `POST /admin/freshness/reviews/close`
+(`handleFreshnessClose`, freshness_reviews.go); N's `/alerts/freshness/{id}/close` (`handleAlertFreshnessClose`) closes
+N's checklist entries and should not record a second parameter close-out. Wire N's sources to V:
+`alertsMWRevisionSource = func(s *Server) []MWRevisionExpectation` from `s.FreshnessMWExpectations()` (state, label,
+expected date, source, status, item id; a watched date no longer listed has been closed here) and
+`alertsFreshnessSource` from `FreshnessReviewFamilies()`. V also posts in-app "Parameter due for review" notifications
+(kind `reminder`) to the platform org once a week per due/stale family (`s.FreshnessReviewNotify`) and one per
+quarterly batch (`s.FreshnessQuarterlyEnsure`, idempotent; safe for N's scheduler to call).
+
+**To R / N (returns calendar).** Conflict VC-014: EPFO extended the September 2026 ECR / PF remittance to 31 Oct 2026
+(circular 13.10.2026, secondary); the owner calendar row has 15 Oct 2026. Not changed by V.
+
+**To K (settings).** Review settings (upcoming N days, overdue M days, quarter start months, per-state cycle overrides)
+are stored in `DATA_DIR/freshness_reviews.json` behind `freshnessReviewStore` until the settings registry carries them;
+keys `upcoming_days`, `overdue_days`, `quarter_start_months`, `cycles`.
