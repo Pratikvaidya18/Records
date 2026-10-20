@@ -232,3 +232,39 @@ func TestWagesExcludedPayAnomaly(t *testing.T) {
 		t.Fatalf("merged categories %v", merged.Categories)
 	}
 }
+
+// R09.08: the advisory workbook carries the calculation behind each
+// computed value (the demo's planted gross error for KD013).
+func TestAdvisoryWorkbookTraces(t *testing.T) {
+	e := newRealEngineEnv(t)
+	c := e.client().mustRegister("trace@example.com")
+	ds := c.sample()
+	if r := c.do("GET", "/advisory/report.xlsx?dataset_id="+ds+"&period=2026-08", nil); r.Status != http.StatusPaymentRequired {
+		t.Fatalf("advisory below Premium: %d", r.Status)
+	}
+	if r := c.do("POST", "/checkout", map[string]any{"plan_id": "premium", "months": 1}); r.Status != 201 {
+		t.Fatalf("checkout %d %s", r.Status, r.Body)
+	}
+	r := c.do("GET", "/advisory/report.xlsx?dataset_id="+ds+"&period=2026-08", nil)
+	if r.Status != 200 || !bytes.HasPrefix(r.Body, []byte("PK")) {
+		t.Fatalf("advisory xlsx %d %s", r.Status, r.Body)
+	}
+	rows := wagesCells(t, r.Body, "Calculation traces")
+	if len(rows) < 2 || strings.Join(rows[0], ",") != strings.Join(advisoryTraceHeader, ",") {
+		t.Fatalf("header %v", rows[0])
+	}
+	var gross, operand, result bool
+	for _, row := range rows[1:] {
+		if row[1] == "FREE_GROSS_SUM" && row[3] == "KD013" {
+			gross = true
+			operand = operand || (row[6] == "operand" && row[8] == "earn.basic" && row[10] == "supplied" && strings.Contains(row[11], "earn.basic"))
+			result = result || (row[6] == "result" && row[9] == "23612.90")
+		}
+	}
+	if !gross || !operand || !result {
+		t.Fatalf("KD013 gross trace: gross=%v operand=%v result=%v", gross, operand, result)
+	}
+	if f := wagesCells(t, r.Body, "Findings"); len(f) < 2 || f[0][len(f[0])-1] != "has_trace" {
+		t.Fatalf("findings sheet %v", f[0])
+	}
+}

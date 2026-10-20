@@ -82,7 +82,8 @@ export function demoReport(tier = 'free') {
     ...planGap,
     tier, regime: 'labour_code', checks_run: 14, checks_passed: 11,
     findings: [
-      {id: 'f1', tier: 'free', check: 'arith.gross', rule_id: 'ARITH-001', family: 'arithmetic', category: 'arithmetic', legal_ref: 'Payment of Wages Act 1936 s.13A', severity: 'error', blocking: true, employee: 'E004', location_id: 'loc-ggn', period: '2026-09', field: 'gross', observed: '20500.00', expected: '20000.00', message: 'Gross does not equal the sum of earnings.', remedy: 'Correct the gross or the earning components.', rule: {source: 'Records arithmetic rule', status: 'engineering_default'}},
+      {id: 'f1', tier: 'free', check: 'arith.gross', rule_id: 'ARITH-001', family: 'arithmetic', category: 'arithmetic', legal_ref: 'Payment of Wages Act 1936 s.13A', severity: 'error', blocking: true, employee: 'E004', location_id: 'loc-ggn', period: '2026-09', field: 'gross', observed: '20500.00', expected: '20000.00', message: 'Gross does not equal the sum of earnings.', remedy: 'Correct the gross or the earning components.', rule: {source: 'Records arithmetic rule', status: 'engineering_default'},
+        trace: {formula: 'gross = Σ earnings', result: '20000.00', operands: [{name: 'gross', field: 'gross', value: '20500.00', state: 'supplied', source: 'upload sheet Monthly row 5 · gross'}, {name: 'basic', field: 'earn.basic', value: '15000.00', state: 'unverified', source: 'upload sheet Monthly row 5 · earn.basic'}], steps: [{label: 'Σ earnings', expr: 'sum of the earning components', value: '20000.00'}], rounding: {stage: 'none: exact comparison of supplied amounts', mode: 'exact', precision: 2}}},
       {id: 'f2', tier: 'free', check: 'identity.uan', rule_id: 'INTE-011', family: 'identity_master', category: 'data_quality', severity: 'warning', blocking: false, employee: 'E002', location_id: 'loc-blr', period: '2026-09', field: 'uan', observed: '', expected: '12-digit UAN', message: 'UAN not supplied.', remedy: 'Add the UAN in the Employees sheet.', rule: {source: 'EPF Scheme 1952 para 36', status: 'official_verified'}},
       ...wageDef,
     ],
@@ -211,6 +212,7 @@ export function createMockApi(opts = {}) {
       if (rank.indexOf(body.tier) > rank.indexOf(state.subscription?.tier || 'free')) return json(402, {error: 'upgrade required', code: 'payment_required', required_tier: body.tier});
       return json(200, demoReport(body.tier));
     },
+    'GET /advisory/report.xlsx': () => json(200, 'PK'),
     'GET /restructure/handoff': () => json(200, {url: 'https://wages.complymgmt.ai', host: 'wages.complymgmt.ai', tier_required: 'platinum', title: 'Restructure on wages.complymgmt.ai — 3 steps', steps: []}),
     'GET /restructure/workbook.xlsx': () => state.subscription?.tier !== 'platinum' ? json(402, {error: 'upgrade required', code: 'payment_required', required_tier: 'platinum'}) : json(200, 'PK'),
     'POST /restructure/import': () => json(200, {applied: [{key: 'hra', class: 'wages', clause: '', previous: 'excluded f'}], rows: 1, next: 'Re-validate to see the effect on the s.2(y) finding.'}),

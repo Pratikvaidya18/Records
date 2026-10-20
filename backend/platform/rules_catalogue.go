@@ -47,7 +47,8 @@ func (s *Server) registerRuleRoutes(rt *router) {
 	rt.addCap("GET", "/masters/{name}", "workspace.read", s.handleGetMaster)
 	rt.addCap("PUT", "/masters/{name}", "organization.manage", s.handlePutMaster)
 	rt.addCap("POST", "/masters/{name}/upload", "organization.manage", s.handleUploadMaster)
-	s.registerWagesHandoffRoutes(rt) // s.2(y) restructuring hand-off (wages_handoff.go)
+	s.registerWagesHandoffRoutes(rt)                                                 // s.2(y) restructuring hand-off (wages_handoff.go)
+	rt.addCap("GET", "/advisory/report.xlsx", "advisory.read", s.handleAdvisoryXLSX) // calculation traces (rules_trace_export.go)
 }
 
 // ---------- catalogue ----------

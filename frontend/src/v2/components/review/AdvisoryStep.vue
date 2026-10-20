@@ -48,6 +48,12 @@ async function pdf() {
   try { await downloadFile('/advisory/report.pdf' + q({dataset_id: run.datasetId, period: period.value}), `advisory-${period.value}.pdf`); }
   catch (e) { pdfError.value = e; } finally { pdfBusy.value = false; }
 }
+// Excel with the calculation behind each computed value (R09.08).
+async function xlsx() {
+  pdfBusy.value = true; pdfError.value = null;
+  try { await downloadFile('/advisory/report.xlsx' + q({dataset_id: run.datasetId, period: period.value}), `advisory-${period.value}.xlsx`); }
+  catch (e) { pdfError.value = e; } finally { pdfBusy.value = false; }
+}
 async function requestAdvisor() {
   svcBusy.value = true; svcError.value = null; svcDone.value = '';
   try {
@@ -90,7 +96,8 @@ const sevOrder = computed(() => rep.value?.themes || []);
       </div>
       <section class="r-card" aria-labelledby="adv-th-h">
         <div class="r-spread"><h2 id="adv-th-h" class="r-m0">Findings and suggested remediation</h2>
-          <button type="button" class="r-btn r-sm" :disabled="pdfBusy" @click="pdf">{{ pdfBusy ? 'Printing…' : 'Download PDF' }}</button></div>
+          <button type="button" class="r-btn r-sm" :disabled="pdfBusy" @click="pdf">{{ pdfBusy ? 'Printing…' : 'Download PDF' }}</button>
+          <button type="button" class="r-btn r-sm" :disabled="pdfBusy" data-test="advisory-xlsx" @click="xlsx">Download Excel (with calculations)</button></div>
         <ApiAlert :error="pdfError" @dismiss="pdfError = null" />
         <p class="r-small r-muted">{{ rep.dataset.name }} · {{ periodLabel(rep.period) }} · {{ rep.locations?.join(', ') }} · prepared {{ dateLabel(rep.generated_at) }}. {{ rep.expert_review }}</p>
         <p v-if="!sevOrder.length" class="r-empty"><strong>No advisory findings</strong>The deep checks found nothing for this period and scope.</p>

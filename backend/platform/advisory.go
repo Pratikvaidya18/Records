@@ -67,6 +67,7 @@ type advisoryReport struct {
 	Parameters  []workforce.ParamUse         `json:"parameters"`
 	Assumptions []string                     `json:"assumptions"`
 	ExpertState string                       `json:"expert_review"`
+	findings    []workforce.Finding          // for the XLSX export with calculation traces (rules_trace_export.go)
 }
 
 func severityRank(s string) int {
@@ -145,6 +146,7 @@ func (s *Server) buildAdvisory(a *authCtx, r *http.Request) (*advisoryReport, *a
 		GeneratedAt: s.now(), Summary: map[string]int{}, Themes: []advisoryTheme{}, Unchecked: rep.Unchecked, Parameters: rep.Parameters,
 		Decisions:   []map[string]string{},
 		ExpertState: "Not reviewed by an expert. Use “Request a Karma advisor” to ask for a review; a request is not a review."}
+	out.findings = rep.Findings
 	for _, l := range locs {
 		out.Locations = append(out.Locations, l.Name)
 	}
