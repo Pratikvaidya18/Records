@@ -1148,6 +1148,9 @@ func (s *Server) govStructuralIssues(l GovLayout) []govIssue {
 	for i, t := range e.FooterLines {
 		text(t, fmt.Sprintf("entry.footer_lines[%d]", i), "A footer line")
 	}
+	if !statutory.ValidSignatoryCapacity(e.SignatoryCapacity) { // workstream O1 (D-025)
+		out = append(out, govNewIssue("error", "invalid_signatory", "entry.signatory_capacity", "Choose employer, manager, occupier, contractor or principal employer's representative."))
+	}
 	for i, h := range e.HeaderFields {
 		f := fmt.Sprintf("entry.header_fields[%d]", i)
 		req(h.Label, f, "A header field label")
@@ -1600,6 +1603,7 @@ func govDiffDrafts(a, b GovLayoutDraft) []govLayoutChange {
 		{"Establishment types", strings.Join(ea.EstTypes, ", "), strings.Join(eb.EstTypes, ", ")},
 		{"Title lines", strings.Join(ea.TitleLines, " | "), strings.Join(eb.TitleLines, " | ")},
 		{"Footer lines", strings.Join(ea.FooterLines, " | "), strings.Join(eb.FooterLines, " | ")},
+		{"Signatory capacity", ea.SignatoryCapacity, eb.SignatoryCapacity}, // workstream O1 (D-025)
 		{"Second language", a.LocalLanguage, b.LocalLanguage},
 		{"Page", fmt.Sprintf("%s %s", a.Page.Size, a.Page.Orientation), fmt.Sprintf("%s %s", b.Page.Size, b.Page.Orientation)},
 	} {

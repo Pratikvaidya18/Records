@@ -90,6 +90,7 @@ func prepareWith(req workforce.RenderRequest, setup PageSetup, profile ...PrintP
 		return nil, blocked("INVALID_FORMAT", "entry.id", "The format entry has no id.")
 	}
 	req.Entry = completeDayColumns(req.Entry, req.Period)
+	req.Entry = WithSignatureBlock(req.Entry) // every register is signed (D-025, signature_block.go)
 	m, err := buildModel(req)
 	if err != nil {
 		return nil, blocked("INVALID_PERIOD", "period", err.Error())

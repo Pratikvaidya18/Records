@@ -6,6 +6,7 @@ import {onMounted} from 'vue';
 import RLink from '../components/RLink.vue';
 import BundleBuilder from '../components/BundleBuilder.vue';
 import NoticesSection from '../components/NoticesSection.vue';
+import RegistersOfRecord from '../components/RegistersOfRecord.vue'; // workstream O1: signed registers kept with the employer
 import {route} from '../router.js';
 import {seedRun, run, refreshDatasets, refreshLocations} from '../store.js';
 import {REGISTER_INSPECTIONS} from '../quickBundles.js'; // phase 2 Q: PT and LWF are returns (PG-18)
@@ -26,5 +27,6 @@ onMounted(() => { Promise.allSettled([refreshDatasets(), refreshLocations()]); }
     <ModulePrompt need="inspection" /><!-- workstream I -->
     <BundleBuilder mode="inspection" />
     <NoticesSection />
+    <RegistersOfRecord />
   </div>
 </template>
