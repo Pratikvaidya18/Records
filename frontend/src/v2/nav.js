@@ -43,6 +43,12 @@ SCREENS.CTR03 = {id: 'CTR03', title: 'Audience copies', proposedRoute: '/records
   goal: 'What the principal employer of a client site receives: masked worker lists and register copies with personal data removed, labelled as not the statutory register.'};
 MENUS.contractor = {...MENUS.contractor, groups: MENUS.contractor.groups.map(g => g.id === 'contracts' ? {...g, screenIds: [...g.screenIds, 'CTR03']} : g)};
 MENUS.principal_employer = {id: 'principal_employer', label: 'Principal employer', groups: [{id: 'sites', label: 'Your sites', screenIds: ['CTR03', 'CTR01']}]};
+// workstream Y: contractor compliance status per site and month (cc.read)
+KNOWN_CAPS.add('cc.read');
+SCREENS.CTR04 = {id: 'CTR04', title: 'Contractor compliance', proposedRoute: '/records/workspace/contractor-compliance', requiredCapabilities: ['cc.read'],
+  goal: 'RAG status per contract and site for a month, with reasons: licence and validity, workers deployed against the licence limit, wages paid by the due date.'};
+MENUS.principal_employer.groups[0].screenIds.unshift('CTR04');
+MENUS.contractor = {...MENUS.contractor, groups: MENUS.contractor.groups.map(g => g.id === 'contracts' ? {...g, screenIds: [...g.screenIds, 'CTR04']} : g)};
 N_CAPS.forEach(c => KNOWN_CAPS.add(c)); ADMIN_CAPS.push(...N_CAPS); // phase 2 N
 V_CAPS.forEach(c => KNOWN_CAPS.add(c)); // workstream V
 ['service.read', 'service.manage', 'service.work', 'service.request', 'support.access'].forEach(c => KNOWN_CAPS.add(c)); // phase 2 C: managed service
@@ -101,7 +107,7 @@ export const UNAVAILABLE_REASON = {
   GOV03: PHASE2, GOV04: PHASE2, GOV05: PHASE2,
   ADM01: PHASE2, ADM02: PHASE2, ADM04: PHASE2, ADM05: PHASE2,
 };
-Object.assign(IMPLEMENTATION, {ORG01: 'live', ORG02: 'live', CON01: 'live', CON02: 'live', CTR01: 'live', CTR02: 'live', CTR03: 'live'}); // phase 2 A
+Object.assign(IMPLEMENTATION, {ORG01: 'live', ORG02: 'live', CON01: 'live', CON02: 'live', CTR01: 'live', CTR02: 'live', CTR03: 'live', CTR04: 'live'}); // phase 2 A; CTR04 workstream Y
 export const statusOf = id => IMPLEMENTATION[id] || 'unavailable';
 
 // ---- paths ----

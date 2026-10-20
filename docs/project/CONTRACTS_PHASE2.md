@@ -449,3 +449,17 @@ workbook sha256). N's penalty library can read it with `encoding/json`; it is no
 **Calculation traces (R09.08).** Findings of computed checks (gross, deductions and net arithmetic, employee PF, employee ESI, minimum wage rate and pro-rata, overtime) carry `trace`: formula, operands (field, value, value state, record source · field), parameters (key, value, effective dates, provenance status, rule id), intermediate steps, rounding stage and precision, result. Shown under "How this was calculated" in the validation results; the advisory workbook (`GET /api/v2/advisory/report.xlsx`, B) gains a "Calculation traces" sheet in its detailed versions.
 **Leave law per location.** `rules_leave_regime.go` picks the leave law for each location and period from its establishment type: factory → Factories Act s.79 to 20 Nov 2025, OSH&WC Code s.32 from 21 Nov 2025; shop/commercial → the state's S&E row (owner leave matrix); contractor site → the site's type, else "leave law not known". New rule LEAVE-007 (leave due paid on leaving).
 **Central-sphere minimum wages.** Employees whose appropriate government is the Centre (P's `ResolveEmployeeMW`) are checked against `rules/central_mw.v1.json`. **To V (freshness):** new source files `backend/compliance/rules/central_mw.v1.json` and `backend/compliance/rules/central_mw.SOURCE_MANIFEST.json`, produced by `tools/central_mw/encode_central_mw.py`; revisions are due every 1 April and 1 October (the October 2026 VDA rests on one secondary table; April 2025 – March 2026 is not on file).
+
+## Workstream Y notes (contractor compliance for principal employers)
+
+**First slice (built).** `GET /api/v2/cc/dashboard?period=YYYY-MM` (capability `cc.read`: A's `principal_employer` role, scoped to
+its sites, plus `contractor_admin` and `contractor_preparer`; contractor tenants only). Per contract and month: RAG with reasons from
+the data kept in Records — CLRA licence number (contract), its validity (site profile `registration_valid_to.clra_licence`), workers
+assigned in the month against `headcount_cap`, wage records and payment dates of those workers against the wage due day. Per site:
+the worst status. Thresholds, wage due day and expiry warning are read from `ccSettingsFor(orgID)` (`ccompliance_store.go`,
+defaults until saved). Screen CTR04 (`/records/workspace/contractor-compliance`) in the principal-employer and contractor menus.
+**To K.** List `contractors.compliance_policy` in the settings registry once it lands (kind external until a settings screen exists).
+**Not built yet:** contractor document uploads per engagement and month (portal, `contractor_user` role, invited external users),
+PE-held contractor register across contractor tenants with link codes, challan reconciliation, minimum-wage check of contract
+workers, payment-release recommendation, PDF/XLSX report, chasers through N, bulk import kind through U, settings screen, screenshots.
+The store types for these (`CCContractor`, `CCEngagement`, `CCAccess`, `CCDocument`) are declared but not yet used by any route.
