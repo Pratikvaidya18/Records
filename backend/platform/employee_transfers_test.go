@@ -6,6 +6,8 @@ import (
 	"sort"
 	"strings"
 	"testing"
+
+	"interim-registers/workforce"
 )
 
 // R07.14: a transfer between sites is a dated assignment; each site's
@@ -134,5 +136,27 @@ func TestEmployeeTransfersAreDatedAndRegistersFollowThem(t *testing.T) {
 	}
 	if fixed, _ := e.srv.repo.Dataset(a.org, nd["id"].(string)); fixed.Employees[0].Assignments[1].From != "2026-08-20" {
 		t.Fatalf("correction not in the new version: %+v", fixed.Employees[0].Assignments)
+	}
+}
+
+// The joining_dates layout property: site-based Acts default to the dates of
+// deployment at the site, every other register to the dates of joining and
+// leaving the employer; a layout may set either explicitly.
+func TestTransferJoiningDatesFollowTheFormatSetting(t *testing.T) {
+	w := workforce.Employee{Code: "W1", DOJ: "2026-01-01", LocationID: "loc-a", Assignments: []workforce.EmployeeAssignment{
+		{LocationID: "loc-a", From: "2026-01-01", To: "2026-08-14"}, {LocationID: "loc-b", From: "2026-08-15"}}}
+	cols := []workforce.Column{{Key: "c1", Binding: "emp.doj"}, {Key: "c2", Binding: "emp.dol"}}
+	for _, c := range []struct {
+		act, setting, want string
+	}{
+		{"clra", "", "2026-08-15/"}, {"bocw", "", "2026-08-15/"}, {"ismw", "", "2026-08-15/"},
+		{"se", "", "2026-01-01/"}, {"factories", "", "2026-01-01/"}, {"mb", "", "2026-01-01/"},
+		{"se", "site", "2026-08-15/"}, {"clra", "establishment", "2026-01-01/"},
+	} {
+		entry := workforce.FormatEntry{ActCode: c.act, JoiningDates: c.setting, Columns: cols}
+		got := transferRenderEmployees(entry, []workforce.Employee{w}, nil, "loc-b", "2026-09")
+		if len(got) != 1 || got[0].DOJ+"/"+got[0].DOL != c.want || got[0].LocationID != "loc-b" {
+			t.Fatalf("%s %q: %+v, want %s", c.act, c.setting, got, c.want)
+		}
 	}
 }
