@@ -167,7 +167,7 @@ func TestGovNoDataBindingsBlocksAndReplacementFixesIt(t *testing.T) {
 	}
 	// fix one catalogue format under its own id
 	target := nb.Items[0].ID
-	r = author.do("POST", "/gov/layouts", map[string]any{"start": "copy", "format_id": target, "replace": true})
+	r = author.do("POST", "/gov/layouts", map[string]any{"start": "copy", "format_id": target, "replace": true, "confirm_replace": target})
 	if r.Status != 201 {
 		t.Fatalf("replace draft: %d %s", r.Status, r.Body)
 	}
@@ -176,7 +176,7 @@ func TestGovNoDataBindingsBlocksAndReplacementFixesIt(t *testing.T) {
 	if fix.FormatID != target {
 		t.Fatalf("replacement id %s", fix.FormatID)
 	}
-	if r := author.do("POST", "/gov/layouts", map[string]any{"start": "copy", "format_id": target, "replace": true}); r.Status != 409 {
+	if r := author.do("POST", "/gov/layouts", map[string]any{"start": "copy", "format_id": target, "replace": true, "confirm_replace": target}); r.Status != 409 {
 		t.Fatalf("second fixing draft: %d", r.Status)
 	}
 	fd := fix.Draft

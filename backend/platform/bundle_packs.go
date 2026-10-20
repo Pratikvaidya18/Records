@@ -67,6 +67,11 @@ func (s *Server) packSettings() packSettingsT {
 		LinkTTLHours:  env("RECORDS_PACK_LINK_TTL_HOURS", packDefaultLinkTTLHours, 1, 90*24),
 		Source:        "deployment defaults (moves to the settings registry, workstream K)",
 	}
+	m := s.settingIfSet("", "packs.sync_max_months", &set.SyncMaxMonths) // workstream K (settings.go)
+	i := s.settingIfSet("", "packs.sync_max_items", &set.SyncMaxItems)
+	if h := s.settingIfSet("", "packs.link_ttl_hours", &set.LinkTTLHours); m || i || h {
+		set.Source = "settings registry (Settings and decisions)"
+	}
 	set.LinkTTL = time.Duration(set.LinkTTLHours) * time.Hour
 	return set
 }
@@ -245,11 +250,6 @@ func (s *Server) packDelivered(b Bundle) {
 		return
 	}
 	exp := link.ExpiresAt
-	_, _ = s.jobs.update(b.OrgID, b.ID, func(x *Bundle) {
-		if x.Origin != nil {
-			x.Origin.LinkExpires = &exp
-		}
-	})
 	title := b.Origin.PresetTitle
 	if b.Origin.SavedName != "" {
 		title = b.Origin.SavedName
@@ -268,14 +268,20 @@ func (s *Server) packDelivered(b Bundle) {
 		ToUserID: u.ID, ToName: u.Name, ToMasked: alertsMaskEmail(u.Email), Subject: truncate("Records: your pack is ready — "+title, 180), Body: body,
 		Meta: map[string]string{"bundle_id": b.ID, "expires_at": exp.Format(time.RFC3339)}, Status: outboxNotSent, StatusLabel: outboxNotSentLabel,
 		ItemID: b.ID, Stage: "ready", CreatedAt: now}
-	st, err := s.alertsStore()
-	if err != nil {
-		return
+	if st, err := s.alertsStore(); err == nil {
+		if err := st.mutate(func(x *alertsState) error { x.Outbox[m.ID] = m; return nil }); err == nil {
+			s.alertsDispatch(b.OrgID, []OutboxMessage{m}, s.alertsMembers(b.OrgID))
+		}
 	}
-	if err := st.mutate(func(x *alertsState) error { x.Outbox[m.ID] = m; return nil }); err != nil {
-		return
-	}
-	s.alertsDispatch(b.OrgID, []OutboxMessage{m}, s.alertsMembers(b.OrgID))
+	// Last step: the pack is listed as ready in Downloads (link expiry set)
+	// only after the notification and the outbox e-mail exist.
+	_, _ = s.jobs.update(b.OrgID, b.ID, func(x *Bundle) {
+		if x.Origin != nil {
+			o := *x.Origin // copy on write: readers may be encoding the previous Origin
+			o.LinkExpires = &exp
+			x.Origin = &o
+		}
+	})
 }
 
 func rangeWords(r workforce.BundleRequest) string {

@@ -395,7 +395,7 @@ func (s *Server) advisoryInputFor(a *authCtx, r *http.Request) (*advisoryInput, 
 	for _, l := range locs {
 		in.locName[l.ID] = l.Name
 	}
-	comp := s.compFor(a.Org.ID)
+	comp := s.compForCtx(a)
 	rep, err := safeCall(func() workforce.ValidationReport { return comp.Validate(sub, locs, []string{period}, tier) })
 	if err != nil {
 		return nil, errf(http.StatusInternalServerError, "compliance_failed", "the checks could not be completed")
@@ -500,11 +500,9 @@ func (s *Server) advisoryHead(in *advisoryInput) *advisoryReport {
 	}
 	rep.Mandatory = map[string]any{"by_severity": mandatory, "blocking": blocking,
 		"note": "Mandatory checks stay required whatever this report says: resolve them in Mandatory checks."}
-	if list, err := s.repo.ListComponentClasses(in.a.Org.ID); err == nil {
-		for _, c := range list {
-			if c.Class != "" {
-				rep.Decisions = append(rep.Decisions, map[string]string{"key": c.Key, "class": c.Class, "clause": c.Clause, "note": c.Note})
-			}
+	for _, c := range s.scopedClassList(in.a.Org.ID, s.clientScope(in.a)) {
+		if c.Class != "" {
+			rep.Decisions = append(rep.Decisions, map[string]string{"key": c.Key, "class": c.Class, "clause": c.Clause, "note": c.Note})
 		}
 	}
 	if rs := in.restruct; rs != nil {
@@ -545,10 +543,8 @@ func (s *Server) advisorySnapshotHash(in *advisoryInput) string {
 	for _, l := range in.locs {
 		parts = append(parts, l.ID)
 	}
-	if list, err := s.repo.ListComponentClasses(in.a.Org.ID); err == nil {
-		for _, c := range list {
-			parts = append(parts, c.Key+"="+c.Class+c.Clause)
-		}
+	for _, c := range s.scopedClassList(in.a.Org.ID, s.clientScope(in.a)) {
+		parts = append(parts, c.Key+"="+c.Class+c.Clause)
 	}
 	parts = append(parts, fmt.Sprint(len(in.report.Findings)))
 	return bHashParts(parts...)

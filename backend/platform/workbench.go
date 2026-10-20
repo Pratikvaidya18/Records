@@ -106,6 +106,10 @@ type wbForm struct {
 	Tables            []wbTable `json:"tables"`
 	Checks            []wbCheck `json:"checks"`
 	Notes             []string  `json:"notes"`
+	// Bindings and Calcs come from a reviewed returns-form version (field id,
+	// or table id "." column letter); they prefill the derived path.
+	Bindings map[string]string `json:"-"`
+	Calcs    map[string]string `json:"-"`
 }
 
 var wbCache struct {
@@ -881,7 +885,7 @@ func (s *Server) wbLoadData(orgID string, f wbForm, locationID, period string) (
 }
 
 // computePrefill resolves every binding of the form.
-func wbComputePrefill(f wbForm, d *wbData) (map[string]wbPrefill, map[string]string, map[string][]string) {
+func wbComputePrefill(f wbForm, d *wbData) (map[string]wbPrefill, map[string]string, map[string][][]string) {
 	fb, tb := wbBindings(f.ID)
 	pre := map[string]wbPrefill{}
 	why := map[string]string{}
@@ -896,7 +900,7 @@ func wbComputePrefill(f wbForm, d *wbData) (map[string]wbPrefill, map[string]str
 			why[fl.ID] = r.missing
 		}
 	}
-	rows := map[string][]string{}
+	rows := map[string][][]string{}
 	for tid, keys := range tb {
 		row := make([]string, len(keys))
 		any := false
@@ -909,9 +913,10 @@ func wbComputePrefill(f wbForm, d *wbData) (map[string]wbPrefill, map[string]str
 			}
 		}
 		if any {
-			rows[tid] = row
+			rows[tid] = [][]string{row}
 		}
 	}
+	wbFormBindingPrefill(f, d, fb, tb, pre, why, rows)
 	return pre, why, rows
 }
 
@@ -1107,9 +1112,7 @@ func (d WorkbenchDraft) wbCurrent() (map[string]string, map[string][][]string, i
 	tables := map[string][][]string{}
 	for k, v := range d.Prefill {
 		if strings.HasPrefix(k, "table:") {
-			var row []string
-			_ = json.Unmarshal([]byte(v), &row)
-			tables[strings.TrimPrefix(k, "table:")] = [][]string{row}
+			tables[strings.TrimPrefix(k, "table:")] = wbPrefillRows(v)
 		}
 	}
 	return vals, tables, 0
@@ -1239,7 +1242,7 @@ func (s *Server) handleWBListDrafts(w http.ResponseWriter, r *http.Request, _ pa
 		if (q.Get("form") != "" && d.FormID != q.Get("form")) || (q.Get("location_id") != "" && d.LocationID != q.Get("location_id")) || (q.Get("period") != "" && d.Period != q.Get("period")) {
 			continue
 		}
-		f, _ := s.wbFormFor(d.FormID)
+		f, _ := s.wbFormFor(d.OrgID, d.FormID)
 		_, _, n := d.wbCurrent()
 		items = append(items, map[string]any{"id": d.ID, "form_id": d.FormID, "form": f.Form, "title": f.Title, "location_id": d.LocationID,
 			"location_name": names[d.LocationID], "period": d.Period, "period_label": wbPeriodLabel(f, d.Period), "version": n,
@@ -1269,9 +1272,9 @@ func (s *Server) handleWBOpenDraft(w http.ResponseWriter, r *http.Request, _ par
 	if e := decodeJSON(r, &in); e != nil {
 		return e
 	}
-	f, ok := s.wbFormFor(in.FormID)
+	f, ok := s.wbFormFor(a.Org.ID, in.FormID)
 	fields := map[string]string{}
-	path, perr := s.wbPathFor(in.FormID, in.Path)
+	path, perr := s.wbPathFor(a.Org.ID, in.FormID, in.Path)
 	if ok && perr != "" {
 		fields["path"] = perr
 	}
@@ -1301,7 +1304,7 @@ func (s *Server) handleWBOpenDraft(w http.ResponseWriter, r *http.Request, _ par
 	pre, _, rows := wbComputePrefill(f, data)
 	if path == "direct" {
 		// Direct entry: no calculation and no prefill, only validated entry.
-		pre, rows = map[string]wbPrefill{}, map[string][]string{}
+		pre, rows = map[string]wbPrefill{}, map[string][][]string{}
 	}
 	now := s.now()
 	d := WorkbenchDraft{ID: newID("wbd_"), OrgID: a.Org.ID, FormID: f.ID, Path: path, LocationID: in.LocationID, Period: in.Period, ReturnID: in.ReturnID,
@@ -1340,7 +1343,7 @@ func (s *Server) wbScopedDraft(a *authCtx, id string) (WorkbenchDraft, wbForm, w
 	if err != nil || !a.inScope(d.LocationID) {
 		return WorkbenchDraft{}, wbForm{}, nil, errNotFoundAPI
 	}
-	f, ok := s.wbFormFor(d.FormID)
+	f, ok := s.wbFormFor(d.OrgID, d.FormID)
 	if !ok {
 		return WorkbenchDraft{}, wbForm{}, nil, errf(http.StatusGone, "form_retired", "this return form is no longer in the workbench")
 	}

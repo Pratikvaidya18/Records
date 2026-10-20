@@ -53,6 +53,12 @@ type GovLayoutPage struct {
 	MarginBottom  float64 `json:"margin_bottom_mm"`
 	MarginLeft    float64 `json:"margin_left_mm"`
 	WatermarkZone string  `json:"watermark_zone"` // centre | footer
+	// SplitWide: "" or "auto" prints a register too wide for A3 in parts
+	// that repeat the identifying columns; "never" reports it as overflow.
+	SplitWide string `json:"split_wide,omitempty"`
+	// PrintProfile is the layout's default print profile (statutory
+	// PrintProfiles id, "" = standard); an organisation's own profile wins.
+	PrintProfile string `json:"print_profile,omitempty"`
 }
 
 func (p GovLayoutPage) setup() statutory.PageSetup {
@@ -61,7 +67,7 @@ func (p GovLayoutPage) setup() statutory.PageSetup {
 		size = ""
 	}
 	return statutory.PageSetup{MinSize: size, MarginTop: p.MarginTop, MarginRight: p.MarginRight, MarginBottom: p.MarginBottom,
-		MarginLeft: p.MarginLeft, WatermarkZone: p.WatermarkZone}
+		MarginLeft: p.MarginLeft, WatermarkZone: p.WatermarkZone, NoSplit: p.SplitWide == "never"}
 }
 
 // LayoutDraft is the editable content of a layout. Entry carries the scope,
@@ -74,6 +80,16 @@ type GovLayoutDraft struct {
 	Page          GovLayoutPage         `json:"page"`
 	Tests         []GovLayoutTest       `json:"tests"`
 	Notes         string                `json:"notes,omitempty"`
+	// Applies narrows an organisation-scoped layout to some of that
+	// organisation's locations and contractors (nil = wherever the engine
+	// applies it). Establishment types are Entry.EstTypes.
+	Applies *GovApplies `json:"applies,omitempty"`
+}
+
+// GovApplies lists where a layout applies; an empty list means no limit.
+type GovApplies struct {
+	LocationIDs []string `json:"location_ids,omitempty"`
+	Contractors []string `json:"contractors,omitempty"`
 }
 
 // LayoutRevision is one saved state of a draft (autosave history).
@@ -88,8 +104,9 @@ type GovLayoutRevision struct {
 }
 
 type GovLayoutOrigin struct {
-	Kind       string `json:"kind"` // blank | copy | import
+	Kind       string `json:"kind"` // blank | copy | layout | clone | import
 	FormatID   string `json:"format_id,omitempty"`
+	LayoutID   string `json:"layout_id,omitempty"` // layout | clone: the builder layout copied
 	FileName   string `json:"file_name,omitempty"`
 	FileSHA256 string `json:"file_sha256,omitempty"`
 	Sheet      string `json:"sheet,omitempty"`
@@ -223,6 +240,7 @@ type GovLibraryPublication struct {
 	Clipped       []GovPubClip `json:"clipped,omitempty"`
 	Superseded    []string     `json:"superseded,omitempty"`
 	ReplacesBase  bool         `json:"replaces_base,omitempty"` // same id as a catalogue format it supersedes
+	Applies       *GovApplies  `json:"applies,omitempty"`       // where the version applies (organisation-scoped layouts)
 }
 
 // GovPubClip records the end date a publication had before a later

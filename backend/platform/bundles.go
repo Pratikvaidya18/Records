@@ -239,12 +239,13 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 	req := workforce.RenderRequest{ // phase 2 D: builder page setup
 		// phase 2 A: Org is the location's legal employer (entities.go)
 		Entry: entry, Org: s.employerOrg(org, loc), Location: loc, Period: it.Period, Employees: emps, Months: months, History: history,
-		Watermark: true, Status: bundleStatusText, PreparedAt: s.now(),
+		Watermark: true, Status: amendStatusText(b), PreparedAt: s.now(),
 	}
 	if it.audience != "" { // phase 2 A (R04.05): an audience copy, personal data removed (audience_copy.go)
 		return s.renderAudienceCopy(govRenderPage(ctx, page), req)
 	}
-	return s.renderOrReuse(govRenderPage(ctx, page), b, it, page, req)
+	ctx, reuseKey := s.withPrintProfile(ctx, b.OrgID, page) // workstream O1: bound-register print profile (empdocs.go)
+	return s.renderOrReuse(govRenderPage(ctx, page), b, it, reuseKey, req)
 }
 
 // ---------- paths ----------
@@ -352,8 +353,8 @@ func (s *Server) createBundle(w http.ResponseWriter, a *authCtx, req workforce.B
 		used[strings.ToLower(dir+"/"+name)] = true
 		it.PDFPath, it.XLSXPath = dir+"/"+name+".pdf", dir+"/"+name+".xlsx"
 		b.Items = append(b.Items, it)
-		if len(b.Items) > maxBundleItems {
-			return Bundle{}, errf(http.StatusUnprocessableEntity, "too_many_items", "the request resolves to more than %d items; narrow it", maxBundleItems)
+		if lim := s.settingInt(a.Org.ID, "bundles.max_items"); len(b.Items) > lim { // workstream K (settings.go)
+			return Bundle{}, errf(http.StatusUnprocessableEntity, "too_many_items", "the request resolves to more than %d items; narrow it", lim)
 		}
 	}
 	b.Total = len(b.Items)
@@ -362,6 +363,12 @@ func (s *Server) createBundle(w http.ResponseWriter, a *authCtx, req workforce.B
 			Msg: "no format is applicable to this request; nothing to prepare", Extra: map[string]any{"not_rendered": b.Skipped}}
 	}
 	s.quickStamp(&b, origin, a) // phase 2 Q: preset and the previous version whose unchanged items are reused (bundle_output.go)
+	if s.preblockBundle(&b) {   // phase 2 Q (PG-L09): every item blocked by validation rules: finished now, nothing queued or charged
+		if err := s.repo.PutBundle(b); err != nil {
+			return Bundle{}, repoErr(err)
+		}
+		return b, nil
+	}
 	// One org cannot queue unbounded render work for the shared workers.
 	s.bundleMu.Lock()
 	active, err := s.repo.ListBundlesByStatus("queued", "running")
@@ -375,7 +382,7 @@ func (s *Server) createBundle(w http.ResponseWriter, a *authCtx, req workforce.B
 			n++
 		}
 	}
-	if n >= maxActiveBundlesPerOrg {
+	if n >= s.settingInt(a.Org.ID, "bundles.max_active_per_org") { // workstream K (settings.go)
 		s.bundleMu.Unlock()
 		if w != nil { // nil for a scheduled run (bundle_saved.go)
 			w.Header().Set("Retry-After", "30")
@@ -521,6 +528,14 @@ func (s *Server) assembleZip(b Bundle) ([]byte, error) {
 	// validation summary (free tier: mandatory checks, always available)
 	if vs, ok := s.validationSummary(b); ok {
 		if err := add("validation-summary.json", vs); err != nil {
+			return nil, err
+		}
+	}
+	if err := s.noticeProofAnnexure(b, add); err != nil { // phase 2 O2: display proof annexure in inspection packs (notice_proof.go)
+		return nil, err
+	}
+	if note, ok := s.amendZipNote(b); ok { // phase 2 O2: amended version of a locked pack (amend.go)
+		if err := add("AMENDMENT.txt", note); err != nil {
 			return nil, err
 		}
 	}

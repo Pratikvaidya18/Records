@@ -51,6 +51,7 @@ type BundleOrigin struct {
 	PreviousID    string     `json:"previous_id,omitempty"`
 	Reused        int        `json:"reused"`
 	FirstDoneAt   *time.Time `json:"first_done_at,omitempty"`
+	Amends        *AmendRef  `json:"amends,omitempty"` // phase 2 O2: amended version of a locked pack (amend.go)
 	// Owner pack requirements (bundle_packs.go): the pack shape, the
 	// registers unticked before generation and by whom, and whether the
 	// pack runs as a background job delivered through Downloads.
@@ -247,13 +248,16 @@ func quickItemOutcome(b *Bundle, x *BundleItem, res *workforce.RenderResult, rer
 	x.InputHash, _ = res.Manifest[quickManifestHash].(string)
 	x.ReusedFrom, _ = res.Manifest[quickManifestReused].(string)
 	if b.Origin != nil {
+		// copy on write: readers may be encoding the previous Origin (race)
+		o := *b.Origin
 		if x.ReusedFrom != "" {
-			b.Origin.Reused++
+			o.Reused++
 		}
-		if b.Origin.FirstDoneAt == nil {
+		if o.FirstDoneAt == nil {
 			now := time.Now().UTC()
-			b.Origin.FirstDoneAt = &now
+			o.FirstDoneAt = &now
 		}
+		b.Origin = &o
 	}
 }
 

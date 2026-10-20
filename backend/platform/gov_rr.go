@@ -31,6 +31,7 @@ import (
 	"sync"
 	"time"
 
+	"interim-registers/library"
 	"interim-registers/rrlib"
 	"interim-registers/workforce"
 )
@@ -45,6 +46,13 @@ type govObligationEdit struct {
 	RetireFrom       string            `json:"retire_from,omitempty"`
 	TemplateFormatID string            `json:"template_format_id,omitempty"`
 	RulePack         string            `json:"rule_pack,omitempty"`
+	// UnlinkTemplate removes a published template link (the matcher's
+	// suggestion is ignored too, so the obligation needs a new choice);
+	// NotApplicable marks the obligation as not applying, with a reason.
+	UnlinkTemplate      bool   `json:"unlink_template,omitempty"`
+	NotApplicable       bool   `json:"not_applicable,omitempty"`
+	NotApplicableReason string `json:"not_applicable_reason,omitempty"`
+	ApplicableAgain     bool   `json:"applicable_again,omitempty"`
 }
 
 type govVariant struct {
@@ -72,6 +80,16 @@ type govScopeRule struct {
 	Retired        bool   `json:"retired,omitempty"`
 }
 
+// govLayoutVerify records that a layout was checked against the notified
+// (gazette) form; once its release is published, coverage counts the layout
+// as official. Revoke withdraws an earlier verification.
+type govLayoutVerify struct {
+	FormatID string `json:"format_id"`
+	Citation string `json:"citation"`
+	AssetID  string `json:"asset_id,omitempty"` // an uploaded gazette PDF (template assets)
+	Revoke   bool   `json:"revoke,omitempty"`
+}
+
 type govTemplateRetire struct {
 	FormatID   string `json:"format_id"`
 	RetireFrom string `json:"retire_from"`
@@ -79,7 +97,7 @@ type govTemplateRetire struct {
 }
 
 var govChangeKinds = map[string]string{
-	"obligation_edit": "layout.write", "variant": "layout.write", "match_config": "layout.write", "template_retire": "layout.write",
+	"obligation_edit": "layout.write", "variant": "layout.write", "match_config": "layout.write", "template_retire": "layout.write", "layout_verify": "layout.write",
 	"scope_rule": "rule.write",
 }
 
@@ -104,6 +122,12 @@ func govChangeLabel(c GovChange) string {
 			what = "retire from " + p.RetireFrom
 		case p.TemplateFormatID != "" && len(p.Fields) == 0:
 			what = "assign template " + p.TemplateFormatID
+		case p.UnlinkTemplate:
+			what = "unlink template"
+		case p.NotApplicable:
+			what = "not applicable: " + truncate(p.NotApplicableReason, 80)
+		case p.ApplicableAgain:
+			what = "applicable again"
 		}
 		return "Obligation " + truncate(p.Key, 80) + ": " + what
 	case "variant":
@@ -120,6 +144,13 @@ func govChangeLabel(c GovChange) string {
 		var p govTemplateRetire
 		_ = json.Unmarshal(c.Payload, &p)
 		return "Retire format " + p.FormatID + " from " + p.RetireFrom
+	case "layout_verify":
+		var p govLayoutVerify
+		_ = json.Unmarshal(c.Payload, &p)
+		if p.Revoke {
+			return "Withdraw verification of " + p.FormatID
+		}
+		return "Verified against the notified form: " + p.FormatID
 	}
 	return c.Kind
 }
@@ -185,7 +216,17 @@ func (s *Server) govValidateChange(kind string, raw json.RawMessage) ([]govIssue
 			}
 		}
 		text("rule_pack", p.RulePack)
-		if len(p.Fields) == 0 && p.RetireFrom == "" && p.TemplateFormatID == "" && p.RulePack == "" {
+		text("not_applicable_reason", p.NotApplicableReason)
+		if p.UnlinkTemplate && p.TemplateFormatID != "" {
+			add("conflict", "unlink_template", "Either link a template or unlink it, not both.")
+		}
+		if p.NotApplicable && p.ApplicableAgain {
+			add("conflict", "not_applicable", "Either mark the obligation not applicable or applicable again, not both.")
+		}
+		if p.NotApplicable && len([]rune(strings.TrimSpace(p.NotApplicableReason))) < 10 {
+			add("required", "not_applicable_reason", "Say why the obligation does not apply (at least 10 characters); the checker reviews it.")
+		}
+		if len(p.Fields) == 0 && p.RetireFrom == "" && p.TemplateFormatID == "" && p.RulePack == "" && !p.UnlinkTemplate && !p.NotApplicable && !p.ApplicableAgain {
 			add("empty", "", "Change at least one thing.")
 		}
 		return out, p.Key
@@ -280,6 +321,26 @@ func (s *Server) govValidateChange(kind string, raw json.RawMessage) ([]govIssue
 		}
 		text("reason", p.Reason)
 		return out, p.FormatID
+	case "layout_verify":
+		var p govLayoutVerify
+		if !dec(&p) {
+			return out, ""
+		}
+		if _, ok := s.gov.global.Get(p.FormatID); !ok {
+			add("unknown_format", "format_id", "That format is not in the library.")
+		}
+		if !p.Revoke && len([]rune(strings.TrimSpace(p.Citation))) < 10 {
+			add("required", "citation", "Cite the notified form (rule, notification number and date, or gazette reference), at least 10 characters.")
+		}
+		text("citation", p.Citation)
+		if p.AssetID != "" {
+			var ok bool
+			s.repo.GovRead(func(g *govState) { _, ok = g.Assets[p.AssetID] })
+			if !ok {
+				add("unknown_asset", "asset_id", "The gazette file is not among the uploaded template assets.")
+			}
+		}
+		return out, p.FormatID
 	}
 	add("invalid_kind", "kind", "Unknown change kind.")
 	return out, ""
@@ -300,12 +361,15 @@ type govRRView struct {
 	status      map[string]string
 	best        map[string][]rrlib.Candidate
 	assigned    map[string]string // key → confirmed format id
-	retired     map[string]string // key → retire date
-	rulePack    map[string]string
-	variants    map[string][]govVariant
-	scope       []govScopeRule
-	match       rrlib.MatchConfig
-	index       *rrlib.Index
+	unlinked    map[string]bool   // key → template link removed by review
+	// notApplicable: key → reviewed reason the obligation does not apply
+	notApplicable map[string]string
+	retired       map[string]string // key → retire date
+	rulePack      map[string]string
+	variants      map[string][]govVariant
+	scope         []govScopeRule
+	match         rrlib.MatchConfig
+	index         *rrlib.Index
 }
 
 type govRRCache struct {
@@ -351,6 +415,7 @@ func (s *Server) govRRViewNow() (*govRRView, error) {
 		return nil, err
 	}
 	v := &govRRView{byKey: map[string]int{}, status: map[string]string{}, best: map[string][]rrlib.Candidate{}, assigned: map[string]string{},
+		unlinked: map[string]bool{}, notApplicable: map[string]string{},
 		retired: map[string]string{}, rulePack: map[string]string{}, variants: map[string][]govVariant{}, match: rrlib.DefaultMatch}
 	v.obligations = append(v.obligations, lib.Obligations...)
 	for i, o := range v.obligations {
@@ -397,6 +462,17 @@ func (s *Server) govRRViewNow() (*govRRView, error) {
 		}
 		if p.TemplateFormatID != "" {
 			v.assigned[p.Key] = p.TemplateFormatID
+			delete(v.unlinked, p.Key)
+		}
+		if p.UnlinkTemplate {
+			delete(v.assigned, p.Key)
+			v.unlinked[p.Key] = true
+		}
+		if p.NotApplicable {
+			v.notApplicable[p.Key] = p.NotApplicableReason
+		}
+		if p.ApplicableAgain {
+			delete(v.notApplicable, p.Key)
 		}
 		if p.RulePack != "" {
 			v.rulePack[p.Key] = p.RulePack
@@ -434,6 +510,11 @@ func (s *Server) govRRViewNow() (*govRRView, error) {
 		cands, st := v.index.Match(o, v.match, 5)
 		if id := v.assigned[o.Key]; id != "" {
 			st = rrlib.StatusMapped
+		} else if v.unlinked[o.Key] {
+			st, cands = rrlib.StatusNotFound, nil // unlinked by review: a new choice is needed
+		}
+		if _, na := v.notApplicable[o.Key]; na {
+			st = govStatusNotApplicable
 		}
 		v.status[o.Key], v.best[o.Key] = st, cands
 	}
@@ -463,6 +544,7 @@ type govObligationRow struct {
 	rrlib.Obligation
 	TemplateStatus string  `json:"template_status"`
 	LinkedFormat   string  `json:"linked_format_id,omitempty"`
+	NotApplicable  string  `json:"not_applicable_reason,omitempty"` // reviewed reason it does not apply
 	LinkedTitle    string  `json:"linked_format_title,omitempty"`
 	BestScore      float64 `json:"match_score"`
 	RetireFrom     string  `json:"retire_from,omitempty"`
@@ -484,6 +566,7 @@ func (v *govRRView) row(o rrlib.Obligation, pending int) govObligationRow {
 	if id := v.assigned[o.Key]; id != "" {
 		r.LinkedFormat = id
 	}
+	r.NotApplicable = v.notApplicable[o.Key]
 	return r
 }
 
@@ -1481,6 +1564,9 @@ func (s *Server) handleRRTemplateStatus(w http.ResponseWriter, r *http.Request, 
 	for _, k := range keys {
 		st, id := s.GovTemplateStatus(a.Org.ID, k)
 		out[k] = map[string]string{"status": st, "format_id": id, "blocks_generation": strconv.FormatBool(st == rrlib.StatusNotFound)}
+		if st == govStatusNotApplicable {
+			out[k]["reason"] = s.govNotApplicableReason(k)
+		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": out})
 	return nil
@@ -1491,11 +1577,16 @@ func (s *Server) handleRRTemplateStatus(w http.ResponseWriter, r *http.Request, 
 // govRetiredLib hides nothing but stamps ValidTo on retired formats, so the
 // engine stops applying them from the retirement date (effective-dated).
 type govRetiredLib struct {
-	base    workforce.Library
-	retired map[string]string // format id → last day in force
+	base     workforce.Library
+	retired  map[string]string // format id → last day in force
+	verified map[string]govLayoutVerify
 }
 
 func (l govRetiredLib) stamp(e workforce.FormatEntry) workforce.FormatEntry {
+	if v, ok := l.verified[e.ID]; ok {
+		e.Source.Origin, e.Source.Cite, e.Status = library.VerifiedOrigin, v.Citation, "qualified"
+		e.Notes = append(append([]string(nil), e.Notes...), "Verified against the notified form (governed release): "+v.Citation)
+	}
 	if d, ok := l.retired[e.ID]; ok && (e.ValidTo == "" || e.ValidTo > d) {
 		e.ValidTo = d
 		e.Notes = append(append([]string(nil), e.Notes...), "Retired from "+govShiftDay(d, 1)+" (governed release).")
@@ -1529,6 +1620,23 @@ func govShiftDay(d string, n int) string {
 
 // govRetirements returns format id → last day in force from published
 // template_retire changes.
+// govVerifications are the published layout verifications (latest wins).
+func govVerifications(g *govState) map[string]govLayoutVerify {
+	out := map[string]govLayoutVerify{}
+	for _, c := range govPublishedChanges(g, "layout_verify") {
+		var p govLayoutVerify
+		if json.Unmarshal(c.Payload, &p) != nil {
+			continue
+		}
+		if p.Revoke {
+			delete(out, p.FormatID)
+		} else {
+			out[p.FormatID] = p
+		}
+	}
+	return out
+}
+
 func govRetirements(g *govState) map[string]string {
 	out := map[string]string{}
 	for _, c := range govPublishedChanges(g, "template_retire") {
@@ -1538,4 +1646,95 @@ func govRetirements(g *govState) map[string]string {
 		}
 	}
 	return out
+}
+
+// govStatusNotApplicable marks an obligation reviewed as not applying.
+const govStatusNotApplicable = "NOT_APPLICABLE"
+
+func (s *Server) govNotApplicableReason(key string) string {
+	v, err := s.govRRViewNow()
+	if err != nil {
+		return ""
+	}
+	return v.notApplicable[key]
+}
+
+// handleGovCoverage recomputes register coverage over the live library
+// (GET /gov/coverage?state=): published builder layouts, repairs and
+// reviewed verifications count, unlike the static coverage.v1.json report.
+// A verified layout counts as official instead of an owner template.
+func (s *Server) handleGovCoverage(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	if e := govGuard(a); e != nil {
+		return e
+	}
+	lib, err := rrlib.Load()
+	if err != nil {
+		return errf(http.StatusInternalServerError, "library", "obligation library unavailable")
+	}
+	j, err := rrlib.LoadJurisdictions()
+	if err != nil {
+		return errf(http.StatusInternalServerError, "library", "jurisdictions unavailable")
+	}
+	cov := rrlib.Resolve(lib, s.gov.global.All(), j)
+	state := r.URL.Query().Get("state")
+	items := make([]rrlib.CoverageItem, 0, 200)
+	verified := 0
+	for _, it := range cov.Items {
+		if state != "" && !strings.EqualFold(it.State, state) {
+			continue
+		}
+		if len(items) < 200 {
+			items = append(items, it)
+		}
+	}
+	for _, e := range s.gov.global.All() {
+		if e.Source.Origin == library.VerifiedOrigin {
+			verified++
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"totals": cov.Totals, "by_state": cov.ByState, "verified_layouts": verified, "items": items,
+		"note": "Computed now over the live library. Layouts verified against the notified form through a reviewed release count as official, not as owner templates."})
+	return nil
+}
+
+// govMaxGazetteBytes bounds one gazette PDF.
+const govMaxGazetteBytes = 15 << 20
+
+// handleGovUploadGazette stores one gazette or notified-form PDF as a
+// template asset (POST /gov/rr/assets/gazette, multipart "file"), for a
+// layout verification to cite. The file is checked to be a PDF.
+func (s *Server) handleGovUploadGazette(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	if e := govGuard(a); e != nil {
+		return e
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, govMaxGazetteBytes+64<<10)
+	if err := r.ParseMultipartForm(govMaxGazetteBytes); err != nil {
+		return errf(http.StatusBadRequest, "invalid_upload", "expected multipart/form-data with a 'file' field of at most %d MB", govMaxGazetteBytes>>20)
+	}
+	f, fh, err := r.FormFile("file")
+	if err != nil {
+		return errf(http.StatusBadRequest, "invalid_upload", "missing file")
+	}
+	defer f.Close()
+	data, err := io.ReadAll(io.LimitReader(f, govMaxGazetteBytes+1))
+	if err != nil || len(data) > govMaxGazetteBytes {
+		return errf(http.StatusRequestEntityTooLarge, "too_large", "the PDF is larger than %d MB", govMaxGazetteBytes>>20)
+	}
+	if !bytes.HasPrefix(data, []byte("%PDF-")) {
+		return errf(http.StatusUnprocessableEntity, "invalid_file", "%s is not a PDF", truncate(fh.Filename, 80))
+	}
+	if err := os.MkdirAll(s.govAssetDir(), 0o700); err != nil {
+		return errf(http.StatusInternalServerError, "storage", "storage error")
+	}
+	sha := sha256Hex(data)
+	if err := writeFileAtomic(filepath.Join(s.govAssetDir(), sha+".pdf"), data); err != nil {
+		return errf(http.StatusInternalServerError, "storage", "storage error")
+	}
+	name := truncate(path.Base(strings.ReplaceAll(fh.Filename, "\\", "/")), 160)
+	x := rrlib.Asset{ID: "gaz-" + sha[:16], Path: "gazette/" + name, FileName: name, FileType: "pdf", Origin: "gazette", Status: "active"}
+	if err := s.repo.GovMutate(func(g *govState) error { g.Assets[x.ID] = x; return nil }); err != nil {
+		return repoErr(err)
+	}
+	writeJSON(w, http.StatusCreated, map[string]any{"asset": x, "sha256": sha})
+	return nil
 }

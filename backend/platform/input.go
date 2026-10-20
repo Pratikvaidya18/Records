@@ -791,6 +791,44 @@ func normCell(c colSpec, x xcell) (string, string) {
 type sheetRow struct {
 	rowNo int
 	vals  map[string]string
+	// states holds a value state other than the one the text implies
+	// (not_applicable, withheld, unavailable, unverified), per column of
+	// the Monthly sheet (workforce.ParseValueState, BRD R07.05–R07.09).
+	states map[string]string
+}
+
+// valueStateField is the canonical field of a Monthly column that may carry
+// a value state, or "".
+func valueStateField(col string) string {
+	switch col {
+	case "gross", "total_deductions", "net_paid", "days_payable", "days_worked", "rate_of_wages", "ot_hours":
+		return col
+	}
+	if k, ok := strings.CutPrefix(col, "earn_"); ok {
+		return "earn." + k
+	}
+	if k, ok := strings.CutPrefix(col, "deduct_"); ok {
+		return "deduct." + k
+	}
+	return ""
+}
+
+// readValueState applies a value-state marker in a Monthly cell: it returns
+// the cell to normalise (marker removed), the state to record ("" when the
+// text implies it) and whether a value remains.
+func readValueState(sheet, col string, x xcell) (xcell, string, bool) {
+	if sheet != "Monthly" || valueStateField(col) == "" || x.Formula || x.Error || x.Numeric {
+		return x, "", true
+	}
+	v, st := workforce.ParseValueState(x.V)
+	switch st {
+	case workforce.ValueNotApplicable, workforce.ValueWithheld, workforce.ValueUnavailable:
+		return x, st, false
+	case workforce.ValueUnverified:
+		x.V = v
+		return x, st, v != ""
+	}
+	return x, "", true
 }
 
 func readSheet(sh sheetSpec, raw rawSheet, el *errList) []sheetRow {
@@ -837,6 +875,7 @@ func readSheet(sh sheetSpec, raw rawSheet, el *errList) []sheetRow {
 			continue
 		}
 		vals := map[string]string{}
+		var states map[string]string
 		for i, x := range row {
 			if strings.TrimSpace(x.V) == "" && !x.Formula && !x.Error {
 				continue
@@ -853,6 +892,16 @@ func readSheet(sh sheetSpec, raw rawSheet, el *errList) []sheetRow {
 				continue
 			}
 			spec = sh.Cols[sh.col(name)]
+			x, state, keep := readValueState(sh.Name, name, x)
+			if state != "" {
+				if states == nil {
+					states = map[string]string{}
+				}
+				states[name] = state
+			}
+			if !keep {
+				continue
+			}
 			v, msg := normCell(spec, x)
 			if msg != "" {
 				el.add(sh.Name, r+1, name, "%s", msg)
@@ -861,7 +910,7 @@ func readSheet(sh sheetSpec, raw rawSheet, el *errList) []sheetRow {
 			vals[name] = v
 		}
 		for _, c := range sh.Cols {
-			if c.Req == "required" && vals[c.Name] == "" {
+			if c.Req == "required" && vals[c.Name] == "" && states[c.Name] == "" {
 				if _, present := colIdx[c.Name]; present {
 					if _, errored := vals[c.Name]; !errored {
 						el.add(sh.Name, r+1, c.Name, "required value is missing")
@@ -869,7 +918,7 @@ func readSheet(sh sheetSpec, raw rawSheet, el *errList) []sheetRow {
 				}
 			}
 		}
-		out = append(out, sheetRow{rowNo: r + 1, vals: vals})
+		out = append(out, sheetRow{rowNo: r + 1, vals: vals, states: states})
 	}
 	return out
 }
@@ -1067,6 +1116,12 @@ func parseUpload(raw map[string]rawSheet, existing []workforce.Location, sourceT
 				if x := v["deduct_"+kk]; x != "" {
 					m.Deductions[kk] = x
 				}
+			}
+			for col, st := range r.states {
+				if m.ValueStates == nil {
+					m.ValueStates = map[string]string{}
+				}
+				m.ValueStates[valueStateField(col)] = st
 			}
 			monthIdx[k] = len(pu.months)
 			pu.months = append(pu.months, m)

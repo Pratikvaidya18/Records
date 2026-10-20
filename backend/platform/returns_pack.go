@@ -171,8 +171,31 @@ func rdParen(s string) string {
 
 // ---------- printable documents ----------
 
+// rdPage is the page size and body font of a printed document; a return's
+// reviewed layout may turn it to landscape and set the font size.
+type rdPage struct {
+	size   render.PageSize
+	fontPt int
+}
+
+var rdA4 = rdPage{size: render.A4Portrait, fontPt: 10}
+
+func rdPageOf(l *RFLayout) rdPage {
+	p := rdA4
+	if l == nil {
+		return p
+	}
+	if l.Orientation == "landscape" {
+		p.size = render.A4Landscape
+	}
+	if l.FontPt >= 7 && l.FontPt <= 14 {
+		p.fontPt = l.FontPt
+	}
+	return p
+}
+
 // rdPrintDoc lays out pages in the house print style (A4, LiberationSans).
-func rdPrintDoc(title string, pages []string) ([]byte, error) {
+func rdPrintDoc(title string, pages []string, pg rdPage) ([]byte, error) {
 	raw, _, err := render.PinnedFontFiles()
 	if err != nil {
 		return nil, fmt.Errorf("returns pack fonts: %w", err)
@@ -183,11 +206,13 @@ func rdPrintDoc(title string, pages []string) ([]byte, error) {
 	if bold, ok := raw["LiberationSans-Bold.ttf"]; ok {
 		fmt.Fprintf(&b, `@font-face{font-family:"L";font-weight:700;src:url(data:font/ttf;base64,%s)}`, base64.StdEncoding.EncodeToString(bold))
 	}
-	b.WriteString(`@page p{size:595.28pt 841.89pt;margin:0}body{margin:0;font-family:"L";color:#1d2733;font-kerning:none;font-variant-ligatures:none}
-.pg{page:p;width:595.28pt;height:841.89pt;overflow:hidden;break-after:page;box-sizing:border-box;padding:44pt 52pt 56pt;position:relative}
+	fmt.Fprintf(&b, `@page p{size:%.2fpt %.2fpt;margin:0}.pg{page:p;width:%.2fpt;height:%.2fpt}p{font-size:%dpt}table{font-size:%.1fpt}`,
+		pg.size.W, pg.size.H, pg.size.W, pg.size.H, pg.fontPt, float64(pg.fontPt)-1.5)
+	b.WriteString(`body{margin:0;font-family:"L";color:#1d2733;font-kerning:none;font-variant-ligatures:none}
+.pg{overflow:hidden;break-after:page;box-sizing:border-box;padding:44pt 52pt 56pt;position:relative}
 .pg:last-child{break-after:auto}h1{font-size:15pt;margin:0 0 6pt}h2{font-size:11.5pt;margin:10pt 0 4pt}
-p{font-size:10pt;line-height:1.4;margin:0 0 6pt}.sm{font-size:8.5pt;color:#5a6676}.v{background:#fff4c2;font-weight:700}
-table{border-collapse:collapse;width:100%;font-size:8.5pt}td,th{border:0.5pt solid #9aa6b2;padding:3pt 4pt;text-align:left;vertical-align:top;height:12pt}
+p{line-height:1.4;margin:0 0 6pt}.sm{font-size:8.5pt;color:#5a6676}.v{background:#fff4c2;font-weight:700}
+table{border-collapse:collapse;width:100%}td,th{border:0.5pt solid #9aa6b2;padding:3pt 4pt;text-align:left;vertical-align:top;height:12pt}
 .ft{position:absolute;left:52pt;right:52pt;bottom:24pt;font-size:8pt;color:#5a6676;border-top:0.5pt solid #c9d1da;padding-top:4pt}
 </style></head><body>`)
 	for i, p := range pages {
@@ -226,8 +251,17 @@ func rdLetterPage(l rdLetter) string {
 // rdReturnPages prints the return's fields and tables with the values of the
 // latest saved draft version, leaving blanks to complete by hand.
 func rdReturnPages(u RDReturn, it workforce.ReturnDue, loc workforce.Location, ver *WorkbenchVersion) []string {
-	head := fmt.Sprintf(`<h1>%s</h1><p class="sm">%s · %s · period ending %s · due %s</p>`, html.EscapeString(svcOrDash(u.Name)),
+	title := u.Name
+	if u.Layout != nil && u.Layout.Title != "" {
+		title = u.Layout.Title
+	}
+	head := fmt.Sprintf(`<h1>%s</h1><p class="sm">%s · %s · period ending %s · due %s</p>`, html.EscapeString(svcOrDash(title)),
 		html.EscapeString(rdParen(u.Form)), html.EscapeString(loc.Name), html.EscapeString(it.Period), html.EscapeString(it.DueDate))
+	if u.Layout != nil {
+		for _, h := range u.Layout.HeaderLines {
+			head += `<p>` + html.EscapeString(h) + `</p>`
+		}
+	}
 	if ver == nil {
 		head += `<p class="sm">No saved draft: complete the blanks by hand, or fill the return in Records and rebuild the pack.</p>`
 	} else {
@@ -256,7 +290,13 @@ func rdReturnPages(u RDReturn, it workforce.ReturnDue, loc workforce.Location, v
 	for _, t := range u.Tables {
 		pages = append(pages, rdTablePage(t, ver))
 	}
-	pages = append(pages, `<h2>Declaration</h2><p>Certified that the particulars given above are true to the best of my knowledge and belief.</p><p style="margin-top:40pt">Place: ____________ &nbsp; Date: ____________</p><p style="margin-top:30pt">Signature of the employer / authorised signatory, with name, designation and seal</p>`)
+	decl := `<h2>Declaration</h2><p>Certified that the particulars given above are true to the best of my knowledge and belief.</p><p style="margin-top:40pt">Place: ____________ &nbsp; Date: ____________</p><p style="margin-top:30pt">Signature of the employer / authorised signatory, with name, designation and seal</p>`
+	if u.Layout != nil {
+		for _, f := range u.Layout.FooterLines {
+			decl += `<p class="sm">` + html.EscapeString(f) + `</p>`
+		}
+	}
+	pages = append(pages, decl)
 	return pages
 }
 
@@ -311,14 +351,14 @@ func rdSlipPage(org workforce.Org, loc workforce.Location, it workforce.ReturnDu
 
 // rdPrint prints pages to PDF; without a configured print engine it keeps
 // the HTML so the pack still carries a printable document.
-func rdPrint(ctx context.Context, title string, pages []string) ([]byte, string, bool, error) {
-	doc, err := rdPrintDoc(title, pages)
+func rdPrint(ctx context.Context, title string, pages []string, pg rdPage) ([]byte, string, bool, error) {
+	doc, err := rdPrintDoc(title, pages, pg)
 	if err != nil {
 		return nil, "", false, err
 	}
 	plan := render.PrintPlan{AllowedFonts: []string{"LiberationSans"}}
 	for range pages {
-		plan.Pages = append(plan.Pages, render.A4Portrait)
+		plan.Pages = append(plan.Pages, pg.size)
 	}
 	pdf, _, err := render.PrintHTML(ctx, doc, plan)
 	if err == nil {
@@ -519,13 +559,14 @@ func (c *rdPackCtx) addOffline(dir string, it workforce.ReturnDue, u RDReturn, e
 	docs := []struct {
 		name  string
 		pages []string
+		page  rdPage
 	}{
-		{"RETURN", rdReturnPages(u, it, loc, ver)},
-		{"COVERING_LETTER", []string{rdLetterPage(l)}},
-		{"ACKNOWLEDGEMENT_SLIP", []string{rdSlipPage(c.org, loc, it, u, l)}},
+		{"RETURN", rdReturnPages(u, it, loc, ver), rdPageOf(u.Layout)},
+		{"COVERING_LETTER", []string{rdLetterPage(l)}, rdA4},
+		{"ACKNOWLEDGEMENT_SLIP", []string{rdSlipPage(c.org, loc, it, u, l)}, rdA4},
 	}
 	for _, d := range docs {
-		data, ext, pdf, err := rdPrint(c.ctx, d.name+" "+it.Period, d.pages)
+		data, ext, pdf, err := rdPrint(c.ctx, d.name+" "+it.Period, d.pages, d.page)
 		if err != nil {
 			return err
 		}
@@ -546,7 +587,7 @@ func (c *rdPackCtx) addOffline(dir string, it workforce.ReturnDue, u RDReturn, e
 }
 
 func (c *rdPackCtx) entry(n int, it workforce.ReturnDue) (rdPackEntry, error) {
-	u, ok := c.s.rdForItem(c.s.rdItemOf(it))
+	u, ok := c.s.rdForItem(c.a.Org.ID, c.s.rdItemOf(it))
 	if !ok {
 		u = RDReturn{Name: it.Obligation, Act: it.ActCode, ActCode: it.ActCode, Authority: it.Authority, Mode: "offline"}
 		if it.PortalOnly {

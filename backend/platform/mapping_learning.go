@@ -67,11 +67,16 @@ func (s *Server) learningSettings() learningSettings {
 		}
 		return def
 	}
-	return learningSettings{
+	set := learningSettings{
 		PromotionMinOrgs:   env("RECORDS_SYNONYM_PROMOTION_MIN_ORGS", learnDefaultMinOrgs, 2, 1000),
 		ConflictWindowDays: env("RECORDS_SYNONYM_CONFLICT_WINDOW_DAYS", learnDefaultWindow, 0, 365),
 		Source:             "deployment defaults (moves to the settings registry, workstream K)",
 	}
+	a := s.settingIfSet("", "mapping.promotion_min_orgs", &set.PromotionMinOrgs) // workstream K (settings.go)
+	if s.settingIfSet("", "mapping.conflict_window_days", &set.ConflictWindowDays) || a {
+		set.Source = "settings registry (Settings and decisions)"
+	}
+	return set
 }
 
 // LearningSettingsSchema is the registerable schema of learningSettings.

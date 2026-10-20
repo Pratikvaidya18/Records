@@ -323,7 +323,7 @@ func (s *Server) handleBulkKinds(w http.ResponseWriter, r *http.Request, _ param
 			cols = append(cols, map[string]any{"name": c.Name, "required": c.Req, "help": c.Help})
 		}
 		out = append(out, map[string]any{"id": k.ID, "title": k.Title, "screen": k.Screen, "capability": k.Cap, "can_commit": a.can(k.Cap),
-			"max_rows": k.MaxRows, "columns": cols, "notes": k.Notes, "template": "/bulk/" + k.ID + "/template.xlsx"})
+			"max_rows": k.MaxRows, "columns": cols, "notes": k.Notes, "template": "/bulk/" + k.ID + "/template.xlsx", "prefill": k.Prefill != nil})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": out, "limits": map[string]any{"max_bytes": bulkMaxBytes}})
 	return nil

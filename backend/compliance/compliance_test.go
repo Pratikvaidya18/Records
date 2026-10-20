@@ -548,8 +548,9 @@ func TestProfessionalTax(t *testing.T) {
 func TestFiftyPercentRule(t *testing.T) {
 	e := eng_(t)
 	E := []workforce.Employee{emp("E1")}
+	cur := workforce.Compliance(e)
 	line := func(period string, earn map[string]string) workforce.RestructureLine {
-		rep := e.Restructure(ds(E, month("E1", "L-KA", period, earn, nil)), period)
+		rep := cur.Restructure(ds(E, month("E1", "L-KA", period, earn, nil)), period)
 		if len(rep.Employees) != 1 {
 			t.Fatalf("lines: %+v", rep)
 		}
@@ -571,7 +572,9 @@ func TestFiftyPercentRule(t *testing.T) {
 	if l != want {
 		t.Errorf("worked example:\n got %+v\nwant %+v", l, want)
 	}
-	// Special allowance is wages (not in the exclusion list): basic 10000, special 6000, HRA 4000.
+	// Special allowance decided as wages by the organisation (R08.06: no
+	// default for it): basic 10000, special 6000, HRA 4000.
+	cur = e.WithWageClassification(map[string]workforce.WageComponentClass{"special": {Class: ClassWages}})
 	// T 20000, excl 4000 ≤ 10000 → excess 0; wages per code 16000; PF base per code min(16000,15000)=15000;
 	// delta = 1800 − 1200 = 600.
 	l = line("2025-12", map[string]string{"basic": "10000", "special": "6000", "hra": "4000"})
@@ -582,6 +585,7 @@ func TestFiftyPercentRule(t *testing.T) {
 	if l = line("2026-10", map[string]string{"basic": "10000", "special": "6000", "hra": "4000"}); l.EmployerPFDelta != "720.00" {
 		t.Errorf("2026-10 delta: %+v", l)
 	}
+	cur = e
 	// Validate at platinum flags excess; pre-code period is unchecked.
 	m := month("E1", "L-KA", "2025-12", map[string]string{"basic": "8000", "hra": "10000", "conveyance": "2000"}, nil)
 	r := e.Validate(ds(E, m), []workforce.Location{locKA}, nil, workforce.TierPlatinum)

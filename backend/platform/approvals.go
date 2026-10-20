@@ -63,6 +63,10 @@ type reviewSubject struct {
 	Filename    string
 	ContentType string
 	load        func() ([]byte, *apiError)
+	// Covers are the current versions of the subject's inputs; CoverIssue
+	// says why the version was already built from outdated inputs (R12.04).
+	Covers     map[string]string
+	CoverIssue string
 }
 
 // subjectResolver finds the current version of a subject in the caller's
@@ -158,7 +162,8 @@ func (s *Server) bundleSubject(a *authCtx, id string) (reviewSubject, *apiError)
 		}
 	}
 	title += " · " + itoa(b.Done) + " register(s)"
-	return reviewSubject{Type: "bundle", ID: b.ID, Title: title, VersionHash: bundleManifestHash(b), LocationIDs: bundleLocations(b),
+	covers, issue := s.bundleCovers(a.Org.ID, b)
+	return reviewSubject{Type: "bundle", ID: b.ID, Title: title, VersionHash: bundleManifestHash(b), LocationIDs: bundleLocations(b), Covers: covers, CoverIssue: issue,
 		ArtefactSHA: b.ZipSHA256, Filename: "records-bundle-" + b.ID + ".zip", ContentType: "application/zip",
 		load: func() ([]byte, *apiError) {
 			data, err := s.arts.Get("bundles/" + b.ID + ".zip")
@@ -267,16 +272,11 @@ func scopeCovers(a *authCtx, locIDs []string) bool {
 
 // currentHash returns the subject's current version hash ("" when it no
 // longer exists or has no finished version).
-func (s *Server) currentHash(a *authCtx, typ, id string) string {
-	sub, e := s.resolveSubject(a, typ, id)
-	if e != nil {
-		return ""
-	}
-	return sub.VersionHash
-}
-
-func (s *Server) approvalView(a *authCtx, ap Approval, names map[string]string, current string) map[string]any {
+func (s *Server) approvalView(a *authCtx, ap Approval, names map[string]string, now subjectNow) map[string]any {
+	current := now.hash
 	stale := current != ap.VersionHash
+	changes := coverChanges(ap.Covers, now.covers)
+	superseded := !stale && len(changes) > 0
 	hist := make([]map[string]any, 0, len(ap.History))
 	for _, h := range ap.History {
 		hist = append(hist, map[string]any{"at": h.At, "by": h.By, "by_name": names[h.By], "action": h.Action, "note": h.Note})
@@ -285,7 +285,10 @@ func (s *Server) approvalView(a *authCtx, ap Approval, names map[string]string, 
 	if stale && (ap.Status == "pending" || ap.Status == "approved") {
 		state = "stale"
 	}
-	canDecide := a.can("approval.decide") && ap.Status == "pending" && !stale && ap.RequestedBy != a.User.ID &&
+	if superseded && (ap.Status == "pending" || ap.Status == "approved") {
+		state = "superseded"
+	}
+	canDecide := a.can("approval.decide") && ap.Status == "pending" && !stale && !superseded && ap.RequestedBy != a.User.ID &&
 		(ap.ReviewerID == "" || ap.ReviewerID == a.User.ID)
 	why := ""
 	switch {
@@ -293,6 +296,8 @@ func (s *Server) approvalView(a *authCtx, ap Approval, names map[string]string, 
 		why = "already decided"
 	case stale:
 		why = "the artefact changed after this request; request approval of the new version"
+	case superseded:
+		why = "an input changed after this request (" + coverLabels(changes) + "); regenerate and request approval again"
 	case ap.RequestedBy == a.User.ID:
 		why = "you requested this approval; another person must decide (maker and checker differ)"
 	case !a.can("approval.decide"):
@@ -307,6 +312,7 @@ func (s *Server) approvalView(a *authCtx, ap Approval, names map[string]string, 
 		"request_note": ap.RequestNote, "reviewer_id": ap.ReviewerID, "reviewer_name": names[ap.ReviewerID], "due_date": ap.DueDate,
 		"decided_by": ap.DecidedBy, "decided_by_name": names[ap.DecidedBy], "decided_at": ap.DecidedAt, "note": ap.Note,
 		"history": hist, "location_ids": ap.LocationIDs, "can_decide": canDecide, "cannot_decide_reason": why,
+		"covers": ap.Covers, "superseded": superseded, "changed_inputs": changes,
 	}
 }
 
@@ -337,14 +343,14 @@ func (s *Server) handleListApprovals(w http.ResponseWriter, r *http.Request, _ p
 		return repoErr(err)
 	}
 	names := s.memberNames(a.Org.ID)
-	hashes := map[string]string{}
+	hashes := map[string]subjectNow{}
 	box, status, typ := q.Get("box"), q.Get("status"), q.Get("subject_type")
 	out := []map[string]any{}
 	counts := map[string]int{"pending_for_me": 0, "requested_by_me": 0}
 	for _, ap := range list {
 		k := ap.SubjectType + "|" + ap.SubjectID
 		if _, ok := hashes[k]; !ok {
-			hashes[k] = s.currentHash(a, ap.SubjectType, ap.SubjectID)
+			hashes[k] = s.currentOf(a, ap.SubjectType, ap.SubjectID)
 		}
 		v := s.approvalView(a, ap, names, hashes[k])
 		forMe := ap.Status == "pending" && ap.RequestedBy != a.User.ID && a.can("approval.decide") && (ap.ReviewerID == "" || ap.ReviewerID == a.User.ID)
@@ -399,7 +405,7 @@ func (s *Server) handleRequestApproval(w http.ResponseWriter, r *http.Request, _
 	if e != nil {
 		return e
 	}
-	writeJSON(w, http.StatusCreated, s.approvalView(a, ap, s.memberNames(a.Org.ID), ap.VersionHash))
+	writeJSON(w, http.StatusCreated, s.approvalView(a, ap, s.memberNames(a.Org.ID), subjectNow{hash: ap.VersionHash, covers: ap.Covers}))
 	return nil
 }
 
@@ -420,6 +426,9 @@ func (s *Server) requestApproval(a *authCtx, req approvalReq) (Approval, *apiErr
 	if sub.VersionHash == "" {
 		return Approval{}, errf(http.StatusConflict, "not_ready", "this %s has no finished version to approve yet", strings.ReplaceAll(sub.Type, "_", " "))
 	}
+	if sub.CoverIssue != "" {
+		return Approval{}, errf(http.StatusConflict, "superseded_inputs", "this version was built from outdated inputs: %s; regenerate it before requesting approval", sub.CoverIssue)
+	}
 	if req.ReviewerID != "" {
 		u, err := s.repo.UserByID(req.ReviewerID)
 		if err != nil || u.OrgID != a.Org.ID {
@@ -437,7 +446,8 @@ func (s *Server) requestApproval(a *authCtx, req approvalReq) (Approval, *apiErr
 		return Approval{}, repoErr(err)
 	}
 	for _, x := range existing {
-		if x.SubjectType == sub.Type && x.SubjectID == sub.ID && x.VersionHash == sub.VersionHash && (x.Status == "pending" || x.Status == "approved") {
+		if x.SubjectType == sub.Type && x.SubjectID == sub.ID && x.VersionHash == sub.VersionHash && (x.Status == "pending" || x.Status == "approved") &&
+			len(coverChanges(x.Covers, sub.Covers)) == 0 {
 			return Approval{}, &apiError{Status: http.StatusConflict, Code: "already_" + map[string]string{"pending": "requested", "approved": "approved"}[x.Status],
 				Msg: "this exact version already has a " + x.Status + " approval", Extra: map[string]any{"approval_id": x.ID}}
 		}
@@ -445,10 +455,10 @@ func (s *Server) requestApproval(a *authCtx, req approvalReq) (Approval, *apiErr
 	now := s.now()
 	ap := Approval{ID: newID("apr_"), OrgID: a.Org.ID, SubjectType: sub.Type, SubjectID: sub.ID, VersionHash: sub.VersionHash, Title: sub.Title,
 		LocationIDs: sub.LocationIDs, Status: "pending", RequestedBy: a.User.ID, RequestedAt: now, RequestNote: note, ReviewerID: req.ReviewerID,
-		DueDate: req.DueDate, History: []ApprovalEvent{{At: now, By: a.User.ID, Action: "requested", Note: note}}}
+		DueDate: req.DueDate, Covers: sub.Covers, History: []ApprovalEvent{{At: now, By: a.User.ID, Action: "requested", Note: note}}}
 	// Earlier pending requests for older versions are superseded.
 	for _, x := range existing {
-		if x.SubjectType == sub.Type && x.SubjectID == sub.ID && x.Status == "pending" && x.VersionHash != sub.VersionHash {
+		if x.SubjectType == sub.Type && x.SubjectID == sub.ID && x.Status == "pending" && (x.VersionHash != sub.VersionHash || len(coverChanges(x.Covers, sub.Covers)) > 0) {
 			_, _ = s.repo.UpdateApproval(a.Org.ID, x.ID, func(p *Approval) error {
 				p.Status = "withdrawn"
 				p.History = append(p.History, ApprovalEvent{At: now, By: a.User.ID, Action: "withdrawn", Note: "superseded by " + ap.ID + " for a newer version"})
@@ -478,7 +488,7 @@ func (s *Server) handleGetApproval(w http.ResponseWriter, r *http.Request, p par
 	if e != nil {
 		return e
 	}
-	v := s.approvalView(a, ap, s.memberNames(a.Org.ID), s.currentHash(a, ap.SubjectType, ap.SubjectID))
+	v := s.approvalView(a, ap, s.memberNames(a.Org.ID), s.currentOf(a, ap.SubjectType, ap.SubjectID))
 	if ap.SubjectType == "bundle" {
 		if b, err := s.repo.Bundle(a.Org.ID, ap.SubjectID); err == nil {
 			v["subject"] = s.bundleEvidence(a, b)
@@ -533,10 +543,15 @@ func (s *Server) handleDecideApproval(w http.ResponseWriter, r *http.Request, p 
 	if ap.ReviewerID != "" && ap.ReviewerID != a.User.ID {
 		return errf(http.StatusForbidden, "not_assigned", "this approval is assigned to another reviewer")
 	}
-	cur := s.currentHash(a, ap.SubjectType, ap.SubjectID)
+	now0 := s.currentOf(a, ap.SubjectType, ap.SubjectID)
+	cur := now0.hash
 	if cur != ap.VersionHash || (req.ExpectedVersionHash != "" && req.ExpectedVersionHash != ap.VersionHash) {
 		return &apiError{Status: http.StatusConflict, Code: "stale_version", Msg: "the artefact changed after this approval was requested; the decision was not recorded",
 			Extra: map[string]any{"current_version_hash": cur, "approval_version_hash": ap.VersionHash}}
+	}
+	if ch := coverChanges(ap.Covers, now0.covers); len(ch) > 0 {
+		return &apiError{Status: http.StatusConflict, Code: "superseded", Msg: "an input changed after this approval was requested (" + coverLabels(ch) + "); the decision was not recorded",
+			Extra: map[string]any{"changed_inputs": ch}}
 	}
 	now := s.now()
 	ap, err := s.repo.UpdateApproval(a.Org.ID, ap.ID, func(x *Approval) error {
@@ -553,7 +568,7 @@ func (s *Server) handleDecideApproval(w http.ResponseWriter, r *http.Request, p 
 	if err != nil {
 		return repoErr(err)
 	}
-	writeJSON(w, http.StatusOK, s.approvalView(a, ap, s.memberNames(a.Org.ID), cur))
+	writeJSON(w, http.StatusOK, s.approvalView(a, ap, s.memberNames(a.Org.ID), now0))
 	return nil
 }
 
@@ -586,7 +601,7 @@ func (s *Server) handleWithdrawApproval(w http.ResponseWriter, r *http.Request, 
 	if err != nil {
 		return repoErr(err)
 	}
-	writeJSON(w, http.StatusOK, s.approvalView(a, ap, s.memberNames(a.Org.ID), s.currentHash(a, ap.SubjectType, ap.SubjectID)))
+	writeJSON(w, http.StatusOK, s.approvalView(a, ap, s.memberNames(a.Org.ID), s.currentOf(a, ap.SubjectType, ap.SubjectID)))
 	return nil
 }
 
@@ -604,10 +619,11 @@ func (s *Server) reviewState(a *authCtx, sub reviewSubject) map[string]any {
 		if latest == nil {
 			latest = &list[i]
 		}
-		if current == nil && ap.VersionHash == sub.VersionHash && ap.Status != "withdrawn" {
+		superseded := len(coverChanges(ap.Covers, sub.Covers)) > 0
+		if current == nil && ap.VersionHash == sub.VersionHash && ap.Status != "withdrawn" && !superseded {
 			current = &list[i]
 		}
-		history = append(history, s.approvalView(a, ap, names, sub.VersionHash))
+		history = append(history, s.approvalView(a, ap, names, subjectNow{hash: sub.VersionHash, covers: sub.Covers}))
 	}
 	state := "preview"
 	if current != nil {
@@ -634,6 +650,11 @@ func (s *Server) reviewState(a *authCtx, sub reviewSubject) map[string]any {
 	if latest != nil && (current == nil || latest.ID != current.ID) && latest.Status != "withdrawn" {
 		out["stale_approval_id"] = latest.ID
 	}
+	if latest != nil && current == nil && latest.VersionHash == sub.VersionHash && (latest.Status == "approved" || latest.Status == "pending") {
+		if ch := coverChanges(latest.Covers, sub.Covers); len(ch) > 0 {
+			out["review_state"], out["superseded_inputs"] = "superseded", ch // R12.04
+		}
+	}
 	return out
 }
 
@@ -659,7 +680,8 @@ func (s *Server) released(orgID string, sub reviewSubject) bool {
 func (s *Server) approvedApproval(orgID string, sub reviewSubject) (Approval, bool) {
 	list, _ := s.repo.ListApprovals(orgID)
 	for _, ap := range list {
-		if ap.SubjectType == sub.Type && ap.SubjectID == sub.ID && ap.VersionHash == sub.VersionHash && ap.Status == "approved" && sub.VersionHash != "" {
+		if ap.SubjectType == sub.Type && ap.SubjectID == sub.ID && ap.VersionHash == sub.VersionHash && ap.Status == "approved" && sub.VersionHash != "" &&
+			len(coverChanges(ap.Covers, sub.Covers)) == 0 {
 			return ap, true
 		}
 	}

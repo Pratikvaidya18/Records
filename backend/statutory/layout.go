@@ -152,6 +152,10 @@ func pageClassFor(sz render.PageSize, ncols int) pageClass {
 		pc.CSS, pc.Body, pc.Head, pc.MinRowH, pc.HeaderCols = "a4p", 8.5, 7.5, 16, 1
 	case render.A4Landscape.Name:
 		pc.CSS, pc.Body, pc.Head, pc.MinRowH, pc.HeaderCols = "a4l", 8, 7, 15, 2
+	case render.LegalPortrait.Name:
+		pc.CSS, pc.Body, pc.Head, pc.MinRowH, pc.HeaderCols = "lgp", 8.5, 7.5, 16, 1
+	case render.LegalLandscape.Name:
+		pc.CSS, pc.Body, pc.Head, pc.MinRowH, pc.HeaderCols = "lgl", 8, 7, 15, 2
 	default:
 		pc.CSS, pc.Body, pc.Head, pc.MinRowH, pc.HeaderCols = "a3l", 7.5, 6.5, 15, 2
 		if ncols > 36 {
@@ -206,7 +210,9 @@ type layoutPlan struct {
 	TotalsH   float64
 	Footer    []tline // signature blocks
 	FooterH   float64
-	Pages     [][2]int // row ranges (form mode: card index)
+	Pages     [][2]int    // row ranges (form mode: card index)
+	Prof      profilePlan // print profile pages around the data pages (printprofile.go)
+	Facts     renderFacts
 	Scripts   map[string]bool
 	Form      bool
 	CardHF    [][][]hfCell
@@ -269,8 +275,15 @@ func planLayout(m *docModel, ms measurer, status string) (*layoutPlan, error) {
 		return nil, &blockErr{code: "FORMAT_HAS_NO_COLUMNS", field: m.Entry.ID, msg: "The format has neither columns nor header fields to print."}
 	}
 	var lastErr error
+	profSizes := m.Profile.sizes(ncols, m.Entry.Orientation) // print profile (printprofile.go)
 	for step := 0; ; step++ {
 		sz, ok := pageSizeFor(ncols, m.Entry.Orientation, step)
+		if profSizes != nil {
+			ok = step < len(profSizes)
+			if ok {
+				sz = profSizes[step]
+			}
+		}
 		if !ok {
 			return nil, lastErr
 		}
@@ -279,6 +292,7 @@ func planLayout(m *docModel, ms measurer, status string) (*layoutPlan, error) {
 		}
 		pc := pageClassFor(sz, ncols)
 		m.Setup.apply(&pc)
+		m.Profile.apply(&pc)
 		// On A3 only: smaller type, then tighter minimum widths (more wrapping
 		// of headings and text; numbers are never wrapped or shrunk below 5.5pt).
 		for _, v := range []struct {
@@ -356,6 +370,12 @@ func planWith(m *docModel, ms measurer, pc pageClass, status string) (*layoutPla
 		if m.Totals != nil && m.Totals[j] != "" {
 			mw = math.Max(mw, ms.width(m.Totals[j], pc.Body, true)+2*pad)
 		}
+		if c.NoWrap { // builder print option: each value on one line
+			for _, r := range m.Rows {
+				mw = math.Max(mw, ms.width(r[j], pc.Body, false)+2*pad)
+			}
+		}
+		mw = math.Max(mw, c.WidthMM*72/25.4) // builder print option: minimum width
 		minW[j] = math.Ceil(mw*4) / 4
 		switch {
 		case isDayCol(c) || c.Binding == "calc.serial":
@@ -635,6 +655,7 @@ func planForm(m *docModel, ms measurer, status string) (*layoutPlan, error) {
 			continue
 		}
 		pc := pageClassFor(sz, 0)
+		m.Profile.apply(&pc)
 		pc.Body, pc.Title, pc.Sub = cfg.size, cfg.size+2.5, cfg.size-1.5
 		lp := &layoutPlan{PC: pc, Scripts: map[string]bool{}, Form: true, CardCols: cfg.cols}
 		lp.ContentW = sz.W - pc.ML - pc.MR
@@ -919,12 +940,36 @@ table.g td.note{text-align:center;color:%s;font-style:normal}
 		}
 		fmt.Fprintf(&d, ".wm{position:absolute;z-index:0;pointer-events:none;left:%spt;top:%spt;width:%spt;height:%spt;background:url(data:image/png;base64,%s) center/contain no-repeat}\n", f2(left), f2(top), f2(ww), f2(wh), base64.StdEncoding.EncodeToString(as.watermark))
 	}
+	if m.Profile.active() { // print profile (printprofile.go)
+		fmt.Fprintf(&d, `.ps{position:absolute;z-index:1;left:%spt;width:%spt;top:9pt;font-size:%spt;line-height:%spt;color:%s;white-space:pre;text-align:right}
+.oc{border:0.75pt solid %s;padding:18pt 20pt;margin-top:40pt}
+.oc h1{font-size:15pt;line-height:19pt;text-align:center;margin:0 0 16pt 0}
+.oc p{font-size:10pt;line-height:15pt;margin:0 0 7pt 0;white-space:pre-wrap}
+.oc .sg{display:flex;justify-content:space-between;margin-top:56pt}
+.oc .sg div{border-top:0.5pt solid %s;padding-top:3pt;width:180pt;text-align:center;font-size:9pt;font-weight:700}
+`, f2(pc.ML), f2(lp.ContentW), f2(footerSize), f2(lineH(footerSize, false)), colMuted, colBorder, colText)
+	}
 	d.WriteString("</style></head><body>\n")
-	total := len(lp.Pages)
+	prof := lp.Prof
+	total := prof.Total
+	serialOf := func(pi int) int { return prof.Front + prof.Offset + pi + 1 }
+	if prof.Front > 0 && !prof.Cont {
+		d.WriteString("<div class=\"pg\" data-page=\"1\" data-kind=\"opening-certificate\">\n")
+		fmt.Fprintf(&d, "<div class=\"ps\">%s</div>\n", esc(prof.serialLine(m, 1)))
+		d.WriteString("<div class=\"ct\"><div class=\"rule\"><i></i></div><div class=\"oc\"><h1>Certificate of opening</h1>\n")
+		for _, l := range prof.certificateLines(m, lp.Facts) {
+			fmt.Fprintf(&d, "<p>%s</p>\n", esc(l))
+		}
+		d.WriteString("<div class=\"sg\"><div>Seal</div><div>Signature of employer / authorised signatory</div></div></div></div>\n")
+		fmt.Fprintf(&d, "<div class=\"pf\"><b></b>%s</div>\n</div>\n", esc(pageFooterText(req.Status, 1, total)))
+	}
 	for pi, pr := range lp.Pages {
-		fmt.Fprintf(&d, "<div class=\"pg\" data-page=\"%d\">\n", pi+1)
+		fmt.Fprintf(&d, "<div class=\"pg\" data-page=\"%d\">\n", serialOf(pi))
 		if req.Watermark {
 			d.WriteString("<div class=\"wm\"></div>\n")
+		}
+		if m.Profile.PageSerials {
+			fmt.Fprintf(&d, "<div class=\"ps\">%s</div>\n", esc(prof.serialLine(m, serialOf(pi))))
 		}
 		d.WriteString("<div class=\"ct\"><div class=\"rule\"><i></i></div>\n")
 		if lp.Form {
@@ -955,15 +1000,26 @@ table.g td.note{text-align:center;color:%s;font-style:normal}
 		} else {
 			fmt.Fprintf(&d, "<div class=\"cont\"><span>%s</span><span>(continued)</span></div>\n", esc(lp.ContLine))
 		}
+		last := pi == len(lp.Pages)-1
 		if !lp.Form {
-			writeTable(&d, m, lp, pr, pi == total-1)
+			writeTable(&d, m, lp, pr, last)
 		}
-		if pi == total-1 && !lp.Form {
+		if last && !lp.Form {
 			writeSig(&d, lp)
 		}
 		d.WriteString("</div>\n")
-		fmt.Fprintf(&d, "<div class=\"pf\"><b></b>%s</div>\n", esc(pageFooterText(req.Status, pi+1, total)))
+		fmt.Fprintf(&d, "<div class=\"pf\"><b></b>%s</div>\n", esc(pageFooterText(req.Status, serialOf(pi), total)))
 		d.WriteString("</div>\n")
+	}
+	for k := 0; k < prof.Blank; k++ { // blank ruled pages that keep the bound book's page count
+		n := prof.Front + prof.Offset + len(lp.Pages) + k + 1
+		fmt.Fprintf(&d, "<div class=\"pg\" data-page=\"%d\" data-kind=\"blank-ruled\">\n", n)
+		fmt.Fprintf(&d, "<div class=\"ps\">%s</div>\n", esc(prof.serialLine(m, n)))
+		d.WriteString("<div class=\"ct\"><div class=\"rule\"><i></i></div>\n")
+		fmt.Fprintf(&d, "<div class=\"cont\"><span>%s</span><span>(blank ruled page)</span></div>\n", esc(lp.ContLine))
+		writeBlankTable(&d, m, lp)
+		d.WriteString("</div>\n")
+		fmt.Fprintf(&d, "<div class=\"pf\"><b></b>%s</div>\n</div>\n", esc(pageFooterText(req.Status, n, total)))
 	}
 	d.WriteString("</body></html>\n")
 	return d.Bytes()
@@ -1101,4 +1157,30 @@ func writeTable(d *bytes.Buffer, m *docModel, lp *layoutPlan, pr [2]int, last bo
 		d.WriteString("</tr>\n")
 	}
 	d.WriteString("</tbody></table>\n")
+}
+
+// writeBlankTable writes the column headings and empty ruled rows that fill
+// the page (bound-register print profiles).
+func writeBlankTable(d *bytes.Buffer, m *docModel, lp *layoutPlan) {
+	pc := lp.PC
+	avail := pc.Size.H - pc.MT - pc.MB - 10 - lp.ContH - lp.theadH() - 12
+	rows := int(avail / (pc.MinRowH + 0.5))
+	if rows < 1 || lp.Form {
+		return
+	}
+	fake := &layoutPlan{}
+	*fake = *lp
+	fake.NoteH = 0
+	empty := make([][]string, len(m.Columns))
+	fake.Cells = make([][][]string, rows)
+	fake.RowH = make([]float64, rows)
+	for i := range fake.Cells {
+		fake.Cells[i] = empty
+		fake.RowH[i] = pc.MinRowH
+	}
+	blank := &docModel{Columns: m.Columns, Rows: make([][]string, rows)}
+	for i := range blank.Rows {
+		blank.Rows[i] = make([]string, len(m.Columns))
+	}
+	writeTable(d, blank, fake, [2]int{0, rows}, false)
 }

@@ -4,6 +4,7 @@
 // period (GET /returns?from&to), with what a person has recorded against each
 // (POST /returns/:id/status). Due dates come from the server with provenance;
 // what is not computed is listed, not hidden.
+import ModulePrompt from '../components/integrations/ModulePrompt.vue'; // workstream I
 import {ref, reactive, computed, onMounted, nextTick} from 'vue';
 import RLink from '../components/RLink.vue';
 import ApiAlert from '../components/ApiAlert.vue';
@@ -15,6 +16,7 @@ import {route, setQuery} from '../router.js';
 import {store, refreshLocations} from '../store.js';
 import {P, can} from '../nav.js';
 import {RETURN_STATUS, RETURN_MARKS, actLabel, periodLabel, dateLabel, monthOf} from '../constants.js';
+import BulkUploadCard from '../components/BulkUploadCard.vue'; // workstream U: bulk upload
 
 // mode: 'overview' (RET01) lists obligations; 'reminders' (RET03) also records preparation and filing evidence.
 const props = defineProps({mode: {type: String, default: 'reminders'}});
@@ -112,6 +114,7 @@ const monOf = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
       <span class="r-alert-icon" aria-hidden="true">!</span>
       <div><strong>A generated or downloaded file is not a filed return.</strong> Records prepares registers and tracks what you record here; it does not file anything with an authority. Mark an item as filed only after you have filed it, and keep the authority’s acknowledgement.</div>
     </div>
+    <ModulePrompt need="challan" /><!-- workstream I -->
 
     <section v-if="mode === 'overview'" class="r-card r-soft-card r-section-b" aria-labelledby="r-direct-h">
       <h2 id="r-direct-h" class="r-m0">Prepare a return directly</h2>
@@ -185,6 +188,7 @@ const monOf = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
       </ul>
       <p v-else class="r-small">The server listed nothing as unsupported for this range.</p>
     </section>
+    <BulkUploadCard kind="return_filings" />
   </div>
 </template>
 

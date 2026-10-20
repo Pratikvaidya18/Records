@@ -24,6 +24,7 @@ type Inspection struct {
 	Unknown     []string                `json:"unknown_bindings"`
 	Mode        string                  `json:"row_mode"`
 	Pages       int                     `json:"pages"`
+	Parts       int                     `json:"parts"` // >1 when a wide register prints in parts (panels.go)
 	PageSize    string                  `json:"page_size"`
 	RowsPerPage []int                   `json:"rows_per_page"`
 	Blockers    []render.Blocker        `json:"blockers"`
@@ -63,7 +64,7 @@ func (r *Renderer) Inspect(ctx context.Context, req workforce.RenderRequest) (*I
 	for _, h := range m.Header {
 		in.Header = append(in.Header, InspectHeader{Label: h.Label, Value: h.Value})
 	}
-	doc, err := prepareWith(req, pageSetupFrom(ctx))
+	doc, err := prepareWith(req, pageSetupFrom(ctx), printProfileFrom(ctx))
 	if err != nil {
 		var be *render.BlockedError
 		if errors.As(err, &be) {
@@ -72,7 +73,7 @@ func (r *Renderer) Inspect(ctx context.Context, req workforce.RenderRequest) (*I
 		}
 		return nil, err
 	}
-	in.Pages = len(doc.Plan.Pages)
+	in.Pages, in.Parts = doc.DataPages, doc.Parts
 	in.PageSize = doc.Plan.PC.Size.Name
 	for _, p := range doc.Plan.Pages {
 		in.RowsPerPage = append(in.RowsPerPage, p[1]-p[0])

@@ -14,9 +14,9 @@ export const STATUS_TEXT = {
 export const STATUS_TONE = {
   draft: 'r-outline', in_review: 'r-info', changes_requested: 'r-warn', rejected: 'r-err', approved: 'r-teal', published: 'r-ok', rolled_back: 'r-warn',
   superseded: 'r-outline', active: 'r-ok', archived: 'r-outline', passed: 'r-ok', failed: 'r-err', error: 'r-err', stale: 'r-warn', current: 'r-ok',
-  HIGH: 'r-ok', MAPPED: 'r-ok', RESOLVED: 'r-ok', REVIEW: 'r-info', LOW: 'r-warn', NOT_FOUND: 'r-err',
+  HIGH: 'r-ok', MAPPED: 'r-ok', RESOLVED: 'r-ok', REVIEW: 'r-info', LOW: 'r-warn', NOT_FOUND: 'r-err', NOT_APPLICABLE: 'r-outline',
 };
-export const TEMPLATE_TEXT = {HIGH: 'Linked', MAPPED: 'Assigned', RESOLVED: 'Resolved by you', REVIEW: 'Needs review', LOW: 'Low match', NOT_FOUND: 'Template not found'};
+export const TEMPLATE_TEXT = {HIGH: 'Linked', MAPPED: 'Assigned', RESOLVED: 'Resolved by you', REVIEW: 'Needs review', LOW: 'Low match', NOT_FOUND: 'Template not found', NOT_APPLICABLE: 'Not applicable (reviewed)'};
 
 export const KIND_TEXT = {layout: 'Register layout', rule: 'Rule version', config: 'Screen labels and workflow', change: 'Library change'};
 
@@ -40,6 +40,7 @@ export const me = () => session.user?.id || '';
 export function describeBinding(b, fieldsByBinding) {
   if (!b) return 'No field yet';
   if (b === 'blank_by_design') return 'Filled by hand on the printed register';
+  if (b.startsWith('const:')) return `Constant text “${b.slice(6)}”`;
   const m = /^op\.(sum|diff|product|count):(.+)$/.exec(b);
   if (m) {
     const name = x => fieldsByBinding?.[x]?.label || x;

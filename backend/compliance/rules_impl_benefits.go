@@ -954,6 +954,10 @@ func init() {
 				continue
 			}
 			_, calc, ok := c.e.restructureLine(p)
+			if !ok && len(calc.unknown) > 0 {
+				c.unchk(r, "s.2(y) treatment unknown for "+strings.Join(calc.unknown, ", ")+" (no organisation decision)")
+				continue
+			}
 			if !ok || calc.excess.Sign() <= 0 {
 				continue
 			}
@@ -984,12 +988,13 @@ func init() {
 			var fs []workforce.Finding
 			any := false
 			for _, k := range sortedRatKeys(p.earn) {
-				if known[k] {
+				t, _, _ := c.e.s2yTreatment(k)
+				if known[k] && t != S2YUnknown {
 					continue
 				}
 				any = true
-				if _, ok := c.e.cls[k]; !ok && c.ruleComponent(k) == nil {
-					fs = append(fs, c.nf(r, p, "info", "earn."+k, money(p.earn[k]), "a classification decision", "Unclassified pay component treated as wages by default."))
+				if t == S2YUnknown && p.earn[k].Sign() != 0 {
+					fs = append(fs, c.nf(r, p, "info", "earn."+k, money(p.earn[k]), "a classification decision", "Pay component "+k+" is not classified: its s.2(y) treatment is unknown, so the 50% wage rule and PF on the add-back are not computed for this record."))
 				}
 			}
 			return fs, any
