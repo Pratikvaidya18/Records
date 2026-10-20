@@ -396,14 +396,25 @@ func init() {
 	}
 }
 
-// phase 2: contractor compliance (workstream Y) — the contract RAG status
-// per site and month (ccompliance.go). The principal employer of a client
-// site reads it for its own sites; the contractor's own administrators and
-// preparers read it for every site.
+// phase 2: contractor compliance (workstream Y) — contract RAG status per
+// site and month, documents and the payment-release advice
+// (ccompliance*.go). The principal employer of a client site reads its own
+// sites and accepts or rejects documents; the contractor's team uploads;
+// contractor_user is an invited external user (for example a
+// sub-contractor's accountant) limited to the contracts it was invited to.
+var ccRoleCaps = map[string][]string{
+	"principal_employer":  {"cc.read", "cc.review"},
+	"contractor_admin":    {"cc.read", "cc.portal", "cc.invite", "cc.configure"},
+	"contractor_preparer": {"cc.read", "cc.portal"},
+	"contractor_user":     {"cc.read", "cc.portal", "context.set"},
+}
+
 func init() {
-	for _, id := range []string{"principal_employer", "contractor_admin", "contractor_preparer"} {
+	roleTable["contractor_user"] = roleDef{ID: "contractor_user", Label: "Contractor user (invited)", Workspace: "contractor_portal", OrgKinds: []string{"contractor"}}
+	roleOrder = append(roleOrder, "contractor_user")
+	for id, add := range ccRoleCaps {
 		if d, ok := roleTable[id]; ok {
-			d.Caps = caps(d.Caps, []string{"cc.read"})
+			d.Caps = caps(d.Caps, add)
 			roleTable[id] = d
 		}
 	}
