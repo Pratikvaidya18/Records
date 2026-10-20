@@ -48,6 +48,8 @@ func alertsReminderKindOf(calKind string) string {
 		return "data_gap"
 	case "mw_revision", "freshness_review":
 		return calKind
+	case "contractor_item": // workstream Y (ccompliance_alerts.go)
+		return "contractor_items"
 	}
 	return ""
 }

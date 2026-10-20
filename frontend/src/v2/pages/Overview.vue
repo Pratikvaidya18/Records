@@ -10,6 +10,7 @@ import Icon from '../components/Icon.vue';
 import WorkHero from '../components/WorkHero.vue';
 import QuickBundles from '../components/QuickBundles.vue'; // phase 2 Q
 import DueOverdueWidget from '../components/alerts/DueOverdueWidget.vue'; // phase 2 N
+import ModuleCards from '../components/integrations/ModuleCards.vue'; // workstream I
 import {session} from '../api.js';
 import {store, refreshDatasets, refreshLocations, refreshBundles, currentTier, runningBundles, byNewest} from '../store.js';
 import {useUpcomingReturns, useMissingInfo} from '../insights.js';
@@ -108,6 +109,7 @@ const periodText = b => b.request?.period_from ? (b.request.period_from === b.re
 
     <div v-if="!loading" class="r-dash-grid r-section">
       <DueOverdueWidget /><!-- phase 2 N: compliance calendar -->
+      <ModuleCards /><!-- workstream I: ComplyMgmt.ai modules -->
       <section class="r-card r-flush" aria-labelledby="d-next">
         <div class="r-card-head"><h2 id="d-next">Next steps</h2><span class="r-xs r-muted">Based on your data, not statutory due dates</span></div>
         <ul class="r-actions-list">

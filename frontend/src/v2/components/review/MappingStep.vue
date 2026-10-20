@@ -62,6 +62,16 @@ async function loadBatch() {
 }
 onMounted(loadTemplates);
 
+// PG-L01, PG-L03: optional sheet and header row for the upload; the header
+// row can be changed afterwards on the mapping step.
+const uploadOpts = ref({sheet: '', header_row: ''});
+const headerBusy = ref(false);
+async function setHeaderRow(row) {
+  if (!sel.value || Number(row) === sel.value.header_row) return;
+  headerBusy.value = true; error.value = null;
+  try { openView(await api('/mapping/uploads/' + sel.value.id + '/header', {method: 'POST', body: {header_row: Number(row)}})); await loadBatch(); }
+  catch (e) { error.value = e; } finally { headerBusy.value = false; }
+}
 async function upload() {
   const list = [...(fileInput.value?.files || [])];
   if (!list.length) return;
@@ -71,6 +81,8 @@ async function upload() {
       const form = new FormData();
       form.append('file', f);
       if (batch.value) form.append('batch_id', batch.value);
+      if (uploadOpts.value.sheet.trim()) form.append('sheet', uploadOpts.value.sheet.trim());
+      if (uploadOpts.value.header_row) form.append('header_row', String(uploadOpts.value.header_row));
       const v = await api('/mapping/uploads', {method: 'POST', form});
       batch.value = v.batch_id;
       if (!sel.value) openView(v);
@@ -153,11 +165,15 @@ const counts = computed(() => {
   for (const d of Object.values(decisions.value)) out[d.origin || 'open']++;
   return out;
 });
-const duplicates = computed(() => {
+// PG-L04: several columns may add into one summable component; any other
+// field mapped twice is a duplicate.
+const repeated = computed(() => {
   const seen = {}; const dup = new Set();
   for (const d of Object.values(decisions.value)) if (d.target) { if (seen[d.target]) dup.add(d.target); seen[d.target] = true; }
   return dup;
 });
+const duplicates = computed(() => new Set([...repeated.value].filter(t => !targetById.value[t]?.summable)));
+const sums = computed(() => new Set([...repeated.value].filter(t => targetById.value[t]?.summable)));
 const mappedTargets = computed(() => new Set(Object.values(decisions.value).filter(d => d.target).map(d => d.target)));
 const fileType = computed(() => files.value.find(f => f.id === sel.value?.id)?.data_type || sel.value?.detected_data_type);
 const needed = computed(() => {
@@ -209,7 +225,7 @@ async function saveTemplate() {
   busy.value = true; error.value = null;
   try {
     const b = {mappings: mappings.value, transforms: transforms.value, defaults: body().defaults, effective_from: tplForm.value.effective_from || undefined,
-      note: tplForm.value.note, source_file: sel.value.filename, source_sheet: sel.value.sheet};
+      note: tplForm.value.note, source_file: sel.value.filename, source_sheet: sel.value.sheet, header_row: sel.value.header_row};
     let t;
     if (tplForm.value.mode === 'replace' && tplId.value) {
       const cur = templates.value.find(x => x.id === tplId.value);
@@ -254,6 +270,13 @@ function setLookup(c, text) {
         <input ref="fileInput" type="file" accept=".xlsx,.csv,.txt,.xls,.xlsb,.ods,.docx,.html,.htm,.pdf" multiple aria-label="Files to map" data-test="map-file" />
         <button type="button" class="r-btn r-primary" :disabled="uploading || !can('mapping.write')" @click="upload">{{ uploading ? 'Reading…' : 'Upload and classify' }}</button>
       </div>
+      <details class="r-small" data-test="upload-options"><summary>Sheet and header row (optional)</summary>
+        <div class="rv-form-row">
+          <label class="r-field"><span class="r-label">Sheet name</span><input v-model="uploadOpts.sheet" type="text" maxlength="80" placeholder="Largest sheet" data-test="upload-sheet"></label>
+          <label class="r-field"><span class="r-label">Header row</span><input v-model="uploadOpts.header_row" type="number" min="1" max="20" placeholder="Detected" data-test="upload-header-row"></label>
+        </div>
+        <p class="r-xs r-muted">Leave blank to detect: title and period rows above the column names are skipped. You can change the header row after upload.</p>
+      </details>
       <div v-if="files.length" class="r-table-wrap r-section" tabindex="0" role="region" aria-label="Upload intake">
         <table class="r-table" data-test="intake-table">
           <thead><tr><th scope="col">file_path</th><th scope="col">file_type</th><th scope="col">detected_data_type</th><th scope="col">site_tags</th><th scope="col">auto_process_eligible</th><th scope="col">ocr_needed</th><th scope="col">notes</th><th scope="col"></th></tr></thead>
@@ -293,6 +316,13 @@ function setLookup(c, text) {
       </div>
       <div class="r-card-body">
         <p v-if="sel.recognition?.matched" class="r-small r-muted">Recognised as <strong>{{ sel.recognition.register_type }}</strong> ({{ sel.recognition.act_category }}, {{ sel.recognition.match_pct }}% of its fingerprint columns; owner reference, unverified).</p>
+        <div v-if="sel.header_candidates?.length" class="mp-toolbar" data-test="header-row">
+          <label class="r-field r-m0"><span class="r-label">Header row</span>
+            <select :value="sel.header_row" :disabled="headerBusy" aria-label="Header row" @change="setHeaderRow($event.target.value)">
+              <option v-for="h in sel.header_candidates" :key="h.row" :value="h.row">Row {{ h.row }}: {{ h.preview.join(' · ') || '(empty)' }}</option>
+            </select></label>
+          <span class="r-xs r-muted">{{ sel.header_chosen ? 'Chosen' : 'Detected' }}; changing it re-reads the columns and clears the unsaved decisions.</span>
+        </div>
         <div class="mp-toolbar">
           <label class="r-field r-m0"><span class="r-sr">Saved mapping</span>
             <select v-model="tplId" aria-label="Apply a saved mapping" @change="applyTemplate"><option value="">No saved mapping</option><option v-for="t in templates" :key="t.id" :value="t.id">{{ t.name }} v{{ t.version }}{{ t.approved ? ' ✓' : '' }}</option></select></label>
@@ -334,6 +364,7 @@ function setLookup(c, text) {
               <button v-if="c.target && decisions[c.header]?.target !== c.target" type="button" class="r-btn r-sm" @click="accept(c)">Accept proposal</button>
               <span :class="decisions[c.header]?.origin === 'override' ? 'r-badge r-warn' : decisions[c.header]?.origin ? 'r-badge r-ok' : 'r-badge r-outline'">{{ statusLabel(decisions[c.header]?.origin) }}</span>
               <span v-if="duplicates.has(decisions[c.header]?.target)" class="r-badge r-err">Duplicate field</span>
+              <span v-if="sums.has(decisions[c.header]?.target)" class="r-badge r-info" data-test="sum-badge" :title="'Added with the other columns mapped to ' + decisions[c.header].target">Adds into {{ decisions[c.header].target }} (sum)</span>
               <button v-if="decisions[c.header]?.target" type="button" class="r-link-btn" :aria-expanded="transformFor === c.header" @click="transformFor = transformFor === c.header ? '' : c.header">Transform{{ decisions[c.header]?.transform?.kind ? ': ' + decisions[c.header].transform.kind : '' }}</button>
             </div>
             <div v-if="transformFor === c.header && decisions[c.header]?.target" class="r-soft-card r-stack r-xs">

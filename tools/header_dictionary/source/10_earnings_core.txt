@@ -121,8 +121,8 @@ hi-Deva HIGH: नगर प्रतिकर भत्ता | नगर प्
 hint: Code on Wages, 2019 s.2(y)(d) excludes conveyance allowance and the value of travelling concession from wages, subject to the 50% add-back proviso (hint, verify).
 basis: Code on Wages, 2019 s.2(y) (India Code, https://www.indiacode.nic.in)
 en HIGH MA: Conveyance Allowance | Transport Allowance | Transportation Allowance | Conv Allowance | Local Conveyance Allowance | Commuting Allowance | Commute Allowance
-en HIGH XM: Conveyance | Conv | TA | Transport | Local Conveyance | Conveyance Earned | Conveyance Paid | Earned Conveyance | Conveyance Reimbursement | Conveyance Reimb | Transport Allow | Conv Allow | Convey Allowance
-en MEDIUM M: Conveyence | Conveyence Allowance | Convayance | Convayance Allowance | Conveyance Allowence | Conveynce | Conveyance All | Conv All | Transport Reimbursement | Travel Allowance | Travelling Allowance | Traveling Allowance | Travel Allow | Local Travel Allowance | Bus Allowance | Bus Fare Allowance | Cab Allowance | Commuter Allowance | Transport Subsidy | Travel Reimbursement | Conveyance Charges Reimbursement
+en HIGH XM: Conveyance | Conv | TA | Transport | Local Conveyance | Conveyance Earned | Conveyance Paid | Earned Conveyance | Transport Allow | Conv Allow | Convey Allowance
+en MEDIUM M: Conveyence | Conveyence Allowance | Convayance | Convayance Allowance | Conveyance Allowence | Conveynce | Conveyance All | Conv All | Travel Allowance | Travelling Allowance | Traveling Allowance | Travel Allow | Local Travel Allowance | Bus Allowance | Bus Fare Allowance | Cab Allowance | Commuter Allowance | Transport Subsidy
 hi-Latn MEDIUM M: Vahan Bhatta | Vaahan Bhatta | Yatayat Bhatta | Parivahan Bhatta | Yatra Bhatta | Vahan Bhata | Sawari Bhatta
 mr-Latn MEDIUM: Pravas Bhatta | Vahan Bhatta | Pravas Bhata
 ta-Latn LOW: Pokkuvarathu Padi | Payana Padi
@@ -139,7 +139,7 @@ note: Vehicle, car and fuel payments are closest to conveyance; the income-tax t
 hint: Code on Wages, 2019 s.2(y)(d) excludes conveyance allowance (hint, verify whether this payment is one).
 basis: Code on Wages, 2019 s.2(y) (India Code, https://www.indiacode.nic.in); common usage
 en MEDIUM MA: Vehicle Allowance | Car Allowance | Car Maintenance Allowance | Vehicle Maintenance Allowance | Two Wheeler Allowance | Bike Allowance | Fuel Allowance | Petrol Allowance | Diesel Allowance | Vehicle Running Allowance | Mileage Allowance | Kilometre Allowance | Km Allowance | Car Running Allowance | Four Wheeler Allowance | Scooter Allowance
-en MEDIUM M: Vehicle Maintenance | Car Maintenance | Fuel Reimbursement | Petrol Reimbursement | Fuel Reimb | Petrol Reimb | Vehicle Reimbursement | Car Reimbursement | Fuel | Petrol | Fuel Expenses | Petrol Expenses | Car Expenses Reimbursement | Car Lease | Vehicle Hire Charges | Mileage Reimbursement | Fuel and Maintenance | Fuel & Maintenance | Vehicle Running Expenses
+en MEDIUM M: Vehicle Maintenance | Car Maintenance | Fuel | Petrol | Fuel Expenses | Petrol Expenses | Car Lease | Vehicle Hire Charges | Fuel and Maintenance | Fuel & Maintenance | Vehicle Running Expenses
 hi-Latn LOW: Petrol Bhatta | Eendhan Bhatta | Indhan Bhatta
 hi-Deva MEDIUM: पेट्रोल भत्ता | ईंधन भत्ता
 

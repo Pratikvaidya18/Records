@@ -396,3 +396,36 @@ func TestScheduledSyncRunsAndAudits(t *testing.T) {
 		t.Fatal("scheduled sync not audited")
 	}
 }
+
+func TestConnectorSecretFromSettingsRegistry(t *testing.T) {
+	_, c := connTestEnv(t)
+	tag := connOrgTag(c.org)
+	t.Setenv("RECORDS_CONN_"+tag+"_K_TOKEN", "synthetic-k-secret")
+	put := func(v string) resp {
+		return c.do("PUT", "/settings/integrations.hrms_secret_ref", map[string]any{"scope": "org", "value": v, "reason": "synthetic connector test"})
+	}
+	cfg := map[string]any{"settings": map[string]string{"base_url": "https://hr.example.test", "resources": `{"employees":{"path":"/e"}}`},
+		"secret_refs": map[string]string{"token": "setting:integrations.hrms_secret_ref"}}
+	if r := c.do("PUT", "/connectors/rest_json/config", cfg); r.Status != http.StatusOK {
+		t.Fatalf("put: %d %s", r.Status, r.Body)
+	}
+	state := func() string {
+		return c.do("GET", "/connectors/rest_json", nil).json(t)["status"].(map[string]any)["state"].(string)
+	}
+	if state() != "not_configured" {
+		t.Fatal("unset setting must read not configured")
+	}
+	// A plain value in the registry is never used as a secret.
+	if r := put("synthetic-plain-secret"); r.Status != http.StatusOK {
+		t.Fatalf("setting put: %d %s", r.Status, r.Body)
+	}
+	if state() != "not_configured" {
+		t.Fatal("a plain registry value was used as a secret")
+	}
+	if r := put("env:RECORDS_CONN_" + tag + "_K_TOKEN"); r.Status != http.StatusOK {
+		t.Fatalf("setting put: %d %s", r.Status, r.Body)
+	}
+	if state() != "connected" {
+		t.Fatal("env reference through the registry not resolved")
+	}
+}
