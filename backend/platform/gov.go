@@ -37,9 +37,9 @@ type govHolder struct {
 	engine   *compliance.Engine // base engine when the injected one is the real engine
 	global   workforce.Library  // base + global publications
 	perOrg   map[string]workforce.Library
-	active   []GovLibraryPublication // active publications
+	active   []GovLibraryPublication            // active publications
 	versions map[string][]GovLibraryPublication // active publications per format, oldest first (gov_versions.go)
-	comp     workforce.Compliance // layered compliance (or baseComp)
+	comp     workforce.Compliance               // layered compliance (or baseComp)
 	overlay  []compliance.Param
 	labels   map[string]string
 	workflow map[string]bool
@@ -198,7 +198,6 @@ func (s *Server) optionalOrgID(r *http.Request) string {
 	return ""
 }
 
-
 // govEngineView is s.comp when the injected engine is the real compliance
 // engine: every call goes to the engine layered with published rules.
 type govEngineView struct{ s *Server }
@@ -291,7 +290,6 @@ func govMergeLib(base workforce.Library, extra []workforce.FormatEntry) (workfor
 	}
 	return govOverlayLib{base: base, extra: extra}, nil
 }
-
 
 type govOverlayLib struct {
 	base  workforce.Library
