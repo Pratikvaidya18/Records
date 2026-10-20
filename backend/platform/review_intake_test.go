@@ -150,7 +150,7 @@ func TestUploadIntakeBatchMappingManagerAndViews(t *testing.T) {
 		t.Fatalf("componentMaster %v", m)
 	}
 	// a master-only decision is not an s.2(y) decision for the engine
-	if len(k.e.srv.classificationMap(k.prep.org)) != 0 {
+	if len(k.e.srv.classificationMap(k.prep.org, "")) != 0 {
 		t.Fatal("master-only row reached the engine")
 	}
 	_ = strings.TrimSpace

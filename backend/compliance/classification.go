@@ -10,8 +10,9 @@ import (
 
 // Organisation component decisions for the Code on Wages 2019 s.2(y)
 // (workforce.WageComponentClass). The platform records one decision per
-// earning key; the engine applies them in the 50% proviso when present and
-// keeps its documented default for keys without one. Basic pay and DA are
+// earning key; the engine applies them in the 50% proviso. A key s.2(y)
+// does not name and nobody has decided is unknown (R08.06): the results
+// that depend on it are not computed. Basic pay and DA are
 // wages by the definition itself and cannot be reclassified.
 const (
 	ClassWages    = "wages"
@@ -54,6 +55,14 @@ func ValidWageClass(key string, d workforce.WageComponentClass) bool {
 	return false
 }
 
+// NamedInS2Y reports whether s.2(y) itself settles the treatment of key
+// without an organisation decision: basic pay and DA, the allowances the
+// exclusion clauses name, and items of other periods. Any other key is
+// unknown until the organisation classifies it (R08.06).
+func NamedInS2Y(key string) bool {
+	return key == "basic" || key == "da" || excludedKeys[key] != "" || outsideMonth[key]
+}
+
 // DefaultWageTreatment describes what the engine does for key without an
 // organisation decision (shown next to "not classified").
 func DefaultWageTreatment(key string) string {
@@ -65,7 +74,7 @@ func DefaultWageTreatment(key string) string {
 	case outsideMonth[key]:
 		return "left out of the monthly test (relates to other periods or leave)"
 	}
-	return "counted as wages (not in the exclusion list on a plain reading); review"
+	return "unknown until classified: results that depend on it are not computed"
 }
 
 // WithWageClassification returns a copy of the engine that applies cls

@@ -528,7 +528,7 @@ func (s *Server) handlePatchMappingUpload(w http.ResponseWriter, r *http.Request
 	}
 	if req.TemplateID != nil {
 		if *req.TemplateID != "" {
-			if _, err := s.repo.MappingTemplate(a.Org.ID, *req.TemplateID); err != nil {
+			if _, err := s.scopedTemplate(a, *req.TemplateID); err != nil {
 				return repoErr(err)
 			}
 		}
@@ -659,7 +659,7 @@ func versionGate(v MappingVersion) map[string]any {
 }
 
 func (s *Server) handleMappingManager(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	list, err := s.repo.ListMappingTemplates(a.Org.ID)
+	list, err := s.visibleTemplates(a)
 	if err != nil {
 		return repoErr(err)
 	}
@@ -705,7 +705,7 @@ func (s *Server) handleApproveMappingTemplate(w http.ResponseWriter, r *http.Req
 	if e := decodeJSON(r, &req); e != nil {
 		return e
 	}
-	t, err := s.repo.MappingTemplate(a.Org.ID, p["id"])
+	t, err := s.scopedTemplate(a, p["id"])
 	if err != nil {
 		return repoErr(err)
 	}

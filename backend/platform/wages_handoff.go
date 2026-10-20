@@ -107,7 +107,7 @@ func (s *Server) handleWagesWorkbook(w http.ResponseWriter, r *http.Request, _ p
 	if e := s.requireTier(a.Org.ID, workforce.TierPlatinum); e != nil {
 		return e
 	}
-	comp := s.compFor(a.Org.ID)
+	comp := s.compForCtx(a)
 	exp, ok := comp.(workforce.RestructureExporter)
 	if !ok {
 		return errf(http.StatusNotImplemented, "not_supported", "this engine cannot export the restructure components")
@@ -313,21 +313,14 @@ func wagesParseStructure(table [][]string) ([]wagesImportRow, []string) {
 // wagesApply records each row as the organisation's component decision,
 // the same record RUN07 writes, keeping the component master fields.
 func (s *Server) wagesApply(a *authCtx, rows []wagesImportRow, host string) ([]map[string]string, *apiError) {
-	existing := map[string]ComponentClass{}
-	if list, err := s.repo.ListComponentClasses(a.Org.ID); err == nil {
-		for _, x := range list {
-			existing[x.Key] = x
-		}
-	} else {
-		return nil, repoErr(err)
-	}
+	existing := s.scopedClasses(a.Org.ID, s.clientScope(a)) // R06.08: the client's own decisions
 	var applied []map[string]string
 	for _, row := range rows {
 		note := "Restructured component structure brought back from " + host
 		if n, ok := cleanNote(row.Note, 800); ok && n != "" {
 			note += ": " + n
 		}
-		c := ComponentClass{OrgID: a.Org.ID, Key: row.Key, Class: row.Class, Clause: row.Clause, Note: note, DecidedBy: a.User.ID, DecidedAt: s.now()}
+		c := ComponentClass{OrgID: a.Org.ID, EntityID: s.clientScope(a), Key: row.Key, Class: row.Class, Clause: row.Clause, Note: note, DecidedBy: a.User.ID, DecidedAt: s.now()}
 		prev := ""
 		if x, ok := existing[row.Key]; ok {
 			c.Master = x.Master

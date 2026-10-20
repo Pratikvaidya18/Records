@@ -370,7 +370,7 @@ func TestInfoRequestCreatesNewDatasetVersion(t *testing.T) {
 	before, _ := k.e.srv.repo.Dataset(k.prep.org, k.ds)
 	acc := bExpect(t, k.prep.do("POST", "/requests/"+id+"/decision", map[string]any{"decision": "accept", "note": "Checked against HR file"}), 200, "")
 	newID := acc["result_dataset_id"].(string)
-	if acc["status"] != "accepted" || newID == "" || newID == k.ds {
+	if acc["status"] != "validated" || newID == "" || newID == k.ds {
 		t.Fatalf("accept %v", acc)
 	}
 	after, _ := k.e.srv.repo.Dataset(k.prep.org, k.ds)

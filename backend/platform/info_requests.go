@@ -8,8 +8,10 @@ package platform
 // assignee answers per employee and field in a form, validated with the
 // input template's own rules. Accepting the answers creates a NEW dataset
 // version (the original is never changed) whose provenance reads
-// "supplied via request <id> by <user>". Status: open → answered →
-// accepted | rejected.
+// "supplied via request <id> by <user>". Status (R11.06): prepared (a
+// draft only collection writers see) → sent (authorised, with the
+// authorising user) → answered → validated (answers checked and applied)
+// → resolved (the regenerated output uses them), or rejected.
 
 import (
 	"fmt"
@@ -29,6 +31,8 @@ func (s *Server) registerInfoRequestRoutes() {
 	rt.addCap("GET", "/requests/{id}", "collection.read", s.handleGetInfoRequest)
 	rt.addCap("POST", "/requests/{id}/answer", "collection.respond", s.handleAnswerInfoRequest)
 	rt.addCap("POST", "/requests/{id}/decision", "collection.write", s.handleDecideInfoRequest)
+	rt.addCap("POST", "/requests/{id}/send", "collection.write", s.handleSendInfoRequest)
+	rt.addCap("POST", "/facts/classification/requests", "collection.write", s.handleRaiseClassificationRequest)
 }
 
 // requestableField describes a binding that can be asked for.
@@ -285,7 +289,7 @@ func (s *Server) handleRequestCandidates(w http.ResponseWriter, r *http.Request,
 	reqs, _ := s.repo.ListInfoRequests(a.Org.ID)
 	for i := range groups {
 		for _, rq := range reqs {
-			if rq.BundleID == b.ID && (rq.Status == "open" || rq.Status == "answered") && contains(rq.Fields, groups[i].Field) {
+			if rq.BundleID == b.ID && reqPending(rq) && contains(rq.Fields, groups[i].Field) {
 				groups[i].Requested = rq.ID
 			}
 		}
@@ -307,16 +311,22 @@ func (s *Server) infoView(rq InfoRequest, names map[string]string, a *authCtx) m
 	}
 	return map[string]any{"id": rq.ID, "bundle_id": rq.BundleID, "dataset_id": rq.DatasetID, "title": rq.Title, "message": rq.Message,
 		"assignee_id": rq.AssigneeID, "assignee_name": names[rq.AssigneeID], "due_date": rq.DueDate, "fields": rq.Fields,
-		"items": rq.Items, "item_count": len(rq.Items), "answered_count": answered, "status": rq.Status,
+		"items": rq.Items, "item_count": len(rq.Items), "answered_count": answered, "status": reqStatus(rq), "kind": reqKind(rq),
+		"authorised_by_name": names[rq.AuthorisedBy], "authorised_at": rq.AuthorisedAt, "resolved_by_name": names[rq.ResolvedBy], "resolved_at": rq.ResolvedAt,
+		"resolved_bundle_id": rq.ResolvedBundleID, "period": rq.Period, "steps": reqSteps(rq),
 		"created_by": rq.CreatedBy, "created_by_name": names[rq.CreatedBy], "created_at": rq.CreatedAt,
 		"answered_by_name": names[rq.AnsweredBy], "answered_at": rq.AnsweredAt, "decided_by_name": names[rq.DecidedBy], "decided_at": rq.DecidedAt,
 		"decision_note": rq.DecisionNote, "result_dataset_id": rq.ResultDatasetID, "history": hist,
 		"assigned_to_me": rq.AssigneeID == a.User.ID, "created_by_me": rq.CreatedBy == a.User.ID,
-		"note": "In-app only: nothing was emailed. Answers become a new dataset version only when accepted."}
+		"note": reqNote(rq)}
 }
 
-// infoVisible: in scope, or addressed to the caller.
+// infoVisible: in scope, or addressed to the caller. A prepared request is
+// a draft: only members who can write requests see it (R11.06).
 func infoVisible(a *authCtx, rq InfoRequest) bool {
+	if reqStatus(rq) == reqPrepared && !a.can("collection.write") {
+		return false
+	}
 	return rq.AssigneeID == a.User.ID || scopeCovers(a, rq.LocationIDs)
 }
 
@@ -337,8 +347,9 @@ func (s *Server) handleListInfoRequests(w http.ResponseWriter, r *http.Request, 
 		if !infoVisible(a, rq) {
 			continue
 		}
-		counts[rq.Status]++
-		if rq.AssigneeID == a.User.ID && rq.Status == "open" {
+		st := reqStatus(rq)
+		counts[st]++
+		if rq.AssigneeID == a.User.ID && st == reqSent {
 			counts["open_for_me"]++
 		}
 		switch q.Get("box") {
@@ -351,7 +362,7 @@ func (s *Server) handleListInfoRequests(w http.ResponseWriter, r *http.Request, 
 				continue
 			}
 		}
-		if st := q.Get("status"); st != "" && rq.Status != st {
+		if want := q.Get("status"); want != "" && !reqStatusMatches(rq, want) {
 			continue
 		}
 		if b := q.Get("bundle_id"); b != "" && rq.BundleID != b {
@@ -374,6 +385,8 @@ func (s *Server) handleCreateInfoRequest(w http.ResponseWriter, r *http.Request,
 		Title      string   `json:"title"`
 		Message    string   `json:"message"`
 		DueDate    string   `json:"due_date"`
+		// Prepare keeps the request as a draft until it is sent (R11.06).
+		Prepare bool `json:"prepare"`
 	}
 	if e := decodeJSON(r, &req); e != nil {
 		return e
@@ -423,7 +436,7 @@ func (s *Server) handleCreateInfoRequest(w http.ResponseWriter, r *http.Request,
 			return errf(http.StatusBadRequest, "not_missing", "%q is not a requestable missing field of this bundle", f)
 		}
 		for _, x := range existing {
-			if x.BundleID == b.ID && (x.Status == "open" || x.Status == "answered") && contains(x.Fields, f) {
+			if x.BundleID == b.ID && reqPending(x) && contains(x.Fields, f) {
 				return &apiError{Status: http.StatusConflict, Code: "duplicate_request", Msg: fmt.Sprintf("%s is already requested in %s", f, x.ID),
 					Extra: map[string]any{"request_id": x.ID}}
 			}
@@ -437,9 +450,10 @@ func (s *Server) handleCreateInfoRequest(w http.ResponseWriter, r *http.Request,
 		title = fmt.Sprintf("Missing information for bundle %s (%d field(s))", b.ID, len(req.Fields))
 	}
 	now := s.now()
-	rq := InfoRequest{ID: newID("req_"), OrgID: a.Org.ID, BundleID: b.ID, DatasetID: b.Request.DatasetID, Title: title, Message: msg,
-		AssigneeID: u.ID, DueDate: req.DueDate, Fields: req.Fields, Items: items, LocationIDs: sortedKeys(locSet), Status: "open",
+	rq := InfoRequest{ID: newID("req_"), OrgID: a.Org.ID, Kind: reqKindFacts, BundleID: b.ID, DatasetID: b.Request.DatasetID, Title: title, Message: msg,
+		AssigneeID: u.ID, DueDate: req.DueDate, Fields: req.Fields, Items: items, LocationIDs: sortedKeys(locSet),
 		CreatedBy: a.User.ID, CreatedAt: now, History: []ApprovalEvent{{At: now, By: a.User.ID, Action: "created", Note: "addressed to " + u.Name}}}
+	reqOpen(&rq, a.User.ID, now, req.Prepare)
 	if err := s.repo.PutInfoRequest(rq); err != nil {
 		return repoErr(err)
 	}
@@ -485,8 +499,8 @@ func (s *Server) handleAnswerInfoRequest(w http.ResponseWriter, r *http.Request,
 	if rq.AssigneeID != a.User.ID {
 		return errf(http.StatusForbidden, "not_assignee", "only %s can answer this request", s.memberNames(a.Org.ID)[rq.AssigneeID])
 	}
-	if rq.Status != "open" && rq.Status != "answered" {
-		return errf(http.StatusConflict, "request_closed", "this request is %s", rq.Status)
+	if st := reqStatus(rq); st != reqSent && st != reqAnswered {
+		return errf(http.StatusConflict, "request_closed", "this request is %s", st)
 	}
 	var errs []uploadError
 	vals := map[int]string{}
@@ -495,12 +509,20 @@ func (s *Server) handleAnswerInfoRequest(w http.ResponseWriter, r *http.Request,
 			return errf(http.StatusBadRequest, "invalid_index", "answer index %d is out of range", an.Index)
 		}
 		it := rq.Items[an.Index]
-		f, _ := requestable(it.Field)
 		raw := strings.TrimSpace(an.Value)
 		if raw == "" {
 			vals[an.Index] = ""
 			continue
 		}
+		if reqKind(rq) == reqKindClass {
+			if !contains(it.Enum, raw) {
+				errs = append(errs, uploadError{Sheet: "classification", Row: an.Index, Column: it.Field, Message: "choose one of " + strings.Join(it.Enum, ", ")})
+				continue
+			}
+			vals[an.Index] = raw
+			continue
+		}
+		f, _ := requestable(it.Field)
 		v, msg := normCell(f.Col, xcell{V: raw})
 		if msg != "" {
 			errs = append(errs, uploadError{Sheet: it.EmployeeCode, Row: an.Index, Column: it.Field, Message: msg})
@@ -518,7 +540,7 @@ func (s *Server) handleAnswerInfoRequest(w http.ResponseWriter, r *http.Request,
 	}
 	now := s.now()
 	rq, err := s.repo.UpdateInfoRequest(a.Org.ID, rq.ID, func(x *InfoRequest) error {
-		if x.Status != "open" && x.Status != "answered" {
+		if st := reqStatus(*x); st != reqSent && st != reqAnswered {
 			return errAlreadyDecided
 		}
 		for i, v := range vals {
@@ -534,7 +556,7 @@ func (s *Server) handleAnswerInfoRequest(w http.ResponseWriter, r *http.Request,
 			if n == 0 {
 				return errNoAnswers
 			}
-			x.Status, x.AnsweredBy, x.AnsweredAt = "answered", a.User.ID, &now
+			x.Status, x.AnsweredBy, x.AnsweredAt = reqAnswered, a.User.ID, &now
 			x.History = append(x.History, ApprovalEvent{At: now, By: a.User.ID, Action: "answered", Note: fmt.Sprintf("%d of %d values supplied", n, len(x.Items))})
 		}
 		return nil
@@ -554,16 +576,23 @@ func (s *Server) handleAnswerInfoRequest(w http.ResponseWriter, r *http.Request,
 
 var errNoAnswers = errNoChangeT("no answers")
 
+// handleDecideInfoRequest moves an answered request on: validate (the
+// answers are checked and applied: a new dataset version for facts, the
+// organisation's decisions for a classification request), reject (with a
+// reason), or resolve a validated request.
 func (s *Server) handleDecideInfoRequest(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
 	var req struct {
-		Decision string `json:"decision"` // accept | reject
+		Decision string `json:"decision"` // validate (or accept) | reject | resolve
 		Note     string `json:"note"`
 	}
 	if e := decodeJSON(r, &req); e != nil {
 		return e
 	}
-	if req.Decision != "accept" && req.Decision != "reject" {
-		return errf(http.StatusBadRequest, "invalid_decision", "decision must be accept or reject")
+	if req.Decision == "accept" {
+		req.Decision = "validate"
+	}
+	if req.Decision != "validate" && req.Decision != "reject" && req.Decision != "resolve" {
+		return errf(http.StatusBadRequest, "invalid_decision", "decision must be validate, reject or resolve")
 	}
 	note, ok := cleanNote(req.Note, 1000)
 	if !ok || (req.Decision == "reject" && note == "") {
@@ -573,33 +602,23 @@ func (s *Server) handleDecideInfoRequest(w http.ResponseWriter, r *http.Request,
 	if e != nil {
 		return e
 	}
-	if rq.Status != "answered" {
-		return errf(http.StatusConflict, "not_answered", "only an answered request can be accepted or rejected (it is %s)", rq.Status)
+	if req.Decision == "resolve" {
+		return s.resolveInfoRequest(w, a, rq, note)
+	}
+	if reqStatus(rq) != reqAnswered {
+		return errf(http.StatusConflict, "not_answered", "only an answered request can be validated or rejected (it is %s)", reqStatus(rq))
 	}
 	now := s.now()
 	newDS := ""
-	if req.Decision == "accept" {
-		ds, err := s.repo.Dataset(a.Org.ID, rq.DatasetID)
-		if err != nil {
-			return errf(http.StatusConflict, "dataset_missing", "the request's dataset no longer exists")
+	if req.Decision == "validate" {
+		var e *apiError
+		if newDS, e = s.applyInfoRequest(a, rq); e != nil {
+			return e
 		}
-		names := s.memberNames(a.Org.ID)
-		v, n := applyAnswers(ds, rq)
-		if n == 0 {
-			return errf(http.StatusUnprocessableEntity, "no_answers", "the request has no supplied values")
-		}
-		v.ID, v.CreatedAt, v.ParentID = newID("ds_"), now, ds.ID
-		v.Provenance = fmt.Sprintf("supplied via request %s by %s", rq.ID, names[rq.AnsweredBy])
-		v.Name = truncate(ds.Name+" · v"+fmt.Sprint(datasetVersionNumber(s, a.Org.ID, ds)+1)+" (request "+rq.ID+")", 160)
-		v.SourceHash = "sha256:" + bHashParts("dataset-version-v1", ds.SourceHash, rq.ID, rq.AnsweredBy)
-		if err := s.repo.PutDataset(v); err != nil {
-			return repoErr(err)
-		}
-		newDS = v.ID
 	}
-	status := map[string]string{"accept": "accepted", "reject": "rejected"}[req.Decision]
+	status := map[string]string{"validate": reqValidated, "reject": reqRejected}[req.Decision]
 	rq, err := s.repo.UpdateInfoRequest(a.Org.ID, rq.ID, func(x *InfoRequest) error {
-		if x.Status != "answered" {
+		if reqStatus(*x) != reqAnswered {
 			return errAlreadyDecided
 		}
 		x.Status, x.DecidedBy, x.DecidedAt, x.DecisionNote, x.ResultDatasetID = status, a.User.ID, &now, note, newDS
@@ -614,6 +633,32 @@ func (s *Server) handleDecideInfoRequest(w http.ResponseWriter, r *http.Request,
 	}
 	writeJSON(w, http.StatusOK, s.infoView(rq, s.memberNames(a.Org.ID), a))
 	return nil
+}
+
+// applyInfoRequest applies validated answers: a new dataset version for a
+// facts request (the original is never changed), the organisation's
+// decisions for a classification request. It returns the new dataset id.
+func (s *Server) applyInfoRequest(a *authCtx, rq InfoRequest) (string, *apiError) {
+	if reqKind(rq) == reqKindClass {
+		return "", s.applyClassificationAnswers(a, rq)
+	}
+	ds, err := s.repo.Dataset(a.Org.ID, rq.DatasetID)
+	if err != nil {
+		return "", errf(http.StatusConflict, "dataset_missing", "the request's dataset no longer exists")
+	}
+	names := s.memberNames(a.Org.ID)
+	v, n := applyAnswers(ds, rq)
+	if n == 0 {
+		return "", errf(http.StatusUnprocessableEntity, "no_answers", "the request has no supplied values")
+	}
+	v.ID, v.CreatedAt, v.ParentID = newID("ds_"), s.now(), ds.ID
+	v.Provenance = fmt.Sprintf("supplied via request %s by %s", rq.ID, names[rq.AnsweredBy])
+	v.Name = truncate(ds.Name+" · v"+fmt.Sprint(datasetVersionNumber(s, a.Org.ID, ds)+1)+" (request "+rq.ID+")", 160)
+	v.SourceHash = "sha256:" + bHashParts("dataset-version-v1", ds.SourceHash, rq.ID, rq.AnsweredBy)
+	if err := s.repo.PutDataset(v); err != nil {
+		return "", repoErr(err)
+	}
+	return v.ID, nil
 }
 
 // applyAnswers returns a deep copy of ds with the supplied values set and

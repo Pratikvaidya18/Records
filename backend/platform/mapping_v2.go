@@ -479,7 +479,7 @@ func (s *Server) mappingView(a *authCtx, ms MappingSession, templateID string) (
 	var tpl *MappingTemplate
 	var tv *MappingVersion
 	if templateID != "" {
-		t, err := s.repo.MappingTemplate(a.Org.ID, templateID)
+		t, err := s.scopedTemplate(a, templateID)
 		if err != nil {
 			return nil, repoErr(err)
 		}
@@ -599,7 +599,7 @@ func (s *Server) mappingView(a *authCtx, ms MappingSession, templateID string) (
 		}
 	}
 	// Template matches by header overlap, and the drift of an applied one.
-	tpls, _ := s.repo.ListMappingTemplates(a.Org.ID)
+	tpls, _ := s.visibleTemplates(a)
 	fileKeys := map[string]bool{}
 	for _, h := range ms.Headers {
 		fileKeys[mapLabel(h)] = true
@@ -932,12 +932,14 @@ func (s *Server) convertFiles(w http.ResponseWriter, a *authCtx, files []mapFile
 	if provNote != "" {
 		prov += "; " + provNote
 	}
+	tplVer := 0
 	if templateID != "" {
-		if t, err := s.repo.MappingTemplate(a.Org.ID, templateID); err == nil {
+		if t, err := s.scopedTemplate(a, templateID); err == nil {
 			ver := templateVersion
 			if ver == 0 {
 				ver = t.Versions[len(t.Versions)-1].Version
 			}
+			tplVer = ver
 			prov = "mapped from " + strings.Join(fnames, ", ") + " with mapping template “" + t.Name + "” v" + strconv.Itoa(ver)
 			now := s.now()
 			t.LastUsedAt = &now
@@ -958,13 +960,22 @@ func (s *Server) convertFiles(w http.ResponseWriter, a *authCtx, files []mapFile
 		return repoErr(err)
 	}
 	learned := s.learnFromFiles(a, files) // before the staged cells are released
+	// R08.06: paid components nobody has classified raise a prepared
+	// classification request; the dataset is stored either way.
+	classReq := ""
+	if rq, err := s.raiseClassificationRequest(a, ds, ""); err == nil && rq != nil {
+		classReq = rq.ID
+	}
 	for _, f := range files {
 		x := f.ms
 		x.DatasetID = ds.ID
+		if tplVer > 0 {
+			x.TemplateID, x.TemplateVersion = templateID, tplVer
+		}
 		x.Cells = nil // the client cells are no longer needed
 		_ = s.repo.PutMappingSession(x)
 	}
-	writeJSON(w, http.StatusCreated, map[string]any{"dataset": summarise(ds), "summary": summary, "learned": learnedSummary(learned)})
+	writeJSON(w, http.StatusCreated, map[string]any{"dataset": summarise(ds), "summary": summary, "learned": learnedSummary(learned), "classification_request_id": classReq})
 	return nil
 }
 
@@ -1234,7 +1245,7 @@ func (s *Server) handleListMappingTemplates(w http.ResponseWriter, r *http.Reque
 	if pe != nil {
 		return pe
 	}
-	list, err := s.repo.ListMappingTemplates(a.Org.ID)
+	list, err := s.visibleTemplates(a)
 	if err != nil {
 		return repoErr(err)
 	}
@@ -1261,7 +1272,7 @@ func (s *Server) handleCreateMappingTemplate(w http.ResponseWriter, r *http.Requ
 	if e != nil {
 		return e
 	}
-	t := MappingTemplate{ID: newID("mpt_"), OrgID: a.Org.ID, Name: name, Versions: []MappingVersion{v}, Current: 1, CreatedBy: a.User.ID, CreatedAt: s.now()}
+	t := MappingTemplate{ID: newID("mpt_"), OrgID: a.Org.ID, EntityID: s.clientScope(a), Name: name, Versions: []MappingVersion{v}, Current: 1, CreatedBy: a.User.ID, CreatedAt: s.now()}
 	if err := s.repo.PutMappingTemplate(t); err != nil {
 		if err == ErrConflict {
 			return errf(http.StatusConflict, "name_taken", "a mapping template named %q already exists; replace it or choose another name", name)
@@ -1273,7 +1284,7 @@ func (s *Server) handleCreateMappingTemplate(w http.ResponseWriter, r *http.Requ
 }
 
 func (s *Server) handleGetMappingTemplate(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-	t, err := s.repo.MappingTemplate(a.Org.ID, p["id"])
+	t, err := s.scopedTemplate(a, p["id"])
 	if err != nil {
 		return repoErr(err)
 	}
@@ -1284,7 +1295,7 @@ func (s *Server) handleGetMappingTemplate(w http.ResponseWriter, r *http.Request
 const maxTemplateVersions = 50
 
 func (s *Server) appendVersion(a *authCtx, id string, expected int, build func(t MappingTemplate) (MappingVersion, *apiError)) (MappingTemplate, *apiError) {
-	t, err := s.repo.MappingTemplate(a.Org.ID, id)
+	t, err := s.scopedTemplate(a, id)
 	if err != nil {
 		return t, repoErr(err)
 	}
@@ -1356,7 +1367,7 @@ func (s *Server) handleRestoreMappingTemplate(w http.ResponseWriter, r *http.Req
 }
 
 func (s *Server) handleCompareMappingTemplate(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-	t, err := s.repo.MappingTemplate(a.Org.ID, p["id"])
+	t, err := s.scopedTemplate(a, p["id"])
 	if err != nil {
 		return repoErr(err)
 	}
@@ -1405,7 +1416,43 @@ func diffMappings(a, b map[string]string) []map[string]string {
 	return out
 }
 
+// visibleTemplates are the templates of the caller's scope (R06.08): the
+// organisation's own plus, for a consultant in a client, that client's;
+// other clients' templates are never listed or matched.
+func (s *Server) visibleTemplates(a *authCtx) ([]MappingTemplate, error) {
+	list, err := s.repo.ListMappingTemplates(a.Org.ID)
+	if err != nil {
+		return nil, fmt.Errorf("list mapping templates: %w", err)
+	}
+	scope := s.clientScope(a)
+	out := make([]MappingTemplate, 0, len(list))
+	for _, t := range list {
+		if t.EntityID == "" || t.EntityID == scope {
+			out = append(out, t)
+		}
+	}
+	// A client's template is offered before an organisation-wide one.
+	sort.SliceStable(out, func(i, j int) bool { return out[i].EntityID != "" && out[j].EntityID == "" })
+	return out, nil
+}
+
+// scopedTemplate is one template of the caller's scope; another client's
+// template is not found.
+func (s *Server) scopedTemplate(a *authCtx, id string) (MappingTemplate, error) {
+	t, err := s.repo.MappingTemplate(a.Org.ID, id)
+	if err != nil {
+		return t, err
+	}
+	if t.EntityID != "" && t.EntityID != s.clientScope(a) {
+		return MappingTemplate{}, ErrNotFound
+	}
+	return t, nil
+}
+
 func (s *Server) handleDeleteMappingTemplate(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+	if _, err := s.scopedTemplate(a, p["id"]); err != nil {
+		return repoErr(err)
+	}
 	if err := s.repo.DeleteMappingTemplate(a.Org.ID, p["id"]); err != nil {
 		return repoErr(err)
 	}

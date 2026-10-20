@@ -47,6 +47,9 @@ type Approval struct {
 	DecidedAt   *time.Time      `json:"decided_at,omitempty"`
 	Note        string          `json:"note,omitempty"`
 	History     []ApprovalEvent `json:"history"`
+	// Covers are the versions of the inputs the artefact was built from at
+	// request time (approvals_covers.go, R12.04).
+	Covers map[string]string `json:"covers,omitempty"`
 }
 
 // ReviewSettings are an org's review and delivery settings.
@@ -59,7 +62,10 @@ type ReviewSettings struct {
 
 // ComponentClass is an org's s.2(y) decision for one earning key.
 type ComponentClass struct {
-	OrgID     string    `json:"org_id"`
+	OrgID string `json:"org_id"`
+	// EntityID scopes a consultant's decision to one client (R06.08):
+	// "" is organisation-wide; a client decision wins over it there.
+	EntityID  string    `json:"entity_id,omitempty"`
 	Key       string    `json:"key"`
 	Class     string    `json:"class"`
 	Clause    string    `json:"clause,omitempty"`
@@ -90,27 +96,41 @@ type InfoRequestItem struct {
 
 // InfoRequest is a missing-information request addressed to one member.
 type InfoRequest struct {
-	ID              string            `json:"id"`
-	OrgID           string            `json:"org_id"`
-	BundleID        string            `json:"bundle_id"`
-	DatasetID       string            `json:"dataset_id"`
-	Title           string            `json:"title"`
-	Message         string            `json:"message,omitempty"`
-	AssigneeID      string            `json:"assignee_id"`
-	DueDate         string            `json:"due_date,omitempty"`
-	Fields          []string          `json:"fields"`
-	Items           []InfoRequestItem `json:"items"`
-	LocationIDs     []string          `json:"location_ids"`
-	Status          string            `json:"status"` // open | answered | accepted | rejected
-	CreatedBy       string            `json:"created_by"`
-	CreatedAt       time.Time         `json:"created_at"`
-	AnsweredBy      string            `json:"answered_by,omitempty"`
-	AnsweredAt      *time.Time        `json:"answered_at,omitempty"`
-	DecidedBy       string            `json:"decided_by,omitempty"`
-	DecidedAt       *time.Time        `json:"decided_at,omitempty"`
-	DecisionNote    string            `json:"decision_note,omitempty"`
-	ResultDatasetID string            `json:"result_dataset_id,omitempty"`
-	History         []ApprovalEvent   `json:"history"`
+	ID          string            `json:"id"`
+	OrgID       string            `json:"org_id"`
+	BundleID    string            `json:"bundle_id"`
+	DatasetID   string            `json:"dataset_id"`
+	Title       string            `json:"title"`
+	Message     string            `json:"message,omitempty"`
+	AssigneeID  string            `json:"assignee_id"`
+	DueDate     string            `json:"due_date,omitempty"`
+	Fields      []string          `json:"fields"`
+	Items       []InfoRequestItem `json:"items"`
+	LocationIDs []string          `json:"location_ids"`
+	// Status (R11.06): prepared → sent (authorised) → answered → validated
+	// → resolved, or rejected. Records stored before R11.06 read "open"
+	// (= sent) and "accepted" (= validated); see reqStatus.
+	Status string `json:"status"`
+	// Kind is "facts" (bundle facts; "" before R11.06) or "classification"
+	// (s.2(y) decisions for components nobody has classified, R08.06).
+	Kind     string `json:"kind,omitempty"`
+	EntityID string `json:"entity_id,omitempty"` // client scope of a classification request
+	Period   string `json:"period,omitempty"`
+	// Authorisation and resolution.
+	AuthorisedBy     string          `json:"authorised_by,omitempty"`
+	AuthorisedAt     *time.Time      `json:"authorised_at,omitempty"`
+	ResolvedBy       string          `json:"resolved_by,omitempty"`
+	ResolvedAt       *time.Time      `json:"resolved_at,omitempty"`
+	ResolvedBundleID string          `json:"resolved_bundle_id,omitempty"`
+	CreatedBy        string          `json:"created_by"`
+	CreatedAt        time.Time       `json:"created_at"`
+	AnsweredBy       string          `json:"answered_by,omitempty"`
+	AnsweredAt       *time.Time      `json:"answered_at,omitempty"`
+	DecidedBy        string          `json:"decided_by,omitempty"`
+	DecidedAt        *time.Time      `json:"decided_at,omitempty"`
+	DecisionNote     string          `json:"decision_note,omitempty"`
+	ResultDatasetID  string          `json:"result_dataset_id,omitempty"`
+	History          []ApprovalEvent `json:"history"`
 }
 
 // DeliveryRecipient is who a link is for.
@@ -181,8 +201,11 @@ type MappingVersion struct {
 
 // MappingTemplate is a named, versioned client mapping (org-private).
 type MappingTemplate struct {
-	ID         string           `json:"id"`
-	OrgID      string           `json:"org_id"`
+	ID    string `json:"id"`
+	OrgID string `json:"org_id"`
+	// EntityID scopes a consultant's template to one client (R06.08), by
+	// the same rule as Synonym.EntityID; "" is organisation-wide.
+	EntityID   string           `json:"entity_id,omitempty"`
 	Name       string           `json:"name"`
 	Versions   []MappingVersion `json:"versions"`
 	Current    int              `json:"current"`
@@ -257,12 +280,15 @@ type MappingSession struct {
 	DatasetID string      `json:"dataset_id,omitempty"` // set once converted
 	// Upload intake (CL-RUN-05): the batch, user overrides and the saved
 	// draft mapping of this file.
-	BatchID    string        `json:"batch_id"`
-	DataType   string        `json:"data_type,omitempty"` // user override of the detected type
-	SiteTags   []string      `json:"site_tags,omitempty"`
-	Ignored    bool          `json:"ignored,omitempty"`
-	TemplateID string        `json:"template_id,omitempty"`
-	Draft      *MappingDraft `json:"draft,omitempty"`
+	BatchID    string   `json:"batch_id"`
+	DataType   string   `json:"data_type,omitempty"` // user override of the detected type
+	SiteTags   []string `json:"site_tags,omitempty"`
+	Ignored    bool     `json:"ignored,omitempty"`
+	TemplateID string   `json:"template_id,omitempty"`
+	// TemplateVersion is the template version the file was converted with
+	// (approvals record it, R12.04).
+	TemplateVersion int           `json:"template_version,omitempty"`
+	Draft           *MappingDraft `json:"draft,omitempty"`
 }
 
 // MappingDraft is a file's saved, not yet converted mapping.
@@ -289,7 +315,7 @@ type reviewRepository interface {
 
 	ListComponentClasses(orgID string) ([]ComponentClass, error)
 	PutComponentClass(c ComponentClass) error
-	DeleteComponentClass(orgID, key string) error
+	DeleteComponentClass(orgID, entityID, key string) error
 
 	PutInfoRequest(r InfoRequest) error
 	InfoRequest(orgID, id string) (InfoRequest, error)
@@ -481,20 +507,35 @@ func (f *FileStore) ListComponentClasses(orgID string) ([]ComponentClass, error)
 			out = append(out, c)
 		}
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Key < out[j].Key })
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Key != out[j].Key {
+			return out[i].Key < out[j].Key
+		}
+		return out[i].EntityID < out[j].EntityID
+	})
 	return out, nil
 }
 func (f *FileStore) PutComponentClass(c ComponentClass) error {
 	return f.mutate(func(st *fileState) (func(), error) {
-		k := c.OrgID + "|" + c.Key
+		k := componentClassKey(c.OrgID, c.EntityID, c.Key)
 		u := restoreKey(st.Review.Classes, k)
 		st.Review.Classes[k] = c
 		return u, nil
 	})
 }
-func (f *FileStore) DeleteComponentClass(orgID, key string) error {
+
+// componentClassKey keeps organisation-wide keys as they were stored
+// before client scoping.
+func componentClassKey(orgID, entityID, key string) string {
+	if entityID == "" {
+		return orgID + "|" + key
+	}
+	return orgID + "|" + entityID + "|" + key
+}
+
+func (f *FileStore) DeleteComponentClass(orgID, entityID, key string) error {
 	return f.mutate(func(st *fileState) (func(), error) {
-		k := orgID + "|" + key
+		k := componentClassKey(orgID, entityID, key)
 		if _, ok := st.Review.Classes[k]; !ok {
 			return nil, ErrNotFound
 		}
@@ -554,7 +595,7 @@ func (f *FileStore) PutMappingTemplate(t MappingTemplate) error {
 			return nil, ErrNotFound
 		}
 		for _, x := range mm {
-			if x.OrgID == t.OrgID && x.ID != t.ID && equalFoldTrim(x.Name, t.Name) {
+			if x.OrgID == t.OrgID && x.EntityID == t.EntityID && x.ID != t.ID && equalFoldTrim(x.Name, t.Name) {
 				return nil, ErrConflict
 			}
 		}
@@ -638,26 +679,66 @@ func (f *FileStore) MappingSession(orgID, id string) (MappingSession, error) {
 	return rvGet(f, mSessions, oSession, orgID, id)
 }
 
-// classificationMap returns the org's decisions as engine input.
-func (s *Server) classificationMap(orgID string) map[string]workforce.WageComponentClass {
+// clientScope is the client entity a consultant is working in, else "":
+// the scope of templates, synonyms and component decisions (R06.08).
+func (s *Server) clientScope(a *authCtx) string { return s.synonymScope(a) }
+
+// scopedClasses are the component decisions that apply in a scope by key:
+// a client decision wins over an organisation-wide one, and other clients'
+// decisions are never used.
+func (s *Server) scopedClasses(orgID, entityID string) map[string]ComponentClass {
 	list, err := s.repo.ListComponentClasses(orgID)
-	if err != nil || len(list) == 0 {
-		return nil
+	out := map[string]ComponentClass{}
+	if err != nil {
+		return out
 	}
-	out := map[string]workforce.WageComponentClass{}
 	for _, c := range list {
-		if c.Class != "" {
-			out[c.Key] = workforce.WageComponentClass{Class: c.Class, Clause: c.Clause}
+		switch {
+		case c.EntityID == entityID:
+			out[c.Key] = c
+		case c.EntityID == "":
+			if _, ok := out[c.Key]; !ok {
+				out[c.Key] = c
+			}
 		}
 	}
 	return out
 }
 
-// compFor is the compliance engine with the org's s.2(y) component
-// decisions applied (when the engine supports them and the org has any).
-func (s *Server) compFor(orgID string) workforce.Compliance {
+// scopedClassList is scopedClasses as a list sorted by key.
+func (s *Server) scopedClassList(orgID, entityID string) []ComponentClass {
+	m := s.scopedClasses(orgID, entityID)
+	out := make([]ComponentClass, 0, len(m))
+	for _, k := range sortedKeys(m) {
+		out = append(out, m[k])
+	}
+	return out
+}
+
+// classificationMap returns the decisions of a scope as engine input.
+func (s *Server) classificationMap(orgID, entityID string) map[string]workforce.WageComponentClass {
+	out := map[string]workforce.WageComponentClass{}
+	for k, c := range s.scopedClasses(orgID, entityID) {
+		if c.Class != "" {
+			out[k] = workforce.WageComponentClass{Class: c.Class, Clause: c.Clause}
+		}
+	}
+	return out
+}
+
+// compFor is the compliance engine with the organisation-wide s.2(y)
+// component decisions applied (when the engine supports them).
+func (s *Server) compFor(orgID string) workforce.Compliance { return s.compForScope(orgID, "") }
+
+// compForCtx applies the decisions of the caller's scope: a consultant
+// working in a client gets that client's decisions (R06.08).
+func (s *Server) compForCtx(a *authCtx) workforce.Compliance {
+	return s.compForScope(a.Org.ID, s.clientScope(a))
+}
+
+func (s *Server) compForScope(orgID, entityID string) workforce.Compliance {
 	if wc, ok := s.comp.(workforce.WageClassifier); ok {
-		if cls := s.classificationMap(orgID); len(cls) > 0 {
+		if cls := s.classificationMap(orgID, entityID); len(cls) > 0 {
 			return s.withMasters(orgID, wc.WithWageClassification(cls)) // workstream F: validation masters
 		}
 	}

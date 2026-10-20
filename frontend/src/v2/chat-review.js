@@ -50,7 +50,7 @@ export async function advisoryAnswer(p) {
 
 export async function unansweredAnswer() {
   if (!can('collection.read')) return denied('read information requests', 'collection.read');
-  const r = await listRequests({status: 'open'});
+  const r = await listRequests({status: 'sent'});
   const items = (r.requests || []).map(x => ({id: x.id, title: x.title, who: x.assignee_name, due: x.due_date, answered: x.answered_count, total: x.item_count, href: P.run('requests', x.bundle_id) + '?request=' + encodeURIComponent(x.id)}));
   const who = [...new Set(items.map(i => i.who))];
   const text = items.length ? `${items.length} missing-information request${items.length === 1 ? ' is' : 's are'} not answered yet, waiting on ${who.join(', ')}.` : 'Every missing-information request has been answered.';
