@@ -247,13 +247,16 @@ func quickItemOutcome(b *Bundle, x *BundleItem, res *workforce.RenderResult, rer
 	x.InputHash, _ = res.Manifest[quickManifestHash].(string)
 	x.ReusedFrom, _ = res.Manifest[quickManifestReused].(string)
 	if b.Origin != nil {
+		// copy on write: readers may be encoding the previous Origin (race)
+		o := *b.Origin
 		if x.ReusedFrom != "" {
-			b.Origin.Reused++
+			o.Reused++
 		}
-		if b.Origin.FirstDoneAt == nil {
+		if o.FirstDoneAt == nil {
 			now := time.Now().UTC()
-			b.Origin.FirstDoneAt = &now
+			o.FirstDoneAt = &now
 		}
+		b.Origin = &o
 	}
 }
 
