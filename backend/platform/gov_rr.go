@@ -1115,6 +1115,7 @@ func (s *Server) handleGovIngestZip(w http.ResponseWriter, r *http.Request, _ pa
 	if e := govGuard(a); e != nil {
 		return e
 	}
+	r.Body = http.MaxBytesReader(w, r.Body, govMaxZipBytes+64<<10)
 	if err := r.ParseMultipartForm(govMaxZipBytes); err != nil {
 		return errf(http.StatusBadRequest, "invalid_upload", "expected multipart/form-data with a 'file' field of at most %d MB", govMaxZipBytes>>20)
 	}
