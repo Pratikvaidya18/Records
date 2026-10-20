@@ -643,6 +643,8 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
               <div class="r-form-grid r-section-sm">
                 <label class="r-field"><span>Lines printed above the header (one per line)</span><textarea :value="lines('title_lines')" rows="3" :disabled="!write" aria-label="Title lines" @input="setLines('title_lines', $event.target.value)"></textarea></label>
                 <label class="r-field"><span>Footer lines (for example signature captions)</span><textarea :value="lines('footer_lines')" rows="3" :disabled="!write" aria-label="Footer lines" @input="setLines('footer_lines', $event.target.value)"></textarea></label>
+                <!-- workstream O1 (D-025): who signs; without a signature footer line the register prints this capacity's signature block -->
+                <label class="r-field"><span>Signatory capacity</span><select v-model="draft.entry.signatory_capacity" :disabled="!write" aria-label="Signatory capacity" data-test="gb-signatory"><option value="">As the form's signature line (else employer)</option><option value="employer">Employer</option><option value="manager">Manager</option><option value="occupier">Occupier</option><option value="contractor">Contractor</option><option value="principal_employer">Principal employer's representative</option></select></label>
               </div>
               <h3>Header block</h3>
               <p class="r-small r-muted">Values printed once at the top, such as the establishment's name and the wage period.</p>

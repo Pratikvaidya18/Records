@@ -256,7 +256,7 @@ func (s *Server) packDelivered(b Bundle) {
 	}
 	what := fmt.Sprintf("%s · %s · %d of %d registers", title, rangeWords(b.Request), b.Done, b.Total)
 	s.alertsNotify(b.OrgID, "Your pack is ready in Downloads", what, "/records/workspace?downloads=1", u.ID)
-	url := alertsBaseURL() + apiPrefix + "/pack-links/" + tok + "/download.zip"
+	url := s.publicBaseURL() + apiPrefix + "/pack-links/" + tok + "/download.zip"
 	first := strings.Fields(u.Name)
 	name := "there"
 	if len(first) > 0 {

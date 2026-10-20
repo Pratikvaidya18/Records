@@ -286,7 +286,9 @@ func TestPagePlanning(t *testing.T) {
 		size  string
 		pages int
 	}{
-		{musterEntry("x"), "a3_landscape", 1},
+		// The signature block every register now carries (D-025) moves the
+		// last rows of the 25-employee muster roll to a second page.
+		{musterEntry("x"), "a3_landscape", 2},
 		{overtimeEntry("x"), "a4_landscape", 1},
 		{finesEntry("x"), "a4_landscape", 1},
 	}
