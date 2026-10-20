@@ -86,7 +86,7 @@ describe('GOV01 register builder', () => {
     as('compliance_author', AUTHOR); const saved = {rev: 1, cols: [], bodies: []}; builderHandlers(saved);
     window.history.replaceState(null, '', '/records/workspace/builder?layout=lay_1&step=columns');
     Object.assign(route, {name: 'GOV01', query: {layout: 'lay_1', step: 'columns'}, full: '/records/workspace/builder?layout=lay_1&step=columns'});
-    wrapper = mount(GovBuilder, {attachTo: document.body}); await settle();
+    wrapper = mount(GovBuilder, {attachTo: document.body}); await settle(); await vi.advanceTimersByTimeAsync(10); await settle();
     await btn(wrapper, 'Add block Employee identity').trigger('click');
     await vi.advanceTimersByTimeAsync(2000); await settle();
     await vi.waitFor(() => expect(saved.bodies.length).toBeGreaterThan(0));
@@ -123,7 +123,7 @@ describe('GOV01 register builder', () => {
     vi.useFakeTimers({shouldAdvanceTime: true});
     as('compliance_author', AUTHOR); const saved = {rev: 1, cols: [], bodies: [], conflict: true}; builderHandlers(saved);
     Object.assign(route, {query: {layout: 'lay_1', step: 'scope'}});
-    wrapper = mount(GovBuilder, {attachTo: document.body}); await settle();
+    wrapper = mount(GovBuilder, {attachTo: document.body}); await settle(); await vi.advanceTimersByTimeAsync(10); await settle();
     await wrapper.find('input[aria-label="Register title"]').setValue('Edited title');
     await vi.advanceTimersByTimeAsync(2000); await settle();
     await vi.waitFor(() => expect(wrapper.text()).toContain('Someone saved revision 9'));
@@ -135,7 +135,7 @@ describe('GOV01 register builder', () => {
     as('compliance_author', AUTHOR);
     const saved = {rev: 1, cols: [{key: 'c1', label: 'Gross', binding: 'op.sum:earn.basic,earn.hra', confidence: 1, group: '', number: '1'}], bodies: []}; builderHandlers(saved);
     Object.assign(route, {query: {layout: 'lay_1', step: 'calc'}});
-    wrapper = mount(GovBuilder, {attachTo: document.body}); await settle();
+    wrapper = mount(GovBuilder, {attachTo: document.body}); await settle(); await vi.advanceTimersByTimeAsync(10); await settle();
     await btn(wrapper, 'Edit Gross').trigger('click'); await settle();
     expect(btn(wrapper, 'Update calculated column')).toBeTruthy();
     await btn(wrapper, 'Operand 2').trigger('click'); await settle();
