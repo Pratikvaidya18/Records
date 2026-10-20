@@ -18,7 +18,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-	"unicode/utf8"
 )
 
 // ---------- writer ----------
@@ -139,15 +138,9 @@ func writeXLSX(sheets []xlsxSheet) ([]byte, error) {
 
 const (
 	xlsxMaxEntries   = 512
-	xlsxMaxPart      = 32 << 20 // per decompressed part
-	xlsxMaxTotal     = 96 << 20 // all decompressed parts read
-	xlsxMaxRows      = 50000
-	xlsxMaxCols      = 128
+	xlsxMaxPart      = 64 << 20  // per decompressed part other than worksheets (shared strings, workbook)
+	xlsxMaxTotal     = 128 << 20 // all non-worksheet parts read
 	xlsxMaxCellBytes = 32 << 10
-	// xlsxMaxCells bounds the cells materialised across the whole workbook,
-	// counting the empty padding before a cell's column. Byte caps alone are
-	// not enough: one tiny far-right cell expands into a full-width row.
-	xlsxMaxCells = 2_000_000
 )
 
 type xcell struct {
@@ -169,6 +162,13 @@ var errMacro = errors.New("macro-enabled workbooks are not accepted")
 func readXLSX(data []byte) (*xlsxBook, error) { return readXLSXSheets(data, nil) }
 
 func readXLSXSheets(data []byte, want func(name string) bool) (*xlsxBook, error) {
+	return readXLSXWith(data, want, nil)
+}
+
+// readXLSXWith reads the workbook; with visit, each row of each wanted sheet
+// is passed to visit (and reused afterwards) instead of being kept, so a
+// whole-file pass (control totals) holds one row at a time (workstream U).
+func readXLSXWith(data []byte, want func(name string) bool, visit func(sheet string, idx int, row []xcell) error) (*xlsxBook, error) {
 	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
 	if err != nil {
 		return nil, fmt.Errorf("not a valid .xlsx (zip) file")
@@ -299,6 +299,7 @@ func readXLSXSheets(data []byte, want func(name string) bool) (*xlsxBook, error)
 		seenName[strings.ToLower(sh.Name)], seenTarget[target] = true, true
 	}
 	cells := 0
+	lim := xlsxLimits()
 	for _, sh := range wb.Sheets {
 		target, ok := targets[sh.RID]
 		if !ok {
@@ -309,11 +310,22 @@ func readXLSXSheets(data []byte, want func(name string) bool) (*xlsxBook, error)
 			book.Sheets[sh.Name] = nil
 			continue
 		}
-		b, err := read(target)
-		if err != nil {
-			return nil, err
+		f, ok := files[target]
+		if !ok {
+			return nil, fmt.Errorf("workbook part %s missing", target)
 		}
-		rows, err := parseSheetXML(b, shared, &cells)
+		rc, err := f.Open()
+		if err != nil {
+			return nil, fmt.Errorf("cannot open %s", target)
+		}
+		var rows [][]xcell
+		if visit != nil {
+			name := sh.Name
+			err = scanSheet(rc, shared, &cells, lim, true, func(idx int, row []xcell) error { return visit(name, idx, row) })
+		} else {
+			rows, err = parseSheetStream(rc, shared, &cells, lim) // workstream U: streaming reader, limits from settings (xlsx_stream.go)
+		}
+		rc.Close()
 		if err != nil {
 			return nil, fmt.Errorf("sheet %s: %v", sh.Name, err)
 		}
@@ -321,19 +333,6 @@ func readXLSXSheets(data []byte, want func(name string) bool) (*xlsxBook, error)
 		book.Sheets[sh.Name] = rows
 	}
 	return book, nil
-}
-
-type xmlCell struct {
-	R  string  `xml:"r,attr"`
-	T  string  `xml:"t,attr"`
-	F  *string `xml:"f"`
-	V  string  `xml:"v"`
-	IS *struct {
-		T string `xml:"t"`
-		R []struct {
-			T string `xml:"t"`
-		} `xml:"r"`
-	} `xml:"is"`
 }
 
 func parseCellRef(ref string) (col, row int, ok bool) {
@@ -350,110 +349,6 @@ func parseCellRef(ref string) (col, row int, ok bool) {
 		return 0, 0, false
 	}
 	return col - 1, r - 1, true
-}
-
-// parseSheetXML streams <row> elements so very large sheets fail fast.
-// cells is the workbook-wide count of materialised cells (see xlsxMaxCells).
-func parseSheetXML(b []byte, shared []string, cells *int) ([][]xcell, error) {
-	dec := xml.NewDecoder(bytes.NewReader(b))
-	var rows [][]xcell
-	rowIdx := -1
-	for {
-		tok, err := dec.Token()
-		if err == io.EOF {
-			break
-		}
-		if err != nil {
-			return nil, fmt.Errorf("invalid sheet XML")
-		}
-		se, ok := tok.(xml.StartElement)
-		if !ok {
-			continue
-		}
-		switch se.Name.Local {
-		case "row":
-			rowIdx++
-			for _, a := range se.Attr {
-				if a.Name.Local == "r" {
-					if n, err := strconv.Atoi(a.Value); err == nil && n >= 1 {
-						rowIdx = n - 1
-					}
-				}
-			}
-			if rowIdx >= xlsxMaxRows {
-				return nil, fmt.Errorf("more than %d rows", xlsxMaxRows)
-			}
-			for len(rows) <= rowIdx {
-				rows = append(rows, nil)
-			}
-		case "c":
-			if rowIdx < 0 {
-				return nil, fmt.Errorf("cell outside a row")
-			}
-			var c xmlCell
-			if err := dec.DecodeElement(&c, &se); err != nil {
-				return nil, fmt.Errorf("invalid cell")
-			}
-			col := len(rows[rowIdx])
-			if c.R != "" {
-				cc, rr, ok := parseCellRef(c.R)
-				if !ok || rr != rowIdx {
-					return nil, fmt.Errorf("invalid cell reference %q", c.R)
-				}
-				col = cc
-			}
-			if col >= xlsxMaxCols {
-				return nil, fmt.Errorf("more than %d columns", xlsxMaxCols)
-			}
-			var x xcell
-			switch c.T {
-			case "s":
-				if strings.TrimSpace(c.V) == "" {
-					// <c t="s"></c>: a shared-string cell with no index is
-					// an empty cell (Excel and LibreOffice read it so).
-					break
-				}
-				i, err := strconv.Atoi(strings.TrimSpace(c.V))
-				if err != nil || i < 0 || i >= len(shared) {
-					return nil, fmt.Errorf("cell %s: bad shared string index", c.R)
-				}
-				x.V = shared[i]
-			case "inlineStr":
-				if c.IS != nil {
-					x.V = c.IS.T
-					for _, r := range c.IS.R {
-						x.V += r.T
-					}
-				}
-			case "b":
-				if c.V == "1" {
-					x.V = "TRUE"
-				} else {
-					x.V = "FALSE"
-				}
-			case "e":
-				x.Error, x.V = true, c.V
-			case "str":
-				x.V = c.V
-			default: // "n" or absent
-				x.V, x.Numeric = strings.TrimSpace(c.V), c.V != ""
-			}
-			if c.F != nil {
-				x.Formula = true
-			}
-			if len(x.V) > xlsxMaxCellBytes || !utf8.ValidString(x.V) {
-				return nil, fmt.Errorf("cell %s: oversized or invalid text", c.R)
-			}
-			if grow := col + 1 - len(rows[rowIdx]); grow > 0 {
-				if *cells += grow; *cells > xlsxMaxCells {
-					return nil, fmt.Errorf("workbook has more than %d cells", xlsxMaxCells)
-				}
-				rows[rowIdx] = append(rows[rowIdx], make([]xcell, grow)...)
-			}
-			rows[rowIdx][col] = x
-		}
-	}
-	return rows, nil
 }
 
 // excelSerialDate converts an Excel 1900-system serial to YYYY-MM-DD.

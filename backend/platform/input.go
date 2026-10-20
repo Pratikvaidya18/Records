@@ -1320,11 +1320,11 @@ func csvToRaw(data []byte) (rawSheet, error) {
 		if err != nil {
 			return rawSheet{}, fmt.Errorf("invalid CSV: %v", err)
 		}
-		if len(rows) >= xlsxMaxRows {
-			return rawSheet{}, fmt.Errorf("more than %d rows", xlsxMaxRows)
+		if len(rows) >= xlsxLimits().Rows {
+			return rawSheet{}, fmt.Errorf("more than %d rows", xlsxLimits().Rows)
 		}
-		if len(rec) > xlsxMaxCols {
-			return rawSheet{}, fmt.Errorf("more than %d columns", xlsxMaxCols)
+		if len(rec) > xlsxLimits().Cols {
+			return rawSheet{}, fmt.Errorf("more than %d columns", xlsxLimits().Cols)
 		}
 		row := make([]xcell, len(rec))
 		for i, v := range rec {

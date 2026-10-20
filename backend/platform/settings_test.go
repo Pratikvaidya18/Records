@@ -119,7 +119,7 @@ func TestSettingsRangeValidation(t *testing.T) {
 		{"tasks.due_soon_days", "2"},
 		{"tasks.sla_days", map[string]any{"critical": 2, "high": 5, "medium": 10}},
 		{"tasks.sla_days", map[string]any{"critical": 0, "high": 5, "medium": 10, "low": 20}},
-		{"uploads.max_bytes", 60 << 20},
+		{"uploads.max_bytes", 300 << 20},
 		{"reminders.default_lead_days", []int{7, 7}},
 		{"reminders.default_quiet_start", "25:00"},
 		{"integrations.wages_url", "http://wages.example"},
@@ -169,7 +169,7 @@ func TestSettingsMakerCheckerOnSensitiveKeys(t *testing.T) {
 		t.Fatalf("sensitive change applied at once: %d %s", r.Status, r.Body)
 	}
 	id := r.json(t)["id"].(string)
-	if got := e.srv.kUploadMax(); got != 10<<20 {
+	if got := e.srv.kUploadMax(); got != 50<<20 {
 		t.Fatalf("pending change in force: %d", got)
 	}
 	if r := settingsPut(adm, "uploads.max_bytes", map[string]any{"scope": "platform", "value": 30 << 20, "reason": "second request"}); r.Status != 409 {

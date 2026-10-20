@@ -8,7 +8,7 @@ import {api} from '../api.js';
 import {can} from '../nav.js';
 import {refreshDatasets, refreshLocations} from '../store.js';
 import {num} from '../constants.js';
-import {publicSetting, UPLOAD_DEFAULT_BYTES} from '../settings.js'; // workstream K: effective upload limit
+import {publicSetting, UPLOAD_DEFAULT_BYTES, uploadLimits} from '../settings.js'; // workstream K: effective upload limit; U: column and row caps
 import TemplateBuilder from './TemplateBuilder.vue'; // workstream T: tailored template and upload check
 import ReadinessLedger from './ReadinessLedger.vue'; // workstream T: readiness ledger after upload
 
@@ -23,7 +23,7 @@ const notice = ref('');
 const readiness = ref(null); // workstream T: the uploaded dataset, checked against the scope
 
 function pick(e) { file.value = e.target.files?.[0] || null; uploadErrors.value = []; notice.value = ''; }
-// The API's limit is the uploads.max_bytes setting (10 MB built in; settings.js reads the effective value).
+// The API's limit is the uploads.max_bytes setting (50 MB built in; settings.js reads the effective value).
 const limitBytes = computed(() => Number(publicSetting('uploads.max_bytes', UPLOAD_DEFAULT_BYTES)) || UPLOAD_DEFAULT_BYTES);
 const tooBig = computed(() => file.value && file.value.size > limitBytes.value);
 const badType = computed(() => file.value && !/\.(xlsx|csv|xls|xlsb|ods)$/i.test(file.value.name)); // workstream U: legacy workbooks are converted server-side (intake_formats.go)
@@ -61,10 +61,11 @@ async function upload() {
         <form class="r-up-form" @submit.prevent="upload">
           <label class="r-field"><span>Workbook</span><input ref="fileInput" type="file" accept=".xlsx,.csv,.xls,.xlsb,.ods,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" @change="pick" aria-describedby="r-up-hint" /></label>
           <p id="r-up-hint" class="r-xs r-muted">
-            <template v-if="badType"><span class="r-field-error">Choose an .xlsx or .csv file.</span></template>
+            <template v-if="badType"><span class="r-field-error">Choose an .xlsx, .xls, .xlsb, .ods or .csv file.</span></template>
             <template v-else-if="tooBig"><span class="r-field-error">This file is larger than {{ Math.round(limitBytes / 1048576) }} MB, the upload limit.</span></template>
             <template v-else-if="file">{{ file.name }} · {{ (file.size / 1024).toFixed(0) }} KB</template>
             <template v-else>No file chosen.</template>
+            <span class="r-up-limits" data-test="upload-limits"> Up to {{ Math.round(limitBytes / 1048576) }} MB, {{ uploadLimits().columns.toLocaleString('en-IN') }} columns and {{ uploadLimits().rows.toLocaleString('en-IN') }} rows per sheet.</span>
           </p>
           <button type="submit" class="r-btn r-primary" :disabled="!file || uploading || tooBig || badType || !can('source.write')">{{ uploading ? 'Uploading…' : 'Upload and check' }}</button>
         </form>

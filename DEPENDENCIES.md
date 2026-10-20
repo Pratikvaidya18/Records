@@ -12,6 +12,21 @@
   in `go.mod` (BSD-3-Clause). Tests use poppler `pdfsig` (already present for the output verifier) when available, and
   `openssl` only to export a throwaway PKCS#12 test file; neither is needed at run time.
 
+## OCR for scanned uploads (workstream U)
+
+| Component | Version (Ubuntu 24.04 package) | Licence | Pin |
+|---|---|---|---|
+| Tesseract OCR engine | `tesseract-ocr` 5.3.4-1build5 (`libtesseract5` 5.3.4-1build5, Leptonica 1.82.0) | Apache-2.0 (Leptonica BSD-2-Clause) | `/usr/bin/tesseract` sha256 `9f831cab7525c3dab04af41bda35182af7ea1df9dceeaaa2f3bf207ac45c06a5`; checked by the image build and, at run time, by `RECORDS_TESSERACT_PATH` + `RECORDS_TESSERACT_SHA256` before every run |
+| Language packs (tessdata) | `tesseract-ocr-{eng,osd,hin,kan,tam,tel,mar,guj,ben}` 1:4.1.0-2 | Apache-2.0 | manifest `/app/tessdata.sha256` (`RECORDS_TESSDATA_MANIFEST`); eng `7d4322bd…70b2`, hin `4c73ffc5…2825`, kan `bd31e6b6…61d8`, tam `d02fbec2…12c6ec`, tel `d10691fd…ab5`, mar `0ba3f2d1…cb61`, guj `fa696586…df34`, ben `31163084…5964`, osd `9cf5d576…00ff` |
+| poppler-utils (`pdftoppm`, `pdftotext`) | 24.02.0-1ubuntu9.10 | GPL-2.0-or-later, run as a separate program (no linking) | package version pinned in `deploy/Dockerfile` |
+| LibreOffice (legacy .xls / .xlsb / .ods conversion) | as installed by the operator | MPL-2.0 | `RECORDS_SOFFICE_PATH` + `RECORDS_SOFFICE_SHA256` (same pin as notices) |
+
+Optional second OCR provider: a vision-language model (for example Qwen2.5-VL 7B Instruct, Apache-2.0) served by the
+operator behind an OpenAI-compatible HTTPS chat-completions endpoint, set in the settings registry
+(`intake.ocr_vlm_url`, sensitive; model `intake.ocr_vlm_model`; bearer key from `RECORDS_OCR_VLM_KEY`). Records ships no
+model weights and makes no call unless the endpoint is set. Every value the model reads needs a person's confirmation.
+Tesseract runs single-threaded (`OMP_THREAD_LIMIT=1`): deterministic, and multi-threaded runs stalled in the sandbox.
+
 ## Experimental Form XVII and summary renderer
 
 The existing experimental source imports Python 3, openpyxl and PyMuPDF. Its earlier implementation documents openpyxl 3.1.5 and PyMuPDF 1.26.6. The PyMuPDF dependency remains unqualified: an approved version, security review and distribution/licensing review are required before provisioning or running this renderer. This handoff does not recommend installing or executing that path. Preserve all font licence notices. No LibreOffice runtime is used by the current direct renderer.

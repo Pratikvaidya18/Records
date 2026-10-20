@@ -60,6 +60,11 @@ func heapAfter(f func()) uint64 {
 }
 
 func TestXLSXAmplificationBounded(t *testing.T) {
+	// The caps are settings (xlsx_stream.go); this test checks the mechanism
+	// at the former fixed values.
+	prev := xlsxLimits()
+	setXLSXLimits(xlsxLimitSet{Rows: 50000, Cols: 128, Cells: 2_000_000})
+	t.Cleanup(func() { setXLSXLimits(prev) })
 	// Many sheets sharing one part: rejected before any sheet is expanded.
 	names := []string{}
 	for i := 0; i < 20; i++ {
