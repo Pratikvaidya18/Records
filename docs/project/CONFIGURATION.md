@@ -68,6 +68,7 @@ constant (stays in code). Scope: P platform · Env environment · Org organisati
 | XLSX parser caps, evidence/import sizes, JSON body | 50,000 rows, 10 MB evidence, 1 MB JSON | `xlsx.go:144`, `evidence.go:32`, `onboarding_import.go:40`, `util.go:80` | E | — | — | No: security (zip-bomb, DoS) |
 | Password, lockout, grant and link lifetimes | 10 chars, 15 min, 720 h, 30 days | `auth.go:28-39`, `admin_grants.go:31`, `delivery.go:27` | E | — | — | No: security baseline (ASVS) |
 | Preview concurrency, bundle workers | 2; env | `catalogue.go:432`, `RECORDS_BUNDLE_WORKERS` | E | operator | Env | Deployment variable |
+| External providers: email (SMTP/API), WhatsApp Cloud API, SMS (DLT), OCR, signing, two-factor, hosting | environment variables | `platform/providers.go` → `providers.<id>`; adapters in `alerts_notifier.go`, `signing/signer.go` (FromLookup) | B, sensitive | settings.write + settings.approve | P, Env (on/off per environment) | **Now**; secrets as references only; see `PROVIDERS.md` |
 | Demo seed toggle | `RECORDS_SEED_DEMO` | `backend/v2wiring.go` | E | operator | Env | Deployment variable (synthetic-only) |
 
 **Counts** (rows above): legal data 9 (5 governed and changeable, 1 newly governed, 3 not yet), business 21 (12 made

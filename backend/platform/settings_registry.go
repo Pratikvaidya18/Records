@@ -376,6 +376,8 @@ func settingValidate(d settingDef, raw json.RawMessage) (json.RawMessage, string
 			}
 		}
 		out = m
+	case "provider":
+		return providerValidate(strings.TrimPrefix(d.Key, "providers."), raw)
 	case "rule_overrides":
 		var ov map[string]compliance.RuleOverride
 		if !dec(&ov) {
@@ -427,6 +429,10 @@ func settingSchema(d settingDef) map[string]any {
 	}
 	if len(d.MapKeys) > 0 {
 		m["keys"] = d.MapKeys
+	}
+	if d.Type == "provider" {
+		m["provider"] = providerByID[strings.TrimPrefix(d.Key, "providers.")]
+		m["secret_reference_help"] = providerSecretHelp
 	}
 	if d.Type == "rule_overrides" {
 		m["tiers"] = compliance.Tiers()

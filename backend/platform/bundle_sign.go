@@ -122,7 +122,7 @@ func (s *Server) handleBundleSign(w http.ResponseWriter, r *http.Request, p para
 	if b.Status != "done" && b.Status != "partial" {
 		return errf(http.StatusConflict, "bundle_not_ready", "bundle is %s; registers are signed when it is done", b.Status)
 	}
-	signer := empDocSigner()
+	signer := empDocSignerFor(s) // workstream K: signing provider settings
 	st := signer.Status()
 	if !st.Available {
 		return &apiError{Status: http.StatusConflict, Code: "signer_unavailable", Msg: st.Reason, Extra: map[string]any{"provider": st.Provider}}

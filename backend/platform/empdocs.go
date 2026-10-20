@@ -668,7 +668,7 @@ type empDocSigningView struct {
 }
 
 func (s *Server) empDocSigningStatus(orgID string) empDocSigningView {
-	v := empDocSigningView{Status: empDocSigner().Status()}
+	v := empDocSigningView{Status: empDocSignerFor(s).Status()}
 	s.settingDecode(orgID, "signing.signatory_name", &v.Name)
 	s.settingDecode(orgID, "signing.signatory_designation", &v.Designation)
 	return v
@@ -687,7 +687,7 @@ func (s *Server) handleEmpDocSign(w http.ResponseWriter, r *http.Request, p para
 	if e != nil {
 		return e
 	}
-	signer := empDocSigner()
+	signer := empDocSignerFor(s)
 	st := signer.Status()
 	if !st.Available {
 		return &apiError{Status: http.StatusConflict, Code: "signer_unavailable", Msg: st.Reason, Extra: map[string]any{"provider": st.Provider}}
