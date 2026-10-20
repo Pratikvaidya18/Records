@@ -50,6 +50,9 @@ A_CAPS.forEach(c => KNOWN_CAPS.add(c)); ADMIN_CAPS.push(...A_CAPS);
 SCREENS.CTR03 = {id: 'CTR03', title: 'Audience copies', proposedRoute: '/records/workspace/audience', requiredCapabilities: ['output.audience'],
   goal: 'What the principal employer of a client site receives: masked worker lists and register copies with personal data removed, labelled as not the statutory register.'};
 MENUS.contractor = {...MENUS.contractor, groups: MENUS.contractor.groups.map(g => g.id === 'contracts' ? {...g, screenIds: [...g.screenIds, 'CTR03']} : g)};
+SCREENS['EMP-TR-01'] = {id: 'EMP-TR-01', title: 'Employee transfers', proposedRoute: '/records/workspace/transfers', requiredCapabilities: ['source.read'],
+  goal: 'Dated site assignments of transferred employees, the registers each site and month include them in, and dated corrections as new dataset versions.'};
+for (const id of ['company', 'consultant', 'contractor']) MENUS[id] = {...MENUS[id], groups: MENUS[id].groups.map(g => g.id === 'prepare' ? {...g, screenIds: [...g.screenIds, 'EMP-TR-01']} : g)};
 MENUS.principal_employer = {id: 'principal_employer', label: 'Principal employer', groups: [{id: 'sites', label: 'Your sites', screenIds: ['CTR03', 'CTR01']}]};
 // workstream Y: contractor compliance status per site and month (cc.read)
 ['cc.read', 'cc.portal', 'cc.review', 'cc.invite', 'cc.configure', 'cc.pe', 'cc.pe.manage'].forEach(c => KNOWN_CAPS.add(c));
@@ -131,7 +134,7 @@ export const UNAVAILABLE_REASON = {
   GOV03: PHASE2, GOV04: PHASE2, GOV05: PHASE2,
   ADM01: PHASE2, ADM02: PHASE2, ADM04: PHASE2, ADM05: PHASE2,
 };
-Object.assign(IMPLEMENTATION, {ORG01: 'live', ORG02: 'live', CON01: 'live', CON02: 'live', CTR01: 'live', CTR02: 'live', CTR03: 'live', CTR04: 'live', CTR05: 'live', CTR06: 'live', CTR07: 'live'}); // phase 2 A; CTR04-07 workstream Y
+Object.assign(IMPLEMENTATION, {ORG01: 'live', ORG02: 'live', CON01: 'live', CON02: 'live', CTR01: 'live', CTR02: 'live', CTR03: 'live', CTR04: 'live', CTR05: 'live', CTR06: 'live', CTR07: 'live', 'EMP-TR-01': 'live'}); // phase 2 A; CTR04-07 workstream Y
 export const statusOf = id => IMPLEMENTATION[id] || 'unavailable';
 
 // ---- paths ----

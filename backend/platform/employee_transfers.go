@@ -161,10 +161,34 @@ func transferRenderEmployees(entry workforce.FormatEntry, all []workforce.Employ
 	for i, e := range emps {
 		if len(e.Assignments) > 0 {
 			e.LocationID = loc
+			// Registers of employment are kept per establishment: a transferred
+			// worker's date of joining and leaving are those of this site.
+			e.DOJ, e.DOL = transferSiteDates(e, loc, period)
 		}
 		out[i] = e
 	}
 	return out
+}
+
+// transferSiteDates are the dates of joining and leaving loc printed in loc's
+// registers for period: the stay at loc that overlaps the period. The first
+// stay keeps the original date of joining; a stay that ends because the
+// employee left the organisation keeps the date of leaving.
+func transferSiteDates(e workforce.Employee, loc, period string) (string, string) {
+	first, last, ok := periodBounds(period)
+	if !ok {
+		return e.DOJ, e.DOL
+	}
+	for _, a := range e.Assignments {
+		if a.LocationID == loc && (a.From == "" || a.From <= last) && (a.To == "" || a.To >= first) {
+			doj, dol := a.From, a.To
+			if doj == "" {
+				doj = e.DOJ
+			}
+			return doj, dol
+		}
+	}
+	return e.DOJ, e.DOL
 }
 
 // transferSheetRows exports assignments back as Transfers rows (round trip).

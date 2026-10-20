@@ -59,7 +59,7 @@ func TestEmployeeTransfersAreDatedAndRegistersFollowThem(t *testing.T) {
 		t.Fatalf("bundle %d %.300s", r.Status, r.Body)
 	}
 	a.waitBundle(r.json(t)["id"].(string))
-	got := map[string]string{}
+	got, dates := map[string]string{}, map[string]string{}
 	for _, req := range e.rend.requests() {
 		var codes []string
 		for _, em := range req.Employees {
@@ -70,6 +70,9 @@ func TestEmployeeTransfersAreDatedAndRegistersFollowThem(t *testing.T) {
 		}
 		sort.Strings(codes)
 		got[req.Location.Name+" "+req.Period] = strings.Join(codes, ",")
+		for _, em := range req.Employees { // registers of employment print the dates of this site
+			dates[req.Location.Name+" "+req.Period+" "+em.Code] = em.DOJ + "/" + em.DOL
+		}
 	}
 	want := map[string]string{
 		"Synthetic site A 2026-07": "W1,W3", "Synthetic site A 2026-08": "W1,W3", "Synthetic site A 2026-09": "W3",
@@ -79,5 +82,57 @@ func TestEmployeeTransfersAreDatedAndRegistersFollowThem(t *testing.T) {
 		if got[k] != v {
 			t.Fatalf("%s: got %q want %q (all %v)", k, got[k], v, got)
 		}
+	}
+	for k, v := range map[string]string{
+		"Synthetic site A 2026-07 W1": "2026-01-01/2026-08-14", "Synthetic site A 2026-08 W1": "2026-01-01/2026-08-14",
+		"Synthetic site B 2026-08 W1": "2026-08-15/", "Synthetic site B 2026-09 W3": "2026-09-10/", "Synthetic site A 2026-09 W3": "2026-01-01/2026-09-09",
+	} {
+		if dates[k] != v {
+			t.Fatalf("%s: register dates %q want %q", k, dates[k], v)
+		}
+	}
+
+	// the transfer history screen: assignments, registers per site and month
+	h := orgMustStatus(t, a.do("GET", "/datasets/"+ds+"/employees/W1/transfers", nil), 200, "history")
+	if len(h["assignments"].([]any)) != 2 {
+		t.Fatalf("history assignments %v", h["assignments"])
+	}
+	var aug []any
+	for _, p := range h["periods"].([]any) {
+		if pm := p.(map[string]any); pm["period"] == "2026-08" {
+			aug = pm["sites"].([]any)
+		}
+	}
+	if len(aug) != 2 || aug[1].(map[string]any)["register_doj"] != "2026-08-15" || aug[0].(map[string]any)["register_dol"] != "2026-08-14" {
+		t.Fatalf("August sites %v", aug)
+	}
+	if l := orgTestItems(t, a.do("GET", "/datasets/"+ds+"/transfers", nil)); len(l) != 2 {
+		t.Fatalf("transferred employees %v", l)
+	}
+
+	// a dated correction creates a new dataset version; the upload is unchanged
+	sites := map[string]string{}
+	for _, x := range h["assignments"].([]any) {
+		xm := x.(map[string]any)
+		sites[xm["location_name"].(string)] = xm["location_id"].(string)
+	}
+	bad := []map[string]string{{"location_id": sites["Synthetic site A"], "from": "2026-01-01", "to": "2026-09-30"}, {"location_id": sites["Synthetic site B"], "from": "2026-10-01"}}
+	if r := a.do("POST", "/datasets/"+ds+"/employees/W1/transfers", map[string]any{"assignments": bad, "reason": "Late move"}); r.Status != 422 || !strings.Contains(string(r.Body), "wages for 2026-08") {
+		t.Fatalf("correction contradicting wages %d %.300s", r.Status, r.Body)
+	}
+	good := []map[string]string{{"location_id": sites["Synthetic site A"], "from": "2026-01-01", "to": "2026-08-19"}, {"location_id": sites["Synthetic site B"], "from": "2026-08-20", "reason": "Transfer"}}
+	if r := a.do("POST", "/datasets/"+ds+"/employees/W1/transfers", map[string]any{"assignments": good}); r.Status != 422 {
+		t.Fatalf("correction without a reason %d", r.Status)
+	}
+	c := orgMustStatus(t, a.do("POST", "/datasets/"+ds+"/employees/W1/transfers", map[string]any{"assignments": good, "reason": "Transfer order dated 20 Aug"}), 201, "correction")
+	nd := c["dataset"].(map[string]any)
+	if nd["id"] == ds || nd["parent_id"] != ds || !strings.Contains(nd["provenance"].(string), "Transfer order dated 20 Aug") {
+		t.Fatalf("new version %v", nd)
+	}
+	if orig, _ := e.srv.repo.Dataset(a.org, ds); orig.Employees[0].Assignments[1].From != "2026-08-15" {
+		t.Fatalf("the uploaded dataset changed: %+v", orig.Employees[0].Assignments)
+	}
+	if fixed, _ := e.srv.repo.Dataset(a.org, nd["id"].(string)); fixed.Employees[0].Assignments[1].From != "2026-08-20" {
+		t.Fatalf("correction not in the new version: %+v", fixed.Employees[0].Assignments)
 	}
 }
