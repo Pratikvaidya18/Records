@@ -136,3 +136,11 @@ anonymised aggregate results go to the repository (file counts, parse and mappin
 pass/fail per step); macros and embedded content are never executed; working copies and the instance's data
 directory are deleted when the run ends. Reference material in the transfers (notifications, matrices, calendars,
 holiday lists, register formats) remains usable as owner-supplied, unverified sources as before.
+
+## D-020 Validation tiers stay as built; recorded departure from BRD R10 (2026-10-20)
+BRD R10 asks that mandatory statutory and correctness checks run in the core workflow regardless of plan. The
+owner decided to keep the current tiering: Free runs integrity, payroll arithmetic, mapping, completeness,
+consistency, attendance and component-mapping rules; Basic adds PF, ESI, payment, contract-labour and
+returns-readiness rules; Premium adds minimum wages, PT, LWF, leave, overtime, bonus, state rules and risk
+analytics; Platinum adds Code on Wages s.2(y) restructuring. This is a recorded departure from R10.02
+(BRD_TRACEABILITY.md); the product must still state plainly on Free results which checks were not run.
