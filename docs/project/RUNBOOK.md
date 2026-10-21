@@ -66,6 +66,36 @@ python3 qa/verify_pilot_outputs.py frontend/e2e/fixtures/pilot-clra-2026-09.csv 
   frontend/e2e/fixtures/expected-pilot-clra-2026-09.json <pdf> <xlsx> <zip>
 ```
 
+## Platform state on PostgreSQL
+
+The v2 platform state can run on files (default, development) or PostgreSQL (production). See
+`docs/project/STORAGE.md` for what is stored where.
+
+```sh
+# a disposable local cluster (loopback TCP only), once
+initdb -D /dev/shm/pg -U postgres --pwfile=<(echo dev-only) -A scram-sha-256
+pg_ctl -D /dev/shm/pg -o "-c listen_addresses=127.0.0.1 -p 55433 -c unix_socket_directories=''" start
+psql -h 127.0.0.1 -p 55433 -U postgres -c "CREATE ROLE records_app LOGIN PASSWORD 'dev-only-app'" -c "CREATE DATABASE records_test OWNER records_app"
+umask 077; echo 'postgres://records_app:dev-only-app@127.0.0.1:55433/records_test?sslmode=disable' > /dev/shm/pg-dsn
+
+# run the API on PostgreSQL: migrations run at start-up under an advisory lock
+RECORDS_STORE=postgres RECORDS_PG_DSN_FILE=/dev/shm/pg-dsn RECORDS_PG_NAMESPACE=records ... /path/to/records-api
+
+# the platform suite on each store (one namespace per test server on PostgreSQL)
+cd backend
+go test -p 1 ./platform                                   # files
+RECORDS_STORE=postgres RECORDS_PG_DSN_FILE=/dev/shm/pg-dsn RECORDS_PG_NAMESPACE_FROM_DATA_DIR=1 go test -p 1 ./platform
+# the PostgreSQL-only tests (migration round trip, row-level security, single writer) run in either
+# mode when RECORDS_TEST_PG_DSN_FILE is set, and are skipped (with that message) when it is not
+
+# one-way migration of a file DATA_DIR (the directory holding platform.json) into an empty namespace
+RECORDS_PG_DSN_FILE=/dev/shm/pg-dsn RECORDS_PG_NAMESPACE=records go run ./cmd/records-pgmigrate -data-dir <DATA_DIR>/v2 -report report.json
+```
+
+Settings: `RECORDS_STORE=file|postgres`; `RECORDS_PG_DSN_FILE` is the path of a secret file holding the DSN (the
+DSN itself is never an environment value and is never logged); `RECORDS_PG_NAMESPACE` (default `records`) separates
+installations sharing one database. One server owns a namespace at a time: a second one fails to start.
+
 ## Native PostgreSQL test (storage module)
 
 Use a disposable cluster only. Apply the schema as an owner role and run the tests as a constrained runtime role:
