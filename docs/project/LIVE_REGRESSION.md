@@ -194,3 +194,109 @@ generation 500 on real data (returns).
 Conversion, validation, bundles and returns for Clients 1, 2, 4, 5, 6, 7; attendance-code recognition;
 multi-sheet merge; blank-vs-zero checks; output reconciliation; `qa/verify_ecr.py`; comparison with the clients'
 output formats and the combined data template tracker (the transfer copy was deleted before this step).
+
+## Synthetic look-alike run (2026-10-21)
+
+The real files are deleted and are not recreated. Instead `tools/synthetic_live/generate.py` writes a deterministic
+pack (`qa/synthetic-live/`, 1.2 MB, 46 files, every person, code and amount made up) that reproduces the shapes
+recorded above for Client-1 … Client-7: title rows (1–7) above headers, 190- and 247-column registers, ten allowance
+columns and arrears columns, generic header variants (NETGROSSTOTAL, GROSS_DEDUCTION, VPF, ELWF, Mnth, "Deductions",
+Location + Site, Paid Days …), dd/mm/yyyy text dates, a numeric wage month, a TOTAL footer row, sheet names with
+leading/trailing spaces, printer-settings parts, blank shared-string cells, a 5,050-row attendance sheet with
+P/A/WO/H/HD/CL/SL/PL/OD codes, password-protected workbooks (OLE container stubs) and image-only scans (PDF, JPG).
+`qa/synthetic-live/manifest.json` records what intake must do with each file and the reviewer decisions per client.
+
+**How to run.** `go test ./platform -run TestSyntheticLive` checks every manifest expectation, a Client-3
+conversion (dates, sums, footer, grouped validation) and the template header row. The end-to-end run is
+`qa/synthetic_live/run_pipeline.py BASE_URL qa/synthetic-live OUT` against a synthetic-only instance with TEST MODE
+checkout and the pinned Chromium PDF engine (`RECORDS_PDF_ENGINE=chromium`, `RECORDS_CHROMIUM_PATH`,
+`RECORDS_CHROMIUM_SHA256`); without the engine every register is reported "draft rendering blocked".
+Build: branch head after merging the new upload limits (512 columns, 100,000 rows, 50 MB, now settings).
+
+### Intake (45 uploads, all as the manifest expects)
+
+| Client | Uploads | Accepted | Refused (reason) |
+|---|---|---|---|
+| Client-1 | 7 | 7 (incl. the 190-column register, header in row 4, and the 5,050-row attendance sheet) | — |
+| Client-2 | 6 | 5 | 1 header-only sheet (`no_rows`) |
+| Client-3 | 5 | 3 | 2 blank sheets (`no_header`) |
+| Client-4 | 4 | 4 (blank shared-string cells read as blank; header below a title block and a blank row; legend block above a tracker) | — |
+| Client-5 | 6 | 2 (header in row 8 under a 7-row title block) | 2 scans (`ocr_unavailable`: no OCR provider configured), 2 two-row summary sheets (`no_rows`; the sheet with a leading space is found) |
+| Client-6 | 11 | 7 (rosters with header in row 6, 140-column export) | 2 password-protected workbooks (`unsupported_file`, PG-L07 message still generic), 2 scans (`ocr_unavailable`) |
+| Client-7 | 6 | 4 (247-column CSV exports) | 1 header-only CSV (`no_rows`), 1 513-column CSV over the 512-column setting (`invalid_upload`) |
+
+Against the first live run: the column, row and size refusals (PG-L02), header-row misses (PG-L01), sheet names
+with spaces (PG-L03), printer-settings and blank shared-string refusals are gone. With no sheet chosen, a workbook
+whose largest sheet is a leave sheet stages that sheet rather than the payroll sheet (PG-L11).
+
+### Mapping, conversion and templates
+
+| Client | File | Header row | Columns | Proposed / by source | Reviewer decisions | Conversion |
+|---|---|---|---|---|---|---|
+| Client-1 | December register | 1 | 80 | 39 (canonical 13, records dictionary 18, curated 5, owner dictionary 3) | 13 (10 allowances summed into other allowance, NETGROSSTOTAL → gross, VPF unused, PAY_DAYS → days payable) | 40 employees; 2 sums (arrears, other allowance) |
+| Client-1 | November register (2 title rows) | 3 | 63 | 39 from the template | same | 40 employees |
+| Client-1 | April register (190 columns, 3 title rows) | 4 | 190 | 39 from the template | same | 40 employees |
+| Client-1 | December register + attendance (intake batch, two files merged) | — | — | — | days 1–31 mapped; CL/SL/PL → L and OD → P by lookup (PG-L13) | 40 employees, 2 files, 1,240 attendance cells: P 797, WO 168, L 147, A 45, H 42, HD 41 |
+| Client-2 | Payroll Sep / Oct | 1 | 35 | 25 / 26 from the template | 6 (Site → location, Location unused, VPF unused, 3 allowances summed) | 90 + 90 employees |
+| Client-3 | Register Sep / Oct | 1 | 47 | 33 / 35 from the template | 6 (Deductions → total deductions, month columns replaced by a default, DD/MM/YYYY date transform on DOJ/DOB, 3 allowances summed) | 60 + 60 employees; TOTAL footer row left out |
+| Client-4 | Register (title block + blank row) | 4 | 21 | 19 | 7 (paid days, payment date with a date transform, skill, payment mode with a lookup "Bank" → bank_transfer, reimbursement unused, 2 allowances summed) | 50 employees |
+| Client-5 | Crew wages | 8 | 11 | 5 | 8 | **refused**: no total-deductions column (the sheet has PF and net payable only), PG-L12 |
+| Client-6, Client-7 | rosters, masters, leave exports | — | — | — | — | not converted: no wage register in these packs (as in the real files; the salary file is the password-protected one) |
+
+Defect found and fixed here: a mapping template remembered header row 1 from December and forced it on November and
+April, whose headers are in rows 3 and 4, so nothing matched. The remembered row is now used only while it still
+carries the template's columns; otherwise the row carrying most of them is taken (commit `25a8065`,
+`TestSyntheticLiveTemplateFollowsTitleRows`). Template drift still reports columns the template leaves unmapped as
+"new in file" (149 on the April register; PG-L06 open).
+
+### Validation (grouped)
+
+Findings before → after grouping (rule, location and period), per tier; validation takes ≤ 0.1 s per tier.
+
+| Dataset | Free | Basic | Premium | Platinum |
+|---|---|---|---|---|
+| Client-1 Dec | 230 → 45 | 445 → 75 | 549 → 105 | 616 → 115 |
+| Client-1 Dec with attendance merged | 234 → 51 | 449 → 81 | 614 → 135 | 681 → 145 |
+| Client-1 Apr (190 columns) | 232 → 47 | 447 → 77 | 546 → 114 | 546 → 114 |
+| Client-2 Sep | 594 → 72 | 1,289 → 136 | 1,387 → 147 | 1,387 → 147 |
+| Client-3 Sep | 320 → 40 | 520 → 72 | 622 → 109 | 622 → 109 |
+| Client-4 Oct | 410 → 26 | 770 → 50 | 782 → 62 | 782 → 62 |
+
+Largest families (Premium, before grouping): identity/master (UAN, PAN, bank, mobile absent in these layouts),
+register completeness, wages payment (payment date), minimum wages (MW category unmapped where no skill column),
+attendance (daily attendance missing — it disappears when the attendance file is merged). No crash, no run block.
+
+### Bundles and output check
+
+All bundles finished `partial`; the failed items are the registers blocked by validation rules (payment date, daily
+attendance, MW category, ESIC IP) — decided before rendering, so a run takes 40–100 s instead of failing item by
+item. Every rendered register was opened (openpyxl): employee codes found in the outputs are all dataset codes (0
+unknown), and they cover every employee of the dataset except where a location's registers were all blocked.
+
+| Dataset | Registers | Rendered | Blocked/failed | Time | Employees in outputs / dataset |
+|---|---|---|---|---|---|
+| Client-1 Dec | 48 | 15 | 33 | 41 s | 40 / 40 |
+| Client-1 Dec with attendance | 48 | 21 | 27 | 51 s | 40 / 40 |
+| Client-1 Nov | 122 | 34 | 88 | 74 s | 40 / 40 |
+| Client-1 Apr | 89 | 22 | 67 | 57 s | 40 / 40 |
+| Client-2 Sep / Oct | 94 | 23 | 71 | 47–53 s | 90 / 90 |
+| Client-3 Sep / Oct | 110 | 27 | 83 | 53 s | 34 / 60 (two locations fully blocked) |
+| Client-4 Oct (payment date, skill and mode supplied) | 65 | 53 | 12 (daily attendance) | 102 s | 50 / 50 |
+
+### Returns
+
+| Dataset | EPF ECR | ESI | PT (monthly) | `qa/verify_ecr.py` |
+|---|---|---|---|---|
+| Client-1 | generated; every line withheld "no UAN" (the register layout has no UAN column) | generated | generated (3) | no ECR lines to check |
+| Client-2 | generated; every line withheld "days payable not supplied" (no paid-days column) | generated | generated (3) | no ECR lines to check |
+| Client-3 | generated (4 locations) | generated | generated (1); half-yearly state PT return: format not supported | **41 PASS, 0 FAIL** (each month) |
+| Client-4 | generated (2 locations) | generated | generated (1) | **21 PASS, 0 FAIL** |
+
+The PT 500 of the live run (PG-L10) did not recur. Labour welfare fund files were generated for Client-1 December.
+
+### Defects from the synthetic run
+
+Fixed: template header row (commit `25a8065`). Logged: PG-L11 (auto-picked sheet), PG-L12 (total deductions
+required when a register has none), PG-L13 (leave and on-duty attendance codes). Still open from the live run:
+PG-L06 (template drift), PG-L07 (password-protected message). Not covered by the pack: files over 100,000 rows or
+50 MB (too large to commit; the generator can be extended locally), OCR of the scans (no provider configured).

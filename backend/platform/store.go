@@ -288,6 +288,10 @@ type FileStore struct {
 	st    fileState
 	clock func() time.Time
 	tx    *fileTx // workstream U: set only on a batch's shadow store (store_bulk.go)
+	// pg, when set, persists the state as entity rows in PostgreSQL
+	// (state_pg.go); saved holds the sha256 of each row last written.
+	pg    *pgDocs
+	saved map[string]string
 }
 
 // OpenFileStore loads (or creates) DataDir/platform.json.
@@ -296,6 +300,11 @@ func OpenFileStore(dir string, clock func() time.Time) (*FileStore, error) {
 		return nil, err
 	}
 	fs := &FileStore{path: filepath.Join(dir, "platform.json"), clock: clock}
+	if d, _ := docFor(fs.path); d != nil {
+		if pg, ok := d.(*pgDocs); ok {
+			return openPGFileStore(fs, pg)
+		}
+	}
 	b, err := os.ReadFile(fs.path)
 	switch {
 	case err == nil:
@@ -364,6 +373,9 @@ func (f *FileStore) initMaps() {
 
 // persist writes the state atomically. Caller holds f.mu (write).
 func (f *FileStore) persist() error {
+	if f.pg != nil {
+		return f.persistPG()
+	}
 	b, err := json.Marshal(&f.st)
 	if err != nil {
 		return err
@@ -842,6 +854,12 @@ func (a fsArtifacts) Put(name string, data []byte) (string, error) {
 	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
 		return "", err
 	}
+	if strings.HasSuffix(name, ".json") { // metadata goes with the state store
+		if err := writeDoc(p, data); err != nil {
+			return "", err
+		}
+		return sha256Hex(data), nil
+	}
 	if err := writeFileAtomic(p, data); err != nil {
 		return "", err
 	}
@@ -853,7 +871,12 @@ func (a fsArtifacts) Get(name string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	b, err := os.ReadFile(p)
+	var b []byte
+	if strings.HasSuffix(name, ".json") {
+		b, err = readDoc(p)
+	} else {
+		b, err = os.ReadFile(p) // #nosec G304 -- validated artefact name
+	}
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, ErrNotFound
 	}

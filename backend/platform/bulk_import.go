@@ -40,6 +40,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
@@ -167,6 +168,9 @@ type bulkHolder struct {
 	sem  chan struct{}
 	wg   sync.WaitGroup
 	quit chan struct{}
+	// dir, when set, persists every job (bulk_persist.go) so previews and
+	// results survive a restart.
+	dir string
 }
 
 func (h *bulkHolder) init() {
@@ -193,8 +197,9 @@ func (s *Server) bulk() *bulkHolder {
 	}
 	h, ok := bulkJobs.m[s]
 	if !ok {
-		h = &bulkHolder{}
+		h = &bulkHolder{dir: filepath.Join(s.cfg.DataDir, "bulk")}
 		h.init()
+		h.restore(s.now())
 		bulkJobs.m[s] = h
 	}
 	return h
@@ -223,6 +228,7 @@ func (h *bulkHolder) put(r *bulkJobRec, now time.Time) {
 	for id, x := range h.recs {
 		if now.Sub(x.CreatedAt) > bulkKeep && !busy(x) {
 			delete(h.recs, id)
+			h.forget(x)
 		}
 	}
 	for len(h.recs) >= bulkMaxHeld {
@@ -236,8 +242,10 @@ func (h *bulkHolder) put(r *bulkJobRec, now time.Time) {
 			break
 		}
 		delete(h.recs, oldest.ID)
+		h.forget(oldest)
 	}
 	h.recs[r.ID] = r
+	h.persistLocked(r, true)
 }
 
 func (h *bulkHolder) get(orgID, kind, id string) (*bulkJobRec, bool) {
@@ -253,7 +261,11 @@ func (h *bulkHolder) get(orgID, kind, id string) (*bulkJobRec, bool) {
 func (h *bulkHolder) update(r *bulkJobRec, fn func(*bulkJobRec)) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	before := r.Status
 	fn(r)
+	if r.Status != before {
+		h.persistLocked(r, false)
+	}
 }
 
 func (h *bulkHolder) view(r *bulkJobRec) BulkJob {
@@ -799,6 +811,9 @@ func (c *bulkCtx) digest() string {
 func (s *Server) bulkPlan(ctx context.Context, k *bulkKind, rec *bulkJobRec, commit bool) (*bulkCtx, []string, error) {
 	h := s.bulk()
 	h.mu.Lock()
+	if rec.data == nil && rec.Status == "committing" {
+		rec.data = h.loadUpload(rec) // a preview restored after a restart
+	}
 	data, a := rec.data, rec.a
 	h.mu.Unlock()
 	c := &bulkCtx{s: s, a: a, ctx: ctx, k: k, commit: commit, keys: map[string]int{}, jobID: rec.ID, res: []BulkRowResult{}}

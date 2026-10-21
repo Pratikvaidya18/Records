@@ -156,7 +156,7 @@ func openAlertsStore(dir string) (*alertsFileStore, error) {
 		return nil, fmt.Errorf("alerts store dir: %w", err)
 	}
 	a := &alertsFileStore{path: filepath.Join(dir, "alerts.json")}
-	b, err := os.ReadFile(a.path)
+	b, err := readDoc(a.path)
 	switch {
 	case err == nil:
 		if err := json.Unmarshal(b, &a.st); err != nil {
@@ -198,7 +198,7 @@ func (a *alertsFileStore) mutate(fn func(st *alertsState) error) error {
 	}
 	b, err := json.Marshal(&a.st)
 	if err == nil {
-		err = writeFileAtomic(a.path, b)
+		err = writeDoc(a.path, b)
 	}
 	if err != nil {
 		var old alertsState
