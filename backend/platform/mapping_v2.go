@@ -283,7 +283,6 @@ type mapCell struct {
 }
 
 const (
-	maxMapRows    = 5000
 	mappingTTL    = 24 * time.Hour
 	maxSampleVals = 5
 )

@@ -243,8 +243,9 @@ func TestOCRUnavailableWithoutThePin(t *testing.T) {
 
 // TestOCRBenchmark reads the synthetic scans made by
 // tools/ocr_bench/make_scans.py (set RECORDS_OCR_BENCH_DIR) and reports cell
-// accuracy and time per variant. RECORDS_OCR_BENCH_VLM_URL adds the
-// language model.
+// accuracy and time per variant. RECORDS_OCR_BENCH_VLM_URL (an
+// OpenAI-compatible chat-completions address; RECORDS_OCR_VLM_KEY,
+// RECORDS_OCR_BENCH_VLM_MODEL) adds the vision-language model.
 func TestOCRBenchmark(t *testing.T) {
 	dir := os.Getenv("RECORDS_OCR_BENCH_DIR")
 	if dir == "" {
@@ -306,6 +307,34 @@ func TestOCRBenchmark(t *testing.T) {
 				res["tesseract "+v] = a
 			}
 			a.hit, a.total, a.silent, a.dur, a.n = a.hit+hit, a.total+total, a.silent+silent, a.dur+d, a.n+1
+			// the vision-language model, when an endpoint is given (all its values need confirmation anyway)
+			if url := os.Getenv("RECORDS_OCR_BENCH_VLM_URL"); url != "" {
+				img, _ := os.ReadFile(pages[0])
+				model := os.Getenv("RECORDS_OCR_BENCH_VLM_MODEL")
+				if model == "" {
+					model = "qwen2.5-vl-7b-instruct"
+				}
+				start := time.Now()
+				vr, err := ocrVLM(t.Context(), url, os.Getenv("RECORDS_OCR_VLM_KEY"), model, img)
+				d := time.Since(start)
+				got := map[string]string{}
+				if err == nil {
+					for ri, row := range vr {
+						for ci, x := range row {
+							got[fmt.Sprintf("%d|%d", ri+1, ci)] = x
+						}
+					}
+				} else {
+					t.Logf("vlm %s: %v", v, err)
+				}
+				hit, total := ocrScore(truth, got)
+				b := res["vlm "+v]
+				if b == nil {
+					b = &agg{}
+					res["vlm "+v] = b
+				}
+				b.hit, b.total, b.dur, b.n = b.hit+hit, b.total+total, b.dur+d, b.n+1
+			}
 		}
 	}
 	keys := make([]string, 0, len(res))
@@ -329,5 +358,34 @@ func TestOCRLanguagePacksMustMatchTheManifest(t *testing.T) {
 	img, _ := os.ReadFile("testdata/ocr/synthetic_salary_printed.png")
 	if r := admin.uploadField("/mapping/uploads", "scan.png", img, nil); r.Status != 422 || !strings.Contains(string(r.Body), "pinned checksums") {
 		t.Fatalf("tampered pack: %d %s", r.Status, r.Body)
+	}
+}
+
+// K's OCR provider settings win when stored: vision mode sends every scan to
+// the model with its key; "off" turns OCR off.
+func TestOCRFollowsTheProviderSettings(t *testing.T) {
+	ocrPinTesseract(t)
+	t.Setenv("RECORDS_TEST_OCR_KEY", "k-ocr")
+	var auth string
+	vlm := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		auth = r.Header.Get("Authorization")
+		json.NewEncoder(w).Encode(map[string]any{"choices": []any{map[string]any{"message": map[string]any{"content": `{"rows": [["Emp Code", "Basic"], ["SYN1", "100"]]}`}}}})
+	}))
+	defer vlm.Close()
+	prev := ocrVLMClient
+	ocrVLMClient = vlm.Client()
+	t.Cleanup(func() { ocrVLMClient = prev })
+	e := newGovEnv(t)
+	author, checker := e.persona("author.demo@records.example"), e.persona("checker.demo@records.example")
+	providerPut(t, author, checker, "ocr", map[string]any{"enabled": true, "mode": "vision", "fields": map[string]string{"languages": "eng", "vision_url": vlm.URL + "/v1/chat/completions", "vision_key": "env:RECORDS_TEST_OCR_KEY"}})
+	c := e.client().mustRegister("ocr-provider@records.example")
+	img, _ := os.ReadFile("testdata/ocr/synthetic_salary_printed.png")
+	r := c.uploadField("/mapping/uploads", "scan.png", img, nil)
+	if r.Status >= 300 || r.json(t)["intake"].(map[string]any)["ocr"].(map[string]any)["engine"] != "vlm" || auth != "Bearer k-ocr" {
+		t.Fatalf("vision provider: %d %.300s auth=%q", r.Status, r.Body, auth)
+	}
+	providerPut(t, author, checker, "ocr", map[string]any{"enabled": false, "mode": "default", "fields": map[string]string{}})
+	if r := c.uploadField("/mapping/uploads", "scan.png", img, nil); r.Status != 422 || !strings.Contains(string(r.Body), "turned off") {
+		t.Fatalf("provider off: %d %s", r.Status, r.Body)
 	}
 }

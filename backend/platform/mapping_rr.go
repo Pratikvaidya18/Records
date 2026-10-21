@@ -429,7 +429,11 @@ func (s *Server) batchSessions(a *authCtx, batchID string) ([]MappingSession, *a
 	now := s.now()
 	for _, ms := range list {
 		if ms.BatchID == batchID && ms.ExpiresAt.After(now) {
-			out = append(out, ms)
+			full, err := s.repo.MappingSession(a.Org.ID, ms.ID) // the list carries no staged cells (store_mapping_cells.go)
+			if err != nil {
+				return nil, repoErr(err)
+			}
+			out = append(out, full)
 		}
 	}
 	if len(out) == 0 {

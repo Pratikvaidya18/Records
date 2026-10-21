@@ -563,3 +563,31 @@ finishes with `POST /auth/mfa/verify {challenge, code}` (TOTP, recovery or email
 Account screen CL-SEC-01 (`/auth/mfa`, `/auth/mfa/enrol`, `/enrol/confirm`, `/recovery-codes`, `/disable`;
 `/auth/mfa/reset/{user}` for administrators). A route may answer 403 `mfa_enrolment_required` when the organisation
 blocks unenrolled required users.
+
+## Workstream U notes (bulk uploads, intake formats, OCR, upload limits)
+
+**Bulk imports.** `/bulk/{kind}/template.xlsx|imports|imports/{id}|errors.csv|results.csv|commit` for 11 kinds
+(`docs/project/BULK_UPLOADS.md`). A new kind registers a `bulkKind` (`bulk_import.go`) whose `Plan` calls the owner's
+validators and saves through the repository it is given (`FileStore.Batch`, `store_bulk.go`, all-or-nothing). Row cap:
+the lower of the kind's own cap and `uploads.max_rows`. `hBuildTask` (H) validates a task without saving it.
+**Every tabular upload** passes `intakeServe` (`intake_formats.go`) before its handler: password-protected files,
+control totals, .xls/.xlsb/.ods conversion, DOCX/HTML/PDF tables and OCR. A handler receives an .xlsx; `intakeInfo(r)`
+gives the intake summary. Add a new upload route to `intakeRoutes`.
+**Limits** are K settings (Uploads area, sensitive): `uploads.max_bytes|max_columns|max_rows|max_cells`; read
+`xlsxLimits()` or `s.kUploadMax()`, never constants. Column mapping (B) now follows `uploads.max_rows` (was 5,000).
+**Staged mapping cells (to B).** `PutMappingSession` writes `Raw`/`Cells` to `DATA_DIR/mapping/<org>/<id>.cells.gz`
+(`store_mapping_cells.go`); `MappingSession(org, id)` returns them; `ListMappingSessions` returns metadata only (no
+cells) — load a session by id when you need its cells (`batchSessions` does). Data rows share the raw rows' memory, so
+change a cell through `Raw` and `Cells` together.
+**OCR.** Values read by OCR carry confidence and provenance; flagged values block conversion of their mapping upload
+(`ocr_unconfirmed`) until confirmed (`/intake/ocr`). K's provider (`s.OCRSettings()`) wins when stored: off, languages,
+or vision mode.
+**To the AI workstream (vision model).** When the open-source vision model (e.g. Qwen2.5-VL 7B) is deployed, expose it
+as an OpenAI-compatible `POST …/v1/chat/completions` over HTTPS that accepts a user message with a text part and an
+`image_url` part (`data:image/png;base64,…`), `temperature: 0`, and returns the reply in `choices[0].message.content`;
+U's prompt asks for JSON `{"rows": [[…], …]}` with the header row first. Records sends the bearer key from the provider
+reference. Then run, and paste the numbers into BULK_UPLOADS.md §5:
+`python3 -I tools/ocr_bench/make_scans.py /tmp/ocrbench 5` and
+`RECORDS_OCR_BENCH_DIR=/tmp/ocrbench RECORDS_OCR_BENCH_VLM_URL=https://…/v1/chat/completions RECORDS_OCR_VLM_KEY=… RECORDS_OCR_BENCH_VLM_MODEL=<name> go test ./platform -run TestOCRBenchmark -v`
+(Tesseract runs too when it is installed). Tell U the endpoint and the results; U then sets
+`intake.ocr_vlm_url` / the OCR provider through maker-checker.
