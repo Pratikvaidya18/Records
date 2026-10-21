@@ -231,3 +231,59 @@ test('Providers: inline help, secrets as references only, test connection, then 
   expect(w.text()).toContain('waits for approval by a second person');
   w.unmount();
 });
+
+test('sign-in: a second step for enrolled users; a wrong code stays on the step, a recovery code signs in', async () => {
+  const verifies = [];
+  let signedIn = false;
+  let mockRef = null;
+  const user = {user: {id: 'u1', name: 'Asha', email: 'asha@example.com'}, org: {id: 'org-a', name: 'Synthetic Co', kind: 'company'}, csrf: 'c1',
+    subscription: {tier: 'free', status: 'trial', entitlements: []}, role: 'company_admin', workspace: 'company', org_kind: 'company', capabilities: ['workspace.read'], location_ids: []};
+  const {w, mock} = await mountAt('/records/sign-in', {authed: false, routes: {
+    'GET /me': () => (signedIn ? json(200, user) : json(401, {code: 'unauthenticated', error: 'sign in required'})),
+    'POST /auth/login': () => json(200, {mfa_required: true, challenge: 'a'.repeat(48), methods: ['totp', 'recovery', 'email_otp']}),
+    'POST /auth/mfa/verify': ({body}) => { verifies.push(body); if (body.code === '1a2b-3c4d-5e6f') { signedIn = true; mockRef.state.authed = true; return json(200, {...user, mfa_method: 'recovery'}); } return json(401, {code: 'mfa_invalid_code', error: 'the code is not correct'}); }}});
+  mockRef = mock;
+  await w.find('#li-email').setValue('asha@example.com');
+  await w.find('#li-password').setValue('correct horse battery');
+  await w.find('form').trigger('submit'); await settle();
+  expect(w.find('[data-test=mfa-step]').exists()).toBe(true);
+  expect(w.text()).toContain('Email me a code');
+  await w.find('[data-test=mfa-step] form, [data-test=mfa-step]').trigger('submit'); await settle();
+  expect(w.text()).toContain('Enter the 6-digit code.');
+  await w.find('#li-mfa').setValue('123456');
+  await w.find('[data-test=mfa-step]').trigger('submit'); await settle();
+  expect(w.text()).toContain('The code is not correct.');
+  await btn(w, 'Use a recovery code').trigger('click');
+  await w.find('#li-mfa').setValue('1a2b-3c4d-5e6f');
+  await w.find('[data-test=mfa-step]').trigger('submit'); await settle(20);
+  expect(verifies.map(v => v.code)).toEqual(['123456', '1a2b-3c4d-5e6f']);
+  expect(verifies[0].challenge).toHaveLength(48);
+  expect(window.location.pathname).not.toBe('/records/sign-in');
+  w.unmount();
+});
+
+test('CL-SEC-01: enrol by QR or key, confirm, keep recovery codes; the prompt shows while required and not enrolled', async () => {
+  let st = {enrolled: false, required: true, enforced: false, policy: 'required_for_sensitive', recovery_remaining: 0, methods: ['totp', 'recovery']};
+  const confirms = [];
+  const {w} = await mountAt('/records/workspace/account/security', {routes: {...me('company_admin', ['account.security'], {id: 'org-a', name: 'Synthetic Co', kind: 'company'}, 'company'),
+    'GET /auth/mfa': () => json(200, st),
+    'POST /auth/mfa/enrol': () => json(200, {secret: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', otpauth_uri: 'otpauth://totp/x', qr_svg: '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0h1v1h-1z"/></svg>', issuer: 'ComplyMgmt Records', account: 'company_admin.demo@records.example'}),
+    'POST /auth/mfa/enrol/confirm': ({body}) => { confirms.push(body); if (body.code !== '492039') return json(422, {code: 'mfa_invalid_code', error: 'bad', fields: {code: 'bad'}}); st = {...st, enrolled: true, recovery_remaining: 10}; return json(200, {enrolled: true, recovery_codes: ['aaaa-bbbb-cccc', 'dddd-eeee-ffff']}); }}});
+  await vi.waitFor(() => expect(w.find('[data-test=mfa-status]').exists()).toBe(true), {timeout: 8000});
+  expect(w.find('[data-test=mfa-prompt]').text()).toContain('requires two-factor sign-in');
+  await btn(w, 'Set up an authenticator app').trigger('click'); await settle();
+  expect(w.find('[data-test=mfa-qr]').attributes('src')).toMatch(/^data:image\/svg\+xml/);
+  expect(w.find('[data-test=mfa-key]').text()).toBe('JBSW Y3DP EHPK 3PXP JBSW Y3DP EHPK 3PXP');
+  await w.find('input[aria-label="Code from the app"]').setValue('12');
+  await btn(w, 'Turn on').trigger('click'); await settle();
+  expect(confirms).toHaveLength(0);
+  await w.find('input[aria-label="Code from the app"]').setValue('111111');
+  await btn(w, 'Turn on').trigger('click'); await settle();
+  expect(w.text()).toContain('The code is not correct');
+  await w.find('input[aria-label="Code from the app"]').setValue('492039');
+  await btn(w, 'Turn on').trigger('click'); await settle();
+  expect(w.find('[data-test=mfa-codes]').text()).toContain('aaaa-bbbb-cccc');
+  expect(w.find('[data-test=mfa-status]').text()).toContain('On');
+  expect(w.text()).toContain('cannot be turned off');
+  w.unmount();
+});

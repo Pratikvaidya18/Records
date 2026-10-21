@@ -66,6 +66,7 @@ type settingDef struct {
 	Min, Max    int64
 	MapKeys     []string // int_map: the keys every value must carry
 	MaxLen      int      // text
+	Options     []string // enum: allowed values
 	Default     func() any
 	Cap         string   // capability that changes the platform and environment values
 	OrgCap      string   // tenant capability that sets the caller's own org value ("" = only the platform sets org values)
@@ -127,9 +128,9 @@ var settingDefs = []settingDef{
 		Kind:        settingKindEditable, Class: "business", Type: "int", Unit: "items", Min: 100, Max: 5000,
 		Default: func() any { return maxBundleItems }, Cap: settingsEditCap, Scopes: settingsPlatformEnv,
 		ReadBy: "platform/bundles.go createBundle"},
-	{Key: "uploads.max_bytes", Area: "Bundles and uploads", Label: "Payroll upload size",
-		Description: "Largest payroll workbook or CSV accepted by data upload and column mapping. The XLSX parser keeps its own fixed safety caps (parts, rows, cells) whatever this says.",
-		Kind:        settingKindEditable, Class: "business", Type: "int", Unit: "bytes", Min: 1 << 20, Max: 50 << 20,
+	{Key: "uploads.max_bytes", Area: "Uploads", Label: "Payroll upload size",
+		Description: "Largest payroll workbook or CSV accepted by data upload, column mapping, bulk imports and the intake check. Columns, rows and cells have their own settings (uploads.max_columns, uploads.max_rows, uploads.max_cells).",
+		Kind:        settingKindEditable, Class: "business", Type: "int", Unit: "bytes", Min: 1 << 20, Max: 200 << 20,
 		Default: func() any { return maxUploadBytes }, Cap: settingsEditCap, Scopes: settingsPlatformEnv, Sensitive: true, Public: true,
 		ReadBy: "platform/datasets.go handleUploadDataset, platform/mapping_v2.go upload; frontend DatasetUpload pre-check"},
 	{Key: "reminders.default_lead_days", Area: "Reminders", Label: "Default reminder lead days",
@@ -305,6 +306,12 @@ func settingValidate(d settingDef, raw json.RawMessage) (json.RawMessage, string
 			return nil, m
 		}
 		out = n
+	case "enum":
+		var t string
+		if !dec(&t) || !contains(d.Options, t) {
+			return nil, "must be one of " + strings.Join(d.Options, ", ")
+		}
+		out = t
 	case "bool":
 		var b bool
 		if !dec(&b) {
@@ -429,6 +436,9 @@ func settingSchema(d settingDef) map[string]any {
 	}
 	if len(d.MapKeys) > 0 {
 		m["keys"] = d.MapKeys
+	}
+	if len(d.Options) > 0 {
+		m["options"] = d.Options
 	}
 	if d.Type == "provider" {
 		m["provider"] = providerByID[strings.TrimPrefix(d.Key, "providers.")]

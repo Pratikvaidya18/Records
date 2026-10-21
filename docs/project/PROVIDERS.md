@@ -21,13 +21,13 @@ platform organisation only). Each provider is one setting, `providers.<id>`, wit
 
 | Provider | Modes | Adapter in this build | Environment fallback |
 |---|---|---|---|
-| Email | smtp, api | SMTP wired (outbox, reminders); API mode stored only | `RECORDS_SMTP_HOST`, `_PORT`, `_USERNAME`, `_PASSWORD`, `_FROM` |
+| Email | smtp, api | wired: SMTP, or a generic HTTPS JSON API `{from, to, subject, text}` with the key in `Authorization: Bearer` or a named header (reminders, outbox, sign-in codes) | `RECORDS_SMTP_HOST`, `_PORT`, `_USERNAME`, `_PASSWORD`, `_FROM` |
 | WhatsApp Business Cloud API | cloud_api | wired | `RECORDS_WHATSAPP_TOKEN`, `_PHONE_NUMBER_ID`, `_API_BASE`, `_API_VERSION` |
-| SMS (DLT) | http_api | configuration only | — |
-| OCR | default, vision | configuration only (U adds the engine) | — |
+| SMS (DLT) | http_api | wired: generic HTTPS gateway, JSON `{sender, to, message, template_id, entity_id, variables}`; a message whose template has no registered DLT id is refused (sign-in codes use the `otp` template) | — |
+| OCR | default, vision | settings for U's engine, read through `s.OCRSettings()` (CONTRACTS_PHASE2.md, workstream K notes) | — |
 | Digital signing | pkcs12, pem, service, esign_asp | wired (employee documents, signed packs) | `RECORDS_SIGN_PROVIDER`, `RECORDS_SIGN_P12_FILE`, `_P12_PASSWORD_FILE`, `_CERT_FILE`, `_KEY_FILE`, `_SERVICE_URL`, `_SERVICE_TOKEN_FILE`, `_SERVICE_REFERENCE`, `_SERVICE_CERT_FILE` |
-| Two-factor login | totp, sms_otp, email_otp | configuration only (sign-in does not ask for a second factor yet, GAPS SC-014) | — |
-| Hosting and deployment | deployment | checks only; the public address is read by message links from `RECORDS_PUBLIC_BASE_URL` at present | `RECORDS_PUBLIC_BASE_URL`; `RECORDS_SECURE_COOKIES` (start-up only) |
+| Two-factor login | totp, sms_otp, email_otp | wired: TOTP built in (RFC 6238), recovery codes, email/SMS codes through the providers above; policy under Security (`security.mfa_policy`, `security.mfa_enforce_unenrolled`) | — |
+| Hosting and deployment | deployment | wired: links in messages, calendar feeds and pack downloads use the stored public address | `RECORDS_PUBLIC_BASE_URL`; `RECORDS_SECURE_COOKIES` (start-up only) |
 | HR connectors and sister modules | — | I's settings (`integrations.module_*`, `integrations.hrms_secret_ref`) in the Integrations area; see `CONNECTORS.md` | `RECORDS_MODULE_*`, `RECORDS_CONN_*` |
 
 ## Go-live steps
@@ -53,8 +53,9 @@ platform organisation only). Each provider is one setting, `providers.<id>`, wit
 1. The principal entity registers on a DLT portal (Jio, Airtel, Vi or BSNL) and gets its 19-digit PE id.
 2. Register a 6-letter header (sender id) and each template (reminders, OTP); note the 19-digit template ids.
 3. Contract a gateway (MSG91, Gupshup or Textlocal) and keep its API key as a reference.
-4. Enter gateway, API address, key reference, sender id, PE id and `name=template id` lines. Test connection validates
-   them; nothing is sent because no SMS adapter is in this build (an engineering task once the owner chooses a gateway).
+4. Enter gateway, API address, key reference, sender id, PE id and `name=template id` lines (at least `otp` for sign-in
+   codes). Test connection validates them and, once live sending is approved, sends the `otp` template to your number.
+   If the chosen gateway expects a different JSON shape, a thin adapter is an engineering task.
 
 ### OCR
 1. Default mode runs inside the deployment: set the languages (for example `eng+hin+kan`).
@@ -70,10 +71,18 @@ platform organisation only). Each provider is one setting, `providers.<id>`, wit
 3. Test connection loads the certificate or service and signs a test digest.
 
 ### Two-factor login
-1. Owner decides which roles must use a second factor and which channel (authenticator app, SMS OTP, email OTP).
-2. For SMS or email OTP, configure that provider first (DLT OTP template for SMS).
-3. Enter the issuer name and roles. Sign-in does not enforce it in this build (GAPS SC-014); the settings are ready
-   for that change.
+1. Policy (Settings and decisions → Security, per organisation, needs a second approver): `required_for_sensitive`
+   (default: administrators, approvers and holders of sensitive capabilities), `required_for_all` or `optional`.
+2. Every user sets it up under Account → Two-factor sign-in: scan the QR code (drawn by the server; the key never leaves
+   Records) or type the key, confirm a code, keep the ten recovery codes. Enrolled users are always asked for a code
+   after the password; five wrong codes lock that user and IP out like passwords; every enrolment, failure, recovery-code
+   use and reset is audited.
+3. Roll-out: while `security.mfa_enforce_unenrolled` is off, required users who have not enrolled see a prompt on every
+   screen; turn it on (second approver) to let them only enrol until they do.
+4. Optional email/SMS codes appear on the sign-in step once those providers are configured and live; SMS needs a DLT
+   `otp` template and the user's mobile number in their reminder preferences.
+5. Lost phone and codes: another administrator of the organisation resets the factor (never their own).
+6. The issuer name shown in authenticator apps is the Two-factor provider's `issuer` field (default ComplyMgmt Records).
 
 ### Hosting and deployment
 1. Point DNS at the deployment and install the TLS certificate.

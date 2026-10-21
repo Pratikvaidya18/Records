@@ -38,6 +38,7 @@ func (s *Server) registerSettingsRoutes(rt *router) {
 	rt.addCap("POST", "/settings/{key}/preview", "settings.read", s.handleSettingsPreview)
 	rt.addCap("PUT", "/settings/{key}", "settings.propose", s.handleSettingsPut)
 	s.registerProviderRoutes(rt) // external providers (providers.go)
+	s.registerMFARoutes(rt)      // two-factor sign-in (mfa.go)
 }
 
 // ---------- resolution ----------
@@ -374,7 +375,7 @@ func (s *Server) handleSettingsList(w http.ResponseWriter, r *http.Request, _ pa
 		pv = append(pv, settingChangeView(c))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"environment": settingsEnv(), "environments": settingEnvs, "org_id": orgID, "platform": settingIsPlatform(a),
-		"can_approve": settingIsPlatform(a) && a.can("settings.approve"), "areas": areas, "items": items, "pending": pv,
+		"can_approve": a.can("settings.approve"), "areas": areas, "items": items, "pending": pv,
 		"resolution_order": []string{"org", "environment", "platform", "default"}})
 	return nil
 }
@@ -634,9 +635,6 @@ func (s *Server) settingFindChange(a *authCtx, id string) (SettingChange, *apiEr
 }
 
 func (s *Server) handleSettingsDecision(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
-	if !settingIsPlatform(a) {
-		return &apiError{Status: http.StatusForbidden, Code: "platform_only", Msg: "sensitive settings are approved by the Records platform team"}
-	}
 	var req struct {
 		Decision string `json:"decision"`
 		Note     string `json:"note"`
@@ -651,8 +649,18 @@ func (s *Server) handleSettingsDecision(w http.ResponseWriter, r *http.Request, 
 	if !ok {
 		return settingErr(http.StatusUnprocessableEntity, "invalid_note", "the note is up to 500 characters")
 	}
-	if _, e := s.settingFindChange(a, p["id"]); e != nil {
+	found, e := s.settingFindChange(a, p["id"])
+	if e != nil {
 		return e
+	}
+	// A tenant administrator checks their own organisation's sensitive
+	// changes (holding the key's tenant capability); everything else is
+	// checked by the platform team.
+	if !settingIsPlatform(a) {
+		d := settingByKey[found.Key]
+		if found.Scope != settingScopeOrg || found.ScopeID != a.Org.ID || d == nil || d.OrgCap == "" || !a.can(d.OrgCap) {
+			return &apiError{Status: http.StatusForbidden, Code: "platform_only", Msg: "this change is approved by the Records platform team"}
+		}
 	}
 	var out SettingChange
 	var deny *apiError
@@ -868,7 +876,9 @@ func (s *Server) settingImpact(d *settingDef, orgID string, val json.RawMessage)
 			due[k] = s.now().AddDate(0, 0, n).Format("2006-01-02")
 		}
 		return map[string]any{"due_if_created_today": due, "note": "Applies to tasks created from now on; existing due dates do not move."}
-	case "uploads.max_bytes", "bundles.max_items", "bundles.max_active_per_org", "privacy.retention_max_months", "tasks.due_soon_days", "tasks.escalate_after_days":
+	case "uploads.max_bytes", "uploads.max_columns", "uploads.max_rows", "uploads.max_cells": // workstream U: what the new limit allows
+		return s.uploadLimitImpact(d, orgID, val)
+	case "bundles.max_items", "bundles.max_active_per_org", "privacy.retention_max_months", "tasks.due_soon_days", "tasks.escalate_after_days":
 		var n int64
 		_ = json.Unmarshal(val, &n)
 		var cur int64

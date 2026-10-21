@@ -344,6 +344,7 @@ async function doImport(apply) {
                   <li v-if="testResult.sent">A test message was sent.</li>
                 </ul>
               </div>
+              <label v-else-if="it.schema.type === 'enum'" class="r-field"><span>Value</span><select v-model="form.value" aria-label="Value"><option v-for="o in it.schema.options" :key="o" :value="o">{{ o }}</option></select></label>
               <label v-else-if="it.schema.type === 'bool'" class="r-field r-check"><input v-model="form.value" type="checkbox" aria-label="Value" /> <span>On</span></label>
               <label v-else-if="it.schema.type === 'int_list'" class="r-field"><span>Values (comma separated, {{ it.schema.min }} to {{ it.schema.max }})</span><input v-model="form.value" aria-label="Value" /></label>
               <div v-else-if="it.schema.type === 'int_map'" class="r-form-grid">
@@ -375,6 +376,7 @@ async function doImport(apply) {
               </template>
               <p v-else-if="preview.due_if_created_today" class="r-xs">A task created today would be due: {{ Object.entries(preview.due_if_created_today).map(([k, d]) => k + ' ' + d).join(', ') }}. {{ preview.note }}</p>
               <p v-else-if="preview.current" class="r-xs">Now {{ preview.current }}; after the change {{ preview.proposed }}.</p>
+              <ul v-if="preview.allows" class="r-xs" data-test="preview-allows"><li v-for="x in preview.allows" :key="x">{{ x }}</li></ul><!-- workstream U: what an upload cap allows -->
               <p v-else class="r-xs">The value is valid.</p>
             </div>
             <div class="r-form-actions">
