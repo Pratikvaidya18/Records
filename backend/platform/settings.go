@@ -31,6 +31,7 @@ func (s *Server) registerSettingsRoutes(rt *router) {
 	rt.addCap("GET", "/settings/export", "settings.read", s.handleSettingsExport)
 	rt.addCap("POST", "/settings/import", settingsEditCap, s.handleSettingsImport)
 	rt.addCap("GET", "/settings/changes", "settings.read", s.handleSettingsChanges)
+	rt.addCap("GET", "/settings/orgs", settingsEditCap, s.handleSettingsOrgs)
 	rt.addCap("POST", "/settings/changes/{id}/decision", "settings.approve", s.handleSettingsDecision)
 	rt.addCap("POST", "/settings/changes/{id}/withdraw", "settings.propose", s.handleSettingsWithdraw)
 	rt.addCap("POST", "/settings/changes/{id}/rollback", "settings.propose", s.handleSettingsRollback)
@@ -163,8 +164,10 @@ func (s *Server) kAlertDefaults(set *ReminderSettings) {
 	}
 }
 
-// kUploadMax is the effective payroll upload size limit in bytes.
-func (s *Server) kUploadMax() int64 { return int64(s.settingInt("", "uploads.max_bytes")) }
+// kUploadMax is the organisation's effective upload size limit in bytes: a
+// value Karma set for that organisation, else the environment's, the
+// platform's or the default (decision D-028).
+func (s *Server) kUploadMax(orgID string) int64 { return int64(s.settingInt(orgID, "uploads.max_bytes")) }
 
 func (s *Server) settingsEngine() *compliance.Engine {
 	switch e := s.comp.(type) {
@@ -1088,4 +1091,38 @@ func (s *Server) handleSettingsImport(w http.ResponseWriter, r *http.Request, _ 
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"applied": req.Apply, "scope": req.Scope, "scope_id": req.ScopeID, "items": out, "invalid": invalid})
 	return nil
+}
+
+// handleSettingsOrgs is the organisation picker of the platform panel: tenant
+// organisations whose name or id contains q (at most 50).
+func (s *Server) handleSettingsOrgs(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	if !settingIsPlatform(a) {
+		return &apiError{Status: http.StatusForbidden, Code: "platform_only", Msg: "organisations are chosen by the Records platform team"}
+	}
+	q := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("q")))
+	orgs, err := s.repo.ListOrgs()
+	if err != nil {
+		return repoErr(err)
+	}
+	sort.Slice(orgs, func(i, j int) bool { return orgs[i].Name < orgs[j].Name })
+	out := []map[string]string{}
+	for _, o := range orgs {
+		if o.Kind == "platform" || (q != "" && !strings.Contains(strings.ToLower(o.Name+" "+o.ID), q)) {
+			continue
+		}
+		out = append(out, map[string]string{"id": o.ID, "name": o.Name, "kind": o.Kind})
+		if len(out) == 50 {
+			break
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"items": out})
+	return nil
+}
+
+// settingOrgOf is the caller's organisation ("" on a public route).
+func settingOrgOf(a *authCtx) string {
+	if a == nil {
+		return ""
+	}
+	return a.Org.ID
 }

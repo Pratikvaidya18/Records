@@ -89,6 +89,7 @@ var settingDecisions = map[string]string{
 	"D-015": "Register format regime follows the owner's Karma Registers Pack guide",
 	"D-017": "State S&E, PT and LWF formats continue after the Labour Codes",
 	"D-020": "Validation tiers stay as built; recorded departure from BRD R10",
+	"D-028": "Upload size: 50 MB default; only Karma raises it for an organisation",
 }
 
 const settingsEditCap = "settings.write"
@@ -131,7 +132,7 @@ var settingDefs = []settingDef{
 	{Key: "uploads.max_bytes", Area: "Uploads", Label: "Payroll upload size",
 		Description: "Largest payroll workbook or CSV accepted by data upload, column mapping, bulk imports and the intake check. Columns, rows and cells have their own settings (uploads.max_columns, uploads.max_rows, uploads.max_cells).",
 		Kind:        settingKindEditable, Class: "business", Type: "int", Unit: "bytes", Min: 1 << 20, Max: 200 << 20,
-		Default: func() any { return maxUploadBytes }, Cap: settingsEditCap, Scopes: settingsPlatformEnv, Sensitive: true, Public: true,
+		Default: func() any { return maxUploadBytes }, Cap: settingsEditCap, Scopes: settingsAllScopes, Sensitive: true, Public: true, Decision: "D-028",
 		ReadBy: "platform/datasets.go handleUploadDataset, platform/mapping_v2.go upload; frontend DatasetUpload pre-check"},
 	{Key: "reminders.default_lead_days", Area: "Reminders", Label: "Default reminder lead days",
 		Description: "Days before a due date when reminders go out, for organisations that have not saved their own reminder settings.",
