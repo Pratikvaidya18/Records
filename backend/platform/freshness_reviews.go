@@ -70,7 +70,7 @@ func (s *Server) freshnessReviews() (*freshnessReviewStore, error) {
 	}
 	fs := &freshnessReviewStore{path: filepath.Join(dir, "freshness_reviews.json"),
 		st: freshnessReviewState{Settings: compliance.DefaultReviewSettings(), Quarterly: map[string]freshnessQuarterlyRec{}}}
-	b, err := os.ReadFile(fs.path)
+	b, err := readDoc(fs.path)
 	switch {
 	case err == nil:
 		if err := json.Unmarshal(b, &fs.st); err != nil {
@@ -97,10 +97,7 @@ func (f *freshnessReviewStore) mutate(fn func(st *freshnessReviewState) error) e
 	}
 	b, err := json.MarshalIndent(f.st, "", " ")
 	if err == nil {
-		tmp := f.path + ".tmp"
-		if err = os.WriteFile(tmp, b, 0o600); err == nil {
-			err = os.Rename(tmp, f.path)
-		}
+		err = writeDoc(f.path, b)
 	}
 	if err != nil {
 		var old freshnessReviewState

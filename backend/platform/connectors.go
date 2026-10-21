@@ -290,7 +290,7 @@ func openConnectorsStore(dir string) (*connectorsFileStore, error) {
 		return nil, fmt.Errorf("connectors store dir: %w", err)
 	}
 	c := &connectorsFileStore{path: filepath.Join(dir, "connectors.json")}
-	b, err := os.ReadFile(c.path)
+	b, err := readDoc(c.path)
 	switch {
 	case err == nil:
 		if err := json.Unmarshal(b, &c.st); err != nil {
@@ -332,7 +332,7 @@ func (c *connectorsFileStore) mutate(fn func(st *connectorsState) error) error {
 	}
 	b, err := json.Marshal(&c.st)
 	if err == nil {
-		err = writeFileAtomic(c.path, b)
+		err = writeDoc(c.path, b)
 	}
 	if err != nil {
 		var old connectorsState

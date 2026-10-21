@@ -94,7 +94,7 @@ func TestConnectorSecretsByReferenceOnly(t *testing.T) {
 	if g["status"].(map[string]any)["state"] != "connected" {
 		t.Fatalf("with env set: %v", g["status"])
 	}
-	raw, err := os.ReadFile(filepath.Join(e.dir, "connectors.json"))
+	raw, err := readDoc(filepath.Join(e.dir, "connectors.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -151,7 +151,7 @@ func TestConnectorCapabilityAndAudit(t *testing.T) {
 		t.Fatalf("path escape accepted: %d", r.Status)
 	}
 	month := e.clock.Now().UTC().Format("2006-01")
-	b, err := os.ReadFile(filepath.Join(e.dir, "audit", admin.org, month+".jsonl"))
+	b, err := readDoc(filepath.Join(e.dir, "audit", admin.org, month+".jsonl"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -391,7 +391,7 @@ func TestScheduledSyncRunsAndAudits(t *testing.T) {
 	if len(h) != 1 || h[0].(map[string]any)["trigger"] != "schedule" || h[0].(map[string]any)["status"] != "succeeded" {
 		t.Fatalf("scheduled run: %v", h)
 	}
-	b, _ := os.ReadFile(filepath.Join(e.dir, "audit", c.org, e.clock.Now().UTC().Format("2006-01")+".jsonl"))
+	b, _ := readDoc(filepath.Join(e.dir, "audit", c.org, e.clock.Now().UTC().Format("2006-01")+".jsonl"))
 	if !strings.Contains(string(b), `"action":"connector.sync"`) {
 		t.Fatal("scheduled sync not audited")
 	}

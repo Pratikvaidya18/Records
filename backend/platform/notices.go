@@ -123,7 +123,7 @@ func openNoticeStore(dir string) (*noticeStore, error) {
 		return nil, err
 	}
 	ns := &noticeStore{dir: dir, path: filepath.Join(dir, "notices.json")}
-	b, err := os.ReadFile(ns.path)
+	b, err := readDoc(ns.path)
 	switch {
 	case err == nil:
 		if err := json.Unmarshal(b, &ns.st); err != nil {
@@ -157,7 +157,7 @@ func (n *noticeStore) mutate(fn func(st *noticeState) error) error {
 	}
 	b, err := json.Marshal(&n.st)
 	if err == nil {
-		err = writeFileAtomic(n.path, b)
+		err = writeDoc(n.path, b)
 	}
 	if err != nil {
 		var old noticeState

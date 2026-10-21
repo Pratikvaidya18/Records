@@ -109,19 +109,16 @@ func (l *auditLog) head(orgID, month string) (auditHead, error) {
 		return auditHead{}, err
 	}
 	h := auditHead{Last: auditGenesis(orgID, month)}
-	if b, err := os.ReadFile(headPath); err == nil {
+	if b, err := readDoc(headPath); err == nil {
 		if err := json.Unmarshal(b, &h); err != nil {
 			return auditHead{}, fmt.Errorf("audit: corrupt head %s: %w", headPath, err)
 		}
 	} else if errors.Is(err, os.ErrNotExist) {
-		if f, err := os.Open(logPath); err == nil {
-			sc := bufio.NewScanner(f)
-			sc.Buffer(make([]byte, 64*1024), 1<<20)
-			for sc.Scan() {
+		if b, err := readDoc(logPath); err == nil {
+			for _, line := range docLines(b) {
 				h.Seq++
-				h.Last = auditLineHash(sc.Bytes())
+				h.Last = auditLineHash(line)
 			}
-			f.Close()
 		}
 	} else {
 		return auditHead{}, err
@@ -148,26 +145,12 @@ func (l *auditLog) append(e AuditEntry) (AuditEntry, error) {
 	if err != nil {
 		return e, err
 	}
-	if err := os.MkdirAll(filepath.Dir(logPath), 0o700); err != nil {
-		return e, fmt.Errorf("audit: create directory for %s: %w", e.OrgID, err)
-	}
-	f, err := os.OpenFile(logPath, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0o600)
-	if err != nil {
-		return e, err
-	}
-	_, werr := f.Write(append(line, '\n'))
-	if werr == nil {
-		werr = f.Sync()
-	}
-	if cerr := f.Close(); werr == nil {
-		werr = cerr
-	}
-	if werr != nil {
+	if werr := appendDocLine(logPath, line); werr != nil {
 		return e, fmt.Errorf("audit: append to %s %s: %w", e.OrgID, month, werr)
 	}
 	nh := auditHead{Seq: e.Seq, Last: auditLineHash(line)}
 	hb, _ := json.Marshal(nh)
-	if err := writeFileAtomic(headPath, hb); err != nil {
+	if err := writeDoc(headPath, hb); err != nil {
 		delete(l.heads, e.OrgID+"|"+month) // rescan next time
 		return e, fmt.Errorf("audit: write head of %s %s: %w", e.OrgID, month, err)
 	}
@@ -180,10 +163,11 @@ func (l *auditLog) months(orgID string) []string {
 	if !validID(orgID) {
 		return nil
 	}
-	ents, _ := os.ReadDir(filepath.Join(l.dir, orgID))
+	paths, _ := listDocs(filepath.Join(l.dir, orgID))
 	var out []string
-	for _, e := range ents {
-		if m := strings.TrimSuffix(e.Name(), ".jsonl"); m != e.Name() && auditMonthRe.MatchString(m) {
+	for _, p := range paths {
+		name := filepath.Base(p)
+		if m := strings.TrimSuffix(name, ".jsonl"); m != name && auditMonthRe.MatchString(m) && filepath.Dir(p) == filepath.Join(l.dir, orgID) {
 			out = append(out, m)
 		}
 	}
@@ -193,11 +177,18 @@ func (l *auditLog) months(orgID string) []string {
 
 // orgs lists every org with an audit directory.
 func (l *auditLog) orgs() []string {
-	ents, _ := os.ReadDir(l.dir)
+	paths, _ := listDocs(l.dir)
+	seen := map[string]bool{}
 	var out []string
-	for _, e := range ents {
-		if e.IsDir() && validID(e.Name()) {
-			out = append(out, e.Name())
+	for _, p := range paths {
+		rel, err := filepath.Rel(l.dir, p)
+		if err != nil {
+			continue
+		}
+		org, _, nested := strings.Cut(filepath.ToSlash(rel), "/")
+		if nested && validID(org) && !seen[org] {
+			seen[org] = true
+			out = append(out, org)
 		}
 	}
 	sort.Strings(out)
@@ -210,24 +201,21 @@ func (l *auditLog) read(orgID, month string) ([]AuditEntry, error) {
 	if err != nil {
 		return nil, err
 	}
-	f, err := os.Open(logPath)
+	b, err := readDoc(logPath)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
 	var out []AuditEntry
-	sc := bufio.NewScanner(f)
-	sc.Buffer(make([]byte, 64*1024), 1<<20)
-	for sc.Scan() {
+	for _, line := range docLines(b) {
 		var e AuditEntry
-		if json.Unmarshal(sc.Bytes(), &e) == nil {
+		if json.Unmarshal(line, &e) == nil {
 			out = append(out, e)
 		}
 	}
-	return out, sc.Err()
+	return out, nil
 }
 
 // rawFile returns a log file's bytes (privacy export).
@@ -236,7 +224,7 @@ func (l *auditLog) rawFile(orgID, month string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return os.ReadFile(logPath)
+	return readDoc(logPath)
 }
 
 // AuditVerification is the result of checking one log file's chain.
@@ -259,14 +247,13 @@ func (l *auditLog) verify(orgID, month string) AuditVerification {
 	}
 	l.mu.Lock() // a consistent view against concurrent appends
 	defer l.mu.Unlock()
-	f, err := os.Open(logPath)
+	raw, err := readDoc(logPath)
 	if err != nil {
 		v.Problem = "log file missing"
 		return v
 	}
-	defer f.Close()
 	prev := auditGenesis(orgID, month)
-	br := bufio.NewReader(f)
+	br := bufio.NewReader(bytes.NewReader(raw))
 	for {
 		line, err := br.ReadBytes('\n')
 		if len(line) == 0 && err == io.EOF {
@@ -302,7 +289,7 @@ func (l *auditLog) verify(orgID, month string) AuditVerification {
 		prev = auditLineHash(line)
 	}
 	var h auditHead
-	b, err := os.ReadFile(headPath)
+	b, err := readDoc(headPath)
 	if err != nil || json.Unmarshal(b, &h) != nil {
 		v.Problem = "head file missing or unreadable"
 		return v
