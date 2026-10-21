@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// A file over the 10 MB upload limit is answered 413 too_large, not a
+// A file over the upload limit (uploads.max_bytes) is answered 413 too_large, not a
 // generic 400 (QA scenario SC-050).
 func TestUploadOverLimitIs413(t *testing.T) {
 	e := newEnv(t)

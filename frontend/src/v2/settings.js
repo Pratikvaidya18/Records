@@ -20,7 +20,16 @@ export function loadEnvSettings(force = false) {
 /** A public setting's effective value, or the fallback until it is known. */
 export const publicSetting = (key, fallback) => (envSettings.public && envSettings.public[key] !== undefined && envSettings.public[key] !== null ? envSettings.public[key] : fallback);
 
-export const UPLOAD_DEFAULT_BYTES = 10 * 1024 * 1024;
+export const UPLOAD_DEFAULT_BYTES = 50 * 1024 * 1024;
+// workstream U: per-sheet column and row caps and the workbook cell cap (uploads.max_columns / max_rows / max_cells)
+export const UPLOAD_DEFAULT_COLUMNS = 512;
+export const UPLOAD_DEFAULT_ROWS = 100000;
+/** The upload caps in force, read live from the public settings. */
+export const uploadLimits = () => ({
+  bytes: Number(publicSetting('uploads.max_bytes', UPLOAD_DEFAULT_BYTES)) || UPLOAD_DEFAULT_BYTES,
+  columns: Number(publicSetting('uploads.max_columns', UPLOAD_DEFAULT_COLUMNS)) || UPLOAD_DEFAULT_COLUMNS,
+  rows: Number(publicSetting('uploads.max_rows', UPLOAD_DEFAULT_ROWS)) || UPLOAD_DEFAULT_ROWS,
+});
 
 /** Forgets the loaded values (sign-out and tests). */
 export function resetEnvSettings() {

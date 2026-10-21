@@ -29,8 +29,9 @@ func init() {
 	for id, d := range roleTable {
 		add := settingsRoleCaps[id]
 		if d.Admin && !contains(d.OrgKinds, "platform") {
-			add = []string{"settings.read", "settings.propose"} // tenant administrators: their own organisation's values
+			add = []string{"settings.read", "settings.propose", "settings.approve"} // tenant administrators: their own organisation's values (approve: another administrator's change)
 		}
+		add = append(add, "account.security") // every user: their own two-factor sign-in (mfa.go)
 		if len(add) > 0 {
 			d.Caps = caps(d.Caps, add)
 			roleTable[id] = d

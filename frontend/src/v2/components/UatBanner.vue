@@ -3,12 +3,19 @@
 // Workstream K: shown on every signed-in screen while RECORDS_ENV=uat, with
 // the settings whose UAT value differs from production.
 import {onMounted, ref} from 'vue';
+import RLink from './RLink.vue';
+import {api} from '../api.js';
 import {envSettings, loadEnvSettings} from '../settings.js';
 const open = ref(false);
-onMounted(() => { loadEnvSettings(); });
+const mfa = ref(null); // two-factor prompt for required, unenrolled users
+onMounted(() => { loadEnvSettings(); api('/auth/mfa').then(d => { mfa.value = d; }).catch(() => {}); });
 const show = v => (v === null || v === undefined ? 'built-in' : typeof v === 'object' ? JSON.stringify(v) : String(v));
 </script>
 <template>
+  <div v-if="mfa?.required && !mfa.enrolled" class="r-uat-banner r-mfa-prompt" role="status" data-test="mfa-prompt">
+    <strong>Security</strong><span>Your organisation requires two-factor sign-in for your role.</span>
+    <RLink to="/records/workspace/account/security" class="r-btn r-link r-xs">Set it up now</RLink>
+  </div>
   <div v-if="envSettings.environment === 'uat' && envSettings.banner" class="r-uat-banner" role="status" data-test="uat-banner">
     <strong>UAT</strong>
     <span>{{ envSettings.banner.text }}</span>

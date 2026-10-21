@@ -48,7 +48,6 @@ import (
 )
 
 const (
-	bulkMaxBytes       = 25 << 20
 	bulkDefaultMaxRows = 10000
 	bulkKeep           = 30 * time.Minute
 	bulkMaxHeld        = 60
@@ -101,6 +100,10 @@ func registerBulkKind(k *bulkKind) {
 	bulkKindMap[k.ID] = k
 	bulkOrder = append(bulkOrder, k.ID)
 }
+
+// maxRows is the kind's own row cap or the uploads.max_rows setting,
+// whichever is lower.
+func (k *bulkKind) maxRows() int { return min(k.MaxRows, xlsxLimits().Rows) }
 
 func bulkKindByID(id string) (*bulkKind, bool) {
 	bulkKindsMu.Lock()
@@ -281,6 +284,7 @@ func (s *Server) registerBulkRoutes() {
 	rt := s.router
 	rt.addCap("GET", "/bulk/kinds", "workspace.read", s.handleBulkKinds)
 	rt.add("GET", "/intake/formats", false, s.handleIntakeFormats) // product information, like /plans
+	s.registerOCRRoutes()                                          // OCR confirmations (ocr.go)
 	bulkKindsMu.Lock()
 	ids := append([]string{}, bulkOrder...)
 	bulkKindsMu.Unlock()
@@ -309,6 +313,7 @@ func (s *Server) bulkHandler(k *bulkKind, h bulkHandlerFunc) handlerFunc {
 }
 
 func (s *Server) handleBulkKinds(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	s.refreshUploadLimits()
 	bulkKindsMu.Lock()
 	ids := append([]string{}, bulkOrder...)
 	bulkKindsMu.Unlock()
@@ -323,13 +328,14 @@ func (s *Server) handleBulkKinds(w http.ResponseWriter, r *http.Request, _ param
 			cols = append(cols, map[string]any{"name": c.Name, "required": c.Req, "help": c.Help})
 		}
 		out = append(out, map[string]any{"id": k.ID, "title": k.Title, "screen": k.Screen, "capability": k.Cap, "can_commit": a.can(k.Cap),
-			"max_rows": k.MaxRows, "columns": cols, "notes": k.Notes, "template": "/bulk/" + k.ID + "/template.xlsx", "prefill": k.Prefill != nil})
+			"max_rows": k.maxRows(), "columns": cols, "notes": k.Notes, "template": "/bulk/" + k.ID + "/template.xlsx", "prefill": k.Prefill != nil})
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": out, "limits": map[string]any{"max_bytes": bulkMaxBytes}})
+	writeJSON(w, http.StatusOK, map[string]any{"items": out, "limits": map[string]any{"max_bytes": s.kUploadMax()}})
 	return nil
 }
 
 func (s *Server) handleBulkTemplate(k *bulkKind, w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	s.refreshUploadLimits()
 	header := make([]string, len(k.Cols))
 	example := make([]string, len(k.Cols))
 	for i, c := range k.Cols {
@@ -357,7 +363,7 @@ func (s *Server) handleBulkTemplate(k *bulkKind, w http.ResponseWriter, r *http.
 		{"The example row uses synthetic values; replace or delete it before uploading."},
 		{"Upload the file on the " + k.Screen + " screen. Records first shows a preview (add, update, unchanged or error for every row); nothing is saved until you commit, and a file with any error saves nothing."},
 		{"Uploading the same file again changes nothing: rows are matched by their key and reported as unchanged."},
-		{fmt.Sprintf("Limits: %d MB per file, %d data rows.", bulkMaxBytes>>20, k.MaxRows)},
+		{fmt.Sprintf("Limits: %d MB per file, %d data rows.", s.kUploadMax()>>20, k.maxRows())},
 		{"Control totals (optional): enter the number of data rows you expect in 'Expected rows' at upload; Records compares it with the rows it read."},
 		{""}, {"Column", "Required", "Meaning"}}
 	for _, c := range k.Cols {
@@ -385,9 +391,10 @@ func (s *Server) handleBulkTemplate(k *bulkKind, w http.ResponseWriter, r *http.
 }
 
 func (s *Server) handleBulkCreate(k *bulkKind, w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	r.Body = http.MaxBytesReader(w, r.Body, bulkMaxBytes+64<<10)
+	maxBytes := s.kUploadMax() // workstream K setting uploads.max_bytes
+	r.Body = http.MaxBytesReader(w, r.Body, maxBytes+64<<10)
 	if err := r.ParseMultipartForm(1 << 20); err != nil {
-		return errf(http.StatusBadRequest, "invalid_upload", "expected multipart/form-data with a 'file' field of at most %d MB", bulkMaxBytes>>20)
+		return errf(http.StatusBadRequest, "invalid_upload", "expected multipart/form-data with a 'file' field of at most %d MB", maxBytes>>20)
 	}
 	defer r.MultipartForm.RemoveAll()
 	fh, hdr, err := r.FormFile("file")
@@ -395,9 +402,9 @@ func (s *Server) handleBulkCreate(k *bulkKind, w http.ResponseWriter, r *http.Re
 		return errf(http.StatusBadRequest, "invalid_upload", "missing 'file' field")
 	}
 	defer fh.Close()
-	data, err := io.ReadAll(io.LimitReader(fh, bulkMaxBytes+1))
-	if err != nil || len(data) > bulkMaxBytes {
-		return errf(http.StatusRequestEntityTooLarge, "too_large", "file too large (max %d MB)", bulkMaxBytes>>20)
+	data, err := io.ReadAll(io.LimitReader(fh, maxBytes+1))
+	if err != nil || int64(len(data)) > maxBytes {
+		return errf(http.StatusRequestEntityTooLarge, "too_large", "file too large (max %d MB)", maxBytes>>20)
 	}
 	name, _ := cleanText(hdr.Filename, 120)
 	if name == "" {
@@ -887,8 +894,8 @@ func bulkReadRows(k *bulkKind, filename string, data []byte) ([]bulkRow, []strin
 		if blank {
 			continue
 		}
-		if len(rows) >= k.MaxRows {
-			return nil, []string{fmt.Sprintf("more than %d data rows; split the file", k.MaxRows)}
+		if lim := k.maxRows(); len(rows) >= lim {
+			return nil, []string{fmt.Sprintf("more than %d data rows; split the file", lim)}
 		}
 		rows = append(rows, bulkRow{N: i + 2, cells: cells})
 	}

@@ -283,7 +283,6 @@ type mapCell struct {
 }
 
 const (
-	maxMapRows    = 5000
 	mappingTTL    = 24 * time.Hour
 	maxSampleVals = 5
 )
@@ -1176,8 +1175,8 @@ func buildCanonical(files []mapFile) (map[string]rawSheet, map[string][]mapRowOr
 // ---------- templates ----------
 
 func cleanMappings(in map[string]string) (map[string]string, *apiError) {
-	if len(in) == 0 || len(in) > xlsxMaxCols {
-		return nil, errf(http.StatusBadRequest, "invalid_mappings", "mappings must list between 1 and %d columns", xlsxMaxCols)
+	if len(in) == 0 || len(in) > xlsxLimits().Cols {
+		return nil, errf(http.StatusBadRequest, "invalid_mappings", "mappings must list between 1 and %d columns", xlsxLimits().Cols)
 	}
 	out := map[string]string{}
 	used := map[string]string{}
