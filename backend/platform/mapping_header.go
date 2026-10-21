@@ -247,12 +247,49 @@ func (s *Server) mapHeaderFor(a *authCtx, asked, templateID string, rows [][]map
 	}
 	if templateID != "" {
 		if t, err := s.scopedTemplate(a, templateID); err == nil && len(t.Versions) > 0 {
-			if h := t.Versions[len(t.Versions)-1].HeaderRow; h > 0 && h <= len(rows) {
-				return h - 1, true, nil
+			v := t.Versions[len(t.Versions)-1]
+			if h := mapTemplateHeader(rows, v.HeaderRow, v.Mappings); h >= 0 {
+				return h, true, nil
 			}
 		}
 	}
 	return mapDetectHeader(rows), false, nil
+}
+
+// mapTemplateHeader is the header row (0-based) a template gives a file: the
+// row it remembers when that row still carries the template's columns, else
+// the row among the first ones that carries most of them (a month whose title
+// block grew or shrank by a row), else -1 (detect). Live regression: a
+// template saved on a month with the header in row 1 was applied to a month
+// with two title rows, and no column matched.
+func mapTemplateHeader(rows [][]mapCell, remembered int, mappings map[string]string) int {
+	hits := func(i int) int {
+		n := 0
+		for _, c := range rows[i] {
+			if _, ok := mappings[mapLabel(c.V)]; ok && strings.TrimSpace(c.V) != "" {
+				n++
+			}
+		}
+		return n
+	}
+	best, bestHits := -1, 0
+	for i := 0; i < len(rows) && i < mapHeaderScan; i++ {
+		if h := hits(i); h > bestHits {
+			best, bestHits = i, h
+		}
+	}
+	if remembered > 0 && remembered <= len(rows) {
+		if h := hits(remembered - 1); h > 0 && h*2 >= bestHits {
+			return remembered - 1
+		}
+	}
+	if bestHits >= 2 {
+		return best
+	}
+	if remembered > 0 && remembered <= len(rows) && len(mappings) == 0 {
+		return remembered - 1
+	}
+	return -1
 }
 
 // mapSumTrace lists each field added from several columns, per file.
