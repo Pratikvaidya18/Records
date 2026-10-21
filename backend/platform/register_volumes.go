@@ -68,7 +68,7 @@ func (s *Server) volLoad(orgID string) ([]RegisterVolume, error) {
 	if err != nil {
 		return nil, err
 	}
-	b, err := os.ReadFile(p) // #nosec G304 -- validated org id
+	b, err := readDoc(p)
 	if errors.Is(err, os.ErrNotExist) {
 		return []RegisterVolume{}, nil
 	}
@@ -94,10 +94,7 @@ func (s *Server) volSave(orgID string, vols []RegisterVolume) error {
 	if err != nil {
 		return err
 	}
-	if err := os.WriteFile(p+".tmp", b, 0o600); err != nil {
-		return err
-	}
-	return os.Rename(p+".tmp", p)
+	return writeDoc(p, b)
 }
 
 // renderWithProfile renders a bundle item under the organisation's print

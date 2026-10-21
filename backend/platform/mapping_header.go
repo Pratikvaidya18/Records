@@ -98,7 +98,11 @@ func mapHeaderChoices(rows [][]mapCell, current int) []map[string]any {
 
 // mapStageRows turns the rows below header row hdr (0-based) into headers
 // and non-empty data rows.
-func mapStageRows(rows [][]mapCell, hdr int, sheet string) ([]string, [][]mapCell, *apiError) {
+func mapStageRows(rows [][]mapCell, hdr int, sheet string, maxRows ...int) ([]string, [][]mapCell, *apiError) {
+	limit := xlsxLimits().Rows
+	if len(maxRows) > 0 {
+		limit = maxRows[0] // the organisation's uploads.max_rows (workstream U, D-028)
+	}
 	if hdr < 0 || hdr >= len(rows) {
 		return nil, nil, errf(http.StatusUnprocessableEntity, "no_header", "no header row was found in the first %d rows of sheet %q; choose the header row", mapHeaderScan, sheet)
 	}
@@ -142,8 +146,8 @@ func mapStageRows(rows [][]mapCell, hdr int, sheet string) ([]string, [][]mapCel
 		if empty {
 			continue
 		}
-		if lim := xlsxLimits().Rows; len(data) >= lim { // workstream U: the uploads.max_rows setting (was a fixed 5,000)
-			return nil, nil, errf(http.StatusUnprocessableEntity, "too_many_rows", "the sheet has more than %d data rows; split the file", lim)
+		if len(data) >= limit { // workstream U: the uploads.max_rows setting (was a fixed 5,000)
+			return nil, nil, errf(http.StatusUnprocessableEntity, "too_many_rows", "the sheet has more than %d data rows; split the file", limit)
 		}
 		data = append(data, out)
 	}
@@ -222,7 +226,7 @@ func (s *Server) handleMappingHeaderRow(w http.ResponseWriter, r *http.Request, 
 	if req.HeaderRow < 1 || req.HeaderRow > mapHeaderScan || req.HeaderRow > len(ms.Raw) {
 		return errf(http.StatusBadRequest, "invalid_header_row", "header_row must be between 1 and %d", min(mapHeaderScan, len(ms.Raw)))
 	}
-	headers, data, e := mapStageRows(ms.Raw, req.HeaderRow-1, ms.Sheet)
+	headers, data, e := mapStageRows(ms.Raw, req.HeaderRow-1, ms.Sheet, s.uploadLimits(a.Org.ID).Rows)
 	if e != nil {
 		return e
 	}

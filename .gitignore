@@ -25,3 +25,6 @@ backend/interim-registers
 # Playwright run output
 **/test-results/
 **/playwright-report/
+
+# Deployment secrets (PostgreSQL password and DSN)
+deploy/secrets/

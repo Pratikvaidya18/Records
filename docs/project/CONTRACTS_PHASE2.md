@@ -574,7 +574,7 @@ the lower of the kind's own cap and `uploads.max_rows`. `hBuildTask` (H) validat
 control totals, .xls/.xlsb/.ods conversion, DOCX/HTML/PDF tables and OCR. A handler receives an .xlsx; `intakeInfo(r)`
 gives the intake summary. Add a new upload route to `intakeRoutes`.
 **Limits** are K settings (Uploads area, sensitive): `uploads.max_bytes|max_columns|max_rows|max_cells`; read
-`xlsxLimits()` or `s.kUploadMax()`, never constants. Column mapping (B) now follows `uploads.max_rows` (was 5,000).
+`s.uploadLimits(orgID)` (columns, rows, cells) and `s.kUploadMax(orgID)` per organisation (D-028) and pass the limits to the reader (`readXLSX(data, lim)`, `readXLSXSheets(data, want, lim)`, `csvToRaw(data, lim)`, `mapStageRows(…, lim.Rows)`); without them the defaults apply. Never constants. Column mapping (B) now follows `uploads.max_rows` (was 5,000).
 **Staged mapping cells (to B).** `PutMappingSession` writes `Raw`/`Cells` to `DATA_DIR/mapping/<org>/<id>.cells.gz`
 (`store_mapping_cells.go`); `MappingSession(org, id)` returns them; `ListMappingSessions` returns metadata only (no
 cells) — load a session by id when you need its cells (`batchSessions` does). Data rows share the raw rows' memory, so

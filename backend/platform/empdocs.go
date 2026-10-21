@@ -137,11 +137,7 @@ func (s *Server) empDocPut(r EmpDocRun) error {
 	if err != nil {
 		return err
 	}
-	tmp := filepath.Join(dir, "run.json.tmp")
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
-		return err
-	}
-	return os.Rename(tmp, filepath.Join(dir, "run.json"))
+	return writeDoc(filepath.Join(dir, "run.json"), b)
 }
 
 func (s *Server) empDocGet(orgID, runID string) (EmpDocRun, error) {
@@ -150,7 +146,7 @@ func (s *Server) empDocGet(orgID, runID string) (EmpDocRun, error) {
 	if err != nil {
 		return r, err
 	}
-	b, err := os.ReadFile(filepath.Join(dir, "run.json")) // #nosec G304 -- validated ids
+	b, err := readDoc(filepath.Join(dir, "run.json"))
 	if errors.Is(err, os.ErrNotExist) {
 		return r, ErrNotFound
 	}

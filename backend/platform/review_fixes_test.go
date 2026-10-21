@@ -62,9 +62,7 @@ func heapAfter(f func()) uint64 {
 func TestXLSXAmplificationBounded(t *testing.T) {
 	// The caps are settings (xlsx_stream.go); this test checks the mechanism
 	// at the former fixed values.
-	prev := xlsxLimits()
-	setXLSXLimits(xlsxLimitSet{Rows: 50000, Cols: 128, Cells: 2_000_000})
-	t.Cleanup(func() { setXLSXLimits(prev) })
+	small := xlsxLimitSet{Rows: 50000, Cols: 128, Cells: 2_000_000}
 	// Many sheets sharing one part: rejected before any sheet is expanded.
 	names := []string{}
 	for i := 0; i < 20; i++ {
@@ -76,7 +74,9 @@ func TestXLSXAmplificationBounded(t *testing.T) {
 		t.Fatalf("fixture unexpectedly large: %d", len(shared))
 	}
 	var err error
-	alloc := heapAfter(func() { _, err = readXLSXSheets(shared, func(n string) bool { _, ok := sheetByName(n); return ok }) })
+	alloc := heapAfter(func() {
+		_, err = readXLSXSheets(shared, func(n string) bool { _, ok := sheetByName(n); return ok }, small)
+	})
 	if err == nil || !strings.Contains(err.Error(), "same sheet part") {
 		t.Fatalf("shared sheet parts accepted: %v", err)
 	}
@@ -85,7 +85,7 @@ func TestXLSXAmplificationBounded(t *testing.T) {
 	}
 	// Distinct parts, one wanted sheet: the cell cap stops the expansion.
 	one := hostileXLSX(t, []string{"Monthly"}, func(int) string { return "worksheets/sheet1.xml" }, 49999)
-	alloc = heapAfter(func() { _, err = readXLSXSheets(one, nil) })
+	alloc = heapAfter(func() { _, err = readXLSXSheets(one, nil, small) })
 	if err == nil || !strings.Contains(err.Error(), "cells") {
 		t.Fatalf("cell cap not applied: %v", err)
 	}

@@ -185,7 +185,7 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 		}
 		// Only the input sheets are parsed; others are listed so parseUpload
 		// can report them, but their contents are never expanded.
-		book, err := readXLSXSheets(data, func(n string) bool { _, ok := sheetByName(n); return ok || isNoticeSheet(n) })
+		book, err := readXLSXSheets(data, func(n string) bool { _, ok := sheetByName(n); return ok || isNoticeSheet(n) }, s.uploadLimits(a.Org.ID)) // workstream U (D-028)
 		if err != nil {
 			return uploadFail([]uploadError{{Message: err.Error()}})
 		}
@@ -193,7 +193,7 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 			raw[n] = rawSheet{name: n, rows: book.Sheets[n]}
 		}
 	case ext == ".csv" || ext == ".txt":
-		rs, err := csvToRaw(data)
+		rs, err := csvToRaw(data, s.uploadLimits(a.Org.ID))
 		if err != nil {
 			return uploadFail([]uploadError{{Sheet: "Monthly", Message: err.Error()}})
 		}

@@ -202,7 +202,7 @@ func (s *Server) handleCCUpload(w http.ResponseWriter, r *http.Request, p params
 		return &apiError{Status: http.StatusBadRequest, Code: "validation", Msg: strings.Join(errs, "; "), Extra: map[string]any{"errors": errs}}
 	}
 	if part := ccStatPart[key]; part != "" {
-		sf, errs := s.ccReadStatPart(r, part, period)
+		sf, errs := s.ccReadStatPart(r, part, period, s.uploadLimits(a.Org.ID)) // workstream U: the organisation's caps (D-028)
 		if len(errs) > 0 {
 			return &apiError{Status: http.StatusUnprocessableEntity, Code: "invalid_statutory_file", Msg: strings.Join(ccFirst(errs, 5), "; "), Extra: map[string]any{"errors": errs}}
 		}
@@ -247,7 +247,7 @@ func (s *Server) handleCCUpload(w http.ResponseWriter, r *http.Request, p params
 var ccStatPart = map[string]string{"pf_challan": "ecr", "esi_challan": "esic_file"}
 
 // ccReadStatPart reads and parses the statutory file of a challan upload.
-func (s *Server) ccReadStatPart(r *http.Request, part, period string) (*CCStatFile, []string) {
+func (s *Server) ccReadStatPart(r *http.Request, part, period string, lim ...xlsxLimitSet) (*CCStatFile, []string) {
 	f, hdr, err := r.FormFile(part)
 	if err != nil {
 		if part == "ecr" {
@@ -268,7 +268,7 @@ func (s *Server) ccReadStatPart(r *http.Request, part, period string) (*CCStatFi
 	if !ok {
 		at = ""
 	}
-	return ccParseESIC(hdr.Filename, b, ee, er, at)
+	return ccParseESIC(hdr.Filename, b, ee, er, at, lim...)
 }
 
 func (s *Server) ccDocFor(a *authCtx, id string) (CCDocument, *apiError) {

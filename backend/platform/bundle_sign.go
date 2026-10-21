@@ -97,7 +97,7 @@ func (s *Server) signedVersions(orgID, bundleID string) ([]SignedBundleVersion, 
 	if err != nil {
 		return nil, err
 	}
-	b, err := os.ReadFile(filepath.Join(dir, "versions.json")) // #nosec G304 -- validated ids
+	b, err := readDoc(filepath.Join(dir, "versions.json"))
 	if errors.Is(err, os.ErrNotExist) {
 		return []SignedBundleVersion{}, nil
 	}
@@ -196,7 +196,7 @@ func (s *Server) handleBundleSign(w http.ResponseWriter, r *http.Request, p para
 		return repoErr(err)
 	}
 	vb, _ := json.MarshalIndent(append(vers, ver), "", " ")
-	if err := os.WriteFile(filepath.Join(dir, "versions.json"), vb, 0o600); err != nil {
+	if err := writeDoc(filepath.Join(dir, "versions.json"), vb); err != nil {
 		return repoErr(err)
 	}
 	s.auditSystem(b.OrgID, "bundle.signed", b.ID, fmt.Sprintf("version %d, %d signed, %d left for another signatory, provider %s", ver.N, ver.Signed, ver.Unsigned, st.Provider))

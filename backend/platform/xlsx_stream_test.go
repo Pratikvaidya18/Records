@@ -92,52 +92,97 @@ func TestStreamingReaderMatchesCellTypes(t *testing.T) {
 	}
 }
 
+func uWide(n int) []byte {
+	row := make([]string, n)
+	for i := range row {
+		row[i] = fmt.Sprintf("H%d", i)
+	}
+	b, _ := writeXLSX([]xlsxSheet{{Name: "Register", Rows: [][]string{row, row}}})
+	return b
+}
+
 // The column, row and cell caps are sensitive settings: a change waits for a
 // second approver, then applies to the next upload.
 func TestUploadLimitsAreSensitiveSettings(t *testing.T) {
 	e := newGovEnv(t)
 	author := e.persona("author.demo@records.example")
 	checker := e.persona("checker.demo@records.example")
-	e.srv.refreshUploadLimits()
-	if l := xlsxLimits(); l.Cols != 512 || l.Rows != 100000 || l.Cells != 26_000_000 || e.srv.kUploadMax("") != 50<<20 {
+	if l := e.srv.uploadLimits(""); l.Cols != 512 || l.Rows != 100000 || l.Cells != 26_000_000 || e.srv.kUploadMax("") != 50<<20 {
 		t.Fatalf("defaults %+v %d", l, e.srv.kUploadMax(""))
 	}
-	wide := func(n int) []byte {
-		row := make([]string, n)
-		for i := range row {
-			row[i] = fmt.Sprintf("H%d", i)
-		}
-		b, _ := writeXLSX([]xlsxSheet{{Name: "Register", Rows: [][]string{row, row}}})
-		return b
-	}
-	if _, err := readXLSX(wide(250)); err != nil {
+	if _, err := readXLSX(uWide(250), e.srv.uploadLimits("")); err != nil {
 		t.Fatalf("a 250-column register refused: %v", err)
 	}
 	r := settingsPut(author, "uploads.max_columns", map[string]any{"scope": "platform", "value": 200, "reason": "narrow the reader", "decision_note": "test"})
 	if r.Status != 202 || r.json(t)["status"] != "pending" {
 		t.Fatalf("sensitive change applied at once: %d %s", r.Status, r.Body)
 	}
-	e.srv.refreshUploadLimits()
-	if xlsxLimits().Cols != 512 {
+	if e.srv.uploadLimits("").Cols != 512 {
 		t.Fatal("pending change in force")
 	}
 	if r := checker.do("POST", "/settings/changes/"+r.json(t)["id"].(string)+"/decision", map[string]any{"decision": "approve", "note": "checked"}); r.Status != 200 {
 		t.Fatalf("approve: %d %s", r.Status, r.Body)
 	}
-	e.srv.refreshUploadLimits()
-	t.Cleanup(func() {
-		setXLSXLimits(xlsxLimitSet{Rows: xlsxDefaultRows, Cols: xlsxDefaultCols, Cells: xlsxDefaultCells})
-	})
-	if _, err := readXLSX(wide(250)); err == nil || !strings.Contains(err.Error(), "more than 200 columns") {
+	if _, err := readXLSX(uWide(250), e.srv.uploadLimits("")); err == nil || !strings.Contains(err.Error(), "more than 200 columns") {
 		t.Fatalf("approved cap not applied: %v", err)
+	}
+	if _, err := readXLSX(uWide(250)); err != nil {
+		t.Fatalf("the defaults changed for non-upload files: %v", err)
 	}
 	if r := settingsPut(author, "uploads.max_rows", map[string]any{"scope": "platform", "value": 10, "reason": "too small"}); r.Status != 422 {
 		t.Fatalf("out-of-range rows accepted: %d", r.Status)
 	}
 	// the cap reaches the HTTP upload path through the intake step
 	c := e.client().mustRegister("limits@records.example")
-	if r := c.uploadField("/mapping/uploads", "wide.xlsx", wide(250), nil); r.Status != http.StatusUnprocessableEntity || !strings.Contains(string(r.Body), "more than 200 columns") {
+	if r := c.uploadField("/mapping/uploads", "wide.xlsx", uWide(250), nil); r.Status != http.StatusUnprocessableEntity || !strings.Contains(string(r.Body), "more than 200 columns") {
 		t.Fatalf("upload: %d %s", r.Status, r.Body)
+	}
+}
+
+// D-028: Karma's platform administrators may set an organisation's own column
+// cap (second approver); it applies to that organisation's uploads only, and
+// a tenant cannot set it.
+func TestUploadColumnCapPerOrganisation(t *testing.T) {
+	e := newGovEnv(t)
+	author := e.persona("author.demo@records.example")
+	checker := e.persona("checker.demo@records.example")
+	narrow := e.client().mustRegister("narrow-org@records.example")
+	other := e.client().mustRegister("other-org@records.example")
+	if r := settingsPut(narrow, "uploads.max_columns", map[string]any{"scope": "org", "scope_id": narrow.org, "value": 64, "reason": "tenant tries"}); r.Status < 400 {
+		t.Fatalf("a tenant set its own column cap: %d %s", r.Status, r.Body)
+	}
+	r := settingsPut(author, "uploads.max_columns", map[string]any{"scope": "org", "scope_id": narrow.org, "value": 200, "reason": "pilot client sends narrow sheets"})
+	if r.Status != 202 {
+		t.Fatalf("org override: %d %s", r.Status, r.Body)
+	}
+	if d := checker.do("POST", "/settings/changes/"+r.json(t)["id"].(string)+"/decision", map[string]any{"decision": "approve"}); d.Status != 200 {
+		t.Fatalf("approve: %d %s", d.Status, d.Body)
+	}
+	if got := e.srv.uploadLimits(narrow.org).Cols; got != 200 {
+		t.Fatalf("org cap %d", got)
+	}
+	if got := e.srv.uploadLimits(other.org).Cols; got != 512 {
+		t.Fatalf("other org cap %d", got)
+	}
+	row := make([]string, 250)
+	for i := range row {
+		row[i] = fmt.Sprintf("H%d", i)
+	}
+	wide, _ := writeXLSX([]xlsxSheet{{Name: "Employees", Rows: [][]string{row, row}}}) // a sheet the data upload reads
+	for _, path := range []string{"/mapping/uploads", "/datasets/upload"} {
+		if r := narrow.uploadField(path, "wide.xlsx", wide, nil); r.Status < 400 || !strings.Contains(string(r.Body), "more than 200 columns") {
+			t.Fatalf("%s for the narrowed org: %d %.300s", path, r.Status, r.Body)
+		}
+		if r := other.uploadField(path, "wide.xlsx", wide, nil); strings.Contains(string(r.Body), "more than 200 columns") {
+			t.Fatalf("%s: the other org got the override: %d %.300s", path, r.Status, r.Body)
+		}
+	}
+	// the bulk import and the supported-input list follow the same value
+	if v := narrow.do("GET", "/intake/formats", nil).json(t)["max_columns"]; v != float64(200) {
+		t.Fatalf("formats max_columns %v", v)
+	}
+	if v := other.do("GET", "/intake/formats", nil).json(t)["max_columns"]; v != float64(512) {
+		t.Fatalf("other formats max_columns %v", v)
 	}
 }
 

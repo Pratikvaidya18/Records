@@ -762,9 +762,6 @@ func TestBulkEmployeeChanges10k(t *testing.T) {
 func TestBulkRowCapFollowsTheSetting(t *testing.T) {
 	e := newGovEnv(t)
 	ocrApprove(t, e, "uploads.max_rows", 1000)
-	t.Cleanup(func() {
-		setXLSXLimits(xlsxLimitSet{Rows: xlsxDefaultRows, Cols: xlsxDefaultCols, Cells: xlsxDefaultCells})
-	})
 	c := e.client().mustRegister("bulk-cap@records.example")
 	for _, x := range c.do("GET", "/bulk/kinds", nil).json(t)["items"].([]any) {
 		k := x.(map[string]any)
