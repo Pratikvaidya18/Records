@@ -100,9 +100,8 @@
    "accept": true,
    "client": "C2",
    "file": "Register_input_Sep.xlsx",
-   "gap": "PG-L11",
-   "shape": "no sheet chosen: the largest sheet (leave) is staged, not the payroll sheet",
-   "staged_sheet": "Leave"
+   "shape": "no sheet chosen: the payroll-looking sheet is staged, not the largest (leave)",
+   "staged_sheet": "Payroll"
   },
   {
    "accept": true,
@@ -267,9 +266,9 @@
   {
    "accept": false,
    "client": "C6",
-   "error": "unsupported_file",
+   "error": "password_protected",
    "file": "Salary_File_Sep.xlsx",
-   "gap": "PG-L07",
+   "reason": "password-protected",
    "shape": "password-protected workbook (OLE container)"
   },
   {
@@ -309,9 +308,9 @@
   {
    "accept": false,
    "client": "C6",
-   "error": "unsupported_file",
+   "error": "password_protected",
    "file": "Salary_File_Oct.xlsx",
-   "gap": "PG-L07",
+   "reason": "password-protected",
    "shape": "password-protected workbook (OLE container)"
   },
   {

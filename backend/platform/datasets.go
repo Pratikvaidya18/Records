@@ -171,6 +171,9 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 	if len(data) == 0 {
 		return errf(http.StatusBadRequest, "invalid_upload", "file is empty")
 	}
+	if e := mapRefuseEncrypted(fh.Filename, data); e != nil { // PG-L07 (workstream B)
+		return e
+	}
 	sha := sha256Hex(data)
 	ext := strings.ToLower(filepath.Ext(fh.Filename))
 	raw := map[string]rawSheet{}

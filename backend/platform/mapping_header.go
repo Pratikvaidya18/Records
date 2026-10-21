@@ -301,7 +301,7 @@ func mapSumTrace(files []mapFile) []map[string]any {
 	out := []map[string]any{}
 	for _, f := range files {
 		for _, t := range sortedKeys(f.sumOf) {
-			if len(f.sumOf[t]) == 0 {
+			if len(f.sumOf[t]) == 0 || contains(f.derived, t) {
 				continue
 			}
 			idx := append([]int{f.colOf[t]}, f.sumOf[t]...)

@@ -422,6 +422,9 @@ func intakeSniff(name string, b []byte) string {
 	ext := strings.ToLower(filepath.Ext(name))
 	switch {
 	case bytes.HasPrefix(b, intakeCFBMagic):
+		if intakeCFBEncrypted(name, b) { // workstream B, PG-L07: OOXML inside an OLE container
+			return "encrypted"
+		}
 		if bytes.Contains(b, utf16le("EncryptedPackage")) || bytes.Contains(b, utf16le("EncryptionInfo")) {
 			return "encrypted"
 		}

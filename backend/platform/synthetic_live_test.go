@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 // Synthetic look-alike pack of the live-data regression (qa/synthetic-live,
@@ -31,6 +32,8 @@ type synthLiveExpect struct {
 
 type synthLivePlanFile struct {
 	File       string                  `json:"file"`
+	Location   string                  `json:"location"`
+	TotalFrom  string                  `json:"total_deductions_from"`
 	Sheet      string                  `json:"sheet"`
 	Period     string                  `json:"period"`
 	Overrides  map[string]string       `json:"overrides"`
@@ -208,5 +211,152 @@ func TestSyntheticLiveTemplateFollowsTitleRows(t *testing.T) {
 	same := bExpect(t, k.prep.mapUpload("dec.xlsx", dec, map[string]string{"sheet": "ENTITY A", "template_id": tpl["id"].(string)}), 201, "")
 	if same["header_row"].(float64) != 1 {
 		t.Fatalf("remembered header %v", same["header_row"])
+	}
+}
+
+// PG-L11: with no sheet named, the payroll sheet of Client-2's workbook is
+// staged although the leave sheet is larger, and every sheet is offered.
+func TestSyntheticLivePicksPayrollSheet(t *testing.T) {
+	k := newReviewKit(t)
+	data, err := os.ReadFile(filepath.Join(synthLiveDir, "C2", "Register_input_Sep.xlsx"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	up := bExpect(t, k.prep.mapUpload("Register_input_Sep.xlsx", data, nil), 201, "")
+	if up["sheet"] != "Payroll" {
+		t.Fatalf("staged %v", up["sheet"])
+	}
+	choices := up["sheet_choices"].([]any)
+	var leave, payroll map[string]any
+	for _, c := range choices {
+		m := c.(map[string]any)
+		switch m["sheet"] {
+		case "Leave":
+			leave = m
+		case "Payroll":
+			payroll = m
+		}
+	}
+	if payroll == nil || leave == nil || payroll["chosen"] != true || leave["rows"].(float64) <= payroll["rows"].(float64) ||
+		payroll["payroll_columns"].(float64) <= leave["payroll_columns"].(float64) {
+		t.Fatalf("choices %v", choices)
+	}
+}
+
+// PG-L12: Client-5's crew wages (PF and net payable, no total deductions)
+// convert; total deductions are derived from the deduction columns and the
+// derivation is traced.
+func TestSyntheticLiveClient5DerivesTotalDeductions(t *testing.T) {
+	m := loadSynthLive(t)
+	k := newReviewKit(t)
+	for _, p := range m.Plans {
+		if p.Client != "C5" {
+			continue
+		}
+		for _, l := range p.Locations {
+			bExpect(t, k.admin.do("POST", "/locations", map[string]any{"name": l.Name, "state": l.State, "city": "Synthetic city", "address": "Synthetic address",
+				"establishment_types": []string{"shop"}}), 201, "")
+		}
+		f := p.Files[0]
+		data, err := os.ReadFile(filepath.Join(synthLiveDir, "C5", f.File))
+		if err != nil {
+			t.Fatal(err)
+		}
+		up := bExpect(t, k.prep.mapUpload(f.File, data, map[string]string{"sheet": f.Sheet}), 201, "")
+		mappings := map[string]string{}
+		for h, c := range bCols(t, up) {
+			if c["status"] == "proposed" {
+				mappings[h] = c["target"].(string)
+			}
+		}
+		for h, target := range f.Overrides {
+			mappings[h] = target
+		}
+		for h, target := range mappings {
+			if target == "period" || target == "location_name" || target == "total_deductions" {
+				mappings[h] = ""
+			}
+		}
+		body := map[string]any{"mappings": mappings, "defaults": map[string]string{"period": f.Period, "location_name": f.Location}, "transforms": f.Transforms}
+		conv := bExpect(t, k.prep.do("POST", "/mapping/uploads/"+up["id"].(string)+"/convert", body), 201, "")
+		sum := conv["summary"].(map[string]any)
+		der, _ := sum["derived"].([]any)
+		if sum["employees"].(float64) != 16 || len(der) != 1 || !strings.Contains(der[0].(string), "total_deductions = "+f.TotalFrom) {
+			t.Fatalf("summary %v", sum)
+		}
+		ds := k.prep.do("GET", "/datasets/"+conv["dataset"].(map[string]any)["id"].(string), nil).json(t)
+		mr := ds["months"].([]any)[0].(map[string]any)
+		if mr["total_deductions"] == "" || mr["total_deductions"] != mr["deductions"].(map[string]any)["pf"] {
+			t.Fatalf("derived total %v vs pf %v", mr["total_deductions"], mr["deductions"])
+		}
+		if !strings.Contains(ds["provenance"].(string), "derived") {
+			t.Fatalf("provenance %v", ds["provenance"])
+		}
+		return
+	}
+	t.Fatal("no C5 plan in the manifest")
+}
+
+// PG-L13: day columns read the standard attendance codes through the
+// organisation's table, which the mapping step can extend.
+func TestSyntheticLiveAttendanceCodes(t *testing.T) {
+	k := newReviewKit(t)
+	codes := bExpect(t, k.prep.do("GET", "/mapping/attendance-codes", nil), 200, "")
+	if c := codes["codes"].(map[string]any); c["CL"] != "L" || c["OD"] != "P" || c["LWP"] != "A" || c["CO"] != "L" {
+		t.Fatalf("defaults %v", c)
+	}
+	bExpect(t, k.prep.do("PUT", "/mapping/attendance-codes", map[string]any{"codes": map[string]string{"SH": "X"}}), 400, "invalid_codes")
+	bExpect(t, k.prep.do("PUT", "/mapping/attendance-codes", map[string]any{"codes": map[string]string{"sh": "p", "OD": "P"}}), 200, "")
+	ms := MappingSession{OrgID: k.prep.org, Headers: []string{"Emp", "1", "2", "3", "4", "5"}, Cells: [][]mapCell{{{V: "E1"}, {V: "cl"}, {V: "OD"}, {V: "LOP"}, {V: "SH"}, {V: "??"}}}}
+	fm, _ := k.e.srv.fileMapping(ms, convertReq{Mappings: map[string]string{"Emp": "employee_code", "1": "d1", "2": "d2", "3": "d3", "4": "d4", "5": "d5"}}, true)
+	want := map[string]string{"d1": "L", "d2": "P", "d3": "A", "d4": "P", "d5": "??"}
+	for target, v := range want {
+		if x, _ := fm.value(ms.Cells[0], target); x.V != v {
+			t.Fatalf("%s: %q, want %q", target, x.V, v)
+		}
+	}
+}
+
+// PG-L06: a template saved on Client-1's 80-column December register
+// reports no drift on the 190-column April register (the extra columns are
+// more of the same numbered components, all empty); a renamed mapped column is reported as renamed, not as one added
+// and one removed.
+func TestSyntheticLiveTemplateDrift(t *testing.T) {
+	k := newReviewKit(t)
+	dec, _ := os.ReadFile(filepath.Join(synthLiveDir, "C1", "Salary_Register_Dec.xlsx"))
+	apr, _ := os.ReadFile(filepath.Join(synthLiveDir, "C1", "Salary_Register_Apr_wide.xlsx"))
+	up := bExpect(t, k.prep.mapUpload("dec.xlsx", dec, map[string]string{"sheet": "ENTITY A"}), 201, "")
+	mappings := map[string]string{}
+	var columns []string
+	for _, c := range up["columns"].([]any) {
+		m := c.(map[string]any)
+		columns = append(columns, m["header"].(string))
+		if m["status"] == "proposed" {
+			mappings[m["header"].(string)] = m["target"].(string)
+		}
+	}
+	tpl := bExpect(t, k.prep.do("POST", "/mapping/templates", map[string]any{"name": "Synthetic C1 drift", "mappings": mappings, "columns": columns}), 201, "")
+	got := bExpect(t, k.prep.mapUpload("apr.xlsx", apr, map[string]string{"sheet": "ENTITY A", "template_id": tpl["id"].(string)}), 201, "")
+	drift := got["template"].(map[string]any)["drift"].(map[string]any)
+	if len(drift["new_in_file"].([]any)) != 0 || len(drift["missing_in_file"].([]any)) != 0 || drift["changed"] != false {
+		t.Fatalf("drift %v %v %v", drift["new_in_file"], drift["missing_in_file"], drift["new_empty_columns"])
+	}
+	// a renamed column at the same position
+	tv := MappingVersion{Mappings: map[string]string{"basic pay": "earn_basic", "hra": "earn_hra"}, Columns: []string{"emp code", "basic pay", "hra"}}
+	ms := MappingSession{Headers: []string{"Emp Code", "Basic Salary", "HRA"}, Cells: [][]mapCell{{{V: "E1"}, {V: "100"}, {V: "40"}}}}
+	d := mapDrift(&tv, ms)
+	if r := d["renamed"].([]map[string]string); len(r) != 1 || r[0]["to"] != "Basic Salary" || len(d["new_in_file"].([]string)) != 0 || len(d["missing_in_file"].([]string)) != 0 {
+		t.Fatalf("renamed %v", d)
+	}
+}
+
+// A new column with values is a real addition; a new empty column is only
+// counted.
+func TestTemplateDriftCountsEmptyColumnsApart(t *testing.T) {
+	tv := MappingVersion{Mappings: map[string]string{"emp code": "employee_code"}, Columns: []string{"emp code"}}
+	ms := MappingSession{Headers: []string{"Emp Code", "Bonus", "Spare"}, Cells: [][]mapCell{{{V: "E1"}, {V: "500"}, {V: "0"}}}}
+	d := mapDrift(&tv, ms)
+	if n := d["new_in_file"].([]string); len(n) != 1 || n[0] != "Bonus" || d["new_empty_columns"] != 1 {
+		t.Fatalf("drift %v", d)
 	}
 }

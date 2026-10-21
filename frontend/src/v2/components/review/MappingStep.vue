@@ -61,7 +61,7 @@ async function loadBatch() {
   try { const b = await api('/mapping/batches/' + batch.value + (waive.value.length ? '?waive=' + waive.value.join(',') : '')); files.value = b.files; packStatus.value = b.pack_status; }
   catch (e) { error.value = e; }
 }
-onMounted(loadTemplates);
+onMounted(() => { loadTemplates(); loadAttCodes(); });
 
 // PG-L01, PG-L03: optional sheet and header row for the upload; the header
 // row can be changed afterwards on the mapping step.
@@ -72,6 +72,38 @@ async function setHeaderRow(row) {
   headerBusy.value = true; error.value = null;
   try { openView(await api('/mapping/uploads/' + sel.value.id + '/header', {method: 'POST', body: {header_row: Number(row)}})); await loadBatch(); }
   catch (e) { error.value = e; } finally { headerBusy.value = false; }
+}
+// PG-L11: the file of each staged upload, so another sheet can be staged
+// from the switcher without choosing the file again.
+const uploadedFiles = new Map();
+const sheetBusy = ref(false);
+async function switchSheet(sheet) {
+  const f = uploadedFiles.get(sel.value?.id);
+  if (!f || !sheet || sheet === sel.value.sheet) return;
+  sheetBusy.value = true; error.value = null;
+  try {
+    const form = new FormData();
+    form.append('file', f);
+    if (batch.value) form.append('batch_id', batch.value);
+    form.append('sheet', sheet);
+    const v = await api('/mapping/uploads', {method: 'POST', form});
+    uploadedFiles.set(v.id, f);
+    openView({...v, sheet_choices: sel.value.sheet_choices});
+    await loadBatch();
+  } catch (e) { error.value = e; } finally { sheetBusy.value = false; }
+}
+// PG-L13: the organisation's attendance code table.
+const attCodes = ref(null);
+const attNew = ref({code: '', to: 'P'});
+async function loadAttCodes() { try { attCodes.value = await api('/mapping/attendance-codes'); } catch { attCodes.value = null; } }
+async function saveAttCodes(own) {
+  error.value = null;
+  try { attCodes.value = await api('/mapping/attendance-codes', {method: 'PUT', body: {codes: own}}); attNew.value = {code: '', to: 'P'}; }
+  catch (e) { error.value = e; }
+}
+function addAttCode() {
+  const code = attNew.value.code.trim().toUpperCase();
+  if (code) saveAttCodes({...(attCodes.value?.organisation || {}), [code]: attNew.value.to});
 }
 async function upload() {
   const list = [...(fileInput.value?.files || [])];
@@ -85,6 +117,7 @@ async function upload() {
       if (uploadOpts.value.sheet.trim()) form.append('sheet', uploadOpts.value.sheet.trim());
       if (uploadOpts.value.header_row) form.append('header_row', String(uploadOpts.value.header_row));
       const v = await api('/mapping/uploads', {method: 'POST', form});
+      uploadedFiles.set(v.id, f);
       batch.value = v.batch_id;
       if (!sel.value) openView(v);
     }
@@ -198,6 +231,7 @@ async function saveDraft() {
 }
 // Columns decided by hand are learned as synonyms on convert (mapping_learning.go).
 const learnedNote = ref('');
+const traceNote = ref('');
 async function convert(dryRun) {
   busy.value = true; error.value = null; issues.value = []; notice.value = ''; result.value = null; learnedNote.value = '';
   try {
@@ -208,6 +242,8 @@ async function convert(dryRun) {
     } else {
       r = await api('/mapping/uploads/' + sel.value.id + '/convert', {method: 'POST', body: {...body(), dry_run: dryRun, template_id: tplId.value || undefined, name: tplForm.value.datasetName || undefined}});
     }
+    const traces = [...(r.summary?.sums || []).map(x => x.trace), ...(r.summary?.derived || [])];
+    traceNote.value = traces.length ? 'Computed: ' + traces.join('; ') + '.' : '';
     if (dryRun) notice.value = `Valid: ${r.summary.employees} employee(s), ${r.summary.month_records} wage record(s) for ${r.summary.periods.join(', ')}. Nothing saved yet.`;
     else {
       result.value = r.dataset;
@@ -226,7 +262,7 @@ async function saveTemplate() {
   busy.value = true; error.value = null;
   try {
     const b = {mappings: mappings.value, transforms: transforms.value, defaults: body().defaults, effective_from: tplForm.value.effective_from || undefined,
-      note: tplForm.value.note, source_file: sel.value.filename, source_sheet: sel.value.sheet, header_row: sel.value.header_row};
+      note: tplForm.value.note, source_file: sel.value.filename, source_sheet: sel.value.sheet, header_row: sel.value.header_row, columns: sel.value.columns.map(c => c.header)};
     let t;
     if (tplForm.value.mode === 'replace' && tplId.value) {
       const cur = templates.value.find(x => x.id === tplId.value);
@@ -271,6 +307,15 @@ function setLookup(c, text) {
         <input ref="fileInput" type="file" accept=".xlsx,.csv,.txt,.xls,.xlsb,.ods,.docx,.html,.htm,.pdf" multiple aria-label="Files to map" data-test="map-file" />
         <button type="button" class="r-btn r-primary" :disabled="uploading || !can('mapping.write')" @click="upload">{{ uploading ? 'Reading…' : 'Upload and classify' }}</button>
       </div>
+      <details v-if="attCodes" class="r-small" data-test="att-codes"><summary>Attendance codes ({{ Object.keys(attCodes.codes).length }})</summary>
+        <p class="r-xs r-muted">Every day column reads these codes. Records codes: {{ attCodes.records_codes.join(', ') }}.</p>
+        <ul class="r-xs mp-codes"><li v-for="(to, code) in attCodes.codes" :key="code"><strong>{{ code }}</strong> → {{ to }}<template v-if="attCodes.organisation?.[code]"> (yours)</template></li></ul>
+        <div v-if="can('mapping.write')" class="rv-form-row">
+          <label class="r-field"><span class="r-label">Code</span><input v-model="attNew.code" type="text" maxlength="8" data-test="att-code"></label>
+          <label class="r-field"><span class="r-label">Means</span><select v-model="attNew.to" data-test="att-to"><option v-for="c in attCodes.records_codes" :key="c" :value="c">{{ c }}</option></select></label>
+          <button type="button" class="r-btn r-sm" :disabled="!attNew.code.trim()" @click="addAttCode">Add code</button>
+        </div>
+      </details>
       <details class="r-small" data-test="upload-options"><summary>Sheet and header row (optional)</summary>
         <div class="rv-form-row">
           <label class="r-field"><span class="r-label">Sheet name</span><input v-model="uploadOpts.sheet" type="text" maxlength="80" placeholder="Largest sheet" data-test="upload-sheet"></label>
@@ -317,6 +362,13 @@ function setLookup(c, text) {
       </div>
       <div class="r-card-body">
         <p v-if="sel.recognition?.matched" class="r-small r-muted">Recognised as <strong>{{ sel.recognition.register_type }}</strong> ({{ sel.recognition.act_category }}, {{ sel.recognition.match_pct }}% of its fingerprint columns; owner reference, unverified).</p>
+        <div v-if="sel.sheet_choices?.length > 1" class="mp-toolbar" data-test="sheet-switch">
+          <label class="r-field r-m0"><span class="r-label">Sheet</span>
+            <select :value="sel.sheet" :disabled="sheetBusy || !uploadedFiles.has(sel.id)" aria-label="Sheet" @change="switchSheet($event.target.value)">
+              <option v-for="c in sel.sheet_choices" :key="c.sheet" :value="c.sheet">{{ c.sheet.trim() || '(unnamed)' }} · {{ c.payroll_columns }} payroll / {{ c.matched_columns }} known columns · {{ c.rows }} rows</option>
+            </select></label>
+          <span class="r-xs r-muted">Chosen because its columns look most like a wage register, not because it is the largest.</span>
+        </div>
         <div v-if="sel.header_candidates?.length" class="mp-toolbar" data-test="header-row">
           <label class="r-field r-m0"><span class="r-label">Header row</span>
             <select :value="sel.header_row" :disabled="headerBusy" aria-label="Header row" @change="setHeaderRow($event.target.value)">
@@ -329,7 +381,9 @@ function setLookup(c, text) {
             <select v-model="tplId" aria-label="Apply a saved mapping" @change="applyTemplate"><option value="">No saved mapping</option><option v-for="t in templates" :key="t.id" :value="t.id">{{ t.name }} v{{ t.version }}{{ t.approved ? ' ✓' : '' }}</option></select></label>
           <span v-for="m in sel.template_matches" :key="m.id" class="r-xs"><button type="button" class="r-link-btn" @click="tplId = m.id; applyTemplate()">Use “{{ m.name }}” ({{ m.overlap_pct }}% match)</button></span>
         </div>
-        <p v-if="sel.template?.drift?.changed" class="r-alert r-warn r-small" data-test="drift"><span class="r-alert-icon" aria-hidden="true">!</span><span>This file differs from “{{ sel.template.name }}” v{{ sel.template.version }}: new columns {{ sel.template.drift.new_in_file.join(', ') || 'none' }}; missing {{ sel.template.drift.missing_in_file.join(', ') || 'none' }}. Review those columns; nothing is accepted silently.</span></p>
+        <p v-if="sel.template?.drift?.changed" class="r-alert r-warn r-small" data-test="drift"><span class="r-alert-icon" aria-hidden="true">!</span><span>This file differs from “{{ sel.template.name }}” v{{ sel.template.version }}: new columns {{ sel.template.drift.new_in_file.join(', ') || 'none' }}; missing {{ sel.template.drift.missing_in_file.join(', ') || 'none' }}<template v-if="sel.template.drift.renamed?.length">; renamed {{ sel.template.drift.renamed.map(r => r.from + ' → ' + r.to).join(', ') }}</template>. Review those columns; nothing is accepted silently.</span></p>
+        <p v-if="sel.template?.drift?.new_empty_columns" class="r-xs r-muted" data-test="drift-empty">{{ sel.template.drift.new_empty_columns }} new column(s) have no values and are not counted as drift.</p>
+        <p v-if="traceNote" class="r-small" data-test="trace-note">{{ traceNote }}</p>
         <div class="mp-toolbar">
           <input type="search" v-model="search" placeholder="Search columns, fields or values" aria-label="Search columns" />
           <select v-model="show" aria-label="Show"><option value="all">All columns</option><option value="open">Needs a decision</option><option value="decided">Decided</option></select>
