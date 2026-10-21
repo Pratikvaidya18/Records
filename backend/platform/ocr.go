@@ -329,7 +329,7 @@ var ocrVLMClient = &http.Client{Timeout: 2 * time.Minute}
 var ocrJSONRe = regexp.MustCompile(`(?s)\{.*\}`)
 
 // ocrVLM asks the model for the table in one page image.
-func ocrVLM(ctx context.Context, url, model string, png []byte) ([][]string, error) {
+func ocrVLM(ctx context.Context, url, key, model string, png []byte) ([][]string, error) {
 	prompt := "Read the table in this image of a salary sheet or register. Reply with JSON only: {\"rows\": [[\"cell\", ...], ...]} with the header row first. " +
 		"Copy every value exactly as written; use \"\" for a blank cell; never compute, complete or guess a value."
 	body, _ := json.Marshal(map[string]any{"model": model, "temperature": 0, "messages": []map[string]any{{"role": "user", "content": []map[string]any{
@@ -340,8 +340,8 @@ func ocrVLM(ctx context.Context, url, model string, png []byte) ([][]string, err
 		return nil, fmt.Errorf("vlm request: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
-	if k := os.Getenv("RECORDS_OCR_VLM_KEY"); k != "" {
-		req.Header.Set("Authorization", "Bearer "+k)
+	if key != "" {
+		req.Header.Set("Authorization", "Bearer "+key)
 	}
 	res, err := ocrVLMClient.Do(req)
 	if err != nil {
@@ -512,8 +512,23 @@ func ocrPages(ctx context.Context, dir, kind string, data []byte) ([]string, err
 // intakeOCR reads a scan or image into an .xlsx and its OCR record.
 func (s *Server) intakeOCR(ctx context.Context, a *authCtx, name, kind string, data []byte, wantVLM bool) (intakeResult, *OCRRecord, *apiError) {
 	bin, ok := ocrTesseractBin()
-	vlmURL := ""
+	vlmURL, vlmKey := "", os.Getenv("RECORDS_OCR_VLM_KEY")
 	_ = s.settingIfSet("", "intake.ocr_vlm_url", &vlmURL)
+	langs := "eng"
+	_ = s.settingIfSet("", "intake.ocr_languages", &langs)
+	// K's OCR provider (providers_send.go), when stored, wins: it can turn
+	// OCR off, choose the languages, or send every scan to the vision model.
+	if o, stored := s.OCRSettings(); stored {
+		if !o.Enabled {
+			return intakeResult{}, nil, errf(http.StatusUnprocessableEntity, "ocr_unavailable", "text recognition is turned off in the OCR provider settings; export or type the data into the template (.xlsx or .csv)")
+		}
+		if o.Languages != "" {
+			langs = o.Languages
+		}
+		if o.Mode == "vision" && o.VisionURL != "" {
+			vlmURL, vlmKey, wantVLM = o.VisionURL, o.VisionKey, true
+		}
+	}
 	if !ok && (vlmURL == "" || !wantVLM) {
 		return intakeResult{}, nil, errf(http.StatusUnprocessableEntity, "ocr_unavailable",
 			"text recognition is not configured on this server (RECORDS_TESSERACT_PATH and RECORDS_TESSERACT_SHA256); export or type the data into the template (.xlsx or .csv)")
@@ -521,8 +536,6 @@ func (s *Server) intakeOCR(ctx context.Context, a *authCtx, name, kind string, d
 	if wantVLM && vlmURL == "" {
 		return intakeResult{}, nil, errf(http.StatusUnprocessableEntity, "ocr_vlm_unavailable", "no language-model OCR endpoint is configured (setting intake.ocr_vlm_url); upload without ocr_engine=vlm to use Tesseract")
 	}
-	langs := "eng"
-	_ = s.settingIfSet("", "intake.ocr_languages", &langs)
 	if !ocrLangRe.MatchString(langs) {
 		langs = "eng"
 	}
@@ -579,7 +592,7 @@ func (s *Server) intakeOCR(ctx context.Context, a *authCtx, name, kind string, d
 			mean := ocrMean(confs)
 			if hard && vlmURL != "" && (len(rows) < 2 || mean < float64(minConf)) {
 				if img, err := os.ReadFile(page); err == nil {
-					if vr, err := ocrVLM(cctx, vlmURL, model, img); err == nil {
+					if vr, err := ocrVLM(cctx, vlmURL, vlmKey, model, img); err == nil {
 						rows, confs, engine = vr, nil, "vlm"
 					}
 				}
@@ -587,7 +600,7 @@ func (s *Server) intakeOCR(ctx context.Context, a *authCtx, name, kind string, d
 		} else {
 			img, err := os.ReadFile(page)
 			if err == nil {
-				rows, err = ocrVLM(cctx, vlmURL, model, img)
+				rows, err = ocrVLM(cctx, vlmURL, vlmKey, model, img)
 			}
 			if err != nil {
 				log.Printf("platform: ocr vlm page %d: %v", pi+1, err)

@@ -242,3 +242,9 @@ Owner ruling: signature is enforced on every register, and the signed register i
 - **Owner's own download links (unchanged):** pack download links (`/pack-links`) are the requester's own
   downloads, not shares, and are not gated. Delivery links to others are gated.
 
+
+## D-027 Two-factor sign-in prompts, it does not block (2026-10-21)
+Owner ruling: users for whom two-factor is required (administrators, approvers and holders of sensitive
+capabilities, per `security.mfa_policy`) are prompted to enrol on every screen but are not blocked from working.
+`security.mfa_enforce_unenrolled` stays off. Turning it on remains possible later as a sensitive setting with a
+second approver.
