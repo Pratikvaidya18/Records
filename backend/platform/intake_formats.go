@@ -126,7 +126,12 @@ func intakeFormats(ocrOK, vlmOK bool) []intakeFormat {
 }
 
 func (s *Server) handleIntakeFormats(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	writeJSON(w, http.StatusOK, map[string]any{"formats": intakeFormats(s.ocrAvailable()), "max_bytes": s.kUploadMax(settingOrgOf(a)), "max_columns": xlsxLimits().Cols, "max_rows": xlsxLimits().Rows,
+	if a == nil { // public route: a signed-in caller sees its own organisation's limits (D-028)
+		a, _ = s.authenticateActing(r)
+	}
+	org := settingOrgOf(a)
+	lim := s.uploadLimits(org)
+	writeJSON(w, http.StatusOK, map[string]any{"formats": intakeFormats(s.ocrAvailable()), "max_bytes": s.kUploadMax(org), "max_columns": lim.Cols, "max_rows": lim.Rows, "max_cells": lim.Cells,
 		"control_totals": "Optional at upload: expected_rows (a number, or Sheet=N;Sheet2=M) and expected_totals (Column=amount or Sheet.Column=amount, separated by ;). A mismatch refuses the upload and saves nothing.",
 		"limits":         map[string]any{"pdf_pages": intakePDFPages, "tables": intakeMaxTables, "rows_per_table": intakeMaxRows}})
 	return nil
@@ -157,7 +162,7 @@ func (s *Server) intakeServe(w http.ResponseWriter, r *http.Request, rte *route,
 		run(w, r)
 		return
 	}
-	s.refreshUploadLimits() // workstream U: column, row and cell caps from the settings registry (xlsx_stream.go)
+	lim := s.uploadLimits(settingOrgOf(a))    // workstream U: the organisation's column, row and cell caps (D-028)
 	maxBytes := s.kUploadMax(settingOrgOf(a)) // workstream K: per organisation (D-028)
 	body, err := io.ReadAll(io.LimitReader(r.Body, maxBytes+1<<20+1))
 	if err != nil {
@@ -204,7 +209,7 @@ func (s *Server) intakeServe(w http.ResponseWriter, r *http.Request, rte *route,
 	if ocr != nil {
 		info["ocr"] = ocrSummary(ocr)
 	}
-	ct := intakeControlTotals(res.filename, res.data)
+	ct := intakeControlTotals(res.filename, res.data, lim)
 	if ct != nil {
 		cmp, diffs := intakeCompare(ct, form.fields["expected_rows"], form.fields["expected_totals"])
 		ct.Status, ct.Differences = cmp, diffs
@@ -1105,7 +1110,8 @@ func (p *intakeSheetPass) done() intakeSheetTotals {
 
 // intakeControlTotals reads the file once, a row at a time, for rows per
 // sheet and money-column sums.
-func intakeControlTotals(name string, data []byte) *intakeTotals {
+func intakeControlTotals(name string, data []byte, limits ...xlsxLimitSet) *intakeTotals {
+	lim := xlsxLimitOr(limits)
 	ct := &intakeTotals{Sheets: []intakeSheetTotals{}, Status: "not_provided"}
 	passes := map[string]*intakeSheetPass{}
 	var order []string
@@ -1122,7 +1128,7 @@ func intakeControlTotals(name string, data []byte) *intakeTotals {
 		book, err := readXLSXWith(data, func(n string) bool { return !bulkInfoSheet(n) }, func(sheet string, _ int, row []xcell) error {
 			pass(sheet).row(row)
 			return nil
-		})
+		}, lim)
 		if err != nil {
 			return nil
 		}
@@ -1132,7 +1138,7 @@ func intakeControlTotals(name string, data []byte) *intakeTotals {
 			}
 		}
 	} else if ext := strings.ToLower(filepath.Ext(name)); ext == ".csv" || ext == ".txt" {
-		raw, err := csvToRaw(data)
+		raw, err := csvToRaw(data, lim)
 		if err != nil {
 			return nil
 		}

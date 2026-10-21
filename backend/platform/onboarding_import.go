@@ -590,7 +590,7 @@ func (b *onboardingBuilder) fail(sheet string, row int, col, msg string) {
 
 // buildOnboardingPlan validates the workbook and returns the plan.
 func (s *Server) buildOnboardingPlan(ctx context.Context, a *authCtx, rec *onboardingImportRecord) (*OnboardingPlan, onboardingResult, error) {
-	book, err := readXLSX(rec.data)
+	book, err := readXLSX(rec.data, s.uploadLimits(a.Org.ID)) // workstream U: the organisation's caps (D-028)
 	if err != nil {
 		return nil, onboardingResult{errs: []onboardingRowError{{Sheet: "workbook", Message: err.Error()}}, counts: map[string]int{}}, nil
 	}

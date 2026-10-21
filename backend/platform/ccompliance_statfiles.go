@@ -189,7 +189,7 @@ func ccNormHead(s string) string {
 // ccParseESIC parses the ESIC monthly contribution file (XLSX or CSV).
 // eeRate and erRate are percentages from the governed parameters; nil
 // leaves the shares uncomputed (wages and days are still reconciled).
-func ccParseESIC(name string, b []byte, eeRate, erRate *big.Rat, ratesAt string) (*CCStatFile, []string) {
+func ccParseESIC(name string, b []byte, eeRate, erRate *big.Rat, ratesAt string, lim ...xlsxLimitSet) (*CCStatFile, []string) {
 	var rows [][]string
 	switch {
 	case len(b) == 0:
@@ -200,7 +200,7 @@ func ccParseESIC(name string, b []byte, eeRate, erRate *big.Rat, ratesAt string)
 		if _, err := hDetectKind(name, b); err != nil {
 			return nil, []string{err.Error()}
 		}
-		book, err := readXLSX(b)
+		book, err := readXLSX(b, lim...)
 		if err != nil || len(book.Order) == 0 {
 			return nil, []string{"the ESIC file could not be read as XLSX"}
 		}

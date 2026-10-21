@@ -25,7 +25,6 @@ import (
 	"io"
 	"strconv"
 	"strings"
-	"sync/atomic"
 	"unicode/utf8"
 )
 
@@ -39,30 +38,31 @@ type xlsxLimitSet struct {
 	Rows, Cols, Cells int
 }
 
-var xlsxLimitsV atomic.Pointer[xlsxLimitSet]
-
-// xlsxLimits are the row, column and cell caps in force.
+// xlsxLimits are the default caps: the reader's limits for files that are
+// not an organisation's upload (catalogue, governance templates, tests).
 func xlsxLimits() xlsxLimitSet {
-	if l := xlsxLimitsV.Load(); l != nil {
-		return *l
-	}
 	return xlsxLimitSet{Rows: xlsxDefaultRows, Cols: xlsxDefaultCols, Cells: xlsxDefaultCells}
 }
 
-func setXLSXLimits(l xlsxLimitSet) {
-	if l.Rows <= 0 || l.Cols <= 0 || l.Cells <= 0 {
-		return
+// xlsxLimitOr returns the first limit set given, or the defaults; readers
+// take it as an optional trailing argument.
+func xlsxLimitOr(lim []xlsxLimitSet) xlsxLimitSet {
+	if len(lim) > 0 && lim[0].Rows > 0 && lim[0].Cols > 0 && lim[0].Cells > 0 {
+		return lim[0]
 	}
-	xlsxLimitsV.Store(&l)
+	return xlsxLimits()
 }
 
 // xlsxSheetBytes bounds a worksheet's decompressed XML: generous per cell,
 // so only padding, comments or a compression bomb reach it.
 func xlsxSheetBytes(cells int) int64 { return int64(cells)*160 + 64<<20 }
 
-// refreshUploadLimits reads the platform settings into the reader's caps.
-func (s *Server) refreshUploadLimits() {
-	setXLSXLimits(xlsxLimitSet{Rows: s.settingInt("", "uploads.max_rows"), Cols: s.settingInt("", "uploads.max_columns"), Cells: s.settingInt("", "uploads.max_cells")})
+// uploadLimits resolves an organisation's column, row and cell caps in the
+// settings order (organisation, environment, platform, default; D-028: only
+// the platform sets an organisation's value). Every reader of an
+// organisation's upload is given this.
+func (s *Server) uploadLimits(orgID string) xlsxLimitSet {
+	return xlsxLimitSet{Rows: s.settingInt(orgID, "uploads.max_rows"), Cols: s.settingInt(orgID, "uploads.max_columns"), Cells: s.settingInt(orgID, "uploads.max_cells")}
 }
 
 func init() {
@@ -71,18 +71,18 @@ func init() {
 		settingDef{Key: "uploads.max_columns", Area: "Uploads", Label: "Columns per uploaded sheet",
 			Description: "Widest sheet accepted by every upload (salary registers run to 250 columns). A wider sheet is refused before it is read.",
 			Kind:        settingKindEditable, Class: "business", Type: "int", Unit: "columns", Min: 64, Max: 4096,
-			Default: func() any { return xlsxDefaultCols }, Cap: settingsEditCap, Scopes: settingsPlatformEnv, Sensitive: true, Public: true,
-			ReadBy: "platform/xlsx_stream.go xlsxLimits (every XLSX and CSV upload)"},
+			Default: func() any { return xlsxDefaultCols }, Cap: settingsEditCap, Scopes: settingsAllScopes, Sensitive: true, Public: true, Decision: "D-028",
+			ReadBy: "platform/xlsx_stream.go uploadLimits (every XLSX and CSV upload, per organisation)"},
 		settingDef{Key: "uploads.max_rows", Area: "Uploads", Label: "Rows per uploaded sheet",
 			Description: "Longest sheet accepted by every upload. Bulk imports keep their own lower row caps per kind.",
 			Kind:        settingKindEditable, Class: "business", Type: "int", Unit: "rows", Min: 1000, Max: 1_000_000,
-			Default: func() any { return xlsxDefaultRows }, Cap: settingsEditCap, Scopes: settingsPlatformEnv, Sensitive: true, Public: true,
-			ReadBy: "platform/xlsx_stream.go xlsxLimits (every XLSX and CSV upload)"},
+			Default: func() any { return xlsxDefaultRows }, Cap: settingsEditCap, Scopes: settingsAllScopes, Sensitive: true, Public: true, Decision: "D-028",
+			ReadBy: "platform/xlsx_stream.go uploadLimits (every XLSX and CSV upload, per organisation)"},
 		settingDef{Key: "uploads.max_cells", Area: "Uploads", Label: "Cells per uploaded workbook",
 			Description: "Cells read across a whole workbook; bounds the memory one upload can use (about 40 bytes per cell).",
 			Kind:        settingKindEditable, Class: "business", Type: "int", Unit: "cells", Min: 1_000_000, Max: 100_000_000,
-			Default: func() any { return xlsxDefaultCells }, Cap: settingsEditCap, Scopes: settingsPlatformEnv, Sensitive: true, Public: true,
-			ReadBy: "platform/xlsx_stream.go xlsxLimits"},
+			Default: func() any { return xlsxDefaultCells }, Cap: settingsEditCap, Scopes: settingsAllScopes, Sensitive: true, Public: true, Decision: "D-028",
+			ReadBy: "platform/xlsx_stream.go uploadLimits (per organisation)"},
 	)
 	for i := n; i < len(settingDefs); i++ {
 		settingByKey[settingDefs[i].Key] = &settingDefs[i]
@@ -96,8 +96,8 @@ func (s *Server) uploadLimitImpact(d *settingDef, orgID string, val json.RawMess
 	_ = json.Unmarshal(val, &n)
 	var cur int64
 	_ = json.Unmarshal(s.settingResolve(d, orgID).Value, &cur)
-	lim := xlsxLimitSet{Rows: s.settingInt("", "uploads.max_rows"), Cols: s.settingInt("", "uploads.max_columns"), Cells: s.settingInt("", "uploads.max_cells")}
-	bytes := int64(s.settingInt("", "uploads.max_bytes"))
+	lim := s.uploadLimits(orgID)
+	bytes := s.kUploadMax(orgID)
 	switch d.Key {
 	case "uploads.max_rows":
 		lim.Rows = int(n)

@@ -219,7 +219,7 @@ func (s *Server) handleWagesImport(w http.ResponseWriter, r *http.Request, _ par
 	if err != nil {
 		return errf(http.StatusBadRequest, "bad_upload", "file could not be read")
 	}
-	table, e := wagesReadTable(fh.Filename, data)
+	table, e := wagesReadTable(fh.Filename, data, s.uploadLimits(a.Org.ID)) // workstream U: the organisation's caps (D-028)
 	if e != nil {
 		return e
 	}
@@ -235,10 +235,10 @@ func (s *Server) handleWagesImport(w http.ResponseWriter, r *http.Request, _ par
 	return nil
 }
 
-func wagesReadTable(name string, data []byte) ([][]string, *apiError) {
+func wagesReadTable(name string, data []byte, lim ...xlsxLimitSet) ([][]string, *apiError) {
 	switch strings.ToLower(filepath.Ext(name)) {
 	case ".xlsx":
-		book, err := readXLSX(data)
+		book, err := readXLSX(data, lim...)
 		if err != nil {
 			return nil, errf(http.StatusBadRequest, "bad_upload", "%v", err)
 		}

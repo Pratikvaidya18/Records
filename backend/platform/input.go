@@ -1306,7 +1306,8 @@ func parseUpload(raw map[string]rawSheet, existing []workforce.Location, sourceT
 
 // csvToRaw reads a Monthly-only CSV into a raw sheet. Cells that start with
 // "=" are treated as formulas and rejected.
-func csvToRaw(data []byte) (rawSheet, error) {
+func csvToRaw(data []byte, limits ...xlsxLimitSet) (rawSheet, error) {
+	lim := xlsxLimitOr(limits) // an organisation's caps when given (workstream U, D-028)
 	data = bytes.TrimPrefix(data, []byte("\xef\xbb\xbf"))
 	r := csv.NewReader(bytes.NewReader(data))
 	r.FieldsPerRecord = -1
@@ -1320,11 +1321,11 @@ func csvToRaw(data []byte) (rawSheet, error) {
 		if err != nil {
 			return rawSheet{}, fmt.Errorf("invalid CSV: %v", err)
 		}
-		if len(rows) >= xlsxLimits().Rows {
-			return rawSheet{}, fmt.Errorf("more than %d rows", xlsxLimits().Rows)
+		if len(rows) > lim.Rows { // data rows; the header row is extra
+			return rawSheet{}, fmt.Errorf("more than %d rows", lim.Rows)
 		}
-		if len(rec) > xlsxLimits().Cols {
-			return rawSheet{}, fmt.Errorf("more than %d columns", xlsxLimits().Cols)
+		if len(rec) > lim.Cols {
+			return rawSheet{}, fmt.Errorf("more than %d columns", lim.Cols)
 		}
 		row := make([]xcell, len(rec))
 		for i, v := range rec {

@@ -1333,7 +1333,7 @@ func (s *Server) handleGovAssetPreview(w http.ResponseWriter, r *http.Request, p
 	case x.FileType != "xlsx":
 		resp["reason"] = "Preview not available for ." + x.FileType + " files."
 	default:
-		book, err := readXLSX(b)
+		book, err := readXLSX(b, s.uploadLimits(a.Org.ID)) // workstream U: the platform organisation's caps (D-028)
 		if err != nil || len(book.Order) == 0 {
 			resp["reason"] = "The workbook could not be read."
 			break
@@ -1372,7 +1372,7 @@ func (s *Server) handleGovAssetLayout(w http.ResponseWriter, r *http.Request, p 
 	}
 	form := map[string]string{"sheet": req["sheet"], "heading_row": req["heading_row"], "group_row": req["group_row"], "title": req["title"], "scope": req["scope"], "target_org_id": req["target_org_id"]}
 	if form["sheet"] == "" {
-		book, err := readXLSX(b)
+		book, err := readXLSX(b, s.uploadLimits(a.Org.ID)) // workstream U: the platform organisation's caps (D-028)
 		if err != nil || len(book.Order) == 0 {
 			return errf(http.StatusUnprocessableEntity, "invalid_file", "the workbook could not be read")
 		}

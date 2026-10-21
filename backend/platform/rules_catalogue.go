@@ -554,7 +554,7 @@ func (s *Server) handleUploadMaster(w http.ResponseWriter, r *http.Request, p pa
 	var table [][]string
 	switch strings.ToLower(filepath.Ext(fh.Filename)) {
 	case ".xlsx":
-		book, err := readXLSX(data)
+		book, err := readXLSX(data, s.uploadLimits(a.Org.ID)) // workstream U: the organisation's caps (D-028)
 		if err != nil {
 			return errf(http.StatusBadRequest, "bad_upload", "%v", err)
 		}
