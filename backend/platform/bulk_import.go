@@ -330,7 +330,7 @@ func (s *Server) handleBulkKinds(w http.ResponseWriter, r *http.Request, _ param
 		out = append(out, map[string]any{"id": k.ID, "title": k.Title, "screen": k.Screen, "capability": k.Cap, "can_commit": a.can(k.Cap),
 			"max_rows": k.maxRows(), "columns": cols, "notes": k.Notes, "template": "/bulk/" + k.ID + "/template.xlsx", "prefill": k.Prefill != nil})
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": out, "limits": map[string]any{"max_bytes": s.kUploadMax()}})
+	writeJSON(w, http.StatusOK, map[string]any{"items": out, "limits": map[string]any{"max_bytes": s.kUploadMax(a.Org.ID)}})
 	return nil
 }
 
@@ -363,7 +363,7 @@ func (s *Server) handleBulkTemplate(k *bulkKind, w http.ResponseWriter, r *http.
 		{"The example row uses synthetic values; replace or delete it before uploading."},
 		{"Upload the file on the " + k.Screen + " screen. Records first shows a preview (add, update, unchanged or error for every row); nothing is saved until you commit, and a file with any error saves nothing."},
 		{"Uploading the same file again changes nothing: rows are matched by their key and reported as unchanged."},
-		{fmt.Sprintf("Limits: %d MB per file, %d data rows.", s.kUploadMax()>>20, k.maxRows())},
+		{fmt.Sprintf("Limits: %d MB per file, %d data rows.", s.kUploadMax(a.Org.ID)>>20, k.maxRows())},
 		{"Control totals (optional): enter the number of data rows you expect in 'Expected rows' at upload; Records compares it with the rows it read."},
 		{""}, {"Column", "Required", "Meaning"}}
 	for _, c := range k.Cols {
@@ -391,7 +391,7 @@ func (s *Server) handleBulkTemplate(k *bulkKind, w http.ResponseWriter, r *http.
 }
 
 func (s *Server) handleBulkCreate(k *bulkKind, w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	maxBytes := s.kUploadMax() // workstream K setting uploads.max_bytes
+	maxBytes := s.kUploadMax(a.Org.ID) // workstream K setting uploads.max_bytes
 	r.Body = http.MaxBytesReader(w, r.Body, maxBytes+64<<10)
 	if err := r.ParseMultipartForm(1 << 20); err != nil {
 		return errf(http.StatusBadRequest, "invalid_upload", "expected multipart/form-data with a 'file' field of at most %d MB", maxBytes>>20)

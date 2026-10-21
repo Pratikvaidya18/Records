@@ -169,7 +169,7 @@ func TestSettingsMakerCheckerOnSensitiveKeys(t *testing.T) {
 		t.Fatalf("sensitive change applied at once: %d %s", r.Status, r.Body)
 	}
 	id := r.json(t)["id"].(string)
-	if got := e.srv.kUploadMax(); got != 50<<20 {
+	if got := e.srv.kUploadMax(""); got != 50<<20 {
 		t.Fatalf("pending change in force: %d", got)
 	}
 	if r := settingsPut(adm, "uploads.max_bytes", map[string]any{"scope": "platform", "value": 30 << 20, "reason": "second request"}); r.Status != 409 {
@@ -191,7 +191,7 @@ func TestSettingsMakerCheckerOnSensitiveKeys(t *testing.T) {
 	if r := checker.do("POST", "/settings/changes/"+id+"/decision", map[string]any{"decision": "approve", "note": "checked"}); r.Status != 200 {
 		t.Fatalf("approve: %d %s", r.Status, r.Body)
 	}
-	if got := e.srv.kUploadMax(); got != 20<<20 {
+	if got := e.srv.kUploadMax(""); got != 20<<20 {
 		t.Fatalf("approved value not in force: %d", got)
 	}
 	// stale: a request made against 20 MB, then the value moves before approval
@@ -513,7 +513,7 @@ func TestSettingsCapabilityAndTenantIsolation(t *testing.T) {
 		t.Fatalf("org_id query let B read A")
 	}
 	// tenants see only per-organisation keys
-	if r := a.do("GET", "/settings", nil); strings.Contains(string(r.Body), "validation.rule_overrides") || strings.Contains(string(r.Body), "uploads.max_bytes") {
+	if r := a.do("GET", "/settings", nil); strings.Contains(string(r.Body), "validation.rule_overrides") || strings.Contains(string(r.Body), "bundles.max_items") { // uploads.max_bytes is shown read-only (D-028)
 		t.Fatalf("tenant sees platform keys")
 	}
 }
