@@ -170,7 +170,7 @@ test('tenant administrator: sees only per-organisation settings, no export; UAT 
     'GET /settings/environment': () => json(200, {environment: 'uat', public: {}, banner: {text: 'UAT environment: synthetic test data only.', differs: [{key: 'tasks.sla_days', label: 'Task due days by severity', value: {critical: 3}, prod_value: {critical: 2}}]}})}});
   await settle();
   expect(w.find('[data-test=io]').exists()).toBe(false);
-  expect(w.find('[data-key="tasks.sla_days"] [data-test=effective]').text()).toContain('built-in default');
+  expect(w.find('[data-key="tasks.sla_days"] [data-test=effective]').text()).toContain('platform default');
   const banner = w.find('[data-test=uat-banner]');
   expect(banner.text()).toContain('UAT environment: synthetic test data only.');
   await banner.find('button').trigger('click');
@@ -285,5 +285,56 @@ test('CL-SEC-01: enrol by QR or key, confirm, keep recovery codes; the prompt sh
   expect(w.find('[data-test=mfa-codes]').text()).toContain('aaaa-bbbb-cccc');
   expect(w.find('[data-test=mfa-status]').text()).toContain('On');
   expect(w.text()).toContain('cannot be turned off');
+  w.unmount();
+});
+
+const uploadCap = (over = {}) => ({key: 'uploads.max_bytes', area: 'Uploads', label: 'Payroll upload size', description: 'Largest file.', kind: 'editable', class: 'business', sensitive: true,
+  decision: {id: 'D-028', title: 'Upload size: 50 MB default; only Karma raises it for an organisation'}, scopes: ['platform', 'environment', 'org'], read_by: 'uploads',
+  schema: {type: 'int', unit: 'bytes', min: 1048576, max: 209715200}, default: 52428800, layers: {}, scheduled: [], pending: [], ...over});
+
+test('D-028 tenant: sees the cap Karma set for the organisation, cannot change it, can ask Karma for more', async () => {
+  const requests = [];
+  const state = {environment: '', environments: ['uat', 'prod'], org_id: 'org-a', platform: false, can_approve: false, areas: ['Uploads'],
+    items: [uploadCap({can_edit: {}, effective: {value: 104857600, source: 'org', scope_id: 'org-a'}})], pending: []};
+  const {w} = await mountAt('/records/workspace/admin/settings', {routes: {...me('company_admin', ['settings.read', 'settings.propose', 'service.request'], {id: 'org-a', name: 'Synthetic Co', kind: 'company'}, 'company'),
+    'GET /settings': () => json(200, state),
+    'POST /service/requests': ({body}) => { requests.push(body); return json(201, {id: 'sr1', status: 'new'}); }}});
+  await vi.waitFor(() => expect(w.find('[data-key="uploads.max_bytes"]').exists()).toBe(true), {timeout: 8000});
+  const card = w.find('[data-key="uploads.max_bytes"]');
+  expect(card.find('[data-test=effective]').text()).toContain('100 MB');
+  expect(card.find('[data-test=effective]').text()).toContain('set by Karma for your organisation');
+  expect(card.findAll('button').some(b => b.text() === 'Change')).toBe(false);
+  await card.findAll('button').find(b => b.text() === 'Request a higher limit').trigger('click');
+  await card.find('textarea[aria-label="Why a higher limit"]').setValue('Our March workbook is 140 MB.');
+  await card.findAll('button').find(b => b.text() === 'Send to Karma').trigger('click'); await settle();
+  expect(requests[0]).toMatchObject({type: 'other'});
+  expect(requests[0].notes).toContain('Our March workbook is 140 MB.');
+  expect(card.text()).toContain('Request sent to Karma');
+  w.unmount();
+});
+
+test('D-028 platform: Karma picks an organisation and requests its higher cap (sent for approval)', async () => {
+  const puts = [];
+  const state = {environment: 'uat', environments: ['uat', 'prod'], org_id: '', platform: true, can_approve: true, areas: ['Uploads'],
+    items: [uploadCap({can_edit: {platform: true, environment: true, org: true}, effective: {value: 52428800, source: 'default'}})], pending: []};
+  const {w} = await mountAt('/records/workspace/admin/settings', {routes: {...me('platform_admin', ['settings.read', 'settings.propose', 'settings.write', 'settings.approve']),
+    'GET /settings': () => json(200, state),
+    'GET /settings/orgs': () => json(200, {items: [{id: 'org-a', name: 'Synthetic Co', kind: 'company'}]}),
+    'PUT /settings/uploads.max_bytes': ({body}) => { puts.push(body); return json(202, {id: 'stc_o', status: 'pending'}); }}});
+  await vi.waitFor(() => expect(w.find('[data-key="uploads.max_bytes"]').exists()).toBe(true), {timeout: 8000});
+  const card = w.find('[data-key="uploads.max_bytes"]');
+  expect(card.find('[data-test=effective]').text()).toContain('50 MB');
+  await card.findAll('button').find(b => b.text() === 'Change').trigger('click');
+  await card.find('select[aria-label="Scope"]').setValue('org');
+  await card.find('input[aria-label="Value"]').setValue(104857600);
+  await card.find('input[aria-label="Reason"]').setValue('Large monthly workbook');
+  await btn(w, 'Request change').trigger('click'); await settle();
+  expect(w.find('[data-test=field-error]').text()).toContain('Choose the organisation.');
+  await card.find('input[aria-label="Find an organisation"]').setValue('Synthetic');
+  await card.find('input[aria-label="Find an organisation"]').trigger('change'); await settle();
+  await card.find('select[aria-label="Organisation"]').setValue('org-a');
+  await btn(w, 'Request change').trigger('click'); await settle();
+  expect(puts[0]).toMatchObject({scope: 'org', scope_id: 'org-a', value: 104857600, reason: 'Large monthly workbook'});
+  expect(w.text()).toContain('waits for approval by a second person');
   w.unmount();
 });

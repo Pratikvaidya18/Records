@@ -99,8 +99,8 @@ func TestUploadLimitsAreSensitiveSettings(t *testing.T) {
 	author := e.persona("author.demo@records.example")
 	checker := e.persona("checker.demo@records.example")
 	e.srv.refreshUploadLimits()
-	if l := xlsxLimits(); l.Cols != 512 || l.Rows != 100000 || l.Cells != 26_000_000 || e.srv.kUploadMax() != 50<<20 {
-		t.Fatalf("defaults %+v %d", l, e.srv.kUploadMax())
+	if l := xlsxLimits(); l.Cols != 512 || l.Rows != 100000 || l.Cells != 26_000_000 || e.srv.kUploadMax("") != 50<<20 {
+		t.Fatalf("defaults %+v %d", l, e.srv.kUploadMax(""))
 	}
 	wide := func(n int) []byte {
 		row := make([]string, n)
