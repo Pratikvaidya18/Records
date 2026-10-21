@@ -64,6 +64,8 @@ at the end; they are not moved.
 | Former file under `DATA_DIR` | Code | Contents |
 |---|---|---|
 | `audit/<org>/<YYYY-MM>.jsonl` and `.head.json` | `admin_audit.go` | Tamper-evident audit trail (line log plus chain head) |
+| `settings/mfa.json` | `mfa.go` | MFA enrolment records |
+| `ocr/<org>/<id>.json` | `ocr.go` | OCR job records (page images are temporary files) |
 | `alerts.json` | `alerts_store.go` | Reminder settings, outbox, alert state |
 | `contractor_compliance.json` | `ccompliance_store.go` | Contractor compliance |
 | `connectors.json` | `connectors.go` | Connector configuration (secret references only), sync history, wage proposal runs and their row tokens |
@@ -116,6 +118,7 @@ They must be shared (Redis or PostgreSQL) only if more than one API instance run
 | `employee_docs/<org>/<run>/v<N>.zip` | Employee document archives |
 | `returnpacks/<org>/<id>.zip`, `workbench/…xlsx`, `notices/<id>.zip`, `gov-assets/`, `freshness_files/` | Generated packs, workbench files, notice packs, template assets |
 | `bulk/<org>/<id>.upload` | A bulk-import upload, until the job ends |
+| `mapping/<org>/<id>.cells.gz` (beside `platform.json`; `store_mapping_cells.go`, U) | Staged mapping cells of an upload, gzip-compressed per upload. The mapping session that points to it is in the state (`review.mapping_sessions`). The file is written atomically (temp file and rename) and survives restarts on both stores; the migration tool counts it with the binaries and leaves it in place. |
 
 ## 4. Migration from files
 
