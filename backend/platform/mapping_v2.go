@@ -291,7 +291,7 @@ func (s *Server) handleMappingUpload(w http.ResponseWriter, r *http.Request, _ p
 	if !a.can("source.write") {
 		return errForbidden("source.write")
 	}
-	maxUploadBytes := s.kUploadMax() // workstream K: uploads.max_bytes (settings.go)
+	maxUploadBytes := s.kUploadMax(a.Org.ID) // workstream K: uploads.max_bytes (settings.go)
 	r.Body = http.MaxBytesReader(w, r.Body, maxUploadBytes+64<<10)
 	if err := r.ParseMultipartForm(maxUploadBytes); err != nil {
 		return errf(http.StatusBadRequest, "invalid_upload", "expected multipart/form-data with a 'file' field of at most %d bytes", maxUploadBytes)

@@ -32,7 +32,7 @@ constant (stays in code). Scope: P platform · Env environment · Org organisati
 | Escalate to administrators after | 3 days overdue | `platform/tasks.go:20` → `tasks.escalate_after_days` | O | as above | P, Env, Org | **Now** |
 | Bundles in progress per org | 3 | `platform/bundles.go:279` (also notices packs) → `bundles.max_active_per_org` | B | settings.write (per org by platform only) | P, Env, Org | **Now** |
 | Items per bundle | 2000 | `platform/bundles.go:25` → `bundles.max_items` | B | settings.write | P, Env | **Now** |
-| Payroll upload size | 10 MB | `platform/datasets.go:16`, `mapping_v2.go` → `uploads.max_bytes` (frontend pre-check follows) | B, sensitive | settings.write + approve | P, Env | **Now** |
+| Payroll upload size (D-028) | 50 MB; Karma may set a higher value for one organisation | `platform/datasets.go:16` → `uploads.max_bytes`, read per organisation in every upload path and the frontend pre-check | B, sensitive | settings.write + approve (platform only; tenants read-only, may request) | P, Env, Org (set by Karma) | **Now** |
 | Pack sync thresholds (Q) | 3 months, 150 registers, link 168 h | `platform/bundle_packs.go:52` → `packs.sync_max_months`, `packs.sync_max_items`, `packs.link_ttl_hours` (env vars stay the fallback) | B | settings.write | P, Env | **Now** |
 | Learned-synonym promotion (S) | 3 orgs; 30-day conflict window | `platform/mapping_learning.go:49` → `mapping.promotion_min_orgs` (sensitive), `mapping.conflict_window_days` | B | settings.write (+ approve) | P, Env | **Now** |
 | Default reminder lead days | 7, 3, 1, 0 | `platform/alerts_rules.go:26` → `reminders.default_lead_days` | B | settings.write | P, Env | **Now** (orgs that saved their own keep theirs) |

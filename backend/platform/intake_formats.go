@@ -125,8 +125,8 @@ func intakeFormats(ocrOK, vlmOK bool) []intakeFormat {
 	}
 }
 
-func (s *Server) handleIntakeFormats(w http.ResponseWriter, r *http.Request, _ params, _ *authCtx) *apiError {
-	writeJSON(w, http.StatusOK, map[string]any{"formats": intakeFormats(s.ocrAvailable()), "max_bytes": s.kUploadMax(), "max_columns": xlsxLimits().Cols, "max_rows": xlsxLimits().Rows,
+func (s *Server) handleIntakeFormats(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	writeJSON(w, http.StatusOK, map[string]any{"formats": intakeFormats(s.ocrAvailable()), "max_bytes": s.kUploadMax(settingOrgOf(a)), "max_columns": xlsxLimits().Cols, "max_rows": xlsxLimits().Rows,
 		"control_totals": "Optional at upload: expected_rows (a number, or Sheet=N;Sheet2=M) and expected_totals (Column=amount or Sheet.Column=amount, separated by ;). A mismatch refuses the upload and saves nothing.",
 		"limits":         map[string]any{"pdf_pages": intakePDFPages, "tables": intakeMaxTables, "rows_per_table": intakeMaxRows}})
 	return nil
@@ -158,7 +158,7 @@ func (s *Server) intakeServe(w http.ResponseWriter, r *http.Request, rte *route,
 		return
 	}
 	s.refreshUploadLimits() // workstream U: column, row and cell caps from the settings registry (xlsx_stream.go)
-	maxBytes := s.kUploadMax()
+	maxBytes := s.kUploadMax(settingOrgOf(a)) // workstream K: per organisation (D-028)
 	body, err := io.ReadAll(io.LimitReader(r.Body, maxBytes+1<<20+1))
 	if err != nil {
 		writeErr(w, errf(http.StatusBadRequest, "invalid_upload", "the upload could not be read"))

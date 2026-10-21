@@ -248,3 +248,15 @@ Owner ruling: users for whom two-factor is required (administrators, approvers a
 capabilities, per `security.mfa_policy`) are prompted to enrol on every screen but are not blocked from working.
 `security.mfa_enforce_unenrolled` stays off. Turning it on remains possible later as a sensitive setting with a
 second approver.
+
+## D-028 Upload size: 50 MB by default; only Karma raises it for an organisation (2026-10-21)
+Owner ruling: the default upload size stays 50 MB (`uploads.max_bytes`). Karma's internal system administrators may
+raise it for a particular organisation from the platform panel (Settings and decisions → Payroll upload size → One
+organisation, with the organisation picker), within the key's range (1–200 MB), with a reason, a second approver
+(sensitive key) and audit. Tenants never raise their own: their administrators see the effective limit and where it
+comes from ("set by Karma for your organisation" or "platform default") read-only, and may file "Request a higher
+limit" as a managed-service request. Every upload path (data upload, column mapping, bulk imports, the intake check)
+and the browser pre-checks resolve the value per organisation: organisation value, then environment, then platform,
+then the default. The column, row and cell caps (`uploads.max_columns/max_rows/max_cells`) stay platform and
+environment settings: the workbook reader applies them process-wide, and a per-organisation value would need the
+limits passed through every reader call (follow-up for workstream U).

@@ -1,0 +1,4 @@
+employee_code,employee_name,father_name,gender,date_of_birth,date_of_joining,designation,department,uan,esic_no,location
+C70001,Vijay Testkumar,Anil Testkumar,M,1981-03-28,2025-09-15,Technician,Operations,998994483257,,Office Z
+C70002,Rekha Dummysingh,Ajay Mockiyer,F,1972-07-13,2022-11-22,Associate,Technology,996651948549,9934502986,Office Z
+C70003,Meena Samplenair,Ravi Placeholdergupta,M,1993-08-06,2013-05-07,Supervisor,Technology,993900481058,,Office Z
