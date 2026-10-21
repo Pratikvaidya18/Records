@@ -21,7 +21,9 @@ const q = ref('');
 const area = ref('');
 const busy = ref(false);
 const editing = ref('');
-const form = reactive({scope: '', env: 'uat', value: null, rows: [], reason: '', note: '', from: '', reset: false, provider: null, to: ''});
+const form = reactive({scope: '', env: 'uat', value: null, rows: [], reason: '', note: '', from: '', reset: false, provider: null, to: '', orgId: '', orgQ: ''});
+const orgs = ref([]); // platform org picker (GET /settings/orgs)
+const raise = reactive({key: '', notes: '', sent: ''}); // tenant: ask Karma for a higher limit
 const testResult = ref(null);
 const SECRET_REF = /^(env:[A-Z][A-Z0-9_]{1,80}|file:\/[A-Za-z0-9._/-]{1,200}|vault:[a-z0-9][a-z0-9/_.-]{1,120})$/;
 const fieldErr = ref('');
@@ -67,6 +69,7 @@ function showValue(it, v) {
 }
 function sourceText(eff) {
   if (!eff) return '';
+  if (st.value && !st.value.platform) return eff.source === 'org' ? 'set by Karma for your organisation' : 'platform default'; // D-028 wording for tenants
   const base = SOURCE_LABEL[eff.source] || eff.source;
   return eff.source === 'environment' ? `${base} ${String(eff.scope_id).toUpperCase()}` : base;
 }
@@ -124,7 +127,16 @@ function localError(it, v) {
   }
   return '';
 }
-const scopeId = () => (form.scope === 'environment' ? form.env : form.scope === 'org' ? (st.value.org_id || '') : '');
+const scopeId = () => (form.scope === 'environment' ? form.env : form.scope === 'org' ? (st.value.platform ? form.orgId : st.value.org_id || '') : '');
+async function findOrgs() {
+  try { orgs.value = (await api('/settings/orgs?q=' + encodeURIComponent(form.orgQ.trim()))).items || []; } catch (e) { err.value = e; }
+}
+async function askHigher(it) {
+  try {
+    await api('/service/requests', {method: 'POST', body: {type: 'other', title: 'Higher limit: ' + it.label, notes: (raise.notes || 'Please raise this limit for our organisation.') + ' (setting ' + it.key + ', now ' + showValue(it, it.effective.value) + ')'}});
+    raise.sent = it.key; raise.key = '';
+  } catch (e) { err.value = e; }
+}
 async function runPreview(it) {
   fieldErr.value = ''; preview.value = null;
   const v = buildValue(it);
@@ -146,6 +158,7 @@ async function save(it) {
     if (local) { fieldErr.value = local; return; }
   }
   if (form.reason.trim().length < 3) { fieldErr.value = 'Say why (3 to 300 characters).'; return; }
+  if (form.scope === 'org' && st.value.platform && !form.orgId) { fieldErr.value = 'Choose the organisation.'; return; }
   busy.value = true;
   try {
     const c = await api(`/settings/${encodeURIComponent(it.key)}`, {method: 'PUT', body});
@@ -308,6 +321,15 @@ async function doImport(apply) {
           <p v-for="s in it.scheduled" :key="s.change_id" class="r-xs r-warn-text">Scheduled from {{ s.effective_from }} ({{ s.scope }} {{ s.scope_id }}): {{ showValue(it, s.value) }}</p>
           <p v-for="c in it.pending" :key="c.id" class="r-xs">Waiting for approval: {{ showValue(it, c.new) }} requested by {{ c.requested_by }}</p>
           <p class="r-xs r-muted">Read by: {{ it.read_by }}</p>
+          <div v-if="!st.platform && !it.can_edit?.org && it.scopes.includes('org')" class="r-xs" data-test="request-higher">
+            <p class="r-muted">Only Karma can change this for your organisation.</p>
+            <p v-if="raise.sent === it.key" class="r-alert r-ok" role="status">Request sent to Karma. You can follow it under Managed service requests.</p>
+            <template v-else-if="raise.key === it.key">
+              <label class="r-field"><span>What do you need, and why?</span><textarea v-model="raise.notes" rows="2" maxlength="1000" aria-label="Why a higher limit"></textarea></label>
+              <button type="button" class="r-btn r-xs r-primary" @click="askHigher(it)">Send to Karma</button>
+            </template>
+            <button v-else type="button" class="r-btn r-xs" @click="raise.key = it.key">Request a higher limit</button>
+          </div>
           <div class="r-set-actions">
             <button v-if="canEditAny(it)" type="button" class="r-btn r-xs" @click="editing === it.key ? (editing = '') : startEdit(it)">{{ editing === it.key ? 'Cancel' : 'Change' }}</button>
             <button type="button" class="r-btn r-xs" @click="openHistory(it)">{{ history.key === it.key ? 'Hide history' : 'History' }}</button>
@@ -317,8 +339,12 @@ async function doImport(apply) {
             <div class="r-form-grid">
               <label class="r-field"><span>Where</span>
                 <select v-model="form.scope" aria-label="Scope">
-                  <option v-for="s in it.scopes.filter(x => it.can_edit[x])" :key="s" :value="s">{{ s === 'org' ? 'This organisation' : s === 'environment' ? 'One environment' : 'Platform (all environments)' }}</option>
+                  <option v-for="s in it.scopes.filter(x => it.can_edit[x])" :key="s" :value="s">{{ s === 'org' ? (st.platform ? 'One organisation (Karma sets it for them)' : 'This organisation') : s === 'environment' ? 'One environment' : 'Platform (all environments)' }}</option>
                 </select></label>
+              <template v-if="form.scope === 'org' && st.platform">
+                <label class="r-field"><span>Find an organisation</span><input v-model="form.orgQ" aria-label="Find an organisation" placeholder="Name or id" @keyup.enter="findOrgs" @change="findOrgs" /></label>
+                <label class="r-field"><span>Organisation</span><select v-model="form.orgId" aria-label="Organisation"><option value="">Choose…</option><option v-for="o in orgs" :key="o.id" :value="o.id">{{ o.name }} ({{ o.kind }})</option></select></label>
+              </template>
               <label v-if="form.scope === 'environment'" class="r-field"><span>Environment</span>
                 <select v-model="form.env" aria-label="Environment"><option v-for="e in st.environments" :key="e" :value="e">{{ e.toUpperCase() }}</option></select></label>
               <label class="r-field"><span>Effective from (optional)</span><input v-model="form.from" type="date" aria-label="Effective from" /></label>
