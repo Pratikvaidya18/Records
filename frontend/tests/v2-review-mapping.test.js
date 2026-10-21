@@ -172,3 +172,37 @@ test('PG-L01/03/04: sheet and header row on upload, header picker on the mapping
   expect(header).toEqual({header_row: 2});
   w.unmount();
 });
+
+test('PG-L11/L13/L06: sheet switcher re-stages another sheet, attendance code table, drift with renamed and empty columns', async () => {
+  let put = null;
+  const choices = [{sheet: 'Leave', score: 3, matched_columns: 3, payroll_columns: 0, rows: 5020, chosen: false}, {sheet: 'Payroll', score: 30, matched_columns: 12, payroll_columns: 9, rows: 90, chosen: true}];
+  const v = {...view, sheet: 'Payroll', sheet_choices: choices,
+    template: {id: 'mpt_1', name: 'C1', version: 1, drift: {changed: true, new_in_file: [], missing_in_file: [], renamed: [{from: 'basic pay', to: 'Basic Salary', field: 'earn_basic'}], new_empty_columns: 110}}};
+  const {w, mock} = await mountAt('/records/workspace/runs/new/mapping', {routes: {
+    'GET /mapping/templates': () => ok({templates: []}),
+    'GET /mapping/attendance-codes': () => ok({codes: {P: 'P', CL: 'L', OD: 'P'}, defaults: {}, organisation: {}, records_codes: ['P', 'A', 'L', 'WO', 'H', 'HD']}),
+    'PUT /mapping/attendance-codes': ({body}) => { put = body; return ok({codes: {P: 'P', CL: 'L', OD: 'P', SH: 'P'}, organisation: {SH: 'P'}, records_codes: ['P', 'A', 'L', 'WO', 'H', 'HD']}); },
+    'POST /mapping/uploads': () => ({status: 201, body: v}),
+    'GET /mapping/batches/bat_1': () => ok({files: [], pack_status: {packs: [], ready: false}}),
+  }});
+  attachFile(w);
+  await btn(w, 'Upload and classify').trigger('click');
+  await settle();
+  const sw = w.find('[data-test=sheet-switch] select');
+  expect(sw.text()).toContain('Payroll');
+  expect(sw.text()).toContain('Leave');
+  await sw.setValue('Leave');
+  await settle();
+  const ups = apiCalls(mock, 'POST', '/mapping/uploads');
+  expect(ups).toHaveLength(2);
+  expect(ups[1].body.get('sheet')).toBe('Leave');
+  expect(w.find('[data-test=drift]').text()).toContain('renamed basic pay → Basic Salary');
+  expect(w.find('[data-test=drift-empty]').text()).toContain('110 new column(s) have no values');
+  expect(w.find('[data-test=att-codes]').text()).toContain('CL → L');
+  await w.find('[data-test=att-code]').setValue('sh');
+  await btn(w, 'Add code').trigger('click');
+  await settle();
+  expect(put).toEqual({codes: {SH: 'P'}});
+  expect(w.find('[data-test=att-codes]').text()).toContain('SH → P (yours)');
+  w.unmount();
+});

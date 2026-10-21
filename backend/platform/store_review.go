@@ -54,10 +54,13 @@ type Approval struct {
 
 // ReviewSettings are an org's review and delivery settings.
 type ReviewSettings struct {
-	OrgID                         string     `json:"org_id"`
-	RequireApprovalBeforeDownload bool       `json:"require_approval_before_download"`
-	UpdatedBy                     string     `json:"updated_by,omitempty"`
-	UpdatedAt                     *time.Time `json:"updated_at,omitempty"`
+	OrgID                         string `json:"org_id"`
+	RequireApprovalBeforeDownload bool   `json:"require_approval_before_download"`
+	// AttendanceCodes are the organisation's own attendance code entries
+	// over the defaults (mapping_lookalike.go, PG-L13).
+	AttendanceCodes map[string]string `json:"attendance_codes,omitempty"`
+	UpdatedBy       string            `json:"updated_by,omitempty"`
+	UpdatedAt       *time.Time        `json:"updated_at,omitempty"`
 }
 
 // ComponentClass is an org's s.2(y) decision for one earning key.
@@ -196,6 +199,7 @@ type MappingVersion struct {
 	SourceFile    string                  `json:"source_file,omitempty"`
 	SourceSheet   string                  `json:"source_sheet,omitempty"`
 	HeaderRow     int                     `json:"header_row,omitempty"` // 1-based header row of the source sheet (PG-L01)
+	Columns       []string                `json:"columns,omitempty"`    // every source header, normalised, in order (drift, PG-L06)
 	ApprovedBy    string                  `json:"approved_by,omitempty"`
 	ApprovedAt    *time.Time              `json:"approved_at,omitempty"`
 }
@@ -279,10 +283,12 @@ type MappingSession struct {
 	// chosen again (PG-L01); released with Cells on conversion.
 	Raw          [][]mapCell `json:"raw,omitempty"`
 	HeaderChosen bool        `json:"header_chosen,omitempty"` // picked by the user or a template
-	CreatedBy    string      `json:"created_by"`
-	CreatedAt    time.Time   `json:"created_at"`
-	ExpiresAt    time.Time   `json:"expires_at"`
-	DatasetID    string      `json:"dataset_id,omitempty"` // set once converted
+	// SheetChoices: with no sheet named, how each sheet scored (PG-L11).
+	SheetChoices []MapSheetChoice `json:"sheet_choices,omitempty"`
+	CreatedBy    string           `json:"created_by"`
+	CreatedAt    time.Time        `json:"created_at"`
+	ExpiresAt    time.Time        `json:"expires_at"`
+	DatasetID    string           `json:"dataset_id,omitempty"` // set once converted
 	// Upload intake (CL-RUN-05): the batch, user overrides and the saved
 	// draft mapping of this file.
 	BatchID    string   `json:"batch_id"`

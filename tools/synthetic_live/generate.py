@@ -347,8 +347,8 @@ def c2(out, rng):
     expect("C2", "Register input Sep.xlsx", "Gratuity", accept=False, error="no_rows")
     expect("C2", "Register input Sep.xlsx", "Leave", accept=True, header_row=1, rows=5020)
     expect("C2", "Register input Sep.xlsx", "Maternity", accept=True, header_row=1, rows=1, shape="sheet name with a trailing space")
-    expect("C2", "Register input Sep.xlsx", None, accept=True, staged_sheet="Leave", gap="PG-L11",
-           shape="no sheet chosen: the largest sheet (leave) is staged, not the payroll sheet")
+    expect("C2", "Register input Sep.xlsx", None, accept=True, staged_sheet="Payroll",
+           shape="no sheet chosen: the payroll-looking sheet is staged, not the largest (leave)")
     expect("C2", "Register input Oct.xlsx", "Payroll", accept=True, header_row=1, rows=90)
     MANIFEST["plans"].append({"client": "C2", "locations": [{"name": n, "state": s} for n, s in sites],
                               "files": [{"file": "Register input Sep.xlsx", "sheet": "Payroll", "period": "2025-09", "save_template": True,
@@ -531,7 +531,7 @@ def c6(out, rng):
         rezip(os.path.join(d, f"Master File {mon}.xlsx"))
         expect("C6", f"Master File {mon}.xlsx", "HeadCountData", accept=True, header_row=1, rows=30, shape="Station / Location / Base all location-like")
         ole_stub(os.path.join(d, f"Salary File {mon}.xlsx"))
-        expect("C6", f"Salary File {mon}.xlsx", accept=False, error="unsupported_file", gap="PG-L07", shape="password-protected workbook (OLE container)")
+        expect("C6", f"Salary File {mon}.xlsx", accept=False, error="password_protected", reason="password-protected", shape="password-protected workbook (OLE container)")
         scanned_jpg(os.path.join(d, f"Muster {mon}.jpg"))
         expect("C6", f"Muster {mon}.jpg", accept=False, error="ocr_unavailable", shape="scanned muster roll image")
     # a 140-column roster export
