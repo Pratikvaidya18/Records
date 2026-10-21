@@ -139,13 +139,31 @@ To make such files readable the worksheet reader now streams the decompressed sh
 Measured on a synthetic 250-column × 100,000-row register (`TestLargeRegister250x100k`): the .xlsx is **130 MB** (so
 it needs `uploads.max_bytes` raised from the 50 MB default; real exports with repeated values compress better), read in
 14–19 s, control totals in 16–21 s (two runs on a shared container), peak heap 2.0 GB. Handler work after reading (mapping session storage, conversion)
-is not included and is the next limit for files of this size (phase 3 PostgreSQL).
+is measured end to end below.
+
+End to end (`RECORDS_SCALE_TESTS=1 go test ./platform -run TestMappingScale250x100k`): a synthetic 250-column ×
+100,000-row register (identity, basic, 240 allowance heads summed into one field, gross, deductions, net; 62 MB as
+.xlsx) through column mapping, conversion, validation and a bundle preview. Before the fix the mapping upload was
+refused (a fixed 5,000-row cap) and, with the cap lifted, its staged cells added about 900 MB to `platform.json` until
+the disk ran out. Staged cells now live in a compressed sidecar (`store_mapping_cells.go`), data rows share the raw
+rows' memory, and the mapping row cap follows `uploads.max_rows`:
+
+| Step | Time | Peak heap |
+|---|---|---|
+| Mapping upload (intake check, read, stage, store) | 38 s | 1.6 GB |
+| Convert to a dataset (100,000 employees) | 26 s | 2.0 GB |
+| Validation, free tier (F's engine) | 2 min 41 s – 2 min 59 s | 3.4–3.7 GB |
+| Bundle preview (quick bundle, this month's registers) | 0.02 s | 0.8 GB |
+
+`platform.json` after conversion: 46 MB (the dataset; staged cells are removed on conversion). Upload and conversion
+stay near the reading figure; validation is the step that goes past it (to F, open item).
 
 ## 7. Open items
 
-- Handwriting needs a deployed vision-language endpoint, then a benchmark with `tools/ocr_bench` (GAPS PG-U1).
-- A 250 × 100,000 register is read in about 15 s with about 2 GB of heap; several at once need a larger host or
-  phase 3's streaming into PostgreSQL.
+- Validation of a 100,000-employee month takes about 3 minutes and 3.7 GB of heap (F's engine holds the whole dataset
+  and its findings); to F: evaluate per location or in employee chunks. Datasets still live in `platform.json` (46 MB
+  for this one), rewritten on every store write until phase 3 PostgreSQL.
+- Handwriting: waiting for the AI workstream's vision endpoint (contract in CONTRACTS_PHASE2.md, workstream U notes).
 - Bulk "mark filed" keeps C's rule that the acknowledgment PDF must be attached first; a bulk PDF attach (zip of
   PDFs named by return id) would complete it.
 - Employee transfers: the bulk change sets the home location and records the move in the posting details. When

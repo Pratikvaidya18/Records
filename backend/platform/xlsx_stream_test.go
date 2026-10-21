@@ -125,7 +125,9 @@ func TestUploadLimitsAreSensitiveSettings(t *testing.T) {
 		t.Fatalf("approve: %d %s", r.Status, r.Body)
 	}
 	e.srv.refreshUploadLimits()
-	t.Cleanup(func() { setXLSXLimits(xlsxLimitSet{Rows: xlsxDefaultRows, Cols: xlsxDefaultCols, Cells: xlsxDefaultCells}) })
+	t.Cleanup(func() {
+		setXLSXLimits(xlsxLimitSet{Rows: xlsxDefaultRows, Cols: xlsxDefaultCols, Cells: xlsxDefaultCells})
+	})
 	if _, err := readXLSX(wide(250)); err == nil || !strings.Contains(err.Error(), "more than 200 columns") {
 		t.Fatalf("approved cap not applied: %v", err)
 	}

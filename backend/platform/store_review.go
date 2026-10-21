@@ -654,18 +654,26 @@ func (f *FileStore) DeleteSynonym(orgID, id string) error {
 	return rvDelete(f, mSynonyms, oSynonym, orgID, id)
 }
 
-// PutMappingSession stores a staged upload and prunes expired ones.
+// PutMappingSession stores a staged upload and prunes expired ones. The
+// cells go to a sidecar file (store_mapping_cells.go, workstream U).
 func (f *FileStore) PutMappingSession(m MappingSession) error {
-	return f.mutate(func(st *fileState) (func(), error) {
+	m, err := f.putMapCellsSidecar(m)
+	if err != nil {
+		return err
+	}
+	var pruned []MappingSession
+	err = f.mutate(func(st *fileState) (func(), error) {
 		mm := st.Review.Sessions
 		if old, ok := mm[m.ID]; ok && old.OrgID != m.OrgID {
 			return nil, ErrNotFound
 		}
 		undo := []func(){restoreKey(mm, m.ID)}
 		now := f.clock()
+		pruned = pruned[:0]
 		for k, v := range mm {
 			if k != m.ID && !v.ExpiresAt.After(now) {
 				undo = append(undo, restoreKey(mm, k))
+				pruned = append(pruned, v)
 				delete(mm, k)
 			}
 		}
@@ -676,12 +684,25 @@ func (f *FileStore) PutMappingSession(m MappingSession) error {
 			}
 		}, nil
 	})
+	if err == nil {
+		for _, v := range pruned {
+			f.removeMapCellsSidecar(v.OrgID, v.ID)
+		}
+	}
+	return err
 }
+
+// ListMappingSessions lists sessions without their staged cells (metadata);
+// MappingSession returns one session with its cells.
 func (f *FileStore) ListMappingSessions(orgID string) ([]MappingSession, error) {
 	return rvList(f, mSessions, oSession, orgID, func(a, b MappingSession) bool { return a.CreatedAt.Before(b.CreatedAt) }), nil
 }
 func (f *FileStore) MappingSession(orgID, id string) (MappingSession, error) {
-	return rvGet(f, mSessions, oSession, orgID, id)
+	m, err := rvGet(f, mSessions, oSession, orgID, id)
+	if err != nil {
+		return m, err
+	}
+	return f.loadMapCellsSidecar(m)
 }
 
 // clientScope is the client entity a consultant is working in, else "":
