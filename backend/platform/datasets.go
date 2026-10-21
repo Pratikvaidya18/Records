@@ -147,7 +147,7 @@ func (s *Server) handleInputTemplate(w http.ResponseWriter, r *http.Request, _ p
 }
 
 func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	maxUploadBytes := s.kUploadMax() // workstream K: uploads.max_bytes (settings.go)
+	maxUploadBytes := s.kUploadMax(a.Org.ID) // workstream K: uploads.max_bytes (settings.go)
 	r.Body = http.MaxBytesReader(w, r.Body, maxUploadBytes+64<<10)
 	if err := r.ParseMultipartForm(maxUploadBytes); err != nil {
 		var tooBig *http.MaxBytesError
