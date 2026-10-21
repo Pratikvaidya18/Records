@@ -13,15 +13,26 @@ Requirements: Docker Engine 24 or later with the Compose plugin, 4 CPU, 8 GB RAM
 ```sh
 git clone <repository> records && cd records
 cd deploy
-docker compose up -d --build        # builds deploy/Dockerfile from the repository root (about 2 minutes once the base images are cached)
+mkdir -p secrets && umask 077
+openssl rand -hex 24 > secrets/postgres_password
+printf 'postgres://records:%s@postgres:5432/records?sslmode=disable\n' "$(cat secrets/postgres_password)" > secrets/records_pg_dsn
+docker compose up -d --build        # PostgreSQL first (health-checked), then Records; about 2 minutes once the base images are cached
 docker compose logs -f records      # wait for "Synthetic development API on http://0.0.0.0:8080"
 ```
+
+- State (accounts, organisations, datasets, bundles, approvals, audit trail, jobs) is in the `postgres` service
+  (volume `records-pg`). Records applies its schema migrations itself at start-up. Generated and uploaded files
+  (PDF, XLSX, ZIP, evidence) stay in the `records-data` volume. The DSN reaches Records only as a secret file
+  (`RECORDS_PG_DSN_FILE`); never put it in `environment:`.
+- Moving an existing file-based UAT server to PostgreSQL: stop Records, run
+  `docker compose run --rm --entrypoint /app/records-pgmigrate records -data-dir /data/v2 -report /data/pg-migration-report.json`
+  (exit status 0 only when every count and hash matched), then start it again. The files are left untouched.
 
 - The service listens on `127.0.0.1:8080` of the UAT host only. Put a TLS reverse proxy (nginx, Caddy) in front of it for testers, then set `RECORDS_SECURE_COOKIES: "true"` in `deploy/compose.yaml`.
 - To mark the server as UAT (a banner on every signed-in screen lists the settings that differ from production), add `RECORDS_ENV: "uat"` under `environment:` in `deploy/compose.yaml` or in a `compose.override.yaml`.
 - Optional, for the signing checks in 3.9: mount a throwaway test certificate and set `RECORDS_SIGN_PROVIDER: "pem"`, `RECORDS_SIGN_CERT_FILE` and `RECORDS_SIGN_KEY_FILE` (see `docs/project/DECISIONS.md`, signing). Never use a real DSC on UAT. Without it, Employee documents says "Signing is off".
 - Behind a TLS-intercepting proxy the build needs the proxy build args and `--secret id=extra_ca,src=<ca-bundle>` (see the header of `deploy/Dockerfile`).
-- Data lives in the `records-data` volume. To start again from a clean demo: `docker compose down -v && docker compose up -d`.
+- Data lives in the `records-pg` (state) and `records-data` (files) volumes. To start again from a clean demo: `docker compose down -v && docker compose up -d`.
 - Health check: `curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/api/v2/plans` returns `200` (there is no separate health endpoint).
 - Known limitation of the image: LibreOffice is not installed, so display notices are produced as DOCX only (no PDF of each notice). Registers, returns and employee documents print as PDF with the pinned Chromium.
 

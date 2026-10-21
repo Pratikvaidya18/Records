@@ -176,7 +176,7 @@ func (m *mastersStore) get(orgID string) (workforce.OrgMasters, error) {
 
 func (m *mastersStore) load(orgID string) (workforce.OrgMasters, error) {
 	var out workforce.OrgMasters
-	b, err := os.ReadFile(m.path(orgID))
+	b, err := readDoc(m.path(orgID))
 	if errors.Is(err, os.ErrNotExist) {
 		return out, nil
 	}
@@ -204,7 +204,7 @@ func (m *mastersStore) update(orgID string, fn func(*workforce.OrgMasters)) (wor
 	if err != nil {
 		return cur, fmt.Errorf("encode masters of %s: %w", orgID, err)
 	}
-	if err := writeFileAtomic(m.path(orgID), b); err != nil {
+	if err := writeDoc(m.path(orgID), b); err != nil {
 		return cur, fmt.Errorf("write masters of %s: %w", orgID, err)
 	}
 	return cur, nil

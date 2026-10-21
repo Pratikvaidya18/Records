@@ -98,7 +98,7 @@ func (m *mfaFileStore) load() {
 		return
 	}
 	m.loaded, m.recs = true, map[string]MFARecord{}
-	if b, err := os.ReadFile(m.path); err == nil {
+	if b, err := readDoc(m.path); err == nil {
 		_ = json.Unmarshal(b, &m.recs)
 	}
 }
@@ -132,7 +132,7 @@ func (m *mfaFileStore) update(userID string, fn func(r *MFARecord) error) (MFARe
 	if err := os.MkdirAll(filepath.Dir(m.path), 0o700); err != nil {
 		return r, fmt.Errorf("create mfa directory: %w", err)
 	}
-	if err := writeFileAtomic(m.path, b); err != nil {
+	if err := writeDoc(m.path, b); err != nil {
 		return r, fmt.Errorf("write mfa: %w", err)
 	}
 	m.recs = next

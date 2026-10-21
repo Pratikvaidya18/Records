@@ -444,7 +444,7 @@ func (s *Server) ocrSave(r *OCRRecord) error {
 	}
 	ocrStoreMu.Lock()
 	defer ocrStoreMu.Unlock()
-	return writeFileAtomic(p, b)
+	return writeDoc(p, b)
 }
 
 func (s *Server) ocrLoad(orgID, id string) (*OCRRecord, error) {
@@ -453,7 +453,7 @@ func (s *Server) ocrLoad(orgID, id string) (*OCRRecord, error) {
 		return nil, err
 	}
 	ocrStoreMu.Lock()
-	b, err := os.ReadFile(p)
+	b, err := readDoc(p)
 	ocrStoreMu.Unlock()
 	if err != nil {
 		return nil, ErrNotFound
@@ -469,10 +469,13 @@ func (s *Server) ocrList(orgID string) []*OCRRecord {
 	if !validID(orgID) {
 		return nil
 	}
-	ents, _ := os.ReadDir(filepath.Join(s.cfg.DataDir, "ocr", orgID))
+	paths, _ := listDocs(filepath.Join(s.cfg.DataDir, "ocr", orgID))
 	var out []*OCRRecord
-	for _, e := range ents {
-		if r, err := s.ocrLoad(orgID, strings.TrimSuffix(e.Name(), ".json")); err == nil {
+	for _, p := range paths {
+		if filepath.Ext(p) != ".json" {
+			continue
+		}
+		if r, err := s.ocrLoad(orgID, strings.TrimSuffix(filepath.Base(p), ".json")); err == nil {
 			out = append(out, r)
 		}
 	}

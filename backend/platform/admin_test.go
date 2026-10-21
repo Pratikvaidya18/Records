@@ -232,7 +232,7 @@ func TestAuditChainTamperDetectionAndNoBodies(t *testing.T) {
 	}
 	month := e.clock.Now().Format("2006-01")
 	logPath := filepath.Join(e.dir, "audit", c.org, month+".jsonl")
-	raw, err := os.ReadFile(logPath)
+	raw, err := readDoc(logPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -248,9 +248,7 @@ func TestAuditChainTamperDetectionAndNoBodies(t *testing.T) {
 	lines := bytes.Split(bytes.TrimSuffix(raw, []byte("\n")), []byte("\n"))
 	check := func(name string, content []byte, wantSeq float64, wantProblem string) {
 		t.Helper()
-		if err := os.WriteFile(logPath, content, 0o600); err != nil {
-			t.Fatal(err)
-		}
+		tamperDoc(t, logPath, content)
 		v := c.do("GET", "/audit/verify?month="+month, nil).json(t)
 		f := v["files"].([]any)[0].(map[string]any)
 		if v["ok"] != false || f["ok"] != false || f["bad_seq"].(float64) != wantSeq || !strings.Contains(f["problem"].(string), wantProblem) {
@@ -272,7 +270,7 @@ func TestAuditChainTamperDetectionAndNoBodies(t *testing.T) {
 	check("truncate", join(lines[:len(lines)-1]), float64(len(lines)-1), "truncated or edited")
 	// restored: valid again
 	check2 := func() {
-		_ = os.WriteFile(logPath, raw, 0o600)
+		tamperDoc(t, logPath, raw)
 	}
 	check2()
 	if v := c.do("GET", "/audit/verify", nil).json(t); v["ok"] != true {

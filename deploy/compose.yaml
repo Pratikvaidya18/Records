@@ -1,8 +1,34 @@
 # Synthetic-data demonstration. Do not load real employee data.
+#
+# State is in PostgreSQL (service "postgres"); PDF, XLSX, ZIP and uploaded
+# evidence stay in the records-data volume (the byte store). Before the first
+# start create the two secret files (never commit them; deploy/secrets/ is
+# git-ignored):
+#   deploy/secrets/postgres_password   a long random password
+#   deploy/secrets/records_pg_dsn      postgres://records:<same password>@postgres:5432/records?sslmode=disable
+# Set RECORDS_STORE to "file" to run without PostgreSQL (development).
 services:
+  postgres:
+    image: postgres:16.15-bookworm # exact version; pin the digest with `docker compose pull` before production
+    environment:
+      POSTGRES_USER: records
+      POSTGRES_DB: records
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets: [postgres_password]
+    volumes: ["records-pg:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U records -d records -h 127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # Not published: reachable only by the records service on the compose network.
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
   records:
     build: { context: .., dockerfile: deploy/Dockerfile }
     image: records-demo:local
+    depends_on:
+      postgres: { condition: service_healthy }
     # Loopback only: put a TLS-terminating proxy in front before exposing it,
     # and then set RECORDS_SECURE_COOKIES to "true".
     ports: ["127.0.0.1:8080:8080"]
@@ -15,10 +41,18 @@ services:
       # with networking disabled; see docs/project/DECISIONS.md D-010.
       RECORDS_CHROMIUM_NO_SANDBOX: "acknowledged-controlled-html"
       RECORDS_SECURE_COOKIES: "false" # "true" once served over HTTPS
+      RECORDS_STORE: "postgres"
+      RECORDS_PG_DSN_FILE: /run/secrets/records_pg_dsn # a reference to the secret, never the DSN itself
+      RECORDS_PG_NAMESPACE: "records"
+    secrets: [records_pg_dsn]
     volumes: ["records-data:/data"]
     init: true
     read_only: true
     tmpfs: ["/tmp"]
     security_opt: ["no-new-privileges:true"]
+secrets:
+  postgres_password: { file: ./secrets/postgres_password }
+  records_pg_dsn: { file: ./secrets/records_pg_dsn }
 volumes:
   records-data: {}
+  records-pg: {}

@@ -42,6 +42,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"path/filepath"
 	"regexp"
 	"sort"
 	"strconv"
@@ -145,8 +146,56 @@ func (s *Server) wagesBridge() (*wagesRuntime, error) {
 		return nil, err
 	}
 	rt.svc, rt.auth = svc, auth
+	if err := s.wagesRestore(rt); err != nil {
+		return nil, err
+	}
 	h.wages = rt
 	return rt, nil
+}
+
+// wagesStatePath holds the bridge's lifecycle state (snapshots, proposals,
+// approvals, results), so a proposal survives a restart between proposing,
+// reviewing and applying.
+func (s *Server) wagesStatePath() string {
+	return filepath.Join(s.cfg.DataDir, "connectors", "wagebridge.json")
+}
+
+// wagesRestore reloads the bridge state and the row tokens of every open
+// snapshot (kept with the runs in the connector store).
+func (s *Server) wagesRestore(rt *wagesRuntime) error {
+	b, err := readDoc(s.wagesStatePath())
+	switch {
+	case errors.Is(err, os.ErrNotExist):
+	case err != nil:
+		return fmt.Errorf("wages bridge state: %w", err)
+	default:
+		var st wagebridge.State
+		if err := json.Unmarshal(b, &st); err != nil {
+			return fmt.Errorf("wages bridge state: %w", err)
+		}
+		rt.svc.Restore(st)
+	}
+	cs, err := s.connStore()
+	if err != nil {
+		return err
+	}
+	cs.read(func(x *connectorsState) {
+		for _, toks := range x.WageTokens {
+			for k, v := range toks {
+				rt.tokens[k] = v
+			}
+		}
+	})
+	return nil
+}
+
+// wagesSave persists the bridge state after a lifecycle step.
+func (s *Server) wagesSave(rt *wagesRuntime) error {
+	b, err := json.Marshal(rt.svc.Export())
+	if err != nil {
+		return err
+	}
+	return writeDoc(s.wagesStatePath(), b)
 }
 
 // ---------- identity bridge ----------
@@ -575,6 +624,9 @@ func (s *Server) handleWagesPropose(w http.ResponseWriter, r *http.Request, _ pa
 		snapTokens[row.Token] = rt.tokens[row.Token]
 	}
 	rt.mu.Unlock()
+	if err := s.wagesSave(rt); err != nil {
+		return errf(http.StatusInternalServerError, "store_failed", "the proposal could not be recorded")
+	}
 	st, _ := s.connStore()
 	if err := st.mutate(func(x *connectorsState) error {
 		if prev, ok := x.WageRuns[run.ID]; ok {
@@ -660,6 +712,9 @@ func (s *Server) wagesStep(w http.ResponseWriter, r *http.Request, p params, a *
 			return repoErr(err)
 		}
 		run.Status, run.ResultDataset, run.Invalidated, run.UpdatedAt = "applied", cand.ID, res.InvalidatedBindings, now
+	}
+	if err := s.wagesSave(rt); err != nil {
+		return errf(http.StatusInternalServerError, "store_failed", "the proposal could not be updated")
 	}
 	st, _ := s.connStore()
 	if err := st.mutate(func(x *connectorsState) error { x.WageRuns[run.ID] = run; return nil }); err != nil {

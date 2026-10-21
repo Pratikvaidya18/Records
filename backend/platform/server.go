@@ -7,8 +7,10 @@
 package platform
 
 import (
+	"context"
 	"errors"
 	"net/http"
+	"os"
 	"path/filepath"
 	"sync"
 	"time"
@@ -22,6 +24,9 @@ type Config struct {
 	Clock            func() time.Time
 	SecureCookies    bool
 	TestModePayments bool
+	// Store selects files or PostgreSQL (docstore_pg.go). Empty Kind reads
+	// RECORDS_STORE / RECORDS_PG_DSN_FILE / RECORDS_PG_NAMESPACE.
+	Store StoreConfig
 }
 
 // Server serves the v2 API. Create with NewServer; call Close to stop the
@@ -53,6 +58,8 @@ type Server struct {
 	cc         ccHolder         // workstream Y: contractor compliance (ccompliance*.go)
 	alerts     alertsHolder     // phase 2 N: compliance alerts and reminders (alerts.go)
 	conns      connectorsHolder // workstream I: connectors (connectors.go)
+	pg         *pgDocs          // PostgreSQL store when RECORDS_STORE=postgres (docstore_pg.go)
+	closeOnce  sync.Once
 }
 
 // NewServer opens the store under cfg.DataDir and starts the bundle worker
@@ -67,11 +74,34 @@ func NewServer(cfg Config, lib workforce.Library, r workforce.Renderer, c workfo
 	if cfg.Clock == nil {
 		cfg.Clock = time.Now
 	}
+	if cfg.Store.Kind == "" {
+		sc, err := StoreConfigFromEnv(os.Getenv)
+		if err != nil {
+			return nil, err
+		}
+		cfg.Store = sc
+	}
+	var pg *pgDocs
+	if cfg.Store.Kind == "postgres" {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+		d, err := openPGDocs(ctx, cfg.Store, cfg.DataDir)
+		cancel()
+		if err != nil {
+			return nil, err
+		}
+		pg = d
+		registerDocRoot(cfg.DataDir, d)
+	}
 	repo, err := OpenFileStore(cfg.DataDir, cfg.Clock)
 	if err != nil {
+		if pg != nil {
+			unregisterDocRoot(cfg.DataDir)
+			pg.close()
+		}
 		return nil, err
 	}
 	s := &Server{previewSem: make(chan struct{}, maxConcurrentPreviews),
+		pg:      pg,
 		cfg:     cfg,
 		repo:    repo,
 		arts:    fsArtifacts{root: filepath.Clean(cfg.DataDir)},
@@ -99,8 +129,11 @@ func NewServer(cfg Config, lib workforce.Library, r workforce.Renderer, c workfo
 // without the /api/v2 prefix stripped.
 func (s *Server) Handler() http.Handler { return s.router }
 
-// Close stops the bundle workers (in-flight items finish first).
-func (s *Server) Close() {
+// Close stops the bundle workers (in-flight items finish first). It may be
+// called more than once.
+func (s *Server) Close() { s.closeOnce.Do(s.close) }
+
+func (s *Server) close() {
 	s.stopQuick() // phase 2 Q: before the workers, so no scheduled bundle is queued after they stop
 	s.jobs.stop()
 	s.stopNotices()
@@ -109,6 +142,10 @@ func (s *Server) Close() {
 	s.stopAlerts()     // phase 2 N: reminder scheduler (alerts.go)
 	s.stopBulk()       // workstream U: bulk import jobs (bulk_import.go)
 	s.stopConnectors() // workstream I: scheduled connector syncs (connectors.go)
+	if s.pg != nil {   // after every writer has stopped
+		unregisterDocRoot(s.cfg.DataDir)
+		s.pg.close()
+	}
 }
 
 func (s *Server) now() time.Time { return s.cfg.Clock().UTC() }

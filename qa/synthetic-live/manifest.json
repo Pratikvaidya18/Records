@@ -1,0 +1,1193 @@
+{
+ "files": [
+  {
+   "accept": true,
+   "client": "C1",
+   "columns": 80,
+   "file": "Salary_Register_Dec.xlsx",
+   "header_row": 1,
+   "rows": 40,
+   "sheet": "ENTITY A"
+  },
+  {
+   "accept": true,
+   "client": "C1",
+   "columns": 63,
+   "file": "Salary_Register_Nov.xlsx",
+   "header_row": 3,
+   "rows": 40,
+   "shape": "two title rows above the header",
+   "sheet": "ENTITY A"
+  },
+  {
+   "accept": true,
+   "client": "C1",
+   "file": "Salary_Register_Nov.xlsx",
+   "header_row": 3,
+   "rows": 40,
+   "shape": "sheet name with a trailing space",
+   "sheet": "ENTITY B"
+  },
+  {
+   "accept": true,
+   "client": "C1",
+   "columns": 190,
+   "file": "Salary_Register_Apr_wide.xlsx",
+   "header_row": 4,
+   "rows": 40,
+   "shape": "190-column register with three title rows (accepted since the 512-column limit)",
+   "sheet": "ENTITY A"
+  },
+  {
+   "accept": true,
+   "client": "C1",
+   "file": "Attendance_Register_Jan.xlsx",
+   "header_row": 2,
+   "rows": 5050,
+   "shape": "5,050-row attendance sheet (accepted since the 100,000-row limit)",
+   "sheet": "Attendance Report Jan"
+  },
+  {
+   "accept": true,
+   "client": "C1",
+   "file": "Attendance_Register_Jan.xlsx",
+   "header_row": 2,
+   "rows": 40,
+   "shape": "title row; day columns 1..31 with P/A/WO/H/CL/SL/PL/HD/OD",
+   "sheet": "Site A"
+  },
+  {
+   "accept": true,
+   "client": "C1",
+   "file": "Maternity_list.xlsx",
+   "header_row": 2,
+   "rows": 6,
+   "sheet": "Sheet1"
+  },
+  {
+   "accept": true,
+   "client": "C2",
+   "file": "Register_input_Sep.xlsx",
+   "header_row": 1,
+   "rows": 90,
+   "sheet": "Payroll"
+  },
+  {
+   "accept": false,
+   "client": "C2",
+   "error": "no_rows",
+   "file": "Register_input_Sep.xlsx",
+   "sheet": "Gratuity"
+  },
+  {
+   "accept": true,
+   "client": "C2",
+   "file": "Register_input_Sep.xlsx",
+   "header_row": 1,
+   "rows": 5020,
+   "sheet": "Leave"
+  },
+  {
+   "accept": true,
+   "client": "C2",
+   "file": "Register_input_Sep.xlsx",
+   "header_row": 1,
+   "rows": 1,
+   "shape": "sheet name with a trailing space",
+   "sheet": "Maternity"
+  },
+  {
+   "accept": true,
+   "client": "C2",
+   "file": "Register_input_Sep.xlsx",
+   "gap": "PG-L11",
+   "shape": "no sheet chosen: the largest sheet (leave) is staged, not the payroll sheet",
+   "staged_sheet": "Leave"
+  },
+  {
+   "accept": true,
+   "client": "C2",
+   "file": "Register_input_Oct.xlsx",
+   "header_row": 1,
+   "rows": 90,
+   "sheet": "Payroll"
+  },
+  {
+   "accept": true,
+   "client": "C3",
+   "file": "Salary_Register_Sep.xlsx",
+   "header_row": 1,
+   "rows": 61,
+   "shape": "dd/mm/yyyy text dates; numeric month; TOTAL footer row",
+   "sheet": "REGISTER"
+  },
+  {
+   "accept": false,
+   "client": "C3",
+   "error": "no_header",
+   "file": "Salary_Register_Sep.xlsx",
+   "sheet": "Sheet2"
+  },
+  {
+   "accept": true,
+   "client": "C3",
+   "file": "Salary_Register_Oct.xlsx",
+   "header_row": 1,
+   "rows": 61,
+   "shape": "dd/mm/yyyy text dates; numeric month; TOTAL footer row",
+   "sheet": "REGISTER"
+  },
+  {
+   "accept": false,
+   "client": "C3",
+   "error": "no_header",
+   "file": "Salary_Register_Oct.xlsx",
+   "sheet": "Sheet2"
+  },
+  {
+   "accept": true,
+   "client": "C3",
+   "file": "Leave_Register.xlsx",
+   "header_row": 2,
+   "rows": 60,
+   "shape": "sheet name with a trailing space",
+   "sheet": "May-25"
+  },
+  {
+   "accept": true,
+   "client": "C4",
+   "file": "Salary_Register_Group2_Oct.xlsx",
+   "header_row": 4,
+   "rows": 50,
+   "shape": "title rows then a blank row above the header",
+   "sheet": "Sheet1"
+  },
+  {
+   "accept": true,
+   "client": "C4",
+   "file": "Exit_Report.xlsx",
+   "header_row": 1,
+   "rows": 30,
+   "shape": "blank shared-string cells <c t=\"s\"></c>",
+   "sheet": "Sheet1"
+  },
+  {
+   "accept": true,
+   "client": "C4",
+   "file": "New_Joiners_Report.xlsx",
+   "header_row": 1,
+   "rows": 40,
+   "shape": "blank shared-string cells <c t=\"s\"></c>",
+   "sheet": "Sheet1"
+  },
+  {
+   "accept": true,
+   "client": "C4",
+   "file": "Leave_Tracker.xlsx",
+   "header_row": 6,
+   "rows": 20,
+   "shape": "legend block above the table",
+   "sheet": "Leave_Tracker_Jan'25"
+  },
+  {
+   "accept": true,
+   "client": "C5",
+   "file": "Crew_wages_V1_Sep.xlsx",
+   "header_row": 8,
+   "rows": 16,
+   "shape": "seven-row title block",
+   "sheet": "POB Crew Wages Sep"
+  },
+  {
+   "accept": false,
+   "client": "C5",
+   "error": "no_rows",
+   "file": "Crew_wages_V1_Sep.xlsx",
+   "shape": "sheet name with a leading space is found (two-row summary has no data rows)",
+   "sheet": "POB Summery"
+  },
+  {
+   "accept": false,
+   "client": "C5",
+   "error": "ocr_unavailable",
+   "file": "Timesheet_V1_Sep.pdf",
+   "shape": "scanned PDF without text"
+  },
+  {
+   "accept": true,
+   "client": "C5",
+   "file": "Crew_wages_V2_Sep.xlsx",
+   "header_row": 8,
+   "rows": 16,
+   "shape": "seven-row title block",
+   "sheet": "POB Crew Wages Sep"
+  },
+  {
+   "accept": false,
+   "client": "C5",
+   "error": "no_rows",
+   "file": "Crew_wages_V2_Sep.xlsx",
+   "shape": "sheet name with a leading space is found (two-row summary has no data rows)",
+   "sheet": "POB Summery"
+  },
+  {
+   "accept": false,
+   "client": "C5",
+   "error": "ocr_unavailable",
+   "file": "Timesheet_V2_Sep.pdf",
+   "shape": "scanned PDF without text"
+  },
+  {
+   "accept": true,
+   "client": "C6",
+   "file": "Roster_Station_AAA_Sep.xlsx",
+   "header_row": 6,
+   "rows": 15,
+   "shape": "five-row title block; shift codes per day",
+   "sheet": "Template"
+  },
+  {
+   "accept": true,
+   "client": "C6",
+   "file": "Roster_Station_BBB_Sep.xlsx",
+   "header_row": 6,
+   "rows": 15,
+   "shape": "five-row title block; shift codes per day",
+   "sheet": "Template"
+  },
+  {
+   "accept": true,
+   "client": "C6",
+   "file": "Master_File_Sep.xlsx",
+   "header_row": 1,
+   "rows": 30,
+   "shape": "Station / Location / Base all location-like",
+   "sheet": "HeadCountData"
+  },
+  {
+   "accept": false,
+   "client": "C6",
+   "error": "unsupported_file",
+   "file": "Salary_File_Sep.xlsx",
+   "gap": "PG-L07",
+   "shape": "password-protected workbook (OLE container)"
+  },
+  {
+   "accept": false,
+   "client": "C6",
+   "error": "ocr_unavailable",
+   "file": "Muster_Sep.jpg",
+   "shape": "scanned muster roll image"
+  },
+  {
+   "accept": true,
+   "client": "C6",
+   "file": "Roster_Station_AAA_Oct.xlsx",
+   "header_row": 6,
+   "rows": 15,
+   "shape": "five-row title block; shift codes per day",
+   "sheet": "Template"
+  },
+  {
+   "accept": true,
+   "client": "C6",
+   "file": "Roster_Station_BBB_Oct.xlsx",
+   "header_row": 6,
+   "rows": 15,
+   "shape": "five-row title block; shift codes per day",
+   "sheet": "Template"
+  },
+  {
+   "accept": true,
+   "client": "C6",
+   "file": "Master_File_Oct.xlsx",
+   "header_row": 1,
+   "rows": 30,
+   "shape": "Station / Location / Base all location-like",
+   "sheet": "HeadCountData"
+  },
+  {
+   "accept": false,
+   "client": "C6",
+   "error": "unsupported_file",
+   "file": "Salary_File_Oct.xlsx",
+   "gap": "PG-L07",
+   "shape": "password-protected workbook (OLE container)"
+  },
+  {
+   "accept": false,
+   "client": "C6",
+   "error": "ocr_unavailable",
+   "file": "Muster_Oct.jpg",
+   "shape": "scanned muster roll image"
+  },
+  {
+   "accept": true,
+   "client": "C6",
+   "file": "Roster_export_wide.xlsx",
+   "header_row": 1,
+   "rows": 5,
+   "shape": "140-column roster export",
+   "sheet": "Export"
+  },
+  {
+   "accept": true,
+   "client": "C7",
+   "columns": 247,
+   "file": "Register_Details_wide.csv",
+   "header_row": 1,
+   "rows": 2,
+   "shape": "247-column CSV export"
+  },
+  {
+   "accept": true,
+   "client": "C7",
+   "columns": 247,
+   "file": "Register_Details_wide_b.csv",
+   "header_row": 1,
+   "rows": 1,
+   "shape": "247-column CSV export"
+  },
+  {
+   "accept": false,
+   "client": "C7",
+   "columns": 513,
+   "error": "invalid_upload",
+   "file": "Register_Details_over_limit.csv",
+   "reason": "columns",
+   "shape": "513-column export: over the default 512-column setting"
+  },
+  {
+   "accept": false,
+   "client": "C7",
+   "error": "no_rows",
+   "file": "Leave_Details_empty.csv"
+  },
+  {
+   "accept": true,
+   "client": "C7",
+   "file": "Leave_Details.csv",
+   "header_row": 1,
+   "rows": 3
+  },
+  {
+   "accept": true,
+   "client": "C7",
+   "file": "Master_narrow.csv",
+   "header_row": 1,
+   "rows": 3
+  }
+ ],
+ "note": "synthetic look-alike pack; all values made up",
+ "plans": [
+  {
+   "batch": {
+    "files": [
+     {
+      "data_type": "combined",
+      "file": "Salary_Register_Dec.xlsx",
+      "overrides": {
+       "NETGROSSTOTAL": "gross",
+       "PAY_DAYS": "days_payable",
+       "VPF": ""
+      },
+      "sheet": "ENTITY A",
+      "sum": {
+       "earn_other_allowance": [
+        "CHILDREN EDU ALLOWANCE",
+        "FOOD COUPON",
+        "SKILL ALLOWANCE",
+        "REST DAY ALLOWANCE",
+        "WEEKEND ALLOWANCE",
+        "NIGHT SHIFT ALLOWANCE",
+        "ON CALL ALLOWANCE",
+        "LATE SHIFT ALLOWANCE",
+        "ATTENDANCE BONUS",
+        "REFERRAL BONUS"
+       ]
+      }
+     },
+     {
+      "data_type": "attleave",
+      "file": "Attendance_Register_Jan.xlsx",
+      "overrides": {
+       "1": "d1",
+       "10": "d10",
+       "11": "d11",
+       "12": "d12",
+       "13": "d13",
+       "14": "d14",
+       "15": "d15",
+       "16": "d16",
+       "17": "d17",
+       "18": "d18",
+       "19": "d19",
+       "2": "d2",
+       "20": "d20",
+       "21": "d21",
+       "22": "d22",
+       "23": "d23",
+       "24": "d24",
+       "25": "d25",
+       "26": "d26",
+       "27": "d27",
+       "28": "d28",
+       "29": "d29",
+       "3": "d3",
+       "30": "d30",
+       "31": "d31",
+       "4": "d4",
+       "5": "d5",
+       "6": "d6",
+       "7": "d7",
+       "8": "d8",
+       "9": "d9",
+       "Department": "",
+       "Emp Name": "",
+       "Total Paid Days": "",
+       "Total Present": ""
+      },
+      "sheet": "Site A",
+      "transforms": {
+       "d1": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d10": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d11": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d12": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d13": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d14": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d15": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d16": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d17": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d18": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d19": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d2": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d20": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d21": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d22": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d23": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d24": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d25": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d26": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d27": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d28": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d29": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d3": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d30": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d31": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d4": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d5": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d6": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d7": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d8": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       },
+       "d9": {
+        "kind": "lookup",
+        "table": {
+         "A": "A",
+         "CL": "L",
+         "H": "H",
+         "HD": "HD",
+         "OD": "P",
+         "P": "P",
+         "PL": "L",
+         "SL": "L",
+         "WO": "WO"
+        }
+       }
+      }
+     }
+    ],
+    "period": "2025-12"
+   },
+   "client": "C1",
+   "files": [
+    {
+     "file": "Salary_Register_Dec.xlsx",
+     "overrides": {
+      "NETGROSSTOTAL": "gross",
+      "PAY_DAYS": "days_payable",
+      "VPF": ""
+     },
+     "period": "2025-12",
+     "save_template": true,
+     "sheet": "ENTITY A",
+     "sum": {
+      "earn_other_allowance": [
+       "CHILDREN EDU ALLOWANCE",
+       "FOOD COUPON",
+       "SKILL ALLOWANCE",
+       "REST DAY ALLOWANCE",
+       "WEEKEND ALLOWANCE",
+       "NIGHT SHIFT ALLOWANCE",
+       "ON CALL ALLOWANCE",
+       "LATE SHIFT ALLOWANCE",
+       "ATTENDANCE BONUS",
+       "REFERRAL BONUS"
+      ]
+     }
+    },
+    {
+     "file": "Salary_Register_Nov.xlsx",
+     "overrides": {
+      "NETGROSSTOTAL": "gross",
+      "PAY_DAYS": "days_payable",
+      "VPF": ""
+     },
+     "period": "2025-11",
+     "sheet": "ENTITY A",
+     "sum": {
+      "earn_other_allowance": [
+       "CHILDREN EDU ALLOWANCE",
+       "FOOD COUPON",
+       "SKILL ALLOWANCE",
+       "REST DAY ALLOWANCE",
+       "WEEKEND ALLOWANCE",
+       "NIGHT SHIFT ALLOWANCE",
+       "ON CALL ALLOWANCE",
+       "LATE SHIFT ALLOWANCE",
+       "ATTENDANCE BONUS",
+       "REFERRAL BONUS"
+      ]
+     },
+     "use_template": true
+    },
+    {
+     "file": "Salary_Register_Apr_wide.xlsx",
+     "overrides": {
+      "NETGROSSTOTAL": "gross",
+      "PAY_DAYS": "days_payable",
+      "VPF": ""
+     },
+     "period": "2025-04",
+     "sheet": "ENTITY A",
+     "sum": {
+      "earn_other_allowance": [
+       "CHILDREN EDU ALLOWANCE",
+       "FOOD COUPON",
+       "SKILL ALLOWANCE",
+       "REST DAY ALLOWANCE",
+       "WEEKEND ALLOWANCE",
+       "NIGHT SHIFT ALLOWANCE",
+       "ON CALL ALLOWANCE",
+       "LATE SHIFT ALLOWANCE",
+       "ATTENDANCE BONUS",
+       "REFERRAL BONUS"
+      ]
+     },
+     "use_template": true
+    }
+   ],
+   "locations": [
+    {
+     "name": "Site A Thane",
+     "state": "Maharashtra"
+    },
+    {
+     "name": "Site B Goregaon",
+     "state": "Maharashtra"
+    },
+    {
+     "name": "Site C Bengaluru",
+     "state": "Karnataka"
+    }
+   ]
+  },
+  {
+   "client": "C2",
+   "files": [
+    {
+     "file": "Register_input_Sep.xlsx",
+     "overrides": {
+      "Location": "",
+      "Site": "location_name",
+      "VPF": ""
+     },
+     "period": "2025-09",
+     "save_template": true,
+     "sheet": "Payroll",
+     "sum": {
+      "earn_other_allowance": [
+       "OTHER ALLOWANCE",
+       "SHIFT ALLOWANC",
+       "CHILD EDUCATION"
+      ]
+     }
+    },
+    {
+     "file": "Register_input_Oct.xlsx",
+     "overrides": {
+      "Location": "",
+      "Site": "location_name",
+      "VPF": ""
+     },
+     "period": "2025-10",
+     "sheet": "Payroll",
+     "sum": {
+      "earn_other_allowance": [
+       "OTHER ALLOWANCE",
+       "SHIFT ALLOWANC",
+       "CHILD EDUCATION"
+      ]
+     },
+     "use_template": true
+    }
+   ],
+   "locations": [
+    {
+     "name": "Site P Pune",
+     "state": "Maharashtra"
+    },
+    {
+     "name": "Site Q Bengaluru",
+     "state": "Karnataka"
+    },
+    {
+     "name": "Site R Bengaluru",
+     "state": "Karnataka"
+    }
+   ]
+  },
+  {
+   "client": "C3",
+   "files": [
+    {
+     "file": "Salary_Register_Sep.xlsx",
+     "overrides": {
+      "Deductions": "total_deductions",
+      "Mnth": "",
+      "Year": ""
+     },
+     "period": "2025-09",
+     "save_template": true,
+     "sheet": "REGISTER",
+     "sum": {
+      "earn_other_allowance": [
+       "CCA",
+       "EDU.ALLO",
+       "ADV ST BON"
+      ]
+     },
+     "transforms": {
+      "dob": {
+       "format": "DD/MM/YYYY",
+       "kind": "date"
+      },
+      "doj": {
+       "format": "DD/MM/YYYY",
+       "kind": "date"
+      }
+     }
+    },
+    {
+     "file": "Salary_Register_Oct.xlsx",
+     "overrides": {
+      "Deductions": "total_deductions",
+      "Mnth": "",
+      "Year": ""
+     },
+     "period": "2025-10",
+     "sheet": "REGISTER",
+     "sum": {
+      "earn_other_allowance": [
+       "CCA",
+       "EDU.ALLO",
+       "ADV ST BON"
+      ]
+     },
+     "transforms": {
+      "dob": {
+       "format": "DD/MM/YYYY",
+       "kind": "date"
+      },
+      "doj": {
+       "format": "DD/MM/YYYY",
+       "kind": "date"
+      }
+     },
+     "use_template": true
+    }
+   ],
+   "locations": [
+    {
+     "name": "NORTH-SYN",
+     "state": "Delhi"
+    },
+    {
+     "name": "EAST-SYN",
+     "state": "West Bengal"
+    },
+    {
+     "name": "WEST-SYN",
+     "state": "Maharashtra"
+    },
+    {
+     "name": "SOUTH-SYN",
+     "state": "Tamil Nadu"
+    }
+   ]
+  },
+  {
+   "client": "C4",
+   "files": [
+    {
+     "file": "Salary_Register_Group2_Oct.xlsx",
+     "overrides": {
+      "Internet Reimbursement": "",
+      "Mode of Payment": "payment_mode",
+      "Paid Days": "days_payable",
+      "Payment Date": "payment_date",
+      "Skill": "skill_category"
+     },
+     "period": "2025-10",
+     "sheet": "Sheet1",
+     "sum": {
+      "earn_other_allowance": [
+       "Special Allowance",
+       "Shift Allowance"
+      ]
+     },
+     "transforms": {
+      "payment_date": {
+       "format": "DD/MM/YYYY",
+       "kind": "date"
+      },
+      "payment_mode": {
+       "kind": "lookup",
+       "table": {
+        "Bank": "bank_transfer"
+       }
+      }
+     }
+    }
+   ],
+   "locations": [
+    {
+     "name": "Site Chennai",
+     "state": "Tamil Nadu"
+    },
+    {
+     "name": "Site Bengaluru",
+     "state": "Karnataka"
+    }
+   ]
+  },
+  {
+   "client": "C5",
+   "files": [
+    {
+     "file": "Crew_wages_V1_Sep.xlsx",
+     "location": "Unit V1",
+     "overrides": {
+      "Allowance": "earn_other_allowance",
+      "Days on board": "days_worked",
+      "Emp. Code": "employee_code",
+      "Name": "name",
+      "Net Payable": "net_paid",
+      "PF": "deduct_pf",
+      "Total": "gross",
+      "Wages": "earn_basic"
+     },
+     "period": "2025-09",
+     "sheet": "POB Crew Wages Sep",
+     "total_deductions_from": "PF"
+    }
+   ],
+   "locations": [
+    {
+     "name": "Unit V1",
+     "state": "Maharashtra"
+    }
+   ]
+  }
+ ],
+ "seed": 20261020
+}
