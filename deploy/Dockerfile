@@ -22,7 +22,8 @@ RUN --mount=type=secret,id=extra_ca,required=false \
     if [ -f /run/secrets/extra_ca ]; then export SSL_CERT_FILE=/run/secrets/extra_ca; fi; \
     go mod download
 COPY backend/ ./
-RUN CGO_ENABLED=0 go build -buildvcs=false -trimpath -o /out/records-api .
+RUN CGO_ENABLED=0 go build -buildvcs=false -trimpath -o /out/records-api . && \
+    CGO_ENABLED=0 go build -buildvcs=false -trimpath -o /out/records-pgmigrate ./cmd/records-pgmigrate
 
 # openpyxl (pure Python) at the version the renderer was qualified with; PyMuPDF is never installed.
 FROM python:3.12-slim AS py
@@ -38,6 +39,7 @@ FROM mcr.microsoft.com/playwright:v1.55.0-noble
 COPY --from=py /out /usr/lib/python3/dist-packages/
 RUN mkdir -p /data && chown pwuser /data
 COPY --from=api /out/records-api /app/records-api
+COPY --from=api /out/records-pgmigrate /app/records-pgmigrate
 COPY --from=web /src/frontend/dist /app/web
 COPY formats /app/formats
 COPY deploy/entrypoint.sh /app/entrypoint.sh
