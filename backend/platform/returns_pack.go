@@ -803,7 +803,7 @@ func (s *Server) rdStorePack(p rdPack, data []byte) error {
 	if err := writeFileAtomic(zp, data); err != nil {
 		return fmt.Errorf("pack zip: %w", err)
 	}
-	return writeFileAtomic(strings.TrimSuffix(zp, ".zip")+".json", meta)
+	return writeDoc(strings.TrimSuffix(zp, ".zip")+".json", meta)
 }
 
 // GET /returns/packs/{id}/download.zip
@@ -812,7 +812,7 @@ func (s *Server) handleRDPackDownload(w http.ResponseWriter, r *http.Request, p 
 	if err != nil {
 		return errNotFoundAPI
 	}
-	raw, err := os.ReadFile(mp)
+	raw, err := readDoc(mp)
 	if err != nil {
 		return errNotFoundAPI
 	}

@@ -744,7 +744,7 @@ func (f *FileStore) DeleteOnboardingImport(orgID, id string) error {
 		return err
 	}
 	if p, perr := f.importPayloadPath(id); perr == nil {
-		_ = os.Remove(p)
+		_ = removeDoc(p)
 	}
 	return nil
 }
@@ -767,10 +767,7 @@ func (f *FileStore) PutOnboardingImportPayload(orgID, id string, p OnboardingImp
 	if err != nil {
 		return fmt.Errorf("encode import payload: %w", err)
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return fmt.Errorf("import payload directory: %w", err)
-	}
-	return writeFileAtomic(path, b)
+	return writeDoc(path, b)
 }
 
 func (f *FileStore) OnboardingImportPayload(orgID, id string) (OnboardingImportPayload, error) {
@@ -785,7 +782,7 @@ func (f *FileStore) OnboardingImportPayload(orgID, id string) (OnboardingImportP
 	if !ok || j.OrgID != orgID {
 		return p, ErrNotFound
 	}
-	b, err := os.ReadFile(path)
+	b, err := readDoc(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return p, ErrNotFound
 	}

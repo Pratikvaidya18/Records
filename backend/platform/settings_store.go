@@ -94,7 +94,7 @@ func (f *settingsFileStore) ensure() {
 	}
 	f.loaded = true
 	f.doc = settingsDoc{Slots: map[string][]SettingVersion{}}
-	b, err := os.ReadFile(f.path)
+	b, err := readDoc(f.path)
 	if errors.Is(err, os.ErrNotExist) {
 		return
 	}
@@ -143,7 +143,7 @@ func (f *settingsFileStore) mutate(fn func(d *settingsDoc) error) error {
 	if err := os.MkdirAll(filepath.Dir(f.path), 0o700); err != nil {
 		return fmt.Errorf("create settings directory: %w", err)
 	}
-	if err := writeFileAtomic(f.path, b); err != nil {
+	if err := writeDoc(f.path, b); err != nil {
 		return fmt.Errorf("write settings: %w", err)
 	}
 	f.doc = work

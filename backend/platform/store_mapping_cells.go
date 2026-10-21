@@ -21,6 +21,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"path/filepath"
 )
@@ -40,7 +41,7 @@ func mapCellsDerived(raw, cells [][]mapCell, headerRow int, sheet string) bool {
 	if len(raw) == 0 {
 		return false
 	}
-	_, staged, e := mapStageRows(raw, headerRow-1, sheet)
+	_, staged, e := mapStageRows(raw, headerRow-1, sheet, math.MaxInt) // checked at upload
 	if e != nil || len(staged) != len(cells) {
 		return false
 	}
@@ -213,7 +214,7 @@ func readMapCells(path string, headerRow int, sheet string) (raw, cells [][]mapC
 		return nil, nil, fmt.Errorf("mapping cells read: %w", err)
 	}
 	if magic[len(mapCellsMagic)] == 1 {
-		_, cells, e := mapStageRows(raw, headerRow-1, sheet)
+		_, cells, e := mapStageRows(raw, headerRow-1, sheet, math.MaxInt)
 		if e != nil {
 			return nil, nil, fmt.Errorf("mapping cells: re-stage: %s", e.Msg)
 		}

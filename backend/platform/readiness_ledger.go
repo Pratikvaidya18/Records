@@ -140,7 +140,7 @@ func (s *Server) rlPath(orgID string) string {
 
 func (s *Server) rlRead(orgID string) rlState {
 	st := rlState{Snapshots: map[string]rlSnapshot{}}
-	b, err := os.ReadFile(s.rlPath(orgID))
+	b, err := readDoc(s.rlPath(orgID))
 	if err == nil {
 		_ = json.Unmarshal(b, &st)
 	}
@@ -163,11 +163,10 @@ func (s *Server) rlMutate(orgID string, fn func(st *rlState)) error {
 	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
 		return fmt.Errorf("readiness dir: %w", err)
 	}
-	tmp := p + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
+	if err := writeDoc(p, b); err != nil {
 		return fmt.Errorf("write readiness state: %w", err)
 	}
-	return os.Rename(tmp, p)
+	return nil
 }
 
 // ---------- computation ----------

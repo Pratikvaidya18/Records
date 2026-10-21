@@ -50,7 +50,7 @@ func (s *Server) handSignedLoad(orgID, bundleID string) (map[int]HandSigned, err
 	if err != nil {
 		return nil, err
 	}
-	b, err := os.ReadFile(filepath.Join(dir, "hand.json")) // #nosec G304 -- validated ids
+	b, err := readDoc(filepath.Join(dir, "hand.json"))
 	out := map[int]HandSigned{}
 	if errors.Is(err, os.ErrNotExist) {
 		return out, nil
@@ -229,7 +229,7 @@ func (s *Server) handleHandSigned(w http.ResponseWriter, r *http.Request, p para
 		Signatory: signatory, Capacity: signatoryFor(e2).Capacity}
 	hand[n] = h
 	hb, _ := json.MarshalIndent(hand, "", " ")
-	if err := os.WriteFile(filepath.Join(dir, "hand.json"), hb, 0o600); err != nil {
+	if err := writeDoc(filepath.Join(dir, "hand.json"), hb); err != nil {
 		return repoErr(err)
 	}
 	s.auditSystem(b.OrgID, "register.hand_signed", b.ID, fmt.Sprintf("register %d signed by hand by %s as %s; scan %s", n, signatory, h.Capacity, h.SHA256[:16]))

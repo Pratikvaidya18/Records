@@ -129,6 +129,12 @@ the confirmation screen rather than straight to a dataset when anything is flagg
 | `uploads.max_rows` per sheet (data rows) | 100,000 (was a fixed 50,000) | 1,000–1,000,000 |
 | `uploads.max_cells` per workbook | 26,000,000 (was a fixed 2,000,000) | 1–100 million |
 
+Per organisation (D-028): like `uploads.max_bytes`, the column, row and cell caps resolve organisation → environment →
+platform → default, and only Karma's platform administrators set an organisation's value (second approver, audit). The
+resolved caps are passed into the workbook and CSV readers at every upload call site (data upload, column mapping,
+location and onboarding uploads, masters, governance layout import, the owner template inventory, wages hand-off,
+contractor ESIC files, bulk imports and the intake check), so one organisation's override never affects another
+(`TestUploadColumnCapPerOrganisation`). Files that are not an organisation's upload use the defaults.
 The settings screen shows each with help, range checks and a preview of what the proposed limit allows (sheet size,
 rows at full width, a 250-column register, memory at the cap). Upload screens read the live values
 (`settings.js uploadLimits`): the data upload states the caps, and the bulk upload card refuses an oversized file before
