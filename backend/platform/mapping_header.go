@@ -126,20 +126,24 @@ func mapStageRows(rows [][]mapCell, hdr int, sheet string) ([]string, [][]mapCel
 	var data [][]mapCell
 	for _, row := range rows[hdr+1:] {
 		empty := true
-		out := make([]mapCell, len(headers))
-		for i := range headers {
-			if i < len(row) {
-				out[i] = row[i]
-				if strings.TrimSpace(row[i].V) != "" {
-					empty = false
-				}
+		var out []mapCell
+		if len(row) >= len(headers) {
+			out = row[:len(headers):len(headers)] // shares the raw row: no second copy of a large sheet (workstream U)
+		} else {
+			out = make([]mapCell, len(headers))
+			copy(out, row)
+		}
+		for i := range out {
+			if strings.TrimSpace(out[i].V) != "" {
+				empty = false
+				break
 			}
 		}
 		if empty {
 			continue
 		}
-		if len(data) >= maxMapRows {
-			return nil, nil, errf(http.StatusUnprocessableEntity, "too_many_rows", "the sheet has more than %d data rows; split the file", maxMapRows)
+		if lim := xlsxLimits().Rows; len(data) >= lim { // workstream U: the uploads.max_rows setting (was a fixed 5,000)
+			return nil, nil, errf(http.StatusUnprocessableEntity, "too_many_rows", "the sheet has more than %d data rows; split the file", lim)
 		}
 		data = append(data, out)
 	}

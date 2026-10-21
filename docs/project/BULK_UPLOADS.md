@@ -76,8 +76,8 @@ existed before this workstream; "New" means it is built here.
 | `return_filings` | return id | 5,000 | Filing date, acknowledgement number, filed by, notes; "Mark Filed" only where the acknowledgment PDF is attached. |
 | `info_answers` | request + employee + field (+ period) | 20,000 | Only the assignee; optional submit per request. |
 
-Latency (10,000-row employee change file, test `TestBulkEmployeeChanges10k`, development container): checked in
-3.3 s and saved in 2.6 s; a 1,000-row file in 0.16 s and 0.15 s (budget: 1,000 employees parsed in ≤ 4 s).
+Latency (10,000-row employee change file, test `TestBulkEmployeeChanges10k`, development container, streaming reader):
+checked in 0.6 s and saved in 0.7 s; a 1,000-row file in 0.08 s and 0.13 s (budget: 1,000 employees parsed in ≤ 4 s).
 
 ## 4. Intake on every upload path (BRD R05)
 
@@ -93,13 +93,77 @@ Latency (10,000-row employee change file, test `TestBulkEmployeeChanges10k`, dev
 | R05.04 DOCX | Tables from `word/document.xml` (macro parts refused), one sheet per table. |
 | R05.05 HTML | `<table>` cells, scripts and styles ignored, entities decoded. |
 | R05.06 text PDF | `pdftotext -layout` (200 pages max), then a column detector from the header line; a header repeated on a new page continues the table; `intake.source_pages` gives the page of each run of rows. |
-| R05.07 / R05.08 OCR, handwriting | No vetted OCR engine is installed, so scanned PDFs and images → 422 `ocr_unavailable` with advice. Blocker in GAPS (OCR engine choice, licence check, confidence model). |
+| R05.07 / R05.08 OCR, handwriting | Scans and images are read by OCR (section 5). Without the pinned engine → 422 `ocr_unavailable`. |
 | Supported-input list | `GET /intake/formats` (public), shown in Help and in every bulk card. |
 
-## 5. Open items
+## 5. OCR (owner-approved, 20 October 2026)
 
-- OCR and handwriting (R05.07, R05.08, R05.12, R05.21, R05.22): needs an owner decision on a pinned, licence-checked
-  engine (for example Tesseract, Apache-2.0) and the confidence and review screens. Listed in GAPS.
+| Item | Behaviour |
+|---|---|
+| Engine | Tesseract 5.3.4 (Apache-2.0), pinned binary and language-pack checksums (`DEPENDENCIES.md`, `deploy/Dockerfile`); eng by default, hin, kan, tam, tel, mar, guj, ben through the setting `intake.ocr_languages`; single-threaded, so the same scan always reads the same. Image-only PDFs are rasterised at 300 dpi (20 pages). |
+| Table | Words → lines → phrases (split at gaps over about two characters) → columns from the header line; one sheet per page. |
+| Provenance | Every cell: value, confidence (0–100), engine, page, "read by OCR"; kept per upload in `DATA_DIR/ocr/<org>/<id>.json` and returned as `intake.ocr`. |
+| Needs confirmation | A cell under `intake.ocr_min_confidence` (85 by default, sensitive), every cell of a page whose mean confidence is under it, and every value read by the language model. Such a file is refused by every path except column mapping (`ocr_needs_confirmation`); its mapping upload (and batch) cannot be converted (`ocr_unconfirmed`) until a person confirms or corrects each flagged value on the mapping screen (OcrReview card; `GET /intake/ocr`, `POST /intake/ocr/{id}/confirm`, audit entry `intake.ocr.confirm`). Corrections are written into the mapping upload's cells. |
+| Second provider | A vision-language model behind an OpenAI-compatible HTTPS endpoint (`intake.ocr_vlm_url`, sensitive; e.g. Qwen2.5-VL 7B, Apache-2.0), used with `ocr_engine=vlm` (handwriting) or, when `intake.ocr_vlm_for_hard_scans` is on, for pages Tesseract reads with low confidence. All its values need confirmation. Not deployed here. |
+
+Benchmark (`tools/ocr_bench/make_scans.py` → 5 synthetic salary sheets, 13 rows × 9 columns each, 585 cells per
+variant; `RECORDS_OCR_BENCH_DIR=… go test ./platform -run TestOCRBenchmark`; this container, one CPU thread):
+
+| Variant | Cells exact | Wrong and not flagged | Time per page |
+|---|---|---|---|
+| Printed PNG (300 dpi) | 96.2% | 0 | 0.9 s |
+| Printed, image-only PDF | 95.6% | 0 | 1.7 s (incl. rasterising) |
+| Skewed 1.5–3°, noise, blur | 96.1% | 1 | 0.9 s |
+| Handwriting style (jittered italic glyphs, noise) | 1.4% | 0 (whole pages flagged) | 1.4 s |
+| Vision-language model | not measured | — | no endpoint in this environment |
+
+Wrong values are almost always flagged; the one unflagged error on skewed pages is why every OCR'd file goes through
+the confirmation screen rather than straight to a dataset when anything is flagged.
+
+## 6. Upload limits (owner-approved, 20 October 2026)
+
+| Setting (area "Uploads", all sensitive: maker ≠ checker) | Default | Range |
+|---|---|---|
+| `uploads.max_bytes` file size | 50 MB (was 10 MB; 25 MB for bulk and intake) | 1–200 MB |
+| `uploads.max_columns` per sheet | 512 (was a fixed 128) | 64–4,096 |
+| `uploads.max_rows` per sheet (data rows) | 100,000 (was a fixed 50,000) | 1,000–1,000,000 |
+| `uploads.max_cells` per workbook | 26,000,000 (was a fixed 2,000,000) | 1–100 million |
+
+The settings screen shows each with help, range checks and a preview of what the proposed limit allows (sheet size,
+rows at full width, a 250-column register, memory at the cap). Upload screens read the live values
+(`settings.js uploadLimits`): the data upload states the caps, and the bulk upload card refuses an oversized file before
+sending it (vitest "upload screens read the live upload caps"). The router reloads the caps before every tabular upload.
+
+To make such files readable the worksheet reader now streams the decompressed sheet and scans it without
+`encoding/xml` per cell, and keeps one string per row; control totals read the file a row at a time.
+Measured on a synthetic 250-column × 100,000-row register (`TestLargeRegister250x100k`): the .xlsx is **130 MB** (so
+it needs `uploads.max_bytes` raised from the 50 MB default; real exports with repeated values compress better), read in
+14–19 s, control totals in 16–21 s (two runs on a shared container), peak heap 2.0 GB. Handler work after reading (mapping session storage, conversion)
+is measured end to end below.
+
+End to end (`RECORDS_SCALE_TESTS=1 go test ./platform -run TestMappingScale250x100k`): a synthetic 250-column ×
+100,000-row register (identity, basic, 240 allowance heads summed into one field, gross, deductions, net; 62 MB as
+.xlsx) through column mapping, conversion, validation and a bundle preview. Before the fix the mapping upload was
+refused (a fixed 5,000-row cap) and, with the cap lifted, its staged cells added about 900 MB to `platform.json` until
+the disk ran out. Staged cells now live in a compressed sidecar (`store_mapping_cells.go`), data rows share the raw
+rows' memory, and the mapping row cap follows `uploads.max_rows`:
+
+| Step | Time | Peak heap |
+|---|---|---|
+| Mapping upload (intake check, read, stage, store) | 38 s | 1.6 GB |
+| Convert to a dataset (100,000 employees) | 26 s | 2.0 GB |
+| Validation, free tier (F's engine) | 2 min 41 s – 2 min 59 s | 3.4–3.7 GB |
+| Bundle preview (quick bundle, this month's registers) | 0.02 s | 0.8 GB |
+
+`platform.json` after conversion: 46 MB (the dataset; staged cells are removed on conversion). Upload and conversion
+stay near the reading figure; validation is the step that goes past it (to F, open item).
+
+## 7. Open items
+
+- Validation of a 100,000-employee month takes about 3 minutes and 3.7 GB of heap (F's engine holds the whole dataset
+  and its findings); to F: evaluate per location or in employee chunks. Datasets still live in `platform.json` (46 MB
+  for this one), rewritten on every store write until phase 3 PostgreSQL.
+- Handwriting: waiting for the AI workstream's vision endpoint (contract in CONTRACTS_PHASE2.md, workstream U notes).
 - Bulk "mark filed" keeps C's rule that the acknowledgment PDF must be attached first; a bulk PDF attach (zip of
   PDFs named by return id) would complete it.
 - Employee transfers: the bulk change sets the home location and records the move in the posting details. When

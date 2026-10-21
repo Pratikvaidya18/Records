@@ -134,3 +134,62 @@ test('Help lists the supported inputs, including what is not available', async (
   expect(t).toContain('not available');
   expect(t).toContain('Needs OCR');
 });
+
+test('upload screens read the live upload caps from the settings registry', async () => {
+  const {loadEnvSettings, resetEnvSettings} = await import('../src/v2/settings.js');
+  resetEnvSettings();
+  const env = {public: {'uploads.max_bytes': 1048576, 'uploads.max_columns': 300, 'uploads.max_rows': 2000}};
+  const mock = createMockApi({routes: {...routes({}), 'GET /settings/environment': () => ok(200, {environment: 'test', banner: null, public: env.public})}});
+  vi.stubGlobal('fetch', vi.fn(mock.fetch));
+  session.csrf = mock.state.csrf;
+  const w = mount(BulkUploadCard, {props: {kind: 'members', pollMs: 5}, attachTo: document.body});
+  await settle();
+  expect(w.text()).toContain('Up to 500 rows and 1 MB');
+  const input = w.find('input[type=file]');
+  Object.defineProperty(input.element, 'files', {value: [new File([new Uint8Array(2 * 1048576)], 'big.xlsx')]});
+  await input.trigger('change');
+  expect(w.find('[data-test=bulk-too-big]').text()).toContain('larger than 1 MB');
+  expect(btn(w, 'Check file').attributes('disabled')).toBeDefined();
+  // an approved settings change raises the caps; the screen follows without a reload
+  env.public = {'uploads.max_bytes': 50 * 1048576, 'uploads.max_columns': 512, 'uploads.max_rows': 100000};
+  await loadEnvSettings(true); await settle();
+  expect(w.find('[data-test=bulk-too-big]').exists()).toBe(false);
+  expect(w.text()).toContain('Up to 500 rows and 50 MB');
+  expect(btn(w, 'Check file').attributes('disabled')).toBeUndefined();
+  // the data upload screen shows the per-sheet caps in force
+  const {default: DatasetUpload} = await import('../src/v2/components/DatasetUpload.vue');
+  env.public = {'uploads.max_bytes': 20 * 1048576, 'uploads.max_columns': 300, 'uploads.max_rows': 2000};
+  await loadEnvSettings(true);
+  const d = mount(DatasetUpload, {attachTo: document.body});
+  await settle();
+  expect(d.find('[data-test=upload-limits]').text()).toContain('Up to 20 MB, 300 columns and 2,000 rows per sheet');
+  resetEnvSettings();
+});
+
+test('OCR review: flagged values are listed with confidence, corrected and confirmed', async () => {
+  const {default: OcrReview} = await import('../src/v2/components/OcrReview.vue');
+  const state = {status: 'pending'};
+  const rec = {id: 'ocr_1', filename: 'scan.png', engine: 'tesseract', flagged: 2, confirmed: 0, status: 'pending', cells: [
+    {sheet: 'Page 1', row: 2, col: 4, value: '23O56', confidence: 61.5, engine: 'tesseract', needs_confirmation: true},
+    {sheet: 'Page 1', row: 3, col: 1, value: 'Divya Patil', confidence: 70, engine: 'tesseract', needs_confirmation: true},
+    {sheet: 'Page 1', row: 3, col: 4, value: '11062', confidence: 96, engine: 'tesseract', needs_confirmation: false}]};
+  let posted = null;
+  const mock = createMockApi({routes: {
+    'GET /intake/ocr': () => ok(200, {items: state.status === 'pending' ? [{id: 'ocr_1', filename: 'scan.png', engine: 'tesseract', needs_confirmation: 2, confirmed: 0, mean_confidence: 88.4}] : []}),
+    'GET /intake/ocr/:id': () => ok(200, rec),
+    'POST /intake/ocr/:id/confirm': ({body}) => { posted = body; state.status = 'confirmed'; return ok(200, {...rec, confirmed: 2, status: 'confirmed'}); },
+  }});
+  vi.stubGlobal('fetch', vi.fn(mock.fetch));
+  session.csrf = mock.state.csrf;
+  const w = mount(OcrReview, {attachTo: document.body});
+  await settle();
+  expect(w.text()).toContain('scan.png — 2 to confirm');
+  await btn(w, 'Review').trigger('click'); await settle();
+  const rows = w.findAll('tbody tr');
+  expect(rows).toHaveLength(2);
+  expect(rows[0].text()).toContain('62%');
+  await rows[0].find('input').setValue('23056');
+  await btn(w, 'Confirm these values').trigger('click'); await settle();
+  expect(posted.cells).toEqual([{sheet: 'Page 1', row: 2, col: 4, value: '23056'}, {sheet: 'Page 1', row: 3, col: 1, value: 'Divya Patil'}]);
+  expect(w.text()).toContain('All 2 value(s) confirmed');
+});

@@ -22,7 +22,6 @@ import (
 	"net"
 	"net/http"
 	"net/smtp"
-	"os"
 	"strings"
 	"time"
 )
@@ -222,8 +221,11 @@ func (s *Server) alertsNotifiers() map[string]Notifier {
 	h := &s.alerts
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	if h.notifiers == nil {
-		h.notifiers = map[string]Notifier{"email": newSMTPNotifier(os.Getenv), "whatsapp": newWhatsAppNotifier(os.Getenv)}
+	v := s.providerVersion("email", "whatsapp") // workstream K: provider settings, environment as fallback (providers.go)
+	prev, _ := providerNotifierVersions.Load(s)
+	if h.notifiers == nil || (prev != nil && prev.(string) != v) || (prev == nil && v != "") {
+		h.notifiers = map[string]Notifier{"email": s.emailNotifier(), "whatsapp": newWhatsAppNotifier(s.providerGetenv("whatsapp"))}
+		providerNotifierVersions.Store(s, v)
 	}
 	return h.notifiers
 }

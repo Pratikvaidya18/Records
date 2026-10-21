@@ -262,6 +262,9 @@ func ValidateEntry(e workforce.FormatEntry) error {
 			errs = append(errs, fmt.Errorf("header field %q: invalid binding %q", h.Label, h.Binding))
 		}
 	}
+	if !signatoryCapacities[e.SignatoryCapacity] {
+		errs = append(errs, fmt.Errorf("invalid signatory capacity %q", e.SignatoryCapacity))
+	}
 	if len(errs) > 0 {
 		return fmt.Errorf("entry %q: %w", e.ID, errors.Join(errs...))
 	}
@@ -291,10 +294,12 @@ var (
 	eventKinds  = set("fines", "damages", "advances", "recoveries")
 	eventFields = set("date", "amount", "particulars", "installment", "showed_cause", "heard_by", "first_recovery", "last_recovery", "repaid", "realised_on",
 		"date_amount", "particulars_date", "type")
-	rateKeys     = set("basic", "da", "allowances")
-	leaveAccount = set("opening", "earned", "closing")
-	bonusFields  = set("accounting_year", "eligible", "percentage", "amount", "puja_interim_paid", "net_payable", "payment_date", "remarks")
-	accFields    = set("notice_date", "notice_time", "date", "time", "place", "cause", "nature", "activity", "shift", "notice_by", "witnesses",
+	rateKeys = set("basic", "da", "allowances")
+	// signatoryCapacities mirror statutory.SignatoryCapacities ("" = from the form, else employer; D-025).
+	signatoryCapacities = set("", "employer", "manager", "occupier", "contractor", "principal_employer")
+	leaveAccount        = set("opening", "earned", "closing")
+	bonusFields         = set("accounting_year", "eligible", "percentage", "amount", "puja_interim_paid", "net_payable", "payment_date", "remarks")
+	accFields           = set("notice_date", "notice_time", "date", "time", "place", "cause", "nature", "activity", "shift", "notice_by", "witnesses",
 		"report_date", "return_date", "days_absent", "shift_dept_occupation")
 	matFields = set("laid_off", "days_employed", "notice_date", "discharge_date", "proof_pregnancy_date", "child_birth_date", "proof_delivery_date",
 		"proof_illness_date", "advance_date", "advance_amount", "subsequent_date", "subsequent_amount", "bonus_date", "bonus_amount",

@@ -189,3 +189,101 @@ test('a role without settings.read gets the no-access state; no banner outside U
   expect(w.find('[data-test=uat-banner]').exists()).toBe(false);
   w.unmount();
 });
+
+const emailProvider = {key: 'providers.email', area: 'Providers', label: 'Email', description: 'Sends reminders.', kind: 'editable', class: 'business', sensitive: true, decision: null,
+  scopes: ['platform', 'environment'], read_by: 'the Email adapter', can_edit: {platform: true, environment: true}, default: {enabled: false, mode: 'smtp', fields: {}},
+  effective: {value: {enabled: false, mode: 'smtp', fields: {}}, source: 'default'}, layers: {}, scheduled: [], pending: [],
+  schema: {type: 'provider', secret_reference_help: 'A reference, never the secret.', provider: {id: 'email', label: 'Email', modes: ['smtp', 'api'], adapter: 'wired',
+    where: 'From your email service.', decision: 'Owner approval of live sending.', test: 'Connects to the SMTP host.',
+    fields: [{name: 'host', label: 'SMTP host', kind: 'host', env: 'RECORDS_SMTP_HOST', modes: ['smtp'], required: true, help: 'Host.'},
+      {name: 'password', label: 'SMTP password', kind: 'secret', env: 'RECORDS_SMTP_PASSWORD', modes: ['smtp'], required: true, help: 'Reference.'},
+      {name: 'api_key', label: 'Email API key', kind: 'secret', modes: ['api'], required: true, help: 'Reference.'},
+      {name: 'from', label: 'From address', kind: 'email', env: 'RECORDS_SMTP_FROM', required: true, help: 'Sender.'}]}}};
+
+test('Providers: inline help, secrets as references only, test connection, then a change that waits for approval', async () => {
+  const tests = [], puts = [];
+  const {w} = await mountAt('/records/workspace/admin/settings', {routes: {...me('platform_admin', ['settings.read', 'settings.propose', 'settings.write', 'settings.approve']),
+    'GET /settings': () => json(200, {...platformState(), areas: ['Providers'], items: [emailProvider]}),
+    'POST /settings/providers/email/test': ({body}) => { tests.push(body); return json(200, {ok: true, sent: false, checks: [{name: 'connect', ok: true, detail: 'reached smtp.records.example:587'}, {name: 'send', ok: true, detail: 'not sent: live sending is not approved'}]}); },
+    'PUT /settings/providers.email': ({body}) => { puts.push(body); return json(202, {id: 'stc_p', status: 'pending'}); }}});
+  await vi.waitFor(() => expect(w.find('[data-key="providers.email"]').exists()).toBe(true), {timeout: 8000});
+  const card = w.find('[data-key="providers.email"]');
+  expect(card.find('[data-test=provider-help]').text()).toContain('Owner approval of live sending.');
+  expect(card.find('[data-test=provider-help]').text()).toContain('Adapter in this build');
+  await card.findAll('button').find(b => b.text() === 'Change').trigger('click');
+  await card.find('input[aria-label="Provider on"]').setValue(true);
+  await card.find('input[aria-label="SMTP host"]').setValue('smtp.records.example');
+  await card.find('input[aria-label="From address"]').setValue('records@records.example');
+  expect(card.find('input[aria-label="Email API key"]').exists()).toBe(false); // fields follow the mode
+  await card.find('input[aria-label="SMTP password"]').setValue('plain-secret');
+  await btn(w, 'Test connection').trigger('click'); await settle();
+  expect(w.find('[data-test=field-error]').text()).toContain('never the secret itself');
+  expect(tests).toHaveLength(0);
+  await card.find('input[aria-label="SMTP password"]').setValue('env:RECORDS_SMTP_PASSWORD');
+  await btn(w, 'Test connection').trigger('click'); await settle();
+  expect(tests[0].value).toEqual({enabled: true, mode: 'smtp', fields: {host: 'smtp.records.example', password: 'env:RECORDS_SMTP_PASSWORD', from: 'records@records.example'}});
+  expect(card.find('[data-test=provider-test]').text()).toContain('not sent: live sending is not approved');
+  await card.find('select[aria-label="Scope"]').setValue('environment');
+  await card.find('select[aria-label="Environment"]').setValue('prod');
+  await card.find('input[aria-label="Reason"]').setValue('Go-live email');
+  await btn(w, 'Request change').trigger('click'); await settle();
+  expect(puts[0]).toMatchObject({scope: 'environment', scope_id: 'prod', value: {enabled: true, mode: 'smtp'}});
+  expect(w.text()).toContain('waits for approval by a second person');
+  w.unmount();
+});
+
+test('sign-in: a second step for enrolled users; a wrong code stays on the step, a recovery code signs in', async () => {
+  const verifies = [];
+  let signedIn = false;
+  let mockRef = null;
+  const user = {user: {id: 'u1', name: 'Asha', email: 'asha@example.com'}, org: {id: 'org-a', name: 'Synthetic Co', kind: 'company'}, csrf: 'c1',
+    subscription: {tier: 'free', status: 'trial', entitlements: []}, role: 'company_admin', workspace: 'company', org_kind: 'company', capabilities: ['workspace.read'], location_ids: []};
+  const {w, mock} = await mountAt('/records/sign-in', {authed: false, routes: {
+    'GET /me': () => (signedIn ? json(200, user) : json(401, {code: 'unauthenticated', error: 'sign in required'})),
+    'POST /auth/login': () => json(200, {mfa_required: true, challenge: 'a'.repeat(48), methods: ['totp', 'recovery', 'email_otp']}),
+    'POST /auth/mfa/verify': ({body}) => { verifies.push(body); if (body.code === '1a2b-3c4d-5e6f') { signedIn = true; mockRef.state.authed = true; return json(200, {...user, mfa_method: 'recovery'}); } return json(401, {code: 'mfa_invalid_code', error: 'the code is not correct'}); }}});
+  mockRef = mock;
+  await w.find('#li-email').setValue('asha@example.com');
+  await w.find('#li-password').setValue('correct horse battery');
+  await w.find('form').trigger('submit'); await settle();
+  expect(w.find('[data-test=mfa-step]').exists()).toBe(true);
+  expect(w.text()).toContain('Email me a code');
+  await w.find('[data-test=mfa-step] form, [data-test=mfa-step]').trigger('submit'); await settle();
+  expect(w.text()).toContain('Enter the 6-digit code.');
+  await w.find('#li-mfa').setValue('123456');
+  await w.find('[data-test=mfa-step]').trigger('submit'); await settle();
+  expect(w.text()).toContain('The code is not correct.');
+  await btn(w, 'Use a recovery code').trigger('click');
+  await w.find('#li-mfa').setValue('1a2b-3c4d-5e6f');
+  await w.find('[data-test=mfa-step]').trigger('submit'); await settle(20);
+  expect(verifies.map(v => v.code)).toEqual(['123456', '1a2b-3c4d-5e6f']);
+  expect(verifies[0].challenge).toHaveLength(48);
+  expect(window.location.pathname).not.toBe('/records/sign-in');
+  w.unmount();
+});
+
+test('CL-SEC-01: enrol by QR or key, confirm, keep recovery codes; the prompt shows while required and not enrolled', async () => {
+  let st = {enrolled: false, required: true, enforced: false, policy: 'required_for_sensitive', recovery_remaining: 0, methods: ['totp', 'recovery']};
+  const confirms = [];
+  const {w} = await mountAt('/records/workspace/account/security', {routes: {...me('company_admin', ['account.security'], {id: 'org-a', name: 'Synthetic Co', kind: 'company'}, 'company'),
+    'GET /auth/mfa': () => json(200, st),
+    'POST /auth/mfa/enrol': () => json(200, {secret: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', otpauth_uri: 'otpauth://totp/x', qr_svg: '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0h1v1h-1z"/></svg>', issuer: 'ComplyMgmt Records', account: 'company_admin.demo@records.example'}),
+    'POST /auth/mfa/enrol/confirm': ({body}) => { confirms.push(body); if (body.code !== '492039') return json(422, {code: 'mfa_invalid_code', error: 'bad', fields: {code: 'bad'}}); st = {...st, enrolled: true, recovery_remaining: 10}; return json(200, {enrolled: true, recovery_codes: ['aaaa-bbbb-cccc', 'dddd-eeee-ffff']}); }}});
+  await vi.waitFor(() => expect(w.find('[data-test=mfa-status]').exists()).toBe(true), {timeout: 8000});
+  expect(w.find('[data-test=mfa-prompt]').text()).toContain('requires two-factor sign-in');
+  await btn(w, 'Set up an authenticator app').trigger('click'); await settle();
+  expect(w.find('[data-test=mfa-qr]').attributes('src')).toMatch(/^data:image\/svg\+xml/);
+  expect(w.find('[data-test=mfa-key]').text()).toBe('JBSW Y3DP EHPK 3PXP JBSW Y3DP EHPK 3PXP');
+  await w.find('input[aria-label="Code from the app"]').setValue('12');
+  await btn(w, 'Turn on').trigger('click'); await settle();
+  expect(confirms).toHaveLength(0);
+  await w.find('input[aria-label="Code from the app"]').setValue('111111');
+  await btn(w, 'Turn on').trigger('click'); await settle();
+  expect(w.text()).toContain('The code is not correct');
+  await w.find('input[aria-label="Code from the app"]').setValue('492039');
+  await btn(w, 'Turn on').trigger('click'); await settle();
+  expect(w.find('[data-test=mfa-codes]').text()).toContain('aaaa-bbbb-cccc');
+  expect(w.find('[data-test=mfa-status]').text()).toContain('On');
+  expect(w.text()).toContain('cannot be turned off');
+  w.unmount();
+});

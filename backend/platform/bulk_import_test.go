@@ -756,3 +756,35 @@ func TestBulkEmployeeChanges10k(t *testing.T) {
 		}
 	}
 }
+
+// The uploads.max_rows setting also bounds every bulk import: the lower of
+// the import's own cap and the setting applies.
+func TestBulkRowCapFollowsTheSetting(t *testing.T) {
+	e := newGovEnv(t)
+	ocrApprove(t, e, "uploads.max_rows", 1000)
+	t.Cleanup(func() {
+		setXLSXLimits(xlsxLimitSet{Rows: xlsxDefaultRows, Cols: xlsxDefaultCols, Cells: xlsxDefaultCells})
+	})
+	c := e.client().mustRegister("bulk-cap@records.example")
+	for _, x := range c.do("GET", "/bulk/kinds", nil).json(t)["items"].([]any) {
+		k := x.(map[string]any)
+		if k["id"] == "synonyms" && k["max_rows"].(float64) != 1000 {
+			t.Fatalf("synonyms cap %v, want 1000 (own cap 5,000)", k["max_rows"])
+		}
+		if k["id"] == "classification" && k["max_rows"].(float64) != 200 {
+			t.Fatalf("classification keeps its lower own cap: %v", k["max_rows"])
+		}
+	}
+	head := bulkTemplate(t, c, "synonyms")
+	rows := make([]map[string]string, 1001)
+	for i := range rows {
+		rows[i] = map[string]string{"Header Label": fmt.Sprintf("Synthetic head %d", i), "Field": "designation"}
+	}
+	job := c.bulkRun("synonyms", bulkBook(t, "Synonyms", head, rows))
+	if job["status"] != "invalid" || !strings.Contains(fmt.Sprint(job["file_errors"]), "1000") {
+		t.Fatalf("1,001 rows accepted under a 1,000-row cap: %v %v", job["status"], job["file_errors"])
+	}
+	if ok := c.bulkRun("synonyms", bulkBook(t, "Synonyms", head, rows[:1000])); ok["status"] == "invalid" && strings.Contains(fmt.Sprint(ok["file_errors"]), "more than") {
+		t.Fatalf("1,000 rows refused: %v", ok["file_errors"])
+	}
+}

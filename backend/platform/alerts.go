@@ -261,7 +261,7 @@ func (s *Server) runReminders(orgID, by string) (ReminderRun, error) {
 	})
 	now := s.now()
 	run := ReminderRun{ID: newID("rmr_"), OrgID: orgID, By: by, At: now, Counts: map[string]int{}, Deferred: ev.Deferred}
-	base := alertsBaseURL()
+	base := s.publicBaseURL()
 	var fresh []alertsDelivery
 	var outbox []OutboxMessage
 	err = st.mutate(func(x *alertsState) error {
@@ -551,7 +551,7 @@ func (s *Server) handleAlertsFeedCreate(w http.ResponseWriter, _ *http.Request, 
 	if err != nil {
 		return repoErr(err)
 	}
-	writeJSON(w, http.StatusCreated, map[string]any{"url": alertsBaseURL() + apiPrefix + "/alerts/calendar.ics?token=" + tok, "path": apiPrefix + "/alerts/calendar.ics?token=" + tok,
+	writeJSON(w, http.StatusCreated, map[string]any{"url": s.publicBaseURL() + apiPrefix + "/alerts/calendar.ics?token=" + tok, "path": apiPrefix + "/alerts/calendar.ics?token=" + tok,
 		"hint": t.Hint, "note": "Copy this link now; it is shown once. Anyone with the link can read your calendar titles and dates until you revoke it."})
 	return nil
 }
@@ -635,7 +635,7 @@ func (s *Server) handleAlertsICS(w http.ResponseWriter, r *http.Request, _ param
 	w.Header().Set("Content-Type", "text/calendar; charset=utf-8")
 	w.Header().Set("Content-Disposition", `inline; filename="records-compliance.ics"`)
 	w.WriteHeader(http.StatusOK)
-	_, _ = w.Write([]byte(alertsICS(vis, now, alertsBaseURL())))
+	_, _ = w.Write([]byte(alertsICS(vis, now, s.publicBaseURL())))
 	return nil
 }
 
