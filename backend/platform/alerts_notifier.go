@@ -224,7 +224,7 @@ func (s *Server) alertsNotifiers() map[string]Notifier {
 	v := s.providerVersion("email", "whatsapp") // workstream K: provider settings, environment as fallback (providers.go)
 	prev, _ := providerNotifierVersions.Load(s)
 	if h.notifiers == nil || (prev != nil && prev.(string) != v) || (prev == nil && v != "") {
-		h.notifiers = map[string]Notifier{"email": newSMTPNotifier(s.providerGetenv("email")), "whatsapp": newWhatsAppNotifier(s.providerGetenv("whatsapp"))}
+		h.notifiers = map[string]Notifier{"email": s.emailNotifier(), "whatsapp": newWhatsAppNotifier(s.providerGetenv("whatsapp"))}
 		providerNotifierVersions.Store(s, v)
 	}
 	return h.notifiers

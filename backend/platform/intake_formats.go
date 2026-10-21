@@ -41,6 +41,8 @@ import (
 	"encoding/xml"
 	"fmt"
 	"io"
+	"log"
+	"math"
 	"math/big"
 	"mime"
 	"mime/multipart"
@@ -58,7 +60,6 @@ import (
 )
 
 const (
-	intakeMaxBytes     = 25 << 20
 	intakeConvertLimit = 90 * time.Second
 	intakeMaxTables    = 20
 	intakeMaxRows      = 20000
@@ -93,7 +94,14 @@ type intakeFormat struct {
 	How    string `json:"how"`
 }
 
-func intakeFormats() []intakeFormat {
+func intakeFormats(ocrOK, vlmOK bool) []intakeFormat {
+	ocr, hand := "not_available", "not_available"
+	if ocrOK {
+		ocr = "converted"
+	}
+	if vlmOK {
+		hand = "converted"
+	}
 	conv := "converted"
 	if _, ok := intakeSoffice(); !ok {
 		conv = "needs_converter"
@@ -111,14 +119,14 @@ func intakeFormats() []intakeFormat {
 		{"Word document tables", ".docx", "converted", "Each table becomes a sheet; use the mapping screen to match its columns."},
 		{"HTML tables", ".html, .htm", "converted", "Each <table> becomes a sheet; scripts and styles are ignored."},
 		{"PDF with text", ".pdf", pdf, "Text is extracted with its layout and table columns are detected; check the preview, as layouts vary."},
-		{"Scanned PDF or image", ".pdf, .png, .jpg, .tif", "not_available", "Needs OCR, which is not installed. Type or export the data to .xlsx or .csv."},
-		{"Handwriting", "", "not_available", "Not supported; transcribe to the template."},
+		{"Scanned PDF or image", ".pdf, .png, .jpg, .tif", ocr, "Read by OCR (Tesseract 5, pinned) when configured; every cell keeps its confidence and low-confidence values need a person's confirmation on the mapping screen. Scan at 300 dpi, straight, with good contrast."},
+		{"Handwriting", ".pdf, .png, .jpg", hand, "Only through the vision-language model when one is configured (upload with ocr_engine=vlm); every value needs confirmation."},
 		{"Password-protected file", "any", "not_available", "Remove the password in the source program and upload again; Records never asks for file passwords."},
 	}
 }
 
 func (s *Server) handleIntakeFormats(w http.ResponseWriter, r *http.Request, _ params, _ *authCtx) *apiError {
-	writeJSON(w, http.StatusOK, map[string]any{"formats": intakeFormats(), "max_bytes": intakeMaxBytes,
+	writeJSON(w, http.StatusOK, map[string]any{"formats": intakeFormats(s.ocrAvailable()), "max_bytes": s.kUploadMax(), "max_columns": xlsxLimits().Cols, "max_rows": xlsxLimits().Rows,
 		"control_totals": "Optional at upload: expected_rows (a number, or Sheet=N;Sheet2=M) and expected_totals (Column=amount or Sheet.Column=amount, separated by ;). A mismatch refuses the upload and saves nothing.",
 		"limits":         map[string]any{"pdf_pages": intakePDFPages, "tables": intakeMaxTables, "rows_per_table": intakeMaxRows}})
 	return nil
@@ -134,6 +142,12 @@ func (s *Server) intakeServe(w http.ResponseWriter, r *http.Request, rte *route,
 			writeErr(w, e)
 		}
 	}
+	if r.Method == http.MethodPost { // OCR values awaiting confirmation never reach a conversion (ocr.go)
+		if e := s.ocrGate(a, intakeRouteKey(rte.segs), p["id"]); e != nil {
+			writeErr(w, e)
+			return
+		}
+	}
 	if r.Method != http.MethodPost || !intakeCovers(rte.segs) {
 		run(w, r)
 		return
@@ -143,18 +157,20 @@ func (s *Server) intakeServe(w http.ResponseWriter, r *http.Request, rte *route,
 		run(w, r)
 		return
 	}
-	body, err := io.ReadAll(io.LimitReader(r.Body, intakeMaxBytes+1<<20+1))
+	s.refreshUploadLimits() // workstream U: column, row and cell caps from the settings registry (xlsx_stream.go)
+	maxBytes := s.kUploadMax()
+	body, err := io.ReadAll(io.LimitReader(r.Body, maxBytes+1<<20+1))
 	if err != nil {
 		writeErr(w, errf(http.StatusBadRequest, "invalid_upload", "the upload could not be read"))
 		return
 	}
-	if len(body) > intakeMaxBytes+1<<20 {
+	if int64(len(body)) > maxBytes+1<<20 {
 		r.Body = io.NopCloser(io.MultiReader(bytes.NewReader(body), r.Body)) // the handler applies its own size limit
 		run(w, r)
 		return
 	}
 	r.Body = io.NopCloser(bytes.NewReader(body))
-	form, err := intakeParseForm(body, mp["boundary"])
+	form, err := intakeParseForm(body, mp["boundary"], maxBytes)
 	if err != nil || form.file == nil {
 		run(w, r)
 		return
@@ -162,8 +178,19 @@ func (s *Server) intakeServe(w http.ResponseWriter, r *http.Request, rte *route,
 	ctx, cancel := context.WithTimeout(r.Context(), 2*intakeConvertLimit)
 	defer cancel()
 	res, ae := intakeNormalise(ctx, form.filename, form.file)
+	var ocr *OCRRecord
+	if ae != nil && ae.Code == "ocr_unavailable" && (res.format == "image" || res.format == "pdf") {
+		res, ocr, ae = s.intakeOCR(ctx, a, form.filename, res.format, form.file, form.fields["ocr_engine"] == "vlm")
+	}
 	if ae != nil {
 		writeErr(w, ae)
+		return
+	}
+	mappingUpload := intakeRouteKey(rte.segs) == "mapping/uploads"
+	if ocr != nil && ocr.Flagged > 0 && !mappingUpload {
+		e := errf(http.StatusUnprocessableEntity, "ocr_needs_confirmation", "%d value(s) read by OCR need confirmation; upload the scan on the column mapping screen, confirm the flagged values there, then convert", ocr.Flagged)
+		e.Extra = map[string]any{"ocr": ocrSummary(ocr)}
+		writeErr(w, e)
 		return
 	}
 	info := map[string]any{"format": res.format, "filename": res.filename}
@@ -173,6 +200,9 @@ func (s *Server) intakeServe(w http.ResponseWriter, r *http.Request, rte *route,
 	}
 	if len(res.pages) > 0 {
 		info["source_pages"] = res.pages
+	}
+	if ocr != nil {
+		info["ocr"] = ocrSummary(ocr)
 	}
 	ct := intakeControlTotals(res.filename, res.data)
 	if ct != nil {
@@ -207,6 +237,17 @@ func (s *Server) intakeServe(w http.ResponseWriter, r *http.Request, rte *route,
 	}
 	iw := &intakeWriter{ResponseWriter: w, info: info}
 	run(iw, r.WithContext(context.WithValue(r.Context(), intakeCtxKey{}, info)))
+	if ocr != nil && iw.status < 300 {
+		var created struct {
+			ID string `json:"id"`
+		}
+		if mappingUpload && json.Unmarshal(iw.buf.Bytes(), &created) == nil {
+			ocr.UploadID = created.ID
+		}
+		if err := s.ocrSave(ocr); err != nil {
+			log.Printf("platform: save ocr record %s: %v", ocr.ID, err)
+		}
+	}
 	iw.flush()
 }
 
@@ -290,7 +331,7 @@ type intakeForm struct {
 	file     []byte
 }
 
-func intakeParseForm(body []byte, boundary string) (*intakeForm, error) {
+func intakeParseForm(body []byte, boundary string, maxBytes int64) (*intakeForm, error) {
 	mr := multipart.NewReader(bytes.NewReader(body), boundary)
 	f := &intakeForm{fields: map[string]string{}}
 	for {
@@ -301,7 +342,7 @@ func intakeParseForm(body []byte, boundary string) (*intakeForm, error) {
 		if err != nil {
 			return nil, fmt.Errorf("read multipart: %w", err)
 		}
-		b, err := io.ReadAll(io.LimitReader(part, intakeMaxBytes+1))
+		b, err := io.ReadAll(io.LimitReader(part, maxBytes+1))
 		if err != nil {
 			return nil, fmt.Errorf("read part: %w", err)
 		}
@@ -752,7 +793,7 @@ func intakeSquare(rows [][]string) [][]string {
 	for _, r := range rows {
 		w = max(w, len(r))
 	}
-	w = min(w, xlsxMaxCols)
+	w = min(w, xlsxLimits().Cols)
 	var out [][]string
 	for _, r := range rows {
 		if len(r) > w {
@@ -959,69 +1000,151 @@ func intakeMoneyHeader(h string) bool {
 	return money
 }
 
+// intakeColSum sums one money column exactly: whole paise in an int64 while
+// values have at most two decimals, big.Rat for anything else.
+type intakeColSum struct {
+	paise int64
+	rat   *big.Rat
+	any   bool
+}
+
+func (c *intakeColSum) add(v string) {
+	v = strings.ReplaceAll(strings.TrimSpace(v), ",", "")
+	if v == "" {
+		return
+	}
+	if p, ok := intakePaise(v); ok && c.rat == nil && (p >= 0 && c.paise <= math.MaxInt64/2 || p < 0 && c.paise >= math.MinInt64/2) {
+		c.paise += p
+		c.any = true
+		return
+	}
+	q, ok := new(big.Rat).SetString(v)
+	if !ok {
+		return
+	}
+	if c.rat == nil {
+		c.rat = new(big.Rat).SetFrac64(c.paise, 100)
+	}
+	c.rat.Add(c.rat, q)
+	c.any = true
+}
+
+func (c *intakeColSum) String() string {
+	if c.rat != nil {
+		return c.rat.FloatString(2)
+	}
+	return new(big.Rat).SetFrac64(c.paise, 100).FloatString(2)
+}
+
+// intakePaise parses [-]digits[.d[d]] into paise.
+func intakePaise(v string) (int64, bool) {
+	neg := strings.HasPrefix(v, "-")
+	if neg {
+		v = v[1:]
+	}
+	whole, frac, _ := strings.Cut(v, ".")
+	if whole == "" && frac == "" || len(frac) > 2 || len(whole) > 15 {
+		return 0, false
+	}
+	var n int64
+	for _, ch := range whole + frac + strings.Repeat("0", 2-len(frac)) {
+		if ch < '0' || ch > '9' {
+			return 0, false
+		}
+		n = n*10 + int64(ch-'0')
+	}
+	if neg {
+		n = -n
+	}
+	return n, true
+}
+
+// intakeSheetPass accumulates one sheet's control totals row by row.
+type intakeSheetPass struct {
+	st     intakeSheetTotals
+	head   []string
+	money  []bool
+	sums   map[int]*intakeColSum
+	header bool
+}
+
+func (p *intakeSheetPass) row(r []xcell) {
+	if intakeBlankRow(r) {
+		return
+	}
+	if !p.header {
+		p.header = true
+		for _, x := range r {
+			p.head = append(p.head, strings.TrimSuffix(strings.TrimSpace(x.V), "*"))
+			p.money = append(p.money, intakeMoneyHeader(x.V))
+		}
+		return
+	}
+	p.st.Rows++
+	for j, x := range r {
+		if j >= len(p.money) || !p.money[j] || x.V == "" {
+			continue
+		}
+		c := p.sums[j]
+		if c == nil {
+			c = &intakeColSum{}
+			p.sums[j] = c
+		}
+		c.add(x.V)
+	}
+}
+
+func (p *intakeSheetPass) done() intakeSheetTotals {
+	for j, c := range p.sums {
+		if c.any {
+			p.st.Money[p.head[j]] = c.String()
+		}
+	}
+	return p.st
+}
+
+// intakeControlTotals reads the file once, a row at a time, for rows per
+// sheet and money-column sums.
 func intakeControlTotals(name string, data []byte) *intakeTotals {
+	ct := &intakeTotals{Sheets: []intakeSheetTotals{}, Status: "not_provided"}
+	passes := map[string]*intakeSheetPass{}
 	var order []string
-	sheets := map[string][][]xcell{}
+	pass := func(sheet string) *intakeSheetPass {
+		p, ok := passes[sheet]
+		if !ok {
+			p = &intakeSheetPass{st: intakeSheetTotals{Sheet: sheet, Money: map[string]string{}}, sums: map[int]*intakeColSum{}}
+			passes[sheet] = p
+			order = append(order, sheet)
+		}
+		return p
+	}
 	if bytes.HasPrefix(data, []byte("PK\x03\x04")) {
-		book, err := readXLSX(data)
+		book, err := readXLSXWith(data, func(n string) bool { return !bulkInfoSheet(n) }, func(sheet string, _ int, row []xcell) error {
+			pass(sheet).row(row)
+			return nil
+		})
 		if err != nil {
 			return nil
 		}
-		order, sheets = book.Order, book.Sheets
+		for _, n := range book.Order {
+			if !bulkInfoSheet(n) {
+				pass(n)
+			}
+		}
 	} else if ext := strings.ToLower(filepath.Ext(name)); ext == ".csv" || ext == ".txt" {
 		raw, err := csvToRaw(data)
 		if err != nil {
 			return nil
 		}
-		order, sheets = []string{"CSV"}, map[string][][]xcell{"CSV": raw.rows}
+		p := pass("CSV")
+		for _, r := range raw.rows {
+			p.row(r)
+		}
 	} else {
 		return nil
 	}
-	ct := &intakeTotals{Sheets: []intakeSheetTotals{}, Status: "not_provided"}
 	for _, n := range order {
-		if bulkInfoSheet(n) {
-			continue
-		}
-		rows := sheets[n]
-		hi := -1
-		for i, r := range rows {
-			if !intakeBlankRow(r) {
-				hi = i
-				break
-			}
-		}
-		st := intakeSheetTotals{Sheet: n, Money: map[string]string{}}
-		if hi < 0 {
-			ct.Sheets = append(ct.Sheets, st)
-			continue
-		}
-		sums := map[int]*big.Rat{}
-		for _, r := range rows[hi+1:] {
-			if intakeBlankRow(r) {
-				continue
-			}
-			st.Rows++
-			for j, x := range r {
-				if j >= len(rows[hi]) || !intakeMoneyHeader(rows[hi][j].V) {
-					continue
-				}
-				v := strings.ReplaceAll(strings.TrimSpace(x.V), ",", "")
-				if v == "" {
-					continue
-				}
-				q, ok := new(big.Rat).SetString(v)
-				if !ok {
-					continue
-				}
-				if sums[j] == nil {
-					sums[j] = new(big.Rat)
-				}
-				sums[j].Add(sums[j], q)
-			}
-		}
-		for j, q := range sums {
-			st.Money[strings.TrimSuffix(strings.TrimSpace(rows[hi][j].V), "*")] = q.FloatString(2)
-		}
+		st := passes[n].done()
 		ct.Rows += st.Rows
 		ct.Sheets = append(ct.Sheets, st)
 	}

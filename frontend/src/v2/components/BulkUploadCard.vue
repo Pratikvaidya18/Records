@@ -8,6 +8,7 @@
 import {ref, computed, onMounted, onBeforeUnmount} from 'vue';
 import ApiAlert from './ApiAlert.vue';
 import {api, downloadFile} from '../api.js';
+import {loadEnvSettings, uploadLimits} from '../settings.js'; // live upload caps (settings registry)
 
 const props = defineProps({
   kind: {type: String, required: true},
@@ -31,6 +32,8 @@ const errorsOnly = ref(false);
 let timer = null;
 let alive = true;
 
+const limits = computed(() => uploadLimits());
+const tooBig = computed(() => !!file.value && file.value.size > limits.value.bytes);
 const counts = computed(() => job.value?.counts || {});
 const changes = computed(() => (counts.value.add || 0) + (counts.value.update || 0));
 const working = computed(() => ['queued', 'validating', 'committing'].includes(job.value?.status));
@@ -43,7 +46,7 @@ const actionLabel = a => ({add: 'Add', update: 'Update', unchanged: 'Unchanged',
 
 onMounted(async () => {
   try {
-    const [kinds, fmts] = await Promise.all([api('/bulk/kinds'), api('/intake/formats').catch(() => null)]);
+    const [kinds, fmts] = await Promise.all([api('/bulk/kinds'), api('/intake/formats').catch(() => null), loadEnvSettings()]);
     kindInfo.value = (kinds?.items || []).find(k => k.id === props.kind) || null;
     hidden.value = !kindInfo.value;
     formats.value = fmts?.formats || [];
@@ -77,7 +80,7 @@ function poll() {
 }
 
 async function upload() {
-  if (!file.value) return;
+  if (!file.value || tooBig.value) return;
   busy.value = true; error.value = null; job.value = null; intake.value = null;
   const form = new FormData();
   form.append('file', file.value, file.value.name);
@@ -119,7 +122,7 @@ function reset() {
       <div>
         <h3 :id="`r-bulk-${kind}`" class="r-bulk-title">Bulk upload{{ kindInfo ? ': ' + kindInfo.title.toLowerCase() : '' }}</h3>
         <p v-if="kindInfo" class="r-muted r-bulk-sub">
-          One row per item. Required columns: {{ required.join(', ') }}. Up to {{ kindInfo.max_rows.toLocaleString('en-IN') }} rows.
+          One row per item. Required columns: {{ required.join(', ') }}. Up to {{ Math.min(kindInfo.max_rows, limits.rows).toLocaleString('en-IN') }} rows and {{ Math.round(limits.bytes / 1048576) }} MB.
           Nothing is saved until you commit, and a file with any error saves nothing.
         </p>
         <p v-else-if="loading" class="r-muted">Loading…</p>
@@ -145,7 +148,8 @@ function reset() {
         <span>Expected rows <small>(optional control total)</small></span>
         <input v-model="expectedRows" type="text" inputmode="numeric" placeholder="e.g. 120" aria-label="Expected rows">
       </label>
-      <button type="submit" class="r-btn r-primary" :disabled="!file || busy || working">Check file</button>
+      <button type="submit" class="r-btn r-primary" :disabled="!file || tooBig || busy || working">Check file</button>
+      <p v-if="tooBig" class="r-field-error" data-test="bulk-too-big">This file is larger than {{ Math.round(limits.bytes / 1048576) }} MB, the upload limit.</p>
     </form>
 
     <details v-if="formats.length" class="r-bulk-formats">
