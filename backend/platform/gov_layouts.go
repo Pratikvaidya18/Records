@@ -497,7 +497,7 @@ func (s *Server) handleGovImportLayout(w http.ResponseWriter, r *http.Request, _
 // layout draft from one sheet's headings. Shared by the upload import and
 // the template asset library (mapping studio).
 func (s *Server) govImportXLSX(w http.ResponseWriter, a *authCtx, data []byte, fileName string, form map[string]string) *apiError {
-	book, err := readXLSX(data)
+	book, err := readXLSX(data, s.uploadLimits(a.Org.ID)) // workstream U: the uploading organisation's caps (D-028)
 	if err != nil {
 		return errf(http.StatusUnprocessableEntity, "invalid_file", "%v", err)
 	}

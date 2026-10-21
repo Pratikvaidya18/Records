@@ -103,7 +103,7 @@ func registerBulkKind(k *bulkKind) {
 
 // maxRows is the kind's own row cap or the uploads.max_rows setting,
 // whichever is lower.
-func (k *bulkKind) maxRows() int { return min(k.MaxRows, xlsxLimits().Rows) }
+func (k *bulkKind) maxRows(lim xlsxLimitSet) int { return min(k.MaxRows, lim.Rows) }
 
 func bulkKindByID(id string) (*bulkKind, bool) {
 	bulkKindsMu.Lock()
@@ -313,7 +313,7 @@ func (s *Server) bulkHandler(k *bulkKind, h bulkHandlerFunc) handlerFunc {
 }
 
 func (s *Server) handleBulkKinds(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	s.refreshUploadLimits()
+	lim := s.uploadLimits(a.Org.ID) // workstream U: the organisation's caps (D-028)
 	bulkKindsMu.Lock()
 	ids := append([]string{}, bulkOrder...)
 	bulkKindsMu.Unlock()
@@ -328,14 +328,14 @@ func (s *Server) handleBulkKinds(w http.ResponseWriter, r *http.Request, _ param
 			cols = append(cols, map[string]any{"name": c.Name, "required": c.Req, "help": c.Help})
 		}
 		out = append(out, map[string]any{"id": k.ID, "title": k.Title, "screen": k.Screen, "capability": k.Cap, "can_commit": a.can(k.Cap),
-			"max_rows": k.maxRows(), "columns": cols, "notes": k.Notes, "template": "/bulk/" + k.ID + "/template.xlsx", "prefill": k.Prefill != nil})
+			"max_rows": k.maxRows(lim), "columns": cols, "notes": k.Notes, "template": "/bulk/" + k.ID + "/template.xlsx", "prefill": k.Prefill != nil})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": out, "limits": map[string]any{"max_bytes": s.kUploadMax(a.Org.ID)}})
 	return nil
 }
 
 func (s *Server) handleBulkTemplate(k *bulkKind, w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	s.refreshUploadLimits()
+	lim := s.uploadLimits(a.Org.ID)
 	header := make([]string, len(k.Cols))
 	example := make([]string, len(k.Cols))
 	for i, c := range k.Cols {
@@ -363,7 +363,7 @@ func (s *Server) handleBulkTemplate(k *bulkKind, w http.ResponseWriter, r *http.
 		{"The example row uses synthetic values; replace or delete it before uploading."},
 		{"Upload the file on the " + k.Screen + " screen. Records first shows a preview (add, update, unchanged or error for every row); nothing is saved until you commit, and a file with any error saves nothing."},
 		{"Uploading the same file again changes nothing: rows are matched by their key and reported as unchanged."},
-		{fmt.Sprintf("Limits: %d MB per file, %d data rows.", s.kUploadMax(a.Org.ID)>>20, k.maxRows())},
+		{fmt.Sprintf("Limits: %d MB per file, %d data rows.", s.kUploadMax(a.Org.ID)>>20, k.maxRows(lim))},
 		{"Control totals (optional): enter the number of data rows you expect in 'Expected rows' at upload; Records compares it with the rows it read."},
 		{""}, {"Column", "Required", "Meaning"}}
 	for _, c := range k.Cols {
@@ -805,7 +805,7 @@ func (s *Server) bulkPlan(ctx context.Context, k *bulkKind, rec *bulkJobRec, com
 	if data == nil {
 		return c, []string{"the uploaded file is no longer held; upload it again"}, nil
 	}
-	rows, fileErrs := bulkReadRows(k, rec.Filename, data)
+	rows, fileErrs := bulkReadRows(k, rec.Filename, data, s.uploadLimits(rec.OrgID))
 	if len(fileErrs) > 0 {
 		return c, fileErrs, nil
 	}
@@ -821,17 +821,17 @@ func (s *Server) bulkPlan(ctx context.Context, k *bulkKind, rec *bulkJobRec, com
 
 // bulkReadRows reads the kind's sheet (or the first sheet that is not a
 // README) of an XLSX file, or a CSV file, into rows keyed by column name.
-func bulkReadRows(k *bulkKind, filename string, data []byte) ([]bulkRow, []string) {
+func bulkReadRows(k *bulkKind, filename string, data []byte, lim xlsxLimitSet) ([]bulkRow, []string) {
 	var grid [][]xcell
 	sheetName := k.Sheet
 	if strings.HasSuffix(strings.ToLower(filename), ".csv") {
-		raw, err := csvToRaw(data)
+		raw, err := csvToRaw(data, lim)
 		if err != nil {
 			return nil, []string{"the CSV file could not be read: " + err.Error()}
 		}
 		grid = raw.rows
 	} else {
-		book, err := readXLSX(data)
+		book, err := readXLSX(data, lim)
 		if err != nil {
 			if err == errMacro {
 				return nil, []string{"macro-enabled workbooks are not accepted; save the file as .xlsx without macros"}
@@ -894,8 +894,8 @@ func bulkReadRows(k *bulkKind, filename string, data []byte) ([]bulkRow, []strin
 		if blank {
 			continue
 		}
-		if lim := k.maxRows(); len(rows) >= lim {
-			return nil, []string{fmt.Sprintf("more than %d data rows; split the file", lim)}
+		if max := k.maxRows(lim); len(rows) >= max {
+			return nil, []string{fmt.Sprintf("more than %d data rows; split the file", max)}
 		}
 		rows = append(rows, bulkRow{N: i + 2, cells: cells})
 	}

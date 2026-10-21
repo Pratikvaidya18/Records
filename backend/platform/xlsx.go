@@ -159,16 +159,21 @@ var errMacro = errors.New("macro-enabled workbooks are not accepted")
 
 // readXLSX parses every sheet. readXLSXSheets parses only the sheets for which
 // want returns true; the others are listed in Order with no rows.
-func readXLSX(data []byte) (*xlsxBook, error) { return readXLSXSheets(data, nil) }
+//
+// An organisation's upload passes s.uploadLimits(org) as lim; without it the
+// default caps apply (workstream U, D-028).
+func readXLSX(data []byte, lim ...xlsxLimitSet) (*xlsxBook, error) {
+	return readXLSXSheets(data, nil, lim...)
+}
 
-func readXLSXSheets(data []byte, want func(name string) bool) (*xlsxBook, error) {
-	return readXLSXWith(data, want, nil)
+func readXLSXSheets(data []byte, want func(name string) bool, lim ...xlsxLimitSet) (*xlsxBook, error) {
+	return readXLSXWith(data, want, nil, lim...)
 }
 
 // readXLSXWith reads the workbook; with visit, each row of each wanted sheet
 // is passed to visit (and reused afterwards) instead of being kept, so a
 // whole-file pass (control totals) holds one row at a time (workstream U).
-func readXLSXWith(data []byte, want func(name string) bool, visit func(sheet string, idx int, row []xcell) error) (*xlsxBook, error) {
+func readXLSXWith(data []byte, want func(name string) bool, visit func(sheet string, idx int, row []xcell) error, limits ...xlsxLimitSet) (*xlsxBook, error) {
 	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
 	if err != nil {
 		return nil, fmt.Errorf("not a valid .xlsx (zip) file")
@@ -299,7 +304,7 @@ func readXLSXWith(data []byte, want func(name string) bool, visit func(sheet str
 		seenName[strings.ToLower(sh.Name)], seenTarget[target] = true, true
 	}
 	cells := 0
-	lim := xlsxLimits()
+	lim := xlsxLimitOr(limits)
 	for _, sh := range wb.Sheets {
 		target, ok := targets[sh.RID]
 		if !ok {

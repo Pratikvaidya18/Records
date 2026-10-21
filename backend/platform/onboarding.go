@@ -1092,7 +1092,7 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 	if err != nil || len(data) > onboardingImportMaxBytes {
 		return errf(http.StatusBadRequest, "invalid_upload", "file too large (max 25 MB)")
 	}
-	book, err := readXLSX(data)
+	book, err := readXLSX(data, s.uploadLimits(a.Org.ID)) // workstream U: the organisation's caps (D-028)
 	if err != nil {
 		return errf(http.StatusUnprocessableEntity, "invalid_upload", "%s", err.Error())
 	}

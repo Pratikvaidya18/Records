@@ -326,13 +326,13 @@ func (s *Server) handleMappingUpload(w http.ResponseWriter, r *http.Request, _ p
 		if want != "" {
 			only = func(n string) bool { return strings.EqualFold(strings.TrimSpace(n), want) }
 		}
-		book, err := readXLSXSheets(data, only)
+		book, err := readXLSXSheets(data, only, s.uploadLimits(a.Org.ID)) // workstream U: the organisation's caps (D-028)
 		if err != nil {
 			return errf(http.StatusUnprocessableEntity, "invalid_upload", "%s", err.Error())
 		}
 		order, sheets = book.Order, book.Sheets
 	case ext == ".csv" || ext == ".txt":
-		rs, err := csvToRaw(data)
+		rs, err := csvToRaw(data, s.uploadLimits(a.Org.ID))
 		if err != nil {
 			return errf(http.StatusUnprocessableEntity, "invalid_upload", "%s", err.Error())
 		}
@@ -369,7 +369,7 @@ func (s *Server) handleMappingUpload(w http.ResponseWriter, r *http.Request, _ p
 	if e != nil {
 		return e
 	}
-	headers, data2, e := mapStageRows(rows, hdr, sheet)
+	headers, data2, e := mapStageRows(rows, hdr, sheet, s.uploadLimits(a.Org.ID).Rows)
 	if e != nil {
 		return e
 	}
@@ -1175,8 +1175,8 @@ func buildCanonical(files []mapFile) (map[string]rawSheet, map[string][]mapRowOr
 // ---------- templates ----------
 
 func cleanMappings(in map[string]string) (map[string]string, *apiError) {
-	if len(in) == 0 || len(in) > xlsxLimits().Cols {
-		return nil, errf(http.StatusBadRequest, "invalid_mappings", "mappings must list between 1 and %d columns", xlsxLimits().Cols)
+	if len(in) == 0 || len(in) > 4096 { // the widest sheet any organisation may be allowed (uploads.max_columns range)
+		return nil, errf(http.StatusBadRequest, "invalid_mappings", "mappings must list between 1 and %d columns", 4096)
 	}
 	out := map[string]string{}
 	used := map[string]string{}
