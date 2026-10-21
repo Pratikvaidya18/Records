@@ -26,6 +26,7 @@ type synthLiveExpect struct {
 	Error     string `json:"error"`
 	Reason    string `json:"reason"`
 	Gap       string `json:"gap"`
+	Staged    string `json:"staged_sheet"`
 }
 
 type synthLivePlanFile struct {
@@ -93,6 +94,9 @@ func TestSyntheticLivePackIntake(t *testing.T) {
 			v := r.json(t)
 			if e.HeaderRow != 0 && int(v["header_row"].(float64)) != e.HeaderRow {
 				t.Errorf("%s: header row %v, want %d", where, v["header_row"], e.HeaderRow)
+			}
+			if e.Staged != "" && v["sheet"] != e.Staged {
+				t.Errorf("%s: staged sheet %v, want %s", where, v["sheet"], e.Staged)
 			}
 			if e.Rows != 0 && int(v["row_count"].(float64)) != e.Rows {
 				t.Errorf("%s: rows %v, want %d", where, v["row_count"], e.Rows)

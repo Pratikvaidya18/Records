@@ -254,8 +254,8 @@ def c1(out, rng):
     expect("C1", "Salary Register Nov.xlsx", "ENTITY B", accept=True, header_row=3, rows=40, shape="sheet name with a trailing space")
     n = register(os.path.join(d, "Salary Register Apr wide.xlsx"), "Apr", [["Synthetic Group (synthetic)", "Salary Register"], ["For April"], [None]], 190,
                  [("ENTITY A", "ENTA")])
-    expect("C1", "Salary Register Apr wide.xlsx", "ENTITY A", accept=False, error="invalid_upload", reason="more than 128 columns", gap="PG-L02", columns=n,
-           shape="190-column register")
+    expect("C1", "Salary Register Apr wide.xlsx", "ENTITY A", accept=True, header_row=4, rows=40, columns=n,
+           shape="190-column register with three title rows (accepted since the 512-column limit)")
     # attendance register: day columns with codes, one title row, > 5,000 rows on the consolidated sheet
     codes = ["P"] * 18 + ["A", "WO", "WO", "WO", "WO", "H", "CL", "SL", "PL", "HD", "OD"]
     wb = openpyxl.Workbook()
@@ -271,7 +271,7 @@ def c1(out, rng):
                       [sum(1 for x in days if x in ("P", "OD")), sum(1 for x in days if x not in ("A",))])
     save(wb, os.path.join(d, "Attendance Register Jan.xlsx"))
     rezip(os.path.join(d, "Attendance Register Jan.xlsx"))
-    expect("C1", "Attendance Register Jan.xlsx", "Attendance Report Jan", accept=False, error="too_many_rows", gap="PG-L02", shape="5,050-row attendance sheet")
+    expect("C1", "Attendance Register Jan.xlsx", "Attendance Report Jan", accept=True, header_row=2, rows=5050, shape="5,050-row attendance sheet (accepted since the 100,000-row limit)")
     expect("C1", "Attendance Register Jan.xlsx", "Site A", accept=True, header_row=2, rows=40, shape="title row; day columns 1..31 with P/A/WO/H/CL/SL/PL/HD/OD")
     # maternity list
     wb = openpyxl.Workbook()
@@ -289,6 +289,8 @@ def c1(out, rng):
                               "files": [{"file": "Salary Register Dec.xlsx", "sheet": "ENTITY A", "period": "2025-12", "save_template": True,
                                          "overrides": {"NETGROSSTOTAL": "gross", "VPF": "", "PAY_DAYS": "days_payable"}, "sum": {"earn_other_allowance": ALLOWANCES}},
                                         {"file": "Salary Register Nov.xlsx", "sheet": "ENTITY A", "period": "2025-11", "use_template": True,
+                                         "overrides": {"NETGROSSTOTAL": "gross", "VPF": "", "PAY_DAYS": "days_payable"}, "sum": {"earn_other_allowance": ALLOWANCES}},
+                                        {"file": "Salary Register Apr wide.xlsx", "sheet": "ENTITY A", "period": "2025-04", "use_template": True,
                                          "overrides": {"NETGROSSTOTAL": "gross", "VPF": "", "PAY_DAYS": "days_payable"}, "sum": {"earn_other_allowance": ALLOWANCES}}],
                               "batch": {"period": "2025-12", "files": [
                                   {"file": "Salary Register Dec.xlsx", "sheet": "ENTITY A", "data_type": "combined",
@@ -343,10 +345,10 @@ def c2(out, rng):
         rezip(os.path.join(d, f"Register input {mon}.xlsx"), add=PRINTER)
     expect("C2", "Register input Sep.xlsx", "Payroll", accept=True, header_row=1, rows=90)
     expect("C2", "Register input Sep.xlsx", "Gratuity", accept=False, error="no_rows")
-    expect("C2", "Register input Sep.xlsx", "Leave", accept=False, error="too_many_rows", gap="PG-L02")
+    expect("C2", "Register input Sep.xlsx", "Leave", accept=True, header_row=1, rows=5020)
     expect("C2", "Register input Sep.xlsx", "Maternity", accept=True, header_row=1, rows=1, shape="sheet name with a trailing space")
-    expect("C2", "Register input Sep.xlsx", None, accept=False, error="too_many_rows", gap="PG-L11",
-           shape="no sheet chosen: the largest sheet (leave, > 5,000 rows) is auto-picked and refused instead of the payroll sheet")
+    expect("C2", "Register input Sep.xlsx", None, accept=True, staged_sheet="Leave", gap="PG-L11",
+           shape="no sheet chosen: the largest sheet (leave) is staged, not the payroll sheet")
     expect("C2", "Register input Oct.xlsx", "Payroll", accept=True, header_row=1, rows=90)
     MANIFEST["plans"].append({"client": "C2", "locations": [{"name": n, "state": s} for n, s in sites],
                               "files": [{"file": "Register input Sep.xlsx", "sheet": "Payroll", "period": "2025-09", "save_template": True,
@@ -541,7 +543,7 @@ def c6(out, rng):
         ws.append([e["code"], e["name"]] + ["M"] * 138)
     save(wb, os.path.join(d, "Roster export wide.xlsx"))
     rezip(os.path.join(d, "Roster export wide.xlsx"))
-    expect("C6", "Roster export wide.xlsx", "Export", accept=False, error="invalid_upload", reason="more than 128 columns", gap="PG-L02")
+    expect("C6", "Roster export wide.xlsx", "Export", accept=True, header_row=1, rows=5, shape="140-column roster export")
 
 
 # ---------------------------------------------------------------- Client-7
@@ -558,7 +560,13 @@ def c7(out, rng):
             w.writerow(hdr)
             for e in staff[:rows]:
                 w.writerow([e["code"], e["name"], e["father"], e["gender"], e["dob"].isoformat(), e["doj"].isoformat(), e["designation"], e["department"], e["uan"], e["esi"]] + [""] * 237)
-        expect("C7", n + ".csv", accept=False, error="invalid_upload", reason="more than 128 columns", gap="PG-L02", columns=len(hdr), shape="247-column CSV export")
+        expect("C7", n + ".csv", accept=True, header_row=1, rows=rows, columns=len(hdr), shape="247-column CSV export")
+    with open(os.path.join(d, "Register_Details_over_limit.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(hdr + [f"overflow_field_{i:03d}" for i in range(1, 267)])
+        w.writerow([staff[0]["code"]] + [""] * (len(hdr) + 265))
+    expect("C7", "Register_Details_over_limit.csv", accept=False, error="invalid_upload", reason="columns", columns=len(hdr) + 266,
+           shape="513-column export: over the default 512-column setting")
     with open(os.path.join(d, "Leave_Details_empty.csv"), "w", newline="", encoding="utf-8") as f:
         csv.writer(f).writerow(["employee_code", "leave_type", "from_date", "to_date", "days"])
     expect("C7", "Leave_Details_empty.csv", accept=False, error="no_rows")
