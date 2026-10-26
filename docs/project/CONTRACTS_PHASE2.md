@@ -129,6 +129,16 @@ offline: RETURN, COVERING_LETTER and ACKNOWLEDGEMENT_SLIP as PDF, or HTML when n
 guide). Letters take designation from the return's authority and office/circle/district from A's location
 jurisdiction; anything not on record (office postal address always, for now) is a marked `[VERIFY: …]` blank.
 
+**Returns in their prescribed formats (C; to R).** R's researched formats (`compliance.ReturnFormats`) give a return its
+form; a definition in `backend/platform/returnforms/*.json` (format: `_format.v1.json`) may also give it a portal
+upload layout (`upload`: csv | txt | fixed | xml, one declarative writer that refuses values that do not fit rather
+than cutting or rounding), a status `prescribed` (with source and checked date) and `missing_fields`. Definitions that
+do not validate are reported, not used. `POST /workbench/drafts/{id}/outputs` returns the printed form (PDF, HTML when
+no engine is configured), an XLSX working copy and the upload file with their checks (layout against the definition,
+workbook and upload read back). Annual and half-yearly returns with bindings consolidate each month as the year-end
+does. The harness (`returns_harness_test.go`, `RECORDS_RETURNS_MATRIX=<dir>`) runs every return on the demo data and
+the synthetic C3 pack; matrices in `docs/evidence/phase2/returns-matrix/`.
+
 ## Workstream B notes (approvals, facts, requests, advisory, delivery, mapping)
 
 **Approvals (all).** `GET/POST /api/v2/approvals`, `GET /approvals/{id}`, `POST /approvals/{id}/decision {decision: approve|reject|request_changes, note, expected_version_hash?}`, `POST /approvals/{id}/withdraw`, `GET /review/subjects/{type}/{id}` (review state preview → submitted → approved → released). Subject types bundle, return_generation, notice_pack are built in. **To D:** register `layout_release` / `rule_release` with `registerApprovalSubject(type, resolver)` (approvals.go; the resolver returns the current version hash) and call `s.requestApproval(a, approvalReq{...})`; maker ≠ checker and stale-version checks then apply. The bundle download gate reads both the org setting (`PUT /review/settings`) and D's published workflow toggle `require_approval_before_download`.

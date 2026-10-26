@@ -10,7 +10,7 @@ import RLink from '../components/RLink.vue';
 import {api, downloadFile} from '../api.js';
 import {can} from '../nav.js';
 import {store, refreshLocations} from '../store.js';
-import {SVC, day, rdReadiness, rdSortKey} from '../managed.js';
+import {SVC, day, rdReadiness, rdSortKey, rdFormStatus} from '../managed.js';
 
 const data = ref(null);
 const loading = ref(true);
@@ -90,7 +90,7 @@ const sorted = computed(() => [...items.value].sort((a, b) => rdSortKey(a) - rdS
         <thead><tr><th><input type="checkbox" :checked="allChosen" aria-label="Select all" @change="toggleAll" /></th><th>Return</th><th>Due</th><th>Status</th><th>Penalty exposure</th><th>Readiness</th><th>Mode</th><th></th></tr></thead>
         <tbody><tr v-for="x in sorted" :key="x.id" :data-testid="'queue-' + x.id">
           <td><input type="checkbox" :checked="chosen.has(x.id)" :aria-label="'Select ' + x.obligation" @change="toggle(x.id)" /></td>
-          <td><RLink :to="SVC.workbench(x.id)">{{ x.obligation }}</RLink><div class="r-xs r-muted">{{ x.location_name }} · {{ x.period }} · {{ x.authority || '—' }}</div></td>
+          <td><RLink :to="SVC.workbench(x.id)">{{ x.obligation }}</RLink><div class="r-xs r-muted">{{ x.location_name }} · {{ x.period }} · {{ x.authority || '—' }}</div><span class="r-badge" :class="rdFormStatus(x.form_status).cls" data-testid="form-status">{{ rdFormStatus(x.form_status).label }}</span></td>
           <td class="r-small">{{ day(x.due_date) }}<div class="r-xs" :class="x.days_to_due < 0 && !x.filed ? 'r-err-text' : 'r-muted'">{{ dueText(x) }}</div></td>
           <td class="r-small">{{ x.status }}</td>
           <td class="r-xs">{{ x.penalty || '—' }}</td>

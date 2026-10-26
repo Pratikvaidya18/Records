@@ -1,0 +1,68 @@
+{
+  "definitions": [
+    {
+      "match": {"state": "Karnataka", "act_code": "mw", "form": "Form III", "frequency": "annual"},
+      "status": "researched_unverified",
+      "source": {"citation": "Test fixture: shape of an annual minimum wages return (not a notified form)"},
+      "spec": {
+        "name": "Annual return (test fixture, Karnataka MW)", "form": "Form III", "authority": "Inspector (test)", "mode": "online",
+        "portal": {"name": "Test portal", "url": "https://portal.example.test/"},
+        "steps": ["Log in", "Upload the CSV"], "documents": ["The return"], "due": "1 February", "due_formula": "annual:12:+1M:1",
+        "fields": [
+          {"id": "F1", "label": "Name of the establishment", "kind": "text", "required": true, "binding": "loc.name"},
+          {"id": "F2", "label": "Total wages paid in the year", "kind": "money", "required": true, "binding": "month.gross"},
+          {"id": "F3", "label": "Total basic and DA", "kind": "money", "calc": "op.sum:earn.basic,earn.da"},
+          {"id": "F4", "label": "Days present in the year", "kind": "number", "calc": "op.count:att=P"},
+          {"id": "F5", "label": "Remarks of the employer", "kind": "text"}
+        ],
+        "tables": [{"id": "T1", "title": "Employees", "capacity": 1000, "columns": [
+          {"label": "Code", "kind": "text", "binding": "emp.code"}, {"label": "Name", "kind": "text", "binding": "emp.name"},
+          {"label": "Month", "kind": "text", "binding": "month.period"}, {"label": "Gross", "kind": "money", "binding": "month.gross"}]}],
+        "layout": {"orientation": "landscape", "title": "FORM III (test fixture)", "header_lines": ["[test]"], "footer_lines": ["Seal"], "font_pt": 9}
+      },
+      "upload": {"format": "csv", "file_name": "{form}_{location}_{period}.csv", "header": true, "rows": "table:T1",
+        "columns": [{"name": "SL", "from": "serial"}, {"name": "CODE", "from": "col:1", "required": true}, {"name": "NAME", "from": "col:2"},
+          {"name": "MONTH", "from": "col:3"}, {"name": "GROSS", "from": "col:4", "format": "money"}]}
+    },
+    {
+      "match": {"state": "Maharashtra", "act_code": "se", "form": "Form P", "frequency": "annual"},
+      "status": "researched_unverified",
+      "source": {"citation": "Test fixture: XML upload shape (not a notified form)"},
+      "spec": {
+        "name": "Annual return (test fixture, Maharashtra S&E)", "form": "Form P", "mode": "online", "portal": {"name": "Test portal", "url": "https://portal.example.test/"},
+        "fields": [{"id": "F1", "label": "Establishment", "kind": "text", "binding": "loc.name"}, {"id": "F2", "label": "Wages", "kind": "money", "binding": "month.gross"}],
+        "tables": [], "layout": {"orientation": "portrait", "font_pt": 10}
+      },
+      "upload": {"format": "xml", "file_name": "FormP_{period}.xml", "rows": "fields", "xml_root": "Return", "xml_row": "Establishment",
+        "columns": [{"name": "Name", "from": "field:F1", "required": true}, {"name": "Year", "from": "period:YYYY"}, {"name": "Wages", "from": "field:F2", "format": "money"}]}
+    },
+    {
+      "match": {"state": "", "act_code": "clra", "form": "Form XII", "frequency": "monthly"},
+      "status": "researched_unverified",
+      "source": {"citation": "Test fixture: fixed-width upload shape (not a notified form)"},
+      "spec": {
+        "name": "Monthly abstract (test fixture)", "form": "Form XII", "mode": "online", "portal": {"name": "Test portal", "url": "https://portal.example.test/"},
+        "fields": [{"id": "F1", "label": "Establishment", "kind": "text", "binding": "loc.name"}, {"id": "F2", "label": "Wages", "kind": "money", "binding": "month.gross"},
+          {"id": "F3", "label": "Net paid", "kind": "money", "binding": "month.net_paid"}],
+        "tables": [{"id": "T1", "title": "Workers", "capacity": 500, "columns": [{"label": "Code", "kind": "text", "binding": "emp.code"}, {"label": "Days", "kind": "number", "binding": "month.days_worked"}, {"label": "Gross", "kind": "money", "binding": "month.gross"}]}],
+        "layout": {"orientation": "portrait", "font_pt": 9}
+      },
+      "upload": {"format": "fixed", "file_name": "XII_{period}.txt", "crlf": true, "rows": "table:T1",
+        "head_record": [{"name": "TYPE", "from": "const:H", "width": 1}, {"name": "PERIOD", "from": "period:MMYYYY", "width": 6}, {"name": "COUNT", "from": "count:rows", "width": 5, "align": "right", "pad": "0"}, {"name": "TOTAL", "from": "sum:3", "width": 14, "align": "right", "format": "money"}],
+        "columns": [{"name": "TYPE", "from": "const:D", "width": 1}, {"name": "CODE", "from": "col:1", "width": 12, "required": true}, {"name": "DAYS", "from": "col:2", "width": 5, "align": "right"}, {"name": "GROSS", "from": "col:3", "width": 14, "align": "right", "format": "money"}]}
+    },
+    {
+      "match": {"state": "", "act_code": "eecnv", "form": "ER-I", "frequency": "quarterly"},
+      "status": "researched_unverified",
+      "source": {"citation": "Test fixture: delimited text upload shape (not a notified form)"},
+      "spec": {
+        "name": "Quarterly vacancies (test fixture)", "form": "ER-I", "mode": "offline",
+        "fields": [{"id": "F1", "label": "Establishment", "kind": "text", "binding": "loc.name"}, {"id": "F2", "label": "Men employed (last day)", "kind": "number"},
+          {"id": "F3", "label": "Wages in the quarter", "kind": "money", "binding": "month.gross"}],
+        "tables": [], "layout": {"orientation": "portrait", "font_pt": 10}
+      },
+      "upload": {"format": "txt", "file_name": "ER1_{period}.txt", "delimiter": "#~#", "rows": "fields",
+        "columns": [{"name": "EST", "from": "field:F1", "required": true}, {"name": "QUARTER_END", "from": "period:MM-YYYY"}, {"name": "WAGES", "from": "field:F3", "format": "money"}]}
+    }
+  ]
+}

@@ -17,7 +17,7 @@ import {api, downloadFile, session} from '../api.js';
 import {can} from '../nav.js';
 import {route, navigate} from '../router.js';
 import {store, refreshLocations} from '../store.js';
-import {SVC, when, day, rfPath} from '../managed.js';
+import {SVC, when, day, rfPath, rdFormStatus} from '../managed.js';
 
 const rid = computed(() => route.params.returnId || 'new');
 const mode = computed(() => rid.value.startsWith('wbd_') ? 'draft' : rid.value.startsWith('ret_') ? 'item' : 'new');
@@ -205,6 +205,9 @@ watch(rid, load);
         <label class="r-field"><span>Return</span><select v-model="pick.form" :aria-invalid="pickErr.form_id ? 'true' : null"><option value="">Choose…</option>
           <option v-for="u in universe" :key="u.id" :value="u.id">{{ u.form || u.name }} — {{ u.name.slice(0, 70) }}{{ u.state ? ' · ' + u.state : '' }} ({{ u.frequency || 'as notified' }}, {{ u.mode }})</option></select>
           <span v-if="pickErr.form_id" class="r-field-error">{{ pickErr.form_id }}</span></label>
+        <p v-if="uni" class="r-small"><span class="r-badge" :class="rdFormStatus(uni.form_status).cls" data-testid="uni-form-status">{{ rdFormStatus(uni.form_status).label }}</span>
+          <span v-if="uni.upload_format" class="r-badge r-outline">upload: {{ uni.upload_format }}</span>
+          <span v-if="uni.missing_fields?.length" class="r-xs r-muted"> · {{ uni.missing_fields.length }} facts have no field in Records yet</span></p>
         <fieldset v-if="uni" class="r-field" data-testid="path-choice"><legend>How to prepare it</legend>
           <label v-if="uni.paths.includes('derived') && uni.template_form"><input v-model="pick.path" type="radio" value="derived" /> Derived — computed from your registers and data, with a trace</label>
           <label><input v-model="pick.path" type="radio" value="direct" /> Direct — enter exactly the return’s fields; validated and saved as versions</label>

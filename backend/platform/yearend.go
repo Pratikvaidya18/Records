@@ -181,6 +181,13 @@ type yearEndCtx struct {
 }
 
 func (s *Server) yearEndLoad(a *authCtx) (*yearEndCtx, *apiError) {
+	return s.yearEndLoadOrg(a.Org.ID)
+}
+
+// yearEndLoadOrg is yearEndLoad for an organisation (the returns workbench
+// consolidates annual and half-yearly returns the same way).
+func (s *Server) yearEndLoadOrg(orgID string) (*yearEndCtx, *apiError) {
+	a := &authCtx{Org: orgView{ID: orgID}}
 	c := &yearEndCtx{datasets: map[string]workforce.Dataset{}, locks: map[string]FinalPackLock{}, approved: map[string]bool{}}
 	dss, err := s.repo.ListDatasets(a.Org.ID)
 	if err != nil {
