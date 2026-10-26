@@ -23,7 +23,8 @@ RUN --mount=type=secret,id=extra_ca,required=false \
     go mod download
 COPY backend/ ./
 RUN CGO_ENABLED=0 go build -buildvcs=false -trimpath -o /out/records-api . && \
-    CGO_ENABLED=0 go build -buildvcs=false -trimpath -o /out/records-pgmigrate ./cmd/records-pgmigrate
+    CGO_ENABLED=0 go build -buildvcs=false -trimpath -o /out/records-pgmigrate ./cmd/records-pgmigrate && \
+    CGO_ENABLED=0 go build -buildvcs=false -trimpath -o /out/records-svc ./cmd/records-svc
 
 # openpyxl (pure Python) at the version the renderer was qualified with; PyMuPDF is never installed.
 FROM python:3.12-slim AS py
@@ -52,6 +53,7 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
 RUN mkdir -p /data && chown pwuser /data
 COPY --from=api /out/records-api /app/records-api
 COPY --from=api /out/records-pgmigrate /app/records-pgmigrate
+COPY --from=api /out/records-svc /app/records-svc
 COPY --from=web /src/frontend/dist /app/web
 COPY formats /app/formats
 COPY deploy/entrypoint.sh /app/entrypoint.sh

@@ -50,9 +50,37 @@ services:
     read_only: true
     tmpfs: ["/tmp"]
     security_opt: ["no-new-privileges:true"]
+  # Reusable services as a separate container (docs/project/SERVICES.md):
+  #   docker compose --profile services up -d
+  # Records keeps hosting them in process unless RECORDS_SVC_URL is set on it
+  # (http://records-svc:8090, with RECORDS_SVC_KEY_FILE and
+  # RECORDS_SVC_ENTITLEMENT_KEY_FILE as secrets).
+  records-svc:
+    profiles: ["services"]
+    image: records-demo:local
+    entrypoint: ["/app/records-svc"]
+    environment:
+      RECORDS_SVC_LISTEN: "0.0.0.0:8090"
+      RECORDS_SVC_ACCOUNTS_FILE: /run/secrets/svc_accounts # key hashes only
+      RECORDS_SVC_ENTITLEMENT_KEY_FILE: /run/secrets/svc_entitlement_key
+      RECORDS_SVC_AUDIT_DIR: /data/svc-audit
+    secrets: [svc_accounts, svc_entitlement_key]
+    volumes: ["records-data:/data"]
+    ports: ["127.0.0.1:8090:8090"]
+    init: true
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8090/healthz || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
 secrets:
   postgres_password: { file: ./secrets/postgres_password }
   records_pg_dsn: { file: ./secrets/records_pg_dsn }
+  svc_accounts: { file: ./secrets/svc_accounts.json }
+  svc_entitlement_key: { file: ./secrets/svc_entitlement_key }
 volumes:
   records-data: {}
   records-pg: {}
