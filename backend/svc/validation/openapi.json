@@ -1,0 +1,761 @@
+{
+ "components": {
+  "schemas": {
+   "Error": {
+    "properties": {
+     "error": {
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "type": "object"
+     }
+    },
+    "required": [
+     "error"
+    ],
+    "type": "object"
+   },
+   "Group": {
+    "additionalProperties": false,
+    "properties": {
+     "blocking": {
+      "type": "boolean"
+     },
+     "category": {
+      "type": "string"
+     },
+     "cause": {
+      "enum": [
+       "column_not_mapped",
+       "column_empty",
+       "data"
+      ],
+      "type": "string"
+     },
+     "citation": {
+      "additionalProperties": false,
+      "properties": {
+       "effective_from": {
+        "type": "string"
+       },
+       "effective_to": {
+        "type": "string"
+       },
+       "legal_ref": {
+        "type": "string"
+       },
+       "source": {
+        "type": "string"
+       },
+       "status": {
+        "type": "string"
+       }
+      },
+      "type": "object"
+     },
+     "code": {
+      "type": "string"
+     },
+     "count": {
+      "type": "integer"
+     },
+     "employees": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "family": {
+      "type": "string"
+     },
+     "field": {
+      "type": "string"
+     },
+     "location_id": {
+      "type": "string"
+     },
+     "message": {
+      "type": "string"
+     },
+     "period": {
+      "type": "string"
+     },
+     "remedy": {
+      "type": "string"
+     },
+     "rule_id": {
+      "type": "string"
+     },
+     "samples": {
+      "items": {
+       "additionalProperties": false,
+       "properties": {
+        "employee": {
+         "type": "string"
+        },
+        "expected": {
+         "type": "string"
+        },
+        "location_id": {
+         "type": "string"
+        },
+        "message": {
+         "type": "string"
+        },
+        "observed": {
+         "type": "string"
+        },
+        "period": {
+         "type": "string"
+        },
+        "trace": {
+         "type": "object"
+        }
+       },
+       "required": [
+        "message"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "samples_truncated": {
+      "type": "boolean"
+     },
+     "severity": {
+      "enum": [
+       "critical",
+       "error",
+       "warning",
+       "info"
+      ],
+      "type": "string"
+     },
+     "tier": {
+      "enum": [
+       "free",
+       "basic",
+       "premium",
+       "platinum"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "code",
+     "severity",
+     "tier",
+     "blocking",
+     "message",
+     "citation",
+     "count",
+     "employees",
+     "samples",
+     "samples_truncated"
+    ],
+    "type": "object"
+   },
+   "JobStatus": {
+    "properties": {
+     "callback_status": {
+      "enum": [
+       "delivered",
+       "failed",
+       "none"
+      ],
+      "type": "string"
+     },
+     "callback_url": {
+      "type": "string"
+     },
+     "created_at": {
+      "type": "string"
+     },
+     "error": {
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       }
+      },
+      "type": "object"
+     },
+     "finished_at": {
+      "type": "string"
+     },
+     "id": {
+      "type": "string"
+     },
+     "operation": {
+      "type": "string"
+     },
+     "result": {
+      "type": "object"
+     },
+     "service": {
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "queued",
+       "running",
+       "succeeded",
+       "failed"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "service",
+     "operation",
+     "status",
+     "created_at"
+    ],
+    "type": "object"
+   },
+   "JobSubmit": {
+    "additionalProperties": false,
+    "properties": {
+     "callback_url": {
+      "type": "string"
+     },
+     "input": {
+      "type": "object"
+     },
+     "operation": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "operation",
+     "input"
+    ],
+    "type": "object"
+   },
+   "MappedUpload": {
+    "additionalProperties": false,
+    "properties": {
+     "columns": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "mapping": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object"
+     },
+     "rows": {
+      "items": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "columns",
+     "rows",
+     "mapping"
+    ],
+    "type": "object"
+   },
+   "Summary": {
+    "additionalProperties": false,
+    "properties": {
+     "blocking": {
+      "type": "integer"
+     },
+     "by_severity": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object"
+     },
+     "checks_passed": {
+      "type": "integer"
+     },
+     "checks_run": {
+      "type": "integer"
+     },
+     "employees": {
+      "type": "integer"
+     },
+     "findings": {
+      "type": "integer"
+     },
+     "records": {
+      "type": "integer"
+     },
+     "run_blocked": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "records",
+     "employees",
+     "checks_run",
+     "checks_passed",
+     "findings",
+     "by_severity",
+     "blocking",
+     "run_blocked"
+    ],
+    "type": "object"
+   },
+   "ValidateRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "dataset": {
+      "type": "object"
+     },
+     "include_traces": {
+      "type": "boolean"
+     },
+     "locations": {
+      "items": {
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "periods": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "samples_per_group": {
+      "type": "integer"
+     },
+     "upload": {
+      "$ref": "#/components/schemas/MappedUpload"
+     }
+    },
+    "required": [
+     "locations"
+    ],
+    "type": "object"
+   },
+   "ValidateResponse": {
+    "additionalProperties": false,
+    "properties": {
+     "groups": {
+      "items": {
+       "$ref": "#/components/schemas/Group"
+      },
+      "type": "array"
+     },
+     "not_run": {
+      "items": {
+       "properties": {
+        "note": {
+         "type": "string"
+        },
+        "rules": {
+         "type": "integer"
+        },
+        "tier": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "tier",
+        "rules",
+        "note"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "parameters": {
+      "items": {
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "regime": {
+      "type": "string"
+     },
+     "remarks": {
+      "type": "string"
+     },
+     "summary": {
+      "$ref": "#/components/schemas/Summary"
+     },
+     "tier": {
+      "enum": [
+       "free",
+       "basic",
+       "premium",
+       "platinum"
+      ],
+      "type": "string"
+     },
+     "unchecked": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "tier",
+     "regime",
+     "summary",
+     "groups",
+     "not_run",
+     "unchecked",
+     "parameters",
+     "remarks"
+    ],
+    "type": "object"
+   }
+  },
+  "securitySchemes": {
+   "serviceKey": {
+    "description": "Service account key <account id>.<secret>",
+    "scheme": "bearer",
+    "type": "http"
+   }
+  }
+ },
+ "info": {
+  "description": "Validate a canonical dataset or a mapped upload against the Records rule catalogue at the caller's verified plan tier; findings grouped with codes, severity, tier, citation, counts, samples, traces and a remarks summary.",
+  "title": "Records validation service",
+  "version": "1.0.0"
+ },
+ "openapi": "3.0.3",
+ "paths": {
+  "/svc/validation/v1/jobs": {
+   "post": {
+    "operationId": "submitJob",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Signed plan entitlement issued by the billing platform; without it the free tier applies.",
+      "in": "header",
+      "name": "X-Entitlement",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/JobSubmit"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobStatus"
+        }
+       }
+      },
+      "description": "Accepted"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Invalid input or missing tenant header"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Missing or invalid service account key"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Scope, tenant or entitlement refused"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Request too large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Idempotency key reused with a different request"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Rate limit exceeded"
+     }
+    },
+    "summary": "Run an operation asynchronously; the finished job is POSTed to callback_url signed with X-Svc-Signature"
+   }
+  },
+  "/svc/validation/v1/jobs/{id}": {
+   "get": {
+    "operationId": "getJob",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobStatus"
+        }
+       }
+      },
+      "description": "OK"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Unauthenticated"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "No such job"
+     }
+    },
+    "summary": "Job status and result (visible to the submitting account and tenant only)"
+   }
+  },
+  "/svc/validation/v1/openapi.json": {
+   "get": {
+    "operationId": "spec",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      },
+      "description": "OpenAPI document"
+     }
+    },
+    "security": [],
+    "summary": "This document"
+   }
+  },
+  "/svc/validation/v1/validate": {
+   "post": {
+    "operationId": "validate",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Signed plan entitlement issued by the billing platform; without it the free tier applies.",
+      "in": "header",
+      "name": "X-Entitlement",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ValidateRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ValidateResponse"
+        }
+       }
+      },
+      "description": "OK"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Invalid input or missing tenant header"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Missing or invalid service account key"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Scope, tenant or entitlement refused"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Request too large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Idempotency key reused with a different request"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Rate limit exceeded"
+     }
+    },
+    "summary": "Validate a canonical dataset or a mapped upload against the Records rule catalogue at the caller's verified plan tier; findings grouped with codes, severity, tier, citation, counts, samples, traces and a remarks summary."
+   }
+  }
+ },
+ "security": [
+  {
+   "serviceKey": []
+  }
+ ],
+ "servers": [
+  {
+   "url": "/"
+  }
+ ]
+}
