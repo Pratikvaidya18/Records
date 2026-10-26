@@ -447,7 +447,9 @@ func TestGoldenFlow(t *testing.T) {
 		}
 		v := g.ok(g.admin.do("GET", "/mapping/uploads/"+str(up["id"])+"?template_id="+tplID, nil), 200, "drift")
 		d := obj(obj(v["template"])["drift"])
-		if d["changed"] != true || fmt.Sprint(d["missing_in_file"]) != "[net pay skill]" || fmt.Sprint(d["new_in_file"]) != "[Net Salary OT Hours]" {
+		// PG-L06: a new column with no non-zero value (OT Hours is all "0") is
+		// counted apart as a new empty column, not listed as new in the file.
+		if d["changed"] != true || fmt.Sprint(d["missing_in_file"]) != "[net pay skill]" || fmt.Sprint(d["new_in_file"]) != "[Net Salary]" || num(d["new_empty_columns"]) != 1 {
 			t.Fatalf("drift %v", d)
 		}
 		maps := map[string]string{}
@@ -1022,12 +1024,15 @@ func TestGoldenFlow(t *testing.T) {
 				done++
 			}
 		}
+		// with a retention period set, each record is kept until its signing date plus that period
+		g.ok(g.admin.do("PUT", "/privacy/retention", map[string]any{"bundles_months": 36, "datasets_months": 0}), 200, "retention")
 		recs := arr(g.ok(g.admin.do("GET", "/registers-of-record?period="+gjPeriod, nil), 200, "registers of record")["registers"])
 		kinds := map[string]int{}
 		for _, x := range recs {
 			kinds[str(obj(x)["signed"])]++
-			if str(obj(x)["keep_until"]) == "" && obj(x)["legal_hold"] != true {
-				t.Errorf("record without a retention date: %v", obj(x))
+			at, err := time.Parse(time.RFC3339Nano, str(obj(x)["signed_at"]))
+			if want := at.AddDate(0, 36, 0).Format("2006-01-02"); err != nil || str(obj(x)["keep_until"]) != want {
+				t.Errorf("record kept until %q, want %q (signed %v): %v", obj(x)["keep_until"], want, obj(x)["signed_at"], obj(x))
 			}
 		}
 		if len(recs) != done || kinds["digital"] == 0 || kinds["hand"] == 0 || kinds["digital"]+kinds["hand"] != done {

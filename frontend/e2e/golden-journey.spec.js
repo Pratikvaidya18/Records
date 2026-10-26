@@ -218,7 +218,8 @@ test('GJ-03 a revised file: the template is matched, drift is shown and only the
   expect(up.status).toBe(201)
   expect(up.body.template_matches.find(m => m.id === S.template)?.overlap_pct).toBeGreaterThanOrEqual(80)
   const v = (await api.get(`/mapping/uploads/${up.body.id}?template_id=${S.template}`)).body
-  expect(v.template.drift).toEqual({ changed: true, missing_in_file: ['net pay', 'skill'], new_in_file: ['Net Salary', 'OT Hours'] })
+  // PG-L06: OT Hours carries only zeros, so it is counted apart as a new empty column
+  expect(v.template.drift).toMatchObject({ changed: true, missing_in_file: ['net pay', 'skill'], new_in_file: ['Net Salary'], renamed: [], new_empty_columns: 1 })
   expect(v.columns.filter(c => c.source !== 'template').map(c => c.header).sort()).toEqual(['Net Salary', 'OT Hours'])
   const m = Object.fromEntries(v.columns.map(c => [c.header, c.target]))
   expect(m['Net Salary']).toBe('net_paid')
@@ -576,10 +577,13 @@ test('GJ-12 locked as final, the signed registers are the registers of record, t
   expect((await api.get(`/bundles/${S.bundle.id}/lock`)).body.intact).toBe(true)
   // D-025: the latest signed copy of each register is the employer's register of record
   const done = S.bundle.items.filter(x => x.status === 'done').length
+  // with a retention period of 36 months, each record is kept until its signing date plus three years
+  const ret = await api.put('/privacy/retention', { bundles_months: 36, datasets_months: 0 })
+  expect(ret.status, JSON.stringify(ret.body)).toBe(200)
   const recs = (await api.get(`/registers-of-record?period=${P}`)).body.registers
   expect(recs).toHaveLength(done)
   expect(new Set(recs.map(r => r.signed))).toEqual(new Set(['digital', 'hand']))
-  for (const r of recs) expect(r.keep_until || r.legal_hold, `retention of ${r.n}`).toBeTruthy()
+  for (const r of recs) expect(r.keep_until, `retention of ${r.title}`).toBe(`${Number(r.signed_at.slice(0, 4)) + 3}${r.signed_at.slice(4, 10)}`)
   const dig = recs.find(r => r.signed === 'digital')
   const file = await api.get(dig.download.replace(/^\/api\/v2/, ''))
   expect(file.status).toBe(200)
@@ -587,7 +591,9 @@ test('GJ-12 locked as final, the signed registers are the registers of record, t
   expect(file.body.toString('latin1')).toContain('/ByteRange')
   await freshPage()
   await page.goto('/records/workspace/inspection-packs/new')
-  await expect(page.locator('[data-test=registers-of-record]')).toBeVisible({ timeout: 30_000 })
+  const ror = page.locator('[data-test=registers-of-record]')
+  await expect(ror).toBeVisible({ timeout: 30_000 })
+  await ror.scrollIntoViewIfNeeded()
   await shot(page, '12-registers-of-record')
   const bz = await api.get(`/binder/export.zip?period_from=${P}&period_to=${P}&include=registers,returns,records`)
   expect(bz.status).toBe(200)
