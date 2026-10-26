@@ -57,7 +57,8 @@ type rdQueueRow struct {
 	Portal       *RDPortal  `json:"portal,omitempty"`
 	Universe     string     `json:"universe_id,omitempty"`
 	Paths        []string   `json:"paths"`
-	Urgency      int        `json:"urgency"` // lower is more urgent
+	FormStatus   string     `json:"form_status"` // prescribed | researched_unverified | generic
+	Urgency      int        `json:"urgency"`     // lower is more urgent
 	LastChase    *time.Time `json:"last_chase,omitempty"`
 }
 
@@ -147,11 +148,12 @@ func (s *Server) rdQueue(a *authCtx, from, to string) ([]rdQueueRow, *apiError) 
 		due, _ := time.Parse("2006-01-02", it.DueDate)
 		row := rdQueueRow{ID: it.ID, Obligation: it.Obligation, LocationID: it.LocationID, LocationName: it.LocationName, State: it.State, ActCode: it.ActCode,
 			Authority: it.Authority, Period: it.Period, DueDate: it.DueDate, DaysToDue: int(due.Sub(today).Hours() / 24), Status: st,
-			Filed: st == "Filed" || st == "Evidence verified" || st == "Evidence pending", Mode: "offline", Paths: []string{"direct"}}
+			Filed: st == "Filed" || st == "Evidence verified" || st == "Evidence pending", Mode: "offline", Paths: []string{"direct"}, FormStatus: rfStatusGeneric}
 		row.Penalty = penaltyExposure(penaltyFamilyForAct(it.ActCode))
 		freq := ""
 		if u, ok := s.rdForItem(a.Org.ID, s.rdItemOf(it)); ok {
 			row.Universe, row.Mode, row.Portal, row.Paths, freq = u.ID, u.Mode, u.Portal, u.Paths, u.Frequency
+			row.FormStatus = rdFormStatus(u)
 			if row.Penalty == "" && u.Penalty != "" {
 				row.Penalty = "Owner reference: " + u.Penalty + " (owner_supplied_unverified)"
 			}

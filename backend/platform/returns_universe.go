@@ -76,6 +76,11 @@ type RDReturn struct {
 	Verified       bool              `json:"verified"`
 	VerifiedSource string            `json:"verified_source,omitempty"`
 	FormVersion    int               `json:"form_version,omitempty"`
+	// Set by a prescribed form definition (returnforms/).
+	FormStatus   string      `json:"form_status,omitempty"`
+	FormSource   RFSource    `json:"form_source,omitempty"`
+	Upload       *RFUpload   `json:"upload,omitempty"`
+	MissingFacts []RFMissing `json:"missing_fields,omitempty"`
 }
 
 var rdCache struct {
@@ -350,6 +355,8 @@ func (s *Server) rdUniverse() ([]RDReturn, map[string]RDReturn) {
 		return rdCache.list, rdCache.byID
 	}
 	list := s.rdAssemble()
+	defs, _ := s.rdDefs()
+	list, _ = s.rdApplyDefs(list, defs)
 	sort.SliceStable(list, func(i, j int) bool { return list[i].ID < list[j].ID })
 	by := map[string]RDReturn{}
 	for _, r := range list {
@@ -379,7 +386,7 @@ func (s *Server) rdForItem(orgID string, it rdItem) (RDReturn, bool) {
 func rdSummary(r RDReturn) map[string]any {
 	return map[string]any{"id": r.ID, "name": r.Name, "form": r.Form, "act": r.Act, "act_code": r.ActCode, "state": r.State, "frequency": r.Frequency,
 		"mode": r.Mode, "portal": r.Portal, "authority": r.Authority, "paths": r.Paths, "template_form": r.Template, "generator": r.Generator,
-		"fields": len(r.Fields), "tables": len(r.Tables), "generic_form": r.GenericForm, "verified": r.Verified, "form_version": r.FormVersion, "due_formula": r.DueFormula, "kind": r.Kind, "due": r.Due, "penalty": r.Penalty, "provenance": r.Provenance}
+		"fields": len(r.Fields), "tables": len(r.Tables), "generic_form": r.GenericForm, "verified": r.Verified, "form_version": r.FormVersion, "form_status": rdFormStatus(r), "form_source": r.FormSource, "upload_format": rdUploadFormat(r), "missing_fields": r.MissingFacts, "due_formula": r.DueFormula, "kind": r.Kind, "due": r.Due, "penalty": r.Penalty, "provenance": r.Provenance}
 }
 
 // GET /returns/universe?q=&state=&path=&mode=&act=
@@ -553,4 +560,11 @@ func (s *Server) rdUniverseFor(orgID string) ([]RDReturn, map[string]RDReturn) {
 		by2[r.ID] = r
 	}
 	return out, by2
+}
+
+func rdUploadFormat(r RDReturn) string {
+	if r.Upload == nil {
+		return ""
+	}
+	return r.Upload.Format
 }

@@ -88,6 +88,8 @@ export function day(d) {
 // Returns queue (phase 2 C): readiness labels and the client-side urgency key,
 // which mirrors the server's order (filed last, overdue first, then by due date).
 const READINESS = {ready: {label: 'Data ready', cls: 'r-ok'}, partial: {label: 'Partial data', cls: 'r-warn'}, no_data: {label: 'No data', cls: 'r-err'}};
+const FORM_STATUS = {prescribed: {label: 'Prescribed format ready', cls: 'r-ok'}, researched_unverified: {label: 'Researched, unverified', cls: 'r-warn'}, generic: {label: 'Generic form', cls: 'r-outline'}};
+export const rdFormStatus = k => FORM_STATUS[k] || FORM_STATUS.generic;
 export const rdReadiness = k => READINESS[k] || {label: k || '—', cls: 'r-outline'};
 export const rdSortKey = x => (x.filed ? 2e6 : 0) + (!x.filed && x.days_to_due < 0 ? 0 : 1e6) + x.days_to_due;
 

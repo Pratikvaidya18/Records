@@ -256,3 +256,37 @@ func wbFormBindingPrefill(f wbForm, d *wbData, fb map[string]string, tb map[stri
 		}
 	}
 }
+
+// wbConsolidate gathers an annual or half-yearly return's months the way
+// the year-end consolidation does: per month, the locked pack's dataset (or
+// its approved amendment), else the newest dataset holding the month.
+func (s *Server) wbConsolidate(orgID string, d *wbData) error {
+	c, e := s.yearEndLoadOrg(orgID)
+	if e != nil {
+		return fmt.Errorf("year-end consolidation for %s: %s", orgID, e.Msg)
+	}
+	d.records, d.dsNames = nil, nil
+	seen := map[string]bool{}
+	for _, p := range d.months {
+		m := c.month(d.loc.ID, p)
+		if m.DatasetID == "" {
+			continue
+		}
+		d.records = append(d.records, c.rowsFor(m, d.loc.ID)...)
+		ds := c.datasets[m.DatasetID]
+		if !seen[ds.ID] {
+			seen[ds.ID] = true
+			d.dsNames = append(d.dsNames, ds.Name)
+			for _, e := range ds.Employees {
+				if _, ok := d.emps[e.Code]; !ok {
+					d.emps[e.Code] = e
+				}
+			}
+			if d.ds == nil {
+				x := ds
+				d.ds = &x
+			}
+		}
+	}
+	return nil
+}

@@ -19,7 +19,7 @@ test('urgency key: overdue first, then by due date, filed last', () => {
 });
 
 test('returns queue: columns, filters and a pack for the selection', async () => {
-  const items = [row('ret_1', {days_to_due: 4}), row('ret_2', {days_to_due: -3, status: 'Overdue', mode: 'offline', portal: null, readiness: 'no_data', authority: 'Licensing Officer'})];
+  const items = [row('ret_1', {days_to_due: 4, form_status: 'prescribed'}), row('ret_2', {days_to_due: -3, status: 'Overdue', mode: 'offline', portal: null, readiness: 'no_data', authority: 'Licensing Officer'})];
   const {w, mock} = await mountAt('/records/workspace/returns/queue', {me, routes: {
     'GET /returns/queue': () => ok({from: '2026-07', to: '2026-12', items, matched: 2, counts: {overdue: 1, due_30: 1, filed: 0, online: 1, offline: 1, no_data: 1},
       acts: ['pf'], authorities: ['EPFO', 'Licensing Officer'], note: ''}),
@@ -33,6 +33,8 @@ test('returns queue: columns, filters and a pack for the selection', async () =>
   expect(rows[0].text()).toContain('3 days overdue');
   expect(rows[0].text()).toContain('No data');
   expect(rows[1].text()).toContain('EPFO unified portal');
+  expect(rows[0].find('[data-testid="form-status"]').text()).toBe('Generic form');
+  expect(rows[1].find('[data-testid="form-status"]').text()).toBe('Prescribed format ready');
   expect(w.text()).toContain('Damages 5–25% a year');
   const sel = w.findAll('form select');
   await sel[4].setValue('overdue');
@@ -55,7 +57,7 @@ test('RET02 new: every return offers its paths and the choice is sent', async ()
     'GET /workbench/forms': () => ok({items: [{id: 'C-L-CLRA-XXIV', form: 'Form XXIV', title: 'Half-yearly return', frequency: 'half-yearly', supported: true}]}),
     'GET /workbench/drafts': () => ok({items: [{id: 'wbd_1', form: 'ECR 2.0', title: 'EPF ECR', location_name: 'Pune', period_label: 'Aug 2026', version: 1, path: 'direct', generated: false, updated_at: '2026-10-19T09:00:00Z'}]}),
     'GET /returns/universe': () => ok({items: [
-      {id: 'tpl:C-L-CLRA-XXIV', name: 'Half-yearly return', form: 'Form XXIV', mode: 'offline', frequency: 'half-yearly', paths: ['derived', 'direct'], template_form: 'C-L-CLRA-XXIV'},
+      {id: 'tpl:C-L-CLRA-XXIV', name: 'Half-yearly return', form: 'Form XXIV', mode: 'offline', frequency: 'half-yearly', paths: ['derived', 'direct'], template_form: 'C-L-CLRA-XXIV', form_status: 'researched_unverified', upload_format: 'csv'},
       {id: 'rm:12', name: 'Annual return (generic)', form: 'Form X', mode: 'offline', paths: ['direct'], template_form: '', generic_form: true}]}),
     'GET /locations': () => ok({items: []}),
     'POST /workbench/drafts': () => ({status: 201, body: {id: 'wbd_2'}}),
@@ -65,6 +67,8 @@ test('RET02 new: every return offers its paths and the choice is sent', async ()
   await s.setValue('tpl:C-L-CLRA-XXIV');
   await settle();
   expect(w.find('[data-testid="path-choice"]').text()).toContain('Derived');
+  expect(w.find('[data-testid="uni-form-status"]').text()).toBe('Researched, unverified');
+  expect(w.text()).toContain('upload: csv');
   await s.setValue('rm:12');
   await settle();
   const choice = w.find('[data-testid="path-choice"]').text();

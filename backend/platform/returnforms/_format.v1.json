@@ -1,0 +1,25 @@
+{
+  "format": "records-return-form-definitions/v1",
+  "note": "One file per Act or state (any name not starting with _), each {\"definitions\": [definition, ...]}. Files starting with _ are documentation and are not loaded.",
+  "definition": {
+    "return_id": "universe id (tpl:/gen:/rm:/ru:); or give match instead",
+    "match": {"state": "\"\" for central", "act_code": "e.g. clra", "form": "form number as in the universe", "frequency": "monthly | quarterly | half-yearly | annual"},
+    "status": "prescribed (checked against the notified form; source required) | researched_unverified",
+    "source": {"citation": "rule, form and gazette", "url": "https://…", "checked_on": "YYYY-MM-DD"},
+    "spec": "the returns form editor's spec: name, form, authority, mode, portal {name, url}, steps, documents, copies, signatures, due, due_formula, fields [{id, label, section, kind text|number|money|date, required, hint, binding, calc}], tables [{id, title, section, capacity, columns [{label, kind, required, binding, calc}]}], layout {orientation portrait|landscape, title, header_lines, footer_lines, font_pt}",
+    "upload": {
+      "format": "csv | txt | fixed | xml",
+      "file_name": "pattern; {form} {period} {location} are replaced",
+      "delimiter": "csv/txt field separator (csv default ,)",
+      "header": "csv/txt: first line holds the column names",
+      "crlf": "true for CRLF line ends",
+      "rows": "table:<table id> (one record per row) or fields (one record)",
+      "head_record": "optional record written first, from fields (fixed/txt/csv)",
+      "columns": [{"name": "column or XML element name", "from": "field:<id> | col:<n> (1-based, table rows) | const:<text> | period:MMYYYY|YYYYMM|MM-YYYY|YYYY | serial | count:rows | sum:<n>",
+        "width": "fixed width (fixed format; values longer than it are refused, never cut)", "align": "left | right", "pad": "pad character (default space)",
+        "format": "\"\" text | int | money (2 decimals) | date:DD/MM/YYYY (any of DD MM YYYY and separators)", "required": "a blank value is refused"}],
+      "xml_root": "xml: root element", "xml_row": "xml: element per record"
+    },
+    "missing_fields": [{"field": "field id", "fact": "what the form asks for", "why": "no canonical field holds it yet"}]
+  }
+}

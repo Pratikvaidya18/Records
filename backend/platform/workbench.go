@@ -212,6 +212,7 @@ type wbPrefill struct {
 }
 
 type wbData struct {
+	dsNames []string // datasets of a consolidated (year-end) period
 	org     workforce.Org
 	loc     workforce.Location
 	ds      *workforce.Dataset
@@ -312,6 +313,9 @@ type wbAgg struct {
 }
 
 func (d *wbData) dsName() string {
+	if len(d.dsNames) > 0 {
+		return strings.Join(d.dsNames, "”, “")
+	}
 	if d.ds == nil {
 		return ""
 	}
@@ -867,6 +871,9 @@ func (s *Server) wbLoadData(orgID string, f wbForm, locationID, period string) (
 		return nil, err
 	}
 	d.ds = ds
+	if f.Path == "" && len(d.months) > 1 && len(f.Bindings)+len(f.Calcs) > 0 {
+		return d, s.wbConsolidate(orgID, d)
+	}
 	if ds != nil {
 		for _, e := range ds.Employees {
 			d.emps[e.Code] = e
@@ -1684,4 +1691,5 @@ func (s *Server) registerWorkbenchRoutes() {
 	rt.addCap("POST", "/workbench/drafts/{id}/prefill", "return.write", s.handleWBRefreshPrefill)
 	rt.addCap("POST", "/workbench/drafts/{id}/generate", "output.create", s.handleWBGenerateDraft)
 	rt.addCap("GET", "/workbench/drafts/{id}/files/{gen}", "output.read", s.handleWBDraftFile)
+	rt.addCap("POST", "/workbench/drafts/{id}/outputs", "output.create", s.handleWBOutputs)
 }
