@@ -29,6 +29,10 @@ SOURCES = {
     "ap-combined-returns": {"title": "Andhra Pradesh (Issuance of Integrated Registration and Furnishing of Combined Returns under various Labour Laws by certain Establishments) Act, 2015 (Act 10 of 2015), s.4(6), Second Schedule Form-B",
                             "url": "https://indiankanoon.org/doc/108850065/", "publisher": "Indian Kanoon (secondary publication of the Act)",
                             "retrieved": "2026-10-26", "sha256": "b69400666f7c7b43c5eeeeac7af75a88c4abc7ed6e625aa48478e613fc252aec"},
+    "posh-rules": {"title": "Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Rules, 2013, rule 14", "url": "https://indiankanoon.org/doc/150272024/",
+                   "publisher": IK, "retrieved": "2026-10-26", "sha256": "1620c7c7affe852fc4337bfbed07c327a4d748b01fc342e35d27aac21fad7ca2"},
+    "id-central-rules": {"title": "Industrial Disputes (Central) Rules, 1957, rule 76, Form P", "url": "https://indiankanoon.org/doc/55004189/",
+                         "publisher": IK, "retrieved": "2026-10-26", "sha256": "6c66b727fae4599207b04cc4be2c85d7fd175741cd28e02edfbe0378697b1749"},
 }
 
 
@@ -227,6 +231,31 @@ def ap_b():
     return fields, [ann1, ann2]
 
 
+def posh():
+    s = "Annual report of the Internal Committee (section 21, rule 14)"
+    fields = [f("year", "Calendar year", "text", s), f("estab", "Name and address of the workplace", "text", s, "loc.address"),
+              f("a", "(a) Number of complaints of sexual harassment received in the year", "number", s),
+              f("b", "(b) Number of complaints disposed off during the year", "number", s),
+              f("c", "(c) Number of cases pending for more than ninety days", "number", s),
+              f("d", "(d) Number of workshops or awareness programme against sexual harassment carried out", "number", s),
+              f("e", "(e) Nature of action taken by the employer or District Officer", "text", s),
+              f("presiding", "Presiding Officer, Internal Committee", "text", "Signature"), f("date", "Date", "date", "Signature")]
+    return fields, []
+
+
+def id_p():
+    s = "Notice of retrenchment (section 25-F(c))"
+    fields = [f("employer", "Name of employer", "text", s), f("address", "Address", "text", s, "loc.address"), f("dated", "Dated", "date", s),
+              f("n", "Number of workmen decided to be retrenched", "number", s), f("w_e_f", "With effect from", "date", s),
+              f("notice", "Date on which one month's notice in writing (or pay in lieu) was given under section 25-F(a)", "date", s),
+              f("total", "Total number of workmen employed in the industrial establishment", "number", s, "loc.headcount"),
+              f("comp", "Date on which compensation under section 25-F was / will be paid", "date", s),
+              f("signatory", "Position of the person signing with the employer", "text", s),
+              f("reasons", "Annexure: statement of reasons", "text", "Annexure")]
+    t = table("T3", "3. Workmen to be retrenched", [col("Category and designation of workmen to be retrenched", "text"), col("Number of workmen employed"), col("Number to be retrenched")], 20)
+    return fields, [t]
+
+
 def layout(title, lines, footer, orient="portrait"):
     return {"orientation": orient, "title": title, "header_lines": lines, "footer_lines": footer, "font_pt": 9}
 
@@ -297,6 +326,25 @@ def formats():
                              ["Sign in to the AP Labour Department online service with the LIN.", "Enter Form-B and its two annexures from this pack.", "Submit before 30 June and download the acknowledgement.", "Record the acknowledgement in Records."],
                              ["Annexure-1 and Annexure-2 (this pack)", "LIN and portal login"], "Online", "Employer",
                              {"name": "AP Labour Department online services", "url": "https://labour.ap.gov.in/"})})
+    fg, tg = posh()
+    out.append({"id": "posh-annual-report", "act_code": "posh", "state": "", "forms": ["As prescribed by state", "State prescribed", "", "As prescribed"], "regime": "pre_code",
+                "rule": "Sexual Harassment of Women at Workplace Rules, 2013, rule 14 (Act section 21)", "source": "posh-rules",
+                "note": "The rules prescribe the contents, not a printed form; the report goes to the employer and the District Officer. A state may prescribe a form of its own.",
+                "spec": spec("Annual report of the Internal Committee (POSH Act)", "Annual report (rule 14)", "Employer and District Officer", "offline",
+                             "Annually for the calendar year (the owner's sheets give 31 January)", "annual:12:+1M:31", fg, tg,
+                             layout("Annual report of the Internal Committee under section 21 and rule 14", ["Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013"],
+                                    ["Presiding Officer, Internal Committee"]),
+                             offline_steps("employer and the District Officer"), ["The annual report"], "One copy each to the employer and the District Officer", "Presiding Officer of the Internal Committee")})
+    fh, th = id_p()
+    out.append({"id": "id-central-form-p", "act_code": "id", "state": "", "forms": ["F"], "regime": "pre_code",
+                "rule": "Industrial Disputes (Central) Rules, 1957, rule 76, Form P", "source": "id-central-rules",
+                "note": "Form P is the notice of retrenchment under section 25-F(c) (establishments not covered by Chapter V-B). The owner's row names 'Form F / State Form'; for 100 or more workmen the permission application under section 25-N is Form PA (not transcribed). States with their own rules prescribe their own form.",
+                "spec": spec("Notice of retrenchment (Industrial Disputes Act, section 25-F)", "Form P", "Appropriate Government (copies to the Assistant and Regional Labour Commissioner (Central) and the Employment Exchange)", "offline",
+                             "Before the retrenchment, with the notice under section 25-F(a)", "event:-1M:the retrenchment", fh, th,
+                             layout("Form P [See rule 76] Form of notice of retrenchment to be given by an employer under clause (c) of section 25-F", ["Industrial Disputes (Central) Rules, 1957"],
+                                    ["I/We hereby declare that the workmen concerned have been/will be paid compensation due to them under section 25-F.", "Yours faithfully"]),
+                             offline_steps("appropriate Government"), ["Notice (this pack)", "Annexure: statement of reasons", "Copy of the agreement, where retrenchment follows one"],
+                             "Original to the appropriate Government; copies to the ALC (Central), RLC (Central) and the Employment Exchange", "Employer (position stated)")})
     return out
 
 

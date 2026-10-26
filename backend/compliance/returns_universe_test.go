@@ -9,9 +9,9 @@ import (
 
 func TestDueFormulaEachFrequency(t *testing.T) {
 	for _, c := range []struct{ formula, period, due string }{
-		{"annual:12:+1M:31", "2025-12", "2026-01-31"},      // Jan 31 following calendar year
-		{"annual:12:+2M:1", "2025-12", "2026-02-01"},       // Feb 1 following calendar year
-		{"annual:03:+1M:-1", "2026-03", "2026-04-30"},      // Apr 30 following financial year
+		{"annual:12:+1M:31", "2025-12", "2026-01-31"}, // Jan 31 following calendar year
+		{"annual:12:+2M:1", "2025-12", "2026-02-01"},  // Feb 1 following calendar year
+		{"annual:03:+1M:-1", "2026-03", "2026-04-30"}, // Apr 30 following financial year
 		{"half_yearly:06,12:+1M:-1", "2026-06", "2026-07-31"},
 		{"half_yearly:06,12:+1M:-1", "2026-12", "2027-01-31"},
 		{"half_yearly:06,12:+2M:15", "2026-12", "2027-02-15"},
