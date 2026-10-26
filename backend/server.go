@@ -42,6 +42,7 @@ func rootHandler(v2 http.Handler, legacy http.Handler, staticDir string) http.Ha
 	mux := http.NewServeMux()
 	if v2 != nil {
 		mux.Handle("/api/v2/", v2)
+		mux.Handle("/svc/", v2) // reusable services hosted in process (svc_wiring.go)
 	}
 	mux.Handle("/api/", legacy)
 	if staticDir == "" {

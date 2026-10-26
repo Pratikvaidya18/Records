@@ -59,6 +59,7 @@ type Server struct {
 	alerts     alertsHolder     // phase 2 N: compliance alerts and reminders (alerts.go)
 	conns      connectorsHolder // workstream I: connectors (connectors.go)
 	pg         *pgDocs          // PostgreSQL store when RECORDS_STORE=postgres (docstore_pg.go)
+	svc        *serviceClient   // reusable services, called through their client (services_client.go)
 	closeOnce  sync.Once
 }
 
@@ -240,6 +241,7 @@ func (s *Server) routes() {
 
 	// workstream Y: contractor compliance (ccompliance.go)
 	s.registerContractorComplianceRoutes()
+	s.registerServiceClientRoutes() // reusable services called through their client (services_client.go)
 }
 
 // repoErr maps repository errors to API errors (ErrNotFound → 404).

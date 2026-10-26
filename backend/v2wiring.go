@@ -89,7 +89,12 @@ func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), 
 			return nil, nil, fmt.Errorf("seeding the synthetic platform organisation: %w", err)
 		}
 	}
-	return srv.Handler(), srv.Close, nil
+	h, closeSvc, err := wireServices(srv, engine, getenv)
+	if err != nil {
+		srv.Close()
+		return nil, nil, err
+	}
+	return h, func() { closeSvc(); srv.Close() }, nil
 }
 
 // seedDemo decides whether the fixed synthetic demo organisation and its
