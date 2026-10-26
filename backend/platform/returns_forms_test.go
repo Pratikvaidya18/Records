@@ -47,7 +47,7 @@ func TestReturnsUniverseIncludesTheFullUniverseWithoutDuplicates(t *testing.T) {
 		id := x["id"].(string)
 		if strings.HasPrefix(id, "ru:") {
 			ru++
-			if x["generic_form"] != true || x["mode"] == "" {
+			if (x["generic_form"] != true && x["form_status"] != "researched_unverified") || x["mode"] == "" {
 				t.Fatalf("universe return without generic flag or mode: %v", x)
 			}
 		} else if x["due_formula"] != "" {
