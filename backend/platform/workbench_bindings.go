@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math/big"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -159,7 +160,7 @@ func (d *wbData) wbFieldValue(binding, calc string) wbAgg {
 		return wbAgg{ok: true, value: v, source: src + "; calculated as " + calc}
 	}
 	if !wbRecordLevel(binding) {
-		return d.binding(binding)
+		return d.libBinding(binding)
 	}
 	if d.ds == nil || len(d.records) == 0 {
 		return wbAgg{missing: "no month records for the period at this location"}
@@ -212,12 +213,14 @@ func (d *wbData) wbTableRows(f wbForm, t wbTable) ([][]string, bool) {
 		for i, c := range t.Columns {
 			k := t.ID + "." + c.Letter
 			switch {
+			case f.Bindings[k] == "" && f.Calcs[k] == "" && wbSerialRe.MatchString(c.Label):
+				row[i] = fmt.Sprint(len(rows) + 1)
 			case f.Calcs[k] != "":
 				row[i], _ = d.wbEvalCalc([]workforce.MonthRecord{m}, f.Calcs[k])
 			case f.Bindings[k] != "":
 				if wbRecordLevel(f.Bindings[k]) {
 					row[i], _ = d.wbRecordValue(m, f.Bindings[k])
-				} else if r := d.binding(f.Bindings[k]); r.ok {
+				} else if r := d.libBinding(f.Bindings[k]); r.ok {
 					row[i] = r.value
 				}
 			}
@@ -289,4 +292,35 @@ func (s *Server) wbConsolidate(orgID string, d *wbData) error {
 		}
 	}
 	return nil
+}
+
+// wbSerialRe is a serial-number column (Sl. No., S. No., Serial No.): the
+// row's number, not a fact from the data.
+var wbSerialRe = regexp.MustCompile(`(?i)^\s*(sl\.?|s\.|serial)\s*(no\.?|number)?\s*$`)
+
+// libBinding reads a location or organisation fact named in the register
+// builder's grammar (loc.registrations.<key>, loc.manager_name,
+// loc.headcount) through the workbench's own keys.
+func (d *wbData) libBinding(b string) wbAgg {
+	switch {
+	case strings.HasPrefix(b, "loc.registrations."):
+		return d.binding("loc.reg:" + strings.TrimPrefix(b, "loc.registrations."))
+	case b == "loc.manager_name":
+		return d.binding("loc.manager")
+	case b == "loc.zone":
+		if z := strings.TrimSpace(d.loc.Zone); z != "" {
+			return wbAgg{ok: true, value: z, source: "From the location “" + d.loc.Name + "” (zone)"}
+		}
+		return wbAgg{missing: "not recorded in Records"}
+	case b == "loc.headcount":
+		if d.loc.Headcount > 0 {
+			return wbAgg{ok: true, value: fmt.Sprint(d.loc.Headcount), source: "From the location “" + d.loc.Name + "” (headcount)"}
+		}
+		return wbAgg{missing: "the location's headcount is not recorded in Records"}
+	}
+	r := d.binding(b)
+	if !r.ok && r.missing == "no binding" {
+		r.missing = "the workbench does not read " + b + " yet"
+	}
+	return r
 }

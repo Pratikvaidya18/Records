@@ -175,12 +175,11 @@ func rfWorkbookCheck(data []byte, f wbForm, values map[string]string, tables map
 		for _, c := range r {
 			cells = append(cells, c.V)
 		}
-		lines = append(lines, strings.Join(cells, "\x1f"))
+		lines = append(lines, rfJoinRow(cells))
 		if len(r) >= 2 {
 			got[r[0].V] = r[1].V
 		}
 	}
-	all := strings.Join(lines, "\n")
 	for _, x := range f.Fields {
 		if got[x.Label] != values[x.ID] && strings.TrimSpace(values[x.ID]) != "" {
 			return fmt.Sprintf("field %s reads back as %q, not %q", x.ID, got[x.Label], values[x.ID])
@@ -188,7 +187,7 @@ func rfWorkbookCheck(data []byte, f wbForm, values map[string]string, tables map
 	}
 	for _, t := range f.Tables {
 		for _, r := range wbNonBlankRows(tables[t.ID]) {
-			if !strings.Contains(all, strings.Join(r, "\x1f")) {
+			if !rfHasLine(lines, rfJoinRow(r)) {
 				return "a row of table " + t.ID + " does not read back"
 			}
 		}
@@ -300,4 +299,23 @@ func (s *Server) handleWBOutputs(w http.ResponseWriter, r *http.Request, p param
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(buf.Bytes())
 	return nil
+}
+
+// rfJoinRow joins a row's cells without its trailing blanks, which a
+// workbook does not store.
+func rfJoinRow(cells []string) string {
+	n := len(cells)
+	for n > 0 && strings.TrimSpace(cells[n-1]) == "" {
+		n--
+	}
+	return strings.Join(cells[:n], "\x1f")
+}
+
+func rfHasLine(lines []string, want string) bool {
+	for _, l := range lines {
+		if l == want {
+			return true
+		}
+	}
+	return false
 }

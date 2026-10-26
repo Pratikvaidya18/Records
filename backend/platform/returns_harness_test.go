@@ -40,6 +40,7 @@ type rhtRow struct {
 	Location   string            `json:"location,omitempty"`
 	Period     string            `json:"period,omitempty"`
 	Filled     int               `json:"filled"`
+	Unbound    int               `json:"unbound"` // fields entered by hand: no canonical field or calculation feeds them
 	Unfilled   map[string]string `json:"unfilled,omitempty"`
 	Missing    []RFMissing       `json:"missing_fields,omitempty"`
 	Detail     string            `json:"detail,omitempty"`
@@ -200,6 +201,7 @@ func rhtDryRun(srv *Server, orgID string, r RDReturn, l workforce.Location, mont
 	for _, x := range f.Fields {
 		_, own := fb[x.ID]
 		if !own && f.Bindings[x.ID] == "" && f.Calcs[x.ID] == "" {
+			row.Unbound++
 			continue
 		}
 		if _, ok := pre[x.ID]; ok {
@@ -309,6 +311,7 @@ func rhtMatrix(t *testing.T, srv *Server, orgID, dataLabel string) []rhtRow {
 		}
 	}
 	list, _ := srv.rdUniverseFor(orgID)
+	locs = rhtRehome(t, srv, orgID, list, locs, have)
 	var out []rhtRow
 	for _, r := range list {
 		row := rhtRow{ID: r.ID, State: r.State, Act: r.ActCode, Name: r.Name, Form: r.Form, FormStatus: rdFormStatus(r), Data: dataLabel, Missing: r.MissingFacts}
@@ -352,7 +355,7 @@ func rhtWrite(t *testing.T, name string, rows []rhtRow) {
 		t.Fatal(err)
 	}
 	var md strings.Builder
-	fmt.Fprintf(&md, "# Returns matrix — %s\n\nCounts: %v\n\n| State | Act | Return | Form | Format status | Result | Detail |\n|---|---|---|---|---|---|---|\n", name, rhtCounts(rows))
+	fmt.Fprintf(&md, "# Returns matrix — %s\n\nCounts: %v\n\n| State | Act | Return | Form | Format status | Result | Filled | Explained blanks | Hand-entered | Detail |\n|---|---|---|---|---|---|---:|---:|---:|---|\n", name, rhtCounts(rows))
 	sort.SliceStable(rows, func(i, j int) bool {
 		if rows[i].State != rows[j].State {
 			return rows[i].State < rows[j].State
@@ -371,7 +374,8 @@ func rhtWrite(t *testing.T, name string, rows []rhtRow) {
 		if len(r.Unfilled) > 0 {
 			d += fmt.Sprintf(" unfilled: %v", r.Unfilled)
 		}
-		fmt.Fprintf(&md, "| %s | %s | %s | %s | %s | %s | %s |\n", st, r.Act, strings.ReplaceAll(r.Name, "|", "/"), strings.ReplaceAll(r.Form, "|", "/"), r.FormStatus, r.Result,
+		fmt.Fprintf(&md, "| %s | %s | %s | %s | %s | %s | %d | %d | %d | %s |\n", st, r.Act, strings.ReplaceAll(r.Name, "|", "/"), strings.ReplaceAll(r.Form, "|", "/"), r.FormStatus, r.Result,
+			r.Filled, len(r.Unfilled), r.Unbound,
 			strings.ReplaceAll(truncate(d, 300), "|", "/"))
 	}
 	if err := os.WriteFile(filepath.Join(dir, name+".md"), []byte(md.String()), 0o644); err != nil {
@@ -482,4 +486,63 @@ func rhtConvert(t *testing.T, c *client, client string, f synthLivePlanFile) {
 		}
 	}
 	bExpect(t, c.do("POST", "/mapping/uploads/"+up["id"].(string)+"/convert", map[string]any{"mappings": mappings, "defaults": map[string]string{"period": f.Period}, "transforms": f.Transforms}), 201, "")
+}
+
+// rhtRehome gives every state that has a return with a format but no
+// location in the data a harness location, holding a copy of one existing
+// location's month records (same people and amounts), so the format is
+// still dry-run. Rows run there name the location "Harness <state>".
+func rhtRehome(t *testing.T, srv *Server, orgID string, list []RDReturn, locs []workforce.Location, have map[string]map[string]bool) []workforce.Location {
+	t.Helper()
+	need := map[string]bool{}
+	for _, r := range list {
+		hasFormat := r.Generator != "" || r.Template != "" || len(r.Bindings)+len(r.Calcs) > 0 || r.FormStatus != ""
+		if _, ok := rhtLocation(locs, have, r.State); hasFormat && r.State != "" && !ok {
+			need[r.State] = true
+		}
+	}
+	if len(need) == 0 {
+		return locs
+	}
+	src, ok := rhtLocation(locs, have, "")
+	if !ok {
+		return locs
+	}
+	dss, _ := srv.repo.ListDatasets(orgID)
+	var states []string
+	for st := range need {
+		states = append(states, st)
+	}
+	sort.Strings(states)
+	for _, st := range states {
+		l := workforce.Location{ID: newID("loc_"), OrgID: orgID, Name: "Harness " + st, State: st, City: "Harness city", Address: "Harness address", EstablishmentTypes: []string{"shop", "factory"}}
+		if err := srv.repo.PutLocation(l); err != nil {
+			t.Fatalf("harness location %s: %v", st, err)
+		}
+		for _, d := range dss {
+			var months []workforce.MonthRecord
+			for _, m := range d.Months {
+				if m.LocationID == src.ID {
+					m.LocationID = l.ID
+					months = append(months, m)
+				}
+			}
+			if len(months) == 0 {
+				continue
+			}
+			x := workforce.Dataset{ID: newID("ds_"), OrgID: orgID, Name: d.Name + " (harness copy for " + st + ")", Origin: "upload", Periods: d.Periods,
+				CreatedAt: d.CreatedAt.Add(-time.Hour), Employees: d.Employees, Months: months}
+			if err := srv.repo.PutDataset(x); err != nil {
+				t.Fatalf("harness dataset %s: %v", st, err)
+			}
+			for _, m := range months {
+				if have[l.ID] == nil {
+					have[l.ID] = map[string]bool{}
+				}
+				have[l.ID][m.Period] = true
+			}
+		}
+		locs = append(locs, l)
+	}
+	return locs
 }
