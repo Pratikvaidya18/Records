@@ -190,9 +190,15 @@ var esicCols = []struct{ key, head string }{
 	{"wages", "total monthly wages"}, {"zero", "reason code for zero workings days"}, {"last", "last working day"},
 }
 
+// normHead compares headers without case, spacing or a parenthesised
+// note: the portal template's "IP Number (10 Digits)" and "Last Working
+// Day( Format DD/MM/YYYY …)" match "ip number" and "last working day".
 func normHead(s string) string {
+	s = esicParenRe.ReplaceAllString(s, " ")
 	return strings.Join(strings.Fields(strings.ToLower(strings.TrimSpace(s))), " ")
 }
+
+var esicParenRe = regexp.MustCompile(`\([^)]*\)`)
 
 // ParseESIC parses the ESIC monthly contribution file (XLSX through xlsx, or CSV).
 // eeRate and erRate are percentages from the governed parameters; nil
