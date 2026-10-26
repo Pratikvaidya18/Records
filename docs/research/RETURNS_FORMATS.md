@@ -9,9 +9,9 @@ Every return of the returns desk (the owner's templates, the return-file generat
 | verified | A person verified the form against the notified form in the returns form editor | 0 |
 | generator | Return file built by a generator to the portal's file layout (EPF ECR, ESIC, PT, LWF) | 5 |
 | owner_template | The owner's Karma Returns Pack template of the notified form (workbench) | 11 |
-| researched_unverified | Prescribed format transcribed from the notified rules (`compliance/returns_formats.v1.json`); verify in the editor | 8 |
-| owner_fields | Field list from the owner's RETURNS_MASTER logic sheet, not the notified layout | 40 |
-| generic | No prescribed format obtained: generic form | 313 |
+| researched_unverified | Prescribed format transcribed from the notified rules (`compliance/returns_formats.v1.json`); verify in the editor | 12 |
+| owner_fields | Field list from the owner's RETURNS_MASTER logic sheet, not the notified layout | 39 |
+| generic | No prescribed format obtained: generic form | 310 |
 | **Total** | | **377** |
 
 Online filing: 43 returns are filed online; upload files are specified below.
@@ -61,7 +61,7 @@ Online filing: 43 returns are filed online; upload files are specified below.
 | Central / all-India | fire | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
 | Central / all-India | fssai | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Central / all-India | gratuity | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| Central / all-India | id | 8 | 0 | 0 | 0 | 0 | 0 | 8 | 0 |
+| Central / all-India | id | 8 | 0 | 0 | 0 | 1 | 0 | 7 | 0 |
 | Central / all-India | iesoa | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | Central / all-India | ismw | 5 | 0 | 0 | 2 | 0 | 0 | 3 | 0 |
 | Central / all-India | lm | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
@@ -74,7 +74,7 @@ Online filing: 43 returns are filed online; upload files are specified below.
 | Central / all-India | pg | 3 | 0 | 0 | 0 | 1 | 0 | 2 | 0 |
 | Central / all-India | plantation | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | Central / all-India | pollution | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 1 |
-| Central / all-India | posh | 4 | 0 | 0 | 0 | 0 | 1 | 3 | 0 |
+| Central / all-India | posh | 4 | 0 | 0 | 0 | 3 | 0 | 1 | 0 |
 | Central / all-India | pow | 2 | 0 | 0 | 0 | 0 | 1 | 1 | 0 |
 | Central / all-India | psara | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
 | Central / all-India | rpwd | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 0 |
@@ -210,6 +210,8 @@ Online filing: 43 returns are filed online; upload files are specified below.
 | pb-factories-22 | Punjab | factories | 22 | Punjab Factory Rules, 1952, rule 107(2) | [Punjab Factory Rules, 1952 (rule 107, Forms 21 and 22)](https://indiankanoon.org/doc/140053900/), retrieved 2026-10-26, sha256 `965bffd812b1` | Half-year January to June, due 15 July (rule 107(2)). |
 | pg-central-a | Central / all-India | pg | L, A | Payment of Gratuity (Central) Rules, 1972, rule 3(1) | [Payment of Gratuity (Central) Rules, 1972 (rule 3, Forms A, B, C)](https://indiankanoon.org/doc/146935574/), retrieved 2026-10-21, sha256 `2b1a99ae8d31` | The owner's row names Form L for the notification of applicability; the Central Rules prescribe Form A (notice of opening, within 30 days) — Form L is the employer's notice for payment of gratuity (rule 8). States with their own gratuity rules prescribe their own form. |
 | ap-combined-return-b | Andhra Pradesh | se | XII, K,  | AP Act 10 of 2015, section 4(6), Second Schedule Form-B | [Andhra Pradesh (Issuance of Integrated Registration and Furnishing of Combined Returns under various Labour Laws by certain Establishments) Act, 2015 (Act 10 of 2015), s.4(6), Second Schedule Form-B](https://indiankanoon.org/doc/108850065/), retrieved 2026-10-26, sha256 `b69400666f7c` | Combined annual return (year ending 31 March) under the AP S&E Act and the AP rules under the Central Acts in the First Schedule; filed online before 30 June. It is attached to the AP S&E annual return rows; the owner's rows give Form XII / Form K and 31 January. |
+| posh-annual-report | Central / all-India | posh | As prescribed by state, State prescribed, , As prescribed | Sexual Harassment of Women at Workplace Rules, 2013, rule 14 (Act section 21) | [Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Rules, 2013, rule 14](https://indiankanoon.org/doc/150272024/), retrieved 2026-10-26, sha256 `1620c7c7affe` | The rules prescribe the contents, not a printed form; the report goes to the employer and the District Officer. A state may prescribe a form of its own. |
+| id-central-form-p | Central / all-India | id | F | Industrial Disputes (Central) Rules, 1957, rule 76, Form P | [Industrial Disputes (Central) Rules, 1957, rule 76, Form P](https://indiankanoon.org/doc/55004189/), retrieved 2026-10-26, sha256 `6c66b727fae4` | Form P is the notice of retrenchment under section 25-F(c) (establishments not covered by Chapter V-B). The owner's row names 'Form F / State Form'; for 100 or more workmen the permission application under section 25-N is Form PA (not transcribed). States with their own rules prescribe their own form. |
 
 ## Online filing: upload files
 
