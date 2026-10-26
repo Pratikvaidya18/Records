@@ -76,6 +76,10 @@ type RDReturn struct {
 	Verified       bool              `json:"verified"`
 	VerifiedSource string            `json:"verified_source,omitempty"`
 	FormVersion    int               `json:"form_version,omitempty"`
+	// FormStatus: generator | owner_template | researched_unverified (a
+	// prescribed format transcribed from the rules, not yet verified in the
+	// editor) | generic (no prescribed format obtained) | verified.
+	FormStatus string `json:"form_status,omitempty"`
 }
 
 var rdCache struct {
@@ -311,7 +315,7 @@ func (s *Server) rdAssemble() []RDReturn {
 		}
 	}
 	obs, _ := compliance.ReturnsUniverse()
-	return rdMergeUniverse(out, obs, checklist)
+	return rdApplyResearched(rdMergeUniverse(out, obs, checklist))
 }
 
 func rdFillOffline(r *RDReturn, c map[string]any, templateMode string) {
@@ -379,7 +383,7 @@ func (s *Server) rdForItem(orgID string, it rdItem) (RDReturn, bool) {
 func rdSummary(r RDReturn) map[string]any {
 	return map[string]any{"id": r.ID, "name": r.Name, "form": r.Form, "act": r.Act, "act_code": r.ActCode, "state": r.State, "frequency": r.Frequency,
 		"mode": r.Mode, "portal": r.Portal, "authority": r.Authority, "paths": r.Paths, "template_form": r.Template, "generator": r.Generator,
-		"fields": len(r.Fields), "tables": len(r.Tables), "generic_form": r.GenericForm, "verified": r.Verified, "form_version": r.FormVersion, "due_formula": r.DueFormula, "kind": r.Kind, "due": r.Due, "penalty": r.Penalty, "provenance": r.Provenance}
+		"fields": len(r.Fields), "tables": len(r.Tables), "generic_form": r.GenericForm, "verified": r.Verified, "form_version": r.FormVersion, "due_formula": r.DueFormula, "kind": r.Kind, "due": r.Due, "penalty": r.Penalty, "provenance": r.Provenance, "form_status": rdFormStatus(r)}
 }
 
 // GET /returns/universe?q=&state=&path=&mode=&act=
