@@ -76,8 +76,12 @@ type RDReturn struct {
 	Verified       bool              `json:"verified"`
 	VerifiedSource string            `json:"verified_source,omitempty"`
 	FormVersion    int               `json:"form_version,omitempty"`
-	// Set by a prescribed form definition (returnforms/).
-	FormStatus   string      `json:"form_status,omitempty"`
+	// FormStatus: generator | owner_template | researched_unverified (a
+	// prescribed format transcribed from the rules, not yet verified in the
+	// editor) | prescribed (a definition checked against the notified form,
+	// returnforms/) | generic (no prescribed format obtained) | verified.
+	FormStatus string `json:"form_status,omitempty"`
+	// Set by a form definition (returnforms/).
 	FormSource   RFSource    `json:"form_source,omitempty"`
 	Upload       *RFUpload   `json:"upload,omitempty"`
 	MissingFacts []RFMissing `json:"missing_fields,omitempty"`
@@ -316,7 +320,7 @@ func (s *Server) rdAssemble() []RDReturn {
 		}
 	}
 	obs, _ := compliance.ReturnsUniverse()
-	return rdMergeUniverse(out, obs, checklist)
+	return rdApplyResearched(rdMergeUniverse(out, obs, checklist))
 }
 
 func rdFillOffline(r *RDReturn, c map[string]any, templateMode string) {
@@ -386,7 +390,8 @@ func (s *Server) rdForItem(orgID string, it rdItem) (RDReturn, bool) {
 func rdSummary(r RDReturn) map[string]any {
 	return map[string]any{"id": r.ID, "name": r.Name, "form": r.Form, "act": r.Act, "act_code": r.ActCode, "state": r.State, "frequency": r.Frequency,
 		"mode": r.Mode, "portal": r.Portal, "authority": r.Authority, "paths": r.Paths, "template_form": r.Template, "generator": r.Generator,
-		"fields": len(r.Fields), "tables": len(r.Tables), "generic_form": r.GenericForm, "verified": r.Verified, "form_version": r.FormVersion, "form_status": rdFormStatus(r), "form_source": r.FormSource, "upload_format": rdUploadFormat(r), "missing_fields": r.MissingFacts, "due_formula": r.DueFormula, "kind": r.Kind, "due": r.Due, "penalty": r.Penalty, "provenance": r.Provenance}
+		"fields": len(r.Fields), "tables": len(r.Tables), "generic_form": r.GenericForm, "verified": r.Verified, "form_version": r.FormVersion, "due_formula": r.DueFormula, "kind": r.Kind, "due": r.Due, "penalty": r.Penalty, "provenance": r.Provenance,
+		"form_status": rdFormStatus(r), "form_source": r.FormSource, "upload_format": rdUploadFormat(r), "missing_fields": r.MissingFacts}
 }
 
 // GET /returns/universe?q=&state=&path=&mode=&act=

@@ -496,6 +496,16 @@ formula (`compliance.ParseDueFormula`; grammar in `returns_universe.go`). `Retur
 reports obligations whose applicability Records cannot tell as unsupported. Dated extensions
 (`extensions`, e.g. EPFO's 31 Oct 2026 for the September 2026 ECR, VC-014) are written into the `conflict` of the
 item they concern; the owner's calendar row is not changed.
+**Prescribed return formats (to C).** `backend/compliance/returns_formats.v1.json` (built by
+`tools/returns_formats/build_formats.py`; `compliance.ReturnFormats()`) holds return formats transcribed from the
+notified rules in the returns form editor's structure (`spec` = `RFSpec`), each with its rule, source URL, retrieval
+date and sha256, plus the portal upload files and the returns whose format was not obtained.
+`platform/returns_formats_researched.go` lays them over desk returns that have neither a generator nor an owner
+template (`rdApplyResearched`, matched by Act, state and form number; the return keeps its name and form). Such
+returns have `form_status: researched_unverified`; they count as verified only after the editor's maker-checker
+verification. `form_status` (verified | generator | owner_template | researched_unverified | owner_fields | generic)
+is in every `/returns/universe` item. Coverage: `docs/research/RETURNS_FORMATS.md`
+(`go test ./platform -run TestReturnsFormatsReport -rfupdate`).
 **To N (penalties).** The owner's G_PENALTY_MATRIX is in `backend/compliance/penalty_matrix.v1.json` (schema
 `records-penalty-matrix-v1`, 23 rows, verbatim text, `act_code` per row, provenance owner_supplied_unverified,
 workbook sha256). N's penalty library can read it with `encoding/json`; it is not legal advice.

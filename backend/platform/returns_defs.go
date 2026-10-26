@@ -177,16 +177,3 @@ func (s *Server) rdApplyDefs(list []RDReturn, defs []ReturnFormDef) ([]RDReturn,
 	}
 	return list, problems
 }
-
-// rdFormStatus is the desk's status of a return's format.
-func rdFormStatus(r RDReturn) string {
-	switch {
-	case r.FormStatus != "":
-		return r.FormStatus
-	case r.Verified:
-		return rfStatusPrescribed
-	case r.GenericForm:
-		return rfStatusGeneric
-	}
-	return rfStatusResearched
-}
