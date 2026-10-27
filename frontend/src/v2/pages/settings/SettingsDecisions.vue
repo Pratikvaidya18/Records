@@ -244,7 +244,7 @@ async function doImport(apply) {
 
 <template>
   <div class="r-adm r-settings">
-    <div class="r-page-head"><div>
+    <div class="r-page-head" data-tour="settings"><div>
       <p class="r-eyebrow">{{ st?.platform ? 'Administration · Platform' : 'Organisation setup' }}</p>
       <h1>Settings and decisions</h1>
       <p>Every business setting and decision, with the value in force and where it comes from. Changes need a reason, are versioned and audited, and can be rolled back. Legal rates and dates are changed only through a reviewed rule release.</p>

@@ -35,7 +35,7 @@ import (
 // mfaSensitiveCaps are capabilities whose holders need a second factor
 // under the default policy.
 var mfaSensitiveCaps = []string{"approval.decide", "access.manage", "settings.write", "settings.approve", "release.publish", "release.check",
-	"release.review", "billing.manage_platform", "privacy.manage", "support.access", "pricing.write", "operations.manage", "content.write"}
+	"release.review", "billing.manage_platform", "privacy.manage", "support.access", "pricing.write", "operations.manage", "content.write", "tours.write"}
 
 const (
 	mfaChallengeTTL   = 5 * time.Minute

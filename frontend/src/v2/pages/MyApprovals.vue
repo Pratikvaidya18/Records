@@ -56,7 +56,7 @@ function decided() { open.value = null; load(); }
 
 <template>
   <div>
-    <div class="r-page-head">
+    <div class="r-page-head" data-tour="approvals">
       <div v-if="packs"><p class="r-eyebrow">Repository</p><h1>Pack review and approval</h1><p>Register packs and their review state. A pack is approved on its exact version; with the download gate on, only approved packs download.</p></div>
       <div v-else><p class="r-eyebrow">Review</p><h1>My approvals</h1><p>Approvals waiting for your decision and the ones you asked for. Each binds one exact artefact version.</p></div>
     </div>

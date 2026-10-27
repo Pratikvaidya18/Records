@@ -18,6 +18,9 @@ import {store, hasSampleData} from '../store.js';
 import {MENUS, access, P, can} from '../nav.js';
 import {chatBus} from '../inline.js';
 import {understoodChips} from '../assistant.js';
+import TourOffer from '../tour/TourOffer.vue'; // guided tours: first sign-in offer
+import {startTour} from '../tour/engine.js';
+import {tourCommand, findTour} from '../tour/tours.js';
 import {summary, respond, resolveTyped, resolveChip, parseText, applicabilityFor, generateBundle, fitCard, suggestions, loadConversation, saveMessage, clearConversation, firstName, greeting, datasetPeriods} from '../chat.js';
 import {periodLabel} from '../constants.js';
 
@@ -115,6 +118,8 @@ function send() {
   if (!text) return;
   draft.value = '';
   autosize();
+  const tid = lastPending() ? null : tourCommand(text);
+  if (tid) { turn(text, 'typed', async () => ({text: findTour(tid) ? `Starting the guided tour “${findTour(tid).title}”. Use Next or the arrow keys; Esc ends it. You can restart any tour from Help.` : 'The guided tours are switched off in this workspace.'}), () => { if (findTour(tid)) startTour(tid); }); return; }
   const p = resolveTyped(text, lastPending());
   turn(text, 'typed', () => respond(p));
 }
@@ -229,6 +234,7 @@ const SOURCE = {menu: 'from the menu', rail: 'from the right rail'};
         </p>
       </div>
       <div class="r-ms-head-actions">
+        <button type="button" class="r-btn r-sm" data-tour="tour-start" data-test="ms-take-tour" @click="startTour('end-to-end')"><Icon name="sparkle" :size="15" /> Take the tour</button>
         <RLink :to="P.overview" class="r-btn r-sm">Workspace overview</RLink>
         <template v-if="hasPast">
           <button v-if="!confirmClear" type="button" class="r-btn r-sm r-ghost" @click="confirmClear = true">Clear history</button>
@@ -240,6 +246,7 @@ const SOURCE = {menu: 'from the menu', rail: 'from the right rail'};
         </template>
       </div>
     </header>
+    <TourOffer />
 
     <nav v-if="shortcuts.length" class="r-ms-shortcuts" aria-label="Workspace shortcuts">
       <button type="button" class="r-ms-sc-toggle" :aria-expanded="shortcutsOpen" aria-controls="ms-sc-list" @click="toggleShortcuts">
@@ -318,7 +325,7 @@ const SOURCE = {menu: 'from the menu', rail: 'from the right rail'};
       <div v-if="chips.length" class="r-ms-sugg" role="group" aria-label="Suggestions">
         <button v-for="c in chips" :key="c" type="button" class="r-ms-chip" @click="onAsk({text: c})">{{ c }}</button>
       </div>
-      <div class="r-ms-prompt">
+      <div class="r-ms-prompt" data-tour="myspace-ask">
         <span class="r-ms-orb" aria-hidden="true">✧</span>
         <label for="ms-ask" class="r-sr">Ask Records</label>
         <textarea id="ms-ask" ref="input" v-model="draft" rows="1" placeholder="Ask about a return, a missing field or the next step…" autocomplete="off" aria-describedby="ms-foot" @keydown="onKey" @input="autosize"></textarea>
@@ -339,7 +346,7 @@ const SOURCE = {menu: 'from the menu', rail: 'from the right rail'};
 .r-ms-ctx{display:flex;flex-wrap:wrap;gap:4px 0;margin:0;color:var(--r-text-2);font-size:14px;align-items:center}
 .r-ms-ctx>span+span:not(.r-demo-chip)::before{content:"·";margin:0 8px;color:#A7B1BE}
 .r-ms-ctx .r-demo-chip{margin-left:10px}
-.r-ms-head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:0 0 auto;padding-top:18px}
+.r-ms-head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:0 1 auto;min-width:0;max-width:100%;padding-top:18px}
 .r-ms-confirm{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 /* shortcuts */
 .r-ms-shortcuts{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;padding:0 0 14px;margin-bottom:18px;border-bottom:1px solid var(--r-rule)}
@@ -400,7 +407,8 @@ const SOURCE = {menu: 'from the menu', rail: 'from the right rail'};
 .r-cc-list>li{padding:10px 0;border-top:1px solid var(--r-rule)}
 .r-cc-list>li:first-child{border-top:0;padding-top:2px}
 .r-cc-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.r-cc-tile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px 14px;border:1px solid var(--r-rule);border-radius:12px;background:var(--r-surface);min-width:0}
+.r-cc-tile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px 14px;border:1px solid var(--r-rule);border-radius:12px;background:var(--r-surface);min-width:0;overflow-wrap:anywhere}
+.r-cc-tile>*{max-width:100%}
 .r-cc-tile-k{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#7B8696}
 .r-cc-tile-v{font-family:var(--r-font-heading);font-size:16px;line-height:1.3;color:var(--r-head)}
 .r-cc-tile .r-link-btn{margin-top:auto;font-size:13.5px;min-height:28px}

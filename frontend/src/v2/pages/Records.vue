@@ -94,7 +94,7 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
       <div><p class="r-eyebrow">New register run</p><h1>{{ SCREENS[screenId]?.title }}</h1><p>{{ SCREENS[screenId]?.goal }}</p></div>
     </div>
 
-    <nav ref="stepNav" aria-label="Run steps" class="r-run-nav"><ol class="r-run-steps">
+    <nav ref="stepNav" aria-label="Run steps" class="r-run-nav" data-tour="run-steps"><ol class="r-run-steps">
       <li v-for="(s, i) in STEPS" :key="s.slug" :class="{done: i < idx, cur: i === idx, off: s.status === 'unavailable', part: s.status === 'partial'}" :aria-current="i === idx ? 'step' : null">
         <button type="button" :data-step="s.slug" @click="goto(s.slug)">
           <span class="r-sn" aria-hidden="true"><span class="r-sn-n">{{ s.step }}</span><Icon v-if="i < idx" name="check" :size="15" class="r-sn-ok" /></span><span class="r-step-txt">{{ s.label }}<small v-if="s.status === 'unavailable'">Unavailable</small><small v-else-if="s.status === 'partial'">Partly available</small></span>
@@ -113,7 +113,7 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
     <h2 id="r-step-h" tabindex="-1" class="r-sr">Step {{ idx + 1 }} of {{ STEPS.length }}: {{ STEPS[idx]?.label || SCREENS[screenId]?.title }}</h2>
 
     <!-- 1 Context -->
-    <section v-if="slug === 'context'" class="r-card r-raised" aria-labelledby="r-ctx-h">
+    <section v-if="slug === 'context'" class="r-card r-raised" aria-labelledby="r-ctx-h" data-tour="run-context">
       <h2 id="r-ctx-h">Which periods and locations?</h2>
       <p class="r-small r-muted">A location is an establishment, not a jurisdiction decision: its state and establishment type decide which formats can apply. Use the period the facts belong to, even when preparing an older record today.</p>
       <div class="r-val-grid">
@@ -136,7 +136,7 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
 
     <!-- 2 Applicability -->
     <template v-else-if="slug === 'applicability'">
-      <section class="r-card r-section-b" aria-labelledby="r-reg-h">
+      <section class="r-card r-section-b" aria-labelledby="r-reg-h" data-tour="run-applicability">
         <h2 id="r-reg-h">Regime by wage period</h2>
         <ApiAlert :error="regimeError" @dismiss="regimeError = null" />
         <ul class="r-reg-list">
@@ -152,7 +152,7 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
 
     <!-- 3 Sources -->
     <template v-else-if="slug === 'sources'">
-      <section class="r-card r-raised" aria-labelledby="r-src-h">
+      <section class="r-card r-raised" aria-labelledby="r-src-h" data-tour="run-sources">
         <h2 id="r-src-h">Which data?</h2>
         <p class="r-small r-muted">Use a dataset you already have, or upload a workbook in the Records template. Blank cells stay “not supplied”; they are never read as zero. Connecting an API is not available in this build.</p>
         <fieldset v-if="datasets.length">
@@ -172,12 +172,12 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
 
     <!-- 4 Source review -->
     <template v-else-if="slug === 'source-review'">
-      <DatasetDetail v-if="run.datasetId" :id="run.datasetId" :key="run.datasetId" embedded />
-      <section v-else class="r-card r-empty"><strong>No dataset chosen</strong><button type="button" class="r-link-btn" @click="goto('sources')">Choose one in Sources</button></section>
+      <DatasetDetail v-if="run.datasetId" :id="run.datasetId" :key="run.datasetId" embedded data-tour="run-source-review" />
+      <section v-else class="r-card r-empty" data-tour="run-source-review"><strong>No dataset chosen</strong><button type="button" class="r-link-btn" @click="goto('sources')">Choose one in Sources</button></section>
     </template>
 
     <!-- 5 Map fields (RUN05, owner CL-RUN-05) -->
-    <MappingStep v-else-if="slug === 'mapping'" @converted="() => {}" />
+    <MappingStep v-else-if="slug === 'mapping'" data-tour="run-mapping" @converted="() => {}" />
 
     <!-- 6 Facts and classification (RUN07, owner CL-RUN-08..12) -->
     <FactsStep v-else-if="slug === 'facts'" />
@@ -186,10 +186,10 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
     <AdvisoryStep v-else-if="slug === 'advisory'" :bundle-id="bundleId" />
 
     <!-- 7 Mandatory checks -->
-    <ValidateRun v-else-if="slug === 'validation'" />
+    <ValidateRun v-else-if="slug === 'validation'" data-tour="run-validation" />
 
     <!-- 8 Documents -->
-    <BundleBuilder v-else-if="slug === 'documents'" mode="documents" />
+    <BundleBuilder v-else-if="slug === 'documents'" mode="documents" data-tour="run-documents" />
 
     <!-- 10–12 Processing / Preview / Delivery -->
     <template v-else-if="needsBundle">

@@ -85,7 +85,7 @@ async function toggleStatus(e) {
 
 <template>
   <div>
-    <div class="r-page-head">
+    <div class="r-page-head" data-tour="companies">
       <div><p class="r-eyebrow">{{ consultant ? 'Client setup' : 'Organization' }}</p><h1>Companies and group</h1>
         <p>Legal entities of {{ session.org?.name || 'this group' }}. Each keeps its own identifiers, scope, runs and outputs; a group view lists them side by side and never merges them.</p></div>
       <div class="r-row">

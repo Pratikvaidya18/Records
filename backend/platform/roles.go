@@ -184,14 +184,14 @@ func init() {
 // grant time-bound support access (admin_*.go).
 var adminRoleDefs = []roleDef{
 	{ID: "cms_editor", Label: "CMS / labels editor", Workspace: "administration", OrgKinds: []string{"platform"},
-		Caps: caps([]string{"workspace.read", "content.read", "content.write"})},
+		Caps: caps([]string{"workspace.read", "content.read", "content.write", "tours.write"})},
 	{ID: "pricing_editor", Label: "Pricing / entitlements editor", Workspace: "administration", OrgKinds: []string{"platform"},
 		Caps: caps([]string{"workspace.read", "pricing.read", "pricing.write"})},
 	{ID: "billing_admin", Label: "Finance / billing administrator", Workspace: "administration", OrgKinds: []string{"platform"},
 		Caps: caps([]string{"workspace.read", "billing.read", "billing.manage_platform", "pricing.read"})},
 	{ID: "platform_admin", Label: "Platform administrator", Workspace: "administration", OrgKinds: []string{"platform"}, Admin: true,
 		Caps: caps([]string{"workspace.read", "organization.read", "access.manage", "audit.read", "operations.read", "operations.manage",
-			"content.read", "pricing.read"})},
+			"content.read", "pricing.read", "tours.write"})},
 	{ID: "privacy_admin", Label: "Privacy administrator", Workspace: "administration", OrgKinds: []string{"platform"},
 		Caps: caps([]string{"workspace.read", "audit.read", "privacy.manage"})},
 	{ID: "support_operator", Label: "Support operator", Workspace: "administration", OrgKinds: []string{"platform"},

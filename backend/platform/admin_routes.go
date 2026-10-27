@@ -28,6 +28,9 @@ func (s *Server) registerAdminRoutes(rt *router) {
 	rt.add("GET", "/content", false, s.handlePublicContent)
 	rt.addCap("GET", "/admin/content/schema", "content.read", s.handleContentSchema)
 	s.configRoutes(rt, "/admin/content", "content.read", "content.write", cmsContentKind)
+	// ADM-TOUR-01 guided tours (admin_tours.go)
+	rt.addCap("GET", "/tours", "workspace.read", s.handleTours)
+	s.configRoutes(rt, "/admin/tours", "content.read", "tours.write", toursKind)
 	// ADM02 pricing and entitlements
 	rt.addCap("GET", "/admin/pricing/impact", "pricing.read", s.handlePricingImpact)
 	s.configRoutes(rt, "/admin/pricing", "pricing.read", "pricing.write", pricingKind)

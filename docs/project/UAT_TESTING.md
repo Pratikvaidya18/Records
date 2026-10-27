@@ -171,6 +171,20 @@ Record each step as Pass / Fail / Blocked with a note. "Expected" is what the sc
 | 2 | Ask "file pf challan" | The challans module prompt |
 | 3 | Ask "registers for blr in sept 2026" | Applicability for Bengaluru, Sep 2026, with a confirm step |
 
+### 3.13 Guided tour
+The in-app tours dim the page, put a spotlight on the element each step is about and open the right screen by themselves. Esc closes a tour, the left and right arrow keys move, Tab stays inside the tour card. On a tablet or phone the card moves beside or below the spotlight (a sheet at the bottom or top on a phone).
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | First sign-in as admin.demo (or a new browser) → MySpace | A "New here? Take the guided tour" card; "Not now" hides it for good on this browser for this user |
+| 2 | Take the tour (from the card, the "Take the tour" button on MySpace, or Help → Guided tours) | "End-to-end: from data to signed registers", 16 steps: welcome, company and group, locations, run periods and locations, applicability, data (demo dataset or upload), classic mapping for other layouts, source review, mapping, validation, generate, review and approval, sign, lock as final, deliver, returns desk. Each step shows "Step x of 16" and opens its own screen |
+| 3 | At "Review and approve" | Says approval needs a second person and which demo persona to switch to (reviewer.demo@records.example) |
+| 4 | Sign and Deliver with no bundle generated yet | The step says what to do instead (generate one in Documents) and Next still works |
+| 5 | Type "start tour", "show me how" or "tour of the returns desk" in the MySpace chat | The matching tour starts |
+| 6 | Help → Guided tours → Returns desk / Register builder / Admin settings | Short tours of those areas; the builder tour tells a company administrator to sign in as author.demo |
+| 7 | iPad (1024–1366 px) and phone (390 px) | Nothing spills out of the screen; the card is fully visible; with reduced motion turned on, nothing animates |
+| 8 | platform_admin.demo (or cms_editor.demo) → Guided tours | Every tour's steps, texts, screen, anchor (data-tour), order and on/off; Preview walks the edited tour in this browser only; Publish changes it for everyone; Restore built-in tours rolls back |
+
 ## 4. Reporting issues
 
 Open a GitHub issue in the project repository with the label `uat` (or email the project owner if you have no access), giving:

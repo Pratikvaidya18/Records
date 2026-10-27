@@ -20,7 +20,7 @@ async function lock() {
 }
 </script>
 <template>
-  <span class="h-lock">
+  <span class="h-lock" data-tour="pack-lock">
     <span v-if="p" class="r-xs r-muted">v{{ p.version }}<template v-if="p.versions > 1"> of {{ p.versions }}</template></span>
     <span v-if="p?.lock" class="r-badge r-accent" :title="'Locked ' + fmtTime(p.lock.locked_at) + ' by ' + p.lock.locked_name + ': ' + p.lock.comment">Locked</span>
     <button v-else-if="lockable" type="button" class="r-btn r-sm" :aria-label="'Lock pack as final ' + bundle.id" @click="open = true">Lock as final</button>

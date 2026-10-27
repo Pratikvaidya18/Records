@@ -10,6 +10,7 @@ import RichText from '../components/admin/RichText.vue';
 import {session} from '../api.js';
 import {route} from '../router.js';
 import {SCREENS, MENUS, IMPLEMENTATION, UNAVAILABLE_REASON, statusOf, screenHref, access, P} from '../nav.js';
+import TourList from '../tour/TourList.vue'; // guided tours
 import IntakeFormats from '../components/IntakeFormats.vue'; // workstream U: supported upload formats
 
 const STATUS = {live: {label: 'Available', cls: 'r-ok'}, partial: {label: 'Partly available', cls: 'r-teal'}, unavailable: {label: 'Unavailable', cls: 'r-warn'}};
@@ -29,6 +30,12 @@ const diag = computed(() => `records-v2 · ${route.path} · ${new Date().toISOSt
       <div><p class="r-eyebrow">Help</p><h1>Help and product status</h1><RichText :text="copy('help.intro')" /></div>
     </div>
     <RichText v-if="copy('help.notice')" class="r-alert r-warn" role="note" data-test="help-notice" :text="copy('help.notice')" />
+
+    <section v-if="session.user" class="r-card r-section-b" aria-labelledby="h-tours" data-tour="help-tours">
+      <h2 id="h-tours">Guided tours</h2>
+      <p class="r-small r-muted">Short walk-throughs that open each screen and point at what to do. Use the arrow keys to move and Esc to close.</p>
+      <TourList />
+    </section>
 
     <ManagedRequests v-if="session.user && !session.acting && !['karma', 'platform'].includes(session.org?.kind)" />
 

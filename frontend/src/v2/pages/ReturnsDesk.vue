@@ -63,7 +63,7 @@ const sorted = computed(() => [...items.value].sort((a, b) => rdSortKey(a) - rdS
 <template>
   <div>
     <p class="r-small"><RLink to="/records/workspace/returns">← Returns overview</RLink> · <RLink :to="SVC.newWorkbench()">Return workbench</RLink> · <RLink :to="SVC.summary">Returns summary</RLink></p>
-    <div class="r-page-head"><div><p class="r-eyebrow">Returns</p><h1>Returns queue</h1>
+    <div class="r-page-head" data-tour="returns-desk"><div><p class="r-eyebrow">Returns</p><h1>Returns queue</h1>
       <p>Your returns by urgency: overdue first, then by due date. Penalty exposure is reference only — verify with your adviser. Records does not file returns.</p></div></div>
     <ApiAlert :error="error" @dismiss="error = null" />
     <p v-if="notice" class="r-alert r-ok" role="status">{{ notice }}</p>

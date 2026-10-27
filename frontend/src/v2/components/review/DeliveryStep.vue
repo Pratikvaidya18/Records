@@ -63,7 +63,7 @@ async function revoke(l) {
 </script>
 
 <template>
-  <div class="r-stack" data-test="delivery-step">
+  <div class="r-stack" data-test="delivery-step" data-tour="delivery">
     <ApiAlert :error="error" @dismiss="error = null" />
     <section v-if="bundleId" class="r-card r-raised" aria-labelledby="dl-share-h">
       <div class="r-spread"><h2 id="dl-share-h" class="r-m0">Share the approved version</h2><span v-if="sub" class="r-badge" :class="state.cls">{{ state.label }}</span></div>

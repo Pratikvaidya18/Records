@@ -105,7 +105,7 @@ const monOf = d => periodLabel(String(d || '').slice(0, 7)).split(' ')[0];
 
 <template>
   <div>
-    <div class="r-page-head">
+    <div class="r-page-head" data-tour="returns-overview">
       <div><p class="r-eyebrow">Returns</p><h1>{{ mode === 'overview' ? 'Returns overview' : 'Obligations, reminders and filing evidence' }}</h1><p>{{ mode === 'overview' ? 'Statutory remittances and returns for your locations, by period, with the source of every due date.' : 'Record what was prepared, filed and acknowledged for each obligation, with the reference.' }}</p></div>
       <div class="r-row"><RLink v-if="mode === 'overview'" :to="P.reminders + (route.query.from ? '?from=' + from + '&to=' + to : '')" class="r-btn r-primary">Record filing evidence</RLink><RLink v-else :to="P.returns" class="r-btn">Returns overview</RLink></div>
     </div>

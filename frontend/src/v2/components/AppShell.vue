@@ -8,6 +8,7 @@ import SupportBanner from './admin/SupportBanner.vue'; // phase 2 E
 import UatBanner from './UatBanner.vue'; // workstream K: RECORDS_ENV=uat
 import NotificationBell from './admin/NotificationBell.vue'; // phase 2 E
 import ContextSwitcher from './ContextSwitcher.vue'; // phase 2 A
+import TourOverlay from '../tour/TourOverlay.vue'; // guided tours
 import {wctx} from '../workContext.js';
 import {ORG_PARENT} from '../org/routes.js';
 import {route, navigate} from '../router.js';
@@ -97,7 +98,7 @@ async function signOut() {
     <UatBanner />
     <p v-if="hasSampleData" class="r-band-notice" role="note"><strong>Synthetic data</strong><span>This organisation has the built-in demo dataset loaded. All names and numbers in it are invented.</span></p>
     <div class="r-app-frame">
-      <aside id="r-side" class="r-side" aria-label="Records navigation">
+      <aside id="r-side" class="r-side" aria-label="Records navigation" data-tour="side-nav">
         <div class="r-side-brand"><BrandLogo :to="P.myspace" compact /></div>
         <nav aria-label="Workspace" class="r-side-nav" :data-workspace="access.workspace">
           <div v-for="g in sidebar" :key="g.id" class="r-nav-group" role="group" :aria-labelledby="'nav-g-' + g.id">
@@ -119,10 +120,11 @@ async function signOut() {
             <nav v-if="crumb" class="r-crumbs r-xs" aria-label="Breadcrumb"><RLink :to="P.myspace">MySpace</RLink> <span aria-hidden="true">/</span> <RLink :to="P.overview">{{ wsLabel || 'Workspace' }}</RLink> <span aria-hidden="true">/</span> <span aria-current="page">{{ crumb }}</span></nav>
             <slot />
           </main>
-          <RightRail v-if="(wide || mq) && access.workspace !== 'administration'" :class="{'r-rail-below': !wide}" />
+          <RightRail data-tour="right-rail" v-if="(wide || mq) && access.workspace !== 'administration'" :class="{'r-rail-below': !wide}" />
         </div>
       </div>
     </div>
+    <TourOverlay />
   </div>
 </template>
 <style>

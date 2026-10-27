@@ -1,6 +1,6 @@
 // Line icon per MENU_CONFIG screen id (visual only; labels stay from MENU_CONFIG).
 export const SCREEN_ICON = {
-  PUB01: 'home', PUB02: 'card', PUB03: 'globe', PUB04: 'lock', PUB05: 'sparkle', PUB06: 'help',
+  'ADM-TOUR-01': 'sparkle', PUB01: 'home', PUB02: 'card', PUB03: 'globe', PUB04: 'lock', PUB05: 'sparkle', PUB06: 'help',
   HOME01: 'home', HOME02: 'grid', HOME03: 'queue', HOME04: 'approval',
   ORG01: 'buildings', ORG02: 'profile', ORG03: 'pin', ORG04: 'users',
   RUN01: 'sliders', RUN02: 'scale', RUN03: 'upload', RUN04: 'search', RUN05: 'shuffle', RUN06: 'template',

@@ -300,7 +300,7 @@ func (s *Server) handleAdminDashboard(w http.ResponseWriter, r *http.Request, _ 
 				activeGrants++
 			}
 		}
-		for _, k := range []string{"content", "pricing", "invoice"} {
+		for _, k := range []string{"content", "pricing", "invoice", "tours"} {
 			p, ok := configLatestPublished(st.Configs[k])
 			_, _, draft := configCurrentDraft(st.Configs[k])
 			v := 0
@@ -355,12 +355,12 @@ func (s *Server) handleChangeLog(w http.ResponseWriter, r *http.Request, _ param
 		Rollback bool      `json:"can_rollback"`
 		Link     string    `json:"link,omitempty"`
 	}
-	writeCap := map[string]string{"content": "content.write", "pricing": "pricing.write", "invoice": "billing.manage_platform"}
-	area := map[string]string{"content": "CMS copy", "pricing": "Pricing and credits", "invoice": "Invoice configuration"}
-	link := map[string]string{"content": "/records/workspace/admin/content", "pricing": "/records/workspace/admin/pricing", "invoice": "/records/workspace/admin/invoices"}
+	writeCap := map[string]string{"content": "content.write", "pricing": "pricing.write", "invoice": "billing.manage_platform", "tours": "tours.write"}
+	area := map[string]string{"content": "CMS copy", "pricing": "Pricing and credits", "invoice": "Invoice configuration", "tours": "Guided tours"}
+	link := map[string]string{"content": "/records/workspace/admin/content", "pricing": "/records/workspace/admin/pricing", "invoice": "/records/workspace/admin/invoices", "tours": "/records/workspace/admin/tours"}
 	var out []change
 	_ = s.repo.AdminRead(func(st *adminState) {
-		for _, k := range []string{"content", "pricing", "invoice"} {
+		for _, k := range []string{"content", "pricing", "invoice", "tours"} {
 			for _, v := range st.Configs[k] {
 				at, by := v.UpdatedAt, v.UpdatedBy
 				what := fmt.Sprintf("Version %d %s", v.Version, v.Status)

@@ -71,7 +71,7 @@ async function upload() {
         </form>
         <p v-if="notice" class="r-alert r-ok" role="status">{{ notice }}</p>
       </section>
-      <section class="r-card r-soft-card" aria-labelledby="r-classic-h">
+      <section class="r-card r-soft-card" aria-labelledby="r-classic-h" data-tour="classic-mapping">
         <h2 id="r-classic-h">Client file in another layout?</h2>
         <p class="r-small r-muted">For arbitrary payroll workbooks, use the classic mapping workspace to map columns field by field, review findings and keep reusable client mapping templates.</p>
         <RLink to="/records/workspace/classic-mapping" class="r-btn r-classic-open">Open classic mapping workspace</RLink>

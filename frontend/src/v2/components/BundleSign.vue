@@ -49,7 +49,7 @@ async function zip(n) { try { await downloadFile(`${base()}/${n}/download.zip`, 
 </script>
 
 <template>
-  <section v-if="data" class="r-card r-section" aria-labelledby="bs-h" data-test="bundle-sign">
+  <section v-if="data" class="r-card r-section" aria-labelledby="bs-h" data-test="bundle-sign" data-tour="bundle-sign">
     <h3 id="bs-h">Sign the registers</h3>
     <div v-if="states && unsigned.length" :class="['r-alert', states.blocked ? 'r-danger' : 'r-warn', 'r-small']" role="note" data-test="bs-blocker">
       <span><strong>{{ unsigned.length }} register(s) not signed.</strong> {{ states.blocked ? 'The pack cannot be locked as final, delivered or shared until every register is signed, digitally or by hand with the scan uploaded.' : 'Signature is set to warn only for this organisation.' }}</span>

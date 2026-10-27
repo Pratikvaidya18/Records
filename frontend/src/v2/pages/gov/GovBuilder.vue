@@ -477,7 +477,7 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
 
 <template>
   <div class="gb gv-page">
-    <div class="r-page-head">
+    <div class="r-page-head" data-tour="register-builder">
       <div>
         <p class="r-eyebrow">{{ studio ? 'Templates · ADM-TPL-03' : 'Compliance authoring · GOV01' }}</p>
         <h1>{{ studio ? 'Template mapping studio' : 'Register builder' }}</h1>

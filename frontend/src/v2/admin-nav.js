@@ -23,12 +23,13 @@ export const E_SCREENS = Object.fromEntries([
   s('ADM-AUD-01', 'Change log', '/records/workspace/admin/changes', ['changelog.read'], 'Who changed which configuration, with rollback that publishes a new version.'),
   s('ADM-PRC-02', 'Credit packs (SKUs)', '/records/workspace/admin/pricing/credits', ['pricing.read'], 'Credit packs and credits plans offered at checkout.'),
   s('ADM-PRC-03', 'Credit consumption rules', '/records/workspace/admin/pricing/consumption', ['pricing.read'], 'Credits per register, Act multipliers, per-format weights and return credits.'),
+  s('ADM-TOUR-01', 'Guided tours', '/records/workspace/admin/tours', ['content.read'], 'The in-app guided tours: steps, texts, the element each step points at, order and on/off, with a preview.'),
   s('ADM-INV-01', 'Invoice configuration', '/records/workspace/admin/invoices', ['billing.manage_platform'], 'Seller details, GST rate and invoice numbering for TEST-MODE invoices.'),
 ].map(x => [x.id, x]));
 
 /** Capabilities E's server routes enforce (nav.js KNOWN_CAPS). */
 export const E_CAPS = ['content.read', 'content.write', 'pricing.read', 'pricing.write', 'audit.read', 'privacy.manage', 'support.grant', 'support.access',
-  'operations.read', 'operations.manage', 'billing.manage_platform', 'activity.read', 'notifications.ack', 'admin.dashboard', 'changelog.read'];
+  'operations.read', 'operations.manage', 'billing.manage_platform', 'activity.read', 'notifications.ack', 'admin.dashboard', 'changelog.read', 'tours.write'];
 
 /** What E built: all live. ADM02 is the owner's ADM-PRC-01 (plans config). */
 export const E_IMPLEMENTATION = {ADM01: 'live', ADM02: 'live', ADM04: 'live', ADM05: 'live', ...Object.fromEntries(Object.keys(E_SCREENS).map(id => [id, 'live']))};
@@ -39,7 +40,7 @@ export const E_MENU = {
   company: {organization: ['ADM04'], commercial: ['CL-BILL-02', 'CL-BILL-05']},
   consultant: {setup: ['ADM04'], account: ['CL-BILL-02', 'CL-BILL-05']},
   contractor: {setup: ['ADM04'], account: ['CL-BILL-02', 'CL-BILL-05']},
-  administration: {commercial: ['ADM-PRC-02', 'ADM-PRC-03', 'ADM-INV-01'], platform: ['ADM-DASH-01', 'ADM-AUD-01']},
+  administration: {commercial: ['ADM-PRC-02', 'ADM-PRC-03', 'ADM-INV-01'], platform: ['ADM-DASH-01', 'ADM-AUD-01', 'ADM-TOUR-01']},
 };
 
 /** Billing area tabs (CL-BILL-01..07 and the tier plans of ADM03). */

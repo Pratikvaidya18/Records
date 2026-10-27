@@ -70,7 +70,7 @@ async function remove(l) {
 
 <template>
   <div>
-    <div class="r-page-head">
+    <div class="r-page-head" data-tour="locations">
       <div><h1>Locations</h1><p>Each establishment or site. State and establishment type decide which registers can apply.</p></div>
       <button v-if="can('location.manage')" type="button" class="r-btn r-primary" :disabled="editing === 'new'" @click="startAdd">Add location</button>
     </div>
