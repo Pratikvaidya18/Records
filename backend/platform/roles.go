@@ -441,10 +441,11 @@ func init() {
 // workspace.read also holds (zzz_myspace_caps.go, after every role is defined).
 var drRoleCaps = func() map[string][]string {
 	staff := []string{"docreview.respond", "docreview.read"}
-	admin := []string{"docreview.respond", "docreview.read", "docreview.audit", "docreview.manage"}
+	preparer := []string{"docreview.respond", "docreview.read", "docreview.open"} // a Karma operator's prepare grant mirrors these
+	admin := []string{"docreview.respond", "docreview.read", "docreview.open", "docreview.audit", "docreview.manage"}
 	m := map[string][]string{
 		"company_admin": admin, "group_admin": admin, "consultant_admin": admin, "contractor_admin": admin,
-		"company_user": staff, "preparer": staff, "consultant_preparer": staff, "contractor_preparer": staff, "location_user": {"docreview.respond"},
+		"company_user": staff, "preparer": preparer, "consultant_preparer": preparer, "contractor_preparer": preparer, "location_user": {"docreview.respond"},
 		"reviewer": {"docreview.respond", "docreview.read", "docreview.audit"}, "client_approver": {"docreview.respond", "docreview.read", "docreview.audit"},
 		"auditor":            {"docreview.respond", "docreview.read"},
 		"principal_employer": {"docreview.respond", "docreview.audit"},

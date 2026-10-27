@@ -210,6 +210,13 @@ func (s *Server) handleCCUpload(w http.ResponseWriter, r *http.Request, p params
 		if sf.TotalEE+sf.TotalER > 0 {
 			doc.Amount = fmtMoney(sf.TotalEE + sf.TotalER)
 		}
+		// keep the original file too, so a document review gets it without a second upload
+		if raw := ccStatBytes(r, part); raw != nil && sha256Hex(raw) == sf.SHA256 {
+			doc.StatutoryFileID = newID("ccs_")
+			if err := s.hPutEvidenceBytes(a.Org.ID, doc.StatutoryFileID, raw); err != nil {
+				return errf(http.StatusInternalServerError, "storage", "the statutory file could not be stored")
+			}
+		}
 	}
 	if err := s.hPutEvidenceBytes(a.Org.ID, doc.ID, data); err != nil {
 		return errf(http.StatusInternalServerError, "storage", "the file could not be stored")
@@ -245,6 +252,29 @@ func (s *Server) handleCCUpload(w http.ResponseWriter, r *http.Request, p params
 // ccStatPart names the multipart field carrying the statutory file whose
 // figures a challan's amount is read from.
 var ccStatPart = map[string]string{"pf_challan": "ecr", "esi_challan": "esic_file"}
+
+// ccStatBytes re-reads the statutory file part of an upload (nil if absent).
+func ccStatBytes(r *http.Request, part string) []byte {
+	f, _, err := r.FormFile(part)
+	if err != nil {
+		return nil
+	}
+	defer f.Close()
+	b, err := io.ReadAll(io.LimitReader(f, ccStatMaxBytes+1))
+	if err != nil || len(b) > ccStatMaxBytes {
+		return nil
+	}
+	return b
+}
+
+// ccStatFileBytes returns a document's original ECR or ESIC file.
+func (s *Server) ccStatFileBytes(d CCDocument) ([]byte, bool) {
+	if d.StatutoryFileID == "" || d.Statutory == nil {
+		return nil, false
+	}
+	b, err := s.hEvidenceBytes(RecordEvidence{ID: d.StatutoryFileID, OrgID: d.OrgID, SHA256: d.Statutory.SHA256})
+	return b, err == nil
+}
 
 // ccReadStatPart reads and parses the statutory file of a challan upload.
 func (s *Server) ccReadStatPart(r *http.Request, part, period string, lim ...xlsxLimitSet) (*CCStatFile, []string) {

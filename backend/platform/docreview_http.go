@@ -64,6 +64,8 @@ func (s *Server) registerDocReviewRoutes() {
 	ses("GET", "/submissions/{id}/items/{key}/sample.pdf", "docreview.respond", s.drHandleSample("pdf"))
 	ses("GET", "/submissions/{id}/documents/{doc}/download", "docreview.respond", s.drHandleDownload)
 	ses("POST", "/submissions/{id}/items/{key}/decision", "docreview.audit", s.drHandleDecision)
+	rt.addCap("GET", "/docreview/templates", "docreview.open", s.drHandleTemplates) // opening a review by hand (docreview_open.go)
+	rt.addCap("POST", "/docreview/submissions", "docreview.open", s.drHandleOpen)
 	s.registerCCDocReview() // contractor compliance uses the service through the client (docreview_cc.go)
 }
 
@@ -293,7 +295,7 @@ func (s *Server) drCreate(p *drPrincipal, in drCreateReq) (map[string]any, *apiE
 		return nil, bad("%s", err.Error())
 	}
 	tier := workforce.TierFree
-	sub := DRSubmission{ID: newID("drs_"), OrgID: p.OrgID, Module: "myspace", ExternalRef: ref, Title: title, Period: in.Period, State: stName,
+	sub := DRSubmission{ID: newID("drs_"), OrgID: p.OrgID, Module: "records", ExternalRef: ref, Title: title, Period: in.Period, State: stName,
 		States: map[string]docreview.ItemState{}, Rounds: []DRRound{}, Participants: []DRParticipant{}, Trail: []DRTrailEntry{},
 		CreatedBy: p.actor(), CreatedAt: s.now(), UpdatedAt: s.now()}
 	if c := p.Service; c != nil {
@@ -307,8 +309,13 @@ func (s *Server) drCreate(p *drPrincipal, in drCreateReq) (map[string]any, *apiE
 			}
 			sub.CallbackURL, sub.CallbackSecret = in.CallbackURL, c.WebhookSecret
 		}
-	} else if in.CallbackURL != "" {
-		return nil, bad("callback_url is for calling modules")
+	} else {
+		if in.CallbackURL != "" {
+			return nil, bad("callback_url is for calling modules")
+		}
+		if have, _, err := s.effectiveTier(p.OrgID); err == nil && validTier(have) {
+			tier = have // opened by hand: the organisation's own plan
+		}
 	}
 	sub.Tier = tier
 	seen := map[string]bool{}
@@ -1048,6 +1055,7 @@ func (s *Server) drHandleDecision(w http.ResponseWriter, r *http.Request, pp par
 	}
 	st, _ := s.drStore()
 	now := s.now()
+	limits := s.drPolicyFor(sub.OrgID).Limits // outside the store's lock
 	var taskID string
 	err := st.mutate(func(x *drState) error {
 		cur := x.Submissions[sub.ID]
@@ -1068,7 +1076,7 @@ func (s *Server) drHandleDecision(w http.ResponseWriter, r *http.Request, pp par
 			res = &docreview.Result{Docs: last.Docs, Reconciliation: last.Reconciliation, Figures: last.Figures}
 			val = last.Validation
 		}
-		cur.Status = docreview.Summarize(cur.Items, cur.States, res, val, cur.Round, s.drPolicyFor(cur.OrgID).Limits)
+		cur.Status = docreview.Summarize(cur.Items, cur.States, res, val, cur.Round, limits)
 		cur.UpdatedAt = now
 		cur.trail(now, p.actor(), "auditor_"+in.Decision, key, note)
 		cur.trail(now, "docreview", "outcome", "", cur.Status.State+" / "+cur.Status.Compliance)

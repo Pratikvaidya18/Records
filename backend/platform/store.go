@@ -280,6 +280,7 @@ type fileState struct {
 	Amend         amendState                    `json:"amend"`           // phase 2 O2 (store_amend.go)
 	Proofs        noticeProofState              `json:"notice_proofs"`   // phase 2 O2 (notice_proof.go)
 	YearEnd       yearEndState                  `json:"year_end"`        // phase 2 O2 (yearend.go)
+	DR            drState                       `json:"docreview"`       // workstream DR (docreview_store.go)
 }
 
 type FileStore struct {
@@ -369,6 +370,7 @@ func (f *FileStore) initMaps() {
 	st.Amend.init()     // phase 2 O2 (store_amend.go)
 	st.Proofs.init()    // phase 2 O2 (notice_proof.go)
 	st.YearEnd.init()   // phase 2 O2 (yearend.go)
+	st.DR.init()        // workstream DR (docreview_store.go)
 }
 
 // persist writes the state atomically. Caller holds f.mu (write).

@@ -115,3 +115,52 @@ test('a review the user may not open says so, with retry; "my document reviews" 
   expect(parse('show my document reviews').intent).toBe('doc_reviews');
   expect(parse('how do I resubmit in the prescribed format').intent).toBe('doc_reviews');
 });
+
+// ---- DR-01: opening a review by hand ----
+const ADMIN_DR = {me: {role: 'company_admin', role_label: 'Company administrator', workspace: 'company', capabilities: ['workspace.read', 'docreview.respond', 'docreview.read', 'docreview.open', 'docreview.audit'], location_ids: []}};
+const templates = {templates: [
+  {id: 'contractor_monthly', label: "Contractor's monthly documents (CLRA)", description: 'Registers, files and challans.', items: [
+    {key: 'wage_register', label: 'Register of wages (Form XVII)', kind: 'table', format: 'Form XVII · Register of wages · Central'},
+    {key: 'pf_ecr', label: 'PF ECR 2.0 file', kind: 'ecr'},
+    {key: 'clra_licence', label: 'CLRA licence', kind: 'proof'}]},
+  {id: 'vendor_onboarding', label: 'Vendor onboarding', description: 'Registrations.', items: [{key: 'pf_registration', label: 'EPFO establishment code allotment', kind: 'proof'}]}]};
+
+async function openPage(me, routes) {
+  const r = await mountAt('/records/workspace/document-reviews', {...me, routes});
+  for (let i = 0; i < 40 && !r.w.find('#r-main h1').exists(); i++) { await new Promise(res => setTimeout(res, 20)); await settle(); }
+  await settle();
+  return r;
+}
+
+test('DR-01: an administrator opens a review from a template, chooses the documents and invites the vendor', async () => {
+  const created = [];
+  const {w, mock} = await openPage(ADMIN_DR, {
+    'GET /docreview/submissions': () => json(200, {submissions: created.map(s => ({id: s.id, title: s.title, module: 'records', period: '2026-09', round: 0, max_rounds: 3, submitted: 0, required: 2, compliance: 'pending', updated_at: '2026-10-20T10:00:00Z'})), total: created.length}),
+    'GET /docreview/templates': () => json(200, templates),
+    'POST /docreview/submissions': ({body}) => { const s = {id: 'drs_000000000000000000000002', title: "Contractor's monthly documents (CLRA) · " + body.period, checklist: body.items, participants_invited: body.participants}; created.push(s); return json(201, s); },
+  });
+  expect(w.find('h1').text()).toBe('Document reviews');
+  expect(w.find('[data-test=dr-empty]').exists()).toBe(true);
+  expect(w.find('[data-test=dr-open]').text()).toContain('Register of wages (Form XVII)');
+  await w.find('input[type=checkbox][value=clra_licence]').setValue(false);
+  await w.find('input[aria-label="Vendor name"]').setValue('Synthetic vendor');
+  await w.find('input[aria-label="Vendor email"]').setValue('vendor@example.com');
+  await w.find('input[aria-label="Initial password"]').setValue('correct horse battery');
+  await w.find('form').trigger('submit'); await settle();
+  const post = apiCalls(mock, 'POST', '/docreview/submissions');
+  expect(post).toHaveLength(1);
+  const body = JSON.parse(post[0].body);
+  expect(body.template_id).toBe('contractor_monthly');
+  expect(body.items).toEqual(['wage_register', 'pf_ecr']);
+  expect(body.participants).toEqual([{email: 'vendor@example.com', name: 'Synthetic vendor', initial_password: 'correct horse battery'}]);
+  expect(w.find('[data-test=dr-opened]').text()).toContain('2 documents');
+  expect(w.find('[data-test=dr-table]').text()).toContain('Waiting for documents');
+});
+
+test('DR-01: a reader sees the reviews but no form to open one', async () => {
+  const READER = {me: {...ADMIN_DR.me, role: 'auditor', capabilities: ['workspace.read', 'docreview.respond', 'docreview.read']}};
+  const {w, mock} = await openPage(READER, {'GET /docreview/submissions': () => json(200, {submissions: [], total: 0})});
+  expect(w.find('h1').text()).toBe('Document reviews');
+  expect(w.find('[data-test=dr-open]').exists()).toBe(false);
+  expect(apiCalls(mock, 'GET', '/docreview/templates')).toHaveLength(0);
+});

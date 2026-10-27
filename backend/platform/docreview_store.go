@@ -4,9 +4,9 @@ package platform
 
 // Document Review service (workstream DR): storage and settings.
 //
-// One JSON document (DATA_DIR/docreview.json) behind drRepo, like the
-// contractor-compliance layer, so a PostgreSQL store can replace it without
-// touching the handlers. File bytes use workstream H's evidence store
+// The state is a section of the platform state (drPlatformStore): on files
+// it is in platform.json, on PostgreSQL one row per entity with its org_id
+// under the platform store's row-level security. File bytes use workstream H's evidence store
 // (sha256 integrity check on every read). Round limits, the figures
 // tolerance and the classifier's confidence floor are entries of workstream
 // K's settings registry, never constants of the checks.
@@ -17,6 +17,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"sync"
@@ -170,72 +171,89 @@ type drState struct {
 	Deliveries  map[string]DRDelivery   `json:"deliveries"`
 }
 
+func (x *drState) init() {
+	hInitMap(&x.Submissions)
+	hInitMap(&x.Documents)
+	hInitMap(&x.Jobs)
+	hInitMap(&x.Deliveries)
+	if x.Version == 0 {
+		x.Version = 1
+	}
+}
+
+// drRepo is the storage port of the document review layer.
 type drRepo interface {
 	read(fn func(st *drState))
 	mutate(fn func(st *drState) error) error
 }
 
-type drFileStore struct {
-	mu   sync.RWMutex
-	path string
-	st   drState
+// drPlatformStore keeps the document review state in the platform state
+// (fileState.DR, key "docreview"): in platform.json on files, and on
+// PostgreSQL (RECORDS_STORE=postgres) as one entity row per submission,
+// document, job and delivery, each carrying its org_id, so the platform
+// store's row-level security applies per tenant. A mutation is one
+// transaction of the changed rows, as for every other section.
+type drPlatformStore struct{ f *FileStore }
+
+func (d drPlatformStore) read(fn func(st *drState)) {
+	d.f.mu.RLock()
+	defer d.f.mu.RUnlock()
+	fn(&d.f.st.DR)
 }
 
-func openDRStore(dir string) (*drFileStore, error) {
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return nil, fmt.Errorf("document review store dir: %w", err)
-	}
-	c := &drFileStore{path: filepath.Join(dir, "docreview.json")}
-	b, err := readDoc(c.path)
-	switch {
-	case err == nil:
-		if err := json.Unmarshal(b, &c.st); err != nil {
-			return nil, fmt.Errorf("platform: corrupt %s: %w", c.path, err)
+// mutate applies fn; a failed fn or write restores the previous maps.
+// fn must not call the repository (the store's lock is held).
+func (d drPlatformStore) mutate(fn func(st *drState) error) error {
+	return d.f.mutate(func(st *fileState) (func(), error) {
+		before := drState{Version: st.DR.Version, Submissions: maps.Clone(st.DR.Submissions), Documents: maps.Clone(st.DR.Documents),
+			Jobs: maps.Clone(st.DR.Jobs), Deliveries: maps.Clone(st.DR.Deliveries)}
+		if err := fn(&st.DR); err != nil {
+			st.DR = before
+			return nil, err
 		}
-	case errors.Is(err, os.ErrNotExist):
-		c.st.Version = 1
-	default:
-		return nil, fmt.Errorf("read document review store: %w", err)
+		return func() { st.DR = before }, nil
+	})
+}
+
+// drLegacyFile is where the first release kept the state (one JSON file);
+// it is imported once into the platform state and then removed.
+const drLegacyFile = "docreview.json"
+
+func (s *Server) drImportLegacy(st drRepo) error {
+	path := filepath.Join(s.cfg.DataDir, drLegacyFile)
+	b, err := readDoc(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
 	}
-	hInitMap(&c.st.Submissions)
-	hInitMap(&c.st.Documents)
-	hInitMap(&c.st.Jobs)
-	hInitMap(&c.st.Deliveries)
-	return c, nil
-}
-
-func (c *drFileStore) read(fn func(st *drState)) {
-	c.mu.RLock()
-	defer c.mu.RUnlock()
-	fn(&c.st)
-}
-
-func (c *drFileStore) mutate(fn func(st *drState) error) error {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	before, err := json.Marshal(&c.st)
 	if err != nil {
 		return err
 	}
-	restore := func() {
-		var old drState
-		if json.Unmarshal(before, &old) == nil {
-			c.st = old
-		}
+	var old drState
+	if err := json.Unmarshal(b, &old); err != nil {
+		return fmt.Errorf("platform: corrupt %s: %w", path, err)
 	}
-	if err := fn(&c.st); err != nil {
-		restore()
+	err = st.mutate(func(x *drState) error {
+		for k, v := range old.Submissions {
+			if _, ok := x.Submissions[k]; !ok {
+				x.Submissions[k] = v
+			}
+		}
+		for k, v := range old.Documents {
+			if _, ok := x.Documents[k]; !ok {
+				x.Documents[k] = v
+			}
+		}
+		for k, v := range old.Deliveries {
+			if _, ok := x.Deliveries[k]; !ok {
+				x.Deliveries[k] = v
+			}
+		}
+		return nil
+	})
+	if err != nil {
 		return err
 	}
-	b, err := json.Marshal(&c.st)
-	if err == nil {
-		err = writeDoc(c.path, b)
-	}
-	if err != nil {
-		restore()
-		return fmt.Errorf("persist document review store: %w", err)
-	}
-	return nil
+	return removeDoc(path)
 }
 
 // drHolder is the Server's lazily opened store, job pool and the
@@ -255,9 +273,14 @@ type drHolder struct {
 func (s *Server) drStore() (drRepo, error) {
 	h := &s.dr
 	h.once.Do(func() {
-		st, err := openDRStore(s.cfg.DataDir)
-		h.store, h.err = st, err
 		h.sem = make(chan struct{}, 2)
+		f, ok := s.repo.(*FileStore)
+		if !ok {
+			h.err = errors.New("platform: document review needs the platform store")
+			return
+		}
+		h.store = drPlatformStore{f: f}
+		h.err = s.drImportLegacy(h.store)
 	})
 	return h.store, h.err
 }

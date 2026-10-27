@@ -744,6 +744,12 @@ func TestDocReviewContractorComplianceDogfood(t *testing.T) {
 	if up.Status != 201 {
 		t.Fatalf("cc upload: %d %s", up.Status, up.Body)
 	}
+	// a PF challan with its ECR: the review receives the ECR without a second upload
+	ecr := ccDemoECR(t, k, 0)
+	pf := k.adm.ccUploadStat(k.chakan, map[string]string{"period": "2026-09", "item_key": "pf_challan", "paid_on": "2026-10-12", "reference": "SYN-TRRN-1"}, "ecr", "ecr.txt", ecr)
+	if pf.Status != 201 || pf.json(t)["statutory_file_id"] == nil {
+		t.Fatalf("pf challan: %d %s", pf.Status, pf.Body)
+	}
 	r := k.adm.do("POST", "/cc/contracts/"+k.chakan+"/document-review", map[string]any{"period": "2026-09"})
 	if r.Status != 200 {
 		t.Fatalf("start: %d %s", r.Status, r.Body)
@@ -760,6 +766,17 @@ func TestDocReviewContractorComplianceDogfood(t *testing.T) {
 	st := drStatus(v)
 	if drNum(st, "round") != 1 || st["state"] != "awaiting_resubmission" || drNum(st, "submitted") < 1 {
 		t.Fatalf("cc status: %v", st)
+	}
+	if drItemStatus(v, "pf_ecr") != "ok" || drItemStatus(v, "pf_challan") != "ok" {
+		t.Errorf("the kept ECR did not reach the review: pf_ecr %s, pf_challan %s", drItemStatus(v, "pf_ecr"), drItemStatus(v, "pf_challan"))
+	}
+	ecrSHA := sha256Hex(ecr)
+	found := false
+	for _, d := range v["documents"].([]any) {
+		found = found || d.(map[string]any)["sha256"] == ecrSHA
+	}
+	if !found {
+		t.Errorf("the review does not hold the original ECR")
 	}
 	// it went through the service host: the docreview calls are in the framework's audit
 	_ = kit

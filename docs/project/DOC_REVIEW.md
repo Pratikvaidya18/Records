@@ -129,6 +129,17 @@ outcome. "Send for review (round n of 3)" starts the next pass. A user with `doc
 escalated document from the same card. Typing "my document reviews" (or "resubmit", "prescribed format") opens the
 latest open review.
 
+**Opening a review by hand (screen DR-01, Work → Document reviews).** A company or group administrator, a preparer, or a
+Karma operator working in the client under a prepare support grant (capability `docreview.open`) opens a review for the
+organisation or one of its contracts (`GET /api/v2/docreview/templates?state=`, `POST /api/v2/docreview/submissions
+{template_id, items?, title?, period, state?, contract_id?, participants, auditor_user_id?}`). Templates: contractor's
+monthly documents (CLRA Forms XVII, XVI and XIII, ECR, ESIC file, challans, licence, wage proof, insurance), Labour Code
+registers (Code on Wages Forms I, IX and IV, ECR, ESIC file, challans) and vendor onboarding (registrations, licence,
+insurance). Each table item's format is taken from the library (the state's form, else the Central one); when the
+library has none the item is checked as a proof and the screen says so. A contract's review takes the contract's
+workers as roster and the site's state. The screen lists the organisation's reviews and opens each one's card; the
+review is then answered in MySpace like any other.
+
 **External users.** A participant given by email is created as `docreview_guest` (workspace "Document review") in the
 submission's organisation, with an initial password the calling module hands over (Records sends no email). The role
 has `docreview.respond` and `myspace.use` only: it sees MySpace and the submissions it was invited to, nothing else of
@@ -191,31 +202,53 @@ employer's own accept/reject (`cc.review`) is unchanged.
     an unknown tenant 404; a guest sees only its own submission and no workspace data; a wrong key 401; a module without
     the scope 403; `http` callbacks refused; private addresses blocked; the spec matches the served routes.
   - `TestDocReviewResponsesConformToSpec`: every operation's answer, 404 and strict-input 400, against the OpenAPI document.
+  - `TestDocReviewOpenedByHand`, `TestDocReviewOpenRolesAndGrant`: DR-01 from a template, formats resolved in the
+    library, the vendor invited, a preparer and a Karma operator under a prepare grant may open one, an auditor may not,
+    a contract's review.
   - `TestDocReviewContractorComplianceDogfood`: contractor compliance opens and reruns the month's review through the
     service client, the in-process event reaches its audit log, the invited contractor user opens the card in MySpace,
     and without the services the route answers 503.
 - Go `backend/svc/docreview/service_test.go`: spec equals the served routes; the operations receive the verified caller.
-- Vitest `frontend/tests/v2-docreview.test.js`: the vendor's card (counts, remaining, rejected with reasons, cross-checks,
+- Vitest `frontend/tests/v2-docreview.test.js`: DR-01 opening a review (template, chosen documents, vendor) and the
+  reader's view; the vendor's card (counts, remaining, rejected with reasons, cross-checks,
   sample download), re-upload and the next round, the auditor's decision and final outcome, the not-a-participant
   state and the intent.
 - Screens: `docs/evidence/phase2/screens/DR/` (synthetic data on the real library formats — Code on Wages Forms IV, IX
   and I, CLRA Forms XXIII and XX; metadata stripped): `dr01` the invited vendor's MySpace after round 1, `dr02` the card
   with rejected documents and reasons, `dr03` after re-uploading on the card (round 2), `dr04` the vendor on a phone
   after round 3, `dr05` the auditor's card with the escalated documents, `dr06` the escalation tasks, `dr07` the final
-  non-compliant outcome. The validation on the real engine there reports findings such as missing PAN, because the
+  non-compliant outcome, `dr08` DR-01 opening a review from a template and inviting the vendor, `dr09` the review
+  opened, in the list with its card. The validation on the real engine there reports findings such as missing PAN, because the
   synthetic employee register leaves those columns blank.
 
 ## 8. Not done / open
 
 - The service is hosted only in process with Records (not in `records-svc`), because it keeps its state in Records.
-- Submissions, documents and events are in Records' store (one JSON document behind `drRepo`); the framework's
-  jobs and idempotency entries are in memory (SERVICES.md §4).
+- The framework's jobs and idempotency entries are in memory (SERVICES.md §4); the review's own state is persisted (§9).
 - The AI classifier and extraction are not wired: the AI service's classifier was not merged. Classification is by
   rules (statutory file parse, headings against each format, file-name words) until `SetDocReviewClassifier` is
   called. Extraction of values from proof PDFs (reference, amount, validity) is not done; the uploader states them.
 - Proof documents are checked for type and stated particulars only; their content is not read.
 - Reconciliation does not yet use the bands of minimum-wage categories beyond comparing the category text.
-- The contractor-compliance ECR/ESIC originals are not kept by Y's upload (only parsed figures), so the review asks
-  the contractor to upload the files on the card.
-- Submissions are opened by modules through the API; there is no screen to open one by hand.
-- A PostgreSQL store for `drRepo` is a follow-up.
+
+## 9. Storage
+
+The review state (submissions with their rounds and trail, document versions, MySpace jobs, event deliveries) is a
+section of the platform state, `fileState.DR` (`docreview_store.go`, `drPlatformStore`):
+
+- on files it is in `platform.json` under `docreview`;
+- on PostgreSQL (`RECORDS_STORE=postgres`, the staging store) it is one row of `records_platform.entities` per
+  submission, document, job and delivery (sections `docreview.submissions`, `.documents`, `.jobs`, `.deliveries`), each
+  with its `org_id`, under the platform store's forced row-level security: a connection naming one tenant sees only that
+  tenant's rows. No new migration is needed: the entity table and its policies come from the platform's start-up
+  migrations. A mutation writes only the changed rows, in one transaction.
+- File bytes stay in the evidence byte store with their sha256 checked on every read.
+- A `docreview.json` left by the first release is imported once at start-up and removed.
+
+Tests: `TestDocReviewStoreBothStores` runs on files and on PostgreSQL (with `RECORDS_TEST_PG_DSN_FILE`): tenant rows
+under row-level security, and the state, round and intact trail after a restart; `TestDocReviewImportsLegacyFile`.
+
+**Contractor compliance keeps the statutory files.** A PF or ESI challan uploaded with its ECR or ESIC file now keeps the
+original file in the evidence store (`CCDocument.StatutoryFileID`; its sha256 is the parsed file's), so the
+contractor's document review receives the ECR and ESIC file as `pf_ecr` and `esi_file` without a second upload
+(`TestDocReviewContractorComplianceDogfood` checks it).
