@@ -33,7 +33,7 @@ import (
 type providerField struct {
 	Name     string   `json:"name"`
 	Label    string   `json:"label"`
-	Kind     string   `json:"kind"` // text | host | port | email | url | enum | secret | secret_file | sender_id | dlt_id | dlt_templates | list
+	Kind     string   `json:"kind"` // text | host | port | email | url | endpoint | model | seconds | features | enum | secret | secret_file | sender_id | dlt_id | dlt_templates | list
 	Env      string   `json:"env,omitempty"`
 	Modes    []string `json:"modes,omitempty"` // empty = every mode
 	Required bool     `json:"required"`
@@ -53,6 +53,8 @@ type providerDef struct {
 	Decision string          `json:"decision"`
 	Test     string          `json:"test"`
 }
+
+const aiEndpointHelp = "OpenAI-compatible base address inside your deployment, for example http://ai-chat:8080/v1. Plain http only for an internal service name or private address; public AI services are refused."
 
 const providerSecretHelp = "A reference, never the secret: env:NAME (an environment variable of the API process), file:/absolute/path (a file readable only by the API) or vault:path (secret store; not connected in this build)."
 
@@ -98,14 +100,29 @@ var providerDefs = []providerDef{
 			{Name: "template_ids", Label: "DLT template ids", Kind: "dlt_templates", Required: true, Help: "One per line: name=19-digit template id, for example reminder_due=1107160000000000001."},
 		}},
 	{ID: "ocr", Label: "OCR", Modes: []string{"default", "vision"}, Adapter: "configuration_only",
-		What:     "Reads scanned registers and PDFs. The default engine runs inside the deployment; the optional vision mode sends page images to a model endpoint.",
-		Where:    "Default: nothing to obtain. Vision: the endpoint and key of an approved vision-model service.",
-		Decision: "The vision mode sends client documents to a third party: it needs the owner's approval of the provider and data-processing terms (D-014 principle; privacy assessment).",
-		Test:     "Checks the fields. No document is sent.",
+		What:     "Reads scanned registers and PDFs. The default engine runs inside the deployment; the optional vision mode also asks the self-hosted vision model (providers.ai, D-026), and every value it reads waits for a person to confirm it.",
+		Where:    "Default: nothing to obtain. Vision: the address of the vision model server in your deployment (the optional ai-vision service in deploy/compose.yaml) and the model name it serves.",
+		Decision: "The vision model runs on the owner's own infrastructure (D-026); a public AI service is refused. Switching vision on still needs the second approver.",
+		Test:     "Checks the fields and, in vision mode, asks the vision server which models it serves. No document is sent.",
 		Fields: []providerField{
 			{Name: "languages", Label: "Languages", Kind: "text", Help: "Tesseract language codes, for example eng+hin+kan."},
-			{Name: "vision_url", Label: "Vision endpoint", Kind: "url", Modes: []string{"vision"}, Required: true, Help: "HTTPS endpoint of the approved model service."},
-			{Name: "vision_key", Label: "Vision API key", Kind: "secret", Modes: []string{"vision"}, Required: true, Help: providerSecretHelp},
+			{Name: "vision_url", Label: "Vision endpoint", Kind: "endpoint", Env: "RECORDS_AI_VISION_URL", Modes: []string{"vision"}, Required: true, Help: aiEndpointHelp},
+			{Name: "vision_model", Label: "Vision model", Kind: "model", Env: "RECORDS_AI_VISION_MODEL", Modes: []string{"vision"}, Help: "The model name the vision server serves; default qwen2.5-vl-7b-instruct."},
+			{Name: "vision_key", Label: "Vision API key", Kind: "secret", Env: "RECORDS_AI_VISION_KEY", Modes: []string{"vision"}, Help: "Optional. " + providerSecretHelp},
+		}},
+	{ID: "ai", Label: "AI models (self-hosted)", Modes: []string{"self_hosted"}, Adapter: "wired",
+		What:     "Open-source language and embedding models served inside the deployment (llama.cpp on CPU or vLLM on GPU). They draft answers in MySpace when the rule-based assistant does not recognise a question, suggest fields for unmatched columns, and draft plain-language advisory summaries. Every output is labelled, cites its sources and needs a person to accept it; switched off, every feature keeps its rule-based path.",
+		Where:    "The optional ai-chat and ai-embed services in deploy/compose.yaml (models and checksums in DEPENDENCIES.md). Give the addresses as the API sees them, for example http://ai-chat:8080/v1.",
+		Decision: "D-026: models run on the owner's infrastructure only; no employee or client data goes to an external AI service. Each organisation can switch AI off (ai.org_enabled).",
+		Test:     "Lists the models each server serves, runs one short completion and one embedding with synthetic text, and reports the time taken. No client data is sent.",
+		Fields: []providerField{
+			{Name: "chat_url", Label: "Chat endpoint", Kind: "endpoint", Env: "RECORDS_AI_URL", Required: true, Help: aiEndpointHelp},
+			{Name: "chat_model", Label: "Chat model", Kind: "model", Env: "RECORDS_AI_CHAT_MODEL", Required: true, Help: "The name the server serves: qwen2.5-7b-instruct (production, GPU) or qwen2.5-1.5b-instruct (CPU, UAT)."},
+			{Name: "embed_url", Label: "Embedding endpoint", Kind: "endpoint", Env: "RECORDS_AI_EMBED_URL", Help: "Optional. " + aiEndpointHelp + " Without it, mapping suggestions are off and the assistant searches by words only."},
+			{Name: "embed_model", Label: "Embedding model", Kind: "model", Env: "RECORDS_AI_EMBED_MODEL", Help: "For example bge-m3 (covers Hindi and other Indian scripts)."},
+			{Name: "api_key", Label: "API key", Kind: "secret", Env: "RECORDS_AI_API_KEY", Help: "Optional: the key the model servers were started with (--api-key). " + providerSecretHelp},
+			{Name: "timeout_seconds", Label: "Timeout (seconds)", Kind: "seconds", Env: "RECORDS_AI_TIMEOUT_SECONDS", Help: "Longest wait for one model call, 5 to 300 (default 60). CPU servers need longer than GPU ones."},
+			{Name: "features", Label: "Features", Kind: "features", Env: "RECORDS_AI_FEATURES", Help: "Comma-separated: assistant, mapping, ocr, advisory, classify, documents. Empty means all six."},
 		}},
 	{ID: "signing", Label: "Digital signing", ModeEnv: "RECORDS_SIGN_PROVIDER", Modes: []string{"pkcs12", "pem", "service", "esign_asp"}, Adapter: "wired",
 		What:     "Signs employee documents and register packs (PAdES). pkcs12 and pem use a certificate held by the deployment (UAT); service calls a DSC or HSM signing service; esign_asp is Aadhaar eSign through a licensed ESP.",
@@ -246,6 +263,8 @@ func providerCheckField(f providerField, v string) string {
 		if !cmsSafeLink(v) || !strings.HasPrefix(v, "https://") || strings.Contains(v, "@") {
 			return "must be an https:// address without credentials"
 		}
+	case "endpoint", "model", "seconds", "features":
+		return aiCheckProviderField(f.Kind, v)
 	case "enum":
 		if !contains(f.Options, v) {
 			return "must be one of " + strings.Join(f.Options, ", ")
@@ -582,6 +601,8 @@ func (s *Server) handleProviderTest(w http.ResponseWriter, r *http.Request, p pa
 				add("test signature", true, "a test digest was signed")
 			}
 		}
+	case "ai", "ocr":
+		s.aiProviderTest(ctx, def.ID, get, add)
 	case "two_factor":
 		if stored && c.Mode != "totp" {
 			ch := map[string]string{"sms_otp": "sms", "email_otp": "email"}[c.Mode]

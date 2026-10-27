@@ -18,7 +18,7 @@ const sidebar = w => sidebarAll(w).filter(([g]) => CORE_GROUPS.has(g)).map(([g, 
 const expected = (ws, drop = []) => [...MENU.myspace.groups, ...MENU[ws].groups]
   .map(g => [g.label, g.screenIds.filter(id => !drop.includes(id)).map(id => SCREEN[id].title)]).filter(([, items]) => items.length);
 const navHref = (w, id) => w.find(`.r-nav-item[data-nav="${id}"]`).attributes('href');
-const wide = () => vi.stubGlobal('matchMedia', q => ({matches: /1200px/.test(q), media: q, addEventListener() {}, removeEventListener() {}}));
+const wide = () => vi.stubGlobal('matchMedia', q => ({matches: /1281px/.test(q), media: q, addEventListener() {}, removeEventListener() {}}));
 const READ = ['workspace.read', 'run.read', 'source.read', 'mapping.read', 'validation.read', 'output.read', 'repository.read', 'inspection.read', 'return.read', 'obligation.read', 'location.read', 'organization.read', 'approval.read', 'billing.read'];
 
 test('sidebar: groups and labels exactly from MENU_CONFIG for the workspace (fallback from org kind until /me sends roles)', async () => {
@@ -276,7 +276,7 @@ test('right rail: returns unavailable is stated; next due items, latest bundle m
   r.w.unmount();
 });
 
-test('below 1200px the right rail is not rendered', async () => {
+test('below 1281px the right rail is not rendered', async () => {
   const {w} = await mountAt('/myspace/records');
   expect(w.find('aside.r-rail').exists()).toBe(false);
   w.unmount();

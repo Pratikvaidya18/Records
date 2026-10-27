@@ -14,6 +14,7 @@ import (
 	"interim-registers/platform"
 	"interim-registers/svc"
 	"interim-registers/svc/catalog"
+	"interim-registers/svc/docreview"
 )
 
 // wireServices connects Records to the reusable services
@@ -45,7 +46,7 @@ func wireServices(srv *platform.Server, eng *compliance.Engine, getenv func(stri
 		return v2, func() {}, nil
 	}
 	key, hash := svc.NewKey("sa_records_platform")
-	self := svc.Account{ID: "sa_records_platform", Module: "records", Scopes: []string{"validation:*", "reconciliation:*"}, Tenants: []string{"*"}, KeyHash: hash, RatePerMinute: 6000}
+	self := svc.Account{ID: "sa_records_platform", Module: "records", Scopes: []string{"validation:*", "reconciliation:*", "docreview:*", "ai:*"}, Tenants: []string{"*"}, KeyHash: hash, RatePerMinute: 6000}
 	cfg, err := catalog.HostConfigFromEnv(getenv, self)
 	if err != nil {
 		return nil, nil, err
@@ -56,17 +57,52 @@ func wireServices(srv *platform.Server, eng *compliance.Engine, getenv func(stri
 			return nil, nil, err
 		}
 	}
-	services, err := catalog.Services(eng, getenv("RECORDS_SVC_SERVICES"))
-	if err != nil {
-		return nil, nil, err
+	names, withAI := svcNamesWithoutAI(getenv("RECORDS_SVC_SERVICES"))
+	var services []*svc.Service
+	if names != "-" {
+		if services, err = catalog.Services(eng, names); err != nil {
+			return nil, nil, err
+		}
 	}
+	// The AI service (D-026) grounds its answers in Records' own data, so the
+	// Records process hosts it; other modules reach it on this host.
+	if withAI {
+		services = append(services, srv.AIService())
+	}
+	// workstream DR: the document review service keeps its submissions, files
+	// and MySpace cards in Records, so it is hosted only here, in process.
+	services = append(services, docreview.New(srv.DocReviewBackend()))
 	host, err := svc.NewHost(cfg, services...)
 	if err != nil {
 		return nil, nil, err
 	}
-	srv.SetServices(&svc.Client{Key: key, HTTP: svc.InProcess(host)}, cfg.EntitlementKey)
+	client := &svc.Client{Key: key, HTTP: svc.InProcess(host)}
+	srv.SetServices(client, cfg.EntitlementKey)
+	srv.UseAIService(client)
 	mux := http.NewServeMux()
 	mux.Handle("/svc/", host)
 	mux.Handle("/", v2)
 	return mux, host.Close, nil
+}
+
+// svcNamesWithoutAI splits the AI service off RECORDS_SVC_SERVICES (the
+// catalog does not build it: it needs the Records server). "-" means no
+// catalog service was named.
+func svcNamesWithoutAI(names string) (string, bool) {
+	if n := strings.TrimSpace(names); n == "" || n == "all" {
+		return n, true
+	}
+	var rest []string
+	withAI := false
+	for _, n := range strings.Split(names, ",") {
+		if n = strings.TrimSpace(n); n == "ai" {
+			withAI = true
+		} else if n != "" {
+			rest = append(rest, n)
+		}
+	}
+	if len(rest) == 0 {
+		return "-", withAI
+	}
+	return strings.Join(rest, ","), withAI
 }

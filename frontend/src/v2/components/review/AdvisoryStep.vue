@@ -14,6 +14,7 @@ import RLink from '../RLink.vue';
 import HDrawer from '../owner/HDrawer.vue';
 import AdvisoryCharts from './AdvisoryCharts.vue';
 import WagesRestructure from '../WagesRestructure.vue';
+import AiAdvisoryDraft from './AiAdvisoryDraft.vue'; // workstream AI: plain-language summary drafts (D-026)
 import './review.css';
 import {api, downloadFile} from '../../api.js';
 import {can, P} from '../../nav.js';
@@ -158,6 +159,8 @@ const isExternal = l => /^https:\/\//.test(l || '');
           <ul class="r-small"><li v-for="m in rep.summary.managed_service" :key="m">{{ m }}</li></ul>
         </template>
       </section>
+
+      <AiAdvisoryDraft :report="rep" :dataset-id="run.datasetId" :period="period" :audience="audience" @accepted="load" /><!-- workstream AI -->
 
       <section v-if="Number(rep.restructure?.employees_with_excess) > 0" class="r-card" aria-labelledby="adv-rs-h">
         <h2 id="adv-rs-h">Code on Wages restructuring (Platinum)</h2>

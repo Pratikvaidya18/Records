@@ -1,0 +1,224 @@
+# Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+openapi: 3.1.0
+info:
+  title: ComplyMgmt AI service
+  version: 1.0.0
+  description: |
+    Self-hosted, open-source models behind one API that any ComplyMgmt module can call (Records, an audit tool,
+    Document Review). Models run on the owner's infrastructure only; no data goes to an external AI service (D-026).
+    Every response is an envelope with the result, a confidence, the reasons, the citations it rests on and whether
+    a person must confirm it before it is used. AI results are suggestions or drafts: the service never changes
+    data. Calls are scoped to the caller's organisation and capabilities, rate-limited per user and organisation,
+    and audited by SHA-256 of the prompt and response (never their text).
+
+    Authentication: in this build the caller is a signed-in Records session (cookie and X-CSRF-Token). Service
+    accounts with tenant scoping and asynchronous jobs with webhooks follow the shared service framework
+    (docs/project/SERVICES.md, workstream Z) when it lands; the HTTP client already sends a bearer token.
+servers:
+  - url: /api/v2/svc/ai/v1
+security:
+  - session: []
+  - bearer: []
+paths:
+  /openapi.yaml:
+    get:
+      summary: This description
+      responses:
+        "200": {description: OpenAPI document, content: {application/yaml: {}}}
+  /documents/classify:
+    post:
+      summary: Classify a document's type against the register and returns library
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/ClassifyDocumentRequest"}}}}
+      responses:
+        "200": {$ref: "#/components/responses/DocumentType"}
+        default: {$ref: "#/components/responses/Error"}
+  /documents/extract:
+    post:
+      summary: Read the table on one page image with the vision model (every value needs confirmation)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/ExtractRequest"}}}}
+      responses:
+        "200": {$ref: "#/components/responses/Table"}
+        default: {$ref: "#/components/responses/Error"}
+  /documents/check-format:
+    post:
+      summary: Check a document's headings against a statutory format of the library (columns found, missing, extra)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/CheckFormatRequest"}}}}
+      responses:
+        "200": {$ref: "#/components/responses/FormatCheck"}
+        default: {$ref: "#/components/responses/Error"}
+  /documents/check-completeness:
+    post:
+      summary: Which required fields, rows or expected keys (for example employees) are missing (rule-based, no model)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/CompletenessRequest"}}}}
+      responses:
+        "200": {$ref: "#/components/responses/Completeness"}
+        default: {$ref: "#/components/responses/Error"}
+  /headers/map:
+    post:
+      summary: Suggest Records input fields for column headers (embedding similarity; header text only)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/MapHeadersRequest"}}}}
+      responses:
+        "200": {$ref: "#/components/responses/HeaderMapping"}
+        default: {$ref: "#/components/responses/Error"}
+  /allowances/classify:
+    post:
+      summary: Suggest a pay component's canonical type and its s.2(y), PF and ESI treatment with citations
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/AllowanceRequest"}}}}
+      responses:
+        "200": {$ref: "#/components/responses/Allowance"}
+        default: {$ref: "#/components/responses/Error"}
+  /qa:
+    post:
+      summary: Grounded question and answer over Records' help, rules, coverage and the caller's own data (read-only tools)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/AskRequest"}}}}
+      responses:
+        "200": {$ref: "#/components/responses/Answer"}
+        default: {$ref: "#/components/responses/Error"}
+  /summaries:
+    post:
+      summary: Draft a plain-language summary strictly from the facts given (numbers checked against them)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/SummaryRequest"}}}}
+      responses:
+        "200": {$ref: "#/components/responses/Summary"}
+        default: {$ref: "#/components/responses/Error"}
+components:
+  securitySchemes:
+    session: {type: apiKey, in: cookie, name: records_session}
+    bearer: {type: http, scheme: bearer}
+  responses:
+    Error: {description: "Refused: ai_off (with fallback rule_based), ai_rate_limited, bad input, forbidden, ai_unavailable", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+    DocumentType: {description: OK, content: {application/json: {schema: {allOf: [{$ref: "#/components/schemas/Envelope"}, {properties: {result: {$ref: "#/components/schemas/DocumentType"}}}]}}}}
+    Table: {description: OK, content: {application/json: {schema: {allOf: [{$ref: "#/components/schemas/Envelope"}, {properties: {result: {$ref: "#/components/schemas/Table"}}}]}}}}
+    FormatCheck: {description: OK, content: {application/json: {schema: {allOf: [{$ref: "#/components/schemas/Envelope"}, {properties: {result: {$ref: "#/components/schemas/FormatCheck"}}}]}}}}
+    Completeness: {description: OK, content: {application/json: {schema: {allOf: [{$ref: "#/components/schemas/Envelope"}, {properties: {result: {$ref: "#/components/schemas/Completeness"}}}]}}}}
+    HeaderMapping: {description: OK, content: {application/json: {schema: {allOf: [{$ref: "#/components/schemas/Envelope"}, {properties: {result: {$ref: "#/components/schemas/HeaderMapping"}}}]}}}}
+    Allowance: {description: OK, content: {application/json: {schema: {allOf: [{$ref: "#/components/schemas/Envelope"}, {properties: {result: {$ref: "#/components/schemas/Allowance"}}}]}}}}
+    Answer: {description: OK, content: {application/json: {schema: {allOf: [{$ref: "#/components/schemas/Envelope"}, {properties: {result: {$ref: "#/components/schemas/Answer"}}}]}}}}
+    Summary: {description: OK, content: {application/json: {schema: {allOf: [{$ref: "#/components/schemas/Envelope"}, {properties: {result: {$ref: "#/components/schemas/Summary"}}}]}}}}
+  schemas:
+    Envelope:
+      type: object
+      required: [result, status, confidence, reasons, citations, needs_human_confirmation, label, latency_ms]
+      properties:
+        status: {type: string, enum: [ok, answered, not_in_sources, out_of_scope, ungrounded, unavailable, rejected]}
+        confidence: {type: number, description: "0..1; -1 when the engine gives none"}
+        reasons: {type: array, items: {type: string}}
+        citations: {type: array, items: {$ref: "#/components/schemas/Citation"}}
+        needs_human_confirmation: {type: boolean}
+        label: {type: string, description: "Shown with the result, e.g. AI suggestion, AI draft, review before issue"}
+        model: {type: string}
+        latency_ms: {type: integer}
+    Citation:
+      type: object
+      properties: {id: {type: string}, kind: {type: string}, title: {type: string}, ref: {type: string}, href: {type: string}}
+    Error:
+      type: object
+      properties: {code: {type: string}, error: {type: string}, fallback: {type: string}}
+    ClassifyDocumentRequest:
+      type: object
+      properties: {title: {type: string}, text: {type: string, maxLength: 20000}, headers: {type: array, items: {type: string}}}
+    DocumentCandidate:
+      type: object
+      properties: {type: {type: string}, format_id: {type: string}, title: {type: string}, act: {type: string}, state: {type: string}, score: {type: number}}
+    DocumentType:
+      type: object
+      properties: {best: {$ref: "#/components/schemas/DocumentCandidate"}, candidates: {type: array, items: {$ref: "#/components/schemas/DocumentCandidate"}}}
+    ExtractRequest:
+      type: object
+      required: [image]
+      properties: {image: {type: string, contentEncoding: base64, description: "PNG or JPEG, up to 8 MB"}, mime: {type: string}}
+    Cell:
+      type: object
+      properties: {text: {type: string}, confidence: {type: number}, needs_confirmation: {type: boolean}}
+    Table:
+      type: object
+      properties:
+        headers: {type: array, items: {$ref: "#/components/schemas/Cell"}}
+        rows: {type: array, items: {type: array, items: {$ref: "#/components/schemas/Cell"}}}
+        notes: {type: array, items: {type: string}}
+    CheckFormatRequest:
+      type: object
+      required: [format_id, headers]
+      properties: {format_id: {type: string}, headers: {type: array, items: {type: string}, maxItems: 500}}
+    FormatColumn:
+      type: object
+      properties: {label: {type: string}, number: {type: string}, matched_to: {type: string}, similarity: {type: number}}
+    FormatCheck:
+      type: object
+      properties:
+        format_id: {type: string}
+        title: {type: string}
+        matched: {type: array, items: {$ref: "#/components/schemas/FormatColumn"}}
+        missing: {type: array, items: {$ref: "#/components/schemas/FormatColumn"}}
+        extra: {type: array, items: {type: string}}
+        coverage: {type: number}
+        conforming: {type: boolean}
+    CompletenessRequest:
+      type: object
+      required: [required, rows]
+      properties:
+        required: {type: array, items: {type: string}}
+        rows: {type: array, items: {type: object, additionalProperties: {type: string}}, maxItems: 50000}
+        key_field: {type: string}
+        expected_keys: {type: array, items: {type: string}}
+    Completeness:
+      type: object
+      properties:
+        rows: {type: integer}
+        complete: {type: integer}
+        row_gaps: {type: array, items: {type: object, properties: {row: {type: integer}, key: {type: string}, missing: {type: array, items: {type: string}}}}}
+        empty_fields: {type: array, items: {type: string}}
+        missing_keys: {type: array, items: {type: string}}
+        unexpected_keys: {type: array, items: {type: string}}
+    MapHeadersRequest:
+      type: object
+      required: [headers]
+      properties:
+        headers: {type: array, items: {type: string}, maxItems: 500}
+        samples: {type: array, items: {type: array, items: {type: string}}, description: "Used locally only to tell numeric columns apart; never sent to a model"}
+        min_similarity: {type: number}
+        exclude: {type: array, items: {type: string}, description: "Fields already used by other columns"}
+    HeaderMapping:
+      type: object
+      properties:
+        warming: {type: boolean}
+        matches: {type: array, items: {type: object, properties: {index: {type: integer}, header: {type: string}, target: {type: string}, label: {type: string}, similarity: {type: number}, confidence: {type: number}}}}
+    PaymentPattern:
+      type: object
+      properties: {employees: {type: integer}, paid: {type: integer}, paid_share: {type: number}, fixed: {type: boolean}, months: {type: integer}, summary: {type: string}}
+    AllowanceRequest:
+      type: object
+      required: [name]
+      properties: {name: {type: string, maxLength: 120}, key: {type: string}, pattern: {$ref: "#/components/schemas/PaymentPattern"}}
+    Treatment:
+      type: object
+      properties: {treatment: {type: string, enum: [Include, Exclude, Conditional]}, class: {type: string, enum: [wages, excluded, review]}, clause: {type: string}, cite: {type: string}}
+    Allowance:
+      type: object
+      properties:
+        name: {type: string}
+        component: {type: string, enum: [basic, da, hra, conveyance, special, overtime, bonus, leave_encashment, reimbursement, other]}
+        component_key: {type: string}
+        component_label: {type: string}
+        s2y: {$ref: "#/components/schemas/Treatment"}
+        pf: {$ref: "#/components/schemas/Treatment"}
+        esi: {$ref: "#/components/schemas/Treatment"}
+        basis: {type: string, enum: [past_decision, name_meaning, name_meaning_model, name_words]}
+    AskRequest:
+      type: object
+      required: [question]
+      properties: {question: {type: string, minLength: 3, maxLength: 500}, period: {type: string, pattern: "^\\d{4}-\\d{2}$"}}
+    Answer:
+      type: object
+      properties: {answer: {type: string}, tools_used: {type: array, items: {type: string}}, tool_notes: {type: array, items: {type: string}}, sources: {type: array, items: {$ref: "#/components/schemas/Citation"}}}
+    SummaryRequest:
+      type: object
+      required: [facts]
+      properties:
+        facts: {type: array, maxItems: 40, items: {type: object, required: [id, text], properties: {id: {type: string}, text: {type: string}, citation: {$ref: "#/components/schemas/Citation"}}}}
+        context: {type: string}
+        audience: {type: string}
+        max_words: {type: integer, maximum: 200}
+    Summary:
+      type: object
+      properties: {summary: {type: string}, paragraphs: {type: array, items: {type: object, properties: {fact_id: {type: string}, text: {type: string}}}}}

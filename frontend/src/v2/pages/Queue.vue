@@ -82,7 +82,8 @@ const presetLabel = v => INSPECTIONS.find(i => i.value === v)?.label || v;
 </template>
 
 <style>
-.r-queue-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px) auto;gap:12px;align-items:end}
+.r-queue-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px) minmax(0,auto);gap:12px;align-items:end}
+@media (max-width:1440px){.r-queue-filters{grid-template-columns:minmax(0,1fr) minmax(0,220px)}.r-queue-filters .r-q-assigned{grid-column:1/-1}}
 @media (max-width:760px){.r-queue-filters{grid-template-columns:minmax(0,1fr)}}
 .r-q-assigned{align-self:center}
 .r-section-sm{margin:12px 0}

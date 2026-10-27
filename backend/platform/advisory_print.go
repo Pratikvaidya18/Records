@@ -47,6 +47,7 @@ func advSecSummary(l *advLayout, rep *advisoryReport) {
 	l.add(fmt.Sprintf(`<div class="rag-box" style="border-color:%s"><span class="rag-word" style="color:%s">%s</span><span class="sm"> overall rating for %s, %s version. %d finding(s) in %d paragraph(s); %d blocking; %d employee(s) in scope.</span></div><div class="row">%s%s</div>`,
 		advRAGColour[sm.RAG], advRAGColour[sm.RAG], advEsc(strings.ToUpper(sm.RAG)), advEsc(rep.Period), advEsc(strings.ToLower(rep.AudienceName)),
 		sm.Counts["findings"], sm.Counts["paragraphs"], sm.Counts["blocking"], sm.Counts["employees"], advDonut(sm.RAGCounts), advTrend(sm.Trend)), 150)
+	advSecAINarrative(l, rep) // workstream AI: accepted plain-language summary (ai_advisory.go)
 	score := "Not computed"
 	if sm.Score != nil {
 		score = fmt.Sprintf("%d / 100", *sm.Score)

@@ -1,0 +1,330 @@
+{
+ "version": "allowances-v1",
+ "provenance": "engineering_default (from the statutory texts cited; not legal advice; review with a compliance adviser)",
+ "note": "From 21 Nov 2025 the Code on Social Security 2020 s.2(88) uses the same wages definition as s.2(y), including the 50% proviso, for PF and ESI; verify with your adviser.",
+ "clauses_source": "backend/compliance/classification.go S2yClauses",
+ "classes": [
+  {
+   "id": "basic",
+   "label": "Basic pay",
+   "key": "basic",
+   "aliases": [
+    "basic",
+    "basic pay",
+    "basic salary",
+    "basic wage",
+    "base pay",
+    "consolidated basic",
+    "mool vetan",
+    "मूल वेतन",
+    "बेसिक",
+    "मूल पगार",
+    "ಮೂಲ ವೇತನ",
+    "அடிப்படை சம்பளம்",
+    "basic wages"
+   ],
+   "s2y": {
+    "class": "wages",
+    "clause": "",
+    "cite": "Code on Wages 2019 s.2(y): basic pay is named as wages"
+   },
+   "pf": {
+    "treatment": "Include",
+    "cite": "EPF & MP Act 1952 s.2(b) basic wages and s.6"
+   },
+   "esi": {
+    "treatment": "Include",
+    "cite": "ESI Act 1948 s.2(22) wages"
+   }
+  },
+  {
+   "id": "da",
+   "label": "Dearness allowance",
+   "key": "da",
+   "aliases": [
+    "dearness allowance",
+    "da",
+    "d.a.",
+    "variable dearness allowance",
+    "vda",
+    "cost of living allowance",
+    "mehngai bhatta",
+    "महंगाई भत्ता",
+    "special dearness allowance",
+    "महागाई भत्ता",
+    "ತುಟ್ಟಿ ಭತ್ಯೆ"
+   ],
+   "s2y": {
+    "class": "wages",
+    "clause": "",
+    "cite": "Code on Wages 2019 s.2(y): dearness allowance is named as wages"
+   },
+   "pf": {
+    "treatment": "Include",
+    "cite": "EPF & MP Act 1952 s.6 (contributions on basic wages, dearness allowance and retaining allowance)"
+   },
+   "esi": {
+    "treatment": "Include",
+    "cite": "ESI Act 1948 s.2(22) wages"
+   }
+  },
+  {
+   "id": "hra",
+   "label": "House rent allowance",
+   "key": "hra",
+   "aliases": [
+    "house rent allowance",
+    "hra",
+    "h.r.a.",
+    "rent allowance",
+    "accommodation allowance",
+    "makan kiraya bhatta",
+    "मकान किराया भत्ता",
+    "घर भाडे भत्ता",
+    "ಮನೆ ಬಾಡಿಗೆ ಭತ್ಯೆ",
+    "quarters allowance",
+    "lodging allowance"
+   ],
+   "s2y": {
+    "class": "excluded",
+    "clause": "f",
+    "cite": "Code on Wages 2019 s.2(y)(f): house rent allowance"
+   },
+   "pf": {
+    "treatment": "Exclude",
+    "cite": "EPF & MP Act s.2(b)(ii): house-rent allowance is not basic wages"
+   },
+   "esi": {
+    "treatment": "Include",
+    "cite": "ESI Act 1948 s.2(22) wages: all remuneration in cash; HRA is not among its exclusions"
+   }
+  },
+  {
+   "id": "conveyance",
+   "label": "Conveyance allowance",
+   "key": "conveyance",
+   "aliases": [
+    "conveyance allowance",
+    "conveyance",
+    "transport allowance",
+    "travel allowance",
+    "commuting allowance",
+    "vahan bhatta",
+    "यात्रा भत्ता",
+    "वाहन भत्ता",
+    "petrol allowance",
+    "fuel allowance",
+    "bus fare allowance",
+    "ಸಾರಿಗೆ ಭತ್ಯೆ"
+   ],
+   "s2y": {
+    "class": "excluded",
+    "clause": "d",
+    "cite": "Code on Wages 2019 s.2(y)(d): conveyance allowance or the value of any travelling concession"
+   },
+   "pf": {
+    "treatment": "Conditional",
+    "cite": "EPF & MP Act s.2(b) basic wages; Supreme Court, RPFC v Vivekananda Vidyamandir (2019): excluded unless paid universally, necessarily and ordinarily to all"
+   },
+   "esi": {
+    "treatment": "Conditional",
+    "cite": "ESI Act 1948 s.2(22) wages(c): travelling allowance and travelling concession are excluded; a fixed monthly conveyance payment may be wages"
+   }
+  },
+  {
+   "id": "special",
+   "label": "Special allowance",
+   "key": "special",
+   "aliases": [
+    "special allowance",
+    "spl allowance",
+    "special pay",
+    "flexi allowance",
+    "flexible benefit",
+    "personal allowance",
+    "vishesh bhatta",
+    "विशेष भत्ता",
+    "management allowance",
+    "skill allowance",
+    "ವಿಶೇಷ ಭತ್ಯೆ",
+    "supplementary allowance"
+   ],
+   "s2y": {
+    "class": "wages",
+    "clause": "",
+    "cite": "Code on Wages 2019 s.2(y): all remuneration not in clauses (a) to (k) is wages"
+   },
+   "pf": {
+    "treatment": "Conditional",
+    "cite": "EPF & MP Act s.2(b) basic wages; Supreme Court, RPFC v Vivekananda Vidyamandir (2019): included when paid universally, necessarily and ordinarily to all"
+   },
+   "esi": {
+    "treatment": "Include",
+    "cite": "ESI Act 1948 s.2(22) wages"
+   }
+  },
+  {
+   "id": "overtime",
+   "label": "Overtime",
+   "key": "ot_wages",
+   "aliases": [
+    "overtime",
+    "overtime wages",
+    "ot",
+    "ot amount",
+    "overtime allowance",
+    "extra hours pay",
+    "atirikt samay",
+    "ओवरटाइम",
+    "अतिरिक्त समय भत्ता",
+    "double wages for overtime",
+    "ಅಧಿಕ ಸಮಯ ವೇತನ",
+    "night ot"
+   ],
+   "s2y": {
+    "class": "excluded",
+    "clause": "h",
+    "cite": "Code on Wages 2019 s.2(y)(h): overtime allowance"
+   },
+   "pf": {
+    "treatment": "Exclude",
+    "cite": "EPF & MP Act s.2(b)(ii): overtime allowance is not basic wages"
+   },
+   "esi": {
+    "treatment": "Include",
+    "cite": "ESI Act 1948 s.2(22) wages: overtime is remuneration in cash (it does not count for the coverage ceiling)"
+   }
+  },
+  {
+   "id": "bonus",
+   "label": "Bonus",
+   "key": "bonus",
+   "aliases": [
+    "bonus",
+    "statutory bonus",
+    "annual bonus",
+    "festival bonus",
+    "diwali bonus",
+    "ex gratia",
+    "बोनस",
+    "दिवाली बोनस",
+    "puja bonus",
+    "ಬೋನಸ್",
+    "performance bonus",
+    "production bonus"
+   ],
+   "s2y": {
+    "class": "excluded",
+    "clause": "a",
+    "cite": "Code on Wages 2019 s.2(y)(a): bonus payable under any law, not part of the remuneration under the terms of employment"
+   },
+   "pf": {
+    "treatment": "Exclude",
+    "cite": "EPF & MP Act s.2(b)(ii): bonus is not basic wages"
+   },
+   "esi": {
+    "treatment": "Conditional",
+    "cite": "ESI Act 1948 s.2(22) wages: additional remuneration paid at intervals of two months or less is wages; an annual bonus is not"
+   }
+  },
+  {
+   "id": "leave_encashment",
+   "label": "Leave encashment",
+   "key": "leave_encashment",
+   "aliases": [
+    "leave encashment",
+    "leave encash",
+    "el encashment",
+    "encashment of leave",
+    "privilege leave encashment",
+    "pl encashment",
+    "अवकाश नकदीकरण",
+    "छुट्टी नकदीकरण",
+    "leave salary",
+    "ರಜೆ ನಗದೀಕರಣ",
+    "earned leave payment"
+   ],
+   "s2y": {
+    "class": "review",
+    "clause": "",
+    "cite": "Code on Wages 2019 s.2(y): not named in clauses (a) to (k); Records leaves it out of the monthly 50% test because it relates to leave of other periods"
+   },
+   "pf": {
+    "treatment": "Exclude",
+    "cite": "EPF & MP Act s.2(b): leave encashment is not basic wages (it is paid for leave not taken, not for work in the month)"
+   },
+   "esi": {
+    "treatment": "Exclude",
+    "cite": "ESI Act 1948 s.2(22) wages: encashment of leave is not wages for contributions (ESIC instructions); verify"
+   }
+  },
+  {
+   "id": "reimbursement",
+   "label": "Reimbursement of expenses",
+   "key": "other_allowance",
+   "aliases": [
+    "reimbursement",
+    "expense reimbursement",
+    "medical reimbursement",
+    "telephone reimbursement",
+    "mobile reimbursement",
+    "uniform allowance",
+    "washing allowance",
+    "tool allowance",
+    "kit allowance",
+    "प्रतिपूर्ति",
+    "चिकित्सा प्रतिपूर्ति",
+    "fuel reimbursement",
+    "ವೆಚ್ಚ ಮರುಪಾವತಿ",
+    "books and periodicals"
+   ],
+   "s2y": {
+    "class": "excluded",
+    "clause": "e",
+    "cite": "Code on Wages 2019 s.2(y)(e): sum paid to defray special expenses entailed by the nature of the employment"
+   },
+   "pf": {
+    "treatment": "Exclude",
+    "cite": "EPF & MP Act s.2(b): reimbursement of expenses is not remuneration for work"
+   },
+   "esi": {
+    "treatment": "Exclude",
+    "cite": "ESI Act 1948 s.2(22) wages(d): sums paid to defray special expenses entailed by the nature of the employment"
+   }
+  },
+  {
+   "id": "other",
+   "label": "Other allowance",
+   "key": "other_allowance",
+   "aliases": [
+    "other allowance",
+    "misc allowance",
+    "miscellaneous allowance",
+    "attendance allowance",
+    "shift allowance",
+    "night shift allowance",
+    "incentive",
+    "production incentive",
+    "अन्य भत्ता",
+    "उपस्थिति भत्ता",
+    "ಇತರ ಭತ್ಯೆ",
+    "hardship allowance",
+    "city compensatory allowance",
+    "cca"
+   ],
+   "s2y": {
+    "class": "wages",
+    "clause": "",
+    "cite": "Code on Wages 2019 s.2(y): remuneration not in clauses (a) to (k) is wages; commission is clause (i)"
+   },
+   "pf": {
+    "treatment": "Conditional",
+    "cite": "EPF & MP Act s.2(b) basic wages; Supreme Court, RPFC v Vivekananda Vidyamandir (2019)"
+   },
+   "esi": {
+    "treatment": "Include",
+    "cite": "ESI Act 1948 s.2(22) wages"
+   }
+  }
+ ]
+}

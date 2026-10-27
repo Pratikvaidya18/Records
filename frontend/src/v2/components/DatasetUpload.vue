@@ -74,7 +74,7 @@ async function upload() {
       <section class="r-card r-soft-card" aria-labelledby="r-classic-h">
         <h2 id="r-classic-h">Client file in another layout?</h2>
         <p class="r-small r-muted">For arbitrary payroll workbooks, use the classic mapping workspace to map columns field by field, review findings and keep reusable client mapping templates.</p>
-        <RLink to="/records/workspace/classic-mapping" class="r-btn">Open classic mapping workspace</RLink>
+        <RLink to="/records/workspace/classic-mapping" class="r-btn r-classic-open">Open classic mapping workspace</RLink>
       </section>
     </div>
 
@@ -97,9 +97,11 @@ async function upload() {
 
 <style>
 .r-data-top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
-@media (max-width:900px){.r-data-top{grid-template-columns:minmax(0,1fr)}}
 .r-up-steps{padding-left:1.2em}
 .r-up-form{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .r-up-form .r-field{width:100%}
 .r-up-errors{border-color:#EBC3BD}
+/* the narrow side card: its action takes the card's width rather than spilling out */
+.r-soft-card .r-classic-open{display:flex;width:100%}
+@media (max-width:1280px){.r-data-top{grid-template-columns:minmax(0,1fr)}}
 </style>
