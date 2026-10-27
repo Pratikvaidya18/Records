@@ -569,6 +569,8 @@ the portal (the item shows "proof file not uploaded yet"). PF and ESI rows are r
 
 **F — grouped findings (PG-L08). To B (upload path):** set `Dataset.MappedFields` to the canonical fields the column mapping bound (`emp.<field>`, `month.<field>`, `earn.<key>`, `deduct.<key>`, `attendance`, `earnings`). With it, a repeated finding on an unbound field says "Column not mapped: …"; without it, the engine infers it only when no record of the upload has the field ("Column not mapped or empty: …"). `POST /validations` groups by default (`count`, `employees`, `members`, `cause` on the finding; `findings_before_grouping` on the report); send `"group": false` for individual findings. Advisory, insights and scores still receive individual findings.
 
+**F — grouped findings streamed (26 October 2026).** A grouped `POST /validations` is built while findings are emitted: `workforce.GroupedValidator.ValidateGrouped(ds, locs, periods, tier, GroupOptions{Min, Spill})` writes every finding and every member of a group as JSON lines to the spill. The report carries `export_id`, and a grouped finding in it no longer carries `members`. `GET /validations/exports/{export_id}.csv` returns every finding, one row per employee; `?group=<finding id>` returns one group. Exports belong to the organisation (404 otherwise), are kept 24 hours and at most 20 per organisation. Findings, ids, order, counts and blocks are identical to `GroupFindings(Validate(...))`. An engine without the interface falls back to that path. `"group": false` is unchanged.
+
 ## Workstream K notes (settings, providers, two-factor sign-in)
 
 **To U (OCR).** Read the OCR provider through `s.OCRSettings() (OCRSettings, bool)` (`platform/providers_send.go`):

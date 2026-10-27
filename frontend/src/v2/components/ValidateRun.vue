@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
 // Records run · Review: POST /validations on the run context (dataset,
 // periods, locations), tiers with honest 402 handling, and the Platinum
@@ -11,7 +12,7 @@ import RestructurePanel from './RestructurePanel.vue';
 import WagesRestructure from './WagesRestructure.vue';
 import TraceView from './TraceView.vue';
 import FreshnessBadges from './FreshnessBadges.vue'; // workstream V
-import {api} from '../api.js';
+import {api, downloadFile} from '../api.js';
 import {can} from '../nav.js';
 import {store, run, runDataset, runDatasetPeriods, setRunDataset, locationName, currentTier, hasTier} from '../store.js';
 import {TIERS, TIER_LABEL, TIER_SHORT, SEVERITIES, SEVERITY_LABEL, SEVERITY_CLASS, periodLabel, num, tierRank} from '../constants.js';
@@ -75,6 +76,14 @@ function findingRows(list) {
   return list.flatMap(f => f.members?.length
     ? f.members.map(m => ({...f, employee: m.employee, location_id: m.location_id || f.location_id, period: m.period || f.period, observed: m.observed, expected: m.expected, message: m.message}))
     : [f]);
+}
+// With an export_id the server streams every finding (members included)
+// from the run's spill; otherwise the page builds the CSV itself.
+async function exportFindings(list, name, group = '') {
+  const id = report.value?.export_id;
+  if (!id) return saveCSV(list, name);
+  try { await downloadFile(`/validations/exports/${id}.csv` + (group ? `?group=${encodeURIComponent(group)}` : ''), name); }
+  catch (e) { error.value = e; }
 }
 function saveCSV(list, name) {
   const lines = [CSV_COLS.join(','), ...findingRows(list).map(r => CSV_COLS.map(k => csvCell(r[k])).join(','))];
@@ -225,7 +234,7 @@ const blocking = computed(() => findings.value.filter(f => f.blocking).length);
 
       <section class="r-section" aria-labelledby="r-findings">
         <div class="r-spread"><h2 id="r-findings">Findings</h2>
-          <button v-if="allFindings.length" type="button" class="r-btn r-sm" data-test="export-findings" @click="saveCSV(allFindings, 'findings-' + (report.tier || 'run') + '.csv')">Export findings (CSV, one row per employee)</button></div>
+          <button v-if="allFindings.length" type="button" class="r-btn r-sm" data-test="export-findings" @click="exportFindings(allFindings, 'findings-' + (report.tier || 'run') + '.csv')">Export findings (CSV, one row per employee)</button></div>
         <p v-if="report.findings_before_grouping > allFindings.length" class="r-small r-muted" data-test="grouped-note">{{ report.findings_before_grouping }} findings, shown as {{ allFindings.length }}: repeated findings of one rule, location and period are grouped with a count; the export lists every employee.</p>
         <p v-if="famFilter || bucketFilter || catFilter" class="r-small">Showing {{ findings.length }} of {{ allFindings.length }} findings ({{ catFilter ? categories.find(c => c.family === catFilter)?.label : famFilter ? families.find(f => f.family === famFilter)?.label : bucketFilter }}). <button type="button" class="r-link-btn" @click="famFilter = ''; bucketFilter = ''; catFilter = ''">Show all</button></p>
         <p v-if="!findings.length" class="r-alert r-ok" role="status">No findings at this depth for the selected periods and locations.</p>
@@ -238,7 +247,7 @@ const blocking = computed(() => findings.value.filter(f => f.blocking).length);
                 <thead><tr><th scope="col">Employee</th><th scope="col">Location · period</th><th scope="col">Field</th><th scope="col">Observed</th><th scope="col">Expected</th><th scope="col">What it means / remedy</th><th scope="col">Rule</th></tr></thead>
                 <tbody>
                   <tr v-for="f in c.items" :key="f.id">
-                    <td><template v-if="f.count"><strong data-test="group-count">{{ f.count }} employees</strong><br><button type="button" class="r-link-btn r-xs" @click="saveCSV([f], (f.rule_id || f.check) + '-' + (f.period || 'all') + '.csv')">Download list</button></template>
+                    <td><template v-if="f.count"><strong data-test="group-count">{{ f.count }} employees</strong><br><button type="button" class="r-link-btn r-xs" @click="exportFindings([f], (f.rule_id || f.check) + '-' + (f.period || 'all') + '.csv', f.id)">Download list</button></template>
                       <span v-else class="r-mono">{{ f.employee || '—' }}</span><span v-if="f.cause === 'column_not_mapped' || f.cause === 'column_empty'" class="r-badge r-warn r-xs">Column not mapped</span><span v-if="f.blocking" class="r-badge r-err r-xs r-block">Blocking</span></td>
                     <td class="r-small">{{ f.location_id ? locationName(f.location_id) : '—' }}<br><span class="r-muted">{{ f.period || '' }}</span></td>
                     <td><code v-if="f.field">{{ f.field }}</code><span v-else>—</span></td>

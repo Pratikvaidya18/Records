@@ -11,6 +11,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
 
 	"interim-registers/workforce"
 )
@@ -202,7 +204,22 @@ func RuleLWFTable() []RuleLWFState     { return ruleLWF.States }
 func RuleLeaveTable() []RuleLeaveState { return ruleLeave.States }
 func RuleNFHTable() []RuleNFHState     { return ruleNFH.States }
 
-func ruleStateKey(s string) string { return workforce.StateKey(s) }
+func ruleStateKey(s string) string {
+	if k, ok := ruleStateKeyMemo.Load(s); ok {
+		return k.(string)
+	}
+	k := workforce.StateKey(s)
+	if ruleStateKeyN.Add(1) < 4096 {
+		ruleStateKeyMemo.Store(s, k)
+	}
+	return k
+}
+
+// State names repeat on every record and rule; the key is memoised (bounded).
+var (
+	ruleStateKeyMemo sync.Map
+	ruleStateKeyN    atomic.Int64
+)
 
 // ruleRat converts a number read from an owner JSON table to an exact
 // decimal. big.Rat.SetFloat64 keeps the binary approximation (0.1 becomes

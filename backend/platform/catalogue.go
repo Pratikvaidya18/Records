@@ -1,14 +1,16 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package platform
 
 import (
 	"context"
 	"fmt"
 	"net/http"
+	"runtime"
 	"sort"
 	"strings"
 	"time"
 
-	"interim-registers/compliance"
 	"interim-registers/workforce"
 )
 
@@ -259,17 +261,42 @@ func filterDataset(ds workforce.Dataset, locs []workforce.Location, periods []st
 		in[l.ID] = true
 	}
 	out := ds
-	out.Months, out.Employees = nil, nil
 	codes := map[string]bool{}
+	keepMonth := func(m workforce.MonthRecord) bool {
+		return in[m.LocationID] && (periods == nil || contains(periods, m.Period))
+	}
+	keepEmp := func(e workforce.Employee) bool {
+		return codes[e.Code] || (in[e.LocationID] && periods == nil)
+	}
+	nm := 0
 	for _, m := range ds.Months {
-		if in[m.LocationID] && (periods == nil || contains(periods, m.Period)) {
-			out.Months = append(out.Months, m)
+		if keepMonth(m) {
 			codes[m.EmployeeCode] = true
+			nm++
 		}
 	}
+	// Share the slices when nothing is filtered out: copying 100,000 employees
+	// and their months doubles the dataset in memory during validation.
+	if nm != len(ds.Months) {
+		out.Months = nil
+		for _, m := range ds.Months {
+			if keepMonth(m) {
+				out.Months = append(out.Months, m)
+			}
+		}
+	}
+	ne := 0
 	for _, e := range ds.Employees {
-		if codes[e.Code] || (in[e.LocationID] && periods == nil) {
-			out.Employees = append(out.Employees, e)
+		if keepEmp(e) {
+			ne++
+		}
+	}
+	if ne != len(ds.Employees) {
+		out.Employees = nil
+		for _, e := range ds.Employees {
+			if keepEmp(e) {
+				out.Employees = append(out.Employees, e)
+			}
 		}
 	}
 	if periods != nil {
@@ -328,15 +355,35 @@ func (s *Server) handleValidations(w http.ResponseWriter, r *http.Request, _ par
 		periods = ds.Periods
 	}
 	sub := filterDataset(ds, locs, periods)
-	rep, err := safeCall(func() workforce.ValidationReport { return s.compForCtx(a).Validate(sub, locs, periods, req.Tier) })
+	var rep workforce.ValidationReport
+	var err error
+	if req.Group == nil || *req.Group {
+		// grouped while emitted, members to a spill file (validation_exports.go)
+		rep, err = s.validateGrouped(a.Org.ID, s.compForCtx(a), sub, locs, periods, req.Tier)
+	} else {
+		rep, err = safeCall(func() workforce.ValidationReport { return s.compForCtx(a).Validate(sub, locs, periods, req.Tier) })
+	}
 	if err != nil {
 		return errf(http.StatusInternalServerError, "compliance_failed", "validation could not be completed")
 	}
-	if req.Group == nil || *req.Group {
-		rep = compliance.GroupFindings(rep, sub, compliance.FindingGroupMin)
-	}
+	platformReleaseValidationHeap(len(sub.Months))
 	writeJSON(w, http.StatusOK, rep)
 	return nil
+}
+
+// platformLargeValidationMonths is the record count from which a validation's
+// working set is collected before its report is encoded.
+const platformLargeValidationMonths = 20_000
+
+// platformReleaseValidationHeap collects once after a large validation. The
+// collector's heap goal is set from the live set marked mid-run (dataset plus
+// prepared records, about 0.7 GB at 100,000 employees), so without this the
+// report encoding (about 60 MB of register blocks) grows the heap towards
+// twice that before the engine's garbage is reclaimed.
+func platformReleaseValidationHeap(months int) {
+	if months >= platformLargeValidationMonths {
+		runtime.GC()
+	}
 }
 
 func (s *Server) handleRestructure(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
