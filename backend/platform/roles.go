@@ -428,3 +428,41 @@ func init() {
 		}
 	}
 }
+
+// phase 2: document review (workstream DR) — the reusable Document Review
+// service (docreview*.go). docreview.respond lets any signed-in user open
+// the MySpace review card of a submission they take part in (the handler
+// checks participation); docreview.read sees every submission of the
+// organisation; docreview.audit decides on documents escalated to a human;
+// docreview.manage issues service accounts and sets the round limits.
+// docreview_guest is an external vendor or auditee invited to one
+// submission: it sees MySpace and only the submissions it was invited to.
+// The MySpace routes need myspace.use (server.go), which every role with
+// workspace.read also holds (zzz_myspace_caps.go, after every role is defined).
+var drRoleCaps = func() map[string][]string {
+	staff := []string{"docreview.respond", "docreview.read"}
+	admin := []string{"docreview.respond", "docreview.read", "docreview.audit", "docreview.manage"}
+	m := map[string][]string{
+		"company_admin": admin, "group_admin": admin, "consultant_admin": admin, "contractor_admin": admin,
+		"company_user": staff, "preparer": staff, "consultant_preparer": staff, "contractor_preparer": staff, "location_user": {"docreview.respond"},
+		"reviewer": {"docreview.respond", "docreview.read", "docreview.audit"}, "client_approver": {"docreview.respond", "docreview.read", "docreview.audit"},
+		"auditor":            {"docreview.respond", "docreview.read"},
+		"principal_employer": {"docreview.respond", "docreview.audit"},
+		"contractor_user":    {"docreview.respond", "myspace.use"},
+		"docreview_guest":    {"docreview.respond", "myspace.use"},
+	}
+	return m
+}()
+
+func init() {
+	// Not assignable on the members screen (no org kinds): created only by a
+	// submission's invitation.
+	roleTable["docreview_guest"] = roleDef{ID: "docreview_guest", Label: "Invited document submitter", Workspace: "docreview_portal"}
+	roleOrder = append(roleOrder, "docreview_guest")
+	for id, add := range drRoleCaps {
+		if d, ok := roleTable[id]; ok {
+			d.Caps = caps(d.Caps, add)
+			roleTable[id] = d
+		}
+	}
+}

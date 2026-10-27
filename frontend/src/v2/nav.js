@@ -68,6 +68,12 @@ SCREENS.CTR07 = {id: 'CTR07', title: 'Contractors across tenants', proposedRoute
   goal: 'The contracts your contractors chose to share from their own accounts: status, reasons, licences and the advisory payment column; link codes and revocation.'};
 MENUS.company = {...MENUS.company, groups: MENUS.company.groups.map(g => g.id === 'organization' ? {...g, screenIds: [...g.screenIds, 'CTR07']} : g)};
 MENUS.contractor_portal = {id: 'contractor_portal', label: 'Contractor portal', groups: [{id: 'engagements', label: 'Your engagements', screenIds: ['CTR06', 'CTR04']}]};
+// workstream DR: document review cards in MySpace. An invited vendor or auditee (docreview_guest)
+// works in MySpace only; the server opens the transcript with myspace.use, which every role with
+// workspace.read also holds, so MySpace itself needs no other capability here.
+['docreview.respond', 'docreview.read', 'docreview.audit', 'docreview.manage'].forEach(c => KNOWN_CAPS.add(c));
+MENUS.docreview_portal = {id: 'docreview_portal', label: 'Document review', groups: []};
+SCREENS.HOME01 = {...SCREENS.HOME01, requiredCapabilities: []};
 MENUS.contractor = {...MENUS.contractor, groups: MENUS.contractor.groups.map(g => g.id === 'contracts' ? {...g, screenIds: [...g.screenIds, 'CTR04']} : g)};
 N_CAPS.forEach(c => KNOWN_CAPS.add(c)); ADMIN_CAPS.push(...N_CAPS); // phase 2 N
 O1_CAPS.forEach(c => KNOWN_CAPS.add(c)); ADMIN_CAPS.push(...O1_CAPS); // workstream O1

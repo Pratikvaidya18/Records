@@ -14,6 +14,7 @@ import (
 	"interim-registers/platform"
 	"interim-registers/svc"
 	"interim-registers/svc/catalog"
+	"interim-registers/svc/docreview"
 )
 
 // wireServices connects Records to the reusable services
@@ -45,7 +46,7 @@ func wireServices(srv *platform.Server, eng *compliance.Engine, getenv func(stri
 		return v2, func() {}, nil
 	}
 	key, hash := svc.NewKey("sa_records_platform")
-	self := svc.Account{ID: "sa_records_platform", Module: "records", Scopes: []string{"validation:*", "reconciliation:*"}, Tenants: []string{"*"}, KeyHash: hash, RatePerMinute: 6000}
+	self := svc.Account{ID: "sa_records_platform", Module: "records", Scopes: []string{"validation:*", "reconciliation:*", "docreview:*"}, Tenants: []string{"*"}, KeyHash: hash, RatePerMinute: 6000}
 	cfg, err := catalog.HostConfigFromEnv(getenv, self)
 	if err != nil {
 		return nil, nil, err
@@ -60,6 +61,9 @@ func wireServices(srv *platform.Server, eng *compliance.Engine, getenv func(stri
 	if err != nil {
 		return nil, nil, err
 	}
+	// workstream DR: the document review service keeps its submissions, files
+	// and MySpace cards in Records, so it is hosted only here, in process.
+	services = append(services, docreview.New(srv.DocReviewBackend()))
 	host, err := svc.NewHost(cfg, services...)
 	if err != nil {
 		return nil, nil, err

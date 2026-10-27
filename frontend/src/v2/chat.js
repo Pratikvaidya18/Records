@@ -11,6 +11,7 @@ import {monthOf, todayISO, sortPeriods} from './constants.js';
 import {approvalsAnswer, approveAnswer, unansweredAnswer, advisoryAnswer} from './chat-review.js'; // phase 2 B
 import {dueWeekAnswer, overdueAnswer, penaltyAnswer} from './chat-alerts.js'; // phase 2 N
 import {moduleAnswer} from './chat-modules.js'; // workstream I
+import {docReviewsAnswer} from './docreview.js'; // workstream DR
 
 export const CARD_LIMIT = 15 * 1024; // the server accepts 16 KB; keep a margin
 export const LEGAL_LINE = 'This explains the values Records uses; it is not legal advice. Legal certification remains with your compliance reviewer.';
@@ -148,6 +149,7 @@ const HANDLERS = {
   approvals: () => approvalsAnswer(), approve: p => approveAnswer(p), unanswered: () => unansweredAnswer(), advisory: p => advisoryAnswer(p), // phase 2 B (chat-review.js)
   module_challan: () => moduleAnswer('challan'), module_licence: () => moduleAnswer('licence'), module_inspection: () => moduleAnswer('inspection'), // workstream I (chat-modules.js)
   due_week: () => dueWeekAnswer(), overdue_all: () => overdueAnswer(), penalty: (p, e) => penaltyAnswer(p, e), // phase 2 N (chat-alerts.js)
+  doc_reviews: () => docReviewsAnswer(), // workstream DR (docreview.js)
 };
 
 // ---- managed service (phase 2 C): ask Karma, follow requests ----

@@ -1,0 +1,2162 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Document Review service",
+  "version": "1.0.0",
+  "description": "Reviews documents uploaded against a checklist: completeness, format conformance against the statutory register and returns library, content completeness, reconciliation (through the reconciliation service), figures, and validation at the verified tier (through the validation service), with a resubmission loop (round limits from the settings registry), escalation to a human auditor, a chained audit trail and signed event callbacks (X-Svc-Signature). AI only suggests document types, with confidence and reasons. See docs/project/DOC_REVIEW.md."
+ },
+ "paths": {
+  "/svc/docreview/v1/deliveries": {
+   "post": {
+    "operationId": "deliveries",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Signed plan entitlement issued by the billing platform; without it the free tier applies.",
+      "in": "header",
+      "name": "X-Entitlement",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubmissionRef"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Deliveries"
+        }
+       }
+      }
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Invalid input or missing tenant header"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Missing or invalid service account key"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Scope, tenant or entitlement refused"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Request too large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Idempotency key reused with a different request, or no records for the period"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Rate limit exceeded"
+     },
+     "404": {
+      "description": "No such submission in this tenant",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The submission does not accept this now (a pass is running, or nothing waits for resubmission)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "summary": "Event webhook deliveries"
+   }
+  },
+  "/svc/docreview/v1/invite": {
+   "post": {
+    "operationId": "invite",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Signed plan entitlement issued by the billing platform; without it the free tier applies.",
+      "in": "header",
+      "name": "X-Entitlement",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InviteRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Participant"
+        }
+       }
+      }
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Invalid input or missing tenant header"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Missing or invalid service account key"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Scope, tenant or entitlement refused"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Request too large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Idempotency key reused with a different request, or no records for the period"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Rate limit exceeded"
+     },
+     "404": {
+      "description": "No such submission in this tenant",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The submission does not accept this now (a pass is running, or nothing waits for resubmission)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "summary": "Add a member or invite an external user"
+   }
+  },
+  "/svc/docreview/v1/jobs": {
+   "post": {
+    "operationId": "submitJob",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Signed plan entitlement issued by the billing platform; without it the free tier applies.",
+      "in": "header",
+      "name": "X-Entitlement",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/JobSubmit"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobStatus"
+        }
+       }
+      },
+      "description": "Accepted"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Invalid input or missing tenant header"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Missing or invalid service account key"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Scope, tenant or entitlement refused"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Request too large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Idempotency key reused with a different request, or no records for the period"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Rate limit exceeded"
+     }
+    },
+    "summary": "Run an operation asynchronously; the finished job is POSTed to callback_url signed with X-Svc-Signature"
+   }
+  },
+  "/svc/docreview/v1/jobs/{id}": {
+   "get": {
+    "operationId": "getJob",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobStatus"
+        }
+       }
+      },
+      "description": "OK"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Unauthenticated"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "No such job"
+     }
+    },
+    "summary": "Job status and result (visible to the submitting account and tenant only)"
+   }
+  },
+  "/svc/docreview/v1/open": {
+   "post": {
+    "operationId": "open",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Signed plan entitlement issued by the billing platform; without it the free tier applies.",
+      "in": "header",
+      "name": "X-Entitlement",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OpenRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Submission"
+        }
+       }
+      }
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Invalid input or missing tenant header"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Missing or invalid service account key"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Scope, tenant or entitlement refused"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Request too large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Idempotency key reused with a different request, or no records for the period"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Rate limit exceeded"
+     },
+     "404": {
+      "description": "No such submission in this tenant",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The submission does not accept this now (a pass is running, or nothing waits for resubmission)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "summary": "Open a submission with its checklist",
+    "description": "The checklist's table items name a format of the register and returns library; ecr and esic items take the statutory files; proof items list the particulars to state. Participants given by email are invited as external users limited to this submission (no email is sent; hand over the initial password). The verified plan tier is the validation tier. callback_url receives a signed event after every pass and every auditor decision."
+   }
+  },
+  "/svc/docreview/v1/openapi.json": {
+   "get": {
+    "operationId": "spec",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      },
+      "description": "OpenAPI document"
+     }
+    },
+    "security": [],
+    "summary": "This document"
+   }
+  },
+  "/svc/docreview/v1/remarks": {
+   "post": {
+    "operationId": "remarks",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Signed plan entitlement issued by the billing platform; without it the free tier applies.",
+      "in": "header",
+      "name": "X-Entitlement",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubmissionRef"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Remarks"
+        }
+       }
+      }
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Invalid input or missing tenant header"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Missing or invalid service account key"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Scope, tenant or entitlement refused"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Request too large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Idempotency key reused with a different request, or no records for the period"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Rate limit exceeded"
+     },
+     "404": {
+      "description": "No such submission in this tenant",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The submission does not accept this now (a pass is running, or nothing waits for resubmission)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "summary": "Remarks ready for a remarks field"
+   }
+  },
+  "/svc/docreview/v1/review": {
+   "post": {
+    "operationId": "review",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Signed plan entitlement issued by the billing platform; without it the free tier applies.",
+      "in": "header",
+      "name": "X-Entitlement",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubmissionRef"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Submission"
+        }
+       }
+      }
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Invalid input or missing tenant header"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Missing or invalid service account key"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Scope, tenant or entitlement refused"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Request too large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Idempotency key reused with a different request, or no records for the period"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Rate limit exceeded"
+     },
+     "404": {
+      "description": "No such submission in this tenant",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The submission does not accept this now (a pass is running, or nothing waits for resubmission)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "summary": "Run one review pass (round); also as a job with a signed callback"
+   }
+  },
+  "/svc/docreview/v1/sample": {
+   "post": {
+    "operationId": "sample",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Signed plan entitlement issued by the billing platform; without it the free tier applies.",
+      "in": "header",
+      "name": "X-Entitlement",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SampleRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/File"
+        }
+       }
+      }
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Invalid input or missing tenant header"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Missing or invalid service account key"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Scope, tenant or entitlement refused"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Request too large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Idempotency key reused with a different request, or no records for the period"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Rate limit exceeded"
+     },
+     "404": {
+      "description": "No such submission in this tenant",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The submission does not accept this now (a pass is running, or nothing waits for resubmission)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "summary": "Blank prescribed format of a checklist item, from the library"
+   }
+  },
+  "/svc/docreview/v1/status": {
+   "post": {
+    "operationId": "status",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Signed plan entitlement issued by the billing platform; without it the free tier applies.",
+      "in": "header",
+      "name": "X-Entitlement",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubmissionRef"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Submission"
+        }
+       }
+      }
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Invalid input or missing tenant header"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Missing or invalid service account key"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Scope, tenant or entitlement refused"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Request too large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Idempotency key reused with a different request, or no records for the period"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Rate limit exceeded"
+     },
+     "404": {
+      "description": "No such submission in this tenant",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The submission does not accept this now (a pass is running, or nothing waits for resubmission)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "summary": "Machine-readable status of a submission"
+   }
+  },
+  "/svc/docreview/v1/trail": {
+   "post": {
+    "operationId": "trail",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Signed plan entitlement issued by the billing platform; without it the free tier applies.",
+      "in": "header",
+      "name": "X-Entitlement",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubmissionRef"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Trail"
+        }
+       }
+      }
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Invalid input or missing tenant header"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Missing or invalid service account key"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Scope, tenant or entitlement refused"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Request too large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Idempotency key reused with a different request, or no records for the period"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Rate limit exceeded"
+     },
+     "404": {
+      "description": "No such submission in this tenant",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The submission does not accept this now (a pass is running, or nothing waits for resubmission)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "summary": "Audit trail of every round, decision and reason (hash-chained)"
+   }
+  },
+  "/svc/docreview/v1/upload": {
+   "post": {
+    "operationId": "upload",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Signed plan entitlement issued by the billing platform; without it the free tier applies.",
+      "in": "header",
+      "name": "X-Entitlement",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UploadRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Document"
+        }
+       }
+      }
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Invalid input or missing tenant header"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Missing or invalid service account key"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Scope, tenant or entitlement refused"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Request too large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Idempotency key reused with a different request, or no records for the period"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Rate limit exceeded"
+     },
+     "404": {
+      "description": "No such submission in this tenant",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The submission does not accept this now (a pass is running, or nothing waits for resubmission)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "summary": "Upload a document (base64)"
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Error": {
+    "properties": {
+     "error": {
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "type": "object"
+     }
+    },
+    "required": [
+     "error"
+    ],
+    "type": "object"
+   },
+   "JobStatus": {
+    "properties": {
+     "callback_status": {
+      "enum": [
+       "delivered",
+       "failed",
+       "none"
+      ],
+      "type": "string"
+     },
+     "callback_url": {
+      "type": "string"
+     },
+     "created_at": {
+      "type": "string"
+     },
+     "error": {
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       }
+      },
+      "type": "object"
+     },
+     "finished_at": {
+      "type": "string"
+     },
+     "id": {
+      "type": "string"
+     },
+     "operation": {
+      "type": "string"
+     },
+     "result": {
+      "type": "object"
+     },
+     "service": {
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "queued",
+       "running",
+       "succeeded",
+       "failed"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "service",
+     "operation",
+     "status",
+     "created_at"
+    ],
+    "type": "object"
+   },
+   "JobSubmit": {
+    "additionalProperties": false,
+    "properties": {
+     "callback_url": {
+      "type": "string"
+     },
+     "input": {
+      "type": "object"
+     },
+     "operation": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "operation",
+     "input"
+    ],
+    "type": "object"
+   },
+   "ChecklistItem": {
+    "type": "object",
+    "properties": {
+     "key": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "doc_type": {
+      "type": "string",
+      "enum": [
+       "wage_register",
+       "attendance_register",
+       "muster_roll",
+       "employee_register",
+       "ecr",
+       "esic_contribution",
+       "pf_challan",
+       "esi_challan",
+       "overtime_register",
+       "deduction_register",
+       "fines_register",
+       "advance_register",
+       "leave_register",
+       "bonus_register",
+       "licence",
+       "insurance_policy",
+       "registration",
+       "wage_slip",
+       "other"
+      ]
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "table",
+       "ecr",
+       "esic",
+       "proof"
+      ]
+     },
+     "required": {
+      "type": "boolean"
+     },
+     "format_id": {
+      "type": "string"
+     },
+     "required_columns": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "require_form_code": {
+      "type": "boolean"
+     },
+     "required_fields": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "key",
+     "label",
+     "doc_type"
+    ]
+   },
+   "Employee": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "uan": {
+      "type": "string"
+     },
+     "esi_no": {
+      "type": "string"
+     },
+     "category": {
+      "type": "string"
+     }
+    }
+   },
+   "ParticipantInput": {
+    "type": "object",
+    "properties": {
+     "user_id": {
+      "type": "string"
+     },
+     "email": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "initial_password": {
+      "type": "string"
+     }
+    }
+   },
+   "OpenRequest": {
+    "type": "object",
+    "properties": {
+     "external_ref": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "period": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}$"
+     },
+     "state": {
+      "type": "string"
+     },
+     "checklist": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ChecklistItem"
+      }
+     },
+     "roster": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Employee"
+      }
+     },
+     "participants": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ParticipantInput"
+      }
+     },
+     "auditor_user_id": {
+      "type": "string"
+     },
+     "callback_url": {
+      "type": "string",
+      "format": "uri"
+     }
+    },
+    "required": [
+     "title",
+     "checklist"
+    ]
+   },
+   "UploadRequest": {
+    "type": "object",
+    "properties": {
+     "submission_id": {
+      "type": "string"
+     },
+     "file_name": {
+      "type": "string"
+     },
+     "content_base64": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string",
+      "description": "Checklist item key; when omitted the classifier suggests the item"
+     },
+     "fields": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "reference, amount, paid_on, valid_from, valid_to, headcount, licence_no"
+     }
+    },
+    "required": [
+     "submission_id",
+     "file_name",
+     "content_base64"
+    ]
+   },
+   "InviteRequest": {
+    "type": "object",
+    "properties": {
+     "submission_id": {
+      "type": "string"
+     },
+     "user_id": {
+      "type": "string"
+     },
+     "email": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "initial_password": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "submission_id"
+    ]
+   },
+   "SubmissionRef": {
+    "type": "object",
+    "properties": {
+     "submission_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "submission_id"
+    ]
+   },
+   "SampleRequest": {
+    "type": "object",
+    "properties": {
+     "submission_id": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "format": {
+      "type": "string",
+      "enum": [
+       "xlsx",
+       "pdf"
+      ]
+     }
+    },
+    "required": [
+     "submission_id",
+     "key"
+    ]
+   },
+   "Ref": {
+    "type": "object",
+    "properties": {
+     "key": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "document_id": {
+      "type": "string"
+     },
+     "file_name": {
+      "type": "string"
+     },
+     "reasons": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "Status": {
+    "type": "object",
+    "properties": {
+     "state": {
+      "type": "string",
+      "enum": [
+       "draft",
+       "awaiting_resubmission",
+       "with_auditor",
+       "completed"
+      ]
+     },
+     "compliance": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "compliant",
+       "non_compliant",
+       "with_auditor"
+      ]
+     },
+     "round": {
+      "type": "integer"
+     },
+     "max_rounds": {
+      "type": "integer"
+     },
+     "limits": {
+      "type": "object",
+      "properties": {
+       "completeness": {
+        "type": "integer"
+       },
+       "format": {
+        "type": "integer"
+       },
+       "content": {
+        "type": "integer"
+       }
+      }
+     },
+     "required": {
+      "type": "integer"
+     },
+     "submitted": {
+      "type": "integer"
+     },
+     "format_ok": {
+      "type": "integer"
+     },
+     "content_complete": {
+      "type": "integer"
+     },
+     "remaining": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Ref"
+      }
+     },
+     "rejected": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Ref"
+      }
+     },
+     "incomplete": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Ref"
+      }
+     },
+     "with_auditor": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Ref"
+      }
+     },
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     },
+     "reconciliation": {
+      "type": "object",
+      "nullable": true
+     },
+     "figures": {
+      "type": "object",
+      "nullable": true
+     },
+     "validation": {
+      "type": "object",
+      "nullable": true
+     },
+     "non_compliance_reasons": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "state",
+     "compliance",
+     "round",
+     "max_rounds",
+     "required",
+     "submitted",
+     "format_ok",
+     "content_complete",
+     "remaining",
+     "rejected"
+    ]
+   },
+   "Document": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "submission_id": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "file_name": {
+      "type": "string"
+     },
+     "file_kind": {
+      "type": "string"
+     },
+     "size": {
+      "type": "integer"
+     },
+     "sha256": {
+      "type": "string"
+     },
+     "version": {
+      "type": "integer"
+     },
+     "uploaded_at": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "file_name",
+     "sha256",
+     "version"
+    ]
+   },
+   "Submission": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "module": {
+      "type": "string"
+     },
+     "external_ref": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "period": {
+      "type": "string"
+     },
+     "state": {
+      "type": "string"
+     },
+     "tier": {
+      "type": "string"
+     },
+     "busy": {
+      "type": "boolean"
+     },
+     "created_at": {
+      "type": "string"
+     },
+     "updated_at": {
+      "type": "string"
+     },
+     "checklist": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     },
+     "documents": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     },
+     "participants": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     },
+     "status": {
+      "$ref": "#/components/schemas/Status"
+     },
+     "rejected": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     },
+     "remarks": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "summary": {
+      "type": "object"
+     },
+     "last_round": {
+      "type": "object"
+     },
+     "participants_invited": {
+      "type": "array",
+      "nullable": true,
+      "items": {
+       "type": "object"
+      }
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "status",
+     "remarks",
+     "checklist"
+    ]
+   },
+   "Participant": {
+    "type": "object",
+    "properties": {
+     "user_id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "guest": {
+      "type": "boolean"
+     },
+     "created": {
+      "type": "boolean"
+     },
+     "role": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "user_id",
+     "created"
+    ]
+   },
+   "Remarks": {
+    "type": "object",
+    "properties": {
+     "remarks": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "text": {
+      "type": "string"
+     },
+     "compliance": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "remarks",
+     "text",
+     "compliance"
+    ]
+   },
+   "Trail": {
+    "type": "object",
+    "properties": {
+     "trail": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "seq": {
+         "type": "integer"
+        },
+        "at": {
+         "type": "string"
+        },
+        "actor": {
+         "type": "string"
+        },
+        "kind": {
+         "type": "string"
+        },
+        "item_key": {
+         "type": "string"
+        },
+        "detail": {
+         "type": "string"
+        },
+        "prev": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "intact": {
+      "type": "boolean"
+     },
+     "broken_at": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "trail",
+     "intact"
+    ]
+   },
+   "Deliveries": {
+    "type": "object",
+    "properties": {
+     "deliveries": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     }
+    },
+    "required": [
+     "deliveries"
+    ]
+   },
+   "File": {
+    "type": "object",
+    "properties": {
+     "file_name": {
+      "type": "string"
+     },
+     "content_type": {
+      "type": "string"
+     },
+     "content_base64": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "file_name",
+     "content_type",
+     "content_base64"
+    ]
+   }
+  },
+  "securitySchemes": {
+   "serviceKey": {
+    "description": "Service account key <account id>.<secret>",
+    "scheme": "bearer",
+    "type": "http"
+   }
+  }
+ },
+ "security": [
+  {
+   "serviceKey": []
+  }
+ ]
+}

@@ -611,3 +611,16 @@ reference. Then run, and paste the numbers into BULK_UPLOADS.md §5:
 `RECORDS_OCR_BENCH_DIR=/tmp/ocrbench RECORDS_OCR_BENCH_VLM_URL=https://…/v1/chat/completions RECORDS_OCR_VLM_KEY=… RECORDS_OCR_BENCH_VLM_MODEL=<name> go test ./platform -run TestOCRBenchmark -v`
 (Tesseract runs too when it is installed). Tell U the endpoint and the results; U then sets
 `intake.ocr_vlm_url` / the OCR provider through maker-checker.
+
+## Workstream DR notes (Document Review service)
+
+Full description: `docs/project/DOC_REVIEW.md`. **To every module:** call `/svc/docreview/v1` on Z's framework with an
+account in `RECORDS_SVC_ACCOUNTS_FILE` (scope `docreview:*`, the Records organisations as tenants, a webhook secret for
+callbacks): `open` a submission with a checklist, `upload`, `review` (or a `review` job), `status`, `remarks`. Participants
+answer on the MySpace card (`doc_review`); an external user invited by email gets role `docreview_guest`. **Uses Z's
+services:** reconciliation and validation through Records' client at the submission's verified tier. **To the AI
+workstream:** implement `DRClassifier` and call `Server.SetDocReviewClassifier`; answers need a confidence and reasons
+and never override the uploader's label. **To everyone:** the MySpace transcript routes now need `myspace.use`, granted
+to every role holding `workspace.read` (`platform/zzz_myspace_caps.go`) and to the external roles `contractor_user` and
+`docreview_guest`. **Y:** `POST|GET /api/v2/cc/contracts/{id}/document-review` uses the service through the client
+(`docreview_cc.go`).
