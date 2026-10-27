@@ -42,6 +42,8 @@ export const LEXICON = {
     // phase 2 N: compliance calendar and penalty reference (chat-alerts.js)
     {id: 'due_week', terms: {'due this week': 9, 'this week': 6, 'next 7 days': 7, 'due next week': 8, 'is hafte': 6, 'what due': 2}},
     {id: 'overdue_all', terms: {'what overdue': 7, 'everything overdue': 8, 'all overdue': 7, 'overdue items': 7, 'what is late': 6, 'kya baki hai': 6}},
+    // workstream DR: document reviews in MySpace (docreview.js)
+    {id: 'doc_reviews', terms: {'document review': 10, 'document reviews': 10, 'review status': 6, 'my submission': 7, 'my documents': 5, resubmit: 7, 'resubmission': 7, 're upload': 6, reupload: 6, 'documents asked': 7, 'prescribed format': 6}},
     {id: 'penalty', terms: {penalty: 7, penalties: 7, fines: 4, 'late fee': 6, damages: 6, exposure: 5, consequence: 4, consequences: 4, 'what happens if': 5, jurmana: 6}},
   ],
   // Words removed before matching (English filler and light Hinglish).
