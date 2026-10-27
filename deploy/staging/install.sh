@@ -24,6 +24,9 @@ if [ ! -f "$BASE/secrets/postgres_password" ]; then
   printf 'postgres://records:%s@postgres:5432/records?sslmode=disable' "$(cat "$BASE/secrets/postgres_password")" > "$BASE/secrets/records_pg_dsn"
   echo '[]' > "$BASE/secrets/svc_accounts.json"; head -c 32 /dev/urandom | base64 > "$BASE/secrets/svc_entitlement_key"
 fi
+# The directory stays 700 (other host users cannot reach the files); the files are world-readable so the
+# container's non-root user can read its bind-mounted secrets.
+chmod 0444 "$BASE"/secrets/*
 rm -rf "$S"; ln -s "$BASE/secrets" "$S"
 
 port_busy() { (ss -ltn 2>/dev/null || netstat -ltn 2>/dev/null) | awk '{print $4}' | grep -qE "[:.]$1\$"; }
@@ -45,6 +48,7 @@ cat > "$BASE/compose.staging.yaml" <<YAML
 services:
   records:
     ports: !reset []
+    restart: unless-stopped
     environment:
       RECORDS_SECURE_COOKIES: "${DOMAIN:+true}${DOMAIN:-false}"
   caddy:
@@ -57,10 +61,15 @@ volumes:
   caddy-data: {}
 YAML
 docker compose -p records-staging -f src/deploy/compose.yaml -f "$BASE/compose.staging.yaml" up -d --build
-for i in $(seq 1 90); do
-  docker compose -p records-staging -f src/deploy/compose.yaml -f "$BASE/compose.staging.yaml" exec -T records \
-    sh -c 'wget -qO- http://127.0.0.1:8080/ >/dev/null 2>&1 || curl -fsS -o /dev/null http://127.0.0.1:8080/' && break
+DC="docker compose -p records-staging -f src/deploy/compose.yaml -f $BASE/compose.staging.yaml"
+up=""
+for i in $(seq 1 60); do
+  if [ "$(docker inspect -f '{{.State.Running}}' records-staging-records-1 2>/dev/null)" != "true" ]; then
+    echo "Records container stopped. Last log lines:"; docker logs --tail 40 records-staging-records-1 2>&1; exit 1
+  fi
+  if $DC exec -T records sh -c 'curl -fsS -o /dev/null http://127.0.0.1:8080/' 2>/dev/null; then up=1; break; fi
   sleep 2
 done
+[ -n "$up" ] || { echo "Records did not answer within 2 minutes. Last log lines:"; docker logs --tail 40 records-staging-records-1 2>&1; exit 1; }
 echo "Records staging is up: ${DOMAIN:+https://$DOMAIN/}${DOMAIN:-http://$(hostname -I | awk '{print $1}'):${HTTP_PORT}/}"
 echo "Demo sign-in: admin.demo@records.example / demo-password-2026 (synthetic data only)"
