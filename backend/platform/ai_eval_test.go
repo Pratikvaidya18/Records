@@ -11,6 +11,8 @@ package platform
 //	RECORDS_AI_EVAL_VISION_URL, RECORDS_AI_EVAL_VISION_MODEL vision (optional)
 //	RECORDS_AI_EVAL_TIMEOUT  seconds per model call, 5 to 300 (default 300)
 //	RECORDS_AI_EVAL_OUT      file for the JSON results
+//	RECORDS_AI_EVAL_ONLY     assistant | mapping | allowances | ocr (default all)
+//	RECORDS_AI_EVAL_FROM     resume the questions at this id
 //
 // The data is synthetic (testdata/ai_eval). Scores and latencies are
 // written to the results file and to docs/project/AI.md by hand.
@@ -151,6 +153,16 @@ func aiEvalAssistant(t *testing.T, k *reviewKit, c *aiclient.Client) *aiEvalPart
 	aiEvalLoad(t, "questions.json", &qs)
 	a := aiTestAuth(t, k.admin)
 	p := &aiEvalPart{}
+	// RECORDS_AI_EVAL_FROM resumes a run at a question id (after the model
+	// server was restarted); the results file then holds that part only.
+	if from := os.Getenv("RECORDS_AI_EVAL_FROM"); from != "" {
+		for i, q := range qs {
+			if q.ID == from {
+				qs = qs[i:]
+				break
+			}
+		}
+	}
 	// Embed the corpus first, as a running server does once, so question
 	// latencies do not include it.
 	warm := time.Now()

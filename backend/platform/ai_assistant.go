@@ -111,7 +111,7 @@ func aiAnswerSchema(ids []string) json.RawMessage {
 		"type": "object", "additionalProperties": false, "required": []string{"answer", "citations", "status"},
 		// The answer comes first so the model writes it before judging it.
 		"properties": map[string]any{
-			"answer":    map[string]any{"type": "string", "maxLength": 900},
+			"answer":    map[string]any{"type": "string"}, // no maxLength: llama.cpp expands it into a huge grammar; the text is cut after
 			"citations": map[string]any{"type": "array", "maxItems": 4, "items": map[string]any{"type": "string", "enum": ids}},
 			"status":    map[string]any{"type": "string", "enum": []string{"answered", "not_in_sources", "out_of_scope"}},
 		},

@@ -231,9 +231,9 @@ func (l aiLocal) Summarise(ctx context.Context, r aisvc.SummaryRequest) (aisvc.R
 	fb, _ := json.Marshal(r.Facts)
 	schema, _ := json.Marshal(map[string]any{"type": "object", "additionalProperties": false, "required": []string{"summary", "paragraphs"},
 		"properties": map[string]any{
-			"summary": map[string]any{"type": "string", "maxLength": 900},
+			"summary": map[string]any{"type": "string"},
 			"paragraphs": map[string]any{"type": "array", "maxItems": len(ids), "items": map[string]any{"type": "object", "additionalProperties": false,
-				"required": []string{"fact_id", "text"}, "properties": map[string]any{"fact_id": map[string]any{"type": "string", "enum": ids}, "text": map[string]any{"type": "string", "maxLength": 400}}}},
+				"required": []string{"fact_id", "text"}, "properties": map[string]any{"fact_id": map[string]any{"type": "string", "enum": ids}, "text": map[string]any{"type": "string"}}}},
 		}})
 	system := fmt.Sprintf(aiSummarySystem, aiCleanData(reader, 80), words)
 	user := "<source id=\"facts\">\n" + aiCleanData(r.Context+"\n"+string(fb), 8000) + "\n</source>"
