@@ -214,3 +214,125 @@ func TestDeliveryWithoutSignaturesServesApprovedZip(t *testing.T) {
 		t.Fatalf("download %d", d.Status)
 	}
 }
+
+// The e-mailed "your pack is ready" link goes to the client, so it is a
+// delivery too: once any register is signed it serves the signed pack under
+// the same safeguards. The member's in-app download stays the working copy,
+// marked as unsigned.
+func TestPackLinkDeliversSignedPack(t *testing.T) {
+	enforceSignatures(t)
+	e, c := statutoryFakeEnv(t)
+	ds, pune := dsAndLocation(t, c, "Pune plant")
+	id := c.do("POST", "/bundles", map[string]any{"dataset_id": ds, "period_from": "2026-09", "period_to": "2026-09", "location_ids": []string{pune}}).json(t)["id"].(string)
+	waitBundleDone(t, c, id)
+	bundle := c.do("GET", "/bundles/"+id, nil).json(t)
+	zipSHA := bundle["zip_sha256"].(string)
+	if bundle["signed_pack"] != false {
+		t.Fatalf("unsigned bundle flagged signed: %v", bundle["signed_pack"])
+	}
+	uid := c.do("GET", "/me", nil).json(t)["user"].(map[string]any)["id"].(string)
+	tok := strings.Repeat("ab", 24)
+	now := e.clock.Now()
+	if err := e.srv.repo.PutPackLink(PackLink{Hash: packTokenHash(tok), OrgID: c.org, UserID: uid, BundleID: id, ExpiresAt: now.Add(72 * time.Hour), CreatedAt: now}); err != nil {
+		t.Fatal(err)
+	}
+	get := func() resp { return c.do("GET", "/pack-links/"+tok+"/download.zip", nil) }
+	// nothing signed: the link serves the bundle as before
+	if r := get(); r.Status != http.StatusOK || sha256Hex(r.Body) != zipSHA || r.Header.Get("X-Records-Copy") != "" {
+		t.Fatalf("unsigned pack link %d", r.Status)
+	}
+
+	// one register signed by hand, not yet approved: the safeguards of a delivery apply
+	if h := c.handSignFile(t, id, 1, "register-1.pdf", []byte("%PDF-1.4\n% SYNTHETIC scan of signed pages\n"), "Asha Rao (synthetic)"); h.Status != http.StatusCreated {
+		t.Fatalf("hand-signed: %d %s", h.Status, h.Body)
+	}
+	if r := get(); r.Status != http.StatusConflict || !strings.Contains(string(r.Body), "approval_required") {
+		t.Fatalf("signed but unapproved: %d %s", r.Status, r.Body)
+	}
+	revID := c.do("POST", "/members", map[string]any{"email": "pack-link-rev@example.com", "name": "R", "role": "reviewer", "initial_password": "pack-link-rev-2026"}).json(t)["id"].(string)
+	rev := e.login("pack-link-rev@example.com", "pack-link-rev-2026")
+	apID := c.do("POST", "/approvals", map[string]any{"subject_type": "bundle", "subject_id": id, "reviewer_id": revID}).json(t)["id"].(string)
+	if d := rev.do("POST", "/approvals/"+apID+"/decision", map[string]any{"decision": "approve", "note": "ok"}); d.Status != http.StatusOK {
+		t.Fatalf("approve %d", d.Status)
+	}
+	if r := get(); r.Status != http.StatusConflict || !strings.Contains(string(r.Body), "unsigned_registers") {
+		t.Fatalf("partly signed: %d %s", r.Status, r.Body)
+	}
+	// all signed digitally, then register 2 by hand (the later copy wins)
+	empDocSigner = func() signing.Signer { return empDocTestSigner(t) }
+	e.clock.Advance(time.Minute)
+	if sr := c.do("POST", "/bundles/"+id+"/sign", map[string]any{}); sr.Status != http.StatusOK {
+		t.Fatalf("sign %d %s", sr.Status, sr.Body)
+	}
+	e.clock.Advance(time.Minute)
+	scan2 := append([]byte("\xff\xd8\xff"), []byte("SYNTHETIC JPEG scan of register 2")...)
+	if h := c.handSignFile(t, id, 2, "register-2.jpg", scan2, "Contractor signatory (synthetic)"); h.Status != http.StatusCreated {
+		t.Fatalf("hand-signed 2: %d %s", h.Status, h.Body)
+	}
+
+	r := get()
+	sha := sha256Hex(r.Body)
+	if r.Status != http.StatusOK || r.Header.Get("X-Content-SHA256") != sha || sha == zipSHA || r.Header.Get("X-Approved-SHA256") != zipSHA ||
+		!strings.Contains(r.Header.Get("Content-Disposition"), "-signed.zip") {
+		t.Fatalf("signed pack link %d headers %v", r.Status, r.Header)
+	}
+	files, err := zipFiles(r.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var man SignedManifest
+	if err := json.Unmarshal(files[signedManifestName], &man); err != nil {
+		t.Fatalf("manifest: %v", err)
+	}
+	if man.Approved.ApprovalID != apID || man.Approved.ZipSHA256 != zipSHA || man.Hand != 1 || man.Unsigned != 0 || man.Digital != len(man.Registers)-1 {
+		t.Fatalf("manifest %+v", man)
+	}
+	for _, m := range man.Registers {
+		f := files[m.Path]
+		if f == nil || sha256Hex(f) != m.SHA256 {
+			t.Fatalf("register %d not in the pack as listed", m.N)
+		}
+		switch {
+		case m.N == 2:
+			if m.Signature != "hand" || !bytes.Equal(f, scan2) || !strings.HasSuffix(m.Path, ".signed-scan.jpg") {
+				t.Errorf("register 2 %+v", m)
+			}
+		case m.Signature != "digital" || !signing.VerifyPDF(f).AllValid:
+			t.Errorf("register %d %+v", m.N, m)
+		}
+	}
+	// the same signatures give the same file; the approval records it once
+	if r2 := get(); r2.Status != http.StatusOK || sha256Hex(r2.Body) != sha {
+		t.Fatalf("second download changed: %d", r2.Status)
+	}
+	apv := c.do("GET", "/approvals/"+apID, nil).json(t)
+	cp, _ := apv["signed_copies"].([]any)
+	if apv["status"] != "approved" || len(cp) != 1 || cp[0].(map[string]any)["sha256"] != sha || cp[0].(map[string]any)["channel"] != "pack_link" {
+		t.Fatalf("approval %v", apv)
+	}
+	n := 0
+	for _, x := range c.do("GET", "/delivery/receipts?subject_id="+id, nil).json(t)["receipts"].([]any) {
+		if m := x.(map[string]any); m["channel"] == "pack_link" {
+			n++
+			if m["artefact_sha256"] != sha {
+				t.Errorf("receipt %v", m)
+			}
+		}
+	}
+	if n != 2 {
+		t.Errorf("pack-link receipts %d, want 2", n)
+	}
+
+	// the member's own download stays the working copy, labelled as unsigned
+	if d := c.do("GET", "/bundles/"+id+"/download.zip", nil); d.Status != http.StatusOK || sha256Hex(d.Body) != zipSHA || d.Header.Get("X-Records-Copy") != "unsigned working copy" {
+		t.Fatalf("member download %d %q", d.Status, d.Header.Get("X-Records-Copy"))
+	}
+	if b := c.do("GET", "/bundles/"+id, nil).json(t); b["signed_pack"] != true {
+		t.Fatalf("bundle view signed_pack %v", b["signed_pack"])
+	}
+	for _, x := range c.do("GET", "/bundles", nil).json(t)["bundles"].([]any) {
+		if m := x.(map[string]any); m["id"] == id && m["signed_pack"] != true {
+			t.Fatalf("bundle list signed_pack %v", m["signed_pack"])
+		}
+	}
+}

@@ -200,7 +200,7 @@ func (s *Server) rfProduce(ctx context.Context, r RDReturn, f wbForm, data *wbDa
 	var o rfOutputs
 	base := rfFileRe.ReplaceAllString(fmt.Sprintf("%s_%s_%s", strings.TrimSpace(f.Form+" "+f.ID), data.loc.Name, period), "_")
 	pages := rfPrintedPages(r, f, data, period, values, tables)
-	doc, err := rdPrintDoc(f.Title+" "+period, pages, rdPageOf(r.Layout))
+	doc, _, err := rdPrintDoc(f.Title+" "+period, pages, rdPageOf(r.Layout))
 	if err != nil {
 		return o, err
 	}

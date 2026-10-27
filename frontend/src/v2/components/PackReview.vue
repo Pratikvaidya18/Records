@@ -138,7 +138,7 @@ async function dl(d) { error.value = null; try { await downloadFile(d.download_p
     <p v-if="!downloads.length" class="r-xs r-muted">Background packs you start are listed here when they are ready.</p>
     <ul v-else class="r-qb-saved" data-test="pr-downloads">
       <li v-for="d in downloads" :key="d.id"><div><strong>{{ d.title }}</strong><p class="r-xs r-muted r-m0">{{ rangeLabel(d.period_from, d.period_to) }} · {{ d.done }} of {{ d.total }} registers · {{ d.status }}<template v-if="d.link_expires_at"> · e-mail link expires {{ new Date(d.link_expires_at).toLocaleDateString('en-IN') }}</template></p></div>
-        <div class="r-row"><button v-if="d.download_path" type="button" class="r-btn r-sm" @click="dl(d)">Download ZIP</button><RLink :to="P.bundle(d.id)" class="r-btn r-sm r-ghost">Open</RLink></div></li>
+        <div class="r-row"><button v-if="d.download_path" type="button" class="r-btn r-sm" @click="dl(d)">{{ d.signed_pack ? 'Download ZIP (unsigned working copy)' : 'Download ZIP' }}</button><RLink :to="P.bundle(d.id)" class="r-btn r-sm r-ghost">Open</RLink></div></li>
     </ul>
   </section>
 </template>

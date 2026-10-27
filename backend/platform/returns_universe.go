@@ -353,9 +353,10 @@ func rdFillOffline(r *RDReturn, c map[string]any, templateMode string) {
 
 // rdUniverse is the cached universe (R's loader overrides by id).
 func (s *Server) rdUniverse() ([]RDReturn, map[string]RDReturn) {
+	key := s.rdCacheKey()
 	rdCache.mu.Lock()
 	defer rdCache.mu.Unlock()
-	if rdCache.list != nil {
+	if rdCache.list != nil && rdCache.key == key {
 		return rdCache.list, rdCache.byID
 	}
 	list := s.rdAssemble()
@@ -366,7 +367,7 @@ func (s *Server) rdUniverse() ([]RDReturn, map[string]RDReturn) {
 	for _, r := range list {
 		by[r.ID] = r
 	}
-	rdCache.list, rdCache.byID = list, by
+	rdCache.list, rdCache.byID, rdCache.key = list, by, key
 	return list, by
 }
 
@@ -572,4 +573,16 @@ func rdUploadFormat(r RDReturn) string {
 		return ""
 	}
 	return r.Upload.Format
+}
+
+// rdCacheKey identifies what the universe is assembled from on this server:
+// the owner templates come from its workbench engine, so a server without
+// one (or with another schema) must not reuse a universe built elsewhere.
+func (s *Server) rdCacheKey() string {
+	eng, ok := s.retgen.(workbenchEngine)
+	if !ok || eng == nil {
+		return "no-workbench"
+	}
+	h := sha256.Sum256(eng.WorkbenchSchema())
+	return hex.EncodeToString(h[:])
 }

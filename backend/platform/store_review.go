@@ -59,7 +59,8 @@ type Approval struct {
 // ApprovalSignedCopy is one signed delivery pack built from an approved bundle version.
 type ApprovalSignedCopy struct {
 	SHA256   string    `json:"sha256"`
-	LinkID   string    `json:"link_id"`
+	Channel  string    `json:"channel"` // link (delivery link) | pack_link (the e-mailed "your pack is ready" link)
+	LinkID   string    `json:"link_id,omitempty"`
 	At       time.Time `json:"at"`
 	By       string    `json:"by"`
 	Digital  int       `json:"digital"`

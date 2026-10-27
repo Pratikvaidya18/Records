@@ -26,6 +26,7 @@ import {APPLICABILITY, BUNDLE_STATUS, SEVERITY_LABEL, SEVERITY_CLASS, dateLabel,
 import ChatReview from './ChatReview.vue'; // phase 2 B
 import ChatAlerts from './alerts/ChatAlerts.vue'; // phase 2 N
 import ChatModule from './integrations/ChatModule.vue'; // workstream I
+import ChatAIAnswer from './ChatAIAnswer.vue'; // workstream AI: self-hosted model answers (D-026)
 import ChatDocReview from './docreview/ChatDocReview.vue'; // workstream DR
 
 const props = defineProps({card: {type: Object, required: true}, uid: {type: String, required: true}, confirmed: {type: String, default: ''}, busy: {type: Boolean, default: false}, stale: {type: Boolean, default: false}});
@@ -196,7 +197,7 @@ const tierOf = s => s === 'critical' || s === 'error' ? 'r-err' : s === 'warning
           <p class="r-xs r-muted r-m0">{{ b.done }} of {{ b.total }} registers<template v-if="b.created_at"> · {{ dateLabel(b.created_at) }}</template></p>
           <div class="r-cc-actions">
             <RLink :to="P.bundle(b.id)" class="r-btn r-sm">Open preview</RLink>
-            <button v-if="b.status === 'done' || b.status === 'partial'" type="button" class="r-btn r-sm r-ghost" :disabled="downloading === b.id" @click="zip(b.id)">{{ downloading === b.id ? 'Preparing…' : 'Download ZIP' }}</button>
+            <button v-if="b.status === 'done' || b.status === 'partial'" type="button" class="r-btn r-sm r-ghost" :disabled="downloading === b.id" @click="zip(b.id)">{{ downloading === b.id ? 'Preparing…' : b.signed_pack ? 'Download ZIP (unsigned working copy)' : 'Download ZIP' }}</button>
             <button v-else-if="b.status === 'queued' || b.status === 'running'" type="button" class="r-btn r-sm r-ghost" @click="emit('ask', {text: 'Processing job ' + b.id, intent: 'job', ref: {bundleId: b.id}})">Show progress</button>
           </div>
         </li>
@@ -210,6 +211,7 @@ const tierOf = s => s === 'critical' || s === 'error' ? 'r-err' : s === 'warning
     <ChatReview v-else-if="['approvals', 'approve', 'unanswered', 'advisory'].includes(card.type)" :card="card" /><!-- phase 2 B -->
     <ChatAlerts v-else-if="['alerts_due', 'alerts_penalty'].includes(card.type)" :card="card" /><!-- phase 2 N -->
     <ChatModule v-else-if="card.type === 'module_prompt'" :card="card" /><!-- workstream I -->
+    <ChatAIAnswer v-else-if="card.type === 'ai_answer'" :card="card" @ask="x => emit('ask', x)" /><!-- workstream AI -->
     <ChatDocReview v-else-if="card.type === 'doc_review'" :card="card" @note="t => emit('note', t)" /><!-- workstream DR -->
     <div v-else-if="card.type === 'clarify'" class="r-cc-chips" role="group" aria-label="Choose an answer">
       <button v-for="c in card.chips" :key="c.label" type="button" class="r-chip" @click="emit('chip', {pending: card.pending, patch: c.patch, label: c.label})">{{ c.label }}</button>

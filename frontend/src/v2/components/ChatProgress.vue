@@ -54,7 +54,7 @@ async function download() {
     <div v-if="error" class="r-cc-error" role="alert"><span>{{ error.message }}</span><button type="button" class="r-btn r-sm" @click="retry">Retry</button></div>
     <div v-if="terminal" class="r-cc-actions">
       <RLink :to="P.bundle(id)" class="r-btn r-sm r-primary">Open preview</RLink>
-      <button v-if="can('output.read')" type="button" class="r-btn r-sm" :disabled="!canDownload || downloading" @click="download">{{ downloading ? 'Preparing download…' : 'Download ZIP' }}</button>
+      <button v-if="can('output.read')" type="button" class="r-btn r-sm" :disabled="!canDownload || downloading" @click="download">{{ downloading ? 'Preparing download…' : b?.signed_pack ? 'Download ZIP (unsigned working copy)' : 'Download ZIP' }}</button>
     </div>
     <div v-if="dlError" class="r-cc-error" role="alert"><span>{{ dlError.message }}<template v-if="dlError.status === 402"> <RLink :to="P.billing">See plans</RLink></template></span><button type="button" class="r-link-btn r-xs" @click="dlError = null">Dismiss</button></div>
   </div>

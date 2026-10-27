@@ -123,7 +123,7 @@ async function download(b) {
                 <td class="r-num">{{ b.done ?? '—' }} / {{ b.total ?? '—' }}</td>
                 <td class="r-small">{{ dateLabel(b.created_at) }}</td>
                 <td class="r-nowrap">
-                  <button type="button" class="r-btn r-sm" :disabled="!canDownload(b) || downloading === b.id" :aria-label="'Download ZIP of ' + b.id" @click="download(b)">{{ downloading === b.id ? 'Preparing…' : 'Download ZIP' }}</button>
+                  <button type="button" class="r-btn r-sm" :disabled="!canDownload(b) || downloading === b.id" :aria-label="(b.signed_pack ? 'Download the unsigned working copy ZIP of ' : 'Download ZIP of ') + b.id" @click="download(b)">{{ downloading === b.id ? 'Preparing…' : b.signed_pack ? 'Download ZIP (unsigned working copy)' : 'Download ZIP' }}</button>
                   <PackLock :bundle="b" />
                   <PackAmend :bundle="b" />
                 </td>

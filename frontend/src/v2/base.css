@@ -58,7 +58,9 @@
 .r-nowrap{white-space:nowrap}
 
 /* ---------- buttons ---------- */
-.r-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--r-control-h);padding:0 18px;border-radius:var(--r-radius-sm);border:1px solid #DCE2EB;background:#fff;color:var(--r-head);font-weight:600;font-size:var(--r-fs-sm);text-decoration:none;line-height:1.2;transition:background var(--r-dur) var(--r-ease),border-color var(--r-dur) var(--r-ease),box-shadow var(--r-dur) var(--r-ease),color var(--r-dur) var(--r-ease);box-shadow:var(--r-shadow-1);white-space:nowrap}
+.r-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--r-control-h);padding:0 18px;border-radius:var(--r-radius-sm);border:1px solid #DCE2EB;background:#fff;color:var(--r-head);font-weight:600;font-size:var(--r-fs-sm);text-decoration:none;line-height:1.2;transition:background var(--r-dur) var(--r-ease),border-color var(--r-dur) var(--r-ease),box-shadow var(--r-dur) var(--r-ease),color var(--r-dur) var(--r-ease);box-shadow:var(--r-shadow-1);white-space:normal;text-align:center;max-width:100%;overflow-wrap:break-word}
+/* Long labels wrap inside their card instead of spilling out (tablet and phone widths). */
+.r-btn.r-nowrap,:where(td,th) .r-btn{white-space:nowrap;max-width:none}
 .r-btn:hover{border-color:#B9C3CF;color:var(--r-head);background:#F8FAFC}
 .r-btn.r-primary{background:var(--r-orange-btn);border-color:var(--r-orange-btn);color:#fff;box-shadow:0 6px 16px rgba(194,70,43,.18)}
 .r-btn.r-primary:hover{background:var(--r-orange-hover);border-color:var(--r-orange-hover);color:#fff}

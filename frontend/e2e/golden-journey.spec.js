@@ -590,6 +590,8 @@ test('GJ-11 approved by a different user, signed digitally and by hand (D-025), 
   const apv = (await api.get(`/approvals/${ap.body.id}`)).body
   expect(apv).toMatchObject({ status: 'approved', version_hash: ap.body.version_hash })
   expect(apv.signed_copies.map(c => c.sha256)).toEqual([info.body.artefact_sha256])
+  // the member's in-app ZIP is now the unsigned working copy, and says so
+  expect((await api.get(`/bundles/${S.bundle.id}`)).body.signed_pack).toBe(true)
   expect(rcpt[0].who_label).toContain('Synthetic Auditor')
 })
 

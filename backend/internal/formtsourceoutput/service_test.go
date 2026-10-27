@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package formtsourceoutput
 
 import (
@@ -125,19 +127,27 @@ func submit(t *testing.T, s *Service, client, id string) Job {
 	json.Unmarshal(w.Body.Bytes(), &j)
 	return j
 }
+
+// terminal waits for the job to leave "running". The job runs on its own
+// goroutine (hashing, previews, the review snapshot), so how long it takes
+// depends on the machine's load: wait for the state, bounded only by a
+// deadline far above any normal run, rather than by a fixed 0.5 s budget
+// that a loaded full-suite run overshoots.
 func terminal(t *testing.T, s *Service, id string) Job {
 	t.Helper()
-	for i := 0; i < 100; i++ {
+	deadline := time.Now().Add(2 * time.Minute)
+	for {
 		s.mu.Lock()
 		j := *s.jobs[id]
 		s.mu.Unlock()
 		if j.Status != "running" {
 			return j
 		}
-		time.Sleep(time.Millisecond * 5)
+		if time.Now().After(deadline) {
+			t.Fatalf("job %s still running after 2 minutes", id)
+		}
+		time.Sleep(5 * time.Millisecond)
 	}
-	t.Fatal("not terminal")
-	return Job{}
 }
 func TestSourceOutputCapabilities(t *testing.T) {
 	s, _ := setup(t)

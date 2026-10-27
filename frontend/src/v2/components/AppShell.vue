@@ -24,9 +24,10 @@ watch(() => route.full, () => { open.value = false; });
 // A sidebar click answered inline on MySpace closes the mobile drawer too.
 watch(() => chatBus.seq, () => { open.value = false; });
 
-// Right rail beside the content on wide screens (≥1200px). Narrower, in a real
-// browser, it moves below the content; without matchMedia it is not rendered.
-const mq = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 1200px)') : null;
+// Right rail beside the content on wide screens (≥1281px). Narrower (tablets,
+// iPad landscape included), in a real browser, it moves below the content;
+// without matchMedia it is not rendered.
+const mq = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 1281px)') : null;
 const wide = ref(Boolean(mq?.matches));
 const onMq = e => { wide.value = e.matches; };
 const onKey = e => { if (e.key === 'Escape' && open.value) { open.value = false; document.querySelector('.r-app-menu')?.focus(); } };
@@ -175,24 +176,34 @@ async function signOut() {
 .r-crumbs [aria-current]{color:var(--r-head);font-weight:600}
 .r-app-menu{display:none}
 .r-scrim{display:none}
-@media (max-width:1280px){.r-top-brand{min-width:0}}
+/* Tablets (iPad landscape and narrower): the organisation context moves to a
+   second header row so the brand, context and user controls never squeeze
+   each other; the right rail moves below the content (see the 1280px query). */
+@media (max-width:1280px){
+  .r-topbar{grid-template-columns:auto minmax(0,1fr) auto;row-gap:6px;column-gap:14px;padding:8px 22px}
+  .r-top-brand{min-width:0;grid-column:1;grid-row:1}
+  .r-top-user{grid-column:3;grid-row:1}
+  .r-top-org{grid-column:1/-1;grid-row:2;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;text-align:left;border-top:1px solid var(--r-rule);padding-top:6px}
+  .r-top-meta{justify-content:flex-start}
+  .r-app-content{padding:28px 28px 44px}
+}
 @media (max-width:1024px){
   .r-app-content{padding:24px 22px 36px}
-  .r-topbar{padding:8px 18px;gap:12px;grid-template-columns:auto auto minmax(0,1fr) auto}
+  .r-topbar{padding:8px 18px;gap:6px 12px;grid-template-columns:auto auto minmax(0,1fr) auto}
+  .r-app-menu{grid-column:1;grid-row:1}
+  .r-top-brand{grid-column:2}
+  .r-top-user{grid-column:4}
   .r-app-frame{grid-template-columns:minmax(0,1fr);background:none}
   .r-side{position:fixed;left:0;top:0;bottom:0;height:100vh;width:288px;transform:translateX(-100%);transition:transform var(--r-dur) var(--r-ease),visibility var(--r-dur);box-shadow:var(--r-shadow-3);visibility:hidden;z-index:60;padding-top:16px}
   .r-side-brand{display:block;padding:4px 10px 14px;margin-bottom:6px;border-bottom:1px solid var(--r-rule)}
   .r-app.nav-open .r-side{transform:none;visibility:visible}
   .r-scrim{display:block;position:fixed;inset:0;background:rgba(21,40,63,.38);z-index:55}
   .r-app-menu{display:inline-flex;padding:0 10px}
-  .r-top-org{align-items:flex-start;text-align:left}
-  .r-top-meta{justify-content:flex-start}
 }
 @media (max-width:760px){
-  .r-topbar{grid-template-columns:auto minmax(0,1fr) auto;row-gap:6px;padding:8px var(--r-gutter)}
+  .r-topbar{grid-template-columns:auto minmax(0,1fr) auto;padding:8px var(--r-gutter)}
   .r-top-brand{grid-column:2;justify-content:flex-start}
-  .r-top-user{grid-column:3;grid-row:1}
-  .r-top-org{grid-column:1/-1;grid-row:2;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--r-rule);padding-top:6px}
+  .r-top-user{grid-column:3;grid-row:1;gap:8px}
   .r-top-crumb{font-size:14px}
   .r-top-org strong{max-width:200px}
   .r-app-content{padding:18px var(--r-gutter) 28px}
@@ -203,5 +214,11 @@ async function signOut() {
   .r-app-menu-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .r-app-menu{padding:0 8px;min-height:40px}
   .r-band-notice{font-size:12px;padding:7px var(--r-gutter)}
+}
+@media (max-width:420px){
+  .r-top-brand .r-logo.compact{gap:6px;padding-right:0}
+  .r-top-brand .r-logo.compact .r-logo-mark{width:92px}
+  .r-top-brand .r-logo.compact .r-logo-word{font-size:15px}
+  .r-topbar{column-gap:8px}
 }
 </style>

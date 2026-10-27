@@ -222,15 +222,100 @@ func (s *Server) storeSignedDeliveryPack(b Bundle, ap Approval, at time.Time) (s
 }
 
 func (s *Server) loadSignedDeliveryPack(l DeliveryLink) ([]byte, *apiError) {
-	p, err := s.deliveryPackPath(l.OrgID, l.SubjectID, l.ArtefactSHA256)
+	return s.loadDeliveryPack(l.OrgID, l.SubjectID, l.ArtefactSHA256)
+}
+
+func (s *Server) loadDeliveryPack(orgID, bundleID, sha string) ([]byte, *apiError) {
+	p, err := s.deliveryPackPath(orgID, bundleID, sha)
 	if err != nil {
 		return nil, errNotFoundAPI
 	}
 	data, err := os.ReadFile(p) // #nosec G304 -- validated ids and hash
-	if err != nil || sha256Hex(data) != l.ArtefactSHA256 {
+	if err != nil || sha256Hex(data) != sha {
 		return nil, errf(http.StatusInternalServerError, "integrity", "the stored signed pack failed its integrity check")
 	}
 	return data, nil
+}
+
+// bundleSignatures reports whether any register of the bundle is signed
+// (digitally or by hand) and when the latest signature was made.
+func (s *Server) bundleSignatures(b Bundle) (bool, time.Time) {
+	var latest time.Time
+	signed := false
+	vers, _ := s.signedVersions(b.OrgID, b.ID)
+	for _, v := range vers {
+		if v.Signed > 0 {
+			signed = true
+			if v.CreatedAt.After(latest) {
+				latest = v.CreatedAt
+			}
+		}
+	}
+	hand, _ := s.handSignedLoad(b.OrgID, b.ID)
+	for _, h := range hand {
+		if h.SHA256 != "" {
+			signed = true
+			if h.At.After(latest) {
+				latest = h.At
+			}
+		}
+	}
+	return signed, latest
+}
+
+// servePackLinkSigned serves the e-mailed pack link (bundle_packs.go) as a
+// delivery when any register is signed: the same safeguards as a delivery
+// link (an approved version, every register signed under enforcement, the
+// pack built from the approved registers and checked on reading), the
+// signed pack recorded against the approval, charged like a download and
+// recorded as a receipt. The pack's time is the latest signature, so the
+// same signatures give the same file and hash on every download.
+func (s *Server) servePackLinkSigned(w http.ResponseWriter, r *http.Request, a *authCtx, b Bundle, at time.Time) *apiError {
+	sub, e := s.bundleSubject(a, b.ID)
+	if e != nil {
+		return e
+	}
+	ap, ok := s.approvedApproval(a.Org.ID, sub)
+	if !ok {
+		return errf(http.StatusConflict, "approval_required", "the registers are signed; the signed pack is delivered once this version is approved in Review and approval")
+	}
+	if e := s.requireSignedRegisters(b); e != nil {
+		return e
+	}
+	sha, man, err := s.storeSignedDeliveryPack(b, ap, at)
+	if err != nil || sha == "" {
+		return errf(http.StatusInternalServerError, "signed_pack", "the signed pack could not be built")
+	}
+	if e := s.chargeDownload(a, b.ID); e != nil {
+		return e
+	}
+	data, e := s.loadDeliveryPack(b.OrgID, b.ID, sha)
+	if e != nil {
+		return e
+	}
+	recorded := false
+	for _, c := range ap.SignedCopies {
+		recorded = recorded || (c.SHA256 == sha && c.Channel == "pack_link")
+	}
+	if !recorded {
+		if err := s.linkSignedCopy(a.Org.ID, ap.ID, ApprovalSignedCopy{SHA256: sha, Channel: "pack_link", At: s.now(), By: a.User.ID,
+			Digital: man.Digital, Hand: man.Hand, Unsigned: man.Unsigned}); err != nil {
+			return repoErr(err)
+		}
+		s.auditSystem(a.Org.ID, "delivery.signed_pack", b.ID, fmt.Sprintf("signed pack %s (%d digital, %d by hand, %d unsigned) for approved version %s, approval %s, e-mailed pack link",
+			sha[:16], man.Digital, man.Hand, man.Unsigned, ap.VersionHash[:16], ap.ID))
+	}
+	if err := s.repo.AddReceipt(DeliveryReceipt{ID: newID("rcp_"), OrgID: a.Org.ID, SubjectType: "bundle", SubjectID: b.ID, ArtefactSHA256: sha,
+		Who: a.User.ID, WhoLabel: a.User.Name + " (e-mailed pack link)", Channel: "pack_link", IPHash: ipHash(a.Org.ID, clientIP(r)), At: s.now(), Approved: true}); err != nil {
+		return repoErr(err) // no receipt, no download
+	}
+	w.Header().Set("Content-Type", "application/zip")
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="records-bundle-%s-signed.zip"`, b.ID))
+	w.Header().Set("X-Content-SHA256", sha)
+	w.Header().Set("X-Approved-SHA256", b.ZipSHA256)
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(data)
+	return nil
 }
 
 // linkSignedCopy records the signed pack against the approval it was built from.
