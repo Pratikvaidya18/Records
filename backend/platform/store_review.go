@@ -50,6 +50,21 @@ type Approval struct {
 	// Covers are the versions of the inputs the artefact was built from at
 	// request time (approvals_covers.go, R12.04).
 	Covers map[string]string `json:"covers,omitempty"`
+	// SignedCopies link the signed delivery packs made after approval to this
+	// approved version (D-025). Signing never changes the approved hash or the
+	// decision; each entry names the pack's own hash (delivery_signed.go).
+	SignedCopies []ApprovalSignedCopy `json:"signed_copies,omitempty"`
+}
+
+// ApprovalSignedCopy is one signed delivery pack built from an approved bundle version.
+type ApprovalSignedCopy struct {
+	SHA256   string    `json:"sha256"`
+	LinkID   string    `json:"link_id"`
+	At       time.Time `json:"at"`
+	By       string    `json:"by"`
+	Digital  int       `json:"digital"`
+	Hand     int       `json:"hand"`
+	Unsigned int       `json:"unsigned"`
 }
 
 // ReviewSettings are an org's review and delivery settings.
@@ -165,6 +180,10 @@ type DeliveryLink struct {
 	RevokedBy   string            `json:"revoked_by,omitempty"`
 	Downloads   int               `json:"downloads"`
 	LastAccess  *time.Time        `json:"last_access_at,omitempty"`
+	// ArtefactSHA256 is set when the link delivers a signed pack built at
+	// creation (bundles with signed registers, D-025): the exact file served.
+	// Empty means the approved artefact itself is delivered.
+	ArtefactSHA256 string `json:"artefact_sha256,omitempty"`
 }
 
 // DeliveryReceipt records one download of a delivered or reviewed artefact.

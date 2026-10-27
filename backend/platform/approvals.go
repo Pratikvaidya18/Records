@@ -313,6 +313,7 @@ func (s *Server) approvalView(a *authCtx, ap Approval, names map[string]string, 
 		"decided_by": ap.DecidedBy, "decided_by_name": names[ap.DecidedBy], "decided_at": ap.DecidedAt, "note": ap.Note,
 		"history": hist, "location_ids": ap.LocationIDs, "can_decide": canDecide, "cannot_decide_reason": why,
 		"covers": ap.Covers, "superseded": superseded, "changed_inputs": changes,
+		"signed_copies": ap.SignedCopies, // D-025: signed packs made from this approved version (delivery_signed.go)
 	}
 }
 

@@ -45,7 +45,7 @@ on, and is used only after a person accepts it. With AI switched off, every feat
 
 | Endpoint | What it does | Model | Human confirmation |
 |---|---|---|---|
-| `classify-document` | Which register or return of the library a document is (title, text, headings) | BM25 over the library's titles and columns | yes |
+| `classify-document` | Which register or return of the library a document is (title, text, headings), or which of the caller's own `types` | BM25 over the library's titles and columns; with `types`, BM25 + bge-m3 | yes |
 | `extract` (also as a job) | The table on a page image | vision (Qwen2.5-VL) | yes, every cell |
 | `check-format` | Which columns of a library format are present, missing or extra | bge-m3 similarity (word overlap without it) | yes |
 | `check-completeness` | Rows missing required fields; expected keys (employees) absent | none (rules) | no |
@@ -66,6 +66,7 @@ user's AI limit), `403` (scope, tenant, `on_behalf_of`), `400`. Headers, idempot
 | Mapping assist | RUN05 | Template → synonyms → canonical → dictionaries | "AI suggestion" for unmatched headers, confidence ≤ 0.55 (below every dictionary source) | The user picks it; on convert S learns it as an org or client synonym |
 | Allowance classification | RUN07 facts, R08.06 | Not classified until decided; engine default shown | Component, s.2(y) class and clause, PF and ESI treatment, citations, reasoning (past decisions, name, payment pattern) | "Use this suggestion" fills the form; saving is the decision (client-scoped); the payroll name is learned as a synonym |
 | OCR, vision engine | Data page; U's intake | U's Tesseract engine (default) | Qwen2.5-VL reads the page table; every value flagged | Row-by-row confirmation before a CSV is saved; U's `ocr_unconfirmed` gate in intake |
+| Document Review classification | DR (`docreview.go`, `SetDocReviewClassifier`) | DR's rule classifier (`docreview.ClassifyRules`) | When the rules are below 0.9: `classify-document` with DR's 18 document types as `types` → a type with confidence (always < 0.9) and reasons; AI off, down or unsure → the rules' answer (`ai_docreview.go`, `TestAIDocReviewClassifier`) | The uploader's label always wins; a disagreeing suggestion is shown as a conflict to check |
 | Advisory narrative | RUN10 | The computed report | "AI draft, review before issue" from the finding paragraphs and their citations | A person accepts it; only then it prints in the report (JSON and PDF) with who accepted it |
 
 The assistant never computes a statutory amount: values come from the governed parameters (`GET /parameters`), the

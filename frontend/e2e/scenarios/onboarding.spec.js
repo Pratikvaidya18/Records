@@ -199,7 +199,8 @@ test('SC-033 onboarding: load the demo company from step 1 and finish set-up', a
   await page.goto('/records/onboarding')
   await page.getByRole('button', { name: 'Load demo company' }).first().click()
   await expect(page.getByRole('heading', { name: 'You are set up' })).toBeVisible({ timeout: 30_000 })
-  await expect(page.getByRole('status')).toContainText('28 employees')
+  // the MFA prompt (role=status) can also be on screen; check the load message itself
+  await expect(page.getByRole('status').filter({ hasText: 'Loaded Karma Demo' })).toContainText('28 employees')
   await expect(page.getByText('4 locations · 1 dataset')).toBeVisible()
   const locs = await o.api.locations()
   expect(locs.map(l => l.state).sort()).toEqual(['Haryana', 'Karnataka', 'Maharashtra', 'Tamil Nadu'])

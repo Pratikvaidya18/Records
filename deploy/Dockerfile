@@ -44,7 +44,7 @@ COPY --from=py /out /usr/lib/python3/dist-packages/
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       tesseract-ocr=5.3.4-1build5 tesseract-ocr-eng=1:4.1.0-2 tesseract-ocr-osd=1:4.1.0-2 tesseract-ocr-hin=1:4.1.0-2 \
       tesseract-ocr-kan=1:4.1.0-2 tesseract-ocr-tam=1:4.1.0-2 tesseract-ocr-tel=1:4.1.0-2 tesseract-ocr-mar=1:4.1.0-2 \
-      tesseract-ocr-guj=1:4.1.0-2 tesseract-ocr-ben=1:4.1.0-2 poppler-utils=24.02.0-1ubuntu9.10 \
+      tesseract-ocr-guj=1:4.1.0-2 tesseract-ocr-ben=1:4.1.0-2 poppler-utils=24.02.0-1ubuntu9.11 \
  && rm -rf /var/lib/apt/lists/* \
  && echo "9f831cab7525c3dab04af41bda35182af7ea1df9dceeaaa2f3bf207ac45c06a5  /usr/bin/tesseract" | sha256sum -c - \
  && mkdir -p /app && sha256sum /usr/bin/tesseract | cut -d' ' -f1 > /app/tesseract.sha256 \

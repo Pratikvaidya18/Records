@@ -35,7 +35,9 @@ import (
 	"interim-registers/compliance"
 	"interim-registers/library"
 	"interim-registers/notices"
+	"interim-registers/pdfdoc"
 	"interim-registers/returnsout"
+	"interim-registers/signing"
 	"interim-registers/workforce"
 )
 
@@ -143,9 +145,10 @@ func gjCSV(rows []gjRow, revised bool) []byte {
 
 func gjMoney(v int) string { return strconv.Itoa(v) + ".00" }
 
-// gjRenderer records like fakeRenderer and, like the real renderer, reports
-// a bank IFSC column it could not fill as a missing value per employee, so a
-// missing-information request can be raised for it.
+// gjRenderer records like fakeRenderer, writes a real (minimal) PDF so the
+// registers can be signed digitally (D-025), and, like the real renderer,
+// reports a bank IFSC column it could not fill as a missing value per
+// employee, so a missing-information request can be raised for it.
 type gjRenderer struct{ fakeRenderer }
 
 func (f *gjRenderer) Render(ctx context.Context, r workforce.RenderRequest) (*workforce.RenderResult, error) {
@@ -153,6 +156,8 @@ func (f *gjRenderer) Render(ctx context.Context, r workforce.RenderRequest) (*wo
 	if err != nil {
 		return res, err
 	}
+	res.PDF = pdfdoc.SimplePDF([][]string{{"SYNTHETIC register " + r.Entry.ID, r.Location.Name + " " + r.Period}})
+	res.PDFSHA256 = sha256Hex(res.PDF)
 	for _, c := range r.Entry.Columns {
 		if c.Binding != "emp.bank_ifsc" {
 			continue
@@ -274,6 +279,10 @@ func TestGoldenFlow(t *testing.T) {
 	if testing.Short() {
 		t.Skip("golden journey: long")
 	}
+	// D-025: signatures are enforced (the production default) for the whole
+	// journey; registers are signed with a throwaway test certificate.
+	enforceSignatures(t)
+	empDocSigner = func() signing.Signer { return empDocTestSigner(t) }
 	g := gjEnv(t)
 	rows := gjPayroll()
 	byCode := map[string]gjRow{}
@@ -438,7 +447,9 @@ func TestGoldenFlow(t *testing.T) {
 		}
 		v := g.ok(g.admin.do("GET", "/mapping/uploads/"+str(up["id"])+"?template_id="+tplID, nil), 200, "drift")
 		d := obj(obj(v["template"])["drift"])
-		if d["changed"] != true || fmt.Sprint(d["missing_in_file"]) != "[net pay skill]" || fmt.Sprint(d["new_in_file"]) != "[Net Salary OT Hours]" {
+		// PG-L06: a new column with no non-zero value (OT Hours is all "0") is
+		// counted apart as a new empty column, not listed as new in the file.
+		if d["changed"] != true || fmt.Sprint(d["missing_in_file"]) != "[net pay skill]" || fmt.Sprint(d["new_in_file"]) != "[Net Salary]" || num(d["new_empty_columns"]) != 1 {
 			t.Fatalf("drift %v", d)
 		}
 		maps := map[string]string{}
@@ -912,7 +923,7 @@ func TestGoldenFlow(t *testing.T) {
 		}
 	})
 
-	step("GJ-11 approved by a different user, delivered by link, receipt recorded", func(t *testing.T) {
+	step("GJ-11 approved by a different user, signed (digitally and by hand) before delivery by link, receipt recorded", func(t *testing.T) {
 		g.t = t
 		if revID == "" {
 			t.Fatal("no reviewer")
@@ -930,6 +941,45 @@ func TestGoldenFlow(t *testing.T) {
 		if str(dec["status"]) != "approved" || str(dec["decided_by_name"]) != "Golden reviewer" {
 			t.Fatalf("decision: %v", dec)
 		}
+		// D-025: nothing is delivered or locked while a register is unsigned.
+		sig := g.ok(g.admin.do("GET", "/bundles/"+bundleID+"/signatures", nil), 200, "signatures")
+		regs := arr(sig["registers"])
+		if sig["blocked"] != true || sig["enforcement"] != "enforce" || num(sig["unsigned"]) != len(regs) || len(regs) == 0 {
+			t.Fatalf("signatures before signing: blocked %v enforcement %v unsigned %v of %d", sig["blocked"], sig["enforcement"], sig["unsigned"], len(regs))
+		}
+		if r := g.admin.do("POST", "/delivery/links", map[string]any{"subject_type": "bundle", "subject_id": bundleID, "recipient": map[string]any{"kind": "external", "name": "Synthetic Auditor"}}); r.Status != 409 || !strings.Contains(string(r.Body), "unsigned_registers") {
+			t.Fatalf("delivered unsigned: %d %s", r.Status, r.Body)
+		}
+		if r := revClient.do("POST", "/bundles/"+bundleID+"/lock", map[string]any{"confirm": true, "comment": "unsigned"}); r.Status != 409 || !strings.Contains(string(r.Body), "unsigned_registers") {
+			t.Fatalf("locked unsigned: %d %s", r.Status, r.Body)
+		}
+		// one register signed by hand (a scan of its signed pages), then the rest digitally
+		scan := pdfdoc.SimplePDF([][]string{{"Signed pages (SYNTHETIC scan)"}})
+		first := num(obj(regs[0])["n"])
+		if r := g.admin.handSign(t, bundleID, first, scan); r.Status != 201 {
+			t.Fatalf("hand-signed %d: %d %s", first, r.Status, r.Body)
+		}
+		var v SignedBundleVersion
+		sr := g.admin.do("POST", "/bundles/"+bundleID+"/sign", map[string]any{})
+		if err := json.Unmarshal(sr.Body, &v); err != nil || sr.Status != 200 || v.Signed == 0 || !v.TestOnly {
+			t.Fatalf("digital signing: %d %.300s", sr.Status, sr.Body)
+		}
+		// registers the employer may not sign (a contractor's own registers) are signed by
+		// hand by that party and their scans uploaded
+		handN := 1
+		for _, x := range arr(g.ok(g.admin.do("GET", "/bundles/"+bundleID+"/signatures", nil), 200, "signatures")["registers"]) {
+			if str(obj(x)["signed"]) == "" {
+				if r := g.admin.handSign(t, bundleID, num(obj(x)["n"]), scan); r.Status != 201 {
+					t.Fatalf("hand-signed %v: %d %s", obj(x)["n"], r.Status, r.Body)
+				}
+				handN++
+			}
+		}
+		sig = g.ok(g.admin.do("GET", "/bundles/"+bundleID+"/signatures", nil), 200, "signatures")
+		if sig["blocked"] != false || num(sig["unsigned"]) != 0 {
+			t.Fatalf("signatures after signing: %v", sig)
+		}
+		t.Logf("registers: %d, signed digitally %d, by hand %d", len(regs), v.Signed, handN)
 		ln := g.ok(g.admin.do("POST", "/delivery/links", map[string]any{"subject_type": "bundle", "subject_id": bundleID, "expires_in_hours": 48,
 			"recipient": map[string]any{"kind": "external", "name": "Synthetic Auditor", "email": "auditor@example.test"}, "note": "October registers"}), 201, "link")
 		tok := str(ln["token"])
@@ -942,18 +992,55 @@ func TestGoldenFlow(t *testing.T) {
 		if info["approved"] != true {
 			t.Errorf("shared info %v", info)
 		}
+		// D-025: the recipient gets the signed registers, not the unsigned render; the
+		// approval stays on the approved ZIP and records the signed pack made from it
 		dl := pub.do("GET", "/shared/"+tok+"/download", nil)
 		sum := sha256.Sum256(dl.Body)
-		if dl.Status != 200 || hex.EncodeToString(sum[:]) != str(bundle["zip_sha256"]) || str(info["artefact_sha256"]) != str(bundle["zip_sha256"]) {
-			t.Fatalf("download %d sha %x, bundle %v", dl.Status, sum, bundle["zip_sha256"])
+		packSHA, approvedHash, approvalID := hex.EncodeToString(sum[:]), vh, str(ap["id"])
+		if dl.Status != 200 || packSHA != str(ln["artefact_sha256"]) || packSHA == str(bundle["zip_sha256"]) || str(info["artefact_sha256"]) != packSHA ||
+			str(info["approved_sha256"]) != str(bundle["zip_sha256"]) || dl.Header.Get("X-Approved-SHA256") != str(bundle["zip_sha256"]) {
+			t.Fatalf("download %d sha %s, link %v, info %v", dl.Status, packSHA, ln["artefact_sha256"], info)
+		}
+		files, err := zipFiles(dl.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var man SignedManifest
+		if err := json.Unmarshal(files[signedManifestName], &man); err != nil {
+			t.Fatalf("signature manifest: %v", err)
+		}
+		states := map[int]string{}
+		for _, x := range arr(sig["registers"]) {
+			states[num(obj(x)["n"])] = str(obj(x)["signed"])
+		}
+		if man.Approved.VersionHash != approvedHash || man.Approved.ZipSHA256 != str(bundle["zip_sha256"]) || man.Unsigned != 0 ||
+			len(man.Registers) != len(regs) || man.Digital == 0 || man.Hand == 0 {
+			t.Fatalf("manifest: %d registers, %d digital, %d by hand, %d unsigned; approved %+v", len(man.Registers), man.Digital, man.Hand, man.Unsigned, man.Approved)
+		}
+		for _, m := range man.Registers {
+			f := files[m.Path]
+			if f == nil || sha256Hex(f) != m.SHA256 || m.Signature != states[m.N] {
+				t.Fatalf("register %d: manifest %+v, state %q, file present %v", m.N, m, states[m.N], f != nil)
+			}
+			if m.Signature == "digital" && !signing.VerifyPDF(f).AllValid {
+				t.Fatalf("register %d: the delivered PAdES signature does not verify", m.N)
+			}
+			if m.Signature == "hand" && !bytes.Equal(f, scan) {
+				t.Fatalf("register %d: the delivered file is not the uploaded scan", m.N)
+			}
 		}
 		rc := arr(g.ok(g.admin.do("GET", "/delivery/receipts?subject_id="+bundleID, nil), 200, "receipts")["receipts"])
-		if len(rc) != 1 || str(obj(rc[0])["channel"]) != "link" || obj(rc[0])["approved"] != true || str(obj(rc[0])["artefact_sha256"]) != str(bundle["zip_sha256"]) {
+		if len(rc) != 1 || str(obj(rc[0])["channel"]) != "link" || obj(rc[0])["approved"] != true || str(obj(rc[0])["artefact_sha256"]) != packSHA {
 			t.Fatalf("receipts %v", rc)
+		}
+		apv := g.ok(g.admin.do("GET", "/approvals/"+approvalID, nil), 200, "approval")
+		if str(apv["status"]) != "approved" || str(apv["version_hash"]) != approvedHash || len(arr(apv["signed_copies"])) != 1 ||
+			str(obj(arr(apv["signed_copies"])[0])["sha256"]) != packSHA {
+			t.Fatalf("approval after signed delivery %v", apv)
 		}
 	})
 
-	step("GJ-12 locked as final, binder exported with every register, audit trail intact", func(t *testing.T) {
+	step("GJ-12 locked as final, registers of record kept, binder exported with every register, audit trail intact", func(t *testing.T) {
 		g.t = t
 		// a preparer cannot lock; the approver locks the approved version as final
 		prep := g.e.login(prepEmail, "golden-pass-2026")
@@ -966,6 +1053,36 @@ func TestGoldenFlow(t *testing.T) {
 		}
 		if r := g.admin.do("POST", "/bundles/"+bundleID+"/lock", map[string]any{"confirm": true, "comment": "again"}); r.Status != 409 {
 			t.Errorf("second lock %d", r.Status)
+		}
+		// D-025: the signed copies are the employer's registers of record, one per register
+		done := 0
+		for _, it := range arr(bundle["items"]) {
+			if str(obj(it)["status"]) == "done" {
+				done++
+			}
+		}
+		// with a retention period set, each record is kept until its signing date plus that period
+		g.ok(g.admin.do("PUT", "/privacy/retention", map[string]any{"bundles_months": 36, "datasets_months": 0}), 200, "retention")
+		recs := arr(g.ok(g.admin.do("GET", "/registers-of-record?period="+gjPeriod, nil), 200, "registers of record")["registers"])
+		kinds := map[string]int{}
+		for _, x := range recs {
+			kinds[str(obj(x)["signed"])]++
+			at, err := time.Parse(time.RFC3339Nano, str(obj(x)["signed_at"]))
+			if want := at.AddDate(0, 36, 0).Format("2006-01-02"); err != nil || str(obj(x)["keep_until"]) != want {
+				t.Errorf("record kept until %q, want %q (signed %v): %v", obj(x)["keep_until"], want, obj(x)["signed_at"], obj(x))
+			}
+		}
+		if len(recs) != done || kinds["digital"] == 0 || kinds["hand"] == 0 || kinds["digital"]+kinds["hand"] != done {
+			t.Fatalf("registers of record %d (%v), want %d digital and hand", len(recs), kinds, done)
+		}
+		for _, x := range recs {
+			if str(obj(x)["signed"]) == "digital" {
+				dl := g.admin.do("GET", strings.TrimPrefix(str(obj(x)["download"]), "/api/v2"), nil)
+				if dl.Status != 200 || !signing.VerifyPDF(dl.Body).AllValid {
+					t.Errorf("register of record %v: %d, signature not valid", obj(x)["n"], dl.Status)
+				}
+				break
+			}
 		}
 		if l := g.ok(g.admin.do("GET", "/bundles/"+bundleID+"/lock", nil), 200, "lock state"); l["intact"] != true {
 			t.Errorf("lock not intact: %v", l)

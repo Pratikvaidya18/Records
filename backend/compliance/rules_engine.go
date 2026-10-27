@@ -64,7 +64,7 @@ func (c *vctx) eval(r *Rule, fs []workforce.Finding) {
 		rr.evals++
 		rr.findings += len(fs)
 		c.locked[r.Tier] += len(fs)
-		c.hidden = append(c.hidden, fs...)
+		c.keepHidden(fs)
 		return
 	}
 	c.runs++
@@ -83,7 +83,7 @@ func (c *vctx) eval(r *Rule, fs []workforce.Finding) {
 		rr.failed = true
 	}
 	rr.findings += len(fs)
-	c.findings = append(c.findings, fs...)
+	c.emit(fs)
 }
 
 // unchk records why rule r could not be evaluated on some records.
@@ -166,6 +166,18 @@ func (c *vctx) nfEmp(r *Rule, e *workforce.Employee, sev, field, observed, expec
 
 // recsFor returns the records whose wage period overlaps rule r's effective interval.
 func (c *vctx) recsFor(r *Rule) []*prepared {
+	k := r.EffectiveFrom + "|" + r.EffectiveTo
+	if v, ok := c.recsForMemo[k]; ok {
+		return v // per run and effective interval; callers only read it
+	}
+	if c.recsForMemo == nil {
+		c.recsForMemo = map[string][]*prepared{}
+	}
+	c.recsForMemo[k] = c.recsForSlow(r)
+	return c.recsForMemo[k]
+}
+
+func (c *vctx) recsForSlow(r *Rule) []*prepared {
 	var out []*prepared
 	for _, p := range c.recs {
 		if !p.okPer {
@@ -208,10 +220,7 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 	cats := map[string]*workforce.RuleFamilySummary{}
 	buckets := map[string]*workforce.ExceptionBucketSummary{}
 	total := &workforce.RuleFamilySummary{Family: "all", Label: "All rules"}
-	findingsBy := map[string]int{}
-	for _, f := range c.findings {
-		findingsBy[f.RuleID]++
-	}
+	findingsBy := c.ruleFindings
 	for i := range ruleCat.Rules {
 		r := c.ov(&ruleCat.Rules[i])
 		rr := c.rs[r.ID]
@@ -357,8 +366,26 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 			rep.RegisterBlocks = append(rep.RegisterBlocks, b)
 		}
 	}
-	for _, f := range c.findings {
-		add(f, true)
+	if c.grp == nil {
+		for _, f := range c.findings {
+			add(f, true)
+		}
+	} else {
+		// grouped mode: the flagged findings were kept at emission; same order
+		sort.SliceStable(c.cands, func(a, b int) bool {
+			fa := workforce.Finding{Tier: c.cands[a].Tier, Period: c.cands[a].Period, LocationID: c.cands[a].LocationID, Employee: c.cands[a].Employee, Check: c.cands[a].Check}
+			fb := workforce.Finding{Tier: c.cands[b].Tier, Period: c.cands[b].Period, LocationID: c.cands[b].LocationID, Employee: c.cands[b].Employee, Check: c.cands[b].Check}
+			if findingLess(&fa, &fb) {
+				return true
+			}
+			if findingLess(&fb, &fa) {
+				return false
+			}
+			return c.cands[a].seq < c.cands[b].seq
+		})
+		for _, b := range c.cands {
+			add(workforce.Finding{RuleID: b.RuleID, Severity: b.Severity, LocationID: b.LocationID, Period: b.Period, Employee: b.Employee, ID: b.ID}, true)
+		}
 	}
 	for _, f := range c.hidden {
 		add(f, false)
@@ -510,3 +537,32 @@ func (c *vctx) statedFor(r *Rule, states ...string) []string {
 }
 
 func (c *vctx) unverifiedFor(r *Rule) []string { return c.statedFor(r, workforce.ValueUnverified) }
+
+// keepHidden keeps of a locked tier's findings only what the owner run
+// flags read (finishRules): rule, severity, location and period, once per
+// rule, location and period. The employee of a locked finding is never
+// shown, so the rest is not held (a 100,000-employee month produced over a
+// million locked findings).
+func (c *vctx) keepHidden(fs []workforce.Finding) {
+	for _, f := range fs {
+		if f.RuleID == "" || f.Severity == "info" {
+			continue
+		}
+		k := f.RuleID + "|" + f.LocationID + "|" + f.Period
+		if c.hiddenSeen[k] {
+			continue
+		}
+		if c.hiddenSeen == nil {
+			c.hiddenSeen = map[string]bool{}
+		}
+		c.hiddenSeen[k] = true
+		c.hidden = append(c.hidden, workforce.Finding{RuleID: f.RuleID, Severity: f.Severity, LocationID: f.LocationID, Period: f.Period})
+	}
+}
+
+// blockCand is a flagged visible finding kept for the owner run flags when
+// findings are grouped as they are emitted.
+type blockCand struct {
+	RuleID, Severity, LocationID, Period, Employee, ID, Tier, Check string
+	seq                                                             int
+}

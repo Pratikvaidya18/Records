@@ -74,22 +74,31 @@ func GroupFindings(rep workforce.ValidationReport, ds workforce.Dataset, min int
 }
 
 func groupOf(members []workforce.Finding, present *fieldPresence) workforce.Finding {
-	g := members[0]
+	tmpl := members[0]
 	sort.SliceStable(members, func(a, b int) bool { return members[a].Employee < members[b].Employee })
 	codes := make([]string, 0, len(members))
 	expected := members[0].Expected
-	g.Members = make([]workforce.FindingMember, 0, len(members))
+	list := make([]workforce.FindingMember, 0, len(members))
 	for _, m := range members {
 		codes = append(codes, m.Employee)
 		if m.Expected != expected {
 			expected = ""
 		}
-		g.Members = append(g.Members, workforce.FindingMember{Employee: m.Employee, LocationID: m.LocationID, Period: m.Period, Observed: m.Observed, Expected: m.Expected, Message: m.Message})
+		list = append(list, workforce.FindingMember{Employee: m.Employee, LocationID: m.LocationID, Period: m.Period, Observed: m.Observed, Expected: m.Expected, Message: m.Message})
 	}
+	return groupFromTemplate(tmpl, codes, expected, list, present)
+}
+
+// groupFromTemplate builds a grouped finding from its first member (in report
+// order), the sorted employee codes, the common expected value ("" when the
+// members differ) and, when held in memory, the members.
+func groupFromTemplate(g workforce.Finding, codes []string, expected string, members []workforce.FindingMember, present *fieldPresence) workforce.Finding {
+	n := len(codes)
+	g.Members = members
 	g.ID = strings.Join([]string{"group", g.Check, g.Period, g.LocationID, g.Field, g.Severity}, ":")
 	g.Employee, g.Trace, g.Source = "", nil, ""
-	g.Count, g.Employees = len(members), codes
-	g.Observed = fmt.Sprintf("%d employees", len(members))
+	g.Count, g.Employees = n, codes
+	g.Observed = fmt.Sprintf("%d employees", n)
 	if expected != "" {
 		g.Expected = expected
 	} else {
@@ -106,13 +115,13 @@ func groupOf(members []workforce.Finding, present *fieldPresence) workforce.Find
 	g.Cause = present.cause(g.Field)
 	switch g.Cause {
 	case CauseColumnNotMapped:
-		g.Message = fmt.Sprintf("Column not mapped: %s is not mapped from the source, so %s applies to all %d employees here. Map the column (or confirm the source has no such column) instead of correcting each employee.", fieldLabel(g.Field), strings.TrimSuffix(title, "."), len(members))
+		g.Message = fmt.Sprintf("Column not mapped: %s is not mapped from the source, so %s applies to all %d employees here. Map the column (or confirm the source has no such column) instead of correcting each employee.", fieldLabel(g.Field), strings.TrimSuffix(title, "."), n)
 	case CauseColumnEmpty:
-		g.Message = fmt.Sprintf("Column not mapped or empty: no record in this upload has %s, so %s applies to all %d employees here. Check the column mapping (or the source column) before correcting each employee.", fieldLabel(g.Field), strings.TrimSuffix(title, "."), len(members))
+		g.Message = fmt.Sprintf("Column not mapped or empty: no record in this upload has %s, so %s applies to all %d employees here. Check the column mapping (or the source column) before correcting each employee.", fieldLabel(g.Field), strings.TrimSuffix(title, "."), n)
 	default:
-		g.Message = fmt.Sprintf("%s: %d employees.", strings.TrimSuffix(title, "."), len(members))
+		g.Message = fmt.Sprintf("%s: %d employees.", strings.TrimSuffix(title, "."), n)
 	}
-	g.Message += " For example " + strings.Join(sample, ", ") + map[bool]string{true: " and " + fmt.Sprint(len(codes)-len(sample)) + " more (full list in the export).", false: "."}[len(codes) > len(sample)]
+	g.Message += " For example " + strings.Join(sample, ", ") + map[bool]string{true: " and " + fmt.Sprint(n-len(sample)) + " more (full list in the export).", false: "."}[n > len(sample)]
 	return g
 }
 

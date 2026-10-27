@@ -350,11 +350,14 @@ func (l aiLocal) ClassifyDocument(ctx context.Context, r aisvc.ClassifyDocumentR
 	if text == "" || utf8.RuneCountInString(text) > 20000 {
 		return out, &aisvc.Error{Status: http.StatusBadRequest, Code: "bad_document", Msg: "give a title, text or headers (at most 20,000 characters)"}
 	}
-	a, _, err := l.gate(ctx, "documents")
+	a, st, err := l.gate(ctx, "documents")
 	if err != nil {
 		return out, err
 	}
 	start := time.Now()
+	if len(r.Types) > 0 {
+		return aiClassifyAmongTypes(ctx, l.s, a, st.Client, r, text, start)
+	}
 	idx := aiFormatIndexFor(l.s)
 	order, top := idx.lexicalScored(text)
 	out.Result.Candidates = []aisvc.DocumentCandidate{}
@@ -543,4 +546,92 @@ func (l aiLocal) CheckCompleteness(ctx context.Context, r aisvc.CompletenessRequ
 	out = aisvc.Response[aisvc.Completeness]{Result: c, Status: "ok", Confidence: 1, NeedsHumanConfirmation: false, Label: "Rule-based check",
 		Reasons: []string{fmt.Sprintf("%d of %d rows have every required field; %d expected keys are missing.", c.Complete, c.Rows, len(c.MissingKeys))}, Citations: []aisvc.Citation{}}
 	return out, nil
+}
+
+// aiClassifyAmongTypes picks one of the caller's own document types: the
+// words the document shares with each type's description (BM25) and, with
+// an embedding model, the closeness of their meaning. Confidence stays
+// below 0.9 so a sure rule-based answer is never overridden.
+func aiClassifyAmongTypes(ctx context.Context, s *Server, a *authCtx, c *aiclient.Client, r aisvc.ClassifyDocumentRequest, text string, start time.Time) (aisvc.Response[aisvc.DocumentType], error) {
+	out := aisvc.Response[aisvc.DocumentType]{Label: "AI suggestion", NeedsHumanConfirmation: true, Status: "ok", Citations: []aisvc.Citation{}}
+	if len(r.Types) > 100 {
+		return out, &aisvc.Error{Status: http.StatusBadRequest, Code: "bad_types", Msg: "at most 100 types"}
+	}
+	chunks := make([]aiChunk, len(r.Types))
+	for i, t := range r.Types {
+		chunks[i] = aiChunk{ID: t.ID, Title: strings.ReplaceAll(t.ID, "_", " "), Text: aiCleanData(t.Description, 600)}
+	}
+	idx := aiBuildIndex(chunks)
+	order, _ := idx.lexicalScored(text)
+	lex := map[string]float64{}
+	for rank, i := range order {
+		lex[chunks[i].ID] = 1 / float64(1+rank)
+	}
+	sem := map[string]float64{}
+	model := "bm25"
+	if c.HasEmbed() {
+		texts := []string{aiCleanData(text, 2000)}
+		for _, ch := range chunks {
+			texts = append(texts, ch.Title+": "+ch.Text)
+		}
+		v, err := c.Embed(ctx, texts)
+		if err != nil {
+			// the model is configured but not answering: callers keep their own rules
+			return out, &aisvc.Error{Status: http.StatusServiceUnavailable, Code: "ai_unavailable", Msg: "the embedding model is not reachable"}
+		}
+		model = c.Config().EmbedModel
+		for i, ch := range chunks {
+			sem[ch.ID] = aiclient.Cosine(v[0], v[i+1])
+		}
+	}
+	scores := make([]aisvc.TypeScore, 0, len(chunks))
+	for _, ch := range chunks {
+		sc := 0.5 * lex[ch.ID]
+		if len(sem) > 0 {
+			sc = 0.4*lex[ch.ID] + 0.6*max(0, (sem[ch.ID]-0.3)/0.5)
+		}
+		scores = append(scores, aisvc.TypeScore{ID: ch.ID, Score: aiRound(min(sc, 1))})
+	}
+	sort.SliceStable(scores, func(i, j int) bool { return scores[i].Score > scores[j].Score })
+	out.Result.TypeScores, out.Result.Candidates = scores, []aisvc.DocumentCandidate{}
+	if len(scores) == 0 || scores[0].Score < 0.2 {
+		out.Status, out.Reasons = "not_in_sources", []string{"The document matches none of the types closely."}
+	} else {
+		best := scores[0]
+		margin := best.Score
+		if len(scores) > 1 {
+			margin = best.Score - scores[1].Score
+		}
+		out.Result.Type = best.ID
+		out.Confidence = aiRound(min(0.85, 0.4+0.5*best.Score*min(1, 2*margin+0.3)))
+		var shared []string
+		terms := aiQueryTerms(text)
+		seen := map[string]bool{}
+		for _, t := range aiTokens(r.Types[aiTypeIndex(r.Types, best.ID)].Description + " " + best.ID) {
+			if terms[t] && !seen[t] && len(shared) < 6 {
+				seen[t] = true
+				shared = append(shared, t)
+			}
+		}
+		out.Reasons = []string{"Closest of the " + fmt.Sprint(len(scores)) + " document types: " + best.ID + "."}
+		if len(shared) > 0 {
+			out.Reasons = append(out.Reasons, "Words in its title and headings that describe this type: "+strings.Join(shared, ", ")+".")
+		}
+		if len(sem) > 0 {
+			out.Reasons = append(out.Reasons, fmt.Sprintf("Meaning similarity %.2f (embedding model %s).", sem[best.ID], model))
+		}
+		out.Reasons = append(out.Reasons, "A suggestion only: the uploader's own label wins.")
+	}
+	out.Model, out.LatencyMS = model, time.Since(start).Milliseconds()
+	s.aiAuditCall(a, "documents", model, text, out.Result.Type, out.Status, out.LatencyMS, "")
+	return out, nil
+}
+
+func aiTypeIndex(ts []aisvc.TypeOption, id string) int {
+	for i, t := range ts {
+		if t.ID == id {
+			return i
+		}
+	}
+	return 0
 }

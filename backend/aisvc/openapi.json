@@ -316,6 +316,13 @@
      },
      "title": {
       "type": "string"
+     },
+     "types": {
+      "description": "The caller's own document types to choose from; the result then names one in type.",
+      "items": {
+       "$ref": "#/components/schemas/TypeOption"
+      },
+      "type": "array"
      }
     },
     "type": "object"
@@ -499,6 +506,23 @@
      "candidates": {
       "items": {
        "$ref": "#/components/schemas/DocumentCandidate"
+      },
+      "type": "array"
+     },
+     "type": {
+      "type": "string"
+     },
+     "type_scores": {
+      "items": {
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "score": {
+         "type": "number"
+        }
+       },
+       "type": "object"
       },
       "type": "array"
      }
@@ -1196,6 +1220,21 @@
       "type": "string"
      }
     },
+    "type": "object"
+   },
+   "TypeOption": {
+    "properties": {
+     "description": {
+      "type": "string"
+     },
+     "id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "description"
+    ],
     "type": "object"
    }
   },

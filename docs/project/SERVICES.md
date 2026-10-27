@@ -157,7 +157,16 @@ Also `locations`, `periods`, `samples_per_group` and `include_traces`.
 
 **Found while building this.** The ESIC parser compared headers literally, so it refused the portal template's own headers, for example "IP Number (10 Digits)". That is the very file Records generates (`returnsout.ESICHeaders`). Headers are now compared without their parenthesised notes, covered by a regression test in `statfiles`. The service reads XLSX with `render.FirstSheetRows`: macros are refused and the reader's bounds apply (2,000 rows; larger ESIC files go as CSV).
 
-### 2.3 AI (`/svc/ai/v1/<operation>`, D-026, `AI.md`)
+### 2.3 Document review (`/svc/docreview/v1`, workstream DR)
+
+Opens a submission against a checklist (formats from the register and returns library), takes uploads, and runs
+review passes: completeness, format, content, reconciliation (through §2.2), figures and validation (through §2.1),
+with a three-round loop, escalation to a human auditor and MySpace cards for the submitters. Operations `open`,
+`upload`, `invite`, `review` (also a job), `status`, `remarks`, `trail`, `deliveries`, `sample`. Its state lives in
+Records, so it is hosted in process only (`svc_wiring.go`), with Records' account holding `docreview:*`. Submission
+events are signed like job callbacks (`X-Svc-Signature`). Full description: `DOC_REVIEW.md`.
+
+### 2.4 AI (`/svc/ai/v1/<operation>`, D-026, `AI.md`)
 
 Self-hosted open-source models (llama.cpp or vLLM) behind eight operations: `classify-document`, `extract` (vision;
 job), `check-format`, `check-completeness` (rule-based), `map-headers`, `classify-allowance`, `qa` (job) and `summarise`

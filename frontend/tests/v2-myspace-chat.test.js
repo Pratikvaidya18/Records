@@ -12,7 +12,7 @@ const mounted = [];
 afterEach(() => { while (mounted.length) { try { mounted.pop().unmount(); } catch { /* already unmounted */ } } vi.useRealTimers(); vi.unstubAllGlobals(); document.body.innerHTML = ''; window.history.replaceState(null, '', '/'); });
 
 const mountAt = async (...a) => { const r = await mountRaw(...a); mounted.push(r.w); return r; };
-const wide = () => vi.stubGlobal('matchMedia', q => ({matches: /1200px/.test(q), media: q, addEventListener() {}, removeEventListener() {}}));
+const wide = () => vi.stubGlobal('matchMedia', q => ({matches: /1281px/.test(q), media: q, addEventListener() {}, removeEventListener() {}}));
 const READ = ['workspace.read', 'run.read', 'source.read', 'mapping.read', 'validation.read', 'output.read', 'repository.read', 'inspection.read', 'return.read', 'obligation.read', 'location.read', 'organization.read', 'approval.read', 'billing.read', 'applicability.read'];
 const ADMIN = [...READ, 'source.write', 'validation.run', 'output.create', 'return.write'];
 const me = (caps, role = 'company_admin', label = 'Company administrator') => ({me: {role, role_label: label, workspace: 'company', capabilities: caps, location_ids: []}});

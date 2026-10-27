@@ -56,6 +56,7 @@ type Server struct {
 	admin      adminRuntime     // phase 2: administration (admin_routes.go)
 	quick      quickRuntime     // phase 2 Q: saved preset schedule (bundle_saved.go)
 	cc         ccHolder         // workstream Y: contractor compliance (ccompliance*.go)
+	dr         drHolder         // workstream DR: document review service (docreview*.go)
 	alerts     alertsHolder     // phase 2 N: compliance alerts and reminders (alerts.go)
 	conns      connectorsHolder // workstream I: connectors (connectors.go)
 	pg         *pgDocs          // PostgreSQL store when RECORDS_STORE=postgres (docstore_pg.go)
@@ -143,6 +144,7 @@ func (s *Server) close() {
 	s.stopAlerts()     // phase 2 N: reminder scheduler (alerts.go)
 	s.stopBulk()       // workstream U: bulk import jobs (bulk_import.go)
 	s.stopConnectors() // workstream I: scheduled connector syncs (connectors.go)
+	s.stopDocReview()  // workstream DR: review passes and webhook deliveries (docreview_store.go)
 	if s.pg != nil {   // after every writer has stopped
 		unregisterDocRoot(s.cfg.DataDir)
 		s.pg.close()
@@ -213,9 +215,9 @@ func (s *Server) routes() {
 	rt.addCap("GET", "/returns/{id}/files/{name}", "output.read", s.handleReturnFile)
 	// MySpace conversation: each user's own transcript (myspace.go). Every
 	// signed-in role, auditors included, may keep their own history.
-	rt.addCap("GET", "/myspace/conversation", "workspace.read", s.handleGetConversation)
-	rt.addCap("POST", "/myspace/messages", "workspace.read", s.handlePostMessage)
-	rt.addCap("DELETE", "/myspace/conversation", "workspace.read", s.handleClearConversation)
+	rt.addCap("GET", "/myspace/conversation", "myspace.use", s.handleGetConversation)
+	rt.addCap("POST", "/myspace/messages", "myspace.use", s.handlePostMessage)
+	rt.addCap("DELETE", "/myspace/conversation", "myspace.use", s.handleClearConversation)
 	// statutory display notices and abstracts (notices.go)
 	s.noticeRoutes()
 	s.registerServiceRoutes()      // phase 2 C: managed service and return workbench (service.go, workbench.go)
@@ -243,6 +245,7 @@ func (s *Server) routes() {
 	s.registerContractorComplianceRoutes()
 	s.registerServiceClientRoutes() // reusable services called through their client (services_client.go)
 	s.registerAIRoutes()            // workstream AI: self-hosted models, assistant fallback, mapping assist, OCR vision, advisory drafts (ai_*.go)
+	s.registerDocReviewRoutes()     // workstream DR: document review service (docreview_http.go)
 }
 
 // repoErr maps repository errors to API errors (ErrNotFound → 404).

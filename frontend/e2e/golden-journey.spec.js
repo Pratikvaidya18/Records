@@ -218,7 +218,8 @@ test('GJ-03 a revised file: the template is matched, drift is shown and only the
   expect(up.status).toBe(201)
   expect(up.body.template_matches.find(m => m.id === S.template)?.overlap_pct).toBeGreaterThanOrEqual(80)
   const v = (await api.get(`/mapping/uploads/${up.body.id}?template_id=${S.template}`)).body
-  expect(v.template.drift).toEqual({ changed: true, missing_in_file: ['net pay', 'skill'], new_in_file: ['Net Salary', 'OT Hours'] })
+  // PG-L06: OT Hours carries only zeros, so it is counted apart as a new empty column
+  expect(v.template.drift).toMatchObject({ changed: true, missing_in_file: ['net pay', 'skill'], new_in_file: ['Net Salary'], renamed: [], new_empty_columns: 1 })
   expect(v.columns.filter(c => c.source !== 'template').map(c => c.header).sort()).toEqual(['Net Salary', 'OT Hours'])
   const m = Object.fromEntries(v.columns.map(c => [c.header, c.target]))
   expect(m['Net Salary']).toBe('net_paid')
@@ -487,7 +488,7 @@ test('GJ-10 a missing-information request is answered by another member and crea
   expect(res.body.resolved_bundle_id).toBeTruthy()
 })
 
-test('GJ-11 approved by a different user, delivered by link, the receipt recorded', async ({ browser }) => {
+test('GJ-11 approved by a different user, signed digitally and by hand (D-025), delivered by link, the receipt recorded', async ({ browser }) => {
   const early = await api.post('/delivery/links', { subject_type: 'bundle', subject_id: S.bundle.id, recipient: { kind: 'external', name: 'Synthetic Auditor' } })
   expect(early.status).toBe(409)
   const ap = await api.post('/approvals', { subject_type: 'bundle', subject_id: S.bundle.id, reviewer_id: S.revId, note: 'October 2025 registers' })
@@ -504,6 +505,41 @@ test('GJ-11 approved by a different user, delivered by link, the receipt recorde
   expect(dec.body.decided_by_name).toContain('Golden reviewer')
   S.rapi = rapi
   S.rctx = rc
+  // D-025 (enforced): nothing is delivered or locked while a register is unsigned
+  let sig = (await api.get(`/bundles/${S.bundle.id}/signatures`)).body
+  expect(sig).toMatchObject({ blocked: true, enforcement: 'enforce' })
+  expect(sig.unsigned).toBe(sig.registers.length)
+  const undelivered = await api.post('/delivery/links', { subject_type: 'bundle', subject_id: S.bundle.id, recipient: { kind: 'external', name: 'Synthetic Auditor' } })
+  expect(undelivered.status).toBe(409)
+  expect(undelivered.body.code).toBe('unsigned_registers')
+  const unlocked = await rapi.post(`/bundles/${S.bundle.id}/lock`, { confirm: true, comment: 'unsigned' })
+  expect(unlocked.status).toBe(409)
+  expect(unlocked.body.code).toBe('unsigned_registers')
+  // sign in the pack page: one register by hand (scan of its signed pages), the rest digitally with the test certificate
+  await freshPage()
+  await page.goto(`/records/workspace/runs/${S.bundle.id}/delivery`) // the sign step is part of Delivery
+  const box = page.locator('[data-test=bundle-sign]')
+  await expect(box.locator('[data-test=bs-blocker]')).toBeVisible({ timeout: 30_000 })
+  const scanFile = path.join(outDir, `golden-signed-scan-${runTag}.pdf`)
+  fs.writeFileSync(scanFile, (await api.get(`/bundles/${S.bundle.id}/files/${sig.registers[0].n}`)).body)
+  await box.locator('[data-test=bs-hand] summary').click()
+  await box.getByLabel('Signed by').fill('Asha Rao (synthetic signatory)')
+  await box.locator(`[data-test=bs-scan-${sig.registers[0].n}]`).setInputFiles(scanFile)
+  await expect(box.locator('[data-test=bs-msg]')).toContainText(`Register ${sig.registers[0].n} recorded as signed by hand`)
+  await box.locator('[data-test=bs-sign]').click()
+  await expect(box.locator('[data-test=bs-msg]')).toContainText(/Signed \d+ register\(s\) as version 1/, { timeout: 120_000 })
+  await shot(page, '11-signed')
+  // registers the employer may not sign (a contractor's own) are signed by hand by that party and scanned
+  sig = (await api.get(`/bundles/${S.bundle.id}/signatures`)).body
+  for (const r of sig.registers.filter(x => !x.signed)) {
+    const up = await api.call('POST', `/bundles/${S.bundle.id}/items/${r.n}/hand-signed`, { multipart: { file: { name: 'signed-pages.pdf', mimeType: 'application/pdf', buffer: fs.readFileSync(scanFile) }, signatory: 'Contractor signatory (synthetic)' } })
+    expect(up.status, JSON.stringify(up.body)).toBe(201)
+  }
+  sig = (await api.get(`/bundles/${S.bundle.id}/signatures`)).body
+  expect(sig).toMatchObject({ blocked: false, unsigned: 0 })
+  const kinds = sig.registers.map(r => r.signed)
+  expect(kinds).toContain('digital')
+  expect(kinds).toContain('hand')
   const ln = await api.post('/delivery/links', { subject_type: 'bundle', subject_id: S.bundle.id, expires_in_hours: 48, note: 'October registers', recipient: { kind: 'external', name: 'Synthetic Auditor', email: 'auditor@example.test' } })
   expect(ln.status, JSON.stringify(ln.body)).toBe(201)
   const tok = ln.body.token || String(ln.body.url).split('/').pop()
@@ -515,17 +551,49 @@ test('GJ-11 approved by a different user, delivered by link, the receipt recorde
   const papi = new Api(pub.request)
   const info = await papi.get('/shared/' + tok)
   expect(info.body.approved).toBe(true)
-  const dl = await papi.get(`/shared/${tok}/download`)
-  expect(dl.status).toBe(200)
-  expect(sha256(dl.body)).toBe(S.bundle.zip_sha256)
+  // D-025: the recipient downloads the signed registers, not the unsigned render
+  expect(ln.body).toMatchObject({ signed_pack: true, artefact_sha256: info.body.artefact_sha256, approval_id: ap.body.id, version_hash: ap.body.version_hash })
+  expect(info.body).toMatchObject({ signed_pack: true, approved_sha256: S.bundle.zip_sha256 })
+  expect(info.body.artefact_sha256).not.toBe(S.bundle.zip_sha256)
+  await expect(ppage.locator('[data-test=shared-signed]')).toContainText('SIGNATURES-MANIFEST.json')
+  const [download] = await Promise.all([ppage.waitForEvent('download'), ppage.getByRole('button', { name: 'Download file' }).click()])
+  expect(download.suggestedFilename()).toMatch(/-signed\.zip$/)
+  const got = fs.readFileSync(await download.path())
+  expect(sha256(got)).toBe(info.body.artefact_sha256)
   await pub.close()
+  const files = readZip(got)
+  const man = JSON.parse(files.get('SIGNATURES-MANIFEST.json').toString('utf8'))
+  expect(man.approved).toMatchObject({ approval_id: ap.body.id, version_hash: ap.body.version_hash, zip_sha256: S.bundle.zip_sha256 })
+  expect(man.registers).toHaveLength(sig.registers.length)
+  expect(man.unsigned).toBe(0)
+  expect(man.digital).toBeGreaterThan(0)
+  expect(man.hand).toBeGreaterThan(0)
+  const state = Object.fromEntries(sig.registers.map(r => [r.n, r.signed]))
+  const scanBytes = fs.readFileSync(scanFile)
+  for (const m of man.registers) {
+    const f = files.get(m.path)
+    expect(f, `register ${m.n} in the pack`).toBeTruthy()
+    expect(sha256(f), `register ${m.n} hash`).toBe(m.sha256)
+    expect(m.signature, `register ${m.n} signature`).toBe(state[m.n])
+    if (m.signature === 'digital') {
+      expect(m.format).toBe('PAdES (ETSI.CAdES.detached)')
+      expect(f.toString('latin1')).toContain('/ETSI.CAdES.detached')
+      expect(m.sha256).not.toBe(m.approved_sha256)
+    } else {
+      expect(f.equals(scanBytes), `register ${m.n} is the uploaded scan`).toBe(true)
+    }
+  }
   const rcpt = (await api.get('/delivery/receipts?subject_id=' + S.bundle.id)).body.receipts
   expect(rcpt).toHaveLength(1)
-  expect(rcpt[0]).toMatchObject({ channel: 'link', approved: true, artefact_sha256: S.bundle.zip_sha256 })
+  expect(rcpt[0]).toMatchObject({ channel: 'link', approved: true, artefact_sha256: info.body.artefact_sha256 })
+  // the approval keeps its decision and hash and records the signed pack made from it
+  const apv = (await api.get(`/approvals/${ap.body.id}`)).body
+  expect(apv).toMatchObject({ status: 'approved', version_hash: ap.body.version_hash })
+  expect(apv.signed_copies.map(c => c.sha256)).toEqual([info.body.artefact_sha256])
   expect(rcpt[0].who_label).toContain('Synthetic Auditor')
 })
 
-test('GJ-12 locked as final, the binder holds every register and return, the audit trail verifies', async () => {
+test('GJ-12 locked as final, the signed registers are the registers of record, the binder holds every register and return, the audit trail verifies', async () => {
   // a preparer cannot lock; the approver locks the approved version as final
   const pc = await ctx.browser().newContext()
   const papi = new Api(pc.request)
@@ -539,6 +607,26 @@ test('GJ-12 locked as final, the binder holds every register and return, the aud
   await S.rctx.close()
   expect((await api.post(`/bundles/${S.bundle.id}/lock`, { confirm: true, comment: 'again' })).status).toBe(409)
   expect((await api.get(`/bundles/${S.bundle.id}/lock`)).body.intact).toBe(true)
+  // D-025: the latest signed copy of each register is the employer's register of record
+  const done = S.bundle.items.filter(x => x.status === 'done').length
+  // with a retention period of 36 months, each record is kept until its signing date plus three years
+  const ret = await api.put('/privacy/retention', { bundles_months: 36, datasets_months: 0 })
+  expect(ret.status, JSON.stringify(ret.body)).toBe(200)
+  const recs = (await api.get(`/registers-of-record?period=${P}`)).body.registers
+  expect(recs).toHaveLength(done)
+  expect(new Set(recs.map(r => r.signed))).toEqual(new Set(['digital', 'hand']))
+  for (const r of recs) expect(r.keep_until, `retention of ${r.title}`).toBe(`${Number(r.signed_at.slice(0, 4)) + 3}${r.signed_at.slice(4, 10)}`)
+  const dig = recs.find(r => r.signed === 'digital')
+  const file = await api.get(dig.download.replace(/^\/api\/v2/, ''))
+  expect(file.status).toBe(200)
+  expect(file.body.subarray(0, 5).toString()).toBe('%PDF-')
+  expect(file.body.toString('latin1')).toContain('/ByteRange')
+  await freshPage()
+  await page.goto('/records/workspace/inspection-packs/new')
+  const ror = page.locator('[data-test=registers-of-record]')
+  await expect(ror).toBeVisible({ timeout: 30_000 })
+  await ror.scrollIntoViewIfNeeded()
+  await shot(page, '12-registers-of-record')
   const bz = await api.get(`/binder/export.zip?period_from=${P}&period_to=${P}&include=registers,returns,records`)
   expect(bz.status).toBe(200)
   const files = readZip(bz.body)

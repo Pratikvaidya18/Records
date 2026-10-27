@@ -46,10 +46,13 @@ type Response[T any] struct {
 // ClassifyDocumentRequest describes a document by its title, text and
 // table headings (any may be empty, not all).
 type ClassifyDocumentRequest struct {
-	Title      string   `json:"title,omitempty"`
-	Text       string   `json:"text,omitempty"`
-	Headers    []string `json:"headers,omitempty"`
-	OnBehalfOf string   `json:"on_behalf_of,omitempty"` // Records user id; Records' own account only
+	Title   string   `json:"title,omitempty"`
+	Text    string   `json:"text,omitempty"`
+	Headers []string `json:"headers,omitempty"`
+	// Types, when given, are the caller's own document types to choose
+	// from (for example Document Review's); the result then names one.
+	Types      []TypeOption `json:"types,omitempty"`
+	OnBehalfOf string       `json:"on_behalf_of,omitempty"` // Records user id; Records' own account only
 }
 
 type DocumentCandidate struct {
@@ -64,6 +67,19 @@ type DocumentCandidate struct {
 type DocumentType struct {
 	Best       DocumentCandidate   `json:"best"`
 	Candidates []DocumentCandidate `json:"candidates"`
+	Type       string              `json:"type,omitempty"` // one of the request's Types
+	TypeScores []TypeScore         `json:"type_scores,omitempty"`
+}
+
+// TypeOption is one document type a caller offers, with what it contains.
+type TypeOption struct {
+	ID          string `json:"id"`
+	Description string `json:"description"`
+}
+
+type TypeScore struct {
+	ID    string  `json:"id"`
+	Score float64 `json:"score"`
 }
 
 // ExtractRequest is one page image (PNG or JPEG).

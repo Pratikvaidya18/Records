@@ -47,6 +47,7 @@ async function download() {
         <dt>File</dt><dd>{{ SUBJECT_LABEL[info.subject_type] || info.subject_type }} · {{ info.file_name }}</dd>
         <dt>SHA-256</dt><dd class="r-mono r-xs">{{ info.artefact_sha256 }}</dd>
         <dt>Approved version</dt><dd class="r-mono r-xs">{{ info.version_hash }}</dd>
+        <template v-if="info.signed_pack"><dt>Signatures</dt><dd data-test="shared-signed">Signed registers: each register is its signed copy (digital signature or the scan of the pages signed by hand), listed in SIGNATURES-MANIFEST.json with its hash. Approved ZIP SHA-256 <span class="r-mono r-xs">{{ info.approved_sha256 }}</span></dd></template>
         <dt>Link expires</dt><dd>{{ dateLabel(info.expires_at) }}</dd>
         <template v-if="info.message"><dt>Message</dt><dd>{{ info.message }}</dd></template>
       </dl>

@@ -197,6 +197,7 @@ func aiCachedClient(cfg aiclient.Config) *aiclient.Client {
 // ---------- routes ----------
 
 func (s *Server) registerAIRoutes() {
+	s.SetDocReviewClassifier(aiDocClassifier{s: s}) // ai_docreview.go: suggestions only; rules when AI is off
 	rt := s.router
 	rt.addCap("GET", "/ai/status", "workspace.read", s.handleAIStatus)
 	rt.addCap("POST", "/ai/ask", "workspace.read", s.handleAIAsk)                                        // ai_assistant.go

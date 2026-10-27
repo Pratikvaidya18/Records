@@ -39,6 +39,13 @@ func ruleAddMonths(d string, n int) string {
 
 // ruleHeadcount is the number of distinct employees with a record at a location in a period.
 func (c *vctx) ruleHeadcount() map[[2]string]int {
+	if c.headcount == nil {
+		c.headcount = c.ruleHeadcountSlow() // per run; callers only read it
+	}
+	return c.headcount
+}
+
+func (c *vctx) ruleHeadcountSlow() map[[2]string]int {
 	seen := map[[3]string]bool{}
 	out := map[[2]string]int{}
 	for _, p := range c.recs {
@@ -1067,7 +1074,7 @@ func init() {
 			if e.SkillCategory != "" {
 				return nil, true
 			}
-			for _, p := range c.recs {
+			for _, p := range c.ruleRecsBy()[e.Code] {
 				if p.emp == e && p.loc != nil && c.mwSkill(p) != "" {
 					return nil, true
 				}
@@ -1129,7 +1136,7 @@ func init() {
 		for _, e := range emps {
 			if e.SkillCategory == "" {
 				mapped := false
-				for _, p := range c.recs {
+				for _, p := range c.ruleRecsBy()[e.Code] {
 					if p.emp == e && p.loc != nil && c.mwSkill(p) != "" {
 						mapped = true
 						break

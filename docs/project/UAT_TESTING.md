@@ -30,7 +30,7 @@ docker compose logs -f records      # wait for "Synthetic development API on htt
 
 - The service listens on `127.0.0.1:8080` of the UAT host only. Put a TLS reverse proxy (nginx, Caddy) in front of it for testers, then set `RECORDS_SECURE_COOKIES: "true"` in `deploy/compose.yaml`.
 - To mark the server as UAT (a banner on every signed-in screen lists the settings that differ from production), add `RECORDS_ENV: "uat"` under `environment:` in `deploy/compose.yaml` or in a `compose.override.yaml`.
-- Optional, for the signing checks in 3.9: mount a throwaway test certificate and set `RECORDS_SIGN_PROVIDER: "pem"`, `RECORDS_SIGN_CERT_FILE` and `RECORDS_SIGN_KEY_FILE` (see `docs/project/DECISIONS.md`, signing). Never use a real DSC on UAT. Without it, Employee documents says "Signing is off".
+- For the signing checks in 3.7 and 3.9: mount a throwaway test certificate and set `RECORDS_SIGN_PROVIDER: "pem"`, `RECORDS_SIGN_CERT_FILE` and `RECORDS_SIGN_KEY_FILE` (see `docs/project/DECISIONS.md`, signing). Never use a real DSC on UAT. Without it, Employee documents says "Signing is off". Signatures are enforced by default (D-025, `signing.enforcement`), so without a certificate a pack can only be locked or delivered once every register has a hand-signed scan.
 - Behind a TLS-intercepting proxy the build needs the proxy build args and `--secret id=extra_ca,src=<ca-bundle>` (see the header of `deploy/Dockerfile`).
 - Data lives in the `records-pg` (state) and `records-data` (files) volumes. To start again from a clean demo: `docker compose down -v && docker compose up -d`.
 - Health check: `curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/api/v2/plans` returns `200` (there is no separate health endpoint).
@@ -118,13 +118,17 @@ Record each step as Pass / Fail / Blocked with a note. "Expected" is what the sc
 | 3 | reviewer.demo → My approvals → **Decide** → Approve with a note | Approved with the note; downloads of that exact version are released |
 | 4 | Change the data, regenerate, try to approve the old version | Refused as superseded, naming what changed |
 
-### 3.7 Missing information and delivery
+### 3.7 Missing information, signing and delivery
 | # | Step | Expected |
 |---|---|---|
 | 1 | From a pack, request a missing field (e.g. bank IFSC) from a member | The request lists the employees; the assignee answers in the app |
 | 2 | Validate the answers | A new dataset version (v2); the original is unchanged |
 | 3 | Regenerate from v2, then **resolve** the request | Resolved, naming the bundle that uses the answers (before regenerating, resolve is refused) |
-| 4 | Deliver an approved pack by link to an external recipient | The link page shows the file; the download equals the pack; a receipt is recorded |
+| 4 | Before signing, try to lock the approved pack or create a delivery link | Refused: "unsigned registers" (409), naming the registers still unsigned |
+| 5 | Run → **Delivery** step → *Signed by hand? Upload the scan of the signed pages*: enter "Signed by (name)" and upload a scan (PDF/PNG/JPEG) for one register | That register shows "hand"; the pack stays blocked while others are unsigned |
+| 6 | With a test certificate configured: **Sign N registers** | "Signed N register(s) as version 1" (test certificate); registers that only a contractor can sign still need a hand-signed scan |
+| 7 | When no register is unsigned: lock, then deliver the pack by link to an external recipient | Lock succeeds; the link page says the registers are signed; the download (`…-signed.zip`) holds each register as its signed copy (digitally signed PDF, or the uploaded scan) and `SIGNATURES-MANIFEST.json` with each register's signature status and hash and the approved ZIP's hash; its SHA-256 is the one on the link page; a receipt is recorded |
+| 8 | Inspection pack (`/records/workspace/inspection-packs/new`) → **Registers of record** | Each signed register with how it was signed (digital or hand), the signatory, the keep-until date and a download; a digital one verifies in **Check a signed PDF** |
 
 ### 3.8 Contractor compliance
 | # | Step | Expected |
