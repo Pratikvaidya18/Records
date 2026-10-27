@@ -244,6 +244,7 @@ func (s *Server) routes() {
 	// workstream Y: contractor compliance (ccompliance.go)
 	s.registerContractorComplianceRoutes()
 	s.registerServiceClientRoutes() // reusable services called through their client (services_client.go)
+	s.registerAIRoutes()            // workstream AI: self-hosted models, assistant fallback, mapping assist, OCR vision, advisory drafts (ai_*.go)
 	s.registerDocReviewRoutes()     // workstream DR: document review service (docreview_http.go)
 }
 

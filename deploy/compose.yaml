@@ -50,6 +50,22 @@ services:
     read_only: true
     tmpfs: ["/tmp"]
     security_opt: ["no-new-privileges:true"]
+    # Optional self-hosted AI (docs/project/AI.md, D-026). Start with
+    #   docker compose --profile ai up            (CPU: llama.cpp, Qwen2.5-1.5B + bge-m3)
+    #   docker compose --profile ai-vision up     (adds Qwen2.5-VL-7B for scanned pages)
+    #   docker compose --profile ai-gpu up        (GPU: vLLM, Qwen2.5-7B; needs the NVIDIA runtime)
+    # then switch AI on in Settings and decisions -> Providers -> AI models, or set the
+    # RECORDS_AI_* variables below. Models are fetched and checked by deploy/ai/fetch-models.sh.
+    # Without a profile nothing AI runs and every feature keeps its rule-based path.
+    # environment (uncomment with the ai profile):
+    #   RECORDS_AI_URL: "http://ai-chat:8080/v1"
+    #   RECORDS_AI_CHAT_MODEL: "qwen2.5-1.5b-instruct"
+    #   RECORDS_AI_EMBED_URL: "http://ai-embed:8080/v1"
+    #   RECORDS_AI_EMBED_MODEL: "bge-m3"
+    #   RECORDS_AI_API_KEY: "${RECORDS_AI_API_KEY}"
+    #   RECORDS_AI_TIMEOUT_SECONDS: "120"
+    networks: [default, ai]
+
   # Reusable services as a separate container (docs/project/SERVICES.md):
   #   docker compose --profile services up -d
   # Records keeps hosting them in process unless RECORDS_SVC_URL is set on it
@@ -71,16 +87,72 @@ services:
     read_only: true
     tmpfs: ["/tmp"]
     security_opt: ["no-new-privileges:true"]
+    networks: [default, ai] # hosts /svc/ai/v1 when run as a separate container
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8090/healthz || exit 1"]
       interval: 10s
       timeout: 3s
       retries: 10
+  # llama.cpp server b6800 (MIT), pinned by digest. CPU. One model per server.
+  ai-chat:
+    profiles: ["ai"]
+    image: ghcr.io/ggml-org/llama.cpp:server-b6800@sha256:175302c5a84cf79aab7aea6b9b036f914d31d78bb007b7fed0d2ee33cf5d1a72
+    command: ["-m", "/models/qwen2.5-1.5b-instruct-q4_k_m.gguf", "--alias", "qwen2.5-1.5b-instruct", "--host", "0.0.0.0", "--port", "8080",
+              "-c", "8192", "--jinja", "--api-key-file", "/run/secrets/ai_api_key", "--no-webui"]
+    volumes: ["./ai/models:/models:ro"]
+    secrets: [ai_api_key]
+    networks: [ai]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    deploy: {resources: {limits: {cpus: "4", memory: 4g}}}
+
+  ai-embed:
+    profiles: ["ai"]
+    image: ghcr.io/ggml-org/llama.cpp:server-b6800@sha256:175302c5a84cf79aab7aea6b9b036f914d31d78bb007b7fed0d2ee33cf5d1a72
+    command: ["-m", "/models/bge-m3-Q8_0.gguf", "--alias", "bge-m3", "--embedding", "--pooling", "cls", "--host", "0.0.0.0", "--port", "8080",
+              "-c", "2048", "-b", "2048", "-ub", "2048", "--api-key-file", "/run/secrets/ai_api_key", "--no-webui"]
+    volumes: ["./ai/models:/models:ro"]
+    secrets: [ai_api_key]
+    networks: [ai]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    deploy: {resources: {limits: {cpus: "2", memory: 2g}}}
+
+  ai-vision:
+    profiles: ["ai-vision"]
+    image: ghcr.io/ggml-org/llama.cpp:server-b6800@sha256:175302c5a84cf79aab7aea6b9b036f914d31d78bb007b7fed0d2ee33cf5d1a72
+    command: ["-m", "/models/Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf", "--mmproj", "/models/mmproj-Qwen2.5-VL-7B-Instruct-Q8_0.gguf",
+              "--alias", "qwen2.5-vl-7b-instruct", "--host", "0.0.0.0", "--port", "8080", "-c", "8192", "--jinja",
+              "--api-key-file", "/run/secrets/ai_api_key", "--no-webui"]
+    volumes: ["./ai/models:/models:ro"]
+    secrets: [ai_api_key]
+    networks: [ai]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    deploy: {resources: {limits: {cpus: "8", memory: 10g}}}
+
+  # vLLM v0.11.0 (Apache-2.0), pinned by digest. GPU (24 GB+ for 7B in bf16).
+  ai-chat-gpu:
+    profiles: ["ai-gpu"]
+    image: vllm/vllm-openai:v0.11.0@sha256:014a95f21c9edf6abe0aea6b07353f96baa4ec291c427bb1176dc7c93a85845c
+    command: ["--model", "/models/Qwen2.5-7B-Instruct", "--served-model-name", "qwen2.5-7b-instruct", "--host", "0.0.0.0", "--port", "8080",
+              "--max-model-len", "16384", "--disable-log-requests"]
+    environment: {VLLM_API_KEY: "${RECORDS_AI_API_KEY:-}", HF_HUB_OFFLINE: "1", VLLM_NO_USAGE_STATS: "1", DO_NOT_TRACK: "1"}
+    volumes: ["./ai/models:/models:ro"]
+    networks: [ai]
+    ipc: host
+    deploy: {resources: {reservations: {devices: [{driver: nvidia, count: 1, capabilities: [gpu]}]}}}
+
+networks:
+  default: {}
+  # The model servers have no route out: an internal network only the API joins.
+  ai: {internal: true}
 secrets:
   postgres_password: { file: ./secrets/postgres_password }
   records_pg_dsn: { file: ./secrets/records_pg_dsn }
   svc_accounts: { file: ./secrets/svc_accounts.json }
   svc_entitlement_key: { file: ./secrets/svc_entitlement_key }
+  ai_api_key: { file: ./ai/api_key }
 volumes:
   records-data: {}
   records-pg: {}

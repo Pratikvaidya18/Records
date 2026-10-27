@@ -1,0 +1,282 @@
+[
+ {
+  "name": "Basic Salary (Monthly)",
+  "expect": "basic"
+ },
+ {
+  "name": "Bsc Pay",
+  "expect": "basic"
+ },
+ {
+  "name": "BASIC+",
+  "expect": "basic"
+ },
+ {
+  "name": "Mool Vetan Rs",
+  "expect": "basic"
+ },
+ {
+  "name": "मूल वेतन (मासिक)",
+  "expect": "basic"
+ },
+ {
+  "name": "Basic Wage Rate",
+  "expect": "basic"
+ },
+ {
+  "name": "Base Salary Component",
+  "expect": "basic"
+ },
+ {
+  "name": "D.A. (Variable)",
+  "expect": "da"
+ },
+ {
+  "name": "Dearness Allow",
+  "expect": "da"
+ },
+ {
+  "name": "VDA Amount",
+  "expect": "da"
+ },
+ {
+  "name": "Mehangai Bhatta",
+  "expect": "da"
+ },
+ {
+  "name": "महंगाई भत्ता राशि",
+  "expect": "da"
+ },
+ {
+  "name": "Cost of Living Adj.",
+  "expect": "da"
+ },
+ {
+  "name": "Spl DA",
+  "expect": "da"
+ },
+ {
+  "name": "H.R.A",
+  "expect": "hra"
+ },
+ {
+  "name": "House Rent",
+  "expect": "hra"
+ },
+ {
+  "name": "Makan Bhada Bhatta",
+  "expect": "hra"
+ },
+ {
+  "name": "मकान भत्ता",
+  "expect": "hra"
+ },
+ {
+  "name": "Rent Allow.",
+  "expect": "hra"
+ },
+ {
+  "name": "HRA @40%",
+  "expect": "hra"
+ },
+ {
+  "name": "Housing Allowance",
+  "expect": "hra"
+ },
+ {
+  "name": "Conv. Allow",
+  "expect": "conveyance"
+ },
+ {
+  "name": "Transport Allw",
+  "expect": "conveyance"
+ },
+ {
+  "name": "Travelling Allowance",
+  "expect": "conveyance"
+ },
+ {
+  "name": "Vahan Bhatta Rs",
+  "expect": "conveyance"
+ },
+ {
+  "name": "यात्रा भत्ता राशि",
+  "expect": "conveyance"
+ },
+ {
+  "name": "Commute Allowance",
+  "expect": "conveyance"
+ },
+ {
+  "name": "Local Conveyance",
+  "expect": "conveyance"
+ },
+ {
+  "name": "Spl. Allow.",
+  "expect": "special"
+ },
+ {
+  "name": "Special Allw (Fixed)",
+  "expect": "special"
+ },
+ {
+  "name": "Flexi Pay",
+  "expect": "special"
+ },
+ {
+  "name": "Personal Pay",
+  "expect": "special"
+ },
+ {
+  "name": "विशेष भत्ता राशि",
+  "expect": "special"
+ },
+ {
+  "name": "Vishesh Bhatta Amt",
+  "expect": "special"
+ },
+ {
+  "name": "Spl Pay",
+  "expect": "special"
+ },
+ {
+  "name": "O.T. Wages",
+  "expect": "overtime"
+ },
+ {
+  "name": "OT Amt",
+  "expect": "overtime"
+ },
+ {
+  "name": "Overtime Earnings",
+  "expect": "overtime"
+ },
+ {
+  "name": "Extra Duty Hours Pay",
+  "expect": "overtime"
+ },
+ {
+  "name": "ओवरटाइम राशि",
+  "expect": "overtime"
+ },
+ {
+  "name": "Double OT",
+  "expect": "overtime"
+ },
+ {
+  "name": "Overtime Payment",
+  "expect": "overtime"
+ },
+ {
+  "name": "Bonus (Statutory)",
+  "expect": "bonus"
+ },
+ {
+  "name": "Diwali Bonus Amt",
+  "expect": "bonus"
+ },
+ {
+  "name": "Annual Bonus Payout",
+  "expect": "bonus"
+ },
+ {
+  "name": "बोनस राशि",
+  "expect": "bonus"
+ },
+ {
+  "name": "Ex-Gratia Payment",
+  "expect": "bonus"
+ },
+ {
+  "name": "Festival Advance Bonus",
+  "expect": "bonus"
+ },
+ {
+  "name": "Prod. Bonus",
+  "expect": "bonus"
+ },
+ {
+  "name": "Leave Encash Amt.",
+  "expect": "leave_encashment"
+ },
+ {
+  "name": "EL Encashment Amt",
+  "expect": "leave_encashment"
+ },
+ {
+  "name": "PL Encash",
+  "expect": "leave_encashment"
+ },
+ {
+  "name": "Encashment of Earned Leave",
+  "expect": "leave_encashment"
+ },
+ {
+  "name": "छुट्टी का नकदीकरण",
+  "expect": "leave_encashment"
+ },
+ {
+  "name": "Leave Salary Payment",
+  "expect": "leave_encashment"
+ },
+ {
+  "name": "Med. Reimb.",
+  "expect": "reimbursement"
+ },
+ {
+  "name": "Telephone Reimb",
+  "expect": "reimbursement"
+ },
+ {
+  "name": "Uniform Allw",
+  "expect": "reimbursement"
+ },
+ {
+  "name": "Washing Allw",
+  "expect": "reimbursement"
+ },
+ {
+  "name": "Tool Kit Allowance",
+  "expect": "reimbursement"
+ },
+ {
+  "name": "Mobile Bill Reimbursement",
+  "expect": "reimbursement"
+ },
+ {
+  "name": "चिकित्सा प्रतिपूर्ति राशि",
+  "expect": "reimbursement"
+ },
+ {
+  "name": "Attendance Bonus Allowance",
+  "expect": "other"
+ },
+ {
+  "name": "Shift Allw",
+  "expect": "other"
+ },
+ {
+  "name": "Night Shift Allow.",
+  "expect": "other"
+ },
+ {
+  "name": "Misc. Allowance",
+  "expect": "other"
+ },
+ {
+  "name": "C.C.A.",
+  "expect": "other"
+ },
+ {
+  "name": "Prodn. Incentive",
+  "expect": "other"
+ },
+ {
+  "name": "Hardship Allw",
+  "expect": "other"
+ },
+ {
+  "name": "Other Allw",
+  "expect": "other"
+ }
+]

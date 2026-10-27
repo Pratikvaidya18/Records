@@ -1,0 +1,180 @@
+[
+ {
+  "file": "scan1_workmen.png",
+  "headers": [
+   "Sl",
+   "Emp Code",
+   "Name",
+   "Designation",
+   "Date of Joining"
+  ],
+  "rows": [
+   [
+    "1",
+    "SYN001",
+    "Kiran Shetty",
+    "Helper",
+    "01-04-2024"
+   ],
+   [
+    "2",
+    "SYN002",
+    "Meena Das",
+    "Packer",
+    "15-06-2024"
+   ],
+   [
+    "3",
+    "SYN003",
+    "Arjun Nair",
+    "Loader",
+    "02-01-2025"
+   ],
+   [
+    "4",
+    "SYN004",
+    "Farah Khan",
+    "Supervisor",
+    "10-03-2023"
+   ],
+   [
+    "5",
+    "SYN005",
+    "Ravi Kumar",
+    "Driver",
+    "21-11-2025"
+   ],
+   [
+    "6",
+    "SYN006",
+    "Lata Joshi",
+    "Helper",
+    "05-08-2026"
+   ]
+  ]
+ },
+ {
+  "file": "scan2_wages.png",
+  "headers": [
+   "Emp Code",
+   "Name",
+   "Days",
+   "Basic",
+   "DA",
+   "HRA",
+   "Gross",
+   "PF",
+   "Net"
+  ],
+  "rows": [
+   [
+    "SYN001",
+    "Kiran Shetty",
+    "26",
+    "12000",
+    "1500",
+    "2400",
+    "15900",
+    "1440",
+    "14460"
+   ],
+   [
+    "SYN002",
+    "Meena Das",
+    "24",
+    "11076",
+    "1385",
+    "2215",
+    "14676",
+    "1329",
+    "13347"
+   ],
+   [
+    "SYN003",
+    "Arjun Nair",
+    "26",
+    "13300",
+    "1600",
+    "2660",
+    "17560",
+    "1596",
+    "15964"
+   ],
+   [
+    "SYN004",
+    "Farah Khan",
+    "25",
+    "18000",
+    "2000",
+    "3600",
+    "23600",
+    "2160",
+    "21440"
+   ],
+   [
+    "SYN005",
+    "Ravi Kumar",
+    "22",
+    "10154",
+    "1269",
+    "2031",
+    "13454",
+    "1218",
+    "12236"
+   ]
+  ]
+ },
+ {
+  "file": "scan3_attendance.png",
+  "headers": [
+   "Emp Code",
+   "Name",
+   "Present",
+   "Absent",
+   "Leave",
+   "OT Hours"
+  ],
+  "rows": [
+   [
+    "SYN001",
+    "Kiran Shetty",
+    "24",
+    "1",
+    "1",
+    "6"
+   ],
+   [
+    "SYN002",
+    "Meena Das",
+    "22",
+    "2",
+    "2",
+    "0"
+   ],
+   [
+    "SYN003",
+    "Arjun Nair",
+    "25",
+    "0",
+    "1",
+    "12"
+   ],
+   [
+    "SYN004",
+    "Farah Khan",
+    "26",
+    "0",
+    "0",
+    "4"
+   ],
+   [
+    "SYN006",
+    "Lata Joshi",
+    "20",
+    "4",
+    "2",
+    "0"
+   ]
+  ]
+ }
+]

@@ -335,6 +335,11 @@ func ocrVLM(ctx context.Context, url, key, model string, png []byte) ([][]string
 	body, _ := json.Marshal(map[string]any{"model": model, "temperature": 0, "messages": []map[string]any{{"role": "user", "content": []map[string]any{
 		{"type": "text", "text": prompt},
 		{"type": "image_url", "image_url": map[string]string{"url": "data:image/png;base64," + base64.StdEncoding.EncodeToString(png)}}}}}})
+	// The provider's vision endpoint is an OpenAI-compatible base (…/v1, D-026);
+	// the intake setting may name the full chat-completions address.
+	if !strings.HasSuffix(strings.TrimRight(url, "/"), "/chat/completions") {
+		url = strings.TrimRight(url, "/") + "/chat/completions"
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(body))
 	if err != nil {
 		return nil, fmt.Errorf("vlm request: %w", err)
@@ -512,7 +517,7 @@ func ocrPages(ctx context.Context, dir, kind string, data []byte) ([]string, err
 // intakeOCR reads a scan or image into an .xlsx and its OCR record.
 func (s *Server) intakeOCR(ctx context.Context, a *authCtx, name, kind string, data []byte, wantVLM bool) (intakeResult, *OCRRecord, *apiError) {
 	bin, ok := ocrTesseractBin()
-	vlmURL, vlmKey := "", os.Getenv("RECORDS_OCR_VLM_KEY")
+	vlmURL, vlmKey, vlmModel := "", os.Getenv("RECORDS_OCR_VLM_KEY"), ""
 	_ = s.settingIfSet("", "intake.ocr_vlm_url", &vlmURL)
 	langs := "eng"
 	_ = s.settingIfSet("", "intake.ocr_languages", &langs)
@@ -527,6 +532,7 @@ func (s *Server) intakeOCR(ctx context.Context, a *authCtx, name, kind string, d
 		}
 		if o.Mode == "vision" && o.VisionURL != "" {
 			vlmURL, vlmKey, wantVLM = o.VisionURL, o.VisionKey, true
+			vlmModel = o.VisionModel
 		}
 	}
 	if !ok && (vlmURL == "" || !wantVLM) {
@@ -553,6 +559,9 @@ func (s *Server) intakeOCR(ctx context.Context, a *authCtx, name, kind string, d
 	_ = s.settingIfSet("", "intake.ocr_vlm_for_hard_scans", &hard)
 	model := "qwen2.5-vl-7b-instruct"
 	_ = s.settingIfSet("", "intake.ocr_vlm_model", &model)
+	if vlmModel != "" {
+		model = vlmModel
+	}
 
 	select {
 	case intakeSem <- struct{}{}:

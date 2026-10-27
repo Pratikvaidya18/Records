@@ -163,7 +163,7 @@ func TestProvidersTestConnection(t *testing.T) {
 	if r := e.persona("checker.demo@records.example").do("POST", "/settings/providers/email/test", map[string]any{}); r.Status != 403 {
 		t.Fatalf("checker without settings.write tested a provider: %d", r.Status)
 	}
-	if l := adm.do("GET", "/settings/providers", nil); l.Status != 200 || strings.Count(string(l.Body), `"adapter"`) != 7 {
+	if l := adm.do("GET", "/settings/providers", nil); l.Status != 200 || strings.Count(string(l.Body), `"adapter"`) != 8 {
 		t.Fatalf("providers list: %d %s", l.Status, l.Body)
 	}
 }

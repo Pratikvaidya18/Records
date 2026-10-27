@@ -11,6 +11,7 @@ import {monthOf, todayISO, sortPeriods} from './constants.js';
 import {approvalsAnswer, approveAnswer, unansweredAnswer, advisoryAnswer} from './chat-review.js'; // phase 2 B
 import {dueWeekAnswer, overdueAnswer, penaltyAnswer} from './chat-alerts.js'; // phase 2 N
 import {moduleAnswer} from './chat-modules.js'; // workstream I
+import {aiFeatureOn, aiAsk} from './ai.js'; // workstream AI: self-hosted model fallback (D-026)
 import {docReviewsAnswer} from './docreview.js'; // workstream DR
 
 export const CARD_LIMIT = 15 * 1024; // the server accepts 16 KB; keep a margin
@@ -430,8 +431,25 @@ function runStart(mode) {
     card: {type: 'runstart', mode, href: mode === 'inspection' ? P.inspection : P.run('context')}};
 }
 
-function fallback() {
-  return {text: 'I can only answer from your workspace data, and I did not recognise that request. Here is what I can do:', card: {type: 'fallback', chips: suggestions()}};
+/**
+ * Not recognised by the rule-based intents. When the self-hosted AI model is
+ * on, it drafts an answer from Records' own sources (labelled, cited, never
+ * acting); otherwise, or if it fails, the rule-based suggestions answer.
+ */
+async function fallback(p) {
+  let note = '';
+  if (p?.text && await aiFeatureOn('assistant')) {
+    try { return aiAnswerCard(await aiAsk(p.text)); } catch (e) { note = e?.code === 'ai_rate_limited' ? e.message + ' ' : ''; }
+  }
+  return {text: note + 'I can only answer from your workspace data, and I did not recognise that request. Here is what I can do:', card: {type: 'fallback', chips: suggestions()}};
+}
+
+/** The chat card for a POST /ai/ask result. */
+export function aiAnswerCard(r) {
+  const answered = r.status === 'answered';
+  const strip = x => ({id: x.id, kind: x.kind, title: clip(x.title, 120), ref: x.ref, href: x.href});
+  return {text: r.answer, card: {type: 'ai_answer', status: r.status, label: r.label, model: r.model,
+    citations: (r.citations || []).map(strip), sources: (r.sources || []).slice(0, 6).map(strip), chips: answered ? [] : suggestions().slice(0, 4)}};
 }
 
 /** Suggestion chips, filtered by what the role may do. */

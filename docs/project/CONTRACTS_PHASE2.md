@@ -614,6 +614,25 @@ reference. Then run, and paste the numbers into BULK_UPLOADS.md §5:
 (Tesseract runs too when it is installed). Tell U the endpoint and the results; U then sets
 `intake.ocr_vlm_url` / the OCR provider through maker-checker.
 
+## Workstream AI notes (self-hosted models, the AI service; D-026, AI.md)
+
+**The AI service.** `POST /svc/ai/v1/{classify-document, extract, check-format, check-completeness, map-headers,
+classify-allowance, qa, summarise}` on Z's shared host (SERVICES.md §2.3; spec `backend/aisvc/openapi.json`, also at
+`GET /svc/ai/v1/openapi.json`). Every response is `{result, status, confidence, reasons[], citations[],
+needs_human_confirmation, label, model, latency_ms}`. Go callers use `aisvc.Client` over `svc.Client`. Refusals:
+`409 ai_off` (use the rule-based path), `429` rate limit, `403` scope, tenant or `on_behalf_of`. Records' `/ai/*` screen
+routes call this service through the host (`s.aiService()`), never a model.
+**To Document Review.** Orchestrate `documents/classify` → `documents/extract` (images) → `documents/check-format` (the
+library format's columns) → `documents/check-completeness` (required fields, expected employees). Only
+`check-completeness` is rule-based (`needs_human_confirmation: false`); everything else needs a person to confirm.
+**To U (OCR).** The OCR provider's vision mode now carries `vision_url` as an OpenAI-compatible base (…/v1; `ocrVLM`
+appends `/chat/completions` when missing) and `vision_model` (`OCRSettings.VisionModel`, default
+`qwen2.5-vl-7b-instruct`). The AI service's `documents/extract` and the Data page's scan reader use the same vision
+model; U's Tesseract intake stays the default for uploaded scans. The `ai-vision` compose profile serves the model; benchmark numbers are in AI.md.
+**To B and F (classification).** `POST /ai/classify {name, key?, dataset_id?, period?}` suggests the component, its
+s.2(y) treatment with clause and its PF and ESI treatment with citations (`aicorpus/allowances.v1.json`); the facts step
+shows it as "AI suggestion" and "Use this suggestion" only fills the decision form. Saving the decision stays
+`PUT /facts/classification/{key}` (client-scoped), and the payroll name is learned as a synonym (S).
 ## Workstream DR notes (Document Review service)
 
 Full description: `docs/project/DOC_REVIEW.md`. **To every module:** call `/svc/docreview/v1` on Z's framework with an

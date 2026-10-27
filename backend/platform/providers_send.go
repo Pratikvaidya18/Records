@@ -179,11 +179,12 @@ func (s *Server) publicBaseURL() string {
 // OCRSettings is what the OCR engine (workstream U) reads; see
 // CONTRACTS_PHASE2.md, workstream K notes.
 type OCRSettings struct {
-	Enabled   bool   `json:"enabled"`
-	Mode      string `json:"mode"` // default | vision
-	Languages string `json:"languages"`
-	VisionURL string `json:"vision_url,omitempty"`
-	VisionKey string `json:"-"` // resolved from its reference; never logged or returned
+	Enabled     bool   `json:"enabled"`
+	Mode        string `json:"mode"` // default | vision
+	Languages   string `json:"languages"`
+	VisionURL   string `json:"vision_url,omitempty"`
+	VisionModel string `json:"vision_model,omitempty"` // workstream AI: the model the vision server serves
+	VisionKey   string `json:"-"`                      // resolved from its reference; never logged or returned
 }
 
 // OCRSettings returns the stored OCR provider; ok=false when none is stored
@@ -196,6 +197,7 @@ func (s *Server) OCRSettings() (OCRSettings, bool) {
 	o := OCRSettings{Enabled: c.Enabled, Mode: c.Mode, Languages: c.Fields["languages"]}
 	if c.Enabled && c.Mode == "vision" {
 		o.VisionURL, o.VisionKey = c.Fields["vision_url"], providerResolveRef(c.Fields["vision_key"], false)
+		o.VisionModel = c.Fields["vision_model"]
 	}
 	return o, true
 }

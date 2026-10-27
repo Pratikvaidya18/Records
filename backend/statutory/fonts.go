@@ -3,8 +3,10 @@ package statutory
 import (
 	"crypto/sha256"
 	"embed"
+	"encoding/base64"
 	"encoding/hex"
 	"fmt"
+	"strings"
 	"unicode"
 
 	"interim-registers/render"
@@ -103,4 +105,77 @@ func scriptFontByName(s string) (scriptFont, bool) {
 		}
 	}
 	return scriptFont{}, false
+}
+
+// PrintFonts is the pinned font set a printed document needs for its text:
+// @font-face rules, the CSS font-family stack and the PDF families the
+// printed file may and must embed.
+type PrintFonts struct {
+	CSS      string
+	Stack    string
+	Allowed  []string
+	Required []string
+	Scripts  []string
+}
+
+// PinnedPrintFonts picks, for text, the pinned faces that render every
+// character the way registers do (classifyRune): Liberation Sans for Latin,
+// the vendored Noto faces for Indic scripts, Noto Sans Kannada for Kannada.
+// A character no pinned face covers is an error naming it, so a document is
+// never printed in a fallback font.
+func PinnedPrintFonts(text string) (PrintFonts, error) {
+	var pf PrintFonts
+	m, err := render.PinnedMetrics()
+	if err != nil {
+		return pf, err
+	}
+	used := map[string]bool{}
+	for _, r := range text {
+		if r < 0x80 || unicode.IsSpace(r) || unicode.IsControl(r) {
+			continue
+		}
+		s := classifyRune(m, r)
+		if s == "" {
+			return pf, fmt.Errorf("script_font_unavailable: no pinned font covers %U %q", r, r)
+		}
+		used[s] = true
+	}
+	latin, _, err := render.PinnedFontFiles()
+	if err != nil {
+		return pf, err
+	}
+	var css strings.Builder
+	face := func(family, weight, mime, format string, b []byte) {
+		fmt.Fprintf(&css, "@font-face{font-family:\"%s\";font-weight:%s;font-style:normal;font-display:block;src:url(data:%s;base64,%s) format(\"%s\")}\n",
+			family, weight, mime, base64.StdEncoding.EncodeToString(b), format)
+	}
+	face("RecLatin", "400", "font/ttf", "truetype", latin["LiberationSans-Regular.ttf"])
+	face("RecLatin", "700", "font/ttf", "truetype", latin["LiberationSans-Bold.ttf"])
+	stack := []string{`"RecLatin"`}
+	pf.Allowed, pf.Required = []string{"LiberationSans"}, []string{"LiberationSans"}
+	for _, f := range scriptFonts {
+		if !used[f.Script] {
+			continue
+		}
+		reg, err := readPinned("fonts/"+f.Regular, f.RegSHA)
+		if err != nil {
+			return pf, err
+		}
+		bold, err := readPinned("fonts/"+f.Bold, f.BoldSHA)
+		if err != nil {
+			return pf, err
+		}
+		face(f.CSSFamily, "400", "font/woff2", "woff2", reg)
+		face(f.CSSFamily, "700", "font/woff2", "woff2", bold)
+		stack = append(stack, `"`+f.CSSFamily+`"`)
+		pf.Allowed, pf.Required, pf.Scripts = append(pf.Allowed, f.PDFFamily), append(pf.Required, f.PDFFamily), append(pf.Scripts, f.Script)
+	}
+	if used[scriptKannada] {
+		face("RecKannada", "400", "font/ttf", "truetype", latin["NotoSansKannada-Regular.ttf"])
+		face("RecKannada", "700", "font/ttf", "truetype", latin["NotoSansKannada-Bold.ttf"])
+		stack = append(stack, `"RecKannada"`)
+		pf.Allowed, pf.Required, pf.Scripts = append(pf.Allowed, "NotoSansKannada"), append(pf.Required, "NotoSansKannada"), append(pf.Scripts, scriptKannada)
+	}
+	pf.CSS, pf.Stack = css.String(), strings.Join(stack, ",")
+	return pf, nil
 }
