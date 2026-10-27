@@ -246,7 +246,7 @@ func (s *Server) handleCreateDeliveryLink(w http.ResponseWriter, r *http.Request
 	}
 	if l.ArtefactSHA256 != "" {
 		// the approval keeps its hash and decision; the signed pack made from it is recorded beside it
-		if err := s.linkSignedCopy(a.Org.ID, ap.ID, ApprovalSignedCopy{SHA256: l.ArtefactSHA256, LinkID: l.ID, At: now, By: a.User.ID,
+		if err := s.linkSignedCopy(a.Org.ID, ap.ID, ApprovalSignedCopy{SHA256: l.ArtefactSHA256, Channel: "link", LinkID: l.ID, At: now, By: a.User.ID,
 			Digital: man.Digital, Hand: man.Hand, Unsigned: man.Unsigned}); err != nil {
 			return repoErr(err)
 		}

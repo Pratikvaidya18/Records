@@ -21,6 +21,8 @@ import {can, P} from '../../nav.js';
 import {refreshDatasets, setRunDataset, store} from '../../store.js';
 import {SOURCE_LABEL, SOURCE_CLASS, DATA_TYPE_LABEL} from '../../review.js';
 import BulkUploadCard from '../BulkUploadCard.vue'; // workstream U: bulk upload
+import AiMappingHint from './AiMappingHint.vue'; // workstream AI: suggestions for unmatched columns (D-026)
+import {aiFeatureOn, aiSuggestMapping} from '../../ai.js';
 import OcrReview from '../OcrReview.vue'; // workstream U: confirm values read by OCR
 
 const emit = defineEmits(['converted']);
@@ -136,7 +138,21 @@ function initialDecisions(v) {
   }
   return d;
 }
+// ---- AI suggestions for unresolved columns (workstream AI) ----
+const aiSugg = ref({});          // header → suggestion
+const aiNote = ref('');
+async function loadAISuggestions(v) {
+  aiSugg.value = {}; aiNote.value = '';
+  if (!v?.columns?.some(c => c.status === 'unresolved') || !(await aiFeatureOn('mapping'))) return;
+  try {
+    const r = await aiSuggestMapping(v.id);
+    if (sel.value?.id !== v.id) return;
+    aiSugg.value = Object.fromEntries((r.suggestions || []).map(x => [x.header, x]));
+    aiNote.value = r.warming ? r.note : (r.suggestions?.length ? r.note : '');
+  } catch (e) { aiNote.value = e.code === 'ai_rate_limited' ? e.message : ''; }
+}
 function openView(v) {
+  loadAISuggestions(v);
   sel.value = v; decisions.value = initialDecisions(v); history.value = []; result.value = null; issues.value = [];
   defaults.value = {period: v.draft?.defaults?.period || '', location_name: v.draft?.defaults?.location_name || ''};
   tplId.value = v.template?.id || '';
@@ -351,6 +367,7 @@ function setLookup(c, text) {
       <ul class="r-small"><li v-for="(x, i) in issues.slice(0, 50)" :key="i"><strong>{{ x.sheet }}<template v-if="x.row"> row {{ x.row }}</template><template v-if="x.column"> · {{ x.column }}</template></strong>: {{ x.message }}</li></ul>
     </div>
     <p v-if="notice" class="r-alert r-ok r-small" role="status"><span class="r-alert-icon" aria-hidden="true">✓</span><span>{{ notice }}</span></p>
+    <p v-if="aiNote" class="r-alert r-info r-small" role="status" data-test="ai-mapping-note"><span>{{ aiNote }}</span></p>
     <p v-if="learnedNote" class="r-alert r-info r-small" role="status" data-test="learned-toast"><span>{{ learnedNote }} — <RLink :to="P.templates + '?tab=synonyms'">review</RLink></span></p>
     <p v-if="result" class="r-small">Next: <RLink :to="P.run('source-review')">review the dataset</RLink> or <RLink :to="P.run('validation')">run mandatory checks</RLink>.</p>
 
@@ -404,6 +421,7 @@ function setLookup(c, text) {
             <span v-else-if="c.status === 'conflict'" class="r-small"><strong>Conflict</strong></span>
             <span v-else-if="c.status === 'unused'" class="r-small">Left unused by the saved mapping</span>
             <span v-else class="r-small r-muted">No proposal</span>
+            <AiMappingHint v-if="!c.target && aiSugg[c.header]" :sg="aiSugg[c.header]" :chosen="decisions[c.header]?.target || ''" @use="t => pick(c, t)" /><!-- workstream AI -->
             <div class="r-row r-xs"><span class="r-badge" :class="SOURCE_CLASS[c.source]">{{ SOURCE_LABEL[c.source] }}</span>
               <span v-if="c.confidence" :title="'Rule strength ' + pct(c) + '%'"><span class="mp-conf"><i :style="{width: pct(c) + '%'}"></i></span> {{ pct(c) }}%</span></div>
             <p class="r-xs r-muted r-m0">{{ c.rationale }}</p>

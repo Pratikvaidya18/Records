@@ -58,6 +58,7 @@ at the end; they are not moved.
 | `Amend` (`store_amend.go`) | O2 | amendments after lock |
 | `Proofs` (`notice_proof.go`) | O2 | display-notice proof index |
 | `YearEnd` (`yearend.go`) | O2 | year-end consolidation |
+| `DR` (`docreview_store.go`) | DR | document review submissions (rounds, trail), document versions, review jobs, event deliveries |
 
 ### 3.2 Metadata documents: moved, as `documents` / `document_lines`
 

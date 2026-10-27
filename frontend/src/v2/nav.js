@@ -74,6 +74,10 @@ MENUS.contractor_portal = {id: 'contractor_portal', label: 'Contractor portal', 
 ['docreview.respond', 'docreview.read', 'docreview.audit', 'docreview.manage'].forEach(c => KNOWN_CAPS.add(c));
 MENUS.docreview_portal = {id: 'docreview_portal', label: 'Document review', groups: []};
 SCREENS.HOME01 = {...SCREENS.HOME01, requiredCapabilities: []};
+KNOWN_CAPS.add('docreview.open');
+SCREENS['DR-01'] = {id: 'DR-01', title: 'Document reviews', proposedRoute: '/records/workspace/document-reviews', requiredCapabilities: ['docreview.read'], scopePolicy: 'server_verified_tenant_membership',
+  goal: 'Documents asked of vendors, contractors and auditees, reviewed against the prescribed formats; open a review from a checklist template and invite the vendor.'};
+for (const id of ['company', 'consultant', 'contractor']) MENUS[id] = {...MENUS[id], groups: MENUS[id].groups.map(g => g.id === 'work' ? {...g, screenIds: [...g.screenIds, 'DR-01']} : g)};
 MENUS.contractor = {...MENUS.contractor, groups: MENUS.contractor.groups.map(g => g.id === 'contracts' ? {...g, screenIds: [...g.screenIds, 'CTR04']} : g)};
 N_CAPS.forEach(c => KNOWN_CAPS.add(c)); ADMIN_CAPS.push(...N_CAPS); // phase 2 N
 O1_CAPS.forEach(c => KNOWN_CAPS.add(c)); ADMIN_CAPS.push(...O1_CAPS); // workstream O1
@@ -181,3 +185,4 @@ export const sidebar = computed(() => {
 });
 export const publicMenu = MENUS.public.groups[0].screenIds.map(id => ({id, label: SCREENS[id].title, to: SCREENS[id].proposedRoute}));
 export {OWNER_PARENT}; // phase 2 H: AppShell highlights the menu parent of a detail screen
+IMPLEMENTATION['DR-01'] = 'live'; // workstream DR: document reviews (pages/docreview/DocReviews.vue)

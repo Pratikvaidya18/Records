@@ -23,6 +23,7 @@ import {startTour} from '../tour/engine.js';
 import {tourCommand, findTour} from '../tour/tours.js';
 import {summary, respond, resolveTyped, resolveChip, parseText, applicabilityFor, generateBundle, fitCard, suggestions, loadConversation, saveMessage, clearConversation, firstName, greeting, datasetPeriods} from '../chat.js';
 import {periodLabel} from '../constants.js';
+import {aiStatus} from '../ai.js'; // workstream AI: footnote says whether the self-hosted model may answer
 
 const messages = ref([]);
 const opening = reactive({loading: true, text: '', card: null, error: null});
@@ -193,6 +194,8 @@ async function loadOpening() {
   catch (e) { opening.error = e; }
   finally { opening.loading = false; scrollToEnd(); }
 }
+const aiAssist = ref(false);
+aiStatus().then(st => { aiAssist.value = Boolean(st?.on && st.features?.assistant?.on); });
 onMounted(async () => {
   const [hist] = await Promise.allSettled([loadConversation(), loadOpening()]);
   if (hist.status === 'fulfilled') {
@@ -331,7 +334,8 @@ const SOURCE = {menu: 'from the menu', rail: 'from the right rail'};
         <textarea id="ms-ask" ref="input" v-model="draft" rows="1" placeholder="Ask about a return, a missing field or the next step…" autocomplete="off" aria-describedby="ms-foot" @keydown="onKey" @input="autosize"></textarea>
         <button type="submit" class="r-ms-send" :disabled="!draft.trim()" aria-label="Send"><span aria-hidden="true">↑</span></button>
       </div>
-      <p id="ms-foot" class="r-ms-foot">Guided assistant: rule-based and scripted for this build. No AI service is connected; every answer comes from your workspace data.</p>
+      <p v-if="aiAssist" id="ms-foot" class="r-ms-foot" data-test="ms-foot-ai">Guided assistant: rule-based first. When it does not recognise a question, a self-hosted AI model drafts an answer from Records' help, rules and the data your role can see, labelled and with its sources. Nothing leaves this deployment, and the AI never changes your data.</p>
+      <p v-else id="ms-foot" class="r-ms-foot">Guided assistant: rule-based and scripted for this build. No AI service is connected; every answer comes from your workspace data.</p>
     </form>
   </div>
 </template>

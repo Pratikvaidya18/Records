@@ -13,7 +13,6 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
-	"encoding/base64"
 	"encoding/csv"
 	"encoding/json"
 	"errors"
@@ -27,6 +26,7 @@ import (
 	"time"
 
 	"interim-registers/render"
+	"interim-registers/statutory"
 	"interim-registers/workforce"
 )
 
@@ -194,21 +194,20 @@ func rdPageOf(l *RFLayout) rdPage {
 	return p
 }
 
-// rdPrintDoc lays out pages in the house print style (A4, LiberationSans).
-func rdPrintDoc(title string, pages []string, pg rdPage) ([]byte, error) {
-	raw, _, err := render.PinnedFontFiles()
+// rdPrintDoc lays out pages in the house print style (A4, Liberation Sans
+// with the pinned Noto faces of any other script in the text, as registers
+// are printed).
+func rdPrintDoc(title string, pages []string, pg rdPage) ([]byte, statutory.PrintFonts, error) {
+	fonts, err := statutory.PinnedPrintFonts(title + "\n" + strings.Join(pages, "\n"))
 	if err != nil {
-		return nil, fmt.Errorf("returns pack fonts: %w", err)
+		return nil, fonts, fmt.Errorf("print %s: %w", title, err)
 	}
 	var b bytes.Buffer
 	b.WriteString(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="` + render.PrintCSP + `"><title>` + html.EscapeString(title) + `</title><style>`)
-	fmt.Fprintf(&b, `@font-face{font-family:"L";src:url(data:font/ttf;base64,%s)}`, base64.StdEncoding.EncodeToString(raw["LiberationSans-Regular.ttf"]))
-	if bold, ok := raw["LiberationSans-Bold.ttf"]; ok {
-		fmt.Fprintf(&b, `@font-face{font-family:"L";font-weight:700;src:url(data:font/ttf;base64,%s)}`, base64.StdEncoding.EncodeToString(bold))
-	}
+	b.WriteString(fonts.CSS)
 	fmt.Fprintf(&b, `@page p{size:%.2fpt %.2fpt;margin:0}.pg{page:p;width:%.2fpt;height:%.2fpt}p{font-size:%dpt}table{font-size:%.1fpt}`,
 		pg.size.W, pg.size.H, pg.size.W, pg.size.H, pg.fontPt, float64(pg.fontPt)-1.5)
-	b.WriteString(`body{margin:0;font-family:"L";color:#1d2733;font-kerning:none;font-variant-ligatures:none}
+	b.WriteString(`body{margin:0;font-family:` + fonts.Stack + `;font-synthesis:none;color:#1d2733;font-kerning:none;font-variant-ligatures:none}
 .pg{overflow:hidden;break-after:page;box-sizing:border-box;padding:44pt 52pt 56pt;position:relative}
 .pg:last-child{break-after:auto}h1{font-size:15pt;margin:0 0 6pt}h2{font-size:11.5pt;margin:10pt 0 4pt}
 p{line-height:1.4;margin:0 0 6pt}.sm{font-size:8.5pt;color:#5a6676}.v{background:#fff4c2;font-weight:700}
@@ -219,7 +218,7 @@ table{border-collapse:collapse;width:100%}td,th{border:0.5pt solid #9aa6b2;paddi
 		fmt.Fprintf(&b, `<div class="pg">%s<div class="ft">%s · page %d of %d</div></div>`, p, html.EscapeString(title), i+1, len(pages))
 	}
 	b.WriteString(`</body></html>`)
-	return b.Bytes(), nil
+	return b.Bytes(), fonts, nil
 }
 
 // rdVerifyHTML highlights the "[VERIFY: …]" blanks in escaped text.
@@ -352,11 +351,11 @@ func rdSlipPage(org workforce.Org, loc workforce.Location, it workforce.ReturnDu
 // rdPrint prints pages to PDF; without a configured print engine it keeps
 // the HTML so the pack still carries a printable document.
 func rdPrint(ctx context.Context, title string, pages []string, pg rdPage) ([]byte, string, bool, error) {
-	doc, err := rdPrintDoc(title, pages, pg)
+	doc, fonts, err := rdPrintDoc(title, pages, pg)
 	if err != nil {
 		return nil, "", false, err
 	}
-	plan := render.PrintPlan{AllowedFonts: []string{"LiberationSans"}}
+	plan := render.PrintPlan{AllowedFonts: fonts.Allowed, RequiredFonts: fonts.Required}
 	for range pages {
 		plan.Pages = append(plan.Pages, pg.size)
 	}

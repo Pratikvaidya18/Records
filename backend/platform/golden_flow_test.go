@@ -1038,6 +1038,10 @@ func TestGoldenFlow(t *testing.T) {
 			str(obj(arr(apv["signed_copies"])[0])["sha256"]) != packSHA {
 			t.Fatalf("approval after signed delivery %v", apv)
 		}
+		// the member's in-app ZIP is now the unsigned working copy, and says so
+		if bv := g.ok(g.admin.do("GET", "/bundles/"+bundleID, nil), 200, "bundle"); bv["signed_pack"] != true {
+			t.Fatalf("bundle view signed_pack %v", bv["signed_pack"])
+		}
 	})
 
 	step("GJ-12 locked as final, registers of record kept, binder exported with every register, audit trail intact", func(t *testing.T) {

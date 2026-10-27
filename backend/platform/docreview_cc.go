@@ -216,29 +216,37 @@ func (s *Server) handleCCDocReviewStart(w http.ResponseWriter, r *http.Request, 
 	copied := 0
 	for _, it := range set.Checklist {
 		d := ccLatestDoc(docs, it.Key, in.Period, it.DueDay > 0)
-		if d == nil || d.StatementOnly || have[d.SHA256] {
+		if d == nil || d.StatementOnly {
 			continue
 		}
-		label := it.Key
-		if it.Key == "registers" {
-			label = "wage_register"
-		}
-		data, err := s.hEvidenceBytes(ccDocBytesRef(*d))
-		if err != nil {
-			continue
-		}
-		fields := map[string]string{}
-		for k, v := range map[string]string{"reference": d.Reference, "amount": d.Amount, "paid_on": d.PaidOn, "valid_from": d.ValidFrom, "valid_to": d.ValidTo} {
-			if v != "" {
-				fields[k] = v
+		if !have[d.SHA256] {
+			if data, err := s.hEvidenceBytes(ccDocBytesRef(*d)); err == nil {
+				label := it.Key
+				if it.Key == "registers" {
+					label = "wage_register"
+				}
+				fields := map[string]string{}
+				for k, v := range map[string]string{"reference": d.Reference, "amount": d.Amount, "paid_on": d.PaidOn, "valid_from": d.ValidFrom, "valid_to": d.ValidTo} {
+					if v != "" {
+						fields[k] = v
+					}
+				}
+				if d.Headcount > 0 {
+					fields["headcount"] = fmt.Sprint(d.Headcount)
+				}
+				up := map[string]any{"submission_id": id, "file_name": d.FileName, "content_base64": base64.StdEncoding.EncodeToString(data), "label": label, "fields": fields}
+				if e := s.drCCClient(a, "upload", up, nil); e == nil {
+					copied++
+				}
 			}
 		}
-		if d.Headcount > 0 {
-			fields["headcount"] = fmt.Sprint(d.Headcount)
-		}
-		up := map[string]any{"submission_id": id, "file_name": d.FileName, "content_base64": base64.StdEncoding.EncodeToString(data), "label": label, "fields": fields}
-		if e := s.drCCClient(a, "upload", up, nil); e == nil {
-			copied++
+		// the original ECR or ESIC file kept with a PF or ESI challan: no second upload
+		statLabel := map[string]string{"pf_challan": "pf_ecr", "esi_challan": "esi_file"}[it.Key]
+		if raw, ok := s.ccStatFileBytes(*d); ok && statLabel != "" && !have[d.Statutory.SHA256] {
+			up := map[string]any{"submission_id": id, "file_name": d.Statutory.FileName, "content_base64": base64.StdEncoding.EncodeToString(raw), "label": statLabel}
+			if e := s.drCCClient(a, "upload", up, nil); e == nil {
+				copied++
+			}
 		}
 	}
 	if e := s.drCCClient(a, "review", map[string]any{"submission_id": id}, &sub); e != nil {

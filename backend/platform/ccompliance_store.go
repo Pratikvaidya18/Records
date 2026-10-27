@@ -68,6 +68,9 @@ type CCDocument struct {
 	// Statutory is the parsed ECR or ESIC file behind a PF or ESI challan;
 	// its totals are the document's amount (never a typed figure).
 	Statutory *CCStatFile `json:"statutory,omitempty"`
+	// StatutoryFileID is the original ECR or ESIC file in the evidence
+	// store (sha256 = Statutory.SHA256), kept for the document review.
+	StatutoryFileID string `json:"statutory_file_id,omitempty"`
 	// StatementOnly marks a row loaded by bulk import with the stated
 	// details but no file yet; the proof file is still owed.
 	StatementOnly bool `json:"statement_only,omitempty"`
