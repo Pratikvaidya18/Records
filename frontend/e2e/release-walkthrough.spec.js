@@ -196,6 +196,50 @@ test('RW-07 approvals: maker and checker', async ({ page, playwright }) => {
   await caption(page, 'Approved: downloads and delivery of that exact version are now released', 2200)
 })
 
+test('RW-07s signatures before lock and delivery (D-025): digital and by hand; registers of record', async ({ page, playwright }) => {
+  startClock(page)
+  const admin = await apiAs(playwright, DEMO.admin)
+  const sig0 = (await admin.get(`/bundles/${S.bundle}/signatures`)).body
+  expect(sig0).toMatchObject({ blocked: true, enforcement: 'enforce' })
+  const refused = await admin.post(`/bundles/${S.bundle}/lock`, { confirm: true, comment: 'unsigned' })
+  expect(refused.status).toBe(409)
+  expect(refused.body.code).toBe('unsigned_registers')
+  await signIn(page, DEMO.admin)
+  await page.goto(`/records/workspace/runs/${S.bundle}/delivery`) // the sign step is part of Delivery
+  const box = page.locator('[data-test=bundle-sign]')
+  await expect(box.locator('[data-test=bs-blocker]')).toBeVisible({ timeout: 30_000 })
+  await center(box)
+  await caption(page, 'Signatures are enforced: the pack cannot be locked as final or delivered while any register is unsigned', 3000)
+  const n = sig0.registers[0].n
+  const scan = path.join(outDir, `walkthrough-signed-scan-${runTag}.pdf`)
+  const pdf = await admin.req.get(`/api/v2/bundles/${S.bundle}/files/${n}`)
+  fs.writeFileSync(scan, await pdf.body())
+  await box.locator('[data-test=bs-hand] summary').click()
+  await box.getByLabel('Signed by').fill('Asha Admin (synthetic)')
+  await box.locator(`[data-test=bs-scan-${n}]`).setInputFiles(scan)
+  await expect(box.locator('[data-test=bs-msg]')).toContainText(`Register ${n} recorded as signed by hand`)
+  const afterHand = (await admin.get(`/bundles/${S.bundle}/signatures`)).body
+  expect(afterHand.registers.find(r => r.n === n).signed).toBe('hand')
+  expect(afterHand.blocked).toBe(true) // the other register is still unsigned
+  await caption(page, 'A register signed on paper counts once the scan of its signed pages is uploaded with the signer\'s name', 2800)
+  await box.locator('[data-test=bs-sign]').click()
+  await expect(box.locator('[data-test=bs-msg]')).toContainText(/Signed \d+ register\(s\) as version 1/, { timeout: 120_000 })
+  await caption(page, 'The registers are then signed digitally with the configured certificate (a throwaway UAT test certificate here)', 2800)
+  const sig = (await admin.get(`/bundles/${S.bundle}/signatures`)).body
+  expect(sig).toMatchObject({ blocked: false, unsigned: 0 })
+  expect(sig.registers.every(r => r.signed)).toBe(true)
+  const lock = await admin.post(`/bundles/${S.bundle}/lock`, { confirm: true, comment: 'Signed September 2026 wage registers' })
+  expect(lock.status, JSON.stringify(lock.body)).toBe(201)
+  const link = await admin.post('/delivery/links', { subject_type: 'bundle', subject_id: S.bundle, expires_in_hours: 24, recipient: { kind: 'external', name: 'Synthetic Auditor' } })
+  expect(link.status, JSON.stringify(link.body)).toBe(201)
+  await page.goto('/records/workspace/inspection-packs/new')
+  const ror = page.locator('[data-test=registers-of-record]')
+  await expect(ror).toBeVisible({ timeout: 30_000 })
+  await center(ror)
+  await caption(page, 'Locked as final; the signed copies are the employer\'s registers of record, kept for the retention period', 3000)
+  await admin.req.dispose()
+})
+
 test('RW-08 contractor compliance: principal employer and contractor', async ({ page, browser }) => {
   startClock(page)
   await signIn(page, DEMO.pe)
