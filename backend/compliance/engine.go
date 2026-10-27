@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 // Package compliance implements workforce.Compliance: the effective-dated
 // labour-law parameter registry, tiered validation of month records, the
 // Code on Wages s.2(y) restructuring analysis and format applicability.
@@ -85,6 +87,9 @@ func (e *Engine) Parameters(date string) []workforce.ParamUse { return e.reg.At(
 var periodRe = regexp.MustCompile(`^[0-9]{4}-(0[1-9]|1[0-2])$`)
 
 func isDate(s string) bool {
+	if len(s) != 10 {
+		return false
+	}
 	_, err := time.Parse("2006-01-02", s)
 	return err == nil
 }

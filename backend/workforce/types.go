@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 // Package workforce holds the shared contract types for the Records v2
 // product: organisations and locations, canonical employee and month facts,
 // the register/return format catalogue, rendering, compliance validation and
@@ -576,6 +578,9 @@ type ValidationReport struct {
 	// FindingsBeforeGrouping is the number of findings before per-employee
 	// findings were grouped (0 when not grouped).
 	FindingsBeforeGrouping int `json:"findings_before_grouping,omitempty"`
+	// ExportID names the spill of this run (every finding, one per employee),
+	// read by GET /validations/exports/{id}.csv; empty when not kept.
+	ExportID string `json:"export_id,omitempty"`
 	// Freshness of the parameter families the run used (workstream V).
 	Freshness []ParamFreshness `json:"freshness,omitempty"`
 	// NotOnPlan lists, per family, the rules whose results this plan does not

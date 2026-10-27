@@ -113,3 +113,19 @@ test('grouped findings (PG-L08): one row per rule, location and period with a co
   expect(lines.some(l => l.includes(',S012,emp.doj,(blank),YYYY-MM-DD,'))).toBe(true);
   w.unmount();
 });
+
+test('with an export_id the findings export streams from the server (every employee of every group)', async () => {
+  const {w, mock} = await mountAt('/app/validate?dataset=ds-demo&period=2026-09', {routes: {
+    'POST /validations': () => ({status: 200, body: {...demoReportWith([]), export_id: 'a'.repeat(32), findings_before_grouping: 400}}),
+    'GET /validations/exports/:id': () => ({status: 200, body: 'rule_id,check\n'}),
+  }});
+  await w.find('form[aria-label="Validation settings"]').trigger('submit');
+  await settle();
+  const prev = [URL.createObjectURL, URL.revokeObjectURL];
+  URL.createObjectURL = () => 'blob:x'; URL.revokeObjectURL = () => {};
+  await w.find('[data-test="export-findings"]').trigger('click');
+  await settle();
+  [URL.createObjectURL, URL.revokeObjectURL] = prev;
+  expect(mock.calls.some(c => c.url.startsWith('/api/v2/validations/exports/' + 'a'.repeat(32) + '.csv'))).toBe(true);
+  w.unmount();
+});
