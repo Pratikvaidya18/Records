@@ -1,11 +1,10 @@
-// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 import { defineConfig } from '@playwright/test'
 
 // Browser journeys against the real synthetic API and Vite dev server.
 // Start both first (see docs/project/RUNBOOK.md); nothing here is mocked.
 const executablePath = process.env.RECORDS_E2E_CHROMIUM || undefined
-// Extra Chromium switches, e.g. RECORDS_E2E_CHROMIUM_ARGS=--disable-dev-shm-usage on a loaded host.
-const args = (process.env.RECORDS_E2E_CHROMIUM_ARGS || '').split(/\s+/).filter(Boolean)
+// RECORDS_E2E_CHROMIUM_ARGS: extra browser flags, space separated (e.g. --disable-dev-shm-usage on a host with a small /dev/shm).
+const args = (process.env.RECORDS_E2E_CHROMIUM_ARGS || '').split(' ').filter(Boolean)
 
 export default defineConfig({
   testDir: './e2e',
