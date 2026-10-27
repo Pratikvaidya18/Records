@@ -1,10 +1,10 @@
 <!-- Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved. -->
 <script setup>
-// First sign-in offer of the end-to-end tour, shown once per user (this
-// browser) until it is taken or dismissed.
+// First sign-in offer of the end-to-end tour, shown once per user (kept on
+// the server, any device) until it is taken or dismissed.
 import {ref, computed, onMounted} from 'vue';
 import {session} from '../api.js';
-import {shouldOffer, dismissOffer, startTour, setTourUser} from './engine.js';
+import {shouldOffer, dismissOffer, startTour, setTourUser, syncTourPrefs} from './engine.js';
 import {loadTours, findTour, tourConfig} from './tours.js';
 
 const uid = computed(() => session.user?.id || '');
@@ -12,6 +12,7 @@ const open = ref(false);
 const def = computed(() => (tourConfig.loaded ? findTour('end-to-end') : null));
 onMounted(async () => {
   setTourUser(uid.value);
+  await syncTourPrefs(uid.value); // the server remembers the offer across devices
   if (!shouldOffer(uid.value)) return;
   await loadTours();
   open.value = Boolean(def.value && def.value.offer !== false);

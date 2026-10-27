@@ -5,7 +5,7 @@
 import {test, expect, afterEach, beforeEach, vi} from 'vitest';
 import {mount} from '@vue/test-utils';
 import {nextTick} from 'vue';
-import {tour, configureTour, startTour, next, back, skip, finish, goTo, resolveRoute, selectorFor, tourProgress, shouldOffer, dismissOffer, setTourUser} from '../src/v2/tour/engine.js';
+import {tour, configureTour, startTour, next, back, skip, finish, goTo, resolveRoute, selectorFor, tourProgress, shouldOffer, dismissOffer, setTourUser, syncTourPrefs} from '../src/v2/tour/engine.js';
 import {DEFAULT_TOURS, validateTours, mergeTours, tourCommand, tourConfig} from '../src/v2/tour/tours.js';
 import TourOverlay from '../src/v2/tour/TourOverlay.vue';
 import {mountAt as mountRaw, settle, apiCalls} from '../src/v2/testing/harness.js';
@@ -14,7 +14,20 @@ function memoryStorage() {
   const m = new Map();
   return {getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), m};
 }
-let path, nav, dom, storage;
+let path, nav, dom, storage, server;
+/** A fake /me/preferences: grow-only like the API; down = unreachable. */
+function fakeServer() {
+  const srv = {tour: {offered: false, tours: {}}, down: false, puts: []};
+  srv.fetch = async () => { if (srv.down) throw new Error('offline'); return {tour: JSON.parse(JSON.stringify(srv.tour))}; };
+  srv.save = async t => {
+    if (srv.down) throw new Error('offline');
+    srv.puts.push(t);
+    srv.tour.offered = srv.tour.offered || Boolean(t.offered);
+    for (const [k, v] of Object.entries(t.tours || {})) if (srv.tour.tours[k] !== 'done') srv.tour.tours[k] = v;
+    return {tour: JSON.parse(JSON.stringify(srv.tour))};
+  };
+  return srv;
+}
 const def = {id: 'demo', title: 'Demo tour', steps: [
   {id: 'one', title: 'One', text: 'First.', route: '/myspace/records', target: 'a'},
   {id: 'two', title: 'Two', text: 'Second.', route: '/records/workspace/locations', target: 'b'},
@@ -23,10 +36,10 @@ const def = {id: 'demo', title: 'Demo tour', steps: [
 const el = () => { const d = document.createElement('div'); document.body.appendChild(d); return d; };
 
 beforeEach(() => {
-  path = '/myspace/records'; nav = []; storage = memoryStorage();
+  path = '/myspace/records'; nav = []; storage = memoryStorage(); server = fakeServer();
   dom = {'[data-tour="a"]': el(), '[data-tour="b"]': el()};
   configureTour({navigate: to => { nav.push(to); path = to.split('?')[0]; }, currentPath: () => path, query: s => dom[s] || null,
-    timeout: 60, interval: 5, sleep: ms => new Promise(r => setTimeout(r, ms)), latestBundle: () => 'bdl_1', storage: () => storage});
+    timeout: 60, interval: 5, sleep: ms => new Promise(r => setTimeout(r, ms)), latestBundle: () => 'bdl_1', storage: () => storage, fetchPrefs: () => server.fetch(), savePrefs: t => server.save(t)});
   setTourUser('usr_1');
 });
 afterEach(() => { skip(); configureTour(null); document.body.innerHTML = ''; vi.unstubAllGlobals(); window.history.replaceState(null, '', '/'); });
@@ -95,15 +108,54 @@ test('progress per user: finished, skipped, and the first-sign-in offer shown on
   expect(shouldOffer('usr_2')).toBe(true);
   dismissOffer('usr_2');
   expect(shouldOffer('usr_2')).toBe(false);
+  await startTour({...def, id: 'other'});
+  skip();
+  expect(tourProgress('usr_1').tours.other).toBe('skipped');
+  await startTour(def);
+  skip(); // a tour once done stays done
+  expect(tourProgress('usr_1').tours.demo).toBe('done');
+  expect(shouldOffer('')).toBe(false); // no user, no offer
+});
+
+test('progress is kept on the server: the offer does not come back on another device', async () => {
+  dismissOffer('usr_1');
+  await vi.waitFor(() => expect(server.tour.offered).toBe(true));
+  await startTour(def);
+  finish();
+  await vi.waitFor(() => expect(server.tour.tours.demo).toBe('done'));
+  // a second device: empty browser storage, same user
+  storage = memoryStorage();
+  setTourUser('usr_3'); setTourUser('usr_1'); // forget the synced copy
+  expect(shouldOffer('usr_1')).toBe(true); // before the sync only this (empty) browser is known
+  await syncTourPrefs('usr_1');
+  expect(shouldOffer('usr_1')).toBe(false);
+  expect(tourProgress('usr_1').tours.demo).toBe('done');
+  // and the server's copy is now in this browser too, for offline use
+  server.down = true;
+  setTourUser('usr_3'); setTourUser('usr_1');
+  expect(shouldOffer('usr_1')).toBe(false);
+});
+
+test('offline: progress is kept in this browser and sent up at the next sync; done is never undone', async () => {
+  server.down = true;
+  await syncTourPrefs('usr_1'); // unreachable: no throw
+  dismissOffer('usr_1');
   await startTour(def);
   skip();
-  expect(tourProgress('usr_1').tours.demo).toBe('skipped');
-  expect(shouldOffer('')).toBe(false); // no user, no offer
+  expect(shouldOffer('usr_1')).toBe(false);
+  expect(server.tour.offered).toBe(false);
+  server.down = false;
+  server.tour.tours.demo = 'done'; // finished on another device meanwhile
+  await syncTourPrefs('usr_1');
+  expect(server.tour.offered).toBe(true);
+  expect(server.tour.tours.demo).toBe('done');
+  expect(tourProgress('usr_1').tours.demo).toBe('done');
+  expect(server.puts.at(-1)).toEqual({offered: true, tours: {}}); // the skip was not sent over the done
 });
 
 test('blocked storage never breaks the tour', async () => {
   configureTour({storage: () => { throw new Error('denied'); }});
-  expect(tourProgress('usr_1')).toEqual({});
+  expect(tourProgress('usr_1')).toEqual({offered: false, tours: {}});
   expect(() => dismissOffer('usr_1')).not.toThrow();
   await startTour(def);
   expect(() => finish()).not.toThrow();
@@ -113,7 +165,8 @@ test('a preview does not record progress', async () => {
   await startTour(def, {preview: true});
   expect(tour.preview).toBe(true);
   finish();
-  expect(tourProgress('usr_1').tours).toBeUndefined();
+  expect(tourProgress('usr_1').tours).toEqual({});
+  expect(server.puts).toEqual([]);
 });
 
 test('overlay: dialog with step x of y; arrows move, Esc ends; Tab stays in the dialog; focus returns', async () => {

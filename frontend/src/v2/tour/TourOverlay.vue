@@ -5,7 +5,8 @@
 // phones). Keyboard: Esc ends, Left/Right arrows go back and forward, Tab
 // stays inside the dialog. Each step is announced to screen readers.
 import {ref, computed, watch, nextTick, onMounted, onUnmounted} from 'vue';
-import {tour, currentStep, next, back, skip} from './engine.js';
+import {tour, currentStep, next, back, skip, setTourUser} from './engine.js';
+import {session} from '../api.js';
 
 const pop = ref(null);
 const box = ref(null); // spotlight rectangle (viewport coordinates)
@@ -107,6 +108,9 @@ watch(() => [tour.phase, tour.index, tour.target], async () => {
   place();
   focusDialog();
 });
+
+// progress is recorded for the signed-in user, whichever screen starts a tour
+watch(() => session.user?.id, id => setTourUser(id), {immediate: true});
 
 onMounted(() => { window.addEventListener('keydown', onKey, true); document.addEventListener('focusin', onFocusIn); });
 onUnmounted(() => { window.removeEventListener('keydown', onKey, true); document.removeEventListener('focusin', onFocusIn); if (raf) cancelAnimationFrame(raf); document.documentElement.classList.remove('r-touring'); });

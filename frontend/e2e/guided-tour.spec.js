@@ -6,7 +6,9 @@
 // says what to do instead; keyboard (arrows, Esc) and the "offered once"
 // memory are checked. TOUR-02 starts the returns desk tour from Help at
 // phone width; TOUR-03 starts a tour from the MySpace chat ("show me how");
-// TOUR-04 opens the tour editor as the platform administrator and previews a
+// TOUR-01 runs as a newly registered synthetic demo organisation (a real
+// first sign-in) and checks the offer stays dismissed on a second device
+// (progress is kept on the server, /me/preferences). TOUR-04 opens the tour editor as the platform administrator and previews a
 // tour. Needs the seeded demo personas (synthetic-only mode).
 // Screens: docs/evidence/phase2/screens/TOUR/tour-*.png.
 import { test, expect } from '@playwright/test'
@@ -51,31 +53,50 @@ async function settled(page, stepId) {
   return pop(page).getAttribute('data-phase')
 }
 
-// One generated bundle so the sign, lock and delivery steps have something to point at.
-test.beforeAll(async ({ playwright, baseURL }) => {
+/**
+ * A signed-in synthetic demo user with one generated bundle, so the sign,
+ * lock and delivery steps have something to point at. Without an email a new
+ * organisation is registered with the built-in demo dataset: a first sign-in
+ * whose tour progress (kept on the server) is empty.
+ */
+async function demoUserWithBundle(playwright, baseURL, email) {
   const req = await playwright.request.newContext({ baseURL })
-  const login = await req.post('/api/v2/auth/login', { data: { email: persona('admin'), password: PASSWORD } })
-  expect(login.status()).toBe(200)
-  const csrf = (await login.json()).csrf
+  let r
+  if (email) r = await req.post('/api/v2/auth/login', { data: { email, password: PASSWORD } })
+  else {
+    email = `tour.${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}@example.test`
+    r = await req.post('/api/v2/auth/register', { data: { name: 'Tour Tester (synthetic)', email, password: PASSWORD, org_name: 'Tour Demo Org (synthetic) ' + email.split('@')[0], org_kind: 'company' } })
+  }
+  expect(r.status(), await r.text()).toBeLessThan(300)
+  const csrf = (await r.json()).csrf
+  const H = { 'X-CSRF-Token': csrf }
+  let datasets = (await (await req.get('/api/v2/datasets')).json()).datasets || []
+  if (!datasets.some(d => d.origin === 'sample')) {
+    const s = await req.post('/api/v2/datasets/sample', { headers: H, data: { template: 'demo' } })
+    expect(s.status(), await s.text()).toBeLessThan(300)
+    datasets = (await (await req.get('/api/v2/datasets')).json()).datasets
+  }
   const bundles = (await (await req.get('/api/v2/bundles')).json()).bundles || []
   if (!bundles.some(b => ['done', 'partial'].includes(b.status))) {
-    const ds = (await (await req.get('/api/v2/datasets')).json()).datasets.find(d => d.origin === 'sample')
+    const ds = datasets.find(d => d.origin === 'sample')
     const loc = (await (await req.get('/api/v2/locations')).json()).locations.find(l => l.name === 'Bengaluru HQ office')
-    const r = await req.post('/api/v2/bundles', { headers: { 'X-CSRF-Token': csrf }, data: { dataset_id: ds.id, period_from: '2026-09', period_to: '2026-09', location_ids: [loc.id], format_ids: ['karma-lc-central-code-wages-v-wage-slip'] } })
-    expect(r.status(), await r.text()).toBe(202)
-    const id = (await r.json()).id
+    const b = await req.post('/api/v2/bundles', { headers: H, data: { dataset_id: ds.id, period_from: '2026-09', period_to: '2026-09', location_ids: [loc.id], format_ids: ['karma-lc-central-code-wages-v-wage-slip'] } })
+    expect(b.status(), await b.text()).toBe(202)
+    const id = (await b.json()).id
     for (let i = 0; i < 240; i++) {
-      const b = await (await req.get('/api/v2/bundles/' + id)).json()
-      if (['done', 'partial', 'failed', 'blocked'].includes(b.status)) break
+      const x = await (await req.get('/api/v2/bundles/' + id)).json()
+      if (['done', 'partial', 'failed', 'blocked'].includes(x.status)) break
       await new Promise(res => setTimeout(res, 1000))
     }
   }
   await req.dispose()
-})
+  return email
+}
 
 for (const vp of [{ width: 1440, height: 900 }, { width: 1024, height: 768 }]) {
-  test(`TOUR-01 ${vp.width}x${vp.height}: end-to-end tour from the first-sign-in offer to Finish`, async ({ browser, baseURL }) => {
-    const { ctx, page } = await signedIn(browser, baseURL, persona('admin'), vp)
+  test(`TOUR-01 ${vp.width}x${vp.height}: end-to-end tour from the first-sign-in offer to Finish`, async ({ browser, baseURL, playwright }) => {
+    const user = await demoUserWithBundle(playwright, baseURL)
+    const { ctx, page } = await signedIn(browser, baseURL, user, vp)
     const tag = `tour-e2e-${vp.width}x${vp.height}`
     await page.goto('/myspace/records')
     // offered once on first sign-in
@@ -143,10 +164,20 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 1024, height: 768 }]) {
     await page.waitForTimeout(600)
     await expect(page.locator('[data-test=tour-offer]')).toHaveCount(0)
     await ctx.close()
+    // another device (empty browser storage): the server remembers, no offer
+    const other = await signedIn(browser, baseURL, user, vp)
+    await other.page.goto('/myspace/records')
+    await expect(other.page.locator('[data-test=ms-take-tour]')).toBeVisible({ timeout: 30_000 })
+    await other.page.waitForTimeout(800)
+    await expect(other.page.locator('[data-test=tour-offer]')).toHaveCount(0)
+    const prefs = await (await other.ctx.request.get(new URL('/api/v2/me/preferences', baseURL).href)).json()
+    expect(prefs.tour).toEqual({ offered: true, tours: { 'end-to-end': 'done' } })
+    await other.ctx.close()
   })
 }
 
-test('TOUR-02 phone 390x844: returns desk tour from Help; Esc closes it', async ({ browser, baseURL }) => {
+test('TOUR-02 phone 390x844: returns desk tour from Help; Esc closes it', async ({ browser, baseURL, playwright }) => {
+  await demoUserWithBundle(playwright, baseURL, persona('admin'))
   const { ctx, page } = await signedIn(browser, baseURL, persona('admin'), { width: 390, height: 844 })
   await page.goto('/records/help')
   await page.locator('[data-test=tour-start-returns-desk]').click()

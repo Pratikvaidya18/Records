@@ -58,6 +58,8 @@ constant (stays in code). Scope: P platform · Env environment · Org organisati
 | GST rate and invoice numbering | 18.00 %, TEST-CR | `platform/admin_invoices.go:46` | B | billing_admin | P | Already (E, versioned) |
 | Approval before download | off | `platform/gov_config.go:76` + B review settings | O | GOV05 release; tenant admin | P, Org | Already (D/B) |
 | CMS copy, screen labels, branding text | built-in copy | `admin_content.go`, `gov_config.go`; product name in `Root.vue` titles | B | cms_editor | P | Already for copy/labels; product name stays (brand) |
+| Guided tours: steps, texts, the screen each step opens, the element it points at (`data-tour`), persona note, fallback text, order, on/off, first-sign-in offer | built-in tours (`frontend/src/v2/tour/tours.js`) | `platform/admin_tours.go` (config kind `tours`, `/admin/tours`); screen ADM-TOUR-01 | B | `tours.write` (platform_admin, cms_editor) | P | **Now** (versioned, see "Guided tours" below) |
+| Guided-tour progress per user (offered, each tour done or skipped) | none | `platform/user_prefs.go` (`/me/preferences`, the caller's own record) | per user | the user | User | Recorded, not configured |
 | Penalty-reference display | always shown with "verify with your adviser" | `platform/alerts_penalties.go:60`, `alerts_calendar.go` | B | — | — | No: no org hook in the calendar builder; deferred |
 | Quick-bundle presets | catalogue | `platform/bundle_quick.go:41` | L/B | — | — | Partly: saved presets per org (Q); preset contents follow D-012 (pending SME) |
 | Chat lexicon and intents | rule-based | `frontend/src/v2/assistant.js:14` | E | — | — | No: each intent maps to code and a test |
@@ -81,6 +83,34 @@ engineering constants 10.
 Remaining hard-coded text: `platform/scope.go:351` ("Old law: wage period ends on or before 20-11-2025") and the
 notices field help in `notices/fields.go:78` still print the date literally; they should read the governed
 commencement (owners H and the notices engine).
+
+## Guided tours (ADM-TOUR-01)
+
+The in-app guided tours (a dimmed page, a spotlight on one element, a card with step x of y) are configuration, not
+code. The tours shipped with the app are the built-in set (`frontend/src/v2/tour/tours.js`): "End-to-end: from data
+to signed registers", "Returns desk", "Register builder" and "Admin settings".
+
+- **Screen:** Administration → Platform → **Guided tours** (`/records/workspace/admin/tours`). Pick a tour; edit its
+  title, summary, area, on/off and (for the end-to-end tour) whether it is offered on first sign-in; edit each step's
+  title, text, screen (an in-app route; `{bundle}` is the latest generated bundle), the element it points at (the value
+  of a `data-tour="…"` attribute on the page, never a CSS selector), an optional persona note ("sign in as the
+  reviewer…") and an optional fallback ("what to do instead" when the element is not on screen); reorder, add, remove
+  or switch off steps; add tours; or paste the whole set as JSON. **Preview** walks the edited tour in your own browser
+  only.
+- **Versioning:** the same draft → publish → rollback as the CMS copy (`admin_config.go`): Save draft, Publish (every
+  user gets it from the next page load), Discard draft, roll back to any earlier version or to the built-in tours. Each
+  version is kept with who and when, and appears in the change log (ADM-AUD-01, area "Guided tours"). A published
+  version overrides the built-in tours by tour id; built-in tours not in it stay as shipped.
+- **Checks (server and screen alike):** plain text only (HTML refused), length limits, unique ids, anchors limited to
+  `data-tour` values, routes limited to `/records/…` and `/myspace/…`. At most 30 tours of 40 steps.
+- **Who:** reading needs `content.read`; changing needs **`tours.write`**, held by `platform_admin` and `cms_editor` (both
+  in the platform organisation). `tours.write` is in `mfaSensitiveCaps`, so under the default policy its holders sign
+  in with a second factor. Every signed-in workspace user reads the published tours (`GET /tours`, `workspace.read`).
+- **Per-user progress** is not configuration: whether the first-sign-in offer was made and which tours each person took
+  or skipped is kept on the server (`GET`/`PUT /me/preferences`, the caller's own record only; `platform/user_prefs.go`,
+  a metadata document on the file store and in the documents table on PostgreSQL, under the user's organisation for
+  row-level security). Progress only grows (an offer made stays made, a tour done stays done); the browser keeps a copy
+  as the offline fallback and sends it up at the next sync.
 
 ## Register layouts: every property is editable in the register builder (workstream D)
 

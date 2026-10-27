@@ -76,6 +76,7 @@ at the end; they are not moved.
 | `settings/settings.json` | `settings_store.go` | Tenant settings |
 | `masters/<org>.json` | `rules_catalogue.go` | Validation masters |
 | `readiness/<org>.json` | `readiness_ledger.go` | Readiness ledger |
+| `preferences/<org>/<user>.json` | `user_prefs.go` | One user's own preferences: guided-tour progress (offered, tours done or skipped) |
 | `register_volumes/<org>.json` | `register_volumes.go` | Register volumes |
 | `signed_bundles/<org>/<bundle>/versions.json` and `hand.json` | `bundle_sign.go`, `signature_gate.go` | Signed-version index and hand-signed index |
 | `employee_docs/<org>/<run>/run.json` | `empdocs.go` | Employee document runs |

@@ -176,7 +176,7 @@ The in-app tours dim the page, put a spotlight on the element each step is about
 
 | # | Step | Expected |
 |---|---|---|
-| 1 | First sign-in as admin.demo (or a new browser) → MySpace | A "New here? Take the guided tour" card; "Not now" hides it for good on this browser for this user |
+| 1 | First sign-in as admin.demo (or a new browser) → MySpace | A "New here? Take the guided tour" card; "Not now" hides it for good for this user, on any device (kept on the server) |
 | 2 | Take the tour (from the card, the "Take the tour" button on MySpace, or Help → Guided tours) | "End-to-end: from data to signed registers", 16 steps: welcome, company and group, locations, run periods and locations, applicability, data (demo dataset or upload), classic mapping for other layouts, source review, mapping, validation, generate, review and approval, sign, lock as final, deliver, returns desk. Each step shows "Step x of 16" and opens its own screen |
 | 3 | At "Review and approve" | Says approval needs a second person and which demo persona to switch to (reviewer.demo@records.example) |
 | 4 | Sign and Deliver with no bundle generated yet | The step says what to do instead (generate one in Documents) and Next still works |

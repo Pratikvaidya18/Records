@@ -61,7 +61,7 @@ func TestEveryRouteDeclaresCapability(t *testing.T) {
 	}
 	for _, rt := range e.srv.router.routes {
 		path := "/" + strings.Join(rt.segs, "/")
-		if !rt.auth || path == "/me" {
+		if !rt.auth || path == "/me" || path == "/me/preferences" { // the caller's own record (user_prefs.go)
 			continue
 		}
 		if rt.cap == "" || !known[rt.cap] {

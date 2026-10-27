@@ -160,6 +160,9 @@ func (s *Server) routes() {
 	rt.add("POST", "/auth/login", false, s.handleLogin)
 	rt.routes = append(rt.routes, route{method: "POST", segs: splitPath("/auth/logout"), csrf: true, h: s.handleLogout})
 	rt.add("GET", "/me", true, s.handleMe)
+	// the caller's own preferences (user_prefs.go): no org data, no other user
+	rt.add("GET", "/me/preferences", true, s.handleGetUserPrefs)
+	rt.add("PUT", "/me/preferences", true, s.handlePutUserPrefs)
 	// Every other signed-in route names the capability it needs
 	// (roles.go); TestEveryRouteDeclaresCapability enforces this.
 	// members and roles
