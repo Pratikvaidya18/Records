@@ -992,14 +992,51 @@ func TestGoldenFlow(t *testing.T) {
 		if info["approved"] != true {
 			t.Errorf("shared info %v", info)
 		}
+		// D-025: the recipient gets the signed registers, not the unsigned render; the
+		// approval stays on the approved ZIP and records the signed pack made from it
 		dl := pub.do("GET", "/shared/"+tok+"/download", nil)
 		sum := sha256.Sum256(dl.Body)
-		if dl.Status != 200 || hex.EncodeToString(sum[:]) != str(bundle["zip_sha256"]) || str(info["artefact_sha256"]) != str(bundle["zip_sha256"]) {
-			t.Fatalf("download %d sha %x, bundle %v", dl.Status, sum, bundle["zip_sha256"])
+		packSHA, approvedHash, approvalID := hex.EncodeToString(sum[:]), vh, str(ap["id"])
+		if dl.Status != 200 || packSHA != str(ln["artefact_sha256"]) || packSHA == str(bundle["zip_sha256"]) || str(info["artefact_sha256"]) != packSHA ||
+			str(info["approved_sha256"]) != str(bundle["zip_sha256"]) || dl.Header.Get("X-Approved-SHA256") != str(bundle["zip_sha256"]) {
+			t.Fatalf("download %d sha %s, link %v, info %v", dl.Status, packSHA, ln["artefact_sha256"], info)
+		}
+		files, err := zipFiles(dl.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var man SignedManifest
+		if err := json.Unmarshal(files[signedManifestName], &man); err != nil {
+			t.Fatalf("signature manifest: %v", err)
+		}
+		states := map[int]string{}
+		for _, x := range arr(sig["registers"]) {
+			states[num(obj(x)["n"])] = str(obj(x)["signed"])
+		}
+		if man.Approved.VersionHash != approvedHash || man.Approved.ZipSHA256 != str(bundle["zip_sha256"]) || man.Unsigned != 0 ||
+			len(man.Registers) != len(regs) || man.Digital == 0 || man.Hand == 0 {
+			t.Fatalf("manifest: %d registers, %d digital, %d by hand, %d unsigned; approved %+v", len(man.Registers), man.Digital, man.Hand, man.Unsigned, man.Approved)
+		}
+		for _, m := range man.Registers {
+			f := files[m.Path]
+			if f == nil || sha256Hex(f) != m.SHA256 || m.Signature != states[m.N] {
+				t.Fatalf("register %d: manifest %+v, state %q, file present %v", m.N, m, states[m.N], f != nil)
+			}
+			if m.Signature == "digital" && !signing.VerifyPDF(f).AllValid {
+				t.Fatalf("register %d: the delivered PAdES signature does not verify", m.N)
+			}
+			if m.Signature == "hand" && !bytes.Equal(f, scan) {
+				t.Fatalf("register %d: the delivered file is not the uploaded scan", m.N)
+			}
 		}
 		rc := arr(g.ok(g.admin.do("GET", "/delivery/receipts?subject_id="+bundleID, nil), 200, "receipts")["receipts"])
-		if len(rc) != 1 || str(obj(rc[0])["channel"]) != "link" || obj(rc[0])["approved"] != true || str(obj(rc[0])["artefact_sha256"]) != str(bundle["zip_sha256"]) {
+		if len(rc) != 1 || str(obj(rc[0])["channel"]) != "link" || obj(rc[0])["approved"] != true || str(obj(rc[0])["artefact_sha256"]) != packSHA {
 			t.Fatalf("receipts %v", rc)
+		}
+		apv := g.ok(g.admin.do("GET", "/approvals/"+approvalID, nil), 200, "approval")
+		if str(apv["status"]) != "approved" || str(apv["version_hash"]) != approvedHash || len(arr(apv["signed_copies"])) != 1 ||
+			str(obj(arr(apv["signed_copies"])[0])["sha256"]) != packSHA {
+			t.Fatalf("approval after signed delivery %v", apv)
 		}
 	})
 

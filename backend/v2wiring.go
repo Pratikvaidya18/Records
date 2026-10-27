@@ -2,9 +2,11 @@ package main
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"interim-registers/compliance"
@@ -87,6 +89,25 @@ func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), 
 		if err := srv.SeedPlatform(); err != nil { // phase 2: platform org and its personas (seed_platform.go)
 			srv.Close()
 			return nil, nil, fmt.Errorf("seeding the synthetic platform organisation: %w", err)
+		}
+	}
+	// A named platform administrator for a staging or production deployment
+	// (deploy/staging/install.sh): e-mail in RECORDS_BOOTSTRAP_ADMIN_EMAIL,
+	// password in the secret file RECORDS_BOOTSTRAP_ADMIN_PASSWORD_FILE.
+	// Created once; an existing account is never changed.
+	if email := getenv("RECORDS_BOOTSTRAP_ADMIN_EMAIL"); email != "" {
+		pw, err := os.ReadFile(getenv("RECORDS_BOOTSTRAP_ADMIN_PASSWORD_FILE"))
+		if err != nil {
+			srv.Close()
+			return nil, nil, fmt.Errorf("RECORDS_BOOTSTRAP_ADMIN_EMAIL is set but its password file cannot be read: %w", err)
+		}
+		created, err := srv.BootstrapAdmin(email, getenv("RECORDS_BOOTSTRAP_ADMIN_NAME"), strings.TrimRight(string(pw), "\r\n"))
+		if err != nil {
+			srv.Close()
+			return nil, nil, err
+		}
+		if created {
+			log.Printf("bootstrap: platform administrator %s created", email)
 		}
 	}
 	h, closeSvc, err := wireServices(srv, engine, getenv)
