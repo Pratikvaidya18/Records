@@ -195,7 +195,7 @@ const tierOf = s => s === 'critical' || s === 'error' ? 'r-err' : s === 'warning
           <p class="r-xs r-muted r-m0">{{ b.done }} of {{ b.total }} registers<template v-if="b.created_at"> · {{ dateLabel(b.created_at) }}</template></p>
           <div class="r-cc-actions">
             <RLink :to="P.bundle(b.id)" class="r-btn r-sm">Open preview</RLink>
-            <button v-if="b.status === 'done' || b.status === 'partial'" type="button" class="r-btn r-sm r-ghost" :disabled="downloading === b.id" @click="zip(b.id)">{{ downloading === b.id ? 'Preparing…' : 'Download ZIP' }}</button>
+            <button v-if="b.status === 'done' || b.status === 'partial'" type="button" class="r-btn r-sm r-ghost" :disabled="downloading === b.id" @click="zip(b.id)">{{ downloading === b.id ? 'Preparing…' : b.signed_pack ? 'Download ZIP (unsigned working copy)' : 'Download ZIP' }}</button>
             <button v-else-if="b.status === 'queued' || b.status === 'running'" type="button" class="r-btn r-sm r-ghost" @click="emit('ask', {text: 'Processing job ' + b.id, intent: 'job', ref: {bundleId: b.id}})">Show progress</button>
           </div>
         </li>

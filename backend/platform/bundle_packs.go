@@ -316,6 +316,7 @@ func (s *Server) handlePackDownloads(w http.ResponseWriter, _ *http.Request, _ p
 		if b.ZipSHA256 != "" && (b.Status == "done" || b.Status == "partial") {
 			v["download_path"] = "/bundles/" + b.ID + "/download.zip"
 		}
+		v["signed_pack"], _ = s.bundleSignatures(b) // the in-app download is then the unsigned working copy
 		out = append(out, v)
 		if len(out) == 50 {
 			break
@@ -339,6 +340,12 @@ func (s *Server) handlePackLink(w http.ResponseWriter, r *http.Request, p params
 	}
 	if !s.now().Before(l.ExpiresAt) {
 		return errf(http.StatusGone, "link_expired", "this download link has expired; the pack is still listed under Downloads")
+	}
+	// D-025: once any register is signed, the link delivers the signed pack (delivery_signed.go)
+	if b, err := s.repo.Bundle(a.Org.ID, l.BundleID); err == nil && bundleInScope(a, b) && b.ZipSHA256 != "" {
+		if signed, at := s.bundleSignatures(b); signed {
+			return s.servePackLinkSigned(w, r, a, b, at)
+		}
 	}
 	return s.handleDownloadBundle(w, r, params{"id": l.BundleID}, a)
 }

@@ -180,3 +180,22 @@ test('billing: a network failure keeps the same Idempotency-Key for the retry', 
   expect(w.text()).toContain('ord-x');
   w.unmount();
 });
+
+test('D-025: with signed registers the in-app ZIP is labelled the unsigned working copy (bundle detail and repository)', async () => {
+  vi.useFakeTimers();
+  const bundles = [{id: 'b-s', status: 'done', done: 2, total: 2, signed_pack: true, created_at: '2026-10-01T09:00:00Z', request: {period_from: '2026-09', period_to: '2026-09'}},
+    {id: 'b-u', status: 'done', done: 2, total: 2, signed_pack: false, created_at: '2026-10-02T09:00:00Z', request: {period_from: '2026-09', period_to: '2026-09'}}];
+  let r = await mountAt('/app/bundles/b-s', {bundles, bundleSteps: [['done', 2]]});
+  expect(btn(r.w, 'Download ZIP (unsigned working copy)').exists()).toBe(true);
+  expect(r.w.text()).toContain('delivery links and e-mailed pack links carry the signed pack');
+  r.w.unmount();
+  r = await mountAt('/app/bundles/b-u', {bundles, bundleSteps: [['done', 2]]});
+  expect(btn(r.w, 'Download ZIP').exists()).toBe(true);
+  expect(r.w.text()).not.toContain('unsigned working copy');
+  r.w.unmount();
+  r = await mountAt('/records/workspace/repository', {bundles});
+  const labels = r.w.findAll('button').filter(b => (b.attributes('aria-label') || '').includes(' ZIP of ')).map(b => [b.attributes('aria-label'), b.text()]);
+  expect(labels).toContainEqual(['Download the unsigned working copy ZIP of b-s', 'Download ZIP (unsigned working copy)']);
+  expect(labels).toContainEqual(['Download ZIP of b-u', 'Download ZIP']);
+  r.w.unmount();
+});

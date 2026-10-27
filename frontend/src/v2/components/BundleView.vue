@@ -97,11 +97,11 @@ async function download() {
         </p>
       </div>
       <div v-if="bundle" class="r-dl-box">
-        <button type="button" class="r-btn r-primary r-lg" :disabled="!canDownload || downloading" @click="download" aria-describedby="r-dl-why">{{ downloading ? 'Preparing download…' : 'Download ZIP' }}</button>
+        <button type="button" class="r-btn r-primary r-lg" :disabled="!canDownload || downloading" @click="download" aria-describedby="r-dl-why" data-test="bv-download">{{ downloading ? 'Preparing download…' : bundle.signed_pack ? 'Download ZIP (unsigned working copy)' : 'Download ZIP' }}</button>
         <span v-if="canDownload && doneLocations.length > 1" class="r-bv-loczip"><label class="r-sr" for="r-bv-loc">One location</label>
           <select id="r-bv-loc" v-model="locZip"><option value="">One location…</option><option v-for="[lid, lname] in doneLocations" :key="lid" :value="lid">{{ lname }}</option></select>
-          <button type="button" class="r-btn r-sm" :disabled="!locZip" @click="downloadLocation">Download location ZIP</button></span>
-        <span id="r-dl-why" class="r-xs r-muted">{{ !bundle ? '' : canDownload ? 'PDF + XLSX per register, README and index.csv' : bundle.status === 'failed' ? 'Nothing to download: generation failed.' : 'Available when generation finishes.' }}</span>
+          <button type="button" class="r-btn r-sm" :disabled="!locZip" @click="downloadLocation">{{ bundle.signed_pack ? 'Download location ZIP (unsigned working copy)' : 'Download location ZIP' }}</button></span>
+        <span id="r-dl-why" class="r-xs r-muted">{{ !bundle ? '' : canDownload && bundle.signed_pack ? 'Unsigned working copy: PDF + XLSX per register, README and index.csv. Registers are signed, so delivery links and e-mailed pack links carry the signed pack.' : canDownload ? 'PDF + XLSX per register, README and index.csv' : bundle.status === 'failed' ? 'Nothing to download: generation failed.' : 'Available when generation finishes.' }}</span>
       </div>
     </div>
     <ApiAlert :error="dlError" title="Not available." @dismiss="dlError = null" />

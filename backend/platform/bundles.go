@@ -673,6 +673,7 @@ func (s *Server) handleListBundles(w http.ResponseWriter, r *http.Request, _ par
 		v := bundleView(b)
 		delete(v, "items")
 		delete(v, "not_rendered")
+		v["signed_pack"], _ = s.bundleSignatures(b) // D-025: the in-app download is then the unsigned working copy
 		out = append(out, v)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"bundles": out})
@@ -689,6 +690,8 @@ func (s *Server) handleGetBundle(w http.ResponseWriter, r *http.Request, p param
 	}
 	v := bundleView(b)
 	v["review_state"], v["manifest_hash"] = s.bundleReviewState(a, b), bundleManifestHash(b) // phase 2 B (approvals.go)
+	// D-025: with signed registers, the in-app download is the unsigned working copy
+	v["signed_pack"], _ = s.bundleSignatures(b)
 	writeJSON(w, http.StatusOK, v)
 	return nil
 }
@@ -758,6 +761,9 @@ func (s *Server) handleDownloadBundle(w http.ResponseWriter, r *http.Request, p 
 		_, _ = s.jobs.update(a.Org.ID, b.ID, func(x *Bundle) { x.Downloaded = true })
 	}
 	s.recordMemberReceipt(a, r, "bundle", b.ID, b.ZipSHA256, approved) // phase 2 B (delivery.go)
+	if signed, _ := s.bundleSignatures(b); signed {
+		w.Header().Set("X-Records-Copy", "unsigned working copy") // D-025: deliveries carry the signed pack
+	}
 	w.Header().Set("Content-Type", "application/zip")
 	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="records-bundle-%s.zip"`, b.ID))
 	w.Header().Set("X-Content-SHA256", b.ZipSHA256)

@@ -414,7 +414,7 @@ async function bundlesAnswer(mode) {
   if (mode === 'jobs') list = list.slice(0, 6);
   else list = list.filter(b => b.status === 'done' || b.status === 'partial').slice(0, 6);
   const running = list.filter(b => b.status === 'queued' || b.status === 'running').length;
-  const items = list.map(b => ({id: b.id, status: b.status, done: b.done || 0, total: b.total || 0, created_at: b.created_at || '', period: b.request?.period_from ? (b.request.period_from === b.request.period_to ? periodText(b.request.period_from) : `${periodText(b.request.period_from)} – ${periodText(b.request.period_to)}`) : '', inspection: b.request?.inspection || ''}));
+  const items = list.map(b => ({id: b.id, status: b.status, done: b.done || 0, total: b.total || 0, created_at: b.created_at || '', period: b.request?.period_from ? (b.request.period_from === b.request.period_to ? periodText(b.request.period_from) : `${periodText(b.request.period_from)} – ${periodText(b.request.period_to)}`) : '', inspection: b.request?.inspection || '', signed_pack: !!b.signed_pack}));
   const text = mode === 'jobs' ? (items.length ? `Your ${items.length} most recent run${items.length === 1 ? '' : 's'}${running ? `; ${running} generating now` : ''}.` : 'No runs yet.')
     : (items.length ? `Your ${items.length} most recent finished bundle${items.length === 1 ? '' : 's'}. Each opens its exact preview; the ZIP holds a PDF and XLSX per register.` : 'No finished bundles yet.');
   return {text, card: {type: 'bundles', mode, href: mode === 'jobs' ? P.queue : P.repository, items}};
