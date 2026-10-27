@@ -157,6 +157,20 @@ Also `locations`, `periods`, `samples_per_group` and `include_traces`.
 
 **Found while building this.** The ESIC parser compared headers literally, so it refused the portal template's own headers, for example "IP Number (10 Digits)". That is the very file Records generates (`returnsout.ESICHeaders`). Headers are now compared without their parenthesised notes, covered by a regression test in `statfiles`. The service reads XLSX with `render.FirstSheetRows`: macros are refused and the reader's bounds apply (2,000 rows; larger ESIC files go as CSV).
 
+### 2.3 AI (`/svc/ai/v1/<operation>`, D-026, `AI.md`)
+
+Self-hosted open-source models (llama.cpp or vLLM) behind eight operations: `classify-document`, `extract` (vision;
+job), `check-format`, `check-completeness` (rule-based), `map-headers`, `classify-allowance`, `qa` (job) and `summarise`
+(job). Contract and Go client: `backend/aisvc` (`openapi.json`, `aisvc.Client` over `svc.Client`); implementation
+`platform/ai_service.go`, hosted by `platform/ai_svc_host.go`. Every result carries `confidence`, `reasons`,
+`citations` and `needs_human_confirmation`; AI never changes data. Records hosts this service in its own process
+(answers are grounded in Records' help, rules, library and the tenant's data), registered on the same host as the
+others (`svc_wiring.go`, `RECORDS_SVC_SERVICES` may name `ai`). Records' screens call it through the host with their own
+account and `on_behalf_of` the signed-in user, so tools, scope and audit follow that user; only Records' platform
+account may send `on_behalf_of`. Another module's account acts for its tenant with read-only rights (scopes `ai:*` or
+`ai:<operation>`). When AI is off for the deployment, the tenant or the feature, operations answer `409 ai_off` and the
+caller keeps its rule-based path. The separate `records-svc` binary does not host it.
+
 ## 3. Tests
 
 | Test | What it covers |

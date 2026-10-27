@@ -243,6 +243,38 @@ Owner ruling: signature is enforced on every register, and the signed register i
   downloads, not shares, and are not gated. Delivery links to others are gated.
 
 
+## D-026 Self-hosted open-source AI, behind one AI service; AI never decides (2026-10-21)
+Owner instruction: implement AI properly with open-source models on the owner's own infrastructure; no employee or
+client data may go to an external AI API. This supersedes the "no AI service is connected" part of D-014; the
+rule-based assistant stays the first path.
+- **Serving.** OpenAI-compatible servers inside the deployment: llama.cpp server b6800 (MIT) on CPU and vLLM v0.11.0
+  (Apache-2.0) on GPU, both optional compose profiles pinned by image digest, on an internal network with no route out
+  (`deploy/compose.yaml`, models fetched by revision and sha256 with `deploy/ai/fetch-models.sh`). Records reaches
+  them only through `backend/aiclient`, which refuses hosted AI APIs and plain http outside the deployment.
+- **Models** (licences read from each repository on 20 Oct 2026; sizes and sha256 in `DEPENDENCIES.md`):
+  chat Qwen2.5-7B-Instruct for production on GPU (or GGUF Q4_K_M on a large CPU) and Qwen2.5-1.5B-Instruct GGUF
+  Q4_K_M for CPU and UAT, both Apache-2.0; vision Qwen2.5-VL-7B-Instruct (Apache-2.0); embeddings BAAI bge-m3 (MIT),
+  chosen over multilingual-e5 (MIT, the documented alternative) for its 8k-token context and multilingual training that includes Hindi and other Indian languages. Not used: Qwen2.5-3B and
+  Qwen2.5-VL-3B (Qwen Research Licence, non-commercial) and Qwen2.5-72B (Qwen Licence). GGUF quantised builds on CPU.
+  The CPU evaluation here used Qwen2-VL-2B-Instruct (Apache-2.0) as a small stand-in for the vision model.
+- **One AI service.** `/svc/ai/v1` on the shared service framework (SERVICES.md §2.3; OpenAPI and Go client in
+  `backend/aisvc`) offers document type classification, extraction with vision, format checks against the library,
+  completeness checks, header mapping, allowance classification (s.2(y), PF, ESI), grounded Q&A and summaries. Every
+  response carries confidence, reasons, citations and a "needs human confirmation" flag. Records' own screens call it
+  through the same host and client as any other module (service account, tenant, audit, rate limit, jobs for the slow
+  operations), acting for the signed-in user.
+- **Never authoritative.** Answers cite Records sources and are withheld when a number is not in a cited source;
+  mapping and allowance suggestions are labelled "AI suggestion" and apply only when a person chooses them (and are
+  then learned per client like any manual decision); advisory summaries are "AI draft, review before issue" until a
+  person accepts them; every value read by vision needs confirmation. Statutory amounts and treatments come from the
+  governed parameters, the validation engine and a cited treatment table, never from the model.
+- **Guardrails.** Provider `providers.ai` and the OCR provider's vision mode (maker-checker, per environment);
+  `ai.org_enabled` per organisation; `ai.rate_per_user_hour`, `ai.rate_per_org_hour`; audit entries with SHA-256 of
+  prompt and response only; retrieved text fenced as data; read-only fixed tool list run as the asking user;
+  an evaluation set with pass thresholds (`TestAIEvaluation`, skipped without a model server). See `docs/project/AI.md`.
+**Pending owner**: hardware for production (GPU or a large CPU host), approval of the model licences listed, and
+review of the allowance treatment table (`backend/platform/aicorpus/allowances.v1.json`) by a compliance adviser.
+
 ## D-027 Two-factor sign-in prompts, it does not block (2026-10-21)
 Owner ruling: users for whom two-factor is required (administrators, approvers and holders of sensitive
 capabilities, per `security.mfa_policy`) are prompted to enrol on every screen but are not blocked from working.

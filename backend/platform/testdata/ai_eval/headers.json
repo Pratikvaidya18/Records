@@ -1,0 +1,359 @@
+[
+ {
+  "header": "Basic Sal (Rs)",
+  "samples": [
+   "12000",
+   "13300"
+  ],
+  "expect": [
+   "earn_basic",
+   "rate_basic"
+  ]
+ },
+ {
+  "header": "मूल वेतन",
+  "samples": [
+   "12000",
+   "13300"
+  ],
+  "expect": [
+   "earn_basic",
+   "rate_basic"
+  ]
+ },
+ {
+  "header": "ಮೂಲ ವೇತನ",
+  "samples": [
+   "12000",
+   "13300"
+  ],
+  "expect": [
+   "earn_basic",
+   "rate_basic"
+  ]
+ },
+ {
+  "header": "Dearness Allow.",
+  "samples": [
+   "1500",
+   "1600"
+  ],
+  "expect": [
+   "earn_da",
+   "rate_da"
+  ]
+ },
+ {
+  "header": "House Rent Allw",
+  "samples": [
+   "2400",
+   "2660"
+  ],
+  "expect": [
+   "earn_hra"
+  ]
+ },
+ {
+  "header": "Travel Reimbursement",
+  "samples": [
+   "800",
+   "800"
+  ],
+  "expect": [
+   "earn_conveyance"
+  ]
+ },
+ {
+  "header": "Spl. Allowance",
+  "samples": [
+   "1000",
+   "500"
+  ],
+  "expect": [
+   "earn_special"
+  ]
+ },
+ {
+  "header": "OT Amount",
+  "samples": [
+   "450",
+   "0"
+  ],
+  "expect": [
+   "earn_ot_wages"
+  ]
+ },
+ {
+  "header": "Overtime Hrs",
+  "samples": [
+   "6",
+   "12"
+  ],
+  "expect": [
+   "ot_hours"
+  ]
+ },
+ {
+  "header": "Provident Fund Contribution (EE)",
+  "samples": [
+   "1440",
+   "1596"
+  ],
+  "expect": [
+   "deduct_pf"
+  ]
+ },
+ {
+  "header": "ESIC Employee Share",
+  "samples": [
+   "119",
+   "110"
+  ],
+  "expect": [
+   "deduct_esi"
+  ]
+ },
+ {
+  "header": "Prof. Tax",
+  "samples": [
+   "200",
+   "200"
+  ],
+  "expect": [
+   "deduct_pt"
+  ]
+ },
+ {
+  "header": "Labour Welfare Fund Ded.",
+  "samples": [
+   "25",
+   "25"
+  ],
+  "expect": [
+   "deduct_lwf"
+  ]
+ },
+ {
+  "header": "Income Tax Deducted",
+  "samples": [
+   "0",
+   "1200"
+  ],
+  "expect": [
+   "deduct_tds"
+  ]
+ },
+ {
+  "header": "Salary Advance Recovery",
+  "samples": [
+   "1000",
+   "0"
+  ],
+  "expect": [
+   "deduct_advance"
+  ]
+ },
+ {
+  "header": "Canteen Recovery",
+  "samples": [
+   "300",
+   "300"
+  ],
+  "expect": [
+   "deduct_canteen"
+  ]
+ },
+ {
+  "header": "Total Earnings",
+  "samples": [
+   "15900",
+   "17560"
+  ],
+  "expect": [
+   "gross"
+  ]
+ },
+ {
+  "header": "Take Home Pay",
+  "samples": [
+   "14460",
+   "15964"
+  ],
+  "expect": [
+   "net_paid"
+  ]
+ },
+ {
+  "header": "Total Ded.",
+  "samples": [
+   "1440",
+   "1596"
+  ],
+  "expect": [
+   "total_deductions"
+  ]
+ },
+ {
+  "header": "Leave Encashment Amt",
+  "samples": [
+   "0",
+   "2400"
+  ],
+  "expect": [
+   "earn_leave_encashment"
+  ]
+ },
+ {
+  "header": "Date of Joining",
+  "samples": [
+   "01-04-2024",
+   "15-06-2024"
+  ],
+  "expect": [
+   "doj"
+  ]
+ },
+ {
+  "header": "Birth Date",
+  "samples": [
+   "12-05-1990",
+   "03-11-1988"
+  ],
+  "expect": [
+   "dob"
+  ]
+ },
+ {
+  "header": "Employee ID No.",
+  "samples": [
+   "SYN001",
+   "SYN002"
+  ],
+  "expect": [
+   "employee_code"
+  ]
+ },
+ {
+  "header": "Full Name of Worker",
+  "samples": [
+   "Kiran Shetty",
+   "Meena Das"
+  ],
+  "expect": [
+   "name"
+  ]
+ },
+ {
+  "header": "कर्मचारी का नाम",
+  "samples": [
+   "Kiran Shetty",
+   "Meena Das"
+  ],
+  "expect": [
+   "name"
+  ]
+ },
+ {
+  "header": "Father/Husband Name",
+  "samples": [
+   "Suresh Shetty",
+   "Anil Das"
+  ],
+  "expect": [
+   "father_or_spouse"
+  ]
+ },
+ {
+  "header": "Sex",
+  "samples": [
+   "M",
+   "F"
+  ],
+  "expect": [
+   "gender"
+  ]
+ },
+ {
+  "header": "Job Title",
+  "samples": [
+   "Helper",
+   "Packer"
+  ],
+  "expect": [
+   "designation"
+  ]
+ },
+ {
+  "header": "Dept.",
+  "samples": [
+   "Stores",
+   "Dispatch"
+  ],
+  "expect": [
+   "department"
+  ]
+ },
+ {
+  "header": "UAN Number",
+  "samples": [
+   "100200300400",
+   "100200300401"
+  ],
+  "expect": [
+   "uan"
+  ]
+ },
+ {
+  "header": "ESI IP Number",
+  "samples": [
+   "3100123456",
+   "3100123457"
+  ],
+  "expect": [
+   "esi_no"
+  ]
+ },
+ {
+  "header": "IFSC Code",
+  "samples": [
+   "SYNB0000123",
+   "SYNB0000124"
+  ],
+  "expect": [
+   "bank_ifsc"
+  ]
+ },
+ {
+  "header": "Days Present",
+  "samples": [
+   "24",
+   "22"
+  ],
+  "expect": [
+   "days_worked"
+  ]
+ },
+ {
+  "header": "Mobile No.",
+  "samples": [
+   "9800000001",
+   "9800000002"
+  ],
+  "expect": [
+   "mobile"
+  ]
+ },
+ {
+  "header": "Signature of worker",
+  "samples": [],
+  "expect": []
+ },
+ {
+  "header": "Serial number in the old system",
+  "samples": [
+   "1",
+   "2"
+  ],
+  "expect": []
+ }
+]

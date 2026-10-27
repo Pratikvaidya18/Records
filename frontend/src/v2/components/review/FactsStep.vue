@@ -8,6 +8,7 @@
 // Code on Wages s.2(y) and the owner's Component_Mapping_Master fields;
 // nothing is inferred from a component's name.
 import {ref, computed, watch, onMounted} from 'vue';
+import AiClassifyHint from './AiClassifyHint.vue'; // workstream AI: allowance classification suggestions (D-026)
 import ApiAlert from '../ApiAlert.vue';
 import './review.css';
 import {api, downloadFile} from '../../api.js';
@@ -67,12 +68,27 @@ function startEdit(row, deduction) {
   edit.value = {deduction, class: row.decision?.class || '', clause: row.decision?.clause || '', note: '',
     salary_head: m.salary_head || row.label, head_type: m.head_type || (deduction ? 'Deduction' : 'Earning'), ...Object.fromEntries(MASTER.map(k => [k, m[k] || '']))};
 }
+// workstream AI: a reviewed suggestion fills the form; saving it is the decision.
+const aiName = ref('');
+function applyAI(x) {
+  if (!edit.value.deduction && !data.value?.components?.find(c => c.key === editing.value)?.fixed) { edit.value.class = x.class; edit.value.clause = x.clause; }
+  edit.value.pf_includible = x.pf_includible; edit.value.esi_includible = x.esi_includible;
+  if (!edit.value.note.trim()) edit.value.note = x.note;
+  aiName.value = x.name;
+}
+async function learnName(key) {
+  const n = aiName.value.trim();
+  aiName.value = '';
+  if (!n || !can('mapping.write') || n.toLowerCase() === (edit.value.salary_head || '').toLowerCase()) return;
+  try { await api('/mapping/synonyms', {method: 'POST', body: {label: n, target: 'earn_' + key}}); } catch { /* already known or ambiguous: nothing to learn */ }
+}
 async function saveEdit(key) {
   saving.value = true; saveError.value = null;
   try {
     const body = {note: edit.value.note.trim(), salary_head: edit.value.salary_head, head_type: edit.value.head_type, ...Object.fromEntries(MASTER.map(k => [k, edit.value[k]]))};
     if (!edit.value.deduction && edit.value.class) { body.class = edit.value.class; if (edit.value.class === 'excluded') body.clause = edit.value.clause; }
     await api('/facts/classification/' + encodeURIComponent(key), {method: 'PUT', body});
+    await learnName(key);
     editing.value = '';
     await load();
   } catch (e) { saveError.value = e; } finally { saving.value = false; }
@@ -148,6 +164,7 @@ const enums = computed(() => data.value?.component_master?.enums || {head_type: 
                     <button v-if="can('fact.write') && c.decision" type="button" class="r-link-btn r-xs" @click="clearDecision(c.key)">Clear</button></td>
                 </tr>
                 <tr v-if="editing === c.key"><td colspan="6">
+                  <AiClassifyHint v-if="!c.fixed" :component-key="c.key" :name="edit.salary_head || c.label" :dataset-id="run.datasetId || ''" @apply="applyAI" /><!-- workstream AI -->
                   <form class="r-stack r-soft-card" @submit.prevent="saveEdit(c.key)" :aria-label="'Decision for ' + c.label">
                     <div class="rv-form-row">
                       <label class="r-field"><span class="r-label">s.2(y) treatment</span>

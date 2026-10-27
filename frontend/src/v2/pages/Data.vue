@@ -8,6 +8,7 @@ import {route, setQuery} from '../router.js';
 import {store, refreshDatasets, refreshLocations} from '../store.js';
 import {num, dateLabel, sortPeriods} from '../constants.js';
 import BulkUploadCard from '../components/BulkUploadCard.vue'; // workstream U: bulk upload
+import AiScanReader from '../components/AiScanReader.vue'; // workstream AI: vision reading of a scanned page (D-026)
 
 const error = ref(null);
 const loading = ref(true);
@@ -53,5 +54,6 @@ function uploaded(ds) { if (ds?.id) setQuery({dataset: ds.id, fresh: '1'}); } //
     </template>
     <DatasetDetail v-else :id="selected" :key="selected" />
     <BulkUploadCard kind="employee_changes" />
+    <AiScanReader /><!-- workstream AI -->
   </div>
 </template>

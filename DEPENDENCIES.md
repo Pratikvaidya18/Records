@@ -60,3 +60,31 @@ The preview expects `run_worker.py`, `author_workbooks.mjs`, `readback_workbooks
   dependency, used only by `frontend/tests/v2-mfa-qr.test.js` to prove the server's two-factor enrolment QR codes decode
   to the exact `otpauth://` address. It is never bundled into the application.
 - Native renderer and native Form T checks remain opt-in. Their environment flags and fixture requirements are defined in the relevant test source. A skipped test is not a passing integration.
+
+## Self-hosted AI models and servers (workstream AI, D-026)
+
+Optional. Nothing here is needed unless AI is switched on (`providers.ai`, or the `RECORDS_AI_*` variables); without it
+every feature keeps its rule-based path. Records' only client is `backend/aiclient` (Go standard library, no new
+module). Every model runs on the owner's infrastructure; `aiclient.CheckEndpoint` refuses hosted AI services.
+Licences were read on 20 Oct 2026 from each repository's `LICENSE` file or, where the repository has none, its model
+card front matter; the sha256 values are the Git LFS object ids of the pinned revision, re-computed locally for the
+files that were downloaded (marked *verified locally*). `deploy/ai/fetch-models.sh` downloads by revision and refuses
+any file whose sha256 differs.
+
+| Component | Version / revision | Licence (where read) | Size | sha256 |
+|---|---|---|---|---|
+| llama.cpp server, CPU (container) | `ghcr.io/ggml-org/llama.cpp:server-b6800` | MIT (`LICENSE` at tag b6800) | image | index digest `sha256:175302c5a84cf79aab7aea6b9b036f914d31d78bb007b7fed0d2ee33cf5d1a72` |
+| llama.cpp release binaries used for the evaluation | `llama-b6800-bin-ubuntu-x64.zip` (build 0398752d) | MIT | 13,098,492 B | `1acbf4a98ef27642f09b121def84144dde77b773f1dd6bfd6f131a370c81f7cf` (verified locally) |
+| vLLM, GPU (container, optional) | `vllm/vllm-openai:v0.11.0` | Apache-2.0 (`LICENSE` at tag v0.11.0) | image | index digest `sha256:014a95f21c9edf6abe0aea6b07353f96baa4ec291c427bb1176dc7c93a85845c` |
+| Chat, CPU / UAT: Qwen2.5-1.5B-Instruct GGUF Q4_K_M | `Qwen/Qwen2.5-1.5B-Instruct-GGUF` @ `91cad511…` | Apache-2.0 (`LICENSE` in repository; base model `Qwen/Qwen2.5-1.5B-Instruct` `LICENSE` Apache-2.0) | 1,117,320,736 B | `6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e` (verified locally) |
+| Chat, production: Qwen2.5-7B-Instruct GGUF Q4_K_M (CPU) | `Qwen/Qwen2.5-7B-Instruct-GGUF` @ `bb5d59e0…`, 2 parts | Apache-2.0 (`LICENSE` in repository) | 3,993,201,344 B + 689,872,288 B | part 1 `dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db`, part 2 `539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a` |
+| Chat, production: Qwen2.5-7B-Instruct (GPU, vLLM, bf16 safetensors) | `Qwen/Qwen2.5-7B-Instruct` @ `a09a35458c702b33eeacc393d103063234e8bc28` | Apache-2.0 (`LICENSE` in repository) | about 15.2 GB (4 shards) | record per shard at go-live (not downloaded here) |
+| Vision OCR: Qwen2.5-VL-7B-Instruct GGUF Q4_K_M + projector Q8_0 | `ggml-org/Qwen2.5-VL-7B-Instruct-GGUF` @ `508edd0a…` | Apache-2.0 (model card front matter of `Qwen/Qwen2.5-VL-7B-Instruct`, which has no `LICENSE` file; same in the GGUF repository) | 4,683,072,032 B + 853,119,712 B | model `9258bf05b12686d097ff3b6b18d968ab393649780aa2b3cd67fec43d50554392`, mmproj `2ddb555391bae966e412deab9e07b58afa18bcc06930ba0f1c78a3695ab9e506` |
+| Vision, evaluation stand-in on this CPU: Qwen2-VL-2B-Instruct GGUF Q4_K_M + projector Q8_0 | `ggml-org/Qwen2-VL-2B-Instruct-GGUF` @ `bb307c03…` | Apache-2.0 (`LICENSE` in `Qwen/Qwen2-VL-2B-Instruct`) | 986,046,944 B + 709,883,360 B | model `5745685d2e607a82a0696c1118e56a2a1ae0901da450fd9cd4f161c6b62867d7`, mmproj `a0ad91f00a7a80dcf84d719a61b00ee2e07b71794f4ee2dfa81a254621a8c418` (both verified locally) |
+| Embeddings: BAAI bge-m3 GGUF Q8_0 | `gpustack/bge-m3-GGUF` @ `2d48f173…` (conversion of `BAAI/bge-m3` @ `5617a9f6…`) | MIT (model card front matter of both repositories) | 634,553,760 B | `950f4a8e5e19477a6d3c26d2f162233c20002c601f75e4b002e3239997821167` (verified locally) |
+
+Not used, on purpose: Qwen2.5-3B-Instruct and Qwen2.5-VL-3B-Instruct carry the *Qwen Research License* (non-commercial),
+and Qwen2.5-72B-Instruct the *Qwen License* (commercial terms with a user threshold); both were read from the
+repositories on 20 Oct 2026. `multilingual-e5` (MIT) is the documented alternative to bge-m3. The bge-m3 GGUF is a
+third-party conversion; the owner may prefer converting the original weights with llama.cpp's `convert_hf_to_gguf.py`
+and pinning the result instead.

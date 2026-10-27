@@ -325,6 +325,7 @@ type advisoryReport struct {
 	Restructure     map[string]string    `json:"restructure,omitempty"`
 	Parameters      []workforce.ParamUse `json:"parameters"`
 	Assumptions     []string             `json:"assumptions"`
+	AINarrative     map[string]any       `json:"ai_narrative,omitempty"` // accepted AI summary (ai_advisory.go)
 	findings        []workforce.Finding  // calculation traces sheet (rules_trace_export.go)
 }
 
@@ -466,6 +467,7 @@ func (s *Server) advisoryFrom(in *advisoryInput) *advisoryReport {
 	if in.audience == "management" {
 		rep = advisoryMaskForManagement(rep, in.ds.Employees)
 	}
+	rep.AINarrative = s.aiAcceptedNarrative(in.a.Org.ID, rep.SnapshotHash, in.audience) // workstream AI: accepted summary only
 	return rep
 }
 

@@ -1,0 +1,2498 @@
+{
+ "components": {
+  "schemas": {
+   "Allowance": {
+    "properties": {
+     "basis": {
+      "enum": [
+       "past_decision",
+       "name_meaning",
+       "name_meaning_model",
+       "name_words"
+      ],
+      "type": "string"
+     },
+     "component": {
+      "enum": [
+       "basic",
+       "da",
+       "hra",
+       "conveyance",
+       "special",
+       "overtime",
+       "bonus",
+       "leave_encashment",
+       "reimbursement",
+       "other"
+      ],
+      "type": "string"
+     },
+     "component_key": {
+      "type": "string"
+     },
+     "component_label": {
+      "type": "string"
+     },
+     "esi": {
+      "$ref": "#/components/schemas/Treatment"
+     },
+     "name": {
+      "type": "string"
+     },
+     "pf": {
+      "$ref": "#/components/schemas/Treatment"
+     },
+     "s2y": {
+      "$ref": "#/components/schemas/Treatment"
+     }
+    },
+    "type": "object"
+   },
+   "AllowanceRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "key": {
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 120,
+      "type": "string"
+     },
+     "on_behalf_of": {
+      "description": "A Records user id; honoured only for Records' own service account (its screens act as the signed-in user), refused for any other account.",
+      "type": "string"
+     },
+     "pattern": {
+      "$ref": "#/components/schemas/PaymentPattern"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "AllowanceResponse": {
+    "additionalProperties": false,
+    "properties": {
+     "citations": {
+      "items": {
+       "$ref": "#/components/schemas/Citation"
+      },
+      "type": "array"
+     },
+     "confidence": {
+      "description": "0..1; -1 when the engine gives none",
+      "type": "number"
+     },
+     "label": {
+      "description": "Shown with the result, e.g. AI suggestion, AI draft, review before issue",
+      "type": "string"
+     },
+     "latency_ms": {
+      "type": "integer"
+     },
+     "model": {
+      "type": "string"
+     },
+     "needs_human_confirmation": {
+      "type": "boolean"
+     },
+     "reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "result": {
+      "$ref": "#/components/schemas/Allowance"
+     },
+     "status": {
+      "enum": [
+       "ok",
+       "answered",
+       "not_in_sources",
+       "out_of_scope",
+       "ungrounded",
+       "unavailable",
+       "rejected"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "result",
+     "status",
+     "confidence",
+     "reasons",
+     "citations",
+     "needs_human_confirmation",
+     "label",
+     "latency_ms"
+    ],
+    "type": "object"
+   },
+   "Answer": {
+    "properties": {
+     "answer": {
+      "type": "string"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/Citation"
+      },
+      "type": "array"
+     },
+     "tool_notes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "tools_used": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "AnswerResponse": {
+    "additionalProperties": false,
+    "properties": {
+     "citations": {
+      "items": {
+       "$ref": "#/components/schemas/Citation"
+      },
+      "type": "array"
+     },
+     "confidence": {
+      "description": "0..1; -1 when the engine gives none",
+      "type": "number"
+     },
+     "label": {
+      "description": "Shown with the result, e.g. AI suggestion, AI draft, review before issue",
+      "type": "string"
+     },
+     "latency_ms": {
+      "type": "integer"
+     },
+     "model": {
+      "type": "string"
+     },
+     "needs_human_confirmation": {
+      "type": "boolean"
+     },
+     "reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "result": {
+      "$ref": "#/components/schemas/Answer"
+     },
+     "status": {
+      "enum": [
+       "ok",
+       "answered",
+       "not_in_sources",
+       "out_of_scope",
+       "ungrounded",
+       "unavailable",
+       "rejected"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "result",
+     "status",
+     "confidence",
+     "reasons",
+     "citations",
+     "needs_human_confirmation",
+     "label",
+     "latency_ms"
+    ],
+    "type": "object"
+   },
+   "AskRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "on_behalf_of": {
+      "description": "A Records user id; honoured only for Records' own service account (its screens act as the signed-in user), refused for any other account.",
+      "type": "string"
+     },
+     "period": {
+      "pattern": "^\\d{4}-\\d{2}$",
+      "type": "string"
+     },
+     "question": {
+      "maxLength": 500,
+      "minLength": 3,
+      "type": "string"
+     }
+    },
+    "required": [
+     "question"
+    ],
+    "type": "object"
+   },
+   "Cell": {
+    "properties": {
+     "confidence": {
+      "type": "number"
+     },
+     "needs_confirmation": {
+      "type": "boolean"
+     },
+     "text": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "CheckFormatRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "format_id": {
+      "type": "string"
+     },
+     "headers": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 500,
+      "type": "array"
+     },
+     "on_behalf_of": {
+      "description": "A Records user id; honoured only for Records' own service account (its screens act as the signed-in user), refused for any other account.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "format_id",
+     "headers"
+    ],
+    "type": "object"
+   },
+   "Citation": {
+    "properties": {
+     "href": {
+      "type": "string"
+     },
+     "id": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string"
+     },
+     "ref": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "ClassifyDocumentRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "headers": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "on_behalf_of": {
+      "description": "A Records user id; honoured only for Records' own service account (its screens act as the signed-in user), refused for any other account.",
+      "type": "string"
+     },
+     "text": {
+      "maxLength": 20000,
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "Completeness": {
+    "properties": {
+     "complete": {
+      "type": "integer"
+     },
+     "empty_fields": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "missing_keys": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "row_gaps": {
+      "items": {
+       "properties": {
+        "key": {
+         "type": "string"
+        },
+        "missing": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "row": {
+         "type": "integer"
+        }
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "rows": {
+      "type": "integer"
+     },
+     "unexpected_keys": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "CompletenessRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "expected_keys": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "key_field": {
+      "type": "string"
+     },
+     "on_behalf_of": {
+      "description": "A Records user id; honoured only for Records' own service account (its screens act as the signed-in user), refused for any other account.",
+      "type": "string"
+     },
+     "required": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "rows": {
+      "items": {
+       "additionalProperties": {
+        "type": "string"
+       },
+       "type": "object"
+      },
+      "maxItems": 50000,
+      "type": "array"
+     }
+    },
+    "required": [
+     "required",
+     "rows"
+    ],
+    "type": "object"
+   },
+   "CompletenessResponse": {
+    "additionalProperties": false,
+    "properties": {
+     "citations": {
+      "items": {
+       "$ref": "#/components/schemas/Citation"
+      },
+      "type": "array"
+     },
+     "confidence": {
+      "description": "0..1; -1 when the engine gives none",
+      "type": "number"
+     },
+     "label": {
+      "description": "Shown with the result, e.g. AI suggestion, AI draft, review before issue",
+      "type": "string"
+     },
+     "latency_ms": {
+      "type": "integer"
+     },
+     "model": {
+      "type": "string"
+     },
+     "needs_human_confirmation": {
+      "type": "boolean"
+     },
+     "reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "result": {
+      "$ref": "#/components/schemas/Completeness"
+     },
+     "status": {
+      "enum": [
+       "ok",
+       "answered",
+       "not_in_sources",
+       "out_of_scope",
+       "ungrounded",
+       "unavailable",
+       "rejected"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "result",
+     "status",
+     "confidence",
+     "reasons",
+     "citations",
+     "needs_human_confirmation",
+     "label",
+     "latency_ms"
+    ],
+    "type": "object"
+   },
+   "DocumentCandidate": {
+    "properties": {
+     "act": {
+      "type": "string"
+     },
+     "format_id": {
+      "type": "string"
+     },
+     "score": {
+      "type": "number"
+     },
+     "state": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "DocumentType": {
+    "properties": {
+     "best": {
+      "$ref": "#/components/schemas/DocumentCandidate"
+     },
+     "candidates": {
+      "items": {
+       "$ref": "#/components/schemas/DocumentCandidate"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "DocumentTypeResponse": {
+    "additionalProperties": false,
+    "properties": {
+     "citations": {
+      "items": {
+       "$ref": "#/components/schemas/Citation"
+      },
+      "type": "array"
+     },
+     "confidence": {
+      "description": "0..1; -1 when the engine gives none",
+      "type": "number"
+     },
+     "label": {
+      "description": "Shown with the result, e.g. AI suggestion, AI draft, review before issue",
+      "type": "string"
+     },
+     "latency_ms": {
+      "type": "integer"
+     },
+     "model": {
+      "type": "string"
+     },
+     "needs_human_confirmation": {
+      "type": "boolean"
+     },
+     "reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "result": {
+      "$ref": "#/components/schemas/DocumentType"
+     },
+     "status": {
+      "enum": [
+       "ok",
+       "answered",
+       "not_in_sources",
+       "out_of_scope",
+       "ungrounded",
+       "unavailable",
+       "rejected"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "result",
+     "status",
+     "confidence",
+     "reasons",
+     "citations",
+     "needs_human_confirmation",
+     "label",
+     "latency_ms"
+    ],
+    "type": "object"
+   },
+   "Error": {
+    "properties": {
+     "error": {
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "type": "object"
+     }
+    },
+    "required": [
+     "error"
+    ],
+    "type": "object"
+   },
+   "ExtractRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "image": {
+      "contentEncoding": "base64",
+      "description": "PNG or JPEG, up to 8 MB",
+      "type": "string"
+     },
+     "mime": {
+      "type": "string"
+     },
+     "on_behalf_of": {
+      "description": "A Records user id; honoured only for Records' own service account (its screens act as the signed-in user), refused for any other account.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "image"
+    ],
+    "type": "object"
+   },
+   "FormatCheck": {
+    "properties": {
+     "conforming": {
+      "type": "boolean"
+     },
+     "coverage": {
+      "type": "number"
+     },
+     "extra": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "format_id": {
+      "type": "string"
+     },
+     "matched": {
+      "items": {
+       "$ref": "#/components/schemas/FormatColumn"
+      },
+      "type": "array"
+     },
+     "missing": {
+      "items": {
+       "$ref": "#/components/schemas/FormatColumn"
+      },
+      "type": "array"
+     },
+     "title": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "FormatCheckResponse": {
+    "additionalProperties": false,
+    "properties": {
+     "citations": {
+      "items": {
+       "$ref": "#/components/schemas/Citation"
+      },
+      "type": "array"
+     },
+     "confidence": {
+      "description": "0..1; -1 when the engine gives none",
+      "type": "number"
+     },
+     "label": {
+      "description": "Shown with the result, e.g. AI suggestion, AI draft, review before issue",
+      "type": "string"
+     },
+     "latency_ms": {
+      "type": "integer"
+     },
+     "model": {
+      "type": "string"
+     },
+     "needs_human_confirmation": {
+      "type": "boolean"
+     },
+     "reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "result": {
+      "$ref": "#/components/schemas/FormatCheck"
+     },
+     "status": {
+      "enum": [
+       "ok",
+       "answered",
+       "not_in_sources",
+       "out_of_scope",
+       "ungrounded",
+       "unavailable",
+       "rejected"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "result",
+     "status",
+     "confidence",
+     "reasons",
+     "citations",
+     "needs_human_confirmation",
+     "label",
+     "latency_ms"
+    ],
+    "type": "object"
+   },
+   "FormatColumn": {
+    "properties": {
+     "label": {
+      "type": "string"
+     },
+     "matched_to": {
+      "type": "string"
+     },
+     "number": {
+      "type": "string"
+     },
+     "similarity": {
+      "type": "number"
+     }
+    },
+    "type": "object"
+   },
+   "HeaderMapping": {
+    "properties": {
+     "matches": {
+      "items": {
+       "properties": {
+        "confidence": {
+         "type": "number"
+        },
+        "header": {
+         "type": "string"
+        },
+        "index": {
+         "type": "integer"
+        },
+        "label": {
+         "type": "string"
+        },
+        "similarity": {
+         "type": "number"
+        },
+        "target": {
+         "type": "string"
+        }
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "warming": {
+      "type": "boolean"
+     }
+    },
+    "type": "object"
+   },
+   "HeaderMappingResponse": {
+    "additionalProperties": false,
+    "properties": {
+     "citations": {
+      "items": {
+       "$ref": "#/components/schemas/Citation"
+      },
+      "type": "array"
+     },
+     "confidence": {
+      "description": "0..1; -1 when the engine gives none",
+      "type": "number"
+     },
+     "label": {
+      "description": "Shown with the result, e.g. AI suggestion, AI draft, review before issue",
+      "type": "string"
+     },
+     "latency_ms": {
+      "type": "integer"
+     },
+     "model": {
+      "type": "string"
+     },
+     "needs_human_confirmation": {
+      "type": "boolean"
+     },
+     "reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "result": {
+      "$ref": "#/components/schemas/HeaderMapping"
+     },
+     "status": {
+      "enum": [
+       "ok",
+       "answered",
+       "not_in_sources",
+       "out_of_scope",
+       "ungrounded",
+       "unavailable",
+       "rejected"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "result",
+     "status",
+     "confidence",
+     "reasons",
+     "citations",
+     "needs_human_confirmation",
+     "label",
+     "latency_ms"
+    ],
+    "type": "object"
+   },
+   "JobStatus": {
+    "properties": {
+     "callback_status": {
+      "enum": [
+       "delivered",
+       "failed",
+       "none"
+      ],
+      "type": "string"
+     },
+     "callback_url": {
+      "type": "string"
+     },
+     "created_at": {
+      "type": "string"
+     },
+     "error": {
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       }
+      },
+      "type": "object"
+     },
+     "finished_at": {
+      "type": "string"
+     },
+     "id": {
+      "type": "string"
+     },
+     "operation": {
+      "type": "string"
+     },
+     "result": {
+      "type": "object"
+     },
+     "service": {
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "queued",
+       "running",
+       "succeeded",
+       "failed"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "service",
+     "operation",
+     "status",
+     "created_at"
+    ],
+    "type": "object"
+   },
+   "JobSubmit": {
+    "additionalProperties": false,
+    "properties": {
+     "callback_url": {
+      "type": "string"
+     },
+     "input": {
+      "type": "object"
+     },
+     "operation": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "operation",
+     "input"
+    ],
+    "type": "object"
+   },
+   "MapHeadersRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "exclude": {
+      "description": "Fields already used by other columns",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "headers": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 500,
+      "type": "array"
+     },
+     "min_similarity": {
+      "type": "number"
+     },
+     "on_behalf_of": {
+      "description": "A Records user id; honoured only for Records' own service account (its screens act as the signed-in user), refused for any other account.",
+      "type": "string"
+     },
+     "samples": {
+      "description": "Used locally only to tell numeric columns apart; never sent to a model",
+      "items": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "headers"
+    ],
+    "type": "object"
+   },
+   "PaymentPattern": {
+    "properties": {
+     "employees": {
+      "type": "integer"
+     },
+     "fixed": {
+      "type": "boolean"
+     },
+     "months": {
+      "type": "integer"
+     },
+     "paid": {
+      "type": "integer"
+     },
+     "paid_share": {
+      "type": "number"
+     },
+     "summary": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "Summary": {
+    "properties": {
+     "paragraphs": {
+      "items": {
+       "properties": {
+        "fact_id": {
+         "type": "string"
+        },
+        "text": {
+         "type": "string"
+        }
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "summary": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "SummaryRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "audience": {
+      "type": "string"
+     },
+     "context": {
+      "type": "string"
+     },
+     "facts": {
+      "items": {
+       "properties": {
+        "citation": {
+         "$ref": "#/components/schemas/Citation"
+        },
+        "id": {
+         "type": "string"
+        },
+        "text": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "id",
+        "text"
+       ],
+       "type": "object"
+      },
+      "maxItems": 40,
+      "type": "array"
+     },
+     "max_words": {
+      "maximum": 200,
+      "type": "integer"
+     },
+     "on_behalf_of": {
+      "description": "A Records user id; honoured only for Records' own service account (its screens act as the signed-in user), refused for any other account.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "facts"
+    ],
+    "type": "object"
+   },
+   "SummaryResponse": {
+    "additionalProperties": false,
+    "properties": {
+     "citations": {
+      "items": {
+       "$ref": "#/components/schemas/Citation"
+      },
+      "type": "array"
+     },
+     "confidence": {
+      "description": "0..1; -1 when the engine gives none",
+      "type": "number"
+     },
+     "label": {
+      "description": "Shown with the result, e.g. AI suggestion, AI draft, review before issue",
+      "type": "string"
+     },
+     "latency_ms": {
+      "type": "integer"
+     },
+     "model": {
+      "type": "string"
+     },
+     "needs_human_confirmation": {
+      "type": "boolean"
+     },
+     "reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "result": {
+      "$ref": "#/components/schemas/Summary"
+     },
+     "status": {
+      "enum": [
+       "ok",
+       "answered",
+       "not_in_sources",
+       "out_of_scope",
+       "ungrounded",
+       "unavailable",
+       "rejected"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "result",
+     "status",
+     "confidence",
+     "reasons",
+     "citations",
+     "needs_human_confirmation",
+     "label",
+     "latency_ms"
+    ],
+    "type": "object"
+   },
+   "Table": {
+    "properties": {
+     "headers": {
+      "items": {
+       "$ref": "#/components/schemas/Cell"
+      },
+      "type": "array"
+     },
+     "notes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "rows": {
+      "items": {
+       "items": {
+        "$ref": "#/components/schemas/Cell"
+       },
+       "type": "array"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "TableResponse": {
+    "additionalProperties": false,
+    "properties": {
+     "citations": {
+      "items": {
+       "$ref": "#/components/schemas/Citation"
+      },
+      "type": "array"
+     },
+     "confidence": {
+      "description": "0..1; -1 when the engine gives none",
+      "type": "number"
+     },
+     "label": {
+      "description": "Shown with the result, e.g. AI suggestion, AI draft, review before issue",
+      "type": "string"
+     },
+     "latency_ms": {
+      "type": "integer"
+     },
+     "model": {
+      "type": "string"
+     },
+     "needs_human_confirmation": {
+      "type": "boolean"
+     },
+     "reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "result": {
+      "$ref": "#/components/schemas/Table"
+     },
+     "status": {
+      "enum": [
+       "ok",
+       "answered",
+       "not_in_sources",
+       "out_of_scope",
+       "ungrounded",
+       "unavailable",
+       "rejected"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "result",
+     "status",
+     "confidence",
+     "reasons",
+     "citations",
+     "needs_human_confirmation",
+     "label",
+     "latency_ms"
+    ],
+    "type": "object"
+   },
+   "Treatment": {
+    "properties": {
+     "cite": {
+      "type": "string"
+     },
+     "class": {
+      "enum": [
+       "wages",
+       "excluded",
+       "review"
+      ],
+      "type": "string"
+     },
+     "clause": {
+      "type": "string"
+     },
+     "treatment": {
+      "enum": [
+       "Include",
+       "Exclude",
+       "Conditional"
+      ],
+      "type": "string"
+     }
+    },
+    "type": "object"
+   }
+  },
+  "securitySchemes": {
+   "serviceKey": {
+    "description": "Service account key <account id>.<secret>",
+    "scheme": "bearer",
+    "type": "http"
+   }
+  }
+ },
+ "info": {
+  "description": "Self-hosted, open-source models behind one API that any ComplyMgmt module can call (Records, an audit tool,\nDocument Review). Models run on the owner's infrastructure only; no data goes to an external AI service (D-026).\nEvery response is an envelope with the result, a confidence, the reasons, the citations it rests on and whether\na person must confirm it before it is used. AI results are suggestions or drafts: the service never changes\ndata. Calls are scoped to the caller's organisation and capabilities, rate-limited per user and organisation,\nand audited by SHA-256 of the prompt and response (never their text).\n\nServed by the shared service framework (docs/project/SERVICES.md): service-account key, X-Tenant-ID, scopes ai:<operation>, rate limit, idempotency, audit, jobs with signed webhooks for extract, qa and summarise.\n",
+  "title": "ComplyMgmt AI service",
+  "version": "1.0.0"
+ },
+ "openapi": "3.0.3",
+ "paths": {
+  "/svc/ai/v1/check-completeness": {
+   "post": {
+    "operationId": "check_completeness",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Signed plan entitlement issued by the billing platform; without it the free tier applies.",
+      "in": "header",
+      "name": "X-Entitlement",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CompletenessRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CompletenessResponse"
+        }
+       }
+      },
+      "description": "OK"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Invalid input or missing tenant header"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Missing or invalid service account key"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Scope, tenant or entitlement refused"
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "AI is off for the deployment, the tenant or this feature (code ai_off): use the rule-based path"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Request too large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Idempotency key reused with a different request"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Rate limit exceeded"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "The model server is not reachable"
+     }
+    },
+    "summary": "Missing required fields, rows and expected keys (rule-based, no model)"
+   }
+  },
+  "/svc/ai/v1/check-format": {
+   "post": {
+    "operationId": "check_format",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Signed plan entitlement issued by the billing platform; without it the free tier applies.",
+      "in": "header",
+      "name": "X-Entitlement",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CheckFormatRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FormatCheckResponse"
+        }
+       }
+      },
+      "description": "OK"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Invalid input or missing tenant header"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Missing or invalid service account key"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Scope, tenant or entitlement refused"
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "AI is off for the deployment, the tenant or this feature (code ai_off): use the rule-based path"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Request too large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Idempotency key reused with a different request"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Rate limit exceeded"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "The model server is not reachable"
+     }
+    },
+    "summary": "Check headings against a statutory format of the library: columns found, missing and extra"
+   }
+  },
+  "/svc/ai/v1/classify-allowance": {
+   "post": {
+    "operationId": "classify_allowance",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Signed plan entitlement issued by the billing platform; without it the free tier applies.",
+      "in": "header",
+      "name": "X-Entitlement",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AllowanceRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AllowanceResponse"
+        }
+       }
+      },
+      "description": "OK"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Invalid input or missing tenant header"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Missing or invalid service account key"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Scope, tenant or entitlement refused"
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "AI is off for the deployment, the tenant or this feature (code ai_off): use the rule-based path"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Request too large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Idempotency key reused with a different request"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Rate limit exceeded"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "The model server is not reachable"
+     }
+    },
+    "summary": "Suggest a pay component's type and its s.2(y), PF and ESI treatment with citations"
+   }
+  },
+  "/svc/ai/v1/classify-document": {
+   "post": {
+    "operationId": "classify_document",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Signed plan entitlement issued by the billing platform; without it the free tier applies.",
+      "in": "header",
+      "name": "X-Entitlement",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ClassifyDocumentRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentTypeResponse"
+        }
+       }
+      },
+      "description": "OK"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Invalid input or missing tenant header"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Missing or invalid service account key"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Scope, tenant or entitlement refused"
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "AI is off for the deployment, the tenant or this feature (code ai_off): use the rule-based path"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Request too large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Idempotency key reused with a different request"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Rate limit exceeded"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "The model server is not reachable"
+     }
+    },
+    "summary": "Classify a document type against the register and returns library"
+   }
+  },
+  "/svc/ai/v1/extract": {
+   "post": {
+    "operationId": "extract",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Signed plan entitlement issued by the billing platform; without it the free tier applies.",
+      "in": "header",
+      "name": "X-Entitlement",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExtractRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TableResponse"
+        }
+       }
+      },
+      "description": "OK"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Invalid input or missing tenant header"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Missing or invalid service account key"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Scope, tenant or entitlement refused"
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "AI is off for the deployment, the tenant or this feature (code ai_off): use the rule-based path"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Request too large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Idempotency key reused with a different request"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Rate limit exceeded"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "The model server is not reachable"
+     }
+    },
+    "summary": "Read the table on one page image with the vision model; every value needs confirmation"
+   }
+  },
+  "/svc/ai/v1/jobs": {
+   "post": {
+    "operationId": "submitJob",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Signed plan entitlement issued by the billing platform; without it the free tier applies.",
+      "in": "header",
+      "name": "X-Entitlement",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/JobSubmit"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobStatus"
+        }
+       }
+      },
+      "description": "Accepted"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Invalid input or missing tenant header"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Missing or invalid service account key"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Scope, tenant or entitlement refused"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Request too large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Idempotency key reused with a different request"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Rate limit exceeded"
+     }
+    },
+    "summary": "Run an operation asynchronously; the finished job is POSTed to callback_url signed with X-Svc-Signature"
+   }
+  },
+  "/svc/ai/v1/jobs/{id}": {
+   "get": {
+    "operationId": "getJob",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobStatus"
+        }
+       }
+      },
+      "description": "OK"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Unauthenticated"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "No such job"
+     }
+    },
+    "summary": "Job status and result (visible to the submitting account and tenant only)"
+   }
+  },
+  "/svc/ai/v1/map-headers": {
+   "post": {
+    "operationId": "map_headers",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Signed plan entitlement issued by the billing platform; without it the free tier applies.",
+      "in": "header",
+      "name": "X-Entitlement",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MapHeadersRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HeaderMappingResponse"
+        }
+       }
+      },
+      "description": "OK"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Invalid input or missing tenant header"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Missing or invalid service account key"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Scope, tenant or entitlement refused"
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "AI is off for the deployment, the tenant or this feature (code ai_off): use the rule-based path"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Request too large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Idempotency key reused with a different request"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Rate limit exceeded"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "The model server is not reachable"
+     }
+    },
+    "summary": "Suggest Records input fields for column headers (header text only)"
+   }
+  },
+  "/svc/ai/v1/openapi.json": {
+   "get": {
+    "operationId": "spec",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      },
+      "description": "OpenAPI document"
+     }
+    },
+    "security": [],
+    "summary": "This document"
+   }
+  },
+  "/svc/ai/v1/qa": {
+   "post": {
+    "operationId": "qa",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Signed plan entitlement issued by the billing platform; without it the free tier applies.",
+      "in": "header",
+      "name": "X-Entitlement",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AskRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnswerResponse"
+        }
+       }
+      },
+      "description": "OK"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Invalid input or missing tenant header"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Missing or invalid service account key"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Scope, tenant or entitlement refused"
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "AI is off for the deployment, the tenant or this feature (code ai_off): use the rule-based path"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Request too large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Idempotency key reused with a different request"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Rate limit exceeded"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "The model server is not reachable"
+     }
+    },
+    "summary": "Grounded question and answer over Records sources and the tenant's own data"
+   }
+  },
+  "/svc/ai/v1/summarise": {
+   "post": {
+    "operationId": "summarise",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Tenant-ID",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Signed plan entitlement issued by the billing platform; without it the free tier applies.",
+      "in": "header",
+      "name": "X-Entitlement",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SummaryRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SummaryResponse"
+        }
+       }
+      },
+      "description": "OK"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Invalid input or missing tenant header"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Missing or invalid service account key"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Scope, tenant or entitlement refused"
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "AI is off for the deployment, the tenant or this feature (code ai_off): use the rule-based path"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Request too large"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Idempotency key reused with a different request"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "Rate limit exceeded"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      },
+      "description": "The model server is not reachable"
+     }
+    },
+    "summary": "Draft a plain-language summary strictly from given facts"
+   }
+  }
+ },
+ "security": [
+  {
+   "serviceKey": []
+  }
+ ],
+ "servers": [
+  {
+   "url": "/"
+  }
+ ]
+}
