@@ -18,7 +18,7 @@ The script keeps everything under `~/records-staging`:
 |---|---|
 | `src/` | the checked-out repository at the requested commit |
 | `secrets/` | PostgreSQL password and DSN, service keys; generated once, mode 700, never committed |
-| `Caddyfile`, `compose.staging.yaml` | reverse proxy in front of Records (ports 80 / 443) |
+| `Caddyfile`, `compose.staging.yaml` | reverse proxy in front of Records (port 80, or 8088 when another web server already holds 80; `HTTP_PORT=` to choose) |
 
 Records itself and PostgreSQL are not published; only Caddy is. Re-running the script updates the code and keeps the
 database and the byte store (Docker volumes `records-staging_records-pg`, `records-staging_records-data`).
@@ -40,3 +40,9 @@ docker compose -p records-staging -f src/deploy/compose.yaml -f compose.staging.
 - Without `DOMAIN` the site is plain HTTP on the server's IP: acceptable for synthetic-data UAT only. Point a DNS name at
   the server and re-run with `DOMAIN=` to get HTTPS (cookies are then marked secure).
 - Open only ports 22, 80 and 443 in the firewall.
+
+## Server that already runs nginx
+
+The installer then serves Records on `http://<server-ip>:8088/` (open that port in the firewall). To serve it under a
+name through the existing nginx instead, add a site that proxies to `http://127.0.0.1:8088` with
+`client_max_body_size 60m;` and `proxy_read_timeout 300s;`, and issue its certificate with the tool nginx already uses.
