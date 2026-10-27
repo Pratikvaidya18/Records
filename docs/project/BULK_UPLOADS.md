@@ -158,17 +158,23 @@ rows' memory, and the mapping row cap follows `uploads.max_rows`:
 |---|---|---|
 | Mapping upload (intake check, read, stage, store) | 38 s | 1.6 GB |
 | Convert to a dataset (100,000 employees) | 26 s | 2.0 GB |
-| Validation, free tier (F's engine) | 2 min 41 s – 2 min 59 s | 3.4–3.7 GB |
+| Validation, free tier (F's engine), before | 2 min 41 s – 2 min 59 s | 3.4–3.7 GB |
+| Validation, free tier, grouped while emitted (26 October 2026) | 17–21 s | 1.14–1.28 GB (3 runs) |
 | Bundle preview (quick bundle, this month's registers) | 0.02 s | 0.8 GB |
 
 `platform.json` after conversion: 46 MB (the dataset; staged cells are removed on conversion). Upload and conversion
-stay near the reading figure; validation is the step that goes past it (to F, open item).
+stay near the reading figure. Validation streams: each finding is grouped as it is emitted, groups at the PG-L08
+threshold spill their per-employee rows to a file (`GET /validations/exports/{export_id}.csv`), and the report holds
+the 83 grouped findings in place of 902,007 individual ones. The engine alone (`RECORDS_SCALE_TESTS=1 go test
+./compliance -run TestValidateScale100k`) peaks at 0.80–0.87 GB heap and 930 MB process RSS (from 2.0–2.9 GB). With
+`RECORDS_SCALE_UNCHUNKED=1` it also runs the unchunked engine and checks that the report hash and the 902,000 member
+rows are identical.
 
 ## 7. Open items
 
-- Validation of a 100,000-employee month takes about 3 minutes and 3.7 GB of heap (F's engine holds the whole dataset
-  and its findings); to F: evaluate per location or in employee chunks. Datasets still live in `platform.json` (46 MB
-  for this one), rewritten on every store write until phase 3 PostgreSQL.
+- Validation of a 100,000-employee month: done (about 20 s, below 1.3 GB; see §6). The report still lists one
+  register block per employee (200,008 blocks, 50 MB of JSON). Datasets still live in `platform.json` (46 MB for this
+  one), rewritten on every store write until phase 3 PostgreSQL.
 - Handwriting: waiting for the AI workstream's vision endpoint (contract in CONTRACTS_PHASE2.md, workstream U notes).
 - Bulk "mark filed" keeps C's rule that the acknowledgment PDF must be attached first; a bulk PDF attach (zip of
   PDFs named by return id) would complete it.

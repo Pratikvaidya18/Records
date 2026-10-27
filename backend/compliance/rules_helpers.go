@@ -53,7 +53,11 @@ func ruleDec(s string) (*big.Rat, bool) {
 }
 
 func ruleDate(s string) (time.Time, bool) {
-	t, err := time.Parse("2006-01-02", strings.TrimSpace(s))
+	s = strings.TrimSpace(s)
+	if len(s) != 10 { // the layout takes exactly ten characters; skip the error value
+		return time.Time{}, false
+	}
+	t, err := time.Parse("2006-01-02", s)
 	return t, err == nil
 }
 
@@ -201,6 +205,14 @@ func ruleHours(mins int) string {
 
 // ruleScopeEmps returns the employees with a month record in scope, sorted by code.
 func (c *vctx) ruleScopeEmps() []*workforce.Employee {
+	if c.scopeEmps != nil {
+		return c.scopeEmps // per run; callers only read it
+	}
+	c.scopeEmps = c.ruleScopeEmpsSlow()
+	return c.scopeEmps
+}
+
+func (c *vctx) ruleScopeEmpsSlow() []*workforce.Employee {
 	seen := map[string]bool{}
 	var out []*workforce.Employee
 	for _, p := range c.recs {

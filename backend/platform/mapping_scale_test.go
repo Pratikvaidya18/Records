@@ -135,7 +135,7 @@ func TestMappingScale250x100k(t *testing.T) {
 	if fi, err := os.Stat(e.srv.repo.(*FileStore).path); err == nil {
 		t.Logf("platform.json after conversion: %d MB (staged cells are in a sidecar, removed on conversion)", fi.Size()>>20)
 	}
-	step("validation", 4<<30, func() {
+	step("validation", 3<<29, func() { // 1.5 GB: grouped while emitted (compliance/findings_stream.go)
 		r := c.do("POST", "/validations", map[string]any{"dataset_id": dsID, "periods": []string{"2026-09"}, "tier": "free"})
 		if r.Status != 200 {
 			t.Fatalf("validation: %d %.400s", r.Status, r.Body)

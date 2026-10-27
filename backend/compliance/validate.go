@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+
 package compliance
 
 import (
@@ -54,11 +56,21 @@ type vctx struct {
 	// rule catalogue bookkeeping (rules_engine.go)
 	rs         map[string]*ruleRun
 	unverified map[string][]string // value states: "state|field" → records
-	hidden     []workforce.Finding // findings of locked tiers (counted, used only for owner run flags)
-	ds         workforce.Dataset
-	recsBy     map[string][]*prepared // ruleRecsBy cache
-	mwMemo     map[string]ruleMWMemo  // ruleMWLookup cache per run
-	fresh      map[string]bool        // parameter families used (freshness.go)
+	hidden     []workforce.Finding // locked-tier findings reduced to what the owner run flags read (keepHidden)
+	hiddenSeen map[string]bool
+	// streaming groups (findings_stream.go)
+	grp          *streamGrouper
+	seq          int
+	ruleFindings map[string]int // visible findings per rule (before grouping)
+	idCount      map[string]int
+	cands        []blockCand // flagged findings for the owner run flags (grouped mode)
+	scopeEmps    []*workforce.Employee
+	headcount    map[[2]string]int
+	recsForMemo  map[string][]*prepared
+	ds           workforce.Dataset
+	recsBy       map[string][]*prepared // ruleRecsBy cache
+	mwMemo       map[string]ruleMWMemo  // ruleMWLookup cache per run
+	fresh        map[string]bool        // parameter families used (freshness.go)
 }
 
 func (c *vctx) visible(tier string) bool { return tierRank[tier] <= c.tierMax }
@@ -126,8 +138,15 @@ func newFinding(code string, p *prepared, sev, field, observed, expected, msg st
 // Validate runs every check. Checks of tiers above `tier` are run but only
 // counted in LockedByTier. Free checks are always shown.
 func (e *Engine) Validate(ds workforce.Dataset, locs []workforce.Location, periods []string, tier string) workforce.ValidationReport {
+	return e.validate(ds, locs, periods, tier, nil)
+}
+
+// validate runs the checks; with grp the visible findings are grouped as
+// they are emitted (findings_stream.go) instead of being held.
+func (e *Engine) validate(ds workforce.Dataset, locs []workforce.Location, periods []string, tier string, grp *streamGrouper) workforce.ValidationReport {
 	c := &vctx{e: e, emps: map[string]*workforce.Employee{}, locs: map[string]*workforce.Location{},
-		locked: map[string]int{}, seenUnchk: map[string]bool{}, seenParams: map[string]bool{}, rs: map[string]*ruleRun{}, ds: ds}
+		locked: map[string]int{}, seenUnchk: map[string]bool{}, seenParams: map[string]bool{}, rs: map[string]*ruleRun{}, ds: ds,
+		grp: grp, ruleFindings: map[string]int{}, idCount: map[string]int{}}
 	rank, ok := tierRank[tier]
 	if !ok {
 		c.skip(fmt.Sprintf("tier %q not recognised: only free checks shown", tier))
@@ -201,31 +220,13 @@ func (e *Engine) Validate(ds workforce.Dataset, locs []workforce.Location, perio
 		}
 	}
 
-	sort.SliceStable(c.findings, func(a, b int) bool {
-		fa, fb := c.findings[a], c.findings[b]
-		if tierRank[fa.Tier] != tierRank[fb.Tier] {
-			return tierRank[fa.Tier] < tierRank[fb.Tier]
+	if c.grp == nil {
+		sort.SliceStable(c.findings, func(a, b int) bool { return findingLess(&c.findings[a], &c.findings[b]) })
+		for i := range c.findings {
+			c.findings[i].ID = c.findingID(&c.findings[i])
 		}
-		if fa.Period != fb.Period {
-			return fa.Period < fb.Period
-		}
-		if fa.LocationID != fb.LocationID {
-			return fa.LocationID < fb.LocationID
-		}
-		if fa.Employee != fb.Employee {
-			return fa.Employee < fb.Employee
-		}
-		return fa.Check < fb.Check
-	})
-	ids := map[string]int{}
-	for i := range c.findings {
-		f := &c.findings[i]
-		base := strings.Join([]string{f.Check, f.Period, f.LocationID, f.Employee, f.Field}, ":")
-		ids[base]++
-		f.ID = base
-		if n := ids[base]; n > 1 {
-			f.ID = fmt.Sprintf("%s#%d", base, n)
-		}
+	} else {
+		c.assembleGrouped()
 	}
 	for _, t := range tierOrder {
 		if tierRank[t] > c.tierMax {
@@ -245,6 +246,9 @@ func (e *Engine) Validate(ds workforce.Dataset, locs []workforce.Location, perio
 		Findings: c.findings, LockedByTier: c.locked,
 	}
 	c.finishRules(&rep)
+	if c.grp != nil {
+		rep.FindingsBeforeGrouping = c.grp.total
+	}
 	if c.unchecked == nil {
 		c.unchecked = []string{}
 	}
@@ -257,8 +261,11 @@ func (e *Engine) Validate(ds workforce.Dataset, locs []workforce.Location, perio
 }
 
 func (e *Engine) prepare(m *workforce.MonthRecord, c *vctx) *prepared {
+	// Maps are sized to their inputs and left nil when empty: at 100,000
+	// employees the empty deduction and leave maps alone cost hundreds of MB,
+	// and reads from a nil map are safe.
 	p := &prepared{r: m, emp: c.emps[m.EmployeeCode], loc: c.locs[m.LocationID],
-		earn: map[string]*big.Rat{}, ded: map[string]*big.Rat{}, scal: map[string]*big.Rat{}, leave: map[string]*big.Rat{}}
+		earn: ratMap(len(m.Earnings)), ded: ratMap(len(m.Deductions)), scal: map[string]*big.Rat{}, leave: ratMap(len(m.LeaveDays))}
 	p.first, p.last, p.dim, p.okPer = periodBounds(m.Period)
 	p.regime = e.Regime(m.Period)
 	parse := func(field, s string) (*big.Rat, bool) {
@@ -301,6 +308,14 @@ func (e *Engine) prepare(m *workforce.MonthRecord, c *vctx) *prepared {
 	}
 	sort.Slice(p.bad, func(a, b int) bool { return p.bad[a].field < p.bad[b].field })
 	return p
+}
+
+// ratMap allocates a parsed-value map only when there are values to hold.
+func ratMap(n int) map[string]*big.Rat {
+	if n == 0 {
+		return nil
+	}
+	return make(map[string]*big.Rat, n)
 }
 
 func sortedKeys(m map[string]string) []string {
@@ -1082,4 +1097,84 @@ func (c *vctx) platinumChecks() {
 		sort.Strings(pre)
 		c.skipC("PLAT_WAGE_DEFINITION", "50% wage rule: not applicable to pre-code wage periods "+strings.Join(pre, ", "))
 	}
+}
+
+// findingLess is the report order: tier, period, location, employee, check.
+func findingLess(fa, fb *workforce.Finding) bool {
+	if tierRank[fa.Tier] != tierRank[fb.Tier] {
+		return tierRank[fa.Tier] < tierRank[fb.Tier]
+	}
+	if fa.Period != fb.Period {
+		return fa.Period < fb.Period
+	}
+	if fa.LocationID != fb.LocationID {
+		return fa.LocationID < fb.LocationID
+	}
+	if fa.Employee != fb.Employee {
+		return fa.Employee < fb.Employee
+	}
+	return fa.Check < fb.Check
+}
+
+// findingID numbers repeats of one check, period, location, employee and
+// field in report order (the order of emission for identical keys).
+func (c *vctx) findingID(f *workforce.Finding) string {
+	base := strings.Join([]string{f.Check, f.Period, f.LocationID, f.Employee, f.Field}, ":")
+	c.idCount[base]++
+	if n := c.idCount[base]; n > 1 {
+		return fmt.Sprintf("%s#%d", base, n)
+	}
+	return base
+}
+
+// emit keeps visible findings: held in full, or passed to the grouper.
+func (c *vctx) emit(fs []workforce.Finding) {
+	for i := range fs {
+		c.ruleFindings[fs[i].RuleID]++
+	}
+	if c.grp == nil {
+		c.findings = append(c.findings, fs...)
+		return
+	}
+	for _, f := range fs {
+		c.seq++
+		f.ID = c.findingID(&f)
+		if r := ruleByID[f.RuleID]; r != nil && f.Severity != "info" {
+			if r = c.ov(r); r.Flags.StopRun || r.Flags.RegisterBlocking {
+				c.cands = append(c.cands, blockCand{RuleID: f.RuleID, Severity: f.Severity, LocationID: f.LocationID, Period: f.Period,
+					Employee: f.Employee, ID: f.ID, Tier: f.Tier, Check: f.Check, seq: c.seq})
+			}
+		}
+		c.grp.add(f, c.seq)
+	}
+}
+
+// assembleGrouped puts the individual and grouped findings in report order
+// and writes the individual findings to the spill.
+func (c *vctx) assembleGrouped() {
+	singles, grouped := c.grp.finish(newFieldPresence(c.ds))
+	all := append(singles, grouped...)
+	key := func(x *seqFinding) workforce.Finding {
+		return workforce.Finding{Tier: x.f.Tier, Period: x.f.Period, LocationID: x.f.LocationID, Employee: x.emp, Check: x.f.Check}
+	}
+	sort.SliceStable(all, func(a, b int) bool {
+		ka, kb := key(&all[a]), key(&all[b])
+		if findingLess(&ka, &kb) {
+			return true
+		}
+		if findingLess(&kb, &ka) {
+			return false
+		}
+		return all[a].seq < all[b].seq
+	})
+	c.findings = make([]workforce.Finding, len(all))
+	var fs []workforce.Finding
+	var seqs []int
+	for i, x := range all {
+		c.findings[i] = x.f
+		if x.f.Count == 0 {
+			fs, seqs = append(fs, x.f), append(seqs, x.seq)
+		}
+	}
+	_ = c.grp.flushSingles(fs, seqs)
 }

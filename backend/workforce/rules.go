@@ -2,6 +2,8 @@
 
 package workforce
 
+import "io"
+
 // Validation rule catalogue and per-rule outcomes (workstream F). Each rule
 // in the compliance engine's catalogue reports one outcome per validation
 // run, so that a report says which rules ran, passed, failed, could not be
@@ -168,4 +170,19 @@ type FindingMember struct {
 	Observed   string `json:"observed,omitempty"`
 	Expected   string `json:"expected,omitempty"`
 	Message    string `json:"message,omitempty"`
+}
+
+// GroupOptions asks for findings grouped while they are emitted (bounded
+// memory): Min findings of one rule, location, period and field make a
+// group; each grouped member and every individual finding is written to
+// Spill as one JSON line.
+type GroupOptions struct {
+	Min   int
+	Spill io.Writer
+}
+
+// GroupedValidator is implemented by an engine that can validate with
+// streaming groups.
+type GroupedValidator interface {
+	ValidateGrouped(ds Dataset, locs []Location, periods []string, tier string, opt GroupOptions) (ValidationReport, error)
 }
