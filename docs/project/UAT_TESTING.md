@@ -127,7 +127,7 @@ Record each step as Pass / Fail / Blocked with a note. "Expected" is what the sc
 | 4 | Before signing, try to lock the approved pack or create a delivery link | Refused: "unsigned registers" (409), naming the registers still unsigned |
 | 5 | Run → **Delivery** step → *Signed by hand? Upload the scan of the signed pages*: enter "Signed by (name)" and upload a scan (PDF/PNG/JPEG) for one register | That register shows "hand"; the pack stays blocked while others are unsigned |
 | 6 | With a test certificate configured: **Sign N registers** | "Signed N register(s) as version 1" (test certificate); registers that only a contractor can sign still need a hand-signed scan |
-| 7 | When no register is unsigned: lock, then deliver the pack by link to an external recipient | Lock succeeds; the link page shows the file; the download equals the pack; a receipt is recorded |
+| 7 | When no register is unsigned: lock, then deliver the pack by link to an external recipient | Lock succeeds; the link page says the registers are signed; the download (`…-signed.zip`) holds each register as its signed copy (digitally signed PDF, or the uploaded scan) and `SIGNATURES-MANIFEST.json` with each register's signature status and hash and the approved ZIP's hash; its SHA-256 is the one on the link page; a receipt is recorded |
 | 8 | Inspection pack (`/records/workspace/inspection-packs/new`) → **Registers of record** | Each signed register with how it was signed (digital or hand), the signatory, the keep-until date and a download; a digital one verifies in **Check a signed PDF** |
 
 ### 3.8 Contractor compliance

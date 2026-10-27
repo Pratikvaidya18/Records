@@ -112,7 +112,7 @@ func (s *Server) linkView(l DeliveryLink, names map[string]string) map[string]an
 		"version_hash": l.VersionHash, "approval_id": l.ApprovalID, "recipient": l.Recipient, "note": l.Note,
 		"created_by": l.CreatedBy, "created_by_name": names[l.CreatedBy], "created_at": l.CreatedAt, "expires_at": l.ExpiresAt,
 		"revoked_at": l.RevokedAt, "revoked_by_name": names[l.RevokedBy], "downloads": l.Downloads, "last_access_at": l.LastAccess,
-		"status": linkStatus(l, s.now())}
+		"status": linkStatus(l, s.now()), "artefact_sha256": l.ArtefactSHA256, "signed_pack": l.ArtefactSHA256 != ""}
 }
 
 // ---------- member handlers ----------
@@ -212,12 +212,24 @@ func (s *Server) handleCreateDeliveryLink(w http.ResponseWriter, r *http.Request
 	}
 	// Sharing a file is charged like downloading it (once per bundle or
 	// return generation; never for notices packs).
+	tok := randomToken(24)
+	now := s.now()
+	l := DeliveryLink{ID: newID("dlv_"), OrgID: a.Org.ID, SubjectType: sub.Type, SubjectID: sub.ID, VersionHash: sub.VersionHash, ApprovalID: ap.ID,
+		Title: sub.Title, LocationIDs: sub.LocationIDs, TokenHash: sha256Hex([]byte(tok)), Recipient: rc, Note: note, CreatedBy: a.User.ID,
+		CreatedAt: now, ExpiresAt: now.Add(time.Duration(req.ExpiresInHours) * time.Hour)}
+	var man SignedManifest
 	switch sub.Type {
 	case "bundle":
 		if b, err := s.repo.Bundle(a.Org.ID, sub.ID); err == nil { // workstream O1: every register signed first (D-025)
 			if e := s.requireSignedRegisters(b); e != nil {
 				return e
 			}
+			// D-025: the signed registers are delivered (delivery_signed.go)
+			sha, m, err := s.storeSignedDeliveryPack(b, ap, now)
+			if err != nil {
+				return errf(http.StatusInternalServerError, "signed_pack", "the signed pack could not be built: %s", err.Error())
+			}
+			l.ArtefactSHA256, man = sha, m
 		}
 		if e := s.chargeDownload(a, sub.ID); e != nil {
 			return e
@@ -229,13 +241,17 @@ func (s *Server) handleCreateDeliveryLink(w http.ResponseWriter, r *http.Request
 			}
 		}
 	}
-	tok := randomToken(24)
-	now := s.now()
-	l := DeliveryLink{ID: newID("dlv_"), OrgID: a.Org.ID, SubjectType: sub.Type, SubjectID: sub.ID, VersionHash: sub.VersionHash, ApprovalID: ap.ID,
-		Title: sub.Title, LocationIDs: sub.LocationIDs, TokenHash: sha256Hex([]byte(tok)), Recipient: rc, Note: note, CreatedBy: a.User.ID,
-		CreatedAt: now, ExpiresAt: now.Add(time.Duration(req.ExpiresInHours) * time.Hour)}
 	if err := s.repo.PutDeliveryLink(l); err != nil {
 		return repoErr(err)
+	}
+	if l.ArtefactSHA256 != "" {
+		// the approval keeps its hash and decision; the signed pack made from it is recorded beside it
+		if err := s.linkSignedCopy(a.Org.ID, ap.ID, ApprovalSignedCopy{SHA256: l.ArtefactSHA256, LinkID: l.ID, At: now, By: a.User.ID,
+			Digital: man.Digital, Hand: man.Hand, Unsigned: man.Unsigned}); err != nil {
+			return repoErr(err)
+		}
+		s.auditSystem(a.Org.ID, "delivery.signed_pack", l.SubjectID, fmt.Sprintf("signed pack %s (%d digital, %d by hand, %d unsigned) for approved version %s, approval %s, link %s",
+			l.ArtefactSHA256[:16], man.Digital, man.Hand, man.Unsigned, l.VersionHash[:16], ap.ID, l.ID))
 	}
 	v := s.linkView(l, s.memberNames(a.Org.ID))
 	v["token"] = tok
@@ -382,8 +398,10 @@ func (s *Server) handleSharedInfo(w http.ResponseWriter, r *http.Request, p para
 	}
 	org, _ := s.repo.Org(l.OrgID)
 	sender := s.memberNames(l.OrgID)[l.CreatedBy]
-	writeJSON(w, http.StatusOK, map[string]any{"title": l.Title, "subject_type": l.SubjectType, "file_name": sub.Filename,
-		"artefact_sha256": sub.ArtefactSHA, "version_hash": l.VersionHash, "approved": true, "recipient": map[string]any{"kind": l.Recipient.Kind, "name": l.Recipient.Name},
+	name, sha := sharedFile(l, sub)
+	writeJSON(w, http.StatusOK, map[string]any{"title": l.Title, "subject_type": l.SubjectType, "file_name": name,
+		"artefact_sha256": sha, "approved_sha256": sub.ArtefactSHA, "signed_pack": l.ArtefactSHA256 != "",
+		"version_hash": l.VersionHash, "approved": true, "recipient": map[string]any{"kind": l.Recipient.Kind, "name": l.Recipient.Name},
 		"from_org": org.Name, "from": sender, "shared_at": l.CreatedAt, "expires_at": l.ExpiresAt, "message": l.Note, "note": deliveryNote})
 	return nil
 }
@@ -397,25 +415,43 @@ func (s *Server) handleSharedDownload(w http.ResponseWriter, r *http.Request, p 
 	if e != nil {
 		return e
 	}
-	data, e := sub.load()
+	var data []byte
+	if l.ArtefactSHA256 != "" {
+		data, e = s.loadSignedDeliveryPack(l)
+	} else {
+		data, e = sub.load()
+	}
 	if e != nil {
 		return e
 	}
+	name, sha := sharedFile(l, sub)
 	now := s.now()
 	who, label := "external:"+l.Recipient.Name, l.Recipient.Name+" (external, by link)"
 	if l.Recipient.Kind == "member" {
 		who, label = l.Recipient.UserID, l.Recipient.Name+" (member, by link)"
 	}
 	if err := s.repo.AddReceipt(DeliveryReceipt{ID: newID("rcp_"), OrgID: l.OrgID, LinkID: l.ID, SubjectType: l.SubjectType, SubjectID: l.SubjectID,
-		ArtefactSHA256: sub.ArtefactSHA, Who: who, WhoLabel: label, Channel: "link", IPHash: ipHash(l.OrgID, clientIP(r)), At: now, Approved: true}); err != nil {
+		ArtefactSHA256: sha, Who: who, WhoLabel: label, Channel: "link", IPHash: ipHash(l.OrgID, clientIP(r)), At: now, Approved: true}); err != nil {
 		return repoErr(err) // no receipt, no download
 	}
 	_, _ = s.repo.UpdateDeliveryLink(l.OrgID, l.ID, func(x *DeliveryLink) error { x.Downloads++; x.LastAccess = &now; return nil })
 	w.Header().Set("Content-Type", sub.ContentType)
-	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, strings.ReplaceAll(sub.Filename, `"`, "")))
-	w.Header().Set("X-Content-SHA256", sub.ArtefactSHA)
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, strings.ReplaceAll(name, `"`, "")))
+	w.Header().Set("X-Content-SHA256", sha)
+	if l.ArtefactSHA256 != "" {
+		w.Header().Set("X-Approved-SHA256", sub.ArtefactSHA)
+	}
 	w.Header().Set("X-Records-Note", deliveryNote)
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(data)
 	return nil
+}
+
+// sharedFile is the name and hash of the file a link serves: the signed pack
+// built at creation, else the approved artefact.
+func sharedFile(l DeliveryLink, sub reviewSubject) (string, string) {
+	if l.ArtefactSHA256 != "" {
+		return strings.TrimSuffix(sub.Filename, ".zip") + "-signed.zip", l.ArtefactSHA256
+	}
+	return sub.Filename, sub.ArtefactSHA
 }

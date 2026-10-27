@@ -551,13 +551,45 @@ test('GJ-11 approved by a different user, signed digitally and by hand (D-025), 
   const papi = new Api(pub.request)
   const info = await papi.get('/shared/' + tok)
   expect(info.body.approved).toBe(true)
-  const dl = await papi.get(`/shared/${tok}/download`)
-  expect(dl.status).toBe(200)
-  expect(sha256(dl.body)).toBe(S.bundle.zip_sha256)
+  // D-025: the recipient downloads the signed registers, not the unsigned render
+  expect(ln.body).toMatchObject({ signed_pack: true, artefact_sha256: info.body.artefact_sha256, approval_id: ap.body.id, version_hash: ap.body.version_hash })
+  expect(info.body).toMatchObject({ signed_pack: true, approved_sha256: S.bundle.zip_sha256 })
+  expect(info.body.artefact_sha256).not.toBe(S.bundle.zip_sha256)
+  await expect(ppage.locator('[data-test=shared-signed]')).toContainText('SIGNATURES-MANIFEST.json')
+  const [download] = await Promise.all([ppage.waitForEvent('download'), ppage.getByRole('button', { name: 'Download file' }).click()])
+  expect(download.suggestedFilename()).toMatch(/-signed\.zip$/)
+  const got = fs.readFileSync(await download.path())
+  expect(sha256(got)).toBe(info.body.artefact_sha256)
   await pub.close()
+  const files = readZip(got)
+  const man = JSON.parse(files.get('SIGNATURES-MANIFEST.json').toString('utf8'))
+  expect(man.approved).toMatchObject({ approval_id: ap.body.id, version_hash: ap.body.version_hash, zip_sha256: S.bundle.zip_sha256 })
+  expect(man.registers).toHaveLength(sig.registers.length)
+  expect(man.unsigned).toBe(0)
+  expect(man.digital).toBeGreaterThan(0)
+  expect(man.hand).toBeGreaterThan(0)
+  const state = Object.fromEntries(sig.registers.map(r => [r.n, r.signed]))
+  const scanBytes = fs.readFileSync(scanFile)
+  for (const m of man.registers) {
+    const f = files.get(m.path)
+    expect(f, `register ${m.n} in the pack`).toBeTruthy()
+    expect(sha256(f), `register ${m.n} hash`).toBe(m.sha256)
+    expect(m.signature, `register ${m.n} signature`).toBe(state[m.n])
+    if (m.signature === 'digital') {
+      expect(m.format).toBe('PAdES (ETSI.CAdES.detached)')
+      expect(f.toString('latin1')).toContain('/ETSI.CAdES.detached')
+      expect(m.sha256).not.toBe(m.approved_sha256)
+    } else {
+      expect(f.equals(scanBytes), `register ${m.n} is the uploaded scan`).toBe(true)
+    }
+  }
   const rcpt = (await api.get('/delivery/receipts?subject_id=' + S.bundle.id)).body.receipts
   expect(rcpt).toHaveLength(1)
-  expect(rcpt[0]).toMatchObject({ channel: 'link', approved: true, artefact_sha256: S.bundle.zip_sha256 })
+  expect(rcpt[0]).toMatchObject({ channel: 'link', approved: true, artefact_sha256: info.body.artefact_sha256 })
+  // the approval keeps its decision and hash and records the signed pack made from it
+  const apv = (await api.get(`/approvals/${ap.body.id}`)).body
+  expect(apv).toMatchObject({ status: 'approved', version_hash: ap.body.version_hash })
+  expect(apv.signed_copies.map(c => c.sha256)).toEqual([info.body.artefact_sha256])
   expect(rcpt[0].who_label).toContain('Synthetic Auditor')
 })
 
