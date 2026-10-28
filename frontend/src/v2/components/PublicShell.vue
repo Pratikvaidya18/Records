@@ -8,8 +8,8 @@ import {session} from '../api.js';
 import {P} from '../nav.js';
 const open = ref(false);
 watch(() => route.full, () => { open.value = false; });
-// Public header from the spec: Records home · Coverage · Pricing · Help · Sign in.
-const links = [[P.home, 'Records home'], [P.coverage, 'Coverage'], [P.pricing, 'Pricing'], [P.help, 'Help']];
+// Public header: Records home · Coverage · Pricing · Sign in. Help is signed-in only.
+const links = [[P.home, 'Records home'], [P.coverage, 'Coverage'], [P.pricing, 'Pricing']];
 </script>
 <template>
   <div class="r-public">
@@ -42,7 +42,7 @@ const links = [[P.home, 'Records home'], [P.coverage, 'Coverage'], [P.pricing, '
         </div>
         <nav aria-label="Footer" class="r-pub-foot-nav r-small">
           <span class="r-pub-foot-h">Product</span>
-          <RLink to="/records/coverage">Coverage</RLink><RLink to="/records/pricing">Pricing</RLink><RLink to="/records/help">Help</RLink>
+          <RLink to="/records/coverage">Coverage</RLink><RLink to="/records/pricing">Pricing</RLink>
           <span class="r-pub-foot-h">Account</span>
           <RLink to="/records/sign-up">Create account</RLink><RLink to="/records/sign-in">Sign in</RLink>
         </nav>

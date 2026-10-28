@@ -1,7 +1,5 @@
 <script setup>
-// PUB06 Help and product status: what works in this build, what does not and
-// why (from the same registry the screens use), supported inputs and limits,
-// and a safe diagnostic reference. Public.
+// Help, journeys and the role manual. Signed-in only: the route requires a session.
 import {computed, ref} from 'vue';
 import RLink from '../components/RLink.vue';
 import ManagedRequests from '../components/ManagedRequests.vue'; // phase 2 C

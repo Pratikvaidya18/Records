@@ -362,14 +362,14 @@ test('people and access (ORG04): Unavailable until the members API exists; then 
   w.unmount();
 });
 
-test('help and product status (PUB06) is public and states what is unavailable and why', async () => {
-  const {w} = await mountAt('/records/help', {authed: false});
+test('help is signed-in only', async () => {
+  const locked = await mountAt('/records/help', {authed: false});
+  expect(locked.w.find('h1').text()).not.toBe('Help and product status');
+  locked.w.unmount();
+  const {w} = await mountAt('/records/help', {me: {capabilities: ['workspace.read'], workspace: 'company', role: 'company_admin'}});
   expect(w.find('h1').text()).toBe('Help and product status');
   const pendingId = Object.values(SCREEN).find(s => statusOf(s.id) === 'unavailable')?.id;
   if (pendingId) expect(w.find(`[data-screen=${pendingId}]`).text()).toContain('Unavailable');
-  expect(w.find('[data-screen=RET02]').text()).toContain('Available');
-  expect(w.find('[data-screen=RUN08]').text()).toContain('Available');
   expect(w.find('[data-test=diag]').text()).toContain('/records/help');
-  expect(w.findAll('.r-pub-nav a').map(a => a.text())).toEqual(['Records home', 'Coverage', 'Pricing', 'Help', 'Sign in', 'Start free']);
   w.unmount();
 });

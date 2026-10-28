@@ -31,6 +31,10 @@ const ROUTES = [
   ...Object.values(SCREENS).map(s => [s.proposedRoute, s.id, s.scopePolicy !== 'public']),
   ...EXTRA,
 ].sort((a, b) => paramCount(a[0]) - paramCount(b[0])); // static segments win over parameters
+// The help file (journeys, manuals, videos) is only for a signed-in person.
+for (const r of ROUTES) {
+  if (r[0] === '/records/help') r[2] = true;
+}
 
 function match(path, pattern) {
   const pp = pattern.split('/'), parts = path.split('/');

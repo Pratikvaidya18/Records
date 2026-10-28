@@ -31,7 +31,7 @@ const personas = [
   ['buildings', 'Company / group', 'One organisation, every location.', 'Add your establishments, bring payroll data and prepare the registers that apply to each site and period.', '/records/sign-up', 'Start as a company'],
   ['briefcase', 'Consultant', 'Each client kept separate.', 'Each client is its own organisation account in this build, with its own files, runs and returns.', '/records/sign-up', 'Start as a consultant'],
   ['truck', 'Contractor', 'Every site, ready for inspection.', 'Record the sites where you deploy workers, with the principal employer named, and keep registers period by period.', '/records/sign-up', 'Start as a contractor'],
-  ['life', 'Karma managed service', 'Prepared with you, reviewed by you.', 'Managed-service queues and handoffs are planned and not available in this build. See what is available today.', '/records/help', 'See product status'],
+  ['life', 'Karma managed service', 'Prepared with you, reviewed by you.', 'Managed-service queues and handoffs are planned and not available in this build. Sign in to see what your role can do.', '/records/sign-in', 'Sign in'],
 ];
 const steps = [
   ['Upload', 'Fill the Records input template or bring your payroll export. Employees, monthly wages, attendance and events in one workbook.'],
