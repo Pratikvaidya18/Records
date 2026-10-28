@@ -1,6 +1,32 @@
 package main
 
-import "encoding/xml"
+import (
+	"encoding/xml"
+	"strings"
+)
+
+// ignorableOfficeExtension is Excel's own extra markup (sparklines, revision
+// pointers, compatibility blocks). It is not cell data. A foreign element
+// inside the sheet grid, or one that could change a number format or inject
+// a sheet, is still refused.
+func ignorableOfficeExtension(parents []xml.Name, x xml.StartElement) bool {
+	switch x.Name.Local {
+	case "c", "v", "f", "is", "t", "si", "sheet", "sheets", "xf", "row", "cell":
+		return false
+	}
+	for _, p := range parents {
+		if p.Local == "sheetData" {
+			return false
+		}
+	}
+	for _, a := range x.Attr {
+		if a.Name.Local == "numFmtId" {
+			return false
+		}
+	}
+	s := x.Name.Space
+	return s == markupCompatibilityNS || strings.HasPrefix(s, "http://schemas.microsoft.com/office/")
+}
 
 const (
 	markupCompatibilityNS = "http://schemas.openxmlformats.org/markup-compatibility/2006"

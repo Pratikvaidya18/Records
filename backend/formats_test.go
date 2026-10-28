@@ -221,3 +221,11 @@ func TestFormatsAdditionalAmbiguityAndNoRounding(t *testing.T) {
 		t.Fatal("display format rounded money")
 	}
 }
+
+func TestExcelExtensionMarkupOutsideTheGridIsIgnored(t *testing.T) {
+	raw := `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData><extLst><ext uri="{x}"><x14:sparklineGroups></x14:sparklineGroups></ext></extLst></worksheet>`
+	var v struct{}
+	if err := decodeBoundedXML(strings.NewReader(raw), &v); err != nil {
+		t.Fatal(err)
+	}
+}

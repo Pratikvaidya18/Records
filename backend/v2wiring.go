@@ -109,6 +109,12 @@ func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), 
 			return nil, nil, fmt.Errorf("seeding the synthetic platform organisation: %w", err)
 		}
 	}
+	if getenv("RECORDS_PURGE_SYNTHETIC") == "on" {
+		if err := srv.PurgeSampleDatasets(); err != nil {
+			srv.Close()
+			return nil, nil, fmt.Errorf("removing synthetic demo datasets: %w", err)
+		}
+	}
 	return srv.Handler(), srv.Close, nil
 }
 

@@ -177,7 +177,7 @@ onMounted(() => { loadTemplates(); loadManager(); loadSyns(); });
         <div class="r-card-body"><input type="search" v-model="synSearch" placeholder="Search the dictionary" aria-label="Search the owner dictionary" /></div>
         <div class="r-table-wrap rv-scroll" tabindex="0" role="region" aria-label="Owner synonym dictionary">
           <table class="r-table"><thead><tr><th scope="col">canonical_field</th><th scope="col">synonym_header</th><th scope="col">data_type</th><th scope="col">confidence</th><th scope="col">Records field</th></tr></thead>
-            <tbody><tr v-for="(s, i) in ownerSyns" :key="i"><td class="r-mono r-xs">{{ s.canonical_field }}</td><td>{{ s.synonym_header }}</td><td>{{ s.domain }}</td><td>{{ s.confidence }}</td><td class="r-mono r-xs">{{ s.records_target || 'not supported yet' }}</td></tr></tbody></table>
+            <tbody><tr v-for="(s, i) in ownerSyns" :key="i"><td class="r-mono r-xs">{{ s.canonical_field }}</td><td>{{ s.synonym_header }}</td><td>{{ s.domain }}</td><td>{{ s.confidence }}</td><td>{{ s.records_target || 'Kept as a reference heading' }}</td></tr></tbody></table>
         </div>
         <p class="r-xs r-muted r-card-body" v-if="ref0">Source: {{ ref0.sources?.[0]?.file }} (sha256 {{ ref0.sources?.[0]?.sha256?.slice(0, 12) }}…). The Records field is our crosswalk.</p>
       </section>

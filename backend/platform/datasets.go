@@ -295,6 +295,30 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 	return nil
 }
 
+// PurgeSampleDatasets removes every dataset whose origin is the built-in
+// synthetic demo. Uploaded and mapped datasets are left as they are.
+func (s *Server) PurgeSampleDatasets() error {
+	orgs, err := s.repo.ListOrgs()
+	if err != nil {
+		return err
+	}
+	for _, o := range orgs {
+		list, err := s.repo.ListDatasets(o.ID)
+		if err != nil {
+			return err
+		}
+		for _, d := range list {
+			if d.Origin != "sample" {
+				continue
+			}
+			if err := s.repo.DeleteDataset(o.ID, d.ID); err != nil && !errors.Is(err, ErrNotFound) {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 func uploadFail(errs []uploadError) *apiError {
 	return &apiError{Status: http.StatusUnprocessableEntity, Code: "invalid_upload",
 		Msg: "the upload has " + itoa(len(errs)) + " problem(s); nothing was saved", Extra: map[string]any{"errors": errs}}

@@ -97,7 +97,7 @@ func decodeBoundedXML(r io.Reader, v any) error {
 					return fmt.Errorf("unsupported workbook XML root")
 				}
 			}
-			if x.Name.Space != documentNamespace && !permittedMetadataElement(parents, x) {
+			if x.Name.Space != documentNamespace && !permittedMetadataElement(parents, x) && !ignorableOfficeExtension(parents, x) {
 				return fmt.Errorf("mixed XML element namespaces unsupported")
 			}
 			if len(parents) > 0 && parents[len(parents)-1].Space != documentNamespace && x.Name.Space == documentNamespace {
@@ -106,7 +106,7 @@ func decodeBoundedXML(r io.Reader, v any) error {
 			switch x.Name.Space {
 			case "", "http://schemas.openxmlformats.org/spreadsheetml/2006/main", "http://purl.oclc.org/ooxml/spreadsheetml/main", "http://schemas.openxmlformats.org/package/2006/relationships", "http://purl.oclc.org/ooxml/package/relationships":
 			default:
-				if !permittedMetadataElement(parents, x) {
+				if !permittedMetadataElement(parents, x) && !ignorableOfficeExtension(parents, x) {
 					return fmt.Errorf("unsupported XML element namespace")
 				}
 			}
