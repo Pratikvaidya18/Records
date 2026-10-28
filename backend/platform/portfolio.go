@@ -158,9 +158,6 @@ func (s *Server) handleListClients(w http.ResponseWriter, r *http.Request, _ par
 		} else {
 			row.Status = "no_engagement"
 		}
-		if e.Status == "inactive" {
-			row.Status = "inactive"
-		}
 		for _, h := range hs {
 			if h.EntityID == e.ID && h.Status == "open" {
 				row.OpenHandoffs++
