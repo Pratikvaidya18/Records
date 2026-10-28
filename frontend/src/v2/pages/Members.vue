@@ -25,13 +25,16 @@ const confirmId = ref('');
 const f = reactive({name: '', email: '', role: '', location_ids: [], initial_password: ''});
 const fe = reactive({name: '', email: '', role: '', initial_password: '', location_ids: ''});
 const manage = computed(() => can('access.manage'));
-const catalogue = ref(null), grantsFor = ref(''), ticks = ref({}), notify = ref({email: true, whatsapp: false, events: []}), grantBusy = ref(''), uamQ = ref('');
+const catalogue = ref(null), grantsFor = ref(''), grantRole = ref(''), ticks = ref({}), prefed = ref({}), customised = ref(false), notify = ref({email: true, whatsapp: false, events: []}), grantBusy = ref(''), uamQ = ref('');
 async function openGrants(m) {
   grantsFor.value = m.id; error.value = null;
   try {
     if (!catalogue.value) catalogue.value = await api('/uam/catalogue');
     const g = await api('/members/' + encodeURIComponent(m.id) + '/grants');
-    ticks.value = g.ticks || {};
+    grantRole.value = g.role || m.role || '';
+    prefed.value = g.prefed || {};
+    customised.value = !!g.customised;
+    ticks.value = g.ticks || g.prefed || {};
     notify.value = g.notify || {email: true, whatsapp: false, events: []};
   } catch (e) { error.value = e; grantsFor.value = ''; }
 }
@@ -120,7 +123,8 @@ async function remove(m) {
       <ApiAlert :error="error" @dismiss="error = null" />
       <section v-if="grantsFor && catalogue" class="r-card r-section-b" aria-labelledby="uam-h">
         <h2 id="uam-h">Access for this person</h2>
-        <p class="r-small r-muted">Tick what this person may do. Untick what they may not. Saving replaces the role for those menus.</p>
+        <p class="r-small">Pre-fed from the role <strong>{{ roleLabel(grantRole) }}</strong>. Change any tick. Saving keeps your changes. Reset puts the role back.</p>
+        <p v-if="customised" class="r-small r-muted">This person already has a customisation. The ticks below are theirs, not the plain role.</p>
         <label class="r-field" style="max-width:320px"><span class="r-sr">Filter</span><input v-model="uamQ" type="search" placeholder="Filter menus and functions" /></label>
         <div style="overflow:auto;max-height:60vh">
           <table class="r-table">
@@ -146,6 +150,7 @@ async function remove(m) {
         </fieldset>
         <div class="r-form-actions">
           <button type="button" class="r-btn r-primary" :disabled="grantBusy" @click="saveGrants">{{ grantBusy ? 'Saving…' : 'Save access' }}</button>
+          <button type="button" class="r-btn" @click="ticks = JSON.parse(JSON.stringify(prefed)); customised = false">Reset to role</button>
           <button type="button" class="r-btn" @click="grantsFor = ''">Close</button>
         </div>
       </section>

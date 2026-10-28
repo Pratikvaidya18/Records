@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 type uamAction struct {
@@ -181,6 +182,42 @@ func (s *Server) applyGrant(a *authCtx) {
 	a.Notify = g.Notify
 }
 
+// ticksFromRole is the pre-fed set. A role that can do the row's work
+// starts with the ticks on. A customisation replaces this set.
+func ticksFromRole(role string) map[string]map[string]bool {
+	d, ok := roleTable[role]
+	if !ok {
+		return map[string]map[string]bool{}
+	}
+	held := map[string]bool{}
+	for _, c := range d.Caps {
+		held[c] = true
+	}
+	out := map[string]map[string]bool{}
+	for _, row := range uamRows {
+		any, write := false, false
+		for _, c := range row.Caps {
+			if !held[c] {
+				continue
+			}
+			any = true
+			if !strings.HasSuffix(c, ".read") {
+				write = true
+			}
+		}
+		if !any {
+			continue
+		}
+		out[row.ID] = map[string]bool{"view": true, "download": true}
+		if write {
+			for _, a := range []string{"add", "edit", "delete", "approve", "export", "configure"} {
+				out[row.ID][a] = true
+			}
+		}
+	}
+	return out
+}
+
 func (s *Server) handleUAMCatalogue(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"actions": uamActions, "rows": uamRows, "events": uamEvents,
@@ -208,7 +245,16 @@ func (s *Server) handleUAMGet(w http.ResponseWriter, r *http.Request, p params, 
 		return e
 	}
 	g := s.readGrant(a.Org.ID, u.ID)
-	writeJSON(w, http.StatusOK, map[string]any{"user_id": u.ID, "role": u.Role, "ticks": g.Ticks, "notify": g.Notify})
+	prefed := ticksFromRole(u.Role)
+	customised := false
+	if _, err := os.Stat(s.uamPath(a.Org.ID, u.ID)); err == nil {
+		customised = true
+	}
+	shown := prefed
+	if customised {
+		shown = g.Ticks
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"user_id": u.ID, "role": u.Role, "prefed": prefed, "ticks": shown, "customised": customised, "notify": g.Notify})
 	return nil
 }
 
