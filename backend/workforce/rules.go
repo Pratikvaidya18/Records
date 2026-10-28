@@ -66,6 +66,8 @@ type RuleBlock struct {
 	Message    string   `json:"message"`
 	FixHint    string   `json:"fix_hint,omitempty"`
 	StopRun    bool     `json:"stop_run"`
+	Statutory  bool     `json:"statutory,omitempty"` // a statute check; starter anomalies are not statutory
+	Tier       string   `json:"tier,omitempty"`
 	Registers  []string `json:"registers,omitempty"`
 	LocationID string   `json:"location_id,omitempty"`
 	Period     string   `json:"period,omitempty"`

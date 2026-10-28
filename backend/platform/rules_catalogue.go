@@ -605,15 +605,15 @@ func (s *Server) handleUploadMaster(w http.ResponseWriter, r *http.Request, p pa
 
 var rulesBundleBlockCache sync.Map // bundle id → []workforce.RuleBlock
 
-// bundleRegisterBlock returns an error naming the owner rule when an item's
-// register is blocked by a stop-run or register-blocking rule that failed on
-// the bundle's data (location and period of the item).
-func (s *Server) bundleRegisterBlock(b Bundle, it BundleItem, entry workforce.FormatEntry) error {
+// bundleRegisterBlock refuses a register only for a statutory failure.
+// A starter-pack failure is a warning: the register still prints, and the
+// anomalies belong in the advisory report.
+func (s *Server) bundleRegisterBlock(b Bundle, it BundleItem, entry workforce.FormatEntry) (string, error) {
 	v, ok := rulesBundleBlockCache.Load(b.ID)
 	if !ok {
 		ds, locs, e := s.scope(b.OrgID, b.Request.DatasetID, b.Request.LocationIDs, b.Request.Zones)
 		if e != nil {
-			return nil
+			return "", nil
 		}
 		var periods []string
 		for _, p := range periodsBetween(b.Request.PeriodFrom, b.Request.PeriodTo) {
@@ -632,29 +632,43 @@ func (s *Server) bundleRegisterBlock(b Bundle, it BundleItem, entry workforce.Fo
 		v, _ = rulesBundleBlockCache.LoadOrStore(b.ID, blocks)
 	}
 	hits := compliance.RegisterBlockedBy(v.([]workforce.RuleBlock), entry, it.LocationID, it.Period)
+	return registerBlockDecision(hits)
+}
+
+const starterAnomalyNote = "Starter checks found anomalies in this data. The register is still prepared. Read the advisory report for the list."
+
+func registerBlockDecision(hits []workforce.RuleBlock) (string, error) {
 	if len(hits) == 0 {
-		return nil
+		return "", nil
 	}
 	seen := map[string]bool{}
-	var parts []string
+	var statutory []string
+	soft := 0
 	for _, h := range hits {
-		if seen[h.RuleID] {
+		if seen[h.RuleID+h.Employee] {
 			continue
 		}
-		seen[h.RuleID] = true
-		msg := h.RuleID + ": " + h.Message
-		if h.StopRun {
-			msg += " (stops the run)"
+		seen[h.RuleID+h.Employee] = true
+		if !h.Statutory {
+			soft++
+			continue
 		}
+		msg := h.RuleID + ": " + h.Message
 		if h.Employee != "" {
 			msg += " [" + h.Employee + "]"
 		}
 		if h.FixHint != "" {
 			msg += " — " + h.FixHint
 		}
-		parts = append(parts, msg)
+		statutory = append(statutory, msg)
 	}
-	return fmt.Errorf("blocked by validation rule %s", strings.Join(parts, "; "))
+	if len(statutory) > 0 {
+		return "", fmt.Errorf("blocked by statutory validation %s", strings.Join(statutory, "; "))
+	}
+	if soft > 0 {
+		return starterAnomalyNote, nil
+	}
+	return "", nil
 }
 
 // seedDemoMasters records synthetic validation masters for the demo company

@@ -60,7 +60,10 @@ const groups = computed(() => SEVERITIES.filter(s => !sevFilter.value || s === s
   return {sev, count: list.length, checks: Object.entries(byCheck).map(([check, items]) => ({check, items}))};
 }).filter(g => g.count));
 const locked = computed(() => Object.entries(report.value?.locked_by_tier || {}).filter(([, n]) => n > 0).sort((a, b) => tierRank(a[0]) - tierRank(b[0])));
-const blocking = computed(() => findings.value.filter(f => f.blocking).length);
+const blocking = computed(() => findings.value.filter(f => f.blocking && f.tier && f.tier !== 'free').length);
+const blockRows = computed(() => [...(report.value?.stop_run_by || []), ...(report.value?.register_blocks || [])]);
+const statutoryBlocks = computed(() => blockRows.value.filter(b => b.statutory || (b.tier && b.tier !== 'free' && b.tier !== 'starter')));
+const starterBlocks = computed(() => blockRows.value.filter(b => !statutoryBlocks.value.includes(b)));
 </script>
 
 <template>
@@ -125,15 +128,15 @@ const blocking = computed(() => findings.value.filter(f => f.blocking).length);
         </div>
       </section>
 
-      <section v-if="report.run_blocked" class="r-alert r-err r-section" role="alert" aria-labelledby="r-stop">
-        <h2 id="r-stop">Run blocked</h2>
-        <p class="r-small">These rules stop the run: registers and returns are not generated from this data until they are fixed.</p>
-        <ul class="r-small"><li v-for="b in report.stop_run_by" :key="b.rule_id + b.location_id + b.period + b.employee"><code>{{ b.rule_id }}</code> {{ b.message }}<span v-if="b.employee"> — {{ b.employee }}</span><span v-if="b.fix_hint" class="r-muted"> · {{ b.fix_hint }}</span></li></ul>
+      <section v-if="starterBlocks.length" class="r-alert r-warn r-section" role="status" aria-labelledby="r-starter">
+        <h2 id="r-starter">Anomalies in the data</h2>
+        <p class="r-small">Starter checks failed. The registers still print, with this warning. The same anomalies are in the advisory report. Only a statutory check can stop a register.</p>
+        <ul class="r-small"><li v-for="b in starterBlocks" :key="'s'+b.rule_id + b.location_id + b.period + b.employee"><code>{{ b.rule_id }}</code> {{ b.message }}<span v-if="b.employee"> — {{ b.employee }}</span><span v-if="b.fix_hint" class="r-muted"> · {{ b.fix_hint }}</span></li></ul>
       </section>
-      <section v-if="report.register_blocks?.length" class="r-card r-section" aria-labelledby="r-blocks">
-        <h2 id="r-blocks">Registers blocked</h2>
-        <p class="r-small r-muted">Bundle generation refuses these registers for the location and period shown, naming the rule.</p>
-        <ul class="r-small r-block-list"><li v-for="b in report.register_blocks" :key="b.rule_id + b.location_id + b.period + b.employee"><code>{{ b.rule_id }}</code> {{ b.message }} → {{ (b.registers || []).join(', ') }}<span v-if="b.location_id" class="r-muted"> · {{ locationName(b.location_id) }} {{ b.period }}</span><span v-if="b.employee" class="r-muted"> · {{ b.employee }}</span></li></ul>
+      <section v-if="statutoryBlocks.length" class="r-alert r-err r-section" role="alert" aria-labelledby="r-stop">
+        <h2 id="r-stop">Statutory check failed</h2>
+        <p class="r-small">These are statutory checks. The register they apply to is not printed until they are fixed.</p>
+        <ul class="r-small"><li v-for="b in statutoryBlocks" :key="'t'+b.rule_id + b.location_id + b.period + b.employee"><code>{{ b.rule_id }}</code> {{ b.message }}<span v-if="b.employee"> — {{ b.employee }}</span><span v-if="b.fix_hint" class="r-muted"> · {{ b.fix_hint }}</span></li></ul>
       </section>
 
       <section v-if="families.length" class="r-card r-flush r-section" aria-labelledby="r-fam">

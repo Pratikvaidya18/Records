@@ -185,7 +185,8 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 	if govNoDataBindings(entry) { // phase 2 D (PG-17): blocked, not an empty register
 		return nil, govNoBindingsError(entry)
 	}
-	if err := s.bundleRegisterBlock(b, it, entry); err != nil { // workstream F: owner register-blocking rules
+	warn, err := s.bundleRegisterBlock(b, it, entry) // statutory failures only; starter anomalies do not stop the register
+	if err != nil {
 		return nil, err
 	}
 	loc, err := s.repo.Location(b.OrgID, it.LocationID)
@@ -220,10 +221,14 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	// phase 2 Q: an unchanged item of the previous version is reused by its input hash (bundle_output.go)
+	status := bundleStatusText
+	if warn != "" {
+		status = bundleStatusText + " · " + warn
+	}
 	return s.renderOrReuse(govRenderPage(ctx, page), b, it, page, workforce.RenderRequest{ // phase 2 D: builder page setup
 		// phase 2 A: Org is the location's legal employer (entities.go)
 		Entry: entry, Org: s.employerOrg(org, loc), Location: loc, Period: it.Period, Employees: emps, Months: months, History: history,
-		Watermark: true, Status: bundleStatusText, PreparedAt: s.now(),
+		Watermark: true, Status: status, PreparedAt: s.now(),
 	})
 }
 

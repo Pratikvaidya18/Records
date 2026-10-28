@@ -110,7 +110,9 @@ func (s *Server) buildAdvisory(a *authCtx, r *http.Request) (*advisoryReport, *a
 	mandatory := map[string]int{}
 	blocking := 0
 	for _, f := range rep.Findings {
-		if f.Tier == workforce.TierFree || f.Tier == workforce.TierBasic {
+		// Basic statutory checks stay mandatory. Starter (free) failures are
+		// anomalies: they are listed here and do not stop the register.
+		if f.Tier == workforce.TierBasic {
 			mandatory[f.Severity]++
 			if f.Blocking {
 				blocking++
@@ -165,7 +167,7 @@ func (s *Server) buildAdvisory(a *authCtx, r *http.Request) (*advisoryReport, *a
 		return a.Code < b.Code
 	})
 	out.Mandatory = map[string]any{"by_severity": mandatory, "blocking": blocking,
-		"note": "Mandatory checks are not part of advisory and stay required: resolve them in Mandatory checks."}
+		"note": "Starter-pack anomalies are listed with the other findings. They do not stop a register. A statutory check at Basic or above can still refuse the register it applies to."}
 	if tier == workforce.TierPlatinum {
 		rs, err := safeCall(func() workforce.RestructureReport { return comp.Restructure(sub, period) })
 		if err == nil {
@@ -220,7 +222,7 @@ func advisoryPages(rep *advisoryReport, org string) []string {
 		esc(rep.Label), esc(org), esc(fmt.Sprint(rep.Dataset["name"])), esc(rep.Period), esc(rep.Regime), esc(rep.Tier), esc(rep.GeneratedAt.Format("2 Jan 2006 15:04 MST"))), 6)
 	add(`<p class="disc">`+esc(rep.Disclaimer)+`</p>`, lines(rep.Disclaimer, 80)+1)
 	add(fmt.Sprintf(`<p><b>Locations:</b> %s</p>`, esc(strings.Join(rep.Locations, ", "))), lines(strings.Join(rep.Locations, ", "), 80)+1)
-	add(fmt.Sprintf(`<p><b>Mandatory checks:</b> %v blocking finding(s); these stay required and are not part of advisory.</p><p><b>Expert review:</b> %s</p>`,
+	add(fmt.Sprintf(`<p><b>Statutory checks (Basic):</b> %v finding(s) that can refuse the register they apply to. Starter anomalies are listed below and do not stop the register.</p><p><b>Expert review:</b> %s</p>`,
 		rep.Mandatory["blocking"], esc(rep.ExpertState)), 4)
 	add(`<h2>Findings</h2>`, 2)
 	if len(rep.Themes) == 0 {

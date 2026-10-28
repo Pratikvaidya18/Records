@@ -50,7 +50,7 @@ Each rule reports one outcome per run: **passed** (evaluated on every applicable
 
 ## Owner flags
 
-* **stop_run_flag = Y** (INTE-001, INTE-002, MAPP-021, MAPP-023, PAYR-026): a failure sets ` + "`run_blocked`" + ` on the report; bundle generation refuses every register for the affected location and period with the rule id and message.
+* **stop_run_flag = Y** (INTE-001, INTE-002, MAPP-021, MAPP-023, PAYR-026): a starter failure is an anomaly. The register still prints, with a warning, and the anomaly is in the advisory report. A statutory check (Basic tier or above) with this flag still refuses the register it applies to.
 * **register_blocking_flag = Y**: a failure blocks the registers in ` + "`registers_blocked`" + ` (matched to formats by Act and title, e.g. "PF Register" → EPF formats) for the affected location and period; the bundle item fails with the rule id and message.
 * **active_flag = N**: listed, not run (RETN-141..143, which are also payroll-engine scope).
 * **severity "N/A (Payroll Engine)"** (RETN-141..143): reported "not applicable: payroll engine scope", never passed.

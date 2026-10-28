@@ -308,7 +308,7 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 		if !r.Flags.Active || !(r.Flags.StopRun || r.Flags.RegisterBlocking) {
 			return
 		}
-		b := workforce.RuleBlock{RuleID: r.ID, Message: r.Title, FixHint: r.FixHint, StopRun: r.Flags.StopRun, Registers: r.Flags.RegistersBlocked,
+		b := workforce.RuleBlock{RuleID: r.ID, Message: r.Title, FixHint: r.FixHint, StopRun: r.Flags.StopRun, Statutory: statutoryTier(r.Tier), Tier: r.Tier, Registers: r.Flags.RegistersBlocked,
 			LocationID: f.LocationID, Period: f.Period}
 		if visible {
 			b.Employee, b.FindingID = f.Employee, f.ID
@@ -331,6 +331,17 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 	}
 	for _, f := range c.hidden {
 		add(f, false)
+	}
+}
+
+// statutoryTier is true for a check above the starter pack. Starter
+// (free) failures are anomalies: the register still prints.
+func statutoryTier(tier string) bool {
+	switch tier {
+	case "", workforce.TierFree, "starter":
+		return false
+	default:
+		return true
 	}
 }
 
