@@ -55,3 +55,36 @@ The screens still write `records.platform_document`. An issued file does not yet
 The code on Records `main` now reads the database secret the staging container already mounts (`RECORDS_PG_DSN_FILE`) and uses schema `records`. The image that is running was built before that code. It still does not use the new schema until that image is rebuilt from `main`. Rebuilding does not drop `records_platform`.
 
 The rebuilt program stores its working state in `records.platform_document`. It does not yet read and write each of the other 72 tables.
+
+## Rows added 28 October 2026
+
+`backend/storage/gaps.sql` adds the rows that were still missing. The running screens do not write these rows yet. The staging database does not have them until `gaps.sql` is applied.
+
+| Row | What it stores |
+|---|---|
+| `register_output.dataset_id` | The dataset an issued file was built from. A draft may omit it. An issued file may not. |
+| `return_obligation.form_code` | A return is unique per place, period, Act and form. An empty form code is the old Act-only row. |
+| `notice_display.displayed_by`, `displayed_at` | Who put the abstract up, and when. |
+| `membership` trigger | A membership cannot name a place that does not exist. |
+| `user_session` | A sign-in. It can expire or be revoked. |
+| `consent` | A DPDP or GDPR consent, including withdrawal. |
+| `payroll_connection` | A payroll vendor link. The secret itself is not a column. |
+| `wage_handoff` | A validation run sent to the wages module, and whether it came back. |
+| `advisory_letter` | The letter file for one validation run. |
+| `excel_request` | A request for an Excel file, and who approved or refused it. |
+| `payment_attempt` | One Razorpay order. The card number is not stored. |
+| `mail_outbox` | A mail waiting to be sent. Nothing here sends it. SMTP is still not configured. |
+
+`records_app` must not be a superuser and must not bypass row security. Loading this file refuses to continue if that role has either right.
+
+```mermaid
+erDiagram
+  dataset ||--o{ register_output : "issued from"
+  validation_run ||--o{ advisory_letter : "explains"
+  validation_run ||--o{ wage_handoff : "sends"
+  register_output ||--o{ excel_request : "may export"
+  app_user ||--o{ user_session : "signs in"
+  app_user ||--o{ consent : "grants"
+  tenant ||--o{ payroll_connection : "connects"
+  payment ||--o{ payment_attempt : "tries Razorpay"
+```
