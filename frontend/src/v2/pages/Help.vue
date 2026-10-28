@@ -9,6 +9,7 @@ import {session} from '../api.js';
 import {route} from '../router.js';
 import {SCREENS, MENUS, IMPLEMENTATION, UNAVAILABLE_REASON, statusOf, screenHref, access, P} from '../nav.js';
 import HelpCentre from '../components/HelpCentre.vue';
+import {MENU_HELP} from '../help/menus.js';
 
 const STATUS = {live: {label: 'Available', cls: 'r-ok'}, partial: {label: 'Partly available', cls: 'r-teal'}, unavailable: {label: 'Unavailable', cls: 'r-warn'}};
 loadCopy(); // phase 2 E
@@ -19,6 +20,9 @@ const rows = computed(() => Object.values(SCREENS)
   .map(s => ({id: s.id, title: s.title, status: statusOf(s.id), reason: UNAVAILABLE_REASON[s.id] || '', to: IMPLEMENTATION[s.id] ? screenHref(s.id) : ''})));
 const counts = computed(() => Object.values(SCREENS).reduce((m, s) => (m[statusOf(s.id)] = (m[statusOf(s.id)] || 0) + 1, m), {}));
 const diag = computed(() => `records-v2 · ${route.path} · ${new Date().toISOString().slice(0, 16)}Z`);
+const menuIds = Object.keys(MENU_HELP);
+const openMenu = ref(route.query.menu || menuIds[0]);
+const menu = computed(() => MENU_HELP[openMenu.value] || MENU_HELP[menuIds[0]]);
 </script>
 
 <template>
@@ -51,6 +55,19 @@ const diag = computed(() => `records-v2 · ${route.path} · ${new Date().toISOSt
       </section>
     </div>
 
+    <section class="r-section" aria-labelledby="h-menus">
+      <div class="r-page-head"><div><p class="r-eyebrow">Menus</p><h2 id="h-menus">What each menu does</h2><p>Pick a menu. It says what the menu is, what it does, and the steps, in plain words.</p></div></div>
+      <div class="r-help-picks">
+        <button v-for="id in menuIds" :key="id" type="button" class="r-btn r-sm" :class="{'r-primary': id === openMenu}" @click="openMenu = id">{{ MENU_HELP[id].title }}</button>
+      </div>
+      <article class="r-card r-section-sm">
+        <h3>{{ menu.title }}</h3>
+        <p><strong>What this is.</strong> {{ menu.what }}</p>
+        <p><strong>What it does.</strong> {{ menu.does }}</p>
+        <p class="r-small"><strong>How to use it.</strong></p>
+        <ol class="r-help-steps"><li v-for="(s, i) in menu.steps" :key="i">{{ s }}</li></ol>
+      </article>
+    </section>
     <HelpCentre />
 
     <section class="r-card r-flush r-section" aria-labelledby="h-status">

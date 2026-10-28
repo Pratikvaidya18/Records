@@ -5,12 +5,14 @@ import RLink from './RLink.vue';
 import {route, navigate} from '../router.js';
 import {SCREENS, P} from '../nav.js';
 import {journeyForScreen, screenFallback} from '../help/library.js';
+import {MENU_HELP} from '../help/menus.js';
 
 const emit = defineEmits(['close']);
 const screen = computed(() => SCREENS[route.name]);
 const journey = computed(() => journeyForScreen(route.name));
 const fallback = computed(() => journey.value ? null : screenFallback(screen.value));
-const title = computed(() => screen.value?.title || journey.value?.title || 'This page');
+const guide = computed(() => MENU_HELP[route.name] || null);
+const title = computed(() => guide.value?.title || screen.value?.title || journey.value?.title || 'This page');
 
 function onKey(e) { if (e.key === 'Escape') emit('close'); }
 onMounted(() => window.addEventListener('keydown', onKey));
@@ -29,13 +31,16 @@ function openGuide() {
       <button type="button" class="r-btn r-sm r-ghost" @click="emit('close')">Close</button>
     </div>
     <h2 id="r-help-title">{{ title }}</h2>
-    <template v-if="journey">
+    <template v-if="guide">
+      <p><strong>What this is.</strong> {{ guide.what }}</p>
+      <p><strong>What it does.</strong> {{ guide.does }}</p>
+      <p class="r-small"><strong>How to use it.</strong></p>
+      <ol class="r-help-steps"><li v-for="(s, i) in guide.steps" :key="i">{{ s }}</li></ol>
+    </template>
+    <template v-else-if="journey">
       <p class="r-xs r-muted">{{ journey.menu }}</p>
       <p>{{ journey.what }}</p>
-      <p class="r-small"><strong>Who.</strong> {{ journey.who }}</p>
-      <ol class="r-help-steps">
-        <li v-for="(s, i) in journey.steps" :key="i"><strong>{{ s.screen }}.</strong> {{ s.do }}</li>
-      </ol>
+      <ol class="r-help-steps"><li v-for="(s, i) in journey.steps" :key="i"><strong>{{ s.screen }}.</strong> {{ s.do }}</li></ol>
     </template>
     <template v-else-if="fallback">
       <p>{{ fallback.what }}</p>
