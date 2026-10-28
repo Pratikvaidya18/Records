@@ -32,6 +32,7 @@ export const LEXICON = {
     // phase 2 C: managed service (Karma)
     {id: 'karma_status', terms: {'service requests': 8, 'service request': 7, 'my requests': 6, 'request status': 6, 'karma requests': 7, 'karma request': 6, 'status of my requests': 8}},
     {id: 'karma_help', terms: {karma: 4, 'help from karma': 9, 'ask karma': 8, 'karma advisor': 8, 'karma team': 6, 'request help': 7, 'managed service': 6, 'expert help': 5, 'need help': 4, 'madad': 3}},
+    {id: 'portal', terms: {'how do i': 8, 'how to': 7, 'show me how': 8, 'user manual': 9, manual: 6, tutorial: 7, 'guided journey': 8, 'what documents': 8, 'which documents': 8, 'documents do i': 8, 'what details': 8, 'details do i': 7, 'what do i need': 7, portal: 6, onboarding: 6, 'column mapping': 8, synonym: 6, synonyms: 6, 'download centre': 8, 'download center': 8, 'notice to display': 8, 'abstracts to display': 8, 'establishment type': 7, 'appropriate government': 7, 'what can i do': 6, 'guide me': 7, 'help page': 6}},
     {id: 'runstart', terms: {'new run': 6, 'start a run': 6, 'run details': 6, 'new register run': 7, 'guided run': 6}},
   ],
   // Words removed before matching (English filler and light Hinglish).

@@ -365,3 +365,33 @@ export function screenFallback(screen) {
     ],
   };
 }
+
+// Phrases MySpace uses to choose a lesson. Longer phrases win.
+const GUIDE_HINTS = [
+  {id: 'manual', terms: ['user manual', 'my manual', 'what can i do', 'my role']},
+  {id: 'documents', terms: ['what documents', 'which documents', 'documents do i', 'what details', 'details do i', 'what do i need']},
+  {id: 'locations', terms: ['onboarding', 'establishment type', 'appropriate government', 'pin code', 'pincode', 'add a location', 'locations']},
+  {id: 'upload', terms: ['column mapping', 'synonym', 'synonyms', 'map my column', 'mapping']},
+  {id: 'checks', terms: ['advisory', 'validation pack', 'what was not covered']},
+  {id: 'registers', terms: ['download centre', 'download center', 'spreadsheet']},
+  {id: 'returns', terms: ['acknowledgement', 'filing evidence', 'mark it filed', 'return']},
+  {id: 'notices', terms: ['notice to display', 'abstracts to display', 'abstract', 'inspector']},
+  {id: 'inspection', terms: ['inspection pack', 'sign the pack']},
+  {id: 'access', terms: ['people and access', 'who can see', 'permission']},
+  {id: 'editor', terms: ['register editor', 'regional language', 'change a format']},
+  {id: 'approvals', terms: ['my approvals', 'sign off', 'approval']},
+  {id: 'billing', terms: ['checkout', 'credits', 'pricing', 'which plan']},
+  {id: 'start', terms: ['sign in', 'password', 'myspace']},
+];
+
+/** The lesson id for a portal question, or '' when the question does not name a part. */
+export function guideIdFor(text) {
+  const n = String(text || '').toLowerCase();
+  let best = '', score = 0;
+  for (const h of GUIDE_HINTS) {
+    let s = 0;
+    for (const t of h.terms) if (n.includes(t)) s += t.length;
+    if (s > score) { score = s; best = h.id; }
+  }
+  return best;
+}

@@ -197,6 +197,16 @@ const tierOf = s => s === 'critical' || s === 'error' ? 'r-err' : s === 'warning
     <!-- clarifying question / fallback -->
     <ChatService v-else-if="card.type === 'service'" :card="card" :uid="uid" @note="t => emit('note', t)" />
     <ChatReview v-else-if="['approvals', 'approve', 'unanswered'].includes(card.type)" :card="card" /><!-- phase 2 B -->
+    <div v-else-if="card.type === 'guide'">
+      <p v-if="card.menu" class="r-xs r-muted r-m0">{{ card.menu }}</p>
+      <strong>{{ card.title }}</strong>
+      <ol v-if="card.steps?.length" class="r-cc-steps">
+        <li v-for="(s, i) in card.steps" :key="i"><strong>{{ s.screen }}.</strong> {{ s.do }}</li>
+      </ol>
+      <div v-if="card.choices?.length" class="r-cc-chips" role="group" aria-label="Choose a part of the portal">
+        <button v-for="c in card.choices" :key="c.journey" type="button" class="r-chip" @click="emit('ask', {text: c.label, intent: 'portal', ref: {journey: c.journey}})">{{ c.label }}</button>
+      </div>
+    </div>
     <div v-else-if="card.type === 'clarify'" class="r-cc-chips" role="group" aria-label="Choose an answer">
       <button v-for="c in card.chips" :key="c.label" type="button" class="r-chip" @click="emit('chip', {pending: card.pending, patch: c.patch, label: c.label})">{{ c.label }}</button>
     </div>
@@ -213,5 +223,6 @@ const tierOf = s => s === 'critical' || s === 'error' ? 'r-err' : s === 'warning
 <style scoped>
 .r-cc-name, .r-cc-id { display: block; }
 .r-cc-id { overflow-wrap: anywhere; margin-bottom: 2px; }
+.r-cc-steps { margin: 8px 0 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
 </style>
 

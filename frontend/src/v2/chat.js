@@ -7,6 +7,7 @@ import {api, asList, session} from './api.js';
 import {store, run, refreshDatasets, refreshLocations, refreshBundles, bundleDetail, byNewest, locationName, buildBundleRequest, loadFormatNames} from './store.js';
 import {can, access, P} from './nav.js';
 import {parse, mergeEntities, missingFor, isFollowUp, understoodChips, topicOf, inspectionLabel, periodText, dateText, addMonths, LEXICON} from './assistant.js';
+import {JOURNEYS, MANUALS, guideIdFor, manualIdFor, seesAllManuals} from './help/library.js';
 import {monthOf, todayISO, sortPeriods} from './constants.js';
 import {approvalsAnswer, approveAnswer, unansweredAnswer} from './chat-review.js'; // phase 2 B
 
@@ -140,6 +141,7 @@ const HANDLERS = {
   repository: () => bundlesAnswer('repository'),
   runstart: p => runStart(p.ref?.mode || 'run'),
   inspections: () => runStart('inspection'),
+  portal: p => portalAnswer(p),
   karma_help: () => karmaHelp(), // phase 2 C
   karma_status: () => karmaStatus(), // phase 2 C
   approvals: () => approvalsAnswer(), approve: p => approveAnswer(p), unanswered: () => unansweredAnswer(), // phase 2 B (chat-review.js)
@@ -411,8 +413,57 @@ function runStart(mode) {
     card: {type: 'runstart', mode, href: mode === 'inspection' ? P.inspection : P.run('context')}};
 }
 
+const guideCard = (title, menu, steps, href) => ({type: 'guide', title, menu, steps, href});
+
+function portalAnswer(p) {
+  const id = p.ref?.journey || guideIdFor(p.text);
+  if (id === 'manual') return manualAnswer();
+  if (id === 'documents') return documentAnswer();
+  const j = JOURNEYS.find(x => x.id === id);
+  if (!j) return portalMenu();
+  return {
+    text: j.what + ' ' + j.who,
+    card: guideCard(j.title, j.menu, j.steps.map(s => ({screen: s.screen, do: s.do})), P.help + '?journey=' + j.id),
+  };
+}
+
+function documentAnswer() {
+  return {
+    text: 'Three things, in this order. Location details first: the state, the establishment type, and the appropriate government. Then the month’s file, in the Records template or your own columns, mapped before a register is made. After you file a return outside this portal, store the acknowledgement here. A challan, an ECR, and a payroll ledger are not produced here.',
+    card: guideCard('Details and documents', 'Locations, then the file, then the proof of filing', [
+      {screen: 'Location details', do: 'Add each site before you upload. If you do not know the PIN, choose the city and the state. Do not guess a PIN.'},
+      {screen: 'The month’s file', do: 'Upload your spreadsheet or the Records template. Map any column the synonym list did not match. A blank is not zero.'},
+      {screen: 'Filing proof', do: 'Keep the acknowledgement when you have actually filed. A PDF downloaded here is not that proof.'},
+    ], P.help + '?journey=upload'),
+  };
+}
+
+function manualAnswer() {
+  const id = manualIdFor(access.value.role, access.value.workspace);
+  const m = MANUALS.find(x => x.id === id) || MANUALS[0];
+  const all = seesAllManuals(access.value.role);
+  return {
+    text: all
+      ? 'You are the system administrator. Help opens every role’s manual. Yours is the platform administrator manual.'
+      : m.audience,
+    card: guideCard(m.title, all ? 'All manuals are on Help' : 'Your manual',
+      m.chapters.map(c => ({screen: c.heading, do: c.paragraphs[0]})),
+      P.help + '?manual=' + m.id),
+  };
+}
+
+function portalMenu() {
+  return {
+    text: 'I can walk you through the portal. Choose a part, or open Help for the lesson and your manual. Nothing is submitted from here.',
+    card: {
+      ...guideCard('Portal guide', 'Help', [], P.help),
+      choices: JOURNEYS.map(j => ({label: j.title, journey: j.id})),
+    },
+  };
+}
+
 function fallback() {
-  return {text: 'I can only answer from your workspace data, and I did not recognise that request. Here is what I can do:', card: {type: 'fallback', chips: suggestions()}};
+  return {text: 'I can answer from your workspace, and I can explain the portal. I did not recognise that request. Here is what I can do:', card: {type: 'fallback', chips: suggestions()}};
 }
 
 /** Suggestion chips, filtered by what the role may do. */
@@ -425,6 +476,8 @@ export function suggestions() {
   if (can('output.read')) out.push("What's missing?");
   out.push('What is the PF wage ceiling?');
   if (can('source.read')) out.push('Upload new data');
+  out.push('How do I use this portal?');
+  out.push('What documents do I need?');
   if (can('service.request')) out.push('Request help from Karma');
   return out;
 }

@@ -72,6 +72,12 @@ const CASES = [
   ['recent bundles to download', 'repository', {}],
   ['overview please', 'summary', {}],
   ['start a new run', 'runstart', {}],
+  // portal lessons: how the screens work, and which details or documents are needed
+  ['How do I use this portal?', 'portal', {}],
+  ['What documents do I need?', 'portal', {}],
+  ['show me the user manual', 'portal', {}],
+  ['where is the download centre', 'portal', {}],
+  ['how do I map columns', 'portal', {}],
   // nothing recognised
   ['asdf qwerty', 'unknown', {}],
   ['may I ask something', 'unknown', {}],
