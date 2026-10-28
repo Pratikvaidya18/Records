@@ -23,6 +23,7 @@ package platform
 
 import (
 	"context"
+	"crypto/subtle"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -59,6 +60,13 @@ type User struct {
 	LastLoginAt *time.Time `json:"last_login_at,omitempty"`
 	// Consents are DPDP or GDPR grants. The password is not part of a consent.
 	Consents []UserConsent `json:"consents,omitempty"`
+	// PasswordChangedAt invalidates sessions that started before the change.
+	PasswordChangedAt time.Time `json:"password_changed_at,omitempty"`
+	// PwGen increases on every password change. Sessions keep the value from when they started.
+	PwGen int `json:"pw_gen,omitempty"`
+	// ResetHash is the sha256 of a one-time reset secret. The secret itself is only in the email.
+	ResetHash    string    `json:"reset_hash,omitempty"`
+	ResetExpires time.Time `json:"reset_expires,omitempty"`
 }
 
 // Session is keyed by the sha256 of the random session id; the id itself is
@@ -70,6 +78,8 @@ type Session struct {
 	CSRF      string    `json:"csrf"`
 	CreatedAt time.Time `json:"created_at"`
 	ExpiresAt time.Time `json:"expires_at"`
+	// PwGen matches User.PwGen. A password change bumps the user, so older sessions stop.
+	PwGen int `json:"pw_gen,omitempty"`
 }
 
 // UserConsent is one grant. Law is dpdp or gdpr. WithdrawnAt set means withdrawn.
@@ -194,6 +204,7 @@ type Repository interface {
 	CreateAccount(u User, o workforce.Org, sub Subscription) error
 	UserByEmail(email string) (User, error)
 	UserByID(id string) (User, error)
+	UserByResetHash(hash string) (User, error)
 	Org(id string) (workforce.Org, error)
 
 	// Members of an org. PutUser creates or updates a user in an existing
@@ -548,6 +559,25 @@ func (f *FileStore) UserByID(id string) (User, error) {
 		return u, nil
 	}
 	return User{}, ErrNotFound
+}
+
+func (f *FileStore) UserByResetHash(hash string) (User, error) {
+	if hash == "" {
+		return User{}, ErrNotFound
+	}
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	var found User
+	var ok bool
+	for _, u := range f.st.Users {
+		if u.ResetHash != "" && subtle.ConstantTimeCompare([]byte(u.ResetHash), []byte(hash)) == 1 {
+			found, ok = u, true
+		}
+	}
+	if !ok {
+		return User{}, ErrNotFound
+	}
+	return found, nil
 }
 
 func (f *FileStore) ListUsers(orgID string) ([]User, error) {

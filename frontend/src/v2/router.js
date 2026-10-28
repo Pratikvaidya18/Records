@@ -14,6 +14,8 @@ const EXTRA = [
   ['/records/workspace/ops/clients/:clientId', 'ops-client', true], // phase 2 C: OPS-CLIENT-01
   ['/records/workspace/ops/:queue', 'ops-queue', true], // phase 2 C: OPS queues and OPS-QA-01
   ['/records/sign-up', 'signup', false],
+  ['/records/forgot-password', 'forgot', false],
+  ['/records/reset-password', 'reset', false],
   ['/records/workspace/data', 'data', true],
   ['/records/workspace/library/:id', 'library-detail', true],
   ['/records/workspace/classic-mapping', 'classic', true],

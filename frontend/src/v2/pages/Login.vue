@@ -57,8 +57,8 @@ async function submit() {
           <span id="li-pw-e" class="r-field-error" aria-live="polite">{{ fieldErr.password }}</span>
         </div>
         <button type="submit" class="r-btn r-primary r-lg r-wide" :disabled="busy">{{ busy ? 'Signing in…' : 'Sign in' }}</button>
+        <p class="r-small"><RLink to="/records/forgot-password">Forgot password</RLink></p>
         <p class="r-small r-muted">New to Records? <RLink to="/records/sign-up">Create a free account</RLink></p>
-        <p class="r-xs r-muted">Password reset is not available yet; contact your Records administrator.</p>
       </form>
     </div>
    </div>

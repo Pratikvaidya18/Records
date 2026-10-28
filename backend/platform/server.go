@@ -117,6 +117,8 @@ func (s *Server) routes() {
 	// auth
 	rt.add("POST", "/auth/register", false, s.handleRegister)
 	rt.add("POST", "/auth/login", false, s.handleLogin)
+	rt.add("POST", "/auth/forgot-password", false, s.handleForgotPassword)
+	rt.add("POST", "/auth/reset-password", false, s.handleResetPassword)
 	rt.routes = append(rt.routes, route{method: "POST", segs: splitPath("/auth/logout"), csrf: true, h: s.handleLogout})
 	rt.add("GET", "/me", true, s.handleMe)
 	// Every other signed-in route names the capability it needs

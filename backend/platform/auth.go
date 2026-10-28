@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/http"
 	"net/mail"
+	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -170,6 +171,7 @@ func (s *Server) startSession(w http.ResponseWriter, u User) (Session, error) {
 		CSRF:      randomToken(32),
 		CreatedAt: now,
 		ExpiresAt: now.Add(sessionTTL),
+		PwGen:     u.PwGen,
 	}
 	if err := s.repo.PutSession(sess); err != nil {
 		return Session{}, err
@@ -211,6 +213,14 @@ func (s *Server) authenticate(r *http.Request) (*authCtx, *apiError) {
 	}
 	u, err := s.repo.UserByID(sess.UserID)
 	if err != nil {
+		return nil, errUnauth
+	}
+	if !u.PasswordChangedAt.IsZero() && sess.CreatedAt.Before(u.PasswordChangedAt) {
+		_ = s.repo.DeleteSession(sess.Hash)
+		return nil, errUnauth
+	}
+	if sess.PwGen != u.PwGen {
+		_ = s.repo.DeleteSession(sess.Hash)
 		return nil, errUnauth
 	}
 	if u, err = s.asTenantMember(u, sess.OrgID); err != nil { // phase 2 A: acting in another group (onboarding.go)
@@ -401,6 +411,123 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request, _ params, _
 	}
 	journalLoginSession(s.repo, r.Context(), sess, u, org)
 	writeJSON(w, http.StatusOK, map[string]any{"user": viewUser(u), "org": org, "csrf": sess.CSRF})
+	return nil
+}
+
+const resetTTL = 30 * time.Minute
+
+func resetMailMode() string {
+	if newSMTPNotifier(os.Getenv).Configured() {
+		return "sent"
+	}
+	return "not_configured"
+}
+
+func resetLinkBase(r *http.Request) string {
+	if b := strings.TrimRight(os.Getenv("RECORDS_PUBLIC_BASE_URL"), "/"); strings.HasPrefix(b, "https://") || strings.HasPrefix(b, "http://") {
+		return b
+	}
+	host := r.Header.Get("X-Forwarded-Host")
+	if host == "" {
+		host = r.Host
+	}
+	if r.Header.Get("X-Forwarded-Proto") != "https" || !safePublicHost(host) {
+		return ""
+	}
+	return "https://" + host
+}
+
+func safePublicHost(host string) bool {
+	if host == "" || len(host) > 253 || strings.ContainsAny(host, " /\\@?#") {
+		return false
+	}
+	for _, c := range host {
+		if (c < 'a' || c > 'z') && (c < 'A' || c > 'Z') && (c < '0' || c > '9') && c != '.' && c != '-' && c != ':' {
+			return false
+		}
+	}
+	return true
+}
+
+// handleForgotPassword always answers the same way, whether or not the email is registered.
+func (s *Server) handleForgotPassword(w http.ResponseWriter, r *http.Request, _ params, _ *authCtx) *apiError {
+	var req struct {
+		Email string `json:"email"`
+	}
+	if e := decodeJSON(r, &req); e != nil {
+		return e
+	}
+	ip := clientIP(r)
+	if d := s.limiter.blockedFor("reset:" + ip); d > 0 {
+		w.Header().Set("Retry-After", strconv.Itoa(int(d.Seconds()+0.999)))
+		return errf(http.StatusTooManyRequests, "rate_limited", "too many reset requests; try again later")
+	}
+	s.limiter.fail("reset:"+ip, emailFailLimit)
+	email := strings.ToLower(strings.TrimSpace(req.Email))
+	mode := resetMailMode()
+	if len(email) > 254 || !strings.Contains(email, "@") {
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "mail": mode})
+		return nil
+	}
+	secret := randomToken(32)
+	_ = sha256Hex([]byte(secret)) // same work when the address is unknown
+	u, err := s.repo.UserByEmail(email)
+	if err == nil {
+		u.ResetHash = sha256Hex([]byte(secret))
+		u.ResetExpires = s.now().Add(resetTTL)
+		if putErr := s.repo.PutUser(u); putErr == nil {
+			link := ""
+			if base := resetLinkBase(r); base != "" {
+				link = base + "/records/reset-password?token=" + secret
+			}
+			s.queueLetter(u.OrgID, u, "email_password_reset_v1", map[string]string{"link": link})
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "mail": mode})
+	return nil
+}
+
+func (s *Server) handleResetPassword(w http.ResponseWriter, r *http.Request, _ params, _ *authCtx) *apiError {
+	var req struct {
+		Token    string `json:"token"`
+		Password string `json:"password"`
+	}
+	if e := decodeJSON(r, &req); e != nil {
+		return e
+	}
+	ip := clientIP(r)
+	if d := s.limiter.blockedFor("reset-try:" + ip); d > 0 {
+		w.Header().Set("Retry-After", strconv.Itoa(int(d.Seconds()+0.999)))
+		return errf(http.StatusTooManyRequests, "rate_limited", "too many reset attempts; try again later")
+	}
+	n := utf8.RuneCountInString(req.Password)
+	if n < minPasswordLen || n > maxPasswordLen || len(req.Token) < 20 || len(req.Token) > 128 {
+		s.limiter.fail("reset-try:"+ip, ipFailLimit)
+		return errf(http.StatusBadRequest, "invalid_reset", "This reset link is not valid, or the password is too short.")
+	}
+	u, err := s.repo.UserByResetHash(sha256Hex([]byte(req.Token)))
+	if err != nil || !u.ResetExpires.After(s.now()) {
+		s.limiter.fail("reset-try:"+ip, ipFailLimit)
+		if err == nil {
+			u.ResetHash, u.ResetExpires = "", time.Time{}
+			_ = s.repo.PutUser(u)
+		}
+		return errf(http.StatusBadRequest, "invalid_reset", "This reset link is not valid or has expired. Ask for a new one.")
+	}
+	ph, err := hashPassword(req.Password)
+	if err != nil {
+		return errf(http.StatusInternalServerError, "internal", "could not store the password")
+	}
+	now := s.now()
+	u.PasswordHash = ph
+	u.PwGen++
+	u.PasswordChangedAt = now
+	u.ResetHash, u.ResetExpires = "", time.Time{}
+	if err := s.repo.PutUser(u); err != nil {
+		return repoErr(err)
+	}
+	s.limiter.success("reset-try:" + ip)
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 	return nil
 }
 

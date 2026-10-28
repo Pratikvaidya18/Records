@@ -30,6 +30,8 @@ import Coverage from './pages/Coverage.vue';
 import Pricing from './pages/Pricing.vue';
 import Signup from './pages/Signup.vue';
 import Login from './pages/Login.vue';
+import ForgotPassword from './pages/ForgotPassword.vue';
+import ResetPassword from './pages/ResetPassword.vue';
 import Help from './pages/Help.vue';
 import RuleCatalogue from './pages/RuleCatalogue.vue';
 import MySpace from './pages/MySpace.vue';
@@ -76,7 +78,7 @@ const OWNER_PAGE_OF = {'CL-SCOPE-01': 'ScopeBuilder', 'CL-SCOPE-02': 'ScopeMatri
 
 // Screen id (or extra route name) → [component, props].
 const PAGES = {
-  PUB01: [Landing], PUB02: [Pricing], PUB03: [Coverage], PUB04: [Login], PUB05: [Onboarding], PUB06: [Help], signup: [Signup], 'rule-catalogue': [RuleCatalogue],
+  PUB01: [Landing], PUB02: [Pricing], PUB03: [Coverage], PUB04: [Login], PUB05: [Onboarding], PUB06: [Help], signup: [Signup], forgot: [ForgotPassword], reset: [ResetPassword], 'rule-catalogue': [RuleCatalogue],
   HOME01: [MySpace], HOME02: [Overview], HOME03: [Queue],
   ORG02: [OrgProfile], ORG03: [Locations], ORG04: [Members],
   RUN06: [InputTemplates],
@@ -89,7 +91,7 @@ const PAGES = {
 };
 Object.assign(PAGES, D_PAGES); // phase 2 D (pages/gov/index.js)
 Object.assign(PAGES, ORG_PAGES); // phase 2 A: ORG01/02, CON01/02, CTR01/02 and the CL-* onboarding screens
-const EXTRA_TITLES = {signup: 'Create your account', 'rule-catalogue': 'Rule catalogue', data: 'Data', 'library-detail': 'Format', classic: 'Classic mapping workspace', 'notice-data': 'Notice data', ...B_TITLES};
+const EXTRA_TITLES = {signup: 'Create your account', forgot: 'Forgot password', reset: 'Set a new password', 'rule-catalogue': 'Rule catalogue', data: 'Data', 'library-detail': 'Format', classic: 'Classic mapping workspace', 'notice-data': 'Notice data', ...B_TITLES};
 Object.assign(EXTRA_TITLES, ORG_TITLES);
 Object.assign(PAGES, {KAR01: [ServiceQueue], KAR02: [ServiceCase], RET02: [ReturnWork], 'returns-evidence': [ReturnsInsight, {mode: 'vault'}], 'returns-summary': [ReturnsInsight, {mode: 'summary'}], ops: [OpsCenter], 'ops-queue': [OpsCenter], 'ops-client': [OpsCenter]}); // phase 2 C
 Object.assign(EXTRA_TITLES, {'returns-evidence': 'Returns evidence vault', 'returns-summary': 'Returns summary', ops: 'Ops control centre', 'ops-queue': 'Ops queue', 'ops-client': 'Client timeline and notes'}); // phase 2 C
