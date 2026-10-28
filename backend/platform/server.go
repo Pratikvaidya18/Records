@@ -160,6 +160,7 @@ func (s *Server) routes() {
 	rt.addCap("POST", "/applicability", "applicability.read", s.handleApplicability)
 	// bundles
 	rt.addCap("POST", "/bundles", "output.create", s.handleCreateBundle)
+	rt.addCap("GET", "/runs/{id}", "output.read", s.handleGetScaleRun)
 	rt.addCap("GET", "/bundles", "output.read", s.handleListBundles)
 	rt.addCap("GET", "/bundles/{id}", "output.read", s.handleGetBundle)
 	rt.addCap("GET", "/bundles/{id}/download.zip", "output.read", s.handleDownloadBundle)

@@ -20,6 +20,7 @@ const props = defineProps({mode: {type: String, default: 'documents'}});
 const applic = ref(null);
 const checking = ref(false);
 const creating = ref(false);
+const queued = ref('');
 const error = ref(null);
 
 const datasetModel = computed({get: () => run.datasetId, set: v => setRunDataset(v)});
@@ -45,6 +46,10 @@ async function generate() {
   creating.value = true; error.value = null;
   try {
     const r = await api('/bundles', {method: 'POST', body: request.value});
+    if (r.status === 'queued_run') {
+      queued.value = `Queued ${r.total} registers in the database, in batches of 1,000. The PDFs are not rendered inside this request. At most ${8} renders run at once.`;
+      return;
+    }
     run.bundleId = r.id;
     refreshBundles().catch(() => {});
     navigate(P.processing(r.id));
@@ -106,9 +111,10 @@ const togglePreset = v => { run.inspection = run.inspection === v ? '' : v; };
       <CreditEstimate v-if="mode !== 'applicability'" :request="request" :ready="!invalid" />
       <div class="r-form-actions">
         <button type="button" class="r-btn" :disabled="!!invalid || checking" @click="check">{{ checking ? 'Checking…' : 'Check applicability' }}</button>
-        <button v-if="mode !== 'applicability'" type="submit" class="r-btn r-primary" :disabled="!!invalid || creating || !can('output.create')">{{ creating ? 'Starting…' : mode === 'inspection' ? 'Generate inspection pack' : 'Generate bundle' }}</button>
+        <button v-if="mode !== 'applicability'" type="submit" class="r-btn r-primary" :disabled="!!invalid || creating || !can('output.create')">{{ creating ? 'Starting…' : applicableCount > 2000 ? 'Queue register run' : mode === 'inspection' ? 'Generate inspection pack' : 'Generate bundle' }}</button>
         <span v-if="invalid" class="r-small r-muted">{{ invalid }}</span>
       </div>
+      <p v-if="queued" class="r-small" role="status">{{ queued }}</p>
     </form>
 
     <section v-if="applic" class="r-card r-flush r-section" aria-labelledby="r-app-h">

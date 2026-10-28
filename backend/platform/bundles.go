@@ -339,9 +339,16 @@ func (s *Server) createBundle(w http.ResponseWriter, a *authCtx, req workforce.B
 		used[strings.ToLower(dir+"/"+name)] = true
 		it.PDFPath, it.XLSXPath = dir+"/"+name+".pdf", dir+"/"+name+".xlsx"
 		b.Items = append(b.Items, it)
-		if len(b.Items) > maxBundleItems {
-			return Bundle{}, errf(http.StatusUnprocessableEntity, "too_many_items", "the request resolves to more than %d items; narrow it", maxBundleItems)
+	}
+	if len(b.Items) > maxBundleItems {
+		if len(b.Items) > registerRunMax {
+			return Bundle{}, errf(http.StatusUnprocessableEntity, "too_many_items", "a register run is at most %d items", registerRunMax)
 		}
+		run, err := s.queueRegisterRun(a.Org.ID, b.Items)
+		if err != nil {
+			return Bundle{}, errf(http.StatusUnprocessableEntity, "register_run_failed", "%s", err.Error())
+		}
+		return Bundle{ID: run.ID, OrgID: a.Org.ID, Status: "queued_run", Total: run.Total, Request: req, CreatedAt: s.now()}, nil
 	}
 	b.Total = len(b.Items)
 	if b.Total == 0 {
