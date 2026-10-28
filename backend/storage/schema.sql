@@ -57,3 +57,11 @@ DO $$ DECLARE t text; BEGIN
   END IF;
  END LOOP;
 END $$;
+-- Runtime cache of one process document. Not the tenant boundary.
+-- Organisations, memberships, places and environments are in tenant.sql.
+CREATE TABLE IF NOT EXISTS records.platform_document (
+ id text PRIMARY KEY,
+ body jsonb NOT NULL CHECK (jsonb_typeof(body) = 'object'),
+ revision bigint NOT NULL CHECK (revision > 0),
+ updated_at timestamptz NOT NULL DEFAULT now()
+);
