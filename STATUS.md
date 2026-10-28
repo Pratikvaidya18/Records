@@ -1,6 +1,6 @@
 # Status
 
-Updated 28 October 2026. Branch `main`, commit `2d178f3`. Staging is
+Updated 28 October 2026. Branch `main`, commit `f365b9b`. Staging is
 https://staging.karmamgmt.in/records and the store there is PostgreSQL.
 
 ## Working on staging
@@ -11,6 +11,10 @@ https://staging.karmamgmt.in/records and the store there is PostgreSQL.
 - Locations before data: establishment type, state, weekly off (5-day, 6-day
   or staggered), and a manual merge of a client site or remote group into the
   establishment that keeps the registers.
+- Client engagement: the scope of work is up to 1,500 characters and keeps
+  line breaks. After the engagement is saved, the scope page of the agreement
+  can be attached as a PDF or a picture, with the fees already masked. The
+  file is stored as uploaded. Figures are not read from it.
 - Upload, synonym match, then a saved company template. A leave register with
   no day-by-day attendance becomes a muster: leave abbreviations stay, the
   weekly off is marked, other days are present, and a wage row of 26 days is

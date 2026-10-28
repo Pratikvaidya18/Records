@@ -74,6 +74,8 @@ The rebuilt program stores its working state in `records.platform_document`. It 
 | `excel_request` | A request for an Excel file, and who approved or refused it. |
 | `payment_attempt` | One Razorpay order. The card number is not stored. |
 | `mail_outbox` | A mail waiting to be sent. Nothing here sends it. SMTP is still not configured. |
+| engagement scope | The scope of work (up to 1,500 characters, line breaks kept) and an optional scope-page file live on the engagement in the platform document. The file is stored under `DATA_DIR/scope-files`. Figures are not read from it. It is not yet a row in the target tables. |
+| wage grain | A client may send monthly wages, a daily rate, or the amount paid each day. That choice is on the wage-structure document. The calculated month is written onto the month row. It is not yet a column on a target table. |
 
 `records_app` must not be a superuser and must not bypass row security. Loading this file refuses to continue if that role has either right.
 

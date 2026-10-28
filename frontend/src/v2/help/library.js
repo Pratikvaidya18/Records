@@ -32,6 +32,18 @@ export const JOURNEYS = [
     ],
   },
   {
+    id: 'engagement',
+    title: 'Record the scope of work',
+    menu: 'Organization · Clients',
+    screens: ['CON02'],
+    who: 'A consultant, or a Karma person who onboards a client.',
+    what: 'The scope says what this engagement covers. It is not a government registration, and it is not the fee.',
+    steps: [
+      {screen: 'Scope of work', see: 'A box of up to 1,500 characters.', do: 'Paste the clause. Line breaks, numbers and punctuation are kept. It is shown as text, not as a formatted page.'},
+      {screen: 'Agreement page', see: 'A place to attach one file, after the engagement is saved.', do: 'Mask the fees and commercials first. Upload only the section that states the scope. A PDF or a picture, up to 8 MB. The file is kept as you uploaded it. Figures are not read out of it.'},
+    ],
+  },
+  {
     id: 'upload',
     title: 'Upload the month and map the columns',
     menu: 'Prepare · Upload or connect source',
@@ -181,6 +193,7 @@ export const MANUALS = [
       ]),
       chapter('The month, in order', [
         'Locations, then the file, then the column match, then the checks in the pack you chose, then the registers. Returns and display notices use the same locations.',
+        'If the company pays a daily rate, or the amount paid each day, say so on the wage structure before the upload. The month is calculated. A monthly figure already in the file is not replaced.',
         'If a column is unmatched, stop and map it. Saving a wrong map as the company template will repeat the mistake next month.',
       ]),
       chapter('What this product will not do', [
@@ -255,8 +268,10 @@ export const MANUALS = [
     audience: 'You work for more than one client. Each client is its own organisation. You only see a client that has been handed to you.',
     chapters: [
       chapter('Before you upload', [
-        'Open the client, not your own firm. Confirm that client’s locations. A file for one client must not be mapped with another client’s template.',
+        'Open the client, not your own firm. Record the scope of work: paste the clause, or attach the scope page of the agreement after the fees are masked. The product does not read a fee out of that file.',
+        'Confirm that client’s locations. A file for one client must not be mapped with another client’s template.',
         'Where the client has twenty places and addresses for only some of them, merge the rest into the establishments that keep the registers. Do this on Locations, by hand.',
+        'If the client pays a daily rate, set that on the wage structure before the upload. The month is the rate times the payable days. A monthly figure they already sent is kept.',
         'Hand a finished pack back to the client’s reviewer. Your preparation is not their approval.',
       ]),
     ],
@@ -380,6 +395,7 @@ export function screenFallback(screen) {
 const GUIDE_HINTS = [
   {id: 'manual', terms: ['user manual', 'my manual', 'what can i do', 'my role']},
   {id: 'documents', terms: ['what documents', 'which documents', 'documents do i', 'what details', 'details do i', 'what do i need']},
+  {id: 'engagement', terms: ['scope of work', 'agreement page', 'engagement']},
   {id: 'locations', terms: ['onboarding', 'establishment type', 'appropriate government', 'pin code', 'pincode', 'add a location', 'locations']},
   {id: 'upload', terms: ['column mapping', 'synonym', 'synonyms', 'map my column', 'mapping']},
   {id: 'checks', terms: ['advisory', 'validation pack', 'what was not covered']},

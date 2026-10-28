@@ -27,6 +27,8 @@ file into a laptop build.
 | MySpace | Chat-first workspace (rule-based NLP); menu and right-rail clicks drive the chat | `frontend/src/v2/assistant.js`, `chat.js` |
 | Governance | Register builder (columns, bindings, calculations, scope, test, release), rule sandbox, releases | `backend/platform/gov_*.go`, `frontend/src/v2/pages/gov` |
 | Managed service | Karma service queue, time-bound support-access grants, returns workbench | `backend/platform/service*.go`, `workbench.go` |
+| Client engagement | Scope of work (1,500 characters, line breaks kept) and an optional scope-page file with commercials masked | `backend/platform/portfolio_scope.go`, `frontend/src/v2/org/ClientEngagement.vue` |
+| Daily wages | A client setting turns a daily rate, or amounts paid each day, into the monthly figure without replacing a month already sent | `backend/workforce/wagegrain.go`, `frontend/src/v2/org/WageStructure.vue` |
 | Administration | Users and roles, audit log, credits, pricing, invoices, CMS, privacy export/delete | `backend/platform/admin_*.go` |
 
 Roles and capabilities are enforced on the server. The sidebar follows the owner's `MENU_CONFIG`
