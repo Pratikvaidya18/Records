@@ -206,8 +206,8 @@ func (s *Server) normaliseEngagement(a *authCtx, in engagementInput, members map
 	var errs []string
 	var e Engagement
 	var ok bool
-	if e.Scope, ok = cleanText(in.Scope, 600); !ok {
-		errs = append(errs, "scope must be plain text (max 600 characters)")
+	if e.Scope, ok = cleanText(in.Scope, 1500); !ok {
+		errs = append(errs, "scope must be plain text (max 1500 characters)")
 	}
 	seen := map[string]bool{}
 	e.Services = []string{}

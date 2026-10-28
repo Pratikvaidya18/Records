@@ -103,7 +103,7 @@ async function workOn() {
           <template v-if="!editing">
             <p v-if="!e" class="r-small r-muted">No engagement recorded.</p>
             <dl v-else class="o-kv">
-              <div><dt>Scope</dt><dd>{{ e.scope || '—' }}</dd></div>
+              <div><dt>Scope of work</dt><dd>{{ e.scope || '—' }}</dd></div>
               <div><dt>Services</dt><dd>{{ e.services.map(label).join(', ') || '—' }}</dd></div>
               <div><dt>Start</dt><dd>{{ dateLabel(e.start_date) }}</dd></div>
               <div><dt>End</dt><dd>{{ e.end_date ? dateLabel(e.end_date) : 'Open-ended' }}</dd></div>
@@ -114,7 +114,7 @@ async function workOn() {
           </template>
           <form v-else novalidate aria-label="Edit engagement" @submit.prevent="saveEng">
             <div v-if="errs.length" class="r-alert r-err" role="alert"><ul class="o-errlist"><li v-for="m in errs" :key="m">{{ m }}</li></ul></div>
-            <label class="r-field"><span>Scope</span><textarea id="ce-scope" v-model="eng.scope" rows="2" maxlength="600"></textarea></label>
+            <label class="r-field"><span>Scope of work</span><textarea id="ce-scope" v-model="eng.scope" rows="6" maxlength="1500"></textarea><small>{{ eng.scope.length }} / 1500</small></label>
             <fieldset class="r-section-sm"><legend class="r-label">Services</legend><div class="o-chips"><label v-for="s in d.services" :key="s" class="o-chip" :class="{on: eng.services.includes(s)}"><input type="checkbox" :checked="eng.services.includes(s)" @change="toggleSvc(s, $event.target.checked)" /> {{ label(s) }}</label></div></fieldset>
             <div class="r-form-grid r-section-sm">
               <label class="r-field"><span>Start *</span><input id="ce-start" v-model="eng.start_date" type="date" /></label>
