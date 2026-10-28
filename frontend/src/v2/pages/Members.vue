@@ -25,7 +25,7 @@ const confirmId = ref('');
 const f = reactive({name: '', email: '', role: '', location_ids: [], initial_password: ''});
 const fe = reactive({name: '', email: '', role: '', initial_password: '', location_ids: ''});
 const manage = computed(() => can('access.manage'));
-const catalogue = ref(null), grantsFor = ref(''), ticks = ref({}), notify = ref({email: true, whatsapp: false, events: []}), grantBusy = ref('');
+const catalogue = ref(null), grantsFor = ref(''), ticks = ref({}), notify = ref({email: true, whatsapp: false, events: []}), grantBusy = ref(''), uamQ = ref('');
 async function openGrants(m) {
   grantsFor.value = m.id; error.value = null;
   try {
@@ -40,6 +40,19 @@ function tick(row, action) {
   ticks.value[row][action] = !ticks.value[row][action];
 }
 function on(row, action) { return !!(ticks.value[row] && ticks.value[row][action]); }
+const filteredRows = computed(() => {
+  const q = uamQ.value.trim().toLowerCase();
+  const rows = (catalogue.value?.rows || []).filter(r => !q || r.label.toLowerCase().includes(q) || r.group.toLowerCase().includes(q));
+  const out = []; let last = '';
+  for (const r of rows) { if (r.group !== last) { out.push({_head: true, group: r.group, id: 'h-' + r.group}); last = r.group; } out.push(r); }
+  return out;
+});
+function colAll(action, value) {
+  for (const r of catalogue.value?.rows || []) {
+    if (!ticks.value[r.id]) ticks.value[r.id] = {};
+    ticks.value[r.id][action] = value;
+  }
+}
 async function saveGrants() {
   grantBusy.value = 'save'; error.value = null;
   try {
@@ -108,14 +121,18 @@ async function remove(m) {
       <section v-if="grantsFor && catalogue" class="r-card r-section-b" aria-labelledby="uam-h">
         <h2 id="uam-h">Access for this person</h2>
         <p class="r-small r-muted">Tick what this person may do. Untick what they may not. Saving replaces the role for those menus.</p>
-        <div style="overflow:auto">
+        <label class="r-field" style="max-width:320px"><span class="r-sr">Filter</span><input v-model="uamQ" type="search" placeholder="Filter menus and functions" /></label>
+        <div style="overflow:auto;max-height:60vh">
           <table class="r-table">
-            <thead><tr><th>Menu</th><th v-for="a in catalogue.actions" :key="a.id">{{ a.label }}</th></tr></thead>
+            <thead><tr><th>Function</th><th v-for="a in catalogue.actions" :key="a.id">{{ a.label }}<br /><button type="button" class="r-btn r-sm" @click="colAll(a.id, true)">All</button> <button type="button" class="r-btn r-sm" @click="colAll(a.id, false)">None</button></th></tr></thead>
             <tbody>
-              <tr v-for="row in catalogue.rows" :key="row.id">
-                <th scope="row">{{ row.label }}<small class="r-muted"> {{ row.group }}</small></th>
-                <td v-for="a in catalogue.actions" :key="a.id"><input type="checkbox" :checked="on(row.id, a.id)" :aria-label="row.label + ' ' + a.label" @change="tick(row.id, a.id)" /></td>
-              </tr>
+              <template v-for="row in filteredRows" :key="row.id">
+                <tr v-if="row._head"><th colspan="9" style="background:#f4f6f8">{{ row.group }}</th></tr>
+                <tr v-else>
+                  <th scope="row">{{ row.label }}</th>
+                  <td v-for="a in catalogue.actions" :key="a.id"><input type="checkbox" :checked="on(row.id, a.id)" :aria-label="row.label + ' ' + a.label" @change="tick(row.id, a.id)" /></td>
+                </tr>
+              </template>
             </tbody>
           </table>
         </div>
