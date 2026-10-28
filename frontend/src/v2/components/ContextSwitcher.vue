@@ -42,6 +42,11 @@ const draftCount = computed(() => wctx.locationsPaged ? (wctx.entities.find(x =>
 const periodOptions = computed(() => {
   const set = new Set(wctx.periods);
   if (wctx.context.period) set.add(wctx.context.period);
+  const now = new Date();
+  for (let i = 0; i < 18; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    set.add(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'));
+  }
   return [...set].sort().reverse();
 });
 const changed = computed(() => draft.entity_id !== wctx.context.entity_id || draft.period !== wctx.context.period
@@ -69,7 +74,7 @@ async function apply() {
   try {
     await saveContext({entity_id: draft.entity_id, location_ids: draft.all ? [] : draft.location_ids, period: draft.period});
     close();
-  } catch (e) { error.value = e.message; }
+  } catch (e) { error.value = (e.message || 'Could not switch') + ' Use Work on this client on the portfolio instead.'; }
   finally { busy.value = false; }
 }
 </script>
@@ -117,7 +122,7 @@ async function apply() {
       <p v-if="error" class="r-field-error" role="alert">{{ error }}</p>
       <p class="r-xs r-m0"><RLink to="/records/workspace/groups" @click="close">Switch group</RLink><template v-if="consultant"> · <RLink to="/records/workspace/clients" @click="close">Client portfolio</RLink></template></p>
       <div class="r-ctx-actions">
-        <button type="button" class="r-btn r-primary r-sm" :disabled="busy || !changed" :title="changed ? '' : 'Choose a different ' + noun + ', scope or period first'" data-test="ctx-apply" @click="apply">{{ busy ? 'Switching…' : confirmDiscard ? 'Discard and switch' : 'Switch' }}</button>
+        <button type="button" class="r-btn r-primary r-sm" :disabled="busy || !draft.entity_id" :title="draft.entity_id ? '' : 'Choose a ' + noun + ' first'" data-test="ctx-apply" @click="apply">{{ busy ? 'Switching…' : confirmDiscard ? 'Discard and switch' : 'Switch' }}</button>
         <button type="button" class="r-btn r-ghost r-sm" @click="close">{{ confirmDiscard ? 'Keep editing' : 'Cancel' }}</button>
       </div>
     </div>
