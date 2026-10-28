@@ -25,6 +25,29 @@ const confirmId = ref('');
 const f = reactive({name: '', email: '', role: '', location_ids: [], initial_password: ''});
 const fe = reactive({name: '', email: '', role: '', initial_password: '', location_ids: ''});
 const manage = computed(() => can('access.manage'));
+const catalogue = ref(null), grantsFor = ref(''), ticks = ref({}), notify = ref({email: true, whatsapp: false, events: []}), grantBusy = ref('');
+async function openGrants(m) {
+  grantsFor.value = m.id; error.value = null;
+  try {
+    if (!catalogue.value) catalogue.value = await api('/uam/catalogue');
+    const g = await api('/members/' + encodeURIComponent(m.id) + '/grants');
+    ticks.value = g.ticks || {};
+    notify.value = g.notify || {email: true, whatsapp: false, events: []};
+  } catch (e) { error.value = e; grantsFor.value = ''; }
+}
+function tick(row, action) {
+  if (!ticks.value[row]) ticks.value[row] = {};
+  ticks.value[row][action] = !ticks.value[row][action];
+}
+function on(row, action) { return !!(ticks.value[row] && ticks.value[row][action]); }
+async function saveGrants() {
+  grantBusy.value = 'save'; error.value = null;
+  try {
+    await api('/members/' + encodeURIComponent(grantsFor.value) + '/grants', {method: 'PUT', body: {ticks: ticks.value, notify: notify.value}});
+    notice.value = 'Access saved. The role was only a starting point. These ticks are what this person can do.';
+    grantsFor.value = '';
+  } catch (e) { error.value = e; } finally { grantBusy.value = ''; }
+}
 
 async function load() {
   loading.value = true; error.value = null;
@@ -80,7 +103,35 @@ async function remove(m) {
         <div><p class="r-eyebrow">Organization</p><h1>People and access</h1><p>Who can use this workspace, in which role, and for which locations. The server enforces every role.</p></div>
         <button v-if="manage" type="button" class="r-btn r-primary" :disabled="adding" @click="adding = true">Add a person</button>
       </div>
+      <p class="r-small r-muted">A role is a starting template. Consultant preparer means a person who prepares registers for clients handed to them. Open Set access to tick view, add, edit, delete, approve and download for every menu, and to turn mail or WhatsApp on or off.</p>
       <ApiAlert :error="error" @dismiss="error = null" />
+      <section v-if="grantsFor && catalogue" class="r-card r-section-b" aria-labelledby="uam-h">
+        <h2 id="uam-h">Access for this person</h2>
+        <p class="r-small r-muted">Tick what this person may do. Untick what they may not. Saving replaces the role for those menus.</p>
+        <div style="overflow:auto">
+          <table class="r-table">
+            <thead><tr><th>Menu</th><th v-for="a in catalogue.actions" :key="a.id">{{ a.label }}</th></tr></thead>
+            <tbody>
+              <tr v-for="row in catalogue.rows" :key="row.id">
+                <th scope="row">{{ row.label }}<small class="r-muted"> {{ row.group }}</small></th>
+                <td v-for="a in catalogue.actions" :key="a.id"><input type="checkbox" :checked="on(row.id, a.id)" :aria-label="row.label + ' ' + a.label" @change="tick(row.id, a.id)" /></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <fieldset class="r-section-sm">
+          <legend>Notifications</legend>
+          <label><input type="checkbox" v-model="notify.email" /> Email</label>
+          <label><input type="checkbox" v-model="notify.whatsapp" /> WhatsApp</label>
+          <div class="r-row" style="flex-wrap:wrap;gap:12px;margin-top:8px">
+            <label v-for="ev in catalogue.events" :key="ev"><input type="checkbox" :value="ev" v-model="notify.events" /> {{ ev.replaceAll('_', ' ') }}</label>
+          </div>
+        </fieldset>
+        <div class="r-form-actions">
+          <button type="button" class="r-btn r-primary" :disabled="grantBusy" @click="saveGrants">{{ grantBusy ? 'Saving…' : 'Save access' }}</button>
+          <button type="button" class="r-btn" @click="grantsFor = ''">Close</button>
+        </div>
+      </section>
       <p v-if="notice" class="r-alert r-ok" role="status">{{ notice }}</p>
 
       <form v-if="adding" class="r-card r-raised r-section-b" aria-label="Add a person" novalidate @submit.prevent="add">
@@ -117,6 +168,7 @@ async function remove(m) {
                 <td class="r-small">{{ dateLabel(m.created_at) }}</td>
                 <td class="r-small">{{ m.last_login_at ? dateLabel(m.last_login_at) : 'Never' }}</td>
                 <td class="r-nowrap"><template v-if="manage && m.id !== session.user?.id">
+                  <button type="button" class="r-btn r-sm" @click="openGrants(m)">Set access</button>
                   <button type="button" class="r-btn r-sm r-danger" :disabled="busy === m.id" @click="remove(m)" :aria-label="(confirmId === m.id ? 'Confirm remove ' : 'Remove ') + m.email">{{ confirmId === m.id ? 'Confirm remove' : 'Remove' }}</button>
                   <button v-if="confirmId === m.id" type="button" class="r-btn r-sm r-ghost" @click="confirmId = ''">Keep</button>
                 </template></td>

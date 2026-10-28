@@ -129,6 +129,9 @@ func (s *Server) routes() {
 	rt.addCap("POST", "/members", "access.manage", s.handleCreateMember)
 	rt.addCap("PATCH", "/members/{id}", "access.manage", s.handleUpdateMember)
 	rt.addCap("DELETE", "/members/{id}", "access.manage", s.handleDeleteMember)
+	rt.addCap("GET", "/uam/catalogue", "access.manage", s.handleUAMCatalogue)
+	rt.addCap("GET", "/members/{id}/grants", "access.manage", s.handleUAMGet)
+	rt.addCap("PUT", "/members/{id}/grants", "access.manage", s.handleUAMPut)
 	// plans and orders
 	rt.add("GET", "/plans", false, s.handlePlans)
 	rt.addCap("POST", "/checkout", "billing.manage", s.handleCheckout)
@@ -200,8 +203,8 @@ func (s *Server) routes() {
 	s.registerAlertRoutes()        // phase 2 N: compliance calendar, reminders, outbox, penalty reference (alerts.go)
 	s.registerExcelRoutes(rt)
 	s.registerPayrollRoutes(rt)
-	s.registerQuickRoutes(rt)      // phase 2 Q: quick bundles, saved presets, bundle output (bundle_quick.go)
-	s.registerTemplateRoutes()     // workstream T: tailored input template (template_tailored.go)
+	s.registerQuickRoutes(rt)  // phase 2 Q: quick bundles, saved presets, bundle output (bundle_quick.go)
+	s.registerTemplateRoutes() // workstream T: tailored input template (template_tailored.go)
 }
 
 // repoErr maps repository errors to API errors (ErrNotFound → 404).

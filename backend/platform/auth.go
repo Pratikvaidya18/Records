@@ -231,6 +231,7 @@ func (s *Server) authenticate(r *http.Request) (*authCtx, *apiError) {
 		return nil, errUnauth
 	}
 	a := newAuthCtx(u, o, sess)
+	s.applyGrant(a)
 	s.applyWorkContext(a) // phase 2 A: scope to the active entity (entities.go)
 	return a, nil
 }

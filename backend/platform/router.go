@@ -23,7 +23,8 @@ type authCtx struct {
 	caps        map[string]bool
 	// phase 2: administration — set when acting in a client org under a
 	// support access grant (admin_grants.go)
-	Grant *SupportGrant
+	Grant  *SupportGrant
+	Notify uamNotify
 	// phase 2 workstream A (entities.go): the persisted work context, the
 	// active entity, the role-level location scope before the context
 	// narrowed LocationIDs, and whether a consultant still has to choose a client.
