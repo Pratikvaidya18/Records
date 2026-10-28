@@ -71,7 +71,7 @@ export const JOURNEYS = [
       {screen: 'What can be produced', see: 'Registers the data can fill, and registers still missing a fact.', do: 'Produce only what is ready, or go back and supply the missing fact. Do not expect a form the state does not have on file. A place you merged does not get its own set. Its people are on the establishment you chose.'},
       {screen: 'Generate', see: 'One register, or a bulk set, and the old-law or labour-code version for that period.', do: 'Choose the period. A month before the labour codes uses the older form where that form is on file. Tick “print even if a statutory check failed” only when you have read the anomalies and still want the registers. Employee code, name, UAN and bank-account problems are already on the advisory. They do not stop the register. Correct them in the file for a more accurate result.'},
       {screen: 'On screen', see: 'The register for the filter you set.', do: 'Read it. If a column is not in the form, it is not printed.'},
-      {screen: 'Download centre', see: 'Packs by period, Act, state, and location.', do: 'Take the PDF from here. If you need a spreadsheet, request it. You cannot approve your own request.'},
+      {screen: 'Download centre', see: 'Packs by period, Act, state, and location.', do: 'Take the PDF from here. If you need a spreadsheet, request it. You cannot approve your own request. After the registers are produced, and again after you download them, a short question asks whether they came out right. Not now closes it. A request for a change goes to the Karma queue. It does not change the file you already downloaded.'},
     ],
   },
   {

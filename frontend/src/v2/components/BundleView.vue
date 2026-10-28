@@ -6,6 +6,7 @@ import {ref, computed, onMounted, onUnmounted} from 'vue';
 import RLink from './RLink.vue';
 import ApiAlert from './ApiAlert.vue';
 import {api, downloadFile, openPdf} from '../api.js';
+import OutputFeedback from './OutputFeedback.vue';
 import {refreshLocations, locationName, store, noteBundle} from '../store.js';
 import {BUNDLE_STATUS, TERMINAL_BUNDLE, APPLICABILITY, actLabel, periodLabel, dateLabel} from '../constants.js';
 
@@ -16,6 +17,8 @@ const bundle = ref(null);
 const error = ref(null);
 const dlError = ref(null);
 const downloading = ref(false);
+const feedbackMoment = ref('');
+let askedProduced = false;
 const polling = ref(false);
 let timer = null;
 let alive = true;
@@ -27,6 +30,10 @@ async function poll() {
     bundle.value = await api(`/bundles/${encodeURIComponent(props.id)}`);
     noteBundle(bundle.value);
     error.value = null; failures = 0;
+    if (!askedProduced && (bundle.value?.status === 'done' || bundle.value?.status === 'partial')) {
+      askedProduced = true;
+      feedbackMoment.value = 'produced';
+    }
   } catch (e) {
     error.value = e; failures++;
     if (e.status === 404 || e.status === 401 || failures >= 5) { polling.value = false; return; }
@@ -53,7 +60,10 @@ const itemUrl = (i, n) => `/api/v2/bundles/${encodeURIComponent(props.id)}/items
 async function pdf(e, href) { dlError.value = null; try { await openPdf(e, href); } catch (err) { dlError.value = err; } }
 async function download() {
   downloading.value = true; dlError.value = null;
-  try { await downloadFile(`/bundles/${encodeURIComponent(props.id)}/download.zip`, `records-bundle-${props.id}.zip`); }
+  try {
+    await downloadFile(`/bundles/${encodeURIComponent(props.id)}/download.zip`, `records-bundle-${props.id}.zip`);
+    feedbackMoment.value = 'downloaded';
+  }
   catch (e) { dlError.value = e; }
   finally { downloading.value = false; }
 }
@@ -61,6 +71,7 @@ async function download() {
 
 <template>
   <div class="r-bview">
+    <OutputFeedback :bundle-id="id" :moment="feedbackMoment" @close="feedbackMoment = ''" />
     <div class="r-spread r-bview-head">
       <div>
         <h2 class="r-m0">{{ view === 'package' ? 'Delivery' : view === 'processing' ? 'Processing' : 'Preview' }} · bundle <span class="r-mono">{{ id }}</span></h2>

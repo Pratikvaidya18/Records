@@ -81,7 +81,10 @@ func TestEveryRouteDeclaresCapability(t *testing.T) {
 func computationRoute(path string) bool {
 	switch path {
 	case "/applicability", "/quick-bundles/preview", "/bundle-presets/{id}/preview",
-		"/templates/requirements", "/templates/input.xlsx", "/templates/check":
+		"/templates/requirements", "/templates/input.xlsx", "/templates/check",
+		"/output-feedback":
+		// output-feedback stores a note about a finished register. It does not
+		// change the register, the dataset, or a setting.
 		return true
 	}
 	return strings.HasPrefix(path, "/myspace/")

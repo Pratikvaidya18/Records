@@ -35,6 +35,7 @@ func (s *Server) registerAdvisoryRoutes() {
 	rt := s.router
 	rt.addCap("GET", "/advisory", "advisory.read", s.handleAdvisory)
 	rt.addCap("GET", "/advisory/report.pdf", "advisory.read", s.handleAdvisoryPDF)
+	s.registerFeedbackRoutes()
 }
 
 type advisoryTheme struct {
