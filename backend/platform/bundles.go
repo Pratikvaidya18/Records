@@ -200,26 +200,19 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 	if err != nil {
 		return nil, fmt.Errorf("dataset no longer exists")
 	}
-	var months, history []workforce.MonthRecord
-	codes := map[string]bool{}
-	for _, m := range ds.Months {
-		if m.LocationID == loc.ID && m.Period == it.Period {
-			months = append(months, m)
-			codes[m.EmployeeCode] = true
-		}
-	}
-	// Other periods of the same employees at this location, for the
-	// accounting-year totals of annual registers (bonus).
-	for _, m := range ds.Months {
-		if m.LocationID == loc.ID && m.Period != it.Period && codes[m.EmployeeCode] {
-			history = append(history, m)
-		}
-	}
+	months, history := monthsForRegister(ds, loc, it.Period)
 	var emps []workforce.Employee
+	codes := map[string]bool{}
+	for _, m := range months {
+		codes[m.EmployeeCode] = true
+	}
 	for _, e := range ds.Employees {
-		if codes[e.Code] {
+		if codes[e.Code] || (len(months) == 0 && (e.LocationID == loc.ID || strings.EqualFold(strings.TrimSpace(e.LocationID), strings.TrimSpace(loc.Name)))) {
 			emps = append(emps, e)
 		}
+	}
+	if len(months) == 0 && len(emps) == 0 {
+		return nil, fmt.Errorf("no wage rows for %s in %s. The file has %d wage row(s); choose the location and month that are in the file", loc.Name, it.Period, len(ds.Months))
 	}
 	if it.Contractor != "" { // phase 2 A: this contractor's register at the site (location_profile.go)
 		loc, emps, months, history = s.contractorRenderFacts(b.OrgID, it.Contractor, loc, emps, months, history)
@@ -232,6 +225,58 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 		Entry: entry, Org: s.employerOrg(org, loc), Location: loc, Period: it.Period, Employees: emps, Months: months, History: history,
 		Watermark: true, Status: bundleStatusText, PreparedAt: s.now(),
 	})
+}
+
+// monthsForRegister picks the wage rows for one establishment and month.
+// A row stored under the location's name, or under an id this organisation
+// no longer has, is still used when it is clearly this place. Rows for a
+// different establishment are not copied onto this register.
+func monthsForRegister(ds workforce.Dataset, loc workforce.Location, period string) (months, history []workforce.MonthRecord) {
+	name := strings.TrimSpace(loc.Name)
+	place := func(id string) bool {
+		id = strings.TrimSpace(id)
+		return id == loc.ID || (name != "" && strings.EqualFold(id, name))
+	}
+	var exact []workforce.MonthRecord
+	for _, m := range ds.Months {
+		if m.Period == period && place(m.LocationID) {
+			exact = append(exact, m)
+		}
+	}
+	if len(exact) == 0 {
+		ids := map[string]bool{}
+		var rows []workforce.MonthRecord
+		for _, m := range ds.Months {
+			if m.Period != period {
+				continue
+			}
+			ids[strings.TrimSpace(m.LocationID)] = true
+			rows = append(rows, m)
+		}
+		if len(ids) == 1 {
+			var id string
+			for k := range ids {
+				id = k
+			}
+			if id == "" || id == loc.ID || strings.EqualFold(id, name) {
+				exact = rows
+			}
+		}
+	}
+	codes := map[string]bool{}
+	for _, m := range exact {
+		if loc.ID != "" {
+			m.LocationID = loc.ID
+		}
+		codes[m.EmployeeCode] = true
+		months = append(months, m)
+	}
+	for _, m := range ds.Months {
+		if m.Period != period && place(m.LocationID) && codes[m.EmployeeCode] {
+			history = append(history, m)
+		}
+	}
+	return months, history
 }
 
 // ---------- paths ----------

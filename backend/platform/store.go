@@ -827,7 +827,23 @@ func (f *FileStore) ListDatasets(orgID string) ([]workforce.Dataset, error) {
 
 func (f *FileStore) Dataset(orgID, id string) (workforce.Dataset, error) {
 	if pg := f.postgres(); pg != nil {
-		return pg.dataset(context.Background(), orgID, id)
+		ds, err := pg.dataset(context.Background(), orgID, id)
+		if err != nil {
+			return ds, err
+		}
+		// The relational copy can lose wage rows when a location id was not
+		// written. The stored document still has them; use that so a register
+		// is not printed empty.
+		f.mu.RLock()
+		mem, ok := f.st.Datasets[id]
+		f.mu.RUnlock()
+		if ok && mem.OrgID == orgID && len(ds.Months) == 0 && len(mem.Months) > 0 {
+			return mem, nil
+		}
+		if ok && mem.OrgID == orgID && len(ds.Employees) == 0 && len(mem.Employees) > 0 {
+			return mem, nil
+		}
+		return ds, nil
 	}
 	f.mu.RLock()
 	defer f.mu.RUnlock()
