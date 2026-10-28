@@ -69,7 +69,7 @@ func applyStorageSchema(ctx context.Context, pool *pgxpool.Pool) error {
 	if dir == "" {
 		return nil
 	}
-	for _, name := range []string{"schema.sql", "tenant.sql", "product.sql", "commercial.sql"} {
+	for _, name := range []string{"schema.sql", "tenant.sql", "product.sql", "commercial.sql", "gaps.sql"} {
 		b, err := os.ReadFile(filepath.Join(dir, name))
 		if err != nil {
 			return err
