@@ -64,6 +64,15 @@ const blocking = computed(() => findings.value.filter(f => f.blocking && f.tier 
 const blockRows = computed(() => [...(report.value?.stop_run_by || []), ...(report.value?.register_blocks || [])]);
 const statutoryBlocks = computed(() => blockRows.value.filter(b => b.statutory || (b.tier && b.tier !== 'free' && b.tier !== 'starter')));
 const starterBlocks = computed(() => blockRows.value.filter(b => !statutoryBlocks.value.includes(b)));
+const traineeFindings = computed(() => findings.value.filter(f => f.check === 'ENG-001'));
+const canSetTrainee = computed(() => can('rule.write'));
+async function setTrainee(active) {
+  error.value = null;
+  try {
+    await api('/validation/trainee-register', {method: 'PUT', body: {active}});
+    await go();
+  } catch (e) { error.value = e; }
+}
 </script>
 
 <template>
@@ -128,6 +137,12 @@ const starterBlocks = computed(() => blockRows.value.filter(b => !statutoryBlock
         </div>
       </section>
 
+      <section v-if="traineeFindings.length" class="r-alert r-warn r-section" role="status" aria-labelledby="r-trainee">
+        <h2 id="r-trainee">Not on the employment register</h2>
+        <p class="r-small">{{ traineeFindings.length }} {{ traineeFindings.length === 1 ? 'person is' : 'people are' }} an apprentice, an intern, or on NAPS or NATS. They are left off the ordinary employment registers. The register still prints, without those rows. An apprentice register still includes them. This is validation rule ENG-001.</p>
+        <p v-if="canSetTrainee" class="r-small">Keep them off, or include them on the employment registers. Including them applies to every client.</p>
+        <button v-if="canSetTrainee" type="button" class="r-btn r-sm" @click="setTrainee(false)">Include them on employment registers</button>
+      </section>
       <section v-if="starterBlocks.length" class="r-alert r-warn r-section" role="status" aria-labelledby="r-starter">
         <h2 id="r-starter">Anomalies in the data</h2>
         <p class="r-small">Starter checks failed. The registers still print, with this warning. The same anomalies are in the advisory report. Only a statutory check can stop a register.</p>

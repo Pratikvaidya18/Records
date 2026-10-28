@@ -156,6 +156,8 @@ func (s *Server) routes() {
 	rt.addCap("GET", "/regime", "workspace.read", s.handleRegime)
 	rt.addCap("GET", "/parameters", "workspace.read", s.handleParameters)
 	rt.addCap("POST", "/validations", "validation.run", s.handleValidations)
+	rt.addCap("GET", "/validation/trainee-register", "validation.read", s.handleTraineeRegisterGet)
+	rt.addCap("PUT", "/validation/trainee-register", "rule.write", s.handleTraineeRegisterPut)
 	rt.addCap("POST", "/restructure", "validation.run", s.handleRestructure)
 	// Applicability computes without storing anything; reviewers and
 	// auditors may ask it.

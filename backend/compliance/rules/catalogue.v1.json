@@ -17903,6 +17903,42 @@
     "registers_blocked": []
    },
    "implementation_status": "implemented"
+  },
+  {
+   "id": "ENG-001",
+   "family": "data_quality",
+   "title": "Apprentice, intern, NAPS or NATS on an employment register",
+   "description": "The designation, department or nature of employment says apprentice, intern, NAPS or NATS. That person is left off ordinary employment registers. An apprentice register still includes them. Switch this rule off to keep them on the employment registers.",
+   "tier": "free",
+   "severity": "warning",
+   "legal_ref": "Apprentices Act, 1961; Apprenticeship Rules; NAPS and NATS. An apprentice is not an employee for the ordinary employment registers.",
+   "provenance": {
+    "source": "Records engagement rule",
+    "status": "engineering_default",
+    "note": "Configurable. Active means these people are omitted from ordinary employment registers and listed here."
+   },
+   "effective_from": "",
+   "effective_to": "",
+   "inputs": [
+    "emp.designation",
+    "emp.department",
+    "emp.nature"
+   ],
+   "params": [],
+   "applies_when": {},
+   "unchecked_reason": "not checked: {reason}",
+   "not_applicable_reason": "no employees in scope",
+   "impl": "ruleENG001",
+   "origin": "records_extension",
+   "exception_bucket": "Identity/Master",
+   "flags": {
+    "active": true,
+    "stop_run": false,
+    "register_blocking": false,
+    "registers_blocked": []
+   },
+   "fix_hint": "Leave them off the employment register, or switch ENG-001 off if this establishment keeps them on it.",
+   "implementation_status": "implemented"
   }
  ]
 }

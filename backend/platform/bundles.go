@@ -218,6 +218,16 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 	if it.Contractor != "" { // phase 2 A: this contractor's register at the site (location_profile.go)
 		loc, emps, months, history = s.contractorRenderFacts(b.OrgID, it.Contractor, loc, emps, months, history)
 	}
+	if s.traineeExclusionOn() {
+		var n int
+		emps, months, history, n = omitTrainees(entry, emps, months, history)
+		if n > 0 {
+			if warn != "" {
+				warn += " "
+			}
+			warn += traineeNote(n)
+		}
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	// phase 2 Q: an unchanged item of the previous version is reused by its input hash (bundle_output.go)
