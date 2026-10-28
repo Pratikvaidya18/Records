@@ -12,6 +12,18 @@ import {P} from '../nav.js';
 const steps = ['Organisation', 'Locations', 'What applies', 'Data', 'Done'];
 const step = ref(0);
 const scopeFile = ref(null), scopeNote = ref('');
+const weeklyGrain = ref('company'), weeklyPattern = ref('6-day'), weeklyNote = ref('');
+async function saveWeekly() {
+  weeklyNote.value = '';
+  try {
+    await api('/weekly-off', {method: 'PUT', body: {grain: weeklyGrain.value, pattern: weeklyPattern.value}});
+    weeklyNote.value = weeklyGrain.value === 'company' ? 'Company weekly off saved. It applies unless a location, department or category says otherwise.' : 'Saved. Download the template, fill Weekly Off for each place, and upload it.';
+  } catch (e) { weeklyNote.value = (e && e.message) || 'Not saved.'; }
+}
+async function downloadLocTemplate() {
+  const {downloadFile} = await import('../api.js');
+  await downloadFile('/templates/locations.xlsx', 'records-locations-template.xlsx');
+}
 async function uploadScope(ev) {
   const file = ev.target.files && ev.target.files[0];
   ev.target.value = '';
@@ -140,11 +152,44 @@ async function locationSaved() {
           <li v-if="locCount > loaded.length" class="r-small r-muted">{{ (locCount - loaded.length).toLocaleString('en-IN') }} more are not on this screen. Open the full list and give each a type before continuing.</li>
         </ul>
         <div v-if="adding" class="r-soft"><LocationForm id-prefix="ob" @saved="locationSaved" @cancel="adding = false" /></div>
+        <div class="r-soft r-section-sm">
+          <h3>Weekly offs</h3>
+          <p class="r-small r-muted">Say whether the whole company rests the same way, or it differs by location, department, or employee category. Officers can be a 5-day week while housekeeping is a 6-day week, and finance can take the second and fourth Saturday.</p>
+          <div class="r-form-grid">
+            <label class="r-field"><span>Weekly offs apply</span>
+              <select v-model="weeklyGrain">
+                <option value="company">Company-wide</option>
+                <option value="location">By location</option>
+                <option value="department">By department</option>
+                <option value="category">By employee category</option>
+              </select>
+            </label>
+            <label v-if="weeklyGrain === 'company'" class="r-field"><span>Company weekly off</span>
+              <select v-model="weeklyPattern">
+                <option value="6-day">6-day week, Sunday off</option>
+                <option value="5-day">5-day week, Saturday and Sunday off</option>
+                <option value="2nd-4th-sat">2nd and 4th Saturday off, plus Sunday</option>
+                <option value="two-saturdays">Two Saturdays off, plus Sunday</option>
+                <option value="half-saturday">Saturday is a half day</option>
+                <option value="alternate">Alternate weekends</option>
+                <option value="staggered">Staggered, one named day off</option>
+              </select>
+            </label>
+          </div>
+          <div class="r-form-actions">
+            <button type="button" class="r-btn" @click="saveWeekly">Save weekly off choice</button>
+            <button v-if="weeklyGrain !== 'company'" type="button" class="r-btn" @click="downloadLocTemplate">Download template with weekly off columns</button>
+          </div>
+          <p v-if="weeklyNote" class="r-small">{{ weeklyNote }}</p>
+          <p v-if="weeklyGrain !== 'company'" class="r-small r-muted">The template has Weekly Off, Weekly Off Day, Department and Employee Category. Fill those and upload the workbook. Patterns: 5-day, 6-day, staggered, 2nd-4th-sat, two-saturdays, half-saturday, alternate.</p>
+        </div>
         <div class="r-form-actions">
           <button v-if="!adding" type="button" class="r-btn" @click="adding = true">Add {{ locCount ? 'another' : 'a' }} location</button>
           <RLink :to="P.locations" class="r-btn">Open the location list</RLink>
+          <button type="button" class="r-btn" @click="downloadLocTemplate">Download location template</button>
+          <RLink to="/records/workspace/organizations/current/locations/upload" class="r-btn r-primary">Bulk upload locations</RLink>
         </div>
-        <p class="r-small r-muted">Use this screen for a few locations. For many, upload the locations workbook from the company page. A row with no recognised establishment type is rejected, and a file with any such row is not saved. The wage file comes after this, and it cannot create a location.</p>
+        <p class="r-small r-muted">Use this screen for a few locations. For many, download the template and use Bulk upload. A row with no recognised establishment type is rejected, and a file with any such row is not saved. The wage file comes after this, and it cannot create a location.</p>
         <div class="r-form-actions">
           <button type="button" class="r-btn r-ghost" @click="go(0)">Back</button>
           <button type="button" class="r-btn r-primary" :disabled="!ready" @click="go(3)">Continue to data</button>

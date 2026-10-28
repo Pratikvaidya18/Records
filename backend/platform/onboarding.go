@@ -46,6 +46,8 @@ func (s *Server) registerOnboardingRoutes() {
 	rt.addCap("GET", "/policies/company-policy-master", "organization.read", s.handlePolicyMaster)
 	rt.addCap("GET", "/entities/{id}/locations", "location.read", s.handleEntityLocations)
 	rt.addCap("GET", "/templates/locations.xlsx", "location.read", s.handleLocationTemplate)
+	rt.addCap("GET", "/weekly-off", "workspace.read", s.handleWeeklyOffGet)
+	rt.addCap("PUT", "/weekly-off", "location.manage", s.handleWeeklyOffPut)
 	rt.addCap("POST", "/entities/{id}/locations/upload", "location.manage", s.handleLocationUpload)
 	rt.addCap("GET", "/locations/{id}/profile", "location.read", s.handleGetLocationProfile)
 	rt.addCap("PUT", "/locations/{id}/profile", "location.manage", s.handlePutLocationProfile)
@@ -1062,16 +1064,25 @@ func (s *Server) handleJurisdictionDecision(w http.ResponseWriter, r *http.Reque
 
 // ---------- bulk upload (CL-LOC-02) ----------
 
-var locationTemplateCols = []string{"Location Code*", "Location Name*", "Address*", "Pincode*", "State", "City", "District", "Activity Type*", "Establishment Type*", "Start Date", "Scenario tags", "Headcount band"}
+var locationTemplateCols = []string{"Location Code*", "Location Name*", "Address*", "Pincode*", "State", "City", "District", "Activity Type*", "Establishment Type*", "Start Date", "Scenario tags", "Headcount band", "Weekly Off", "Weekly Off Day", "Department", "Employee Category"}
 
 func (s *Server) handleLocationTemplate(w http.ResponseWriter, r *http.Request, _ params, _ *authCtx) *apiError {
 	b, err := writeXLSX([]xlsxSheet{
 		{Name: "Locations", Rows: [][]string{locationTemplateCols,
-			{"SYN001", "Synthetic Pune office", "Synthetic address: 1 Demo Road", "411001", "Maharashtra", "Pune", "Pune", "office", "se", "2026-04-01", "", "10-19"}},
-			Bold: 1, Widths: []float64{14, 28, 34, 10, 16, 14, 14, 14, 18, 12, 18, 14}},
+			{"SYN001", "Synthetic Pune office", "Synthetic address: 1 Demo Road", "411001", "Maharashtra", "Pune", "Pune", "office", "se", "2026-04-01", "", "10-19", "5-day", "", "Finance", "Officers"}},
+			Bold: 1, Widths: []float64{14, 28, 34, 10, 16, 14, 14, 14, 18, 12, 18, 14, 16, 16, 16, 18}},
+		{Name: "Weekly offs", Rows: [][]string{
+			{"Applies to", "Location Code", "Department", "Employee Category", "Weekly Off", "Weekly Off Day"},
+			{"company", "", "", "", "6-day", ""},
+			{"location", "SYN001", "", "", "5-day", ""},
+			{"department", "SYN001", "Finance", "", "2nd-4th-sat", ""},
+			{"category", "SYN001", "", "Housekeeping", "6-day", ""},
+		}},
 		{Name: "README", Rows: [][]string{{"Columns marked * are required. State is optional when the pincode identifies it."},
 			{"Activity Type: " + strings.Join(onboardingActivityTypes, ", ")}, {"Establishment Type: " + strings.Join(onboardingEstCategories, " (S&E), ") + " — se = Shops & Establishments"},
 			{"Scenario tags: any of pe, contractor, bocw separated by ;"}, {"Headcount band: " + strings.Join(onboardingHeadcountBands, ", ")},
+			{"Weekly Off: 5-day, 6-day, staggered, 2nd-4th-sat, two-saturdays, half-saturday, alternate."},
+			{"Weekly Off Day is only for staggered. Department and Employee Category are used when weekly offs differ inside a location."},
 			{"Start Date: YYYY-MM-DD. Use synthetic or your own data only."}}},
 	})
 	if err != nil {
@@ -1184,6 +1195,8 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 		in := locationProfileInput{Code: get(rw, "Location Code"), Name: get(rw, "Location Name"), Address: get(rw, "Address"), PIN: get(rw, "Pincode"),
 			State: get(rw, "State"), City: get(rw, "City"), District: get(rw, "District"), ActivityType: strings.ToLower(get(rw, "Activity Type")),
 			Establishment: strings.ToLower(get(rw, "Establishment Type")), StartDate: get(rw, "Start Date"), HeadcountBand: get(rw, "Headcount band")}
+		wo := normaliseWeeklyOffPattern(get(rw, "Weekly Off"))
+		woDay := strings.TrimSpace(get(rw, "Weekly Off Day"))
 		if t := get(rw, "Scenario tags"); t != "" {
 			in.ScenarioTags = strings.FieldsFunc(t, func(r rune) bool { return r == ';' || r == ',' })
 		}
@@ -1207,6 +1220,9 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 			l, pr = cur, profs[cur.ID]
 		}
 		rowErrs := locationApplyProfile(&l, &pr, in, !updating)
+		if wo != "" {
+			l.WeeklyOff, l.WeeklyOffDay = wo, woDay
+		}
 		if in.State == "" && len(locationStatesForPIN(in.PIN)) != 1 {
 			rowErrs = append(rowErrs, "state is needed: pincode "+in.PIN+" does not identify one state")
 		}
@@ -1280,8 +1296,58 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 			msg = "No change: every location in the file is already up to date."
 		}
 	}
+	s.saveWeeklyOffSheet(a.Org.ID, book)
 	writeJSON(w, status, map[string]any{"items": out, "counts": counts, "message": msg})
 	return nil
+}
+
+// saveWeeklyOffSheet keeps department and category rules from the Weekly offs sheet.
+func (s *Server) saveWeeklyOffSheet(orgID string, book *xlsxBook) {
+	var rows [][]xcell
+	for _, n := range book.Order {
+		if strings.EqualFold(n, "Weekly offs") || strings.EqualFold(n, "Weekly Offs") {
+			rows = book.Sheets[n]
+		}
+	}
+	if len(rows) < 2 {
+		return
+	}
+	col := map[string]int{}
+	for i, c := range rows[0] {
+		col[strings.ToLower(strings.TrimSpace(c.V))] = i
+	}
+	get := func(r []xcell, name string) string {
+		i, ok := col[name]
+		if !ok || i >= len(r) {
+			return ""
+		}
+		return strings.TrimSpace(r[i].V)
+	}
+	pol := s.readWeeklyOff(orgID)
+	var rules []weeklyOffRule
+	for _, rw := range rows[1:] {
+		pat := normaliseWeeklyOffPattern(get(rw, "weekly off"))
+		if pat == "" {
+			continue
+		}
+		applies := strings.ToLower(get(rw, "applies to"))
+		if applies == "company" {
+			pol.Grain, pol.Pattern = "company", pat
+			continue
+		}
+		if applies == "" {
+			applies = "location"
+		}
+		rules = append(rules, weeklyOffRule{Applies: applies, LocationCode: get(rw, "location code"),
+			Department: get(rw, "department"), Category: get(rw, "employee category"), Pattern: pat, Day: get(rw, "weekly off day")})
+	}
+	if len(rules) > 0 {
+		pol.Rules = rules
+		if pol.Grain == "" {
+			pol.Grain = "department"
+		}
+	}
+	_ = s.writeWeeklyOff(orgID, pol)
 }
 
 // ---------- location resolver (CL-LOC-05) ----------

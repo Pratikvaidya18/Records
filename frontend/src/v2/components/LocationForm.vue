@@ -90,6 +90,10 @@ async function save() {
           <option value="6-day">6-day week, Sunday off</option>
           <option value="5-day">5-day week, Saturday and Sunday off</option>
           <option value="staggered">Staggered, one named day off</option>
+          <option value="2nd-4th-sat">2nd and 4th Saturday off, plus Sunday</option>
+          <option value="two-saturdays">Two Saturdays off, plus Sunday</option>
+          <option value="half-saturday">Saturday is a half day</option>
+          <option value="alternate">Alternate weekends</option>
         </select>
         <span class="r-field-error">{{ err('weekly_off') || '' }}</span>
       </label>
