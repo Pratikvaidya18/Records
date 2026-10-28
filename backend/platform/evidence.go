@@ -903,6 +903,15 @@ func (s *Server) hHandleBinderExport(w http.ResponseWriter, r *http.Request, _ p
 		LocationIDs, Include []string // include: registers | returns | records
 	}
 	in.PeriodFrom, in.PeriodTo = q.Get("period_from"), q.Get("period_to")
+	actCode := strings.TrimSpace(q.Get("act_code"))
+	stateName := strings.TrimSpace(q.Get("state"))
+	if stateName != "" {
+		st, ok := canonicalState(stateName)
+		if !ok {
+			return errf(http.StatusBadRequest, "invalid_state", "state must be a state or union territory")
+		}
+		stateName = st
+	}
 	for _, x := range strings.Split(q.Get("location_ids"), ",") {
 		if x != "" {
 			in.LocationIDs = append(in.LocationIDs, x)
@@ -928,7 +937,25 @@ func (s *Server) hHandleBinderExport(w http.ResponseWriter, r *http.Request, _ p
 	if e != nil {
 		return e
 	}
-	inLoc := func(id string) bool { return a.inScope(id) && (len(locs) == 0 || locs[id]) }
+	var stateIDs map[string]bool
+	if stateName != "" {
+		all, err := s.repo.ListLocations(a.Org.ID)
+		if err != nil {
+			return repoErr(err)
+		}
+		stateIDs = map[string]bool{}
+		for _, l := range all {
+			if l.State == stateName && a.inScope(l.ID) {
+				stateIDs[l.ID] = true
+			}
+		}
+	}
+	inLoc := func(id string) bool {
+		if !a.inScope(id) || (len(locs) > 0 && !locs[id]) {
+			return false
+		}
+		return stateIDs == nil || stateIDs[id]
+	}
 	inPer := func(p string) bool { return p >= in.PeriodFrom && p <= in.PeriodTo }
 	var buf bytes.Buffer
 	z := &hZip{zw: zip.NewWriter(&buf), mod: s.now(), used: map[string]bool{}}
@@ -974,6 +1001,9 @@ func (s *Server) hHandleBinderExport(w http.ResponseWriter, r *http.Request, _ p
 				if it.Status != "done" || !inLoc(it.LocationID) || !inPer(it.Period) || taken[k] {
 					continue
 				}
+				if actCode != "" && !strings.EqualFold(it.ActCode, actCode) {
+					continue
+				}
 				pdf, err := s.arts.Get(itemArtifact(b.ID, it.N, "pdf"))
 				if err != nil || sha256Hex(pdf) != it.PDFSHA256 {
 					notes = append(notes, fmt.Sprintf("Bundle %s item %d failed its integrity check and was left out", b.ID, it.N))
@@ -1000,6 +1030,9 @@ func (s *Server) hHandleBinderExport(w http.ResponseWriter, r *http.Request, _ p
 		rows := [][]string{{"location", "obligation", "period", "due_date", "status", "reference", "note", "generated_file", "sha256"}}
 		for _, it := range items {
 			if !inLoc(it.LocationID) {
+				continue
+			}
+			if actCode != "" && !strings.EqualFold(it.ActCode, actCode) {
 				continue
 			}
 			row := []string{it.LocationName, it.Obligation, it.Period, it.DueDate, it.Status, it.Reference, it.Note, "", ""}
@@ -1035,6 +1068,12 @@ func (s *Server) hHandleBinderExport(w http.ResponseWriter, r *http.Request, _ p
 	}
 	readme := fmt.Sprintf("Binder export %s to %s — sections: %s\nmanifest.csv lists every file with its SHA-256. Locked pack versions are preferred over newer drafts.\nPrepared from client data; not legally certified; Records does not file returns.\n",
 		in.PeriodFrom, in.PeriodTo, strings.Join(in.Include, ", "))
+	if actCode != "" {
+		readme += "Act filter: " + actCode + ". Records evidence is not split by Act.\n"
+	}
+	if stateName != "" {
+		readme += "State filter: " + stateName + ".\n"
+	}
 	for _, n := range notes {
 		readme += "NOTE: " + n + "\n"
 	}

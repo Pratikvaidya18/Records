@@ -1,0 +1,58 @@
+// Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
+package platform
+
+// Distinct payroll headings seen on Indian and common global exports
+// (Keka, greytHR, Darwinbox, SAP, Workday, ADP, and plain workbooks).
+// mapLabel already treats "b_wages", "B-Wages" and "b wages" as one key,
+// so this list does not repeat punctuation. A heading that could be basic,
+// gross or net is left out on purpose and stays ambiguous.
+func extraHeaderAliases() map[string][]string {
+	return map[string][]string{
+		"employee_code":          {"employee code", "emp code", "empcode", "emp no", "empno", "employee no", "employee number", "emp number", "emp id", "empid", "employee id", "staff id", "staff code", "staff no", "worker id", "worker code", "personnel number", "personnel no", "pers no", "badge no", "badge number", "payroll id", "associate id", "token no", "ticket no"},
+		"name":                   {"employee name", "emp name", "full name", "worker name", "staff name", "name of employee", "name of the employee", "name of workman", "name of the workman", "employee full name"},
+		"father_or_spouse":       {"father name", "fathers name", "father husband name", "father or husband name", "father or spouse name", "father spouse name", "husband name", "spouse name", "guardian name", "fathers husband name"},
+		"gender":                 {"sex", "gender"},
+		"dob":                    {"date of birth", "birth date", "birthdate", "dob", "d o b"},
+		"doj":                    {"date of joining", "joining date", "date joined", "join date", "doj", "date of appointment", "appointment date"},
+		"dol":                    {"date of leaving", "leaving date", "exit date", "relieving date", "date of exit", "date of resignation", "last working day", "dol", "separation date"},
+		"designation":            {"designation", "job title", "position", "job role", "cadre"},
+		"department":             {"department", "dept", "department name", "cost center", "cost centre"},
+		"skill_category":         {"skill", "skill category", "skill level", "category of skill", "nature of skill"},
+		"uan":                    {"uan", "uan no", "uan number", "universal account number", "pf uan"},
+		"pf_no":                  {"pf no", "pf number", "pf account no", "pf account number", "epf no", "epf number", "member id", "pf member id"},
+		"esi_no":                 {"esi no", "esi number", "esic no", "esic number", "ip number", "esi ip no", "esic ip number", "insurance number"},
+		"bank_ifsc":              {"ifsc", "ifsc code", "bank ifsc"},
+		"location_name":          {"location", "location name", "branch", "branch name", "site", "site name", "unit", "unit name", "work location", "establishment", "plant", "factory name"},
+		"period":                 {"salary month", "pay month", "wage month", "pay period", "wage period", "salary period", "payroll month", "month of salary"},
+		"earn_basic":             {"basic", "basic pay", "basic salary", "basic wages", "basic wage", "bas", "bas sal", "b wages", "basic amount", "monthly basic", "earned basic", "basic earned", "basic earnings", "base salary", "base pay", "base wages"},
+		"earn_da":                {"da", "dearness allowance", "vda", "variable dearness allowance", "dearness pay", "d a"},
+		"earn_hra":               {"hra", "house rent allowance", "house rent", "h r a"},
+		"earn_conveyance":        {"conveyance", "conveyance allowance", "transport allowance", "travel allowance"},
+		"earn_special":           {"special allowance", "spl allowance", "special pay"},
+		"earn_other_allowance":   {"other allowance", "other allowances", "misc allowance"},
+		"earn_ot_wages":          {"overtime", "ot amount", "overtime pay", "overtime wages", "ot wages", "overtime amount", "ot pay", "extra wages"},
+		"earn_bonus":             {"bonus", "statutory bonus", "bonus paid"},
+		"earn_arrears":           {"arrears", "salary arrears", "wage arrears", "basic arrears"},
+		"earn_incentive":         {"incentive", "incentives", "production incentive"},
+		"earn_leave_encashment":  {"leave encashment", "el encashment", "leave salary"},
+		"earn_washing_allowance": {"washing allowance"},
+		"earn_medical_allowance": {"medical allowance"},
+		"gross":                  {"gross", "gross salary", "gross pay", "gross earnings", "gross wages", "gross amount", "total gross", "gross payable"},
+		"deduct_pf":              {"pf", "provident fund", "epf", "pf deduction", "employee pf", "pf employee", "ee pf", "pf ee"},
+		"deduct_esi":             {"esi", "esic", "esi deduction", "employee esi", "ee esi", "esic deduction"},
+		"deduct_pt":              {"pt", "prof tax", "professional tax", "profession tax", "p tax"},
+		"deduct_lwf":             {"lwf", "labour welfare fund", "labor welfare fund", "lwf employee"},
+		"deduct_tds":             {"tds", "income tax", "tax deducted"},
+		"deduct_advance":         {"advance", "salary advance", "advance recovery", "advance deduction"},
+		"total_deductions":       {"total deductions", "total deduction", "deductions total", "total deduct"},
+		"net_paid":               {"net pay", "net salary", "net wages", "net paid", "take home", "net amount", "net salary paid", "net payable", "amount paid"},
+		"days_worked":            {"days worked", "worked days", "days present"},
+		"days_payable":           {"days payable", "payable days"},
+		"ot_hours":               {"ot hours", "overtime hours", "ot hrs", "extra hours"},
+		"weekly_offs":            {"weekly off", "weekly offs", "week off"},
+		"holidays":               {"holidays", "paid holidays", "festival holidays"},
+		"payment_date":           {"payment date", "pay date", "date of payment", "paid on", "salary paid on"},
+		"payment_mode":           {"payment mode", "mode of payment", "pay mode"},
+		"remarks":                {"remarks", "remark", "notes"},
+	}
+}

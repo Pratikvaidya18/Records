@@ -35,6 +35,8 @@ var (
 		"prepare_returns":   "Prepare returns",
 		"advisory":          "Advisory",
 		"notices":           "Notices and abstracts",
+		"format_discussion": "Format discussion",
+		"excel_copy":        "Excel copy of a register",
 		"other":             "Other",
 	}
 	caseStatuses   = []string{"new", "triaged", "in_progress", "waiting_client", "ready_for_review", "delivered", "closed"}

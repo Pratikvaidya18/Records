@@ -18,7 +18,7 @@ import RLink from '../RLink.vue';
 import './review.css';
 import {api} from '../../api.js';
 import {can, P} from '../../nav.js';
-import {refreshDatasets, setRunDataset, store} from '../../store.js';
+import {refreshDatasets, refreshLocations, setRunDataset, store} from '../../store.js';
 import {SOURCE_LABEL, SOURCE_CLASS, DATA_TYPE_LABEL} from '../../review.js';
 
 const emit = defineEmits(['converted']);
@@ -59,7 +59,7 @@ async function loadBatch() {
   try { const b = await api('/mapping/batches/' + batch.value + (waive.value.length ? '?waive=' + waive.value.join(',') : '')); files.value = b.files; packStatus.value = b.pack_status; }
   catch (e) { error.value = e; }
 }
-onMounted(loadTemplates);
+onMounted(() => { loadTemplates(); refreshLocations().catch(() => {}); });
 
 async function upload() {
   const list = [...(fileInput.value?.files || [])];
@@ -116,7 +116,16 @@ function pick(c, target) {
   snapshot();
   decisions.value[c.header] = {target, origin: target === '' ? 'unused' : target === c.target ? 'accepted' : 'override', transform: target ? decisions.value[c.header]?.transform || null : null};
 }
-function unused(c) { pick(c, ''); }
+async function askPerson(c) {
+  const chosen = decisions.value[c.header]?.target || 'none';
+  const notes = `Header “${c.header}” was suggested as ${c.target || 'nothing'} (${c.source || 'no source'}). I chose ${chosen}. Please confirm the right field before this is saved as a template.`;
+  busy.value = true; error.value = null;
+  try {
+    await api('/service/requests', {method: 'POST', body: {type: 'other', title: ('Mapping help: ' + c.header).slice(0, 140), notes}});
+    notice.value = 'A person on the Karma team has this question. You can keep mapping.';
+  } catch (e) { error.value = e; }
+  finally { busy.value = false; }
+}
 const shown = computed(() => {
   const s = search.value.trim().toLowerCase();
   return (sel.value?.columns || []).filter(c => {
@@ -221,6 +230,37 @@ async function saveTemplate() {
 async function patchFile(f, patch) {
   try { await api('/mapping/uploads/' + f.id, {method: 'PATCH', body: patch}); await loadBatch(); } catch (e) { error.value = e; }
 }
+const knownLocations = computed(() => {
+  const s = new Set();
+  for (const l of store.locations || []) {
+    if (l.name) s.add(String(l.name).trim().toLowerCase());
+    if (l.code) s.add(String(l.code).trim().toLowerCase());
+  }
+  return s;
+});
+function unmatchedLocations(c) {
+  const target = decisions.value[c.header]?.target;
+  if (target !== 'location_name') return [];
+  const table = decisions.value[c.header]?.transform?.kind === 'lookup' ? decisions.value[c.header].transform.table || {} : {};
+  const replaced = new Map(Object.entries(table).map(([k, v]) => [String(k).trim().toLowerCase(), String(v || '').trim().toLowerCase()]));
+  const vals = c.values?.length ? c.values : (c.samples || []);
+  return vals.filter(v => {
+    const key = String(v).trim().toLowerCase();
+    if (!key) return false;
+    if (knownLocations.value.has(key)) return false;
+    const to = replaced.get(key);
+    return !(to && knownLocations.value.has(to));
+  });
+}
+function matchLocation(c, from, to) {
+  snapshot();
+  const d = decisions.value[c.header];
+  if (!d) return;
+  const table = {...(d.transform?.kind === 'lookup' ? d.transform.table : {})};
+  if (to) table[from] = to; else delete table[from];
+  d.transform = Object.keys(table).length ? {kind: 'lookup', table} : null;
+}
+const locationGaps = computed(() => (sel.value?.columns || []).reduce((n, c) => n + unmatchedLocations(c).length, 0));
 const pct = c => Math.round((c.confidence || 0) * 100);
 const labelOf = id => targetById.value[id]?.label || id;
 const statusLabel = o => ({accepted: 'Accepted suggestion', override: 'Your override', unused: 'Left unused', saved: 'Saved draft', '': 'Needs a decision'}[o || '']);
@@ -328,7 +368,16 @@ function setLookup(c, text) {
               <button v-if="c.target && decisions[c.header]?.target !== c.target" type="button" class="r-btn r-sm" @click="accept(c)">Accept proposal</button>
               <span :class="decisions[c.header]?.origin === 'override' ? 'r-badge r-warn' : decisions[c.header]?.origin ? 'r-badge r-ok' : 'r-badge r-outline'">{{ statusLabel(decisions[c.header]?.origin) }}</span>
               <span v-if="duplicates.has(decisions[c.header]?.target)" class="r-badge r-err">Duplicate field</span>
+              <button v-if="decisions[c.header]?.origin === 'override' && c.target" type="button" class="r-btn r-sm" :disabled="busy || !can('service.request')" @click="askPerson(c)">Talk to a person</button>
               <button v-if="decisions[c.header]?.target" type="button" class="r-link-btn" :aria-expanded="transformFor === c.header" @click="transformFor = transformFor === c.header ? '' : c.header">Transform{{ decisions[c.header]?.transform?.kind ? ': ' + decisions[c.header].transform.kind : '' }}</button>
+            </div>
+            <p v-if="decisions[c.header]?.origin === 'override' && c.target" class="r-xs r-warn">You changed the suggestion. If this field is wrong, a register that needs it will not be produced. Saving a template keeps the choice for this company only. It is not added to the shared dictionary until a Karma author accepts the heading.</p>
+            <div v-if="unmatchedLocations(c).length" class="r-soft-card r-stack r-xs">
+              <p class="r-xs r-warn">These are not locations you have already added. Match each one here. The wage file will not create a place.</p>
+              <div v-for="v in unmatchedLocations(c)" :key="v">
+                <LocationPicker :model-value="decisions[c.header]?.transform?.table?.[v] || ''" value-key="name" :label="'Match ' + v" @update:model-value="matchLocation(c, v, $event)" />
+              </div>
+              <p v-if="c.values_cut" class="r-xs r-muted">This column has more than 80 different values. Any name that is not matched still stops the upload.</p>
             </div>
             <div v-if="transformFor === c.header && decisions[c.header]?.target" class="r-soft-card r-stack r-xs">
               <label class="r-field"><span class="r-label">Transform</span><select :value="decisions[c.header].transform?.kind || ''" @change="setTransform(c, 'kind', $event.target.value)"><option v-for="[k, l] in TRANSFORMS" :key="k" :value="k">{{ l }}</option></select></label>
@@ -347,16 +396,17 @@ function setLookup(c, text) {
           <div v-if="!mappedTargets.has('location_name')" class="r-field"><span class="r-label">Location for every row</span>
             <LocationPicker v-model="defaults.location_name" value-key="name" label="Location for every row" /></div>
         </div>
-        <p class="r-small" data-test="map-gate"><strong>Mandatory mapped: {{ neededMet.length }}/{{ needed.length }}</strong> · Conflicts: {{ conflicts }}<template v-if="neededMet.length < needed.length"> · missing {{ needed.filter(k => !neededMet.includes(k)).join(', ') }}</template></p>
+        <p class="r-small" data-test="map-gate"><strong>Mandatory mapped: {{ neededMet.length }}/{{ needed.length }}</strong> · Conflicts: {{ conflicts }} · Locations still unmatched: {{ locationGaps }}<template v-if="neededMet.length < needed.length"> · missing {{ needed.filter(k => !neededMet.includes(k)).join(', ') }}</template></p>
         <div class="r-row rv-sticky-actions">
           <button type="button" class="r-btn" :disabled="busy" @click="saveDraft">Save draft</button>
-          <button type="button" class="r-btn" :disabled="busy || conflicts > 0" @click="convert(true)">Validate</button>
-          <button type="button" class="r-btn r-primary" :disabled="busy || conflicts > 0 || !can('source.write')" @click="convert(false)">{{ multi ? 'Convert all files to a dataset' : 'Convert to a dataset' }}</button>
+          <button type="button" class="r-btn" :disabled="busy || conflicts > 0 || locationGaps > 0" @click="convert(true)">Validate</button>
+          <button type="button" class="r-btn r-primary" :disabled="busy || conflicts > 0 || locationGaps > 0 || !can('source.write')" @click="convert(false)">{{ multi ? 'Convert all files to a dataset' : 'Convert to a dataset' }}</button>
           <label class="r-field r-m0"><span class="r-sr">Dataset name</span><input v-model="tplForm.datasetName" placeholder="Dataset name (optional)" /></label>
         </div>
         <fieldset class="r-soft-card r-stack" aria-labelledby="mp-tpl-h">
           <legend id="mp-tpl-h" class="r-label">Save as a mapping template</legend>
-          <div class="r-checks"><label class="r-check"><input type="radio" value="new" v-model="tplForm.mode" /> Save new</label><label class="r-check"><input type="radio" value="replace" v-model="tplForm.mode" :disabled="!tplId" /> Replace the applied template (new version)</label></div>
+          <p class="r-xs r-muted">Next time, choose this template after upload and the same headings map again. If the file no longer matches, save a second template or replace this one. The previous version stays and can be restored.</p>
+          <div class="r-checks"><label class="r-check"><input type="radio" value="new" v-model="tplForm.mode" /> Save as a second template</label><label class="r-check"><input type="radio" value="replace" v-model="tplForm.mode" :disabled="!tplId" /> Replace the template you applied</label></div>
           <div class="rv-form-row">
             <label v-if="tplForm.mode === 'new'" class="r-field"><span class="r-label">Name</span><input v-model="tplForm.name" maxlength="120" /></label>
             <label class="r-field"><span class="r-label">Effective from</span><input v-model="tplForm.effective_from" placeholder="YYYY-MM" /></label>

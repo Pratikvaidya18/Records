@@ -2,6 +2,7 @@
 import {reactive, ref, computed} from 'vue';
 import RLink from '../components/RLink.vue';
 import AuthAside from '../components/AuthAside.vue';
+import Icon from '../components/Icon.vue';
 import {register} from '../api.js';
 import {navigate, route} from '../router.js';
 import {SIGNUP_KINDS} from '../constants.js';
@@ -11,6 +12,8 @@ const touched = reactive({});
 const serverField = reactive({});
 const formError = ref('');
 const busy = ref(false);
+const showPassword = ref(false);
+const showConfirm = ref(false);
 const plan = typeof route.query.plan === 'string' ? route.query.plan : '';
 
 const rules = computed(() => [
@@ -65,12 +68,26 @@ async function submit() {
           <input id="su-email" v-model="f.email" type="email" autocomplete="email" :aria-invalid="!!show('email')" aria-describedby="su-email-e" @blur="touched.email = true" @input="edit('email')" />
           <span id="su-email-e" class="r-field-error" aria-live="polite">{{ show('email') || '' }}<template v-if="serverField.email && show('email')"> <RLink to="/records/sign-in">Sign in</RLink></template></span></label>
         <div class="r-form-grid">
-          <label class="r-field"><span>Password</span>
-            <input id="su-password" v-model="f.password" type="password" autocomplete="new-password" :aria-invalid="!!show('password')" aria-describedby="su-pw-rules su-password-e" @blur="touched.password = true" @input="edit('password')" />
-            <span id="su-password-e" class="r-field-error" aria-live="polite">{{ show('password') || '' }}</span></label>
-          <label class="r-field"><span>Confirm password</span>
-            <input id="su-confirm" v-model="f.confirm" type="password" autocomplete="new-password" :aria-invalid="!!show('confirm')" aria-describedby="su-confirm-e" @blur="touched.confirm = true" />
-            <span id="su-confirm-e" class="r-field-error" aria-live="polite">{{ show('confirm') || '' }}</span></label>
+          <div class="r-field">
+            <label class="r-label" for="su-password">Password</label>
+            <div class="r-pw-row">
+              <input id="su-password" v-model="f.password" :type="showPassword ? 'text' : 'password'" autocomplete="new-password" :aria-invalid="!!show('password')" aria-describedby="su-pw-rules su-password-e" @blur="touched.password = true" @input="edit('password')" />
+              <button type="button" class="r-btn r-ghost r-sm" :aria-label="showPassword ? 'Hide password' : 'Show password'" @click="showPassword = !showPassword">
+                <Icon :name="showPassword ? 'eyeOff' : 'eye'" :size="18" />
+              </button>
+            </div>
+            <span id="su-password-e" class="r-field-error" aria-live="polite">{{ show('password') || '' }}</span>
+          </div>
+          <div class="r-field">
+            <label class="r-label" for="su-confirm">Confirm password</label>
+            <div class="r-pw-row">
+              <input id="su-confirm" v-model="f.confirm" :type="showConfirm ? 'text' : 'password'" autocomplete="new-password" :aria-invalid="!!show('confirm')" aria-describedby="su-confirm-e" @blur="touched.confirm = true" />
+              <button type="button" class="r-btn r-ghost r-sm" :aria-label="showConfirm ? 'Hide password' : 'Show password'" @click="showConfirm = !showConfirm">
+                <Icon :name="showConfirm ? 'eyeOff' : 'eye'" :size="18" />
+              </button>
+            </div>
+            <span id="su-confirm-e" class="r-field-error" aria-live="polite">{{ show('confirm') || '' }}</span>
+          </div>
         </div>
         <ul id="su-pw-rules" class="r-pw-rules r-xs" aria-label="Password rules">
           <li v-for="r in rules" :key="r.text" :class="{ok: r.ok}"><span aria-hidden="true">{{ r.ok ? '✓' : '○' }}</span> {{ r.text }}<span class="r-sr">{{ r.ok ? ' (met)' : ' (not met)' }}</span></li>
@@ -111,4 +128,7 @@ async function submit() {
 @media (max-width:560px){.r-kind-grid{grid-template-columns:minmax(0,1fr)}}
 .r-wide{width:100%}
 .r-field-error:empty{display:none}
+.r-field .r-pw-row{display:flex;gap:8px;align-items:stretch}
+.r-field .r-pw-row input{flex:1 1 auto;min-width:0;width:auto}
+.r-field .r-pw-row .r-btn{flex:none;padding:0 12px}
 </style>

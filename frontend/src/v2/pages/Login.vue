@@ -2,6 +2,7 @@
 import {reactive, ref} from 'vue';
 import RLink from '../components/RLink.vue';
 import AuthAside from '../components/AuthAside.vue';
+import Icon from '../components/Icon.vue';
 import {login} from '../api.js';
 import {navigate, route, safeNext} from '../router.js';
 import {resetStore} from '../store.js';
@@ -10,6 +11,7 @@ const f = reactive({email: '', password: ''});
 const error = ref('');
 const fieldErr = reactive({email: '', password: ''});
 const busy = ref(false);
+const showPassword = ref(false);
 const next = safeNext(route.query.next);
 const expired = Boolean(route.query.next);
 
@@ -44,9 +46,16 @@ async function submit() {
         <label class="r-field"><span>Email</span>
           <input id="li-email" v-model="f.email" type="email" autocomplete="username" :aria-invalid="!!fieldErr.email" aria-describedby="li-email-e" />
           <span id="li-email-e" class="r-field-error" aria-live="polite">{{ fieldErr.email }}</span></label>
-        <label class="r-field"><span>Password</span>
-          <input id="li-password" v-model="f.password" type="password" autocomplete="current-password" :aria-invalid="!!fieldErr.password" aria-describedby="li-pw-e" />
-          <span id="li-pw-e" class="r-field-error" aria-live="polite">{{ fieldErr.password }}</span></label>
+        <div class="r-field">
+          <label class="r-label" for="li-password">Password</label>
+          <div class="r-pw-row">
+            <input id="li-password" v-model="f.password" :type="showPassword ? 'text' : 'password'" autocomplete="current-password" :aria-invalid="!!fieldErr.password" aria-describedby="li-pw-e" />
+            <button type="button" class="r-btn r-ghost r-sm" :aria-label="showPassword ? 'Hide password' : 'Show password'" @click="showPassword = !showPassword">
+              <Icon :name="showPassword ? 'eyeOff' : 'eye'" :size="18" />
+            </button>
+          </div>
+          <span id="li-pw-e" class="r-field-error" aria-live="polite">{{ fieldErr.password }}</span>
+        </div>
         <button type="submit" class="r-btn r-primary r-lg r-wide" :disabled="busy">{{ busy ? 'Signing in…' : 'Sign in' }}</button>
         <p class="r-small r-muted">New to Records? <RLink to="/records/sign-up">Create a free account</RLink></p>
         <p class="r-xs r-muted">Password reset is not available yet; contact your Records administrator.</p>
@@ -55,3 +64,9 @@ async function submit() {
    </div>
   </div>
 </template>
+
+<style>
+.r-field .r-pw-row{display:flex;gap:8px;align-items:stretch}
+.r-field .r-pw-row input{flex:1 1 auto;min-width:0;width:auto}
+.r-field .r-pw-row .r-btn{flex:none;padding:0 12px}
+</style>

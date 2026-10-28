@@ -235,6 +235,9 @@ var curatedAliases = func() map[string]string {
 	add("payment_date", "payment date", "pay date", "date of payment", "paid on", "salary paid on")
 	add("payment_mode", "payment mode", "mode of payment", "pay mode")
 	add("remarks", "remarks", "remark", "notes")
+	for target, labels := range extraHeaderAliases() {
+		add(target, labels...)
+	}
 	return m
 }()
 
@@ -455,6 +458,8 @@ type mapProposal struct {
 	Header     string   `json:"header"`
 	Index      int      `json:"index"`
 	Samples    []string `json:"samples"`
+	Values     []string `json:"values,omitempty"`
+	ValuesCut  bool     `json:"values_cut,omitempty"`
 	Filled     int      `json:"filled"`
 	Target     string   `json:"target"`
 	Source     string   `json:"source"` // template | synonym | canonical | suggestion | none
@@ -494,7 +499,7 @@ func (s *Server) mappingView(a *authCtx, ms MappingSession, templateID string) (
 	}
 	props := make([]mapProposal, 0, len(ms.Headers))
 	for i, h := range ms.Headers {
-		p := mapProposal{Header: h, Index: i, Samples: []string{}, Source: "none", Status: "unresolved",
+		p := mapProposal{Header: h, Index: i, Samples: []string{}, Values: []string{}, Source: "none", Status: "unresolved",
 			Rationale: "No saved mapping, synonym or dictionary entry matches this header. Choose a field or leave the column unused."}
 		seen := map[string]bool{}
 		periodLike := 0
@@ -507,9 +512,16 @@ func (s *Server) mappingView(a *authCtx, ms MappingSession, templateID string) (
 			if periodValueRe.MatchString(v) {
 				periodLike++
 			}
-			if !seen[v] && len(p.Samples) < maxSampleVals {
+			if !seen[v] {
 				seen[v] = true
-				p.Samples = append(p.Samples, truncate(v, 60))
+				if len(p.Values) < 80 {
+					p.Values = append(p.Values, truncate(v, 80))
+					if len(p.Samples) < maxSampleVals {
+						p.Samples = append(p.Samples, truncate(v, 60))
+					}
+				} else {
+					p.ValuesCut = true
+				}
 			}
 		}
 		key := mapLabel(h)

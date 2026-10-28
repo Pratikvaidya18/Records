@@ -187,7 +187,7 @@ var adminRoleDefs = []roleDef{
 		Caps: caps([]string{"workspace.read", "billing.read", "billing.manage_platform", "pricing.read"})},
 	{ID: "platform_admin", Label: "Platform administrator", Workspace: "administration", OrgKinds: []string{"platform"}, Admin: true,
 		Caps: caps([]string{"workspace.read", "organization.read", "access.manage", "audit.read", "operations.read", "operations.manage",
-			"content.read", "pricing.read"})},
+			"content.read", "pricing.read", "layout.read", "layout.write"})},
 	{ID: "privacy_admin", Label: "Privacy administrator", Workspace: "administration", OrgKinds: []string{"platform"},
 		Caps: caps([]string{"workspace.read", "audit.read", "privacy.manage"})},
 	{ID: "support_operator", Label: "Support operator", Workspace: "administration", OrgKinds: []string{"platform"},
@@ -269,16 +269,16 @@ var karmaRoleDefs = []roleDef{
 		Caps: caps([]string{"workspace.read", "service.read", "service.manage"})},
 	{ID: "karma_operator", Label: "Karma operator", Workspace: "karma", OrgKinds: []string{"karma"},
 		Caps: caps([]string{"workspace.read", "service.read", "service.work", "support.access"})},
+	{ID: "karma_vertical_head", Label: "Karma vertical head", Workspace: "karma", OrgKinds: []string{"karma"},
+		Caps: caps([]string{"workspace.read", "service.read", "service.manage", "layout.read", "layout.write", "release.read"})},
 }
 
 func init() {
 	// Every client role that may change anything may also ask Karma for help.
 	for id, d := range roleTable {
 		if contains(d.OrgKinds, "company") || contains(d.OrgKinds, "consultant") || contains(d.OrgKinds, "contractor") {
-			if contains(d.Caps, "source.write") || contains(d.Caps, "approval.decide") || d.Admin {
-				d.Caps = caps(d.Caps, []string{"service.request"})
-				roleTable[id] = d
-			}
+			d.Caps = caps(d.Caps, []string{"service.request"})
+			roleTable[id] = d
 		}
 	}
 	for _, d := range karmaRoleDefs {

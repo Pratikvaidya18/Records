@@ -6,9 +6,10 @@ import LocationForm from '../components/LocationForm.vue';
 import {api, session} from '../api.js';
 import {route, navigate} from '../router.js';
 import {store, refreshLocations, refreshDatasets} from '../store.js';
-import {orgKindLabel, periodLabel, num} from '../constants.js';
+import {orgKindLabel, periodLabel, num, EST_TYPES} from '../constants.js';
+import {P} from '../nav.js';
 
-const steps = ['Organisation', 'Locations', 'Data', 'Done'];
+const steps = ['Organisation', 'Locations', 'What applies', 'Data', 'Done'];
 const step = ref(0);
 const adding = ref(false);
 const demoBusy = ref(false);
@@ -22,6 +23,22 @@ onMounted(async () => {
 });
 
 const locCount = computed(() => store.locationsTotal || store.locations?.length || 0);
+const loaded = computed(() => store.locations || []);
+const untyped = computed(() => loaded.value.filter(l => !(l.establishment_types || []).length));
+const ready = computed(() => locCount.value > 0 && loaded.value.length > 0 && untyped.value.length === 0 && loaded.value.length >= locCount.value && loaded.value.every(l => l.state && String(l.city || '').trim()));
+const typeLabel = t => EST_TYPES.find(x => x.value === t)?.label || t;
+const COURSE = {
+  factory: {registers: 'Muster, wages and accident register', returns: 'Periodic factory return', display: 'Abstracts and notices that a factory must put up'},
+  shop: {registers: 'Muster roll cum wage register', returns: 'Periodic shops return', display: 'Abstracts and notices that a shop must put up'},
+  commercial: {registers: 'Muster roll cum wage register', returns: 'Periodic shops return', display: 'Abstracts and notices that a commercial establishment must put up'},
+  contractor_site: {registers: 'Register of workmen and register of wages', returns: 'Contractor return, when that return is in this module', display: 'Abstracts and notices for the contractor site'},
+  bocw_site: {registers: 'Register of building workers', returns: 'Construction-site return, when that return is in this module', display: 'Abstracts and notices for the construction site'},
+};
+const course = computed(() => {
+  const seen = new Set();
+  for (const l of loaded.value) for (const t of l.establishment_types || []) seen.add(t);
+  return [...seen].map(t => ({type: t, label: typeLabel(t), ...(COURSE[t] || {registers: 'Not set', returns: 'Not set', display: 'Not set'})}));
+});
 const dataCount = computed(() => store.datasets?.length || 0);
 
 async function go(i) {
@@ -35,7 +52,7 @@ async function loadDemo() {
     demoResult.value = await api('/datasets/sample', {method: 'POST', body: {template: 'demo'}});
     await Promise.all([refreshLocations(), refreshDatasets()]);
     adding.value = false;
-    go(3);
+    go(4);
   } catch (e) { error.value = e; }
   finally { demoBusy.value = false; }
 }
@@ -51,7 +68,7 @@ async function locationSaved() {
 
     <nav aria-label="Setup progress"><ol class="r-steps-nav">
       <li v-for="(s, i) in steps" :key="s" :class="{done: i < step, cur: i === step}" :aria-current="i === step ? 'step' : null">
-        <button type="button" @click="go(i)" :disabled="i > step && !(i === 2 && locCount) && !(i === 3 && (locCount && dataCount))">
+        <button type="button" @click="go(i)" :disabled="i > step && !(i === 2 && ready) && !(i === 3 && ready) && !(i === 4 && ready && dataCount)">
           <span class="r-sn" aria-hidden="true">{{ i < step ? '✓' : i + 1 }}</span>{{ s }}<span v-if="i < step" class="r-sr"> (completed)</span>
         </button>
       </li>
@@ -84,22 +101,46 @@ async function locationSaved() {
 
       <template v-else-if="step === 1">
         <h2 id="ob-step-h" tabindex="-1">Locations</h2>
-        <p class="r-small r-muted">Add each establishment. For contractor sites, name the principal employer and the contractor.</p>
-        <ul v-if="locCount" class="r-onb-locs">
-          <li v-for="l in (store.locations || []).slice(0, 20)" :key="l.id"><strong>{{ l.name }}</strong> <span class="r-muted r-small">{{ l.city }}, {{ l.state }}</span></li>
-          <li v-if="locCount > 20" class="r-small r-muted">and {{ (locCount - 20).toLocaleString('en-IN') }} more. <RLink to="/records/workspace/locations">See all locations</RLink></li>
+        <p class="r-small r-muted">Add each place before any wage file. A PIN code is the easier way: when its first digits identify one state, that state is used. Some prefixes cover two states, and then you still choose. If the contractor does not know the PIN, choose the state and type the city or district. There is no list of every town in India loaded here. Every location also needs at least one establishment type. That type, with the state, is what opens registers, returns and notices to display.</p>
+        <ul v-if="loaded.length" class="r-onb-locs">
+          <li v-for="l in loaded.slice(0, 20)" :key="l.id"><strong>{{ l.name }}</strong> <span class="r-muted r-small">{{ l.city }}, {{ l.state }}</span>
+            <span v-if="(l.establishment_types || []).length"> · {{ (l.establishment_types || []).map(typeLabel).join(', ') }}</span>
+            <span v-else class="r-field-error"> · establishment type missing</span></li>
+          <li v-if="locCount > loaded.length" class="r-small r-muted">{{ (locCount - loaded.length).toLocaleString('en-IN') }} more are not on this screen. Open the full list and give each a type before continuing.</li>
         </ul>
         <div v-if="adding" class="r-soft"><LocationForm id-prefix="ob" @saved="locationSaved" @cancel="adding = false" /></div>
-        <button v-else type="button" class="r-btn" @click="adding = true">Add {{ locCount ? 'another' : 'a' }} location</button>
+        <div class="r-form-actions">
+          <button v-if="!adding" type="button" class="r-btn" @click="adding = true">Add {{ locCount ? 'another' : 'a' }} location</button>
+          <RLink :to="P.locations" class="r-btn">Open the location list</RLink>
+        </div>
+        <p class="r-small r-muted">Use this screen for a few locations. For many, upload the locations workbook from the company page. A row with no recognised establishment type is rejected, and a file with any such row is not saved. The wage file comes after this, and it cannot create a location.</p>
         <div class="r-form-actions">
           <button type="button" class="r-btn r-ghost" @click="go(0)">Back</button>
-          <button type="button" class="r-btn r-primary" :disabled="!locCount" @click="go(2)">Continue to data</button>
-          <span v-if="!locCount" class="r-small r-muted">Add at least one location to continue.</span>
+          <button type="button" class="r-btn r-primary" :disabled="!ready" @click="go(2)">See what applies</button>
+          <span v-if="!ready" class="r-small r-muted">Every location needs a state, a city or district, and an establishment type before you continue. A wage row cannot fill these in later.</span>
         </div>
       </template>
 
       <template v-else-if="step === 2">
+        <h2 id="ob-step-h" tabindex="-1">What these locations open</h2>
+        <p class="r-small r-muted">This is the course for the locations you added. The exact form still depends on the state and the wage month, including whether the older form or the Labour Codes form applies. It is not a legal opinion, and it does not create a register before the data is mapped.</p>
+        <ul class="r-onb-locs">
+          <li v-for="c in course" :key="c.type"><strong>{{ c.label }}</strong>
+            <div class="r-small">Registers: {{ c.registers }}</div>
+            <div class="r-small">Returns: {{ c.returns }}</div>
+            <div class="r-small">Notices to display: {{ c.display }}</div>
+          </li>
+        </ul>
+        <p v-if="!course.length" class="r-small r-muted">No establishment type is set yet.</p>
+        <div class="r-form-actions">
+          <button type="button" class="r-btn r-ghost" @click="go(1)">Back</button>
+          <button type="button" class="r-btn r-primary" :disabled="!ready" @click="go(3)">Continue to data</button>
+        </div>
+      </template>
+
+      <template v-else-if="step === 3">
         <h2 id="ob-step-h" tabindex="-1">Bring your data</h2>
+        <p class="r-small r-muted">Map each row to a location you already added. A name that is not on that list is rejected. The wage file does not create a location.</p>
         <div class="r-onb-choice">
           <div class="r-soft">
             <h3>1. Download the input template</h3>
@@ -118,8 +159,8 @@ async function locationSaved() {
           </div>
         </div>
         <div class="r-form-actions">
-          <button type="button" class="r-btn r-ghost" @click="go(1)">Back</button>
-          <button type="button" class="r-btn" :disabled="!dataCount" @click="go(3)">I already have data</button>
+          <button type="button" class="r-btn r-ghost" @click="go(2)">Back</button>
+          <button type="button" class="r-btn" :disabled="!dataCount" @click="go(4)">I already have data</button>
           <span v-if="!dataCount" class="r-small r-muted">No dataset yet.</span>
         </div>
       </template>
@@ -135,7 +176,7 @@ async function locationSaved() {
           <div class="r-soft"><h3>Generate registers</h3><p class="r-small r-muted">Choose locations, period and inspection type.</p><RLink to="/records/workspace/runs/new/documents" class="r-btn">Build a bundle</RLink></div>
           <div class="r-soft"><h3>Plan</h3><p class="r-small r-muted">{{ plan ? `You picked “${plan}” at sign-up.` : 'You are on the Free plan.' }}</p><RLink :to="plan ? '/records/workspace/billing?plan=' + encodeURIComponent(plan) : '/records/workspace/billing'" class="r-btn">{{ plan ? 'Confirm plan' : 'See plans' }}</RLink></div>
         </div>
-        <div class="r-form-actions"><button type="button" class="r-btn r-ghost" @click="go(2)">Back</button><button type="button" class="r-btn" @click="navigate('/myspace/records')">Go to MySpace</button></div>
+        <div class="r-form-actions"><button type="button" class="r-btn r-ghost" @click="go(3)">Back</button><button type="button" class="r-btn" @click="navigate('/myspace/records')">Go to MySpace</button></div>
       </template>
     </section>
   </div>

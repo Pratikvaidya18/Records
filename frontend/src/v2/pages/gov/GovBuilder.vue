@@ -35,7 +35,7 @@ const layouts = ref([]);
 const loading = ref(true);
 const error = ref(null);
 const notice = ref('');
-const start = reactive({mode: '', title: '', q: '', results: [], picked: '', file: null, sheets: null, sheet: '', heading: 0, group: 0, busy: false});
+const start = reactive({mode: '', title: '', q: '', results: [], picked: '', file: null, sheets: null, sheet: '', heading: 0, group: 0, busy: false, paste: '', headings: [], readNote: ''});
 
 async function loadRefs() {
   const [f, t] = await Promise.all([g('/fields'), g('/test-datasets')]);
@@ -72,6 +72,55 @@ async function importSheets() {
   } catch (e) { error.value = e; } finally { start.busy = false; }
 }
 watch(() => start.sheet, n => { const s = start.sheets?.find(x => x.name === n); if (s) start.heading = s.heading_row || 1; });
+watch(() => start.paste, text => { start.headings = headingsFromText(text); start.readNote = ''; });
+
+function headingsFromHtml(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const row = doc.querySelector('table tr');
+  if (!row) return [];
+  return [...row.cells].map(c => c.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 40);
+}
+function headingsFromText(text) {
+  const t = String(text || '').trim();
+  if (!t) return [];
+  if (/<table|<tr/i.test(t)) return headingsFromHtml(t);
+  return t.split(/\n/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 40);
+}
+async function onReadFile(event) {
+  const file = event.target.files && event.target.files[0];
+  start.headings = []; start.readNote = '';
+  if (!file) return;
+  const name = file.name.toLowerCase();
+  if (name.endsWith('.pdf')) {
+    start.readNote = 'A PDF is not read. Paste the headings, one per line, or save the table as an Excel workbook.';
+    return;
+  }
+  if (name.endsWith('.doc') || name.endsWith('.docx')) {
+    start.readNote = 'Word is not read yet. Paste the headings, one per line, or save the table as an Excel workbook.';
+    return;
+  }
+  if (name.endsWith('.xlsx')) {
+    start.mode = 'import'; start.file = file; start.sheets = null;
+    start.readNote = 'Excel workbooks are read from the column headings. Use the Excel choice if you need to pick the sheet.';
+    return;
+  }
+  const text = await file.text();
+  start.headings = headingsFromText(text);
+  start.readNote = start.headings.length ? '' : 'No table headings were found in that file. Paste them, one per line.';
+}
+async function createFromHeadings() {
+  if (!start.headings.length) return;
+  start.busy = true; error.value = null;
+  try {
+    const created = await g('/layouts', {method: 'POST', body: {start: 'blank', title: start.title || 'Register from pasted headings'}});
+    const full = await g('/layouts/' + encodeURIComponent(created.id));
+    const next = clone(full.draft);
+    next.entry.columns = start.headings.map((label, i) => ({key: 'c' + String(i + 1).padStart(2, '0'), label, group: '', number: String(i + 1), binding: '', confidence: 0, repeat: ''}));
+    await g('/layouts/' + encodeURIComponent(created.id), {method: 'PUT', body: {expected_revision: full.revision, draft: next, scope: full.scope || 'global', target_org_id: full.target_org_id || ''}});
+    open(created.id, 'columns');
+  } catch (e) { error.value = e; }
+  finally { start.busy = false; }
+}
 
 // ---------- editor state ----------
 const L = ref(null);           // layout from the server (meta)
@@ -321,6 +370,7 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
         <div class="gb-start-grid">
           <button type="button" class="gb-choice" :class="{on: start.mode === 'copy'}" @click="start.mode = 'copy'"><strong>Start from an existing format</strong><span>Copy a format from the library. Its printed headings are legal text and stay flagged if you change them.</span></button>
           <button type="button" class="gb-choice" :class="{on: start.mode === 'import'}" @click="start.mode = 'import'"><strong>Import an owner XLSX sheet</strong><span>Read the column headings from the company's own register. Suggested fields must be confirmed.</span></button>
+          <button type="button" class="gb-choice" :class="{on: start.mode === 'read'}" @click="start.mode = 'read'"><strong>Paste headings, or read an HTML table</strong><span>One heading per line, or the first row of an HTML table. A PDF or a Word file is not read.</span></button>
           <button type="button" class="gb-choice" :class="{on: start.mode === 'blank'}" @click="start.mode = 'blank'"><strong>Start blank</strong><span>Begin with an empty layout and add columns from ready-made blocks.</span></button>
         </div>
         <div v-if="start.mode" class="gb-start-form">
@@ -344,6 +394,14 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
               </tbody></table></div>
             </div>
             <button type="button" class="r-btn r-primary" :disabled="!start.file || start.busy" @click="importSheets">{{ start.sheets ? 'Create draft from this sheet' : 'Read the workbook' }}</button>
+          </template>
+          <template v-else-if="start.mode === 'read'">
+            <p class="r-small r-muted">Paste one heading per line, or paste an HTML table. Choosing a second language later adds a heading you type. It does not translate English into a regional language, or the other way.</p>
+            <label class="r-field"><span>HTML file, or paste below</span><input type="file" accept=".html,.htm,.pdf,.doc,.docx,.xlsx,text/html" aria-label="Register source file" @change="onReadFile" /></label>
+            <label class="r-field"><span>Headings</span><textarea v-model="start.paste" rows="6" aria-label="Headings, one per line" placeholder="Serial number&#10;Name of the employee&#10;Wage period"></textarea></label>
+            <p v-if="start.readNote" class="r-alert r-warn" role="status">{{ start.readNote }}</p>
+            <p v-if="start.headings.length" class="r-small">{{ start.headings.length }} headings: {{ start.headings.join(' · ') }}</p>
+            <button type="button" class="r-btn r-primary" :disabled="!start.headings.length || start.busy" @click="createFromHeadings">Create draft from these headings</button>
           </template>
           <button v-else type="button" class="r-btn r-primary" :disabled="start.busy" @click="createFrom('blank')">Create blank draft</button>
         </div>
@@ -427,6 +485,7 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
               <fieldset class="r-section-sm"><legend class="r-label">Who can use it once published</legend>
                 <label class="gb-radio"><input v-model="scopeSel.scope" type="radio" value="global" :disabled="!write" /> <span>Every organisation (global library)</span></label>
                 <label class="gb-radio"><input v-model="scopeSel.scope" type="radio" value="org" :disabled="!write" /> <span>Only one organisation (a client format)</span></label>
+                <p class="r-xs r-muted">The editor is for a Karma vertical head, a compliance author, or a platform administrator. From here you may start from another client's layout and keep the result for that client or adopt it for every company. A place-only change is recorded on the client's format and named in the discussion. The library does not store a separate layout per place. Publishing for every company still needs a checker and a publisher.</p>
                 <label v-if="scopeSel.scope === 'org'" class="r-field"><span>Organisation</span><select v-model="scopeSel.org" aria-label="Organisation"><option value="">Choose…</option><option v-for="o in orgs" :key="o.id" :value="o.id">{{ o.name }}</option></select></label>
               </fieldset>
               <div class="r-form-grid r-section-sm">
@@ -457,7 +516,8 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
               </div>
               <div class="r-row r-section-sm">
                 <label class="r-field"><span>Second language for headings</span>
-                  <select v-model="draft.local_language" :disabled="!write" aria-label="Second language"><option value="">None (English only)</option><option v-for="(name, code) in ref_.scope.languages" :key="code" :value="code">{{ name }}</option></select></label>
+                  <select v-model="draft.local_language" :disabled="!write" aria-label="Second language"><option value="">None (English only)</option><option v-for="(name, code) in ref_.scope.languages" :key="code" :value="code">{{ name }}</option></select>
+                  <span class="r-xs r-muted">You type the second heading. This does not translate English to a regional language, or the other way.</span></label>
                 <button type="button" class="r-btn r-sm" :disabled="!write" @click="addColumn()">+ Add one column</button>
                 <button type="button" class="r-btn r-sm" :disabled="!write" @click="renumber">Number columns 1, 2, 3…</button>
               </div>

@@ -8,7 +8,7 @@ import RLink from '../../components/RLink.vue';
 import {api, fmtTime, shortHash} from '../../ownerH.js';
 import {P} from '../../nav.js';
 import {actLabel} from '../../constants.js';
-import {downloadFile} from '../../api.js';
+import {downloadFile, api as postApi, session} from '../../api.js';
 const STATUS = {generated: {label: 'Generated', cls: 'r-ok'}, blocked: {label: 'Blocked', cls: 'r-err'}, skipped: {label: 'Skipped', cls: ''}};
 const data = ref(null), error = ref(null), loading = ref(true), sel = ref(null), pdfUrl = ref(''), pdfErr = ref(null), pdfBusy = ref(false);
 const f = reactive({q: '', status: '', act: '', location: ''});
@@ -20,7 +20,7 @@ const tree = computed(() => (data.value?.periods || []).map(p => ({...p, locatio
 const acts = computed(() => [...new Set((data.value?.periods || []).flatMap(p => p.locations.flatMap(l => l.acts.map(a => a.act_code))))].sort());
 const locs = computed(() => [...new Map((data.value?.periods || []).flatMap(p => p.locations.map(l => [l.location_id, l.location_name]))).entries()]);
 async function open(p, l, a, r) {
-  sel.value = {period: p.period, location: l.location_name, act: a.act_code, r};
+  sel.value = {period: p.period, location: l.location_name, locationId: l.location_id, act: a.act_code, r};
   if (pdfUrl.value) { URL.revokeObjectURL?.(pdfUrl.value); pdfUrl.value = ''; }
   pdfErr.value = null;
   if (r.status !== 'generated') return;
@@ -32,12 +32,38 @@ async function open(p, l, a, r) {
   } catch (e) { pdfErr.value = e; } finally { pdfBusy.value = false; }
 }
 async function dl() { try { await downloadFile(`/bundles/${encodeURIComponent(sel.value.r.bundle_id)}/items/${sel.value.r.n}.pdf`, `${sel.value.r.form_code || 'register'}-${sel.value.period}.pdf`); } catch (e) { pdfErr.value = e; } }
+const talk = reactive({notes: '', scope: 'this_place', sent: '', busy: false});
+const clientSide = computed(() => session.user && !['karma', 'platform'].includes(session.org?.kind));
+const payrollAct = computed(() => ['epf', 'pf', 'esi', 'esic'].includes(String(sel.value?.act || '').toLowerCase()));
+async function raise(kind) {
+  if (!sel.value || !clientSide.value) return;
+  talk.busy = true; talk.sent = ''; pdfErr.value = null;
+  const r = sel.value.r;
+  const reach = {this_place: 'this place only', this_client: 'this company only', global: 'every company, if the vertical head adopts it'}[talk.scope];
+  const notes = kind === 'excel_copy'
+    ? `Please prepare an Excel copy of ${r.form_code || ''} ${r.title} for ${sel.value.location}, ${sel.value.period}. This is a request. The viewer downloads PDF only.`
+    : `${talk.notes.trim()}\n\nSuggested reach: ${reach}. Place: ${sel.value.location}. Period: ${sel.value.period}. Format: ${r.format_id}.`;
+  if (kind === 'format_discussion' && talk.notes.trim().length < 10) { talk.busy = false; pdfErr.value = {message: 'Describe the format issue in at least 10 characters.'}; return; }
+  try {
+    const subject = {period: sel.value.period, bundle_id: r.bundle_id};
+    if (sel.value.locationId) subject.location_id = sel.value.locationId;
+    await postApi('/service/requests', {method: 'POST', body: {type: kind, title: (kind === 'excel_copy' ? 'Excel copy: ' : 'Format: ') + (r.form_code || r.title), notes, subject}});
+    talk.sent = kind === 'excel_copy' ? 'The Excel request was sent to Karma. It is not a download.' : 'The discussion was sent to the Karma vertical head.';
+    if (kind === 'format_discussion') talk.notes = '';
+  } catch (e) { pdfErr.value = e; }
+  finally { talk.busy = false; }
+}
 </script>
 <template>
   <div>
     <div class="r-page-head"><div><p class="r-eyebrow">Records</p><h1>Register viewer</h1><p>The binder of generated registers by month, location and Act. The newest pack version is shown; locked versions are marked.</p></div>
       <RLink :to="P.repository" class="r-btn">Repository</RLink></div>
     <ApiAlert :error="error" @dismiss="error = null" />
+    <section class="r-card" aria-label="Records this module does not produce">
+      <h2 class="r-card-title">Not produced here</h2>
+      <p class="r-small">An inspection pack from this screen is the register PDF for the month and the Act you choose. Records does not produce a PF or ESI challan, an electronic challan cum return, a dues-versus-paid reconciliation, a ledger, or a balance sheet.</p>
+      <p class="r-small">Those belong to payroll compliance and to the accounts. The handoff to that module is not connected in this build. Nothing here is a filing or a payment.</p>
+    </section>
     <p v-if="loading" class="r-empty" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading the binder…</p>
     <div v-else-if="!data?.periods?.length" class="r-card r-empty"><strong>No registers generated yet</strong>Generate a pack from a <RLink to="/records/workspace/runs/new/context">register run</RLink>.</div>
     <div v-else class="h-viewer">
@@ -63,8 +89,21 @@ async function dl() { try { await downloadFile(`/bundles/${encodeURIComponent(se
           <ApiAlert :error="pdfErr" title="PDF not available." @dismiss="pdfErr = null" />
           <p v-if="pdfBusy" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading the PDF…</p>
           <template v-if="pdfUrl"><iframe :src="pdfUrl" class="h-frame" :title="'PDF of ' + sel.r.form_code"></iframe>
-            <div class="h-row-actions"><a :href="pdfUrl" target="_blank" rel="noopener" class="r-btn r-sm">Open full screen</a><button type="button" class="r-btn r-sm" @click="dl">Download this register only</button></div></template>
+            <div class="h-row-actions"><a :href="pdfUrl" target="_blank" rel="noopener" class="r-btn r-sm">Open full screen</a><button type="button" class="r-btn r-sm" @click="dl">Download PDF</button></div></template>
+          <p v-if="clientSide && sel.r.status === 'generated'" class="r-row"><button type="button" class="r-btn r-sm" :disabled="talk.busy" @click="raise('excel_copy')">Ask for an Excel copy</button><span class="r-xs r-muted">Excel is a request to Karma, not a file from this screen.</span></p>
           <p class="r-xs r-muted">Viewing a register uses the same charging as downloading its bundle (once per bundle).</p>
+        <p v-if="payrollAct" class="r-alert r-warn" role="note">This Act also needs the challan and the electronic return from payroll compliance. They are not in this register.</p>
+        <form v-if="clientSide" class="r-stack" aria-label="Raise a format discussion" @submit.prevent="raise('format_discussion')">
+          <h2 class="r-small">Raise a discussion</h2>
+          <p class="r-xs r-muted">Anyone in the company can recommend a change. It goes to the Karma vertical head. They may keep it for this place, for this company, or adopt it for every company. A company user cannot edit the format.</p>
+          <label class="r-field"><span>What should change</span><textarea v-model="talk.notes" rows="3" aria-label="What should change" required minlength="10"></textarea></label>
+          <label class="r-field"><span>Suggested reach</span>
+            <select v-model="talk.scope" aria-label="Suggested reach"><option value="this_place">This place only</option><option value="this_client">This company only</option><option value="global">Every company</option></select>
+          </label>
+          <button type="submit" class="r-btn r-sm" :disabled="talk.busy">Send to the vertical head</button>
+          <p v-if="talk.sent" class="r-alert r-ok" role="status">{{ talk.sent }}</p>
+        </form>
+        <p v-else-if="session.user" class="r-xs r-muted">Format discussions are raised by the client. A Karma vertical head or a platform administrator acts on them in the service queue and in the register editor.</p>
         </template>
       </section>
       <aside v-if="sel" class="r-card h-meta" aria-label="Register metadata">
