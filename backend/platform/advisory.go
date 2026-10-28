@@ -67,6 +67,15 @@ type advisoryReport struct {
 	Parameters  []workforce.ParamUse         `json:"parameters"`
 	Assumptions []string                     `json:"assumptions"`
 	ExpertState string                       `json:"expert_review"`
+	Guide       advisoryGuide                `json:"guide"`
+}
+
+// advisoryGuide is the first page of the report: what to do before using
+// the registers. It follows the wages action guide, for registers.
+type advisoryGuide struct {
+	Steps   []string `json:"steps"`
+	Covered string   `json:"covered"`
+	Mark    string   `json:"mark"`
 }
 
 func severityRank(s string) int {
@@ -183,10 +192,56 @@ func (s *Server) buildAdvisory(a *authCtx, r *http.Request) (*advisoryReport, *a
 	out.Assumptions = []string{
 		"Scope: the dataset, wage period and locations shown; nothing outside them was examined.",
 		"Facts are used exactly as supplied; blanks are not supplied (never zero) and checks that need them are listed as not checked.",
+		"A blood group is printed as written. A leave abbreviation such as CL or SL is printed on the attendance register and counts as leave.",
 		"Earning components without an organisation classification use the engine's documented default treatment under s.2(y) (see Facts and classification).",
 		"Statutory parameters are those in force for the period, with the sources listed below.",
 	}
+	out.Guide = guideFor(out)
 	return out, nil
+}
+
+func guideFor(rep *advisoryReport) advisoryGuide {
+	amber, red := 0, 0
+	if rep != nil {
+		for _, t := range rep.Themes {
+			if t.Severity == "critical" || t.Severity == "error" {
+				red += t.Count
+			} else {
+				amber += t.Count
+			}
+		}
+		if n, ok := rep.Mandatory["blocking"].(int); ok {
+			red += n
+		}
+	}
+	tier := ""
+	if rep != nil {
+		tier = rep.Tier
+	}
+	covered := "This report used the checks in the " + tier + " pack."
+	switch tier {
+	case "", workforce.TierFree, "starter":
+		covered = "This report used the starter checks only. It did not run the statutory, deep or restructuring checks."
+	case workforce.TierBasic:
+		covered = "This report used the starter and basic checks. It did not run the premium or restructuring checks."
+	case workforce.TierPremium:
+		covered = "This report used the starter, basic and premium checks. It did not run the restructuring review. That review is the wages product."
+	default:
+		covered = "This report used the checks in this pack, including the restructuring review where the month had wage rows."
+	}
+	mark := fmt.Sprintf("Amber: %d anomal%s. The register still prints. Correct them in the file for a more accurate register. Red: %d statutory finding%s. That register is not printed unless you ticked print anyway.",
+		amber, map[bool]string{true: "y", false: "ies"}[amber == 1], red, map[bool]string{true: "", false: "s"}[red == 1])
+	return advisoryGuide{
+		Covered: covered,
+		Mark:    mark,
+		Steps: []string{
+			"Match the company, the dataset, the wage period and the locations to the file you uploaded. A wrong employee code, name, UAN or bank account is an anomaly, not a reason to invent a value.",
+			"Correct those rows in the file and run the checks again if you want a more accurate register. A blank stays not supplied. It is not zero.",
+			"Amber findings are printed on the register and listed below. Red findings can stop the register they apply to, unless you ticked print anyway on the produce step.",
+			"Read what this pack did not check. A lower pack must not be treated as a full wage review.",
+			"Produce the registers after you have read this page. Keep this report with the registers. This is not a government filing and it is not legal advice.",
+		},
+	}
 }
 
 func (s *Server) handleAdvisory(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
@@ -219,13 +274,21 @@ func advisoryPages(rep *advisoryReport, org string) []string {
 		cur.WriteString(block)
 		used += n
 	}
-	add(fmt.Sprintf(`<h1>Advisory report</h1><p class="lbl">%s</p><p class="meta">%s · dataset %s · wage period %s (%s) · tier %s · prepared %s</p>`,
-		esc(rep.Label), esc(org), esc(fmt.Sprint(rep.Dataset["name"])), esc(rep.Period), esc(rep.Regime), esc(rep.Tier), esc(rep.GeneratedAt.Format("2 Jan 2006 15:04 MST"))), 6)
+	add(fmt.Sprintf(`<p class="brand">COMPLY RECORDS</p><h1>Register advisory</h1><p class="meta">Prepared by Karma Management Global Consulting Solutions</p><p class="lbl">%s · read this first</p><p class="meta">%s · dataset %s · wage period %s (%s) · tier %s · prepared %s</p>`,
+		esc(rep.Label), esc(org), esc(fmt.Sprint(rep.Dataset["name"])), esc(rep.Period), esc(rep.Regime), esc(rep.Tier), esc(rep.GeneratedAt.Format("2 Jan 2006 15:04 MST"))), 8)
 	add(`<p class="disc">`+esc(rep.Disclaimer)+`</p>`, lines(rep.Disclaimer, 80)+1)
+	g := rep.Guide
+	if len(g.Steps) == 0 {
+		g = guideFor(rep)
+	}
+	add(`<h2>Your next steps</h2>`, 2)
+	for i, step := range g.Steps {
+		add(fmt.Sprintf(`<p class="sm"><b>%d.</b> %s</p>`, i+1, esc(step)), lines(step, 90)+1)
+	}
+	add(`<p class="sm"><b>What was checked.</b> `+esc(g.Covered)+`</p>`, lines(g.Covered, 90)+1)
+	add(`<p class="sm"><b>How to read the marks.</b> `+esc(g.Mark)+`</p>`, lines(g.Mark, 90)+1)
 	add(fmt.Sprintf(`<p><b>Locations:</b> %s</p>`, esc(strings.Join(rep.Locations, ", "))), lines(strings.Join(rep.Locations, ", "), 80)+1)
-	add(fmt.Sprintf(`<p><b>Statutory checks (Basic):</b> %v finding(s) that can refuse the register they apply to. Starter anomalies are listed below and do not stop the register.</p><p><b>Expert review:</b> %s</p>`,
-		rep.Mandatory["blocking"], esc(rep.ExpertState)), 4)
-	add(`<h2>Findings</h2>`, 2)
+	add(`<h2>Findings</h2><p class="sm">`+esc(rep.ExpertState)+`</p>`, 3)
 	if len(rep.Themes) == 0 {
 		add(`<p>No Premium or Platinum findings for this scope.</p>`, 1)
 	}
@@ -310,7 +373,8 @@ func advisoryHTML(rep *advisoryReport, org string) ([]byte, int, error) {
 	b.WriteString(`@page p{size:595.28pt 841.89pt;margin:0}body{margin:0;font-family:"L";color:#1d2733;font-kerning:none;font-variant-ligatures:none}
 .pg{page:p;width:595.28pt;height:841.89pt;overflow:hidden;break-after:page;box-sizing:border-box;padding:40pt 44pt 52pt;position:relative}
 .pg:last-child{break-after:auto}
-h1{font-size:18pt;margin:0 0 4pt}h2{font-size:12.5pt;margin:12pt 0 4pt;border-bottom:0.6pt solid #c9d1da;padding-bottom:2pt}h3{font-size:10.5pt;margin:8pt 0 2pt}
+.brand{letter-spacing:1.5pt;font-size:9pt;font-weight:700;margin:0 0 6pt;color:#1d2733}
+h1{font-size:18pt;margin:0 0 2pt}h2{font-size:12.5pt;margin:12pt 0 4pt;border-bottom:0.6pt solid #c9d1da;padding-bottom:2pt}h3{font-size:10.5pt;margin:8pt 0 2pt}
 p{font-size:9.5pt;line-height:1.35;margin:0 0 4pt}.sm{font-size:9pt}.src{font-size:8pt;color:#5a6676}.meta{color:#5a6676;font-size:9pt}
 .lbl{display:inline-block;font-weight:700;font-size:10pt;color:#8a3b12;border:1pt solid #e9a08c;padding:2pt 6pt;margin:2pt 0 6pt}
 .disc{background:#fff4ee;border-left:3pt solid #e6671a;padding:5pt 7pt}.sev{font-weight:400;font-size:8.5pt;color:#5a6676}

@@ -81,6 +81,13 @@ const sevOrder = computed(() => rep.value?.themes || []);
 
     <template v-if="rep">
       <p class="r-alert r-warn r-small"><span class="r-alert-icon" aria-hidden="true">!</span><span>{{ rep.disclaimer }}</span></p>
+      <section v-if="rep.guide?.steps?.length" class="r-card" aria-labelledby="adv-guide-h">
+        <p class="r-eyebrow">Comply Records · read this first</p>
+        <h2 id="adv-guide-h" class="r-m0">Your next steps</h2>
+        <p class="r-small">{{ rep.guide.covered }}</p>
+        <p class="r-small">{{ rep.guide.mark }}</p>
+        <ol class="r-small"><li v-for="(s, i) in rep.guide.steps" :key="i">{{ s }}</li></ol>
+      </section>
       <div class="rv-tiles">
         <div class="rv-tile"><strong>{{ rep.summary.findings || 0 }}</strong><span>advisory findings</span></div>
         <div class="rv-tile"><strong>{{ rep.themes.length }}</strong><span>themes</span></div>

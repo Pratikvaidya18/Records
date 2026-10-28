@@ -515,8 +515,11 @@ func TestAdvisoryTierGateAndLabel(t *testing.T) {
 	rep := &advisoryReport{Label: advisoryLabel, Disclaimer: advisoryDisclaimer, Period: "2026-08", Dataset: map[string]any{"name": "<b>x</b>"},
 		Themes: []advisoryTheme{{Title: "A <script>", Remedy: "r", Examples: []string{"onload=x"}}}, Mandatory: map[string]any{"blocking": 0}}
 	doc, pages, err := advisoryHTML(rep, "Org & Co")
-	if err != nil || pages != 1 {
+	if err != nil || pages < 1 {
 		t.Fatalf("html %v %d", err, pages)
+	}
+	if !strings.Contains(string(doc), "Your next steps") || !strings.Contains(string(doc), "COMPLY RECORDS") {
+		t.Fatal("the advisory PDF has no action guide")
 	}
 	if err := render.CheckPrintableHTML(doc); err != nil {
 		t.Fatalf("not printable: %v", err)
