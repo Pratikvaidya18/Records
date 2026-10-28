@@ -329,7 +329,8 @@
       "label": "Consultant workspace",
       "roleIds": [
         "consultant_admin",
-        "consultant_preparer"
+        "consultant_preparer",
+        "karma_vertical_head"
       ],
       "context": "client mandatory before scoped source work",
       "groups": [
@@ -606,7 +607,8 @@
         "billing_admin",
         "platform_admin",
         "privacy_admin",
-        "support_operator"
+        "support_operator",
+        "karma_vertical_head"
       ],
       "context": "separately granted administration scope",
       "groups": [
@@ -833,7 +835,7 @@
       "requiredCapabilities": [],
       "goal": "Explain Records and let a visitor choose a supported operating model.",
       "content": "Product story; company/group, consultant, contractor and managed-service entry cards; explicit supported-scope summary; sample-versus-live badge; help and coverage links.",
-      "actions": "Explore coverage → PUB03; compare plans → PUB02; sign in → PUB04; view an explicitly labelled synthetic demo.",
+      "actions": "Explore coverage \u2192 PUB03; compare plans \u2192 PUB02; sign in \u2192 PUB04; view an explicitly labelled synthetic demo.",
       "gates": "Unreleased destinations must say Unavailable with a reason. No compliance guarantee or all-country support implied by country-pack availability.",
       "screenSpecificStates": "Published content loading, missing approved copy, unavailable demo, offline.",
       "prototypeHashes": [
@@ -860,7 +862,7 @@
       "requiredCapabilities": [],
       "goal": "Compare configurable commercial offerings against actual verified coverage.",
       "content": "Plan cards and comparison; companies, locations, clients, users and usage; self-service, consultant and managed-service models; advisory option; currency, billing period, taxes, trial, billable-unit rules, cancellation and retained-data access.",
-      "actions": "Change plan/billing-period view; inspect usage definition; inspect coverage; select plan → authenticated checkout in ADM03.",
+      "actions": "Change plan/billing-period view; inspect usage definition; inspect coverage; select plan \u2192 authenticated checkout in ADM03.",
       "gates": "Prices, discounts, terms and currencies come from approved configuration. Missing commercial decisions remain Not configured; no invented prices. Legal coverage is a separate decision from entitlement.",
       "screenSpecificStates": "No published prices, expired price version, unavailable selected plan, tax estimate pending.",
       "prototypeHashes": [
@@ -1022,7 +1024,7 @@
       ],
       "goal": "Answer what needs attention for the active authorized workspace.",
       "content": "Scope breadcrumb; due obligations only where verified; runs by action-needed state; approvals; missing evidence; latest delivered outputs; coverage and subscription notices kept distinct.",
-      "actions": "New register run → RUN01; prepare a return → RET02; open task; filter company/site/period.",
+      "actions": "New register run \u2192 RUN01; prepare a return \u2192 RET02; open task; filter company/site/period.",
       "gates": "Counts use the current authorized population and state definition. No fixture-based operational metrics in live mode.",
       "screenSpecificStates": "New workspace, no matching work, partial metric failure, stale refresh, restricted scope.",
       "prototypeHashes": [
@@ -1082,7 +1084,7 @@
       ],
       "goal": "Give reviewers and client approvers a narrow, version-specific inbox.",
       "content": "Assigned snapshot; preparer; due date if configured; change summary; blocking issues; requested decision; authority scope.",
-      "actions": "Open exact snapshot → RUN12; approve eligible set; reject with reason; return to preparer.",
+      "actions": "Open exact snapshot \u2192 RUN12; approve eligible set; reject with reason; return to preparer.",
       "gates": "No self-approval where maker-checker applies. Client approval, internal QA acceptance and legal qualification remain separate records.",
       "screenSpecificStates": "Unassigned, awaiting evidence, invalidated/superseded, already decided, permission revoked.",
       "prototypeHashes": [],
@@ -1108,7 +1110,7 @@
         "organization.read"
       ],
       "goal": "Manage legal entities and group relationships without merging their legal identities.",
-      "content": "Group → company → establishment/site tree; permissions by node; legal and billing identifiers kept distinct; historical memberships.",
+      "content": "Group \u2192 company \u2192 establishment/site tree; permissions by node; legal and billing identifiers kept distinct; historical memberships.",
       "actions": "Inspect organization; create/edit with organization.write; choose active company; open sites; view scoped access.",
       "gates": "A group filter may aggregate authorized work but cannot merge facts, approvals or statutory outputs across employers.",
       "screenSpecificStates": "No entities, limited node visibility, duplicate candidate, changed group relationship.",
@@ -1340,7 +1342,7 @@
         "mapping.read"
       ],
       "goal": "Apply approved client conventions first and make every manual or AI-assisted mapping reviewable.",
-      "content": "Columns with source examples, canonical target, transform/unit, suggested origin, confidence, scope and status; precedence approved template → prior scoped mapping → approved synonym → AI proposal → manual resolution; explicit unmapped/excluded lists.",
+      "content": "Columns with source examples, canonical target, transform/unit, suggested origin, confidence, scope and status; precedence approved template \u2192 prior scoped mapping \u2192 approved synonym \u2192 AI proposal \u2192 manual resolution; explicit unmapped/excluded lists.",
       "actions": "Accept or reject suggestion; manually select field/transform; override with reason; exclude with reason; compare layout change; save scoped mapping draft with mapping.write.",
       "gates": "AI cannot silently commit mapping or infer legal allowance treatment. Manual overrides preserve author, prior value, reason and approval where required. Zero, empty, absent and not applicable stay distinct.",
       "screenSpecificStates": "Ambiguous synonym, duplicate target, unknown field, changed input layout, conflicting override, unsupported transform, unsaved draft.",
@@ -1675,7 +1677,7 @@
       ],
       "goal": "Keep return preparation directly accessible without requiring a register run.",
       "content": "Authorized obligations by entity/site/Act/jurisdiction/period; qualified form; verified deadline/time zone and evidence; preparation/review/delivery/filing-evidence states.",
-      "actions": "New standalone return → RET02; inspect evidence; filter period/site; view configured reminders → RET03.",
+      "actions": "New standalone return \u2192 RET02; inspect evidence; filter period/site; view configured reminders \u2192 RET03.",
       "gates": "Returns may reuse approved facts when appropriate but must not require generating a register first. No guessed deadlines or automatic filed status.",
       "screenSpecificStates": "No obligations known, unverified deadline, unsupported return, due, draft, ready, delivered, filing evidence awaiting verification.",
       "prototypeHashes": [
@@ -1765,7 +1767,7 @@
       ],
       "goal": "Retrieve authorized source, approved and superseded artifacts with complete context.",
       "content": "Filters company/client/site/Act/jurisdiction/period/document/status/version/language; originals; fact snapshots; approvals; delivery evidence; retention/hold badges; precise selection count.",
-      "actions": "Inspect artifact; download permitted versions; select exact versions for ZIP; build inspection pack → REP02; save view with explicit private/shared ownership.",
+      "actions": "Inspect artifact; download permitted versions; select exact versions for ZIP; build inspection pack \u2192 REP02; save view with explicit private/shared ownership.",
       "gates": "Default latest view must disclose hidden superseded versions and allow history. All-results selection is permission-filtered; retention restrictions are visible.",
       "screenSpecificStates": "Empty repository, no matches, retained but restricted, held, missing artifact, superseded output, expired permission.",
       "prototypeHashes": [
@@ -1831,7 +1833,7 @@
         "#clients"
       ],
       "reportedSourceComponents": [],
-      "acceptanceScenario": "Switch A → B cannot show A source rows, search results, template suggestions, downloads or late job updates under B.",
+      "acceptanceScenario": "Switch A \u2192 B cannot show A source rows, search results, template suggestions, downloads or late job updates under B.",
       "routeStatus": "proposed_product_destination",
       "implementationStatus": "proposed_no_matching_component_established",
       "productionEnabled": false,
@@ -1851,7 +1853,7 @@
       "requiredCapabilities": [
         "client.read"
       ],
-      "goal": "Define who prepares, reviews, approves and receives this client’s work.",
+      "goal": "Define who prepares, reviews, approves and receives this client\u2019s work.",
       "content": "Client and billing relationship; approved sites/periods; preparer/reviewer/client approver; source collection authorizations; templates; service agreement scope; handoff timeline.",
       "actions": "Manage delegated assignments with client.manage; open client workspace; prepare evidence request; request client approval; inspect delivery.",
       "gates": "An engagement never grants permissions beyond explicit delegated scope. Client decisions target exact versions.",
@@ -1860,7 +1862,7 @@
         "#clients"
       ],
       "reportedSourceComponents": [],
-      "acceptanceScenario": "A consultant can prepare a client run yet cannot approve as the client or change another engagement’s permissions.",
+      "acceptanceScenario": "A consultant can prepare a client run yet cannot approve as the client or change another engagement\u2019s permissions.",
       "routeStatus": "proposed_product_destination",
       "implementationStatus": "proposed_no_matching_component_established",
       "productionEnabled": false,
@@ -1916,7 +1918,7 @@
       "screenSpecificStates": "Overlapping assignment, unknown employer, unmatched worker, forbidden audience, mandatory-field redaction conflict.",
       "prototypeHashes": [],
       "reportedSourceComponents": [],
-      "acceptanceScenario": "A client-site viewer cannot see another site’s workers; a redacted convenience export clearly differs from the statutory master.",
+      "acceptanceScenario": "A client-site viewer cannot see another site\u2019s workers; a redacted convenience export clearly differs from the statutory master.",
       "routeStatus": "proposed_product_destination",
       "implementationStatus": "proposed_no_matching_component_established",
       "productionEnabled": false,
@@ -2248,7 +2250,7 @@
       "goal": "Observe durable processing and recover failures using bounded operational authority.",
       "content": "Queue age, throughput, retries, per-stage failures, tenant fairness and resource use; redacted diagnostic references; configured objectives; capacity workload dimensions.",
       "actions": "Inspect job metadata; retry/cancel only with operations.write and scope; inspect incident; compare actual metrics to configured objectives.",
-      "gates": "No raw payroll/identity in routine logs. Target 30,000–200,000 registers/month is a planning requirement, not achieved capacity. Operational privilege does not grant unrestricted data access.",
+      "gates": "No raw payroll/identity in routine logs. Target 30,000\u2013200,000 registers/month is a planning requirement, not achieved capacity. Operational privilege does not grant unrestricted data access.",
       "screenSpecificStates": "Telemetry stale, service unavailable, repeated failure, tenant throttled, unknown denominator, recovery pending.",
       "prototypeHashes": [],
       "reportedSourceComponents": [],

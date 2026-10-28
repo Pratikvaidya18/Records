@@ -26,6 +26,8 @@ func (s *Server) registerPortfolioRoutes() {
 	rt.addCap("POST", "/clients/{id}/scope-file", "client.manage", s.handleScopeFile)
 	rt.addCap("GET", "/clients/{id}/scope-file", "client.read", s.handleScopeFileGet)
 	rt.addCap("DELETE", "/clients/{id}/scope-file", "client.manage", s.handleScopeFileDelete)
+	rt.addCap("POST", "/organization/scope-file", "organization.manage", s.handleOrgScopeFile)
+	rt.addCap("GET", "/organization/scope-file", "workspace.read", s.handleOrgScopeFileGet)
 	rt.addCap("POST", "/clients/{id}/handoffs", "client.handoff", s.handleCreateHandoff)
 	rt.addCap("POST", "/clients/{id}/handoffs/{hid}/acknowledge", "client.handoff", s.handleAckHandoff)
 	rt.addCap("GET", "/handoffs", "client.read", s.handleListHandoffs)

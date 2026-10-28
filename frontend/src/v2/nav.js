@@ -33,7 +33,7 @@ const ADMIN_CAPS = [...READ, ...WRITE, ...ADMIN, ...B_CAPS, ...H_CAPS];
 const A_CAPS = ['client.manage', 'client.handoff', 'contract.read', 'contract.write', 'assignment.read', 'assignment.write', 'context.set', 'tenant.create', 'policy.write'];
 A_CAPS.forEach(c => KNOWN_CAPS.add(c)); ADMIN_CAPS.push(...A_CAPS);
 ['service.read', 'service.manage', 'service.work', 'service.request', 'support.access', 'alerts.configure', 'alerts.read', 'alerts.outbox', 'alerts.run'].forEach(c => KNOWN_CAPS.add(c));
-const WORKSPACE_BY_KIND = {company: 'company', consultant: 'consultant', contractor: 'contractor'};
+const WORKSPACE_BY_KIND = {company: 'company', consultant: 'consultant', contractor: 'contractor', karma: 'consultant'};
 
 /**
  * The ONE fallback: until GET /me returns workspace and capabilities, the
@@ -120,8 +120,8 @@ export function screenHref(id) {
 function sidebarGroups() {
   const ws = MENUS[access.value.workspace] || MENUS.company;
   const groups = [...MENUS.myspace.groups, ...ws.groups, ...(D_GROUPS[ws.id] || [])];
-  if (access.value.role === 'platform_admin') {
-    for (const id of ['consultant', 'governance']) {
+  if (access.value.role === 'platform_admin' || access.value.role === 'karma_vertical_head') {
+    for (const id of ['consultant', 'company', 'administration', 'governance']) {
       if (id === ws.id) continue;
       if (MENUS[id]) groups.push(...MENUS[id].groups);
       groups.push(...(D_GROUPS[id] || []));
@@ -136,7 +136,7 @@ function groupExtras(ws, g) {
     ...(D_MENU[ws.id]?.[g.id] || []),
     ...ownerItemsFor(ws, g.id),
   ];
-  if (access.value.role === 'platform_admin') {
+  if (access.value.role === 'platform_admin' || access.value.role === 'karma_vertical_head') {
     for (const id of ['consultant', 'administration', 'governance', 'company']) {
       ids.push(...(E_MENU[id]?.[g.id] || []), ...(B_MENU[id]?.[g.id] || []), ...(D_MENU[id]?.[g.id] || []));
     }

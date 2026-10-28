@@ -186,3 +186,78 @@ func (s *Server) handleScopeFileDelete(w http.ResponseWriter, r *http.Request, p
 	writeJSON(w, http.StatusOK, map[string]any{"removed": true})
 	return nil
 }
+
+func (s *Server) handleOrgScopeFile(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	return s.saveScopeFile(w, r, a, "org")
+}
+
+func (s *Server) handleOrgScopeFileGet(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	return s.readScopeFile(w, a, "org", "application/octet-stream", "scope")
+}
+
+// saveScopeFile stores one scope page for an entity id ("org" for the organisation).
+func (s *Server) saveScopeFile(w http.ResponseWriter, r *http.Request, a *authCtx, entityID string) *apiError {
+	r.Body = http.MaxBytesReader(w, r.Body, scopeFileMax+64<<10)
+	if err := r.ParseMultipartForm(1 << 20); err != nil {
+		return errf(http.StatusBadRequest, "bad_upload", "send the scope page as a file of at most 8 MB")
+	}
+	file, hdr, err := r.FormFile("file")
+	if err != nil {
+		return errf(http.StatusUnprocessableEntity, "file_required", "Choose the scope page.")
+	}
+	defer file.Close()
+	data, err := io.ReadAll(io.LimitReader(file, scopeFileMax+1))
+	if err != nil || len(data) == 0 || len(data) > scopeFileMax {
+		return errf(http.StatusUnprocessableEntity, "bad_file", "the file must be 1 byte to 8 MB")
+	}
+	ct, ext, ok := sniffScopeFile(data)
+	if !ok {
+		return errf(http.StatusUnsupportedMediaType, "unsupported_file", "upload a PDF, PNG, JPEG or WEBP of the scope section")
+	}
+	path, ok := scopeFilePath(s.cfg.DataDir, a.Org.ID, entityID, ext)
+	if !ok {
+		return errf(http.StatusInternalServerError, "storage", "storage error")
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return errf(http.StatusInternalServerError, "storage", "storage error")
+	}
+	if err := writeFileAtomic(path, data); err != nil {
+		return errf(http.StatusInternalServerError, "storage", "storage error")
+	}
+	for _, old := range []string{".pdf", ".png", ".jpg", ".webp"} {
+		if old == ext {
+			continue
+		}
+		if p, ok := scopeFilePath(s.cfg.DataDir, a.Org.ID, entityID, old); ok {
+			_ = os.Remove(p)
+		}
+	}
+	name := filepath.Base(hdr.Filename)
+	if name == "." || name == "/" || len(name) > 120 {
+		name = "scope" + ext
+	}
+	_ = ct
+	writeJSON(w, http.StatusOK, map[string]any{"scope_file_name": name, "scope_file_type": ct})
+	return nil
+}
+
+func (s *Server) readScopeFile(w http.ResponseWriter, a *authCtx, entityID, fallbackType, fallbackName string) *apiError {
+	for _, ext := range []string{".pdf", ".png", ".jpg", ".webp"} {
+		path, ok := scopeFilePath(s.cfg.DataDir, a.Org.ID, entityID, ext)
+		if !ok {
+			continue
+		}
+		b, err := os.ReadFile(path)
+		if err != nil {
+			continue
+		}
+		ct := map[string]string{".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp"}[ext]
+		w.Header().Set("Content-Type", ct)
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Cache-Control", "private, no-store")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(b)
+		return nil
+	}
+	return errNotFoundAPI
+}

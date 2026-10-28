@@ -40,7 +40,7 @@ export const JOURNEYS = [
     what: 'The scope says what this engagement covers. It is not a government registration, and it is not the fee.',
     steps: [
       {screen: 'Scope of work', see: 'A box of up to 1,500 characters.', do: 'Paste the clause. Line breaks, numbers and punctuation are kept. It is shown as text, not as a formatted page.'},
-      {screen: 'Agreement page', see: 'A place to attach one file, after the engagement is saved.', do: 'Mask the fees and commercials first. Upload only the section that states the scope. A PDF or a picture, up to 8 MB. The file is kept as you uploaded it. Figures are not read out of it.'},
+      {screen: 'Agreement page', see: 'A place to attach one file, on the new-client form and on the organisation step.', do: 'Mask the fees and commercials first. Upload only the section that states the scope. A PDF or a picture, up to 8 MB. The file is kept as you uploaded it. Figures are not read out of it.'},
     ],
   },
   {
@@ -268,7 +268,7 @@ export const MANUALS = [
     audience: 'You work for more than one client. Each client is its own organisation. You only see a client that has been handed to you.',
     chapters: [
       chapter('Before you upload', [
-        'Open the client, not your own firm. Record the scope of work: paste the clause, or attach the scope page of the agreement after the fees are masked. The product does not read a fee out of that file.',
+        'Open the client, not your own firm. Record the scope of work on the new-client form: paste the clause, and attach the scope page with the fees masked. The product does not read a fee out of that file. Locations are under Client setup, and again in the left menu. People and access is the same menu. Administration is in the left menu for a vertical head.',
         'Confirm that client’s locations. A file for one client must not be mapped with another client’s template.',
         'Where the client has twenty places and addresses for only some of them, merge the rest into the establishments that keep the registers. Do this on Locations, by hand.',
         'If the client pays a daily rate, set that on the wage structure before the upload. The month is the rate times the payable days. A monthly figure they already sent is kept.',

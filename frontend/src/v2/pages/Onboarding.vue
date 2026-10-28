@@ -11,6 +11,19 @@ import {P} from '../nav.js';
 
 const steps = ['Organisation', 'Locations', 'What applies', 'Data', 'Done'];
 const step = ref(0);
+const scopeFile = ref(null), scopeNote = ref('');
+async function uploadScope(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (!file) return;
+  scopeNote.value = '';
+  try {
+    const form = new FormData();
+    form.append('file', file);
+    await api('/organization/scope-file', {method: 'POST', form});
+    scopeNote.value = 'Scope page saved. The fee pages are not read.';
+  } catch (e) { scopeNote.value = (e && e.message) || 'The page was not saved.'; }
+}
 const adding = ref(false);
 const demoBusy = ref(false);
 const demoResult = ref(null);
@@ -101,6 +114,8 @@ async function locationSaved() {
           <div><dt>Signed in as</dt><dd>{{ session.user?.email }}</dd></div>
         </dl>
         <p class="r-small r-muted">You are in this organisation. Company details are the name and kind from sign-up. <RLink :to="companyEdit">Open company details</RLink> if the name is wrong, then add locations.</p>
+        <label class="r-field r-section-sm"><span>Agreement scope page</span><input type="file" accept="application/pdf,image/png,image/jpeg,image/webp" @change="uploadScope" /><small>Optional. Mask the fees first. Upload only the section that states the scope. A PDF or a picture, up to 8 MB.</small></label>
+        <p v-if="scopeNote" class="r-small">{{ scopeNote }}</p>
         <div class="r-onb-choice">
           <div class="r-soft">
             <h3>Set up my real organisation</h3>

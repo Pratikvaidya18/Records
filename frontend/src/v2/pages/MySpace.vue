@@ -232,7 +232,9 @@ const SOURCE = {menu: 'from the menu', rail: 'from the right rail'};
       <ol class="r-ms-path">
         <li><strong>Organisation.</strong> You are in {{ session.org?.name || 'your organisation' }}.</li>
         <li><strong>Company details.</strong> <RLink :to="companyEdit">Check the company name</RLink>.</li>
-        <li><strong>Locations.</strong> <RLink to="/records/onboarding">Add each factory, shop or site</RLink>.</li>
+        <li><strong>Locations.</strong> <RLink to="/records/workspace/locations">Add each factory, shop or site</RLink>. A vertical head and an administrator can add and upload locations here.</li>
+        <li><strong>People and access.</strong> <RLink to="/records/workspace/access">Open user access</RLink> to add a person, set a role, and choose what they can see.</li>
+        <li v-if="access.role === 'karma_vertical_head' || access.role === 'platform_admin'"><strong>Administration.</strong> Pricing, audit and platform settings are in the Administration group in the left menu.</li>
         <li><strong>Your file.</strong> <RLink :to="P.run('mapping')">Upload the payroll file you already have</RLink>. Known headings are matched.</li>
         <li><strong>Mapping.</strong> On that screen, choose any column we were not sure about.</li>
         <li><strong>Checks.</strong> <RLink :to="P.run('validation')">Run the checks</RLink>.</li>

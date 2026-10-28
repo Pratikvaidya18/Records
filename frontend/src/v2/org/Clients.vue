@@ -19,6 +19,7 @@ import {errorList, label} from './ui.js';
 const d = ref(null), loading = ref(true), error = ref(null), busy = ref(''), confirm = ref(''), view = ref('cards'), q = ref('');
 const adding = ref(false), errs = ref([]);
 const f = reactive({name: '', code: '', legal_form: 'private_limited', state: '', start_date: '', end_date: '', services: ['registers'], scope: ''});
+const scopeFile = ref(null);
 async function load() { loading.value = !d.value; error.value = null; try { d.value = await api('/clients'); } catch (e) { error.value = e; } finally { loading.value = false; } }
 onMounted(() => { load(); loadContext().catch(() => {}); });
 const STATUS = {active: ['Active engagement', 'r-ok'], upcoming: ['Starts soon', 'r-info'], expired: ['Engagement expired', 'r-err'], no_engagement: ['No engagement', 'r-warn'], inactive: ['Inactive', 'r-outline']};
@@ -38,7 +39,12 @@ async function create() {
   try {
     const r = await api('/clients', {method: 'POST', body: {name: f.name.trim(), code: f.code.trim(), legal_form: f.legal_form, state: f.state,
       engagement: {start_date: f.start_date, end_date: f.end_date, services: f.services, scope: f.scope}}});
-    adding.value = false; Object.assign(f, {name: '', code: '', start_date: '', end_date: '', scope: ''});
+    if (scopeFile.value) {
+      const form = new FormData();
+      form.append('file', scopeFile.value);
+      await api('/clients/' + encodeURIComponent(r.client.id) + '/scope-file', {method: 'POST', form});
+    }
+    adding.value = false; scopeFile.value = null; Object.assign(f, {name: '', code: '', start_date: '', end_date: '', scope: ''});
     await load(); await loadContext({force: true});
     navigate('/records/workspace/clients/' + encodeURIComponent(r.client.id));
   } catch (e) { errs.value = errorList(e); } finally { busy.value = ''; }
@@ -66,7 +72,8 @@ const toggleService = (s, on) => { const x = new Set(f.services); on ? x.add(s) 
         <label class="r-field"><span>Engagement end</span><input id="nc-end" v-model="f.end_date" type="date" /></label>
       </div>
       <fieldset class="r-section-sm"><legend class="r-label">Services</legend><div class="o-chips"><label v-for="s in d?.services || []" :key="s" class="o-chip" :class="{on: f.services.includes(s)}"><input type="checkbox" :checked="f.services.includes(s)" @change="toggleService(s, $event.target.checked)" /> {{ label(s) }}</label></div></fieldset>
-      <label class="r-field r-section-sm"><span>Scope of work</span><textarea v-model="f.scope" rows="6" maxlength="1500"></textarea><small>{{ f.scope.length }} / 1500. You can attach the agreement page, with the fees masked, after the client is saved.</small></label>
+      <label class="r-field r-section-sm"><span>Scope of work</span><textarea v-model="f.scope" rows="6" maxlength="1500"></textarea><small>{{ f.scope.length }} / 1500. Line breaks are kept.</small></label>
+      <label class="r-field r-section-sm"><span>Agreement page</span><input type="file" accept="application/pdf,image/png,image/jpeg,image/webp" @change="scopeFile = $event.target.files && $event.target.files[0]" /><small>Optional. Mask the fees first. Upload only the section that states the scope. A PDF or a picture, up to 8 MB. It is saved with the client.</small></label>
       <div class="r-form-actions"><button type="submit" class="r-btn r-primary" :disabled="busy === 'create'">{{ busy === 'create' ? 'Creating…' : 'Create client' }}</button><button type="button" class="r-btn r-ghost" @click="adding = false">Cancel</button></div>
     </form>
 
