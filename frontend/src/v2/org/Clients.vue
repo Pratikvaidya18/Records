@@ -66,7 +66,7 @@ const toggleService = (s, on) => { const x = new Set(f.services); on ? x.add(s) 
         <label class="r-field"><span>Engagement end</span><input id="nc-end" v-model="f.end_date" type="date" /></label>
       </div>
       <fieldset class="r-section-sm"><legend class="r-label">Services</legend><div class="o-chips"><label v-for="s in d?.services || []" :key="s" class="o-chip" :class="{on: f.services.includes(s)}"><input type="checkbox" :checked="f.services.includes(s)" @change="toggleService(s, $event.target.checked)" /> {{ label(s) }}</label></div></fieldset>
-      <label class="r-field r-section-sm"><span>Scope of work</span><textarea v-model="f.scope" rows="6" maxlength="1500"></textarea><small>{{ f.scope.length }} / 1500</small></label>
+      <label class="r-field r-section-sm"><span>Scope of work</span><textarea v-model="f.scope" rows="6" maxlength="1500"></textarea><small>{{ f.scope.length }} / 1500. You can attach the agreement page, with the fees masked, after the client is saved.</small></label>
       <div class="r-form-actions"><button type="submit" class="r-btn r-primary" :disabled="busy === 'create'">{{ busy === 'create' ? 'Creating…' : 'Create client' }}</button><button type="button" class="r-btn r-ghost" @click="adding = false">Cancel</button></div>
     </form>
 

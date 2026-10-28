@@ -85,19 +85,24 @@ type ClientContact struct {
 
 // Engagement is a consultant's engagement with one client entity.
 type Engagement struct {
-	OrgID      string          `json:"org_id"`
-	EntityID   string          `json:"entity_id"`
-	Scope      string          `json:"scope"`
-	Services   []string        `json:"services"`
-	StartDate  string          `json:"start_date"`
-	EndDate    string          `json:"end_date,omitempty"`
-	Contacts   []ClientContact `json:"client_contacts"`
-	PreparerID string          `json:"preparer_id,omitempty"`
-	ReviewerID string          `json:"reviewer_id,omitempty"`
-	Version    int             `json:"version"`
-	CreatedAt  time.Time       `json:"created_at"`
-	UpdatedAt  time.Time       `json:"updated_at"`
-	UpdatedBy  string          `json:"updated_by,omitempty"`
+	OrgID    string `json:"org_id"`
+	EntityID string `json:"entity_id"`
+	Scope    string `json:"scope"`
+	// Scope file is the agreement section that states the work, uploaded
+	// by the user after the fee pages have been masked. It is not parsed.
+	ScopeFileName string          `json:"scope_file_name,omitempty"`
+	ScopeFileType string          `json:"scope_file_type,omitempty"`
+	ScopeFileSize int             `json:"scope_file_size,omitempty"`
+	Services      []string        `json:"services"`
+	StartDate     string          `json:"start_date"`
+	EndDate       string          `json:"end_date,omitempty"`
+	Contacts      []ClientContact `json:"client_contacts"`
+	PreparerID    string          `json:"preparer_id,omitempty"`
+	ReviewerID    string          `json:"reviewer_id,omitempty"`
+	Version       int             `json:"version"`
+	CreatedAt     time.Time       `json:"created_at"`
+	UpdatedAt     time.Time       `json:"updated_at"`
+	UpdatedBy     string          `json:"updated_by,omitempty"`
 }
 
 // Handoff records who handed which piece of client work to whom.

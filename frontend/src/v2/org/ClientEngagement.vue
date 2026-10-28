@@ -48,6 +48,28 @@ const reviewers = computed(() => (d.value?.members || []).filter(m => ['consulta
 const target = computed(() => (d.value?.handoff_targets || []).find(t => t.id === hf.to_user_id));
 const toggleSvc = (s, on) => { const x = new Set(eng.services); on ? x.add(s) : x.delete(s); eng.services = [...x]; };
 
+async function uploadScope(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (!file) return;
+  errs.value = [];
+  busy.value = 'file';
+  try {
+    const form = new FormData();
+    form.append('file', file);
+    await api(`/clients/${encodeURIComponent(c.value.id)}/scope-file`, {method: 'POST', form});
+    notice.value = 'Scope page saved. The fee pages are not read.';
+    await load();
+  } catch (err) { errs.value = errorList(err); } finally { busy.value = ''; }
+}
+async function removeScope() {
+  busy.value = 'file';
+  try {
+    await api(`/clients/${encodeURIComponent(c.value.id)}/scope-file`, {method: 'DELETE'});
+    notice.value = 'Scope page removed.';
+    await load();
+  } catch (err) { error.value = err; } finally { busy.value = ''; }
+}
 async function saveEng() {
   errs.value = [];
   if (!eng.start_date) { errs.value = ['Start date is required.']; return; }
@@ -103,7 +125,7 @@ async function workOn() {
           <template v-if="!editing">
             <p v-if="!e" class="r-small r-muted">No engagement recorded.</p>
             <dl v-else class="o-kv">
-              <div><dt>Scope of work</dt><dd>{{ e.scope || '—' }}</dd></div>
+              <div><dt>Scope of work</dt><dd style="white-space:pre-wrap">{{ e.scope || '—' }}</dd></div>
               <div><dt>Services</dt><dd>{{ e.services.map(label).join(', ') || '—' }}</dd></div>
               <div><dt>Start</dt><dd>{{ dateLabel(e.start_date) }}</dd></div>
               <div><dt>End</dt><dd>{{ e.end_date ? dateLabel(e.end_date) : 'Open-ended' }}</dd></div>
@@ -114,7 +136,7 @@ async function workOn() {
           </template>
           <form v-else novalidate aria-label="Edit engagement" @submit.prevent="saveEng">
             <div v-if="errs.length" class="r-alert r-err" role="alert"><ul class="o-errlist"><li v-for="m in errs" :key="m">{{ m }}</li></ul></div>
-            <label class="r-field"><span>Scope of work</span><textarea id="ce-scope" v-model="eng.scope" rows="6" maxlength="1500"></textarea><small>{{ eng.scope.length }} / 1500</small></label>
+            <label class="r-field"><span>Scope of work</span><textarea id="ce-scope" v-model="eng.scope" rows="6" maxlength="1500"></textarea><small>{{ eng.scope.length }} / 1500. Line breaks are kept. This is shown as text, not as a formatted page.</small></label>
             <fieldset class="r-section-sm"><legend class="r-label">Services</legend><div class="o-chips"><label v-for="s in d.services" :key="s" class="o-chip" :class="{on: eng.services.includes(s)}"><input type="checkbox" :checked="eng.services.includes(s)" @change="toggleSvc(s, $event.target.checked)" /> {{ label(s) }}</label></div></fieldset>
             <div class="r-form-grid r-section-sm">
               <label class="r-field"><span>Start *</span><input id="ce-start" v-model="eng.start_date" type="date" /></label>
@@ -134,6 +156,16 @@ async function workOn() {
             <label class="r-field r-section-sm"><span>Reason for the change</span><input v-model="eng.note" maxlength="300" /></label>
             <div class="r-form-actions"><button type="submit" class="r-btn r-primary" :disabled="busy === 'eng'" data-test="save-engagement">{{ busy === 'eng' ? 'Saving…' : 'Save engagement' }}</button><button type="button" class="r-btn r-ghost" @click="editing = false; fillEng()">Cancel</button></div>
           </form>
+          <div v-if="e" class="r-section-sm">
+            <h3 class="r-small">Agreement page</h3>
+            <p class="r-xs r-muted">Upload only the section that states the scope. Mask the fees and commercials first. A PDF or a picture, up to 8 MB. The file is kept as you uploaded it. It is not read for figures.</p>
+            <p v-if="e.scope_file_name"><a :href="'/api/v2/clients/' + encodeURIComponent(c.id) + '/scope-file'" target="_blank" rel="noopener">{{ e.scope_file_name }}</a></p>
+            <img v-if="e.scope_file_type && e.scope_file_type.startsWith('image/')" :src="'/api/v2/clients/' + encodeURIComponent(c.id) + '/scope-file'" alt="Scope section of the agreement" style="max-width:100%;border:1px solid var(--r-rule);border-radius:8px" />
+            <div v-if="d.can_manage" class="r-row r-section-sm">
+              <label class="r-btn r-sm">{{ busy === 'file' ? 'Saving…' : 'Upload scope page' }}<input type="file" accept="application/pdf,image/png,image/jpeg,image/webp" hidden :disabled="busy === 'file'" @change="uploadScope" /></label>
+              <button v-if="e.scope_file_name" type="button" class="r-btn r-sm r-ghost" :disabled="busy === 'file'" @click="removeScope">Remove page</button>
+            </div>
+          </div>
         </section>
 
         <section class="r-card" aria-labelledby="ce-ho">

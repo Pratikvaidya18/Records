@@ -23,6 +23,9 @@ func (s *Server) registerPortfolioRoutes() {
 	rt.addCap("POST", "/clients", "client.manage", s.handleCreateClient)
 	rt.addCap("GET", "/clients/{id}", "client.read", s.handleGetClient)
 	rt.addCap("PUT", "/clients/{id}/engagement", "client.manage", s.handlePutEngagement)
+	rt.addCap("POST", "/clients/{id}/scope-file", "client.manage", s.handleScopeFile)
+	rt.addCap("GET", "/clients/{id}/scope-file", "client.read", s.handleScopeFileGet)
+	rt.addCap("DELETE", "/clients/{id}/scope-file", "client.manage", s.handleScopeFileDelete)
 	rt.addCap("POST", "/clients/{id}/handoffs", "client.handoff", s.handleCreateHandoff)
 	rt.addCap("POST", "/clients/{id}/handoffs/{hid}/acknowledge", "client.handoff", s.handleAckHandoff)
 	rt.addCap("GET", "/handoffs", "client.read", s.handleListHandoffs)
@@ -206,8 +209,8 @@ func (s *Server) normaliseEngagement(a *authCtx, in engagementInput, members map
 	var errs []string
 	var e Engagement
 	var ok bool
-	if e.Scope, ok = cleanText(in.Scope, 1500); !ok {
-		errs = append(errs, "scope must be plain text (max 1500 characters)")
+	if e.Scope, ok = scopeText(in.Scope, 1500); !ok {
+		errs = append(errs, "scope must be text (max 1500 characters)")
 	}
 	seen := map[string]bool{}
 	e.Services = []string{}
@@ -494,6 +497,7 @@ func (s *Server) handlePutEngagement(w http.ResponseWriter, r *http.Request, p p
 	eng.Version, eng.CreatedAt = 1, now
 	if exists {
 		eng.Version, eng.CreatedAt = old.Version+1, old.CreatedAt
+		eng.ScopeFileName, eng.ScopeFileType, eng.ScopeFileSize = old.ScopeFileName, old.ScopeFileType, old.ScopeFileSize
 	}
 	note, _ := cleanText(in.Note, 300)
 	ch := EntityChange{ID: newID("ech_"), OrgID: a.Org.ID, EntityID: ent.ID, Version: eng.Version, Action: "engagement_updated",
