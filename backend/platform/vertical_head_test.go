@@ -7,7 +7,7 @@ func TestVerticalHeadCanRunManyClients(t *testing.T) {
 	if !ok {
 		t.Fatal("role missing")
 	}
-	if d.Workspace != "karma" || !contains(d.OrgKinds, "consultant") || !contains(d.OrgKinds, "karma") {
+	if d.Workspace != "consultant" || !contains(d.OrgKinds, "consultant") || !contains(d.OrgKinds, "karma") || !d.Admin {
 		t.Fatalf("desk %s kinds %v", d.Workspace, d.OrgKinds)
 	}
 	for _, c := range []string{"workspace.read", "run.read", "output.create", "validation.run", "location.manage", "client.read", "client.manage", "layout.write"} {

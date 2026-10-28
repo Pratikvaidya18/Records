@@ -110,6 +110,10 @@ func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), 
 		}
 	}
 	if getenv("RECORDS_PURGE_SYNTHETIC") == "on" {
+		if err := srv.FreshKarmaDesk(); err != nil {
+			srv.Close()
+			return nil, nil, fmt.Errorf("removing invented companies: %w", err)
+		}
 		if err := srv.PurgeSampleDatasets(); err != nil {
 			srv.Close()
 			return nil, nil, fmt.Errorf("removing synthetic demo datasets: %w", err)

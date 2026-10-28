@@ -139,6 +139,8 @@ type adminState struct {
 	MailOutbox  []mailOutboxItem      `json:"mail_outbox,omitempty"`
 	Excel       map[string]excelRelease `json:"excel_releases,omitempty"`
 	Payroll     map[string][]payrollConnection `json:"payroll_connections,omitempty"`
+	// FreshDesk is set after the invented companies have been removed once.
+	FreshDesk bool `json:"fresh_desk,omitempty"`
 }
 
 func newAdminState() *adminState {

@@ -39,6 +39,12 @@ func init() {
 			add = append(add, readCaps...)
 			add = append(add, prepareCaps...)
 			add = append(add, "mapping.write", "location.manage", "client.read")
+		case "karma_vertical_head":
+			add = append(add, readCaps...)
+			add = append(add, prepareCaps...)
+			add = append(add, adminCaps...)
+			add = append(add, reviewCaps.work...)
+			add = append(add, "client.read", "client.manage", "client.handoff", "mapping.write", "layout.write", "output.create")
 		case "privacy_admin":
 			add = append(add, "audit.platform")
 		case "support_operator":
