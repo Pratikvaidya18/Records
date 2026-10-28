@@ -136,6 +136,8 @@ func (s *Server) routes() {
 	// locations
 	rt.addCap("GET", "/locations", "location.read", s.handleListLocations)
 	rt.addCap("POST", "/locations", "location.manage", s.handleCreateLocation)
+	rt.addCap("POST", "/locations/merge", "location.manage", s.handleMergeLocations)
+	rt.addCap("POST", "/locations/unmerge", "location.manage", s.handleUnmergeLocations)
 	rt.addCap("GET", "/locations/{id}", "location.read", s.handleGetLocation)
 	rt.addCap("PUT", "/locations/{id}", "location.manage", s.handleUpdateLocation)
 	rt.addCap("DELETE", "/locations/{id}", "location.manage", s.handleDeleteLocation)

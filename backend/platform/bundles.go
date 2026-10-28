@@ -193,6 +193,13 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 	if err != nil {
 		return nil, fmt.Errorf("location no longer exists")
 	}
+	if loc.MergedInto != "" {
+		name := loc.MergedInto
+		if into, err := s.repo.Location(b.OrgID, loc.MergedInto); err == nil {
+			name = into.Name
+		}
+		return nil, fmt.Errorf("%s is not its own establishment. Its people are on the registers of %s", loc.Name, name)
+	}
 	org, err := s.repo.Org(b.OrgID)
 	if err != nil {
 		return nil, fmt.Errorf("organisation not found")
@@ -202,13 +209,27 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 		return nil, fmt.Errorf("dataset no longer exists")
 	}
 	months, history := monthsForRegister(ds, loc, it.Period)
+	also := map[string]bool{}
+	if all, err := s.repo.ListLocations(b.OrgID); err == nil {
+		ids, names := mergedPlaceIDs(all, loc.ID)
+		for _, id := range ids {
+			also[id] = true
+		}
+		for _, n := range names {
+			also[strings.ToLower(strings.TrimSpace(n))] = true
+		}
+		if len(ids) > 0 {
+			months, history = monthsForPlaces(ds, loc, it.Period, ids, names)
+		}
+	}
 	var emps []workforce.Employee
 	codes := map[string]bool{}
 	for _, m := range months {
 		codes[m.EmployeeCode] = true
 	}
 	for _, e := range ds.Employees {
-		if codes[e.Code] || (len(months) == 0 && (e.LocationID == loc.ID || strings.EqualFold(strings.TrimSpace(e.LocationID), strings.TrimSpace(loc.Name)))) {
+		onPlace := e.LocationID == loc.ID || strings.EqualFold(strings.TrimSpace(e.LocationID), strings.TrimSpace(loc.Name)) || also[e.LocationID] || also[strings.ToLower(strings.TrimSpace(e.LocationID))]
+		if codes[e.Code] || (len(months) == 0 && onPlace) {
 			emps = append(emps, e)
 		}
 	}
@@ -247,10 +268,29 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 // no longer has, is still used when it is clearly this place. Rows for a
 // different establishment are not copied onto this register.
 func monthsForRegister(ds workforce.Dataset, loc workforce.Location, period string) (months, history []workforce.MonthRecord) {
+	return monthsForPlaces(ds, loc, period, nil, nil)
+}
+
+// monthsForPlaces is monthsForRegister, and also the wage rows of places
+// the user merged into this establishment (a client site or a remote group).
+func monthsForPlaces(ds workforce.Dataset, loc workforce.Location, period string, alsoIDs, alsoNames []string) (months, history []workforce.MonthRecord) {
 	name := strings.TrimSpace(loc.Name)
 	place := func(id string) bool {
 		id = strings.TrimSpace(id)
-		return id == loc.ID || (name != "" && strings.EqualFold(id, name))
+		if id == loc.ID || (name != "" && strings.EqualFold(id, name)) {
+			return true
+		}
+		for _, x := range alsoIDs {
+			if id == x {
+				return true
+			}
+		}
+		for _, n := range alsoNames {
+			if n != "" && strings.EqualFold(id, n) {
+				return true
+			}
+		}
+		return false
 	}
 	var exact []workforce.MonthRecord
 	for _, m := range ds.Months {
@@ -374,6 +414,11 @@ func (s *Server) createBundle(w http.ResponseWriter, a *authCtx, req workforce.B
 	used := map[string]bool{}
 	for _, ap := range apps {
 		if ap.State != "applicable" {
+			b.Skipped = append(b.Skipped, ap)
+			continue
+		}
+		if into := mergedTarget(locs, ap.LocationID); into != "" {
+			ap.State, ap.Reason = "merged", "this place is not its own establishment; its people are on the registers of "+locName[into]
 			b.Skipped = append(b.Skipped, ap)
 			continue
 		}

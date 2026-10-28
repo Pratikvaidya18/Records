@@ -65,6 +65,34 @@ async function remove(l) {
   } catch (e) { error.value = e; }
   finally { busyId.value = ''; }
 }
+const picked = ref([]);
+const intoId = ref('');
+const merging = ref(false);
+const nameOf = id => rows.value.find(l => l.id === id)?.name || id;
+const establishments = computed(() => rows.value.filter(l => !l.merged_into && !picked.value.includes(l.id)));
+function togglePick(id, on) {
+  picked.value = on ? [...picked.value, id] : picked.value.filter(x => x !== id);
+}
+async function mergePlaces() {
+  if (!intoId.value || !picked.value.length) return;
+  merging.value = true; error.value = null;
+  try {
+    const r = await api('/locations/merge', {method: 'POST', body: {into: intoId.value, location_ids: picked.value}});
+    notice.value = r.note || `Merged into ${nameOf(intoId.value)}.`;
+    picked.value = []; intoId.value = '';
+    await reload();
+  } catch (e) { error.value = e; }
+  finally { merging.value = false; }
+}
+async function separate(l) {
+  busyId.value = l.id; error.value = null;
+  try {
+    await api('/locations/unmerge', {method: 'POST', body: {location_ids: [l.id]}});
+    notice.value = `${l.name} is its own place again.`;
+    await reload();
+  } catch (e) { error.value = e; }
+  finally { busyId.value = ''; }
+}
 </script>
 
 <template>
@@ -78,6 +106,20 @@ async function remove(l) {
     </div>
     <ApiAlert :error="error" @dismiss="error = null" />
     <p v-if="notice" class="r-alert r-ok" role="status">{{ notice }}</p>
+
+    <section v-if="can('location.manage') && inScope > 1" class="r-card r-section" aria-labelledby="r-merge-h">
+      <h2 id="r-merge-h">Merge places that are not an establishment</h2>
+      <p class="r-small">A client site or a remote group often has no address and no Shops & Establishments licence. Tick those places and choose the establishment whose registers should carry their people. You do this yourself. Nothing is merged until you confirm. The places stay on the list, and you can separate them later.</p>
+      <div class="r-row">
+        <label class="r-field"><span>Registers kept at</span>
+          <select v-model="intoId" aria-label="Establishment that keeps the registers">
+            <option value="">Choose the establishment</option>
+            <option v-for="l in establishments" :key="l.id" :value="l.id">{{ l.name }}<template v-if="l.city"> · {{ l.city }}</template></option>
+          </select>
+        </label>
+        <button type="button" class="r-btn r-primary" :disabled="merging || !intoId || !picked.length" @click="mergePlaces">{{ merging ? 'Merging…' : `Merge ${picked.length || ''}`.trim() }}</button>
+      </div>
+    </section>
 
     <section v-if="editing" class="r-card r-raised r-locedit" aria-labelledby="r-locedit-h">
       <h2 id="r-locedit-h">{{ editing === 'new' ? 'Add a location' : 'Edit ' + editing.name }}</h2>
@@ -95,10 +137,12 @@ async function remove(l) {
       <div v-else-if="!inScope" class="r-empty"><strong>No locations yet.</strong> Add one establishment, or <RLink v-if="can('location.manage')" to="/records/workspace/organizations/current/locations/upload">upload a workbook</RLink><template v-else>ask an administrator to add them</template>. The template is on the upload page.</div>
       <div v-else class="r-table-wrap" tabindex="0" role="region" aria-label="Locations table">
         <table class="r-table">
-          <thead><tr><th scope="col">Location</th><th scope="col">State / city</th><th scope="col">Zone</th><th scope="col">Establishment types</th><th scope="col">Contractor details</th><th scope="col">Registrations</th><th scope="col"><span class="r-sr">Actions</span></th></tr></thead>
+          <thead><tr><th v-if="can('location.manage')" scope="col"><span class="r-sr">Merge</span></th><th scope="col">Location</th><th scope="col">State / city</th><th scope="col">Zone</th><th scope="col">Establishment types</th><th scope="col">Contractor details</th><th scope="col">Registrations</th><th scope="col"><span class="r-sr">Actions</span></th></tr></thead>
           <tbody>
             <tr v-for="l in rows" :key="l.id">
-              <td><strong>{{ l.name }}</strong><br><span class="r-xs r-muted">{{ l.address }}<template v-if="l.pin"> · {{ l.pin }}</template></span></td>
+              <td v-if="can('location.manage')"><input type="checkbox" :checked="picked.includes(l.id)" :disabled="!!l.merged_into" :aria-label="'Merge ' + l.name" @change="togglePick(l.id, $event.target.checked)" /></td>
+              <td><strong>{{ l.name }}</strong><br><span class="r-xs r-muted">{{ l.address || 'No address' }}<template v-if="l.pin"> · {{ l.pin }}</template></span>
+                <p v-if="l.merged_into" class="r-xs">Merged into {{ nameOf(l.merged_into) }}. Not its own establishment. <button type="button" class="r-link-btn" :disabled="busyId === l.id" @click="separate(l)">Separate</button></p></td>
               <td>{{ l.state }}<br><span class="r-xs r-muted">{{ l.city }}</span></td>
               <td>{{ l.zone || '—' }}</td>
               <td><span v-for="t in l.establishment_types || []" :key="t" class="r-badge r-outline r-mr">{{ estLabel(t) }}</span></td>

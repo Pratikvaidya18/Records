@@ -202,6 +202,7 @@ func (s *Server) handleUpdateLocation(w http.ResponseWriter, r *http.Request, p 
 		return validationErr(errs)
 	}
 	l.ID, l.OrgID = p["id"], a.Org.ID
+	l.MergedInto = old.MergedInto // only the merge action changes this
 	if e := s.assignLocationEntity(a, &l, &old); e != nil { // phase 2 A
 		return e
 	}

@@ -47,6 +47,11 @@ type Location struct {
 	ManagerName        string            `json:"manager_name,omitempty"`
 	// EntityID is the legal entity (company, consultant client or contractor
 	// employer) the location belongs to; empty means the org's default entity.
+	// MergedInto is the establishment whose registers carry this place's
+	// people. Set when this place is a client site or a remote group and
+	// has no Shops & Establishments establishment of its own. Empty means
+	// this location is itself an establishment.
+	MergedInto string `json:"merged_into,omitempty"`
 	EntityID string `json:"entity_id,omitempty"`
 	// AppropriateGovernment is "central" or "state" (empty: state). It decides
 	// whether the central or the state rules and formats of CLRA, BOCW and
