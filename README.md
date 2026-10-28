@@ -6,17 +6,19 @@ registers, returns and notices apply to each location, and produces them in the 
 evidence trail.
 
 **Owner:** Pratik Vaidya, Karma Management Global Consulting Solutions Pvt Ltd.
-**Stack:** Go API, Vue 3 / Quasar / Vite frontend, PostgreSQL (repository and schema present; the running
-build still uses a JSON file store — see Status).
-**Data:** synthetic only. Never load real employee or client data into this build.
+**Stack:** Go API, Vue 3 / Quasar / Vite frontend, PostgreSQL. Staging
+(`https://staging.karmamgmt.in/records`) runs the API against PostgreSQL.
+A laptop without `RECORDS_STORE=postgres` still starts on the file store.
+**Data on a developer machine:** synthetic only. Do not load a real employee
+file into a laptop build.
 
 ## What the product does
 
 | Journey | What happens | Where in the code |
 |---|---|---|
-| Onboard | Organisation → legal entities (company, client, contractor employer) → locations with state, pincode, establishment types (shop/commercial, factory, contractor site, BOCW site), registrations; bulk location upload with row-level errors | `backend/platform/entities.go`, `onboarding*.go`, `contracts.go` |
-| Upload data | Payroll/attendance workbook or the client's own format; column mapping with synonyms, saved templates, transforms, versioned datasets | `backend/platform/datasets.go`, `mapping_v2.go`, `mapping_rr.go` |
-| Validate | Free, Basic, Premium and Platinum tiers; the owner's 130 validation rules (statutory, logical, arithmetic) plus extras; exact decimal arithmetic; effective-dated parameters (e.g. EPF ceiling ₹15,000 → ₹25,000 from 17 Sep 2026) | `backend/compliance/rules_*.go`, `params.v1.json` |
+| Onboard | Organisation, then each location with state, establishment type and weekly off (5-day, 6-day or staggered). A client site or remote group can be merged, by hand, into the establishment that keeps the registers. | `backend/workforce/muster.go`, `backend/platform/onboarding*.go` |
+| Upload data | The Records workbook, or the client's own columns. Synonyms match first, the user confirms the rest, and the map is saved as that company's template. A leave register paints the muster. | `backend/platform/input.go`, `backend/workforce/muster.go` |
+| Validate | Starter, basic, premium and platinum. An identity or blood-group problem is an advisory and does not stop the register. A statutory failure stops it unless the preparer ticks print anyway. | `backend/compliance/rules_*.go`, `backend/compliance/advisory.go` |
 | Applicability | Per location, period and establishment type: which Acts and formats apply; old law up to 20-11-2025, Labour Code formats once a state's rules are in force, Central fallback otherwise; S&E, PT and LWF continue | `backend/compliance/resolve*.go` |
 | Registers | 701 formats (432 owner pan-India formats + 269 Karma pack formats); PDF via pinned Chromium, XLSX via template fill; Karma K watermark on prints; ZIP bundles by location, zone, Act, inspection type, period range | `backend/library`, `backend/statutory`, `backend/platform/bundles.go` |
 | Returns | Returns calendar with sources; ECR (EPF), ESIC, PT and LWF upload files | `backend/compliance/returns_pack.go`, `backend/returnsout` |
@@ -51,9 +53,12 @@ cd frontend && npm ci && npm run dev    # http://127.0.0.1:5173
 
 Or one container: `docker compose -f deploy/compose.yaml up --build`, then http://localhost:8080.
 
-Demo sign-in (synthetic-only mode seeds a demo company): `admin.demo@records.example`, also `preparer`,
-`reviewer`, `auditor`, `location` and the phase-2 personas listed in
-[PRODUCT_WALKTHROUGH.md](docs/project/PRODUCT_WALKTHROUGH.md). Password `demo-password-2026`.
+Demo sign-in on a developer machine is still the synthetic company. On staging,
+the Karma desk signs in as `pratik@karmamgmt.com`, `divya@karmamgmt.com`,
+`abhishek@karmamgmt.com`, `tejaswi@karmamgmt.com` or `sales@karmamgmt.com`,
+password `records@complymgmt@2026`.
+
+What is still open is listed in [STATUS.md](STATUS.md).
 
 ## Test it
 

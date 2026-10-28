@@ -1,45 +1,48 @@
 # Status
 
-Updated 19 October 2026. Branch `records/baseline-and-pilot`. Synthetic data only.
+Updated 28 October 2026. Branch `main`, commit `2d178f3`. Staging is
+https://staging.karmamgmt.in/records and the store there is PostgreSQL.
 
-## Done and verified (build e21f62c, evidence in docs/evidence/product-e21f62c)
+## Working on staging
 
-- v2 product on the owner's information architecture: landing, coverage, pricing, sign-up, onboarding, data,
-  validation tiers, applicability, register bundles, returns calendar and files, notices, people and access,
-  MySpace chat. 12 product journeys and 2 pilot journeys pass end to end in a browser; walkthrough video recorded.
-- 701 register/return/notice formats (432 owner pan-India + 269 Karma pack). Pinned Chromium PDF, XLSX template
-  fill, LibreOffice notice PDFs with Indic fonts.
-- Date-based regimes (old law to 20-11-2025, Labour Codes after, Central fallback, continuing S&E/PT/LWF).
-- Returns files: EPF ECR, ESIC, PT, LWF. Independent verifiers: bundle 109/109, notices PASS, ECR.
+- Sign-in, including show-password and forgot password. The Karma desk
+  (Pratik, Divya, Abhishek, Tejaswi, sales@karmamgmt.com) signs in with
+  `records@complymgmt@2026`. A duplicate email no longer stops the server.
+- Locations before data: establishment type, state, weekly off (5-day, 6-day
+  or staggered), and a manual merge of a client site or remote group into the
+  establishment that keeps the registers.
+- Upload, synonym match, then a saved company template. A leave register with
+  no day-by-day attendance becomes a muster: leave abbreviations stay, the
+  weekly off is marked, other days are present, and a wage row of 26 days is
+  brought to 26 with the difference shown as absent.
+- Validation packs. Identity problems (UAN, duplicate name, bank account,
+  blood group written as given but not a recognised group) are advisory.
+  They do not stop a register. A statutory failure stops it unless the
+  preparer ticks print anyway. The advisory has a letterhead and a short
+  list of what to do next.
+- Registers on screen and as PDF, including an older-law version and a labour
+  code version for the period. Bulk sets go to the download centre. A short
+  question is asked after a register is produced and after it is downloaded.
+- Returns calendar and the prepared files (EPF ECR, ESIC, PT, LWF). Filing
+  with the authority is recorded by the user. The product does not file.
+- Abstracts to display, and an inspector notice. Help and the role manuals
+  are behind sign-in.
 
-## Phase 2 — in progress (every MENU_CONFIG and owner-sitemap screen)
+## Not done
 
-| Workstream | Scope | State |
-|---|---|---|
-| A | Organisation, entities, portfolios, context switcher, onboarding hierarchy and bulk location upload at scale (10,000+ locations; factory, contractor, BOCW, ISMW and other establishment types) | in progress |
-| B | Approvals, run steps RUN05–RUN15, mapping, facts, requests, advisory, delivery | **complete** |
-| C | Managed service queue, support access, returns workbench | in progress |
-| D | Register builder, rule governance, sandbox, releases | in progress |
-| E | Administration, audit, credits, invoices, Razorpay adapter (test mode, fake gateway in tests) | in progress |
-| F | Validation rule catalogue (owner's 130 + statutory/logical/arithmetic extras), MW/LWF/leave tables | in progress |
-| G | Scenario matrix and E2E suite (incl. 1 / 1,000 / 10,000-location companies) | in progress |
-| H | Scope, evidence, records, insights, tasks | in progress |
+| Item | What is missing |
+|---|---|
+| Daily wages rolled up to a month | A client can already mark a rate as daily. The product does not yet multiply a daily rate by payable days, or add up amounts paid each day, and it does not save that choice on the client. |
+| Notice PDFs on staging | LibreOffice is not set (`RECORDS_SOFFICE_PATH`). Notices are produced as DOCX. Register PDFs use Chromium and are produced. |
+| Email leaving the server | The mail code is present. Staging has no SMTP account, so a reset link and an alert are not sent. |
+| Live money | Razorpay is test mode. Cheque and RTGS, with an approver and a mail to the system administrator, are not a live collection. |
+| Wages product | The handoff is a bridge in this repository. The wages service is not connected, so a restructure is not calculated here. |
+| Payroll products | Keka, greytHR, Opportune, Osource and the others are not connected. Upload and the Records template are the ways in. |
+| Another country, or a domain that is not labour | The catalogue can hold another pack. None is loaded. India labour registers, returns and notices are the pack in use. |
+| Picture tutorials | The written journey and the role manual are in the product. There is not a filmed walk-through of every screen. |
+| Legal sign-off | `legal_qualification` is false. A register from this product is not a government filing and is not certified. |
 
-Latest full run (snapshot 80f4c5c): Go 2,467 pass / 26 fail; vitest 652 pass / 21 fail. The failures are legacy
-baseline suites, one latency-budget test and frontend tests stale against phase-2 screens; being fixed. Release
-requires zero failures, a from-scratch pipeline run and a new walkthrough video.
+## Before a production cut
 
-## Blocked or needs the owner
-
-- Live payments: Razorpay account, KYC, live keys and webhook URL (code works in test mode only).
-- Hosting decision; OTP/MFA provider approval.
-- Registers Part 2 pack; Maharashtra PT due-date conflict; three leave/pay binding confirmations; Central Code
-  date (21 Nov 2025 or 8 May 2026); confirmation of D-017.
-- Official sources unreachable from the build environment (labour.gov.in, egazette, esic, clc); epfo.gov.in
-  needs allowlisting.
-- Legal review of outputs. Nothing here is legally certified.
-
-## Phase 3 (after phase 2)
-
-PostgreSQL as the running store with RLS and query plans; security scans and independent review; load and
-latency tests against the budgets in ENGINEERING_STANDARDS.md; code-quality sweep.
+Confirm notice PDFs, outbound mail, and the daily-wage rule with one real
+client file. Do not point a live Razorpay key at this staging database.
