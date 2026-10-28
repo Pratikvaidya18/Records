@@ -10,6 +10,7 @@ import RichText from '../components/admin/RichText.vue';
 import {session} from '../api.js';
 import {route} from '../router.js';
 import {SCREENS, MENUS, IMPLEMENTATION, UNAVAILABLE_REASON, statusOf, screenHref, access, P} from '../nav.js';
+import HelpCentre from '../components/HelpCentre.vue';
 
 const STATUS = {live: {label: 'Available', cls: 'r-ok'}, partial: {label: 'Partly available', cls: 'r-teal'}, unavailable: {label: 'Unavailable', cls: 'r-warn'}};
 loadCopy(); // phase 2 E
@@ -51,6 +52,8 @@ const diag = computed(() => `records-v2 · ${route.path} · ${new Date().toISOSt
         <p class="r-xs r-muted">All demonstration data is synthetic. Checkout runs in test mode; no real payment is taken. Outputs are prepared from your data; legal certification remains with your compliance reviewer.</p>
       </section>
     </div>
+
+    <HelpCentre />
 
     <section class="r-card r-flush r-section" aria-labelledby="h-status">
       <div class="r-card-head">

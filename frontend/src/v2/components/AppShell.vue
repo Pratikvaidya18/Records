@@ -16,10 +16,12 @@ import {sidebar, access, MENUS, SCREENS, P, OWNER_PARENT} from '../nav.js';
 import {iconFor} from '../icons.js';
 import {inlineFor, chatBus} from '../inline.js';
 import {TIER_SHORT, orgKindLabel, periodLabel} from '../constants.js';
+import HelpDrawer from './HelpDrawer.vue';
 
 const open = ref(false);
+const helpOpen = ref(false);
 const signingOut = ref(false);
-watch(() => route.full, () => { open.value = false; });
+watch(() => route.full, () => { open.value = false; helpOpen.value = false; });
 // A sidebar click answered inline on MySpace closes the mobile drawer too.
 watch(() => chatBus.seq, () => { open.value = false; });
 
@@ -28,7 +30,11 @@ watch(() => chatBus.seq, () => { open.value = false; });
 const mq = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 1200px)') : null;
 const wide = ref(Boolean(mq?.matches));
 const onMq = e => { wide.value = e.matches; };
-const onKey = e => { if (e.key === 'Escape' && open.value) { open.value = false; document.querySelector('.r-app-menu')?.focus(); } };
+const onKey = e => {
+  if (e.key !== 'Escape') return;
+  if (helpOpen.value) { helpOpen.value = false; return; }
+  if (open.value) { open.value = false; document.querySelector('.r-app-menu')?.focus(); }
+};
 onMounted(() => {
   if (store.datasets === null) refreshDatasets().catch(() => {});
   if (store.bundles === null) refreshBundles().catch(() => {});
@@ -86,6 +92,7 @@ async function signOut() {
       </div>
       <div class="r-top-user">
         <NotificationBell />
+        <button type="button" class="r-btn r-ghost r-sm" aria-label="Help for this page" aria-haspopup="dialog" :aria-expanded="helpOpen" @click="helpOpen = true"><Icon name="help" :size="17" /><span class="r-hide-sm">Help</span></button>
         <span class="r-hide-sm r-top-who">{{ session.user?.name || session.user?.email }}<small v-if="access.roleLabel">{{ access.roleLabel }}</small></span>
         <span class="r-avatar" aria-hidden="true">{{ initials }}</span>
         <button type="button" class="r-btn r-sm r-signout" :disabled="signingOut" @click="signOut"><Icon name="logout" :size="17" /><span>{{ signingOut ? 'Signing out…' : 'Sign out' }}</span></button>
@@ -120,6 +127,7 @@ async function signOut() {
         </div>
       </div>
     </div>
+    <HelpDrawer v-if="helpOpen" @close="helpOpen = false" />
   </div>
 </template>
 <style>
