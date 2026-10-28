@@ -50,7 +50,7 @@ test('data: 422 upload shows the per-row error table and imports nothing', async
   expect(table.findAll('tbody tr')).toHaveLength(2);
   expect(w.text()).toContain('Nothing was imported');
   expect(w.find('a[href="/api/v2/templates/input.xlsx"]').exists()).toBe(true);
-  expect(link(w, 'Open classic mapping workspace').attributes('href')).toBe('/records/workspace/classic-mapping');
+  expect(link(w, 'Map your own file').attributes('href')).toBe('/records/workspace/runs/new/mapping');
   w.unmount();
 });
 

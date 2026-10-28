@@ -31,7 +31,15 @@ func init() {
 			add = append(add, "changelog.read")
 		}
 		switch id {
-		case "platform_admin", "privacy_admin":
+		case "platform_admin":
+			// The system head prepares a run the same way a company does:
+			// read the dataset list, upload the Records workbook, map a
+			// client's own file, and produce registers.
+			add = append(add, "audit.platform")
+			add = append(add, readCaps...)
+			add = append(add, prepareCaps...)
+			add = append(add, "mapping.write", "location.manage", "client.read")
+		case "privacy_admin":
 			add = append(add, "audit.platform")
 		case "support_operator":
 			add = append(add, "audit.read")

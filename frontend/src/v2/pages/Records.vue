@@ -71,12 +71,14 @@ const locLabel = computed(() => {
 });
 const periodsLabel = computed(() => !run.periods.length ? 'No period' : run.periods.length === 1 ? periodLabel(run.periods[0])
   : `${periodLabel(runFrom.value)} → ${periodLabel(runTo.value)} (${run.periods.length})`);
+const datasetChoice = computed({get: () => run.datasetId, set: id => setRunDataset(id)});
 function uploaded(ds) {
   if (!ds?.id) return;
   if (!Array.isArray(store.datasets)) store.datasets = [];
-  if (!store.datasets.some(d => d.id === ds.id)) store.datasets.unshift(ds);
+  store.datasets = [ds, ...store.datasets.filter(d => d.id !== ds.id)];
+  run.datasetId = '';
   setRunDataset(ds.id);
-  if (!run.periods.length && Array.isArray(ds.periods) && ds.periods.length) run.periods = [ds.periods.at(-1)];
+  if (Array.isArray(ds.periods) && ds.periods.length) run.periods = [ds.periods.at(-1)];
 }
 function reloadData() {
   refreshDatasets().catch(() => {});
@@ -187,14 +189,14 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
     <template v-else-if="slug === 'sources'">
       <section class="r-card r-raised" aria-labelledby="r-src-h">
         <h2 id="r-src-h">Which data?</h2>
-        <p class="r-small r-muted">Use a dataset you already have, or upload a workbook in the Records template. Blank cells stay “not supplied”; they are never read as zero. Connecting an API is not available in this build.</p>
+        <p class="r-small r-muted">Choose a dataset, or upload the Records workbook below. A file in any other layout is mapped on the next step, not here.</p>
         <fieldset v-if="datasets.length">
-          <legend class="r-label">Existing datasets</legend>
+          <legend class="r-label">Datasets</legend>
           <div class="r-src-list">
             <label v-for="d in datasets" :key="d.id" class="r-kind" :class="{sel: run.datasetId === d.id}">
-              <input type="radio" name="run-dataset" :value="d.id" :checked="run.datasetId === d.id" @change="setRunDataset(d.id)" />
+              <input type="radio" name="run-dataset" :value="d.id" v-model="datasetChoice" />
               <span><strong>{{ d.name }} <span v-if="d.origin === 'sample'" class="r-demo-chip">Synthetic demo data</span></strong>
-                <small>{{ num(d.employee_count) }} employees · {{ sortPeriods(d.periods).map(periodLabel).join(', ') || 'no periods' }} · added {{ dateLabel(d.created_at) }}</small></span>
+                <small>{{ num(d.employee_count) }} employees · {{ sortPeriods(d.periods).map(periodLabel).join(', ') || 'no wage month in the file' }}{{ run.datasetId === d.id ? ' · selected for this run' : '' }}</small></span>
             </label>
           </div>
         </fieldset>

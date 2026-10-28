@@ -35,6 +35,7 @@ async function upload() {
     emit('uploaded', ds);
   } catch (e) {
     if (e.status === 422 && Array.isArray(e.body?.errors)) uploadErrors.value = e.body.errors;
+    else if (e.status === 403) error.value = {message: 'This sign-in is not allowed to upload a dataset. Sign out and sign in again if you were just given that right, or use the company account that prepares the registers.'};
     else error.value = e;
   } finally { uploading.value = false; }
 }
@@ -45,29 +46,26 @@ async function upload() {
     <ApiAlert :error="error" @dismiss="error = null" />
     <div class="r-data-top">
       <section class="r-card" aria-labelledby="r-up-h">
-        <h2 id="r-up-h">Upload a dataset</h2>
+        <h2 id="r-up-h">Records workbook</h2>
+        <p class="r-small r-muted">Use this only for the Records workbook. A payroll file in any other layout is not accepted here.</p>
         <ol class="r-small r-muted r-up-steps">
-          <li><a href="/api/v2/templates/input.xlsx" download>Download the Records input template</a> (sheets: Locations, Employees, Monthly, Attendance, Events, and optional Accidents and Maternity).</li>
-          <li>Fill it from your payroll and attendance exports.</li>
-          <li>Upload the .xlsx (or a .csv in the same layout).</li>
+          <li><a href="/api/v2/templates/input.xlsx" download>Download the Records workbook</a>.</li>
+          <li>Fill the sheets from your payroll and attendance.</li>
+          <li>Upload it. It becomes the dataset for this run.</li>
         </ol>
         <form class="r-up-form" @submit.prevent="upload">
-          <label class="r-field"><span>Workbook</span><input ref="fileInput" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" @change="pick" aria-describedby="r-up-hint" /></label>
+          <label class="r-field"><span>Records workbook</span><input ref="fileInput" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" @change="pick" aria-describedby="r-up-hint" /></label>
           <p id="r-up-hint" class="r-xs r-muted">
-            <template v-if="badType"><span class="r-field-error">Choose an .xlsx or .csv file.</span></template>
+            <template v-if="!can('source.write')"><span class="r-field-error">This sign-in cannot upload. Sign out and sign in again, or use the company account.</span></template>
+            <template v-else-if="badType"><span class="r-field-error">Choose an .xlsx or .csv file.</span></template>
             <template v-else-if="tooBig"><span class="r-field-error">This file is larger than 10 MB, the upload limit.</span></template>
             <template v-else-if="file">{{ file.name }} · {{ (file.size / 1024).toFixed(0) }} KB</template>
             <template v-else>No file chosen.</template>
           </p>
-          <button type="submit" class="r-btn r-primary" :disabled="!file || uploading || tooBig || badType || !can('source.write')">{{ uploading ? 'Uploading…' : 'Upload and check' }}</button>
+          <button type="submit" class="r-btn r-primary" :disabled="!file || uploading || tooBig || badType || !can('source.write')">{{ uploading ? 'Uploading…' : 'Upload and use this dataset' }}</button>
         </form>
-        <p v-if="notice" class="r-alert r-ok" role="status">{{ notice }}</p>
-      </section>
-      <section class="r-card r-soft-card" aria-labelledby="r-own-h">
-        <h2 id="r-own-h">This file is in your own layout</h2>
-        <p class="r-small r-muted">Upload it on the next step. Headings we already know are matched. You confirm only the ones we are not sure about, then the file becomes a dataset.</p>
-        <RLink :to="P.run('mapping')" class="r-btn r-primary">Upload your own file</RLink>
-        <p class="r-xs r-muted r-m0">The older field-by-field screen is still there. <RLink to="/records/workspace/classic-mapping">Open classic mapping workspace</RLink></p>
+        <p v-if="notice" class="r-alert r-ok" role="status">{{ notice }} This dataset is selected for the run.</p>
+        <p class="r-small r-muted">Not the Records workbook? <RLink :to="P.run('mapping')">Map your own file</RLink>. Known headings are matched there.</p>
       </section>
     </div>
 
@@ -79,7 +77,7 @@ async function upload() {
           <tbody><tr v-for="(e, i) in uploadErrors" :key="i"><td>{{ e.sheet || '—' }}</td><td class="r-num">{{ e.row ?? '—' }}</td><td>{{ e.column || '—' }}</td><td>{{ e.message }}</td></tr></tbody>
         </table>
       </div>
-      <p class="r-small r-muted r-card-body">Fix these rows in your workbook and upload it again. If this is your own payroll file, it will not match the Records workbook. Use <RLink :to="P.run('mapping')">Upload your own file</RLink> instead. The classic screen does not become a dataset for this run.</p>
+      <p class="r-small r-muted r-card-body">Nothing was saved. Fix these rows, or <RLink :to="P.run('mapping')">map your own file</RLink> if this is not the Records workbook.</p>
     </section>
   </div>
 </template>
