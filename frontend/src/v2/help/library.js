@@ -25,8 +25,9 @@ export const JOURNEYS = [
     what: 'Registers follow the location. Each site needs its state or union territory, the type of establishment, and the appropriate government. A factory, a shop or establishment, a construction site, and a contractor site do not keep the same forms.',
     steps: [
       {screen: 'Company profile', see: 'The legal name and how the organisation is set up.', do: 'Confirm the name that should appear on the register. This is not a government registration.'},
-      {screen: 'Locations', see: 'A list of sites, or an empty list.', do: 'Add each office, factory, or site. You can type them or upload a list.'},
-      {screen: 'One location', see: 'State, district or city, PIN if you have it, establishment type, and appropriate government.', do: 'If the PIN is unknown, choose the city, district, and state. Do not guess a PIN.'},
+      {screen: 'Locations', see: 'A list of sites, or an empty list.', do: 'Add each office, factory, or site that is a real establishment. You can type them or upload a list. A client site or a remote group with no address is not its own establishment.'},
+      {screen: 'One location', see: 'State, district or city, PIN if you have it, establishment type, and appropriate government.', do: 'If the PIN is unknown, choose the city, district, and state. Do not guess a PIN. A person who travels, or works from home, stays on the establishment they are on the rolls of. Do not add a location for each city they open a laptop in.'},
+      {screen: 'Merge', see: 'A tick on each place, and a choice of the establishment that keeps the registers.', do: 'Tick the client sites and remote groups that have no Shops & Establishments licence. Choose the establishment that has the address. Merge only when you mean to. Their people are then printed on that establishment’s registers. Separate puts the place back. Nothing is merged for you.'},
       {screen: 'Applicability', see: 'How many registers, returns, and abstracts apply to the places you named.', do: 'Read the list. If a form is not on file for that state, the screen says so. It does not invent one.'},
     ],
   },
@@ -54,7 +55,8 @@ export const JOURNEYS = [
     what: 'Checks compare the rows you supplied with the rules in the pack you chose. A higher pack checks more. The report says what was checked, what failed, and what this pack does not cover. It is an advisory on your data. It is not a legal opinion and it does not file anything.',
     steps: [
       {screen: 'Choose the pack', see: 'The checks included in your plan, and any wider pack you can add.', do: 'Read what is not included. A starter pack must not be described as a full wage review.'},
-      {screen: 'Run', see: 'A count of rows and the findings.', do: 'Open each finding. Fix the source, or record why you are leaving it.'},
+      {screen: 'Run', see: 'A count of rows and the findings.', do: 'Open each finding. Fix the source, or record why you are leaving it. A starter finding does not stop the register. It is printed on the register and in the advisory. Only a statutory finding stops that register.'},
+      {screen: 'Apprentices, interns, NAPS and NATS', see: 'A warning named ENG-001, and the people it names.', do: 'These people are left off the ordinary employment registers. An apprentice register still includes them. A person who may edit rules can include them again. That choice applies to every client.'},
       {screen: 'Advisory', see: 'A written report of failures and the next step.', do: 'Download it if you need to show what was and was not checked. Wage restructuring, where it applies, is handed to the wages product. It is not calculated here by treating a blank as zero.'},
     ],
   },
@@ -66,7 +68,7 @@ export const JOURNEYS = [
     who: 'The preparer, and anyone who may download an approved copy.',
     what: 'After locations, mapping, and the checks you chose, you can produce one register or a set: by period, Act, state, or location. You can read a register on screen and download the PDF. A spreadsheet is not in the pack until a different person has approved that request.',
     steps: [
-      {screen: 'What can be produced', see: 'Registers the data can fill, and registers still missing a fact.', do: 'Produce only what is ready, or go back and supply the missing fact. Do not expect a form the state does not have on file.'},
+      {screen: 'What can be produced', see: 'Registers the data can fill, and registers still missing a fact.', do: 'Produce only what is ready, or go back and supply the missing fact. Do not expect a form the state does not have on file. A place you merged does not get its own set. Its people are on the establishment you chose.'},
       {screen: 'Generate', see: 'One register, or a bulk set, and the old-law or labour-code version for that period.', do: 'Choose the period. A month before the labour codes uses the older form where that form is on file.'},
       {screen: 'On screen', see: 'The register for the filter you set.', do: 'Read it. If a column is not in the form, it is not printed.'},
       {screen: 'Download centre', see: 'Packs by period, Act, state, and location.', do: 'Take the PDF from here. If you need a spreadsheet, request it. You cannot approve your own request.'},
@@ -174,6 +176,7 @@ export const MANUALS = [
     chapters: [
       chapter('What you are responsible for', [
         'You confirm each location before anyone uploads a month. Without the state, the establishment type, and the appropriate government, the product cannot say which registers apply.',
+        'A client site or a remote group with no Shops & Establishments licence is not a second establishment. On Locations, merge it into the office or factory that has the address. You can separate it later.',
         'You decide who may prepare, who may approve, and who may only read. An auditor is read-only.',
       ]),
       chapter('The month, in order', [
@@ -194,7 +197,8 @@ export const MANUALS = [
     chapters: [
       chapter('Your path', [
         'Open the run, choose the period and the locations, upload the file, and accept the column match only where you agree.',
-        'Run the checks. Read the advisory. Produce the registers that the data can fill. Leave the others listed as not ready.',
+        'Run the checks. A starter failure still lets the register print, with the anomaly on the advisory. A statutory failure stops that register until it is fixed.',
+        'Produce the registers that the data can fill. Leave the others listed as not ready. Apprentices, interns, NAPS and NATS are not on an ordinary employment register.',
       ]),
       chapter('If you are unsure of a column', [
         'Do not guess. Ask for help from Karma if your role allows it. A human can tell you which field is right before you save the template.',
@@ -252,6 +256,7 @@ export const MANUALS = [
     chapters: [
       chapter('Before you upload', [
         'Open the client, not your own firm. Confirm that client’s locations. A file for one client must not be mapped with another client’s template.',
+        'Where the client has twenty places and addresses for only some of them, merge the rest into the establishments that keep the registers. Do this on Locations, by hand.',
         'Hand a finished pack back to the client’s reviewer. Your preparation is not their approval.',
       ]),
     ],
@@ -263,8 +268,8 @@ export const MANUALS = [
     audience: 'You keep records for your own workers at a principal employer’s site.',
     chapters: [
       chapter('Sites and workers', [
-        'Each client site is a location. The establishment type and the state are the principal site’s, not your head office, when the form follows the site.',
-        'Map workers to the site they actually worked. A register for the wrong site is the wrong register.',
+        'Each place the workers attend can be a location. If that place has no Shops & Establishments licence of its own, merge it into the establishment whose registers should carry those workers.',
+        'Map workers to the place they actually worked. After a merge, they are printed on the establishment you chose, not as a separate shop in that state.',
       ]),
     ],
   },
@@ -324,6 +329,7 @@ export const MANUALS = [
       ]),
       chapter('Formats and rules', [
         'Use the register editor and the rule release path. A change for one client stays on that client until you deliberately adopt it more widely.',
+        'Rule ENG-001 leaves apprentices, interns, NAPS and NATS off ordinary employment registers. Switching it off puts them back on every client’s employment registers. An apprentice register is not affected.',
         'Tomorrow’s notification is a data change, not a new program, when the rule already exists. You publish the new date and the new rate. You do not rewrite the product.',
       ]),
     ],

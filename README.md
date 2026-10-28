@@ -86,6 +86,7 @@ Full commands: [RUNBOOK.md](docs/project/RUNBOOK.md).
 - [docs/project/GAPS_AND_BLOCKERS.md](docs/project/GAPS_AND_BLOCKERS.md) — open gaps and owner actions
 - [docs/project/CONTRACTS_PHASE2.md](docs/project/CONTRACTS_PHASE2.md), [SITEMAP_CROSSWALK.md](docs/project/SITEMAP_CROSSWALK.md) — screen-by-screen build plan
 - [docs/project/WORKLOG.md](docs/project/WORKLOG.md) — durable work log
+- [docs/research/PLACES_AND_PEOPLE.md](docs/research/PLACES_AND_PEOPLE.md) — which place is an establishment, how a user merges a client site or a remote group, and who is left off an employment register
 
 ## Limits
 

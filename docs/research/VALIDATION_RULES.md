@@ -2,14 +2,14 @@
 
 Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (run `RECORDS_UPDATE_DOCS=1 go test ./compliance -run TestRuleDocs`). Do not edit by hand.
 
-**289 rules**: 130 owner rules (canonical ids from the owner's rule workbooks) and 159 Records extensions (origin `records_extension`).
+**290 rules**: 130 owner rules (canonical ids from the owner's rule workbooks) and 160 Records extensions (origin `records_extension`).
 
 | Tier | Rules in the tier | Rules a plan at this tier runs |
 |---|---|---|
-| free | 113 | 113 |
-| basic | 87 | 200 |
-| premium | 86 | 286 |
-| platinum | 3 | 289 |
+| free | 114 | 114 |
+| basic | 87 | 201 |
+| premium | 86 | 287 |
+| platinum | 3 | 290 |
 
 | Family | Rules |
 |---|---|
@@ -38,11 +38,11 @@ Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (r
 | Register completeness (`register_completeness`) | 21 |
 | Returns and reconciliation (`returns_reconciliation`) | 20 |
 | Anomalies and risk (`cross_period_anomaly`) | 9 |
-| Data quality (`data_quality`) | 18 |
+| Data quality (`data_quality`) | 19 |
 
 | Implementation status | Rules |
 |---|---|
-| implemented | 280 |
+| implemented | 281 |
 | not_applicable | 1 |
 | not_checkable | 5 |
 | payroll_engine | 3 |
@@ -50,7 +50,7 @@ Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (r
 | Rule provenance status | Rules |
 |---|---|
 | corroborated_secondary | 75 |
-| engineering_default | 83 |
+| engineering_default | 84 |
 | owner_supplied_unverified | 131 |
 
 ## Result states
@@ -59,7 +59,7 @@ Each rule reports one outcome per run: **passed** (evaluated on every applicable
 
 ## Owner flags
 
-* **stop_run_flag = Y** (INTE-001, INTE-002, MAPP-021, MAPP-023, PAYR-026): a failure sets `run_blocked` on the report; bundle generation refuses every register for the affected location and period with the rule id and message.
+* **stop_run_flag = Y** (INTE-001, INTE-002, MAPP-021, MAPP-023, PAYR-026): a starter failure is an anomaly. The register still prints, with a warning, and the anomaly is in the advisory report. A statutory check (Basic tier or above) with this flag still refuses the register it applies to.
 * **register_blocking_flag = Y**: a failure blocks the registers in `registers_blocked` (matched to formats by Act and title, e.g. "PF Register" → EPF formats) for the affected location and period; the bundle item fails with the rule id and message.
 * **active_flag = N**: listed, not run (RETN-141..143, which are also payroll-engine scope).
 * **severity "N/A (Payroll Engine)"** (RETN-141..143): reported "not applicable: payroll engine scope", never passed.
@@ -366,6 +366,7 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 | DQ-012 | records_extension | data_quality | Mapping | Aadhaar stored masked | free | critical |  | Aadhaar Act 2016 s.29; Aadhaar (Data Security) Regulations 2016; DPDP Act 2023 (minimisation) | Records privacy rule (V12) | engineering_default |  | ruleDQ012 | TestRuleCases/DQ-012 | implemented |
 | DQ-013 | records_extension | data_quality | Mapping | Month record period listed in the dataset | free | warning |  | Records data integrity (legacy PERIOD_MISMATCH) | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleDQ013 | TestRuleCases/DQ-013 | implemented |
 | DQ-014 | records_extension | data_quality | Mapping | Optional numeric facts parse | free | error |  | Records data integrity (V05) | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleDQ014 | TestRuleCases/DQ-014 | implemented |
+| ENG-001 | records_extension | data_quality | Identity/Master | Apprentice, intern, NAPS or NATS on an employment register | free | warning |  | Apprentices Act, 1961; Apprenticeship Rules; NAPS and NATS. An apprentice is not an employee for the ordinary employment registers. | Records engagement rule | engineering_default |  | ruleENG001 | TestRuleCases/ENG-001 | implemented |
 
 ## Cross-map: owner rules → implementation → tests
 

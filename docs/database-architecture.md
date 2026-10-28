@@ -2,7 +2,7 @@
 
 Decision date: 28 October 2026.
 
-This records the database agreed for Registers, Records and Returns. It amends the reading of the registers BRD and PRD. It does not replace them.
+This records the database agreed for Registers, Records and Returns. It amends the reading of the registers BRD and PRD. It does not replace them. How a place is merged into an establishment, and who is left off an employment register, is in [docs/research/PLACES_AND_PEOPLE.md](research/PLACES_AND_PEOPLE.md).
 
 ## Boundary
 
