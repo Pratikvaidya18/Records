@@ -17,7 +17,7 @@ import {errorList, label} from './ui.js';
 
 const d = ref(null), loading = ref(true), error = ref(null), errs = ref([]), herrs = ref([]), notice = ref(''), busy = ref(''), editing = ref(false), noClient = ref(false);
 const eng = reactive({scope: '', services: [], start_date: '', end_date: '', client_contacts: [], preparer_id: '', reviewer_id: '', note: ''});
-const hf = reactive({to_user_id: '', subject: 'source_data', note: '', assign_as: ''});
+const hf = reactive({to_user_id: '', subjects: ['source_data'], note: '', assign_as: ''});
 let initial = '';
 useUnsaved('engagement', 'Engagement form', () => editing.value && JSON.stringify(eng) !== initial, () => { editing.value = false; });
 useUnsaved('handoff', 'Handoff note', () => Boolean(hf.note.trim()), () => { hf.note = ''; });
@@ -83,12 +83,13 @@ async function saveEng() {
 async function handoff() {
   herrs.value = [];
   if (!hf.to_user_id) { herrs.value = ['Choose who receives the handoff.']; return; }
+  if (!hf.subjects.length) { herrs.value = ['Tick at least one thing to hand off.']; return; }
   if (target.value && !target.value.has_access && !hf.assign_as) { herrs.value = [`${target.value.name} cannot open this client yet. ${d.value.can_manage ? 'Hand off as preparer or reviewer to give access.' : 'Ask an administrator to assign them.'}`]; return; }
   busy.value = 'handoff';
   try {
     const h = await api(`/clients/${encodeURIComponent(c.value.id)}/handoffs`, {method: 'POST', body: {...hf}});
     notice.value = `Handed ${label(h.subject).toLowerCase()} to ${h.to_name}. They see it in their portfolio; no email is sent.`;
-    Object.assign(hf, {to_user_id: '', note: '', assign_as: ''}); await load();
+    Object.assign(hf, {to_user_id: '', subjects: ['source_data'], note: '', assign_as: ''}); await load();
   } catch (err) { herrs.value = errorList(err); } finally { busy.value = ''; }
 }
 async function ack(h) {
@@ -174,7 +175,7 @@ async function workOn() {
             <div v-if="herrs.length" class="r-alert r-err" role="alert"><ul class="o-errlist"><li v-for="m in herrs" :key="m">{{ m }}</li></ul></div>
             <div class="r-form-grid">
               <label class="r-field"><span>Hand to</span><select id="ho-to" v-model="hf.to_user_id"><option value="">Choose a member…</option><option v-for="t in d.handoff_targets" :key="t.id" :value="t.id">{{ t.name }} — {{ t.role_label }}{{ t.has_access ? '' : ' (no access yet)' }}</option></select></label>
-              <label class="r-field"><span>What</span><select id="ho-subject" v-model="hf.subject"><option v-for="s in d.subjects" :key="s" :value="s">{{ label(s) }}</option></select></label>
+              <fieldset class="r-field"><legend>What <span class="r-muted">tick one or many</span></legend><div class="r-row" style="flex-wrap:wrap;gap:10px"><label v-for="s in d.subjects" :key="s"><input type="checkbox" :value="s" v-model="hf.subjects" /> {{ label(s) }}</label></div></fieldset>
             </div>
             <label v-if="d.can_manage" class="r-field"><span>Also make them responsible as</span><select id="ho-assign" v-model="hf.assign_as"><option value="">No change to the engagement</option><option value="preparer">Preparer</option><option value="reviewer">Reviewer</option></select></label>
             <label class="r-field"><span>Note</span><textarea id="ho-note" v-model="hf.note" rows="2" maxlength="600" placeholder="What is done, what is left"></textarea></label>
@@ -182,7 +183,7 @@ async function workOn() {
           </form>
           <ol class="o-timeline r-section" data-test="handoff-log">
             <li v-for="h in d.handoffs" :key="h.id">
-              <strong>{{ h.from_name }}</strong> → <strong>{{ h.to_name }}</strong> · {{ label(h.subject) }} <span v-if="h.assign_as" class="r-badge r-info">as {{ h.assign_as }}</span>
+              <strong>{{ h.from_name }}</strong> → <strong>{{ h.to_name }}</strong> · {{ (h.subjects && h.subjects.length ? h.subjects : String(h.subject||"").split(",")).map(label).join(", ") }} <span v-if="h.assign_as" class="r-badge r-info">as {{ h.assign_as }}</span>
               <div class="o-when">{{ dateLabel(h.created_at) }} · <span class="r-badge" :class="h.status === 'open' ? 'r-warn' : 'r-ok'">{{ h.status === 'open' ? 'Open' : 'Acknowledged ' + dateLabel(h.acknowledged_at) }}</span></div>
               <p v-if="h.note" class="r-small r-m0">“{{ h.note }}”</p>
               <button v-if="h.status === 'open' && h.to_user_id === session.user?.id" type="button" class="r-btn r-sm" :disabled="busy === h.id" data-test="ack" @click="ack(h)">Acknowledge</button>

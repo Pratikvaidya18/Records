@@ -115,6 +115,7 @@ type Handoff struct {
 	ToUserID       string     `json:"to_user_id"`
 	ToName         string     `json:"to_name"`
 	Subject        string     `json:"subject"`
+	Subjects       []string   `json:"subjects,omitempty"`
 	Note           string     `json:"note,omitempty"`
 	AssignAs       string     `json:"assign_as,omitempty"` // "" | preparer | reviewer
 	Status         string     `json:"status"`              // open | acknowledged

@@ -518,10 +518,11 @@ func (s *Server) handleCreateHandoff(w http.ResponseWriter, r *http.Request, p p
 		return ae
 	}
 	var in struct {
-		ToUserID string `json:"to_user_id"`
-		Subject  string `json:"subject"`
-		Note     string `json:"note"`
-		AssignAs string `json:"assign_as"`
+		ToUserID string   `json:"to_user_id"`
+		Subject  string   `json:"subject"`
+		Subjects []string `json:"subjects"`
+		Note     string   `json:"note"`
+		AssignAs string   `json:"assign_as"`
 	}
 	if e := decodeJSON(r, &in); e != nil {
 		return e
@@ -537,9 +538,24 @@ func (s *Server) handleCreateHandoff(w http.ResponseWriter, r *http.Request, p p
 	} else if to.ID == a.User.ID {
 		errs = append(errs, "you cannot hand work off to yourself")
 	}
-	if !contains(handoffSubjects, in.Subject) {
-		errs = append(errs, "subject must be one of "+strings.Join(handoffSubjects, ", "))
+	chosen := in.Subjects
+	if len(chosen) == 0 && in.Subject != "" {
+		chosen = []string{in.Subject}
 	}
+	var clean []string
+	seen := map[string]bool{}
+	for _, s := range chosen {
+		if !contains(handoffSubjects, s) || seen[s] {
+			continue
+		}
+		seen[s] = true
+		clean = append(clean, s)
+	}
+	if len(clean) == 0 {
+		errs = append(errs, "tick at least one thing to hand off")
+	}
+	in.Subjects = clean
+	in.Subject = strings.Join(clean, ",")
 	note, okN := cleanText(in.Note, 600)
 	if !okN {
 		errs = append(errs, "note must be plain text (max 600 characters)")
@@ -596,7 +612,7 @@ func (s *Server) handleCreateHandoff(w http.ResponseWriter, r *http.Request, p p
 		}
 	}
 	h := Handoff{ID: newID("hof_"), OrgID: a.Org.ID, EntityID: ent.ID, FromUserID: a.User.ID, FromName: a.User.Name,
-		ToUserID: to.ID, ToName: to.Name, Subject: in.Subject, Note: note, AssignAs: in.AssignAs, Status: "open", CreatedAt: now}
+		ToUserID: to.ID, ToName: to.Name, Subject: in.Subject, Subjects: in.Subjects, Note: note, AssignAs: in.AssignAs, Status: "open", CreatedAt: now}
 	if err := s.repo.PutHandoff(h); err != nil {
 		return repoErr(err)
 	}
