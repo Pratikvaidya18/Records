@@ -235,6 +235,10 @@ CREATE TABLE IF NOT EXISTS records.subscription (
  bundles_used int NOT NULL DEFAULT 0 CHECK (bundles_used >= 0)
 );
 
+ALTER TABLE records.dataset ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE records.employee ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE records.subscription ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
+
 CREATE TABLE IF NOT EXISTS records.audit_event (
  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
  tenant_id text NOT NULL REFERENCES records.tenant (id),

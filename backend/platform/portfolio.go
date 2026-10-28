@@ -116,8 +116,8 @@ type portfolioClientRow struct {
 }
 
 func (s *Server) requireConsultant(a *authCtx) *apiError {
-	if a.Org.Kind != "consultant" {
-		return errf(http.StatusNotFound, "not_a_consultant", "client portfolios exist only in consultant organisations")
+	if a.Org.Kind != "consultant" && a.Org.Kind != "karma" {
+		return errf(http.StatusNotFound, "not_a_consultant", "client portfolios exist only for a consultant or a Karma vertical desk")
 	}
 	return nil
 }

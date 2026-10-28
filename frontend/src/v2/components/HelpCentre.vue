@@ -36,6 +36,12 @@ watch(manuals, list => { if (!list.some(m => m.id === openManual.value)) openMan
       <p>{{ journey.what }}</p>
       <p class="r-small"><strong>Who this is for.</strong> {{ journey.who }}</p>
     </article>
+    <figure class="r-card r-section-sm">
+      <figcaption class="r-xs r-muted">Spoken lesson for this journey. It is not a recording of a filing, and nothing is submitted.</figcaption>
+      <video class="r-help-video" controls preload="metadata" :src="'/assets/help/' + journey.id + '.mp4'" :key="journey.id">
+        Your browser cannot play this lesson. The written steps below say the same thing.
+      </video>
+    </figure>
     <TutorialPlayer :title="journey.title" :steps="journey.steps" />
   </section>
 
@@ -67,4 +73,5 @@ watch(manuals, list => { if (!list.some(m => m.id === openManual.value)) openMan
 <style>
 .r-help-picks{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
 .r-help-picks .r-btn{text-align:left}
+.r-help-video{display:block;width:100%;max-height:420px;margin-top:10px;background:var(--r-head);border-radius:var(--r-radius)}
 </style>

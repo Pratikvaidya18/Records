@@ -70,8 +70,11 @@ async function remove(l) {
 <template>
   <div>
     <div class="r-page-head">
-      <div><h1>Locations</h1><p>Each establishment or site. State and establishment type decide which registers can apply.</p></div>
-      <button v-if="can('location.manage')" type="button" class="r-btn r-primary" :disabled="editing === 'new'" @click="startAdd">Add location</button>
+      <div><h1>Locations</h1><p>Each establishment or site. State and establishment type decide which registers can apply. Add one site, or upload the workbook for many.</p></div>
+      <div v-if="can('location.manage')" class="r-row">
+        <RLink to="/records/workspace/organizations/current/locations/upload" class="r-btn" data-test="locations-bulk">Bulk upload</RLink>
+        <button type="button" class="r-btn r-primary" :disabled="editing === 'new'" @click="startAdd">Add location</button>
+      </div>
     </div>
     <ApiAlert :error="error" @dismiss="error = null" />
     <p v-if="notice" class="r-alert r-ok" role="status">{{ notice }}</p>
@@ -89,7 +92,7 @@ async function remove(l) {
         <span class="r-xs r-muted" data-test="locations-count">{{ filtered ? `${total.toLocaleString('en-IN')} of ${inScope.toLocaleString('en-IN')}` : inScope.toLocaleString('en-IN') }} location{{ inScope === 1 ? '' : 's' }}</span>
       </div>
       <p v-if="loading" class="r-empty" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading locations…</p>
-      <div v-else-if="!inScope" class="r-empty"><strong>No locations yet</strong>Add your first establishment, or load the demo company from <RLink to="/records/onboarding">Get started</RLink>.</div>
+      <div v-else-if="!inScope" class="r-empty"><strong>No locations yet.</strong> Add one establishment, or <RLink v-if="can('location.manage')" to="/records/workspace/organizations/current/locations/upload">upload a workbook</RLink><template v-else>ask an administrator to add them</template>. The template is on the upload page.</div>
       <div v-else class="r-table-wrap" tabindex="0" role="region" aria-label="Locations table">
         <table class="r-table">
           <thead><tr><th scope="col">Location</th><th scope="col">State / city</th><th scope="col">Zone</th><th scope="col">Establishment types</th><th scope="col">Contractor details</th><th scope="col">Registrations</th><th scope="col"><span class="r-sr">Actions</span></th></tr></thead>

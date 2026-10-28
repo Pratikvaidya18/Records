@@ -429,12 +429,26 @@ func (s *Server) defaultEntity(orgID string) (Entity, error) {
 	return Entity{}, ErrNotFound
 }
 
+// portfolioDesk is an organisation that keeps many clients and must pick one
+// before a run. A consultant always does. A Karma org does only for a role
+// that holds the client portfolio (the vertical head), so a service operator
+// is not blocked.
+func portfolioDesk(a *authCtx) bool {
+	if a == nil {
+		return false
+	}
+	if a.Org.Kind == "consultant" {
+		return true
+	}
+	return a.Org.Kind == "karma" && a.can("client.read")
+}
+
 // applyWorkContext narrows the caller's location scope to the active
 // entity (called by authenticate for every signed-in request).
 func (s *Server) applyWorkContext(a *authCtx) {
 	a.roleLocs = append([]string(nil), a.LocationIDs...)
 	ctx, _ := s.repo.WorkContext(a.Org.ID, a.User.ID)
-	consultant := a.Org.Kind == "consultant"
+	desk := portfolioDesk(a)
 	var active *Entity
 	var all []Entity
 	var locs []workforce.Location
@@ -442,7 +456,7 @@ func (s *Server) applyWorkContext(a *authCtx) {
 		if e, err := s.repo.Entity(a.Org.ID, ctx.EntityID); err == nil {
 			all, _ = s.repo.ListEntities(a.Org.ID)
 			locs, _ = s.repo.ListLocations(a.Org.ID)
-			if s.entityAllowed(a, e, all, locs) && !(consultant && e.Kind != "client") && e.Status != "inactive" {
+			if s.entityAllowed(a, e, all, locs) && !(desk && e.Kind != "client") && e.Status != "inactive" {
 				active = &e
 			}
 		}
@@ -450,7 +464,7 @@ func (s *Server) applyWorkContext(a *authCtx) {
 	if active == nil {
 		ctx.EntityID, ctx.LocationIDs = "", nil
 		a.Ctx = ctx
-		if consultant {
+		if desk {
 			a.needsClient = true
 			a.LocationIDs = []string{"(none)"}
 		}
@@ -986,11 +1000,11 @@ func (s *Server) contextView(a *authCtx) (map[string]any, *apiError) {
 	if err != nil {
 		return nil, repoErr(err)
 	}
-	consultant := a.Org.Kind == "consultant"
+	desk := portfolioDesk(a)
 	ents := []workContextEntity{}
 	visible := map[string]bool{}
 	for _, e := range all {
-		if !s.entityAllowed(a, e, all, locs) || e.Status == "inactive" || (consultant && e.Kind != "client") {
+		if !s.entityAllowed(a, e, all, locs) || e.Status == "inactive" || (desk && e.Kind != "client") {
 			continue
 		}
 		ce := workContextEntity{ID: e.ID, Name: e.Name, Kind: e.Kind, IsDefault: e.IsDefault, ParentEntityID: e.ParentEntityID, Status: e.Status, LocationIDs: []string{}}
@@ -1043,7 +1057,7 @@ func (s *Server) contextView(a *authCtx) (map[string]any, *apiError) {
 	}
 	return map[string]any{"context": map[string]any{"entity_id": c.EntityID, "location_ids": c.LocationIDs, "period": c.Period, "updated_at": c.UpdatedAt},
 		"entity": active, "entities": ents, "locations": lr, "periods": sortedKeys(periods),
-		"requires_client": consultant, "client_required": a.needsClient, "locations_paged": paged, "org_kind": orgKindOr(a.Org.Kind),
+		"requires_client": desk, "client_required": a.needsClient, "locations_paged": paged, "org_kind": orgKindOr(a.Org.Kind),
 		// The org the context belongs to: under support access (phase 2 E) this
 		// is the client org being acted in, not the operator's own org.
 		"org_id": a.Org.ID, "org_name": a.Org.Name, "acting": a.Grant != nil}, nil
@@ -1092,7 +1106,7 @@ func (s *Server) handlePutContext(w http.ResponseWriter, r *http.Request, _ para
 		if ent == nil || !s.entityAllowed(a, *ent, all, locs) {
 			return errNotFoundAPI
 		}
-		if a.Org.Kind == "consultant" && ent.Kind != "client" {
+		if portfolioDesk(a) && ent.Kind != "client" {
 			errs = append(errs, "choose one of your clients")
 		}
 		if ent.Status == "inactive" {

@@ -15,10 +15,10 @@ package platform
 // state; ArtifactStore writes them as files under DataDir (bundles/<id>.zip,
 // bundles/<id>/<n>.pdf|.xlsx) and the bundle metadata records their sha256.
 //
-// When Config.DatabaseURL is set, the same document is committed to
-// records.platform_document first. The JSON file is the cache of that
-// commit. A stale revision is rejected, so two servers cannot overwrite
-// each other. Artefact files stay under DataDir.
+// When Config.DatabaseURL is set, the document and the relational rows commit
+// in one transaction. Org, user, session, location, dataset, employee, month
+// and subscription reads come back from those tables. The JSON file is only
+// a cache written after the commit. Artefact files stay under DataDir.
 // The interface deliberately has no generic query surface.
 
 import (
@@ -27,7 +27,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -346,6 +345,12 @@ func OpenFileStoreDSN(dir string, clock func() time.Time, dsn string) (*FileStor
 		}
 		return nil, err
 	}
+	if pg, ok := fs.docs.(*pgDocs); ok {
+		if err := pg.project(context.Background(), &fs.st); err != nil {
+			pg.Close()
+			return nil, err
+		}
+	}
 	return fs, nil
 }
 
@@ -378,7 +383,7 @@ func (f *FileStore) syncFromDocs() error {
 	if err != nil {
 		return err
 	}
-	rev, err = f.docs.Save(context.Background(), "state", raw, 0)
+	rev, err = f.commitLocked(raw)
 	if err != nil {
 		return err
 	}
@@ -444,18 +449,25 @@ func (f *FileStore) persist() error {
 		return err
 	}
 	if f.docs != nil {
-		rev, err := f.docs.Save(context.Background(), "state", b, f.rev)
+		rev, err := f.commitLocked(b)
 		if err != nil {
 			return err
 		}
 		f.rev = rev
-		if pg, ok := f.docs.(*pgDocs); ok {
-			if err := pg.project(context.Background(), &f.st); err != nil {
-				log.Printf("platform: relational rows were not written: %v", err)
-			}
-		}
 	}
 	return writeFileAtomic(f.path, b)
+}
+
+func (f *FileStore) commitLocked(body []byte) (int64, error) {
+	if pg, ok := f.docs.(*pgDocs); ok {
+		return pg.SaveState(context.Background(), "state", body, f.rev, &f.st)
+	}
+	return f.docs.Save(context.Background(), "state", body, f.rev)
+}
+
+func (f *FileStore) postgres() *pgDocs {
+	pg, _ := f.docs.(*pgDocs)
+	return pg
 }
 
 func writeFileAtomic(path string, b []byte) error {
@@ -542,6 +554,9 @@ func (f *FileStore) CreateAccount(u User, o workforce.Org, sub Subscription) err
 }
 
 func (f *FileStore) UserByEmail(email string) (User, error) {
+	if pg := f.postgres(); pg != nil {
+		return pg.userByEmail(context.Background(), email)
+	}
 	f.mu.RLock()
 	defer f.mu.RUnlock()
 	for _, u := range f.st.Users {
@@ -553,6 +568,9 @@ func (f *FileStore) UserByEmail(email string) (User, error) {
 }
 
 func (f *FileStore) UserByID(id string) (User, error) {
+	if pg := f.postgres(); pg != nil {
+		return pg.userByID(context.Background(), id)
+	}
 	f.mu.RLock()
 	defer f.mu.RUnlock()
 	if u, ok := f.st.Users[id]; ok {
@@ -581,6 +599,9 @@ func (f *FileStore) UserByResetHash(hash string) (User, error) {
 }
 
 func (f *FileStore) ListUsers(orgID string) ([]User, error) {
+	if pg := f.postgres(); pg != nil {
+		return pg.users(context.Background(), orgID)
+	}
 	f.mu.RLock()
 	defer f.mu.RUnlock()
 	out := []User{}
@@ -641,6 +662,9 @@ func (f *FileStore) DeleteUser(orgID, id string) error {
 }
 
 func (f *FileStore) Org(id string) (workforce.Org, error) {
+	if pg := f.postgres(); pg != nil {
+		return pg.org(context.Background(), id)
+	}
 	f.mu.RLock()
 	defer f.mu.RUnlock()
 	if o, ok := f.st.Orgs[id]; ok {
@@ -669,6 +693,9 @@ func (f *FileStore) PutSession(s Session) error {
 }
 
 func (f *FileStore) SessionByHash(hash string) (Session, error) {
+	if pg := f.postgres(); pg != nil {
+		return pg.sessionByHash(context.Background(), hash)
+	}
 	f.mu.RLock()
 	defer f.mu.RUnlock()
 	if s, ok := f.st.Sessions[hash]; ok {
@@ -689,6 +716,9 @@ func (f *FileStore) DeleteSession(hash string) error {
 }
 
 func (f *FileStore) Subscription(orgID string) (Subscription, error) {
+	if pg := f.postgres(); pg != nil {
+		return pg.subscription(context.Background(), orgID)
+	}
 	f.mu.RLock()
 	defer f.mu.RUnlock()
 	if s, ok := f.st.Subscriptions[orgID]; ok {
@@ -714,6 +744,9 @@ func (f *FileStore) UpdateSubscription(orgID string, fn func(*Subscription) erro
 }
 
 func (f *FileStore) ListLocations(orgID string) ([]workforce.Location, error) {
+	if pg := f.postgres(); pg != nil {
+		return pg.locations(context.Background(), orgID)
+	}
 	f.mu.RLock()
 	defer f.mu.RUnlock()
 	out := []workforce.Location{}
@@ -732,6 +765,9 @@ func (f *FileStore) ListLocations(orgID string) ([]workforce.Location, error) {
 }
 
 func (f *FileStore) Location(orgID, id string) (workforce.Location, error) {
+	if pg := f.postgres(); pg != nil {
+		return pg.location(context.Background(), orgID, id)
+	}
 	f.mu.RLock()
 	defer f.mu.RUnlock()
 	if l, ok := f.st.Locations[id]; ok && l.OrgID == orgID {
@@ -769,6 +805,9 @@ func (f *FileStore) DeleteLocation(orgID, id string) error {
 }
 
 func (f *FileStore) ListDatasets(orgID string) ([]workforce.Dataset, error) {
+	if pg := f.postgres(); pg != nil {
+		return pg.datasets(context.Background(), orgID)
+	}
 	f.mu.RLock()
 	defer f.mu.RUnlock()
 	out := []workforce.Dataset{}
@@ -787,6 +826,9 @@ func (f *FileStore) ListDatasets(orgID string) ([]workforce.Dataset, error) {
 }
 
 func (f *FileStore) Dataset(orgID, id string) (workforce.Dataset, error) {
+	if pg := f.postgres(); pg != nil {
+		return pg.dataset(context.Background(), orgID, id)
+	}
 	f.mu.RLock()
 	defer f.mu.RUnlock()
 	if d, ok := f.st.Datasets[id]; ok && d.OrgID == orgID {

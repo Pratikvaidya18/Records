@@ -151,6 +151,25 @@ CREATE TABLE IF NOT EXISTS records.file_signature (
  FOREIGN KEY (tenant_id, signatory_id) REFERENCES records.signatory (tenant_id, id)
 );
 
+ALTER TABLE records.location ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE records.app_user ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE records.tenant ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
+
+-- Login knows the email before it knows the tenant. The function returns one
+-- account. It does not check the password.
+CREATE OR REPLACE FUNCTION records.lookup_user(em text)
+RETURNS TABLE (
+ id text, email text, name text, password_hash text, home_tenant_id text,
+ detail jsonb, role text, location_ids text[]
+) LANGUAGE sql STABLE SECURITY DEFINER SET search_path = records, pg_temp SET row_security = off AS $$
+ SELECT u.id, u.email, u.name, u.password_hash, COALESCE(u.home_tenant_id, ''),
+        COALESCE(u.detail, '{}'::jsonb), COALESCE(m.role, ''), COALESCE(m.location_ids, ARRAY[]::text[])
+ FROM records.app_user u
+ LEFT JOIN records.membership m ON m.user_id = u.id AND m.tenant_id = u.home_tenant_id
+ WHERE lower(u.email) = lower(em)
+ LIMIT 1;
+$$;
+
 CREATE OR REPLACE FUNCTION records.user_in_tenant(uid text, tid text) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET row_security = off AS $$
  SELECT EXISTS (SELECT 1 FROM records.membership m WHERE m.user_id = uid AND m.tenant_id = tid);

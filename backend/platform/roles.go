@@ -269,8 +269,12 @@ var karmaRoleDefs = []roleDef{
 		Caps: caps([]string{"workspace.read", "service.read", "service.manage"})},
 	{ID: "karma_operator", Label: "Karma operator", Workspace: "karma", OrgKinds: []string{"karma"},
 		Caps: caps([]string{"workspace.read", "service.read", "service.work", "support.access"})},
-	{ID: "karma_vertical_head", Label: "Karma vertical head", Workspace: "karma", OrgKinds: []string{"karma"},
-		Caps: caps([]string{"workspace.read", "service.read", "service.manage", "layout.read", "layout.write", "release.read"})},
+	{ID: "karma_vertical_head", Label: "Karma vertical head", Workspace: "karma", OrgKinds: []string{"karma", "consultant"},
+		Caps: caps(readCaps, prepareCaps, []string{
+			"location.manage", "organization.manage", "access.manage",
+			"client.read", "client.manage", "client.handoff", "tenant.create", "policy.write", "context.set",
+			"service.read", "service.manage", "layout.read", "layout.write", "release.read",
+		})},
 }
 
 func init() {

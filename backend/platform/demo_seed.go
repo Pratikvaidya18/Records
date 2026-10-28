@@ -23,7 +23,12 @@ type DemoPersona struct {
 	Name     string `json:"name"`
 	Role     string `json:"role"`
 	Location string `json:"location,omitempty"` // location_user scope (demo location name)
+	Password string `json:"password,omitempty"` // empty uses DemoPassword
 }
+
+// ShowcasePassword is the shared password for the Karma sales desk.
+// It is a demo credential, not an account for a real client's data.
+const ShowcasePassword = "records@ComplyMgmt@2026"
 
 // DemoPersonas lists the seeded accounts; the first is the administrator.
 var DemoPersonas = []DemoPersona{

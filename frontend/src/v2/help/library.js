@@ -284,8 +284,12 @@ export const MANUALS = [
     id: 'karma-head',
     title: 'Karma vertical head',
     roles: ['karma_vertical_head'],
-    audience: 'You can see the service queue, and you are one of the few people who may edit a register format.',
+    audience: 'You keep many clients. You onboard them, see the dashboard and the queue, run their registers, and you are one of the few people who may edit a register format.',
     chapters: [
+      chapter('Many clients', [
+        'Open Clients and add each client. Then choose that client before you add its locations or start a run. One run never mixes two clients.',
+        'The dashboard, the work queue and a run all belong to the client you have chosen. Switch client to see another.',
+      ]),
       chapter('Formats', [
         'A comment from a client is a suggestion, not an instruction. If the form is wrong for the Act, fix the statutory version through the normal review. If it is a client preference, keep it on that client.',
         'Do not publish a format that adds a column the Act does not have.',

@@ -27,7 +27,7 @@ const journalMarker = "not-a-credential"
 const (
 	sqlSetConfig            = `SELECT set_config($1, $2, true)`
 	sqlEnsureTenant         = `INSERT INTO records.tenant (id, name, kind) VALUES ($1, $2, $3) ON CONFLICT (id) DO NOTHING RETURNING id`
-	sqlEnsureUser           = `INSERT INTO records.app_user SELECT $1, $2, $3, $4, $5, now() WHERE NOT EXISTS (SELECT 1 FROM records.app_user WHERE id = $1)`
+	sqlEnsureUser           = `INSERT INTO records.app_user SELECT $1, $2, $3, $4, $5, now(), '{}'::jsonb WHERE NOT EXISTS (SELECT 1 FROM records.app_user WHERE id = $1)`
 	sqlInsertSession        = `INSERT INTO records.user_session (id, user_id, tenant_id, expires_at) VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO NOTHING`
 	sqlInsertConsent        = `INSERT INTO records.consent (tenant_id, id, user_id, purpose, law, granted_at, withdrawn_at) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (tenant_id, id) DO NOTHING`
 	sqlEnsurePack           = `INSERT INTO records.validation_pack (id, body) VALUES ($1, '{}'::jsonb) ON CONFLICT (id) DO NOTHING`

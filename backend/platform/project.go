@@ -120,24 +120,6 @@ func (d *pgDocs) project(ctx context.Context, st *fileState) error {
 }
 
 func writeProjection(ctx context.Context, tx pgx.Tx, st *fileState, p projected) error {
-	batch := &pgx.Batch{}
-	flush := func() error {
-		if batch.Len() == 0 {
-			return nil
-		}
-		if err := tx.SendBatch(ctx, batch).Close(); err != nil {
-			return err
-		}
-		batch = &pgx.Batch{}
-		return nil
-	}
-	queue := func(sql string, args ...any) error {
-		batch.Queue(sql, args...)
-		if batch.Len() >= 200 {
-			return flush()
-		}
-		return nil
-	}
 	for _, o := range st.Orgs {
 		if o.ID == "" {
 			continue
@@ -152,12 +134,12 @@ func writeProjection(ctx context.Context, tx pgx.Tx, st *fileState, p projected)
 		if name == "" {
 			name = o.ID
 		}
-		if err := queue(`INSERT INTO records.tenant (id, name, kind) VALUES ($1, $2, $3) ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name`, o.ID, name, kind); err != nil {
+		if _, err := tx.Exec(ctx, `SELECT set_config('records.tenant', $1, true)`, o.ID); err != nil {
 			return err
 		}
-	}
-	if err := flush(); err != nil {
-		return err
+		if _, err := tx.Exec(ctx, `INSERT INTO records.tenant (id, name, kind) VALUES ($1, $2, $3) ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name`, o.ID, name, kind); err != nil {
+			return err
+		}
 	}
 	for _, l := range st.Locations {
 		if l.OrgID == "" || l.ID == "" {
@@ -200,9 +182,12 @@ func writeProjection(ctx context.Context, tx pgx.Tx, st *fileState, p projected)
 			return err
 		}
 		if _, err := tx.Exec(ctx, `INSERT INTO records.dataset (tenant_id, id, origin, source_sha256) VALUES ($1, $2, $3, $4)
-			ON CONFLICT (tenant_id, id) DO NOTHING`, ds.OrgID, ds.ID, origin, hash); err != nil {
+			ON CONFLICT (tenant_id, id) DO UPDATE SET origin = EXCLUDED.origin, source_sha256 = EXCLUDED.source_sha256`, ds.OrgID, ds.ID, origin, hash); err != nil {
 			return err
 		}
+	}
+	if err := writeScreenRows(ctx, tx, st); err != nil {
+		return err
 	}
 	for _, out := range p.Outputs {
 		if _, err := tx.Exec(ctx, "SELECT set_config('records.tenant', $1, true)", out.Tenant); err != nil {

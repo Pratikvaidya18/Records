@@ -58,6 +58,19 @@ CREATE TABLE IF NOT EXISTS records.user_session (
  revoked_at timestamptz
 );
 
+ALTER TABLE records.user_session ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
+
+-- A request presents the session hash before the tenant is known.
+CREATE OR REPLACE FUNCTION records.lookup_session(hid text)
+RETURNS TABLE (
+ id text, user_id text, tenant_id text, expires_at timestamptz, revoked_at timestamptz, detail jsonb
+) LANGUAGE sql STABLE SECURITY DEFINER SET search_path = records, pg_temp SET row_security = off AS $$
+ SELECT s.id, s.user_id, s.tenant_id, s.expires_at, s.revoked_at, COALESCE(s.detail, '{}'::jsonb)
+ FROM records.user_session s
+ WHERE s.id = hid
+ LIMIT 1;
+$$;
+
 CREATE TABLE IF NOT EXISTS records.consent (
  tenant_id text NOT NULL REFERENCES records.tenant (id),
  id text NOT NULL,

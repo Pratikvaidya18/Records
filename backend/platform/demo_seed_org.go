@@ -63,7 +63,14 @@ func (s *Server) seedTenant(name, kind string, people []DemoPersona) (*workforce
 	org := workforce.Org{ID: newID("org_"), Name: name, Kind: kind, CreatedAt: now}
 	users := map[string]User{}
 	for i, p := range people {
-		u := User{ID: newID("usr_"), OrgID: org.ID, Name: p.Name, Email: p.Email, PasswordHash: ph, CreatedAt: now.Add(demoOffset(i)), Role: p.Role}
+		pw := ph
+		if p.Password != "" {
+			pw, err = hashPassword(p.Password)
+			if err != nil {
+				return nil, nil, err
+			}
+		}
+		u := User{ID: newID("usr_"), OrgID: org.ID, Name: p.Name, Email: p.Email, PasswordHash: pw, CreatedAt: now.Add(demoOffset(i)), Role: p.Role}
 		if i == 0 {
 			sub := Subscription{OrgID: org.ID, Status: "trial", TrialTier: workforce.TierFree, BundleLimit: trialBundleCap, CreatedAt: now}
 			if err := s.repo.CreateAccount(u, org, sub); err != nil {
@@ -112,10 +119,39 @@ func (s *Server) seedEntity(orgID string, e Entity, actor User) (Entity, error) 
 	return e, s.repo.PutEntity(e, ch, 0)
 }
 
+// seedSalesDesk adds the showcase consultant. A consultant administrator
+// sees every client of the firm, which is the desk used to walk a buyer
+// through more than one company. Idempotent.
+func (s *Server) seedSalesDesk() error {
+	admin, err := s.repo.UserByEmail(ConsultantDemoPersonas[0].Email)
+	if errors.Is(err, ErrNotFound) {
+		return nil
+	} else if err != nil {
+		return err
+	}
+	if _, err := s.repo.UserByEmail("sales@karmamgmt.com"); err == nil {
+		return nil
+	} else if !errors.Is(err, ErrNotFound) {
+		return err
+	}
+	ph, err := hashPassword(ShowcasePassword)
+	if err != nil {
+		return err
+	}
+	u := User{ID: newID("usr_"), OrgID: admin.OrgID, Name: "Karma sales desk", Email: "sales@karmamgmt.com", PasswordHash: ph, CreatedAt: s.now(), Role: "consultant_admin"}
+	return s.repo.PutUser(u)
+}
+
 func (s *Server) seedConsultantDemo() error {
 	org, users, err := s.seedTenant(consultantDemoOrgName, "consultant", ConsultantDemoPersonas)
-	if err != nil || org == nil {
+	if err != nil {
 		return err
+	}
+	if err := s.seedSalesDesk(); err != nil {
+		return err
+	}
+	if org == nil {
+		return nil
 	}
 	admin, prep := users["consultant_admin"], users["consultant_preparer"]
 	now := s.now()

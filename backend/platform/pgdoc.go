@@ -48,20 +48,42 @@ func openPgDocs(ctx context.Context, dsn string) (*pgDocs, error) {
 		return nil, err
 	}
 	if _, err := pool.Exec(ctx, platformDocumentDDL); err != nil {
-		pool.Close()
-		return nil, err
+		var present bool
+		qerr := pool.QueryRow(ctx, `SELECT to_regclass('records.platform_document') IS NOT NULL`).Scan(&present)
+		if qerr != nil || !present {
+			pool.Close()
+			return nil, err
+		}
 	}
 	if err := applyStorageSchema(ctx, pool); err != nil {
 		pool.Close()
 		return nil, err
+	}
+	if _, err := pool.Exec(ctx, wireDDL); err != nil {
+		var present bool
+		qerr := pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'records' AND table_name = 'location' AND column_name = 'detail')`).Scan(&present)
+		if qerr != nil || !present {
+			pool.Close()
+			return nil, err
+		}
 	}
 	rememberJournalPool(pool)
 	return &pgDocs{pool: pool}, nil
 }
 
 func applyStorageSchema(ctx context.Context, pool *pgxpool.Pool) error {
+	var super bool
+	if err := pool.QueryRow(ctx, `SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user`).Scan(&super); err != nil {
+		return err
+	}
+	// The schema turns on forced row security. Applying it again as the
+	// application role fails, and must not. An administrator loads the files.
+	// The process only adds columns it can add itself.
+	if !super {
+		return nil
+	}
 	var dir string
-	for _, p := range []string{"storage/schema.sql", "backend/storage/schema.sql"} {
+	for _, p := range []string{"storage/schema.sql", "backend/storage/schema.sql", "/app/storage/schema.sql", "../storage/schema.sql"} {
 		if _, err := os.Stat(p); err == nil {
 			dir = filepath.Dir(p)
 			break
@@ -147,3 +169,64 @@ func (d *pgDocs) Save(ctx context.Context, id string, body []byte, revision int6
 	}
 	return next, nil
 }
+
+// SaveState commits the process document and the relational rows together.
+// A failure leaves both unchanged.
+func (d *pgDocs) SaveState(ctx context.Context, id string, body []byte, revision int64, st *fileState) (int64, error) {
+	tx, err := d.pool.Begin(ctx)
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback(ctx)
+	var next int64
+	if revision == 0 {
+		err = tx.QueryRow(ctx, `INSERT INTO records.platform_document (id, body, revision) VALUES ($1, $2::jsonb, 1) ON CONFLICT (id) DO NOTHING RETURNING revision`, id, body).Scan(&next)
+	} else {
+		err = tx.QueryRow(ctx, `UPDATE records.platform_document SET body = $2::jsonb, revision = revision + 1, updated_at = now() WHERE id = $1 AND revision = $3 RETURNING revision`, id, body, revision).Scan(&next)
+	}
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, ErrConflict
+	}
+	if err != nil {
+		return 0, err
+	}
+	if err := writeProjection(ctx, tx, st, projectState(st)); err != nil {
+		return 0, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return 0, err
+	}
+	return next, nil
+}
+
+// wireDDL is applied on every open so a database created before these columns
+// still accepts the rows the screens read back. The SQL files carry the same
+// statements for a new database.
+const wireDDL = `
+ALTER TABLE records.tenant ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE records.location ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE records.app_user ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE records.dataset ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE records.employee ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE records.subscription ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE records.user_session ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
+CREATE OR REPLACE FUNCTION records.lookup_user(em text)
+RETURNS TABLE (
+ id text, email text, name text, password_hash text, home_tenant_id text,
+ detail jsonb, role text, location_ids text[]
+) LANGUAGE sql STABLE SECURITY DEFINER SET search_path = records, pg_temp SET row_security = off AS $$
+ SELECT u.id, u.email, u.name, u.password_hash, COALESCE(u.home_tenant_id, ''),
+        COALESCE(u.detail, '{}'::jsonb), COALESCE(m.role, ''), COALESCE(m.location_ids, ARRAY[]::text[])
+ FROM records.app_user u
+ LEFT JOIN records.membership m ON m.user_id = u.id AND m.tenant_id = u.home_tenant_id
+ WHERE lower(u.email) = lower(em)
+ LIMIT 1;
+$$;
+CREATE OR REPLACE FUNCTION records.lookup_session(hid text)
+RETURNS TABLE (
+ id text, user_id text, tenant_id text, expires_at timestamptz, revoked_at timestamptz, detail jsonb
+) LANGUAGE sql STABLE SECURITY DEFINER SET search_path = records, pg_temp SET row_security = off AS $$
+ SELECT s.id, s.user_id, s.tenant_id, s.expires_at, s.revoked_at, COALESCE(s.detail, '{}'::jsonb)
+ FROM records.user_session s WHERE s.id = hid LIMIT 1;
+$$;
+`

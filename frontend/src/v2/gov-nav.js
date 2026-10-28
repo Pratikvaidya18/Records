@@ -42,6 +42,10 @@ export const D_MENU = {
 /** Extra sidebar groups per menu id. */
 export const D_GROUPS = {
   governance: [{id: 'templates', label: 'Templates', screenIds: ['ADM-TPL-01', 'ADM-TPL-02', 'ADM-TPL-03', 'ADM-TPL-04', 'ADM-TPL-05', 'OPS-TPL-01']}],
+  karma: [
+    {id: 'clients', label: 'Clients', screenIds: ['CON01', 'CON02', 'ORG03', 'ORG04']},
+    {id: 'formats', label: 'Register formats', screenIds: ['GOV01', 'GOV04']},
+  ],
 };
 
 // ---- published label overrides (GOV05) ----

@@ -39,6 +39,7 @@ COPY --from=py /out /usr/lib/python3/dist-packages/
 RUN mkdir -p /data && chown pwuser /data
 COPY --from=api /out/records-api /app/records-api
 COPY --from=web /src/frontend/dist /app/web
+COPY backend/storage /app/storage
 COPY formats /app/formats
 COPY deploy/entrypoint.sh /app/entrypoint.sh
 # Pin the exact Chromium binary shipped in this image (the ELF, not the wrapper script).
