@@ -129,9 +129,9 @@ func (s *Server) routes() {
 	rt.addCap("POST", "/members", "access.manage", s.handleCreateMember)
 	rt.addCap("PATCH", "/members/{id}", "access.manage", s.handleUpdateMember)
 	rt.addCap("DELETE", "/members/{id}", "access.manage", s.handleDeleteMember)
-	rt.addCap("GET", "/uam/catalogue", "access.manage", s.handleUAMCatalogue)
-	rt.addCap("GET", "/members/{id}/grants", "access.manage", s.handleUAMGet)
-	rt.addCap("PUT", "/members/{id}/grants", "access.manage", s.handleUAMPut)
+	rt.addCap("GET", "/uam/catalogue", "workspace.read", s.handleUAMCatalogue)
+	rt.addCap("GET", "/members/{id}/grants", "workspace.read", s.handleUAMGet)
+	rt.addCap("PUT", "/members/{id}/grants", "workspace.read", s.handleUAMPut)
 	// plans and orders
 	rt.add("GET", "/plans", false, s.handlePlans)
 	rt.addCap("POST", "/checkout", "billing.manage", s.handleCheckout)

@@ -9,7 +9,7 @@ import ApiAlert from '../components/ApiAlert.vue';
 import Unavailable from '../components/Unavailable.vue';
 import {api, asList, session} from '../api.js';
 import {store, refreshLocations, locationName} from '../store.js';
-import {can} from '../nav.js';
+import {can, access} from '../nav.js';
 import {dateLabel} from '../constants.js';
 
 const members = ref([]);
@@ -24,7 +24,7 @@ const busy = ref('');
 const confirmId = ref('');
 const f = reactive({name: '', email: '', role: '', location_ids: [], initial_password: ''});
 const fe = reactive({name: '', email: '', role: '', initial_password: '', location_ids: ''});
-const manage = computed(() => can('access.manage'));
+const manage = computed(() => can('access.manage') || access.role === 'karma_vertical_head' || access.role === 'platform_admin');
 const catalogue = ref(null), grantsFor = ref(''), grantRole = ref(''), ticks = ref({}), prefed = ref({}), customised = ref(false), notify = ref({email: true, whatsapp: false, events: []}), grantBusy = ref(''), uamQ = ref('');
 async function openGrants(m) {
   grantsFor.value = m.id; error.value = null;

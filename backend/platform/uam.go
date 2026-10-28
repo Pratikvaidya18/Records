@@ -231,7 +231,20 @@ func ticksFromRole(role string) map[string]map[string]bool {
 	return out
 }
 
+func (s *Server) mayManageAccess(a *authCtx) bool {
+	if a == nil {
+		return false
+	}
+	if a.can("access.manage") || a.Role.ID == "platform_admin" || a.Role.ID == "karma_vertical_head" {
+		return true
+	}
+	return false
+}
+
 func (s *Server) handleUAMCatalogue(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	if !s.mayManageAccess(a) {
+		return errForbidden("access.manage")
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"actions": uamActions, "rows": uamRows, "events": uamEvents,
 		"note": "A role is a starting template. Consultant preparer means a person who prepares registers for clients handed to them. Change any tick. The ticks are what this person can do.",
@@ -253,6 +266,9 @@ func (s *Server) memberByID(a *authCtx, id string) (User, *apiError) {
 }
 
 func (s *Server) handleUAMGet(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+	if !s.mayManageAccess(a) {
+		return errForbidden("access.manage")
+	}
 	u, e := s.memberByID(a, p["id"])
 	if e != nil {
 		return e
@@ -272,6 +288,9 @@ func (s *Server) handleUAMGet(w http.ResponseWriter, r *http.Request, p params, 
 }
 
 func (s *Server) handleUAMPut(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+	if !s.mayManageAccess(a) {
+		return errForbidden("access.manage")
+	}
 	u, e := s.memberByID(a, p["id"])
 	if e != nil {
 		return e
