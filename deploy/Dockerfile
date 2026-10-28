@@ -10,6 +10,8 @@ RUN --mount=type=secret,id=extra_ca,required=false \
     if [ -f /run/secrets/extra_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/extra_ca; fi; \
     npm ci --no-audit --no-fund
 COPY frontend/ ./
+RUN mkdir -p /src/docs/design/Records_UI_UX
+COPY docs/design/Records_UI_UX/MENU_CONFIG.json docs/design/Records_UI_UX/design-tokens.css /src/docs/design/Records_UI_UX/
 RUN npm run build
 
 FROM golang:1.24-bookworm AS api
