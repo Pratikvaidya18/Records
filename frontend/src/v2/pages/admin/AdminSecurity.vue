@@ -384,7 +384,9 @@ const sweepCounts = d => Object.entries(d || {}).map(([k, v]) => `${v} ${k.repla
 .r-adm-tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;min-height:44px;font-weight:600;font-size:15px;color:var(--r-text-2);white-space:nowrap;margin-bottom:-1px;cursor:pointer}
 .r-adm-tabs button.on{color:var(--r-head);border-bottom-color:var(--r-orange,#D95616)}
 .r-adm-tabs button:focus-visible{box-shadow:var(--r-focus)}
-.r-adm-filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;align-items:end;margin-bottom:14px}
+.r-adm-filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px 16px;align-items:end;margin-bottom:14px}
+.r-adm-filters .r-field{min-width:0}
+.r-adm-filters input,.r-adm-filters select{min-width:0;width:100%}
 .r-adm-actions{grid-column:1/-1;gap:8px;flex-wrap:wrap}
 .r-adm-check{align-self:center}
 .r-adm-wide{grid-column:1/-1}

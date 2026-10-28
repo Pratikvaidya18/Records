@@ -99,11 +99,13 @@
 .r-field{display:flex;flex-direction:column;gap:7px;min-width:0}
 .r-field>span:first-child,.r-label{font-weight:600;font-size:var(--r-fs-sm);color:var(--r-head)}
 .r-field small,.r-hint{color:var(--r-text-2);font-size:var(--r-fs-xs)}
-.r-field input,.r-field select,.r-field textarea{width:100%}
+.r-field input,.r-field select,.r-field textarea{width:100%;max-width:100%;min-width:0}
+input,select,textarea{max-width:100%}
 .r-field input[type=checkbox],.r-field input[type=radio]{width:18px}
 .r-field .r-field-error,.r-field-error{color:var(--r-err);font-size:var(--r-fs-xs);font-weight:600}
 .r-field input[aria-invalid=true],.r-field select[aria-invalid=true]{border-color:var(--r-err);background:#FFFBFA}
 .r-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--r-s4)}
+.r-form-grid>.r-field,.r-card .r-field{min-width:0}
 .r-checks{display:flex;flex-wrap:wrap;gap:8px}
 .r-check{display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:6px 14px;border:1px solid #DCE2EB;border-radius:999px;background:#fff;font-size:var(--r-fs-sm);cursor:pointer;user-select:none;color:var(--r-head);transition:background var(--r-dur) var(--r-ease),border-color var(--r-dur) var(--r-ease)}
 .r-check:hover{border-color:#B9C3CF}
