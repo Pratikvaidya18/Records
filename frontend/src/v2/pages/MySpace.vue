@@ -315,7 +315,7 @@ const SOURCE = {menu: 'from the menu', rail: 'from the right rail'};
 </template>
 
 <style>
-.r-ms{display:flex;flex-direction:column;min-height:calc(100vh - var(--r-head-h) - 150px);max-width:920px;margin:0 auto}
+.r-ms{display:flex;flex-direction:column;min-height:calc(100vh - var(--r-head-h) - 150px);max-width:min(1040px, 100%);margin:0 auto}
 /* greeting */
 .r-ms-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px 16px;flex-wrap:wrap;margin-bottom:12px}
 .r-ms-hello{flex:1 1 460px;min-width:0}

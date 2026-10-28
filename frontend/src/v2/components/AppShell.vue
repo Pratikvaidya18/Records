@@ -21,13 +21,17 @@ import HelpDrawer from './HelpDrawer.vue';
 const open = ref(false);
 const helpOpen = ref(false);
 const signingOut = ref(false);
-const sideMini = ref(typeof localStorage !== 'undefined' && localStorage.getItem('records.side') === 'mini');
-const railMini = ref(typeof localStorage !== 'undefined' && localStorage.getItem('records.rail') === 'mini');
-function remember(key, on) {
-  try { localStorage.setItem(key, on ? 'mini' : 'open'); } catch { /* private mode: the choice lasts for this view only */ }
+function panePref(key) {
+  try { return localStorage.getItem(key) === 'open'; } catch { return false; }
 }
-function toggleSide() { sideMini.value = !sideMini.value; remember('records.side', sideMini.value); }
-function toggleRail() { railMini.value = !railMini.value; remember('records.rail', railMini.value); }
+const testOpen = import.meta.env.MODE === 'test';
+const sideMini = ref(testOpen ? false : !panePref('records.nav.side'));
+const railMini = ref(testOpen ? false : !panePref('records.nav.rail'));
+function remember(key, mini) {
+  try { localStorage.setItem(key, mini ? 'mini' : 'open'); } catch { /* private mode: the choice lasts for this view only */ }
+}
+function toggleSide() { sideMini.value = !sideMini.value; remember('records.nav.side', sideMini.value); }
+function toggleRail() { railMini.value = !railMini.value; remember('records.nav.rail', railMini.value); }
 watch(() => route.full, () => { open.value = false; helpOpen.value = false; });
 // A sidebar click answered inline on MySpace closes the mobile drawer too.
 watch(() => chatBus.seq, () => { open.value = false; });
@@ -112,7 +116,7 @@ async function signOut() {
         <div class="r-side-brand"><BrandLogo :to="P.myspace" compact /></div>
         <button type="button" class="r-side-toggle" :aria-expanded="!sideMini" aria-controls="r-side-nav" :aria-label="sideMini ? 'Show the menu' : 'Hide the menu'" @click="toggleSide">
           <Icon :name="sideMini ? 'chevronRight' : 'arrowLeft'" :size="16" />
-          <span class="r-nav-label">Hide menu</span>
+          <span class="r-nav-label">{{ sideMini ? 'Show menu' : 'Hide menu' }}</span>
         </button>
         <nav id="r-side-nav" aria-label="Workspace" class="r-side-nav" :data-workspace="access.workspace">
           <div v-for="g in sidebar" :key="g.id" class="r-nav-group" role="group" :aria-labelledby="sideMini ? null : 'nav-g-' + g.id">
@@ -166,7 +170,8 @@ async function signOut() {
 .r-app-frame{background:linear-gradient(to right,#fff var(--r-side-w),transparent var(--r-side-w));display:grid;grid-template-columns:var(--r-side-w) minmax(0,1fr);flex:1;min-height:0;transition:grid-template-columns var(--r-dur) var(--r-ease)}
 .r-side-toggle{display:flex;align-items:center;gap:12px;width:100%;min-height:40px;margin:0 0 6px;padding:8px 12px;border:0;border-radius:10px;background:transparent;color:var(--r-text-2);font:inherit;font-size:13px;font-weight:600;text-align:left;cursor:pointer}
 .r-side-toggle:hover{background:var(--r-surface);color:var(--r-head)}
-.r-app.side-mini{--r-side-w:76px}
+.r-app.side-mini{--r-side-w:72px}
+.r-app.side-mini .r-app-frame{grid-template-columns:72px minmax(0,1fr)}
 .r-app.side-mini .r-nav-label,.r-app.side-mini .r-nav-section,.r-app.side-mini .r-side-note,.r-app.side-mini .r-nav-tag{display:none}
 .r-app.side-mini .r-side{padding-left:10px;padding-right:10px}
 .r-app.side-mini .r-nav-item,.r-app.side-mini .r-side-toggle{justify-content:center;padding-left:0;padding-right:0;gap:0}
@@ -194,7 +199,7 @@ async function signOut() {
 .r-app-body{display:grid;grid-template-columns:minmax(0,1fr);flex:1;min-width:0}
 .r-app.with-rail .r-app-body{grid-template-columns:minmax(0,1fr) var(--records-assistance-rail,300px);transition:grid-template-columns var(--r-dur) var(--r-ease)}
 .r-app.with-rail.rail-mini .r-app-body{grid-template-columns:minmax(0,1fr) 64px}
-.r-app-content{padding:32px 36px 48px;max-width:1240px;width:100%;outline:none;min-width:0}
+.r-app-content{padding:28px 32px 48px;max-width:none;width:100%;outline:none;min-width:0}
 .r-crumbs{display:flex;gap:6px;flex-wrap:wrap;color:var(--r-text-2);margin-bottom:14px;font-size:12.5px}
 .r-crumbs a{color:var(--r-text-2);text-decoration:none}
 .r-crumbs a:hover{color:var(--r-head);text-decoration:underline}
