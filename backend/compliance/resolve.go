@@ -16,6 +16,15 @@ var labourInspectionActs = map[string]bool{
 	"er": true, "mb": true, "ismw": true, "bonus": true, "eoc": true, "code_wages": true, "code_oshwc": true, "code_ss": true, "code_ir": true,
 }
 
+// typeSpecificActs apply only when the location's type is the one the Act is
+// defined for. An empty EstTypes list does not attach them to every location.
+// Every other act (pf, esi, pt, lwf, bonus, mw, pow, pg, mb, er, the Codes,
+// posh, and anything not listed here) is shared.
+var typeSpecificActs = map[string]bool{
+	"factories": true, "se": true, "clra": true, "bocw": true, "ismw": true,
+	"plantation": true, "mines": true, "mtw": true, "bcw": true,
+}
+
 func contains(xs []string, s string) bool {
 	for _, x := range xs {
 		if x == s {
@@ -310,8 +319,7 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 					items = append(items, workforce.Applicability{FormatID: f.ID, LocationID: loc.ID, Period: per, State: "not_applicable", Reason: reason})
 					continue
 				}
-				switch {
-				case len(known) == 0:
+				if len(known) == 0 {
 					a.State = "insufficient_evidence"
 					if len(unknown) > 0 {
 						a.Reason = "Location establishment type not recognised: " + strings.Join(unknown, ", ")
@@ -322,25 +330,33 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 						items = append(items, a)
 					}
 					continue
-				case len(f.EstTypes) == 0:
-					a.State = "insufficient_evidence"
-					a.Reason = "Format does not declare establishment types"
-					if use {
-						items = append(items, a)
-					}
-					continue
 				}
-				inter := false
-				for _, t := range known {
-					if contains(f.EstTypes, t) {
-						inter = true
+				// Empty EstTypes. Type-specific acts are not applied to every
+				// location: scopeTypeMatch (declared=false) keeps them only when
+				// the Act matches the location type. Shared acts stay whenever
+				// the regime says use, as applicable rather than insufficient_evidence.
+				undeclaredShared := len(f.EstTypes) == 0 && !typeSpecificActs[f.ActCode]
+				inter := undeclaredShared
+				if !undeclaredShared {
+					for _, t := range known {
+						if contains(f.EstTypes, t) {
+							inter = true
+						}
 					}
+					// Non-empty lists pass the declared intersection through.
+					// An empty type-specific list passes false, so only the Act
+					// itself can match (resolve_scope.go).
+					declared := inter && len(f.EstTypes) > 0
+					inter = scopeTypeMatch(f, known, declared)
 				}
-				inter = scopeTypeMatch(f, known, inter) // type covers its Act (resolve_scope.go)
 				if !inter {
 					if explicit {
 						a.State = "not_applicable"
-						a.Reason = fmt.Sprintf("Format applies to %s; location is %s", strings.Join(f.EstTypes, "/"), strings.Join(known, "/"))
+						if len(f.EstTypes) == 0 {
+							a.Reason = fmt.Sprintf("Format did not declare establishment types; %s was not applied because the Act does not match the location type (%s)", f.ActCode, strings.Join(known, "/"))
+						} else {
+							a.Reason = fmt.Sprintf("Format applies to %s; location is %s", strings.Join(f.EstTypes, "/"), strings.Join(known, "/"))
+						}
 						items = append(items, a)
 					}
 					continue
@@ -358,10 +374,17 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 					codeServed[f.ActCode] = true
 				}
 				a.State = "applicable"
-				a.Reason = fmt.Sprintf("%s/%s %s; establishment %s; regime %s", f.State, f.ActCode, f.FormCode, strings.Join(known, "/"), regime)
+				switch {
+				case undeclaredShared:
+					a.Reason = "Establishment types were not declared on the format, so it is treated as shared"
+				case len(f.EstTypes) == 0:
+					a.Reason = "Format did not declare establishment types and was applied because the Act matches the location type"
+				default:
+					a.Reason = fmt.Sprintf("%s/%s %s; establishment %s; regime %s", f.State, f.ActCode, f.FormCode, strings.Join(known, "/"), regime)
+				}
 				if note != "" {
 					a.Reason = note + "; " + a.Reason
-				} else if f.Regime == RegimePreCode && regime != RegimeTransition {
+				} else if len(f.EstTypes) > 0 && f.Regime == RegimePreCode && regime != RegimeTransition {
 					a.Reason += "; old law: wage period ends on/before 20-11-2025"
 				}
 				if regime == RegimeTransition {

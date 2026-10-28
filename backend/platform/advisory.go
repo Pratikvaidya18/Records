@@ -351,6 +351,7 @@ func (s *Server) handleAdvisoryPDF(w http.ResponseWriter, r *http.Request, _ par
 		}
 		return errf(http.StatusInternalServerError, "print_failed", "the report could not be printed: %s", truncate(err.Error(), 200))
 	}
+	s.journalAdvisoryPDF(r.Context(), a, rep, pdf)
 	w.Header().Set("Content-Type", "application/pdf")
 	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="advisory-%s-%s.pdf"`, rep.Period, a.Org.ID))
 	w.Header().Set("X-Records-Note", advisoryLabel)

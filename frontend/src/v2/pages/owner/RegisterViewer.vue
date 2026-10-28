@@ -9,6 +9,7 @@ import {api, fmtTime, shortHash} from '../../ownerH.js';
 import {P} from '../../nav.js';
 import {actLabel} from '../../constants.js';
 import {downloadFile, api as postApi, session} from '../../api.js';
+import SignGate from '../../components/SignGate.vue';
 const STATUS = {generated: {label: 'Generated', cls: 'r-ok'}, blocked: {label: 'Blocked', cls: 'r-err'}, skipped: {label: 'Skipped', cls: ''}};
 const data = ref(null), error = ref(null), loading = ref(true), sel = ref(null), pdfUrl = ref(''), pdfErr = ref(null), pdfBusy = ref(false);
 const f = reactive({q: '', status: '', act: '', location: ''});
@@ -89,7 +90,9 @@ async function raise(kind) {
           <ApiAlert :error="pdfErr" title="PDF not available." @dismiss="pdfErr = null" />
           <p v-if="pdfBusy" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading the PDF…</p>
           <template v-if="pdfUrl"><iframe :src="pdfUrl" class="h-frame" :title="'PDF of ' + sel.r.form_code"></iframe>
-            <div class="h-row-actions"><a :href="pdfUrl" target="_blank" rel="noopener" class="r-btn r-sm">Open full screen</a><button type="button" class="r-btn r-sm" @click="dl">Download PDF</button></div></template>
+            <SignGate v-if="sel.r.pdf_sha256" :sha="sel.r.pdf_sha256" :label="(sel.r.form_code || 'Register') + ' ' + (sel.r.title || '')" @download="dl" />
+            <div v-else class="h-row-actions"><button type="button" class="r-btn r-sm" @click="dl">Download unsigned draft</button></div>
+          </template>
           <p v-if="clientSide && sel.r.status === 'generated'" class="r-row"><button type="button" class="r-btn r-sm" :disabled="talk.busy" @click="raise('excel_copy')">Ask for an Excel copy</button><span class="r-xs r-muted">Excel is a request to Karma, not a file from this screen.</span></p>
           <p class="r-xs r-muted">Viewing a register uses the same charging as downloading its bundle (once per bundle).</p>
         <p v-if="payrollAct" class="r-alert r-warn" role="note">This Act also needs the challan and the electronic return from payroll compliance. They are not in this register.</p>

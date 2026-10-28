@@ -32,6 +32,10 @@ type Engine struct {
 	cls map[string]workforce.WageComponentClass
 	// masters holds the organisation's validation masters (WithMasters); nil = none recorded.
 	masters *workforce.OrgMasters
+	// ruleOverlay is published metadata for existing catalogue rules
+	// (WithRuleOverlays). Nil uses the embedded catalogue as-is. The
+	// embedded catalogue (ruleCat) is never mutated.
+	ruleOverlay map[string]RuleOverlay
 }
 
 var _ workforce.Compliance = (*Engine)(nil)
@@ -61,6 +65,18 @@ func NewWithRegistry(reg *Registry) (*Engine, error) {
 		return nil, fmt.Errorf("compliance: labour_codes.commencement missing")
 	}
 	return &Engine{reg: reg, commencement: p.Value}, nil
+}
+
+// WithRuleOverlays returns a shallow copy of e that applies in when a
+// catalogue rule runs. Unknown rule ids are ignored. e is not modified and
+// the embedded catalogue is not modified. New is unchanged.
+func (e *Engine) WithRuleOverlays(in map[string]RuleOverlay) *Engine {
+	if e == nil {
+		return nil
+	}
+	cp := *e
+	cp.ruleOverlay = normalizeRuleOverlays(in)
+	return &cp
 }
 
 // Registry exposes the parameter registry (read-only use).

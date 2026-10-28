@@ -96,7 +96,7 @@ async function bankTransfer() {
   <div class="r-adm-checkout">
     <BillingHead title="Checkout" lead="Buy a credit pack or a credits plan. The proforma updates as you choose. Pay online when the gateway is configured, by bank transfer against an invoice, or in TEST MODE on a demo server." />
     <ApiAlert :error="err || w.error.value" @dismiss="err = null" />
-    <div v-if="result" class="r-alert r-ok" role="status" data-test="checkout-result"><div><strong>Payment succeeded (TEST MODE).</strong> Invoice {{ result.invoice.number }} · {{ money(result.invoice.total) }}. {{ result.invoice.kind === 'credit_plan' ? 'Your credits plan is active.' : credits(result.invoice.credits) + ' credits added.' }} Available now: {{ credits(result.wallet.available) }}.
+    <div v-if="result" class="r-alert r-ok" role="status" data-test="checkout-result"><div><strong>{{ result.invoice?.test_mode || result.invoice?.payment?.test_mode ? 'Payment succeeded (TEST MODE).' : 'Payment received.' }}</strong> Invoice {{ result.invoice.number }} · {{ money(result.invoice.total) }}. {{ result.invoice.kind === 'credit_plan' ? 'Your credits plan is active.' : credits(result.invoice.credits) + ' credits added.' }} Available now: {{ credits(result.wallet.available) }}.
       <RLink to="/records/workspace/billing/invoices">Invoices</RLink> · <RLink to="/records/workspace/billing/wallet">Wallet</RLink></div></div>
     <div class="r-grid-2">
       <form class="r-card r-raised" aria-label="Checkout" novalidate @submit.prevent="pay">

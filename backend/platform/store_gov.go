@@ -265,6 +265,10 @@ type govState struct {
 	Changes      map[string]GovChange      `json:"changes"`
 	Assets       map[string]rrlib.Asset    `json:"assets"`
 	OrgTemplates map[string]GovOrgTemplate `json:"org_templates"` // key org_id|register_key
+	// CatalogueOverlays are published metadata overrides of existing
+	// compliance catalogue rules (gov_catalogue.go). omitempty so older
+	// governance JSON still loads. They never add a rule id.
+	CatalogueOverlays map[string]GovCatalogueOverlay `json:"catalogue_overlays,omitempty"`
 }
 
 func (g *govState) init() {
@@ -291,6 +295,9 @@ func (g *govState) init() {
 	}
 	if g.OrgTemplates == nil {
 		g.OrgTemplates = map[string]GovOrgTemplate{}
+	}
+	if g.CatalogueOverlays == nil {
+		g.CatalogueOverlays = map[string]GovCatalogueOverlay{}
 	}
 }
 

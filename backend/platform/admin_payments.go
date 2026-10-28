@@ -249,6 +249,7 @@ func (s *Server) handleCreatePaymentOrder(w http.ResponseWriter, r *http.Request
 	if err := s.repo.AdminMutate(func(st *adminState) error { st.Payments.Intents[pi.ID] = pi; return nil }); err != nil {
 		return repoErr(err)
 	}
+	s.journalCreatedRazorpayOrder(r.Context(), pi)
 	writeJSON(w, http.StatusCreated, map[string]any{"intent_id": pi.ID, "provider": p.Name(), "key_id": p.KeyID(), "order_id": o.ID,
 		"amount": amount, "currency": "INR", "name": inv.Seller.SellerName, "description": inv.Lines[0].Description,
 		"prefill": map[string]string{"email": a.User.Email, "name": a.User.Name}, "quote": inv})
@@ -286,6 +287,7 @@ func (s *Server) handleCreatePlanPaymentOrder(w http.ResponseWriter, r *http.Req
 	if err := s.repo.AdminMutate(func(st *adminState) error { st.Payments.Intents[pi.ID] = pi; return nil }); err != nil {
 		return repoErr(err)
 	}
+	s.journalCreatedRazorpayOrder(r.Context(), pi)
 	writeJSON(w, http.StatusCreated, map[string]any{"intent_id": pi.ID, "provider": p.Name(), "key_id": p.KeyID(), "order_id": o.ID,
 		"amount": amount, "currency": "INR", "name": "Karma Management", "description": q.PlanName,
 		"prefill": map[string]string{"email": a.User.Email, "name": a.User.Name}, "quote": q})
@@ -574,6 +576,7 @@ func (s *Server) handleRazorpayWebhook(w http.ResponseWriter, r *http.Request, _
 		return repoErr(err)
 	}
 	status := s.applyRazorpayEvent(ev)
+	s.journalRazorpayOutcome(r.Context(), ev, status)
 	writeJSON(w, http.StatusOK, map[string]any{"status": status, "event_id": eventID})
 	return nil
 }

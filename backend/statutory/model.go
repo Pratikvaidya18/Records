@@ -919,6 +919,21 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 		return finishModel(m, unknown), nil
 	}
 	m.Header = resolveHeader(single, true)
+	// A register with columns but no binding the engine can fill is not a
+	// blank-by-design form (those have header fields and zero columns, and
+	// already returned above). Issuing it would print an unbound grid.
+	if len(e.Columns) > 0 {
+		bound := false
+		for _, c := range e.Columns {
+			if c.Binding != "" && res.knownColumnBinding(c.Binding) {
+				bound = true
+				break
+			}
+		}
+		if !bound {
+			return nil, fmt.Errorf("%s has columns but none are bound to a data field; not issued", e.ID)
+		}
+	}
 
 	var ctxs []rowCtx
 	var refs []string

@@ -177,7 +177,8 @@ func (c *vctx) recsFor(r *Rule) []*prepared {
 // of the legacy tier functions.
 func (c *vctx) runCatalogueRules() {
 	for i := range ruleCat.Rules {
-		r := &ruleCat.Rules[i]
+		over := c.catalogueRule(ruleCat.Rules[i])
+		r := &over
 		if r.ImplementationStatus != "implemented" || !r.Flags.Active || !strings.HasPrefix(r.Impl, "rule") {
 			continue
 		}
@@ -203,7 +204,8 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 		findingsBy[f.RuleID]++
 	}
 	for i := range ruleCat.Rules {
-		r := &ruleCat.Rules[i]
+		over := c.catalogueRule(ruleCat.Rules[i])
+		r := &over
 		rr := c.rs[r.ID]
 		o := workforce.RuleOutcome{ID: r.ID, Origin: r.Origin, Bucket: r.ExceptionBucket, Family: r.Family, Title: r.Title, Tier: r.Tier,
 			LegacyCode: r.LegacyCode, LegalRef: r.LegalRef, Provenance: r.Provenance, EffectiveFrom: r.EffectiveFrom, EffectiveTo: r.EffectiveTo}
@@ -297,8 +299,13 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 	// owner run flags: from visible and locked findings alike (a safeguard is never premium-only)
 	seen := map[string]bool{}
 	add := func(f workforce.Finding, visible bool) {
-		r := ruleByID[f.RuleID]
-		if r == nil || f.Severity == "info" || !(r.Flags.StopRun || r.Flags.RegisterBlocking) {
+		base := ruleByID[f.RuleID]
+		if base == nil || f.Severity == "info" {
+			return
+		}
+		over := c.catalogueRule(*base)
+		r := &over
+		if !r.Flags.Active || !(r.Flags.StopRun || r.Flags.RegisterBlocking) {
 			return
 		}
 		b := workforce.RuleBlock{RuleID: r.ID, Message: r.Title, FixHint: r.FixHint, StopRun: r.Flags.StopRun, Registers: r.Flags.RegistersBlocked,

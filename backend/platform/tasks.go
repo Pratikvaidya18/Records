@@ -4,7 +4,8 @@ package platform
 
 // Tasks (workstream H): CL-TASK-01 tasks home (mine / all / overdue / by
 // run), CL-TASK-02 task detail with comments and attachments, CL-TASK-03 SLA
-// and escalations with in-app chasers. No email or SMS is ever sent.
+// and escalations. The in-app chaser is always recorded. The same follow-up
+// is also queued as the chaser letter when email is on for the organisation.
 // Tasks link to findings, missing facts, scope requests, returns,
 // anomalies, records and recommendations.
 
@@ -494,6 +495,17 @@ func (s *Server) hSweepSLA(orgID string) map[string]int {
 		ok, _ := s.repo.AddTaskChaser(TaskChaser{ID: newID("chs_"), OrgID: orgID, TaskID: t.ID, UserID: uid, Level: level, Kind: kind, Message: msg, Day: today, At: now})
 		if ok {
 			out[kind]++
+			if us, err := s.repo.ListUsers(orgID); err == nil {
+				for _, u := range us {
+					if u.ID == uid {
+						s.queueLetter(orgID, u, "email_chaser_v1", map[string]string{
+							"title": t.Title, "due": t.DueDate, "status": kind, "note": msg,
+							"link": alertsBaseURL() + "/records/workspace",
+						})
+						break
+					}
+				}
+			}
 		}
 	}
 	for _, t := range list {

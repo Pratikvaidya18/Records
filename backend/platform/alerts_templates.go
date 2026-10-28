@@ -59,11 +59,13 @@ func alertsStageClass(stage string) string {
 }
 
 // alertsWhatsAppTemplate is the pre-approved template name for a type and class.
-func alertsWhatsAppTemplate(kind, class string) string { return "records_" + kind + "_" + class + "_v1" }
+func alertsWhatsAppTemplate(kind, class string) string {
+	return "records_" + kind + "_" + class + "_v1"
+}
 
 type alertsLang struct {
 	statusIn, statusToday, statusOverdue, escalatedLead, hello, where, due, status, open, exposureLead, optOut, privacy string
-	waBody                                                                                                                 map[string]string
+	waBody                                                                                                              map[string]string
 }
 
 var alertsLangs = map[string]alertsLang{
@@ -148,12 +150,12 @@ func alertsBaseURL() string {
 
 // alertsRender renders one message for a channel.
 type alertsRenderInput struct {
-	Channel   string // email | whatsapp
-	Item      CalendarItem
-	Stage     string
-	Lang      string
-	ToName    string
-	BaseURL   string
+	Channel string // email | whatsapp
+	Item    CalendarItem
+	Stage   string
+	Lang    string
+	ToName  string
+	BaseURL string
 }
 
 func alertsRender(in alertsRenderInput) OutboxMessage {
@@ -165,7 +167,7 @@ func alertsRender(in alertsRenderInput) OutboxMessage {
 	kind := alertsReminderKindOf(in.Item.Kind)
 	class := alertsStageClass(in.Stage)
 	link := in.BaseURL + in.Item.Link
-	settings := in.BaseURL + "/records/workspace/alerts/settings"
+	settings := in.BaseURL + "/records/workspace/alerts/letters"
 	status := alertsStatusPhrase(l, in.Item.DaysUntil)
 	m := OutboxMessage{Channel: in.Channel, MessageType: kind + "_" + class, Language: lang, ItemID: in.Item.ID, Stage: in.Stage,
 		Meta: map[string]string{"kind": kind, "class": class, "due_date": in.Item.DueDate}}

@@ -10,7 +10,8 @@ const s = (id, title, route, caps, goal) => ({id, title, proposedRoute: route, r
 
 /** Owner-sitemap screens built by E (not in MENU_CONFIG). */
 export const E_SCREENS = Object.fromEntries([
-  s('CL-NTF-01', 'Notifications', '/records/workspace/notifications', ['workspace.read'], 'System, operations and billing alerts for your organisation. In-app only: nothing is emailed or texted.'),
+  s('CL-NTF-01', 'Notifications', '/records/workspace/notifications', ['workspace.read'], 'System, operations and billing alerts for your organisation.'),
+  s('CL-MAIL-01', 'Letters', '/records/workspace/alerts/letters', ['alerts.configure'], 'Edit the welcome, want-of-documents, chaser and reminder letters for this organisation.'),
   s('CL-ACT-01', 'Activity log', '/records/workspace/activity', ['activity.read'], 'Who did what, in plain words, from the tamper-evident audit trail.'),
   s('CL-BILL-01', 'Plan and subscription', '/records/workspace/billing/plan', ['billing.read'], 'Your credits plan, included credits, limits and term. TEST MODE only.'),
   s('CL-BILL-02', 'Credits wallet', '/records/workspace/billing/wallet', ['billing.read'], 'Credits available, reserved and included this month. Credits deduct only on successful generation.'),
@@ -36,9 +37,9 @@ export const E_IMPLEMENTATION = {ADM01: 'live', ADM02: 'live', ADM04: 'live', AD
 /** Extra sidebar items per menu id and group id (appended after MENU_CONFIG's). */
 export const E_MENU = {
   myspace: {myspace: ['CL-NTF-01', 'CL-ACT-01']},
-  company: {organization: ['ADM04'], commercial: ['CL-BILL-02', 'CL-BILL-05']},
-  consultant: {setup: ['ADM04'], account: ['CL-BILL-02', 'CL-BILL-05']},
-  contractor: {setup: ['ADM04'], account: ['CL-BILL-02', 'CL-BILL-05']},
+  company: {organization: ['ADM04', 'CL-MAIL-01'], commercial: ['CL-BILL-02', 'CL-BILL-05']},
+  consultant: {setup: ['ADM04', 'CL-MAIL-01'], account: ['CL-BILL-02', 'CL-BILL-05']},
+  contractor: {setup: ['ADM04', 'CL-MAIL-01'], account: ['CL-BILL-02', 'CL-BILL-05']},
   administration: {commercial: ['ADM-PRC-02', 'ADM-PRC-03', 'ADM-INV-01'], platform: ['ADM-DASH-01', 'ADM-AUD-01']},
 };
 

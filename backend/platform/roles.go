@@ -274,17 +274,35 @@ var karmaRoleDefs = []roleDef{
 }
 
 func init() {
-	// Every client role that may change anything may also ask Karma for help.
+	// A read-only role, including an auditor, cannot open a service request.
+	// Asking Karma for help is for a role that can change the client's work.
 	for id, d := range roleTable {
-		if contains(d.OrgKinds, "company") || contains(d.OrgKinds, "consultant") || contains(d.OrgKinds, "contractor") {
-			d.Caps = caps(d.Caps, []string{"service.request"})
-			roleTable[id] = d
+		if !clientMayAskKarma(d) {
+			continue
 		}
+		d.Caps = caps(d.Caps, []string{"service.request"})
+		roleTable[id] = d
 	}
 	for _, d := range karmaRoleDefs {
 		roleTable[d.ID] = d
 		roleOrder = append(roleOrder, d.ID)
 	}
+}
+
+// clientMayAskKarma is true for a company, consultant, or contractor role
+// that can change the client's work. A capability ending in .read, and the
+// caller's own context.set preference, do not count. An auditor cannot ask.
+func clientMayAskKarma(d roleDef) bool {
+	if !(contains(d.OrgKinds, "company") || contains(d.OrgKinds, "consultant") || contains(d.OrgKinds, "contractor")) {
+		return false
+	}
+	for _, c := range d.Caps {
+		if c == "context.set" || strings.HasSuffix(c, ".read") {
+			continue
+		}
+		return true
+	}
+	return false
 }
 
 // phase 2: scope, evidence, insights and tasks (workstream H) — scope
@@ -341,6 +359,9 @@ func init() {
 		add := []string{"alerts.read"}
 		if d.Admin {
 			add = append(add, "alerts.configure", "alerts.outbox", "alerts.run")
+		}
+		if id == "consultant_admin" {
+			add = append(add, "support.access")
 		}
 		d.Caps = caps(d.Caps, add)
 		roleTable[id] = d

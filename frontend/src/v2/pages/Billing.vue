@@ -25,8 +25,10 @@ watch([planId, months], () => { attemptKey.value = newIdempotencyKey(); result.v
 async function loadOrders() {
   try { orders.value = asList(await api('/orders'), 'orders'); ordersError.value = null; } catch (e) { ordersError.value = e; }
 }
+const payCfg = ref(null);
+const online = ref(false);
 onMounted(async () => {
-  await Promise.all([load(), loadOrders(), refreshMe().catch(() => {})]);
+  await Promise.all([load(), loadOrders(), refreshMe().catch(() => {}), api('/billing/payments/config').then(c => { payCfg.value = c; }).catch(() => {})]);
   if (!plans.value.some(p => p.id === planId.value)) planId.value = plans.value.find(p => Number(p.price_inr_month) > 0)?.id || '';
   loadQuote();
 });
@@ -63,12 +65,40 @@ async function checkout() {
     if (e.status && e.status !== 0 && e.status < 500) attemptKey.value = newIdempotencyKey(); // a definite rejection ends this attempt
   } finally { busy.value = false; }
 }
+function loadRazorpay() {
+  return new Promise((resolve, reject) => {
+    if (window.Razorpay) return resolve(window.Razorpay);
+    const el = document.createElement('script');
+    el.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    el.async = true;
+    el.onload = () => (window.Razorpay ? resolve(window.Razorpay) : reject(new Error('The payment gateway script did not load.')));
+    el.onerror = () => reject(new Error('The payment gateway script could not be loaded.'));
+    document.head.appendChild(el);
+  });
+}
+async function payOnline() {
+  if (!plan.value || online.value || !payCfg.value?.online) return;
+  online.value = true; error.value = null; result.value = null;
+  try {
+    const o = await api('/billing/payments/plan-orders', {method: 'POST', body: {plan_id: plan.value.id, tier: plan.value.tier, months: months.value}});
+    const Razorpay = await loadRazorpay();
+    const outcome = await new Promise((resolve, reject) => {
+      const rz = new Razorpay({key: o.key_id, amount: o.amount, currency: o.currency, name: o.name, description: o.description, order_id: o.order_id,
+        prefill: o.prefill, handler: resolve, modal: {ondismiss: () => reject(new Error('Payment window closed before paying; nothing was charged.'))}});
+      rz.on('payment.failed', e => reject(new Error('Payment failed: ' + (e?.error?.description || 'declined') + '. The plan was not activated.')));
+      rz.open();
+    });
+    result.value = await api('/billing/payments/verify', {method: 'POST', body: {intent_id: o.intent_id, razorpay_order_id: outcome.razorpay_order_id, razorpay_payment_id: outcome.razorpay_payment_id, razorpay_signature: outcome.razorpay_signature}});
+    await Promise.all([refreshMe().catch(() => {}), loadOrders()]);
+  } catch (e) { error.value = e; }
+  finally { online.value = false; }
+}
 </script>
 
 <template>
   <div>
-    <div class="r-page-head"><div><p class="r-eyebrow">Plans &amp; pricing</p><h1>Plans &amp; pricing</h1><p>Your plan, the plans available, test-mode checkout and order history.</p></div><a href="/records/pricing" class="r-btn r-ghost">Compare all plan features</a></div>
-    <div class="r-testmode" role="note"><strong>Test mode – no real payment.</strong> Checkout creates a test order and entitlement only. Prices are illustrative.</div>
+    <div class="r-page-head"><div><p class="r-eyebrow">Plans &amp; pricing</p><h1>Plans &amp; pricing</h1><p>{{ payCfg?.online ? 'Pay by Razorpay. The plan starts only after the payment is verified.' : 'Your plan, the plans available, and order history.' }}</p></div><a href="/records/pricing" class="r-btn r-ghost">Compare all plan features</a></div>
+    <div v-if="!payCfg?.online" class="r-testmode" role="note"><strong>Online payment is not configured.</strong> A test-mode purchase is available only on a demo server. No card is charged.</div>
     <AdminTabs :tabs="BILLING_TABS" label="Billing areas" />
 
     <div class="r-bill-grid">
@@ -84,7 +114,7 @@ async function checkout() {
       </section>
 
       <section class="r-card r-raised" aria-labelledby="r-co-h">
-        <h2 id="r-co-h">Change plan <span class="r-badge r-warn">TEST MODE</span></h2>
+        <h2 id="r-co-h">Change plan <span v-if="!payCfg?.online" class="r-badge r-warn">TEST MODE</span></h2>
         <ApiAlert :error="plansError" @dismiss="plansError = null" />
         <p v-if="loading" class="r-muted" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading plans…</p>
         <form v-else @submit.prevent="checkout" class="r-stack">
@@ -107,10 +137,11 @@ async function checkout() {
               <tr class="r-bill-total r-total"><td>Total</td><td class="r-num"><strong data-test="plan-quote-total">{{ money(quote.amount) }}</strong></td></tr>
             </tbody>
           </table>
-          <p v-if="quote" class="r-xs r-muted r-m0">Billed for {{ quote.headcount }} employees: the larger of the employees on your locations and the most in any one dataset. Illustrative prices, test mode.</p>
-          <ApiAlert :error="error" title="Test checkout failed." @dismiss="error = null" />
-          <div v-if="result" class="r-alert r-ok" role="status"><span class="r-alert-icon" aria-hidden="true">✓</span><div>Test order <strong class="r-mono">{{ result.id }}</strong> recorded · {{ money(result.amount) }} · status <strong>{{ result.status }}</strong>. No money was charged.</div></div>
-          <button type="submit" class="r-btn r-primary r-lg" :disabled="!plan || !quote || busy">{{ busy ? 'Recording test order…' : quote ? `Confirm test-mode purchase of ${money(quote.amount)}` : 'Confirm test-mode purchase' }}</button>
+          <p v-if="quote" class="r-xs r-muted r-m0">Billed for {{ quote.headcount }} employees: the larger of the employees on your locations and the most in any one dataset.</p>
+          <ApiAlert :error="error" title="The payment was not completed." @dismiss="error = null" />
+          <div v-if="result" class="r-alert r-ok" role="status"><span class="r-alert-icon" aria-hidden="true">✓</span><div>{{ result.test_mode ? 'Test order' : 'Payment received.' }} <strong class="r-mono">{{ result.id }}</strong> · {{ money(result.amount) }} · status <strong>{{ result.status }}</strong>.<template v-if="result.test_mode"> No money was charged.</template></div></div>
+          <button v-if="payCfg?.online" type="button" class="r-btn r-primary r-lg" :disabled="!plan || !quote || online" @click="payOnline">{{ online ? 'Opening Razorpay…' : quote ? `Pay ${money(quote.amount)} with Razorpay` : 'Pay with Razorpay' }}</button>
+          <button v-if="payCfg?.test_mode" type="submit" class="r-btn" :class="{'r-ghost': payCfg?.online, 'r-primary r-lg': !payCfg?.online}" :disabled="!plan || !quote || busy">{{ busy ? 'Recording test order…' : quote ? `Confirm test-mode purchase of ${money(quote.amount)}` : 'Confirm test-mode purchase' }}</button>
           <p class="r-xs r-muted">Attempt reference <span class="r-mono">{{ attemptKey.slice(0, 8) }}</span> — retrying after a network error will not create a second order.</p>
         </form>
       </section>

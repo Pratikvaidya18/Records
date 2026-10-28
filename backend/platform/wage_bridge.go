@@ -322,13 +322,18 @@ func (b *WageBridge) CheckMinimumWage(ctx context.Context, req MinimumWageCheckR
 	if err := validateWageComponents(req.Components); err != nil {
 		return MinimumWageCheckResponse{}, err
 	}
+	runID := wageHandoffRunID(req.TenantID, req.Period)
+	noteWageHandoff(ctx, req.TenantID, runID, "sent")
 	var out MinimumWageCheckResponse
 	if err := b.doJSON(ctx, http.MethodPost, wageCheckPath, req, &out); err != nil {
+		noteWageHandoff(ctx, req.TenantID, runID, "failed")
 		return MinimumWageCheckResponse{}, err
 	}
 	if err := out.validate(); err != nil {
+		noteWageHandoff(ctx, req.TenantID, runID, "failed")
 		return MinimumWageCheckResponse{}, err
 	}
+	noteWageHandoff(ctx, req.TenantID, runID, "returned")
 	return out, nil
 }
 

@@ -137,6 +137,8 @@ type adminState struct {
 	Collection  *collectionAccount    `json:"collection_account,omitempty"`
 	Remittances map[string]remittance `json:"remittances,omitempty"`
 	MailOutbox  []mailOutboxItem      `json:"mail_outbox,omitempty"`
+	Excel       map[string]excelRelease `json:"excel_releases,omitempty"`
+	Payroll     map[string][]payrollConnection `json:"payroll_connections,omitempty"`
 }
 
 func newAdminState() *adminState {
@@ -165,6 +167,12 @@ func (a *adminState) fill() {
 	a.Payments.fill()
 	if a.Remittances == nil {
 		a.Remittances = map[string]remittance{}
+	}
+	if a.Excel == nil {
+		a.Excel = map[string]excelRelease{}
+	}
+	if a.Payroll == nil {
+		a.Payroll = map[string][]payrollConnection{}
 	}
 }
 

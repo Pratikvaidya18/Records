@@ -151,7 +151,7 @@ func (s *Server) granteeOrgs() []map[string]string {
 	out := []map[string]string{}
 	orgs, _ := s.repo.ListOrgs()
 	for _, o := range orgs {
-		if o.Kind == "platform" || o.Kind == "karma" {
+		if o.Kind == "platform" || o.Kind == "karma" || o.Kind == "consultant" {
 			out = append(out, map[string]string{"id": o.ID, "name": o.Name, "kind": o.Kind})
 		}
 	}
@@ -213,8 +213,8 @@ func (s *Server) handleCreateGrant(w http.ResponseWriter, r *http.Request, _ par
 	var grantee workforce.Org
 	if !validID(req.GranteeOrgID) || req.GranteeOrgID == a.Org.ID {
 		fields["grantee_org_id"] = "Choose a support organisation."
-	} else if o, err := s.repo.Org(req.GranteeOrgID); err != nil || (o.Kind != "platform" && o.Kind != "karma") {
-		fields["grantee_org_id"] = "Choose a support organisation."
+	} else if o, err := s.repo.Org(req.GranteeOrgID); err != nil || (o.Kind != "platform" && o.Kind != "karma" && o.Kind != "consultant") {
+		fields["grantee_org_id"] = "Choose a support organisation or a consultant."
 	} else {
 		grantee = o
 	}

@@ -4,8 +4,8 @@ package platform
 
 // RUN09 Missing information requests. A bundle's missing facts are grouped
 // by field; a preparer turns chosen fields into a request addressed to one
-// member of the organisation (in-app only: nothing is emailed). The
-// assignee answers per employee and field in a form, validated with the
+// member of the organisation. The assignee is also sent the want-of-documents
+// letter when email is on. The assignee answers per employee and field in a form, validated with the
 // input template's own rules. Accepting the answers creates a NEW dataset
 // version (the original is never changed) whose provenance reads
 // "supplied via request <id> by <user>". Status: open → answered →
@@ -443,6 +443,15 @@ func (s *Server) handleCreateInfoRequest(w http.ResponseWriter, r *http.Request,
 	if err := s.repo.PutInfoRequest(rq); err != nil {
 		return repoErr(err)
 	}
+	itemsText := strings.Join(req.Fields, "\n")
+	due := req.DueDate
+	if due == "" {
+		due = "not set"
+	}
+	s.queueLetter(a.Org.ID, u, "email_want_documents_v1", map[string]string{
+		"title": title, "items": itemsText, "due": due, "note": msg,
+		"link": alertsBaseURL() + "/records/workspace",
+	})
 	writeJSON(w, http.StatusCreated, s.infoView(rq, s.memberNames(a.Org.ID), a))
 	return nil
 }

@@ -57,6 +57,8 @@ type User struct {
 	Role        string     `json:"role,omitempty"`
 	LocationIDs []string   `json:"location_ids,omitempty"`
 	LastLoginAt *time.Time `json:"last_login_at,omitempty"`
+	// Consents are DPDP or GDPR grants. The password is not part of a consent.
+	Consents []UserConsent `json:"consents,omitempty"`
 }
 
 // Session is keyed by the sha256 of the random session id; the id itself is
@@ -68,6 +70,15 @@ type Session struct {
 	CSRF      string    `json:"csrf"`
 	CreatedAt time.Time `json:"created_at"`
 	ExpiresAt time.Time `json:"expires_at"`
+}
+
+// UserConsent is one grant. Law is dpdp or gdpr. WithdrawnAt set means withdrawn.
+type UserConsent struct {
+	ID          string     `json:"id,omitempty"`
+	Purpose     string     `json:"purpose"`
+	Law         string     `json:"law"`
+	GrantedAt   time.Time  `json:"granted_at"`
+	WithdrawnAt *time.Time `json:"withdrawn_at,omitempty"`
 }
 
 // Subscription is the org's trial state. Paid tiers come from Entitlements.

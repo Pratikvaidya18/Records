@@ -24,7 +24,7 @@ func alertsDefaultSettings(orgID string) ReminderSettings {
 		kinds[k] = ReminderKindRule{Enabled: true}
 	}
 	return ReminderSettings{OrgID: orgID, Version: 0, LeadDays: []int{7, 3, 1, 0}, OverdueDaily: true, EscalateAfterDays: 3,
-		QuietStart: "21:00", QuietEnd: "08:00", Timezone: "Asia/Kolkata", Channels: map[string]bool{"in_app": true, "email": false, "whatsapp": false},
+		QuietStart: "21:00", QuietEnd: "08:00", Timezone: "Asia/Kolkata", Channels: map[string]bool{"in_app": true, "email": true, "whatsapp": false},
 		Kinds: kinds, RegisterDueDay: 10, PayrollUploadDay: 5, LicenceLeadDays: 30}
 }
 

@@ -32,7 +32,7 @@ const ADMIN_CAPS = [...READ, ...WRITE, ...ADMIN, ...B_CAPS, ...H_CAPS];
 // phase 2 A: portfolio, contract and onboarding capabilities the server now enforces
 const A_CAPS = ['client.manage', 'client.handoff', 'contract.read', 'contract.write', 'assignment.read', 'assignment.write', 'context.set', 'tenant.create', 'policy.write'];
 A_CAPS.forEach(c => KNOWN_CAPS.add(c)); ADMIN_CAPS.push(...A_CAPS);
-['service.read', 'service.manage', 'service.work', 'service.request', 'support.access'].forEach(c => KNOWN_CAPS.add(c)); // phase 2 C: managed service
+['service.read', 'service.manage', 'service.work', 'service.request', 'support.access', 'alerts.configure', 'alerts.read', 'alerts.outbox', 'alerts.run'].forEach(c => KNOWN_CAPS.add(c));
 const WORKSPACE_BY_KIND = {company: 'company', consultant: 'consultant', contractor: 'contractor'};
 
 /**

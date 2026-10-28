@@ -67,12 +67,24 @@ func TestEveryRouteDeclaresCapability(t *testing.T) {
 		if rt.cap == "" || !known[rt.cap] {
 			t.Errorf("%s %s: capability %q missing or unknown", rt.method, path, rt.cap)
 		}
-		// Applicability is a computation without storage (documented); the
-		// MySpace transcript is the caller's own history, not org data.
-		if isMutating(rt.method) && read[rt.cap] && path != "/applicability" && !strings.HasPrefix(path, "/myspace/") {
+		// These return a calculation, a preview, or a workbook. They do not
+		// write the organisation's registers, datasets, or settings.
+		if isMutating(rt.method) && read[rt.cap] && !computationRoute(path) {
 			t.Errorf("%s %s mutates but needs only read capability %q", rt.method, path, rt.cap)
 		}
 	}
+}
+
+// computationRoute is a POST that calculates or downloads a file and does
+// not store anything. Applicability, a bundle preview, a tailored template,
+// and a template check are in this set. MySpace is the caller's own history.
+func computationRoute(path string) bool {
+	switch path {
+	case "/applicability", "/quick-bundles/preview", "/bundle-presets/{id}/preview",
+		"/templates/requirements", "/templates/input.xlsx", "/templates/check":
+		return true
+	}
+	return strings.HasPrefix(path, "/myspace/")
 }
 
 // TestRoleRouteMatrix calls every capability route as every seeded persona:

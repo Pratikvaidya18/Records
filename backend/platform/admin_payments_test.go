@@ -286,3 +286,37 @@ func TestChequeAndRTGSNeedTheApprover(t *testing.T) {
 		t.Fatal("credits not added after the approver accepted the RTGS")
 	}
 }
+
+func TestRazorpayMissingKeysAreNotConfigured(t *testing.T) {
+	if _, ok := RazorpayConfigFromEnv(func(string) string { return "" }); ok {
+		t.Fatal("empty Razorpay keys were treated as configured")
+	}
+	keys := []string{"RECORDS_RAZORPAY_KEY_ID", "RECORDS_RAZORPAY_KEY_SECRET", "RECORDS_RAZORPAY_WEBHOOK_SECRET"}
+	for omit := range keys {
+		_, ok := RazorpayConfigFromEnv(func(k string) string {
+			if k == keys[omit] {
+				return ""
+			}
+			for _, want := range keys {
+				if k == want {
+					return "set"
+				}
+			}
+			return ""
+		})
+		if ok {
+			t.Fatalf("gateway configured while %s is empty", keys[omit])
+		}
+	}
+	blank, ok := RazorpayConfigFromEnv(func(k string) string {
+		switch k {
+		case "RECORDS_RAZORPAY_KEY_ID", "RECORDS_RAZORPAY_KEY_SECRET", "RECORDS_RAZORPAY_WEBHOOK_SECRET":
+			return "   "
+		default:
+			return ""
+		}
+	})
+	if ok || blank.KeyID != "" {
+		t.Fatal("whitespace keys were treated as configured")
+	}
+}

@@ -4,6 +4,7 @@
 // packs registers, returns and records evidence. This page does not invent
 // file counts before that ZIP comes back.
 import LocationPicker from '../../components/LocationPicker.vue';
+import SignGate from '../../components/SignGate.vue';
 import {ref, reactive, computed, onMounted} from 'vue';
 import ApiAlert from '../../components/ApiAlert.vue';
 import {saveBlob} from '../../ownerH.js';
@@ -63,9 +64,10 @@ async function run() {
   try {
     const res = await saveBlob('/binder/export.zip?' + q, `binder-${f.from}-${f.to}.zip`);
     const files = res.headers.get('X-Records-Files') || '0';
-    const sha = (res.headers.get('X-Content-SHA256') || '').slice(0, 12);
-    done.value = `Binder downloaded: ${files} files, SHA-256 ${sha}…`;
-    last.value = {files: Number(files) || 0, sha, label};
+    const full = (res.headers.get('X-Content-SHA256') || '').trim().toLowerCase();
+    const sha = full.slice(0, 12);
+    done.value = `Binder downloaded: ${files} files, SHA-256 ${sha}… This ZIP is a draft until you sign this exact file.`;
+    last.value = {files: Number(files) || 0, sha: full, short: sha, label};
     remember({at: new Date().toISOString(), label, files});
   } catch (e) { error.value = e; }
   finally { busy.value = false; }
@@ -79,7 +81,7 @@ async function only(section) {
 </script>
 <template>
   <div>
-    <div class="r-page-head"><div><p class="r-eyebrow">Records</p><h1>Download centre</h1><p>Choose the months, the places and what to pack. One ZIP holds the registers, the returns and the records evidence that match. A file in the ZIP is not a filing and not a payment.</p></div></div>
+    <div class="r-page-head"><div><p class="r-eyebrow">Records</p><h1>Download centre</h1><p>Choose the months, the places and what to pack. One ZIP holds the registers, the returns and the records evidence that match. A file in the ZIP is a draft, not a filing and not a payment. Sign it if you want to send it to a client, an auditor, or an inspection.</p></div></div>
     <ApiAlert :error="error" @dismiss="error = null" />
 
     <section class="r-card r-stack" aria-label="Summary of this download">
@@ -92,7 +94,8 @@ async function only(section) {
           <span class="r-bar" :style="{display: 'block', height: '8px', marginTop: '4px', background: f[row[0]] ? 'var(--r-ink, #15283f)' : 'var(--r-line, #e6e1d8)', width: f[row[0]] ? '100%' : '12%', borderRadius: '4px'}"></span>
         </li>
       </ul>
-      <p v-if="last" class="r-alert r-ok" role="status">Last ZIP: {{ last.files }} files. {{ last.label }}. SHA-256 {{ last.sha }}…</p>
+      <p v-if="last" class="r-alert r-ok" role="status">Last ZIP: {{ last.files }} files. {{ last.label }}. SHA-256 {{ last.short }}… Draft until signed.</p>
+      <p class="r-xs r-muted">A corrected upload for the same month replaces the draft and is not charged again. An issued file is kept, and the new revision is charged only when that revision is issued. If the establishment type changes, the issued file stays and a new obligation is opened. The issued file is not rewritten.</p>
       <p class="r-xs r-muted">Registers stay in the language they were generated in. This download does not translate them. Registers in the ZIP are PDF. An Excel copy is requested from the register on screen, not downloaded here. Records evidence follows the place and the month. It is not split by Act. Anything left out is named in README.txt inside the ZIP.</p>
     </section>
 
@@ -130,6 +133,7 @@ async function only(section) {
       <p v-if="missing" class="r-xs r-muted">{{ missing }}</p>
       <p v-if="done" class="r-alert r-ok" role="status">{{ done }}</p>
     </form>
+    <SignGate v-if="last?.sha" :sha="last.sha" :label="'ZIP ' + last.label" @download="run" />
 
     <section v-if="history.length" class="r-card" aria-label="Downloads this session">
       <h2 class="r-card-title">This session</h2>

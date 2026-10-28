@@ -33,6 +33,8 @@ func (s *Server) registerAlertRoutes() {
 	rt.addCap("GET", "/alerts/outbox", "alerts.outbox", s.handleAlertsOutbox)
 	rt.addCap("GET", "/alerts/runs", "alerts.outbox", s.handleAlertsRuns)
 	rt.addCap("POST", "/reminders/run", "alerts.run", s.handleRemindersRun)
+	rt.addCap("GET", "/alerts/templates", "alerts.configure", s.handleListLetters)
+	rt.addCap("PUT", "/alerts/templates/{id}", "alerts.configure", s.handlePutLetter)
 	rt.addCap("GET", "/alerts/feed", "alerts.read", s.handleAlertsFeedStatus)
 	rt.addCap("POST", "/alerts/feed", "alerts.read", s.handleAlertsFeedCreate)
 	rt.addCap("DELETE", "/alerts/feed", "alerts.read", s.handleAlertsFeedRevoke)
@@ -84,7 +86,7 @@ func (s *Server) handleAlertsGetSettings(w http.ResponseWriter, _ *http.Request,
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"settings": set, "kinds": alertsReminderKinds, "roles": roles,
 		"channels": s.alertsChannelStatus(), "can_configure": a.can("alerts.configure"),
-		"note": "Email and WhatsApp run in outbox mode: messages are rendered and kept on the Outbox screen, never sent, until the owner approves a provider."})
+		"note": "Email uses the letters under Alerts. WhatsApp stays off until a business account is connected."})
 	return nil
 }
 
@@ -271,6 +273,23 @@ func (s *Server) runReminders(orgID, by string) (ReminderRun, error) {
 				continue
 			}
 			m := alertsRender(alertsRenderInput{Channel: d.Channel, Item: d.Item, Stage: d.Stage, Lang: d.Member.Prefs.Language, ToName: d.Member.User.Name, BaseURL: base})
+			if d.Channel == "email" {
+				first := "there"
+				if parts := strings.Fields(d.Member.User.Name); len(parts) > 0 {
+					first = parts[0]
+				}
+				lead := ""
+				if alertsStageClass(d.Stage) == "escalated" {
+					lead = "Escalated to you as an administrator: "
+				}
+				if sub, body, ok := s.applyLetterOverride(orgID, m.Template, map[string]string{
+					"name": first, "title": truncate(d.Item.Title, 140), "location": d.Item.LocationName,
+					"due": d.Item.DueDate, "status": alertsStatusPhrase(alertsLangs["en"], d.Item.DaysUntil),
+					"note": d.Item.Note, "link": base + d.Item.Link, "settings": base + "/records/workspace/alerts/letters", "lead": lead,
+				}); ok {
+					m.Subject, m.Body = sub, body
+				}
+			}
 			m.ID, m.OrgID, m.ToUserID, m.ToName, m.CreatedAt = newID("obx_"), orgID, d.Member.User.ID, d.Member.User.Name, now
 			m.Status, m.StatusLabel = outboxNotSent, outboxNotSentLabel
 			if d.Channel == "email" {

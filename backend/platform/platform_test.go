@@ -444,7 +444,6 @@ func TestBundleJobProgressZipAndPartialFailure(t *testing.T) {
 	}
 	for _, want := range []string{"README.txt", "index.csv", "validation-summary.json",
 		"Chennai contractor site/CLRA/2026-08/Form XXIII - Register of _ overtime_ ._workmen.pdf",
-		"Chennai contractor site/CLRA/2026-08/Form XXIII - Register of _ overtime_ ._workmen.xlsx",
 		"Bengaluru HQ office/SE/2026-09/Form T - Combined muster roll cum register of wages.pdf",
 		"Pune plant/FACTORIES/2026-08/Form 25 - Muster roll.pdf"} {
 		if _, ok := names[want]; !ok {
@@ -454,6 +453,10 @@ func TestBundleJobProgressZipAndPartialFailure(t *testing.T) {
 			}
 			t.Fatalf("zip missing %q; have %v", want, have)
 		}
+	}
+	xlsxName := "Chennai contractor site/CLRA/2026-08/Form XXIII - Register of _ overtime_ ._workmen.xlsx"
+	if _, ok := names[xlsxName]; ok {
+		t.Fatal("spreadsheet was in the download before anyone approved it")
 	}
 	pdfs := 0
 	for n := range names {

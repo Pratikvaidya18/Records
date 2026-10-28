@@ -55,9 +55,9 @@ var (
 	scopeSphereCode = "code_oshwc"
 	// scopeGapActs are reported as format_not_supplied when a location's
 	// types call for them and no format applies.
-	scopeGapActs = map[string]bool{"clra": true, "bocw": true, "ismw": true, "factories": true, "plantation": true, "mines": true, "mtw": true, "bcw": true}
+	scopeGapActs = map[string]bool{"clra": true, "bocw": true, "ismw": true, "factories": true, "se": true, "plantation": true, "mines": true, "mtw": true, "bcw": true}
 	scopeActName = map[string]string{"clra": "Contract Labour (R&A) Act", "bocw": "Building and Other Construction Workers Act", "ismw": "Inter-State Migrant Workmen Act",
-		"factories": "Factories Act", "plantation": "Plantations Labour Act", "mines": "Mines Act", "mtw": "Motor Transport Workers Act", "bcw": "Beedi and Cigar Workers Act"}
+		"factories": "Factories Act", "se": "Shops and Establishments Act", "plantation": "Plantations Labour Act", "mines": "Mines Act", "mtw": "Motor Transport Workers Act", "bcw": "Beedi and Cigar Workers Act"}
 )
 
 // scopeCentralSphere reports whether the Central Government is the

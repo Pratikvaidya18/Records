@@ -49,7 +49,7 @@ const toggleService = (s, on) => { const x = new Set(f.services); on ? x.add(s) 
 <template>
   <div>
     <div class="r-page-head">
-      <div><p class="r-eyebrow">Portfolio</p><h1>Consultant client portfolio</h1><p>Every client you are authorised for. Work always happens inside one client: their data, runs and outputs never mix.</p></div>
+      <div><p class="r-eyebrow">Portfolio</p><h1>Consultant client portfolio</h1><p>Every client you are authorised for. Work always happens inside one client: their data, runs and outputs never mix. To open a client's own company account, that company grants this consultant access. You then open it from Support access.</p></div>
       <button v-if="can('client.manage')" type="button" class="r-btn r-primary" :disabled="adding" data-test="add-client" @click="adding = true">New client engagement</button>
     </div>
     <ApiAlert :error="error" @dismiss="error = null" />

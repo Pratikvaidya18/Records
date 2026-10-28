@@ -51,12 +51,12 @@ func alertsLiveApproved(getenv func(string) string) bool { return getenv("RECORD
 
 // smtpConfig comes only from the environment.
 type smtpConfig struct {
-	Host, Port, Username, Password, From string
+	Host, Port, Username, Password, From, FromName string
 }
 
 func smtpConfigFromEnv(getenv func(string) string) smtpConfig {
 	return smtpConfig{Host: getenv("RECORDS_SMTP_HOST"), Port: getenv("RECORDS_SMTP_PORT"), Username: getenv("RECORDS_SMTP_USERNAME"),
-		Password: getenv("RECORDS_SMTP_PASSWORD"), From: getenv("RECORDS_SMTP_FROM")}
+		Password: getenv("RECORDS_SMTP_PASSWORD"), From: getenv("RECORDS_SMTP_FROM"), FromName: getenv("RECORDS_SMTP_FROM_NAME")}
 }
 
 func (c smtpConfig) complete() bool {
@@ -107,7 +107,11 @@ func (n *SMTPNotifier) Send(ctx context.Context, m OutboxMessage, to string) (st
 	if err := c.Auth(smtp.PlainAuth("", n.cfg.Username, n.cfg.Password, n.cfg.Host)); err != nil {
 		return "", fmt.Errorf("smtp auth: %w", err)
 	}
-	if err := c.Mail(n.cfg.From); err != nil {
+	env, header := smtpFrom(n.cfg.From, n.cfg.FromName)
+	if env == "" || strings.ContainsAny(header, "\r\n") {
+		return "", fmt.Errorf("smtp from address is not usable")
+	}
+	if err := c.Mail(env); err != nil {
 		return "", fmt.Errorf("smtp mail from: %w", err)
 	}
 	if err := c.Rcpt(to); err != nil {
@@ -118,8 +122,7 @@ func (n *SMTPNotifier) Send(ctx context.Context, m OutboxMessage, to string) (st
 		return "", fmt.Errorf("smtp data: %w", err)
 	}
 	id := newID("eml_")
-	msg := "From: " + n.cfg.From + "\r\nTo: " + to + "\r\nSubject: " + m.Subject + "\r\nMessage-ID: <" + id + "@records>\r\n" +
-		"MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n" + strings.ReplaceAll(m.Body, "\n", "\r\n") + "\r\n"
+	msg := mailCompose(header, to, m.Subject, m.Body, id)
 	if _, err := io.WriteString(wc, msg); err != nil {
 		wc.Close()
 		return "", fmt.Errorf("smtp write: %w", err)
@@ -128,6 +131,27 @@ func (n *SMTPNotifier) Send(ctx context.Context, m OutboxMessage, to string) (st
 		return "", fmt.Errorf("smtp end data: %w", err)
 	}
 	return id, c.Quit()
+}
+
+// smtpFrom splits the mailbox (MAIL FROM) from the visible header.
+// RECORDS_SMTP_FROM_NAME, or a "Name <mailbox>" value, becomes the display name.
+func smtpFrom(from, name string) (envelope, header string) {
+	from = strings.TrimSpace(from)
+	if i := strings.Index(from, "<"); i >= 0 && strings.HasSuffix(from, ">") {
+		if name == "" {
+			name = strings.Trim(strings.TrimSpace(from[:i]), `"`)
+		}
+		from = strings.TrimSpace(strings.TrimSuffix(from[i+1:], ">"))
+	}
+	if from == "" || strings.ContainsAny(from, " \t\r\n<>") {
+		return "", ""
+	}
+	name = strings.TrimSpace(name)
+	if name == "" || strings.ContainsAny(name, "\r\n") {
+		return from, from
+	}
+	name = strings.ReplaceAll(name, `"`, "")
+	return from, `"` + name + `" <` + from + `>`
 }
 
 // ---------- WhatsApp Business Cloud API ----------

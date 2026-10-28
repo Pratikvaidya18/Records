@@ -379,6 +379,15 @@ func (s *Server) handleSvcCreateServiceRequest(w http.ResponseWriter, r *http.Re
 	if err != nil {
 		return repoErr(err)
 	}
+	if c.Type == "excel_copy" {
+		if fs, ok := s.repo.(*FileStore); ok {
+			fs.JournalExcel(r.Context(), ExcelJournal{
+				TenantID: a.Org.ID, TenantName: a.Org.Name, TenantKind: a.Org.Kind,
+				UserID: a.User.ID, RequestID: c.ID, BundleID: c.Subject.BundleID,
+				LocationID: c.Subject.LocationID, Period: c.Subject.Period,
+			})
+		}
+	}
 	writeJSON(w, http.StatusCreated, s.svcClientCaseView(c))
 	return nil
 }

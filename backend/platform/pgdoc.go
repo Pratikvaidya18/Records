@@ -55,6 +55,7 @@ func openPgDocs(ctx context.Context, dsn string) (*pgDocs, error) {
 		pool.Close()
 		return nil, err
 	}
+	rememberJournalPool(pool)
 	return &pgDocs{pool: pool}, nil
 }
 
@@ -96,7 +97,19 @@ func applyStorageSchema(ctx context.Context, pool *pgxpool.Pool) error {
 	return tx.Commit(ctx)
 }
 
-func (d *pgDocs) Close() { d.pool.Close() }
+func (d *pgDocs) Close() {
+	forgetJournalPool(d.pool)
+	d.pool.Close()
+}
+
+// Pool is the configured Postgres pool. It is nil when the document store
+// was not opened with a database.
+func (d *pgDocs) Pool() *pgxpool.Pool {
+	if d == nil {
+		return nil
+	}
+	return d.pool
+}
 
 func (d *pgDocs) Load(ctx context.Context, id string) ([]byte, int64, bool, error) {
 	var body []byte

@@ -337,7 +337,8 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request, _ params
 	}
 	now := s.now()
 	org := workforce.Org{ID: newID("org_"), Name: orgName, Kind: req.OrgKind, CreatedAt: now}
-	u := User{ID: newID("usr_"), OrgID: org.ID, Name: name, Email: email, PasswordHash: ph, CreatedAt: now, Role: defaultAdminRole(org.Kind)}
+	u := User{ID: newID("usr_"), OrgID: org.ID, Name: name, Email: email, PasswordHash: ph, CreatedAt: now, Role: defaultAdminRole(org.Kind),
+		Consents: []UserConsent{{Purpose: "account", Law: "dpdp", GrantedAt: now}}}
 	sub := Subscription{OrgID: org.ID, Status: "trial", TrialTier: workforce.TierFree, BundleLimit: s.trialAllowance(), CreatedAt: now} // phase 2: published pricing
 	if err := s.repo.CreateAccount(u, org, sub); err != nil {
 		if errors.Is(err, ErrConflict) {
@@ -349,6 +350,7 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request, _ params
 	if err != nil {
 		return repoErr(err)
 	}
+	s.queueLetter(org.ID, u, "email_welcome_v1", map[string]string{"org": org.Name, "link": alertsBaseURL() + "/records"})
 	writeJSON(w, http.StatusCreated, map[string]any{"user": viewUser(u), "org": org, "csrf": sess.CSRF})
 	return nil
 }
@@ -397,6 +399,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request, _ params, _
 	if err != nil {
 		return repoErr(err)
 	}
+	journalLoginSession(s.repo, r.Context(), sess, u, org)
 	writeJSON(w, http.StatusOK, map[string]any{"user": viewUser(u), "org": org, "csrf": sess.CSRF})
 	return nil
 }

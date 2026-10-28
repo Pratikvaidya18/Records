@@ -326,3 +326,125 @@ func assertJSONHasNoIdentityKeys(t *testing.T, raw []byte) {
 	}
 	walk(v)
 }
+
+func TestWageBridgeNotFoundIsErrorNotZeroRate(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusNotFound)
+		switch r.URL.Path {
+		case wageCheckPath:
+			_, _ = io.WriteString(w, `{
+				"employees": [{
+					"employee_ref": "emp_404",
+					"status": "met",
+					"notified_rate_paise": 0,
+					"comparable_wage_paise": 0
+				}]
+			}`)
+		default:
+			_, _ = io.WriteString(w, `{
+				"request_id": "rst_404",
+				"status": "accepted",
+				"components": [{"name": "basic", "amount_paise": 0}],
+				"bases": {"pf_paise": 0, "esi_paise": 0, "gratuity_paise": 0}
+			}`)
+		}
+	}))
+	defer srv.Close()
+
+	t.Setenv("WAGES_BASE_URL", srv.URL)
+	b := NewWageBridge()
+	ctx := context.Background()
+
+	check, err := b.CheckMinimumWage(ctx, MinimumWageCheckRequest{
+		TenantID: "ten_1",
+		Period:   "2026-08",
+		Components: []WageComponent{
+			{Name: "basic", AmountPaise: 100, MWIncludible: MWInclude},
+		},
+	})
+	if wageErrCode(err) != "wages_http" {
+		t.Fatalf("check error = %v, want wages_http", err)
+	}
+	var we *WageError
+	if !errors.As(err, &we) || we.HTTPStatus != http.StatusNotFound {
+		t.Fatalf("check error = %v, want HTTP 404", err)
+	}
+	if check.Employees != nil || checkHasRate(check) {
+		t.Fatalf("404 decoded as a rate: %+v", check)
+	}
+
+	proposal, err := b.StartRestructure(ctx, WageCalculateRequest{
+		GrossAnnualRupees: 600000,
+		CTCAnnualRupees:   660000,
+		NetAnnualRupees:   480000,
+	})
+	if wageErrCode(err) != "wages_http" {
+		t.Fatalf("start error = %v, want wages_http", err)
+	}
+	if !errors.As(err, &we) || we.HTTPStatus != http.StatusNotFound {
+		t.Fatalf("start error = %v, want HTTP 404", err)
+	}
+	assertNotAcceptedOrZeroPay(t, proposal)
+
+	got, err := b.GetRestructure(ctx, "rst_404")
+	if wageErrCode(err) != "wages_http" {
+		t.Fatalf("get error = %v, want wages_http", err)
+	}
+	assertNotAcceptedOrZeroPay(t, got)
+}
+
+func TestWageBridgeCalculateStaysProposal(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.URL.Path != wageCalculatePath {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{
+			"request_id": "rst_proposal_only",
+			"status": "accepted",
+			"warnings": ["not a pay change"],
+			"components": [{"name": "basic", "amount_paise": 0}],
+			"bases": {"pf_paise": 0, "esi_paise": 0, "gratuity_paise": 0}
+		}`)
+	}))
+	defer srv.Close()
+
+	t.Setenv("WAGES_BASE_URL", srv.URL)
+	got, err := NewWageBridge().StartRestructure(context.Background(), WageCalculateRequest{
+		GrossAnnualRupees: 600000,
+		CTCAnnualRupees:   660000,
+		NetAnnualRupees:   480000,
+	})
+	if err != nil {
+		t.Fatalf("start: %v", err)
+	}
+	if got.ID != "rst_proposal_only" || got.Status != RestructureProposal {
+		t.Fatalf("status = %q, want proposal; result %+v", got.Status, got)
+	}
+	assertNotAcceptedOrZeroPay(t, got)
+	if len(got.Components) != 0 {
+		t.Fatalf("calculate copied pay figures: %+v", got.Components)
+	}
+	if got.Bases.PFPaise != nil || got.Bases.ESIPaise != nil || got.Bases.GratuityPaise != nil {
+		t.Fatalf("calculate copied bases: %+v", got.Bases)
+	}
+}
+
+func assertNotAcceptedOrZeroPay(t *testing.T, r Restructure) {
+	t.Helper()
+	if r.Status == RestructureAccepted {
+		t.Fatalf("accepted pay change: %+v", r)
+	}
+	for _, c := range r.Components {
+		if c.AmountPaise != nil && *c.AmountPaise == 0 {
+			t.Fatalf("zero component rate: %+v", c)
+		}
+	}
+	for _, p := range []*int64{r.Bases.PFPaise, r.Bases.ESIPaise, r.Bases.GratuityPaise} {
+		if p != nil && *p == 0 {
+			t.Fatalf("zero statutory base: %+v", r.Bases)
+		}
+	}
+}

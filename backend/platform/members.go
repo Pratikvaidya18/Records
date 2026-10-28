@@ -139,6 +139,7 @@ func (s *Server) handleCreateMember(w http.ResponseWriter, r *http.Request, _ pa
 		}
 		return repoErr(err)
 	}
+	s.queueLetter(a.Org.ID, u, "email_welcome_v1", map[string]string{"org": a.Org.Name, "link": alertsBaseURL() + "/records"})
 	writeJSON(w, http.StatusCreated, viewMember(u, a.Org.Kind))
 	return nil
 }

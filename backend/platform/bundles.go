@@ -478,7 +478,7 @@ func (s *Server) assembleZip(b Bundle) ([]byte, error) {
 		if err := add(it.PDFPath, pdf); err != nil {
 			return nil, err
 		}
-		if it.XLSXSHA256 != "" {
+		if s.excelReleased(b.OrgID, b.ID, it.N) && it.XLSXSHA256 != "" {
 			x, err := s.arts.Get(itemArtifact(b.ID, it.N, "xlsx"))
 			if err != nil {
 				return nil, err
@@ -496,7 +496,7 @@ func (s *Server) assembleZip(b Bundle) ([]byte, error) {
 		pdfPath, xlsxPath := it.PDFPath, it.XLSXPath
 		if it.Status != "done" {
 			pdfPath, xlsxPath = "", ""
-		} else if it.XLSXSHA256 == "" {
+		} else if it.XLSXSHA256 == "" || !s.excelReleased(b.OrgID, b.ID, it.N) {
 			xlsxPath = ""
 		}
 		// phase 2 Q: status "blocked" for a refused item (bundle_output.go)

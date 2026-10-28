@@ -57,6 +57,8 @@ type vctx struct {
 	ds     workforce.Dataset
 	recsBy map[string][]*prepared // ruleRecsBy cache
 	mwMemo map[string]ruleMWMemo  // ruleMWLookup cache per run
+	// ruleOverlay is e.ruleOverlay for this run (nil = catalogue as embedded).
+	ruleOverlay map[string]RuleOverlay
 }
 
 func (c *vctx) visible(tier string) bool { return tierRank[tier] <= c.tierMax }
@@ -124,7 +126,8 @@ func newFinding(code string, p *prepared, sev, field, observed, expected, msg st
 // counted in LockedByTier. Free checks are always shown.
 func (e *Engine) Validate(ds workforce.Dataset, locs []workforce.Location, periods []string, tier string) workforce.ValidationReport {
 	c := &vctx{e: e, emps: map[string]*workforce.Employee{}, locs: map[string]*workforce.Location{},
-		locked: map[string]int{}, seenUnchk: map[string]bool{}, seenParams: map[string]bool{}, rs: map[string]*ruleRun{}, ds: ds}
+		locked: map[string]int{}, seenUnchk: map[string]bool{}, seenParams: map[string]bool{}, rs: map[string]*ruleRun{}, ds: ds,
+		ruleOverlay: e.ruleOverlay}
 	rank, ok := tierRank[tier]
 	if !ok {
 		c.skip(fmt.Sprintf("tier %q not recognised: only free checks shown", tier))

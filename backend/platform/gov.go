@@ -37,9 +37,9 @@ type govHolder struct {
 	engine   *compliance.Engine // base engine when the injected one is the real engine
 	global   workforce.Library  // base + global publications
 	perOrg   map[string]workforce.Library
-	active   []GovLibraryPublication // active publications
+	active   []GovLibraryPublication            // active publications
 	versions map[string][]GovLibraryPublication // active publications per format, oldest first (gov_versions.go)
-	comp     workforce.Compliance // layered compliance (or baseComp)
+	comp     workforce.Compliance               // layered compliance (or baseComp)
 	overlay  []compliance.Param
 	labels   map[string]string
 	workflow map[string]bool
@@ -109,6 +109,9 @@ func (s *Server) registerGovernanceRoutes(rt *router) {
 	rt.addCap("GET", "/gov/rules/{id}", "rule.read", s.handleGovGetRule)
 	rt.addCap("PUT", "/gov/rules/{id}", "rule.write", s.handleGovUpdateRule)
 	rt.addCap("DELETE", "/gov/rules/{id}", "rule.write", s.handleGovDeleteRule)
+	// Published metadata overlays on existing catalogue rules (gov_catalogue.go).
+	rt.addCap("GET", "/gov/catalogue-overrides", "rule.read", s.handleGovListCatalogueOverrides)
+	rt.addCap("PUT", "/gov/catalogue-overrides/{ruleID}", "rule.write", s.handleGovPutCatalogueOverride)
 	// GOV03 sandbox
 	rt.addCap("GET", "/gov/sandbox/runs", "sandbox.read", s.handleGovListRuns)
 	rt.addCap("POST", "/gov/sandbox/runs", "sandbox.run", s.handleGovCreateRun)
@@ -198,7 +201,6 @@ func (s *Server) optionalOrgID(r *http.Request) string {
 	return ""
 }
 
-
 // govEngineView is s.comp when the injected engine is the real compliance
 // engine: every call goes to the engine layered with published rules.
 type govEngineView struct{ s *Server }
@@ -214,7 +216,11 @@ func (v govEngineView) current() *compliance.Engine {
 
 func (v govEngineView) Regime(period string) string { return v.current().Regime(period) }
 func (v govEngineView) Validate(ds workforce.Dataset, locs []workforce.Location, periods []string, tier string) workforce.ValidationReport {
-	return v.current().Validate(ds, locs, periods, tier)
+	e := v.current()
+	if ov := v.s.govCatalogueRuleOverlays(); len(ov) > 0 {
+		e = e.WithRuleOverlays(ov)
+	}
+	return e.Validate(ds, locs, periods, tier)
 }
 func (v govEngineView) Resolve(lib workforce.Library, locs []workforce.Location, req workforce.BundleRequest) []workforce.Applicability {
 	return v.current().Resolve(lib, locs, req)
@@ -292,7 +298,6 @@ func govMergeLib(base workforce.Library, extra []workforce.FormatEntry) (workfor
 	return govOverlayLib{base: base, extra: extra}, nil
 }
 
-
 type govOverlayLib struct {
 	base  workforce.Library
 	extra []workforce.FormatEntry
@@ -327,6 +332,7 @@ func (s *Server) govReload() error {
 	var pubs []GovLibraryPublication
 	var retired map[string]string
 	var overlay []compliance.Param
+	var ruleOvs map[string]compliance.RuleOverlay
 	var cfg GovConfig
 	var hasCfg bool
 	s.repo.GovRead(func(g *govState) {
@@ -336,6 +342,7 @@ func (s *Server) govReload() error {
 			}
 		}
 		overlay = govPublishedOverlay(g)
+		ruleOvs = govCatalogueRuleOverlaysFrom(g)
 		retired = govRetirements(g)
 		cfg, hasCfg = govActiveConfig(g)
 	})
@@ -358,10 +365,17 @@ func (s *Server) govReload() error {
 		perOrg[org] = l
 	}
 	comp := g.baseComp
-	if g.engine != nil && len(overlay) > 0 {
-		e, err := g.engine.WithOverlay(overlay)
-		if err != nil {
-			return err
+	if g.engine != nil && (len(overlay) > 0 || len(ruleOvs) > 0) {
+		e := g.engine
+		if len(overlay) > 0 {
+			layered, err := g.engine.WithOverlay(overlay)
+			if err != nil {
+				return err
+			}
+			e = layered
+		}
+		if len(ruleOvs) > 0 {
+			e = e.WithRuleOverlays(ruleOvs)
 		}
 		comp = e
 	}
