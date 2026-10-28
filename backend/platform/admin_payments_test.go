@@ -216,3 +216,73 @@ func TestRazorpayWebhookFirstReplayMismatchFailedRefund(t *testing.T) {
 		t.Fatalf("wrong gateway amount %d", r.Status)
 	}
 }
+
+func TestPlanCheckoutPaysThroughRazorpay(t *testing.T) {
+	e, _ := payEnv(t)
+	c := e.client().mustRegister("plan.payer@example.com")
+	r := c.do("POST", "/billing/payments/plan-orders", map[string]any{"plan_id": "basic", "tier": "basic", "months": 1})
+	if r.Status != 201 {
+		t.Fatalf("plan order %d %s", r.Status, r.Body)
+	}
+	o := r.json(t)
+	if o["amount"].(float64) != 2360 || o["currency"] != "INR" { // 1 employee × ₹20 + 18% GST
+		t.Fatalf("amount %v", o["amount"])
+	}
+	orderID, intent := o["order_id"].(string), o["intent_id"].(string)
+	sig := paymentHMAC(fakeKeySecret, []byte(orderID+"|pay_plan0001"))
+	r = c.do("POST", "/billing/payments/verify", map[string]any{"intent_id": intent, "razorpay_order_id": orderID, "razorpay_payment_id": "pay_plan0001", "razorpay_signature": sig})
+	if r.Status != 200 {
+		t.Fatalf("verify %d %s", r.Status, r.Body)
+	}
+	got := r.json(t)
+	if got["test_mode"] != false || got["status"] != "paid" || !strings.HasPrefix(got["invoice_number"].(string), "INV-") {
+		t.Fatalf("fulfilled %v", got)
+	}
+	r = c.do("POST", "/billing/payments/verify", map[string]any{"intent_id": intent, "razorpay_order_id": orderID, "razorpay_payment_id": "pay_plan0001", "razorpay_signature": sig})
+	if r.Status != 200 || r.json(t)["id"] != got["id"] {
+		t.Fatalf("second verify %d %s", r.Status, r.Body)
+	}
+	orders := c.do("GET", "/orders", nil).json(t)["orders"].([]any)
+	if len(orders) != 1 {
+		t.Fatalf("orders %d", len(orders))
+	}
+}
+
+func TestChequeAndRTGSNeedTheApprover(t *testing.T) {
+	e := platformEnv(t)
+	c := e.client().mustRegister("cheque.payer@example.com")
+	if r := c.do("PUT", "/admin/billing/collection-account", map[string]any{"beneficiary_name": "Karma", "bank_name": "Example Bank", "account_no": "123456789012", "ifsc": "HDFC0001234"}); r.Status != 403 {
+		t.Fatalf("tenant configuring the bank %d", r.Status)
+	}
+	ba := e.login(adminEmail("billing_admin"), DemoPassword)
+	r := ba.do("PUT", "/admin/billing/collection-account", map[string]any{"beneficiary_name": "Karma Management Global Consulting Solutions Pvt Ltd", "bank_name": "Example Bank", "account_no": "123456789012", "ifsc": "HDFC0001234"})
+	if r.Status != 200 {
+		t.Fatalf("configure %d %s", r.Status, r.Body)
+	}
+	if got := r.json(t)["account"].(map[string]any)["approver_email"]; got != "pratik@karmamgmt.com" {
+		t.Fatalf("approver %v", got)
+	}
+	seen := c.do("GET", "/billing/payments/collection-account", nil)
+	if seen.Status != 200 || seen.json(t)["configured"] != true {
+		t.Fatalf("customer cannot see the account %d %s", seen.Status, seen.Body)
+	}
+	inv := c.do("POST", "/billing/payments/bank-transfer", map[string]any{"kind": "sku", "sku_id": "cr-100"}).json(t)["invoice"].(map[string]any)
+	r = c.do("POST", "/billing/payments/remittance", map[string]any{"invoice_id": inv["id"], "method": "rtgs", "reference": "UTR123456", "amount": inv["total"]})
+	if r.Status != 201 {
+		t.Fatalf("advice %d %s", r.Status, r.Body)
+	}
+	body := r.json(t)
+	if body["approver_email"] != "pratik@karmamgmt.com" || body["email_status"] != "queued" || purchased(t, c) != 0 {
+		t.Fatalf("advice %v purchased %v", body, purchased(t, c))
+	}
+	id := body["remittance"].(map[string]any)["id"].(string)
+	if r := c.do("POST", "/admin/billing/remittances/"+id+"/decide", map[string]any{"decision": "approve"}); r.Status != 403 {
+		t.Fatalf("customer approving %d", r.Status)
+	}
+	if r := ba.do("POST", "/admin/billing/remittances/"+id+"/decide", map[string]any{"decision": "approve"}); r.Status != 200 {
+		t.Fatalf("approve %d %s", r.Status, r.Body)
+	}
+	if purchased(t, c) != 100 {
+		t.Fatal("credits not added after the approver accepted the RTGS")
+	}
+}

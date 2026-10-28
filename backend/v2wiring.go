@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"interim-registers/compliance"
@@ -13,6 +14,24 @@ import (
 	"interim-registers/returnsout"
 	"interim-registers/statutory"
 )
+
+// databaseDSN is the staging secret file when RECORDS_DATABASE_URL is unset.
+// The file is what deploy/compose already mounts. A configured file that
+// cannot be read is a startup failure, not a silent fall back to the JSON file.
+func databaseDSN(getenv func(string) string) string {
+	if s := strings.TrimSpace(getenv("RECORDS_DATABASE_URL")); s != "" {
+		return s
+	}
+	path := strings.TrimSpace(getenv("RECORDS_PG_DSN_FILE"))
+	if path == "" {
+		return ""
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return "invalid://" + path
+	}
+	return strings.TrimSpace(string(b))
+}
 
 // buildV2 wires the v2 product API: the embedded format catalogue, the
 // compliance engine, the Karma statutory renderer and the platform server.
@@ -47,6 +66,7 @@ func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), 
 	}
 	srv, err := platform.NewServer(platform.Config{
 		DataDir:          v2dir,
+		DatabaseURL:      databaseDSN(getenv),
 		Clock:            time.Now,
 		SecureCookies:    getenv("RECORDS_SECURE_COOKIES") == "true",
 		TestModePayments: testPayments,

@@ -22,6 +22,9 @@ type Config struct {
 	Clock            func() time.Time
 	SecureCookies    bool
 	TestModePayments bool
+	// DatabaseURL is the Postgres DSN. When set, the platform document is
+	// stored there and the JSON file is a cache of the last commit.
+	DatabaseURL string
 }
 
 // Server serves the v2 API. Create with NewServer; call Close to stop the
@@ -65,7 +68,7 @@ func NewServer(cfg Config, lib workforce.Library, r workforce.Renderer, c workfo
 	if cfg.Clock == nil {
 		cfg.Clock = time.Now
 	}
-	repo, err := OpenFileStore(cfg.DataDir, cfg.Clock)
+	repo, err := OpenFileStoreDSN(cfg.DataDir, cfg.Clock, cfg.DatabaseURL)
 	if err != nil {
 		return nil, err
 	}
@@ -161,6 +164,10 @@ func (s *Server) routes() {
 	rt.addCap("GET", "/bundles/{id}", "output.read", s.handleGetBundle)
 	rt.addCap("GET", "/bundles/{id}/download.zip", "output.read", s.handleDownloadBundle)
 	rt.addCap("GET", "/bundles/{id}/items/{file}", "output.read", s.handleBundleItemPDF)
+	rt.addCap("GET", "/mandates/signatories", "organization.read", s.handleListSignatories)
+	rt.addCap("POST", "/mandates/signatories", "organization.manage", s.handleAssignSignatory)
+	rt.addCap("POST", "/mandates/signatures", "output.create", s.handleSignMandate)
+	rt.addCap("GET", "/mandates/check", "output.read", s.handleCheckMandate)
 	// returns and remittance calendar
 	rt.addCap("GET", "/returns", "return.read", s.handleListReturns)
 	rt.addCap("POST", "/returns/{id}/status", "return.write", s.handleSetReturnStatus)

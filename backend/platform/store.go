@@ -15,12 +15,14 @@ package platform
 // state; ArtifactStore writes them as files under DataDir (bundles/<id>.zip,
 // bundles/<id>/<n>.pdf|.xlsx) and the bundle metadata records their sha256.
 //
-// PostgreSQL is a later adapter: each method maps to one statement or one
-// short transaction (CreateAccount, CreateOrder and UpdateSubscription are
-// the only multi-row/atomic operations), and the artefact store maps to an
-// object store. The interface deliberately has no generic query surface.
+// When Config.DatabaseURL is set, the same document is committed to
+// records.platform_document first. The JSON file is the cache of that
+// commit. A stale revision is rejected, so two servers cannot overwrite
+// each other. Artefact files stay under DataDir.
+// The interface deliberately has no generic query surface.
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -271,6 +273,7 @@ type fileState struct {
 	Gov           govState                      `json:"gov"`             // phase 2 workstream D (store_gov.go)
 	Scope         scopeState                    `json:"scope"`           // phase 2 workstream H (store_scope.go)
 	Quick         quickState                    `json:"quick"`           // phase 2 Q (store_quick.go)
+	Mandates      map[string]*orgMandates       `json:"mandates,omitempty"`
 }
 
 type FileStore struct {
@@ -278,14 +281,30 @@ type FileStore struct {
 	path  string
 	st    fileState
 	clock func() time.Time
+	docs  docStore
+	rev   int64
 }
 
 // OpenFileStore loads (or creates) DataDir/platform.json.
 func OpenFileStore(dir string, clock func() time.Time) (*FileStore, error) {
+	return OpenFileStoreDSN(dir, clock, "")
+}
+
+// OpenFileStoreDSN uses Postgres as the source of truth when dsn is set.
+// The JSON file is written after each committed database revision. An empty
+// database is filled once from a JSON file that already has data.
+func OpenFileStoreDSN(dir string, clock func() time.Time, dsn string) (*FileStore, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
 	fs := &FileStore{path: filepath.Join(dir, "platform.json"), clock: clock}
+	if dsn != "" {
+		docs, err := openPgDocs(context.Background(), dsn)
+		if err != nil {
+			return nil, err
+		}
+		fs.docs = docs
+	}
 	b, err := os.ReadFile(fs.path)
 	switch {
 	case err == nil:
@@ -298,7 +317,50 @@ func OpenFileStore(dir string, clock func() time.Time) (*FileStore, error) {
 		return nil, err
 	}
 	fs.initMaps()
+	if err := fs.syncFromDocs(); err != nil {
+		if c, ok := fs.docs.(*pgDocs); ok {
+			c.Close()
+		}
+		return nil, err
+	}
 	return fs, nil
+}
+
+func (f *FileStore) syncFromDocs() error {
+	if f.docs == nil {
+		return nil
+	}
+	body, rev, ok, err := f.docs.Load(context.Background(), "state")
+	if err != nil {
+		return err
+	}
+	if ok {
+		var st fileState
+		if err := json.Unmarshal(body, &st); err != nil {
+			return err
+		}
+		f.st = st
+		f.rev = rev
+		f.initMaps()
+		raw, err := json.Marshal(&f.st)
+		if err != nil {
+			return err
+		}
+		return writeFileAtomic(f.path, raw)
+	}
+	if len(f.st.Users) == 0 && len(f.st.Orgs) == 0 && len(f.st.Locations) == 0 && len(f.st.Mandates) == 0 {
+		return nil
+	}
+	raw, err := json.Marshal(&f.st)
+	if err != nil {
+		return err
+	}
+	rev, err = f.docs.Save(context.Background(), "state", raw, 0)
+	if err != nil {
+		return err
+	}
+	f.rev = rev
+	return nil
 }
 
 func (f *FileStore) initMaps() {
@@ -347,6 +409,9 @@ func (f *FileStore) initMaps() {
 	st.Service.init()   // phase 2 workstream C (store_service.go)
 	st.Scope.init()     // phase 2 workstream H (store_scope.go)
 	st.Quick.init()     // phase 2 Q (store_quick.go)
+	if st.Mandates == nil {
+		st.Mandates = map[string]*orgMandates{}
+	}
 }
 
 // persist writes the state atomically. Caller holds f.mu (write).
@@ -354,6 +419,13 @@ func (f *FileStore) persist() error {
 	b, err := json.Marshal(&f.st)
 	if err != nil {
 		return err
+	}
+	if f.docs != nil {
+		rev, err := f.docs.Save(context.Background(), "state", b, f.rev)
+		if err != nil {
+			return err
+		}
+		f.rev = rev
 	}
 	return writeFileAtomic(f.path, b)
 }

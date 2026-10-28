@@ -228,7 +228,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.URL.Path == "/api/health" {
-		reply(w, 200, map[string]any{"status": "ok", "mode": "synthetic-development", "legal_qualification": false})
+		reply(w, 200, map[string]any{"status": "ok", "mode": "synthetic-development", "legal_qualification": false, "store": storeMode()})
 		return
 	}
 	if r.URL.Path == "/api/fields" {
@@ -735,6 +735,12 @@ func mapping(w http.ResponseWriter, r *http.Request, b *Batch) {
 		return
 	}
 	reply(w, 200, b)
+}
+func storeMode() string {
+	if databaseDSN(os.Getenv) != "" && !strings.HasPrefix(databaseDSN(os.Getenv), "invalid://") {
+		return "postgres"
+	}
+	return "file"
 }
 func main() {
 	var limitErr error

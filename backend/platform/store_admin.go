@@ -133,6 +133,10 @@ type adminState struct {
 	Notifications map[string][]Notification `json:"notifications"`
 	// online payment intents and processed webhook events (admin_payments.go)
 	Payments paymentState `json:"payments"`
+	// Karma collection account and cheque/RTGS advices (admin_remittance.go)
+	Collection  *collectionAccount    `json:"collection_account,omitempty"`
+	Remittances map[string]remittance `json:"remittances,omitempty"`
+	MailOutbox  []mailOutboxItem      `json:"mail_outbox,omitempty"`
 }
 
 func newAdminState() *adminState {
@@ -159,6 +163,9 @@ func (a *adminState) fill() {
 	}
 	a.Credits.fill()
 	a.Payments.fill()
+	if a.Remittances == nil {
+		a.Remittances = map[string]remittance{}
+	}
 }
 
 // adminRepository is the administration part of Repository (embedded there).

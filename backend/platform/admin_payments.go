@@ -168,14 +168,19 @@ type PaymentIntent struct {
 	Request         checkoutCreditReq `json:"request"`
 	// Quote is the invoice as priced when the order was created; the paid
 	// invoice uses it, so a later price change cannot alter what was paid for.
-	Quote         CreditInvoice `json:"quote"`
-	Status        string        `json:"status"` // created | paid | failed | amount_mismatch | refunded | partially_refunded
-	InvoiceID     string        `json:"invoice_id,omitempty"`
-	Error         string        `json:"error,omitempty"`
-	RefundedPaise int64         `json:"refunded_paise,omitempty"`
-	CreatedBy     string        `json:"created_by"`
-	CreatedAt     time.Time     `json:"created_at"`
-	UpdatedAt     time.Time     `json:"updated_at"`
+	Quote CreditInvoice `json:"quote"`
+	// Kind is "credits" (the default) or "plan". A plan purchase stores the
+	// quoted request and is fulfilled as an entitlement, not as credits.
+	Kind          string      `json:"kind,omitempty"`
+	Plan          checkoutReq `json:"plan_request,omitempty"`
+	PlanHash      string      `json:"plan_hash,omitempty"`
+	Status        string      `json:"status"` // created | paid | failed | amount_mismatch | refunded | partially_refunded
+	InvoiceID     string      `json:"invoice_id,omitempty"`
+	Error         string      `json:"error,omitempty"`
+	RefundedPaise int64       `json:"refunded_paise,omitempty"`
+	CreatedBy     string      `json:"created_by"`
+	CreatedAt     time.Time   `json:"created_at"`
+	UpdatedAt     time.Time   `json:"updated_at"`
 }
 
 type paymentState struct {
@@ -250,6 +255,43 @@ func (s *Server) handleCreatePaymentOrder(w http.ResponseWriter, r *http.Request
 	return nil
 }
 
+// POST /billing/payments/plan-orders — a plan purchase through Razorpay.
+// The entitlement is not created until the signature or the webhook verifies.
+func (s *Server) handleCreatePlanPaymentOrder(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	p := s.paymentProvider()
+	if p == nil {
+		return errf(http.StatusServiceUnavailable, "online_payment_not_configured", "Online payment not configured")
+	}
+	var req checkoutReq
+	if e := decodeJSON(r, &req); e != nil {
+		return e
+	}
+	q, qe := s.planCheckoutQuote(a.Org.ID, req)
+	if qe != nil {
+		return qe
+	}
+	amount := q.subtotalPaise + q.gstPaise
+	if amount <= 0 {
+		return errf(http.StatusUnprocessableEntity, "invalid_amount", "the plan total is not a positive amount")
+	}
+	now := s.now()
+	pi := PaymentIntent{ID: newID("pi_"), OrgID: a.Org.ID, Provider: p.Name(), AmountPaise: amount, Currency: "INR",
+		Kind: "plan", Plan: checkoutReq{PlanID: q.PlanID, Tier: q.Tier, Months: q.Months, Headcount: q.Headcount}, PlanHash: q.requestHash,
+		Status: "created", CreatedBy: a.User.Email, CreatedAt: now, UpdatedAt: now}
+	o, err := p.CreateOrder(r.Context(), amount, "INR", pi.ID, map[string]string{"org_id": a.Org.ID, "intent_id": pi.ID, "kind": "plan"})
+	if err != nil {
+		return errf(http.StatusBadGateway, "gateway_unavailable", "the payment gateway did not create an order; nothing was charged, try again")
+	}
+	pi.ProviderOrderID = o.ID
+	if err := s.repo.AdminMutate(func(st *adminState) error { st.Payments.Intents[pi.ID] = pi; return nil }); err != nil {
+		return repoErr(err)
+	}
+	writeJSON(w, http.StatusCreated, map[string]any{"intent_id": pi.ID, "provider": p.Name(), "key_id": p.KeyID(), "order_id": o.ID,
+		"amount": amount, "currency": "INR", "name": "Karma Management", "description": q.PlanName,
+		"prefill": map[string]string{"email": a.User.Email, "name": a.User.Name}, "quote": q})
+	return nil
+}
+
 var paymentIDRe = regexp.MustCompile(`^[A-Za-z0-9_]{6,64}$`)
 
 // POST /billing/payments/verify {intent_id, razorpay_order_id, razorpay_payment_id, razorpay_signature}
@@ -277,6 +319,14 @@ func (s *Server) handleVerifyPayment(w http.ResponseWriter, r *http.Request, _ p
 	if !p.VerifyPayment(in.OrderID, in.PaymentID, in.Signature) {
 		s.auditSystem(a.Org.ID, "payment.signature_rejected", pi.ID, "checkout callback signature did not verify")
 		return errf(http.StatusBadRequest, "signature_invalid", "the payment could not be verified; nothing was credited")
+	}
+	if pi.Kind == "plan" {
+		o, e := s.fulfilPlanIntent(pi.ID, in.PaymentID, pi.AmountPaise)
+		if e != nil {
+			return e
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"id": o.ID, "amount": o.Amount, "status": o.Status, "test_mode": false, "invoice_number": o.InvoiceNumber, "order": o})
+		return nil
 	}
 	inv, e := s.fulfilIntent(pi.ID, in.PaymentID, pi.AmountPaise, a.User.Email)
 	if e != nil {
@@ -357,6 +407,107 @@ func (s *Server) fulfilIntent(intentID, paymentID string, paidPaise int64, by st
 		s.notifyPaid(pi.OrgID, out, "online")
 	}
 	return out, nil
+}
+
+// fulfilPlanIntent grants the plan once the Razorpay amount matches the quote.
+// A second call returns the order already issued.
+func (s *Server) fulfilPlanIntent(intentID, paymentID string, paidPaise int64) (Order, *apiError) {
+	pi, ok := s.paymentIntent(intentID)
+	if !ok || pi.Kind != "plan" {
+		return Order{}, errNotFoundAPI
+	}
+	if pi.Status == "paid" && pi.InvoiceID != "" {
+		return s.planOrder(pi.OrgID, pi.InvoiceID)
+	}
+	if paidPaise != pi.AmountPaise {
+		now := s.now()
+		_ = s.repo.AdminMutate(func(st *adminState) error {
+			x := st.Payments.Intents[intentID]
+			x.Status, x.Error, x.UpdatedAt = "amount_mismatch", fmt.Sprintf("paid %d paise, expected %d", paidPaise, pi.AmountPaise), now
+			st.Payments.Intents[intentID] = x
+			return nil
+		})
+		s.auditSystem(pi.OrgID, "payment.amount_mismatch", pi.ID, "plan payment amount did not match")
+		return Order{}, errf(http.StatusConflict, "amount_mismatch", "the amount paid does not match the order; the plan was not activated")
+	}
+	q, qe := s.planCheckoutQuote(pi.OrgID, pi.Plan)
+	if qe != nil {
+		return Order{}, qe
+	}
+	if q.requestHash != pi.PlanHash || q.subtotalPaise+q.gstPaise != pi.AmountPaise {
+		return Order{}, errf(http.StatusConflict, "quote_changed", "the plan price changed after the payment started; the plan was not activated")
+	}
+	if err := s.repo.AdminMutate(func(st *adminState) error {
+		x := st.Payments.Intents[intentID]
+		if x.InvoiceID != "" {
+			return errNoChange
+		}
+		if x.Status == "fulfilling" {
+			return errPaymentBusy
+		}
+		x.Status, x.UpdatedAt = "fulfilling", s.now()
+		st.Payments.Intents[intentID] = x
+		return nil
+	}); errors.Is(err, errNoChange) {
+		pi, _ = s.paymentIntent(intentID)
+		return s.planOrder(pi.OrgID, pi.InvoiceID)
+	} else if errors.Is(err, errPaymentBusy) {
+		return Order{}, errf(http.StatusConflict, "payment_in_progress", "this payment is already being confirmed")
+	} else if err != nil {
+		return Order{}, repoErr(err)
+	}
+	now := s.now()
+	o := Order{
+		ID: newID("ord_"), OrgID: pi.OrgID, PlanID: q.PlanID, Tier: q.Tier, Months: q.Months, Headcount: q.Headcount,
+		Currency: "INR", UnitPrice: q.UnitPrice, Subtotal: q.Subtotal,
+		GST: GSTLine{Label: q.GSTLabel, Rate: q.GSTRate, Amount: q.GST}, Amount: q.Amount,
+		Status: "paid", TestMode: false, Label: "Paid online through " + pi.Provider, PriceNote: priceNote,
+		RequestHash: q.requestHash, CreatedAt: now,
+	}
+	e := Entitlement{ID: newID("ent_"), OrgID: pi.OrgID, Tier: q.Tier, ValidFrom: now, ValidUntil: now.AddDate(0, q.Months, 0), OrderID: o.ID, TestMode: false}
+	o.EntitlementID = e.ID
+	o, err := s.repo.CreateOrder(o, e, func(seq int) string {
+		return fmt.Sprintf("INV-%s-%06d", now.Format("200601"), seq)
+	})
+	if err != nil {
+		_ = s.repo.AdminMutate(func(st *adminState) error {
+			x := st.Payments.Intents[intentID]
+			if x.Status == "fulfilling" {
+				x.Status = "created"
+				st.Payments.Intents[intentID] = x
+			}
+			return nil
+		})
+		return Order{}, repoErr(err)
+	}
+	if err := s.repo.AdminMutate(func(st *adminState) error {
+		x := st.Payments.Intents[intentID]
+		if x.InvoiceID != "" {
+			return errNoChange
+		}
+		x.Status, x.PaymentID, x.InvoiceID, x.UpdatedAt = "paid", paymentID, o.ID, now
+		st.Payments.Intents[intentID] = x
+		return nil
+	}); err != nil && !errors.Is(err, errNoChange) {
+		return Order{}, repoErr(err)
+	}
+	s.auditSystem(pi.OrgID, "payment.captured", pi.ID, "plan order "+o.ID+" issued")
+	return o, nil
+}
+
+var errPaymentBusy = errors.New("platform: payment in progress")
+
+func (s *Server) planOrder(orgID, id string) (Order, *apiError) {
+	orders, err := s.repo.ListOrders(orgID)
+	if err != nil {
+		return Order{}, repoErr(err)
+	}
+	for _, o := range orders {
+		if o.ID == id {
+			return o, nil
+		}
+	}
+	return Order{}, errNotFoundAPI
 }
 
 // ---------- webhook ----------
@@ -456,6 +607,12 @@ func (s *Server) applyRazorpayEvent(ev razorpayEvent) string {
 		}
 		if !strings.EqualFold(pay.Currency, pi.Currency) {
 			pay.Amount = -1 // a currency mismatch is an amount mismatch
+		}
+		if pi.Kind == "plan" {
+			if _, e := s.fulfilPlanIntent(pi.ID, pay.ID, pay.Amount); e != nil {
+				return e.Code
+			}
+			return "fulfilled"
 		}
 		if _, e := s.fulfilIntent(pi.ID, pay.ID, pay.Amount, "razorpay-webhook"); e != nil {
 			return e.Code
