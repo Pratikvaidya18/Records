@@ -15,6 +15,7 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
+	"time"
 
 	"interim-registers/workforce"
 )
@@ -301,7 +302,15 @@ func buildInputSheets() []sheetSpec {
 		colSpec{Name: "remarks", Req: "optional", Kind: kText},
 	)
 	bonus := sheetSpec{Name: "Bonus", Help: "Optional. Payment of Bonus register facts; at most one row per employee, location and month (the month the bonus was paid). The matching Monthly row must exist.", Cols: bonCols}
-	return []sheetSpec{locs, emps, monthly, att, events, accidents, maternity, bonus}
+	leave := sheetSpec{Name: "Leave", Help: "Optional. Use this when the client has a leave register and no day-by-day attendance. One row is one spell: who, from which date, to which date, and their abbreviation (CL, SL, or their own). Those dates are marked on the attendance register. Every other day stays blank. A blank is not present.", Cols: []colSpec{
+		{Name: "employee_code", Req: "required", Kind: kText, Example: "EXAMPLE001"},
+		{Name: "location_name", Req: "required", Kind: kText, Example: "Example office"},
+		{Name: "from_date", Req: "required", Kind: kDate, Units: "YYYY-MM-DD", Example: "2026-09-03", Help: "First day of the leave spell."},
+		{Name: "to_date", Req: "required", Kind: kDate, Units: "YYYY-MM-DD", Example: "2026-09-04", Help: "Last day of the leave spell, inclusive."},
+		{Name: "abbreviation", Req: "required", Kind: kText, Example: "CL", Help: "The client's leave mark. It is printed on those days of the attendance register."},
+		{Name: "days", Req: "optional", Kind: kQty, Units: "days", Help: "The number of days on the client's leave register. If you fill it, it must equal the dates from start to end."},
+	}}
+	return []sheetSpec{locs, emps, monthly, att, events, accidents, maternity, bonus, leave}
 }
 
 func sheetByName(name string) (sheetSpec, bool) {
@@ -855,6 +864,21 @@ var uanRe = func(s string) bool {
 	return true
 }
 
+// leaveDates lists every calendar date from start to end, inclusive.
+// A date that is not a real day is omitted by time.Parse failing.
+func leaveDates(from, to string) []string {
+	a, err1 := time.Parse("2006-01-02", from)
+	b, err2 := time.Parse("2006-01-02", to)
+	if err1 != nil || err2 != nil || b.Before(a) {
+		return nil
+	}
+	var out []string
+	for d := a; !d.After(b) && len(out) <= 366; d = d.AddDate(0, 0, 1) {
+		out = append(out, d.Format("2006-01-02"))
+	}
+	return out
+}
+
 // parseUpload validates raw sheets and builds locations, employees and
 // months. existing are the org's current locations. csvMonthly is true for
 // a Monthly-only CSV upload.
@@ -862,7 +886,7 @@ func parseUpload(raw map[string]rawSheet, existing []workforce.Location, sourceT
 	el := &errList{}
 	for name := range raw {
 		if _, ok := sheetByName(name); !ok && !strings.EqualFold(name, "README") {
-			el.add(name, 0, "", "unknown sheet (expected Locations, Employees, Monthly, Attendance, Events, Accidents, Maternity, Bonus)")
+			el.add(name, 0, "", "unknown sheet (expected Locations, Employees, Monthly, Attendance, Leave, Events, Accidents, Maternity, Bonus)")
 		}
 	}
 	get := func(n string) (rawSheet, bool) {
@@ -1106,6 +1130,80 @@ func parseUpload(raw map[string]rawSheet, existing []workforce.Location, sourceT
 			}
 			if anyTime {
 				pu.months[i].InOut = times
+			}
+		}
+	}
+	// A leave register, when that is all the client keeps. Each spell marks
+	// its dates on the attendance grid. Days the leave register does not
+	// mention stay blank. They are not marked present.
+	if rs, ok := get("Leave"); ok {
+		sh, _ := sheetByName("Leave")
+		painted := map[mkey]map[string]int{}
+		for _, r := range readSheet(sh, rs, el) {
+			if r.vals["employee_code"] == "" || r.vals["location_name"] == "" || r.vals["from_date"] == "" || r.vals["to_date"] == "" {
+				continue
+			}
+			mark, why := workforce.NormaliseAttendance(r.vals["abbreviation"])
+			if why != "" || mark == "" {
+				el.add(sh.Name, r.rowNo, "abbreviation", "the leave mark must be a short code such as CL or SL")
+				continue
+			}
+			from, to := r.vals["from_date"], r.vals["to_date"]
+			if to < from {
+				el.add(sh.Name, r.rowNo, "to_date", "the end date is before the start date")
+				continue
+			}
+			days := leaveDates(from, to)
+			if len(days) == 0 || len(days) > 366 {
+				el.add(sh.Name, r.rowNo, "from_date", "a leave spell must be between 1 and 366 days")
+				continue
+			}
+			if r.vals["days"] != "" && r.vals["days"] != strconv.Itoa(len(days)) {
+				el.add(sh.Name, r.rowNo, "days", "the leave register says %s days but the dates cover %d", r.vals["days"], len(days))
+			}
+			for _, day := range days {
+				period := day[:7]
+				i, ok := findMonth(sh.Name, sheetRow{rowNo: r.rowNo, vals: map[string]string{
+					"employee_code": r.vals["employee_code"], "location_name": r.vals["location_name"], "period": period,
+				}})
+				if !ok {
+					continue
+				}
+				m := &pu.months[i]
+				dim := daysInPeriod(period)
+				n, _ := strconv.Atoi(day[8:10])
+				if n < 1 || n > dim {
+					continue
+				}
+				if len(m.Attendance) < dim {
+					att := make([]string, dim)
+					copy(att, m.Attendance)
+					m.Attendance = att
+				}
+				if cur := m.Attendance[n-1]; cur != "" && cur != mark {
+					el.add(sh.Name, r.rowNo, "from_date", "day %s is already marked %s, so %s was not written over it", day, cur, mark)
+					continue
+				}
+				m.Attendance[n-1] = mark
+				if painted[mkey{m.EmployeeCode, m.LocationID, m.Period}] == nil {
+					painted[mkey{m.EmployeeCode, m.LocationID, m.Period}] = map[string]int{}
+				}
+				painted[mkey{m.EmployeeCode, m.LocationID, m.Period}][mark]++
+			}
+		}
+		for k, counts := range painted {
+			i, ok := monthIdx[k]
+			if !ok {
+				continue
+			}
+			m := &pu.months[i]
+			if m.LeaveDays == nil {
+				m.LeaveDays = map[string]string{}
+			}
+			for mark, n := range counts {
+				if m.LeaveDays[mark] == "" {
+					m.LeaveDays[mark] = strconv.Itoa(n)
+				}
 			}
 		}
 	}
