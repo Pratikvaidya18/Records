@@ -26,6 +26,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -426,6 +427,11 @@ func (f *FileStore) persist() error {
 			return err
 		}
 		f.rev = rev
+		if pg, ok := f.docs.(*pgDocs); ok {
+			if err := pg.project(context.Background(), &f.st); err != nil {
+				log.Printf("platform: relational rows were not written: %v", err)
+			}
+		}
 	}
 	return writeFileAtomic(f.path, b)
 }
