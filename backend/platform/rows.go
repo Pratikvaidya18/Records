@@ -96,22 +96,36 @@ func writeScreenRows(ctx context.Context, tx pgx.Tx, st *fileState) error {
 			if err != nil {
 				return err
 			}
+			// The sign-in email may already belong to an older id. Login reads
+			// that row, so the password is written there instead of inserting
+			// a second id and stopping the server.
+			id := u.ID
+			var existingID string
+			if err := tx.QueryRow(ctx, `SELECT id FROM records.lookup_user($1)`, u.Email).Scan(&existingID); err == nil && existingID != "" {
+				id = existingID
+			} else if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+				return fmt.Errorf("user %s: %w", u.ID, err)
+			}
+			if _, err := tx.Exec(ctx, `SELECT set_config('records.actor', $1, true)`, id); err != nil {
+				return err
+			}
+			userIDs = append(userIDs, id)
 			if _, err := tx.Exec(ctx, `INSERT INTO records.app_user (id, email, name, password_hash, home_tenant_id, detail)
 				VALUES ($1, $2, $3, $4, $5, $6::jsonb)
 				ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, name = EXCLUDED.name, password_hash = EXCLUDED.password_hash, home_tenant_id = EXCLUDED.home_tenant_id, detail = EXCLUDED.detail`,
-				u.ID, u.Email, blank(u.Name, u.Email), u.PasswordHash, o.ID, ub); err != nil {
-				return fmt.Errorf("user %s: %w", u.ID, err)
+				id, u.Email, blank(u.Name, u.Email), u.PasswordHash, o.ID, ub); err != nil {
+				return fmt.Errorf("user %s: %w", id, err)
 			}
 			places := make([]string, 0)
-			for _, id := range u.LocationIDs {
-				if knownLoc[id] {
-					places = append(places, id)
+			for _, lid := range u.LocationIDs {
+				if knownLoc[lid] {
+					places = append(places, lid)
 				}
 			}
 			if _, err := tx.Exec(ctx, `INSERT INTO records.membership (tenant_id, user_id, role, location_ids) VALUES ($1, $2, $3, $4)
 				ON CONFLICT (tenant_id, user_id) DO UPDATE SET role = EXCLUDED.role, location_ids = EXCLUDED.location_ids`,
-				o.ID, u.ID, u.Role, places); err != nil {
-				return fmt.Errorf("membership %s: %w", u.ID, err)
+				o.ID, id, u.Role, places); err != nil {
+				return fmt.Errorf("membership %s: %w", id, err)
 			}
 			for _, c := range u.Consents {
 				law := c.Law

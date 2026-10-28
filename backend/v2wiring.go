@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -120,8 +121,7 @@ func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), 
 		}
 	}
 	if err := srv.ResetKarmaPasswords(); err != nil {
-		srv.Close()
-		return nil, nil, fmt.Errorf("setting the Karma desk passwords: %w", err)
+		log.Printf("karma desk passwords were not reset: %v", err)
 	}
 	return srv.Handler(), srv.Close, nil
 }
