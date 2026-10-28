@@ -130,7 +130,7 @@ func buildInputSheets() []sheetSpec {
 		{Name: "permanent_address", Req: "optional", Kind: kText, Help: "Permanent home address (village, taluk, district)."},
 		{Name: "nature_of_work", Req: "optional", Kind: kText, Help: "Brief description of the work done (Equal Remuneration Form D)."},
 		{Name: "identification_marks", Req: "optional", Kind: kText, Help: "Printed on employment cards and service certificates."},
-		{Name: "blood_group", Req: "optional", Kind: kText, Example: "B+"},
+		{Name: "blood_group", Req: "optional", Kind: kText, Example: "B+", Help: "Whatever the client wrote, including a non-standard mark such as z+ or I+. It is printed as written. It is not checked against a list."},
 		{Name: "aadhaar_masked", Req: "optional", Kind: kMasked, Help: "Aadhaar number MASKED, e.g. XXXX XXXX 1234. Unmasked numbers are rejected.", Example: "XXXX XXXX 1234"},
 		{Name: "bank_account_masked", Req: "optional", Kind: kMasked, Help: "Bank account number MASKED, e.g. XXXXXX1234. Unmasked numbers are rejected."},
 		{Name: "bank_name", Req: "optional", Kind: kText},
@@ -223,7 +223,7 @@ func buildInputSheets() []sheetSpec {
 			ex = "WO"
 		}
 		acols = append(acols, colSpec{Name: fmt.Sprintf("d%d", d), Req: "optional", Kind: kAtt, Enum: attCodes,
-			Help: "Day " + strconv.Itoa(d) + ": P present, A absent, L leave, WO weekly off, H holiday, HD half day; blank = not employed/not supplied.", Example: ex})
+			Help: "Day " + strconv.Itoa(d) + ": P present, A absent, WO weekly off, H holiday, HD half day, or the client's leave abbreviation (CL, SL, EL, PL). Blank = not employed or not supplied.", Example: ex})
 	}
 	for d := 1; d <= 31; d++ {
 		acols = append(acols, colSpec{Name: fmt.Sprintf("t%d", d), Req: "optional", Kind: kTimeRange, Units: "HH:MM-HH:MM",
@@ -732,11 +732,7 @@ func normCell(c colSpec, x xcell) (string, string) {
 		}
 		return in + "-" + out, ""
 	case kAtt:
-		u := strings.ToUpper(v)
-		if contains(attCodes, u) {
-			return u, ""
-		}
-		return "", "attendance code must be one of: " + strings.Join(attCodes, ", ")
+		return workforce.NormaliseAttendance(v)
 	case kList:
 		var out []string
 		for _, p := range strings.FieldsFunc(v, func(r rune) bool { return r == ';' || r == ',' }) {

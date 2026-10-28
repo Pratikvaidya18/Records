@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"interim-registers/library"
+	"interim-registers/workforce"
 )
 
 // Safe calculations (library/ops.go grammar): op.sum, op.diff, op.product
@@ -33,7 +34,7 @@ func (r *resolver) op(b string, rc rowCtx) (string, int) {
 		}
 		n := 0
 		for d := 1; d <= r.days && d <= len(rc.month.Attendance); d++ {
-			if rc.month.Attendance[d-1] == code {
+			if workforce.AttendanceMatches(rc.month.Attendance[d-1], code) {
 				n++
 			}
 		}
