@@ -35,27 +35,23 @@ test('RUN05: distinct sources, keyboard accept, bulk, override, undo, then conve
     'POST /mapping/uploads/map_1/convert': ({body}) => { converted = body; return body.dry_run ? ok({valid: true, summary: {employees: 2, month_records: 2, periods: ['2026-09']}}) : {status: 201, body: {dataset: {id: 'ds-new', name: 'client', employee_count: 2, month_record_count: 2}, summary: {}}}; },
   }});
   attachFile(w);
-  await btn(w, 'Upload and classify').trigger('click');
+  await btn(w, 'Upload and match').trigger('click');
   await settle();
   expect(w.find('[data-test=intake-table]').text()).toContain('client.csv');
   expect(w.find('[data-test=pack-status]').text()).toContain('missing');
   const rows = () => w.findAll('[data-header]');
   expect(rows()).toHaveLength(8);
-  expect(rows()[0].text()).toContain('Owner dictionary');
+  expect(rows()[0].text()).toContain('Accepted suggestion');
   expect(rows()[6].text()).toContain('Org synonym');
   expect(rows()[7].text()).toContain('days_payable');
-  // keyboard: Enter accepts the first proposal
-  await rows()[0].trigger('focus');
-  await w.find('[data-test=mapping-step]').trigger('keydown', {key: 'Enter'});
-  expect(rows()[0].text()).toContain('Accepted suggestion');
-  // bulk accept ≥ 80% leaves the 75% suggestions open
-  await btn(w, 'Accept all proposals').trigger('click');
   expect(rows()[2].text()).toContain('Needs a decision');
-  // undo the bulk step
+  await rows()[2].trigger('focus');
+  await w.find('[data-test=mapping-step]').trigger('keydown', {key: 'Enter'});
+  expect(rows()[2].text()).toContain('Accepted suggestion');
   await btn(w, 'Undo').trigger('click');
-  expect(rows()[1].text()).toContain('Needs a decision');
-  await btn(w, 'Accept all proposals').trigger('click');
-  await rows()[2].findAll('button').find(b => b.text() === 'Accept proposal').trigger('click');
+  expect(rows()[2].text()).toContain('Needs a decision');
+  await rows()[2].trigger('focus');
+  await w.find('[data-test=mapping-step]').trigger('keydown', {key: 'Enter'});
   await rows()[3].findAll('button').find(b => b.text() === 'Accept proposal').trigger('click');
   // override the ambiguous column with a candidate
   await rows()[7].findAll('button').find(b => b.text() === 'days_worked').trigger('click');
@@ -82,7 +78,7 @@ test('RUN05: parser errors point at the client file row and column', async () =>
     'POST /mapping/uploads/map_1/convert': () => ({status: 422, body: {error: 'the mapped file has 1 problem(s)', code: 'invalid_upload', errors: [{sheet: 'CSV', row: 3, column: 'Gross Salary', message: 'money must be an exact decimal (field gross)'}]}}),
   }});
   attachFile(w);
-  await btn(w, 'Upload and classify').trigger('click');
+  await btn(w, 'Upload and match').trigger('click');
   await settle();
   await btn(w, 'Accept all proposals').trigger('click');
   await btn(w, 'Convert to a dataset').trigger('click');

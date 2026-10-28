@@ -267,7 +267,7 @@ onBeforeUnmount(() => { disposed = true; capabilityEpoch++; capabilityController
       <label>Reporting month<input v-model="period" type="month" aria-label="Source reporting month"></label>
       <label>Synthetic source files<input ref="fileInput" type="file" accept=".csv,.xlsx" multiple aria-label="Synthetic source files" @change="selectFiles"></label>
       <p v-if="files.length">Selected: {{ files.map(file => file.name).join(', ') }}</p>
-      <p v-if="!validPeriod">Choose a reporting month in YYYY-MM format.</p>
+      <p v-if="!validPeriod">Pick the wage month. The file is not read until that month is chosen.</p>
       <div class="source-actions"><button class="primary-button" :disabled="!canUpload" @click="upload">{{ busy === 'upload' ? 'Inspecting upload…' : 'Upload and inspect' }}</button><button class="text-button" @click="restart">Restart source inspection</button></div>
     </div>
   </template>

@@ -21,6 +21,13 @@ import HelpDrawer from './HelpDrawer.vue';
 const open = ref(false);
 const helpOpen = ref(false);
 const signingOut = ref(false);
+const sideMini = ref(typeof localStorage !== 'undefined' && localStorage.getItem('records.side') === 'mini');
+const railMini = ref(typeof localStorage !== 'undefined' && localStorage.getItem('records.rail') === 'mini');
+function remember(key, on) {
+  try { localStorage.setItem(key, on ? 'mini' : 'open'); } catch { /* private mode: the choice lasts for this view only */ }
+}
+function toggleSide() { sideMini.value = !sideMini.value; remember('records.side', sideMini.value); }
+function toggleRail() { railMini.value = !railMini.value; remember('records.rail', railMini.value); }
 watch(() => route.full, () => { open.value = false; helpOpen.value = false; });
 // A sidebar click answered inline on MySpace closes the mobile drawer too.
 watch(() => chatBus.seq, () => { open.value = false; });
@@ -71,7 +78,7 @@ async function signOut() {
 }
 </script>
 <template>
-  <div class="r-app" :class="{'nav-open': open, 'with-rail': wide && access.workspace !== 'administration'}">
+  <div class="r-app" :class="{'nav-open': open, 'with-rail': wide && access.workspace !== 'administration', 'side-mini': sideMini, 'rail-mini': railMini}">
     <a class="r-skip" href="#r-main">Skip to content</a>
     <header class="r-topbar">
       <button type="button" class="r-btn r-ghost r-sm r-app-menu" :aria-expanded="open" aria-controls="r-side" @click="open = !open"><Icon :name="open ? 'x' : 'menu'" /><span class="r-app-menu-txt">Menu</span></button>
@@ -103,10 +110,14 @@ async function signOut() {
     <div class="r-app-frame">
       <aside id="r-side" class="r-side" aria-label="Records navigation">
         <div class="r-side-brand"><BrandLogo :to="P.myspace" compact /></div>
-        <nav aria-label="Workspace" class="r-side-nav" :data-workspace="access.workspace">
-          <div v-for="g in sidebar" :key="g.id" class="r-nav-group" role="group" :aria-labelledby="'nav-g-' + g.id">
+        <button type="button" class="r-side-toggle" :aria-expanded="!sideMini" aria-controls="r-side-nav" :aria-label="sideMini ? 'Show the menu' : 'Hide the menu'" @click="toggleSide">
+          <Icon :name="sideMini ? 'chevronRight' : 'arrowLeft'" :size="16" />
+          <span class="r-nav-label">Hide menu</span>
+        </button>
+        <nav id="r-side-nav" aria-label="Workspace" class="r-side-nav" :data-workspace="access.workspace">
+          <div v-for="g in sidebar" :key="g.id" class="r-nav-group" role="group" :aria-labelledby="sideMini ? null : 'nav-g-' + g.id">
             <div :id="'nav-g-' + g.id" class="r-nav-section">{{ g.label }}</div>
-            <RLink v-for="item in g.items" :key="item.id" :to="item.to" :inline="inlineFor(item.id, item.status)" class="r-nav-item" :class="{active: current === item.id, off: item.status === 'unavailable'}" :aria-current="current === item.id ? 'page' : null" :data-nav="item.id">
+            <RLink v-for="item in g.items" :key="item.id" :to="item.to" :inline="inlineFor(item.id, item.status)" class="r-nav-item" :class="{active: current === item.id, off: item.status === 'unavailable'}" :aria-current="current === item.id ? 'page' : null" :aria-label="sideMini ? item.label : undefined" :title="item.label" :data-nav="item.id">
               <Icon :name="iconFor(item.id)" class="r-nav-ico" />
               <span class="r-nav-label">{{ item.label }}</span>
               <span v-if="BADGE[item.id]?.()" class="r-nav-badge" :title="BADGE[item.id]() + ' runs generating now'"><span aria-hidden="true">{{ BADGE[item.id]() }}</span><span class="r-sr">: {{ BADGE[item.id]() }} runs generating now</span></span>
@@ -123,7 +134,7 @@ async function signOut() {
             <nav v-if="crumb" class="r-crumbs r-xs" aria-label="Breadcrumb"><RLink :to="P.myspace">MySpace</RLink> <span aria-hidden="true">/</span> <RLink :to="P.overview">{{ wsLabel || 'Workspace' }}</RLink> <span aria-hidden="true">/</span> <span aria-current="page">{{ crumb }}</span></nav>
             <slot />
           </main>
-          <RightRail v-if="(wide || mq) && access.workspace !== 'administration'" :class="{'r-rail-below': !wide}" />
+          <RightRail v-if="(wide || mq) && access.workspace !== 'administration'" :class="{'r-rail-below': !wide}" :mini="railMini && wide" @collapse="toggleRail" @expand="toggleRail" />
         </div>
       </div>
     </div>
@@ -152,7 +163,15 @@ async function signOut() {
 .r-avatar{width:38px;height:38px;border-radius:50%;background:#EEF1F5;border:1px solid var(--r-rule);display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--r-neutral);flex-shrink:0}
 .r-signout{gap:6px}
 /* frame */
-.r-app-frame{background:linear-gradient(to right,#fff var(--r-side-w),transparent var(--r-side-w));display:grid;grid-template-columns:var(--r-side-w) minmax(0,1fr);flex:1;min-height:0}
+.r-app-frame{background:linear-gradient(to right,#fff var(--r-side-w),transparent var(--r-side-w));display:grid;grid-template-columns:var(--r-side-w) minmax(0,1fr);flex:1;min-height:0;transition:grid-template-columns var(--r-dur) var(--r-ease)}
+.r-side-toggle{display:flex;align-items:center;gap:12px;width:100%;min-height:40px;margin:0 0 6px;padding:8px 12px;border:0;border-radius:10px;background:transparent;color:var(--r-text-2);font:inherit;font-size:13px;font-weight:600;text-align:left;cursor:pointer}
+.r-side-toggle:hover{background:var(--r-surface);color:var(--r-head)}
+.r-app.side-mini{--r-side-w:76px}
+.r-app.side-mini .r-nav-label,.r-app.side-mini .r-nav-section,.r-app.side-mini .r-side-note,.r-app.side-mini .r-nav-tag{display:none}
+.r-app.side-mini .r-side{padding-left:10px;padding-right:10px}
+.r-app.side-mini .r-nav-item,.r-app.side-mini .r-side-toggle{justify-content:center;padding-left:0;padding-right:0;gap:0}
+.r-app.side-mini .r-nav-item{position:relative}
+.r-app.side-mini .r-nav-badge{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;font-size:10px}
 .r-side{background:var(--r-page);border-right:1px solid var(--r-rule);padding:22px 14px 18px;display:flex;flex-direction:column;gap:6px;position:sticky;top:var(--r-head-h);height:calc(100vh - var(--r-head-h));overflow-y:auto;z-index:30;scrollbar-width:thin}
 .r-side-brand{display:none}
 .r-side-nav{display:flex;flex-direction:column;gap:6px}
@@ -173,7 +192,8 @@ async function signOut() {
 .r-side-note{margin-top:auto;padding:16px 12px 0;border-top:1px solid var(--r-rule);line-height:1.5}
 .r-app-main{min-width:0;display:flex;flex-direction:column}
 .r-app-body{display:grid;grid-template-columns:minmax(0,1fr);flex:1;min-width:0}
-.r-app.with-rail .r-app-body{grid-template-columns:minmax(0,1fr) var(--records-assistance-rail,300px)}
+.r-app.with-rail .r-app-body{grid-template-columns:minmax(0,1fr) var(--records-assistance-rail,300px);transition:grid-template-columns var(--r-dur) var(--r-ease)}
+.r-app.with-rail.rail-mini .r-app-body{grid-template-columns:minmax(0,1fr) 64px}
 .r-app-content{padding:32px 36px 48px;max-width:1240px;width:100%;outline:none;min-width:0}
 .r-crumbs{display:flex;gap:6px;flex-wrap:wrap;color:var(--r-text-2);margin-bottom:14px;font-size:12.5px}
 .r-crumbs a{color:var(--r-text-2);text-decoration:none}
@@ -186,6 +206,10 @@ async function signOut() {
   .r-app-content{padding:24px 22px 36px}
   .r-topbar{padding:8px 18px;gap:12px;grid-template-columns:auto auto minmax(0,1fr) auto}
   .r-app-frame{grid-template-columns:minmax(0,1fr);background:none}
+  .r-side-toggle{display:none}
+  .r-app.side-mini .r-nav-label,.r-app.side-mini .r-nav-section,.r-app.side-mini .r-side-note,.r-app.side-mini .r-nav-tag{display:block}
+  .r-app.side-mini .r-nav-label{flex:1}
+  .r-app.side-mini .r-nav-item{justify-content:flex-start;gap:12px;padding:8px 12px}
   .r-side{position:fixed;left:0;top:0;bottom:0;height:100vh;width:288px;transform:translateX(-100%);transition:transform var(--r-dur) var(--r-ease),visibility var(--r-dur);box-shadow:var(--r-shadow-3);visibility:hidden;z-index:60;padding-top:16px}
   .r-side-brand{display:block;padding:4px 10px 14px;margin-bottom:6px;border-bottom:1px solid var(--r-rule)}
   .r-app.nav-open .r-side{transform:none;visibility:visible}

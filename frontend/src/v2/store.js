@@ -163,8 +163,12 @@ export function normaliseRun() {
   if (store.datasets !== null) {
     if (!run.datasetId || !store.datasets.some(d => d.id === run.datasetId)) { run.datasetId = store.datasets[0]?.id || ''; }
     const ps = runDatasetPeriods.value;
-    const valid = run.periods.filter(p => ps.includes(p));
-    if (valid.length !== run.periods.length || !valid.length) run.periods = valid.length ? valid : ps.slice(-1);
+    if (!ps.length) {
+      run.periods = run.periods.filter(p => /^\d{4}-\d{2}$/.test(p)).slice(0, 12);
+    } else {
+      const valid = run.periods.filter(p => ps.includes(p));
+      if (valid.length !== run.periods.length || !valid.length) run.periods = valid.length ? valid : ps.slice(-1);
+    }
   }
   if (store.locations !== null) {
     const ids = store.locationIds.length ? store.locationIds : store.locations.map(l => l.id);

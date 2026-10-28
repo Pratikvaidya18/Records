@@ -90,10 +90,21 @@ function initialDecisions(v) {
   return d;
 }
 function openView(v) {
-  sel.value = v; decisions.value = initialDecisions(v); history.value = []; result.value = null; issues.value = [];
+  sel.value = v;
+  const d = initialDecisions(v);
+  // A heading the dictionary, a saved synonym or a template already knows
+  // is taken. A weaker guess stays open so the person can confirm it.
+  if (!Object.keys(v.draft?.mappings || {}).length) {
+    for (const c of v.columns || []) {
+      if (d[c.header]?.origin) continue;
+      if (c.status === 'proposed' && c.target && Number(c.confidence) >= 0.8) d[c.header] = {target: c.target, origin: 'accepted', transform: null};
+    }
+  }
+  decisions.value = d; history.value = []; result.value = null; issues.value = [];
   defaults.value = {period: v.draft?.defaults?.period || '', location_name: v.draft?.defaults?.location_name || ''};
   tplId.value = v.template?.id || '';
   cursor.value = 0;
+  show.value = 'all';
 }
 async function openFile(id) {
   error.value = null;
@@ -283,27 +294,18 @@ function setLookup(c, text) {
   <div class="r-stack" data-test="mapping-step" @keydown="onKey">
     <!-- CL-RUN-05 upload intake -->
     <section class="r-card r-raised" aria-labelledby="mp-in-h">
-      <h2 id="mp-in-h">Upload and classify your own files</h2>
-      <p class="r-small r-muted">Any XLSX or CSV export: payroll, employee master, attendance or accidents. Each file is classified and its columns are proposed for review. Files in the Records template can still be uploaded directly in Sources.</p>
+      <h2 id="mp-in-h">Upload the file you already have</h2>
+      <p class="r-small r-muted">Use your payroll or attendance export. Headings we already know are matched for you. You only choose the ones we are not sure about. A file that is already in the Records template can be uploaded in Sources instead.</p>
       <div class="r-row">
         <input ref="fileInput" type="file" accept=".xlsx,.csv,.txt" multiple aria-label="Files to map" data-test="map-file" />
-        <button type="button" class="r-btn r-primary" :disabled="uploading || !can('mapping.write')" @click="upload">{{ uploading ? 'Reading…' : 'Upload and classify' }}</button>
+        <button type="button" class="r-btn r-primary" :disabled="uploading || !can('mapping.write')" @click="upload">{{ uploading ? 'Reading…' : 'Upload and match' }}</button>
       </div>
-      <div v-if="files.length" class="r-table-wrap r-section" tabindex="0" role="region" aria-label="Upload intake">
-        <table class="r-table" data-test="intake-table">
-          <thead><tr><th scope="col">file_path</th><th scope="col">file_type</th><th scope="col">detected_data_type</th><th scope="col">site_tags</th><th scope="col">auto_process_eligible</th><th scope="col">ocr_needed</th><th scope="col">notes</th><th scope="col"></th></tr></thead>
-          <tbody><tr v-for="f in files" :key="f.id" :class="{'r-muted': f.ignored}">
-            <td><strong>{{ f.file_name }}</strong><br><span class="r-xs r-muted">{{ f.file_path }} · {{ f.row_count }} rows</span></td>
-            <td>{{ f.file_type }}</td>
-            <td><select :value="f.data_type" :aria-label="'Data type of ' + f.file_name" @change="patchFile(f, {data_type: $event.target.value})">
-              <option v-for="t in ['employee', 'earnings', 'attleave', 'accident', 'combined']" :key="t" :value="t">{{ DATA_TYPE_LABEL[t] }}</option><option v-if="f.data_type === 'unknown'" value="unknown">Unknown</option></select>
-              <span v-if="f.data_type_overridden" class="r-xs r-muted"> (override of {{ DATA_TYPE_LABEL[f.detected_data_type] }})</span></td>
-            <td><input :value="f.site_tags.join(', ')" :aria-label="'Site tags of ' + f.file_name" @change="patchFile(f, {site_tags: $event.target.value.split(',').map(s => s.trim()).filter(Boolean)})" /></td>
-            <td>{{ f.auto_process_eligible }}</td><td>{{ f.ocr_needed }}</td><td class="r-xs">{{ f.notes || '—' }}<span v-if="f.draft_saved" class="r-badge r-ok">mapping saved</span></td>
-            <td class="r-nowrap"><button type="button" class="r-btn r-sm" :disabled="f.ignored" @click="openFile(f.id)">Map</button>
-              <button type="button" class="r-link-btn r-xs" @click="patchFile(f, {ignored: !f.ignored})">{{ f.ignored ? 'Include' : 'Ignore' }}</button></td>
-          </tr></tbody>
-        </table>
+      <div v-if="files.length" class="r-stack r-section" data-test="intake-table">
+        <article v-for="f in files" :key="f.id" class="r-soft-card" :class="{'r-muted': f.ignored}">
+          <strong>{{ f.file_name }}</strong>
+          <p class="r-small r-m0">Read as {{ DATA_TYPE_LABEL[f.data_type] || f.data_type }} · {{ f.row_count }} rows. <button type="button" class="r-btn r-sm" :disabled="f.ignored" @click="openFile(f.id)">Review columns</button>
+            <button type="button" class="r-link-btn r-xs" @click="patchFile(f, {ignored: !f.ignored})">{{ f.ignored ? 'Include' : 'Ignore this file' }}</button></p>
+        </article>
       </div>
       <div v-if="packStatus" class="r-row r-section r-small" data-test="pack-status">
         <span v-for="p in packStatus.packs" :key="p.data_type" class="r-badge" :class="p.status === 'missing' ? 'r-warn' : 'r-ok'">{{ DATA_TYPE_LABEL[p.data_type] }}: {{ p.status }}</span>
@@ -327,6 +329,7 @@ function setLookup(c, text) {
       </div>
       <div class="r-card-body">
         <p v-if="sel.recognition?.matched" class="r-small r-muted">Recognised as <strong>{{ sel.recognition.register_type }}</strong> ({{ sel.recognition.act_category }}, {{ sel.recognition.match_pct }}% of its fingerprint columns; owner reference, unverified).</p>
+        <p v-if="counts.accepted" class="r-alert r-ok r-small" role="status" data-test="map-auto">We matched {{ counts.accepted }} of {{ sel.columns.length }} columns from your headings. {{ counts.open ? counts.open + ' still need a choice.' : 'Nothing is left open.' }}</p>
         <div class="mp-toolbar">
           <label class="r-field r-m0"><span class="r-sr">Saved mapping</span>
             <select v-model="tplId" aria-label="Apply a saved mapping" @change="applyTemplate"><option value="">No saved mapping</option><option v-for="t in templates" :key="t.id" :value="t.id">{{ t.name }} v{{ t.version }}{{ t.approved ? ' ✓' : '' }}</option></select></label>
@@ -392,7 +395,7 @@ function setLookup(c, text) {
       </div>
       <div class="r-card-body r-stack">
         <div class="rv-form-row">
-          <label v-if="!mappedTargets.has('period')" class="r-field"><span class="r-label">Wage period for every row</span><input v-model="defaults.period" placeholder="YYYY-MM" pattern="\d{4}-\d{2}" /></label>
+          <label v-if="!mappedTargets.has('period')" class="r-field"><span class="r-label">Wage month for every row</span><input v-model="defaults.period" type="month" aria-label="Wage month" /><span class="r-xs r-muted">Pick the month. You do not type a code.</span></label>
           <div v-if="!mappedTargets.has('location_name')" class="r-field"><span class="r-label">Location for every row</span>
             <LocationPicker v-model="defaults.location_name" value-key="name" label="Location for every row" /></div>
         </div>

@@ -39,6 +39,18 @@ const course = computed(() => {
   for (const l of loaded.value) for (const t of l.establishment_types || []) seen.add(t);
   return [...seen].map(t => ({type: t, label: typeLabel(t), ...(COURSE[t] || {registers: 'Not set', returns: 'Not set', display: 'Not set'})}));
 });
+const companyEdit = computed(() => '/records/workspace/organizations/' + encodeURIComponent(session.org?.id || 'current') + '/edit');
+const path = [
+  ['Organisation', 'The organisation you signed in to.'],
+  ['Company details', 'The name and kind. Change them if sign-up was incomplete.'],
+  ['Locations', 'Each factory, shop or site, with its state and type.'],
+  ['Your file', 'The payroll file you already have, or the Records workbook.'],
+  ['Mapping', 'Known headings are matched. You choose only the ones we are not sure about.'],
+  ['Checks', 'The mandatory checks on that data.'],
+  ['Produce', 'The registers for the month and the locations.'],
+  ['Registers', 'Open them, or download the PDF.'],
+];
+
 const dataCount = computed(() => store.datasets?.length || 0);
 
 async function go(i) {
@@ -64,7 +76,11 @@ async function locationSaved() {
 
 <template>
   <div class="r-onb">
-    <div class="r-page-head"><div><h1>Get started</h1><p>Set up your organisation in a few minutes, or load the synthetic demo company to explore.</p></div></div>
+    <div class="r-page-head"><div><h1>Get started</h1><p>Do these in order. You do not have to guess the next screen.</p></div></div>
+
+    <ol class="r-path" aria-label="The order of work">
+      <li v-for="(p, i) in path" :key="p[0]"><span>{{ i + 1 }}</span><div><strong>{{ p[0] }}</strong><small>{{ p[1] }}</small></div></li>
+    </ol>
 
     <nav aria-label="Setup progress"><ol class="r-steps-nav">
       <li v-for="(s, i) in steps" :key="s" :class="{done: i < step, cur: i === step}" :aria-current="i === step ? 'step' : null">
@@ -84,7 +100,7 @@ async function locationSaved() {
           <div><dt>Organisation kind</dt><dd>{{ orgKindLabel(session.org?.kind) }}</dd></div>
           <div><dt>Signed in as</dt><dd>{{ session.user?.email }}</dd></div>
         </dl>
-        <p class="r-small r-muted">The organisation kind was chosen at sign-up. It shapes the defaults you see; it does not decide which laws apply — locations do.</p>
+        <p class="r-small r-muted">You are in this organisation. Company details are the name and kind from sign-up. <RLink :to="companyEdit">Open company details</RLink> if the name is wrong, then add locations.</p>
         <div class="r-onb-choice">
           <div class="r-soft">
             <h3>Set up my real organisation</h3>
@@ -116,8 +132,8 @@ async function locationSaved() {
         <p class="r-small r-muted">Use this screen for a few locations. For many, upload the locations workbook from the company page. A row with no recognised establishment type is rejected, and a file with any such row is not saved. The wage file comes after this, and it cannot create a location.</p>
         <div class="r-form-actions">
           <button type="button" class="r-btn r-ghost" @click="go(0)">Back</button>
-          <button type="button" class="r-btn r-primary" :disabled="!ready" @click="go(2)">See what applies</button>
-          <span v-if="!ready" class="r-small r-muted">Every location needs a state, a city or district, and an establishment type before you continue. A wage row cannot fill these in later.</span>
+          <button type="button" class="r-btn r-primary" :disabled="!ready" @click="go(3)">Continue to data</button>
+          <span v-if="!ready" class="r-small r-muted">Add at least one location to continue. Every location needs a state, a city or district, and an establishment type. A wage row cannot fill these in later.</span>
         </div>
       </template>
 
@@ -140,7 +156,7 @@ async function locationSaved() {
 
       <template v-else-if="step === 3">
         <h2 id="ob-step-h" tabindex="-1">Bring your data</h2>
-        <p class="r-small r-muted">Map each row to a location you already added. A name that is not on that list is rejected. The wage file does not create a location.</p>
+        <p class="r-small r-muted">Use the file you already have, or the Records workbook. You do not enter a client id. If the file has no wage month, you pick the month by name on the next screen.</p>
         <div class="r-onb-choice">
           <div class="r-soft">
             <h3>1. Download the input template</h3>
@@ -148,9 +164,9 @@ async function locationSaved() {
             <a class="r-btn" href="/api/v2/templates/input.xlsx" download>Download template (.xlsx)</a>
           </div>
           <div class="r-soft">
-            <h3>2. Upload it</h3>
-            <p class="r-small r-muted">Upload on the Data page. Row-level errors are listed so you can fix them in the file.</p>
-            <RLink to="/records/workspace/data" class="r-btn r-primary">Go to upload</RLink>
+            <h3>Your own payroll file</h3>
+            <p class="r-small r-muted">Upload the export you already have. Known headings are matched. You only choose the ones we are not sure about.</p>
+            <RLink :to="P.run('mapping')" class="r-btn r-primary">Upload your own file</RLink>
           </div>
           <div class="r-soft">
             <h3>Or explore with the demo</h3>
@@ -172,9 +188,9 @@ async function locationSaved() {
           <span v-if="demoResult.periods?.length"> · periods {{ demoResult.periods.map(periodLabel).join(', ') }}</span>. All names and figures are synthetic.</p>
         <p>{{ locCount }} location{{ locCount === 1 ? '' : 's' }} · {{ dataCount }} dataset{{ dataCount === 1 ? '' : 's' }}</p>
         <div class="r-onb-choice">
-          <div class="r-soft"><h3>Validate</h3><p class="r-small r-muted">Run the mandatory checks first; they are free.</p><RLink to="/records/workspace/runs/new/validation" class="r-btn r-primary">Run validation</RLink></div>
-          <div class="r-soft"><h3>Generate registers</h3><p class="r-small r-muted">Choose locations, period and inspection type.</p><RLink to="/records/workspace/runs/new/documents" class="r-btn">Build a bundle</RLink></div>
-          <div class="r-soft"><h3>Plan</h3><p class="r-small r-muted">{{ plan ? `You picked “${plan}” at sign-up.` : 'You are on the Free plan.' }}</p><RLink :to="plan ? '/records/workspace/billing?plan=' + encodeURIComponent(plan) : '/records/workspace/billing'" class="r-btn">{{ plan ? 'Confirm plan' : 'See plans' }}</RLink></div>
+          <div class="r-soft"><h3>Mapping</h3><p class="r-small r-muted">Upload the file you already have. Known headings are matched.</p><RLink :to="P.run('mapping')" class="r-btn r-primary">Upload your own file</RLink></div>
+          <div class="r-soft"><h3>Checks</h3><p class="r-small r-muted">Run the mandatory checks on that data.</p><RLink :to="P.run('validation')" class="r-btn">Run the checks</RLink></div>
+          <div class="r-soft"><h3>Registers</h3><p class="r-small r-muted">Produce them, then open or download the PDF.</p><RLink :to="P.run('documents')" class="r-btn">Produce the registers</RLink></div>
         </div>
         <div class="r-form-actions"><button type="button" class="r-btn r-ghost" @click="go(3)">Back</button><button type="button" class="r-btn" @click="navigate('/myspace/records')">Go to MySpace</button></div>
       </template>
@@ -195,7 +211,10 @@ async function locationSaved() {
 .r-steps-nav .r-sn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1.5px solid #D5DCE4;font-family:var(--r-font-heading);font-size:13.5px;font-weight:700;flex-shrink:0}
 .r-steps-nav .cur .r-sn{background:var(--r-orange-btn);border-color:var(--r-orange-btn);color:#fff;box-shadow:0 0 0 5px var(--r-orange-tint)}
 .r-steps-nav .done .r-sn{background:var(--r-orange-tint);border-color:#F0BBAC;color:var(--r-orange-deep)}
-.r-onb h2[tabindex]{outline:none}
+.r-path{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:0 0 18px;padding:0}
+.r-path li{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;background:#fff;border:1px solid var(--r-rule);border-radius:12px}
+.r-path span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--r-orange-tint);color:var(--r-orange-deep);font-size:12px;font-weight:700;flex-shrink:0}
+.r-path small{display:block;color:var(--r-text-2);font-size:12px}
 .r-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:12px}
 .r-dl dt{font-size:12px;color:var(--r-text-2);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .r-dl dd{font-weight:600}

@@ -71,7 +71,28 @@ const locLabel = computed(() => {
 });
 const periodsLabel = computed(() => !run.periods.length ? 'No period' : run.periods.length === 1 ? periodLabel(run.periods[0])
   : `${periodLabel(runFrom.value)} → ${periodLabel(runTo.value)} (${run.periods.length})`);
-function uploaded(ds) { if (ds?.id) setRunDataset(ds.id); }
+function uploaded(ds) {
+  if (!ds?.id) return;
+  if (!Array.isArray(store.datasets)) store.datasets = [];
+  if (!store.datasets.some(d => d.id === ds.id)) store.datasets.unshift(ds);
+  setRunDataset(ds.id);
+  if (!run.periods.length && Array.isArray(ds.periods) && ds.periods.length) run.periods = [ds.periods.at(-1)];
+}
+function reloadData() {
+  refreshDatasets().catch(() => {});
+  refreshLocations().catch(() => {});
+}
+const monthChoices = computed(() => {
+  const out = [];
+  const now = new Date();
+  for (let i = -1; i < 36; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const v = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    out.push({v, label: d.toLocaleString('en-IN', {month: 'long', year: 'numeric'})});
+  }
+  return out;
+});
+function pickMonth(v) { if (v) run.periods = [v]; }
 const needsBundle = computed(() => ['processing', 'preview', 'delivery', 'approval', 'requests'].includes(slug.value));
 
 // Applicability: regime per selected wage period (GET /regime).
@@ -94,6 +115,7 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
       <div><p class="r-eyebrow">New register run</p><h1>{{ SCREENS[screenId]?.title }}</h1><p>{{ SCREENS[screenId]?.goal }}</p></div>
     </div>
 
+    <p class="r-small r-muted r-journey">Four things matter on this run: the file, the columns we could not match, the checks, then the registers. The other steps are there when you need them.</p>
     <nav ref="stepNav" aria-label="Run steps" class="r-run-nav"><ol class="r-run-steps">
       <li v-for="(s, i) in STEPS" :key="s.slug" :class="{done: i < idx, cur: i === idx, off: s.status === 'unavailable', part: s.status === 'partial'}" :aria-current="i === idx ? 'step' : null">
         <button type="button" :data-step="s.slug" @click="goto(s.slug)">
@@ -112,26 +134,37 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
 
     <h2 id="r-step-h" tabindex="-1" class="r-sr">Step {{ idx + 1 }} of {{ STEPS.length }}: {{ STEPS[idx]?.label || SCREENS[screenId]?.title }}</h2>
 
+    <p v-if="store.datasetsError" class="r-alert r-err" role="alert"><span>The dataset list did not load. {{ store.datasetsError }}</span> <button type="button" class="r-btn r-sm" @click="reloadData">Try again</button></p>
+
     <!-- 1 Context -->
     <section v-if="slug === 'context'" class="r-card r-raised" aria-labelledby="r-ctx-h">
-      <h2 id="r-ctx-h">Which periods and locations?</h2>
-      <p class="r-small r-muted">A location is an establishment, not a jurisdiction decision: its state and establishment type decide which formats can apply. Use the period the facts belong to, even when preparing an older record today.</p>
+      <h2 id="r-ctx-h">Which month and locations?</h2>
+      <p class="r-small r-muted">Pick the wage month, then the locations. If a dataset is already here, its months are listed. If it is not, upload the file on this page. The older classic screen does not feed this run.</p>
       <div class="r-val-grid">
         <fieldset class="r-field">
-          <legend class="r-label">Periods <span class="r-xs r-muted">from {{ runDataset ? runDataset.name : 'your dataset' }}</span></legend>
-          <div class="r-checks">
+          <legend class="r-label">Wage month <span class="r-xs r-muted">{{ runDataset ? 'from ' + runDataset.name : 'no dataset loaded yet' }}</span></legend>
+          <div v-if="runDatasetPeriods.length" class="r-checks">
             <label v-for="p in runDatasetPeriods" :key="p" class="r-check"><input type="checkbox" :value="p" v-model="run.periods" /> {{ periodLabel(p) }}</label>
           </div>
-          <small v-if="!datasets.length">Periods come from your data. Choose or upload a dataset in <button type="button" class="r-link-btn" @click="goto('sources')">Sources</button>.</small>
-          <small v-else>Periods are those present in the chosen dataset. <button type="button" class="r-link-btn" @click="goto('sources')">Change dataset</button></small>
+          <label v-else class="r-field">
+            <span class="r-label">Choose the month</span>
+            <select :value="run.periods[0] || ''" aria-label="Wage month" @change="pickMonth($event.target.value)">
+              <option value="" disabled>Choose the month</option>
+              <option v-for="m in monthChoices" :key="m.v" :value="m.v">{{ m.label }}</option>
+            </select>
+            <small class="r-muted">The file has not given a month yet. Pick the month these wages belong to. You do not type a code.</small>
+          </label>
+          <small v-if="!datasets.length">No dataset is loaded. Upload it below. <button type="button" class="r-link-btn" @click="reloadData">Load the list again</button>.</small>
+          <small v-else><button type="button" class="r-link-btn" @click="goto('sources')">Change dataset</button></small>
         </fieldset>
         <fieldset class="r-field">
           <legend class="r-label">Locations</legend>
           <LocationPicker v-if="store.locations?.length" v-model="run.locationIds" multiple label="Locations" />
-          <small v-if="store.locations && !store.locations.length">No locations yet.</small>
-          <small><RLink :to="P.locations">Manage locations</RLink></small>
+          <small v-if="store.locations && !store.locations.length">No locations yet. <RLink :to="P.locations">Add a location</RLink> before you produce registers.</small>
+          <small v-else><RLink :to="P.locations">Manage locations</RLink></small>
         </fieldset>
       </div>
+      <div v-if="!datasets.length" class="r-section"><DatasetUpload @uploaded="uploaded" /></div>
     </section>
 
     <!-- 2 Applicability -->
@@ -177,7 +210,7 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
     </template>
 
     <!-- 5 Map fields (RUN05, owner CL-RUN-05) -->
-    <MappingStep v-else-if="slug === 'mapping'" @converted="() => {}" />
+    <MappingStep v-else-if="slug === 'mapping'" @converted="ds => { uploaded(ds); goto('context'); }" />
 
     <!-- 6 Facts and classification (RUN07, owner CL-RUN-08..12) -->
     <FactsStep v-else-if="slug === 'facts'" />
@@ -232,7 +265,9 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
 </template>
 
 <style>
-/* run stepper: numbered circles on a thin progress line */
+.r-journey{margin:-8px 0 14px}
+.r-run-steps .r-step-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.r-run-steps .cur .r-step-txt,.r-run-steps button:hover .r-step-txt,.r-run-steps button:focus-visible .r-step-txt{position:static;width:auto;height:auto;overflow:visible;clip:auto}
 .r-run-nav{overflow-x:auto;margin:0 0 18px;padding:18px 4px 12px;background:#fff;border:1px solid var(--r-rule);border-radius:var(--r-radius);box-shadow:var(--r-shadow-2);scrollbar-width:thin;scroll-behavior:smooth}
 .r-run-steps{list-style:none;padding:0;margin:0;display:flex;min-width:760px}
 .r-run-steps li{flex:1 1 0;min-width:62px;position:relative}

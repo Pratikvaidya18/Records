@@ -5,7 +5,7 @@ import {ref, computed} from 'vue';
 import RLink from './RLink.vue';
 import ApiAlert from './ApiAlert.vue';
 import {api} from '../api.js';
-import {can} from '../nav.js';
+import {can, P} from '../nav.js';
 import {refreshDatasets, refreshLocations} from '../store.js';
 import {num} from '../constants.js';
 
@@ -63,10 +63,11 @@ async function upload() {
         </form>
         <p v-if="notice" class="r-alert r-ok" role="status">{{ notice }}</p>
       </section>
-      <section class="r-card r-soft-card" aria-labelledby="r-classic-h">
-        <h2 id="r-classic-h">Client file in another layout?</h2>
-        <p class="r-small r-muted">For arbitrary payroll workbooks, use the classic mapping workspace to map columns field by field, review findings and keep reusable client mapping templates.</p>
-        <RLink to="/records/workspace/classic-mapping" class="r-btn">Open classic mapping workspace</RLink>
+      <section class="r-card r-soft-card" aria-labelledby="r-own-h">
+        <h2 id="r-own-h">This file is in your own layout</h2>
+        <p class="r-small r-muted">Upload it on the next step. Headings we already know are matched. You confirm only the ones we are not sure about, then the file becomes a dataset.</p>
+        <RLink :to="P.run('mapping')" class="r-btn r-primary">Upload your own file</RLink>
+        <p class="r-xs r-muted r-m0">The older field-by-field screen is still there. <RLink to="/records/workspace/classic-mapping">Open classic mapping workspace</RLink></p>
       </section>
     </div>
 
@@ -78,7 +79,7 @@ async function upload() {
           <tbody><tr v-for="(e, i) in uploadErrors" :key="i"><td>{{ e.sheet || '—' }}</td><td class="r-num">{{ e.row ?? '—' }}</td><td>{{ e.column || '—' }}</td><td>{{ e.message }}</td></tr></tbody>
         </table>
       </div>
-      <p class="r-small r-muted r-card-body">Fix these rows in your workbook and upload it again.</p>
+      <p class="r-small r-muted r-card-body">Fix these rows in your workbook and upload it again. If this is your own payroll file, it will not match the Records workbook. Use <RLink :to="P.run('mapping')">Upload your own file</RLink> instead. The classic screen does not become a dataset for this run.</p>
     </section>
   </div>
 </template>

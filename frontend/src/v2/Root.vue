@@ -10,6 +10,7 @@ import '@fontsource/dm-sans/400.css';
 import '@fontsource/dm-sans/500.css';
 import '@fontsource/dm-sans/700.css';
 import '../../../docs/design/Records_UI_UX/design-tokens.css';
+import './classic-skin.css';
 import './tokens.css';
 import './base.css';
 import {computed, onMounted, onUnmounted, ref, watch, nextTick, defineAsyncComponent, h} from 'vue';
@@ -160,15 +161,7 @@ onUnmounted(() => { stopRouter(); onUnauthorized(null); });
 </script>
 
 <template>
-  <div v-if="isClassic && ready" class="v2-classic">
-    <div class="v2-root r-classic-bar">
-      <BrandLogo :to="P.overview" compact />
-      <span class="r-small r-muted">Classic mapping workspace · map arbitrary client files field by field</span>
-      <RLink :to="P.overview" class="r-btn r-sm">Back to Records</RLink>
-    </div>
-    <ClassicApp />
-  </div>
-  <div v-else class="v2-root">
+  <div class="v2-root">
     <template v-if="inApp">
       <div v-if="!ready" class="r-gate" role="status" aria-live="polite">
         <BrandLogo />
@@ -179,7 +172,13 @@ onUnmounted(() => { stopRouter(); onUnauthorized(null); });
         <p v-else class="r-muted"><span class="r-spinner" aria-hidden="true"></span> Checking your session…</p>
       </div>
       <AppShell v-else>
-        <component :is="page[0]" v-bind="page[1] || {}" :key="pageKey" />
+        <div v-if="isClassic" class="r-classic">
+          <p class="r-eyebrow">Map a client file</p>
+          <h1 class="r-classic-title">Classic mapping</h1>
+          <p class="r-classic-lead">Same Records workspace. Use this when the file is not in the Records template. Map each column, then review the checks. Nothing here is a government filing.</p>
+          <ClassicApp />
+        </div>
+        <component v-else :is="page[0]" v-bind="page[1] || {}" :key="pageKey" />
       </AppShell>
     </template>
     <PublicShell v-else>
@@ -190,7 +189,4 @@ onUnmounted(() => { stopRouter(); onUnauthorized(null); });
 
 <style>
 .r-gate{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
-.v2-classic{min-height:100vh}
-.v2-root.r-classic-bar{min-height:0;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:8px 16px;border-bottom:3px solid var(--r-orange);background:#fff;position:relative;z-index:10}
-.v2-root.r-classic-bar .r-btn{margin-left:auto}
 </style>

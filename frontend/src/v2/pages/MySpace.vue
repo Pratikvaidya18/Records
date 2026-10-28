@@ -28,6 +28,8 @@ const confirmClear = ref(false);
 const clearing = ref(false);
 let seq = 0;
 
+const needsSetup = computed(() => !store.locations?.length || !store.datasets?.length);
+const companyEdit = computed(() => '/records/workspace/organizations/' + encodeURIComponent(session.org?.id || 'current') + '/edit');
 const wsLabel = computed(() => MENUS[access.value.workspace]?.label || 'Workspace');
 const hello = computed(() => `${greeting()}${firstName() ? ', ' + firstName() : ''}`);
 const latestPeriod = computed(() => datasetPeriods().at(-1) || '');
@@ -225,6 +227,20 @@ const SOURCE = {menu: 'from the menu', rail: 'from the right rail'};
       </div>
     </header>
 
+    <section v-if="needsSetup" class="r-card r-section" aria-labelledby="ms-path-h">
+      <h2 id="ms-path-h">Do these in order</h2>
+      <ol class="r-ms-path">
+        <li><strong>Organisation.</strong> You are in {{ session.org?.name || 'your organisation' }}.</li>
+        <li><strong>Company details.</strong> <RLink :to="companyEdit">Check the company name</RLink>.</li>
+        <li><strong>Locations.</strong> <RLink to="/records/onboarding">Add each factory, shop or site</RLink>.</li>
+        <li><strong>Your file.</strong> <RLink :to="P.run('mapping')">Upload the payroll file you already have</RLink>. Known headings are matched.</li>
+        <li><strong>Mapping.</strong> On that screen, choose any column we were not sure about.</li>
+        <li><strong>Checks.</strong> <RLink :to="P.run('validation')">Run the checks</RLink>.</li>
+        <li><strong>Produce.</strong> <RLink :to="P.run('documents')">Produce the registers</RLink>.</li>
+        <li><strong>Registers.</strong> <RLink :to="P.repository">Open them</RLink>.</li>
+      </ol>
+    </section>
+
     <nav v-if="shortcuts.length" class="r-ms-shortcuts" aria-label="Workspace shortcuts">
       <button type="button" class="r-ms-sc-toggle" :aria-expanded="shortcutsOpen" aria-controls="ms-sc-list" @click="toggleShortcuts">
         <Icon name="grid" :size="16" /> Workspace shortcuts <Icon :name="shortcutsOpen ? 'chevronDown' : 'chevronRight'" :size="15" />
@@ -303,6 +319,8 @@ const SOURCE = {menu: 'from the menu', rail: 'from the right rail'};
 /* greeting */
 .r-ms-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px 16px;flex-wrap:wrap;margin-bottom:12px}
 .r-ms-hello{flex:1 1 460px;min-width:0}
+.r-ms-path{margin:8px 0 0;padding-left:1.2em}
+.r-ms-path li{margin:6px 0}
 .r-ms-hello h1{margin:2px 0 6px;font-size:clamp(26px,2.3vw,31px)}
 .r-ms-hello .r-eyebrow{margin:0}
 .r-ms-ctx{display:flex;flex-wrap:wrap;gap:4px 0;margin:0;color:var(--r-text-2);font-size:14px;align-items:center}

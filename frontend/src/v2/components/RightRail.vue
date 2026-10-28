@@ -11,6 +11,9 @@ import {P, can} from '../nav.js';
 import {useUpcomingReturns, useMissingInfo} from '../insights.js';
 import {RETURN_STATUS, periodLabel} from '../constants.js';
 
+defineProps({mini: {type: Boolean, default: false}});
+defineEmits(['collapse', 'expand']);
+
 const returns = useUpcomingReturns();
 const missing = useMissingInfo();
 onMounted(() => { returns.load(); missing.load(); });
@@ -28,7 +31,16 @@ const jobs = computed(() => byNewest(store.bundles).filter(b => b.status === 'qu
 </script>
 
 <template>
-  <aside class="r-rail" aria-label="Upcoming returns and missing information">
+  <aside class="r-rail" :class="{mini}" aria-label="Upcoming returns and missing information">
+    <div v-if="mini" class="r-rail-icons">
+      <button type="button" class="r-rail-icon" aria-label="Show upcoming returns, missing information and jobs" @click="$emit('expand')"><Icon name="arrowLeft" :size="16" /></button>
+      <button type="button" class="r-rail-icon" aria-label="Upcoming returns" :title="'Upcoming returns' + (returns.items.value.length ? ': ' + returns.items.value.length : '')" @click="$emit('expand')"><Icon name="calendar" :size="18" /><span v-if="returns.items.value.length" class="r-rail-dot">{{ returns.items.value.length }}</span></button>
+      <button type="button" class="r-rail-icon" aria-label="Missing information" title="Missing information" @click="$emit('expand')"><Icon name="alert" :size="18" /></button>
+      <button type="button" class="r-rail-icon" aria-label="Processing jobs" :title="'Processing jobs' + (jobs.length ? ': ' + jobs.length : '')" @click="$emit('expand')"><Icon name="clock" :size="18" /><span v-if="jobs.length" class="r-rail-dot">{{ jobs.length }}</span></button>
+      <button type="button" class="r-rail-icon" aria-label="Approvals" title="Approvals" @click="$emit('expand')"><Icon name="approval" :size="18" /></button>
+    </div>
+    <template v-else>
+    <button type="button" class="r-rail-toggle" aria-label="Hide this panel" @click="$emit('collapse')"><Icon name="chevronRight" :size="16" /><span>Hide</span></button>
     <section class="r-rail-sec" aria-labelledby="rail-ret-h">
       <h2 id="rail-ret-h">Upcoming returns <span v-if="returns.items.value.length" class="r-badge">{{ returns.items.value.length }}</span></h2>
       <p class="r-xs r-muted r-rail-sub">Open items this month and next</p>
@@ -73,10 +85,19 @@ const jobs = computed(() => byNewest(store.bundles).filter(b => b.status === 'qu
       <p class="r-small r-rail-empty" data-test="rail-approvals">Unavailable: exact-version approvals are not built yet.</p>
     </section>
     <p class="r-xs r-muted r-rail-foot">Outputs are prepared from your data. A downloaded file is not a filed return; legal certification remains with your compliance reviewer.</p>
+    </template>
   </aside>
 </template>
 
 <style>
+.r-rail-toggle{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;padding:6px 10px;border:1px solid var(--r-rule);border-radius:999px;background:#fff;color:var(--r-text-2);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.r-rail.r-rail-below .r-rail-toggle{display:none}
+.r-rail-toggle:hover{color:var(--r-head);border-color:var(--r-rule-strong)}
+.r-rail.mini{padding:14px 8px;align-items:center}
+.r-rail-icons{display:flex;flex-direction:column;gap:8px;width:100%}
+.r-rail-icon{position:relative;display:grid;place-items:center;width:100%;min-height:44px;border:0;border-radius:12px;background:transparent;color:var(--r-head);cursor:pointer}
+.r-rail-icon:hover{background:#fff}
+.r-rail-dot{position:absolute;top:4px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--r-orange-btn);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center}
 .r-rail{border-left:1px solid var(--r-rule);background:#FBFCFD;padding:28px 22px;display:flex;flex-direction:column;position:sticky;top:var(--r-head-h);height:calc(100vh - var(--r-head-h));overflow-y:auto;scrollbar-width:thin}
 .r-rail-sec{padding-bottom:22px;margin-bottom:22px;border-bottom:1px solid var(--r-rule)}
 .r-rail h2{font-size:15px;font-weight:700;color:var(--r-head);display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 2px;letter-spacing:-.01em}
