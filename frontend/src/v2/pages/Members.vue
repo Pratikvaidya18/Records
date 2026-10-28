@@ -75,7 +75,7 @@ async function load() {
   } catch (e) { if (e.status === 404) missing.value = true; else error.value = e; }
   finally { loading.value = false; }
 }
-onMounted(() => { load(); if (!store.locations) refreshLocations().catch(() => {}); });
+onMounted(async () => { await load(); if (!store.locations) refreshLocations().catch(() => {}); const other = members.value.find(m => m.id !== session.user?.id) || members.value[0]; if (other && manage.value) openGrants(other); });
 const roleLabel = id => roles.value.find(r => (r.id || r.role) === id)?.label || id;
 const needsLocations = computed(() => f.role === 'location_user');
 
@@ -119,10 +119,10 @@ async function remove(m) {
         <div><p class="r-eyebrow">Organization</p><h1>People and access</h1><p>Who can use this workspace, in which role, and for which locations. The server enforces every role.</p></div>
         <button v-if="manage" type="button" class="r-btn r-primary" :disabled="adding" @click="adding = true">Add a person</button>
       </div>
-      <p class="r-small r-muted">A role is a starting template. Consultant preparer means a person who prepares registers for clients handed to them. Open Set access to tick view, add, edit, delete, approve and download for every menu, and to turn mail or WhatsApp on or off.</p>
+      <p class="r-small r-muted">A role is a starting template. Consultant preparer means a person who prepares registers for clients handed to them. The matrix below is the access. Pick a person. Every screen and every function is a row. Tick view, add, edit, delete, approve, download, export or configure. Mail and WhatsApp are at the bottom.</p>
       <ApiAlert :error="error" @dismiss="error = null" />
       <section v-if="grantsFor && catalogue" class="r-card r-section-b" aria-labelledby="uam-h">
-        <h2 id="uam-h">Access for this person</h2>
+        <h2 id="uam-h">Granular access — every screen, every function</h2>
         <p class="r-small">Pre-fed from the role <strong>{{ roleLabel(grantRole) }}</strong>. Change any tick. Saving keeps your changes. Reset puts the role back. Every tick on means this person can do anything in the product.</p>
         <p v-if="customised" class="r-small r-muted">This person already has a customisation. The ticks below are theirs, not the plain role.</p>
         <label class="r-field" style="max-width:320px"><span class="r-sr">Filter</span><input v-model="uamQ" type="search" placeholder="Filter menus and functions" /></label>
@@ -189,11 +189,12 @@ async function remove(m) {
                 <td class="r-small">{{ m.location_ids?.length ? m.location_ids.map(locationName).join(', ') : 'All locations' }}</td>
                 <td class="r-small">{{ dateLabel(m.created_at) }}</td>
                 <td class="r-small">{{ m.last_login_at ? dateLabel(m.last_login_at) : 'Never' }}</td>
-                <td class="r-nowrap"><template v-if="manage && m.id !== session.user?.id">
-                  <button type="button" class="r-btn r-sm" @click="openGrants(m)">Set access</button>
+                <td class="r-nowrap">
+                  <button v-if="manage" type="button" class="r-btn r-sm r-primary" @click="openGrants(m)">Granular access</button>
+                  <template v-if="manage && m.id !== session.user?.id">
                   <button type="button" class="r-btn r-sm r-danger" :disabled="busy === m.id" @click="remove(m)" :aria-label="(confirmId === m.id ? 'Confirm remove ' : 'Remove ') + m.email">{{ confirmId === m.id ? 'Confirm remove' : 'Remove' }}</button>
                   <button v-if="confirmId === m.id" type="button" class="r-btn r-sm r-ghost" @click="confirmId = ''">Keep</button>
-                </template></td>
+                  </template></td>
               </tr>
               <tr v-if="!members.length"><td colspan="6" class="r-empty">No people listed.</td></tr>
             </tbody>
