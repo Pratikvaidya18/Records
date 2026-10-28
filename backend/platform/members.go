@@ -56,7 +56,15 @@ func orgKindOr(k string) string {
 }
 
 func assignable(d roleDef, orgKind string) bool {
-	return d.ID != "" && contains(d.OrgKinds, orgKindOr(orgKind))
+	if d.ID == "" || strings.HasPrefix(d.ID, "karma_") {
+		return false
+	}
+	// God mode is seeded for the system administrator. A consultant firm
+	// cannot grant it to a colleague from the people screen.
+	if d.ID == "platform_admin" && orgKindOr(orgKind) != "platform" {
+		return false
+	}
+	return contains(d.OrgKinds, orgKindOr(orgKind))
 }
 
 func (s *Server) handleListMembers(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {

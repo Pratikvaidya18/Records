@@ -117,12 +117,38 @@ export function screenHref(id) {
 }
 
 /** Groups for the signed-in sidebar: MySpace, then the workspace menu, filtered by capability. */
-export const sidebar = computed(() => {
+function sidebarGroups() {
   const ws = MENUS[access.value.workspace] || MENUS.company;
-  return [...MENUS.myspace.groups, ...ws.groups, ...(D_GROUPS[ws.id] || [])].map(g => ({ // phase 2 D: extra groups (gov-nav.js)
+  const groups = [...MENUS.myspace.groups, ...ws.groups, ...(D_GROUPS[ws.id] || [])];
+  if (access.value.role === 'platform_admin') {
+    for (const id of ['consultant', 'governance']) {
+      if (id === ws.id) continue;
+      if (MENUS[id]) groups.push(...MENUS[id].groups);
+      groups.push(...(D_GROUPS[id] || []));
+    }
+  }
+  return {ws, groups};
+}
+function groupExtras(ws, g) {
+  const ids = [
+    ...((MENUS.myspace.groups.includes(g) ? E_MENU.myspace : E_MENU[ws.id])?.[g.id] || []),
+    ...(B_MENU[ws.id]?.[g.id] || []),
+    ...(D_MENU[ws.id]?.[g.id] || []),
+    ...ownerItemsFor(ws, g.id),
+  ];
+  if (access.value.role === 'platform_admin') {
+    for (const id of ['consultant', 'administration', 'governance', 'company']) {
+      ids.push(...(E_MENU[id]?.[g.id] || []), ...(B_MENU[id]?.[g.id] || []), ...(D_MENU[id]?.[g.id] || []));
+    }
+  }
+  return [...new Set(ids)];
+}
+export const sidebar = computed(() => {
+  const {ws, groups} = sidebarGroups();
+  return groups.map(g => ({
     id: g.id, label: g.label,
-    items: [...g.screenIds, ...((MENUS.myspace.groups.includes(g) ? E_MENU.myspace : E_MENU[ws.id])?.[g.id] || []), ...(B_MENU[ws.id]?.[g.id] || []), ...(D_MENU[ws.id]?.[g.id] || []), ...ownerItemsFor(ws, g.id)].filter(allowed) // phase 2 E, B: extra items (admin-nav.js, review-nav.js)
-      .map(id => ({id, label: labelFor(id, SCREENS[id].title), to: screenHref(id), status: statusOf(id)})), // phase 2 D: published label overrides (gov-nav.js)
+    items: [...new Set([...g.screenIds, ...groupExtras(ws, g)])].filter(allowed)
+      .map(id => ({id, label: labelFor(id, SCREENS[id].title), to: screenHref(id), status: statusOf(id)})),
   })).filter(g => g.items.length);
 });
 export const publicMenu = MENUS.public.groups[0].screenIds.map(id => ({id, label: SCREENS[id].title, to: SCREENS[id].proposedRoute}));

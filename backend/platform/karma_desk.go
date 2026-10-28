@@ -17,10 +17,10 @@ type karmaSeat struct {
 // The Karma desk. These people work as one consultant firm across clients.
 // Divya, the vertical head, can also prepare, map and produce.
 var karmaSeats = []karmaSeat{
-	{"pratik@karmamgmt.com", "Pratik", "consultant_admin"},
+	{"pratik@karmamgmt.com", "Pratik", "platform_admin"},
 	{"divya@karmamgmt.com", "Divya", "karma_vertical_head"},
 	{"abhishek@karmamgmt.com", "Abhishek", "consultant_admin"},
-	{"tejashree@karmamgmt.com", "Tejashree", "consultant_preparer"},
+	{"tejaswi@karmamgmt.com", "Tejaswi", "consultant_preparer"},
 	{"sales@karmamgmt.com", "Karma sales desk", "consultant_admin"},
 }
 
@@ -43,9 +43,28 @@ func (s *Server) FreshKarmaDesk() error {
 			dropInventedCompanies(st)
 			st.Admin.FreshDesk = true
 		}
+		retireEmail(st, "tejashree@karmamgmt.com")
 		ensureKarmaDesk(st, ph, s.now())
 		return nil, nil
 	})
+}
+
+func retireEmail(st *fileState, email string) {
+	var id string
+	for k, u := range st.Users {
+		if strings.EqualFold(u.Email, email) {
+			id = u.ID
+			delete(st.Users, k)
+		}
+	}
+	if id == "" {
+		return
+	}
+	for k, s := range st.Sessions {
+		if s.UserID == id {
+			delete(st.Sessions, k)
+		}
+	}
 }
 
 func dropInventedCompanies(st *fileState) {

@@ -53,4 +53,13 @@ func init() {
 		d.Caps = caps(d.Caps, add)
 		roleTable[id] = d
 	}
+	// The system administrator holds every capability any role holds.
+	var all []string
+	for _, d := range roleTable {
+		all = append(all, d.Caps...)
+	}
+	if d, ok := roleTable["platform_admin"]; ok {
+		d.Caps = caps(d.Caps, all)
+		roleTable["platform_admin"] = d
+	}
 }

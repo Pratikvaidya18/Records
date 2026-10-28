@@ -148,7 +148,7 @@ func TestMeRoleFieldsAndMigrationDefault(t *testing.T) {
 		t.Fatalf("legacy user %v", m)
 	}
 	// An unknown stored role gets nothing.
-	u.Role = "platform_admin"
+	u.Role = "not_a_role"
 	_ = e.srv.repo.PutUser(u)
 	if r := c.do("GET", "/locations", nil); r.Status != 403 {
 		t.Fatalf("unknown role read: %d", r.Status)

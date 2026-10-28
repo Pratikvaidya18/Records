@@ -185,7 +185,7 @@ var adminRoleDefs = []roleDef{
 		Caps: caps([]string{"workspace.read", "pricing.read", "pricing.write"})},
 	{ID: "billing_admin", Label: "Finance / billing administrator", Workspace: "administration", OrgKinds: []string{"platform"},
 		Caps: caps([]string{"workspace.read", "billing.read", "billing.manage_platform", "pricing.read"})},
-	{ID: "platform_admin", Label: "Platform administrator", Workspace: "administration", OrgKinds: []string{"platform"}, Admin: true,
+	{ID: "platform_admin", Label: "System administrator", Workspace: "administration", OrgKinds: []string{"platform", "consultant"}, Admin: true,
 		Caps: caps([]string{"workspace.read", "organization.read", "access.manage", "audit.read", "operations.read", "operations.manage",
 			"content.read", "pricing.read", "layout.read", "layout.write"})},
 	{ID: "privacy_admin", Label: "Privacy administrator", Workspace: "administration", OrgKinds: []string{"platform"},
