@@ -83,7 +83,13 @@ func (s *Server) handleListMembers(w http.ResponseWriter, r *http.Request, _ par
 // checkRoleAndLocations validates a role assignment for this org.
 func (s *Server) checkRoleAndLocations(a *authCtx, role string, locs []string) ([]string, *apiError) {
 	d, ok := roleTable[role]
-	if !ok || !assignable(d, a.Org.Kind) {
+	if !ok {
+		if _, ok2 := s.readCustomRole(a.Org.ID, role); ok2 {
+			return nil, nil
+		}
+		return nil, errf(http.StatusBadRequest, "invalid_role", "role %q cannot be assigned in this organisation", role)
+	}
+	if !assignable(d, a.Org.Kind) {
 		return nil, errf(http.StatusBadRequest, "invalid_role", "role %q cannot be assigned in this organisation", role)
 	}
 	if !d.Scoped {

@@ -132,6 +132,8 @@ func (s *Server) routes() {
 	rt.addCap("GET", "/uam/catalogue", "workspace.read", s.handleUAMCatalogue)
 	rt.addCap("GET", "/members/{id}/grants", "workspace.read", s.handleUAMGet)
 	rt.addCap("PUT", "/members/{id}/grants", "workspace.read", s.handleUAMPut)
+	rt.addCap("GET", "/uam/roles", "workspace.read", s.handleUAMRoles)
+	rt.addCap("PUT", "/uam/roles", "workspace.read", s.handleUAMRolePut)
 	// plans and orders
 	rt.add("GET", "/plans", false, s.handlePlans)
 	rt.addCap("POST", "/checkout", "billing.manage", s.handleCheckout)

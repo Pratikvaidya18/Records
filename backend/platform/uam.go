@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"unicode/utf8"
 )
 
 type uamAction struct {
@@ -155,9 +156,18 @@ func (s *Server) applyGrant(a *authCtx) {
 	}
 	path := s.uamPath(a.Org.ID, a.User.ID)
 	if _, err := os.Stat(path); err != nil {
+		if c, ok := s.readCustomRole(a.Org.ID, a.User.Role); ok {
+			g := uamGrant{Ticks: c.Ticks}
+			s.overlayTicks(a, g)
+		}
 		return
 	}
 	g := s.readGrant(a.Org.ID, a.User.ID)
+	s.overlayTicks(a, g)
+	a.Notify = g.Notify
+}
+
+func (s *Server) overlayTicks(a *authCtx, g uamGrant) {
 	allOn := true
 	for _, row := range uamRows {
 		ticks := g.Ticks[row.ID]
@@ -241,6 +251,93 @@ func (s *Server) mayManageAccess(a *authCtx) bool {
 	return false
 }
 
+type customRole struct {
+	ID    string                     `json:"id"`
+	Label string                     `json:"label"`
+	Ticks map[string]map[string]bool `json:"ticks"`
+}
+
+func (s *Server) rolesDir(orgID string) string {
+	return filepath.Join(s.cfg.DataDir, "uam", orgID, "roles")
+}
+
+func (s *Server) readCustomRole(orgID, id string) (customRole, bool) {
+	b, err := os.ReadFile(filepath.Join(s.rolesDir(orgID), id+".json"))
+	if err != nil {
+		return customRole{}, false
+	}
+	var c customRole
+	if json.Unmarshal(b, &c) != nil {
+		return customRole{}, false
+	}
+	return c, true
+}
+
+func (s *Server) listCustomRoles(orgID string) []customRole {
+	ents, err := os.ReadDir(s.rolesDir(orgID))
+	if err != nil {
+		return nil
+	}
+	var out []customRole
+	for _, e := range ents {
+		if e.IsDir() || !strings.HasSuffix(e.Name(), ".json") {
+			continue
+		}
+		if c, ok := s.readCustomRole(orgID, strings.TrimSuffix(e.Name(), ".json")); ok {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+func (s *Server) handleUAMRoles(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	if !s.mayManageAccess(a) {
+		return errForbidden("access.manage")
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"roles": s.listCustomRoles(a.Org.ID)})
+	return nil
+}
+
+func (s *Server) handleUAMRolePut(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	if !s.mayManageAccess(a) {
+		return errForbidden("access.manage")
+	}
+	var in customRole
+	if e := decodeJSON(r, &in); e != nil {
+		return e
+	}
+	in.Label = strings.TrimSpace(in.Label)
+	if in.Label == "" || utf8.RuneCountInString(in.Label) > 60 {
+		return errf(http.StatusBadRequest, "invalid_label", "name the role, up to 60 characters")
+	}
+	if in.ID == "" {
+		in.ID = "role_" + newID("")[4:]
+	}
+	if !safeScopeID(in.ID) && !roleTable[in.ID].Admin && roleTable[in.ID].ID == "" {
+		// built-in ids are allowed so an org can overlay a built-in role
+	}
+	id := in.ID
+	for _, r := range id {
+		if r < 'a' || r > 'z' && (r < '0' || r > '9') && r != '_' && r != '-' {
+			if !(r >= 'A' && r <= 'Z') {
+				return errf(http.StatusBadRequest, "invalid_id", "role id may contain letters, digits, hyphen and underscore")
+			}
+		}
+	}
+	if err := os.MkdirAll(s.rolesDir(a.Org.ID), 0o700); err != nil {
+		return errf(http.StatusInternalServerError, "storage", "storage error")
+	}
+	b, err := json.MarshalIndent(in, "", "  ")
+	if err != nil {
+		return errf(http.StatusInternalServerError, "storage", "storage error")
+	}
+	if err := writeFileAtomic(filepath.Join(s.rolesDir(a.Org.ID), id+".json"), b); err != nil {
+		return errf(http.StatusInternalServerError, "storage", "storage error")
+	}
+	writeJSON(w, http.StatusOK, in)
+	return nil
+}
+
 func (s *Server) handleUAMCatalogue(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	if !s.mayManageAccess(a) {
 		return errForbidden("access.manage")
@@ -275,6 +372,9 @@ func (s *Server) handleUAMGet(w http.ResponseWriter, r *http.Request, p params, 
 	}
 	g := s.readGrant(a.Org.ID, u.ID)
 	prefed := ticksFromRole(u.Role)
+	if c, ok := s.readCustomRole(a.Org.ID, u.Role); ok && len(c.Ticks) > 0 {
+		prefed = c.Ticks
+	}
 	customised := false
 	if _, err := os.Stat(s.uamPath(a.Org.ID, u.ID)); err == nil {
 		customised = true

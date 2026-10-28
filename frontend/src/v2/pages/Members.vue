@@ -25,18 +25,33 @@ const confirmId = ref('');
 const f = reactive({name: '', email: '', role: '', location_ids: [], initial_password: ''});
 const fe = reactive({name: '', email: '', role: '', initial_password: '', location_ids: ''});
 const manage = computed(() => can('access.manage') || access.role === 'karma_vertical_head' || access.role === 'platform_admin');
-const catalogue = ref(null), grantsFor = ref(''), grantRole = ref(''), ticks = ref({}), prefed = ref({}), customised = ref(false), notify = ref({email: true, whatsapp: false, events: []}), grantBusy = ref(''), uamQ = ref('');
+const catalogue = ref(null), grantsFor = ref(''), grantRole = ref(''), grantName = ref(''), grantEmail = ref(''), ticks = ref({}), prefed = ref({}), customised = ref(false), notify = ref({email: true, whatsapp: false, events: []}), grantBusy = ref(''), uamQ = ref(''), customRoles = ref([]), newRole = ref('');
 async function openGrants(m) {
-  grantsFor.value = m.id; error.value = null;
+  grantsFor.value = m.id; error.value = null; grantName.value = m.name || m.email; grantEmail.value = m.email;
   try {
     if (!catalogue.value) catalogue.value = await api('/uam/catalogue');
     const g = await api('/members/' + encodeURIComponent(m.id) + '/grants');
     grantRole.value = g.role || m.role || '';
+    grantName.value = m.name || m.email;
+    grantEmail.value = m.email;
     prefed.value = g.prefed || {};
     customised.value = !!g.customised;
     ticks.value = g.ticks || g.prefed || {};
     notify.value = g.notify || {email: true, whatsapp: false, events: []};
-  } catch (e) { error.value = e; grantsFor.value = ''; }
+  } catch (e) { error.value = e; grantsFor.value = ''; } finally { document.getElementById('uam-matrix')?.scrollIntoView({behavior:'smooth', block:'start'}); }
+}
+function openById(id) { const m = members.value.find(x => x.id === id); if (m) openGrants(m); }
+async function loadRoles() { try { customRoles.value = (await api('/uam/roles')).roles || []; } catch { /* roles are optional */ } }
+async function saveRole() {
+  const label = newRole.value.trim();
+  if (!label) { error.value = {message: 'Name the role.'}; return; }
+  grantBusy.value = 'role'; error.value = null;
+  try {
+    const saved = await api('/uam/roles', {method: 'PUT', body: {label, ticks: ticks.value}});
+    newRole.value = '';
+    await loadRoles();
+    notice.value = 'Role ' + saved.label + ' saved. Assign it to a person and they start with these ticks.';
+  } catch (e) { error.value = e; } finally { grantBusy.value = ''; }
 }
 function tick(row, action) {
   if (!ticks.value[row]) ticks.value[row] = {};
@@ -75,8 +90,9 @@ async function load() {
   } catch (e) { if (e.status === 404) missing.value = true; else error.value = e; }
   finally { loading.value = false; }
 }
-onMounted(async () => { await load(); if (!store.locations) refreshLocations().catch(() => {}); const other = members.value.find(m => m.id !== session.user?.id) || members.value[0]; if (other && manage.value) openGrants(other); });
-const roleLabel = id => roles.value.find(r => (r.id || r.role) === id)?.label || id;
+onMounted(async () => { await load(); if (!store.locations) refreshLocations().catch(() => {}); const other = members.value.find(m => m.id !== session.user?.id) || members.value[0]; if (other && manage.value) openGrants(other); loadRoles(); });
+const roleLabel = id => roles.value.find(r => (r.id || r.role) === id)?.label || customRoles.value.find(r => r.id === id)?.label || id;
+const allRoles = computed(() => [...roles.value, ...customRoles.value.map(r => ({id: r.id, label: r.label}))]);
 const needsLocations = computed(() => f.role === 'location_user');
 
 async function add() {
@@ -121,9 +137,15 @@ async function remove(m) {
       </div>
       <p class="r-small r-muted">A role is a starting template. Consultant preparer means a person who prepares registers for clients handed to them. The matrix below is the access. Pick a person. Every screen and every function is a row. Tick view, add, edit, delete, approve, download, export or configure. Mail and WhatsApp are at the bottom.</p>
       <ApiAlert :error="error" @dismiss="error = null" />
-      <section v-if="grantsFor && catalogue" class="r-card r-section-b" aria-labelledby="uam-h">
-        <h2 id="uam-h">Granular access — every screen, every function</h2>
-        <p class="r-small">Pre-fed from the role <strong>{{ roleLabel(grantRole) }}</strong>. Change any tick. Saving keeps your changes. Reset puts the role back. Every tick on means this person can do anything in the product.</p>
+      <section v-if="grantsFor && catalogue" id="uam-matrix" class="r-card r-section-b" aria-labelledby="uam-h">
+        <h2 id="uam-h">Granular access for {{ grantName }}</h2>
+        <p class="r-small"><strong>{{ grantName }}</strong> · {{ grantEmail }} · role {{ roleLabel(grantRole) }}</p>
+        <label class="r-field" style="max-width:360px"><span>Person</span>
+          <select :value="grantsFor" @change="openById($event.target.value)">
+            <option v-for="m in members" :key="m.id" :value="m.id">{{ m.name }} — {{ m.email }}</option>
+          </select>
+        </label>
+        <p class="r-small">Pre-fed from the role <strong>{{ roleLabel(grantRole) }}</strong>. Change any tick for this person only. Reset puts the role back. Every tick on means this person can do anything.</p>
         <p v-if="customised" class="r-small r-muted">This person already has a customisation. The ticks below are theirs, not the plain role.</p>
         <label class="r-field" style="max-width:320px"><span class="r-sr">Filter</span><input v-model="uamQ" type="search" placeholder="Filter menus and functions" /></label>
         <div style="overflow:auto;max-height:60vh">
@@ -151,6 +173,7 @@ async function remove(m) {
         <div class="r-form-actions">
           <button type="button" class="r-btn r-primary" :disabled="grantBusy" @click="saveGrants">{{ grantBusy ? 'Saving…' : 'Save access' }}</button>
           <button type="button" class="r-btn" @click="ticks = JSON.parse(JSON.stringify(prefed)); customised = false">Reset to role</button>
+          <label class="r-field" style="display:inline-flex;align-items:center;gap:8px"><span class="r-sr">New role name</span><input v-model="newRole" placeholder="Name a role from these ticks" style="width:220px" /><button type="button" class="r-btn" :disabled="grantBusy" @click="saveRole">Save as role</button></label>
           <button type="button" class="r-btn" @click="grantsFor = ''">Close</button>
         </div>
       </section>
@@ -163,7 +186,7 @@ async function remove(m) {
         <div class="r-form-grid">
           <label class="r-field"><span>Name</span><input id="mb-name" v-model="f.name" autocomplete="off" :aria-invalid="fe.name ? 'true' : null" /><span v-if="fe.name" class="r-field-error">{{ fe.name }}</span></label>
           <label class="r-field"><span>Email</span><input id="mb-email" v-model="f.email" type="email" autocomplete="off" :aria-invalid="fe.email ? 'true' : null" /><span v-if="fe.email" class="r-field-error">{{ fe.email }}</span></label>
-          <label class="r-field"><span>Role</span><select id="mb-role" v-model="f.role" :aria-invalid="fe.role ? 'true' : null"><option value="">Choose…</option><option v-for="r in roles" :key="r.id || r.role" :value="r.id || r.role">{{ r.label || r.id || r.role }}</option></select><span v-if="fe.role" class="r-field-error">{{ fe.role }}</span></label>
+          <label class="r-field"><span>Role</span><select id="mb-role" v-model="f.role" :aria-invalid="fe.role ? 'true' : null"><option value="">Choose…</option><option v-for="r in allRoles" :key="r.id || r.role" :value="r.id || r.role">{{ r.label || r.id || r.role }}</option></select><span v-if="fe.role" class="r-field-error">{{ fe.role }}</span></label>
           <label class="r-field"><span>Initial password</span><input id="mb-pw" v-model="f.initial_password" type="text" autocomplete="new-password" :aria-invalid="fe.initial_password ? 'true' : null" /><span v-if="fe.initial_password" class="r-field-error">{{ fe.initial_password }}</span></label>
         </div>
         <fieldset v-if="needsLocations" class="r-section-sm">
@@ -180,10 +203,10 @@ async function remove(m) {
           <table class="r-table">
             <thead><tr><th scope="col">Person</th><th scope="col">Role</th><th scope="col">Locations</th><th scope="col">Added</th><th scope="col">Last sign-in</th><th scope="col"><span class="r-sr">Actions</span></th></tr></thead>
             <tbody>
-              <tr v-for="m in members" :key="m.id">
+              <tr v-for="m in members" :key="m.id" :style="m.id === grantsFor ? 'background:#fff4ef' : null">
                 <td><strong>{{ m.name || "—" }}</strong> <span v-if="m.id === session.user?.id" class="r-badge r-outline">you</span><br><span class="r-xs r-muted">{{ m.email }}</span></td>
                 <td>
-                  <select v-if="manage && m.id !== session.user?.id && roles.length" :value="m.role" :aria-label="'Role of ' + m.email" :disabled="busy === m.id" @change="changeRole(m, $event.target.value)"><option v-for="r in roles" :key="r.id || r.role" :value="r.id || r.role">{{ r.label || r.id || r.role }}</option></select>
+                  <select v-if="manage && m.id !== session.user?.id && roles.length" :value="m.role" :aria-label="'Role of ' + m.email" :disabled="busy === m.id" @change="changeRole(m, $event.target.value)"><option v-for="r in allRoles" :key="r.id || r.role" :value="r.id || r.role">{{ r.label || r.id || r.role }}</option></select>
                   <span v-else>{{ m.role_label || roleLabel(m.role) }}</span>
                 </td>
                 <td class="r-small">{{ m.location_ids?.length ? m.location_ids.map(locationName).join(', ') : 'All locations' }}</td>
