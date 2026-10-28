@@ -15,7 +15,7 @@ const targets = [
 ];
 const col = (header, target, source, status, confidence, extra = {}) => ({header, target, source, status, confidence, rationale: source + ' rationale', samples: ['x'], filled: 2, ...extra});
 const view = {id: 'map_1', batch_id: 'bat_1', filename: 'client.csv', sheet: 'CSV', header_row: 1, row_count: 2, detected_data_type: 'combined', recognition: {matched: false}, targets, template_matches: [],
-  columns: [col('Emp No', 'employee_code', 'dictionary', 'proposed', 0.85), col('Employee Name', 'name', 'dictionary', 'proposed', 0.85), col('Branch', 'location_name', 'suggestion', 'proposed', 0.75),
+  columns: [col('Emp No', 'employee_code', 'dictionary', 'proposed', 0.85), col('Employee Name', 'name', 'dictionary', 'proposed', 0.85), col('Branch', 'location_name', 'suggestion', 'proposed', 0.75, {samples: []}),
     col('Salary Month', 'period', 'suggestion', 'proposed', 0.75), col('Gross Salary', 'gross', 'dictionary', 'proposed', 0.85), col('Total Deductions', 'total_deductions', 'dictionary', 'proposed', 0.85),
     col('Net Pay', 'net_paid', 'synonym', 'proposed', 0.9), col('Paid Days', '', 'none', 'ambiguous', 0, {candidates: ['days_payable', 'days_worked']})]};
 
@@ -40,6 +40,10 @@ test('RUN05: distinct sources, keyboard accept, bulk, override, undo, then conve
   expect(w.find('[data-test=intake-table]').text()).toContain('client.csv');
   expect(w.find('[data-test=pack-status]').text()).toContain('missing');
   const rows = () => w.findAll('[data-header]');
+  expect(w.find('[data-test=map-auto]').text()).toContain('synonym list matched');
+  expect(rows()).toHaveLength(3);
+  await w.get('select[aria-label="Show"]').setValue('all');
+  await settle();
   expect(rows()).toHaveLength(8);
   expect(rows()[0].text()).toContain('Accepted suggestion');
   expect(rows()[6].text()).toContain('Org synonym');
@@ -65,7 +69,7 @@ test('RUN05: distinct sources, keyboard accept, bulk, override, undo, then conve
   await btn(w, 'Convert to a dataset').trigger('click');
   await settle();
   expect(converted.dry_run).toBe(false);
-  expect(w.text()).toContain('created through the template parser');
+  expect(w.text()).toContain('Which month and locations');
   expect(apiCalls(mock, 'POST', '/mapping/uploads/map_1/convert')[1].headers['X-CSRF-Token']).toBe('csrf-token-1');
   w.unmount();
 });

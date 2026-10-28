@@ -104,7 +104,7 @@ function openView(v) {
   defaults.value = {period: v.draft?.defaults?.period || '', location_name: v.draft?.defaults?.location_name || ''};
   tplId.value = v.template?.id || '';
   cursor.value = 0;
-  show.value = 'all';
+  show.value = 'open';
 }
 async function openFile(id) {
   error.value = null;
@@ -272,7 +272,7 @@ function matchLocation(c, from, to) {
   d.transform = Object.keys(table).length ? {kind: 'lookup', table} : null;
 }
 const locationGaps = computed(() => (sel.value?.columns || []).reduce((n, c) => n + unmatchedLocations(c).length, 0));
-const pct = c => Math.round((c.confidence || 0) * 100);
+const matchedRows = computed(() => (sel.value?.columns || []).filter(c => decisions.value[c.header]?.origin && decisions.value[c.header].origin !== 'override'));
 const labelOf = id => targetById.value[id]?.label || id;
 const statusLabel = o => ({accepted: 'Accepted suggestion', override: 'Your override', unused: 'Left unused', saved: 'Saved draft', '': 'Needs a decision'}[o || '']);
 const TRANSFORMS = [['', 'None'], ['trim', 'Trim spaces'], ['date', 'Date parser'], ['split', 'Split'], ['merge', 'Merge with another column'], ['month_year', 'Month + year → period'], ['lookup', 'Lookup table']];
@@ -295,7 +295,7 @@ function setLookup(c, text) {
     <!-- CL-RUN-05 upload intake -->
     <section class="r-card r-raised" aria-labelledby="mp-in-h">
       <h2 id="mp-in-h">Upload the file you already have</h2>
-      <p class="r-small r-muted">Use your payroll or attendance export. Headings we already know are matched for you. You only choose the ones we are not sure about. A file that is already in the Records template can be uploaded in Sources instead.</p>
+      <p class="r-small r-muted">Upload the payroll or attendance file you already have. Headings in the synonym list are matched. You only see the ones it does not know.</p>
       <div class="r-row">
         <input ref="fileInput" type="file" accept=".xlsx,.csv,.txt" multiple aria-label="Files to map" data-test="map-file" />
         <button type="button" class="r-btn r-primary" :disabled="uploading || !can('mapping.write')" @click="upload">{{ uploading ? 'Reading…' : 'Upload and match' }}</button>
@@ -307,9 +307,11 @@ function setLookup(c, text) {
             <button type="button" class="r-link-btn r-xs" @click="patchFile(f, {ignored: !f.ignored})">{{ f.ignored ? 'Include' : 'Ignore this file' }}</button></p>
         </article>
       </div>
-      <div v-if="packStatus" class="r-row r-section r-small" data-test="pack-status">
-        <span v-for="p in packStatus.packs" :key="p.data_type" class="r-badge" :class="p.status === 'missing' ? 'r-warn' : 'r-ok'">{{ DATA_TYPE_LABEL[p.data_type] }}: {{ p.status }}</span>
-        <label v-for="t in ['attleave', 'accident']" :key="t" class="r-check r-xs"><input type="checkbox" :value="t" v-model="waive" @change="loadBatch" /> Waive {{ DATA_TYPE_LABEL[t].toLowerCase() }}</label>
+      <div v-if="packStatus" class="r-section r-small" data-test="pack-status">
+        <p class="r-muted r-m0">Attendance or accident sheets are optional. A missing one does not stop the wage file.</p>
+        <div class="r-row">
+          <span v-for="p in packStatus.packs" :key="p.data_type" class="r-badge" :class="p.status === 'missing' ? 'r-warn' : 'r-ok'">{{ DATA_TYPE_LABEL[p.data_type] }}: {{ p.status }}</span>
+        </div>
       </div>
     </section>
 
@@ -329,69 +331,45 @@ function setLookup(c, text) {
       </div>
       <div class="r-card-body">
         <p v-if="sel.recognition?.matched" class="r-small r-muted">Recognised as <strong>{{ sel.recognition.register_type }}</strong> ({{ sel.recognition.act_category }}, {{ sel.recognition.match_pct }}% of its fingerprint columns; owner reference, unverified).</p>
-        <p v-if="counts.accepted" class="r-alert r-ok r-small" role="status" data-test="map-auto">We matched {{ counts.accepted }} of {{ sel.columns.length }} columns from your headings. {{ counts.open ? counts.open + ' still need a choice.' : 'Nothing is left open.' }}</p>
+        <p v-if="counts.accepted" class="r-alert r-ok r-small" role="status" data-test="map-auto">The synonym list matched {{ counts.accepted }} of {{ sel.columns.length }} headings. {{ counts.open ? 'Choose a field only for the ' + counts.open + ' below.' : 'Nothing is left to choose.' }}</p>
+        <ul v-if="matchedRows.length" class="r-small r-matched">
+          <li v-for="c in matchedRows" :key="c.header"><strong>{{ c.header }}</strong> → {{ labelOf(decisions[c.header].target) }}</li>
+        </ul>
         <div class="mp-toolbar">
-          <label class="r-field r-m0"><span class="r-sr">Saved mapping</span>
-            <select v-model="tplId" aria-label="Apply a saved mapping" @change="applyTemplate"><option value="">No saved mapping</option><option v-for="t in templates" :key="t.id" :value="t.id">{{ t.name }} v{{ t.version }}{{ t.approved ? ' ✓' : '' }}</option></select></label>
-          <span v-for="m in sel.template_matches" :key="m.id" class="r-xs"><button type="button" class="r-link-btn" @click="tplId = m.id; applyTemplate()">Use “{{ m.name }}” ({{ m.overlap_pct }}% match)</button></span>
-        </div>
-        <p v-if="sel.template?.drift?.changed" class="r-alert r-warn r-small" data-test="drift"><span class="r-alert-icon" aria-hidden="true">!</span><span>This file differs from “{{ sel.template.name }}” v{{ sel.template.version }}: new columns {{ sel.template.drift.new_in_file.join(', ') || 'none' }}; missing {{ sel.template.drift.missing_in_file.join(', ') || 'none' }}. Review those columns; nothing is accepted silently.</span></p>
-        <div class="mp-toolbar">
-          <input type="search" v-model="search" placeholder="Search columns, fields or values" aria-label="Search columns" />
-          <select v-model="show" aria-label="Show"><option value="all">All columns</option><option value="open">Needs a decision</option><option value="decided">Decided</option></select>
+          <select v-model="show" aria-label="Show"><option value="open">Only unmatched</option><option value="all">All columns</option><option value="decided">Already matched</option></select>
           <button type="button" class="r-btn r-sm" @click="acceptAllProposed(0.8)">Accept all proposals ≥ 80%</button>
-          <button type="button" class="r-btn r-sm r-ghost" @click="unusedUndecided">Leave undecided unused</button>
           <button type="button" class="r-btn r-sm r-ghost" :disabled="!history.length" @click="undo">Undo</button>
         </div>
-        <p class="r-xs r-muted">Keyboard: ↑ ↓ select a column, Enter accepts its proposal, U leaves it unused, Ctrl+Z undoes. {{ counts.accepted }} accepted · {{ counts.override }} overrides · {{ counts.unused }} unused · {{ counts.open }} open.</p>
       </div>
-      <div class="mp-row mp-head" aria-hidden="true"><span>Source column and values</span><span>Proposed field</span><span>Your decision</span></div>
       <div role="list" aria-label="Columns">
         <div v-for="(c, i) in shown" :key="c.header" role="listitem" class="mp-row" :class="{sel: i === cursor, done: decisions[c.header]?.origin}" :data-row="i" :data-header="c.header" tabindex="0" @focus="cursor = i">
-          <div><strong>{{ c.header }}</strong> <span class="r-xs r-muted">{{ c.filled }}/{{ sel.row_count }} filled</span>
-            <div class="mp-samples"><span v-for="s in c.samples" :key="s" :title="s">{{ s }}</span><span v-if="!c.samples.length" class="rv-blank">no values</span></div></div>
+          <div><strong>{{ c.header }}</strong>
+            <div class="mp-samples"><span v-for="s in c.samples" :key="s" :title="s">{{ s }}</span></div></div>
           <div>
-            <span v-if="c.target" class="r-small"><strong>{{ labelOf(c.target) }}</strong> <span class="r-mono r-xs">{{ c.target }}</span></span>
-            <span v-else-if="c.status === 'ambiguous'" class="r-small"><strong>Ambiguous</strong></span>
-            <span v-else-if="c.status === 'conflict'" class="r-small"><strong>Conflict</strong></span>
-            <span v-else-if="c.status === 'unused'" class="r-small">Left unused by the saved mapping</span>
-            <span v-else class="r-small r-muted">No proposal</span>
-            <div class="r-row r-xs"><span class="r-badge" :class="SOURCE_CLASS[c.source]">{{ SOURCE_LABEL[c.source] }}</span>
-              <span v-if="c.confidence" :title="'Rule strength ' + pct(c) + '%'"><span class="mp-conf"><i :style="{width: pct(c) + '%'}"></i></span> {{ pct(c) }}%</span></div>
-            <p class="r-xs r-muted r-m0">{{ c.rationale }}</p>
-            <div v-if="c.candidates?.length" class="r-row r-xs">Candidates: <button v-for="t in c.candidates" :key="t" type="button" class="r-link-btn" @click="pick(c, t)">{{ t }}</button></div>
+            <span v-if="c.target" class="r-small">Suggested: <strong>{{ labelOf(c.target) }}</strong></span>
+            <span v-else class="r-small r-muted">Not in the synonym list</span>
+            <div class="r-row r-xs"><span class="r-badge" :class="SOURCE_CLASS[c.source]">{{ SOURCE_LABEL[c.source] }}</span></div>
+            <div v-if="c.candidates?.length" class="r-row r-xs"><button v-for="t in c.candidates" :key="t" type="button" class="r-link-btn" @click="pick(c, t)">{{ t }}</button></div>
           </div>
           <div class="mp-decision">
             <select :value="decisions[c.header]?.origin ? decisions[c.header].target : '__open'" :aria-label="'Field for ' + c.header" :class="{'r-err-text': duplicates.has(decisions[c.header]?.target)}" @change="pick(c, $event.target.value === '__open' ? decisions[c.header].target : $event.target.value)">
-              <option value="__open" disabled>Choose…</option>
-              <option value="">Leave unused</option>
-              <optgroup v-for="(list, g) in groups" :key="g" :label="DATA_TYPE_LABEL[g] || g"><option v-for="t in list" :key="t.id" :value="t.id">{{ t.label }} ({{ t.id }}){{ t.required || t.owner_mandatory ? ' *' : '' }}</option></optgroup>
+              <option value="__open" disabled>Choose a field</option>
+              <option value="">Do not use this column</option>
+              <optgroup v-for="(list, g) in groups" :key="g" :label="DATA_TYPE_LABEL[g] || g"><option v-for="t in list" :key="t.id" :value="t.id">{{ t.label }}</option></optgroup>
             </select>
             <div class="r-row r-xs">
               <button v-if="c.target && decisions[c.header]?.target !== c.target" type="button" class="r-btn r-sm" @click="accept(c)">Accept proposal</button>
               <span :class="decisions[c.header]?.origin === 'override' ? 'r-badge r-warn' : decisions[c.header]?.origin ? 'r-badge r-ok' : 'r-badge r-outline'">{{ statusLabel(decisions[c.header]?.origin) }}</span>
-              <span v-if="duplicates.has(decisions[c.header]?.target)" class="r-badge r-err">Duplicate field</span>
-              <button v-if="decisions[c.header]?.origin === 'override' && c.target" type="button" class="r-btn r-sm" :disabled="busy || !can('service.request')" @click="askPerson(c)">Talk to a person</button>
-              <button v-if="decisions[c.header]?.target" type="button" class="r-link-btn" :aria-expanded="transformFor === c.header" @click="transformFor = transformFor === c.header ? '' : c.header">Transform{{ decisions[c.header]?.transform?.kind ? ': ' + decisions[c.header].transform.kind : '' }}</button>
             </div>
-            <p v-if="decisions[c.header]?.origin === 'override' && c.target" class="r-xs r-warn">You changed the suggestion. If this field is wrong, a register that needs it will not be produced. Saving a template keeps the choice for this company only. It is not added to the shared dictionary until a Karma author accepts the heading.</p>
-            <div v-if="unmatchedLocations(c).length" class="r-soft-card r-stack r-xs">
-              <p class="r-xs r-warn">These are not locations you have already added. Match each one here. The wage file will not create a place.</p>
+            <div v-if="unmatchedLocations(c).length" class="r-stack r-xs">
+              <p class="r-xs r-warn">These place names are not in your locations. Match each one.</p>
               <div v-for="v in unmatchedLocations(c)" :key="v">
                 <LocationPicker :model-value="decisions[c.header]?.transform?.table?.[v] || ''" value-key="name" :label="'Match ' + v" @update:model-value="matchLocation(c, v, $event)" />
               </div>
-              <p v-if="c.values_cut" class="r-xs r-muted">This column has more than 80 different values. Any name that is not matched still stops the upload.</p>
-            </div>
-            <div v-if="transformFor === c.header && decisions[c.header]?.target" class="r-soft-card r-stack r-xs">
-              <label class="r-field"><span class="r-label">Transform</span><select :value="decisions[c.header].transform?.kind || ''" @change="setTransform(c, 'kind', $event.target.value)"><option v-for="[k, l] in TRANSFORMS" :key="k" :value="k">{{ l }}</option></select></label>
-              <label v-if="decisions[c.header].transform?.kind === 'date'" class="r-field"><span class="r-label">Format</span><select :value="decisions[c.header].transform.format || ''" @change="setTransform(c, 'format', $event.target.value)"><option value="" disabled>Choose</option><option v-for="f in ['DD-MM-YYYY', 'DD/MM/YYYY', 'DD.MM.YYYY', 'MM/DD/YYYY', 'DD-Mon-YYYY', 'Mon-YYYY', 'MM/YYYY']" :key="f">{{ f }}</option></select></label>
-              <template v-if="decisions[c.header].transform?.kind === 'split'"><label class="r-field"><span class="r-label">Separator</span><input :value="decisions[c.header].transform.sep || ''" @input="setTransform(c, 'sep', $event.target.value)" /></label><label class="r-field"><span class="r-label">Part</span><input type="number" min="1" :value="decisions[c.header].transform.part || 1" @input="setTransform(c, 'part', Number($event.target.value))" /></label></template>
-              <label v-if="['merge', 'month_year'].includes(decisions[c.header].transform?.kind)" class="r-field"><span class="r-label">{{ decisions[c.header].transform.kind === 'merge' ? 'Merge with column' : 'Year column' }}</span><select :value="decisions[c.header].transform.with || ''" @change="setTransform(c, 'with', $event.target.value)"><option value="" disabled>Choose</option><option v-for="h in sel.columns" :key="h.header" :value="h.header">{{ h.header }}</option></select></label>
-              <label v-if="decisions[c.header].transform?.kind === 'lookup'" class="r-field"><span class="r-label">Lookup (value=replacement; …)</span><input :value="lookupText(decisions[c.header])" placeholder="Male=M; Female=F" @change="setLookup(c, $event.target.value)" /></label>
             </div>
           </div>
         </div>
-        <p v-if="!shown.length" class="r-card-body r-small r-muted">No column matches the search.</p>
+        <p v-if="!shown.length" class="r-card-body r-small r-muted">Nothing left to match.</p>
       </div>
       <div class="r-card-body r-stack">
         <div class="rv-form-row">
@@ -406,7 +384,9 @@ function setLookup(c, text) {
           <button type="button" class="r-btn r-primary" :disabled="busy || conflicts > 0 || locationGaps > 0 || !can('source.write')" @click="convert(false)">{{ multi ? 'Convert all files to a dataset' : 'Convert to a dataset' }}</button>
           <label class="r-field r-m0"><span class="r-sr">Dataset name</span><input v-model="tplForm.datasetName" placeholder="Dataset name (optional)" /></label>
         </div>
-        <fieldset class="r-soft-card r-stack" aria-labelledby="mp-tpl-h">
+        <details class="r-soft-card">
+          <summary>Save these headings for the next file</summary>
+          <fieldset class="r-stack" aria-labelledby="mp-tpl-h">
           <legend id="mp-tpl-h" class="r-label">Save as a mapping template</legend>
           <p class="r-xs r-muted">Next time, choose this template after upload and the same headings map again. If the file no longer matches, save a second template or replace this one. The previous version stays and can be restored.</p>
           <div class="r-checks"><label class="r-check"><input type="radio" value="new" v-model="tplForm.mode" /> Save as a second template</label><label class="r-check"><input type="radio" value="replace" v-model="tplForm.mode" :disabled="!tplId" /> Replace the template you applied</label></div>
@@ -417,7 +397,8 @@ function setLookup(c, text) {
           </div>
           <div class="r-row"><button type="button" class="r-btn" :disabled="busy || !can('mapping.write') || (tplForm.mode === 'new' && !tplForm.name.trim())" @click="saveTemplate">{{ tplForm.mode === 'new' ? 'Save mapping template' : 'Replace with a new version' }}</button>
             <RLink :to="P.templates" class="r-small">Manage templates, versions and synonyms</RLink></div>
-        </fieldset>
+          </fieldset>
+        </details>
       </div>
     </section>
   </div>

@@ -28,6 +28,7 @@
 .rv-scroll{max-height:560px;overflow:auto}
 .rv-sticky-actions{position:sticky;bottom:0;background:#fff;padding:10px 0;border-top:1px solid var(--r-rule)}
 /* mapping workspace: source | proposal | decision */
+.r-matched{margin:8px 0 0;padding-left:1.1em;columns:2}
 .mp-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,1.2fr);gap:14px;padding:12px 14px;border-bottom:1px solid var(--r-rule);align-items:start}
 .mp-row:focus-within,.mp-row.sel{background:#FFFAF6;box-shadow:inset 3px 0 0 var(--r-orange-btn)}
 .mp-row.done{background:#FAFCFB}
