@@ -17939,6 +17939,38 @@
    },
    "fix_hint": "Leave them off the employment register, or switch ENG-001 off if this establishment keeps them on it.",
    "implementation_status": "implemented"
+  },
+  {
+   "id": "DQ-015",
+   "family": "data_quality",
+   "title": "Blood group is not a recognised group",
+   "description": "The blood group is kept and printed as the client wrote it. A value other than A, B, O or AB, with or without + or -, is listed here so it can be corrected if it is a typing error. A blank is not supplied and is not an anomaly.",
+   "tier": "free",
+   "severity": "warning",
+   "legal_ref": "The blood group is a fact on some registers. It is not a filing identifier.",
+   "provenance": {
+    "source": "Records data-integrity rule",
+    "status": "engineering_default",
+    "note": "Accepts the client's text. Flags a group that is not one of the eight usual groups."
+   },
+   "effective_from": "",
+   "effective_to": "",
+   "inputs": ["emp.blood_group"],
+   "params": [],
+   "applies_when": {},
+   "unchecked_reason": "not checked: {reason}",
+   "not_applicable_reason": "no employees in scope",
+   "impl": "ruleDQ015",
+   "origin": "records_extension",
+   "exception_bucket": "Identity/Master",
+   "flags": {
+    "active": true,
+    "stop_run": false,
+    "register_blocking": false,
+    "registers_blocked": []
+   },
+   "fix_hint": "If z+ or I+ is a typing error, correct it in the file and upload again. If the client keeps that mark, leave it. The register still prints it.",
+   "implementation_status": "implemented"
   }
  ]
 }

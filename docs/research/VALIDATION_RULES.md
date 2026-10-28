@@ -2,14 +2,14 @@
 
 Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (run `RECORDS_UPDATE_DOCS=1 go test ./compliance -run TestRuleDocs`). Do not edit by hand.
 
-**290 rules**: 130 owner rules (canonical ids from the owner's rule workbooks) and 160 Records extensions (origin `records_extension`).
+**291 rules**: 130 owner rules (canonical ids from the owner's rule workbooks) and 161 Records extensions (origin `records_extension`).
 
 | Tier | Rules in the tier | Rules a plan at this tier runs |
 |---|---|---|
-| free | 114 | 114 |
-| basic | 87 | 201 |
-| premium | 86 | 287 |
-| platinum | 3 | 290 |
+| free | 115 | 115 |
+| basic | 87 | 202 |
+| premium | 86 | 288 |
+| platinum | 3 | 291 |
 
 | Family | Rules |
 |---|---|
@@ -38,11 +38,11 @@ Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (r
 | Register completeness (`register_completeness`) | 21 |
 | Returns and reconciliation (`returns_reconciliation`) | 20 |
 | Anomalies and risk (`cross_period_anomaly`) | 9 |
-| Data quality (`data_quality`) | 19 |
+| Data quality (`data_quality`) | 20 |
 
 | Implementation status | Rules |
 |---|---|
-| implemented | 281 |
+| implemented | 282 |
 | not_applicable | 1 |
 | not_checkable | 5 |
 | payroll_engine | 3 |
@@ -50,7 +50,7 @@ Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (r
 | Rule provenance status | Rules |
 |---|---|
 | corroborated_secondary | 75 |
-| engineering_default | 84 |
+| engineering_default | 85 |
 | owner_supplied_unverified | 131 |
 
 ## Result states
@@ -367,6 +367,7 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 | DQ-013 | records_extension | data_quality | Mapping | Month record period listed in the dataset | free | warning |  | Records data integrity (legacy PERIOD_MISMATCH) | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleDQ013 | TestRuleCases/DQ-013 | implemented |
 | DQ-014 | records_extension | data_quality | Mapping | Optional numeric facts parse | free | error |  | Records data integrity (V05) | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleDQ014 | TestRuleCases/DQ-014 | implemented |
 | ENG-001 | records_extension | data_quality | Identity/Master | Apprentice, intern, NAPS or NATS on an employment register | free | warning |  | Apprentices Act, 1961; Apprenticeship Rules; NAPS and NATS. An apprentice is not an employee for the ordinary employment registers. | Records engagement rule | engineering_default |  | ruleENG001 | TestRuleCases/ENG-001 | implemented |
+| DQ-015 | records_extension | data_quality | Identity/Master | Blood group is not a recognised group | free | warning |  | The blood group is a fact on some registers. It is not a filing identifier. | Records data-integrity rule | engineering_default |  | ruleDQ015 | TestRuleCases/DQ-015 | implemented |
 
 ## Cross-map: owner rules → implementation → tests
 
