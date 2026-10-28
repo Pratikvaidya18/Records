@@ -50,3 +50,8 @@ Cheque, RTGS and NEFT are rows in `records.remittance`. Karma's collection accou
 
 The screens still write `records.platform_document`. An issued file does not yet store the dataset it was built from. A return is still unique per Act, not per form. Razorpay attempts are not rows. There is no session table, no consent row, no payroll-connection row, and no wage-handoff row. An advisory letter is not stored against its validation run. A request for an Excel file has no approver. A displayed abstract has no confirmation of who put it up. A membership's place list is not checked against real places. The application role can still be given a way to turn off row security. That must not ship.
 
+## Image, 28 October 2026
+
+The code on Records `main` now reads the database secret the staging container already mounts (`RECORDS_PG_DSN_FILE`) and uses schema `records`. The image that is running was built before that code. It still does not use the new schema until that image is rebuilt from `main`. Rebuilding does not drop `records_platform`.
+
+The rebuilt program stores its working state in `records.platform_document`. It does not yet read and write each of the other 72 tables.
