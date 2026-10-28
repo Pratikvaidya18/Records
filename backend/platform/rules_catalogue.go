@@ -632,12 +632,40 @@ func (s *Server) bundleRegisterBlock(b Bundle, it BundleItem, entry workforce.Fo
 		v, _ = rulesBundleBlockCache.LoadOrStore(b.ID, blocks)
 	}
 	hits := compliance.RegisterBlockedBy(v.([]workforce.RuleBlock), entry, it.LocationID, it.Period)
-	return registerBlockDecision(hits)
+	return registerBlockDecision(hits, b.Request.PrintAnyway)
 }
 
-const starterAnomalyNote = "Starter checks found anomalies in this data. The register is still prepared. Read the advisory report for the list."
+const starterAnomalyNote = "Starter checks found anomalies in this data. The register is still prepared. Read the advisory report and correct them in the file for a more accurate register."
 
-func registerBlockDecision(hits []workforce.RuleBlock) (string, error) {
+const printAnywayNote = "Printed with checks still open, because you chose to go ahead. Correct them in the file for a more accurate register. They are listed in the advisory."
+
+// isDataAnomaly is an identity or duplicate check: employee code, name,
+// UAN length, UAN or bank duplication. It is an anomaly on the advisory.
+// It does not stop a register.
+func isDataAnomaly(code string) bool {
+	code = strings.TrimSpace(code)
+	if code == "" {
+		return false
+	}
+	if strings.HasPrefix(code, "INTE-") || strings.HasPrefix(code, "ID-") {
+		return true
+	}
+	for _, r := range compliance.Rules().Rules {
+		if r.ID != code && r.Code() != code && r.LegacyCode != code {
+			continue
+		}
+		if r.Family == "identity_master" {
+			return true
+		}
+		switch r.ID {
+		case "PF-055", "PF-056", "DQ-011", "PAYM-046":
+			return true
+		}
+	}
+	return false
+}
+
+func registerBlockDecision(hits []workforce.RuleBlock, printAnyway bool) (string, error) {
 	if len(hits) == 0 {
 		return "", nil
 	}
@@ -649,7 +677,7 @@ func registerBlockDecision(hits []workforce.RuleBlock) (string, error) {
 			continue
 		}
 		seen[h.RuleID+h.Employee] = true
-		if !h.Statutory {
+		if !h.Statutory || isDataAnomaly(h.RuleID) {
 			soft++
 			continue
 		}
@@ -662,8 +690,11 @@ func registerBlockDecision(hits []workforce.RuleBlock) (string, error) {
 		}
 		statutory = append(statutory, msg)
 	}
-	if len(statutory) > 0 {
+	if len(statutory) > 0 && !printAnyway {
 		return "", fmt.Errorf("blocked by statutory validation %s", strings.Join(statutory, "; "))
+	}
+	if len(statutory) > 0 {
+		return printAnywayNote + " " + strings.Join(statutory, "; "), nil
 	}
 	if soft > 0 {
 		return starterAnomalyNote, nil

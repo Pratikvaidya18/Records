@@ -69,7 +69,7 @@ export const JOURNEYS = [
     what: 'After locations, mapping, and the checks you chose, you can produce one register or a set: by period, Act, state, or location. You can read a register on screen and download the PDF. A spreadsheet is not in the pack until a different person has approved that request.',
     steps: [
       {screen: 'What can be produced', see: 'Registers the data can fill, and registers still missing a fact.', do: 'Produce only what is ready, or go back and supply the missing fact. Do not expect a form the state does not have on file. A place you merged does not get its own set. Its people are on the establishment you chose.'},
-      {screen: 'Generate', see: 'One register, or a bulk set, and the old-law or labour-code version for that period.', do: 'Choose the period. A month before the labour codes uses the older form where that form is on file.'},
+      {screen: 'Generate', see: 'One register, or a bulk set, and the old-law or labour-code version for that period.', do: 'Choose the period. A month before the labour codes uses the older form where that form is on file. Tick “print even if a statutory check failed” only when you have read the anomalies and still want the registers. Employee code, name, UAN and bank-account problems are already on the advisory. They do not stop the register. Correct them in the file for a more accurate result.'},
       {screen: 'On screen', see: 'The register for the filter you set.', do: 'Read it. If a column is not in the form, it is not printed.'},
       {screen: 'Download centre', see: 'Packs by period, Act, state, and location.', do: 'Take the PDF from here. If you need a spreadsheet, request it. You cannot approve your own request.'},
     ],

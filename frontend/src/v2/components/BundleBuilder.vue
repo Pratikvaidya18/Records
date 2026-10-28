@@ -29,7 +29,7 @@ const toModel = computed({get: () => runTo.value, set: v => setRunRange(runFrom.
 const allZones = computed(() => (store.locationFacets?.zones || []).map(z => z.value).length ? store.locationFacets.zones.map(z => z.value) : [...new Set((store.locations || []).map(l => l.zone).filter(Boolean))].sort());
 
 const request = computed(() => buildBundleRequest({datasetId: run.datasetId, from: runFrom.value, to: runTo.value, acts: run.acts,
-  scope: run.scope, locationIds: run.locationIds, zones: run.zones, inspection: run.inspection, formatIds: run.formatIds}));
+  scope: run.scope, locationIds: run.locationIds, zones: run.zones, inspection: run.inspection, formatIds: run.formatIds, printAnyway: run.printAnyway}));
 watch(request, () => { applic.value = null; }, {deep: true});
 const invalid = computed(() => props.mode === 'inspection' && !run.inspection ? 'Choose the inspection this pack is for.' : !run.datasetId ? 'Choose a dataset.' : !runFrom.value || !runTo.value ? 'Choose the period range.'
   : run.scope === 'locations' && !run.locationIds.length ? 'Choose at least one location.' : run.scope === 'zones' && !run.zones.length ? 'Choose at least one zone.' : '');
@@ -107,6 +107,11 @@ const togglePreset = v => { run.inspection = run.inspection === v ? '' : v; };
       </fieldset>
 
       <p v-if="run.formatIds.length" class="r-small">Limited to format: <code>{{ run.formatIds.join(', ') }}</code> <button type="button" class="r-link-btn" @click="run.formatIds = []">Remove</button></p>
+
+      <label v-if="mode !== 'applicability'" class="r-check r-section-sm">
+        <input type="checkbox" v-model="run.printAnyway" />
+        Print the registers even if a statutory check failed. Employee code, name, UAN and bank-account anomalies never stop a register. They are written on the advisory. Correct them in the file if you want a more accurate register.
+      </label>
 
       <CreditEstimate v-if="mode !== 'applicability'" :request="request" :ready="!invalid" />
       <div class="r-form-actions">

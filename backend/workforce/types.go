@@ -548,6 +548,9 @@ type BundleRequest struct {
 	Zones       []string `json:"zones,omitempty"`
 	Inspection  string   `json:"inspection,omitempty"` // labour | pf | esi | pt | lwf | factory | bocw | "" (all)
 	FormatIDs   []string `json:"format_ids,omitempty"`
+	// PrintAnyway prints the registers even when a statutory check failed.
+	// The anomalies stay on the register and in the advisory.
+	PrintAnyway bool `json:"print_anyway,omitempty"`
 }
 
 type Compliance interface {

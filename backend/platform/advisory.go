@@ -110,9 +110,10 @@ func (s *Server) buildAdvisory(a *authCtx, r *http.Request) (*advisoryReport, *a
 	mandatory := map[string]int{}
 	blocking := 0
 	for _, f := range rep.Findings {
-		// Basic statutory checks stay mandatory. Starter (free) failures are
-		// anomalies: they are listed here and do not stop the register.
-		if f.Tier == workforce.TierBasic {
+		// Identity, UAN, name and bank-account checks are anomalies. They are
+		// listed here and do not stop the register. Other Basic checks stay
+		// mandatory and can still refuse the register they apply to.
+		if f.Tier == workforce.TierBasic && !isDataAnomaly(f.Check) {
 			mandatory[f.Severity]++
 			if f.Blocking {
 				blocking++
@@ -167,7 +168,7 @@ func (s *Server) buildAdvisory(a *authCtx, r *http.Request) (*advisoryReport, *a
 		return a.Code < b.Code
 	})
 	out.Mandatory = map[string]any{"by_severity": mandatory, "blocking": blocking,
-		"note": "Starter-pack anomalies are listed with the other findings. They do not stop a register. A statutory check at Basic or above can still refuse the register it applies to."}
+		"note": "Employee code, name, UAN and bank-account anomalies are listed with the findings. Correct them in the file for a more accurate register. They do not stop the register. Another statutory check can still refuse its register unless you tick print anyway."}
 	if tier == workforce.TierPlatinum {
 		rs, err := safeCall(func() workforce.RestructureReport { return comp.Restructure(sub, period) })
 		if err == nil {

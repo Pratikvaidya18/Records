@@ -32,7 +32,9 @@ A real workplace the company opens in another state is a new location, with that
 
 Rule ENG-001. A person whose designation, department, or nature of employment says apprentice, intern, NAPS, or NATS is left off an ordinary employment register. The register still prints. The omission is a warning on the validation screen and a line on the register. An apprentice register still includes them.
 
-A starter check that fails does not stop a register. The anomaly is on the register and in the advisory. Only a statutory check stops that register.
+A starter check that fails does not stop a register. The anomaly is on the register and in the advisory. Employee code, name, a UAN that is missing or not 12 digits, a duplicated UAN, and a bank account that is missing or duplicated are the same kind of anomaly. Correct them in the file for a more accurate register. They do not stop the register.
+
+Another statutory check can still stop the register it applies to. On the produce step, tick “Print the registers even if a statutory check failed” to print anyway. The anomalies stay on the register and in the advisory.
 
 ENG-001 can be switched off by someone who may edit rules. Switching it off puts those people back on every client’s employment registers.
 
