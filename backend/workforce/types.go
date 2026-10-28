@@ -53,6 +53,10 @@ type Location struct {
 	// this location is itself an establishment.
 	MergedInto string `json:"merged_into,omitempty"`
 	EntityID string `json:"entity_id,omitempty"`
+	// WeeklyOff is how this place rests: 5-day (Saturday and Sunday),
+	// 6-day (Sunday) or staggered. WeeklyOffDay is the staggered off day.
+	WeeklyOff    string `json:"weekly_off,omitempty"`
+	WeeklyOffDay string `json:"weekly_off_day,omitempty"`
 	// AppropriateGovernment is "central" or "state" (empty: state). It decides
 	// whether the central or the state rules and formats of CLRA, BOCW and
 	// ISMW apply to the location (compliance/resolve_scope.go).
@@ -83,6 +87,8 @@ type Employee struct {
 	ESINo      string `json:"esi_no,omitempty"`
 	Address    string `json:"address,omitempty"`
 	LocationID string `json:"location_id"`
+	// WeeklyOffDay overrides the location when the week is staggered.
+	WeeklyOffDay string `json:"weekly_off_day,omitempty"`
 
 	// Optional master facts printed by several registers. Masked values are
 	// stored masked (e.g. "XXXX XXXX 1234"); the full number is never needed.

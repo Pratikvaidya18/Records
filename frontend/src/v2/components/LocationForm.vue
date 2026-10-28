@@ -14,6 +14,7 @@ const f = reactive({
   name: src.name || '', address: src.address || '', state: src.state || '', city: src.city || '', zone: src.zone || '', pin: src.pin || '',
   establishment_types: [...(src.establishment_types || [])], principal_employer: src.principal_employer || '', contractor: src.contractor || '',
   nature_of_work: src.nature_of_work || '', headcount: src.headcount ?? '', manager_name: src.manager_name || '',
+  weekly_off: src.weekly_off || '', weekly_off_day: src.weekly_off_day || '',
   registrations: Object.fromEntries(REG_KEYS.map(([k]) => [k, src.registrations?.[k] || ''])),
 });
 const submitted = ref(false);
@@ -25,6 +26,8 @@ const errors = computed(() => ({
   state: f.state ? '' : 'Choose the state or union territory.',
   city: f.city.trim() ? '' : 'Enter the city.',
   establishment_types: f.establishment_types.length ? '' : 'Choose at least one establishment type.',
+  weekly_off: f.weekly_off ? '' : 'Say whether this place works a 5-day week, a 6-day week, or a staggered week.',
+  weekly_off_day: f.weekly_off === 'staggered' && !f.weekly_off_day ? 'Say which day is usually off.' : '',
   pin: !f.pin || /^\d{6}$/.test(f.pin) ? '' : 'PIN code has 6 digits.',
   headcount: f.headcount === '' || (Number.isInteger(Number(f.headcount)) && Number(f.headcount) >= 0) ? '' : 'Headcount must be a whole number.',
   principal_employer: isContractor.value && !f.principal_employer.trim() ? 'Contractor sites need the principal employer.' : '',
@@ -41,6 +44,7 @@ async function save() {
   const body = {
     name: f.name.trim(), address: f.address.trim(), state: f.state, city: f.city.trim(), zone: f.zone.trim(), pin: f.pin.trim(),
     establishment_types: f.establishment_types, nature_of_work: f.nature_of_work.trim(), manager_name: f.manager_name.trim(),
+    weekly_off: f.weekly_off, weekly_off_day: f.weekly_off === 'staggered' ? f.weekly_off_day : '',
     principal_employer: isContractor.value ? f.principal_employer.trim() : '', contractor: isContractor.value ? f.contractor.trim() : '',
     registrations: regs,
   };
@@ -79,6 +83,25 @@ async function save() {
       </div>
       <span class="r-field-error">{{ err('establishment_types') || '' }}</span>
     </fieldset>
+    <div class="r-form-grid">
+      <label class="r-field"><span>Weekly off *</span>
+        <select :id="id('weekly_off')" v-model="f.weekly_off" :aria-invalid="!!err('weekly_off')">
+          <option value="" disabled>Choose…</option>
+          <option value="6-day">6-day week, Sunday off</option>
+          <option value="5-day">5-day week, Saturday and Sunday off</option>
+          <option value="staggered">Staggered, one named day off</option>
+        </select>
+        <span class="r-field-error">{{ err('weekly_off') || '' }}</span>
+      </label>
+      <label v-if="f.weekly_off === 'staggered'" class="r-field"><span>Day usually off *</span>
+        <select :id="id('weekly_off_day')" v-model="f.weekly_off_day" :aria-invalid="!!err('weekly_off_day')">
+          <option value="" disabled>Choose…</option>
+          <option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+        </select>
+        <span class="r-field-error">{{ err('weekly_off_day') || '' }}</span>
+        <small>A person whose off day is different can say so on the employee row.</small>
+      </label>
+    </div>
     <div v-if="isContractor" class="r-form-grid r-soft">
       <label class="r-field"><span>Principal employer *</span><input :id="id('principal_employer')" v-model="f.principal_employer" :aria-invalid="!!err('principal_employer')" /><span class="r-field-error">{{ err('principal_employer') || '' }}</span></label>
       <label class="r-field"><span>Contractor *</span><input :id="id('contractor')" v-model="f.contractor" :aria-invalid="!!err('contractor')" /><span class="r-field-error">{{ err('contractor') || '' }}</span></label>

@@ -108,11 +108,14 @@ func buildInputSheets() []sheetSpec {
 		{Name: "reg_clra_licence", Req: "optional", Kind: kText},
 		{Name: "reg_pf_code", Req: "optional", Kind: kText},
 		{Name: "reg_esi_code", Req: "optional", Kind: kText},
+		{Name: "weekly_off", Req: "optional", Kind: kText, Example: "6-day", Help: "5-day (Saturday and Sunday), 6-day (Sunday), or staggered. Needed when the client sends a leave register and no day-by-day attendance."},
+		{Name: "weekly_off_day", Req: "optional", Kind: kText, Example: "Wednesday", Help: "For a staggered week, the day that is usually off."},
 	}}
 	emps := sheetSpec{Name: "Employees", Help: "One row per employee.", Cols: []colSpec{
 		{Name: "employee_code", Req: "required", Kind: kText, Help: "Unique employee code.", Example: "EXAMPLE001"},
 		{Name: "name", Req: "required", Kind: kText, Example: "Example Employee"},
 		{Name: "location_name", Req: "required", Kind: kText, Help: "Home location (from Locations).", Example: "Example office"},
+		{Name: "weekly_off_day", Req: "optional", Kind: kText, Example: "Wednesday", Help: "Only for a staggered week, when this person's off day is not the location's usual day."},
 		{Name: "father_or_spouse", Req: "optional", Kind: kText, Help: "Needed by several registers.", Example: "Example Parent"},
 		{Name: "gender", Req: "optional", Kind: kEnum, Enum: genders, Example: "F"},
 		{Name: "dob", Req: "optional", Kind: kDate, Units: "YYYY-MM-DD", Example: "1995-01-31"},
@@ -864,6 +867,30 @@ var uanRe = func(s string) bool {
 	return true
 }
 
+func locationByID(pu *parsedUpload, existing []workforce.Location, id string) workforce.Location {
+	if strings.HasPrefix(id, "new:") {
+		n, _ := strconv.Atoi(strings.TrimPrefix(id, "new:"))
+		if n >= 0 && n < len(pu.newLocs) {
+			return pu.newLocs[n]
+		}
+	}
+	for _, l := range existing {
+		if l.ID == id {
+			return l
+		}
+	}
+	return workforce.Location{}
+}
+
+func employeeByCode(pu *parsedUpload, code string) workforce.Employee {
+	for _, e := range pu.employees {
+		if e.Code == code {
+			return e
+		}
+	}
+	return workforce.Employee{}
+}
+
 // leaveDates lists every calendar date from start to end, inclusive.
 // A date that is not a real day is omitted by time.Parse failing.
 func leaveDates(from, to string) []string {
@@ -921,7 +948,8 @@ func parseUpload(raw map[string]rawSheet, existing []workforce.Location, sourceT
 				continue // existing location reused unchanged
 			}
 			l := workforce.Location{Name: name, State: v["state"], City: v["city"], Address: v["address"], Zone: v["zone"], PIN: v["pin"],
-				PrincipalEmployer: v["principal_employer"], Contractor: v["contractor"], NatureOfWork: v["nature_of_work"], ManagerName: v["manager_name"]}
+				PrincipalEmployer: v["principal_employer"], Contractor: v["contractor"], NatureOfWork: v["nature_of_work"], ManagerName: v["manager_name"],
+				WeeklyOff: v["weekly_off"], WeeklyOffDay: v["weekly_off_day"]}
 			if v["establishment_types"] != "" {
 				l.EstablishmentTypes = strings.Split(v["establishment_types"], ";")
 			}
@@ -1134,8 +1162,8 @@ func parseUpload(raw map[string]rawSheet, existing []workforce.Location, sourceT
 		}
 	}
 	// A leave register, when that is all the client keeps. Each spell marks
-	// its dates on the attendance grid. Days the leave register does not
-	// mention stay blank. They are not marked present.
+	// its dates. The weekly off comes from the location. Every other day
+	// is present, then brought into line with the wage row's day count.
 	if rs, ok := get("Leave"); ok {
 		sh, _ := sheetByName("Leave")
 		painted := map[mkey]map[string]int{}
@@ -1204,6 +1232,19 @@ func parseUpload(raw map[string]rawSheet, existing []workforce.Location, sourceT
 				if m.LeaveDays[mark] == "" {
 					m.LeaveDays[mark] = strconv.Itoa(n)
 				}
+			}
+			loc := locationByID(pu, existing, m.LocationID)
+			emp := employeeByCode(pu, m.EmployeeCode)
+			note, why := workforce.CompleteFromLeave(m, loc.WeeklyOff, loc.WeeklyOffDay, emp.WeeklyOffDay, emp.DOJ, emp.DOL)
+			if why != "" {
+				el.add("Leave", 0, "weekly_off", "%s (%s, %s)", why, m.EmployeeCode, m.Period)
+				continue
+			}
+			if note != "" {
+				if m.Remarks != "" {
+					m.Remarks += " "
+				}
+				m.Remarks += note
 			}
 		}
 	}

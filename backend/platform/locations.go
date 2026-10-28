@@ -100,6 +100,20 @@ func normaliseLocation(l workforce.Location) (workforce.Location, []string) {
 	if l.Headcount < 0 || l.Headcount > 1000000 {
 		errs = append(errs, "headcount must be between 0 and 1000000")
 	}
+	switch strings.ToLower(strings.TrimSpace(l.WeeklyOff)) {
+	case "", "5-day", "6-day", "staggered":
+		l.WeeklyOff = strings.ToLower(strings.TrimSpace(l.WeeklyOff))
+	default:
+		errs = append(errs, "weekly off must be 5-day, 6-day or staggered")
+	}
+	if day := workforce.CanonicalWeekday(l.WeeklyOffDay); l.WeeklyOffDay != "" && day == "" {
+		errs = append(errs, "weekly off day must be a weekday, such as Wednesday")
+	} else {
+		l.WeeklyOffDay = day
+	}
+	if l.WeeklyOff == "staggered" && l.WeeklyOffDay == "" {
+		errs = append(errs, "a staggered week needs the day that is usually off")
+	}
 	if len(l.Registrations) > 0 {
 		reg := map[string]string{}
 		for k, v := range l.Registrations {
