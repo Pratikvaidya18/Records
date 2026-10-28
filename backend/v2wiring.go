@@ -119,6 +119,10 @@ func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), 
 			return nil, nil, fmt.Errorf("removing synthetic demo datasets: %w", err)
 		}
 	}
+	if err := srv.ResetKarmaPasswords(); err != nil {
+		srv.Close()
+		return nil, nil, fmt.Errorf("setting the Karma desk passwords: %w", err)
+	}
 	return srv.Handler(), srv.Close, nil
 }
 

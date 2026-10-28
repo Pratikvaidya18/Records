@@ -28,7 +28,7 @@ type DemoPersona struct {
 
 // ShowcasePassword is the shared password for the Karma sales desk.
 // It is a demo credential, not an account for a real client's data.
-const ShowcasePassword = "records@ComplyMgmt@2026"
+const ShowcasePassword = "records@complymgmt@2026"
 
 // DemoPersonas lists the seeded accounts; the first is the administrator.
 var DemoPersonas = []DemoPersona{

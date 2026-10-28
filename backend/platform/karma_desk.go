@@ -24,9 +24,9 @@ var karmaSeats = []karmaSeat{
 	{"sales@karmamgmt.com", "Karma sales desk", "consultant_admin"},
 }
 
-// FreshKarmaDesk removes the invented companies once, then keeps the Karma
-// desk and these five sign-ins. A client added after that is left in place.
-func (s *Server) FreshKarmaDesk() error {
+// ResetKarmaPasswords sets the five Karma desk sign-ins to ShowcasePassword.
+// It runs on every start, so a rebuild restores the shared password.
+func (s *Server) ResetKarmaPasswords() error {
 	ph, err := hashPassword(ShowcasePassword)
 	if err != nil {
 		return err
@@ -39,12 +39,27 @@ func (s *Server) FreshKarmaDesk() error {
 		if st.Admin == nil {
 			st.Admin = newAdminState()
 		}
+		retireEmail(st, "tejashree@karmamgmt.com")
+		ensureKarmaDesk(st, ph, s.now())
+		return nil, nil
+	})
+}
+
+// FreshKarmaDesk removes the invented companies once, then keeps the Karma
+// desk and these five sign-ins. A client added after that is left in place.
+func (s *Server) FreshKarmaDesk() error {
+	fs, ok := s.repo.(*FileStore)
+	if !ok {
+		return nil
+	}
+	return fs.mutate(func(st *fileState) (func(), error) {
+		if st.Admin == nil {
+			st.Admin = newAdminState()
+		}
 		if !st.Admin.FreshDesk {
 			dropInventedCompanies(st)
 			st.Admin.FreshDesk = true
 		}
-		retireEmail(st, "tejashree@karmamgmt.com")
-		ensureKarmaDesk(st, ph, s.now())
 		return nil, nil
 	})
 }
