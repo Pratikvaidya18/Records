@@ -29,8 +29,13 @@ const active = computed(() => (d.value?.items || []).find(r => r.client.id === w
 async function work(r) {
   if (hasUnsaved.value && confirm.value !== r.client.id) { confirm.value = r.client.id; return; }
   busy.value = r.client.id; error.value = null;
-  try { await saveContext({entity_id: r.client.id, location_ids: [], period: wctx.context.period}); navigate(P.overview); }
-  catch (e) { error.value = e; } finally { busy.value = ''; confirm.value = ''; }
+  try {
+    if (r.status === 'inactive' || r.client.status === 'inactive') {
+      await api('/entities/' + encodeURIComponent(r.client.id), {method: 'PUT', body: {...r.client, status: 'active', note: 'Enabled and set active'}});
+    }
+    await saveContext({entity_id: r.client.id, location_ids: [], period: wctx.context.period});
+    navigate(P.overview);
+  } catch (e) { error.value = e; } finally { busy.value = ''; confirm.value = ''; }
 }
 async function create() {
   errs.value = [];
@@ -106,7 +111,7 @@ const toggleService = (s, on) => { const x = new Set(f.services); on ? x.add(s) 
           <div v-if="r.open_handoffs" class="o-row"><span>Open handoffs</span><span>{{ r.open_handoffs }}</span></div>
           <p v-if="confirm === r.client.id" class="r-alert r-warn r-m0" role="alert">Unsaved changes ({{ Object.values(unsaved).map(u => u.label).join(', ') }}) will be discarded.</p>
           <div class="o-foot">
-            <button v-if="!r.active" type="button" class="r-btn r-primary r-sm" :disabled="Boolean(busy) || r.status === 'inactive'" :data-test="'work-' + r.client.code" @click="work(r)">{{ busy === r.client.id ? 'Switching…' : confirm === r.client.id ? 'Discard and switch' : 'Work on this client' }}</button>
+            <button v-if="!r.active" type="button" class="r-btn r-primary r-sm" :disabled="Boolean(busy)" :data-test="'work-' + r.client.code" @click="work(r)">{{ busy === r.client.id ? 'Setting…' : confirm === r.client.id ? 'Discard and switch' : (r.status === 'inactive' ? 'Set active' : 'Work on this client') }}</button>
             <RLink v-else :to="P.overview" class="r-btn r-primary r-sm">Resume work</RLink>
             <RLink :to="'/records/workspace/clients/' + encodeURIComponent(r.client.id)" class="r-btn r-sm">Engagement</RLink>
           </div>

@@ -65,8 +65,16 @@ const totals = computed(() => (data.value.items || []).reduce((t, e) => ({locati
 
 async function setActive(e) {
   busy.value = e.id; error.value = null;
-  try { await saveContext({entity_id: e.id, location_ids: [], period: wctx.context.period}); notice.value = `${e.name} is now your active ${noun.value}. Lists and runs show only its work.`; await load(); }
-  catch (err) { error.value = err; }
+  try {
+    if (e.status === 'inactive') {
+      const body = {...e, registrations: e.registrations || {}, status: 'active', version: e.version, note: 'Enabled and set active'};
+      delete body.stats; delete body.depth;
+      await api(`/entities/${encodeURIComponent(e.id)}`, {method: 'PUT', body});
+    }
+    await saveContext({entity_id: e.id, location_ids: [], period: wctx.context.period});
+    notice.value = `${e.name} is now the active ${noun.value}. Lists and runs show only its work.`;
+    await load(); await loadContext({force: true});
+  } catch (err) { error.value = err; }
   finally { busy.value = ''; }
 }
 async function toggleStatus(e) {
@@ -116,7 +124,7 @@ async function toggleStatus(e) {
         <div class="r-card-head"><h2 id="co-h">{{ shown.length }} of {{ data.items.length }} {{ consultant ? 'clients' : 'companies' }}</h2><span class="r-xs r-muted">{{ data.note }}</span></div>
         <div class="r-table-wrap" tabindex="0" role="region" aria-label="Companies table">
           <table class="r-table" data-test="companies-table">
-            <thead><tr><th scope="col">Code</th><th scope="col">Legal name</th><th scope="col">Common name</th><th scope="col">GSTIN</th><th scope="col" class="o-num">Locations</th><th scope="col" class="o-num">Employees</th><th scope="col" class="o-num">Open returns</th><th scope="col">Scope status</th><th scope="col">Subscription</th><th scope="col">Credits mode</th><th scope="col"><span class="r-sr">Actions</span></th></tr></thead>
+            <thead><tr><th scope="col">Code</th><th scope="col">Legal name</th><th scope="col">Common name</th><th scope="col">GSTIN</th><th scope="col" class="o-num">Locations</th><th scope="col" class="o-num">Employees</th><th scope="col" class="o-num">Open returns</th><th scope="col">Scope status</th><th scope="col">Status</th><th scope="col">Credits mode</th><th scope="col"><span class="r-sr">Actions</span></th></tr></thead>
             <tbody>
               <tr v-for="e in shown" :key="e.id" :data-entity="e.id">
                 <td class="r-mono">{{ e.code || '—' }}</td>
@@ -129,12 +137,12 @@ async function toggleStatus(e) {
                 <td class="o-num">{{ e.stats?.employees ? num(e.stats.employees) : '—' }}</td>
                 <td class="o-num">{{ e.stats?.open_returns == null ? '—' : num(e.stats.open_returns) }}<span v-if="e.stats?.overdue_returns" class="o-sub"><span class="r-badge r-err">{{ e.stats.overdue_returns }} overdue</span></span></td>
                 <td><span class="r-badge r-outline" title="No scope version has been generated for this company in this build">Not generated</span></td>
-                <td><span class="r-badge" :class="subStatus === 'Active' ? 'r-ok' : 'r-warn'">{{ subStatus }}</span></td>
+                <td><span class="r-badge" :class="e.status === 'inactive' ? 'r-warn' : 'r-ok'">{{ e.status === 'inactive' ? 'Inactive' : 'Active' }}</span></td>
                 <td class="r-small">{{ creditsMode }}</td>
                 <td class="o-actions">
                   <RLink :to="companyPath(e.id)" class="r-btn r-sm" :aria-label="'Open ' + e.name">Open</RLink>
                   <RLink v-if="manage" :to="companyPath(e.id, '/edit')" class="r-btn r-sm" :aria-label="'Edit ' + e.name">Edit</RLink>
-                  <button v-if="wctx.context.entity_id !== e.id && e.status !== 'inactive' && (!consultant || e.kind === 'client')" type="button" class="r-btn r-sm" :disabled="busy === e.id" @click="setActive(e)" :aria-label="'Make ' + e.name + ' active'">Set active</button>
+                  <button v-if="wctx.context.entity_id !== e.id && (!consultant || e.kind === 'client')" type="button" class="r-btn r-sm r-primary" :disabled="busy === e.id" @click="setActive(e)" :aria-label="'Make ' + e.name + ' active'">{{ busy === e.id ? 'Setting…' : 'Set active' }}</button>
                   <button v-if="manage && !e.is_default" type="button" class="r-btn r-sm" :class="e.status === 'inactive' ? '' : 'r-danger'" :disabled="busy === e.id" @click="toggleStatus(e)">{{ e.status === 'inactive' ? 'Enable' : confirmId === e.id ? 'Confirm disable' : 'Disable' }}</button>
                   <button v-if="confirmId === e.id" type="button" class="r-btn r-sm r-ghost" @click="confirmId = ''">Keep</button>
                 </td>
