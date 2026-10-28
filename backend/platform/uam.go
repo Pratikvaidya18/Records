@@ -158,15 +158,19 @@ func (s *Server) applyGrant(a *authCtx) {
 		return
 	}
 	g := s.readGrant(a.Org.ID, a.User.ID)
+	allOn := true
 	for _, row := range uamRows {
 		ticks := g.Ticks[row.ID]
 		if ticks == nil {
+			allOn = false
 			continue
 		}
 		on := false
-		for _, v := range ticks {
-			if v {
+		for _, act := range uamActions {
+			if ticks[act.ID] {
 				on = true
+			} else {
+				allOn = false
 			}
 		}
 		if on {
@@ -176,6 +180,15 @@ func (s *Server) applyGrant(a *authCtx) {
 		} else {
 			for _, c := range row.Caps {
 				delete(a.caps, c)
+			}
+		}
+	}
+	// Every tick on is the whole product, including capabilities that
+	// belong to a screen but are not named on its row.
+	if allOn {
+		for _, d := range roleTable {
+			for _, c := range d.Caps {
+				a.caps[c] = true
 			}
 		}
 	}

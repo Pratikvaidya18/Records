@@ -123,7 +123,7 @@ async function remove(m) {
       <ApiAlert :error="error" @dismiss="error = null" />
       <section v-if="grantsFor && catalogue" class="r-card r-section-b" aria-labelledby="uam-h">
         <h2 id="uam-h">Access for this person</h2>
-        <p class="r-small">Pre-fed from the role <strong>{{ roleLabel(grantRole) }}</strong>. Change any tick. Saving keeps your changes. Reset puts the role back.</p>
+        <p class="r-small">Pre-fed from the role <strong>{{ roleLabel(grantRole) }}</strong>. Change any tick. Saving keeps your changes. Reset puts the role back. Every tick on means this person can do anything in the product.</p>
         <p v-if="customised" class="r-small r-muted">This person already has a customisation. The ticks below are theirs, not the plain role.</p>
         <label class="r-field" style="max-width:320px"><span class="r-sr">Filter</span><input v-model="uamQ" type="search" placeholder="Filter menus and functions" /></label>
         <div style="overflow:auto;max-height:60vh">
