@@ -262,6 +262,7 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 	for i := range pu.months {
 		pu.months[i].LocationID = fix(pu.months[i].LocationID)
 	}
+	s.rollClientWages(a, pu.months)
 	name, _ := cleanText(r.FormValue("name"), 160)
 	if name == "" {
 		name, _ = cleanText(strings.TrimSuffix(filepath.Base(fh.Filename), filepath.Ext(fh.Filename)), 160)

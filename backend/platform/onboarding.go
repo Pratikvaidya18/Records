@@ -198,6 +198,10 @@ type wageStructure struct {
 	Heads            []wageHead `json:"heads"`
 	SpecialWageHeads string     `json:"special_wage_heads"`
 	Notes            string     `json:"notes"`
+	// WageInput is how this client sends wages: monthly, a daily rate, or
+	// the amount paid each day. DailyLandsIn is basic or gross.
+	WageInput    string `json:"wage_input"`
+	DailyLandsIn string `json:"daily_lands_in"`
 }
 
 func onboardingText(errs *[]string, v *string, max int, what string) {
@@ -408,6 +412,24 @@ func (s *Server) normaliseDoc(kind string, raw json.RawMessage, ent Entity, locI
 		}
 		if d.BasicPercent != nil && (*d.BasicPercent < 0 || *d.BasicPercent > 100) {
 			errs = append(errs, "basic_percent must be 0 to 100")
+		}
+		switch strings.ToLower(strings.TrimSpace(d.WageInput)) {
+		case "", "monthly":
+			d.WageInput = "monthly"
+		case "daily_rate":
+			d.WageInput = "daily_rate"
+		case "daily_paid":
+			d.WageInput = "daily_paid"
+		default:
+			errs = append(errs, "wage_input must be monthly, daily_rate or daily_paid")
+		}
+		switch strings.ToLower(strings.TrimSpace(d.DailyLandsIn)) {
+		case "", "basic":
+			d.DailyLandsIn = "basic"
+		case "gross":
+			d.DailyLandsIn = "gross"
+		default:
+			errs = append(errs, "daily_lands_in must be basic or gross")
 		}
 		if len(d.Heads) > 100 {
 			errs = append(errs, "at most 100 salary heads")

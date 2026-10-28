@@ -11,7 +11,7 @@ import {useDoc} from './useDoc.js';
 import DocPage from './DocPage.vue';
 
 const head = () => ({salary_head: '', head_type: 'Earning', is_regular: '', pf_includible: 'Review', esi_includible: 'Review', mw_includible: 'Review', bonus_related: '', leave_encashment: '', ot_related: '', notes: ''});
-const empty = () => ({basic_percent: null, heads: [], special_wage_heads: '', notes: ''});
+const empty = () => ({basic_percent: null, heads: [], special_wage_heads: '', notes: '', wage_input: 'monthly', daily_lands_in: 'basic'});
 const {st, form, load, save} = useDoc('wage_structure', {empty, label: 'Wage structure notes'});
 onMounted(load);
 const canWrite = computed(() => can('policy.write') || can('organization.manage'));
@@ -24,6 +24,22 @@ function submit() { const b = {...form.value, basic_percent: form.value.basic_pe
     <form novalidate aria-label="Wage structure notes" @submit.prevent="submit">
       <section class="r-card">
         <div class="r-form-grid"><label class="r-field"><span>Basic as % of gross</span><input id="ws-basic" v-model="form.basic_percent" inputmode="decimal" placeholder="50" :disabled="!canWrite" /><small>Under the Code on Wages, excluded allowances above 50% are added back to wages.</small></label></div>
+        <div class="r-form-grid r-section-sm">
+          <label class="r-field"><span>How this client sends wages</span>
+            <select id="ws-grain" v-model="form.wage_input" :disabled="!canWrite">
+              <option value="monthly">Monthly wages. Do not multiply.</option>
+              <option value="daily_rate">A daily rate. Multiply by the payable days.</option>
+              <option value="daily_paid">The amount paid each day. Add those days.</option>
+            </select>
+            <small>The daily rate stays on the register. The month is written beside it. A monthly figure they already sent is not replaced.</small>
+          </label>
+          <label class="r-field"><span>Where the month is written</span>
+            <select id="ws-lands" v-model="form.daily_lands_in" :disabled="!canWrite || form.wage_input === 'monthly'">
+              <option value="basic">Basic</option>
+              <option value="gross">Gross, when the whole wage is one amount</option>
+            </select>
+          </label>
+        </div>
       </section>
       <section class="r-card r-flush r-section" aria-labelledby="ws-h">
         <div class="r-card-head"><h2 id="ws-h">Salary heads</h2><span class="r-xs r-muted">Columns follow the Component Mapping Master</span></div>

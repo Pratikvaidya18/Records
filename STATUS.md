@@ -14,7 +14,10 @@ https://staging.karmamgmt.in/records and the store there is PostgreSQL.
 - Upload, synonym match, then a saved company template. A leave register with
   no day-by-day attendance becomes a muster: leave abbreviations stay, the
   weekly off is marked, other days are present, and a wage row of 26 days is
-  brought to 26 with the difference shown as absent.
+  brought to 26 with the difference shown as absent. A client who sends a
+  daily rate, or the amount paid each day, has that choice on the wage
+  structure. The month is calculated. A monthly figure they already sent is
+  not replaced.
 - Validation packs. Identity problems (UAN, duplicate name, bank account,
   blood group written as given but not a recognised group) are advisory.
   They do not stop a register. A statutory failure stops it unless the
@@ -32,7 +35,6 @@ https://staging.karmamgmt.in/records and the store there is PostgreSQL.
 
 | Item | What is missing |
 |---|---|
-| Daily wages rolled up to a month | A client can already mark a rate as daily. The product does not yet multiply a daily rate by payable days, or add up amounts paid each day, and it does not save that choice on the client. |
 | Notice PDFs on staging | LibreOffice is not set (`RECORDS_SOFFICE_PATH`). Notices are produced as DOCX. Register PDFs use Chromium and are produced. |
 | Email leaving the server | The mail code is present. Staging has no SMTP account, so a reset link and an alert are not sent. |
 | Live money | Razorpay is test mode. Cheque and RTGS, with an approver and a mail to the system administrator, are not a live collection. |
@@ -44,5 +46,5 @@ https://staging.karmamgmt.in/records and the store there is PostgreSQL.
 
 ## Before a production cut
 
-Confirm notice PDFs, outbound mail, and the daily-wage rule with one real
-client file. Do not point a live Razorpay key at this staging database.
+Confirm notice PDFs and outbound mail with one real client file. Do not point a
+live Razorpay key at this staging database.

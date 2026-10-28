@@ -144,6 +144,9 @@ type MonthRecord struct {
 	Period       string            `json:"period"` // YYYY-MM
 	RateOfWages  string            `json:"rate_of_wages,omitempty"`
 	RateBasis    string            `json:"rate_basis,omitempty"` // monthly | daily | piece
+	// DailyPaid is the amount paid on each day, when the client sends a day
+	// list rather than one daily rate. Blank entries are not days.
+	DailyPaid    []string          `json:"daily_paid,omitempty"`
 	DaysPayable  string            `json:"days_payable,omitempty"`
 	DaysWorked   string            `json:"days_worked,omitempty"`
 	LeaveDays    map[string]string `json:"leave_days,omitempty"` // EL | CL | SL | ML | other
