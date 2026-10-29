@@ -25,7 +25,24 @@ func ignorableOfficeExtension(parents []xml.Name, x xml.StartElement) bool {
 		}
 	}
 	s := x.Name.Space
-	return s == markupCompatibilityNS || strings.HasPrefix(s, "http://schemas.microsoft.com/office/")
+	if s == markupCompatibilityNS || strings.HasPrefix(s, "http://schemas.microsoft.com/office/") {
+		return true
+	}
+	// Companion markup that a real workbook carries and that is not cell
+	// data: drawings, tables, revisions, document properties, relationships.
+	switch s {
+	case "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing",
+		"http://schemas.openxmlformats.org/drawingml/2006/main",
+		"http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+		"http://purl.oclc.org/ooxml/officeDocument/relationships",
+		"http://schemas.openxmlformats.org/package/2006/relationships",
+		"http://schemas.openxmlformats.org/officeDocument/2006/custom-properties",
+		"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties",
+		"http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes",
+		"http://schemas.openxmlformats.org/spreadsheetml/2006/main":
+		return true
+	}
+	return false
 }
 
 const (
