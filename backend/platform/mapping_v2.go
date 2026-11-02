@@ -854,7 +854,10 @@ func (s *Server) convertFiles(w http.ResponseWriter, a *authCtx, files []mapFile
 	var errs []uploadError
 	var pu *parsedUpload
 	if len(berrs) == 0 {
-		pu, errs = parseUpload(raw, existing, "mapped;sha256="+files[0].ms.SHA256, false)
+		pu, errs = parseUpload(raw, s.withLocationAliases(a.Org.ID, existing), "mapped;sha256="+files[0].ms.SHA256, false) // e2e local patch: honour saved location aliases, as /datasets/upload does
+		if len(errs) > 0 && !dryRun {
+			s.noteUnresolvedLocations(a.Org.ID, errs) // e2e local patch: list unmatched place names in the resolver
+		}
 		if len(errs) == 0 && len(pu.newLocs) > 0 {
 			errs = append(errs, uploadError{Sheet: "Monthly", Column: "location_name", Message: "unknown location"})
 		}
