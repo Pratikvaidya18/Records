@@ -39,6 +39,9 @@ func endOfNextMonth(period string) (string, bool) {
 	return t.AddDate(0, 2, -1).Format("2006-01-02"), true
 }
 
+// codeFrom is the first wage month the labour codes apply to.
+const codeFrom = "2025-11"
+
 var dueRules = []dueRule{
 	{key: "pf_ecr", obligation: "EPF contribution and ECR (monthly)", authority: "EPFO", act: "pf",
 		due:  func(p string) (string, bool) { return nextMonthDay(p, 15) },
@@ -77,9 +80,38 @@ var dueRules = []dueRule{
 			return nextMonthDay(p, 15)
 		},
 		prov: workforce.Provenance{Source: "Karnataka LWF: annual for the calendar year, due 15 January (docs/research/parameters.json lwf.karnataka)", Status: "corroborated_secondary"}},
+	{key: "code_form_xvii", obligation: "Annual return to the Inspector-cum-Facilitator (Form XVII)", authority: "Inspector-cum-Facilitator", act: "code_oshwc",
+		due: func(p string) (string, bool) {
+			if p < codeFrom || len(p) < 7 || p[5:] != "12" {
+				return "", false
+			}
+			t, err := time.Parse("2006-01", p)
+			if err != nil {
+				return "", false
+			}
+			return t.AddDate(1, 2, -1).Format("2006-01-02"), true // 28 Feb, or 29 in a leap year
+		},
+		prov: workforce.Provenance{Source: "OSH (Central) Rules: Form XVII to reach on or before the last day of February. Confirm the state has notified the rule.", Status: "corroborated_secondary", Note: "Applies to periods from 21 November 2025. Confirm the state rule."}},
+	{key: "clra_xxv", obligation: "Half-yearly return by contractor (Form XXV)", authority: "Licensing officer", act: "clra",
+		due: func(p string) (string, bool) {
+			if p >= codeFrom || len(p) < 7 {
+				return "", false
+			}
+			t, err := time.Parse("2006-01", p)
+			if err != nil {
+				return "", false
+			}
+			switch p[5:] {
+			case "06":
+				return t.Format("2006") + "-08-15", true
+			case "12":
+				return t.AddDate(1, 0, 0).Format("2006") + "-02-15", true
+			}
+			return "", false
+		},
+		prov: workforce.Provenance{Source: "CLRA Rules: Form XXV, 15 February and 15 August. Subsumed by the OSH Code from 21 November 2025.", Status: "corroborated_secondary", Note: "Old-law return. Use Form XVII for periods from 21 November 2025."}},
 }
 
-// Recorded as not computed, with the reason, for the states it concerns.
 var unsupportedRules = []struct {
 	states             map[string]bool
 	obligation, reason string
