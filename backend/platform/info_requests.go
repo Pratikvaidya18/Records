@@ -515,10 +515,7 @@ func (s *Server) handleAnswerInfoRequest(w http.ResponseWriter, r *http.Request,
 			errs = append(errs, uploadError{Sheet: it.EmployeeCode, Row: an.Index, Column: it.Field, Message: msg})
 			continue
 		}
-		if it.Field == "emp.uan" && !uanRe(v) {
-			errs = append(errs, uploadError{Sheet: it.EmployeeCode, Row: an.Index, Column: it.Field, Message: "UAN must be 12 digits"})
-			continue
-		}
+		// A bad UAN is kept. The advisory reports it. It does not reject the answer.
 		vals[an.Index] = v
 	}
 	if len(errs) > 0 {

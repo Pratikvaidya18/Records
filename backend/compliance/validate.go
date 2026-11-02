@@ -201,6 +201,8 @@ func (e *Engine) Validate(ds workforce.Dataset, locs []workforce.Location, perio
 		}
 	}
 
+	c.sameNameFindings()
+
 	sort.SliceStable(c.findings, func(a, b int) bool {
 		fa, fb := c.findings[a], c.findings[b]
 		if tierRank[fa.Tier] != tierRank[fb.Tier] {
@@ -1032,4 +1034,43 @@ func (c *vctx) platinumChecks() {
 		sort.Strings(pre)
 		c.skipC("PLAT_WAGE_DEFINITION", "50% wage rule: not applicable to pre-code wage periods "+strings.Join(pre, ", "))
 	}
+}
+
+// sameNameFindings flags two different employee codes that share a name.
+// A shared name is an anomaly. It does not stop a register.
+func (c *vctx) sameNameFindings() {
+	by := map[string][]string{}
+	for code, e := range c.emps {
+		name := strings.ToLower(strings.Join(strings.Fields(e.Name), " "))
+		if name == "" || code == "" {
+			continue
+		}
+		by[name] = append(by[name], code)
+	}
+	for name, codes := range by {
+		if len(codes) < 2 {
+			continue
+		}
+		sort.Strings(codes)
+		for _, code := range codes {
+			c.findings = append(c.findings, workforce.Finding{
+				Tier: workforce.TierBasic, Check: "ID-NAME", Severity: "warning",
+				Employee: code, Field: "name", Observed: c.emps[code].Name,
+				Expected: "one employee code per name",
+				Message:  "Name " + c.emps[code].Name + " is also used by " + strings.Join(without(codes, code), ", "),
+				Remedy:   "Confirm these are different people, or correct the duplicate.",
+			})
+		}
+		_ = name
+	}
+}
+
+func without(ss []string, drop string) []string {
+	var out []string
+	for _, s := range ss {
+		if s != drop {
+			out = append(out, s)
+		}
+	}
+	return out
 }

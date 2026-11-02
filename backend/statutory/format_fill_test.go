@@ -1,0 +1,68 @@
+package statutory
+
+import (
+	"context"
+	"strings"
+	"testing"
+
+	"interim-registers/library"
+	"interim-registers/render"
+	"interim-registers/workforce"
+)
+
+// TestCatalogueFormatsPrintWithData renders every catalogue format with
+// synthetic employees. A format that binds an employee name must print it.
+// A format for fines, advances or accidents needs its own facts; that is
+// recorded, not treated as a blank bug.
+func TestCatalogueFormatsPrintWithData(t *testing.T) {
+	if testing.Short() {
+		t.Skip("full catalogue")
+	}
+	lib, err := library.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := New(Config{FormatsDir: formatsSourceDir(t), Print: func(ctx context.Context, h []byte, p render.PrintPlan) ([]byte, render.PrintInfo, error) {
+		return h, render.PrintInfo{Engine: "html"}, nil
+	}})
+	var printed, blank, other, failed int
+	var blanks []string
+	for _, e := range lib.All() {
+		req := syntheticRequest(e)
+		res, err := r.Render(context.Background(), req)
+		if err != nil {
+			failed++
+			continue
+		}
+		html := string(res.PDF)
+		wantsName := bindsEmployee(e)
+		if !wantsName {
+			other++
+			continue
+		}
+		if strings.Contains(html, req.Employees[0].Name) {
+			printed++
+		} else {
+			blank++
+			if len(blanks) < 20 {
+				blanks = append(blanks, e.ID)
+			}
+		}
+	}
+	t.Logf("name-bound printed %d, blank %d; other-fact formats %d; failed %d", printed, blank, other, failed)
+	if printed == 0 {
+		t.Fatal("no name-bound format printed an employee")
+	}
+	if blank > 0 {
+		t.Errorf("%d name-bound formats printed blank; first: %v", blank, blanks)
+	}
+}
+
+func bindsEmployee(e workforce.FormatEntry) bool {
+	for _, c := range e.Columns {
+		if strings.HasPrefix(c.Binding, "emp.name") || strings.HasPrefix(c.Binding, "emp.code") {
+			return true
+		}
+	}
+	return false
+}

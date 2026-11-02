@@ -24,7 +24,7 @@ import (
 // bundleStatusText heads the bundle README. It is not printed on the
 // registers: their page footer carries only the data warnings (anomalies,
 // renamed place, omitted trainees) and the page number.
-const bundleStatusText = "Prepared from client data · not legally certified"
+const bundleStatusText = "Prepared from client data"
 const maxBundleItems = 2000
 
 // ---------- worker pool ----------
@@ -879,7 +879,7 @@ func (s *Server) bundleReadme(b Bundle) string {
 	s.quickReadme(p, b) // phase 2 Q: blocked items in plain words, reused items, naming (bundle_output.go)
 	p("")
 	p("Limitations:")
-	p("  * Outputs are prepared from the client's data as supplied; they are not legally certified and are not filed with any authority.")
+	p("  * Outputs are prepared from the client's data as supplied.")
 	p("  * Blank cells are facts that were not supplied; they were never assumed or defaulted.")
 	p("  * Format selection follows the catalogue and the applicability rules at preparation time; verify against the current notified forms.")
 	p("  * Pre-code state forms remain in use where a state has not notified final Labour Code rules; see the reasons above.")
