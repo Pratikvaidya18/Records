@@ -228,6 +228,9 @@ func buildInputSheets() []sheetSpec {
 		if d == 2 || d == 9 || d == 16 || d == 23 || d == 30 {
 			ex = "WO"
 		}
+		if d == 3 || d == 4 {
+			ex = "CL" // the example Leave spell (2026-08-03 to 2026-08-04)
+		}
 		acols = append(acols, colSpec{Name: fmt.Sprintf("d%d", d), Req: "optional", Kind: kAtt, Enum: attCodes,
 			Help: "Day " + strconv.Itoa(d) + ": P present, A absent, WO weekly off, H holiday, HD half day, or the client's leave abbreviation (CL, SL, EL, PL). Blank = not employed or not supplied.", Example: ex})
 	}
@@ -310,8 +313,8 @@ func buildInputSheets() []sheetSpec {
 	leave := sheetSpec{Name: "Leave", Help: "Optional. Use this when the client has a leave register and no day-by-day attendance. One row is one spell: who, from which date, to which date, and their abbreviation (CL, SL, or their own). Those dates are marked on the attendance register. Every other day stays blank. A blank is not present.", Cols: []colSpec{
 		{Name: "employee_code", Req: "required", Kind: kText, Example: "EXAMPLE001"},
 		{Name: "location_name", Req: "required", Kind: kText, Example: "Example office"},
-		{Name: "from_date", Req: "required", Kind: kDate, Units: "YYYY-MM-DD", Example: "2026-09-03", Help: "First day of the leave spell."},
-		{Name: "to_date", Req: "required", Kind: kDate, Units: "YYYY-MM-DD", Example: "2026-09-04", Help: "Last day of the leave spell, inclusive."},
+		{Name: "from_date", Req: "required", Kind: kDate, Units: "YYYY-MM-DD", Example: "2026-08-03", Help: "First day of the leave spell."},
+		{Name: "to_date", Req: "required", Kind: kDate, Units: "YYYY-MM-DD", Example: "2026-08-04", Help: "Last day of the leave spell, inclusive."},
 		{Name: "abbreviation", Req: "required", Kind: kText, Example: "CL", Help: "The client's leave mark. It is printed on those days of the attendance register."},
 		{Name: "days", Req: "optional", Kind: kQty, Units: "days", Help: "The number of days on the client's leave register. If you fill it, it must equal the dates from start to end."},
 	}}

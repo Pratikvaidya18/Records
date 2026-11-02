@@ -43,6 +43,9 @@ func init() {
 			add = append(add, readCaps...)
 			add = append(add, prepareCaps...)
 			add = append(add, adminCaps...)
+			// a tenant administrator: reads its own audit log, runs privacy
+			// actions and grants support access (roles.go tenantAdminCaps)
+			add = append(add, tenantAdminCaps...)
 			add = append(add, reviewCaps.work...)
 			add = append(add, "client.read", "client.manage", "client.handoff", "mapping.write", "layout.write", "output.create")
 		case "privacy_admin":

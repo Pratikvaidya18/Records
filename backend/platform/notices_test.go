@@ -364,7 +364,7 @@ func TestUploadNoticeSheets(t *testing.T) {
 		t.Fatalf("uploaded fields %v", f)
 	}
 	// an invalid value in the Notices sheet fails the whole upload
-	bad := rewriteZip(t, tpl, "xl/worksheets/sheet8.xml", func(s string) string {
+	bad := rewriteZip(t, tpl, "xl/worksheets/sheet9.xml" /* Notices, after the Leave sheet */, func(s string) string {
 		return strings.Replace(s, ">State<", ">Federal<", 1)
 	}, "")
 	r = c.upload("bad.xlsx", bad)
