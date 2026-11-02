@@ -347,7 +347,7 @@ func (s *Server) handlePublicAnswer(w http.ResponseWriter, r *http.Request, p pa
 		for uid := range users {
 			if uid != "" {
 				s.alertsNotify(l.OrgID, "Answered by "+l.ContactName, truncate(rq.Title, 120)+": "+itoa(n)+" of "+itoa(len(rq.Items))+" values. Review and accept them.",
-					"/records/runs/"+rq.BundleID+"/requests", uid)
+					"/records/workspace/runs/"+rq.BundleID+"/requests", uid)
 			}
 		}
 	}
@@ -402,7 +402,7 @@ func (s *Server) handlePublicUpload(w http.ResponseWriter, r *http.Request, p pa
 	s.linkEvent(l, "uploaded", name+" ("+itoa(len(ms.Cells))+" rows)", &lf)
 	s.linkAudit(l, r, "request_link.uploaded", ms.ID+", "+itoa(len(ms.Cells))+" rows, sha256 "+ms.SHA256[:12], http.StatusCreated)
 	s.alertsNotify(l.OrgID, "File from "+l.ContactName, name+" ("+itoa(len(ms.Cells))+" rows) is waiting in the upload intake. Check the mapping and convert it.",
-		"/records/runs/"+l.BundleID+"/requests", l.CreatedBy)
+		"/records/workspace/runs/"+l.BundleID+"/requests", l.CreatedBy)
 	writeJSON(w, http.StatusCreated, map[string]any{"filename": name, "rows": len(ms.Cells), "at": now,
 		"note": "Received. The team checks the file before it is used."})
 	return nil

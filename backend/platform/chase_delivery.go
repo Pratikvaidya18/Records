@@ -287,7 +287,7 @@ func (s *Server) runRepeatChases(orgID string, cfg chaseConfig) (int, []repeatOu
 				return nil
 			})
 		}
-		link := "/records/runs/" + c.BundleID + "/requests"
+		link := "/records/workspace/runs/" + c.BundleID + "/requests"
 		title := fmt.Sprintf("Reminder %d queued for %s", seq, nonEmpty(c.ToName, "the client"))
 		body := fmt.Sprintf("%d value(s) still outstanding. %s", c.Outstanding, c.DeliveryLabel)
 		notify := []string{root.CreatedBy}
