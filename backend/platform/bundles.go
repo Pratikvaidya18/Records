@@ -222,6 +222,26 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 			months, history = monthsForPlaces(ds, loc, it.Period, ids, names)
 		}
 	}
+	if len(months) > 0 {
+		said := map[string]bool{}
+		for _, m := range months {
+			id := strings.TrimSpace(m.LocationID)
+			if id != "" && id != loc.ID && !strings.EqualFold(id, loc.Name) {
+				said[id] = true
+			}
+		}
+		if len(said) > 0 {
+			var ns []string
+			for k := range said {
+				ns = append(ns, k)
+			}
+			sort.Strings(ns)
+			if warn != "" {
+				warn += " "
+			}
+			warn += "The file named this place " + strings.Join(ns, ", ") + "; printed on " + loc.Name + "."
+		}
+	}
 	var emps []workforce.Employee
 	codes := map[string]bool{}
 	for _, m := range months {
@@ -309,12 +329,24 @@ func monthsForPlaces(ds workforce.Dataset, loc workforce.Location, period string
 			rows = append(rows, m)
 		}
 		if len(ids) == 1 {
-			var id string
-			for k := range ids {
-				id = k
+			// One place in the file. The user chose this establishment to
+			// print, so these are its rows even if the file named the place
+			// differently. A blank register is worse than a stated mismatch.
+			exact = rows
+		} else if len(ids) > 1 && name != "" {
+			var matched []workforce.MonthRecord
+			for _, m := range rows {
+				id := strings.TrimSpace(m.LocationID)
+				if id == "" {
+					continue
+				}
+				low, nlow := strings.ToLower(id), strings.ToLower(name)
+				if strings.Contains(low, nlow) || strings.Contains(nlow, low) {
+					matched = append(matched, m)
+				}
 			}
-			if id == "" || id == loc.ID || strings.EqualFold(id, name) {
-				exact = rows
+			if len(matched) > 0 {
+				exact = matched
 			}
 		}
 	}
