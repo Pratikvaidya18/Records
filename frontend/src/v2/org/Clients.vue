@@ -4,19 +4,22 @@
 // see (a preparer sees only the clients their engagement names), with the
 // engagement status, next due return, open missing facts and last bundle.
 // Totals cover only the listed clients. Choosing a client switches the work
-// context (with the unsaved-work warning) and opens its workspace.
+// context (with the unsaved-work warning) and opens its workspace. The
+// Month status view lists every client × site × period with what is
+// missing or overdue (PortfolioStatus.vue).
 import {ref, reactive, computed, onMounted} from 'vue';
 import RLink from '../components/RLink.vue';
 import ApiAlert from '../components/ApiAlert.vue';
 import Icon from '../components/Icon.vue';
+import PortfolioStatus from './PortfolioStatus.vue';
 import {api} from '../api.js';
-import {navigate} from '../router.js';
+import {navigate, route} from '../router.js';
 import {can, P} from '../nav.js';
 import {wctx, saveContext, loadContext, hasUnsaved, unsaved} from '../workContext.js';
 import {num, dateLabel, periodLabel, BUNDLE_STATUS} from '../constants.js';
 import {errorList, label} from './ui.js';
 
-const d = ref(null), loading = ref(true), error = ref(null), busy = ref(''), confirm = ref(''), view = ref('cards'), q = ref('');
+const d = ref(null), loading = ref(true), error = ref(null), busy = ref(''), confirm = ref(''), view = ref(route.query?.view === 'status' ? 'status' : 'cards'), q = ref('');
 const adding = ref(false), errs = ref([]);
 const f = reactive({name: '', code: '', legal_form: 'private_limited', state: '', start_date: '', end_date: '', services: ['registers'], scope: ''});
 const scopeFile = ref(null);
@@ -96,10 +99,11 @@ const toggleService = (s, on) => { const x = new Set(f.services); on ? x.add(s) 
           <RLink :to="'/records/workspace/clients/' + encodeURIComponent(h.entity_id)" class="r-btn r-sm">Open</RLink></li></ul>
       </section>
       <div class="r-row r-section-b" style="justify-content:space-between;gap:12px;flex-wrap:wrap">
-        <label class="r-field" style="min-width:260px"><span class="r-sr">Search clients</span><input v-model="q" type="search" placeholder="Search clients" /></label>
-        <div class="o-chips" role="radiogroup" aria-label="View"><label class="o-chip" :class="{on: view === 'cards'}"><input type="radio" value="cards" v-model="view" name="cv" /> Cards</label><label class="o-chip" :class="{on: view === 'table'}"><input type="radio" value="table" v-model="view" name="cv" /> Table</label></div>
+        <label v-if="view !== 'status'" class="r-field" style="min-width:260px"><span class="r-sr">Search clients</span><input v-model="q" type="search" placeholder="Search clients" /></label>
+        <div class="o-chips" role="radiogroup" aria-label="View"><label class="o-chip" :class="{on: view === 'cards'}"><input type="radio" value="cards" v-model="view" name="cv" /> Cards</label><label class="o-chip" :class="{on: view === 'table'}"><input type="radio" value="table" v-model="view" name="cv" /> Table</label><label class="o-chip" :class="{on: view === 'status'}"><input type="radio" value="status" v-model="view" name="cv" data-test="view-status" /> Month status</label></div>
       </div>
-      <div v-if="!d.items.length" class="r-card r-empty"><strong>No clients yet.</strong> {{ can('client.manage') ? 'Create a client engagement to start.' : 'Ask your administrator to assign you to a client engagement.' }}</div>
+      <PortfolioStatus v-if="view === 'status' && d.items.length" />
+      <div v-else-if="!d.items.length" class="r-card r-empty"><strong>No clients yet.</strong> {{ can('client.manage') ? 'Create a client engagement to start.' : 'Ask your administrator to assign you to a client engagement.' }}</div>
       <div v-else-if="view === 'cards'" class="o-card-grid" data-test="client-cards">
         <section v-for="r in rows" :key="r.client.id" class="r-card o-card" :class="{active: r.active}" :data-client="r.client.id">
           <div class="r-row" style="justify-content:space-between;align-items:flex-start;gap:8px"><h2>{{ r.client.name }}</h2><span class="r-row" style="gap:6px"><span class="r-badge" :class="r.client.status === 'inactive' ? 'r-warn' : 'r-ok'">{{ r.client.status === 'inactive' ? 'Client inactive' : 'Client active' }}</span><span class="r-badge" :class="STATUS[r.status]?.[1]">{{ STATUS[r.status]?.[0] || r.status }}</span></span></div>
