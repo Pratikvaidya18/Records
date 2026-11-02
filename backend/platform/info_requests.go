@@ -476,13 +476,16 @@ func (s *Server) handleGetInfoRequest(w http.ResponseWriter, r *http.Request, p 
 	return nil
 }
 
+// infoAnswer is one answered item of a request, by its index.
+type infoAnswer struct {
+	Index int    `json:"index"`
+	Value string `json:"value"`
+}
+
 func (s *Server) handleAnswerInfoRequest(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
 	var req struct {
-		Answers []struct {
-			Index int    `json:"index"`
-			Value string `json:"value"`
-		} `json:"answers"`
-		Submit bool `json:"submit"` // false = save draft (status stays open)
+		Answers []infoAnswer `json:"answers"`
+		Submit  bool         `json:"submit"` // false = save draft (status stays open)
 	}
 	if e := decodeJSON(r, &req); e != nil {
 		return e
@@ -494,14 +497,26 @@ func (s *Server) handleAnswerInfoRequest(w http.ResponseWriter, r *http.Request,
 	if rq.AssigneeID != a.User.ID {
 		return errf(http.StatusForbidden, "not_assignee", "only %s can answer this request", s.memberNames(a.Org.ID)[rq.AssigneeID])
 	}
+	rq, e = s.answerInfoRequest(a.Org.ID, rq, req.Answers, req.Submit, a.User.ID, "")
+	if e != nil {
+		return e
+	}
+	writeJSON(w, http.StatusOK, s.infoView(rq, s.memberNames(a.Org.ID), a))
+	return nil
+}
+
+// answerInfoRequest checks and saves answers to an open request; by is the
+// member, or "contact:<link id>" for a client request link (portal_links.go),
+// whose name goes in the history note.
+func (s *Server) answerInfoRequest(orgID string, rq InfoRequest, answers []infoAnswer, submit bool, by, byLabel string) (InfoRequest, *apiError) {
 	if rq.Status != "open" && rq.Status != "answered" {
-		return errf(http.StatusConflict, "request_closed", "this request is %s", rq.Status)
+		return rq, errf(http.StatusConflict, "request_closed", "this request is %s", rq.Status)
 	}
 	var errs []uploadError
 	vals := map[int]string{}
-	for _, an := range req.Answers {
+	for _, an := range answers {
 		if an.Index < 0 || an.Index >= len(rq.Items) {
-			return errf(http.StatusBadRequest, "invalid_index", "answer index %d is out of range", an.Index)
+			return rq, errf(http.StatusBadRequest, "invalid_index", "answer index %d is out of range", an.Index)
 		}
 		it := rq.Items[an.Index]
 		f, _ := requestable(it.Field)
@@ -522,18 +537,18 @@ func (s *Server) handleAnswerInfoRequest(w http.ResponseWriter, r *http.Request,
 		vals[an.Index] = v
 	}
 	if len(errs) > 0 {
-		return &apiError{Status: http.StatusUnprocessableEntity, Code: "invalid_answers", Msg: fmt.Sprintf("%d answer(s) need correcting; nothing was saved", len(errs)),
+		return rq, &apiError{Status: http.StatusUnprocessableEntity, Code: "invalid_answers", Msg: fmt.Sprintf("%d answer(s) need correcting; nothing was saved", len(errs)),
 			Extra: map[string]any{"errors": errs}}
 	}
 	now := s.now()
-	rq, err := s.repo.UpdateInfoRequest(a.Org.ID, rq.ID, func(x *InfoRequest) error {
+	out, err := s.repo.UpdateInfoRequest(orgID, rq.ID, func(x *InfoRequest) error {
 		if x.Status != "open" && x.Status != "answered" {
 			return errAlreadyDecided
 		}
 		for i, v := range vals {
 			x.Items[i].Value = v
 		}
-		if req.Submit {
+		if submit {
 			n := 0
 			for _, it := range x.Items {
 				if it.Value != "" {
@@ -543,22 +558,25 @@ func (s *Server) handleAnswerInfoRequest(w http.ResponseWriter, r *http.Request,
 			if n == 0 {
 				return errNoAnswers
 			}
-			x.Status, x.AnsweredBy, x.AnsweredAt = "answered", a.User.ID, &now
-			x.History = append(x.History, ApprovalEvent{At: now, By: a.User.ID, Action: "answered", Note: fmt.Sprintf("%d of %d values supplied", n, len(x.Items))})
+			x.Status, x.AnsweredBy, x.AnsweredAt = "answered", by, &now
+			note := fmt.Sprintf("%d of %d values supplied", n, len(x.Items))
+			if byLabel != "" {
+				note += " by " + byLabel
+			}
+			x.History = append(x.History, ApprovalEvent{At: now, By: by, Action: "answered", Note: note})
 		}
 		return nil
 	})
 	switch err {
 	case nil:
 	case errAlreadyDecided:
-		return errf(http.StatusConflict, "request_closed", "this request was already decided")
+		return rq, errf(http.StatusConflict, "request_closed", "this request was already decided")
 	case errNoAnswers:
-		return errf(http.StatusUnprocessableEntity, "no_answers", "supply at least one value before submitting")
+		return rq, errf(http.StatusUnprocessableEntity, "no_answers", "supply at least one value before submitting")
 	default:
-		return repoErr(err)
+		return rq, repoErr(err)
 	}
-	writeJSON(w, http.StatusOK, s.infoView(rq, s.memberNames(a.Org.ID), a))
-	return nil
+	return out, nil
 }
 
 var errNoAnswers = errNoChangeT("no answers")

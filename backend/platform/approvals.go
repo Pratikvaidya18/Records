@@ -44,6 +44,7 @@ func (s *Server) registerReviewRoutes() {
 	s.registerFactsRoutes()
 	s.registerInfoRequestRoutes()
 	s.registerStillMissingRoutes()
+	s.registerRequestLinkRoutes()
 	s.registerAdvisoryRoutes()
 	s.registerDeliveryRoutes()
 	s.registerMappingRoutes()

@@ -19,6 +19,7 @@ package platform
 import (
 	"fmt"
 	"net/http"
+	"os"
 	"sort"
 	"strings"
 	"time"
@@ -45,6 +46,22 @@ type Chase struct {
 	Outstanding int       `json:"outstanding"` // values still outstanding when chased
 	CreatedBy   string    `json:"created_by"`
 	CreatedAt   time.Time `json:"created_at"`
+	// Delivery (chase_delivery.go): queued_in_outbox | sent | failed | copy_only.
+	Delivery      string `json:"delivery,omitempty"`
+	DeliveryLabel string `json:"delivery_label,omitempty"`
+	OutboxID      string `json:"outbox_id,omitempty"`
+	DeliveryError string `json:"delivery_error,omitempty"`
+	// Repeat chasers: a chase with RepeatEveryDays > 0 is the root of a
+	// series; the job adds automatic chases with ParentID set to it.
+	RepeatEveryDays int        `json:"repeat_every_days,omitempty"`
+	RepeatStopped   bool       `json:"repeat_stopped,omitempty"`
+	StopReason      string     `json:"stop_reason,omitempty"`
+	StoppedAt       *time.Time `json:"stopped_at,omitempty"`
+	ParentID        string     `json:"parent_id,omitempty"`
+	Auto            bool       `json:"auto,omitempty"`
+	Stage           string     `json:"stage,omitempty"` // first | repeat | escalated
+	Sequence        int        `json:"sequence,omitempty"`
+	LinkID          string     `json:"link_id,omitempty"` // a client request link included in the message
 }
 
 // missingItem is one row of the still-missing panel.
@@ -71,6 +88,9 @@ type missingItem struct {
 	LastChasedAt  *time.Time `json:"last_chased_at,omitempty"`
 	ChaseCount    int        `json:"chase_count"`
 	Requestable   bool       `json:"requestable"`
+	// NoUpload marks a month item: nothing at all was uploaded for those
+	// site-months (Periods lists the months still without rows).
+	NoUpload bool `json:"no_upload"`
 }
 
 type stillMissingReport struct {
@@ -101,6 +121,10 @@ func (s *Server) registerStillMissingRoutes() {
 	rt.addCap("GET", "/bundles/{id}/chases", "collection.read", s.handleListChases)
 	rt.addCap("POST", "/bundles/{id}/chases", "collection.write", s.handleCreateChase)
 	rt.addCap("GET", "/bundles/{id}/chases/{chaseId}/message.txt", "collection.read", s.handleChaseMessage)
+	rt.addCap("POST", "/bundles/{id}/chases/{chaseId}/stop", "collection.write", s.handleStopChase)
+	rt.addCap("POST", "/chases/run", "collection.write", s.handleRunRepeatChases)
+	rt.addCap("GET", "/chases/scheduler", "collection.read", s.handleChaseScheduler)
+	s.startChaseScheduler()
 }
 
 func (s *Server) scopedBundle(a *authCtx, id string) (Bundle, *apiError) {
@@ -478,6 +502,7 @@ func (s *Server) stillMissing(a *authCtx, b Bundle) (stillMissingReport, *apiErr
 		}
 		it.Label = "Payroll and attendance rows for " + name
 		it.Detail = "No rows were uploaded for these months, so their registers are empty."
+		it.NoUpload = it.Outstanding > 0
 		items = append(items, it)
 	}
 
@@ -593,6 +618,9 @@ func (s *Server) stillMissing(a *authCtx, b Bundle) (stillMissingReport, *apiErr
 		if it.Overdue {
 			rep.Counts["overdue"]++
 		}
+		if it.NoUpload {
+			rep.Counts["no_upload_months"] += it.Outstanding
+		}
 	}
 	if len(mine) > 0 {
 		at := mine[0].CreatedAt
@@ -628,8 +656,19 @@ func (s *Server) handleStillMissing(w http.ResponseWriter, r *http.Request, p pa
 func (s *Server) chaseView(c Chase, names map[string]string) map[string]any {
 	return map[string]any{"id": c.ID, "bundle_id": c.BundleID, "entity_id": c.EntityID, "item_keys": c.ItemKeys, "request_ids": c.RequestIDs,
 		"to_name": c.ToName, "to_email": c.ToEmail, "due_date": c.DueDate, "note": c.Note, "subject": c.Subject, "body": c.Body,
-		"outstanding": c.Outstanding, "created_by": c.CreatedBy, "created_by_name": names[c.CreatedBy], "created_at": c.CreatedAt,
-		"sent": false, "download": "/bundles/" + c.BundleID + "/chases/" + c.ID + "/message.txt"}
+		"outstanding": c.Outstanding, "created_by": c.CreatedBy, "created_by_name": chaseByName(c, names), "created_at": c.CreatedAt,
+		"sent": c.Delivery == chaseSent, "delivery": nonEmpty(c.Delivery, chaseCopy), "delivery_label": nonEmpty(c.DeliveryLabel, chaseCopyLabel),
+		"delivery_note": chaseDeliveryNote(c), "outbox_id": c.OutboxID, "delivery_error": c.DeliveryError,
+		"repeat_every_days": c.RepeatEveryDays, "repeating": c.RepeatEveryDays > 0 && !c.RepeatStopped, "stop_reason": c.StopReason,
+		"parent_id": c.ParentID, "auto": c.Auto, "stage": nonEmpty(c.Stage, "first"), "sequence": c.Sequence, "link_id": c.LinkID,
+		"download": "/bundles/" + c.BundleID + "/chases/" + c.ID + "/message.txt"}
+}
+
+func chaseByName(c Chase, names map[string]string) string {
+	if c.CreatedBy == "system" {
+		return "Records (automatic reminder)"
+	}
+	return names[c.CreatedBy]
 }
 
 func (s *Server) handleListChases(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
@@ -645,7 +684,8 @@ func (s *Server) handleListChases(w http.ResponseWriter, r *http.Request, p para
 			out = append(out, s.chaseView(c, names))
 		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"chases": out, "note": chaseNothingSent})
+	writeJSON(w, http.StatusOK, map[string]any{"chases": out, "note": chaseNothingSent, "email": s.emailMode(),
+		"scheduler": chaseSchedulerView(chaseConfigFromEnv(os.Getenv))})
 	return nil
 }
 
@@ -737,6 +777,13 @@ func (s *Server) handleCreateChase(w http.ResponseWriter, r *http.Request, p par
 		ToEmail  string   `json:"to_email"`
 		DueDate  string   `json:"due_date"`
 		Note     string   `json:"note"`
+		// RepeatEveryDays (1-30) repeats the chase until the items arrive.
+		RepeatEveryDays int `json:"repeat_every_days"`
+		// Deliver false keeps it copy-only even with an address.
+		Deliver *bool `json:"deliver"`
+		// WithLink adds a client request link to the message (portal_links.go).
+		WithLink bool `json:"with_link"`
+		LinkDays int  `json:"link_days"`
 	}
 	if e := decodeJSON(r, &body); e != nil {
 		return e
@@ -755,6 +802,9 @@ func (s *Server) handleCreateChase(w http.ResponseWriter, r *http.Request, p par
 	note, ok := cleanNote(body.Note, 1000)
 	if !ok {
 		return errf(http.StatusBadRequest, "invalid_request", "note is too long")
+	}
+	if body.RepeatEveryDays < 0 || body.RepeatEveryDays > 30 {
+		return errf(http.StatusBadRequest, "invalid_request", "repeat_every_days must be between 1 and 30, or 0 for no repeat")
 	}
 	rep, e := s.stillMissing(a, b)
 	if e != nil {
@@ -794,15 +844,37 @@ func (s *Server) handleCreateChase(w http.ResponseWriter, r *http.Request, p par
 		}
 	}
 	from := a.User.Name
-	subject, text := chaseMessage(rep, picked, toName, body.DueDate, note, from, a.Org.Name)
 	c := Chase{ID: newID("chs_"), OrgID: a.Org.ID, BundleID: b.ID, EntityID: rep.EntityID, LocationIDs: rep.LocationIDs, Periods: rep.Periods,
-		ToName: toName, ToEmail: toEmail, DueDate: body.DueDate, Note: note, Subject: subject, Body: text, CreatedBy: a.User.ID, CreatedAt: s.now()}
+		ToName: toName, ToEmail: toEmail, DueDate: body.DueDate, Note: note, CreatedBy: a.User.ID, CreatedAt: s.now(),
+		RepeatEveryDays: body.RepeatEveryDays, Stage: "first"}
 	for _, it := range picked {
 		c.ItemKeys = append(c.ItemKeys, it.Key)
 		c.Outstanding += it.Outstanding
 		if it.RequestID != "" && (it.RequestStatus == "open" || it.RequestStatus == "answered") && !contains(c.RequestIDs, it.RequestID) {
 			c.RequestIDs = append(c.RequestIDs, it.RequestID)
 		}
+	}
+	msgNote := note
+	var linkURL, linkToken string
+	if body.WithLink {
+		if len(c.RequestIDs) == 0 {
+			return errf(http.StatusConflict, "no_open_request", "a client link needs an open request among the chased items; create a request first")
+		}
+		l, tok, e := s.createRequestLink(a, b, c.RequestIDs, c.ItemKeys, toName, toEmail, body.LinkDays)
+		if e != nil {
+			return e
+		}
+		c.LinkID, linkToken = l.ID, tok
+		linkURL = alertsBaseURL() + "/records/r/" + tok
+		msgNote = strings.TrimSpace("You can answer and upload here, without an account (the link works until " +
+			l.ExpiresAt.Format("2 January 2006") + "):\n" + linkURL + "\n\n" + note)
+	}
+	c.Subject, c.Body = chaseMessage(rep, picked, toName, body.DueDate, msgNote, from, a.Org.Name)
+	subject, text := c.Subject, c.Body
+	if body.Deliver == nil || *body.Deliver {
+		s.deliverChase(&c)
+	} else {
+		c.Delivery, c.DeliveryLabel = chaseCopy, "Not queued: copy or download the message"
 	}
 	if err := s.repo.PutChase(c); err != nil {
 		return errf(http.StatusInternalServerError, "storage", "storage error")
@@ -814,13 +886,18 @@ func (s *Server) handleCreateChase(w http.ResponseWriter, r *http.Request, p par
 				who = "the client"
 			}
 			rq.History = append(rq.History, ApprovalEvent{At: c.CreatedAt, By: a.User.ID, Action: "chased",
-				Note: truncate("Chased "+who+" ("+c.ID+"). Nothing was emailed.", 300)})
+				Note: truncate("Chased "+who+" ("+c.ID+"). "+c.DeliveryLabel+".", 300)})
 			return nil
 		})
 	}
-	writeJSON(w, http.StatusCreated, map[string]any{"chase": s.chaseView(c, s.memberNames(a.Org.ID)),
+	out := map[string]any{"chase": s.chaseView(c, s.memberNames(a.Org.ID)),
 		"message": map[string]any{"to_name": toName, "to_email": toEmail, "subject": subject, "body": text,
-			"filename": "chase-" + c.ID + ".txt"}, "sent": false, "note": chaseNothingSent})
+			"filename": "chase-" + c.ID + ".txt"}, "sent": c.Delivery == chaseSent, "delivery": c.Delivery,
+		"delivery_label": c.DeliveryLabel, "note": chaseDeliveryNote(c)}
+	if linkToken != "" {
+		out["link"] = map[string]any{"id": c.LinkID, "url": linkURL, "token": linkToken, "note": "Shown once. Revoke it from the panel at any time."}
+	}
+	writeJSON(w, http.StatusCreated, out)
 	return nil
 }
 
