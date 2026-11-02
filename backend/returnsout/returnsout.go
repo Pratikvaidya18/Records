@@ -1,6 +1,7 @@
 // Package returnsout generates statutory return files from a workforce
 // dataset: the EPF ECR 2.0 upload text file, the ESIC monthly contribution
-// upload sheet and Karnataka/Maharashtra professional tax statements.
+// upload sheet, Karnataka/Maharashtra professional tax statements and a
+// professional tax deduction statement for the other states (pt_state.go).
 //
 // Prepared from your data for upload; Records does not file returns. Verify
 // on the portal before submission.
@@ -36,6 +37,8 @@ var formatByRule = map[string]string{
 	"pt_maharashtra":  "pt_statement_maharashtra",
 	"lwf_maharashtra": "lwf_statement_maharashtra",
 	"lwf_karnataka":   "lwf_statement_karnataka",
+	// Any other state's PT remittance/return item (pt_state.go).
+	ptStateRule: "pt_deduction_statement",
 }
 
 // Generator implements workforce.ReturnGenerator.
@@ -55,12 +58,18 @@ func New(eng *compliance.Engine, rend workforce.Renderer, cfg Config) *Generator
 	return &Generator{eng: eng, reg: eng.Registry(), rend: rend, cfg: cfg}
 }
 
-// RuleKey finds the calendar rule an item id was computed from.
+// RuleKey finds the calendar rule an item id was computed from. A PT
+// remittance/return item of a state without a researched PT rule (owner pack
+// or calendar, not Karnataka or Maharashtra) falls back to the PT deduction
+// statement (pt_state).
 func (g *Generator) RuleKey(item workforce.ReturnDue) (string, bool) {
 	for _, k := range compliance.DueRuleKeys() {
 		if compliance.ReturnID(k, item.LocationID, item.Period) == item.ID {
 			return k, true
 		}
+	}
+	if _, ok := compliance.PTStatementFor(item); ok {
+		return ptStateRule, true
 	}
 	return "", false
 }
@@ -90,6 +99,36 @@ func (g *Generator) Generate(ctx context.Context, req workforce.ReturnOutputRequ
 	if req.Location.ID == "" || req.Location.ID != req.Return.LocationID {
 		return nil, &workforce.ReturnRequestError{Code: "invalid_location", Msg: "the request location does not match the return item"}
 	}
+	periods := []string{req.Return.Period}
+	var ptb compliance.PTStatementBasis
+	ptNone, ptNoneReason, ptNoneProv := false, "", workforce.Provenance{}
+	if req.RuleKey == ptStateRule {
+		if req.Return.State != "" && req.Return.State != req.Location.State {
+			return nil, &workforce.ReturnRequestError{Code: "state_mismatch", Msg: "the return item is for " + req.Return.State + " but the location is in " + req.Location.State}
+		}
+		var okB bool
+		ptb, okB = compliance.PTStatementFor(req.Return)
+		switch {
+		case okB:
+			periods = ptb.Months
+			first, _, _, _ = compliance.PeriodBounds(periods[0])
+			_, last, _, _ = compliance.PeriodBounds(periods[len(periods)-1])
+		default:
+			ptNoneReason, ptNoneProv, ptNone = compliance.PTNotLevied(req.Location.State, req.Return.Period)
+			if !ptNone && req.Return.PeriodBasis == "due_month" {
+				if t, err := time.Parse("2006-01", req.Return.Period); err == nil {
+					ptNoneReason, ptNoneProv, ptNone = compliance.PTNotLevied(req.Location.State, t.AddDate(0, -1, 0).Format("2006-01"))
+				}
+			}
+			if !ptNone {
+				return nil, &workforce.ReturnRequestError{Code: "format_not_supported", Msg: fmt.Sprintf("%q (%s) is not a professional tax remittance/return item Records can prepare a deduction statement for", req.Return.Obligation, req.Location.State)}
+			}
+		}
+	}
+	inPeriod := map[string]bool{}
+	for _, p := range periods {
+		inPeriod[p] = true
+	}
 	c := &run{g: g, req: req, first: first, last: last, dim: dim, emps: map[string]*workforce.Employee{}, seenParam: map[string]bool{}, ids: map[string]int{}}
 	for i := range req.Dataset.Employees {
 		e := &req.Dataset.Employees[i]
@@ -99,18 +138,28 @@ func (g *Generator) Generate(ctx context.Context, req workforce.ReturnOutputRequ
 	}
 	for i := range req.Dataset.Months {
 		m := &req.Dataset.Months[i]
-		if m.LocationID == req.Location.ID && m.Period == req.Return.Period {
+		if m.LocationID == req.Location.ID && inPeriod[m.Period] {
 			c.recs = append(c.recs, m)
 		}
 	}
-	sort.SliceStable(c.recs, func(a, b int) bool { return c.recs[a].EmployeeCode < c.recs[b].EmployeeCode })
+	sort.SliceStable(c.recs, func(a, b int) bool {
+		if c.recs[a].EmployeeCode != c.recs[b].EmployeeCode {
+			return c.recs[a].EmployeeCode < c.recs[b].EmployeeCode
+		}
+		return c.recs[a].Period < c.recs[b].Period
+	})
 	c.res = &workforce.ReturnOutputResult{Format: formatByRule[req.RuleKey], FormatVersion: Version,
 		Files: []workforce.ReturnOutputFile{}, Lines: []workforce.ReturnMemberLine{}, Findings: []workforce.Finding{},
 		FieldRules: []workforce.ReturnFieldRule{}, Parameters: []workforce.ParamUse{}, Totals: map[string]string{},
 		Note: workforce.ReturnOutputNote}
+	if ptNone {
+		c.ptNotLevied(ptNoneReason, ptNoneProv)
+		c.finish()
+		return c.res, nil
+	}
 	if len(c.recs) == 0 {
 		c.finding("RET_NO_RECORDS", "error", true, "", "", "", "month records for this location and period",
-			fmt.Sprintf("The dataset has no month records for %s in %s; nothing was generated.", req.Location.Name, req.Return.Period), engineering("Records needs the month records of the return's location and wage period."))
+			fmt.Sprintf("The dataset has no month records for %s in %s; nothing was generated.", req.Location.Name, strings.Join(periods, ", ")), engineering("Records needs the month records of the return's location and wage period."))
 	}
 	var err error
 	switch req.RuleKey {
@@ -126,6 +175,8 @@ func (g *Generator) Generate(ctx context.Context, req workforce.ReturnOutputRequ
 		err = c.pt(ctx, "Karnataka")
 	case "pt_maharashtra":
 		err = c.pt(ctx, "Maharashtra")
+	case ptStateRule:
+		err = c.ptState(ctx, ptb)
 	}
 	if err != nil {
 		return nil, err

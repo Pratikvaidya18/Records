@@ -141,10 +141,18 @@ func (s *Server) rwView(a *authCtx, it workforce.ReturnDue) map[string]any {
 	// inputs checklist: what the dataset holds for the item
 	checks := []map[string]any{}
 	if list, err := s.repo.ListDatasets(a.Org.ID); err == nil && len(list) > 0 {
-		ds := defaultReturnDataset(list, it.LocationID, it.Period)
+		wm := []string{it.Period}
+		if s.retgen != nil {
+			wm = s.wageMonths(it)
+		}
+		inWM := map[string]bool{}
+		for _, p := range wm {
+			inWM[p] = true
+		}
+		ds := defaultReturnDataset(list, it.LocationID, wm[len(wm)-1])
 		emp, att, earn := 0, 0, 0
 		for _, m := range ds.Months {
-			if m.LocationID == it.LocationID && m.Period == it.Period {
+			if m.LocationID == it.LocationID && inWM[m.Period] {
 				emp++
 				if len(m.Attendance) > 0 || m.DaysWorked != "" {
 					att++
@@ -154,7 +162,7 @@ func (s *Server) rwView(a *authCtx, it workforce.ReturnDue) map[string]any {
 				}
 			}
 		}
-		checks = append(checks, map[string]any{"domain": "Employee", "ok": emp > 0, "detail": fmt.Sprintf("%d month records for %s at this location in “%s”", emp, it.Period, ds.Name)},
+		checks = append(checks, map[string]any{"domain": "Employee", "ok": emp > 0, "detail": fmt.Sprintf("%d month records for %s at this location in “%s”", emp, strings.Join(wm, ", "), ds.Name)},
 			map[string]any{"domain": "Earnings", "ok": earn > 0 && earn == emp, "detail": fmt.Sprintf("%d of %d records carry gross wages", earn, emp)},
 			map[string]any{"domain": "Attendance", "ok": att > 0 && att == emp, "detail": fmt.Sprintf("%d of %d records carry attendance or days worked", att, emp)})
 	} else {
@@ -165,6 +173,8 @@ func (s *Server) rwView(a *authCtx, it workforce.ReturnDue) map[string]any {
 	if s.retgen != nil {
 		if k, ok := s.retgen.RuleKey(it); ok && s.retgen.Supports(k) {
 			view["generator"] = k
+			it.Generator = k
+			view["return"] = it
 		}
 	}
 	forms := []string{}

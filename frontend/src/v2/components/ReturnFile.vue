@@ -1,6 +1,8 @@
 <script setup>
 // Generates the upload or statement file for one returns-calendar item
-// (POST /returns/{id}/generate) and lists the files to download. Only
+// (POST /returns/{id}/generate) and lists the files to download. Items the
+// server marks with a generator (GET /returns `generator`, e.g. the PT
+// deduction statement for states without a specific PT format) and
 // researched-rule items for EPF, ESI, PT and LWF have a file format; the
 // server answers 422 format_not_supported for the rest.
 import {ref, computed} from 'vue';
@@ -10,7 +12,7 @@ import ApiAlert from './ApiAlert.vue';
 
 const props = defineProps({item: {type: Object, required: true}});
 const GENERATABLE = /^(pf|epf|esi|pt|lwf)/i;
-const supported = computed(() => props.item.origin === 'sourced_rule' && GENERATABLE.test(props.item.act_code || '') && !props.item.portal_only);
+const supported = computed(() => !props.item.portal_only && (!!props.item.generator || (props.item.origin === 'sourced_rule' && GENERATABLE.test(props.item.act_code || ''))));
 const gen = ref(null), busy = ref(false), err = ref(null), dl = ref(''), dlErr = ref(null);
 
 async function generate(ceiling = '') {

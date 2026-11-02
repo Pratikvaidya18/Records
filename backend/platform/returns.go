@@ -77,8 +77,29 @@ func (s *Server) handleListReturns(w http.ResponseWriter, r *http.Request, _ par
 		}
 		items, unsupported = in, un
 	}
+	if s.retgen != nil {
+		for i := range items {
+			if k, ok := s.retgen.RuleKey(items[i]); ok && s.retgen.Supports(k) {
+				items[i].Generator = k
+			}
+		}
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"from": from, "to": to, "items": items, "unsupported": unsupported, "note": returnsNote})
 	return nil
+}
+
+// wageMonths are the wage months a return item's generated file is computed
+// from (the PT deduction statement of a due-month calendar item covers the
+// month before); the item's period when the generator does not say.
+func (s *Server) wageMonths(it workforce.ReturnDue) []string {
+	if g, ok := s.retgen.(interface {
+		WageMonths(workforce.ReturnDue) []string
+	}); ok {
+		if m := g.WageMonths(it); len(m) > 0 {
+			return m
+		}
+	}
+	return []string{it.Period}
 }
 
 func (s *Server) handleSetReturnStatus(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {

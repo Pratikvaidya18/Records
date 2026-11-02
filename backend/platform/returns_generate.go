@@ -118,7 +118,7 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 	if !ok || !s.retgen.Supports(key) {
 		return &apiError{Status: http.StatusUnprocessableEntity, Code: "format_not_supported",
 			Msg:   fmt.Sprintf("no generated file is available yet for %q (%s); see supported_obligations", item.Obligation, item.State),
-			Extra: map[string]any{"supported_obligations": []string{"EPF ECR (monthly)", "ESI contribution (monthly)", "Professional tax (monthly) — Karnataka, Maharashtra"}}}
+			Extra: map[string]any{"supported_obligations": []string{"EPF ECR (monthly)", "ESI contribution (monthly)", "Professional tax (monthly) — Karnataka, Maharashtra", "Professional tax deduction statement — other states with a PT remittance/return item (from the client's PT deductions)"}}}
 	}
 	var ds workforce.Dataset
 	if in.DatasetID == "" {
@@ -129,7 +129,8 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 		if len(list) == 0 {
 			return errf(http.StatusUnprocessableEntity, "no_dataset", "the organisation has no dataset; load the sample or upload data first")
 		}
-		ds = defaultReturnDataset(list, item.LocationID, item.Period)
+		wm := s.wageMonths(*item)
+		ds = defaultReturnDataset(list, item.LocationID, wm[len(wm)-1])
 	} else {
 		var err error
 		if ds, err = s.repo.Dataset(a.Org.ID, in.DatasetID); err != nil {

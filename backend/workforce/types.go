@@ -643,6 +643,9 @@ type ReturnDue struct {
 	// PortalOnly: the return is filed online and has no printable format.
 	PortalOnly bool   `json:"portal_only,omitempty"`
 	FormatNote string `json:"format_note,omitempty"`
+	// Generator is the rule key of the generated file Records can prepare for
+	// the item (GET /returns sets it when a return generator is configured).
+	Generator string `json:"generator,omitempty"`
 }
 
 type ReturnUnsupported struct {
