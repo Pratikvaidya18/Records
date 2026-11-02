@@ -68,8 +68,11 @@ type xlsxRequest struct {
 	// KarmaPack: the template is a Karma Registers Pack workbook. Only the
 	// filled sheet is kept, header values go in the value area beside each
 	// label, and the sheet's K-watermark header picture is restored.
-	KarmaPack  bool   `json:"karma_pack,omitempty"`
-	PreparedAt string `json:"prepared_at"`
+	KarmaPack bool `json:"karma_pack,omitempty"`
+	// NoWatermark: the organisation has the K watermark turned off, so the
+	// Karma Pack header picture is not restored.
+	NoWatermark bool   `json:"no_watermark,omitempty"`
+	PreparedAt  string `json:"prepared_at"`
 }
 
 type xlsxOutcome struct {
@@ -165,6 +168,7 @@ func (r *Renderer) buildXLSX(ctx context.Context, m *docModel, lp *layoutPlan, r
 	if out.Mode == "template" {
 		xr.Mode, xr.Template, xr.Sheet, xr.DataStartRow = "template", "template.xlsx", e.Source.Sheet, e.DataStartRow
 		xr.KarmaPack = e.Source.Origin == "karma_pack_v1"
+		xr.NoWatermark = !req.Watermark
 	} else {
 		g := &xlsxGenerated{Sheet: strings.TrimSpace(e.FormCode), FooterLines: e.FooterLines, Note: m.EmptyNote, Orientation: "landscape", Paper: "a4"}
 		if g.Sheet == "" {

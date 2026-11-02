@@ -15,16 +15,21 @@ import (
 )
 
 // LayoutVersion identifies the page planner and HTML writer in manifests.
-const LayoutVersion = "statutory-layout-1.0"
+const LayoutVersion = "statutory-layout-1.1"
 
 // Palette (docs/project/CONTRACTS_V2.md "Visual style").
 const (
-	colBand    = "#FBEDE3" // warm peach header band
-	colBorder  = "#BFC3C9" // thin table borders
-	colText    = "#000000"
-	colMuted   = "#5A6270"
-	colRule    = "#9AA0A8"
-	colOrange  = "#E6671A"
+	colBand   = "#FBEDE3" // warm peach header band
+	colBorder = "#BFC3C9" // thin table borders
+	colText   = "#000000"
+	colMuted  = "#5A6270"
+	// colLine is the single brand-blue rule at the top of every page and the
+	// footer marker: Karma indigo, the app's accent colour (frontend/src/main.js).
+	// It replaced a grey #9AA0A8 rule with a short orange #E6671A accent.
+	colLine = "#34337F"
+	// wmOpacity lightens the K watermark (its PNG is already ~3.9% alpha),
+	// so the printed mark is about 2%.
+	wmOpacity  = "0.5"
 	pad        = 2.5 // horizontal cell padding, pt
 	vpad       = 2.0 // vertical cell padding, pt
 	pageSlack  = 10.0
@@ -881,8 +886,7 @@ body{font-family:%s;font-synthesis:none;font-kerning:none;font-variant-ligatures
 .pg{position:relative;overflow:hidden;break-after:page;page-break-after:always;background:#ffffff;page:%s;width:%spt;height:%spt}
 .pg:last-child{break-after:auto;page-break-after:auto}
 .ct{position:absolute;z-index:1;left:%spt;top:%spt;width:%spt}
-.rule{position:relative;height:10pt;border-top:0.75pt solid %s}
-.rule i{position:absolute;left:0;top:-1.25pt;width:42pt;height:0;border-top:1.75pt solid %s}
+.rule{position:relative;height:10pt;border-top:1pt solid %s}
 .tl{text-align:center;white-space:pre;margin:0;overflow:visible}
 .gap{height:8pt}
 table{border-collapse:collapse;table-layout:fixed;border-spacing:0}
@@ -902,12 +906,12 @@ table.g td.note{text-align:center;color:%s;font-style:normal}
 .cut{height:%spt;border-top:0.5pt dashed %s;margin-top:%spt}
 .pf{position:absolute;z-index:1;left:%spt;width:%spt;bottom:12pt;font-size:%spt;line-height:%spt;color:%s;white-space:pre}
 .pf b{display:inline-block;width:4pt;height:4pt;background:%s;margin-right:4pt;vertical-align:middle}
-`, strings.Join(families, ","), colText, pc.CSS, f2(W), f2(H), f2(pc.ML), f2(pc.MT), f2(lp.ContentW), colRule, colOrange,
+`, strings.Join(families, ","), colText, pc.CSS, f2(W), f2(H), f2(pc.ML), f2(pc.MT), f2(lp.ContentW), colLine,
 		f2(pc.Body), f2(lineH(pc.Body, false)), colBorder,
 		colBorder, f2(pad), f2(pc.Body), f2(lineH(pc.Body, false)), colBand, f2(pc.Head), f2(lineH(pc.Head, false)),
 		colMuted, f2(pc.Sub), f2(lineH(pc.Sub, true)), f2(lp.ContH-10), f2(lp.FooterH), colText,
 		f2(cardGap/2), colBorder, f2(cardGap/2),
-		f2(pc.ML), f2(lp.ContentW), f2(footerSize), f2(lineH(footerSize, false)), colMuted, colOrange)
+		f2(pc.ML), f2(lp.ContentW), f2(footerSize), f2(lineH(footerSize, false)), colMuted, colLine)
 	if req.Watermark {
 		wh := H * 0.52
 		ww := wh * watermarkW / watermarkH
@@ -917,7 +921,7 @@ table.g td.note{text-align:center;color:%s;font-style:normal}
 			ww = wh * watermarkW / watermarkH
 			left, top = W-pc.MR-ww, H-wh-3
 		}
-		fmt.Fprintf(&d, ".wm{position:absolute;z-index:0;pointer-events:none;left:%spt;top:%spt;width:%spt;height:%spt;background:url(data:image/png;base64,%s) center/contain no-repeat}\n", f2(left), f2(top), f2(ww), f2(wh), base64.StdEncoding.EncodeToString(as.watermark))
+		fmt.Fprintf(&d, ".wm{position:absolute;z-index:0;pointer-events:none;left:%spt;top:%spt;width:%spt;height:%spt;background:url(data:image/png;base64,%s) center/contain no-repeat;opacity:%s}\n", f2(left), f2(top), f2(ww), f2(wh), base64.StdEncoding.EncodeToString(as.watermark), wmOpacity)
 	}
 	d.WriteString("</style></head><body>\n")
 	total := len(lp.Pages)
@@ -926,7 +930,7 @@ table.g td.note{text-align:center;color:%s;font-style:normal}
 		if req.Watermark {
 			d.WriteString("<div class=\"wm\"></div>\n")
 		}
-		d.WriteString("<div class=\"ct\"><div class=\"rule\"><i></i></div>\n")
+		d.WriteString("<div class=\"ct\"><div class=\"rule\"></div>\n")
 		if lp.Form {
 			for ci := pr[0]; ci < pr[1]; ci++ {
 				if ci > pr[0] {

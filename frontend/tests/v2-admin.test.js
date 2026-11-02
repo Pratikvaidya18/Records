@@ -153,6 +153,29 @@ test('ADM05: failures show error codes and blocker details; retry needs a confir
   w.unmount();
 });
 
+test('ADM05: a system administrator turns a client\'s register watermark off; other roles do not see the control', async () => {
+  const ops = () => json(200, {generated_at: new Date().toISOString(), can_manage: true, intake: {intake_paused: false}, queues: [], per_org: [],
+    objectives: {note: 'n', active_jobs_per_org_limit: 3}, jobs: [], failures: []});
+  const puts = [];
+  let on = true;
+  const routes = {...me('platform_admin', ['operations.read', 'operations.manage', 'branding.manage']),
+    'GET /admin/operations': ops,
+    'GET /admin/branding': () => json(200, {orgs: [{org_id: 'org-c', name: 'Client Co', kind: 'company', watermark_enabled: on}]}),
+    'PUT /admin/orgs/:id/branding': ({body, params}) => { puts.push([params.id, body]); on = body.watermark_enabled; return json(200, {org_id: params.id, watermark_enabled: on}); }};
+  let {w} = await mountAt('/records/workspace/admin/operations', {routes});
+  expect(w.text()).toContain('Register watermark per client');
+  const box = w.find('input[aria-label="Print the watermark for Client Co"]');
+  expect(box.element.checked).toBe(true);
+  box.element.checked = false;
+  await box.trigger('change'); await settle();
+  expect(puts).toEqual([['org-c', {watermark_enabled: false}]]);
+  expect(w.text()).toContain('Watermark removed for Client Co');
+  w.unmount();
+  ({w} = await mountAt('/records/workspace/admin/operations', {routes: {...me('support_operator', ['operations.read']), 'GET /admin/operations': ops}}));
+  expect(w.text()).not.toContain('Register watermark per client');
+  w.unmount();
+});
+
 // ---------- pricing ----------
 
 test('ADM02: the new-checkouts-only policy is stated; a read-only role cannot edit', async () => {

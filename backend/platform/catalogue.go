@@ -98,7 +98,7 @@ func (s *Server) handleLibraryPreview(w http.ResponseWriter, r *http.Request, p 
 	defer cancel()
 	res, err := safeRender(govRenderPage(ctx, page), s.rend, workforce.RenderRequest{
 		Entry: e, Org: a.Org, Location: workforce.Location{State: e.State}, Period: period,
-		Watermark: true, Status: "Blank format preview", PreparedAt: s.now(),
+		Watermark: s.watermarkFor(a.Org.ID), Status: "Blank format preview", PreparedAt: s.now(),
 	})
 	if err != nil {
 		return errf(http.StatusBadGateway, "render_failed", "preview could not be rendered: %v", err)

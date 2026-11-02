@@ -42,6 +42,10 @@ func (s *Server) registerAdminRoutes(rt *router) {
 	rt.addCap("POST", "/support/grants", "support.grant", s.handleCreateGrant)
 	rt.addCap("POST", "/support/grants/{id}/revoke", "support.grant", s.handleRevokeGrant)
 	rt.addCap("GET", "/support/access", "support.access", s.handleSupportAccess)
+	// per-client register branding (system administrator only): K watermark on/off
+	rt.addCap("GET", "/admin/branding", "branding.manage", s.handleAdminBranding)
+	rt.addCap("GET", "/admin/orgs/{id}/branding", "branding.manage", s.handleAdminOrgBranding)
+	rt.addCap("PUT", "/admin/orgs/{id}/branding", "branding.manage", s.handlePutOrgBranding)
 	// ADM04 privacy, retention and legal hold
 	rt.addCap("GET", "/privacy", "privacy.manage", s.handlePrivacy)
 	rt.addCap("PUT", "/privacy/retention", "privacy.manage", s.handlePutRetention)

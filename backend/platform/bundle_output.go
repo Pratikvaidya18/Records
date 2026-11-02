@@ -33,6 +33,7 @@ import (
 	"time"
 
 	"interim-registers/render"
+	"interim-registers/statutory"
 	"interim-registers/workforce"
 )
 
@@ -157,7 +158,8 @@ func quickInputHash(req workforce.RenderRequest, page any) string {
 		Status    string
 		Page      any
 		Engine    map[string]string
-	}{1, req.Entry, req.Org, req.Location, req.Period, req.Employees, req.Months, req.History, req.Watermark, req.Status, page, render.EngineIdentity()}
+		Layout    string
+	}{2, req.Entry, req.Org, req.Location, req.Period, req.Employees, req.Months, req.History, req.Watermark, req.Status, page, render.EngineIdentity(), statutory.LayoutVersion}
 	h := sha256.New()
 	if err := json.NewEncoder(h).Encode(in); err != nil {
 		return ""

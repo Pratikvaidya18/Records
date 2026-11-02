@@ -102,3 +102,54 @@ func karmaKeys(m map[string]string) []string {
 	}
 	return out
 }
+
+// An organisation with the watermark turned off gets neither the PDF K mark
+// nor the Karma Pack workbook's K header picture.
+func TestKarmaPackNoWatermark(t *testing.T) {
+	if exec.Command("python3", "-I", "-c", "import openpyxl").Run() != nil {
+		t.Skip("python3 with openpyxl unavailable")
+	}
+	lib, err := library.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var html []byte
+	fake := func(ctx context.Context, h []byte, p render.PrintPlan) ([]byte, render.PrintInfo, error) {
+		html = h
+		return []byte("%PDF-1.4 fake"), render.PrintInfo{Engine: "fake", Planned: len(p.Pages)}, nil
+	}
+	r := New(Config{FormatsDir: formatsSourceDir(t), Print: fake})
+	e, ok := lib.Get("karma-lc-central-code-wages-iv-register-of-wages-overtime-advances-fine")
+	if !ok {
+		t.Fatal("no Form IV entry")
+	}
+	req := syntheticRequest(e)
+	req.Watermark = false
+	res, err := r.Render(context.Background(), req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Manifest["watermark"] != false || res.Manifest["watermark_sha256"] == WatermarkSHA256 {
+		t.Errorf("manifest watermark %v %v", res.Manifest["watermark"], res.Manifest["watermark_sha256"])
+	}
+	if strings.Contains(string(html), `class="wm"`) || strings.Contains(string(html), "data:image/png") {
+		t.Error("PDF HTML still has the watermark")
+	}
+	zr, err := zip.NewReader(bytes.NewReader(res.XLSX), int64(len(res.XLSX)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range zr.File {
+		if strings.Contains(f.Name, "vmlDrawingKarmaHF") || strings.Contains(f.Name, "karma_hf_") {
+			t.Errorf("header picture part %s present", f.Name)
+		}
+		if f.Name == "xl/worksheets/sheet1.xml" {
+			rc, _ := f.Open()
+			b, _ := io.ReadAll(rc)
+			rc.Close()
+			if strings.Contains(string(b), "<legacyDrawingHF") {
+				t.Error("header picture reference present")
+			}
+		}
+	}
+}

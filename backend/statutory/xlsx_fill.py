@@ -462,7 +462,10 @@ def main():
     with ZipFile(out, "w", ZIP_DEFLATED, allowZip64=True) as archive:
         ExcelWriter(wb, archive).save()
     if req["mode"] == "template" and req.get("karma_pack"):
-        restore_pictures(req["template"], req["sheet"], out, notes)
+        if req.get("no_watermark"):
+            notes.append("watermark turned off for this organisation: header picture not restored")
+        else:
+            restore_pictures(req["template"], req["sheet"], out, notes)
     with open(os.path.join(work, "result.json"), "w", encoding="utf-8") as f:
         json.dump({"notes": notes}, f)
 

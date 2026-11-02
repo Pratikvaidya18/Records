@@ -58,11 +58,11 @@ Errors: `{error, code}` with the appropriate status. No route may return a 2xx w
 The UI and outputs should look like **Karma, not blue SaaS**. The palette comes from the owner's sample PDF and K mark:
 
 - Karma orange `#E6671A`: primary actions and accents, used sparingly. Hover `#C9560F`.
-- Karma indigo `#34337F`: logo only, plus at most small secondary marks. **Never large blue areas.**
+- Karma indigo `#34337F`: logo only, plus at most small secondary marks. **Never large blue areas.** On statutory registers it is the single 1pt rule across the top of every page and the small footer marker (it replaced a grey rule with a short orange accent).
 - Charcoal text `#1F2328` and secondary `#5A6270`. Rules `#D9DCE1`. Page `#FFFFFF`, soft surface `#F7F6F4`.
 - Header band on statutory outputs: warm peach `#FBEDE3`. Table borders are thin `#BFC3C9`. Text is black.
 - Fonts: Liberation Sans for outputs (pinned, already in `backend/render/fonts`) with Noto Sans Kannada. UI uses the system sans stack (no unlicensed web fonts).
-- Watermark: `formats/brand/karma-k-watermark.png` (authentic, from the owner's sample), centred, about 4–6% opacity, behind the table. It must never obscure values.
+- Watermark: `formats/brand/karma-k-watermark.png` (authentic, from the owner's sample), centred, behind the table, printed at CSS opacity 0.5 over the PNG's own ~3.9% alpha (about 2% on the page). It must never obscure values. It is on for every client unless a system administrator turns it off for that organisation: `GET /admin/branding`, `GET|PUT /admin/orgs/{id}/branding` `{"watermark_enabled": bool}` (capability `branding.manage`, `platform_admin` in the platform organisation only; audited). New register packs and blank previews follow the setting; the Karma Pack XLSX header picture is left out too.
 - **Statutory outputs must look like the printed register**: exact title lines, rule reference, header block with blanks filled, numbered column headings and grid table. The Karma look is limited to the warm header band, the watermark and a small footer line "Prepared with Records by Karma · page x of y".
 
 ## Effective dating (owner instruction, research-corroborated)

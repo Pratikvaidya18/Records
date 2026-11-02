@@ -134,11 +134,13 @@ type adminState struct {
 	// online payment intents and processed webhook events (admin_payments.go)
 	Payments paymentState `json:"payments"`
 	// Karma collection account and cheque/RTGS advices (admin_remittance.go)
-	Collection  *collectionAccount    `json:"collection_account,omitempty"`
-	Remittances map[string]remittance `json:"remittances,omitempty"`
-	MailOutbox  []mailOutboxItem      `json:"mail_outbox,omitempty"`
-	Excel       map[string]excelRelease `json:"excel_releases,omitempty"`
+	Collection  *collectionAccount             `json:"collection_account,omitempty"`
+	Remittances map[string]remittance          `json:"remittances,omitempty"`
+	MailOutbox  []mailOutboxItem               `json:"mail_outbox,omitempty"`
+	Excel       map[string]excelRelease        `json:"excel_releases,omitempty"`
 	Payroll     map[string][]payrollConnection `json:"payroll_connections,omitempty"`
+	// per-client register branding: K watermark on/off (admin_branding.go)
+	Branding map[string]OrgBranding `json:"branding,omitempty"`
 	// FreshDesk is set after the invented companies have been removed once.
 	FreshDesk bool `json:"fresh_desk,omitempty"`
 }

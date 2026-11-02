@@ -407,13 +407,30 @@ func TestHTMLEscapingCSPAndWatermark(t *testing.T) {
 			t.Errorf("palette colour %s missing", s)
 		}
 	}
-	if regexp.MustCompile(`(?i)#(34337F|1f4e79|0000ff|24486b)`).MatchString(h) {
-		t.Error("blue fill present")
+	// One brand-blue (Karma indigo) rule across the page top and the small
+	// footer marker; no grey rule, no orange accent, no large blue areas.
+	const blueRule = ".rule{position:relative;height:10pt;border-top:1pt solid #34337F}"
+	if !strings.Contains(h, blueRule) || strings.Contains(h, ".rule i") || strings.Contains(h, "<i></i>") {
+		t.Error("page rule is not the single blue line")
+	}
+	if regexp.MustCompile(`(?i)#(E6671A|9AA0A8)`).MatchString(h) {
+		t.Error("orange accent or grey rule still present")
+	}
+	rest := regexp.MustCompile(`\.pf b\{[^}]*\}`).ReplaceAllString(strings.Replace(h, blueRule, "", 1), "")
+	if regexp.MustCompile(`(?i)#(34337F|1f4e79|0000ff|24486b)`).MatchString(rest) {
+		t.Error("blue used beyond the rule and footer marker")
+	}
+	// The K mark is printed lighter than its PNG alpha (opacity 0.5).
+	if !regexp.MustCompile(`\.wm\{[^}]*;opacity:0\.5\}`).MatchString(h) || !strings.Contains(h, `<div class="wm"></div>`) {
+		t.Error("watermark opacity missing")
 	}
 	req.Watermark = false
 	doc, _ = prepare(req)
-	if strings.Contains(string(doc.HTML), "data:image/png") {
+	if strings.Contains(string(doc.HTML), "data:image/png") || strings.Contains(string(doc.HTML), `class="wm"`) {
 		t.Error("watermark present when disabled")
+	}
+	if !strings.Contains(string(doc.HTML), blueRule) {
+		t.Error("blue rule missing without watermark")
 	}
 	// The print guard rejects scripts, external resources and a wrong CSP.
 	for _, bad := range []string{
