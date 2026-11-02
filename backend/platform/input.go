@@ -1001,9 +1001,7 @@ func parseUpload(raw map[string]rawSheet, existing []workforce.Location, sourceT
 				continue
 			}
 			lid, _ := resolveLoc(sh.Name, r.rowNo, v["location_name"])
-			if v["uan"] != "" && !uanRe(v["uan"]) {
-				el.add(sh.Name, r.rowNo, "uan", "UAN must be 12 digits")
-			}
+			// A bad UAN is kept. The advisory reports it. It does not reject the file.
 			e := workforce.Employee{Code: code, Name: v["name"], FatherOrSpouse: v["father_or_spouse"], Gender: v["gender"], DOB: v["dob"],
 				DOJ: v["doj"], DOL: v["dol"], Designation: v["designation"], Department: v["department"], SkillCategory: v["skill_category"],
 				Nature: v["nature"], EngagedVia: v["engaged_via"], UAN: v["uan"], PFNo: v["pf_no"], ESINo: v["esi_no"], Address: v["address"],
