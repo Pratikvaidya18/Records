@@ -276,52 +276,33 @@ const (
 	maxSampleVals = 5
 )
 
-func (s *Server) handleMappingUpload(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	if !a.can("source.write") {
-		return errForbidden("source.write")
-	}
-	r.Body = http.MaxBytesReader(w, r.Body, maxUploadBytes+64<<10)
-	if err := r.ParseMultipartForm(maxUploadBytes); err != nil {
-		return errf(http.StatusBadRequest, "invalid_upload", "expected multipart/form-data with a 'file' field of at most %d bytes", maxUploadBytes)
-	}
-	if r.MultipartForm != nil {
-		defer r.MultipartForm.RemoveAll()
-	}
-	f, fh, err := r.FormFile("file")
-	if err != nil {
-		return errf(http.StatusBadRequest, "invalid_upload", "missing 'file' field")
-	}
-	defer f.Close()
-	data, err := io.ReadAll(io.LimitReader(f, maxUploadBytes+1))
-	if err != nil || len(data) > maxUploadBytes {
-		return errf(http.StatusRequestEntityTooLarge, "too_large", "file exceeds %d bytes", maxUploadBytes)
-	}
-	if len(data) == 0 {
-		return errf(http.StatusBadRequest, "invalid_upload", "file is empty")
-	}
-	ext := strings.ToLower(filepath.Ext(fh.Filename))
+// parseMappingFile reads an uploaded .xlsx or .csv into the header and
+// rows of a mapping session (no ids, owner or batch). wantSheet picks a sheet
+// by name; empty picks the largest sheet that is not README.
+func parseMappingFile(data []byte, filename, wantSheet string) (MappingSession, *apiError) {
+	want := strings.TrimSpace(wantSheet)
+	ext := strings.ToLower(filepath.Ext(filename))
 	var order []string
 	sheets := map[string][][]xcell{}
 	switch {
 	case bytes.HasPrefix(data, []byte("PK\x03\x04")):
 		if ext == ".xlsm" || ext == ".xltm" {
-			return errf(http.StatusUnprocessableEntity, "invalid_upload", "%s", errMacro.Error())
+			return MappingSession{}, errf(http.StatusUnprocessableEntity, "invalid_upload", "%s", errMacro.Error())
 		}
 		book, err := readXLSX(data)
 		if err != nil {
-			return errf(http.StatusUnprocessableEntity, "invalid_upload", "%s", err.Error())
+			return MappingSession{}, errf(http.StatusUnprocessableEntity, "invalid_upload", "%s", err.Error())
 		}
 		order, sheets = book.Order, book.Sheets
 	case ext == ".csv" || ext == ".txt":
 		rs, err := csvToRaw(data)
 		if err != nil {
-			return errf(http.StatusUnprocessableEntity, "invalid_upload", "%s", err.Error())
+			return MappingSession{}, errf(http.StatusUnprocessableEntity, "invalid_upload", "%s", err.Error())
 		}
 		order, sheets = []string{"CSV"}, map[string][][]xcell{"CSV": rs.rows}
 	default:
-		return errf(http.StatusUnsupportedMediaType, "unsupported_file", "upload an .xlsx workbook or a .csv file")
+		return MappingSession{}, errf(http.StatusUnsupportedMediaType, "unsupported_file", "upload an .xlsx workbook or a .csv file")
 	}
-	want := strings.TrimSpace(r.FormValue("sheet"))
 	sheet := ""
 	for _, n := range order {
 		if want != "" && strings.EqualFold(n, want) {
@@ -329,7 +310,7 @@ func (s *Server) handleMappingUpload(w http.ResponseWriter, r *http.Request, _ p
 		}
 	}
 	if want != "" && sheet == "" {
-		return errf(http.StatusBadRequest, "unknown_sheet", "the file has no sheet %q", want)
+		return MappingSession{}, errf(http.StatusBadRequest, "unknown_sheet", "the file has no sheet %q", want)
 	}
 	if sheet == "" {
 		best := -1
@@ -357,7 +338,7 @@ func (s *Server) handleMappingUpload(w http.ResponseWriter, r *http.Request, _ p
 		}
 	}
 	if hdr < 0 {
-		return errf(http.StatusUnprocessableEntity, "no_header", "no header row was found in the first 10 rows of sheet %q", sheet)
+		return MappingSession{}, errf(http.StatusUnprocessableEntity, "no_header", "no header row was found in the first 10 rows of sheet %q", sheet)
 	}
 	var headers []string
 	for _, c := range rows[hdr] {
@@ -393,13 +374,44 @@ func (s *Server) handleMappingUpload(w http.ResponseWriter, r *http.Request, _ p
 			continue
 		}
 		if len(data2) >= maxMapRows {
-			return errf(http.StatusUnprocessableEntity, "too_many_rows", "the sheet has more than %d data rows; split the file", maxMapRows)
+			return MappingSession{}, errf(http.StatusUnprocessableEntity, "too_many_rows", "the sheet has more than %d data rows; split the file", maxMapRows)
 		}
 		data2 = append(data2, out)
 	}
 	if len(data2) == 0 {
-		return errf(http.StatusUnprocessableEntity, "no_rows", "sheet %q has a header but no data rows", sheet)
+		return MappingSession{}, errf(http.StatusUnprocessableEntity, "no_rows", "sheet %q has a header but no data rows", sheet)
 	}
+	return MappingSession{Filename: filename, SHA256: sha256Hex(data), Sheet: sheet, Sheets: order, Headers: headers, HeaderRow: hdr + 1, Cells: data2}, nil
+}
+
+func (s *Server) handleMappingUpload(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	if !a.can("source.write") {
+		return errForbidden("source.write")
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, maxUploadBytes+64<<10)
+	if err := r.ParseMultipartForm(maxUploadBytes); err != nil {
+		return errf(http.StatusBadRequest, "invalid_upload", "expected multipart/form-data with a 'file' field of at most %d bytes", maxUploadBytes)
+	}
+	if r.MultipartForm != nil {
+		defer r.MultipartForm.RemoveAll()
+	}
+	f, fh, err := r.FormFile("file")
+	if err != nil {
+		return errf(http.StatusBadRequest, "invalid_upload", "missing 'file' field")
+	}
+	defer f.Close()
+	data, err := io.ReadAll(io.LimitReader(f, maxUploadBytes+1))
+	if err != nil || len(data) > maxUploadBytes {
+		return errf(http.StatusRequestEntityTooLarge, "too_large", "file exceeds %d bytes", maxUploadBytes)
+	}
+	if len(data) == 0 {
+		return errf(http.StatusBadRequest, "invalid_upload", "file is empty")
+	}
+	parsed, e := parseMappingFile(data, fh.Filename, r.FormValue("sheet"))
+	if e != nil {
+		return e
+	}
+	sheet := parsed.Sheet
 	name, _ := cleanText(filepath.Base(fh.Filename), 160)
 	now := s.now()
 	batch := strings.TrimSpace(r.FormValue("batch_id"))
@@ -411,8 +423,8 @@ func (s *Server) handleMappingUpload(w http.ResponseWriter, r *http.Request, _ p
 		return errf(http.StatusBadRequest, "invalid_batch", "no such intake batch (it may have expired)")
 	}
 	tplID := strings.TrimSpace(r.FormValue("template_id"))
-	ms := MappingSession{ID: newID("map_"), OrgID: a.Org.ID, Filename: name, SHA256: sha256Hex(data), Sheet: sheet, Sheets: order,
-		Headers: headers, HeaderRow: hdr + 1, Cells: data2, CreatedBy: a.User.ID, CreatedAt: now, ExpiresAt: now.Add(mappingTTL),
+	ms := MappingSession{ID: newID("map_"), OrgID: a.Org.ID, Filename: name, SHA256: parsed.SHA256, Sheet: sheet, Sheets: parsed.Sheets,
+		Headers: parsed.Headers, HeaderRow: parsed.HeaderRow, Cells: parsed.Cells, CreatedBy: a.User.ID, CreatedAt: now, ExpiresAt: now.Add(mappingTTL),
 		BatchID: batch, TemplateID: tplID}
 	if err := s.repo.PutMappingSession(ms); err != nil {
 		return repoErr(err)
