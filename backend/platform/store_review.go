@@ -229,6 +229,9 @@ type MappingSession struct {
 	Ignored    bool          `json:"ignored,omitempty"`
 	TemplateID string        `json:"template_id,omitempty"`
 	Draft      *MappingDraft `json:"draft,omitempty"`
+	// History holds the states before each saved change, newest last, so a
+	// change can be undone (mapping_undo.go).
+	History []MappingSnapshot `json:"history,omitempty"`
 }
 
 // MappingDraft is a file's saved, not yet converted mapping.
@@ -267,6 +270,9 @@ type reviewRepository interface {
 	PutChase(c Chase) error
 	Chase(orgID, id string) (Chase, error)
 	ListChases(orgID string) ([]Chase, error)
+	UpdateChase(orgID, id string, fn func(*Chase) error) (Chase, error)
+
+	gapsRepository // store_gaps.go: client request links, sign-offs
 
 	PutDeliveryLink(l DeliveryLink) error
 	DeliveryLink(orgID, id string) (DeliveryLink, error)
@@ -299,6 +305,8 @@ type reviewState struct {
 	Synonyms     map[string]Synonym         `json:"synonyms"`
 	Sessions     map[string]MappingSession  `json:"mapping_sessions"`
 	Chases       map[string]Chase           `json:"chases"`
+	RequestLinks map[string]RequestLink     `json:"request_links,omitempty"` // store_gaps.go
+	Signoffs     map[string]Signoff         `json:"signoffs,omitempty"`      // store_gaps.go
 }
 
 func (st *fileState) initReviewMaps() {
@@ -332,6 +340,12 @@ func (st *fileState) initReviewMaps() {
 	}
 	if r.Chases == nil {
 		r.Chases = map[string]Chase{}
+	}
+	if r.RequestLinks == nil {
+		r.RequestLinks = map[string]RequestLink{}
+	}
+	if r.Signoffs == nil {
+		r.Signoffs = map[string]Signoff{}
 	}
 }
 
