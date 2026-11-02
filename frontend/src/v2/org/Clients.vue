@@ -2,7 +2,8 @@
 <script setup>
 // CON01 Consultant client portfolio: one card per client the caller may
 // see (a preparer sees only the clients their engagement names), with the
-// engagement status, next due return, open missing facts and last bundle.
+// engagement status, open and overdue returns, next due return, open
+// missing facts and last bundle.
 // Totals cover only the listed clients. Choosing a client switches the work
 // context (with the unsaved-work warning) and opens its workspace.
 import {ref, reactive, computed, onMounted} from 'vue';
@@ -25,6 +26,10 @@ onMounted(() => { load(); loadContext().catch(() => {}); });
 const STATUS = {active: ['Active engagement', 'r-ok'], upcoming: ['Starts soon', 'r-info'], expired: ['Engagement expired', 'r-err'], no_engagement: ['No engagement', 'r-warn'], inactive: ['Inactive', 'r-outline']};
 const rows = computed(() => (d.value?.items || []).filter(r => !q.value || [r.client.name, r.client.code].some(v => String(v || '').toLowerCase().includes(q.value.toLowerCase()))));
 const active = computed(() => (d.value?.items || []).find(r => r.client.id === wctx.context.entity_id));
+// Missing facts are known only for clients with a bundle; with none, the total is unknown, not 0.
+const missingKnown = computed(() => (d.value?.items || []).some(r => r.stats?.missing_facts != null));
+const missingTotal = computed(() => d.value?.totals?.missing_facts ?? (d.value?.items || []).reduce((n, r) => n + (r.stats?.missing_facts || 0), 0));
+const unsavedLabels = () => Object.values(unsaved).map(u => u.label).join(', ');
 
 async function work(r) {
   if (hasUnsaved.value && confirm.value !== r.client.id) { confirm.value = r.client.id; return; }
@@ -87,7 +92,7 @@ const toggleService = (s, on) => { const x = new Set(f.services); on ? x.add(s) 
       <div class="r-dash-cards o-statline" style="display:grid">
         <section class="r-card r-sum-card"><h2 class="r-card-title">Clients</h2><Icon name="briefcase" class="r-sum-ico" /><div class="r-stat"><strong>{{ num(d.totals.clients) }}</strong><span>{{ num(d.totals.active_engagements || 0) }} with an active engagement</span></div></section>
         <section class="r-card r-sum-card"><h2 class="r-card-title">Open returns</h2><Icon name="calendar" class="r-sum-ico" /><div class="r-stat"><strong>{{ d.returns_available ? num(d.totals.open_returns || 0) : '—' }}</strong><span><template v-if="d.totals.overdue_returns"><span class="r-badge r-err">{{ d.totals.overdue_returns }} overdue</span> </template>across these clients</span></div></section>
-        <section class="r-card r-sum-card"><h2 class="r-card-title">Missing facts</h2><Icon name="alert" class="r-sum-ico" /><div class="r-stat"><strong>{{ num(d.totals.missing_facts || 0) }}</strong><span>in each client's latest bundle</span></div></section>
+        <section class="r-card r-sum-card"><h2 class="r-card-title">Missing facts</h2><Icon name="alert" class="r-sum-ico" /><div class="r-stat"><strong data-test="missing-total">{{ missingKnown ? num(missingTotal) : '—' }}</strong><span>{{ missingKnown ? "in each client's latest bundle" : 'No client has a bundle yet' }}</span></div></section>
         <section class="r-card r-sum-card"><h2 class="r-card-title">Handoffs to you</h2><Icon name="shuffle" class="r-sum-ico" /><div class="r-stat"><strong>{{ num(d.inbox.length) }}</strong><span>open, waiting for you</span></div></section>
       </div>
       <section v-if="d.inbox.length" class="r-card r-flush r-section-b" aria-labelledby="cl-in">
@@ -104,12 +109,13 @@ const toggleService = (s, on) => { const x = new Set(f.services); on ? x.add(s) 
         <section v-for="r in rows" :key="r.client.id" class="r-card o-card" :class="{active: r.active}" :data-client="r.client.id">
           <div class="r-row" style="justify-content:space-between;align-items:flex-start;gap:8px"><h2>{{ r.client.name }}</h2><span class="r-row" style="gap:6px"><span class="r-badge" :class="r.client.status === 'inactive' ? 'r-warn' : 'r-ok'">{{ r.client.status === 'inactive' ? 'Client inactive' : 'Client active' }}</span><span class="r-badge" :class="STATUS[r.status]?.[1]">{{ STATUS[r.status]?.[0] || r.status }}</span></span></div>
           <p class="r-xs r-muted r-m0"><span class="r-mono">{{ r.client.code || '—' }}</span> · {{ r.stats.locations }} location{{ r.stats.locations === 1 ? '' : 's' }} · {{ r.stats.employees ? num(r.stats.employees) + ' employees' : 'no data yet' }}</p>
+          <div class="o-row" data-test="client-returns"><span>Open returns</span><span v-if="d.returns_available && r.stats.open_returns != null">{{ num(r.stats.open_returns) }} <span v-if="r.stats.overdue_returns" class="r-badge r-err">{{ num(r.stats.overdue_returns) }} overdue</span></span><span v-else class="r-muted">—</span></div>
           <div class="o-row"><span>Next due return</span><span v-if="r.stats.next_due"><strong>{{ r.stats.next_due.obligation }}</strong> · {{ dateLabel(r.stats.next_due.due_date) }} <span v-if="r.stats.next_due.status === 'overdue'" class="r-badge r-err">Overdue</span></span><span v-else class="r-muted">{{ d.returns_available ? 'Nothing open' : '—' }}</span></div>
           <div class="o-row"><span>Open missing facts</span><span>{{ r.stats.missing_facts == null ? 'No bundle yet' : num(r.stats.missing_facts) }}</span></div>
           <div class="o-row"><span>Last bundle</span><span v-if="r.stats.last_bundle"><RLink :to="P.bundle(r.stats.last_bundle.id)" class="r-mono">{{ r.stats.last_bundle.id.slice(0, 12) }}…</RLink> <span class="r-badge" :class="BUNDLE_STATUS[r.stats.last_bundle.status]?.cls">{{ BUNDLE_STATUS[r.stats.last_bundle.status]?.label }}</span></span><span v-else class="r-muted">None</span></div>
           <div class="o-row"><span>Preparer / reviewer</span><span>{{ r.engagement?.preparer?.name || 'Unassigned' }} / {{ r.engagement?.reviewer?.name || 'Unassigned' }}</span></div>
           <div v-if="r.open_handoffs" class="o-row"><span>Open handoffs</span><span>{{ r.open_handoffs }}</span></div>
-          <p v-if="confirm === r.client.id" class="r-alert r-warn r-m0" role="alert">Unsaved changes ({{ Object.values(unsaved).map(u => u.label).join(', ') }}) will be discarded.</p>
+          <p v-if="confirm === r.client.id" class="r-alert r-warn r-m0" role="alert">Unsaved changes ({{ unsavedLabels() }}) will be discarded.</p>
           <div class="o-foot">
             <button v-if="!r.active" type="button" class="r-btn r-primary r-sm" :disabled="Boolean(busy)" :data-test="'work-' + r.client.code" @click="work(r)">{{ busy === r.client.id ? 'Setting…' : confirm === r.client.id ? 'Discard and switch' : (r.status === 'inactive' ? 'Set active' : 'Work on this client') }}</button>
             <RLink v-else :to="P.overview" class="r-btn r-primary r-sm">Resume work</RLink>
@@ -118,11 +124,12 @@ const toggleService = (s, on) => { const x = new Set(f.services); on ? x.add(s) 
         </section>
       </div>
       <section v-else class="r-card r-flush"><div class="r-table-wrap" tabindex="0" role="region" aria-label="Clients table"><table class="r-table">
-        <thead><tr><th scope="col">Client</th><th scope="col">Client status</th><th scope="col">Engagement</th><th scope="col">Next due return</th><th scope="col" class="o-num">Missing facts</th><th scope="col">Last bundle</th><th scope="col"><span class="r-sr">Actions</span></th></tr></thead>
+        <thead><tr><th scope="col">Client</th><th scope="col">Client status</th><th scope="col">Engagement</th><th scope="col" class="o-num">Open returns</th><th scope="col">Next due return</th><th scope="col" class="o-num">Missing facts</th><th scope="col">Last bundle</th><th scope="col"><span class="r-sr">Actions</span></th></tr></thead>
         <tbody><tr v-for="r in rows" :key="r.client.id"><td><strong>{{ r.client.name }}</strong><span class="o-sub r-mono">{{ r.client.code }}</span></td><td><span class="r-badge" :class="r.client.status === 'inactive' ? 'r-warn' : 'r-ok'">{{ r.client.status === 'inactive' ? 'Inactive' : 'Active' }}</span></td><td><span class="r-badge" :class="STATUS[r.status]?.[1]">{{ STATUS[r.status]?.[0] }}</span></td>
-          <td class="r-small">{{ r.stats.next_due ? r.stats.next_due.obligation + ' · ' + dateLabel(r.stats.next_due.due_date) : '—' }}</td><td class="o-num">{{ r.stats.missing_facts ?? '—' }}</td>
+          <td class="o-num">{{ d.returns_available && r.stats.open_returns != null ? num(r.stats.open_returns) : '—' }}<span v-if="r.stats.overdue_returns" class="o-sub"><span class="r-badge r-err">{{ num(r.stats.overdue_returns) }} overdue</span></span></td>
+          <td class="r-small">{{ r.stats.next_due ? r.stats.next_due.obligation + ' · ' + dateLabel(r.stats.next_due.due_date) : '—' }} <span v-if="r.stats.next_due?.status === 'overdue'" class="r-badge r-err">Overdue</span></td><td class="o-num">{{ r.stats.missing_facts ?? '—' }}</td>
           <td class="r-small">{{ r.stats.last_bundle ? dateLabel(r.stats.last_bundle.created_at) : '—' }}</td>
-          <td class="o-actions"><button v-if="!r.active" type="button" class="r-btn r-sm" :disabled="Boolean(busy)" @click="work(r)">Work on</button><RLink :to="'/records/workspace/clients/' + encodeURIComponent(r.client.id)" class="r-btn r-sm">Engagement</RLink></td></tr></tbody>
+          <td class="o-actions"><p v-if="confirm === r.client.id" class="r-alert r-warn r-m0" role="alert">Unsaved changes ({{ unsavedLabels() }}) will be discarded.</p><button v-if="!r.active" type="button" class="r-btn r-sm" :disabled="Boolean(busy)" :data-test="'work-row-' + r.client.code" @click="work(r)">{{ busy === r.client.id ? 'Setting…' : confirm === r.client.id ? 'Discard and switch' : 'Work on' }}</button><RLink :to="'/records/workspace/clients/' + encodeURIComponent(r.client.id)" class="r-btn r-sm">Engagement</RLink></td></tr></tbody>
       </table></div></section>
       <p class="r-xs r-muted r-section">{{ d.note }}</p>
     </template>
