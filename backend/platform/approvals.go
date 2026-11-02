@@ -43,6 +43,7 @@ func (s *Server) registerReviewRoutes() {
 	rt.addCap("GET", "/review/reviewers", "approval.read", s.handleListReviewers)
 	s.registerFactsRoutes()
 	s.registerInfoRequestRoutes()
+	s.registerStillMissingRoutes()
 	s.registerAdvisoryRoutes()
 	s.registerDeliveryRoutes()
 	s.registerMappingRoutes()

@@ -262,6 +262,12 @@ type reviewRepository interface {
 	ListInfoRequests(orgID string) ([]InfoRequest, error)
 	UpdateInfoRequest(orgID, id string, fn func(*InfoRequest) error) (InfoRequest, error)
 
+	// Chases record that someone followed up missing items with the client
+	// (still_missing.go). Nothing is sent; the message is copied or downloaded.
+	PutChase(c Chase) error
+	Chase(orgID, id string) (Chase, error)
+	ListChases(orgID string) ([]Chase, error)
+
 	PutDeliveryLink(l DeliveryLink) error
 	DeliveryLink(orgID, id string) (DeliveryLink, error)
 	DeliveryLinkByTokenHash(hash string) (DeliveryLink, error)
@@ -292,6 +298,7 @@ type reviewState struct {
 	Templates    map[string]MappingTemplate `json:"mapping_templates"`
 	Synonyms     map[string]Synonym         `json:"synonyms"`
 	Sessions     map[string]MappingSession  `json:"mapping_sessions"`
+	Chases       map[string]Chase           `json:"chases"`
 }
 
 func (st *fileState) initReviewMaps() {
@@ -322,6 +329,9 @@ func (st *fileState) initReviewMaps() {
 	}
 	if r.Sessions == nil {
 		r.Sessions = map[string]MappingSession{}
+	}
+	if r.Chases == nil {
+		r.Chases = map[string]Chase{}
 	}
 }
 
@@ -400,6 +410,8 @@ var (
 	oApproval  = func(a Approval) string { return a.OrgID }
 	mInfo      = func(r *reviewState) map[string]InfoRequest { return r.InfoRequests }
 	oInfo      = func(a InfoRequest) string { return a.OrgID }
+	mChase     = func(r *reviewState) map[string]Chase { return r.Chases }
+	oChase     = func(c Chase) string { return c.OrgID }
 	mLinks     = func(r *reviewState) map[string]DeliveryLink { return r.Links }
 	oLink      = func(a DeliveryLink) string { return a.OrgID }
 	mTemplates = func(r *reviewState) map[string]MappingTemplate { return r.Templates }
@@ -478,6 +490,14 @@ func (f *FileStore) ListInfoRequests(orgID string) ([]InfoRequest, error) {
 }
 func (f *FileStore) UpdateInfoRequest(orgID, id string, fn func(*InfoRequest) error) (InfoRequest, error) {
 	return rvUpdate(f, mInfo, oInfo, orgID, id, fn)
+}
+
+func (f *FileStore) PutChase(c Chase) error { return rvPut(f, mChase, oChase, c.ID, c) }
+func (f *FileStore) Chase(orgID, id string) (Chase, error) {
+	return rvGet(f, mChase, oChase, orgID, id)
+}
+func (f *FileStore) ListChases(orgID string) ([]Chase, error) {
+	return rvList(f, mChase, oChase, orgID, func(a, b Chase) bool { return a.CreatedAt.After(b.CreatedAt) }), nil
 }
 
 func (f *FileStore) PutDeliveryLink(l DeliveryLink) error { return rvPut(f, mLinks, oLink, l.ID, l) }
