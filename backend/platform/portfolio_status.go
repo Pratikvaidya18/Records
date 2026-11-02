@@ -46,6 +46,10 @@ type portfolioStatusRow struct {
 	Link            string     `json:"link"`
 	PreparerName    string     `json:"preparer_name,omitempty"`
 	EngagementState string     `json:"engagement_status,omitempty"`
+	// NoUpload: nothing was uploaded for this site and month. GapMonth: and
+	// a later month of the site has data, so the gap is easy to miss.
+	NoUpload bool `json:"no_upload"`
+	GapMonth bool `json:"gap_month"`
 }
 
 var portfolioStageLabels = map[string]string{
@@ -246,6 +250,7 @@ func (s *Server) handlePortfolioStatus(w http.ResponseWriter, r *http.Request, _
 	fClient, fLoc, fStage := q.Get("client_id"), q.Get("location_id"), q.Get("stage")
 	text := strings.ToLower(strings.TrimSpace(q.Get("q")))
 	overdueOnly, missingOnly := q.Get("overdue_only") == "1" || q.Get("overdue_only") == "true", q.Get("missing_only") == "1" || q.Get("missing_only") == "true"
+	noUploadOnly := q.Get("no_upload") == "1" || q.Get("no_upload") == "true"
 
 	rows := []portfolioStatusRow{}
 	clients := []map[string]any{}
@@ -304,6 +309,15 @@ func (s *Server) handlePortfolioStatus(w http.ResponseWriter, r *http.Request, _
 				if t, ok := lastReqChase[k]; ok && (row.LastChasedAt == nil || t.After(*row.LastChasedAt)) {
 					at := t
 					row.LastChasedAt = &at
+				}
+				if cd == nil {
+					row.NoUpload = true
+					for _, later := range periods {
+						if later > p && data[l.ID+"|"+later] != nil {
+							row.GapMonth = true
+							break
+						}
+					}
 				}
 				switch {
 				case cd == nil:
@@ -364,6 +378,9 @@ func (s *Server) handlePortfolioStatus(w http.ResponseWriter, r *http.Request, _
 				if overdueOnly && row.OverdueCount == 0 {
 					continue
 				}
+				if noUploadOnly && !row.NoUpload {
+					continue
+				}
 				if missingOnly && row.MissingCount == 0 && row.OpenRequests == 0 && row.Stage != "awaiting_data" {
 					continue
 				}
@@ -384,6 +401,12 @@ func (s *Server) handlePortfolioStatus(w http.ResponseWriter, r *http.Request, _
 		tot["overdue"] += x.OverdueCount
 		if x.OverdueCount > 0 {
 			tot["rows_overdue"]++
+		}
+		if x.NoUpload {
+			tot["no_upload"]++
+		}
+		if x.GapMonth {
+			tot["gap_months"]++
 		}
 		if !seenClient[x.ClientID] {
 			seenClient[x.ClientID] = true
