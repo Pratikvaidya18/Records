@@ -59,3 +59,22 @@ export const decideRequest = (id, body) => api('/requests/' + encodeURIComponent
 
 /** Absolute URL of a shared link path for copying. */
 export const absoluteUrl = path => (typeof window !== 'undefined' ? window.location.origin : '') + path;
+
+// What is still missing after the checks, and chases to the client. A chase
+// only records the reminder and prepares a message; nothing is emailed.
+export const MISSING_STATE = {
+  missing: {label: 'Missing', cls: 'r-warn'}, requested: {label: 'Requested', cls: 'r-info'}, chased: {label: 'Chased', cls: 'r-accent'},
+  answered: {label: 'Answered', cls: 'r-teal'}, received: {label: 'Received', cls: 'r-ok'},
+};
+export const MISSING_KIND = {field: 'Field', sheet: 'Document', month: 'Month', check: 'Failed check'};
+export const stillMissing = bundleId => api('/bundles/' + encodeURIComponent(bundleId) + '/still-missing');
+export const listChases = bundleId => api('/bundles/' + encodeURIComponent(bundleId) + '/chases');
+export const createChase = (bundleId, body) => api('/bundles/' + encodeURIComponent(bundleId) + '/chases', {method: 'POST', body});
+export const chaseMessagePath = (bundleId, chaseId) => '/bundles/' + encodeURIComponent(bundleId) + '/chases/' + encodeURIComponent(chaseId) + '/message.txt';
+
+// The consultant's month-by-month status across every client in scope.
+export const PORTFOLIO_STAGE = {
+  awaiting_data: {label: 'Awaiting data', cls: 'r-warn'}, data_received: {label: 'Data received', cls: 'r-info'}, generating: {label: 'Generating', cls: 'r-info'},
+  missing_info: {label: 'Missing information', cls: 'r-warn'}, regenerate: {label: 'Generate again', cls: 'r-accent'}, complete: {label: 'Registers ready', cls: 'r-ok'},
+};
+export const portfolioStatus = (params = {}) => api('/portfolio/status' + q(params));

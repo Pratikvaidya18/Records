@@ -8,6 +8,7 @@
 import {ref, computed, onMounted, watch} from 'vue';
 import ApiAlert from '../ApiAlert.vue';
 import RLink from '../RLink.vue';
+import StillMissingPanel from './StillMissingPanel.vue';
 import './review.css';
 import {can, P} from '../../nav.js';
 import {route, setQuery} from '../../router.js';
@@ -139,6 +140,9 @@ const inputType = it => it.kind === 'date' ? 'date' : it.kind === 'money' || it.
       </div>
       <p v-if="detail.result_dataset_id" class="r-small">New dataset version: <RLink :to="P.dataset(detail.result_dataset_id)" class="r-mono">{{ detail.result_dataset_id }}</RLink>. Use it in Sources and generate the bundle again.</p>
     </section>
+
+    <!-- everything still missing, with owner, due date, status and chases -->
+    <StillMissingPanel :bundle-id="bundleId" :key="'sm' + bundleId + reqs.map(r => r.status).join()" />
 
     <!-- prepare a request -->
     <section v-if="can('collection.write')" class="r-card" aria-labelledby="rq-c-h">

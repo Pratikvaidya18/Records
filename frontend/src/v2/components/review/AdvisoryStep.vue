@@ -8,6 +8,7 @@
 // part of advisory and stay available to everyone.
 import {ref, computed, watch, onMounted} from 'vue';
 import ApiAlert from '../ApiAlert.vue';
+import StillMissingPanel from './StillMissingPanel.vue';
 import RLink from '../RLink.vue';
 import './review.css';
 import {api, downloadFile} from '../../api.js';
@@ -105,8 +106,9 @@ const sevOrder = computed(() => rep.value?.themes || []);
           <button type="button" class="r-btn" @click="navigate(P.run('mapping'))">Open the mapping</button>
           <button type="button" class="r-btn" @click="printAnyway">I have read this. Print the registers</button>
         </div>
-        <p v-if="rep.themes?.length" class="r-small r-muted">Still needed from the client: {{ chase }}. Send this list with the file.</p>
+        <p v-if="rep.themes?.length" class="r-small r-muted">Still needed from the client: {{ chase }}.<template v-if="bundleId"> Track and chase each item in “Still missing” below.</template><template v-else> Generate the registers to track and chase each item; until then send this list with the file.</template></p>
       </section>
+      <StillMissingPanel v-if="bundleId" :bundle-id="bundleId" :key="'sm' + bundleId" />
       <section class="r-card" aria-labelledby="adv-th-h">
         <div class="r-spread"><h2 id="adv-th-h" class="r-m0">Findings and suggested remediation</h2>
           <button type="button" class="r-btn r-sm" :disabled="pdfBusy" @click="pdf">{{ pdfBusy ? 'Printing…' : 'Download PDF' }}</button></div>
