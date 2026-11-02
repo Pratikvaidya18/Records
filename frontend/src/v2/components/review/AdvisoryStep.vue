@@ -13,6 +13,7 @@ import './review.css';
 import {api, downloadFile} from '../../api.js';
 import {can, P} from '../../nav.js';
 import {run, runDataset, runTo, runDatasetPeriods} from '../../store.js';
+import {navigate} from '../../router.js';
 import {periodLabel, SEVERITY_LABEL, SEVERITY_CLASS, TIER_SHORT, dateLabel, money} from '../../constants.js';
 import {q} from '../../review.js';
 
@@ -42,6 +43,8 @@ onMounted(() => { load(); loadSvc(); });
 watch([() => run.datasetId, period], load);
 watch(runTo, v => { if (!period.value) period.value = v; });
 
+const chase = computed(() => (rep.value?.themes || []).slice(0, 6).map(t => t.title + (t.employees?.length ? ' (' + t.employees.slice(0, 4).join(', ') + ')' : '')).join('; '));
+function printAnyway() { run.printAnyway = true; navigate(P.run('documents')); }
 async function pdf() {
   pdfBusy.value = true; pdfError.value = null;
   try { await downloadFile('/advisory/report.pdf' + q({dataset_id: run.datasetId, period: period.value}), `advisory-${period.value}.pdf`); }
@@ -94,6 +97,16 @@ const sevOrder = computed(() => rep.value?.themes || []);
         <div class="rv-tile"><strong>{{ rep.mandatory.blocking }}</strong><span>mandatory blockers (not advisory)</span></div>
         <div class="rv-tile"><strong>{{ TIER_SHORT[rep.tier] }}</strong><span>tier used</span></div>
       </div>
+      <section class="r-card" aria-labelledby="adv-next-h">
+        <h2 id="adv-next-h" class="r-m0">What to do now</h2>
+        <p class="r-small">Correct the file and run the checks again, or print the registers with these observations on the advisory.</p>
+        <div class="r-row r-section">
+          <button type="button" class="r-btn r-primary" @click="navigate(P.run('sources'))">Correct the file and upload again</button>
+          <button type="button" class="r-btn" @click="navigate(P.run('mapping'))">Open the mapping</button>
+          <button type="button" class="r-btn" @click="printAnyway">I have read this. Print the registers</button>
+        </div>
+        <p v-if="rep.themes?.length" class="r-small r-muted">Still needed from the client: {{ chase }}. Send this list with the file.</p>
+      </section>
       <section class="r-card" aria-labelledby="adv-th-h">
         <div class="r-spread"><h2 id="adv-th-h" class="r-m0">Findings and suggested remediation</h2>
           <button type="button" class="r-btn r-sm" :disabled="pdfBusy" @click="pdf">{{ pdfBusy ? 'Printing…' : 'Download PDF' }}</button></div>
