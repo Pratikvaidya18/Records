@@ -14,7 +14,7 @@ import ApiAlert from '../components/ApiAlert.vue';
 import RLink from '../components/RLink.vue';
 import ReturnFile from '../components/ReturnFile.vue';
 import {api, downloadFile, session} from '../api.js';
-import {can} from '../nav.js';
+import {can, P} from '../nav.js';
 import {route, navigate} from '../router.js';
 import {store, refreshLocations} from '../store.js';
 import {SVC, when, day} from '../managed.js';
@@ -174,6 +174,9 @@ async function askKarma() {
     notice.value = `Request ${r.reference} sent to Karma. Follow it under Help → Managed service requests.`;
   } catch (e) { error.value = e; } finally { busy.value = ''; }
 }
+const path = ref('');
+const sign = reactive({checked: false, noValidation: false, responsible: false});
+const signed = computed(() => path.value === 'registers' || (path.value === 'direct' && sign.checked && sign.noValidation && sign.responsible));
 const STEPS = [['draft', 'Draft'], ['ready', 'Ready'], ['filed', 'Filed'], ['verified', 'Evidence verified']];
 const stepIdx = computed(() => STEPS.findIndex(s => s[0] === (w.value?.filing?.state || 'draft')));
 const locked = computed(() => ['filed', 'verified'].includes(w.value?.filing?.state));
@@ -306,7 +309,26 @@ watch(rid, load);
         <span class="r-badge" :class="{'Overdue': 'r-err', 'Filed': 'r-ok', 'Evidence verified': 'r-ok', 'Evidence pending': 'r-warn'}[w.status] || 'r-info'" data-test="rw-status">{{ w.status }}</span>
       </div>
       <ol class="r-rw-steps" aria-label="Steps"><li v-for="(s, i) in STEPS" :key="s[0]" :class="{done: i < stepIdx, cur: i === stepIdx}">{{ s[1] }}</li></ol>
-      <div class="r-wb-grid">
+      <section class="r-card r-section" aria-labelledby="rw-path-h">
+        <h2 id="rw-path-h">How will this return be prepared?</h2>
+        <p class="r-small">The checks (about 130) run in Registers, not here. A return made from direct entries is only as good as what you type.</p>
+        <div class="r-row r-section-sm">
+          <button type="button" class="r-btn" :class="{'r-primary': path === 'registers'}" @click="path = 'registers'">From Registers data</button>
+          <button type="button" class="r-btn" :class="{'r-primary': path === 'direct'}" @click="path = 'direct'">I will enter it here</button>
+        </div>
+        <template v-if="path === 'registers'">
+          <p class="r-small">Upload the full file in Registers, map it, and run the checks. The advisory lists what is missing. Produce the return from that dataset so the figures have been checked.</p>
+          <RLink class="r-btn r-primary" :to="P.run('sources')">Open Registers and run the checks</RLink>
+        </template>
+        <template v-if="path === 'direct'">
+          <p class="r-small">You are entering figures that Records will not check. Confirm each point before you save or generate.</p>
+          <label class="r-check"><input type="checkbox" v-model="sign.checked" /> I have checked these figures at my end.</label>
+          <label class="r-check"><input type="checkbox" v-model="sign.noValidation" /> I understand the validations run in Registers, not on this screen.</label>
+          <label class="r-check"><input type="checkbox" v-model="sign.responsible" /> I accept that Records is not responsible for figures I enter here. This is not a filing.</label>
+          <p class="r-small r-muted">Prefer the checked path? <RLink :to="P.run('sources')">Upload the full file in Registers</RLink> and produce the return from that data.</p>
+        </template>
+      </section>
+      <div class="r-wb-grid" v-if="signed">
         <div class="r-stack">
           <section class="r-card"><h2>Inputs</h2>
             <ul class="r-small"><li v-for="x in w.inputs" :key="x.domain">{{ x.ok ? '✓' : '✗' }} {{ x.domain }} — {{ x.detail }}</li></ul>
