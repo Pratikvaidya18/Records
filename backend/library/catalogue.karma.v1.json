@@ -8649,7 +8649,7 @@
           "label": "Nature of the industrial establishment",
           "group": "",
           "number": "(3)",
-          "binding": "loc.establishment_type",
+          "binding": "loc.nature_of_work",
           "confidence": 0.8,
           "cell": "C8",
           "col": 3
@@ -13801,7 +13801,7 @@
           "label": "Sickness and accidents",
           "group": "",
           "number": "(4)",
-          "binding": "leave.sl",
+          "binding": "leave.SL",
           "confidence": 0.8,
           "cell": "D11",
           "col": 4
@@ -13811,7 +13811,7 @@
           "label": "Authorized Leave",
           "group": "",
           "number": "(5)",
-          "binding": "leave.el",
+          "binding": "leave.EL",
           "confidence": 0.8,
           "cell": "E11",
           "col": 5
@@ -13851,7 +13851,7 @@
           "label": "Column9",
           "group": "",
           "number": "(9)",
-          "binding": "leave.el.closing",
+          "binding": "leave.EL.closing",
           "confidence": 0.8,
           "cell": "I11",
           "col": 9
@@ -36156,7 +36156,7 @@
           "label": "Applicant- Description",
           "group": "",
           "number": "(4)",
-          "binding": "loc.establishment_type",
+          "binding": "loc.nature_of_work",
           "confidence": 0.8,
           "cell": "D11",
           "col": 4
