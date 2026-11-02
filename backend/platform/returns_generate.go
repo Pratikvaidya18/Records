@@ -116,9 +116,7 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 	}
 	key, ok := s.retgen.RuleKey(*item)
 	if !ok || !s.retgen.Supports(key) {
-		return &apiError{Status: http.StatusUnprocessableEntity, Code: "format_not_supported",
-			Msg:   fmt.Sprintf("no generated file is available yet for %q (%s); see supported_obligations", item.Obligation, item.State),
-			Extra: map[string]any{"supported_obligations": []string{"EPF ECR (monthly)", "ESI contribution (monthly)", "Professional tax (monthly) — Karnataka, Maharashtra"}}}
+		key = "statement"
 	}
 	var ds workforce.Dataset
 	if in.DatasetID == "" {

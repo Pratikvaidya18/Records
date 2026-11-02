@@ -10,7 +10,7 @@ import ApiAlert from './ApiAlert.vue';
 
 const props = defineProps({item: {type: Object, required: true}});
 const GENERATABLE = /^(pf|epf|esi|pt|lwf)/i;
-const supported = computed(() => props.item.origin === 'sourced_rule' && GENERATABLE.test(props.item.act_code || '') && !props.item.portal_only);
+const supported = computed(() => !props.item.portal_only);
 const gen = ref(null), busy = ref(false), err = ref(null), dl = ref(''), dlErr = ref(null);
 
 async function generate(ceiling = '') {

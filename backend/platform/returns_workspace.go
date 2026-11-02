@@ -165,6 +165,8 @@ func (s *Server) rwView(a *authCtx, it workforce.ReturnDue) map[string]any {
 	if s.retgen != nil {
 		if k, ok := s.retgen.RuleKey(it); ok && s.retgen.Supports(k) {
 			view["generator"] = k
+		} else {
+			view["generator"] = "statement"
 		}
 	}
 	forms := []string{}
