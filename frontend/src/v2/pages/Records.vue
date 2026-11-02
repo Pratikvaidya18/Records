@@ -2,7 +2,7 @@
 <script setup>
 // The run workbench: the owner's run stepper (MENU_CONFIG runStepper),
 // Context → Applicability → Sources → Source review → Map fields → Facts and
-// classification → Mandatory checks → Documents → Approval → Processing →
+// classification → Mandatory checks → Requests → Advisory → Documents → Approval → Processing →
 // Preview → Delivery. Route: /records/workspace/runs/:runId/<step>.
 // runId "new" is the run being prepared in this session; once a bundle is
 // generated its id is the run id. The run context lives in the store so it
@@ -59,7 +59,8 @@ function centerStep() { const el = stepNav.value?.querySelector('.cur'); const n
 onMounted(() => nextTick(centerStep));
 watch(idx, () => nextTick(centerStep));
 const prev = computed(() => STEPS[idx.value - 1]);
-// Optional branches (requests, advisory) sit outside the stepper: no step-to-step continue there.
+// Requests (RUN09) and Advisory (RUN10) are optional steps in the stepper; a
+// run without a bundle yet can continue past them to Documents.
 const next = computed(() => idx.value < 0 ? null : STEPS[idx.value + 1]);
 
 const datasets = computed(() => store.datasets || []);
@@ -260,7 +261,7 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
       <button v-if="prev" type="button" class="r-btn" @click="goto(prev.slug)">Back: {{ prev.label }}</button>
       <span class="r-run-bar-gap"></span>
       <span v-if="slug === 'documents'" class="r-small r-muted">Generate the bundle to continue to Processing.</span>
-      <button v-else-if="next && (!needsBundle || (bundleId && slug === 'approval'))" type="button" class="r-btn r-primary" @click="goto(next.slug, bundleId || runId)">Continue to {{ next.label }}</button>
+      <button v-else-if="next && (!needsBundle || slug === 'requests' || (bundleId && slug === 'approval'))" type="button" class="r-btn r-primary" @click="goto(next.slug, bundleId || runId)">Continue to {{ next.label }}</button>
       <RLink v-else-if="slug === 'delivery'" :to="P.repository" class="r-btn">Go to the repository</RLink>
     </div>
   </div>
