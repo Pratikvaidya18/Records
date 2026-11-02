@@ -21,6 +21,11 @@ func (c *run) statement(ctx context.Context) error {
 	if title == "" {
 		title = "Return statement"
 	}
+	if c.req.Entry != nil && len(c.req.Entry.Columns) > 0 {
+		entry := *c.req.Entry
+		entry.TitleLines = append([]string{title, "Prepared from your data, using your published layout. Not a filing."}, entry.TitleLines...)
+		return c.renderStatement(ctx, entry, title)
+	}
 	entry := workforce.FormatEntry{
 		ID: "records-return-statement", Act: c.req.Return.Obligation, ActCode: c.req.Return.ActCode,
 		State: c.req.Return.State, FormCode: "Statement", Title: title,
@@ -55,6 +60,20 @@ func (c *run) statement(ctx context.Context) error {
 		c.res.Lines = append(c.res.Lines, workforce.ReturnMemberLine{Employee: m.EmployeeCode, Included: true})
 	}
 	c.res.Totals["members"] = fmt.Sprint(len(c.recs))
+	return c.renderStatement(ctx, entry, title)
+}
+
+func (c *run) renderStatement(ctx context.Context, entry workforce.FormatEntry, title string) error {
+	emps := make([]workforce.Employee, 0, len(c.recs))
+	months := make([]workforce.MonthRecord, 0, len(c.recs))
+	seen := map[string]bool{}
+	for _, m := range c.recs {
+		months = append(months, *m)
+		if e := c.emps[m.EmployeeCode]; e != nil && !seen[e.Code] {
+			emps = append(emps, *e)
+			seen[e.Code] = true
+		}
+	}
 	res, err := c.g.rend.Render(ctx, workforce.RenderRequest{
 		Entry: entry, Org: c.req.Org, Location: c.req.Location, Period: c.req.Return.Period,
 		Employees: emps, Months: months, Watermark: true,

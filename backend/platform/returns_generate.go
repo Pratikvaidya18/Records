@@ -155,7 +155,8 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 	ctx, cancel := context.WithTimeout(r.Context(), 90*time.Second)
 	defer cancel()
 	req := workforce.ReturnOutputRequest{Return: *item, RuleKey: key, Org: org, Location: loc,
-		Dataset: filterDataset(ds, []workforce.Location{loc}, nil), EPFCeiling: in.EPFCeiling, PreparedAt: s.now()}
+		Dataset: filterDataset(ds, []workforce.Location{loc}, nil), EPFCeiling: in.EPFCeiling, PreparedAt: s.now(),
+		Entry: publishedReturnLayout(s.libFor(a.Org.ID), *item)}
 	if e := s.returnCreditGate(a); e != nil { // phase 2: credits orgs (admin_credits.go)
 		return e
 	}
