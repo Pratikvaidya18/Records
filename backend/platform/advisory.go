@@ -301,17 +301,20 @@ func advisoryPages(rep *advisoryReport, org string) []string {
 		cur.WriteString(block)
 		used += n
 	}
-	add(fmt.Sprintf(`<p class="brand">COMPLY RECORDS</p><h1>Register advisory</h1><p class="meta">Prepared by Karma Management Global Consulting Solutions</p><p class="lbl">%s · read this first</p><p class="meta">%s · dataset %s · wage period %s (%s) · tier %s · prepared %s</p>`,
-		esc(rep.Label), esc(org), esc(fmt.Sprint(rep.Dataset["name"])), esc(rep.Period), esc(rep.Regime), esc(rep.Tier), esc(rep.GeneratedAt.Format("2 Jan 2006 15:04 MST"))), 8)
-	add(`<p class="disc">`+esc(rep.Disclaimer)+`</p>`, lines(rep.Disclaimer, 80)+1)
 	g := rep.Guide
 	if len(g.Steps) == 0 {
 		g = guideFor(rep)
 	}
-	add(`<h2>Your next steps</h2>`, 2)
+	var steps strings.Builder
+	steps.WriteString(`<div class="steps">`)
 	for i, step := range g.Steps {
-		add(fmt.Sprintf(`<p class="sm"><b>%d.</b> %s</p>`, i+1, esc(step)), lines(step, 90)+1)
+		fmt.Fprintf(&steps, `<div class="step"><span class="num">%d</span><p>%s</p></div>`, i+1, esc(step))
 	}
+	steps.WriteString(`</div>`)
+	add(fmt.Sprintf(`<p class="kicker">START HERE</p><h1>Your next steps</h1><p class="lead">Use this page before you rely on the registers.</p><p class="meta"><b>%s</b> · %s · wage period %s · %s pack · prepared %s</p>`,
+		esc(org), esc(fmt.Sprint(rep.Dataset["name"])), esc(rep.Period), esc(rep.Tier), esc(rep.GeneratedAt.Format("2 January 2006"))), 6)
+	add(steps.String(), 2+len(g.Steps)*2)
+	add(`<p class="disc">`+esc(rep.Disclaimer)+`</p>`, lines(rep.Disclaimer, 80)+1)
 	add(`<p class="sm"><b>What was checked.</b> `+esc(g.Covered)+`</p>`, lines(g.Covered, 90)+1)
 	add(`<p class="sm"><b>How to read the marks.</b> `+esc(g.Mark)+`</p>`, lines(g.Mark, 90)+1)
 	add(fmt.Sprintf(`<p><b>Locations:</b> %s</p>`, esc(strings.Join(rep.Locations, ", "))), lines(strings.Join(rep.Locations, ", "), 80)+1)
@@ -398,20 +401,38 @@ func advisoryHTML(rep *advisoryReport, org string) ([]byte, int, error) {
 	if bold, ok := raw["LiberationSans-Bold.ttf"]; ok {
 		fmt.Fprintf(&b, `@font-face{font-family:"L";font-weight:700;src:url(data:font/ttf;base64,%s)}`, base64.StdEncoding.EncodeToString(bold))
 	}
+	logo := base64.StdEncoding.EncodeToString(mailLogoPNG)
 	b.WriteString(`@page p{size:595.28pt 841.89pt;margin:0}body{margin:0;font-family:"L";color:#1d2733;font-kerning:none;font-variant-ligatures:none}
-.pg{page:p;width:595.28pt;height:841.89pt;overflow:hidden;break-after:page;box-sizing:border-box;padding:40pt 44pt 52pt;position:relative}
+.pg{page:p;width:595.28pt;height:841.89pt;overflow:hidden;break-after:page;box-sizing:border-box;padding:28pt 40pt 48pt;position:relative}
 .pg:last-child{break-after:auto}
-.brand{letter-spacing:1.5pt;font-size:9pt;font-weight:700;margin:0 0 6pt;color:#1d2733}
-h1{font-size:18pt;margin:0 0 2pt}h2{font-size:12.5pt;margin:12pt 0 4pt;border-bottom:0.6pt solid #c9d1da;padding-bottom:2pt}h3{font-size:10.5pt;margin:8pt 0 2pt}
-p{font-size:9.5pt;line-height:1.35;margin:0 0 4pt}.sm{font-size:9pt}.src{font-size:8pt;color:#5a6676}.meta{color:#5a6676;font-size:9pt}
-.lbl{display:inline-block;font-weight:700;font-size:10pt;color:#8a3b12;border:1pt solid #e9a08c;padding:2pt 6pt;margin:2pt 0 6pt}
-.disc{background:#fff4ee;border-left:3pt solid #e6671a;padding:5pt 7pt}.sev{font-weight:400;font-size:8.5pt;color:#5a6676}
-table{border-collapse:collapse;width:100%;font-size:8.5pt}td,th{border:0.5pt solid #c9d1da;padding:2pt 4pt;text-align:left}
-.ft{position:absolute;left:44pt;right:44pt;bottom:22pt;font-size:8pt;color:#5a6676;border-top:0.5pt solid #c9d1da;padding-top:4pt}
+.lh{display:flex;justify-content:space-between;align-items:flex-start;gap:16pt}
+.lh img{height:28pt;width:auto}
+.word{font-size:8pt;letter-spacing:1.4pt;color:#34337F;font-weight:700;margin:2pt 0 0}
+.rh{text-align:right;font-size:8pt;letter-spacing:.6pt;color:#1d2733;font-weight:700}
+.prep{font-size:8pt;color:#5a6676;text-align:right;margin:2pt 0 0;font-weight:400}
+.rule{border:0;border-top:1.2pt solid #1d2733;margin:8pt 0 12pt}
+.kicker{letter-spacing:1.2pt;font-size:8pt;font-weight:700;color:#34337F;margin:0}
+h1{font-size:20pt;margin:2pt 0 4pt;color:#1d2733}h2{font-size:12pt;margin:12pt 0 4pt;border-bottom:0.6pt solid #c9d1da;padding-bottom:2pt}h3{font-size:10.5pt;margin:8pt 0 2pt}
+p{font-size:9.5pt;line-height:1.35;margin:0 0 4pt}.lead{color:#3d4a5c}.sm{font-size:9pt}.src{font-size:8pt;color:#5a6676}.meta{color:#3d4a5c;font-size:9pt;margin:0 0 8pt}
+.steps{display:flex;flex-wrap:wrap;gap:8pt 14pt;margin:4pt 0 8pt}
+.step{width:46%;display:flex;gap:6pt;align-items:flex-start}
+.num{font-size:14pt;font-weight:700;color:#34337F;line-height:1}
+.step p{margin:0;font-size:8.5pt}
+.disc{background:#f4f6f8;border-left:3pt solid #34337F;padding:5pt 7pt;font-size:8pt;color:#3d4a5c}
+.sev{font-weight:400;font-size:8.5pt;color:#5a6676}
+table{border-collapse:collapse;width:100%;font-size:8.5pt}td,th{border:0.5pt solid #c9d1da;padding:2pt 4pt;text-align:left}th{background:#f4f6f8}
+.ft{position:absolute;left:40pt;right:40pt;bottom:18pt;font-size:8pt;color:#5a6676;border-top:0.5pt solid #c9d1da;padding-top:4pt;text-align:right}
 .chart td{border:0;padding:2pt 6pt 2pt 0}.bar{display:inline-block;height:8pt;background:#34337F;border-radius:2pt}
 </style></head><body>`)
 	for i, p := range pages {
-		fmt.Fprintf(&b, `<div class="pg">%s<div class="ft">%s · Records · page %d of %d</div></div>`, p, html.EscapeString(advisoryLabel), i+1, len(pages))
+		head := `<div class="lh"><div>`
+		if logo != "" {
+			head += `<img src="data:image/png;base64,` + logo + `" alt="ComplyMgmt.ai"/>`
+		} else {
+			head += `<strong>complymgmt.ai</strong>`
+		}
+		head += `<div class="word">COMPLY RECORDS</div></div><div><div class="rh">REGISTER ADVISORY<br>READ THIS FIRST</div><div class="prep">Prepared by Karma Management Global Consulting Solutions</div></div></div><hr class="rule"/>`
+		fmt.Fprintf(&b, `<div class="pg">%s%s<div class="ft">Section page %d of %d</div></div>`, head, p, i+1, len(pages))
 	}
 	b.WriteString(`</body></html>`)
 	return b.Bytes(), len(pages), nil
