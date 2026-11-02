@@ -55,7 +55,7 @@ test('Still missing: lists items with owner, due and status; a chase records his
   expect(rows).toHaveLength(2);
   expect(rows[0].text()).toContain('Blood group'); expect(rows[0].text()).toContain('Missing'); expect(rows[0].text()).toContain('Meena (client HR)'); expect(rows[0].text()).toContain('never');
   expect(rows[1].text()).toContain('Month');
-  expect(panel.text()).toContain('Nothing is emailed');
+  expect(panel.find('[data-test=sm-email-mode]').text()).toContain('queued in the outbox and not sent');
   // chase only the blood group
   await rows[0].find('input[type=checkbox]').setValue(true);
   await panel.find('[data-test=sm-chase] input[type=date]').setValue('2026-10-01');

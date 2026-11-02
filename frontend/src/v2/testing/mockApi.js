@@ -290,9 +290,9 @@ export function createMockApi(opts = {}) {
     if (typeof rawBody === 'string') { try { body = JSON.parse(rawBody); } catch { body = null; } }
     const r = resolve(method, path);
     if (!r) return json(404, {error: 'no route ' + method + ' ' + path, code: 'not_found'});
-    const isAuthRoute = path.startsWith('/auth/') || path === '/plans' || path === '/validation/rules';
+    const isAuthRoute = path.startsWith('/auth/') || path.startsWith('/public/') || path === '/plans' || path === '/validation/rules'; // /public/: token links, no session or CSRF
     if (!isAuthRoute && !state.authed && !(opts.publicLibrary && path === '/library')) return json(401, {error: 'unauthorized', code: 'unauthorized'});
-    if (method !== 'GET' && !path.startsWith('/auth/') && headers['X-CSRF-Token'] !== state.csrf) return json(403, {error: 'csrf', code: 'csrf'});
+    if (method !== 'GET' && !path.startsWith('/auth/') && !path.startsWith('/public/') && headers['X-CSRF-Token'] !== state.csrf) return json(403, {error: 'csrf', code: 'csrf'});
     return r.fn({body, query, params: r.params, headers});
   }
 

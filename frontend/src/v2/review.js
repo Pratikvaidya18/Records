@@ -78,3 +78,39 @@ export const PORTFOLIO_STAGE = {
   missing_info: {label: 'Missing information', cls: 'r-warn'}, regenerate: {label: 'Generate again', cls: 'r-accent'}, complete: {label: 'Registers ready', cls: 'r-ok'},
 };
 export const portfolioStatus = (params = {}) => api('/portfolio/status' + q(params));
+
+// Delivery of a chase (records-product-gaps). Without SMTP every chase with
+// an address is queued in the outbox and NOT sent; the label says so.
+export const CHASE_DELIVERY = {
+  sent: {label: 'Sent', cls: 'r-ok'},
+  queued_in_outbox: {label: 'Queued in outbox — not sent', cls: 'r-warn'},
+  failed: {label: 'Send failed — in outbox', cls: 'r-err'},
+  copy_only: {label: 'Copy only', cls: 'r-info'},
+};
+export const stopChase = (bundleId, chaseId) => api('/bundles/' + encodeURIComponent(bundleId) + '/chases/' + encodeURIComponent(chaseId) + '/stop', {method: 'POST'});
+export const runRepeatChases = () => api('/chases/run', {method: 'POST'});
+
+// Client request links: a scoped, expiring, revocable link for a client contact.
+export const listRequestLinks = bundleId => api('/bundles/' + encodeURIComponent(bundleId) + '/request-links');
+export const createRequestLink = (bundleId, body) => api('/bundles/' + encodeURIComponent(bundleId) + '/request-links', {method: 'POST', body});
+export const revokeRequestLink = id => api('/request-links/' + encodeURIComponent(id) + '/revoke', {method: 'POST'});
+const pubLink = token => '/public/request-links/' + encodeURIComponent(token);
+export const publicLink = token => api(pubLink(token));
+export const publicAnswer = (token, requestId, body) => api(pubLink(token) + '/requests/' + encodeURIComponent(requestId) + '/answer', {method: 'POST', body});
+export const publicUploadPath = token => pubLink(token) + '/upload';
+
+// Re-run comparison, sign-off and the run's audit trail.
+export const bundleDiff = (bundleId, against) => api('/bundles/' + encodeURIComponent(bundleId) + '/diff' + (against ? '?against=' + encodeURIComponent(against) : ''));
+export const listSignoffs = bundleId => api('/bundles/' + encodeURIComponent(bundleId) + '/signoffs');
+export const createSignoff = (bundleId, body) => api('/bundles/' + encodeURIComponent(bundleId) + '/signoffs', {method: 'POST', body});
+export const bundleTrail = bundleId => api('/bundles/' + encodeURIComponent(bundleId) + '/trail');
+export const SIGNOFF = {
+  signed_off: {label: 'Signed off', cls: 'r-ok'},
+  exceptions: {label: 'Signed off with exceptions', cls: 'r-warn'},
+  not_signed_off: {label: 'Not signed off', cls: 'r-err'},
+};
+
+// Mapping undo and dataset month coverage.
+export const mappingHistory = id => api('/mapping/uploads/' + encodeURIComponent(id) + '/history');
+export const undoMapping = id => api('/mapping/uploads/' + encodeURIComponent(id) + '/undo', {method: 'POST'});
+export const datasetCoverage = (id, from, to) => api('/datasets/' + encodeURIComponent(id) + '/coverage' + (from ? `?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to || from)}` : ''));

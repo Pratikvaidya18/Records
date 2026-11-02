@@ -3,6 +3,7 @@
 import MyApprovals from '../MyApprovals.vue';
 import InputTemplates from '../InputTemplates.vue';
 import SharedLink from '../SharedLink.vue';
+import ClientRequestLink from '../ClientRequestLink.vue';
 import ReviewScreen from './ReviewScreen.vue';
 
 export const B_PAGES = {
@@ -17,5 +18,6 @@ export const B_PAGES = {
   'CL-RUN-11': [ReviewScreen, {kind: 'facts', tab: 'accident'}],
   'CL-RUN-12': [ReviewScreen, {kind: 'facts', tab: 'locations'}],
   shared: [SharedLink],
+  'client-link': [ClientRequestLink],
 };
-export const B_TITLES = {shared: 'Shared file'};
+export const B_TITLES = {shared: 'Shared file', 'client-link': 'Information requested'};
