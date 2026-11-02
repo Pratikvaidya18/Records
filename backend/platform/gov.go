@@ -136,13 +136,26 @@ func (s *Server) registerGovernanceRoutes(rt *router) {
 
 // ---------- guards and helpers ----------
 
-// govGuard: governance content is authored only inside the platform org.
-// A tenant role that somehow carried a governance capability is refused.
+// govGuard: governance content is authored inside the platform org, or by
+// the Karma desk's seeded system administrator and vertical head, who hold
+// the layout and library capabilities and see the governance menu. Neither
+// role can be granted from the people screen (members.go assignable), so no
+// other tenant reaches the editor. A tenant role that somehow carried a
+// governance capability, or a session acting under a support grant, is refused.
 func govGuard(a *authCtx) *apiError {
-	if a == nil || a.Org.Kind != "platform" {
+	if a == nil || (a.Org.Kind != "platform" && !karmaDeskGovernor(a)) {
 		return &apiError{Status: http.StatusForbidden, Code: "platform_only", Msg: "governance is available to the Records platform team only"}
 	}
 	return nil
+}
+
+// karmaDeskGovernor is the Karma desk's own platform_admin or
+// karma_vertical_head, signed in to the desk itself.
+func karmaDeskGovernor(a *authCtx) bool {
+	if a.Grant != nil || a.Org.ID != karmaDeskOrgID || a.User.OrgID != karmaDeskOrgID {
+		return false
+	}
+	return a.Role.ID == "platform_admin" || a.Role.ID == "karma_vertical_head"
 }
 
 func govHashJSON(v any) string {

@@ -121,7 +121,10 @@ function sidebarGroups() {
   const ws = MENUS[access.value.workspace] || MENUS.company;
   const groups = [...MENUS.myspace.groups, ...ws.groups, ...(D_GROUPS[ws.id] || [])];
   if (access.value.role === 'platform_admin' || access.value.role === 'karma_vertical_head') {
-    for (const id of ['consultant', 'company', 'administration', 'governance']) {
+    // Governance (the register and layout builder, the obligation library)
+    // comes straight after the own workspace so it is not buried below the
+    // consultant and company copies of Work, Prepare and Records.
+    for (const id of ['governance', 'consultant', 'company', 'administration']) {
       if (id === ws.id) continue;
       if (MENUS[id]) groups.push(...MENUS[id].groups);
       groups.push(...(D_GROUPS[id] || []));
@@ -149,7 +152,18 @@ export const sidebar = computed(() => {
     id: g.id, label: g.label,
     items: [...new Set([...g.screenIds, ...groupExtras(ws, g)])].filter(allowed)
       .map(id => ({id, label: labelFor(id, SCREENS[id].title), to: screenHref(id), status: statusOf(id)})),
-  })).filter(g => g.items.length);
+  })).filter(g => g.items.length).filter(firstOfItsKind());
 });
+// The system administrator and vertical head merge several menus; a group
+// with the same id and the same items as one already shown is dropped.
+function firstOfItsKind() {
+  const seen = new Set();
+  return g => {
+    const sig = g.id + '|' + g.items.map(i => i.id).join(',');
+    if (seen.has(sig)) return false;
+    seen.add(sig);
+    return true;
+  };
+}
 export const publicMenu = MENUS.public.groups[0].screenIds.map(id => ({id, label: SCREENS[id].title, to: SCREENS[id].proposedRoute}));
 export {OWNER_PARENT}; // phase 2 H: AppShell highlights the menu parent of a detail screen

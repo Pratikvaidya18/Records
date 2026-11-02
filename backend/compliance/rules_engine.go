@@ -388,6 +388,11 @@ func registerLabelMatches(label string, e workforce.FormatEntry) bool {
 		return e.State != "Central"
 	case strings.Contains(l, "clra"):
 		return e.ActCode == "clra" || (e.ActCode == "code_oshwc" && has("contract"))
+	case strings.Contains(l, "register of contractors"):
+		// The principal employer's register listing its contractors (CLRA
+		// Form XII and its Code equivalents), not a contractor's own
+		// "Register of Workmen employed by Contractor".
+		return has("register of contractors", "register of contractor ")
 	case strings.Contains(l, "contractor"):
 		return has("contractor")
 	case strings.Contains(l, "pf"):

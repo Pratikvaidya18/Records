@@ -305,7 +305,7 @@ func dueStatus(due, today string) string {
 
 // addPack extends the calendar with the owner's pack. ruleOf maps the id of
 // each researched item to its rule key.
-func addPack(locs []workforce.Location, periods []string, from, to, today string, items *[]workforce.ReturnDue, unsupported *[]workforce.ReturnUnsupported, ruleOf map[string]string) {
+func addPack(locs []workforce.Location, periods []string, from, to, today, commencement string, items *[]workforce.ReturnDue, unsupported *[]workforce.ReturnUnsupported, ruleOf map[string]string) {
 	type lk struct{ loc, rule string }
 	byRule := map[lk][]int{}
 	for i, it := range *items {
@@ -402,6 +402,11 @@ func addPack(locs []workforce.Location, periods []string, from, to, today string
 			if dm < from || dm > to {
 				continue
 			}
+			if start, ok := repealedCalendarStart(c); ok && commencement != "" && start >= commencement {
+				*unsupported = append(*unsupported, workforce.ReturnUnsupported{LocationID: loc.ID, LocationName: loc.Name, State: loc.State, Obligation: c.Activity + " — " + c.Act,
+					Reason: fmt.Sprintf("Owner calendar row %d (due %s): the Act was repealed by the Labour Codes from %s and the period it covers starts %s, wholly after that; not scheduled — file the Code return instead.", c.Row, c.DueDate, commencement, start)})
+				continue
+			}
 			prov := calProv(c)
 			act := packActCode(c.Family)
 			if rk := calendarRule(c, loc.State); rk != "" {
@@ -487,4 +492,58 @@ func calItem(c packCalendar, loc workforce.Location, act, today string, prov wor
 // PackInfo describes the encoded owner pack (for docs and tests).
 func PackInfo() (version, workbook, sha string, statutory, calendar, coverage int) {
 	return pack.Version, pack.Workbook, pack.WorkbookSHA256, len(pack.Statutory), len(pack.Calendar), len(pack.Coverage)
+}
+
+// Acts repealed by the four Labour Codes (s.142 OSH Code, s.164 SS Code,
+// s.69 Wages Code, s.104 IR Code) whose returns the owner's 2026 calendar
+// still lists. ESI and EPF are left out: their schemes and portal filings
+// continue under the SS Code. Consolidated multi-Act returns are left out too.
+var repealedCalendarActs = []string{
+	"factories act, 1948", "minimum wages act", "payment of wages act", "paymemt of wages act",
+	"maternity benefit act", "payment of bonus act", "employee compensation act", "employees' compensation act",
+	"workmen's compensation act", "employment exchange", "contract labour", "inter-state migrant",
+	"building and other construction", "equal remuneration act", "payment of gratuity act",
+	"industrial disputes act", "trade unions act", "industrial employment (standing orders)",
+	"plantations labour act", "mines act", "motor transport workers", "beedi and cigar",
+	"sales promotion employees", "working journalists", "dock workers", "cine-workers",
+	"unorganised workers social security",
+}
+
+// repealedCalendarStart gives the first day of the period a dated calendar
+// entry of a repealed Act covers (reckoned back from its due month by the
+// frequency in its activity), and false when the Act is not repealed or the
+// frequency is unknown. Entries whose period starts on/after the Codes'
+// commencement are not scheduled; ones that cover pre-Code wage periods
+// (e.g. the 2025 annual return due in January 2026) still are.
+func repealedCalendarStart(c packCalendar) (string, bool) {
+	act := strings.ToLower(c.Act)
+	repealed := false
+	for _, a := range repealedCalendarActs {
+		if strings.Contains(act, a) {
+			repealed = true
+			break
+		}
+	}
+	if !repealed || len(c.DueDate) < 7 {
+		return "", false
+	}
+	activity := strings.ToLower(c.Activity)
+	months := 0
+	switch {
+	case strings.Contains(activity, "quarterly") || strings.HasPrefix(activity, "er-1"):
+		months = 3
+	case strings.Contains(activity, "half yearly") || strings.Contains(activity, "half-yearly"):
+		months = 6
+	case strings.Contains(activity, "annual"):
+		months = 12
+	case strings.Contains(activity, "monthly") || strings.Contains(activity, "remittance"):
+		months = 1
+	default:
+		return "", false
+	}
+	t, err := time.Parse("2006-01", c.DueDate[:7])
+	if err != nil {
+		return "", false
+	}
+	return t.AddDate(0, -months, 0).Format("2006-01-02"), true
 }

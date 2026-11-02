@@ -49,7 +49,7 @@ type docModel struct {
 	Money     []bool     // per column
 	Totals    []string   // per column, nil when no totals row
 	Mode      string
-	EmptyNote string // printed in place of rows when an event/overtime register has no entries
+	EmptyNote string // printed in place of rows when a register has no entries
 	Missing   []workforce.MissingFact
 	Unknown   []string // bindings the renderer does not understand
 	Withheld  []string // money columns whose total is withheld because a value is missing
@@ -1027,6 +1027,19 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 		}
 		if hasMat && len(bases) > 0 && !matCase {
 			addMissing("maternity entries", "mat", "", "value_not_supplied")
+		}
+		if len(ctxs) == 0 {
+			// Nobody qualifies (a register of women with no woman, of
+			// migrant workmen with none): say so instead of an empty grid.
+			who := "No employee qualifies for this register"
+			switch {
+			case womenOnlyRe.MatchString(strings.ToLower(e.Title)):
+				who = "No woman employee (gender F)"
+			case isMigrantRegister(e):
+				who = "No inter-State migrant workman (home state supplied and different)"
+			}
+			m.EmptyNote = who + " in the data supplied for " + res.periodTxt + "."
+			addMissing("entries", "emp", "", "value_not_supplied")
 		}
 	}
 	for i, rc := range ctxs {
