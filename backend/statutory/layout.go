@@ -15,7 +15,7 @@ import (
 )
 
 // LayoutVersion identifies the page planner and HTML writer in manifests.
-const LayoutVersion = "statutory-layout-1.2"
+const LayoutVersion = "statutory-layout-1.3"
 
 // Palette (docs/project/CONTRACTS_V2.md "Visual style").
 const (
@@ -27,9 +27,9 @@ const (
 	// footer marker: Karma indigo, the app's accent colour (frontend/src/main.js).
 	// It replaced a grey #9AA0A8 rule with a short orange #E6671A accent.
 	colLine = "#34337F"
-	// wmOpacity lightens the K watermark (its PNG is already ~3.9% alpha),
-	// so the printed mark is about 2%.
-	wmOpacity  = "0.5"
+	// wmOpacity lightens the K watermark (its PNG alpha is 10/255, ~3.9%),
+	// so the printed mark is about 2.9% (0.75 × 3.92%).
+	wmOpacity  = "0.75"
 	pad        = 2.5 // horizontal cell padding, pt
 	vpad       = 2.0 // vertical cell padding, pt
 	pageSlack  = 10.0

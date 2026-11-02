@@ -420,8 +420,8 @@ func TestHTMLEscapingCSPAndWatermark(t *testing.T) {
 	if regexp.MustCompile(`(?i)#(34337F|1f4e79|0000ff|24486b)`).MatchString(rest) {
 		t.Error("blue used beyond the rule and footer marker")
 	}
-	// The K mark is printed lighter than its PNG alpha (opacity 0.5).
-	if !regexp.MustCompile(`\.wm\{[^}]*;opacity:0\.5\}`).MatchString(h) || !strings.Contains(h, `<div class="wm"></div>`) {
+	// The K mark is printed lighter than its PNG alpha (opacity 0.75, ~2.9%).
+	if !regexp.MustCompile(`\.wm\{[^}]*;opacity:0\.75\}`).MatchString(h) || !strings.Contains(h, `<div class="wm"></div>`) {
 		t.Error("watermark opacity missing")
 	}
 	req.Watermark = false
