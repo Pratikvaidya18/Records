@@ -34,7 +34,7 @@ func TestCatalogueFormatsPrintWithData(t *testing.T) {
 			failed++
 			continue
 		}
-		html := string(res.PDF)
+		html := strings.Join(strings.Fields(string(res.PDF)), " ")
 		wantsName := bindsEmployee(e)
 		if !wantsName {
 			other++
@@ -59,10 +59,17 @@ func TestCatalogueFormatsPrintWithData(t *testing.T) {
 }
 
 func bindsEmployee(e workforce.FormatEntry) bool {
+	event := false
+	name := false
 	for _, c := range e.Columns {
+		if strings.HasPrefix(c.Binding, "event.") {
+			event = true
+		}
 		if strings.HasPrefix(c.Binding, "emp.name") || strings.HasPrefix(c.Binding, "emp.code") {
-			return true
+			name = true
 		}
 	}
-	return false
+	// A fines, advance or deduction register lists a person only when that
+	// event exists. No event means an empty form, which is correct.
+	return name && !event
 }
