@@ -19,7 +19,8 @@ import './review.css';
 import {api} from '../../api.js';
 import {can, P} from '../../nav.js';
 import {refreshDatasets, refreshLocations, setRunDataset, store} from '../../store.js';
-import {SOURCE_LABEL, SOURCE_CLASS, DATA_TYPE_LABEL} from '../../review.js';
+import {SOURCE_LABEL, SOURCE_CLASS, DATA_TYPE_LABEL, mappingHistory, undoMapping} from '../../review.js';
+const saved = ref(null); // saved-change history of the open file (server side)
 
 const emit = defineEmits(['converted']);
 const batch = ref('');
@@ -105,6 +106,20 @@ function openView(v) {
   tplId.value = v.template?.id || '';
   cursor.value = 0;
   show.value = 'open';
+  loadSaved();
+}
+async function loadSaved() {
+  if (!sel.value) return;
+  try { saved.value = await mappingHistory(sel.value.id); } catch { saved.value = null; }
+}
+async function undoSaved() {
+  busy.value = true; error.value = null;
+  try {
+    const r = await undoMapping(sel.value.id);
+    openView(await api('/mapping/uploads/' + sel.value.id));
+    notice.value = 'Undid the saved change: ' + r.undone + '.';
+    await loadBatch();
+  } catch (e) { error.value = e; } finally { busy.value = false; }
 }
 async function openFile(id) {
   error.value = null;
@@ -195,7 +210,7 @@ const body = () => ({mappings: mappings.value, transforms: transforms.value, def
 
 async function saveDraft() {
   busy.value = true; error.value = null; issues.value = [];
-  try { await api('/mapping/uploads/' + sel.value.id, {method: 'PATCH', body: body()}); notice.value = 'Draft mapping saved for ' + sel.value.filename + '.'; await loadBatch(); }
+  try { await api('/mapping/uploads/' + sel.value.id, {method: 'PATCH', body: body()}); notice.value = 'Draft mapping saved for ' + sel.value.filename + '.'; await loadBatch(); await loadSaved(); }
   catch (e) { error.value = e; issues.value = e.body?.errors || []; } finally { busy.value = false; }
 }
 async function convert(dryRun) {
@@ -380,10 +395,14 @@ function setLookup(c, text) {
         <p class="r-small" data-test="map-gate"><strong>Mandatory mapped: {{ neededMet.length }}/{{ needed.length }}</strong> · Conflicts: {{ conflicts }} · Locations still unmatched: {{ locationGaps }}<template v-if="neededMet.length < needed.length"> · missing {{ needed.filter(k => !neededMet.includes(k)).join(', ') }}</template></p>
         <div class="r-row rv-sticky-actions">
           <button type="button" class="r-btn" :disabled="busy" @click="saveDraft">Save draft</button>
+          <button v-if="saved?.can_undo" type="button" class="r-btn r-ghost" :disabled="busy" data-test="map-undo-saved" :title="'Undo: ' + saved.changes[0]?.summary" @click="undoSaved">Undo last saved change</button>
           <button type="button" class="r-btn" :disabled="busy || conflicts > 0 || locationGaps > 0" @click="convert(true)">Validate</button>
           <button type="button" class="r-btn r-primary" :disabled="busy || conflicts > 0 || locationGaps > 0 || !can('source.write')" @click="convert(false)">{{ multi ? 'Convert all files to a dataset' : 'Convert to a dataset' }}</button>
           <label class="r-field r-m0"><span class="r-sr">Dataset name</span><input v-model="tplForm.datasetName" placeholder="Dataset name (optional)" /></label>
         </div>
+        <details v-if="saved?.changes?.length" class="r-small" data-test="map-saved-history"><summary>Saved changes ({{ saved.changes.length }})</summary>
+          <ol><li v-for="c in saved.changes" :key="c.step">{{ c.summary }} — {{ c.changed_by_name || 'someone' }}, {{ new Date(c.changed_at).toLocaleString() }}</li></ol>
+        </details>
         <details class="r-soft-card">
           <summary>Save these headings for the next file</summary>
           <fieldset class="r-stack" aria-labelledby="mp-tpl-h">

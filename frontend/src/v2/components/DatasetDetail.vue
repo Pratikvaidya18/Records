@@ -5,6 +5,8 @@ import ApiAlert from './ApiAlert.vue';
 import {api} from '../api.js';
 import {locationName} from '../store.js';
 import {num, dec, periodLabel, sortPeriods, dateLabel} from '../constants.js';
+import {datasetCoverage} from '../review.js';
+const cov = ref(null); // month coverage per site (no-upload months flagged)
 
 const props = defineProps({id: {type: String, required: true}, embedded: {type: Boolean, default: false}});
 const ds = ref(null);
@@ -21,6 +23,7 @@ onMounted(async () => {
     ds.value = await api(`/datasets/${encodeURIComponent(props.id)}`);
     period.value = sortPeriods(ds.value?.periods).at(-1) || '';
   } catch (e) { error.value = e; }
+  try { cov.value = await datasetCoverage(props.id); } catch { cov.value = null; }
 });
 watch([q, loc, period, tab], () => { page.value = 0; });
 
@@ -55,6 +58,16 @@ const sumMap = m => Object.values(m || {}).filter(v => v !== '').length;
       <div class="r-period-strip" role="list" aria-label="Periods in this dataset">
         <span v-for="p in sortPeriods(ds.periods)" :key="p" role="listitem" class="r-badge r-outline">{{ periodLabel(p) }} · {{ periodCounts[p] || 0 }} records</span>
       </div>
+
+      <details v-if="cov?.sites?.length" class="r-section-b" data-test="ds-coverage" :open="cov.no_upload_count > 0">
+        <summary class="r-small">Month coverage<span v-if="cov.no_upload_count" class="r-badge r-err r-xs" data-test="ds-no-upload"> {{ cov.no_upload_count }} site-month(s) with no upload</span><span v-else class="r-badge r-ok r-xs"> every month has data</span></summary>
+        <div class="r-table-wrap" tabindex="0" role="region" aria-label="Month coverage"><table class="r-table r-small">
+          <thead><tr><th scope="col">Site</th><th v-for="p in cov.periods" :key="p" scope="col">{{ periodLabel(p) }}</th></tr></thead>
+          <tbody><tr v-for="st in cov.sites" :key="st.location_id"><td>{{ st.location_name }}</td>
+            <td v-for="m in st.months" :key="m.period" :data-cov="st.location_id + '|' + m.period"><span v-if="m.status === 'uploaded'" class="r-badge r-ok r-xs" :title="m.employees + ' employee(s)'">{{ m.rows }} rows</span><span v-else class="r-badge r-err r-xs">No upload</span></td></tr></tbody>
+        </table></div>
+        <p class="r-xs r-muted">{{ cov.note }}</p>
+      </details>
 
       <div class="r-card r-flush">
         <div class="r-card-head r-ds-tools">

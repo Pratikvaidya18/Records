@@ -23,6 +23,7 @@ import MappingStep from '../components/review/MappingStep.vue';
 import FactsStep from '../components/review/FactsStep.vue';
 import RequestsStep from '../components/review/RequestsStep.vue';
 import AdvisoryStep from '../components/review/AdvisoryStep.vue';
+import RunReviewPanel from '../components/review/RunReviewPanel.vue';
 import ApprovalStep from '../components/review/ApprovalStep.vue';
 import DeliveryStep from '../components/review/DeliveryStep.vue';
 import {api} from '../api.js';
@@ -229,7 +230,10 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
 
     <!-- 10–12 Processing / Preview / Delivery -->
     <template v-else-if="needsBundle">
-      <ApprovalStep v-if="bundleId && slug === 'approval'" :bundle-id="bundleId" :key="'ap' + bundleId" />
+      <template v-if="bundleId && slug === 'approval'">
+        <ApprovalStep :bundle-id="bundleId" :key="'ap' + bundleId" />
+        <RunReviewPanel :bundle-id="bundleId" :key="'rr' + bundleId" />
+      </template>
       <RequestsStep v-else-if="bundleId && slug === 'requests'" :bundle-id="bundleId" :key="'rq' + bundleId" />
       <template v-else-if="bundleId && slug === 'delivery'">
         <BundleView :id="bundleId" :key="bundleId + slug" view="package" @next="goto(next.slug, bundleId)" />
