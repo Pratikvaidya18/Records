@@ -52,6 +52,11 @@ func init() {
 			add = append(add, "audit.platform")
 		case "support_operator":
 			add = append(add, "audit.read")
+		case "auditor", "reviewer":
+			// sign-off on a run (bundle_review.go). Added here, after
+			// roles.go's init, so it does not count as a working capability
+			// there: an auditor still cannot open a service request.
+			add = append(add, "audit.signoff")
 		}
 		d.Caps = caps(d.Caps, add)
 		roleTable[id] = d
