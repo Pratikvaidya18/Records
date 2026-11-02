@@ -87,6 +87,7 @@ func prepareWith(req workforce.RenderRequest, setup PageSetup) (*document, error
 		return nil, blocked("INVALID_FORMAT", "entry.id", "The format entry has no id.")
 	}
 	req.Entry = completeDayColumns(req.Entry, req.Period)
+	req.Entry.FooterLines = printedFooterLines(req.Entry.FooterLines) // caveats.go: no provenance labels on the register
 	m, err := buildModel(req)
 	if err != nil {
 		return nil, blocked("INVALID_PERIOD", "period", err.Error())

@@ -437,7 +437,7 @@ type RenderRequest struct {
 	History []MonthRecord
 	// Watermark adds the Karma K mark. Status is printed in the page footer.
 	Watermark  bool
-	Status     string // e.g. "Prepared from client data · not legally certified"
+	Status     string // data warnings printed in the page footer (no disclaimer)
 	PreparedAt time.Time
 }
 

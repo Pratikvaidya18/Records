@@ -15,7 +15,7 @@ Every step below runs against the real stack: Vue UI → Go API → compliance e
 | Minimum wages | Haryana (from 1 Apr 2026) and Maharashtra shops Zone I (Jul–Dec 2026) come from research, corroborated by secondary sources. **Karnataka and Tamil Nadu are a labelled SAMPLE table.** Every other state and period is reported as "not checked". |
 | Labour Code register formats | **Blocked**: official column lists were not obtainable. States keep their pre-code formats until their final Code rules are recorded. Output says so on each item. |
 | Bilingual English–Kannada Form T | **Blocked**: the supplied Form T files are English-only. Kannada **names** render correctly. |
-| Legal qualification of outputs | **Not established**: every output says "not legally certified". |
+| Legal qualification of outputs | **Not established**: the bundle README says "not legally certified"; the registers themselves print no disclaimer. |
 
 ## Scenario matrix
 

@@ -404,7 +404,7 @@ func TestBundleJobProgressZipAndPartialFailure(t *testing.T) {
 		}
 	}
 	for _, rq := range e.rend.requests() {
-		if !rq.Watermark || rq.Status != "Prepared from client data · not legally certified" {
+		if !rq.Watermark || strings.Contains(rq.Status, "not legally certified") || strings.Contains(rq.Status, "Prepared from client data") { // registers carry no disclaimer
 			t.Fatalf("render request flags %+v", rq)
 		}
 		for _, m := range rq.Months {

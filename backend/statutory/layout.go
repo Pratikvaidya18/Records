@@ -15,7 +15,7 @@ import (
 )
 
 // LayoutVersion identifies the page planner and HTML writer in manifests.
-const LayoutVersion = "statutory-layout-1.1"
+const LayoutVersion = "statutory-layout-1.2"
 
 // Palette (docs/project/CONTRACTS_V2.md "Visual style").
 const (

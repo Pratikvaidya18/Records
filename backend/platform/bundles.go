@@ -21,6 +21,9 @@ import (
 	"interim-registers/workforce"
 )
 
+// bundleStatusText heads the bundle README. It is not printed on the
+// registers: their page footer carries only the data warnings (anomalies,
+// renamed place, omitted trainees) and the page number.
 const bundleStatusText = "Prepared from client data · not legally certified"
 const maxBundleItems = 2000
 
@@ -272,10 +275,8 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	// phase 2 Q: an unchanged item of the previous version is reused by its input hash (bundle_output.go)
-	status := bundleStatusText
-	if warn != "" {
-		status = bundleStatusText + " · " + warn
-	}
+	// The register footer prints data warnings only, no disclaimer.
+	status := warn
 	return s.renderOrReuse(govRenderPage(ctx, page), b, it, page, workforce.RenderRequest{ // phase 2 D: builder page setup
 		// phase 2 A: Org is the location's legal employer (entities.go)
 		Entry: entry, Org: s.employerOrg(org, loc), Location: loc, Period: it.Period, Employees: emps, Months: months, History: history,

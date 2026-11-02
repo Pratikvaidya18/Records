@@ -19,6 +19,54 @@ from openpyxl.cell.cell import MergedCell
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.writer.excel import ExcelWriter
+
+# Source-verification labels of the format library ("Official source verified",
+# "Karma format - not yet verified vs official", "DRAFT rules (3rd-party gazette
+# copy) - not in force", "Status: ..."). They are provenance, not register
+# content, so a filled Karma Pack sheet does not print them (caveats.go has the
+# same list for the PDF). Applicability such as "Draft rules - not in force" stays.
+PROVENANCE = re.compile(
+    r"^(official source verified|official source \(ocr text\) - verify|official gazette \(.+\)"
+    r"|gazette copy \(.+\)|draft rules \(.+\) - not in force"
+    r"|karma format - not yet verified( vs official| against official source)?|status: *(karma format|official|draft rules|gazette).*)$",
+    re.I)
+PIPE = re.compile(r"\s+\|\s+")
+
+
+def strip_provenance_text(text):
+    """Drop provenance fields (" | "-separated) and parts (" · "-separated)."""
+    if not isinstance(text, str):
+        return text
+    parts = []
+    for part in text.split(" · "):
+        seps = PIPE.findall(part)
+        fields = PIPE.split(part)
+        kept = [f for f in fields if not PROVENANCE.match(f.strip())]
+        if len(kept) == len(fields):
+            parts.append(part)
+        elif kept:
+            parts.append((seps[0] if seps else " | ").join(kept))
+    return " · ".join(parts)
+
+
+def strip_provenance(ws, notes):
+    changed = 0
+    for row in ws.iter_rows():
+        for c in row:
+            if isinstance(c.value, str) and not isinstance(c, MergedCell):
+                v = strip_provenance_text(c.value)
+                if v != c.value:
+                    c.value = v
+                    changed += 1
+    for hf in (ws.oddFooter, ws.evenFooter, ws.firstFooter, ws.oddHeader, ws.evenHeader, ws.firstHeader):
+        for part in (hf.left, hf.center, hf.right):
+            if part.text:
+                v = strip_provenance_text(part.text)
+                if v != part.text:
+                    part.text = v
+                    changed += 1
+    if changed:
+        notes.append("source-verification labels not printed: %d cell/footer text(s)" % changed)
 from zipfile import ZIP_DEFLATED, ZipFile
 
 NUM_RE = re.compile(r"^-?\d+(\.\d+)?$")
@@ -142,6 +190,7 @@ def fill_template(req, notes):
             if other is not ws:
                 wb.remove(other)
         wb.active = 0
+        strip_provenance(ws, notes)
     if req.get("cards"):
         # One copy of the form sheet per card (employee), filled in place.
         sheets = [ws] + [wb.copy_worksheet(ws) for _ in req["cards"][1:]]
