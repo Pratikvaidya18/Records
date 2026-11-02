@@ -35,7 +35,7 @@ const layouts = ref([]);
 const loading = ref(true);
 const error = ref(null);
 const notice = ref('');
-const start = reactive({mode: '', title: '', q: '', results: [], picked: '', file: null, sheets: null, sheet: '', heading: 0, group: 0, busy: false, paste: '', headings: [], readNote: ''});
+const start = reactive({mode: '', kind: 'register', title: '', q: '', results: [], picked: '', file: null, sheets: null, sheet: '', heading: 0, group: 0, busy: false, paste: '', headings: [], readNote: ''});
 
 async function loadRefs() {
   const [f, t] = await Promise.all([g('/fields'), g('/test-datasets')]);
@@ -55,7 +55,7 @@ async function searchFormats() {
 async function createFrom(mode) {
   start.busy = true; error.value = null;
   try {
-    const body = mode === 'copy' ? {start: 'copy', format_id: start.picked, title: start.title} : {start: 'blank', title: start.title};
+    const body = mode === 'copy' ? {start: 'copy', format_id: start.picked, title: start.title, kind: start.kind} : {start: 'blank', title: start.title, kind: start.kind};
     const l = await g('/layouts', {method: 'POST', body});
     open(l.id, 'scope');
   } catch (e) { error.value = e; } finally { start.busy = false; }
@@ -367,6 +367,14 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
     <template v-if="!route.query.layout">
       <section v-if="write" class="r-card gb-start" aria-labelledby="gb-start-h">
         <h2 id="gb-start-h">Start a new layout</h2>
+        <p class="r-small">A register, a return, or an abstract. You can copy one and keep it for one client, or publish it as the standard. A second language is a heading you type. This does not translate.</p>
+        <label class="r-field"><span>What is this?</span>
+          <select v-model="start.kind" aria-label="Document kind">
+            <option value="register">Register</option>
+            <option value="return">Return</option>
+            <option value="notice">Abstract or display notice</option>
+            <option value="statement">Statement</option>
+          </select></label>
         <div class="gb-start-grid">
           <button type="button" class="gb-choice" :class="{on: start.mode === 'copy'}" @click="start.mode = 'copy'"><strong>Start from an existing format</strong><span>Copy a format from the library. Its printed headings are legal text and stay flagged if you change them.</span></button>
           <button type="button" class="gb-choice" :class="{on: start.mode === 'import'}" @click="start.mode = 'import'"><strong>Import an owner XLSX sheet</strong><span>Read the column headings from the company's own register. Suggested fields must be confirmed.</span></button>

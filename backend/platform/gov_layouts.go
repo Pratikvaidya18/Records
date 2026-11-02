@@ -167,6 +167,7 @@ type govCreateLayoutReq struct {
 	Start       string `json:"start"` // blank | copy
 	FormatID    string `json:"format_id"`
 	Title       string `json:"title"`
+	Kind        string `json:"kind"` // register | return | notice | statement
 	Scope       string `json:"scope"`
 	TargetOrgID string `json:"target_org_id"`
 	// Replace publishes the copy under the source format's own id (to fix
@@ -231,6 +232,18 @@ func (s *Server) govApplyScope(l *GovLayout, scope, target string) *apiError {
 	return nil
 }
 
+func govLayoutKind(k string) string {
+	switch k {
+	case "return", "notice", "abstract", "statement", "card", "slip":
+		if k == "abstract" {
+			return "notice"
+		}
+		return k
+	default:
+		return "register"
+	}
+}
+
 func (s *Server) handleGovCreateLayout(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	if e := govGuard(a); e != nil {
 		return e
@@ -245,10 +258,11 @@ func (s *Server) handleGovCreateLayout(w http.ResponseWriter, r *http.Request, _
 	switch req.Start {
 	case "blank", "":
 		origin.Kind = "blank"
-		entry = workforce.FormatEntry{Title: strings.TrimSpace(req.Title), Regime: "pre_code", Kind: "register", Frequency: "monthly", Language: "en",
+		kind := govLayoutKind(req.Kind)
+		entry = workforce.FormatEntry{Title: strings.TrimSpace(req.Title), Regime: "pre_code", Kind: kind, Frequency: "monthly", Language: "en",
 			Orientation: "landscape", EstTypes: []string{}, Columns: []workforce.Column{}, HeaderFields: []workforce.HeaderField{}, TitleLines: []string{}, FooterLines: []string{}}
 		if entry.Title == "" {
-			entry.Title = "Untitled register"
+			entry.Title = "Untitled " + kind
 		}
 	case "copy":
 		src, ok := s.gov.global.Get(req.FormatID)
@@ -256,6 +270,9 @@ func (s *Server) handleGovCreateLayout(w http.ResponseWriter, r *http.Request, _
 			return errf(http.StatusUnprocessableEntity, "unknown_format", "choose an existing format to start from")
 		}
 		entry = govCloneEntry(src)
+		if k := govLayoutKind(req.Kind); req.Kind != "" {
+			entry.Kind = k
+		}
 		b := govCloneEntry(src)
 		base = &b
 		origin.FormatID = src.ID

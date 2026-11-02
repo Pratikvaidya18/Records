@@ -13,6 +13,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"net/http"
+	"sort"
 	"strings"
 	"sync"
 
@@ -78,10 +79,16 @@ func (s *Server) rwReferenceFor(it workforce.ReturnDue) map[string]any {
 	}
 	var master, logic, checklist []map[string]any
 	for _, m := range d.Master {
-		if rrStr(m, "act_key") == act && (rrStr(m, "state_scope") == "Common" || rrStr(m, "state_scope") == it.State) && len(master) < 4 {
+		sameAct := rrStr(m, "act_key") == act || strings.Contains(strings.ToLower(rrStr(m, "applicable_act")), strings.ToLower(it.ActCode))
+		sameState := rrStr(m, "state_scope") == "Common" || rrStr(m, "state_scope") == "Central" || rrStr(m, "state_scope") == it.State
+		if sameAct && sameState && len(master) < 4 {
 			master = append(master, m)
 		}
 	}
+	// Prefer the row for this state, so a Code form is not hidden behind a Common row.
+	sort.SliceStable(master, func(i, j int) bool {
+		return rrStr(master[i], "state_scope") == it.State && rrStr(master[j], "state_scope") != it.State
+	})
 	for _, m := range d.Logic {
 		if rrStr(m, "act_key") == act && len(logic) < 2 {
 			logic = append(logic, m)
