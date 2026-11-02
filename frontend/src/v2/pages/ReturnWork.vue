@@ -177,6 +177,7 @@ async function askKarma() {
 const path = ref('');
 const sign = reactive({checked: false, noValidation: false, responsible: false});
 const signed = computed(() => path.value === 'registers' || (path.value === 'direct' && sign.checked && sign.noValidation && sign.responsible));
+const regime = computed(() => (w.value?.reference?.master || [])[0] || null);
 const filingPath = computed(() => {
   const m = (w.value?.reference?.master || [])[0] || {};
   const online = String(m.online_filing_available || '').toUpperCase();
@@ -323,6 +324,8 @@ watch(rid, load);
         <h2 id="rw-file-h">How to file this</h2>
         <p class="r-small">{{ filingPath.note }}</p>
         <p class="r-small"><strong>{{ filingPath.mode }}</strong> · {{ w.return.state || 'jurisdiction not recorded' }} · {{ w.return.authority || 'authority not recorded' }}</p>
+        <p v-if="regime" class="r-small"><strong>{{ regime.regime }}</strong><template v-if="regime.applicable_from"> · from {{ regime.applicable_from }}</template><template v-if="regime.applicable_to"> · up to {{ regime.applicable_to }}</template></p>
+        <p v-if="regime?.supersedes" class="r-small r-muted">{{ regime.supersedes }}</p>
         <ol class="r-small">
           <li v-for="(s, i) in filingPath.steps" :key="i">{{ s }}</li>
         </ol>
