@@ -240,7 +240,7 @@ func (s *Server) opsItems(queue string, c opsClient) []opsItem {
 					continue
 				}
 				t := r.CreatedAt
-				out = append(out, mk("ir:"+r.ID, "Missing information: "+r.Title, fmt.Sprintf("%d values asked, status %s, due %s.", len(r.Items), r.Status, svcOrDash(r.DueDate)), "medium", &t, "/records/workspace/runs/"+r.BundleID+"/missing"))
+				out = append(out, mk("ir:"+r.ID, "Missing information: "+r.Title, fmt.Sprintf("%d values asked, status %s, due %s.", len(r.Items), r.Status, svcOrDash(r.DueDate)), "medium", &t, "/records/workspace/runs/"+r.BundleID+"/requests"))
 			}
 		}
 		if bs, err := s.repo.ListBundles(org.ID); err == nil && len(bs) > 0 {
