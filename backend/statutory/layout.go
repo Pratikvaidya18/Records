@@ -900,7 +900,7 @@ table.g td.note{text-align:center;color:%s;font-style:normal}
 .sig.one{justify-content:flex-end}
 .card{overflow:hidden}
 .cut{height:%spt;border-top:0.5pt dashed %s;margin-top:%spt}
-.pf{position:absolute;z-index:1;left:%spt;width:%spt;bottom:12pt;font-size:%spt;line-height:%spt;color:%s;white-space:pre}
+.pf{position:absolute;z-index:1;left:%spt;width:%spt;bottom:12pt;font-size:%spt;line-height:%spt;color:%s;white-space:pre-wrap}
 .pf b{display:inline-block;width:4pt;height:4pt;background:%s;margin-right:4pt;vertical-align:middle}
 `, strings.Join(families, ","), colText, pc.CSS, f2(W), f2(H), f2(pc.ML), f2(pc.MT), f2(lp.ContentW), colRule, colOrange,
 		f2(pc.Body), f2(lineH(pc.Body, false)), colBorder,

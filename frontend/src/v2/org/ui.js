@@ -14,7 +14,7 @@ export const REG_LABEL = {
   pf_code: 'PF establishment code', esi_code: 'ESIC employer code', factory_licence: 'Factory licence number', se: 'Shops & Establishments registration',
   clra_licence: 'CLRA contractor licence', clra_pe_registration: 'CLRA principal employer registration', bocw_registration: 'BOCW registration',
   bocw_cess: 'BOCW cess details', pt_registration: 'Professional tax registration', lwf_registration: 'Labour welfare fund registration',
-  clra_rc: 'CLRA registration certificate (principal employer)', ismw_licence: 'ISMW licence', pf_subcode: 'PF sub-code', esi_subcode: 'ESIC sub-code',
+  clra_rc: 'CLRA registration certificate (principal employer)', ismw_licence: 'ISMW licence', pf_subcode: 'PF sub-code', esi_subcode: 'ESIC sub-code', pe_site_code: 'Principal employer site code',
 };
 // The order CL-COMP-02 lists the compliance ids in.
 export const COMPANY_REG_KEYS = ['pf_code', 'esi_code', 'factory_licence', 'se', 'clra_pe_registration', 'bocw_registration', 'bocw_cess', 'pt_registration', 'lwf_registration'];

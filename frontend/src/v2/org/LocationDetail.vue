@@ -48,7 +48,7 @@ async function load() {
   } catch (e) { error.value = e; }
   finally { loading.value = false; initial = JSON.stringify(f); }
 }
-const REG_FALLBACK = {se: 1, factory_licence: 1, clra_licence: 1, clra_rc: 1, bocw_registration: 1, bocw_cess: 1, ismw_licence: 1, pf_code: 1, pf_subcode: 1, esi_code: 1, esi_subcode: 1, pt_registration: 1, lwf_registration: 1};
+const REG_FALLBACK = {se: 1, factory_licence: 1, clra_licence: 1, clra_rc: 1, bocw_registration: 1, bocw_cess: 1, ismw_licence: 1, pf_code: 1, pf_subcode: 1, esi_code: 1, esi_subcode: 1, pt_registration: 1, lwf_registration: 1, pe_site_code: 1};
 function fill(l) {
   const p = l.profile;
   Object.assign(f, blank(), {code: p.code, name: l.name, address: l.address, pin: l.pin || '', state: l.state, city: l.city, district: p.district || '', mw_zone: p.mw_zone || '',

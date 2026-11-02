@@ -79,7 +79,7 @@ var (
 		{"leave_sl_opening", "SL", "opening"}, {"leave_sl_earned", "SL", "earned"}, {"leave_sl_closing", "SL", "closing"},
 		{"leave_other_opening", "other", "opening"}, {"leave_other_earned", "other", "earned"}, {"leave_other_closing", "other", "closing"}}
 	leaveColumns = []struct{ col, key string }{{"leave_el", "EL"}, {"leave_cl", "CL"}, {"leave_sl", "SL"}, {"leave_ml", "ML"}, {"leave_other", "other"}}
-	locRegCols   = []struct{ col, key string }{{"reg_se", "se"}, {"reg_factory_licence", "factory_licence"}, {"reg_clra_licence", "clra_licence"}, {"reg_pf_code", "pf_code"}, {"reg_esi_code", "esi_code"}}
+	locRegCols   = []struct{ col, key string }{{"reg_se", "se"}, {"reg_factory_licence", "factory_licence"}, {"reg_clra_licence", "clra_licence"}, {"reg_pf_code", "pf_code"}, {"reg_esi_code", "esi_code"}, {"reg_pe_site_code", "pe_site_code"}}
 )
 
 var inputSheets = buildInputSheets()
@@ -108,6 +108,7 @@ func buildInputSheets() []sheetSpec {
 		{Name: "reg_clra_licence", Req: "optional", Kind: kText},
 		{Name: "reg_pf_code", Req: "optional", Kind: kText},
 		{Name: "reg_esi_code", Req: "optional", Kind: kText},
+		{Name: "reg_pe_site_code", Req: "optional", Kind: kText, Help: "Principal employer's site code at a contractor_site (rule CONT-096)."},
 		{Name: "weekly_off", Req: "optional", Kind: kText, Example: "6-day", Help: "5-day (Saturday and Sunday), 6-day (Sunday), or staggered. Needed when the client sends a leave register and no day-by-day attendance."},
 		{Name: "weekly_off_day", Req: "optional", Kind: kText, Example: "Wednesday", Help: "For a staggered week, the day that is usually off."},
 	}}

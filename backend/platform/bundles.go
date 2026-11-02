@@ -208,39 +208,43 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 	if err != nil {
 		return nil, fmt.Errorf("dataset no longer exists")
 	}
-	months, history := monthsForRegister(ds, loc, it.Period)
 	also := map[string]bool{}
+	var alsoIDs, alsoNames []string
+	others := map[string]bool{} // the organisation's other establishments: their rows never move here
+	chosen := len(b.Request.LocationIDs) == 1
 	if all, err := s.repo.ListLocations(b.OrgID); err == nil {
-		ids, names := mergedPlaceIDs(all, loc.ID)
-		for _, id := range ids {
+		alsoIDs, alsoNames = mergedPlaceIDs(all, loc.ID)
+		for _, id := range alsoIDs {
 			also[id] = true
 		}
-		for _, n := range names {
+		for _, n := range alsoNames {
 			also[strings.ToLower(strings.TrimSpace(n))] = true
 		}
-		if len(ids) > 0 {
-			months, history = monthsForPlaces(ds, loc, it.Period, ids, names)
+		own := 0
+		for _, l := range all {
+			if l.MergedInto == "" {
+				own++
+			}
+			if l.ID == loc.ID || also[l.ID] {
+				continue
+			}
+			others[l.ID] = true
+			if n := strings.ToLower(strings.TrimSpace(l.Name)); n != "" {
+				others[n] = true
+			}
 		}
+		chosen = chosen || own == 1
 	}
-	if len(months) > 0 {
-		said := map[string]bool{}
-		for _, m := range months {
-			id := strings.TrimSpace(m.LocationID)
-			if id != "" && id != loc.ID && !strings.EqualFold(id, loc.Name) {
-				said[id] = true
-			}
+	pick := pickPlaceRows(ds, loc, it.Period, alsoIDs, alsoNames, others, chosen)
+	months, history := pick.months, pick.history
+	if len(pick.fileNames) > 0 {
+		if warn != "" {
+			warn += " "
 		}
-		if len(said) > 0 {
-			var ns []string
-			for k := range said {
-				ns = append(ns, k)
-			}
-			sort.Strings(ns)
-			if warn != "" {
-				warn += " "
-			}
-			warn += "The file named this place " + strings.Join(ns, ", ") + "; printed on " + loc.Name + "."
-		}
+		warn += "The file named this place " + strings.Join(pick.fileNames, ", ") + "; printed on " + loc.Name + "."
+	}
+	if len(months) == 0 && needsWageRows(entry) {
+		return nil, noWageRowsError(ds, loc, it.Period, pick)
 	}
 	var emps []workforce.Employee
 	codes := map[string]bool{}
@@ -250,11 +254,14 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 	for _, e := range ds.Employees {
 		onPlace := e.LocationID == loc.ID || strings.EqualFold(strings.TrimSpace(e.LocationID), strings.TrimSpace(loc.Name)) || also[e.LocationID] || also[strings.ToLower(strings.TrimSpace(e.LocationID))]
 		if codes[e.Code] || (len(months) == 0 && onPlace) {
+			if len(months) == 0 && onPlace {
+				e.LocationID = loc.ID // the renderer lists only this establishment's people
+			}
 			emps = append(emps, e)
 		}
 	}
 	if len(months) == 0 && len(emps) == 0 {
-		return nil, fmt.Errorf("no wage rows for %s in %s. The file has %d wage row(s); choose the location and month that are in the file", loc.Name, it.Period, len(ds.Months))
+		return nil, noWageRowsError(ds, loc, it.Period, pick)
 	}
 	if it.Contractor != "" { // phase 2 A: this contractor's register at the site (location_profile.go)
 		loc, emps, months, history = s.contractorRenderFacts(b.OrgID, it.Contractor, loc, emps, months, history)
@@ -268,6 +275,19 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 			}
 			warn += traineeNote(n)
 		}
+	}
+	if len(months) == 0 && len(emps) == 0 { // nobody is left to print: refuse rather than issue an empty grid
+		who := "No worker"
+		if it.Contractor != "" {
+			who = "No worker of contractor " + it.Contractor
+		}
+		return nil, fmt.Errorf("%s is left for %s in %s after the register's own filters (contractor, trainees); not issued", who, loc.Name, it.Period)
+	}
+	if missing := payCodesWithoutEmployee(months, emps); len(missing) > 0 {
+		if warn != "" {
+			warn += " "
+		}
+		warn += missingEmployeeNote(missing)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
@@ -293,7 +313,34 @@ func monthsForRegister(ds workforce.Dataset, loc workforce.Location, period stri
 
 // monthsForPlaces is monthsForRegister, and also the wage rows of places
 // the user merged into this establishment (a client site or a remote group).
+// It reads as if the user chose this establishment alone and knows of no
+// other establishment; renderItem calls pickPlaceRows with both.
 func monthsForPlaces(ds workforce.Dataset, loc workforce.Location, period string, alsoIDs, alsoNames []string) (months, history []workforce.MonthRecord) {
+	r := pickPlaceRows(ds, loc, period, alsoIDs, alsoNames, nil, true)
+	return r.months, r.history
+}
+
+// placeRows is what pickPlaceRows took for one establishment and month.
+type placeRows struct {
+	months, history []workforce.MonthRecord
+	fileNames       []string // place names in the file that were read as this establishment
+	periodRows      int      // wage rows in the file for the month, any place
+	elsewhere       []string // places in the file for the month that were not taken
+}
+
+// pickPlaceRows picks the wage rows for one establishment and month.
+// Rows that name this place (its id, its name, or a place merged into it)
+// are always taken. Otherwise, rows whose place is not one of the
+// organisation's other establishments (others: ids and lower-case names)
+// are read as this place when
+//   - the file has exactly one such place for the month and the user chose
+//     this establishment alone (chosen), or the place is left blank; or
+//   - the place text contains this establishment's name, or the reverse,
+//     and no other establishment's name.
+//
+// Rows of another establishment are never copied onto this register.
+func pickPlaceRows(ds workforce.Dataset, loc workforce.Location, period string, alsoIDs, alsoNames []string, others map[string]bool, chosen bool) placeRows {
+	var out placeRows
 	name := strings.TrimSpace(loc.Name)
 	place := func(id string) bool {
 		id = strings.TrimSpace(id)
@@ -312,58 +359,138 @@ func monthsForPlaces(ds workforce.Dataset, loc workforce.Location, period string
 		}
 		return false
 	}
+	other := func(id string) bool {
+		id = strings.TrimSpace(id)
+		return id != "" && (others[id] || others[strings.ToLower(id)])
+	}
 	var exact []workforce.MonthRecord
+	ids := map[string]bool{}
 	for _, m := range ds.Months {
-		if m.Period == period && place(m.LocationID) {
+		if m.Period != period {
+			continue
+		}
+		out.periodRows++
+		ids[strings.TrimSpace(m.LocationID)] = true
+		if place(m.LocationID) {
 			exact = append(exact, m)
 		}
 	}
-	if len(exact) == 0 {
-		ids := map[string]bool{}
-		var rows []workforce.MonthRecord
-		for _, m := range ds.Months {
-			if m.Period != period {
-				continue
+	taken := map[string]bool{}
+	if len(exact) == 0 && len(ids) > 0 {
+		var unknown []string
+		for id := range ids {
+			if !other(id) {
+				unknown = append(unknown, id)
 			}
-			ids[strings.TrimSpace(m.LocationID)] = true
-			rows = append(rows, m)
 		}
-		if len(ids) == 1 {
-			// One place in the file. The user chose this establishment to
-			// print, so these are its rows even if the file named the place
-			// differently. A blank register is worse than a stated mismatch.
-			exact = rows
-		} else if len(ids) > 1 && name != "" {
-			var matched []workforce.MonthRecord
-			for _, m := range rows {
-				id := strings.TrimSpace(m.LocationID)
-				if id == "" {
+		sort.Strings(unknown)
+		if len(ids) == 1 && len(unknown) == 1 && (chosen || unknown[0] == "") {
+			// One place in the file and it is none of the other
+			// establishments: the user chose this one to print, so these are
+			// its rows even if the file named the place differently.
+			taken[unknown[0]] = true
+		} else if nlow := strings.ToLower(name); len(nlow) >= 3 {
+			for _, id := range unknown {
+				low := strings.ToLower(id)
+				if len(low) < 3 || !(strings.Contains(low, nlow) || strings.Contains(nlow, low)) {
 					continue
 				}
-				low, nlow := strings.ToLower(id), strings.ToLower(name)
-				if strings.Contains(low, nlow) || strings.Contains(nlow, low) {
-					matched = append(matched, m)
+				clash := false
+				for k := range others {
+					if len(k) >= 3 && strings.Contains(low, k) && !strings.Contains(nlow, k) {
+						clash = true // the text names another establishment too (not just a part of this one's name)
+						break
+					}
+				}
+				if !clash {
+					taken[id] = true
 				}
 			}
-			if len(matched) > 0 {
-				exact = matched
+		}
+		for _, m := range ds.Months {
+			if m.Period == period && taken[strings.TrimSpace(m.LocationID)] {
+				exact = append(exact, m)
 			}
 		}
+		for id := range taken {
+			if id != "" {
+				out.fileNames = append(out.fileNames, id)
+			}
+		}
+		sort.Strings(out.fileNames)
 	}
+	for id := range ids {
+		if !place(id) && !taken[id] {
+			label := id
+			if label == "" {
+				label = "(blank)"
+			}
+			out.elsewhere = append(out.elsewhere, label)
+		}
+	}
+	sort.Strings(out.elsewhere)
 	codes := map[string]bool{}
 	for _, m := range exact {
 		if loc.ID != "" {
 			m.LocationID = loc.ID
 		}
 		codes[m.EmployeeCode] = true
-		months = append(months, m)
+		out.months = append(out.months, m)
 	}
 	for _, m := range ds.Months {
-		if m.Period != period && place(m.LocationID) && codes[m.EmployeeCode] {
-			history = append(history, m)
+		if m.Period != period && (place(m.LocationID) || taken[strings.TrimSpace(m.LocationID)]) && codes[m.EmployeeCode] {
+			if loc.ID != "" {
+				m.LocationID = loc.ID
+			}
+			out.history = append(out.history, m)
 		}
 	}
-	return months, history
+	return out
+}
+
+// needsWageRows reports whether a register prints month facts (pay,
+// attendance, leave, rates). Without the month's wage rows such a register
+// would print names over empty columns.
+func needsWageRows(e workforce.FormatEntry) bool {
+	month := func(b string) bool {
+		for _, p := range []string{"month.", "att.", "earn.", "deduct.", "leave.", "rate.",
+			"calc.total_", "calc.period_wages", "calc.ot_hours_wages", "calc.basic_da", "calc.allowances"} {
+			if strings.HasPrefix(b, p) {
+				return true
+			}
+		}
+		return false
+	}
+	for _, c := range e.Columns {
+		if month(c.Binding) {
+			return true
+		}
+	}
+	return false
+}
+
+// noWageRowsError says why the month's wage rows were not found: the month
+// is not in the file, or the file's rows are for other places.
+func noWageRowsError(ds workforce.Dataset, loc workforce.Location, period string, pick placeRows) error {
+	if pick.periodRows == 0 {
+		have := ds.Periods
+		if len(have) == 0 {
+			seen := map[string]bool{}
+			for _, m := range ds.Months {
+				if !seen[m.Period] {
+					seen[m.Period] = true
+					have = append(have, m.Period)
+				}
+			}
+			sort.Strings(have)
+		}
+		months := "none"
+		if len(have) > 0 {
+			months = strings.Join(have, ", ")
+		}
+		return fmt.Errorf("no wage rows for %s in %s: the file has no rows for that month (months in the file: %s). Choose a month that is in the file", loc.Name, period, months)
+	}
+	return fmt.Errorf("no wage rows for %s in %s. The file's %d row(s) for that month are for %s; choose that establishment, print this one alone, or name it in the file", loc.Name, period, pick.periodRows, strings.Join(pick.elsewhere, ", "))
 }
 
 // ---------- paths ----------
@@ -956,4 +1083,45 @@ func bundleInScope(a *authCtx, b Bundle) bool {
 		}
 	}
 	return true
+}
+
+// payCodesWithoutEmployee lists, sorted and once each, the employee codes of
+// wage rows that have no entry among the employees sent to the renderer.
+// Those rows still print, but without the person's details (name, father's
+// name, designation, dates), so the register says which codes they are.
+func payCodesWithoutEmployee(months []workforce.MonthRecord, emps []workforce.Employee) []string {
+	known := map[string]bool{}
+	for _, e := range emps {
+		known[e.Code] = true
+	}
+	seen := map[string]bool{}
+	var out []string
+	for _, m := range months {
+		c := m.EmployeeCode
+		if known[c] || seen[c] {
+			continue
+		}
+		seen[c] = true
+		if strings.TrimSpace(c) == "" {
+			c = "(blank)"
+		}
+		out = append(out, c)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// missingEmployeeNote is the register's warning for pay rows whose employee
+// code is not in the employee list; it names up to ten codes.
+func missingEmployeeNote(codes []string) string {
+	list := codes
+	more := ""
+	if len(list) > 10 {
+		list, more = list[:10], fmt.Sprintf(" and %d more", len(codes)-10)
+	}
+	word := "code"
+	if len(codes) > 1 {
+		word = "codes"
+	}
+	return "Pay rows for employee " + word + " " + strings.Join(list, ", ") + more + " are not in the employee list; printed without their employee details."
 }
