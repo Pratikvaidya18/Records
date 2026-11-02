@@ -1,0 +1,25 @@
+name: Rebuild staging
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rebuild on the staging server
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.STAGING_HOST }}
+          username: ${{ secrets.STAGING_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          script: |
+            set -e
+            cd /home/karma/records-staging/src
+            git fetch origin
+            git reset --hard origin/main
+            cd deploy
+            sudo docker compose -p records-staging -f compose.yaml -f compose.store.yaml up -d --build --no-deps records
+            curl -sf http://127.0.0.1:8088/api/health
