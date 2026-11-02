@@ -1048,7 +1048,7 @@ func parseUpload(raw map[string]rawSheet, existing []workforce.Location, sourceT
 			}
 			m := workforce.MonthRecord{EmployeeCode: v["employee_code"], LocationID: lid, Period: v["period"],
 				RateOfWages: v["rate_of_wages"], RateBasis: v["rate_basis"], DaysPayable: v["days_payable"], DaysWorked: v["days_worked"],
-				DailyPaid: splitDailyWages(v["daily_wages"]),
+				DailyPaid:  splitDailyWages(v["daily_wages"]),
 				WeeklyOffs: v["weekly_offs"], Holidays: v["holidays"], OTHours: v["ot_hours"],
 				Earnings: map[string]string{}, Deductions: map[string]string{},
 				Gross: v["gross"], TotalDeduct: v["total_deductions"], NetPaid: v["net_paid"],
