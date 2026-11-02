@@ -635,9 +635,9 @@ func (s *Server) bundleRegisterBlock(b Bundle, it BundleItem, entry workforce.Fo
 	return registerBlockDecision(hits, b.Request.PrintAnyway)
 }
 
-const starterAnomalyNote = "Starter checks found anomalies in this data. The register is still prepared. Read the advisory report and correct them in the file for a more accurate register."
+const starterAnomalyNote = "Prepared from data with open validation observations. Refer to the Advisory Report."
 
-const printAnywayNote = "Printed with checks still open, because you chose to go ahead. Correct them in the file for a more accurate register. They are listed in the advisory."
+const printAnywayNote = "Prepared from data with open validation observations. Refer to the Advisory Report."
 
 // isDataAnomaly is an identity or duplicate check: employee code, name,
 // UAN length, UAN or bank duplication. It is an anomaly on the advisory.
@@ -694,7 +694,7 @@ func registerBlockDecision(hits []workforce.RuleBlock, printAnyway bool) (string
 		return "", fmt.Errorf("blocked by statutory validation %s", strings.Join(statutory, "; "))
 	}
 	if len(statutory) > 0 {
-		return printAnywayNote + " " + strings.Join(statutory, "; "), nil
+		return fmt.Sprintf("Prepared from data with %d open validation observation(s). Refer to the Advisory Report.", len(statutory)), nil
 	}
 	if soft > 0 {
 		return starterAnomalyNote, nil

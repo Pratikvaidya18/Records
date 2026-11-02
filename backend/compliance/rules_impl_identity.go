@@ -267,24 +267,41 @@ func init() {
 	})
 	reg("ruleID008", func(c *vctx, r *Rule) {
 		groups := map[string][]string{}
+		byName := map[string][]string{}
 		for _, e := range c.ruleAllEmps() {
-			if e.Name == "" || e.DOB == "" || e.FatherOrSpouse == "" {
+			name := strings.TrimSpace(e.Name)
+			if name == "" {
 				continue
 			}
-			k := strings.ToLower(strings.Join([]string{strings.TrimSpace(e.Name), e.DOB, strings.TrimSpace(e.FatherOrSpouse)}, "|"))
+			nk := strings.ToLower(name)
+			if !ruleContains(byName[nk], e.Code) {
+				byName[nk] = append(byName[nk], e.Code)
+			}
+			if e.DOB == "" || e.FatherOrSpouse == "" {
+				continue
+			}
+			k := strings.ToLower(strings.Join([]string{name, e.DOB, strings.TrimSpace(e.FatherOrSpouse)}, "|"))
 			if !ruleContains(groups[k], e.Code) {
 				groups[k] = append(groups[k], e.Code)
 			}
 		}
+		var fs []workforce.Finding
 		for _, k := range ruleSortedKeys(groups) {
-			var fs []workforce.Finding
 			if len(groups[k]) > 1 {
 				f := c.nf(r, nil, "", "emp.code", strings.Join(groups[k], ", "), "one code per person", "Same name, date of birth and father/spouse name under two employee codes.")
 				f.Employee = groups[k][0]
 				fs = append(fs, f)
 			}
-			c.eval(r, fs)
 		}
+		for _, k := range ruleSortedKeys(byName) {
+			if len(byName[k]) < 2 {
+				continue
+			}
+			f := c.nf(r, nil, "", "emp.name", strings.Join(byName[k], ", "), "one person per code, or confirm they are different people", "Same name under two employee codes. Confirm they are different people.")
+			f.Employee = byName[k][0]
+			fs = append(fs, f)
+		}
+		c.eval(r, fs)
 	})
 	reg("ruleID011", func(c *vctx, r *Rule) {
 		c.ruleEachRec(r, func(p *prepared) ([]workforce.Finding, bool) {

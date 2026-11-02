@@ -259,6 +259,32 @@ func (s *Server) handleAdvisory(w http.ResponseWriter, r *http.Request, _ params
 // advisoryPages lays the report out on A4 portrait pages of fixed height
 // with a conservative line budget, so the page count is known before
 // printing (render.PrintHTML verifies it).
+
+func advisoryChart(rep *advisoryReport) string {
+	if len(rep.Themes) == 0 {
+		return `<p class="sm">No findings to chart.</p>`
+	}
+	max := 1
+	for _, th := range rep.Themes {
+		if th.Count > max {
+			max = th.Count
+		}
+	}
+	var b strings.Builder
+	b.WriteString(`<table class="chart">`)
+	n := 0
+	for _, th := range rep.Themes {
+		if n == 8 {
+			break
+		}
+		n++
+		w := 8 + (th.Count*180)/max
+		fmt.Fprintf(&b, `<tr><td>%s</td><td><span class="bar" style="width:%dpt"></span> %d</td></tr>`, html.EscapeString(th.Title), w, th.Count)
+	}
+	b.WriteString(`</table>`)
+	return b.String()
+}
+
 func advisoryPages(rep *advisoryReport, org string) []string {
 	const budget = 46 // lines of ~95 characters per page body
 	esc := html.EscapeString
@@ -289,6 +315,7 @@ func advisoryPages(rep *advisoryReport, org string) []string {
 	add(`<p class="sm"><b>What was checked.</b> `+esc(g.Covered)+`</p>`, lines(g.Covered, 90)+1)
 	add(`<p class="sm"><b>How to read the marks.</b> `+esc(g.Mark)+`</p>`, lines(g.Mark, 90)+1)
 	add(fmt.Sprintf(`<p><b>Locations:</b> %s</p>`, esc(strings.Join(rep.Locations, ", "))), lines(strings.Join(rep.Locations, ", "), 80)+1)
+	add(`<h2>Summary</h2>`+advisoryChart(rep), 8)
 	add(`<h2>Findings</h2><p class="sm">`+esc(rep.ExpertState)+`</p>`, 3)
 	if len(rep.Themes) == 0 {
 		add(`<p>No Premium or Platinum findings for this scope.</p>`, 1)
@@ -381,6 +408,7 @@ p{font-size:9.5pt;line-height:1.35;margin:0 0 4pt}.sm{font-size:9pt}.src{font-si
 .disc{background:#fff4ee;border-left:3pt solid #e6671a;padding:5pt 7pt}.sev{font-weight:400;font-size:8.5pt;color:#5a6676}
 table{border-collapse:collapse;width:100%;font-size:8.5pt}td,th{border:0.5pt solid #c9d1da;padding:2pt 4pt;text-align:left}
 .ft{position:absolute;left:44pt;right:44pt;bottom:22pt;font-size:8pt;color:#5a6676;border-top:0.5pt solid #c9d1da;padding-top:4pt}
+.chart td{border:0;padding:2pt 6pt 2pt 0}.bar{display:inline-block;height:8pt;background:#34337F;border-radius:2pt}
 </style></head><body>`)
 	for i, p := range pages {
 		fmt.Fprintf(&b, `<div class="pg">%s<div class="ft">%s · Records · page %d of %d</div></div>`, p, html.EscapeString(advisoryLabel), i+1, len(pages))

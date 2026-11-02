@@ -23,7 +23,7 @@ func TestStarterAnomalyDoesNotStopTheRegister(t *testing.T) {
 	warn, err = registerBlockDecision([]workforce.RuleBlock{
 		{RuleID: "PF-001", Message: "UAN missing", Statutory: true, Tier: "basic"},
 	}, true)
-	if err != nil || !strings.Contains(warn, "go ahead") {
+	if err != nil || !strings.Contains(warn, "Advisory Report") {
 		t.Fatalf("a ticked bypass should print: warn %q err %v", warn, err)
 	}
 	warn, err = registerBlockDecision([]workforce.RuleBlock{
