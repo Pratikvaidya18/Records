@@ -77,6 +77,36 @@ const path = [
 ];
 
 const dataCount = computed(() => store.datasets?.length || 0);
+const universe = ref(null);
+const chase = ref(null);
+const layman = {
+  'emp.name': 'the employee\'s name', 'emp.code': 'an employee code', 'emp.uan': 'the UAN',
+  'emp.esi': 'the ESI number', 'month.gross': 'gross wages for the month', 'month.net': 'net paid',
+  'month.days_worked': 'days worked', 'month.basic': 'basic wages', 'att.present': 'attendance',
+};
+function plain(binding) { return layman[binding] || binding.replace(/[._]/g, ' '); }
+async function loadUniverse() {
+  if (!locCount.value) return;
+  try {
+    const r = await api('/applicability', {method: 'POST', body: {location_ids: loaded.value.map(l => l.id)}});
+    const items = r.items || r || [];
+    const applicable = items.filter(a => a.state === 'applicable').length;
+    universe.value = {applicable, total: items.length};
+  } catch { universe.value = null; }
+}
+async function loadChase() {
+  if (!dataCount.value || !locCount.value) return;
+  try {
+    const r = await api('/applicability', {method: 'POST', body: {dataset_id: store.datasets[0]?.id, location_ids: loaded.value.map(l => l.id)}});
+    const items = r.items || [];
+    const applicable = items.filter(a => a.state === 'applicable');
+    const ready = applicable.filter(a => !a.missing_count);
+    const need = {};
+    for (const a of applicable) for (const m of a.missing || []) need[m.binding || m.column] = (need[m.binding || m.column] || 0) + 1;
+    chase.value = {applicable: applicable.length, ready: ready.length, waiting: applicable.length - ready.length,
+      asks: Object.entries(need).slice(0, 8).map(([b, n]) => plain(b) + ' (' + n + ')')};
+  } catch { chase.value = null; }
+}
 
 async function go(i) {
   step.value = i; error.value = null;
@@ -200,6 +230,8 @@ async function locationSaved() {
       <template v-else-if="step === 2">
         <h2 id="ob-step-h" tabindex="-1">What these locations open</h2>
         <p class="r-small r-muted">This is the course for the locations you added. The exact form still depends on the state and the wage month, including whether the older form or the Labour Codes form applies. It is not a legal opinion, and it does not create a register before the data is mapped.</p>
+        <p v-if="universe" class="r-alert r-info r-small"><strong>{{ universe.applicable }}</strong> registers apply to these locations. Upload the wage file next. We will then say how many of these can be printed from that file, and what is still missing.</p>
+        <button type="button" class="r-btn r-sm" @click="loadUniverse">Count what applies</button>
         <ul class="r-onb-locs">
           <li v-for="c in course" :key="c.type"><strong>{{ c.label }}</strong>
             <div class="r-small">Registers: {{ c.registers }}</div>
@@ -247,6 +279,13 @@ async function locationSaved() {
           <span v-if="demoResult.employee_count"> · {{ num(demoResult.employee_count) }} employees</span>
           <span v-if="demoResult.periods?.length"> · periods {{ demoResult.periods.map(periodLabel).join(', ') }}</span>. All names and figures are synthetic.</p>
         <p>{{ locCount }} location{{ locCount === 1 ? '' : 's' }} · {{ dataCount }} dataset{{ dataCount === 1 ? '' : 's' }}</p>
+        <div v-if="chase" class="r-soft r-section-sm">
+          <h3>What this file can print</h3>
+          <p><strong>{{ chase.ready }}</strong> of {{ chase.applicable }} applicable registers can be printed from the data you have uploaded.</p>
+          <p v-if="chase.waiting" class="r-small">{{ chase.waiting }} are waiting on more data. Share: {{ chase.asks.join(', ') || 'the fields named in the advisory' }}.</p>
+          <p class="r-small r-muted">You can print now and read the advisory, or correct the file and upload again. Each upload recounts what can be printed. A blank is never treated as zero.</p>
+        </div>
+        <button type="button" class="r-btn r-sm" @click="loadChase">Recount from the latest file</button>
         <div class="r-onb-choice">
           <div class="r-soft"><h3>Mapping</h3><p class="r-small r-muted">Upload the file you already have. Known headings are matched.</p><RLink :to="P.run('mapping')" class="r-btn r-primary">Upload your own file</RLink></div>
           <div class="r-soft"><h3>Checks</h3><p class="r-small r-muted">Run the mandatory checks on that data.</p><RLink :to="P.run('validation')" class="r-btn">Run the checks</RLink></div>
