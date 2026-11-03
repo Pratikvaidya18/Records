@@ -110,6 +110,86 @@ var dueRules = []dueRule{
 			return "", false
 		},
 		prov: workforce.Provenance{Source: "CLRA Rules: Form XXV, 15 February and 15 August. Subsumed by the OSH Code from 21 November 2025.", Status: "corroborated_secondary", Note: "Old-law return. Use Form XVII for periods from 21 November 2025."}},
+	{key: "clra_principal", obligation: "Annual return by principal employer (Form XXIV)", authority: "Registering officer", act: "clra",
+		due: func(p string) (string, bool) {
+			if p >= codeFrom || len(p) < 7 || p[5:] != "12" {
+				return "", false
+			}
+			tm, err := time.Parse("2006-01", p)
+			if err != nil {
+				return "", false
+			}
+			return tm.AddDate(1, 0, 0).Format("2006") + "-02-15", true
+		},
+		prov: workforce.Provenance{Source: "CLRA Rules: annual return by the principal employer, 15 February. Subsumed by the OSH Code from 21 November 2025.", Status: "corroborated_secondary", Note: "Old-law return. Confirm the state form number."}},
+	{key: "factory_annual", obligation: "Annual return under the Factories Act", authority: "Chief Inspector of Factories", act: "factories",
+		due: func(p string) (string, bool) {
+			if p >= codeFrom || len(p) < 7 || p[5:] != "12" {
+				return "", false
+			}
+			tm, err := time.Parse("2006-01", p)
+			if err != nil {
+				return "", false
+			}
+			return tm.AddDate(1, 1, -1).Format("2006-01-02"), true
+		},
+		prov: workforce.Provenance{Source: "Factories Act annual return, commonly 31 January for the preceding calendar year. Confirm the state rule. Subsumed by the OSH Code from 21 November 2025.", Status: "corroborated_secondary", Note: "Old-law return. Use Form XVII for periods from 21 November 2025."}},
+	{key: "se_annual", obligation: "Annual return under the Shops and Establishments Act", authority: "State labour department", act: "se",
+		due: func(p string) (string, bool) {
+			if len(p) < 7 || p[5:] != "12" {
+				return "", false
+			}
+			tm, err := time.Parse("2006-01", p)
+			if err != nil {
+				return "", false
+			}
+			return tm.AddDate(1, 1, -1).Format("2006-01-02"), true
+		},
+		prov: workforce.Provenance{Source: "Shops and Establishments annual return, commonly 31 January. The Act continues; confirm the state form and date.", Status: "corroborated_secondary", Note: "Not subsumed by the labour codes. Confirm the state date."}},
+	{key: "er1", obligation: "Quarterly employment return (ER-I)", authority: "Employment exchange", act: "eir",
+		due: func(p string) (string, bool) {
+			if len(p) < 7 {
+				return "", false
+			}
+			switch p[5:] {
+			case "03", "06", "09", "12":
+				return endOfNextMonth(p)
+			}
+			return "", false
+		},
+		prov: workforce.Provenance{Source: "Employment Exchanges Act: ER-I within 30 days of the quarter. Confirm whether the state still requires it.", Status: "corroborated_secondary", Note: "The calendar treats some exchange filings as repealed. Confirm for the state."}},
+	{key: "lwf_tamil_nadu", obligation: "Labour welfare fund (annual)", authority: "Tamil Nadu Labour Welfare Board", act: "lwf",
+		states: map[string]bool{"Tamil Nadu": true},
+		due: func(p string) (string, bool) {
+			if len(p) < 7 || p[5:] != "12" {
+				return "", false
+			}
+			tm, err := time.Parse("2006-01", p)
+			if err != nil {
+				return "", false
+			}
+			return tm.AddDate(1, 1, -1).Format("2006-01-02"), true
+		},
+		prov: workforce.Provenance{Source: "Tamil Nadu LWF: annual, commonly due 31 January. Confirm the current board date.", Status: "corroborated_secondary"}},
+	{key: "lwf_gujarat", obligation: "Labour welfare fund (half-yearly)", authority: "Gujarat Labour Welfare Board", act: "lwf",
+		states: map[string]bool{"Gujarat": true},
+		due: func(p string) (string, bool) {
+			if len(p) < 7 {
+				return "", false
+			}
+			tm, err := time.Parse("2006-01", p)
+			if err != nil {
+				return "", false
+			}
+			switch p[5:] {
+			case "06":
+				return tm.Format("2006") + "-07-15", true
+			case "12":
+				return tm.AddDate(1, 0, 0).Format("2006") + "-01-15", true
+			}
+			return "", false
+		},
+		prov: workforce.Provenance{Source: "Gujarat LWF: half-yearly, 15 July and 15 January. Confirm the current board date.", Status: "corroborated_secondary"}},
 }
 
 var unsupportedRules = []struct {
