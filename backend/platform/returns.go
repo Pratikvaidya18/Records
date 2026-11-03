@@ -32,6 +32,7 @@ func (s *Server) calendar(orgID, from, to string) ([]workforce.ReturnDue, []work
 		return nil, nil, repoErr(err)
 	}
 	items, unsupported := rc.ReturnsCalendar(locs, from, to, s.now().Format("2006-01-02"))
+	items, unsupported = addMasterReturns(items, unsupported, locs, from, to, s.now().Format("2006-01-02"))
 	recorded, err := s.repo.ListReturnStatuses(orgID)
 	if err != nil {
 		return nil, nil, repoErr(err)
