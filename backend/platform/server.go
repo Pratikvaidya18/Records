@@ -30,19 +30,21 @@ type Config struct {
 // Server serves the v2 API. Create with NewServer; call Close to stop the
 // bundle workers.
 type Server struct {
-	cfg     Config
-	repo    Repository
-	arts    ArtifactStore
-	lib     workforce.Library
-	rend    workforce.Renderer
-	comp    workforce.Compliance
-	router  *router
-	limiter *loginLimiter
-	jobs    *jobRunner
-	retgen  workforce.ReturnGenerator // optional (SetReturnGenerator)
-	notices noticeHolder              // notices packs (notices.go; SetNoticeGenerator)
-	imports onboardingImports         // onboarding workbook imports (onboarding_import.go)
-	gov     govHolder                 // phase 2 D: governance runtime (gov.go)
+	mfaMu         sync.Mutex
+	mfaChallenges map[string]mfaChallenge
+	cfg           Config
+	repo          Repository
+	arts          ArtifactStore
+	lib           workforce.Library
+	rend          workforce.Renderer
+	comp          workforce.Compliance
+	router        *router
+	limiter       *loginLimiter
+	jobs          *jobRunner
+	retgen        workforce.ReturnGenerator // optional (SetReturnGenerator)
+	notices       noticeHolder              // notices packs (notices.go; SetNoticeGenerator)
+	imports       onboardingImports         // onboarding workbook imports (onboarding_import.go)
+	gov           govHolder                 // phase 2 D: governance runtime (gov.go)
 
 	checkoutMu sync.Mutex // serialises idempotency-key handling
 	chargeMu   sync.Mutex // serialises trial download charging
@@ -117,6 +119,7 @@ func (s *Server) routes() {
 	// auth
 	rt.add("POST", "/auth/register", false, s.handleRegister)
 	rt.add("POST", "/auth/login", false, s.handleLogin)
+	s.registerMFARoutes(rt)
 	rt.add("POST", "/auth/forgot-password", false, s.handleForgotPassword)
 	rt.add("POST", "/auth/reset-password", false, s.handleResetPassword)
 	rt.routes = append(rt.routes, route{method: "POST", segs: splitPath("/auth/logout"), csrf: true, h: s.handleLogout})

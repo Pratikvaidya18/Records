@@ -406,12 +406,16 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request, _ params, _
 	if err != nil {
 		return repoErr(err)
 	}
+	if u.MFAEnabled {
+		writeJSON(w, http.StatusOK, map[string]any{"mfa_required": true, "token": s.mfaToken(u.ID)})
+		return nil
+	}
 	sess, err := s.startSession(w, u)
 	if err != nil {
 		return repoErr(err)
 	}
 	journalLoginSession(s.repo, r.Context(), sess, u, org)
-	writeJSON(w, http.StatusOK, map[string]any{"user": viewUser(u), "org": org, "csrf": sess.CSRF})
+	writeJSON(w, http.StatusOK, map[string]any{"user": viewUser(u), "org": org, "csrf": sess.CSRF, "mfa_enabled": false})
 	return nil
 }
 

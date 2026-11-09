@@ -106,6 +106,7 @@ func (rt *router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h.Set("Cache-Control", "no-store")
 	h.Set("Referrer-Policy", "no-referrer")
 	h.Set("X-Frame-Options", "DENY")
+	h.Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 	defer func() {
 		if rec := recover(); rec != nil {
 			log.Printf("platform: panic serving %s %s: %v\n%s", r.Method, r.URL.Path, rec, debug.Stack())

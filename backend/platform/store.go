@@ -64,7 +64,11 @@ type User struct {
 	// PwGen increases on every password change. Sessions keep the value from when they started.
 	PwGen int `json:"pw_gen,omitempty"`
 	// ResetHash is the sha256 of a one-time reset secret. The secret itself is only in the email.
-	ResetHash    string    `json:"reset_hash,omitempty"`
+	ResetHash string `json:"reset_hash,omitempty"`
+	// MFA is an authenticator code. Pending holds a secret until confirmed.
+	MFASecret    string    `json:"mfa_secret,omitempty"`
+	MFAPending   string    `json:"mfa_pending,omitempty"`
+	MFAEnabled   bool      `json:"mfa_enabled,omitempty"`
 	ResetExpires time.Time `json:"reset_expires,omitempty"`
 }
 
