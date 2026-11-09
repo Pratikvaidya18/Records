@@ -10,6 +10,7 @@ package platform
 // the shared store file stays untouched apart from that line and initMaps.
 
 import (
+	"context"
 	"errors"
 	"sort"
 	"strings"
@@ -693,7 +694,12 @@ func (f *FileStore) WorkContext(orgID, userID string) (WorkContext, error) {
 func (f *FileStore) PutWorkContext(c WorkContext) error {
 	return f.mutate(func(st *fileState) (func(), error) {
 		if _, ok := st.Users[c.UserID]; !ok {
-			return nil, ErrNotFound
+			if f.postgres() == nil {
+				return nil, ErrNotFound
+			}
+			if _, err := f.postgres().userByID(context.Background(), c.UserID); err != nil {
+				return nil, ErrNotFound
+			}
 		}
 		undo := restoreKey(st.Org2.Contexts, c.UserID+"|"+c.OrgID)
 		st.Org2.Contexts[c.UserID+"|"+c.OrgID] = c
