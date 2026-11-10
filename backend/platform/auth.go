@@ -283,7 +283,7 @@ type registerReq struct {
 	OrgKind  string `json:"org_kind"`
 }
 
-var orgKinds = []string{"company", "consultant", "contractor", "managed_service"}
+var orgKinds = []string{"company", "consultant", "contractor", "managed_service", "platform"}
 
 func normaliseEmail(e string) (string, bool) {
 	e = strings.ToLower(strings.TrimSpace(e))
