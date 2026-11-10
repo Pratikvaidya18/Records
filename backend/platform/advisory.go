@@ -140,6 +140,9 @@ func (s *Server) buildAdvisory(a *authCtx, r *http.Request) (*advisoryReport, *a
 			if t.Remedy == "" {
 				t.Remedy = f.Remedy
 			}
+			if strings.TrimSpace(t.Remedy) == "" {
+				t.Remedy = fallbackRemedy(f.Check)
+			}
 			themes[f.Check] = t
 		}
 		t.Count++
@@ -495,4 +498,21 @@ func findingEmployees(f workforce.Finding) []string {
 		}
 	}
 	return out
+}
+
+// fallbackRemedy is the suggested remediation for a check whose rule has no
+// fix hint, so the report never prints an empty "Suggested remediation:".
+func fallbackRemedy(code string) string {
+	for _, r := range compliance.Rules().Rules {
+		if r.ID != code && r.Code() != code && r.LegacyCode != code {
+			continue
+		}
+		if d := strings.TrimSpace(r.Description); d != "" {
+			return "Correct the rows listed above in the file so that this check holds (" + strings.TrimSuffix(d, ".") + "), then run the checks again."
+		}
+		if len(r.Inputs) > 0 {
+			return "Correct the values of " + strings.Join(r.Inputs, ", ") + " in the rows listed above, then run the checks again."
+		}
+	}
+	return "Correct the rows listed above in the file, then run the checks again."
 }

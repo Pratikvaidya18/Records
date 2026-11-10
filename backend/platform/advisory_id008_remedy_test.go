@@ -71,3 +71,27 @@ func TestAdvisoryPrintsID008Remedy(t *testing.T) {
 		t.Fatal("printed advisory lacks the ID-008 remedy")
 	}
 }
+
+// A check without a fix hint still gets a suggested remediation.
+func TestAdvisoryFallbackRemedy(t *testing.T) {
+	if r := fallbackRemedy("DQ-008"); r == "" {
+		t.Fatal("empty")
+	}
+	for _, c := range compliance.Catalogue {
+		if c.Code == "DQ-008" && !strings.Contains(c.Remedy, "P, A, L, WO, H or HD") {
+			t.Fatalf("DQ-008 remedy %q", c.Remedy)
+		}
+	}
+	if r := fallbackRemedy("NO-SUCH"); r != "Correct the rows listed above in the file, then run the checks again." {
+		t.Fatalf("unknown %q", r)
+	}
+	n := 0
+	for _, r := range compliance.Rules().Rules {
+		if r.FixHint == "" && fallbackRemedy(r.ID) == "" {
+			n++
+		}
+	}
+	if n > 0 {
+		t.Fatalf("%d rules without a remediation", n)
+	}
+}

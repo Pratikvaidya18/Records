@@ -17681,6 +17681,7 @@
    "applies_when": {},
    "unchecked_reason": "not checked: {reason}",
    "not_applicable_reason": "no records with daily attendance",
+   "fix_hint": "Use only P, A, L, WO, H or HD (or leave the day blank) in the daily attendance columns. Map any other code your payroll uses to one of these, then run the checks again.",
    "impl": "ruleDQ008",
    "origin": "records_extension",
    "exception_bucket": "Mapping",
