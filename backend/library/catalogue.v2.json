@@ -18011,7 +18011,7 @@
           "label": "Highly Skilled",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "emp.name",
           "confidence": 0.0,
           "cell": "B8",
           "col": 2
@@ -75913,7 +75913,7 @@
           "label": "Highly Skilled",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "emp.name",
           "confidence": 0.0,
           "cell": "B7",
           "col": 2
@@ -76281,7 +76281,7 @@
           "label": "Accumulation of leave",
           "group": "",
           "number": "1",
-          "binding": "blank_by_design",
+          "binding": "emp.name",
           "confidence": 0.0,
           "cell": "A2",
           "col": 1
@@ -85729,7 +85729,7 @@
           "label": "Date",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "emp.name",
           "confidence": 0.0,
           "cell": "A2",
           "col": 1
@@ -86456,7 +86456,7 @@
           "label": "Accumulation of leave",
           "group": "",
           "number": "1",
-          "binding": "blank_by_design",
+          "binding": "emp.name",
           "confidence": 0.0,
           "cell": "A2",
           "col": 1
