@@ -6263,7 +6263,7 @@
           "label": "Name and address of contractor",
           "group": "",
           "number": "(2)",
-          "binding": "loc.contractor",
+          "binding": "emp.name",
           "confidence": 0.0,
           "cell": "B9",
           "col": 2
@@ -20196,7 +20196,7 @@
           "label": "License number and date",
           "group": "",
           "number": "(2)",
-          "binding": "loc.contractor",
+          "binding": "emp.name",
           "confidence": 0.0,
           "cell": "B11",
           "col": 2
@@ -30864,7 +30864,7 @@
           "label": "License number and date",
           "group": "",
           "number": "(2)",
-          "binding": "loc.contractor",
+          "binding": "emp.name",
           "confidence": 0.0,
           "cell": "B11",
           "col": 2
