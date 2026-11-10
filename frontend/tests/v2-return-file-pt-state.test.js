@@ -30,10 +30,10 @@ describe('ReturnFile gating', () => {
     expect(calls.some(c => c.method === 'POST' && c.path.endsWith('/returns/ret_1/generate'))).toBe(true);
     expect(w.text()).toContain('Professional Tax deduction statement — West Bengal — March 2026');
   });
-  it('keeps researched-rule items and hides unflagged calendar or portal-only items', () => {
+  it('keeps researched-rule items, lets any non-portal item generate a statement (main 96167fd), and hides portal-only items', () => {
     as(['output.read', 'output.create']);
     expect(btn(mount(ReturnFile, {props: {item: {id: 'a', origin: 'sourced_rule', act_code: 'pt'}}}))).toBeTruthy();
-    expect(btn(mount(ReturnFile, {props: {item: {id: 'b', origin: 'owner_calendar', act_code: 'pt'}}}))).toBeFalsy();
+    expect(btn(mount(ReturnFile, {props: {item: {id: 'b', origin: 'owner_calendar', act_code: 'pt'}}}))).toBeTruthy();
     expect(btn(mount(ReturnFile, {props: {item: {id: 'c', origin: 'owner_calendar', act_code: 'pt', generator: 'pt_state', portal_only: true}}}))).toBeFalsy();
   });
 });
