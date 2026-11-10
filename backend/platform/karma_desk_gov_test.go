@@ -31,3 +31,30 @@ func TestKarmaDeskGovernanceAccess(t *testing.T) {
 		}
 	}
 }
+
+// Divya, the Karma vertical head, opens every screen a client's month needs
+// through the API itself, not only through People and access. A 403 with
+// "forbidden" is the failure this guards against; a 400 or 404 for a
+// missing query parameter or subject is fine here.
+func TestVerticalHeadOpensTheWholeMonth(t *testing.T) {
+	e := seeded(t)
+	if err := e.srv.ResetKarmaPasswords(); err != nil {
+		t.Fatal(err)
+	}
+	paths := []string{"/advisory", "/delivery/links", "/delivery/receipts", "/approvals", "/alerts/templates", "/alerts/outbox",
+		"/alerts/runs", "/alerts/calendar", "/portfolio/status", "/ops/summary", "/service/requests", "/service/staff",
+		"/chases/scheduler", "/tasks", "/gov/rules", "/gov/sandbox/runs"}
+	c := e.login("divya@karmamgmt.com", ShowcasePassword)
+	for _, p := range paths {
+		if r := c.do("GET", p, nil); r.Status == 403 {
+			t.Errorf("divya GET %s = 403: %.200s", p, r.Body)
+		}
+	}
+	// The preparer still cannot read the outbox or edit letters.
+	tj := e.login("tejaswi@karmamgmt.com", ShowcasePassword)
+	for _, p := range []string{"/alerts/outbox", "/alerts/templates"} {
+		if r := tj.do("GET", p, nil); r.Status != 403 {
+			t.Errorf("tejaswi GET %s = %d, want 403", p, r.Status)
+		}
+	}
+}

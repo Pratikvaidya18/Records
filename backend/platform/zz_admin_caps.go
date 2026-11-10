@@ -16,10 +16,31 @@ package platform
 //     org's own log (their own and colleagues' actions) and opens ADM04 to
 //     find the grants given to them
 
-var adminEveryRoleCaps = []string{"activity.read", "notifications.ack"}
+// mfa.manage turns the caller's own authenticator on and off (mfa.go).
+var adminEveryRoleCaps = []string{"activity.read", "notifications.ack", "mfa.manage"}
 
 var adminChangelogRoles = []string{"platform_admin", "cms_editor", "pricing_editor", "billing_admin", "privacy_admin",
 	"compliance_author", "compliance_checker", "release_publisher"}
+
+// verticalHeadDeskCaps are what the Karma vertical head needs to run a
+// client's month end to end. Her role is registered after roles.go's
+// earlier inits (review, scope, alerts, service requests), so she does not
+// pick those up and is given them here: advisory and delivery, approving a
+// version and signing off a run, still missing and chases, letters, the
+// outbox and running reminders, the client side of service requests, the
+// ops centre's support access, scope, evidence, insights and tasks, and
+// reading (not publishing) rules and the sandbox. She is not a system
+// administrator: no platform audit, pricing, content, operations or
+// release review and publish rights, so maker, checker and publisher stay
+// separate for a formal compliance release.
+var verticalHeadDeskCaps = []string{
+	"advisory.read", "delivery.read", "approval.decide", "audit.signoff",
+	"alerts.read", "alerts.configure", "alerts.outbox", "alerts.run",
+	"service.request", "support.access",
+	"scope.request", "scope.manage", "evidence.write", "pack.lock",
+	"insights.run", "insights.configure", "task.manage",
+	"rule.read", "sandbox.read", "sandbox.run", "configuration.read",
+}
 
 func init() {
 	for id, d := range roleTable {
@@ -48,6 +69,7 @@ func init() {
 			add = append(add, tenantAdminCaps...)
 			add = append(add, reviewCaps.work...)
 			add = append(add, "client.read", "client.manage", "client.handoff", "mapping.write", "layout.write", "output.create")
+			add = append(add, verticalHeadDeskCaps...)
 		case "privacy_admin":
 			add = append(add, "audit.platform")
 		case "support_operator":
