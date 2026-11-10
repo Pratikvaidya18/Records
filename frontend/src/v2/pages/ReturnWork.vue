@@ -46,8 +46,16 @@ async function loadNew() {
 async function searchRef() {
   try { refRows.value = (await api('/workbench/reference?q=' + encodeURIComponent(refQ.value))).items || []; } catch (e) { error.value = e; }
 }
+const isStatement = computed(() => formOf(pick.form)?.kind === 'statement');
 async function openDraft() {
   pickErr.value = {}; error.value = null;
+  if (isStatement.value) { // PT statement: resolve the PT calendar item, then generate there
+    try {
+      const it = await api('/workbench/statements', {method: 'POST', body: {form_id: pick.form, location_id: pick.location, period: pick.period}});
+      navigate(SVC.workbench(it.return_id), {replace: true});
+    } catch (e) { pickErr.value = e.body?.fields || {}; error.value = e; }
+    return;
+  }
   try {
     const d = await api('/workbench/drafts', {method: 'POST', body: {form_id: pick.form, location_id: pick.location, period: pick.period, return_id: route.query.item || ''}});
     navigate(SVC.workbench(d.id), {replace: true});
@@ -208,19 +216,20 @@ watch(rid, load);
     <!-- new: choose a form -->
     <template v-if="mode === 'new' && !loading">
       <div class="r-page-head"><div><p class="r-eyebrow">Returns</p><h1>Standalone return workbench</h1>
-        <p>Annual and half-yearly returns prepared field by field from the owner’s templates, prefilled from your data where it holds the fact. Prepared from your data; Records does not file returns.</p></div></div>
+        <p>Annual and half-yearly returns prepared field by field from the owner’s templates, prefilled from your data where it holds the fact. The PT statement (any state) is computed from the wage rows of a location and month. Prepared from your data; Records does not file returns.</p></div></div>
       <form class="r-card r-form-grid" aria-label="Open a return" @submit.prevent="openDraft">
         <label class="r-field"><span>Return form</span><select v-model="pick.form" :aria-invalid="pickErr.form_id ? 'true' : null"><option value="">Choose…</option>
-          <option v-for="f in forms" :key="f.id" :value="f.id" :disabled="!f.supported">{{ f.form }} — {{ f.title.slice(0, 70) }} ({{ f.frequency }}){{ f.supported ? '' : ' — unsupported format' }}</option></select>
+          <option v-for="f in forms" :key="f.id" :value="f.id" :disabled="!f.supported">{{ f.form }} — {{ f.title.slice(0, 70) }} ({{ f.frequency }}){{ f.supported ? '' : ' — unsupported format' }}{{ f.kind === 'statement' ? ' — prepared from wage rows' : '' }}</option></select>
           <span v-if="pickErr.form_id" class="r-field-error">{{ pickErr.form_id }}</span></label>
         <div class="r-field"><span>Location</span><LocationPicker v-model="pick.location" label="Location" />
           <span v-if="pickErr.location_id" class="r-field-error">{{ pickErr.location_id }}</span></div>
         <label class="r-field"><span>Last month of the return period</span><input v-model="pick.period" type="month" :aria-invalid="pickErr.period ? 'true' : null" />
-          <small>{{ formOf(pick.form)?.frequency === 'half-yearly' ? 'June or December' : formOf(pick.form)?.calendar_year ? 'December (year ending 31 December)' : 'the year-end month' }}</small>
+          <small>{{ isStatement ? 'the wage month the PT was deducted in' : formOf(pick.form)?.frequency === 'half-yearly' ? 'June or December' : formOf(pick.form)?.calendar_year ? 'December (year ending 31 December)' : 'the year-end month' }}</small>
           <span v-if="pickErr.period" class="r-field-error">{{ pickErr.period }}</span></label>
-        <div class="r-form-actions"><button type="submit" class="r-btn r-primary" :disabled="!can('return.write')">Open workbench</button>
+        <div class="r-form-actions"><button type="submit" class="r-btn r-primary" :disabled="!can('return.write')">{{ isStatement ? 'Open PT statement' : 'Open workbench' }}</button>
           <span v-if="!can('return.write')" class="r-small r-muted">Your role reads returns; opening a new one needs return.write.</span></div>
-        <p v-if="formOf(pick.form)" class="r-xs r-muted">{{ formOf(pick.form).reference }} · due {{ formOf(pick.form).due }} · filed by {{ formOf(pick.form).filed_by }} · {{ formOf(pick.form).required }} required of {{ formOf(pick.form).fields }} fields{{ formOf(pick.form).unsupported_reason ? ' · ' + formOf(pick.form).unsupported_reason : '' }}</p>
+        <p v-if="isStatement" class="r-xs r-muted" data-test="wb-statement-note">{{ formOf(pick.form).note }}</p>
+        <p v-else-if="formOf(pick.form)" class="r-xs r-muted">{{ formOf(pick.form).reference }} · due {{ formOf(pick.form).due }} · filed by {{ formOf(pick.form).filed_by }} · {{ formOf(pick.form).required }} required of {{ formOf(pick.form).fields }} fields{{ formOf(pick.form).unsupported_reason ? ' · ' + formOf(pick.form).unsupported_reason : '' }}</p>
       </form>
       <section class="r-card r-flush r-section" aria-label="Your workbench returns">
         <div class="r-card-head"><h2>Your returns in the workbench</h2></div>

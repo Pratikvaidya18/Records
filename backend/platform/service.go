@@ -594,7 +594,7 @@ func (s *Server) svcKarmaStaff(orgID string) ([]map[string]string, error) {
 	}
 	out := []map[string]string{}
 	for _, u := range users {
-		if u.Role == "karma_manager" || u.Role == "karma_operator" {
+		if u.Role == "karma_manager" || u.Role == "karma_operator" || u.Role == "karma_vertical_head" {
 			out = append(out, map[string]string{"id": u.ID, "name": svcDisplayName(u), "email": u.Email, "role": u.Role, "role_label": roleTable[u.Role].Label})
 		}
 	}

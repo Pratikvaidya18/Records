@@ -53,9 +53,12 @@ type Server struct {
 	returnsMu  sync.Mutex // serialises stored return-file generations
 	previewSem chan struct{}
 	dummyHash  string
-	admin      adminRuntime // phase 2: administration (admin_routes.go)
-	quick      quickRuntime // phase 2 Q: saved preset schedule (bundle_saved.go)
-	alerts     alertsHolder // phase 2 N: compliance alerts and reminders (alerts.go)
+	admin      adminRuntime   // phase 2: administration (admin_routes.go)
+	quick      quickRuntime   // phase 2 Q: saved preset schedule (bundle_saved.go)
+	alerts     alertsHolder   // phase 2 N: compliance alerts and reminders (alerts.go)
+	chaseQuit  chan struct{}  // repeat chasers (chase_delivery.go)
+	chaseWG    sync.WaitGroup // repeat chasers
+	chaseStop  sync.Once      // repeat chasers
 }
 
 // NewServer opens the store under cfg.DataDir and starts the bundle worker
@@ -110,6 +113,7 @@ func (s *Server) Close() {
 	s.imports.stop()
 	s.stopAdmin()
 	s.stopAlerts() // phase 2 N: reminder scheduler (alerts.go)
+	s.stopChaseScheduler()
 }
 
 func (s *Server) now() time.Time { return s.cfg.Clock().UTC() }
@@ -132,11 +136,11 @@ func (s *Server) routes() {
 	rt.addCap("POST", "/members", "access.manage", s.handleCreateMember)
 	rt.addCap("PATCH", "/members/{id}", "access.manage", s.handleUpdateMember)
 	rt.addCap("DELETE", "/members/{id}", "access.manage", s.handleDeleteMember)
-	rt.addCap("GET", "/uam/catalogue", "workspace.read", s.handleUAMCatalogue)
-	rt.addCap("GET", "/members/{id}/grants", "workspace.read", s.handleUAMGet)
-	rt.addCap("PUT", "/members/{id}/grants", "workspace.read", s.handleUAMPut)
-	rt.addCap("GET", "/uam/roles", "workspace.read", s.handleUAMRoles)
-	rt.addCap("PUT", "/uam/roles", "workspace.read", s.handleUAMRolePut)
+	rt.addCap("GET", "/uam/catalogue", "access.manage", s.handleUAMCatalogue)
+	rt.addCap("GET", "/members/{id}/grants", "access.manage", s.handleUAMGet)
+	rt.addCap("PUT", "/members/{id}/grants", "access.manage", s.handleUAMPut)
+	rt.addCap("GET", "/uam/roles", "access.manage", s.handleUAMRoles)
+	rt.addCap("PUT", "/uam/roles", "access.manage", s.handleUAMRolePut)
 	// plans and orders
 	rt.add("GET", "/plans", false, s.handlePlans)
 	rt.addCap("POST", "/checkout", "billing.manage", s.handleCheckout)

@@ -127,7 +127,8 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 		if len(list) == 0 {
 			return errf(http.StatusUnprocessableEntity, "no_dataset", "the organisation has no dataset; load the sample or upload data first")
 		}
-		ds = defaultReturnDataset(list, item.LocationID, item.Period)
+		wm := s.wageMonths(*item)
+		ds = defaultReturnDataset(list, item.LocationID, wm[len(wm)-1])
 	} else {
 		var err error
 		if ds, err = s.repo.Dataset(a.Org.ID, in.DatasetID); err != nil {

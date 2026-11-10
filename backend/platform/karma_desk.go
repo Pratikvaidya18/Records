@@ -24,9 +24,12 @@ var karmaSeats = []karmaSeat{
 	{"sales@karmamgmt.com", "Karma sales desk", "consultant_admin"},
 }
 
-// ResetKarmaPasswords sets the five Karma desk sign-ins to ShowcasePassword.
-// It runs on every start, so a rebuild restores the shared password.
-func (s *Server) ResetKarmaPasswords() error {
+// EnsureKarmaDesk makes sure the Karma desk organisation and its five
+// sign-ins exist. It runs on every start. The shared starting password is
+// set only when a desk account is first created; an existing account keeps
+// whatever password hash it has, so a password a person changed survives a
+// restart or redeploy.
+func (s *Server) EnsureKarmaDesk() error {
 	ph, err := hashPassword(ShowcasePassword)
 	if err != nil {
 		return err
@@ -192,7 +195,10 @@ func ensureKarmaDesk(st *fileState, ph string, now time.Time) {
 		if key != cur.ID {
 			delete(st.Users, key)
 		}
-		cur.OrgID, cur.Name, cur.Role, cur.PasswordHash = karmaDeskOrgID, seat.name, seat.role, ph
+		cur.OrgID, cur.Name, cur.Role = karmaDeskOrgID, seat.name, seat.role
+		if cur.PasswordHash == "" {
+			cur.PasswordHash = ph
+		}
 		st.Users[cur.ID] = *cur
 	}
 }

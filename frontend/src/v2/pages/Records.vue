@@ -2,7 +2,7 @@
 <script setup>
 // The run workbench: the owner's run stepper (MENU_CONFIG runStepper),
 // Context → Applicability → Sources → Source review → Map fields → Facts and
-// classification → Mandatory checks → Documents → Approval → Processing →
+// classification → Mandatory checks → Requests → Advisory → Documents → Approval → Processing →
 // Preview → Delivery. Route: /records/workspace/runs/:runId/<step>.
 // runId "new" is the run being prepared in this session; once a bundle is
 // generated its id is the run id. The run context lives in the store so it
@@ -22,7 +22,9 @@ import Unavailable from '../components/Unavailable.vue';
 import MappingStep from '../components/review/MappingStep.vue';
 import FactsStep from '../components/review/FactsStep.vue';
 import RequestsStep from '../components/review/RequestsStep.vue';
+import StillMissingPreview from '../components/review/StillMissingPreview.vue';
 import AdvisoryStep from '../components/review/AdvisoryStep.vue';
+import RunReviewPanel from '../components/review/RunReviewPanel.vue';
 import ApprovalStep from '../components/review/ApprovalStep.vue';
 import DeliveryStep from '../components/review/DeliveryStep.vue';
 import {api} from '../api.js';
@@ -59,7 +61,8 @@ function centerStep() { const el = stepNav.value?.querySelector('.cur'); const n
 onMounted(() => nextTick(centerStep));
 watch(idx, () => nextTick(centerStep));
 const prev = computed(() => STEPS[idx.value - 1]);
-// Optional branches (requests, advisory) sit outside the stepper: no step-to-step continue there.
+// Requests (RUN09) and Advisory (RUN10) are optional steps in the stepper; a
+// run without a bundle yet can continue past them to Documents.
 const next = computed(() => idx.value < 0 ? null : STEPS[idx.value + 1]);
 
 const datasets = computed(() => store.datasets || []);
@@ -228,14 +231,18 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
 
     <!-- 10–12 Processing / Preview / Delivery -->
     <template v-else-if="needsBundle">
-      <ApprovalStep v-if="bundleId && slug === 'approval'" :bundle-id="bundleId" :key="'ap' + bundleId" />
+      <template v-if="bundleId && slug === 'approval'">
+        <ApprovalStep :bundle-id="bundleId" :key="'ap' + bundleId" />
+        <RunReviewPanel :bundle-id="bundleId" :key="'rr' + bundleId" />
+      </template>
       <RequestsStep v-else-if="bundleId && slug === 'requests'" :bundle-id="bundleId" :key="'rq' + bundleId" />
       <template v-else-if="bundleId && slug === 'delivery'">
         <BundleView :id="bundleId" :key="bundleId + slug" view="package" @next="goto(next.slug, bundleId)" />
         <div class="r-section"><DeliveryStep :bundle-id="bundleId" :key="'dl' + bundleId" /></div>
       </template>
       <BundleView v-else-if="bundleId" :id="bundleId" :key="bundleId + slug" :view="slug" @next="goto(next.slug, bundleId)" />
-      <section v-else class="r-card" aria-labelledby="r-nob-h">
+      <StillMissingPreview v-else-if="slug === 'requests'" :dataset-id="run.datasetId" :from="runFrom" :to="runTo" :location-ids="run.scope === 'locations' ? run.locationIds : []" @documents="goto('documents')" />
+      <section v-if="!bundleId" class="r-card" aria-labelledby="r-nob-h">
         <h2 id="r-nob-h">No bundle in this run yet</h2>
         <p v-if="slug === 'approval' || slug === 'requests'" class="r-small">{{ slug === 'approval' ? 'Approval binds one generated bundle version.' : 'Missing-information requests start from a generated bundle’s missing facts.' }}</p>
         <p class="r-small r-muted">Generate one in Documents, or open one of your recent bundles.</p>
@@ -260,7 +267,7 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
       <button v-if="prev" type="button" class="r-btn" @click="goto(prev.slug)">Back: {{ prev.label }}</button>
       <span class="r-run-bar-gap"></span>
       <span v-if="slug === 'documents'" class="r-small r-muted">Generate the bundle to continue to Processing.</span>
-      <button v-else-if="next && (!needsBundle || (bundleId && slug === 'approval'))" type="button" class="r-btn r-primary" @click="goto(next.slug, bundleId || runId)">Continue to {{ next.label }}</button>
+      <button v-else-if="next && (!needsBundle || slug === 'requests' || (bundleId && slug === 'approval'))" type="button" class="r-btn r-primary" @click="goto(next.slug, bundleId || runId)">Continue to {{ next.label }}</button>
       <RLink v-else-if="slug === 'delivery'" :to="P.repository" class="r-btn">Go to the repository</RLink>
     </div>
   </div>

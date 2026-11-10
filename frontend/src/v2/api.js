@@ -50,7 +50,7 @@ function setSession(data) {
   if ('subscription' in data) session.subscription = data.subscription;
   if ('acting' in data) session.actingInfo = data.acting || null; // phase 2 E
   if ('workspace' in data || 'capabilities' in data || 'role' in data) {
-    session.access = {role: data.role || '', role_label: data.role_label || '', workspace: data.workspace || '', capabilities: data.capabilities, location_ids: data.location_ids || [], org_kind: data.org_kind || ''};
+    session.access = {role: data.role || '', role_label: data.role_label || '', workspace: data.workspace || '', capabilities: data.capabilities, location_ids: data.location_ids || [], org_kind: data.org_kind || '', mfa_enabled: !!data.mfa_enabled};
   }
   session.checked = true;
 }

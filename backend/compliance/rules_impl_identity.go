@@ -285,19 +285,25 @@ func init() {
 				groups[k] = append(groups[k], e.Code)
 			}
 		}
+		// The observed value and the message carry every code in the group,
+		// so the advisory can list each employee, not only the first.
 		var fs []workforce.Finding
+		reported := map[string]bool{}
 		for _, k := range ruleSortedKeys(groups) {
 			if len(groups[k]) > 1 {
-				f := c.nf(r, nil, "", "emp.code", strings.Join(groups[k], ", "), "one code per person", "Same name, date of birth and father/spouse name under two employee codes.")
+				codes := strings.Join(groups[k], ", ")
+				reported[codes] = true
+				f := c.nf(r, nil, "", "emp.code", codes, "one code per person", "Same name, date of birth and father/spouse name under employee codes "+codes+".")
 				f.Employee = groups[k][0]
 				fs = append(fs, f)
 			}
 		}
 		for _, k := range ruleSortedKeys(byName) {
-			if len(byName[k]) < 2 {
+			codes := strings.Join(byName[k], ", ")
+			if len(byName[k]) < 2 || reported[codes] {
 				continue
 			}
-			f := c.nf(r, nil, "", "emp.name", strings.Join(byName[k], ", "), "one person per code, or confirm they are different people", "Same name under two employee codes. Confirm they are different people.")
+			f := c.nf(r, nil, "", "emp.name", codes, "one person per code, or confirm they are different people", "Same name under employee codes "+codes+". Confirm they are different people.")
 			f.Employee = byName[k][0]
 			fs = append(fs, f)
 		}

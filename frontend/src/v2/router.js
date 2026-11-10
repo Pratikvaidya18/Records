@@ -22,6 +22,7 @@ const EXTRA = [
   ['/records/workspace/runs/:runId', 'RUN01', true],
   ['/records/workspace/locations/:locationId/notice-data', 'notice-data', true],
   ['/records/shared/:token', 'shared', false], // phase 2 B: public delivery link
+  ['/records/r/:token', 'client-link', false], // client request link (no account)
   ['/records/help/rules', 'rule-catalogue', false], // public rule catalogue
   ...ORG_ROUTES, // phase 2 A: owner sitemap onboarding screens (org/routes.js)
 ];

@@ -43,6 +43,7 @@ type packStatutory struct {
 	Return           string         `json:"return"`
 	Form             string         `json:"form"`
 	Frequency        string         `json:"frequency"`
+	Period           string         `json:"period"`
 	DueRule          string         `json:"due_rule"`
 	DueConflict      string         `json:"due_conflict"`
 	ApplicableFrom   string         `json:"applicable_from"`

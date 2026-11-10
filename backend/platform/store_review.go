@@ -229,6 +229,9 @@ type MappingSession struct {
 	Ignored    bool          `json:"ignored,omitempty"`
 	TemplateID string        `json:"template_id,omitempty"`
 	Draft      *MappingDraft `json:"draft,omitempty"`
+	// History holds the states before each saved change, newest last, so a
+	// change can be undone (mapping_undo.go).
+	History []MappingSnapshot `json:"history,omitempty"`
 }
 
 // MappingDraft is a file's saved, not yet converted mapping.
@@ -262,6 +265,15 @@ type reviewRepository interface {
 	ListInfoRequests(orgID string) ([]InfoRequest, error)
 	UpdateInfoRequest(orgID, id string, fn func(*InfoRequest) error) (InfoRequest, error)
 
+	// Chases record that someone followed up missing items with the client
+	// (still_missing.go). Nothing is sent; the message is copied or downloaded.
+	PutChase(c Chase) error
+	Chase(orgID, id string) (Chase, error)
+	ListChases(orgID string) ([]Chase, error)
+	UpdateChase(orgID, id string, fn func(*Chase) error) (Chase, error)
+
+	gapsRepository // store_gaps.go: client request links, sign-offs
+
 	PutDeliveryLink(l DeliveryLink) error
 	DeliveryLink(orgID, id string) (DeliveryLink, error)
 	DeliveryLinkByTokenHash(hash string) (DeliveryLink, error)
@@ -292,6 +304,9 @@ type reviewState struct {
 	Templates    map[string]MappingTemplate `json:"mapping_templates"`
 	Synonyms     map[string]Synonym         `json:"synonyms"`
 	Sessions     map[string]MappingSession  `json:"mapping_sessions"`
+	Chases       map[string]Chase           `json:"chases"`
+	RequestLinks map[string]RequestLink     `json:"request_links,omitempty"` // store_gaps.go
+	Signoffs     map[string]Signoff         `json:"signoffs,omitempty"`      // store_gaps.go
 }
 
 func (st *fileState) initReviewMaps() {
@@ -322,6 +337,15 @@ func (st *fileState) initReviewMaps() {
 	}
 	if r.Sessions == nil {
 		r.Sessions = map[string]MappingSession{}
+	}
+	if r.Chases == nil {
+		r.Chases = map[string]Chase{}
+	}
+	if r.RequestLinks == nil {
+		r.RequestLinks = map[string]RequestLink{}
+	}
+	if r.Signoffs == nil {
+		r.Signoffs = map[string]Signoff{}
 	}
 }
 
@@ -400,6 +424,8 @@ var (
 	oApproval  = func(a Approval) string { return a.OrgID }
 	mInfo      = func(r *reviewState) map[string]InfoRequest { return r.InfoRequests }
 	oInfo      = func(a InfoRequest) string { return a.OrgID }
+	mChase     = func(r *reviewState) map[string]Chase { return r.Chases }
+	oChase     = func(c Chase) string { return c.OrgID }
 	mLinks     = func(r *reviewState) map[string]DeliveryLink { return r.Links }
 	oLink      = func(a DeliveryLink) string { return a.OrgID }
 	mTemplates = func(r *reviewState) map[string]MappingTemplate { return r.Templates }
@@ -478,6 +504,14 @@ func (f *FileStore) ListInfoRequests(orgID string) ([]InfoRequest, error) {
 }
 func (f *FileStore) UpdateInfoRequest(orgID, id string, fn func(*InfoRequest) error) (InfoRequest, error) {
 	return rvUpdate(f, mInfo, oInfo, orgID, id, fn)
+}
+
+func (f *FileStore) PutChase(c Chase) error { return rvPut(f, mChase, oChase, c.ID, c) }
+func (f *FileStore) Chase(orgID, id string) (Chase, error) {
+	return rvGet(f, mChase, oChase, orgID, id)
+}
+func (f *FileStore) ListChases(orgID string) ([]Chase, error) {
+	return rvList(f, mChase, oChase, orgID, func(a, b Chase) bool { return a.CreatedAt.After(b.CreatedAt) }), nil
 }
 
 func (f *FileStore) PutDeliveryLink(l DeliveryLink) error { return rvPut(f, mLinks, oLink, l.ID, l) }

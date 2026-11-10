@@ -15,10 +15,15 @@ CREATE TABLE IF NOT EXISTS records.environment (
 CREATE TABLE IF NOT EXISTS records.tenant (
  id text PRIMARY KEY,
  name text NOT NULL,
- kind text NOT NULL CHECK (kind IN ('company', 'consultant', 'contractor', 'managed_service')),
+ kind text NOT NULL CHECK (kind IN ('company', 'consultant', 'contractor', 'managed_service', 'platform')),
  country_code text NOT NULL DEFAULT 'IN',
  created_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- A platform organisation is stored as kind platform (project.go). Widen
+-- the check on a database created before that; no row changes.
+ALTER TABLE records.tenant DROP CONSTRAINT IF EXISTS tenant_kind_check;
+ALTER TABLE records.tenant ADD CONSTRAINT tenant_kind_check CHECK (kind IN ('company', 'consultant', 'contractor', 'managed_service', 'platform'));
 
 CREATE TABLE IF NOT EXISTS records.tenant_environment (
  tenant_id text NOT NULL REFERENCES records.tenant (id),

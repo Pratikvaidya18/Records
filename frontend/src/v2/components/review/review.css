@@ -41,3 +41,6 @@
 .mp-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
 .mp-toolbar input[type=search]{min-width:220px;flex:1}
 @media (max-width:760px){.mp-row{grid-template-columns:1fr}.mp-head{display:none}}
+/* Still missing panel */
+.rv-pre{white-space:pre-wrap;word-break:break-word;background:var(--r-surface,#fff);border:1px solid var(--r-border,#ddd);border-radius:6px;padding:10px;max-height:320px;overflow:auto}
+.sm-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

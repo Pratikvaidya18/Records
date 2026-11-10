@@ -8,6 +8,7 @@
 // part of advisory and stay available to everyone.
 import {ref, computed, watch, onMounted} from 'vue';
 import ApiAlert from '../ApiAlert.vue';
+import StillMissingPanel from './StillMissingPanel.vue';
 import RLink from '../RLink.vue';
 import './review.css';
 import {api, downloadFile} from '../../api.js';
@@ -63,6 +64,8 @@ async function requestAdvisor() {
   } finally { svcBusy.value = false; }
 }
 const sevOrder = computed(() => rep.value?.themes || []);
+// The paid report is locked on a lower plan (402 payment_required); Still missing stays free.
+const planLocked = computed(() => error.value?.status === 402 || error.value?.body?.code === 'payment_required' || error.value?.code === 'payment_required');
 </script>
 
 <template>
@@ -78,8 +81,20 @@ const sevOrder = computed(() => rep.value?.themes || []);
         <span class="r-small r-muted">Dataset: <strong>{{ runDataset?.name || 'choose one in Sources' }}</strong></span>
       </div>
       <p v-if="loading" class="r-muted" role="status"><span class="r-spinner" aria-hidden="true"></span> Building the report from the deep checks…</p>
-      <ApiAlert :error="error" title="Advisory is not available." @dismiss="error = null" />
-      <p v-if="error?.status === 402" class="r-small">Advisory needs Premium or Platinum. Mandatory checks stay free and complete: <RLink :to="P.run('validation')">open Mandatory checks</RLink>.</p>
+      <template v-if="planLocked">
+        <p class="r-alert r-warn r-small" role="note" data-test="advisory-plan-gate"><span class="r-alert-icon" aria-hidden="true">!</span>
+          <span><strong>Advisory needs Premium or Platinum.</strong> The full Advisory report is a paid plan feature<template v-if="error.message"> ({{ error.message }})</template>. Still missing and chasing below are free on every plan. Mandatory checks stay free and complete: <RLink :to="P.run('validation')">open Mandatory checks</RLink>.</span></p>
+      </template>
+      <ApiAlert v-else :error="error" title="Advisory is not available." @dismiss="error = null" />
+    </section>
+
+    <!-- Still missing and chasing: free on every plan, shown with or without the paid report -->
+    <StillMissingPanel v-if="bundleId" :bundle-id="bundleId" :key="'sm' + bundleId" />
+    <section v-else class="r-card" aria-labelledby="adv-sm-nob-h" data-test="advisory-sm-nobundle">
+      <h2 id="adv-sm-nob-h" class="r-m0">Still missing</h2>
+      <p class="r-small">Tracking and chasing each missing item starts from a generated bundle. Generate the registers first, then come back here or open Requests.</p>
+      <div class="r-row r-section"><button type="button" class="r-btn r-primary" @click="navigate(P.run('documents'))">Go to Documents</button>
+        <button type="button" class="r-btn" @click="navigate(P.run('requests'))">Open Requests</button></div>
     </section>
 
     <template v-if="rep">
@@ -105,7 +120,7 @@ const sevOrder = computed(() => rep.value?.themes || []);
           <button type="button" class="r-btn" @click="navigate(P.run('mapping'))">Open the mapping</button>
           <button type="button" class="r-btn" @click="printAnyway">I have read this. Print the registers</button>
         </div>
-        <p v-if="rep.themes?.length" class="r-small r-muted">Still needed from the client: {{ chase }}. Send this list with the file.</p>
+        <p v-if="rep.themes?.length" class="r-small r-muted">Still needed from the client: {{ chase }}.<template v-if="bundleId"> Track and chase each item in “Still missing” above.</template><template v-else> Generate the registers to track and chase each item; until then send this list with the file.</template></p>
       </section>
       <section class="r-card" aria-labelledby="adv-th-h">
         <div class="r-spread"><h2 id="adv-th-h" class="r-m0">Findings and suggested remediation</h2>

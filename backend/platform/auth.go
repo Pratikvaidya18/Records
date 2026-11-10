@@ -285,6 +285,23 @@ type registerReq struct {
 
 var orgKinds = []string{"company", "consultant", "contractor", "managed_service", "platform"}
 
+// selfServiceOrgKinds are the organisation kinds anyone may create through
+// public sign-up. A platform organisation (and its platform_admin, governance
+// and Karma roles) is created only by the platform itself, never by
+// self-registration: accepting it let any visitor make themselves a system
+// administrator.
+var selfServiceOrgKinds = []string{"company", "consultant", "contractor", "managed_service"}
+
+// selfServiceAdminRoles are the only roles a public sign-up may receive.
+var selfServiceAdminRoles = []string{"company_admin", "consultant_admin", "contractor_admin"}
+
+// selfServiceKindOK reports whether public sign-up may create an
+// organisation of this kind: the kind must be self-service and the
+// administrator role it yields must be an ordinary tenant administrator.
+func selfServiceKindOK(kind string) bool {
+	return contains(selfServiceOrgKinds, kind) && contains(selfServiceAdminRoles, defaultAdminRole(kind))
+}
+
 func normaliseEmail(e string) (string, bool) {
 	e = strings.ToLower(strings.TrimSpace(e))
 	if len(e) > 254 || e == "" {
@@ -330,8 +347,8 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request, _ params
 	if req.OrgKind == "" {
 		req.OrgKind = "company"
 	}
-	if !contains(orgKinds, req.OrgKind) {
-		return errf(http.StatusBadRequest, "invalid_org_kind", "org_kind must be one of %s", strings.Join(orgKinds, ", "))
+	if !selfServiceKindOK(req.OrgKind) {
+		return errf(http.StatusBadRequest, "invalid_org_kind", "org_kind must be one of %s", strings.Join(selfServiceOrgKinds, ", "))
 	}
 	if utf8.RuneCountInString(req.Password) < minPasswordLen {
 		return errf(http.StatusBadRequest, "weak_password", "password must be at least %d characters", minPasswordLen)
@@ -588,6 +605,6 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request, _ params, a *a
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"user": viewUser(a.User), "org": a.Org, "csrf": a.Session.CSRF, "subscription": sub,
 		"role": a.Role.ID, "role_label": a.Role.Label, "workspace": a.Role.Workspace, "org_kind": kind,
-		"capabilities": capsList, "location_ids": loc, "acting": a.actingView()})
+		"capabilities": capsList, "location_ids": loc, "acting": a.actingView(), "mfa_enabled": a.User.MFAEnabled})
 	return nil
 }

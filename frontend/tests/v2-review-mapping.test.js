@@ -132,3 +132,26 @@ test('RUN06: template versions compare, restore and approve gate; synonyms share
   expect(w.text()).toContain('owner supplied, unverified');
   w.unmount();
 });
+
+test('RUN05: Ask Karma on a column opens a service request (needs service.request)', async () => {
+  const caps = ['workspace.read', 'run.read', 'source.read', 'source.write', 'mapping.read', 'mapping.write', 'validation.read', 'output.read', 'service.request'];
+  const {w, mock} = await mountAt('/records/workspace/runs/new/mapping', {me: {role: 'company_user', role_label: 'Company user', workspace: 'company', org_kind: 'company', capabilities: caps, location_ids: []}, routes: {
+    'GET /mapping/templates': () => ok({templates: []}),
+    'POST /mapping/uploads': () => ({status: 201, body: view}),
+    'GET /mapping/batches/bat_1': () => ok({files: [{id: 'map_1', file_name: 'client.csv', file_type: 'CSV', detected_data_type: 'combined', data_type: 'combined', site_tags: [], row_count: 2}], pack_status: {packs: [], ready: false}}),
+    'POST /service/requests': () => ({status: 201, body: {id: 'svc_1'}}),
+  }});
+  attachFile(w);
+  await btn(w, 'Upload and match').trigger('click');
+  await settle();
+  await w.get('select[aria-label="Show"]').setValue('all');
+  await settle();
+  const row = w.findAll('[data-header]').find(r => r.attributes('data-header') === 'Paid Days');
+  await row.find('[data-test=map-ask-karma]').trigger('click');
+  await settle();
+  const sent = JSON.parse(apiCalls(mock, 'POST', '/service/requests')[0].body);
+  expect(sent.type).toBe('other');
+  expect(sent.title).toBe('Mapping help: Paid Days');
+  expect(w.text()).toContain('A person on the Karma team has this question');
+  w.unmount();
+});

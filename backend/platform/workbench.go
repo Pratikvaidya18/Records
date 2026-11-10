@@ -1202,6 +1202,9 @@ func (s *Server) handleWBWorkbenchForms(w http.ResponseWriter, r *http.Request, 
 	for _, id := range order {
 		items = append(items, wbFormSummary(forms[id]))
 	}
+	if s.retgen != nil {
+		items = append(items, workbenchStatementForms()...)
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": items, "label": workbenchLabel,
 		"note": "Field labels are copied from the owner's templates (Karma Returns Pack). Generated files are prepared from your data for you to check, sign and file; Records does not file returns."})
 	return nil
@@ -1650,6 +1653,7 @@ func (s *Server) registerWorkbenchRoutes() {
 	rt.addCap("GET", "/workbench/reference", "return.read", s.handleWBReference)
 	rt.addCap("GET", "/workbench/drafts", "return.read", s.handleWBListDrafts)
 	rt.addCap("POST", "/workbench/drafts", "return.write", s.handleWBOpenDraft)
+	rt.addCap("POST", "/workbench/statements", "return.write", s.handleWBOpenStatement)
 	rt.addCap("GET", "/workbench/drafts/{id}", "return.read", s.handleWBGetDraft)
 	rt.addCap("PUT", "/workbench/drafts/{id}", "return.write", s.handleWBSaveDraft)
 	rt.addCap("GET", "/workbench/drafts/{id}/versions/{n}", "return.read", s.handleWBDraftVersion)

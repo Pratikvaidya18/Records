@@ -13,6 +13,9 @@ export const E_SCREENS = Object.fromEntries([
   s('DL-01', 'Download centre', '/records/workspace/download-centre', ['repository.read'], 'Bulk registers by period, act and location, as a ZIP with an index.'),
   s('CL-NTF-01', 'Notifications', '/records/workspace/notifications', ['workspace.read'], 'System, operations and billing alerts for your organisation.'),
   s('CL-MAIL-01', 'Letters', '/records/workspace/alerts/letters', ['alerts.configure'], 'Edit the welcome, want-of-documents, chaser and reminder letters for this organisation.'),
+  s('CL-OUTBOX-01', 'Outbox', '/records/workspace/alerts/outbox', ['alerts.outbox'], 'Every email and WhatsApp message Records prepared, and whether it was sent. Run reminders and repeat chasers now.'),
+  s('CL-SEC-01', 'Sign-in security', '/records/workspace/account/security', ['mfa.manage'], 'Turn the authenticator code on or off for your own sign-in.'),
+  s('OPS-CC-01', 'Ops control centre', '/records/workspace/ops', ['service.read'], 'Clients that granted Karma access: onboarding, scope, mapping, data, validation, risk, returns and billing queues.'),
   s('CL-ACT-01', 'Activity log', '/records/workspace/activity', ['activity.read'], 'Who did what, in plain words, from the tamper-evident audit trail.'),
   s('CL-BILL-01', 'Plan and subscription', '/records/workspace/billing/plan', ['billing.read'], 'Your credits plan, included credits, limits and term. TEST MODE only.'),
   s('CL-BILL-02', 'Credits wallet', '/records/workspace/billing/wallet', ['billing.read'], 'Credits available, reserved and included this month. Credits deduct only on successful generation.'),
@@ -30,18 +33,22 @@ export const E_SCREENS = Object.fromEntries([
 
 /** Capabilities E's server routes enforce (nav.js KNOWN_CAPS). */
 export const E_CAPS = ['content.read', 'content.write', 'pricing.read', 'pricing.write', 'audit.read', 'privacy.manage', 'support.grant', 'support.access',
-  'operations.read', 'operations.manage', 'billing.manage_platform', 'activity.read', 'notifications.ack', 'admin.dashboard', 'changelog.read'];
+  'operations.read', 'operations.manage', 'billing.manage_platform', 'activity.read', 'notifications.ack', 'admin.dashboard', 'changelog.read',
+  'mfa.manage', 'service.read'];
 
 /** What E built: all live. ADM02 is the owner's ADM-PRC-01 (plans config). */
 export const E_IMPLEMENTATION = {ADM01: 'live', ADM02: 'live', ADM04: 'live', ADM05: 'live', ...Object.fromEntries(Object.keys(E_SCREENS).map(id => [id, 'live']))};
 
 /** Extra sidebar items per menu id and group id (appended after MENU_CONFIG's). */
 export const E_MENU = {
-  myspace: {myspace: ['CL-NTF-01', 'CL-ACT-01', 'DL-01']},
-  company: {organization: ['ADM04', 'CL-MAIL-01'], commercial: ['CL-BILL-02', 'CL-BILL-05']},
-  consultant: {setup: ['ADM04', 'CL-MAIL-01'], account: ['CL-BILL-02', 'CL-BILL-05']},
-  contractor: {setup: ['ADM04', 'CL-MAIL-01'], account: ['CL-BILL-02', 'CL-BILL-05']},
-  administration: {commercial: ['ADM-PRC-02', 'ADM-PRC-03', 'ADM-INV-01'], platform: ['ADM-DASH-01', 'ADM-AUD-01']},
+  myspace: {myspace: ['CL-NTF-01', 'CL-ACT-01', 'DL-01', 'CL-SEC-01']},
+  company: {organization: ['ADM04', 'CL-MAIL-01', 'CL-OUTBOX-01'], commercial: ['CL-BILL-02', 'CL-BILL-05']},
+  // KAR01 and OPS-CC-01 need service.read: the vertical head and the system
+  // administrator see them on the desk; a consultant administrator does not.
+  consultant: {work: ['KAR01', 'OPS-CC-01'], setup: ['ADM04', 'CL-MAIL-01', 'CL-OUTBOX-01'], account: ['CL-BILL-02', 'CL-BILL-05']},
+  contractor: {setup: ['ADM04', 'CL-MAIL-01', 'CL-OUTBOX-01'], account: ['CL-BILL-02', 'CL-BILL-05']},
+  karma: {service: ['OPS-CC-01']},
+  administration: {commercial: ['ADM-PRC-02', 'ADM-PRC-03', 'ADM-INV-01'], platform: ['ADM-DASH-01', 'ADM-AUD-01', 'KAR01', 'OPS-CC-01']},
 };
 
 /** Billing area tabs (CL-BILL-01..07 and the tier plans of ADM03). */

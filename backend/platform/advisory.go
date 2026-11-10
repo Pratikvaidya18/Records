@@ -140,14 +140,19 @@ func (s *Server) buildAdvisory(a *authCtx, r *http.Request) (*advisoryReport, *a
 			if t.Remedy == "" {
 				t.Remedy = f.Remedy
 			}
+			if strings.TrimSpace(t.Remedy) == "" {
+				t.Remedy = fallbackRemedy(f.Check)
+			}
 			themes[f.Check] = t
 		}
 		t.Count++
 		if severityRank(f.Severity) < severityRank(t.Severity) {
 			t.Severity = f.Severity
 		}
-		if f.Employee != "" && !contains(t.Employees, f.Employee) {
-			t.Employees = append(t.Employees, f.Employee)
+		for _, code := range findingEmployees(f) {
+			if !contains(t.Employees, code) {
+				t.Employees = append(t.Employees, code)
+			}
 		}
 		if len(t.Examples) < 4 {
 			t.Examples = append(t.Examples, f.Message)
@@ -475,4 +480,39 @@ func (s *Server) handleAdvisoryPDF(w http.ResponseWriter, r *http.Request, _ par
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(pdf)
 	return nil
+}
+
+// findingEmployees is every employee a finding names. A duplicate check
+// (ID-008) names the whole group in its observed value, so each code is
+// listed on the advisory, not only the first.
+func findingEmployees(f workforce.Finding) []string {
+	var out []string
+	if f.Employee != "" {
+		out = append(out, f.Employee)
+	}
+	if f.Check == "ID-008" {
+		for _, c := range strings.Split(f.Observed, ",") {
+			if c = strings.TrimSpace(c); c != "" && !contains(out, c) {
+				out = append(out, c)
+			}
+		}
+	}
+	return out
+}
+
+// fallbackRemedy is the suggested remediation for a check whose rule has no
+// fix hint, so the report never prints an empty "Suggested remediation:".
+func fallbackRemedy(code string) string {
+	for _, r := range compliance.Rules().Rules {
+		if r.ID != code && r.Code() != code && r.LegacyCode != code {
+			continue
+		}
+		if d := strings.TrimSpace(r.Description); d != "" {
+			return "Correct the rows listed above in the file so that this check holds (" + strings.TrimSuffix(d, ".") + "), then run the checks again."
+		}
+		if len(r.Inputs) > 0 {
+			return "Correct the values of " + strings.Join(r.Inputs, ", ") + " in the rows listed above, then run the checks again."
+		}
+	}
+	return "Correct the rows listed above in the file, then run the checks again."
 }

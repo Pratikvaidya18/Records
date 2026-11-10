@@ -370,6 +370,8 @@ func parseDateFormat(format, v string) (string, string) {
 func (s *Server) registerIntakeRoutes() {
 	rt := s.router
 	rt.addCap("PATCH", "/mapping/uploads/{id}", "mapping.write", s.handlePatchMappingUpload)
+	rt.addCap("GET", "/mapping/uploads/{id}/history", "mapping.read", s.handleMappingHistory)
+	rt.addCap("POST", "/mapping/uploads/{id}/undo", "mapping.write", s.handleMappingUndo)
 	rt.addCap("GET", "/mapping/batches/{id}", "mapping.read", s.handleGetBatch)
 	rt.addCap("POST", "/mapping/batches/{id}/convert", "mapping.write", s.handleConvertBatch)
 	rt.addCap("GET", "/mapping/manager", "mapping.read", s.handleMappingManager)
@@ -505,6 +507,7 @@ func (s *Server) handlePatchMappingUpload(w http.ResponseWriter, r *http.Request
 	if e != nil {
 		return e
 	}
+	before := mappingSnapshotOf(ms)
 	if req.DataType != nil {
 		if *req.DataType != "" && !contains(append([]string{"combined"}, intakeTypes...), *req.DataType) {
 			return errf(http.StatusBadRequest, "invalid_data_type", "data_type must be employee, earnings, attleave, accident or combined")
@@ -543,6 +546,7 @@ func (s *Server) handlePatchMappingUpload(w http.ResponseWriter, r *http.Request
 		_ = fm
 		ms.Draft = &MappingDraft{Mappings: req.Mappings, Defaults: req.Defaults, Transforms: req.Transforms, SavedBy: a.User.ID, SavedAt: s.now()}
 	}
+	s.pushMappingHistory(&ms, before, a.User.ID) // mapping_undo.go
 	if err := s.repo.PutMappingSession(ms); err != nil {
 		return repoErr(err)
 	}

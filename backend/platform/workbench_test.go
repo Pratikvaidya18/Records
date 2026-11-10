@@ -278,7 +278,15 @@ func TestWorkbenchUnsupportedForm(t *testing.T) {
 		t.Fatalf("TN-FACT-22: %d %s", r.Status, r.Body)
 	}
 	forms := svcStatus(t, admin.do("GET", "/workbench/forms", nil), 200, "forms")["items"].([]any)
-	if len(forms) != 12 {
-		t.Fatalf("forms %d", len(forms))
+	templates, statements := 0, 0
+	for _, f := range forms {
+		if f.(map[string]any)["kind"] == "statement" {
+			statements++
+		} else {
+			templates++
+		}
+	}
+	if templates != 12 || statements != 1 { // 12 owner templates and the PT statement
+		t.Fatalf("forms %d templates %d statements", templates, statements)
 	}
 }

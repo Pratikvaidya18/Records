@@ -114,7 +114,7 @@ test('redirects: every earlier route lands on its MENU_CONFIG route, carrying th
   w.unmount();
 });
 
-test('run stepper: the 12 steps of runStepper; moving between them keeps dataset, periods, locations and preset; generate opens Processing', async () => {
+test('run stepper: the 14 steps of runStepper (RUN09 Requests and RUN10 Advisory after the checks); moving between them keeps dataset, periods, locations and preset; generate opens Processing', async () => {
   const {w, mock} = await mountAt('/records/workspace/runs/new/context');
   expect(w.findAll('.r-run-steps button').map(b => b.text().replace(/Unavailable|Partly available/, '').replace(/^\d+/, ''))).toEqual(cfg.runStepper.map(s => s.label));
   expect(w.find('[data-step=facts]').text()).not.toContain('Unavailable'); // live (phase 2 B)
@@ -140,8 +140,13 @@ test('run stepper: the 12 steps of runStepper; moving between them keeps dataset
   await w.find('form[aria-label="Validation settings"]').trigger('submit'); await settle();
   const v = JSON.parse(apiCalls(mock, 'POST', '/validations')[0].body);
   expect(v.periods.sort()).toEqual(['2026-08', '2026-09']);
-  expect(v.location_ids).toEqual(['loc-blr', 'loc-pune', 'loc-chn']);
-  await btn(w, 'Continue to Documents').trigger('click'); await settle();
+  expect([...v.location_ids].sort()).toEqual(['loc-blr', 'loc-chn', 'loc-pune']); // a set: the paged picker orders by name
+  expect(cfg.runStepper.map(s => s.screenId).slice(6, 9)).toEqual(['RUN08', 'RUN09', 'RUN10']);
+  await btn(w, 'Continue to Requests').trigger('click'); await settle();
+  expect(window.location.pathname).toBe('/records/workspace/runs/new/requests');
+  expect(w.find('[aria-current=step]').text()).toContain('Requests');
+  expect(btn(w, 'Continue to Advisory')).toBeDefined();                          // optional: no bundle yet, still continues
+  await w.find('[data-step=documents]').trigger('click'); await settle();
   await btn(w, 'PF').trigger('click');
   await w.find('[data-step=context]').trigger('click'); await settle();
   expect(w.find('input[type=checkbox][value=loc-ggn]').element.checked).toBe(false);   // kept
@@ -150,7 +155,7 @@ test('run stepper: the 12 steps of runStepper; moving between them keeps dataset
   expect(w.findAll('select')[1].element.value).toBe('2026-08');
   expect(w.findAll('select')[2].element.value).toBe('2026-09');
   await w.find('form[aria-labelledby=r-bb-h]').trigger('submit'); await settle();
-  expect(JSON.parse(apiCalls(mock, 'POST', '/bundles')[0].body)).toMatchObject({dataset_id: 'ds-demo', period_from: '2026-08', period_to: '2026-09', inspection: 'pf', location_ids: ['loc-blr', 'loc-pune', 'loc-chn']});
+  expect(JSON.parse(apiCalls(mock, 'POST', '/bundles')[0].body)).toMatchObject({dataset_id: 'ds-demo', period_from: '2026-08', period_to: '2026-09', inspection: 'pf', location_ids: ['loc-blr', 'loc-chn', 'loc-pune']});
   expect(window.location.pathname).toMatch(/^\/records\/workspace\/runs\/b-\d+\/processing$/);
   const id = window.location.pathname.split('/')[4];
   expect(w.find('[aria-current=step]').text()).toContain('Processing');

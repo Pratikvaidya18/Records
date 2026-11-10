@@ -284,10 +284,16 @@ type userDetail struct {
 	ResetHash         string        `json:"reset_hash,omitempty"`
 	ResetExpires      time.Time     `json:"reset_expires,omitempty"`
 	CreatedAt         time.Time     `json:"created_at,omitempty"`
+	// The authenticator (mfa.go). Without these the PostgreSQL store
+	// dropped the pending secret, so confirming a code always failed.
+	MFASecret  string `json:"mfa_secret,omitempty"`
+	MFAPending string `json:"mfa_pending,omitempty"`
+	MFAEnabled bool   `json:"mfa_enabled,omitempty"`
 }
 
 func userDetailOf(u User) userDetail {
-	return userDetail{Consents: u.Consents, LastLoginAt: u.LastLoginAt, PasswordChangedAt: u.PasswordChangedAt, PwGen: u.PwGen, ResetHash: u.ResetHash, ResetExpires: u.ResetExpires, CreatedAt: u.CreatedAt}
+	return userDetail{Consents: u.Consents, LastLoginAt: u.LastLoginAt, PasswordChangedAt: u.PasswordChangedAt, PwGen: u.PwGen, ResetHash: u.ResetHash, ResetExpires: u.ResetExpires, CreatedAt: u.CreatedAt,
+		MFASecret: u.MFASecret, MFAPending: u.MFAPending, MFAEnabled: u.MFAEnabled}
 }
 
 type sessionDetail struct {
@@ -449,7 +455,8 @@ func scanUser(id, email, name, hash, home string, detail []byte, role string, pl
 			return User{}, err
 		}
 	}
-	u := User{ID: id, OrgID: home, Name: name, Email: email, PasswordHash: hash, Role: role, LocationIDs: places, Consents: extra.Consents, LastLoginAt: extra.LastLoginAt, PasswordChangedAt: extra.PasswordChangedAt, PwGen: extra.PwGen, ResetHash: extra.ResetHash, ResetExpires: extra.ResetExpires, CreatedAt: extra.CreatedAt}
+	u := User{ID: id, OrgID: home, Name: name, Email: email, PasswordHash: hash, Role: role, LocationIDs: places, Consents: extra.Consents, LastLoginAt: extra.LastLoginAt, PasswordChangedAt: extra.PasswordChangedAt, PwGen: extra.PwGen, ResetHash: extra.ResetHash, ResetExpires: extra.ResetExpires, CreatedAt: extra.CreatedAt,
+		MFASecret: extra.MFASecret, MFAPending: extra.MFAPending, MFAEnabled: extra.MFAEnabled}
 	if u.LocationIDs == nil {
 		u.LocationIDs = []string{}
 	}

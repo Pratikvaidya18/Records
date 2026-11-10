@@ -190,7 +190,10 @@ func TestAdminRoleRouteMatrix(t *testing.T) {
 		}
 	}
 	// a pricing or CMS role can never publish rules or reach tenant data
-	for _, id := range []string{"cms_editor", "pricing_editor", "billing_admin", "platform_admin", "privacy_admin", "support_operator"} {
+	// The system administrator (platform_admin) is the exception on purpose:
+	// it prepares runs like a company and holds every capability any role
+	// holds (zz_admin_caps.go, 234e9bf and b739322).
+	for _, id := range []string{"cms_editor", "pricing_editor", "billing_admin", "privacy_admin", "support_operator"} {
 		for _, c := range []string{"source.read", "output.read", "location.read", "release.publish", "rule.publish"} {
 			if contains(roleTable[id].Caps, c) {
 				t.Errorf("%s holds %s", id, c)
