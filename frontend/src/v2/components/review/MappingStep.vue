@@ -375,6 +375,7 @@ function setLookup(c, text) {
             <div class="r-row r-xs">
               <button v-if="c.target && decisions[c.header]?.target !== c.target" type="button" class="r-btn r-sm" @click="accept(c)">Accept proposal</button>
               <span :class="decisions[c.header]?.origin === 'override' ? 'r-badge r-warn' : decisions[c.header]?.origin ? 'r-badge r-ok' : 'r-badge r-outline'">{{ statusLabel(decisions[c.header]?.origin) }}</span>
+              <button v-if="can('service.request')" type="button" class="r-link-btn r-xs" data-test="map-ask-karma" :disabled="busy" :title="'Ask a person on the Karma team which field ' + c.header + ' is'" @click="askPerson(c)">Ask Karma</button>
             </div>
             <div v-if="unmatchedLocations(c).length" class="r-stack r-xs">
               <p class="r-xs r-warn">These place names are not in your locations. Match each one.</p>

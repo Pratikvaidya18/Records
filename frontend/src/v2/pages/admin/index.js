@@ -17,6 +17,8 @@ import BillingUsage from './BillingUsage.vue';
 import BillingCheckout from './BillingCheckout.vue';
 import BillingInvoices from './BillingInvoices.vue';
 import BillingSettings from './BillingSettings.vue';
+import Outbox from './Outbox.vue';
+import AccountSecurity from './AccountSecurity.vue';
 
 export const ADMIN_PAGES = {
   ADM01: [AdminContent], ADM02: [AdminPricing, {section: 'plans'}], ADM04: [AdminSecurity], ADM05: [AdminOperations],
@@ -25,4 +27,5 @@ export const ADMIN_PAGES = {
   'CL-NTF-01': [Notifications], 'CL-MAIL-01': [Letters], 'CL-ACT-01': [Activity],
   'CL-BILL-01': [BillingPlan], 'CL-BILL-02': [BillingWallet], 'CL-BILL-03': [BillingUsage], 'CL-BILL-04': [BillingCheckout],
   'CL-BILL-05': [BillingInvoices, {view: 'invoices'}], 'CL-BILL-06': [BillingInvoices, {view: 'payments'}], 'CL-BILL-07': [BillingSettings],
+  'CL-OUTBOX-01': [Outbox], 'CL-SEC-01': [AccountSecurity],
 };

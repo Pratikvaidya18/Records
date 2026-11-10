@@ -112,5 +112,5 @@ export function useUnsaved(key, label, isDirty, discard) {
 }
 
 // Screens a consultant may open without a client (the spec gate covers scoped work only).
-const NO_CLIENT_NEEDED = new Set(['CON01', 'CON02', 'ORG01', 'ORG02', 'ORG04', 'ADM01', 'ADM02', 'ADM03', 'ADM04', 'ADM05', 'PUB06', 'GOV01', 'GOV02', 'GOV03', 'GOV04', 'GOV05', 'KAR01', 'KAR02', 'HOME01']);
+const NO_CLIENT_NEEDED = new Set(['CON01', 'CON02', 'ORG01', 'ORG02', 'ORG04', 'ADM01', 'ADM02', 'ADM03', 'ADM04', 'ADM05', 'PUB06', 'GOV01', 'GOV02', 'GOV03', 'GOV04', 'GOV05', 'KAR01', 'KAR02', 'HOME01', 'OPS-CC-01', 'ops', 'ops-queue', 'ops-client', 'CL-OUTBOX-01', 'CL-SEC-01']);
 export const needsClientFor = name => wctx.available && wctx.clientRequired && !NO_CLIENT_NEEDED.has(name);

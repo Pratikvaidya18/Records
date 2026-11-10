@@ -36,7 +36,7 @@ export const H_SCREENS = Object.fromEntries(OWNER_SCREENS.map(s => [s.id, {...s,
 export const H_IMPLEMENTATION = Object.fromEntries([...OWNER_SCREENS.map(s => s.id), 'DRW-WHY-01', 'DRW-REQ-01'].map(id => [id, 'live']));
 for (const s of OWNER_SCREENS) SCREEN_ICON[s.id] = s.icon;
 /** Where a detail screen sits in the menu (AppShell highlights the parent). */
-export const OWNER_PARENT = {'CL-SCOPE-03': 'CL-SCOPE-02', 'CL-TASK-02': 'CL-TASK-01'};
+export const OWNER_PARENT = {'CL-SCOPE-03': 'CL-SCOPE-02', 'CL-TASK-02': 'CL-TASK-01', 'ops-queue': 'OPS-CC-01', 'ops-client': 'OPS-CC-01', KAR02: 'KAR01'};
 /** Owner sitemap items for one group of the current workspace menu. */
 export function ownerItemsFor(menu, groupId) {
   const ids = new Set(menu.groups.map(g => g.id));
