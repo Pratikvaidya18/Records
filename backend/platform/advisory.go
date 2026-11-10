@@ -454,7 +454,7 @@ func (s *Server) handleAdvisoryPDF(w http.ResponseWriter, r *http.Request, _ par
 		w.Header().Set("Retry-After", "5")
 		return errf(http.StatusTooManyRequests, "renderer_busy", "the PDF printer is busy; try again in a few seconds")
 	}
-	plan := render.PrintPlan{AllowedFonts: []string{"LiberationSans"}}
+	plan := render.PrintPlan{AllowedFonts: []string{"LiberationSans", "NotoSansKannada"}}
 	for i := 0; i < n; i++ {
 		plan.Pages = append(plan.Pages, render.A4Portrait)
 	}
