@@ -15,7 +15,7 @@ import './review.css';
 import {can} from '../../nav.js';
 import {downloadFile} from '../../api.js';
 import {dateLabel, periodLabel} from '../../constants.js';
-import {MISSING_STATE, MISSING_KIND, CHASE_DELIVERY, LINK_STATE, stillMissing, listChases, createChase, chaseMessagePath, stopChase, listRequestLinks, revokeRequestLink, absoluteUrl} from '../../review.js';
+import {MISSING_STATE, MISSING_KIND, CHASE_DELIVERY, LINK_STATE, stillMissing, listChases, createChase, chaseMessagePath, stopChase, listRequestLinks, revokeRequestLink, absoluteUrl, runRepeatChases} from '../../review.js';
 
 const props = defineProps({bundleId: {type: String, required: true}});
 const rep = ref(null);
@@ -68,6 +68,16 @@ async function copy() {
 }
 async function download(chaseId, filename) {
   try { await downloadFile(chaseMessagePath(props.bundleId, chaseId), filename || 'chase.txt'); } catch (e) { error.value = e; }
+}
+const runNote = ref('');
+const repeating = computed(() => chases.value.some(c => c.repeating));
+async function runNow() {
+  busy.value = true; error.value = null; runNote.value = '';
+  try {
+    const r = await runRepeatChases();
+    runNote.value = `Reminders ran: ${r.queued || 0} chase(s) queued. ${r.email?.note || ''}`;
+    await load();
+  } catch (e) { error.value = e; } finally { busy.value = false; }
 }
 async function stop(c) {
   error.value = null;
@@ -150,6 +160,10 @@ const where = it => [(it.periods || []).map(periodLabel).join(', '), it.employee
         <pre class="r-small rv-pre" data-test="sm-body">{{ message.body }}</pre>
       </div>
 
+      <div v-if="writer && repeating" class="r-row r-section-sm">
+        <button type="button" class="r-btn r-sm" data-test="sm-run-now" :disabled="busy" @click="runNow">Run reminders now</button>
+        <span v-if="runNote" class="r-xs" role="status" data-test="sm-run-note">{{ runNote }}</span>
+      </div>
       <details v-if="chases.length" class="r-section" data-test="sm-history"><summary class="r-small">Chase history ({{ chases.length }})</summary>
         <ul class="r-small">
           <li v-for="c in chases" :key="c.id" :data-chase="c.id">{{ dateLabel(c.created_at) }} — {{ c.to_name || 'client' }}, {{ c.item_keys.length }} item(s), {{ c.outstanding }} value(s) outstanding<template v-if="c.due_date">, reply by {{ c.due_date }}</template>

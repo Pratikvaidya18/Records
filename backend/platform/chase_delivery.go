@@ -121,6 +121,10 @@ func chaseDeliveryNote(c Chase) string {
 
 // ---------- repeat job ----------
 
+func repeatChasesSwitchedOff(getenv func(string) string) bool {
+	return strings.EqualFold(strings.TrimSpace(getenv("RECORDS_AUTO_CHASE")), "off")
+}
+
 func (s *Server) startChaseScheduler() {
 	cfg := chaseConfigFromEnv(os.Getenv)
 	if !cfg.Enabled {
@@ -315,6 +319,11 @@ func (s *Server) runRepeatChases(orgID string, cfg chaseConfig) (int, []repeatOu
 // POST /chases/run runs the repeat job once for the caller's org.
 func (s *Server) handleRunRepeatChases(w http.ResponseWriter, _ *http.Request, _ params, a *authCtx) *apiError {
 	cfg := chaseConfigFromEnv(os.Getenv)
+	// RECORDS_AUTO_CHASE=off is the owner's switch for repeat chasers: it
+	// stops the manual run too, not only the scheduler.
+	if repeatChasesSwitchedOff(os.Getenv) {
+		return errf(http.StatusConflict, "auto_chase_off", "repeat chasers are switched off on this server (RECORDS_AUTO_CHASE=off)")
+	}
 	n, out := s.runRepeatChases(a.Org.ID, cfg)
 	if out == nil {
 		out = []repeatOutcome{}

@@ -33,6 +33,7 @@ function chaseApi(email = {mode: 'outbox', live: false}) {
     },
     'POST /bundles/b-9/chases/chs_1/stop': () => { st.stopped = true; st.chases[0] = {...st.chases[0], repeating: false, stop_reason: 'stopped by Priya'}; return ok({}); },
     'POST /request-links/rql_1/revoke': () => { st.revoked = true; st.links[0] = {...st.links[0], status: 'revoked'}; return ok({}); },
+    'POST /chases/run': () => ok({queued: 0, series: [], email: {mode: 'outbox', note: 'Email is not configured.'}}),
     'GET /requests': () => ok({requests: []}),
     'GET /requests/candidates': () => ok({groups: [], not_requestable: []}),
     'GET /review/reviewers': () => ok({members: []}),
@@ -59,6 +60,10 @@ test('Still missing: no-upload month flagged; with no SMTP a chase shows “Queu
   expect(w.find('[data-test=sm-new-link]').text()).toContain(window.location.origin + '/records/r/tok-abc');
   expect(w.find('[data-test=sm-history]').text()).toContain('repeats every 7 day(s)');
   expect(w.find('[data-test=sm-links]').text()).toContain('hr.xlsx');
+  // a repeating series offers “Run reminders now” (POST /chases/run)
+  await w.find('[data-test=sm-run-now]').trigger('click'); await settle();
+  expect(apiCalls(mock, 'POST', '/chases/run').length).toBe(1);
+  expect(w.find('[data-test=sm-run-note]').text()).toContain('0 chase(s) queued');
   await btn(w.find('[data-test=sm-history]'), 'Stop repeating').trigger('click'); await settle();
   expect(st.stopped).toBe(true);
   expect(w.find('[data-test=sm-history]').text()).toContain('stopped');

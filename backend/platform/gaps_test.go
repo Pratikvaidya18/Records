@@ -119,6 +119,10 @@ func TestRepeatChasesSeriesEscalateAndStop(t *testing.T) {
 	if r := k.audit.do("POST", "/chases/run", nil); r.Status != 403 {
 		t.Fatalf("auditor run %d", r.Status)
 	}
+	// the owner's switch stops the manual run as well as the scheduler
+	t.Setenv("RECORDS_AUTO_CHASE", "off")
+	bExpect(t, k.prep.do("POST", "/chases/run", nil), 409, "auto_chase_off")
+	t.Setenv("RECORDS_AUTO_CHASE", "")
 	run := bExpect(t, k.prep.do("POST", "/chases/run", nil), 200, "")
 	if run["queued"].(float64) != 0 || run["series"].([]any)[0].(map[string]any)["action"] != "waiting" {
 		t.Fatalf("too early %v", run)
