@@ -52,7 +52,7 @@ type Location struct {
 	// has no Shops & Establishments establishment of its own. Empty means
 	// this location is itself an establishment.
 	MergedInto string `json:"merged_into,omitempty"`
-	EntityID string `json:"entity_id,omitempty"`
+	EntityID   string `json:"entity_id,omitempty"`
 	// WeeklyOff is how this place rests: 5-day (Saturday and Sunday),
 	// 6-day (Sunday) or staggered. WeeklyOffDay is the staggered off day.
 	WeeklyOff    string `json:"weekly_off,omitempty"`
@@ -139,23 +139,23 @@ type Employee struct {
 // MonthRecord is one employee at one location for one wage month.
 // Earnings and Deductions use the keys listed in EarningKeys/DeductionKeys.
 type MonthRecord struct {
-	EmployeeCode string            `json:"employee_code"`
-	LocationID   string            `json:"location_id"`
-	Period       string            `json:"period"` // YYYY-MM
-	RateOfWages  string            `json:"rate_of_wages,omitempty"`
-	RateBasis    string            `json:"rate_basis,omitempty"` // monthly | daily | piece
+	EmployeeCode string `json:"employee_code"`
+	LocationID   string `json:"location_id"`
+	Period       string `json:"period"` // YYYY-MM
+	RateOfWages  string `json:"rate_of_wages,omitempty"`
+	RateBasis    string `json:"rate_basis,omitempty"` // monthly | daily | piece
 	// DailyPaid is the amount paid on each day, when the client sends a day
 	// list rather than one daily rate. Blank entries are not days.
-	DailyPaid    []string          `json:"daily_paid,omitempty"`
-	DaysPayable  string            `json:"days_payable,omitempty"`
-	DaysWorked   string            `json:"days_worked,omitempty"`
-	LeaveDays    map[string]string `json:"leave_days,omitempty"` // EL | CL | SL | ML | other
-	WeeklyOffs   string            `json:"weekly_offs,omitempty"`
-	Holidays     string            `json:"holidays,omitempty"`
-	OTHours      string            `json:"ot_hours,omitempty"`
-	Attendance   []string          `json:"attendance,omitempty"` // index 0 = day 1; P A L WO H HD or ""
-	Earnings     map[string]string `json:"earnings"`
-	Deductions   map[string]string `json:"deductions"`
+	DailyPaid   []string          `json:"daily_paid,omitempty"`
+	DaysPayable string            `json:"days_payable,omitempty"`
+	DaysWorked  string            `json:"days_worked,omitempty"`
+	LeaveDays   map[string]string `json:"leave_days,omitempty"` // EL | CL | SL | ML | other
+	WeeklyOffs  string            `json:"weekly_offs,omitempty"`
+	Holidays    string            `json:"holidays,omitempty"`
+	OTHours     string            `json:"ot_hours,omitempty"`
+	Attendance  []string          `json:"attendance,omitempty"` // index 0 = day 1; P A L WO H HD or ""
+	Earnings    map[string]string `json:"earnings"`
+	Deductions  map[string]string `json:"deductions"`
 	// Employer contributions for the month, when supplied (exact INR):
 	// pf_epf (EPF account share), eps (pension), edli, esi, lwf. Blank = not supplied.
 	Employer    map[string]string `json:"employer_contributions,omitempty"`
@@ -679,6 +679,9 @@ type ReturnOutputRequest struct {
 	// in force during the month is produced, each with a warning.
 	EPFCeiling string
 	PreparedAt time.Time
+	// Entry is a layout published from the editor for this return. When set,
+	// the statement uses it instead of the generic columns.
+	Entry *FormatEntry
 }
 
 // ReturnOutputFile is one generated file. Data is stored by the platform and

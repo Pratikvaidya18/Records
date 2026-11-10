@@ -43,6 +43,7 @@ import Records from './pages/Records.vue';
 import InputTemplates from './pages/InputTemplates.vue';
 import Repository from './pages/Repository.vue';
 import InspectionPack from './pages/InspectionPack.vue';
+import DownloadCentre from './pages/DownloadCentre.vue';
 import Returns from './pages/Returns.vue';
 import Rules from './pages/Rules.vue';
 import OrgProfile from './pages/OrgProfile.vue';
@@ -84,7 +85,7 @@ const PAGES = {
   ORG02: [OrgProfile], ORG03: [Locations], ORG04: [Members],
   RUN06: [InputTemplates],
   RET01: [Returns, {mode: 'overview'}], RET03: [Returns, {mode: 'reminders'}],
-  REP01: [Repository], REP02: [InspectionPack], ADM03: [Billing],
+  REP01: [Repository], REP02: [InspectionPack], 'DL-01': [DownloadCentre], ADM03: [Billing],
   GOV02: [GovRules],
   data: [Data], 'library-detail': [LibraryDetail], 'notice-data': [NoticeData],
   ...B_PAGES, // phase 2 B (pages/review/index.js)

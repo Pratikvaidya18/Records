@@ -359,6 +359,9 @@ func (s *Server) entityAllowed(a *authCtx, e Entity, all []Entity, locs []workfo
 	if a.Role.ID == "consultant_preparer" && e.Kind == "client" && !s.preparerClients(a)[e.ID] {
 		return false
 	}
+	if a.Role.Admin {
+		return true
+	}
 	if a.Role.Scoped {
 		for _, l := range entityLocations(e, all, locs) {
 			if contains(a.roleLocs, l.ID) {
@@ -1102,6 +1105,11 @@ func (s *Server) handlePutContext(w http.ResponseWriter, r *http.Request, _ para
 		for i := range all {
 			if all[i].ID == in.EntityID {
 				ent = &all[i]
+			}
+		}
+		if ent == nil {
+			if got, err := s.repo.Entity(a.Org.ID, in.EntityID); err == nil {
+				ent = &got
 			}
 		}
 		if ent == nil || !s.entityAllowed(a, *ent, all, locs) {

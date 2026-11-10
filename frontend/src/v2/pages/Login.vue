@@ -3,14 +3,15 @@ import {reactive, ref} from 'vue';
 import RLink from '../components/RLink.vue';
 import AuthAside from '../components/AuthAside.vue';
 import Icon from '../components/Icon.vue';
-import {login} from '../api.js';
+import {login, loginMFA} from '../api.js';
 import {navigate, route, safeNext} from '../router.js';
 import {resetStore} from '../store.js';
 
-const f = reactive({email: '', password: ''});
+const f = reactive({email: '', password: '', code: ''});
 const error = ref('');
-const fieldErr = reactive({email: '', password: ''});
+const fieldErr = reactive({email: '', password: '', code: ''});
 const busy = ref(false);
+const mfa = ref(null);
 const showPassword = ref(false);
 const next = safeNext(route.query.next);
 const expired = Boolean(route.query.next);
@@ -22,13 +23,28 @@ async function submit() {
   if (fieldErr.email || fieldErr.password) { document.getElementById(fieldErr.email ? 'li-email' : 'li-password')?.focus(); return; }
   busy.value = true;
   try {
-    await login(f.email.trim(), f.password);
+    const r = await login(f.email.trim(), f.password);
+    if (r.mfa_required) { mfa.value = r.token; return; }
     resetStore();
     navigate(next);
   } catch (e) {
     error.value = e.status === 401 ? 'Email or password is incorrect.' : e.message;
     f.password = '';
     document.getElementById('li-password')?.focus();
+  } finally { busy.value = false; }
+}
+
+async function confirmCode() {
+  error.value = ''; fieldErr.code = '';
+  if (!f.code.trim()) { fieldErr.code = 'Enter the 6-digit code.'; return; }
+  busy.value = true;
+  try {
+    await loginMFA(mfa.value, f.code.trim());
+    resetStore();
+    navigate(next);
+  } catch (e) {
+    error.value = e.message || 'That code is not right.';
+    f.code = '';
   } finally { busy.value = false; }
 }
 </script>
@@ -42,7 +58,14 @@ async function submit() {
       <h1>Welcome back</h1>
       <p v-if="expired" class="r-small r-muted" role="status">Sign in to continue to the page you asked for.</p>
       <div v-if="error" class="r-alert r-err" role="alert"><span class="r-alert-icon" aria-hidden="true">!</span><div>{{ error }}</div></div>
-      <form novalidate class="r-stack" @submit.prevent="submit">
+      <form v-if="mfa" novalidate class="r-stack" @submit.prevent="confirmCode">
+        <p>Enter the 6-digit code from your authenticator app.</p>
+        <label class="r-field"><span>Authenticator code</span>
+          <input v-model="f.code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" />
+          <span class="r-field-error">{{ fieldErr.code }}</span></label>
+        <button type="submit" class="r-btn r-primary r-lg r-wide" :disabled="busy">{{ busy ? 'Checking…' : 'Confirm' }}</button>
+      </form>
+      <form v-else novalidate class="r-stack" @submit.prevent="submit">
         <label class="r-field"><span>Email</span>
           <input id="li-email" v-model="f.email" type="email" autocomplete="username" :aria-invalid="!!fieldErr.email" aria-describedby="li-email-e" />
           <span id="li-email-e" class="r-field-error" aria-live="polite">{{ fieldErr.email }}</span></label>

@@ -117,6 +117,13 @@ export async function loadMe() {
 }
 export async function login(email, password) {
   const r = await api('/auth/login', {method: 'POST', body: {email, password}});
+  if (r.mfa_required) return r;
+  setSession(r);
+  if (!r.role_label) { try { return await loadMe(); } catch { return r; } }
+  return r;
+}
+export async function loginMFA(token, code) {
+  const r = await api('/auth/mfa', {method: 'POST', body: {token, code}});
   setSession(r); return r;
 }
 export async function register(payload) {

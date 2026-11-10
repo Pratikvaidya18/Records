@@ -12,6 +12,7 @@ import {D_SCREENS, D_CAPS, D_IMPLEMENTATION, D_MENU, D_GROUPS, labelFor} from '.
 import {H_SCREENS, H_CAPS, H_IMPLEMENTATION, ownerItemsFor, OWNER_PARENT} from './scope-nav.js'; // phase 2 H: scope, evidence, insights and tasks
 
 export const SCREENS = Object.fromEntries(screens.map(s => [s.id, s]));
+if (SCREENS.GOV01) SCREENS.GOV01.title = 'Register editor';
 Object.assign(SCREENS, E_SCREENS); // phase 2 E (admin-nav.js)
 Object.assign(SCREENS, B_SCREENS); // phase 2 B (review-nav.js)
 Object.assign(SCREENS, D_SCREENS); // phase 2 D (gov-nav.js)

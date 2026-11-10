@@ -470,7 +470,7 @@ func TestBundleJobProgressZipAndPartialFailure(t *testing.T) {
 	readme := string(names["README.txt"])
 	for _, want := range []string{"TEST MODE", "2026-08  labour_code", "14 total, 6 prepared, 8 failed", "synthetic render failure",
 		"Not rendered (with reasons):", "lc-karnataka-wage-register @ Bengaluru HQ office 2026-08 — not_applicable: Pre-code state format used: Karnataka",
-		"Missing-fact summary", "not legally certified"} {
+		"Missing-fact summary", "prepared from the client's data as supplied."} {
 		if !strings.Contains(readme, want) {
 			t.Fatalf("README missing %q:\n%s", want, readme)
 		}

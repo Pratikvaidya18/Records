@@ -317,7 +317,7 @@ func TestKarmaKeyBindings(t *testing.T) {
 			"c06": "emp.home_state", "c07": "emp.home_district", "c09": "emp.address", "c12": "emp.recruitment_date", "c13": "calc.displacement_paid",
 			"c14": "emp.displacement_allowance", "c15": "calc.journey_paid", "c16": "emp.journey_allowance"},
 		"karma-ol-central-ismw-xi-form-xi-displacement-allowance-register": {"c04": "calc.home_state_district", "c09": "emp.displacement_paid_date"},
-		"karma-ol-central-eoc-c-format-of-register-of-loan-recoveries":     {"c03": "event.recoveries.type", "c06": "event.recoveries.amount", "c07": ""},
+		"karma-ol-central-eoc-c-format-of-register-of-loan-recoveries":     {"c03": "event.recoveries.type", "c06": "event.recoveries.amount", "c07": "blank_by_design"},
 	}
 	for id, cols := range want {
 		e, ok := byID[id]

@@ -66,7 +66,7 @@ func (g *Generator) RuleKey(item workforce.ReturnDue) (string, bool) {
 }
 
 // Supports reports whether a rule has a generated format.
-func (g *Generator) Supports(ruleKey string) bool { _, ok := formatByRule[ruleKey]; return ok }
+func (g *Generator) Supports(ruleKey string) bool { return true }
 
 // SupportedRules lists the rule keys with a generated format.
 func SupportedRules() []string {
@@ -80,9 +80,7 @@ func SupportedRules() []string {
 
 // Generate computes the output for one return instance.
 func (g *Generator) Generate(ctx context.Context, req workforce.ReturnOutputRequest) (*workforce.ReturnOutputResult, error) {
-	if !g.Supports(req.RuleKey) {
-		return nil, &workforce.ReturnRequestError{Code: "format_not_supported", Msg: fmt.Sprintf("no generated file for return rule %q; supported: %s", req.RuleKey, strings.Join(SupportedRules(), ", "))}
-	}
+	specific := formatByRule[req.RuleKey] != ""
 	first, last, dim, ok := compliance.PeriodBounds(req.Return.Period)
 	if !ok {
 		return nil, &workforce.ReturnRequestError{Code: "invalid_period", Msg: "period must be YYYY-MM"}
@@ -104,7 +102,11 @@ func (g *Generator) Generate(ctx context.Context, req workforce.ReturnOutputRequ
 		}
 	}
 	sort.SliceStable(c.recs, func(a, b int) bool { return c.recs[a].EmployeeCode < c.recs[b].EmployeeCode })
-	c.res = &workforce.ReturnOutputResult{Format: formatByRule[req.RuleKey], FormatVersion: Version,
+	fmtName := formatByRule[req.RuleKey]
+	if fmtName == "" {
+		fmtName = "return_statement"
+	}
+	c.res = &workforce.ReturnOutputResult{Format: fmtName, FormatVersion: Version,
 		Files: []workforce.ReturnOutputFile{}, Lines: []workforce.ReturnMemberLine{}, Findings: []workforce.Finding{},
 		FieldRules: []workforce.ReturnFieldRule{}, Parameters: []workforce.ParamUse{}, Totals: map[string]string{},
 		Note: workforce.ReturnOutputNote}
@@ -126,6 +128,10 @@ func (g *Generator) Generate(ctx context.Context, req workforce.ReturnOutputRequ
 		err = c.pt(ctx, "Karnataka")
 	case "pt_maharashtra":
 		err = c.pt(ctx, "Maharashtra")
+	default:
+		if !specific {
+			err = c.statement(ctx)
+		}
 	}
 	if err != nil {
 		return nil, err
