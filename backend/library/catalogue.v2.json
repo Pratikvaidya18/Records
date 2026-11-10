@@ -86591,7 +86591,29 @@
         "type": "xlsx",
         "origin": "owner_supplied"
       },
-      "columns": [],
+      "columns": [
+        {
+          "key": "c01",
+          "label": "Sl. No.",
+          "binding": "calc.serial",
+          "confidence": 0.9,
+          "col": 1
+        },
+        {
+          "key": "c02",
+          "label": "Employee name",
+          "binding": "emp.name",
+          "confidence": 0.9,
+          "col": 2
+        },
+        {
+          "key": "c03",
+          "label": "Designation",
+          "binding": "emp.designation",
+          "confidence": 0.9,
+          "col": 3
+        }
+      ],
       "header_fields": [],
       "title_lines": [],
       "footer_lines": [],
