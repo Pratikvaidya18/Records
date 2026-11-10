@@ -36,11 +36,16 @@ export const run = reactive({
   printAnyway: false,
   formatIds: [],
   bundleId: '',
+  mappingBatch: '', // the mapping intake batch being worked on (its drafts are saved on the server)
 });
 
-function resetRun() {
-  Object.assign(run, {datasetId: '', periods: [], locationIds: [], locationsInit: false, scope: 'locations', zones: [], acts: [], inspection: '', printAnyway: false, formatIds: [], bundleId: ''});
-}
+const RUN_EMPTY = () => ({datasetId: '', periods: [], locationIds: [], locationsInit: false, scope: 'locations', zones: [], acts: [], inspection: '', printAnyway: false, formatIds: [], bundleId: '', mappingBatch: ''});
+function resetRun() { Object.assign(run, RUN_EMPTY()); }
+
+/** A copy of the run selection, so a consultant can park it while working on another client. */
+export function snapshotRun() { return JSON.parse(JSON.stringify(run)); }
+/** Put a parked run selection back. normaliseRun drops ids the client no longer has. */
+export function restoreRun(s) { Object.assign(run, RUN_EMPTY(), s ? JSON.parse(JSON.stringify(s)) : {}); }
 
 let listGen = 0; // phase 2 A: bumped by resetStore so a late answer from a previous context is dropped
 export async function refreshDatasets() {

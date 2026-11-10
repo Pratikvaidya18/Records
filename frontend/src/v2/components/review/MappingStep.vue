@@ -18,7 +18,8 @@ import RLink from '../RLink.vue';
 import './review.css';
 import {api} from '../../api.js';
 import {can, P} from '../../nav.js';
-import {refreshDatasets, refreshLocations, setRunDataset, store} from '../../store.js';
+import {refreshDatasets, refreshLocations, setRunDataset, store, run} from '../../store.js';
+import {useUnsaved} from '../../workContext.js';
 import {SOURCE_LABEL, SOURCE_CLASS, DATA_TYPE_LABEL, mappingHistory, undoMapping} from '../../review.js';
 const saved = ref(null); // saved-change history of the open file (server side)
 
@@ -31,6 +32,11 @@ const sel = ref(null);           // the open file's mapping view
 const decisions = ref({});       // header → {target, origin, transform}
 const history = ref([]);         // undo stack
 const defaults = ref({period: '', location_name: ''});
+// Decisions not yet saved as a draft or converted: switching client or
+// leaving asks first (DESIGN_SYSTEM: "Changes warn before discarding").
+const baseline = ref('');
+const fingerprint = () => JSON.stringify({d: decisions.value, defaults: defaults.value});
+useUnsaved('mapping', 'Field mapping decisions not saved as a draft', () => Boolean(sel.value) && fingerprint() !== baseline.value);
 const search = ref('');
 const show = ref('all');
 const cursor = ref(0);
@@ -60,7 +66,11 @@ async function loadBatch() {
   try { const b = await api('/mapping/batches/' + batch.value + (waive.value.length ? '?waive=' + waive.value.join(',') : '')); files.value = b.files; packStatus.value = b.pack_status; }
   catch (e) { error.value = e; }
 }
-onMounted(() => { loadTemplates(); refreshLocations().catch(() => {}); });
+onMounted(() => {
+  loadTemplates(); refreshLocations().catch(() => {});
+  // Coming back to this client: reopen the intake batch it was working on.
+  if (run.mappingBatch && !batch.value) { batch.value = run.mappingBatch; loadBatch(); }
+});
 
 async function upload() {
   const list = [...(fileInput.value?.files || [])];
@@ -72,7 +82,7 @@ async function upload() {
       form.append('file', f);
       if (batch.value) form.append('batch_id', batch.value);
       const v = await api('/mapping/uploads', {method: 'POST', form});
-      batch.value = v.batch_id;
+      batch.value = v.batch_id; run.mappingBatch = v.batch_id;
       if (!sel.value) openView(v);
     }
     fileInput.value.value = '';
@@ -103,6 +113,7 @@ function openView(v) {
   }
   decisions.value = d; history.value = []; result.value = null; issues.value = [];
   defaults.value = {period: v.draft?.defaults?.period || '', location_name: v.draft?.defaults?.location_name || ''};
+  baseline.value = fingerprint();
   tplId.value = v.template?.id || '';
   cursor.value = 0;
   show.value = 'open';
@@ -210,7 +221,7 @@ const body = () => ({mappings: mappings.value, transforms: transforms.value, def
 
 async function saveDraft() {
   busy.value = true; error.value = null; issues.value = [];
-  try { await api('/mapping/uploads/' + sel.value.id, {method: 'PATCH', body: body()}); notice.value = 'Draft mapping saved for ' + sel.value.filename + '.'; await loadBatch(); await loadSaved(); }
+  try { await api('/mapping/uploads/' + sel.value.id, {method: 'PATCH', body: body()}); baseline.value = fingerprint(); notice.value = 'Draft mapping saved for ' + sel.value.filename + '.'; await loadBatch(); await loadSaved(); }
   catch (e) { error.value = e; issues.value = e.body?.errors || []; } finally { busy.value = false; }
 }
 async function convert(dryRun) {
@@ -225,7 +236,7 @@ async function convert(dryRun) {
     }
     if (dryRun) notice.value = `Valid: ${r.summary.employees} employee(s), ${r.summary.month_records} wage record(s) for ${r.summary.periods.join(', ')}. Nothing saved yet.`;
     else {
-      result.value = r.dataset;
+      result.value = r.dataset; baseline.value = fingerprint();
       notice.value = `Dataset “${r.dataset.name}” created through the template parser: ${r.dataset.employee_count} employee(s), ${r.dataset.month_record_count} record(s).`;
       await refreshDatasets().catch(() => {});
       setRunDataset(r.dataset.id);

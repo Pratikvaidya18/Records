@@ -6,10 +6,14 @@
 // mirrors what the server confirmed. Switching resets the org-scoped caches
 // and the run selection, and pages re-mount (Root keys them on
 // wctx.version), so no result from the previous context can paint the new
-// one. Unsaved forms register here so a switch warns before discarding them.
+// one. The run selection of the client being left is parked in this browser
+// tab and put back when the person returns to that client, so a consultant
+// switching between clients keeps each client's own selection and never
+// sees another client's. Unsaved forms register here so a switch warns
+// before discarding them.
 import {reactive, computed, watch, onMounted, onUnmounted} from 'vue';
 import {api, session} from './api.js';
-import {resetStore, refreshDatasets, refreshLocations, refreshBundles, run} from './store.js';
+import {resetStore, refreshDatasets, refreshLocations, refreshBundles, run, snapshotRun, restoreRun, normaliseRun} from './store.js';
 
 export const wctx = reactive({
   loaded: false,       // a GET /me/context answered (or failed)
@@ -55,22 +59,33 @@ export function loadContext({force = false} = {}) {
 /** PUT the new context; on success reset every org-scoped cache and reload. */
 export async function saveContext(next) {
   const body = {entity_id: next.entity_id || '', location_ids: next.entity_id ? [...(next.location_ids || [])] : [], period: next.period || ''};
+  const left = parkKey(wctx.context.entity_id), parked = snapshotRun();
   const v = await api('/me/context', {method: 'PUT', body});
   apply(v);
   discardUnsaved();
+  if (left) parkedRuns.set(left, parked);
   resetStore();
+  const back = parkKey(wctx.context.entity_id);
+  if (back && parkedRuns.has(back)) restoreRun(parkedRuns.get(back));
   if (wctx.context.period) { run.periods = [wctx.context.period]; }
   wctx.version++;
   await Promise.allSettled([refreshDatasets(), refreshLocations(), refreshBundles()]);
+  normaliseRun();
   if (wctx.context.period) { run.periods = [wctx.context.period]; }
   return wctx;
 }
+
+// Run selections parked per org and entity for this browser tab only. They
+// hold ids and choices, never data; the server re-checks every request.
+const parkedRuns = new Map();
+function parkKey(entityId) { return entityId ? (session.acting?.org_id || session.org?.id || '') + ':' + entityId : ''; }
+export function forgetParkedRuns() { parkedRuns.clear(); }
 
 export function resetContext() {
   Object.assign(wctx, {loaded: false, available: true, error: null, context: {entity_id: '', location_ids: [], period: ''}, entity: null,
     entities: [], locations: [], periods: [], requiresClient: false, clientRequired: false, orgKind: '', orgName: '', locationsPaged: false});
 }
-watch(() => session.user?.id, (id, old) => { if (id !== old) resetContext(); });
+watch(() => session.user?.id, (id, old) => { if (id !== old) { resetContext(); forgetParkedRuns(); } });
 // Starting or ending support access (phase 2 E) switches the org every request
 // acts in, so the context of the previous org must not stay on screen.
 watch(() => session.acting?.org_id || '', (id, old) => {

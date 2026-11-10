@@ -10,6 +10,7 @@ import WorkHero from '../components/WorkHero.vue';
 import {session} from '../api.js';
 import {store, refreshDatasets, refreshLocations, refreshBundles, currentTier, runningBundles, byNewest} from '../store.js';
 import {useUpcomingReturns, useMissingInfo} from '../insights.js';
+import {activeEntityName} from '../workContext.js';
 import {P, MENUS, access, can} from '../nav.js';
 import {orgKindLabel, periodLabel, dateLabel, num, BUNDLE_STATUS, RETURN_STATUS, TIER_LABEL, PERSONA, sortPeriods} from '../constants.js';
 
@@ -41,6 +42,8 @@ const attention = computed(() => (bundleCounts.value.failed || 0) + (bundleCount
 // Derived from your own data only; not statutory deadlines.
 const actions = computed(() => {
   const a = [];
+  const late = returns.overdue.value;
+  if (late) a.push({text: `${late} return${late === 1 ? ' is' : 's are'} overdue${activeEntityName.value ? ' for ' + activeEntityName.value : ''}`, to: P.returns, cta: 'Open returns'});
   if (!locs.value.length) a.push({text: 'Add your first location', to: '/records/onboarding', cta: 'Get started'});
   if (!datasets.value.length) a.push({text: 'Upload data or load the demo company', to: '/records/onboarding', cta: 'Bring data'});
   const ds = datasets.value[0];
@@ -95,7 +98,7 @@ const periodText = b => b.request?.period_from ? (b.request.period_from === b.re
         <div class="r-stat" data-test="ms-returns">
           <template v-if="returns.error.value"><strong>—</strong><span>Returns calendar unavailable: {{ returns.error.value.message }}</span></template>
           <template v-else-if="!returns.loaded.value"><strong>…</strong><span>Loading</span></template>
-          <template v-else><strong>{{ num(returns.items.value.length) }}</strong><span>{{ returns.items.value.length ? 'due or overdue this month and next' : 'Nothing open this month or next' }}<template v-if="returns.overdue.value"> · <span class="r-badge r-err">{{ returns.overdue.value }} overdue</span></template></span></template>
+          <template v-else><strong>{{ num(returns.items.value.length) }}</strong><span>{{ returns.items.value.length ? 'due this month or next, or overdue' : 'Nothing open this month or next' }}<template v-if="returns.overdue.value"> · <span class="r-badge r-err">{{ returns.overdue.value }} overdue</span></template></span></template>
         </div>
         <RLink :to="P.reminders" class="r-card-link">Obligations and reminders <Icon name="arrowRight" :size="16" /></RLink>
       </section>

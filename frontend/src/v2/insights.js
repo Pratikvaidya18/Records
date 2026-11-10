@@ -8,7 +8,11 @@ import {monthOf} from './constants.js';
 
 const OPEN = new Set(['due', 'overdue']);
 
-/** Obligations due this month and next (status due/overdue), soonest first. */
+/**
+ * Open obligations, soonest first: due this month or next, and anything still
+ * overdue from the three months before (the same window as the client
+ * portfolio counts), so an overdue return from an earlier month is not hidden.
+ */
 export function useUpcomingReturns() {
   const items = ref([]);
   const total = ref(0);
@@ -17,9 +21,10 @@ export function useUpcomingReturns() {
   async function load() {
     error.value = null;
     try {
-      const r = await api(`/returns?from=${monthOf()}&to=${monthOf(new Date(), 1)}`);
+      const r = await api(`/returns?from=${monthOf(new Date(), -3)}&to=${monthOf(new Date(), 1)}`);
+      const from = monthOf();
       const all = asList(r, 'items');
-      const open = all.filter(i => OPEN.has(i.status)).sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
+      const open = all.filter(i => i.status === 'overdue' || (OPEN.has(i.status) && String(i.due_date || i.period || '').slice(0, 7) >= from)).sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
       items.value = open; total.value = all.length;
     } catch (e) { error.value = e; }
     finally { loaded.value = true; }
