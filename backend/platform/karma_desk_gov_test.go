@@ -8,7 +8,7 @@ import "testing"
 // other desk seat and for a client company.
 func TestKarmaDeskGovernanceAccess(t *testing.T) {
 	e := seeded(t)
-	if err := e.srv.ResetKarmaPasswords(); err != nil {
+	if err := e.srv.EnsureKarmaDesk(); err != nil {
 		t.Fatal(err)
 	}
 	paths := []string{"/gov/fields", "/gov/layouts", "/gov/rr/obligations"}
@@ -38,7 +38,7 @@ func TestKarmaDeskGovernanceAccess(t *testing.T) {
 // missing query parameter or subject is fine here.
 func TestVerticalHeadOpensTheWholeMonth(t *testing.T) {
 	e := seeded(t)
-	if err := e.srv.ResetKarmaPasswords(); err != nil {
+	if err := e.srv.EnsureKarmaDesk(); err != nil {
 		t.Fatal(err)
 	}
 	paths := []string{"/advisory", "/delivery/links", "/delivery/receipts", "/approvals", "/alerts/templates", "/alerts/outbox",

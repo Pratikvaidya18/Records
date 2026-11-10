@@ -4,7 +4,7 @@ import "testing"
 
 func TestKarmaDeskPassword(t *testing.T) {
 	e := newEnv(t)
-	if err := e.srv.ResetKarmaPasswords(); err != nil {
+	if err := e.srv.EnsureKarmaDesk(); err != nil {
 		t.Fatal(err)
 	}
 	ok := e.client().do("POST", "/auth/login", map[string]any{"email": "pratik@karmamgmt.com", "password": ShowcasePassword})

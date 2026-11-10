@@ -120,8 +120,8 @@ func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), 
 			return nil, nil, fmt.Errorf("removing synthetic demo datasets: %w", err)
 		}
 	}
-	if err := srv.ResetKarmaPasswords(); err != nil {
-		log.Printf("karma desk passwords were not reset: %v", err)
+	if err := srv.EnsureKarmaDesk(); err != nil {
+		log.Printf("karma desk accounts were not ensured: %v", err)
 	}
 	return srv.Handler(), srv.Close, nil
 }
