@@ -496,6 +496,13 @@ func renderPage(out *bytes.Buffer, w *xWorkbook, fonts *pinnedFonts, p pagePlan,
 				continue
 			}
 			lines := wrapLines(text, bw, func(t string) float64 { return latin.textLength(t, fs) })
+			// A cell that is a little too narrow for its text shrinks the font
+			// one step instead of blocking the whole register. The text still
+			// prints; it is not cut.
+			if float64(len(lines))*fs*1.1-bh > textOverflowEpsilon && fs > 7 {
+				fs = fs * 0.85
+				lines = wrapLines(text, bw, func(t string) float64 { return latin.textLength(t, fs) })
+			}
 			if float64(len(lines))*fs*1.1-bh > textOverflowEpsilon {
 				return &layoutError{Code: "CELL_TEXT_OVERFLOW", Coord: coord, Detail: f2(bh - float64(len(lines))*fs*1.1)}
 			}
