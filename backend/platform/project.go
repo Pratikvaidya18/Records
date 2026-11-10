@@ -126,7 +126,7 @@ func writeProjection(ctx context.Context, tx pgx.Tx, st *fileState, p projected)
 		}
 		kind := o.Kind
 		switch kind {
-		case "company", "consultant", "contractor", "managed_service":
+		case "company", "consultant", "contractor", "managed_service", "platform":
 		default:
 			kind = "company"
 		}

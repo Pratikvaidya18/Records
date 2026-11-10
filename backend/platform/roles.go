@@ -99,6 +99,8 @@ func defaultAdminRole(orgKind string) string {
 		return "consultant_admin"
 	case "contractor":
 		return "contractor_admin"
+	case "platform":
+		return "platform_admin"
 	}
 	return "company_admin"
 }
