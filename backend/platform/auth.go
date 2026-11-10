@@ -415,7 +415,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request, _ params, _
 		return repoErr(err)
 	}
 	journalLoginSession(s.repo, r.Context(), sess, u, org)
-	writeJSON(w, http.StatusOK, map[string]any{"user": viewUser(u), "org": org, "csrf": sess.CSRF, "mfa_enabled": false})
+	writeJSON(w, http.StatusOK, s.loginView(sess, u, org))
 	return nil
 }
 
@@ -545,6 +545,27 @@ func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request, _ params, 
 	s.clearCookie(w)
 	w.WriteHeader(http.StatusNoContent)
 	return nil
+}
+
+// loginView matches /me so the page knows the role at once, not after a second call.
+func (s *Server) loginView(sess Session, u User, org workforce.Org) map[string]any {
+	a := newAuthCtx(u, org, sess)
+	capsList := make([]string, 0, len(a.caps))
+	for c := range a.caps {
+		capsList = append(capsList, c)
+	}
+	sort.Strings(capsList)
+	loc := a.LocationIDs
+	if loc == nil {
+		loc = []string{}
+	}
+	kind := org.Kind
+	if kind == "" {
+		kind = "company"
+	}
+	return map[string]any{"user": viewUser(u), "org": org, "csrf": sess.CSRF,
+		"role": a.Role.ID, "role_label": a.Role.Label, "workspace": a.Role.Workspace, "org_kind": kind,
+		"capabilities": capsList, "location_ids": loc, "mfa_enabled": u.MFAEnabled}
 }
 
 func (s *Server) handleMe(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
