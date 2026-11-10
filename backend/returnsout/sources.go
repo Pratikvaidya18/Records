@@ -96,4 +96,9 @@ var (
 		Status: "engineering_default",
 		Note:   "A monthly working statement for the employer's PT payment and return; not the state's return form.",
 	}
+	provPTStateStatement = workforce.Provenance{
+		Source: "Statement layout designed by Records (no prescribed form used); amounts are the PT deductions in the client's wage rows (deductions.pt) as supplied.",
+		Status: "engineering_default",
+		Note:   "A PT deduction statement prepared from client data for states without a researched PT rule; not a government form. Records holds no sourced slab for these states, so no amount is computed or checked.",
+	}
 )
