@@ -250,6 +250,7 @@ var rcRcases = []rcase{
 	{"ID-006", "same masked Aadhaar, different names", rcSetE(1, func(e *workforce.Employee) { e.AadhaarMasked = "XXXX XXXX 0001" }), "fail"},
 	{"ID-008", "different people", rcNoop, "pass"},
 	{"ID-008", "same name, DOB, father under two codes", rcSetE(1, func(e *workforce.Employee) { e.Name, e.FatherOrSpouse = "Ravi Kumar", "Parent of Ravi Kumar" }), "fail"},
+	{"ID-008", "same name only, different DOB and father", rcSetE(1, func(e *workforce.Employee) { e.Name, e.DOB, e.FatherOrSpouse = "Ravi Kumar", "1995-03-03", "Someone Else" }), "fail"},
 	{"ID-011", "same location", rcNoop, "pass"},
 	{"ID-011", "master at another location", rcSetE(0, func(e *workforce.Employee) { e.LocationID = "L2" }), "fail"},
 	{"ID-013", "father differs", rcNoop, "pass"},
