@@ -18,9 +18,9 @@ import (
 
 func (s *Server) registerMFARoutes(rt *router) {
 	rt.add("POST", "/auth/mfa", false, s.handleMFALogin)
-	rt.addCap("POST", "/me/mfa/setup", "workspace.read", s.handleMFASetup)
-	rt.addCap("POST", "/me/mfa/confirm", "workspace.read", s.handleMFAConfirm)
-	rt.addCap("POST", "/me/mfa/disable", "workspace.read", s.handleMFADisable)
+	rt.addCap("POST", "/me/mfa/setup", "mfa.manage", s.handleMFASetup)
+	rt.addCap("POST", "/me/mfa/confirm", "mfa.manage", s.handleMFAConfirm)
+	rt.addCap("POST", "/me/mfa/disable", "mfa.manage", s.handleMFADisable)
 }
 
 func newTOTPSecret() (string, error) {
@@ -100,7 +100,9 @@ func (s *Server) handleMFAConfirm(w http.ResponseWriter, r *http.Request, _ para
 		return repoErr(err)
 	}
 	if u.MFAPending == "" || !totpOK(u.MFAPending, in.Code, s.now()) {
-		return errf(http.StatusUnauthorized, "bad_code", "that code is not right; check the authenticator and try again")
+		// 400, not 401: the session is fine, only the code is wrong. A 401
+		// here signed the person out of the account page.
+		return errf(http.StatusBadRequest, "bad_code", "that code is not right; check the authenticator and try again")
 	}
 	u.MFASecret, u.MFAPending, u.MFAEnabled = u.MFAPending, "", true
 	if err := s.repo.PutUser(u); err != nil {
@@ -122,7 +124,7 @@ func (s *Server) handleMFADisable(w http.ResponseWriter, r *http.Request, _ para
 		return repoErr(err)
 	}
 	if !u.MFAEnabled || !totpOK(u.MFASecret, in.Code, s.now()) {
-		return errf(http.StatusUnauthorized, "bad_code", "that code is not right")
+		return errf(http.StatusBadRequest, "bad_code", "that code is not right")
 	}
 	u.MFASecret, u.MFAEnabled = "", false
 	if err := s.repo.PutUser(u); err != nil {

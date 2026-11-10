@@ -588,6 +588,6 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request, _ params, a *a
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"user": viewUser(a.User), "org": a.Org, "csrf": a.Session.CSRF, "subscription": sub,
 		"role": a.Role.ID, "role_label": a.Role.Label, "workspace": a.Role.Workspace, "org_kind": kind,
-		"capabilities": capsList, "location_ids": loc, "acting": a.actingView()})
+		"capabilities": capsList, "location_ids": loc, "acting": a.actingView(), "mfa_enabled": a.User.MFAEnabled})
 	return nil
 }
