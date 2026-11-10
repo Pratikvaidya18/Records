@@ -1,6 +1,7 @@
 package platform
 
 import (
+	"encoding/json"
 	"net/http"
 	"testing"
 )
@@ -48,5 +49,23 @@ func TestMFAEnrolSignInAndDisable(t *testing.T) {
 	}
 	if r := c.do("POST", "/me/mfa/disable", map[string]any{"code": code}); r.Status != http.StatusOK {
 		t.Fatalf("disable %d %s", r.Status, r.Body)
+	}
+}
+
+// The PostgreSQL store keeps a user's extra fields in a JSON detail column.
+// The authenticator's pending secret, secret and on/off flag must survive
+// the round trip, or confirming a code can never work on staging.
+func TestMFAFieldsSurviveTheUserDetailColumn(t *testing.T) {
+	u := User{ID: "usr_1", Email: "a@example.test", MFAPending: "PENDING", MFASecret: "SECRET", MFAEnabled: true}
+	b, err := json.Marshal(userDetailOf(u))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := scanUser(u.ID, u.Email, "", "", "", b, "", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.MFAPending != "PENDING" || got.MFASecret != "SECRET" || !got.MFAEnabled {
+		t.Fatalf("lost the authenticator: %+v", got)
 	}
 }
