@@ -117,7 +117,10 @@ const chaseNothingSent = "Nothing was emailed. Copy or download the message and 
 
 func (s *Server) registerStillMissingRoutes() {
 	rt := s.router
+	// Still missing and chasing are free on every plan: role/capability and
+	// tenant scope only, never the advisory's premium entitlement.
 	rt.addCap("GET", "/bundles/{id}/still-missing", "collection.read", s.handleStillMissing)
+	rt.addCap("GET", "/still-missing/preview", "collection.read", s.handleStillMissingPreview)
 	rt.addCap("GET", "/bundles/{id}/chases", "collection.read", s.handleListChases)
 	rt.addCap("POST", "/bundles/{id}/chases", "collection.write", s.handleCreateChase)
 	rt.addCap("GET", "/bundles/{id}/chases/{chaseId}/message.txt", "collection.read", s.handleChaseMessage)

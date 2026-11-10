@@ -12440,6 +12440,7 @@
    "applies_when": {},
    "unchecked_reason": "not checked: {reason}",
    "not_applicable_reason": "no employees with name, DOB and father/spouse name",
+   "fix_hint": "Confirm whether these employee codes belong to the same person; merge the duplicate or correct the code.",
    "impl": "ruleID008",
    "origin": "records_extension",
    "exception_bucket": "Identity/Master",

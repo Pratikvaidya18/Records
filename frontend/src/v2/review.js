@@ -68,6 +68,8 @@ export const MISSING_STATE = {
 };
 export const MISSING_KIND = {field: 'Field', sheet: 'Document', month: 'Month', check: 'Failed check'};
 export const stillMissing = bundleId => api('/bundles/' + encodeURIComponent(bundleId) + '/still-missing');
+/** Before generation: what the run's dataset already shows is missing (months, failed checks). Free on every plan. */
+export const stillMissingPreview = ({datasetId, from, to, locationIds = []}) => api('/still-missing/preview?' + new URLSearchParams(Object.entries({dataset_id: datasetId, period_from: from, period_to: to || from, location_ids: (locationIds || []).join(',')}).filter(([, v]) => v)).toString());
 export const listChases = bundleId => api('/bundles/' + encodeURIComponent(bundleId) + '/chases');
 export const createChase = (bundleId, body) => api('/bundles/' + encodeURIComponent(bundleId) + '/chases', {method: 'POST', body});
 export const chaseMessagePath = (bundleId, chaseId) => '/bundles/' + encodeURIComponent(bundleId) + '/chases/' + encodeURIComponent(chaseId) + '/message.txt';

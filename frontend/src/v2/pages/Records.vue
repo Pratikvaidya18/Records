@@ -22,6 +22,7 @@ import Unavailable from '../components/Unavailable.vue';
 import MappingStep from '../components/review/MappingStep.vue';
 import FactsStep from '../components/review/FactsStep.vue';
 import RequestsStep from '../components/review/RequestsStep.vue';
+import StillMissingPreview from '../components/review/StillMissingPreview.vue';
 import AdvisoryStep from '../components/review/AdvisoryStep.vue';
 import RunReviewPanel from '../components/review/RunReviewPanel.vue';
 import ApprovalStep from '../components/review/ApprovalStep.vue';
@@ -240,7 +241,8 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
         <div class="r-section"><DeliveryStep :bundle-id="bundleId" :key="'dl' + bundleId" /></div>
       </template>
       <BundleView v-else-if="bundleId" :id="bundleId" :key="bundleId + slug" :view="slug" @next="goto(next.slug, bundleId)" />
-      <section v-else class="r-card" aria-labelledby="r-nob-h">
+      <StillMissingPreview v-else-if="slug === 'requests'" :dataset-id="run.datasetId" :from="runFrom" :to="runTo" :location-ids="run.scope === 'locations' ? run.locationIds : []" @documents="goto('documents')" />
+      <section v-if="!bundleId" class="r-card" aria-labelledby="r-nob-h">
         <h2 id="r-nob-h">No bundle in this run yet</h2>
         <p v-if="slug === 'approval' || slug === 'requests'" class="r-small">{{ slug === 'approval' ? 'Approval binds one generated bundle version.' : 'Missing-information requests start from a generated bundle’s missing facts.' }}</p>
         <p class="r-small r-muted">Generate one in Documents, or open one of your recent bundles.</p>
