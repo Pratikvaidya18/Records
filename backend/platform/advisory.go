@@ -151,8 +151,8 @@ func (s *Server) buildAdvisory(a *authCtx, r *http.Request) (*advisoryReport, *a
 			if t.Remedy == "" {
 				t.Remedy = f.Remedy
 			}
-			if c, ok := info[f.Check]; ok && c.Rule.Source != "" {
-				t.Citation = c.Rule.Source
+			if f.LegalRef != "" {
+				t.Citation = f.LegalRef
 			}
 			themes[f.Check] = t
 		}
@@ -216,25 +216,35 @@ func (s *Server) buildAdvisory(a *authCtx, r *http.Request) (*advisoryReport, *a
 	return out, nil
 }
 
-// scoreFor weights the findings: critical 4, error 2, warning 1, info 0.
-// The score starts at 100 and falls by the weighted total, floored at 0.
-// It is a reading of the findings, not a compliance percentage.
+// scoreFor is a severity-weighted reading. Critical weighs 4, error 2,
+// warning 1. The score is 100 minus the weighted share of findings against
+// the rows examined, floored at 0. It is a reading of the findings, not a
+// compliance percentage.
 func scoreFor(rep *advisoryReport) advisoryScore {
 	w := map[string]int{"critical": 4, "error": 2, "warning": 1}
 	by := map[string]int{}
-	total := 0
+	weighted := 0
+	rows := 0
 	for _, t := range rep.Themes {
 		by[t.Severity] += t.Count
-		total += w[t.Severity] * t.Count
+		weighted += w[t.Severity] * t.Count
+		if t.Count > rows {
+			rows = t.Count
+		}
 	}
-	score := 100 - total
+	if rows == 0 {
+		return advisoryScore{Overall: 100, BySeverity: by, Note: "No findings. The score is a reading of the findings, not a compliance percentage."}
+	}
+	// each row can carry at most one critical (weight 4)
+	max := rows * 4
+	score := 100 - (weighted * 100 / max)
 	if score < 0 {
 		score = 0
 	}
 	return advisoryScore{
 		Overall:    score,
 		BySeverity: by,
-		Note:       "Critical findings weigh 4, errors 2, warnings 1. The score starts at 100 and falls as findings accumulate. It is a reading of the findings, not a compliance percentage.",
+		Note:       "Critical findings weigh 4, errors 2, warnings 1. The score is the weighted share of rows with no finding. It is a reading of the findings, not a compliance percentage.",
 	}
 }
 
