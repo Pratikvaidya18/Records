@@ -47,6 +47,7 @@ type advisoryTheme struct {
 	Employees []string             `json:"employees"`
 	Examples  []string             `json:"examples"`
 	Remedy    string               `json:"remedy"`
+	Citation  string               `json:"citation,omitempty"`
 	Rule      workforce.Provenance `json:"rule"`
 }
 
@@ -69,6 +70,16 @@ type advisoryReport struct {
 	Assumptions []string                     `json:"assumptions"`
 	ExpertState string                       `json:"expert_review"`
 	Guide       advisoryGuide                `json:"guide"`
+	Score       advisoryScore                `json:"score"`
+}
+
+// advisoryScore is a severity-weighted reading of the findings. It is not a
+// compliance percentage. Critical findings weigh 4, errors 2, warnings 1.
+// The score starts at 100 and falls as findings accumulate, floored at 0.
+type advisoryScore struct {
+	Overall    int            `json:"overall"`
+	BySeverity map[string]int `json:"by_severity"`
+	Note       string         `json:"note"`
 }
 
 // advisoryGuide is the first page of the report: what to do before using
@@ -140,6 +151,9 @@ func (s *Server) buildAdvisory(a *authCtx, r *http.Request) (*advisoryReport, *a
 			if t.Remedy == "" {
 				t.Remedy = f.Remedy
 			}
+			if c, ok := info[f.Check]; ok && c.Rule.Source != "" {
+				t.Citation = c.Rule.Source
+			}
 			themes[f.Check] = t
 		}
 		t.Count++
@@ -198,7 +212,30 @@ func (s *Server) buildAdvisory(a *authCtx, r *http.Request) (*advisoryReport, *a
 		"Statutory parameters are those in force for the period, with the sources listed below.",
 	}
 	out.Guide = guideFor(out)
+	out.Score = scoreFor(out)
 	return out, nil
+}
+
+// scoreFor weights the findings: critical 4, error 2, warning 1, info 0.
+// The score starts at 100 and falls by the weighted total, floored at 0.
+// It is a reading of the findings, not a compliance percentage.
+func scoreFor(rep *advisoryReport) advisoryScore {
+	w := map[string]int{"critical": 4, "error": 2, "warning": 1}
+	by := map[string]int{}
+	total := 0
+	for _, t := range rep.Themes {
+		by[t.Severity] += t.Count
+		total += w[t.Severity] * t.Count
+	}
+	score := 100 - total
+	if score < 0 {
+		score = 0
+	}
+	return advisoryScore{
+		Overall:    score,
+		BySeverity: by,
+		Note:       "Critical findings weigh 4, errors 2, warnings 1. The score starts at 100 and falls as findings accumulate. It is a reading of the findings, not a compliance percentage.",
+	}
 }
 
 func guideFor(rep *advisoryReport) advisoryGuide {
