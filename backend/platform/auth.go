@@ -536,6 +536,40 @@ func (s *Server) handleResetPassword(w http.ResponseWriter, r *http.Request, _ p
 	return nil
 }
 
+func (s *Server) handleChangePassword(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	var req struct {
+		Current  string `json:"current_password"`
+		Password string `json:"password"`
+	}
+	if e := decodeJSON(r, &req); e != nil {
+		return e
+	}
+	if a == nil {
+		return errf(http.StatusUnauthorized, "not_signed_in", "sign in to change the password")
+	}
+	n := utf8.RuneCountInString(req.Password)
+	if n < minPasswordLen || n > maxPasswordLen {
+		return errf(http.StatusBadRequest, "weak_password", "password must be at least %d characters", minPasswordLen)
+	}
+	if !verifyPassword(a.User.PasswordHash, req.Current) {
+		return errf(http.StatusUnauthorized, "invalid_password", "the current password is not correct")
+	}
+	ph, err := hashPassword(req.Password)
+	if err != nil {
+		return errf(http.StatusInternalServerError, "internal", "could not store the password")
+	}
+	u := a.User
+	now := s.now()
+	u.PasswordHash = ph
+	u.PwGen++
+	u.PasswordChangedAt = now
+	if err := s.repo.PutUser(u); err != nil {
+		return repoErr(err)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+	return nil
+}
+
 func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	if a != nil {
 		if err := s.repo.DeleteSession(a.Session.Hash); err != nil {
