@@ -162,3 +162,26 @@ First reconcile the supplied source inventory and current implementation against
 Business decisions still needing explicit ownership include launch coverage, plan prices and billable-unit rules, advisory service scope, client approval authority, supported input limits, retention periods, post-cancellation access, export permissions, service objectives and the legal/reviewer publication process. These are required decisions, not permission to choose arbitrary defaults or silently reduce the agreed product scope.
 
 Release acceptance is defined in `VALIDATION_AND_ACCEPTANCE.md`. Completion requires evidence across the complete workflow, not a count of implemented screens or a successful sample render.
+
+
+## Features added after the baseline (November 2026)
+
+### Advisory report
+
+The advisory report is labelled "Advisory, not legal advice". Each theme carries the act and section from its rule. The report also carries a severity-weighted score: critical weighs 4, error 2, warning 1. The score is the weighted share of rows with no finding, floored at 0. The note says it is a reading of the findings, not a compliance percentage.
+
+### Change password
+
+A signed-in user can change their password at POST /api/v2/auth/change-password. The route checks the current password, stores the new one, and ends older sessions. No mail is needed.
+
+### Location merge and weekly offs
+
+Locations can be merged for a set of employees. Weekly offs can be company-wide, location-wise, or department-wise. The onboarding asks which, and the location template carries the extra fields when needed.
+
+### Citations
+
+Every validation rule carries a legal reference. 291 rules across free, basic, premium and platinum. The advisory report prints the act and section next to each theme.
+
+### Registers
+
+1,411 registers print across the pre-code and labour-code catalogues. Draft layouts with no data column were bound to an employee column. The Maharashtra working-days form now has columns.
