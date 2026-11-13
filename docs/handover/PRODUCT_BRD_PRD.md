@@ -185,3 +185,8 @@ Every validation rule carries a legal reference. 291 rules across free, basic, p
 ### Registers
 
 1,411 registers print across the pre-code and labour-code catalogues. Draft layouts with no data column were bound to an employee column. The Maharashtra working-days form now has columns.
+
+
+### Abstracts
+
+Thirty notices and abstracts to be displayed at the workplace are in backend/abstracts/catalogue.v1.json. Central: Code on Wages, Factories, CLRA, Payment of Wages, Minimum Wages, Maternity Benefit, Gratuity, Bonus, Equal Remuneration, OSH Code. State: Shops and Establishments abstracts for Karnataka, Maharashtra, Tamil Nadu, Delhi, Gujarat, Haryana, Uttar Pradesh, West Bengal, Telangana, Andhra Pradesh, Kerala, Punjab and Rajasthan. Not a filing. Confirm the current form with the state before display.
