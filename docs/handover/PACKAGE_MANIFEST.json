@@ -1,24 +1,20 @@
 {
-  "package": "Records Claude implementation handover",
+  "package": "Records implementation handover",
   "date": "2026-10-18",
   "scope": "Development source and requirements; not production release",
   "source_manifest_sha256": "3503fb71ae71acdbf096ccf228a4c95484270c1ba0d2a450fa3dd4c2f75965ee",
   "files": {
-    "CLAUDE_START_PROMPT.txt": {
-      "bytes": 29276,
-      "sha256": "5a68e452c5d094baac97ae7b838bca641e306a4ff8306358c513861c0e0324dd"
-    },
     "START_HERE.txt": {
-      "bytes": 1091,
-      "sha256": "4575ed1d019895fd63420a8b70fcc647f6d8eb06a13c3ff4da036e794f5bb248"
+      "bytes": 899,
+      "sha256": "d9ceb53bb57f0c498d6a09496ed8625c8c42dd356acc7a9c11d86df83898aa3c"
     },
     "common/CODE_GAP_MATRIX.csv": {
       "bytes": 26687,
       "sha256": "d138c36db0ecab6526a5275edf9b082f1d20dcfa885239f628732995f2bcfa5a"
     },
     "common/MASTER_IMPLEMENTATION_PROMPT.txt": {
-      "bytes": 28252,
-      "sha256": "bc04b196b7519e4c1e432b1c26484f37c3d1c487f71ccb247010c123337a1501"
+      "bytes": 28249,
+      "sha256": "616b2772b9390b138db4cd21da3db1120edadaedad391dd3849548909958b8ab"
     },
     "common/PRODUCT_BRD_PRD.md": {
       "bytes": 21932,
@@ -29,8 +25,8 @@
       "sha256": "7130aac1ac49855e57e172d88987cddd391308e3b64ce5f147d3256ac1909d24"
     },
     "common/SOURCE_AND_HANDOVER_NOTES.md": {
-      "bytes": 4133,
-      "sha256": "d4992339b24a5d7625295fcda9fd7305457493baa439b90f747fd50e6f78c8a8"
+      "bytes": 4095,
+      "sha256": "046ca15d062e1d416018acbf1b8922e1d77e303d9f96ce24ec451508e7f4bf23"
     },
     "common/TECHNICAL_BASELINE.md": {
       "bytes": 24215,
@@ -1475,6 +1471,10 @@
     "visual-reference/style.css": {
       "bytes": 31293,
       "sha256": "77936208ecb133b32c14dcf03c1cf9d11f7ed3eb094d3c4f2cb420584b7dddc2"
+    },
+    "IMPLEMENTATION_START_PROMPT.txt": {
+      "bytes": 29265,
+      "sha256": "500b4a97e81bb914c5d7d971052237918fc71cc62249c87cb117383cb3c05b02"
     }
   }
 }

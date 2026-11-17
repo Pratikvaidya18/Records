@@ -28,4 +28,4 @@ The user requires both a combined muster-and-wage format and English–Kannada o
 
 ## Handover versus implementation
 
-The common BRD/PRD and validation files are a consolidated specification of the current requested product. They are not a claim that all original BRD/PRD documents were inspected or that all requirements exist in code. The code matrix and technical baseline distinguish that implementation reality. Claude and Grok receive the same source and acceptance standard, with different entry instructions. Neither package guarantees a particular platform capability or agent concurrency.
+The common BRD/PRD and validation files are a consolidated specification of the current requested product. They are not a claim that all original BRD/PRD documents were inspected or that all requirements exist in code. The code matrix and technical baseline distinguish that implementation reality. Implementers receive the same source and acceptance standard. Neither package guarantees a particular platform capability or agent concurrency.
