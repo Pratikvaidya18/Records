@@ -43,7 +43,7 @@ Use the maximum genuinely available independent workers, within platform and use
 17) Independent QA engineer: risk-based scenario matrix, calculation oracle, UI/API/database/native-output regression and defects.
 18) Release/SRE/performance engineer: reproducible setup, CI, deployment plan, monitoring, backup/restore, load and operational handover.
 
-If Claude and Grok are used in parallel, work in separate branches/workspaces with non-overlapping ownership and one nominated integration owner. Never overwrite or merge the other implementation blindly.
+If two implementers work in parallel, work in separate branches/workspaces with non-overlapping ownership and one nominated integration owner. Never overwrite or merge the other implementation blindly.
 
 Compliance and security must review design before implementation, then verify the result. Research findings are proposals until qualified. The author of a rule or template must not supply the only acceptance evidence for it. Never report human SME or legal sign-off unless an authorized person actually gives it.
 
