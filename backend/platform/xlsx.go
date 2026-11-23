@@ -179,7 +179,9 @@ func readXLSXSheets(data []byte, want func(name string) bool) (*xlsxBook, error)
 	files := map[string]*zip.File{}
 	for _, f := range zr.File {
 		lower := strings.ToLower(f.Name)
-		if strings.Contains(lower, "vbaproject") || strings.HasSuffix(lower, ".bin") || strings.Contains(lower, "activex") {
+		// Only reject real macros. Excel adds printerSettings.bin and other
+		// .bin parts to ordinary .xlsx files; those are not macros.
+		if strings.Contains(lower, "vbaproject") || strings.Contains(lower, "activex") {
 			return nil, errMacro
 		}
 		files[f.Name] = f
