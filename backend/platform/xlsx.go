@@ -164,11 +164,57 @@ type xlsxBook struct {
 
 var errMacro = errors.New("macro-enabled workbooks are not accepted")
 
+// stripMacros drops vbaProject and ActiveX parts so a filled template is
+// accepted. The data sheets are kept; the macros are not.
+func stripMacros(data []byte) ([]byte, error) {
+	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
+	if err != nil {
+		return data, nil
+	}
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	kept := false
+	for _, f := range zr.File {
+		lower := strings.ToLower(f.Name)
+		if strings.Contains(lower, "vbaproject") || strings.Contains(lower, "activex") {
+			continue
+		}
+		rc, err := f.Open()
+		if err != nil {
+			continue
+		}
+		b, err := io.ReadAll(rc)
+		rc.Close()
+		if err != nil {
+			continue
+		}
+		// drop the macro content type from [Content_Types].xml
+		if f.Name == "[Content_Types].xml" {
+			b = bytes.ReplaceAll(b, []byte("macroEnabled"), []byte("spreadsheetml"))
+			b = bytes.ReplaceAll(bytes.ToLower(b), []byte("vbaproject"), []byte(""))
+		}
+		w, err := zw.Create(f.Name)
+		if err != nil {
+			continue
+		}
+		w.Write(b)
+		kept = true
+	}
+	zw.Close()
+	if !kept {
+		return data, nil
+	}
+	return buf.Bytes(), nil
+}
+
 // readXLSX parses every sheet. readXLSXSheets parses only the sheets for which
 // want returns true; the others are listed in Order with no rows.
 func readXLSX(data []byte) (*xlsxBook, error) { return readXLSXSheets(data, nil) }
 
 func readXLSXSheets(data []byte, want func(name string) bool) (*xlsxBook, error) {
+	if stripped, err := stripMacros(data); err == nil {
+		data = stripped
+	}
 	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
 	if err != nil {
 		return nil, fmt.Errorf("not a valid .xlsx (zip) file")
