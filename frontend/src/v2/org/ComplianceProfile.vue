@@ -20,7 +20,7 @@ const {st, form, load, save} = useDoc('profile', {empty, label: 'Compliance prof
 onMounted(load);
 const manage = computed(() => can('organization.manage'));
 const fe = reactive({});
-const TAG = {it_ites: 'IT / ITES', warehousing_logistics: 'Warehousing and logistics', financial_services: 'Financial services', facility_services: 'Facility services'};
+const TAG = {it_ites: 'IT & ITES', warehousing_logistics: 'Warehousing and logistics', financial_services: 'Financial services', facility_services: 'Facility services'};
 const tagLabel = t => TAG[t] || label(t);
 const FLAG = {principal_employer: 'Principal employer', contractor: 'Contractor', bocw: 'Building and construction (BOCW)', multi_state: 'Multi-state'};
 const AG = {state: 'State', central: 'Central', derived: 'Derived'};
@@ -81,7 +81,7 @@ function useDerived() {
           <h2 id="pf-hc">Headcount</h2>
           <div class="r-form-grid">
             <label class="r-field"><span>Headcount current</span><input id="pf-hc-cur" v-model="form.headcount_current" inputmode="numeric" :disabled="!manage" :aria-invalid="fe.headcount_current ? 'true' : null" /><span v-if="fe.headcount_current" class="r-field-error">{{ fe.headcount_current }}</span></label>
-            <label class="r-field"><span>Headcount peak</span><input id="pf-hc-peak" v-model="form.headcount_peak" inputmode="numeric" :disabled="!manage" :aria-invalid="fe.headcount_peak ? 'true' : null" /><span v-if="fe.headcount_peak" class="r-field-error">{{ fe.headcount_peak }}</span></label>
+            <label class="r-field"><span>Headcount peak</span><span class="r-small r-muted">Highest headcount in the year, for thresholds that use the peak.</span><input id="pf-hc-peak" v-model="form.headcount_peak" inputmode="numeric" :disabled="!manage" :aria-invalid="fe.headcount_peak ? 'true' : null" /><span v-if="fe.headcount_peak" class="r-field-error">{{ fe.headcount_peak }}</span></label>
             <fieldset class="r-field" :disabled="!manage"><legend class="r-label">Women employees present</legend><div class="r-row"><label class="r-check"><input type="radio" value="Y" v-model="form.women_present" name="pf-w" /> Yes</label><label class="r-check"><input type="radio" value="N" v-model="form.women_present" name="pf-w" /> No</label></div></fieldset>
           </div>
           <p v-if="derived.headcount != null" class="r-xs r-muted r-section-sm">Latest data ({{ derived.dataset_name }}, {{ periodLabel(derived.period) }}): {{ num(derived.headcount) }} employees, {{ num(derived.women_count) }} women.</p>
