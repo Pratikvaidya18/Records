@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"interim-registers/workforce"
+	"math"
 )
 
 type colKind int
@@ -641,6 +642,11 @@ func normCell(c colSpec, x xcell) (string, string) {
 			if v, ok = numericToDecimal(v); !ok {
 				return "", "not a number"
 			}
+			// Excel stores 15000.67 as a float. Round to 2 places so
+			// 15000.6700000001 is accepted as 15000.67.
+			if f, err := strconv.ParseFloat(v, 64); err == nil && !math.IsInf(f, 0) && !math.IsNaN(f) {
+				v = strconv.FormatFloat(math.Round(f*100)/100, 'f', 2, 64)
+			}
 		}
 		p, err := parseMoney(v)
 		if err != nil {
@@ -1045,7 +1051,7 @@ func parseUpload(raw map[string]rawSheet, existing []workforce.Location, sourceT
 			}
 			m := workforce.MonthRecord{EmployeeCode: v["employee_code"], LocationID: lid, Period: v["period"],
 				RateOfWages: v["rate_of_wages"], RateBasis: v["rate_basis"], DaysPayable: v["days_payable"], DaysWorked: v["days_worked"],
-				DailyPaid: splitDailyWages(v["daily_wages"]),
+				DailyPaid:  splitDailyWages(v["daily_wages"]),
 				WeeklyOffs: v["weekly_offs"], Holidays: v["holidays"], OTHours: v["ot_hours"],
 				Earnings: map[string]string{}, Deductions: map[string]string{},
 				Gross: v["gross"], TotalDeduct: v["total_deductions"], NetPaid: v["net_paid"],
