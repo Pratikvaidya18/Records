@@ -568,7 +568,9 @@
       "roleIds": [
         "compliance_author",
         "compliance_checker",
-        "release_publisher"
+        "release_publisher",
+        "platform_admin",
+        "karma_vertical_head"
       ],
       "context": "authorized rule/template scope and environment",
       "groups": [
@@ -1985,7 +1987,7 @@
     },
     {
       "id": "GOV01",
-      "title": "Simple register and layout builder",
+      "title": "Register editor",
       "proposedRoute": "/records/workspace/builder",
       "requirements": [
         "R13",
