@@ -202,9 +202,10 @@ func TestResearchedUnverifiedNotScheduled(t *testing.T) {
 // TestResearchedCorroboratesSourcedRule: a researched row keyed to a sourced
 // rule with the same due date adds a corroboration, not a second item.
 func TestResearchedCorroboratesSourcedRule(t *testing.T) {
-	locs := []workforce.Location{{ID: "L-MH", Name: "Pune", State: "Maharashtra", EstablishmentTypes: []string{"shop"}}}
+	locs := []workforce.Location{{ID: "L-MH", Name: "Pune", State: "Maharashtra", EstablishmentTypes: []string{"shop"}},
+		{ID: "L-KA", Name: "Bengaluru", State: "Karnataka", EstablishmentTypes: []string{"shop"}}}
 	items, _ := eng_(t).ReturnsCalendar(locs, "2026-06", "2026-12", "2026-12-07")
-	for _, id := range []string{"C-EPF-ECR-2026", "MH-LWF-6BB"} {
+	for _, id := range []string{"C-EPF-ECR-2026", "MH-LWF-6BB", "KA-LWF-7A"} {
 		if n := len(resItems(items, id)); n != 0 {
 			t.Errorf("%s added %d items; it agrees with the sourced rule and must only corroborate", id, n)
 		}
@@ -212,14 +213,14 @@ func TestResearchedCorroboratesSourcedRule(t *testing.T) {
 	corr := map[string]int{}
 	for _, it := range items {
 		for _, c := range it.Corroborations {
-			for _, id := range []string{"C-EPF-ECR-2026", "MH-LWF-6BB"} {
+			for _, id := range []string{"C-EPF-ECR-2026", "MH-LWF-6BB", "KA-LWF-7A"} {
 				if strings.Contains(c.Source, "row "+id+":") {
 					corr[id]++
 				}
 			}
 		}
 	}
-	if corr["C-EPF-ECR-2026"] < 6 || corr["MH-LWF-6BB"] < 2 {
+	if corr["C-EPF-ECR-2026"] < 6 || corr["MH-LWF-6BB"] < 2 || corr["KA-LWF-7A"] < 1 {
 		t.Errorf("corroborations = %v, want ECR on Jun–Dec 2026 (>=6) and LWF Jun+Dec (>=2)", corr)
 	}
 }
@@ -235,10 +236,10 @@ func TestResearchedCountsByJurisdiction(t *testing.T) {
 		}
 		total += n
 	}
-	if total != 104 || len(c) != 34 {
-		t.Errorf("sheet has %d rows over %d jurisdictions, want 104 over 34 (update the pin with the sheet)", total, len(c))
+	if total != 122 || len(c) != 35 {
+		t.Errorf("sheet has %d rows over %d jurisdictions, want 122 over 35 (update the pin with the sheet)", total, len(c))
 	}
-	for j, n := range map[string]int{"Central": 6, "Uttar Pradesh": 6, "Tamil Nadu": 5, "Andhra Pradesh": 4, "Ladakh": 4, "Gujarat": 3, "Maharashtra": 1} {
+	for j, n := range map[string]int{"Central": 6, "Uttar Pradesh": 6, "Tamil Nadu": 5, "Andhra Pradesh": 4, "Ladakh": 4, "Gujarat": 3, "Maharashtra": 1, "Karnataka": 2, "Delhi": 4, "Haryana": 5, "West Bengal": 4} {
 		if c[j] != n {
 			t.Errorf("%s: %d rows, want %d", j, c[j], n)
 		}
