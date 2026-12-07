@@ -301,7 +301,22 @@ type registerReq struct {
 	OrgKind  string `json:"org_kind"`
 }
 
-var orgKinds = []string{"company", "consultant", "contractor", "managed_service", "platform"}
+// orgKinds are the kinds a public sign-up may create. The kind "platform"
+// (the Records platform team, whose administrator is platform_admin) and
+// "karma" are seeded, never self-service: a sign-up that could pick them
+// would make its author a system administrator.
+var orgKinds = []string{"company", "consultant", "contractor", "managed_service"}
+
+// selfServiceRole reports whether a public sign-up may hold role: an
+// organisation administrator of its own new org, never a platform, Karma
+// or other cross-tenant role.
+func selfServiceRole(role string) bool {
+	switch role {
+	case "company_admin", "consultant_admin", "contractor_admin":
+		return true
+	}
+	return false
+}
 
 func normaliseEmail(e string) (string, bool) {
 	e = strings.ToLower(strings.TrimSpace(e))
@@ -366,7 +381,13 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request, _ params
 	}
 	now := s.now()
 	org := workforce.Org{ID: newID("org_"), Name: orgName, Kind: req.OrgKind, CreatedAt: now}
-	u := User{ID: newID("usr_"), OrgID: org.ID, Name: name, Email: email, PasswordHash: ph, CreatedAt: now, Role: defaultAdminRole(org.Kind),
+	// The role comes from the org kind only; nothing in the request body
+	// can choose it.
+	role := defaultAdminRole(org.Kind)
+	if !selfServiceRole(role) {
+		return errf(http.StatusBadRequest, "invalid_org_kind", "org_kind must be one of %s", strings.Join(orgKinds, ", "))
+	}
+	u := User{ID: newID("usr_"), OrgID: org.ID, Name: name, Email: email, PasswordHash: ph, CreatedAt: now, Role: role,
 		Consents: []UserConsent{{Purpose: "account", Law: "dpdp", GrantedAt: now}}}
 	sub := Subscription{OrgID: org.ID, Status: "trial", TrialTier: workforce.TierFree, BundleLimit: s.trialAllowance(), CreatedAt: now} // phase 2: published pricing
 	if err := s.repo.CreateAccount(u, org, sub); err != nil {
