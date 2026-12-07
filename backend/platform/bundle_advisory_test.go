@@ -14,7 +14,9 @@ import (
 	"testing"
 	"time"
 
+	"interim-registers/library"
 	"interim-registers/render"
+	"interim-registers/statutory"
 	"interim-registers/workforce"
 )
 
@@ -278,7 +280,8 @@ func TestBundleAdvisoryEscapesFindingText(t *testing.T) {
 	}
 }
 
-func TestWriteBundleAdvisorySample(t *testing.T) {
+func pinSampleChromium(t *testing.T) {
+	t.Helper()
 	if os.Getenv("RECORDS_WRITE_ADVISORY_SAMPLE") != "1" {
 		t.Skip("set RECORDS_WRITE_ADVISORY_SAMPLE=1 and RECORDS_CHROMIUM_PATH to write docs/samples")
 	}
@@ -301,6 +304,10 @@ func TestWriteBundleAdvisorySample(t *testing.T) {
 	}
 	t.Setenv("RECORDS_PDF_ENGINE", "chromium")
 	t.Setenv("RECORDS_CHROMIUM_PATH", chrome)
+}
+
+func TestWriteBundleAdvisorySample(t *testing.T) {
+	pinSampleChromium(t)
 	d, err := bundleAdvisoryFromSummary(loadAdvisoryFixture(t))
 	if err != nil {
 		t.Fatal(err)
@@ -329,4 +336,57 @@ func TestWriteBundleAdvisorySample(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Logf("wrote %s (%d bytes, %d pages)", out, len(pdf), pages)
+}
+
+// TestWriteRegisterFooterSample prints Form I, a wages register that previously
+// carried only the Karma page line, with N taken from the same validation
+// summary as the advisory sample.
+func TestWriteRegisterFooterSample(t *testing.T) {
+	pinSampleChromium(t)
+	env, err := parseBundleSummary(loadAdvisoryFixture(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const loc = "loc_17099f9ed4d22938c92f5356"
+	n := observationCount(env.Report.Findings, loc, "2026-09")
+	line := advisoryFooterLine(n)
+	lib, err := library.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	entry, ok := lib.Get("karma-lc-telangana-code-wages-i-register-of-wages-overtime-fine-deductio")
+	if !ok {
+		t.Fatal("Form I missing")
+	}
+	req := workforce.RenderRequest{
+		Entry: entry, Org: workforce.Org{Name: "Sample establishment"},
+		Location: workforce.Location{ID: loc, Name: "Sample site", State: "Telangana", City: "Hyderabad"},
+		Period:   "2026-09", Status: line, PreparedAt: time.Date(2026, 12, 7, 0, 0, 0, 0, time.UTC),
+		Employees: []workforce.Employee{{Code: "D001", Name: "Asha Synthetic", FatherOrSpouse: "Parent of D001", Gender: "F", DOJ: "2024-04-01", Designation: "Helper", LocationID: loc}},
+		Months: []workforce.MonthRecord{{
+			EmployeeCode: "D001", LocationID: loc, Period: "2026-09", RateOfWages: "18000.00", RateBasis: "monthly",
+			DaysPayable: "26", DaysWorked: "25", Gross: "18000.00", TotalDeduct: "1800.00", NetPaid: "16200.00", PaymentDate: "2026-10-07",
+			Earnings: map[string]string{"basic": "12000.00", "da": "3000.00"}, Deductions: map[string]string{"pf": "1800.00"},
+		}},
+	}
+	formats, err := filepath.Abs(filepath.Join("..", "..", "formats", "source"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rend := statutory.New(statutory.Config{FormatsDir: formats, SkipXLSX: true})
+	res, err := rend.Render(context.Background(), req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(string(res.PDF), "%PDF") {
+		t.Fatal("not a pdf")
+	}
+	out := filepath.Join("..", "..", "docs", "samples", "register-footer-form-i-observations-53.pdf")
+	if n != 53 {
+		out = filepath.Join("..", "..", "docs", "samples", "register-footer-form-i.pdf")
+	}
+	if err := os.WriteFile(out, res.PDF, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("wrote %s (%d bytes, %d pages) N=%d", out, len(res.PDF), res.Pages, n)
 }

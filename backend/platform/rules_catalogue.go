@@ -603,18 +603,26 @@ func (s *Server) handleUploadMaster(w http.ResponseWriter, r *http.Request, p pa
 
 // ---------- register blocks in bundle generation ----------
 
-var rulesBundleBlockCache sync.Map // bundle id → []workforce.RuleBlock
+// bundleCheckSnapshot is one free-tier validation of a bundle. blocks still
+// decide whether a statutory rule refuses a register. findings are the open
+// observations: the same list as validation-summary.json and the bundle
+// advisory PDF.
+type bundleCheckSnapshot struct {
+	blocks   []workforce.RuleBlock
+	findings []workforce.Finding
+}
 
-// bundleRegisterBlock refuses a register only for a statutory failure.
-// A starter-pack failure is a warning: the register still prints, and the
-// anomalies belong in the advisory report.
-func (s *Server) bundleRegisterBlock(b Bundle, it BundleItem, entry workforce.FormatEntry) (string, error) {
-	v, ok := rulesBundleBlockCache.Load(b.ID)
-	if !ok {
-		ds, locs, e := s.scope(b.OrgID, b.Request.DatasetID, b.Request.LocationIDs, b.Request.Zones)
-		if e != nil {
-			return "", nil
-		}
+var rulesBundleBlockCache sync.Map // bundle id → bundleCheckSnapshot
+
+// bundleChecks validates the bundle once at the free tier. That is the
+// mandatory summary. A later call for the same bundle reuses it.
+func (s *Server) bundleChecks(b Bundle) bundleCheckSnapshot {
+	if v, ok := rulesBundleBlockCache.Load(b.ID); ok {
+		return v.(bundleCheckSnapshot)
+	}
+	snap := bundleCheckSnapshot{}
+	ds, locs, e := s.scope(b.OrgID, b.Request.DatasetID, b.Request.LocationIDs, b.Request.Zones)
+	if e == nil {
 		var periods []string
 		for _, p := range periodsBetween(b.Request.PeriodFrom, b.Request.PeriodTo) {
 			if contains(ds.Periods, p) {
@@ -625,19 +633,72 @@ func (s *Server) bundleRegisterBlock(b Bundle, it BundleItem, entry workforce.Fo
 		rep, err := safeCall(func() workforce.ValidationReport {
 			return s.compFor(b.OrgID).Validate(sub, locs, periods, workforce.TierFree)
 		})
-		var blocks []workforce.RuleBlock
 		if err == nil {
-			blocks = append(append(blocks, rep.StopRunBy...), rep.RegisterBlocks...)
+			snap.blocks = append(append([]workforce.RuleBlock{}, rep.StopRunBy...), rep.RegisterBlocks...)
+			snap.findings = rep.Findings
 		}
-		v, _ = rulesBundleBlockCache.LoadOrStore(b.ID, blocks)
 	}
-	hits := compliance.RegisterBlockedBy(v.([]workforce.RuleBlock), entry, it.LocationID, it.Period)
+	v, _ := rulesBundleBlockCache.LoadOrStore(b.ID, snap)
+	return v.(bundleCheckSnapshot)
+}
+
+// bundleRegisterBlock refuses a register only for a statutory failure.
+// A starter-pack failure does not stop the register. The advisory footer
+// is not decided here: every produced register uses observationCount.
+func (s *Server) bundleRegisterBlock(b Bundle, it BundleItem, entry workforce.FormatEntry) (string, error) {
+	hits := compliance.RegisterBlockedBy(s.bundleChecks(b).blocks, entry, it.LocationID, it.Period)
 	return registerBlockDecision(hits, b.Request.PrintAnyway)
 }
 
-const starterAnomalyNote = "Prepared from data with open validation observations. Refer to the Advisory Report."
+// observationCount is N on a register footer. It counts free-tier findings
+// for this establishment and wage period from the bundle validation that
+// also feeds validation-summary.json and the bundle advisory PDF.
+//
+// A finding with no location applies to every establishment in the bundle.
+// A finding with no period applies to every wage period. A finding for
+// another establishment or another month does not. For a single-location
+// bundle whose findings are all in that place and month, N equals the
+// advisory PDF's finding count. Premium-tier findings are not in this list.
+func observationCount(findings []workforce.Finding, locationID, period string) int {
+	n := 0
+	for _, f := range findings {
+		if f.LocationID != "" && f.LocationID != locationID {
+			continue
+		}
+		if f.Period != "" && f.Period != period {
+			continue
+		}
+		n++
+	}
+	return n
+}
 
-const printAnywayNote = "Prepared from data with open validation observations. Refer to the Advisory Report."
+// advisoryFooterLine is the formal register footer. It carries the count
+// and no check code. Zero observations produce no line.
+func advisoryFooterLine(n int) string {
+	if n <= 0 {
+		return ""
+	}
+	word := "observations"
+	if n == 1 {
+		word = "observation"
+	}
+	return fmt.Sprintf("Prepared from data with %d open validation %s. Refer to the Advisory Report.", n, word)
+}
+
+// withAdvisoryFooter puts the observation line first. Other data warnings
+// (a renamed place, omitted trainees, pay rows without an employee) follow
+// it. The line does not depend on which register template is being printed.
+func withAdvisoryFooter(warn string, findings []workforce.Finding, locationID, period string) string {
+	line := advisoryFooterLine(observationCount(findings, locationID, period))
+	if line == "" {
+		return warn
+	}
+	if strings.TrimSpace(warn) == "" {
+		return line
+	}
+	return line + " " + warn
+}
 
 // isDataAnomaly is an identity or duplicate check: employee code, name,
 // UAN length, UAN or bank duplication. It is an anomaly on the advisory.
@@ -671,14 +732,12 @@ func registerBlockDecision(hits []workforce.RuleBlock, printAnyway bool) (string
 	}
 	seen := map[string]bool{}
 	var statutory []string
-	soft := 0
 	for _, h := range hits {
 		if seen[h.RuleID+h.Employee] {
 			continue
 		}
 		seen[h.RuleID+h.Employee] = true
 		if !h.Statutory || isDataAnomaly(h.RuleID) {
-			soft++
 			continue
 		}
 		msg := h.RuleID + ": " + h.Message
@@ -693,12 +752,9 @@ func registerBlockDecision(hits []workforce.RuleBlock, printAnyway bool) (string
 	if len(statutory) > 0 && !printAnyway {
 		return "", fmt.Errorf("blocked by statutory validation %s", strings.Join(statutory, "; "))
 	}
-	if len(statutory) > 0 {
-		return fmt.Sprintf("Prepared from data with %d open validation observation(s). Refer to the Advisory Report.", len(statutory)), nil
-	}
-	if soft > 0 {
-		return starterAnomalyNote, nil
-	}
+	// Printing continues. The advisory footer is the free-tier observation
+	// count for this establishment, applied to every template, not this
+	// rule's register label.
 	return "", nil
 }
 

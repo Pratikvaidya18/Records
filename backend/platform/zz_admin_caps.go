@@ -44,6 +44,9 @@ func init() {
 			add = append(add, prepareCaps...)
 			add = append(add, adminCaps...)
 			add = append(add, reviewCaps.work...)
+			// The premium advisory routes. The tier gate on those handlers
+			// stays. delivery.read and the rest of reviewCaps.all are not added.
+			add = append(add, "advisory.read")
 			add = append(add, "client.read", "client.manage", "client.handoff", "mapping.write", "layout.write", "output.create")
 		case "privacy_admin":
 			add = append(add, "audit.platform")

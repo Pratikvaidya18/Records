@@ -292,6 +292,7 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 		}
 		warn += missingEmployeeNote(missing)
 	}
+	warn = withAdvisoryFooter(warn, s.bundleChecks(b).findings, it.LocationID, it.Period)
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	// phase 2 Q: an unchanged item of the previous version is reused by its input hash (bundle_output.go)
