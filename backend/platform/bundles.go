@@ -292,6 +292,8 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 		}
 		warn += missingEmployeeNote(missing)
 	}
+	findings, premium := s.bundleChecks(b).footerFindings()
+	warn = withAdvisoryFooter(warn, findings, it.LocationID, it.Period, premium)
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	// phase 2 Q: an unchanged item of the previous version is reused by its input hash (bundle_output.go)
@@ -777,12 +779,26 @@ func (s *Server) assembleZip(b Bundle) ([]byte, error) {
 		return nil, err
 	}
 	// validation summary (free tier: mandatory checks, always available)
+	// and, when Chromium is configured, the same summary as advisory.pdf.
+	advisoryIncluded := false
 	if vs, ok := s.validationSummary(b); ok {
 		if err := add("validation-summary.json", vs); err != nil {
 			return nil, err
 		}
+		pdf, err := s.bundleAdvisoryPDF(context.Background(), b, vs)
+		switch {
+		case err == nil:
+			if err := add(bundleAdvisoryZipName, pdf); err != nil {
+				return nil, err
+			}
+			advisoryIncluded = true
+		case advisoryPrintSkipped(err):
+			// The JSON remains. The advisory route can print later.
+		default:
+			log.Printf("platform: bundle %s advisory: %v", b.ID, err)
+		}
 	}
-	if err := add("README.txt", []byte(s.bundleReadme(b))); err != nil {
+	if err := add("README.txt", []byte(s.bundleReadme(b, advisoryIncluded))); err != nil {
 		return nil, err
 	}
 	if err := zw.Close(); err != nil {
@@ -813,7 +829,7 @@ func (s *Server) validationSummary(b Bundle) ([]byte, bool) {
 	return out, err == nil
 }
 
-func (s *Server) bundleReadme(b Bundle) string {
+func (s *Server) bundleReadme(b Bundle, advisoryIncluded bool) string {
 	var sb strings.Builder
 	p := func(format string, a ...any) { fmt.Fprintf(&sb, format+"\n", a...) }
 	org, _ := s.repo.Org(b.OrgID)
@@ -884,6 +900,11 @@ func (s *Server) bundleReadme(b Bundle) string {
 	p("  * Format selection follows the catalogue and the applicability rules at preparation time; verify against the current notified forms.")
 	p("  * Pre-code state forms remain in use where a state has not notified final Labour Code rules; see the reasons above.")
 	p("  * validation-summary.json lists the mandatory (free) checks for this scope; higher-tier checks are not included.")
+	if advisoryIncluded {
+		p("  * advisory.pdf is the register advisory for those mandatory checks: the severity score, every finding with its citation, and the counts locked at a higher tier. It is printed with Chromium. It is not the premium advisory and it is not legal advice.")
+	} else {
+		p("  * advisory.pdf was not included because the Chromium PDF printer was not available when this archive was prepared. The mandatory checks remain in validation-summary.json. The same advisory can be downloaded from the bundle when the printer is available. It is not the premium advisory and it is not legal advice.")
+	}
 	p("  * index.csv lists every item with SHA-256 hashes of the files in this archive.")
 	return sb.String()
 }

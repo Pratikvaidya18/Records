@@ -603,18 +603,32 @@ func (s *Server) handleUploadMaster(w http.ResponseWriter, r *http.Request, p pa
 
 // ---------- register blocks in bundle generation ----------
 
-var rulesBundleBlockCache sync.Map // bundle id → []workforce.RuleBlock
+// bundleCheckSnapshot is the validation used while a bundle is produced.
+// blocks come from the free tier and still decide whether a statutory rule
+// refuses a register. free is that same report's findings: validation-summary.json
+// and the bundle advisory PDF. premium is a second run at the org's
+// effective tier when that tier is premium or higher. premiumAvailable is
+// false when that run was not attempted or did not complete; the footer
+// then uses free.
+type bundleCheckSnapshot struct {
+	blocks           []workforce.RuleBlock
+	free             []workforce.Finding
+	premium          []workforce.Finding
+	premiumEntitled  bool
+	premiumAvailable bool
+}
 
-// bundleRegisterBlock refuses a register only for a statutory failure.
-// A starter-pack failure is a warning: the register still prints, and the
-// anomalies belong in the advisory report.
-func (s *Server) bundleRegisterBlock(b Bundle, it BundleItem, entry workforce.FormatEntry) (string, error) {
-	v, ok := rulesBundleBlockCache.Load(b.ID)
-	if !ok {
-		ds, locs, e := s.scope(b.OrgID, b.Request.DatasetID, b.Request.LocationIDs, b.Request.Zones)
-		if e != nil {
-			return "", nil
-		}
+var rulesBundleBlockCache sync.Map // bundle id → bundleCheckSnapshot
+
+// bundleChecks validates the bundle once at the free tier. That is the
+// mandatory summary. A later call for the same bundle reuses it.
+func (s *Server) bundleChecks(b Bundle) bundleCheckSnapshot {
+	if v, ok := rulesBundleBlockCache.Load(b.ID); ok {
+		return v.(bundleCheckSnapshot)
+	}
+	snap := bundleCheckSnapshot{}
+	ds, locs, e := s.scope(b.OrgID, b.Request.DatasetID, b.Request.LocationIDs, b.Request.Zones)
+	if e == nil {
 		var periods []string
 		for _, p := range periodsBetween(b.Request.PeriodFrom, b.Request.PeriodTo) {
 			if contains(ds.Periods, p) {
@@ -625,19 +639,106 @@ func (s *Server) bundleRegisterBlock(b Bundle, it BundleItem, entry workforce.Fo
 		rep, err := safeCall(func() workforce.ValidationReport {
 			return s.compFor(b.OrgID).Validate(sub, locs, periods, workforce.TierFree)
 		})
-		var blocks []workforce.RuleBlock
 		if err == nil {
-			blocks = append(append(blocks, rep.StopRunBy...), rep.RegisterBlocks...)
+			snap.blocks = append(append([]workforce.RuleBlock{}, rep.StopRunBy...), rep.RegisterBlocks...)
+			snap.free = rep.Findings
 		}
-		v, _ = rulesBundleBlockCache.LoadOrStore(b.ID, blocks)
+		// Premium (or higher) entitlement: count the same tier the Premium
+		// Advisory Report uses. A failed or unavailable run leaves
+		// premiumAvailable false and the footer keeps the free count.
+		tier, _, terr := s.effectiveTier(b.OrgID)
+		if terr == nil && tierRank[tier] >= tierRank[workforce.TierPremium] {
+			snap.premiumEntitled = true
+			pre, perr := safeCall(func() workforce.ValidationReport {
+				return s.compFor(b.OrgID).Validate(sub, locs, periods, tier)
+			})
+			if perr == nil {
+				snap.premium = pre.Findings
+				snap.premiumAvailable = true
+			}
+		}
 	}
-	hits := compliance.RegisterBlockedBy(v.([]workforce.RuleBlock), entry, it.LocationID, it.Period)
+	v, _ := rulesBundleBlockCache.LoadOrStore(b.ID, snap)
+	return v.(bundleCheckSnapshot)
+}
+
+// footerFindings chooses the list N is counted from. An entitlement of
+// premium or higher uses that validation when it completed, including a
+// completed run with no findings. Otherwise, including when the org is
+// premium but the run did not complete, N is the free-tier count.
+func footerFindings(entitledAtLeastPremium, premiumAvailable bool, free, premium []workforce.Finding) ([]workforce.Finding, bool) {
+	if entitledAtLeastPremium && premiumAvailable {
+		return premium, true
+	}
+	return free, false
+}
+
+func (snap bundleCheckSnapshot) footerFindings() ([]workforce.Finding, bool) {
+	return footerFindings(snap.premiumEntitled, snap.premiumAvailable, snap.free, snap.premium)
+}
+
+// bundleRegisterBlock refuses a register only for a statutory failure.
+// A starter-pack failure does not stop the register. The advisory footer
+// is not decided here: every produced register uses observationCount.
+func (s *Server) bundleRegisterBlock(b Bundle, it BundleItem, entry workforce.FormatEntry) (string, error) {
+	hits := compliance.RegisterBlockedBy(s.bundleChecks(b).blocks, entry, it.LocationID, it.Period)
 	return registerBlockDecision(hits, b.Request.PrintAnyway)
 }
 
-const starterAnomalyNote = "Prepared from data with open validation observations. Refer to the Advisory Report."
+// observationCount is N on a register footer. It counts the chosen
+// findings for this establishment and wage period. The chosen list is the
+// premium (or higher) report when footerFindings says so, and the free
+// report otherwise. The bundle advisory PDF always stays the free report.
+//
+// A finding with no location applies to every establishment in the bundle.
+// A finding with no period applies to every wage period. A finding for
+// another establishment or another month does not.
+func observationCount(findings []workforce.Finding, locationID, period string) int {
+	n := 0
+	for _, f := range findings {
+		if f.LocationID != "" && f.LocationID != locationID {
+			continue
+		}
+		if f.Period != "" && f.Period != period {
+			continue
+		}
+		n++
+	}
+	return n
+}
 
-const printAnywayNote = "Prepared from data with open validation observations. Refer to the Advisory Report."
+// advisoryFooterLine is the formal register footer. It carries the count
+// and no check code. Zero observations produce no line. premium names the
+// Premium Advisory Report, which is the report a premium (or higher) org
+// opens; the free count names the bundle advisory.
+func advisoryFooterLine(n int, premium bool) string {
+	if n <= 0 {
+		return ""
+	}
+	word := "observations"
+	if n == 1 {
+		word = "observation"
+	}
+	report := "the Advisory Report"
+	if premium {
+		report = "the Premium Advisory Report"
+	}
+	return fmt.Sprintf("Prepared from data with %d open validation %s. Refer to %s.", n, word, report)
+}
+
+// withAdvisoryFooter puts the observation line first. Other data warnings
+// (a renamed place, omitted trainees, pay rows without an employee) follow
+// it. The line does not depend on which register template is being printed.
+func withAdvisoryFooter(warn string, findings []workforce.Finding, locationID, period string, premium bool) string {
+	line := advisoryFooterLine(observationCount(findings, locationID, period), premium)
+	if line == "" {
+		return warn
+	}
+	if strings.TrimSpace(warn) == "" {
+		return line
+	}
+	return line + " " + warn
+}
 
 // isDataAnomaly is an identity or duplicate check: employee code, name,
 // UAN length, UAN or bank duplication. It is an anomaly on the advisory.
@@ -671,14 +772,12 @@ func registerBlockDecision(hits []workforce.RuleBlock, printAnyway bool) (string
 	}
 	seen := map[string]bool{}
 	var statutory []string
-	soft := 0
 	for _, h := range hits {
 		if seen[h.RuleID+h.Employee] {
 			continue
 		}
 		seen[h.RuleID+h.Employee] = true
 		if !h.Statutory || isDataAnomaly(h.RuleID) {
-			soft++
 			continue
 		}
 		msg := h.RuleID + ": " + h.Message
@@ -693,12 +792,8 @@ func registerBlockDecision(hits []workforce.RuleBlock, printAnyway bool) (string
 	if len(statutory) > 0 && !printAnyway {
 		return "", fmt.Errorf("blocked by statutory validation %s", strings.Join(statutory, "; "))
 	}
-	if len(statutory) > 0 {
-		return fmt.Sprintf("Prepared from data with %d open validation observation(s). Refer to the Advisory Report.", len(statutory)), nil
-	}
-	if soft > 0 {
-		return starterAnomalyNote, nil
-	}
+	// Printing continues. The advisory footer is applied to every template
+	// from the free or premium finding count, not from this rule's label.
 	return "", nil
 }
 

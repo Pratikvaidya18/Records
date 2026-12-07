@@ -438,7 +438,7 @@ func TestBundleJobProgressZipAndPartialFailure(t *testing.T) {
 		if strings.HasPrefix(f.Name, "/") || strings.Contains(f.Name, "..") || strings.Contains(f.Name, "\\") {
 			t.Fatalf("unsafe zip path %q", f.Name)
 		}
-		if strings.HasSuffix(f.Name, ".pdf") && len(strings.Split(f.Name, "/")) != 4 {
+		if strings.HasSuffix(f.Name, ".pdf") && f.Name != bundleAdvisoryZipName && len(strings.Split(f.Name, "/")) != 4 {
 			t.Fatalf("path shape %q", f.Name)
 		}
 	}
@@ -459,7 +459,12 @@ func TestBundleJobProgressZipAndPartialFailure(t *testing.T) {
 		t.Fatal("spreadsheet was in the download before anyone approved it")
 	}
 	pdfs := 0
-	for n := range names {
+	var advisory []byte
+	for n, b := range names {
+		if n == bundleAdvisoryZipName {
+			advisory = b
+			continue
+		}
 		if strings.HasSuffix(n, ".pdf") {
 			pdfs++
 		}
@@ -467,10 +472,26 @@ func TestBundleJobProgressZipAndPartialFailure(t *testing.T) {
 	if pdfs != 6 {
 		t.Fatalf("pdf count %d", pdfs)
 	}
+	if advisory != nil && !bytes.HasPrefix(advisory, []byte("%PDF")) {
+		t.Fatal("advisory.pdf is not a PDF")
+	}
+	adv := c.do("GET", "/bundles/"+id+"/advisory.pdf", nil)
+	switch adv.Status {
+	case http.StatusOK:
+		if !bytes.HasPrefix(adv.Body, []byte("%PDF")) {
+			t.Fatal("advisory endpoint did not return a PDF")
+		}
+	case http.StatusServiceUnavailable:
+		if !bytes.Contains(adv.Body, []byte("pdf_engine_unavailable")) {
+			t.Fatalf("advisory 503 %s", adv.Body)
+		}
+	default:
+		t.Fatalf("advisory %d %s", adv.Status, adv.Body)
+	}
 	readme := string(names["README.txt"])
 	for _, want := range []string{"TEST MODE", "2026-08  labour_code", "14 total, 6 prepared, 8 failed", "synthetic render failure",
 		"Not rendered (with reasons):", "lc-karnataka-wage-register @ Bengaluru HQ office 2026-08 — not_applicable: Pre-code state format used: Karnataka",
-		"Missing-fact summary", "prepared from the client's data as supplied."} {
+		"Missing-fact summary", "prepared from the client's data as supplied.", "advisory.pdf", "not the premium advisory"} {
 		if !strings.Contains(readme, want) {
 			t.Fatalf("README missing %q:\n%s", want, readme)
 		}

@@ -8,9 +8,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"os/exec"
-	"net/url"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -141,6 +141,19 @@ func runGroup(ctx context.Context, dir string, env []string, name string, args .
 
 var chromiumVersionRe = regexp.MustCompile(`^(?:Chromium|Google Chrome|Chrome)(?: for Testing)? [0-9]+(?:\.[0-9]+){1,3}\b`)
 
+// chromiumVersionLine returns the first line of a Chromium --version
+// transcript that names the browser. Combined stdout and stderr can carry a
+// diagnostic ahead of that line.
+func chromiumVersionLine(out string) (string, bool) {
+	for _, line := range strings.Split(out, "\n") {
+		line = strings.TrimSpace(line)
+		if chromiumVersionRe.MatchString(line) {
+			return line, true
+		}
+	}
+	return "", false
+}
+
 func chromiumArgs(dir string, root bool) []string {
 	args := []string{"--headless"}
 	if root {
@@ -209,9 +222,9 @@ func chromiumPDF(ctx context.Context, eng *pdfEngine, dir string, xlsx []byte) (
 	vctx, vcancel := context.WithTimeout(ctx, 15*time.Second)
 	vout, err := runGroup(vctx, dir, env, eng.Resolved, "--version")
 	vcancel()
-	version := strings.TrimSpace(string(vout))
-	if err != nil || !chromiumVersionRe.MatchString(version) {
-		return nil, engineBlocked("RECORDS_CHROMIUM_PATH", fmt.Sprintf("Chromium --version failed or was unrecognised: %.200s", version))
+	version, ok := chromiumVersionLine(string(vout))
+	if err != nil || !ok {
+		return nil, engineBlocked("RECORDS_CHROMIUM_PATH", fmt.Sprintf("Chromium --version failed or was unrecognised: %.200s", strings.TrimSpace(string(vout))))
 	}
 	root := noSandbox()
 	if err := reverifyPinned(eng); err != nil {

@@ -185,9 +185,9 @@ func PrintHTML(ctx context.Context, doc []byte, plan PrintPlan) ([]byte, PrintIn
 	vctx, vcancel := context.WithTimeout(ctx, 15*time.Second)
 	vout, err := runGroup(vctx, dir, env, eng.Resolved, "--version")
 	vcancel()
-	version := strings.TrimSpace(string(vout))
-	if err != nil || !chromiumVersionRe.MatchString(version) {
-		return nil, info, engineBlocked("RECORDS_CHROMIUM_PATH", fmt.Sprintf("Chromium --version failed or was unrecognised: %.200s", version))
+	version, ok := chromiumVersionLine(string(vout))
+	if err != nil || !ok {
+		return nil, info, engineBlocked("RECORDS_CHROMIUM_PATH", fmt.Sprintf("Chromium --version failed or was unrecognised: %.200s", strings.TrimSpace(string(vout))))
 	}
 	info.ChromiumVersion = version
 	root := noSandbox()

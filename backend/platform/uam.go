@@ -82,7 +82,7 @@ var uamRows = []uamRow{
 	{ID: "RUN07", Group: "Prepare", Label: "Facts and component classification", Caps: []string{"fact.read"}},
 	{ID: "RUN08", Group: "Prepare", Label: "Mandatory checks and anomaly report", Caps: []string{"validation.read", "validation.run"}},
 	{ID: "RUN09", Group: "Prepare", Label: "Missing information requests", Caps: []string{"validation.read"}},
-	{ID: "RUN10", Group: "Prepare", Label: "Advisory report", Caps: []string{"validation.read"}},
+	{ID: "RUN10", Group: "Prepare", Label: "Advisory report", Caps: []string{"advisory.read"}},
 	{ID: "val.bypass", Group: "Prepare · validation", Label: "Print even if a statutory check failed", Caps: []string{"output.create"}},
 	{ID: "RUN11", Group: "Prepare", Label: "Choose registers and formats", Caps: []string{"output.read", "output.create"}},
 	{ID: "reg.one", Group: "Prepare · registers", Label: "Produce one register", Caps: []string{"output.create"}},

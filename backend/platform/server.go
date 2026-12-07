@@ -179,6 +179,7 @@ func (s *Server) routes() {
 	rt.addCap("GET", "/bundles", "output.read", s.handleListBundles)
 	rt.addCap("GET", "/bundles/{id}", "output.read", s.handleGetBundle)
 	rt.addCap("GET", "/bundles/{id}/download.zip", "output.read", s.handleDownloadBundle)
+	rt.addCap("GET", "/bundles/{id}/advisory.pdf", "output.read", s.handleBundleAdvisoryPDF)
 	rt.addCap("GET", "/bundles/{id}/items/{file}", "output.read", s.handleBundleItemPDF)
 	rt.addCap("GET", "/mandates/signatories", "organization.read", s.handleListSignatories)
 	rt.addCap("POST", "/mandates/signatories", "organization.manage", s.handleAssignSignatory)

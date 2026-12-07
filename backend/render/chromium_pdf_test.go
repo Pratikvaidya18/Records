@@ -799,6 +799,19 @@ func TestChromiumEngineIntegration(t *testing.T) {
 	}
 }
 
+func TestChromiumVersionLine(t *testing.T) {
+	got, ok := chromiumVersionLine("[1207:WARNING] Read channel stable from CHROME_VERSION_EXTRA\nGoogle Chrome 157.0.8103.50 \n")
+	if !ok || got != "Google Chrome 157.0.8103.50" {
+		t.Fatalf("got %q ok %v", got, ok)
+	}
+	if _, ok := chromiumVersionLine("Chromium 120.0.1"); !ok {
+		t.Fatal("plain version line")
+	}
+	if _, ok := chromiumVersionLine("not a browser\n"); ok {
+		t.Fatal("accepted a non-browser")
+	}
+}
+
 func TestNoSandboxNeedsExplicitAcknowledgement(t *testing.T) {
 	if os.Geteuid() == 0 {
 		t.Skip("uid 0 always runs without the sandbox")

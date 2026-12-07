@@ -158,6 +158,7 @@ var activityRouteSummaries = map[string]string{
 	"POST /notices/packs":                       "Generated a notices pack",
 	"PUT /locations/{id}/notice-data":           "Changed notice data",
 	"GET /bundles/{id}/download.zip":            "Downloaded a register pack",
+	"GET /bundles/{id}/advisory.pdf":            "Downloaded a register advisory",
 }
 
 func activitySummary(e AuditEntry) string {

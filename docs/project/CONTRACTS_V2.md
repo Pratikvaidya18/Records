@@ -43,7 +43,8 @@ Sessions use an HttpOnly cookie `records_session` (SameSite=Strict). Every mutat
 | POST | /bundles | BundleRequest | 202 `{id,status:"queued",total}` |
 | GET | /bundles | — | list |
 | GET | /bundles/{id} | — | `{id,status:queued/running/done/failed/partial,done,total,items:[{format_id,location_id,period,status,pages,missing_count,error}],request}` |
-| GET | /bundles/{id}/download.zip | — | ZIP: `README.txt`, `index.csv`, and `<Location>/<Act>/<Period>/<Form>.pdf` + `.xlsx`. Needs an entitlement unless the plan is a trial within its limit. |
+| GET | /bundles/{id}/download.zip | — | ZIP: `README.txt`, `index.csv`, `validation-summary.json`, `advisory.pdf` when the Chromium printer is configured, and `<Location>/<Act>/<Period>/<Form>.pdf` + `.xlsx`. Needs an entitlement unless the plan is a trial within its limit. |
+| GET | /bundles/{id}/advisory.pdf | — | Attachment `advisory.pdf`: the mandatory (free) register advisory printed from that bundle's validation summary. Capability `output.read`. Same scope, approval and trial charge as the ZIP. 503 `pdf_engine_unavailable` when Chromium is not configured and the ZIP has no copy. |
 | GET | /bundles/{id}/items/{n}.pdf | — | inline PDF for preview |
 | POST | /checkout | `{plan_id,tier,months}` | **TEST MODE**. Creates an order `{id,amount,status:"paid_test"}` and an entitlement. Clearly labelled; no real payment. |
 | GET | /orders | — | list of test-mode orders/invoices |

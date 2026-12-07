@@ -313,7 +313,7 @@ func TestLocationUserIsolation(t *testing.T) {
 	}
 	wide := r.json(t)["id"].(string)
 	admin.waitBundle(wide)
-	for _, path := range []string{"/bundles/" + wide, "/bundles/" + wide + "/download.zip", "/bundles/" + wide + "/items/1.pdf"} {
+	for _, path := range []string{"/bundles/" + wide, "/bundles/" + wide + "/download.zip", "/bundles/" + wide + "/advisory.pdf", "/bundles/" + wide + "/items/1.pdf"} {
 		if r := lu.do("GET", path, nil); r.Status != 404 {
 			t.Fatalf("%s: %d", path, r.Status)
 		}
