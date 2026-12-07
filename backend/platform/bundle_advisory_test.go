@@ -349,7 +349,7 @@ func TestWriteRegisterFooterSample(t *testing.T) {
 	}
 	const loc = "loc_17099f9ed4d22938c92f5356"
 	n := observationCount(env.Report.Findings, loc, "2026-09")
-	line := advisoryFooterLine(n)
+	line := advisoryFooterLine(n, false)
 	lib, err := library.Load()
 	if err != nil {
 		t.Fatal(err)

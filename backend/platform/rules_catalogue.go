@@ -603,13 +603,19 @@ func (s *Server) handleUploadMaster(w http.ResponseWriter, r *http.Request, p pa
 
 // ---------- register blocks in bundle generation ----------
 
-// bundleCheckSnapshot is one free-tier validation of a bundle. blocks still
-// decide whether a statutory rule refuses a register. findings are the open
-// observations: the same list as validation-summary.json and the bundle
-// advisory PDF.
+// bundleCheckSnapshot is the validation used while a bundle is produced.
+// blocks come from the free tier and still decide whether a statutory rule
+// refuses a register. free is that same report's findings: validation-summary.json
+// and the bundle advisory PDF. premium is a second run at the org's
+// effective tier when that tier is premium or higher. premiumAvailable is
+// false when that run was not attempted or did not complete; the footer
+// then uses free.
 type bundleCheckSnapshot struct {
-	blocks   []workforce.RuleBlock
-	findings []workforce.Finding
+	blocks           []workforce.RuleBlock
+	free             []workforce.Finding
+	premium          []workforce.Finding
+	premiumEntitled  bool
+	premiumAvailable bool
 }
 
 var rulesBundleBlockCache sync.Map // bundle id → bundleCheckSnapshot
@@ -635,11 +641,40 @@ func (s *Server) bundleChecks(b Bundle) bundleCheckSnapshot {
 		})
 		if err == nil {
 			snap.blocks = append(append([]workforce.RuleBlock{}, rep.StopRunBy...), rep.RegisterBlocks...)
-			snap.findings = rep.Findings
+			snap.free = rep.Findings
+		}
+		// Premium (or higher) entitlement: count the same tier the Premium
+		// Advisory Report uses. A failed or unavailable run leaves
+		// premiumAvailable false and the footer keeps the free count.
+		tier, _, terr := s.effectiveTier(b.OrgID)
+		if terr == nil && tierRank[tier] >= tierRank[workforce.TierPremium] {
+			snap.premiumEntitled = true
+			pre, perr := safeCall(func() workforce.ValidationReport {
+				return s.compFor(b.OrgID).Validate(sub, locs, periods, tier)
+			})
+			if perr == nil {
+				snap.premium = pre.Findings
+				snap.premiumAvailable = true
+			}
 		}
 	}
 	v, _ := rulesBundleBlockCache.LoadOrStore(b.ID, snap)
 	return v.(bundleCheckSnapshot)
+}
+
+// footerFindings chooses the list N is counted from. An entitlement of
+// premium or higher uses that validation when it completed, including a
+// completed run with no findings. Otherwise, including when the org is
+// premium but the run did not complete, N is the free-tier count.
+func footerFindings(entitledAtLeastPremium, premiumAvailable bool, free, premium []workforce.Finding) ([]workforce.Finding, bool) {
+	if entitledAtLeastPremium && premiumAvailable {
+		return premium, true
+	}
+	return free, false
+}
+
+func (snap bundleCheckSnapshot) footerFindings() ([]workforce.Finding, bool) {
+	return footerFindings(snap.premiumEntitled, snap.premiumAvailable, snap.free, snap.premium)
 }
 
 // bundleRegisterBlock refuses a register only for a statutory failure.
@@ -650,15 +685,14 @@ func (s *Server) bundleRegisterBlock(b Bundle, it BundleItem, entry workforce.Fo
 	return registerBlockDecision(hits, b.Request.PrintAnyway)
 }
 
-// observationCount is N on a register footer. It counts free-tier findings
-// for this establishment and wage period from the bundle validation that
-// also feeds validation-summary.json and the bundle advisory PDF.
+// observationCount is N on a register footer. It counts the chosen
+// findings for this establishment and wage period. The chosen list is the
+// premium (or higher) report when footerFindings says so, and the free
+// report otherwise. The bundle advisory PDF always stays the free report.
 //
 // A finding with no location applies to every establishment in the bundle.
 // A finding with no period applies to every wage period. A finding for
-// another establishment or another month does not. For a single-location
-// bundle whose findings are all in that place and month, N equals the
-// advisory PDF's finding count. Premium-tier findings are not in this list.
+// another establishment or another month does not.
 func observationCount(findings []workforce.Finding, locationID, period string) int {
 	n := 0
 	for _, f := range findings {
@@ -674,8 +708,10 @@ func observationCount(findings []workforce.Finding, locationID, period string) i
 }
 
 // advisoryFooterLine is the formal register footer. It carries the count
-// and no check code. Zero observations produce no line.
-func advisoryFooterLine(n int) string {
+// and no check code. Zero observations produce no line. premium names the
+// Premium Advisory Report, which is the report a premium (or higher) org
+// opens; the free count names the bundle advisory.
+func advisoryFooterLine(n int, premium bool) string {
 	if n <= 0 {
 		return ""
 	}
@@ -683,14 +719,18 @@ func advisoryFooterLine(n int) string {
 	if n == 1 {
 		word = "observation"
 	}
-	return fmt.Sprintf("Prepared from data with %d open validation %s. Refer to the Advisory Report.", n, word)
+	report := "the Advisory Report"
+	if premium {
+		report = "the Premium Advisory Report"
+	}
+	return fmt.Sprintf("Prepared from data with %d open validation %s. Refer to %s.", n, word, report)
 }
 
 // withAdvisoryFooter puts the observation line first. Other data warnings
 // (a renamed place, omitted trainees, pay rows without an employee) follow
 // it. The line does not depend on which register template is being printed.
-func withAdvisoryFooter(warn string, findings []workforce.Finding, locationID, period string) string {
-	line := advisoryFooterLine(observationCount(findings, locationID, period))
+func withAdvisoryFooter(warn string, findings []workforce.Finding, locationID, period string, premium bool) string {
+	line := advisoryFooterLine(observationCount(findings, locationID, period), premium)
 	if line == "" {
 		return warn
 	}
@@ -752,9 +792,8 @@ func registerBlockDecision(hits []workforce.RuleBlock, printAnyway bool) (string
 	if len(statutory) > 0 && !printAnyway {
 		return "", fmt.Errorf("blocked by statutory validation %s", strings.Join(statutory, "; "))
 	}
-	// Printing continues. The advisory footer is the free-tier observation
-	// count for this establishment, applied to every template, not this
-	// rule's register label.
+	// Printing continues. The advisory footer is applied to every template
+	// from the free or premium finding count, not from this rule's label.
 	return "", nil
 }
 
