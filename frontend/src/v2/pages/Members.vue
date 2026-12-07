@@ -25,7 +25,21 @@ const confirmId = ref('');
 const f = reactive({name: '', email: '', role: '', location_ids: [], initial_password: ''});
 const fe = reactive({name: '', email: '', role: '', initial_password: '', location_ids: ''});
 const manage = computed(() => can('access.manage') || access.role === 'karma_vertical_head' || access.role === 'platform_admin');
+// grantBusy is '' when idle and 'save' or 'role' while a request runs. A bare
+// '' bound to :disabled renders disabled="" in Vue 3, which greyed out Save
+// access for everyone, so the buttons bind real booleans below.
 const catalogue = ref(null), grantsFor = ref(''), grantRole = ref(''), grantName = ref(''), grantEmail = ref(''), ticks = ref({}), prefed = ref({}), customised = ref(false), notify = ref({email: true, whatsapp: false, events: []}), grantBusy = ref(''), uamQ = ref(''), customRoles = ref([]), newRole = ref('');
+const savedGrant = ref('');
+// grantKey is a stable fingerprint of the ticks that are on, the notify
+// settings and whether the person is customised, so a tick switched on and
+// off again does not count as a change.
+function grantKey(t, n, c) {
+  const on = [];
+  for (const row of Object.keys(t || {}).sort()) for (const act of Object.keys(t[row] || {}).sort()) if (t[row][act]) on.push(row + '.' + act);
+  return JSON.stringify({on, email: !!n?.email, whatsapp: !!n?.whatsapp, events: [...(n?.events || [])].sort(), c: !!c});
+}
+const grantsDirty = computed(() => !!grantsFor.value && grantKey(ticks.value, notify.value, customised.value) !== savedGrant.value);
+const saveDisabled = computed(() => !!grantBusy.value || !grantsDirty.value);
 async function openGrants(m) {
   grantsFor.value = m.id; error.value = null; grantName.value = m.name || m.email; grantEmail.value = m.email;
   try {
@@ -38,6 +52,7 @@ async function openGrants(m) {
     customised.value = !!g.customised;
     ticks.value = g.ticks || g.prefed || {};
     notify.value = g.notify || {email: true, whatsapp: false, events: []};
+    savedGrant.value = grantKey(ticks.value, notify.value, customised.value);
   } catch (e) { error.value = e; grantsFor.value = ''; } finally { document.getElementById('uam-matrix')?.scrollIntoView({behavior:'smooth', block:'start'}); }
 }
 function openById(id) { const m = members.value.find(x => x.id === id); if (m) openGrants(m); }
@@ -74,9 +89,12 @@ function colAll(action, value) {
 async function saveGrants() {
   grantBusy.value = 'save'; error.value = null;
   try {
-    await api('/members/' + encodeURIComponent(grantsFor.value) + '/grants', {method: 'PUT', body: {ticks: ticks.value, notify: notify.value}});
+    const id = grantsFor.value;
+    await api('/members/' + encodeURIComponent(id) + '/grants', {method: 'PUT', body: {ticks: ticks.value, notify: notify.value}});
+    // Read the grant back from the server so what is on screen is what was stored.
+    const m = members.value.find(x => x.id === id);
+    if (m) await openGrants(m);
     notice.value = 'Access saved. The role was only a starting point. These ticks are what this person can do.';
-    grantsFor.value = '';
   } catch (e) { error.value = e; } finally { grantBusy.value = ''; }
 }
 
@@ -171,9 +189,10 @@ async function remove(m) {
           </div>
         </fieldset>
         <div class="r-form-actions">
-          <button type="button" class="r-btn r-primary" :disabled="grantBusy" @click="saveGrants">{{ grantBusy ? 'Saving…' : 'Save access' }}</button>
+          <button type="button" class="r-btn r-primary" data-test="save-access" :disabled="saveDisabled" @click="saveGrants">{{ grantBusy === 'save' ? 'Saving…' : 'Save access' }}</button>
+          <span v-if="!grantBusy && !grantsDirty" class="r-small r-muted" data-test="no-changes">No changes to save.</span>
           <button type="button" class="r-btn" @click="ticks = JSON.parse(JSON.stringify(prefed)); customised = false">Reset to role</button>
-          <label class="r-field" style="display:inline-flex;align-items:center;gap:8px"><span class="r-sr">New role name</span><input v-model="newRole" placeholder="Name a role from these ticks" style="width:220px" /><button type="button" class="r-btn" :disabled="grantBusy" @click="saveRole">Save as role</button></label>
+          <label class="r-field" style="display:inline-flex;align-items:center;gap:8px"><span class="r-sr">New role name</span><input v-model="newRole" placeholder="Name a role from these ticks" style="width:220px" /><button type="button" class="r-btn" :disabled="!!grantBusy" @click="saveRole">Save as role</button></label>
           <button type="button" class="r-btn" @click="grantsFor = ''">Close</button>
         </div>
       </section>
