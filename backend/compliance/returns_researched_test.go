@@ -237,10 +237,10 @@ func TestResearchedCountsByJurisdiction(t *testing.T) {
 		}
 		total += n
 	}
-	if total != 137 || len(c) != 35 {
-		t.Errorf("sheet has %d rows over %d jurisdictions, want 137 over 35 (update the pin with the sheet)", total, len(c))
+	if total != 148 || len(c) != 36 {
+		t.Errorf("sheet has %d rows over %d jurisdictions, want 148 over 36 (update the pin with the sheet)", total, len(c))
 	}
-	for j, n := range map[string]int{"Central": 6, "Uttar Pradesh": 8, "Tamil Nadu": 6, "Andhra Pradesh": 5, "Ladakh": 4, "Gujarat": 5, "Maharashtra": 2, "Karnataka": 4, "Delhi": 4, "Haryana": 8, "West Bengal": 4} {
+	for j, n := range map[string]int{"Central": 12, "Meghalaya": 1, "Chhattisgarh": 3, "Uttar Pradesh": 8, "Tamil Nadu": 6, "Andhra Pradesh": 5, "Ladakh": 4, "Gujarat": 5, "Maharashtra": 2, "Karnataka": 4, "Delhi": 4, "Haryana": 9, "West Bengal": 4} {
 		if c[j] != n {
 			t.Errorf("%s: %d rows, want %d", j, c[j], n)
 		}
@@ -307,5 +307,43 @@ func TestResearchedFactoriesCutoff(t *testing.T) {
 	}
 	if !confirmed {
 		t.Error("owner calendar GJ half-yearly entry should carry the GJ-FACT-25 corroboration")
+	}
+}
+
+// TestResearchedCentralCLRA: the Central CLRA Rules give the contractor's
+// half-yearly return as Form XXIV within 30 days of the half-year; the
+// sourced clra_xxv rule (15 Aug / 15 Feb) is flagged as a conflict for
+// Jan–Jun 2025, and Jul–Dec 2025 is added with the cut-off note. Nothing is
+// dated for 2026 cycles. Inter-State migrant returns are not computed
+// because Records does not hold that fact.
+func TestResearchedCentralCLRA(t *testing.T) {
+	locs := []workforce.Location{{ID: "L-C", Name: "Site", State: "Karnataka", EstablishmentTypes: []string{"factory"}, Registrations: map[string]string{"clra_licence": "X"}}}
+	items, unsupported := eng_(t).ReturnsCalendar(locs, "2025-01", "2026-12", "2026-12-07")
+	xxiv := map[string]workforce.ReturnDue{}
+	for _, it := range resItems(items, "C-CLRA-XXIV") {
+		xxiv[it.Period] = it
+	}
+	if len(xxiv) == 0 {
+		t.Fatal("no Form XXIV items for a contract-labour site")
+	}
+	if it := xxiv["2025-06"]; it.DueDate != "2025-07-30" || !strings.Contains(it.Conflict, "C-CLRA-XXIV") {
+		t.Errorf("Form XXIV Jan–Jun 2025 = %q conflict %q", it.DueDate, it.Conflict)
+	}
+	if it := xxiv["2025-12"]; it.DueDate != "2026-01-30" || it.FormatNote == "" {
+		t.Errorf("Form XXIV Jul–Dec 2025 = %q note %q", it.DueDate, it.FormatNote)
+	}
+	for p := range xxiv {
+		if p >= "2026-01" {
+			t.Errorf("Form XXIV scheduled for %s", p)
+		}
+	}
+	migrant := false
+	for _, u := range unsupported {
+		if strings.Contains(u.Reason, "C-ISMW-XXIII") {
+			migrant = true
+		}
+	}
+	if !migrant {
+		t.Error("ISMW contractor return should be listed as not computed")
 	}
 }
