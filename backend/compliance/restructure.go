@@ -120,6 +120,7 @@ func (e *Engine) Restructure(ds workforce.Dataset, period string) workforce.Rest
 			c.emps[ds.Employees[i].Code] = &ds.Employees[i]
 		}
 	}
+	c.idx = workforce.NewEmployeeIndex(ds.Employees, nil)
 	totalExcess, totalDelta := zero(), zero()
 	withExcess, skipped := 0, 0
 	ceilingUsed := ""

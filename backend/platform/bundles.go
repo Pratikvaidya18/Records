@@ -215,7 +215,9 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 	var alsoIDs, alsoNames []string
 	others := map[string]bool{} // the organisation's other establishments: their rows never move here
 	chosen := len(b.Request.LocationIDs) == 1
+	var allLocs []workforce.Location
 	if all, err := s.repo.ListLocations(b.OrgID); err == nil {
+		allLocs = all
 		alsoIDs, alsoNames = mergedPlaceIDs(all, loc.ID)
 		for _, id := range alsoIDs {
 			also[id] = true
@@ -249,26 +251,46 @@ func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, e
 	if len(months) == 0 && needsWageRows(entry) {
 		return nil, noWageRowsError(ds, loc, it.Period, pick)
 	}
-	var emps []workforce.Employee
-	codes := map[string]bool{}
-	for _, m := range months {
-		codes[m.EmployeeCode] = true
-	}
-	for _, e := range ds.Employees {
-		onPlace := e.LocationID == loc.ID || strings.EqualFold(strings.TrimSpace(e.LocationID), strings.TrimSpace(loc.Name)) || also[e.LocationID] || also[strings.ToLower(strings.TrimSpace(e.LocationID))]
-		if codes[e.Code] || (len(months) == 0 && onPlace) {
-			if len(months) == 0 && onPlace {
-				e.LocationID = loc.ID // the renderer lists only this establishment's people
-			}
-			emps = append(emps, e)
-		}
-	}
+	// Pay rows find their employee by code within this establishment's
+	// client: a code such as "001" of another client is another person.
+	emps := registerEmployees(ds, allLocs, loc, months, also)
 	if len(months) == 0 && len(emps) == 0 {
 		return nil, noWageRowsError(ds, loc, it.Period, pick)
 	}
 	if it.Contractor != "" { // phase 2 A: this contractor's register at the site (location_profile.go)
 		loc, emps, months, history = s.contractorRenderFacts(b.OrgID, it.Contractor, loc, emps, months, history)
 	}
+	return s.renderItemFacts(b, it, entry, page, org, loc, emps, months, history, warn)
+}
+
+// registerEmployees picks the employee master records for one establishment's
+// register: the employee of each pay row, matched by code within the
+// establishment's client, or (no pay rows) the people on the place.
+func registerEmployees(ds workforce.Dataset, allLocs []workforce.Location, loc workforce.Location, months []workforce.MonthRecord, also map[string]bool) []workforce.Employee {
+	idx := workforce.NewEmployeeIndex(ds.Employees, allLocs)
+	picked := map[*workforce.Employee]bool{}
+	for _, m := range months {
+		if e := idx.Find(m.EmployeeCode, loc.ID); e != nil {
+			picked[e] = true
+		}
+	}
+	var emps []workforce.Employee
+	for i := range ds.Employees {
+		e := ds.Employees[i]
+		onPlace := e.LocationID == loc.ID || strings.EqualFold(strings.TrimSpace(e.LocationID), strings.TrimSpace(loc.Name)) || also[e.LocationID] || also[strings.ToLower(strings.TrimSpace(e.LocationID))]
+		if picked[&ds.Employees[i]] || (len(months) == 0 && onPlace && idx.SameClient(e, loc.ID)) {
+			if len(months) == 0 && onPlace {
+				e.LocationID = loc.ID // the renderer lists only this establishment's people
+			}
+			emps = append(emps, e)
+		}
+	}
+	return emps
+}
+
+// renderItemFacts applies the register's own filters (trainees) and renders.
+func (s *Server) renderItemFacts(b Bundle, it BundleItem, entry workforce.FormatEntry, page *GovLayoutPage, org workforce.Org, loc workforce.Location,
+	emps []workforce.Employee, months, history []workforce.MonthRecord, warn string) (*workforce.RenderResult, error) {
 	if s.traineeExclusionOn() {
 		var n int
 		emps, months, history, n = omitTrainees(entry, emps, months, history)

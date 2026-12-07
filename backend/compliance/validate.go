@@ -38,6 +38,7 @@ type vctx struct {
 	e          *Engine
 	tierMax    int
 	emps       map[string]*workforce.Employee
+	idx        *workforce.EmployeeIndex // pay row -> employee by code within the row's client
 	locs       map[string]*workforce.Location
 	recs       []*prepared
 	periods    []string
@@ -143,6 +144,7 @@ func (e *Engine) Validate(ds workforce.Dataset, locs []workforce.Location, perio
 	for i := range locs {
 		c.locs[locs[i].ID] = &locs[i]
 	}
+	c.idx = workforce.NewEmployeeIndex(ds.Employees, locs)
 	// scope
 	periodSet := map[string]bool{}
 	for _, p := range periods {
@@ -258,7 +260,11 @@ func (e *Engine) Validate(ds workforce.Dataset, locs []workforce.Location, perio
 }
 
 func (e *Engine) prepare(m *workforce.MonthRecord, c *vctx) *prepared {
-	p := &prepared{r: m, emp: c.emps[m.EmployeeCode], loc: c.locs[m.LocationID],
+	emp := c.emps[m.EmployeeCode]
+	if c.idx != nil {
+		emp = c.idx.Find(m.EmployeeCode, m.LocationID)
+	}
+	p := &prepared{r: m, emp: emp, loc: c.locs[m.LocationID],
 		earn: map[string]*big.Rat{}, ded: map[string]*big.Rat{}, scal: map[string]*big.Rat{}, leave: map[string]*big.Rat{}}
 	p.first, p.last, p.dim, p.okPer = periodBounds(m.Period)
 	p.regime = e.Regime(m.Period)

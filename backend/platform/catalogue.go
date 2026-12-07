@@ -259,15 +259,20 @@ func filterDataset(ds workforce.Dataset, locs []workforce.Location, periods []st
 	}
 	out := ds
 	out.Months, out.Employees = nil, nil
-	codes := map[string]bool{}
+	// A pay row's employee is found by code within the row's client: the
+	// same code at another client is another person (workforce.EmployeeIndex).
+	idx := workforce.NewEmployeeIndex(ds.Employees, locs)
+	picked := map[*workforce.Employee]bool{}
 	for _, m := range ds.Months {
 		if in[m.LocationID] && (periods == nil || contains(periods, m.Period)) {
 			out.Months = append(out.Months, m)
-			codes[m.EmployeeCode] = true
+			if e := idx.Find(m.EmployeeCode, m.LocationID); e != nil {
+				picked[e] = true
+			}
 		}
 	}
-	for _, e := range ds.Employees {
-		if codes[e.Code] || (in[e.LocationID] && periods == nil) {
+	for i, e := range ds.Employees {
+		if picked[&ds.Employees[i]] || (in[e.LocationID] && periods == nil) {
 			out.Employees = append(out.Employees, e)
 		}
 	}

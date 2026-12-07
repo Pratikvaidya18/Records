@@ -44,10 +44,12 @@ func writeScreenRows(ctx context.Context, tx pgx.Tx, st *fileState) error {
 		}
 		locIDs := make([]string, 0)
 		knownLoc := map[string]bool{}
+		var orgLocs []workforce.Location
 		for _, l := range st.Locations {
 			if l.OrgID != o.ID || l.ID == "" {
 				continue
 			}
+			orgLocs = append(orgLocs, l)
 			locIDs = append(locIDs, l.ID)
 			knownLoc[l.ID] = true
 			lb, err := json.Marshal(l)
@@ -211,9 +213,27 @@ func writeScreenRows(ctx context.Context, tx pgx.Tx, st *fileState) error {
 				o.ID, ds.ID, db, parent); err != nil {
 				return fmt.Errorf("dataset %s: %w", ds.ID, err)
 			}
-			for _, emp := range ds.Employees {
+			// An employee row is one person of one dataset: its id carries the
+			// dataset and the client, so employee "001" of one client never
+			// overwrites "001" of another client (or of another dataset).
+			idx := workforce.NewEmployeeIndex(ds.Employees, orgLocs)
+			rowID := map[*workforce.Employee]string{}
+			firstID := map[string]string{}
+			used := map[string]bool{}
+			for i := range ds.Employees {
+				emp := ds.Employees[i]
 				if emp.Code == "" {
 					continue
+				}
+				client, _ := idx.ClientOf(emp.LocationID)
+				id := employeeRowID(ds.ID, client, emp.Code)
+				for n := 2; used[id]; n++ {
+					id = fmt.Sprintf("%s#%d", employeeRowID(ds.ID, client, emp.Code), n)
+				}
+				used[id] = true
+				rowID[&ds.Employees[i]] = id
+				if _, ok := firstID[emp.Code]; !ok {
+					firstID[emp.Code] = id
 				}
 				var loc any
 				if emp.LocationID != "" && knownLoc[emp.LocationID] {
@@ -225,7 +245,7 @@ func writeScreenRows(ctx context.Context, tx pgx.Tx, st *fileState) error {
 				}
 				if _, err := tx.Exec(ctx, `INSERT INTO records.employee (tenant_id, id, code, location_id, name, detail) VALUES ($1, $2, $3, $4, $5, $6::jsonb)
 					ON CONFLICT (tenant_id, id) DO UPDATE SET code = EXCLUDED.code, location_id = EXCLUDED.location_id, name = EXCLUDED.name, detail = EXCLUDED.detail`,
-					o.ID, emp.Code, emp.Code, loc, blank(emp.Name, emp.Code), eb); err != nil {
+					o.ID, id, emp.Code, loc, blank(emp.Name, emp.Code), eb); err != nil {
 					return fmt.Errorf("employee %s: %w", emp.Code, err)
 				}
 			}
@@ -233,13 +253,20 @@ func writeScreenRows(ctx context.Context, tx pgx.Tx, st *fileState) error {
 				if m.EmployeeCode == "" || !periodShape.MatchString(m.Period) || !knownLoc[m.LocationID] {
 					continue
 				}
+				empID := firstID[m.EmployeeCode] // no employee of the row's client: as before, the code's first row
+				if e := idx.Find(m.EmployeeCode, m.LocationID); e != nil && rowID[e] != "" {
+					empID = rowID[e]
+				}
+				if empID == "" {
+					empID = m.EmployeeCode
+				}
 				fb, err := json.Marshal(m)
 				if err != nil {
 					return err
 				}
 				if _, err := tx.Exec(ctx, `INSERT INTO records.month_fact (tenant_id, location_id, employee_id, period, facts, dataset_id) VALUES ($1, $2, $3, $4, $5::jsonb, $6)
 					ON CONFLICT (tenant_id, location_id, employee_id, period) DO UPDATE SET facts = EXCLUDED.facts, dataset_id = EXCLUDED.dataset_id`,
-					o.ID, m.LocationID, m.EmployeeCode, m.Period, fb, ds.ID); err != nil {
+					o.ID, m.LocationID, empID, m.Period, fb, ds.ID); err != nil {
 					return fmt.Errorf("month %s: %w", m.EmployeeCode, err)
 				}
 			}
@@ -301,6 +328,13 @@ type datasetDetail struct {
 	Periods    []string  `json:"periods,omitempty"`
 	Provenance string    `json:"provenance,omitempty"`
 	CreatedAt  time.Time `json:"created_at,omitempty"`
+}
+
+// employeeRowID is the records.employee id of one dataset's employee: the
+// dataset, the client (entity id, blank when the location is in none) and
+// the employee code. Rows written before this scheme have id = code.
+func employeeRowID(datasetID, client, code string) string {
+	return datasetID + "/" + client + "/" + code
 }
 
 func employeeDetail(datasetID string, emp workforce.Employee) ([]byte, error) {
@@ -666,14 +700,15 @@ func (d *pgDocs) oneDataset(ctx context.Context, tx pgx.Tx, orgID, id, origin, h
 		}
 	}
 	ds := workforce.Dataset{ID: id, OrgID: orgID, Name: extra.Name, Origin: origin, Periods: extra.Periods, SourceHash: hash, CreatedAt: extra.CreatedAt, ParentID: parent, Provenance: extra.Provenance}
-	erows, err := tx.Query(ctx, `SELECT code, name, COALESCE(location_id, ''), detail FROM records.employee WHERE tenant_id = $1 AND detail->>'dataset_id' = $2`, orgID, id)
+	erows, err := tx.Query(ctx, `SELECT id, code, name, COALESCE(location_id, ''), detail FROM records.employee WHERE tenant_id = $1 AND detail->>'dataset_id' = $2`, orgID, id)
 	if err != nil {
 		return workforce.Dataset{}, err
 	}
+	codeOf := map[string]string{} // employee row id -> employee code
 	for erows.Next() {
-		var code, name, loc string
+		var rid, code, name, loc string
 		var raw []byte
-		if err := erows.Scan(&code, &name, &loc, &raw); err != nil {
+		if err := erows.Scan(&rid, &code, &name, &loc, &raw); err != nil {
 			erows.Close()
 			return workforce.Dataset{}, err
 		}
@@ -685,6 +720,7 @@ func (d *pgDocs) oneDataset(ctx context.Context, tx pgx.Tx, orgID, id, origin, h
 			}
 		}
 		emp.Code = code
+		codeOf[rid] = code
 		if name != "" {
 			emp.Name = name
 		}
@@ -715,7 +751,11 @@ func (d *pgDocs) oneDataset(ctx context.Context, tx pgx.Tx, orgID, id, origin, h
 				return workforce.Dataset{}, err
 			}
 		}
-		month.LocationID, month.EmployeeCode, month.Period = loc, emp, period
+		code := emp // rows written before employee ids carried the dataset and client
+		if c, ok := codeOf[emp]; ok {
+			code = c
+		}
+		month.LocationID, month.EmployeeCode, month.Period = loc, code, period
 		ds.Months = append(ds.Months, month)
 	}
 	if ds.Employees == nil {

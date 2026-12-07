@@ -918,6 +918,14 @@ func leaveDates(from, to string) []string {
 // months. existing are the org's current locations. csvMonthly is true for
 // a Monthly-only CSV upload.
 func parseUpload(raw map[string]rawSheet, existing []workforce.Location, sourceTag string, csvMonthly bool) (*parsedUpload, []uploadError) {
+	return parseUploadFor(raw, existing, "", sourceTag, csvMonthly)
+}
+
+// parseUploadFor parses an upload made in client (entity) ctxEntity: new
+// locations of the file are created in it. Employee codes are unique per
+// client: two clients may each have an employee "001", and a pay row finds
+// its employee within the client of the row's location.
+func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxEntity, sourceTag string, csvMonthly bool) (*parsedUpload, []uploadError) {
 	el := &errList{}
 	for name := range raw {
 		if _, ok := sheetByName(name); !ok && !strings.EqualFold(name, "README") {
@@ -933,8 +941,10 @@ func parseUpload(raw map[string]rawSheet, existing []workforce.Location, sourceT
 		return rawSheet{}, false
 	}
 	pu := &parsedUpload{locByName: map[string]string{}}
+	entityOf := map[string]string{}
 	for _, l := range existing {
 		pu.locByName[strings.ToLower(l.Name)] = l.ID
+		entityOf[l.ID] = l.EntityID
 	}
 	// Locations
 	if rs, ok := get("Locations"); ok {
@@ -992,8 +1002,16 @@ func parseUpload(raw map[string]rawSheet, existing []workforce.Location, sourceT
 		}
 		return id, ok
 	}
-	// Employees
+	// Employees: one code per client (the client of the employee's location;
+	// new locations of this file belong to ctxEntity).
 	empIdx := map[string]int{}
+	empKey := func(lid, code string) string {
+		ent := entityOf[lid]
+		if ent == "" { // a new location, or one not yet in a client
+			ent = ctxEntity
+		}
+		return ent + "\x00" + code
+	}
 	if rs, ok := get("Employees"); ok {
 		sh, _ := sheetByName("Employees")
 		for _, r := range readSheet(sh, rs, el) {
@@ -1002,18 +1020,18 @@ func parseUpload(raw map[string]rawSheet, existing []workforce.Location, sourceT
 			if code == "" {
 				continue
 			}
-			if prev, dup := empIdx[code]; dup {
-				el.add(sh.Name, r.rowNo, "employee_code", "duplicate employee code (also on row %d)", pu.employeesRow(prev))
+			lid, _ := resolveLoc(sh.Name, r.rowNo, v["location_name"])
+			if prev, dup := empIdx[empKey(lid, code)]; dup {
+				el.add(sh.Name, r.rowNo, "employee_code", "duplicate employee code for this client (also on row %d)", pu.employeesRow(prev))
 				continue
 			}
-			lid, _ := resolveLoc(sh.Name, r.rowNo, v["location_name"])
 			// A bad UAN is kept. The advisory reports it. It does not reject the file.
 			e := workforce.Employee{Code: code, Name: v["name"], FatherOrSpouse: v["father_or_spouse"], Gender: v["gender"], DOB: v["dob"],
 				DOJ: v["doj"], DOL: v["dol"], Designation: v["designation"], Department: v["department"], SkillCategory: v["skill_category"],
 				Nature: v["nature"], EngagedVia: v["engaged_via"], UAN: v["uan"], PFNo: v["pf_no"], ESINo: v["esi_no"], Address: v["address"],
 				LocationID: lid}
 			setStructValues(&e, v)
-			empIdx[code] = len(pu.employees)
+			empIdx[empKey(lid, code)] = len(pu.employees)
 			pu.employees = append(pu.employees, e)
 			pu.empRows = append(pu.empRows, r.rowNo)
 		}
@@ -1034,9 +1052,9 @@ func parseUpload(raw map[string]rawSheet, existing []workforce.Location, sourceT
 			if !ok {
 				continue
 			}
-			if _, known := empIdx[v["employee_code"]]; !known {
+			if _, known := empIdx[empKey(lid, v["employee_code"])]; !known {
 				if csvMonthly {
-					empIdx[v["employee_code"]] = len(pu.employees)
+					empIdx[empKey(lid, v["employee_code"])] = len(pu.employees)
 					pu.employees = append(pu.employees, workforce.Employee{Code: v["employee_code"], LocationID: lid})
 					pu.empRows = append(pu.empRows, r.rowNo)
 				} else {

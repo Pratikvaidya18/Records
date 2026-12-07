@@ -105,7 +105,6 @@ CREATE TABLE IF NOT EXISTS records.employee (
  location_id text,
  name text NOT NULL,
  PRIMARY KEY (tenant_id, id),
- UNIQUE (tenant_id, code),
  FOREIGN KEY (tenant_id, location_id) REFERENCES records.location (tenant_id, id)
 );
 
@@ -237,6 +236,10 @@ CREATE TABLE IF NOT EXISTS records.subscription (
 
 ALTER TABLE records.dataset ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE records.employee ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
+-- Employee codes are unique per client and dataset, not per tenant: the row id
+-- is dataset/entity/code (platform/rows.go employeeRowID). Databases created
+-- with UNIQUE (tenant_id, code) drop it; existing rows are kept.
+ALTER TABLE records.employee DROP CONSTRAINT IF EXISTS employee_tenant_id_code_key;
 ALTER TABLE records.subscription ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
 
 CREATE TABLE IF NOT EXISTS records.audit_event (

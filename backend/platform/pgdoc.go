@@ -208,6 +208,7 @@ ALTER TABLE records.location ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFA
 ALTER TABLE records.app_user ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE records.dataset ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE records.employee ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE records.employee DROP CONSTRAINT IF EXISTS employee_tenant_id_code_key;
 ALTER TABLE records.subscription ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE records.user_session ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
 CREATE OR REPLACE FUNCTION records.lookup_user(em text)
