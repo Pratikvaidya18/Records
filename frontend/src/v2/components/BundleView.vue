@@ -17,6 +17,7 @@ const bundle = ref(null);
 const error = ref(null);
 const dlError = ref(null);
 const downloading = ref(false);
+const advisoryDl = ref(false);
 const feedbackMoment = ref('');
 let askedProduced = false;
 const polling = ref(false);
@@ -67,6 +68,12 @@ async function download() {
   catch (e) { dlError.value = e; }
   finally { downloading.value = false; }
 }
+async function advisoryPdf() {
+  advisoryDl.value = true; dlError.value = null;
+  try { await downloadFile(`/bundles/${encodeURIComponent(props.id)}/advisory.pdf`, 'advisory.pdf'); }
+  catch (e) { dlError.value = e; }
+  finally { advisoryDl.value = false; }
+}
 </script>
 
 <template>
@@ -83,7 +90,8 @@ async function download() {
       </div>
       <div v-if="bundle" class="r-dl-box">
         <button type="button" class="r-btn r-primary r-lg" :disabled="!canDownload || downloading" @click="download" aria-describedby="r-dl-why">{{ downloading ? 'Preparing download…' : 'Download ZIP' }}</button>
-        <span id="r-dl-why" class="r-xs r-muted">{{ !bundle ? '' : canDownload ? 'PDF + XLSX per register, README and index.csv' : bundle.status === 'failed' ? 'Nothing to download: generation failed.' : 'Available when generation finishes.' }}</span>
+        <button type="button" class="r-btn" :disabled="!canDownload || advisoryDl" @click="advisoryPdf">{{ advisoryDl ? 'Preparing advisory…' : 'Advisory PDF' }}</button>
+        <span id="r-dl-why" class="r-xs r-muted">{{ !bundle ? '' : canDownload ? 'PDF and spreadsheet per register, README, index.csv, and advisory.pdf when the printer is configured' : bundle.status === 'failed' ? 'Nothing to download: generation failed.' : 'Available when generation finishes.' }}</span>
       </div>
     </div>
     <ApiAlert :error="dlError" title="Not available." @dismiss="dlError = null" />
@@ -105,7 +113,7 @@ async function download() {
     <section v-if="bundle && view === 'package'" class="r-card r-section" aria-labelledby="r-scope-h">
       <h3 id="r-scope-h">What the ZIP contains</h3>
       <p class="r-small">Review state: <span class="r-badge">{{ bundle.review_state || 'preview' }}</span>. Share the approved version below by a time-limited link; every download is recorded as a receipt.</p>
-      <p class="r-small r-muted">The same scope is written to README.txt inside the ZIP, with index.csv listing every register and its missing facts.</p>
+      <p class="r-small r-muted">The same scope is written to README.txt inside the ZIP, with index.csv listing every register and its missing facts. advisory.pdf is the mandatory-check advisory for that summary, included when the PDF printer is configured.</p>
       <dl class="r-facts">
         <div><dt>Dataset</dt><dd class="r-mono r-small">{{ req.dataset_id || '—' }}</dd></div>
         <div><dt>Period</dt><dd>{{ periodText }}</dd></div>

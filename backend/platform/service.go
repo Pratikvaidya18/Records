@@ -188,6 +188,7 @@ var auditPhrases = []struct{ method, prefix, text string }{
 	{"POST", "/workbench/drafts/{id}/prefill", "refreshed a workbench prefill"},
 	{"POST", "/notices", "generated a notices pack"},
 	{"GET", "/bundles/{id}/download.zip", "downloaded a bundle"},
+	{"GET", "/bundles/{id}/advisory.pdf", "downloaded a bundle advisory"},
 	{"GET", "/returns/{id}/files/{name}", "downloaded a return file"},
 	{"GET", "/workbench/drafts/{id}/files/{name}", "downloaded a workbench return"},
 }
