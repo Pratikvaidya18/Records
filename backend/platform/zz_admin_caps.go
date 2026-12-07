@@ -40,6 +40,12 @@ func init() {
 			add = append(add, prepareCaps...)
 			add = append(add, "mapping.write", "location.manage", "client.read")
 		case "karma_vertical_head":
+			// The Karma roles are registered after the review init in
+			// roles.go hands every role advisory.read and delivery.read,
+			// so the vertical head has to be given them here. The paid
+			// plan gate on the full advisory report (requireTier) still
+			// applies.
+			add = append(add, reviewCaps.all...)
 			add = append(add, readCaps...)
 			add = append(add, prepareCaps...)
 			add = append(add, adminCaps...)
