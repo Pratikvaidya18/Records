@@ -8,7 +8,7 @@ import "testing"
 // other desk seat and for a client company.
 func TestKarmaDeskGovernanceAccess(t *testing.T) {
 	e := seeded(t)
-	if err := e.srv.ResetKarmaPasswords(); err != nil {
+	if err := e.srv.EnsureKarmaDesk(false); err != nil {
 		t.Fatal(err)
 	}
 	paths := []string{"/gov/fields", "/gov/layouts", "/gov/rr/obligations"}

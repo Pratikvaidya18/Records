@@ -9,7 +9,7 @@ import (
 func karmaDeskEnv(t *testing.T) *testEnv {
 	t.Helper()
 	e := newEnv(t)
-	if err := e.srv.ResetKarmaPasswords(); err != nil {
+	if err := e.srv.EnsureKarmaDesk(false); err != nil {
 		t.Fatal(err)
 	}
 	return e

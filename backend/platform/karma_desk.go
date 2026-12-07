@@ -24,24 +24,32 @@ var karmaSeats = []karmaSeat{
 	{"sales@karmamgmt.com", "Karma sales desk", "consultant_admin"},
 }
 
-// ResetKarmaPasswords sets the five Karma desk sign-ins to ShowcasePassword.
-// It runs on every start, so a rebuild restores the shared password.
-func (s *Server) ResetKarmaPasswords() error {
-	ph, err := hashPassword(ShowcasePassword)
-	if err != nil {
-		return err
-	}
+// EnsureKarmaDesk makes sure the Karma desk org and its five sign-ins exist
+// with the right org, name and role. A seat that does not exist yet is
+// created with ShowcasePassword. An existing seat keeps its password: a
+// restart or rebuild never puts a changed password back to the shared one.
+// resetPasswords (RECORDS_RESET_DESK_PASSWORDS=on, off by default) is the
+// explicit way to put every seat back to ShowcasePassword.
+func (s *Server) EnsureKarmaDesk(resetPasswords bool) error {
 	fs, ok := s.repo.(*FileStore)
 	if !ok {
 		return nil
+	}
+	var ph string
+	hash := func() (string, error) { // computed only when a seat needs it
+		if ph != "" {
+			return ph, nil
+		}
+		var err error
+		ph, err = hashPassword(ShowcasePassword)
+		return ph, err
 	}
 	return fs.mutate(func(st *fileState) (func(), error) {
 		if st.Admin == nil {
 			st.Admin = newAdminState()
 		}
 		retireEmail(st, "tejashree@karmamgmt.com")
-		ensureKarmaDesk(st, ph, s.now())
-		return nil, nil
+		return nil, ensureKarmaDesk(st, hash, s.now(), resetPasswords)
 	})
 }
 
@@ -162,7 +170,7 @@ func dropOrg2(st *fileState, id string) {
 	}
 }
 
-func ensureKarmaDesk(st *fileState, ph string, now time.Time) {
+func ensureKarmaDesk(st *fileState, hash func() (string, error), now time.Time, resetPasswords bool) error {
 	org, ok := st.Orgs[karmaDeskOrgID]
 	if !ok {
 		org = workforce.Org{ID: karmaDeskOrgID, Name: karmaDeskName, Kind: "consultant", CreatedAt: now}
@@ -185,6 +193,10 @@ func ensureKarmaDesk(st *fileState, ph string, now time.Time) {
 			}
 		}
 		if cur == nil {
+			ph, err := hash()
+			if err != nil {
+				return err
+			}
 			u := User{ID: newID("usr_"), OrgID: karmaDeskOrgID, Name: seat.name, Email: seat.email, PasswordHash: ph, CreatedAt: now.Add(time.Duration(i) * time.Second), Role: seat.role}
 			st.Users[u.ID] = u
 			continue
@@ -192,7 +204,15 @@ func ensureKarmaDesk(st *fileState, ph string, now time.Time) {
 		if key != cur.ID {
 			delete(st.Users, key)
 		}
-		cur.OrgID, cur.Name, cur.Role, cur.PasswordHash = karmaDeskOrgID, seat.name, seat.role, ph
+		cur.OrgID, cur.Name, cur.Role = karmaDeskOrgID, seat.name, seat.role
+		if resetPasswords || cur.PasswordHash == "" {
+			ph, err := hash()
+			if err != nil {
+				return err
+			}
+			cur.PasswordHash = ph
+		}
 		st.Users[cur.ID] = *cur
 	}
+	return nil
 }
