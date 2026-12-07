@@ -1004,7 +1004,9 @@ type ArtifactStore interface {
 
 type fsArtifacts struct{ root string }
 
-var artifactNameRe = regexp.MustCompile(`^(bundles/[a-z]{1,4}_[0-9a-f]{24}(\.zip|/[0-9]{1,6}\.(pdf|xlsx))|returns/[a-z]{1,4}_[0-9a-f]{24}/ret_[0-9a-f]{20}/(latest\.json|rgn_[0-9a-f]{24}/[A-Za-z0-9][A-Za-z0-9._-]{0,120}))$`)
+// The org segment of a returns/ name is a generated org id or the fixed Karma
+// desk id (validOrgID); bundle ids are always generated.
+var artifactNameRe = regexp.MustCompile(`^(bundles/[a-z]{1,4}_[0-9a-f]{24}(\.zip|/[0-9]{1,6}\.(pdf|xlsx))|returns/(?:[a-z]{1,4}_[0-9a-f]{24}|` + karmaDeskOrgID + `)/ret_[0-9a-f]{20}/(latest\.json|rgn_[0-9a-f]{24}/[A-Za-z0-9][A-Za-z0-9._-]{0,120}))$`)
 
 func (a fsArtifacts) resolve(name string) (string, error) {
 	if !artifactNameRe.MatchString(name) {

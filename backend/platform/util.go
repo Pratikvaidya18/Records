@@ -44,6 +44,13 @@ var idRe = regexp.MustCompile(`^[a-z]{1,4}_[0-9a-f]{24}$`)
 
 func validID(id string) bool { return idRe.MatchString(id) }
 
+// validOrgID is validID plus the one organisation whose id is fixed rather
+// than generated: the Karma desk ("org_karma_desk", karma_desk.go). Every
+// check that guards an organisation id used in a file path must use this, or
+// the desk org is refused ("storage error", or a dropped audit line) while
+// every generated org passes.
+func validOrgID(id string) bool { return id == karmaDeskOrgID || validID(id) }
+
 // ---------- JSON responses ----------
 
 type apiError struct {

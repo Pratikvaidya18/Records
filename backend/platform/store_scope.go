@@ -773,7 +773,7 @@ func (f *FileStore) MarkTaskChaserRead(orgID, userID, id string, at time.Time) e
 // hEvidencePath is DataDir/evidence/<org>/<evidence id>.bin; both ids are
 // validated so no caller-controlled text reaches the path.
 func (s *Server) hEvidencePath(orgID, id string) (string, error) {
-	if !validID(orgID) || !validID(id) {
+	if !validOrgID(orgID) || !validID(id) {
 		return "", fmt.Errorf("platform: invalid evidence id")
 	}
 	return filepath.Join(filepath.Clean(s.cfg.DataDir), "evidence", orgID, id+".bin"), nil

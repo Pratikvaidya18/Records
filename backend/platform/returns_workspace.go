@@ -106,7 +106,7 @@ func rwHasAck(f ReturnFiling) bool {
 }
 
 func (s *Server) rwEvidencePath(orgID, evID, ext string) (string, error) {
-	if !validID(orgID) || !validID(evID) {
+	if !validOrgID(orgID) || !validID(evID) {
 		return "", fmt.Errorf("platform: invalid evidence id")
 	}
 	return filepath.Join(filepath.Clean(s.cfg.DataDir), "return-evidence", orgID, evID+ext), nil
