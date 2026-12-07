@@ -630,8 +630,9 @@ type ReturnDue struct {
 	UpdatedAt      string     `json:"updated_at,omitempty"`
 	Provenance     Provenance `json:"provenance"`
 	// Origin: sourced_rule (researched due-date rule), owner_pack_rule (a
-	// due-date rule from the owner's returns universe) or owner_calendar (a
-	// dated entry of the owner's 2026 calendar).
+	// due-date rule from the owner's returns universe), owner_calendar (a
+	// dated entry of the owner's 2026 calendar) or researched_rule (a row of
+	// compliance/returns_researched.v1.csv, verified from an official source).
 	Origin string `json:"origin,omitempty"`
 	// PeriodBasis "due_month": Period is the month of the due date because
 	// the source states no wage period (owner calendar entries).

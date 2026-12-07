@@ -1,0 +1,246 @@
+package compliance
+
+import (
+	"strings"
+	"testing"
+
+	"interim-registers/workforce"
+)
+
+// TestResearchedSheetLoads: the embedded sheet parses with no errors, every
+// row names an official source, and IDs are unique and do not collide with
+// owner-pack IDs or sourced due-rule keys.
+func TestResearchedSheetLoads(t *testing.T) {
+	rows, errs := parseResearched(researchedCSV)
+	for _, e := range errs {
+		t.Error(e)
+	}
+	if len(rows) == 0 || len(rows) != len(researched) {
+		t.Fatalf("parsed %d rows, loaded %d", len(rows), len(researched))
+	}
+	taken := map[string]string{}
+	for _, d := range dueRules {
+		taken[d.key] = "due rule"
+	}
+	for _, s := range pack.Statutory {
+		taken[s.ID] = "owner pack"
+	}
+	seen := map[string]bool{}
+	for _, r := range rows {
+		if seen[r.ID] {
+			t.Errorf("duplicate id %s", r.ID)
+		}
+		seen[r.ID] = true
+		if w, ok := taken[r.ID]; ok {
+			t.Errorf("id %s collides with a %s id", r.ID, w)
+		}
+		if !strings.HasPrefix(r.SourceURL, "http") || r.SourceKind == "" {
+			t.Errorf("%s: source url/kind missing", r.ID)
+		}
+		if _, ok := researchedFrequencies[r.Frequency]; !ok && r.Frequency != "event" {
+			t.Errorf("%s: frequency %q", r.ID, r.Frequency)
+		}
+		if strings.TrimSpace(r.DueRule) == "" {
+			t.Errorf("%s: no due rule text", r.ID)
+		}
+		if r.Verification != "verified" && r.UnverifiedFields == "" {
+			t.Errorf("%s: unverified row must name the unverified fields", r.ID)
+		}
+		if len(r.sched) > 0 && (r.Verification != "verified" || r.Frequency == "event") {
+			t.Errorf("%s: only verified periodic rows may carry a schedule", r.ID)
+		}
+		if r.Era == "pre_code" && r.ApplicableTo == "" {
+			t.Errorf("%s: pre-Code row needs applicable_to", r.ID)
+		}
+	}
+}
+
+// TestResearchedSheetRejectsBadRows: the loader refuses rows that would
+// invent data (no source, unknown frequency, unverified with a schedule,
+// duplicate id, unknown rule key, schedule not matching the cycle).
+func TestResearchedSheetRejectsBadRows(t *testing.T) {
+	head := strings.Join(researchedHeader, ",") + "\n"
+	good := []string{"X-1", "Goa", "Act", "pt", "continuing", "Form 1", "Title", "annual", "03", "1", "30", "by 30 April", "Authority", "all", "", "", "in_force", "verified", "", "r.1", "https://example.gov.in/a.pdf", "act_rules_government_host", "", ""}
+	line := func(mod map[int]string) string {
+		f := append([]string(nil), good...)
+		for i, v := range mod {
+			f[i] = v
+		}
+		return strings.Join(f, ",") + "\n"
+	}
+	if _, errs := parseResearched([]byte(head + line(nil))); len(errs) != 0 {
+		t.Fatalf("good row rejected: %v", errs)
+	}
+	for name, body := range map[string]string{
+		"no source":           line(map[int]string{20: ""}),
+		"bad frequency":       line(map[int]string{7: "fortnightly"}),
+		"unverified schedule": line(map[int]string{17: "unverified", 18: "due_rule"}),
+		"unverified no field": line(map[int]string{17: "unverified", 8: "", 9: "", 10: ""}),
+		"bad jurisdiction":    line(map[int]string{1: "Bombay"}),
+		"bad rule key":        line(map[int]string{22: "no_such_rule"}),
+		"periods vs cycle":    line(map[int]string{8: "03,09"}),
+		"pre_code no end":     line(map[int]string{4: "pre_code"}),
+		"duplicate id":        line(nil) + line(nil),
+	} {
+		if _, errs := parseResearched([]byte(head + body)); len(errs) == 0 {
+			t.Errorf("%s: row accepted", name)
+		}
+	}
+}
+
+func resItems(items []workforce.ReturnDue, id string) []workforce.ReturnDue {
+	var out []workforce.ReturnDue
+	src := "row " + id + ":"
+	for _, it := range items {
+		if it.Origin == "researched_rule" && strings.Contains(it.Provenance.Source, src) {
+			out = append(out, it)
+		}
+	}
+	return out
+}
+
+// TestResearchedCodeEraCutoff: a pre-Code row (ER-I under the repealed
+// Employment Exchanges Act) is scheduled only for quarters that start before
+// the Codes' commencement, with a note for the straddling quarter; a Code row
+// (UP SS rules) only from the date the State rules took effect.
+func TestResearchedCodeEraCutoff(t *testing.T) {
+	e := eng_(t)
+	locs := []workforce.Location{
+		{ID: "L-UP", Name: "Noida", State: "Uttar Pradesh", EstablishmentTypes: []string{"factory", "shop"}},
+		{ID: "L-LA", Name: "Leh", State: "Ladakh", EstablishmentTypes: []string{"factory", "shop"}},
+	}
+	items, unsupported := e.ReturnsCalendar(locs, "2025-01", "2026-12", "2026-12-07")
+
+	er := resItems(items, "C-L-EE-ER1")
+	var dues []string
+	for _, it := range er {
+		if it.LocationID != "L-UP" {
+			continue
+		}
+		dues = append(dues, it.Period+">"+it.DueDate)
+		if it.Period >= "2026-01" {
+			t.Errorf("ER-I for %s scheduled after the Codes", it.Period)
+		}
+		if it.Period == "2025-12" && !strings.Contains(it.FormatNote, "covers wages up to") {
+			t.Errorf("ER-I Q4 2025 needs the cut-off note, got %q", it.FormatNote)
+		}
+	}
+	// Rule 6: within 30 days of the quarter. Q1 (30 Apr) agrees with er1 and
+	// only corroborates; Jun/Sep/Dec quarters differ from er1's month end and
+	// are listed as conflicts.
+	if strings.Join(dues, " ") != "2025-06>2025-07-30 2025-09>2025-10-30 2025-12>2026-01-30" {
+		t.Errorf("ER-I researched items for L-UP = %v", dues)
+	}
+	cut := false
+	for _, u := range unsupported {
+		if u.LocationID == "L-UP" && strings.Contains(u.Reason, "C-L-EE-ER1") && strings.Contains(u.Reason, "repealed by the Labour Codes") {
+			cut = true
+		}
+	}
+	if !cut {
+		t.Error("ER-I cycles after the Codes must be listed as unsupported")
+	}
+
+	want := map[string]map[string]string{ // id -> period -> due
+		"UP-SS-UAR": {"2026-12": "2027-02-01"},
+		"LA-OSH-AR": {"2026-12": "2027-02-28"},
+		"LA-SS-UAR": {"2026-12": "2027-02-01"},
+	}
+	for id, ps := range want {
+		got := map[string]string{}
+		for _, it := range resItems(items, id) {
+			got[it.Period] = it.DueDate
+		}
+		for p, d := range ps {
+			if got[p] != d {
+				t.Errorf("%s %s due %q, want %s (all: %v)", id, p, got[p], d, got)
+			}
+		}
+		if _, ok := got["2025-12"]; ok {
+			t.Errorf("%s scheduled for 2025, before the State rules took effect", id)
+		}
+	}
+}
+
+// TestResearchedUnverifiedNotScheduled: unverified, draft and event rows give
+// no dated item; each is listed as unsupported with its reason.
+func TestResearchedUnverifiedNotScheduled(t *testing.T) {
+	locs := []workforce.Location{}
+	states := map[string]bool{}
+	for _, r := range researched {
+		if r.Jurisdiction != "Central" && !states[r.Jurisdiction] {
+			states[r.Jurisdiction] = true
+			locs = append(locs, workforce.Location{ID: "L-" + r.Jurisdiction, Name: r.Jurisdiction, State: r.Jurisdiction, EstablishmentTypes: []string{"factory", "shop", "contract_labour"}})
+		}
+	}
+	items, unsupported := eng_(t).ReturnsCalendar(locs, "2025-01", "2026-12", "2026-12-07")
+	for _, r := range researched {
+		if whyNotScheduled(r) == "" {
+			continue
+		}
+		if n := len(resItems(items, r.ID)); n != 0 {
+			t.Errorf("%s (%s/%s) produced %d dated items", r.ID, r.Verification, r.LegalStatus, n)
+		}
+		listed := false
+		for _, u := range unsupported {
+			if strings.Contains(u.Reason, "Researched "+r.ID+" ") || strings.Contains(u.Reason, "Researched "+r.ID+":") {
+				listed = true
+				break
+			}
+		}
+		if !listed && r.Jurisdiction != "Central" {
+			t.Errorf("%s not listed as unsupported", r.ID)
+		}
+	}
+	for _, it := range items {
+		if it.Origin == "researched_rule" && it.Provenance.Status != "official_verified" {
+			t.Errorf("%s: researched item status %s", it.ID, it.Provenance.Status)
+		}
+	}
+}
+
+// TestResearchedCorroboratesSourcedRule: a researched row keyed to a sourced
+// rule with the same due date adds a corroboration, not a second item.
+func TestResearchedCorroboratesSourcedRule(t *testing.T) {
+	locs := []workforce.Location{{ID: "L-MH", Name: "Pune", State: "Maharashtra", EstablishmentTypes: []string{"shop"}}}
+	items, _ := eng_(t).ReturnsCalendar(locs, "2026-06", "2026-12", "2026-12-07")
+	for _, id := range []string{"C-EPF-ECR-2026", "MH-LWF-6BB"} {
+		if n := len(resItems(items, id)); n != 0 {
+			t.Errorf("%s added %d items; it agrees with the sourced rule and must only corroborate", id, n)
+		}
+	}
+	corr := map[string]int{}
+	for _, it := range items {
+		for _, c := range it.Corroborations {
+			for _, id := range []string{"C-EPF-ECR-2026", "MH-LWF-6BB"} {
+				if strings.Contains(c.Source, "row "+id+":") {
+					corr[id]++
+				}
+			}
+		}
+	}
+	if corr["C-EPF-ECR-2026"] < 6 || corr["MH-LWF-6BB"] < 2 {
+		t.Errorf("corroborations = %v, want ECR on Jun–Dec 2026 (>=6) and LWF Jun+Dec (>=2)", corr)
+	}
+}
+
+// TestResearchedCountsByJurisdiction pins the sheet size so additions and
+// removals are deliberate.
+func TestResearchedCountsByJurisdiction(t *testing.T) {
+	c := ResearchedCounts()
+	total := 0
+	for j, n := range c {
+		if !researchedJurisdictions[j] {
+			t.Errorf("unknown jurisdiction %q", j)
+		}
+		total += n
+	}
+	if total != 104 || len(c) != 34 {
+		t.Errorf("sheet has %d rows over %d jurisdictions, want 104 over 34 (update the pin with the sheet)", total, len(c))
+	}
+	for j, n := range map[string]int{"Central": 6, "Uttar Pradesh": 6, "Tamil Nadu": 5, "Andhra Pradesh": 4, "Ladakh": 4, "Gujarat": 3, "Maharashtra": 1} {
+		if c[j] != n {
+			t.Errorf("%s: %d rows, want %d", j, c[j], n)
+		}
+	}
+}

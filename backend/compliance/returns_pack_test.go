@@ -36,16 +36,30 @@ func TestOwnerPackConflicts(t *testing.T) {
 		if it.Provenance.Source == "" || it.Provenance.Status == "" {
 			t.Errorf("%s %s has no provenance", it.ID, it.Obligation)
 		}
-		if it.Origin != "sourced_rule" && it.Provenance.Status != "owner_supplied_unverified" {
+		if it.Origin == "researched_rule" && it.Provenance.Status != "official_verified" {
+			t.Errorf("researched item %s must be official_verified (only verified rows are scheduled)", it.Obligation)
+		}
+		if it.Origin != "sourced_rule" && it.Origin != "researched_rule" && it.Provenance.Status != "owner_supplied_unverified" {
 			t.Errorf("pack item %s must be owner_supplied_unverified", it.Obligation)
 		}
 	}
 	sort.Strings(got)
+	// ER-I for the October-December 2025 quarter: the EE(CNV) Rules 1960 r.6
+	// (labour.gov.in) give "within 30 days" of 31 December, i.e. 30 January;
+	// the sourced rule er1 (secondary sources) gives the last day of January.
 	want := []string{
+		"L-HR|researched_rule|2025-12|2026-01-30",
+		"L-HR|sourced_rule|2025-12|2026-01-31",
+		"L-KA|researched_rule|2025-12|2026-01-30",
+		"L-KA|sourced_rule|2025-12|2026-01-31",
 		"L-MH|owner_calendar|2026-01|2026-01-15",
 		"L-MH|owner_calendar|2026-02|2026-02-15",
+		"L-MH|researched_rule|2025-12|2026-01-30",
+		"L-MH|sourced_rule|2025-12|2026-01-31",
 		"L-MH|sourced_rule|2025-12|2026-01-31",
 		"L-MH|sourced_rule|2026-01|2026-02-28",
+		"L-TN|researched_rule|2025-12|2026-01-30",
+		"L-TN|sourced_rule|2025-12|2026-01-31",
 	}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("conflicts changed:\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
