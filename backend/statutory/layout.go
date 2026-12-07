@@ -15,7 +15,7 @@ import (
 )
 
 // LayoutVersion identifies the page planner and HTML writer in manifests.
-const LayoutVersion = "statutory-layout-1.3"
+const LayoutVersion = "statutory-layout-1.4"
 
 // Palette (docs/project/CONTRACTS_V2.md "Visual style").
 const (
@@ -266,7 +266,7 @@ func hasIndic(s string) bool {
 }
 
 // pageSizeFor applies the column-count rule: A4 portrait up to 8 columns
-// (unless the source format is landscape), A4 landscape up to 18, else A3
+// (unless the source format is landscape), A4 landscape up to 14, else A3
 // landscape. step escalates when the columns do not fit.
 func pageSizeFor(ncols int, orientation string, step int) (render.PageSize, bool) {
 	order := []render.PageSize{render.A4Portrait, render.A4Landscape, render.A3Landscape}
@@ -274,7 +274,7 @@ func pageSizeFor(ncols int, orientation string, step int) (render.PageSize, bool
 	switch {
 	case ncols <= 8 && orientation != "landscape":
 		i = 0
-	case ncols <= 18:
+	case ncols <= 14:
 		i = 1
 	}
 	i += step
@@ -342,9 +342,9 @@ func planWith(m *docModel, ms measurer, pc pageClass, status string) (*layoutPla
 	minW := make([]float64, n)
 	weight := make([]float64, n)
 	for j, c := range cols {
-		floor, headCap, textCap, wordCap := 22.0, 46.0, 70.0, 90.0
+		floor, headCap, textCap, wordCap := 24.0, 46.0, 70.0, 90.0
 		if pc.Tight {
-			floor, headCap, textCap, wordCap = 16, 30, 46, 56
+			floor, headCap, textCap, wordCap = 18, 30, 46, 56
 		}
 		if isDayCol(c) {
 			floor = 12
