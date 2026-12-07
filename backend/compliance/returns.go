@@ -92,27 +92,25 @@ var dueRules = []dueRule{
 			return t.AddDate(1, 2, -1).Format("2006-01-02"), true // 28 Feb, or 29 in a leap year
 		},
 		prov: workforce.Provenance{Source: "OSH (Central) Rules: Form XVII to reach on or before the last day of February. Confirm the state has notified the rule.", Status: "corroborated_secondary", Note: "Applies to periods from 21 November 2025. Confirm the state rule."}},
-	{key: "clra_xxv", obligation: "Half-yearly return by contractor (Form XXV)", authority: "Licensing officer", act: "clra",
+	{key: "clra_xxv", obligation: "Half-yearly return by contractor (Form XXIV)", authority: "Licensing officer", act: "clra",
 		due: func(p string) (string, bool) {
-			if p >= codeFrom || len(p) < 7 {
+			// Central Rules r.82(1): within 30 days of the close of the half-year
+			// (the key is kept as clra_xxv so existing calendar ids stay stable).
+			if len(p) < 7 || (p[5:] != "06" && p[5:] != "12") {
 				return "", false
 			}
-			t, err := time.Parse("2006-01", p)
-			if err != nil {
+			if cycleStart(p, 6) >= "2025-11-21" {
 				return "", false
 			}
-			switch p[5:] {
-			case "06":
-				return t.Format("2006") + "-08-15", true
-			case "12":
-				return t.AddDate(1, 0, 0).Format("2006") + "-02-15", true
-			}
-			return "", false
+			return nextMonthDay(p, 30)
 		},
-		prov: workforce.Provenance{Source: "CLRA Rules: Form XXV, 15 February and 15 August. Subsumed by the OSH Code from 21 November 2025.", Status: "corroborated_secondary", Note: "Old-law return. Use Form XVII for periods from 21 November 2025."}},
-	{key: "clra_principal", obligation: "Annual return by principal employer (Form XXIV)", authority: "Registering officer", act: "clra",
+		prov: workforce.Provenance{Source: "CLRA Central Rules 1971 r.82(1): half-yearly return in Form XXIV to reach the Licensing Officer not later than 30 days from the close of the half-year — https://www.labour.gov.in/static/uploads/2025/06/8753816f61f0c4e552591579c2b5daa2.pdf (researched row C-CLRA-XXIV).", Status: "official_verified", Note: "Old-law return for the Central sphere; State rules may prescribe other forms or dates. Use Form XVII for periods from 21 November 2025."}},
+	{key: "clra_principal", obligation: "Annual return by principal employer (Form XXV)", authority: "Registering officer", act: "clra",
 		due: func(p string) (string, bool) {
-			if p >= codeFrom || len(p) < 7 || p[5:] != "12" {
+			if len(p) < 7 || p[5:] != "12" {
+				return "", false
+			}
+			if cycleStart(p, 12) >= "2025-11-21" {
 				return "", false
 			}
 			tm, err := time.Parse("2006-01", p)
@@ -121,7 +119,7 @@ var dueRules = []dueRule{
 			}
 			return tm.AddDate(1, 0, 0).Format("2006") + "-02-15", true
 		},
-		prov: workforce.Provenance{Source: "CLRA Rules: annual return by the principal employer, 15 February. Subsumed by the OSH Code from 21 November 2025.", Status: "corroborated_secondary", Note: "Old-law return. Confirm the state form number."}},
+		prov: workforce.Provenance{Source: "CLRA Central Rules 1971 r.82(2): annual return in Form XXV to reach the Registering Officer not later than 15 February following the year — https://www.labour.gov.in/static/uploads/2025/06/8753816f61f0c4e552591579c2b5daa2.pdf (researched row C-CLRA-XXV).", Status: "official_verified", Note: "Old-law return for the Central sphere; State rules may prescribe other forms or dates. Use Form XVII for periods from 21 November 2025."}},
 	{key: "factory_annual", obligation: "Annual return under the Factories Act", authority: "Chief Inspector of Factories", act: "factories",
 		due: func(p string) (string, bool) {
 			if p >= codeFrom || len(p) < 7 || p[5:] != "12" {
@@ -148,16 +146,24 @@ var dueRules = []dueRule{
 		prov: workforce.Provenance{Source: "Shops and Establishments annual return, commonly 31 January. The Act continues; confirm the state form and date.", Status: "corroborated_secondary", Note: "Not subsumed by the labour codes. Confirm the state date."}},
 	{key: "er1", obligation: "Quarterly employment return (ER-I)", authority: "Employment exchange", act: "eir",
 		due: func(p string) (string, bool) {
+			// EE(CNV) Rules 1960 r.6: within 30 days of the close of the quarter.
 			if len(p) < 7 {
 				return "", false
 			}
 			switch p[5:] {
 			case "03", "06", "09", "12":
-				return endOfNextMonth(p)
+				if cycleStart(p, 3) >= "2025-11-21" {
+					return "", false
+				}
+				t, err := time.Parse("2006-01", p)
+				if err != nil {
+					return "", false
+				}
+				return t.AddDate(0, 1, -1).AddDate(0, 0, 30).Format("2006-01-02"), true
 			}
 			return "", false
 		},
-		prov: workforce.Provenance{Source: "Employment Exchanges Act: ER-I within 30 days of the quarter. Confirm whether the state still requires it.", Status: "corroborated_secondary", Note: "The calendar treats some exchange filings as repealed. Confirm for the state."}},
+		prov: workforce.Provenance{Source: "Employment Exchanges (Compulsory Notification of Vacancies) Rules, 1960 r.6: ER-I within 30 days of the close of the quarter — https://www.labour.gov.in/static/uploads/2025/06/5298bbfad32d2bbdec9c14521cbfaa25.pdf (researched row C-L-EE-ER1).", Status: "official_verified", Note: "The Act was repealed by the Labour Codes from 21-11-2025; cycles starting after that are not scheduled."}},
 	{key: "lwf_tamil_nadu", obligation: "Labour welfare fund (annual)", authority: "Tamil Nadu Labour Welfare Board", act: "lwf",
 		states: map[string]bool{"Tamil Nadu": true},
 		due: func(p string) (string, bool) {

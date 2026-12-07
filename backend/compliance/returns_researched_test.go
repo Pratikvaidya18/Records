@@ -126,11 +126,23 @@ func TestResearchedCodeEraCutoff(t *testing.T) {
 			t.Errorf("ER-I Q4 2025 needs the cut-off note, got %q", it.FormatNote)
 		}
 	}
-	// Rule 6: within 30 days of the quarter. Q1 (30 Apr) agrees with er1 and
-	// only corroborates; Jun/Sep/Dec quarters differ from er1's month end and
-	// are listed as conflicts.
-	if strings.Join(dues, " ") != "2025-06>2025-07-30 2025-09>2025-10-30 2025-12>2026-01-30" {
-		t.Errorf("ER-I researched items for L-UP = %v", dues)
+	// Official er1 now also uses "within 30 days", so the researched row only
+	// corroborates; the sourced item for Q4 2025 carries the cut-off note.
+	if len(dues) != 0 {
+		t.Errorf("ER-I researched items for L-UP = %v, want none (they corroborate er1)", dues)
+	}
+	var q4 *workforce.ReturnDue
+	for i := range items {
+		it := &items[i]
+		if it.LocationID == "L-UP" && it.Origin == "sourced_rule" && it.Period == "2025-12" && strings.Contains(it.Obligation, "ER-I") {
+			q4 = it
+		}
+		if it.LocationID == "L-UP" && it.Origin == "sourced_rule" && strings.Contains(it.Obligation, "ER-I") && it.Period >= "2026-01" {
+			t.Errorf("er1 scheduled %s after the Codes", it.Period)
+		}
+	}
+	if q4 == nil || q4.DueDate != "2026-01-30" || !strings.Contains(q4.FormatNote, "covers wages up to") {
+		t.Errorf("er1 Q4 2025 = %+v, want due 2026-01-30 with the cut-off note", q4)
 	}
 	cut := false
 	for _, u := range unsupported {
@@ -276,12 +288,30 @@ func TestResearchedFactoriesCutoff(t *testing.T) {
 	if _, ok := gj25["2026-06"]; ok {
 		t.Error("GJ Form 25 for Jan–Jun 2026 is a repealed-Act return; it must not be scheduled")
 	}
+	// Official calendar now due 21 Feb, so GJ-FACT-24 only corroborates it.
 	gj24 := got("GJ-FACT-24", "L-GJ")
-	if it := gj24["2025-12"]; it.DueDate != "2026-02-21" || !strings.Contains(it.FormatNote, "covers wages up to 2025-11-20") {
-		t.Errorf("GJ Form 24 for 2025 = %q %q, want 2026-02-21 with the cut-off note", it.DueDate, it.FormatNote)
+	if n := len(gj24); n != 0 {
+		t.Errorf("GJ-FACT-24 added %d items; it should corroborate the calendar", n)
 	}
-	if _, ok := gj24["2026-12"]; ok {
-		t.Error("GJ Form 24 for 2026 must not be scheduled")
+	var cal *workforce.ReturnDue
+	for i := range items {
+		it := &items[i]
+		if it.LocationID == "L-GJ" && it.Origin == "owner_calendar" && it.DueDate == "2026-02-21" && it.ActCode == "factories" {
+			cal = it
+		}
+	}
+	if cal == nil || !strings.Contains(cal.FormatNote, "covers wages up to 2025-11-20") {
+		t.Errorf("GJ annual calendar 2026-02-21 = %+v, want the cut-off note", cal)
+	} else {
+		okc := false
+		for _, c := range cal.Corroborations {
+			if strings.Contains(c.Source, "row GJ-FACT-24:") {
+				okc = true
+			}
+		}
+		if !okc {
+			t.Error("GJ annual calendar entry should carry the GJ-FACT-24 corroboration")
+		}
 	}
 	ka21 := got("KA-FACT-21", "L-KA")
 	if len(ka21) != 1 || ka21["2025-06"].DueDate != "2025-07-15" {
@@ -310,32 +340,43 @@ func TestResearchedFactoriesCutoff(t *testing.T) {
 	}
 }
 
-// TestResearchedCentralCLRA: the Central CLRA Rules give the contractor's
-// half-yearly return as Form XXIV within 30 days of the half-year; the
-// sourced clra_xxv rule (15 Aug / 15 Feb) is flagged as a conflict for
-// Jan–Jun 2025, and Jul–Dec 2025 is added with the cut-off note. Nothing is
-// dated for 2026 cycles. Inter-State migrant returns are not computed
-// because Records does not hold that fact.
+// TestResearchedCentralCLRA: the sourced clra_xxv / clra_principal rules now
+// follow Central Rules r.82 (Form XXIV within 30 days; Form XXV by 15 Feb),
+// so the researched rows corroborate them. Jul–Dec 2025 carries the cut-off
+// note; nothing is dated for 2026 cycles. Inter-State migrant returns are
+// not computed because Records does not hold that fact.
 func TestResearchedCentralCLRA(t *testing.T) {
 	locs := []workforce.Location{{ID: "L-C", Name: "Site", State: "Karnataka", EstablishmentTypes: []string{"factory"}, Registrations: map[string]string{"clra_licence": "X"}}}
 	items, unsupported := eng_(t).ReturnsCalendar(locs, "2025-01", "2026-12", "2026-12-07")
-	xxiv := map[string]workforce.ReturnDue{}
-	for _, it := range resItems(items, "C-CLRA-XXIV") {
-		xxiv[it.Period] = it
+	if n := len(resItems(items, "C-CLRA-XXIV")); n != 0 {
+		t.Errorf("C-CLRA-XXIV added %d items; it agrees with clra_xxv and must only corroborate", n)
 	}
-	if len(xxiv) == 0 {
-		t.Fatal("no Form XXIV items for a contract-labour site")
+	got := map[string]workforce.ReturnDue{}
+	for _, it := range items {
+		if it.LocationID == "L-C" && it.Origin == "sourced_rule" && strings.Contains(it.Obligation, "Form XXIV") {
+			got[it.Period] = it
+			if it.Conflict != "" {
+				t.Errorf("Form XXIV %s still has a conflict: %s", it.Period, it.Conflict)
+			}
+		}
+		if it.LocationID == "L-C" && strings.Contains(it.Obligation, "Form XXIV") && it.Period >= "2026-01" {
+			t.Errorf("contractor return scheduled for %s after the Codes", it.Period)
+		}
 	}
-	if it := xxiv["2025-06"]; it.DueDate != "2025-07-30" || !strings.Contains(it.Conflict, "C-CLRA-XXIV") {
-		t.Errorf("Form XXIV Jan–Jun 2025 = %q conflict %q", it.DueDate, it.Conflict)
+	if it := got["2025-06"]; it.DueDate != "2025-07-30" {
+		t.Errorf("Form XXIV Jan–Jun 2025 = %q, want 2025-07-30", it.DueDate)
 	}
-	if it := xxiv["2025-12"]; it.DueDate != "2026-01-30" || it.FormatNote == "" {
+	if it := got["2025-12"]; it.DueDate != "2026-01-30" || it.FormatNote == "" {
 		t.Errorf("Form XXIV Jul–Dec 2025 = %q note %q", it.DueDate, it.FormatNote)
 	}
-	for p := range xxiv {
-		if p >= "2026-01" {
-			t.Errorf("Form XXIV scheduled for %s", p)
+	pe := false
+	for _, it := range items {
+		if it.LocationID == "L-C" && it.Origin == "sourced_rule" && strings.Contains(it.Obligation, "Form XXV") && it.Period == "2025-12" && it.DueDate == "2026-02-15" && it.Conflict == "" {
+			pe = true
 		}
+	}
+	if !pe {
+		t.Error("principal-employer Form XXV for 2025 should be due 15 Feb 2026 with no conflict")
 	}
 	migrant := false
 	for _, u := range unsupported {
@@ -346,4 +387,50 @@ func TestResearchedCentralCLRA(t *testing.T) {
 	if !migrant {
 		t.Error("ISMW contractor return should be listed as not computed")
 	}
+}
+
+// TestOfficialFactoryDates: owner-calendar and researched rows agree after
+// the official-rule corrections (GJ annual 21 Feb; no January half-yearly
+// for KA/KL/UP/HR; AP integrated annual 30 April).
+func TestOfficialFactoryDates(t *testing.T) {
+	states := []string{"Gujarat", "Karnataka", "Kerala", "Uttar Pradesh", "Haryana", "Andhra Pradesh"}
+	var locs []workforce.Location
+	for _, s := range states {
+		locs = append(locs, workforce.Location{ID: "L-" + s, Name: s, State: s, EstablishmentTypes: []string{"factory"}})
+	}
+	items, _ := eng_(t).ReturnsCalendar(locs, "2025-01", "2026-12", "2026-12-07")
+	hyJan := 0
+	for _, it := range items {
+		if it.ActCode != "factories" || it.Conflict != "" {
+			if it.ActCode == "factories" && it.Conflict != "" {
+				t.Errorf("factories conflict still present: %s %s %s %s %s", it.State, it.Origin, it.Obligation, it.Period, it.Conflict)
+			}
+		}
+		name := strings.ToLower(it.Obligation)
+		if it.ActCode == "factories" && strings.Contains(name, "half") && it.DueDate[:7] == "2026-01" && (it.State == "Karnataka" || it.State == "Kerala" || it.State == "Uttar Pradesh" || it.State == "Haryana") {
+			hyJan++
+			t.Errorf("%s still has a January half-yearly factories return due %s (%s %s)", it.State, it.DueDate, it.Origin, it.Obligation)
+		}
+	}
+	find := func(state, origin, due string) bool {
+		for _, it := range items {
+			if it.State == state && it.Origin == origin && it.DueDate == due && it.ActCode == "factories" {
+				return true
+			}
+		}
+		return false
+	}
+	if !find("Gujarat", "owner_calendar", "2026-02-21") {
+		t.Error("Gujarat annual calendar entry should now be due 21 Feb 2026")
+	}
+	// Researched GJ-FACT-24 agrees and only corroborates the calendar row.
+	if n := len(resItems(items, "GJ-FACT-24")); n != 0 {
+		t.Errorf("GJ-FACT-24 added %d items; it should corroborate the calendar", n)
+	}
+	if n := len(resItems(items, "AP-FACT-IAR")); n != 1 {
+		t.Errorf("AP-FACT-IAR dated items = %d, want 1 (no calendar row to corroborate)", n)
+	} else if resItems(items, "AP-FACT-IAR")[0].DueDate != "2026-04-30" {
+		t.Errorf("AP integrated annual due %s, want 2026-04-30", resItems(items, "AP-FACT-IAR")[0].DueDate)
+	}
+	_ = hyJan
 }

@@ -44,22 +44,18 @@ func TestOwnerPackConflicts(t *testing.T) {
 		}
 	}
 	sort.Strings(got)
-	// ER-I for the October-December 2025 quarter: the EE(CNV) Rules 1960 r.6
-	// (labour.gov.in) give "within 30 days" of 31 December, i.e. 30 January;
-	// the sourced rule er1 (secondary sources) gives the last day of January.
+	// Official due rules now agree with the researched sheet (CLRA Forms
+	// XXIV/XXV, ER-I within 30 days). The remaining conflicts are Maharashtra
+	// PT: the owner's 2026 calendar already has the 15th in January and
+	// February 2026, while the sourced rule uses the last day of the following
+	// month until the March 2026 change. Tamil Nadu LWF stays unverified
+	// (Board copy says 31 July; the sourced rule uses 31 January) and is not
+	// dated, so it does not appear here.
 	want := []string{
-		"L-HR|researched_rule|2025-12|2026-01-30",
-		"L-HR|sourced_rule|2025-12|2026-01-31",
-		"L-KA|researched_rule|2025-12|2026-01-30",
-		"L-KA|sourced_rule|2025-12|2026-01-31",
 		"L-MH|owner_calendar|2026-01|2026-01-15",
 		"L-MH|owner_calendar|2026-02|2026-02-15",
-		"L-MH|researched_rule|2025-12|2026-01-30",
-		"L-MH|sourced_rule|2025-12|2026-01-31",
 		"L-MH|sourced_rule|2025-12|2026-01-31",
 		"L-MH|sourced_rule|2026-01|2026-02-28",
-		"L-TN|researched_rule|2025-12|2026-01-30",
-		"L-TN|sourced_rule|2025-12|2026-01-31",
 	}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("conflicts changed:\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
@@ -122,7 +118,7 @@ func TestOwnerPackConflicts(t *testing.T) {
 	if !reasons["L-KA|Unified consolidated annual return (draft) (Form XXVII)"] {
 		t.Error("draft returns must be listed as not computed")
 	}
-	if v, wb, sha, s, c, cv := PackInfo(); v != "returns_pack.v1" || wb == "" || len(sha) != 64 || s != 79 || c != 650 || cv != 238 {
-		t.Errorf("pack info %s %s %s %d %d %d", v, wb, sha, s, c, cv)
+	if v, wb, sha, s, c, cv := PackInfo(); v != "returns_pack.v1" || wb == "" || len(sha) != 64 || s != 79 || c != 646 || cv != 238 {
+		t.Errorf("pack info %s %s %s %d %d %d (calendar is 646 after official-rule edits)", v, wb, sha, s, c, cv)
 	}
 }

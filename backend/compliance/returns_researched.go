@@ -410,6 +410,9 @@ func addResearched(locs []workforce.Location, periods []string, today, commencem
 					}
 					if matched >= 0 && (*items)[matched].DueDate == due {
 						(*items)[matched].Corroborations = append((*items)[matched].Corroborations, prov)
+						if it.FormatNote != "" && (*items)[matched].FormatNote == "" {
+							(*items)[matched].FormatNote = it.FormatNote
+						}
 						continue
 					}
 					*items = append(*items, it)
@@ -437,6 +440,9 @@ func addResearched(locs []workforce.Location, periods []string, today, commencem
 				}
 				if dup >= 0 {
 					(*items)[dup].Corroborations = append((*items)[dup].Corroborations, prov)
+					if it.FormatNote != "" && (*items)[dup].FormatNote == "" {
+						(*items)[dup].FormatNote = it.FormatNote
+					}
 					continue
 				}
 				*items = append(*items, it)

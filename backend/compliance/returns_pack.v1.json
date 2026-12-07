@@ -2757,18 +2757,6 @@
    "status": "Karma calendar (lead) - verify"
   },
   {
-   "row": 30,
-   "due_date": "2026-01-15",
-   "family": "Factories",
-   "activity": "Half Yearly Return",
-   "act": "Factories Act, 1948",
-   "state": "Haryana",
-   "who": "",
-   "mode": "",
-   "penalty": "Sec 92 - i) imprisonment for a term which may extend to two years or with fine which may extend to Rs. 100,000 or with both, and if the contravention is continu",
-   "status": "Karma calendar (lead) - verify"
-  },
-  {
    "row": 31,
    "due_date": "2026-01-15",
    "family": "Factories",
@@ -2835,18 +2823,6 @@
    "activity": "Annual Return",
    "act": "Factories Act, 1948",
    "state": "Jharkhand",
-   "who": "",
-   "mode": "",
-   "penalty": "Sec 92 - i) imprisonment for a term which may extend to two years or with fine which may extend to Rs. 100,000 or with both, and if the contravention is continu",
-   "status": "Karma calendar (lead) - verify"
-  },
-  {
-   "row": 37,
-   "due_date": "2026-01-15",
-   "family": "Factories",
-   "activity": "Half Yearly Return",
-   "act": "Factories Act, 1948",
-   "state": "Karnataka",
    "who": "",
    "mode": "",
    "penalty": "Sec 92 - i) imprisonment for a term which may extend to two years or with fine which may extend to Rs. 100,000 or with both, and if the contravention is continu",
@@ -3109,18 +3085,6 @@
    "due_date": "2026-01-15",
    "family": "Factories",
    "activity": "Annual Return",
-   "act": "Factories Act, 1948",
-   "state": "Uttar Pradesh",
-   "who": "",
-   "mode": "",
-   "penalty": "Sec 92 - i) imprisonment for a term which may extend to two years or with fine which may extend to Rs. 100,000 or with both, and if the contravention is continu",
-   "status": "Karma calendar (lead) - verify"
-  },
-  {
-   "row": 60,
-   "due_date": "2026-01-15",
-   "family": "Factories",
-   "activity": "Half Yearly Return",
    "act": "Factories Act, 1948",
    "state": "Uttar Pradesh",
    "who": "",
@@ -4305,18 +4269,6 @@
    "status": "Karma calendar (lead) - verify"
   },
   {
-   "row": 159,
-   "due_date": "2026-01-31",
-   "family": "Factories",
-   "activity": "Half Yearly Return",
-   "act": "Factories Act, 1948",
-   "state": "Kerala",
-   "who": "",
-   "mode": "",
-   "penalty": "Sec 92 - i) imprisonment for a term which may extend to two years or with fine which may extend to Rs. 100,000 or with both, and if the contravention is continu",
-   "status": "Karma calendar (lead) - verify"
-  },
-  {
    "row": 160,
    "due_date": "2026-01-31",
    "family": "Maternity",
@@ -4774,7 +4726,7 @@
   },
   {
    "row": 198,
-   "due_date": "2026-02-01",
+   "due_date": "2026-02-21",
    "family": "Factories",
    "activity": "Annual Return",
    "act": "Factories Act, 1948",
@@ -10807,14 +10759,14 @@
    "row": 87,
    "jurisdiction": "Andhra Pradesh",
    "domain": "Factories",
-   "form": "Form 27",
-   "return": "Factory Annual Return",
+   "form": "Integrated Annual Return (online)",
+   "return": "Integrated annual return through the Single Desk Portal",
    "frequency": "",
-   "due_rule": "",
+   "due_rule": "on or before 30 April of the year subsequent to that to which the return relates (AP Factories Rules 1950 r.100)",
    "portal": "",
    "instrument": "Factories Act, 1948",
    "legal_effect": "unknown",
-   "status": "Lead - verify"
+   "status": "Corrected to official r.100 text; confirm before filing"
   },
   {
    "row": 88,
