@@ -148,7 +148,10 @@ func TestGovNoDataBindingsBlocksAndReplacementFixesIt(t *testing.T) {
 		Total int `json:"total"`
 	}
 	decodeInto(t, author.do("GET", "/gov/library/needs-bindings", nil), &nb)
-	if nb.Total < 50 {
+	// Establishment-level registers (standing orders, trade unions,
+	// register of establishment) print their establishment particulars and
+	// are no longer listed (statutory/establishment.go).
+	if nb.Total < 30 {
 		t.Fatalf("needs-bindings: %d", nb.Total)
 	}
 	// a builder format with only a serial number and a signature is blocked in a bundle

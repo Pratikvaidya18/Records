@@ -113,6 +113,11 @@ func prepareWith(req workforce.RenderRequest, setup PageSetup) (*document, error
 			texts = append(texts, h.Value)
 		}
 	}
+	for _, sec := range m.Sections {
+		for _, h := range sec.Header {
+			texts = append(texts, h.Value)
+		}
+	}
 	for _, r := range m.Rows {
 		texts = append(texts, r...)
 	}

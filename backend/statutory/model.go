@@ -16,14 +16,15 @@ import (
 
 // Row modes.
 const (
-	modeEmployee = "employee"
-	modeOvertime = "overtime"
-	modeBlank    = "blank"
-	modeForm     = "form"      // no columns: one labelled form (card/slip) per employee
-	modeEvent    = "event:"    // + fines | damages | advances
-	modeAccident = "accident"  // one row per Accident (acc.* columns)
-	modeMatern   = "maternity" // one row per month record carrying a MaternityCase (mat.* columns)
-	modeCategory = "category"  // one row per skill category (calc.count_men / calc.count_women columns)
+	modeEmployee  = "employee"
+	modeOvertime  = "overtime"
+	modeBlank     = "blank"
+	modeForm      = "form"          // no columns: one labelled form (card/slip) per employee
+	modeEvent     = "event:"        // + fines | damages | advances
+	modeAccident  = "accident"      // one row per Accident (acc.* columns)
+	modeMatern    = "maternity"     // one row per month record carrying a MaternityCase (mat.* columns)
+	modeCategory  = "category"      // one row per skill category (calc.count_men / calc.count_women columns)
+	modeEstablish = "establishment" // establishment-level register (establishment.go): one row of establishment particulars
 )
 
 // blankByDesign mirrors library.BlankByDesign: a column filled by hand on the
@@ -58,6 +59,15 @@ type docModel struct {
 	Cards     [][]headerVal // form mode: resolved fields per card
 	CardRef   []string      // form mode: employee code per card
 	Setup     PageSetup     // builder page setup (pagesetup.go); zero = defaults
+	Sections  []section     // per-worker pages (establishment.go): one section per worker, nil otherwise
+}
+
+// section is one worker's part of a per-worker register: their rows start
+// at Start (up to the next section) and print under their own header block.
+type section struct {
+	Start  int
+	Header []headerVal
+	Ref    string
 }
 
 var (
@@ -686,6 +696,9 @@ func isZero(s string) bool {
 var womenOnlyRe = regexp.MustCompile(`\bregister (of|for) women employees?\b`)
 
 func detectMode(e workforce.FormatEntry) string {
+	if EstablishmentRegister(e) {
+		return modeEstablish
+	}
 	// A combined wage register (e.g. Code on Wages Form IV "Register of wages,
 	// overtime, advances, fines and deductions") prints one row per employee
 	// with net pay and at most one event column: it is not an event register.
@@ -918,7 +931,38 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 		m.Header = m.Cards[0]
 		return finishModel(m, unknown), nil
 	}
-	m.Header = resolveHeader(single, true)
+	// A per-worker register (the worker's name in the header) prints one
+	// page per worker under that worker's header; the register-level header
+	// (and the XLSX copy) carries the establishment fields only.
+	sectioned := m.Mode == modeEmployee && perWorkerPages(e) && len(bases) > 0
+	if sectioned {
+		m.Header = resolveHeader(nil, false)
+	} else {
+		m.Header = resolveHeader(single, true)
+	}
+	if m.Mode == modeEstablish {
+		// The establishment's own particulars: one row when the columns ask
+		// for them, otherwise the header block alone (establishment.go).
+		if establishmentColumns(e) {
+			row := make([]string, len(e.Columns))
+			for j, c := range e.Columns {
+				if unknown[c.Binding] {
+					continue
+				}
+				v, st := res.cell(c.Binding, rowCtx{serial: 1})
+				if st == resOK {
+					row[j] = v
+					if v == "" {
+						addMissing(colName(c), c.Binding, "", "value_not_supplied")
+					}
+				}
+			}
+			m.Rows, m.RowRef = [][]string{row}, []string{""}
+		} else {
+			m.EmptyNote = "Establishment-level register: no column of this format asks for employee or wage data. The establishment particulars are printed above; the entries are made by hand."
+		}
+		return finishModel(m, unknown), nil
+	}
 	// A register with columns but no binding the engine can fill is not a
 	// blank-by-design form (those have header fields and zero columns, and
 	// already returned above). Issuing it would print an unbound grid.
@@ -1060,8 +1104,19 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 		}
 		m.Rows = append(m.Rows, row)
 		m.RowRef = append(m.RowRef, refs[i])
+		if sectioned {
+			m.Sections = append(m.Sections, section{Start: i, Header: resolveHeader(&rc, i == 0), Ref: refs[i]})
+		}
 	}
-	return finishModel(m, unknown), nil
+	if sectioned && len(m.Sections) == 0 {
+		m.Header = resolveHeader(single, true) // nobody listed: the ordinary header and its missing facts
+	}
+	m = finishModel(m, unknown)
+	if len(m.Sections) > 0 {
+		// One worker per page: a total across workers is not part of the form.
+		m.Totals, m.Withheld = nil, nil
+	}
+	return m, nil
 }
 
 func finishModel(m *docModel, unknown map[string]bool) *docModel {

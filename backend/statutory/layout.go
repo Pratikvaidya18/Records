@@ -218,6 +218,31 @@ type layoutPlan struct {
 	CardRowH  [][]float64
 	CardH     []float64
 	CardCols  int
+	// Per-worker pages (docModel.Sections): each section's header block,
+	// and for each page its section and whether it opens or closes it.
+	SecHF     [][][]hfCell
+	SecHFRowH [][]float64
+	SecHFH    []float64
+	PageSec   []int
+	PageOpen  []bool
+	PageClose []bool
+}
+
+// opensBlock reports whether page pi prints the title and header block: the
+// first page, or (per-worker pages) the first page of each worker.
+func (lp *layoutPlan) opensBlock(pi int) bool {
+	if lp.PageOpen != nil {
+		return lp.PageOpen[pi]
+	}
+	return pi == 0
+}
+
+// closesBlock reports whether page pi prints the signature blocks.
+func (lp *layoutPlan) closesBlock(pi int) bool {
+	if lp.PageClose != nil {
+		return lp.PageClose[pi]
+	}
+	return pi == len(lp.Pages)-1
 }
 
 func (lp *layoutPlan) theadH() float64 {
@@ -411,6 +436,10 @@ func planWith(m *docModel, ms measurer, pc pageClass, status string) (*layoutPla
 		hcols = 1
 	}
 	lp.HF, lp.HFRowH, lp.HFH = lp.planHF(m.Header, hcols, pc.Body, 0, ms)
+	for _, sec := range m.Sections {
+		hf, rh, hh := lp.planHF(sec.Header, hcols, pc.Body, 0, ms)
+		lp.SecHF, lp.SecHFRowH, lp.SecHFH = append(lp.SecHF, hf), append(lp.SecHFRowH, rh), append(lp.SecHFH, hh)
+	}
 
 	// ---- continuation line (pages 2..n)
 	lp.ContLine = strings.TrimSpace(joinNonEmpty(" · ", e.FormCode, e.Title, m.PeriodTxt, m.Entry.State))
@@ -562,6 +591,12 @@ func planWith(m *docModel, ms measurer, pc pageClass, status string) (*layoutPla
 	if avail(false) < pc.MinRowH+tail || avail(true) < pc.MinRowH {
 		return nil, &blockErr{code: "LAYOUT_TOO_TALL", field: m.Entry.ID, msg: "Title, header block and headings leave no room for rows on this page size."}
 	}
+	if len(m.Sections) > 0 {
+		if err := lp.paginateSections(m, avail, tail); err != nil {
+			return nil, err
+		}
+		return lp, nil
+	}
 	i, first := 0, true
 	nrows := len(lp.RowH)
 	for {
@@ -593,6 +628,59 @@ func planWith(m *docModel, ms measurer, pc pageClass, status string) (*layoutPla
 		first = false
 	}
 	return lp, nil
+}
+
+// paginateSections breaks a per-worker register: each worker starts a new
+// page with the title and their own header block, and their last page ends
+// with the signature blocks.
+func (lp *layoutPlan) paginateSections(m *docModel, avail func(bool) float64, tail float64) error {
+	pc := lp.PC
+	nrows := len(lp.RowH)
+	for si, sec := range m.Sections {
+		end := nrows
+		if si+1 < len(m.Sections) {
+			end = m.Sections[si+1].Start
+		}
+		room := func(open bool) float64 {
+			if open {
+				return avail(true) + lp.HFH - lp.SecHFH[si]
+			}
+			return avail(false)
+		}
+		if room(true) < pc.MinRowH {
+			return &blockErr{code: "LAYOUT_TOO_TALL", field: m.Entry.ID, msg: "Title, header block and headings leave no room for rows on this page size."}
+		}
+		add := func(pr [2]int, open, close bool) {
+			lp.Pages = append(lp.Pages, pr)
+			lp.PageSec = append(lp.PageSec, si)
+			lp.PageOpen = append(lp.PageOpen, open)
+			lp.PageClose = append(lp.PageClose, close)
+		}
+		i, open := sec.Start, true
+		for {
+			a := room(open)
+			start, used := i, 0.0
+			for i < end && used+lp.RowH[i]+rowSlack <= a {
+				used += lp.RowH[i] + rowSlack
+				i++
+			}
+			if i == start && i < end {
+				return &blockErr{code: "CELL_TEXT_OVERFLOW", field: m.RowRef[i], msg: "One register row is taller than a page; no text was truncated."}
+			}
+			if i >= end {
+				if used+tail <= a {
+					add([2]int{start, i}, open, true)
+				} else {
+					add([2]int{start, i}, open, false)
+					add([2]int{i, i}, false, true)
+				}
+				break
+			}
+			add([2]int{start, i}, open, false)
+			open = false
+		}
+	}
+	return nil
 }
 
 // planFooter wraps the signature blocks printed after the table.
@@ -942,7 +1030,7 @@ table.g td.note{text-align:center;color:%s;font-style:normal}
 				writeSig(&d, lp)
 				d.WriteString("</div>\n")
 			}
-		} else if pi == 0 {
+		} else if lp.opensBlock(pi) {
 			for _, t := range lp.Title {
 				w := "400"
 				if t.Bold {
@@ -955,14 +1043,19 @@ table.g td.note{text-align:center;color:%s;font-style:normal}
 			if len(m.Header) < 2 {
 				ncell = 1
 			}
-			writeHF(&d, lp.HF, lp.HFRowH, ncell, lp.ContentW)
+			if lp.PageSec != nil {
+				si := lp.PageSec[pi]
+				writeHF(&d, lp.SecHF[si], lp.SecHFRowH[si], ncell, lp.ContentW)
+			} else {
+				writeHF(&d, lp.HF, lp.HFRowH, ncell, lp.ContentW)
+			}
 		} else {
 			fmt.Fprintf(&d, "<div class=\"cont\"><span>%s</span><span>(continued)</span></div>\n", esc(lp.ContLine))
 		}
 		if !lp.Form {
 			writeTable(&d, m, lp, pr, pi == total-1)
 		}
-		if pi == total-1 && !lp.Form {
+		if lp.closesBlock(pi) && !lp.Form {
 			writeSig(&d, lp)
 		}
 		d.WriteString("</div>\n")

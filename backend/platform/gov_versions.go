@@ -130,7 +130,13 @@ func govDataBinding(b string) bool {
 
 // govNoDataBindings reports a format none of whose columns or header
 // fields is bound to employee or wage data: it would print an empty register.
+// An establishment-level register (certified standing orders, register of
+// establishment, trade unions: statutory/establishment.go) is not one: it
+// prints the establishment's own particulars.
 func govNoDataBindings(e workforce.FormatEntry) bool {
+	if statutory.EstablishmentRegister(e) {
+		return false
+	}
 	for _, c := range e.Columns {
 		if govDataBinding(c.Binding) {
 			return false

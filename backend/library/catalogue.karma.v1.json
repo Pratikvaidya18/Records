@@ -11380,7 +11380,7 @@
           "label": "The Secretary of registered Trade Union, if any.",
           "group": "",
           "number": "(1)",
-          "binding": "calc.serial",
+          "binding": "blank_by_design",
           "confidence": 0.8,
           "cell": "A8",
           "col": 1
@@ -11390,7 +11390,7 @@
           "label": "Concemed Deputy Labour Corumissioner.",
           "group": "",
           "number": "(2)",
-          "binding": "org.name",
+          "binding": "blank_by_design",
           "confidence": 0.8,
           "cell": "B8",
           "col": 2
@@ -16826,7 +16826,7 @@
           "label": "Sickness and accidents",
           "group": "Interruptions",
           "number": "(4)",
-          "binding": "blank_by_design",
+          "binding": "leave.SL",
           "confidence": 0.0,
           "cell": "D13",
           "col": 4
@@ -16836,7 +16836,7 @@
           "label": "Authorised Leave",
           "group": "Interruptions",
           "number": "(5)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL",
           "confidence": 0.0,
           "cell": "E13",
           "col": 5
@@ -16916,7 +16916,7 @@
           "label": "Date of Discharge",
           "group": "Discharged worker",
           "number": "(13)",
-          "binding": "blank_by_design",
+          "binding": "emp.dol",
           "confidence": 0.0,
           "cell": "M13",
           "col": 13
@@ -16936,7 +16936,7 @@
           "label": "Accumulated carry forward leave",
           "group": "",
           "number": "(15)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.closing",
           "confidence": 0.0,
           "cell": "O12",
           "col": 15
@@ -36126,7 +36126,7 @@
           "label": "Date of presentation of application",
           "group": "",
           "number": "(1)",
-          "binding": "calc.serial",
+          "binding": "blank_by_design",
           "confidence": 0.8,
           "cell": "A11",
           "col": 1
@@ -36136,7 +36136,7 @@
           "label": "No of proceedings",
           "group": "",
           "number": "(2)",
-          "binding": "org.name",
+          "binding": "blank_by_design",
           "confidence": 0.8,
           "cell": "B11",
           "col": 2
@@ -36146,7 +36146,7 @@
           "label": "Applicant- Name",
           "group": "",
           "number": "(3)",
-          "binding": "loc.address",
+          "binding": "blank_by_design",
           "confidence": 0.8,
           "cell": "C11",
           "col": 3
@@ -36156,7 +36156,7 @@
           "label": "Applicant- Description",
           "group": "",
           "number": "(4)",
-          "binding": "loc.nature_of_work",
+          "binding": "blank_by_design",
           "confidence": 0.8,
           "cell": "D11",
           "col": 4
