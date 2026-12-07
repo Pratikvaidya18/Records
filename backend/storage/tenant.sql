@@ -74,7 +74,6 @@ CREATE TABLE IF NOT EXISTS records.location (
  pin text,
  address text,
  PRIMARY KEY (tenant_id, id),
- UNIQUE (tenant_id, name),
  FOREIGN KEY (tenant_id, entity_id) REFERENCES records.entity (tenant_id, id)
 );
 
@@ -152,6 +151,17 @@ CREATE TABLE IF NOT EXISTS records.file_signature (
 );
 
 ALTER TABLE records.location ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
+-- Location names are unique per client (entity_key = the location's entity
+-- id, '' for none), case-insensitive, not per tenant. Databases created with
+-- UNIQUE (tenant_id, name) drop it; existing rows are kept. If old rows repeat
+-- a name within a client the index is skipped with a warning, not an error.
+ALTER TABLE records.location ADD COLUMN IF NOT EXISTS entity_key text NOT NULL DEFAULT '';
+ALTER TABLE records.location DROP CONSTRAINT IF EXISTS location_tenant_id_name_key;
+DO $$ BEGIN
+ CREATE UNIQUE INDEX IF NOT EXISTS location_tenant_entity_name_key ON records.location (tenant_id, entity_key, lower(name));
+EXCEPTION WHEN unique_violation THEN
+ RAISE WARNING 'records.location: names repeat within a client; location_tenant_entity_name_key not created';
+END $$;
 ALTER TABLE records.app_user ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE records.tenant ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
 

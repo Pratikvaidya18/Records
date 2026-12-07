@@ -1172,7 +1172,7 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 	// reported as unchanged, so the same file can be uploaded again.
 	names, byCode := map[string]string{}, map[string]workforce.Location{}
 	for _, l := range existing {
-		names[strings.ToLower(l.Name)] = l.ID
+		names[l.EntityID+"\x00"+strings.ToLower(l.Name)] = l.ID // names are unique per client
 		if c := profs[l.ID].Code; c != "" {
 			byCode[strings.ToUpper(c)] = l
 		}
@@ -1228,7 +1228,11 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 		}
 		nl, lerrs := normaliseLocation(l)
 		rowErrs = append(rowErrs, lerrs...)
-		if id, taken := names[strings.ToLower(nl.Name)]; taken && id != cur.ID {
+		rowEntity := ent.ID
+		if updating && cur.EntityID != "" {
+			rowEntity = cur.EntityID
+		}
+		if id, taken := names[rowEntity+"\x00"+strings.ToLower(nl.Name)]; taken && id != cur.ID {
 			rowErrs = append(rowErrs, "a location named "+quote(nl.Name)+" already exists")
 		}
 		for _, m := range rowErrs {
@@ -1252,7 +1256,7 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 			nl.ID, nl.OrgID, nl.EntityID = newID("loc_"), a.Org.ID, ent.ID
 			pr.OrgID, pr.LocationID, pr.Jurisdiction = a.Org.ID, nl.ID, Jurisdiction{Status: "unmapped"}
 		}
-		names[strings.ToLower(nl.Name)] = nl.ID
+		names[nl.EntityID+"\x00"+strings.ToLower(nl.Name)] = nl.ID
 		counts[status]++
 		if status != "unchanged" {
 			pr.UpdatedAt = now

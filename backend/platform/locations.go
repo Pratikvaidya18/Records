@@ -242,25 +242,32 @@ func (s *Server) handleDeleteLocation(w http.ResponseWriter, r *http.Request, p 
 }
 
 // ensureLocations creates the given locations for the org unless one with the
-// same name (case-insensitive) exists; it returns name → id for all of them.
+// same name (case-insensitive) exists in the same client; it returns
+// name → id for all of them.
 func (s *Server) ensureLocations(orgID string, want []workforce.Location) (map[string]string, error) {
 	existing, err := s.repo.ListLocations(orgID)
 	if err != nil {
 		return nil, err
 	}
+	// Names are unique per client: a wanted location reuses the place of
+	// that name in its own client, never another client's.
+	key := func(entity, name string) string { return entity + "\x00" + strings.ToLower(name) }
 	byName := map[string]string{}
-	entityOf := map[string]string{}
+	anyEntity := map[string]string{}
 	for _, l := range existing {
-		byName[strings.ToLower(l.Name)] = l.ID
-		entityOf[l.ID] = l.EntityID
+		byName[key(l.EntityID, l.Name)] = l.ID
+		anyEntity[strings.ToLower(l.Name)] = l.ID
 	}
 	out := map[string]string{}
 	for _, l := range want {
-		if id, ok := byName[strings.ToLower(l.Name)]; ok {
-			// phase 2 A: never reuse another entity's (client's) location
-			if l.EntityID != "" && entityOf[id] != "" && entityOf[id] != l.EntityID {
-				return nil, ErrConflict
-			}
+		id, ok := byName[key(l.EntityID, l.Name)]
+		if !ok {
+			id, ok = byName[key("", l.Name)] // a place not yet in any client
+		}
+		if !ok && l.EntityID == "" {
+			id, ok = anyEntity[strings.ToLower(l.Name)] // no client given: the org's place of that name
+		}
+		if ok {
 			out[l.Name] = id
 			continue
 		}
@@ -268,7 +275,8 @@ func (s *Server) ensureLocations(orgID string, want []workforce.Location) (map[s
 		if err := s.repo.PutLocation(l); err != nil {
 			return nil, err
 		}
-		byName[strings.ToLower(l.Name)] = l.ID
+		byName[key(l.EntityID, l.Name)] = l.ID
+		anyEntity[strings.ToLower(l.Name)] = l.ID
 		out[l.Name] = l.ID
 	}
 	return out, nil

@@ -318,7 +318,7 @@ func (f *FileStore) PutLocationsWithProfiles(locs []workforce.Location, ps []Loc
 				ix = newOnboardingIndex(st, l.OrgID)
 				idx[l.OrgID] = ix
 			}
-			if !onboardingClaim(ix.locByName, strings.ToLower(l.Name), l.ID) {
+			if !onboardingClaim(ix.locByName, onboardingLocName(l), l.ID) {
 				rollback()
 				return nil, ErrConflict
 			}
@@ -545,11 +545,17 @@ type onboardingIndex struct {
 	locByName, locByCode, entByCode, entByName map[string]string
 }
 
+// onboardingLocName keys a location name within its client: names are
+// unique per client (entity), as in PutLocation.
+func onboardingLocName(l workforce.Location) string {
+	return l.EntityID + "\x00" + strings.ToLower(l.Name)
+}
+
 func newOnboardingIndex(st *fileState, orgID string) onboardingIndex {
 	ix := onboardingIndex{map[string]string{}, map[string]string{}, map[string]string{}, map[string]string{}}
 	for id, l := range st.Locations {
 		if l.OrgID == orgID {
-			ix.locByName[strings.ToLower(l.Name)] = id
+			ix.locByName[onboardingLocName(l)] = id
 		}
 	}
 	for id, p := range st.Org2.LocProfiles {
@@ -610,7 +616,7 @@ func (f *FileStore) ApplyOnboardingPlan(p OnboardingPlan) error {
 			o.Establishments[e.ID] = e
 		}
 		for i, l := range p.Locations {
-			if l.OrgID != p.OrgID || !onboardingClaim(ix.locByName, strings.ToLower(l.Name), l.ID) {
+			if l.OrgID != p.OrgID || !onboardingClaim(ix.locByName, onboardingLocName(l), l.ID) {
 				rollback()
 				return nil, ErrConflict
 			}

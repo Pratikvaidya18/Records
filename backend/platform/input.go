@@ -942,9 +942,35 @@ func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxE
 	}
 	pu := &parsedUpload{locByName: map[string]string{}}
 	entityOf := map[string]string{}
+	// Location names are unique per client, so a name may belong to places
+	// of two clients: it then means the upload's client's place, and is
+	// refused as ambiguous when that client has none (or the name is not
+	// unique in it, through an alias).
+	cands := map[string][]string{}
 	for _, l := range existing {
-		pu.locByName[strings.ToLower(l.Name)] = l.ID
+		key := strings.ToLower(l.Name)
 		entityOf[l.ID] = l.EntityID
+		if !contains(cands[key], l.ID) {
+			cands[key] = append(cands[key], l.ID)
+		}
+	}
+	ambiguous := map[string]bool{}
+	for key, ids := range cands {
+		if len(ids) == 1 {
+			pu.locByName[key] = ids[0]
+			continue
+		}
+		var mine []string
+		for _, id := range ids {
+			if entityOf[id] == ctxEntity && ctxEntity != "" {
+				mine = append(mine, id)
+			}
+		}
+		if len(mine) == 1 {
+			pu.locByName[key] = mine[0]
+		} else {
+			ambiguous[key] = true
+		}
 	}
 	// Locations
 	if rs, ok := get("Locations"); ok {
@@ -962,6 +988,10 @@ func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxE
 				continue
 			}
 			seen[key] = r.rowNo
+			if ambiguous[key] {
+				el.add(sh.Name, r.rowNo, "location_name", "location %q is the name of places of more than one client: upload in that client, or use the location code", name)
+				continue
+			}
 			if _, exists := pu.locByName[key]; exists {
 				continue // existing location reused unchanged
 			}
@@ -997,6 +1027,10 @@ func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxE
 	}
 	resolveLoc := func(sheet string, row int, name string) (string, bool) {
 		id, ok := pu.locByName[strings.ToLower(name)]
+		if !ok && ambiguous[strings.ToLower(name)] {
+			el.add(sheet, row, "location_name", "location %q is the name of places of more than one client: upload in that client, or use the location code", name)
+			return "", false
+		}
 		if !ok {
 			el.add(sheet, row, "location_name", "unknown location %q (add it to Locations or create it in Records first)", name)
 		}

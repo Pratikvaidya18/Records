@@ -158,9 +158,11 @@ func writeProjection(ctx context.Context, tx pgx.Tx, st *fileState, p projected)
 		if _, err := tx.Exec(ctx, "SELECT set_config('records.tenant', $1, true)", l.OrgID); err != nil {
 			return err
 		}
-		if _, err := tx.Exec(ctx, `INSERT INTO records.location (tenant_id, id, name, state, city) VALUES ($1, $2, $3, $4, $5)
-			ON CONFLICT (tenant_id, id) DO UPDATE SET name = EXCLUDED.name, state = EXCLUDED.state, city = EXCLUDED.city`,
-			l.OrgID, l.ID, name, state, city); err != nil {
+		// entity_key: the location's client; names are unique per client
+		// (location_tenant_entity_name_key).
+		if _, err := tx.Exec(ctx, `INSERT INTO records.location (tenant_id, id, name, state, city, entity_key) VALUES ($1, $2, $3, $4, $5, $6)
+			ON CONFLICT (tenant_id, id) DO UPDATE SET name = EXCLUDED.name, state = EXCLUDED.state, city = EXCLUDED.city, entity_key = EXCLUDED.entity_key`,
+			l.OrgID, l.ID, name, state, city, l.EntityID); err != nil {
 			return err
 		}
 	}

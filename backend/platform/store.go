@@ -798,8 +798,10 @@ func (f *FileStore) PutLocation(l workforce.Location) error {
 		if old, ok := st.Locations[l.ID]; ok && old.OrgID != l.OrgID {
 			return nil, ErrNotFound
 		}
+		// A location name is unique within its client (entity) in the org:
+		// two clients may each have a "Head Office".
 		for _, x := range st.Locations {
-			if x.OrgID == l.OrgID && x.ID != l.ID && strings.EqualFold(x.Name, l.Name) {
+			if x.OrgID == l.OrgID && x.EntityID == l.EntityID && x.ID != l.ID && strings.EqualFold(x.Name, l.Name) {
 				return nil, ErrConflict
 			}
 		}

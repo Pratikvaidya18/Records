@@ -576,7 +576,7 @@ type onboardingBuilder struct {
 	ests      map[string]Establishment // entity id|upper code
 	locByCode map[string]workforce.Location
 	profByID  map[string]LocationProfile
-	locNames  map[string]string // lower name -> location id
+	locNames  map[string]string // entity id + NUL + lower name -> location id (names are unique per client)
 	plan      OnboardingPlan
 	rowOf     map[string]int // upper location code -> planned index
 	rowNo     map[int]int    // planned index -> sheet row
@@ -659,7 +659,7 @@ func (s *Server) newOnboardingBuilder(a *authCtx) (*onboardingBuilder, error) {
 		b.ests[e.EntityID+"|"+strings.ToUpper(e.Code)] = e
 	}
 	for _, l := range locs {
-		b.locNames[strings.ToLower(l.Name)] = l.ID
+		b.locNames[l.EntityID+"\x00"+strings.ToLower(l.Name)] = l.ID
 		if c := profs[l.ID].Code; c != "" {
 			b.locByCode[strings.ToUpper(c)] = l
 		}
@@ -848,7 +848,7 @@ func (b *onboardingBuilder) importLocationRow(sh onboardingSheet, rw []xcell, n 
 	rowErrs := locationApplyProfile(&l, &pr, in, creating)
 	nl, lerrs := normaliseLocation(l)
 	rowErrs = append(rowErrs, lerrs...)
-	if id, taken := b.locNames[strings.ToLower(nl.Name)]; taken && id != l.ID {
+	if id, taken := b.locNames[ent.ID+"\x00"+strings.ToLower(nl.Name)]; taken && id != l.ID {
 		rowErrs = append(rowErrs, "a location named "+quote(nl.Name)+" already exists with another code")
 	}
 	for _, m := range rowErrs {
@@ -871,7 +871,7 @@ func (b *onboardingBuilder) importLocationRow(sh onboardingSheet, rw []xcell, n 
 	if estCode := strings.ToUpper(sh.get(rw, "Establishment Code")); estCode != "" {
 		pr.EstablishmentID = b.establishmentFor(ent, estCode)
 	}
-	b.locNames[strings.ToLower(nl.Name)] = nl.ID
+	b.locNames[nl.EntityID+"\x00"+strings.ToLower(nl.Name)] = nl.ID
 	b.rowOf[code] = len(b.plan.Locations)
 	b.rowNo[len(b.plan.Locations)] = n
 	b.plan.Locations = append(b.plan.Locations, nl)

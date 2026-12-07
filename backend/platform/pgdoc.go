@@ -205,6 +205,13 @@ func (d *pgDocs) SaveState(ctx context.Context, id string, body []byte, revision
 const wireDDL = `
 ALTER TABLE records.tenant ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE records.location ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE records.location ADD COLUMN IF NOT EXISTS entity_key text NOT NULL DEFAULT '';
+ALTER TABLE records.location DROP CONSTRAINT IF EXISTS location_tenant_id_name_key;
+DO $$ BEGIN
+ CREATE UNIQUE INDEX IF NOT EXISTS location_tenant_entity_name_key ON records.location (tenant_id, entity_key, lower(name));
+EXCEPTION WHEN unique_violation THEN
+ RAISE WARNING 'records.location: names repeat within a client; location_tenant_entity_name_key not created';
+END $$;
 ALTER TABLE records.app_user ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE records.dataset ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE records.employee ADD COLUMN IF NOT EXISTS detail jsonb NOT NULL DEFAULT '{}'::jsonb;

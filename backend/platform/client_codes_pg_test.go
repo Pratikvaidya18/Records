@@ -15,7 +15,9 @@ import (
 // "001" overwrote client one's and a dataset read back lost a person. Rows
 // are now keyed by dataset, client and code. A database that still has
 // UNIQUE (tenant_id, code) and rows written with id = code keeps reading
-// them, and the constraint is dropped on open.
+// them, and the constraint is dropped on open. Run it on a fresh database:
+// it re-creates the old tenant-wide constraint, which fails once any tenant
+// legitimately holds one code twice.
 func TestPostgresKeepsEmployee001OfEachClient(t *testing.T) {
 	dsn := os.Getenv("RECORDS_TEST_DATABASE_URL")
 	if dsn == "" {
@@ -63,6 +65,12 @@ func TestPostgresKeepsEmployee001OfEachClient(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	released := false
+	defer func() {
+		if !released {
+			conn.Release()
+		}
+	}()
 	for _, q := range []string{
 		`CREATE TEMP TABLE mf_old AS SELECT * FROM records.month_fact WHERE tenant_id = '` + org + `'`,
 		`DELETE FROM records.month_fact WHERE tenant_id = '` + org + `'`,
@@ -76,6 +84,7 @@ func TestPostgresKeepsEmployee001OfEachClient(t *testing.T) {
 		}
 	}
 	conn.Release()
+	released = true
 	fs = open() // open applies the migration
 	var still int
 	if err := fs.postgres().pool.QueryRow(ctx, `SELECT count(*) FROM pg_constraint WHERE conname = 'employee_tenant_id_code_key'`).Scan(&still); err != nil || still != 0 {

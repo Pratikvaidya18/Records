@@ -274,10 +274,17 @@ func registerEmployees(ds workforce.Dataset, allLocs []workforce.Location, loc w
 			picked[e] = true
 		}
 	}
+	name := strings.TrimSpace(loc.Name)
+	for _, l := range allLocs {
+		if l.ID != loc.ID && !also[l.ID] && strings.EqualFold(strings.TrimSpace(l.Name), name) {
+			name = "" // another client's place of the same name: match people by id only
+			break
+		}
+	}
 	var emps []workforce.Employee
 	for i := range ds.Employees {
 		e := ds.Employees[i]
-		onPlace := e.LocationID == loc.ID || strings.EqualFold(strings.TrimSpace(e.LocationID), strings.TrimSpace(loc.Name)) || also[e.LocationID] || also[strings.ToLower(strings.TrimSpace(e.LocationID))]
+		onPlace := e.LocationID == loc.ID || (name != "" && strings.EqualFold(strings.TrimSpace(e.LocationID), name)) || also[e.LocationID] || also[strings.ToLower(strings.TrimSpace(e.LocationID))]
 		if picked[&ds.Employees[i]] || (len(months) == 0 && onPlace && idx.SameClient(e, loc.ID)) {
 			if len(months) == 0 && onPlace {
 				e.LocationID = loc.ID // the renderer lists only this establishment's people
@@ -363,10 +370,18 @@ type placeRows struct {
 //   - the place text contains this establishment's name, or the reverse,
 //     and no other establishment's name.
 //
-// Rows of another establishment are never copied onto this register.
+// Rows of another establishment are never copied onto this register. When
+// two establishments share a name (two clients' "Head Office"), rows are
+// matched by location id only, never by that name.
 func pickPlaceRows(ds workforce.Dataset, loc workforce.Location, period string, alsoIDs, alsoNames []string, others map[string]bool, chosen bool) placeRows {
 	var out placeRows
 	name := strings.TrimSpace(loc.Name)
+	if name != "" && others[strings.ToLower(name)] {
+		// Another establishment of the org (another client's, as names are
+		// unique per client) has this name too: a row naming the place
+		// does not say which one, so rows are taken by id only.
+		name = ""
+	}
 	place := func(id string) bool {
 		id = strings.TrimSpace(id)
 		if id == loc.ID || (name != "" && strings.EqualFold(id, name)) {
