@@ -166,6 +166,15 @@ Inspection presets:
 3. Add an optional `RestructureLine.GratuityBaseDelta`. It is currently described in the proposal text.
 4. Add an optional `Location.Registrations["esi_code"]` convention to the contract. The engine uses it to decide whether a missing ESI deduction is an error or a warning.
 
+## Researched returns sheet (returns calendar)
+
+`returns_researched.v1.csv` lists returns read from official sources (State Acts and Rules, Gazettes, India Code, EPFO, State tax/labour sites), one row per obligation: jurisdiction (Central or a State/UT), Act, `act_code`, era (`pre_code`, `code`, `continuing`), form, title, frequency, the cycle-end `periods` with `offset_months`/`due_day` (comma lists when the two half-years differ), the due rule in words, authority, applicability, `applicable_from`/`applicable_to`, legal status, verification and the source URL. `returns_researched.go` embeds and validates it at start-up (unique ids, known jurisdictions and enums, a source on every row, unverified rows must name the unverified fields, pre-Code rows need `applicable_to`, `rule_key` must be a sourced due rule, the schedule must match the cycle) and adds it to `ReturnsCalendar` after the owner pack. The evidence for each row (quoted rule text, sha256 of the file read) is in `docs/research/RETURNS_RESEARCHED_SOURCES.csv`.
+
+- **Only verified, in-force, periodic rows are dated.** Items have origin `researched_rule` and provenance status `official_verified`. Draft, not-in-force, unverified and event rows are listed in `unsupported` with the reason and source. No form number or date is filled in where the source did not give one.
+- **Code-era cutoff.** A `pre_code` row is dated only for cycles starting before the Codes' commencement (21-11-2025); a cycle straddling it carries `format_note` "covers wages up to … only", later cycles are reported once as repealed. A `code` row is dated only for cycles ending on or after `applicable_from` (the date the State rules took effect).
+- **Same obligation as a sourced rule.** A row with `rule_key` (e.g. EPF ECR, ER-I, MH LWF) agreeing with that rule's date is added to its `corroborations`; a different date is listed as a second item with `conflict` set on both. A row giving the same date and form as an owner-pack item corroborates it.
+- **Generators.** The sheet adds no generators; generated files remain only for the existing rule keys (PF ECR, ESI, PT KA/MH, LWF MH/KA).
+
 ## Owner returns pack (returns calendar)
 
 `returns_pack.v1.json` encodes the owner's Karma Returns Pack workbook `03_Calendar_and_Universe/Karma_Returns_Universe_and_Calendar_v1.0.xlsx`. It is regenerated with `python3 -I tools/returns_pack/convert_pack.py <pack>/Returns backend/compliance/returns_pack.v1.json`; the workbook's sha256 is recorded in the file. `returns_pack.go` adds it to `ReturnsCalendar`. Every item it adds has provenance status `owner_supplied_unverified` and cites the sheet row.
