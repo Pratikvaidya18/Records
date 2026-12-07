@@ -50,7 +50,7 @@ func TestVerticalHeadCanRunManyClients(t *testing.T) {
 
 func TestVerticalHeadAdvisoryRouteKeepsPremiumGate(t *testing.T) {
 	e := seeded(t)
-	if err := e.srv.ResetKarmaPasswords(); err != nil {
+	if err := e.srv.EnsureKarmaDesk(false); err != nil {
 		t.Fatal(err)
 	}
 	for _, rt := range e.srv.router.routes {
