@@ -325,14 +325,14 @@ func (s *Server) handleUAMRolePut(w http.ResponseWriter, r *http.Request, _ para
 		}
 	}
 	if err := os.MkdirAll(s.rolesDir(a.Org.ID), 0o700); err != nil {
-		return errf(http.StatusInternalServerError, "storage", "storage error")
+		return storageErr(err)
 	}
 	b, err := json.MarshalIndent(in, "", "  ")
 	if err != nil {
-		return errf(http.StatusInternalServerError, "storage", "storage error")
+		return storageErr(err)
 	}
 	if err := writeFileAtomic(filepath.Join(s.rolesDir(a.Org.ID), id+".json"), b); err != nil {
-		return errf(http.StatusInternalServerError, "storage", "storage error")
+		return storageErr(err)
 	}
 	writeJSON(w, http.StatusOK, in)
 	return nil
@@ -427,7 +427,7 @@ func (s *Server) handleUAMPut(w http.ResponseWriter, r *http.Request, p params, 
 	}
 	in.Notify.Events = events
 	if err := s.writeGrant(a.Org.ID, u.ID, in); err != nil {
-		return errf(http.StatusInternalServerError, "storage", "storage error")
+		return storageErr(err)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"user_id": u.ID, "ticks": in.Ticks, "notify": in.Notify})
 	return nil

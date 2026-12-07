@@ -103,13 +103,13 @@ func (s *Server) handleScopeFile(w http.ResponseWriter, r *http.Request, p param
 	}
 	path, ok := scopeFilePath(s.cfg.DataDir, a.Org.ID, ent.ID, ext)
 	if !ok {
-		return errf(http.StatusInternalServerError, "storage", "storage error")
+		return storageErr(errors.New("invalid scope file path"))
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return errf(http.StatusInternalServerError, "storage", "storage error")
+		return storageErr(err)
 	}
 	if err := writeFileAtomic(path, data); err != nil {
-		return errf(http.StatusInternalServerError, "storage", "storage error")
+		return storageErr(err)
 	}
 	for _, old := range []string{".pdf", ".png", ".jpg", ".webp"} {
 		if old == ext {
@@ -216,13 +216,13 @@ func (s *Server) saveScopeFile(w http.ResponseWriter, r *http.Request, a *authCt
 	}
 	path, ok := scopeFilePath(s.cfg.DataDir, a.Org.ID, entityID, ext)
 	if !ok {
-		return errf(http.StatusInternalServerError, "storage", "storage error")
+		return storageErr(errors.New("invalid scope file path"))
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return errf(http.StatusInternalServerError, "storage", "storage error")
+		return storageErr(err)
 	}
 	if err := writeFileAtomic(path, data); err != nil {
-		return errf(http.StatusInternalServerError, "storage", "storage error")
+		return storageErr(err)
 	}
 	for _, old := range []string{".pdf", ".png", ".jpg", ".webp"} {
 		if old == ext {

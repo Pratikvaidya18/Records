@@ -224,6 +224,6 @@ func repoErr(err error) *apiError {
 	case errors.Is(err, ErrConflict):
 		return errf(http.StatusConflict, "conflict", "conflict")
 	default:
-		return errf(http.StatusInternalServerError, "storage", "storage error")
+		return storageErr(err)
 	}
 }

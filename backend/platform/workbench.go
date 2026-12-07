@@ -1577,13 +1577,13 @@ func (s *Server) handleWBGenerateDraft(w http.ResponseWriter, r *http.Request, p
 	gen.Name = wbFileNameRe.ReplaceAllString(fmt.Sprintf("%s_%s_%s_v%d.xlsx", f.ID, strings.ReplaceAll(data.loc.Name, " ", "-"), d.Period, ver.N), "")
 	path, err := s.wbFilePath(a.Org.ID, d.ID, gen.ID)
 	if err != nil {
-		return errf(http.StatusInternalServerError, "storage", "storage error")
+		return storageErr(err)
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return errf(http.StatusInternalServerError, "storage", "storage error")
+		return storageErr(err)
 	}
 	if err := writeFileAtomic(path, out); err != nil {
-		return errf(http.StatusInternalServerError, "storage", "storage error")
+		return storageErr(err)
 	}
 	got, err := s.repo.UpdateDraft(a.Org.ID, d.ID, func(x *WorkbenchDraft) error {
 		if len(x.Generations) >= 50 {

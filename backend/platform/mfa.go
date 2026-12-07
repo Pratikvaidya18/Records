@@ -74,7 +74,7 @@ type mfaChallenge struct {
 func (s *Server) handleMFASetup(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	secret, err := newTOTPSecret()
 	if err != nil {
-		return errf(http.StatusInternalServerError, "internal", "could not start authenticator setup")
+		return errf(http.StatusInternalServerError, "internal", "could not start authenticator setup").withCause(err)
 	}
 	u := a.User
 	u.MFAPending = secret

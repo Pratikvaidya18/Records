@@ -275,7 +275,7 @@ func (f *FileStore) signatureFor(orgID, fileSHA string) *Signature {
 func (s *Server) fileStore() (*FileStore, *apiError) {
 	fs, ok := s.repo.(*FileStore)
 	if !ok {
-		return nil, errf(http.StatusInternalServerError, "storage", "the platform store is not available")
+		return nil, errf(http.StatusInternalServerError, "storage", "the platform store is not available").withCause(errors.New("repo is not a FileStore"))
 	}
 	return fs, nil
 }
@@ -306,7 +306,7 @@ func (s *Server) handleAssignSignatory(w http.ResponseWriter, r *http.Request, _
 	}
 	saved, created, err := fs.putSignatory(a.Org.ID, in)
 	if err != nil {
-		return errf(http.StatusInternalServerError, "storage", "the signatory could not be stored")
+		return errf(http.StatusInternalServerError, "storage", "the signatory could not be stored").withCause(err)
 	}
 	if created {
 		writeJSON(w, http.StatusCreated, saved)
@@ -340,7 +340,7 @@ func (s *Server) handleSignMandate(w http.ResponseWriter, r *http.Request, _ par
 		return errf(http.StatusUnprocessableEntity, "signature_rejected", "%s", err.Error())
 	}
 	if err := fs.putSignature(a.Org.ID, sig); err != nil {
-		return errf(http.StatusInternalServerError, "storage", "the signature could not be stored")
+		return errf(http.StatusInternalServerError, "storage", "the signature could not be stored").withCause(err)
 	}
 	writeJSON(w, http.StatusCreated, sig)
 	return nil

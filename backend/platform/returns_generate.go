@@ -185,7 +185,7 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 	}
 	meta, err := json.Marshal(gen)
 	if err != nil {
-		return errf(http.StatusInternalServerError, "storage", "storage error")
+		return storageErr(err)
 	}
 	if _, err := s.arts.Put(returnArtifact(a.Org.ID, item.ID, "", ""), meta); err != nil {
 		return repoErr(err)

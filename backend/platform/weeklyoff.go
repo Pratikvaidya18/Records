@@ -123,7 +123,7 @@ func (s *Server) handleWeeklyOffPut(w http.ResponseWriter, r *http.Request, _ pa
 	}
 	in.Rules = rules
 	if err := s.writeWeeklyOff(a.Org.ID, in); err != nil {
-		return errf(http.StatusInternalServerError, "storage", "storage error")
+		return storageErr(err)
 	}
 	writeJSON(w, http.StatusOK, in)
 	return nil

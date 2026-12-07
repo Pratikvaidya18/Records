@@ -249,7 +249,7 @@ func (s *Server) hHandleUploadEvidence(w http.ResponseWriter, r *http.Request, _
 		FileName: sanitizeName(hdr.Filename), ContentType: hEvidenceKinds[kind], Kind: kind, Size: int64(len(data)), SHA256: sha256Hex(data),
 		EvidenceType: etype, Notes: notes, ValidUntil: until, ScanResult: "clean: type " + kind + " verified, no active content", UploadedBy: a.User.Name, UploadedAt: s.now()}
 	if err := s.hPutEvidenceBytes(a.Org.ID, ev.ID, data); err != nil {
-		return errf(http.StatusInternalServerError, "storage", "the file could not be stored")
+		return errf(http.StatusInternalServerError, "storage", "the file could not be stored").withCause(err)
 	}
 	if err := s.repo.PutRecordEvidence(ev); err != nil {
 		return repoErr(err)

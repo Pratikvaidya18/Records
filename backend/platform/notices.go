@@ -260,7 +260,7 @@ func (s *Server) noticeStore() (*noticeStore, *apiError) {
 	h.once.Do(func() { h.store, h.err = openNoticeStore(s.cfg.DataDir) })
 	if h.err != nil {
 		log.Printf("platform: notices store: %v", h.err)
-		return nil, errf(http.StatusInternalServerError, "storage", "storage error")
+		return nil, storageErr(h.err)
 	}
 	return h.store, nil
 }

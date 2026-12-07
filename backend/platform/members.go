@@ -144,7 +144,7 @@ func (s *Server) handleCreateMember(w http.ResponseWriter, r *http.Request, _ pa
 	}
 	ph, err := hashPassword(req.InitialPassword)
 	if err != nil {
-		return errf(http.StatusInternalServerError, "internal", "could not hash password")
+		return errf(http.StatusInternalServerError, "internal", "could not hash password").withCause(err)
 	}
 	u := User{ID: newID("usr_"), OrgID: a.Org.ID, Name: name, Email: email, PasswordHash: ph, CreatedAt: s.now(), Role: req.Role, LocationIDs: locs}
 	if err := s.repo.PutUser(u); err != nil {

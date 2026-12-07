@@ -50,7 +50,7 @@ func (s *Server) registerAlertRoutes() {
 func (s *Server) alertsSettingsFor(orgID string) (ReminderSettings, *apiError) {
 	st, err := s.alertsStore()
 	if err != nil {
-		return ReminderSettings{}, errf(http.StatusInternalServerError, "storage", "storage error")
+		return ReminderSettings{}, storageErr(err)
 	}
 	set := alertsDefaultSettings(orgID)
 	st.read(func(a *alertsState) {

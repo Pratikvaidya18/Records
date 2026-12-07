@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"mime"
 	"net/http"
 	"regexp"
@@ -58,12 +59,58 @@ type apiError struct {
 	Code   string
 	Msg    string
 	Extra  map[string]any
+	cause  error // server-side only; never written to the client
 }
 
 func (e *apiError) Error() string { return e.Code + ": " + e.Msg }
 
+func (e *apiError) withCause(err error) *apiError {
+	if e != nil {
+		e.cause = err
+	}
+	return e
+}
+
 func errf(status int, code, format string, a ...any) *apiError {
 	return &apiError{Status: status, Code: code, Msg: fmt.Sprintf(format, a...)}
+}
+
+// storageErr is the catch-all 500 the client sees as {"code":"storage","error":"storage error"}.
+// The underlying error is kept for the server log and is not added to the body.
+func storageErr(err error) *apiError {
+	return errf(http.StatusInternalServerError, "storage", "storage error").withCause(err)
+}
+
+// logHiddenCause writes the real error behind a generic 500, if one was attached.
+// It logs the method, path (no query), org id when known, the error and its
+// unwrap chain. It does not log request bodies, file contents or secrets.
+func logHiddenCause(r *http.Request, a *authCtx, e *apiError) {
+	if e == nil || e.cause == nil {
+		return
+	}
+	method, path, org := "-", "-", "-"
+	if r != nil {
+		method = r.Method
+		path = r.URL.Path
+	}
+	if a != nil && a.Org.ID != "" {
+		org = a.Org.ID
+	}
+	log.Printf("platform: %s on %s %s org %s: %v; cause chain: %s", e.Code, method, path, org, e.cause, errorChain(e.cause))
+}
+
+func errorChain(err error) string {
+	var parts []string
+	seen := map[error]struct{}{}
+	for err != nil {
+		if _, ok := seen[err]; ok {
+			break
+		}
+		seen[err] = struct{}{}
+		parts = append(parts, err.Error())
+		err = errors.Unwrap(err)
+	}
+	return strings.Join(parts, " -> ")
 }
 
 var errNotFoundAPI = &apiError{Status: http.StatusNotFound, Code: "not_found", Msg: "not found"}

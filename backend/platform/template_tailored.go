@@ -1170,7 +1170,7 @@ func (s *Server) tplWriteWorkbook(w http.ResponseWriter, a *authCtx, in tplScope
 	}
 	b, err := tplWorkbook(req)
 	if err != nil {
-		return errf(http.StatusInternalServerError, "internal", "could not build template")
+		return errf(http.StatusInternalServerError, "internal", "could not build template").withCause(err)
 	}
 	name := "records-input-template-tailored-" + req.Scope.PeriodFrom
 	if req.Scope.PeriodTo != req.Scope.PeriodFrom {

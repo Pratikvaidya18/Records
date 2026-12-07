@@ -390,13 +390,13 @@ func (s *Server) handleRWUpload(w http.ResponseWriter, r *http.Request, p params
 	ev := ReturnEvidence{ID: newID("evd_"), Kind: kind, Name: name, ContentType: ct, Size: len(data), SHA256: sha256Hex(data), UploadedBy: svcDisplayName(a.User), UploadedAt: s.now()}
 	path, err := s.rwEvidencePath(a.Org.ID, ev.ID, ext)
 	if err != nil {
-		return errf(http.StatusInternalServerError, "storage", "storage error")
+		return storageErr(err)
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return errf(http.StatusInternalServerError, "storage", "storage error")
+		return storageErr(err)
 	}
 	if err := writeFileAtomic(path, data); err != nil {
-		return errf(http.StatusInternalServerError, "storage", "storage error")
+		return storageErr(err)
 	}
 	var apiErr *apiError
 	err = s.repo.ServiceMutate(func(st *serviceState) error {

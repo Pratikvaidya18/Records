@@ -1086,7 +1086,7 @@ func (s *Server) handleLocationTemplate(w http.ResponseWriter, r *http.Request, 
 			{"Start Date: YYYY-MM-DD. Use synthetic or your own data only."}}},
 	})
 	if err != nil {
-		return errf(http.StatusInternalServerError, "internal", "could not build template")
+		return errf(http.StatusInternalServerError, "internal", "could not build template").withCause(err)
 	}
 	w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 	w.Header().Set("Content-Disposition", `attachment; filename="records-locations-template.xlsx"`)

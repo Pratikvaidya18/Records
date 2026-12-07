@@ -137,7 +137,7 @@ func (s *Server) handleInputTemplate(w http.ResponseWriter, r *http.Request, _ p
 	}
 	b, err := inputTemplateXLSX()
 	if err != nil {
-		return errf(http.StatusInternalServerError, "internal", "could not build template")
+		return errf(http.StatusInternalServerError, "internal", "could not build template").withCause(err)
 	}
 	w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 	w.Header().Set("Content-Disposition", `attachment; filename="records-input-template.xlsx"`)
@@ -202,7 +202,7 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 	if err != nil {
 		return repoErr(err)
 	}
-	noticeRaw := takeNoticeSheets(raw) // optional Notices sheet set (notices_upload.go)
+	noticeRaw := takeNoticeSheets(raw)                                                                                                 // optional Notices sheet set (notices_upload.go)
 	pu, errs := parseUploadFor(raw, s.withLocationAliases(a.Org.ID, existing), s.contextEntityID(a), "upload:sha256="+sha, csvMonthly) // phase 2 A: codes and aliases (onboarding.go)
 	if len(errs) > 0 {
 		s.noteUnresolvedLocations(a.Org.ID, errs) // phase 2 A: for the location resolver

@@ -101,6 +101,11 @@ func isMutating(m string) bool {
 
 const apiPrefix = "/api/v2"
 
+func (rt *router) replyErr(w http.ResponseWriter, r *http.Request, a *authCtx, e *apiError) {
+	logHiddenCause(r, a, e)
+	writeErr(w, e)
+}
+
 func (rt *router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	rec := rt.s.beginAudit(w, r) // phase 2: administration — audit log (admin_audit.go)
 	defer rec.finish()
@@ -141,38 +146,38 @@ func (rt *router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			a, aerr = rt.s.authenticateActing(r) // phase 2: support access grants (admin_grants.go)
 			rec.auth = a
 			if aerr != nil && rte.auth {
-				writeErr(w, aerr)
+				rt.replyErr(w, r, a, aerr)
 				return
 			}
 			if a != nil && isMutating(r.Method) {
 				tok := r.Header.Get("X-CSRF-Token")
 				if tok == "" || subtle.ConstantTimeCompare([]byte(tok), []byte(a.Session.CSRF)) != 1 {
-					writeErr(w, errf(http.StatusForbidden, "csrf", "missing or invalid X-CSRF-Token"))
+					rt.replyErr(w, r, a, errf(http.StatusForbidden, "csrf", "missing or invalid X-CSRF-Token"))
 					return
 				}
 			}
 		}
 		if rte.cap != "" && !a.can(rte.cap) {
-			writeErr(w, errForbidden(rte.cap))
+			rt.replyErr(w, r, a, errForbidden(rte.cap))
 			return
 		}
 		if e := a.grantGate(r.Method); e != nil { // phase 2: read-only support access
-			writeErr(w, e)
+			rt.replyErr(w, r, a, e)
 			return
 		}
 		if e := rt.s.contextGate(rte.cap, a); e != nil { // phase 2 A: consultant client gate
-			writeErr(w, e)
+			rt.replyErr(w, r, a, e)
 			return
 		}
 		if e := rte.h(w, r, p, a); e != nil {
-			writeErr(w, e)
+			rt.replyErr(w, r, a, e)
 		}
 		return
 	}
 	if len(allowed) > 0 {
 		h.Set("Allow", strings.Join(allowed, ", "))
-		writeErr(w, errf(http.StatusMethodNotAllowed, "method_not_allowed", "method %s not allowed", r.Method))
+		rt.replyErr(w, r, nil, errf(http.StatusMethodNotAllowed, "method_not_allowed", "method %s not allowed", r.Method))
 		return
 	}
-	writeErr(w, errNotFoundAPI)
+	rt.replyErr(w, r, nil, errNotFoundAPI)
 }

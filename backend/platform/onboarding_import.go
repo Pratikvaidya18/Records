@@ -177,7 +177,7 @@ func (s *Server) handleOnboardingTemplate(w http.ResponseWriter, r *http.Request
 			{"Limits: 25 MB, 20,000 location rows. Synthetic data only when trying Records."}}},
 	})
 	if err != nil {
-		return errf(http.StatusInternalServerError, "internal", "could not build template")
+		return errf(http.StatusInternalServerError, "internal", "could not build template").withCause(err)
 	}
 	w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 	w.Header().Set("Content-Disposition", `attachment; filename="records-onboarding-template.xlsx"`)

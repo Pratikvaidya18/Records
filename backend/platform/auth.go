@@ -377,7 +377,7 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request, _ params
 	}
 	ph, err := hashPassword(req.Password)
 	if err != nil {
-		return errf(http.StatusInternalServerError, "internal", "could not hash password")
+		return errf(http.StatusInternalServerError, "internal", "could not hash password").withCause(err)
 	}
 	now := s.now()
 	org := workforce.Org{ID: newID("org_"), Name: orgName, Kind: req.OrgKind, CreatedAt: now}
@@ -560,7 +560,7 @@ func (s *Server) handleResetPassword(w http.ResponseWriter, r *http.Request, _ p
 	}
 	ph, err := hashPassword(req.Password)
 	if err != nil {
-		return errf(http.StatusInternalServerError, "internal", "could not store the password")
+		return errf(http.StatusInternalServerError, "internal", "could not store the password").withCause(err)
 	}
 	now := s.now()
 	u.PasswordHash = ph
@@ -595,7 +595,7 @@ func (s *Server) handleChangePassword(w http.ResponseWriter, r *http.Request, _ 
 	}
 	ph, err := hashPassword(req.Password)
 	if err != nil {
-		return errf(http.StatusInternalServerError, "internal", "could not store the password")
+		return errf(http.StatusInternalServerError, "internal", "could not store the password").withCause(err)
 	}
 	u := a.User
 	now := s.now()

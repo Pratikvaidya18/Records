@@ -1135,7 +1135,7 @@ func (s *Server) handleGovIngestZip(w http.ResponseWriter, r *http.Request, _ pa
 		return errf(http.StatusUnprocessableEntity, "too_many_files", "the ZIP has more than 5000 entries")
 	}
 	if err := os.MkdirAll(s.govAssetDir(), 0o700); err != nil {
-		return errf(http.StatusInternalServerError, "storage", "storage error")
+		return storageErr(err)
 	}
 	var assets []rrlib.Asset
 	var skipped []string
@@ -1172,7 +1172,7 @@ func (s *Server) handleGovIngestZip(w http.ResponseWriter, r *http.Request, _ pa
 		}
 		sha := sha256Hex(b)
 		if err := writeFileAtomic(filepath.Join(s.govAssetDir(), sha+ext), b); err != nil {
-			return errf(http.StatusInternalServerError, "storage", "storage error")
+			return storageErr(err)
 		}
 		parts := strings.Split(clean, "/")
 		if len(parts) > 1 && len(zr.File) > 0 && !strings.ContainsAny(parts[0], " ") && len(parts) > 3 {
