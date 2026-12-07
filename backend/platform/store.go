@@ -710,12 +710,25 @@ func (f *FileStore) SessionByHash(hash string) (Session, error) {
 
 func (f *FileStore) DeleteSession(hash string) error {
 	return f.mutate(func(st *fileState) (func(), error) {
-		if _, ok := st.Sessions[hash]; !ok {
+		var undos []func()
+		if _, ok := st.Sessions[hash]; ok {
+			undos = append(undos, restoreKey(st.Sessions, hash))
+			delete(st.Sessions, hash)
+		}
+		for k, c := range st.Org2.Contexts { // the session's own work context ends with it
+			if hash != "" && c.Session == hash {
+				undos = append(undos, restoreKey(st.Org2.Contexts, k))
+				delete(st.Org2.Contexts, k)
+			}
+		}
+		if len(undos) == 0 {
 			return nil, nil
 		}
-		u := restoreKey(st.Sessions, hash)
-		delete(st.Sessions, hash)
-		return u, nil
+		return func() {
+			for _, u := range undos {
+				u()
+			}
+		}, nil
 	})
 }
 

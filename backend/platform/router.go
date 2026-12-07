@@ -33,6 +33,10 @@ type authCtx struct {
 	roleLocs     []string
 	needsClient  bool
 	clientAccess map[string]bool // request-scoped (entities.go preparerClients)
+	// tabEntity is the client this browser tab works on (X-Records-Client);
+	// tabEntitySet is true when the request named one, even as "".
+	tabEntity    string
+	tabEntitySet bool
 }
 
 type handlerFunc func(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError

@@ -157,15 +157,32 @@ type Assignment struct {
 	CreatedAt    time.Time `json:"created_at"`
 }
 
-// WorkContext is a user's persisted header context.
+// WorkContext is a persisted header context. Session is the sha256 of the
+// session id it belongs to: each sign-in keeps its own active client so two
+// sessions of one user never move each other. An empty Session is the user's
+// last choice, copied into a new session when it starts.
 type WorkContext struct {
 	OrgID       string    `json:"org_id"`
 	UserID      string    `json:"user_id"`
+	Session     string    `json:"session,omitempty"`
 	EntityID    string    `json:"entity_id"`
 	LocationIDs []string  `json:"location_ids"`
 	Period      string    `json:"period"`
 	UpdatedAt   time.Time `json:"updated_at"`
 }
+
+// workContextKey is the Contexts map key: user id|org id, plus |session hash
+// for a session's own context.
+func workContextKey(userID, orgID, session string) string {
+	if session == "" {
+		return userID + "|" + orgID
+	}
+	return userID + "|" + orgID + "|" + session
+}
+
+// sessionContextMaxAge bounds how long a session's own context is kept. A
+// session lasts sessionTTL; anything older belongs to a session that ended.
+const sessionContextMaxAge = 2 * sessionTTL
 
 // orgRepository is the workstream-A part of Repository.
 type orgRepository interface {
@@ -203,7 +220,13 @@ type orgRepository interface {
 	AddAssignments(orgID string, add []Assignment, check func(existing []Assignment) error) error
 	DeleteAssignment(orgID, contractID, id string) error
 
+	// WorkContext is the user's last choice (the default for a new session).
 	WorkContext(orgID, userID string) (WorkContext, error)
+	// SessionWorkContext is the context of one session; ok is false when
+	// that session has not stored one (a session started before contexts
+	// were kept per session).
+	SessionWorkContext(orgID, userID, session string) (c WorkContext, ok bool, err error)
+	// PutWorkContext stores c under c.Session (empty: the user's last choice).
 	PutWorkContext(c WorkContext) error
 
 	onboardingRepository
@@ -684,11 +707,24 @@ func (f *FileStore) DeleteAssignment(orgID, contractID, id string) error {
 func (f *FileStore) WorkContext(orgID, userID string) (WorkContext, error) {
 	f.mu.RLock()
 	defer f.mu.RUnlock()
-	if c, ok := f.st.Org2.Contexts[userID+"|"+orgID]; ok && c.OrgID == orgID {
+	if c, ok := f.st.Org2.Contexts[workContextKey(userID, orgID, "")]; ok && c.OrgID == orgID {
 		c.LocationIDs = append([]string{}, c.LocationIDs...)
 		return c, nil
 	}
 	return WorkContext{OrgID: orgID, UserID: userID, LocationIDs: []string{}}, nil
+}
+
+func (f *FileStore) SessionWorkContext(orgID, userID, session string) (WorkContext, bool, error) {
+	if session == "" {
+		return WorkContext{}, false, nil
+	}
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	if c, ok := f.st.Org2.Contexts[workContextKey(userID, orgID, session)]; ok && c.OrgID == orgID && c.UserID == userID {
+		c.LocationIDs = append([]string{}, c.LocationIDs...)
+		return c, true, nil
+	}
+	return WorkContext{}, false, nil
 }
 
 func (f *FileStore) PutWorkContext(c WorkContext) error {
@@ -701,8 +737,21 @@ func (f *FileStore) PutWorkContext(c WorkContext) error {
 				return nil, ErrNotFound
 			}
 		}
-		undo := restoreKey(st.Org2.Contexts, c.UserID+"|"+c.OrgID)
-		st.Org2.Contexts[c.UserID+"|"+c.OrgID] = c
-		return undo, nil
+		key := workContextKey(c.UserID, c.OrgID, c.Session)
+		undos := []func(){restoreKey(st.Org2.Contexts, key)}
+		if c.Session != "" { // drop the contexts of sessions that have ended
+			for k, x := range st.Org2.Contexts {
+				if x.Session != "" && k != key && c.UpdatedAt.Sub(x.UpdatedAt) > sessionContextMaxAge {
+					undos = append(undos, restoreKey(st.Org2.Contexts, k))
+					delete(st.Org2.Contexts, k)
+				}
+			}
+		}
+		st.Org2.Contexts[key] = c
+		return func() {
+			for _, u := range undos {
+				u()
+			}
+		}, nil
 	})
 }

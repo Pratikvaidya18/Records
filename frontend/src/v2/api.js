@@ -30,6 +30,21 @@ export function setActing(a) {
   try { if (session.acting) globalThis.sessionStorage?.setItem('records.acting', JSON.stringify(session.acting)); else globalThis.sessionStorage?.removeItem('records.acting'); } catch { /* private mode */ }
 }
 
+// The client this browser tab works on. It lives in sessionStorage, which
+// is per tab, and goes with every request as X-Records-Client, so two tabs
+// on different clients do not move each other (the server keeps the
+// session's own choice too). workContext.js keeps it in step with the
+// context the server confirmed.
+let tabClient = readTabClient();
+function readTabClient() {
+  try { const v = globalThis.sessionStorage?.getItem('records.client'); return typeof v === 'string' && v ? v : ''; } catch { return ''; }
+}
+export function getTabClient() { return tabClient; }
+export function setTabClient(id) {
+  tabClient = typeof id === 'string' ? id : '';
+  try { if (tabClient) globalThis.sessionStorage?.setItem('records.client', tabClient); else globalThis.sessionStorage?.removeItem('records.client'); } catch { /* private mode */ }
+}
+
 export class ApiError extends Error {
   constructor(status, body, message) {
     super(message);
@@ -56,6 +71,7 @@ function setSession(data) {
 }
 export function clearSession() {
   if (session.acting) setActing(null); // phase 2 E: signing out ends support access
+  setTabClient('');
   session.user = null; session.org = null; session.csrf = ''; session.subscription = null; session.access = null; session.checked = true;
 }
 
@@ -84,6 +100,7 @@ export async function api(path, opts = {}) {
   const headers = {Accept: 'application/json', ...(opts.headers || {})};
   const init = {method, credentials: 'same-origin', headers};
   if (session.acting?.org_id) headers['X-Records-Acting-Org'] = session.acting.org_id; // phase 2 E: support access
+  if (tabClient && !session.acting?.org_id && !path.startsWith('/auth/')) headers['X-Records-Client'] = tabClient;
   // The Karma queue and ops routes act on the user's own org, never on the client's (phase 2 C).
   if (/^\/(service|ops)\//.test(path)) delete headers['X-Records-Acting-Org'];
   if (method !== 'GET' && method !== 'HEAD' && session.csrf) headers['X-CSRF-Token'] = session.csrf;

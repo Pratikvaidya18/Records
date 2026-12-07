@@ -446,11 +446,28 @@ func portfolioDesk(a *authCtx) bool {
 	return a.Org.Kind == "karma" && a.can("client.read")
 }
 
+// clientHeader names the client (entity id) a browser tab works on.
+const clientHeader = "X-Records-Client"
+
 // applyWorkContext narrows the caller's location scope to the active
 // entity (called by authenticate for every signed-in request).
+//
+// The context is per session, not per user: each sign-in keeps its own
+// active client, and a tab that names a client in X-Records-Client works on
+// that client whatever another tab chose. A session that has not stored a
+// context of its own (one started before contexts were kept per session)
+// reads the user's last choice.
 func (s *Server) applyWorkContext(a *authCtx) {
 	a.roleLocs = append([]string(nil), a.LocationIDs...)
-	ctx, _ := s.repo.WorkContext(a.Org.ID, a.User.ID)
+	ctx, ok, _ := s.repo.SessionWorkContext(a.Org.ID, a.User.ID, a.Session.Hash)
+	if !ok {
+		ctx, _ = s.repo.WorkContext(a.Org.ID, a.User.ID)
+	}
+	if a.tabEntitySet && a.tabEntity != ctx.EntityID {
+		// The tab's own client; the stored location narrowing belongs to
+		// another client, so the whole client is in scope.
+		ctx.EntityID, ctx.LocationIDs = a.tabEntity, nil
+	}
 	desk := portfolioDesk(a)
 	var active *Entity
 	var all []Entity
@@ -1142,8 +1159,16 @@ func (s *Server) handlePutContext(w http.ResponseWriter, r *http.Request, _ para
 	if len(errs) > 0 {
 		return validationErr(errs)
 	}
+	// Stored for this session only, and as the user's last choice for the
+	// next sign-in. Other sessions keep the client they chose.
+	c.Session = a.Session.Hash
 	if err := s.repo.PutWorkContext(c); err != nil {
 		return repoErr(err)
+	}
+	if c.Session != "" {
+		last := c
+		last.Session = ""
+		_ = s.repo.PutWorkContext(last) // best effort: only the next sign-in's default
 	}
 	// Re-resolve the caller with the stored context and answer like GET.
 	u, err := s.repo.UserByID(a.User.ID)

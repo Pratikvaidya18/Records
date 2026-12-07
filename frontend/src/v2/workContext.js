@@ -1,14 +1,15 @@
 // Copyright (c) 2026 Karma Management Global Consulting Solutions Pvt Ltd. All rights reserved.
 // Header work context (phase 2, workstream A): the active entity (company,
 // consultant client or contractor employer) → location scope → period,
-// persisted per user on the server (GET/PUT /api/v2/me/context). The server
+// persisted per session on the server (GET/PUT /api/v2/me/context) and pinned
+// per browser tab (X-Records-Client, api.js setTabClient). The server
 // narrows every list to the active entity's locations; this module only
 // mirrors what the server confirmed. Switching resets the org-scoped caches
 // and the run selection, and pages re-mount (Root keys them on
 // wctx.version), so no result from the previous context can paint the new
 // one. Unsaved forms register here so a switch warns before discarding them.
 import {reactive, computed, watch, onMounted, onUnmounted} from 'vue';
-import {api, session} from './api.js';
+import {api, session, setTabClient} from './api.js';
 import {resetStore, refreshDatasets, refreshLocations, refreshBundles, run} from './store.js';
 
 export const wctx = reactive({
@@ -40,6 +41,8 @@ function apply(v) {
   wctx.orgName = v?.org_name || '';
   wctx.locationsPaged = Boolean(v?.locations_paged);
   wctx.loaded = true; wctx.available = true; wctx.error = null;
+  // Pin this tab to the client the server confirmed (only for the user's own org).
+  if (!session.acting?.org_id) setTabClient(wctx.context.entity_id);
 }
 
 let inflight = null;
@@ -70,7 +73,7 @@ export function resetContext() {
   Object.assign(wctx, {loaded: false, available: true, error: null, context: {entity_id: '', location_ids: [], period: ''}, entity: null,
     entities: [], locations: [], periods: [], requiresClient: false, clientRequired: false, orgKind: '', orgName: '', locationsPaged: false});
 }
-watch(() => session.user?.id, (id, old) => { if (id !== old) resetContext(); });
+watch(() => session.user?.id, (id, old) => { if (id !== old) { resetContext(); if (old) setTabClient(''); } });
 // Starting or ending support access (phase 2 E) switches the org every request
 // acts in, so the context of the previous org must not stay on screen.
 watch(() => session.acting?.org_id || '', (id, old) => {

@@ -176,6 +176,13 @@ func (s *Server) startSession(w http.ResponseWriter, u User) (Session, error) {
 	if err := s.repo.PutSession(sess); err != nil {
 		return Session{}, err
 	}
+	// The new session starts on the user's last chosen client and keeps its
+	// own copy from here on, so another sign-in switching clients does not
+	// move this one (entities.go applyWorkContext). Best effort.
+	if last, err := s.repo.WorkContext(u.OrgID, u.ID); err == nil {
+		last.OrgID, last.UserID, last.Session, last.UpdatedAt = u.OrgID, u.ID, sess.Hash, now
+		_ = s.repo.PutWorkContext(last)
+	}
 	http.SetCookie(w, &http.Cookie{
 		Name:     sessionCookie,
 		Value:    id,
@@ -232,6 +239,17 @@ func (s *Server) authenticate(r *http.Request) (*authCtx, *apiError) {
 	}
 	a := newAuthCtx(u, o, sess)
 	s.applyGrant(a)
+	// A browser tab names its own client in X-Records-Client, so two tabs of
+	// one session can work on different clients (entities.go).
+	if h, ok := r.Header[http.CanonicalHeaderKey(clientHeader)]; ok && len(h) > 0 {
+		// A malformed id names no client at all rather than falling back to
+		// the session's client.
+		v := strings.TrimSpace(h[0])
+		if v != "" && !validID(v) {
+			v = "(invalid)"
+		}
+		a.tabEntity, a.tabEntitySet = v, true
+	}
 	s.applyWorkContext(a) // phase 2 A: scope to the active entity (entities.go)
 	return a, nil
 }
