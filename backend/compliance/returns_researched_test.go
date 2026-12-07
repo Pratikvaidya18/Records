@@ -81,6 +81,7 @@ func TestResearchedSheetRejectsBadRows(t *testing.T) {
 		"periods vs cycle":    line(map[int]string{8: "03,09"}),
 		"pre_code no end":     line(map[int]string{4: "pre_code"}),
 		"duplicate id":        line(nil) + line(nil),
+		"repeated month":      line(map[int]string{7: "half_yearly", 8: "06,06"}),
 	} {
 		if _, errs := parseResearched([]byte(head + body)); len(errs) == 0 {
 			t.Errorf("%s: row accepted", name)
@@ -236,12 +237,75 @@ func TestResearchedCountsByJurisdiction(t *testing.T) {
 		}
 		total += n
 	}
-	if total != 122 || len(c) != 35 {
-		t.Errorf("sheet has %d rows over %d jurisdictions, want 122 over 35 (update the pin with the sheet)", total, len(c))
+	if total != 137 || len(c) != 35 {
+		t.Errorf("sheet has %d rows over %d jurisdictions, want 137 over 35 (update the pin with the sheet)", total, len(c))
 	}
-	for j, n := range map[string]int{"Central": 6, "Uttar Pradesh": 6, "Tamil Nadu": 5, "Andhra Pradesh": 4, "Ladakh": 4, "Gujarat": 3, "Maharashtra": 1, "Karnataka": 2, "Delhi": 4, "Haryana": 5, "West Bengal": 4} {
+	for j, n := range map[string]int{"Central": 6, "Uttar Pradesh": 8, "Tamil Nadu": 6, "Andhra Pradesh": 5, "Ladakh": 4, "Gujarat": 5, "Maharashtra": 2, "Karnataka": 4, "Delhi": 4, "Haryana": 8, "West Bengal": 4} {
 		if c[j] != n {
 			t.Errorf("%s: %d rows, want %d", j, c[j], n)
 		}
+	}
+}
+
+// TestResearchedFactoriesCutoff: State Factories Rules returns (Act repealed
+// from 21-11-2025) are dated for cycles that began before the Codes, the
+// straddling cycle carries the cut-off note, and later cycles are dropped.
+// A half-yearly return prescribed only for January–June has no December
+// instance. An owner-calendar entry with the same date is confirmed, not
+// duplicated.
+func TestResearchedFactoriesCutoff(t *testing.T) {
+	locs := []workforce.Location{
+		{ID: "L-GJ", Name: "Vadodara", State: "Gujarat", EstablishmentTypes: []string{"factory"}},
+		{ID: "L-KA", Name: "Mysuru", State: "Karnataka", EstablishmentTypes: []string{"factory"}},
+		{ID: "L-KAS", Name: "Bengaluru shop", State: "Karnataka", EstablishmentTypes: []string{"shop"}},
+	}
+	items, _ := eng_(t).ReturnsCalendar(locs, "2025-01", "2026-12", "2026-12-07")
+	got := func(id, loc string) map[string]workforce.ReturnDue {
+		m := map[string]workforce.ReturnDue{}
+		for _, it := range resItems(items, id) {
+			if it.LocationID == loc {
+				m[it.Period] = it
+			}
+		}
+		return m
+	}
+	gj25 := got("GJ-FACT-25", "L-GJ")
+	if gj25["2025-06"].DueDate != "2025-07-15" {
+		t.Errorf("GJ Form 25 Jan–Jun 2025 due %q, want 2025-07-15", gj25["2025-06"].DueDate)
+	}
+	if _, ok := gj25["2026-06"]; ok {
+		t.Error("GJ Form 25 for Jan–Jun 2026 is a repealed-Act return; it must not be scheduled")
+	}
+	gj24 := got("GJ-FACT-24", "L-GJ")
+	if it := gj24["2025-12"]; it.DueDate != "2026-02-21" || !strings.Contains(it.FormatNote, "covers wages up to 2025-11-20") {
+		t.Errorf("GJ Form 24 for 2025 = %q %q, want 2026-02-21 with the cut-off note", it.DueDate, it.FormatNote)
+	}
+	if _, ok := gj24["2026-12"]; ok {
+		t.Error("GJ Form 24 for 2026 must not be scheduled")
+	}
+	ka21 := got("KA-FACT-21", "L-KA")
+	if len(ka21) != 1 || ka21["2025-06"].DueDate != "2025-07-15" {
+		t.Errorf("KA Form 21 instances = %v, want only Jan–Jun 2025 due 2025-07-15", ka21)
+	}
+	if n := len(got("KA-FACT-20", "L-KAS")); n != 0 {
+		t.Errorf("a shop got %d factory returns", n)
+	}
+	// GJ owner calendar lists the half-yearly return due 15 Jan 2026; the
+	// official Form 25 date agrees, so it corroborates instead of repeating.
+	if _, ok := gj25["2025-12"]; ok {
+		t.Error("GJ Form 25 Jul–Dec 2025 agrees with the owner calendar and must not be listed twice")
+	}
+	confirmed := false
+	for _, it := range items {
+		if it.LocationID == "L-GJ" && it.Origin == "owner_calendar" && it.DueDate == "2026-01-15" {
+			for _, c := range it.Corroborations {
+				if strings.Contains(c.Source, "row GJ-FACT-25:") {
+					confirmed = true
+				}
+			}
+		}
+	}
+	if !confirmed {
+		t.Error("owner calendar GJ half-yearly entry should carry the GJ-FACT-25 corroboration")
 	}
 }

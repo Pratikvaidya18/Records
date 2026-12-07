@@ -178,8 +178,17 @@ func parseResearched(data []byte) ([]researchedRow, []error) {
 				}
 			} else {
 				list = strings.Split(row.Periods, ",")
-				if okF && cycle > 0 && len(list) != 12/cycle {
+				// A rule may prescribe fewer cycles than the frequency allows
+				// (a half-yearly return only for January–June), never more.
+				if okF && cycle > 0 && len(list) > 12/cycle {
 					bad("%d cycle months for frequency %s", len(list), row.Frequency)
+				}
+				seen := map[string]bool{}
+				for _, m := range list {
+					if seen[m] {
+						bad("cycle month %s repeated", m)
+					}
+					seen[m] = true
 				}
 			}
 			offs, days := strings.Split(f["offset_months"], ","), strings.Split(f["due_day"], ",")
@@ -423,6 +432,9 @@ func addResearched(locs []workforce.Location, periods []string, today, commencem
 						dup = i
 					}
 				}
+				if dup < 0 {
+					dup = ownerCalendarMatch(*items, loc.ID, r, due)
+				}
 				if dup >= 0 {
 					(*items)[dup].Corroborations = append((*items)[dup].Corroborations, prov)
 					continue
@@ -431,6 +443,29 @@ func addResearched(locs []workforce.Location, periods []string, today, commencem
 			}
 		}
 	}
+}
+
+// ownerCalendarMatch finds an owner-calendar entry for the same location
+// and Act with the same due date and the same kind of return (annual or
+// half-yearly by its name), so an agreeing official row confirms it instead
+// of listing the return twice. Returns -1 when there is none.
+func ownerCalendarMatch(items []workforce.ReturnDue, locID string, r researchedRow, due string) int {
+	word := map[string]string{"annual": "annual", "half_yearly": "half yearly"}[r.Frequency]
+	if word == "" {
+		return -1
+	}
+	for i := range items {
+		x := &items[i]
+		if x.LocationID != locID || x.Origin != "owner_calendar" || x.ActCode != r.ActCode || x.DueDate != due {
+			continue
+		}
+		name := strings.ToLower(strings.ReplaceAll(x.Obligation, "-", " "))
+		if !strings.HasPrefix(name, word) {
+			continue
+		}
+		return i
+	}
+	return -1
 }
 
 // ResearchedRow is the exported view of one researched return (docs, API).
