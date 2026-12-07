@@ -33,6 +33,12 @@ RUN --mount=type=secret,id=extra_ca,required=false \
 # Runtime: official Playwright image (Ubuntu 24.04) already ships a Chromium build and Python 3.12,
 # so no OS package downloads are needed at build time.
 FROM mcr.microsoft.com/playwright:v1.55.0-noble
+# Notice PDFs (decision D-016): LibreOffice headless (DOCX to PDF), poppler-utils (pdfinfo, pdffonts,
+# pdftotext checks) and Noto fonts for the Indic scripts. Installed as root before USER pwuser.
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+       libreoffice-writer-nogui poppler-utils fonts-noto-core \
+    && rm -rf /var/lib/apt/lists/*
 # The renderers run Python isolated (-I), which ignores PYTHONPATH, so openpyxl goes
 # into the system interpreter's dist-packages (Ubuntu 24.04 Python 3.12).
 COPY --from=py /out /usr/lib/python3/dist-packages/
@@ -44,6 +50,8 @@ COPY formats /app/formats
 COPY deploy/entrypoint.sh /app/entrypoint.sh
 # Pin the exact Chromium binary shipped in this image (the ELF, not the wrapper script).
 RUN sha256sum /ms-playwright/chromium-1187/chrome-linux/chrome | cut -d' ' -f1 > /app/chromium.sha256 && chmod 0444 /app/chromium.sha256
+# Record the hash of the resolved LibreOffice ELF (the pin covers soffice.bin, not the wrapper script).
+RUN sha256sum "$(readlink -f /usr/lib/libreoffice/program/soffice.bin)" | cut -d' ' -f1 > /app/soffice.sha256 && chmod 0444 /app/soffice.sha256
 ENV RECORDS_DEVELOPMENT_MODE=synthetic-only \
     DATA_DIR=/data \
     RECORDS_STATIC_DIR=/app/web \
