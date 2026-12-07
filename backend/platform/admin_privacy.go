@@ -194,7 +194,7 @@ func (s *Server) executeOrgDelete(orgID string) (map[string]int, error) {
 		}
 		n["bundles"]++
 	}
-	if validID(orgID) {
+	if validOrgID(orgID) {
 		dir := filepath.Join(filepath.Clean(s.cfg.DataDir), "returns", orgID)
 		if _, err := os.Stat(dir); err == nil {
 			n["return_generations"]++

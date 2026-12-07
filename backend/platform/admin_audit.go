@@ -80,7 +80,7 @@ func newAuditLog(dataDir string) *auditLog {
 var auditMonthRe = regexp.MustCompile(`^20[0-9]{2}-(0[1-9]|1[0-2])$`)
 
 func (l *auditLog) paths(orgID, month string) (string, string, error) {
-	if !validID(orgID) || !auditMonthRe.MatchString(month) {
+	if !validOrgID(orgID) || !auditMonthRe.MatchString(month) {
 		return "", "", fmt.Errorf("audit: invalid org %q or month %q", orgID, month)
 	}
 	d := filepath.Join(l.dir, orgID)
@@ -177,7 +177,7 @@ func (l *auditLog) append(e AuditEntry) (AuditEntry, error) {
 
 // months lists the months that have a log file for orgID, newest first.
 func (l *auditLog) months(orgID string) []string {
-	if !validID(orgID) {
+	if !validOrgID(orgID) {
 		return nil
 	}
 	ents, _ := os.ReadDir(filepath.Join(l.dir, orgID))
@@ -196,7 +196,7 @@ func (l *auditLog) orgs() []string {
 	ents, _ := os.ReadDir(l.dir)
 	var out []string
 	for _, e := range ents {
-		if e.IsDir() && validID(e.Name()) {
+		if e.IsDir() && validOrgID(e.Name()) {
 			out = append(out, e.Name())
 		}
 	}
@@ -478,7 +478,7 @@ func (s *Server) auditScope(a *authCtx, want string) ([]string, *apiError) {
 		return []string{a.Org.ID}, nil
 	}
 	if want != "" {
-		if !validID(want) {
+		if !validOrgID(want) {
 			return nil, errf(http.StatusBadRequest, "invalid_org", "invalid org_id")
 		}
 		return []string{want}, nil

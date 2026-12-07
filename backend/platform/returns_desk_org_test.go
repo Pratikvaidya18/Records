@@ -133,3 +133,28 @@ func TestOrgPathChecksAcceptDeskOrg(t *testing.T) {
 		}
 	}
 }
+
+// The audit chain is per org and month; the desk org's lines were dropped with
+// "audit: invalid org \"org_karma_desk\"" before validOrgID.
+func TestAuditLogAcceptsDeskOrg(t *testing.T) {
+	l := newAuditLog(t.TempDir())
+	at := time.Date(2026, 12, 7, 5, 0, 0, 0, time.UTC)
+	for i := 1; i <= 2; i++ {
+		got, err := l.append(AuditEntry{Time: at, OrgID: karmaDeskOrgID, Method: "POST", Route: "/returns/{id}/generate", Status: 200})
+		if err != nil {
+			t.Fatalf("append %d: %v", i, err)
+		}
+		if got.Seq != int64(i) {
+			t.Fatalf("seq %d, want %d", got.Seq, i)
+		}
+	}
+	if m := l.months(karmaDeskOrgID); len(m) != 1 || m[0] != "2026-12" {
+		t.Fatalf("months %v", m)
+	}
+	if o := l.orgs(); len(o) != 1 || o[0] != karmaDeskOrgID {
+		t.Fatalf("orgs %v", o)
+	}
+	if _, err := l.append(AuditEntry{Time: at, OrgID: "org_karma_desk/../x", Method: "GET", Route: "/x", Status: 200}); err == nil {
+		t.Fatal("path-like org id accepted")
+	}
+}
