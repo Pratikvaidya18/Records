@@ -115,7 +115,7 @@ func locationApplyCode(p *LocationProfile, in locationProfileInput, creating boo
 	}
 	c := strings.ToUpper(strings.TrimSpace(in.Code))
 	if !entityCodeRe.MatchString(c) {
-		return []string{"location code is required (2 to 20 letters, digits, - or _)"}
+		return []string{locationCodeMsg(c)}
 	}
 	p.Code = c
 	return nil
@@ -137,7 +137,7 @@ func locationApplyTypes(l *workforce.Location, p *LocationProfile, in locationPr
 		if !contains(establishmentTypes, t) {
 			alias := establishmentTypeAlias(t) // "S&E" → shop, commercial (establishment_alias.go)
 			if alias == nil {
-				errs = append(errs, "unknown establishment type "+quote(t)+"; allowed: "+strings.Join(establishmentTypes, ", ")+". "+establishmentHint)
+				errs = append(errs, unknownEstablishmentTypeMsg(t))
 				continue
 			}
 			for _, a := range alias {
@@ -214,19 +214,19 @@ func locationApplyTags(p *LocationProfile, in locationProfileInput) []string {
 			continue
 		}
 		if !contains(onboardingLocScenarioTags, t) {
-			errs = append(errs, "scenario tag must be pe, contractor or bocw")
+			errs = append(errs, unknownScenarioTagMsg(t))
 		} else if !contains(p.ScenarioTags, t) {
 			p.ScenarioTags = append(p.ScenarioTags, t)
 		}
 	}
 	p.IndustryTags = []string{}
-	for _, t := range in.IndustryTags {
-		t = strings.ToLower(strings.TrimSpace(t))
+	for _, raw := range in.IndustryTags {
+		t := industryTagKey(raw)
 		if t == "" {
 			continue
 		}
 		if !contains(onboardingIndustryTags, t) {
-			errs = append(errs, "unknown industry tag "+quote(t))
+			errs = append(errs, unknownIndustryTagMsg(raw))
 		} else if !contains(p.IndustryTags, t) {
 			p.IndustryTags = append(p.IndustryTags, t)
 		}

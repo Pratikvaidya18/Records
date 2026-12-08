@@ -87,13 +87,18 @@ func normaliseLocation(l workforce.Location) (workforce.Location, []string) {
 	var types []string
 	for _, t := range l.EstablishmentTypes {
 		t = strings.ToLower(strings.TrimSpace(t))
+		vals := []string{t}
 		if !contains(establishmentTypes, t) {
-			errs = append(errs, "unknown establishment type "+quote(t)+"; allowed: "+strings.Join(establishmentTypes, ", "))
-			continue
+			if vals = establishmentTypeAlias(t); vals == nil { // "S&E" → shop, commercial (establishment_alias.go)
+				errs = append(errs, unknownEstablishmentTypeMsg(t))
+				continue
+			}
 		}
-		if !seen[t] {
-			seen[t] = true
-			types = append(types, t)
+		for _, t := range vals {
+			if !seen[t] {
+				seen[t] = true
+				types = append(types, t)
+			}
 		}
 	}
 	l.EstablishmentTypes = types
@@ -217,7 +222,7 @@ func (s *Server) handleUpdateLocation(w http.ResponseWriter, r *http.Request, p 
 		return validationErr(errs)
 	}
 	l.ID, l.OrgID = p["id"], a.Org.ID
-	l.MergedInto = old.MergedInto // only the merge action changes this
+	l.MergedInto = old.MergedInto                           // only the merge action changes this
 	if e := s.assignLocationEntity(a, &l, &old); e != nil { // phase 2 A
 		return e
 	}

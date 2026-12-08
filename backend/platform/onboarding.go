@@ -303,7 +303,7 @@ func (s *Server) normaliseDoc(kind string, raw json.RawMessage, ent Entity, locI
 		}
 		for _, t := range d.IndustryTags {
 			if !contains(onboardingIndustryTags, t) {
-				errs = append(errs, "unknown industry tag "+quote(t))
+				errs = append(errs, unknownIndustryTagMsg(t))
 			}
 		}
 		if !contains(onboardingAGChoices, d.AGDefault) {
@@ -873,7 +873,8 @@ func (s *Server) handleEntityLocations(w http.ResponseWriter, r *http.Request, p
 		rows = append(rows, s.locRow(l, profs[l.ID]))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"entity": e, "items": rows, "next": next, "total": len(locs), "activity_types": onboardingActivityTypes, "establishment_categories": onboardingEstCategories,
-		"scenario_tags": onboardingLocScenarioTags, "headcount_bands": onboardingHeadcountBands})
+		"scenario_tags": onboardingLocScenarioTags, "headcount_bands": onboardingHeadcountBands,
+		"industry_tags": onboardingIndustryTags, "establishment_types": establishmentTypes, "location_code_hint": locationCodeHint, "se_hint": establishmentHint})
 	return nil
 }
 
@@ -924,7 +925,8 @@ func (s *Server) handleGetLocationProfile(w http.ResponseWriter, r *http.Request
 	writeJSON(w, http.StatusOK, map[string]any{"location": s.locRow(l, pr), "entity_name": ent, "activity_types": onboardingActivityTypes,
 		"establishment_categories": onboardingEstCategories, "establishment_types": establishmentTypes, "registration_keys": registrationKeys,
 		"type_registrations": locationTypeRegistrations, "industry_tags": onboardingIndustryTags, "establishments": mine,
-		"scenario_tags": onboardingLocScenarioTags, "headcount_bands": onboardingHeadcountBands, "states": indianStates})
+		"scenario_tags": onboardingLocScenarioTags, "headcount_bands": onboardingHeadcountBands, "states": indianStates,
+		"location_code_hint": locationCodeHint, "se_hint": establishmentHint})
 	return nil
 }
 
