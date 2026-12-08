@@ -40,6 +40,10 @@ func TestRegisterPrintsNoDisclaimers(t *testing.T) {
 	if exec.Command("python3", "-I", "-c", "import openpyxl").Run() != nil {
 		t.Skip("python3 with openpyxl unavailable")
 	}
+	// The data-warning status prints only with the optional footer note
+	// (layout.go FooterNote, off by default; TestRegisterFooterNoteOffByDefault).
+	defer func(v bool) { FooterNote = v }(FooterNote)
+	FooterNote = true
 	lib, err := library.Load()
 	if err != nil {
 		t.Fatal(err)
