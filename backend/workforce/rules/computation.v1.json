@@ -1,0 +1,30 @@
+{
+  "schema": "records-computation-rules-v1",
+  "note": "Parameters of the register computations (COMPUTATION_RULES.md). Values are data, not code: change them here, with the source. A rule with no verified source is not applied.",
+  "half_day": {
+    "worked_halves": 1,
+    "paid_leave_halves": 1,
+    "unmarked_paid_halves": 0,
+    "provenance": {"source": "Record-keeping convention: an HD mark is half a day worked; the other half is paid only when the Leave sheet names a paid leave type for it.", "status": "convention"}
+  },
+  "annual_leave": [
+    {
+      "id": "oshwc-s32",
+      "regime": "labour_code",
+      "from_year": 2026,
+      "applies_to": ["factory"],
+      "days_per_leave_day": "20",
+      "adolescent_days_per_leave_day": "15",
+      "adolescent_below_age": 18,
+      "eligibility_days": "180",
+      "joiner_fraction": "1/4",
+      "carry_forward_max": "30",
+      "credit": "year_end",
+      "provenance": {
+        "source": "Occupational Safety, Health and Working Conditions Code, 2020 (No. 37 of 2020), s.32(1)(i),(ii),(iii),(v),(vii)(a); Gazette CG-DL-E-29092020-222112, https://www.labour.gov.in/static/uploads/2025/07/e0971b414d2951d58dd958ecec9c8c09.pdf (sha256 9ce8f68b88f725fbce4fadfb45d9ddc3ed7a5f59d92a2ebd3d5bd7ebb1c83891), p.30",
+        "status": "official_source_verified",
+        "scope_note": "applies_to is kept to factories, as in params.rules.v1.json (leave.el_days_per_day_earned); s.32(2) lets the appropriate Government extend s.32(1). from_year 2026: calendar year 2025 straddles the Code's commencement (21-11-2025) and the Factories Act s.79 conditions, which are not encoded here."
+      }
+    }
+  ]
+}

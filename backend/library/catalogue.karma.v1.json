@@ -16705,6 +16705,306 @@
           "confidence": 0.9,
           "cell": "D12",
           "col": 4
+        },
+        {
+          "key": "c05",
+          "label": "Department",
+          "group": "",
+          "number": "(5)",
+          "binding": "emp.department",
+          "confidence": 0.9,
+          "cell": "E12",
+          "col": 5
+        },
+        {
+          "key": "c06",
+          "label": "Duration of Payment of wages (Monthly/Fortnightly/Weekly/Piece rated)",
+          "group": "",
+          "number": "(6)",
+          "binding": "month.wage_period_kind",
+          "confidence": 0.9,
+          "cell": "F12",
+          "col": 6
+        },
+        {
+          "key": "c07",
+          "label": "Wage Period from- to",
+          "group": "",
+          "number": "(7)",
+          "binding": "calc.period_from_to",
+          "confidence": 0.9,
+          "cell": "G12",
+          "col": 7
+        },
+        {
+          "key": "c08",
+          "label": "Total number of days worked during the wage period",
+          "group": "",
+          "number": "(8)",
+          "binding": "month.days_worked",
+          "confidence": 0.9,
+          "cell": "H12",
+          "col": 8
+        },
+        {
+          "key": "c09",
+          "label": "Total overtime hours worked or overtime production in case of piece workers",
+          "group": "",
+          "number": "(9)",
+          "binding": "month.ot_hours",
+          "confidence": 0.9,
+          "cell": "I12",
+          "col": 9
+        },
+        {
+          "key": "c10",
+          "label": "Basic",
+          "group": "Rate of Wage",
+          "number": "(10)",
+          "binding": "rate.basic",
+          "confidence": 0.9,
+          "cell": "J12",
+          "col": 10
+        },
+        {
+          "key": "c11",
+          "label": "DA",
+          "group": "Rate of Wage",
+          "number": "(11)",
+          "binding": "rate.da",
+          "confidence": 0.9,
+          "cell": "K12",
+          "col": 11
+        },
+        {
+          "key": "c12",
+          "label": "Other allowance",
+          "group": "Rate of Wage",
+          "number": "(12)",
+          "binding": "rate.allowances",
+          "confidence": 0.9,
+          "cell": "L12",
+          "col": 12
+        },
+        {
+          "key": "c13",
+          "label": "Basic",
+          "group": "Amount of wages earned",
+          "number": "(13)",
+          "binding": "earn.basic",
+          "confidence": 0.9,
+          "cell": "M12",
+          "col": 13
+        },
+        {
+          "key": "c14",
+          "label": "DA",
+          "group": "Amount of wages earned",
+          "number": "(14)",
+          "binding": "earn.da",
+          "confidence": 0.9,
+          "cell": "N12",
+          "col": 14
+        },
+        {
+          "key": "c15",
+          "label": "Allowances",
+          "group": "Amount of wages earned",
+          "number": "(15)",
+          "binding": "calc.allowances",
+          "confidence": 0.9,
+          "cell": "O12",
+          "col": 15
+        },
+        {
+          "key": "c16",
+          "label": "Overtime",
+          "group": "Amount of wages earned",
+          "number": "(16)",
+          "binding": "earn.ot_wages",
+          "confidence": 0.9,
+          "cell": "P12",
+          "col": 16
+        },
+        {
+          "key": "c17",
+          "label": "Total wages earned",
+          "group": "Amount of wages earned",
+          "number": "(17)",
+          "binding": "month.gross",
+          "confidence": 0.9,
+          "cell": "Q12",
+          "col": 17
+        },
+        {
+          "key": "c18",
+          "label": "EPF",
+          "group": "Deductions",
+          "number": "(18)",
+          "binding": "deduct.pf",
+          "confidence": 0.9,
+          "cell": "R12",
+          "col": 18
+        },
+        {
+          "key": "c19",
+          "label": "ESIC",
+          "group": "Deductions",
+          "number": "(19)",
+          "binding": "deduct.esi",
+          "confidence": 0.9,
+          "cell": "S12",
+          "col": 19
+        },
+        {
+          "key": "c20",
+          "label": "Society",
+          "group": "Deductions",
+          "number": "(20)",
+          "binding": "deduct.society",
+          "confidence": 0.9,
+          "cell": "T12",
+          "col": 20
+        },
+        {
+          "key": "c21",
+          "label": "Income Tax",
+          "group": "Deductions",
+          "number": "(21)",
+          "binding": "deduct.tds",
+          "confidence": 0.9,
+          "cell": "U12",
+          "col": 21
+        },
+        {
+          "key": "c22",
+          "label": "Insurance",
+          "group": "Deductions",
+          "number": "(22)",
+          "binding": "deduct.insurance",
+          "confidence": 0.9,
+          "cell": "V12",
+          "col": 22
+        },
+        {
+          "key": "c23",
+          "label": "Advances",
+          "group": "Deductions",
+          "number": "(23)",
+          "binding": "deduct.advance",
+          "confidence": 0.9,
+          "cell": "W12",
+          "col": 23
+        },
+        {
+          "key": "c24",
+          "label": "Recovery of Fine",
+          "group": "Deductions",
+          "number": "(24)",
+          "binding": "deduct.fines",
+          "confidence": 0.9,
+          "cell": "X12",
+          "col": 24
+        },
+        {
+          "key": "c25",
+          "label": "Recovery on amount of damages/losses",
+          "group": "Deductions",
+          "number": "(25)",
+          "binding": "deduct.damage",
+          "confidence": 0.9,
+          "cell": "Y12",
+          "col": 25
+        },
+        {
+          "key": "c26",
+          "label": "Total deductions",
+          "group": "Deductions",
+          "number": "(26)",
+          "binding": "month.total_deductions",
+          "confidence": 0.9,
+          "cell": "Z12",
+          "col": 26
+        },
+        {
+          "key": "c27",
+          "label": "Others",
+          "group": "Deductions",
+          "number": "(27)",
+          "binding": "deduct.other",
+          "confidence": 0.9,
+          "cell": "AA12",
+          "col": 27
+        },
+        {
+          "key": "c28",
+          "label": "Net Payment",
+          "group": "",
+          "number": "(28)",
+          "binding": "month.net_paid",
+          "confidence": 0.9,
+          "cell": "AB12",
+          "col": 28
+        },
+        {
+          "key": "c29",
+          "label": "Date of Payment",
+          "group": "",
+          "number": "(29)",
+          "binding": "month.payment_date",
+          "confidence": 0.9,
+          "cell": "AC12",
+          "col": 29
+        },
+        {
+          "key": "c30",
+          "label": "Receipt by employee/Bank Transaction ID",
+          "group": "",
+          "number": "(30)",
+          "binding": "month.payment_ref",
+          "confidence": 0.9,
+          "cell": "AD12",
+          "col": 30
+        },
+        {
+          "key": "c31",
+          "label": "Nature of acts and omissions for which fine imposed with date",
+          "group": "",
+          "number": "(31)",
+          "binding": "event.fines.particulars_date",
+          "confidence": 0.9,
+          "cell": "AE12",
+          "col": 31
+        },
+        {
+          "key": "c32",
+          "label": "Amount of fine imposed",
+          "group": "",
+          "number": "(32)",
+          "binding": "event.fines.amount",
+          "confidence": 0.9,
+          "cell": "AF12",
+          "col": 32
+        },
+        {
+          "key": "c33",
+          "label": "Damage or loss caused to the employer by neglect or default of the employee",
+          "group": "",
+          "number": "(33)",
+          "binding": "event.damages.particulars",
+          "confidence": 0.9,
+          "cell": "AG12",
+          "col": 33
+        },
+        {
+          "key": "c34",
+          "label": "Signature of Employer/Employer Representative*",
+          "group": "",
+          "number": "(34)",
+          "binding": "sign.employer",
+          "confidence": 0.9,
+          "cell": "AH12",
+          "col": 34
         }
       ],
       "header_fields": [
@@ -16757,7 +17057,8 @@
         "valid_from left blank: the owner guide (README section 3) uses the Central Code format as interim practice for every Labour Code period where a state has not finalised its rules",
         "INDEX structure quality: numbered fields machine-extracted (good confidence)",
         "INDEX source: https://egazette.gov.in/WriteReadData/2026/272379.pdf | sources/IN_OSH_Central_Rules_2026_GSR345E_egazette.pdf pp.284-285",
-        "INDEX deduped Karma files: Registers - Labour Codes/Central/Code on Occupation of Safety Health and Working Conditions/Form XV - Register for wages, overtime and deductions.pdf"
+        "INDEX deduped Karma files: Registers - Labour Codes/Central/Code on Occupation of Safety Health and Working Conditions/Form XV - Register for wages, overtime and deductions.pdf",
+        "Columns 5-34 added from the official Form XV (G.S.R. 345(E), 08-05-2026, pp.284-285; egazette 272379.pdf sha256 e70b1398caedc1f28f0e135bbed9fd942d5435669eeffdef04ef2050b3665fae); the source sheet carried columns 1-4 only. Bindings follow Code on Wages Form IV, whose columns are the same."
       ]
     },
     {

@@ -88,6 +88,11 @@ func prepareWith(req workforce.RenderRequest, setup PageSetup) (*document, error
 	}
 	req.Entry = completeDayColumns(req.Entry, req.Period)
 	req.Entry.FooterLines = printedFooterLines(req.Entry.FooterLines) // caveats.go: no provenance labels on the register
+	// Earned-leave account (opening / earned / closing) not supplied in the
+	// data is computed from the calendar year in History under the
+	// location's annual-leave rule (workforce/rules/computation.v1.json).
+	req.Months = append([]workforce.MonthRecord(nil), req.Months...)
+	workforce.FillEarnedLeave(req.Months, req.History, req.Employees, req.Location)
 	m, err := buildModel(req)
 	if err != nil {
 		return nil, blocked("INVALID_PERIOD", "period", err.Error())

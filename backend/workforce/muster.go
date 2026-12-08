@@ -134,8 +134,8 @@ type HalfDayRule struct {
 	UnmarkedPaidHalves int // halves paid for the other half when no leave type is given (default 0)
 }
 
-// DefaultHalfDayRule: half worked; the other half paid only as named leave.
-var DefaultHalfDayRule = HalfDayRule{WorkedHalves: 1, PaidLeaveHalves: 1, UnmarkedPaidHalves: 0}
+// DefaultHalfDayRule is read from rules/computation.v1.json (half_day).
+var DefaultHalfDayRule HalfDayRule
 
 // dayHalves counts the month in half days: worked (P = 2, HD = the rule's
 // worked halves) and payable (worked + paid leave + the paid other half of
