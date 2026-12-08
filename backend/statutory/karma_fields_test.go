@@ -124,7 +124,7 @@ func TestAttendanceTimes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := m.Rows[0]; got[1] != "08:00" || got[2] != "16:30" || got[3] != "" || got[4] != "" || got[5] != "" || got[6] != "" {
+	if got := m.Rows[0]; got[1] != "08:00" || got[2] != "16:30" || got[3] != "WO" || got[4] != "" || got[5] != "" || got[6] != "" {
 		t.Fatalf("row %q", got)
 	}
 	// weekly off (day 2) and day 31 of a 30-day month are blank by nature;

@@ -380,24 +380,35 @@ func (r *resolver) cell(b string, rc rowCtx) (string, int) {
 		if n > r.days || !r.employedOn(rc.emp, n) {
 			return "", resBlank
 		}
+		in, out, timed := "", "", false
+		if rc.month != nil && n <= len(rc.month.InOut) {
+			in, out, timed = strings.Cut(rc.month.InOut[n-1], "-")
+			in, out = strings.TrimSpace(in), strings.TrimSpace(out)
+		}
+		// A day that is not plain present (weekly off, holiday, absence,
+		// leave, half day) shows its mark in the In cell, as a muster roll
+		// does, with the time when one was recorded (a half day worked).
 		if rc.month != nil && n <= len(rc.month.Attendance) {
-			switch rc.month.Attendance[n-1] {
-			case "A", "L", "WO", "H":
-				// not at work that day: no time in or out to record
-				return "", resBlank
+			if mark := rc.month.Attendance[n-1]; mark != "" && mark != "P" {
+				if sm[1] == "in" {
+					if timed && in != "" {
+						return mark + " " + in, resOK
+					}
+					return mark, resOK
+				}
+				if timed {
+					return out, resOK
+				}
+				return "", resBlank // not at work that day: no time out to record
 			}
 		}
-		if rc.month == nil || n > len(rc.month.InOut) {
-			return "", resOK
-		}
-		in, out, ok := strings.Cut(rc.month.InOut[n-1], "-")
-		if !ok {
+		if !timed {
 			return "", resOK
 		}
 		if sm[1] == "in" {
-			return strings.TrimSpace(in), resOK
+			return in, resOK
 		}
-		return strings.TrimSpace(out), resOK
+		return out, resOK
 	case strings.HasPrefix(b, "rate."):
 		if rc.month == nil {
 			return "", resOK
