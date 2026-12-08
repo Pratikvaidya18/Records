@@ -66765,8 +66765,8 @@
           "label": "No. of Days to which the employee is entitled",
           "group": "",
           "number": "(5)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "op.sum:leave.EL.opening,leave.EL.earned",
+          "confidence": 0.8,
           "cell": "E1",
           "col": 5
         },
@@ -73717,8 +73717,8 @@
           "label": "To (date)",
           "group": "Leave granted",
           "number": "3",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.from",
+          "confidence": 0.8,
           "cell": "D14",
           "col": 4
         },
@@ -73727,8 +73727,8 @@
           "label": "To (date)",
           "group": "Leave granted",
           "number": "3",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.to",
+          "confidence": 0.8,
           "cell": "E14",
           "col": 5
         },
@@ -76291,8 +76291,8 @@
           "label": "Leave allowed",
           "group": "",
           "number": "3",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.dates",
+          "confidence": 0.8,
           "cell": "C2",
           "col": 3
         },
@@ -76301,8 +76301,8 @@
           "label": "Payment for leave made on",
           "group": "",
           "number": "4",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.leave_wages_paid_in",
+          "confidence": 0.8,
           "cell": "D2",
           "col": 4
         },
@@ -76341,8 +76341,8 @@
           "label": "Payment for Leave on discharge of an worker quitting employment, if admissible",
           "group": "",
           "number": "7",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.leave_in_lieu",
+          "confidence": 0.8,
           "cell": "K2",
           "col": 11
         }
@@ -76512,8 +76512,8 @@
           "label": "From",
           "group": "Wages period",
           "number": "2",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.period_from",
+          "confidence": 0.8,
           "cell": "K3",
           "col": 11
         },
@@ -76522,8 +76522,8 @@
           "label": "To",
           "group": "Wages period",
           "number": "",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.period_to",
+          "confidence": 0.8,
           "cell": "L3",
           "col": 12
         },
@@ -76532,8 +76532,8 @@
           "label": "Wages earned during the wages period Rs",
           "group": "",
           "number": "3",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "month.gross",
+          "confidence": 0.8,
           "cell": "M2",
           "col": 13
         },
@@ -76542,8 +76542,8 @@
           "label": "Number of days worked during the calender year",
           "group": "",
           "number": "4",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.cal_year_days_worked",
+          "confidence": 0.8,
           "cell": "N2",
           "col": 14
         },
@@ -76589,8 +76589,8 @@
           "label": "From",
           "group": "Leave enjoyed",
           "number": "13",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.all.from",
+          "confidence": 0.8,
           "cell": "W3",
           "col": 23
         },
@@ -76599,8 +76599,8 @@
           "label": "To",
           "group": "Leave enjoyed",
           "number": "",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.all.to",
+          "confidence": 0.8,
           "cell": "X3",
           "col": 24
         },
@@ -84134,8 +84134,8 @@
           "label": "To (date)",
           "group": "Leave granted",
           "number": "3",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.from",
+          "confidence": 0.8,
           "cell": "E3",
           "col": 5
         },
@@ -84144,8 +84144,8 @@
           "label": "To (date)",
           "group": "Leave granted",
           "number": "3",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.to",
+          "confidence": 0.8,
           "cell": "F3",
           "col": 6
         },
@@ -86657,8 +86657,8 @@
           "label": "Date and amount paid",
           "group": "Payment for Leave on discharge of an worker quitting employment, if admissible",
           "number": "7",
-          "binding": "blank_by_design",
-          "confidence": 0.9,
+          "binding": "calc.leave_in_lieu",
+          "confidence": 0.8,
           "col": 12
         },
         {
@@ -89880,8 +89880,8 @@
           "label": "Balance Due",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.closing",
+          "confidence": 0.8,
           "cell": "E2",
           "col": 5
         },
@@ -89940,8 +89940,8 @@
           "label": "Balance Due",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.closing",
+          "confidence": 0.8,
           "cell": "K2",
           "col": 11
         }
@@ -92780,8 +92780,8 @@
           "label": "Balance Due",
           "group": "Discharged worker",
           "number": "12",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.closing",
+          "confidence": 0.8,
           "cell": "M2",
           "col": 13
         }
@@ -98720,8 +98720,8 @@
           "label": "No. of Days to which the employee is entitled",
           "group": "",
           "number": "(5)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "op.sum:leave.EL.opening,leave.EL.earned",
+          "confidence": 0.8,
           "cell": "E1",
           "col": 5
         },
@@ -99441,8 +99441,8 @@
           "label": "Month",
           "group": "",
           "number": "1",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.period",
+          "confidence": 0.8,
           "cell": "A2",
           "col": 1
         },
@@ -99451,8 +99451,8 @@
           "label": "Balance carried forward",
           "group": "",
           "number": "2",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.opening",
+          "confidence": 0.8,
           "cell": "B2",
           "col": 2
         },
@@ -99461,8 +99461,8 @@
           "label": "Monthly Earned",
           "group": "",
           "number": "3",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.earned",
+          "confidence": 0.8,
           "cell": "C2",
           "col": 3
         },
@@ -99481,8 +99481,8 @@
           "label": "From",
           "group": "Date of availing leave",
           "number": "5",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.from",
+          "confidence": 0.8,
           "cell": "E3",
           "col": 5
         },
@@ -99491,8 +99491,8 @@
           "label": "To",
           "group": "Date of availing leave",
           "number": "6",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.to",
+          "confidence": 0.8,
           "cell": "F3",
           "col": 6
         },
@@ -99501,8 +99501,8 @@
           "label": "Balance Due",
           "group": "",
           "number": "7",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.closing",
+          "confidence": 0.8,
           "cell": "G2",
           "col": 7
         }
