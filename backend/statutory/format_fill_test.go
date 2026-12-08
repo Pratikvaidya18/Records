@@ -69,6 +69,13 @@ func bindsEmployee(e workforce.FormatEntry) bool {
 			name = true
 		}
 	}
+	// A worker name printed as a header field (a leave book, a card) counts:
+	// one worker per page.
+	for _, h := range e.HeaderFields {
+		if strings.HasPrefix(h.Binding, "emp.name") || strings.HasPrefix(h.Binding, "emp.code") {
+			name = true
+		}
+	}
 	// A fines, advance or deduction register lists a person only when that
 	// event exists. No event means an empty form, which is correct.
 	return name && !event
