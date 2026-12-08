@@ -575,6 +575,7 @@ type onboardingBuilder struct {
 	defEntity Entity
 	ests      map[string]Establishment // entity id|upper code
 	locByCode map[string]workforce.Location
+	uncoded   map[string]workforce.Location // entity + lower-case name: stored locations with no code
 	profByID  map[string]LocationProfile
 	locNames  map[string]string // entity id + NUL + lower name -> location id (names are unique per client)
 	plan      OnboardingPlan
@@ -645,7 +646,7 @@ func (s *Server) newOnboardingBuilder(a *authCtx) (*onboardingBuilder, error) {
 		return nil, err
 	}
 	b := &onboardingBuilder{s: s, a: a, now: s.now(), entities: all, entByCode: map[string]*Entity{}, ests: map[string]Establishment{},
-		locByCode: map[string]workforce.Location{}, profByID: profs, locNames: map[string]string{}, rowOf: map[string]int{}, rowNo: map[int]int{}, counts: map[string]int{}}
+		locByCode: map[string]workforce.Location{}, uncoded: map[string]workforce.Location{}, profByID: profs, locNames: map[string]string{}, rowOf: map[string]int{}, rowNo: map[int]int{}, counts: map[string]int{}}
 	for i := range all {
 		e := all[i]
 		if e.IsDefault {
@@ -662,6 +663,8 @@ func (s *Server) newOnboardingBuilder(a *authCtx) (*onboardingBuilder, error) {
 		b.locNames[l.EntityID+"\x00"+strings.ToLower(l.Name)] = l.ID
 		if c := profs[l.ID].Code; c != "" {
 			b.locByCode[strings.ToUpper(c)] = l
+		} else {
+			b.uncoded[l.EntityID+"\x00"+strings.ToLower(strings.Join(strings.Fields(l.Name), " "))] = l
 		}
 	}
 	return b, nil
@@ -844,6 +847,15 @@ func (b *onboardingBuilder) importLocationRow(sh onboardingSheet, rw []xcell, n 
 		return
 	}
 	l, pr := b.existingLocation(code)
+	if l.ID == "" {
+		// A location added on screen keeps no code when its profile was
+		// refused (e.g. a bad code); a row with the same name in the same
+		// company gives it this code instead of failing on the name.
+		if u, ok := b.uncoded[ent.ID+"\x00"+strings.ToLower(strings.Join(strings.Fields(in.Name), " "))]; ok {
+			l, pr = u, b.profByID[u.ID]
+			pr.Code = code
+		}
+	}
 	creating := l.ID == ""
 	rowErrs := locationApplyProfile(&l, &pr, in, creating)
 	nl, lerrs := normaliseLocation(l)

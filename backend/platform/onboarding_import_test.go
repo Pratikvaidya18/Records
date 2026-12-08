@@ -383,3 +383,26 @@ func TestOnboardingImportAtScaleAndEmployeesAcrossManyLocations(t *testing.T) {
 		_ = os.WriteFile(p, []byte(report), 0o600)
 	}
 }
+
+// A location added on screen keeps no code when its profile is refused; the
+// bulk row with its name and a valid code gives it that code (staging said
+// "already exists with another code", though it had none).
+func TestOnboardingImportAdoptsLocationWithoutCode(t *testing.T) {
+	e := newEnv(t)
+	a := e.client().mustRegister("imp-adopt@example.com")
+	add := orgMustStatus(t, a.do("POST", "/locations", map[string]any{"name": "Synthetic Orphan Two", "state": "Karnataka", "city": "Bengaluru", "pin": "560001", "establishment_types": []string{"shop"}}), 201, "add")
+	id := add["id"].(string)
+	m := a.startImport(importWorkbook(t, nil, [][]string{locRowOf("ORPH2", "Synthetic Orphan Two", "", "560001", "Karnataka", "shop", "")}, nil, nil))
+	if m["status"] != "ready" {
+		t.Fatalf("adopt import %v", m)
+	}
+	orgMustStatus(t, a.do("POST", "/onboarding/imports/"+m["id"].(string)+"/commit", nil), 200, "commit")
+	locs := a.do("GET", "/locations", nil).json(t)["locations"].([]any)
+	if len(locs) != 1 || locs[0].(map[string]any)["id"] != id {
+		t.Fatalf("want the on-screen location adopted, got %v", locs)
+	}
+	loc := a.do("GET", "/locations/"+id+"/profile", nil).json(t)["location"].(map[string]any)
+	if code := loc["profile"].(map[string]any)["code"]; fmt.Sprint(code) != "ORPH2" {
+		t.Fatalf("adopted location code %v", code)
+	}
+}
