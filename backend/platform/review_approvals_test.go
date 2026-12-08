@@ -531,6 +531,12 @@ func TestAdvisoryTierGateAndLabel(t *testing.T) {
 func bMultipartFile(name string, data []byte, fields map[string]string) (*bytes.Buffer, string) {
 	var buf bytes.Buffer
 	mw := multipart.NewWriter(&buf)
+	if _, set := fields["consent"]; !set {
+		// the privacy-notice checkbox (privacy_notice.go); a test that checks
+		// the refusal sets "consent" itself
+		_ = mw.WriteField("consent", "true")
+		_ = mw.WriteField("notice_version", PrivacyNoticeVersion)
+	}
 	for k, v := range fields {
 		_ = mw.WriteField(k, v)
 	}
