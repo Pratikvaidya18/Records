@@ -1210,3 +1210,22 @@ func (s *Server) handlePutContext(w http.ResponseWriter, r *http.Request, _ para
 	writeJSON(w, http.StatusOK, v)
 	return nil
 }
+
+// keepNewLocationsInScope adds locations just created under the active
+// client to a session whose header context is narrowed to some of that
+// client's locations, so a new site (often in a new state) is not "outside
+// your access" for the rest of the run. Best effort: the location exists
+// either way.
+func (s *Server) keepNewLocationsInScope(a *authCtx, entityID string, ids []string) {
+	if a == nil || len(ids) == 0 || a.Ctx.EntityID == "" || a.Ctx.EntityID != entityID || len(a.Ctx.LocationIDs) == 0 {
+		return
+	}
+	c := a.Ctx
+	c.OrgID, c.UserID, c.Session = a.Org.ID, a.User.ID, a.Session.Hash
+	c.LocationIDs = append(append([]string(nil), c.LocationIDs...), ids...)
+	c.UpdatedAt = s.now()
+	if err := s.repo.PutWorkContext(c); err == nil {
+		a.Ctx = c
+		a.LocationIDs = append(a.LocationIDs, ids...)
+	}
+}

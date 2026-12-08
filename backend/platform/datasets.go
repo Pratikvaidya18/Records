@@ -251,6 +251,13 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 		}
 		ids["new:"+itoa(i)] = l.ID
 	}
+	if len(pu.newLocs) > 0 {
+		created := make([]string, 0, len(ids))
+		for _, id := range ids {
+			created = append(created, id)
+		}
+		s.keepNewLocationsInScope(a, s.contextEntityID(a), created)
+	}
 	fix := func(id string) string {
 		if v, ok := ids[id]; ok {
 			return v
