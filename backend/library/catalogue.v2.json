@@ -78741,6 +78741,10 @@
       "columns": [],
       "header_fields": [
         {
+          "label": "Full Name",
+          "binding": "emp.name"
+        },
+        {
           "label": "Emp Code:",
           "binding": "emp.code"
         },
@@ -78783,8 +78787,7 @@
       ],
       "title_lines": [
         "Karnataka Shops And Establishment",
-        "Employee ID Card",
-        "Full Name"
+        "Employee ID Card"
       ],
       "footer_lines": [],
       "orientation": "portrait",

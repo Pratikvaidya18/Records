@@ -65,3 +65,21 @@ func TestWageSlipsOneWorkerPerPage(t *testing.T) {
 		}
 	}
 }
+
+// The Karnataka employee ID card prints the worker's full name (the source
+// shows "Full Name" as a field; it was read as a title line and left blank).
+func TestEmployeeIDCardPrintsName(t *testing.T) {
+	e := libEntry(t, "se-karnataka-employee-id-card-format")
+	req := syntheticRequest(e)
+	res, err := htmlRenderer().Render(context.Background(), req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ps := pages(string(res.PDF))
+	if len(ps) != len(req.Employees) {
+		t.Fatalf("%d pages, want %d", len(ps), len(req.Employees))
+	}
+	if !strings.Contains(flat(ps[0]), "Asha Synthetic") || !strings.Contains(flat(ps[1]), "Bharat Synthetic") {
+		t.Error("ID card does not print the worker's name")
+	}
+}
