@@ -187,8 +187,19 @@ func (s *Server) handleListClients(w http.ResponseWriter, r *http.Request, _ par
 		}
 	}
 	rows, next := entityPage(rows, r, func(c portfolioClientRow) string { return c.Entity.ID }, 200, 1000)
+	// who an administrator can assign in one step (PUT /clients/{id}/preparer)
+	assignable := []portfolioMemberRef{}
+	if a.can("client.manage") {
+		if _, list, err := s.memberRefs(a.Org.ID, a.Org.Kind); err == nil {
+			for _, m := range list {
+				if contains(engagementPreparerRoles, m.Role) {
+					assignable = append(assignable, m)
+				}
+			}
+		}
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": rows, "next": next, "inbox": inbox, "totals": tot, "active_client_id": a.Ctx.EntityID,
-		"returns_available": f.retOK, "services": engagementServices,
+		"returns_available": f.retOK, "services": engagementServices, "assignable_preparers": assignable, "preparer_rule": namedPreparerRule,
 		"note": "Totals cover only the clients listed here. A preparer sees the clients their engagement names."})
 	return nil
 }
