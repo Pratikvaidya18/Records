@@ -686,7 +686,13 @@ type ReturnOutputRequest struct {
 	// for a wage month that straddles a ceiling change. Empty: every basis
 	// in force during the month is produced, each with a warning.
 	EPFCeiling string
-	PreparedAt time.Time
+	// EPFWagesBasis selects the ECR EPF-wages base: "" or "basic_da" (basic +
+	// DA, the current behaviour) or "code_2y" (basic + DA plus the Code on
+	// Wages s.2(y) add-back of exclusions above 50% of remuneration, the base
+	// the validator's COW-002 expects). EPFO has published no ECR rule for the
+	// add-back, so the default stays basic + DA.
+	EPFWagesBasis string
+	PreparedAt    time.Time
 	// Entry is a layout published from the editor for this return. When set,
 	// the statement uses it instead of the generic columns.
 	Entry *FormatEntry

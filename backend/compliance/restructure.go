@@ -176,3 +176,38 @@ func (e *Engine) Restructure(ds workforce.Dataset, period string) workforce.Rest
 	}
 	return rep
 }
+
+// CodeWagesExcess returns, per employee code, the Code on Wages s.2(y)
+// add-back (exclusions above the 50% cap) of the period's month records, as
+// the validator's COW-002 computes it. Records before the Codes commenced
+// are left out; ok is false when the period is wholly pre-Code.
+func (e *Engine) CodeWagesExcess(ds workforce.Dataset, period string) (map[string]*big.Rat, bool) {
+	if e.Regime(period) == RegimePreCode {
+		return nil, false
+	}
+	out := map[string]*big.Rat{}
+	c := &vctx{e: e, emps: map[string]*workforce.Employee{}, locs: map[string]*workforce.Location{}}
+	for i := range ds.Employees {
+		if _, ok := c.emps[ds.Employees[i].Code]; !ok {
+			c.emps[ds.Employees[i].Code] = &ds.Employees[i]
+		}
+	}
+	c.idx = workforce.NewEmployeeIndex(ds.Employees, nil)
+	for i := range ds.Months {
+		m := &ds.Months[i]
+		if m.Period != period {
+			continue
+		}
+		if _, calc, ok := e.restructureLine(e.prepare(m, c)); ok && calc.excess.Sign() > 0 {
+			out[m.EmployeeCode] = add(zeroIfNil(out[m.EmployeeCode]), calc.excess)
+		}
+	}
+	return out, true
+}
+
+func zeroIfNil(r *big.Rat) *big.Rat {
+	if r == nil {
+		return zero()
+	}
+	return r
+}

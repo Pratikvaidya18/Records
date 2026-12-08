@@ -31,18 +31,19 @@ func (s *Server) SetReturnGenerator(g workforce.ReturnGenerator) { s.retgen = g 
 // returnGeneration is the stored record of the latest generation for one
 // return item (artefact returns/<org>/<ret>/latest.json).
 type returnGeneration struct {
-	GenerationID string                       `json:"generation_id"`
-	ReturnID     string                       `json:"return_id"`
-	OrgID        string                       `json:"org_id"`
-	LocationID   string                       `json:"location_id"`
-	Period       string                       `json:"period"`
-	RuleKey      string                       `json:"rule_key"`
-	DatasetID    string                       `json:"dataset_id"`
-	DatasetName  string                       `json:"dataset_name"`
-	EPFCeiling   string                       `json:"epf_ceiling,omitempty"`
-	CreatedAt    time.Time                    `json:"created_at"`
-	CreatedBy    string                       `json:"created_by"`
-	Result       workforce.ReturnOutputResult `json:"result"`
+	GenerationID  string                       `json:"generation_id"`
+	ReturnID      string                       `json:"return_id"`
+	OrgID         string                       `json:"org_id"`
+	LocationID    string                       `json:"location_id"`
+	Period        string                       `json:"period"`
+	RuleKey       string                       `json:"rule_key"`
+	DatasetID     string                       `json:"dataset_id"`
+	DatasetName   string                       `json:"dataset_name"`
+	EPFCeiling    string                       `json:"epf_ceiling,omitempty"`
+	EPFWagesBasis string                       `json:"epf_wages_basis,omitempty"`
+	CreatedAt     time.Time                    `json:"created_at"`
+	CreatedBy     string                       `json:"created_by"`
+	Result        workforce.ReturnOutputResult `json:"result"`
 }
 
 func returnArtifact(orgID, retID, genID, name string) string {
@@ -98,15 +99,19 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 		return errf(http.StatusNotImplemented, "returns_generation_unavailable", "return file generation is not available in this build")
 	}
 	var in struct {
-		DatasetID  string `json:"dataset_id"`
-		EPFCeiling string `json:"epf_ceiling"`
+		DatasetID     string `json:"dataset_id"`
+		EPFCeiling    string `json:"epf_ceiling"`
+		EPFWagesBasis string `json:"epf_wages_basis"` // "" / basic_da (default) or code_2y (returnsout/ecr.go)
 	}
 	if r.ContentLength != 0 {
 		if e := decodeJSON(r, &in); e != nil {
 			return e
 		}
 	}
-	in.DatasetID, in.EPFCeiling = strings.TrimSpace(in.DatasetID), strings.TrimSpace(in.EPFCeiling)
+	in.DatasetID, in.EPFCeiling, in.EPFWagesBasis = strings.TrimSpace(in.DatasetID), strings.TrimSpace(in.EPFCeiling), strings.TrimSpace(in.EPFWagesBasis)
+	if in.EPFWagesBasis == "basic_da" {
+		in.EPFWagesBasis = ""
+	}
 	item, e := s.findReturn(a, p["id"])
 	if e != nil {
 		return e
@@ -161,7 +166,7 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 	ctx, cancel := context.WithTimeout(r.Context(), 90*time.Second)
 	defer cancel()
 	req := workforce.ReturnOutputRequest{Return: *item, RuleKey: key, Org: org, Location: loc,
-		Dataset: filterDataset(ds, []workforce.Location{loc}, nil), EPFCeiling: in.EPFCeiling, PreparedAt: s.now(),
+		Dataset: filterDataset(ds, []workforce.Location{loc}, nil), EPFCeiling: in.EPFCeiling, EPFWagesBasis: in.EPFWagesBasis, PreparedAt: s.now(),
 		Entry: publishedReturnLayout(s.libFor(a.Org.ID), *item)}
 	if e := s.returnCreditGate(a); e != nil { // phase 2: credits orgs (admin_credits.go)
 		return e
@@ -174,8 +179,8 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 		}
 		return errf(http.StatusInternalServerError, "generation_failed", "the return file could not be generated: %s", truncate(gerr.Error(), 300))
 	}
-	gen := returnGeneration{GenerationID: generationID(a.Org.ID, item.ID, ds.ID, in.EPFCeiling), ReturnID: item.ID, OrgID: a.Org.ID,
-		LocationID: item.LocationID, Period: item.Period, RuleKey: key, DatasetID: ds.ID, DatasetName: ds.Name, EPFCeiling: in.EPFCeiling,
+	gen := returnGeneration{GenerationID: generationID(a.Org.ID, item.ID, ds.ID, in.EPFCeiling+genBasisKey(in.EPFWagesBasis)), ReturnID: item.ID, OrgID: a.Org.ID,
+		LocationID: item.LocationID, Period: item.Period, RuleKey: key, DatasetID: ds.ID, DatasetName: ds.Name, EPFCeiling: in.EPFCeiling, EPFWagesBasis: in.EPFWagesBasis,
 		CreatedAt: s.now(), CreatedBy: a.User.ID, Result: *res}
 	s.returnsMu.Lock()
 	defer s.returnsMu.Unlock()
@@ -357,4 +362,13 @@ func datasetHoldsLocation(ds workforce.Dataset, locationID string) bool {
 		}
 	}
 	return false
+}
+
+// genBasisKey keeps a code_2y ECR apart from the default one in the
+// generation id; the default adds nothing, so existing ids are unchanged.
+func genBasisKey(b string) string {
+	if b == "" {
+		return ""
+	}
+	return "|" + b
 }
