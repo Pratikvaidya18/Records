@@ -319,6 +319,9 @@ func (g *Generator) Generate(ctx context.Context, src Source, opts Options, now 
 	if s := eff.ListSources["holidays"]; strings.HasPrefix(s, "calendar") {
 		lp.Report = append(lp.Report, ReportRow{ItemID: "NOTE", Reason: "Holiday list taken from " + strings.TrimPrefix(s, "calendar: "), Status: "note"})
 	}
+	if s := eff.ListSources["wage_rates"]; strings.HasPrefix(s, "rates: ") {
+		lp.Report = append(lp.Report, ReportRow{ItemID: "NOTE", Reason: "Wage rates taken from " + strings.TrimPrefix(s, "rates: "), Status: "note"})
+	}
 	if s := eff.ListSources["workers"]; strings.HasPrefix(s, "dataset") {
 		lp.Report = append(lp.Report, ReportRow{ItemID: "NOTE", Reason: "Workers listed from " + s, Status: "note"})
 	}

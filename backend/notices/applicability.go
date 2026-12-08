@@ -205,7 +205,11 @@ func (p *Pack) Decide(e Effective, opts Options) Applicability {
 		}
 	}
 	if len(e.Lists["wage_rates"]) == 0 {
-		res.Gaps = append(res.Gaps, "No wage rates entered — rate tables printed blank")
+		gap := "No wage rates entered — rate tables printed blank"
+		if why, ok := strings.CutPrefix(e.ListSources["wage_rates"], "gap: "); ok {
+			gap += " (" + why + ")"
+		}
+		res.Gaps = append(res.Gaps, gap)
 	}
 	restrict := map[string]bool{}
 	for _, l := range opts.Languages {

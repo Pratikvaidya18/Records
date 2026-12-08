@@ -403,6 +403,12 @@ type Source struct {
 	DatasetRef     string
 	DatasetWorkers []map[string]string
 	DatasetWomen   *bool
+	// Minimum-wage rates for the wage-rate tables when the notice data has
+	// none (organisation MW_Rate_Master rows, else the owner table), with
+	// where they came from; WageRatesGap says why there are none.
+	WageRates    []map[string]string
+	WageRatesRef string
+	WageRatesGap string
 }
 
 // Value is an effective value and where it came from.
@@ -520,6 +526,12 @@ func Resolve(src Source, cal *Calendar) Effective {
 			e.ListSources["holidays"] = "calendar: " + cal.Label
 			def("calendar_year", strconv.Itoa(cal.Year), "calendar")
 		}
+	}
+	if _, ok := e.Lists["wage_rates"]; !ok && len(src.WageRates) > 0 {
+		e.Lists["wage_rates"] = src.WageRates
+		e.ListSources["wage_rates"] = "rates: " + src.WageRatesRef
+	} else if !ok && src.WageRatesGap != "" {
+		e.ListSources["wage_rates"] = "gap: " + src.WageRatesGap
 	}
 	if _, ok := e.Lists["workers"]; !ok && len(src.DatasetWorkers) > 0 {
 		var rows []map[string]string

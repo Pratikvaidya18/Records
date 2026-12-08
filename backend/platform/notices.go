@@ -32,6 +32,7 @@ import (
 	"sync"
 	"time"
 
+	"interim-registers/compliance"
 	"interim-registers/notices"
 	"interim-registers/workforce"
 )
@@ -360,11 +361,14 @@ func (s *Server) noticeSource(orgID string, loc workforce.Location) (notices.Sou
 	if r, ok := st.data(orgID, loc.ID); ok {
 		src.Data = r.Data
 	}
+	today := s.now().Format("2006-01-02")
+	if len(src.Data.Lists["wage_rates"]) == 0 {
+		src.WageRates, src.WageRatesRef, src.WageRatesGap = s.noticeWageRates(orgID, loc, today)
+	}
 	dss, err := s.repo.ListDatasets(orgID)
 	if err != nil {
 		return src, err
 	}
-	today := s.now().Format("2006-01-02")
 	for i := len(dss) - 1; i >= 0; i-- { // newest first
 		ds := dss[i]
 		var workers []map[string]string
@@ -921,4 +925,46 @@ func (s *Server) handleNoticePackFile(w http.ResponseWriter, r *http.Request, p 
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(body)
 	return nil
+}
+
+// noticeWageRates fills the notices' wage-rate tables when the location's
+// notice data has none: the organisation's MW_Rate_Master rows for the
+// location's state and minimum-wage zone in force today, else the owner
+// minimum-wage table when it settles one rate per skill category
+// (compliance.NoticeWageRates). Otherwise it returns why the table is blank.
+func (s *Server) noticeWageRates(orgID string, loc workforce.Location, today string) ([]map[string]string, string, string) {
+	if m, ok := s.orgMasters(orgID); ok {
+		var rows []map[string]string
+		for _, r := range m.MWRates {
+			if !strings.EqualFold(strings.TrimSpace(r.State), strings.TrimSpace(loc.State)) ||
+				r.Zone != "" && !strings.EqualFold(strings.TrimSpace(r.Zone), strings.TrimSpace(loc.MWZone)) ||
+				r.EffectiveFrom == "" || r.EffectiveFrom > today || r.EffectiveTo != "" && r.EffectiveTo < today ||
+				r.MWRateMonthly == "" && r.MWRateDaily == "" {
+				continue
+			}
+			cat := r.SkillCategory
+			if r.ScheduledEmployment != "" {
+				cat = r.ScheduledEmployment + " — " + cat
+			}
+			rows = append(rows, map[string]string{"category": cat, "total_day": r.MWRateDaily, "total_month": r.MWRateMonthly})
+		}
+		if len(rows) > 0 {
+			sort.SliceStable(rows, func(i, j int) bool { return rows[i]["category"] < rows[j]["category"] })
+			return rows, fmt.Sprintf("the organisation's MW_Rate_Master (%s%s, in force on %s)", loc.State, zoneSuffix(loc.MWZone), today), ""
+		}
+	}
+	shops := false
+	for _, t := range loc.EstablishmentTypes {
+		if t == "shop" || t == "commercial" {
+			shops = true
+		}
+	}
+	return compliance.NoticeWageRates(loc.State, loc.MWZone, shops, today)
+}
+
+func zoneSuffix(z string) string {
+	if z = strings.TrimSpace(z); z != "" {
+		return ", " + z
+	}
+	return ""
 }
