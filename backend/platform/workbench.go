@@ -1386,6 +1386,11 @@ func (s *Server) handleWBSaveDraft(w http.ResponseWriter, r *http.Request, p par
 	values := map[string]string{}
 	for k, v := range in.Values {
 		if !known[k] {
+			for _, t := range f.Tables {
+				if t.ID == k { // a table's rows go in table_rows, not values
+					return errf(http.StatusUnprocessableEntity, "unknown_field", "%q is a table of %s, not a field: send its rows in table_rows", k, f.ID)
+				}
+			}
 			return errf(http.StatusUnprocessableEntity, "unknown_field", "%q is not a field of %s", k, f.ID)
 		}
 		v = strings.TrimSpace(v)
@@ -1538,7 +1543,11 @@ func (s *Server) handleWBRefreshPrefill(w http.ResponseWriter, r *http.Request, 
 var wbFileNameRe = regexp.MustCompile(`[^A-Za-z0-9._-]+`)
 
 func (s *Server) wbFilePath(orgID, draftID, genID string) (string, error) {
-	for _, id := range []string{orgID, draftID, genID} {
+	// The Karma desk org has a fixed id (validOrgID); draft and file ids are generated.
+	if !validOrgID(orgID) {
+		return "", fmt.Errorf("platform: invalid workbench artefact id %q", orgID)
+	}
+	for _, id := range []string{draftID, genID} {
 		if !validID(id) {
 			return "", fmt.Errorf("platform: invalid workbench artefact id %q", id)
 		}
