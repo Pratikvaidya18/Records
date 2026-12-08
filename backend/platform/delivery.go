@@ -313,7 +313,7 @@ func (s *Server) handleListReceipts(w http.ResponseWriter, r *http.Request, _ pa
 // recordMemberReceipt logs a signed-in member's download.
 func (s *Server) recordMemberReceipt(a *authCtx, r *http.Request, typ, id, sha string, approved bool) {
 	_ = s.repo.AddReceipt(DeliveryReceipt{ID: newID("rcp_"), OrgID: a.Org.ID, SubjectType: typ, SubjectID: id, ArtefactSHA256: sha,
-		Who: a.User.ID, WhoLabel: a.User.Name, Channel: "member", IPHash: ipHash(a.Org.ID, clientIP(r)), At: s.now(), Approved: approved})
+		Who: a.User.ID, WhoLabel: a.User.Name, Channel: "member", IPHash: ipHash(a.Org.ID, s.clientIP(r)), At: s.now(), Approved: approved})
 }
 
 // ---------- public link handlers ----------
@@ -323,7 +323,7 @@ func (s *Server) recordMemberReceipt(a *authCtx, r *http.Request, typ, id, sha s
 func (s *Server) sharedLink(w http.ResponseWriter, r *http.Request, token string) (DeliveryLink, *apiError) {
 	now := s.now()
 	lim := s.sharedLimiter()
-	if !lim.allow(now, "ip|"+clientIP(r), sharedPerIPPerMinute) {
+	if !lim.allow(now, "ip|"+s.clientIP(r), sharedPerIPPerMinute) {
 		w.Header().Set("Retry-After", "60")
 		return DeliveryLink{}, errf(http.StatusTooManyRequests, "rate_limited", "too many requests; try again in a minute")
 	}
@@ -402,7 +402,7 @@ func (s *Server) handleSharedDownload(w http.ResponseWriter, r *http.Request, p 
 		who, label = l.Recipient.UserID, l.Recipient.Name+" (member, by link)"
 	}
 	if err := s.repo.AddReceipt(DeliveryReceipt{ID: newID("rcp_"), OrgID: l.OrgID, LinkID: l.ID, SubjectType: l.SubjectType, SubjectID: l.SubjectID,
-		ArtefactSHA256: sub.ArtefactSHA, Who: who, WhoLabel: label, Channel: "link", IPHash: ipHash(l.OrgID, clientIP(r)), At: now, Approved: true}); err != nil {
+		ArtefactSHA256: sub.ArtefactSHA, Who: who, WhoLabel: label, Channel: "link", IPHash: ipHash(l.OrgID, s.clientIP(r)), At: now, Approved: true}); err != nil {
 		return repoErr(err) // no receipt, no download
 	}
 	_, _ = s.repo.UpdateDeliveryLink(l.OrgID, l.ID, func(x *DeliveryLink) error { x.Downloads++; x.LastAccess = &now; return nil })

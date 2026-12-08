@@ -70,6 +70,7 @@ func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), 
 		DatabaseURL:      databaseDSN(getenv),
 		Clock:            time.Now,
 		SecureCookies:    getenv("RECORDS_SECURE_COOKIES") == "true",
+		TrustedProxies:   strings.Split(getenv("RECORDS_TRUSTED_PROXIES"), ","),
 		TestModePayments: testPayments,
 	}, lib, renderer, engine)
 	if err != nil {

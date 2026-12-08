@@ -18,6 +18,11 @@ services:
       # with networking disabled; see docs/project/DECISIONS.md D-010.
       RECORDS_CHROMIUM_NO_SANDBOX: "acknowledged-controlled-html"
       RECORDS_SECURE_COOKIES: "false" # "true" once served over HTTPS
+      # The proxy in front (host nginx through the loopback-only port above, or a
+      # proxy container on this compose network) reaches the app from a Docker
+      # bridge address. Only these peers may set X-Real-IP / X-Forwarded-For;
+      # the proxy must overwrite X-Real-IP with the real client address.
+      RECORDS_TRUSTED_PROXIES: "172.16.0.0/12"
     volumes: ["records-data:/data"]
     init: true
     read_only: true

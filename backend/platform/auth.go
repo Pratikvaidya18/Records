@@ -7,7 +7,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"net"
 	"net/http"
 	"net/mail"
 	"os"
@@ -142,16 +141,6 @@ func (l *loginLimiter) success(key string) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	delete(l.m, key)
-}
-
-func clientIP(r *http.Request) string {
-	// RemoteAddr only: forwarded headers are spoofable unless a trusted
-	// proxy is configured, which is the integrator's concern.
-	host, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		return r.RemoteAddr
-	}
-	return host
 }
 
 // ---------- sessions ----------
@@ -420,7 +409,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request, _ params, _
 	// The per-account lock is keyed by email and client IP together, so a
 	// third party cannot keep someone else's account locked from elsewhere;
 	// the per-IP lock still bounds guessing across many accounts.
-	ip := clientIP(r)
+	ip := s.clientIP(r)
 	emailKey, ipKey := "email:"+email+"|ip:"+ip, "ip:"+ip
 	if d := s.limiter.blockedFor(emailKey, ipKey); d > 0 {
 		w.Header().Set("Retry-After", strconv.Itoa(int(d.Seconds()+0.999)))
@@ -501,7 +490,7 @@ func (s *Server) handleForgotPassword(w http.ResponseWriter, r *http.Request, _ 
 	if e := decodeJSON(r, &req); e != nil {
 		return e
 	}
-	ip := clientIP(r)
+	ip := s.clientIP(r)
 	if d := s.limiter.blockedFor("reset:" + ip); d > 0 {
 		w.Header().Set("Retry-After", strconv.Itoa(int(d.Seconds()+0.999)))
 		return errf(http.StatusTooManyRequests, "rate_limited", "too many reset requests; try again later")
@@ -539,7 +528,7 @@ func (s *Server) handleResetPassword(w http.ResponseWriter, r *http.Request, _ p
 	if e := decodeJSON(r, &req); e != nil {
 		return e
 	}
-	ip := clientIP(r)
+	ip := s.clientIP(r)
 	if d := s.limiter.blockedFor("reset-try:" + ip); d > 0 {
 		w.Header().Set("Retry-After", strconv.Itoa(int(d.Seconds()+0.999)))
 		return errf(http.StatusTooManyRequests, "rate_limited", "too many reset attempts; try again later")
