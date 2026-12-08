@@ -168,7 +168,12 @@ func (s *Server) applyGrant(a *authCtx) {
 }
 
 func (s *Server) overlayTicks(a *authCtx, g uamGrant) {
+	// Rows share capabilities (output.create is on RUN11, reg.one, reg.bulk,
+	// xls.approve…). A capability is granted when ANY ticked row names it,
+	// and removed only when an unticked row names it and no ticked row does,
+	// so unticking one sub-row never takes away what another ticked row gives.
 	allOn := true
+	granted, revoked := map[string]bool{}, map[string]bool{}
 	for _, row := range uamRows {
 		ticks := g.Ticks[row.ID]
 		if ticks == nil {
@@ -183,15 +188,21 @@ func (s *Server) overlayTicks(a *authCtx, g uamGrant) {
 				allOn = false
 			}
 		}
-		if on {
-			for _, c := range row.Caps {
-				a.caps[c] = true
-			}
-		} else {
-			for _, c := range row.Caps {
-				delete(a.caps, c)
+		for _, c := range row.Caps {
+			if on {
+				granted[c] = true
+			} else {
+				revoked[c] = true
 			}
 		}
+	}
+	for c := range revoked {
+		if !granted[c] {
+			delete(a.caps, c)
+		}
+	}
+	for c := range granted {
+		a.caps[c] = true
 	}
 	// Every tick on is the whole product, including capabilities that
 	// belong to a screen but are not named on its row.
