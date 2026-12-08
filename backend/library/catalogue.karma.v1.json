@@ -14628,7 +14628,7 @@
           "label": "Column1",
           "group": "",
           "number": "(1)",
-          "binding": "calc.serial",
+          "binding": "blank_by_design",
           "confidence": 0.0,
           "cell": "A11",
           "col": 1
@@ -14638,7 +14638,7 @@
           "label": "Column2",
           "group": "",
           "number": "(2)",
-          "binding": "emp.code",
+          "binding": "blank_by_design",
           "confidence": 0.0,
           "cell": "B11",
           "col": 2
@@ -14648,7 +14648,7 @@
           "label": "Column3",
           "group": "",
           "number": "(3)",
-          "binding": "emp.doj",
+          "binding": "blank_by_design",
           "confidence": 0.0,
           "cell": "C11",
           "col": 3
@@ -14658,7 +14658,7 @@
           "label": "Sickness and accidents",
           "group": "",
           "number": "(4)",
-          "binding": "leave.SL",
+          "binding": "blank_by_design",
           "confidence": 0.0,
           "cell": "D11",
           "col": 4
@@ -14668,7 +14668,7 @@
           "label": "Authorized Leave",
           "group": "",
           "number": "(5)",
-          "binding": "leave.EL",
+          "binding": "blank_by_design",
           "confidence": 0.0,
           "cell": "E11",
           "col": 5
@@ -14748,7 +14748,7 @@
           "label": "Date of Discharge",
           "group": "",
           "number": "(13)",
-          "binding": "emp.dol",
+          "binding": "blank_by_design",
           "confidence": 0.0,
           "cell": "M11",
           "col": 13
