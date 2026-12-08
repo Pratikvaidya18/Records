@@ -134,13 +134,15 @@ func writeScreenRows(ctx context.Context, tx pgx.Tx, st *fileState) error {
 				if law != "dpdp" && law != "gdpr" || c.Purpose == "" || c.GrantedAt.IsZero() {
 					continue
 				}
-				id := c.ID
-				if id == "" {
+				cid := c.ID
+				if cid == "" {
 					sum := sha256.Sum256([]byte(u.ID + "|" + c.Purpose + "|" + law + "|" + c.GrantedAt.UTC().Format(time.RFC3339Nano)))
-					id = hex.EncodeToString(sum[:16])
+					cid = hex.EncodeToString(sum[:16])
 				}
+				// id is the user row the email resolved to (above), which may
+				// be older than u.ID: the consent belongs to that row.
 				if _, err := tx.Exec(ctx, `INSERT INTO records.consent (tenant_id, id, user_id, purpose, law, granted_at, withdrawn_at) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT DO NOTHING`,
-					o.ID, id, u.ID, c.Purpose, law, c.GrantedAt, c.WithdrawnAt); err != nil {
+					o.ID, cid, id, c.Purpose, law, c.GrantedAt, c.WithdrawnAt); err != nil {
 					return fmt.Errorf("consent %s: %w", u.ID, err)
 				}
 			}
