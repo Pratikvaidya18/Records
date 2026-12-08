@@ -242,7 +242,7 @@ var (
 	earnKeys   = set(workforce.EarningKeys...)
 	deductKeys = set(workforce.DeductionKeys...)
 	leaveKeys  = set("EL", "CL", "SL", "ML", "other")
-	locFields  = set("name", "address", "state", "city", "zone", "pin", "principal_employer", "contractor", "nature_of_work", "headcount", "manager_name")
+	locFields  = set("name", "establishment", "establishment_address", "address", "state", "city", "zone", "pin", "principal_employer", "contractor", "nature_of_work", "headcount", "manager_name")
 	calcKeys   = set("serial", "period", "total_earnings", "total_deductions", "basic_da",
 		"age", "age_sex", "name_address", "period_from", "period_to", "period_wages", "ot_hours_wages", "count_men", "count_women",
 		"period_from_to", "allowances", "home_state_district", "displacement_paid", "journey_paid",

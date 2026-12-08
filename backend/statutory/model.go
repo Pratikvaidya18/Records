@@ -209,6 +209,13 @@ func (r *resolver) header(b string) (string, int) {
 		return r.countGender("F"), resOK
 	case b == "loc.name_address":
 		return joinNonEmpty(", ", loc.Name, loc.Address), resOK
+	case b == "loc.establishment":
+		// "Name of the establishment": the employer's name (the client's
+		// legal name for a consultant, employerOrg in platform), with the
+		// place when it is a separate site label.
+		return establishmentName(org.Name, loc.Name), resOK
+	case b == "loc.establishment_address":
+		return joinNonEmpty(", ", establishmentName(org.Name, loc.Name), loc.Address), resOK
 	case strings.HasPrefix(b, "loc.registrations."):
 		return loc.Registrations[strings.TrimPrefix(b, "loc.registrations.")], resOK
 	case strings.HasPrefix(b, "loc."):
@@ -1500,4 +1507,29 @@ func isMigrantRegister(e workforce.FormatEntry) bool {
 		}
 	}
 	return false
+}
+
+// establishmentName is the employer's name followed by the site label in
+// brackets ("Acme Retail Pvt Ltd (Bengaluru HQ office)"); either alone when
+// the other is blank or repeats it.
+func establishmentName(employer, site string) string {
+	employer, site = strings.TrimSpace(employer), strings.TrimSpace(site)
+	switch {
+	case employer == "":
+		return site
+	case site == "" || strings.EqualFold(site, employer) || strings.Contains(strings.ToLower(employer), strings.ToLower(site)):
+		return employer
+	case strings.Contains(strings.ToLower(site), strings.ToLower(coreName(employer))):
+		return site // the site label already names the employer
+	}
+	return employer + " (" + site + ")"
+}
+
+// coreName drops a trailing bracketed note ("Acme Ltd (SYNTHETIC)" → "Acme Ltd").
+func coreName(s string) string {
+	s = strings.TrimSpace(s)
+	if i := strings.LastIndex(s, " ("); i > 0 && strings.HasSuffix(s, ")") {
+		return strings.TrimSpace(s[:i])
+	}
+	return s
 }

@@ -63,7 +63,7 @@ var fieldLabels = map[string]string{
 	"calc.age_sex": "Age and sex", "calc.name_address": "Name and address", "calc.period_from": "Wage period from", "calc.period_to": "Wage period to",
 	"calc.period_from_to": "Wage period (from – to)", "calc.allowances": "Allowances (sum supplied)", "calc.count_men": "Number of men employed",
 	"calc.count_women": "Number of women employed", "calc.period_wages": "Wage period and wages payable", "calc.ot_hours_wages": "Overtime hours and wages",
-	"loc.name": "Establishment name", "loc.address": "Establishment address", "loc.state": "State", "loc.city": "City",
+	"loc.name": "Location (site) name", "loc.establishment": "Name of the establishment (employer and site)", "loc.establishment_address": "Name and address of the establishment", "loc.address": "Establishment address", "loc.state": "State", "loc.city": "City",
 	"loc.principal_employer": "Principal employer", "loc.contractor": "Contractor", "loc.nature_of_work": "Nature of work",
 	"loc.manager_name": "Manager / employer name", "loc.headcount": "Headcount", "org.name": "Organisation name",
 	"sign.employee": "Signature or thumb impression of employee", "sign.employer": "Signature of employer",
