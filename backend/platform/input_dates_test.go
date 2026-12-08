@@ -128,6 +128,10 @@ func TestLeaveHalfDays(t *testing.T) {
 				t.Fatalf("errors %+v", errs)
 			}
 			m := pu.months[0]
+			// how the muster was completed is a data note, never the printed Remarks
+			if m.Remarks != "" {
+				t.Fatalf("Remarks %q: the muster-completion note must not print as a remark", m.Remarks)
+			}
 			if m.LeaveDays["CL"] != c.cl {
 				t.Fatalf("CL days %q want %q (%+v)", m.LeaveDays["CL"], c.cl, m.LeaveDays)
 			}

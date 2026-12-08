@@ -1388,10 +1388,12 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 				continue
 			}
 			if note != "" {
-				if m.Remarks != "" {
-					m.Remarks += " "
+				// How the muster was completed is a data note, not the
+				// employer's remark: it is kept off the printed Remarks.
+				if m.MusterNote != "" {
+					m.MusterNote += " "
 				}
-				m.Remarks += note
+				m.MusterNote += note
 			}
 		}
 	}

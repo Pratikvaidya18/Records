@@ -183,6 +183,10 @@ type MonthRecord struct {
 	// LeaveHalfDay names the leave type of a half-day leave (the attendance
 	// mark is HD): day of month ("12") → leave type ("CL").
 	LeaveHalfDay map[string]string `json:"leave_half_day,omitempty"`
+	// MusterNote says how the day marks were completed from a leave
+	// register (weekly offs, present days, the difference with the wage
+	// row). Not printed: Remarks is the employer's own column.
+	MusterNote string `json:"muster_note,omitempty"`
 	// Labour Code wage-register facts (optional; blank = not supplied).
 	WagePeriodKind string            `json:"wage_period_kind,omitempty"` // duration of payment of wages: monthly | fortnightly | weekly | daily | piece_rated
 	PaymentRef     string            `json:"payment_ref,omitempty"`      // receipt by employee / bank transaction ID
