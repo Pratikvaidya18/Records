@@ -36,6 +36,17 @@ func viewMember(u User, orgKind string) memberView {
 	return v
 }
 
+// viewMemberIn is viewMember with the org's custom role labels.
+func (s *Server) viewMemberIn(u User, a *authCtx) memberView {
+	v := viewMember(u, a.Org.Kind)
+	if _, ok := roleTable[u.Role]; !ok && u.Role != "" {
+		if c, ok := s.readCustomRole(a.Org.ID, u.Role); ok {
+			v.RoleLabel = c.Label
+		}
+	}
+	return v
+}
+
 func (s *Server) handleRoles(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	out := []roleDef{}
 	for _, id := range roleOrder {
@@ -74,7 +85,7 @@ func (s *Server) handleListMembers(w http.ResponseWriter, r *http.Request, _ par
 	}
 	out := []memberView{}
 	for _, u := range us {
-		out = append(out, viewMember(u, a.Org.Kind))
+		out = append(out, s.viewMemberIn(u, a))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": out})
 	return nil
@@ -154,7 +165,7 @@ func (s *Server) handleCreateMember(w http.ResponseWriter, r *http.Request, _ pa
 		return repoErr(err)
 	}
 	s.queueLetter(a.Org.ID, u, "email_welcome_v1", map[string]string{"org": a.Org.Name, "link": alertsBaseURL() + "/records"})
-	writeJSON(w, http.StatusCreated, viewMember(u, a.Org.Kind))
+	writeJSON(w, http.StatusCreated, s.viewMemberIn(u, a))
 	return nil
 }
 
@@ -218,7 +229,7 @@ func (s *Server) handleUpdateMember(w http.ResponseWriter, r *http.Request, p pa
 	if err := s.repo.PutUser(*u); err != nil {
 		return repoErr(err)
 	}
-	writeJSON(w, http.StatusOK, viewMember(*u, a.Org.Kind))
+	writeJSON(w, http.StatusOK, s.viewMemberIn(*u, a))
 	return nil
 }
 

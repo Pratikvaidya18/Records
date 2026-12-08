@@ -154,6 +154,7 @@ func (s *Server) applyGrant(a *authCtx) {
 	if a == nil || a.User.ID == "" {
 		return
 	}
+	s.resolveCustomRole(a)
 	path := s.uamPath(a.Org.ID, a.User.ID)
 	if _, err := os.Stat(path); err != nil {
 		if c, ok := s.readCustomRole(a.Org.ID, a.User.Role); ok {
@@ -165,6 +166,25 @@ func (s *Server) applyGrant(a *authCtx) {
 	g := s.readGrant(a.Org.ID, a.User.ID)
 	s.overlayTicks(a, g)
 	a.Notify = g.Notify
+}
+
+// resolveCustomRole gives a user whose role is one of the org's custom roles
+// (Members → Save as role) that role's identity: its label, the workspace
+// of the org's kind, and the two capabilities every signed-in role has
+// (workspace.read, context.set — no access row carries them). Its ticks are
+// then overlaid by applyGrant on every request, so the backend, not only the
+// menu, enforces a custom role on every capability-guarded route.
+func (s *Server) resolveCustomRole(a *authCtx) {
+	if a == nil || a.Role.ID != "" || a.User.Role == "" {
+		return
+	}
+	c, ok := s.readCustomRole(a.Org.ID, a.User.Role)
+	if !ok {
+		return
+	}
+	ws := roleTable[defaultAdminRole(a.Org.Kind)].Workspace
+	a.Role = roleDef{ID: c.ID, Label: c.Label, Workspace: ws, OrgKinds: []string{a.Org.Kind}}
+	a.caps["workspace.read"], a.caps["context.set"] = true, true
 }
 
 func (s *Server) overlayTicks(a *authCtx, g uamGrant) {
@@ -324,17 +344,12 @@ func (s *Server) handleUAMRolePut(w http.ResponseWriter, r *http.Request, _ para
 	if in.ID == "" {
 		in.ID = "role_" + newID("")[4:]
 	}
-	if !safeScopeID(in.ID) && !roleTable[in.ID].Admin && roleTable[in.ID].ID == "" {
-		// built-in ids are allowed so an org can overlay a built-in role
+	// letters, digits, hyphen and underscore only (it names a file); a
+	// built-in id is allowed so an org can overlay a built-in role.
+	if !safeScopeID(in.ID) {
+		return errf(http.StatusBadRequest, "invalid_id", "role id may contain letters, digits, hyphen and underscore")
 	}
 	id := in.ID
-	for _, r := range id {
-		if r < 'a' || r > 'z' && (r < '0' || r > '9') && r != '_' && r != '-' {
-			if !(r >= 'A' && r <= 'Z') {
-				return errf(http.StatusBadRequest, "invalid_id", "role id may contain letters, digits, hyphen and underscore")
-			}
-		}
-	}
 	if err := os.MkdirAll(s.rolesDir(a.Org.ID), 0o700); err != nil {
 		return storageErr(err)
 	}
