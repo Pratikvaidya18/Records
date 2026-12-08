@@ -261,7 +261,37 @@ func (d *wbData) genderGroup(e workforce.Employee) (string, string) {
 type wbFilter func(e workforce.Employee) bool
 
 func wbFilterFor(name string) (wbFilter, string) {
+	// Compound filter: parts joined by "+", all must hold, e.g.
+	// "direct+skill=highly_skilled" or "contractor+fixed_term".
+	if strings.Contains(name, "+") {
+		var fs []wbFilter
+		var desc []string
+		for _, part := range strings.Split(name, "+") {
+			f, d := wbFilterFor(part)
+			if f == nil {
+				return nil, ""
+			}
+			fs, desc = append(fs, f), append(desc, d)
+		}
+		return func(e workforce.Employee) bool {
+			for _, f := range fs {
+				if !f(e) {
+					return false
+				}
+			}
+			return true
+		}, strings.Join(desc, "")
+	}
+	if sk, ok := strings.CutPrefix(name, "skill="); ok {
+		label := map[string]string{"highly_skilled": "highly skilled ", "skilled": "skilled ", "semi_skilled": "semi-skilled ", "unskilled": "unskilled "}[sk]
+		if label == "" {
+			return nil, ""
+		}
+		return func(e workforce.Employee) bool { return e.SkillCategory == sk }, label
+	}
 	switch name {
+	case "fixed_term":
+		return func(e workforce.Employee) bool { return e.Nature == "fixed_term" }, "fixed-term "
 	case "", "all":
 		return func(workforce.Employee) bool { return true }, ""
 	case "direct":
@@ -358,6 +388,19 @@ func (d *wbData) aggregate(metric, filter, group string) wbAgg {
 	f, fdesc := wbFilterFor(filter)
 	if f == nil {
 		return wbAgg{missing: "unknown filter"}
+	}
+	if strings.Contains(filter, "skill=") {
+		// A record without a skill category cannot be placed in a column:
+		// never count it silently in none.
+		n := 0
+		for _, m := range d.records {
+			if e, ok := d.emps[m.EmployeeCode]; ok && e.SkillCategory == "" {
+				n++
+			}
+		}
+		if n > 0 {
+			return wbAgg{missing: fmt.Sprintf("cannot split by skill category: skill category missing on %d month records", n)}
+		}
 	}
 	recs, why := d.recordsFor(f, group)
 	if why != "" {
@@ -768,14 +811,10 @@ func wbBindings(formID string) (map[string]string, map[string][]string) {
 		b["E27"] = "ds.headcount:women"
 		b["C56"] = "loc.city"
 	case "C-OSH-XVII", "C-SS-XXIII":
+		// The two templates place the same items one row apart (Part A
+		// starts at row 16 in OSH XVII, row 17 in SS XXIII), so every other
+		// field is bound by its label in wbAnnualReturnLabels.
 		b["A5"] = "period.year"
-		b["O16"] = "loc.reg:lin"
-		b["O17"] = "period.from_to"
-		b["O18"] = "loc.name"
-		b["O22"] = "loc.address"
-		b["O24"] = "loc.city"
-		b["O25"] = "loc.state"
-		b["O26"] = "loc.pin"
 	case "C-OSH-XVIII":
 		b["H7"] = "loc.contractor"
 		b["H8"] = "loc.principal_employer"
@@ -878,6 +917,10 @@ func (s *Server) wbLoadData(orgID string, f wbForm, locationID, period string) (
 // computePrefill resolves every binding of the form.
 func wbComputePrefill(f wbForm, d *wbData) (map[string]wbPrefill, map[string]string, map[string][]string) {
 	fb, tb := wbBindings(f.ID)
+	if f.ID == "C-OSH-XVII" || f.ID == "C-SS-XXIII" {
+		wbAnnualReturnLabels(f, fb)
+		wbEmploymentMatrix(f, fb)
+	}
 	pre := map[string]wbPrefill{}
 	why := map[string]string{}
 	for _, fl := range f.Fields {
@@ -1665,4 +1708,79 @@ func (s *Server) registerWorkbenchRoutes() {
 	rt.addCap("POST", "/workbench/drafts/{id}/prefill", "return.write", s.handleWBRefreshPrefill)
 	rt.addCap("POST", "/workbench/drafts/{id}/generate", "output.create", s.handleWBGenerateDraft)
 	rt.addCap("GET", "/workbench/drafts/{id}/files/{gen}", "output.read", s.handleWBDraftFile)
+}
+
+// wbEmploymentMatrix binds Part C "Employment" of the Labour Code annual
+// return (OSH Form XVII / SS Form XXIII): rows (i) maximum employed on any
+// day, (ii) average employed, (iii) maximum inter-State migrant workers and
+// (iv) fixed-term employees engaged, each split by directly employed /
+// through contractor, skill category and M / F / T, with grand totals. The
+// cells are read from the form's field labels, so a template change that
+// moves them cannot bind a wrong cell.
+func wbEmploymentMatrix(f wbForm, b map[string]string) {
+	rows := []struct{ prefix, metric, filter string }{
+		{"(i) Maximum No. of employees employed in the establishment in any day during the year — ", "max_daily", ""},
+		{"(ii) Average No. of employees employed in the establishment during the year (No. to be indicated) — ", "avg_daily", ""},
+		{"(iii) Maximum number of Migrant Worker during the year (Section 59 of OSH&WC Code) — ", "max_daily", "migrant"},
+		{"(iv) Number of fixed term employee engaged — ", "headcount", "fixed_term"},
+	}
+	engage := map[string]string{"Directly employed": "direct", "Employed through Contractor": "contractor"}
+	skill := map[string]string{"Highly Skilled": "highly_skilled", "Skilled": "skilled", "Semi-Skilled": "semi_skilled", "Un-Skilled": "unskilled"}
+	gender := map[string]string{"M": "men", "F": "women", "T": "total"}
+	for _, fl := range f.Fields {
+		for _, r := range rows {
+			rest, ok := strings.CutPrefix(fl.Label, r.prefix)
+			if !ok {
+				continue
+			}
+			col, g, ok := strings.Cut(rest, " / ")
+			grp := gender[g]
+			if !ok || grp == "" {
+				continue
+			}
+			var parts []string
+			if r.filter != "" {
+				parts = append(parts, r.filter)
+			}
+			if col != "Grand Total" {
+				eng, sk, ok := strings.Cut(col, " - ")
+				if !ok || engage[eng] == "" || skill[sk] == "" {
+					continue
+				}
+				parts = append(parts, engage[eng], "skill="+skill[sk])
+			}
+			filter := strings.Join(parts, "+")
+			if filter == "" {
+				b[fl.ID] = "ds." + r.metric + ":" + grp
+			} else {
+				b[fl.ID] = "ds." + r.metric + ":" + filter + ":" + grp
+			}
+		}
+	}
+}
+
+// wbAnnualReturnLabels binds the identification items of the Labour Code
+// annual return (OSH Form XVII / SS Form XXIII) by their printed label.
+func wbAnnualReturnLabels(f wbForm, b map[string]string) {
+	byLabel := map[string]string{
+		"1. Labour Identification Number [EPFO, ESIC, MCA, MoLE (LIN)]":      "loc.reg:lin",
+		"2. Period of the Return From - To (Period should be calendar year)": "period.from_to",
+		"3. Name of the Establishment":                                       "loc.name",
+		"7. Premise name":                                                    "loc.address",
+		"9. District":                                                        "loc.city",
+		"10. State":                                                          "loc.state",
+		"11. Pin Code":                                                       "loc.pin",
+		"1. Name of the principal employer:":                                 "loc.principal_employer",
+		"2. Name of the establishment:":                                      "loc.name",
+		"3. Registration number (LIN) of the establishment:":                 "loc.reg:lin",
+		"Year:":                "period.year",
+		"LIN:(Auto-Populated)": "loc.reg:lin",
+		"EPF Code No. (Auto-Populated)(Editable):": "loc.reg:pf_code",
+		"ESI Code No.(Auto-Populated)(Editable):":  "loc.reg:esi_code",
+	}
+	for _, fl := range f.Fields {
+		if k, ok := byLabel[strings.TrimSpace(fl.Label)]; ok {
+			b[fl.ID] = k
+		}
+	}
 }
