@@ -76,13 +76,27 @@ func TestAccidentsSheetNARowsAndConditionalDate(t *testing.T) {
 	if acc := pu.months[0].Accidents; len(acc) != 1 || acc[0].Nature != "Sprain" {
 		t.Fatalf("accident %+v", acc)
 	}
-	// a malformed date on a recorded accident is still an error
+	// a malformed date on a recorded accident is an intake note: the accident
+	// stays on the register without a date and the advisory lists the note
 	raw["Accidents"] = rawOf("Accidents",
 		[]string{"employee_code", "location_name", "period", "date", "nature"},
 		[]string{"S1", "Synthetic site", "2026-09", "yesterday", "Sprain"},
 	)
-	if _, errs = parseUpload(raw, nil, "test", false); len(errs) != 1 || errs[0].Column != "date" {
-		t.Fatalf("bad date: %+v", errs)
+	pu, errs = parseUpload(raw, nil, "test", false)
+	if len(errs) != 0 {
+		t.Fatalf("bad date refused (should be a note): %+v", errs)
+	}
+	if acc := pu.months[0].Accidents; len(acc) != 1 || acc[0].Date != "" {
+		t.Fatalf("accident %+v", acc)
+	}
+	found := false
+	for _, n := range pu.notes {
+		if n.Sheet == "Accidents" && n.Column == "date" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("no note for the unreadable accident date: %+v", pu.notes)
 	}
 }
 
@@ -97,8 +111,13 @@ func TestAccidentPackIsAdvisory(t *testing.T) {
 			t.Fatalf("accident pack %v", p)
 		}
 	}
-	if _, ok := packStatus([]map[string]any{{"data_type": "employee"}, {"data_type": "earnings"}}, nil); ok {
-		t.Fatal("missing attendance pack must still block unless waived")
+	// a missing attendance/leave pack is advisory too (no waive needed);
+	// the employee and earnings packs still block
+	if _, ok := packStatus([]map[string]any{{"data_type": "employee"}, {"data_type": "earnings"}}, nil); !ok {
+		t.Fatal("missing attendance pack must not block")
+	}
+	if _, ok := packStatus([]map[string]any{{"data_type": "employee"}}, nil); ok {
+		t.Fatal("missing earnings pack must still block")
 	}
 	if !strings.Contains(strings.Join(mandatoryFor(map[string]bool{"employee": true}), ","), "name") {
 		t.Fatal("employee name still required")

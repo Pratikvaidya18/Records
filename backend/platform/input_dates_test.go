@@ -134,12 +134,19 @@ func TestLeaveHalfDays(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			pu, errs := parseUpload(leaveRaw(c.row), nil, "test", false)
 			if c.errCol != "" {
-				if len(errs) == 0 {
-					t.Fatalf("want an error on %s, got none", c.errCol)
+				// advisory-only: the file is saved and the problem is an intake note
+				if len(errs) > 0 {
+					t.Fatalf("refused (should be an intake note): %+v", errs)
 				}
-				for _, e := range errs {
-					if !strings.Contains(c.errCol, e.Column) {
-						t.Fatalf("unexpected error %+v", e)
+				got := ""
+				for _, n := range pu.notes {
+					if n.Sheet == "Leave" && strings.Contains(c.errCol, n.Column) {
+						got += n.Column + " "
+					}
+				}
+				for _, col := range strings.Fields(c.errCol) {
+					if !strings.Contains(got, col) {
+						t.Fatalf("want a note on %s, got %q (%+v)", col, got, pu.notes)
 					}
 				}
 				return
@@ -185,21 +192,26 @@ func TestLeaveExcelDateTimeCell(t *testing.T) {
 }
 
 // A malformed value in a required column is reported once (its format), not
-// also as "required value is missing".
+// also as "required value is missing". On the Leave sheet it is an intake
+// note (advisory), not a refusal.
 func TestRequiredDateErrorReportedOnce(t *testing.T) {
 	raw := leaveRaw([]string{"S1", "Synthetic site", "next week", "2026-09-04", "CL", ""})
 	_, errs := parseUpload(raw, nil, "test", false)
+	if len(errs) != 0 {
+		t.Fatalf("a bad leave date is an intake note, not a refusal: %+v", errs)
+	}
+	pu, _ := parseUpload(raw, nil, "test", false)
 	n := 0
-	for _, e := range errs {
+	for _, e := range pu.notes {
 		if e.Sheet == "Leave" && e.Column == "from_date" {
 			n++
-			if strings.Contains(e.Message, "missing") {
-				t.Fatalf("format error also reported as missing: %+v", errs)
+			if strings.Contains(e.Message, "is missing") {
+				t.Fatalf("format problem also reported as missing: %+v", pu.notes)
 			}
 		}
 	}
 	if n != 1 {
-		t.Fatalf("want one from_date error, got %d: %+v", n, errs)
+		t.Fatalf("want one from_date note, got %d: %+v", n, pu.notes)
 	}
 }
 

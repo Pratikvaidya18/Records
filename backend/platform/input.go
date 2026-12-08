@@ -659,17 +659,11 @@ func structuralColumn(sheet, col string) bool {
 	return false
 }
 
-// normCell validates and normalises one cell according to its column spec.
-func normCell(c colSpec, x xcell) (string, string) {
-	v, msg, _ := normCellNote(c, x)
-	return v, msg
-}
-
-// normCellNote is normCell plus an intake note: the value was read, but
+// normCellNote is normCell (the template's exact reading) plus an intake note: the value was read, but
 // something was set aside or adjusted (a half-day marker after a date,
 // paise to three places). The note goes to the advisory; it is not an error.
 func normCellNote(c colSpec, x xcell) (string, string, string) {
-	v, msg := normCellStrict(c, x)
+	v, msg := normCell(c, x)
 	if msg == "" || x.Formula || x.Error {
 		return v, msg, ""
 	}
@@ -702,8 +696,9 @@ func normCellNote(c colSpec, x xcell) (string, string, string) {
 	return v, msg, ""
 }
 
-// normCellStrict is the template's exact reading of one cell.
-func normCellStrict(c colSpec, x xcell) (string, string) {
+// normCell validates and normalises one cell according to its column spec,
+// exactly. readSheet reads through normCellNote, which is lenient.
+func normCell(c colSpec, x xcell) (string, string) {
 	if x.Formula {
 		return "", "formulas are not accepted; paste values only"
 	}
