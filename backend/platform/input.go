@@ -46,6 +46,7 @@ type colSpec struct {
 	Units   string
 	Help    string
 	Example string
+	HalfDay bool // a date that may carry a half-day marker ("2026-09-03 Half Day"); input_dates.go
 }
 
 type sheetSpec struct {
@@ -311,10 +312,10 @@ func buildInputSheets() []sheetSpec {
 	leave := sheetSpec{Name: "Leave", Help: "Optional. Use this when the client has a leave register and no day-by-day attendance. One row is one spell: who, from which date, to which date, and their abbreviation (CL, SL, or their own). Those dates are marked on the attendance register. Every other day stays blank. A blank is not present.", Cols: []colSpec{
 		{Name: "employee_code", Req: "required", Kind: kText, Example: "EXAMPLE001"},
 		{Name: "location_name", Req: "required", Kind: kText, Example: "Example office"},
-		{Name: "from_date", Req: "required", Kind: kDate, Units: "YYYY-MM-DD", Example: "2026-09-03", Help: "First day of the leave spell."},
-		{Name: "to_date", Req: "required", Kind: kDate, Units: "YYYY-MM-DD", Example: "2026-09-04", Help: "Last day of the leave spell, inclusive."},
-		{Name: "abbreviation", Req: "required", Kind: kText, Example: "CL", Help: "The client's leave mark. It is printed on those days of the attendance register."},
-		{Name: "days", Req: "optional", Kind: kQty, Units: "days", Help: "The number of days on the client's leave register. If you fill it, it must equal the dates from start to end."},
+		{Name: "from_date", Req: "required", Kind: kDate, HalfDay: true, Units: "YYYY-MM-DD", Example: "2026-09-03", Help: "First day of the leave spell. Add \"Half Day\" (or HD, Half, 1/2) after the date when that day is a half day, e.g. 2026-09-03 Half Day."},
+		{Name: "to_date", Req: "required", Kind: kDate, HalfDay: true, Units: "YYYY-MM-DD", Example: "2026-09-04", Help: "Last day of the leave spell, inclusive. Add \"Half Day\" after the date when that day is a half day."},
+		{Name: "abbreviation", Req: "required", Kind: kText, Example: "CL", Help: "The client's leave mark. It is printed on those days of the attendance register. \"CL Half Day\" (or CL HD) makes every day of the spell a half day; a half day is marked HD on the attendance register, as on the Attendance sheet."},
+		{Name: "days", Req: "optional", Kind: kQty, Units: "days", Help: "The number of days on the client's leave register (half days count 0.5). If you fill it, it must equal the dates from start to end."},
 	}}
 	return []sheetSpec{locs, emps, monthly, att, events, accidents, maternity, bonus, leave}
 }
@@ -674,17 +675,7 @@ func normCell(c colSpec, x xcell) (string, string) {
 		s = strings.TrimSuffix(strings.TrimRight(s, "0"), ".")
 		return s, ""
 	case kDate:
-		if x.Numeric {
-			d, ok := excelSerialDate(v)
-			if !ok {
-				return "", "not a valid date"
-			}
-			return d, ""
-		}
-		if !validDate(v) {
-			return "", "date must be YYYY-MM-DD"
-		}
-		return v, ""
+		return parseDateCell(xcell{V: v, Numeric: x.Numeric}) // input_dates.go
 	case kPeriod:
 		if x.Numeric {
 			d, ok := excelSerialDate(v)
@@ -826,6 +817,7 @@ func readSheet(sh sheetSpec, raw rawSheet, el *errList) []sheetRow {
 			continue
 		}
 		vals := map[string]string{}
+		errored := map[string]bool{}
 		for i, x := range row {
 			if strings.TrimSpace(x.V) == "" && !x.Formula && !x.Error {
 				continue
@@ -842,19 +834,26 @@ func readSheet(sh sheetSpec, raw rawSheet, el *errList) []sheetRow {
 				continue
 			}
 			spec = sh.Cols[sh.col(name)]
+			if spec.HalfDay && !x.Numeric {
+				if rest, half := splitHalfDay(x.V); half {
+					x.V = rest
+					vals[name+halfDaySuffix] = "1"
+				}
+			}
 			v, msg := normCell(spec, x)
 			if msg != "" {
 				el.add(sh.Name, r+1, name, "%s", msg)
+				errored[name] = true
 				continue
 			}
 			vals[name] = v
 		}
 		for _, c := range sh.Cols {
-			if c.Req == "required" && vals[c.Name] == "" {
+			// one message per cell: a value that failed its format check
+			// is not also reported as missing
+			if c.Req == "required" && vals[c.Name] == "" && !errored[c.Name] {
 				if _, present := colIdx[c.Name]; present {
-					if _, errored := vals[c.Name]; !errored {
-						el.add(sh.Name, r+1, c.Name, "required value is missing")
-					}
+					el.add(sh.Name, r+1, c.Name, "required value is missing")
 				}
 			}
 		}
@@ -1230,10 +1229,18 @@ func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxE
 			if r.vals["employee_code"] == "" || r.vals["location_name"] == "" || r.vals["from_date"] == "" || r.vals["to_date"] == "" {
 				continue
 			}
-			mark, why := workforce.NormaliseAttendance(r.vals["abbreviation"])
+			// "CL Half Day" / "CL HD": every day of the spell is a half day.
+			abbr, allHalf := splitHalfDay(r.vals["abbreviation"])
+			mark, why := workforce.NormaliseAttendance(abbr)
+			if allHalf && abbr == "" {
+				mark, why = "HD", "" // the mark is only "Half Day"
+			}
 			if why != "" || mark == "" {
 				el.add(sh.Name, r.rowNo, "abbreviation", "the leave mark must be a short code such as CL or SL")
 				continue
+			}
+			if mark == "HD" {
+				allHalf = true
 			}
 			from, to := r.vals["from_date"], r.vals["to_date"]
 			if to < from {
@@ -1245,10 +1252,26 @@ func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxE
 				el.add(sh.Name, r.rowNo, "from_date", "a leave spell must be between 1 and 366 days")
 				continue
 			}
-			if r.vals["days"] != "" && r.vals["days"] != strconv.Itoa(len(days)) {
-				el.add(sh.Name, r.rowNo, "days", "the leave register says %s days but the dates cover %d", r.vals["days"], len(days))
+			// Half days, as on the Attendance sheet: the day is marked HD
+			// and counts 0.5 towards the leave type. A half-day marker on
+			// from_date halves the first day, on to_date the last day.
+			half := map[string]bool{}
+			for i, day := range days {
+				if allHalf || (i == 0 && r.vals["from_date"+halfDaySuffix] != "") || (i == len(days)-1 && r.vals["to_date"+halfDaySuffix] != "") {
+					half[day] = true
+				}
+			}
+			halves := 2*len(days) - len(half) // in half days
+			if r.vals["days"] != "" {
+				if got, ok := halfDays(r.vals["days"]); !ok || got != halves {
+					el.add(sh.Name, r.rowNo, "days", "the leave register says %s days but the dates cover %s", r.vals["days"], fmtHalfDays(halves))
+				}
 			}
 			for _, day := range days {
+				dayMark := mark
+				if half[day] {
+					dayMark = "HD"
+				}
 				period := day[:7]
 				i, ok := findMonth(sh.Name, sheetRow{rowNo: r.rowNo, vals: map[string]string{
 					"employee_code": r.vals["employee_code"], "location_name": r.vals["location_name"], "period": period,
@@ -1267,15 +1290,22 @@ func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxE
 					copy(att, m.Attendance)
 					m.Attendance = att
 				}
-				if cur := m.Attendance[n-1]; cur != "" && cur != mark {
-					el.add(sh.Name, r.rowNo, "from_date", "day %s is already marked %s, so %s was not written over it", day, cur, mark)
+				if cur := m.Attendance[n-1]; cur != "" && cur != dayMark {
+					el.add(sh.Name, r.rowNo, "from_date", "day %s is already marked %s, so %s was not written over it", day, cur, dayMark)
 					continue
 				}
-				m.Attendance[n-1] = mark
+				m.Attendance[n-1] = dayMark
 				if painted[mkey{m.EmployeeCode, m.LocationID, m.Period}] == nil {
 					painted[mkey{m.EmployeeCode, m.LocationID, m.Period}] = map[string]int{}
 				}
-				painted[mkey{m.EmployeeCode, m.LocationID, m.Period}][mark]++
+				if mark == "HD" { // a half day with no leave type: attendance only
+					continue
+				}
+				if half[day] {
+					painted[mkey{m.EmployeeCode, m.LocationID, m.Period}][mark]++
+				} else {
+					painted[mkey{m.EmployeeCode, m.LocationID, m.Period}][mark] += 2
+				}
 			}
 		}
 		for k, counts := range painted {
@@ -1287,9 +1317,9 @@ func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxE
 			if m.LeaveDays == nil {
 				m.LeaveDays = map[string]string{}
 			}
-			for mark, n := range counts {
+			for mark, n := range counts { // n in half days
 				if m.LeaveDays[mark] == "" {
-					m.LeaveDays[mark] = strconv.Itoa(n)
+					m.LeaveDays[mark] = fmtHalfDays(n)
 				}
 			}
 			loc := locationByID(pu, existing, m.LocationID)
