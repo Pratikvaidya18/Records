@@ -202,7 +202,7 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 	if err != nil {
 		return repoErr(err)
 	}
-	noticeRaw := takeNoticeSheets(raw)                                                                                                 // optional Notices sheet set (notices_upload.go)
+	noticeRaw := takeNoticeSheets(raw) // optional Notices sheet set (notices_upload.go)
 	inScope, outside := splitByScope(a, existing)
 	pu, errs := parseUploadScoped(raw, s.withLocationAliases(a.Org.ID, inScope), outside, s.contextEntityID(a), "upload:sha256="+sha, csvMonthly) // phase 2 A: codes and aliases (onboarding.go)
 	if len(errs) > 0 {

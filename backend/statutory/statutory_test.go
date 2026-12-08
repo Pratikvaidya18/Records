@@ -190,8 +190,9 @@ func TestFormModeCards(t *testing.T) {
 			t.Errorf("page with %d cards", n)
 		}
 	}
-	if doc.Plan.Pages[0][1] < 2 {
-		t.Error("fewer than 2 cards on the first page")
+	// one worker per page: a card is issued to that worker alone
+	if len(doc.Plan.Pages) != 25 {
+		t.Errorf("want 25 pages (one card each), got %d", len(doc.Plan.Pages))
 	}
 	if strings.Count(string(doc.HTML), `class="card"`) != 25 {
 		t.Error("card count in HTML")
