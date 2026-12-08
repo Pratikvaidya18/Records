@@ -81,6 +81,12 @@ func perWorkerPages(e workforce.FormatEntry) bool {
 	if len(e.Columns) == 0 {
 		return false
 	}
+	// A wage slip is issued to each worker (Code on Wages Central Rules
+	// r.52 Form V; Minimum Wages Rules Form XI; CLRA Rules r.78(1)(b) Form
+	// XIX): one slip per page, never a table of workers.
+	if e.Kind == "slip" {
+		return true
+	}
 	head := false
 	for _, h := range e.HeaderFields {
 		head = head || h.Binding == "emp.name"

@@ -135,6 +135,11 @@ type rowCtx struct {
 	eventType string // fine | damage | advance (event rows)
 	acc       *workforce.Accident
 	serial    int
+	// Day rows (an attendance card or attendance-cum-wage slip printing one
+	// row per day of the month, day_rows.go): the day of the row's left and
+	// right halves (0 = no such day), and whether the row starts a worker.
+	day, day2 int
+	first     bool
 }
 
 func (rc rowCtx) code() string {
@@ -148,7 +153,7 @@ func (rc rowCtx) code() string {
 }
 
 func perEmployeeBinding(b string) bool {
-	for _, p := range []string{"emp.", "month.", "earn.", "deduct.", "leave.", "calc.total_", "calc.basic_da", "calc.age", "calc.name_address",
+	for _, p := range []string{"emp.", "month.", "earn.", "deduct.", "leave.", "day.", "day2.", "calc.total_", "calc.basic_da", "calc.age", "calc.name_address",
 		"calc.period_wages", "calc.ot_hours_wages", "mat.", "rate.", "bonus.", "calc.allowances", "calc.home_state_district",
 		"calc.displacement_paid", "calc.journey_paid", "calc.year_", "calc.cal_year_", "op."} {
 		if strings.HasPrefix(b, p) {
@@ -367,6 +372,8 @@ func (r *resolver) cell(b string, rc rowCtx) (string, int) {
 		return "Y", resOK
 	case b == "calc.year_days_worked", b == "calc.year_salary_wage", b == "calc.cal_year_days_worked":
 		return r.yearTotal(b, rc), resOK
+	case dayRowBinding(b):
+		return r.dayCell(b, rc)
 	case attTimeRe.MatchString(b):
 		sm := attTimeRe.FindStringSubmatch(b)
 		n, _ := strconv.Atoi(sm[2])
@@ -592,7 +599,7 @@ func (r *resolver) knownColumnBinding(b string) bool {
 		b == "calc.displacement_paid", b == "calc.journey_paid", b == "calc.year_days_worked", b == "calc.year_salary_wage",
 		b == "calc.cal_year_days_worked":
 		return true
-	case isSignBinding(b), attDayRe.MatchString(b), attTimeRe.MatchString(b), b == blankByDesign:
+	case isSignBinding(b), attDayRe.MatchString(b), attTimeRe.MatchString(b), b == blankByDesign, dayRowBinding(b):
 		return true
 	case strings.HasPrefix(b, "op."):
 		return knownOp(b)
@@ -1074,8 +1081,23 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 		for _, c := range e.Columns {
 			hasMat = hasMat || strings.HasPrefix(c.Binding, "mat.")
 		}
+		rows, split := dayRowCounts(e, res.days)
 		for _, b := range bases {
-			ctxs = append(ctxs, rowCtx{emp: b.emp, month: b.month})
+			if rows > 0 { // one row per day of the month (day_rows.go)
+				for d := 1; d <= rows; d++ {
+					rc := rowCtx{emp: b.emp, month: b.month, first: d == 1}
+					if split == 0 || d <= split {
+						rc.day = d
+					}
+					if split > 0 && split+d <= res.days {
+						rc.day2 = split + d
+					}
+					ctxs = append(ctxs, rc)
+					refs = append(refs, b.code)
+				}
+				continue
+			}
+			ctxs = append(ctxs, rowCtx{emp: b.emp, month: b.month, first: true})
 			refs = append(refs, b.code)
 			matCase = matCase || (b.month != nil && b.month.Maternity != nil)
 		}
@@ -1114,7 +1136,7 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 		}
 		m.Rows = append(m.Rows, row)
 		m.RowRef = append(m.RowRef, refs[i])
-		if sectioned {
+		if sectioned && rc.first {
 			m.Sections = append(m.Sections, section{Start: i, Header: resolveHeader(&rc, i == 0), Ref: refs[i]})
 		}
 	}

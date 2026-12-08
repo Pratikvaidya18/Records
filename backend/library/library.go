@@ -255,9 +255,13 @@ var (
 	// leaveTaken are the leave facts read from the month's day marks:
 	// days availed, the dates as ranges, and the spell starts / ends. The
 	// type may also be "all" (any leave).
-	leaveTaken  = set("availed", "dates", "from", "to")
-	bonusFields = set("accounting_year", "eligible", "percentage", "amount", "puja_interim_paid", "net_payable", "payment_date", "remarks")
-	accFields   = set("notice_date", "notice_time", "date", "time", "place", "cause", "nature", "activity", "shift", "notice_by", "witnesses",
+	leaveTaken = set("availed", "dates", "from", "to")
+	// dayRowFields: a day-row card prints one row per day of the month
+	// (statutory/day_rows.go); day.* is the row's day, day2.* the right half
+	// of a two-up card (days 16-31).
+	dayRowFields = set("date", "in", "out", "mark")
+	bonusFields  = set("accounting_year", "eligible", "percentage", "amount", "puja_interim_paid", "net_payable", "payment_date", "remarks")
+	accFields    = set("notice_date", "notice_time", "date", "time", "place", "cause", "nature", "activity", "shift", "notice_by", "witnesses",
 		"report_date", "return_date", "days_absent", "shift_dept_occupation")
 	matFields = set("laid_off", "days_employed", "notice_date", "discharge_date", "proof_pregnancy_date", "child_birth_date", "proof_delivery_date",
 		"proof_illness_date", "advance_date", "advance_amount", "subsequent_date", "subsequent_amount", "bonus_date", "bonus_amount",
@@ -297,6 +301,8 @@ func ValidBinding(b string) bool {
 	}
 	parts := strings.Split(b, ".")
 	switch parts[0] {
+	case "day", "day2": // day rows (attendance-cum-wage slip): the row's day
+		return len(parts) == 2 && dayRowFields[parts[1]]
 	case "emp":
 		return len(parts) == 2 && empFields[parts[1]]
 	case "month":

@@ -85729,7 +85729,7 @@
           "label": "Date",
           "group": "",
           "number": "",
-          "binding": "emp.name",
+          "binding": "day.date",
           "confidence": 0.0,
           "cell": "A2",
           "col": 1
@@ -85739,7 +85739,7 @@
           "label": "Conmmennceing Time",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "day.in",
           "confidence": 0.0,
           "cell": "B2",
           "col": 2
@@ -85769,7 +85769,7 @@
           "label": "Time when ceases",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "day.out",
           "confidence": 0.0,
           "cell": "E2",
           "col": 5
@@ -85799,7 +85799,7 @@
           "label": "Date",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "day2.date",
           "confidence": 0.0,
           "cell": "H2",
           "col": 8
@@ -85809,7 +85809,7 @@
           "label": "Conmmennceing Time",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "day2.in",
           "confidence": 0.0,
           "cell": "I2",
           "col": 9
@@ -85839,7 +85839,7 @@
           "label": "Time when ceases",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "day2.out",
           "confidence": 0.0,
           "cell": "L2",
           "col": 12
@@ -85865,8 +85865,105 @@
           "col": 14
         }
       ],
-      "header_fields": [],
-      "title_lines": [],
+      "header_fields": [
+        {
+          "label": "Name of the Establishment",
+          "binding": "loc.establishment"
+        },
+        {
+          "label": "Address",
+          "binding": "loc.address"
+        },
+        {
+          "label": "Name of the Employee",
+          "binding": "emp.name"
+        },
+        {
+          "label": "Gender",
+          "binding": "emp.gender"
+        },
+        {
+          "label": "Designation",
+          "binding": "emp.designation"
+        },
+        {
+          "label": "Date of Entry in to Service",
+          "binding": "emp.doj"
+        },
+        {
+          "label": "Working Hours from",
+          "binding": "blank_by_design"
+        },
+        {
+          "label": "Interval for Rest from",
+          "binding": "blank_by_design"
+        },
+        {
+          "label": "Attendance Record for the month of",
+          "binding": "calc.period"
+        },
+        {
+          "label": "Total days worked",
+          "binding": "month.days_worked"
+        },
+        {
+          "label": "Actual rates of wages",
+          "binding": "month.rate_of_wages"
+        },
+        {
+          "label": "Total piece rate production",
+          "binding": "month.units_worked"
+        },
+        {
+          "label": "Total overtime hours worked",
+          "binding": "month.ot_hours"
+        },
+        {
+          "label": "Normal earnings",
+          "binding": "op.diff:month.gross,earn.ot_wages"
+        },
+        {
+          "label": "Overtime earnings",
+          "binding": "earn.ot_wages"
+        },
+        {
+          "label": "Gross wages payable",
+          "binding": "month.gross"
+        },
+        {
+          "label": "Total deductions",
+          "binding": "month.total_deductions"
+        },
+        {
+          "label": "Net wages payable",
+          "binding": "month.net_paid"
+        },
+        {
+          "label": "Date of payment",
+          "binding": "month.payment_date"
+        },
+        {
+          "label": "Leave with wages: previous balance",
+          "binding": "leave.EL.opening"
+        },
+        {
+          "label": "Leave with wages: due in this month",
+          "binding": "leave.EL.earned"
+        },
+        {
+          "label": "Leave with wages: enjoyed",
+          "binding": "leave.EL.availed"
+        },
+        {
+          "label": "Leave with wages: total balance",
+          "binding": "leave.EL.closing"
+        }
+      ],
+      "title_lines": [
+        "Maharashtra Minimum Wages Rules, 1963",
+        "Rule 27(2)",
+        "Attendance cum Wage Slip"
+      ],
       "footer_lines": [],
       "orientation": "portrait",
       "header_rows": [
@@ -85877,8 +85974,10 @@
       "status": "source_format",
       "notes": [
         "sub-folder 'Format Mumbai' in the owner set",
-        "regime pre_code is an assumption: owner-supplied format, taken to be a pre-21-Nov-2025 (pre Labour Code) format; validity dates not stated in the file"
-      ]
+        "regime pre_code is an assumption: owner-supplied format, taken to be a pre-21-Nov-2025 (pre Labour Code) format; validity dates not stated in the file",
+        "Bindings reviewed against the owner-supplied docx: its table holds the day-by-day attendance (days 1-15 and 16-31 side by side) and its header text box and wage text box hold the establishment, employee, wage and leave particulars, entered here as header fields. 'Interval for rest' and daily overtime hours are not in the input data and stay for hand entry."
+      ],
+      "rule_ref": "Rule 27(2)"
     },
     {
       "id": "se-maharashtra-employee-id-format-1",

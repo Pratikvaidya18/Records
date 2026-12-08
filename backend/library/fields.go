@@ -155,6 +155,11 @@ func Fields() []Field {
 	for n := 1; n <= 31; n++ {
 		add("att", fmt.Sprintf("att.day:%d", n), false)
 	}
+	for _, h := range []string{"day", "day2"} {
+		for _, f := range []string{"date", "mark", "in", "out"} {
+			add("att", h+"."+f, false)
+		}
+	}
 	for _, f := range sortedKeys(calcKeys) {
 		header := strings.HasPrefix(f, "period") || f == "count_men" || f == "count_women"
 		add("calc", "calc."+f, header)

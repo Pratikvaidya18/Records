@@ -493,7 +493,7 @@ func pickPlaceRows(ds workforce.Dataset, loc workforce.Location, period string, 
 // would print names over empty columns.
 func needsWageRows(e workforce.FormatEntry) bool {
 	month := func(b string) bool {
-		for _, p := range []string{"month.", "att.", "earn.", "deduct.", "leave.", "rate.",
+		for _, p := range []string{"month.", "att.", "day.", "day2.", "earn.", "deduct.", "leave.", "rate.",
 			"calc.total_", "calc.period_wages", "calc.ot_hours_wages", "calc.basic_da", "calc.allowances"} {
 			if strings.HasPrefix(b, p) {
 				return true
