@@ -132,6 +132,8 @@ func (r *Renderer) buildXLSX(ctx context.Context, m *docModel, lp *layoutPlan, r
 	out := &xlsxOutcome{Mode: "template"}
 	var tmpl []byte
 	switch {
+	case gazetteRebuilt(e):
+		out.Mode, out.Reason = "generated", "sheet rebuilt from the state Gazette form; the pack workbook carries other columns and titles"
 	case !strings.EqualFold(e.Source.Type, "xlsx"):
 		out.Mode, out.Reason = "generated", "source type "+e.Source.Type+" is not an xlsx workbook"
 	case e.DataStartRow <= 0 && m.Mode != modeForm:
@@ -345,4 +347,14 @@ func normalizeZip(b []byte, t time.Time) ([]byte, error) {
 		return nil, err
 	}
 	return buf.Bytes(), nil
+}
+
+// gazetteNote opens the first note of a Karma pack entry rebuilt from the
+// state's Gazette text (tools/catalogue/state_final_forms.py,
+// state_wage_sets.py). Its columns, numbering and titles no longer match the
+// pack workbook sheet it names, so it is never filled as a template.
+const gazetteNote = "State final rules, verified against the Gazette text: "
+
+func gazetteRebuilt(e workforce.FormatEntry) bool {
+	return len(e.Notes) > 0 && strings.HasPrefix(e.Notes[0], gazetteNote)
 }

@@ -69640,6 +69640,3980 @@
         "INDEX structure quality: structure taken from Karma template header (data rows NOT copied); Karma format - not yet verified against official source",
         "INDEX source: template_library_v3: Central/Common_Acts/EPF_Register_of_Employees.xlsx"
       ]
+    },
+    {
+      "id": "karma-lc-maharashtra-code-wages-i-employee-register",
+      "act": "Code on Wages, 2019",
+      "act_code": "code_wages",
+      "state": "Maharashtra",
+      "form_code": "Form I",
+      "title": "EMPLOYEE REGISTER",
+      "rule_ref": "(See rule 40(1)(i))",
+      "regime": "labour_code",
+      "kind": "register",
+      "frequency": "once",
+      "language": "en",
+      "establishment_types": [
+        "shop",
+        "commercial",
+        "factory",
+        "contractor_site",
+        "bocw_site"
+      ],
+      "inspections": [
+        "labour"
+      ],
+      "source": {
+        "path": "karma_registers_v1/02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/Central/Central_CoW_registers_forms.xlsx",
+        "sha256": "b7c2b98bf1ce2e9cb221df3ecd346707f70090a4707ef527d5fdb2ab434db44e",
+        "type": "xlsx",
+        "sheet": "I EMPLOYEE REGISTER",
+        "origin": "karma_pack_v1"
+      },
+      "columns": [
+        {
+          "key": "c01",
+          "label": "Employee Code",
+          "group": "",
+          "number": "(1)",
+          "binding": "emp.code",
+          "confidence": 0.9,
+          "cell": "A12",
+          "col": 1
+        },
+        {
+          "key": "c02",
+          "label": "Name",
+          "group": "",
+          "number": "(2)",
+          "binding": "emp.name",
+          "confidence": 0.9,
+          "cell": "B12",
+          "col": 2
+        },
+        {
+          "key": "c03",
+          "label": "Surname",
+          "group": "",
+          "number": "(3)",
+          "binding": "emp.surname",
+          "confidence": 0.9,
+          "cell": "C12",
+          "col": 3
+        },
+        {
+          "key": "c04",
+          "label": "Gender",
+          "group": "",
+          "number": "(4)",
+          "binding": "emp.gender",
+          "confidence": 0.9,
+          "cell": "D12",
+          "col": 4
+        },
+        {
+          "key": "c05",
+          "label": "Father’s/Mother’s/Spouse Name",
+          "group": "",
+          "number": "(5)",
+          "binding": "emp.father_or_spouse",
+          "confidence": 0.9,
+          "cell": "E12",
+          "col": 5
+        },
+        {
+          "key": "c06",
+          "label": "Date of Birth",
+          "group": "",
+          "number": "(6)",
+          "binding": "emp.dob",
+          "confidence": 0.9,
+          "cell": "F12",
+          "col": 6
+        },
+        {
+          "key": "c07",
+          "label": "Place of Birth",
+          "group": "",
+          "number": "(7)",
+          "binding": "emp.place_of_birth",
+          "confidence": 0.9,
+          "cell": "G12",
+          "col": 7
+        },
+        {
+          "key": "c08",
+          "label": "Nationality",
+          "group": "",
+          "number": "(8)",
+          "binding": "emp.nationality",
+          "confidence": 0.9,
+          "cell": "H12",
+          "col": 8
+        },
+        {
+          "key": "c09",
+          "label": "Education Level",
+          "group": "",
+          "number": "(9)",
+          "binding": "emp.education_level",
+          "confidence": 0.9,
+          "cell": "I12",
+          "col": 9
+        },
+        {
+          "key": "c10",
+          "label": "Date of Joining",
+          "group": "",
+          "number": "(10)",
+          "binding": "emp.doj",
+          "confidence": 0.9,
+          "cell": "J12",
+          "col": 10
+        },
+        {
+          "key": "c11",
+          "label": "Designation",
+          "group": "",
+          "number": "(11)",
+          "binding": "emp.designation",
+          "confidence": 0.9,
+          "cell": "K12",
+          "col": 11
+        },
+        {
+          "key": "c12",
+          "label": "Category (HS/S/SS/US)*",
+          "group": "",
+          "number": "(12)",
+          "binding": "emp.skill_category",
+          "confidence": 0.9,
+          "cell": "L12",
+          "col": 12
+        },
+        {
+          "key": "c13",
+          "label": "Type of Employment (P/T/FT/T/B)**",
+          "group": "",
+          "number": "(13)",
+          "binding": "emp.nature",
+          "confidence": 0.6,
+          "cell": "M12",
+          "col": 13
+        },
+        {
+          "key": "c14",
+          "label": "Details of Posting",
+          "group": "",
+          "number": "(14)",
+          "binding": "emp.posting_details",
+          "confidence": 0.9,
+          "cell": "N12",
+          "col": 14
+        },
+        {
+          "key": "c15",
+          "label": "Pay",
+          "group": "",
+          "number": "(15)",
+          "binding": "emp.pay_scale",
+          "confidence": 0.6,
+          "cell": "O12",
+          "col": 15
+        },
+        {
+          "key": "c16",
+          "label": "Promotion",
+          "group": "",
+          "number": "(16)",
+          "binding": "emp.promotion_details",
+          "confidence": 0.9,
+          "cell": "P12",
+          "col": 16
+        },
+        {
+          "key": "c17",
+          "label": "Mobile Number",
+          "group": "",
+          "number": "(17)",
+          "binding": "emp.mobile",
+          "confidence": 0.9,
+          "cell": "Q12",
+          "col": 17
+        },
+        {
+          "key": "c18",
+          "label": "Universal Account Number (UAN)",
+          "group": "",
+          "number": "(18)",
+          "binding": "emp.uan",
+          "confidence": 0.9,
+          "cell": "R12",
+          "col": 18
+        },
+        {
+          "key": "c19",
+          "label": "PAN",
+          "group": "",
+          "number": "(19)",
+          "binding": "emp.pan",
+          "confidence": 0.9,
+          "cell": "S12",
+          "col": 19
+        },
+        {
+          "key": "c20",
+          "label": "Nominee",
+          "group": "",
+          "number": "(20)",
+          "binding": "emp.nominee",
+          "confidence": 0.9,
+          "cell": "T12",
+          "col": 20
+        },
+        {
+          "key": "c21",
+          "label": "Details of Family",
+          "group": "",
+          "number": "(21)",
+          "binding": "emp.family_details",
+          "confidence": 0.9,
+          "cell": "U12",
+          "col": 21
+        },
+        {
+          "key": "c22",
+          "label": "EPS/NPS",
+          "group": "",
+          "number": "(22)",
+          "binding": "emp.pension_scheme",
+          "confidence": 0.9,
+          "cell": "V12",
+          "col": 22
+        },
+        {
+          "key": "c23",
+          "label": "ESIC IP No.",
+          "group": "",
+          "number": "(23)",
+          "binding": "emp.esi_no",
+          "confidence": 0.9,
+          "cell": "W12",
+          "col": 23
+        },
+        {
+          "key": "c24",
+          "label": "AADHAAR NO.",
+          "group": "",
+          "number": "(24)",
+          "binding": "emp.aadhaar_masked",
+          "confidence": 0.9,
+          "cell": "X12",
+          "col": 24
+        },
+        {
+          "key": "c25",
+          "label": "Bank A/c Number",
+          "group": "",
+          "number": "(25)",
+          "binding": "emp.bank_account_masked",
+          "confidence": 0.9,
+          "cell": "Y12",
+          "col": 25
+        },
+        {
+          "key": "c26",
+          "label": "Bank",
+          "group": "",
+          "number": "(26)",
+          "binding": "emp.bank_name",
+          "confidence": 0.9,
+          "cell": "Z12",
+          "col": 26
+        },
+        {
+          "key": "c27",
+          "label": "Branch (IFSC)",
+          "group": "",
+          "number": "(27)",
+          "binding": "emp.bank_ifsc",
+          "confidence": 0.9,
+          "cell": "AA12",
+          "col": 27
+        },
+        {
+          "key": "c28",
+          "label": "Present Address",
+          "group": "",
+          "number": "(28)",
+          "binding": "emp.address",
+          "confidence": 0.9,
+          "cell": "AB12",
+          "col": 28
+        },
+        {
+          "key": "c29",
+          "label": "Permanent Address",
+          "group": "",
+          "number": "(29)",
+          "binding": "emp.permanent_address",
+          "confidence": 0.9,
+          "cell": "AC12",
+          "col": 29
+        },
+        {
+          "key": "c30",
+          "label": "Service Book No.",
+          "group": "",
+          "number": "(30)",
+          "binding": "emp.service_book_no",
+          "confidence": 0.9,
+          "cell": "AD12",
+          "col": 30
+        },
+        {
+          "key": "c31",
+          "label": "Date of Exit",
+          "group": "",
+          "number": "(31)",
+          "binding": "emp.dol",
+          "confidence": 0.9,
+          "cell": "AE12",
+          "col": 31
+        },
+        {
+          "key": "c32",
+          "label": "Reason for Exit",
+          "group": "",
+          "number": "(32)",
+          "binding": "emp.termination_reason",
+          "confidence": 0.9,
+          "cell": "AF12",
+          "col": 32
+        },
+        {
+          "key": "c33",
+          "label": "Mark of Identification",
+          "group": "",
+          "number": "(33)",
+          "binding": "emp.identification_marks",
+          "confidence": 0.9,
+          "cell": "AG12",
+          "col": 33
+        },
+        {
+          "key": "c34",
+          "label": "Photo",
+          "group": "",
+          "number": "(34)",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "AH12",
+          "col": 34
+        },
+        {
+          "key": "c35",
+          "label": "Specimen Signature/Thumb Impression",
+          "group": "",
+          "number": "(35)",
+          "binding": "sign.employee",
+          "confidence": 0.9,
+          "cell": "AI12",
+          "col": 35
+        },
+        {
+          "key": "c36",
+          "label": "Remarks",
+          "group": "",
+          "number": "(36)",
+          "binding": "month.remarks",
+          "confidence": 0.9,
+          "cell": "AJ12",
+          "col": 36
+        }
+      ],
+      "header_fields": [
+        {
+          "label": "Name of the Establishment",
+          "binding": "loc.establishment",
+          "cell": "A6"
+        },
+        {
+          "label": "Name of the Employer",
+          "binding": "org.name",
+          "cell": "A7"
+        },
+        {
+          "label": "Name of the Owner",
+          "binding": "org.name",
+          "cell": "A8"
+        },
+        {
+          "label": "PAN/TAN of the Employer",
+          "binding": "blank_by_design",
+          "cell": "A9"
+        },
+        {
+          "label": "Registration Number of the establishment",
+          "binding": "blank_by_design",
+          "cell": "A10"
+        }
+      ],
+      "title_lines": [
+        "FORM I (See rule 40(1)(i))",
+        "EMPLOYEE REGISTER",
+        "Maharashtra Wage Rules, 2026",
+        "Under: Code on Wages, 2019 | Maharashtra | Applicable: 05-11-2026"
+      ],
+      "footer_lines": [
+        "Ref: Maharashtra Wage Rules, 2026, Notification No. COW-0126/C.R.09/Lab7 dated 5 Nov 2026 (Maharashtra Govt Gazette Ex. Part I-L No. 98); in force on publication (rule 1(3))"
+      ],
+      "orientation": "landscape",
+      "header_rows": [
+        12,
+        13
+      ],
+      "data_start_row": 14,
+      "status": "source_format",
+      "source_status": "Columns per the official Gazette form",
+      "preferred": true,
+      "notes": [
+        "State final rules, verified against the Gazette text: Maharashtra Wage Rules, 2026, Notification No. COW-0126/C.R.09/Lab7 dated 5 Nov 2026 (Maharashtra Govt Gazette Ex. Part I-L No. 98); in force on publication (rule 1(3)) (Gazette copy sha256 356b60569b10ed0ed98270f0d63ac2d318369f95fa9e86097476ee7ac4c89e5f)",
+        "Items, order and numbering are the same as the Code on Wages (Central) Rules 2026 Form I; columns and layout copied from that entry."
+      ],
+      "rules_status": "final"
+    },
+    {
+      "id": "karma-lc-maharashtra-code-wages-iv-register-of-wages-overtime-advances-fine",
+      "act": "Code on Wages, 2019",
+      "act_code": "code_wages",
+      "state": "Maharashtra",
+      "form_code": "Form IV",
+      "title": "REGISTER OF WAGES, OVERTIME, ADVANCES, FINES AND DEDUCTIONS FOR DAMAGE AND LOSS",
+      "rule_ref": "(See rule 17 and rule 40(1)(ii))",
+      "regime": "labour_code",
+      "kind": "register",
+      "frequency": "monthly",
+      "language": "en",
+      "establishment_types": [
+        "shop",
+        "commercial",
+        "factory",
+        "contractor_site",
+        "bocw_site"
+      ],
+      "inspections": [
+        "labour"
+      ],
+      "source": {
+        "path": "karma_registers_v1/02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/Central/Central_CoW_registers_forms.xlsx",
+        "sha256": "b7c2b98bf1ce2e9cb221df3ecd346707f70090a4707ef527d5fdb2ab434db44e",
+        "type": "xlsx",
+        "sheet": "IV REGISTER OF WAGES, OVERTIME,",
+        "origin": "karma_pack_v1"
+      },
+      "columns": [
+        {
+          "key": "c01",
+          "label": "Sl. No.",
+          "group": "",
+          "number": "(1)",
+          "binding": "calc.serial",
+          "confidence": 0.9,
+          "cell": "A13",
+          "col": 1
+        },
+        {
+          "key": "c02",
+          "label": "Sr. No. in Employee Register/Employee Code",
+          "group": "",
+          "number": "(2)",
+          "binding": "emp.code",
+          "confidence": 0.9,
+          "cell": "B13",
+          "col": 2
+        },
+        {
+          "key": "c03",
+          "label": "Name of the employee",
+          "group": "",
+          "number": "(3)",
+          "binding": "emp.name",
+          "confidence": 0.9,
+          "cell": "C13",
+          "col": 3
+        },
+        {
+          "key": "c04",
+          "label": "Designation",
+          "group": "",
+          "number": "(4)",
+          "binding": "emp.designation",
+          "confidence": 0.9,
+          "cell": "D13",
+          "col": 4
+        },
+        {
+          "key": "c05",
+          "label": "Department",
+          "group": "",
+          "number": "(5)",
+          "binding": "emp.department",
+          "confidence": 0.9,
+          "cell": "E13",
+          "col": 5
+        },
+        {
+          "key": "c06",
+          "label": "Duration of payment of wages (Monthly/Fortnightly/Weekly/Daily/Piece rated)",
+          "group": "",
+          "number": "(6)",
+          "binding": "month.wage_period_kind",
+          "confidence": 0.9,
+          "cell": "F13",
+          "col": 6
+        },
+        {
+          "key": "c07",
+          "label": "Wage period From-To",
+          "group": "",
+          "number": "(7)",
+          "binding": "calc.period_from_to",
+          "confidence": 0.9,
+          "cell": "G13",
+          "col": 7
+        },
+        {
+          "key": "c08",
+          "label": "Total no. of days worked during the wage period",
+          "group": "",
+          "number": "(8)",
+          "binding": "month.days_worked",
+          "confidence": 0.9,
+          "cell": "H13",
+          "col": 8
+        },
+        {
+          "key": "c09",
+          "label": "Total overtime hours worked or overtime production in case of piece workers",
+          "group": "",
+          "number": "(9)",
+          "binding": "month.ot_hours",
+          "confidence": 0.6,
+          "cell": "I13",
+          "col": 9
+        },
+        {
+          "key": "c10",
+          "label": "Basic",
+          "group": "Rate of wages",
+          "number": "(10)",
+          "binding": "rate.basic",
+          "confidence": 0.9,
+          "cell": "J14",
+          "col": 10
+        },
+        {
+          "key": "c11",
+          "label": "DA",
+          "group": "Rate of wages",
+          "number": "(11)",
+          "binding": "rate.da",
+          "confidence": 0.9,
+          "cell": "K14",
+          "col": 11
+        },
+        {
+          "key": "c12",
+          "label": "Allowances",
+          "group": "Rate of wages",
+          "number": "(12)",
+          "binding": "rate.allowances",
+          "confidence": 0.9,
+          "cell": "L14",
+          "col": 12
+        },
+        {
+          "key": "c13",
+          "label": "Basic",
+          "group": "Amount of wages earned",
+          "number": "(13)",
+          "binding": "earn.basic",
+          "confidence": 0.9,
+          "cell": "M14",
+          "col": 13
+        },
+        {
+          "key": "c14",
+          "label": "DA",
+          "group": "Amount of wages earned",
+          "number": "(14)",
+          "binding": "earn.da",
+          "confidence": 0.9,
+          "cell": "N14",
+          "col": 14
+        },
+        {
+          "key": "c15",
+          "label": "Allowances",
+          "group": "Amount of wages earned",
+          "number": "(15)",
+          "binding": "calc.allowances",
+          "confidence": 0.6,
+          "cell": "O14",
+          "col": 15
+        },
+        {
+          "key": "c16",
+          "label": "Overtime",
+          "group": "Amount of wages earned",
+          "number": "(16)",
+          "binding": "earn.ot_wages",
+          "confidence": 0.9,
+          "cell": "P14",
+          "col": 16
+        },
+        {
+          "key": "c17",
+          "label": "Total wages earned",
+          "group": "",
+          "number": "(17)",
+          "binding": "month.gross",
+          "confidence": 0.9,
+          "cell": "Q13",
+          "col": 17
+        },
+        {
+          "key": "c18",
+          "label": "EPF",
+          "group": "Deductions",
+          "number": "(18)",
+          "binding": "deduct.pf",
+          "confidence": 0.9,
+          "cell": "R14",
+          "col": 18
+        },
+        {
+          "key": "c19",
+          "label": "ESIC",
+          "group": "Deductions",
+          "number": "(19)",
+          "binding": "deduct.esi",
+          "confidence": 0.9,
+          "cell": "S14",
+          "col": 19
+        },
+        {
+          "key": "c20",
+          "label": "Society",
+          "group": "Deductions",
+          "number": "(20)",
+          "binding": "deduct.society",
+          "confidence": 0.9,
+          "cell": "T14",
+          "col": 20
+        },
+        {
+          "key": "c21",
+          "label": "Income Tax",
+          "group": "Deductions",
+          "number": "(21)",
+          "binding": "deduct.tds",
+          "confidence": 0.9,
+          "cell": "U14",
+          "col": 21
+        },
+        {
+          "key": "c22",
+          "label": "Insurance",
+          "group": "Deductions",
+          "number": "(22)",
+          "binding": "deduct.insurance",
+          "confidence": 0.9,
+          "cell": "V14",
+          "col": 22
+        },
+        {
+          "key": "c23",
+          "label": "Advances",
+          "group": "Deductions",
+          "number": "(23)",
+          "binding": "deduct.advance",
+          "confidence": 0.9,
+          "cell": "W14",
+          "col": 23
+        },
+        {
+          "key": "c24",
+          "label": "Recovery of Fine",
+          "group": "Deductions",
+          "number": "(24)",
+          "binding": "deduct.fines",
+          "confidence": 0.9,
+          "cell": "X14",
+          "col": 24
+        },
+        {
+          "key": "c25",
+          "label": "Recovery on account of Damages/Losses",
+          "group": "Deductions",
+          "number": "(25)",
+          "binding": "deduct.damage",
+          "confidence": 0.9,
+          "cell": "Y14",
+          "col": 25
+        },
+        {
+          "key": "c26",
+          "label": "Total Deductions",
+          "group": "Deductions",
+          "number": "(26)",
+          "binding": "month.total_deductions",
+          "confidence": 0.9,
+          "cell": "Z14",
+          "col": 26
+        },
+        {
+          "key": "c27",
+          "label": "Others",
+          "group": "Deductions",
+          "number": "(27)",
+          "binding": "deduct.other",
+          "confidence": 0.6,
+          "cell": "AA14",
+          "col": 27
+        },
+        {
+          "key": "c28",
+          "label": "Net Payment",
+          "group": "",
+          "number": "(28)",
+          "binding": "month.net_paid",
+          "confidence": 0.9,
+          "cell": "AB13",
+          "col": 28
+        },
+        {
+          "key": "c29",
+          "label": "Date of Payment",
+          "group": "",
+          "number": "(28)",
+          "binding": "month.payment_date",
+          "confidence": 0.9,
+          "cell": "AC13",
+          "col": 29
+        },
+        {
+          "key": "c30",
+          "label": "Receipt by employee/Bank transaction ID",
+          "group": "",
+          "number": "(29)",
+          "binding": "month.payment_ref",
+          "confidence": 0.9,
+          "cell": "AD13",
+          "col": 30
+        },
+        {
+          "key": "c31",
+          "label": "Nature of acts and omissions for which fine imposed with date",
+          "group": "",
+          "number": "(30)",
+          "binding": "event.fines.particulars_date",
+          "confidence": 0.9,
+          "cell": "AE13",
+          "col": 31
+        },
+        {
+          "key": "c32",
+          "label": "Amount of fine imposed",
+          "group": "",
+          "number": "(31)",
+          "binding": "event.fines.amount",
+          "confidence": 0.9,
+          "cell": "AF13",
+          "col": 32
+        },
+        {
+          "key": "c33",
+          "label": "Damage or loss caused to the employer by neglect or default of the employee",
+          "group": "",
+          "number": "(32)",
+          "binding": "event.damages.particulars",
+          "confidence": 0.9,
+          "cell": "AG13",
+          "col": 33
+        },
+        {
+          "key": "c34",
+          "label": "Signature of Employer/Employer Representative*",
+          "group": "",
+          "number": "(33)",
+          "binding": "sign.employer",
+          "confidence": 0.9,
+          "cell": "AH13",
+          "col": 34
+        }
+      ],
+      "header_fields": [
+        {
+          "label": "Name of the Establishment",
+          "binding": "loc.establishment",
+          "cell": "A6"
+        },
+        {
+          "label": "Name of the Employer",
+          "binding": "org.name",
+          "cell": "A7"
+        },
+        {
+          "label": "Name of the Owner",
+          "binding": "org.name",
+          "cell": "A8"
+        },
+        {
+          "label": "PAN/TAN of the Employer",
+          "binding": "blank_by_design",
+          "cell": "A9"
+        },
+        {
+          "label": "Registration No. of the establishment (LIN)",
+          "binding": "loc.registrations.lin",
+          "cell": "A10"
+        },
+        {
+          "label": "Wage period (Month/Year)",
+          "binding": "calc.period",
+          "cell": "A11"
+        }
+      ],
+      "title_lines": [
+        "FORM IV (See rule 17 and rule 40(1)(ii))",
+        "REGISTER OF WAGES, OVERTIME, ADVANCES, FINES AND DEDUCTIONS FOR DAMAGE AND LOSS",
+        "Maharashtra Wage Rules, 2026",
+        "Under: Code on Wages, 2019 | Maharashtra | Applicable: 05-11-2026"
+      ],
+      "footer_lines": [
+        "Note: Gazette numbers both 'Net Payment' and 'Date of Payment' as (28); numbering kept as printed. *Signature required if register maintained physically.",
+        "Ref: Maharashtra Wage Rules, 2026, Notification No. COW-0126/C.R.09/Lab7 dated 5 Nov 2026 (Maharashtra Govt Gazette Ex. Part I-L No. 98); in force on publication (rule 1(3))"
+      ],
+      "orientation": "landscape",
+      "header_rows": [
+        13,
+        14,
+        15
+      ],
+      "data_start_row": 16,
+      "status": "source_format",
+      "source_status": "Columns per the official Gazette form",
+      "preferred": true,
+      "notes": [
+        "State final rules, verified against the Gazette text: Maharashtra Wage Rules, 2026, Notification No. COW-0126/C.R.09/Lab7 dated 5 Nov 2026 (Maharashtra Govt Gazette Ex. Part I-L No. 98); in force on publication (rule 1(3)) (Gazette copy sha256 356b60569b10ed0ed98270f0d63ac2d318369f95fa9e86097476ee7ac4c89e5f)",
+        "Items, order and numbering are the same as the Code on Wages (Central) Rules 2026 Form IV; columns and layout copied from that entry."
+      ],
+      "rules_status": "final"
+    },
+    {
+      "id": "karma-lc-maharashtra-code-wages-ix-attendance-register-cum-muster-roll",
+      "act": "Code on Wages, 2019",
+      "act_code": "code_wages",
+      "state": "Maharashtra",
+      "form_code": "Form IX",
+      "title": "ATTENDANCE REGISTER CUM MUSTER ROLL",
+      "rule_ref": "(See rule 40(1)(iii))",
+      "regime": "labour_code",
+      "kind": "register",
+      "frequency": "monthly",
+      "language": "en",
+      "establishment_types": [
+        "shop",
+        "commercial",
+        "factory",
+        "contractor_site",
+        "bocw_site"
+      ],
+      "inspections": [
+        "labour"
+      ],
+      "source": {
+        "path": "karma_registers_v1/02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/Central/Central_CoW_registers_forms.xlsx",
+        "sha256": "b7c2b98bf1ce2e9cb221df3ecd346707f70090a4707ef527d5fdb2ab434db44e",
+        "type": "xlsx",
+        "sheet": "IX ATTENDANCE REGISTER CUM MUST",
+        "origin": "karma_pack_v1"
+      },
+      "columns": [
+        {
+          "key": "c01",
+          "label": "Sl. No.",
+          "group": "",
+          "number": "(1)",
+          "binding": "calc.serial",
+          "confidence": 0.9,
+          "cell": "A12",
+          "col": 1
+        },
+        {
+          "key": "c02",
+          "label": "Employee Code",
+          "group": "",
+          "number": "(2)",
+          "binding": "emp.code",
+          "confidence": 0.9,
+          "cell": "B12",
+          "col": 2
+        },
+        {
+          "key": "c03",
+          "label": "Name",
+          "group": "",
+          "number": "(3)",
+          "binding": "emp.name",
+          "confidence": 0.9,
+          "cell": "C12",
+          "col": 3
+        },
+        {
+          "key": "c04",
+          "label": "Designation",
+          "group": "",
+          "number": "(4)",
+          "binding": "emp.designation",
+          "confidence": 0.9,
+          "cell": "D12",
+          "col": 4
+        },
+        {
+          "key": "c05",
+          "label": "Shift",
+          "group": "",
+          "number": "(5)",
+          "binding": "month.shift",
+          "confidence": 0.9,
+          "cell": "E12",
+          "col": 5
+        },
+        {
+          "key": "c06",
+          "label": "Place of work/Section/Department",
+          "group": "",
+          "number": "(6)",
+          "binding": "emp.department",
+          "confidence": 0.6,
+          "cell": "F12",
+          "col": 6
+        },
+        {
+          "key": "c07",
+          "label": "1 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:1",
+          "confidence": 0.9,
+          "cell": "G13",
+          "col": 7
+        },
+        {
+          "key": "c08",
+          "label": "1 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:1",
+          "confidence": 0.9,
+          "cell": "H13",
+          "col": 8
+        },
+        {
+          "key": "c09",
+          "label": "2 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:2",
+          "confidence": 0.9,
+          "cell": "I13",
+          "col": 9
+        },
+        {
+          "key": "c10",
+          "label": "2 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:2",
+          "confidence": 0.9,
+          "cell": "J13",
+          "col": 10
+        },
+        {
+          "key": "c11",
+          "label": "3 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:3",
+          "confidence": 0.9,
+          "cell": "K13",
+          "col": 11
+        },
+        {
+          "key": "c12",
+          "label": "3 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:3",
+          "confidence": 0.9,
+          "cell": "L13",
+          "col": 12
+        },
+        {
+          "key": "c13",
+          "label": "4 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:4",
+          "confidence": 0.9,
+          "cell": "M13",
+          "col": 13
+        },
+        {
+          "key": "c14",
+          "label": "4 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:4",
+          "confidence": 0.9,
+          "cell": "N13",
+          "col": 14
+        },
+        {
+          "key": "c15",
+          "label": "5 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:5",
+          "confidence": 0.9,
+          "cell": "O13",
+          "col": 15
+        },
+        {
+          "key": "c16",
+          "label": "5 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:5",
+          "confidence": 0.9,
+          "cell": "P13",
+          "col": 16
+        },
+        {
+          "key": "c17",
+          "label": "6 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:6",
+          "confidence": 0.9,
+          "cell": "Q13",
+          "col": 17
+        },
+        {
+          "key": "c18",
+          "label": "6 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:6",
+          "confidence": 0.9,
+          "cell": "R13",
+          "col": 18
+        },
+        {
+          "key": "c19",
+          "label": "7 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:7",
+          "confidence": 0.9,
+          "cell": "S13",
+          "col": 19
+        },
+        {
+          "key": "c20",
+          "label": "7 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:7",
+          "confidence": 0.9,
+          "cell": "T13",
+          "col": 20
+        },
+        {
+          "key": "c21",
+          "label": "8 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:8",
+          "confidence": 0.9,
+          "cell": "U13",
+          "col": 21
+        },
+        {
+          "key": "c22",
+          "label": "8 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:8",
+          "confidence": 0.9,
+          "cell": "V13",
+          "col": 22
+        },
+        {
+          "key": "c23",
+          "label": "9 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:9",
+          "confidence": 0.9,
+          "cell": "W13",
+          "col": 23
+        },
+        {
+          "key": "c24",
+          "label": "9 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:9",
+          "confidence": 0.9,
+          "cell": "X13",
+          "col": 24
+        },
+        {
+          "key": "c25",
+          "label": "10 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:10",
+          "confidence": 0.9,
+          "cell": "Y13",
+          "col": 25
+        },
+        {
+          "key": "c26",
+          "label": "10 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:10",
+          "confidence": 0.9,
+          "cell": "Z13",
+          "col": 26
+        },
+        {
+          "key": "c27",
+          "label": "11 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:11",
+          "confidence": 0.9,
+          "cell": "AA13",
+          "col": 27
+        },
+        {
+          "key": "c28",
+          "label": "11 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:11",
+          "confidence": 0.9,
+          "cell": "AB13",
+          "col": 28
+        },
+        {
+          "key": "c29",
+          "label": "12 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:12",
+          "confidence": 0.9,
+          "cell": "AC13",
+          "col": 29
+        },
+        {
+          "key": "c30",
+          "label": "12 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:12",
+          "confidence": 0.9,
+          "cell": "AD13",
+          "col": 30
+        },
+        {
+          "key": "c31",
+          "label": "13 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:13",
+          "confidence": 0.9,
+          "cell": "AE13",
+          "col": 31
+        },
+        {
+          "key": "c32",
+          "label": "13 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:13",
+          "confidence": 0.9,
+          "cell": "AF13",
+          "col": 32
+        },
+        {
+          "key": "c33",
+          "label": "14 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:14",
+          "confidence": 0.9,
+          "cell": "AG13",
+          "col": 33
+        },
+        {
+          "key": "c34",
+          "label": "14 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:14",
+          "confidence": 0.9,
+          "cell": "AH13",
+          "col": 34
+        },
+        {
+          "key": "c35",
+          "label": "15 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:15",
+          "confidence": 0.9,
+          "cell": "AI13",
+          "col": 35
+        },
+        {
+          "key": "c36",
+          "label": "15 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:15",
+          "confidence": 0.9,
+          "cell": "AJ13",
+          "col": 36
+        },
+        {
+          "key": "c37",
+          "label": "16 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:16",
+          "confidence": 0.9,
+          "cell": "AK13",
+          "col": 37
+        },
+        {
+          "key": "c38",
+          "label": "16 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:16",
+          "confidence": 0.9,
+          "cell": "AL13",
+          "col": 38
+        },
+        {
+          "key": "c39",
+          "label": "17 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:17",
+          "confidence": 0.9,
+          "cell": "AM13",
+          "col": 39
+        },
+        {
+          "key": "c40",
+          "label": "17 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:17",
+          "confidence": 0.9,
+          "cell": "AN13",
+          "col": 40
+        },
+        {
+          "key": "c41",
+          "label": "18 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:18",
+          "confidence": 0.9,
+          "cell": "AO13",
+          "col": 41
+        },
+        {
+          "key": "c42",
+          "label": "18 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:18",
+          "confidence": 0.9,
+          "cell": "AP13",
+          "col": 42
+        },
+        {
+          "key": "c43",
+          "label": "19 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:19",
+          "confidence": 0.9,
+          "cell": "AQ13",
+          "col": 43
+        },
+        {
+          "key": "c44",
+          "label": "19 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:19",
+          "confidence": 0.9,
+          "cell": "AR13",
+          "col": 44
+        },
+        {
+          "key": "c45",
+          "label": "20 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:20",
+          "confidence": 0.9,
+          "cell": "AS13",
+          "col": 45
+        },
+        {
+          "key": "c46",
+          "label": "20 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:20",
+          "confidence": 0.9,
+          "cell": "AT13",
+          "col": 46
+        },
+        {
+          "key": "c47",
+          "label": "21 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:21",
+          "confidence": 0.9,
+          "cell": "AU13",
+          "col": 47
+        },
+        {
+          "key": "c48",
+          "label": "21 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:21",
+          "confidence": 0.9,
+          "cell": "AV13",
+          "col": 48
+        },
+        {
+          "key": "c49",
+          "label": "22 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:22",
+          "confidence": 0.9,
+          "cell": "AW13",
+          "col": 49
+        },
+        {
+          "key": "c50",
+          "label": "22 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:22",
+          "confidence": 0.9,
+          "cell": "AX13",
+          "col": 50
+        },
+        {
+          "key": "c51",
+          "label": "23 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:23",
+          "confidence": 0.9,
+          "cell": "AY13",
+          "col": 51
+        },
+        {
+          "key": "c52",
+          "label": "23 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:23",
+          "confidence": 0.9,
+          "cell": "AZ13",
+          "col": 52
+        },
+        {
+          "key": "c53",
+          "label": "24 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:24",
+          "confidence": 0.9,
+          "cell": "BA13",
+          "col": 53
+        },
+        {
+          "key": "c54",
+          "label": "24 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:24",
+          "confidence": 0.9,
+          "cell": "BB13",
+          "col": 54
+        },
+        {
+          "key": "c55",
+          "label": "25 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:25",
+          "confidence": 0.9,
+          "cell": "BC13",
+          "col": 55
+        },
+        {
+          "key": "c56",
+          "label": "25 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:25",
+          "confidence": 0.9,
+          "cell": "BD13",
+          "col": 56
+        },
+        {
+          "key": "c57",
+          "label": "26 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:26",
+          "confidence": 0.9,
+          "cell": "BE13",
+          "col": 57
+        },
+        {
+          "key": "c58",
+          "label": "26 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:26",
+          "confidence": 0.9,
+          "cell": "BF13",
+          "col": 58
+        },
+        {
+          "key": "c59",
+          "label": "27 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:27",
+          "confidence": 0.9,
+          "cell": "BG13",
+          "col": 59
+        },
+        {
+          "key": "c60",
+          "label": "27 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:27",
+          "confidence": 0.9,
+          "cell": "BH13",
+          "col": 60
+        },
+        {
+          "key": "c61",
+          "label": "28 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:28",
+          "confidence": 0.9,
+          "cell": "BI13",
+          "col": 61
+        },
+        {
+          "key": "c62",
+          "label": "28 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:28",
+          "confidence": 0.9,
+          "cell": "BJ13",
+          "col": 62
+        },
+        {
+          "key": "c63",
+          "label": "29 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:29",
+          "confidence": 0.9,
+          "cell": "BK13",
+          "col": 63
+        },
+        {
+          "key": "c64",
+          "label": "29 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:29",
+          "confidence": 0.9,
+          "cell": "BL13",
+          "col": 64
+        },
+        {
+          "key": "c65",
+          "label": "30 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:30",
+          "confidence": 0.9,
+          "cell": "BM13",
+          "col": 65
+        },
+        {
+          "key": "c66",
+          "label": "30 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:30",
+          "confidence": 0.9,
+          "cell": "BN13",
+          "col": 66
+        },
+        {
+          "key": "c67",
+          "label": "31 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:31",
+          "confidence": 0.9,
+          "cell": "BO13",
+          "col": 67
+        },
+        {
+          "key": "c68",
+          "label": "31 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:31",
+          "confidence": 0.9,
+          "cell": "BP13",
+          "col": 68
+        },
+        {
+          "key": "c69",
+          "label": "Total number of days worked",
+          "group": "",
+          "number": "(8)",
+          "binding": "month.days_worked",
+          "confidence": 0.9,
+          "cell": "BQ12",
+          "col": 69
+        },
+        {
+          "key": "c70",
+          "label": "Total number of overtime hours worked",
+          "group": "",
+          "number": "(9)",
+          "binding": "month.ot_hours",
+          "confidence": 0.9,
+          "cell": "BR12",
+          "col": 70
+        },
+        {
+          "key": "c71",
+          "label": "Brief details of tour or assignment outside the work place, if any",
+          "group": "",
+          "number": "(10)",
+          "binding": "month.tour_details",
+          "confidence": 0.9,
+          "cell": "BS12",
+          "col": 71
+        },
+        {
+          "key": "c72",
+          "label": "Signature of Register keeper*",
+          "group": "",
+          "number": "(11)",
+          "binding": "sign.employer",
+          "confidence": 0.9,
+          "cell": "BT12",
+          "col": 72
+        }
+      ],
+      "header_fields": [
+        {
+          "label": "Name of the Establishment",
+          "binding": "loc.establishment",
+          "cell": "A6"
+        },
+        {
+          "label": "Name of the Employer",
+          "binding": "org.name",
+          "cell": "A7"
+        },
+        {
+          "label": "Name of the Owner",
+          "binding": "org.name",
+          "cell": "A8"
+        },
+        {
+          "label": "Registration No. of the establishment (LIN)",
+          "binding": "loc.registrations.lin",
+          "cell": "A9"
+        },
+        {
+          "label": "For the Month of",
+          "binding": "calc.period",
+          "cell": "A10"
+        }
+      ],
+      "title_lines": [
+        "FORM IX (See rule 40(1)(iii))",
+        "ATTENDANCE REGISTER CUM MUSTER ROLL",
+        "Maharashtra Wage Rules, 2026",
+        "Under: Code on Wages, 2019 | Maharashtra | Applicable: 05-11-2026"
+      ],
+      "footer_lines": [
+        "Note: *Required in case register is maintained physically. Gazette also has a 'Signature' row under each day.",
+        "Ref: Maharashtra Wage Rules, 2026, Notification No. COW-0126/C.R.09/Lab7 dated 5 Nov 2026 (Maharashtra Govt Gazette Ex. Part I-L No. 98); in force on publication (rule 1(3))"
+      ],
+      "orientation": "landscape",
+      "header_rows": [
+        12,
+        13,
+        14
+      ],
+      "data_start_row": 15,
+      "status": "source_format",
+      "source_status": "Columns per the official Gazette form",
+      "preferred": true,
+      "notes": [
+        "State final rules, verified against the Gazette text: Maharashtra Wage Rules, 2026, Notification No. COW-0126/C.R.09/Lab7 dated 5 Nov 2026 (Maharashtra Govt Gazette Ex. Part I-L No. 98); in force on publication (rule 1(3)) (Gazette copy sha256 356b60569b10ed0ed98270f0d63ac2d318369f95fa9e86097476ee7ac4c89e5f)",
+        "Items, order and numbering are the same as the Code on Wages (Central) Rules 2026 Form IX; columns and layout copied from that entry."
+      ],
+      "rules_status": "final"
+    },
+    {
+      "id": "karma-lc-maharashtra-code-wages-v-wage-slip",
+      "act": "Code on Wages, 2019",
+      "act_code": "code_wages",
+      "state": "Maharashtra",
+      "form_code": "Form V",
+      "title": "WAGE SLIP",
+      "rule_ref": "(See rule 41)",
+      "regime": "labour_code",
+      "kind": "slip",
+      "frequency": "monthly",
+      "language": "en",
+      "establishment_types": [
+        "shop",
+        "commercial",
+        "factory",
+        "contractor_site",
+        "bocw_site"
+      ],
+      "inspections": [
+        "labour"
+      ],
+      "source": {
+        "path": "karma_registers_v1/02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/Central/Central_CoW_registers_forms.xlsx",
+        "sha256": "b7c2b98bf1ce2e9cb221df3ecd346707f70090a4707ef527d5fdb2ab434db44e",
+        "type": "xlsx",
+        "sheet": "V WAGE SLIP",
+        "origin": "karma_pack_v1"
+      },
+      "columns": [
+        {
+          "key": "c01",
+          "label": "Name of employee",
+          "group": "",
+          "number": "(1)",
+          "binding": "emp.name",
+          "confidence": 0.9,
+          "cell": "A10",
+          "col": 1
+        },
+        {
+          "key": "c02",
+          "label": "Father’s/Mother’s/Spouse Name",
+          "group": "",
+          "number": "(2)",
+          "binding": "emp.father_or_spouse",
+          "confidence": 0.9,
+          "cell": "B10",
+          "col": 2
+        },
+        {
+          "key": "c03",
+          "label": "Designation",
+          "group": "",
+          "number": "(3)",
+          "binding": "emp.designation",
+          "confidence": 0.9,
+          "cell": "C10",
+          "col": 3
+        },
+        {
+          "key": "c04",
+          "label": "UAN",
+          "group": "",
+          "number": "(4)",
+          "binding": "emp.uan",
+          "confidence": 0.9,
+          "cell": "D10",
+          "col": 4
+        },
+        {
+          "key": "c05",
+          "label": "Bank Account Number",
+          "group": "",
+          "number": "(5)",
+          "binding": "emp.bank_account_masked",
+          "confidence": 0.9,
+          "cell": "E10",
+          "col": 5
+        },
+        {
+          "key": "c06",
+          "label": "Wage period",
+          "group": "",
+          "number": "(6)",
+          "binding": "calc.period",
+          "confidence": 0.9,
+          "cell": "F10",
+          "col": 6
+        },
+        {
+          "key": "c07",
+          "label": "Rate of wages payable",
+          "group": "",
+          "number": "(7)",
+          "binding": "month.rate_of_wages",
+          "confidence": 0.6,
+          "cell": "G10",
+          "col": 7
+        },
+        {
+          "key": "c08",
+          "label": "Total attendance/unit of work",
+          "group": "",
+          "number": "(8)",
+          "binding": "month.days_worked",
+          "confidence": 0.6,
+          "cell": "H10",
+          "col": 8
+        },
+        {
+          "key": "c09",
+          "label": "Overtime wages",
+          "group": "",
+          "number": "(9)",
+          "binding": "earn.ot_wages",
+          "confidence": 0.9,
+          "cell": "I10",
+          "col": 9
+        },
+        {
+          "key": "c10",
+          "label": "Gross wages payable",
+          "group": "",
+          "number": "(10)",
+          "binding": "month.gross",
+          "confidence": 0.9,
+          "cell": "J10",
+          "col": 10
+        },
+        {
+          "key": "c11",
+          "label": "Total deductions",
+          "group": "",
+          "number": "(11)",
+          "binding": "month.total_deductions",
+          "confidence": 0.9,
+          "cell": "K10",
+          "col": 11
+        },
+        {
+          "key": "c12",
+          "label": "Net wages paid",
+          "group": "",
+          "number": "(12)",
+          "binding": "month.net_paid",
+          "confidence": 0.9,
+          "cell": "L10",
+          "col": 12
+        }
+      ],
+      "header_fields": [
+        {
+          "label": "Name of the Establishment",
+          "binding": "loc.establishment",
+          "cell": "A6"
+        },
+        {
+          "label": "Address",
+          "binding": "loc.address",
+          "cell": "A7"
+        },
+        {
+          "label": "Period",
+          "binding": "calc.period",
+          "cell": "A8"
+        }
+      ],
+      "title_lines": [
+        "FORM V (See rule 41)",
+        "WAGE SLIP",
+        "Maharashtra Wage Rules, 2026",
+        "Under: Code on Wages, 2019 | Maharashtra | Applicable: 05-11-2026"
+      ],
+      "footer_lines": [
+        "Ref: Maharashtra Wage Rules, 2026, Notification No. COW-0126/C.R.09/Lab7 dated 5 Nov 2026 (Maharashtra Govt Gazette Ex. Part I-L No. 98); in force on publication (rule 1(3))"
+      ],
+      "orientation": "landscape",
+      "header_rows": [
+        10,
+        11
+      ],
+      "data_start_row": 12,
+      "status": "source_format",
+      "source_status": "Columns per the official Gazette form",
+      "preferred": true,
+      "notes": [
+        "State final rules, verified against the Gazette text: Maharashtra Wage Rules, 2026, Notification No. COW-0126/C.R.09/Lab7 dated 5 Nov 2026 (Maharashtra Govt Gazette Ex. Part I-L No. 98); in force on publication (rule 1(3)) (Gazette copy sha256 356b60569b10ed0ed98270f0d63ac2d318369f95fa9e86097476ee7ac4c89e5f)",
+        "Items, order and numbering are the same as the Code on Wages (Central) Rules 2026 Form V; columns and layout copied from that entry."
+      ],
+      "rules_status": "final"
+    },
+    {
+      "id": "karma-lc-delhi-code-wages-i-employee-register",
+      "act": "Code on Wages, 2019",
+      "act_code": "code_wages",
+      "state": "Delhi",
+      "form_code": "Form I",
+      "title": "EMPLOYEE REGISTER",
+      "rule_ref": "(See clause (i) of sub-rule (1) of rule 50)",
+      "regime": "labour_code",
+      "kind": "register",
+      "frequency": "once",
+      "language": "en",
+      "establishment_types": [
+        "shop",
+        "commercial",
+        "factory",
+        "contractor_site",
+        "bocw_site"
+      ],
+      "inspections": [
+        "labour"
+      ],
+      "source": {
+        "path": "karma_registers_v1/02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/Central/Central_CoW_registers_forms.xlsx",
+        "sha256": "b7c2b98bf1ce2e9cb221df3ecd346707f70090a4707ef527d5fdb2ab434db44e",
+        "type": "xlsx",
+        "sheet": "I EMPLOYEE REGISTER",
+        "origin": "karma_pack_v1"
+      },
+      "columns": [
+        {
+          "key": "c01",
+          "label": "Employee Code",
+          "group": "",
+          "number": "(1)",
+          "binding": "emp.code",
+          "confidence": 0.9,
+          "cell": "A12",
+          "col": 1
+        },
+        {
+          "key": "c02",
+          "label": "Name",
+          "group": "",
+          "number": "(2)",
+          "binding": "emp.name",
+          "confidence": 0.9,
+          "cell": "B12",
+          "col": 2
+        },
+        {
+          "key": "c03",
+          "label": "Surname",
+          "group": "",
+          "number": "(3)",
+          "binding": "emp.surname",
+          "confidence": 0.9,
+          "cell": "C12",
+          "col": 3
+        },
+        {
+          "key": "c04",
+          "label": "Gender",
+          "group": "",
+          "number": "(4)",
+          "binding": "emp.gender",
+          "confidence": 0.9,
+          "cell": "D12",
+          "col": 4
+        },
+        {
+          "key": "c05",
+          "label": "Father’s/Mother’s/Spouse Name",
+          "group": "",
+          "number": "(5)",
+          "binding": "emp.father_or_spouse",
+          "confidence": 0.9,
+          "cell": "E12",
+          "col": 5
+        },
+        {
+          "key": "c06",
+          "label": "Date of Birth",
+          "group": "",
+          "number": "(6)",
+          "binding": "emp.dob",
+          "confidence": 0.9,
+          "cell": "F12",
+          "col": 6
+        },
+        {
+          "key": "c07",
+          "label": "Place of Birth",
+          "group": "",
+          "number": "(7)",
+          "binding": "emp.place_of_birth",
+          "confidence": 0.9,
+          "cell": "G12",
+          "col": 7
+        },
+        {
+          "key": "c08",
+          "label": "Nationality",
+          "group": "",
+          "number": "(8)",
+          "binding": "emp.nationality",
+          "confidence": 0.9,
+          "cell": "H12",
+          "col": 8
+        },
+        {
+          "key": "c09",
+          "label": "Education Level",
+          "group": "",
+          "number": "(9)",
+          "binding": "emp.education_level",
+          "confidence": 0.9,
+          "cell": "I12",
+          "col": 9
+        },
+        {
+          "key": "c10",
+          "label": "Date of Joining",
+          "group": "",
+          "number": "(10)",
+          "binding": "emp.doj",
+          "confidence": 0.9,
+          "cell": "J12",
+          "col": 10
+        },
+        {
+          "key": "c11",
+          "label": "Designation",
+          "group": "",
+          "number": "(11)",
+          "binding": "emp.designation",
+          "confidence": 0.9,
+          "cell": "K12",
+          "col": 11
+        },
+        {
+          "key": "c12",
+          "label": "Category (HS/S/SS/US)*",
+          "group": "",
+          "number": "(12)",
+          "binding": "emp.skill_category",
+          "confidence": 0.9,
+          "cell": "L12",
+          "col": 12
+        },
+        {
+          "key": "c13",
+          "label": "Type of Employment (P/T/FT/T/B)**",
+          "group": "",
+          "number": "(13)",
+          "binding": "emp.nature",
+          "confidence": 0.6,
+          "cell": "M12",
+          "col": 13
+        },
+        {
+          "key": "c14",
+          "label": "Details of Posting",
+          "group": "",
+          "number": "(14)",
+          "binding": "emp.posting_details",
+          "confidence": 0.9,
+          "cell": "N12",
+          "col": 14
+        },
+        {
+          "key": "c15",
+          "label": "Pay",
+          "group": "",
+          "number": "(15)",
+          "binding": "emp.pay_scale",
+          "confidence": 0.6,
+          "cell": "O12",
+          "col": 15
+        },
+        {
+          "key": "c16",
+          "label": "Promotion",
+          "group": "",
+          "number": "(16)",
+          "binding": "emp.promotion_details",
+          "confidence": 0.9,
+          "cell": "P12",
+          "col": 16
+        },
+        {
+          "key": "c17",
+          "label": "Mobile Number",
+          "group": "",
+          "number": "(17)",
+          "binding": "emp.mobile",
+          "confidence": 0.9,
+          "cell": "Q12",
+          "col": 17
+        },
+        {
+          "key": "c18",
+          "label": "Universal Account Number (UAN)",
+          "group": "",
+          "number": "(18)",
+          "binding": "emp.uan",
+          "confidence": 0.9,
+          "cell": "R12",
+          "col": 18
+        },
+        {
+          "key": "c19",
+          "label": "PAN",
+          "group": "",
+          "number": "(19)",
+          "binding": "emp.pan",
+          "confidence": 0.9,
+          "cell": "S12",
+          "col": 19
+        },
+        {
+          "key": "c20",
+          "label": "Nominee",
+          "group": "",
+          "number": "(20)",
+          "binding": "emp.nominee",
+          "confidence": 0.9,
+          "cell": "T12",
+          "col": 20
+        },
+        {
+          "key": "c21",
+          "label": "Details of Family",
+          "group": "",
+          "number": "(21)",
+          "binding": "emp.family_details",
+          "confidence": 0.9,
+          "cell": "U12",
+          "col": 21
+        },
+        {
+          "key": "c22",
+          "label": "EPS/NPS",
+          "group": "",
+          "number": "(22)",
+          "binding": "emp.pension_scheme",
+          "confidence": 0.9,
+          "cell": "V12",
+          "col": 22
+        },
+        {
+          "key": "c23",
+          "label": "ESIC IP No.",
+          "group": "",
+          "number": "(23)",
+          "binding": "emp.esi_no",
+          "confidence": 0.9,
+          "cell": "W12",
+          "col": 23
+        },
+        {
+          "key": "c24",
+          "label": "AADHAAR NO.",
+          "group": "",
+          "number": "(24)",
+          "binding": "emp.aadhaar_masked",
+          "confidence": 0.9,
+          "cell": "X12",
+          "col": 24
+        },
+        {
+          "key": "c25",
+          "label": "Bank A/c Number",
+          "group": "",
+          "number": "(25)",
+          "binding": "emp.bank_account_masked",
+          "confidence": 0.9,
+          "cell": "Y12",
+          "col": 25
+        },
+        {
+          "key": "c26",
+          "label": "Bank",
+          "group": "",
+          "number": "(26)",
+          "binding": "emp.bank_name",
+          "confidence": 0.9,
+          "cell": "Z12",
+          "col": 26
+        },
+        {
+          "key": "c27",
+          "label": "Branch (IFSC)",
+          "group": "",
+          "number": "(27)",
+          "binding": "emp.bank_ifsc",
+          "confidence": 0.9,
+          "cell": "AA12",
+          "col": 27
+        },
+        {
+          "key": "c28",
+          "label": "Present Address",
+          "group": "",
+          "number": "(28)",
+          "binding": "emp.address",
+          "confidence": 0.9,
+          "cell": "AB12",
+          "col": 28
+        },
+        {
+          "key": "c29",
+          "label": "Permanent Address",
+          "group": "",
+          "number": "(29)",
+          "binding": "emp.permanent_address",
+          "confidence": 0.9,
+          "cell": "AC12",
+          "col": 29
+        },
+        {
+          "key": "c30",
+          "label": "Service Book No.",
+          "group": "",
+          "number": "(30)",
+          "binding": "emp.service_book_no",
+          "confidence": 0.9,
+          "cell": "AD12",
+          "col": 30
+        },
+        {
+          "key": "c31",
+          "label": "Date of Exit",
+          "group": "",
+          "number": "(31)",
+          "binding": "emp.dol",
+          "confidence": 0.9,
+          "cell": "AE12",
+          "col": 31
+        },
+        {
+          "key": "c32",
+          "label": "Reason for Exit",
+          "group": "",
+          "number": "(32)",
+          "binding": "emp.termination_reason",
+          "confidence": 0.9,
+          "cell": "AF12",
+          "col": 32
+        },
+        {
+          "key": "c33",
+          "label": "Mark of Identification",
+          "group": "",
+          "number": "(33)",
+          "binding": "emp.identification_marks",
+          "confidence": 0.9,
+          "cell": "AG12",
+          "col": 33
+        },
+        {
+          "key": "c34",
+          "label": "Photo",
+          "group": "",
+          "number": "(34)",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "AH12",
+          "col": 34
+        },
+        {
+          "key": "c35",
+          "label": "Specimen Signature/Thumb Impression",
+          "group": "",
+          "number": "(35)",
+          "binding": "sign.employee",
+          "confidence": 0.9,
+          "cell": "AI12",
+          "col": 35
+        },
+        {
+          "key": "c36",
+          "label": "Remarks",
+          "group": "",
+          "number": "(36)",
+          "binding": "month.remarks",
+          "confidence": 0.9,
+          "cell": "AJ12",
+          "col": 36
+        }
+      ],
+      "header_fields": [
+        {
+          "label": "Name of the Establishment",
+          "binding": "loc.establishment",
+          "cell": "A6"
+        },
+        {
+          "label": "Name of the Employer",
+          "binding": "org.name",
+          "cell": "A7"
+        },
+        {
+          "label": "Name of the Owner",
+          "binding": "org.name",
+          "cell": "A8"
+        },
+        {
+          "label": "PAN/TAN of the Employer",
+          "binding": "blank_by_design",
+          "cell": "A9"
+        },
+        {
+          "label": "Registration Number of the establishment",
+          "binding": "blank_by_design",
+          "cell": "A10"
+        }
+      ],
+      "title_lines": [
+        "FORM I (See clause (i) of sub-rule (1) of rule 50)",
+        "EMPLOYEE REGISTER",
+        "Code on Wages (Delhi) Rules, 2026",
+        "Under: Code on Wages, 2019 | Delhi | Applicable: 03-12-2026"
+      ],
+      "footer_lines": [
+        "Ref: Code on Wages (Delhi) Rules, 2026, Notification F. No. Lab./L013/1/2026-Legal/6172-6178 dated 20 Nov 2026 (Delhi Gazette Ex. Part IV No. 348, e-Gazette SG-DL-E-03122026-278390, published 3 Dec 2026); in force on final publication (rule 1(3))"
+      ],
+      "orientation": "landscape",
+      "header_rows": [
+        12,
+        13
+      ],
+      "data_start_row": 14,
+      "status": "source_format",
+      "source_status": "Columns per the official Gazette form",
+      "preferred": true,
+      "notes": [
+        "State final rules, verified against the Gazette text: Code on Wages (Delhi) Rules, 2026, Notification F. No. Lab./L013/1/2026-Legal/6172-6178 dated 20 Nov 2026 (Delhi Gazette Ex. Part IV No. 348, e-Gazette SG-DL-E-03122026-278390, published 3 Dec 2026); in force on final publication (rule 1(3)) (Gazette copy sha256 327d2dd2beee4d3f64ae422c16190a48973a557b3b1561b582f59a0ece450e48)",
+        "Items, order and numbering are the same as the Code on Wages (Central) Rules 2026 Form I; columns and layout copied from that entry."
+      ],
+      "rules_status": "final"
+    },
+    {
+      "id": "karma-lc-delhi-code-wages-iv-register-of-wages-overtime-advances-fine",
+      "act": "Code on Wages, 2019",
+      "act_code": "code_wages",
+      "state": "Delhi",
+      "form_code": "Form IV",
+      "title": "REGISTER OF WAGES, OVERTIME, ADVANCES, FINES AND DEDUCTIONS FOR DAMAGE AND LOSS",
+      "rule_ref": "(See clause (ii) of sub-rule (1) of rule 50)",
+      "regime": "labour_code",
+      "kind": "register",
+      "frequency": "monthly",
+      "language": "en",
+      "establishment_types": [
+        "shop",
+        "commercial",
+        "factory",
+        "contractor_site",
+        "bocw_site"
+      ],
+      "inspections": [
+        "labour"
+      ],
+      "source": {
+        "path": "karma_registers_v1/02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/Central/Central_CoW_registers_forms.xlsx",
+        "sha256": "b7c2b98bf1ce2e9cb221df3ecd346707f70090a4707ef527d5fdb2ab434db44e",
+        "type": "xlsx",
+        "sheet": "IV REGISTER OF WAGES, OVERTIME,",
+        "origin": "karma_pack_v1"
+      },
+      "columns": [
+        {
+          "key": "c01",
+          "label": "Sl. No.",
+          "group": "",
+          "number": "(1)",
+          "binding": "calc.serial",
+          "confidence": 0.9,
+          "cell": "A13",
+          "col": 1
+        },
+        {
+          "key": "c02",
+          "label": "Sr. No. in Employee Register/Employee Code",
+          "group": "",
+          "number": "(2)",
+          "binding": "emp.code",
+          "confidence": 0.9,
+          "cell": "B13",
+          "col": 2
+        },
+        {
+          "key": "c03",
+          "label": "Name of the employee",
+          "group": "",
+          "number": "(3)",
+          "binding": "emp.name",
+          "confidence": 0.9,
+          "cell": "C13",
+          "col": 3
+        },
+        {
+          "key": "c04",
+          "label": "Designation",
+          "group": "",
+          "number": "(4)",
+          "binding": "emp.designation",
+          "confidence": 0.9,
+          "cell": "D13",
+          "col": 4
+        },
+        {
+          "key": "c05",
+          "label": "Department",
+          "group": "",
+          "number": "(5)",
+          "binding": "emp.department",
+          "confidence": 0.9,
+          "cell": "E13",
+          "col": 5
+        },
+        {
+          "key": "c06",
+          "label": "Duration of payment of wages (Monthly/Fortnightly/Weekly/Daily/Piece rated)",
+          "group": "",
+          "number": "(6)",
+          "binding": "month.wage_period_kind",
+          "confidence": 0.9,
+          "cell": "F13",
+          "col": 6
+        },
+        {
+          "key": "c07",
+          "label": "Wage period From-To",
+          "group": "",
+          "number": "(7)",
+          "binding": "calc.period_from_to",
+          "confidence": 0.9,
+          "cell": "G13",
+          "col": 7
+        },
+        {
+          "key": "c08",
+          "label": "Total no. of days worked during the wage period",
+          "group": "",
+          "number": "(8)",
+          "binding": "month.days_worked",
+          "confidence": 0.9,
+          "cell": "H13",
+          "col": 8
+        },
+        {
+          "key": "c09",
+          "label": "Total overtime hours worked or overtime production in case of piece workers",
+          "group": "",
+          "number": "(9)",
+          "binding": "month.ot_hours",
+          "confidence": 0.6,
+          "cell": "I13",
+          "col": 9
+        },
+        {
+          "key": "c10",
+          "label": "Basic",
+          "group": "Rate of wages",
+          "number": "(10)",
+          "binding": "rate.basic",
+          "confidence": 0.9,
+          "cell": "J14",
+          "col": 10
+        },
+        {
+          "key": "c11",
+          "label": "DA",
+          "group": "Rate of wages",
+          "number": "(11)",
+          "binding": "rate.da",
+          "confidence": 0.9,
+          "cell": "K14",
+          "col": 11
+        },
+        {
+          "key": "c12",
+          "label": "Allowances",
+          "group": "Rate of wages",
+          "number": "(12)",
+          "binding": "rate.allowances",
+          "confidence": 0.9,
+          "cell": "L14",
+          "col": 12
+        },
+        {
+          "key": "c13",
+          "label": "Basic",
+          "group": "Amount of wages earned",
+          "number": "(13)",
+          "binding": "earn.basic",
+          "confidence": 0.9,
+          "cell": "M14",
+          "col": 13
+        },
+        {
+          "key": "c14",
+          "label": "DA",
+          "group": "Amount of wages earned",
+          "number": "(14)",
+          "binding": "earn.da",
+          "confidence": 0.9,
+          "cell": "N14",
+          "col": 14
+        },
+        {
+          "key": "c15",
+          "label": "Allowances",
+          "group": "Amount of wages earned",
+          "number": "(15)",
+          "binding": "calc.allowances",
+          "confidence": 0.6,
+          "cell": "O14",
+          "col": 15
+        },
+        {
+          "key": "c16",
+          "label": "Overtime",
+          "group": "Amount of wages earned",
+          "number": "(16)",
+          "binding": "earn.ot_wages",
+          "confidence": 0.9,
+          "cell": "P14",
+          "col": 16
+        },
+        {
+          "key": "c17",
+          "label": "Total wages earned",
+          "group": "",
+          "number": "(17)",
+          "binding": "month.gross",
+          "confidence": 0.9,
+          "cell": "Q13",
+          "col": 17
+        },
+        {
+          "key": "c18",
+          "label": "EPF",
+          "group": "Deductions",
+          "number": "(18)",
+          "binding": "deduct.pf",
+          "confidence": 0.9,
+          "cell": "R14",
+          "col": 18
+        },
+        {
+          "key": "c19",
+          "label": "ESIC",
+          "group": "Deductions",
+          "number": "(19)",
+          "binding": "deduct.esi",
+          "confidence": 0.9,
+          "cell": "S14",
+          "col": 19
+        },
+        {
+          "key": "c20",
+          "label": "Society",
+          "group": "Deductions",
+          "number": "(20)",
+          "binding": "deduct.society",
+          "confidence": 0.9,
+          "cell": "T14",
+          "col": 20
+        },
+        {
+          "key": "c21",
+          "label": "Income Tax",
+          "group": "Deductions",
+          "number": "(21)",
+          "binding": "deduct.tds",
+          "confidence": 0.9,
+          "cell": "U14",
+          "col": 21
+        },
+        {
+          "key": "c22",
+          "label": "Insurance",
+          "group": "Deductions",
+          "number": "(22)",
+          "binding": "deduct.insurance",
+          "confidence": 0.9,
+          "cell": "V14",
+          "col": 22
+        },
+        {
+          "key": "c23",
+          "label": "Advances",
+          "group": "Deductions",
+          "number": "(23)",
+          "binding": "deduct.advance",
+          "confidence": 0.9,
+          "cell": "W14",
+          "col": 23
+        },
+        {
+          "key": "c24",
+          "label": "Recovery of Fine",
+          "group": "Deductions",
+          "number": "(24)",
+          "binding": "deduct.fines",
+          "confidence": 0.9,
+          "cell": "X14",
+          "col": 24
+        },
+        {
+          "key": "c25",
+          "label": "Recovery on account of Damages/Losses",
+          "group": "Deductions",
+          "number": "(25)",
+          "binding": "deduct.damage",
+          "confidence": 0.9,
+          "cell": "Y14",
+          "col": 25
+        },
+        {
+          "key": "c26",
+          "label": "Total Deductions",
+          "group": "Deductions",
+          "number": "(26)",
+          "binding": "month.total_deductions",
+          "confidence": 0.9,
+          "cell": "Z14",
+          "col": 26
+        },
+        {
+          "key": "c27",
+          "label": "Others",
+          "group": "Deductions",
+          "number": "(27)",
+          "binding": "deduct.other",
+          "confidence": 0.6,
+          "cell": "AA14",
+          "col": 27
+        },
+        {
+          "key": "c28",
+          "label": "Net Payment",
+          "group": "",
+          "number": "(28)",
+          "binding": "month.net_paid",
+          "confidence": 0.9,
+          "cell": "AB13",
+          "col": 28
+        },
+        {
+          "key": "c29",
+          "label": "Date of Payment",
+          "group": "",
+          "number": "(28)",
+          "binding": "month.payment_date",
+          "confidence": 0.9,
+          "cell": "AC13",
+          "col": 29
+        },
+        {
+          "key": "c30",
+          "label": "Receipt by employee/Bank transaction ID",
+          "group": "",
+          "number": "(29)",
+          "binding": "month.payment_ref",
+          "confidence": 0.9,
+          "cell": "AD13",
+          "col": 30
+        },
+        {
+          "key": "c31",
+          "label": "Nature of acts and omissions for which fine imposed with date",
+          "group": "",
+          "number": "(30)",
+          "binding": "event.fines.particulars_date",
+          "confidence": 0.9,
+          "cell": "AE13",
+          "col": 31
+        },
+        {
+          "key": "c32",
+          "label": "Amount of fine imposed",
+          "group": "",
+          "number": "(31)",
+          "binding": "event.fines.amount",
+          "confidence": 0.9,
+          "cell": "AF13",
+          "col": 32
+        },
+        {
+          "key": "c33",
+          "label": "Damage or loss caused to the employer by neglect or default of the employee",
+          "group": "",
+          "number": "(32)",
+          "binding": "event.damages.particulars",
+          "confidence": 0.9,
+          "cell": "AG13",
+          "col": 33
+        },
+        {
+          "key": "c34",
+          "label": "Signature of Employer/Employer Representative*",
+          "group": "",
+          "number": "(33)",
+          "binding": "sign.employer",
+          "confidence": 0.9,
+          "cell": "AH13",
+          "col": 34
+        }
+      ],
+      "header_fields": [
+        {
+          "label": "Name of the Establishment",
+          "binding": "loc.establishment",
+          "cell": "A6"
+        },
+        {
+          "label": "Name of the Employer",
+          "binding": "org.name",
+          "cell": "A7"
+        },
+        {
+          "label": "Name of the Owner",
+          "binding": "org.name",
+          "cell": "A8"
+        },
+        {
+          "label": "PAN/TAN of the Employer",
+          "binding": "blank_by_design",
+          "cell": "A9"
+        },
+        {
+          "label": "Registration No. of the establishment (LIN)",
+          "binding": "loc.registrations.lin",
+          "cell": "A10"
+        },
+        {
+          "label": "Wage period (Month/Year)",
+          "binding": "calc.period",
+          "cell": "A11"
+        }
+      ],
+      "title_lines": [
+        "FORM IV (See clause (ii) of sub-rule (1) of rule 50)",
+        "REGISTER OF WAGES, OVERTIME, ADVANCES, FINES AND DEDUCTIONS FOR DAMAGE AND LOSS",
+        "Code on Wages (Delhi) Rules, 2026",
+        "Under: Code on Wages, 2019 | Delhi | Applicable: 03-12-2026"
+      ],
+      "footer_lines": [
+        "Note: Gazette numbers both 'Net Payment' and 'Date of Payment' as (28); numbering kept as printed. *Signature required if register maintained physically.",
+        "Ref: Code on Wages (Delhi) Rules, 2026, Notification F. No. Lab./L013/1/2026-Legal/6172-6178 dated 20 Nov 2026 (Delhi Gazette Ex. Part IV No. 348, e-Gazette SG-DL-E-03122026-278390, published 3 Dec 2026); in force on final publication (rule 1(3))"
+      ],
+      "orientation": "landscape",
+      "header_rows": [
+        13,
+        14,
+        15
+      ],
+      "data_start_row": 16,
+      "status": "source_format",
+      "source_status": "Columns per the official Gazette form",
+      "preferred": true,
+      "notes": [
+        "State final rules, verified against the Gazette text: Code on Wages (Delhi) Rules, 2026, Notification F. No. Lab./L013/1/2026-Legal/6172-6178 dated 20 Nov 2026 (Delhi Gazette Ex. Part IV No. 348, e-Gazette SG-DL-E-03122026-278390, published 3 Dec 2026); in force on final publication (rule 1(3)) (Gazette copy sha256 327d2dd2beee4d3f64ae422c16190a48973a557b3b1561b582f59a0ece450e48)",
+        "Items, order and numbering are the same as the Code on Wages (Central) Rules 2026 Form IV; columns and layout copied from that entry."
+      ],
+      "rules_status": "final"
+    },
+    {
+      "id": "karma-lc-delhi-code-wages-ix-attendance-register-cum-muster-roll",
+      "act": "Code on Wages, 2019",
+      "act_code": "code_wages",
+      "state": "Delhi",
+      "form_code": "Form IX",
+      "title": "ATTENDANCE REGISTER-CUM-MUSTER ROLL",
+      "rule_ref": "(See clause (iii) of sub-rule (1) of rule 50)",
+      "regime": "labour_code",
+      "kind": "register",
+      "frequency": "monthly",
+      "language": "en",
+      "establishment_types": [
+        "shop",
+        "commercial",
+        "factory",
+        "contractor_site",
+        "bocw_site"
+      ],
+      "inspections": [
+        "labour"
+      ],
+      "source": {
+        "path": "karma_registers_v1/02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/Central/Central_CoW_registers_forms.xlsx",
+        "sha256": "b7c2b98bf1ce2e9cb221df3ecd346707f70090a4707ef527d5fdb2ab434db44e",
+        "type": "xlsx",
+        "sheet": "IX ATTENDANCE REGISTER CUM MUST",
+        "origin": "karma_pack_v1"
+      },
+      "columns": [
+        {
+          "key": "c01",
+          "label": "Sl. No.",
+          "group": "",
+          "number": "(1)",
+          "binding": "calc.serial",
+          "confidence": 0.9,
+          "cell": "A12",
+          "col": 1
+        },
+        {
+          "key": "c02",
+          "label": "Employee Code",
+          "group": "",
+          "number": "(2)",
+          "binding": "emp.code",
+          "confidence": 0.9,
+          "cell": "B12",
+          "col": 2
+        },
+        {
+          "key": "c03",
+          "label": "Name",
+          "group": "",
+          "number": "(3)",
+          "binding": "emp.name",
+          "confidence": 0.9,
+          "cell": "C12",
+          "col": 3
+        },
+        {
+          "key": "c04",
+          "label": "Designation",
+          "group": "",
+          "number": "(4)",
+          "binding": "emp.designation",
+          "confidence": 0.9,
+          "cell": "D12",
+          "col": 4
+        },
+        {
+          "key": "c05",
+          "label": "Shift",
+          "group": "",
+          "number": "(5)",
+          "binding": "month.shift",
+          "confidence": 0.9,
+          "cell": "E12",
+          "col": 5
+        },
+        {
+          "key": "c06",
+          "label": "Place of work/Section/Department",
+          "group": "",
+          "number": "(6)",
+          "binding": "emp.department",
+          "confidence": 0.6,
+          "cell": "F12",
+          "col": 6
+        },
+        {
+          "key": "c07",
+          "label": "1 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:1",
+          "confidence": 0.9,
+          "cell": "G13",
+          "col": 7
+        },
+        {
+          "key": "c08",
+          "label": "1 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:1",
+          "confidence": 0.9,
+          "cell": "H13",
+          "col": 8
+        },
+        {
+          "key": "c09",
+          "label": "2 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:2",
+          "confidence": 0.9,
+          "cell": "I13",
+          "col": 9
+        },
+        {
+          "key": "c10",
+          "label": "2 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:2",
+          "confidence": 0.9,
+          "cell": "J13",
+          "col": 10
+        },
+        {
+          "key": "c11",
+          "label": "3 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:3",
+          "confidence": 0.9,
+          "cell": "K13",
+          "col": 11
+        },
+        {
+          "key": "c12",
+          "label": "3 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:3",
+          "confidence": 0.9,
+          "cell": "L13",
+          "col": 12
+        },
+        {
+          "key": "c13",
+          "label": "4 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:4",
+          "confidence": 0.9,
+          "cell": "M13",
+          "col": 13
+        },
+        {
+          "key": "c14",
+          "label": "4 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:4",
+          "confidence": 0.9,
+          "cell": "N13",
+          "col": 14
+        },
+        {
+          "key": "c15",
+          "label": "5 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:5",
+          "confidence": 0.9,
+          "cell": "O13",
+          "col": 15
+        },
+        {
+          "key": "c16",
+          "label": "5 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:5",
+          "confidence": 0.9,
+          "cell": "P13",
+          "col": 16
+        },
+        {
+          "key": "c17",
+          "label": "6 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:6",
+          "confidence": 0.9,
+          "cell": "Q13",
+          "col": 17
+        },
+        {
+          "key": "c18",
+          "label": "6 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:6",
+          "confidence": 0.9,
+          "cell": "R13",
+          "col": 18
+        },
+        {
+          "key": "c19",
+          "label": "7 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:7",
+          "confidence": 0.9,
+          "cell": "S13",
+          "col": 19
+        },
+        {
+          "key": "c20",
+          "label": "7 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:7",
+          "confidence": 0.9,
+          "cell": "T13",
+          "col": 20
+        },
+        {
+          "key": "c21",
+          "label": "8 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:8",
+          "confidence": 0.9,
+          "cell": "U13",
+          "col": 21
+        },
+        {
+          "key": "c22",
+          "label": "8 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:8",
+          "confidence": 0.9,
+          "cell": "V13",
+          "col": 22
+        },
+        {
+          "key": "c23",
+          "label": "9 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:9",
+          "confidence": 0.9,
+          "cell": "W13",
+          "col": 23
+        },
+        {
+          "key": "c24",
+          "label": "9 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:9",
+          "confidence": 0.9,
+          "cell": "X13",
+          "col": 24
+        },
+        {
+          "key": "c25",
+          "label": "10 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:10",
+          "confidence": 0.9,
+          "cell": "Y13",
+          "col": 25
+        },
+        {
+          "key": "c26",
+          "label": "10 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:10",
+          "confidence": 0.9,
+          "cell": "Z13",
+          "col": 26
+        },
+        {
+          "key": "c27",
+          "label": "11 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:11",
+          "confidence": 0.9,
+          "cell": "AA13",
+          "col": 27
+        },
+        {
+          "key": "c28",
+          "label": "11 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:11",
+          "confidence": 0.9,
+          "cell": "AB13",
+          "col": 28
+        },
+        {
+          "key": "c29",
+          "label": "12 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:12",
+          "confidence": 0.9,
+          "cell": "AC13",
+          "col": 29
+        },
+        {
+          "key": "c30",
+          "label": "12 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:12",
+          "confidence": 0.9,
+          "cell": "AD13",
+          "col": 30
+        },
+        {
+          "key": "c31",
+          "label": "13 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:13",
+          "confidence": 0.9,
+          "cell": "AE13",
+          "col": 31
+        },
+        {
+          "key": "c32",
+          "label": "13 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:13",
+          "confidence": 0.9,
+          "cell": "AF13",
+          "col": 32
+        },
+        {
+          "key": "c33",
+          "label": "14 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:14",
+          "confidence": 0.9,
+          "cell": "AG13",
+          "col": 33
+        },
+        {
+          "key": "c34",
+          "label": "14 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:14",
+          "confidence": 0.9,
+          "cell": "AH13",
+          "col": 34
+        },
+        {
+          "key": "c35",
+          "label": "15 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:15",
+          "confidence": 0.9,
+          "cell": "AI13",
+          "col": 35
+        },
+        {
+          "key": "c36",
+          "label": "15 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:15",
+          "confidence": 0.9,
+          "cell": "AJ13",
+          "col": 36
+        },
+        {
+          "key": "c37",
+          "label": "16 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:16",
+          "confidence": 0.9,
+          "cell": "AK13",
+          "col": 37
+        },
+        {
+          "key": "c38",
+          "label": "16 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:16",
+          "confidence": 0.9,
+          "cell": "AL13",
+          "col": 38
+        },
+        {
+          "key": "c39",
+          "label": "17 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:17",
+          "confidence": 0.9,
+          "cell": "AM13",
+          "col": 39
+        },
+        {
+          "key": "c40",
+          "label": "17 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:17",
+          "confidence": 0.9,
+          "cell": "AN13",
+          "col": 40
+        },
+        {
+          "key": "c41",
+          "label": "18 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:18",
+          "confidence": 0.9,
+          "cell": "AO13",
+          "col": 41
+        },
+        {
+          "key": "c42",
+          "label": "18 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:18",
+          "confidence": 0.9,
+          "cell": "AP13",
+          "col": 42
+        },
+        {
+          "key": "c43",
+          "label": "19 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:19",
+          "confidence": 0.9,
+          "cell": "AQ13",
+          "col": 43
+        },
+        {
+          "key": "c44",
+          "label": "19 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:19",
+          "confidence": 0.9,
+          "cell": "AR13",
+          "col": 44
+        },
+        {
+          "key": "c45",
+          "label": "20 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:20",
+          "confidence": 0.9,
+          "cell": "AS13",
+          "col": 45
+        },
+        {
+          "key": "c46",
+          "label": "20 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:20",
+          "confidence": 0.9,
+          "cell": "AT13",
+          "col": 46
+        },
+        {
+          "key": "c47",
+          "label": "21 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:21",
+          "confidence": 0.9,
+          "cell": "AU13",
+          "col": 47
+        },
+        {
+          "key": "c48",
+          "label": "21 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:21",
+          "confidence": 0.9,
+          "cell": "AV13",
+          "col": 48
+        },
+        {
+          "key": "c49",
+          "label": "22 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:22",
+          "confidence": 0.9,
+          "cell": "AW13",
+          "col": 49
+        },
+        {
+          "key": "c50",
+          "label": "22 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:22",
+          "confidence": 0.9,
+          "cell": "AX13",
+          "col": 50
+        },
+        {
+          "key": "c51",
+          "label": "23 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:23",
+          "confidence": 0.9,
+          "cell": "AY13",
+          "col": 51
+        },
+        {
+          "key": "c52",
+          "label": "23 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:23",
+          "confidence": 0.9,
+          "cell": "AZ13",
+          "col": 52
+        },
+        {
+          "key": "c53",
+          "label": "24 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:24",
+          "confidence": 0.9,
+          "cell": "BA13",
+          "col": 53
+        },
+        {
+          "key": "c54",
+          "label": "24 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:24",
+          "confidence": 0.9,
+          "cell": "BB13",
+          "col": 54
+        },
+        {
+          "key": "c55",
+          "label": "25 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:25",
+          "confidence": 0.9,
+          "cell": "BC13",
+          "col": 55
+        },
+        {
+          "key": "c56",
+          "label": "25 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:25",
+          "confidence": 0.9,
+          "cell": "BD13",
+          "col": 56
+        },
+        {
+          "key": "c57",
+          "label": "26 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:26",
+          "confidence": 0.9,
+          "cell": "BE13",
+          "col": 57
+        },
+        {
+          "key": "c58",
+          "label": "26 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:26",
+          "confidence": 0.9,
+          "cell": "BF13",
+          "col": 58
+        },
+        {
+          "key": "c59",
+          "label": "27 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:27",
+          "confidence": 0.9,
+          "cell": "BG13",
+          "col": 59
+        },
+        {
+          "key": "c60",
+          "label": "27 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:27",
+          "confidence": 0.9,
+          "cell": "BH13",
+          "col": 60
+        },
+        {
+          "key": "c61",
+          "label": "28 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:28",
+          "confidence": 0.9,
+          "cell": "BI13",
+          "col": 61
+        },
+        {
+          "key": "c62",
+          "label": "28 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:28",
+          "confidence": 0.9,
+          "cell": "BJ13",
+          "col": 62
+        },
+        {
+          "key": "c63",
+          "label": "29 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:29",
+          "confidence": 0.9,
+          "cell": "BK13",
+          "col": 63
+        },
+        {
+          "key": "c64",
+          "label": "29 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:29",
+          "confidence": 0.9,
+          "cell": "BL13",
+          "col": 64
+        },
+        {
+          "key": "c65",
+          "label": "30 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:30",
+          "confidence": 0.9,
+          "cell": "BM13",
+          "col": 65
+        },
+        {
+          "key": "c66",
+          "label": "30 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:30",
+          "confidence": 0.9,
+          "cell": "BN13",
+          "col": 66
+        },
+        {
+          "key": "c67",
+          "label": "31 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:31",
+          "confidence": 0.9,
+          "cell": "BO13",
+          "col": 67
+        },
+        {
+          "key": "c68",
+          "label": "31 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:31",
+          "confidence": 0.9,
+          "cell": "BP13",
+          "col": 68
+        },
+        {
+          "key": "c69",
+          "label": "Total number of days worked",
+          "group": "",
+          "number": "(8)",
+          "binding": "month.days_worked",
+          "confidence": 0.9,
+          "cell": "BQ12",
+          "col": 69
+        },
+        {
+          "key": "c70",
+          "label": "Total number of overtime hours worked",
+          "group": "",
+          "number": "(9)",
+          "binding": "month.ot_hours",
+          "confidence": 0.9,
+          "cell": "BR12",
+          "col": 70
+        },
+        {
+          "key": "c71",
+          "label": "Brief details of tour or assignment outside the work place, if any",
+          "group": "",
+          "number": "(10)",
+          "binding": "month.tour_details",
+          "confidence": 0.9,
+          "cell": "BS12",
+          "col": 71
+        },
+        {
+          "key": "c72",
+          "label": "Signature of Register keeper*",
+          "group": "",
+          "number": "(11)",
+          "binding": "sign.employer",
+          "confidence": 0.9,
+          "cell": "BT12",
+          "col": 72
+        }
+      ],
+      "header_fields": [
+        {
+          "label": "Name of the Establishment",
+          "binding": "loc.establishment",
+          "cell": "A6"
+        },
+        {
+          "label": "Name of the Employer",
+          "binding": "org.name",
+          "cell": "A7"
+        },
+        {
+          "label": "Name of the Owner",
+          "binding": "org.name",
+          "cell": "A8"
+        },
+        {
+          "label": "Registration No. of the establishment (LIN)",
+          "binding": "loc.registrations.lin",
+          "cell": "A9"
+        },
+        {
+          "label": "For the Month of",
+          "binding": "calc.period",
+          "cell": "A10"
+        }
+      ],
+      "title_lines": [
+        "FORM IX (See clause (iii) of sub-rule (1) of rule 50)",
+        "ATTENDANCE REGISTER-CUM-MUSTER ROLL",
+        "Code on Wages (Delhi) Rules, 2026",
+        "Under: Code on Wages, 2019 | Delhi | Applicable: 03-12-2026"
+      ],
+      "footer_lines": [
+        "Note: *Required in case register is maintained physically. Gazette also has a 'Signature' row under each day.",
+        "Ref: Code on Wages (Delhi) Rules, 2026, Notification F. No. Lab./L013/1/2026-Legal/6172-6178 dated 20 Nov 2026 (Delhi Gazette Ex. Part IV No. 348, e-Gazette SG-DL-E-03122026-278390, published 3 Dec 2026); in force on final publication (rule 1(3))"
+      ],
+      "orientation": "landscape",
+      "header_rows": [
+        12,
+        13,
+        14
+      ],
+      "data_start_row": 15,
+      "status": "source_format",
+      "source_status": "Columns per the official Gazette form",
+      "preferred": true,
+      "notes": [
+        "State final rules, verified against the Gazette text: Code on Wages (Delhi) Rules, 2026, Notification F. No. Lab./L013/1/2026-Legal/6172-6178 dated 20 Nov 2026 (Delhi Gazette Ex. Part IV No. 348, e-Gazette SG-DL-E-03122026-278390, published 3 Dec 2026); in force on final publication (rule 1(3)) (Gazette copy sha256 327d2dd2beee4d3f64ae422c16190a48973a557b3b1561b582f59a0ece450e48)",
+        "Items, order and numbering are the same as the Code on Wages (Central) Rules 2026 Form IX; columns and layout copied from that entry."
+      ],
+      "rules_status": "final"
+    },
+    {
+      "id": "karma-lc-delhi-code-wages-v-wage-slip",
+      "act": "Code on Wages, 2019",
+      "act_code": "code_wages",
+      "state": "Delhi",
+      "form_code": "Form V",
+      "title": "WAGE SLIP",
+      "rule_ref": "(See rule 51)",
+      "regime": "labour_code",
+      "kind": "slip",
+      "frequency": "monthly",
+      "language": "en",
+      "establishment_types": [
+        "shop",
+        "commercial",
+        "factory",
+        "contractor_site",
+        "bocw_site"
+      ],
+      "inspections": [
+        "labour"
+      ],
+      "source": {
+        "path": "karma_registers_v1/02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/Central/Central_CoW_registers_forms.xlsx",
+        "sha256": "b7c2b98bf1ce2e9cb221df3ecd346707f70090a4707ef527d5fdb2ab434db44e",
+        "type": "xlsx",
+        "sheet": "V WAGE SLIP",
+        "origin": "karma_pack_v1"
+      },
+      "columns": [
+        {
+          "key": "c01",
+          "label": "Name of employee",
+          "group": "",
+          "number": "(1)",
+          "binding": "emp.name",
+          "confidence": 0.9,
+          "cell": "A10",
+          "col": 1
+        },
+        {
+          "key": "c02",
+          "label": "Father’s/Mother’s/Spouse Name",
+          "group": "",
+          "number": "(2)",
+          "binding": "emp.father_or_spouse",
+          "confidence": 0.9,
+          "cell": "B10",
+          "col": 2
+        },
+        {
+          "key": "c03",
+          "label": "Designation",
+          "group": "",
+          "number": "(3)",
+          "binding": "emp.designation",
+          "confidence": 0.9,
+          "cell": "C10",
+          "col": 3
+        },
+        {
+          "key": "c04",
+          "label": "UAN",
+          "group": "",
+          "number": "(4)",
+          "binding": "emp.uan",
+          "confidence": 0.9,
+          "cell": "D10",
+          "col": 4
+        },
+        {
+          "key": "c05",
+          "label": "Bank Account Number",
+          "group": "",
+          "number": "(5)",
+          "binding": "emp.bank_account_masked",
+          "confidence": 0.9,
+          "cell": "E10",
+          "col": 5
+        },
+        {
+          "key": "c06",
+          "label": "Wage period",
+          "group": "",
+          "number": "(6)",
+          "binding": "calc.period",
+          "confidence": 0.9,
+          "cell": "F10",
+          "col": 6
+        },
+        {
+          "key": "c07",
+          "label": "Rate of wages payable",
+          "group": "",
+          "number": "(7)",
+          "binding": "month.rate_of_wages",
+          "confidence": 0.6,
+          "cell": "G10",
+          "col": 7
+        },
+        {
+          "key": "c08",
+          "label": "Total attendance/unit of work",
+          "group": "",
+          "number": "(8)",
+          "binding": "month.days_worked",
+          "confidence": 0.6,
+          "cell": "H10",
+          "col": 8
+        },
+        {
+          "key": "c09",
+          "label": "Overtime wages",
+          "group": "",
+          "number": "(9)",
+          "binding": "earn.ot_wages",
+          "confidence": 0.9,
+          "cell": "I10",
+          "col": 9
+        },
+        {
+          "key": "c10",
+          "label": "Gross wages payable",
+          "group": "",
+          "number": "(10)",
+          "binding": "month.gross",
+          "confidence": 0.9,
+          "cell": "J10",
+          "col": 10
+        },
+        {
+          "key": "c11",
+          "label": "Total deductions",
+          "group": "",
+          "number": "(11)",
+          "binding": "month.total_deductions",
+          "confidence": 0.9,
+          "cell": "K10",
+          "col": 11
+        },
+        {
+          "key": "c12",
+          "label": "Net wages paid",
+          "group": "",
+          "number": "(12)",
+          "binding": "month.net_paid",
+          "confidence": 0.9,
+          "cell": "L10",
+          "col": 12
+        }
+      ],
+      "header_fields": [
+        {
+          "label": "Name of the Establishment",
+          "binding": "loc.establishment",
+          "cell": "A6"
+        },
+        {
+          "label": "Address",
+          "binding": "loc.address",
+          "cell": "A7"
+        },
+        {
+          "label": "Period",
+          "binding": "calc.period",
+          "cell": "A8"
+        }
+      ],
+      "title_lines": [
+        "FORM V (See rule 51)",
+        "WAGE SLIP",
+        "Code on Wages (Delhi) Rules, 2026",
+        "Under: Code on Wages, 2019 | Delhi | Applicable: 03-12-2026"
+      ],
+      "footer_lines": [
+        "Ref: Code on Wages (Delhi) Rules, 2026, Notification F. No. Lab./L013/1/2026-Legal/6172-6178 dated 20 Nov 2026 (Delhi Gazette Ex. Part IV No. 348, e-Gazette SG-DL-E-03122026-278390, published 3 Dec 2026); in force on final publication (rule 1(3))"
+      ],
+      "orientation": "landscape",
+      "header_rows": [
+        10,
+        11
+      ],
+      "data_start_row": 12,
+      "status": "source_format",
+      "source_status": "Columns per the official Gazette form",
+      "preferred": true,
+      "notes": [
+        "State final rules, verified against the Gazette text: Code on Wages (Delhi) Rules, 2026, Notification F. No. Lab./L013/1/2026-Legal/6172-6178 dated 20 Nov 2026 (Delhi Gazette Ex. Part IV No. 348, e-Gazette SG-DL-E-03122026-278390, published 3 Dec 2026); in force on final publication (rule 1(3)) (Gazette copy sha256 327d2dd2beee4d3f64ae422c16190a48973a557b3b1561b582f59a0ece450e48)",
+        "Items, order and numbering are the same as the Code on Wages (Central) Rules 2026 Form V; columns and layout copied from that entry."
+      ],
+      "rules_status": "final"
+    },
+    {
+      "id": "karma-lc-delhi-code-wages-x-bonus-register",
+      "act": "Code on Wages, 2019",
+      "act_code": "code_wages",
+      "state": "Delhi",
+      "form_code": "Form X",
+      "title": "BONUS REGISTER",
+      "rule_ref": "(See clause (iv) of sub-rule (1) of rule 50)",
+      "regime": "labour_code",
+      "kind": "register",
+      "frequency": "annual",
+      "language": "en",
+      "establishment_types": [
+        "shop",
+        "commercial",
+        "factory",
+        "contractor_site",
+        "bocw_site"
+      ],
+      "inspections": [
+        "labour"
+      ],
+      "source": {
+        "path": "karma_registers_v1/02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/Central/Central_CoW_registers_forms.xlsx",
+        "sha256": "b7c2b98bf1ce2e9cb221df3ecd346707f70090a4707ef527d5fdb2ab434db44e",
+        "type": "xlsx",
+        "sheet": "I EMPLOYEE REGISTER",
+        "origin": "karma_pack_v1"
+      },
+      "columns": [
+        {
+          "key": "c01",
+          "label": "Sr. No.",
+          "group": "",
+          "number": "(1)",
+          "binding": "calc.serial",
+          "confidence": 0.9,
+          "cell": "A11",
+          "col": 1
+        },
+        {
+          "key": "c02",
+          "label": "Name of the employee",
+          "group": "",
+          "number": "(2)",
+          "binding": "emp.name",
+          "confidence": 0.9,
+          "cell": "B11",
+          "col": 2
+        },
+        {
+          "key": "c03",
+          "label": "Father's name",
+          "group": "",
+          "number": "(3)",
+          "binding": "emp.father_or_spouse",
+          "confidence": 0.9,
+          "cell": "C11",
+          "col": 3
+        },
+        {
+          "key": "c04",
+          "label": "Designation",
+          "group": "",
+          "number": "(4)",
+          "binding": "emp.designation",
+          "confidence": 0.9,
+          "cell": "D11",
+          "col": 4
+        },
+        {
+          "key": "c05",
+          "label": "No. of days worked in the year",
+          "group": "",
+          "number": "(5)",
+          "binding": "calc.year_days_worked",
+          "confidence": 0.9,
+          "cell": "E11",
+          "col": 5
+        },
+        {
+          "key": "c06",
+          "label": "Total salary or wage in respect of the accounting year",
+          "group": "",
+          "number": "(6)",
+          "binding": "calc.year_salary_wage",
+          "confidence": 0.9,
+          "cell": "F11",
+          "col": 6
+        },
+        {
+          "key": "c07",
+          "label": "Amount of bonus payable under sub-section (1) or sub-section (3) of section 26, as the case may be",
+          "group": "",
+          "number": "(7)",
+          "binding": "bonus.amount",
+          "confidence": 0.9,
+          "cell": "G11",
+          "col": 7
+        },
+        {
+          "key": "c08",
+          "label": "Puja bonus or other customary bonus paid during the accounting year",
+          "group": "",
+          "number": "(8)",
+          "binding": "bonus.puja_interim_paid",
+          "confidence": 0.9,
+          "cell": "H11",
+          "col": 8
+        },
+        {
+          "key": "c09",
+          "label": "Interim bonus or bonus paid in advance",
+          "group": "",
+          "number": "(9)",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "I11",
+          "col": 9
+        },
+        {
+          "key": "c10",
+          "label": "Deductions — Amount of income-tax deducted",
+          "group": "",
+          "number": "(9A)",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "J11",
+          "col": 10
+        },
+        {
+          "key": "c11",
+          "label": "Deduction on account of financial loss, if any, caused by misconduct of employee",
+          "group": "",
+          "number": "(10)",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "K11",
+          "col": 11
+        },
+        {
+          "key": "c12",
+          "label": "Total sum deducted under columns 8, 9, 9A and 10",
+          "group": "",
+          "number": "(11)",
+          "binding": "op.diff:bonus.amount,bonus.net_payable",
+          "confidence": 0.9,
+          "cell": "L11",
+          "col": 12
+        },
+        {
+          "key": "c13",
+          "label": "Net Amount Payable (Column 7 minus Column 11)",
+          "group": "",
+          "number": "(12)",
+          "binding": "bonus.net_payable",
+          "confidence": 0.9,
+          "cell": "M11",
+          "col": 13
+        },
+        {
+          "key": "c14",
+          "label": "Amount actually paid",
+          "group": "",
+          "number": "(13)",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "N11",
+          "col": 14
+        },
+        {
+          "key": "c15",
+          "label": "Date on which paid",
+          "group": "",
+          "number": "(14)",
+          "binding": "bonus.payment_date",
+          "confidence": 0.9,
+          "cell": "O11",
+          "col": 15
+        },
+        {
+          "key": "c16",
+          "label": "Mode of Payment of Bonus",
+          "group": "",
+          "number": "(15)",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "P11",
+          "col": 16
+        }
+      ],
+      "header_fields": [
+        {
+          "label": "Name & Address of establishment",
+          "binding": "loc.establishment_address",
+          "cell": "A6"
+        },
+        {
+          "label": "Name of employer",
+          "binding": "org.name",
+          "cell": "A7"
+        },
+        {
+          "label": "Registration number of the establishment (LIN)",
+          "binding": "loc.registrations.lin",
+          "cell": "A8"
+        },
+        {
+          "label": "No. of working days in the year",
+          "binding": "blank_by_design",
+          "cell": "A9"
+        }
+      ],
+      "title_lines": [
+        "FORM X (See clause (iv) of sub-rule (1) of rule 50)",
+        "BONUS REGISTER",
+        "BONUS PAID TO EMPLOYEES FOR THE ACCOUNTING YEAR",
+        "Code on Wages (Delhi) Rules, 2026",
+        "Under: Code on Wages, 2019 | Delhi | Applicable: 03-12-2026"
+      ],
+      "footer_lines": [
+        "Note: The amount shown in column (7) shall be subject to proportionate reduction under section 27 where the employee has not worked for all the working days in the accounting year.",
+        "Column 8 shows puja/customary and interim bonus together (one input); column 11 is column 7 minus column 12.",
+        "Ref: Code on Wages (Delhi) Rules, 2026, Notification F. No. Lab./L013/1/2026-Legal/6172-6178 dated 20 Nov 2026 (Delhi Gazette Ex. Part IV No. 348, e-Gazette SG-DL-E-03122026-278390, published 3 Dec 2026); in force on final publication (rule 1(3))"
+      ],
+      "orientation": "landscape",
+      "header_rows": [
+        10,
+        11
+      ],
+      "data_start_row": 12,
+      "status": "source_format",
+      "source_status": "Columns per the official Gazette form",
+      "preferred": true,
+      "notes": [
+        "State final rules, verified against the Gazette text: Code on Wages (Delhi) Rules, 2026, Notification F. No. Lab./L013/1/2026-Legal/6172-6178 dated 20 Nov 2026 (Delhi Gazette Ex. Part IV No. 348, e-Gazette SG-DL-E-03122026-278390, published 3 Dec 2026); in force on final publication (rule 1(3)) (Gazette copy sha256 327d2dd2beee4d3f64ae422c16190a48973a557b3b1561b582f59a0ece450e48)",
+        "Form X columns built from the Gazette form; no Central counterpart in the library. Layout uses the Central Form I sheet as a grid."
+      ],
+      "rules_status": "final"
     }
   ]
 }

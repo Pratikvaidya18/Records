@@ -52,8 +52,19 @@ func TestOfficialStateRulesFinal(t *testing.T) {
 	if !applicable(m, mhXX) || applicable(m, cXXII) {
 		t.Errorf("MH Dec 2026 women register: XX %+v XXII %+v", m[mhXX], m[cXXII])
 	}
-	if m[mhDraf].State != "not_applicable" || !applicable(m, cWages) || !strings.Contains(m[cWages].Reason, "Maharashtra code_wages final rules in force from 2026-11-05") {
-		t.Errorf("MH wages: draft %+v central %+v", m[mhDraf], m[cWages])
+	// Maharashtra wages: Forms I, IV, IX and V (rules 40-41) replace the Central
+	// set; the draft Form VII sheet stays unused.
+	if m[mhDraf].State == "applicable" {
+		t.Errorf("MH draft Form VII used: %+v", m[mhDraf])
+	}
+	for _, f := range []string{"i-employee-register", "iv-register-of-wages-overtime-advances-fine", "ix-attendance-register-cum-muster-roll", "v-wage-slip"} {
+		id := "karma-lc-maharashtra-code-wages-" + f
+		if !applicable(m, id) || !strings.HasPrefix(m[id].Reason, "State final: Maharashtra code_wages") {
+			t.Errorf("MH %s: %+v", id, m[id])
+		}
+		if a, ok := m["karma-lc-central-code-wages-"+f]; ok && a.State == "applicable" {
+			t.Errorf("Central %s beside the Maharashtra set: %+v", f, a)
+		}
 	}
 
 	dl := workforce.Location{ID: "L-DL", Name: "Delhi office (synthetic)", State: "Delhi", EstablishmentTypes: []string{"shop", "commercial"}}
@@ -61,8 +72,18 @@ func TestOfficialStateRulesFinal(t *testing.T) {
 	if !applicable(m, cWages) || !strings.Contains(m[cWages].Reason, "only from 2026-12-03") {
 		t.Errorf("DL Dec 2026 straddles the rules' start: %+v", m[cWages])
 	}
+	if a := m["karma-lc-delhi-code-wages-x-bonus-register"]; a.State == "applicable" {
+		t.Errorf("DL Form X before the month the rules cover in full: %+v", a)
+	}
+	// Jan 2027: Delhi Forms I, IV, IX, X and V (rules 50-51) replace the Central set.
 	m, _ = resolveOne(t, dl, "2027-01")
-	if !applicable(m, cWages) || !strings.Contains(m[cWages].Reason, "no state format in the library") {
-		t.Errorf("DL Jan 2027: %+v", m[cWages])
+	for _, f := range []string{"i-employee-register", "iv-register-of-wages-overtime-advances-fine", "ix-attendance-register-cum-muster-roll", "v-wage-slip", "x-bonus-register"} {
+		id := "karma-lc-delhi-code-wages-" + f
+		if !applicable(m, id) || !strings.HasPrefix(m[id].Reason, "State final: Delhi code_wages") {
+			t.Errorf("DL %s: %+v", id, m[id])
+		}
+	}
+	if a, ok := m[cWages]; ok && a.State == "applicable" {
+		t.Errorf("Central Form IV beside the Delhi set: %+v", a)
 	}
 }

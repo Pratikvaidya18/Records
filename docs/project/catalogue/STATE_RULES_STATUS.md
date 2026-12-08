@@ -40,9 +40,19 @@ The copies read are kept outside the repo, on the build box at
   Gujarat until Forms I and V are added. Otherwise D-015 would drop the
   Central wages register and wage slip.
 - **Maharashtra Wages:** the rules prescribe Forms I, IV, IX and V (rules
-  40-41). The pack's sheet is from the draft and is not used. The Central
-  forms print, with a reason saying the state's form is not in the library.
-- **Gujarat IR and OSH, Maharashtra IR, Delhi Wages:** no state sheet in the
+  40-41). Each carries the same items, order and numbering as the Central
+  form, so `tools/catalogue/state_wage_sets.py` adds the four Maharashtra
+  sheets over the Central layout with the state's titles and rule references
+  (rules status final). From the first full month after 05-11-2026 (December
+  2026) they replace the Central wages set. The pack's draft Form VII sheet
+  stays unused.
+- **Delhi Wages:** rules 50-51 prescribe Forms I, IV, IX, X (bonus register)
+  and V. Forms I, IV, IX and V match the Central forms item by item and are
+  added the same way; Form X is built from the Gazette columns (1-15 with
+  9A). From January 2027 (the first full month after 03-12-2026) the Delhi
+  set replaces the Central wages set. Sheets built this way are generated
+  (PDF and XLSX), never filled from the Central pack workbook.
+- **Gujarat IR and OSH, Maharashtra IR:** no state sheet in the
   library. The Central formats print, with the reason "final rules in force …
   but no state format in the library".
 - A state sheet now replaces the Central set only when its rules status is
