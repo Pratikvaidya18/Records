@@ -49,12 +49,30 @@ def strip_provenance_text(text):
     return " · ".join(parts)
 
 
+# Misspellings in source workbook text, corrected where printed (the same
+# table as tools/catalogue/typo_fixes.py, which corrects the catalogue).
+PRINTED_TEXT_FIXES = [
+    ("Certifide", "Certified"), ("Cerified", "Certified"), ("cerified", "certified"),
+    ("Conmmennceing", "Commencing"), ("Ovetime", "Overtime"), ("Overtie", "Overtime"),
+    ("Overtimr", "Overtime"), ("Establshments", "Establishments"), ("estabishment", "establishment"),
+    ("Registsration", "Registration"), ("Receit ", "Receipt "), ("Deprtment", "Department"),
+    ("Tehasil", "Tehsil"), ("socident", "accident"), ("Details of Famil\n", "Details of Family\n"),
+]
+FROM_TO = re.compile(r"From-+ To-+")
+
+
+def fix_printed_text(text):
+    for a, b in PRINTED_TEXT_FIXES:
+        text = text.replace(a, b)
+    return FROM_TO.sub("From – To", text)
+
+
 def strip_provenance(ws, notes):
     changed = 0
     for row in ws.iter_rows():
         for c in row:
             if isinstance(c.value, str) and not isinstance(c, MergedCell):
-                v = strip_provenance_text(c.value)
+                v = fix_printed_text(strip_provenance_text(c.value))
                 if v != c.value:
                     c.value = v
                     changed += 1

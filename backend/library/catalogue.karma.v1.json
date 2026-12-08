@@ -3908,7 +3908,7 @@
         },
         {
           "key": "c06",
-          "label": "Permanent HomeAddress of Workman (Village and Tehasil Taluk and Distt.)",
+          "label": "Permanent HomeAddress of Workman (Village and Tehsil Taluk and Distt.)",
           "group": "",
           "number": "(6)",
           "binding": "emp.permanent_address",
@@ -8601,7 +8601,7 @@
       "act_code": "code_ir",
       "state": "Central",
       "form_code": "Form III",
-      "title": "Register for Certifide Standing Orders",
+      "title": "Register for Certified Standing Orders",
       "regime": "labour_code",
       "kind": "register",
       "frequency": "once",
@@ -8688,7 +8688,7 @@
       "header_fields": [],
       "title_lines": [
         "FORM III",
-        "Register for Certifide Standing Orders",
+        "Register for Certified Standing Orders",
         "Karma Labour Code format (Code on Industrial Relations)",
         "Under: Industrial Relations Code, 2020 | Central | Applicable: 21-11-2025 (Code); state rules status: unknown"
       ],
@@ -10090,7 +10090,7 @@
       "act_code": "code_ir",
       "state": "Odisha",
       "form_code": "Form XII",
-      "title": "Register for cerified Standing Orders",
+      "title": "Register for certified Standing Orders",
       "regime": "labour_code",
       "kind": "register",
       "frequency": "monthly",
@@ -10188,7 +10188,7 @@
       ],
       "title_lines": [
         "FORM XII",
-        "Register for cerified Standing Orders",
+        "Register for certified Standing Orders",
         "Karma Labour Code format (Code for Industrial Relations)",
         "Under: Industrial Relations Code, 2020 | Odisha | Applicable: 21-11-2025 (Code); state rules status: draft"
       ],
@@ -11153,7 +11153,7 @@
       "act_code": "code_ir",
       "state": "Uttarakhand",
       "form_code": "Form G",
-      "title": "Register of Cerified Standing Orders",
+      "title": "Register of Certified Standing Orders",
       "regime": "labour_code",
       "kind": "register",
       "frequency": "monthly",
@@ -11321,7 +11321,7 @@
       ],
       "title_lines": [
         "FORM G",
-        "Register of Cerified Standing Orders",
+        "Register of Certified Standing Orders",
         "Karma Labour Code format (Code on Industrial Relations)",
         "Under: Industrial Relations Code, 2020 | Uttarakhand | Applicable: 21-11-2025 (Code); state rules status: final (in force on publication)"
       ],
@@ -11541,7 +11541,7 @@
         },
         {
           "key": "c09",
-          "label": "If the socident ar dangerous Occurrence was not fatal, state whether the injured person was disabled",
+          "label": "If the accident ar dangerous Occurrence was not fatal, state whether the injured person was disabled",
           "group": "",
           "number": "(9)",
           "binding": "blank_by_design",
@@ -11714,7 +11714,7 @@
         },
         {
           "key": "c10",
-          "label": "Details of Famil",
+          "label": "Details of Family",
           "group": "",
           "number": "(10)",
           "binding": "blank_by_design",
@@ -11814,7 +11814,7 @@
         },
         {
           "key": "c20",
-          "label": "Receit by Employees / Bank Transaction [x] —",
+          "label": "Receipt by Employees / Bank Transaction [x] —",
           "group": "",
           "number": "(20)",
           "binding": "blank_by_design",
@@ -13328,7 +13328,7 @@
       "act_code": "code_oshwc",
       "state": "Andhra Pradesh",
       "form_code": "Form VIII",
-      "title": "Register of Workers employed in an estabishment, Wages, Overtime, Fine, Deduction for Damage or Loss",
+      "title": "Register of Workers employed in an establishment, Wages, Overtime, Fine, Deduction for Damage or Loss",
       "regime": "labour_code",
       "kind": "register",
       "frequency": "monthly",
@@ -13482,7 +13482,7 @@
       ],
       "title_lines": [
         "FORM VIII",
-        "Register of Workers employed in an estabishment, Wages, Overtime, Fine, Deduction for Damage or Loss",
+        "Register of Workers employed in an establishment, Wages, Overtime, Fine, Deduction for Damage or Loss",
         "Karma Labour Code format (Code on OSHWC)",
         "Under: Occupational Safety, Health and Working Conditions Code, 2020 | Andhra Pradesh | Applicable: 21-11-2025 (Code); state rules status: final rules"
       ],
@@ -18614,7 +18614,7 @@
       "act_code": "code_oshwc",
       "state": "Chhattisgarh",
       "form_code": "Form 5",
-      "title": "Register of Establshments",
+      "title": "Register of Establishments",
       "regime": "labour_code",
       "kind": "register",
       "frequency": "monthly",
@@ -18743,7 +18743,7 @@
       ],
       "title_lines": [
         "FORM 5",
-        "Register of Establshments",
+        "Register of Establishments",
         "Karma Labour Code format (Code for OSHWC)",
         "Under: Occupational Safety, Health and Working Conditions Code, 2020 | Chhattisgarh | Applicable: 21-11-2025 (Code); state rules status: unknown"
       ],
@@ -20693,7 +20693,7 @@
         },
         {
           "key": "c04",
-          "label": "Name and Address, location of the establishme ntregistered",
+          "label": "Name and Address, location of the establishment registered",
           "group": "",
           "number": "(4)",
           "binding": "blank_by_design",
@@ -20852,7 +20852,7 @@
         },
         {
           "key": "c04",
-          "label": "Date and number of reference of compositi on/compo unding",
+          "label": "Date and number of reference of composition/compounding",
           "group": "",
           "number": "(4)",
           "binding": "blank_by_design",
@@ -22570,7 +22570,7 @@
       "act_code": "code_oshwc",
       "state": "Karnataka",
       "form_code": "Form XIV",
-      "title": "Register of Wages, Ovetime, Fine, Deduction for Damage or Loss",
+      "title": "Register of Wages, Overtime, Fine, Deduction for Damage or Loss",
       "regime": "labour_code",
       "kind": "register",
       "frequency": "event",
@@ -22724,7 +22724,7 @@
       ],
       "title_lines": [
         "FORM XIV",
-        "Register of Wages, Ovetime, Fine, Deduction for Damage or Loss",
+        "Register of Wages, Overtime, Fine, Deduction for Damage or Loss",
         "Karma Labour Code format (Code on OSHWC)",
         "Under: Occupational Safety, Health and Working Conditions Code, 2020 | Karnataka | Applicable: 21-11-2025 (Code); state rules status: draft"
       ],
@@ -22965,7 +22965,7 @@
       "columns": [
         {
           "key": "c01",
-          "label": "Deprtment /Works",
+          "label": "Department /Works",
           "group": "",
           "number": "(1)",
           "binding": "blank_by_design",
@@ -24812,7 +24812,7 @@
         },
         {
           "key": "c04",
-          "label": "Registration Numberand Dateof Registsration",
+          "label": "Registration Numberand Dateof Registration",
           "group": "",
           "number": "(4)",
           "binding": "blank_by_design",
@@ -27131,7 +27131,7 @@
       "act_code": "code_oshwc",
       "state": "Puducherry",
       "form_code": "Form IX",
-      "title": "Register of Employees employed in an establishment, Wages, Overtimr, Fine, Deduction for Damage or Loss",
+      "title": "Register of Employees employed in an establishment, Wages, Overtime, Fine, Deduction for Damage or Loss",
       "regime": "labour_code",
       "kind": "register",
       "frequency": "event",
@@ -27285,12 +27285,12 @@
       ],
       "title_lines": [
         "FORM IX",
-        "Register of Employees employed in an establishment, Wages, Overtimr, Fine, Deduction for Damage or Loss",
-        "Karma Labour Code format (Code on OHSWC)",
+        "Register of Employees employed in an establishment, Wages, Overtime, Fine, Deduction for Damage or Loss",
+        "Karma Labour Code format (Code on OSHWC)",
         "Under: Occupational Safety, Health and Working Conditions Code, 2020 | Puducherry | Applicable: 21-11-2025 (Code); state rules status: draft (preliminary notification)"
       ],
       "footer_lines": [
-        "Ref: Karma Labour Code format (Code on OHSWC) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+        "Ref: Karma Labour Code format (Code on OSHWC) | Source: Karma format library | Status: Karma format - not yet verified vs official",
         "Form IX | Puducherry | Code from 21-11-2025; state rules: draft (preliminary notification) · Karma format - not yet verified vs official"
       ],
       "orientation": "landscape",
@@ -27423,7 +27423,7 @@
       "columns": [
         {
           "key": "c01",
-          "label": "SNe. Date of Intermptions Leave | Whether | Date Wages | Discharged worker Re-",
+          "label": "SNe. Date of Interruptions Leave | Whether | Date Wages | Discharged worker Re-",
           "group": "",
           "number": "(1)",
           "binding": "blank_by_design",
@@ -27662,11 +27662,11 @@
       "title_lines": [
         "FORM XXV",
         "Health Register",
-        "Karma Labour Code format (Code on OHSWC)",
+        "Karma Labour Code format (Code on OSHWC)",
         "Under: Occupational Safety, Health and Working Conditions Code, 2020 | Puducherry | Applicable: 21-11-2025 (Code); state rules status: draft (preliminary notification)"
       ],
       "footer_lines": [
-        "Ref: Karma Labour Code format (Code on OHSWC) | Source: Karma format library | Status: Karma format - not yet verified vs official",
+        "Ref: Karma Labour Code format (Code on OSHWC) | Source: Karma format library | Status: Karma format - not yet verified vs official",
         "Form XXV | Puducherry | Code from 21-11-2025; state rules: draft (preliminary notification) · Karma format - not yet verified vs official"
       ],
       "orientation": "landscape",
@@ -31699,7 +31699,7 @@
         },
         {
           "key": "c04",
-          "label": "Date and number of reference of compositi on/compo unding",
+          "label": "Date and number of reference of composition/compounding",
           "group": "",
           "number": "(4)",
           "binding": "blank_by_design",
@@ -36634,7 +36634,7 @@
         },
         {
           "key": "c22",
-          "label": "executive- againet whom",
+          "label": "executive- against whom",
           "group": "",
           "number": "(22)",
           "binding": "blank_by_design",
@@ -36674,7 +36674,7 @@
         },
         {
           "key": "c26",
-          "label": "other remarkrks, if any",
+          "label": "other remarks, if any",
           "group": "",
           "number": "(26)",
           "binding": "blank_by_design",
@@ -37674,7 +37674,7 @@
         },
         {
           "key": "c04",
-          "label": "Execution- Againts whom",
+          "label": "Execution- Against whom",
           "group": "",
           "number": "(4)",
           "binding": "blank_by_design",
@@ -55419,7 +55419,7 @@
       "columns": [
         {
           "key": "c01",
-          "label": "Father's/Mother’s pouse Name",
+          "label": "Father's/Mother’s/Spouse’s Name",
           "group": "",
           "number": "(1)",
           "binding": "emp.father_or_spouse",
@@ -55479,7 +55479,7 @@
         },
         {
           "key": "c07",
-          "label": "[Specimen Signature/Thumk Impression",
+          "label": "[Specimen Signature/Thumb Impression",
           "group": "",
           "number": "(7)",
           "binding": "sign.employee",
@@ -56786,7 +56786,7 @@
       "act_code": "code_wages",
       "state": "Ladakh",
       "form_code": "Form I",
-      "title": "Register of Wages, Overtie, Fine, Deduction for damage and loss",
+      "title": "Register of Wages, Overtime, Fine, Deduction for damage and loss",
       "regime": "labour_code",
       "kind": "register",
       "frequency": "event",
@@ -56929,7 +56929,7 @@
       ],
       "title_lines": [
         "FORM I",
-        "Register of Wages, Overtie, Fine, Deduction for damage and loss",
+        "Register of Wages, Overtime, Fine, Deduction for damage and loss",
         "Karma Labour Code format (Code on Wages)",
         "Under: Code on Wages, 2019 | Ladakh | Applicable: 21-11-2025 (Code); state rules status: final"
       ],
@@ -60724,7 +60724,7 @@
         },
         {
           "key": "c64",
-          "label": "Excavating labouer",
+          "label": "Excavating labour",
           "group": "",
           "number": "(64)",
           "binding": "blank_by_design",

@@ -1590,7 +1590,7 @@
         },
         {
           "key": "c06",
-          "label": "Permanent HomeAddress of Workman (Village and Tehasil Taluk and Distt.)",
+          "label": "Permanent HomeAddress of Workman (Village and Tehsil Taluk and Distt.)",
           "group": "",
           "number": "6",
           "binding": "emp.permanent_address",
@@ -4417,7 +4417,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -7302,7 +7302,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance given",
+          "label": "Date and amount of advance given",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -10306,7 +10306,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -13313,7 +13313,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -16179,7 +16179,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -17277,7 +17277,7 @@
         },
         {
           "key": "c25",
-          "label": "Servie Book No",
+          "label": "Service Book No",
           "group": "",
           "number": "25",
           "binding": "blank_by_design",
@@ -20761,7 +20761,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -24448,7 +24448,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -27460,7 +27460,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -30265,7 +30265,7 @@
         }
       ],
       "title_lines": [
-        "Contract Labour (Register And Abolotion Karnataka) Rules,1974",
+        "Contract Labour (Register And Abolition Karnataka) Rules,1974",
         "Form XXI",
         "78(1)(d)(v)",
         "Register of Fines"
@@ -30359,7 +30359,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -33814,7 +33814,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -36803,7 +36803,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -38972,7 +38972,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -40188,7 +40188,7 @@
         },
         {
           "key": "c35",
-          "label": "Signatue or thumb imprssion of the employees",
+          "label": "Signature or thumb impression of the employees",
           "group": "",
           "number": "35",
           "binding": "sign.employee",
@@ -42929,7 +42929,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -46159,7 +46159,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -48946,7 +48946,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -52162,7 +52162,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -58044,7 +58044,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -61079,7 +61079,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -64067,7 +64067,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -71932,7 +71932,7 @@
           "cell": "A6"
         },
         {
-          "label": "Locaton :",
+          "label": "Location :",
           "binding": "blank_by_design",
           "cell": "A8"
         },
@@ -77377,7 +77377,7 @@
         },
         {
           "key": "c05",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "5",
           "binding": "event.advances.date_amount",
@@ -80135,7 +80135,7 @@
         },
         {
           "key": "c05",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "5",
           "binding": "event.advances.date_amount",
@@ -84193,7 +84193,7 @@
         }
       ],
       "title_lines": [
-        "The M.P. Shops & Establishlnent Rules, 1959",
+        "The M.P. Shops & Establishment Rules, 1959",
         "FORM I",
         "[See rules 13(1) and 20(4)]",
         "Register of Leave"
@@ -85739,7 +85739,7 @@
         },
         {
           "key": "c02",
-          "label": "Conmmennceing Time",
+          "label": "Commencing Time",
           "group": "",
           "number": "",
           "binding": "day.in",
@@ -85809,7 +85809,7 @@
         },
         {
           "key": "c09",
-          "label": "Conmmennceing Time",
+          "label": "Commencing Time",
           "group": "",
           "number": "",
           "binding": "day2.in",
@@ -86573,7 +86573,7 @@
         },
         {
           "key": "c03",
-          "label": "From--- To-----",
+          "label": "From – To",
           "group": "Leave allowed",
           "number": "3",
           "binding": "leave.all.dates",
@@ -87699,7 +87699,7 @@
         },
         {
           "key": "c34",
-          "label": "Signatue or thumb imprssion of the employees",
+          "label": "Signature or thumb impression of the employees",
           "group": "",
           "number": "",
           "binding": "sign.employee",
@@ -96169,7 +96169,7 @@
         },
         {
           "key": "c13",
-          "label": "Dearness Allowanceb>",
+          "label": "Dearness Allowance",
           "group": "Earned Wages and other allowances",
           "number": "12",
           "binding": "earn.da",
