@@ -155,7 +155,7 @@ func (rc rowCtx) code() string {
 func perEmployeeBinding(b string) bool {
 	for _, p := range []string{"emp.", "month.", "earn.", "deduct.", "leave.", "day.", "day2.", "calc.total_", "calc.basic_da", "calc.age", "calc.name_address",
 		"calc.period_wages", "calc.ot_hours_wages", "mat.", "rate.", "bonus.", "calc.allowances", "calc.home_state_district",
-		"calc.displacement_paid", "calc.journey_paid", "calc.year_", "calc.cal_year_", "op."} {
+		"calc.displacement_paid", "calc.journey_paid", "calc.year_", "calc.cal_year_", "calc.leave_", "op."} {
 		if strings.HasPrefix(b, p) {
 			return true
 		}
@@ -376,6 +376,8 @@ func (r *resolver) cell(b string, rc rowCtx) (string, int) {
 		return "Y", resOK
 	case b == "calc.year_days_worked", b == "calc.year_salary_wage", b == "calc.cal_year_days_worked":
 		return r.yearTotal(b, rc), resOK
+	case b == "calc.leave_wages_paid_in", b == "calc.leave_wages_paid", b == "calc.leave_in_lieu":
+		return r.leavePayment(b, rc)
 	case dayRowBinding(b):
 		return r.dayCell(b, rc)
 	case attTimeRe.MatchString(b):
@@ -612,7 +614,7 @@ func (r *resolver) knownColumnBinding(b string) bool {
 		b == "calc.period_wages", b == "calc.ot_hours_wages", b == "calc.count_men", b == "calc.count_women",
 		b == "acc.shift_dept_occupation", b == "calc.period_from_to", b == "calc.allowances", b == "calc.home_state_district",
 		b == "calc.displacement_paid", b == "calc.journey_paid", b == "calc.year_days_worked", b == "calc.year_salary_wage",
-		b == "calc.cal_year_days_worked":
+		b == "calc.cal_year_days_worked", b == "calc.leave_wages_paid_in", b == "calc.leave_wages_paid", b == "calc.leave_in_lieu":
 		return true
 	case isSignBinding(b), attDayRe.MatchString(b), attTimeRe.MatchString(b), b == blankByDesign, dayRowBinding(b):
 		return true
@@ -1572,4 +1574,46 @@ func coreName(s string) string {
 		return strings.TrimSpace(s[:i])
 	}
 	return s
+}
+
+// leavePayment fills the leave-with-wages register's payment columns:
+//
+//	calc.leave_wages_paid_in  the wage payment date of a month that pays
+//	                          leave wages (earn.leave_wages)
+//	calc.leave_wages_paid     "date / amount" of those leave wages
+//	calc.leave_in_lieu        "date / amount" of leave encashment paid to a
+//	                          worker discharged in the period
+//
+// A month without leave wages, or a worker not discharged in the period, is
+// blank by design; a payment without its date is a missing fact.
+func (r *resolver) leavePayment(b string, rc rowCtx) (string, int) {
+	if rc.month == nil {
+		return "", resOK
+	}
+	paid := func(k string) string {
+		v := strings.TrimSpace(rc.month.Earnings[k])
+		if v == "" || strings.Trim(v, "0.") == "" {
+			return ""
+		}
+		return v
+	}
+	switch b {
+	case "calc.leave_in_lieu":
+		if rc.emp == nil || len(rc.emp.DOL) < 7 || rc.emp.DOL[:7] != fmt.Sprintf("%04d-%02d", r.year, int(r.month)) {
+			return "", resBlank
+		}
+		a := paid("leave_encashment")
+		if a == "" {
+			return "", resBlank
+		}
+		return allOf(" / ", rc.month.PaymentDate, a), resOK
+	}
+	a := paid("leave_wages")
+	if a == "" {
+		return "", resBlank
+	}
+	if b == "calc.leave_wages_paid_in" {
+		return rc.month.PaymentDate, resOK
+	}
+	return allOf(" / ", rc.month.PaymentDate, a), resOK
 }

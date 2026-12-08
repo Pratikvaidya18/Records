@@ -358,6 +358,10 @@ type Dataset struct {
 //	                     the accounting year in employment; blank unless every
 //	                     such month is supplied (RenderRequest.History)
 //	calc.cal_year_days_worked  days worked summed over the calendar year (same rule)
+//	calc.leave_wages_paid_in   payment date of a month paying earn.leave_wages
+//	calc.leave_wages_paid      "date / amount" of those leave wages
+//	calc.leave_in_lieu         "date / amount" of earn.leave_encashment for a
+//	                     worker discharged in the period (else blank by design)
 //	event.recoveries.*   fines, damages and advances together (combined
 //	                     recovery registers); event.<kind>.type = fine | damage | advance
 //	bonus.<field>        BonusCase json field

@@ -64614,8 +64614,8 @@
           "label": "Date of amount of payment made in lieu of leave with wages due",
           "group": "",
           "number": "21",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.leave_in_lieu",
+          "confidence": 0.8,
           "cell": "V1",
           "col": 22
         },
@@ -79398,8 +79398,8 @@
           "label": "Date on which wages for leave paid and amount paid",
           "group": "Part 1 - Earned Leave",
           "number": "8",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.leave_wages_paid",
+          "confidence": 0.8,
           "cell": "K2",
           "col": 11
         },
@@ -79625,8 +79625,8 @@
           "label": "Date on which wages for leave paid and amount paid",
           "group": "Part 1 - Earned Leave",
           "number": "8",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.leave_wages_paid",
+          "confidence": 0.8,
           "cell": "K2",
           "col": 11
         },
@@ -92770,8 +92770,8 @@
           "label": "Date and amount of payment made in lieu of leave due",
           "group": "Discharged worker",
           "number": "11",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.leave_in_lieu",
+          "confidence": 0.8,
           "cell": "L2",
           "col": 12
         },
