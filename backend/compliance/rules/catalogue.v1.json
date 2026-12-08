@@ -872,7 +872,7 @@
    "title": "PAN missing or invalid",
    "description": "pan is blank/null OR invalid format (not ^[A-Z]{5}[0-9]{4}[A-Z]$)",
    "tier": "free",
-   "severity": "error",
+   "severity": "warning",
    "owner_severity": "High",
    "exception_bucket": "Identity/Master",
    "rule_group": "Integrity",
@@ -967,7 +967,7 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "Advisory (warning), not error: owner decision 9 Dec 2026 (staging re-test df35729). A missing or invalid PAN or bank account is reported on the advisory and never withholds a register; owner_severity keeps the owner sheet's value."
   },
   {
    "id": "INTE-011",
@@ -1192,7 +1192,7 @@
    "title": "Bank account missing",
    "description": "bank_account blank/null",
    "tier": "free",
-   "severity": "error",
+   "severity": "warning",
    "owner_severity": "High",
    "exception_bucket": "Identity/Master",
    "rule_group": "Integrity",
@@ -1289,7 +1289,7 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "Advisory (warning), not error: owner decision 9 Dec 2026 (staging re-test df35729). A missing or invalid PAN or bank account is reported on the advisory and never withholds a register; owner_severity keeps the owner sheet's value."
   },
   {
    "id": "INTE-014",
@@ -4459,7 +4459,7 @@
    "title": "Bank payment indicated but bank account missing.",
    "description": "payment_mode = Bank AND bank_account missing",
    "tier": "basic",
-   "severity": "error",
+   "severity": "warning",
    "owner_severity": "High",
    "exception_bucket": "Payment",
    "rule_group": "Payment_Mode",
@@ -4524,7 +4524,7 @@
    "folds": [
     "PAY-007"
    ],
-   "interpretation": ""
+   "interpretation": "Advisory (warning), not error: owner decision 9 Dec 2026 (staging re-test df35729). A missing or invalid PAN or bank account is reported on the advisory and never withholds a register; owner_severity keeps the owner sheet's value."
   },
   {
    "id": "PAYM-047",
@@ -17956,7 +17956,9 @@
    },
    "effective_from": "",
    "effective_to": "",
-   "inputs": ["emp.blood_group"],
+   "inputs": [
+    "emp.blood_group"
+   ],
    "params": [],
    "applies_when": {},
    "unchecked_reason": "not checked: {reason}",
