@@ -241,6 +241,10 @@ func TestConsultantClientGateAndPortfolio(t *testing.T) {
 	if r.Status != 409 || !strings.Contains(string(r.Body), "client_required") {
 		t.Fatalf("gate %d %s", r.Status, r.Body)
 	}
+	// a mapping upload is client data too (it was accepted with no client)
+	if r := adm.mapUpload("staff.csv", []byte("Employee Code,Name\nE1,Asha\n"), nil); r.Status != 409 || !strings.Contains(string(r.Body), "client_required") {
+		t.Fatalf("mapping upload gate %d %s", r.Status, r.Body)
+	}
 	// portfolio: three clients, statuses from engagements
 	pf := adm.do("GET", "/clients", nil)
 	rows := orgTestItems(t, pf)

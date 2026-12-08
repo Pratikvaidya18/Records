@@ -560,6 +560,9 @@ func (s *Server) handleConvertBatch(w http.ResponseWriter, r *http.Request, p pa
 	if !a.can("source.write") {
 		return errForbidden("source.write")
 	}
+	if e := s.contextGate("source.write", a); e != nil { // creates a dataset: client data
+		return e
+	}
 	var req struct {
 		Name   string   `json:"name"`
 		Waive  []string `json:"waive"`
