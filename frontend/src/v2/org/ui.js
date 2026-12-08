@@ -43,3 +43,11 @@ export async function resolveEntityId(param) {
   const id = wctx.context.entity_id && items.some(e => e.id === wctx.context.entity_id) ? wctx.context.entity_id : list.default_entity_id || items[0]?.id || '';
   return {id, items, list, fallback: Boolean(param && param !== 'current' && param !== 'select' && param !== session.org?.id)};
 }
+
+// Fallback wording for the location hints; the server's own copy
+// (location_code_hint, se_hint from GET /entities/{id}/locations, built in
+// backend/platform/location_hints.go and establishment_alias.go) wins when it is loaded.
+export const LOCATION_HINTS = {
+  code: '2 to 20 characters: letters, digits, - and _, no spaces (e.g. PNQ01)',
+  se: 'S&E (Shops and Establishments) is not a separate type: use shop and/or commercial (bulk upload: se). S&E, Shops & Establishments, Shop and Commercial are all accepted and mean the same.',
+};
