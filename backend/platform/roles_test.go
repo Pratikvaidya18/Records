@@ -158,7 +158,7 @@ func TestMeRoleFieldsAndMigrationDefault(t *testing.T) {
 	}
 	// Consultant registration → consultant administrator.
 	k := e.client()
-	r := k.do("POST", "/auth/register", map[string]any{"name": "K", "email": "k@example.com", "password": "correct horse battery", "org_name": "Consult Co", "org_kind": "consultant"})
+	r := k.do("POST", "/auth/register", map[string]any{"consent": true, "notice_version": PrivacyNoticeVersion, "name": "K", "email": "k@example.com", "password": "correct horse battery", "org_name": "Consult Co", "org_kind": "consultant"})
 	if r.Status != 201 {
 		t.Fatalf("register consultant %d %s", r.Status, r.Body)
 	}

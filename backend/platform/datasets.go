@@ -158,6 +158,15 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 	if r.MultipartForm != nil {
 		defer r.MultipartForm.RemoveAll()
 	}
+	// The uploader confirms the privacy notice for the employee data in the
+	// file (privacy_notice.go); nothing is read before that.
+	version := r.FormValue("notice_version")
+	if e := requirePrivacyConsent(r.FormValue("consent") == "true", version); e != nil {
+		return e
+	}
+	if err := s.recordConsent(a.User.ID, consentPurposeUpload, version); err != nil {
+		return repoErr(err)
+	}
 	f, fh, err := r.FormFile("file")
 	if err != nil {
 		return errf(http.StatusBadRequest, "invalid_upload", "missing 'file' field")

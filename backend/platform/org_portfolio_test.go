@@ -13,7 +13,7 @@ import (
 
 func (c *client) registerKind(email, kind string) *client {
 	c.e.t.Helper()
-	r := c.do("POST", "/auth/register", map[string]any{"name": "Test " + kind, "email": email, "password": "correct horse battery", "org_name": "Synthetic " + kind + " " + email, "org_kind": kind})
+	r := c.do("POST", "/auth/register", map[string]any{"consent": true, "notice_version": PrivacyNoticeVersion, "name": "Test " + kind, "email": email, "password": "correct horse battery", "org_name": "Synthetic " + kind + " " + email, "org_kind": kind})
 	if r.Status != http.StatusCreated {
 		c.e.t.Fatalf("register %s: %d %s", kind, r.Status, r.Body)
 	}

@@ -92,6 +92,8 @@ type UserConsent struct {
 	Law         string     `json:"law"`
 	GrantedAt   time.Time  `json:"granted_at"`
 	WithdrawnAt *time.Time `json:"withdrawn_at,omitempty"`
+	// NoticeVersion is the privacy notice the person accepted (privacy_notice.go).
+	NoticeVersion string `json:"notice_version,omitempty"`
 }
 
 // Subscription is the org's trial state. Paid tiers come from Entitlements.

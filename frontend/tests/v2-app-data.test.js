@@ -1,5 +1,6 @@
 import {test, expect, afterEach, vi} from 'vitest';
 import {mountAt, settle, btn, link, apiCalls} from '../src/v2/testing/harness.js';
+import {NOTICE_VERSION} from '../src/v2/privacyNotice.js';
 
 afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = ''; window.history.replaceState(null, '', '/'); });
 
@@ -36,12 +37,20 @@ test('data: 422 upload shows the per-row error table and imports nothing', async
   const file = new File(['x'], 'payroll.xlsx', {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   Object.defineProperty(input.element, 'files', {value: [file]});
   await input.trigger('change');
+  // nothing is sent until the privacy notice is accepted
+  expect(btn(w, 'Upload and use this dataset').attributes('disabled')).toBeDefined();
+  await w.find('form.r-up-form').trigger('submit');
+  await settle();
+  expect(apiCalls(mock, 'POST', '/datasets/upload')).toHaveLength(0);
+  await w.find('#r-up-consent').setValue(true);
   await w.find('form.r-up-form').trigger('submit');
   await settle();
   const up = apiCalls(mock, 'POST', '/datasets/upload');
   expect(up).toHaveLength(1);
   expect(up[0].body).toBeInstanceOf(FormData);
   expect(up[0].body.get('file').name).toBe('payroll.xlsx');
+  expect(up[0].body.get('consent')).toBe('true');
+  expect(up[0].body.get('notice_version')).toBe(NOTICE_VERSION);
   expect(up[0].headers['X-CSRF-Token']).toBe('csrf-token-1');
   expect(up[0].headers['Content-Type']).toBeUndefined();
   const table = w.find('.r-up-errors table');

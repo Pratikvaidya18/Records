@@ -288,6 +288,10 @@ type registerReq struct {
 	Password string `json:"password"`
 	OrgName  string `json:"org_name"`
 	OrgKind  string `json:"org_kind"`
+	// Consent is the required privacy-notice checkbox; NoticeVersion names
+	// the notice shown (privacy_notice.go).
+	Consent       bool   `json:"consent"`
+	NoticeVersion string `json:"notice_version"`
 }
 
 // orgKinds are the kinds a public sign-up may create. The kind "platform"
@@ -341,6 +345,9 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request, _ params
 	if !ok {
 		return errf(http.StatusBadRequest, "invalid_email", "a valid email is required")
 	}
+	if e := requirePrivacyConsent(req.Consent, req.NoticeVersion); e != nil {
+		return e
+	}
 	name, ok := cleanText(req.Name, 120)
 	if !ok || name == "" {
 		return errf(http.StatusBadRequest, "invalid_name", "name is required (max 120 characters)")
@@ -377,7 +384,7 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request, _ params
 		return errf(http.StatusBadRequest, "invalid_org_kind", "org_kind must be one of %s", strings.Join(orgKinds, ", "))
 	}
 	u := User{ID: newID("usr_"), OrgID: org.ID, Name: name, Email: email, PasswordHash: ph, CreatedAt: now, Role: role,
-		Consents: []UserConsent{{Purpose: "account", Law: "dpdp", GrantedAt: now}}}
+		Consents: []UserConsent{{Purpose: consentPurposeAccount, Law: "dpdp", GrantedAt: now, NoticeVersion: req.NoticeVersion}}}
 	sub := Subscription{OrgID: org.ID, Status: "trial", TrialTier: workforce.TierFree, BundleLimit: s.trialAllowance(), CreatedAt: now} // phase 2: published pricing
 	if err := s.repo.CreateAccount(u, org, sub); err != nil {
 		if errors.Is(err, ErrConflict) {
