@@ -26,30 +26,23 @@ var karmaSeats = []karmaSeat{
 
 // EnsureKarmaDesk makes sure the Karma desk org and its five sign-ins exist
 // with the right org, name and role. A seat that does not exist yet is
-// created with ShowcasePassword. An existing seat keeps its password: a
-// restart or rebuild never puts a changed password back to the shared one.
-// resetPasswords (RECORDS_RESET_DESK_PASSWORDS=on, off by default) is the
-// explicit way to put every seat back to ShowcasePassword.
-func (s *Server) EnsureKarmaDesk(resetPasswords bool) error {
+// created with the one-time password from RECORDS_DESK_INITIAL_PASSWORD, or,
+// when that is unset, with an unusable random password (the person then sets
+// one through "forgot password"). An existing seat's password is never
+// touched: there is no shared password and no start-up reset
+// (docs/security/STAFF_PASSWORD_ROTATION.md).
+func (s *Server) EnsureKarmaDesk() error {
 	fs, ok := s.repo.(*FileStore)
 	if !ok {
 		return nil
 	}
-	var ph string
-	hash := func() (string, error) { // computed only when a seat needs it
-		if ph != "" {
-			return ph, nil
-		}
-		var err error
-		ph, err = hashPassword(ShowcasePassword)
-		return ph, err
-	}
+	hash := deskSeatPasswordHash // per seat, so no two seats share a hash
 	return fs.mutate(func(st *fileState) (func(), error) {
 		if st.Admin == nil {
 			st.Admin = newAdminState()
 		}
 		retireEmail(st, "tejashree@karmamgmt.com")
-		return nil, ensureKarmaDesk(st, hash, s.now(), resetPasswords)
+		return nil, ensureKarmaDesk(st, hash, s.now())
 	})
 }
 
@@ -170,7 +163,7 @@ func dropOrg2(st *fileState, id string) {
 	}
 }
 
-func ensureKarmaDesk(st *fileState, hash func() (string, error), now time.Time, resetPasswords bool) error {
+func ensureKarmaDesk(st *fileState, hash func() (string, error), now time.Time) error {
 	org, ok := st.Orgs[karmaDeskOrgID]
 	if !ok {
 		org = workforce.Org{ID: karmaDeskOrgID, Name: karmaDeskName, Kind: "consultant", CreatedAt: now}
@@ -205,7 +198,7 @@ func ensureKarmaDesk(st *fileState, hash func() (string, error), now time.Time, 
 			delete(st.Users, key)
 		}
 		cur.OrgID, cur.Name, cur.Role = karmaDeskOrgID, seat.name, seat.role
-		if resetPasswords || cur.PasswordHash == "" {
+		if cur.PasswordHash == "" { // a seat with no password at all gets the initial one; a set password is never replaced
 			ph, err := hash()
 			if err != nil {
 				return err

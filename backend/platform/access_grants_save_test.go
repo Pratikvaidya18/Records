@@ -9,7 +9,7 @@ import (
 func karmaDeskEnv(t *testing.T) *testEnv {
 	t.Helper()
 	e := newEnv(t)
-	if err := e.srv.EnsureKarmaDesk(false); err != nil {
+	if err := e.srv.EnsureKarmaDesk(); err != nil {
 		t.Fatal(err)
 	}
 	return e
@@ -42,7 +42,7 @@ func TestAccessSaveGOV01PersistsForEveryAdmin(t *testing.T) {
 	for _, admin := range []string{"pratik@karmamgmt.com", "divya@karmamgmt.com", "abhishek@karmamgmt.com"} {
 		t.Run(admin, func(t *testing.T) {
 			e := karmaDeskEnv(t)
-			a := e.login(admin, ShowcasePassword)
+			a := e.login(admin, testDeskPassword)
 			id := memberIDByEmail(t, a, "tejaswi@karmamgmt.com")
 			before := a.do("GET", "/members/"+id+"/grants", nil)
 			if before.Status != 200 {
@@ -65,14 +65,14 @@ func TestAccessSaveGOV01PersistsForEveryAdmin(t *testing.T) {
 				t.Fatalf("save %d %s", put.Status, put.Body)
 			}
 			// Re-read with a new session: the tick is stored, not just echoed.
-			b := e.login(admin, ShowcasePassword)
+			b := e.login(admin, testDeskPassword)
 			after := b.do("GET", "/members/"+id+"/grants", nil).json(t)
 			got := after["ticks"].(map[string]any)["GOV01"].(map[string]any)
 			if after["customised"] != true || got["view"] != true || got["edit"] != true {
 				t.Fatalf("after reload: customised %v GOV01 %v", after["customised"], got)
 			}
 			// The preparer now holds the GOV01 capabilities.
-			tej := e.login("tejaswi@karmamgmt.com", ShowcasePassword)
+			tej := e.login("tejaswi@karmamgmt.com", testDeskPassword)
 			if c := meCaps(t, tej); !c["layout.read"] || !c["layout.write"] {
 				t.Fatalf("preparer caps after GOV01 tick: layout.read=%v layout.write=%v", c["layout.read"], c["layout.write"])
 			}
@@ -83,9 +83,9 @@ func TestAccessSaveGOV01PersistsForEveryAdmin(t *testing.T) {
 // The preparer cannot open anyone's access matrix.
 func TestAccessSavePreparerCannotManage(t *testing.T) {
 	e := karmaDeskEnv(t)
-	adm := e.login("abhishek@karmamgmt.com", ShowcasePassword)
+	adm := e.login("abhishek@karmamgmt.com", testDeskPassword)
 	id := memberIDByEmail(t, adm, "abhishek@karmamgmt.com")
-	tej := e.login("tejaswi@karmamgmt.com", ShowcasePassword)
+	tej := e.login("tejaswi@karmamgmt.com", testDeskPassword)
 	if r := tej.do("PUT", "/members/"+id+"/grants", map[string]any{"ticks": map[string]any{}}); r.Status != 403 {
 		t.Fatalf("preparer saved someone's access: %d", r.Status)
 	}

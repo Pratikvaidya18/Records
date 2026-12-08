@@ -58,7 +58,8 @@ Or one container: `docker compose -f deploy/compose.yaml up --build`, then http:
 Demo sign-in on a developer machine is still the synthetic company. On staging,
 the Karma desk signs in as `pratik@karmamgmt.com`, `divya@karmamgmt.com`,
 `abhishek@karmamgmt.com`, `tejaswi@karmamgmt.com` or `sales@karmamgmt.com`,
-password `records@complymgmt@2026`.
+each with their own password. There is no shared desk password; see
+[docs/security/STAFF_PASSWORD_ROTATION.md](docs/security/STAFF_PASSWORD_ROTATION.md).
 
 What is still open is listed in [STATUS.md](STATUS.md).
 

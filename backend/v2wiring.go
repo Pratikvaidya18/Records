@@ -120,34 +120,15 @@ func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), 
 			return nil, nil, fmt.Errorf("removing synthetic demo datasets: %w", err)
 		}
 	}
-	// The desk seats are created once with the shared password; an existing
-	// password is never overwritten unless RECORDS_RESET_DESK_PASSWORDS=on.
-	resetDesk, err := resetDeskPasswords(getenv)
-	if err != nil {
-		srv.Close()
-		return nil, nil, err
+	// Desk seats are created only when missing, never with a shared password,
+	// and an existing password is never reset at start-up.
+	if v := getenv("RECORDS_RESET_DESK_PASSWORDS"); v != "" && v != "off" {
+		log.Printf("RECORDS_RESET_DESK_PASSWORDS is no longer supported and was ignored; desk passwords are changed by each person (docs/security/STAFF_PASSWORD_ROTATION.md)")
 	}
-	if resetDesk {
-		log.Printf("RECORDS_RESET_DESK_PASSWORDS=on: every Karma desk sign-in is set back to the shared password; turn it off again")
-	}
-	if err := srv.EnsureKarmaDesk(resetDesk); err != nil {
+	if err := srv.EnsureKarmaDesk(); err != nil {
 		log.Printf("karma desk sign-ins were not checked: %v", err)
 	}
 	return srv.Handler(), srv.Close, nil
-}
-
-// resetDeskPasswords reads RECORDS_RESET_DESK_PASSWORDS: "on" puts every
-// Karma desk sign-in back to the shared password at start-up; unset or "off"
-// (the default) leaves existing passwords alone.
-func resetDeskPasswords(getenv func(string) string) (bool, error) {
-	switch v := getenv("RECORDS_RESET_DESK_PASSWORDS"); v {
-	case "on":
-		return true, nil
-	case "", "off":
-		return false, nil
-	default:
-		return false, fmt.Errorf("RECORDS_RESET_DESK_PASSWORDS must be on or off, got %q", v)
-	}
 }
 
 // seedDemo decides whether the fixed synthetic demo organisation and its
