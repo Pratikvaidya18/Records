@@ -86555,78 +86555,167 @@
       "columns": [
         {
           "key": "c01",
-          "label": "Accumulation of leave",
-          "group": "",
+          "label": "Leave due on",
+          "group": "Accumulation of leave",
           "number": "1",
-          "binding": "emp.name",
-          "confidence": 0.0,
-          "cell": "A2",
+          "binding": "blank_by_design",
+          "confidence": 0.9,
           "col": 1
         },
         {
           "key": "c02",
-          "label": "Leave allowed",
-          "group": "",
-          "number": "3",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "C2",
-          "col": 3
+          "label": "No. of days",
+          "group": "Accumulation of leave",
+          "number": "2",
+          "binding": "op.sum:leave.EL.opening,leave.EL.earned",
+          "confidence": 0.9,
+          "col": 2
         },
         {
           "key": "c03",
-          "label": "Payment for leave made on",
-          "group": "",
-          "number": "4",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "D2",
-          "col": 4
+          "label": "From--- To-----",
+          "group": "Leave allowed",
+          "number": "3",
+          "binding": "leave.all.dates",
+          "confidence": 0.9,
+          "col": 3
         },
         {
           "key": "c04",
-          "label": "Refusal of leave",
-          "group": "",
-          "number": "5",
+          "label": "1st Moiety",
+          "group": "Payment for leave made on",
+          "number": "4",
           "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "F2",
-          "col": 6
+          "confidence": 0.9,
+          "col": 4
         },
         {
           "key": "c05",
-          "label": "Availed",
-          "group": "",
-          "number": "",
-          "binding": "leave.EL.availed",
-          "confidence": 0.0,
-          "cell": "I2",
-          "col": 9
+          "label": "2nd Moiety",
+          "group": "Payment for leave made on",
+          "number": "4",
+          "binding": "blank_by_design",
+          "confidence": 0.9,
+          "col": 5
         },
         {
           "key": "c06",
+          "label": "Application Date",
+          "group": "Refusal of leave",
+          "number": "5",
+          "binding": "blank_by_design",
+          "confidence": 0.9,
+          "col": 6
+        },
+        {
+          "key": "c07",
+          "label": "Date of Refusal",
+          "group": "Refusal of leave",
+          "number": "5",
+          "binding": "blank_by_design",
+          "confidence": 0.9,
+          "col": 7
+        },
+        {
+          "key": "c08",
+          "label": "Reason for refusal",
+          "group": "Refusal of leave",
+          "number": "5",
+          "binding": "blank_by_design",
+          "confidence": 0.9,
+          "col": 8
+        },
+        {
+          "key": "c09",
+          "label": "Availed",
+          "group": "",
+          "number": "",
+          "binding": "leave.all.availed",
+          "confidence": 0.9,
+          "col": 9
+        },
+        {
+          "key": "c10",
           "label": "Leave Balance",
           "group": "",
           "number": "6",
           "binding": "leave.EL.closing",
-          "confidence": 0.0,
-          "cell": "J2",
+          "confidence": 0.9,
           "col": 10
         },
         {
-          "key": "c07",
-          "label": "Payment for Leave on discharge of an worker quitting employment, if admissible",
-          "group": "",
+          "key": "c11",
+          "label": "Date of discharge",
+          "group": "Payment for Leave on discharge of an worker quitting employment, if admissible",
+          "number": "7",
+          "binding": "emp.dol",
+          "confidence": 0.9,
+          "col": 11
+        },
+        {
+          "key": "c12",
+          "label": "Date and amount paid",
+          "group": "Payment for Leave on discharge of an worker quitting employment, if admissible",
           "number": "7",
           "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "K2",
-          "col": 11
+          "confidence": 0.9,
+          "col": 12
+        },
+        {
+          "key": "c13",
+          "label": "Signature or left hand thumb impression of worker",
+          "group": "Payment for Leave on discharge of an worker quitting employment, if admissible",
+          "number": "7",
+          "binding": "blank_by_design",
+          "confidence": 0.9,
+          "col": 13
+        },
+        {
+          "key": "c14",
+          "label": "Wage Period",
+          "group": "Payment for Leave on discharge of an worker quitting employment, if admissible",
+          "number": "7",
+          "binding": "calc.period",
+          "confidence": 0.9,
+          "col": 14
+        },
+        {
+          "key": "c15",
+          "label": "Remarks",
+          "group": "",
+          "number": "8",
+          "binding": "month.remarks",
+          "confidence": 0.9,
+          "col": 15
         }
       ],
       "header_fields": [
         {
           "label": "Leave Book for the year :",
+          "binding": "calc.period"
+        },
+        {
+          "label": "Name of the establishment:",
+          "binding": "loc.establishment"
+        },
+        {
+          "label": "Name of the Worker:",
+          "binding": "emp.name"
+        },
+        {
+          "label": "Description of Department:",
+          "binding": "emp.department"
+        },
+        {
+          "label": "Name of the employer:",
+          "binding": "org.name"
+        },
+        {
+          "label": "Date of entry into service:",
+          "binding": "emp.doj"
+        },
+        {
+          "label": "Receipt of Leave book (Signature or thumb impression of worker)",
           "binding": "blank_by_design"
         }
       ],
@@ -86636,37 +86725,19 @@
         "(See Rule 19)",
         "LEAVE BOOK"
       ],
-      "footer_lines": [
-        "Details of Festival leave",
-        "Period",
-        "Total Leave",
-        "Availed Leave",
-        "Balance Leave",
-        "Payment made in lieu of Festival Leave, when called for work.",
-        "Remarks",
-        "25-03-2024",
-        "1",
-        "1",
-        "0",
-        "-",
-        "-",
-        "Details of Casual leave",
-        "Period",
-        "Total Leave",
-        "Availed Leave",
-        "Balance Leave",
-        "Remarks"
-      ],
+      "footer_lines": [],
       "orientation": "portrait",
       "header_rows": [
         2,
-        3
+        3,
+        4
       ],
-      "data_start_row": 4,
+      "data_start_row": 5,
       "status": "source_format",
       "notes": [
         "sub-folder 'Format Mumbai' in the owner set",
-        "regime pre_code is an assumption: owner-supplied format, taken to be a pre-21-Nov-2025 (pre Labour Code) format; validity dates not stated in the file"
+        "regime pre_code is an assumption: owner-supplied format, taken to be a pre-21-Nov-2025 (pre Labour Code) format; validity dates not stated in the file",
+        "Rebuilt from the owner docx (table 1, rows 2-4): one leave book per worker (establishment, worker, department, employer and date of entry are the book's header). The owner file's two small 'Details of Festival leave' / 'Details of Casual leave' tables held sample values (25-03-2024 1 1 0) and printed as a broken block under the register; they are not printed. Casual leave availed is in the Leave register and the muster. 'Leave allowed' and 'Availed' cover all leave types taken in the period (earned, casual, festival; half days as 0.5); accumulation and balance are earned leave."
       ]
     },
     {
@@ -86724,8 +86795,10 @@
       "notes": [
         "sub-folder 'Format Mumbai' in the owner set",
         "Office owner/lock file (~$ prefix), not a workbook: it holds only the name of the user who had the file open; no format content",
-        "regime pre_code is an assumption: owner-supplied format, taken to be a pre-21-Nov-2025 (pre Labour Code) format; validity dates not stated in the file"
-      ]
+        "regime pre_code is an assumption: owner-supplied format, taken to be a pre-21-Nov-2025 (pre Labour Code) format; validity dates not stated in the file",
+        "Not a form: the source is an Office owner/lock file ('~$...'), so it is not offered in default bundles (preferred=false)."
+      ],
+      "preferred": false
     },
     {
       "id": "se-maharashtra-muster-roll-cum-wage-part-i",

@@ -36,6 +36,8 @@ func leaveTypeMatches(typ, mark string) bool {
 	switch typ {
 	case "all":
 		return mark != ""
+	case "authorised": // any leave other than sickness (OSH Code Form XX "Authorised leave")
+		return mark != "" && mark != "SL"
 	case "other":
 		return mark != "" && !namedLeave[mark]
 	}

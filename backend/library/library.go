@@ -313,7 +313,7 @@ func ValidBinding(b string) bool {
 		return len(parts) == 2 && deductKeys[parts[1]]
 	case "leave":
 		return (len(parts) == 2 && leaveKeys[parts[1]]) || (len(parts) == 3 && leaveKeys[parts[1]] && (leaveAccount[parts[2]] || leaveTaken[parts[2]])) ||
-			(len(parts) == 3 && parts[1] == "all" && leaveTaken[parts[2]])
+			(len(parts) == 3 && (parts[1] == "all" || parts[1] == "authorised") && leaveTaken[parts[2]])
 	case "rate":
 		return len(parts) == 2 && rateKeys[parts[1]]
 	case "bonus":

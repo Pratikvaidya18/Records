@@ -29,6 +29,8 @@ func TestLeaveTaken(t *testing.T) {
 		{"all", "availed", "5.5"},
 		{"all", "to", "05-09-2026; 12-09-2026; 21-09-2026"},
 		{"other", "availed", ""},
+		{"authorised", "availed", "4.5"}, // all leave except sickness (OSH Form XX)
+		{"authorised", "dates", "03-09-2026 to 05-09-2026; 12-09-2026 (half day 12); 20-09-2026"},
 		{"ML", "availed", "4"}, // count supplied without day marks
 	} {
 		got, ok := leaveTaken(m, c.typ, c.field)

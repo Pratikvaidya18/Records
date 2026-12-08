@@ -13811,7 +13811,7 @@
           "label": "Authorized Leave",
           "group": "",
           "number": "(5)",
-          "binding": "leave.EL",
+          "binding": "leave.authorised.availed",
           "confidence": 0.8,
           "cell": "E11",
           "col": 5
@@ -16836,7 +16836,7 @@
           "label": "Authorised Leave",
           "group": "Interruptions",
           "number": "(5)",
-          "binding": "leave.EL",
+          "binding": "leave.authorised.availed",
           "confidence": 0.0,
           "cell": "E13",
           "col": 5
@@ -16896,7 +16896,7 @@
           "label": "Date from which the worker is allowed leave",
           "group": "",
           "number": "(11)",
-          "binding": "leave.EL.from",
+          "binding": "leave.authorised.dates",
           "confidence": 0.0,
           "cell": "K12",
           "col": 11
@@ -18043,7 +18043,7 @@
           "label": "Authorized Leave",
           "group": "",
           "number": "(5)",
-          "binding": "leave.EL",
+          "binding": "leave.authorised.availed",
           "confidence": 0.0,
           "cell": "E12",
           "col": 5
@@ -21815,7 +21815,7 @@
           "label": "Authorized Leave",
           "group": "",
           "number": "(5)",
-          "binding": "leave.EL",
+          "binding": "leave.authorised.availed",
           "confidence": 0.0,
           "cell": "E11",
           "col": 5
@@ -25026,7 +25026,7 @@
           "label": "Authorized Leave",
           "group": "",
           "number": "(5)",
-          "binding": "leave.EL",
+          "binding": "leave.authorised.availed",
           "confidence": 0.0,
           "cell": "E10",
           "col": 5
@@ -25395,7 +25395,7 @@
           "label": "Authorised Leave",
           "group": "Interruptions",
           "number": "(5)",
-          "binding": "leave.EL",
+          "binding": "leave.authorised.availed",
           "confidence": 0.0,
           "cell": "E10",
           "col": 5
@@ -25455,7 +25455,7 @@
           "label": "Date from which the worker is allowed leave",
           "group": "",
           "number": "(11)",
-          "binding": "leave.EL.from",
+          "binding": "leave.authorised.dates",
           "confidence": 0.0,
           "cell": "K9",
           "col": 11
@@ -28383,7 +28383,7 @@
           "label": "Authorised Leave",
           "group": "Interruptions",
           "number": "(5)",
-          "binding": "leave.EL",
+          "binding": "leave.authorised.availed",
           "confidence": 0.0,
           "cell": "E13",
           "col": 5
@@ -28443,7 +28443,7 @@
           "label": "Date from which the worker is allowed leave",
           "group": "",
           "number": "(11)",
-          "binding": "leave.EL.from",
+          "binding": "leave.authorised.dates",
           "confidence": 0.0,
           "cell": "K12",
           "col": 11
@@ -30123,7 +30123,7 @@
           "label": "Authorised Leave",
           "group": "Interruptions",
           "number": "(5)",
-          "binding": "leave.EL",
+          "binding": "leave.authorised.availed",
           "confidence": 0.0,
           "cell": "E12",
           "col": 5
@@ -30183,7 +30183,7 @@
           "label": "Date from which the worker is allowed leave",
           "group": "",
           "number": "(11)",
-          "binding": "leave.EL.from",
+          "binding": "leave.authorised.dates",
           "confidence": 0.0,
           "cell": "K11",
           "col": 11
@@ -33529,7 +33529,7 @@
           "label": "Leave Authorized",
           "group": "",
           "number": "(5)",
-          "binding": "leave.EL",
+          "binding": "leave.authorised.availed",
           "confidence": 0.0,
           "cell": "E11",
           "col": 5
@@ -33904,7 +33904,7 @@
           "label": "Authorised Leave",
           "group": "Interruptions",
           "number": "(5)",
-          "binding": "leave.EL",
+          "binding": "leave.authorised.availed",
           "confidence": 0.0,
           "cell": "E10",
           "col": 5
@@ -33964,7 +33964,7 @@
           "label": "Date from which the worker is allowed leave",
           "group": "",
           "number": "(11)",
-          "binding": "leave.EL.from",
+          "binding": "leave.authorised.dates",
           "confidence": 0.0,
           "cell": "K9",
           "col": 11
