@@ -204,6 +204,14 @@ func (p *Pack) Decide(e Effective, opts Options) Applicability {
 			}
 		}
 	}
+	for _, a := range A {
+		switch {
+		case (a.id == "LC-CEN-COW-03" || a.id == "LC-CEN-OSH-03") && len(e.Lists["rest_days"]) == 0:
+			res.Gaps = append(res.Gaps, a.id+": no rest days entered and no weekly holiday field — rest-day table printed blank")
+		case a.id == "LC-CEN-IR-01" && len(e.Lists["shifts"]) == 0:
+			res.Gaps = append(res.Gaps, a.id+": no shifts entered and no hours of work field — shift table printed blank")
+		}
+	}
 	if len(e.Lists["wage_rates"]) == 0 {
 		gap := "No wage rates entered — rate tables printed blank"
 		if why, ok := strings.CutPrefix(e.ListSources["wage_rates"], "gap: "); ok {

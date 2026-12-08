@@ -533,6 +533,19 @@ func Resolve(src Source, cal *Calendar) Effective {
 	} else if !ok && src.WageRatesGap != "" {
 		e.ListSources["wage_rates"] = "gap: " + src.WageRatesGap
 	}
+	// Rest-day and shift tables (Wages (C) Rules r.6, OSH (C) Rules r.67-68,
+	// standing orders) from the hours fields when no rows were entered, so
+	// the same facts are not typed twice.
+	wh, how, ri := e.get("weekly_holiday"), e.get("hours_of_work"), e.get("rest_interval")
+	if _, ok := e.Lists["rest_days"]; !ok && wh != "" {
+		e.Lists["rest_days"] = []map[string]string{{"employee_group": "All employees", "rest_day": wh, "effective_from": "", "remarks": ""}}
+		e.ListSources["rest_days"] = "computed: weekly holiday field (" + e.Fields["weekly_holiday"].Source + ")"
+	}
+	if _, ok := e.Lists["shifts"]; !ok && how != "" {
+		from, to := splitHours(how)
+		e.Lists["shifts"] = []map[string]string{{"shift": "General", "from": from, "to": to, "rest_interval": ri, "weekly_holiday": wh}}
+		e.ListSources["shifts"] = "computed: hours of work field (" + e.Fields["hours_of_work"].Source + ")"
+	}
 	if _, ok := e.Lists["workers"]; !ok && len(src.DatasetWorkers) > 0 {
 		var rows []map[string]string
 		for _, w := range src.DatasetWorkers {
@@ -558,4 +571,15 @@ func (e Effective) get(k string) string { return e.Fields[k].Value }
 func yes(v string) bool {
 	y, ok := normYesNo(v)
 	return ok && y == "Yes"
+}
+
+// splitHours reads "09:30 to 18:30" (or "09:30-18:30", "09:30 – 18:30") as
+// from and to; anything else is kept whole in from.
+func splitHours(v string) (string, string) {
+	for _, sep := range []string{" to ", "–", "—", "-"} {
+		if a, b, ok := strings.Cut(v, sep); ok && strings.TrimSpace(a) != "" && strings.TrimSpace(b) != "" {
+			return strings.TrimSpace(a), strings.TrimSpace(b)
+		}
+	}
+	return strings.TrimSpace(v), ""
 }
