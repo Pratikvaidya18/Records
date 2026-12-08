@@ -115,8 +115,14 @@ func TestRegistry(t *testing.T) {
 		}
 	}
 	for _, p := range e.reg.Params {
+		// official_verified is only for a value read in the official Gazette
+		// text, with the notification, a checksum of the copy read and the
+		// status document that records it.
 		if p.Provenance.Status == "official_verified" {
-			t.Errorf("%s claims official_verified but no official source was reachable", p.Key)
+			if p.Key != "code_rules.final" || !strings.Contains(p.Provenance.Source, "Gazette") || !strings.Contains(p.Provenance.Source, "sha256") ||
+				!strings.Contains(p.Provenance.Note, "STATE_RULES_STATUS.md") {
+				t.Errorf("%s %s claims official_verified without a Gazette citation and checksum", p.Key, p.Jurisdiction)
+			}
 		}
 		// Unsourced minimum-wage rows must say SAMPLE; sourced rows must cite.
 		if p.Key == "min_wage.monthly" {

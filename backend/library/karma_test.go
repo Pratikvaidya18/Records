@@ -70,8 +70,11 @@ func TestKarmaEntriesShape(t *testing.T) {
 			t.Errorf("%s: old-law valid_to %q", e.ID, e.ValidTo)
 		}
 		// rules_status only on state Labour Code files, verbatim from the file name.
+		// A sheet rebuilt from the state's Gazette (tools/catalogue/state_final_forms.py)
+		// carries the verified status instead and says so in its first note.
 		state := strings.Contains(rel, "/State/") && e.Regime == "labour_code"
-		if state != (e.RulesStatus != "") || state && !strings.HasSuffix(rel, "_registers_forms_"+e.RulesStatus+".xlsx") {
+		gazette := len(e.Notes) > 0 && strings.HasPrefix(e.Notes[0], "State final rules, verified against the Gazette text: ")
+		if state != (e.RulesStatus != "") || state && !gazette && !strings.HasSuffix(rel, "_registers_forms_"+e.RulesStatus+".xlsx") {
 			t.Errorf("%s: rules_status %q for %s", e.ID, e.RulesStatus, rel)
 		}
 		for _, col := range e.Columns {

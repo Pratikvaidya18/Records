@@ -462,6 +462,110 @@
    }
   },
   {
+   "key": "code_rules.final",
+   "value": "2025-11-21",
+   "unit": "date",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Gujarat",
+   "category": "code_wages",
+   "provenance": {
+    "source": "Code on Wages (Gujarat) Rules, 2021: Notification No. KHR/2021/128/LVD/10/2020/555709/M(2) dated 5 Oct 2021, Gujarat Govt Gazette Ex. Part I-L; rule 1(3): in force from the commencement of the Code (21-11-2025). Text: ifp.gujarat.gov.in Code_Wages_2.pdf sha256 57d4d412...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md). Overrides the pack's rules_status for this state and Code."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2025-11-21",
+   "unit": "date",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Gujarat",
+   "category": "code_ir",
+   "provenance": {
+    "source": "Industrial Relations (Gujarat) Rules, 2021: Notification No. KHR-2021-129-IDA-122020-539471-M(2) dated 5 Oct 2021, Gujarat Govt Gazette Ex. Part I-L; rule 1(3): in force from the commencement of the Code. Text: ifp.gujarat.gov.in Industrial_Relation_2.pdf sha256 7c1004a6...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md). Overrides the pack's rules_status for this state and Code."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2025-11-21",
+   "unit": "date",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Gujarat",
+   "category": "code_ss",
+   "provenance": {
+    "source": "Code on Social Security (Gujarat) Rules, 2023: Notification No. GR/2023/158/PGA/172021/24659/M3 dated 30 Dec 2023, Gujarat Govt Gazette Ex. No. 306 Part IV-A; rule 1(3): in force from the commencement of the Code. Gazette scan sha256 a69e61d4...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md). Overrides the pack's rules_status for this state and Code."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2025-11-21",
+   "unit": "date",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Gujarat",
+   "category": "code_oshwc",
+   "provenance": {
+    "source": "Gujarat Occupational Safety, Health and Working Conditions Rules, 2025: Notification No. GR/2025/76/FAC/142021/68396/M3 dated 6 Jun 2025, Gujarat Govt Gazette Ex. No. 87 Part IV-A (12 Jun 2025); rule 1(4): in force from the commencement of the Code; supersedes the Gujarat Factories Rules 1963 and the CLRA (Gujarat) Rules 1972. Gazette scan sha256 d6967360...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md). Overrides the pack's rules_status for this state and Code."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2026-11-05",
+   "unit": "date",
+   "effective_from": "2026-11-05",
+   "jurisdiction": "Maharashtra",
+   "category": "code_wages",
+   "provenance": {
+    "source": "Maharashtra Wage Rules, 2026: Notification No. COW-0126/C.R.09/Lab7 dated 5 Nov 2026, Maharashtra Govt Gazette Ex. Part I-L No. 98; rule 1(3): in force on publication; supersedes the Maharashtra Minimum Wages Rules 1963 and Payment of Wages Rules 1963. Registers in rule 40: Forms I, IV, IX; wage slip Form V. Gazette copy sha256 356b6056...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md). Overrides the pack's rules_status for this state and Code."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2026-12-01",
+   "unit": "date",
+   "effective_from": "2026-12-01",
+   "jurisdiction": "Maharashtra",
+   "category": "code_ir",
+   "provenance": {
+    "source": "Maharashtra Industrial Relations Rules, 2026: Notification No. IRC-012026/C.R.06/LABOUR-2 dated 1 Dec 2026, Maharashtra Govt Gazette Ex. Part I-L No. 103; rule 1(3): in force on publication. Gazette (mahakamgar.maharashtra.gov.in Act_Rules2026.pdf) sha256 9ccbe079...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md). Overrides the pack's rules_status for this state and Code."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2026-12-01",
+   "unit": "date",
+   "effective_from": "2026-12-01",
+   "jurisdiction": "Maharashtra",
+   "category": "code_ss",
+   "provenance": {
+    "source": "Social Security (Maharashtra) Rules, 2026: Notification No. Miscellaneous-2026/C.R.03/LABOUR-11 dated 1 Dec 2026, same Gazette No. 103; rule 1(2): in force on publication. Register of women employees Form XX (rule 77(1)(a)(iv)). Gazette sha256 9ccbe079...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md). Overrides the pack's rules_status for this state and Code."
+   }
+  },
+  {
+   "key": "code_rules.final",
+   "value": "2026-12-03",
+   "unit": "date",
+   "effective_from": "2026-12-03",
+   "jurisdiction": "Delhi",
+   "category": "code_wages",
+   "provenance": {
+    "source": "Code on Wages (Delhi) Rules, 2026: Notification F. No. Lab./L013/1/2026-Legal/6172-6178 dated 20 Nov 2026, Delhi Gazette Ex. Part IV No. 348, e-Gazette ID SG-DL-E-03122026-278390 (published 3 Dec 2026); rule 1(3): in force on final publication. Registers in rule 50: Forms I, IV, IX, X. egazette.gov.in 278390.pdf sha256 327d2dd2...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md). Overrides the pack's rules_status for this state and Code."
+   }
+  },
+  {
    "key": "min_wage.monthly",
    "value": "12000.00",
    "unit": "INR/month",

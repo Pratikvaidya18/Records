@@ -38647,10 +38647,10 @@
       "columns": [
         {
           "key": "c01",
-          "label": "Name of establishment",
+          "label": "Serial Number.",
           "group": "",
           "number": "(1)",
-          "binding": "loc.name",
+          "binding": "calc.serial",
           "confidence": 0.9,
           "cell": "A11",
           "col": 1
@@ -38661,7 +38661,7 @@
           "group": "",
           "number": "(2)",
           "binding": "emp.name",
-          "confidence": 0.6,
+          "confidence": 0.9,
           "cell": "B11",
           "col": 2
         },
@@ -38677,208 +38677,188 @@
         },
         {
           "key": "c04",
-          "label": "Insurance No.(in case covered under ESIC)",
+          "label": "Nature of work.",
           "group": "",
           "number": "(4)",
-          "binding": "emp.esi_no",
+          "binding": "emp.designation",
           "confidence": 0.9,
           "cell": "D11",
           "col": 4
         },
         {
           "key": "c05",
-          "label": "Provident Fund Registration No.(in case covered under EPFO)",
+          "label": "Dates with month and year in which she is employed, laid off and not employed.",
           "group": "",
           "number": "(5)",
-          "binding": "emp.pf_no",
-          "confidence": 0.6,
+          "binding": "mat.laid_off",
+          "confidence": 0.9,
           "cell": "E11",
           "col": 5
         },
         {
           "key": "c06",
-          "label": "Nature of work.",
+          "label": "Date on which the woman gives notice under section 62.",
           "group": "",
           "number": "(6)",
-          "binding": "emp.designation",
-          "confidence": 0.6,
+          "binding": "mat.notice_date",
+          "confidence": 0.9,
           "cell": "F11",
           "col": 6
         },
         {
           "key": "c07",
-          "label": "Dates with month and year in which she is employed, laid off and not employed.",
+          "label": "Date of discharge/dismissal, if any.",
           "group": "",
           "number": "(7)",
-          "binding": "mat.laid_off",
-          "confidence": 0.6,
+          "binding": "mat.discharge_date",
+          "confidence": 0.9,
           "cell": "G11",
           "col": 7
         },
         {
           "key": "c08",
-          "label": "Date on which the woman gives notice under section62.",
+          "label": "Date of production of proof of pregnancy under section 62.",
           "group": "",
           "number": "(8)",
-          "binding": "mat.notice_date",
+          "binding": "mat.proof_pregnancy_date",
           "confidence": 0.9,
           "cell": "H11",
           "col": 8
         },
         {
           "key": "c09",
-          "label": "Date of discharge/dismissal, if any.",
+          "label": "Date of birth of child.",
           "group": "",
           "number": "(9)",
-          "binding": "mat.discharge_date",
+          "binding": "mat.child_birth_date",
           "confidence": 0.9,
           "cell": "I11",
           "col": 9
         },
         {
           "key": "c10",
-          "label": "Date of production of proof of pregnancy under section62.",
+          "label": "Date of production of proof of delivery/miscarriage/medical termination of pregnancy/tubectomy operation/death/adoption of child.",
           "group": "",
           "number": "(10)",
-          "binding": "mat.proof_pregnancy_date",
+          "binding": "mat.proof_delivery_date",
           "confidence": 0.9,
           "cell": "J11",
           "col": 10
         },
         {
           "key": "c11",
-          "label": "Date of birth of child.",
+          "label": "Date of production of proof of illness referred to in section 65.",
           "group": "",
           "number": "(11)",
-          "binding": "mat.child_birth_date",
+          "binding": "mat.proof_illness_date",
           "confidence": 0.9,
           "cell": "K11",
           "col": 11
         },
         {
           "key": "c12",
-          "label": "Date of production of proof of delivery/miscarriage/medical termination of pregnancy/",
+          "label": "Date with the amount of maternity benefit paid in advance of expected delivery.",
           "group": "",
           "number": "(12)",
-          "binding": "mat.proof_delivery_date",
+          "binding": "mat.advance",
           "confidence": 0.9,
           "cell": "L11",
           "col": 12
         },
         {
           "key": "c13",
-          "label": "Date of production of proof of illness referred to in section65.",
+          "label": "Date with the amount of subsequent payment of maternity benefit.",
           "group": "",
           "number": "(13)",
-          "binding": "mat.proof_illness_date",
+          "binding": "mat.subsequent",
           "confidence": 0.9,
           "cell": "M11",
           "col": 13
         },
         {
           "key": "c14",
-          "label": "Date with the amount of maternity benefit paid in advance of expected delivery.",
+          "label": "Date with the amount of bonus, if paid, under section 64.",
           "group": "",
           "number": "(14)",
-          "binding": "mat.advance",
+          "binding": "mat.bonus",
           "confidence": 0.9,
           "cell": "N11",
           "col": 14
         },
         {
           "key": "c15",
-          "label": "Date with the amount of subsequent payment of maternity benefit.",
+          "label": "Date with the amount of wages paid on account of leave under sub-section (1) and (3) of section 65.",
           "group": "",
           "number": "(15)",
-          "binding": "mat.subsequent",
+          "binding": "mat.leave_s9",
           "confidence": 0.9,
           "cell": "O11",
           "col": 15
         },
         {
           "key": "c16",
-          "label": "Date with the amount of bonus, if paid, under section64.",
+          "label": "Date with the amount of wages paid on account of leave under sub-section (2) of section 65 and period of leave granted.",
           "group": "",
           "number": "(16)",
-          "binding": "mat.bonus",
+          "binding": "mat.leave_s10",
           "confidence": 0.9,
           "cell": "P11",
           "col": 16
         },
         {
           "key": "c17",
-          "label": "Date with the amount of wages paid on account of leave under sub-section (1)and (3)of",
+          "label": "Name of the person nominated by the woman under section 62.",
           "group": "",
           "number": "(17)",
-          "binding": "mat.leave_s9",
-          "confidence": 0.6,
+          "binding": "mat.nominee",
+          "confidence": 0.9,
           "cell": "Q11",
           "col": 17
         },
         {
           "key": "c18",
-          "label": "Date with the amount of wages paid on account of leave under sub-section (2)of section65",
+          "label": "If the woman dies, the date of her death, the name of the person to whom maternity benefits and/or other amount was paid, the amount thereof, and the date of payment.",
           "group": "",
           "number": "(18)",
-          "binding": "mat.leave_s10",
-          "confidence": 0.6,
+          "binding": "mat.death_details",
+          "confidence": 0.9,
           "cell": "R11",
           "col": 18
         },
         {
           "key": "c19",
-          "label": "Name of the person nominated by the woman under section62.",
+          "label": "If the woman dies and the child survives, the name of the person to whom the amount of maternity benefit was paid on behalf of the child and the period for which it was paid.",
           "group": "",
           "number": "(19)",
-          "binding": "mat.nominee",
+          "binding": "mat.child_survives_details",
           "confidence": 0.9,
           "cell": "S11",
           "col": 19
         },
         {
           "key": "c20",
-          "label": "If the woman dies, the date of her death, the name of the person to whom maternity",
+          "label": "Signature of the employer of the establishment authenticating the entries in the register of women employees.",
           "group": "",
           "number": "(20)",
-          "binding": "mat.death_details",
+          "binding": "sign.employer",
           "confidence": 0.9,
           "cell": "T11",
           "col": 20
         },
         {
           "key": "c21",
-          "label": "If the woman dies and the child survives, the name of the person to whom the amount of",
-          "group": "",
-          "number": "(21)",
-          "binding": "mat.child_survives_details",
-          "confidence": 0.9,
-          "cell": "U11",
-          "col": 21
-        },
-        {
-          "key": "c22",
-          "label": "Signature of the employer of the establishment authenticating the entries in the register of",
-          "group": "",
-          "number": "(22)",
-          "binding": "sign.employer",
-          "confidence": 0.9,
-          "cell": "V11",
-          "col": 22
-        },
-        {
-          "key": "c23",
           "label": "Remarks column for the use of the Inspector-cum-Facilitator.",
           "group": "",
-          "number": "(23)",
+          "number": "(21)",
           "binding": "blank_by_design",
           "confidence": 1.0,
-          "cell": "W11",
-          "col": 23
+          "cell": "U11",
+          "col": 21
         }
       ],
       "header_fields": [
         {
-          "label": "Name of the Establishment",
+          "label": "Name of establishment",
           "binding": "loc.establishment",
           "cell": "A6"
         },
@@ -38888,25 +38868,19 @@
           "cell": "A7"
         },
         {
-          "label": "Registration No./LIN",
-          "binding": "loc.registrations.lin",
-          "cell": "A8"
-        },
-        {
           "label": "Period",
           "binding": "calc.period",
-          "cell": "A9"
+          "cell": "A8"
         }
       ],
       "title_lines": [
         "FORM XXXII",
+        "[See rule 82(1)(a)]",
         "Register of Women Employees",
-        "Karma Labour Code format (Code on Social Security)",
-        "Under: Code on Social Security, 2020 | Gujarat | Applicable: 21-11-2025 (Code); state rules status: unknown"
+        "Under: Code on Social Security, 2020 | Gujarat | Code on Social Security (Gujarat) Rules, 2023 | Applicable: 21-11-2025"
       ],
       "footer_lines": [
-        "Ref: Karma Labour Code format (Code on Social Security) | Source: Karma format library | Status: Karma format - not yet verified vs official",
-        "Form XXXII | Gujarat | Code from 21-11-2025; state rules: unknown · Karma format - not yet verified vs official"
+        "Ref: Code on Social Security (Gujarat) Rules, 2023, Notification No. GR/2023/158/PGA/172021/24659/M3 dated 30 Dec 2023 (Gujarat Govt Gazette Ex. No. 306 Part IV-A, p.306-46), Form XXXII; in force from the Code's commencement (rule 1(3))"
       ],
       "orientation": "landscape",
       "header_rows": [
@@ -38915,13 +38889,12 @@
       ],
       "data_start_row": 13,
       "status": "source_format",
-      "source_status": "Karma format - not yet verified vs official",
-      "rules_status": "unknown",
+      "source_status": "Columns per the official Gazette form",
+      "rules_status": "final",
       "preferred": true,
       "notes": [
-        "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: unknown",
-        "INDEX structure quality: Karma PDF layout not machine-readable; columns of the Central official XXII 'REGISTER OF WOMEN EMPLOYEES' (same Code, similar title) used - Karma format, not yet verified against the state's official form",
-        "INDEX source: Karma format: Registers - Labour Codes/Gujarat/Code on Social Security/Form XXXII - Register of Women Employees.pdf"
+        "State final rules, verified against the Gazette text: Code on Social Security (Gujarat) Rules, 2023, Notification No. GR/2023/158/PGA/172021/24659/M3 dated 30 Dec 2023 (Gujarat Govt Gazette Ex. No. 306 Part IV-A, p.306-46), Form XXXII; in force from the Code's commencement (rule 1(3))",
+        "Columns and numbering follow the official form; bindings follow the Central form with the same items."
       ]
     },
     {
@@ -41362,7 +41335,7 @@
       "act": "Code on Social Security, 2020",
       "act_code": "code_ss",
       "state": "Maharashtra",
-      "form_code": "Form X",
+      "form_code": "Form XX",
       "title": "Register of Women Employees",
       "regime": "labour_code",
       "kind": "register",
@@ -41391,7 +41364,7 @@
           "label": "Name of establishment",
           "group": "",
           "number": "(1)",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "confidence": 0.9,
           "cell": "A11",
           "col": 1
@@ -41402,7 +41375,7 @@
           "group": "",
           "number": "(2)",
           "binding": "emp.name",
-          "confidence": 0.6,
+          "confidence": 0.9,
           "cell": "B11",
           "col": 2
         },
@@ -41418,208 +41391,188 @@
         },
         {
           "key": "c04",
-          "label": "Insurance No.(in case covered under ESIC)",
+          "label": "Nature of work.",
           "group": "",
           "number": "(4)",
-          "binding": "emp.esi_no",
+          "binding": "emp.designation",
           "confidence": 0.9,
           "cell": "D11",
           "col": 4
         },
         {
           "key": "c05",
-          "label": "Provident Fund Registration No.(in case covered under EPFO)",
+          "label": "Dates with month and year in which she is employed, laid off and not employed.",
           "group": "",
           "number": "(5)",
-          "binding": "emp.pf_no",
-          "confidence": 0.6,
+          "binding": "mat.laid_off",
+          "confidence": 0.9,
           "cell": "E11",
           "col": 5
         },
         {
           "key": "c06",
-          "label": "Nature of work.",
+          "label": "Date on which the woman gives notice under section 62.",
           "group": "",
           "number": "(6)",
-          "binding": "emp.designation",
-          "confidence": 0.6,
+          "binding": "mat.notice_date",
+          "confidence": 0.9,
           "cell": "F11",
           "col": 6
         },
         {
           "key": "c07",
-          "label": "Dates with month and year in which she is employed, laid off and not employed.",
+          "label": "Date of discharge/dismissal, if any.",
           "group": "",
           "number": "(7)",
-          "binding": "mat.laid_off",
-          "confidence": 0.6,
+          "binding": "mat.discharge_date",
+          "confidence": 0.9,
           "cell": "G11",
           "col": 7
         },
         {
           "key": "c08",
-          "label": "Date on which the woman gives notice under section62.",
+          "label": "Date of production of proof of pregnancy under section 62.",
           "group": "",
           "number": "(8)",
-          "binding": "mat.notice_date",
+          "binding": "mat.proof_pregnancy_date",
           "confidence": 0.9,
           "cell": "H11",
           "col": 8
         },
         {
           "key": "c09",
-          "label": "Date of discharge/dismissal, if any.",
+          "label": "Date of birth of child.",
           "group": "",
           "number": "(9)",
-          "binding": "mat.discharge_date",
+          "binding": "mat.child_birth_date",
           "confidence": 0.9,
           "cell": "I11",
           "col": 9
         },
         {
           "key": "c10",
-          "label": "Date of production of proof of pregnancy under section62.",
+          "label": "Date of production of proof of delivery/miscarriage/medical termination of pregnancy/tubectomy operation/death/adoption of child.",
           "group": "",
           "number": "(10)",
-          "binding": "mat.proof_pregnancy_date",
+          "binding": "mat.proof_delivery_date",
           "confidence": 0.9,
           "cell": "J11",
           "col": 10
         },
         {
           "key": "c11",
-          "label": "Date of birth of child.",
+          "label": "Date of production of proof of illness referred to in section 65.",
           "group": "",
           "number": "(11)",
-          "binding": "mat.child_birth_date",
+          "binding": "mat.proof_illness_date",
           "confidence": 0.9,
           "cell": "K11",
           "col": 11
         },
         {
           "key": "c12",
-          "label": "Date of production of proof of delivery/miscarriage/medical termination of pregnancy/",
+          "label": "Date with the amount of maternity benefit paid in advance of expected delivery.",
           "group": "",
           "number": "(12)",
-          "binding": "mat.proof_delivery_date",
+          "binding": "mat.advance",
           "confidence": 0.9,
           "cell": "L11",
           "col": 12
         },
         {
           "key": "c13",
-          "label": "Date of production of proof of illness referred to in section65.",
+          "label": "Date with the amount of subsequent payment of maternity benefit.",
           "group": "",
           "number": "(13)",
-          "binding": "mat.proof_illness_date",
+          "binding": "mat.subsequent",
           "confidence": 0.9,
           "cell": "M11",
           "col": 13
         },
         {
           "key": "c14",
-          "label": "Date with the amount of maternity benefit paid in advance of expected delivery.",
+          "label": "Date with the amount of bonus, if paid, under section 64.",
           "group": "",
           "number": "(14)",
-          "binding": "mat.advance",
+          "binding": "mat.bonus",
           "confidence": 0.9,
           "cell": "N11",
           "col": 14
         },
         {
           "key": "c15",
-          "label": "Date with the amount of subsequent payment of maternity benefit.",
+          "label": "Date with the amount of wages paid on account of leave under sub-section (1) and (3) of section 65.",
           "group": "",
           "number": "(15)",
-          "binding": "mat.subsequent",
+          "binding": "mat.leave_s9",
           "confidence": 0.9,
           "cell": "O11",
           "col": 15
         },
         {
           "key": "c16",
-          "label": "Date with the amount of bonus, if paid, under section64.",
+          "label": "Date with the amount of wages paid on account of leave under sub-section (2) of section 65 and period of leave granted.",
           "group": "",
           "number": "(16)",
-          "binding": "mat.bonus",
+          "binding": "mat.leave_s10",
           "confidence": 0.9,
           "cell": "P11",
           "col": 16
         },
         {
           "key": "c17",
-          "label": "Date with the amount of wages paid on account of leave under sub-section (1)and (3)of",
+          "label": "Name of the person nominated by the woman under section 62.",
           "group": "",
           "number": "(17)",
-          "binding": "mat.leave_s9",
-          "confidence": 0.6,
+          "binding": "mat.nominee",
+          "confidence": 0.9,
           "cell": "Q11",
           "col": 17
         },
         {
           "key": "c18",
-          "label": "Date with the amount of wages paid on account of leave under sub-section (2)of section65",
+          "label": "If the woman dies, the date of her death, the name of the person to whom maternity benefits and/or other amount was paid, the amount thereof, and the date of payment.",
           "group": "",
           "number": "(18)",
-          "binding": "mat.leave_s10",
-          "confidence": 0.6,
+          "binding": "mat.death_details",
+          "confidence": 0.9,
           "cell": "R11",
           "col": 18
         },
         {
           "key": "c19",
-          "label": "Name of the person nominated by the woman under section62.",
+          "label": "If the woman dies and the child survives, the name of the person to whom the amount of maternity benefit was paid on behalf of the child and the period for which it was paid.",
           "group": "",
           "number": "(19)",
-          "binding": "mat.nominee",
+          "binding": "mat.child_survives_details",
           "confidence": 0.9,
           "cell": "S11",
           "col": 19
         },
         {
           "key": "c20",
-          "label": "If the woman dies, the date of her death, the name of the person to whom maternity",
+          "label": "Signature of the employer of the establishment authenticating the entries in the register of women employees.",
           "group": "",
           "number": "(20)",
-          "binding": "mat.death_details",
+          "binding": "sign.employer",
           "confidence": 0.9,
           "cell": "T11",
           "col": 20
         },
         {
           "key": "c21",
-          "label": "If the woman dies and the child survives, the name of the person to whom the amount of",
-          "group": "",
-          "number": "(21)",
-          "binding": "mat.child_survives_details",
-          "confidence": 0.9,
-          "cell": "U11",
-          "col": 21
-        },
-        {
-          "key": "c22",
-          "label": "Signature of the employer of the establishment authenticating the entries in the register of",
-          "group": "",
-          "number": "(22)",
-          "binding": "sign.employer",
-          "confidence": 0.9,
-          "cell": "V11",
-          "col": 22
-        },
-        {
-          "key": "c23",
           "label": "Remarks column for the use of the Inspector-cum-Facilitator.",
           "group": "",
-          "number": "(23)",
+          "number": "(21)",
           "binding": "blank_by_design",
           "confidence": 1.0,
-          "cell": "W11",
-          "col": 23
+          "cell": "U11",
+          "col": 21
         }
       ],
       "header_fields": [
         {
-          "label": "Name of the Establishment",
+          "label": "Name of establishment",
           "binding": "loc.establishment",
           "cell": "A6"
         },
@@ -41629,25 +41582,19 @@
           "cell": "A7"
         },
         {
-          "label": "Registration No./LIN",
-          "binding": "loc.registrations.lin",
-          "cell": "A8"
-        },
-        {
           "label": "Period",
           "binding": "calc.period",
-          "cell": "A9"
+          "cell": "A8"
         }
       ],
       "title_lines": [
-        "FORM X",
+        "FORM XX",
+        "[See rule 77(1)(a)(iv)]",
         "Register of Women Employees",
-        "Karma Labour Code format (Code on Social Security)",
-        "Under: Code on Social Security, 2020 | Maharashtra | Applicable: 21-11-2025 (Code); state rules status: unknown"
+        "Under: Code on Social Security, 2020 | Maharashtra | Social Security (Maharashtra) Rules, 2026 | Applicable: 01-12-2026"
       ],
       "footer_lines": [
-        "Ref: Karma Labour Code format (Code on Social Security) | Source: Karma format library | Status: Karma format - not yet verified vs official",
-        "Form X | Maharashtra | Code from 21-11-2025; state rules: unknown · Karma format - not yet verified vs official"
+        "Ref: Social Security (Maharashtra) Rules, 2026, Notification No. Miscellaneous-2026/C.R.03/LABOUR-11 dated 1 Dec 2026 (Maharashtra Govt Gazette Ex. Part I-L No. 103, p.200), Form XX; in force on publication (rule 1(2))"
       ],
       "orientation": "landscape",
       "header_rows": [
@@ -41656,13 +41603,12 @@
       ],
       "data_start_row": 13,
       "status": "source_format",
-      "source_status": "Karma format - not yet verified vs official",
-      "rules_status": "unknown",
+      "source_status": "Columns per the official Gazette form",
+      "rules_status": "final",
       "preferred": true,
       "notes": [
-        "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: unknown",
-        "INDEX structure quality: Karma PDF layout not machine-readable; columns of the Central official XXII 'REGISTER OF WOMEN EMPLOYEES' (same Code, similar title) used - Karma format, not yet verified against the state's official form",
-        "INDEX source: Karma format: Registers - Labour Codes/Maharashtra/Code on Social Security/Form X - Register of Women Employees.pdf"
+        "State final rules, verified against the Gazette text: Social Security (Maharashtra) Rules, 2026, Notification No. Miscellaneous-2026/C.R.03/LABOUR-11 dated 1 Dec 2026 (Maharashtra Govt Gazette Ex. Part I-L No. 103, p.200), Form XX; in force on publication (rule 1(2))",
+        "Columns and numbering follow the official form; bindings follow the Central form with the same items."
       ]
     },
     {
@@ -54206,70 +54152,70 @@
       "columns": [
         {
           "key": "c01",
-          "label": "Employee Code",
+          "label": "Sr. No.",
           "group": "",
           "number": "(1)",
-          "binding": "emp.code",
+          "binding": "calc.serial",
           "confidence": 0.9,
           "cell": "A12",
           "col": 1
         },
         {
           "key": "c02",
-          "label": "Name",
+          "label": "Employee Code",
           "group": "",
           "number": "(2)",
-          "binding": "emp.name",
+          "binding": "emp.code",
           "confidence": 0.9,
           "cell": "B12",
           "col": 2
         },
         {
           "key": "c03",
-          "label": "Surname",
+          "label": "Name",
           "group": "",
           "number": "(3)",
-          "binding": "emp.surname",
+          "binding": "emp.name",
           "confidence": 0.9,
           "cell": "C12",
           "col": 3
         },
         {
           "key": "c04",
-          "label": "Gender",
+          "label": "Surname",
           "group": "",
           "number": "(4)",
-          "binding": "emp.gender",
+          "binding": "emp.surname",
           "confidence": 0.9,
           "cell": "D12",
           "col": 4
         },
         {
           "key": "c05",
-          "label": "Father’s/Mother’s/Spouse Name",
+          "label": "Gender",
           "group": "",
           "number": "(5)",
-          "binding": "emp.father_or_spouse",
+          "binding": "emp.gender",
           "confidence": 0.9,
           "cell": "E12",
           "col": 5
         },
         {
           "key": "c06",
-          "label": "Date of Birth",
+          "label": "Father's / Spouse Name",
           "group": "",
           "number": "(6)",
-          "binding": "emp.dob",
+          "binding": "emp.father_or_spouse",
           "confidence": 0.9,
           "cell": "F12",
           "col": 6
         },
         {
           "key": "c07",
-          "label": "Place of Birth",
+          "label": "Date of Birth",
           "group": "",
           "number": "(7)",
-          "binding": "emp.place_of_birth",
+          "binding": "emp.dob",
           "confidence": 0.9,
           "cell": "G12",
           "col": 7
@@ -54326,281 +54272,221 @@
         },
         {
           "key": "c13",
-          "label": "Type of Employment (P/T/FT/T/B)**",
+          "label": "Type of Employment",
           "group": "",
           "number": "(13)",
           "binding": "emp.nature",
-          "confidence": 0.6,
+          "confidence": 0.9,
           "cell": "M12",
           "col": 13
         },
         {
           "key": "c14",
-          "label": "Details of Posting",
+          "label": "Mobile No.",
           "group": "",
           "number": "(14)",
-          "binding": "emp.posting_details",
+          "binding": "emp.mobile",
           "confidence": 0.9,
           "cell": "N12",
           "col": 14
         },
         {
           "key": "c15",
-          "label": "Pay",
+          "label": "UAN",
           "group": "",
           "number": "(15)",
-          "binding": "emp.pay_scale",
-          "confidence": 0.6,
+          "binding": "emp.uan",
+          "confidence": 0.9,
           "cell": "O12",
           "col": 15
         },
         {
           "key": "c16",
-          "label": "Promotion",
+          "label": "PAN",
           "group": "",
           "number": "(16)",
-          "binding": "emp.promotion_details",
+          "binding": "emp.pan",
           "confidence": 0.9,
           "cell": "P12",
           "col": 16
         },
         {
           "key": "c17",
-          "label": "Mobile Number",
+          "label": "ESIC IP No.",
           "group": "",
           "number": "(17)",
-          "binding": "emp.mobile",
+          "binding": "emp.esi_no",
           "confidence": 0.9,
           "cell": "Q12",
           "col": 17
         },
         {
           "key": "c18",
-          "label": "Universal Account Number (UAN)",
+          "label": "AADHAAR",
           "group": "",
           "number": "(18)",
-          "binding": "emp.uan",
+          "binding": "emp.aadhaar_masked",
           "confidence": 0.9,
           "cell": "R12",
           "col": 18
         },
         {
           "key": "c19",
-          "label": "PAN",
+          "label": "Bank A/c Number",
           "group": "",
           "number": "(19)",
-          "binding": "emp.pan",
+          "binding": "emp.bank_account_masked",
           "confidence": 0.9,
           "cell": "S12",
           "col": 19
         },
         {
           "key": "c20",
-          "label": "Nominee",
+          "label": "Bank",
           "group": "",
           "number": "(20)",
-          "binding": "emp.nominee",
+          "binding": "emp.bank_name",
           "confidence": 0.9,
           "cell": "T12",
           "col": 20
         },
         {
           "key": "c21",
-          "label": "Details of Family",
+          "label": "Branch (IFSC)",
           "group": "",
           "number": "(21)",
-          "binding": "emp.family_details",
+          "binding": "emp.bank_ifsc",
           "confidence": 0.9,
           "cell": "U12",
           "col": 21
         },
         {
           "key": "c22",
-          "label": "EPS/NPS",
+          "label": "Present Address",
           "group": "",
           "number": "(22)",
-          "binding": "emp.pension_scheme",
+          "binding": "emp.address",
           "confidence": 0.9,
           "cell": "V12",
           "col": 22
         },
         {
           "key": "c23",
-          "label": "ESIC IP No.",
+          "label": "Permanent Address",
           "group": "",
           "number": "(23)",
-          "binding": "emp.esi_no",
+          "binding": "emp.permanent_address",
           "confidence": 0.9,
           "cell": "W12",
           "col": 23
         },
         {
           "key": "c24",
-          "label": "AADHAAR NO.",
+          "label": "Service Book No.",
           "group": "",
           "number": "(24)",
-          "binding": "emp.aadhaar_masked",
+          "binding": "emp.service_book_no",
           "confidence": 0.9,
           "cell": "X12",
           "col": 24
         },
         {
           "key": "c25",
-          "label": "Bank A/c Number",
+          "label": "Date of Exit",
           "group": "",
           "number": "(25)",
-          "binding": "emp.bank_account_masked",
+          "binding": "emp.dol",
           "confidence": 0.9,
           "cell": "Y12",
           "col": 25
         },
         {
           "key": "c26",
-          "label": "Bank",
+          "label": "Reason for Exit",
           "group": "",
           "number": "(26)",
-          "binding": "emp.bank_name",
+          "binding": "emp.termination_reason",
           "confidence": 0.9,
           "cell": "Z12",
           "col": 26
         },
         {
           "key": "c27",
-          "label": "Branch (IFSC)",
+          "label": "Mark of Identification",
           "group": "",
           "number": "(27)",
-          "binding": "emp.bank_ifsc",
+          "binding": "emp.identification_marks",
           "confidence": 0.9,
           "cell": "AA12",
           "col": 27
         },
         {
           "key": "c28",
-          "label": "Present Address",
+          "label": "Photo",
           "group": "",
           "number": "(28)",
-          "binding": "emp.address",
-          "confidence": 0.9,
+          "binding": "blank_by_design",
+          "confidence": 1.0,
           "cell": "AB12",
           "col": 28
         },
         {
           "key": "c29",
-          "label": "Permanent Address",
+          "label": "Specimen Signature/Thumb Impression**",
           "group": "",
           "number": "(29)",
-          "binding": "emp.permanent_address",
+          "binding": "sign.employee",
           "confidence": 0.9,
           "cell": "AC12",
           "col": 29
         },
         {
           "key": "c30",
-          "label": "Service Book No.",
+          "label": "Remarks",
           "group": "",
           "number": "(30)",
-          "binding": "emp.service_book_no",
+          "binding": "month.remarks",
           "confidence": 0.9,
           "cell": "AD12",
           "col": 30
-        },
-        {
-          "key": "c31",
-          "label": "Date of Exit",
-          "group": "",
-          "number": "(31)",
-          "binding": "emp.dol",
-          "confidence": 0.9,
-          "cell": "AE12",
-          "col": 31
-        },
-        {
-          "key": "c32",
-          "label": "Reason for Exit",
-          "group": "",
-          "number": "(32)",
-          "binding": "emp.termination_reason",
-          "confidence": 0.9,
-          "cell": "AF12",
-          "col": 32
-        },
-        {
-          "key": "c33",
-          "label": "Mark of Identification",
-          "group": "",
-          "number": "(33)",
-          "binding": "emp.identification_marks",
-          "confidence": 0.9,
-          "cell": "AG12",
-          "col": 33
-        },
-        {
-          "key": "c34",
-          "label": "Photo",
-          "group": "",
-          "number": "(34)",
-          "binding": "blank_by_design",
-          "confidence": 1.0,
-          "cell": "AH12",
-          "col": 34
-        },
-        {
-          "key": "c35",
-          "label": "Specimen Signature/Thumb Impression",
-          "group": "",
-          "number": "(35)",
-          "binding": "sign.employee",
-          "confidence": 0.9,
-          "cell": "AI12",
-          "col": 35
-        },
-        {
-          "key": "c36",
-          "label": "Remarks",
-          "group": "",
-          "number": "(36)",
-          "binding": "month.remarks",
-          "confidence": 0.9,
-          "cell": "AJ12",
-          "col": 36
         }
       ],
       "header_fields": [
         {
-          "label": "Name of the Establishment",
-          "binding": "loc.establishment",
+          "label": "Name of the Employer",
+          "binding": "org.name",
           "cell": "A6"
         },
         {
-          "label": "Name of the Employer",
-          "binding": "org.name",
+          "label": "Name of the Establishment",
+          "binding": "loc.establishment",
           "cell": "A7"
-        },
-        {
-          "label": "Name of the Owner",
-          "binding": "org.name",
-          "cell": "A8"
         },
         {
           "label": "PAN/TAN of the Employer",
           "binding": "blank_by_design",
+          "cell": "A8"
+        },
+        {
+          "label": "Name of the Owner",
+          "binding": "org.name",
           "cell": "A9"
         },
         {
-          "label": "Registration Number of the establishment",
-          "binding": "blank_by_design",
+          "label": "Labour Identification Number (LIN)",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
       "title_lines": [
         "FORM IV",
+        "[See rule 42(3)]",
         "Employee Register",
-        "Karma Labour Code format (Code on Wages)",
-        "Under: Code on Wages, 2019 | Gujarat | Applicable: 21-11-2025 (Code); state rules status: unknown"
+        "Under: Code on Wages, 2019 | Gujarat | Code on Wages (Gujarat) Rules, 2021 | Applicable: 21-11-2025"
       ],
       "footer_lines": [
-        "Ref: Karma Labour Code format (Code on Wages) | Source: Karma format library | Status: Karma format - not yet verified vs official",
-        "Form IV | Gujarat | Code from 21-11-2025; state rules: unknown · Karma format - not yet verified vs official"
+        "* Highly Skilled/Skilled/Semi skilled/Unskilled. ** Not required where the employee register is maintained electronically.",
+        "Ref: Code on Wages (Gujarat) Rules, 2021, Notification No. KHR/2021/128/LVD/10/2020/555709/M(2) dated 5 Oct 2021 (Gujarat Govt Gazette Ex. Part I-L), Form IV; in force from the Code's commencement (rule 1(3))"
       ],
       "orientation": "landscape",
       "header_rows": [
@@ -54609,13 +54495,12 @@
       ],
       "data_start_row": 14,
       "status": "source_format",
-      "source_status": "Karma format - not yet verified vs official",
-      "rules_status": "unknown",
+      "source_status": "Columns per the official Gazette form",
+      "rules_status": "held-final-form-set-incomplete",
       "preferred": true,
       "notes": [
-        "Labour Code format. Sheet states Applicable: 21-11-2025 (Code); state rules status: unknown",
-        "INDEX structure quality: Karma PDF layout not machine-readable; columns of the Central official I 'EMPLOYEE REGISTER' (same Code, similar title) used - Karma format, not yet verified against the state's official form",
-        "INDEX source: Karma format: Registers - Labour Codes/Gujarat/Code on Wages/Form IV - Employee Register.pdf"
+        "State final rules, verified against the Gazette text: Code on Wages (Gujarat) Rules, 2021, Notification No. KHR/2021/128/LVD/10/2020/555709/M(2) dated 5 Oct 2021 (Gujarat Govt Gazette Ex. Part I-L), Form IV; in force from the Code's commencement (rule 1(3))",
+        "Columns and numbering follow the official form; bindings follow the Central form with the same items."
       ]
     },
     {

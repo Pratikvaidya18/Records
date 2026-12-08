@@ -233,6 +233,9 @@ func TestCodeRulesParamsMatchKarmaPack(t *testing.T) {
 	want := 0
 	for _, r := range doc.StateRules {
 		p, ok := reg.Lookup("code_rules.final", r.State, r.ActCode, "9999-12-31")
+		if ok && p.Provenance.Status == "official_verified" {
+			continue // read in the state's Gazette; overrides the pack (TestOfficialStateRulesFinal)
+		}
 		inForce := r.Class == "final" && r.InForceFrom != ""
 		if inForce {
 			want++
@@ -245,7 +248,7 @@ func TestCodeRulesParamsMatchKarmaPack(t *testing.T) {
 	}
 	got := 0
 	for _, p := range reg.Params {
-		if p.Key == "code_rules.final" && p.Jurisdiction != "Central" {
+		if p.Key == "code_rules.final" && p.Jurisdiction != "Central" && p.Provenance.Status != "official_verified" {
 			got++
 		}
 	}
