@@ -47,7 +47,9 @@ type CompanyPolicy struct {
 	WeeklyOffPattern      string `json:"weekly_off_pattern"`
 	HolidayCalendarID     string `json:"holiday_calendar_id"`
 	OTRateMultiplier      string `json:"ot_rate_multiplier"`
-	LeaveEncashmentMode   string `json:"leave_encashment_mode"` // SeparationOnly | AnnualWindow | NotAllowed
+	RestDayPayMultiplier  string `json:"rest_day_pay_multiplier"` // PAY-007: used only when above the statutory floor
+	HolidayPayMultiplier  string `json:"holiday_pay_multiplier"`  // PAY-007: used only when above the statutory floor
+	LeaveEncashmentMode   string `json:"leave_encashment_mode"`   // SeparationOnly | AnnualWindow | NotAllowed
 	AnnualEncashmentMonth string `json:"annual_encashment_month"`
 	RoundingPolicy        string `json:"rounding_policy"`
 	Notes                 string `json:"notes"`

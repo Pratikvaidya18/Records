@@ -13995,6 +13995,47 @@
    "implementation_status": "implemented"
   },
   {
+   "id": "PAY-007",
+   "family": "wages_payment",
+   "title": "Work on a rest day or holiday paid at least twice the normal rate",
+   "description": "Time in/out on a day marked WO or H means the rest day or holiday was worked. The pay for it (earnings rest_day_wages / holiday_wages) must be at least multiplier × the normal daily rate (monthly rate ÷ 26, or the daily rate) × days worked. Multiplier: state parameter, else the Central floor 2; a higher Company_Policy figure is used.",
+   "tier": "premium",
+   "severity": "warning",
+   "legal_ref": "Maharashtra Wage Rules 2026 r.6(4)(iii); Code on Wages (Delhi) Rules 2026 r.6(4)(iii); state National and Festival Holidays Acts",
+   "provenance": {
+    "source": "Owner instruction (9 Dec 2026): rest-day and holiday pay at least 2x, configurable. The state figures are parameters with their own Gazette provenance (wages.rest_day_work_multiplier); the holiday figure is an engineering default.",
+    "status": "owner_supplied_unverified"
+   },
+   "effective_from": "",
+   "effective_to": "",
+   "inputs": [
+    "att.day:n",
+    "att.in:n",
+    "earn.rest_day_wages",
+    "earn.holiday_wages",
+    "rate_of_wages"
+   ],
+   "params": [
+    "wages.rest_day_work_multiplier",
+    "wages.holiday_work_multiplier",
+    "min_wage.daily_divisor"
+   ],
+   "applies_when": {},
+   "unchecked_reason": "not checked: {reason}",
+   "not_applicable_reason": "no work recorded on a weekly off or holiday",
+   "impl": "rulePAY007",
+   "origin": "records_extension",
+   "exception_bucket": "Payment",
+   "flags": {
+    "active": true,
+    "stop_run": false,
+    "register_blocking": false,
+    "registers_blocked": []
+   },
+   "fix_hint": "Pay the rest day or holiday worked at the overtime rate (at least twice the normal daily rate), and supply it as rest_day_wages / holiday_wages.",
+   "implementation_status": "implemented"
+  },
+  {
    "id": "DED-001",
    "family": "deductions_fines",
    "title": "Total deductions within 50% of wages (75% with co-operative society deductions)",

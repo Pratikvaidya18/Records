@@ -305,7 +305,7 @@ var rulesMasterEnums = map[string][]string{
 
 var rulesMasterDates = map[string]bool{"effective_from": true, "effective_to": true, "approved_on": true}
 var rulesMasterNumbers = map[string]bool{"esi_wage_ceiling": true, "esi_emp_rate": true, "esi_er_rate": true, "pf_emp_rate": true, "pf_er_rate": true,
-	"pf_eps_rate": true, "pf_ceiling": true, "bonus_min_percent": true, "bonus_max_percent": true, "wage_payment_due_day": true, "ot_rate_multiplier": true,
+	"pf_eps_rate": true, "pf_ceiling": true, "bonus_min_percent": true, "bonus_max_percent": true, "wage_payment_due_day": true, "ot_rate_multiplier": true, "rest_day_pay_multiplier": true, "holiday_pay_multiplier": true,
 	"mw_rate_daily": true, "mw_rate_monthly": true}
 
 // validateMasterRows checks required columns, enumerations, dates and numbers.

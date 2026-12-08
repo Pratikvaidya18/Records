@@ -2,14 +2,14 @@
 
 Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (run `RECORDS_UPDATE_DOCS=1 go test ./compliance -run TestRuleDocs`). Do not edit by hand.
 
-**291 rules**: 130 owner rules (canonical ids from the owner's rule workbooks) and 161 Records extensions (origin `records_extension`).
+**292 rules**: 130 owner rules (canonical ids from the owner's rule workbooks) and 162 Records extensions (origin `records_extension`).
 
 | Tier | Rules in the tier | Rules a plan at this tier runs |
 |---|---|---|
 | free | 115 | 115 |
 | basic | 87 | 202 |
-| premium | 86 | 288 |
-| platinum | 3 | 291 |
+| premium | 87 | 289 |
+| platinum | 3 | 292 |
 
 | Family | Rules |
 |---|---|
@@ -18,7 +18,7 @@ Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (r
 | Logic and dates (`logical_dates`) | 16 |
 | Attendance and working time (`attendance_time`) | 24 |
 | Minimum wages (`wages_minimum`) | 10 |
-| Payment of wages (`wages_payment`) | 10 |
+| Payment of wages (`wages_payment`) | 11 |
 | Deductions and fines (`deductions_fines`) | 12 |
 | Provident fund (EPF) (`pf_epf`) | 18 |
 | ESI (`esi`) | 11 |
@@ -42,7 +42,7 @@ Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (r
 
 | Implementation status | Rules |
 |---|---|
-| implemented | 282 |
+| implemented | 283 |
 | not_applicable | 1 |
 | not_checkable | 5 |
 | payroll_engine | 3 |
@@ -51,7 +51,7 @@ Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (r
 |---|---|
 | corroborated_secondary | 75 |
 | engineering_default | 85 |
-| owner_supplied_unverified | 131 |
+| owner_supplied_unverified | 132 |
 
 ## Result states
 
@@ -254,6 +254,7 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 | PAY-004 | records_extension | wages_payment | Payment | Payment mode valid and bank payments referenced | basic | warning |  | Payment of Wages Act 1936 s.6; Code on Wages 2019 s.15 | Payment of Wages Act 1936 s.6; Code on Wages 2019 s.15 (text: https://tilakmarg.com/acts/code-on-wages-2019-chapter-iii-payment-of-wages/) | corroborated_secondary |  | rulePAY004 | TestRuleCases/PAY-004 | implemented |
 | PAY-005 | records_extension | wages_payment | Payment | Wage period not longer than a month | basic | error |  | Payment of Wages Act 1936 s.4; Code on Wages 2019 s.16 | Payment of Wages Act 1936 s.5; Code on Wages 2019 s.17 (from 2025-11-21). Secondary: https://hrylabour.gov.in/content/payment_wages ; https://tilakmarg.com/acts/code-on-wages-2019-chapter-iii-payment-of-wages/ | corroborated_secondary |  | rulePAY005 | TestRuleCases/PAY-005 | implemented |
 | PAY-006 | records_extension | wages_payment | Payment | Overtime paid with the wages | basic | warning |  | Payment of Wages Act 1936 s.5; Code on Wages 2019 s.17 | Payment of Wages Act 1936 s.5; Code on Wages 2019 s.17 (from 2025-11-21). Secondary: https://hrylabour.gov.in/content/payment_wages ; https://tilakmarg.com/acts/code-on-wages-2019-chapter-iii-payment-of-wages/ | corroborated_secondary |  | rulePAY006 | TestRuleCases/PAY-006 | implemented |
+| PAY-007 | records_extension | wages_payment | Payment | Work on a rest day or holiday paid at least twice the normal rate | premium | warning |  | Maharashtra Wage Rules 2026 r.6(4)(iii); Code on Wages (Delhi) Rules 2026 r.6(4)(iii); state National and Festival Holidays Acts | Owner instruction (9 Dec 2026): rest-day and holiday pay at least 2x, configurable. The state figures are parameters with their own Gazette provenance (wages.rest_day_work_multiplier); the holiday figure is an engineering default. | owner_supplied_unverified |  | rulePAY007 | TestRuleCases/PAY-007 | implemented |
 | DED-001 | records_extension | deductions_fines | Deductions | Total deductions within 50% of wages (75% with co-operative society deductions) | basic | error |  | Payment of Wages Act 1936 s.7(3); Code on Wages 2019 s.18(2) | Payment of Wages Act 1936 s.7(3); Code on Wages 2019 s.18 (from 2025-11-21). Secondary: https://ssrana.in/corporate-laws/labour-laws-india/payment-of-wages-act-1936-india/ ; https://www.lawrbit.com/hr-and-labour/code-on-wages-2019-wages-payment-bonus-procedure/ | corroborated_secondary |  | ruleDED001 | TestRuleCases/DED-001 | implemented |
 | DED-002 | records_extension | deductions_fines | Deductions | Fines within 3% of wages | basic | error |  | Payment of Wages Act 1936 s.8(5); Code on Wages 2019 s.19(3) | Payment of Wages Act 1936 s.8; Code on Wages 2019 s.19 (from 2025-11-21). Secondary: https://www.advocatekhoj.com/library/bareacts/paymentofwages/8.php ; https://www.advocatekhoj.com/library/bareacts/codeonwages/19.php | corroborated_secondary |  | ruleDED002 | TestRuleCases/DED-002 | implemented |
 | DED-003 | records_extension | deductions_fines | Deductions | Fine only after show-cause | basic | error |  | Payment of Wages Act 1936 s.8(4); Code on Wages 2019 s.19 | Payment of Wages Act 1936 s.8; Code on Wages 2019 s.19 (from 2025-11-21). Secondary: https://www.advocatekhoj.com/library/bareacts/paymentofwages/8.php ; https://www.advocatekhoj.com/library/bareacts/codeonwages/19.php | corroborated_secondary |  | ruleDED003 | TestRuleCases/DED-003 | implemented |
@@ -384,10 +385,10 @@ Each owner rule id with the function that implements it, the Records rules folde
 | INTE-007 | Integrity | ruleINTE007 | REG-001 | TestRuleCases/INTE-007 | implemented — The former BASIC_REGISTER_FIELDS check is split into INTE-005..008; its findings keep check code BASIC_REGISTER_FIELDS for INTE-007 only. |
 | INTE-008 | Integrity | ruleINTE008 |  | TestRuleCases/INTE-008 | implemented |
 | INTE-009 | Integrity | ruleINTE009 |  | TestRuleCases/INTE-009 | implemented |
-| INTE-010 | Integrity | ruleINTE010 |  | TestRuleCases/INTE-010 | implemented |
+| INTE-010 | Integrity | ruleINTE010 |  | TestRuleCases/INTE-010 | implemented — Advisory (warning), not error: owner decision 9 Dec 2026 (staging re-test df35729). A missing or invalid PAN or bank account is reported on the advisory and never withholds a register; owner_severity keeps the owner sheet's value. |
 | INTE-011 | Integrity | ruleINTE011 |  | TestRuleCases/INTE-011 | implemented |
 | INTE-012 | Integrity | ruleINTE012 |  | TestRuleCases/INTE-012 | implemented — esic_applicability = ESI deducted in scope, or ESI wages within the ceiling at a location with an ESI code. |
-| INTE-013 | Integrity | ruleINTE013 |  | TestRuleCases/INTE-013 | implemented |
+| INTE-013 | Integrity | ruleINTE013 |  | TestRuleCases/INTE-013 | implemented — Advisory (warning), not error: owner decision 9 Dec 2026 (staging re-test df35729). A missing or invalid PAN or bank account is reported on the advisory and never withholds a register; owner_severity keeps the owner sheet's value. |
 | INTE-014 | Integrity | ruleINTE014 |  | TestRuleCases/INTE-014 | implemented — Mobile is normalised (spaces, +91 removed) before the ^[6-9][0-9]{9}$ test. |
 | INTE-015 | Integrity | ruleINTE015 | ID-005 | TestRuleCases/INTE-015 | implemented |
 | INTE-016 | Integrity | ruleINTE016 | ID-003 | TestRuleCases/INTE-016 | implemented |
@@ -420,7 +421,7 @@ Each owner rule id with the function that implements it, the Records rules folde
 | PAYM-043 | Payment_Timeliness | rulePAYM043 |  | TestRuleCases/PAYM-043 | implemented |
 | PAYM-044 | Payment_Timeliness | rulePAYM044 |  | TestRuleCases/PAYM-044 | implemented |
 | PAYM-045 | Payment_Mode | rulePAYM045 |  | TestRuleCases/PAYM-045 | implemented |
-| PAYM-046 | Payment_Mode | rulePAYM046 | PAY-007 | TestRuleCases/PAYM-046 | implemented |
+| PAYM-046 | Payment_Mode | rulePAYM046 | PAY-007 | TestRuleCases/PAYM-046 | implemented — Advisory (warning), not error: owner decision 9 Dec 2026 (staging re-test df35729). A missing or invalid PAN or bank account is reported on the advisory and never withholds a register; owner_severity keeps the owner sheet's value. |
 | PAYM-047 | Payment_Mode | rulePAYM047 |  | TestRuleCases/PAYM-047 | implemented |
 | ATTE-048 | Attendance | ruleATTE048 | REG-003 | TestRuleCases/ATTE-048 | implemented |
 | ATTE-049 | Attendance | ruleATTE049 | ARITH-005 | TestRuleCases/ATTE-049 | implemented |

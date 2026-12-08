@@ -58,3 +58,22 @@ not the old-law ones. That is deliberate (D-015). Telangana's state Code
 sheets are draft, so Central formats are used. Printing the old-law registers
 again for periods after 20-11-2025 is a policy decision for Pratik. It is
 not enabled.
+
+## Rest-day and holiday pay (PAY-007)
+- **Maharashtra (from 2026-11-05) and Delhi (from 2026-12-03):** r.6(4)
+  proviso (iii) of each state's Code on Wages rules. A rest day that is worked
+  (with a substituted rest day) is paid "at the overtime rate, which shall not
+  be less than twice the normal rate(s) of wages". The same proviso names the
+  monthly rate ÷ 26 for a six-day week. Read in the Gazette copies above
+  (MH Gazette Ex. Part I-L No. 98, p.32-33; Delhi e-Gazette 278390, p.43).
+  Parameter `wages.rest_day_work_multiplier` = 2, official_verified.
+- **Other states and earlier periods:** the Central floor of 2 is an
+  engineering default set by the owner. It has not been read in the Central
+  rules or any other state's rules.
+- **Holidays:** `wages.holiday_work_multiplier` = 2 is an engineering
+  default. Each state's National and Festival Holidays law sets this pay and
+  some allow ordinary wages plus a substituted holiday. No state text has
+  been read for it yet.
+- A company can set a higher figure in Company_Policy
+  (`rest_day_pay_multiplier`, `holiday_pay_multiplier`). A lower company
+  figure is ignored.

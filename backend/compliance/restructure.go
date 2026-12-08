@@ -27,6 +27,10 @@ var (
 		"conveyance": "s.2(y)(d) conveyance allowance",
 		"hra":        "s.2(y)(f) house rent allowance",
 		"ot_wages":   "s.2(y)(h) overtime allowance",
+		// Work on a rest day or holiday is paid "at the overtime rate" (MH/DL
+		// Wage Rules r.6(4)); treated like ot_wages (engineering reading).
+		"rest_day_wages": "s.2(y)(h) overtime allowance (rest day worked, paid at the overtime rate)",
+		"holiday_wages":  "s.2(y)(h) overtime allowance (holiday worked, paid at the overtime rate)",
 	}
 	outsideMonth = map[string]bool{"arrears": true, "leave_encashment": true, "gratuity": true} // gratuity: s.2(y)(g), paid on termination for the whole service
 )

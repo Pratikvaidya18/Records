@@ -65,4 +65,22 @@ var rcRcasesWages = []rcase{
 	{"BONU-089", "within the salary limit, 12 × 22 days worked, marked not eligible", rcBoth(rcBonusNotEligible, rcBonusYear("22")), "fail"},
 	{"BONU-089", "within the salary limit, 12 × 2 = 24 days worked, not eligible", rcBoth(rcBonusNotEligible, rcBonusYear("2")), "pass"},
 	{"BONU-089", "exactly 30 days (12 × 2.5), marked not eligible", rcBoth(rcBonusNotEligible, rcBonusYear("2.5")), "fail"},
+	// ---------- PAY-007 rest day / holiday worked (2x floor) ----------
+	// Normal daily rate 32000 ÷ 26 = 1230.769…; 2x one day = 2461.54.
+	{"PAY-007", "no work on WO or H", rcNoop, "na"},
+	{"PAY-007", "worked Sun 2 Aug (WO), no rest_day_wages column", rcIo(0, 2, "10:00-18:00"), "unchecked"},
+	{"PAY-007", "worked Sun 2 Aug, paid 2461.54 (2x)", rcBoth(rcIo(0, 2, "10:00-18:00"), rcEarn(0, "rest_day_wages", "2461.54")), "pass"},
+	{"PAY-007", "worked Sun 2 Aug, paid 1230.77 (1x)", rcBoth(rcIo(0, 2, "10:00-18:00"), rcEarn(0, "rest_day_wages", "1230.77")), "fail"},
+	{"PAY-007", "worked 15 Aug (H), paid 1230.77 (1x)", rcBoth(rcIo(0, 15, "10:00-18:00"), rcEarn(0, "holiday_wages", "1230.77")), "fail"},
+	{"PAY-007", "worked 15 Aug (H), paid 2461.54 (2x)", rcBoth(rcIo(0, 15, "10:00-18:00"), rcEarn(0, "holiday_wages", "2461.54")), "pass"},
+	{"PAY-007", "company policy 2.5x, paid 2x", rcBoth(rcIo(0, 2, "10:00-18:00"), rcEarn(0, "rest_day_wages", "2461.54"),
+		func(f *rfx) { f.masters.CompanyPolicy[0].RestDayPayMultiplier = "2.5" }), "fail"},
+	{"PAY-007", "company policy 1.5x ignored, paid 2x", rcBoth(rcIo(0, 2, "10:00-18:00"), rcEarn(0, "rest_day_wages", "2461.54"),
+		func(f *rfx) { f.masters.CompanyPolicy[0].RestDayPayMultiplier = "1.5" }), "pass"},
+	{"PAY-007", "company policy 1.5x ignored, paid 1.5x", rcBoth(rcIo(0, 2, "10:00-18:00"), rcEarn(0, "rest_day_wages", "1846.16"),
+		func(f *rfx) { f.masters.CompanyPolicy[0].RestDayPayMultiplier = "1.5" }), "fail"},
+	{"PAY-007", "daily rate 1000, two Sundays worked, paid 4000", rcBoth(rcIo(0, 2, "10:00-18:00"), rcIo(0, 9, "10:00-18:00"), rcEarn(0, "rest_day_wages", "4000"),
+		rcSetM(0, func(m *workforce.MonthRecord) { m.RateBasis, m.RateOfWages = "daily", "1000" })), "pass"},
+	{"PAY-007", "piece-rated", rcBoth(rcIo(0, 2, "10:00-18:00"), rcEarn(0, "rest_day_wages", "100"),
+		rcSetM(0, func(m *workforce.MonthRecord) { m.RateBasis = "piece" })), "unchecked"},
 }

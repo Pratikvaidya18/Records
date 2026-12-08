@@ -119,7 +119,7 @@ func TestRegistry(t *testing.T) {
 		// text, with the notification, a checksum of the copy read and the
 		// status document that records it.
 		if p.Provenance.Status == "official_verified" {
-			if p.Key != "code_rules.final" || !strings.Contains(p.Provenance.Source, "Gazette") || !strings.Contains(p.Provenance.Source, "sha256") ||
+			if !strings.Contains(p.Provenance.Source, "Gazette") || !strings.Contains(p.Provenance.Source, "sha256") ||
 				!strings.Contains(p.Provenance.Note, "STATE_RULES_STATUS.md") {
 				t.Errorf("%s %s claims official_verified without a Gazette citation and checksum", p.Key, p.Jurisdiction)
 			}

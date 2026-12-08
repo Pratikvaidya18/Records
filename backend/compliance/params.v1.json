@@ -149,6 +149,54 @@
    }
   },
   {
+   "key": "wages.rest_day_work_multiplier",
+   "value": "2",
+   "unit": "x normal daily rate",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Records floor set by the owner (2x, configurable). Matches the 'not less than twice the normal rates of wages' wording of the state Code on Wages rules read so far (Maharashtra r.6(4)(iii), Delhi r.6(4)(iii)); not read for the Central rules or other states.",
+    "status": "engineering_default",
+    "note": "Used where no state entry is in force. Companies can set a higher figure in Company_Policy rest_day_pay_multiplier."
+   }
+  },
+  {
+   "key": "wages.rest_day_work_multiplier",
+   "value": "2",
+   "unit": "x normal daily rate",
+   "effective_from": "2026-11-05",
+   "jurisdiction": "Maharashtra",
+   "provenance": {
+    "source": "Maharashtra Wage Rules, 2026 r.6(4) proviso (iii): an employee who works on the rest day and is given a substituted rest day is paid, for the rest day worked, 'at the overtime rate, which shall not be less than twice the normal rate of wages'. Notification No. COW-0126/C.R.09/Lab7 dated 5 Nov 2026, Maharashtra Govt Gazette Ex. Part I-L No. 98, p.32-33. Gazette copy sha256 356b6056...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md). A higher company figure (Company_Policy rest_day_pay_multiplier) is used when supplied; a lower one is ignored (r.6(5) keeps more favourable terms only)."
+   }
+  },
+  {
+   "key": "wages.rest_day_work_multiplier",
+   "value": "2",
+   "unit": "x normal daily rate",
+   "effective_from": "2026-12-03",
+   "jurisdiction": "Delhi",
+   "provenance": {
+    "source": "Code on Wages (Delhi) Rules, 2026 r.6(4) proviso (iii): the rest day worked is paid 'at the overtime rate, which shall not be less than twice the normal rates of wages'. Notification F. No. Lab./L013/1/2026-Legal/6172-6178, Delhi Gazette Ex. Part IV No. 348, e-Gazette ID SG-DL-E-03122026-278390, p.43. egazette.gov.in 278390.pdf sha256 327d2dd2...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md). A higher company figure (Company_Policy rest_day_pay_multiplier) is used when supplied; a lower one is ignored (r.6(5) keeps more favourable terms only)."
+   }
+  },
+  {
+   "key": "wages.holiday_work_multiplier",
+   "value": "2",
+   "unit": "x normal daily rate",
+   "effective_from": "",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Records floor set by the owner (2x, configurable). Pay for work on a national or festival holiday is set by each state's National and Festival Holidays Act/Rules and differs by state (some allow ordinary wages plus a substituted holiday instead); no state text has been read for this figure.",
+    "status": "engineering_default",
+    "note": "Companies can set a higher figure in Company_Policy holiday_pay_multiplier. Replace with the state figure once its Act/Rules text is read."
+   }
+  },
+  {
    "key": "ot.hours_per_day",
    "value": "8",
    "unit": "hours",
