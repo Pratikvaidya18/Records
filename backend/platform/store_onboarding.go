@@ -9,6 +9,7 @@ package platform
 // seen in uploads, and tenant (group) memberships with billing mode.
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -458,8 +459,17 @@ func (f *FileStore) TouchMembership(userID, orgID string, now time.Time) error {
 }
 
 func (f *FileStore) CreateTenant(o workforce.Org, sub Subscription, ts TenantSettings, def Entity, m Membership) error {
+	// Sign-in reads users from Postgres when it is attached (UserByID), so
+	// the creator is looked up the same way here; the in-memory map only
+	// holds users created through this process.
+	pg := f.postgres()
+	if pg != nil {
+		if _, err := pg.userByID(context.Background(), m.UserID); err != nil {
+			return ErrNotFound
+		}
+	}
 	return f.mutate(func(st *fileState) (func(), error) {
-		if _, ok := st.Users[m.UserID]; !ok {
+		if _, ok := st.Users[m.UserID]; !ok && pg == nil {
 			return nil, ErrNotFound
 		}
 		undo := []func(){restoreKey(st.Orgs, o.ID), restoreKey(st.Subscriptions, o.ID), restoreKey(st.Org2.Tenants, o.ID),
