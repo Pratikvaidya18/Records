@@ -14,13 +14,21 @@ import {route} from '../router.js';
 import {can} from '../nav.js';
 import {useUnsaved} from '../workContext.js';
 import {num} from '../constants.js';
-import {companyPath, resolveEntityId, errorList} from './ui.js';
+import {companyPath, resolveEntityId, errorList, LOCATION_HINTS} from './ui.js';
 import CompanyTabs from './CompanyTabs.vue';
 
 const ent = ref(null), error = ref(null), errs = ref([]), file = ref(null), over = ref(false), busy = ref(''), job = ref(null);
 let timer = null;
 useUnsaved('location-import', 'Validated import not yet committed', () => job.value?.status === 'ready', () => {});
-onMounted(async () => { try { const r = await resolveEntityId(route.params.organizationId || ''); ent.value = r.items.find(x => x.id === r.id); } catch (e) { error.value = e; } });
+const meta = ref(null);
+onMounted(async () => {
+  try {
+    const r = await resolveEntityId(route.params.organizationId || ''); ent.value = r.items.find(x => x.id === r.id);
+    // allowed values from the server (one source with the row errors)
+    meta.value = await api(`/entities/${encodeURIComponent(r.id)}/locations?limit=1`).catch(() => null);
+  } catch (e) { error.value = e; }
+});
+const ESTABLISHMENT_FALLBACK = ['shop', 'commercial', 'factory', 'contractor_site', 'bocw_site', 'ismw', 'plantation', 'mine', 'motor_transport', 'beedi_cigar', 'other'];
 onUnmounted(() => clearTimeout(timer));
 function pick(f) {
   errs.value = []; job.value = null;
@@ -107,7 +115,13 @@ const SHEETS = [
       <section class="r-card" aria-labelledby="lu-cols">
         <h2 id="lu-cols">Workbook sheets</h2>
         <dl class="r-stack"><div v-for="[n, cols] in SHEETS" :key="n"><dt class="r-label">{{ n }}</dt><dd class="r-xs r-muted r-m0">{{ cols }}</dd></div></dl>
-        <p class="r-xs r-muted r-section-sm">Establishment types: shop, commercial, factory, contractor_site, bocw_site, ismw, plantation, mine, motor_transport, beedi_cigar, other. S&amp;E is not a separate type: S&amp;E, Shops &amp; Establishments, Shop and Commercial are accepted and saved as shop and commercial (in the bulk Establishment Type column they mean se). Appropriate government: state or central. Dates are YYYY-MM-DD; the state may be blank when the pincode identifies it.</p>
+        <ul class="r-xs r-muted r-section-sm" data-test="upload-hints">
+          <li>Location Code: {{ meta?.location_code_hint || LOCATION_HINTS.code }}. Unique across the workspace, not only the client.</li>
+          <li>Establishment types (separate with ;): {{ (meta?.establishment_types || ESTABLISHMENT_FALLBACK).join(', ') }}. {{ meta?.se_hint || LOCATION_HINTS.se }}</li>
+          <li v-if="meta?.industry_tags?.length">Industry tags (separate with ;): {{ meta.industry_tags.join(', ') }}.</li>
+          <li v-if="meta?.scenario_tags?.length">Scenario tags (separate with ;): {{ meta.scenario_tags.join(', ') }} (pe = principal employer).</li>
+          <li>Appropriate government: state or central. Dates are YYYY-MM-DD; the state may be blank when the pincode identifies it.</li>
+        </ul>
       </section>
     </div>
   </div>
