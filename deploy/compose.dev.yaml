@@ -1,0 +1,7 @@
+# Local development override: plain HTTP on http://localhost:8080, so the
+# session cookie cannot be Secure. Never use this file on staging or production.
+#   docker compose -f deploy/compose.yaml -f deploy/compose.dev.yaml up --build
+services:
+  records:
+    environment:
+      RECORDS_SECURE_COOKIES: "false"

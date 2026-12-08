@@ -3,8 +3,9 @@ services:
   records:
     build: { context: .., dockerfile: deploy/Dockerfile }
     image: records-demo:local
-    # Loopback only: put a TLS-terminating proxy in front before exposing it,
-    # and then set RECORDS_SECURE_COOKIES to "true".
+    # Loopback only: put a TLS-terminating proxy in front before exposing it.
+    # Session cookies are Secure (HTTPS only); for plain-HTTP local use add
+    # -f deploy/compose.dev.yaml.
     ports: ["127.0.0.1:8080:8080"]
     shm_size: "1gb" # Chromium needs more than Docker's 64 MB /dev/shm for A3 prints
     environment:
@@ -17,7 +18,7 @@ services:
       # for a non-root user. Chromium only prints Records' own escaped, script-free HTML
       # with networking disabled; see docs/project/DECISIONS.md D-010.
       RECORDS_CHROMIUM_NO_SANDBOX: "acknowledged-controlled-html"
-      RECORDS_SECURE_COOKIES: "false" # "true" once served over HTTPS
+      RECORDS_SECURE_COOKIES: "true" # HTTPS only; compose.dev.yaml turns it off for local HTTP
       # The proxy in front (host nginx through the loopback-only port above, or a
       # proxy container on this compose network) reaches the app from a Docker
       # bridge address. Only these peers may set X-Real-IP / X-Forwarded-For;
