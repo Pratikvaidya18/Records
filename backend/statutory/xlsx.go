@@ -72,6 +72,7 @@ type xlsxRequest struct {
 	// NoWatermark: the organisation has the K watermark turned off, so the
 	// Karma Pack header picture is not restored.
 	NoWatermark bool   `json:"no_watermark,omitempty"`
+	FooterNote  bool   `json:"footer_note,omitempty"` // print "Prepared with Records by Karma" (FooterNote)
 	PreparedAt  string `json:"prepared_at"`
 }
 
@@ -107,7 +108,7 @@ func sourcePath(formatsDir, rel string) (string, error) {
 
 func (r *Renderer) buildXLSX(ctx context.Context, m *docModel, lp *layoutPlan, req workforce.RenderRequest) (*xlsxOutcome, error) {
 	e := m.Entry
-	xr := xlsxRequest{PreparedAt: preparedAt(req).UTC().Format("2006-01-02T15:04:05Z"), Rows: m.Rows, Totals: m.Totals}
+	xr := xlsxRequest{PreparedAt: preparedAt(req).UTC().Format("2006-01-02T15:04:05Z"), Rows: m.Rows, Totals: m.Totals, FooterNote: FooterNote}
 	if xr.Rows == nil || m.Mode == modeBlank {
 		xr.Rows = [][]string{}
 	}

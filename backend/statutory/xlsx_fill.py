@@ -279,7 +279,8 @@ def generated_cards(req, notes):
         ws.column_dimensions["B"].width = 60
         ws.page_setup.orientation = g.get("orientation", "portrait")
         ws.page_setup.paperSize = ws.PAPERSIZE_A4
-        ws.oddFooter.left.text = "Prepared with Records by Karma"
+        if req.get("footer_note"):
+            ws.oddFooter.left.text = "Prepared with Records by Karma"
     return wb
 
 
@@ -383,7 +384,8 @@ def generated(req, notes):
     ws.page_setup.fitToHeight = 0
     ws.sheet_properties.pageSetUpPr.fitToPage = True
     ws.print_title_rows = "%d:%d" % (head_top, first_data - 1)
-    ws.oddFooter.left.text = "Prepared with Records by Karma"
+    if req.get("footer_note"):
+        ws.oddFooter.left.text = "Prepared with Records by Karma"
     ws.oddFooter.right.text = "Page &P of &N"
     return wb
 

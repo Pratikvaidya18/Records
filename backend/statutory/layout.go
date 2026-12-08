@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"html"
 	"math"
+	"os"
 	"strconv"
 	"strings"
 	"unicode"
@@ -891,7 +892,16 @@ func firstNonEmpty(rows [][]string, j int) string {
 	return ""
 }
 
+// FooterNote prints "Prepared with Records by Karma" and the data-warning
+// status (the open-observations line) in the page footer of statutory
+// registers. Off by default: a register carries its page number only, and the
+// observations are on the advisory. RECORDS_REGISTER_FOOTER_NOTE=on turns it on.
+var FooterNote = os.Getenv("RECORDS_REGISTER_FOOTER_NOTE") == "on"
+
 func pageFooterText(status string, x, y int) string {
+	if !FooterNote {
+		return fmt.Sprintf("Page %d of %d", x, y)
+	}
 	parts := []string{"Prepared with Records by Karma"}
 	if s := strings.TrimSpace(status); s != "" {
 		parts = append(parts, s)
