@@ -16037,6 +16037,41 @@
    "implementation_status": "implemented"
   },
   {
+   "id": "OT-007",
+   "family": "overtime_hours",
+   "title": "Per-day OT rounded as OSH&WC (Central) Rules r.69(2)",
+   "description": "Each day's overtime in the OT extent must follow r.69(2): 15-30 minutes count as half an hour, over 30 minutes as an hour. Fractions under 15 minutes are not addressed by the rule and are not flagged.",
+   "tier": "premium",
+   "severity": "warning",
+   "legal_ref": "OSH&WC (Central) Rules 2026 r.69(2) (G.S.R. 345(E), 8 May 2026)",
+   "provenance": {
+    "source": "OSH&WC (Central) Rules 2026 r.69(2), read in the Gazette (parameter ot.code_fraction_rounding carries the citation and checksum). Central rules; applied as interim practice where the state has no final rules.",
+    "status": "corroborated_secondary"
+   },
+   "effective_from": "2026-05-08",
+   "effective_to": "",
+   "inputs": [
+    "ot_extent"
+   ],
+   "params": [
+    "ot.code_fraction_rounding"
+   ],
+   "applies_when": {},
+   "unchecked_reason": "not checked: {reason}",
+   "not_applicable_reason": "no per-day OT extent in a Code-era period",
+   "impl": "ruleOT007",
+   "origin": "records_extension",
+   "exception_bucket": "Overtime",
+   "flags": {
+    "active": true,
+    "stop_run": false,
+    "register_blocking": false,
+    "registers_blocked": []
+   },
+   "fix_hint": "Round each day's overtime as r.69(2) requires before computing OT wages.",
+   "implementation_status": "implemented"
+  },
+  {
    "id": "EQ-001",
    "family": "equal_remuneration",
    "title": "Same designation, different gender: rate gap flagged",

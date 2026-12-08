@@ -2,14 +2,14 @@
 
 Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (run `RECORDS_UPDATE_DOCS=1 go test ./compliance -run TestRuleDocs`). Do not edit by hand.
 
-**292 rules**: 130 owner rules (canonical ids from the owner's rule workbooks) and 162 Records extensions (origin `records_extension`).
+**293 rules**: 130 owner rules (canonical ids from the owner's rule workbooks) and 163 Records extensions (origin `records_extension`).
 
 | Tier | Rules in the tier | Rules a plan at this tier runs |
 |---|---|---|
 | free | 115 | 115 |
 | basic | 87 | 202 |
-| premium | 87 | 289 |
-| platinum | 3 | 292 |
+| premium | 88 | 290 |
+| platinum | 3 | 293 |
 
 | Family | Rules |
 |---|---|
@@ -28,7 +28,7 @@ Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (r
 | Gratuity (`gratuity`) | 6 |
 | Maternity (`maternity`) | 10 |
 | Leave (`leave`) | 13 |
-| Overtime (`overtime_hours`) | 6 |
+| Overtime (`overtime_hours`) | 7 |
 | Equal remuneration (`equal_remuneration`) | 3 |
 | Contract labour (`contract_labour`) | 5 |
 | Inter-State migrant workmen (`migrant`) | 5 |
@@ -42,14 +42,14 @@ Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (r
 
 | Implementation status | Rules |
 |---|---|
-| implemented | 283 |
+| implemented | 284 |
 | not_applicable | 1 |
 | not_checkable | 5 |
 | payroll_engine | 3 |
 
 | Rule provenance status | Rules |
 |---|---|
-| corroborated_secondary | 75 |
+| corroborated_secondary | 76 |
 | engineering_default | 85 |
 | owner_supplied_unverified | 132 |
 
@@ -312,6 +312,7 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 | OT-004 | records_extension | overtime_hours | Overtime | Overtime consent under the OSH Code (flag) | premium | info |  | OSH&WC Code 2020 s.27 | https://labour.gov.in/en/faqs-occupational-safety-health-and-working-conditions-osh-code-2020 | corroborated_secondary | 2025-11-21 | ruleOT004 | TestRuleCases/OT-004 | implemented |
 | OT-005 | records_extension | overtime_hours | Overtime | OT dates are days at work | free | error |  | Records data integrity (OT register vs muster roll) | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleOT005 | TestRuleCases/OT-005 | implemented |
 | OT-006 | records_extension | overtime_hours | Overtime | Σ OT extent = OT hours | free | error |  | Records data integrity (OT register) | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleOT006 | TestRuleCases/OT-006 | implemented |
+| OT-007 | records_extension | overtime_hours | Overtime | Per-day OT rounded as OSH&WC (Central) Rules r.69(2) | premium | warning |  | OSH&WC (Central) Rules 2026 r.69(2) (G.S.R. 345(E), 8 May 2026) | OSH&WC (Central) Rules 2026 r.69(2), read in the Gazette (parameter ot.code_fraction_rounding carries the citation and checksum). Central rules; applied as interim practice where the state has no final rules. | corroborated_secondary | 2026-05-08 | ruleOT007 | TestRuleCases/OT-007 | implemented |
 | EQ-001 | records_extension | equal_remuneration | Equal Remuneration | Same designation, different gender: rate gap flagged | premium | warning |  | Equal Remuneration Act 1976 s.4; Code on Wages 2019 s.3 | Equal Remuneration Act 1976 s.4; Code on Wages 2019 s.3 | engineering_default |  | vctx.premiumChecks (check PREM_EQUAL_PAY) | TestRuleCases/EQ-001 | implemented |
 | EQ-002 | records_extension | equal_remuneration | Equal Remuneration | Same skill category, different gender: rate gap flagged | premium | warning |  | Equal Remuneration Act 1976 s.4; Code on Wages 2019 s.3 | Equal Remuneration Act 1976 s.4; Code on Wages 2019 s.3 | engineering_default |  | ruleEQ002 | TestRuleCases/EQ-002 | implemented |
 | EQ-003 | records_extension | equal_remuneration | Equal Remuneration | Same designation across the state, different gender | premium | warning |  | Equal Remuneration Act 1976 s.4; Code on Wages 2019 s.3 | Equal Remuneration Act 1976 s.4; Code on Wages 2019 s.3 | engineering_default |  | ruleEQ003 | TestRuleCases/EQ-003 | implemented |

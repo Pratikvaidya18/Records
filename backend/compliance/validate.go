@@ -742,6 +742,31 @@ func (c *vctx) basicChecks() {
 
 }
 
+// codeOTExpected is the OT minimum on the Code-era basis of the OSH&WC
+// (Central) Rules 2026 r.69(3): monthly basic+DA rate ÷ ot.code_daily_divisor
+// (26) ÷ ot.hours_per_day × hours × multiplier. Only for monthly-rated
+// records with basic (and DA) rates, in periods where the parameter is in
+// force.
+func (c *vctx) codeOTExpected(p *prepared, h *big.Rat, mult Param) (*big.Rat, Param, bool) {
+	cp, ok := c.e.reg.Lookup("ot.code_daily_divisor", "Central", "", p.first)
+	if !ok || p.r.RateBasis != "monthly" || p.regime == RegimePreCode {
+		return nil, Param{}, false
+	}
+	hpd, ok := c.e.reg.Lookup("ot.hours_per_day", "Central", "", "9999-12-31")
+	if !ok {
+		return nil, Param{}, false
+	}
+	basic, ok := ruleDec(p.r.Rates["basic"])
+	if !ok {
+		return nil, Param{}, false
+	}
+	if da, ok := ruleDec(p.r.Rates["da"]); ok {
+		basic = add(basic, da)
+	}
+	hourly := quo(quo(basic, mustDec(cp.Value)), mustDec(hpd.Value))
+	return roundHalfUp(mul(mul(h, hourly), mustDec(mult.Value)), 2), cp, true
+}
+
 func joinMoney(rs []*big.Rat) string {
 	var s []string
 	seen := map[string]bool{}
@@ -855,6 +880,14 @@ func (c *vctx) premiumChecks() {
 					f := newFinding("PREM_OT", p, "error", "earn.ot_wages", money(otW), money(exp),
 						fmt.Sprintf("OT wages %s below %s h × hourly %s × %s = %s.", money(otW), num(otH), money(hourly), mult.Value, money(exp)))
 					fs = append(fs, f)
+				} else if code, cp, ok := c.codeOTExpected(p, otH, mult); ok && sub(otW, code).Cmp(mustDec("-1")) < 0 {
+					// OSH&WC (Central) Rules 2026 r.69(3): a monthly-paid worker's
+					// daily wages are 1/26 of the monthly wages. Central rules, used
+					// as interim practice for state-sphere establishments: warning.
+					c.use(cp)
+					fs = append(fs, newFinding("PREM_OT", p, "warning", "earn.ot_wages", money(otW), money(code),
+						fmt.Sprintf("OT wages %s below %s h × hourly %s × %s = %s on the 1/26 daily-wage basis of the OSH&WC (Central) Rules 2026 r.69(3) (monthly basic+DA rate ÷ 26 ÷ %s h).",
+							money(otW), num(otH), money(quo(code, mul(otH, mustDec(mult.Value)))), mult.Value, money(code), hpd.Value)))
 				} else if diff.Cmp(mustDec("1")) > 0 {
 					fs = append(fs, newFinding("PREM_OT", p, "info", "earn.ot_wages", money(otW), money(exp),
 						"OT wages exceed the minimum computed on basic+DA; the employer may use a wider ordinary-rate basis."))

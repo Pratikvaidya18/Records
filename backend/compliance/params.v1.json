@@ -197,6 +197,126 @@
    }
   },
   {
+   "key": "bonus.eligibility_salary_max",
+   "value": "21000",
+   "unit": "INR per month",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "S.O. 4711(E) dated 25 Aug 2026 under Code on Wages s.26(1): every employee drawing wages not exceeding twenty-one thousand rupees per mensem is paid bonus; deemed in force from 21 Nov 2025. Gazette of India Ex. Part II Sec. 3(ii) No. 4526, e-Gazette CG-DL-E-25082026-275747, sha256 992562df...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md, Central section)."
+   }
+  },
+  {
+   "key": "bonus.calc_ceiling",
+   "value": "7000",
+   "unit": "INR per month",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "S.O. 4710(E) dated 25 Aug 2026 under Code on Wages s.26(2): where wages exceed seven thousand rupees per mensem, bonus is calculated as if the wage were seven thousand rupees or the minimum wage fixed by the Central Government, whichever is higher; deemed in force from 21 Nov 2025. Gazette of India Ex. Part II Sec. 3(ii) No. 4525, e-Gazette CG-DL-E-25082026-275741, sha256 e5c782fc...",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md, Central section). The 'or the Central Government minimum wage, if higher' limb is not applied by BON-001 (no Central minimum-wage table is loaded); BON-007 still uses the location's minimum wage when higher (open question: S.O. 4710 names the Central Government's rate, s.26(2) the appropriate Government's)."
+   }
+  },
+  {
+   "key": "bonus.min_pct",
+   "value": "8.33",
+   "unit": "percent",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Code on Wages s.26(1): annual minimum bonus at eight and one-third per cent of the wages earned or one hundred rupees, whichever is higher. Code on Wages, 2019 (29 of 2019), Gazette of India Ex. Part II Sec. 1 No. 48 dated 8 Aug 2019, egazette 210356.pdf sha256 0819c6b8...; Chapter IV in force 21 Nov 2025 (the date S.O. 4710(E)/4711(E) are deemed effective).",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md, Central section)."
+   }
+  },
+  {
+   "key": "bonus.min_amount",
+   "value": "100",
+   "unit": "INR",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Code on Wages s.26(1): one hundred rupees minimum bonus. Code on Wages, 2019 (29 of 2019), Gazette of India Ex. Part II Sec. 1 No. 48 dated 8 Aug 2019, egazette 210356.pdf sha256 0819c6b8...; Chapter IV in force 21 Nov 2025 (the date S.O. 4710(E)/4711(E) are deemed effective).",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md, Central section)."
+   }
+  },
+  {
+   "key": "bonus.min_days_worked",
+   "value": "30",
+   "unit": "days",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Code on Wages s.26(1): employee who has put in at least thirty days work in an accounting year. Code on Wages, 2019 (29 of 2019), Gazette of India Ex. Part II Sec. 1 No. 48 dated 8 Aug 2019, egazette 210356.pdf sha256 0819c6b8...; Chapter IV in force 21 Nov 2025 (the date S.O. 4710(E)/4711(E) are deemed effective).",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md, Central section)."
+   }
+  },
+  {
+   "key": "bonus.max_pct",
+   "value": "20",
+   "unit": "percent",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Code on Wages s.26(3) and (5): bonus subject to a maximum of twenty per cent of the wages earned. Code on Wages, 2019 (29 of 2019), Gazette of India Ex. Part II Sec. 1 No. 48 dated 8 Aug 2019, egazette 210356.pdf sha256 0819c6b8...; Chapter IV in force 21 Nov 2025 (the date S.O. 4710(E)/4711(E) are deemed effective).",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md, Central section)."
+   }
+  },
+  {
+   "key": "bonus.payment_months",
+   "value": "8",
+   "unit": "months",
+   "effective_from": "2025-11-21",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "Code on Wages s.39(1): bonus paid within eight months from the close of the accounting year (extendable by order, s.39(1) proviso). Code on Wages, 2019 (29 of 2019), Gazette of India Ex. Part II Sec. 1 No. 48 dated 8 Aug 2019, egazette 210356.pdf sha256 0819c6b8...; Chapter IV in force 21 Nov 2025 (the date S.O. 4710(E)/4711(E) are deemed effective).",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md, Central section)."
+   }
+  },
+  {
+   "key": "ot.quarterly_max",
+   "value": "144",
+   "unit": "hours per quarter",
+   "effective_from": "2026-05-08",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "OSH&WC (Central) Rules 2026 r.69(4) proviso: no worker shall be allowed to work overtime exceeding one hundred forty-four hours in any quarter of a year (p.192). Occupational Safety, Health and Working Conditions (Central) Rules, 2026, G.S.R. 345(E) dated 8 May 2026, Gazette of India Ex. Part II Sec. 3(i) No. 311, e-Gazette CG-DL-E-09052026-272379, sha256 e70b1398...; rule 1(3): in force on publication.",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md, Central section). Central rules; used for every state until that state's own figure is read (the Gujarat OSH&WC Rules 2025 r.25(B)(4) say 125 hours for building and construction work only; not encoded)."
+   }
+  },
+  {
+   "key": "ot.code_daily_divisor",
+   "value": "26",
+   "unit": "days",
+   "effective_from": "2026-05-08",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "OSH&WC (Central) Rules 2026 r.69(3): for a worker paid by the month, the daily wages shall be 1/26th of the monthly wages; for others, the daily wages or earnings. Occupational Safety, Health and Working Conditions (Central) Rules, 2026, G.S.R. 345(E) dated 8 May 2026, Gazette of India Ex. Part II Sec. 3(i) No. 311, e-Gazette CG-DL-E-09052026-272379, sha256 e70b1398...; rule 1(3): in force on publication.",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md, Central section)."
+   }
+  },
+  {
+   "key": "ot.code_fraction_rounding",
+   "value": "30",
+   "unit": "minutes",
+   "effective_from": "2026-05-08",
+   "jurisdiction": "Central",
+   "provenance": {
+    "source": "OSH&WC (Central) Rules 2026 r.69(2): in calculating overtime on any day, a fraction of an hour between 15 and 30 minutes counts as thirty minutes, and more than thirty minutes counts as an hour. Occupational Safety, Health and Working Conditions (Central) Rules, 2026, G.S.R. 345(E) dated 8 May 2026, Gazette of India Ex. Part II Sec. 3(i) No. 311, e-Gazette CG-DL-E-09052026-272379, sha256 e70b1398...; rule 1(3): in force on publication.",
+    "status": "official_verified",
+    "note": "Read in the official Gazette text (copies and checksums: docs/project/catalogue/STATE_RULES_STATUS.md, Central section). Value is the half-hour step; fractions under 15 minutes are not addressed by the rule and are left as recorded."
+   }
+  },
+  {
    "key": "ot.hours_per_day",
    "value": "8",
    "unit": "hours",

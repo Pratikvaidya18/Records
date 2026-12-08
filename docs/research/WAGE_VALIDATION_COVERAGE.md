@@ -41,7 +41,7 @@ States covered: All states and union territories (central law; thresholds in par
 
 | Rule | Title | Tier | Status | Test cases |
 |---|---|---|---|---|
-| OVER-091 | OT rate not at 2x | premium | implemented | `OVER-091/4 h: hourly 32000/31/8 = 129.03; × 2 × 4 = 1032.26` (pass)<br>`OVER-091/OT paid at single rate 516.13` (fail) |
+| OVER-091 | OT rate not at 2x | premium | implemented | `OVER-091/Oct 2025 (pre-Code) 4 h: hourly 32000/31/8 = 129.03; × 2 × 4 = 1032.26` (pass)<br>`OVER-091/Aug 2026 4 h on the 1/26 basis = 1230.77` (pass)<br>`OVER-091/Aug 2026 4 h paid 1032.26 (days-payable basis, below 1/26 basis)` (fail)<br>`OVER-091/OT paid at single rate 516.13` (fail) |
 | OVER-090 | OT data incomplete | premium | implemented | `OVER-090/hours and amount` (pass)<br>`OVER-090/hours without amount` (fail) |
 | PAY-006 | Overtime paid with the wages | basic | implemented | `PAY-006/OT paid 5 Sep` (pass)<br>`PAY-006/OT paid 20 Sep` (fail) |
 
@@ -53,7 +53,7 @@ States covered: All states and union territories (central law; thresholds in par
 
 | Rule | Title | Tier | Status | Test cases |
 |---|---|---|---|---|
-| STAT-109 | Quarterly OT limit exceeded | premium | implemented | `STAT-109/factory exactly 75 h in Q3 2026 (owner limit)` (pass)<br>`STAT-109/factory 60 h in Oct 2025: above s.64 50 h, within owner 75 h` (fail)<br>`STAT-109/factory 50 h in Q3` (pass)<br>`STAT-109/factory 76 h in Q3` (fail) |
+| STAT-109 | Quarterly OT limit exceeded | premium | implemented | `STAT-109/factory exactly 75 h in Q3 2026 (owner limit)` (pass)<br>`STAT-109/factory 60 h in Oct 2025: above s.64 50 h, within owner 75 h` (fail)<br>`STAT-109/factory 50 h in Q3` (pass)<br>`STAT-109/factory 144 h in Q3 2026: within Central 144 h, above owner 75 h (warning)` (fail)<br>`STAT-109/factory 145 h in Q3 2026` (fail)<br>`STAT-109/factory 76 h in Q3` (fail) |
 | ATT-010 | Normal daily hours within the limit | premium | implemented | `ATT-010/factory normal 8 h (OSH Code)` (pass)<br>`ATT-010/factory normal 9 h in Aug 2026 (OSH 8 h)` (fail)<br>`ATT-010/factory normal 9 h in Oct 2025 (Factories Act 9 h)` (pass) |
 | ATT-011 | Weekly hours within 48 | premium | implemented | `ATT-011/8 h × 6 days = 48` (pass)<br>`ATT-011/8 h × 7 days = 56` (fail) |
 | ATT-012 | Rest interval after five hours | premium | implemented | `ATT-012/split 08:00-12:30;13:00-17:00 (Oct 2025)` (pass)<br>`ATT-012/5.5 h without a rest (Oct 2025)` (fail) |
@@ -133,9 +133,9 @@ States covered: All states and union territories (central law; thresholds in par
 | BON-001 | Bonus marked eligible above the salary limit | premium | implemented | `BON-001/eligible at salary 17000` (pass)<br>`BON-001/eligible at salary 32000` (fail) |
 | BON-003 | Bonus at least 8.33% | premium | implemented | `BON-003/8.33%` (pass)<br>`BON-003/8%` (fail) |
 | BON-004 | Bonus not more than 20% | premium | implemented | `BON-004/20%` (pass)<br>`BON-004/21%` (fail) |
-| BON-005 | Bonus = percentage × capped salary of the accounting year | premium | implemented | `BON-005/12 months: 8.33% × 12 × 7000 = 6997.20` (pass)<br>`BON-005/12 months, bonus 6000` (fail) |
+| BON-005 | Bonus = percentage × capped salary of the accounting year | premium | implemented | `BON-005/12 months: 8.33% × 12 × 7000 = 6997.20` (pass)<br>`BON-005/12 months, bonus 6000` (fail)<br>`BON-005/joiner Oct 2024: 6 months, 3498.60` (pass)<br>`BON-005/joiner Oct 2024: paid as if 12 months, 6997.20` (fail) |
 | BON-006 | Bonus paid within eight months of the year end | premium | implemented | `BON-006/AY 2024-25 paid 30 Nov 2025` (pass)<br>`BON-006/AY 2024-25 paid 1 Dec 2025` (fail) |
-| BON-007 | Bonus not above the percentage of the capped base | premium | implemented | `BON-007/6997.20 within 8.33% × 12 × ceiling` (pass)<br>`BON-007/8.33% on uncapped 17000: 16993.20` (fail) |
+| BON-007 | Bonus not above the percentage of the capped base | premium | implemented | `BON-007/6997.20 within 8.33% × 12 × ceiling` (pass)<br>`BON-007/8.33% on uncapped 17000: 16993.20` (fail)<br>`BON-007/joiner Oct 2024: 3498.60 within 8.33% × 6 × 7000` (pass)<br>`BON-007/joiner Oct 2024: 6997.20 above 8.33% × 6 × 7000` (fail) |
 | BON-008 | Minimum bonus ₹100 | premium | implemented | `BON-008/bonus 6997.20` (pass)<br>`BON-008/bonus 99` (fail) |
 | BONU-088 | Suspicious monthly bonus | premium | implemented | `BONU-088/no monthly bonus` (pass)<br>`BONU-088/both employees get a monthly bonus` (fail) |
 

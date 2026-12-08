@@ -325,8 +325,11 @@ func init() {
 				months = append(months, q)
 			}
 		}
-		if len(months) < 12 {
-			c.unchk(r, "the accounting year's 12 wage months are not all in the selected periods")
+		// Joiners and leavers: bonus is on the wages earned in the year
+		// (s.26(1); Payment of Bonus Act s.10), so only the months employed
+		// are needed.
+		if need := bonusMonthsEmployed(p.emp, start, end[:7]); len(months) < need {
+			c.unchk(r, fmt.Sprintf("the accounting year's %d wage months of employment are not all in the selected periods", need))
 			return nil, false
 		}
 		base := zero()
@@ -372,9 +375,11 @@ func init() {
 		if fl, ok := c.mwLookup(p.loc.State, p.loc.MWZone, c.mwSkill(p), "", "", end); ok && fl.monthly.Cmp(base) > 0 {
 			base = fl.monthly
 		}
-		max := roundHalfUp(percentOf(mul(base, mustDec("12")), pc), 2)
+		start := ruleAddDays(ruleAddDays(end, 1), -365)[:7]
+		n := bonusMonthsEmployed(p.emp, start, end[:7])
+		max := roundHalfUp(percentOf(mul(base, big.NewRat(int64(n), 1)), pc), 2)
 		if amt.Cmp(max) > 0 {
-			return []workforce.Finding{c.nf(r, p, "", "bonus.amount", money(amt), "≤ "+money(max), fmt.Sprintf("Bonus exceeds %s%% × 12 × the calculation ceiling %s: computed on uncapped salary.", num(pc), money(base)))}, true
+			return []workforce.Finding{c.nf(r, p, "", "bonus.amount", money(amt), "≤ "+money(max), fmt.Sprintf("Bonus exceeds %s%% × %d months employed × the calculation ceiling %s: computed on uncapped salary.", num(pc), n, money(base)))}, true
 		}
 		return nil, true
 	})
@@ -767,6 +772,19 @@ func init() {
 			}
 			var fs []workforce.Finding
 			act, okAct := c.e.rp("ot.quarterly_max", "Central", "", p.first)
+			// Code era: the OSH&WC (Central) Rules 2026 r.69(4) allow 144 h a
+			// quarter, more than the owner's 75 h (a Factories Act figure).
+			if okAct && strings.HasPrefix(act.Provenance.Source, "OSH&WC") && mustDec(act.Value).Cmp(own) >= 0 {
+				c.useP(r, act)
+				switch {
+				case sum[x].Cmp(mustDec(act.Value)) > 0:
+					fs = append(fs, c.nf(r, p, "", "ot_hours", num(sum[x])+" h in "+x.q, "≤ "+act.Value+" h (OSH&WC (Central) Rules 2026 r.69(4))", "Quarterly OT limit exceeded."))
+				case sum[x].Cmp(own) > 0:
+					fs = append(fs, c.nf(r, p, "warning", "ot_hours", num(sum[x])+" h in "+x.q, "≤ "+num(own)+" h (owner rule) / "+act.Value+" h (OSH&WC (Central) Rules 2026 r.69(4))", "Quarterly OT above the owner's 75 hours but within the 144 hours of the Central OSH&WC rules; review the state figure."))
+				}
+				c.eval(r, fs)
+				continue
+			}
 			switch {
 			case sum[x].Cmp(own) > 0:
 				fs = append(fs, c.nf(r, p, "", "ot_hours", num(sum[x])+" h in "+x.q, "≤ "+num(own)+" h", "Quarterly OT limit exceeded."))
@@ -947,6 +965,24 @@ func init() {
 			return fs, any
 		})
 	})
+}
+
+// bonusMonthsEmployed counts the wage months of the accounting year
+// [start, end] (YYYY-MM) in which the employee was on the rolls, from the
+// joining and leaving dates. A part month counts as a month.
+func bonusMonthsEmployed(e *workforce.Employee, start, end string) int {
+	from, to := start, end
+	if e != nil && isDate(e.DOJ) && e.DOJ[:7] > from {
+		from = e.DOJ[:7]
+	}
+	if e != nil && isDate(e.DOL) && e.DOL[:7] < to {
+		to = e.DOL[:7]
+	}
+	n := 0
+	for m := from; m <= to; m = nextPeriod(m) {
+		n++
+	}
+	return n
 }
 
 var (

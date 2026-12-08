@@ -26,6 +26,28 @@ func rcBonusYear(daysEach string) func(*rfx) {
 	}
 }
 
+// rcBonusJoiner: E1 joins on 1 Oct 2024; months Oct 2024 - Mar 2025 at
+// salary 17000 (capped at 7000); the bonus case sits on March 2025.
+// 8.33% × 6 × 7000 = 3498.60.
+func rcBonusJoiner(amount string) func(*rfx) {
+	return func(f *rfx) {
+		f.e(0).DOJ = "2024-10-01"
+		f.l().State, f.l().MWZone = "Lakshadweep", ""
+		for _, per := range []string{"2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03"} {
+			m := f.addMonth("E1", per)
+			m.Rates = map[string]string{"basic": "15000.00", "da": "2000.00"}
+			m.Earnings = map[string]string{"basic": "15000.00", "da": "2000.00", "hra": "8000.00"}
+			m.RateOfWages = "17000.00"
+			rcRFix(m)
+			if per == "2025-03" {
+				b := rcBonusOK
+				b.Amount, b.NetPayable = amount, amount
+				m.Bonus = &b
+			}
+		}
+	}
+}
+
 func rcState(st string) func(*rfx) {
 	return rcSetL(func(l *workforce.Location) { l.State, l.MWZone = st, "" })
 }
@@ -83,4 +105,9 @@ var rcRcasesWages = []rcase{
 		rcSetM(0, func(m *workforce.MonthRecord) { m.RateBasis, m.RateOfWages = "daily", "1000" })), "pass"},
 	{"PAY-007", "piece-rated", rcBoth(rcIo(0, 2, "10:00-18:00"), rcEarn(0, "rest_day_wages", "100"),
 		rcSetM(0, func(m *workforce.MonthRecord) { m.RateBasis = "piece" })), "unchecked"},
+	// ---------- bonus joiner pro-rating (wages earned in the months employed) ----------
+	{"BON-005", "joiner Oct 2024: 6 months, 3498.60", rcBonusJoiner("3498.60"), "pass"},
+	{"BON-005", "joiner Oct 2024: paid as if 12 months, 6997.20", rcBonusJoiner("6997.20"), "fail"},
+	{"BON-007", "joiner Oct 2024: 3498.60 within 8.33% × 6 × 7000", rcBonusJoiner("3498.60"), "pass"},
+	{"BON-007", "joiner Oct 2024: 6997.20 above 8.33% × 6 × 7000", rcBonusJoiner("6997.20"), "fail"},
 }

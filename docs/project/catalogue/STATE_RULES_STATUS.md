@@ -77,3 +77,34 @@ not enabled.
 - A company can set a higher figure in Company_Policy
   (`rest_day_pay_multiplier`, `holiday_pay_multiplier`). A lower company
   figure is ignored.
+
+## Central: Code-era bonus and overtime parameters
+Copies in the Records work folder `sources/central/` (not committed; public
+Gazette PDFs). All entries are `official_verified` in
+`backend/compliance/params.v1.json`, jurisdiction Central.
+
+| Parameter | Value | From | Gazette text read | sha256 of copy |
+|---|---|---|---|---|
+| bonus.eligibility_salary_max | 21000 | 2025-11-21 | S.O. 4711(E), 25 Aug 2026, CG-DL-E-25082026-275747 (deemed from 21-11-2025) | 992562df47a37f8873aacea73807e1ed8364939de44f711c62f88168f3a1b15b |
+| bonus.calc_ceiling | 7000 (or the Central Govt minimum wage, if higher) | 2025-11-21 | S.O. 4710(E), 25 Aug 2026, CG-DL-E-25082026-275741 | e5c782fc9dcef917b1c7017a9044301feb9a23272420fd103d7db003765643a1 |
+| bonus.min_pct / min_amount / min_days_worked | 8.33% / ₹100 / 30 days | 2025-11-21 | Code on Wages 2019 s.26(1), Gazette Ex. Part II Sec. 1 No. 48, 8 Aug 2019 (egazette 210356) | 0819c6b8942ce380ecd9c2bc31daf6c0d441034cde020fb499c57dfcbab451bd |
+| bonus.max_pct | 20% | 2025-11-21 | Code on Wages s.26(3), (5) | as above |
+| bonus.payment_months | 8 | 2025-11-21 | Code on Wages s.39(1) | as above |
+| ot.quarterly_max | 144 h | 2026-05-08 | OSH&WC (Central) Rules 2026 r.69(4) proviso, G.S.R. 345(E), CG-DL-E-09052026-272379, p.192 | e70b1398caedc1f28f0e135bbed9fd942d5435669eeffdef04ef2050b3665fae |
+| ot.code_daily_divisor | 26 | 2026-05-08 | same rules, r.69(3): daily wages = 1/26 of monthly wages | as above |
+| ot.code_fraction_rounding | 30 min step | 2026-05-08 | same rules, r.69(2): 15-30 min = 30 min; over 30 min = 1 h | as above |
+
+Notes:
+- These are Central rules. For state-sphere establishments without their own
+  final figure, Records uses them as interim practice (D-015), and the OT
+  1/26 check reports a warning, not an error.
+- Gujarat OSH&WC Rules 2025 r.25(B)(4): 125 h a quarter for building and
+  construction work only. Not encoded (no sector split in the parameter).
+- Maharashtra and Delhi Wage Rules r.3(2) also use 26 (daily rate × 26 =
+  monthly rate). The minimum-wage divisor stays the Central engineering
+  default of 26, which is the same figure.
+- S.O. 4710 names the Central Government's minimum wage; Code s.26(2) says
+  the appropriate Government's. BON-007 still uses the location's minimum
+  wage when it is higher. This is an open question for Pratik.
+- Joiners and leavers: BON-005 and BON-007 now use the months employed in
+  the accounting year (wages earned, s.26(1)) instead of always 12.
