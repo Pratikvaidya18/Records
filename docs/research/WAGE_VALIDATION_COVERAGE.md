@@ -64,15 +64,15 @@ States covered: All states and union territories (central law; thresholds in par
 | ATTE-052 | OT hours appear inconsistent with presence days. | free | implemented | `ATTE-052/OT 10 h over 25 days` (pass)<br>`ATTE-052/OT 101 h over 25 days (> 4 h/day)` (fail) |
 | CHILD-003 | No overtime for adolescents | basic | implemented | `CHILD-003/adolescent, no OT` (pass)<br>`CHILD-003/adolescent with OT` (fail) |
 
-### Deduction limits: 50% general, 75% with co-operative society deductions
+### Deduction limits: 50% of wages (75% with co-operative society deductions before the Code)
 
-Payment of Wages Act s.7(3); Code on Wages s.18(2). The 75% limit applies when a co-operative society deduction is present in the month.
+Payment of Wages Act s.7(3): 50% of wages (gross as supplied), 75% when a co-operative society deduction is present. From 21 Nov 2025, Code on Wages s.18: 50% of s.2(y) wages (basic + DA + other allowances + the add-back of exclusions above 50%), not gross; the excess is carried forward to later wage periods at most 50% a month (s.18(4); Maharashtra Wage Rules 2026 r.11, Code on Wages (Delhi) Rules 2026 r.12).
 
 States covered: All states and union territories (central law; thresholds in params.rules.v1.json).
 
 | Rule | Title | Tier | Status | Test cases |
 |---|---|---|---|---|
-| DED-001 | Total deductions within 50% of wages (75% with co-operative society deductions) | basic | implemented | `DED-001/2000 of 40000` (pass)<br>`DED-001/exactly 50%: 20000 of 40000` (pass)<br>`DED-001/20000.01 of 40000` (fail)<br>`DED-001/Oct 2025: 70% with society deductions (75% limit)` (pass) |
+| DED-001 | Total deductions within 50% of wages (75% with co-operative society deductions) | basic | implemented | `DED-001/2000 of 40000` (pass)<br>`DED-001/exactly 50% of s.2(y) wages: 16000 of 32000` (pass)<br>`DED-001/16000.01 of 32000 (carry the excess forward)` (fail)<br>`DED-001/Oct 2025 (Payment of Wages Act): 20000 of 40000 gross` (pass)<br>`DED-001/Oct 2025: 70% with society deductions (75% limit)` (pass) |
 
 ### Fines and damages
 

@@ -66,8 +66,15 @@ var rcRcases3 = []rcase{
 
 	// ---------- deductions and fines ----------
 	{"DED-001", "2000 of 40000", rcNoop, "pass"},
-	{"DED-001", "exactly 50%: 20000 of 40000", rcDed(0, "other", "18000.00"), "pass"},
-	{"DED-001", "20000.01 of 40000", rcDed(0, "other", "18000.01"), "fail"},
+	// Under the Code the base is s.2(y) wages (basic 30000 + DA 2000; HRA 8000
+	// is an exclusion within 50%), not the 40000 gross.
+	{"DED-001", "exactly 50% of s.2(y) wages: 16000 of 32000", rcDed(0, "other", "14000.00"), "pass"},
+	{"DED-001", "16000.01 of 32000 (carry the excess forward)", rcDed(0, "other", "14000.01"), "fail"},
+	{"DED-001", "Oct 2025 (Payment of Wages Act): 20000 of 40000 gross", rcSetM(0, func(m *workforce.MonthRecord) {
+		*m = rcRMonth("E1", "2025-10")
+		m.Deductions["other"] = "18000.00"
+		rcRFix(m)
+	}), "pass"},
 	{"DED-001", "Oct 2025: 70% with society deductions (75% limit)", rcSetM(0, func(m *workforce.MonthRecord) {
 		*m = rcRMonth("E1", "2025-10")
 		m.Deductions["society"] = "26000.00"
