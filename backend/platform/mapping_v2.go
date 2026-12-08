@@ -854,7 +854,8 @@ func (s *Server) convertFiles(w http.ResponseWriter, a *authCtx, files []mapFile
 	var errs []uploadError
 	var pu *parsedUpload
 	if len(berrs) == 0 {
-		pu, errs = parseUploadFor(raw, s.withLocationAliases(a.Org.ID, existing), s.contextEntityID(a), "mapped;sha256="+files[0].ms.SHA256, false) // e2e local patch: honour saved location aliases, as /datasets/upload does
+		inScope, outside := splitByScope(a, existing)
+		pu, errs = parseUploadScoped(raw, s.withLocationAliases(a.Org.ID, inScope), outside, s.contextEntityID(a), "mapped;sha256="+files[0].ms.SHA256, false) // e2e local patch: honour saved location aliases, as /datasets/upload does
 		if len(errs) > 0 && !dryRun {
 			s.noteUnresolvedLocations(a.Org.ID, errs) // e2e local patch: list unmatched place names in the resolver
 		}

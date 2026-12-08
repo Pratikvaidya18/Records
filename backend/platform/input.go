@@ -942,6 +942,33 @@ func parseUpload(raw map[string]rawSheet, existing []workforce.Location, sourceT
 // client: two clients may each have an employee "001", and a pay row finds
 // its employee within the client of the row's location.
 func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxEntity, sourceTag string, csvMonthly bool) (*parsedUpload, []uploadError) {
+	return parseUploadScoped(raw, existing, nil, ctxEntity, sourceTag, csvMonthly)
+}
+
+// splitByScope separates the org's locations the caller may load records
+// for from those outside its access (another client while a client is
+// active, or a location user's other places).
+func splitByScope(a *authCtx, all []workforce.Location) (in, out []workforce.Location) {
+	if !a.scoped() {
+		return all, nil
+	}
+	for _, l := range all {
+		if a.inScope(l.ID) {
+			in = append(in, l)
+		} else {
+			out = append(out, l)
+		}
+	}
+	return in, out
+}
+
+// parseUploadScoped is parseUploadFor where existing holds only the
+// locations in the caller's scope and outside the others. A name that is
+// only a place outside the scope does not resolve to it (that used to end
+// in 403 out_of_scope for the whole upload): the Locations sheet creates the
+// place in the upload's client, and a row naming it without that is refused
+// with the reason.
+func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Location, ctxEntity, sourceTag string, csvMonthly bool) (*parsedUpload, []uploadError) {
 	el := &errList{}
 	for name := range raw {
 		if _, ok := sheetByName(name); !ok && !strings.EqualFold(name, "README") {
@@ -971,6 +998,12 @@ func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxE
 		}
 	}
 	ambiguous := map[string]bool{}
+	otherClient := map[string]bool{} // the name is only a place outside the caller's scope
+	for _, l := range outside {
+		if _, mine := cands[strings.ToLower(l.Name)]; !mine {
+			otherClient[strings.ToLower(l.Name)] = true
+		}
+	}
 	for key, ids := range cands {
 		if len(ids) == 1 {
 			pu.locByName[key] = ids[0]
@@ -1045,6 +1078,10 @@ func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxE
 		id, ok := pu.locByName[strings.ToLower(name)]
 		if !ok && ambiguous[strings.ToLower(name)] {
 			el.add(sheet, row, "location_name", "location %q is the name of places of more than one client: upload in that client, or use the location code", name)
+			return "", false
+		}
+		if !ok && otherClient[strings.ToLower(name)] {
+			el.add(sheet, row, "location_name", "location %q is a place of another client (or outside your access): switch to that client to upload its records, or add the place to this file's Locations sheet to create it in the current client", name)
 			return "", false
 		}
 		if !ok {
