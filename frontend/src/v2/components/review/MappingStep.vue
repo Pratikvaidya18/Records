@@ -310,7 +310,7 @@ function setLookup(c, text) {
       <div v-if="packStatus" class="r-section r-small" data-test="pack-status">
         <p class="r-muted r-m0">Attendance or accident sheets are optional. A missing one does not stop the wage file.</p>
         <div class="r-row">
-          <span v-for="p in packStatus.packs" :key="p.data_type" class="r-badge" :class="p.status === 'missing' ? 'r-warn' : 'r-ok'">{{ DATA_TYPE_LABEL[p.data_type] }}: {{ p.status }}</span>
+          <span v-for="p in packStatus.packs" :key="p.data_type" class="r-badge" :class="p.status === 'missing' ? 'r-warn' : 'r-ok'">{{ DATA_TYPE_LABEL[p.data_type] }}: {{ p.status === 'not_supplied' ? 'not supplied (optional)' : p.status }}</span>
         </div>
       </div>
     </section>

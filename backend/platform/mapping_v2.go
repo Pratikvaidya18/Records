@@ -1039,6 +1039,25 @@ func buildCanonical(files []mapFile) (map[string]rawSheet, map[string][]mapRowOr
 				if strings.TrimSpace(rec["employee_code"].V) == "" {
 					continue
 				}
+				if optionalEventSheet[sh] {
+					// An accident column mapped for the whole file must not
+					// make an accident of every employee: a row whose
+					// accident cells are blank or N/A records none.
+					any := false
+					for c, x := range rec {
+						if keyTargets[c] {
+							continue
+						}
+						if isNAValue(x.V) {
+							delete(rec, c)
+							continue
+						}
+						any = true
+					}
+					if !any {
+						continue
+					}
+				}
 				key := ""
 				switch sh {
 				case "Employees":

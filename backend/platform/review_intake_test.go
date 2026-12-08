@@ -28,7 +28,8 @@ func TestUploadIntakeBatchMappingManagerAndViews(t *testing.T) {
 	junk := bExpect(t, k.prep.mapUpload("notes.csv", []byte("Comment,Owner\nhello,me\n"), map[string]string{"batch_id": batch}), 201, "")
 	bExpect(t, k.prep.mapUpload("x.csv", []byte(emp), map[string]string{"batch_id": "bat_000000000000000000000000"}), 400, "invalid_batch")
 	b := bExpect(t, k.prep.do("GET", "/mapping/batches/"+batch, nil), 200, "")
-	if len(b["files"].([]any)) != 4 || b["pack_status"].(map[string]any)["ready"] != false {
+	// the accident pack is optional: not supplied, advisory, not blocking
+	if len(b["files"].([]any)) != 4 || b["pack_status"].(map[string]any)["ready"] != true {
 		t.Fatalf("batch %v", b)
 	}
 	// overrides: the attendance file is attleave, the junk file ignored, site tags
@@ -38,8 +39,8 @@ func TestUploadIntakeBatchMappingManagerAndViews(t *testing.T) {
 		t.Fatalf("override %v", row)
 	}
 	bExpect(t, k.prep.do("PATCH", "/mapping/uploads/"+junk["id"].(string), map[string]any{"ignored": true}), 200, "")
-	// converting without saved mappings / without waiving the accident pack is refused
-	bExpect(t, k.prep.do("POST", "/mapping/batches/"+batch+"/convert", map[string]any{}), 409, "packs_missing")
+	// converting without saved mappings is refused; a missing accident pack no longer is
+	bExpect(t, k.prep.do("POST", "/mapping/batches/"+batch+"/convert", map[string]any{}), 422, "invalid_mapping")
 	bExpect(t, k.prep.do("POST", "/mapping/batches/"+batch+"/convert", map[string]any{"waive": []string{"accident"}}), 422, "invalid_mapping")
 	// save each file's mapping with transforms
 	bExpect(t, k.prep.do("PATCH", "/mapping/uploads/"+u1["id"].(string), map[string]any{

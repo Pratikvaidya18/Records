@@ -314,7 +314,7 @@ func init() {
 			}
 			var fs []workforce.Finding
 			for _, a := range p.r.Accidents {
-				for _, fv := range [][2]string{{"acc.time", a.Time}, {"acc.place", a.Place}, {"acc.cause", a.Cause}, {"acc.nature", a.Nature}, {"acc.notice_date", a.NoticeDate}} {
+				for _, fv := range [][2]string{{"acc.date", a.Date}, {"acc.time", a.Time}, {"acc.place", a.Place}, {"acc.cause", a.Cause}, {"acc.nature", a.Nature}, {"acc.notice_date", a.NoticeDate}} {
 					if strings.TrimSpace(fv[1]) == "" {
 						fs = append(fs, c.nf(r, p, "", fv[0], "(blank)", "value", fv[0]+" is required by the accident register."))
 					}

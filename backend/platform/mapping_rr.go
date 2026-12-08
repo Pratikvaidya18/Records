@@ -464,10 +464,16 @@ func packStatus(rows []map[string]any, waived []string) (map[string]any, bool) {
 		case contains(waived, t) && (t == "attleave" || t == "accident"):
 			st = "waived"
 		}
-		if st == "missing" {
+		blocking := st == "missing" && t != "accident"
+		if st == "missing" && t == "accident" {
+			// Most establishments have no accident in a month: a missing
+			// accident pack is advisory and does not hold up mapping.
+			st = "not_supplied"
+		}
+		if blocking {
 			ok = false
 		}
-		packs = append(packs, map[string]any{"data_type": t, "status": st, "waivable": t == "attleave" || t == "accident"})
+		packs = append(packs, map[string]any{"data_type": t, "status": st, "waivable": t == "attleave" || t == "accident", "blocking": blocking})
 	}
 	return map[string]any{"packs": packs, "ready": ok}, ok
 }
@@ -484,7 +490,7 @@ func (s *Server) handleGetBatch(w http.ResponseWriter, r *http.Request, p params
 	waived := strings.Split(r.URL.Query().Get("waive"), ",")
 	st, _ := packStatus(rows, waived)
 	writeJSON(w, http.StatusOK, map[string]any{"batch_id": p["id"], "files": rows, "pack_status": st,
-		"hard_rule": "Mapping cannot proceed until the employee and earnings packs are uploaded and the attendance/leave and accident packs are uploaded or explicitly waived."})
+		"hard_rule": "Mapping cannot proceed until the employee and earnings packs are uploaded and the attendance/leave pack is uploaded or explicitly waived. The accident pack is optional."})
 	return nil
 }
 
@@ -612,9 +618,8 @@ func mandatoryFor(types map[string]bool) []string {
 	if types["earnings"] || types["combined"] {
 		out = append(out, "gross", "total_deductions", "net_paid")
 	}
-	if types["accident"] {
-		out = append(out, "acc_date")
-	}
+	// Accident columns are optional: a date is needed only on the rows
+	// that record an accident (checked as REG-009, not here).
 	return out
 }
 

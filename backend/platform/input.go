@@ -255,7 +255,7 @@ func buildInputSheets() []sheetSpec {
 	events := sheetSpec{Name: "Events", Help: "Fines, damages/losses and advances. The matching Monthly row must exist.", Cols: ecols}
 	accCols := append([]colSpec{}, key...)
 	accCols = append(accCols,
-		colSpec{Name: "date", Req: "required", Kind: kDate, Units: "YYYY-MM-DD", Help: "Date of the injury.", Example: "2026-08-12"},
+		colSpec{Name: "date", Req: "conditional", Kind: kDate, Units: "YYYY-MM-DD", Help: "Date of the injury. Needed only for a row that records an accident; a row with only N/A or blanks is not an accident and is skipped. A recorded accident without a date is kept and flagged in the checks (REG-009).", Example: "2026-08-12"},
 		colSpec{Name: "time", Req: "optional", Kind: kTime, Units: "HH:MM", Example: "10:45"},
 		colSpec{Name: "place", Req: "optional", Kind: kText, Example: "Assembly line 2"},
 		colSpec{Name: "cause", Req: "optional", Kind: kText, Help: "Cause of injury.", Example: "Hand caught between trolley and rack"},
@@ -270,7 +270,7 @@ func buildInputSheets() []sheetSpec {
 		colSpec{Name: "return_date", Req: "optional", Kind: kDate, Units: "YYYY-MM-DD", Help: "Date the injured person returned to work."},
 		colSpec{Name: "days_absent", Req: "optional", Kind: kQty, Units: "days"},
 	)
-	accidents := sheetSpec{Name: "Accidents", Help: "Optional. Accident book entries (ESI Form 11, Factories register of accidents); one row per accident. The matching Monthly row must exist.", Cols: accCols}
+	accidents := sheetSpec{Name: "Accidents", Help: "Optional. Accident book entries (ESI Form 11, Factories register of accidents); one row per accident, only for employees who had one. N/A, NA, nil, none, - and blank mean no value. The matching Monthly row must exist.", Cols: accCols}
 	matCols := append([]colSpec{}, key...)
 	matCols = append(matCols,
 		colSpec{Name: "laid_off", Req: "optional", Kind: kText, Help: "Dates (with month and year) on which she was employed, laid off and not employed."},
@@ -834,6 +834,9 @@ func readSheet(sh sheetSpec, raw rawSheet, el *errList) []sheetRow {
 				continue
 			}
 			spec = sh.Cols[sh.col(name)]
+			if optionalEventSheet[sh.Name] && !keyTargets[name] && !x.Formula && !x.Error && isNAValue(x.V) {
+				continue // "N/A" on an accident row means no value
+			}
 			if spec.HalfDay && !x.Numeric {
 				if rest, half := splitHalfDay(x.V); half {
 					x.V = rest
@@ -1367,8 +1370,8 @@ func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxE
 		sh, _ := sheetByName("Accidents")
 		for _, r := range readSheet(sh, rs, el) {
 			v := r.vals
-			if v["employee_code"] == "" || v["period"] == "" || v["location_name"] == "" || v["date"] == "" {
-				continue
+			if v["employee_code"] == "" || v["period"] == "" || v["location_name"] == "" || !hasEventValue(v) {
+				continue // no accident on this row
 			}
 			i, ok := findMonth(sh.Name, r)
 			if !ok {

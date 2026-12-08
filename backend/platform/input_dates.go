@@ -146,3 +146,27 @@ func fmtHalfDays(n int) string {
 	}
 	return strconv.Itoa(n/2) + ".5"
 }
+
+// optionalEventSheet: sheets whose rows record something that happens to
+// some employees only (an accident). A row there with no real value is not
+// a record, and "N/A" is no value.
+var optionalEventSheet = map[string]bool{"Accidents": true}
+
+var naValues = map[string]bool{"n/a": true, "na": true, "n.a.": true, "n.a": true, "nil": true, "none": true, "-": true, "--": true, "—": true,
+	"not applicable": true, "no accident": true, "no": true}
+
+// isNAValue reports a blank or a "not applicable" mark.
+func isNAValue(v string) bool {
+	t := strings.ToLower(strings.TrimSpace(v))
+	return t == "" || naValues[t]
+}
+
+// hasEventValue reports whether a parsed row has any value besides its key.
+func hasEventValue(v map[string]string) bool {
+	for k, x := range v {
+		if !keyTargets[k] && strings.TrimSpace(x) != "" {
+			return true
+		}
+	}
+	return false
+}
