@@ -114,46 +114,113 @@ func CompleteFromLeave(m *MonthRecord, pattern, placeDay, personDay, doj, dol st
 	if m.WeeklyOffs == "" {
 		m.WeeklyOffs = strconv.Itoa(countMark(m.Attendance, "WO"))
 	}
+	worked, payable := dayHalves(m)
 	if m.DaysWorked == "" {
-		m.DaysWorked = strconv.Itoa(countMark(m.Attendance, "P"))
+		m.DaysWorked = FormatHalves(worked)
 	}
 	if m.DaysPayable == "" {
-		m.DaysPayable = strconv.Itoa(countMark(m.Attendance, "P") + paidLeave(m.Attendance))
+		m.DaysPayable = FormatHalves(payable)
 	}
 	return note, ""
 }
 
+// HalfDayRule says how a day marked HD counts, in half days: the worked
+// half, and the other half when the Leave sheet names a paid leave type for
+// that day (MonthRecord.LeaveHalfDay). A half day with no leave type is half
+// a day worked and half a day unpaid.
+type HalfDayRule struct {
+	WorkedHalves       int // halves of a day worked on an HD day (default 1)
+	PaidLeaveHalves    int // halves paid as leave when the other half is a paid leave type (default 1)
+	UnmarkedPaidHalves int // halves paid for the other half when no leave type is given (default 0)
+}
+
+// DefaultHalfDayRule: half worked; the other half paid only as named leave.
+var DefaultHalfDayRule = HalfDayRule{WorkedHalves: 1, PaidLeaveHalves: 1, UnmarkedPaidHalves: 0}
+
+// dayHalves counts the month in half days: worked (P = 2, HD = the rule's
+// worked halves) and payable (worked + paid leave + the paid other half of
+// an HD day). Weekly offs and holidays are not in either count.
+func dayHalves(m *MonthRecord) (worked, payable int) {
+	return DayHalves(m, DefaultHalfDayRule)
+}
+
+// DayHalves is dayHalves with an explicit rule.
+func DayHalves(m *MonthRecord, r HalfDayRule) (worked, payable int) {
+	for i, c := range m.Attendance {
+		switch {
+		case c == "P":
+			worked += 2
+			payable += 2
+		case c == "HD":
+			worked += r.WorkedHalves
+			payable += r.WorkedHalves
+			if t := m.LeaveHalfDay[strconv.Itoa(i+1)]; t != "" && !unpaidLeave[t] {
+				payable += r.PaidLeaveHalves
+			} else {
+				payable += r.UnmarkedPaidHalves
+			}
+		case c == "" || c == "WO" || c == "H" || unpaidLeave[c]:
+		default: // a paid leave mark
+			payable += 2
+		}
+	}
+	return worked, payable
+}
+
+// FormatHalves prints a count of half days: 49 -> "24.5", 50 -> "25".
+func FormatHalves(h int) string {
+	if h%2 == 0 {
+		return strconv.Itoa(h / 2)
+	}
+	return strconv.Itoa(h/2) + ".5"
+}
+
 func fitDays(m *MonthRecord) string {
 	var notes []string
-	if n, ok := wholeDays(m.DaysWorked); ok {
+	if n, ok := halfDays(m.DaysWorked); ok {
 		notes = append(notes, trimPresent(m, n, "worked")...)
 	}
-	if n, ok := wholeDays(m.DaysPayable); ok {
-		for countMark(m.Attendance, "P")+paidLeave(m.Attendance) > n {
-			if !markLastPresent(m, "A") {
+	if n, ok := halfDays(m.DaysPayable); ok {
+		for {
+			_, got := dayHalves(m)
+			if got <= n {
+				break
+			}
+			as := "A"
+			if got-n == 1 {
+				as = "HD" // the wage row pays half a day less: a half day, not a whole absence
+			}
+			if !markLastPresent(m, as) {
 				notes = append(notes, "the wage row says "+m.DaysPayable+" days payable, and the muster still has more paid days after leave and weekly offs")
 				break
 			}
 		}
-		if got := countMark(m.Attendance, "P") + paidLeave(m.Attendance); got < n {
-			notes = append(notes, "the wage row says "+m.DaysPayable+" days payable; the muster shows "+strconv.Itoa(got)+" after leave and weekly offs")
+		if _, got := dayHalves(m); got < n {
+			notes = append(notes, "the wage row says "+m.DaysPayable+" days payable; the muster shows "+FormatHalves(got)+" after leave and weekly offs")
 		}
 	}
 	return strings.Join(notes, " ")
 }
 
 func trimPresent(m *MonthRecord, target int, word string) []string {
-	for countMark(m.Attendance, "P") > target {
-		if !markLastPresent(m, "A") {
+	for {
+		got, _ := dayHalves(m)
+		if got <= target {
+			break
+		}
+		as := "A"
+		if got-target == 1 {
+			as = "HD"
+		}
+		if !markLastPresent(m, as) {
 			break
 		}
 	}
-	if got := countMark(m.Attendance, "P"); got < target {
-		return []string{"the wage row says " + strconv.Itoa(target) + " days " + word + "; the muster shows " + strconv.Itoa(got) + " present after leave and weekly offs"}
+	if got, _ := dayHalves(m); got < target {
+		return []string{"the wage row says " + FormatHalves(target) + " days " + word + "; the muster shows " + FormatHalves(got) + " present after leave and weekly offs"}
 	}
 	return nil
 }
-
 func markLastPresent(m *MonthRecord, as string) bool {
 	for i := len(m.Attendance) - 1; i >= 0; i-- {
 		if m.Attendance[i] == "P" {
@@ -174,28 +241,26 @@ func countMark(att []string, code string) int {
 	return n
 }
 
-func paidLeave(att []string) int {
-	n := 0
-	for _, c := range att {
-		if c == "" || c == "P" || c == "WO" || c == "H" || c == "HD" || unpaidLeave[c] {
-			continue
-		}
-		n++
-	}
-	return n
-}
-
-func wholeDays(s string) (int, bool) {
+// halfDays reads a day count in half days: "26" -> 52, "26.5" -> 53.
+// Other fractions are not read (no day count is assumed from them).
+func halfDays(s string) (int, bool) {
 	s = strings.TrimSpace(s)
 	if s == "" {
 		return 0, false
 	}
+	whole, frac := s, ""
 	if i := strings.IndexByte(s, '.'); i >= 0 {
-		s = s[:i]
+		whole, frac = s[:i], strings.TrimRight(s[i+1:], "0")
 	}
-	n, err := strconv.Atoi(s)
+	n, err := strconv.Atoi(whole)
 	if err != nil || n < 0 || n > 31 {
 		return 0, false
 	}
-	return n, true
+	switch frac {
+	case "":
+		return 2 * n, true
+	case "5":
+		return 2*n + 1, true
+	}
+	return 0, false
 }
