@@ -183,6 +183,7 @@ func (s *Server) handleCreateLocation(w http.ResponseWriter, r *http.Request, _ 
 		}
 		return repoErr(err)
 	}
+	s.keepNewLocationsInScope(a, l.EntityID, []string{l.ID})
 	writeJSON(w, http.StatusCreated, l)
 	return nil
 }
