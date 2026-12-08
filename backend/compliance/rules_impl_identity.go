@@ -402,7 +402,7 @@ func init() {
 		for _, k := range workforce.DeductionKeys {
 			known["deduct."+k] = true
 		}
-		for _, k := range []string{"earn.gratuity", "earn.night_shift_allowance", "deduct.notice_pay"} {
+		for _, k := range []string{"deduct.notice_pay"} {
 			known[k] = true // keys read by catalogue rules
 		}
 		if m := c.e.masters; m != nil {

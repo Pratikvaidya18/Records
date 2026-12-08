@@ -28,7 +28,7 @@ var (
 		"hra":        "s.2(y)(f) house rent allowance",
 		"ot_wages":   "s.2(y)(h) overtime allowance",
 	}
-	outsideMonth = map[string]bool{"arrears": true, "leave_encashment": true}
+	outsideMonth = map[string]bool{"arrears": true, "leave_encashment": true, "gratuity": true} // gratuity: s.2(y)(g), paid on termination for the whole service
 )
 
 type restructCalc struct {

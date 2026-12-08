@@ -292,7 +292,8 @@ type BonusCase struct {
 }
 
 var EarningKeys = []string{"basic", "da", "hra", "conveyance", "special", "other_allowance", "ot_wages", "bonus", "arrears", "incentive", "leave_encashment",
-	"washing_allowance", "medical_allowance", "maternity_benefit", "subsistence_allowance", "service_weightage", "concessional_supply", "leave_wages"}
+	"washing_allowance", "medical_allowance", "maternity_benefit", "subsistence_allowance", "service_weightage", "concessional_supply", "leave_wages",
+	"gratuity", "night_shift_allowance"}
 var DeductionKeys = []string{"pf", "esi", "pt", "lwf", "tds", "advance", "fines", "damage", "canteen", "other", "society", "insurance"}
 
 // Dataset is one uploaded or sample workforce dataset for an org.

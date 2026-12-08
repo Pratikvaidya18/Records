@@ -46,7 +46,7 @@ func SlabAmount(p Param, wage *big.Rat, gender, month string) (*big.Rat, bool) {
 
 // ESIExcludedEarnings are the earning keys the validator removes from gross
 // before comparing with the ESI wage ceiling (validate.go basicChecks).
-var ESIExcludedEarnings = []string{"ot_wages", "bonus", "arrears", "leave_encashment"}
+var ESIExcludedEarnings = []string{"ot_wages", "bonus", "arrears", "leave_encashment", "gratuity"} // gratuity: ESI Act s.2(22)(d), payable on discharge
 
 // DueRuleKeys lists the calendar rule keys (returns.go) in calendar order.
 func DueRuleKeys() []string {
