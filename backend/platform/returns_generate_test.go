@@ -223,10 +223,10 @@ func TestDefaultReturnDatasetPrefersLocationData(t *testing.T) {
 		{"loc_blr", "2026-09", "ds_all"},  // a later single-site upload does not hide Bengaluru's data
 		{"loc_hyd", "2026-09", "ds_hyd"},  // the newest matching dataset wins
 		{"loc_pune", "2026-09", "ds_all"}, // no exact period: newest with the location
-		{"loc_none", "2026-09", "ds_hyd"}, // nothing for the location: newest
+		{"loc_none", "2026-09", ""},       // nothing for the location: none, never another site's
 	} {
-		if got := defaultReturnDataset(list, c.loc, c.per).ID; got != c.want {
-			t.Errorf("%s %s: got %s want %s", c.loc, c.per, got, c.want)
+		if got, ok := defaultReturnDataset(list, c.loc, c.per); got.ID != c.want || ok != (c.want != "") {
+			t.Errorf("%s %s: got %s want %s", c.loc, c.per, got.ID, c.want)
 		}
 	}
 }

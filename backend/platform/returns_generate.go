@@ -127,11 +127,17 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 		if len(list) == 0 {
 			return errf(http.StatusUnprocessableEntity, "no_dataset", "the organisation has no dataset; load the sample or upload data first")
 		}
-		ds = defaultReturnDataset(list, item.LocationID, item.Period)
+		var found bool
+		if ds, found = defaultReturnDataset(list, item.LocationID, item.Period); !found {
+			return errf(http.StatusUnprocessableEntity, "no_dataset_for_location", "no dataset holds data for this location; upload its employees and wages first (another location's data is not used)")
+		}
 	} else {
 		var err error
 		if ds, err = s.repo.Dataset(a.Org.ID, in.DatasetID); err != nil {
 			return repoErr(err)
+		}
+		if !datasetHoldsLocation(ds, item.LocationID) {
+			return errf(http.StatusUnprocessableEntity, "dataset_location_mismatch", "dataset %q holds no data for this location; pick a dataset that does", ds.Name)
 		}
 	}
 	loc, err := s.repo.Location(a.Org.ID, item.LocationID)
@@ -315,18 +321,40 @@ func (s *Server) handleReturnFile(w http.ResponseWriter, r *http.Request, p para
 
 // defaultReturnDataset picks, newest first (ListDatasets is ordered by
 // creation time), the dataset holding month records for the item's location
-// and period; failing that the newest with any record for the location;
-// failing that the newest dataset. An upload covering one site must not hide
-// the dataset that holds another site's wages.
-func defaultReturnDataset(list []workforce.Dataset, locationID, period string) workforce.Dataset {
+// and period; failing that the newest with any record for the location. An
+// upload covering one site must not hide the dataset that holds another
+// site's wages. ok is false when no dataset holds the location: the return
+// must not be prepared from another location's data (it printed empty files
+// marked ready_with_warnings).
+func defaultReturnDataset(list []workforce.Dataset, locationID, period string) (workforce.Dataset, bool) {
 	for _, exact := range []bool{true, false} {
 		for i := len(list) - 1; i >= 0; i-- {
 			for _, m := range list[i].Months {
 				if m.LocationID == locationID && (!exact || m.Period == period) {
-					return list[i]
+					return list[i], true
 				}
 			}
 		}
 	}
-	return list[len(list)-1]
+	for i := len(list) - 1; i >= 0; i-- {
+		if datasetHoldsLocation(list[i], locationID) {
+			return list[i], true
+		}
+	}
+	return workforce.Dataset{}, false
+}
+
+// datasetHoldsLocation: a month record or an employee at the location.
+func datasetHoldsLocation(ds workforce.Dataset, locationID string) bool {
+	for _, m := range ds.Months {
+		if m.LocationID == locationID {
+			return true
+		}
+	}
+	for _, e := range ds.Employees {
+		if e.LocationID == locationID {
+			return true
+		}
+	}
+	return false
 }
