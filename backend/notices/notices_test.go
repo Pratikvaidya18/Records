@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -126,6 +127,15 @@ func TestApplicabilityRules(t *testing.T) {
 	// POSH at 10+
 	if !has(ids(decide(src("Haryana", "", 10, nil, nil), Options{})), "CA-CEN-POSH-01") || has(ids(decide(src("Haryana", "", 9, nil, nil), Options{})), "CA-CEN-POSH-01") {
 		t.Fatal("POSH threshold")
+	}
+	// no headcount on the location: the dataset's active workers decide
+	ds := src("Haryana", "", 0, nil, nil)
+	for i := 0; i < 12; i++ {
+		ds.DatasetWorkers = append(ds.DatasetWorkers, map[string]string{"name": fmt.Sprint("W", i)})
+	}
+	ds.DatasetRef = `"w" (ds_1)`
+	if a := decide(ds, Options{}); !has(ids(a), "CA-CEN-POSH-01") || strings.Contains(strings.Join(a.Gaps, "|"), "number of employees not given") {
+		t.Fatalf("POSH from dataset workers: %v %v", ids(a), a.Gaps)
 	}
 	// Central sphere
 	cen := decide(src("Delhi", "Central", 350, map[string]string{"women_employed": "Yes", "include_old_law": "Yes", "clra_applicable": "Yes"},

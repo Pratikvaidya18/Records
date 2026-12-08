@@ -484,6 +484,9 @@ func Resolve(src Source, cal *Calendar) Effective {
 	def("contractor", loc.Contractor, "location.contractor")
 	if loc.Headcount > 0 {
 		def("employees_count", strconv.Itoa(loc.Headcount), "location.headcount")
+	} else if len(src.DatasetWorkers) > 0 {
+		// no headcount on the location: the active workers in the latest dataset
+		def("employees_count", strconv.Itoa(len(src.DatasetWorkers)), "dataset "+src.DatasetRef)
 	}
 	for _, t := range loc.EstablishmentTypes {
 		if t == "factory" {
