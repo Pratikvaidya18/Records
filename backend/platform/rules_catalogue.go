@@ -759,7 +759,7 @@ func isDataAnomaly(code string) bool {
 			return true
 		}
 		switch r.ID {
-		case "PF-055", "PF-056", "DQ-011", "DQ-015", "PAYM-046":
+		case "PF-055", "PF-056", "DQ-011", "DQ-015", "DQ-016", "PAYM-046":
 			return true
 		}
 	}
