@@ -210,6 +210,7 @@ var rcRcases = []rcase{
 	{"INTE-001", "code with trailing space", rcSetM(0, func(m *workforce.MonthRecord) { m.EmployeeCode = "E1 " }), "fail"},
 	{"INTE-002", "name present", rcNoop, "pass"},
 	{"INTE-002", "name blank", rcSetE(0, func(e *workforce.Employee) { e.Name = "" }), "fail"},
+	{"INTE-002", "name is the employee code", rcSetE(0, func(e *workforce.Employee) { e.Name = e.Code }), "fail"},
 	{"INTE-002", "placeholder name", rcSetE(0, func(e *workforce.Employee) { e.Name = "NA" }), "fail"},
 	{"INTE-003", "location supplied", rcNoop, "pass"},
 	{"INTE-003", "location blank", rcSetM(0, func(m *workforce.MonthRecord) { m.LocationID = "" }), "fail"},

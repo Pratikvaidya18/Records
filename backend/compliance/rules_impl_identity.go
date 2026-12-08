@@ -104,7 +104,14 @@ func init() {
 	reg := func(name string, f ruleFunc) { ruleRegister(name, f) }
 
 	reg("ruleINTE002", func(c *vctx, r *Rule) {
-		c.rulePresence(r, "emp.name", func(e *workforce.Employee) string { return e.Name }, func(v string) bool {
+		// A name that is the employee code is not a name: datasets saved
+		// before the store kept a blank name printed the code in its place.
+		c.rulePresence(r, "emp.name", func(e *workforce.Employee) string {
+			if strings.EqualFold(strings.TrimSpace(e.Name), strings.TrimSpace(e.Code)) {
+				return ""
+			}
+			return e.Name
+		}, func(v string) bool {
 			l := strings.ToLower(v)
 			return ruleLetterRe.MatchString(v) && l != "na" && l != "n/a" && l != "test" && l != "xxx" && l != "-" && ruleCleanID(v)
 		}, "employee name")

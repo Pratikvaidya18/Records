@@ -713,15 +713,21 @@ func (d *pgDocs) oneDataset(ctx context.Context, tx pgx.Tx, orgID, id, origin, h
 			return workforce.Dataset{}, err
 		}
 		var emp workforce.Employee
+		var keys map[string]json.RawMessage
 		if len(raw) > 0 {
 			if err := json.Unmarshal(raw, &emp); err != nil {
 				erows.Close()
 				return workforce.Dataset{}, err
 			}
+			_ = json.Unmarshal(raw, &keys)
 		}
 		emp.Code = code
 		codeOf[rid] = code
-		if name != "" {
+		// The name column cannot be null, so a worker saved without a name
+		// carries the code there. The detail keeps the name as supplied: a
+		// blank name stays blank (and is flagged) instead of printing the
+		// code as the worker's name.
+		if _, kept := keys["name"]; !kept && name != "" && name != code {
 			emp.Name = name
 		}
 		if loc != "" {
