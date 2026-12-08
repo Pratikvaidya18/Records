@@ -1,6 +1,7 @@
 package platform
 
 import (
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -133,6 +134,10 @@ func TestLeaveHalfDays(t *testing.T) {
 			for d, want := range c.att {
 				if m.Attendance[d-1] != want {
 					t.Fatalf("day %d = %q want %q (%v)", d, m.Attendance[d-1], want, m.Attendance[:8])
+				}
+				// a half day keeps its leave type for the leave register
+				if want == "HD" && m.LeaveHalfDay[strconv.Itoa(d)] != "CL" {
+					t.Fatalf("day %d half-day leave type %q (%v)", d, m.LeaveHalfDay[strconv.Itoa(d)], m.LeaveHalfDay)
 				}
 			}
 		})

@@ -408,6 +408,9 @@ func (r *resolver) cell(b string, rc rowCtx) (string, int) {
 			return "", resOK
 		}
 		p := strings.Split(b, ".")
+		if v, ok := leaveTaken(rc.month, p[1], p[2]); ok {
+			return v, resOK
+		}
 		return leaveAccount(rc.month, p[1], p[2]), resOK
 	case b == "calc.age":
 		return r.age(rc), resOK
@@ -600,7 +603,7 @@ func (r *resolver) knownColumnBinding(b string) bool {
 		return ok
 	case strings.HasPrefix(b, "leave.") && strings.Count(b, ".") == 2:
 		p := strings.Split(b, ".")
-		return p[1] != "" && (p[2] == "opening" || p[2] == "earned" || p[2] == "closing")
+		return p[1] != "" && (p[2] == "opening" || p[2] == "earned" || p[2] == "closing" || p[2] == "availed" || p[2] == "dates" || p[2] == "from" || p[2] == "to")
 	case strings.HasPrefix(b, "acc."):
 		_, ok := jsonField(workforce.Accident{}, strings.TrimPrefix(b, "acc."))
 		return ok

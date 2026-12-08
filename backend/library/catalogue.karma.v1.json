@@ -6169,7 +6169,7 @@
           "label": "Balance CL",
           "group": "",
           "number": "(10)",
-          "binding": "blank_by_design",
+          "binding": "leave.CL.closing",
           "confidence": 0.0,
           "cell": "J8",
           "col": 10
@@ -6179,7 +6179,7 @@
           "label": "Balance EL",
           "group": "",
           "number": "(11)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.closing",
           "confidence": 0.0,
           "cell": "K8",
           "col": 11
@@ -14628,7 +14628,7 @@
           "label": "Column1",
           "group": "",
           "number": "(1)",
-          "binding": "blank_by_design",
+          "binding": "calc.serial",
           "confidence": 0.0,
           "cell": "A11",
           "col": 1
@@ -14638,7 +14638,7 @@
           "label": "Column2",
           "group": "",
           "number": "(2)",
-          "binding": "blank_by_design",
+          "binding": "emp.code",
           "confidence": 0.0,
           "cell": "B11",
           "col": 2
@@ -14648,7 +14648,7 @@
           "label": "Column3",
           "group": "",
           "number": "(3)",
-          "binding": "blank_by_design",
+          "binding": "emp.doj",
           "confidence": 0.0,
           "cell": "C11",
           "col": 3
@@ -14658,7 +14658,7 @@
           "label": "Sickness and accidents",
           "group": "",
           "number": "(4)",
-          "binding": "blank_by_design",
+          "binding": "leave.SL",
           "confidence": 0.0,
           "cell": "D11",
           "col": 4
@@ -14668,7 +14668,7 @@
           "label": "Authorized Leave",
           "group": "",
           "number": "(5)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL",
           "confidence": 0.0,
           "cell": "E11",
           "col": 5
@@ -14748,7 +14748,7 @@
           "label": "Date of Discharge",
           "group": "",
           "number": "(13)",
-          "binding": "blank_by_design",
+          "binding": "emp.dol",
           "confidence": 0.0,
           "cell": "M11",
           "col": 13
@@ -16896,7 +16896,7 @@
           "label": "Date from which the worker is allowed leave",
           "group": "",
           "number": "(11)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.from",
           "confidence": 0.0,
           "cell": "K12",
           "col": 11
@@ -18003,7 +18003,7 @@
           "label": "Column1",
           "group": "",
           "number": "(1)",
-          "binding": "blank_by_design",
+          "binding": "calc.serial",
           "confidence": 0.0,
           "cell": "A12",
           "col": 1
@@ -18013,7 +18013,7 @@
           "label": "Column2",
           "group": "",
           "number": "(2)",
-          "binding": "blank_by_design",
+          "binding": "emp.code",
           "confidence": 0.0,
           "cell": "B12",
           "col": 2
@@ -18023,7 +18023,7 @@
           "label": "Column3",
           "group": "",
           "number": "(3)",
-          "binding": "blank_by_design",
+          "binding": "emp.doj",
           "confidence": 0.0,
           "cell": "C12",
           "col": 3
@@ -18033,7 +18033,7 @@
           "label": "Sickness and accidents",
           "group": "",
           "number": "(4)",
-          "binding": "blank_by_design",
+          "binding": "leave.SL",
           "confidence": 0.0,
           "cell": "D12",
           "col": 4
@@ -18043,7 +18043,7 @@
           "label": "Authorized Leave",
           "group": "",
           "number": "(5)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL",
           "confidence": 0.0,
           "cell": "E12",
           "col": 5
@@ -18123,7 +18123,7 @@
           "label": "Date of Discharge",
           "group": "",
           "number": "(13)",
-          "binding": "blank_by_design",
+          "binding": "emp.dol",
           "confidence": 0.0,
           "cell": "M12",
           "col": 13
@@ -21775,7 +21775,7 @@
           "label": "Column1",
           "group": "",
           "number": "(1)",
-          "binding": "blank_by_design",
+          "binding": "calc.serial",
           "confidence": 0.0,
           "cell": "A11",
           "col": 1
@@ -21785,7 +21785,7 @@
           "label": "Column2",
           "group": "",
           "number": "(2)",
-          "binding": "blank_by_design",
+          "binding": "emp.code",
           "confidence": 0.0,
           "cell": "B11",
           "col": 2
@@ -21795,7 +21795,7 @@
           "label": "Column3",
           "group": "",
           "number": "(3)",
-          "binding": "blank_by_design",
+          "binding": "emp.doj",
           "confidence": 0.0,
           "cell": "C11",
           "col": 3
@@ -21805,7 +21805,7 @@
           "label": "Sickness and accidents",
           "group": "",
           "number": "(4)",
-          "binding": "blank_by_design",
+          "binding": "leave.SL",
           "confidence": 0.0,
           "cell": "D11",
           "col": 4
@@ -21815,7 +21815,7 @@
           "label": "Authorized Leave",
           "group": "",
           "number": "(5)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL",
           "confidence": 0.0,
           "cell": "E11",
           "col": 5
@@ -21895,7 +21895,7 @@
           "label": "Date of Discharge",
           "group": "",
           "number": "(13)",
-          "binding": "blank_by_design",
+          "binding": "emp.dol",
           "confidence": 0.0,
           "cell": "M11",
           "col": 13
@@ -24986,7 +24986,7 @@
           "label": "Column1",
           "group": "",
           "number": "(1)",
-          "binding": "blank_by_design",
+          "binding": "calc.serial",
           "confidence": 0.0,
           "cell": "A10",
           "col": 1
@@ -24996,7 +24996,7 @@
           "label": "Column2",
           "group": "",
           "number": "(2)",
-          "binding": "blank_by_design",
+          "binding": "emp.code",
           "confidence": 0.0,
           "cell": "B10",
           "col": 2
@@ -25006,7 +25006,7 @@
           "label": "Column3",
           "group": "",
           "number": "(3)",
-          "binding": "blank_by_design",
+          "binding": "emp.doj",
           "confidence": 0.0,
           "cell": "C10",
           "col": 3
@@ -25016,7 +25016,7 @@
           "label": "Sickness and accidents",
           "group": "",
           "number": "(4)",
-          "binding": "blank_by_design",
+          "binding": "leave.SL",
           "confidence": 0.0,
           "cell": "D10",
           "col": 4
@@ -25026,7 +25026,7 @@
           "label": "Authorized Leave",
           "group": "",
           "number": "(5)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL",
           "confidence": 0.0,
           "cell": "E10",
           "col": 5
@@ -25106,7 +25106,7 @@
           "label": "Date of Discharge",
           "group": "",
           "number": "(13)",
-          "binding": "blank_by_design",
+          "binding": "emp.dol",
           "confidence": 0.0,
           "cell": "M10",
           "col": 13
@@ -25385,7 +25385,7 @@
           "label": "Sickness and accidents",
           "group": "Interruptions",
           "number": "(4)",
-          "binding": "blank_by_design",
+          "binding": "leave.SL",
           "confidence": 0.0,
           "cell": "D10",
           "col": 4
@@ -25395,7 +25395,7 @@
           "label": "Authorised Leave",
           "group": "Interruptions",
           "number": "(5)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL",
           "confidence": 0.0,
           "cell": "E10",
           "col": 5
@@ -25455,7 +25455,7 @@
           "label": "Date from which the worker is allowed leave",
           "group": "",
           "number": "(11)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.from",
           "confidence": 0.0,
           "cell": "K9",
           "col": 11
@@ -25475,7 +25475,7 @@
           "label": "Date of Discharge",
           "group": "Discharged worker",
           "number": "(13)",
-          "binding": "blank_by_design",
+          "binding": "emp.dol",
           "confidence": 0.0,
           "cell": "M10",
           "col": 13
@@ -25495,7 +25495,7 @@
           "label": "Accumulated carry forward leave",
           "group": "",
           "number": "(15)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.closing",
           "confidence": 0.0,
           "cell": "O9",
           "col": 15
@@ -28373,7 +28373,7 @@
           "label": "Sickness and accidents",
           "group": "Interruptions",
           "number": "(4)",
-          "binding": "blank_by_design",
+          "binding": "leave.SL",
           "confidence": 0.0,
           "cell": "D13",
           "col": 4
@@ -28383,7 +28383,7 @@
           "label": "Authorised Leave",
           "group": "Interruptions",
           "number": "(5)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL",
           "confidence": 0.0,
           "cell": "E13",
           "col": 5
@@ -28443,7 +28443,7 @@
           "label": "Date from which the worker is allowed leave",
           "group": "",
           "number": "(11)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.from",
           "confidence": 0.0,
           "cell": "K12",
           "col": 11
@@ -28463,7 +28463,7 @@
           "label": "Date of Discharge",
           "group": "Discharged worker",
           "number": "(13)",
-          "binding": "blank_by_design",
+          "binding": "emp.dol",
           "confidence": 0.0,
           "cell": "M13",
           "col": 13
@@ -28483,7 +28483,7 @@
           "label": "Accumulated carry forward leave",
           "group": "",
           "number": "(15)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.closing",
           "confidence": 0.0,
           "cell": "O12",
           "col": 15
@@ -30113,7 +30113,7 @@
           "label": "Sickness and accidents",
           "group": "Interruptions",
           "number": "(4)",
-          "binding": "blank_by_design",
+          "binding": "leave.SL",
           "confidence": 0.0,
           "cell": "D12",
           "col": 4
@@ -30123,7 +30123,7 @@
           "label": "Authorised Leave",
           "group": "Interruptions",
           "number": "(5)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL",
           "confidence": 0.0,
           "cell": "E12",
           "col": 5
@@ -30183,7 +30183,7 @@
           "label": "Date from which the worker is allowed leave",
           "group": "",
           "number": "(11)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.from",
           "confidence": 0.0,
           "cell": "K11",
           "col": 11
@@ -30203,7 +30203,7 @@
           "label": "Date of Discharge",
           "group": "Discharged worker",
           "number": "(13)",
-          "binding": "blank_by_design",
+          "binding": "emp.dol",
           "confidence": 0.0,
           "cell": "M12",
           "col": 13
@@ -30223,7 +30223,7 @@
           "label": "Accumulated carry forward leave",
           "group": "",
           "number": "(15)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.closing",
           "confidence": 0.0,
           "cell": "O11",
           "col": 15
@@ -33489,7 +33489,7 @@
           "label": "Column1",
           "group": "",
           "number": "(1)",
-          "binding": "blank_by_design",
+          "binding": "calc.serial",
           "confidence": 0.0,
           "cell": "A11",
           "col": 1
@@ -33499,7 +33499,7 @@
           "label": "Column2",
           "group": "",
           "number": "(2)",
-          "binding": "blank_by_design",
+          "binding": "emp.code",
           "confidence": 0.0,
           "cell": "B11",
           "col": 2
@@ -33509,7 +33509,7 @@
           "label": "Column3",
           "group": "",
           "number": "(3)",
-          "binding": "blank_by_design",
+          "binding": "emp.doj",
           "confidence": 0.0,
           "cell": "C11",
           "col": 3
@@ -33519,7 +33519,7 @@
           "label": "and accidents Sickness",
           "group": "",
           "number": "(4)",
-          "binding": "blank_by_design",
+          "binding": "leave.SL",
           "confidence": 0.0,
           "cell": "D11",
           "col": 4
@@ -33529,7 +33529,7 @@
           "label": "Leave Authorized",
           "group": "",
           "number": "(5)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL",
           "confidence": 0.0,
           "cell": "E11",
           "col": 5
@@ -33609,7 +33609,7 @@
           "label": "Date of Discharge",
           "group": "",
           "number": "(13)",
-          "binding": "blank_by_design",
+          "binding": "emp.dol",
           "confidence": 0.0,
           "cell": "M11",
           "col": 13
@@ -33894,7 +33894,7 @@
           "label": "Sickness and accidents",
           "group": "Interruptions",
           "number": "(4)",
-          "binding": "blank_by_design",
+          "binding": "leave.SL",
           "confidence": 0.0,
           "cell": "D10",
           "col": 4
@@ -33904,7 +33904,7 @@
           "label": "Authorised Leave",
           "group": "Interruptions",
           "number": "(5)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL",
           "confidence": 0.0,
           "cell": "E10",
           "col": 5
@@ -33964,7 +33964,7 @@
           "label": "Date from which the worker is allowed leave",
           "group": "",
           "number": "(11)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.from",
           "confidence": 0.0,
           "cell": "K9",
           "col": 11
@@ -33984,7 +33984,7 @@
           "label": "Date of Discharge",
           "group": "Discharged worker",
           "number": "(13)",
-          "binding": "blank_by_design",
+          "binding": "emp.dol",
           "confidence": 0.0,
           "cell": "M10",
           "col": 13
@@ -34004,7 +34004,7 @@
           "label": "Accumulated carry forward leave",
           "group": "",
           "number": "(15)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.closing",
           "confidence": 0.0,
           "cell": "O9",
           "col": 15
@@ -66031,7 +66031,7 @@
           "label": "Number of days of work performed",
           "group": "",
           "number": "(6)",
-          "binding": "blank_by_design",
+          "binding": "month.days_worked",
           "confidence": 0.0,
           "cell": "F11",
           "col": 6
@@ -66051,7 +66051,7 @@
           "label": "Number of days of maternity leave with wages",
           "group": "",
           "number": "(8)",
-          "binding": "blank_by_design",
+          "binding": "leave.ML.availed",
           "confidence": 0.0,
           "cell": "H11",
           "col": 8
@@ -66061,7 +66061,7 @@
           "label": "Number of days leave with wages enjoyed",
           "group": "",
           "number": "(9)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.availed",
           "confidence": 0.0,
           "cell": "I11",
           "col": 9
@@ -66081,7 +66081,7 @@
           "label": "Balance of leave with wages from preceding year",
           "group": "",
           "number": "(11)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.opening",
           "confidence": 0.0,
           "cell": "K11",
           "col": 11
@@ -66091,7 +66091,7 @@
           "label": "Leave with wages earned during the year mentioned in col.4",
           "group": "",
           "number": "(12)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.earned",
           "confidence": 0.0,
           "cell": "L11",
           "col": 12
@@ -66101,7 +66101,7 @@
           "label": "Total of cols. 10 & 11",
           "group": "",
           "number": "(13)",
-          "binding": "blank_by_design",
+          "binding": "op.sum:leave.EL.opening,leave.EL.earned",
           "confidence": 0.0,
           "cell": "M11",
           "col": 13
@@ -66131,7 +66131,7 @@
           "label": "Leave with wages enjoyed From To",
           "group": "",
           "number": "(16)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.dates",
           "confidence": 0.0,
           "cell": "P11",
           "col": 16
@@ -66141,7 +66141,7 @@
           "label": "Balance to credit",
           "group": "",
           "number": "(17)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.closing",
           "confidence": 0.0,
           "cell": "Q11",
           "col": 17
@@ -66181,7 +66181,7 @@
           "label": "Date of discharge",
           "group": "",
           "number": "(21)",
-          "binding": "blank_by_design",
+          "binding": "emp.dol",
           "confidence": 0.0,
           "cell": "U11",
           "col": 21

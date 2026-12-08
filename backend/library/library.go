@@ -252,8 +252,12 @@ var (
 		"date_amount", "particulars_date", "type")
 	rateKeys     = set("basic", "da", "allowances")
 	leaveAccount = set("opening", "earned", "closing")
-	bonusFields  = set("accounting_year", "eligible", "percentage", "amount", "puja_interim_paid", "net_payable", "payment_date", "remarks")
-	accFields    = set("notice_date", "notice_time", "date", "time", "place", "cause", "nature", "activity", "shift", "notice_by", "witnesses",
+	// leaveTaken are the leave facts read from the month's day marks:
+	// days availed, the dates as ranges, and the spell starts / ends. The
+	// type may also be "all" (any leave).
+	leaveTaken  = set("availed", "dates", "from", "to")
+	bonusFields = set("accounting_year", "eligible", "percentage", "amount", "puja_interim_paid", "net_payable", "payment_date", "remarks")
+	accFields   = set("notice_date", "notice_time", "date", "time", "place", "cause", "nature", "activity", "shift", "notice_by", "witnesses",
 		"report_date", "return_date", "days_absent", "shift_dept_occupation")
 	matFields = set("laid_off", "days_employed", "notice_date", "discharge_date", "proof_pregnancy_date", "child_birth_date", "proof_delivery_date",
 		"proof_illness_date", "advance_date", "advance_amount", "subsequent_date", "subsequent_amount", "bonus_date", "bonus_amount",
@@ -302,7 +306,8 @@ func ValidBinding(b string) bool {
 	case "deduct":
 		return len(parts) == 2 && deductKeys[parts[1]]
 	case "leave":
-		return (len(parts) == 2 && leaveKeys[parts[1]]) || (len(parts) == 3 && leaveKeys[parts[1]] && leaveAccount[parts[2]])
+		return (len(parts) == 2 && leaveKeys[parts[1]]) || (len(parts) == 3 && leaveKeys[parts[1]] && (leaveAccount[parts[2]] || leaveTaken[parts[2]])) ||
+			(len(parts) == 3 && parts[1] == "all" && leaveTaken[parts[2]])
 	case "rate":
 		return len(parts) == 2 && rateKeys[parts[1]]
 	case "bonus":

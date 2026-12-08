@@ -1357,6 +1357,10 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 				}
 				if half[day] {
 					painted[mkey{m.EmployeeCode, m.LocationID, m.Period}][mark]++
+					if m.LeaveHalfDay == nil {
+						m.LeaveHalfDay = map[string]string{}
+					}
+					m.LeaveHalfDay[strconv.Itoa(n)] = mark
 				} else {
 					painted[mkey{m.EmployeeCode, m.LocationID, m.Period}][mark] += 2
 				}

@@ -144,6 +144,11 @@ func Fields() []Field {
 			add("leave", "leave."+k+"."+a, false)
 		}
 	}
+	for _, k := range []string{"EL", "CL", "SL", "ML", "other", "all"} {
+		for _, a := range []string{"availed", "dates", "from", "to"} {
+			add("leave", "leave."+k+"."+a, false)
+		}
+	}
 	for _, k := range sortedKeys(rateKeys) {
 		add("rate", "rate."+k, false)
 	}
