@@ -312,6 +312,19 @@ type Dataset struct {
 	// never changed.
 	ParentID   string `json:"parent_id,omitempty"`
 	Provenance string `json:"provenance,omitempty"`
+	// IntakeNotes are values the upload adjusted or could not read in a
+	// column that is not structural (a half-day marker after a date, paise
+	// to three places, a remote location). The file was not rejected for
+	// them; rule DQ-016 lists them on the advisory.
+	IntakeNotes []IntakeNote `json:"intake_notes,omitempty"`
+}
+
+// IntakeNote is one advisory note from reading an upload.
+type IntakeNote struct {
+	Sheet   string `json:"sheet"`
+	Row     int    `json:"row"`
+	Column  string `json:"column"`
+	Message string `json:"message"`
 }
 
 // ---------- format catalogue ----------

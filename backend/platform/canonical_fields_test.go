@@ -104,14 +104,20 @@ func TestUnmaskedIdentifiersRejected(t *testing.T) {
 			t.Fatalf("%s unmasked: %d %s", col, r.Status, r.Body)
 		}
 	}
-	// a bad time and a duplicate maternity row are rejected too
+	// a duplicate maternity row is rejected; a bad accident time is an
+	// intake note (the time is not structural) and does not reject the file
 	acc := xlsxSheet{Name: "Accidents", Rows: [][]string{{"employee_code", "location_name", "period", "date", "time"}, {"L001", "Legacy office", "2026-08", "2026-08-12", "25:00"}}}
 	mat := xlsxSheet{Name: "Maternity", Rows: [][]string{{"employee_code", "location_name", "period", "nominee"},
 		{"L001", "Legacy office", "2026-08", "A"}, {"L001", "Legacy office", "2026-08", "B"}}}
 	wb, _ := writeXLSX(legacyBook(nil, acc, mat))
 	r := c.upload("bad.xlsx", wb)
 	body := string(r.Body)
-	if r.Status != 422 || !strings.Contains(body, "HH:MM") || !strings.Contains(body, "duplicate maternity row") {
+	if r.Status != 422 || strings.Contains(body, "HH:MM") || !strings.Contains(body, "duplicate maternity row") {
 		t.Fatalf("bad accident/maternity %d %s", r.Status, body)
+	}
+	wb, _ = writeXLSX(legacyBook(nil, acc))
+	r = c.upload("badtime.xlsx", wb)
+	if body := string(r.Body); r.Status != 201 || !strings.Contains(body, "HH:MM") || !strings.Contains(body, "intake_notes") {
+		t.Fatalf("bad accident time %d %s", r.Status, body)
 	}
 }
