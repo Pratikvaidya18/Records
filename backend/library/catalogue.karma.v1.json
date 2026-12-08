@@ -8231,7 +8231,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -8560,7 +8560,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -8885,7 +8885,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -9316,7 +9316,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -9444,7 +9444,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -9622,7 +9622,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -9820,7 +9820,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -10049,7 +10049,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -10177,7 +10177,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -10386,7 +10386,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -10534,7 +10534,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -10682,7 +10682,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -10771,7 +10771,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -11000,7 +11000,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -11310,7 +11310,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -12044,7 +12044,7 @@
         },
         {
           "label": "Labour Identification",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -12848,7 +12848,7 @@
         },
         {
           "label": "Labour Identification",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A9"
         }
       ],
@@ -13293,7 +13293,7 @@
         },
         {
           "label": "Labour Identification Number(LIN)/Registration Number of Estb",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         }
       ],
@@ -13476,7 +13476,7 @@
         },
         {
           "label": "Labour Identification Number (LIN) period workers)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -13701,7 +13701,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -13930,7 +13930,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -14089,7 +14089,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -14328,7 +14328,7 @@
         },
         {
           "label": "Labour Identification Number (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         },
         {
@@ -14558,7 +14558,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -14787,7 +14787,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -14877,7 +14877,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -15030,12 +15030,12 @@
         },
         {
           "label": "Registration No. (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
           "label": "Year",
-          "binding": "blank_by_design",
+          "binding": "calc.period_year",
           "cell": "A9"
         }
       ],
@@ -16448,7 +16448,7 @@
         },
         {
           "label": "Registration No. of the establishment (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -16600,12 +16600,12 @@
         },
         {
           "label": "Registration No. (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
           "label": "Year",
-          "binding": "blank_by_design",
+          "binding": "calc.period_year",
           "cell": "A9"
         }
       ],
@@ -17711,7 +17711,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -18114,7 +18114,7 @@
         },
         {
           "label": "Labour Identification Number (LIN) period",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -18732,7 +18732,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -19532,7 +19532,7 @@
         },
         {
           "label": "Registration No. of the establishment (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -20596,7 +20596,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -20755,7 +20755,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -21108,7 +21108,7 @@
         },
         {
           "label": "Labour Identification Number (LIN) period workers)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -21387,7 +21387,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -22006,7 +22006,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -22379,7 +22379,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -22529,12 +22529,12 @@
         },
         {
           "label": "Registration No. (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
           "label": "Year",
-          "binding": "blank_by_design",
+          "binding": "calc.period_year",
           "cell": "A9"
         }
       ],
@@ -22718,7 +22718,7 @@
         },
         {
           "label": "Labour Identification Number (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A11"
         }
       ],
@@ -23317,7 +23317,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -23832,7 +23832,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -24107,12 +24107,12 @@
         },
         {
           "label": "Registration No. (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
           "label": "Year",
-          "binding": "blank_by_design",
+          "binding": "calc.period_year",
           "cell": "A9"
         }
       ],
@@ -25082,7 +25082,7 @@
         },
         {
           "label": "Labour Identification Number (LIN) period workers)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -25217,7 +25217,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -25586,12 +25586,12 @@
         },
         {
           "label": "Registration No. (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
           "label": "Year",
-          "binding": "blank_by_design",
+          "binding": "calc.period_year",
           "cell": "A9"
         }
       ],
@@ -25974,7 +25974,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -27095,7 +27095,7 @@
         },
         {
           "label": "Labour Identification Number (LIN)/Registration",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         }
       ],
@@ -27279,7 +27279,7 @@
         },
         {
           "label": "Labour Identification Number (LIN/Registration No.) period piece",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -27650,7 +27650,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -29270,7 +29270,7 @@
         },
         {
           "label": "Labour Identification Number (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         },
         {
@@ -30705,12 +30705,12 @@
         },
         {
           "label": "Registration No. (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
           "label": "Year",
-          "binding": "blank_by_design",
+          "binding": "calc.period_year",
           "cell": "A9"
         }
       ],
@@ -31084,7 +31084,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -31264,7 +31264,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -31423,7 +31423,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -31602,7 +31602,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -31955,7 +31955,7 @@
         },
         {
           "label": "Labour Identification Number (LIN) period workers)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -32234,7 +32234,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -32579,7 +32579,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -34094,12 +34094,12 @@
         },
         {
           "label": "Registration No. (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
           "label": "Year",
-          "binding": "blank_by_design",
+          "binding": "calc.period_year",
           "cell": "A9"
         }
       ],
@@ -34588,7 +34588,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -35142,7 +35142,7 @@
         },
         {
           "label": "Labour Identification Number (LIN) / Registration",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         }
       ],
@@ -35355,7 +35355,7 @@
         },
         {
           "label": "Labour Identification Number(LIN) / Registration",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -35633,7 +35633,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -35902,7 +35902,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -36050,7 +36050,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -36358,7 +36358,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -36696,7 +36696,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -36976,7 +36976,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -37285,7 +37285,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -38889,7 +38889,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -39311,7 +39311,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -39499,7 +39499,7 @@
         },
         {
           "label": "Labour Identification Number (LIN) period piece",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -39784,7 +39784,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -39932,7 +39932,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -40031,7 +40031,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -40876,7 +40876,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -41630,7 +41630,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -41938,7 +41938,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -42369,7 +42369,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -43496,7 +43496,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -46737,7 +46737,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -46885,7 +46885,7 @@
         },
         {
           "label": "Registration No./LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -48712,7 +48712,7 @@
         },
         {
           "label": "Registration Number of the establishment (LIN/UIN Number",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -48895,7 +48895,7 @@
         },
         {
           "label": "Labour Identification Number (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         },
         {
@@ -49084,7 +49084,7 @@
         },
         {
           "label": "Labour Identification Number (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         },
         {
@@ -49720,7 +49720,7 @@
         },
         {
           "label": "Labour Identification Number (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -49934,7 +49934,7 @@
         },
         {
           "label": "Labour Identification Number (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -50881,7 +50881,7 @@
         },
         {
           "label": "Registration No. of the establishment (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         },
         {
@@ -51687,7 +51687,7 @@
         },
         {
           "label": "Registration No. of the establishment (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A9"
         },
         {
@@ -53123,7 +53123,7 @@
         },
         {
           "label": "Registration No. of the establishment (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A9"
         },
         {
@@ -53722,7 +53722,7 @@
         },
         {
           "label": "Registration Number of the establishment (Labour Identification",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -54771,7 +54771,7 @@
         },
         {
           "label": "Labour Identification Number (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -54965,7 +54965,7 @@
         },
         {
           "label": "Labour Identification Number (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         },
         {
@@ -55153,7 +55153,7 @@
         },
         {
           "label": "Labour Identification Number (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -55352,7 +55352,7 @@
         },
         {
           "label": "Labour Identification Number (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A11"
         },
         {
@@ -55948,7 +55948,7 @@
         },
         {
           "label": "Labour Identification Number (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         },
         {
@@ -56923,7 +56923,7 @@
         },
         {
           "label": "Labour Identification Number (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         }
       ],
@@ -57349,7 +57349,7 @@
         },
         {
           "label": "Registration number of the establishment (Labour Identification",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -57985,7 +57985,7 @@
         },
         {
           "label": "Labour Identification Number (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         },
         {
@@ -58204,7 +58204,7 @@
         },
         {
           "label": "Labour Identification Number (LIN) (if available)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         },
         {
@@ -58392,7 +58392,7 @@
         },
         {
           "label": "Labour Identification Number (LIN) (if available)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -59607,7 +59607,7 @@
         },
         {
           "label": "Labour Identification Number (LIN)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -61303,7 +61303,7 @@
         },
         {
           "label": "Labour Identification Number (LIN) period workers)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -62418,7 +62418,7 @@
         },
         {
           "label": "LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         }
       ],
@@ -62960,7 +62960,7 @@
         },
         {
           "label": "LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -63171,7 +63171,7 @@
         },
         {
           "label": "LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A7"
         }
       ],
@@ -63937,7 +63937,7 @@
         },
         {
           "label": "LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {
@@ -64486,7 +64486,7 @@
         },
         {
           "label": "LIN",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A8"
         },
         {

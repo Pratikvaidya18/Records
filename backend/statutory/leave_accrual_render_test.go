@@ -72,3 +72,32 @@ func TestOSHFormXVFullColumns(t *testing.T) {
 		}
 	}
 }
+
+// The accident register's Year and Registration No. (LIN) header fields print
+// the wage period's year and the location's LIN (blank before: staging df35729).
+func TestAccidentRegisterYearAndLIN(t *testing.T) {
+	e := libEntry(t, "karma-lc-central-code-oshwc-xix-register-of-accidents-and-dangerous-occu")
+	req := syntheticRequest(e)
+	req.Location.Registrations = map[string]string{"lin": "1-2345-6789-0"}
+	res, err := htmlRenderer().Render(context.Background(), req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := flat(string(res.PDF))
+	for _, want := range []string{"1-2345-6789-0", "2026"} {
+		if !strings.Contains(h, want) {
+			t.Errorf("Form XIX header lacks %q", want)
+		}
+	}
+	m, err := buildModel(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, hf := range m.Header {
+		got[hf.Label] = hf.Value
+	}
+	if got["Year"] != "2026" || got["Registration No. (LIN)"] != "1-2345-6789-0" {
+		t.Fatalf("header %v", got)
+	}
+}

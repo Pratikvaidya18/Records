@@ -246,7 +246,7 @@ var (
 	calcKeys   = set("serial", "period", "total_earnings", "total_deductions", "basic_da",
 		"age", "age_sex", "name_address", "period_from", "period_to", "period_wages", "ot_hours_wages", "count_men", "count_women",
 		"period_from_to", "allowances", "home_state_district", "displacement_paid", "journey_paid",
-		"year_days_worked", "year_salary_wage", "cal_year_days_worked")
+		"year_days_worked", "year_salary_wage", "cal_year_days_worked", "period_year")
 	eventKinds  = set("fines", "damages", "advances", "recoveries")
 	eventFields = set("date", "amount", "particulars", "installment", "showed_cause", "heard_by", "first_recovery", "last_recovery", "repaid", "realised_on",
 		"date_amount", "particulars_date", "type")

@@ -202,6 +202,10 @@ func (r *resolver) header(b string) (string, int) {
 		return r.periodTxt, resOK
 	case b == "calc.period_from" && r.year == 0, b == "calc.period_to" && r.year == 0, b == "calc.period_from_to" && r.year == 0:
 		return "", resBlank
+	case b == "calc.period_year" && r.year == 0:
+		return "", resBlank
+	case b == "calc.period_year":
+		return strconv.Itoa(r.year), resOK
 	case b == "calc.period_from":
 		return fmt.Sprintf("01-%02d-%04d", int(r.month), r.year), resOK
 	case b == "calc.period_to":

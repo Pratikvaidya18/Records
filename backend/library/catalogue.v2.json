@@ -17364,7 +17364,7 @@
         },
         {
           "label": "LIN:",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A9"
         }
       ],
@@ -17953,7 +17953,7 @@
         },
         {
           "label": "LIN:",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A9"
         },
         {
@@ -75645,7 +75645,7 @@
         },
         {
           "label": "LIN:",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A16"
         },
         {
@@ -75854,7 +75854,7 @@
         },
         {
           "label": "LIN:",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         },
         {

@@ -61,7 +61,7 @@ var fieldLabels = map[string]string{
 	"calc.serial": "Serial number", "calc.period": "Wage period (month and year)", "calc.total_earnings": "Total earnings (computed)",
 	"calc.total_deductions": "Total deductions (computed)", "calc.basic_da": "Basic + DA (computed)", "calc.age": "Age in years",
 	"calc.age_sex": "Age and sex", "calc.name_address": "Name and address", "calc.period_from": "Wage period from", "calc.period_to": "Wage period to",
-	"calc.period_from_to": "Wage period (from – to)", "calc.allowances": "Allowances (sum supplied)", "calc.count_men": "Number of men employed",
+	"calc.period_from_to": "Wage period (from – to)", "calc.period_year": "Year (calendar year of the wage period)", "calc.allowances": "Allowances (sum supplied)", "calc.count_men": "Number of men employed",
 	"calc.count_women": "Number of women employed", "calc.period_wages": "Wage period and wages payable", "calc.ot_hours_wages": "Overtime hours and wages",
 	"loc.name": "Location (site) name", "loc.establishment": "Name of the establishment (employer and site)", "loc.establishment_address": "Name and address of the establishment", "loc.address": "Establishment address", "loc.state": "State", "loc.city": "City",
 	"loc.principal_employer": "Principal employer", "loc.contractor": "Contractor", "loc.nature_of_work": "Nature of work",
@@ -167,7 +167,7 @@ func Fields() []Field {
 	for _, f := range sortedKeys(locFields) {
 		add("loc", "loc."+f, true)
 	}
-	for _, k := range []string{"se", "pf_code", "esi_code", "factory_licence", "clra_licence"} {
+	for _, k := range []string{"se", "pf_code", "esi_code", "factory_licence", "clra_licence", "lin"} {
 		add("loc", "loc.registrations."+k, true)
 	}
 	add("org", "org.name", true)

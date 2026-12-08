@@ -81,7 +81,7 @@ var (
 		{"leave_sl_opening", "SL", "opening"}, {"leave_sl_earned", "SL", "earned"}, {"leave_sl_closing", "SL", "closing"},
 		{"leave_other_opening", "other", "opening"}, {"leave_other_earned", "other", "earned"}, {"leave_other_closing", "other", "closing"}}
 	leaveColumns = []struct{ col, key string }{{"leave_el", "EL"}, {"leave_cl", "CL"}, {"leave_sl", "SL"}, {"leave_ml", "ML"}, {"leave_other", "other"}}
-	locRegCols   = []struct{ col, key string }{{"reg_se", "se"}, {"reg_factory_licence", "factory_licence"}, {"reg_clra_licence", "clra_licence"}, {"reg_pf_code", "pf_code"}, {"reg_esi_code", "esi_code"}, {"reg_pe_site_code", "pe_site_code"}}
+	locRegCols   = []struct{ col, key string }{{"reg_se", "se"}, {"reg_factory_licence", "factory_licence"}, {"reg_clra_licence", "clra_licence"}, {"reg_pf_code", "pf_code"}, {"reg_esi_code", "esi_code"}, {"reg_pe_site_code", "pe_site_code"}, {"reg_lin", "lin"}}
 )
 
 var inputSheets = buildInputSheets()
@@ -111,6 +111,8 @@ func buildInputSheets() []sheetSpec {
 		{Name: "reg_pf_code", Req: "optional", Kind: kText},
 		{Name: "reg_esi_code", Req: "optional", Kind: kText},
 		{Name: "reg_pe_site_code", Req: "optional", Kind: kText, Help: "Principal employer's site code at a contractor_site (rule CONT-096)."},
+		{Name: "reg_lin", Req: "optional", Kind: kText, Help: "Labour Identification Number (LIN, Shram Suvidha). Printed as the registration number on the Labour Code registers that ask for the LIN."},
+		{Name: "mw_zone", Req: "optional", Kind: kText, Example: "Zone I", Help: "Minimum-wage zone as the state notification names it (e.g. Zone I, Zone A). Without it the zone-wise minimum-wage checks cannot run for this place."},
 		{Name: "weekly_off", Req: "optional", Kind: kText, Example: "6-day", Help: "5-day (Saturday and Sunday), 6-day (Sunday), or staggered. Needed when the client sends a leave register and no day-by-day attendance."},
 		{Name: "weekly_off_day", Req: "optional", Kind: kText, Example: "Wednesday", Help: "For a staggered week, the day that is usually off."},
 	}}
@@ -459,7 +461,7 @@ func datasetToSheets(ds workforce.Dataset, locs []workforce.Location) []xlsxShee
 		}
 		v := map[string]string{"location_name": l.Name, "state": l.State, "city": l.City, "address": l.Address, "zone": l.Zone, "pin": l.PIN,
 			"establishment_types": strings.Join(l.EstablishmentTypes, ";"), "principal_employer": l.PrincipalEmployer, "contractor": l.Contractor,
-			"nature_of_work": l.NatureOfWork, "manager_name": l.ManagerName}
+			"nature_of_work": l.NatureOfWork, "manager_name": l.ManagerName, "mw_zone": l.MWZone}
 		if l.Headcount > 0 {
 			v["headcount"] = strconv.Itoa(l.Headcount)
 		}
@@ -1046,7 +1048,7 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 			}
 			l := workforce.Location{Name: name, State: v["state"], City: v["city"], Address: v["address"], Zone: v["zone"], PIN: v["pin"],
 				PrincipalEmployer: v["principal_employer"], Contractor: v["contractor"], NatureOfWork: v["nature_of_work"], ManagerName: v["manager_name"],
-				WeeklyOff: v["weekly_off"], WeeklyOffDay: v["weekly_off_day"]}
+				WeeklyOff: v["weekly_off"], WeeklyOffDay: v["weekly_off_day"], MWZone: v["mw_zone"]}
 			if v["establishment_types"] != "" {
 				l.EstablishmentTypes = strings.Split(v["establishment_types"], ";")
 			}
