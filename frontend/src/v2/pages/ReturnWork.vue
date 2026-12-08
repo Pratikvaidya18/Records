@@ -260,6 +260,8 @@ watch(rid, load);
                 <input v-model="values[f.id]" :disabled="!canWrite" :inputmode="f.kind === 'number' ? 'decimal' : null" :placeholder="f.kind === 'date' ? 'DD-MM-YYYY' : f.kind === 'year' ? 'YYYY' : f.kind === 'yesno' ? 'Yes / No / N.A. (details)' : ''"
                   :list="f.kind === 'yesno' ? 'wb-yesno' : null" :aria-invalid="issues[f.id] ? 'true' : null" :aria-label="f.label" @input="changed" />
                 <small v-if="prefilled(f.id)" class="r-wb-src"><span class="r-badge r-teal">From your data</span><span v-if="edited(f.id)" class="r-badge r-outline">changed</span> {{ prefilled(f.id).source }}</small>
+                <small v-else-if="d.not_prefilled?.[f.id]" class="r-wb-src" data-entry="missing"><span class="r-badge r-outline">Enter by hand</span> Not in your data: {{ d.not_prefilled[f.id] }}</small>
+                <small v-else-if="(d.hand_entered || []).includes(f.id)" class="r-wb-src" data-entry="hand"><span class="r-badge r-outline">Enter by hand</span> Records holds no data for this item.</small>
                 <small v-if="f.hint && !g.grid" class="r-muted">{{ f.hint }}</small>
                 <span v-if="issues[f.id]" class="r-field-error">{{ issues[f.id] }}</span>
               </label>

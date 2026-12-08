@@ -2,6 +2,7 @@ package platform
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -109,5 +110,89 @@ func TestWorkbenchAnnualReturnEmployment(t *testing.T) {
 	}
 	if pre["AB34"].Value != "4" {
 		t.Errorf("AB34: %+v", pre["AB34"])
+	}
+}
+
+// Sections F-I of the Labour Code annual return: exits by recorded reason,
+// maternity, bonus paid in the year and accidents, all from the dataset.
+func TestWorkbenchAnnualReturnSectionsFI(t *testing.T) {
+	emps := []workforce.Employee{
+		{Code: "E1", Gender: "M", DOB: "1990-01-01", DOL: "2026-03-10", TerminationReason: "Dismissed for misconduct"},
+		{Code: "E2", Gender: "M", DOB: "1990-01-01", DOL: "2026-04-30", TerminationReason: "Retrenchment"},
+		{Code: "E3", Gender: "F", DOB: "1990-01-01", DOL: "2026-06-15", TerminationReason: "Resigned"},
+		{Code: "E4", Gender: "F", DOB: "1990-01-01", DOL: "2026-07-31", TerminationReason: "Services terminated"},
+		{Code: "E5", Gender: "F", DOB: "1990-01-01"},
+		{Code: "E6", Gender: "F", DOB: "1990-01-01", DOL: "2025-12-31", TerminationReason: "Dismissed"}, // left before the year
+	}
+	rec := func(code, period string) workforce.MonthRecord {
+		return workforce.MonthRecord{EmployeeCode: code, LocationID: "L1", Period: period}
+	}
+	r5 := rec("E5", "2026-05")
+	r5.Attendance = []string{"ML", "ML"}
+	r5.Maternity = &workforce.MaternityCase{BonusDate: "2026-05-20", BonusAmount: "3500.00"}
+	r4 := rec("E4", "2026-02")
+	r4.LeaveDays = map[string]string{"ML": "0"}
+	r1 := rec("E1", "2026-02")
+	r1.Accidents = []workforce.Accident{{Date: "2026-02-03", DaysAbsent: "1"}, {Date: "2026-02-20", ReturnDate: "2026-02-25"}}
+	b := rec("E2", "2026-01")
+	b.Bonus = &workforce.BonusCase{AccountingYear: "2024-25", Eligible: "Y", PujaInterimPaid: "1000.00", NetPayable: "5997.20", PaymentDate: "2025-10-15"} // paid before the year
+	recs := []workforce.MonthRecord{r1, rec("E2", "2026-02"), rec("E3", "2026-02"), r4, r5, rec("E6", "2026-01")}
+	bonusRecs := []workforce.MonthRecord{b,
+		{EmployeeCode: "E5", LocationID: "L1", Period: "2026-10", Bonus: &workforce.BonusCase{AccountingYear: "2025-26", Eligible: "Y", NetPayable: "7000.00", PaymentDate: "2026-10-20"}},
+		{EmployeeCode: "E3", LocationID: "L1", Period: "2026-10", Bonus: &workforce.BonusCase{AccountingYear: "2025-26", Eligible: "Y", PujaInterimPaid: "500.00", NetPayable: "4500.50", PaymentDate: "2026-11-02"}},
+		{EmployeeCode: "E4", LocationID: "L1", Period: "2026-10", Bonus: &workforce.BonusCase{AccountingYear: "2025-26", Eligible: "N"}},
+	}
+	ds := &workforce.Dataset{Name: "synthetic", Employees: emps, Months: append(append([]workforce.MonthRecord{}, recs...), bonusRecs...)}
+	var months []string
+	for m := 1; m <= 12; m++ {
+		months = append(months, fmt.Sprintf("2026-%02d", m))
+	}
+	for _, id := range []string{"C-OSH-XVII", "C-SS-XXIII"} {
+		f := wbtSchemaForm(t, id)
+		d := &wbData{loc: workforce.Location{ID: "L1", Name: "Site"}, ds: ds, months: months, end: time.Date(2026, 12, 31, 0, 0, 0, 0, time.UTC),
+			emps: map[string]workforce.Employee{}, records: recs}
+		for _, e := range emps {
+			d.emps[e.Code] = e
+		}
+		pre, why, _ := wbComputePrefill(f, d)
+		want := map[string]string{
+			"F. The Industrial Relations: — Dismissed":                                                      "1",
+			"F. The Industrial Relations: — Retrenched":                                                     "1",
+			"F. The Industrial Relations: — Discharged /Terminated or Removed":                              "1",
+			"F. The Industrial Relations: — Grand Total":                                                    "3",
+			"G. Details pertaining to maternity benefit: — No. of female employees":                         "4",
+			"G. Details pertaining to maternity benefit: — No. of female employees availed maternity leave": "1",
+			"G. Details pertaining to maternity benefit: — No. of female employees paid medical bonus":      "1",
+			"H. Details of payment of bonus: — No. of employees covered under the Bonus provision":          "2",
+			"H. Details of payment of bonus: — Total amount of bonus actually paid":                         "12000.50",
+			"H. Details of payment of bonus: — Date on which the Bonus paid":                                "02-11-2026, 20-10-2026",
+			"I. Details of accidents, dangerous occurrence and notifiable diseases: — Total number of accidents by which a person injured is prevented from working for a period of 48 hours or more as per section 10 of the OSH&WC Code, 2020.": "1",
+		}
+		found := 0
+		for _, fl := range f.Fields {
+			w, ok := want[fl.Label]
+			if !ok {
+				continue
+			}
+			found++
+			if pre[fl.ID].Value != w {
+				t.Errorf("%s %s %q: %q (why %q), want %q", id, fl.ID, fl.Label, pre[fl.ID].Value, why[fl.ID], w)
+			}
+		}
+		if found != len(want) {
+			t.Errorf("%s: %d of %d labels found", id, found, len(want))
+		}
+	}
+	// A leaver without a recorded reason: the exit counts are left to the
+	// user, with the reason.
+	emps[3].TerminationReason = ""
+	f := wbtSchemaForm(t, "C-OSH-XVII")
+	d := &wbData{loc: workforce.Location{ID: "L1"}, ds: ds, months: months, end: time.Date(2026, 12, 31, 0, 0, 0, 0, time.UTC), emps: map[string]workforce.Employee{}, records: recs}
+	for _, e := range emps {
+		d.emps[e.Code] = e
+	}
+	pre, why, _ := wbComputePrefill(f, d)
+	if _, ok := pre["W65"]; ok || !strings.Contains(why["W65"], "reason for leaving not recorded for 1") {
+		t.Errorf("W65 with a leaver without reason: %+v %q", pre["W65"], why["W65"])
 	}
 }
