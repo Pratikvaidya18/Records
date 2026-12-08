@@ -84,20 +84,13 @@ func leaveTaken(m *workforce.MonthRecord, typ, field string) (string, bool) {
 	}
 	spells := leaveSpells(m, typ)
 	if field == "availed" {
-		if len(spells) == 0 {
-			if v := m.LeaveDays[typ]; v != "" { // counts without day marks
-				return v, true
-			}
-			return "", true
+		if typ == "all" || typ == "authorised" || typ == "other" {
+			return leaveGroupAvailed(m, typ), true
 		}
-		halves := 0
-		for _, s := range spells {
-			halves += 2*(s.to-s.from+1) - len(s.halfs)
+		if len(spells) == 0 { // counts supplied without day marks
+			return m.LeaveDays[typ], true
 		}
-		if halves%2 == 0 {
-			return strconv.Itoa(halves / 2), true
-		}
-		return fmt.Sprintf("%d.5", halves/2), true
+		return halfDays(spellHalves(spells)), true
 	}
 	date := func(n int) string { return fmt.Sprintf("%02d-%s-%s", n, m.Period[5:7], m.Period[:4]) }
 	var parts []string
@@ -123,4 +116,56 @@ func leaveTaken(m *workforce.MonthRecord, typ, field string) (string, bool) {
 		}
 	}
 	return strings.Join(parts, "; "), true
+}
+
+func spellHalves(spells []leaveSpell) int {
+	halves := 0
+	for _, s := range spells {
+		halves += 2*(s.to-s.from+1) - len(s.halfs)
+	}
+	return halves
+}
+
+func halfDays(halves int) string {
+	if halves%2 == 0 {
+		return strconv.Itoa(halves / 2)
+	}
+	return fmt.Sprintf("%d.5", halves/2)
+}
+
+// leaveGroupAvailed adds, for each leave type a group (all, authorised,
+// other) covers, the days marked on the muster or, for a type with no day
+// marks, its count from LeaveDays. "" when there is neither.
+func leaveGroupAvailed(m *workforce.MonthRecord, group string) string {
+	marked := map[string]int{} // half days per type from the day marks
+	for n := 1; n <= len(m.Attendance); n++ {
+		if mark, half := leaveDayType(m, n); leaveTypeMatches(group, mark) {
+			if half {
+				marked[mark]++
+			} else {
+				marked[mark] += 2
+			}
+		}
+	}
+	halves, any := 0, len(marked) > 0
+	for _, h := range marked {
+		halves += h
+	}
+	extra := 0.0
+	for k, v := range m.LeaveDays {
+		k = strings.ToUpper(strings.TrimSpace(k))
+		if k == "" || notLeave[k] || !leaveTypeMatches(group, k) || marked[k] > 0 {
+			continue
+		}
+		if f, err := strconv.ParseFloat(strings.TrimSpace(v), 64); err == nil && f > 0 {
+			extra, any = extra+f, true
+		}
+	}
+	if !any {
+		return ""
+	}
+	if extra == 0 {
+		return halfDays(halves)
+	}
+	return strconv.FormatFloat(float64(halves)/2+extra, 'f', -1, 64)
 }

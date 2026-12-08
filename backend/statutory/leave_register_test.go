@@ -26,16 +26,23 @@ func TestLeaveTaken(t *testing.T) {
 		{"CL", "availed", "1.5"},
 		{"CL", "dates", "12-09-2026 (half day 12); 20-09-2026"},
 		{"CL", "from", "12-09-2026; 20-09-2026"},
-		{"all", "availed", "5.5"},
+		{"all", "availed", "9.5"}, // 5.5 marked + ML 4 given as a count
 		{"all", "to", "05-09-2026; 12-09-2026; 21-09-2026"},
 		{"other", "availed", ""},
-		{"authorised", "availed", "4.5"}, // all leave except sickness (OSH Form XX)
+		{"authorised", "availed", "8.5"}, // all leave except sickness (OSH Form XX): 4.5 marked + ML 4
 		{"authorised", "dates", "03-09-2026 to 05-09-2026; 12-09-2026 (half day 12); 20-09-2026"},
 		{"ML", "availed", "4"}, // count supplied without day marks
 	} {
 		got, ok := leaveTaken(m, c.typ, c.field)
 		if !ok || got != c.want {
 			t.Errorf("leave.%s.%s = %q, want %q", c.typ, c.field, got, c.want)
+		}
+	}
+	// counts without day marks: a group adds its types
+	c := &workforce.MonthRecord{Period: "2026-09", LeaveDays: map[string]string{"SL": "2", "EL": "3", "CL": "0.5"}}
+	for typ, want := range map[string]string{"authorised": "3.5", "all": "5.5", "other": "", "EL": "3"} {
+		if got, _ := leaveTaken(c, typ, "availed"); got != want {
+			t.Errorf("counts only: leave.%s.availed = %q, want %q", typ, got, want)
 		}
 	}
 	if _, ok := leaveTaken(m, "EL", "opening"); ok {
