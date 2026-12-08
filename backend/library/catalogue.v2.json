@@ -86018,7 +86018,7 @@
         },
         {
           "label": "Full Name",
-          "binding": "blank_by_design"
+          "binding": "emp.name"
         },
         {
           "label": "Emp Code:",

@@ -69,7 +69,13 @@ func TestWageSlipsOneWorkerPerPage(t *testing.T) {
 // The Karnataka employee ID card prints the worker's full name (the source
 // shows "Full Name" as a field; it was read as a title line and left blank).
 func TestEmployeeIDCardPrintsName(t *testing.T) {
-	e := libEntry(t, "se-karnataka-employee-id-card-format")
+	for _, id := range []string{"se-karnataka-employee-id-card-format", "se-maharashtra-employee-id-format-1"} {
+		t.Run(id, func(t *testing.T) { idCardPrintsName(t, id) })
+	}
+}
+
+func idCardPrintsName(t *testing.T, id string) {
+	e := libEntry(t, id)
 	req := syntheticRequest(e)
 	res, err := htmlRenderer().Render(context.Background(), req)
 	if err != nil {
