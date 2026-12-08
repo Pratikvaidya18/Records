@@ -1,0 +1,60 @@
+package platform
+
+import (
+	"strings"
+	"testing"
+)
+
+// A consultant preparer who opens a client they are not named on gets one
+// clear answer (not_assigned, with the rule) instead of "choose a client"
+// or "not found"; an administrator assigns them in one call, after which
+// they upload, validate and produce registers for every assigned client.
+func TestConsultantPreparerAssignedToSeveralClients(t *testing.T) {
+	e, textiles, retail := consultantClients(t)
+	adm := e.login(ConsultantDemoPersonas[0].Email, DemoPassword)
+	prep := e.login(ConsultantDemoPersonas[1].Email, DemoPassword)
+	pid := prep.do("GET", "/me", nil).json(t)["user"].(map[string]any)["id"].(string)
+
+	// Not yet named on Retail.
+	if r := prep.do("PUT", "/me/context", map[string]any{"entity_id": retail}); r.Status != 403 || r.json(t)["code"] != "not_assigned" ||
+		!strings.Contains(string(r.Body), "names them as preparer or reviewer") {
+		t.Fatalf("switch to an unassigned client: %d %s", r.Status, r.Body)
+	}
+	if r := prep.doTab(retail, "POST", "/bundles", map[string]any{"period_from": "2026-09", "period_to": "2026-09"}); r.Status != 403 || r.json(t)["code"] != "not_assigned" {
+		t.Fatalf("produce in an unassigned tab: %d %s", r.Status, r.Body)
+	}
+	// One action assigns them; nothing else on the engagement changes.
+	before := adm.do("GET", "/clients/"+retail, nil).json(t)["engagement"].(map[string]any)
+	r := adm.do("PUT", "/clients/"+retail+"/preparer", map[string]any{"preparer_id": pid})
+	if r.Status != 200 {
+		t.Fatalf("assign preparer: %d %s", r.Status, r.Body)
+	}
+	after := r.json(t)
+	if after["preparer_id"] != pid || after["scope"] != before["scope"] || after["start_date"] != before["start_date"] {
+		t.Fatalf("assign changed more than the preparer: before %v after %v", before, after)
+	}
+	if r := prep.do("PUT", "/clients/"+retail+"/preparer", map[string]any{"preparer_id": pid}); r.Status != 403 {
+		t.Fatalf("a preparer cannot assign: %d", r.Status)
+	}
+	if r := adm.do("PUT", "/clients/"+retail+"/preparer", map[string]any{"preparer_id": "usr_nobody"}); r.Status != 422 {
+		t.Fatalf("unknown preparer: %d %s", r.Status, r.Body)
+	}
+	prep = e.login(ConsultantDemoPersonas[1].Email, DemoPassword)
+	for _, c := range []string{textiles, retail} {
+		ds := prep.doTab(c, "GET", "/datasets", nil).json(t)["datasets"].([]any)
+		if len(ds) == 0 {
+			t.Fatalf("[%s] no dataset visible", c)
+		}
+		id := ds[0].(map[string]any)["id"].(string)
+		if r := prep.doTab(c, "POST", "/validations", map[string]any{"dataset_id": id}); r.Status != 200 {
+			t.Errorf("[%s] validate %d %s", c, r.Status, r.Body)
+		}
+		if r := prep.doTab(c, "POST", "/bundles", map[string]any{"dataset_id": id, "period_from": "2026-09", "period_to": "2026-09"}); r.Status != 202 {
+			t.Errorf("[%s] produce %d %s", c, r.Status, r.Body)
+		}
+	}
+	// The rule is visible in the context the UI reads.
+	if ctx := prep.do("GET", "/me/context", nil).json(t); ctx["not_assigned"] == nil {
+		t.Error("context should carry not_assigned")
+	}
+}
