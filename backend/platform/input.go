@@ -603,11 +603,20 @@ type parsedUpload struct {
 	months    []workforce.MonthRecord
 	empRows   []int
 	monthRows []int
+	// notes are intake notes: values adjusted or not read in advisory
+	// columns. They are saved on the dataset and listed by rule DQ-016.
+	notes []uploadError
 }
 
 func (p *parsedUpload) employeesRow(i int) int { return p.empRows[i] }
 
-type errList struct{ list []uploadError }
+// errList holds the errors that reject an upload and the notes that do
+// not. A note is a value that was adjusted or not read in a column that is
+// not structural. The dataset is saved and the advisory lists the note.
+type errList struct {
+	list  []uploadError
+	notes []uploadError
+}
 
 func (e *errList) add(sheet string, row int, col, format string, a ...any) {
 	if len(e.list) < maxUploadErrors {
@@ -615,8 +624,81 @@ func (e *errList) add(sheet string, row int, col, format string, a ...any) {
 	}
 }
 
+const maxIntakeNotes = 2000
+
+func (e *errList) note(sheet string, row int, col, format string, a ...any) {
+	if len(e.notes) < maxIntakeNotes {
+		e.notes = append(e.notes, uploadError{Sheet: sheet, Row: row, Column: col, Message: fmt.Sprintf(format, a...)})
+	}
+}
+
+// structuralColumn is a column without which a row cannot be placed or a
+// wage register cannot be written: the employee code, the location, the
+// wage month, and the gross, deductions and net pay of a wage row. The
+// Locations sheet is the establishment master, so all of it is structural.
+// Every other column is advisory: a missing or unreadable value is a note.
+func structuralColumn(sheet, col string) bool {
+	if strings.EqualFold(sheet, "Locations") {
+		return true
+	}
+	switch col {
+	case "employee_code", "location_name", "period":
+		return true
+	}
+	if strings.EqualFold(sheet, "Monthly") {
+		switch col {
+		case "gross", "total_deductions", "net_paid":
+			return true
+		}
+	}
+	return false
+}
+
 // normCell validates and normalises one cell according to its column spec.
 func normCell(c colSpec, x xcell) (string, string) {
+	v, msg, _ := normCellNote(c, x)
+	return v, msg
+}
+
+// normCellNote is normCell plus an intake note: the value was read, but
+// something was set aside or adjusted (a half-day marker after a date,
+// paise to three places). The note goes to the advisory; it is not an error.
+func normCellNote(c colSpec, x xcell) (string, string, string) {
+	v, msg := normCellStrict(c, x)
+	if msg == "" || x.Formula || x.Error {
+		return v, msg, ""
+	}
+	raw := strings.TrimSpace(x.V)
+	switch c.Kind {
+	case kDate:
+		if x.Numeric {
+			// A date-time serial (46340.5): the day is the whole part.
+			if f, err := strconv.ParseFloat(raw, 64); err == nil && f >= 1 && f < 2958466 && f != math.Trunc(f) {
+				if d, ok := excelSerialDate(strconv.FormatFloat(math.Trunc(f), 'f', 0, 64)); ok {
+					return d, "", "date-time " + raw + " read as " + d + ": the time of day was set aside"
+				}
+			}
+			return v, msg, ""
+		}
+		if d, note, bad := lenientDate(raw); bad == "" {
+			return d, "", note
+		}
+	case kMoney:
+		if p, note, ok := lenientAmount(raw); ok {
+			return fmtMoney(p), "", note
+		}
+	case kQty:
+		if p, note, ok := lenientAmount(raw); ok && p >= 0 {
+			s := fmtMoney(p)
+			s = strings.TrimSuffix(strings.TrimRight(s, "0"), ".")
+			return s, "", note
+		}
+	}
+	return v, msg, ""
+}
+
+// normCellStrict is the template's exact reading of one cell.
+func normCellStrict(c colSpec, x xcell) (string, string) {
 	if x.Formula {
 		return "", "formulas are not accepted; paste values only"
 	}
@@ -816,7 +898,11 @@ func readSheet(sh sheetSpec, raw rawSheet, el *errList) []sheetRow {
 	}
 	for _, c := range sh.Cols {
 		if _, ok := colIdx[c.Name]; !ok && c.Req == "required" {
-			el.add(sh.Name, 1, c.Name, "required column is missing")
+			if structuralColumn(sh.Name, c.Name) {
+				el.add(sh.Name, 1, c.Name, "required column is missing")
+			} else {
+				el.note(sh.Name, 1, c.Name, "column %s is not in the file; treated as not supplied", c.Name)
+			}
 		}
 	}
 	var out []sheetRow
@@ -853,17 +939,31 @@ func readSheet(sh sheetSpec, raw rawSheet, el *errList) []sheetRow {
 			if optionalEventSheet[sh.Name] && !keyTargets[name] && !x.Formula && !x.Error && isNAValue(x.V) {
 				continue // "N/A" on an accident row means no value
 			}
+			halfMarked := false
 			if spec.HalfDay && !x.Numeric {
 				if rest, half := splitHalfDay(x.V); half {
 					x.V = rest
 					vals[name+halfDaySuffix] = "1"
+					halfMarked = true
 				}
 			}
-			v, msg := normCell(spec, x)
+			v, msg, note := normCellNote(spec, x)
 			if msg != "" {
-				el.add(sh.Name, r+1, name, "%s", msg)
 				errored[name] = true
+				// A formula or error cell has no value to keep, and an unmasked
+				// identifier must never be stored: those still reject the file.
+				if structuralColumn(sh.Name, name) || x.Formula || x.Error || strings.HasSuffix(name, "_masked") {
+					el.add(sh.Name, r+1, name, "%s", msg)
+				} else {
+					el.note(sh.Name, r+1, name, "value %s not read: %s; treated as not supplied", strconvQuote(strings.TrimSpace(x.V)), msg)
+				}
 				continue
+			}
+			if note != "" {
+				el.note(sh.Name, r+1, name, "%s", note)
+			}
+			if halfMarked {
+				el.note(sh.Name, r+1, name, "half-day marker recorded after the date (the day counts as half a day)")
 			}
 			vals[name] = v
 		}
@@ -872,7 +972,15 @@ func readSheet(sh sheetSpec, raw rawSheet, el *errList) []sheetRow {
 			// is not also reported as missing
 			if c.Req == "required" && vals[c.Name] == "" && !errored[c.Name] {
 				if _, present := colIdx[c.Name]; present {
-					el.add(sh.Name, r+1, c.Name, "required value is missing")
+					switch {
+					case c.Name == "location_name":
+						// placed by parseUploadFor: a remote person stays on the
+						// establishment that keeps their records
+					case structuralColumn(sh.Name, c.Name):
+						el.add(sh.Name, r+1, c.Name, "required value is missing")
+					default:
+						el.note(sh.Name, r+1, c.Name, "value is missing; treated as not supplied")
+					}
 				}
 			}
 		}
@@ -1064,7 +1172,8 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 				}
 			}
 			if contains(l.EstablishmentTypes, "contractor_site") && (l.PrincipalEmployer == "" || l.Contractor == "") {
-				el.add(sh.Name, r.rowNo, "principal_employer", "principal_employer and contractor are required for a contractor_site")
+				// Contractor particulars are listed on the advisory (CONT-095, CONT-096).
+				el.note(sh.Name, r.rowNo, "principal_employer", "principal_employer and contractor are not both given for a contractor_site; the CLRA registers print without them")
 			}
 			nl, errs := normaliseLocation(l)
 			for _, m := range errs {
@@ -1075,6 +1184,63 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 				pu.newLocs = append(pu.newLocs, nl)
 			}
 		}
+	}
+	// soleLocation is the one establishment of this upload, when there is
+	// exactly one (a new location of the file, or else the one existing).
+	soleLocation := func() string {
+		if len(pu.newLocs) == 1 {
+			return pu.newLocs[0].Name
+		}
+		if len(pu.newLocs) == 0 {
+			names := map[string]string{}
+			for _, l := range existing {
+				names[pu.locByName[strings.ToLower(l.Name)]] = l.Name
+			}
+			delete(names, "")
+			if len(names) == 1 {
+				for _, n := range names {
+					return n
+				}
+			}
+		}
+		return ""
+	}
+	empLocName := map[string]string{} // employee code -> location name on the Employees sheet ("" when two)
+	// placeRow fills a blank or remote (WFH) location: the person stays on
+	// the registers of the establishment that keeps their records. It is a
+	// note. A row that cannot be placed is an error: no register can hold it.
+	placeRow := func(sheet string, r sheetRow) bool {
+		v := r.vals
+		cur := v["location_name"]
+		if cur != "" && !remoteLocation(cur) {
+			return true
+		}
+		if v["employee_code"] == "" {
+			return false
+		}
+		name := ""
+		how := ""
+		if n, ok := empLocName[v["employee_code"]]; ok && n != "" && !strings.EqualFold(sheet, "Employees") {
+			name, how = n, "the location on the Employees sheet"
+		} else if n := soleLocation(); n != "" {
+			name, how = n, "the only establishment in the upload"
+		}
+		if name == "" {
+			if cur == "" {
+				el.add(sheet, r.rowNo, "location_name", "required value is missing (a remote or work-from-home person is kept on the registers of the establishment that keeps their records: give that location)")
+			} else {
+				el.add(sheet, r.rowNo, "location_name", "location %q is not an establishment: give the location that keeps this person's records", cur)
+			}
+			return false
+		}
+		if cur == "" {
+			el.note(sheet, r.rowNo, "location_name", "location is blank; placed on %s (%s)", name, how)
+		} else {
+			el.note(sheet, r.rowNo, "location_name", "location %q is remote or work from home; placed on %s (%s)", cur, name, how)
+		}
+		v["location_name"] = name
+		v["location_name#placed"] = "1"
+		return true
 	}
 	resolveLoc := func(sheet string, row int, name string) (string, bool) {
 		id, ok := pu.locByName[strings.ToLower(name)]
@@ -1109,6 +1275,14 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 			if code == "" {
 				continue
 			}
+			if !placeRow(sh.Name, r) {
+				continue
+			}
+			if prev, seen := empLocName[code]; !seen {
+				empLocName[code] = v["location_name"]
+			} else if !strings.EqualFold(prev, v["location_name"]) {
+				empLocName[code] = ""
+			}
 			lid, _ := resolveLoc(sh.Name, r.rowNo, v["location_name"])
 			if prev, dup := empIdx[empKey(lid, code)]; dup {
 				el.add(sh.Name, r.rowNo, "employee_code", "duplicate employee code for this client (also on row %d)", pu.employeesRow(prev))
@@ -1134,6 +1308,9 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 		sh, _ := sheetByName("Monthly")
 		for _, r := range readSheet(sh, rs, el) {
 			v := r.vals
+			if v["employee_code"] != "" && v["period"] != "" && !placeRow(sh.Name, r) {
+				continue
+			}
 			if v["employee_code"] == "" || v["period"] == "" || v["location_name"] == "" {
 				continue
 			}
@@ -1217,7 +1394,11 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 		}
 		i, ok := monthIdx[mkey{r.vals["employee_code"], lid, r.vals["period"]}]
 		if !ok {
-			el.add(sheet, r.rowNo, "employee_code", "no Monthly row for this employee, location and period")
+			if r.vals["location_name#placed"] != "" {
+				el.note(sheet, r.rowNo, "employee_code", "no Monthly row for this employee at %s for this period; the row was not used", r.vals["location_name"])
+			} else {
+				el.add(sheet, r.rowNo, "employee_code", "no Monthly row for this employee, location and period")
+			}
 		}
 		return i, ok
 	}
@@ -1226,6 +1407,9 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 		sh, _ := sheetByName("Attendance")
 		seen := map[int]int{}
 		for _, r := range readSheet(sh, rs, el) {
+			if r.vals["employee_code"] != "" && !placeRow(sh.Name, r) {
+				continue
+			}
 			if r.vals["employee_code"] == "" || r.vals["period"] == "" || r.vals["location_name"] == "" {
 				continue
 			}
@@ -1282,6 +1466,9 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 		sh, _ := sheetByName("Leave")
 		painted := map[mkey]map[string]int{}
 		for _, r := range readSheet(sh, rs, el) {
+			if r.vals["employee_code"] != "" && !placeRow(sh.Name, r) {
+				continue
+			}
 			if r.vals["employee_code"] == "" || r.vals["location_name"] == "" || r.vals["from_date"] == "" || r.vals["to_date"] == "" {
 				continue
 			}
@@ -1292,7 +1479,7 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 				mark, why = "HD", "" // the mark is only "Half Day"
 			}
 			if why != "" || mark == "" {
-				el.add(sh.Name, r.rowNo, "abbreviation", "the leave mark must be a short code such as CL or SL")
+				el.note(sh.Name, r.rowNo, "abbreviation", "leave mark %s is not a short code such as CL or SL; this spell is not on the muster", strconvQuote(r.vals["abbreviation"]))
 				continue
 			}
 			if mark == "HD" {
@@ -1300,12 +1487,12 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 			}
 			from, to := r.vals["from_date"], r.vals["to_date"]
 			if to < from {
-				el.add(sh.Name, r.rowNo, "to_date", "the end date is before the start date")
+				el.note(sh.Name, r.rowNo, "to_date", "the end date is before the start date; this spell is not on the muster")
 				continue
 			}
 			days := leaveDates(from, to)
 			if len(days) == 0 || len(days) > 366 {
-				el.add(sh.Name, r.rowNo, "from_date", "a leave spell must be between 1 and 366 days")
+				el.note(sh.Name, r.rowNo, "from_date", "a leave spell must be between 1 and 366 days; this spell is not on the muster")
 				continue
 			}
 			// Half days, as on the Attendance sheet: the day is marked HD
@@ -1320,7 +1507,7 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 			halves := 2*len(days) - len(half) // in half days
 			if r.vals["days"] != "" {
 				if got, ok := halfDays(r.vals["days"]); !ok || got != halves {
-					el.add(sh.Name, r.rowNo, "days", "the leave register says %s days but the dates cover %s", r.vals["days"], fmtHalfDays(halves))
+					el.note(sh.Name, r.rowNo, "days", "the leave register says %s days but the dates cover %s; the dates are used", r.vals["days"], fmtHalfDays(halves))
 				}
 			}
 			for _, day := range days {
@@ -1403,6 +1590,9 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 	if rs, ok := get("Events"); ok {
 		sh, _ := sheetByName("Events")
 		for _, r := range readSheet(sh, rs, el) {
+			if r.vals["employee_code"] != "" && !placeRow(sh.Name, r) {
+				continue
+			}
 			v := r.vals
 			if v["employee_code"] == "" || v["period"] == "" || v["location_name"] == "" || v["type"] == "" {
 				continue
@@ -1428,9 +1618,15 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 	if rs, ok := get("Accidents"); ok {
 		sh, _ := sheetByName("Accidents")
 		for _, r := range readSheet(sh, rs, el) {
+			if r.vals["employee_code"] != "" && !placeRow(sh.Name, r) {
+				continue
+			}
 			v := r.vals
 			if v["employee_code"] == "" || v["period"] == "" || v["location_name"] == "" || !hasEventValue(v) {
 				continue // no accident on this row
+			}
+			if v["date"] == "" {
+				el.note(sh.Name, r.rowNo, "date", "an accident is reported without a valid date; it is on the accident register without one")
 			}
 			i, ok := findMonth(sh.Name, r)
 			if !ok {
@@ -1446,6 +1642,9 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 		sh, _ := sheetByName("Maternity")
 		seen := map[int]int{}
 		for _, r := range readSheet(sh, rs, el) {
+			if r.vals["employee_code"] != "" && !placeRow(sh.Name, r) {
+				continue
+			}
 			v := r.vals
 			if v["employee_code"] == "" || v["period"] == "" || v["location_name"] == "" {
 				continue
@@ -1471,6 +1670,9 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 		sh, _ := sheetByName("Bonus")
 		seen := map[int]int{}
 		for _, r := range readSheet(sh, rs, el) {
+			if r.vals["employee_code"] != "" && !placeRow(sh.Name, r) {
+				continue
+			}
 			v := r.vals
 			if v["employee_code"] == "" || v["period"] == "" || v["location_name"] == "" {
 				continue
@@ -1485,8 +1687,8 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 			}
 			seen[i] = r.rowNo
 			if ay := v["accounting_year"]; ay != "" && !validAccountingYear(ay) {
-				el.add(sh.Name, r.rowNo, "accounting_year", "accounting year must be YYYY-YY (e.g. 2024-25)")
-				continue
+				el.note(sh.Name, r.rowNo, "accounting_year", "accounting year %s is not YYYY-YY (e.g. 2024-25); not read", strconvQuote(ay))
+				delete(v, "accounting_year")
 			}
 			var bc workforce.BonusCase
 			setStructValues(&bc, v)
@@ -1501,6 +1703,7 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 	if len(el.list) > 0 {
 		return nil, el.list
 	}
+	pu.notes = el.notes
 	return pu, nil
 }
 

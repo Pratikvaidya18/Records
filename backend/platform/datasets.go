@@ -279,7 +279,7 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 		name = "Uploaded dataset"
 	}
 	ds := workforce.Dataset{ID: newID("ds_"), OrgID: a.Org.ID, Name: name, Origin: "upload", Periods: sortedPeriods(pu.months),
-		Employees: pu.employees, Months: pu.months, SourceHash: "sha256:" + sha, CreatedAt: s.now()}
+		Employees: pu.employees, Months: pu.months, SourceHash: "sha256:" + sha, CreatedAt: s.now(), IntakeNotes: intakeNotes(pu.notes)}
 	if err := s.repo.PutDataset(ds); err != nil {
 		return repoErr(err)
 	}
@@ -297,10 +297,10 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 		if err != nil {
 			return repoErr(err)
 		}
-		writeJSON(w, http.StatusCreated, withNoticeCount(summarise(ds), n))
+		writeJSON(w, http.StatusCreated, withIntakeNotes(withNoticeCount(summarise(ds), n), ds.IntakeNotes))
 		return nil
 	}
-	writeJSON(w, http.StatusCreated, summarise(ds))
+	writeJSON(w, http.StatusCreated, withIntakeNotes(summarise(ds), ds.IntakeNotes))
 	return nil
 }
 
