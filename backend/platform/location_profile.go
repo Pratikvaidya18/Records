@@ -135,15 +135,25 @@ func locationApplyTypes(l *workforce.Location, p *LocationProfile, in locationPr
 			continue
 		}
 		if !contains(establishmentTypes, t) {
-			errs = append(errs, "unknown establishment type "+quote(t)+"; allowed: "+strings.Join(establishmentTypes, ", "))
+			alias := establishmentTypeAlias(t) // "S&E" → shop, commercial (establishment_alias.go)
+			if alias == nil {
+				errs = append(errs, "unknown establishment type "+quote(t)+"; allowed: "+strings.Join(establishmentTypes, ", ")+". "+establishmentHint)
+				continue
+			}
+			for _, a := range alias {
+				add(a)
+			}
 			continue
 		}
 		add(t)
 	}
 	if in.Establishment != "" {
+		if c := establishmentCategoryAlias(in.Establishment); c != "" {
+			in.Establishment = c
+		}
 		cat, ok := locationCategoryTypes[in.Establishment]
 		if !ok {
-			errs = append(errs, "establishment type must be one of "+strings.Join(onboardingEstCategories, ", "))
+			errs = append(errs, "establishment type must be one of "+strings.Join(onboardingEstCategories, ", ")+". "+establishmentHint)
 		}
 		for _, t := range cat {
 			add(t)

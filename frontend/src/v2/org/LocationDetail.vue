@@ -144,7 +144,7 @@ const conf = c => c >= 70 ? ['High', 'r-ok'] : c >= 40 ? ['Medium', 'r-warn'] : 
         </section>
         <section class="r-card" aria-labelledby="ld-types">
           <h2 id="ld-types">What it is</h2>
-          <fieldset :disabled="!manage"><legend class="r-label">Establishment types * <span class="r-xs r-muted">(choose every one that applies)</span></legend>
+          <fieldset :disabled="!manage"><legend class="r-label">Establishment types * <span class="r-xs r-muted">(choose every one that applies; an S&amp;E establishment is Shop and/or Commercial)</span></legend>
             <div class="o-chips" data-test="est-types"><label v-for="t in meta.establishment_types" :key="t" class="o-chip" :class="{on: has(t)}"><input type="checkbox" :checked="has(t)" @change="toggle('establishment_types', t, $event.target.checked)" /> {{ TYPE[t] || label(t) }}</label></div>
           </fieldset>
           <fieldset class="r-section-sm" :disabled="!manage"><legend class="r-label">Appropriate government</legend>

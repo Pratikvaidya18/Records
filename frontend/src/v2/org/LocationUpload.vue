@@ -107,7 +107,7 @@ const SHEETS = [
       <section class="r-card" aria-labelledby="lu-cols">
         <h2 id="lu-cols">Workbook sheets</h2>
         <dl class="r-stack"><div v-for="[n, cols] in SHEETS" :key="n"><dt class="r-label">{{ n }}</dt><dd class="r-xs r-muted r-m0">{{ cols }}</dd></div></dl>
-        <p class="r-xs r-muted r-section-sm">Establishment types: shop, commercial, factory, contractor_site, bocw_site, ismw, plantation, mine, motor_transport, beedi_cigar, other. Appropriate government: state or central. Dates are YYYY-MM-DD; the state may be blank when the pincode identifies it.</p>
+        <p class="r-xs r-muted r-section-sm">Establishment types: shop, commercial, factory, contractor_site, bocw_site, ismw, plantation, mine, motor_transport, beedi_cigar, other. S&amp;E is not a separate type: S&amp;E, Shops &amp; Establishments, Shop and Commercial are accepted and saved as shop and commercial (in the bulk Establishment Type column they mean se). Appropriate government: state or central. Dates are YYYY-MM-DD; the state may be blank when the pincode identifies it.</p>
       </section>
     </div>
   </div>

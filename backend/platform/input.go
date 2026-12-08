@@ -99,7 +99,7 @@ func buildInputSheets() []sheetSpec {
 		{Name: "address", Req: "optional", Kind: kText, Example: "Synthetic address, 1 Example Road"},
 		{Name: "zone", Req: "optional", Kind: kText, Help: "Your own grouping, e.g. South.", Example: "South"},
 		{Name: "pin", Req: "optional", Kind: kText, Units: "6 digits", Example: "560001"},
-		{Name: "establishment_types", Req: "required", Kind: kList, Enum: establishmentTypes, Help: "One or more, separated by ; (e.g. shop;commercial).", Example: "shop;commercial"},
+		{Name: "establishment_types", Req: "required", Kind: kList, Enum: establishmentTypes, Help: "One or more, separated by ; (e.g. shop;commercial). " + establishmentHint, Example: "shop;commercial"},
 		{Name: "principal_employer", Req: "conditional", Kind: kText, Help: "Required when establishment_types includes contractor_site."},
 		{Name: "contractor", Req: "conditional", Kind: kText, Help: "Required when establishment_types includes contractor_site."},
 		{Name: "nature_of_work", Req: "optional", Kind: kText},
@@ -751,11 +751,25 @@ func normCell(c colSpec, x xcell) (string, string) {
 			if p == "" {
 				continue
 			}
+			vals := []string{p}
 			if !contains(c.Enum, p) {
-				return "", "unknown value " + quote(p) + "; accepted: " + strings.Join(c.Enum, ", ")
+				var alias []string
+				if c.Name == "establishment_types" {
+					alias = establishmentTypeAlias(p) // "S&E" → shop;commercial
+				}
+				if alias == nil {
+					msg := "unknown value " + quote(p) + "; accepted: " + strings.Join(c.Enum, ", ")
+					if c.Name == "establishment_types" {
+						msg += ". " + establishmentHint
+					}
+					return "", msg
+				}
+				vals = alias
 			}
-			if !contains(out, p) {
-				out = append(out, p)
+			for _, p := range vals {
+				if !contains(out, p) {
+					out = append(out, p)
+				}
 			}
 		}
 		if len(out) == 0 {
