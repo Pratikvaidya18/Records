@@ -597,24 +597,20 @@ type rawSheet struct {
 }
 
 type parsedUpload struct {
-	newLocs []workforce.Location // to create (no ID yet)
 	// locUpdates: registration numbers (reg_lin, reg_pf_code, ...) and the
 	// MW zone supplied on the Locations sheet for an existing location that
 	// differ from its profile; applied with the upload (applyLocationUpdates).
 	locUpdates map[string]locUpdate
-	locByName  map[string]string    // lower(name) → existing id, or "new:<i>"
-	employees  []workforce.Employee // LocationID holds lower(location name) until resolved
-	months     []workforce.MonthRecord
-	empRows    []int
-	monthRows  []int
+
+	newLocs   []workforce.Location // to create (no ID yet)
+	locByName map[string]string    // lower(name) → existing id, or "new:<i>"
+	employees []workforce.Employee // LocationID holds lower(location name) until resolved
+	months    []workforce.MonthRecord
+	empRows   []int
+	monthRows []int
 }
 
 func (p *parsedUpload) employeesRow(i int) int { return p.empRows[i] }
-
-type locUpdate struct {
-	Registrations map[string]string
-	MWZone        string
-}
 
 type errList struct{ list []uploadError }
 
@@ -1620,6 +1616,11 @@ func validAccountingYear(s string) bool {
 	y, err1 := strconv.Atoi(s[:4])
 	n, err2 := strconv.Atoi(s[5:])
 	return err1 == nil && err2 == nil && n == (y+1)%100
+}
+
+type locUpdate struct {
+	Registrations map[string]string
+	MWZone        string
 }
 
 // applyLocationUpdates writes the registration numbers and MW zones an
