@@ -2,6 +2,7 @@ package notices
 
 import (
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 )
@@ -247,7 +248,7 @@ func (p *Pack) Decide(e Effective, opts Options) Applicability {
 			default:
 				continue
 			}
-			c := LangChoice{Lang: l, LangName: LangName(l), TextStatus: it.TextStatus[l], Why: why, Template: it.Templates[l].Path, Include: true}
+			c := LangChoice{Lang: l, LangName: LangName(l), TextStatus: printedTextStatus(it.TextStatus[l]), Why: why, Template: it.Templates[l].Path, Include: true}
 			if len(restrict) > 0 && !restrict[l] {
 				c.Include, c.Skipped = false, "language not selected for this pack"
 			}
@@ -270,3 +271,19 @@ func contains(xs []string, s string) bool {
 	}
 	return false
 }
+
+// printedTextStatus drops the library's origin label ("Karma format of
+// prescribed particulars ...") from a text status, the same label the render
+// drops from the notice footer (mailmerge.go dropOriginLabelSegments); other
+// wording such as "Unofficial translation – verify" stays.
+func printedTextStatus(s string) string {
+	var kept []string
+	for _, part := range strings.Split(s, "; ") {
+		if !textStatusOriginRe.MatchString(strings.TrimSpace(part)) {
+			kept = append(kept, part)
+		}
+	}
+	return strings.Join(kept, "; ")
+}
+
+var textStatusOriginRe = regexp.MustCompile(`(?i)^(text\s*:\s*)?karma format of prescribed particulars`)

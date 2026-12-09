@@ -70,6 +70,7 @@ async function upload(ev) {
   } catch (e) { error.value = e; }
   finally { saving.value = false; if (fileInput.value) fileInput.value.value = ''; }
 }
+const entered = computed(() => view.value?.entered_wage_rate_locations || []);
 const errorLines = computed(() => error.value?.body?.errors || []);
 onMounted(refresh);
 </script>
@@ -135,6 +136,17 @@ onMounted(refresh);
         </tr>
       </tbody>
     </table>
+
+    <section v-if="entered.length" class="r-card" data-test="mw-entered">
+      <h2 class="r-section">Locations that print entered rates</h2>
+      <p class="r-small r-muted">These locations have wage rows entered or uploaded in their notice data. Those rows are printed on their notices instead of the rates above, and the notice footer says so. {{ view.entered_rule }}</p>
+      <ul>
+        <li v-for="l in entered" :key="l.location_id" data-test="mw-entered-row">
+          {{ l.name }} ({{ l.state }}), {{ l.rows }} row(s)
+          <a :href="`/records/workspace/locations/${encodeURIComponent(l.location_id)}/notice-data`">Open notice data to clear</a>
+        </li>
+      </ul>
+    </section>
 
     <template v-if="log.length">
       <h2 class="r-section">Change log</h2>

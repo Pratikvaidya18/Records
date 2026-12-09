@@ -331,6 +331,7 @@ func (s *Server) noticeRoutes() {
 	rt := s.router
 	rt.addCap("GET", "/locations/{id}/notice-data", "location.read", s.handleGetNoticeData)
 	rt.addCap("PUT", "/locations/{id}/notice-data", "location.manage", s.handlePutNoticeData)
+	rt.addCap("POST", "/locations/{id}/notice-data/clear", "location.manage", s.handleClearNoticeList)
 	rt.addCap("POST", "/notices/packs", "output.create", s.handleCreateNoticePack)
 	rt.addCap("GET", "/notices/packs", "output.read", s.handleListNoticePacks)
 	rt.addCap("GET", "/notices/packs/{id}", "output.read", s.handleGetNoticePack)
@@ -360,6 +361,9 @@ func (s *Server) noticeSource(orgID string, loc workforce.Location) (notices.Sou
 	}
 	if r, ok := st.data(orgID, loc.ID); ok {
 		src.Data = r.Data
+		if !r.UpdatedAt.IsZero() {
+			src.WageRatesEnteredOn = r.UpdatedAt.Format("2006-01-02")
+		}
 	}
 	today := s.now().Format("2006-01-02")
 	if len(src.Data.Lists["wage_rates"]) == 0 {

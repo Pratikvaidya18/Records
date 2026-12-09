@@ -442,6 +442,9 @@ func (s *Server) handleGetMaster(w http.ResponseWriter, r *http.Request, p param
 		}
 		out["log"] = log
 		out["can_edit"] = a.can("organization.manage")
+		// locations whose notices print entered wage rows instead of these rates
+		out["entered_wage_rate_locations"] = s.enteredWageRateLocations(a)
+		out["entered_rule"] = noticeListRule
 	}
 	if name == "mw_rates" && r.URL.Query().Get("seed") == "1" {
 		state := r.URL.Query().Get("state")

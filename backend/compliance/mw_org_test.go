@@ -62,3 +62,25 @@ func TestMWCheckUsesDerivedMonthlyAndSchedule(t *testing.T) {
 		t.Errorf("org zones: %v", zs)
 	}
 }
+
+// 78fe4b0 re-test: the notice data screen and the printed Gujarat notice
+// showed different category labels for the same amounts, because equal
+// monthly rates were ordered by map iteration. The labels are now the same on
+// every call.
+func TestNoticeWageRatesLabelsAreStable(t *testing.T) {
+	first, ref1, why := NoticeWageRates("Gujarat", "Zone I", false, "2026-12-09")
+	if why != "" || len(first) == 0 {
+		t.Fatalf("Gujarat Zone I rows %v %q", first, why)
+	}
+	for i := 0; i < 60; i++ {
+		rows, ref, _ := NoticeWageRates("Gujarat", "Zone I", false, "2026-12-09")
+		if ref != ref1 || len(rows) != len(first) {
+			t.Fatalf("call %d: source or row count changed: %q vs %q", i, ref, ref1)
+		}
+		for j := range rows {
+			if rows[j]["category"] != first[j]["category"] || rows[j]["total_month"] != first[j]["total_month"] {
+				t.Fatalf("call %d row %d: %v vs %v", i, j, rows[j], first[j])
+			}
+		}
+	}
+}

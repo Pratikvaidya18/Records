@@ -186,3 +186,36 @@ test('zone keep: blank zone is not a removal; Remove zone sends clear_mw_zone', 
   expect(JSON.parse(puts[puts.length - 1].body)).toMatchObject({mw_zone: '', clear_mw_zone: true});
   w.unmount();
 });
+
+// Item 10 — entered notice rows: visible, and clearable
+test('item 10: Minimum-wage rates lists locations printing entered rows', async () => {
+  const view = {...MW_VIEW([]), entered_rule: 'A re-upload without a sheet for a list keeps the rows already stored.',
+    entered_wage_rate_locations: [{location_id: 'loc-v', name: 'Synthetic Vatva', state: 'Gujarat', rows: 4, origin: 'upload', updated_at: '2026-11-02T00:00:00Z'}]};
+  const {w} = await mountAt('/records/workspace/minimum-wage-rates', {routes: {'GET /masters/mw_rates': () => ok(200, view)}, ...me(['organization.manage'], 'company_admin')});
+  await settle();
+  const row = w.find('[data-test=mw-entered-row]');
+  expect(row.text()).toContain('Synthetic Vatva');
+  expect(row.find('a').attributes('href')).toBe('/records/workspace/locations/loc-v/notice-data');
+  expect(w.find('[data-test=mw-entered]').text()).toContain('keeps the rows already stored');
+  w.unmount();
+});
+
+test('item 10: notice data screen clears entered wage rows with one explicit action', async () => {
+  let stored = [{category: 'Unskilled', total_month: '14500'}];
+  const nd = () => ({location_id: 'loc-v', location: {id: 'loc-v', name: 'Synthetic Vatva', state: 'Gujarat'}, stored: true, origin: 'upload',
+    data: {fields: {}, lists: stored.length ? {wage_rates: stored} : {}},
+    schema: {groups: [], fields: [], lists: [{key: 'wage_rates', label: 'Wage rates per category', help: '', columns: [{key: 'category', label: 'Category', kind: 'text'}, {key: 'total_month', label: 'Total per month', kind: 'text'}]}]},
+    languages: [], effective: {fields: {}, lists: {}, list_sources: {}}, generator: {available: false}});
+  const routes = {
+    'GET /locations/:id/notice-data': () => ok(200, nd()),
+    'POST /locations/:id/notice-data/clear': () => { stored = []; return ok(200, nd()); },
+  };
+  const {w, mock} = await mountAt('/records/workspace/locations/loc-v/notice-data', {routes, ...me(['location.manage'], 'company_admin')});
+  await settle();
+  expect(w.find('[data-test=clear-wage-note]').text()).toContain('printed instead of the minimum-wage rates');
+  await w.find('[data-test=clear-wage_rates]').trigger('click'); await settle();
+  expect(JSON.parse(apiCalls(mock, 'POST', '/locations/loc-v/notice-data/clear')[0].body)).toEqual({list: 'wage_rates'});
+  expect(w.find('[data-test=clear-wage_rates]').exists()).toBe(false);
+  expect(w.text()).toContain('Entered rows cleared.');
+  w.unmount();
+});
