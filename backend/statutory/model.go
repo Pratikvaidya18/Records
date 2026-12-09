@@ -195,7 +195,7 @@ func newResolver(req workforce.RenderRequest) (*resolver, error) {
 }
 
 // header resolves a header-block binding (loc.*, org.*, calc.period*).
-func (r *resolver) header(b string) (string, int) {
+func (r *resolver) headerRaw(b string) (string, int) {
 	loc, org := r.req.Location, r.req.Org
 	switch {
 	case b == "calc.period":
@@ -328,7 +328,7 @@ func joinNonEmpty(sep string, parts ...string) string {
 }
 
 // cell resolves a column binding for one data row.
-func (r *resolver) cell(b string, rc rowCtx) (string, int) {
+func (r *resolver) cellRaw(b string, rc rowCtx) (string, int) {
 	switch {
 	case b == "":
 		return "", resBlank

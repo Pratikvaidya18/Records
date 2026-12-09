@@ -18,6 +18,12 @@ export const REG_LABEL = {
 };
 // The order CL-COMP-02 lists the compliance ids in.
 export const COMPANY_REG_KEYS = ['pf_code', 'esi_code', 'factory_licence', 'se', 'clra_pe_registration', 'bocw_registration', 'bocw_cess', 'pt_registration', 'lwf_registration'];
+// Item 1 (9 Dec 2026): the right is tenant.create, held by company, group,
+// consultant and contractor administrators and the Karma vertical head; a
+// custom role gets it through the "Create a new group" tick (grp.create).
+export const CREATE_GROUP_DENIED = 'Your role does not include the right to create a group. Ask an administrator to add it under Access.';
+export const GROUP_NAME_HINT = 'Up to 160 characters. You cannot reuse the name of another group you belong to.';
+export const GROUP_SWITCH_NOTE = 'You will be switched into the new group and join it as group administrator.';
 export const KIND_LABEL = {company: 'Company', client: 'Client', employer: 'Contractor employer'};
 export const companyPath = (id, tail = '') => `/records/workspace/organizations/${encodeURIComponent(id)}${tail}`;
 // Unknown keys still read as words (e.g. "state_registration" → "State registration"), never as a raw key.
@@ -48,6 +54,6 @@ export async function resolveEntityId(param) {
 // (location_code_hint, se_hint from GET /entities/{id}/locations, built in
 // backend/platform/location_hints.go and establishment_alias.go) wins when it is loaded.
 export const LOCATION_HINTS = {
-  code: '2 to 20 characters: letters, digits, - and _, no spaces (e.g. PNQ01)',
+  code: '2 to 20 characters: letters, digits, - and _, no spaces (e.g. PNQ01). Stored in capitals',
   se: 'S&E (Shops and Establishments) is not a separate type: use shop and/or commercial (bulk upload: se). S&E, Shops & Establishments, Shop and Commercial are all accepted and mean the same.',
 };

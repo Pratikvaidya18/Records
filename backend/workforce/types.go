@@ -451,6 +451,16 @@ type RenderRequest struct {
 	Watermark  bool
 	Status     string // data warnings printed in the page footer (no disclaimer)
 	PreparedAt time.Time
+	// Signatory is the company's authorised signatory printed under the
+	// employer's signature line (team gaps item 8, D7). nil prints the
+	// catalogue footer lines alone; blank fields print blank, never guessed.
+	Signatory *Signatory
+}
+
+// Signatory is the company's signatory_name and signatory_designation.
+type Signatory struct {
+	Name        string `json:"name"`
+	Designation string `json:"designation"`
 }
 
 type MissingFact struct {

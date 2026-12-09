@@ -57,6 +57,7 @@ var uamRows = []uamRow{
 	{ID: "HOME03", Group: "Desk", Label: "Work queue and history", Caps: []string{"workspace.read", "run.read"}},
 	{ID: "HOME04", Group: "Desk", Label: "My approvals", Caps: []string{"workspace.read"}},
 	{ID: "ORG01", Group: "Organisation", Label: "Companies and group", Caps: []string{"organization.manage"}},
+	{ID: "grp.create", Group: "Organisation", Label: "Create a new group", Caps: []string{"tenant.create"}},
 	{ID: "ORG02", Group: "Organisation", Label: "Company profile and history", Caps: []string{"organization.manage"}},
 	{ID: "ORG03", Group: "Organisation", Label: "Establishments and locations", Caps: []string{"location.read", "location.manage"}},
 	{ID: "loc.add", Group: "Organisation · locations", Label: "Add one location", Caps: []string{"location.manage"}},
@@ -116,6 +117,12 @@ var uamRows = []uamRow{
 	{ID: "wage.grain", Group: "Prepare · wages", Label: "Set daily rate or amount paid each day", Caps: []string{"source.write"}},
 	{ID: "wage.handoff", Group: "Prepare · wages", Label: "Hand a restructure to the wages product", Caps: []string{"validation.run"}},
 }
+
+// uamRowsAddedLater are rows added after grant files were already saved
+// (grp.create, 9 Dec 2026). A saved grant that has no entry for such a row
+// was written before the row existed, so the missing row does not turn an
+// "every tick on" grant into a partial one.
+var uamRowsAddedLater = map[string]bool{"grp.create": true}
 
 var uamEvents = []string{"register_ready", "validation_failed", "return_due", "access_changed"}
 
@@ -197,7 +204,9 @@ func (s *Server) overlayTicks(a *authCtx, g uamGrant) {
 	for _, row := range uamRows {
 		ticks := g.Ticks[row.ID]
 		if ticks == nil {
-			allOn = false
+			if !uamRowsAddedLater[row.ID] {
+				allOn = false
+			}
 			continue
 		}
 		on := false

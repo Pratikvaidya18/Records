@@ -12,7 +12,11 @@ import (
 // the industry and scenario tag lists, and words the row errors from both.
 const (
 	// locationCodeHint is entityCodeRe in words.
-	locationCodeHint = "2 to 20 characters: letters, digits, - and _, no spaces (e.g. PNQ01)"
+	locationCodeHint = "2 to 20 characters: letters, digits, - and _, no spaces (e.g. PNQ01). Stored in capitals"
+
+	// seCategoryNote is decision D3 (9 Dec 2026): in the single-category
+	// Establishment Type column, shop, commercial and S&E all mean se.
+	seCategoryNote = "In this column, shop, commercial and S&E all mean se (shop and commercial)."
 )
 
 var nonAlnumRun = regexp.MustCompile(`[^a-z0-9]+`)
