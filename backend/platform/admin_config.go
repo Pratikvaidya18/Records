@@ -22,8 +22,8 @@ import (
 )
 
 var (
-	configErrStaleRevision = errors.New("stale revision")
-	configErrNoDraft       = errors.New("no draft")
+	errConfigStaleRevision = errors.New("stale revision")
+	errConfigNoDraft       = errors.New("no draft")
 )
 
 type adminConfigKind struct {
@@ -122,13 +122,13 @@ func (s *Server) saveDraft(k adminConfigKind, a *authCtx, r *http.Request) (map[
 		if ok {
 			if req.ExpectedRevision != nil && *req.ExpectedRevision != d.Revision {
 				current = d.Revision
-				return configErrStaleRevision
+				return errConfigStaleRevision
 			}
 			d.Data, d.Revision, d.UpdatedBy, d.UpdatedAt, d.Note = data, d.Revision+1, a.User.Email, now, note
 			vs[i] = d
 		} else {
 			if req.ExpectedRevision != nil && *req.ExpectedRevision != 0 {
-				return configErrStaleRevision
+				return errConfigStaleRevision
 			}
 			base := 0
 			if p, ok := configLatestPublished(vs); ok {
@@ -142,7 +142,7 @@ func (s *Server) saveDraft(k adminConfigKind, a *authCtx, r *http.Request) (map[
 		saved = d
 		return nil
 	})
-	if errors.Is(err, configErrStaleRevision) {
+	if errors.Is(err, errConfigStaleRevision) {
 		return nil, &apiError{Status: http.StatusConflict, Code: "stale_revision", Msg: "someone else changed this draft; reload it before saving",
 			Extra: map[string]any{"current_revision": current}}
 	}
@@ -170,15 +170,15 @@ func (s *Server) publishDraft(k adminConfigKind, a *authCtx, r *http.Request) (m
 		vs := st.Configs[k.kind]
 		d, i, ok := configCurrentDraft(vs)
 		if !ok {
-			return configErrNoDraft
+			return errConfigNoDraft
 		}
 		if req.ExpectedRevision != nil && *req.ExpectedRevision != d.Revision {
-			return configErrStaleRevision
+			return errConfigStaleRevision
 		}
 		// validate again: the rules may be stricter than when it was saved
 		if _, f := k.validate(d.Data); len(f) > 0 {
 			fields = f
-			return configErrStaleRevision
+			return errConfigStaleRevision
 		}
 		for j := range vs {
 			if vs[j].Status == "published" {
@@ -194,9 +194,9 @@ func (s *Server) publishDraft(k adminConfigKind, a *authCtx, r *http.Request) (m
 	switch {
 	case len(fields) > 0:
 		return nil, configValidationErr(fields)
-	case errors.Is(err, configErrNoDraft):
+	case errors.Is(err, errConfigNoDraft):
 		return nil, errf(http.StatusConflict, "no_draft", "there is no draft to publish")
-	case errors.Is(err, configErrStaleRevision):
+	case errors.Is(err, errConfigStaleRevision):
 		return nil, errf(http.StatusConflict, "stale_revision", "the draft changed since you loaded it; reload before publishing")
 	case err != nil:
 		return nil, repoErr(err)
@@ -209,13 +209,13 @@ func (s *Server) discardDraft(k adminConfigKind) *apiError {
 		vs := st.Configs[k.kind]
 		_, i, ok := configCurrentDraft(vs)
 		if !ok {
-			return configErrNoDraft
+			return errConfigNoDraft
 		}
 		vs[i].Status = "discarded"
 		st.Configs[k.kind] = vs
 		return nil
 	})
-	if errors.Is(err, configErrNoDraft) {
+	if errors.Is(err, errConfigNoDraft) {
 		return errf(http.StatusConflict, "no_draft", "there is no draft to discard")
 	}
 	return repoErr(err)
