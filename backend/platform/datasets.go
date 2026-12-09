@@ -241,6 +241,9 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 			}
 		}
 	}
+	if e := s.applyLocationUpdates(a, pu); e != nil {
+		return e
+	}
 	// create new locations, then resolve placeholder ids
 	ids := map[string]string{}
 	for i, l := range pu.newLocs {

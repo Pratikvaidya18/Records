@@ -142,7 +142,9 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 			return repoErr(err)
 		}
 		if !datasetHoldsLocation(ds, item.LocationID) {
-			return errf(http.StatusUnprocessableEntity, "dataset_location_mismatch", "dataset %q holds no data for this location; pick a dataset that does", ds.Name)
+			// The dataset may belong to another client of the organisation:
+			// its name is not echoed (team finding: data leak).
+			return errf(http.StatusUnprocessableEntity, "dataset_location_mismatch", "the chosen dataset holds no data for this location; pick a dataset that does")
 		}
 	}
 	loc, err := s.repo.Location(a.Org.ID, item.LocationID)

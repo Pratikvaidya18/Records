@@ -41,6 +41,18 @@ func TestHalfDayPaidCLNoFalsePositives(t *testing.T) {
 			t.Errorf("%s on a consistent half-day + paid CL month: %+v", c, fs)
 		}
 	}
+	// A payroll that counts the HD + paid CL day as a whole day worked.
+	m = build()
+	m.DaysWorked = "23"
+	r = e.Validate(ds(E, m), []workforce.Location{locKA}, nil, workforce.TierPremium)
+	if fs := findings(r, "FREE_ATTENDANCE_COUNT"); len(fs) != 0 {
+		t.Errorf("days worked 23 (half day + paid CL half as 1): %+v", fs)
+	}
+	m.DaysWorked = "24"
+	r = e.Validate(ds(E, m), []workforce.Location{locKA}, nil, workforce.TierPremium)
+	if fs := findings(r, "FREE_ATTENDANCE_COUNT"); len(fs) != 1 {
+		t.Errorf("days worked 24 is still a mismatch: %+v", fs)
+	}
 	// Real mismatches are still reported.
 	m = build()
 	m.DaysPayable = "30"

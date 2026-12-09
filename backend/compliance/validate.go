@@ -460,10 +460,18 @@ func (c *vctx) freeChecks() {
 					cnt = add(cnt, mustDec("0.5"))
 				}
 			}
+			// A payroll may count a half day whose other half is paid leave
+			// (HD with a Leave sheet type, not LOP/LWP) as a whole day worked;
+			// both readings are accepted.
+			alt := add(cnt, quo(mustDec(fmt.Sprint(hdPaidHalves(r))), mustDec("2")))
 			fs = nil
-			if cnt.Cmp(dw) != 0 {
-				fs = append(fs, newFinding("FREE_ATTENDANCE_COUNT", p, "error", "days_worked", num(dw), num(cnt),
-					fmt.Sprintf("Days worked %s ≠ attendance count %s (P=1, HD=0.5).", num(dw), num(cnt))))
+			if cnt.Cmp(dw) != 0 && alt.Cmp(dw) != 0 {
+				exp := num(cnt)
+				if alt.Cmp(cnt) != 0 {
+					exp += " or " + num(alt)
+				}
+				fs = append(fs, newFinding("FREE_ATTENDANCE_COUNT", p, "error", "days_worked", num(dw), exp,
+					fmt.Sprintf("Days worked %s ≠ attendance count %s (P=1, HD=0.5; a half day taken as paid leave may count as 1).", num(dw), exp)))
 			}
 			c.done("FREE_ATTENDANCE_COUNT", fs)
 		}
@@ -1108,6 +1116,22 @@ func without(ss []string, drop string) []string {
 	for _, s := range ss {
 		if s != drop {
 			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// hdPaidHalves counts the half days (HD) whose other half the Leave sheet
+// names as a paid leave type.
+func hdPaidHalves(r *workforce.MonthRecord) int {
+	return workforce.LeaveHalvesMarked(&workforce.MonthRecord{Attendance: hdOnly(r.Attendance), LeaveHalfDay: r.LeaveHalfDay}, true)
+}
+
+func hdOnly(att []string) []string {
+	out := make([]string, len(att))
+	for i, a := range att {
+		if strings.EqualFold(strings.TrimSpace(a), "HD") {
+			out[i] = "HD"
 		}
 	}
 	return out

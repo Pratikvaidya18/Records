@@ -766,6 +766,16 @@ func isDataAnomaly(code string) bool {
 	return false
 }
 
+// withholdsRegister: identity findings that stop a register (see
+// registerBlockDecision).
+func withholdsRegister(id string) bool {
+	switch strings.TrimSpace(id) {
+	case "INTE-002":
+		return true
+	}
+	return false
+}
+
 func registerBlockDecision(hits []workforce.RuleBlock, printAnyway bool) (string, error) {
 	if len(hits) == 0 {
 		return "", nil
@@ -777,7 +787,11 @@ func registerBlockDecision(hits []workforce.RuleBlock, printAnyway bool) (string
 			continue
 		}
 		seen[h.RuleID+h.Employee] = true
-		if !h.Statutory || isDataAnomaly(h.RuleID) {
+		// A missing employee name (INTE-002) withholds the
+		// register as the advisory says, unless the produce step was set to
+		// print anyway: a register must not print a worker without a name
+		// (team finding a1470fc item 9). Other anomalies are flagged only.
+		if (!h.Statutory || isDataAnomaly(h.RuleID)) && !withholdsRegister(h.RuleID) {
 			continue
 		}
 		msg := h.RuleID + ": " + h.Message

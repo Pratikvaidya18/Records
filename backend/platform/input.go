@@ -597,15 +597,24 @@ type rawSheet struct {
 }
 
 type parsedUpload struct {
-	newLocs   []workforce.Location // to create (no ID yet)
-	locByName map[string]string    // lower(name) → existing id, or "new:<i>"
-	employees []workforce.Employee // LocationID holds lower(location name) until resolved
-	months    []workforce.MonthRecord
-	empRows   []int
-	monthRows []int
+	newLocs []workforce.Location // to create (no ID yet)
+	// locUpdates: registration numbers (reg_lin, reg_pf_code, ...) and the
+	// MW zone supplied on the Locations sheet for an existing location that
+	// differ from its profile; applied with the upload (applyLocationUpdates).
+	locUpdates map[string]locUpdate
+	locByName  map[string]string    // lower(name) → existing id, or "new:<i>"
+	employees  []workforce.Employee // LocationID holds lower(location name) until resolved
+	months     []workforce.MonthRecord
+	empRows    []int
+	monthRows  []int
 }
 
 func (p *parsedUpload) employeesRow(i int) int { return p.empRows[i] }
+
+type locUpdate struct {
+	Registrations map[string]string
+	MWZone        string
+}
 
 type errList struct{ list []uploadError }
 
@@ -992,7 +1001,9 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 	// refused as ambiguous when that client has none (or the name is not
 	// unique in it, through an alias).
 	cands := map[string][]string{}
+	existingByID := map[string]workforce.Location{}
 	for _, l := range existing {
+		existingByID[l.ID] = l
 		key := strings.ToLower(l.Name)
 		entityOf[l.ID] = l.EntityID
 		if !contains(cands[key], l.ID) {
@@ -1043,8 +1054,30 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 				el.add(sh.Name, r.rowNo, "location_name", "location %q is the name of places of more than one client: upload in that client, or use the location code", name)
 				continue
 			}
-			if _, exists := pu.locByName[key]; exists {
-				continue // existing location reused unchanged
+			if id, exists := pu.locByName[key]; exists {
+				// An existing location keeps its profile, except registration
+				// numbers and the MW zone the sheet supplies (team finding:
+				// reg_lin was ignored for an existing location).
+				cur := existingByID[id]
+				var up locUpdate
+				for _, rc := range locRegCols {
+					if nv := strings.TrimSpace(v[rc.col]); nv != "" && nv != cur.Registrations[rc.key] {
+						if up.Registrations == nil {
+							up.Registrations = map[string]string{}
+						}
+						up.Registrations[rc.key] = nv
+					}
+				}
+				if z := strings.TrimSpace(v["mw_zone"]); z != "" && z != cur.MWZone {
+					up.MWZone = z
+				}
+				if up.Registrations != nil || up.MWZone != "" {
+					if pu.locUpdates == nil {
+						pu.locUpdates = map[string]locUpdate{}
+					}
+					pu.locUpdates[id] = up
+				}
+				continue
 			}
 			l := workforce.Location{Name: name, State: v["state"], City: v["city"], Address: v["address"], Zone: v["zone"], PIN: v["pin"],
 				PrincipalEmployer: v["principal_employer"], Contractor: v["contractor"], NatureOfWork: v["nature_of_work"], ManagerName: v["manager_name"],
@@ -1587,4 +1620,35 @@ func validAccountingYear(s string) bool {
 	y, err1 := strconv.Atoi(s[:4])
 	n, err2 := strconv.Atoi(s[5:])
 	return err1 == nil && err2 == nil && n == (y+1)%100
+}
+
+// applyLocationUpdates writes the registration numbers and MW zones an
+// upload supplied for existing locations. A scoped user may update only
+// locations in its scope.
+func (s *Server) applyLocationUpdates(a *authCtx, pu *parsedUpload) *apiError {
+	for _, id := range sortedKeys(pu.locUpdates) {
+		if a.scoped() && !a.inScope(id) {
+			return errOutOfScope
+		}
+	}
+	for _, id := range sortedKeys(pu.locUpdates) {
+		up := pu.locUpdates[id]
+		l, err := s.repo.Location(a.Org.ID, id)
+		if err != nil {
+			return repoErr(err)
+		}
+		if len(up.Registrations) > 0 && l.Registrations == nil {
+			l.Registrations = map[string]string{}
+		}
+		for k, v := range up.Registrations {
+			l.Registrations[k] = v
+		}
+		if up.MWZone != "" {
+			l.MWZone = up.MWZone
+		}
+		if err := s.repo.PutLocation(l); err != nil {
+			return repoErr(err)
+		}
+	}
+	return nil
 }

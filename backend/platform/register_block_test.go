@@ -34,4 +34,30 @@ func TestStarterAnomalyDoesNotStopTheRegister(t *testing.T) {
 	if err != nil || warn != "" {
 		t.Fatalf("identity anomalies should print without the tick: warn %q err %v", warn, err)
 	}
+	// INTE-002 (employee name missing) withholds the register, as the
+	// advisory says, unless print anyway is ticked.
+	_, err = registerBlockDecision([]workforce.RuleBlock{
+		{RuleID: "INTE-002", Message: "Employee name missing", Tier: "free", Employee: "FFG001"},
+	}, false)
+	if err == nil || !strings.Contains(err.Error(), "INTE-002") {
+		t.Fatalf("a missing name must withhold the register: %v", err)
+	}
+	if _, err = registerBlockDecision([]workforce.RuleBlock{
+		{RuleID: "INTE-002", Message: "Employee name missing", Tier: "free"},
+	}, true); err != nil {
+		t.Fatalf("print anyway prints: %v", err)
+	}
+}
+
+// Team gap 6 / Pratik t38u: PAN and bank account are advisory. A duplicate
+// PAN (INTE-015) or bank account (INTE-018) keeps its flag in the owner's
+// sheet but never withholds a register; nor does a free-tier non-statutory
+// check such as daily attendance missing (ATTE-048).
+func TestAdvisoryIdentityChecksDoNotWithhold(t *testing.T) {
+	for _, id := range []string{"INTE-015", "INTE-018", "ATTE-048", "REGI-099"} {
+		warn, err := registerBlockDecision([]workforce.RuleBlock{{RuleID: id, Message: id, Tier: "free", Registers: []string{"Wage Register"}}}, false)
+		if err != nil || warn != "" {
+			t.Fatalf("%s withheld the register: warn %q err %v", id, warn, err)
+		}
+	}
 }

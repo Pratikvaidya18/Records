@@ -292,7 +292,42 @@ func registerEmployees(ds workforce.Dataset, allLocs []workforce.Location, loc w
 			emps = append(emps, e)
 		}
 	}
+	// Registers, cards and slips list people in employee-code order
+	// (KD-2 before KD-10), not in the order of the uploaded file.
+	sort.SliceStable(emps, func(i, j int) bool { return codeLess(emps[i].Code, emps[j].Code) })
 	return emps
+}
+
+// codeLess orders employee codes naturally: digit runs compare as numbers.
+func codeLess(a, b string) bool {
+	a, b = strings.ToUpper(strings.TrimSpace(a)), strings.ToUpper(strings.TrimSpace(b))
+	for a != "" && b != "" {
+		da, db := digitRun(a), digitRun(b)
+		if da > 0 && db > 0 {
+			na, nb := strings.TrimLeft(a[:da], "0"), strings.TrimLeft(b[:db], "0")
+			if len(na) != len(nb) {
+				return len(na) < len(nb)
+			}
+			if na != nb {
+				return na < nb
+			}
+			a, b = a[da:], b[db:]
+			continue
+		}
+		if a[0] != b[0] {
+			return a[0] < b[0]
+		}
+		a, b = a[1:], b[1:]
+	}
+	return len(a) < len(b)
+}
+
+func digitRun(s string) int {
+	n := 0
+	for n < len(s) && s[n] >= '0' && s[n] <= '9' {
+		n++
+	}
+	return n
 }
 
 // renderItemFacts applies the register's own filters (trainees) and renders.
