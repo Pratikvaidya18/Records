@@ -14,7 +14,7 @@ import {route, navigate} from '../router.js';
 import {can} from '../nav.js';
 import {useUnsaved} from '../workContext.js';
 import {dateLabel} from '../constants.js';
-import {companyPath, resolveEntityId, errorList, label, regLabel, ALL_STATES} from './ui.js';
+import {companyPath, resolveEntityId, errorList, label, regLabel, ALL_STATES, LOCATION_HINTS} from './ui.js';
 import CompanyTabs from './CompanyTabs.vue';
 
 const creating = computed(() => route.params.locationId === 'new');
@@ -40,7 +40,7 @@ async function load() {
     ent.value = r.items.find(x => x.id === r.id);
     if (creating.value) {
       const m = await api(`/entities/${encodeURIComponent(r.id)}/locations?limit=1`);
-      meta.value = {...m, states: ALL_STATES, establishment_types: Object.keys(TYPE), registration_keys: Object.keys(REG_FALLBACK), type_registrations: {}, industry_tags: [], establishments: []};
+      meta.value = {...m, states: ALL_STATES, establishment_types: m?.establishment_types?.length ? m.establishment_types : Object.keys(TYPE), registration_keys: Object.keys(REG_FALLBACK), type_registrations: {}, industry_tags: m?.industry_tags || [], establishments: []};
     } else {
       const d = await api(`/locations/${encodeURIComponent(route.params.locationId)}/profile`);
       meta.value = d; loc.value = d.location; fill(d.location);
@@ -131,7 +131,7 @@ const conf = c => c >= 70 ? ['High', 'r-ok'] : c >= 40 ? ['Medium', 'r-warn'] : 
         <section class="r-card">
           <h2>Where</h2>
           <div class="r-form-grid">
-            <label class="r-field"><span>Location code *</span><input id="ld-code" v-model="f.code" :readonly="!creating && Boolean(loc?.profile.code)" placeholder="PNQ01" /><small v-if="!creating && loc?.profile.code">Read-only: files and policies refer to it.</small></label>
+            <label class="r-field"><span>Location code *</span><input id="ld-code" v-model="f.code" :readonly="!creating && Boolean(loc?.profile.code)" placeholder="PNQ01" /><small v-if="!creating && loc?.profile.code">Read-only: files and policies refer to it.</small><small v-else class="r-hint" data-test="code-hint">{{ meta.location_code_hint || LOCATION_HINTS.code }}. Unique across the workspace.</small></label>
             <label class="r-field"><span>Location name *</span><input id="ld-name" v-model="f.name" :disabled="!manage" /></label>
             <label class="r-field"><span>Pincode</span><input id="ld-pin" v-model="f.pin" inputmode="numeric" maxlength="6" :disabled="!manage" /><small v-if="loc?.pin_states?.length">Pincode region: {{ loc.pin_states.join(' or ') }}</small></label>
             <label class="r-field"><span>State *</span><select id="ld-state" v-model="f.state" :disabled="!manage"><option value="">Choose…</option><option v-for="s in meta.states" :key="s" :value="s">{{ s }}</option></select></label>
@@ -144,8 +144,9 @@ const conf = c => c >= 70 ? ['High', 'r-ok'] : c >= 40 ? ['Medium', 'r-warn'] : 
         </section>
         <section class="r-card" aria-labelledby="ld-types">
           <h2 id="ld-types">What it is</h2>
-          <fieldset :disabled="!manage"><legend class="r-label">Establishment types * <span class="r-xs r-muted">(choose every one that applies)</span></legend>
+          <fieldset :disabled="!manage"><legend class="r-label">Establishment types * <span class="r-xs r-muted">(choose every one that applies; an S&amp;E establishment is Shop and/or Commercial)</span></legend>
             <div class="o-chips" data-test="est-types"><label v-for="t in meta.establishment_types" :key="t" class="o-chip" :class="{on: has(t)}"><input type="checkbox" :checked="has(t)" @change="toggle('establishment_types', t, $event.target.checked)" /> {{ TYPE[t] || label(t) }}</label></div>
+            <small class="r-hint" data-test="se-hint">{{ meta.se_hint || LOCATION_HINTS.se }}</small>
           </fieldset>
           <fieldset class="r-section-sm" :disabled="!manage"><legend class="r-label">Appropriate government</legend>
             <div class="o-chips" role="radiogroup"><label class="o-chip" :class="{on: f.appropriate_government === 'state'}"><input type="radio" value="state" v-model="f.appropriate_government" name="ld-ag" /> State</label>
@@ -159,6 +160,7 @@ const conf = c => c >= 70 ? ['High', 'r-ok'] : c >= 40 ? ['Medium', 'r-warn'] : 
           </div>
           <fieldset v-if="meta.industry_tags?.length" class="r-section-sm" :disabled="!manage"><legend class="r-label">Industry</legend>
             <div class="o-chips"><label v-for="t in meta.industry_tags" :key="t" class="o-chip" :class="{on: f.industry_tags.includes(t)}"><input type="checkbox" :checked="f.industry_tags.includes(t)" @change="toggle('industry_tags', t, $event.target.checked)" /> {{ label(t) }}</label></div>
+            <small class="r-hint" data-test="industry-hint">Choose from this list only. In the bulk template write the same tags separated by ; ({{ meta.industry_tags.join(', ') }}).</small>
           </fieldset>
         </section>
         <section v-if="has('contractor_site')" class="r-card" aria-labelledby="ld-clra" data-test="clra-block">

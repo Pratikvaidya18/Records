@@ -230,13 +230,9 @@ func chromiumPDF(ctx context.Context, eng *pdfEngine, dir string, xlsx []byte) (
 	if err := reverifyPinned(eng); err != nil {
 		return nil, err
 	}
-	out, err := runGroup(ctx, dir, env, eng.Resolved, chromiumArgs(dir, root)...)
+	pdf, err := printChromium(ctx, eng, dir, env, root) // pdf_slots.go: one retry on a clean exit with no PDF
 	if err != nil {
-		return nil, fmt.Errorf("chromium PDF engine failed: %w: %.1000s", err, out)
-	}
-	pdf, err := os.ReadFile(filepath.Join(dir, "draft.pdf"))
-	if err != nil {
-		return nil, fmt.Errorf("PDF_MISSING: chromium produced no PDF: %w: %.500s", err, out)
+		return nil, err
 	}
 	sizes, pdfFonts, err := verifyPDF(pdf, stats)
 	if err != nil {

@@ -92,6 +92,8 @@ type UserConsent struct {
 	Law         string     `json:"law"`
 	GrantedAt   time.Time  `json:"granted_at"`
 	WithdrawnAt *time.Time `json:"withdrawn_at,omitempty"`
+	// NoticeVersion is the privacy notice the person accepted (privacy_notice.go).
+	NoticeVersion string `json:"notice_version,omitempty"`
 }
 
 // Subscription is the org's trial state. Paid tiers come from Entitlements.
@@ -624,6 +626,17 @@ func (f *FileStore) ListUsers(orgID string) ([]User, error) {
 }
 
 func (f *FileStore) PutUser(u User) error {
+	// With Postgres, sign-in reads the user row that holds the email, which
+	// can be an older id than the one in the process document (rows.go
+	// writes the document's user onto that row). Saving the signed-in user
+	// (a consent, a profile change) must then update the document's entry
+	// for the same person, not fail as a second user with the same email.
+	loginID := ""
+	if pg := f.postgres(); pg != nil {
+		if lu, err := pg.userByEmail(context.Background(), u.Email); err == nil {
+			loginID = lu.ID
+		}
+	}
 	return f.mutate(func(st *fileState) (func(), error) {
 		if _, ok := st.Orgs[u.OrgID]; !ok {
 			return nil, ErrNotFound
@@ -631,13 +644,20 @@ func (f *FileStore) PutUser(u User) error {
 		if old, ok := st.Users[u.ID]; ok && old.OrgID != u.OrgID {
 			return nil, ErrNotFound
 		}
+		key := u.ID
 		for _, x := range st.Users {
 			if x.ID != u.ID && x.Email == u.Email {
+				if _, own := st.Users[u.ID]; !own && loginID != "" && loginID == u.ID && x.OrgID == u.OrgID && key == u.ID {
+					key = x.ID // the same person under the document's id
+					continue
+				}
 				return nil, ErrConflict
 			}
 		}
-		undo := restoreKey(st.Users, u.ID)
-		st.Users[u.ID] = u
+		stored := u
+		stored.ID = key
+		undo := restoreKey(st.Users, key)
+		st.Users[key] = stored
 		return undo, nil
 	})
 }

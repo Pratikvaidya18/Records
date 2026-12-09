@@ -32,6 +32,9 @@ type authCtx struct {
 	activeEntity *Entity
 	roleLocs     []string
 	needsClient  bool
+	// notAssigned names the client a consultant preparer chose but is not
+	// the named preparer or reviewer of (entities.go namedPreparerRule).
+	notAssigned  string
 	clientAccess map[string]bool // request-scoped (entities.go preparerClients)
 	// tabEntity is the client this browser tab works on (X-Records-Client);
 	// tabEntitySet is true when the request named one, even as "".

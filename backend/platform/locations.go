@@ -26,7 +26,7 @@ var indianStates = []string{
 
 var establishmentTypes = []string{"shop", "commercial", "factory", "contractor_site", "bocw_site", "ismw", "plantation", "mine", "motor_transport", "beedi_cigar", "other"}
 
-var registrationKeys = []string{"se", "factory_licence", "clra_licence", "clra_rc", "bocw_registration", "bocw_cess", "ismw_licence", "pf_code", "pf_subcode", "esi_code", "esi_subcode", "pt_registration", "lwf_registration", "pe_site_code"}
+var registrationKeys = []string{"se", "factory_licence", "clra_licence", "clra_rc", "bocw_registration", "bocw_cess", "ismw_licence", "pf_code", "pf_subcode", "esi_code", "esi_subcode", "pt_registration", "lwf_registration", "pe_site_code", "lin"}
 
 var pinRe = regexp.MustCompile(`^[1-9][0-9]{5}$`)
 
@@ -87,13 +87,18 @@ func normaliseLocation(l workforce.Location) (workforce.Location, []string) {
 	var types []string
 	for _, t := range l.EstablishmentTypes {
 		t = strings.ToLower(strings.TrimSpace(t))
+		vals := []string{t}
 		if !contains(establishmentTypes, t) {
-			errs = append(errs, "unknown establishment type "+quote(t)+"; allowed: "+strings.Join(establishmentTypes, ", "))
-			continue
+			if vals = establishmentTypeAlias(t); vals == nil { // "S&E" → shop, commercial (establishment_alias.go)
+				errs = append(errs, unknownEstablishmentTypeMsg(t))
+				continue
+			}
 		}
-		if !seen[t] {
-			seen[t] = true
-			types = append(types, t)
+		for _, t := range vals {
+			if !seen[t] {
+				seen[t] = true
+				types = append(types, t)
+			}
 		}
 	}
 	l.EstablishmentTypes = types
@@ -146,6 +151,11 @@ func validationErr(errs []string) *apiError {
 }
 
 func (s *Server) handleListLocations(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	// A consultant preparer who names a client they are not assigned to is
+	// refused like every other client-scoped call, not shown an empty list.
+	if a.notAssigned != "" {
+		return errNotAssigned(a.notAssigned)
+	}
 	if locationListPaged(r) { // phase 2 A: paged and filtered (location_list.go)
 		return s.handleLocationPage(w, r, a)
 	}
@@ -183,6 +193,7 @@ func (s *Server) handleCreateLocation(w http.ResponseWriter, r *http.Request, _ 
 		}
 		return repoErr(err)
 	}
+	s.keepNewLocationsInScope(a, l.EntityID, []string{l.ID})
 	writeJSON(w, http.StatusCreated, l)
 	return nil
 }
@@ -216,7 +227,7 @@ func (s *Server) handleUpdateLocation(w http.ResponseWriter, r *http.Request, p 
 		return validationErr(errs)
 	}
 	l.ID, l.OrgID = p["id"], a.Org.ID
-	l.MergedInto = old.MergedInto // only the merge action changes this
+	l.MergedInto = old.MergedInto                           // only the merge action changes this
 	if e := s.assignLocationEntity(a, &l, &old); e != nil { // phase 2 A
 		return e
 	}

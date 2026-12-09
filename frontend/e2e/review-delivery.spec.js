@@ -155,6 +155,7 @@ test('PR-15 map your own file: upload a client-format sheet, map with suggestion
   await signInAs(page, 'preparer')
   await page.goto('/records/workspace/runs/new/mapping')
   await page.locator('[data-test=map-file]').setInputFiles(path.join(here, 'fixtures', 'client-format-payroll-2026-09.xlsx'))
+  await page.locator('#r-map-consent').check() // privacy notice checkbox
   await page.getByRole('button', { name: 'Upload and classify' }).click()
   await expect(page.locator('[data-test=intake-table]')).toContainText('client-format-payroll-2026-09.xlsx')
   await caption(page, 'A payroll export in the client’s own layout. Upload intake classifies it (employee + earnings) and lists it with its site tags', 2600)

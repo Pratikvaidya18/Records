@@ -61,9 +61,9 @@ var fieldLabels = map[string]string{
 	"calc.serial": "Serial number", "calc.period": "Wage period (month and year)", "calc.total_earnings": "Total earnings (computed)",
 	"calc.total_deductions": "Total deductions (computed)", "calc.basic_da": "Basic + DA (computed)", "calc.age": "Age in years",
 	"calc.age_sex": "Age and sex", "calc.name_address": "Name and address", "calc.period_from": "Wage period from", "calc.period_to": "Wage period to",
-	"calc.period_from_to": "Wage period (from – to)", "calc.allowances": "Allowances (sum supplied)", "calc.count_men": "Number of men employed",
+	"calc.period_from_to": "Wage period (from – to)", "calc.period_year": "Year (calendar year of the wage period)", "calc.allowances": "Allowances (sum supplied)", "calc.count_men": "Number of men employed",
 	"calc.count_women": "Number of women employed", "calc.period_wages": "Wage period and wages payable", "calc.ot_hours_wages": "Overtime hours and wages",
-	"loc.name": "Establishment name", "loc.address": "Establishment address", "loc.state": "State", "loc.city": "City",
+	"loc.name": "Location (site) name", "loc.establishment": "Name of the establishment (employer and site)", "loc.establishment_address": "Name and address of the establishment", "loc.address": "Establishment address", "loc.state": "State", "loc.city": "City",
 	"loc.principal_employer": "Principal employer", "loc.contractor": "Contractor", "loc.nature_of_work": "Nature of work",
 	"loc.manager_name": "Manager / employer name", "loc.headcount": "Headcount", "org.name": "Organisation name",
 	"sign.employee": "Signature or thumb impression of employee", "sign.employer": "Signature of employer",
@@ -144,11 +144,21 @@ func Fields() []Field {
 			add("leave", "leave."+k+"."+a, false)
 		}
 	}
+	for _, k := range []string{"EL", "CL", "SL", "ML", "other", "all", "authorised"} {
+		for _, a := range []string{"availed", "dates", "from", "to"} {
+			add("leave", "leave."+k+"."+a, false)
+		}
+	}
 	for _, k := range sortedKeys(rateKeys) {
 		add("rate", "rate."+k, false)
 	}
 	for n := 1; n <= 31; n++ {
 		add("att", fmt.Sprintf("att.day:%d", n), false)
+	}
+	for _, h := range []string{"day", "day2"} {
+		for _, f := range []string{"date", "mark", "in", "out"} {
+			add("att", h+"."+f, false)
+		}
 	}
 	for _, f := range sortedKeys(calcKeys) {
 		header := strings.HasPrefix(f, "period") || f == "count_men" || f == "count_women"
@@ -157,7 +167,7 @@ func Fields() []Field {
 	for _, f := range sortedKeys(locFields) {
 		add("loc", "loc."+f, true)
 	}
-	for _, k := range []string{"se", "pf_code", "esi_code", "factory_licence", "clra_licence"} {
+	for _, k := range []string{"se", "pf_code", "esi_code", "factory_licence", "clra_licence", "lin"} {
 		add("loc", "loc.registrations."+k, true)
 	}
 	add("org", "org.name", true)

@@ -23,6 +23,7 @@ func (s *Server) registerPortfolioRoutes() {
 	rt.addCap("POST", "/clients", "client.manage", s.handleCreateClient)
 	rt.addCap("GET", "/clients/{id}", "client.read", s.handleGetClient)
 	rt.addCap("PUT", "/clients/{id}/engagement", "client.manage", s.handlePutEngagement)
+	rt.addCap("PUT", "/clients/{id}/preparer", "client.manage", s.handlePutClientPreparer)
 	rt.addCap("POST", "/clients/{id}/scope-file", "client.manage", s.handleScopeFile)
 	rt.addCap("GET", "/clients/{id}/scope-file", "client.read", s.handleScopeFileGet)
 	rt.addCap("DELETE", "/clients/{id}/scope-file", "client.manage", s.handleScopeFileDelete)
@@ -186,8 +187,19 @@ func (s *Server) handleListClients(w http.ResponseWriter, r *http.Request, _ par
 		}
 	}
 	rows, next := entityPage(rows, r, func(c portfolioClientRow) string { return c.Entity.ID }, 200, 1000)
+	// who an administrator can assign in one step (PUT /clients/{id}/preparer)
+	assignable := []portfolioMemberRef{}
+	if a.can("client.manage") {
+		if _, list, err := s.memberRefs(a.Org.ID, a.Org.Kind); err == nil {
+			for _, m := range list {
+				if contains(engagementPreparerRoles, m.Role) {
+					assignable = append(assignable, m)
+				}
+			}
+		}
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": rows, "next": next, "inbox": inbox, "totals": tot, "active_client_id": a.Ctx.EntityID,
-		"returns_available": f.retOK, "services": engagementServices,
+		"returns_available": f.retOK, "services": engagementServices, "assignable_preparers": assignable, "preparer_rule": namedPreparerRule,
 		"note": "Totals cover only the clients listed here. A preparer sees the clients their engagement names."})
 	return nil
 }
@@ -682,5 +694,54 @@ func (s *Server) handleListHandoffs(w http.ResponseWriter, r *http.Request, _ pa
 	sort.SliceStable(out, func(i, j int) bool { return out[i].CreatedAt.After(out[j].CreatedAt) })
 	out, next := entityPage(out, r, func(x row) string { return x.ID }, 100, 500)
 	writeJSON(w, http.StatusOK, map[string]any{"items": out, "next": next})
+	return nil
+}
+
+// handlePutClientPreparer is the one-step "Assign preparer" action: it names
+// the responsible preparer on the client's engagement and changes nothing
+// else. A client without an engagement gets one starting today. One preparer
+// may be named on any number of clients (namedPreparerRule, entities.go).
+func (s *Server) handlePutClientPreparer(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
+	ent, _, ae := s.clientFromPath(a, p["id"])
+	if ae != nil {
+		return ae
+	}
+	var in struct {
+		PreparerID string `json:"preparer_id"`
+	}
+	if e := decodeJSON(r, &in); e != nil {
+		return e
+	}
+	members, _, err := s.memberRefs(a.Org.ID, a.Org.Kind)
+	if err != nil {
+		return repoErr(err)
+	}
+	if in.PreparerID != "" {
+		if m, ok := members[in.PreparerID]; !ok || !contains(engagementPreparerRoles, m.Role) {
+			return validationErr([]string{"preparer must be a consultant administrator or consultant preparer of this organisation"})
+		}
+	}
+	now := s.now()
+	old, err := s.repo.Engagement(a.Org.ID, ent.ID)
+	exists := err == nil
+	eng := Engagement{OrgID: a.Org.ID, EntityID: ent.ID, Services: []string{}, Contacts: []ClientContact{}, StartDate: now.Format("2006-01-02"), Version: 1, CreatedAt: now}
+	expect := 0
+	if exists {
+		eng = old
+		eng.Version, expect = old.Version+1, old.Version
+	}
+	if in.PreparerID != "" && in.PreparerID == eng.ReviewerID {
+		return validationErr([]string{"the reviewer must be a different person from the preparer (maker-checker)"})
+	}
+	eng.PreparerID, eng.UpdatedAt, eng.UpdatedBy = in.PreparerID, now, a.User.ID
+	ch := EntityChange{ID: newID("ech_"), OrgID: a.Org.ID, EntityID: ent.ID, Version: eng.Version, Action: "engagement_updated",
+		Changes: diffEngagement(old, eng, members), Note: "preparer assigned", ActorID: a.User.ID, ActorName: a.User.Name, At: now}
+	if err := s.repo.PutEngagement(eng, ch, expect); err != nil {
+		if errors.Is(err, ErrVersionConflict) {
+			return &apiError{Status: http.StatusConflict, Code: "version_conflict", Msg: "someone else changed this engagement; reload and try again"}
+		}
+		return repoErr(err)
+	}
+	writeJSON(w, http.StatusOK, viewEngagement(&eng, members, now.Format("2006-01-02")))
 	return nil
 }

@@ -37,6 +37,21 @@ async function work(r) {
     navigate(P.overview);
   } catch (e) { error.value = e; } finally { busy.value = ''; confirm.value = ''; }
 }
+// One-step assign (PUT /clients/{id}/preparer): only the preparer changes;
+// a client without an engagement gets one starting today.
+const pick = reactive({}), assigning = ref(''), assigned = ref('');
+async function assignPreparer(r) {
+  const id = pick[r.client.id];
+  if (!id) return;
+  assigning.value = r.client.id; error.value = null; assigned.value = '';
+  try {
+    await api('/clients/' + encodeURIComponent(r.client.id) + '/preparer', {method: 'PUT', body: {preparer_id: id}});
+    const who = (d.value?.assignable_preparers || []).find(m => m.id === id);
+    assigned.value = `${who?.name || 'The preparer'} can now work on ${r.client.name}.`;
+    pick[r.client.id] = '';
+    await load();
+  } catch (e) { error.value = e; } finally { assigning.value = ''; }
+}
 async function create() {
   errs.value = [];
   if (!f.name.trim() || !f.code.trim() || !f.start_date) { errs.value = ['Client name, code and engagement start date are required.']; return; }
@@ -64,6 +79,8 @@ const toggleService = (s, on) => { const x = new Set(f.services); on ? x.add(s) 
       <button v-if="can('client.manage')" type="button" class="r-btn r-primary" :disabled="adding" data-test="add-client" @click="adding = true">New client engagement</button>
     </div>
     <ApiAlert :error="error" @dismiss="error = null" />
+    <p v-if="d?.preparer_rule" class="r-small r-muted" data-test="preparer-rule">{{ d.preparer_rule }}</p>
+    <p v-if="assigned" class="r-alert r-ok" role="status" data-test="assigned">{{ assigned }}</p>
     <div v-if="active" class="o-banner" role="status" data-test="active-client"><span><Icon name="briefcase" :size="16" /> Working on <strong>{{ active.client.name }}</strong>. Lists, runs and returns show only this client.</span><RLink :to="P.overview" class="r-btn r-sm">Open workspace</RLink></div>
     <div v-else-if="wctx.clientRequired" class="o-banner" role="note"><span><strong>Choose a client</strong> before preparing registers or returns.</span></div>
 
@@ -108,6 +125,9 @@ const toggleService = (s, on) => { const x = new Set(f.services); on ? x.add(s) 
           <div class="o-row"><span>Open missing facts</span><span>{{ r.stats.missing_facts == null ? 'No bundle yet' : num(r.stats.missing_facts) }}</span></div>
           <div class="o-row"><span>Last bundle</span><span v-if="r.stats.last_bundle"><RLink :to="P.bundle(r.stats.last_bundle.id)" class="r-mono">{{ r.stats.last_bundle.id.slice(0, 12) }}…</RLink> <span class="r-badge" :class="BUNDLE_STATUS[r.stats.last_bundle.status]?.cls">{{ BUNDLE_STATUS[r.stats.last_bundle.status]?.label }}</span></span><span v-else class="r-muted">None</span></div>
           <div class="o-row"><span>Preparer / reviewer</span><span>{{ r.engagement?.preparer?.name || 'Unassigned' }} / {{ r.engagement?.reviewer?.name || 'Unassigned' }}</span></div>
+          <div v-if="can('client.manage') && d.assignable_preparers?.length" class="o-row" :data-test="'assign-' + r.client.code"><span>Assign preparer</span><span class="r-row" style="gap:6px">
+            <select v-model="pick[r.client.id]" :aria-label="'Preparer for ' + r.client.name"><option value="">Choose…</option><option v-for="m in d.assignable_preparers" :key="m.id" :value="m.id">{{ m.name }} ({{ m.role_label }})</option></select>
+            <button type="button" class="r-btn r-sm" :disabled="!pick[r.client.id] || Boolean(assigning)" @click="assignPreparer(r)">{{ assigning === r.client.id ? 'Assigning…' : 'Assign' }}</button></span></div>
           <div v-if="r.open_handoffs" class="o-row"><span>Open handoffs</span><span>{{ r.open_handoffs }}</span></div>
           <p v-if="confirm === r.client.id" class="r-alert r-warn r-m0" role="alert">Unsaved changes ({{ Object.values(unsaved).map(u => u.label).join(', ') }}) will be discarded.</p>
           <div class="o-foot">

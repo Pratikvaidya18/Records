@@ -97,3 +97,10 @@ var (
 		Note:   "A monthly working statement for the employer's PT payment and return; not the state's return form.",
 	}
 )
+
+// provECRCode2y: the s.2(y) add-back in the ECR EPF-wages base.
+var provECRCode2y = workforce.Provenance{
+	Source: "Code on Wages 2019 s.2(y) first proviso (exclusions above 50% of remuneration deemed wages), applied to EPF by Code on Social Security 2020 s.2(88); validator rule COW-002",
+	Status: "engineering_default",
+	Note:   "EPFO has published no ECR file rule for the add-back: optional (epf_wages_basis=code_2y), default basic + DA.",
+}

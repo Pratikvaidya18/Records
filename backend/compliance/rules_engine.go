@@ -322,7 +322,11 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 			rep.RunBlocked = true
 			rep.StopRunBy = append(rep.StopRunBy, b)
 		}
-		if r.Flags.RegisterBlocking {
+		// register_blocks lists what is actually withheld: the owner's sheet
+		// flags many rules register-blocking, but only WithholdsRegister ones
+		// stop a register (the rest are advisory), so listing the others made
+		// the validation say "MW Registers, MW Return" blocked while all printed.
+		if r.Flags.RegisterBlocking && WithholdsRegister(r.ID) {
 			rep.RegisterBlocks = append(rep.RegisterBlocks, b)
 		}
 	}

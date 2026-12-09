@@ -80,7 +80,26 @@ async function parseBody(res) {
   try { return await res.json(); } catch { return null; }
 }
 
+/**
+ * rightsMessage turns the backend's access refusals into one wording on
+ * every screen (forbidden + capability, out_of_scope, not_assigned,
+ * client_required); null for anything else.
+ */
+export function rightsMessage(status, body) {
+  const code = body?.code;
+  if (code === 'not_assigned' || code === 'out_of_scope') return String(body.error || '');
+  if (code === 'client_required') return 'Choose a client at the top of the page first: this work is done for one client at a time.';
+  if (status === 403 && code === 'forbidden') {
+    return body?.capability
+      ? `Your role does not include the right this needs (${body.capability}). Ask an administrator to add it under Access.`
+      : 'Your role does not allow this action. Ask an administrator to change your role under Access.';
+  }
+  return null;
+}
+
 function messageFor(status, body) {
+  const rights = rightsMessage(status, body);
+  if (rights) return rights;
   if (body?.error) return String(body.error);
   if (status === 401) return 'Your session has ended. Please sign in again.';
   if (status === 402) return 'This needs a higher plan.';

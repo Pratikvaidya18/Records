@@ -132,7 +132,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -337,7 +337,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "AddressRegistration No.",
@@ -513,7 +513,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment for the month of May,2025",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "AddressRegistration No.",
@@ -678,7 +678,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment for the month of May 2025",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Address",
@@ -857,7 +857,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment for the month of Address",
-          "binding": "loc.name"
+          "binding": "loc.establishment_address"
         },
         {
           "label": "Registration No.",
@@ -1102,7 +1102,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Location :",
@@ -1467,7 +1467,7 @@
       "header_fields": [
         {
           "label": "Name & Address of the Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A5"
         },
         {
@@ -1590,7 +1590,7 @@
         },
         {
           "key": "c06",
-          "label": "Permanent HomeAddress of Workman (Village and Tehasil Taluk and Distt.)",
+          "label": "Permanent HomeAddress of Workman (Village and Tehsil Taluk and Distt.)",
           "group": "",
           "number": "6",
           "binding": "emp.permanent_address",
@@ -1672,7 +1672,7 @@
       "header_fields": [
         {
           "label": "Name and address of establishment where building and other construction work is to be carried on",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A4"
         },
         {
@@ -1905,7 +1905,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -2193,7 +2193,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -2356,7 +2356,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -2579,7 +2579,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -2650,7 +2650,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -2893,7 +2893,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -3044,7 +3044,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -3586,7 +3586,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -3910,7 +3910,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -4116,7 +4116,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -4308,7 +4308,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -4417,7 +4417,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -4489,7 +4489,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -4691,7 +4691,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -4928,7 +4928,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -5216,7 +5216,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -5379,7 +5379,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -5592,7 +5592,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -5662,7 +5662,7 @@
         },
         {
           "label": "Name and address of Establishment under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A7"
         },
         {
@@ -5915,7 +5915,7 @@
         },
         {
           "label": "Name and address of the establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A6"
         },
         {
@@ -6465,7 +6465,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A7"
         },
         {
@@ -6795,7 +6795,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -7001,7 +7001,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A7"
         },
         {
@@ -7193,7 +7193,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A7"
         },
         {
@@ -7302,7 +7302,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance given",
+          "label": "Date and amount of advance given",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -7374,7 +7374,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A7"
         },
         {
@@ -7565,7 +7565,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A7"
         },
         {
@@ -7801,7 +7801,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -8089,7 +8089,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -8252,7 +8252,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -8476,7 +8476,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -8546,7 +8546,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -8758,7 +8758,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A7"
         },
         {
@@ -8908,7 +8908,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -9478,7 +9478,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -9802,7 +9802,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A7"
         },
         {
@@ -10007,7 +10007,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -10198,7 +10198,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -10306,7 +10306,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -10378,7 +10378,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -10579,7 +10579,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -10815,7 +10815,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -11103,7 +11103,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -11266,7 +11266,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -11489,7 +11489,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on: None",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -11560,7 +11560,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -11778,7 +11778,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -11929,7 +11929,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -12471,7 +12471,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -12806,7 +12806,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -13012,7 +13012,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -13204,7 +13204,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -13313,7 +13313,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -13385,7 +13385,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -13587,7 +13587,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -13824,7 +13824,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -14112,7 +14112,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -14275,7 +14275,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -14478,7 +14478,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -14629,7 +14629,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -14815,7 +14815,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -15322,7 +15322,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -15672,7 +15672,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -15878,7 +15878,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A7"
         },
         {
@@ -16070,7 +16070,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A7"
         },
         {
@@ -16179,7 +16179,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -16251,7 +16251,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -16452,7 +16452,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -16688,7 +16688,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -16976,7 +16976,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -17277,7 +17277,7 @@
         },
         {
           "key": "c25",
-          "label": "Servie Book No",
+          "label": "Service Book No",
           "group": "",
           "number": "25",
           "binding": "blank_by_design",
@@ -17349,7 +17349,7 @@
       "header_fields": [
         {
           "label": "Name and address of establishment where contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A6"
         },
         {
@@ -17364,7 +17364,7 @@
         },
         {
           "label": "LIN:",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A9"
         }
       ],
@@ -17710,7 +17710,7 @@
       "header_fields": [
         {
           "label": "Name and address of establishment where contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A5"
         },
         {
@@ -17938,7 +17938,7 @@
       "header_fields": [
         {
           "label": "Name and address of establishment where contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A6"
         },
         {
@@ -17953,7 +17953,7 @@
         },
         {
           "label": "LIN:",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A9"
         },
         {
@@ -18199,7 +18199,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -18291,7 +18291,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -18509,7 +18509,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -18660,7 +18660,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -18750,7 +18750,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -19033,7 +19033,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -19211,7 +19211,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -19752,7 +19752,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -20107,7 +20107,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -20183,7 +20183,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -20460,7 +20460,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -20652,7 +20652,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -20761,7 +20761,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -20833,7 +20833,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -21065,7 +21065,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -21257,7 +21257,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -21539,7 +21539,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -21702,7 +21702,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -21960,7 +21960,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -22248,7 +22248,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -22411,7 +22411,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -22634,7 +22634,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -22705,7 +22705,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -22923,7 +22923,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -23074,7 +23074,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -23616,7 +23616,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -23941,7 +23941,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -24147,7 +24147,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -24339,7 +24339,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -24448,7 +24448,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -24520,7 +24520,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -24722,7 +24722,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -24959,7 +24959,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -25247,7 +25247,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -25410,7 +25410,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -25633,7 +25633,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -25704,7 +25704,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -25922,7 +25922,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -26073,7 +26073,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -26615,7 +26615,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -26950,7 +26950,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -27157,7 +27157,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -27350,7 +27350,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -27460,7 +27460,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -27532,7 +27532,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -27734,7 +27734,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -27971,7 +27971,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -28259,7 +28259,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -28422,7 +28422,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -28990,7 +28990,7 @@
         },
         {
           "label": "Name and address of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -29381,7 +29381,7 @@
         },
         {
           "label": "Name and address of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -29588,7 +29588,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -29659,7 +29659,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -29837,7 +29837,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -30057,7 +30057,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -30250,7 +30250,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -30265,7 +30265,7 @@
         }
       ],
       "title_lines": [
-        "Contract Labour (Register And Abolotion Karnataka) Rules,1974",
+        "Contract Labour (Register And Abolition Karnataka) Rules,1974",
         "Form XXI",
         "78(1)(d)(v)",
         "Register of Fines"
@@ -30359,7 +30359,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -30431,7 +30431,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -30633,7 +30633,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -31086,7 +31086,7 @@
       "header_fields": [
         {
           "label": "Name and address of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A4"
         },
         {
@@ -31327,7 +31327,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -31615,7 +31615,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -31778,7 +31778,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -32001,7 +32001,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -32072,7 +32072,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -32290,7 +32290,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -32441,7 +32441,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -32982,7 +32982,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -33307,7 +33307,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -33513,7 +33513,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -33705,7 +33705,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -33814,7 +33814,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -33886,7 +33886,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -34088,7 +34088,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -34325,7 +34325,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -34613,7 +34613,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -34776,7 +34776,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -35000,7 +35000,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -35071,7 +35071,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -35289,7 +35289,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -35440,7 +35440,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -35971,7 +35971,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -36296,7 +36296,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -36502,7 +36502,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -36694,7 +36694,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -36803,7 +36803,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -36875,7 +36875,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -37077,7 +37077,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -37329,7 +37329,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A8"
         },
         {
@@ -37573,7 +37573,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -37741,7 +37741,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -37831,7 +37831,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name"
+          "binding": "loc.establishment_address"
         },
         {
           "label": "Name and address of principal employer:",
@@ -38066,7 +38066,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -38247,7 +38247,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name"
+          "binding": "loc.establishment_address"
         },
         {
           "label": "Name and address of principal employer:",
@@ -38464,7 +38464,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on : BNP Paribas India Solution Pvt Ltd , Block B3, 9th Floor, Nirlon Knowledge Park, Village Pahadi, Goregaon East, Mumbai, Maharashtra - 400063.",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -38670,7 +38670,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -38863,7 +38863,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -38972,7 +38972,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -39044,7 +39044,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -39246,7 +39246,7 @@
         },
         {
           "label": "Name and address of establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -39783,7 +39783,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A8"
         },
         {
@@ -40188,7 +40188,7 @@
         },
         {
           "key": "c35",
-          "label": "Signatue or thumb imprssion of the employees",
+          "label": "Signature or thumb impression of the employees",
           "group": "",
           "number": "35",
           "binding": "sign.employee",
@@ -40210,7 +40210,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -40452,7 +40452,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -40740,7 +40740,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -40903,7 +40903,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -41126,7 +41126,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -41197,7 +41197,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -41415,7 +41415,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -41566,7 +41566,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -42097,7 +42097,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -42422,7 +42422,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -42628,7 +42628,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -42820,7 +42820,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -42929,7 +42929,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -43001,7 +43001,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -43203,7 +43203,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -43440,7 +43440,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -43728,7 +43728,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -43891,7 +43891,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -44115,7 +44115,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -44186,7 +44186,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -44404,7 +44404,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -44945,7 +44945,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -45270,7 +45270,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -45507,7 +45507,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -45578,7 +45578,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -45856,7 +45856,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -46049,7 +46049,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -46159,7 +46159,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -46231,7 +46231,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -46468,7 +46468,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -46756,7 +46756,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -46919,7 +46919,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -47143,7 +47143,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -47214,7 +47214,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -47432,7 +47432,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -47583,7 +47583,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -48114,7 +48114,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -48439,7 +48439,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -48645,7 +48645,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -48837,7 +48837,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -48946,7 +48946,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -49018,7 +49018,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -49220,7 +49220,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -49457,7 +49457,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -49745,7 +49745,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -49908,7 +49908,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -50132,7 +50132,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -50203,7 +50203,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -50421,7 +50421,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -50951,7 +50951,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -51276,7 +51276,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -51513,7 +51513,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -51584,7 +51584,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -51861,7 +51861,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -52053,7 +52053,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -52162,7 +52162,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -52234,7 +52234,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -52471,7 +52471,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -52838,7 +52838,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -53000,7 +53000,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -53298,7 +53298,7 @@
       "header_fields": [
         {
           "label": "Name and address of the establishment:",
-          "binding": "loc.name"
+          "binding": "loc.establishment_address"
         },
         {
           "label": "Name and address of the Employer :",
@@ -53568,7 +53568,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -53636,7 +53636,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name"
+          "binding": "loc.establishment_address"
         },
         {
           "label": "Name and address of principal employer:",
@@ -53799,7 +53799,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name"
+          "binding": "loc.establishment_address"
         },
         {
           "label": "Name and address of principal employer:",
@@ -54330,7 +54330,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -54525,7 +54525,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -54727,7 +54727,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -55069,7 +55069,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -55331,7 +55331,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -55567,7 +55567,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -55855,7 +55855,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -56018,7 +56018,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -56241,7 +56241,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -56312,7 +56312,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -56530,7 +56530,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -56681,7 +56681,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -57212,7 +57212,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -57537,7 +57537,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -57743,7 +57743,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -57935,7 +57935,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -58044,7 +58044,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -58116,7 +58116,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -58318,7 +58318,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -58555,7 +58555,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -58843,7 +58843,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -59006,7 +59006,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -59229,7 +59229,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -59300,7 +59300,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -59518,7 +59518,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A7"
         },
         {
@@ -59669,7 +59669,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -60251,7 +60251,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -60572,7 +60572,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -60778,7 +60778,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -60970,7 +60970,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -61079,7 +61079,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -61151,7 +61151,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -61353,7 +61353,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -61590,7 +61590,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A11"
         },
         {
@@ -61878,7 +61878,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on :",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -62041,7 +62041,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -62264,7 +62264,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -62335,7 +62335,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -62553,7 +62553,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -62704,7 +62704,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -63235,7 +63235,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -63560,7 +63560,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A9"
         },
         {
@@ -63766,7 +63766,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -63958,7 +63958,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -64067,7 +64067,7 @@
         },
         {
           "key": "c06",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "6",
           "binding": "event.advances.date_amount",
@@ -64139,7 +64139,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -64341,7 +64341,7 @@
         },
         {
           "label": "Name and address of establishment in/under which contract is carried on:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A10"
         },
         {
@@ -64454,7 +64454,7 @@
           "label": "Number of days of work performed",
           "group": "",
           "number": "5",
-          "binding": "blank_by_design",
+          "binding": "month.days_worked",
           "confidence": 0.0,
           "cell": "F1",
           "col": 6
@@ -64474,7 +64474,7 @@
           "label": "Number of days of maternity leave with wages",
           "group": "",
           "number": "7",
-          "binding": "blank_by_design",
+          "binding": "leave.ML.availed",
           "confidence": 0.0,
           "cell": "H1",
           "col": 8
@@ -64484,7 +64484,7 @@
           "label": "Number of days leave with wages enjoyed",
           "group": "",
           "number": "8",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.availed",
           "confidence": 0.0,
           "cell": "I1",
           "col": 9
@@ -64504,7 +64504,7 @@
           "label": "Balance of leave with wages from preceding year",
           "group": "",
           "number": "10",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.opening",
           "confidence": 0.0,
           "cell": "K1",
           "col": 11
@@ -64514,7 +64514,7 @@
           "label": "Leave with wages earned during the year mentioned in col. 4",
           "group": "",
           "number": "11",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.earned",
           "confidence": 0.0,
           "cell": "L1",
           "col": 12
@@ -64524,7 +64524,7 @@
           "label": "Total of cols. 10 & 11",
           "group": "",
           "number": "12",
-          "binding": "blank_by_design",
+          "binding": "op.sum:leave.EL.opening,leave.EL.earned",
           "confidence": 0.0,
           "cell": "M1",
           "col": 13
@@ -64554,7 +64554,7 @@
           "label": "Leave with wages enjoyed From To",
           "group": "",
           "number": "15",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.dates",
           "confidence": 0.0,
           "cell": "P1",
           "col": 16
@@ -64564,7 +64564,7 @@
           "label": "Balance to credit",
           "group": "",
           "number": "16",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.closing",
           "confidence": 0.0,
           "cell": "Q1",
           "col": 17
@@ -64604,7 +64604,7 @@
           "label": "Date of discharge",
           "group": "",
           "number": "20",
-          "binding": "blank_by_design",
+          "binding": "emp.dol",
           "confidence": 0.0,
           "cell": "U1",
           "col": 21
@@ -64614,8 +64614,8 @@
           "label": "Date of amount of payment made in lieu of leave with wages due",
           "group": "",
           "number": "21",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.leave_in_lieu",
+          "confidence": 0.8,
           "cell": "V1",
           "col": 22
         },
@@ -65254,7 +65254,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -65629,7 +65629,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -66392,7 +66392,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -66654,7 +66654,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -66765,8 +66765,8 @@
           "label": "No. of Days to which the employee is entitled",
           "group": "",
           "number": "(5)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "op.sum:leave.EL.opening,leave.EL.earned",
+          "confidence": 0.8,
           "cell": "E1",
           "col": 5
         },
@@ -66775,7 +66775,7 @@
           "label": "Leave granted from",
           "group": "",
           "number": "(6)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.from",
           "confidence": 0.0,
           "cell": "F1",
           "col": 6
@@ -66785,7 +66785,7 @@
           "label": "To",
           "group": "",
           "number": "(7)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.to",
           "confidence": 0.0,
           "cell": "G1",
           "col": 7
@@ -66795,7 +66795,7 @@
           "label": "No. of days",
           "group": "",
           "number": "(8)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.availed",
           "confidence": 0.0,
           "cell": "H1",
           "col": 8
@@ -66805,7 +66805,7 @@
           "label": "Balance",
           "group": "",
           "number": "(9)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.closing",
           "confidence": 0.0,
           "cell": "I1",
           "col": 9
@@ -66878,7 +66878,7 @@
         },
         {
           "label": "Name of the Establishment/Shop:",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Name of the employee :",
@@ -67237,7 +67237,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -67401,7 +67401,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -67606,7 +67606,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -67789,7 +67789,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -68002,7 +68002,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -68465,7 +68465,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -68777,7 +68777,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -68839,7 +68839,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Location :",
@@ -68960,7 +68960,7 @@
           "label": "No. of days of accumu- -lated leave due,if any",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.opening",
           "confidence": 0.0,
           "cell": "C1",
           "col": 3
@@ -68970,7 +68970,7 @@
           "label": "No. of days for which leave due currently",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.earned",
           "confidence": 0.0,
           "cell": "D1",
           "col": 4
@@ -68980,7 +68980,7 @@
           "label": "Total no. of days of leave to credit",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "op.sum:leave.EL.opening,leave.EL.earned",
           "confidence": 0.0,
           "cell": "E1",
           "col": 5
@@ -69020,7 +69020,7 @@
           "label": "From",
           "group": "Leave Availed",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.from",
           "confidence": 0.0,
           "cell": "I2",
           "col": 9
@@ -69030,7 +69030,7 @@
           "label": "To",
           "group": "Leave Availed",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.to",
           "confidence": 0.0,
           "cell": "J2",
           "col": 10
@@ -69040,7 +69040,7 @@
           "label": "Balance",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.closing",
           "confidence": 0.0,
           "cell": "K1",
           "col": 11
@@ -69049,7 +69049,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Ferrero India Private Limited",
@@ -69406,7 +69406,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -69570,7 +69570,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -69765,7 +69765,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A5"
         },
         {
@@ -69937,7 +69937,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -70094,7 +70094,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A5"
         },
         {
@@ -70301,7 +70301,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A5"
         },
         {
@@ -70763,7 +70763,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A5"
         },
         {
@@ -70904,7 +70904,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Location :",
@@ -71183,7 +71183,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -71347,7 +71347,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -71542,7 +71542,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -71715,7 +71715,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -71928,11 +71928,11 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
-          "label": "Locaton :",
+          "label": "Location :",
           "binding": "blank_by_design",
           "cell": "A8"
         },
@@ -72112,7 +72112,7 @@
           "label": "Balance carried over",
           "group": "",
           "number": "13",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.closing",
           "confidence": 0.0,
           "cell": "M1",
           "col": 13
@@ -72121,7 +72121,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment/Shop:",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Privilege Leave",
@@ -72616,7 +72616,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -72888,7 +72888,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -72949,7 +72949,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Location :",
@@ -73264,7 +73264,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -73428,7 +73428,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -73623,7 +73623,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -73687,7 +73687,7 @@
           "label": "Accumulated balance brought forward from previous year",
           "group": "",
           "number": "1",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.opening",
           "confidence": 0.0,
           "cell": "A12",
           "col": 1
@@ -73717,8 +73717,8 @@
           "label": "To (date)",
           "group": "Leave granted",
           "number": "3",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.from",
+          "confidence": 0.8,
           "cell": "D14",
           "col": 4
         },
@@ -73727,8 +73727,8 @@
           "label": "To (date)",
           "group": "Leave granted",
           "number": "3",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.to",
+          "confidence": 0.8,
           "cell": "E14",
           "col": 5
         },
@@ -73737,7 +73737,7 @@
           "label": "Balance of carried",
           "group": "",
           "number": "4",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.closing",
           "confidence": 0.0,
           "cell": "F12",
           "col": 6
@@ -73756,7 +73756,7 @@
       "header_fields": [
         {
           "label": "Name and address of employer/establishment",
-          "binding": "blank_by_design",
+          "binding": "loc.establishment_address",
           "cell": "A5"
         },
         {
@@ -73955,7 +73955,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -74163,7 +74163,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -74626,7 +74626,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -74898,7 +74898,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -75041,7 +75041,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :Place:",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Month Ending",
@@ -75317,7 +75317,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -75630,7 +75630,7 @@
       "header_fields": [
         {
           "label": "Name and address of establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A12"
         },
         {
@@ -75645,7 +75645,7 @@
         },
         {
           "label": "LIN:",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A16"
         },
         {
@@ -75839,7 +75839,7 @@
       "header_fields": [
         {
           "label": "Name and address of establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A6"
         },
         {
@@ -75854,7 +75854,7 @@
         },
         {
           "label": "LIN:",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         },
         {
@@ -76102,7 +76102,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -76185,7 +76185,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Location :",
@@ -76291,8 +76291,8 @@
           "label": "Leave allowed",
           "group": "",
           "number": "3",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.dates",
+          "confidence": 0.8,
           "cell": "C2",
           "col": 3
         },
@@ -76301,8 +76301,8 @@
           "label": "Payment for leave made on",
           "group": "",
           "number": "4",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.leave_wages_paid_in",
+          "confidence": 0.8,
           "cell": "D2",
           "col": 4
         },
@@ -76321,7 +76321,7 @@
           "label": "Availed",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.availed",
           "confidence": 0.0,
           "cell": "I2",
           "col": 9
@@ -76331,7 +76331,7 @@
           "label": "Leave Balance",
           "group": "",
           "number": "6",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.closing",
           "confidence": 0.0,
           "cell": "J2",
           "col": 10
@@ -76341,8 +76341,8 @@
           "label": "Payment for Leave on discharge of an worker quitting employment, if admissible",
           "group": "",
           "number": "7",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.leave_in_lieu",
+          "confidence": 0.8,
           "cell": "K2",
           "col": 11
         }
@@ -76512,8 +76512,8 @@
           "label": "From",
           "group": "Wages period",
           "number": "2",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.period_from",
+          "confidence": 0.8,
           "cell": "K3",
           "col": 11
         },
@@ -76522,8 +76522,8 @@
           "label": "To",
           "group": "Wages period",
           "number": "",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.period_to",
+          "confidence": 0.8,
           "cell": "L3",
           "col": 12
         },
@@ -76532,8 +76532,8 @@
           "label": "Wages earned during the wages period Rs",
           "group": "",
           "number": "3",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "month.gross",
+          "confidence": 0.8,
           "cell": "M2",
           "col": 13
         },
@@ -76542,8 +76542,8 @@
           "label": "Number of days worked during the calender year",
           "group": "",
           "number": "4",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.cal_year_days_worked",
+          "confidence": 0.8,
           "cell": "N2",
           "col": 14
         },
@@ -76589,8 +76589,8 @@
           "label": "From",
           "group": "Leave enjoyed",
           "number": "13",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.all.from",
+          "confidence": 0.8,
           "cell": "W3",
           "col": 23
         },
@@ -76599,8 +76599,8 @@
           "label": "To",
           "group": "Leave enjoyed",
           "number": "",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.all.to",
+          "confidence": 0.8,
           "cell": "X3",
           "col": 24
         },
@@ -76917,7 +76917,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -77081,7 +77081,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -77276,7 +77276,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -77377,7 +77377,7 @@
         },
         {
           "key": "c05",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "5",
           "binding": "event.advances.date_amount",
@@ -77439,7 +77439,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -77614,7 +77614,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -77827,7 +77827,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -78290,7 +78290,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -78582,7 +78582,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -78650,7 +78650,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Place:",
@@ -78741,6 +78741,10 @@
       "columns": [],
       "header_fields": [
         {
+          "label": "Full Name",
+          "binding": "emp.name"
+        },
+        {
           "label": "Emp Code:",
           "binding": "emp.code"
         },
@@ -78783,8 +78787,7 @@
       ],
       "title_lines": [
         "Karnataka Shops And Establishment",
-        "Employee ID Card",
-        "Full Name"
+        "Employee ID Card"
       ],
       "footer_lines": [],
       "orientation": "portrait",
@@ -79045,7 +79048,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -79209,7 +79212,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -79305,7 +79308,7 @@
           "label": "From",
           "group": "Part 1 - Earned Leave",
           "number": "2",
-          "binding": "blank_by_design",
+          "binding": "calc.period_from",
           "confidence": 0.0,
           "cell": "B2",
           "col": 2
@@ -79315,7 +79318,7 @@
           "label": "To",
           "group": "Part 1 - Earned Leave",
           "number": "3",
-          "binding": "blank_by_design",
+          "binding": "calc.period_to",
           "confidence": 0.0,
           "cell": "C2",
           "col": 3
@@ -79335,7 +79338,7 @@
           "label": "Leave Earned",
           "group": "Part 1 - Earned Leave",
           "number": "5",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.earned",
           "confidence": 0.0,
           "cell": "E2",
           "col": 5
@@ -79345,7 +79348,7 @@
           "label": "Leave at credit including balance if any",
           "group": "Part 1 - Earned Leave",
           "number": "6",
-          "binding": "blank_by_design",
+          "binding": "op.sum:leave.EL.opening,leave.EL.earned",
           "confidence": 0.0,
           "cell": "F2",
           "col": 6
@@ -79355,7 +79358,7 @@
           "label": "From",
           "group": "Part 1 - Earned Leave",
           "number": "7",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.from",
           "confidence": 0.0,
           "cell": "G2",
           "col": 7
@@ -79365,7 +79368,7 @@
           "label": "To",
           "group": "Part 1 - Earned Leave",
           "number": "7",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.to",
           "confidence": 0.0,
           "cell": "H2",
           "col": 8
@@ -79375,7 +79378,7 @@
           "label": "No of Days",
           "group": "Part 1 - Earned Leave",
           "number": "7",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.availed",
           "confidence": 0.0,
           "cell": "I2",
           "col": 9
@@ -79385,7 +79388,7 @@
           "label": "Balance on return from leave",
           "group": "Part 1 - Earned Leave",
           "number": "7",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.closing",
           "confidence": 0.0,
           "cell": "J2",
           "col": 10
@@ -79395,8 +79398,8 @@
           "label": "Date on which wages for leave paid and amount paid",
           "group": "Part 1 - Earned Leave",
           "number": "8",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.leave_wages_paid",
+          "confidence": 0.8,
           "cell": "K2",
           "col": 11
         },
@@ -79425,7 +79428,7 @@
           "label": "At Credit",
           "group": "Part 2 - Sick / Accident Leave (with pay)",
           "number": "11",
-          "binding": "blank_by_design",
+          "binding": "leave.SL.opening",
           "confidence": 0.0,
           "cell": "N2",
           "col": 14
@@ -79435,7 +79438,7 @@
           "label": "Availed",
           "group": "Part 2 - Sick / Accident Leave (with pay)",
           "number": "12",
-          "binding": "blank_by_design",
+          "binding": "leave.SL.availed",
           "confidence": 0.0,
           "cell": "O2",
           "col": 15
@@ -79445,7 +79448,7 @@
           "label": "Balance",
           "group": "Part 2 - Sick / Accident Leave (with pay)",
           "number": "13",
-          "binding": "blank_by_design",
+          "binding": "leave.SL.closing",
           "confidence": 0.0,
           "cell": "P2",
           "col": 16
@@ -79532,7 +79535,7 @@
           "label": "From",
           "group": "Part 1 - Earned Leave",
           "number": "2",
-          "binding": "blank_by_design",
+          "binding": "calc.period_from",
           "confidence": 0.0,
           "cell": "B2",
           "col": 2
@@ -79542,7 +79545,7 @@
           "label": "To",
           "group": "Part 1 - Earned Leave",
           "number": "3",
-          "binding": "blank_by_design",
+          "binding": "calc.period_to",
           "confidence": 0.0,
           "cell": "C2",
           "col": 3
@@ -79562,7 +79565,7 @@
           "label": "Leave Earned",
           "group": "Part 1 - Earned Leave",
           "number": "5",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.earned",
           "confidence": 0.0,
           "cell": "E2",
           "col": 5
@@ -79572,7 +79575,7 @@
           "label": "Leave at credit including balance if any",
           "group": "Part 1 - Earned Leave",
           "number": "6",
-          "binding": "blank_by_design",
+          "binding": "op.sum:leave.EL.opening,leave.EL.earned",
           "confidence": 0.0,
           "cell": "F2",
           "col": 6
@@ -79582,7 +79585,7 @@
           "label": "From",
           "group": "Part 1 - Earned Leave",
           "number": "7",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.from",
           "confidence": 0.0,
           "cell": "G2",
           "col": 7
@@ -79592,7 +79595,7 @@
           "label": "To",
           "group": "Part 1 - Earned Leave",
           "number": "7",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.to",
           "confidence": 0.0,
           "cell": "H2",
           "col": 8
@@ -79602,7 +79605,7 @@
           "label": "No of Days",
           "group": "Part 1 - Earned Leave",
           "number": "7",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.availed",
           "confidence": 0.0,
           "cell": "I2",
           "col": 9
@@ -79612,7 +79615,7 @@
           "label": "Balance on return from leave",
           "group": "Part 1 - Earned Leave",
           "number": "7",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.closing",
           "confidence": 0.0,
           "cell": "J2",
           "col": 10
@@ -79622,8 +79625,8 @@
           "label": "Date on which wages for leave paid and amount paid",
           "group": "Part 1 - Earned Leave",
           "number": "8",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.leave_wages_paid",
+          "confidence": 0.8,
           "cell": "K2",
           "col": 11
         },
@@ -79652,7 +79655,7 @@
           "label": "At Credit",
           "group": "Part 2 - Sick / Accident Leave (with pay)",
           "number": "11",
-          "binding": "blank_by_design",
+          "binding": "leave.SL.opening",
           "confidence": 0.0,
           "cell": "N2",
           "col": 14
@@ -79662,7 +79665,7 @@
           "label": "Availed",
           "group": "Part 2 - Sick / Accident Leave (with pay)",
           "number": "12",
-          "binding": "blank_by_design",
+          "binding": "leave.SL.availed",
           "confidence": 0.0,
           "cell": "O2",
           "col": 15
@@ -79672,7 +79675,7 @@
           "label": "Balance",
           "group": "Part 2 - Sick / Accident Leave (with pay)",
           "number": "13",
-          "binding": "blank_by_design",
+          "binding": "leave.SL.closing",
           "confidence": 0.0,
           "cell": "P2",
           "col": 16
@@ -79848,7 +79851,7 @@
       "header_fields": [
         {
           "label": "Name of establishment : Month",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -80031,7 +80034,7 @@
         },
         {
           "label": "Name of establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A8"
         },
         {
@@ -80132,7 +80135,7 @@
         },
         {
           "key": "c05",
-          "label": "Date and amout of advance made",
+          "label": "Date and amount of advance made",
           "group": "",
           "number": "5",
           "binding": "event.advances.date_amount",
@@ -80194,7 +80197,7 @@
       "header_fields": [
         {
           "label": "Name of establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -80427,7 +80430,7 @@
       "header_fields": [
         {
           "label": "Name of establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -80976,7 +80979,7 @@
         },
         {
           "label": "Name and address of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A13"
         },
         {
@@ -81369,7 +81372,7 @@
         },
         {
           "label": "Name and address of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A14"
         },
         {
@@ -81519,7 +81522,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Place:",
@@ -81797,7 +81800,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -81961,7 +81964,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -82321,7 +82324,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -82494,7 +82497,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -82707,7 +82710,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -83170,7 +83173,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -83472,7 +83475,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -83535,7 +83538,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Place:",
@@ -83851,7 +83854,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -84015,7 +84018,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -84101,7 +84104,7 @@
           "label": "previous balance",
           "group": "",
           "number": "1",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.opening",
           "confidence": 0.0,
           "cell": "A2",
           "col": 1
@@ -84131,8 +84134,8 @@
           "label": "To (date)",
           "group": "Leave granted",
           "number": "3",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.from",
+          "confidence": 0.8,
           "cell": "E3",
           "col": 5
         },
@@ -84141,8 +84144,8 @@
           "label": "To (date)",
           "group": "Leave granted",
           "number": "3",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.to",
+          "confidence": 0.8,
           "cell": "F3",
           "col": 6
         },
@@ -84151,7 +84154,7 @@
           "label": "Balance of",
           "group": "",
           "number": "4",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.closing",
           "confidence": 0.0,
           "cell": "G2",
           "col": 7
@@ -84170,7 +84173,7 @@
       "header_fields": [
         {
           "label": "Name and address of employer/establishment",
-          "binding": "blank_by_design"
+          "binding": "loc.establishment_address"
         },
         {
           "label": "Name of Employee",
@@ -84190,7 +84193,7 @@
         }
       ],
       "title_lines": [
-        "The M.P. Shops & Establishlnent Rules, 1959",
+        "The M.P. Shops & Establishment Rules, 1959",
         "FORM I",
         "[See rules 13(1) and 20(4)]",
         "Register of Leave"
@@ -84369,7 +84372,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -84544,7 +84547,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -84757,7 +84760,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -85222,7 +85225,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -85524,7 +85527,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -85669,7 +85672,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Place:",
@@ -85729,17 +85732,17 @@
           "label": "Date",
           "group": "",
           "number": "",
-          "binding": "emp.name",
+          "binding": "day.date",
           "confidence": 0.0,
           "cell": "A2",
           "col": 1
         },
         {
           "key": "c02",
-          "label": "Conmmennceing Time",
+          "label": "Commencing Time",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "day.in",
           "confidence": 0.0,
           "cell": "B2",
           "col": 2
@@ -85769,7 +85772,7 @@
           "label": "Time when ceases",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "day.out",
           "confidence": 0.0,
           "cell": "E2",
           "col": 5
@@ -85799,17 +85802,17 @@
           "label": "Date",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "day2.date",
           "confidence": 0.0,
           "cell": "H2",
           "col": 8
         },
         {
           "key": "c09",
-          "label": "Conmmennceing Time",
+          "label": "Commencing Time",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "day2.in",
           "confidence": 0.0,
           "cell": "I2",
           "col": 9
@@ -85839,7 +85842,7 @@
           "label": "Time when ceases",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "day2.out",
           "confidence": 0.0,
           "cell": "L2",
           "col": 12
@@ -85865,8 +85868,105 @@
           "col": 14
         }
       ],
-      "header_fields": [],
-      "title_lines": [],
+      "header_fields": [
+        {
+          "label": "Name of the Establishment",
+          "binding": "loc.establishment"
+        },
+        {
+          "label": "Address",
+          "binding": "loc.address"
+        },
+        {
+          "label": "Name of the Employee",
+          "binding": "emp.name"
+        },
+        {
+          "label": "Gender",
+          "binding": "emp.gender"
+        },
+        {
+          "label": "Designation",
+          "binding": "emp.designation"
+        },
+        {
+          "label": "Date of Entry in to Service",
+          "binding": "emp.doj"
+        },
+        {
+          "label": "Working Hours from",
+          "binding": "blank_by_design"
+        },
+        {
+          "label": "Interval for Rest from",
+          "binding": "blank_by_design"
+        },
+        {
+          "label": "Attendance Record for the month of",
+          "binding": "calc.period"
+        },
+        {
+          "label": "Total days worked",
+          "binding": "month.days_worked"
+        },
+        {
+          "label": "Actual rates of wages",
+          "binding": "month.rate_of_wages"
+        },
+        {
+          "label": "Total piece rate production",
+          "binding": "month.units_worked"
+        },
+        {
+          "label": "Total overtime hours worked",
+          "binding": "month.ot_hours"
+        },
+        {
+          "label": "Normal earnings",
+          "binding": "op.diff:month.gross,earn.ot_wages"
+        },
+        {
+          "label": "Overtime earnings",
+          "binding": "earn.ot_wages"
+        },
+        {
+          "label": "Gross wages payable",
+          "binding": "month.gross"
+        },
+        {
+          "label": "Total deductions",
+          "binding": "month.total_deductions"
+        },
+        {
+          "label": "Net wages payable",
+          "binding": "month.net_paid"
+        },
+        {
+          "label": "Date of payment",
+          "binding": "month.payment_date"
+        },
+        {
+          "label": "Leave with wages: previous balance",
+          "binding": "leave.EL.opening"
+        },
+        {
+          "label": "Leave with wages: due in this month",
+          "binding": "leave.EL.earned"
+        },
+        {
+          "label": "Leave with wages: enjoyed",
+          "binding": "leave.EL.availed"
+        },
+        {
+          "label": "Leave with wages: total balance",
+          "binding": "leave.EL.closing"
+        }
+      ],
+      "title_lines": [
+        "Maharashtra Minimum Wages Rules, 1963",
+        "Rule 27(2)",
+        "Attendance cum Wage Slip"
+      ],
       "footer_lines": [],
       "orientation": "portrait",
       "header_rows": [
@@ -85877,8 +85977,10 @@
       "status": "source_format",
       "notes": [
         "sub-folder 'Format Mumbai' in the owner set",
-        "regime pre_code is an assumption: owner-supplied format, taken to be a pre-21-Nov-2025 (pre Labour Code) format; validity dates not stated in the file"
-      ]
+        "regime pre_code is an assumption: owner-supplied format, taken to be a pre-21-Nov-2025 (pre Labour Code) format; validity dates not stated in the file",
+        "Bindings reviewed against the owner-supplied docx: its table holds the day-by-day attendance (days 1-15 and 16-31 side by side) and its header text box and wage text box hold the establishment, employee, wage and leave particulars, entered here as header fields. 'Interval for rest' and daily overtime hours are not in the input data and stay for hand entry."
+      ],
+      "rule_ref": "Rule 27(2)"
     },
     {
       "id": "se-maharashtra-employee-id-format-1",
@@ -85908,7 +86010,7 @@
       "header_fields": [
         {
           "label": "Name and Address of Establishment:",
-          "binding": "loc.name"
+          "binding": "loc.establishment_address"
         },
         {
           "label": "Location :",
@@ -85916,7 +86018,7 @@
         },
         {
           "label": "Full Name",
-          "binding": "blank_by_design"
+          "binding": "emp.name"
         },
         {
           "label": "Emp Code:",
@@ -86203,7 +86305,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -86369,7 +86471,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -86453,78 +86555,167 @@
       "columns": [
         {
           "key": "c01",
-          "label": "Accumulation of leave",
-          "group": "",
+          "label": "Leave due on",
+          "group": "Accumulation of leave",
           "number": "1",
-          "binding": "emp.name",
-          "confidence": 0.0,
-          "cell": "A2",
+          "binding": "blank_by_design",
+          "confidence": 0.9,
           "col": 1
         },
         {
           "key": "c02",
-          "label": "Leave allowed",
-          "group": "",
-          "number": "3",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "C2",
-          "col": 3
+          "label": "No. of days",
+          "group": "Accumulation of leave",
+          "number": "2",
+          "binding": "op.sum:leave.EL.opening,leave.EL.earned",
+          "confidence": 0.9,
+          "col": 2
         },
         {
           "key": "c03",
-          "label": "Payment for leave made on",
-          "group": "",
-          "number": "4",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "D2",
-          "col": 4
+          "label": "From – To",
+          "group": "Leave allowed",
+          "number": "3",
+          "binding": "leave.all.dates",
+          "confidence": 0.9,
+          "col": 3
         },
         {
           "key": "c04",
-          "label": "Refusal of leave",
-          "group": "",
-          "number": "5",
+          "label": "1st Moiety",
+          "group": "Payment for leave made on",
+          "number": "4",
           "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "F2",
-          "col": 6
+          "confidence": 0.9,
+          "col": 4
         },
         {
           "key": "c05",
-          "label": "Availed",
-          "group": "",
-          "number": "",
+          "label": "2nd Moiety",
+          "group": "Payment for leave made on",
+          "number": "4",
           "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "I2",
-          "col": 9
+          "confidence": 0.9,
+          "col": 5
         },
         {
           "key": "c06",
-          "label": "Leave Balance",
-          "group": "",
-          "number": "6",
+          "label": "Application Date",
+          "group": "Refusal of leave",
+          "number": "5",
           "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "J2",
-          "col": 10
+          "confidence": 0.9,
+          "col": 6
         },
         {
           "key": "c07",
-          "label": "Payment for Leave on discharge of an worker quitting employment, if admissible",
+          "label": "Date of Refusal",
+          "group": "Refusal of leave",
+          "number": "5",
+          "binding": "blank_by_design",
+          "confidence": 0.9,
+          "col": 7
+        },
+        {
+          "key": "c08",
+          "label": "Reason for refusal",
+          "group": "Refusal of leave",
+          "number": "5",
+          "binding": "blank_by_design",
+          "confidence": 0.9,
+          "col": 8
+        },
+        {
+          "key": "c09",
+          "label": "Availed",
           "group": "",
+          "number": "",
+          "binding": "leave.all.availed",
+          "confidence": 0.9,
+          "col": 9
+        },
+        {
+          "key": "c10",
+          "label": "Leave Balance",
+          "group": "",
+          "number": "6",
+          "binding": "leave.EL.closing",
+          "confidence": 0.9,
+          "col": 10
+        },
+        {
+          "key": "c11",
+          "label": "Date of discharge",
+          "group": "Payment for Leave on discharge of an worker quitting employment, if admissible",
+          "number": "7",
+          "binding": "emp.dol",
+          "confidence": 0.9,
+          "col": 11
+        },
+        {
+          "key": "c12",
+          "label": "Date and amount paid",
+          "group": "Payment for Leave on discharge of an worker quitting employment, if admissible",
+          "number": "7",
+          "binding": "calc.leave_in_lieu",
+          "confidence": 0.8,
+          "col": 12
+        },
+        {
+          "key": "c13",
+          "label": "Signature or left hand thumb impression of worker",
+          "group": "Payment for Leave on discharge of an worker quitting employment, if admissible",
           "number": "7",
           "binding": "blank_by_design",
-          "confidence": 0.0,
-          "cell": "K2",
-          "col": 11
+          "confidence": 0.9,
+          "col": 13
+        },
+        {
+          "key": "c14",
+          "label": "Wage Period",
+          "group": "Payment for Leave on discharge of an worker quitting employment, if admissible",
+          "number": "7",
+          "binding": "calc.period",
+          "confidence": 0.9,
+          "col": 14
+        },
+        {
+          "key": "c15",
+          "label": "Remarks",
+          "group": "",
+          "number": "8",
+          "binding": "month.remarks",
+          "confidence": 0.9,
+          "col": 15
         }
       ],
       "header_fields": [
         {
           "label": "Leave Book for the year :",
+          "binding": "calc.period"
+        },
+        {
+          "label": "Name of the establishment:",
+          "binding": "loc.establishment"
+        },
+        {
+          "label": "Name of the Worker:",
+          "binding": "emp.name"
+        },
+        {
+          "label": "Description of Department:",
+          "binding": "emp.department"
+        },
+        {
+          "label": "Name of the employer:",
+          "binding": "org.name"
+        },
+        {
+          "label": "Date of entry into service:",
+          "binding": "emp.doj"
+        },
+        {
+          "label": "Receipt of Leave book (Signature or thumb impression of worker)",
           "binding": "blank_by_design"
         }
       ],
@@ -86534,37 +86725,19 @@
         "(See Rule 19)",
         "LEAVE BOOK"
       ],
-      "footer_lines": [
-        "Details of Festival leave",
-        "Period",
-        "Total Leave",
-        "Availed Leave",
-        "Balance Leave",
-        "Payment made in lieu of Festival Leave, when called for work.",
-        "Remarks",
-        "25-03-2024",
-        "1",
-        "1",
-        "0",
-        "-",
-        "-",
-        "Details of Casual leave",
-        "Period",
-        "Total Leave",
-        "Availed Leave",
-        "Balance Leave",
-        "Remarks"
-      ],
+      "footer_lines": [],
       "orientation": "portrait",
       "header_rows": [
         2,
-        3
+        3,
+        4
       ],
-      "data_start_row": 4,
+      "data_start_row": 5,
       "status": "source_format",
       "notes": [
         "sub-folder 'Format Mumbai' in the owner set",
-        "regime pre_code is an assumption: owner-supplied format, taken to be a pre-21-Nov-2025 (pre Labour Code) format; validity dates not stated in the file"
+        "regime pre_code is an assumption: owner-supplied format, taken to be a pre-21-Nov-2025 (pre Labour Code) format; validity dates not stated in the file",
+        "Rebuilt from the owner docx (table 1, rows 2-4): one leave book per worker (establishment, worker, department, employer and date of entry are the book's header). The owner file's two small 'Details of Festival leave' / 'Details of Casual leave' tables held sample values (25-03-2024 1 1 0) and printed as a broken block under the register; they are not printed. Casual leave availed is in the Leave register and the muster. 'Leave allowed' and 'Availed' cover all leave types taken in the period (earned, casual, festival; half days as 0.5); accumulation and balance are earned leave."
       ]
     },
     {
@@ -86622,8 +86795,10 @@
       "notes": [
         "sub-folder 'Format Mumbai' in the owner set",
         "Office owner/lock file (~$ prefix), not a workbook: it holds only the name of the user who had the file open; no format content",
-        "regime pre_code is an assumption: owner-supplied format, taken to be a pre-21-Nov-2025 (pre Labour Code) format; validity dates not stated in the file"
-      ]
+        "regime pre_code is an assumption: owner-supplied format, taken to be a pre-21-Nov-2025 (pre Labour Code) format; validity dates not stated in the file",
+        "Not a form: the source is an Office owner/lock file ('~$...'), so it is not offered in default bundles (preferred=false)."
+      ],
+      "preferred": false
     },
     {
       "id": "se-maharashtra-muster-roll-cum-wage-part-i",
@@ -87127,7 +87302,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -87524,7 +87699,7 @@
         },
         {
           "key": "c34",
-          "label": "Signatue or thumb imprssion of the employees",
+          "label": "Signature or thumb impression of the employees",
           "group": "",
           "number": "",
           "binding": "sign.employee",
@@ -87536,7 +87711,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -88015,7 +88190,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -88277,7 +88452,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -88431,7 +88606,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Place:",
@@ -88711,7 +88886,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -88875,7 +89050,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -89581,7 +89756,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A5"
         },
         {
@@ -89591,7 +89766,7 @@
         },
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "AK5"
         },
         {
@@ -89685,7 +89860,7 @@
           "label": "Leave Availed From",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "leave.all.from",
           "confidence": 0.0,
           "cell": "C2",
           "col": 3
@@ -89695,7 +89870,7 @@
           "label": "Leave Availed To",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "leave.all.to",
           "confidence": 0.0,
           "cell": "D2",
           "col": 4
@@ -89705,8 +89880,8 @@
           "label": "Balance Due",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.closing",
+          "confidence": 0.8,
           "cell": "E2",
           "col": 5
         },
@@ -89735,7 +89910,7 @@
           "label": "Leave Availed From",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "leave.all.from",
           "confidence": 0.0,
           "cell": "H2",
           "col": 8
@@ -89745,7 +89920,7 @@
           "label": "Leave Availed To",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "leave.all.to",
           "confidence": 0.0,
           "cell": "I2",
           "col": 9
@@ -89755,7 +89930,7 @@
           "label": "Total Leave Availed",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "leave.all.availed",
           "confidence": 0.0,
           "cell": "J2",
           "col": 10
@@ -89765,8 +89940,8 @@
           "label": "Balance Due",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.closing",
+          "confidence": 0.8,
           "cell": "K2",
           "col": 11
         }
@@ -89774,7 +89949,7 @@
       "header_fields": [
         {
           "label": "Name of the establishment :",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Name of the employee:",
@@ -89946,7 +90121,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Location:Month",
@@ -90112,7 +90287,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Location:Month",
@@ -90328,7 +90503,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Location :",
@@ -90409,7 +90584,7 @@
           "label": "From",
           "group": "Date of employment",
           "number": "3",
-          "binding": "blank_by_design",
+          "binding": "calc.period_from",
           "confidence": 0.0,
           "cell": "C2",
           "col": 3
@@ -90419,7 +90594,7 @@
           "label": "To",
           "group": "Date of employment",
           "number": "4",
-          "binding": "blank_by_design",
+          "binding": "calc.period_to",
           "confidence": 0.0,
           "cell": "D2",
           "col": 4
@@ -90429,7 +90604,7 @@
           "label": "No. of days",
           "group": "Date of employment",
           "number": "5",
-          "binding": "blank_by_design",
+          "binding": "month.days_worked",
           "confidence": 0.0,
           "cell": "E2",
           "col": 5
@@ -90439,7 +90614,7 @@
           "label": "At credit",
           "group": "Leave earned",
           "number": "6",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.opening",
           "confidence": 0.0,
           "cell": "F2",
           "col": 6
@@ -90449,7 +90624,7 @@
           "label": "Earned",
           "group": "Leave earned",
           "number": "7",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.earned",
           "confidence": 0.0,
           "cell": "G2",
           "col": 7
@@ -90479,7 +90654,7 @@
           "label": "From",
           "group": "Leave availed",
           "number": "10",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.from",
           "confidence": 0.0,
           "cell": "J2",
           "col": 10
@@ -90489,7 +90664,7 @@
           "label": "To",
           "group": "Leave availed",
           "number": "11",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.to",
           "confidence": 0.0,
           "cell": "K2",
           "col": 11
@@ -90499,7 +90674,7 @@
           "label": "No. of days",
           "group": "Leave availed",
           "number": "12",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.availed",
           "confidence": 0.0,
           "cell": "L2",
           "col": 12
@@ -90509,7 +90684,7 @@
           "label": "Balance of lea at credit ve",
           "group": "",
           "number": "13",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.closing",
           "confidence": 0.0,
           "cell": "M1",
           "col": 13
@@ -90813,7 +90988,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -90977,7 +91152,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -91172,7 +91347,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -91346,7 +91521,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -91559,7 +91734,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -92024,7 +92199,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -92326,7 +92501,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -92389,7 +92564,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Place:",
@@ -92505,7 +92680,7 @@
           "label": "Sickness and Accident",
           "group": "Interruptions",
           "number": "3",
-          "binding": "blank_by_design",
+          "binding": "leave.SL",
           "confidence": 0.0,
           "cell": "C2",
           "col": 3
@@ -92515,7 +92690,7 @@
           "label": "Authorised leave",
           "group": "Interruptions",
           "number": "4",
-          "binding": "blank_by_design",
+          "binding": "leave.EL",
           "confidence": 0.0,
           "cell": "D2",
           "col": 4
@@ -92565,7 +92740,7 @@
           "label": "Date from which the workers are allowed leave",
           "group": "",
           "number": "9",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.from",
           "confidence": 0.0,
           "cell": "I1",
           "col": 9
@@ -92575,7 +92750,7 @@
           "label": "Availed",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.availed",
           "confidence": 0.0,
           "cell": "J1",
           "col": 10
@@ -92585,7 +92760,7 @@
           "label": "Date of discharge",
           "group": "Discharged worker",
           "number": "10",
-          "binding": "blank_by_design",
+          "binding": "emp.dol",
           "confidence": 0.0,
           "cell": "K2",
           "col": 11
@@ -92595,8 +92770,8 @@
           "label": "Date and amount of payment made in lieu of leave due",
           "group": "Discharged worker",
           "number": "11",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.leave_in_lieu",
+          "confidence": 0.8,
           "cell": "L2",
           "col": 12
         },
@@ -92605,8 +92780,8 @@
           "label": "Balance Due",
           "group": "Discharged worker",
           "number": "12",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.closing",
+          "confidence": 0.8,
           "cell": "M2",
           "col": 13
         }
@@ -92614,7 +92789,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Name of employee :",
@@ -92906,7 +93081,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -93070,7 +93245,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -93265,7 +93440,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -93438,7 +93613,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -93651,7 +93826,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -94114,7 +94289,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -94416,7 +94591,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -94576,7 +94751,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Place:",
@@ -94854,7 +95029,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -95018,7 +95193,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -95223,7 +95398,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -95406,7 +95581,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -95619,7 +95794,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -95774,7 +95949,7 @@
           "label": "Total number of maternity leave availed",
           "group": "",
           "number": "",
-          "binding": "blank_by_design",
+          "binding": "leave.ML.availed",
           "confidence": 0.0,
           "cell": "J2",
           "col": 10
@@ -95783,7 +95958,7 @@
       "header_fields": [
         {
           "label": "Name and Address of Establishment :Western Capital Advisors Pvt. Ltd",
-          "binding": "loc.name"
+          "binding": "loc.establishment_address"
         },
         {
           "label": "Leave Credit at beginning of month",
@@ -95994,7 +96169,7 @@
         },
         {
           "key": "c13",
-          "label": "Dearness Allowanceb>",
+          "label": "Dearness Allowance",
           "group": "Earned Wages and other allowances",
           "number": "12",
           "binding": "earn.da",
@@ -96126,7 +96301,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -96595,7 +96770,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -96877,7 +97052,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -97041,7 +97216,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -97236,7 +97411,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -97408,7 +97583,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -97620,7 +97795,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -98082,7 +98257,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -98141,7 +98316,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Place:",
@@ -98440,7 +98615,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A5"
         },
         {
@@ -98545,8 +98720,8 @@
           "label": "No. of Days to which the employee is entitled",
           "group": "",
           "number": "(5)",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "op.sum:leave.EL.opening,leave.EL.earned",
+          "confidence": 0.8,
           "cell": "E1",
           "col": 5
         },
@@ -98555,7 +98730,7 @@
           "label": "Leave granted from",
           "group": "",
           "number": "(6)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.from",
           "confidence": 0.0,
           "cell": "F1",
           "col": 6
@@ -98565,7 +98740,7 @@
           "label": "To",
           "group": "",
           "number": "(7)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.to",
           "confidence": 0.0,
           "cell": "G1",
           "col": 7
@@ -98575,7 +98750,7 @@
           "label": "No. of days",
           "group": "",
           "number": "(8)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.availed",
           "confidence": 0.0,
           "cell": "H1",
           "col": 8
@@ -98585,7 +98760,7 @@
           "label": "Balance",
           "group": "",
           "number": "(9)",
-          "binding": "blank_by_design",
+          "binding": "leave.EL.closing",
           "confidence": 0.0,
           "cell": "I1",
           "col": 9
@@ -98658,7 +98833,7 @@
         },
         {
           "label": "Name of the Establishment/Shop:",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Name of the employee :",
@@ -99016,7 +99191,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -99180,7 +99355,7 @@
       "header_fields": [
         {
           "label": "Name of the Establishment with full Address",
-          "binding": "loc.name",
+          "binding": "loc.establishment_address",
           "cell": "A8"
         },
         {
@@ -99266,8 +99441,8 @@
           "label": "Month",
           "group": "",
           "number": "1",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "calc.period",
+          "confidence": 0.8,
           "cell": "A2",
           "col": 1
         },
@@ -99276,8 +99451,8 @@
           "label": "Balance carried forward",
           "group": "",
           "number": "2",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.opening",
+          "confidence": 0.8,
           "cell": "B2",
           "col": 2
         },
@@ -99286,8 +99461,8 @@
           "label": "Monthly Earned",
           "group": "",
           "number": "3",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.earned",
+          "confidence": 0.8,
           "cell": "C2",
           "col": 3
         },
@@ -99306,8 +99481,8 @@
           "label": "From",
           "group": "Date of availing leave",
           "number": "5",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.from",
+          "confidence": 0.8,
           "cell": "E3",
           "col": 5
         },
@@ -99316,8 +99491,8 @@
           "label": "To",
           "group": "Date of availing leave",
           "number": "6",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.to",
+          "confidence": 0.8,
           "cell": "F3",
           "col": 6
         },
@@ -99326,8 +99501,8 @@
           "label": "Balance Due",
           "group": "",
           "number": "7",
-          "binding": "blank_by_design",
-          "confidence": 0.0,
+          "binding": "leave.EL.closing",
+          "confidence": 0.8,
           "cell": "G2",
           "col": 7
         }
@@ -99567,7 +99742,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -99740,7 +99915,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A7"
         },
         {
@@ -100203,7 +100378,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -100365,7 +100540,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment:",
-          "binding": "loc.name"
+          "binding": "loc.establishment"
         },
         {
           "label": "Place:",
@@ -100575,7 +100750,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {
@@ -100858,7 +101033,7 @@
       "header_fields": [
         {
           "label": "Name of Establishment :",
-          "binding": "loc.name",
+          "binding": "loc.establishment",
           "cell": "A6"
         },
         {

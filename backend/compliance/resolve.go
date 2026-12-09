@@ -193,12 +193,18 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 	all := lib.All()
 	sort.SliceStable(all, func(a, b int) bool { return all[a].ID < all[b].ID })
 	rulesStatus := map[[2]string]string{}
-	stateHas := map[[2]string]bool{} // state/act has its own Labour Code formats
+	// stateHas: the state/act has Labour Code formats taken from its final
+	// rules. A sheet from draft or unconfirmed rules never replaces the
+	// Central set, even once the state's final rules are in force.
+	stateHas := map[[2]string]bool{}
 	for _, f := range all {
 		if f.Regime == RegimeLabourCode && f.State != "Central" {
-			stateHas[[2]string{f.State, f.ActCode}] = true
-			if f.RulesStatus != "" {
-				rulesStatus[[2]string{f.State, f.ActCode}] = f.RulesStatus
+			k := [2]string{f.State, f.ActCode}
+			if strings.HasPrefix(f.RulesStatus, "final") {
+				stateHas[k] = true
+			}
+			if f.RulesStatus != "" && (rulesStatus[k] == "" || strings.HasPrefix(f.RulesStatus, "final")) {
+				rulesStatus[k] = f.RulesStatus
 			}
 		}
 	}
@@ -296,11 +302,15 @@ func (e *Engine) Resolve(lib workforce.Library, locs []workforce.Location, req w
 					switch {
 					case f.State == "Central" && b.stateFinal:
 						use, note = false, fmt.Sprintf("Central format not used: %s", b.detail)
+					case f.State != "Central" && b.stateFinal && !strings.HasPrefix(f.RulesStatus, "final"):
+						use, note = false, fmt.Sprintf("State sheet not used: %s %s final rules in force (%s) but this sheet's rules status is %q, not the final form", f.State, f.ActCode, strings.TrimPrefix(b.detail, "State final: "), f.RulesStatus)
 					case f.State != "Central" && !b.stateFinal:
 						use = false
 						note = fmt.Sprintf("State draft not used: %s %s rules status %q — %s (interim practice per owner guide)", f.State, f.ActCode, f.RulesStatus, FallbackReason)
 						if strings.HasPrefix(f.RulesStatus, "final") {
 							note = fmt.Sprintf("State format not used: %s", b.detail)
+						} else if strings.HasPrefix(f.RulesStatus, "held-") {
+							note = fmt.Sprintf("State sheet not used: %s %s rules status %q — %s", f.State, f.ActCode, f.RulesStatus, b.detail)
 						}
 					default:
 						note = b.detail

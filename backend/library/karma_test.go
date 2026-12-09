@@ -70,8 +70,13 @@ func TestKarmaEntriesShape(t *testing.T) {
 			t.Errorf("%s: old-law valid_to %q", e.ID, e.ValidTo)
 		}
 		// rules_status only on state Labour Code files, verbatim from the file name.
-		state := strings.Contains(rel, "/State/") && e.Regime == "labour_code"
-		if state != (e.RulesStatus != "") || state && !strings.HasSuffix(rel, "_registers_forms_"+e.RulesStatus+".xlsx") {
+		// A sheet rebuilt from the state's Gazette (tools/catalogue/state_final_forms.py)
+		// carries the verified status instead and says so in its first note.
+		gazette := len(e.Notes) > 0 && strings.HasPrefix(e.Notes[0], "State final rules, verified against the Gazette text: ")
+		// A state set cloned from the Central sheet with the same items
+		// (tools/catalogue/state_wage_sets.py) keeps the Central source path.
+		state := (strings.Contains(rel, "/State/") || gazette && e.State != "Central") && e.Regime == "labour_code"
+		if state != (e.RulesStatus != "") || state && !gazette && !strings.HasSuffix(rel, "_registers_forms_"+e.RulesStatus+".xlsx") {
 			t.Errorf("%s: rules_status %q for %s", e.ID, e.RulesStatus, rel)
 		}
 		for _, col := range e.Columns {
@@ -229,6 +234,9 @@ func TestKarmaCountsMatchIndex(t *testing.T) {
 	gotRegime, gotState, gotSheet := map[string]int{}, map[string]int{}, map[string]bool{}
 	for _, e := range entries {
 		rel := strings.TrimPrefix(e.Source.Path, "karma_registers_v1/")
+		if stateClone(e) {
+			continue // not a pack sheet: built from the state Gazette over the Central layout
+		}
 		present[rel] = true
 		gotRegime[e.Regime]++
 		gotState[e.State]++
@@ -346,4 +354,12 @@ func TestKarmaKeyBindings(t *testing.T) {
 			}
 		}
 	}
+}
+
+// stateClone reports a state sheet built from the state's Gazette over the
+// layout of the Central pack sheet with the same items
+// (tools/catalogue/state_wage_sets.py). It is not one of the pack's sheets.
+func stateClone(e workforce.FormatEntry) bool {
+	return e.State != "Central" && strings.Contains(e.Source.Path, "/Central/") &&
+		len(e.Notes) > 0 && strings.HasPrefix(e.Notes[0], "State final rules, verified against the Gazette text: ")
 }

@@ -46,6 +46,7 @@ type colSpec struct {
 	Units   string
 	Help    string
 	Example string
+	HalfDay bool // a date that may carry a half-day marker ("2026-09-03 Half Day"); input_dates.go
 }
 
 type sheetSpec struct {
@@ -80,7 +81,7 @@ var (
 		{"leave_sl_opening", "SL", "opening"}, {"leave_sl_earned", "SL", "earned"}, {"leave_sl_closing", "SL", "closing"},
 		{"leave_other_opening", "other", "opening"}, {"leave_other_earned", "other", "earned"}, {"leave_other_closing", "other", "closing"}}
 	leaveColumns = []struct{ col, key string }{{"leave_el", "EL"}, {"leave_cl", "CL"}, {"leave_sl", "SL"}, {"leave_ml", "ML"}, {"leave_other", "other"}}
-	locRegCols   = []struct{ col, key string }{{"reg_se", "se"}, {"reg_factory_licence", "factory_licence"}, {"reg_clra_licence", "clra_licence"}, {"reg_pf_code", "pf_code"}, {"reg_esi_code", "esi_code"}, {"reg_pe_site_code", "pe_site_code"}}
+	locRegCols   = []struct{ col, key string }{{"reg_se", "se"}, {"reg_factory_licence", "factory_licence"}, {"reg_clra_licence", "clra_licence"}, {"reg_pf_code", "pf_code"}, {"reg_esi_code", "esi_code"}, {"reg_pe_site_code", "pe_site_code"}, {"reg_lin", "lin"}}
 )
 
 var inputSheets = buildInputSheets()
@@ -98,7 +99,7 @@ func buildInputSheets() []sheetSpec {
 		{Name: "address", Req: "optional", Kind: kText, Example: "Synthetic address, 1 Example Road"},
 		{Name: "zone", Req: "optional", Kind: kText, Help: "Your own grouping, e.g. South.", Example: "South"},
 		{Name: "pin", Req: "optional", Kind: kText, Units: "6 digits", Example: "560001"},
-		{Name: "establishment_types", Req: "required", Kind: kList, Enum: establishmentTypes, Help: "One or more, separated by ; (e.g. shop;commercial).", Example: "shop;commercial"},
+		{Name: "establishment_types", Req: "required", Kind: kList, Enum: establishmentTypes, Help: "One or more, separated by ; (e.g. shop;commercial). " + establishmentHint, Example: "shop;commercial"},
 		{Name: "principal_employer", Req: "conditional", Kind: kText, Help: "Required when establishment_types includes contractor_site."},
 		{Name: "contractor", Req: "conditional", Kind: kText, Help: "Required when establishment_types includes contractor_site."},
 		{Name: "nature_of_work", Req: "optional", Kind: kText},
@@ -110,6 +111,8 @@ func buildInputSheets() []sheetSpec {
 		{Name: "reg_pf_code", Req: "optional", Kind: kText},
 		{Name: "reg_esi_code", Req: "optional", Kind: kText},
 		{Name: "reg_pe_site_code", Req: "optional", Kind: kText, Help: "Principal employer's site code at a contractor_site (rule CONT-096)."},
+		{Name: "reg_lin", Req: "optional", Kind: kText, Help: "Labour Identification Number (LIN, Shram Suvidha). Printed as the registration number on the Labour Code registers that ask for the LIN."},
+		{Name: "mw_zone", Req: "optional", Kind: kText, Example: "Zone I", Help: "Minimum-wage zone as the state notification names it (e.g. Zone I, Zone A). Without it the zone-wise minimum-wage checks cannot run for this place."},
 		{Name: "weekly_off", Req: "optional", Kind: kText, Example: "6-day", Help: "5-day (Saturday and Sunday), 6-day (Sunday), or staggered. Needed when the client sends a leave register and no day-by-day attendance."},
 		{Name: "weekly_off_day", Req: "optional", Kind: kText, Example: "Wednesday", Help: "For a staggered week, the day that is usually off."},
 	}}
@@ -254,7 +257,7 @@ func buildInputSheets() []sheetSpec {
 	events := sheetSpec{Name: "Events", Help: "Fines, damages/losses and advances. The matching Monthly row must exist.", Cols: ecols}
 	accCols := append([]colSpec{}, key...)
 	accCols = append(accCols,
-		colSpec{Name: "date", Req: "required", Kind: kDate, Units: "YYYY-MM-DD", Help: "Date of the injury.", Example: "2026-08-12"},
+		colSpec{Name: "date", Req: "conditional", Kind: kDate, Units: "YYYY-MM-DD", Help: "Date of the injury. Needed only for a row that records an accident; a row with only N/A or blanks is not an accident and is skipped. A recorded accident without a date is kept and flagged in the checks (REG-009).", Example: "2026-08-12"},
 		colSpec{Name: "time", Req: "optional", Kind: kTime, Units: "HH:MM", Example: "10:45"},
 		colSpec{Name: "place", Req: "optional", Kind: kText, Example: "Assembly line 2"},
 		colSpec{Name: "cause", Req: "optional", Kind: kText, Help: "Cause of injury.", Example: "Hand caught between trolley and rack"},
@@ -269,7 +272,7 @@ func buildInputSheets() []sheetSpec {
 		colSpec{Name: "return_date", Req: "optional", Kind: kDate, Units: "YYYY-MM-DD", Help: "Date the injured person returned to work."},
 		colSpec{Name: "days_absent", Req: "optional", Kind: kQty, Units: "days"},
 	)
-	accidents := sheetSpec{Name: "Accidents", Help: "Optional. Accident book entries (ESI Form 11, Factories register of accidents); one row per accident. The matching Monthly row must exist.", Cols: accCols}
+	accidents := sheetSpec{Name: "Accidents", Help: "Optional. Accident book entries (ESI Form 11, Factories register of accidents); one row per accident, only for employees who had one. N/A, NA, nil, none, - and blank mean no value. The matching Monthly row must exist.", Cols: accCols}
 	matCols := append([]colSpec{}, key...)
 	matCols = append(matCols,
 		colSpec{Name: "laid_off", Req: "optional", Kind: kText, Help: "Dates (with month and year) on which she was employed, laid off and not employed."},
@@ -311,10 +314,10 @@ func buildInputSheets() []sheetSpec {
 	leave := sheetSpec{Name: "Leave", Help: "Optional. Use this when the client has a leave register and no day-by-day attendance. One row is one spell: who, from which date, to which date, and their abbreviation (CL, SL, or their own). Those dates are marked on the attendance register. Every other day stays blank. A blank is not present.", Cols: []colSpec{
 		{Name: "employee_code", Req: "required", Kind: kText, Example: "EXAMPLE001"},
 		{Name: "location_name", Req: "required", Kind: kText, Example: "Example office"},
-		{Name: "from_date", Req: "required", Kind: kDate, Units: "YYYY-MM-DD", Example: "2026-09-03", Help: "First day of the leave spell."},
-		{Name: "to_date", Req: "required", Kind: kDate, Units: "YYYY-MM-DD", Example: "2026-09-04", Help: "Last day of the leave spell, inclusive."},
-		{Name: "abbreviation", Req: "required", Kind: kText, Example: "CL", Help: "The client's leave mark. It is printed on those days of the attendance register."},
-		{Name: "days", Req: "optional", Kind: kQty, Units: "days", Help: "The number of days on the client's leave register. If you fill it, it must equal the dates from start to end."},
+		{Name: "from_date", Req: "required", Kind: kDate, HalfDay: true, Units: "YYYY-MM-DD", Example: "2026-09-03", Help: "First day of the leave spell. Add \"Half Day\" (or HD, Half, 1/2) after the date when that day is a half day, e.g. 2026-09-03 Half Day."},
+		{Name: "to_date", Req: "required", Kind: kDate, HalfDay: true, Units: "YYYY-MM-DD", Example: "2026-09-04", Help: "Last day of the leave spell, inclusive. Add \"Half Day\" after the date when that day is a half day."},
+		{Name: "abbreviation", Req: "required", Kind: kText, Example: "CL", Help: "The client's leave mark. It is printed on those days of the attendance register. \"CL Half Day\" (or CL HD) makes every day of the spell a half day; a half day is marked HD on the attendance register, as on the Attendance sheet."},
+		{Name: "days", Req: "optional", Kind: kQty, Units: "days", Help: "The number of days on the client's leave register (half days count 0.5). If you fill it, it must equal the dates from start to end."},
 	}}
 	return []sheetSpec{locs, emps, monthly, att, events, accidents, maternity, bonus, leave}
 }
@@ -458,7 +461,7 @@ func datasetToSheets(ds workforce.Dataset, locs []workforce.Location) []xlsxShee
 		}
 		v := map[string]string{"location_name": l.Name, "state": l.State, "city": l.City, "address": l.Address, "zone": l.Zone, "pin": l.PIN,
 			"establishment_types": strings.Join(l.EstablishmentTypes, ";"), "principal_employer": l.PrincipalEmployer, "contractor": l.Contractor,
-			"nature_of_work": l.NatureOfWork, "manager_name": l.ManagerName}
+			"nature_of_work": l.NatureOfWork, "manager_name": l.ManagerName, "mw_zone": l.MWZone}
 		if l.Headcount > 0 {
 			v["headcount"] = strconv.Itoa(l.Headcount)
 		}
@@ -594,6 +597,11 @@ type rawSheet struct {
 }
 
 type parsedUpload struct {
+	// locUpdates: registration numbers (reg_lin, reg_pf_code, ...) and the
+	// MW zone supplied on the Locations sheet for an existing location that
+	// differ from its profile; applied with the upload (applyLocationUpdates).
+	locUpdates map[string]locUpdate
+
 	newLocs   []workforce.Location // to create (no ID yet)
 	locByName map[string]string    // lower(name) → existing id, or "new:<i>"
 	employees []workforce.Employee // LocationID holds lower(location name) until resolved
@@ -667,24 +675,14 @@ func normCell(c colSpec, x xcell) (string, string) {
 			return v, ""
 		}
 		p, err := parseMoney(v)
-		if err != nil || p < 0 {
+		if err != nil || (p < 0 && !signedLeaveBalance(c.Name)) {
 			return "", "must be a non-negative number with at most 2 decimal places"
 		}
 		s := fmtMoney(p)
 		s = strings.TrimSuffix(strings.TrimRight(s, "0"), ".")
 		return s, ""
 	case kDate:
-		if x.Numeric {
-			d, ok := excelSerialDate(v)
-			if !ok {
-				return "", "not a valid date"
-			}
-			return d, ""
-		}
-		if !validDate(v) {
-			return "", "date must be YYYY-MM-DD"
-		}
-		return v, ""
+		return parseDateCell(xcell{V: v, Numeric: x.Numeric}) // input_dates.go
 	case kPeriod:
 		if x.Numeric {
 			d, ok := excelSerialDate(v)
@@ -760,11 +758,25 @@ func normCell(c colSpec, x xcell) (string, string) {
 			if p == "" {
 				continue
 			}
+			vals := []string{p}
 			if !contains(c.Enum, p) {
-				return "", "unknown value " + quote(p) + "; accepted: " + strings.Join(c.Enum, ", ")
+				var alias []string
+				if c.Name == "establishment_types" {
+					alias = establishmentTypeAlias(p) // "S&E" → shop;commercial
+				}
+				if alias == nil {
+					msg := "unknown value " + quote(p) + "; accepted: " + strings.Join(c.Enum, ", ")
+					if c.Name == "establishment_types" {
+						msg += ". " + establishmentHint
+					}
+					return "", msg
+				}
+				vals = alias
 			}
-			if !contains(out, p) {
-				out = append(out, p)
+			for _, p := range vals {
+				if !contains(out, p) {
+					out = append(out, p)
+				}
 			}
 		}
 		if len(out) == 0 {
@@ -826,6 +838,7 @@ func readSheet(sh sheetSpec, raw rawSheet, el *errList) []sheetRow {
 			continue
 		}
 		vals := map[string]string{}
+		errored := map[string]bool{}
 		for i, x := range row {
 			if strings.TrimSpace(x.V) == "" && !x.Formula && !x.Error {
 				continue
@@ -842,19 +855,29 @@ func readSheet(sh sheetSpec, raw rawSheet, el *errList) []sheetRow {
 				continue
 			}
 			spec = sh.Cols[sh.col(name)]
+			if optionalEventSheet[sh.Name] && !keyTargets[name] && !x.Formula && !x.Error && isNAValue(x.V) {
+				continue // "N/A" on an accident row means no value
+			}
+			if spec.HalfDay && !x.Numeric {
+				if rest, half := splitHalfDay(x.V); half {
+					x.V = rest
+					vals[name+halfDaySuffix] = "1"
+				}
+			}
 			v, msg := normCell(spec, x)
 			if msg != "" {
 				el.add(sh.Name, r+1, name, "%s", msg)
+				errored[name] = true
 				continue
 			}
 			vals[name] = v
 		}
 		for _, c := range sh.Cols {
-			if c.Req == "required" && vals[c.Name] == "" {
+			// one message per cell: a value that failed its format check
+			// is not also reported as missing
+			if c.Req == "required" && vals[c.Name] == "" && !errored[c.Name] {
 				if _, present := colIdx[c.Name]; present {
-					if _, errored := vals[c.Name]; !errored {
-						el.add(sh.Name, r+1, c.Name, "required value is missing")
-					}
+					el.add(sh.Name, r+1, c.Name, "required value is missing")
 				}
 			}
 		}
@@ -926,6 +949,33 @@ func parseUpload(raw map[string]rawSheet, existing []workforce.Location, sourceT
 // client: two clients may each have an employee "001", and a pay row finds
 // its employee within the client of the row's location.
 func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxEntity, sourceTag string, csvMonthly bool) (*parsedUpload, []uploadError) {
+	return parseUploadScoped(raw, existing, nil, ctxEntity, sourceTag, csvMonthly)
+}
+
+// splitByScope separates the org's locations the caller may load records
+// for from those outside its access (another client while a client is
+// active, or a location user's other places).
+func splitByScope(a *authCtx, all []workforce.Location) (in, out []workforce.Location) {
+	if !a.scoped() {
+		return all, nil
+	}
+	for _, l := range all {
+		if a.inScope(l.ID) {
+			in = append(in, l)
+		} else {
+			out = append(out, l)
+		}
+	}
+	return in, out
+}
+
+// parseUploadScoped is parseUploadFor where existing holds only the
+// locations in the caller's scope and outside the others. A name that is
+// only a place outside the scope does not resolve to it (that used to end
+// in 403 out_of_scope for the whole upload): the Locations sheet creates the
+// place in the upload's client, and a row naming it without that is refused
+// with the reason.
+func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Location, ctxEntity, sourceTag string, csvMonthly bool) (*parsedUpload, []uploadError) {
 	el := &errList{}
 	for name := range raw {
 		if _, ok := sheetByName(name); !ok && !strings.EqualFold(name, "README") {
@@ -947,7 +997,9 @@ func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxE
 	// refused as ambiguous when that client has none (or the name is not
 	// unique in it, through an alias).
 	cands := map[string][]string{}
+	existingByID := map[string]workforce.Location{}
 	for _, l := range existing {
+		existingByID[l.ID] = l
 		key := strings.ToLower(l.Name)
 		entityOf[l.ID] = l.EntityID
 		if !contains(cands[key], l.ID) {
@@ -955,6 +1007,12 @@ func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxE
 		}
 	}
 	ambiguous := map[string]bool{}
+	otherClient := map[string]bool{} // the name is only a place outside the caller's scope
+	for _, l := range outside {
+		if _, mine := cands[strings.ToLower(l.Name)]; !mine {
+			otherClient[strings.ToLower(l.Name)] = true
+		}
+	}
 	for key, ids := range cands {
 		if len(ids) == 1 {
 			pu.locByName[key] = ids[0]
@@ -992,12 +1050,34 @@ func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxE
 				el.add(sh.Name, r.rowNo, "location_name", "location %q is the name of places of more than one client: upload in that client, or use the location code", name)
 				continue
 			}
-			if _, exists := pu.locByName[key]; exists {
-				continue // existing location reused unchanged
+			if id, exists := pu.locByName[key]; exists {
+				// An existing location keeps its profile, except registration
+				// numbers and the MW zone the sheet supplies (team finding:
+				// reg_lin was ignored for an existing location).
+				cur := existingByID[id]
+				var up locUpdate
+				for _, rc := range locRegCols {
+					if nv := strings.TrimSpace(v[rc.col]); nv != "" && nv != cur.Registrations[rc.key] {
+						if up.Registrations == nil {
+							up.Registrations = map[string]string{}
+						}
+						up.Registrations[rc.key] = nv
+					}
+				}
+				if z := strings.TrimSpace(v["mw_zone"]); z != "" && z != cur.MWZone {
+					up.MWZone = z
+				}
+				if up.Registrations != nil || up.MWZone != "" {
+					if pu.locUpdates == nil {
+						pu.locUpdates = map[string]locUpdate{}
+					}
+					pu.locUpdates[id] = up
+				}
+				continue
 			}
 			l := workforce.Location{Name: name, State: v["state"], City: v["city"], Address: v["address"], Zone: v["zone"], PIN: v["pin"],
 				PrincipalEmployer: v["principal_employer"], Contractor: v["contractor"], NatureOfWork: v["nature_of_work"], ManagerName: v["manager_name"],
-				WeeklyOff: v["weekly_off"], WeeklyOffDay: v["weekly_off_day"]}
+				WeeklyOff: v["weekly_off"], WeeklyOffDay: v["weekly_off_day"], MWZone: v["mw_zone"]}
 			if v["establishment_types"] != "" {
 				l.EstablishmentTypes = strings.Split(v["establishment_types"], ";")
 			}
@@ -1029,6 +1109,10 @@ func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxE
 		id, ok := pu.locByName[strings.ToLower(name)]
 		if !ok && ambiguous[strings.ToLower(name)] {
 			el.add(sheet, row, "location_name", "location %q is the name of places of more than one client: upload in that client, or use the location code", name)
+			return "", false
+		}
+		if !ok && otherClient[strings.ToLower(name)] {
+			el.add(sheet, row, "location_name", "location %q is a place of another client (or outside your access): switch to that client to upload its records, or add the place to this file's Locations sheet to create it in the current client", name)
 			return "", false
 		}
 		if !ok {
@@ -1225,15 +1309,24 @@ func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxE
 	// is present, then brought into line with the wage row's day count.
 	if rs, ok := get("Leave"); ok {
 		sh, _ := sheetByName("Leave")
+		rs = resolveLeaveDates(sh, rs, pu.employeeMonths) // leave_dates.go: an ambiguous dd/mm date settled by the muster
 		painted := map[mkey]map[string]int{}
 		for _, r := range readSheet(sh, rs, el) {
 			if r.vals["employee_code"] == "" || r.vals["location_name"] == "" || r.vals["from_date"] == "" || r.vals["to_date"] == "" {
 				continue
 			}
-			mark, why := workforce.NormaliseAttendance(r.vals["abbreviation"])
+			// "CL Half Day" / "CL HD": every day of the spell is a half day.
+			abbr, allHalf := splitHalfDay(r.vals["abbreviation"])
+			mark, why := workforce.NormaliseAttendance(abbr)
+			if allHalf && abbr == "" {
+				mark, why = "HD", "" // the mark is only "Half Day"
+			}
 			if why != "" || mark == "" {
 				el.add(sh.Name, r.rowNo, "abbreviation", "the leave mark must be a short code such as CL or SL")
 				continue
+			}
+			if mark == "HD" {
+				allHalf = true
 			}
 			from, to := r.vals["from_date"], r.vals["to_date"]
 			if to < from {
@@ -1245,10 +1338,26 @@ func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxE
 				el.add(sh.Name, r.rowNo, "from_date", "a leave spell must be between 1 and 366 days")
 				continue
 			}
-			if r.vals["days"] != "" && r.vals["days"] != strconv.Itoa(len(days)) {
-				el.add(sh.Name, r.rowNo, "days", "the leave register says %s days but the dates cover %d", r.vals["days"], len(days))
+			// Half days, as on the Attendance sheet: the day is marked HD
+			// and counts 0.5 towards the leave type. A half-day marker on
+			// from_date halves the first day, on to_date the last day.
+			half := map[string]bool{}
+			for i, day := range days {
+				if allHalf || (i == 0 && r.vals["from_date"+halfDaySuffix] != "") || (i == len(days)-1 && r.vals["to_date"+halfDaySuffix] != "") {
+					half[day] = true
+				}
+			}
+			halves := 2*len(days) - len(half) // in half days
+			if r.vals["days"] != "" {
+				if got, ok := halfDays(r.vals["days"]); !ok || got != halves {
+					el.add(sh.Name, r.rowNo, "days", "the leave register says %s days but the dates cover %s", r.vals["days"], fmtHalfDays(halves))
+				}
 			}
 			for _, day := range days {
+				dayMark := mark
+				if half[day] {
+					dayMark = "HD"
+				}
 				period := day[:7]
 				i, ok := findMonth(sh.Name, sheetRow{rowNo: r.rowNo, vals: map[string]string{
 					"employee_code": r.vals["employee_code"], "location_name": r.vals["location_name"], "period": period,
@@ -1267,15 +1376,28 @@ func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxE
 					copy(att, m.Attendance)
 					m.Attendance = att
 				}
-				if cur := m.Attendance[n-1]; cur != "" && cur != mark {
-					el.add(sh.Name, r.rowNo, "from_date", "day %s is already marked %s, so %s was not written over it", day, cur, mark)
+				if cur := m.Attendance[n-1]; cur != "" && cur != dayMark {
+					// An advisory, not a rejection: the muster mark stays and
+					// this day of the spell is not counted; the month record says so.
+					m.MusterNote = appendNote(m.MusterNote, "Leave row "+strconv.Itoa(r.rowNo)+": day "+day+" is already marked "+cur+", so "+dayMark+" was not written over it.")
 					continue
 				}
-				m.Attendance[n-1] = mark
+				m.Attendance[n-1] = dayMark
 				if painted[mkey{m.EmployeeCode, m.LocationID, m.Period}] == nil {
 					painted[mkey{m.EmployeeCode, m.LocationID, m.Period}] = map[string]int{}
 				}
-				painted[mkey{m.EmployeeCode, m.LocationID, m.Period}][mark]++
+				if mark == "HD" { // a half day with no leave type: attendance only
+					continue
+				}
+				if half[day] {
+					painted[mkey{m.EmployeeCode, m.LocationID, m.Period}][mark]++
+					if m.LeaveHalfDay == nil {
+						m.LeaveHalfDay = map[string]string{}
+					}
+					m.LeaveHalfDay[strconv.Itoa(n)] = mark
+				} else {
+					painted[mkey{m.EmployeeCode, m.LocationID, m.Period}][mark] += 2
+				}
 			}
 		}
 		for k, counts := range painted {
@@ -1287,9 +1409,9 @@ func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxE
 			if m.LeaveDays == nil {
 				m.LeaveDays = map[string]string{}
 			}
-			for mark, n := range counts {
+			for mark, n := range counts { // n in half days
 				if m.LeaveDays[mark] == "" {
-					m.LeaveDays[mark] = strconv.Itoa(n)
+					m.LeaveDays[mark] = fmtHalfDays(n)
 				}
 			}
 			loc := locationByID(pu, existing, m.LocationID)
@@ -1300,10 +1422,12 @@ func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxE
 				continue
 			}
 			if note != "" {
-				if m.Remarks != "" {
-					m.Remarks += " "
+				// How the muster was completed is a data note, not the
+				// employer's remark: it is kept off the printed Remarks.
+				if m.MusterNote != "" {
+					m.MusterNote += " "
 				}
-				m.Remarks += note
+				m.MusterNote += note
 			}
 		}
 	}
@@ -1337,8 +1461,8 @@ func parseUploadFor(raw map[string]rawSheet, existing []workforce.Location, ctxE
 		sh, _ := sheetByName("Accidents")
 		for _, r := range readSheet(sh, rs, el) {
 			v := r.vals
-			if v["employee_code"] == "" || v["period"] == "" || v["location_name"] == "" || v["date"] == "" {
-				continue
+			if v["employee_code"] == "" || v["period"] == "" || v["location_name"] == "" || !hasEventValue(v) {
+				continue // no accident on this row
 			}
 			i, ok := findMonth(sh.Name, r)
 			if !ok {
@@ -1495,4 +1619,40 @@ func validAccountingYear(s string) bool {
 	y, err1 := strconv.Atoi(s[:4])
 	n, err2 := strconv.Atoi(s[5:])
 	return err1 == nil && err2 == nil && n == (y+1)%100
+}
+
+type locUpdate struct {
+	Registrations map[string]string
+	MWZone        string
+}
+
+// applyLocationUpdates writes the registration numbers and MW zones an
+// upload supplied for existing locations. A scoped user may update only
+// locations in its scope.
+func (s *Server) applyLocationUpdates(a *authCtx, pu *parsedUpload) *apiError {
+	for _, id := range sortedKeys(pu.locUpdates) {
+		if a.scoped() && !a.inScope(id) {
+			return errOutOfScope
+		}
+	}
+	for _, id := range sortedKeys(pu.locUpdates) {
+		up := pu.locUpdates[id]
+		l, err := s.repo.Location(a.Org.ID, id)
+		if err != nil {
+			return repoErr(err)
+		}
+		if len(up.Registrations) > 0 && l.Registrations == nil {
+			l.Registrations = map[string]string{}
+		}
+		for k, v := range up.Registrations {
+			l.Registrations[k] = v
+		}
+		if up.MWZone != "" {
+			l.MWZone = up.MWZone
+		}
+		if err := s.repo.PutLocation(l); err != nil {
+			return repoErr(err)
+		}
+	}
+	return nil
 }

@@ -28,7 +28,8 @@ from openpyxl.writer.excel import ExcelWriter
 PROVENANCE = re.compile(
     r"^(official source verified|official source \(ocr text\) - verify|official gazette \(.+\)"
     r"|gazette copy \(.+\)|draft rules \(.+\) - not in force"
-    r"|karma format - not yet verified( vs official| against official source)?|status: *(karma format|official|draft rules|gazette).*)$",
+    r"|karma (registers|returns)( pack)? v\d[\d.]*( .*)?"
+    r"|karma format - not yet verified( vs official| against official source)?|source: *karma format library|ref: *karma (labour code )?format( \(.+\))?|karma labour code format \(.+\)|status: *(karma format|official|draft rules|gazette).*)$",
     re.I)
 PIPE = re.compile(r"\s+\|\s+")
 
@@ -49,12 +50,30 @@ def strip_provenance_text(text):
     return " · ".join(parts)
 
 
+# Misspellings in source workbook text, corrected where printed (the same
+# table as tools/catalogue/typo_fixes.py, which corrects the catalogue).
+PRINTED_TEXT_FIXES = [
+    ("Certifide", "Certified"), ("Cerified", "Certified"), ("cerified", "certified"),
+    ("Conmmennceing", "Commencing"), ("Ovetime", "Overtime"), ("Overtie", "Overtime"),
+    ("Overtimr", "Overtime"), ("Establshments", "Establishments"), ("estabishment", "establishment"),
+    ("Registsration", "Registration"), ("Receit ", "Receipt "), ("Deprtment", "Department"),
+    ("Tehasil", "Tehsil"), ("socident", "accident"), ("Details of Famil\n", "Details of Family\n"),
+]
+FROM_TO = re.compile(r"From-+ To-+")
+
+
+def fix_printed_text(text):
+    for a, b in PRINTED_TEXT_FIXES:
+        text = text.replace(a, b)
+    return FROM_TO.sub("From – To", text)
+
+
 def strip_provenance(ws, notes):
     changed = 0
     for row in ws.iter_rows():
         for c in row:
             if isinstance(c.value, str) and not isinstance(c, MergedCell):
-                v = strip_provenance_text(c.value)
+                v = fix_printed_text(strip_provenance_text(c.value))
                 if v != c.value:
                     c.value = v
                     changed += 1
@@ -279,7 +298,8 @@ def generated_cards(req, notes):
         ws.column_dimensions["B"].width = 60
         ws.page_setup.orientation = g.get("orientation", "portrait")
         ws.page_setup.paperSize = ws.PAPERSIZE_A4
-        ws.oddFooter.left.text = "Prepared with Records by Karma"
+        if req.get("footer_note"):
+            ws.oddFooter.left.text = "Prepared with Records by Karma"
     return wb
 
 
@@ -383,7 +403,8 @@ def generated(req, notes):
     ws.page_setup.fitToHeight = 0
     ws.sheet_properties.pageSetUpPr.fitToPage = True
     ws.print_title_rows = "%d:%d" % (head_top, first_data - 1)
-    ws.oddFooter.left.text = "Prepared with Records by Karma"
+    if req.get("footer_note"):
+        ws.oddFooter.left.text = "Prepared with Records by Karma"
     ws.oddFooter.right.text = "Page &P of &N"
     return wb
 

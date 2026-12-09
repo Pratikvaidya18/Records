@@ -14,6 +14,8 @@
 import LocationPicker from '../LocationPicker.vue'; // phase 2 A: typeahead
 import {ref, computed, onMounted, nextTick} from 'vue';
 import ApiAlert from '../ApiAlert.vue';
+import PrivacyConsent from '../PrivacyConsent.vue';
+import {NOTICE_VERSION} from '../../privacyNotice.js';
 import RLink from '../RLink.vue';
 import './review.css';
 import {api} from '../../api.js';
@@ -61,13 +63,16 @@ async function loadBatch() {
 }
 onMounted(() => { loadTemplates(); refreshLocations().catch(() => {}); });
 
+const consent = ref(false);
 async function upload() {
   const list = [...(fileInput.value?.files || [])];
-  if (!list.length) return;
+  if (!list.length || !consent.value) return;
   uploading.value = true; error.value = null; issues.value = []; notice.value = '';
   try {
     for (const f of list) {
       const form = new FormData();
+      form.append('consent', 'true');
+      form.append('notice_version', NOTICE_VERSION);
       form.append('file', f);
       if (batch.value) form.append('batch_id', batch.value);
       const v = await api('/mapping/uploads', {method: 'POST', form});
@@ -298,7 +303,10 @@ function setLookup(c, text) {
       <p class="r-small r-muted">Upload the payroll or attendance file you already have. Headings in the synonym list are matched. You only see the ones it does not know.</p>
       <div class="r-row">
         <input ref="fileInput" type="file" accept=".xlsx,.csv,.txt" multiple aria-label="Files to map" data-test="map-file" />
-        <button type="button" class="r-btn r-primary" :disabled="uploading || !can('mapping.write')" @click="upload">{{ uploading ? 'Reading…' : 'Upload and match' }}</button>
+      </div>
+      <PrivacyConsent id="r-map-consent" v-model="consent" context="upload" />
+      <div class="r-row">
+        <button type="button" class="r-btn r-primary" :disabled="uploading || !consent || !can('mapping.write')" @click="upload">{{ uploading ? 'Reading…' : 'Upload and match' }}</button>
       </div>
       <div v-if="files.length" class="r-stack r-section" data-test="intake-table">
         <article v-for="f in files" :key="f.id" class="r-soft-card" :class="{'r-muted': f.ignored}">
@@ -310,7 +318,7 @@ function setLookup(c, text) {
       <div v-if="packStatus" class="r-section r-small" data-test="pack-status">
         <p class="r-muted r-m0">Attendance or accident sheets are optional. A missing one does not stop the wage file.</p>
         <div class="r-row">
-          <span v-for="p in packStatus.packs" :key="p.data_type" class="r-badge" :class="p.status === 'missing' ? 'r-warn' : 'r-ok'">{{ DATA_TYPE_LABEL[p.data_type] }}: {{ p.status }}</span>
+          <span v-for="p in packStatus.packs" :key="p.data_type" class="r-badge" :class="p.status === 'missing' ? 'r-warn' : 'r-ok'">{{ DATA_TYPE_LABEL[p.data_type] }}: {{ p.status === 'not_supplied' ? 'not supplied (optional)' : p.status }}</span>
         </div>
       </div>
     </section>

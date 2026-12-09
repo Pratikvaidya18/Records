@@ -81,6 +81,12 @@ func perWorkerPages(e workforce.FormatEntry) bool {
 	if len(e.Columns) == 0 {
 		return false
 	}
+	// A wage slip is issued to each worker (Code on Wages Central Rules
+	// r.52 Form V; Minimum Wages Rules Form XI; CLRA Rules r.78(1)(b) Form
+	// XIX): one slip per page, never a table of workers.
+	if e.Kind == "slip" {
+		return true
+	}
 	head := false
 	for _, h := range e.HeaderFields {
 		head = head || h.Binding == "emp.name"
@@ -88,10 +94,31 @@ func perWorkerPages(e workforce.FormatEntry) bool {
 	if !head {
 		return false
 	}
+	// A leave-with-wages register is a per-worker leave account (Factories
+	// Act Form 20, "Part I - Adults ... Name"; OSH Code Form XX): the name
+	// heads the page even when the source also repeats it in a column.
+	if leaveAccountRegister(e) {
+		return true
+	}
 	for _, c := range e.Columns {
 		if c.Binding == "emp.name" || c.Binding == "calc.name_address" {
 			return false
 		}
 	}
 	return true
+}
+
+// leaveAccountRegister reports whether e is a leave register whose columns
+// carry a worker's leave account (balances, spells), not a list of workers.
+func leaveAccountRegister(e workforce.FormatEntry) bool {
+	t := strings.ToLower(e.Title)
+	if !strings.Contains(t, "leave") || strings.Contains(t, "maternity") {
+		return false
+	}
+	for _, c := range e.Columns {
+		if strings.HasPrefix(c.Binding, "leave.EL.") || strings.HasPrefix(c.Binding, "op.sum:leave.") {
+			return true
+		}
+	}
+	return false
 }

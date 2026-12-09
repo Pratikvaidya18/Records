@@ -22,14 +22,17 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"os"
 	"path"
 	"runtime"
+	"runtime/debug"
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"interim-registers/render"
@@ -159,13 +162,42 @@ func quickInputHash(req workforce.RenderRequest, page any) string {
 		Page      any
 		Engine    map[string]string
 		Layout    string
-	}{2, req.Entry, req.Org, req.Location, req.Period, req.Employees, req.Months, req.History, req.Watermark, req.Status, page, render.EngineIdentity(), statutory.LayoutVersion}
+		Build     string
+		Footer    bool
+	}{3, req.Entry, req.Org, req.Location, req.Period, req.Employees, req.Months, req.History, req.Watermark, req.Status, page, render.EngineIdentity(), statutory.LayoutVersion,
+		renderBuildID(), statutory.FooterNote}
 	h := sha256.New()
 	if err := json.NewEncoder(h).Encode(in); err != nil {
 		return ""
 	}
 	return hex.EncodeToString(h.Sum(nil))
 }
+
+// renderBuildID identifies the running build: the VCS revision when the
+// binary carries one, and the SHA-256 of the executable. A render from an
+// earlier build is never reused, so a fix to the renderer (for example the
+// footer) reaches unchanged data after a deploy (team finding: stale KA
+// footers reused from an older build).
+var renderBuildID = sync.OnceValue(func() string {
+	id := ""
+	if bi, ok := debug.ReadBuildInfo(); ok {
+		for _, st := range bi.Settings {
+			if st.Key == "vcs.revision" || st.Key == "vcs.modified" {
+				id += st.Key + "=" + st.Value + ";"
+			}
+		}
+	}
+	if exe, err := os.Executable(); err == nil {
+		if f, err := os.Open(exe); err == nil {
+			h := sha256.New()
+			if _, err := io.Copy(h, f); err == nil {
+				id += "exe=" + hex.EncodeToString(h.Sum(nil))
+			}
+			f.Close()
+		}
+	}
+	return id
+})
 
 // renderOrReuse renders one item, or reuses the previous version's item
 // with the same input hash (its stored PDF and XLSX are checked against

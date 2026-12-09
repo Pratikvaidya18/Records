@@ -10,7 +10,7 @@ Every case runs in `TestRuleCases/<rule>/<case>`; `TestRuleCoverage` requires a 
 
 Precedence: organisation MW_Rate_Master, then the owner's minimum-wage tables (zone, shops and commercial schedule, designation, skill; the lowest candidate after filtering), then the research table in params.v1.json. Both the rate of wages and the pro-rata earned basic + DA are compared. A state with no row in force is reported as "no rate on file" (not checked, never passed).
 
-States covered: 5 of 36: Karnataka, Maharashtra, Punjab, Tamil Nadu, Dadra and Nagar Haveli and Daman and Diu (see the state table).
+States covered: 7 of 36: Gujarat, Karnataka, Maharashtra, Punjab, Tamil Nadu, Telangana, Dadra and Nagar Haveli and Daman and Diu (see the state table).
 
 | Rule | Title | Tier | Status | Test cases |
 |---|---|---|---|---|
@@ -30,7 +30,7 @@ States covered: 35 of 36: Andhra Pradesh, Arunachal Pradesh, Assam, Bihar, Chhat
 
 | Rule | Title | Tier | Status | Test cases |
 |---|---|---|---|---|
-| MW-004 | Minimum-wage (VDA) revision on file for the period | premium | implemented | `MW-004/Karnataka Aug 2026: revision 22 May 2026 on file` (pass)<br>`MW-004/Karnataka Nov 2026: 22 May 2026 is within six months` (pass)<br>`MW-004/Karnataka Dec 2026: 22 May 2026 is older than six months` (fail)<br>`MW-004/Rajasthan Aug 2026: latest on file 1 Jan 2025` (fail)<br>`MW-004/Delhi Aug 2026: latest on file 1 Oct 2025` (fail)<br>`MW-004/Rajasthan with a current organisation MW_Rate_Master row` (pass)<br>`MW-004/Lakshadweep: no rate on file` (unchecked) |
+| MW-004 | Minimum-wage (VDA) revision on file for the period | premium | implemented | `MW-004/Karnataka Aug 2026: revision 22 May 2026 on file` (pass)<br>`MW-004/Karnataka Nov 2026: 22 May 2026 is within six months` (pass)<br>`MW-004/Karnataka Dec 2026: 22 May 2026 is older than six months` (fail)<br>`MW-004/Telangana Dec 2026: G.O.Ms.No.6 effective 1 Jun 2026 is within six months (no false warning)` (pass)<br>`MW-004/Telangana Jan 2027: 1 Jun 2026 is older than six months, no 1 Oct 2026 VDA on file` (fail)<br>`MW-004/Gujarat Dec 2026: allowance revision 1 Oct 2026 on file` (pass)<br>`MW-004/Rajasthan Aug 2026: latest on file 1 Jan 2025` (fail)<br>`MW-004/Delhi Aug 2026: latest on file 1 Oct 2025` (fail)<br>`MW-004/Rajasthan with a current organisation MW_Rate_Master row` (pass)<br>`MW-004/Lakshadweep: no rate on file` (unchecked) |
 | MW-003 | Minimum-wage revision inside the wage period | premium | implemented | `MW-003/no revision in Aug 2026 (KA)` (pass)<br>`MW-003/KA revision 22 May 2026 inside May` (fail) |
 
 ### Overtime at twice the ordinary rate
@@ -41,7 +41,7 @@ States covered: All states and union territories (central law; thresholds in par
 
 | Rule | Title | Tier | Status | Test cases |
 |---|---|---|---|---|
-| OVER-091 | OT rate not at 2x | premium | implemented | `OVER-091/4 h: hourly 32000/31/8 = 129.03; × 2 × 4 = 1032.26` (pass)<br>`OVER-091/OT paid at single rate 516.13` (fail) |
+| OVER-091 | OT rate not at 2x | premium | implemented | `OVER-091/Oct 2025 (pre-Code) 4 h: hourly 32000/31/8 = 129.03; × 2 × 4 = 1032.26` (pass)<br>`OVER-091/Aug 2026 4 h on the 1/26 basis = 1230.77` (pass)<br>`OVER-091/Aug 2026 4 h paid 1032.26 (days-payable basis, below 1/26 basis)` (fail)<br>`OVER-091/OT paid at single rate 516.13` (fail) |
 | OVER-090 | OT data incomplete | premium | implemented | `OVER-090/hours and amount` (pass)<br>`OVER-090/hours without amount` (fail) |
 | PAY-006 | Overtime paid with the wages | basic | implemented | `PAY-006/OT paid 5 Sep` (pass)<br>`PAY-006/OT paid 20 Sep` (fail) |
 
@@ -53,7 +53,7 @@ States covered: All states and union territories (central law; thresholds in par
 
 | Rule | Title | Tier | Status | Test cases |
 |---|---|---|---|---|
-| STAT-109 | Quarterly OT limit exceeded | premium | implemented | `STAT-109/factory exactly 75 h in Q3 2026 (owner limit)` (pass)<br>`STAT-109/factory 60 h in Oct 2025: above s.64 50 h, within owner 75 h` (fail)<br>`STAT-109/factory 50 h in Q3` (pass)<br>`STAT-109/factory 76 h in Q3` (fail) |
+| STAT-109 | Quarterly OT limit exceeded | premium | implemented | `STAT-109/factory exactly 75 h in Q3 2026 (owner limit)` (pass)<br>`STAT-109/factory 60 h in Oct 2025: above s.64 50 h, within owner 75 h` (fail)<br>`STAT-109/factory 50 h in Q3` (pass)<br>`STAT-109/factory 144 h in Q3 2026: within Central 144 h, above owner 75 h (warning)` (fail)<br>`STAT-109/factory 145 h in Q3 2026` (fail)<br>`STAT-109/factory 76 h in Q3` (fail) |
 | ATT-010 | Normal daily hours within the limit | premium | implemented | `ATT-010/factory normal 8 h (OSH Code)` (pass)<br>`ATT-010/factory normal 9 h in Aug 2026 (OSH 8 h)` (fail)<br>`ATT-010/factory normal 9 h in Oct 2025 (Factories Act 9 h)` (pass) |
 | ATT-011 | Weekly hours within 48 | premium | implemented | `ATT-011/8 h × 6 days = 48` (pass)<br>`ATT-011/8 h × 7 days = 56` (fail) |
 | ATT-012 | Rest interval after five hours | premium | implemented | `ATT-012/split 08:00-12:30;13:00-17:00 (Oct 2025)` (pass)<br>`ATT-012/5.5 h without a rest (Oct 2025)` (fail) |
@@ -64,15 +64,15 @@ States covered: All states and union territories (central law; thresholds in par
 | ATTE-052 | OT hours appear inconsistent with presence days. | free | implemented | `ATTE-052/OT 10 h over 25 days` (pass)<br>`ATTE-052/OT 101 h over 25 days (> 4 h/day)` (fail) |
 | CHILD-003 | No overtime for adolescents | basic | implemented | `CHILD-003/adolescent, no OT` (pass)<br>`CHILD-003/adolescent with OT` (fail) |
 
-### Deduction limits: 50% general, 75% with co-operative society deductions
+### Deduction limits: 50% of wages (75% with co-operative society deductions before the Code)
 
-Payment of Wages Act s.7(3); Code on Wages s.18(2). The 75% limit applies when a co-operative society deduction is present in the month.
+Payment of Wages Act s.7(3): 50% of wages (gross as supplied), 75% when a co-operative society deduction is present. From 21 Nov 2025, Code on Wages s.18: 50% of s.2(y) wages (basic + DA + other allowances + the add-back of exclusions above 50%), not gross; the excess is carried forward to later wage periods at most 50% a month (s.18(4); Maharashtra Wage Rules 2026 r.11, Code on Wages (Delhi) Rules 2026 r.12).
 
 States covered: All states and union territories (central law; thresholds in params.rules.v1.json).
 
 | Rule | Title | Tier | Status | Test cases |
 |---|---|---|---|---|
-| DED-001 | Total deductions within 50% of wages (75% with co-operative society deductions) | basic | implemented | `DED-001/2000 of 40000` (pass)<br>`DED-001/exactly 50%: 20000 of 40000` (pass)<br>`DED-001/20000.01 of 40000` (fail)<br>`DED-001/Oct 2025: 70% with society deductions (75% limit)` (pass) |
+| DED-001 | Total deductions within 50% of wages (75% with co-operative society deductions) | basic | implemented | `DED-001/2000 of 40000` (pass)<br>`DED-001/exactly 50% of s.2(y) wages: 16000 of 32000` (pass)<br>`DED-001/16000.01 of 32000 (carry the excess forward)` (fail)<br>`DED-001/Oct 2025 (Payment of Wages Act): 20000 of 40000 gross` (pass)<br>`DED-001/Oct 2025: 70% with society deductions (75% limit)` (pass) |
 
 ### Fines and damages
 
@@ -133,9 +133,9 @@ States covered: All states and union territories (central law; thresholds in par
 | BON-001 | Bonus marked eligible above the salary limit | premium | implemented | `BON-001/eligible at salary 17000` (pass)<br>`BON-001/eligible at salary 32000` (fail) |
 | BON-003 | Bonus at least 8.33% | premium | implemented | `BON-003/8.33%` (pass)<br>`BON-003/8%` (fail) |
 | BON-004 | Bonus not more than 20% | premium | implemented | `BON-004/20%` (pass)<br>`BON-004/21%` (fail) |
-| BON-005 | Bonus = percentage × capped salary of the accounting year | premium | implemented | `BON-005/12 months: 8.33% × 12 × 7000 = 6997.20` (pass)<br>`BON-005/12 months, bonus 6000` (fail) |
+| BON-005 | Bonus = percentage × capped salary of the accounting year | premium | implemented | `BON-005/12 months: 8.33% × 12 × 7000 = 6997.20` (pass)<br>`BON-005/12 months, bonus 6000` (fail)<br>`BON-005/joiner Oct 2024: 6 months, 3498.60` (pass)<br>`BON-005/joiner Oct 2024: paid as if 12 months, 6997.20` (fail) |
 | BON-006 | Bonus paid within eight months of the year end | premium | implemented | `BON-006/AY 2024-25 paid 30 Nov 2025` (pass)<br>`BON-006/AY 2024-25 paid 1 Dec 2025` (fail) |
-| BON-007 | Bonus not above the percentage of the capped base | premium | implemented | `BON-007/6997.20 within 8.33% × 12 × ceiling` (pass)<br>`BON-007/8.33% on uncapped 17000: 16993.20` (fail) |
+| BON-007 | Bonus not above the percentage of the capped base | premium | implemented | `BON-007/6997.20 within 8.33% × 12 × ceiling` (pass)<br>`BON-007/8.33% on uncapped 17000: 16993.20` (fail)<br>`BON-007/joiner Oct 2024: 3498.60 within 8.33% × 6 × 7000` (pass)<br>`BON-007/joiner Oct 2024: 6997.20 above 8.33% × 6 × 7000` (fail) |
 | BON-008 | Minimum bonus ₹100 | premium | implemented | `BON-008/bonus 6997.20` (pass)<br>`BON-008/bonus 99` (fail) |
 | BONU-088 | Suspicious monthly bonus | premium | implemented | `BONU-088/no monthly bonus` (pass)<br>`BONU-088/both employees get a monthly bonus` (fail) |
 
@@ -263,7 +263,7 @@ States covered: All states and union territories (central law; thresholds in par
 | Bihar | 2026-04-01 | no rate on file | current | — | not levied | 01-26, 05-01, 08-15, 10-02 | yes |
 | Chhattisgarh | 2026-04-01 | no rate on file | current | — | levied (Half Yearly) | — | yes |
 | Goa | 2026-04-01 | no rate on file | current | — | levied (Half Yearly) | 01-26, 05-01, 08-15, 10-02, 12-19 | yes |
-| Gujarat | 2026-04-01 | no rate on file | current | — | levied (Half Yearly) | 01-26, 08-15, 10-02 | yes |
+| Gujarat | 2026-10-01 | yes | current | — | levied (Half Yearly) | 01-26, 08-15, 10-02 | yes |
 | Haryana | 2026-04-01 | no rate on file | current | levied, no slabs | levied (Monthly) | 01-26, 08-15, 10-02 | yes |
 | Himachal Pradesh | 2025-04-01 | no rate on file | stale (MW-004 flags) | — | not levied | 01-26, 08-15, 10-02 | yes |
 | Jharkhand | 2025-10-01 | no rate on file | stale (MW-004 flags) | — | not levied | 01-26, 08-15, 10-02 | yes |
@@ -280,7 +280,7 @@ States covered: All states and union territories (central law; thresholds in par
 | Rajasthan | 2025-01-01 | no rate on file | stale (MW-004 flags) | — | not levied | — | yes |
 | Sikkim | 2025-01-01 | no rate on file | stale (MW-004 flags) | — | not levied | — | yes |
 | Tamil Nadu | 2026-04-01 | yes | current | levied, no slabs | levied (Yearly) | 01-26, 05-01, 08-15, 10-02 | yes |
-| Telangana | 2025-10-01 | no rate on file | stale (MW-004 flags) | — | levied (Yearly) | 01-26, 05-01, 08-15, 10-02 | yes |
+| Telangana | 2026-06-01 | yes | current | — | levied (Yearly) | 01-26, 05-01, 08-15, 10-02 | yes |
 | Tripura | 2025-10-01 | no rate on file | stale (MW-004 flags) | — | not levied | — | yes |
 | Uttar Pradesh | 2025-10-01 | no rate on file | stale (MW-004 flags) | — | not levied | — | yes |
 | Uttarakhand | 2026-04-01 | no rate on file | current | — | not levied | 04-14, 08-15, 10-02 | yes |
@@ -296,7 +296,7 @@ States covered: All states and union territories (central law; thresholds in par
 
 ## Gaps and not-checked conditions
 
-- **No minimum-wage rate in force on 2026-10-01** (reported as "no rate on file", MINI-079 not checked and MINI-081 failed): Andaman and Nicobar Islands, Andhra Pradesh, Arunachal Pradesh, Assam, Bihar, Chandigarh, Chhattisgarh, Delhi, Goa, Gujarat, Haryana, Himachal Pradesh, Jammu and Kashmir, Jharkhand, Kerala, Ladakh, Lakshadweep, Madhya Pradesh, Manipur, Meghalaya, Mizoram, Nagaland, Odisha, Puducherry, Rajasthan, Sikkim, Telangana, Tripura, Uttar Pradesh, Uttarakhand, West Bengal. Load the current notification into MW_Rate_Master to check these.
+- **No minimum-wage rate in force on 2026-10-01** (reported as "no rate on file", MINI-079 not checked and MINI-081 failed): Andaman and Nicobar Islands, Andhra Pradesh, Arunachal Pradesh, Assam, Bihar, Chandigarh, Chhattisgarh, Delhi, Goa, Haryana, Himachal Pradesh, Jammu and Kashmir, Jharkhand, Kerala, Ladakh, Lakshadweep, Madhya Pradesh, Manipur, Meghalaya, Mizoram, Nagaland, Odisha, Puducherry, Rajasthan, Sikkim, Tripura, Uttar Pradesh, Uttarakhand, West Bengal. Load the current notification into MW_Rate_Master to check these.
 - **Professional tax slabs** are sourced for Karnataka and Maharashtra only; PROF-072 is not checked in other levying states.
 - **Bonus** for accounting years ending after 20 Nov 2025: the Code on Wages thresholds are not loaded, so bonus rules report not checked.
 - **Leave encashment days** (LEAV-087) are not captured by the input template.

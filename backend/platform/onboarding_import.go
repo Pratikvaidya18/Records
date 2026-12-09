@@ -169,10 +169,12 @@ func (s *Server) handleOnboardingTemplate(w http.ResponseWriter, r *http.Request
 			{"PNQ01", "factory_licence", "SYN-MH-FAC-0002", "2027-12-31"}, {"PNQ01", "clra_rc", "SYN-MH-CLRA-RC-77", ""}, {"CHN02", "bocw_registration", "SYN-TN-BOCW-9", ""}}},
 		{Name: "README", Rows: [][]string{
 			{"Columns marked * are required. Rows upsert by Company Code and Location Code, so a corrected file can be uploaded again."},
-			{"Establishment Types (separate with ;): " + strings.Join(establishmentTypes, ", ")},
+			{"Location Code: " + locationCodeHint + ". It must be unique across the whole workspace, not only the client."},
+			{"Establishment Types (separate with ;): " + strings.Join(establishmentTypes, ", ") + ". " + establishmentHint},
+			{"Scenario tags (separate with ;): " + strings.Join(onboardingLocScenarioTags, ", ") + " (pe = principal employer)."},
 			{"Appropriate Government: state (default) or central. It decides whether the Central or the state CLRA, BOCW and ISMW rules apply."},
 			{"Registration Key: " + strings.Join(registrationKeys, ", ")},
-			{"Industry: " + strings.Join(onboardingIndustryTags, ", ") + ". Activity Type: " + strings.Join(onboardingActivityTypes, ", ") + ". Headcount band: " + strings.Join(onboardingHeadcountBands, ", ")},
+			{"Industry Tags (separate with ;): " + strings.Join(onboardingIndustryTags, ", ") + ". Activity Type: " + strings.Join(onboardingActivityTypes, ", ") + ". Headcount band: " + strings.Join(onboardingHeadcountBands, ", ")},
 			{"State may be blank when the pincode identifies one state. Dates are YYYY-MM-DD. Country is IN."},
 			{"Limits: 25 MB, 20,000 location rows. Synthetic data only when trying Records."}}},
 	})
@@ -575,6 +577,7 @@ type onboardingBuilder struct {
 	defEntity Entity
 	ests      map[string]Establishment // entity id|upper code
 	locByCode map[string]workforce.Location
+	uncoded   map[string]workforce.Location // entity + lower-case name: stored locations with no code
 	profByID  map[string]LocationProfile
 	locNames  map[string]string // entity id + NUL + lower name -> location id (names are unique per client)
 	plan      OnboardingPlan
@@ -645,7 +648,7 @@ func (s *Server) newOnboardingBuilder(a *authCtx) (*onboardingBuilder, error) {
 		return nil, err
 	}
 	b := &onboardingBuilder{s: s, a: a, now: s.now(), entities: all, entByCode: map[string]*Entity{}, ests: map[string]Establishment{},
-		locByCode: map[string]workforce.Location{}, profByID: profs, locNames: map[string]string{}, rowOf: map[string]int{}, rowNo: map[int]int{}, counts: map[string]int{}}
+		locByCode: map[string]workforce.Location{}, uncoded: map[string]workforce.Location{}, profByID: profs, locNames: map[string]string{}, rowOf: map[string]int{}, rowNo: map[int]int{}, counts: map[string]int{}}
 	for i := range all {
 		e := all[i]
 		if e.IsDefault {
@@ -662,6 +665,8 @@ func (s *Server) newOnboardingBuilder(a *authCtx) (*onboardingBuilder, error) {
 		b.locNames[l.EntityID+"\x00"+strings.ToLower(l.Name)] = l.ID
 		if c := profs[l.ID].Code; c != "" {
 			b.locByCode[strings.ToUpper(c)] = l
+		} else {
+			b.uncoded[l.EntityID+"\x00"+strings.ToLower(strings.Join(strings.Fields(l.Name), " "))] = l
 		}
 	}
 	return b, nil
@@ -844,6 +849,15 @@ func (b *onboardingBuilder) importLocationRow(sh onboardingSheet, rw []xcell, n 
 		return
 	}
 	l, pr := b.existingLocation(code)
+	if l.ID == "" {
+		// A location added on screen keeps no code when its profile was
+		// refused (e.g. a bad code); a row with the same name in the same
+		// company gives it this code instead of failing on the name.
+		if u, ok := b.uncoded[ent.ID+"\x00"+strings.ToLower(strings.Join(strings.Fields(in.Name), " "))]; ok {
+			l, pr = u, b.profByID[u.ID]
+			pr.Code = code
+		}
+	}
 	creating := l.ID == ""
 	rowErrs := locationApplyProfile(&l, &pr, in, creating)
 	nl, lerrs := normaliseLocation(l)
@@ -851,7 +865,7 @@ func (b *onboardingBuilder) importLocationRow(sh onboardingSheet, rw []xcell, n 
 	if id, taken := b.locNames[ent.ID+"\x00"+strings.ToLower(nl.Name)]; taken && id != l.ID {
 		rowErrs = append(rowErrs, "a location named "+quote(nl.Name)+" already exists with another code")
 	}
-	for _, m := range rowErrs {
+	for _, m := range rowErrorsOnce(rowErrs) {
 		b.fail(sh.name, n, "", m)
 	}
 	if len(rowErrs) > 0 {

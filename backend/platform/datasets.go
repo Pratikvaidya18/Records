@@ -202,8 +202,9 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 	if err != nil {
 		return repoErr(err)
 	}
-	noticeRaw := takeNoticeSheets(raw)                                                                                                 // optional Notices sheet set (notices_upload.go)
-	pu, errs := parseUploadFor(raw, s.withLocationAliases(a.Org.ID, existing), s.contextEntityID(a), "upload:sha256="+sha, csvMonthly) // phase 2 A: codes and aliases (onboarding.go)
+	noticeRaw := takeNoticeSheets(raw) // optional Notices sheet set (notices_upload.go)
+	inScope, outside := splitByScope(a, existing)
+	pu, errs := parseUploadScoped(raw, s.withLocationAliases(a.Org.ID, inScope), outside, s.contextEntityID(a), "upload:sha256="+sha, csvMonthly) // phase 2 A: codes and aliases (onboarding.go)
 	if len(errs) > 0 {
 		s.noteUnresolvedLocations(a.Org.ID, errs) // phase 2 A: for the location resolver
 		return uploadFail(errs)
@@ -240,6 +241,9 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 			}
 		}
 	}
+	if e := s.applyLocationUpdates(a, pu); e != nil {
+		return e
+	}
 	// create new locations, then resolve placeholder ids
 	ids := map[string]string{}
 	for i, l := range pu.newLocs {
@@ -249,6 +253,13 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 			return repoErr(err)
 		}
 		ids["new:"+itoa(i)] = l.ID
+	}
+	if len(pu.newLocs) > 0 {
+		created := make([]string, 0, len(ids))
+		for _, id := range ids {
+			created = append(created, id)
+		}
+		s.keepNewLocationsInScope(a, s.contextEntityID(a), created)
 	}
 	fix := func(id string) string {
 		if v, ok := ids[id]; ok {

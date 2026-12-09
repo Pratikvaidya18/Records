@@ -121,7 +121,7 @@ func TestStatutoryChromiumIntegration(t *testing.T) {
 				"C24": "str:" + trickyName + ":General", "J17": "str:100900010000:0", "J22": "",
 				"K17": "int:18000:0.00", "L17": "str:P:General", "L26": "", "AQ41": "int:26:0", "B41": "str:KD-025:General",
 			},
-			mustText: []string{"COMBINED MUSTER ROLL CUM REGISTER OF WAGES", "Form T", "September 2026", "Asha Synthetic", "KD-025", "18000.00", "Prepared with Records by Karma"}},
+			mustText: []string{"COMBINED MUSTER ROLL CUM REGISTER OF WAGES", "Form T", "September 2026", "Asha Synthetic", "KD-025", "18000.00"}},
 		{name: "form-xxiii-overtime", req: ot, size: "a4_landscape", sheet: "Sheet1",
 			cells:    map[string]string{"A13": "str:Month Ending: 30-09-2026:General", "C16": "str:Asha Synthetic:General", "H16": "float:2.5:0.0", "K16": "float:1200.75:0.00", "B17": "str:KD-005:General"},
 			mustText: []string{"Register of Overtime", "Form XXIII", "Asha Synthetic", "1200.75", "Total"}},

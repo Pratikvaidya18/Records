@@ -305,7 +305,7 @@ var rulesMasterEnums = map[string][]string{
 
 var rulesMasterDates = map[string]bool{"effective_from": true, "effective_to": true, "approved_on": true}
 var rulesMasterNumbers = map[string]bool{"esi_wage_ceiling": true, "esi_emp_rate": true, "esi_er_rate": true, "pf_emp_rate": true, "pf_er_rate": true,
-	"pf_eps_rate": true, "pf_ceiling": true, "bonus_min_percent": true, "bonus_max_percent": true, "wage_payment_due_day": true, "ot_rate_multiplier": true,
+	"pf_eps_rate": true, "pf_ceiling": true, "bonus_min_percent": true, "bonus_max_percent": true, "wage_payment_due_day": true, "ot_rate_multiplier": true, "rest_day_pay_multiplier": true, "holiday_pay_multiplier": true,
 	"mw_rate_daily": true, "mw_rate_monthly": true}
 
 // validateMasterRows checks required columns, enumerations, dates and numbers.
@@ -766,6 +766,30 @@ func isDataAnomaly(code string) bool {
 	return false
 }
 
+// withholdsRegister: identity findings that stop a register (see
+// registerBlockDecision).
+func withholdsRegister(id string) bool { return compliance.WithholdsRegister(id) }
+
+// advisoryOnlyField lists the register-blocking rules in the owner's sheet
+// that fire on a field only some employees or establishments have: PF base
+// and ESIC base or IP number (members only), contractor id and principal
+// employer site code (contract labour only), minimum-wage category (scheduled
+// employments only), and, by Pratik's decision of 12:28 IST, MINI-079 (below
+// minimum wage) and LEAV-083 (negative leave balance). They are reported on
+// the advisory and never
+// withholds a register (team gap 6, with the accident date, REG-009, PAN and
+// bank account). The flags in the owner's sheet are left as supplied.
+func advisoryOnlyField(id string) bool {
+	switch strings.TrimSpace(id) {
+	case "PF-054", "ESI-064", "ESI-065", "MINI-077", "CONT-095", "CONT-096",
+		// Pratik, 12:28 IST: below minimum wage and a negative leave balance
+		// are advisory too.
+		"MINI-079", "LEAV-083":
+		return true
+	}
+	return false
+}
+
 func registerBlockDecision(hits []workforce.RuleBlock, printAnyway bool) (string, error) {
 	if len(hits) == 0 {
 		return "", nil
@@ -777,7 +801,11 @@ func registerBlockDecision(hits []workforce.RuleBlock, printAnyway bool) (string
 			continue
 		}
 		seen[h.RuleID+h.Employee] = true
-		if !h.Statutory || isDataAnomaly(h.RuleID) {
+		// A missing employee name (INTE-002) withholds the
+		// register as the advisory says, unless the produce step was set to
+		// print anyway: a register must not print a worker without a name
+		// (team finding a1470fc item 9). Other anomalies are flagged only.
+		if (!h.Statutory || isDataAnomaly(h.RuleID) || advisoryOnlyField(h.RuleID)) && !withholdsRegister(h.RuleID) {
 			continue
 		}
 		msg := h.RuleID + ": " + h.Message

@@ -180,6 +180,13 @@ type MonthRecord struct {
 	LeaveOpeningBy map[string]string `json:"leave_opening_by,omitempty"`
 	LeaveEarnedBy  map[string]string `json:"leave_earned_by,omitempty"`
 	LeaveClosingBy map[string]string `json:"leave_closing_by,omitempty"`
+	// LeaveHalfDay names the leave type of a half-day leave (the attendance
+	// mark is HD): day of month ("12") → leave type ("CL").
+	LeaveHalfDay map[string]string `json:"leave_half_day,omitempty"`
+	// MusterNote says how the day marks were completed from a leave
+	// register (weekly offs, present days, the difference with the wage
+	// row). Not printed: Remarks is the employer's own column.
+	MusterNote string `json:"muster_note,omitempty"`
 	// Labour Code wage-register facts (optional; blank = not supplied).
 	WagePeriodKind string            `json:"wage_period_kind,omitempty"` // duration of payment of wages: monthly | fortnightly | weekly | daily | piece_rated
 	PaymentRef     string            `json:"payment_ref,omitempty"`      // receipt by employee / bank transaction ID
@@ -285,7 +292,8 @@ type BonusCase struct {
 }
 
 var EarningKeys = []string{"basic", "da", "hra", "conveyance", "special", "other_allowance", "ot_wages", "bonus", "arrears", "incentive", "leave_encashment",
-	"washing_allowance", "medical_allowance", "maternity_benefit", "subsistence_allowance", "service_weightage", "concessional_supply", "leave_wages"}
+	"washing_allowance", "medical_allowance", "maternity_benefit", "subsistence_allowance", "service_weightage", "concessional_supply", "leave_wages",
+	"gratuity", "night_shift_allowance", "rest_day_wages", "holiday_wages"}
 var DeductionKeys = []string{"pf", "esi", "pt", "lwf", "tds", "advance", "fines", "damage", "canteen", "other", "society", "insurance"}
 
 // Dataset is one uploaded or sample workforce dataset for an org.
@@ -350,6 +358,10 @@ type Dataset struct {
 //	                     the accounting year in employment; blank unless every
 //	                     such month is supplied (RenderRequest.History)
 //	calc.cal_year_days_worked  days worked summed over the calendar year (same rule)
+//	calc.leave_wages_paid_in   payment date of a month paying earn.leave_wages
+//	calc.leave_wages_paid      "date / amount" of those leave wages
+//	calc.leave_in_lieu         "date / amount" of earn.leave_encashment for a
+//	                     worker discharged in the period (else blank by design)
 //	event.recoveries.*   fines, damages and advances together (combined
 //	                     recovery registers); event.<kind>.type = fine | damage | advance
 //	bonus.<field>        BonusCase json field
@@ -679,7 +691,13 @@ type ReturnOutputRequest struct {
 	// for a wage month that straddles a ceiling change. Empty: every basis
 	// in force during the month is produced, each with a warning.
 	EPFCeiling string
-	PreparedAt time.Time
+	// EPFWagesBasis selects the ECR EPF-wages base: "" or "basic_da" (basic +
+	// DA, the current behaviour) or "code_2y" (basic + DA plus the Code on
+	// Wages s.2(y) add-back of exclusions above 50% of remuneration, the base
+	// the validator's COW-002 expects). EPFO has published no ECR rule for the
+	// add-back, so the default stays basic + DA.
+	EPFWagesBasis string
+	PreparedAt    time.Time
 	// Entry is a layout published from the editor for this return. When set,
 	// the statement uses it instead of the generic columns.
 	Entry *FormatEntry

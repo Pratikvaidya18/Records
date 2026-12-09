@@ -303,7 +303,7 @@ func (s *Server) normaliseDoc(kind string, raw json.RawMessage, ent Entity, locI
 		}
 		for _, t := range d.IndustryTags {
 			if !contains(onboardingIndustryTags, t) {
-				errs = append(errs, "unknown industry tag "+quote(t))
+				errs = append(errs, unknownIndustryTagMsg(t))
 			}
 		}
 		if !contains(onboardingAGChoices, d.AGDefault) {
@@ -873,7 +873,8 @@ func (s *Server) handleEntityLocations(w http.ResponseWriter, r *http.Request, p
 		rows = append(rows, s.locRow(l, profs[l.ID]))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"entity": e, "items": rows, "next": next, "total": len(locs), "activity_types": onboardingActivityTypes, "establishment_categories": onboardingEstCategories,
-		"scenario_tags": onboardingLocScenarioTags, "headcount_bands": onboardingHeadcountBands})
+		"scenario_tags": onboardingLocScenarioTags, "headcount_bands": onboardingHeadcountBands,
+		"industry_tags": onboardingIndustryTags, "establishment_types": establishmentTypes, "location_code_hint": locationCodeHint, "se_hint": establishmentHint})
 	return nil
 }
 
@@ -924,7 +925,8 @@ func (s *Server) handleGetLocationProfile(w http.ResponseWriter, r *http.Request
 	writeJSON(w, http.StatusOK, map[string]any{"location": s.locRow(l, pr), "entity_name": ent, "activity_types": onboardingActivityTypes,
 		"establishment_categories": onboardingEstCategories, "establishment_types": establishmentTypes, "registration_keys": registrationKeys,
 		"type_registrations": locationTypeRegistrations, "industry_tags": onboardingIndustryTags, "establishments": mine,
-		"scenario_tags": onboardingLocScenarioTags, "headcount_bands": onboardingHeadcountBands, "states": indianStates})
+		"scenario_tags": onboardingLocScenarioTags, "headcount_bands": onboardingHeadcountBands, "states": indianStates,
+		"location_code_hint": locationCodeHint, "se_hint": establishmentHint})
 	return nil
 }
 
@@ -1079,7 +1081,7 @@ func (s *Server) handleLocationTemplate(w http.ResponseWriter, r *http.Request, 
 			{"category", "SYN001", "", "Housekeeping", "6-day", ""},
 		}},
 		{Name: "README", Rows: [][]string{{"Columns marked * are required. State is optional when the pincode identifies it."},
-			{"Activity Type: " + strings.Join(onboardingActivityTypes, ", ")}, {"Establishment Type: " + strings.Join(onboardingEstCategories, " (S&E), ") + " — se = Shops & Establishments"},
+			{"Activity Type: " + strings.Join(onboardingActivityTypes, ", ")}, {"Establishment Type: one of " + strings.Join(onboardingEstCategories, ", ") + ". se = Shops & Establishments (shop and commercial); construction = BOCW site. S&E, Shops & Establishments, Shop and Commercial are accepted for se."},
 			{"Scenario tags: any of pe, contractor, bocw separated by ;"}, {"Headcount band: " + strings.Join(onboardingHeadcountBands, ", ")},
 			{"Weekly Off: 5-day, 6-day, staggered, 2nd-4th-sat, two-saturdays, half-saturday, alternate."},
 			{"Weekly Off Day is only for staggered. Department and Employee Category are used when weekly offs differ inside a location."},
@@ -1171,10 +1173,13 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 	// organisation updates that location, and a row identical to it is
 	// reported as unchanged, so the same file can be uploaded again.
 	names, byCode := map[string]string{}, map[string]workforce.Location{}
+	uncoded := map[string]workforce.Location{} // client + lower(name) → location without a code
 	for _, l := range existing {
 		names[l.EntityID+"\x00"+strings.ToLower(l.Name)] = l.ID // names are unique per client
 		if c := profs[l.ID].Code; c != "" {
 			byCode[strings.ToUpper(c)] = l
+		} else {
+			uncoded[l.EntityID+"\x00"+strings.ToLower(l.Name)] = l
 		}
 	}
 	type uploadRow struct {
@@ -1214,6 +1219,16 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 			in.City = in.District
 		}
 		cur, updating := byCode[code]
+		if !updating {
+			// A location created by a dataset upload has a name but no
+			// code; the first bulk row with that name in this client gives
+			// it the code instead of failing as a duplicate name.
+			if l, ok := uncoded[ent.ID+"\x00"+strings.ToLower(strings.TrimSpace(in.Name))]; ok {
+				cur, updating = l, true
+				byCode[code] = l
+				delete(uncoded, ent.ID+"\x00"+strings.ToLower(strings.TrimSpace(in.Name)))
+			}
+		}
 		var l workforce.Location
 		var pr LocationProfile
 		if updating {
@@ -1637,6 +1652,9 @@ func (s *Server) handleCreateTenant(w http.ResponseWriter, r *http.Request, _ pa
 	}
 	if len(errs) > 0 {
 		return validationErr(errs)
+	}
+	if e := s.refuseDuplicateGroup(a.User.ID, name); e != nil {
+		return e
 	}
 	now := s.now()
 	org := workforce.Org{ID: newID("org_"), Name: name, Kind: "company", CreatedAt: now}

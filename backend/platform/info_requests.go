@@ -218,7 +218,7 @@ func (s *Server) candidates(a *authCtx, b Bundle) ([]candidateGroup, []map[strin
 			reason := "computed or printed by hand; supply the underlying facts instead"
 			if strings.HasPrefix(k, "(unbound)") {
 				reason = "the format has no data field for this column yet; it stays blank"
-			} else if strings.HasPrefix(k, "att.") || strings.HasPrefix(k, "leave.") || strings.HasPrefix(k, "event.") || strings.HasPrefix(k, "acc.") || strings.HasPrefix(k, "mat.") || strings.HasPrefix(k, "bonus.") {
+			} else if strings.HasPrefix(k, "att.") || strings.HasPrefix(k, "day.") || strings.HasPrefix(k, "day2.") || strings.HasPrefix(k, "leave.") || strings.HasPrefix(k, "event.") || strings.HasPrefix(k, "acc.") || strings.HasPrefix(k, "mat.") || strings.HasPrefix(k, "bonus.") {
 				reason = "supply this in the input template's own sheet (attendance, leave, events, accidents, maternity or bonus)"
 			}
 			other = append(other, map[string]any{"binding": k, "missing_in_registers": agg[k], "reason": reason})

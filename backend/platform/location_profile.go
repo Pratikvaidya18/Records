@@ -110,12 +110,22 @@ func locationApplyAddress(l *workforce.Location, p *LocationProfile, in location
 }
 
 func locationApplyCode(p *LocationProfile, in locationProfileInput, creating bool) []string {
-	if p.Code != "" && !creating {
-		return nil
-	}
 	c := strings.ToUpper(strings.TrimSpace(in.Code))
+	if p.Code != "" && !creating {
+		// The code is fixed once set, but a value sent with the edit is still
+		// checked: an invalid or different code is an error, never a silent
+		// keep of the old one. Blank means the caller did not send it.
+		switch {
+		case c == "" || c == p.Code:
+			return nil
+		case !entityCodeRe.MatchString(c):
+			return []string{locationCodeMsg(c)}
+		default:
+			return []string{"location code is fixed once set (" + p.Code + "); " + c + " was not applied"}
+		}
+	}
 	if !entityCodeRe.MatchString(c) {
-		return []string{"location code is required (2 to 20 letters, digits, - or _)"}
+		return []string{locationCodeMsg(c)}
 	}
 	p.Code = c
 	return nil
@@ -135,15 +145,25 @@ func locationApplyTypes(l *workforce.Location, p *LocationProfile, in locationPr
 			continue
 		}
 		if !contains(establishmentTypes, t) {
-			errs = append(errs, "unknown establishment type "+quote(t)+"; allowed: "+strings.Join(establishmentTypes, ", "))
+			alias := establishmentTypeAlias(t) // "S&E" → shop, commercial (establishment_alias.go)
+			if alias == nil {
+				errs = append(errs, unknownEstablishmentTypeMsg(t))
+				continue
+			}
+			for _, a := range alias {
+				add(a)
+			}
 			continue
 		}
 		add(t)
 	}
 	if in.Establishment != "" {
+		if c := establishmentCategoryAlias(in.Establishment); c != "" {
+			in.Establishment = c
+		}
 		cat, ok := locationCategoryTypes[in.Establishment]
 		if !ok {
-			errs = append(errs, "establishment type must be one of "+strings.Join(onboardingEstCategories, ", "))
+			errs = append(errs, "establishment type must be one of "+strings.Join(onboardingEstCategories, ", ")+". "+establishmentHint)
 		}
 		for _, t := range cat {
 			add(t)
@@ -204,19 +224,19 @@ func locationApplyTags(p *LocationProfile, in locationProfileInput) []string {
 			continue
 		}
 		if !contains(onboardingLocScenarioTags, t) {
-			errs = append(errs, "scenario tag must be pe, contractor or bocw")
+			errs = append(errs, unknownScenarioTagMsg(t))
 		} else if !contains(p.ScenarioTags, t) {
 			p.ScenarioTags = append(p.ScenarioTags, t)
 		}
 	}
 	p.IndustryTags = []string{}
-	for _, t := range in.IndustryTags {
-		t = strings.ToLower(strings.TrimSpace(t))
+	for _, raw := range in.IndustryTags {
+		t := industryTagKey(raw)
 		if t == "" {
 			continue
 		}
 		if !contains(onboardingIndustryTags, t) {
-			errs = append(errs, "unknown industry tag "+quote(t))
+			errs = append(errs, unknownIndustryTagMsg(raw))
 		} else if !contains(p.IndustryTags, t) {
 			p.IndustryTags = append(p.IndustryTags, t)
 		}

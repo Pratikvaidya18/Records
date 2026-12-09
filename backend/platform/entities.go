@@ -347,10 +347,24 @@ func entityLocations(e Entity, all []Entity, locs []workforce.Location) []workfo
 	return out
 }
 
+// namedPreparerRule is the visibility rule for a consultant preparer, shown
+// to users in the not_assigned error and on the client screens: a consultant
+// preparer sees and works only on the clients whose engagement names them as
+// preparer or reviewer. An administrator assigns them with "Assign preparer"
+// on the client (PUT /clients/{id}/preparer); one preparer may be named on
+// any number of clients.
+const namedPreparerRule = "A consultant preparer works only on clients whose engagement names them as preparer or reviewer. Ask an administrator to assign you to this client (Clients → Assign preparer)."
+
+// errNotAssigned answers a consultant preparer who picked a client that
+// does not name them, instead of a bare "choose a client" or "not found".
+func errNotAssigned(clientID string) *apiError {
+	return &apiError{Status: http.StatusForbidden, Code: "not_assigned", Msg: namedPreparerRule, Extra: map[string]any{"client_id": clientID}}
+}
+
 // entityAllowed: a consultant preparer sees only clients whose engagement
-// names them (preparer or reviewer); a location-scoped role sees entities
-// holding at least one of its locations. Everyone else sees every entity
-// of their org.
+// names them (preparer or reviewer) — namedPreparerRule; a location-scoped
+// role sees entities holding at least one of its locations. Everyone else
+// sees every entity of their org.
 func (s *Server) entityAllowed(a *authCtx, e Entity, all []Entity, locs []workforce.Location) bool {
 	if e.OrgID != a.Org.ID {
 		return false
@@ -478,6 +492,8 @@ func (s *Server) applyWorkContext(a *authCtx) {
 			locs, _ = s.repo.ListLocations(a.Org.ID)
 			if s.entityAllowed(a, e, all, locs) && !(desk && e.Kind != "client") && e.Status != "inactive" {
 				active = &e
+			} else if a.Role.ID == "consultant_preparer" && e.Kind == "client" && e.OrgID == a.Org.ID && !s.preparerClients(a)[e.ID] {
+				a.notAssigned = e.ID
 			}
 		}
 	}
@@ -511,6 +527,9 @@ var entityClientGatedCaps = map[string]bool{"source.write": true, "validation.ru
 
 // contextGate is called by the router after the capability check.
 func (s *Server) contextGate(capability string, a *authCtx) *apiError {
+	if a != nil && a.needsClient && a.notAssigned != "" && entityClientGatedCaps[capability] {
+		return errNotAssigned(a.notAssigned)
+	}
 	if a != nil && a.needsClient && entityClientGatedCaps[capability] {
 		return &apiError{Status: http.StatusConflict, Code: "client_required", Msg: "choose a client before working on client data"}
 	}
@@ -1077,7 +1096,7 @@ func (s *Server) contextView(a *authCtx) (map[string]any, *apiError) {
 	}
 	return map[string]any{"context": map[string]any{"entity_id": c.EntityID, "location_ids": c.LocationIDs, "period": c.Period, "updated_at": c.UpdatedAt},
 		"entity": active, "entities": ents, "locations": lr, "periods": sortedKeys(periods),
-		"requires_client": desk, "client_required": a.needsClient, "locations_paged": paged, "org_kind": orgKindOr(a.Org.Kind),
+		"requires_client": desk, "client_required": a.needsClient, "not_assigned": a.notAssigned, "locations_paged": paged, "org_kind": orgKindOr(a.Org.Kind),
 		// The org the context belongs to: under support access (phase 2 E) this
 		// is the client org being acted in, not the operator's own org.
 		"org_id": a.Org.ID, "org_name": a.Org.Name, "acting": a.Grant != nil}, nil
@@ -1127,6 +1146,9 @@ func (s *Server) handlePutContext(w http.ResponseWriter, r *http.Request, _ para
 			if got, err := s.repo.Entity(a.Org.ID, in.EntityID); err == nil {
 				ent = &got
 			}
+		}
+		if ent != nil && a.Role.ID == "consultant_preparer" && ent.Kind == "client" && !s.entityAllowed(a, *ent, all, locs) {
+			return errNotAssigned(ent.ID)
 		}
 		if ent == nil || !s.entityAllowed(a, *ent, all, locs) {
 			return errNotFoundAPI
@@ -1187,4 +1209,23 @@ func (s *Server) handlePutContext(w http.ResponseWriter, r *http.Request, _ para
 	}
 	writeJSON(w, http.StatusOK, v)
 	return nil
+}
+
+// keepNewLocationsInScope adds locations just created under the active
+// client to a session whose header context is narrowed to some of that
+// client's locations, so a new site (often in a new state) is not "outside
+// your access" for the rest of the run. Best effort: the location exists
+// either way.
+func (s *Server) keepNewLocationsInScope(a *authCtx, entityID string, ids []string) {
+	if a == nil || len(ids) == 0 || a.Ctx.EntityID == "" || a.Ctx.EntityID != entityID || len(a.Ctx.LocationIDs) == 0 {
+		return
+	}
+	c := a.Ctx
+	c.OrgID, c.UserID, c.Session = a.Org.ID, a.User.ID, a.Session.Hash
+	c.LocationIDs = append(append([]string(nil), c.LocationIDs...), ids...)
+	c.UpdatedAt = s.now()
+	if err := s.repo.PutWorkContext(c); err == nil {
+		a.Ctx = c
+		a.LocationIDs = append(a.LocationIDs, ids...)
+	}
 }

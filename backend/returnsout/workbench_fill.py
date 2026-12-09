@@ -23,6 +23,7 @@ import copy
 import datetime
 import json
 import os
+import re
 import sys
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -72,6 +73,20 @@ def insert_rows(ws, at, k):
         ws.row_dimensions[r].height = None
 
 
+PACK_LABEL = re.compile(r"Karma (Returns|Registers) Pack", re.I)
+
+
+def drop_pack_label(wb):
+    """The owner's pack stamps its name and date in the page header/footer of
+    the template ("Karma Returns Pack v1.0 · 2026-10-18"). That is a source
+    label, not part of the form, so it is not printed (team gap 8)."""
+    for ws in wb.worksheets:
+        for hf in (ws.oddFooter, ws.evenFooter, ws.firstFooter, ws.oddHeader, ws.evenHeader, ws.firstHeader):
+            for part in (hf.left, hf.center, hf.right):
+                if part.text and PACK_LABEL.search(part.text):
+                    part.text = ""
+
+
 def main():
     work = sys.argv[1]
     with open(os.path.join(work, "request.json"), encoding="utf-8") as f:
@@ -109,6 +124,7 @@ def main():
         moved = sum(k for at, k in inserted if row >= at)
         put(ws, row + moved, column_index_from_string(col), c["value"], notes)
     ts = datetime.datetime.strptime(req["prepared_at"], "%Y-%m-%dT%H:%M:%SZ")
+    drop_pack_label(wb)
     wb.properties.created = ts
     wb.properties.modified = ts
     wb.properties.creator = "Records by Karma"

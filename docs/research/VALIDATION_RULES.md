@@ -2,14 +2,14 @@
 
 Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (run `RECORDS_UPDATE_DOCS=1 go test ./compliance -run TestRuleDocs`). Do not edit by hand.
 
-**291 rules**: 130 owner rules (canonical ids from the owner's rule workbooks) and 161 Records extensions (origin `records_extension`).
+**293 rules**: 130 owner rules (canonical ids from the owner's rule workbooks) and 163 Records extensions (origin `records_extension`).
 
 | Tier | Rules in the tier | Rules a plan at this tier runs |
 |---|---|---|
 | free | 115 | 115 |
 | basic | 87 | 202 |
-| premium | 86 | 288 |
-| platinum | 3 | 291 |
+| premium | 88 | 290 |
+| platinum | 3 | 293 |
 
 | Family | Rules |
 |---|---|
@@ -18,7 +18,7 @@ Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (r
 | Logic and dates (`logical_dates`) | 16 |
 | Attendance and working time (`attendance_time`) | 24 |
 | Minimum wages (`wages_minimum`) | 10 |
-| Payment of wages (`wages_payment`) | 10 |
+| Payment of wages (`wages_payment`) | 11 |
 | Deductions and fines (`deductions_fines`) | 12 |
 | Provident fund (EPF) (`pf_epf`) | 18 |
 | ESI (`esi`) | 11 |
@@ -28,7 +28,7 @@ Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (r
 | Gratuity (`gratuity`) | 6 |
 | Maternity (`maternity`) | 10 |
 | Leave (`leave`) | 13 |
-| Overtime (`overtime_hours`) | 6 |
+| Overtime (`overtime_hours`) | 7 |
 | Equal remuneration (`equal_remuneration`) | 3 |
 | Contract labour (`contract_labour`) | 5 |
 | Inter-State migrant workmen (`migrant`) | 5 |
@@ -42,16 +42,16 @@ Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (r
 
 | Implementation status | Rules |
 |---|---|
-| implemented | 282 |
+| implemented | 284 |
 | not_applicable | 1 |
 | not_checkable | 5 |
 | payroll_engine | 3 |
 
 | Rule provenance status | Rules |
 |---|---|
-| corroborated_secondary | 75 |
+| corroborated_secondary | 76 |
 | engineering_default | 85 |
-| owner_supplied_unverified | 131 |
+| owner_supplied_unverified | 132 |
 
 ## Result states
 
@@ -86,10 +86,10 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 | INTE-007 | owner | identity_master | Identity/Master | Father/Spouse name missing | free | error |  | Employee and wage register formats (father's/husband's name column) | Latest/validation_rules.xlsx, Sheet1 row 8 | owner_supplied_unverified |  | ruleINTE007 (check BASIC_REGISTER_FIELDS) | TestRuleCases/INTE-007 | implemented |
 | INTE-008 | owner | identity_master | Identity/Master | Designation missing | free | error |  | Employee and MW register formats (designation column) | Latest/validation_rules.xlsx, Sheet1 row 9 | owner_supplied_unverified |  | ruleINTE008 | TestRuleCases/INTE-008 | implemented |
 | INTE-009 | owner | identity_master | Identity/Master | Department missing | free | error |  | Employee and factory register formats (department column) | Latest/validation_rules.xlsx, Sheet1 row 10 | owner_supplied_unverified |  | ruleINTE009 | TestRuleCases/INTE-009 | implemented |
-| INTE-010 | owner | identity_master | Identity/Master | PAN missing or invalid | free | error |  | Income-tax Act 1961 s.139A (PAN format) | Latest/validation_rules.xlsx, Sheet1 row 11 | owner_supplied_unverified |  | ruleINTE010 | TestRuleCases/INTE-010 | implemented |
+| INTE-010 | owner | identity_master | Identity/Master | PAN missing or invalid | free | warning |  | Income-tax Act 1961 s.139A (PAN format) | Latest/validation_rules.xlsx, Sheet1 row 11 | owner_supplied_unverified |  | ruleINTE010 | TestRuleCases/INTE-010 | implemented |
 | INTE-011 | owner | identity_master | Identity/Master | UAN missing or invalid | free | error |  | EPF Scheme 1952 para 36B (UAN) | Latest/validation_rules.xlsx, Sheet1 row 12 | owner_supplied_unverified |  | ruleINTE011 | TestRuleCases/INTE-011 | implemented |
 | INTE-012 | owner | identity_master | Identity/Master | ESIC IP number missing | free | error |  | ESI Act 1948 s.2(14) | Latest/validation_rules.xlsx, Sheet1 row 13 | owner_supplied_unverified |  | ruleINTE012 | TestRuleCases/INTE-012 | implemented |
-| INTE-013 | owner | identity_master | Identity/Master | Bank account missing | free | error |  | Code on Wages 2019 s.15 (bank payment); wage register formats | Latest/validation_rules.xlsx, Sheet1 row 14 | owner_supplied_unverified |  | ruleINTE013 | TestRuleCases/INTE-013 | implemented |
+| INTE-013 | owner | identity_master | Identity/Master | Bank account missing | free | warning |  | Code on Wages 2019 s.15 (bank payment); wage register formats | Latest/validation_rules.xlsx, Sheet1 row 14 | owner_supplied_unverified |  | ruleINTE013 | TestRuleCases/INTE-013 | implemented |
 | INTE-014 | owner | identity_master | Identity/Master | Mobile number missing/invalid | free | error |  | Employee register formats (mobile) | Latest/validation_rules.xlsx, Sheet1 row 15 | owner_supplied_unverified |  | ruleINTE014 | TestRuleCases/INTE-014 | implemented |
 | INTE-015 | owner | identity_master | Identity/Master | Duplicate PAN detected | free | error | blocks:  | Income-tax Act 1961 s.139A(7) | Latest/validation_rules.xlsx, Sheet1 row 16 | owner_supplied_unverified |  | ruleINTE015 | TestRuleCases/INTE-015 | implemented |
 | INTE-016 | owner | identity_master | Identity/Master | Duplicate UAN detected | free | error | blocks: PF Register | EPF Scheme 1952 para 36B (one UAN per member) | Latest/validation_rules.xlsx, Sheet1 row 17 | owner_supplied_unverified |  | ruleINTE016 | TestRuleCases/INTE-016 | implemented |
@@ -122,7 +122,7 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 | PAYM-043 | owner | wages_payment | Payment | Payment date missing. | basic | error |  | Payment of Wages Act 1936 s.13A; Code on Wages 2019 s.50 | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 44 | owner_supplied_unverified |  | rulePAYM043 | TestRuleCases/PAYM-043 | implemented |
 | PAYM-044 | owner | wages_payment | Payment | Wages appear paid after due date (configurable). | basic | error |  | Company_Policy_Master wage_payment_due_day | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 45 | owner_supplied_unverified |  | rulePAYM044 | TestRuleCases/PAYM-044 | implemented |
 | PAYM-045 | owner | wages_payment | Payment | Payment mode missing. | basic | warning |  | Payment of Wages Act 1936 s.6; Code on Wages 2019 s.15 | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 46 | owner_supplied_unverified |  | rulePAYM045 | TestRuleCases/PAYM-045 | implemented |
-| PAYM-046 | owner | wages_payment | Payment | Bank payment indicated but bank account missing. | basic | error |  | Code on Wages 2019 s.15 | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 47 | owner_supplied_unverified |  | rulePAYM046 | TestRuleCases/PAYM-046 | implemented |
+| PAYM-046 | owner | wages_payment | Payment | Bank payment indicated but bank account missing. | basic | warning |  | Code on Wages 2019 s.15 | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 47 | owner_supplied_unverified |  | rulePAYM046 | TestRuleCases/PAYM-046 | implemented |
 | PAYM-047 | owner | wages_payment | Payment | Cash wage payment observed for large headcount. Higher documentation risk. | basic | warning |  | Code on Wages 2019 s.15 (documentation risk) | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 48 | owner_supplied_unverified |  | rulePAYM047 | TestRuleCases/PAYM-047 | implemented |
 | ATTE-048 | owner | attendance_time | Attendance | Daily attendance missing | free | critical | blocks: Muster Roll, Attendance Register | Muster roll formats | Latest/validation_rules.xlsx, Sheet1 row 50 | owner_supplied_unverified |  | ruleATTE048 | TestRuleCases/ATTE-048 | implemented |
 | ATTE-049 | owner | attendance_time | Attendance | Attendance reconciliation failed | free | error |  | Records data integrity (muster roll vs wage register) | Latest/validation_rules.xlsx, Sheet1 row 51 | owner_supplied_unverified |  | ruleATTE049 | TestRuleCases/ATTE-049 | implemented |
@@ -254,6 +254,7 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 | PAY-004 | records_extension | wages_payment | Payment | Payment mode valid and bank payments referenced | basic | warning |  | Payment of Wages Act 1936 s.6; Code on Wages 2019 s.15 | Payment of Wages Act 1936 s.6; Code on Wages 2019 s.15 (text: https://tilakmarg.com/acts/code-on-wages-2019-chapter-iii-payment-of-wages/) | corroborated_secondary |  | rulePAY004 | TestRuleCases/PAY-004 | implemented |
 | PAY-005 | records_extension | wages_payment | Payment | Wage period not longer than a month | basic | error |  | Payment of Wages Act 1936 s.4; Code on Wages 2019 s.16 | Payment of Wages Act 1936 s.5; Code on Wages 2019 s.17 (from 2025-11-21). Secondary: https://hrylabour.gov.in/content/payment_wages ; https://tilakmarg.com/acts/code-on-wages-2019-chapter-iii-payment-of-wages/ | corroborated_secondary |  | rulePAY005 | TestRuleCases/PAY-005 | implemented |
 | PAY-006 | records_extension | wages_payment | Payment | Overtime paid with the wages | basic | warning |  | Payment of Wages Act 1936 s.5; Code on Wages 2019 s.17 | Payment of Wages Act 1936 s.5; Code on Wages 2019 s.17 (from 2025-11-21). Secondary: https://hrylabour.gov.in/content/payment_wages ; https://tilakmarg.com/acts/code-on-wages-2019-chapter-iii-payment-of-wages/ | corroborated_secondary |  | rulePAY006 | TestRuleCases/PAY-006 | implemented |
+| PAY-007 | records_extension | wages_payment | Payment | Work on a rest day or holiday paid at least twice the normal rate | premium | warning |  | Maharashtra Wage Rules 2026 r.6(4)(iii); Code on Wages (Delhi) Rules 2026 r.6(4)(iii); state National and Festival Holidays Acts | Owner instruction (9 Dec 2026): rest-day and holiday pay at least 2x, configurable. The state figures are parameters with their own Gazette provenance (wages.rest_day_work_multiplier); the holiday figure is an engineering default. | owner_supplied_unverified |  | rulePAY007 | TestRuleCases/PAY-007 | implemented |
 | DED-001 | records_extension | deductions_fines | Deductions | Total deductions within 50% of wages (75% with co-operative society deductions) | basic | error |  | Payment of Wages Act 1936 s.7(3); Code on Wages 2019 s.18(2) | Payment of Wages Act 1936 s.7(3); Code on Wages 2019 s.18 (from 2025-11-21). Secondary: https://ssrana.in/corporate-laws/labour-laws-india/payment-of-wages-act-1936-india/ ; https://www.lawrbit.com/hr-and-labour/code-on-wages-2019-wages-payment-bonus-procedure/ | corroborated_secondary |  | ruleDED001 | TestRuleCases/DED-001 | implemented |
 | DED-002 | records_extension | deductions_fines | Deductions | Fines within 3% of wages | basic | error |  | Payment of Wages Act 1936 s.8(5); Code on Wages 2019 s.19(3) | Payment of Wages Act 1936 s.8; Code on Wages 2019 s.19 (from 2025-11-21). Secondary: https://www.advocatekhoj.com/library/bareacts/paymentofwages/8.php ; https://www.advocatekhoj.com/library/bareacts/codeonwages/19.php | corroborated_secondary |  | ruleDED002 | TestRuleCases/DED-002 | implemented |
 | DED-003 | records_extension | deductions_fines | Deductions | Fine only after show-cause | basic | error |  | Payment of Wages Act 1936 s.8(4); Code on Wages 2019 s.19 | Payment of Wages Act 1936 s.8; Code on Wages 2019 s.19 (from 2025-11-21). Secondary: https://www.advocatekhoj.com/library/bareacts/paymentofwages/8.php ; https://www.advocatekhoj.com/library/bareacts/codeonwages/19.php | corroborated_secondary |  | ruleDED003 | TestRuleCases/DED-003 | implemented |
@@ -311,6 +312,7 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 | OT-004 | records_extension | overtime_hours | Overtime | Overtime consent under the OSH Code (flag) | premium | info |  | OSH&WC Code 2020 s.27 | https://labour.gov.in/en/faqs-occupational-safety-health-and-working-conditions-osh-code-2020 | corroborated_secondary | 2025-11-21 | ruleOT004 | TestRuleCases/OT-004 | implemented |
 | OT-005 | records_extension | overtime_hours | Overtime | OT dates are days at work | free | error |  | Records data integrity (OT register vs muster roll) | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleOT005 | TestRuleCases/OT-005 | implemented |
 | OT-006 | records_extension | overtime_hours | Overtime | Σ OT extent = OT hours | free | error |  | Records data integrity (OT register) | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleOT006 | TestRuleCases/OT-006 | implemented |
+| OT-007 | records_extension | overtime_hours | Overtime | Per-day OT rounded as OSH&WC (Central) Rules r.69(2) | premium | warning |  | OSH&WC (Central) Rules 2026 r.69(2) (G.S.R. 345(E), 8 May 2026) | OSH&WC (Central) Rules 2026 r.69(2), read in the Gazette (parameter ot.code_fraction_rounding carries the citation and checksum). Central rules; applied as interim practice where the state has no final rules. | corroborated_secondary | 2026-05-08 | ruleOT007 | TestRuleCases/OT-007 | implemented |
 | EQ-001 | records_extension | equal_remuneration | Equal Remuneration | Same designation, different gender: rate gap flagged | premium | warning |  | Equal Remuneration Act 1976 s.4; Code on Wages 2019 s.3 | Equal Remuneration Act 1976 s.4; Code on Wages 2019 s.3 | engineering_default |  | vctx.premiumChecks (check PREM_EQUAL_PAY) | TestRuleCases/EQ-001 | implemented |
 | EQ-002 | records_extension | equal_remuneration | Equal Remuneration | Same skill category, different gender: rate gap flagged | premium | warning |  | Equal Remuneration Act 1976 s.4; Code on Wages 2019 s.3 | Equal Remuneration Act 1976 s.4; Code on Wages 2019 s.3 | engineering_default |  | ruleEQ002 | TestRuleCases/EQ-002 | implemented |
 | EQ-003 | records_extension | equal_remuneration | Equal Remuneration | Same designation across the state, different gender | premium | warning |  | Equal Remuneration Act 1976 s.4; Code on Wages 2019 s.3 | Equal Remuneration Act 1976 s.4; Code on Wages 2019 s.3 | engineering_default |  | ruleEQ003 | TestRuleCases/EQ-003 | implemented |
@@ -384,10 +386,10 @@ Each owner rule id with the function that implements it, the Records rules folde
 | INTE-007 | Integrity | ruleINTE007 | REG-001 | TestRuleCases/INTE-007 | implemented — The former BASIC_REGISTER_FIELDS check is split into INTE-005..008; its findings keep check code BASIC_REGISTER_FIELDS for INTE-007 only. |
 | INTE-008 | Integrity | ruleINTE008 |  | TestRuleCases/INTE-008 | implemented |
 | INTE-009 | Integrity | ruleINTE009 |  | TestRuleCases/INTE-009 | implemented |
-| INTE-010 | Integrity | ruleINTE010 |  | TestRuleCases/INTE-010 | implemented |
+| INTE-010 | Integrity | ruleINTE010 |  | TestRuleCases/INTE-010 | implemented — Advisory (warning), not error: owner decision 9 Dec 2026 (staging re-test df35729). A missing or invalid PAN or bank account is reported on the advisory and never withholds a register; owner_severity keeps the owner sheet's value. |
 | INTE-011 | Integrity | ruleINTE011 |  | TestRuleCases/INTE-011 | implemented |
 | INTE-012 | Integrity | ruleINTE012 |  | TestRuleCases/INTE-012 | implemented — esic_applicability = ESI deducted in scope, or ESI wages within the ceiling at a location with an ESI code. |
-| INTE-013 | Integrity | ruleINTE013 |  | TestRuleCases/INTE-013 | implemented |
+| INTE-013 | Integrity | ruleINTE013 |  | TestRuleCases/INTE-013 | implemented — Advisory (warning), not error: owner decision 9 Dec 2026 (staging re-test df35729). A missing or invalid PAN or bank account is reported on the advisory and never withholds a register; owner_severity keeps the owner sheet's value. |
 | INTE-014 | Integrity | ruleINTE014 |  | TestRuleCases/INTE-014 | implemented — Mobile is normalised (spaces, +91 removed) before the ^[6-9][0-9]{9}$ test. |
 | INTE-015 | Integrity | ruleINTE015 | ID-005 | TestRuleCases/INTE-015 | implemented |
 | INTE-016 | Integrity | ruleINTE016 | ID-003 | TestRuleCases/INTE-016 | implemented |
@@ -420,7 +422,7 @@ Each owner rule id with the function that implements it, the Records rules folde
 | PAYM-043 | Payment_Timeliness | rulePAYM043 |  | TestRuleCases/PAYM-043 | implemented |
 | PAYM-044 | Payment_Timeliness | rulePAYM044 |  | TestRuleCases/PAYM-044 | implemented |
 | PAYM-045 | Payment_Mode | rulePAYM045 |  | TestRuleCases/PAYM-045 | implemented |
-| PAYM-046 | Payment_Mode | rulePAYM046 | PAY-007 | TestRuleCases/PAYM-046 | implemented |
+| PAYM-046 | Payment_Mode | rulePAYM046 | PAY-007 | TestRuleCases/PAYM-046 | implemented — Advisory (warning), not error: owner decision 9 Dec 2026 (staging re-test df35729). A missing or invalid PAN or bank account is reported on the advisory and never withholds a register; owner_severity keeps the owner sheet's value. |
 | PAYM-047 | Payment_Mode | rulePAYM047 |  | TestRuleCases/PAYM-047 | implemented |
 | ATTE-048 | Attendance | ruleATTE048 | REG-003 | TestRuleCases/ATTE-048 | implemented |
 | ATTE-049 | Attendance | ruleATTE049 | ARITH-005 | TestRuleCases/ATTE-049 | implemented |

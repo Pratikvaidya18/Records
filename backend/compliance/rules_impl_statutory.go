@@ -295,14 +295,31 @@ func init() {
 			if !ok {
 				return nil, false
 			}
-			if v, has := p.ded["society"]; has && v.Sign() > 0 {
+			// Base: under the Code, "wages" is s.2(y) (basic + DA + other
+			// allowances + the add-back of exclusions above 50%), not gross;
+			// before it, Payment of Wages Act wages (gross as supplied).
+			base, baseLbl := g, "gross wages"
+			if p.regime != RegimePreCode {
+				if _, calc, ok := c.e.restructureLine(p); ok && calc.wagesCode.Sign() > 0 {
+					base, baseLbl = calc.wagesCode, "wages under Code on Wages s.2(y)"
+				} else {
+					c.unchk(r, "s.2(y) wages not determinable (basic missing) for some records: gross used as the base")
+				}
+			}
+			// The 75% co-operative society limit is Payment of Wages Act
+			// s.7(3) only; the Code keeps 50%.
+			if v, has := p.ded["society"]; has && v.Sign() > 0 && p.regime == RegimePreCode {
 				if co, ok := c.ruleParamDec(r, "deductions.max_pct_cooperative", "Central", "", p.last); ok {
 					lim = co
 				}
 			}
-			max := percentOf(g, lim)
+			max := percentOf(base, lim)
 			if t.Cmp(max) > 0 {
-				return []workforce.Finding{c.nf(r, p, "", "total_deductions", money(t), "≤ "+money(max)+" ("+num(lim)+"% of "+money(g)+")", fmt.Sprintf("Total deductions are %s%% of wages, above the %s%% limit.", num(roundHalfUp(rulePct(t, g), 2)), num(lim)))}, true
+				msg := fmt.Sprintf("Total deductions are %s%% of %s, above the %s%% limit.", num(roundHalfUp(rulePct(t, base), 2)), baseLbl, num(lim))
+				if p.regime != RegimePreCode {
+					msg += fmt.Sprintf(" The excess %s is to be carried forward and recovered from later wage periods, at most %s%% of each month's wages (Code on Wages s.18(4); e.g. Maharashtra Wage Rules 2026 r.11, Code on Wages (Delhi) Rules 2026 r.12).", money(sub(t, max)), num(lim))
+				}
+				return []workforce.Finding{c.nf(r, p, "", "total_deductions", money(t), "≤ "+money(max)+" ("+num(lim)+"% of "+money(base)+", "+baseLbl+")", msg)}, true
 			}
 			return nil, true
 		})

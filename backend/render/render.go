@@ -249,6 +249,13 @@ func Generate(ctx context.Context, r Request) (*Result, error) {
 	if e != nil {
 		return nil, e
 	}
+	if engine.Name == EngineChromium {
+		release, e := acquirePDFSlot(ctx) // pdf_slots.go: bounded Chromium processes
+		if e != nil {
+			return nil, e
+		}
+		defer release()
+	}
 	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
 	dir, e := os.MkdirTemp("", "register-render-")

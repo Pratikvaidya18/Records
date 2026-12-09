@@ -584,8 +584,11 @@ func init() {
 					paidLeave = add(paidLeave, v)
 				}
 			}
-			hd := mustDec(fmt.Sprint(ruleAttCount(p.r.Attendance, "HD")))
-			comp := add(add(add(dw, paidLeave), add(wo, h)), quo(hd, mustDec("2")))
+			// Owner rule: paid days = present + leave + holidays + weekly offs.
+			// Days worked already counts a half day (HD) as 0.5 and a half
+			// day taken as paid leave is in the leave days, so HD is not
+			// added again.
+			comp := add(add(dw, paidLeave), add(wo, h))
 			if absRat(sub(comp, dp)).Cmp(mustDec("1")) > 0 {
 				return []workforce.Finding{c.nf(r, p, "", "days_payable", num(dp), num(comp), "Attendance reconciliation failed: days payable ≠ worked + leave + weekly offs + holidays (±1).")}, true
 			}
