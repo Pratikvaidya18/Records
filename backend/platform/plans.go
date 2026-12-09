@@ -73,15 +73,6 @@ func (s *Server) paymentsMode() string {
 	return "disabled"
 }
 
-func planByID(id string) (plan, bool) {
-	for _, p := range plans {
-		if p.ID == id {
-			return p, true
-		}
-	}
-	return plan{}, false
-}
-
 func (s *Server) handlePlans(w http.ResponseWriter, r *http.Request, _ params, _ *authCtx) *apiError {
 	ps, ver := s.currentPlans() // phase 2: published pricing (admin_pricing.go)
 	writeJSON(w, http.StatusOK, map[string]any{"plans": ps, "pricing_version": ver, "tiers": tiers, "currency": "INR", "price_note": priceNote, "payments": s.paymentsMode(), "test_mode": s.cfg.TestModePayments})
