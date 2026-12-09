@@ -27,11 +27,12 @@ type datasetSummary struct {
 	CreatedAt     time.Time `json:"created_at"`
 	Synthetic     bool      `json:"synthetic"`
 	Notes         []string  `json:"notes,omitempty"`
+	ParentID      string    `json:"parent_id,omitempty"`  // phase 2 B: dataset versions
+	Provenance    string    `json:"provenance,omitempty"` // phase 2 B: dataset versions
+
 	// Warnings are advisory lines on an accepted upload (conditional
 	// columns left blank, upload_conditional.go); never a refusal.
 	Warnings []uploadWarning `json:"warnings,omitempty"`
-	ParentID      string    `json:"parent_id,omitempty"`  // phase 2 B: dataset versions
-	Provenance    string    `json:"provenance,omitempty"` // phase 2 B: dataset versions
 }
 
 func summarise(ds workforce.Dataset) datasetSummary {

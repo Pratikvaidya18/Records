@@ -29,7 +29,7 @@ func TestBundleChecklistBlankColumnsLINAndSignatory(t *testing.T) {
 		t.Fatal(err)
 	}
 	entry := workforce.FormatEntry{ID: "t-checklist", ActCode: "code_wages", State: "Karnataka", FormCode: "Form XIII", Title: "Register of workmen", Regime: "pre_code",
-		Columns: []workforce.Column{{Key: "c01", Label: "Name", Binding: "emp.name"}, {Key: "c02", Label: "Date of\nbirth", Binding: "emp.dob"}},
+		Columns:      []workforce.Column{{Key: "c01", Label: "Name", Binding: "emp.name"}, {Key: "c02", Label: "Date of\nbirth", Binding: "emp.dob"}},
 		HeaderFields: []workforce.HeaderField{{Label: "LIN", Binding: "loc.registrations.lin"}},
 		FooterLines:  []string{"Signature of Employer"}}
 	e.srv.lib = fakeLib{entries: append(newFakeLib().entries, entry)}

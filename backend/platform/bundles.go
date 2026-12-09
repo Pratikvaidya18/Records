@@ -1026,7 +1026,8 @@ func (s *Server) handleGetBundle(w http.ResponseWriter, r *http.Request, p param
 	}
 	v := bundleView(b)
 	v["review_state"], v["manifest_hash"] = s.bundleReviewState(a, b), bundleManifestHash(b) // phase 2 B (approvals.go)
-	v["checklist"], v["print_note"] = s.bundleChecklist(a, b), printBlankNote // print_checklist.go (advisory only)
+	// print_checklist.go (advisory only)
+	v["checklist"], v["print_note"] = s.bundleChecklist(a, b), printBlankNote
 	writeJSON(w, http.StatusOK, v)
 	return nil
 }
