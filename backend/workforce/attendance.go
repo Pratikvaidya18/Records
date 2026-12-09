@@ -2,6 +2,7 @@ package workforce
 
 import (
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -55,4 +56,29 @@ func AttendanceMatches(cell, code string) bool {
 		return true
 	}
 	return code == "L" && leaveMarks[cell]
+}
+
+// LeaveHalvesMarked counts the leave on the month's day marks in half days:
+// a leave mark (L or a client's own leave abbreviation, AttendanceMatches
+// "L") is two halves, and a half day (HD) whose other half the Leave sheet
+// names (LeaveHalfDay) is one. paidOnly leaves out unpaid leave (LOP, LWP).
+// The validation rules use it so that a half day taken as paid CL is not
+// reported as a mismatch.
+func LeaveHalvesMarked(m *MonthRecord, paidOnly bool) int {
+	n := 0
+	for i, a := range m.Attendance {
+		a = strings.ToUpper(strings.TrimSpace(a))
+		switch {
+		case a == "HD":
+			t := strings.ToUpper(strings.TrimSpace(m.LeaveHalfDay[strconv.Itoa(i+1)]))
+			if t != "" && (!paidOnly || !unpaidLeave[t]) {
+				n++
+			}
+		case AttendanceMatches(a, "L"):
+			if !paidOnly || !unpaidLeave[a] {
+				n += 2
+			}
+		}
+	}
+	return n
 }

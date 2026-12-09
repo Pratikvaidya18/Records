@@ -433,7 +433,9 @@ func init() {
 			}
 			var fs []workforce.Finding
 			for d, a := range p.r.Attendance {
-				if !ok[strings.ToUpper(strings.TrimSpace(a))] {
+				// A client's own leave abbreviation (CL, SL, EL, LOP…) is a
+				// leave mark (workforce.AttendanceMatches), not an unknown code.
+				if u := strings.ToUpper(strings.TrimSpace(a)); !ok[u] && !workforce.AttendanceMatches(u, "L") {
 					fs = append(fs, c.nf(r, p, "", fmt.Sprintf("att.day:%d", d+1), a, "P, A, L, WO, H, HD or blank", "Unrecognised attendance code."))
 				}
 			}

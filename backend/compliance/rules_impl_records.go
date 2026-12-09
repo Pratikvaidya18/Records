@@ -546,10 +546,13 @@ func init() {
 			if dp == nil || !hasAttendance(p.r.Attendance) {
 				return nil, false
 			}
-			att := mustDec(fmt.Sprint(ruleAttCount(p.r.Attendance, "P", "L", "WO", "H")))
-			att = add(att, quo(mustDec(fmt.Sprint(ruleAttCount(p.r.Attendance, "HD"))), mustDec("2")))
+			// Paid days on the muster: P, WO and H; each paid leave mark (L or
+			// the client's CL/EL/SL…, not LOP/LWP); half of each HD, plus its
+			// other half when the Leave sheet names a paid leave type for it.
+			att := mustDec(fmt.Sprint(ruleAttCount(p.r.Attendance, "P", "WO", "H")))
+			att = add(att, quo(mustDec(fmt.Sprint(ruleAttCount(p.r.Attendance, "HD")+workforce.LeaveHalvesMarked(p.r, true))), mustDec("2")))
 			if att.Cmp(dp) != 0 {
-				return []workforce.Finding{c.nf(r, p, "", "days_payable", num(dp), num(att)+" (P+L+WO+H+½HD)", "Payroll-Attendance days mismatch.")}, true
+				return []workforce.Finding{c.nf(r, p, "", "days_payable", num(dp), num(att)+" (P+paid leave+WO+H+½HD, + ½ for an HD taken as paid leave)", "Payroll-Attendance days mismatch.")}, true
 			}
 			return nil, true
 		})

@@ -933,18 +933,17 @@ func (c *vctx) premiumChecks() {
 		}
 
 		// PREM_LEAVE
-		lCount := 0
-		for _, a := range p.r.Attendance {
-			if strings.ToUpper(strings.TrimSpace(a)) == "L" {
-				lCount++
-			}
-		}
-		if hasAttendance(p.r.Attendance) && !p.leaveBad && (lCount > 0 || len(p.leave) > 0) {
+		// Leave on the day marks in half days: L and the client's own leave
+		// marks (CL, SL, EL, LOP…) count a day each, and a half day (HD)
+		// taken as leave on the Leave sheet counts half a day.
+		lHalves := workforce.LeaveHalvesMarked(p.r, false)
+		lDays := big.NewRat(int64(lHalves), 2)
+		if hasAttendance(p.r.Attendance) && !p.leaveBad && (lHalves > 0 || len(p.leave) > 0) {
 			var fs []workforce.Finding
 			if len(p.leave) == 0 {
-				fs = append(fs, newFinding("PREM_LEAVE", p, "warning", "leave_days", "(blank)", fmt.Sprint(lCount), "Attendance shows leave (L) but leave days are not supplied."))
-			} else if s := sumMap(p.leave); s.Cmp(big.NewRat(int64(lCount), 1)) != 0 {
-				fs = append(fs, newFinding("PREM_LEAVE", p, "error", "leave_days", num(s), fmt.Sprint(lCount), fmt.Sprintf("Leave days %s ≠ %d L codes in attendance.", num(s), lCount)))
+				fs = append(fs, newFinding("PREM_LEAVE", p, "warning", "leave_days", "(blank)", num(lDays), "Attendance shows leave but leave days are not supplied."))
+			} else if s := sumMap(p.leave); s.Cmp(lDays) != 0 {
+				fs = append(fs, newFinding("PREM_LEAVE", p, "error", "leave_days", num(s), num(lDays), fmt.Sprintf("Leave days %s ≠ %s leave days on the attendance marks (half days taken as leave count ½).", num(s), num(lDays))))
 			}
 			c.done("PREM_LEAVE", fs)
 		}
