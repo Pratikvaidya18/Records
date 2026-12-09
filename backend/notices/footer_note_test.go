@@ -5,6 +5,9 @@ import (
 	"bytes"
 	"context"
 	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -45,6 +48,56 @@ func TestNoticeFooterHasNoToolLineByDefault(t *testing.T) {
 		}
 		docs++
 	}
+	if docs == 0 {
+		t.Fatal("no notice documents")
+	}
+}
+
+// Pratik 12:28 IST: the template's "Source: ... Gazette ..." citation line in
+// the notice footer is not printed, on the docx and the PDF made from it.
+func TestNoticeFooterHasNoSourceCitation(t *testing.T) {
+	g := &Generator{Pack: loadPack(t), Engine: testEngine(t), TempDir: t.TempDir()}
+	s := src("Karnataka", "State", 8, map[string]string{"notice_date": "2026-10-19", "wage_period": "Monthly", "holidays_source": HolidaySourceCalendar}, nil)
+	s.Location.Name, s.Location.Address = "Synthetic site", "Synthetic address: 1 Example Road"
+	lp, err := g.Generate(context.Background(), s, Options{}, time.Date(2026, 10, 19, 0, 0, 0, 0, time.UTC))
+	if err != nil {
+		t.Fatal(err)
+	}
+	docs, pdfs := 0, 0
+	for _, f := range lp.Files {
+		switch {
+		case f.Kind == "docx":
+			zr, err := zip.NewReader(bytes.NewReader(f.Data), int64(len(f.Data)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, zf := range zr.File {
+				if !strings.HasPrefix(zf.Name, "word/footer") {
+					continue
+				}
+				rc, _ := zf.Open()
+				b, _ := io.ReadAll(rc)
+				rc.Close()
+				txt := string(b)
+				if strings.Contains(txt, "Source:") {
+					t.Errorf("%s %s: source citation in the footer", f.Path, zf.Name)
+				}
+			}
+			docs++
+		case f.Kind == "pdf" || f.Kind == "poster_pdf":
+			p := filepath.Join(t.TempDir(), "n.pdf")
+			if err := os.WriteFile(p, f.Data, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if out, err := exec.Command("pdftotext", "-layout", p, "-").Output(); err == nil {
+				if strings.Contains(string(out), "Source:") {
+					t.Errorf("%s: source citation in the PDF text", f.Path)
+				}
+			}
+			pdfs++
+		}
+	}
+	t.Logf("%d docx, %d pdf", docs, pdfs)
 	if docs == 0 {
 		t.Fatal("no notice documents")
 	}

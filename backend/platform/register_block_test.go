@@ -72,7 +72,7 @@ func TestAdvisoryIdentityChecksDoNotWithhold(t *testing.T) {
 // code, MW category) is advisory. A new blocking rule fails here until it is
 // classified.
 func TestOnlyNamedRulesWithholdARegister(t *testing.T) {
-	mayWithhold := map[string]bool{"INTE-002": true, "MINI-079": true, "LEAV-083": true}
+	mayWithhold := map[string]bool{"INTE-002": true}
 	checked := 0
 	for _, r := range compliance.Rules().Rules {
 		if !r.Flags.Active || !(r.Flags.StopRun || r.Flags.RegisterBlocking) {
