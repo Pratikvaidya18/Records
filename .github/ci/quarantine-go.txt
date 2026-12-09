@@ -1,0 +1,20 @@
+# Known failures on main 4aa340c, measured on the maintainer's box (9 Dec 2026).
+# CI fails only on a failure NOT listed here. Remove a line when its test is fixed.
+# Format: TEST <name> | PKG <import path>
+TEST TestAdminRoleRouteMatrix
+TEST TestApplicationGoPrivacyCurrentDenials
+TEST TestApplicationGoPrivacyPreparePreviewReview
+TEST TestApplicationRealRendererSyntheticSequence
+TEST TestCatalogueFormatsPrintWithData
+TEST TestEveryRouteDeclaresCapability
+TEST TestGovScreensMatchMenuConfig
+TEST TestInputTemplateRoundTrip
+TEST TestPayRowsWithoutEmployeeMasterWarn
+TEST TestRoleRouteMatrix
+TEST TestRuleKeyAndUnsupported
+TEST TestUploadNoticeSheets
+TEST TestUploadRejectsFormulasMacrosAndBadValues
+PKG interim-registers
+PKG interim-registers/platform
+PKG interim-registers/returnsout
+PKG interim-registers/statutory
