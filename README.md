@@ -55,10 +55,13 @@ cd frontend && npm ci && npm run dev    # http://127.0.0.1:5173
 
 Or one container: `docker compose -f deploy/compose.yaml up --build`, then http://localhost:8080.
 
-Demo sign-in on a developer machine is still the synthetic company. On staging,
-the Karma desk signs in as `pratik@karmamgmt.com`, `divya@karmamgmt.com`,
-`abhishek@karmamgmt.com`, `tejaswi@karmamgmt.com` or `sales@karmamgmt.com`,
-password `records@complymgmt@2026`.
+Demo sign-in on a developer machine is still the synthetic company. Staging
+sign-in credentials are held privately; ask the owner for them.
+
+The seeded demo accounts and the Karma desk sign-ins take their password from
+the environment: `RECORDS_DEMO_PASSWORD` and `RECORDS_SHOWCASE_PASSWORD`. When
+one is unset, a random password is generated at start-up and is not logged, so
+set the variable if you need to sign in to a seeded account.
 
 What is still open is listed in [STATUS.md](STATUS.md).
 

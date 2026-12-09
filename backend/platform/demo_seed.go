@@ -1,7 +1,11 @@
 package platform
 
 import (
+	"crypto/rand"
+	"encoding/base64"
 	"errors"
+	"log"
+	"os"
 	"time"
 
 	"interim-registers/workforce"
@@ -10,10 +14,12 @@ import (
 // Demo personas (synthetic-only mode). SeedDemo creates one fixed synthetic
 // demo organisation with an administrator and one member per phase-1
 // persona, so each role's workspace can be walked through. It is
-// idempotent: nothing happens when the administrator already exists. The
-// password is public and documented; never use these accounts for real data.
+// idempotent: nothing happens when the administrator already exists.
+// The seeded passwords come from the environment (see seedPasswordFromEnv);
+// never use these accounts for real data.
 
-const DemoPassword = "demo-password-2026"
+// DemoPassword is the password of the seeded demo personas: RECORDS_DEMO_PASSWORD.
+var DemoPassword = seedPasswordFromEnv("RECORDS_DEMO_PASSWORD")
 
 const demoOrgName = "Karma Demo Manufacturing Pvt Ltd (SYNTHETIC)"
 
@@ -26,9 +32,24 @@ type DemoPersona struct {
 	Password string `json:"password,omitempty"` // empty uses DemoPassword
 }
 
-// ShowcasePassword is the shared password for the Karma sales desk.
-// It is a demo credential, not an account for a real client's data.
-const ShowcasePassword = "records@complymgmt@2026"
+// ShowcasePassword is the password for newly created Karma desk sign-ins:
+// RECORDS_SHOWCASE_PASSWORD. An existing seat keeps its stored password.
+var ShowcasePassword = seedPasswordFromEnv("RECORDS_SHOWCASE_PASSWORD")
+
+// seedPasswordFromEnv returns the password in the environment variable name.
+// When it is unset or empty, a random password is generated for this process
+// and only the fact that it was generated is logged, never the password.
+func seedPasswordFromEnv(name string) string {
+	if v := os.Getenv(name); v != "" {
+		return v
+	}
+	b := make([]byte, 24)
+	if _, err := rand.Read(b); err != nil {
+		panic("crypto/rand unavailable: " + err.Error())
+	}
+	log.Printf("%s is not set: generated a random password for newly seeded sign-ins", name)
+	return base64.RawURLEncoding.EncodeToString(b)
+}
 
 // DemoPersonas lists the seeded accounts; the first is the administrator.
 var DemoPersonas = []DemoPersona{
