@@ -776,6 +776,21 @@ func withholdsRegister(id string) bool {
 	return false
 }
 
+// advisoryOnlyField lists the register-blocking rules in the owner's sheet
+// that fire on a field only some employees or establishments have: PF base
+// and ESIC base or IP number (members only), contractor id and principal
+// employer site code (contract labour only), minimum-wage category (scheduled
+// employments only). A missing value is reported on the advisory and never
+// withholds a register (team gap 6, with the accident date, REG-009, PAN and
+// bank account). The flags in the owner's sheet are left as supplied.
+func advisoryOnlyField(id string) bool {
+	switch strings.TrimSpace(id) {
+	case "PF-054", "ESI-064", "ESI-065", "MINI-077", "CONT-095", "CONT-096":
+		return true
+	}
+	return false
+}
+
 func registerBlockDecision(hits []workforce.RuleBlock, printAnyway bool) (string, error) {
 	if len(hits) == 0 {
 		return "", nil
@@ -791,7 +806,7 @@ func registerBlockDecision(hits []workforce.RuleBlock, printAnyway bool) (string
 		// register as the advisory says, unless the produce step was set to
 		// print anyway: a register must not print a worker without a name
 		// (team finding a1470fc item 9). Other anomalies are flagged only.
-		if (!h.Statutory || isDataAnomaly(h.RuleID)) && !withholdsRegister(h.RuleID) {
+		if (!h.Statutory || isDataAnomaly(h.RuleID) || advisoryOnlyField(h.RuleID)) && !withholdsRegister(h.RuleID) {
 			continue
 		}
 		msg := h.RuleID + ": " + h.Message

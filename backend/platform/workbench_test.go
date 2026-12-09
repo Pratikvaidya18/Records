@@ -267,6 +267,9 @@ func TestWorkbenchBonusFormD(t *testing.T) {
 	if f.Status != 200 {
 		t.Fatalf("download %d", f.Status)
 	}
+	if xlsxPartsContain(t, f.Body, "Karma Returns Pack") {
+		t.Error("the workbench workbook prints the owner pack label in its page footer")
+	}
 	cells := wbtReadCells(t, f.Body, "A4", "E10", "E11", "A14", "D14", "E14", "F14", "B15", "G16", "C17")
 	for k, w := range map[string]string{"A4": "Annual Return – Bonus paid to employees for the accounting year ending on the 31-03-2025|s",
 		"E10": "3|s", "E11": "2|s", "A14": "11997.20|s", "D14": "11497.20|s", "E14": "15-10-2025|s", "F14": "Yes|s",

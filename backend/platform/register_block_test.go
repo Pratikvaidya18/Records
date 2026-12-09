@@ -1,6 +1,7 @@
 package platform
 
 import (
+	"interim-registers/compliance"
 	"strings"
 	"testing"
 
@@ -58,6 +59,45 @@ func TestAdvisoryIdentityChecksDoNotWithhold(t *testing.T) {
 		warn, err := registerBlockDecision([]workforce.RuleBlock{{RuleID: id, Message: id, Tier: "free", Registers: []string{"Wage Register"}}}, false)
 		if err != nil || warn != "" {
 			t.Fatalf("%s withheld the register: warn %q err %v", id, warn, err)
+		}
+	}
+}
+
+// Team gap 6 audit: go through EVERY active rule of the owner's sheet that
+// can stop a run or block a register and say which may withhold one. Only
+// a missing employee name (INTE-002) and two computed wage/leave findings
+// (MINI-079 below minimum wage, LEAV-083 negative leave balance) may; any
+// rule on a field only some establishments or employees have (accident date,
+// PAN, bank account, UAN/ESIC numbers, PF/ESIC base, contractor id, PE site
+// code, MW category) is advisory. A new blocking rule fails here until it is
+// classified.
+func TestOnlyNamedRulesWithholdARegister(t *testing.T) {
+	mayWithhold := map[string]bool{"INTE-002": true, "MINI-079": true, "LEAV-083": true}
+	checked := 0
+	for _, r := range compliance.Rules().Rules {
+		if !r.Flags.Active || !(r.Flags.StopRun || r.Flags.RegisterBlocking) {
+			continue
+		}
+		checked++
+		statutory := r.Tier != "" && r.Tier != workforce.TierFree && r.Tier != "starter"
+		_, err := registerBlockDecision([]workforce.RuleBlock{{RuleID: r.ID, Message: r.Title, Tier: r.Tier, Statutory: statutory,
+			StopRun: r.Flags.StopRun, Registers: r.Flags.RegistersBlocked, Employee: "E1"}}, false)
+		if got := err != nil; got != mayWithhold[r.ID] {
+			t.Errorf("%s (%s, tier %s): withholds=%v, expected %v", r.ID, r.Title, r.Tier, got, mayWithhold[r.ID])
+		}
+		// ticking print anyway always prints
+		if _, err := registerBlockDecision([]workforce.RuleBlock{{RuleID: r.ID, Tier: r.Tier, Statutory: statutory}}, true); err != nil {
+			t.Errorf("%s withholds even with print anyway", r.ID)
+		}
+	}
+	if checked < 20 {
+		t.Fatalf("only %d blocking rules found", checked)
+	}
+	for _, id := range []string{"REG-009", "DATE-011", "RETN-148"} { // accident rules
+		for _, r := range compliance.Rules().Rules {
+			if r.ID == id && (r.Flags.StopRun || r.Flags.RegisterBlocking) {
+				t.Errorf("accident rule %s is flagged blocking", id)
+			}
 		}
 	}
 }
