@@ -54,6 +54,7 @@ type xCell struct {
 	Style   int // index into cellXfs; -1 for a cell openpyxl would create on access
 	Kind    string
 }
+
 // Bounds for the helper-generated workbook (Form XVII: 1000 rows -> 63 sheets
 // of 32 rows; summary: 101 rows; 25 columns).
 const (
