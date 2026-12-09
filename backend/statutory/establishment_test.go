@@ -128,7 +128,7 @@ func TestFormXXPrintsEachWorkerOnOwnPage(t *testing.T) {
 	}
 	first := pg[0]
 	// SL 2; authorised leave 4 = EL 3 given as a count + the day marked L on the muster
-	for _, want := range []string{">2<", ">4<", ">11.5<", ">2024-04-01<"} {
+	for _, want := range []string{">2<", ">4<", ">11.5<", ">01-04-2024<"} {
 		if !strings.Contains(first, want) {
 			t.Errorf("worker 1 row does not print %s", want)
 		}
