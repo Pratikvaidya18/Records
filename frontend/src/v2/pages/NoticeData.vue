@@ -103,7 +103,7 @@ const calendarNote = computed(() => {
             <tbody><tr v-for="it in view.applicability.items" :key="it.item_id">
               <td><strong>{{ it.item_id }}</strong><br><span class="r-small">{{ it.title }}</span><span v-if="it.draft" class="r-badge r-warn r-mr">Draft rules</span></td>
               <td class="r-small">{{ it.reason }}</td>
-              <td class="r-small"><div v-for="l in it.languages" :key="l.lang">{{ l.lang_name }}: {{ l.text_status }}</div></td></tr></tbody>
+              <td class="r-small"><div v-for="l in it.languages" :key="l.lang">{{ l.lang_name }}{{ l.text_status ? ': ' + l.text_status : '' }}</div></td></tr></tbody>
           </table>
         </div>
         <ul v-if="view.applicability.gaps?.length" class="r-small r-nd-gaps"><li v-for="g in view.applicability.gaps" :key="g">Gap: {{ g }}</li></ul>

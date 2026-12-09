@@ -213,13 +213,14 @@ func TestApplicabilityRules(t *testing.T) {
 	if l := langs(decide(src("Uttar Pradesh", "State", 5, nil, nil), Options{}), "LC-UP-OSH-01"); strings.Join(l, ",") != "hi,en" {
 		t.Errorf("UP languages %v", l)
 	}
-	// every result carries a reason and verbatim text status
+	// every result carries a reason and the catalogue's text status, less the
+	// library's origin label (printedTextStatus)
 	for _, it := range mh.Items {
 		if it.Reason == "" {
 			t.Errorf("%s has no reason", it.ItemID)
 		}
 		for _, l := range it.Languages {
-			if l.TextStatus == "" || l.TextStatus != p.Items[it.ItemID].TextStatus[l.Lang] {
+			if l.TextStatus != printedTextStatus(p.Items[it.ItemID].TextStatus[l.Lang]) || strings.Contains(strings.ToLower(l.TextStatus), "karma format of prescribed") {
 				t.Errorf("%s %s text status %q", it.ItemID, l.Lang, l.TextStatus)
 			}
 		}
