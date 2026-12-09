@@ -153,7 +153,7 @@ func fill(tpl []byte, vals Values, footerLine string, trimTo int) ([]byte, FillR
 			return nil, rep, fmt.Errorf("%s: %w", n, err)
 		}
 		if strings.HasPrefix(n, "word/footer") {
-			s = dropSourceParagraphs(s)
+			s = dropOriginLabelSegments(dropSourceParagraphs(s))
 		}
 		if footerLine != "" && strings.HasPrefix(n, "word/footer") {
 			s = addFooterLine(s, footerLine)
@@ -582,6 +582,38 @@ func collapseLastEmptyParagraph(s string) string {
 }
 
 var wParaRe = regexp.MustCompile(`(?s)<w:p(?:\s[^>]*)?>.*?</w:p>`)
+
+var (
+	wTextRe = regexp.MustCompile(`(?s)(<w:t(?:\s[^>]*)?>)(.*?)(</w:t>)`)
+	// originLabelRe: the library's origin label "Text: Karma format of
+	// prescribed particulars ..." (with what follows it in the same " · " part).
+	originLabelRe = regexp.MustCompile(`(?i)^text\s*:\s*karma format of prescribed particulars`)
+)
+
+// dropOriginLabelSegments removes the "Text: Karma format of prescribed
+// particulars ..." part from a notice footer line ("Applicable: ... · Language:
+// ... · Text: Karma format of prescribed particulars; ..."), keeping the
+// applicability and language parts. The same kind of label is dropped from
+// register subtitles by statutory/caveats.go.
+func dropOriginLabelSegments(s string) string {
+	return wTextRe.ReplaceAllStringFunc(s, func(m string) string {
+		g := wTextRe.FindStringSubmatch(m)
+		text := g[2]
+		if !strings.Contains(strings.ToLower(text), "prescribed particulars") {
+			return m
+		}
+		var kept []string
+		for _, part := range strings.Split(text, " · ") {
+			if !originLabelRe.MatchString(strings.TrimSpace(part)) {
+				kept = append(kept, part)
+			}
+		}
+		if len(kept) == len(strings.Split(text, " · ")) {
+			return m
+		}
+		return g[1] + strings.Join(kept, " · ") + g[3]
+	})
+}
 
 // dropSourceParagraphs removes the template's "Source: ... Gazette ..."
 // citation paragraph from a notice footer (Pratik, 12:28 IST: only that

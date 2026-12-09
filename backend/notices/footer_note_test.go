@@ -102,3 +102,56 @@ func TestNoticeFooterHasNoSourceCitation(t *testing.T) {
 		t.Fatal("no notice documents")
 	}
 }
+
+// Staging re-test of 761f519 (item 8): the notice footer line read "Applicable:
+// from 21-11-2025 (S.O. 5322(E)) · Language: English · Text: Karma format of
+// prescribed particulars; summary prepared by Karma (not an official
+// abstract)". The origin-label part is not printed; applicability and
+// language stay.
+func TestNoticeFooterHasNoOriginLabel(t *testing.T) {
+	g := &Generator{Pack: loadPack(t), Engine: testEngine(t), TempDir: t.TempDir()}
+	s := src("Karnataka", "State", 8, map[string]string{"notice_date": "2026-10-19", "wage_period": "Monthly", "holidays_source": HolidaySourceCalendar}, nil)
+	s.Location.Name, s.Location.Address = "Synthetic site", "Synthetic address: 1 Example Road"
+	lp, err := g.Generate(context.Background(), s, Options{}, time.Date(2026, 10, 19, 0, 0, 0, 0, time.UTC))
+	if err != nil {
+		t.Fatal(err)
+	}
+	docs, kept := 0, 0
+	for _, f := range lp.Files {
+		switch {
+		case f.Kind == "docx":
+			zr, err := zip.NewReader(bytes.NewReader(f.Data), int64(len(f.Data)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, zf := range zr.File {
+				if !strings.HasPrefix(zf.Name, "word/footer") {
+					continue
+				}
+				rc, _ := zf.Open()
+				b, _ := io.ReadAll(rc)
+				rc.Close()
+				if strings.Contains(string(b), "Karma format of prescribed particulars") {
+					t.Errorf("%s %s: origin label in the footer", f.Path, zf.Name)
+				}
+				if strings.Contains(string(b), "Language: ") {
+					kept++
+				}
+			}
+			docs++
+		case f.Kind == "pdf" || f.Kind == "poster_pdf":
+			p := filepath.Join(t.TempDir(), "n.pdf")
+			if err := os.WriteFile(p, f.Data, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if out, err := exec.Command("pdftotext", "-layout", p, "-").Output(); err == nil {
+				if strings.Contains(string(out), "Karma format of prescribed particulars") {
+					t.Errorf("%s: origin label in the PDF text", f.Path)
+				}
+			}
+		}
+	}
+	if docs == 0 || kept == 0 {
+		t.Fatalf("docx %d, footers keeping the Language part %d", docs, kept)
+	}
+}

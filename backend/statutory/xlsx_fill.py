@@ -29,7 +29,7 @@ PROVENANCE = re.compile(
     r"^(official source verified|official source \(ocr text\) - verify|official gazette \(.+\)"
     r"|gazette copy \(.+\)|draft rules \(.+\) - not in force"
     r"|karma (registers|returns)( pack)? v\d[\d.]*( .*)?"
-    r"|karma format - not yet verified( vs official| against official source)?|source: *karma format library|ref: *karma (labour code )?format( \(.+\))?|status: *(karma format|official|draft rules|gazette).*)$",
+    r"|karma format - not yet verified( vs official| against official source)?|source: *karma format library|ref: *karma (labour code )?format( \(.+\))?|karma labour code format \(.+\)|status: *(karma format|official|draft rules|gazette).*)$",
     re.I)
 PIPE = re.compile(r"\s+\|\s+")
 

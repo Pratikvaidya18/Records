@@ -72,14 +72,14 @@ func TestNoticeWageRatesTelanganaGOMs6(t *testing.T) {
 func TestNoticeWageRatesGujaratOct2026(t *testing.T) {
 	// daily = basic 2023 + Rs72.50; monthly = daily x 26 (existing Gujarat convention).
 	zoneI := []govRow{
-		{"", "13637.00", "", "452.00", "72.50"},
-		{"", "13897.00", "", "462.00", "72.50"},
-		{"", "14209.00", "", "474.00", "72.50"},
+		{"", "13637.00", "524.50", "452.00", "72.50"},
+		{"", "13897.00", "534.50", "462.00", "72.50"},
+		{"", "14209.00", "546.50", "474.00", "72.50"},
 	}
 	zoneII := []govRow{
-		{"", "13351.00", "", "441.00", "72.50"},
-		{"", "13637.00", "", "452.00", "72.50"},
-		{"", "13897.00", "", "462.00", "72.50"},
+		{"", "13351.00", "513.50", "441.00", "72.50"},
+		{"", "13637.00", "524.50", "452.00", "72.50"},
+		{"", "13897.00", "534.50", "462.00", "72.50"},
 	}
 	for _, shops := range []bool{true, false} {
 		rows, ref, why := NoticeWageRates("Gujarat", "I", shops, govDay)
@@ -167,5 +167,35 @@ func TestNoticeWageRatesKarnatakaSingleNotification(t *testing.T) {
 				t.Errorf("KA %s %s basic %v want %s", c.zone, c.skill, e.BasicMonthly, c.basic)
 			}
 		}
+	}
+}
+
+// Staging re-test of 761f519 (item 10): a KA notice row filled from the old
+// shops matrix (16,137 a month, no stored daily rate) had a blank "Total per
+// day". A row with no stored daily rate prints monthly ÷ 26; a stored daily
+// rate is printed as stored.
+func TestNoticeWageRatesDailyFromMonthly(t *testing.T) {
+	rows, _, why := NoticeWageRates("Karnataka", "Zone I", true, "2026-05-21")
+	if len(rows) == 0 || why != "" {
+		t.Fatalf("KA old shops matrix 2026-05-21: %v %q", rows, why)
+	}
+	if rows[0]["total_month"] != "16137.00" || rows[0]["total_day"] != "620.65" {
+		t.Errorf("KA old matrix: %v", rows[0])
+	}
+	for _, c := range []struct{ st, z string }{{"Gujarat", "I"}, {"Karnataka", "Zone I"}, {"Telangana", "Zone II"}} {
+		rows, _, _ := NoticeWageRates(c.st, c.z, true, govDay)
+		if len(rows) == 0 {
+			t.Errorf("%s: no rows", c.st)
+		}
+		for _, r := range rows {
+			if r["total_day"] == "" {
+				t.Errorf("%s %s: blank total per day: %v", c.st, c.z, r)
+			}
+		}
+	}
+	// Gujarat stores no daily rate: 13,637 / 26 = 524.50.
+	rows, _, _ = NoticeWageRates("Gujarat", "I", true, govDay)
+	if rows[0]["total_day"] != "524.50" {
+		t.Errorf("GJ daily: %v", rows[0])
 	}
 }

@@ -88,6 +88,7 @@ func prepareWith(req workforce.RenderRequest, setup PageSetup) (*document, error
 	}
 	req.Entry = completeDayColumns(req.Entry, req.Period)
 	req.Entry.FooterLines = printedFooterLines(req.Entry.FooterLines) // caveats.go: no provenance labels on the register
+	req.Entry.TitleLines = printedTitleLines(req.Entry.TitleLines)    // caveats.go: no origin-label subtitle under the title
 	// Earned-leave account (opening / earned / closing) not supplied in the
 	// data is computed from the calendar year in History under the
 	// location's annual-leave rule (workforce/rules/computation.v1.json).

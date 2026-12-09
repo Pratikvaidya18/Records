@@ -44,6 +44,10 @@ func NoticeWageRates(state, zone string, shops bool, date string) (rows []map[st
 		r := map[string]string{"category": e.Category, "total_month": rateStr(e.Monthly)}
 		if e.Daily > 0 {
 			r["total_day"] = rateStr(e.Daily)
+		} else if e.Monthly > 0 {
+			// The row stores only the monthly rate: the daily rate is the monthly
+			// rate ÷ 26, the divisor the wage rules use for a monthly-rated worker.
+			r["total_day"] = rateStr(e.Monthly / 26)
 		}
 		if e.BasicMonthly > 0 {
 			r["basic"] = rateStr(e.BasicMonthly)
