@@ -16,6 +16,7 @@ import {useUnsaved} from '../workContext.js';
 import {dateLabel} from '../constants.js';
 import {companyPath, resolveEntityId, errorList, label, regLabel, ALL_STATES, LOCATION_HINTS, LIN_HINT, LIN_PLACEHOLDER} from './ui.js';
 import CompanyTabs from './CompanyTabs.vue';
+import {MW_ZONE_HELPER} from '../pages/mwRatesCopy.js';
 
 const creating = computed(() => route.params.locationId === 'new');
 const loading = ref(true), error = ref(null), errs = ref([]), saved = ref(''), busy = ref('');
@@ -61,6 +62,15 @@ function fill(l) {
   Object.assign(ov, {state: p.jurisdiction.state || l.state, district: p.jurisdiction.district || p.district || '', office: p.jurisdiction.office || '', circle: p.jurisdiction.circle || '', reason: ''});
 }
 onMounted(load);
+// D12: the minimum-wage zone is a pick-list where the state's zones are known
+// (organisation rates and the built-in table), free text otherwise.
+const mwZones = ref({});
+onMounted(async () => { try { mwZones.value = (await api('/masters/mw_rates'))?.zones || {}; } catch { mwZones.value = {}; } });
+const zoneOptions = computed(() => {
+  const st = (f.state || '').trim().toLowerCase();
+  const k = Object.keys(mwZones.value).find(x => x.toLowerCase() === st);
+  return k ? mwZones.value[k] : [];
+});
 const toggle = (list, v, on) => { const s = new Set(f[list]); on ? s.add(v) : s.delete(v); f[list] = [...s]; };
 const expectedRegs = computed(() => [...new Set(f.establishment_types.flatMap(t => meta.value?.type_registrations?.[t] || []))]);
 const regKeys = computed(() => [...new Set([...expectedRegs.value, ...Object.keys(f.registrations), 'pf_code', 'esi_code', 'lin'])]);
@@ -137,7 +147,7 @@ const conf = c => c >= 70 ? ['High', 'r-ok'] : c >= 40 ? ['Medium', 'r-warn'] : 
             <label class="r-field"><span>State *</span><select id="ld-state" v-model="f.state" :disabled="!manage"><option value="">Choose…</option><option v-for="s in meta.states" :key="s" :value="s">{{ s }}</option></select></label>
             <label class="r-field"><span>District</span><input id="ld-district" v-model="f.district" :disabled="!manage" /></label>
             <label class="r-field"><span>City *</span><input id="ld-city" v-model="f.city" :disabled="!manage" /></label>
-            <label class="r-field"><span>Minimum-wage zone</span><input id="ld-mwz" v-model="f.mw_zone" placeholder="As notified, e.g. Zone I" :disabled="!manage" /></label>
+            <label class="r-field"><span>Minimum-wage zone</span><input id="ld-mwz" v-model="f.mw_zone" placeholder="As notified, e.g. Zone I" :disabled="!manage" list="ld-mwz-list" data-test="mw-zone-input" /><datalist id="ld-mwz-list"><option v-for="z in zoneOptions" :key="z" :value="z" data-test="mw-zone-option" /></datalist><small class="r-small r-muted" data-test="mw-zone-helper">{{ MW_ZONE_HELPER }}</small></label>
             <label v-if="meta.establishments?.length" class="r-field"><span>Establishment</span><select id="ld-est-id" v-model="f.establishment_id" :disabled="!manage"><option value="">None</option><option v-for="e in meta.establishments" :key="e.id" :value="e.id">{{ e.code }} · {{ e.name }}</option></select></label>
           </div>
           <label class="r-field r-section-sm"><span>Address</span><textarea id="ld-address" v-model="f.address" rows="2" :disabled="!manage"></textarea></label>

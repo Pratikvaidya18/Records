@@ -67,7 +67,7 @@ const counts = computed(() => cat.value?.counts || {});
           </div>
         </div>
         <p class="r-small r-muted">{{ cat.total }} rules in all: {{ counts.by_origin?.owner || 0 }} owner rules and {{ counts.by_origin?.records_extension || 0 }} Records extensions. Mandatory integrity and arithmetic checks are free on every plan. <RLink to="/records/pricing">Compare plans</RLink>.</p>
-        <p v-if="session.user" class="r-small">Organisation masters (component mapping, payment policy, minimum-wage rates, designation map): <a href="/api/v2/masters/template.xlsx">download the masters template</a>.</p>
+        <p v-if="session.user" class="r-small">Organisation masters (component mapping, payment policy, minimum-wage rates, designation map): <a href="/api/v2/masters/template.xlsx">download the masters template</a>. Enter or upload minimum-wage rates on <a href="/records/workspace/minimum-wage-rates">Minimum-wage rates</a>.</p>
       </section>
 
       <section class="r-card r-flush r-section" aria-labelledby="rc-list">

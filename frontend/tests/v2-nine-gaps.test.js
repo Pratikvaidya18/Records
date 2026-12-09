@@ -2,7 +2,7 @@
 // Team gaps, nine items (Records Product requirements 9 Dec 2026, defaults
 // D1–D12 approved by Pratik). Synthetic data only.
 import {test, expect, afterEach, vi} from 'vitest';
-import {mountAt, settle} from '../src/v2/testing/harness.js';
+import {mountAt, settle, apiCalls} from '../src/v2/testing/harness.js';
 import {resetContext, discardUnsaved} from '../src/v2/workContext.js';
 import {rightsMessage, RIGHT_PHRASES} from '../src/v2/api.js';
 
@@ -65,5 +65,103 @@ test('items 5/8/9: bundle preview lists why cells print blank and never blocks',
   expect(w.find('[data-test=print-note]').text()).toBe('Blank cells are facts not supplied. Nothing was assumed.');
   expect(sec.findAll('li').map(l => l.text())).toEqual(bundle.checklist.map(c => c.message));
   expect(sec.text()).toContain('never stop a register from printing');
+  w.unmount();
+});
+
+// Items 8 and 9 — signatory hint on the company form; LIN label, hint and
+// placeholder on the location form; D12 zone pick-list
+const ADMIN_CAPS = ['organization.manage', 'location.manage', 'tenant.create', 'client.read'];
+const ENTS = [{id: 'ent-a', org_id: 'org-1', kind: 'company', name: 'Synthetic Works Pvt Ltd', code: 'SYN01', registrations: {}, status: 'active', is_default: true, version: 1,
+  created_at: '2026-10-01T00:00:00Z', updated_at: '2026-10-01T00:00:00Z', stats: {locations: 1, employees: 0, open_returns: 0, overdue_returns: 0, children: 0}}];
+const LOC1 = {id: 'loc-1', org_id: 'org-1', entity_id: 'ent-a', name: 'Synthetic Shop', address: 'Synthetic', pin: '560001', state: 'Karnataka', city: 'Bengaluru', establishment_types: ['shop'],
+  appropriate_government: 'state', registrations: {}, missing_registrations: [],
+  profile: {code: 'BLR01', district: '', activity_type: 'office', establishment: 'se', scenario_tags: [], industry_tags: [], contractors: [], registration_valid_to: {}, headcount_band: '', start_date: '', notes: '', mw_zone: '', jurisdiction: {status: 'unmapped'}}};
+const orgRoutes = extra => ({
+  'GET /entities': () => ok(200, {items: ENTS, default_entity_id: 'ent-a', active_entity_id: '', returns_available: true, note: ''}),
+  'GET /entities/:id': () => ok(200, {entity: ENTS[0], stats: {}, parent: null, children: [], active: false, locations: [], datasets: [], bundles: [], history: []}),
+  'GET /locations/:id/profile': () => ok(200, {location: LOC1, activity_types: ['office'], establishment_types: ['shop', 'commercial', 'factory'], registration_keys: ['se', 'pf_code', 'esi_code', 'lin'],
+    type_registrations: {shop: ['se']}, industry_tags: [], establishments: [], scenario_tags: [], headcount_bands: [], states: ['Karnataka']}),
+  'GET /masters/mw_rates': () => ok(200, {name: 'mw_rates', rows: [], log: [], zones: {Karnataka: ['Zone I', 'Zone II', 'Zone III']}, can_edit: true, days_per_month: 26}),
+  ...extra,
+});
+
+test('item 9 and D12: location form labels LIN, hints its source, and offers the state zones', async () => {
+  const {w} = await mountAt('/records/workspace/organizations/ent-a/locations/loc-1', {routes: orgRoutes(), ...me(ADMIN_CAPS, 'company_admin')});
+  await settle();
+  const lin = w.find('[data-test=lin-input]');
+  expect(lin.exists()).toBe(true);
+  expect(lin.attributes('placeholder')).toBe('As on your Shram Suvidha registration');
+  expect(lin.attributes('maxlength')).toBe('80');
+  expect(w.text()).toContain('Labour Identification Number (LIN)');
+  expect(w.find('[data-test=lin-hint]').exists()).toBe(true);
+  expect(w.findAll('[data-test=mw-zone-option]').map(o => o.attributes('value'))).toEqual(['Zone I', 'Zone II', 'Zone III']);
+  expect(w.find('[data-test=mw-zone-helper]').text()).toBe("Use the zone name exactly as the state's notification writes it (for example Zone I, Zone A).");
+  w.unmount();
+});
+
+test('item 8: company form explains where the signatory prints', async () => {
+  const {w} = await mountAt('/records/workspace/organizations/new', {routes: orgRoutes(), ...me(ADMIN_CAPS, 'company_admin')});
+  await settle();
+  const hints = w.findAll('[data-test=signatory-hint]');
+  expect(hints.length).toBeGreaterThan(0);
+  expect(hints[0].text()).toBe('Printed under the signature line on registers. Leave blank to sign by hand.');
+  w.unmount();
+});
+
+// Item 10 — Minimum-wage rates screen
+const MW_VIEW = rows => ({name: 'mw_rates', rows, zones: {Karnataka: ['Zone I', 'Zone II']}, days_per_month: 26, can_edit: true,
+  log: rows.length ? [{version: 1, at: '2026-12-09T10:00:00Z', by: 'admin@example.com', action: 'add', source: 'rates.xlsx', added: 1, superseded: 0, unchanged: 0, rows: 1}] : []});
+
+test('item 10: empty state, title, lead and helper copy', async () => {
+  const {w} = await mountAt('/records/workspace/minimum-wage-rates', {routes: {'GET /masters/mw_rates': () => ok(200, MW_VIEW([]))}, ...me(['organization.manage'], 'company_admin')});
+  await settle();
+  expect(w.find('[data-test=mw-rates] h1').text()).toBe('Minimum-wage rates');
+  expect(w.find('[data-test=mw-lead]').text()).toBe('Rates your registers and checks use. Add a new row when a state revises the rate or the variable dearness allowance; keep the old row so earlier months still check correctly.');
+  expect(w.find('[data-test=mw-rate-helper]').text()).toBe('Enter the daily rate, the monthly rate, or both. If you enter only one, the other is worked out on 26 days and marked "derived".');
+  expect(w.find('[data-test=mw-empty]').text()).toBe('No rates entered. Registers use the built-in table where one exists; otherwise rate tables print blank and the checklist says why.');
+  expect(w.text()).toContain('Upload rates (XLSX)');
+  w.unmount();
+});
+
+test('item 10: rows show the derived rate marked, and the change log', async () => {
+  const rows = [{state: 'Karnataka', zone: 'Zone I', scheduled_employment: 'Shops', skill_category: 'skilled', effective_from: '2026-05-22', effective_to: '', mw_rate_daily: '1000.00', mw_rate_monthly: '',
+    source_ref: 'SYN notification', derived: 'monthly', derived_daily: '1000.00', derived_monthly: '26000.00'}];
+  const {w} = await mountAt('/records/workspace/minimum-wage-rates', {routes: {'GET /masters/mw_rates': () => ok(200, MW_VIEW(rows))}, ...me([], 'preparer')});
+  await settle();
+  expect(w.findAll('[data-test=mw-table] th').map(t => t.text())).toEqual(['State', 'Zone', 'Scheduled employment', 'Skill category', 'Effective from', 'Effective to', 'Rate per day', 'Rate per month', 'Source reference']);
+  const cells = w.findAll('[data-test=mw-row] td').map(c => c.text());
+  expect(cells[7]).toBe('26000.00 derived');
+  expect(cells[6]).toBe('1000.00');
+  expect(w.find('[data-test=mw-log]').text()).toContain('admin@example.com');
+  // viewer without organization.manage: no add or upload
+  expect(w.find('[data-test=mw-add]').exists()).toBe(false);
+  expect(w.find('[data-test=mw-upload]').exists()).toBe(false);
+  w.unmount();
+});
+
+test('item 10: adding a row PUTs it and shows the saved count; row errors are listed', async () => {
+  let saved = [];
+  const routes = {
+    'GET /masters/mw_rates': () => ok(200, MW_VIEW(saved)),
+    'PUT /masters/mw_rates': ({body}) => {
+      if (!body.rows[0].mw_rate_daily && !body.rows[0].mw_rate_monthly) return ok(422, {code: 'validation_failed', error: 'row 1: enter a daily rate or a monthly rate', errors: ['row 1: enter a daily rate or a monthly rate']});
+      saved = body.rows; return ok(200, {name: 'mw_rates', rows: body.rows, message: '1 rate row(s) saved.', change: {added: 1}});
+    },
+  };
+  const {w, mock} = await mountAt('/records/workspace/minimum-wage-rates', {routes, ...me(['organization.manage'], 'company_admin')});
+  await settle();
+  await w.find('[data-test=mw-add]').trigger('click');
+  await w.find('[data-test=mw-f-state]').setValue('Karnataka');
+  await w.find('[data-test=mw-f-zone]').setValue('Zone I');
+  await w.find('[data-test=mw-f-skill]').setValue('skilled');
+  await w.find('[data-test=mw-f-from]').setValue('2026-05-22');
+  expect(w.find('[data-test=mw-zone-helper]').exists()).toBe(true);
+  await w.find('[data-test=mw-draft]').trigger('submit'); await settle();
+  expect(w.find('[data-test=mw-errors]').text()).toContain('row 1: enter a daily rate or a monthly rate');
+  await w.find('[data-test=mw-f-daily]').setValue('1000.00');
+  await w.find('[data-test=mw-draft]').trigger('submit'); await settle();
+  expect(w.find('[data-test=mw-notice]').text()).toBe('1 rate row(s) saved.');
+  const puts = apiCalls(mock, 'PUT', '/masters/mw_rates');
+  expect(JSON.parse(puts[puts.length - 1].body).rows[0]).toMatchObject({state: 'Karnataka', zone: 'Zone I', skill_category: 'skilled', effective_from: '2026-05-22', mw_rate_daily: '1000.00', mw_rate_monthly: ''});
   w.unmount();
 });
