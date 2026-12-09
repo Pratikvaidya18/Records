@@ -15653,7 +15653,7 @@
         },
         {
           "label": "Registration Number of the establishment",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A9"
         }
       ],
@@ -17025,7 +17025,7 @@
         },
         {
           "label": "Registration Number of the establishment",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A9"
         },
         {
@@ -24471,7 +24471,7 @@
         },
         {
           "label": "Establishment registration number",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A7"
         }
       ],
@@ -48223,7 +48223,7 @@
         },
         {
           "label": "Registration Number of the establishment",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -49483,7 +49483,7 @@
         },
         {
           "label": "Registration Number of the establishment",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -49959,7 +49959,7 @@
         },
         {
           "label": "Registration Number of the establishment",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A7"
         }
       ],
@@ -50403,7 +50403,7 @@
         },
         {
           "label": "Registration Number of the establishment",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -56635,7 +56635,7 @@
         },
         {
           "label": "Registration Number of the Establishment)",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -57677,7 +57677,7 @@
         },
         {
           "label": "Registration Number of the establishment",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -59309,7 +59309,7 @@
         },
         {
           "label": "Registration Number of the establishment",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -59917,7 +59917,7 @@
         },
         {
           "label": "Registration Number of the establishment",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -61006,7 +61006,7 @@
         },
         {
           "label": "Registration Number of the establishment",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A9"
         }
       ],
@@ -70055,7 +70055,7 @@
         },
         {
           "label": "Registration Number of the establishment",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
@@ -71922,7 +71922,7 @@
         },
         {
           "label": "Registration Number of the establishment",
-          "binding": "blank_by_design",
+          "binding": "loc.registrations.lin",
           "cell": "A10"
         }
       ],
