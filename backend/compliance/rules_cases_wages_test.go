@@ -59,6 +59,9 @@ var rcRcasesWages = []rcase{
 	{"MW-004", "Karnataka Aug 2026: revision 22 May 2026 on file", rcNoop, "pass"},
 	{"MW-004", "Karnataka Nov 2026: 22 May 2026 is within six months", rcSetM(0, func(m *workforce.MonthRecord) { *m = rcRMonth("E1", "2026-11") }), "pass"},
 	{"MW-004", "Karnataka Dec 2026: 22 May 2026 is older than six months", rcSetM(0, func(m *workforce.MonthRecord) { *m = rcRMonth("E1", "2026-12") }), "fail"},
+	{"MW-004", "Telangana Dec 2026: G.O.Ms.No.6 effective 1 Jun 2026 is within six months (no false warning)", rcBoth(rcState("Telangana"), rcSetM(0, func(m *workforce.MonthRecord) { *m = rcRMonth("E1", "2026-12") })), "pass"},
+	{"MW-004", "Telangana Jan 2027: 1 Jun 2026 is older than six months, no 1 Oct 2026 VDA on file", rcBoth(rcState("Telangana"), rcSetM(0, func(m *workforce.MonthRecord) { *m = rcRMonth("E1", "2027-01") })), "fail"},
+	{"MW-004", "Gujarat Dec 2026: allowance revision 1 Oct 2026 on file", rcBoth(rcState("Gujarat"), rcSetM(0, func(m *workforce.MonthRecord) { *m = rcRMonth("E1", "2026-12") })), "pass"},
 	{"MW-004", "Rajasthan Aug 2026: latest on file 1 Jan 2025", rcState("Rajasthan"), "fail"},
 	{"MW-004", "Delhi Aug 2026: latest on file 1 Oct 2025", rcState("Delhi"), "fail"},
 	{"MW-004", "Rajasthan with a current organisation MW_Rate_Master row", rcBoth(rcState("Rajasthan"), func(f *rfx) {

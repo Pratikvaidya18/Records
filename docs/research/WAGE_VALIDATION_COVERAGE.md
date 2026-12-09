@@ -10,7 +10,7 @@ Every case runs in `TestRuleCases/<rule>/<case>`; `TestRuleCoverage` requires a 
 
 Precedence: organisation MW_Rate_Master, then the owner's minimum-wage tables (zone, shops and commercial schedule, designation, skill; the lowest candidate after filtering), then the research table in params.v1.json. Both the rate of wages and the pro-rata earned basic + DA are compared. A state with no row in force is reported as "no rate on file" (not checked, never passed).
 
-States covered: 5 of 36: Karnataka, Maharashtra, Punjab, Tamil Nadu, Dadra and Nagar Haveli and Daman and Diu (see the state table).
+States covered: 7 of 36: Gujarat, Karnataka, Maharashtra, Punjab, Tamil Nadu, Telangana, Dadra and Nagar Haveli and Daman and Diu (see the state table).
 
 | Rule | Title | Tier | Status | Test cases |
 |---|---|---|---|---|
@@ -30,7 +30,7 @@ States covered: 35 of 36: Andhra Pradesh, Arunachal Pradesh, Assam, Bihar, Chhat
 
 | Rule | Title | Tier | Status | Test cases |
 |---|---|---|---|---|
-| MW-004 | Minimum-wage (VDA) revision on file for the period | premium | implemented | `MW-004/Karnataka Aug 2026: revision 22 May 2026 on file` (pass)<br>`MW-004/Karnataka Nov 2026: 22 May 2026 is within six months` (pass)<br>`MW-004/Karnataka Dec 2026: 22 May 2026 is older than six months` (fail)<br>`MW-004/Rajasthan Aug 2026: latest on file 1 Jan 2025` (fail)<br>`MW-004/Delhi Aug 2026: latest on file 1 Oct 2025` (fail)<br>`MW-004/Rajasthan with a current organisation MW_Rate_Master row` (pass)<br>`MW-004/Lakshadweep: no rate on file` (unchecked) |
+| MW-004 | Minimum-wage (VDA) revision on file for the period | premium | implemented | `MW-004/Karnataka Aug 2026: revision 22 May 2026 on file` (pass)<br>`MW-004/Karnataka Nov 2026: 22 May 2026 is within six months` (pass)<br>`MW-004/Karnataka Dec 2026: 22 May 2026 is older than six months` (fail)<br>`MW-004/Telangana Dec 2026: G.O.Ms.No.6 effective 1 Jun 2026 is within six months (no false warning)` (pass)<br>`MW-004/Telangana Jan 2027: 1 Jun 2026 is older than six months, no 1 Oct 2026 VDA on file` (fail)<br>`MW-004/Gujarat Dec 2026: allowance revision 1 Oct 2026 on file` (pass)<br>`MW-004/Rajasthan Aug 2026: latest on file 1 Jan 2025` (fail)<br>`MW-004/Delhi Aug 2026: latest on file 1 Oct 2025` (fail)<br>`MW-004/Rajasthan with a current organisation MW_Rate_Master row` (pass)<br>`MW-004/Lakshadweep: no rate on file` (unchecked) |
 | MW-003 | Minimum-wage revision inside the wage period | premium | implemented | `MW-003/no revision in Aug 2026 (KA)` (pass)<br>`MW-003/KA revision 22 May 2026 inside May` (fail) |
 
 ### Overtime at twice the ordinary rate
@@ -263,7 +263,7 @@ States covered: All states and union territories (central law; thresholds in par
 | Bihar | 2026-04-01 | no rate on file | current | — | not levied | 01-26, 05-01, 08-15, 10-02 | yes |
 | Chhattisgarh | 2026-04-01 | no rate on file | current | — | levied (Half Yearly) | — | yes |
 | Goa | 2026-04-01 | no rate on file | current | — | levied (Half Yearly) | 01-26, 05-01, 08-15, 10-02, 12-19 | yes |
-| Gujarat | 2026-04-01 | no rate on file | current | — | levied (Half Yearly) | 01-26, 08-15, 10-02 | yes |
+| Gujarat | 2026-10-01 | yes | current | — | levied (Half Yearly) | 01-26, 08-15, 10-02 | yes |
 | Haryana | 2026-04-01 | no rate on file | current | levied, no slabs | levied (Monthly) | 01-26, 08-15, 10-02 | yes |
 | Himachal Pradesh | 2025-04-01 | no rate on file | stale (MW-004 flags) | — | not levied | 01-26, 08-15, 10-02 | yes |
 | Jharkhand | 2025-10-01 | no rate on file | stale (MW-004 flags) | — | not levied | 01-26, 08-15, 10-02 | yes |
@@ -280,7 +280,7 @@ States covered: All states and union territories (central law; thresholds in par
 | Rajasthan | 2025-01-01 | no rate on file | stale (MW-004 flags) | — | not levied | — | yes |
 | Sikkim | 2025-01-01 | no rate on file | stale (MW-004 flags) | — | not levied | — | yes |
 | Tamil Nadu | 2026-04-01 | yes | current | levied, no slabs | levied (Yearly) | 01-26, 05-01, 08-15, 10-02 | yes |
-| Telangana | 2025-10-01 | no rate on file | stale (MW-004 flags) | — | levied (Yearly) | 01-26, 05-01, 08-15, 10-02 | yes |
+| Telangana | 2026-06-01 | yes | current | — | levied (Yearly) | 01-26, 05-01, 08-15, 10-02 | yes |
 | Tripura | 2025-10-01 | no rate on file | stale (MW-004 flags) | — | not levied | — | yes |
 | Uttar Pradesh | 2025-10-01 | no rate on file | stale (MW-004 flags) | — | not levied | — | yes |
 | Uttarakhand | 2026-04-01 | no rate on file | current | — | not levied | 04-14, 08-15, 10-02 | yes |
@@ -296,7 +296,7 @@ States covered: All states and union territories (central law; thresholds in par
 
 ## Gaps and not-checked conditions
 
-- **No minimum-wage rate in force on 2026-10-01** (reported as "no rate on file", MINI-079 not checked and MINI-081 failed): Andaman and Nicobar Islands, Andhra Pradesh, Arunachal Pradesh, Assam, Bihar, Chandigarh, Chhattisgarh, Delhi, Goa, Gujarat, Haryana, Himachal Pradesh, Jammu and Kashmir, Jharkhand, Kerala, Ladakh, Lakshadweep, Madhya Pradesh, Manipur, Meghalaya, Mizoram, Nagaland, Odisha, Puducherry, Rajasthan, Sikkim, Telangana, Tripura, Uttar Pradesh, Uttarakhand, West Bengal. Load the current notification into MW_Rate_Master to check these.
+- **No minimum-wage rate in force on 2026-10-01** (reported as "no rate on file", MINI-079 not checked and MINI-081 failed): Andaman and Nicobar Islands, Andhra Pradesh, Arunachal Pradesh, Assam, Bihar, Chandigarh, Chhattisgarh, Delhi, Goa, Haryana, Himachal Pradesh, Jammu and Kashmir, Jharkhand, Kerala, Ladakh, Lakshadweep, Madhya Pradesh, Manipur, Meghalaya, Mizoram, Nagaland, Odisha, Puducherry, Rajasthan, Sikkim, Tripura, Uttar Pradesh, Uttarakhand, West Bengal. Load the current notification into MW_Rate_Master to check these.
 - **Professional tax slabs** are sourced for Karnataka and Maharashtra only; PROF-072 is not checked in other levying states.
 - **Bonus** for accounting years ending after 20 Nov 2025: the Code on Wages thresholds are not loaded, so bonus rules report not checked.
 - **Leave encashment days** (LEAV-087) are not captured by the input template.

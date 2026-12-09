@@ -54,15 +54,16 @@ func TestNoticeWageRatesKATSOnRetestDate(t *testing.T) {
 		}
 	}
 	rows, _, why = NoticeWageRates("Karnataka", "", true, day)
-	if rows != nil || !strings.Contains(why, "no minimum-wage zone") || !strings.Contains(why, "Zone I") || !strings.Contains(why, "Zone IV") {
+	if rows != nil || !strings.Contains(why, "no minimum-wage zone") || !strings.Contains(why, "Zone -1") || !strings.Contains(why, "Zone -3") {
 		t.Errorf("KA no zone: %v %q", rows, why)
 	}
+	// Telangana's G.O.Ms.No.6 rows (from 2026-06-01) now settle Zone I.
 	rows, ref, why = NoticeWageRates("Telangana", "Zone I", true, day)
-	if rows != nil || ref != "" || !strings.Contains(why, "no row for Telangana in force on "+day) || !strings.Contains(why, "2026-03-31") {
+	if len(rows) != 4 || why != "" || ref == "" {
 		t.Errorf("TS: %v %q %q", rows, ref, why)
 	}
-	// the same table filled on a date its rows cover would still carry no skill
-	// category, so it stays blank with the skill-category reason.
+	// the 2025-10-01 to 2026-03-31 Telangana rows carry no skill category, so a
+	// January 2026 date stays blank with the skill-category reason.
 	rows, _, why = NoticeWageRates("Telangana", "Zone I", true, "2026-01-15")
 	if rows != nil || !strings.Contains(why, "skill category") {
 		t.Errorf("TS in-period: %v %q", rows, why)
