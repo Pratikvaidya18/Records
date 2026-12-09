@@ -27,6 +27,9 @@ type datasetSummary struct {
 	CreatedAt     time.Time `json:"created_at"`
 	Synthetic     bool      `json:"synthetic"`
 	Notes         []string  `json:"notes,omitempty"`
+	// Warnings are advisory lines on an accepted upload (conditional
+	// columns left blank, upload_conditional.go); never a refusal.
+	Warnings []uploadWarning `json:"warnings,omitempty"`
 	ParentID      string    `json:"parent_id,omitempty"`  // phase 2 B: dataset versions
 	Provenance    string    `json:"provenance,omitempty"` // phase 2 B: dataset versions
 }
@@ -300,11 +303,28 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 		if err != nil {
 			return repoErr(err)
 		}
-		writeJSON(w, http.StatusCreated, withNoticeCount(summarise(ds), n))
+		writeJSON(w, http.StatusCreated, withNoticeCount(uploadSummary(ds, pu), n))
 		return nil
 	}
-	writeJSON(w, http.StatusCreated, summarise(ds))
+	writeJSON(w, http.StatusCreated, uploadSummary(ds, pu))
 	return nil
+}
+
+// uploadSummary is summarise plus the upload's own notes and advisory
+// warnings (team gaps items 7 and 9).
+func uploadSummary(ds workforce.Dataset, pu *parsedUpload) datasetSummary {
+	sum := summarise(ds)
+	lin := 0
+	for _, up := range pu.locUpdates {
+		if up.Registrations["lin"] != "" {
+			lin++
+		}
+	}
+	if lin > 0 {
+		sum.Notes = append(sum.Notes, "LIN updated on "+itoa(lin)+" existing location(s)")
+	}
+	sum.Warnings = conditionalWarnings(pu)
+	return sum
 }
 
 // PurgeSampleDatasets removes every dataset whose origin is the built-in

@@ -106,3 +106,17 @@ func withSignatoryBlock(e workforce.FormatEntry, org workforce.Org, loc workforc
 	out[at] = strings.Join(block, "\n")
 	return out
 }
+
+// HasEmployerSignatureLine reports whether a format's footer gets the
+// signatory block (used by the pre-print checklist in platform).
+func HasEmployerSignatureLine(lines []string) bool {
+	if len(lines) > maxSignatureFooterLines {
+		return false
+	}
+	for _, l := range lines {
+		if employerSignatureLine(printedFooterLine(l)) {
+			return true
+		}
+	}
+	return false
+}

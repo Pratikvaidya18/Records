@@ -409,6 +409,8 @@ func inputTemplateXLSX() ([]byte, error) {
 	for _, sh := range inputSheets {
 		readme = append(readme, []string{sh.Name, sh.Help})
 	}
+	// team gaps items 7 and 10 (9 Dec 2026)
+	readme = append(readme, []string{"Dates", dateFormatHint}, []string{"Locations", mwZoneReadme})
 	// optional Notices sheet set (notices_upload.go)
 	nsheets, nreadme := noticeTemplateSheets()
 	sheets = append(sheets, nsheets...)

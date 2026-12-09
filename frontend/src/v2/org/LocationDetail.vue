@@ -14,7 +14,7 @@ import {route, navigate} from '../router.js';
 import {can} from '../nav.js';
 import {useUnsaved} from '../workContext.js';
 import {dateLabel} from '../constants.js';
-import {companyPath, resolveEntityId, errorList, label, regLabel, ALL_STATES, LOCATION_HINTS} from './ui.js';
+import {companyPath, resolveEntityId, errorList, label, regLabel, ALL_STATES, LOCATION_HINTS, LIN_HINT, LIN_PLACEHOLDER} from './ui.js';
 import CompanyTabs from './CompanyTabs.vue';
 
 const creating = computed(() => route.params.locationId === 'new');
@@ -48,7 +48,7 @@ async function load() {
   } catch (e) { error.value = e; }
   finally { loading.value = false; initial = JSON.stringify(f); }
 }
-const REG_FALLBACK = {se: 1, factory_licence: 1, clra_licence: 1, clra_rc: 1, bocw_registration: 1, bocw_cess: 1, ismw_licence: 1, pf_code: 1, pf_subcode: 1, esi_code: 1, esi_subcode: 1, pt_registration: 1, lwf_registration: 1, pe_site_code: 1};
+const REG_FALLBACK = {se: 1, factory_licence: 1, clra_licence: 1, clra_rc: 1, bocw_registration: 1, bocw_cess: 1, ismw_licence: 1, pf_code: 1, pf_subcode: 1, esi_code: 1, esi_subcode: 1, pt_registration: 1, lwf_registration: 1, pe_site_code: 1, lin: 1};
 function fill(l) {
   const p = l.profile;
   Object.assign(f, blank(), {code: p.code, name: l.name, address: l.address, pin: l.pin || '', state: l.state, city: l.city, district: p.district || '', mw_zone: p.mw_zone || '',
@@ -63,7 +63,7 @@ function fill(l) {
 onMounted(load);
 const toggle = (list, v, on) => { const s = new Set(f[list]); on ? s.add(v) : s.delete(v); f[list] = [...s]; };
 const expectedRegs = computed(() => [...new Set(f.establishment_types.flatMap(t => meta.value?.type_registrations?.[t] || []))]);
-const regKeys = computed(() => [...new Set([...expectedRegs.value, ...Object.keys(f.registrations), 'pf_code', 'esi_code'])]);
+const regKeys = computed(() => [...new Set([...expectedRegs.value, ...Object.keys(f.registrations), 'pf_code', 'esi_code', 'lin'])]);
 const otherRegKeys = computed(() => (meta.value?.registration_keys || []).filter(k => !regKeys.value.includes(k)));
 const newReg = ref('');
 
@@ -200,7 +200,7 @@ const conf = c => c >= 70 ? ['High', 'r-ok'] : c >= 40 ? ['Medium', 'r-warn'] : 
           <div class="r-table-wrap" tabindex="0" role="region" aria-label="Registrations"><table class="r-table o-grid-input">
             <thead><tr><th scope="col">Registration</th><th scope="col">Number</th><th scope="col">Valid to</th></tr></thead>
             <tbody><tr v-for="k in regKeys" :key="k"><td>{{ regLabel(k) }}<span v-if="expectedRegs.includes(k)" class="o-sub">Expected for this type</span></td>
-              <td><input v-model="f.registrations[k]" :aria-label="regLabel(k)" :disabled="!manage" /></td><td><input v-model="f.registration_valid_to[k]" type="date" :aria-label="regLabel(k) + ' valid to'" :disabled="!manage" /></td></tr></tbody>
+              <td><input v-model="f.registrations[k]" :aria-label="regLabel(k)" :disabled="!manage" :maxlength="k === 'lin' ? 80 : null" :placeholder="k === 'lin' ? LIN_PLACEHOLDER : null" :data-test="k === 'lin' ? 'lin-input' : null" /><small v-if="k === 'lin'" class="r-hint" data-test="lin-hint">{{ LIN_HINT }}</small></td><td><input v-model="f.registration_valid_to[k]" type="date" :aria-label="regLabel(k) + ' valid to'" :disabled="!manage" /></td></tr></tbody>
           </table></div>
           <div v-if="manage && otherRegKeys.length" class="r-row r-section-sm"><select v-model="newReg" aria-label="Add a registration"><option value="">Add another registration…</option><option v-for="k in otherRegKeys" :key="k" :value="k">{{ regLabel(k) }}</option></select>
             <button type="button" class="r-btn r-sm" :disabled="!newReg" @click="f.registrations[newReg] = ''; newReg = ''">Add</button></div>
