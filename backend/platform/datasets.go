@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"interim-registers/workforce"
@@ -50,10 +51,19 @@ func summarise(ds workforce.Dataset) datasetSummary {
 			locs = append(locs, m.LocationID)
 		}
 	}
-	return datasetSummary{ID: ds.ID, Name: ds.Name, Origin: ds.Origin, Periods: ds.Periods, EmployeeCount: len(ds.Employees),
+	sum := datasetSummary{ID: ds.ID, Name: ds.Name, Origin: ds.Origin, Periods: ds.Periods, EmployeeCount: len(ds.Employees),
 		MonthCount: len(ds.Months), LocationIDs: locs, SourceHash: ds.SourceHash, CreatedAt: ds.CreatedAt, Synthetic: ds.Origin == "sample",
 		ParentID: ds.ParentID, Provenance: ds.Provenance}
+	if x, ok := uploadExtras.Load(ds.ID); ok && ds.ID != "" {
+		ex := x.(datasetSummary)
+		sum.Notes, sum.Warnings = append(sum.Notes, ex.Notes...), ex.Warnings
+	}
+	return sum
 }
+
+// uploadExtras holds, while an upload request answers, the notes and
+// warnings of that upload keyed by the new dataset id.
+var uploadExtras sync.Map
 
 func (s *Server) handleListDatasets(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	// Team gaps item 6: like GET /locations, an unassigned client is refused
@@ -299,6 +309,10 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 	if err := s.repo.PutDataset(ds); err != nil {
 		return repoErr(err)
 	}
+	// Team gaps items 7 and 9: the upload response carries the LIN note and
+	// the conditional-column advisories (summarise reads them once).
+	uploadExtras.Store(ds.ID, uploadSummary(workforce.Dataset{}, pu))
+	defer uploadExtras.Delete(ds.ID)
 	if nu != nil {
 		byName := map[string]string{}
 		for i, l := range pu.newLocs {
@@ -313,10 +327,10 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 		if err != nil {
 			return repoErr(err)
 		}
-		writeJSON(w, http.StatusCreated, withNoticeCount(uploadSummary(ds, pu), n))
+		writeJSON(w, http.StatusCreated, withNoticeCount(summarise(ds), n))
 		return nil
 	}
-	writeJSON(w, http.StatusCreated, uploadSummary(ds, pu))
+	writeJSON(w, http.StatusCreated, summarise(ds))
 	return nil
 }
 

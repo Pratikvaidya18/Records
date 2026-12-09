@@ -132,3 +132,21 @@ func TestLocationTemplatesSEAndCodeLines(t *testing.T) {
 		}
 	}
 }
+
+// The upload response (summarise of the new dataset) carries the extras
+// while that request answers, and only for that dataset.
+func TestUploadResponseCarriesExtras(t *testing.T) {
+	ds := workforce.Dataset{ID: "ds_extras_test"}
+	uploadExtras.Store(ds.ID, datasetSummary{Notes: []string{"LIN updated on 1 existing location(s)"}, Warnings: []uploadWarning{{Sheet: "Employees", Row: 2, Column: "uan", Message: "m"}}})
+	s := summarise(ds)
+	if len(s.Notes) != 1 || len(s.Warnings) != 1 {
+		t.Fatalf("extras missing: %+v", s)
+	}
+	uploadExtras.Delete(ds.ID)
+	if s := summarise(ds); len(s.Notes) != 0 || len(s.Warnings) != 0 {
+		t.Fatalf("extras leaked: %+v", s)
+	}
+	if s := summarise(workforce.Dataset{ID: "ds_other"}); len(s.Warnings) != 0 {
+		t.Fatal("other dataset got extras")
+	}
+}
