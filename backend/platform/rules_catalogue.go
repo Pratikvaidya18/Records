@@ -430,6 +430,19 @@ func (s *Server) handleGetMaster(w http.ResponseWriter, r *http.Request, p param
 		return errf(http.StatusNotFound, "not_found", "unknown master %q", name)
 	}
 	out := map[string]any{"name": name, "sheet": masterSheet(name), "columns": masterColumns(t), "required": rulesMasterRequired[name], "rows": typedToRows(name, &m)}
+	if name == "mw_rates" { // team gaps item 10: derived rates, zones, change log
+		out["rows"] = mwRateRowsView(m.MWRates)
+		out["zones"] = compliance.MWZonedStates(m.MWRates)
+		out["days_per_month"] = compliance.MWDaysPerMonth
+		log := make([]workforce.MasterChange, 0, len(m.MWRatesLog))
+		for i := len(m.MWRatesLog) - 1; i >= 0; i-- { // newest first, without the removed tables
+			c := m.MWRatesLog[i]
+			c.Previous = nil
+			log = append(log, c)
+		}
+		out["log"] = log
+		out["can_edit"] = a.can("organization.manage")
+	}
 	if name == "mw_rates" && r.URL.Query().Get("seed") == "1" {
 		state := r.URL.Query().Get("state")
 		if state == "" {
@@ -461,9 +474,13 @@ func (s *Server) handlePutMaster(w http.ResponseWriter, r *http.Request, p param
 	}
 	var req struct {
 		Rows []map[string]string `json:"rows"`
+		Mode string              `json:"mode"` // mw_rates: add (default) | replace
 	}
 	if e := decodeJSON(r, &req); e != nil {
 		return e
+	}
+	if name == "mw_rates" {
+		return s.saveMWRates(w, a, req.Rows, req.Mode, "")
 	}
 	return s.saveMaster(w, a, name, req.Rows)
 }
@@ -597,6 +614,9 @@ func (s *Server) handleUploadMaster(w http.ResponseWriter, r *http.Request, p pa
 		if !empty {
 			rows = append(rows, row)
 		}
+	}
+	if name == "mw_rates" {
+		return s.saveMWRates(w, a, rows, r.URL.Query().Get("mode"), filepath.Base(fh.Filename))
 	}
 	return s.saveMaster(w, a, name, rows)
 }

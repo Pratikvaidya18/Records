@@ -88,6 +88,24 @@ type OrgMasters struct {
 	CompanyPolicy    []CompanyPolicy    `json:"company_policy"`
 	MWRates          []MWRate           `json:"mw_rates"`
 	DesignationMW    []DesignationMW    `json:"designation_mw"`
+	// MWRatesLog records every change to MWRates (who, when, what), oldest
+	// first; a revision supersedes the earlier row instead of overwriting it.
+	MWRatesLog []MasterChange `json:"mw_rates_log,omitempty"`
+}
+
+// MasterChange is one saved change to a master.
+type MasterChange struct {
+	Version    int      `json:"version"`
+	At         string   `json:"at"` // RFC 3339
+	ByID       string   `json:"by_id"`
+	By         string   `json:"by"`               // e-mail
+	Action     string   `json:"action"`           // add | replace
+	Source     string   `json:"source,omitempty"` // uploaded file name
+	Added      int      `json:"added"`
+	Superseded int      `json:"superseded"`
+	Unchanged  int      `json:"unchanged"`
+	Rows       int      `json:"rows"`               // rows saved after the change
+	Previous   []MWRate `json:"previous,omitempty"` // the table a replace removed
 }
 
 // MasterValidator is optionally implemented by a Compliance engine: it

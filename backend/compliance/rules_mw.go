@@ -72,13 +72,12 @@ func (c *vctx) mwFloor(p *prepared) (mwFloorResult, bool) {
 		var best *workforce.MWRate
 		for i := range m.MWRates {
 			r := &m.MWRates[i]
-			if ruleStateKey(r.State) != ruleStateKey(state) || normSkill(r.SkillCategory) != skill || skill == "" {
+			// Team gaps item 10: the same row rule as the notice wage-rate
+			// table (state, zone, scheduled employment, date), plus skill.
+			if normSkill(r.SkillCategory) != skill || skill == "" || !OrgMWRowApplies(*r, *p.loc, p.first) {
 				continue
 			}
-			if r.Zone != "" && p.loc.MWZone != "" && ruleZoneKey(r.Zone) != ruleZoneKey(p.loc.MWZone) {
-				continue
-			}
-			if r.EffectiveFrom == "" || r.EffectiveFrom > p.first || (r.EffectiveTo != "" && r.EffectiveTo < p.first) {
+			if _, _, ok := orgMWMonthly(*r); !ok {
 				continue
 			}
 			if best == nil || r.EffectiveFrom > best.EffectiveFrom {
@@ -86,8 +85,12 @@ func (c *vctx) mwFloor(p *prepared) (mwFloorResult, bool) {
 			}
 		}
 		if best != nil {
-			if v, ok, err := parseDec(best.MWRateMonthly); err == nil && ok {
-				return mwFloorResult{monthly: v, label: skill, source: "org_master", note: "organisation MW_Rate_Master " + best.SourceRef,
+			if v, derived, ok := orgMWMonthly(*best); ok {
+				note := "organisation MW_Rate_Master " + best.SourceRef
+				if derived == "monthly" {
+					note += fmt.Sprintf("; monthly rate derived from the daily rate %s × %d days", strings.TrimSpace(best.MWRateDaily), MWDaysPerMonth)
+				}
+				return mwFloorResult{monthly: v, label: skill, source: "org_master", note: note,
 					prov: workforce.Provenance{Source: "Organisation MW_Rate_Master: " + best.SourceRef, Status: "owner_supplied_unverified"}}, true
 			}
 		}
