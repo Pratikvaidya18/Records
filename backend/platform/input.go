@@ -604,15 +604,16 @@ type parsedUpload struct {
 	// differ from its profile; applied with the upload (applyLocationUpdates).
 	locUpdates map[string]locUpdate
 
+	// condWarnings: advisory lines for conditional Locations columns that
+	// were left blank (upload_conditional.go); never a refusal.
+	condWarnings []uploadWarning
+
 	newLocs   []workforce.Location // to create (no ID yet)
 	locByName map[string]string    // lower(name) → existing id, or "new:<i>"
 	employees []workforce.Employee // LocationID holds lower(location name) until resolved
 	months    []workforce.MonthRecord
 	empRows   []int
 	monthRows []int
-
-	// locWarnings: advisory lines for Locations rows (conditional columns).
-	locWarnings []uploadWarning
 }
 
 func (p *parsedUpload) employeesRow(i int) int { return p.empRows[i] }
@@ -980,7 +981,15 @@ func splitByScope(a *authCtx, all []workforce.Location) (in, out []workforce.Loc
 // in 403 out_of_scope for the whole upload): the Locations sheet creates the
 // place in the upload's client, and a row naming it without that is refused
 // with the reason.
-func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Location, ctxEntity, sourceTag string, csvMonthly bool) (*parsedUpload, []uploadError) {
+func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Location, ctxEntity, sourceTag string, csvMonthly bool) (pu *parsedUpload, errs []uploadError) {
+	pu, errs = parseUploadScopedRows(raw, existing, outside, ctxEntity, sourceTag, csvMonthly)
+	// Team gaps item 7: a contractor site without its principal employer or
+	// contractor is a warning on an accepted upload, never a refusal.
+	errs = contractorSiteAdvisories(raw, pu, errs)
+	return pu, errs
+}
+
+func parseUploadScopedRows(raw map[string]rawSheet, existing, outside []workforce.Location, ctxEntity, sourceTag string, csvMonthly bool) (*parsedUpload, []uploadError) {
 	el := &errList{}
 	for name := range raw {
 		if _, ok := sheetByName(name); !ok && !strings.EqualFold(name, "README") {
@@ -1097,11 +1106,8 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 					l.Registrations[rc.key] = v[rc.col]
 				}
 			}
-			// Team gaps item 7: a contractor site without its principal
-			// employer or contractor is a warning on an accepted upload,
-			// never a refusal (contractorSiteWarnings).
-			if w := contractorSiteWarning(sh.Name, r.rowNo, l.EstablishmentTypes, l.PrincipalEmployer, l.Contractor); w != nil {
-				pu.locWarnings = append(pu.locWarnings, *w)
+			if contains(l.EstablishmentTypes, "contractor_site") && (l.PrincipalEmployer == "" || l.Contractor == "") {
+				el.add(sh.Name, r.rowNo, "principal_employer", "principal_employer and contractor are required for a contractor_site")
 			}
 			nl, errs := normaliseLocation(l)
 			for _, m := range errs {
@@ -1539,7 +1545,10 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 		el.add("Monthly", 0, "", "no monthly rows found")
 	}
 	if len(el.list) > 0 {
-		return nil, el.list
+		// The parsed rows are returned with the errors; callers use them only
+		// when there are no errors (contractorSiteAdvisories may clear the
+		// contractor-site refusal and then needs them).
+		return pu, el.list
 	}
 	return pu, nil
 }
