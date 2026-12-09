@@ -675,7 +675,7 @@ func normCell(c colSpec, x xcell) (string, string) {
 			return v, ""
 		}
 		p, err := parseMoney(v)
-		if err != nil || p < 0 {
+		if err != nil || (p < 0 && !signedLeaveBalance(c.Name)) {
 			return "", "must be a non-negative number with at most 2 decimal places"
 		}
 		s := fmtMoney(p)
@@ -1309,6 +1309,7 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 	// is present, then brought into line with the wage row's day count.
 	if rs, ok := get("Leave"); ok {
 		sh, _ := sheetByName("Leave")
+		rs = resolveLeaveDates(sh, rs, pu.employeeMonths) // leave_dates.go: an ambiguous dd/mm date settled by the muster
 		painted := map[mkey]map[string]int{}
 		for _, r := range readSheet(sh, rs, el) {
 			if r.vals["employee_code"] == "" || r.vals["location_name"] == "" || r.vals["from_date"] == "" || r.vals["to_date"] == "" {
@@ -1376,7 +1377,9 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 					m.Attendance = att
 				}
 				if cur := m.Attendance[n-1]; cur != "" && cur != dayMark {
-					el.add(sh.Name, r.rowNo, "from_date", "day %s is already marked %s, so %s was not written over it", day, cur, dayMark)
+					// An advisory, not a rejection: the muster mark stays and
+					// this day of the spell is not counted; the month record says so.
+					m.MusterNote = appendNote(m.MusterNote, "Leave row "+strconv.Itoa(r.rowNo)+": day "+day+" is already marked "+cur+", so "+dayMark+" was not written over it.")
 					continue
 				}
 				m.Attendance[n-1] = dayMark

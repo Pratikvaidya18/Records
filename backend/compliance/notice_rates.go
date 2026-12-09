@@ -4,6 +4,7 @@ package compliance
 
 import (
 	"fmt"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -35,7 +36,10 @@ func NoticeWageRates(state, zone string, shops bool, date string) (rows []map[st
 			continue // no row for this category: the lookup fell back to all categories
 		}
 		if !fl.exact {
-			return nil, "", fmt.Sprintf("the owner minimum-wage table has %d candidate %s rates for %s on %s: map the location's minimum-wage zone (and scheduled employment) or enter the rates", fl.n, skill, state, date)
+			if ruleZoneKey(zone) == "" {
+				return nil, "", fmt.Sprintf("the location has no minimum-wage zone and the owner minimum-wage table has %d candidate %s rates for %s on %s: set the location's minimum-wage zone (%s) in its profile, or enter the rates", fl.n, skill, state, date, mwZoneList(state, date))
+			}
+			return nil, "", fmt.Sprintf("the owner minimum-wage table has %d candidate %s rates for %s on %s in zone %q: map the location's scheduled employment or enter the rates", fl.n, skill, state, date, zone)
 		}
 		r := map[string]string{"category": e.Category, "total_month": rateStr(e.Monthly)}
 		if e.Daily > 0 {
@@ -51,7 +55,7 @@ func NoticeWageRates(state, zone string, shops bool, date string) (rows []map[st
 		ids = append(ids, e.ID)
 	}
 	if len(rows) == 0 {
-		return nil, "", "no owner minimum-wage row with a skill category (unskilled to highly skilled) for " + state + " in force on " + date
+		return nil, "", noRateReason(state, date)
 	}
 	z := zone
 	if z == "" {
@@ -68,3 +72,44 @@ func firstOr(s []string, d string) string {
 }
 
 func rateStr(f float64) string { return strconv.FormatFloat(f, 'f', 2, 64) }
+
+// mwZoneList names the zones the owner table has in force for a state on date,
+// as the notification writes them.
+func mwZoneList(state, date string) string {
+	seen := map[string]bool{}
+	var zs []string
+	for _, e := range ruleMWByST[ruleStateKey(state)] {
+		if e.Zone != "" && e.SkillCategory != "" && e.EffectiveFrom <= date && (e.EffectiveTo == "" || e.EffectiveTo >= date) && !seen[e.Zone] {
+			seen[e.Zone] = true
+			zs = append(zs, e.Zone)
+		}
+	}
+	sort.Strings(zs)
+	if len(zs) == 0 {
+		return "as the state notification names it"
+	}
+	return strings.Join(zs, ", ")
+}
+
+// noRateReason says why a state has no skill-category rate rows on date: no
+// rows at all, none in force (with the last period on file), or rows in force
+// that carry no skill category.
+func noRateReason(state, date string) string {
+	es := ruleMWByST[ruleStateKey(state)]
+	if len(es) == 0 {
+		return "the owner minimum-wage table has no rows for " + state + ": enter the rates"
+	}
+	last, inForce := "", 0
+	for _, e := range es {
+		if e.EffectiveFrom <= date && (e.EffectiveTo == "" || e.EffectiveTo >= date) {
+			inForce++
+		}
+		if e.EffectiveTo > last {
+			last = e.EffectiveTo
+		}
+	}
+	if inForce == 0 {
+		return fmt.Sprintf("the owner minimum-wage table has no row for %s in force on %s (its latest period ends %s): add the current notification's rates to the owner table or enter the rates", state, date, last)
+	}
+	return fmt.Sprintf("no owner minimum-wage row with a skill category (unskilled to highly skilled) for %s in force on %s: add the notification's rates by skill category or enter the rates", state, date)
+}

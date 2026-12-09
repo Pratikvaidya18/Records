@@ -768,13 +768,7 @@ func isDataAnomaly(code string) bool {
 
 // withholdsRegister: identity findings that stop a register (see
 // registerBlockDecision).
-func withholdsRegister(id string) bool {
-	switch strings.TrimSpace(id) {
-	case "INTE-002":
-		return true
-	}
-	return false
-}
+func withholdsRegister(id string) bool { return compliance.WithholdsRegister(id) }
 
 // advisoryOnlyField lists the register-blocking rules in the owner's sheet
 // that fire on a field only some employees or establishments have: PF base

@@ -22,6 +22,8 @@ import (
 //     equal); otherwise the row is refused with a message naming both
 //     readings, because 03-04-2026 is 3 April in India and 4 March in a US
 //     locale and a wrong month would print silently on a register;
+//   - text with the month written out: 10-Oct-2024, 10 Oct 2024, 18 April 2023,
+//     Oct 10, 2024, 2024-Oct-10 (no ambiguity, so they are read as written);
 //   - on the Leave sheet only, any of the above followed by a half-day
 //     marker ("Half Day", "HD", "Half", "1/2", "½", "(Half Day)", "AM half",
 //     "first half", ...). Excel turns a typed date into a date cell, and
@@ -33,6 +35,10 @@ var (
 	ymdTimeRe  = regexp.MustCompile(`^(\d{4}-\d{2}-\d{2})[ T]\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?$`)
 	// half-day marker at the end of a cell, after a space, comma, dash or
 	// opening bracket; matched case-insensitively on the trimmed text.
+	// a month written out leaves nothing to guess: 10-Oct-2024, 18 April 2023
+	dMonYRe   = regexp.MustCompile(`^(\d{1,2})(?:st|nd|rd|th)?[-/. ,]+([A-Za-z]{3,9})\.?[-/. ,]+(\d{4})$`)
+	monDYRe   = regexp.MustCompile(`^([A-Za-z]{3,9})\.?[-/. ]+(\d{1,2})(?:st|nd|rd|th)?,?[-/. ]+(\d{4})$`)
+	yMonDRe   = regexp.MustCompile(`^(\d{4})[-/. ]([A-Za-z]{3,9})\.?[-/. ](\d{1,2})$`)
 	halfDayRe = regexp.MustCompile(`(?i)[\s,;\-–(\[]*\(?\s*(?:` +
 		`(?:first|second|1st|2nd|am|pm|morning|afternoon|fn|an)\s*[-\s]?\s*half(?:\s*day)?` +
 		`|half[\s\-]*day(?:\s*[\-(]?\s*(?:am|pm|first|second|1st|2nd|fn|an)\s*\)?)?` +
@@ -88,6 +94,11 @@ func parseDateText(v string) (string, string) {
 		}
 		return "", "not a valid date"
 	}
+	if d, ok, bad := monthNameDate(v); ok {
+		return d, ""
+	} else if bad {
+		return "", "not a valid date"
+	}
 	if m := dmyRe.FindStringSubmatch(v); m != nil {
 		a, _ := strconv.Atoi(m[1])
 		b, _ := strconv.Atoi(m[2])
@@ -105,6 +116,40 @@ func parseDateText(v string) (string, string) {
 		}
 	}
 	return "", "date must be YYYY-MM-DD"
+}
+
+var monthNames = map[string]string{
+	"jan": "1", "january": "1", "feb": "2", "february": "2", "mar": "3", "march": "3", "apr": "4", "april": "4",
+	"may": "5", "jun": "6", "june": "6", "jul": "7", "july": "7", "aug": "8", "august": "8",
+	"sep": "9", "sept": "9", "september": "9", "oct": "10", "october": "10", "nov": "11", "november": "11",
+	"dec": "12", "december": "12",
+}
+
+// monthNameDate reads a date whose month is a name. ok: read; bad: it has
+// that shape but the day does not exist (31-Feb-2024).
+func monthNameDate(v string) (date string, ok, bad bool) {
+	var y, mon, d string
+	switch {
+	case dMonYRe.MatchString(v):
+		m := dMonYRe.FindStringSubmatch(v)
+		d, mon, y = m[1], m[2], m[3]
+	case monDYRe.MatchString(v):
+		m := monDYRe.FindStringSubmatch(v)
+		mon, d, y = m[1], m[2], m[3]
+	case yMonDRe.MatchString(v):
+		m := yMonDRe.FindStringSubmatch(v)
+		y, mon, d = m[1], m[2], m[3]
+	default:
+		return "", false, false
+	}
+	n, known := monthNames[strings.ToLower(mon)]
+	if !known {
+		return "", false, false
+	}
+	if r, good := ymd(y, n, d); good {
+		return r, true, false
+	}
+	return "", false, true
 }
 
 func ymd(y, m, d string) (string, bool) {

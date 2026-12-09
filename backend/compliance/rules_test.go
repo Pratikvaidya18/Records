@@ -510,14 +510,20 @@ func TestRuleReportReconciles(t *testing.T) {
 		if !rep.RunBlocked || len(rep.StopRunBy) == 0 || rep.StopRunBy[0].RuleID != "INTE-001" {
 			t.Errorf("%s stop-run: %+v", tier, rep.StopRunBy)
 		}
-		found := false
+		// register_blocks lists only what is withheld (WithholdsRegister: a
+		// missing name). INTE-016 is flagged register-blocking in the owner's
+		// sheet but advisory, so it is a finding and not a register block.
 		for _, b := range rep.RegisterBlocks {
-			if b.RuleID == "INTE-016" && strings.Join(b.Registers, ",") == "PF Register" {
-				found = true
+			if !WithholdsRegister(b.RuleID) {
+				t.Errorf("%s register_blocks lists %s, which withholds nothing", tier, b.RuleID)
 			}
 		}
-		if !found {
-			t.Errorf("%s register block INTE-016 missing: %+v", tier, rep.RegisterBlocks)
+		dup := false
+		for _, x := range rep.Findings {
+			dup = dup || x.RuleID == "INTE-016"
+		}
+		if !dup {
+			t.Errorf("%s: INTE-016 is no longer a finding", tier)
 		}
 		if len(rep.Buckets) == 0 {
 			t.Error("no exception buckets")

@@ -151,6 +151,11 @@ func validationErr(errs []string) *apiError {
 }
 
 func (s *Server) handleListLocations(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	// A consultant preparer who names a client they are not assigned to is
+	// refused like every other client-scoped call, not shown an empty list.
+	if a.notAssigned != "" {
+		return errNotAssigned(a.notAssigned)
+	}
 	if locationListPaged(r) { // phase 2 A: paged and filtered (location_list.go)
 		return s.handleLocationPage(w, r, a)
 	}

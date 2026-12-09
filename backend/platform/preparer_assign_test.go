@@ -58,3 +58,20 @@ func TestConsultantPreparerAssignedToSeveralClients(t *testing.T) {
 		t.Error("context should carry not_assigned")
 	}
 }
+
+// Re-test of staging 0413a6d (item 13): GET /locations under a client the
+// preparer is not assigned to answered 200 with no rows; it is the same 403
+// not_assigned as the other client-scoped calls. Assigned clients still list.
+func TestListLocationsUnassignedClientIs403(t *testing.T) {
+	e, textiles, retail := consultantClients(t)
+	prep := e.login(ConsultantDemoPersonas[1].Email, DemoPassword)
+	for _, path := range []string{"/locations", "/locations?page=1&page_size=10"} {
+		r := prep.doTab(retail, "GET", path, nil)
+		if r.Status != 403 || r.json(t)["code"] != "not_assigned" {
+			t.Errorf("%s under an unassigned client: %d %s", path, r.Status, r.Body)
+		}
+	}
+	if r := prep.doTab(textiles, "GET", "/locations", nil); r.Status != 200 {
+		t.Errorf("assigned client: %d %s", r.Status, r.Body)
+	}
+}

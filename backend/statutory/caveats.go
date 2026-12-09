@@ -14,8 +14,11 @@ import (
 // provenance, kept in the catalogue and the manifest but not printed on the
 // register. The applicability text ("Draft rules - not in force", "Code from
 // 21-11-2025; state rules: draft") is legal status and stays printed.
-// xlsx_fill.py applies the same list to Karma Pack workbooks (PROVENANCE).
-var provenanceSegment = regexp.MustCompile(`(?i)^(official source verified|official source \(ocr text\) - verify|official gazette \(.+\)|gazette copy \(.+\)|draft rules \(.+\) - not in force|karma format - not yet verified( vs official| against official source)?|status: *(karma format|official|draft rules|gazette).*)$`)
+// The library's own origin labels ("Source: Karma format library", "Ref: Karma
+// Labour Code format (...)", "Ref: Karma format (template_library_v3)") are
+// tool labels of the same kind and are not printed either; an official "Ref:"
+// to a rule or Gazette stays. xlsx_fill.py applies the same list to Karma Pack workbooks (PROVENANCE).
+var provenanceSegment = regexp.MustCompile(`(?i)^(official source verified|official source \(ocr text\) - verify|official gazette \(.+\)|gazette copy \(.+\)|draft rules \(.+\) - not in force|karma format - not yet verified( vs official| against official source)?|source: *karma format library|ref: *karma (labour code )?format( \(.+\))?|status: *(karma format|official|draft rules|gazette).*)$`)
 
 var pipeSep = regexp.MustCompile(`\s+\|\s+`)
 

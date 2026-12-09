@@ -33,6 +33,22 @@ func TestParseDateCell(t *testing.T) {
 		{"2026-09-03 Half Day", false, "", "date must be YYYY-MM-DD"}, // markers only where allowed (HalfDay columns)
 		{"tomorrow", false, "", "date must be YYYY-MM-DD"},
 		{"0", true, "", "not a valid date"},
+		// the month written out: nothing to guess
+		{"10-Oct-2024", false, "2024-10-10", ""},
+		{"04-Mar-1979", false, "1979-03-04", ""},
+		{"18 April 2023", false, "2023-04-18", ""},
+		{"1 Sep 2026", false, "2026-09-01", ""},
+		{"1st September 2026", false, "2026-09-01", ""},
+		{"10/Oct/2024", false, "2024-10-10", ""},
+		{"10.Oct.2024", false, "2024-10-10", ""},
+		{"Oct 10, 2024", false, "2024-10-10", ""},
+		{"October 10 2024", false, "2024-10-10", ""},
+		{"2024-Oct-10", false, "2024-10-10", ""},
+		{"29-Feb-2024", false, "2024-02-29", ""},
+		{"31-Feb-2024", false, "", "not a valid date"},
+		{"29-Feb-2023", false, "", "not a valid date"},
+		{"10-Octo-2024", false, "", "date must be YYYY-MM-DD"},
+		{"10 Oct 24", false, "", "date must be YYYY-MM-DD"}, // two-digit years are not guessed
 	}
 	for _, c := range cases {
 		got, msg := normCell(colSpec{Name: "d", Kind: kDate}, xcell{V: c.in, Numeric: c.numeric})
@@ -108,7 +124,11 @@ func TestLeaveHalfDays(t *testing.T) {
 		{"day-first text with half-day", []string{"S1", "Synthetic site", "15-09-2026 Half Day", "15-09-2026", "CL", "0.5"}, "0.5", map[int]string{15: "HD"}, ""},
 		{"whole days unchanged", []string{"S1", "Synthetic site", "2026-09-03", "2026-09-04", "CL", "2"}, "2", map[int]string{3: "CL", 4: "CL"}, ""},
 		{"half day but days says 1", []string{"S1", "Synthetic site", "2026-09-03 Half Day", "2026-09-03", "CL", "1"}, "", nil, "days"},
-		{"ambiguous day-first", []string{"S1", "Synthetic site", "03-09-2026 Half Day", "03-09-2026", "CL", ""}, "", nil, "from_date to_date"},
+		// 03-09-2026 reads as 3 Sep or 9 Mar; the muster has September only, so
+		// it is 3 Sep, and the half day is kept
+		{"ambiguous day-first settled by the muster", []string{"S1", "Synthetic site", "03-09-2026 Half Day", "03-09-2026", "CL", ""}, "0.5", map[int]string{3: "HD"}, ""},
+		{"ambiguous with a slash and half-day wording", []string{"S1", "Synthetic site", "04/09/2026 Half Day", "04/09/2026 Half Day", "CL", "0.5"}, "0.5", map[int]string{4: "HD"}, ""},
+		{"month name with half day", []string{"S1", "Synthetic site", "10-Sep-2026 Half Day", "10-Sep-2026", "CL", "0.5"}, "0.5", map[int]string{10: "HD"}, ""},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -181,4 +201,35 @@ func TestRequiredDateErrorReportedOnce(t *testing.T) {
 	if n != 1 {
 		t.Fatalf("want one from_date error, got %d: %+v", n, errs)
 	}
+}
+
+// An ambiguous leave date that fits no month of the muster, or fits two, is
+// not guessed: the upload is refused with both readings (or, where non-
+// structural problems are intake notes, the spell is simply not painted).
+func TestLeaveAmbiguousDateNotGuessed(t *testing.T) {
+	notGuessed := func(name string, raw map[string]rawSheet, readings string) {
+		t.Helper()
+		pu, errs := parseUpload(raw, nil, "test", false)
+		if len(errs) > 0 {
+			if !strings.Contains(errs[0].Message, "can be read as"+readings) {
+				t.Errorf("%s: errors %+v", name, errs)
+			}
+			return
+		}
+		for _, m := range pu.months {
+			for d, mark := range m.Attendance {
+				if mark == "CL" || mark == "HD" {
+					t.Errorf("%s: day %d painted %s from an ambiguous date", name, d+1, mark)
+				}
+			}
+		}
+	}
+	// 04-05-2026 is 4 May or 5 April; the muster has September only
+	notGuessed("neither fits", leaveRaw([]string{"S1", "Synthetic site", "04-05-2026 Half Day", "04-05-2026", "CL", ""}), "")
+	// both readings in the muster
+	raw := leaveRaw([]string{"S1", "Synthetic site", "03-09-2026 Half Day", "03-09-2026", "CL", ""})
+	raw["Monthly"] = rawOf("Monthly", []string{"employee_code", "location_name", "period", "gross", "total_deductions", "net_paid"},
+		[]string{"S1", "Synthetic site", "2026-09", "20000.00", "0.00", "20000.00"},
+		[]string{"S1", "Synthetic site", "2026-03", "20000.00", "0.00", "20000.00"})
+	notGuessed("both fit", raw, " 2026-09-03 or 2026-03-09")
 }

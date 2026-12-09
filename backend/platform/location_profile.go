@@ -110,10 +110,20 @@ func locationApplyAddress(l *workforce.Location, p *LocationProfile, in location
 }
 
 func locationApplyCode(p *LocationProfile, in locationProfileInput, creating bool) []string {
-	if p.Code != "" && !creating {
-		return nil
-	}
 	c := strings.ToUpper(strings.TrimSpace(in.Code))
+	if p.Code != "" && !creating {
+		// The code is fixed once set, but a value sent with the edit is still
+		// checked: an invalid or different code is an error, never a silent
+		// keep of the old one. Blank means the caller did not send it.
+		switch {
+		case c == "" || c == p.Code:
+			return nil
+		case !entityCodeRe.MatchString(c):
+			return []string{locationCodeMsg(c)}
+		default:
+			return []string{"location code is fixed once set (" + p.Code + "); " + c + " was not applied"}
+		}
+	}
 	if !entityCodeRe.MatchString(c) {
 		return []string{locationCodeMsg(c)}
 	}

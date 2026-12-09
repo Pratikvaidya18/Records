@@ -1653,6 +1653,9 @@ func (s *Server) handleCreateTenant(w http.ResponseWriter, r *http.Request, _ pa
 	if len(errs) > 0 {
 		return validationErr(errs)
 	}
+	if e := s.refuseDuplicateGroup(a.User.ID, name); e != nil {
+		return e
+	}
 	now := s.now()
 	org := workforce.Org{ID: newID("org_"), Name: name, Kind: "company", CreatedAt: now}
 	sub := Subscription{OrgID: org.ID, Status: "trial", TrialTier: workforce.TierFree, BundleLimit: trialBundleCap, CreatedAt: now}

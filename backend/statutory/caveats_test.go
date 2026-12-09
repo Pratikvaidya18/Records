@@ -18,7 +18,9 @@ import (
 func TestPrintedFooterLine(t *testing.T) {
 	for in, want := range map[string]string{
 		"Form IV | Central | From 08-05-2026 · Official source verified":                                                                      "Form IV | Central | From 08-05-2026",
-		"Ref: Karma Labour Code format (Code for OSHWC) | Source: Karma format library | Status: Karma format - not yet verified vs official": "Ref: Karma Labour Code format (Code for OSHWC) | Source: Karma format library",
+		"Ref: Karma Labour Code format (Code for OSHWC) | Source: Karma format library | Status: Karma format - not yet verified vs official": "", // library origin labels are not printed
+		"Ref: Karma format (template_library_v3) | Source: Karma format library | Ref: Code on Wages (Gujarat) Rules, 2021, Form IV":          "Ref: Code on Wages (Gujarat) Rules, 2021, Form IV",
+		"Form III | Central | Old law - up to 20-11-2025 (see sheet note) · Ref: Karma Labour Code format (Code on Wages)":                    "Form III | Central | Old law - up to 20-11-2025 (see sheet note)",
 		"Form VIII | Telangana | Code from 21-11-2025; state rules: unknown · Karma format - not yet verified vs official":                    "Form VIII | Telangana | Code from 21-11-2025; state rules: unknown",
 		"Form VI | Assam | Draft rules - not in force · DRAFT rules (3rd-party copy, OCR) - not in force":                                     "Form VI | Assam | Draft rules - not in force",
 		"Form II | Goa | Official source (OCR text) - verify":                                                                                 "Form II | Goa",

@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"io"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -109,5 +110,51 @@ func TestNoFooterNoteInXLSXAndReturnStatement(t *testing.T) {
 	}
 	if checked == 0 {
 		t.Fatal("nothing checked")
+	}
+}
+
+// Re-test of staging 0413a6d (item 8): Form III printed "Ref: Karma Labour
+// Code format (...) | Source: Karma format library". The library's own origin
+// labels are not printed on any of the formats; official Ref lines stay.
+func TestNoLibraryOriginLabelInAnyFooter(t *testing.T) {
+	lib, err := library.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	bad := regexp.MustCompile(`(?i)karma format library|ref: *karma (labour code )?format|source: *karma`)
+	n, official := 0, 0
+	for _, e := range lib.All() {
+		for _, l := range printedFooterLines(e.FooterLines) {
+			if bad.MatchString(l) {
+				t.Errorf("%s prints %q", e.ID, l)
+			}
+			if strings.HasPrefix(l, "Ref: ") {
+				official++
+			}
+		}
+		n++
+	}
+	if n < 400 || official == 0 {
+		t.Fatalf("checked %d formats, %d official Ref lines kept", n, official)
+	}
+	// and in the rendered page of Form III
+	e, ok := lib.Get("karma-lc-central-code-ir-iii-register-of-wages") // may not exist; fall back below
+	if !ok {
+		for _, x := range lib.All() {
+			if x.State == "Central" && x.FormCode == "Form III" && x.ActCode == "code_ir" {
+				e, ok = x, true
+				break
+			}
+		}
+	}
+	if !ok {
+		t.Skip("no Central Code on IR Form III in the library")
+	}
+	doc, err := prepare(syntheticRequest(e))
+	if err != nil {
+		t.Skipf("%s: %v", e.ID, err)
+	}
+	if bad.MatchString(string(doc.HTML)) {
+		t.Errorf("%s: library origin label in the page", e.ID)
 	}
 }
