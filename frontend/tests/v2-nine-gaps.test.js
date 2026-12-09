@@ -165,3 +165,24 @@ test('item 10: adding a row PUTs it and shows the saved count; row errors are li
   expect(JSON.parse(puts[puts.length - 1].body).rows[0]).toMatchObject({state: 'Karnataka', zone: 'Zone I', skill_category: 'skilled', effective_from: '2026-05-22', mw_rate_daily: '1000.00', mw_rate_monthly: ''});
   w.unmount();
 });
+
+test('zone keep: blank zone is not a removal; Remove zone sends clear_mw_zone', async () => {
+  const loc = {...LOC1, profile: {...LOC1.profile, mw_zone: 'Zone I'}};
+  const routes = orgRoutes({
+    'GET /locations/:id/profile': () => ok(200, {location: loc, activity_types: ['office'], establishment_types: ['shop', 'commercial', 'factory'], registration_keys: ['se', 'pf_code', 'esi_code', 'lin'],
+      type_registrations: {shop: ['se']}, industry_tags: [], establishments: [], scenario_tags: [], headcount_bands: [], states: ['Karnataka']}),
+    'PUT /locations/:id/profile': ({body}) => ok(200, {...loc, profile: {...loc.profile, mw_zone: body.clear_mw_zone ? '' : (body.mw_zone || loc.profile.mw_zone)}}),
+  });
+  const {w, mock} = await mountAt('/records/workspace/organizations/ent-a/locations/loc-1', {routes, ...me(ADMIN_CAPS, 'company_admin')});
+  await settle();
+  await w.find('[data-test=mw-zone-input]').setValue('');
+  await w.find('[data-test=save-location]').trigger('submit'); await settle();
+  let puts = apiCalls(mock, 'PUT', '/locations/loc-1/profile');
+  expect(JSON.parse(puts[puts.length - 1].body).clear_mw_zone).toBeUndefined();
+  await w.find('[data-test=mw-zone-remove]').trigger('click');
+  expect(w.find('[data-test=mw-zone-cleared]').exists()).toBe(true);
+  await w.find('[data-test=save-location]').trigger('submit'); await settle();
+  puts = apiCalls(mock, 'PUT', '/locations/loc-1/profile');
+  expect(JSON.parse(puts[puts.length - 1].body)).toMatchObject({mw_zone: '', clear_mw_zone: true});
+  w.unmount();
+});

@@ -1655,6 +1655,9 @@ func (s *Server) applyLocationUpdates(a *authCtx, pu *parsedUpload) *apiError {
 		if err := s.repo.PutLocation(l); err != nil {
 			return repoErr(err)
 		}
+		if err := s.syncProfileMWZone(a.Org.ID, l); err != nil { // profile and location keep one zone
+			return repoErr(err)
+		}
 	}
 	return nil
 }

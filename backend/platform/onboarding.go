@@ -828,6 +828,9 @@ func locationSuggestJurisdiction(l workforce.Location, p LocationProfile) Jurisd
 }
 
 func (s *Server) locRow(l workforce.Location, p LocationProfile) locationProfileRow {
+	if z := strings.TrimSpace(l.MWZone); z != "" { // the profile shows the zone the registers use
+		p.MWZone = z
+	}
 	if p.ScenarioTags == nil {
 		p.ScenarioTags = []string{}
 	}
