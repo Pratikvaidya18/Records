@@ -55,6 +55,15 @@ func summarise(ds workforce.Dataset) datasetSummary {
 }
 
 func (s *Server) handleListDatasets(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	// Team gaps item 6: like GET /locations, an unassigned client is refused
+	// with the rule, and a client id that does not exist is not found,
+	// instead of 200 with an empty list.
+	if a.notAssigned != "" {
+		return errNotAssigned(a.notAssigned)
+	}
+	if a.unknownClient {
+		return errNotFoundAPI
+	}
 	list, err := s.repo.ListDatasets(a.Org.ID)
 	if err != nil {
 		return repoErr(err)

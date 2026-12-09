@@ -495,6 +495,8 @@ func (s *Server) applyWorkContext(a *authCtx) {
 			} else if a.Role.ID == "consultant_preparer" && e.Kind == "client" && e.OrgID == a.Org.ID && !s.preparerClients(a)[e.ID] {
 				a.notAssigned = e.ID
 			}
+		} else if a.tabEntitySet && a.tabEntity != "" && errors.Is(err, ErrNotFound) {
+			a.unknownClient = true
 		}
 	}
 	if active == nil {
