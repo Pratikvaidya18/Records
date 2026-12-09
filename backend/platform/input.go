@@ -610,6 +610,9 @@ type parsedUpload struct {
 	months    []workforce.MonthRecord
 	empRows   []int
 	monthRows []int
+
+	// locWarnings: advisory lines for Locations rows (conditional columns).
+	locWarnings []uploadWarning
 }
 
 func (p *parsedUpload) employeesRow(i int) int { return p.empRows[i] }
@@ -1094,8 +1097,11 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 					l.Registrations[rc.key] = v[rc.col]
 				}
 			}
-			if contains(l.EstablishmentTypes, "contractor_site") && (l.PrincipalEmployer == "" || l.Contractor == "") {
-				el.add(sh.Name, r.rowNo, "principal_employer", "principal_employer and contractor are required for a contractor_site")
+			// Team gaps item 7: a contractor site without its principal
+			// employer or contractor is a warning on an accepted upload,
+			// never a refusal (contractorSiteWarnings).
+			if w := contractorSiteWarning(sh.Name, r.rowNo, l.EstablishmentTypes, l.PrincipalEmployer, l.Contractor); w != nil {
+				pu.locWarnings = append(pu.locWarnings, *w)
 			}
 			nl, errs := normaliseLocation(l)
 			for _, m := range errs {

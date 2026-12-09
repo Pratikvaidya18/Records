@@ -2,6 +2,7 @@ package platform
 
 import (
 	"fmt"
+	"strings"
 
 	"interim-registers/workforce"
 )
@@ -57,6 +58,7 @@ func conditionalWarnings(pu *parsedUpload) []uploadWarning {
 		}
 	}
 	var out []uploadWarning
+	out = append(out, pu.locWarnings...)
 	for i, e := range pu.employees {
 		row := 0
 		if i < len(pu.empRows) {
@@ -79,4 +81,16 @@ func decimalIsZero(v string) bool {
 		}
 	}
 	return true
+}
+
+// contractorSiteWarning: a Locations row marked contractor_site that names
+// neither a principal employer nor a contractor gets one advisory line.
+// Naming either one is enough (the onboarding workbook and the location form
+// use the same rule). It never refuses the upload.
+func contractorSiteWarning(sheet string, row int, types []string, principalEmployer, contractor string) *uploadWarning {
+	if !contains(types, "contractor_site") || strings.TrimSpace(principalEmployer) != "" || strings.TrimSpace(contractor) != "" {
+		return nil
+	}
+	return &uploadWarning{Sheet: sheet, Row: row, Column: "principal_employer", Code: "COND-CLRA",
+		Message: conditionalAdvisoryMsg("Principal employer or contractor", "the location is a contractor site")}
 }
