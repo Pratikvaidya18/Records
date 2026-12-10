@@ -616,6 +616,10 @@ type bundleCheckSnapshot struct {
 	premium          []workforce.Finding
 	premiumEntitled  bool
 	premiumAvailable bool
+	// incomplete: the free-tier checks did not complete (the run failed or
+	// a rule stopped on an internal error). Registers still print, and
+	// their footer says the checks did not complete.
+	incomplete bool
 }
 
 var rulesBundleBlockCache sync.Map // bundle id → bundleCheckSnapshot
@@ -642,6 +646,9 @@ func (s *Server) bundleChecks(b Bundle) bundleCheckSnapshot {
 		if err == nil {
 			snap.blocks = append(append([]workforce.RuleBlock{}, rep.StopRunBy...), rep.RegisterBlocks...)
 			snap.free = rep.Findings
+			snap.incomplete = len(rep.Incomplete) > 0
+		} else {
+			snap.incomplete = true
 		}
 		// Premium (or higher) entitlement: count the same tier the Premium
 		// Advisory Report uses. A failed or unavailable run leaves
@@ -738,6 +745,25 @@ func withAdvisoryFooter(warn string, findings []workforce.Finding, locationID, p
 		return line
 	}
 	return line + " " + warn
+}
+
+// advisoryIncompleteLine is the formal footer sentence when the checks did
+// not complete. It carries no check code.
+const advisoryIncompleteLine = "The validation checks for this data did not complete. Refer to the Advisory Report."
+
+// withIncompleteFooter appends advisoryIncompleteLine when incomplete.
+func withIncompleteFooter(warn string, incomplete bool) string {
+	if !incomplete {
+		return warn
+	}
+	if strings.TrimSpace(warn) == "" {
+		return advisoryIncompleteLine
+	}
+	if strings.Contains(warn, "Refer to the") {
+		// The observation line already names the report.
+		return warn + " " + strings.TrimSuffix(advisoryIncompleteLine, " Refer to the Advisory Report.")
+	}
+	return warn + " " + advisoryIncompleteLine
 }
 
 // isDataAnomaly is an identity or duplicate check: employee code, name,
