@@ -758,36 +758,19 @@ func isDataAnomaly(code string) bool {
 		if r.Family == "identity_master" {
 			return true
 		}
-		switch r.ID {
-		case "PF-055", "PF-056", "DQ-011", "DQ-015", "PAYM-046":
+		if r.Flags.AdvisoryOnly {
 			return true
 		}
 	}
 	return false
 }
 
-// withholdsRegister: identity findings that stop a register (see
-// registerBlockDecision).
-func withholdsRegister(id string) bool { return compliance.WithholdsRegister(id) }
-
-// advisoryOnlyField lists the register-blocking rules in the owner's sheet
-// that fire on a field only some employees or establishments have: PF base
-// and ESIC base or IP number (members only), contractor id and principal
-// employer site code (contract labour only), minimum-wage category (scheduled
-// employments only), and, by Pratik's decision of 12:28 IST, MINI-079 (below
-// minimum wage) and LEAV-083 (negative leave balance). They are reported on
-// the advisory and never
-// withholds a register (team gap 6, with the accident date, REG-009, PAN and
-// bank account). The flags in the owner's sheet are left as supplied.
-func advisoryOnlyField(id string) bool {
-	switch strings.TrimSpace(id) {
-	case "PF-054", "ESI-064", "ESI-065", "MINI-077", "CONT-095", "CONT-096",
-		// Pratik, 12:28 IST: below minimum wage and a negative leave balance
-		// are advisory too.
-		"MINI-079", "LEAV-083":
-		return true
-	}
-	return false
+// blockWithholds is the register-withholding decision for one block. The
+// engine sets Withholds from the catalogue (flags.withholds_register) and
+// any published overlay; a block built elsewhere is decided by the same
+// catalogue flag. Every other register-blocking flag is advisory.
+func blockWithholds(h workforce.RuleBlock) bool {
+	return h.Withholds || compliance.WithholdsRegister(h.RuleID)
 }
 
 func registerBlockDecision(hits []workforce.RuleBlock, printAnyway bool) (string, error) {
@@ -801,11 +784,10 @@ func registerBlockDecision(hits []workforce.RuleBlock, printAnyway bool) (string
 			continue
 		}
 		seen[h.RuleID+h.Employee] = true
-		// A missing employee name (INTE-002) withholds the
-		// register as the advisory says, unless the produce step was set to
-		// print anyway: a register must not print a worker without a name
-		// (team finding a1470fc item 9). Other anomalies are flagged only.
-		if (!h.Statutory || isDataAnomaly(h.RuleID) || advisoryOnlyField(h.RuleID)) && !withholdsRegister(h.RuleID) {
+		// A missing employee name (INTE-002) withholds the register unless
+		// the produce step was set to print anyway: a register must not print
+		// a worker without a name. The engine decides from the catalogue.
+		if !blockWithholds(h) {
 			continue
 		}
 		msg := h.RuleID + ": " + h.Message

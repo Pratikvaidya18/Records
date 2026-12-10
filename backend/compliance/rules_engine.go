@@ -267,7 +267,11 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 		r := &over
 		rr := c.rs[r.ID]
 		o := workforce.RuleOutcome{ID: r.ID, Origin: r.Origin, Bucket: r.ExceptionBucket, Family: r.Family, Title: r.Title, Tier: r.Tier,
-			LegacyCode: r.LegacyCode, LegalRef: r.LegalRef, Provenance: r.Provenance, EffectiveFrom: r.EffectiveFrom, EffectiveTo: r.EffectiveTo}
+			LegacyCode: r.LegacyCode, LegalRef: r.LegalRef, Provenance: r.Provenance, EffectiveFrom: r.EffectiveFrom, EffectiveTo: r.EffectiveTo,
+			Severity: r.Severity, RegisterBlocking: r.Flags.RegisterBlocking, WithholdsRegister: ruleWithholds(r)}
+		if _, ok := c.ruleOverlay[r.ID]; ok {
+			o.Overlaid = true
+		}
 		switch {
 		case r.ImplementationStatus == "payroll_engine":
 			o.Status, o.Reason = workforce.RuleNotApplicable, r.StatusReason
@@ -368,7 +372,7 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 			return
 		}
 		b := workforce.RuleBlock{RuleID: r.ID, Message: r.Title, FixHint: r.FixHint, StopRun: r.Flags.StopRun, Statutory: statutoryTier(r.Tier), Tier: r.Tier, Registers: r.Flags.RegistersBlocked,
-			LocationID: f.LocationID, Period: f.Period}
+			LocationID: f.LocationID, Period: f.Period, Withholds: ruleWithholds(r), AdvisoryOnly: r.Flags.AdvisoryOnly}
 		if visible {
 			b.Employee, b.FindingID = f.Employee, f.ID
 		}
@@ -382,10 +386,10 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 			rep.StopRunBy = append(rep.StopRunBy, b)
 		}
 		// register_blocks lists what is actually withheld: the owner's sheet
-		// flags many rules register-blocking, but only WithholdsRegister ones
+		// flags many rules register-blocking, but only withholds_register ones
 		// stop a register (the rest are advisory), so listing the others made
 		// the validation say "MW Registers, MW Return" blocked while all printed.
-		if r.Flags.RegisterBlocking && WithholdsRegister(r.ID) {
+		if ruleWithholds(r) {
 			rep.RegisterBlocks = append(rep.RegisterBlocks, b)
 		}
 	}
@@ -428,6 +432,25 @@ func RegisterBlockedBy(blocks []workforce.RuleBlock, entry workforce.FormatEntry
 		}
 	}
 	return out
+}
+
+// registerLabelKinds are the registers_blocked label forms that
+// registerLabelMatches understands. A published overlay may only name these.
+var registerLabelKinds = []string{"all", "state-specific", "state specific", "clra", "register of contractors", "contractor", "pf", "esi", "mw", "muster", "attendance", "wage slip", "wage", "leave", "advance", "overtime", "employment"}
+
+// RegisterLabelKnown reports whether label is a registers_blocked label the
+// engine can match to a register (an unknown label would block nothing).
+func RegisterLabelKnown(label string) bool {
+	l := strings.ToLower(strings.TrimSpace(label))
+	if l == "" {
+		return false
+	}
+	for _, k := range registerLabelKinds {
+		if l == k || (k != "all" && strings.Contains(l, k)) {
+			return true
+		}
+	}
+	return false
 }
 
 // registerLabelMatches maps the owner's registers_blocked labels (e.g. "ALL",
