@@ -82,7 +82,7 @@ const SHEETS = [
     <ApiAlert :error="error" @dismiss="error = null" />
     <div v-if="errs.length" class="r-alert r-err" role="alert"><span class="r-alert-icon" aria-hidden="true">!</span><ul class="o-errlist"><li v-for="m in errs" :key="m">{{ m }}</li></ul></div>
     <p v-if="!can('location.manage')" class="r-alert r-warn" role="note">Your role cannot add locations.</p>
-    <div v-else class="o-two">
+    <div v-else class="o-upload" data-test="loc-upload-layout">
       <section class="r-card" aria-labelledby="lu-h">
         <h2 id="lu-h">1. Choose the workbook</h2>
         <label class="o-drop" :class="{over}" @dragover.prevent="over = true" @dragleave="over = false" @drop.prevent="onDrop">
@@ -114,7 +114,7 @@ const SHEETS = [
       </section>
       <section class="r-card" aria-labelledby="lu-cols">
         <h2 id="lu-cols">Workbook sheets</h2>
-        <dl class="r-stack"><div v-for="[n, cols] in SHEETS" :key="n"><dt class="r-label">{{ n }}</dt><dd class="r-xs r-muted r-m0">{{ cols }}</dd></div></dl>
+        <dl class="r-stack o-sheet-cols"><div v-for="[n, cols] in SHEETS" :key="n"><dt class="r-label">{{ n }}</dt><dd class="r-xs r-muted r-m0">{{ cols }}</dd></div></dl>
         <ul class="r-xs r-muted r-section-sm" data-test="upload-hints">
           <li>Location Code: {{ meta?.location_code_hint || LOCATION_HINTS.code }}. Unique across the workspace, not only the client.</li>
           <li>Establishment types (separate with ;): {{ (meta?.establishment_types || ESTABLISHMENT_FALLBACK).join(', ') }}. {{ meta?.se_hint || LOCATION_HINTS.se }}</li>
