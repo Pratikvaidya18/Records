@@ -1,0 +1,4 @@
+# Known vitest failures on main. Refreshed on 10 Dec 2026 against main 7f823a6
+# plus PR #20 (d93104f): its check rounds on the maintainer's box had no
+# failures, so nothing is quarantined.
+# CI fails only on a failure NOT listed here. Remove a line when its test is fixed.

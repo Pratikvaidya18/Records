@@ -97,10 +97,6 @@ func (s *Server) svcKarmaOrgFor(clientOrgID string) (workforce.Org, bool) {
 	return orgs[0], true
 }
 
-func svcIsKarma(a *authCtx) bool {
-	return a != nil && (a.can("service.manage") || a.can("service.work"))
-}
-
 func (a *authCtx) svcHomeOrg() string { return a.User.OrgID }
 
 func svcDisplayName(u User) string {

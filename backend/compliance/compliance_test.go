@@ -23,7 +23,6 @@ var (
 	locKA = workforce.Location{ID: "L-KA", Name: "Bengaluru HQ (synthetic)", State: "Karnataka", Zone: "South", EstablishmentTypes: []string{"shop", "commercial"}, Registrations: map[string]string{"esi_code": "SYN-ESI"}}
 	locMH = workforce.Location{ID: "L-MH", Name: "Pune plant (synthetic)", State: "Maharashtra", Zone: "West", EstablishmentTypes: []string{"factory"}}
 	locTN = workforce.Location{ID: "L-TN", Name: "Chennai site (synthetic)", State: "Tamil Nadu", Zone: "South", EstablishmentTypes: []string{"contractor_site"}}
-	locGO = workforce.Location{ID: "L-GO", Name: "Goa (synthetic)", State: "Goa", EstablishmentTypes: []string{"shop"}}
 )
 
 func emp(code string) workforce.Employee {

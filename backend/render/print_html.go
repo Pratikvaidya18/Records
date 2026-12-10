@@ -171,7 +171,7 @@ func PrintHTML(ctx context.Context, doc []byte, plan PrintPlan) ([]byte, PrintIn
 		return nil, info, err
 	}
 	defer release()
-	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, renderTimeout)
 	defer cancel()
 	dir, err := os.MkdirTemp("", "records-print-")
 	if err != nil {
@@ -187,7 +187,7 @@ func PrintHTML(ctx context.Context, doc []byte, plan PrintPlan) ([]byte, PrintIn
 		}
 	}
 	env := []string{"HOME=" + filepath.Join(dir, "home"), "XDG_CACHE_HOME=" + filepath.Join(dir, "cache"), "XDG_CONFIG_HOME=" + filepath.Join(dir, "config"), "TMPDIR=" + dir, "PATH=/usr/bin:/bin", "LANG=C.UTF-8"}
-	vctx, vcancel := context.WithTimeout(ctx, 15*time.Second)
+	vctx, vcancel := context.WithTimeout(ctx, chromiumVersionTimeout)
 	vout, err := runGroup(vctx, dir, env, eng.Resolved, "--version")
 	vcancel()
 	version, ok := chromiumVersionLine(string(vout))

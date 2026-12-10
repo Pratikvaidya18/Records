@@ -265,10 +265,6 @@ func mpMapping(t *testing.T, c *client, p mpPlace, logx func(string, ...any)) st
 
 // ---------- registers ----------
 
-type mpPick struct {
-	FormatID, LocationID, Period string
-}
-
 func mpRegisters(t *testing.T, c *client, e *testEnv, out, dsID string, entries []workforce.FormatEntry, places []mpPlace,
 	locByID map[string]mpPlace, logx func(string, ...any)) []mpResult {
 	ids := make([]string, 0, len(entries))
