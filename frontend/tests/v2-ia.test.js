@@ -140,7 +140,7 @@ test('run stepper: the 12 steps of runStepper; moving between them keeps dataset
   await w.find('form[aria-label="Validation settings"]').trigger('submit'); await settle();
   const v = JSON.parse(apiCalls(mock, 'POST', '/validations')[0].body);
   expect(v.periods.sort()).toEqual(['2026-08', '2026-09']);
-  expect(v.location_ids).toEqual(['loc-blr', 'loc-pune', 'loc-chn']);
+  expect(v.location_ids).toEqual(['loc-blr', 'loc-chn', 'loc-pune']);
   await btn(w, 'Continue to Documents').trigger('click'); await settle();
   await btn(w, 'PF').trigger('click');
   await w.find('[data-step=context]').trigger('click'); await settle();
@@ -150,7 +150,7 @@ test('run stepper: the 12 steps of runStepper; moving between them keeps dataset
   expect(w.findAll('select')[1].element.value).toBe('2026-08');
   expect(w.findAll('select')[2].element.value).toBe('2026-09');
   await w.find('form[aria-labelledby=r-bb-h]').trigger('submit'); await settle();
-  expect(JSON.parse(apiCalls(mock, 'POST', '/bundles')[0].body)).toMatchObject({dataset_id: 'ds-demo', period_from: '2026-08', period_to: '2026-09', inspection: 'pf', location_ids: ['loc-blr', 'loc-pune', 'loc-chn']});
+  expect(JSON.parse(apiCalls(mock, 'POST', '/bundles')[0].body)).toMatchObject({dataset_id: 'ds-demo', period_from: '2026-08', period_to: '2026-09', inspection: 'pf', location_ids: ['loc-blr', 'loc-chn', 'loc-pune']});
   expect(window.location.pathname).toMatch(/^\/records\/workspace\/runs\/b-\d+\/processing$/);
   const id = window.location.pathname.split('/')[4];
   expect(w.find('[aria-current=step]').text()).toContain('Processing');

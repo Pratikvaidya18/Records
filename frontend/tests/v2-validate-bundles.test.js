@@ -8,7 +8,7 @@ test('validation report: grouped findings with observed/expected, provenance, lo
   await w.find('form[aria-label="Validation settings"]').trigger('submit');
   await settle();
   const req = JSON.parse(apiCalls(mock, 'POST', '/validations')[0].body);
-  expect(req).toEqual({dataset_id: 'ds-demo', periods: ['2026-09'], location_ids: ['loc-blr', 'loc-pune', 'loc-chn', 'loc-ggn'], tier: 'free'});
+  expect(req).toEqual({dataset_id: 'ds-demo', periods: ['2026-09'], location_ids: ['loc-blr', 'loc-chn', 'loc-ggn', 'loc-pune'], tier: 'free'});
   expect(apiCalls(mock, 'POST', '/validations')[0].headers['X-CSRF-Token']).toBe('csrf-token-1');
   const groups = w.findAll('.r-sev-group');
   expect(groups.map(g => g.find('h3').text())).toEqual(['Error 1 finding', 'Warning 1 finding']);
@@ -71,7 +71,7 @@ test('bundles: applicability shows applicable / format not supplied / insufficie
   await btn(w, 'Check applicability').trigger('click');
   await settle();
   const req = JSON.parse(apiCalls(mock, 'POST', '/applicability')[0].body);
-  expect(req).toMatchObject({dataset_id: 'ds-demo', period_from: '2026-09', period_to: '2026-09', act_codes: ['clra'], inspection: 'labour', location_ids: ['loc-blr', 'loc-pune', 'loc-chn', 'loc-ggn']});
+  expect(req).toMatchObject({dataset_id: 'ds-demo', period_from: '2026-09', period_to: '2026-09', act_codes: ['clra'], inspection: 'labour', location_ids: ['loc-blr', 'loc-chn', 'loc-ggn', 'loc-pune']});
   const text = w.find('[aria-labelledby=r-app-h]').text();
   expect(text).toContain('Applicable');
   expect(text).toContain('Format not supplied');
