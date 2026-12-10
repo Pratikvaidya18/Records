@@ -1,5 +1,7 @@
 import { mount, flushPromises } from '@vue/test-utils';
-import { test, expect, vi, afterEach } from 'vitest';
+import { expect, vi, afterEach } from 'vitest';
+import { liveApi } from './support/liveApi.js';
+const { test } = await liveApi(); // skipped with a note when the synthetic API is not running
 import { Quasar, QBtn } from 'quasar';
 import App from '../src/App.vue';
 

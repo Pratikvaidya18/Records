@@ -1,5 +1,7 @@
 import { mount, flushPromises } from '@vue/test-utils';
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, expect, vi } from 'vitest';
+import { liveApi } from './support/liveApi.js';
+const { test } = await liveApi(); // skipped with a note when the synthetic API is not running
 import { Quasar, QBtn } from 'quasar';
 import App from '../src/App.vue';
 const fetchReal=globalThis.fetch,base='http://127.0.0.1:8080',wrappers=[];

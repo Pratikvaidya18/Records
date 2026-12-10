@@ -243,7 +243,7 @@ test('CL-REP-04 binder export centre: registers + returns + records for a scope'
   const {w, mock} = await open('/records/workspace/binder-export', {routes});
   await input(w, 'From month').setValue('2026-08');
   await input(w, 'To month').setValue('2026-09');
-  await w.find('form[aria-label="Binder export"]').trigger('submit'); await settle();
+  await w.find('form[aria-label="Download centre"]').trigger('submit'); await settle();
   const url = apiCalls(mock, 'GET', '/binder/export.zip')[0].url;
   expect(url).toContain('period_from=2026-08');
   expect(url).toContain('include=registers%2Creturns%2Crecords');

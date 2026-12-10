@@ -13,12 +13,25 @@ export function resetApp() {
   resetStore();
 }
 
+// A test that fails before its own w.unmount() would leave its app mounted and
+// still polling or routing; the next mountAt then sees that app's requests too.
+// Unmount whatever an earlier test left behind first.
+const live = new Set();
+function unmountLeftovers() {
+  for (const w of live) { try { w.unmount(); } catch { /* already gone */ } }
+  live.clear();
+}
+
 export async function mountAt(path, mockOpts = {}) {
+  unmountLeftovers();
   resetApp();
   window.history.replaceState(null, '', path);
   const mock = createMockApi(mockOpts);
   vi.stubGlobal('fetch', vi.fn(mock.fetch));
   const w = mount(Root, {attachTo: document.body});
+  live.add(w);
+  const unmount = w.unmount.bind(w);
+  w.unmount = () => { live.delete(w); unmount(); };
   await settle();
   return {w, mock};
 }

@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { mount, flushPromises } from '@vue/test-utils';
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, expect, vi } from 'vitest';
+import { liveApi } from './support/liveApi.js';
+const { test } = await liveApi(); // skipped with a note when the synthetic API is not running
 import { Quasar, QBtn } from 'quasar';
 import App from '../src/App.vue';
 
