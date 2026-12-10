@@ -1027,15 +1027,6 @@ func (c *vctx) premiumChecks() {
 	}
 }
 
-func sortedSet(m map[string]bool) []string {
-	var out []string
-	for k := range m {
-		out = append(out, k)
-	}
-	sort.Strings(out)
-	return out
-}
-
 func sortedIntKeys(m map[string]int) []string {
 	var out []string
 	for k := range m {

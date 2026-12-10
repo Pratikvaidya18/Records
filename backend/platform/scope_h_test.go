@@ -259,7 +259,6 @@ func TestHScopeChangeRequestReview(t *testing.T) {
 	}
 }
 
-
 // ---------- evidence safety ----------
 
 func TestHEvidenceUploadSafety(t *testing.T) {

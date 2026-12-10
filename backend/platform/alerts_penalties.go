@@ -47,12 +47,12 @@ type PenaltyEntry struct {
 }
 
 type penaltyLibrary struct {
-	Version     int               `json:"version"`
-	ResearchedOn string           `json:"researched_on"`
-	Provenance  string            `json:"provenance"`
-	Disclaimer  string            `json:"disclaimer"`
-	Families    map[string]string `json:"families"`
-	Entries     []PenaltyEntry    `json:"entries"`
+	Version      int               `json:"version"`
+	ResearchedOn string            `json:"researched_on"`
+	Provenance   string            `json:"provenance"`
+	Disclaimer   string            `json:"disclaimer"`
+	Families     map[string]string `json:"families"`
+	Entries      []PenaltyEntry    `json:"entries"`
 }
 
 const (

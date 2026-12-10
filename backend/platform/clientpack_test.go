@@ -323,29 +323,29 @@ type packIn struct {
 	DatasetName string `json:"dataset_name"`
 	Period      string `json:"period"`
 	SourceSHA   string `json:"source_sha256"`
-	Locations []struct {
-		ID                     string   `json:"id"`
-		Name                   string   `json:"name"`
-		Address                string   `json:"address"`
-		State                  string   `json:"state"`
-		City                   string   `json:"city"`
-		AppropriateGovernment  string   `json:"appropriate_government"`
-		Headcount              int      `json:"headcount"`
-		EstablishmentTypes     []string `json:"establishment_types"`
+	Locations   []struct {
+		ID                    string   `json:"id"`
+		Name                  string   `json:"name"`
+		Address               string   `json:"address"`
+		State                 string   `json:"state"`
+		City                  string   `json:"city"`
+		AppropriateGovernment string   `json:"appropriate_government"`
+		Headcount             int      `json:"headcount"`
+		EstablishmentTypes    []string `json:"establishment_types"`
 	}
 	Employees []struct {
-		Code         string `json:"code"`
-		Name         string `json:"name"`
-		Father       string `json:"father_or_spouse"`
-		Gender       string `json:"gender"`
-		DOB          string `json:"dob"`
-		DOJ          string `json:"doj"`
-		Designation  string `json:"designation"`
-		Department   string `json:"department"`
-		UAN          string `json:"uan"`
-		PFNo         string `json:"pf_no"`
-		ESINo        string `json:"esi_no"`
-		LocationID   string `json:"location_id"`
+		Code        string `json:"code"`
+		Name        string `json:"name"`
+		Father      string `json:"father_or_spouse"`
+		Gender      string `json:"gender"`
+		DOB         string `json:"dob"`
+		DOJ         string `json:"doj"`
+		Designation string `json:"designation"`
+		Department  string `json:"department"`
+		UAN         string `json:"uan"`
+		PFNo        string `json:"pf_no"`
+		ESINo       string `json:"esi_no"`
+		LocationID  string `json:"location_id"`
 	}
 	Months []struct {
 		EmployeeCode   string            `json:"employee_code"`

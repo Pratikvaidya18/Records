@@ -97,7 +97,7 @@ func (a *Application) serveHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
 	if len(parts) != 4 || parts[0] != "api" || parts[1] != "batches" || r.URL.RawQuery != "" {
-		http.Error(w, "Unsupported protected route", 404)
+		http.Error(w, "Unsupported protected route", http.StatusNotFound)
 		return
 	}
 	operation := parts[3]
@@ -106,17 +106,17 @@ func (a *Application) serveHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !(((operation == "prepare" || operation == "review" || operation == "accept-dataset") && r.Method == "POST") || ((operation == "preview.pdf" || operation == "dataset") && r.Method == "GET")) {
-		http.Error(w, "Unsupported protected route", 404)
+		http.Error(w, "Unsupported protected route", http.StatusNotFound)
 		return
 	}
 	// No client-provided scope, actor, paid, approval, policy, or warning acknowledgement.
 	if raw, e := io.ReadAll(io.LimitReader(r.Body, 2)); e != nil || len(raw) != 0 {
-		http.Error(w, "Request body not supported", 400)
+		http.Error(w, "Request body not supported", http.StatusBadRequest)
 		return
 	}
 	b, err := a.Registry.Resolve(r.Context(), p, parts[2])
 	if err != nil || b.BatchID != parts[2] {
-		http.Error(w, "Access denied", 403)
+		http.Error(w, "Access denied", http.StatusForbidden)
 		return
 	}
 	if operation == "dataset" || operation == "accept-dataset" {

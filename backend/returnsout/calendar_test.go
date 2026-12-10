@@ -5,7 +5,7 @@ import "testing"
 func TestDueFor(t *testing.T) {
 	cases := []struct {
 		formula, period, want string
-		ok                     bool
+		ok                    bool
 	}{
 		{"15th of the following month", "2026-01", "2026-02-15", true},
 		{"Last day of February, for the preceding year", "2025-12", "2026-02-28", true},

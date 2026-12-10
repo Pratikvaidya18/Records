@@ -40,7 +40,7 @@ Rules for every workstream:
 - `compliance_author`, `compliance_checker`, `release_publisher` (workstream D) and `cms_editor`,
   `pricing_editor`, `billing_admin`, `platform_admin`, `privacy_admin`, `support_operator` (workstream E)
   live in the single kind `platform` org (seeded "Records platform (synthetic)").
-- Demo personas: one per new role, `<role>.demo@records.example`, password `demo-password-2026`, listed in
+- Demo personas: one per new role, `<role>.demo@records.example`, password from the environment variable `RECORDS_DEMO_PASSWORD`, listed in
   `docs/project/PRODUCT_WALKTHROUGH.md`.
 
 ### Approvals (workstream B)
