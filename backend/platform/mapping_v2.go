@@ -427,7 +427,7 @@ func (s *Server) handleMappingUpload(w http.ResponseWriter, r *http.Request, _ p
 	tplID := strings.TrimSpace(r.FormValue("template_id"))
 	ms := MappingSession{ID: newID("map_"), OrgID: a.Org.ID, Filename: name, SHA256: sha256Hex(data), Sheet: sheet, Sheets: order,
 		Headers: headers, HeaderRow: hdr + 1, Cells: data2, CreatedBy: a.User.ID, CreatedAt: now, ExpiresAt: now.Add(mappingTTL),
-		BatchID: batch, TemplateID: tplID}
+		BatchID: batch, TemplateID: tplID, EntityID: s.contextEntityID(a)}
 	if err := s.repo.PutMappingSession(ms); err != nil {
 		return repoErr(err)
 	}

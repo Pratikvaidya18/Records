@@ -221,6 +221,9 @@ type MappingSession struct {
 	CreatedAt time.Time   `json:"created_at"`
 	ExpiresAt time.Time   `json:"expires_at"`
 	DatasetID string      `json:"dataset_id,omitempty"` // set once converted
+	// EntityID is the client (or company entity) the file was uploaded
+	// for, so the portfolio can say a client has a file waiting to be mapped.
+	EntityID string `json:"entity_id,omitempty"`
 	// Upload intake (CL-RUN-05): the batch, user overrides and the saved
 	// draft mapping of this file.
 	BatchID    string        `json:"batch_id"`
@@ -280,6 +283,7 @@ type reviewRepository interface {
 	PutMappingSession(m MappingSession) error
 	MappingSession(orgID, id string) (MappingSession, error)
 	ListMappingSessions(orgID string) ([]MappingSession, error)
+	validationRunRepository // store_validation_runs.go
 }
 
 type reviewState struct {
@@ -292,6 +296,9 @@ type reviewState struct {
 	Templates    map[string]MappingTemplate `json:"mapping_templates"`
 	Synonyms     map[string]Synonym         `json:"synonyms"`
 	Sessions     map[string]MappingSession  `json:"mapping_sessions"`
+	// ValidationRuns are the check summaries the portfolio reads
+	// (store_validation_runs.go).
+	ValidationRuns map[string]ValidationRun `json:"validation_runs,omitempty"`
 }
 
 func (st *fileState) initReviewMaps() {
@@ -322,6 +329,9 @@ func (st *fileState) initReviewMaps() {
 	}
 	if r.Sessions == nil {
 		r.Sessions = map[string]MappingSession{}
+	}
+	if r.ValidationRuns == nil {
+		r.ValidationRuns = map[string]ValidationRun{}
 	}
 }
 

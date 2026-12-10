@@ -182,9 +182,10 @@ func TestWorkContextPerTabHeader(t *testing.T) {
 	if got := ctxEntity(t, s.do("GET", "/me/context", nil)); got != textiles {
 		t.Fatalf("session context moved to %s", got)
 	}
-	// A tab naming a client the caller may not use gets no client at all.
+	// A tab naming a client that does not exist is not found (staging
+	// spot-check t39 item 3; it used to fall back to "choose a client").
 	r := s.doTab("ent_not_mine", "POST", "/validations", map[string]any{"dataset_id": dsT, "periods": []string{perT}})
-	if r.Status != 409 || !strings.Contains(string(r.Body), "client_required") {
+	if r.Status != 404 || !strings.Contains(string(r.Body), "not_found") {
 		t.Fatalf("unknown tab client: %d %s", r.Status, r.Body)
 	}
 }

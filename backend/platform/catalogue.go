@@ -333,7 +333,9 @@ func (s *Server) handleValidations(w http.ResponseWriter, r *http.Request, _ par
 	if err != nil {
 		return errf(http.StatusInternalServerError, "compliance_failed", "validation could not be completed")
 	}
-	writeJSON(w, http.StatusOK, rep)
+	// The summary is kept so the portfolio can show the month's checks
+	// (portfolio_period.go); the report itself is answered as before.
+	writeJSON(w, http.StatusOK, validationAnswer{ValidationReport: rep, RunID: s.recordValidationRun(a, ds, locs, periods, req.Tier, rep)})
 	return nil
 }
 

@@ -527,6 +527,9 @@ var entityClientGatedCaps = map[string]bool{"source.write": true, "validation.ru
 
 // contextGate is called by the router after the capability check.
 func (s *Server) contextGate(capability string, a *authCtx) *apiError {
+	if e := s.tabClientGate(capability, a); e != nil { // tab_client.go
+		return e
+	}
 	if a != nil && a.needsClient && a.notAssigned != "" && entityClientGatedCaps[capability] {
 		return errNotAssigned(a.notAssigned)
 	}
@@ -1120,6 +1123,9 @@ func (s *Server) contextView(a *authCtx) (map[string]any, *apiError) {
 }
 
 func (s *Server) handleGetContext(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	if e := s.tabClientRefusal(a); e != nil { // tab_client.go
+		return e
+	}
 	v, e := s.contextView(a)
 	if e != nil {
 		return e

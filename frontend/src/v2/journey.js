@@ -126,14 +126,8 @@ export function assess(facts, screen) {
       reminder('locations', f, 'work', 'add a location', PATHS.locations, 'Add a location'));
   } else if (f.dataset === undefined) {
     return null;
-  } else if ((!f.dataset || monthMissing(f)) && !f.bundle) {
-    const href = withQuery(PATHS.upload, f);
-    const why = !f.dataset
-      ? 'Payroll and attendance have not been uploaded, so there is nothing to map or check.'
-      : `Payroll and attendance for ${p.period} are not in the dataset. Upload that month before mapping or checks.`;
-    primary = step('awaiting_data', 'Upload the file', why, href,
-      reminder('data', f, 'data', 'upload payroll and attendance', href, 'Upload the file'));
   } else if (mappingOpen(f.mapping)) {
+    // A file uploaded and not yet converted is mapped before "upload the file".
     const m = f.mapping;
     let why = 'The column map is not finished, so this file cannot become the dataset.';
     let missing = 'finish the column map';
@@ -158,6 +152,15 @@ export function assess(facts, screen) {
     }
     primary = step('mapping', 'Finish the column map', why, PATHS.mapping,
       reminder('mapping', f, 'work', missing, PATHS.mapping, 'Finish the map'));
+  } else if ((!f.dataset && !f.bundle) || monthMissing(f)) {
+    // A chosen month that is not in the data waits for that month's file,
+    // whatever pack another month has (staging spot-check t39).
+    const href = withQuery(PATHS.upload, f);
+    const why = !f.dataset
+      ? 'Payroll and attendance have not been uploaded, so there is nothing to map or check.'
+      : `Payroll and attendance for ${p.period} are not in the dataset. Upload that month before mapping or checks.`;
+    primary = step('awaiting_data', 'Upload the file', why, href,
+      reminder('data', f, 'data', 'upload payroll and attendance', href, 'Upload the file'));
   } else if (f.bundle && (f.bundle.status === 'queued' || f.bundle.status === 'running')) {
     const href = bundleHref(f);
     primary = step('produce', 'Wait for the registers',
@@ -228,24 +231,44 @@ export function assess(facts, screen) {
   };
 }
 
-/** Portfolio row → the same facts the journey screens use. */
+/**
+ * Portfolio row → the same facts the journey screens use. With a month
+ * chosen, the pack and its missing facts are that month's: period_status
+ * from GET /clients?period= when the server sends it for this month, else
+ * the latest pack only when it covers the month. Mapping and checks come
+ * from period_status (staging spot-check t39).
+ */
 export function factsFromPortfolioRow(row, period) {
   const stats = row?.stats || {};
-  const b = stats.last_bundle || null;
+  const ps = period && row?.period_status?.period === period ? row.period_status : null;
+  const last = stats.last_bundle || null;
   const periods = Array.isArray(stats.dataset_periods) ? stats.dataset_periods : [];
   const hasData = (stats.employees || 0) > 0 || Boolean(stats.employees_dataset_id);
-  const knownPeriods = periods.length ? periods : (b?.period_to ? [b.period_to] : []);
+  const knownPeriods = periods.length ? periods : (last?.period_to ? [last.period_to] : []);
+  const covers = b => !period || !b?.period_from || !b?.period_to || (period >= b.period_from && period <= b.period_to);
+  let b = null, missing = 0;
+  if (ps) { b = ps.bundle || null; missing = Number(ps.bundle?.missing_facts || 0) || 0; }
+  else if (last && covers(last)) { b = last; missing = stats.missing_facts || 0; }
+  let dataset = hasData ? {id: stats.employees_dataset_id || '', periods: knownPeriods} : null;
+  if (ps?.dataset) dataset = {id: ps.dataset.id || '', periods: Array.isArray(ps.dataset.periods) ? ps.dataset.periods : []};
+  const m = ps?.mapping;
+  let mapping = null;
+  if (m && m.status === 'incomplete') {
+    const pendingFile = (m.pending_files || 0) > (m.drafts || 0);
+    mapping = {pendingFile, pendingConvert: !pendingFile};
+  }
+  const v = ps?.validation;
   return {
     client: {id: row?.client?.id || '', name: row?.client?.name || 'This client'},
     locationCount: stats.locations || 0,
     locationName: '',
-    period: period || b?.period_to || b?.period_from || knownPeriods.at(-1) || '',
-    dataset: hasData ? {id: stats.employees_dataset_id || '', periods: knownPeriods} : null,
-    mapping: null,
-    validation: null,
+    period: period || last?.period_to || last?.period_from || knownPeriods.at(-1) || '',
+    dataset,
+    mapping,
+    validation: v?.ran ? {ran: true, blocking: v.blocking || 0, reviewed: Boolean(v.reviewed)} : null,
     bundle: b ? {
       id: b.id, status: b.status, downloaded: Boolean(b.downloaded),
-      missing: stats.missing_facts || 0,
+      missing,
       periodFrom: b.period_from || '', periodTo: b.period_to || '',
     } : null,
     needsClient: false,
