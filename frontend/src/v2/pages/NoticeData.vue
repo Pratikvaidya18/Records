@@ -49,6 +49,16 @@ function defaultHint(f) {
   if (e && e.source !== 'notice_data') return `Blank uses: ${enumLabel(f, e.value)} (from ${sourceLabel(e.source)})`;
   return f.default ? `Blank: ${f.default}` : 'Blank prints a blank line';
 }
+const storedRows = key => view.value?.data?.lists?.[key]?.length || 0;
+const CLEAR_NOTE = 'These rows were entered or uploaded for this location. They are printed instead of the minimum-wage rates, and the notice footer says so. Clear them to print the rates again.';
+async function clearList(key) {
+  saving.value = true; error.value = null; notice.value = '';
+  try {
+    load(await api(`/locations/${encodeURIComponent(locId.value)}/notice-data/clear`, {method: 'POST', body: {list: key}}));
+    notice.value = 'Entered rows cleared.';
+  } catch (e) { error.value = e; }
+  finally { saving.value = false; }
+}
 const addRow = key => { lists.value[key].push({}); };
 const removeRow = (key, i) => { lists.value[key].splice(i, 1); };
 
@@ -93,7 +103,7 @@ const calendarNote = computed(() => {
             <tbody><tr v-for="it in view.applicability.items" :key="it.item_id">
               <td><strong>{{ it.item_id }}</strong><br><span class="r-small">{{ it.title }}</span><span v-if="it.draft" class="r-badge r-warn r-mr">Draft rules</span></td>
               <td class="r-small">{{ it.reason }}</td>
-              <td class="r-small"><div v-for="l in it.languages" :key="l.lang">{{ l.lang_name }}: {{ l.text_status }}</div></td></tr></tbody>
+              <td class="r-small"><div v-for="l in it.languages" :key="l.lang">{{ l.lang_name }}{{ l.text_status ? ': ' + l.text_status : '' }}</div></td></tr></tbody>
           </table>
         </div>
         <ul v-if="view.applicability.gaps?.length" class="r-small r-nd-gaps"><li v-for="g in view.applicability.gaps" :key="g">Gap: {{ g }}</li></ul>
@@ -140,6 +150,10 @@ const calendarNote = computed(() => {
             </table>
           </div>
           <button type="button" class="r-btn r-sm" @click="addRow(l.key)" :aria-label="`Add a row to ${l.label}`">Add row</button>
+          <template v-if="editable && storedRows(l.key)">
+            <button type="button" class="r-btn r-sm r-ghost" :disabled="saving" :data-test="`clear-${l.key}`" @click="clearList(l.key)">Clear entered rows</button>
+            <p v-if="l.key === 'wage_rates'" class="r-xs r-muted" data-test="clear-wage-note">{{ CLEAR_NOTE }}</p>
+          </template>
         </fieldset>
 
         <div class="r-form-actions">

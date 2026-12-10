@@ -53,8 +53,8 @@ function exportCsv() {
     <CompanyTabs v-if="ent.id" :entity-id="ent.id" :name="ent.name" />
     <ApiAlert :error="error" @dismiss="error = null" />
     <p v-if="loading" class="r-empty" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading locations…</p>
-    <div v-else-if="d && !d.items.length" class="r-card r-empty"><strong>No locations added.</strong> Upload your location universe to map state-wise registers.
-      <RLink v-if="can('location.manage')" :to="companyPath(ent.id, '/locations/upload')" class="r-btn r-primary">Bulk upload</RLink></div>
+    <div v-else-if="d && !d.items.length" class="r-card r-empty"><strong>No locations yet.</strong> Add a location before any wage file. <RLink v-if="can('location.manage')" :to="companyPath(ent.id, '/locations/new')" class="r-btn r-primary">Add a location</RLink>
+      <RLink v-if="can('location.manage')" :to="companyPath(ent.id, '/locations/upload')" class="r-btn">Upload a workbook</RLink></div>
     <template v-else-if="d">
       <div class="r-row r-section-b" style="justify-content:space-between;flex-wrap:wrap;gap:12px">
         <label class="r-field" style="min-width:260px"><span class="r-sr">Search locations</span><input v-model="q" type="search" placeholder="Search by code, name or city" /></label>

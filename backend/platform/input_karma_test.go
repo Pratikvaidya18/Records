@@ -75,6 +75,8 @@ func TestUploadKarmaFields(t *testing.T) {
 	}
 }
 
+// A bad time in-out or accounting year is an intake note: the value is not
+// read and the file is saved. A day that does not exist is still an error.
 func TestUploadKarmaFieldsRejectsBadValues(t *testing.T) {
 	raw := karmaUploadBase()
 	raw["Attendance"] = rawOf("Attendance", []string{"employee_code", "location_name", "period", "t1", "t31"},
@@ -87,9 +89,24 @@ func TestUploadKarmaFieldsRejectsBadValues(t *testing.T) {
 		got = append(got, e.Sheet+"/"+e.Column+": "+e.Message)
 	}
 	all := strings.Join(got, "\n")
-	for _, want := range []string{"Attendance/t1: time in-out must be HH:MM-HH:MM", "Attendance/t31: day 31 does not exist", "Bonus/accounting_year: accounting year must be YYYY-YY"} {
+	if !strings.Contains(all, "Attendance/t31: day 31 does not exist") || strings.Contains(all, "HH:MM") || strings.Contains(all, "YYYY-YY") {
+		t.Errorf("errors\n%s", all)
+	}
+	delete(raw, "Attendance")
+	raw["Attendance"] = rawOf("Attendance", []string{"employee_code", "location_name", "period", "t1"},
+		[]string{"S1", "Synthetic site", "2026-09", "8:00-16:30"})
+	pu, errs := parseUpload(raw, nil, "test", false)
+	if len(errs) > 0 {
+		t.Fatalf("rejected: %v", errs)
+	}
+	var notes []string
+	for _, n := range pu.notes {
+		notes = append(notes, n.Sheet+"/"+n.Column+": "+n.Message)
+	}
+	all = strings.Join(notes, "\n")
+	for _, want := range []string{"Attendance/t1: value \"8:00-16:30\" not read: time in-out must be HH:MM-HH:MM", "Bonus/accounting_year: accounting year \"2025-27\" is not YYYY-YY"} {
 		if !strings.Contains(all, want) {
-			t.Errorf("missing error %q in\n%s", want, all)
+			t.Errorf("missing note %q in\n%s", want, all)
 		}
 	}
 }

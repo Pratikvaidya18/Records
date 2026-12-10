@@ -11,7 +11,7 @@ import {route, navigate} from '../router.js';
 import {resetStore} from '../store.js';
 import {loadContext, resetContext, discardUnsaved, hasUnsaved, unsaved} from '../workContext.js';
 import {dateLabel} from '../constants.js';
-import {errorList} from './ui.js';
+import {errorList, CREATE_GROUP_DENIED, GROUP_NAME_HINT, GROUP_SWITCH_NOTE} from './ui.js';
 import {P} from '../nav.js';
 
 const creating = computed(() => route.name === 'CL-TEN-02');
@@ -50,7 +50,7 @@ async function create() {
       <div class="r-page-head">
         <div><p class="r-eyebrow">Organization</p><h1>Groups</h1><p>Choose the group you work in. A group holds one or more companies; each company keeps its own scope, runs and outputs.</p></div>
         <RLink v-if="d?.can_create" to="/records/workspace/groups/new" class="r-btn r-primary">Create new group</RLink>
-        <button v-else-if="d" type="button" class="r-btn" disabled title="Only group or company administrators can create a group">Create new group</button>
+        <button v-else-if="d" type="button" class="r-btn" disabled :title="CREATE_GROUP_DENIED" data-test="create-group-disabled">Create new group</button>
       </div>
       <ApiAlert :error="error" @dismiss="error = null" />
       <p v-if="loading" class="r-empty" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading groups…</p>
@@ -78,7 +78,7 @@ async function create() {
       <div class="r-page-head"><div><p class="r-eyebrow">Organization · Groups</p><h1>Create group</h1><p>A new group (tenant) for one or more companies. You join it as group administrator.</p></div></div>
       <div v-if="errs.length" class="r-alert r-err" role="alert"><span class="r-alert-icon" aria-hidden="true">!</span><ul class="o-errlist"><li v-for="m in errs" :key="m">{{ m }}</li></ul></div>
       <form class="r-card" style="max-width:640px" novalidate aria-label="Create group" @submit.prevent="create">
-        <label class="r-field"><span>Group name *</span><input id="tg-name" v-model="f.name" placeholder="ABC Group" :aria-invalid="fe.name ? 'true' : null" /><span v-if="fe.name" class="r-field-error">{{ fe.name }}</span></label>
+        <label class="r-field"><span>Group name *</span><input id="tg-name" v-model="f.name" placeholder="ABC Group" :aria-invalid="fe.name ? 'true' : null" /><small class="r-hint" data-test="group-name-hint">{{ GROUP_NAME_HINT }}</small><span v-if="fe.name" class="r-field-error">{{ fe.name }}</span></label>
         <fieldset class="r-section-sm"><legend class="r-label">Billing mode *</legend>
           <label class="r-check"><input type="radio" value="tenant" v-model="f.billing_mode" name="tg-b" /> Tenant-level billing (recommended for groups)</label>
           <label class="r-check"><input type="radio" value="company" v-model="f.billing_mode" name="tg-b" /> Company-level billing</label>
@@ -88,6 +88,7 @@ async function create() {
           <label class="r-field"><span>Default timezone</span><input value="Asia/Kolkata" readonly /></label>
           <label class="r-field"><span>Default currency</span><input value="INR" readonly /></label>
         </div>
+        <p class="r-xs r-muted r-section-sm" data-test="group-switch-note">{{ GROUP_SWITCH_NOTE }}</p>
         <div class="r-form-actions"><button type="submit" class="r-btn r-primary" :disabled="busy === 'create'" data-test="create-group">{{ busy === 'create' ? 'Creating…' : 'Create group' }}</button><RLink to="/records/workspace/groups" class="r-btn r-ghost">Cancel</RLink></div>
       </form>
     </template>

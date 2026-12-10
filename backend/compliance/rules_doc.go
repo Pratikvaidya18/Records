@@ -51,7 +51,9 @@ Each rule reports one outcome per run: **passed** (evaluated on every applicable
 ## Owner flags
 
 * **stop_run_flag = Y** (INTE-001, INTE-002, MAPP-021, MAPP-023, PAYR-026): a starter failure is an anomaly. The register still prints, with a warning, and the anomaly is in the advisory report. A statutory check (Basic tier or above) with this flag still refuses the register it applies to.
-* **register_blocking_flag = Y**: a failure blocks the registers in ` + "`registers_blocked`" + ` (matched to formats by Act and title, e.g. "PF Register" → EPF formats) for the affected location and period; the bundle item fails with the rule id and message.
+* **register_blocking_flag = Y**: a failure blocks the registers in ` + "`registers_blocked`" + ` (matched to formats by Act and title, e.g. "PF Register" → EPF formats) for the affected location and period; the register is withheld only when the rule also has **withholds_register** (today only INTE-002, a missing employee name). Those rules are marked "withholds registers" below; print_anyway still prints them, with the anomalies advisory. Every other register-blocking flag is advisory: the failure is listed on the advisory and the register prints.
+* **advisory_only**: a data anomaly (identity, UAN, bank, intake note). It is listed on the advisory and never withholds a register, whatever its blocking flag says.
+* **Published overlays** (governance, ` + "`PUT /gov/catalogue-overrides/{ruleID}`" + `) may change active, severity, effective dates, title, fix hint, ` + "`register_blocking`" + ` and ` + "`registers_blocked`" + ` (labels the engine can match only). ` + "`withholds_register`" + ` makes a rule withhold (it needs register_blocking and a register list) or only advise. Turning off a rule that withholds registers (register_blocking, withholds_register or active false) needs ` + "`confirm_statutory_unblock: true`" + `; without it the API refuses the overlay and the engine ignores an unconfirmed register_blocking false. A published severity replaces the implementation's grading for every finding of the rule above info, legacy-coded checks included.
 * **active_flag = N**: listed, not run (RETN-141..143, which are also payroll-engine scope).
 * **severity "N/A (Payroll Engine)"** (RETN-141..143): reported "not applicable: payroll engine scope", never passed.
 * Rules from Rule_Library_V2 only (33) have no flag columns: they run with active Y, stop N, blocking N, and their exception bucket is derived from the rule group (marked ` + "`exception_bucket_derived`" + ` in owner_rules.v1.json).
@@ -79,6 +81,12 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 		}
 		if r.Flags.RegisterBlocking {
 			fl = append(fl, "blocks: "+strings.Join(r.Flags.RegistersBlocked, ", "))
+		}
+		if ruleWithholds(&r) {
+			fl = append(fl, "withholds registers")
+		}
+		if r.Flags.AdvisoryOnly {
+			fl = append(fl, "advisory-only")
 		}
 		if !r.Flags.Active {
 			fl = append(fl, "inactive")
@@ -178,7 +186,19 @@ func ruleCoverageMarkdown() string {
 				}
 				return fmt.Sprint(*p)
 			}
-			lv = fmt.Sprintf("%s/%s/%s, CF %s", f(l.EarnedLeave), f(l.CasualLeave), f(l.SickLeave), f(l.CarryForwardMax))
+			el := f(l.EarnedLeave)
+			if l.Basis == "per_days_worked" {
+				el = "1 per " + l.DaysPerLeaveDay + " days"
+			}
+			cl, sl := f(l.CasualLeave), f(l.SickLeave)
+			if l.SickOrCasual != nil {
+				cl, sl = fmt.Sprintf("%v (CL or SL)", *l.SickOrCasual), "—"
+			}
+			ver := "Act read"
+			if !l.ActVerified {
+				ver = "Act not verified"
+			}
+			lv = fmt.Sprintf("%s/%s/%s, CF %s (%s)", el, cl, sl, f(l.CarryForwardMax), ver)
 		}
 		nf := "—"
 		if n := ruleNFHFor(st); n != nil {

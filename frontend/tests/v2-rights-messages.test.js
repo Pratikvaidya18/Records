@@ -12,7 +12,8 @@ function stubOnce(status, body) {
 }
 
 test('each refusal code has its own message', () => {
-  expect(rightsMessage(403, {code: 'forbidden', capability: 'source.write', error: 'your role does not allow this action'})).toContain('(source.write)');
+  expect(rightsMessage(403, {code: 'forbidden', capability: 'source.write', error: 'your role does not allow this action'})).toContain('the right to upload data');
+  expect(rightsMessage(403, {code: 'forbidden', capability: 'billing.manage', error: 'x'})).toContain('(billing.manage)');
   expect(rightsMessage(403, {code: 'not_assigned', error: 'A consultant preparer works only on clients whose engagement names them'})).toContain('engagement names them');
   expect(rightsMessage(403, {code: 'out_of_scope', error: 'this action covers locations outside your access'})).toContain('outside your access');
   expect(rightsMessage(409, {code: 'client_required'})).toContain('Choose a client');
@@ -23,7 +24,7 @@ test('api() errors carry the specific reason', async () => {
   stubOnce(403, {code: 'not_assigned', error: 'Ask an administrator to assign you to this client (Clients → Assign preparer).'});
   await expect(api('/datasets/upload', {method: 'POST'})).rejects.toMatchObject({status: 403, message: expect.stringContaining('Assign preparer')});
   stubOnce(403, {code: 'forbidden', capability: 'source.write', error: 'your role does not allow this action'});
-  await expect(api('/datasets/upload', {method: 'POST'})).rejects.toMatchObject({message: expect.stringContaining('source.write')});
+  await expect(api('/datasets/upload', {method: 'POST'})).rejects.toMatchObject({message: expect.stringContaining('upload data')});
 });
 
 test('the upload screen no longer turns every 403 into one "not allowed" line', () => {

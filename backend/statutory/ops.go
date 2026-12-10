@@ -42,7 +42,7 @@ func (r *resolver) op(b string, rc rowCtx) (string, int) {
 	}
 	vals := make([]string, 0, len(args))
 	for _, a := range args {
-		v, st := r.cell(a, rc)
+		v, st := r.cellRaw(a, rc) // numbers only: no date printing
 		if st != resOK || v == "" || !isNumeric(v) {
 			return "", resOK
 		}

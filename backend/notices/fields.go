@@ -409,6 +409,10 @@ type Source struct {
 	WageRates    []map[string]string
 	WageRatesRef string
 	WageRatesGap string
+	// WageRatesEnteredOn is the date (YYYY-MM-DD) the location's entered
+	// wage-rate rows were last saved; printed on notices with a wage table
+	// when those rows are the ones used.
+	WageRatesEnteredOn string
 }
 
 // Value is an effective value and where it came from.

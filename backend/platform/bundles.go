@@ -356,8 +356,10 @@ func (s *Server) renderItemFacts(b Bundle, it BundleItem, entry workforce.Format
 		}
 		warn += missingEmployeeNote(missing)
 	}
-	findings, premium := s.bundleChecks(b).footerFindings()
+	snap := s.bundleChecks(b)
+	findings, premium := snap.footerFindings()
 	warn = withAdvisoryFooter(warn, findings, it.LocationID, it.Period, premium)
+	warn = withIncompleteFooter(warn, snap.incomplete)
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	// phase 2 Q: an unchanged item of the previous version is reused by its input hash (bundle_output.go)
@@ -366,7 +368,7 @@ func (s *Server) renderItemFacts(b Bundle, it BundleItem, entry workforce.Format
 	return s.renderOrReuse(govRenderPage(ctx, page), b, it, page, workforce.RenderRequest{ // phase 2 D: builder page setup
 		// phase 2 A: Org is the location's legal employer (entities.go)
 		Entry: entry, Org: s.employerOrg(org, loc), Location: loc, Period: it.Period, Employees: emps, Months: months, History: history,
-		Watermark: s.watermarkFor(b.OrgID), Status: status, PreparedAt: s.now(),
+		Watermark: s.watermarkFor(b.OrgID), Status: status, PreparedAt: s.now(), Signatory: s.signatoryFor(b.OrgID, loc),
 	})
 }
 
@@ -891,13 +893,19 @@ func (s *Server) validationSummary(b Bundle) ([]byte, bool) {
 		}
 	}
 	sub := filterDataset(ds, locs, periods)
+	// The same engine (with the org's validation masters) as bundleChecks,
+	// so the advisory lists the findings the register footer counts.
 	rep, err := safeCall(func() workforce.ValidationReport {
-		return s.comp.Validate(sub, locs, periods, workforce.TierFree)
+		return s.compFor(b.OrgID).Validate(sub, locs, periods, workforce.TierFree)
 	})
 	if err != nil {
-		return nil, false
+		// The checks stopped. The summary and the advisory are still
+		// produced and say so; the registers carry the matching footer.
+		empty := workforce.ValidationReport{Tier: workforce.TierFree, Findings: []workforce.Finding{}, Unchecked: []string{"The mandatory checks stopped on an internal error and did not complete for this bundle scope."}, Parameters: []workforce.ParamUse{}}
+		out, merr := json.MarshalIndent(map[string]any{"tier": "free", "incomplete": true, "note": "Mandatory (free) checks for the bundle scope at the time it was prepared. The checks did not complete.", "report": empty}, "", "  ")
+		return out, merr == nil
 	}
-	out, err := json.MarshalIndent(map[string]any{"tier": "free", "note": "Mandatory (free) checks for the bundle scope at the time it was prepared.", "report": rep}, "", "  ")
+	out, err := json.MarshalIndent(map[string]any{"tier": "free", "incomplete": len(rep.Incomplete) > 0, "note": "Mandatory (free) checks for the bundle scope at the time it was prepared.", "report": rep}, "", "  ")
 	return out, err == nil
 }
 
@@ -1026,6 +1034,8 @@ func (s *Server) handleGetBundle(w http.ResponseWriter, r *http.Request, p param
 	}
 	v := bundleView(b)
 	v["review_state"], v["manifest_hash"] = s.bundleReviewState(a, b), bundleManifestHash(b) // phase 2 B (approvals.go)
+	// print_checklist.go (advisory only)
+	v["checklist"], v["print_note"] = s.bundleChecklist(a, b), printBlankNote
 	writeJSON(w, http.StatusOK, v)
 	return nil
 }

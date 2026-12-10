@@ -79,6 +79,7 @@ func integratedPrivacyFixture(t *testing.T) (*appFixture, *syntheticPrivacyLease
 	return f, l, reg, &approval, &evidence
 }
 func TestApplicationGoPrivacyPreparePreviewReview(t *testing.T) {
+	requireDraftRenderer(t)
 	f, _, _, _, _ := integratedPrivacyFixture(t)
 	if w := f.request("POST", "/api/batches/synthetic-b/prepare", "maker", "", ""); w.Code != 201 {
 		t.Fatalf("prepare: %d %s", w.Code, w.Body)
@@ -96,6 +97,7 @@ func TestApplicationGoPrivacyPreparePreviewReview(t *testing.T) {
 	}
 }
 func TestApplicationGoPrivacyCurrentDenials(t *testing.T) {
+	requireDraftRenderer(t)
 	for _, kind := range []string{"approval", "evidence", "revocation", "expiry", "historical_restricted", "missing_history", "changed_pin", "unknown_flow", "minimization", "lease_denied"} {
 		t.Run(kind, func(t *testing.T) {
 			f, l, r, approval, evidence := integratedPrivacyFixture(t)

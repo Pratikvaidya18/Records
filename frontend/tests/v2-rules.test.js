@@ -11,7 +11,7 @@ test('validation report: rules by family with counts, bucket filter, register bl
   const rows = w.findAll('.r-fam-table tbody tr');
   expect(rows.map(r => r.find('th').text())).toEqual(['Arithmetic', 'Identity and employee master', 'Data quality']);
   expect(w.find('.r-fam-table tfoot').text()).toContain('All rules');
-  expect(w.text()).toContain('Registers blocked');
+  expect(w.find('[aria-labelledby=r-starter]').text()).toContain('Anomalies in the data'); // 3313c03: a non-statutory block is a warning, the register still prints
   expect(w.text()).toContain('INTE-016');
   expect(w.text()).toContain('MAPP-022');
   // family filter narrows findings to that family

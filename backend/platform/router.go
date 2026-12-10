@@ -40,6 +40,9 @@ type authCtx struct {
 	// tabEntitySet is true when the request named one, even as "".
 	tabEntity    string
 	tabEntitySet bool
+	// unknownClient is set when X-Records-Client names a client id that
+	// does not exist in the organisation (GET /datasets answers 404).
+	unknownClient bool
 }
 
 type handlerFunc func(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError

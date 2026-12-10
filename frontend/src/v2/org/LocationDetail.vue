@@ -14,8 +14,9 @@ import {route, navigate} from '../router.js';
 import {can} from '../nav.js';
 import {useUnsaved} from '../workContext.js';
 import {dateLabel} from '../constants.js';
-import {companyPath, resolveEntityId, errorList, label, regLabel, ALL_STATES, LOCATION_HINTS} from './ui.js';
+import {companyPath, resolveEntityId, errorList, label, regLabel, ALL_STATES, LOCATION_HINTS, LIN_HINT, LIN_PLACEHOLDER} from './ui.js';
 import CompanyTabs from './CompanyTabs.vue';
+import {MW_ZONE_HELPER} from '../pages/mwRatesCopy.js';
 
 const creating = computed(() => route.params.locationId === 'new');
 const loading = ref(true), error = ref(null), errs = ref([]), saved = ref(''), busy = ref('');
@@ -48,9 +49,10 @@ async function load() {
   } catch (e) { error.value = e; }
   finally { loading.value = false; initial = JSON.stringify(f); }
 }
-const REG_FALLBACK = {se: 1, factory_licence: 1, clra_licence: 1, clra_rc: 1, bocw_registration: 1, bocw_cess: 1, ismw_licence: 1, pf_code: 1, pf_subcode: 1, esi_code: 1, esi_subcode: 1, pt_registration: 1, lwf_registration: 1, pe_site_code: 1};
+const REG_FALLBACK = {se: 1, factory_licence: 1, clra_licence: 1, clra_rc: 1, bocw_registration: 1, bocw_cess: 1, ismw_licence: 1, pf_code: 1, pf_subcode: 1, esi_code: 1, esi_subcode: 1, pt_registration: 1, lwf_registration: 1, pe_site_code: 1, lin: 1};
 function fill(l) {
   const p = l.profile;
+  clearZone.value = false;
   Object.assign(f, blank(), {code: p.code, name: l.name, address: l.address, pin: l.pin || '', state: l.state, city: l.city, district: p.district || '', mw_zone: p.mw_zone || '',
     establishment_types: [...(l.establishment_types || [])], appropriate_government: l.appropriate_government || 'state', activity_type: p.activity_type || '',
     industry_tags: [...(p.industry_tags || [])], headcount_band: p.headcount_band || '', start_date: p.start_date || '', notes: p.notes || '',
@@ -61,15 +63,29 @@ function fill(l) {
   Object.assign(ov, {state: p.jurisdiction.state || l.state, district: p.jurisdiction.district || p.district || '', office: p.jurisdiction.office || '', circle: p.jurisdiction.circle || '', reason: ''});
 }
 onMounted(load);
+// D12: the minimum-wage zone is a pick-list where the state's zones are known
+// (organisation rates and the built-in table), free text otherwise.
+const mwZones = ref({});
+onMounted(async () => { try { mwZones.value = (await api('/masters/mw_rates'))?.zones || {}; } catch { mwZones.value = {}; } });
+// Leaving the zone blank keeps the recorded zone (server rule); removing it
+// is an explicit action.
+const clearZone = ref(false);
+function removeZone() { f.mw_zone = ''; clearZone.value = true; }
+const zoneOptions = computed(() => {
+  const st = (f.state || '').trim().toLowerCase();
+  const k = Object.keys(mwZones.value).find(x => x.toLowerCase() === st);
+  return k ? mwZones.value[k] : [];
+});
 const toggle = (list, v, on) => { const s = new Set(f[list]); on ? s.add(v) : s.delete(v); f[list] = [...s]; };
 const expectedRegs = computed(() => [...new Set(f.establishment_types.flatMap(t => meta.value?.type_registrations?.[t] || []))]);
-const regKeys = computed(() => [...new Set([...expectedRegs.value, ...Object.keys(f.registrations), 'pf_code', 'esi_code'])]);
+const regKeys = computed(() => [...new Set([...expectedRegs.value, ...Object.keys(f.registrations), 'pf_code', 'esi_code', 'lin'])]);
 const otherRegKeys = computed(() => (meta.value?.registration_keys || []).filter(k => !regKeys.value.includes(k)));
 const newReg = ref('');
 
 function body() {
   const b = {...f, contractors: has('contractor_site') ? f.contractors.map(c => ({...c, max_workers: Number(c.max_workers) || 0})) : [],
     bocw: has('bocw_site') ? {...f.bocw} : null, ismw: has('ismw') ? {...f.ismw} : null};
+  if (clearZone.value && !f.mw_zone.trim()) b.clear_mw_zone = true;
   return b;
 }
 function check() {
@@ -137,7 +153,7 @@ const conf = c => c >= 70 ? ['High', 'r-ok'] : c >= 40 ? ['Medium', 'r-warn'] : 
             <label class="r-field"><span>State *</span><select id="ld-state" v-model="f.state" :disabled="!manage"><option value="">Choose…</option><option v-for="s in meta.states" :key="s" :value="s">{{ s }}</option></select></label>
             <label class="r-field"><span>District</span><input id="ld-district" v-model="f.district" :disabled="!manage" /></label>
             <label class="r-field"><span>City *</span><input id="ld-city" v-model="f.city" :disabled="!manage" /></label>
-            <label class="r-field"><span>Minimum-wage zone</span><input id="ld-mwz" v-model="f.mw_zone" placeholder="As notified, e.g. Zone I" :disabled="!manage" /></label>
+            <label class="r-field"><span>Minimum-wage zone</span><input id="ld-mwz" v-model="f.mw_zone" placeholder="As notified, e.g. Zone I" :disabled="!manage" list="ld-mwz-list" data-test="mw-zone-input" /><datalist id="ld-mwz-list"><option v-for="z in zoneOptions" :key="z" :value="z" data-test="mw-zone-option" /></datalist><small class="r-small r-muted" data-test="mw-zone-helper">{{ MW_ZONE_HELPER }}</small><button v-if="manage && loc?.profile?.mw_zone && !clearZone" type="button" class="r-btn r-sm r-ghost" data-test="mw-zone-remove" @click="removeZone">Remove zone</button><small v-if="clearZone" class="r-small r-muted" data-test="mw-zone-cleared">The zone is removed when you save.</small></label>
             <label v-if="meta.establishments?.length" class="r-field"><span>Establishment</span><select id="ld-est-id" v-model="f.establishment_id" :disabled="!manage"><option value="">None</option><option v-for="e in meta.establishments" :key="e.id" :value="e.id">{{ e.code }} · {{ e.name }}</option></select></label>
           </div>
           <label class="r-field r-section-sm"><span>Address</span><textarea id="ld-address" v-model="f.address" rows="2" :disabled="!manage"></textarea></label>
@@ -200,7 +216,7 @@ const conf = c => c >= 70 ? ['High', 'r-ok'] : c >= 40 ? ['Medium', 'r-warn'] : 
           <div class="r-table-wrap" tabindex="0" role="region" aria-label="Registrations"><table class="r-table o-grid-input">
             <thead><tr><th scope="col">Registration</th><th scope="col">Number</th><th scope="col">Valid to</th></tr></thead>
             <tbody><tr v-for="k in regKeys" :key="k"><td>{{ regLabel(k) }}<span v-if="expectedRegs.includes(k)" class="o-sub">Expected for this type</span></td>
-              <td><input v-model="f.registrations[k]" :aria-label="regLabel(k)" :disabled="!manage" /></td><td><input v-model="f.registration_valid_to[k]" type="date" :aria-label="regLabel(k) + ' valid to'" :disabled="!manage" /></td></tr></tbody>
+              <td><input v-model="f.registrations[k]" :aria-label="regLabel(k)" :disabled="!manage" :maxlength="k === 'lin' ? 80 : null" :placeholder="k === 'lin' ? LIN_PLACEHOLDER : null" :data-test="k === 'lin' ? 'lin-input' : null" /><small v-if="k === 'lin'" class="r-hint" data-test="lin-hint">{{ LIN_HINT }}</small></td><td><input v-model="f.registration_valid_to[k]" type="date" :aria-label="regLabel(k) + ' valid to'" :disabled="!manage" /></td></tr></tbody>
           </table></div>
           <div v-if="manage && otherRegKeys.length" class="r-row r-section-sm"><select v-model="newReg" aria-label="Add a registration"><option value="">Add another registration…</option><option v-for="k in otherRegKeys" :key="k" :value="k">{{ regLabel(k) }}</option></select>
             <button type="button" class="r-btn r-sm" :disabled="!newReg" @click="f.registrations[newReg] = ''; newReg = ''">Add</button></div>

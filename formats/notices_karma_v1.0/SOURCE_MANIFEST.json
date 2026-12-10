@@ -5,8 +5,8 @@
  "source_archive_folder": "6e5b98d1-Karma_Abstracts_Notices_Pack_v1.0/Abstracts_Notices",
  "source_sha256sums_sha256": "8bcf3979502c10d95edaadbee63c7dcf4fa45d469d9176335b83274e480a5557",
  "copied": "MailMerge_Templates/, Blank_Pack/, CATALOG.csv, INDEX.xlsx, NOTICE_CROSSWALK.csv and README_User_Guide.md unchanged (verified against the pack's SHA256SUMS.txt). Not copied: Sample_Output/ (fictitious demonstration set), QA_REPORT.csv / QA/, tools/ (never executed; its applicability and merge logic is reimplemented in backend/notices), MASTER_TEMPLATE.xlsx (its Holiday_Calendar_2026 sheet is encoded in holiday_calendar_2026.json by tools/notices_pack/convert_pack.py), README_User_Guide.pdf, SHA256SUMS.txt and the ZIP.",
- "file_count": 286,
- "total_bytes": 19594121,
+ "file_count": 289,
+ "total_bytes": 19606495,
  "files": [
   {
    "path": "Blank_Pack/Continuing_Acts/Central/POSH_Act_2013/English/CA-CEN-POSH-01_s19b_Notice_Penal_Consequences_and_IC_EN_A3_poster.pdf",
@@ -1197,12 +1197,6 @@
    "pack_sha256_verified": true
   },
   {
-   "path": "CATALOG.csv",
-   "sha256": "1e7b7912844be9e33d6cc43a717e16ef821de65a8a9e5f27a5556cd7e3fe34e8",
-   "size": 226669,
-   "pack_sha256_verified": true
-  },
-  {
    "path": "INDEX.xlsx",
    "sha256": "5fd99f8d292fd14e086a28deb83718ced6b3ee6db1c2512f18bb4bf447f2e26d",
    "size": 142506,
@@ -1708,20 +1702,44 @@
   },
   {
    "path": "NOTICE_CROSSWALK.csv",
-   "sha256": "8377003c84da45fc29b9a7d62a3995a6f86bbceaf5123952f64e6ed00498c4d2",
-   "size": 135492,
-   "pack_sha256_verified": true
+   "sha256": "0956c63ee8e29456cdf7dbe36175782d223d406a0fad6cfd3270ab033f3e1943",
+   "size": 135580,
+   "pack_sha256_verified": false
   },
   {
    "path": "README_User_Guide.md",
-   "sha256": "062d6b48662b598f6d0d1223214633c4c836aa6b8fd984a7d89f6912798e4eef",
-   "size": 10997,
-   "pack_sha256_verified": true
+   "sha256": "4dd45804250645aa162c7026bf150f6de131c29efb07f5cf39cdbb4a9e591c8c",
+   "size": 11252,
+   "pack_sha256_verified": false
   },
   {
    "path": "holiday_calendar_2026.json",
    "sha256": "3c4b915c039b32cabdcd8fbac861f2de102e61e9a60cd694a17945f9b423f0d2",
    "size": 95597,
+   "pack_sha256_verified": false
+  },
+  {
+   "path": "CATALOG.csv",
+   "sha256": "6041c0cec5aef9d554f17f974e3a98095ce10eb5a44c1d2be1174d8d041008e0",
+   "size": 229238,
+   "pack_sha256_verified": false
+  },
+  {
+   "path": "MailMerge_Templates/Continuing_Acts/Karnataka/KSCE_Rules_1963/English/ST-KA-SE-01_Form_P_Notice_of_Weekly_Holiday_EN_A4_MERGE.docx",
+   "sha256": "6919e0de4506062b8a0d3b08921f6d1fa6bde39e1de2fec2d798cb39e2c92e4d",
+   "size": 3214,
+   "pack_sha256_verified": false
+  },
+  {
+   "path": "MailMerge_Templates/Continuing_Acts/Gujarat/GJ_Shops_Establishments_Rules_2020/English/ST-GJ-SE-01_Form_K_Notice_of_Weekly_Holiday_EN_A4_MERGE.docx",
+   "sha256": "e4938639b0f3a34b585fe3f8f9151c9da02da5ccea6b8b350c9ecdf5e5625622",
+   "size": 3229,
+   "pack_sha256_verified": false
+  },
+  {
+   "path": "MailMerge_Templates/Continuing_Acts/Telangana/TS_Shops_Establishments_Rules_1990/English/ST-TS-SE-01_Form_XXIV_Notice_of_Weekly_Holiday_EN_A4_MERGE.docx",
+   "sha256": "e8ea79addb10a801e57aeb6b1273a0fc4be7f41fc68399e16b38eada535e5fcf",
+   "size": 3019,
    "pack_sha256_verified": false
   }
  ]

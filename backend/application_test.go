@@ -341,6 +341,7 @@ func TestApplicationIndependentReviewAndExactHash(t *testing.T) {
 }
 
 func TestApplicationRealRendererSyntheticSequence(t *testing.T) {
+	requireDraftRenderer(t)
 	f := newAppFixture(t)
 	svc, e := access.New(access.Config{Issuer: "fixture", Audience: "fixture", Adapter: f, Directory: f, Assurance: access.StrictAssurance{MaxAge: time.Hour}})
 	if e != nil {

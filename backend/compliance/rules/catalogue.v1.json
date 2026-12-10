@@ -19,7 +19,8 @@
     "register_blocking": true,
     "registers_blocked": [
      "ALL"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide and map employee_id in employee master.",
    "owner": {
@@ -100,7 +101,8 @@
     "register_blocking": true,
     "registers_blocked": [
      "ALL"
-    ]
+    ],
+    "withholds_register": true
    },
    "fix_hint": "Provide and map employee_name in employee master.",
    "owner": {
@@ -177,7 +179,8 @@
     "register_blocking": false,
     "registers_blocked": [
      "State-specific registers"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide and map establishment_code.",
    "owner": {
@@ -264,7 +267,8 @@
     "register_blocking": false,
     "registers_blocked": [
      "ALL state-specific"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide and map work_state.",
    "owner": {
@@ -363,7 +367,8 @@
     "registers_blocked": [
      "Employment Register",
      "Service Certificate"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide DOJ.",
    "owner": {
@@ -460,7 +465,8 @@
     "registers_blocked": [
      "Equal Remuneration",
      "Employment"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide gender (M/F/O).",
    "owner": {
@@ -559,7 +565,8 @@
     "registers_blocked": [
      "Employment",
      "Wage Register"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide father or spouse name.",
    "owner": {
@@ -669,7 +676,8 @@
     "registers_blocked": [
      "Employment",
      "MW Registers"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide designation.",
    "owner": {
@@ -776,7 +784,8 @@
     "registers_blocked": [
      "Employment",
      "Factory Registers"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide department.",
    "owner": {
@@ -880,7 +889,8 @@
     "active": true,
     "stop_run": false,
     "register_blocking": false,
-    "registers_blocked": []
+    "registers_blocked": [],
+    "advisory_only": true
    },
    "fix_hint": "Provide valid 10-char PAN.",
    "owner": {
@@ -986,7 +996,8 @@
     "register_blocking": false,
     "registers_blocked": [
      "PF Register"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide valid 12-digit UAN.",
    "owner": {
@@ -1092,7 +1103,8 @@
     "register_blocking": false,
     "registers_blocked": [
      "ESI Register"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide ESIC IP number.",
    "owner": {
@@ -1202,7 +1214,8 @@
     "register_blocking": false,
     "registers_blocked": [
      "Wage Register"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide bank account number.",
    "owner": {
@@ -1306,7 +1319,8 @@
     "active": true,
     "stop_run": false,
     "register_blocking": false,
-    "registers_blocked": []
+    "registers_blocked": [],
+    "advisory_only": true
    },
    "fix_hint": "Provide 10-digit mobile.",
    "owner": {
@@ -1410,7 +1424,8 @@
     "active": true,
     "stop_run": false,
     "register_blocking": true,
-    "registers_blocked": []
+    "registers_blocked": [],
+    "advisory_only": true
    },
    "fix_hint": "Verify PAN uniqueness.",
    "owner": {
@@ -1523,7 +1538,8 @@
     "register_blocking": true,
     "registers_blocked": [
      "PF Register"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Verify UAN uniqueness.",
    "owner": {
@@ -1636,7 +1652,8 @@
     "register_blocking": true,
     "registers_blocked": [
      "ESI Register"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Verify ESIC uniqueness.",
    "owner": {
@@ -1759,7 +1776,8 @@
     "register_blocking": true,
     "registers_blocked": [
      "Wage Register"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Verify bank account.",
    "owner": {
@@ -4467,7 +4485,8 @@
     "active": true,
     "stop_run": false,
     "register_blocking": false,
-    "registers_blocked": []
+    "registers_blocked": [],
+    "advisory_only": true
    },
    "fix_hint": "Provide bank account or correct mode.",
    "owner": {
@@ -5322,7 +5341,8 @@
     "register_blocking": true,
     "registers_blocked": [
      "PF Register"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide UAN.",
    "owner": {
@@ -5457,7 +5477,8 @@
     "register_blocking": false,
     "registers_blocked": [
      "PF Register"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Correct UAN to 12 digits.",
    "owner": {
@@ -8391,7 +8412,7 @@
     }
    ],
    "owner_flags_source": "latest",
-   "legal_ref": "State S&E Acts (earned leave); owner Leave Policy Matrix",
+   "legal_ref": "State S&E Acts (earned leave), per-state section in rules/leave_acts.v1.json; owner Leave Policy Matrix where the Act was not found",
    "provenance": {
     "source": "Owner validation rule library: Latest/validation_rules.xlsx row 55",
     "status": "owner_supplied_unverified",
@@ -8401,7 +8422,9 @@
    "effective_to": "",
    "inputs": [
     "month.leave_earned",
-    "loc.state"
+    "month.days_worked",
+    "loc.state",
+    "loc.type"
    ],
    "params": [
     "leave.v2"
@@ -8417,7 +8440,7 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "Shop/commercial locations only (factories: LEAVE-002). Configured accrual = the state's earned-leave basis from the Act-verified overlay rules/leave_acts.v1.json over the owner Leave Policy Matrix (leave.v2): per days worked → floor(days_worked ÷ N) (e.g. 1 per 20, Rajasthan 1 per 12); per year → annual days ÷ 12. A blank leave_earned with days worked raises the advisory when at least one day is due. Karnataka and Maharashtra are checked by STAT-106 / STAT-107. States with no rate configured (no annual or per-days basis) are not checked. The Act's annual qualifying days (e.g. 240) are stored but not applied on monthly records."
   },
   {
    "id": "LEAV-085",
@@ -10555,7 +10578,7 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "floor(days_worked ÷ 20) per Karnataka S&CE Act s.15; a blank leave_earned with days worked raises the advisory when at least one day is due."
   },
   {
    "id": "STAT-107",
@@ -10589,7 +10612,7 @@
     "applies_to": "monthly",
     "condition_type": "cross_field",
     "fields_used": "el_credit, service_days",
-    "logic": "EL credit not per MH rules (21 days/year)",
+    "logic": "EL credit below 1 day per 20 days worked (MH S&E; owner instruction 10 Dec 2026, replaces 21 days/year); flagged when days worked is present and EL credit is not supplied",
     "message": "MH EL accrual mismatch",
     "fix_hint": "Verify MH leave policy.",
     "registers_blocked": "MH Leave Register",
@@ -10615,10 +10638,11 @@
    "effective_to": "",
    "inputs": [
     "month.leave_earned",
+    "month.days_worked",
     "loc.state"
    ],
    "params": [
-    "leave.mh_el_days_per_year"
+    "leave.mh_el_days_per_day"
    ],
    "applies_when": {
     "state_scope": "Maharashtra",
@@ -12378,7 +12402,8 @@
     "active": true,
     "stop_run": false,
     "register_blocking": false,
-    "registers_blocked": []
+    "registers_blocked": [],
+    "advisory_only": true
    },
    "implementation_status": "implemented"
   },
@@ -12413,7 +12438,8 @@
     "active": true,
     "stop_run": false,
     "register_blocking": false,
-    "registers_blocked": []
+    "registers_blocked": [],
+    "advisory_only": true
    },
    "implementation_status": "implemented"
   },
@@ -12447,7 +12473,8 @@
     "active": true,
     "stop_run": false,
     "register_blocking": false,
-    "registers_blocked": []
+    "registers_blocked": [],
+    "advisory_only": true
    },
    "implementation_status": "implemented"
   },
@@ -12480,7 +12507,8 @@
     "active": true,
     "stop_run": false,
     "register_blocking": false,
-    "registers_blocked": []
+    "registers_blocked": [],
+    "advisory_only": true
    },
    "implementation_status": "implemented"
   },
@@ -12513,7 +12541,8 @@
     "active": true,
     "stop_run": false,
     "register_blocking": false,
-    "registers_blocked": []
+    "registers_blocked": [],
+    "advisory_only": true
    },
    "implementation_status": "implemented"
   },
@@ -17875,7 +17904,8 @@
     "active": true,
     "stop_run": false,
     "register_blocking": false,
-    "registers_blocked": []
+    "registers_blocked": [],
+    "advisory_only": true
    },
    "implementation_status": "implemented"
   },
@@ -18046,9 +18076,45 @@
     "active": true,
     "stop_run": false,
     "register_blocking": false,
-    "registers_blocked": []
+    "registers_blocked": [],
+    "advisory_only": true
    },
    "fix_hint": "If z+ or I+ is a typing error, correct it in the file and upload again. If the client keeps that mark, leave it. The register still prints it.",
+   "implementation_status": "implemented"
+  },
+  {
+   "id": "DQ-016",
+   "family": "data_quality",
+   "title": "Upload value adjusted or not read",
+   "description": "The upload was not rejected for a value in a column that is not structural. A date followed by a half-day marker, a time or other text keeps its date; money or days written to more than two places are rounded to paise; a rupee sign or grouping comma is removed; a blank or work-from-home location is placed on the establishment that keeps the person's records; a value that could not be read is treated as not supplied. Each such value is listed here so it can be checked.",
+   "tier": "free",
+   "severity": "warning",
+   "legal_ref": "Records data integrity (intake notes). Not a statutory requirement.",
+   "provenance": {
+    "source": "Records data-integrity rule",
+    "status": "engineering_default",
+    "note": "Intake notes recorded when the upload was read."
+   },
+   "effective_from": "",
+   "effective_to": "",
+   "inputs": [
+    "dataset.intake_notes"
+   ],
+   "params": [],
+   "applies_when": {},
+   "unchecked_reason": "not checked: {reason}",
+   "not_applicable_reason": "no intake notes",
+   "impl": "ruleDQ016",
+   "origin": "records_extension",
+   "exception_bucket": "Identity/Master",
+   "flags": {
+    "active": true,
+    "stop_run": false,
+    "register_blocking": false,
+    "registers_blocked": [],
+    "advisory_only": true
+   },
+   "fix_hint": "Check the value against the client's file. If the reading is right, nothing needs to be done. Otherwise correct the file and upload again.",
    "implementation_status": "implemented"
   }
  ]

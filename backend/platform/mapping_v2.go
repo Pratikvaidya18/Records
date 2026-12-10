@@ -878,8 +878,28 @@ func (s *Server) convertFiles(w http.ResponseWriter, a *authCtx, files []mapFile
 		}
 	}
 	multi := len(files) > 1
+	var notes []uploadError
+	if pu != nil {
+		notes = pu.notes
+	}
 	for i := range errs {
-		x := &errs[i]
+		mapToOrigin(&errs[i], origins, files, multi)
+	}
+	for i := range notes {
+		mapToOrigin(&notes[i], origins, files, multi)
+	}
+	errs = append(berrs, errs...)
+	if len(errs) > 0 {
+		return &apiError{Status: http.StatusUnprocessableEntity, Code: "invalid_upload", Msg: "the mapped file has " + itoa(len(errs)) + " problem(s); nothing was saved",
+			Extra: map[string]any{"errors": errs, "notes": notes}}
+	}
+	return s.saveMapped(w, a, files, name, templateID, templateVersion, dryRun, provNote, pu, notes)
+}
+
+// mapToOrigin points an error or note at the client's own file, row and
+// column instead of the canonical sheet.
+func mapToOrigin(x *uploadError, origins map[string][]mapRowOrigin, files []mapFile, multi bool) {
+	{
 		field := x.Column
 		var co mapCellOrigin
 		if o := origins[x.Sheet]; x.Row >= 2 && x.Row-2 < len(o) {
@@ -906,11 +926,10 @@ func (s *Server) convertFiles(w http.ResponseWriter, a *authCtx, files []mapFile
 		x.Message = x.Message + " (field " + field + ")"
 		x.Sheet, x.Row, x.Column = co.sheet, co.row, co.header
 	}
-	errs = append(berrs, errs...)
-	if len(errs) > 0 {
-		return &apiError{Status: http.StatusUnprocessableEntity, Code: "invalid_upload", Msg: "the mapped file has " + itoa(len(errs)) + " problem(s); nothing was saved",
-			Extra: map[string]any{"errors": errs}}
-	}
+}
+
+func (s *Server) saveMapped(w http.ResponseWriter, a *authCtx, files []mapFile, name, templateID string, templateVersion int, dryRun bool, provNote string, pu *parsedUpload, notes []uploadError) *apiError {
+	multi := len(files) > 1
 	if a.scoped() {
 		for _, m := range pu.months {
 			if !a.inScope(m.LocationID) {
@@ -924,7 +943,7 @@ func (s *Server) convertFiles(w http.ResponseWriter, a *authCtx, files []mapFile
 	}
 	summary := map[string]any{"employees": len(pu.employees), "month_records": len(pu.months), "periods": sortedPeriods(pu.months), "rows": rows, "files": len(files)}
 	if dryRun {
-		writeJSON(w, http.StatusOK, map[string]any{"valid": true, "summary": summary})
+		writeJSON(w, http.StatusOK, map[string]any{"valid": true, "summary": summary, "notes": intakeNotes(notes)})
 		return nil
 	}
 	ms := files[0].ms
@@ -967,7 +986,7 @@ func (s *Server) convertFiles(w http.ResponseWriter, a *authCtx, files []mapFile
 		return e
 	}
 	ds := workforce.Dataset{ID: newID("ds_"), OrgID: a.Org.ID, Name: name, Origin: "upload", Periods: sortedPeriods(pu.months),
-		Employees: pu.employees, Months: pu.months, SourceHash: "sha256:" + src, CreatedAt: s.now(), Provenance: prov}
+		Employees: pu.employees, Months: pu.months, SourceHash: "sha256:" + src, CreatedAt: s.now(), Provenance: prov, IntakeNotes: intakeNotes(notes)}
 	if err := s.repo.PutDataset(ds); err != nil {
 		return repoErr(err)
 	}
@@ -977,7 +996,7 @@ func (s *Server) convertFiles(w http.ResponseWriter, a *authCtx, files []mapFile
 		x.Cells = nil // the client cells are no longer needed
 		_ = s.repo.PutMappingSession(x)
 	}
-	writeJSON(w, http.StatusCreated, map[string]any{"dataset": summarise(ds), "summary": summary})
+	writeJSON(w, http.StatusCreated, map[string]any{"dataset": summarise(ds), "summary": summary, "notes": intakeNotes(notes)})
 	return nil
 }
 

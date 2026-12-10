@@ -26,6 +26,7 @@ type rfx struct {
 	periods []string // dataset's declared periods
 	scope   []string // periods passed to Validate (nil = all)
 	origin  string
+	notes   []workforce.IntakeNote // dataset intake notes (DQ-016)
 }
 
 // rBase: one Karnataka shop (Zone I), two employees (M, F) with complete
@@ -123,6 +124,7 @@ func (f *rfx) run(t *testing.T) workforce.ValidationReport {
 	}
 	d := ds(f.emps, f.months...)
 	d.Origin = f.origin
+	d.IntakeNotes = f.notes
 	if d.Origin == "" {
 		d.Origin = "upload"
 	}
@@ -315,7 +317,7 @@ var rcRcases = []rcase{
 }
 
 func TestRuleCases(t *testing.T) {
-	all := append(append(append(append(append(append([]rcase{}, rcRcases...), rcRcases2...), rcRcases3...), rcRcases4...), rcRcasesWages...), rcRcasesBlood...)
+	all := append(append(append(append(append(append(append([]rcase{}, rcRcases...), rcRcases2...), rcRcases3...), rcRcases4...), rcRcasesWages...), rcRcasesBlood...), rcRcasesIntake...)
 	for _, c := range all {
 		c := c
 		t.Run(c.rule+"/"+c.name, func(t *testing.T) {
@@ -349,7 +351,7 @@ func TestRuleCases(t *testing.T) {
 
 // TestRuleCoverage: every runnable rule has a passing and a failing case.
 func TestRuleCoverage(t *testing.T) {
-	all := append(append(append(append(append(append([]rcase{}, rcRcases...), rcRcases2...), rcRcases3...), rcRcases4...), rcRcasesWages...), rcRcasesBlood...)
+	all := append(append(append(append(append(append(append([]rcase{}, rcRcases...), rcRcases2...), rcRcases3...), rcRcases4...), rcRcasesWages...), rcRcasesBlood...), rcRcasesIntake...)
 	pass, fail := map[string]bool{}, map[string]bool{}
 	for _, c := range all {
 		if _, ok := ruleByID[c.rule]; !ok {
@@ -590,7 +592,7 @@ func TestRuleTablesLoad(t *testing.T) {
 	if cur == nil || cur.Employee == nil || *cur.Employee != 25 || fmt.Sprint(cur.DeductionMonths) != "[6 12]" {
 		t.Errorf("MH LWF %+v", cur)
 	}
-	if lp := ruleLeaveFor("Karnataka"); lp == nil || lp.EarnedLeave == nil || *lp.EarnedLeave != 18 {
+	if lp := ruleLeaveFor("Karnataka"); lp == nil || lp.DaysPerLeaveDay != "20" || !lp.ActVerified {
 		t.Errorf("KA leave %+v", lp)
 	}
 	if n := ruleNFHFor("Karnataka"); n == nil || len(n.FixedDates) == 0 {

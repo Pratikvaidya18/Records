@@ -2,14 +2,14 @@
 
 Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (run `RECORDS_UPDATE_DOCS=1 go test ./compliance -run TestRuleDocs`). Do not edit by hand.
 
-**293 rules**: 130 owner rules (canonical ids from the owner's rule workbooks) and 163 Records extensions (origin `records_extension`).
+**294 rules**: 130 owner rules (canonical ids from the owner's rule workbooks) and 164 Records extensions (origin `records_extension`).
 
 | Tier | Rules in the tier | Rules a plan at this tier runs |
 |---|---|---|
-| free | 115 | 115 |
-| basic | 87 | 202 |
-| premium | 88 | 290 |
-| platinum | 3 | 293 |
+| free | 116 | 116 |
+| basic | 87 | 203 |
+| premium | 88 | 291 |
+| platinum | 3 | 294 |
 
 | Family | Rules |
 |---|---|
@@ -38,11 +38,11 @@ Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (r
 | Register completeness (`register_completeness`) | 21 |
 | Returns and reconciliation (`returns_reconciliation`) | 20 |
 | Anomalies and risk (`cross_period_anomaly`) | 9 |
-| Data quality (`data_quality`) | 20 |
+| Data quality (`data_quality`) | 21 |
 
 | Implementation status | Rules |
 |---|---|
-| implemented | 284 |
+| implemented | 285 |
 | not_applicable | 1 |
 | not_checkable | 5 |
 | payroll_engine | 3 |
@@ -50,7 +50,7 @@ Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (r
 | Rule provenance status | Rules |
 |---|---|
 | corroborated_secondary | 76 |
-| engineering_default | 85 |
+| engineering_default | 86 |
 | owner_supplied_unverified | 132 |
 
 ## Result states
@@ -60,7 +60,9 @@ Each rule reports one outcome per run: **passed** (evaluated on every applicable
 ## Owner flags
 
 * **stop_run_flag = Y** (INTE-001, INTE-002, MAPP-021, MAPP-023, PAYR-026): a starter failure is an anomaly. The register still prints, with a warning, and the anomaly is in the advisory report. A statutory check (Basic tier or above) with this flag still refuses the register it applies to.
-* **register_blocking_flag = Y**: a failure blocks the registers in `registers_blocked` (matched to formats by Act and title, e.g. "PF Register" → EPF formats) for the affected location and period; the bundle item fails with the rule id and message.
+* **register_blocking_flag = Y**: a failure blocks the registers in `registers_blocked` (matched to formats by Act and title, e.g. "PF Register" → EPF formats) for the affected location and period; the register is withheld only when the rule also has **withholds_register** (today only INTE-002, a missing employee name). Those rules are marked "withholds registers" below; print_anyway still prints them, with the anomalies advisory. Every other register-blocking flag is advisory: the failure is listed on the advisory and the register prints.
+* **advisory_only**: a data anomaly (identity, UAN, bank, intake note). It is listed on the advisory and never withholds a register, whatever its blocking flag says.
+* **Published overlays** (governance, `PUT /gov/catalogue-overrides/{ruleID}`) may change active, severity, effective dates, title, fix hint, `register_blocking` and `registers_blocked` (labels the engine can match only). `withholds_register` makes a rule withhold (it needs register_blocking and a register list) or only advise. Turning off a rule that withholds registers (register_blocking, withholds_register or active false) needs `confirm_statutory_unblock: true`; without it the API refuses the overlay and the engine ignores an unconfirmed register_blocking false. A published severity replaces the implementation's grading for every finding of the rule above info, legacy-coded checks included.
 * **active_flag = N**: listed, not run (RETN-141..143, which are also payroll-engine scope).
 * **severity "N/A (Payroll Engine)"** (RETN-141..143): reported "not applicable: payroll engine scope", never passed.
 * Rules from Rule_Library_V2 only (33) have no flag columns: they run with active Y, stop N, blocking N, and their exception bucket is derived from the rule group (marked `exception_bucket_derived` in owner_rules.v1.json).
@@ -77,24 +79,24 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 
 | ID | Origin | Family | Bucket | Title | Tier | Severity | Flags | Legal reference | Source | Provenance | Effective | Implementation | Tests | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| INTE-001 | owner | identity_master | Identity/Master | Employee identifier missing | free | critical | stop-run; blocks: ALL | Records data integrity | Latest/validation_rules.xlsx, Sheet1 row 2 | owner_supplied_unverified |  | vctx.freeChecks (check FREE_IDENTITY) | TestRuleCases/INTE-001 | implemented |
-| INTE-002 | owner | identity_master | Identity/Master | Employee name missing | free | critical | stop-run; blocks: ALL | Records data integrity | Latest/validation_rules.xlsx, Sheet1 row 3 | owner_supplied_unverified |  | ruleINTE002 | TestRuleCases/INTE-002 | implemented |
-| INTE-003 | owner | identity_master | Identity/Master | Location/site code missing | free | error |  | Records data integrity | Latest/validation_rules.xlsx, Sheet1 row 4 | owner_supplied_unverified |  | ruleINTE003 | TestRuleCases/INTE-003 | implemented |
-| INTE-004 | owner | identity_master | Identity/Master | Work state missing | free | error |  | Constitution of India First Schedule (states and union territories) | Latest/validation_rules.xlsx, Sheet1 row 5 | owner_supplied_unverified |  | ruleINTE004 | TestRuleCases/INTE-004 | implemented |
-| INTE-005 | owner | identity_master | Identity/Master | DOJ missing | free | error |  | Employee register formats (date of joining column) | Latest/validation_rules.xlsx, Sheet1 row 6 | owner_supplied_unverified |  | ruleINTE005 | TestRuleCases/INTE-005 | implemented |
-| INTE-006 | owner | identity_master | Identity/Master | Gender missing | free | error |  | Records canonical model (gender M/F/T; owner O accepted as T) | Latest/validation_rules.xlsx, Sheet1 row 7 | owner_supplied_unverified |  | ruleINTE006 | TestRuleCases/INTE-006 | implemented |
-| INTE-007 | owner | identity_master | Identity/Master | Father/Spouse name missing | free | error |  | Employee and wage register formats (father's/husband's name column) | Latest/validation_rules.xlsx, Sheet1 row 8 | owner_supplied_unverified |  | ruleINTE007 (check BASIC_REGISTER_FIELDS) | TestRuleCases/INTE-007 | implemented |
-| INTE-008 | owner | identity_master | Identity/Master | Designation missing | free | error |  | Employee and MW register formats (designation column) | Latest/validation_rules.xlsx, Sheet1 row 9 | owner_supplied_unverified |  | ruleINTE008 | TestRuleCases/INTE-008 | implemented |
-| INTE-009 | owner | identity_master | Identity/Master | Department missing | free | error |  | Employee and factory register formats (department column) | Latest/validation_rules.xlsx, Sheet1 row 10 | owner_supplied_unverified |  | ruleINTE009 | TestRuleCases/INTE-009 | implemented |
-| INTE-010 | owner | identity_master | Identity/Master | PAN missing or invalid | free | warning |  | Income-tax Act 1961 s.139A (PAN format) | Latest/validation_rules.xlsx, Sheet1 row 11 | owner_supplied_unverified |  | ruleINTE010 | TestRuleCases/INTE-010 | implemented |
-| INTE-011 | owner | identity_master | Identity/Master | UAN missing or invalid | free | error |  | EPF Scheme 1952 para 36B (UAN) | Latest/validation_rules.xlsx, Sheet1 row 12 | owner_supplied_unverified |  | ruleINTE011 | TestRuleCases/INTE-011 | implemented |
-| INTE-012 | owner | identity_master | Identity/Master | ESIC IP number missing | free | error |  | ESI Act 1948 s.2(14) | Latest/validation_rules.xlsx, Sheet1 row 13 | owner_supplied_unverified |  | ruleINTE012 | TestRuleCases/INTE-012 | implemented |
-| INTE-013 | owner | identity_master | Identity/Master | Bank account missing | free | warning |  | Code on Wages 2019 s.15 (bank payment); wage register formats | Latest/validation_rules.xlsx, Sheet1 row 14 | owner_supplied_unverified |  | ruleINTE013 | TestRuleCases/INTE-013 | implemented |
-| INTE-014 | owner | identity_master | Identity/Master | Mobile number missing/invalid | free | error |  | Employee register formats (mobile) | Latest/validation_rules.xlsx, Sheet1 row 15 | owner_supplied_unverified |  | ruleINTE014 | TestRuleCases/INTE-014 | implemented |
-| INTE-015 | owner | identity_master | Identity/Master | Duplicate PAN detected | free | error | blocks:  | Income-tax Act 1961 s.139A(7) | Latest/validation_rules.xlsx, Sheet1 row 16 | owner_supplied_unverified |  | ruleINTE015 | TestRuleCases/INTE-015 | implemented |
-| INTE-016 | owner | identity_master | Identity/Master | Duplicate UAN detected | free | error | blocks: PF Register | EPF Scheme 1952 para 36B (one UAN per member) | Latest/validation_rules.xlsx, Sheet1 row 17 | owner_supplied_unverified |  | ruleINTE016 | TestRuleCases/INTE-016 | implemented |
-| INTE-017 | owner | identity_master | Identity/Master | Duplicate ESIC IP | free | error | blocks: ESI Register | ESI (General) Regulations reg. 11 | Latest/validation_rules.xlsx, Sheet1 row 18 | owner_supplied_unverified |  | ruleINTE017 | TestRuleCases/INTE-017 | implemented |
-| INTE-018 | owner | identity_master | Identity/Master | Duplicate bank account | free | error | blocks: Wage Register | Code on Wages 2019 s.15 | Latest/validation_rules.xlsx, Sheet1 row 19 | owner_supplied_unverified |  | ruleINTE018 | TestRuleCases/INTE-018 | implemented |
+| INTE-001 | owner | identity_master | Identity/Master | Employee identifier missing | free | critical | stop-run; blocks: ALL; advisory-only | Records data integrity | Latest/validation_rules.xlsx, Sheet1 row 2 | owner_supplied_unverified |  | vctx.freeChecks (check FREE_IDENTITY) | TestRuleCases/INTE-001 | implemented |
+| INTE-002 | owner | identity_master | Identity/Master | Employee name missing | free | critical | stop-run; blocks: ALL; withholds registers | Records data integrity | Latest/validation_rules.xlsx, Sheet1 row 3 | owner_supplied_unverified |  | ruleINTE002 | TestRuleCases/INTE-002 | implemented |
+| INTE-003 | owner | identity_master | Identity/Master | Location/site code missing | free | error | advisory-only | Records data integrity | Latest/validation_rules.xlsx, Sheet1 row 4 | owner_supplied_unverified |  | ruleINTE003 | TestRuleCases/INTE-003 | implemented |
+| INTE-004 | owner | identity_master | Identity/Master | Work state missing | free | error | advisory-only | Constitution of India First Schedule (states and union territories) | Latest/validation_rules.xlsx, Sheet1 row 5 | owner_supplied_unverified |  | ruleINTE004 | TestRuleCases/INTE-004 | implemented |
+| INTE-005 | owner | identity_master | Identity/Master | DOJ missing | free | error | advisory-only | Employee register formats (date of joining column) | Latest/validation_rules.xlsx, Sheet1 row 6 | owner_supplied_unverified |  | ruleINTE005 | TestRuleCases/INTE-005 | implemented |
+| INTE-006 | owner | identity_master | Identity/Master | Gender missing | free | error | advisory-only | Records canonical model (gender M/F/T; owner O accepted as T) | Latest/validation_rules.xlsx, Sheet1 row 7 | owner_supplied_unverified |  | ruleINTE006 | TestRuleCases/INTE-006 | implemented |
+| INTE-007 | owner | identity_master | Identity/Master | Father/Spouse name missing | free | error | advisory-only | Employee and wage register formats (father's/husband's name column) | Latest/validation_rules.xlsx, Sheet1 row 8 | owner_supplied_unverified |  | ruleINTE007 (check BASIC_REGISTER_FIELDS) | TestRuleCases/INTE-007 | implemented |
+| INTE-008 | owner | identity_master | Identity/Master | Designation missing | free | error | advisory-only | Employee and MW register formats (designation column) | Latest/validation_rules.xlsx, Sheet1 row 9 | owner_supplied_unverified |  | ruleINTE008 | TestRuleCases/INTE-008 | implemented |
+| INTE-009 | owner | identity_master | Identity/Master | Department missing | free | error | advisory-only | Employee and factory register formats (department column) | Latest/validation_rules.xlsx, Sheet1 row 10 | owner_supplied_unverified |  | ruleINTE009 | TestRuleCases/INTE-009 | implemented |
+| INTE-010 | owner | identity_master | Identity/Master | PAN missing or invalid | free | warning | advisory-only | Income-tax Act 1961 s.139A (PAN format) | Latest/validation_rules.xlsx, Sheet1 row 11 | owner_supplied_unverified |  | ruleINTE010 | TestRuleCases/INTE-010 | implemented |
+| INTE-011 | owner | identity_master | Identity/Master | UAN missing or invalid | free | error | advisory-only | EPF Scheme 1952 para 36B (UAN) | Latest/validation_rules.xlsx, Sheet1 row 12 | owner_supplied_unverified |  | ruleINTE011 | TestRuleCases/INTE-011 | implemented |
+| INTE-012 | owner | identity_master | Identity/Master | ESIC IP number missing | free | error | advisory-only | ESI Act 1948 s.2(14) | Latest/validation_rules.xlsx, Sheet1 row 13 | owner_supplied_unverified |  | ruleINTE012 | TestRuleCases/INTE-012 | implemented |
+| INTE-013 | owner | identity_master | Identity/Master | Bank account missing | free | warning | advisory-only | Code on Wages 2019 s.15 (bank payment); wage register formats | Latest/validation_rules.xlsx, Sheet1 row 14 | owner_supplied_unverified |  | ruleINTE013 | TestRuleCases/INTE-013 | implemented |
+| INTE-014 | owner | identity_master | Identity/Master | Mobile number missing/invalid | free | error | advisory-only | Employee register formats (mobile) | Latest/validation_rules.xlsx, Sheet1 row 15 | owner_supplied_unverified |  | ruleINTE014 | TestRuleCases/INTE-014 | implemented |
+| INTE-015 | owner | identity_master | Identity/Master | Duplicate PAN detected | free | error | blocks: ; advisory-only | Income-tax Act 1961 s.139A(7) | Latest/validation_rules.xlsx, Sheet1 row 16 | owner_supplied_unverified |  | ruleINTE015 | TestRuleCases/INTE-015 | implemented |
+| INTE-016 | owner | identity_master | Identity/Master | Duplicate UAN detected | free | error | blocks: PF Register; advisory-only | EPF Scheme 1952 para 36B (one UAN per member) | Latest/validation_rules.xlsx, Sheet1 row 17 | owner_supplied_unverified |  | ruleINTE016 | TestRuleCases/INTE-016 | implemented |
+| INTE-017 | owner | identity_master | Identity/Master | Duplicate ESIC IP | free | error | blocks: ESI Register; advisory-only | ESI (General) Regulations reg. 11 | Latest/validation_rules.xlsx, Sheet1 row 18 | owner_supplied_unverified |  | ruleINTE017 | TestRuleCases/INTE-017 | implemented |
+| INTE-018 | owner | identity_master | Identity/Master | Duplicate bank account | free | error | blocks: Wage Register; advisory-only | Code on Wages 2019 s.15 | Latest/validation_rules.xlsx, Sheet1 row 19 | owner_supplied_unverified |  | ruleINTE018 | TestRuleCases/INTE-018 | implemented |
 | INTE-019 | owner | logical_dates | Identity/Master | Exit date before joining date | free | error |  | Records data integrity | Latest/validation_rules.xlsx, Sheet1 row 20 | owner_supplied_unverified |  | ruleINTE019 | TestRuleCases/INTE-019 | implemented |
 | INTE-020 | owner | child_adolescent | Identity/Master | Possible child labour violation | free | warning |  | Factories Act 1948 s.2(c) child (<15), s.67; CALPRA 1986 s.3 | Latest/validation_rules.xlsx, Sheet1 row 21 | owner_supplied_unverified |  | ruleINTE020 | TestRuleCases/INTE-020 | implemented |
 | MAPP-021 | owner | data_quality | Mapping | Mapping profile missing | free | critical | stop-run; blocks: ALL | Records ingestion contract (V06) | Latest/validation_rules.xlsx, Sheet1 row 22 | owner_supplied_unverified |  | ruleMAPP021 | TestRuleCases/MAPP-021 | implemented |
@@ -122,7 +124,7 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 | PAYM-043 | owner | wages_payment | Payment | Payment date missing. | basic | error |  | Payment of Wages Act 1936 s.13A; Code on Wages 2019 s.50 | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 44 | owner_supplied_unverified |  | rulePAYM043 | TestRuleCases/PAYM-043 | implemented |
 | PAYM-044 | owner | wages_payment | Payment | Wages appear paid after due date (configurable). | basic | error |  | Company_Policy_Master wage_payment_due_day | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 45 | owner_supplied_unverified |  | rulePAYM044 | TestRuleCases/PAYM-044 | implemented |
 | PAYM-045 | owner | wages_payment | Payment | Payment mode missing. | basic | warning |  | Payment of Wages Act 1936 s.6; Code on Wages 2019 s.15 | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 46 | owner_supplied_unverified |  | rulePAYM045 | TestRuleCases/PAYM-045 | implemented |
-| PAYM-046 | owner | wages_payment | Payment | Bank payment indicated but bank account missing. | basic | warning |  | Code on Wages 2019 s.15 | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 47 | owner_supplied_unverified |  | rulePAYM046 | TestRuleCases/PAYM-046 | implemented |
+| PAYM-046 | owner | wages_payment | Payment | Bank payment indicated but bank account missing. | basic | warning | advisory-only | Code on Wages 2019 s.15 | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 47 | owner_supplied_unverified |  | rulePAYM046 | TestRuleCases/PAYM-046 | implemented |
 | PAYM-047 | owner | wages_payment | Payment | Cash wage payment observed for large headcount. Higher documentation risk. | basic | warning |  | Code on Wages 2019 s.15 (documentation risk) | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 48 | owner_supplied_unverified |  | rulePAYM047 | TestRuleCases/PAYM-047 | implemented |
 | ATTE-048 | owner | attendance_time | Attendance | Daily attendance missing | free | critical | blocks: Muster Roll, Attendance Register | Muster roll formats | Latest/validation_rules.xlsx, Sheet1 row 50 | owner_supplied_unverified |  | ruleATTE048 | TestRuleCases/ATTE-048 | implemented |
 | ATTE-049 | owner | attendance_time | Attendance | Attendance reconciliation failed | free | error |  | Records data integrity (muster roll vs wage register) | Latest/validation_rules.xlsx, Sheet1 row 51 | owner_supplied_unverified |  | ruleATTE049 | TestRuleCases/ATTE-049 | implemented |
@@ -131,8 +133,8 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 | ATTE-052 | owner | attendance_time | Attendance | OT hours appear inconsistent with presence days. | free | error |  | Factories Act 1948 s.64(4) (total hours a day) | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 53 | owner_supplied_unverified |  | ruleATTE052 | TestRuleCases/ATTE-052 | implemented |
 | ATTE-053 | owner | attendance_time | Attendance | Night shift allowance without shift coding. | free | warning |  | Attendance register (shift) | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 54 | owner_supplied_unverified |  | ruleATTE053 | TestRuleCases/ATTE-053 | implemented |
 | PF-054 | owner | pf_epf | PF | PF base missing | basic | critical | blocks: PF Register | EPF Scheme 1952 para 29 | Latest/validation_rules.xlsx, Sheet1 row 37 | owner_supplied_unverified |  | rulePF054 | TestRuleCases/PF-054 | implemented |
-| PF-055 | owner | pf_epf | PF | UAN missing for PF member | basic | critical | blocks: PF Register | EPF Scheme 1952 para 36B | Latest/validation_rules.xlsx, Sheet1 row 38 | owner_supplied_unverified |  | vctx.basicChecks (check BASIC_STATUTORY_IDS) | TestRuleCases/PF-055 | implemented |
-| PF-056 | owner | pf_epf | PF | UAN format invalid | basic | error |  | EPFO UAN format | Latest/validation_rules.xlsx, Sheet1 row 39 | owner_supplied_unverified |  | rulePF056 | TestRuleCases/PF-056 | implemented |
+| PF-055 | owner | pf_epf | PF | UAN missing for PF member | basic | critical | blocks: PF Register; advisory-only | EPF Scheme 1952 para 36B | Latest/validation_rules.xlsx, Sheet1 row 38 | owner_supplied_unverified |  | vctx.basicChecks (check BASIC_STATUTORY_IDS) | TestRuleCases/PF-055 | implemented |
+| PF-056 | owner | pf_epf | PF | UAN format invalid | basic | error | advisory-only | EPFO UAN format | Latest/validation_rules.xlsx, Sheet1 row 39 | owner_supplied_unverified |  | rulePF056 | TestRuleCases/PF-056 | implemented |
 | PF-057 | owner | pf_epf | PF | PF calculation mismatch | basic | error |  | EPF Scheme 1952 para 29 | Latest/validation_rules.xlsx, Sheet1 row 40 | owner_supplied_unverified |  | vctx.basicChecks (check BASIC_PF_AMOUNT) | TestRuleCases/PF-057 | implemented |
 | PF-058 | owner | pf_epf | PF | Employer PF mismatch | basic | error |  | EPF & MP Act 1952 s.6; EPS 1995 para 3 | Latest/validation_rules.xlsx, Sheet1 row 41 | owner_supplied_unverified |  | rulePF058 | TestRuleCases/PF-058 | implemented |
 | PF-059 | owner | pf_epf | PF | Basic appears unusually low vs gross with regular allowances. PF wage-base assessment risk. | basic | warning |  | EPF & MP Act s.2(b) basic wages; Supreme Court, RPFC v Vivekananda Vidyamandir (2019) | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 60 | owner_supplied_unverified |  | rulePF059 | TestRuleCases/PF-059 | implemented |
@@ -160,7 +162,7 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 | MINI-081 | owner | wages_minimum | Min Wages | MW rate master missing effective rate for this month. | premium | warning |  | State minimum-wage notifications | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 82 | owner_supplied_unverified |  | ruleMINI081 | TestRuleCases/MINI-081 | implemented |
 | LEAV-082 | owner | leave | Leave | Leave policy unmapped | premium | error |  | State S&E Acts (leave); owner Leave Policy Matrix | Latest/validation_rules.xlsx, Sheet1 row 53 | owner_supplied_unverified |  | ruleLEAV082 | TestRuleCases/LEAV-082 | implemented |
 | LEAV-083 | owner | leave | Leave | Negative leave balance | premium | error | blocks: Leave Register | Leave registers | Latest/validation_rules.xlsx, Sheet1 row 54 | owner_supplied_unverified |  | ruleLEAV083 | TestRuleCases/LEAV-083 | implemented |
-| LEAV-084 | owner | leave | Leave | Leave accrual mismatch | premium | warning |  | State S&E Acts (earned leave); owner Leave Policy Matrix | Latest/validation_rules.xlsx, Sheet1 row 55 | owner_supplied_unverified |  | ruleLEAV084 | TestRuleCases/LEAV-084 | implemented |
+| LEAV-084 | owner | leave | Leave | Leave accrual mismatch | premium | warning |  | State S&E Acts (earned leave), per-state section in rules/leave_acts.v1.json; owner Leave Policy Matrix where the Act was not found | Latest/validation_rules.xlsx, Sheet1 row 55 | owner_supplied_unverified |  | ruleLEAV084 | TestRuleCases/LEAV-084 | implemented |
 | LEAV-085 | owner | leave | Leave | Leave encashment paid without separation/annual basis. Classification risk. | premium | error |  | Company leave policy (encashment) | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 86 | owner_supplied_unverified |  | ruleLEAV085 | TestRuleCases/LEAV-085 | implemented |
 | LEAV-086 | owner | leave | Leave | Repeated monthly leave encashment detected; may be treated as regular allowance. | premium | critical |  | Company leave policy (encashment) | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 87 | owner_supplied_unverified |  | ruleLEAV086 | TestRuleCases/LEAV-086 | implemented |
 | LEAV-087 | owner | leave | Leave | Encashment days exceed available leave balance. | premium | error |  | Leave registers | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 88 | owner_supplied_unverified |  |  | TestRuleCatalogue (status) | not_checkable: leave encashment days are not captured in the canonical model (only the amount, earn.leave_encashment) |
@@ -207,11 +209,11 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 | RETN-148 | owner | returns_reconciliation | Returns | Late accident reporting | basic | error |  | ESI (General) Regulations reg. 68 (Form 12 within 24 hours) | Latest/validation_rules.xlsx, Sheet1 row 93 | owner_supplied_unverified |  | ruleRETN148 | TestRuleCases/RETN-148 | implemented |
 | RETN-149 | owner | returns_reconciliation | Returns | Gratuity forms pending | basic | critical |  | Payment of Gratuity (Central) Rules 1972 Forms F/G/H | Latest/validation_rules.xlsx, Sheet1 row 94 | owner_supplied_unverified |  | ruleRETN149 | TestRuleCases/RETN-149 (not checked case) | implemented |
 | RETN-150 | owner | returns_reconciliation | Returns | ER return data incomplete | basic | warning |  | Equal Remuneration Rules 1976 Form D | Latest/validation_rules.xlsx, Sheet1 row 95 | owner_supplied_unverified |  | ruleRETN150 | TestRuleCases/RETN-150 | implemented |
-| ID-002 | records_extension | identity_master | Identity/Master | Employee code unique in the employee master | free | error |  | Records data integrity | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleID002 | TestRuleCases/ID-002 | implemented |
-| ID-006 | records_extension | identity_master | Identity/Master | Masked Aadhaar not shared by different people | free | warning |  | Records data integrity (Aadhaar stored masked only) | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleID006 | TestRuleCases/ID-006 | implemented |
-| ID-008 | records_extension | identity_master | Identity/Master | Same person under two employee codes | free | warning |  | Records data integrity | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleID008 | TestRuleCases/ID-008 | implemented |
-| ID-011 | records_extension | identity_master | Identity/Master | Month record location matches the employee master | free | warning |  | Records data integrity | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleID011 | TestRuleCases/ID-011 | implemented |
-| ID-013 | records_extension | identity_master | Identity/Master | Father/spouse name differs from the employee's own name | free | warning |  | Records data integrity | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleID013 | TestRuleCases/ID-013 | implemented |
+| ID-002 | records_extension | identity_master | Identity/Master | Employee code unique in the employee master | free | error | advisory-only | Records data integrity | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleID002 | TestRuleCases/ID-002 | implemented |
+| ID-006 | records_extension | identity_master | Identity/Master | Masked Aadhaar not shared by different people | free | warning | advisory-only | Records data integrity (Aadhaar stored masked only) | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleID006 | TestRuleCases/ID-006 | implemented |
+| ID-008 | records_extension | identity_master | Identity/Master | Same person under two employee codes | free | warning | advisory-only | Records data integrity | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleID008 | TestRuleCases/ID-008 | implemented |
+| ID-011 | records_extension | identity_master | Identity/Master | Month record location matches the employee master | free | warning | advisory-only | Records data integrity | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleID011 | TestRuleCases/ID-011 | implemented |
+| ID-013 | records_extension | identity_master | Identity/Master | Father/spouse name differs from the employee's own name | free | warning | advisory-only | Records data integrity | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleID013 | TestRuleCases/ID-013 | implemented |
 | ARITH-001 | records_extension | arithmetic | Payroll | Gross = Σ earnings (exact to the paisa) | free | error |  | Payment of Wages Act 1936 s.13A register; Code on Wages 2019 s.50 register | Payment of Wages Act 1936 s.5/s.7 and register rules; Code on Wages 2019 ss.17–18 | engineering_default |  | vctx.freeChecks (check FREE_GROSS_SUM) | TestRuleCases/ARITH-001 | implemented |
 | ARITH-002 | records_extension | arithmetic | Payroll | Total deductions = Σ deductions | free | error |  | Payment of Wages Act 1936 s.7; Code on Wages 2019 s.18 | Payment of Wages Act 1936 s.7; Code on Wages 2019 s.18 | engineering_default |  | vctx.freeChecks (check FREE_DEDUCT_SUM) | TestRuleCases/ARITH-002 | implemented |
 | ARITH-004 | records_extension | arithmetic | Payroll | Earned component = monthly rate × days payable ÷ divisor | free | warning |  | Minimum Wages Act 1948 / Code on Wages 2019 (pro-rata of a monthly rate) | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleARITH004 | TestRuleCases/ARITH-004 | implemented |
@@ -364,12 +366,13 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 | DQ-008 | records_extension | data_quality | Mapping | Attendance codes recognised | free | error |  | Records canonical model (attendance codes) | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleDQ008 | TestRuleCases/DQ-008 | implemented |
 | DQ-009 | records_extension | data_quality | Mapping | Enumerated values valid | free | error |  | Records canonical model (enumerations) | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleDQ009 | TestRuleCases/DQ-009 | implemented |
 | DQ-010 | records_extension | data_quality | Mapping | Dates well formed (YYYY-MM-DD) | free | error |  | Records data integrity (V05: no guessed dates) | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleDQ010 | TestRuleCases/DQ-010 | implemented |
-| DQ-011 | records_extension | data_quality | Mapping | Identifier formats | free | warning |  | EPFO UAN, ESIC IP number, Income-tax PAN and RBI IFSC formats | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleDQ011 | TestRuleCases/DQ-011 | implemented |
+| DQ-011 | records_extension | data_quality | Mapping | Identifier formats | free | warning | advisory-only | EPFO UAN, ESIC IP number, Income-tax PAN and RBI IFSC formats | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleDQ011 | TestRuleCases/DQ-011 | implemented |
 | DQ-012 | records_extension | data_quality | Mapping | Aadhaar stored masked | free | critical |  | Aadhaar Act 2016 s.29; Aadhaar (Data Security) Regulations 2016; DPDP Act 2023 (minimisation) | Records privacy rule (V12) | engineering_default |  | ruleDQ012 | TestRuleCases/DQ-012 | implemented |
 | DQ-013 | records_extension | data_quality | Mapping | Month record period listed in the dataset | free | warning |  | Records data integrity (legacy PERIOD_MISMATCH) | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleDQ013 | TestRuleCases/DQ-013 | implemented |
 | DQ-014 | records_extension | data_quality | Mapping | Optional numeric facts parse | free | error |  | Records data integrity (V05) | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleDQ014 | TestRuleCases/DQ-014 | implemented |
 | ENG-001 | records_extension | data_quality | Identity/Master | Apprentice, intern, NAPS or NATS on an employment register | free | warning |  | Apprentices Act, 1961; Apprenticeship Rules; NAPS and NATS. An apprentice is not an employee for the ordinary employment registers. | Records engagement rule | engineering_default |  | ruleENG001 | TestRuleCases/ENG-001 | implemented |
-| DQ-015 | records_extension | data_quality | Identity/Master | Blood group is not a recognised group | free | warning |  | The blood group is a fact on some registers. It is not a filing identifier. | Records data-integrity rule | engineering_default |  | ruleDQ015 | TestRuleCases/DQ-015 | implemented |
+| DQ-015 | records_extension | data_quality | Identity/Master | Blood group is not a recognised group | free | warning | advisory-only | The blood group is a fact on some registers. It is not a filing identifier. | Records data-integrity rule | engineering_default |  | ruleDQ015 | TestRuleCases/DQ-015 | implemented |
+| DQ-016 | records_extension | data_quality | Identity/Master | Upload value adjusted or not read | free | warning | advisory-only | Records data integrity (intake notes). Not a statutory requirement. | Records data-integrity rule | engineering_default |  | ruleDQ016 | TestRuleCases/DQ-016 | implemented |
 
 ## Cross-map: owner rules → implementation → tests
 
@@ -460,7 +463,7 @@ Each owner rule id with the function that implements it, the Records rules folde
 | MINI-081 | Minimum_Wages | ruleMINI081 |  | TestRuleCases/MINI-081 | implemented |
 | LEAV-082 | Leave | ruleLEAV082 |  | TestRuleCases/LEAV-082 | implemented — leave policy grade = the state leave policy in the owner's matrix (or the Company_Policy_Master). |
 | LEAV-083 | Leave | ruleLEAV083 | LEAVE-006 | TestRuleCases/LEAV-083 | implemented |
-| LEAV-084 | Leave | ruleLEAV084 |  | TestRuleCases/LEAV-084 | implemented |
+| LEAV-084 | Leave | ruleLEAV084 |  | TestRuleCases/LEAV-084 | implemented — Shop/commercial locations only (factories: LEAVE-002). Configured accrual = the state's earned-leave basis from the Act-verified overlay rules/leave_acts.v1.json over the owner Leave Policy Matrix (leave.v2): per days worked → floor(days_worked ÷ N) (e.g. 1 per 20, Rajasthan 1 per 12); per year → annual days ÷ 12. A blank leave_earned with days worked raises the advisory when at least one day is due. Karnataka and Maharashtra are checked by STAT-106 / STAT-107. States with no rate configured (no annual or per-days basis) are not checked. The Act's annual qualifying days (e.g. 240) are stored but not applied on monthly records. |
 | LEAV-085 | Leave_Encashment | ruleLEAV085 |  | TestRuleCases/LEAV-085 | implemented |
 | LEAV-086 | Leave_Encashment | ruleLEAV086 |  | TestRuleCases/LEAV-086 | implemented |
 | LEAV-087 | Leave_Encashment |  |  | TestRuleCatalogue (status) | not_checkable: leave encashment days are not captured in the canonical model (only the amount, earn.leave_encashment) |
@@ -482,7 +485,7 @@ Each owner rule id with the function that implements it, the Records rules folde
 | STAT-103 | State_Specific | ruleSTAT103 |  | TestRuleCases/STAT-103 | implemented |
 | STAT-104 | State_Specific | ruleSTAT104 |  | TestRuleCases/STAT-104 | implemented |
 | STAT-105 | State_Specific | ruleSTAT105 |  | TestRuleCases/STAT-105 | implemented |
-| STAT-106 | State_Specific | ruleSTAT106 |  | TestRuleCases/STAT-106 | implemented |
+| STAT-106 | State_Specific | ruleSTAT106 |  | TestRuleCases/STAT-106 | implemented — floor(days_worked ÷ 20) per Karnataka S&CE Act s.15; a blank leave_earned with days worked raises the advisory when at least one day is due. |
 | STAT-107 | State_Specific | ruleSTAT107 |  | TestRuleCases/STAT-107 | implemented |
 | STAT-108 | State_Specific | ruleSTAT108 | ATT-009 | TestRuleCases/STAT-108 | implemented |
 | STAT-109 | State_Specific | ruleSTAT109 | OT-003 | TestRuleCases/STAT-109 | implemented |
@@ -589,73 +592,73 @@ Encoded by `tools/owner_data/extract_tables.py` from the owner's workbooks (stat
 | State | Minimum-wage rows (periods) | Conflicting MW rows | LWF | Leave policy (EL/CL/SL, carry-forward) | NFH (fixed dates + festival) |
 |---|---|---|---|---|---|
 | Andaman & Nicobar Islands | 12 (2025-01-01, 2025-07-01, 2026-01-01) | 0 | not applicable | — | — |
-| Andhra Pradesh | 264 (2025-01-01, 2025-10-01, 2026-04-01) | 16 | 30 / 70, Yearly | 15/12/12, CF 60 | 01-26, 05-01, 08-15, 10-02 + 4 |
+| Andhra Pradesh | 264 (2025-01-01, 2025-10-01, 2026-04-01) | 16 | 30 / 70, Yearly | 15/12/12, CF 60 (Act read) | 01-26, 05-01, 08-15, 10-02 + 4 |
 | Arunachal Pradesh | 12 (2016-04-01, 2025-01-01) | 0 | not applicable | — | — |
-| Assam | 16 (2025-01-01, 2025-06-01, 2026-01-01) | 0 | not applicable | 18/8/7, CF 45 | 01-26, 05-01, 08-15, 10-02 + 0 |
-| Bihar | 13 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | not applicable | 18/12/12, CF 45 | 01-26, 05-01, 08-15, 10-02 + 4 |
-| Chandigarh | 112 (2025-01-01, 2025-10-01) | 0 | 5 / 20, Monthly | 18/7/7, CF 30 | 01-26, 08-15, 10-02 + 4 |
-| Chhattisgarh | 36 (2025-01-01, 2025-11-01, 2026-04-01) | 0 | 15 / 45, Half Yearly | 18/8/NA, CF 45 |  + 0 |
-| Dadra and Nagar Haveli and Daman and Diu | 15 (2025-01-01, 2025-04-01, 2026-04-01) | 12 | not applicable | 18/7/7, CF 63 | 01-26, 05-01, 08-15, 10-02, 12-19 + 2 |
-| Delhi | 12 (2025-01-01, 2025-10-01) | 0 | 0.75 / 2.25, Half Yearly | 15/12/12, CF 45 |  + 0 |
-| Goa | 570 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 60 / 180, Half Yearly | 15/6/9, CF 45 | 01-26, 05-01, 08-15, 10-02, 12-19 + 2 |
-| Gujarat | 243 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 6 / 12, Half Yearly | 18/7/7, CF 63 | 01-26, 08-15, 10-02 + 0 |
-| Haryana | 46 (2025-01-01, 2025-07-01, 2026-01-01, 2026-04-01) | 0 | 35 / 70, Monthly | 18/7/7, CF 30 | 01-26, 08-15, 10-02 + 5 |
-| Himachal Pradesh | 488 (2025-01-01, 2025-04-01) | 0 | not applicable | 18/7/7, CF 30 | 01-26, 08-15, 10-02 + 0 |
-| Jammu and Kashmir | 10 (2022-10-17, 2025-01-01) | 0 | not applicable | 30/14/NA, CF 90 | 01-26, 08-15, 10-02 + 4 |
-| Jharkhand | 36 (2025-01-01, 2025-10-01) | 0 | not applicable | 18/12/12, CF 45 | 01-26, 08-15, 10-02 + 0 |
-| Karnataka | 748 (2025-01-01, 2025-04-01, 2026-04-01, 2026-05-22) | 0 | 50 / 100, Yearly | 18/NA/12, CF 45 | 01-26, 05-01, 08-15, 10-02, 11-01 + 0 |
-| Kerala | 440 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 50 / 50, Monthly | 12/12/12, CF 24 | 01-26, 05-01, 08-15, 10-02 + 9 |
+| Assam | 16 (2025-01-01, 2025-06-01, 2026-01-01) | 0 | not applicable | 1 per 20 days/8/7, CF 45 (Act read) | 01-26, 05-01, 08-15, 10-02 + 0 |
+| Bihar | 13 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | not applicable | 1 per 20 days/12/12, CF 45 (Act read) | 01-26, 05-01, 08-15, 10-02 + 4 |
+| Chandigarh | 112 (2025-01-01, 2025-10-01) | 0 | 5 / 20, Monthly | 1 per 20 days/7/7, CF 30 (Act read) | 01-26, 08-15, 10-02 + 4 |
+| Chhattisgarh | 36 (2025-01-01, 2025-11-01, 2026-04-01) | 0 | 15 / 45, Half Yearly | 1 per 20 days/8/NA, CF 45 (Act read) |  + 0 |
+| Dadra and Nagar Haveli and Daman and Diu | 15 (2025-01-01, 2025-04-01, 2026-04-01) | 12 | not applicable | 1 per 20 days/7/7, CF 63 (Act read) | 01-26, 05-01, 08-15, 10-02, 12-19 + 2 |
+| Delhi | 12 (2025-01-01, 2025-10-01) | 0 | 0.75 / 2.25, Half Yearly | 15/12 (CL or SL)/—, CF 45 (Act read) |  + 0 |
+| Goa | 570 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 60 / 180, Half Yearly | 15/6/9, CF 45 (Act read) | 01-26, 05-01, 08-15, 10-02, 12-19 + 2 |
+| Gujarat | 429 (2025-01-01, 2025-10-01, 2026-04-01, 2026-10-01) | 0 | 6 / 12, Half Yearly | 1 per 20 days/7/7, CF 63 (Act read) | 01-26, 08-15, 10-02 + 0 |
+| Haryana | 46 (2025-01-01, 2025-07-01, 2026-01-01, 2026-04-01) | 0 | 35 / 70, Monthly | 1 per 20 days/7/7, CF 30 (Act read) | 01-26, 08-15, 10-02 + 5 |
+| Himachal Pradesh | 488 (2025-01-01, 2025-04-01) | 0 | not applicable | 1 per 20 days/7/7, CF 30 (Act read) | 01-26, 08-15, 10-02 + 0 |
+| Jammu and Kashmir | 10 (2022-10-17, 2025-01-01) | 0 | not applicable | 30/14/NA, CF 90 (Act read) | 01-26, 08-15, 10-02 + 4 |
+| Jharkhand | 36 (2025-01-01, 2025-10-01) | 0 | not applicable | 18/12/12, CF 45 (Act not verified) | 01-26, 08-15, 10-02 + 0 |
+| Karnataka | 748 (2025-01-01, 2025-04-01, 2026-04-01, 2026-05-22) | 0 | 50 / 100, Yearly | 1 per 20 days/NA/12, CF 30 (Act read) | 01-26, 05-01, 08-15, 10-02, 11-01 + 0 |
+| Kerala | 440 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 50 / 50, Monthly | 12/12/12, CF 24 (Act read) | 01-26, 05-01, 08-15, 10-02 + 9 |
 | Ladakh | 8 (2022-11-02, 2025-01-01) | 0 | not applicable | — | — |
 | Lakshadweep | — | 0 | not applicable | — | — |
-| Madhya Pradesh | 12 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 10 / 50, Half Yearly | 30/14/NA, CF 90 |  + 0 |
-| Maharashtra | 2811 (2025-01-01, 2025-07-01, 2026-01-01, 2026-07-01) | 326 | 25 / 75, Half Yearly | 5/8/NA, CF 45 | 01-26, 05-01, 08-15, 10-02 + 0 |
-| Manipur | 70 (2025-01-01, 2025-03-12) | 0 | not applicable | 18/12/NA, CF 45 |  + 0 |
-| Meghalaya | 8 (2025-01-01, 2025-04-01) | 0 | not applicable | 16/12/12, CF 30 | 01-26, 05-01, 08-15, 10-02 + 0 |
+| Madhya Pradesh | 12 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 10 / 50, Half Yearly | 30/14/NA, CF 90 (Act read) |  + 0 |
+| Maharashtra | 2811 (2025-01-01, 2025-07-01, 2026-01-01, 2026-07-01) | 326 | 25 / 75, Half Yearly | 1 per 20 days/8/NA, CF 45 (Act read) | 01-26, 05-01, 08-15, 10-02 + 0 |
+| Manipur | 70 (2025-01-01, 2025-03-12) | 0 | not applicable | 30/12/30, CF 0 (Act read) |  + 0 |
+| Meghalaya | 8 (2025-01-01, 2025-04-01) | 0 | not applicable | 16/12/12, CF 30 (Act read) | 01-26, 05-01, 08-15, 10-02 + 0 |
 | Mizoram | 8 (2023-04-01, 2025-01-01) | 0 | not applicable | — | — |
-| Nagaland | 74 (2019-06-14, 2025-01-01) | 0 | not applicable | 16/12/12, CF 30 |  + 0 |
-| Odisha | 12 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 10 / 20, Half Yearly | 18/NA/15, CF 30 |  + 0 |
-| Puducherry | 212 (2024-09-20, 2025-01-01) | 0 | not applicable | 12/12/12, CF 24 | 01-26, 05-01, 08-15, 10-02 + 3 |
-| Punjab | 16 (2025-01-01, 2025-09-01, 2026-05-01) | 0 | 5 / 20, Monthly | 18/7/7, CF 30 | 01-26, 08-15, 10-02 + 4 |
-| Rajasthan | 8 (2023-01-01, 2025-01-01) | 0 | not applicable | 30/NA/NA, CF 30 |  + 0 |
-| Sikkim | 412 (2022-07-11, 2025-01-01) | 0 | not applicable | 20/12/12, CF 60 |  + 0 |
-| Tamil Nadu | 1696 (2025-04-01, 2025-09-11, 2026-04-01) | 0 | 20 / 40, Yearly | 12/12/12, CF 45 | 01-26, 05-01, 08-15, 10-02 + 5 |
-| Telangana | 166 (2025-01-01, 2025-10-01) | 0 | 2 / 5, Yearly | 15/12/12, CF 60 | 01-26, 05-01, 08-15, 10-02 + 4 |
-| Tripura | 148 (2025-01-01, 2025-10-01) | 0 | not applicable | 5/1/14, CF 56 |  + 0 |
-| Uttar Pradesh | 6 (2025-01-01, 2025-10-01) | 0 | not applicable | 15/10/15, CF 45 |  + 0 |
-| Uttarakhand | 30 (2025-01-01, 2025-04-01, 2026-04-01) | 0 | not applicable | 18/8/NA, CF 45 | 04-14, 08-15, 10-02 + 0 |
-| West Bengal | 42 (2025-01-01, 2025-07-01, 2026-01-01) | 0 | 3 / 30, Half Yearly | 14/10/14, CF 28 |  + 0 |
+| Nagaland | 74 (2019-06-14, 2025-01-01) | 0 | not applicable | 16/12/12, CF 30 (Act read) |  + 0 |
+| Odisha | 12 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 10 / 20, Half Yearly | 1 per 20 days/NA/15, CF 30 (Act read) |  + 0 |
+| Puducherry | 212 (2024-09-20, 2025-01-01) | 0 | not applicable | 12/12/12, CF 24 (Act read) | 01-26, 05-01, 08-15, 10-02 + 3 |
+| Punjab | 16 (2025-01-01, 2025-09-01, 2026-05-01) | 0 | 5 / 20, Monthly | 1 per 20 days/7/7, CF 30 (Act read) | 01-26, 08-15, 10-02 + 4 |
+| Rajasthan | 8 (2023-01-01, 2025-01-01) | 0 | not applicable | 1 per 12 days/NA/NA, CF 30 (Act read) |  + 0 |
+| Sikkim | 412 (2022-07-11, 2025-01-01) | 0 | not applicable | 20/12/12, CF 60 (Act read) |  + 0 |
+| Tamil Nadu | 1696 (2025-04-01, 2025-09-11, 2026-04-01) | 0 | 20 / 40, Yearly | 12/12/12, CF 45 (Act read) | 01-26, 05-01, 08-15, 10-02 + 5 |
+| Telangana | 178 (2025-01-01, 2025-10-01, 2026-06-01) | 0 | 2 / 5, Yearly | 15/12/12, CF 60 (Act read) | 01-26, 05-01, 08-15, 10-02 + 4 |
+| Tripura | 148 (2025-01-01, 2025-10-01) | 0 | not applicable | 15/12/14, CF 56 (Act read) |  + 0 |
+| Uttar Pradesh | 6 (2025-01-01, 2025-10-01) | 0 | not applicable | 15/10/15, CF 45 (Act read) |  + 0 |
+| Uttarakhand | 30 (2025-01-01, 2025-04-01, 2026-04-01) | 0 | not applicable | 1 per 20 days/8/NA, CF 45 (Act read) | 04-14, 08-15, 10-02 + 0 |
+| West Bengal | 42 (2025-01-01, 2025-07-01, 2026-01-01) | 0 | 3 / 30, Half Yearly | 14/10/14, CF 28 (Act read) |  + 0 |
 | andaman and nicobar islands | 12 (2025-01-01, 2025-07-01, 2026-01-01) | 0 | not applicable | — | — |
-| andhra pradesh | 264 (2025-01-01, 2025-10-01, 2026-04-01) | 16 | 30 / 70, Yearly | 15/12/12, CF 60 | 01-26, 05-01, 08-15, 10-02 + 4 |
+| andhra pradesh | 264 (2025-01-01, 2025-10-01, 2026-04-01) | 16 | 30 / 70, Yearly | 15/12/12, CF 60 (Act read) | 01-26, 05-01, 08-15, 10-02 + 4 |
 | arunachal pradesh | 12 (2016-04-01, 2025-01-01) | 0 | not applicable | — | — |
-| assam | 16 (2025-01-01, 2025-06-01, 2026-01-01) | 0 | not applicable | 18/8/7, CF 45 | 01-26, 05-01, 08-15, 10-02 + 0 |
-| bihar | 13 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | not applicable | 18/12/12, CF 45 | 01-26, 05-01, 08-15, 10-02 + 4 |
-| chandigarh | 112 (2025-01-01, 2025-10-01) | 0 | 5 / 20, Monthly | 18/7/7, CF 30 | 01-26, 08-15, 10-02 + 4 |
-| chhattisgarh | 36 (2025-01-01, 2025-11-01, 2026-04-01) | 0 | 15 / 45, Half Yearly | 18/8/NA, CF 45 |  + 0 |
-| dadra and nagar haveli and daman and diu | 15 (2025-01-01, 2025-04-01, 2026-04-01) | 12 | not applicable | 18/7/7, CF 63 | 01-26, 05-01, 08-15, 10-02, 12-19 + 2 |
-| delhi | 12 (2025-01-01, 2025-10-01) | 0 | 0.75 / 2.25, Half Yearly | 15/12/12, CF 45 |  + 0 |
-| goa | 570 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 60 / 180, Half Yearly | 15/6/9, CF 45 | 01-26, 05-01, 08-15, 10-02, 12-19 + 2 |
-| gujarat | 243 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 6 / 12, Half Yearly | 18/7/7, CF 63 | 01-26, 08-15, 10-02 + 0 |
-| haryana | 46 (2025-01-01, 2025-07-01, 2026-01-01, 2026-04-01) | 0 | 35 / 70, Monthly | 18/7/7, CF 30 | 01-26, 08-15, 10-02 + 5 |
-| himachal pradesh | 488 (2025-01-01, 2025-04-01) | 0 | not applicable | 18/7/7, CF 30 | 01-26, 08-15, 10-02 + 0 |
-| jammu and kashmir | 10 (2022-10-17, 2025-01-01) | 0 | not applicable | 30/14/NA, CF 90 | 01-26, 08-15, 10-02 + 4 |
-| jharkhand | 36 (2025-01-01, 2025-10-01) | 0 | not applicable | 18/12/12, CF 45 | 01-26, 08-15, 10-02 + 0 |
-| karnataka | 748 (2025-01-01, 2025-04-01, 2026-04-01, 2026-05-22) | 0 | 50 / 100, Yearly | 18/NA/12, CF 45 | 01-26, 05-01, 08-15, 10-02, 11-01 + 0 |
-| kerala | 440 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 50 / 50, Monthly | 12/12/12, CF 24 | 01-26, 05-01, 08-15, 10-02 + 9 |
+| assam | 16 (2025-01-01, 2025-06-01, 2026-01-01) | 0 | not applicable | 1 per 20 days/8/7, CF 45 (Act read) | 01-26, 05-01, 08-15, 10-02 + 0 |
+| bihar | 13 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | not applicable | 1 per 20 days/12/12, CF 45 (Act read) | 01-26, 05-01, 08-15, 10-02 + 4 |
+| chandigarh | 112 (2025-01-01, 2025-10-01) | 0 | 5 / 20, Monthly | 1 per 20 days/7/7, CF 30 (Act read) | 01-26, 08-15, 10-02 + 4 |
+| chhattisgarh | 36 (2025-01-01, 2025-11-01, 2026-04-01) | 0 | 15 / 45, Half Yearly | 1 per 20 days/8/NA, CF 45 (Act read) |  + 0 |
+| dadra and nagar haveli and daman and diu | 15 (2025-01-01, 2025-04-01, 2026-04-01) | 12 | not applicable | 1 per 20 days/7/7, CF 63 (Act read) | 01-26, 05-01, 08-15, 10-02, 12-19 + 2 |
+| delhi | 12 (2025-01-01, 2025-10-01) | 0 | 0.75 / 2.25, Half Yearly | 15/12 (CL or SL)/—, CF 45 (Act read) |  + 0 |
+| goa | 570 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 60 / 180, Half Yearly | 15/6/9, CF 45 (Act read) | 01-26, 05-01, 08-15, 10-02, 12-19 + 2 |
+| gujarat | 429 (2025-01-01, 2025-10-01, 2026-04-01, 2026-10-01) | 0 | 6 / 12, Half Yearly | 1 per 20 days/7/7, CF 63 (Act read) | 01-26, 08-15, 10-02 + 0 |
+| haryana | 46 (2025-01-01, 2025-07-01, 2026-01-01, 2026-04-01) | 0 | 35 / 70, Monthly | 1 per 20 days/7/7, CF 30 (Act read) | 01-26, 08-15, 10-02 + 5 |
+| himachal pradesh | 488 (2025-01-01, 2025-04-01) | 0 | not applicable | 1 per 20 days/7/7, CF 30 (Act read) | 01-26, 08-15, 10-02 + 0 |
+| jammu and kashmir | 10 (2022-10-17, 2025-01-01) | 0 | not applicable | 30/14/NA, CF 90 (Act read) | 01-26, 08-15, 10-02 + 4 |
+| jharkhand | 36 (2025-01-01, 2025-10-01) | 0 | not applicable | 18/12/12, CF 45 (Act not verified) | 01-26, 08-15, 10-02 + 0 |
+| karnataka | 748 (2025-01-01, 2025-04-01, 2026-04-01, 2026-05-22) | 0 | 50 / 100, Yearly | 1 per 20 days/NA/12, CF 30 (Act read) | 01-26, 05-01, 08-15, 10-02, 11-01 + 0 |
+| kerala | 440 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 50 / 50, Monthly | 12/12/12, CF 24 (Act read) | 01-26, 05-01, 08-15, 10-02 + 9 |
 | ladakh | 8 (2022-11-02, 2025-01-01) | 0 | not applicable | — | — |
-| madhya pradesh | 12 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 10 / 50, Half Yearly | 30/14/NA, CF 90 |  + 0 |
-| maharashtra | 2811 (2025-01-01, 2025-07-01, 2026-01-01, 2026-07-01) | 326 | 25 / 75, Half Yearly | 5/8/NA, CF 45 | 01-26, 05-01, 08-15, 10-02 + 0 |
-| manipur | 70 (2025-01-01, 2025-03-12) | 0 | not applicable | 18/12/NA, CF 45 |  + 0 |
-| meghalaya | 8 (2025-01-01, 2025-04-01) | 0 | not applicable | 16/12/12, CF 30 | 01-26, 05-01, 08-15, 10-02 + 0 |
+| madhya pradesh | 12 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 10 / 50, Half Yearly | 30/14/NA, CF 90 (Act read) |  + 0 |
+| maharashtra | 2811 (2025-01-01, 2025-07-01, 2026-01-01, 2026-07-01) | 326 | 25 / 75, Half Yearly | 1 per 20 days/8/NA, CF 45 (Act read) | 01-26, 05-01, 08-15, 10-02 + 0 |
+| manipur | 70 (2025-01-01, 2025-03-12) | 0 | not applicable | 30/12/30, CF 0 (Act read) |  + 0 |
+| meghalaya | 8 (2025-01-01, 2025-04-01) | 0 | not applicable | 16/12/12, CF 30 (Act read) | 01-26, 05-01, 08-15, 10-02 + 0 |
 | mizoram | 8 (2023-04-01, 2025-01-01) | 0 | not applicable | — | — |
-| nagaland | 74 (2019-06-14, 2025-01-01) | 0 | not applicable | 16/12/12, CF 30 |  + 0 |
-| odisha | 12 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 10 / 20, Half Yearly | 18/NA/15, CF 30 |  + 0 |
-| puducherry | 212 (2024-09-20, 2025-01-01) | 0 | not applicable | 12/12/12, CF 24 | 01-26, 05-01, 08-15, 10-02 + 3 |
-| punjab | 16 (2025-01-01, 2025-09-01, 2026-05-01) | 0 | 5 / 20, Monthly | 18/7/7, CF 30 | 01-26, 08-15, 10-02 + 4 |
-| rajasthan | 8 (2023-01-01, 2025-01-01) | 0 | not applicable | 30/NA/NA, CF 30 |  + 0 |
-| sikkim | 412 (2022-07-11, 2025-01-01) | 0 | not applicable | 20/12/12, CF 60 |  + 0 |
-| tamil nadu | 1696 (2025-04-01, 2025-09-11, 2026-04-01) | 0 | 20 / 40, Yearly | 12/12/12, CF 45 | 01-26, 05-01, 08-15, 10-02 + 5 |
-| telangana | 166 (2025-01-01, 2025-10-01) | 0 | 2 / 5, Yearly | 15/12/12, CF 60 | 01-26, 05-01, 08-15, 10-02 + 4 |
-| tripura | 148 (2025-01-01, 2025-10-01) | 0 | not applicable | 5/1/14, CF 56 |  + 0 |
-| uttar pradesh | 6 (2025-01-01, 2025-10-01) | 0 | not applicable | 15/10/15, CF 45 |  + 0 |
-| uttarakhand | 30 (2025-01-01, 2025-04-01, 2026-04-01) | 0 | not applicable | 18/8/NA, CF 45 | 04-14, 08-15, 10-02 + 0 |
-| west bengal | 42 (2025-01-01, 2025-07-01, 2026-01-01) | 0 | 3 / 30, Half Yearly | 14/10/14, CF 28 |  + 0 |
+| nagaland | 74 (2019-06-14, 2025-01-01) | 0 | not applicable | 16/12/12, CF 30 (Act read) |  + 0 |
+| odisha | 12 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 10 / 20, Half Yearly | 1 per 20 days/NA/15, CF 30 (Act read) |  + 0 |
+| puducherry | 212 (2024-09-20, 2025-01-01) | 0 | not applicable | 12/12/12, CF 24 (Act read) | 01-26, 05-01, 08-15, 10-02 + 3 |
+| punjab | 16 (2025-01-01, 2025-09-01, 2026-05-01) | 0 | 5 / 20, Monthly | 1 per 20 days/7/7, CF 30 (Act read) | 01-26, 08-15, 10-02 + 4 |
+| rajasthan | 8 (2023-01-01, 2025-01-01) | 0 | not applicable | 1 per 12 days/NA/NA, CF 30 (Act read) |  + 0 |
+| sikkim | 412 (2022-07-11, 2025-01-01) | 0 | not applicable | 20/12/12, CF 60 (Act read) |  + 0 |
+| tamil nadu | 1696 (2025-04-01, 2025-09-11, 2026-04-01) | 0 | 20 / 40, Yearly | 12/12/12, CF 45 (Act read) | 01-26, 05-01, 08-15, 10-02 + 5 |
+| telangana | 178 (2025-01-01, 2025-10-01, 2026-06-01) | 0 | 2 / 5, Yearly | 15/12/12, CF 60 (Act read) | 01-26, 05-01, 08-15, 10-02 + 4 |
+| tripura | 148 (2025-01-01, 2025-10-01) | 0 | not applicable | 15/12/14, CF 56 (Act read) |  + 0 |
+| uttar pradesh | 6 (2025-01-01, 2025-10-01) | 0 | not applicable | 15/10/15, CF 45 (Act read) |  + 0 |
+| uttarakhand | 30 (2025-01-01, 2025-04-01, 2026-04-01) | 0 | not applicable | 1 per 20 days/8/NA, CF 45 (Act read) | 04-14, 08-15, 10-02 + 0 |
+| west bengal | 42 (2025-01-01, 2025-07-01, 2026-01-01) | 0 | 3 / 30, Half Yearly | 14/10/14, CF 28 (Act read) |  + 0 |

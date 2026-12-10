@@ -75,3 +75,25 @@ func TestListLocationsUnassignedClientIs403(t *testing.T) {
 		t.Errorf("assigned client: %d %s", r.Status, r.Body)
 	}
 }
+
+// Team gaps item 6: GET /datasets under an unassigned client is the same
+// 403 not_assigned with the rule text; an unknown client id is 404; the
+// preparer's own client still lists.
+func TestListDatasetsUnassignedClientIs403UnknownIs404(t *testing.T) {
+	e, textiles, retail := consultantClients(t)
+	prep := e.login(ConsultantDemoPersonas[1].Email, DemoPassword)
+	r := prep.doTab(retail, "GET", "/datasets", nil)
+	if r.Status != 403 || r.json(t)["code"] != "not_assigned" || r.json(t)["error"] != namedPreparerRule {
+		t.Errorf("unassigned client: %d %s", r.Status, r.Body)
+	}
+	if r := prep.doTab("ent_does_not_exist", "GET", "/datasets", nil); r.Status != 404 || r.json(t)["code"] != "not_found" {
+		t.Errorf("unknown client: %d %s", r.Status, r.Body)
+	}
+	if r := prep.doTab(textiles, "GET", "/datasets", nil); r.Status != 200 {
+		t.Errorf("own client: %d %s", r.Status, r.Body)
+	}
+	adm := e.login(ConsultantDemoPersonas[0].Email, DemoPassword)
+	if r := adm.doTab(retail, "GET", "/datasets", nil); r.Status != 200 {
+		t.Errorf("administrator on any client: %d %s", r.Status, r.Body)
+	}
+}

@@ -20,6 +20,8 @@ func TestOfficialStateRulesFinal(t *testing.T) {
 		cOSH   = "karma-lc-central-code-oshwc-xiii-employee-register"
 		gjXXX  = "karma-lc-gujarat-code-ss-xxxii-register-of-women-employees"
 		gjIV   = "karma-lc-gujarat-code-wages-iv-employee-register"
+		gjI    = "karma-lc-gujarat-code-wages-i-register-of-wages-overtime-fine"
+		gjV    = "karma-lc-gujarat-code-wages-v-wage-slip"
 		mhXX   = "karma-lc-maharashtra-code-ss-x-register-of-women-employees"
 		mhDraf = "karma-lc-maharashtra-code-wages-vii-register-of-attendance-wages-etc"
 	)
@@ -32,15 +34,21 @@ func TestOfficialStateRulesFinal(t *testing.T) {
 	if _, ok := m[cXXII]; ok {
 		t.Errorf("Central XXII listed beside the Gujarat final form: %+v", m[cXXII])
 	}
-	// Gujarat wages: final rules in force, but only Form IV of Forms I/IV/V is
-	// in the library, so the Central wages set stays and the sheet is not used.
-	for _, id := range []string{cWages, cEmp, cSlip, cOSH} {
-		if !applicable(m, id) || !strings.HasPrefix(m[id].Reason, FallbackReason) || !strings.Contains(m[id].Reason, "no state format in the library") {
+	// Gujarat wages: Forms I, IV and V (rules 42 and 43) replace the Central
+	// wages set. The rules prescribe no attendance-cum-muster, so Central
+	// Form IX is not kept beside them. OSH still has no state sheet.
+	for _, id := range []string{gjI, gjIV, gjV} {
+		if !applicable(m, id) || !strings.HasPrefix(m[id].Reason, "State final: Gujarat code_wages") {
 			t.Errorf("GJ %s: %+v", id, m[id])
 		}
 	}
-	if m[gjIV].State != "not_applicable" || !strings.Contains(m[gjIV].Reason, "State sheet not used") {
-		t.Errorf("GJ Form IV held back: %+v", m[gjIV])
+	for _, id := range []string{cWages, cEmp, cSlip} {
+		if a, ok := m[id]; ok && a.State == "applicable" {
+			t.Errorf("Central %s beside the Gujarat wages set: %+v", id, a)
+		}
+	}
+	if !applicable(m, cOSH) || !strings.HasPrefix(m[cOSH].Reason, FallbackReason) || !strings.Contains(m[cOSH].Reason, "no state format in the library") {
+		t.Errorf("GJ OSH: %+v", m[cOSH])
 	}
 
 	mh := workforce.Location{ID: "L-MH", Name: "Pune plant (synthetic)", State: "Maharashtra", EstablishmentTypes: []string{"factory"}}

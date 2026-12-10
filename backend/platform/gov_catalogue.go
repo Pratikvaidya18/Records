@@ -18,18 +18,24 @@ import (
 
 // GovCatalogueOverlay is one published metadata overlay, keyed by rule id.
 type GovCatalogueOverlay struct {
-	ID            string    `json:"id"`
-	Active        *bool     `json:"active,omitempty"`
-	EffectiveFrom string    `json:"effective_from,omitempty"`
-	EffectiveTo   string    `json:"effective_to,omitempty"`
-	Title         string    `json:"title,omitempty"`
-	FixHint       string    `json:"fix_hint,omitempty"`
-	Severity      string    `json:"severity,omitempty"`
-	Source        string    `json:"source"`
-	Reason        string    `json:"reason"`
-	UpdatedBy     string    `json:"updated_by,omitempty"`
-	UpdatedName   string    `json:"updated_by_name,omitempty"`
-	UpdatedAt     time.Time `json:"updated_at,omitempty"`
+	ID            string `json:"id"`
+	Active        *bool  `json:"active,omitempty"`
+	EffectiveFrom string `json:"effective_from,omitempty"`
+	EffectiveTo   string `json:"effective_to,omitempty"`
+	Title         string `json:"title,omitempty"`
+	FixHint       string `json:"fix_hint,omitempty"`
+	Severity      string `json:"severity,omitempty"`
+	// RegisterBlocking / RegistersBlocked override the owner blocking
+	// flags; turning off a statutory block needs ConfirmStatutoryUnblock.
+	RegisterBlocking        *bool     `json:"register_blocking,omitempty"`
+	RegistersBlocked        []string  `json:"registers_blocked,omitempty"`
+	WithholdsRegister       *bool     `json:"withholds_register,omitempty"`
+	ConfirmStatutoryUnblock bool      `json:"confirm_statutory_unblock,omitempty"`
+	Source                  string    `json:"source"`
+	Reason                  string    `json:"reason"`
+	UpdatedBy               string    `json:"updated_by,omitempty"`
+	UpdatedName             string    `json:"updated_by_name,omitempty"`
+	UpdatedAt               time.Time `json:"updated_at,omitempty"`
 }
 
 func (o GovCatalogueOverlay) asOverlay() compliance.RuleOverlay {
@@ -41,6 +47,18 @@ func (o GovCatalogueOverlay) asOverlay() compliance.RuleOverlay {
 		v := *o.Active
 		out.Active = &v
 	}
+	if o.RegisterBlocking != nil {
+		v := *o.RegisterBlocking
+		out.RegisterBlocking = &v
+	}
+	if o.RegistersBlocked != nil {
+		out.RegistersBlocked = append([]string{}, o.RegistersBlocked...)
+	}
+	if o.WithholdsRegister != nil {
+		v := *o.WithholdsRegister
+		out.WithholdsRegister = &v
+	}
+	out.ConfirmStatutoryUnblock = o.ConfirmStatutoryUnblock
 	return out
 }
 
@@ -100,16 +118,20 @@ type govCatalogueProvenance struct {
 }
 
 type govCatalogueOverlayReq struct {
-	ID            string                  `json:"id"`
-	Active        *bool                   `json:"active"`
-	EffectiveFrom string                  `json:"effective_from"`
-	EffectiveTo   string                  `json:"effective_to"`
-	Title         string                  `json:"title"`
-	FixHint       string                  `json:"fix_hint"`
-	Severity      string                  `json:"severity"`
-	Source        string                  `json:"source"`
-	Reason        string                  `json:"reason"`
-	Provenance    *govCatalogueProvenance `json:"provenance"`
+	ID                      string                  `json:"id"`
+	Active                  *bool                   `json:"active"`
+	EffectiveFrom           string                  `json:"effective_from"`
+	EffectiveTo             string                  `json:"effective_to"`
+	Title                   string                  `json:"title"`
+	FixHint                 string                  `json:"fix_hint"`
+	Severity                string                  `json:"severity"`
+	RegisterBlocking        *bool                   `json:"register_blocking"`
+	RegistersBlocked        []string                `json:"registers_blocked"`
+	WithholdsRegister       *bool                   `json:"withholds_register"`
+	ConfirmStatutoryUnblock bool                    `json:"confirm_statutory_unblock"`
+	Source                  string                  `json:"source"`
+	Reason                  string                  `json:"reason"`
+	Provenance              *govCatalogueProvenance `json:"provenance"`
 }
 
 func (s *Server) handleGovPutCatalogueOverride(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
@@ -129,7 +151,8 @@ func (s *Server) handleGovPutCatalogueOverride(w http.ResponseWriter, r *http.Re
 	}
 	for k, b := range raw {
 		switch k {
-		case "id", "active", "effective_from", "effective_to", "title", "fix_hint", "severity", "source", "reason", "provenance":
+		case "id", "active", "effective_from", "effective_to", "title", "fix_hint", "severity", "source", "reason", "provenance",
+			"register_blocking", "registers_blocked", "withholds_register", "confirm_statutory_unblock":
 		case "impl", "implementation", "implementation_status":
 			var name string
 			if json.Unmarshal(b, &name) == nil && strings.TrimSpace(name) == "" {
@@ -206,8 +229,30 @@ func (s *Server) handleGovPutCatalogueOverride(w http.ResponseWriter, r *http.Re
 		v := *req.Active
 		active = &v
 	}
+	var regBlock *bool
+	if req.RegisterBlocking != nil {
+		v := *req.RegisterBlocking
+		regBlock = &v
+	}
+	var withholds *bool
+	if req.WithholdsRegister != nil {
+		v := *req.WithholdsRegister
+		withholds = &v
+	}
+	var labels []string
+	if req.RegistersBlocked != nil {
+		labels = []string{}
+		for _, l := range req.RegistersBlocked {
+			labels = append(labels, strings.TrimSpace(l))
+		}
+	}
+	if err := compliance.ValidateRuleOverlay(compliance.RuleOverlay{ID: ruleID, Active: active, Severity: sev,
+		RegisterBlocking: regBlock, RegistersBlocked: labels, WithholdsRegister: withholds, ConfirmStatutoryUnblock: req.ConfirmStatutoryUnblock}); err != nil {
+		return errf(http.StatusUnprocessableEntity, "bad_blocking", "%s", err.Error())
+	}
 	rec := GovCatalogueOverlay{
 		ID: ruleID, Active: active, EffectiveFrom: from, EffectiveTo: to,
+		RegisterBlocking: regBlock, RegistersBlocked: labels, WithholdsRegister: withholds, ConfirmStatutoryUnblock: req.ConfirmStatutoryUnblock,
 		Title: strings.TrimSpace(req.Title), FixHint: strings.TrimSpace(req.FixHint), Severity: sev,
 		Source: src, Reason: truncate(reason, 1000), UpdatedBy: a.User.ID, UpdatedName: govActorName(a), UpdatedAt: s.now(),
 	}

@@ -60,7 +60,7 @@ var govScreens = map[string]string{
 	"CTR02":  "Worker assignments and audience views",
 	"KAR01":  "Karma service queue",
 	"KAR02":  "Managed-service case and escalation",
-	"GOV01":  "Simple register and layout builder",
+	"GOV01":  "Register editor",
 	"GOV02":  "Legal sources and effective-dated rules",
 	"GOV03":  "Sandbox and regression evidence",
 	"GOV04":  "Review, publication and rollback",

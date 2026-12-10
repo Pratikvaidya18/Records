@@ -60,6 +60,9 @@ type vctx struct {
 	mwMemo map[string]ruleMWMemo  // ruleMWLookup cache per run
 	// ruleOverlay is e.ruleOverlay for this run (nil = catalogue as embedded).
 	ruleOverlay map[string]RuleOverlay
+	// incomplete names the rules (or legacy tiers) that stopped on an
+	// internal error in this run (guardRule, guardTier).
+	incomplete []string
 }
 
 func (c *vctx) visible(tier string) bool { return tierRank[tier] <= c.tierMax }
@@ -179,13 +182,13 @@ func (e *Engine) Validate(ds workforce.Dataset, locs []workforce.Location, perio
 	}
 
 	c.cur = workforce.TierFree
-	c.freeChecks()
+	c.guardTier(workforce.TierFree, c.freeChecks)
 	c.cur = workforce.TierBasic
-	c.basicChecks()
+	c.guardTier(workforce.TierBasic, c.basicChecks)
 	c.cur = workforce.TierPremium
-	c.premiumChecks()
+	c.guardTier(workforce.TierPremium, c.premiumChecks)
 	c.cur = workforce.TierPlatinum
-	c.platinumChecks()
+	c.guardTier(workforce.TierPlatinum, c.platinumChecks)
 	c.cur = ""
 	c.runCatalogueRules()
 
@@ -203,7 +206,7 @@ func (e *Engine) Validate(ds workforce.Dataset, locs []workforce.Location, perio
 		}
 	}
 
-	c.sameNameFindings()
+	c.guardTier("identity", c.sameNameFindings)
 
 	sort.SliceStable(c.findings, func(a, b int) bool {
 		fa, fb := c.findings[a], c.findings[b]
@@ -256,6 +259,7 @@ func (e *Engine) Validate(ds workforce.Dataset, locs []workforce.Location, perio
 		c.params = []workforce.ParamUse{}
 	}
 	rep.Unchecked, rep.Parameters = c.unchecked, c.params
+	rep.Incomplete = c.incomplete
 	return rep
 }
 

@@ -312,6 +312,19 @@ type Dataset struct {
 	// never changed.
 	ParentID   string `json:"parent_id,omitempty"`
 	Provenance string `json:"provenance,omitempty"`
+	// IntakeNotes are values the upload adjusted or could not read in a
+	// column that is not structural (a half-day marker after a date, paise
+	// to three places, a remote location). The file was not rejected for
+	// them; rule DQ-016 lists them on the advisory.
+	IntakeNotes []IntakeNote `json:"intake_notes,omitempty"`
+}
+
+// IntakeNote is one advisory note from reading an upload.
+type IntakeNote struct {
+	Sheet   string `json:"sheet"`
+	Row     int    `json:"row"`
+	Column  string `json:"column"`
+	Message string `json:"message"`
 }
 
 // ---------- format catalogue ----------
@@ -451,6 +464,16 @@ type RenderRequest struct {
 	Watermark  bool
 	Status     string // data warnings printed in the page footer (no disclaimer)
 	PreparedAt time.Time
+	// Signatory is the company's authorised signatory printed under the
+	// employer's signature line (team gaps item 8, D7). nil prints the
+	// catalogue footer lines alone; blank fields print blank, never guessed.
+	Signatory *Signatory
+}
+
+// Signatory is the company's signatory_name and signatory_designation.
+type Signatory struct {
+	Name        string `json:"name"`
+	Designation string `json:"designation"`
 }
 
 type MissingFact struct {
@@ -539,6 +562,10 @@ type ValidationReport struct {
 	StopRunBy      []RuleBlock              `json:"stop_run_by,omitempty"`
 	RegisterBlocks []RuleBlock              `json:"register_blocks,omitempty"`
 	Buckets        []ExceptionBucketSummary `json:"buckets,omitempty"`
+	// Incomplete names the rules (or legacy check blocks) that stopped on
+	// an internal error. The rest of the report is complete; the reasons
+	// are also in Unchecked.
+	Incomplete []string `json:"incomplete,omitempty"`
 }
 
 type ParamUse struct {

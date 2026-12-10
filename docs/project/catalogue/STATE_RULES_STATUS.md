@@ -34,11 +34,13 @@ The copies read are kept outside the repo, on the build box at
 - **Maharashtra SS:** Form XX (rule 77(1)(a)(iv); the pack called it "X") is
   rebuilt from the Gazette and replaces Central Form XXII from Dec 2026.
 - **Gujarat Wages:** the rules prescribe Forms I (wages, overtime, fines,
-  deductions), IV (employee register) and V (wage slip). Only Form IV is in the
-  library. It is rebuilt to the official 30 columns but held back (rules status
-  `held-final-form-set-incomplete`), so the Central wages set keeps serving
-  Gujarat until Forms I and V are added. Otherwise D-015 would drop the
-  Central wages register and wage slip.
+  deductions; rules 17 and 42(1)–(3)), IV (employee register, rule 42(3)) and
+  V (wage slip, rule 43). All three are in the library, rebuilt from the
+  English Gazette PDF, rules status final. From November 2025 they replace
+  the Central wages set. The rules do not prescribe a separate
+  attendance-cum-muster, so Central Form IX is not selected for Gujarat.
+  The notification asks for a Gujarati version; that text was not in the
+  English PDF, so the sheets stay English.
 - **Maharashtra Wages:** the rules prescribe Forms I, IV, IX and V (rules
   40-41). Each carries the same items, order and numbering as the Central
   form, so `tools/catalogue/state_wage_sets.py` adds the four Maharashtra

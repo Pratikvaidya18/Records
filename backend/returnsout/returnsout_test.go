@@ -429,13 +429,14 @@ func TestRuleKeyAndUnsupported(t *testing.T) {
 	if k, ok := g.RuleKey(item); !ok || k != "esi" {
 		t.Fatalf("rule key %q %v", k, ok)
 	}
-	if g.Supports("clra_half_yearly") || !g.Supports("pf_ecr") || !g.Supports("lwf_maharashtra") {
+	// Since 6cf887d every return gets an output: a rule without its own
+	// format (clra_half_yearly) gets the generic return statement.
+	if !g.Supports("clra_half_yearly") || !g.Supports("pf_ecr") || !g.Supports("lwf_maharashtra") {
 		t.Error("supports")
 	}
-	_, err := g.Generate(context.Background(), request("clra_half_yearly", "2026-06", nil, nil))
-	var re *workforce.ReturnRequestError
-	if !errors.As(err, &re) || re.Code != "format_not_supported" {
-		t.Errorf("unsupported: %v", err)
+	stmt, err := g.Generate(context.Background(), request("clra_half_yearly", "2026-06", nil, nil))
+	if err != nil || stmt.Format != "return_statement" {
+		t.Errorf("no own format: want the return statement, got %v %+v", err, stmt)
 	}
 	res := run1(t, request("pf_ecr", "2026-08", nil, nil))
 	if res.Status != "blocked" || len(res.Files) != 0 {

@@ -59,6 +59,14 @@ beforeEach(() => { handlers = []; stub(); window.history.replaceState(null, '', 
 afterEach(() => { wrapper?.unmount(); wrapper = null; vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe('GOV01 register builder', () => {
+  // GovBuilder ignores draft changes until a setTimeout(0) after it loads or
+  // restores a layout, then debounces the autosave (500 ms + 900 ms). Only
+  // setTimeout is faked and nothing advances by wall-clock time, so the test
+  // decides when each timer runs; flushPromises keeps its real setImmediate.
+  // (With shouldAdvanceTime a loaded box sometimes clicked before that
+  // setTimeout(0) ran, the edit was ignored and no autosave was sent.)
+  const fakeTimers = () => vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout']});
+  const settleTimers = async () => { await settle(); await vi.advanceTimersByTimeAsync(0); await settle(); };
   function builderHandlers(saved) {
     handlers.push(['GET', /\/gov\/fields$/, () => res(200, FIELDS)], ['GET', /\/gov\/test-datasets$/, () => res(200, TESTDATA)], ['GET', /\/gov\/orgs$/, () => res(200, {items: []})],
       ['GET', /\/gov\/layouts$/, () => res(200, {items: [{id: 'lay_1', form_code: 'F1', title: 'Client sheet', doc_type: 'client', origin: 'blank', columns: 0, revision: 1, published_version: 0, scope: 'global'}]})],
@@ -77,22 +85,22 @@ describe('GOV01 register builder', () => {
     await wrapper.find('input[aria-label="Register name"]').setValue('My register');
     await btn(wrapper, 'Create blank draft').trigger('click'); await settle();
     const post = calls.find(c => c.method === 'POST' && c.path === '/api/v2/gov/layouts');
-    expect(post.body).toEqual({start: 'blank', title: 'My register'});
+    expect(post.body).toEqual({start: 'blank', title: 'My register', kind: 'register'}); // kind since a28ae31 (return or abstract layouts)
   });
   it('adds a block, autosaves with the expected revision, undoes, binds via the picker and adds a safe calculation', async () => {
-    vi.useFakeTimers({shouldAdvanceTime: true});
+    fakeTimers();
     as('compliance_author', AUTHOR); const saved = {rev: 1, cols: [], bodies: []}; builderHandlers(saved);
     window.history.replaceState(null, '', '/records/workspace/builder?layout=lay_1&step=columns');
     Object.assign(route, {name: 'GOV01', query: {layout: 'lay_1', step: 'columns'}, full: '/records/workspace/builder?layout=lay_1&step=columns'});
-    wrapper = mount(GovBuilder, {attachTo: document.body}); await settle();
+    wrapper = mount(GovBuilder, {attachTo: document.body}); await settleTimers();
     await btn(wrapper, 'Add block Employee identity').trigger('click');
     await vi.advanceTimersByTimeAsync(2000); await settle();
     expect(saved.bodies[0].expected_revision).toBe(1);
     expect(saved.bodies[0].draft.entry.columns.map(c => c.binding)).toEqual(['calc.serial', 'emp.name']);
     expect(wrapper.find('[data-test="save-state"]').text()).toContain('revision 2');
-    await btn(wrapper, 'Undo').trigger('click'); await settle();
+    await btn(wrapper, 'Undo').trigger('click'); await settleTimers();
     expect(wrapper.findAll('.gb-cols tbody tr').length).toBe(1); // only the empty-state row
-    await btn(wrapper, 'Redo').trigger('click'); await settle();
+    await btn(wrapper, 'Redo').trigger('click'); await settleTimers();
     expect(wrapper.findAll('input[aria-label$="heading"]').length).toBe(2);
     // calculations: pick operands through the searchable picker
     await wrapper.findAll('.gb-steps button').find(b => b.text().includes('Calculations')).trigger('click'); await settle();
@@ -117,10 +125,10 @@ describe('GOV01 register builder', () => {
     expect(wrapper.text()).toContain('No field chosen');
   });
   it('keeps edits on a stale revision and offers both resolutions', async () => {
-    vi.useFakeTimers({shouldAdvanceTime: true});
+    fakeTimers();
     as('compliance_author', AUTHOR); const saved = {rev: 1, cols: [], bodies: [], conflict: true}; builderHandlers(saved);
     Object.assign(route, {query: {layout: 'lay_1', step: 'scope'}});
-    wrapper = mount(GovBuilder, {attachTo: document.body}); await settle();
+    wrapper = mount(GovBuilder, {attachTo: document.body}); await settleTimers();
     await wrapper.find('input[aria-label="Register title"]').setValue('Edited title');
     await vi.advanceTimersByTimeAsync(2000); await settle();
     expect(wrapper.text()).toContain('Someone saved revision 9');
