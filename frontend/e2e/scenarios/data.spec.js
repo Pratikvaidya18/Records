@@ -23,6 +23,7 @@ async function open(browser) {
 /** Upload through the Data page; returns the API response. */
 async function uiUpload(page, file) {
   await page.locator('input[type=file]').setInputFiles(file)
+  await page.locator("#r-up-consent").check()
   const [res] = await Promise.all([page.waitForResponse(r => r.url().includes('/datasets/upload')), page.getByRole('button', { name: 'Upload and check' }).click()])
   return res
 }
@@ -135,7 +136,7 @@ test('SC-051 an unsupported file type is refused in the page and by the API (415
   fs.writeFileSync(f, '%PDF-1.4 synthetic')
   await page.locator('input[type=file]').setInputFiles(f)
   await expect(page.getByText('Choose an .xlsx or .csv file.')).toBeVisible()
-  const r = await api.call('POST', '/datasets/upload', { multipart: { file: { name: 'payroll.pdf', mimeType: 'application/pdf', buffer: fs.readFileSync(f) } } })
+  const r = await api.call('POST', '/datasets/upload', { multipart: { consent: 'true', notice_version: 'records-privacy-notice-2026-12-v1', file: { name: 'payroll.pdf', mimeType: 'application/pdf', buffer: fs.readFileSync(f) } } })
   expect(r.status).toBe(415)
   await ctx.close()
 })
@@ -241,13 +242,13 @@ test('SC-057 a CSV in the Monthly layout is accepted for existing employees and 
   const w = workforce({ location: 'Coorg unit', periods: ['2026-09'], n: 3, prefix: 'MY' }).Monthly
   const cols = ['employee_code', 'location_name', 'period', 'earn_basic', 'earn_da', 'earn_hra', 'earn_conveyance', 'deduct_pf', 'deduct_pt', 'gross', 'total_deductions', 'net_paid']
   const csv = [cols.join(','), ...w.map(r => cols.map(c => r[c] ?? '').join(','))].join('\n')
-  const r = await api.call('POST', '/datasets/upload', { multipart: { file: { name: 'coorg-2026-09.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) } } })
+  const r = await api.call('POST', '/datasets/upload', { multipart: { consent: 'true', notice_version: 'records-privacy-notice-2026-12-v1', file: { name: 'coorg-2026-09.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) } } })
   expect(r.status, JSON.stringify(r.body)).toBe(201)
   expect(r.body.periods).toEqual(['2026-09'])
   expect(r.body.employee_count).toBe(3)
   // an unknown location in the CSV is refused with its row
   const bad = csv.replaceAll('Coorg unit', 'Nowhere unit')
-  const r2 = await api.call('POST', '/datasets/upload', { multipart: { file: { name: 'nowhere.csv', mimeType: 'text/csv', buffer: Buffer.from(bad) } } })
+  const r2 = await api.call('POST', '/datasets/upload', { multipart: { consent: 'true', notice_version: 'records-privacy-notice-2026-12-v1', file: { name: 'nowhere.csv', mimeType: 'text/csv', buffer: Buffer.from(bad) } } })
   expect(r2.status).toBe(422)
   expect(r2.body.errors[0]).toMatchObject({ sheet: 'Monthly', row: 2, column: 'location_name' })
   await ctx.close()

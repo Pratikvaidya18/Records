@@ -32,10 +32,6 @@ type DemoPersona struct {
 	Password string `json:"password,omitempty"` // empty uses DemoPassword
 }
 
-// ShowcasePassword is the password for newly created Karma desk sign-ins:
-// RECORDS_SHOWCASE_PASSWORD. An existing seat keeps its stored password.
-var ShowcasePassword = seedPasswordFromEnv("RECORDS_SHOWCASE_PASSWORD")
-
 // seedPasswordFromEnv returns the password in the environment variable name.
 // When it is unset or empty, a random password is generated for this process
 // and only the fact that it was generated is logged, never the password.

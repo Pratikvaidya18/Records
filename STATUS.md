@@ -7,7 +7,8 @@ https://staging.karmamgmt.in/records and the store there is PostgreSQL.
 
 - Sign-in, including show-password and forgot password. The Karma desk
   (Pratik, Divya, Abhishek, Tejaswi, sales@karmamgmt.com) signs in with
-  `records@complymgmt@2026`. A duplicate email no longer stops the server.
+  each person's own password (no shared password; see
+  docs/security/STAFF_PASSWORD_ROTATION.md). A duplicate email no longer stops the server.
 - Locations before data: establishment type, state, weekly off (5-day, 6-day
   or staggered), and a manual merge of a client site or remote group into the
   establishment that keeps the registers.

@@ -8,7 +8,7 @@ import "testing"
 // other desk seat and for a client company.
 func TestKarmaDeskGovernanceAccess(t *testing.T) {
 	e := seeded(t)
-	if err := e.srv.EnsureKarmaDesk(false); err != nil {
+	if err := e.srv.EnsureKarmaDesk(); err != nil {
 		t.Fatal(err)
 	}
 	paths := []string{"/gov/fields", "/gov/layouts", "/gov/rr/obligations"}
@@ -16,10 +16,10 @@ func TestKarmaDeskGovernanceAccess(t *testing.T) {
 		email, password string
 		want            int
 	}{
-		{"pratik@karmamgmt.com", ShowcasePassword, 200},
-		{"divya@karmamgmt.com", ShowcasePassword, 200},
-		{"abhishek@karmamgmt.com", ShowcasePassword, 403},
-		{"tejaswi@karmamgmt.com", ShowcasePassword, 403},
+		{"pratik@karmamgmt.com", testDeskPassword, 200},
+		{"divya@karmamgmt.com", testDeskPassword, 200},
+		{"abhishek@karmamgmt.com", testDeskPassword, 403},
+		{"tejaswi@karmamgmt.com", testDeskPassword, 403},
 		{"admin.demo@records.example", DemoPassword, 403},
 	} {
 		c := e.login(tc.email, tc.password)

@@ -29,6 +29,7 @@ test('SC-002 sign-up happy path for a company lands on onboarding with an admin 
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
   await page.getByLabel('Confirm password').fill(PASSWORD)
   await page.getByLabel('Organisation name').fill('QA Signup Pvt Ltd (synthetic)')
+  await page.locator("#su-consent").check()
   await page.getByRole('button', { name: 'Create account' }).click()
   await page.waitForURL(/\/records\/onboarding/)
   await expect(page.getByRole('heading', { name: 'Your organisation' })).toBeVisible()
@@ -47,6 +48,7 @@ test('SC-003 duplicate email: 409 shown on the email field with a sign-in link, 
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
   await page.getByLabel('Confirm password').fill(PASSWORD)
   await page.getByLabel('Organisation name').fill('Duplicate Org')
+  await page.locator("#su-consent").check()
   const [res] = await Promise.all([page.waitForResponse(r => r.url().includes('/auth/register')), page.getByRole('button', { name: 'Create account' }).click()])
   expect(res.status()).toBe(409)
   await expect(page.locator('#su-email-e')).toContainText('An account with this email already exists. Sign in instead.')
@@ -220,13 +222,13 @@ test('SC-011 sign-in form validates empty fields without calling the API', async
 test('SC-012 the server enforces the password policy, email format and allowed organisation kinds', async ({ playwright }) => {
   const req = await playwright.request.newContext({ baseURL: test.info().project.use.baseURL })
   const api = new Api(req)
-  const weak = await api.post('/auth/register', { name: 'W', email: email('weak'), password: 'short', org_name: 'W', org_kind: 'company' })
+  const weak = await api.post('/auth/register', { name: 'W', email: email('weak'), password: 'short', org_name: 'W', org_kind: 'company', consent: true, notice_version: 'records-privacy-notice-2026-12-v1' })
   expect(weak.status).toBe(400); expect(weak.body.code).toBe('weak_password')
-  const bad = await api.post('/auth/register', { name: 'W', email: 'not-an-email', password: PASSWORD, org_name: 'W', org_kind: 'company' })
+  const bad = await api.post('/auth/register', { name: 'W', email: 'not-an-email', password: PASSWORD, org_name: 'W', org_kind: 'company', consent: true, notice_version: 'records-privacy-notice-2026-12-v1' })
   expect(bad.status).toBe(400); expect(bad.body.code).toBe('invalid_email')
   // privileged tenant kinds cannot be self-registered
   for (const k of ['karma', 'platform', 'bogus']) {
-    const kind = await api.post('/auth/register', { name: 'W', email: email('kind'), password: PASSWORD, org_name: 'W', org_kind: k })
+    const kind = await api.post('/auth/register', { name: 'W', email: email('kind'), password: PASSWORD, org_name: 'W', org_kind: k, consent: true, notice_version: 'records-privacy-notice-2026-12-v1' })
     expect(kind.status, k).toBe(400); expect(kind.body.code).toBe('invalid_org_kind')
   }
   await req.dispose()

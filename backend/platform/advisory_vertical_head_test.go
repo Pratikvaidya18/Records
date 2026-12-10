@@ -73,7 +73,7 @@ func TestVerticalHeadReadsAdvisoryReport(t *testing.T) {
 // then fails only for lack of a dataset, not with 403).
 func TestKarmaDeskDivyaAdvisoryNotForbidden(t *testing.T) {
 	e := karmaDeskEnv(t)
-	d := e.login("divya@karmamgmt.com", ShowcasePassword)
+	d := e.login("divya@karmamgmt.com", testDeskPassword)
 	r := d.do("GET", "/advisory?period=2026-09", nil)
 	if r.Status == 403 {
 		t.Fatalf("Divya advisory: 403 %s", r.Body)

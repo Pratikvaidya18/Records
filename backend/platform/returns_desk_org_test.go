@@ -62,10 +62,10 @@ func TestGenerateReturnInKarmaDeskOrg(t *testing.T) {
 	if err := srv.SeedDemo(); err != nil {
 		t.Fatal(err)
 	}
-	if err := srv.EnsureKarmaDesk(false); err != nil {
+	if err := srv.EnsureKarmaDesk(); err != nil {
 		t.Fatal(err)
 	}
-	desk := e.login("abhishek@karmamgmt.com", ShowcasePassword)
+	desk := e.login("abhishek@karmamgmt.com", testDeskPassword)
 	// A desk seat works inside a client entity of the desk org.
 	ce := desk.do("POST", "/entities", map[string]any{"kind": "client", "name": "Synthetic Client Pvt Ltd", "code": "SYN01", "legal_form": "private_limited", "pan": "AAACS1234Q", "state": "Maharashtra"})
 	if ce.Status != 201 && ce.Status != 200 {

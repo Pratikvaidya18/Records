@@ -112,13 +112,16 @@ CREATE TABLE IF NOT EXISTS records.check_hit (code text PRIMARY KEY, tier text, 
 	var regs []regRow
 	type dueRow struct{ ID, Tenant, Loc, State, Obligation, Period, Due, Status string }
 	var dues []dueRow
-	type findRow struct{ Tenant, Code, Severity, Tier string; Blocking bool }
+	type findRow struct {
+		Tenant, Code, Severity, Tier string
+		Blocking                     bool
+	}
 	var finds []findRow
 	hits := map[string]int{}
 	type adv struct {
-		ID, Tenant, Name, Period, Regime string
+		ID, Tenant, Name, Period, Regime       string
 		Findings, Blocking, Themes, Applicable int
-		Body []byte
+		Body                                   []byte
 	}
 	var advisories []adv
 	neLocs := 0
@@ -245,8 +248,8 @@ CREATE TABLE IF NOT EXISTS records.check_hit (code text PRIMARY KEY, tier text, 
 			never = append(never, c.Code)
 		}
 	}
-	ph, err := hashPassword(ShowcasePassword)
-	if err != nil || !verifyPassword(ph, ShowcasePassword) {
+	ph, err := hashPassword(testDeskPassword)
+	if err != nil || !verifyPassword(ph, testDeskPassword) {
 		t.Fatal("sales password", err)
 	}
 	if _, err := pool.Exec(ctx, `INSERT INTO records.showcase_user VALUES ('sales@karmamgmt.com','Karma sales desk','consultant_admin',$1,'consultant')`, ph); err != nil {
@@ -339,9 +342,9 @@ func scalePeople(org string, locs []workforce.Location, period string, variant i
 			m := workforce.MonthRecord{
 				EmployeeCode: code, LocationID: l.ID, Period: period, RateBasis: "monthly", WagePeriodKind: "monthly",
 				DaysPayable: "30", DaysWorked: "26",
-				Earnings: map[string]string{"basic": "14000.00", "da": "2000.00", "hra": "2000.00"},
+				Earnings:   map[string]string{"basic": "14000.00", "da": "2000.00", "hra": "2000.00"},
 				Deductions: map[string]string{"pf": "1800.00", "pt": "200.00"},
-				Gross: "18000.00", TotalDeduct: "2000.00", NetPaid: "16000.00", PaymentDate: "2025-10-07", PaymentMode: "bank",
+				Gross:      "18000.00", TotalDeduct: "2000.00", NetPaid: "16000.00", PaymentDate: "2025-10-07", PaymentMode: "bank",
 			}
 			switch variant {
 			case 0:

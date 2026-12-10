@@ -19,7 +19,7 @@
 
 ## Rules
 - No force push, and no history rewrite, unless the owner asks for it.
-- Secrets live only in the environment (or a private secret store), never in the repo, docs, tests or logs. Seeded passwords come from `RECORDS_DEMO_PASSWORD` and `RECORDS_SHOWCASE_PASSWORD`; see README.md.
+- Secrets live only in the environment (or a private secret store), never in the repo, docs, tests or logs. Seeded demo passwords come from `RECORDS_DEMO_PASSWORD` and new Karma desk seats from the one-time `RECORDS_DESK_INITIAL_PASSWORD`; see README.md.
 - Keep new media (videos, large screenshots) out of git. Link to it instead.
 - Do not merge conflicting work: check `git merge-tree --write-tree <your-branch> <other-open-branch>` against open PRs before you push.
 - Do not edit catalogue content JSON in a code-quality change.
