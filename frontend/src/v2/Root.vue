@@ -97,7 +97,7 @@ Object.assign(PAGES, ORG_PAGES); // phase 2 A: ORG01/02, CON01/02, CTR01/02 and 
 const EXTRA_TITLES = {signup: 'Create your account', forgot: 'Forgot password', reset: 'Set a new password', 'rule-catalogue': 'Rule catalogue', data: 'Data', 'library-detail': 'Format', classic: 'Classic mapping workspace', 'notice-data': 'Notice data', 'mw-rates': 'Minimum-wage rates', ...B_TITLES};
 Object.assign(EXTRA_TITLES, ORG_TITLES);
 Object.assign(PAGES, {KAR01: [ServiceQueue], KAR02: [ServiceCase], RET02: [ReturnWork], 'returns-evidence': [ReturnsInsight, {mode: 'vault'}], 'returns-summary': [ReturnsInsight, {mode: 'summary'}], ops: [OpsCenter], 'ops-queue': [OpsCenter], 'ops-client': [OpsCenter]}); // phase 2 C
-Object.assign(EXTRA_TITLES, {'returns-evidence': 'Returns evidence vault', 'returns-summary': 'Returns summary', ops: 'Ops control centre', 'ops-queue': 'Ops queue', 'ops-client': 'Client timeline and notes'}); // phase 2 C
+Object.assign(EXTRA_TITLES, {'returns-evidence': 'Returns evidence vault', 'returns-summary': 'Returns summary', ops: 'Ops control centre', 'ops-queue': 'Ops queue', 'ops-client': 'Client timeline and notes', 'contract-detail': 'Contract'}); // phase 2 C + contract detail
 function pageFor(name) {
   if (PAGES[name]) return PAGES[name];
   if (OWNER_PAGE_OF[name]) return [OWNER_PAGES[OWNER_PAGE_OF[name]]];

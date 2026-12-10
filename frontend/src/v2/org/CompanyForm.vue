@@ -6,10 +6,10 @@
 import {ref, reactive, computed, onMounted} from 'vue';
 import RLink from '../components/RLink.vue';
 import ApiAlert from '../components/ApiAlert.vue';
-import {api, session} from '../api.js';
+import {api, session, setTabClient} from '../api.js';
 import {route, navigate} from '../router.js';
 import {can} from '../nav.js';
-import {loadContext, useUnsaved} from '../workContext.js';
+import {loadContext, saveContext, wctx, useUnsaved} from '../workContext.js';
 import {LEGAL_FORM_LABEL, COMPANY_REG_KEYS, regLabel, companyPath, errorList, resolveEntityId, ALL_STATES, SIGNATORY_HINT} from './ui.js';
 import CompanyTabs from './CompanyTabs.vue';
 
@@ -66,8 +66,15 @@ async function save(next) {
     if (creating.value) saved = await api('/entities', {method: 'POST', body});
     else saved = await api(`/entities/${encodeURIComponent(ent.value.id)}`, {method: 'PUT', body: {...body, version: ent.value.version}});
     initial = snapshot();
-    await loadContext({force: true});
     const id = saved.id;
+    // The company just saved is the one locations and uploads should use.
+    // Without this, Save & add locations kept the previous active client.
+    try {
+      await saveContext({entity_id: id, location_ids: [], period: wctx.context.period || ''});
+    } catch {
+      setTabClient(id);
+      await loadContext({force: true}).catch(() => {});
+    }
     navigate(next === 'locations' ? companyPath(id, '/locations/upload') : next === 'scope' ? companyPath(id, '/compliance-profile') : companyPath(id));
   } catch (e) {
     if (e.code === 'duplicate_code') fe.code = 'Company code already exists.';

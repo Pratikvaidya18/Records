@@ -42,13 +42,20 @@ tr.is-current-client{background:var(--r-orange-tint);outline:2px solid var(--r-o
 .o-kv dd{margin:2px 0 0;color:var(--r-head);font-weight:500;overflow-wrap:anywhere}
 .o-two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
 @media (max-width:1000px){.o-two{grid-template-columns:minmax(0,1fr)}}
+/* Bulk upload: the sheet column is a long unbroken list. min-width:0 and
+   wrapping stop it painting over the file picker beside it. */
+.o-upload{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px;align-items:start}
+.o-upload>*{min-width:0}
+.o-sheet-cols,.o-sheet-cols dd{overflow-wrap:anywhere;word-break:break-word}
+@media (max-width:900px){.o-upload{grid-template-columns:minmax(0,1fr)}}
 .o-grid-input td{padding:8px 10px}
 .o-grid-input input,.o-grid-input select{min-width:90px;width:100%}
 .o-chips{display:flex;flex-wrap:wrap;gap:6px}
 .o-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--r-rule-strong);border-radius:999px;font-size:13.5px;cursor:pointer;background:#fff;min-height:36px}
 .o-chip input{margin:0}
 .o-chip.on{border-color:var(--r-orange-line);background:var(--r-orange-tint);color:var(--r-orange-deep);font-weight:600}
-.o-drop{border:2px dashed var(--r-rule-strong);border-radius:14px;padding:28px;text-align:center;background:var(--r-surface);transition:border-color var(--r-dur)}
+.o-drop{display:flex;flex-direction:column;align-items:center;gap:8px;overflow:hidden;border:2px dashed var(--r-rule-strong);border-radius:14px;padding:28px;text-align:center;background:var(--r-surface);transition:border-color var(--r-dur)}
+.o-drop input[type=file]{display:block;max-width:100%;margin:8px auto 0}
 .o-drop.over{border-color:var(--r-orange);background:var(--r-orange-tint)}
 .o-errlist{margin:8px 0 0;padding-left:20px;font-size:13.5px}
 .o-statline{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}

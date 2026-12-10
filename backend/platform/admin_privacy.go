@@ -623,10 +623,21 @@ func (s *Server) orgExport(a *authCtx) ([]byte, error) {
 var adminErrPlatformOnly = &apiError{Status: http.StatusForbidden, Code: "platform_org_only", Msg: "this view is for the platform organisation's administrators"}
 
 func adminPlatformOnly(a *authCtx) *apiError {
-	if a.Org.Kind != "platform" || a.Grant != nil {
+	if a == nil || a.Grant != nil {
 		return adminErrPlatformOnly
 	}
-	return nil
+	if a.Org.Kind == "platform" {
+		return nil
+	}
+	// The Karma desk is the operating organisation on staging. Its system
+	// administrator and vertical head hold admin.dashboard, operations.read
+	// and changelog.read, but the org kind is consultant, so the platform-kind
+	// check alone made the admin dashboard, processing operations and the
+	// change log answer 403 platform_org_only.
+	if a.Org.ID == karmaDeskOrgID && (a.Role.ID == "platform_admin" || a.Role.ID == "karma_vertical_head") {
+		return nil
+	}
+	return adminErrPlatformOnly
 }
 
 // GET /admin/privacy — every org's retention, holds and delete requests.

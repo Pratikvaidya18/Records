@@ -95,6 +95,7 @@ async function save() {
           <option value="half-saturday">Saturday is a half day</option>
           <option value="alternate">Alternate weekends</option>
         </select>
+        <small data-test="weekly-off-help">Required. Registers mark each person's weekly off from this. A factory is often a 6-day week with Sunday off. A shop is often a 5-day week. Choose staggered when people take different days. Records does not guess Sunday.</small>
         <span class="r-field-error">{{ err('weekly_off') || '' }}</span>
       </label>
       <label v-if="f.weekly_off === 'staggered'" class="r-field"><span>Day usually off *</span>
@@ -107,6 +108,7 @@ async function save() {
       </label>
     </div>
     <div v-if="isContractor" class="r-form-grid r-soft">
+      <p class="r-small r-span2" data-test="clra-parties-help">A Contractor site (CLRA) needs the principal employer's name and the contractor's name before it can be saved. Fill both now. They print on the contract-labour registers. Leaving them blank is what produces the validation error.</p>
       <label class="r-field"><span>Principal employer *</span><input :id="id('principal_employer')" v-model="f.principal_employer" :aria-invalid="!!err('principal_employer')" /><span class="r-field-error">{{ err('principal_employer') || '' }}</span></label>
       <label class="r-field"><span>Contractor *</span><input :id="id('contractor')" v-model="f.contractor" :aria-invalid="!!err('contractor')" /><span class="r-field-error">{{ err('contractor') || '' }}</span></label>
       <label class="r-field"><span>Nature of work</span><input :id="id('nature_of_work')" v-model="f.nature_of_work" placeholder="e.g. Housekeeping" /></label>

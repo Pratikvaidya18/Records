@@ -49,8 +49,8 @@ const actions = computed(() => {
   if (ds) {
     const latest = sortPeriods(ds.periods).at(-1);
     const q = `dataset=${encodeURIComponent(ds.id)}&period=${encodeURIComponent(latest || '')}`;
-    if (latest) a.push({text: `Run validation for ${latest} (${ds.name})`, to: `/records/workspace/runs/new/validation?${q}`, cta: 'Validate'});
-    if (latest && !bundles.value.some(b => (b.request?.dataset_id === ds.id) && b.request?.period_to >= latest))
+    if (latest && can('validation.run')) a.push({text: `Run validation for ${latest} (${ds.name})`, to: `/records/workspace/runs/new/validation?${q}`, cta: 'Validate'});
+    if (latest && can('output.create') && !bundles.value.some(b => (b.request?.dataset_id === ds.id) && b.request?.period_to >= latest))
       a.push({text: `Generate the register bundle for ${periodLabel(latest)}`, to: `/records/workspace/runs/new/documents?${q}`, cta: 'Build bundle'});
   }
   for (const b of bundles.value.filter(b => b.status === 'failed' || b.status === 'partial').slice(0, 2))
@@ -67,7 +67,7 @@ const periodText = b => b.request?.period_from ? (b.request.period_from === b.re
       <div><p class="r-eyebrow">{{ ws }} · {{ session.org?.name || 'Your organisation' }}</p><h1>Workspace overview</h1><p>What needs attention in this workspace. Every number opens the matching list.</p>
         <p class="r-small r-muted">{{ orgKindLabel(session.org?.kind) }} · <span class="r-badge r-accent">{{ TIER_LABEL[currentTier] }}</span><template v-if="runningBundles"> · <RLink :to="P.queue + '?status=running'">{{ runningBundles }} generating now</RLink></template></p>
         <p v-if="wctx.requiresClient" class="r-small" data-test="home-client">Working on <strong>{{ wctx.entity?.name || 'no client' }}</strong>. <RLink to="/records/workspace/clients">Switch client</RLink></p></div>
-      <div class="r-row"><RLink :to="P.returns" class="r-btn">Prepare a return</RLink><RLink v-if="can('output.create')" :to="P.run('context')" class="r-btn r-primary">New register run</RLink></div>
+      <div class="r-row"><RLink v-if="can('return.write')" :to="P.returns" class="r-btn">Prepare a return</RLink><RLink v-if="can('output.create')" :to="P.run('context')" class="r-btn r-primary">New register run</RLink></div>
     </div>
     <WorkHero :to="can('output.create') ? P.run('context') : ''" cta="Start a guided run" />
     <JourneyNext v-if="!loading" screen="home" />

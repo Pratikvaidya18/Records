@@ -44,12 +44,20 @@ function toggleShortcuts() {
   shortcutsOpen.value = !shortcutsOpen.value;
   try { localStorage.setItem(SHORTCUTS_KEY, shortcutsOpen.value ? 'open' : 'closed'); } catch { /* ignore */ }
 }
-const shortcuts = computed(() => [
-  {label: 'New register run', to: P.run('context'), icon: 'sliders', cap: 'output.create'},
-  {label: 'Prepare a return', to: P.returns, icon: 'calendar', cap: 'return.read'},
-  {label: 'Upload data', to: P.data, icon: 'upload', cap: 'source.write'},
-  {label: 'Repository', to: P.repository, icon: 'folder', cap: 'repository.read'},
-].filter(s => can(s.cap)));
+const shortcuts = computed(() => {
+  if (access.value.role === 'client_approver') {
+    return [
+      {label: 'Approvals waiting', to: '/records/workspace/approvals?box=for_me', icon: 'check'},
+      {label: 'Decision history', to: '/records/workspace/approvals?box=history', icon: 'clock'},
+    ];
+  }
+  return [
+    {label: 'New register run', to: P.run('context'), icon: 'sliders', cap: 'output.create'},
+    {label: 'Prepare a return', to: P.returns, icon: 'calendar', cap: 'return.read'},
+    {label: 'Upload data', to: P.data, icon: 'upload', cap: 'source.write'},
+    {label: 'Repository', to: P.repository, icon: 'folder', cap: 'repository.read'},
+  ].filter(s => can(s.cap));
+});
 
 // ---- messages ----
 function push(m) {
@@ -215,7 +223,8 @@ const SOURCE = {menu: 'from the menu', rail: 'from the right rail'};
         </p>
       </div>
       <div class="r-ms-head-actions">
-        <RLink :to="P.overview" class="r-btn r-sm">Workspace overview</RLink>
+        <RLink v-if="access.role === 'client_approver'" to="/records/workspace/approvals" class="r-btn r-sm">Approvals</RLink>
+        <RLink v-else :to="P.overview" class="r-btn r-sm">Workspace overview</RLink>
         <template v-if="hasPast">
           <button v-if="!confirmClear" type="button" class="r-btn r-sm r-ghost" @click="confirmClear = true">Clear history</button>
           <span v-else class="r-ms-confirm" role="group" aria-label="Confirm clearing your conversation history">
@@ -237,7 +246,7 @@ const SOURCE = {menu: 'from the menu', rail: 'from the right rail'};
         <li v-if="access.role === 'karma_vertical_head' || access.role === 'platform_admin'"><strong>Administration.</strong> Pricing, audit and platform settings are in the Administration group in the left menu.</li>
         <li><strong>Your file.</strong> <RLink :to="P.run('mapping')">Upload the payroll file you already have</RLink>. Known headings are matched.</li>
         <li><strong>Mapping.</strong> On that screen, choose any column we were not sure about.</li>
-        <li><strong>Checks.</strong> <RLink :to="P.run('validation')">Run the checks</RLink>.</li>
+        <li v-if="can('validation.run')"><strong>Checks.</strong> <RLink :to="P.run('validation')">Run the checks</RLink>.</li>
         <li><strong>Produce.</strong> <RLink :to="P.run('documents')">Produce the registers</RLink>.</li>
         <li><strong>Registers.</strong> <RLink :to="P.repository">Open them</RLink>.</li>
       </ol>

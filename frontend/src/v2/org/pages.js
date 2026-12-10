@@ -18,6 +18,7 @@ import Groups from './Groups.vue';
 import Clients from './Clients.vue';
 import ClientEngagement from './ClientEngagement.vue';
 import Contracts from './Contracts.vue';
+import ContractDetail from './ContractDetail.vue';
 import Assignments from './Assignments.vue';
 export {default as ChooseClient} from './ChooseClient.vue';
 
@@ -26,5 +27,5 @@ export const ORG_PAGES = {
   'CL-PROF-01': [ComplianceProfile], 'CL-PROF-02': [ComplianceProfile], 'CL-POL-01': [Policies], 'CL-POL-02': [WageStructure],
   'CL-LOC-01': [CompanyLocations], 'CL-LOC-02': [LocationUpload], 'CL-LOC-03': [LocationDetail], 'CL-LOC-04': [Jurisdictions], 'CL-LOC-05': [Resolver],
   'CL-TEN-01': [Groups], 'CL-TEN-02': [Groups],
-  CON01: [Clients], CON02: [ClientEngagement], CTR01: [Contracts], CTR02: [Assignments],
+  CON01: [Clients], CON02: [ClientEngagement], CTR01: [Contracts], CTR02: [Assignments], 'contract-detail': [ContractDetail],
 };

@@ -45,10 +45,15 @@ async function loadAudience() {
 onMounted(load);
 watch([period, audience], () => { if (d.value) loadAudience(); });
 const c = computed(() => d.value?.contract || {});
+const uploadTo = computed(() => {
+  const loc = c.value.location_id;
+  return '/records/workspace/runs/new/sources' + (loc ? '?location=' + encodeURIComponent(loc) : '');
+});
 const periods = computed(() => {
   const [a, b] = d.value?.contract_months || [];
   return sortPeriods((d.value?.periods || []).filter(p => (!a || p >= a) && (!b || p <= b)));
 });
+const needsGuide = computed(() => Boolean(d.value) && (!periods.value.length || !(d.value.candidates || []).length));
 const inPeriod = computed(() => (d.value?.items || []).filter(x => x.period_from <= period.value && period.value <= x.period_to));
 // "2026-08..2026-09 WO/…" → busy if it overlaps the chosen range
 const busyIn = cd => cd.assigned_periods.some(s => { const [r, wo] = [s.split(' ')[0], s.split(' ').slice(1).join(' ')]; const [a, b] = r.split('..'); return a <= (f.to || f.from) && (f.from || f.to) <= b && wo !== undefined; });
@@ -91,7 +96,7 @@ async function unassign(x) {
         <div class="r-page-head">
           <div><p class="r-eyebrow">Contractor sites · <RLink to="/records/workspace/contracts">Contracts</RLink></p><h1>{{ c.principal_employer_name }} · {{ c.location_name }}</h1>
             <div class="o-meta"><span class="r-mono">{{ c.work_order }}</span><span>{{ dateLabel(c.start_date) }} – {{ dateLabel(c.end_date) }}</span><span>Cap {{ c.headcount_cap }}</span><span>Workers from {{ d.dataset_name || 'no dataset yet' }}</span></div></div>
-          <label class="r-field" style="min-width:200px"><span>Month</span><select id="as-period" v-model="period" data-test="as-period"><option v-for="p in periods" :key="p" :value="p">{{ periodLabel(p) }}</option></select></label>
+          <label v-if="periods.length" class="r-field" style="min-width:200px"><span>Month</span><select id="as-period" v-model="period" data-test="as-period"><option v-for="p in periods" :key="p" :value="p">{{ periodLabel(p) }}</option></select></label>
         </div>
         <p v-if="notice" class="r-alert r-ok" role="status">{{ notice }}</p>
         <div v-if="errs.length" class="r-alert r-err" role="alert"><span class="r-alert-icon" aria-hidden="true">!</span><div><strong>Not assigned.</strong><ul class="o-errlist"><li v-for="m in errs" :key="m">{{ m }}</li></ul></div></div>
@@ -106,14 +111,23 @@ async function unassign(x) {
                 <td><button v-if="can('assignment.write')" type="button" class="r-btn r-sm r-danger" :disabled="busy === x.id" @click="unassign(x)">Remove</button></td></tr></tbody>
             </table></div>
           </section>
-          <form v-if="can('assignment.write')" class="r-card" novalidate aria-label="Assign workers" @submit.prevent="assign">
+          <section v-if="needsGuide" class="r-card" data-test="assign-guide" aria-labelledby="as-guide">
+            <h2 id="as-guide">Nothing to assign yet</h2>
+            <p>Do these in order. The Month, From and To lists stay empty until a payroll file covers this contract.</p>
+            <ol class="r-small">
+              <li><strong>Site.</strong> <RLink to="/records/workspace/locations">Add {{ c.location_name || 'the site' }}</RLink> if it is not already under Establishments and locations.</li>
+              <li><strong>Contract.</strong> This contract ({{ c.work_order || 'the work order' }}) is the link between that site and your workers. <RLink :to="'/records/workspace/contracts/' + encodeURIComponent(c.id || '')">Open the contract</RLink>.</li>
+              <li><strong>Payroll upload.</strong> <RLink :to="uploadTo" data-test="assign-upload">Upload payroll for {{ c.location_name || 'this site' }}</RLink>. Workers come from that file, not from the contract alone.</li>
+              <li><strong>Assign.</strong> Come back here and put those workers on this contract for the months they work the site.</li>
+            </ol>
+          </section>
+          <form v-else-if="can('assignment.write')" class="r-card" novalidate aria-label="Assign workers" @submit.prevent="assign">
             <h2>Assign workers</h2>
             <div class="r-form-grid">
               <label class="r-field"><span>From</span><select id="as-from" v-model="f.from"><option v-for="p in periods" :key="p" :value="p">{{ periodLabel(p) }}</option></select></label>
               <label class="r-field"><span>To</span><select id="as-to" v-model="f.to"><option v-for="p in periods" :key="p" :value="p">{{ periodLabel(p) }}</option></select></label>
             </div>
             <label class="r-field r-section-sm"><span class="r-sr">Search workers</span><input v-model="q" type="search" placeholder="Search workers" /></label>
-            <p v-if="!d.candidates.length" class="r-small r-muted r-section-sm">No workers: upload payroll data for your sites first.</p>
             <div class="r-section-sm" style="max-height:320px;overflow:auto" role="group" aria-label="Workers">
               <label v-for="x in cands" :key="x.code" class="r-check" style="display:flex;padding:6px 0;border-bottom:1px solid var(--r-rule)" :title="busyIn(x) ? 'Already on a contract in these months: ' + x.assigned_periods.join('; ') : ''">
                 <input type="checkbox" :value="x.code" v-model="f.codes" :disabled="busyIn(x)" :data-test="'cand-' + x.code" />

@@ -53,12 +53,17 @@ const counts = c => Object.entries(c || {}).map(([k, v]) => ({k, v}));
         <p>Every job queue across the workers: what is waiting, running, failed and why. Job metadata only — no payroll or identity data. Every action is in the audit log.</p></div>
       <button type="button" class="r-btn" :disabled="ops.loading.value" @click="load">Refresh</button>
     </div>
-    <ApiAlert :error="err || ops.error.value" @dismiss="err = null" />
+    <ApiAlert :error="err || ops.error.value" @dismiss="err = null; if (ops.error.value) ops.error.value = null" />
     <p v-if="notice" class="r-alert r-ok" role="status">{{ notice }}</p>
     <p v-if="stale" class="r-alert r-warn" role="status">Telemetry is more than a minute old; refresh to see the current state.</p>
-    <p v-if="ops.loading.value && !d" class="r-muted" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading queues…</p>
+    <p v-if="ops.loading.value && !d" class="r-empty" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading queues…</p>
+    <section v-else-if="(err || ops.error.value) && !d" class="r-card r-empty" data-test="ops-error">
+      <strong>Processing operations could not be loaded.</strong>
+      <p class="r-small">{{ (err || ops.error.value).message }}</p>
+      <button type="button" class="r-btn" data-test="ops-retry" @click="load">Retry</button>
+    </section>
 
-    <template v-if="d">
+    <template v-else-if="d">
       <section class="r-card r-section-b" :class="{'r-adm-paused': d.intake.intake_paused}" aria-labelledby="in-h">
         <div class="r-spread"><h2 id="in-h" class="r-m0">Intake <span class="r-badge" :class="d.intake.intake_paused ? 'r-err' : 'r-ok'">{{ d.intake.intake_paused ? 'Paused' : 'Open' }}</span></h2>
           <span v-if="d.intake.changed_at" class="r-xs r-muted">Changed by {{ d.intake.changed_by }} {{ when(d.intake.changed_at) }}</span></div>

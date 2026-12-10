@@ -10,8 +10,9 @@ import RLink from '../components/RLink.vue';
 import ApprovalDecision from '../components/review/ApprovalDecision.vue';
 import '../components/review/review.css';
 import {can, P} from '../nav.js';
+import {openPdf} from '../api.js';
 import {route, setQuery} from '../router.js';
-import {dateLabel} from '../constants.js';
+import {dateLabel, periodLabel} from '../constants.js';
 import {APPROVAL_STATE, SUBJECT_LABEL, REQUEST_STATE, listApprovals, listRequests, getApproval, short} from '../review.js';
 
 const props = defineProps({packs: {type: Boolean, default: false}});
@@ -30,7 +31,7 @@ const requests = ref([]);
 async function load() {
   loading.value = true; error.value = null;
   try {
-    const r = await listApprovals({box: box.value === 'all' ? '' : box.value, status: status.value, subject_type: type.value});
+    const r = await listApprovals({box: box.value === 'all' || box.value === 'history' ? '' : box.value, status: box.value === 'history' ? '' : status.value, subject_type: type.value});
     items.value = r.approvals || []; counts.value = r.counts || {};
   } catch (e) { error.value = e; items.value = []; }
   finally { loading.value = false; }
@@ -40,9 +41,29 @@ onMounted(load);
 watch([box, status, type], () => { setQuery({box: box.value, status: status.value, type: type.value}); open.value = null; load(); });
 
 const shown = computed(() => {
+  let rows = items.value;
+  if (box.value === 'history') rows = rows.filter(a => a.status !== 'pending' && a.state !== 'pending');
   const s = search.value.trim().toLowerCase();
-  return s ? items.value.filter(a => [a.title, a.subject_id, a.requested_by_name, a.reviewer_name].join(' ').toLowerCase().includes(s)) : items.value;
+  return s ? rows.filter(a => [a.title, a.subject_id, a.requested_by_name, a.reviewer_name].join(' ').toLowerCase().includes(s)) : rows;
 });
+const evidence = computed(() => openDetail.value?.subject || null);
+const anomalies = computed(() => {
+  const ev = evidence.value;
+  if (!ev) return [];
+  const out = [];
+  for (const [k, n] of Object.entries(ev.missing_by_binding || {})) out.push({key: k, text: `${k} missing on ${n} row${n === 1 ? '' : 's'}`});
+  for (const it of ev.items || []) {
+    if (it.status === 'failed' || it.error) out.push({key: 'f' + it.n, text: `${it.title || it.form_code || 'Register'} failed${it.error ? ': ' + it.error : ''}`});
+    for (const b of it.blockers || []) out.push({key: 'b' + it.n + b.code, text: `${b.code}${b.field ? ' · ' + b.field : ''} — ${b.message}`});
+  }
+  return out;
+});
+const registers = computed(() => (evidence.value?.items || []).filter(it => it.status === 'done'));
+function previewRegister(it) {
+  const id = openDetail.value?.subject_id;
+  if (!id || it.n == null) return;
+  return openPdf(null, `/api/v2/bundles/${encodeURIComponent(id)}/items/${it.n}.pdf`);
+}
 const openRequests = computed(() => requests.value.filter(r => r.status === 'open'));
 function reset() { status.value = ''; type.value = ''; search.value = ''; }
 async function toggle(a) {
@@ -65,6 +86,7 @@ function decided() { open.value = null; load(); }
       <button type="button" role="tab" :aria-selected="box === 'for_me'" @click="box = 'for_me'">Pending for me <span class="r-badge">{{ counts.pending_for_me ?? 0 }}</span></button>
       <button type="button" role="tab" :aria-selected="box === 'mine'" @click="box = 'mine'">Requested by me <span class="r-badge">{{ counts.requested_by_me ?? 0 }}</span></button>
       <button type="button" role="tab" :aria-selected="box === 'all'" @click="box = 'all'">All in scope</button>
+      <button type="button" role="tab" :aria-selected="box === 'history'" data-test="approvals-history" @click="box = 'history'">History</button>
     </div>
 
     <div class="rv-filters" role="group" aria-label="Filters">
@@ -79,7 +101,7 @@ function decided() { open.value = null; load(); }
     <ApiAlert :error="error" @dismiss="error = null" />
     <p v-if="loading" class="r-muted" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading approvals…</p>
     <section v-else-if="!shown.length" class="r-card r-empty" data-test="approvals-empty">
-      <strong>{{ box === 'for_me' ? 'Nothing waits for your decision' : 'No approvals here' }}</strong>
+      <strong>{{ box === 'for_me' ? 'Nothing waits for your decision' : box === 'history' ? 'No decisions yet' : 'No approvals here' }}</strong>
       {{ box === 'for_me' ? 'When a preparer requests a review of an exact version, it appears here.' : 'Request a review from a bundle’s Approval step.' }}
     </section>
     <section v-else class="r-card r-flush" aria-label="Approvals">
@@ -96,9 +118,32 @@ function decided() { open.value = null; load(); }
           </div>
           <p v-if="a.request_note" class="r-small r-m0">“{{ a.request_note }}”</p>
           <p v-if="a.note && a.status !== 'pending'" class="r-small r-m0">Decision note: “{{ a.note }}” — {{ a.decided_by_name }}</p>
-          <div v-if="open === a.id" class="r-soft-card">
+          <div v-if="open === a.id" class="r-soft-card" data-test="approval-review">
             <p v-if="!openDetail" class="r-muted r-small">Loading…</p>
-            <ApprovalDecision v-else :approval="openDetail" @decided="decided" />
+            <template v-else>
+              <section v-if="evidence" aria-labelledby="ap-sum">
+                <h3 id="ap-sum" class="r-m0">Summary</h3>
+                <p class="r-small">{{ evidence.dataset?.name || a.title }}<template v-if="evidence.request"> · {{ periodLabel(evidence.request.period_from) }}<template v-if="evidence.request.period_to && evidence.request.period_to !== evidence.request.period_from"> – {{ periodLabel(evidence.request.period_to) }}</template></template> · {{ (evidence.items || []).filter(i => i.status === 'done').length }} registers ready<span v-if="evidence.missing_total"> · {{ evidence.missing_total }} missing facts</span></p>
+              </section>
+              <section aria-labelledby="ap-an" data-test="approval-anomalies">
+                <h3 id="ap-an">Anomalies</h3>
+                <p v-if="!anomalies.length" class="r-small r-muted">No anomalies on this version.</p>
+                <ul v-else class="r-small"><li v-for="x in anomalies" :key="x.key">{{ x.text }}</li></ul>
+              </section>
+              <section aria-labelledby="ap-reg" data-test="approval-registers">
+                <h3 id="ap-reg">Registers to preview</h3>
+                <p v-if="!registers.length" class="r-small r-muted">No finished register to preview on this version.</p>
+                <ul v-else class="r-actions-list">
+                  <li v-for="it in registers" :key="it.n"><span>{{ it.title || it.form_code || 'Register' }}<span class="r-xs r-muted"> {{ it.location_name || '' }} {{ it.period || '' }}</span></span>
+                    <button type="button" class="r-btn r-sm" @click="previewRegister(it)">Preview</button></li>
+                </ul>
+              </section>
+              <ApprovalDecision v-if="a.status === 'pending'" :approval="openDetail" @decided="decided" />
+              <section v-if="openDetail.history?.length" aria-labelledby="ap-hist" data-test="approval-item-history">
+                <h3 id="ap-hist">History</h3>
+                <ul class="r-small"><li v-for="(h, i) in openDetail.history" :key="i">{{ h.action }}<template v-if="h.by_name"> · {{ h.by_name }}</template><template v-if="h.note"> — “{{ h.note }}”</template> · {{ dateLabel(h.at) }}</li></ul>
+              </section>
+            </template>
           </div>
         </li>
       </ul>

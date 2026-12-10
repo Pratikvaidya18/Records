@@ -79,7 +79,7 @@ watch(portfolio, () => nextTick(watchCurrent));
 
 // Which menu item is current: the screen itself, or the menu entry a screen belongs under.
 const PARENT = {...ORG_PARENT, RUN02: 'RUN01', RUN04: 'RUN03', RUN05: 'RUN03', RUN07: 'RUN01', RUN08: 'RUN01', RUN09: 'RUN01', RUN10: 'RUN01', RUN11: 'RUN01', RUN12: 'RUN01', RUN13: 'RUN01', RUN14: 'RUN01', RUN15: 'RUN01',
-  RET02: 'RET01', data: 'RUN03', 'library-detail': 'REP01', classic: 'RUN06', PUB05: 'HOME01', 'notice-data': 'ORG03'};
+  RET02: 'RET01', data: 'RUN03', 'library-detail': 'REP01', classic: 'RUN06', PUB05: 'HOME01', 'notice-data': 'ORG03', 'contract-detail': 'CTR01'};
 const current = computed(() => {
   const ids = new Set(sidebar.value.flatMap(g => g.items.map(i => i.id)));
   if (ids.has(route.name)) return route.name;

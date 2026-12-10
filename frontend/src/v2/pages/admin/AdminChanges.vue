@@ -29,10 +29,15 @@ async function rollback(c) {
   <div class="r-adm">
     <div class="r-page-head"><div><p class="r-eyebrow">Administration</p><h1>Change log</h1><p>Who changed which configuration and when. {{ log.data.value?.rollback }}</p></div>
       <label class="r-field r-inline"><span>Area</span><select v-model="area" aria-label="Filter by area"><option value="">All areas</option><option v-for="a in areas" :key="a">{{ a }}</option></select></label></div>
-    <ApiAlert :error="err || log.error.value" @dismiss="err = null" />
+    <ApiAlert :error="err || log.error.value" @dismiss="err = null; if (log.error.value) log.error.value = null" />
     <p v-if="notice" class="r-alert r-ok" role="status">{{ notice }}</p>
     <section class="r-card r-flush">
-      <p v-if="log.loading.value && !log.data.value" class="r-empty" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading…</p>
+      <p v-if="log.loading.value && !log.data.value" class="r-empty" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading the change log…</p>
+      <div v-else-if="(err || log.error.value) && !log.data.value" class="r-empty" data-test="changes-error">
+        <strong>The change log could not be loaded.</strong>
+        <p class="r-small">{{ (err || log.error.value).message }}</p>
+        <button type="button" class="r-btn" data-test="changes-retry" @click="log.run()">Retry</button>
+      </div>
       <div v-else class="r-table-wrap" tabindex="0" role="region" aria-label="Changes">
         <table class="r-table">
           <thead><tr><th scope="col">When</th><th scope="col">Area</th><th scope="col">Change</th><th scope="col">By</th><th scope="col">Status</th><th scope="col"><span class="r-sr">Actions</span></th></tr></thead>

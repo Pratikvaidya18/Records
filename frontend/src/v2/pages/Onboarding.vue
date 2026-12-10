@@ -7,7 +7,7 @@ import {api, session} from '../api.js';
 import {route, navigate} from '../router.js';
 import {store, refreshLocations, refreshDatasets} from '../store.js';
 import {orgKindLabel, periodLabel, num, EST_TYPES} from '../constants.js';
-import {P} from '../nav.js';
+import {P, can} from '../nav.js';
 
 const steps = ['Organisation', 'Locations', 'What applies', 'Data', 'Done'];
 const step = ref(0);
@@ -288,7 +288,7 @@ async function locationSaved() {
         <button type="button" class="r-btn r-sm" @click="loadChase">Recount from the latest file</button>
         <div class="r-onb-choice">
           <div class="r-soft"><h3>Mapping</h3><p class="r-small r-muted">Upload the file you already have. Known headings are matched.</p><RLink :to="P.run('mapping')" class="r-btn r-primary">Upload your own file</RLink></div>
-          <div class="r-soft"><h3>Checks</h3><p class="r-small r-muted">Run the mandatory checks on that data.</p><RLink :to="P.run('validation')" class="r-btn">Run the checks</RLink></div>
+          <div v-if="can('validation.run')" class="r-soft"><h3>Checks</h3><p class="r-small r-muted">Run the mandatory checks on that data.</p><RLink :to="P.run('validation')" class="r-btn">Run the checks</RLink></div>
           <div class="r-soft"><h3>Registers</h3><p class="r-small r-muted">Produce them, then open or download the PDF.</p><RLink :to="P.run('documents')" class="r-btn">Produce the registers</RLink></div>
         </div>
         <div class="r-form-actions"><button type="button" class="r-btn r-ghost" @click="go(3)">Back</button><button type="button" class="r-btn" @click="navigate('/myspace/records')">Go to MySpace</button></div>

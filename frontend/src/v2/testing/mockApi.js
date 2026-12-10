@@ -295,7 +295,8 @@ export function createMockApi(opts = {}) {
     if (!r) return json(404, {error: 'no route ' + method + ' ' + path, code: 'not_found'});
     const isAuthRoute = path.startsWith('/auth/') || path === '/plans' || path === '/validation/rules';
     if (!isAuthRoute && !state.authed && !(opts.publicLibrary && path === '/library')) return json(401, {error: 'unauthorized', code: 'unauthorized'});
-    if (method !== 'GET' && !path.startsWith('/auth/') && headers['X-CSRF-Token'] !== state.csrf) return json(403, {error: 'csrf', code: 'csrf'});
+    const needsCsrf = method !== 'GET' && method !== 'HEAD' && (!path.startsWith('/auth/') || path === '/auth/logout');
+    if (needsCsrf && headers['X-CSRF-Token'] !== state.csrf) return json(403, {error: 'missing or invalid X-CSRF-Token', code: 'csrf'});
     return r.fn({body, query, params: r.params, headers});
   }
 
