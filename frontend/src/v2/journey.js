@@ -161,6 +161,7 @@ export function assess(facts, screen) {
   } else if (f.dataset === undefined) {
     return null;
   } else if (mappingOpen(f.mapping)) {
+    // A file uploaded and not yet converted is mapped before "upload the file".
     const m = f.mapping;
     let why = 'The column map is not finished, so this file cannot become the dataset.';
     let missing = 'finish the column map';
@@ -185,9 +186,10 @@ export function assess(facts, screen) {
     }
     primary = step('mapping', 'Finish the column map', why, PATHS.mapping,
       reminder('mapping', f, 'work', missing, PATHS.mapping, 'Finish the map'));
-  } else if ((!f.dataset || monthMissing(f)) && !f.bundle) {
-    // An unfinished column map is decided above, including when the upload
-    // is not a dataset yet. This branch is only "nothing uploaded for the month".
+  } else if ((!f.dataset && !f.bundle) || monthMissing(f)) {
+    // A chosen month that is not in the data waits for that month's file,
+    // whatever pack another month has (staging spot-check t39). An
+    // unfinished column map is decided above.
     const href = withQuery(PATHS.upload, f);
     const why = !f.dataset
       ? 'Payroll and attendance have not been uploaded, so there is nothing to map or check.'
@@ -264,28 +266,48 @@ export function assess(facts, screen) {
   };
 }
 
-/** Portfolio row → the same facts the journey screens use, for one month. */
+/**
+ * Portfolio row → the same facts the journey screens use, for one month.
+ * The month is the portfolio month filter when it is open, else the passed
+ * period (PR #12). With a month chosen, the pack and its missing facts are
+ * that month's: period_status from GET /clients?period= when the server
+ * sends it for this month, else the latest pack only when it covers the
+ * month. Mapping and checks come from period_status (staging spot-check t39).
+ */
 export function factsFromPortfolioRow(row, period) {
   const stats = row?.stats || {};
   const selected = portfolioPeriod(period);
-  const raw = stats.last_bundle || null;
-  // A pack for another month must not make this month look finished.
-  const b = raw && periodCovered(raw.period_from, raw.period_to, selected) ? raw : null;
+  const ps = selected && row?.period_status?.period === selected ? row.period_status : null;
+  const last = stats.last_bundle || null;
   const periods = Array.isArray(stats.dataset_periods) ? stats.dataset_periods : [];
   const hasData = (stats.employees || 0) > 0 || Boolean(stats.employees_dataset_id);
-  const knownPeriods = periods.length ? periods : (b?.period_to ? [b.period_to] : []);
-  const mapping = row?.mapping || stats.mapping || null;
+  const knownPeriods = periods.length ? periods : (last?.period_to ? [last.period_to] : []);
+  let b = null, missing = 0;
+  if (ps) { b = ps.bundle || null; missing = Number(ps.bundle?.missing_facts || 0) || 0; }
+  else if (last && periodCovered(last.period_from, last.period_to, selected)) { b = last; missing = stats.missing_facts || 0; }
+  let dataset = hasData ? {id: stats.employees_dataset_id || '', periods: knownPeriods} : null;
+  if (ps?.dataset) dataset = {id: ps.dataset.id || '', periods: Array.isArray(ps.dataset.periods) ? ps.dataset.periods : []};
+  const m = ps?.mapping;
+  let mapping = null;
+  if (m && m.status === 'incomplete') {
+    const pendingFile = (m.pending_files || 0) > (m.drafts || 0);
+    mapping = {pendingFile, pendingConvert: !pendingFile};
+  } else {
+    const rowMapping = row?.mapping || stats.mapping || null;
+    mapping = rowMapping && typeof rowMapping === 'object' ? rowMapping : null;
+  }
+  const v = ps?.validation;
   return {
     client: {id: row?.client?.id || '', name: row?.client?.name || 'This client'},
     locationCount: stats.locations || 0,
     locationName: '',
     period: selected || b?.period_to || b?.period_from || knownPeriods.at(-1) || '',
-    dataset: hasData ? {id: stats.employees_dataset_id || '', periods: knownPeriods} : null,
-    mapping: mapping && typeof mapping === 'object' ? mapping : null,
-    validation: null,
+    dataset,
+    mapping,
+    validation: v?.ran ? {ran: true, blocking: v.blocking || 0, reviewed: Boolean(v.reviewed)} : null,
     bundle: b ? {
       id: b.id, status: b.status, downloaded: Boolean(b.downloaded),
-      missing: stats.missing_facts || 0,
+      missing,
       periodFrom: b.period_from || '', periodTo: b.period_to || '',
     } : null,
     needsClient: false,

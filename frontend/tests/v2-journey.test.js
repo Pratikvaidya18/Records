@@ -247,3 +247,101 @@ test('the portfolio month filter and the current-client label follow the open cl
   expect(row.find('[data-test=current-client]').text()).toBe('Current client');
   w.unmount();
 });
+
+// Staging spot-check t39 (Divya, 29 clients, 2026-11 chosen): a client whose
+// data and pack are for another month showed that pack's stage. Synthetic
+// copies of the three rows; the chosen month decides the stage.
+const t39 = {
+  packfora: {client: {id: 'pk', name: 'Packfora (synthetic)'}, stats: {locations: 6, employees: 107, employees_dataset_id: 'ds_pk', dataset_periods: ['2026-04'], missing_facts: 391,
+    last_bundle: {id: 'bdl_pk', status: 'partial', downloaded: false, period_from: '2026-04', period_to: '2026-04'}}, engagement: {}},
+  demo: {client: {id: 'dt', name: 'Demo Test Co (synthetic)'}, stats: {locations: 5, employees: 9, employees_dataset_id: 'ds_dt', dataset_periods: ['2026-08', '2026-09'], missing_facts: 1648,
+    last_bundle: {id: 'bdl_dt', status: 'partial', downloaded: true, period_from: '2026-09', period_to: '2026-09'}}, engagement: {}},
+  stress: {client: {id: 'st', name: 'Stress Test (synthetic)'}, stats: {locations: 4, employees: 80, employees_dataset_id: 'ds_st', dataset_periods: ['2026-01'], missing_facts: 0,
+    last_bundle: {id: 'bdl_st', status: 'done', downloaded: true, period_from: '2026-01', period_to: '2026-01'}}, engagement: {}},
+};
+
+test('portfolio: a chosen month with no data is Awaiting data, whatever pack another month has', () => {
+  for (const row of Object.values(t39)) {
+    const v = assess(factsFromPortfolioRow(row, '2026-11'));
+    expect(v.stage, row.client.name).toBe('awaiting_data');
+    expect(v.why).toContain('Nov 2026');
+    expect(v.chasers[0].text).toContain('upload payroll and attendance');
+    expect(v.chasers[0].text).toContain('Nov 2026');
+    expect(v.chasers.some(c => /download the registers|missing fact/.test(c.text))).toBe(false);
+  }
+  const counts = stageCounts(Object.values(t39), '2026-11');
+  expect(counts.find(s => s.id === 'awaiting_data').count).toBe(3);
+  // The month the pack is for still shows that pack.
+  expect(assess(factsFromPortfolioRow(t39.packfora, '2026-04')).stage).toBe('registers_ready');
+  expect(assess(factsFromPortfolioRow(t39.stress, '2026-01')).stage).toBe('done');
+  expect(assess(factsFromPortfolioRow(t39.demo, '2026-09')).stage).toBe('validation_issues');
+});
+
+test('portfolio: the pack, download and missing facts come from the chosen month, not the latest pack', () => {
+  // Data for Aug and Sep; the latest pack is Sep. Choosing Aug must not
+  // borrow the Sep pack or its missing facts.
+  const aug = assess(factsFromPortfolioRow(t39.demo, '2026-08'));
+  expect(aug.stage).toBe('checks');
+  expect(aug.href).not.toContain('bdl_dt');
+  // With the per-month status from the API, the month's own pack is used.
+  const row = {...t39.demo, period_status: {period: '2026-08', dataset: {id: 'ds_dt', periods: ['2026-08', '2026-09']},
+    bundle: {id: 'bdl_aug', status: 'done', downloaded: false, period_from: '2026-08', period_to: '2026-08', missing_facts: 7},
+    mapping: {status: 'complete', pending_files: 0, drafts: 0}, validation: {ran: true, blocking: 0, reviewed: true}}};
+  const v = assess(factsFromPortfolioRow(row, '2026-08'));
+  expect(v.stage).toBe('registers_ready');
+  expect(v.href).toBe('/records/workspace/runs/bdl_aug/preview');
+  expect(v.chasers.some(c => c.text.includes('7 missing facts'))).toBe(true);
+  expect(v.chasers.some(c => c.text.includes('1648'))).toBe(false);
+  // A period_status for another month is ignored (a stale response).
+  expect(assess(factsFromPortfolioRow(row, '2026-11')).stage).toBe('awaiting_data');
+});
+
+test('portfolio: mapping status and check results mean what the journey screens mean', () => {
+  const base = {client: {id: 'm', name: 'Mapping Mill (synthetic)'}, stats: {locations: 2, employees: 0, dataset_periods: []}, engagement: {preparer: {name: 'Kiran'}}};
+  const ps = over => ({...base, period_status: {period: '2026-11', dataset: null, bundle: null, mapping: {status: 'none', pending_files: 0, drafts: 0}, validation: null, ...over}});
+  // A file is uploaded for the client and not converted: Mapping.
+  let v = assess(factsFromPortfolioRow(ps({mapping: {status: 'incomplete', pending_files: 2, drafts: 0}}), '2026-11'));
+  expect(v.stage).toBe('mapping');
+  expect(v.chasers[0].text).toContain('review the uploaded file');
+  expect(v.chasers[0].text).toContain('Kiran');
+  v = assess(factsFromPortfolioRow(ps({mapping: {status: 'incomplete', pending_files: 1, drafts: 1}}), '2026-11'));
+  expect(v.stage).toBe('mapping');
+  expect(v.chasers[0].text).toContain('convert the file to a dataset');
+  // Earlier months' data does not hide an uploaded, unmapped file for this month.
+  v = assess(factsFromPortfolioRow({...ps({mapping: {status: 'incomplete', pending_files: 1, drafts: 0}}), stats: {locations: 2, employees: 5, employees_dataset_id: 'ds_m', dataset_periods: ['2026-10']}}, '2026-11'));
+  expect(v.stage).toBe('mapping');
+  // Nothing uploaded: Awaiting data.
+  expect(assess(factsFromPortfolioRow(ps({}), '2026-11')).stage).toBe('awaiting_data');
+
+  const withData = over => ps({dataset: {id: 'ds_m', periods: ['2026-11']}, mapping: {status: 'complete', pending_files: 0, drafts: 0}, ...over});
+  const row = over => ({...withData(over), stats: {locations: 2, employees: 5, employees_dataset_id: 'ds_m', dataset_periods: ['2026-11']}});
+  // Data in, checks not run for the month.
+  expect(assess(factsFromPortfolioRow(row({}), '2026-11')).stage).toBe('checks');
+  // Checks ran with unreviewed blocking failures.
+  v = assess(factsFromPortfolioRow(row({validation: {ran: true, blocking: 3, reviewed: false}}), '2026-11'));
+  expect(v.stage).toBe('validation_issues');
+  expect(v.chasers[0].text).toContain('review 3 failed checks');
+  // Reviewed, or clean: produce.
+  expect(assess(factsFromPortfolioRow(row({validation: {ran: true, blocking: 3, reviewed: true}}), '2026-11')).stage).toBe('produce');
+  expect(assess(factsFromPortfolioRow(row({validation: {ran: true, blocking: 0, reviewed: true}}), '2026-11')).stage).toBe('produce');
+  // A downloaded pack with missing facts is still Validation issues, as on the journey screens.
+  v = assess(factsFromPortfolioRow(row({validation: {ran: true, blocking: 0, reviewed: false},
+    bundle: {id: 'bdl_m', status: 'done', downloaded: true, period_from: '2026-11', period_to: '2026-11', missing_facts: 4}}), '2026-11'));
+  expect(v.stage).toBe('validation_issues');
+});
+
+test('portfolio asks the server for the chosen month', async () => {
+  const items = [{client: {id: 'wait', name: 'Waiting Yarn LLP', code: 'WAIT'}, status: 'active', active: true,
+    stats: {locations: 1, employees: 6, employees_dataset_id: 'ds-w', dataset_periods: ['2026-09'], missing_facts: null, last_bundle: null},
+    period_status: {period: '2026-09', dataset: {id: 'ds-w', periods: ['2026-09']}, bundle: null, mapping: {status: 'complete', pending_files: 0, drafts: 0}, validation: {ran: true, blocking: 2, reviewed: false}},
+    engagement: {preparer: {name: 'Kiran'}}}];
+  const routes = {
+    'GET /clients': () => ok(200, {items, inbox: [], totals: {clients: 1}, returns_available: true, services: ['registers']}),
+    'GET /me/context': () => ok(200, {context: {entity_id: 'wait', location_ids: [], period: '2026-09'}, entity: {id: 'wait', name: 'Waiting Yarn LLP'}, entities: [], locations: [], periods: ['2026-09'], requires_client: true, client_required: false, org_kind: 'consultant'}),
+  };
+  const {w, mock} = await mountAt('/records/workspace/clients', {routes, orgKind: 'consultant', me: {workspace: 'consultant', role: 'consultant_preparer', role_label: 'Consultant preparer', capabilities: ADMIN, location_ids: []}});
+  await settle();
+  expect(apiCalls(mock, 'GET', '/clients').some(c => String(c.url || c.path || '').includes('period=2026-09'))).toBe(true);
+  expect(w.find('[data-test=client-cards] [data-test=journey-stage]').text()).toBe('Validation issues');
+  w.unmount();
+});
