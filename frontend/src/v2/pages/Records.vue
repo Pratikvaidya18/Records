@@ -131,7 +131,8 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
 
     <JourneyNext v-if="journeyScreen" :screen="journeyScreen" />
 
-    <div class="r-run-ctx" aria-label="Run context" role="group" data-test="run-context">
+    <div class="r-run-ctx" role="group" aria-labelledby="run-context-label" data-test="run-context">
+      <span class="r-ctx-k" id="run-context-label" data-test="run-context-label">Run context</span>
       <span v-if="wctx.requiresClient" data-test="run-client"><span class="r-ctx-k">Client</span> <strong>{{ wctx.entity?.name || 'No client chosen' }}</strong> <RLink to="/records/workspace/clients">Switch client</RLink></span>
       <span><span class="r-ctx-k">Dataset</span> <strong>{{ runDataset?.name || 'None chosen' }}</strong><span v-if="runDataset?.origin === 'sample'" class="r-demo-chip">Synthetic demo data</span></span>
       <span><span class="r-ctx-k">Periods</span> <strong>{{ periodsLabel }}</strong></span>
