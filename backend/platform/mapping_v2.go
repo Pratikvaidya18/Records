@@ -986,7 +986,7 @@ func (s *Server) saveMapped(w http.ResponseWriter, a *authCtx, files []mapFile, 
 		return e
 	}
 	ds := workforce.Dataset{ID: newID("ds_"), OrgID: a.Org.ID, Name: name, Origin: "upload", Periods: sortedPeriods(pu.months),
-		Employees: pu.employees, Months: pu.months, SourceHash: "sha256:" + src, CreatedAt: s.now(), Provenance: prov, IntakeNotes: intakeNotes(notes)}
+		Employees: pu.employees, Months: pu.months, SourceHash: "sha256:" + src, CreatedAt: s.now(), Provenance: prov, IntakeNotes: intakeNotes(notes), SuppliedColumns: pu.supplied}
 	if err := s.repo.PutDataset(ds); err != nil {
 		return repoErr(err)
 	}
