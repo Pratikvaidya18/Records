@@ -6,7 +6,9 @@ services:
     ports: !reset []
     restart: unless-stopped
     environment:
-      RECORDS_SECURE_COOKIES: "true" # staging is served over HTTPS
+      # Staging keeps the session cookie usable over plain HTTP until HTTPS is confirmed (Pratik, 10 Dec 2026).
+      # Production (compose.yaml) sets it to "true"; turn it on here once staging is HTTPS-only.
+      RECORDS_SECURE_COOKIES: "false"
       RECORDS_BOOTSTRAP_ADMIN_EMAIL: "pratik@karmamgmt.com"
       RECORDS_SOFFICE_PATH: /usr/lib/libreoffice/program/soffice.bin
       RECORDS_SOFFICE_SHA256: 61a27030687542dd8811e514312e4881760521c1d798b3f8a5df85e12318c14d
