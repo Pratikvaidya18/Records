@@ -105,26 +105,31 @@ func init() {
 			}
 		}
 	})
-	accrual := func(id, state, key string, perYear bool) {
+	// accrual checks earned leave against 1 day per N days worked (N is the
+	// parameter). flagMissing: when days worked is present but leave earned is
+	// blank, raise an advisory instead of skipping the record.
+	accrual := func(id, state, key string, flagMissing bool) {
 		reg(id, func(c *vctx, r *Rule) {
 			c.ruleEachRec(r, func(p *prepared) ([]workforce.Finding, bool) {
-				earned, ok := ruleDec(p.r.LeaveEarned)
-				if !ok || p.loc == nil || p.loc.State != state || !ruleHasType(p.loc, "shop", "commercial") {
+				earned, haveEarned := ruleDec(p.r.LeaveEarned)
+				if (!haveEarned && !flagMissing) || p.loc == nil || p.loc.State != state || !ruleHasType(p.loc, "shop", "commercial") {
 					return nil, false
 				}
 				v, ok := c.ruleParamDec(r, key, state, "", p.first)
 				if !ok {
 					return nil, false
 				}
-				var exp *big.Rat
-				if perYear {
-					exp = roundHalfUp(quo(v, mustDec("12")), 2)
-				} else {
-					dw := p.v("days_worked")
-					if dw == nil {
-						return nil, false
+				dw := p.v("days_worked")
+				if dw == nil {
+					return nil, false
+				}
+				exp := new(big.Rat).SetInt(new(big.Int).Quo(new(big.Int).Set(quo(dw, v).Num()), quo(dw, v).Denom()))
+				if !haveEarned {
+					if exp.Sign() > 0 {
+						return []workforce.Finding{c.nf(r, p, "", "leave_earned", "(not supplied)", "≥ "+num(exp),
+							"Earned leave not supplied; expected ≥ "+num(exp)+" for "+num(dw)+" days worked.")}, true
 					}
-					exp = new(big.Rat).SetInt(new(big.Int).Quo(new(big.Int).Set(quo(dw, v).Num()), quo(dw, v).Denom()))
+					return nil, true // fewer days worked than one leave day needs: nothing owed
 				}
 				if earned.Cmp(exp) < 0 {
 					return []workforce.Finding{c.nf(r, p, "", "leave_earned", num(earned), "≥ "+num(exp), r.Title+".")}, true
@@ -134,7 +139,9 @@ func init() {
 		})
 	}
 	accrual("ruleSTAT106", "Karnataka", "leave.ka_el_days_per_day", false)
-	accrual("ruleSTAT107", "Maharashtra", "leave.mh_el_days_per_year", true)
+	// STAT-107: owner instruction 10 Dec 2026 — MH S&E earned leave 1 day per 20 days worked
+	// (was 21 days a year); a blank leave_earned with days worked present is flagged.
+	accrual("ruleSTAT107", "Maharashtra", "leave.mh_el_days_per_day", true)
 	reg("ruleLEAVE002", func(c *vctx, r *Rule) {
 		c.ruleEachRec(r, func(p *prepared) ([]workforce.Finding, bool) {
 			earned, ok := ruleDec(p.r.LeaveEarned)

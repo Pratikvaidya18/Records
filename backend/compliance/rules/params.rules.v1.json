@@ -692,15 +692,15 @@
    ]
   },
   {
-   "key": "leave.mh_el_days_per_year",
-   "value": "21",
-   "unit": "days per year",
+   "key": "leave.mh_el_days_per_day",
+   "value": "20",
+   "unit": "days worked per day of leave",
    "effective_from": "",
    "jurisdiction": "Maharashtra",
    "provenance": {
-    "source": "Owner rule STAT-107 (Latest/validation_rules.xlsx): MH S&E 21 days/year",
+    "source": "Owner instruction (Pratik Vaidya, 10 Dec 2026): MH S&E earned leave 1 day per 20 days worked",
     "status": "owner_supplied_unverified",
-    "note": "The owner's Leave Policy Matrix lists Maharashtra EL as 5 days per 60 days worked — conflict kept; both are shown."
+    "note": "Supersedes leave.mh_el_days_per_year = 21 (owner rule STAT-107, Latest/validation_rules.xlsx: MH S&E 21 days/year), which is removed. The owner's Leave Policy Matrix separately lists Maharashtra EL as 5 days per 60 days worked — that figure is not used. The rate is owner-supplied and has not been checked against the statute or a gazette; the owner-supplied status is carried as owner_supplied_unverified because the registry accepts only the four provenance statuses."
    },
    "applies_to": [
     "shop",
