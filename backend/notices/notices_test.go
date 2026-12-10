@@ -33,8 +33,8 @@ func loadPack(t *testing.T) *Pack {
 
 func TestLoadPack(t *testing.T) {
 	p := loadPack(t)
-	if len(p.Items) != 36 {
-		t.Fatalf("items = %d, want 36", len(p.Items))
+	if len(p.Items) != 39 {
+		t.Fatalf("items = %d, want 39", len(p.Items))
 	}
 	versions := 0
 	for _, it := range p.Items {
@@ -43,8 +43,8 @@ func TestLoadPack(t *testing.T) {
 			t.Errorf("%s has no title", it.ID)
 		}
 	}
-	if versions != 83 {
-		t.Fatalf("language versions = %d, want 83", versions)
+	if versions != 86 {
+		t.Fatalf("language versions = %d, want 86", versions)
 	}
 	if got := p.Items["LC-CEN-SS-01"].TextStatus["hi"]; got != "Official text (from gazette scan; verify against gazette)" {
 		t.Fatalf("text status verbatim: %q", got)
@@ -184,8 +184,11 @@ func TestApplicabilityRules(t *testing.T) {
 		t.Error("TN S&E")
 	}
 	ka := decide(src("Karnataka", "State", 5, nil, nil), Options{})
-	if has(ids(ka), "LC-KA-OSH-01") || !strings.Contains(strings.Join(ka.Gaps, "|"), "Form P") {
+	if has(ids(ka), "LC-KA-OSH-01") || !has(ids(ka), "ST-KA-SE-01") || !strings.Contains(strings.Join(ka.Gaps, "|"), "Kannada text of Form P") {
 		t.Errorf("KA: %v %v", ids(ka), ka.Gaps)
+	}
+	if l := langs(ka, "ST-KA-SE-01"); strings.Join(l, ",") != "en" {
+		t.Errorf("KA Form P language %v", l)
 	}
 	if !has(ids(decide(src("Karnataka", "State", 5, map[string]string{"include_draft_rule_notices": "Yes"}, nil), Options{})), "LC-KA-OSH-03") {
 		t.Error("KA drafts via notice data")
@@ -201,7 +204,7 @@ func TestApplicabilityRules(t *testing.T) {
 		t.Error("AP state items under Central sphere")
 	}
 	for st, want := range map[string][]string{"Uttar Pradesh": {"LC-UP-OSH-01", "LC-UP-OSH-02"}, "Rajasthan": {"LC-RJ-OSH-01", "LC-RJ-OSH-02"},
-		"Gujarat": {"LC-GJ-OSH-01"}, "Ladakh": {"LC-LA-OSH-01"}, "Mizoram": {"LC-MZ-OSH-01"}} {
+		"Gujarat": {"LC-GJ-OSH-01", "ST-GJ-SE-01"}, "Telangana": {"ST-TS-SE-01"}, "Ladakh": {"LC-LA-OSH-01"}, "Mizoram": {"LC-MZ-OSH-01"}} {
 		got := ids(decide(src(st, "State", 5, nil, nil), Options{}))
 		for _, id := range want {
 			if !has(got, id) {
@@ -230,6 +233,70 @@ func TestApplicabilityRules(t *testing.T) {
 		for _, l := range it.Languages {
 			if l.Lang != "en" && (l.Include || l.Skipped == "") {
 				t.Errorf("%s %s should be skipped", it.ItemID, l.Lang)
+			}
+		}
+	}
+}
+
+func TestStateHolidayNotices(t *testing.T) {
+	p := loadPack(t)
+	decide := func(s Source) Applicability { return p.Decide(Resolve(s, p.Calendar), Options{}) }
+	gj := decide(src("Gujarat", "State", 8, nil, nil))
+	if l := func() []string {
+		for _, it := range gj.Items {
+			if it.ItemID == "ST-GJ-SE-01" {
+				var out []string
+				for _, x := range it.Languages {
+					if x.Include {
+						out = append(out, x.Lang)
+					}
+				}
+				return out
+			}
+		}
+		return nil
+	}(); strings.Join(l, ",") != "en" || !strings.Contains(strings.Join(gj.Gaps, "|"), "Gujarati text of Form K") {
+		t.Fatalf("GJ Form K %v %v", l, gj.Gaps)
+	}
+	ts := decide(src("Telangana", "State", 8, nil, nil))
+	if !has(ids(ts), "ST-TS-SE-01") || has(ids(ts), "ST-KA-SE-01") || !strings.Contains(strings.Join(ts.Gaps, "|"), "Telugu text of Form XXIV") {
+		t.Fatalf("TS %v %v", ids(ts), ts.Gaps)
+	}
+	if has(ids(decide(src("Maharashtra", "State", 8, nil, nil))), "ST-KA-SE-01") {
+		t.Fatal("Karnataka Form P selected for Maharashtra")
+	}
+	type spec struct {
+		id, state string
+		lists     map[string][]map[string]string
+		want      []string
+	}
+	for _, c := range []spec{
+		{"ST-KA-SE-01", "Karnataka", map[string][]map[string]string{"rest_days": {{"employee_group": "All", "rest_day": "Sunday"}}},
+			[]string{"FORM 'P'", "[See Rule 24(4)]", "Notice of Holiday", "Name or class of persons employed", "Day on which holiday is allowed", "All", "Sunday", "until further notice"}},
+		{"ST-GJ-SE-01", "Gujarat", map[string][]map[string]string{"workers": {{"name": "Asha Synthetic", "designation": "Clerk", "weekly_holiday": "Sunday", "hours_from_to": "09:00 to 18:00"}}},
+			[]string{"FORM-K", "(See rule 12)", "NOTICE OF WEEKLY HOLIDAY", "Name of worker", "Hours of Work from", "Asha Synthetic", "Clerk"}},
+		{"ST-TS-SE-01", "Telangana", map[string][]map[string]string{"workers": {{"name": "Asha Synthetic", "weekly_holiday": "Sunday"}}},
+			[]string{"FORM-XXIV", "[See Rule 29 (3)]", "Notice of Weekly Holiday", "Names of the employees", "Day on which holiday is allowed", "Asha Synthetic", "Sunday"}},
+	} {
+		_, tb, err := p.Template(c.id, "en")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, _, err := p.Template(c.id, "hi"); err == nil {
+			t.Fatalf("%s has a language other than the English form", c.id)
+		}
+		s := src(c.state, "State", 8, map[string]string{"notice_date": "2026-12-09", "establishment_name": "Synthetic Works"}, c.lists)
+		out, _, err := Fill(tb, MergeValues(Resolve(s, p.Calendar)), "Location: Site")
+		if err != nil {
+			t.Fatal(err)
+		}
+		x := docText(t, out)
+		if strings.Contains(x, "Karma") || strings.Contains(x, "Source:") || strings.Contains(x, "MERGEFIELD") {
+			t.Fatalf("%s printed a label or an unmerged field", c.id)
+		}
+		for _, want := range c.want {
+			if !strings.Contains(x, want) {
+				t.Errorf("%s lacks %q", c.id, want)
 			}
 		}
 	}

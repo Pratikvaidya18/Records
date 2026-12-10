@@ -13,7 +13,7 @@ docs/project/catalogue/STATE_RULES_STATUS.md):
             1 Dec 2026, Gazette Ex. Part I-L No. 103 p.200, Form XX (rule 77(1)(a)(iv))
 Run from the repo root; idempotent.
 """
-import json, sys
+import copy, json, sys
 
 PATH = "backend/library/catalogue.karma.v1.json"
 
@@ -78,10 +78,6 @@ SPECS = {
         rules="Code on Wages (Gujarat) Rules, 2021", from_="21-11-2025",
         src="Code on Wages (Gujarat) Rules, 2021, Notification No. KHR/2021/128/LVD/10/2020/555709/M(2) dated 5 Oct 2021 (Gujarat Govt Gazette Ex. Part I-L), Form IV; in force from the Code's commencement (rule 1(3))",
         cols=GJ_EMP, row=12,
-        # Final rules, official columns, but Forms I (wages register) and V
-        # (wage slip) of the same rules are not in the library yet: held back so
-        # the Central set keeps serving Gujarat wages registers until they are.
-        rules_status="held-final-form-set-incomplete",
         header=[("Name of the Employer", "org.name"), ("Name of the Establishment", "loc.establishment"),
                 ("PAN/TAN of the Employer", "blank_by_design"), ("Name of the Owner", "org.name"),
                 ("Labour Identification Number (LIN)", "loc.registrations.lin")],
@@ -101,6 +97,132 @@ SPECS = {
         header=[("Name of establishment", "loc.establishment"), ("Address", "loc.address"), ("Period", "calc.period")],
         footer=""),
 }
+
+# Code on Wages (Gujarat) Rules, 2021, Notification No.
+# KHR/2021/128/LVD/10/2020/555709/M(2), 5 Oct 2021, Gujarat Govt Gazette
+# Extraordinary, Part I-L. Forms read from the Department PDF
+# ifp.gujarat.gov.in Code_Wages_2.pdf (sha256 in STATE_RULES_STATUS.md).
+# The PDF text layer breaks the Form I table; the column headings below are
+# the ones that layer still shows (Sr. No., name, designation, wage period,
+# days, overtime, basic/DA/allowances, fine, damage, deduction, wages paid,
+# date of payment, attendance date and signature) in the order numbered in
+# the form. The Gujarati version the notification asks the Legislative
+# Department to publish was not in that English PDF, so these sheets stay
+# English.
+GJ_WAGES_SRC = ("Code on Wages (Gujarat) Rules, 2021, Notification No. KHR/2021/128/LVD/10/2020/555709/M(2) "
+                "dated 5 Oct 2021 (Gujarat Govt Gazette Ex. Part I-L); in force from the Code's commencement (rule 1(3))")
+GJ_SHA = "57d4d4123d5107c4906c8e10ca9fa5fca08559236fc50d1c73b41ff47cfce416"
+
+# Form I (see rule 17 and rules 42(1), 42(2) and 42(3)): 19 columns.
+GJ_WAGES_REG = [
+    ("Sr. No. in Employee Register", "emp.code"),
+    ("Name of the employee", "emp.name"),
+    ("Designation / Department", "emp.designation"),
+    ("Duration of Payment of Wages (Monthly/Fortnightly/Weekly/Daily/Piece rated)", "month.rate_basis"),
+    ("Wage Period From-To", "calc.period_from_to"),
+    ("Total no. of days worked during the period", "month.days_worked"),
+    ("Total overtime (hours worked or production in case of piece workers)", "month.ot_hours"),
+    ("Rates of wages — Basic", "earn.basic"),
+    ("Rates of wages — DA", "earn.da"),
+    ("Rates of wages — Allowances", "calc.allowances"),
+    ("Overtime earning", "earn.ot_wages"),
+    ("Nature of acts and omissions for which fine imposed with date", "event.fines.particulars_date"),
+    ("Amount of fine imposed", "event.fines.amount"),
+    ("Damage or loss caused to the employer by neglect or default of the employee", "event.damages.particulars"),
+    ("Amount of deduction from wages", "month.total_deductions"),
+    ("Total amount of wages paid", "month.net_paid"),
+    ("Date of Payment", "month.payment_date"),
+    ("Attendance Date", "blank_by_design"),
+    ("Attendance Signature", "sign.employee"),
+]
+
+# Form V (see rule 43). Items 7 and 11 are the form's lettered sub-columns.
+GJ_SLIP = [
+    ("Name of employee", "emp.name", "(1)"),
+    ("Father's /Spouse name", "emp.father_or_spouse", "(2)"),
+    ("Designation", "emp.designation", "(3)"),
+    ("UAN", "emp.uan", "(4)"),
+    ("Bank Account No.", "emp.bank_account_masked", "(5)"),
+    ("Wage period", "calc.period", "(6)"),
+    ("Rate of wages payable — Basic", "earn.basic", "(7a)"),
+    ("Rate of wages payable — D.A.", "earn.da", "(7b)"),
+    ("Rate of wages payable — other allowances", "calc.allowances", "(7c)"),
+    ("Total attendance/unit of work done", "month.days_worked", "(8)"),
+    ("Overtime wages", "earn.ot_wages", "(9)"),
+    ("Gross wages payable", "month.gross", "(10)"),
+    ("Total deductions — PF", "deduct.pf", "(11a)"),
+    ("Total deductions — ESI", "deduct.esi", "(11b)"),
+    ("Total deductions — Others", "deduct.other", "(11c)"),
+    ("Net wages paid", "month.net_paid", "(12)"),
+]
+
+
+def numbered(cols, row):
+    out = []
+    for i, (label, binding, number) in enumerate(cols, 1):
+        out.append({"key": "c%02d" % i, "label": label, "group": "", "number": number,
+                    "binding": binding, "confidence": 1.0 if binding == "blank_by_design" else 0.9,
+                    "cell": "%s%d" % (col_letter(i), row), "col": i})
+    return out
+
+
+def gujarat_sheet(base, spec):
+    f = copy.deepcopy(base)
+    f["id"] = spec["id"]
+    f["state"] = "Gujarat"
+    f["form_code"] = spec["form"]
+    f["title"] = spec["title"]
+    f["rule_ref"] = spec["rule"]
+    f["kind"] = spec["kind"]
+    f["rules_status"] = "final"
+    f["source_status"] = "Columns per the official Gazette form"
+    f["language"] = "en"
+    f["title_lines"] = [spec["form"].upper(), spec["rule"], spec["title"],
+                        "Under: Code on Wages, 2019 | Gujarat | Code on Wages (Gujarat) Rules, 2021 | Applicable: 21-11-2025"]
+    f["columns"] = spec["columns"]
+    f["header_fields"] = [{"label": l, "binding": b, "cell": "A%d" % (6 + i)} for i, (l, b) in enumerate(spec["header"])]
+    f["header_rows"] = [10, 11]
+    f["data_start_row"] = 12
+    foot = ["Ref: " + GJ_WAGES_SRC]
+    if spec.get("footer"):
+        foot.insert(0, spec["footer"])
+    f["footer_lines"] = foot
+    f["notes"] = ["State final rules, verified against the Gazette text: " + GJ_WAGES_SRC + " (Gazette copy sha256 " + GJ_SHA + ")",
+                  spec["note"],
+                  "English only: the notification asks for a Gujarati version to be published separately; that text was not in the English Gazette PDF read."]
+    return f
+
+
+def ensure_gujarat_wages(doc):
+    """Form I (wages register) and Form V (wage slip). Form IV is already in
+    the library. With all three present the Gujarat wages set is complete."""
+    fm = {f["id"]: f for f in doc["formats"]}
+    reg = fm.get("karma-lc-central-code-wages-iv-register-of-wages-overtime-advances-fine")
+    slip = fm.get("karma-lc-central-code-wages-v-wage-slip")
+    if not reg or not slip:
+        sys.exit("central wages sheet missing")
+    sheets = [
+        gujarat_sheet(reg, dict(
+            id="karma-lc-gujarat-code-wages-i-register-of-wages-overtime-fine",
+            form="Form I", rule="(see rule-17 and 42(1), (2) and (3))",
+            title="Register of Wages, Overtime, Fine, Deduction for damage and Loss",
+            kind="register", columns=build(GJ_WAGES_REG, 11),
+            header=[("Name of the Establishment", "loc.establishment"), ("Name of the Employer", "org.name"),
+                    ("Name of the Owner", "blank_by_design"), ("PAN/TAN of the Employer", "blank_by_design"),
+                    ("Labour Identification Number (LIN)", "loc.registrations.lin")],
+            footer="* Not required, in case of, if the register maintained electronically",
+            note="Form I columns follow the Gazette form. Column 7 prints overtime hours; piece-rated production is the same column on the form and is not a second field in the uploaded month record.")),
+        gujarat_sheet(slip, dict(
+            id="karma-lc-gujarat-code-wages-v-wage-slip",
+            form="Form V", rule="(see rule 43)", title="WAGE SLIP", kind="slip",
+            columns=numbered(GJ_SLIP, 11),
+            header=[("Date of issue", "blank_by_design"), ("Name of the Establishment", "loc.establishment"),
+                    ("Address", "loc.address"), ("Period", "calc.period")],
+            footer="Employer / Pay-in-charge signature",
+            note="Form V items 1 to 12, including the Basic / D.A. / other allowances split of item 7 and the PF / ESI / Others split of item 11.")),
+    ]
+    ids = {s["id"] for s in sheets}
+    doc["formats"] = [f for f in doc["formats"] if f["id"] not in ids] + sheets
 
 
 def main():
@@ -131,6 +253,7 @@ def main():
     missing = set(SPECS) - done
     if missing:
         sys.exit("not found: %s" % sorted(missing))
+    ensure_gujarat_wages(doc)
     out = json.dumps(doc, ensure_ascii=False, indent=indent) + ("\n" if raw.endswith("\n") else "")
     open(PATH, "w", encoding="utf-8").write(out)
     print("rebuilt", len(done))
