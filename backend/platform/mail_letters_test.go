@@ -67,7 +67,7 @@ func TestConsultantCanBeGrantedClientAccess(t *testing.T) {
 	e := newEnv(t)
 	company := e.client().mustRegister("clientco@example.com")
 	cons := e.client()
-	r := cons.do("POST", "/auth/register", map[string]any{"name": "Sales", "email": "sales.letters@example.com", "password": "correct horse battery", "org_name": "Karma sales test", "org_kind": "consultant"})
+	r := cons.do("POST", "/auth/register", map[string]any{"consent": true, "notice_version": PrivacyNoticeVersion, "name": "Sales", "email": "sales.letters@example.com", "password": "correct horse battery", "org_name": "Karma sales test", "org_kind": "consultant"})
 	if r.Status != 201 {
 		t.Fatalf("consultant %d %s", r.Status, r.Body)
 	}

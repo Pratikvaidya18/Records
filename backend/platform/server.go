@@ -8,6 +8,7 @@ package platform
 
 import (
 	"errors"
+	"net"
 	"net/http"
 	"path/filepath"
 	"sync"
@@ -25,6 +26,10 @@ type Config struct {
 	// DatabaseURL is the Postgres DSN. When set, the platform document is
 	// stored there and the JSON file is a cache of the last commit.
 	DatabaseURL string
+	// TrustedProxies lists the reverse proxies (IPs or CIDRs) whose
+	// X-Real-IP / X-Forwarded-For headers name the real client. Loopback is
+	// always trusted. Empty: only loopback (client_ip.go).
+	TrustedProxies []string
 }
 
 // Server serves the v2 API. Create with NewServer; call Close to stop the
@@ -40,6 +45,7 @@ type Server struct {
 	comp          workforce.Compliance
 	router        *router
 	limiter       *loginLimiter
+	proxies       []*net.IPNet // trusted reverse proxies (client_ip.go)
 	jobs          *jobRunner
 	retgen        workforce.ReturnGenerator // optional (SetReturnGenerator)
 	notices       noticeHolder              // notices packs (notices.go; SetNoticeGenerator)
@@ -82,6 +88,9 @@ func NewServer(cfg Config, lib workforce.Library, r workforce.Renderer, c workfo
 		rend:    r,
 		comp:    c,
 		limiter: newLoginLimiter(cfg.Clock),
+	}
+	if s.proxies, err = parseTrustedProxies(cfg.TrustedProxies); err != nil {
+		return nil, err
 	}
 	s.dummyHash, err = hashPassword("platform-dummy-password-for-timing")
 	if err != nil {

@@ -230,7 +230,7 @@ func (c *client) do(method, path string, body any) resp {
 
 func (c *client) register(email string) resp {
 	c.e.t.Helper()
-	r := c.do("POST", "/auth/register", map[string]any{"name": "Test User", "email": email, "password": "correct horse battery", "org_name": "Synthetic Org " + email, "org_kind": "company"})
+	r := c.do("POST", "/auth/register", map[string]any{"consent": true, "notice_version": PrivacyNoticeVersion, "name": "Test User", "email": email, "password": "correct horse battery", "org_name": "Synthetic Org " + email, "org_kind": "company"})
 	if r.Status == http.StatusCreated {
 		m := r.json(c.e.t)
 		c.csrf = m["csrf"].(string)
@@ -251,6 +251,8 @@ func (c *client) upload(filename string, data []byte) resp {
 	c.e.t.Helper()
 	var buf bytes.Buffer
 	mw := multipart.NewWriter(&buf)
+	_ = mw.WriteField("consent", "true")
+	_ = mw.WriteField("notice_version", PrivacyNoticeVersion)
 	fw, _ := mw.CreateFormFile("file", filename)
 	fw.Write(data)
 	mw.Close()

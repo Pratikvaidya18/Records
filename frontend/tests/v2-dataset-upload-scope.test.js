@@ -16,6 +16,9 @@ test('an out_of_scope upload shows the location reason, not "not allowed to uplo
   const f = new File(['x'], 'w.xlsx');
   Object.defineProperty(input.element, 'files', {value: [f]});
   await input.trigger('change');
+  // the privacy notice must be accepted before anything is sent (PrivacyConsent.vue)
+  expect(w.text()).toContain('Grievance Officer: Mithun Dutta, mithun@karmamgmt.com'); // the notice names the officer
+  await w.find('#r-up-consent').setValue(true);
   await w.find('form').trigger('submit');
   await flushPromises();
   expect(w.text()).toContain('outside the client you are working on');

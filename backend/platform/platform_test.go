@@ -49,7 +49,7 @@ func TestAuthRegisterLoginLogoutMe(t *testing.T) {
 	if r := e.client().register("alice@example.com"); r.Status != http.StatusConflict {
 		t.Fatalf("dup register %d", r.Status)
 	}
-	short := e.client().do("POST", "/auth/register", map[string]any{"name": "x", "email": "b@example.com", "password": "123456789", "org_name": "o", "org_kind": "company"})
+	short := e.client().do("POST", "/auth/register", map[string]any{"consent": true, "notice_version": PrivacyNoticeVersion, "name": "x", "email": "b@example.com", "password": "123456789", "org_name": "o", "org_kind": "company"})
 	if short.Status != 400 {
 		t.Fatalf("short password %d", short.Status)
 	}

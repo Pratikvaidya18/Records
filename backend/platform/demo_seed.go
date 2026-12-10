@@ -26,10 +26,6 @@ type DemoPersona struct {
 	Password string `json:"password,omitempty"` // empty uses DemoPassword
 }
 
-// ShowcasePassword is the shared password for the Karma sales desk.
-// It is a demo credential, not an account for a real client's data.
-const ShowcasePassword = "records@complymgmt@2026"
-
 // DemoPersonas lists the seeded accounts; the first is the administrator.
 var DemoPersonas = []DemoPersona{
 	{Email: "admin.demo@records.example", Name: "Asha Admin (synthetic)", Role: "company_admin"},

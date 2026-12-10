@@ -3,11 +3,13 @@ import {reactive, ref, computed} from 'vue';
 import RLink from '../components/RLink.vue';
 import AuthAside from '../components/AuthAside.vue';
 import Icon from '../components/Icon.vue';
+import PrivacyConsent from '../components/PrivacyConsent.vue';
+import {NOTICE_VERSION} from '../privacyNotice.js';
 import {register} from '../api.js';
 import {navigate, route} from '../router.js';
 import {SIGNUP_KINDS} from '../constants.js';
 
-const f = reactive({name: '', email: '', password: '', confirm: '', org_name: '', org_kind: 'company'});
+const f = reactive({name: '', email: '', password: '', confirm: '', org_name: '', org_kind: 'company', consent: false});
 const touched = reactive({});
 const serverField = reactive({});
 const formError = ref('');
@@ -27,6 +29,7 @@ const errors = computed(() => ({
   confirm: f.confirm !== f.password ? 'Passwords do not match.' : '',
   org_name: !f.org_name.trim() ? 'Enter your organisation name.' : '',
   org_kind: !f.org_kind ? 'Choose what describes you best.' : '',
+  consent: !f.consent ? 'Tick the box to accept the privacy notice.' : serverField.consent || '',
 }));
 const show = k => (touched[k] || touched._submit) && errors.value[k];
 function edit(k) { serverField[k] = ''; }
@@ -35,16 +38,17 @@ async function submit() {
   touched._submit = true; formError.value = '';
   if (Object.values(errors.value).some(Boolean)) {
     const first = Object.keys(errors.value).find(k => errors.value[k]);
-    document.getElementById('su-' + first)?.focus();
+    document.getElementById(first === 'consent' ? 'su-consent' : 'su-' + first)?.focus();
     return;
   }
   busy.value = true;
   try {
-    await register({name: f.name.trim(), email: f.email.trim(), password: f.password, org_name: f.org_name.trim(), org_kind: f.org_kind});
+    await register({name: f.name.trim(), email: f.email.trim(), password: f.password, org_name: f.org_name.trim(), org_kind: f.org_kind, consent: true, notice_version: NOTICE_VERSION});
     navigate('/records/onboarding' + (plan ? '?plan=' + encodeURIComponent(plan) : ''));
   } catch (e) {
     const msg = e.message || 'Could not create the account.';
     if (e.status === 409 || /email/i.test(e.code) || /already/i.test(msg)) { serverField.email = e.status === 409 ? 'An account with this email already exists. Sign in instead.' : msg; document.getElementById('su-email')?.focus(); }
+    else if (e.code === 'consent_required' || e.code === 'notice_outdated') { serverField.consent = msg; document.getElementById('su-consent')?.focus(); }
     else if (/password/i.test(e.code) || /password/i.test(msg)) { serverField.password = msg; document.getElementById('su-password')?.focus(); }
     else formError.value = msg;
   } finally { busy.value = false; }
@@ -104,6 +108,7 @@ async function submit() {
             </label>
           </div>
         </fieldset>
+        <PrivacyConsent id="su-consent" v-model="f.consent" context="signup" :error="show('consent') || ''" @update:model-value="serverField.consent = ''" />
         <button type="submit" class="r-btn r-primary r-lg r-wide" :disabled="busy">{{ busy ? 'Creating account…' : 'Create account' }}</button>
         <p class="r-small r-muted">Already registered? <RLink to="/records/sign-in">Sign in</RLink></p>
       </form>

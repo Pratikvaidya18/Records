@@ -7,7 +7,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"net"
 	"net/http"
 	"net/mail"
 	"os"
@@ -142,16 +141,6 @@ func (l *loginLimiter) success(key string) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	delete(l.m, key)
-}
-
-func clientIP(r *http.Request) string {
-	// RemoteAddr only: forwarded headers are spoofable unless a trusted
-	// proxy is configured, which is the integrator's concern.
-	host, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		return r.RemoteAddr
-	}
-	return host
 }
 
 // ---------- sessions ----------
@@ -299,6 +288,10 @@ type registerReq struct {
 	Password string `json:"password"`
 	OrgName  string `json:"org_name"`
 	OrgKind  string `json:"org_kind"`
+	// Consent is the required privacy-notice checkbox; NoticeVersion names
+	// the notice shown (privacy_notice.go).
+	Consent       bool   `json:"consent"`
+	NoticeVersion string `json:"notice_version"`
 }
 
 // orgKinds are the kinds a public sign-up may create. The kind "platform"
@@ -352,6 +345,9 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request, _ params
 	if !ok {
 		return errf(http.StatusBadRequest, "invalid_email", "a valid email is required")
 	}
+	if e := requirePrivacyConsent(req.Consent, req.NoticeVersion); e != nil {
+		return e
+	}
 	name, ok := cleanText(req.Name, 120)
 	if !ok || name == "" {
 		return errf(http.StatusBadRequest, "invalid_name", "name is required (max 120 characters)")
@@ -388,7 +384,7 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request, _ params
 		return errf(http.StatusBadRequest, "invalid_org_kind", "org_kind must be one of %s", strings.Join(orgKinds, ", "))
 	}
 	u := User{ID: newID("usr_"), OrgID: org.ID, Name: name, Email: email, PasswordHash: ph, CreatedAt: now, Role: role,
-		Consents: []UserConsent{{Purpose: "account", Law: "dpdp", GrantedAt: now}}}
+		Consents: []UserConsent{{Purpose: consentPurposeAccount, Law: "dpdp", GrantedAt: now, NoticeVersion: req.NoticeVersion}}}
 	sub := Subscription{OrgID: org.ID, Status: "trial", TrialTier: workforce.TierFree, BundleLimit: s.trialAllowance(), CreatedAt: now} // phase 2: published pricing
 	if err := s.repo.CreateAccount(u, org, sub); err != nil {
 		if errors.Is(err, ErrConflict) {
@@ -420,7 +416,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request, _ params, _
 	// The per-account lock is keyed by email and client IP together, so a
 	// third party cannot keep someone else's account locked from elsewhere;
 	// the per-IP lock still bounds guessing across many accounts.
-	ip := clientIP(r)
+	ip := s.clientIP(r)
 	emailKey, ipKey := "email:"+email+"|ip:"+ip, "ip:"+ip
 	if d := s.limiter.blockedFor(emailKey, ipKey); d > 0 {
 		w.Header().Set("Retry-After", strconv.Itoa(int(d.Seconds()+0.999)))
@@ -501,7 +497,7 @@ func (s *Server) handleForgotPassword(w http.ResponseWriter, r *http.Request, _ 
 	if e := decodeJSON(r, &req); e != nil {
 		return e
 	}
-	ip := clientIP(r)
+	ip := s.clientIP(r)
 	if d := s.limiter.blockedFor("reset:" + ip); d > 0 {
 		w.Header().Set("Retry-After", strconv.Itoa(int(d.Seconds()+0.999)))
 		return errf(http.StatusTooManyRequests, "rate_limited", "too many reset requests; try again later")
@@ -539,7 +535,7 @@ func (s *Server) handleResetPassword(w http.ResponseWriter, r *http.Request, _ p
 	if e := decodeJSON(r, &req); e != nil {
 		return e
 	}
-	ip := clientIP(r)
+	ip := s.clientIP(r)
 	if d := s.limiter.blockedFor("reset-try:" + ip); d > 0 {
 		w.Header().Set("Retry-After", strconv.Itoa(int(d.Seconds()+0.999)))
 		return errf(http.StatusTooManyRequests, "rate_limited", "too many reset attempts; try again later")

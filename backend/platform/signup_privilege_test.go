@@ -13,7 +13,7 @@ func TestSignupCannotCreatePlatformAdmin(t *testing.T) {
 		{"org_kind": "karma", "role": "karma_vertical_head"},
 	} {
 		c := e.client()
-		req := map[string]any{"name": "Synthetic Signup", "email": "signup-" + string(rune('a'+i)) + "@example.test", "password": "correct horse battery", "org_name": "Synthetic Signup Org"}
+		req := map[string]any{"consent": true, "notice_version": PrivacyNoticeVersion, "name": "Synthetic Signup", "email": "signup-" + string(rune('a'+i)) + "@example.test", "password": "correct horse battery", "org_name": "Synthetic Signup Org"}
 		for k, v := range body {
 			req[k] = v
 		}
@@ -29,7 +29,7 @@ func TestSignupCannotCreatePlatformAdmin(t *testing.T) {
 	// administrator of their own new org, nothing more.
 	for _, kind := range []string{"company", "consultant", "contractor", "managed_service"} {
 		c := e.client()
-		r := c.do("POST", "/auth/register", map[string]any{"name": "Synthetic Signup", "email": "own-" + kind + "@example.test", "password": "correct horse battery",
+		r := c.do("POST", "/auth/register", map[string]any{"consent": true, "notice_version": PrivacyNoticeVersion, "name": "Synthetic Signup", "email": "own-" + kind + "@example.test", "password": "correct horse battery",
 			"org_name": "Synthetic " + kind, "org_kind": kind, "role": "platform_admin"})
 		if r.Status != 201 {
 			t.Fatalf("%s sign-up %d %s", kind, r.Status, r.Body)
