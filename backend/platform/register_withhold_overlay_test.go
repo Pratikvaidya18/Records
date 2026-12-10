@@ -23,7 +23,7 @@ func TestRegisterBlockDecisionUsesEngineWithholds(t *testing.T) {
 	if _, err := registerBlockDecision([]workforce.RuleBlock{{RuleID: "INTE-002", Message: "Name missing", Tier: "free"}}, false); err == nil {
 		t.Fatal("a missing name did not withhold by the catalogue flag")
 	}
-	for _, id := range []string{"PF-055", "PF-056", "PAYM-046"} {
+	for _, id := range []string{"PF-055", "PF-056", "PAYM-046", "DQ-016"} {
 		if !isDataAnomaly(id) {
 			t.Fatalf("%s should be a data anomaly from the catalogue flag", id)
 		}
