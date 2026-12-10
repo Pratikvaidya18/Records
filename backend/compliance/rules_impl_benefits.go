@@ -51,24 +51,60 @@ func init() {
 			return fs, any
 		})
 	})
+	// LEAV-084: earned-leave accrual for shop/commercial locations, by the
+	// state's basis (rules/leave_acts.v1.json over the owner matrix): per days
+	// worked → floor(days_worked / N); per year → annual ÷ 12. A record with
+	// days worked but no leave earned is flagged when at least one day is due.
+	// Karnataka and Maharashtra are checked by STAT-106 / STAT-107 instead.
+	// The Act's annual qualifying days (e.g. 240) cannot be tested on a
+	// monthly record and are not applied.
 	reg("ruleLEAV084", func(c *vctx, r *Rule) {
 		c.ruleEachRec(r, func(p *prepared) ([]workforce.Finding, bool) {
-			earned, ok := ruleDec(p.r.LeaveEarned)
-			if !ok || p.loc == nil || !ruleHasType(p.loc, "shop", "commercial") {
+			earned, have := ruleDec(p.r.LeaveEarned)
+			dw := p.v("days_worked")
+			if (!have && dw == nil) || p.loc == nil || !ruleHasType(p.loc, "shop", "commercial") {
 				return nil, false
 			}
 			lp := ruleLeaveFor(p.loc.State)
-			if lp == nil || lp.EarnedLeave == nil || !lp.Annual {
-				c.unchk(r, "no annual earned-leave entitlement in the owner's leave matrix for "+p.loc.State)
+			if lp != nil && lp.DedicatedRule != "" {
 				return nil, false
 			}
-			per := roundHalfUp(quo(new(big.Rat).SetFloat64(*lp.EarnedLeave), mustDec("12")), 2)
-			if earned.Cmp(per) < 0 {
-				f := c.nf(r, p, "", "leave_earned", num(earned), "≥ "+num(per)+" ("+num(new(big.Rat).SetFloat64(*lp.EarnedLeave))+" days a year)", "Leave accrual mismatch with the state leave policy.")
-				f.Rule = lp.Provenance
-				return []workforce.Finding{f}, true
+			var exp *big.Rat
+			var basis string
+			switch {
+			case lp != nil && lp.Basis == "per_days_worked":
+				if dw == nil {
+					return nil, false
+				}
+				n, _ := ruleDec(lp.DaysPerLeaveDay)
+				q := quo(dw, n)
+				exp = new(big.Rat).SetInt(new(big.Int).Quo(new(big.Int).Set(q.Num()), q.Denom()))
+				basis = "1 day per " + lp.DaysPerLeaveDay + " days worked"
+			case lp != nil && lp.EarnedLeave != nil && lp.Annual:
+				yr := new(big.Rat).SetFloat64(*lp.EarnedLeave)
+				exp = roundHalfUp(quo(yr, mustDec("12")), 2)
+				basis = num(yr) + " days a year"
+			default:
+				c.unchk(r, "no earned-leave rate configured for "+p.loc.State)
+				return nil, false
 			}
-			return nil, true
+			var f workforce.Finding
+			switch {
+			case !have && dw == nil:
+				return nil, false
+			case !have:
+				if exp.Cmp(mustDec("1")) < 0 {
+					return nil, true
+				}
+				f = c.nf(r, p, "", "leave_earned", "(not supplied)", "≥ "+num(exp)+" ("+basis+")",
+					"Earned leave not supplied; expected ≥ "+num(exp)+" for "+num(dw)+" days worked.")
+			case earned.Cmp(exp) < 0:
+				f = c.nf(r, p, "", "leave_earned", num(earned), "≥ "+num(exp)+" ("+basis+")", "Leave accrual mismatch with the state leave policy.")
+			default:
+				return nil, true
+			}
+			f.Rule = lp.Provenance
+			return []workforce.Finding{f}, true
 		})
 	})
 	reg("ruleLEAV085", func(c *vctx, r *Rule) {
@@ -107,7 +143,8 @@ func init() {
 	})
 	// accrual checks earned leave against 1 day per N days worked (N is the
 	// parameter). flagMissing: when days worked is present but leave earned is
-	// blank, raise an advisory instead of skipping the record.
+	// blank, raise an advisory instead of skipping the record (both states,
+	// per the Act research of 10 Dec 2026).
 	accrual := func(id, state, key string, flagMissing bool) {
 		reg(id, func(c *vctx, r *Rule) {
 			c.ruleEachRec(r, func(p *prepared) ([]workforce.Finding, bool) {
@@ -138,7 +175,7 @@ func init() {
 			})
 		})
 	}
-	accrual("ruleSTAT106", "Karnataka", "leave.ka_el_days_per_day", false)
+	accrual("ruleSTAT106", "Karnataka", "leave.ka_el_days_per_day", true)
 	// STAT-107: owner instruction 10 Dec 2026 — MH S&E earned leave 1 day per 20 days worked
 	// (was 21 days a year); a blank leave_earned with days worked present is flagged.
 	accrual("ruleSTAT107", "Maharashtra", "leave.mh_el_days_per_day", true)

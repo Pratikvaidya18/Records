@@ -10,7 +10,8 @@ import (
 // rcMHLeave makes the base fixture a Maharashtra shop where every employee
 // worked dw days in the month and was credited earned leave (blank = not
 // supplied). Owner instruction 10 Dec 2026: Maharashtra earned leave is
-// 1 day per 20 days worked, like STAT-106 for Karnataka.
+// 1 day per 20 days worked, like STAT-106 for Karnataka (both flag a
+// blank leave_earned since the Act research of 10 Dec 2026).
 func rcMHLeave(dw, earned string) func(*rfx) {
 	return func(f *rfx) {
 		f.l().State = "Maharashtra"
@@ -114,20 +115,6 @@ func TestSTAT107OtherLocationsUnaffected(t *testing.T) {
 	}
 	if o := rcRuleOutcome(rep, "STAT-107"); o.Status != workforce.RuleNotApplicable {
 		t.Errorf("Maharashtra factory: STAT-107 status %s, want not applicable", o.Status)
-	}
-}
-
-func TestSTAT107KarnatakaBlankLeaveStillSkips(t *testing.T) {
-	// The missing-data advisory is Maharashtra-only: STAT-106 keeps skipping a blank leave_earned.
-	f := rcRBase()
-	for i := range f.months {
-		f.m(i).LeaveEarned = ""
-	}
-	rep := f.run(t)
-	for _, x := range rep.Findings {
-		if x.RuleID == "STAT-106" {
-			t.Fatalf("STAT-106 raised %+v for a blank leave_earned", x)
-		}
 	}
 }
 

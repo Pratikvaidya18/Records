@@ -8412,7 +8412,7 @@
     }
    ],
    "owner_flags_source": "latest",
-   "legal_ref": "State S&E Acts (earned leave); owner Leave Policy Matrix",
+   "legal_ref": "State S&E Acts (earned leave), per-state section in rules/leave_acts.v1.json; owner Leave Policy Matrix where the Act was not found",
    "provenance": {
     "source": "Owner validation rule library: Latest/validation_rules.xlsx row 55",
     "status": "owner_supplied_unverified",
@@ -8422,7 +8422,9 @@
    "effective_to": "",
    "inputs": [
     "month.leave_earned",
-    "loc.state"
+    "month.days_worked",
+    "loc.state",
+    "loc.type"
    ],
    "params": [
     "leave.v2"
@@ -8438,7 +8440,7 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "Shop/commercial locations only (factories: LEAVE-002). Configured accrual = the state's earned-leave basis from the Act-verified overlay rules/leave_acts.v1.json over the owner Leave Policy Matrix (leave.v2): per days worked → floor(days_worked ÷ N) (e.g. 1 per 20, Rajasthan 1 per 12); per year → annual days ÷ 12. A blank leave_earned with days worked raises the advisory when at least one day is due. Karnataka and Maharashtra are checked by STAT-106 / STAT-107. States with no rate configured (no annual or per-days basis) are not checked. The Act's annual qualifying days (e.g. 240) are stored but not applied on monthly records."
   },
   {
    "id": "LEAV-085",
@@ -10576,7 +10578,7 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "floor(days_worked ÷ 20) per Karnataka S&CE Act s.15; a blank leave_earned with days worked raises the advisory when at least one day is due."
   },
   {
    "id": "STAT-107",

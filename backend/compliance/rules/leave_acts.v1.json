@@ -1,0 +1,471 @@
+{
+ "version": "leave_acts.v1",
+ "note": "Per-state leave values read from each state's Shops & Establishments Act text (research 10 Dec 2026, Records). Applied over the owner's Leave Policy Matrix (leave.v2.json, which stays as extracted). 'set' lists only values that differ from the matrix and were read in the Act; rows with an empty 'set' were checked and match. States not listed (e.g. Jharkhand) keep the owner value, marked not verified. 'source_type' says whether the Act text came from a government/gazette copy (primary) or another copy of the text (secondary).",
+ "states": [
+  {
+   "state": "Andhra Pradesh",
+   "act": "Andhra Pradesh Shops and Establishments Act, 1988",
+   "section": "s.30",
+   "source_url": "https://indiankanoon.org/doc/112965152/",
+   "source_type": "secondary (Indian Kanoon copy of Act text)",
+   "verified_on": "2026-12-10",
+   "research_status": "matches system",
+   "owner_matrix_row": 3,
+   "set": {},
+   "note": ""
+  },
+  {
+   "state": "Assam",
+   "act": "Assam Shops and Establishments Act, 2022 (Assam Act III of 2025, in force 21-03-2025)",
+   "section": "s.17",
+   "source_url": "https://labour.assam.gov.in/sites/default/files/public_utility/ASSAM%20GAZETTE%20ASSAM%20SHOPS%26ESTTS%20BILL%20Dated%2021-03-25_compressed%20%281%29.pdf",
+   "source_type": "primary (Assam Gazette Extraordinary 21-03-2025, p.918)",
+   "verified_on": "2026-12-10",
+   "research_status": "mismatch",
+   "owner_matrix_row": 4,
+   "set": {
+    "el_basis": "per_days_worked",
+    "el_days_worked_per_day": "20",
+    "earned_leave_days": null,
+    "earned_leave_is_annual": false,
+    "el_eligibility_days": 240
+   },
+   "note": "A secondary site (WikiLabour) reports a later amendment changing eligibility to 90 days in 6 months; not verified."
+  },
+  {
+   "state": "Bihar",
+   "act": "Bihar Shops and Establishments Act, 1953",
+   "section": "s.16",
+   "source_url": "https://indiankanoon.org/doc/171069626/",
+   "source_type": "secondary (Indian Kanoon copy of Act text, as amended by Act 25 of 2007)",
+   "verified_on": "2026-12-10",
+   "research_status": "mismatch",
+   "owner_matrix_row": 5,
+   "set": {
+    "el_basis": "per_days_worked",
+    "el_days_worked_per_day": "20",
+    "earned_leave_days": null,
+    "earned_leave_is_annual": false,
+    "el_eligibility_days": 240
+   },
+   "note": "CL/SL 12/12 in the system not checked against the Act."
+  },
+  {
+   "state": "Chandigarh",
+   "act": "Punjab Shops and Commercial Establishments Act, 1958, as extended to UT Chandigarh",
+   "section": "s.14",
+   "source_url": "https://indiankanoon.org/doc/189174933/",
+   "source_type": "secondary (Indian Kanoon copy of Punjab Act text); extension to Chandigarh per secondary",
+   "verified_on": "2026-12-10",
+   "research_status": "mismatch",
+   "owner_matrix_row": 6,
+   "set": {
+    "el_basis": "per_days_worked",
+    "el_days_worked_per_day": "20",
+    "earned_leave_days": null,
+    "earned_leave_is_annual": false,
+    "el_eligibility_days": 20
+   },
+   "note": "Punjab S&CE (Amendment) Act 2025, extended to Chandigarh on 05-12-2025 (S.O.5647(E), per secondary), not checked for leave changes."
+  },
+  {
+   "state": "Chhattisgarh",
+   "act": "Chhattisgarh Shops and Establishments (Regulation of Employment and Conditions of Service) Act, 2017",
+   "section": "s.11",
+   "source_url": "https://sooperkanoon.com/act/499312/the-chhattisgarh-shops-and-establishment-regulation-of-employment-and-conditions-of-service-act-2017-section-11",
+   "source_type": "secondary (SooperKanoon copy of gazette text)",
+   "verified_on": "2026-12-10",
+   "research_status": "mismatch",
+   "owner_matrix_row": 7,
+   "set": {
+    "el_basis": "per_days_worked",
+    "el_days_worked_per_day": "20",
+    "earned_leave_days": null,
+    "earned_leave_is_annual": false,
+    "el_eligibility_days": 240
+   },
+   "note": ""
+  },
+  {
+   "state": "Delhi",
+   "act": "Delhi Shops and Establishments Act, 1954",
+   "section": "s.22",
+   "source_url": "https://natlex.ilo.org/dyn/natlex2/natlex2/files/download/94260/IND94260.pdf",
+   "source_type": "secondary (ILO NATLEX copy of Act)",
+   "verified_on": "2026-12-10",
+   "research_status": "mismatch",
+   "owner_matrix_row": 8,
+   "set": {
+    "el_basis": "per_year",
+    "earned_leave_days": 15.0,
+    "earned_leave_is_annual": true,
+    "sick_leave_days": null,
+    "casual_leave_days": null,
+    "sick_or_casual_leave_days": 12.0
+   },
+   "note": "s.22(1)(b): sickness OR casual leave, 12 days a year combined (owner matrix listed 12 sick and 12 casual separately). s.22 proviso (i): ≥5 days privilege leave per completed 4 months (not checked)."
+  },
+  {
+   "state": "Dadra and Nagar Haveli and Daman and Diu",
+   "act": "Gujarat Shops and Establishments (RE&CS) Act, 2019, as extended to the UT (UT notification 30-03-2022, per secondary)",
+   "section": "s.18",
+   "source_url": "https://enagar2.gujarat.gov.in/enagarcms/images/pdf/Gujarat_Shops_and_Establishment_Act_2019_Eng.pdf",
+   "source_type": "primary (Gujarat Govt Gazette 07-03-2019) for the text; extension secondary",
+   "verified_on": "2026-12-10",
+   "research_status": "mismatch",
+   "owner_matrix_row": 9,
+   "set": {
+    "el_basis": "per_days_worked",
+    "el_days_worked_per_day": "20",
+    "earned_leave_days": null,
+    "earned_leave_is_annual": false,
+    "el_eligibility_days": 240
+   },
+   "note": "Gujarat 2019 Act text read from the Gujarat gazette (primary); its extension to the UT (notification 30-03-2022) was taken from a secondary page and not read."
+  },
+  {
+   "state": "Goa",
+   "act": "Goa Shops and Establishments Act, 1973",
+   "section": "s.23",
+   "source_url": "https://sooperkanoon.com/act/684736/the-goa-daman-and-diu-shops-and-establishments-act-1973-section-23",
+   "source_type": "secondary (SooperKanoon copy citing Manual of Goa Laws)",
+   "verified_on": "2026-12-10",
+   "research_status": "matches system",
+   "owner_matrix_row": 10,
+   "set": {},
+   "note": ""
+  },
+  {
+   "state": "Gujarat",
+   "act": "Gujarat Shops and Establishments (Regulation of Employment and Conditions of Service) Act, 2019",
+   "section": "s.18",
+   "source_url": "https://enagar2.gujarat.gov.in/enagarcms/images/pdf/Gujarat_Shops_and_Establishment_Act_2019_Eng.pdf",
+   "source_type": "primary (Gujarat Govt Gazette Extraordinary 07-03-2019)",
+   "verified_on": "2026-12-10",
+   "research_status": "mismatch",
+   "owner_matrix_row": 11,
+   "set": {
+    "el_basis": "per_days_worked",
+    "el_days_worked_per_day": "20",
+    "earned_leave_days": null,
+    "earned_leave_is_annual": false,
+    "el_eligibility_days": 240
+   },
+   "note": ""
+  },
+  {
+   "state": "Haryana",
+   "act": "Punjab Shops and Commercial Establishments Act, 1958 (as applied in Haryana)",
+   "section": "s.14",
+   "source_url": "https://hrylabour.gov.in/staticdocs/labourActpdfdocs/The_Punjab_Shops_and_Commercial_Establishments_Act_and_Rules.pdf",
+   "source_type": "primary (Haryana Labour Dept copy)",
+   "verified_on": "2026-12-10",
+   "research_status": "mismatch",
+   "owner_matrix_row": 12,
+   "set": {
+    "el_basis": "per_days_worked",
+    "el_days_worked_per_day": "20",
+    "earned_leave_days": null,
+    "earned_leave_is_annual": false,
+    "el_eligibility_days": 20
+   },
+   "note": ""
+  },
+  {
+   "state": "Himachal Pradesh",
+   "act": "Himachal Pradesh Shops and Commercial Establishments Act, 1969",
+   "section": "s.14",
+   "source_url": "https://nyayasignal.com/bare-acts/himachal-pradesh-shops-and-commercial-establishments-act-1969-b2bf74a9/section-14/",
+   "source_type": "secondary (Nyaya Signal copy of Act text)",
+   "verified_on": "2026-12-10",
+   "research_status": "mismatch",
+   "owner_matrix_row": 13,
+   "set": {
+    "el_basis": "per_days_worked",
+    "el_days_worked_per_day": "20",
+    "earned_leave_days": null,
+    "earned_leave_is_annual": false,
+    "el_eligibility_days": 20
+   },
+   "note": ""
+  },
+  {
+   "state": "Jammu and Kashmir",
+   "act": "Jammu and Kashmir Shops and Establishments Act, 1966",
+   "section": "s.26",
+   "source_url": "https://indiankanoon.org/doc/28131116/",
+   "source_type": "secondary (Indian Kanoon copy of Act text)",
+   "verified_on": "2026-12-10",
+   "research_status": "matches system",
+   "owner_matrix_row": 14,
+   "set": {},
+   "note": ""
+  },
+  {
+   "state": "Karnataka",
+   "act": "Karnataka Shops and Commercial Establishments Act, 1961",
+   "section": "s.15",
+   "source_url": "https://sooperkanoon.com/act/60628/shops-and-commercial-establishments-act-1961-section-15",
+   "source_type": "secondary (SooperKanoon copy of Act text)",
+   "verified_on": "2026-12-10",
+   "research_status": "mismatch",
+   "owner_matrix_row": 16,
+   "set": {
+    "el_basis": "per_days_worked",
+    "el_days_worked_per_day": "20",
+    "earned_leave_days": null,
+    "earned_leave_is_annual": false,
+    "el_eligibility_days": null,
+    "el_carry_forward_max": 30.0,
+    "dedicated_rule": "STAT-106"
+   },
+   "note": "Carry-forward 30 days (adult) per s.15 proviso; owner matrix had 45. No minimum-days threshold in s.15(1). The 12-day pool in s.15 covers sickness, accident or other reasonable cause."
+  },
+  {
+   "state": "Kerala",
+   "act": "Kerala Shops and Commercial Establishments Act, 1960",
+   "section": "s.13",
+   "source_url": "https://indiankanoon.org/doc/69311036/",
+   "source_type": "secondary (Indian Kanoon copy of Act text)",
+   "verified_on": "2026-12-10",
+   "research_status": "matches system",
+   "owner_matrix_row": 17,
+   "set": {},
+   "note": ""
+  },
+  {
+   "state": "Madhya Pradesh",
+   "act": "Madhya Pradesh Shops and Establishments Act, 1958",
+   "section": "s.26",
+   "source_url": "https://indiankanoon.org/doc/20385617/",
+   "source_type": "secondary (Indian Kanoon copy of Act text)",
+   "verified_on": "2026-12-10",
+   "research_status": "matches system",
+   "owner_matrix_row": 18,
+   "set": {},
+   "note": ""
+  },
+  {
+   "state": "Maharashtra",
+   "act": "Maharashtra Shops and Establishments (Regulation of Employment and Conditions of Service) Act, 2017",
+   "section": "s.18",
+   "source_url": "https://indiankanoon.org/doc/58904765/",
+   "source_type": "secondary (Indian Kanoon copy of Act text)",
+   "verified_on": "2026-12-10",
+   "research_status": "mismatch",
+   "owner_matrix_row": 19,
+   "set": {
+    "el_basis": "per_days_worked",
+    "el_days_worked_per_day": "20",
+    "earned_leave_days": null,
+    "earned_leave_is_annual": false,
+    "el_eligibility_days": 240,
+    "dedicated_rule": "STAT-107"
+   },
+   "note": "s.18(3): 1 day per 20 days worked after 240 days. s.18(4) (≤5 days per 60 days worked for workers employed ≥3 months) is the figure the owner matrix held; it is not checked. Owner instruction (Pratik Vaidya, 10 Dec 2026) also set 1 per 20."
+  },
+  {
+   "state": "Manipur",
+   "act": "Manipur Shops and Establishments Act, 1972",
+   "section": "s.19",
+   "source_url": "https://easyacts.in/acts/manipur-shops-and-establishment-act-1972/section-19",
+   "source_type": "secondary (EasyActs copy of Act text)",
+   "verified_on": "2026-12-10",
+   "research_status": "mismatch",
+   "owner_matrix_row": 20,
+   "set": {
+    "el_basis": "per_year",
+    "earned_leave_days": 30.0,
+    "earned_leave_is_annual": true,
+    "el_carry_forward_max": 0.0,
+    "sick_leave_days": 30.0
+   },
+   "note": "s.19: privilege leave 'one month' (taken as 30 days); sick leave up to one month on half wages; 'no leave admissible under this section shall be accumulated' (carry-forward 0)."
+  },
+  {
+   "state": "Meghalaya",
+   "act": "Meghalaya Shops and Establishment Act, 2003 (Act 4 of 2004)",
+   "section": "s.11",
+   "source_url": "https://indiankanoon.org/doc/146473587/",
+   "source_type": "secondary (Indian Kanoon copy of Act text)",
+   "verified_on": "2026-12-10",
+   "research_status": "matches system",
+   "owner_matrix_row": 21,
+   "set": {},
+   "note": "PRS lists an amendment (13 of 2025), not checked."
+  },
+  {
+   "state": "Nagaland",
+   "act": "Nagaland Shops and Establishments Act, 1982 (Nagaland Act 5 of 1985)",
+   "section": "s.13",
+   "source_url": "https://nagaland.gov.in/storage/PostFiles/The-Nagaland-Shops-and-Establishments-Act-1982.pdf",
+   "source_type": "primary (Govt of Nagaland copy)",
+   "verified_on": "2026-12-10",
+   "research_status": "matches system",
+   "owner_matrix_row": 22,
+   "set": {},
+   "note": ""
+  },
+  {
+   "state": "Odisha",
+   "act": "Orissa Shops and Commercial Establishments Act, 1956",
+   "section": "s.14",
+   "source_url": "https://indiankanoon.org/doc/199113028/",
+   "source_type": "secondary (Indian Kanoon copy of Act text)",
+   "verified_on": "2026-12-10",
+   "research_status": "mismatch",
+   "owner_matrix_row": 23,
+   "set": {
+    "el_basis": "per_days_worked",
+    "el_days_worked_per_day": "20",
+    "earned_leave_days": null,
+    "earned_leave_is_annual": false,
+    "el_eligibility_days": 240
+   },
+   "note": ""
+  },
+  {
+   "state": "Puducherry",
+   "act": "Puducherry Shops and Establishments Act, 1964",
+   "section": "s.28",
+   "source_url": "https://www.comply360.in/labor-law-library/wp-content/uploads/2023/12/THE-PUDUCHERRY-SHOPS-AND-ESTABLISHMENTS-ACT-1.pdf",
+   "source_type": "secondary (Comply360 copy of Act text)",
+   "verified_on": "2026-12-10",
+   "research_status": "matches system",
+   "owner_matrix_row": 24,
+   "set": {},
+   "note": ""
+  },
+  {
+   "state": "Punjab",
+   "act": "Punjab Shops and Commercial Establishments Act, 1958",
+   "section": "s.14",
+   "source_url": "https://indiankanoon.org/doc/189174933/",
+   "source_type": "secondary (Indian Kanoon copy of Act text)",
+   "verified_on": "2026-12-10",
+   "research_status": "mismatch",
+   "owner_matrix_row": 25,
+   "set": {
+    "el_basis": "per_days_worked",
+    "el_days_worked_per_day": "20",
+    "earned_leave_days": null,
+    "earned_leave_is_annual": false,
+    "el_eligibility_days": 20
+   },
+   "note": "Punjab S&CE (Amendment) Act 2025 not checked for leave changes."
+  },
+  {
+   "state": "Rajasthan",
+   "act": "Rajasthan Shops and Commercial Establishments Act, 1958",
+   "section": "s.14",
+   "source_url": "https://lawgist.in/states/rajasthan/rajasthan-shops-and-commercial-establishments-act-1958/14",
+   "source_type": "secondary (Lawgist copy; India Code PDF exists: https://www.indiacode.nic.in/bitstream/123456789/18868/1/the_rajasthan_shops_and_commercial_establishments_act,_1958.pdf)",
+   "verified_on": "2026-12-10",
+   "research_status": "mismatch",
+   "owner_matrix_row": 26,
+   "set": {
+    "el_basis": "per_days_worked",
+    "el_days_worked_per_day": "12",
+    "earned_leave_days": null,
+    "earned_leave_is_annual": false,
+    "el_eligibility_days": 240
+   },
+   "note": "s.14(1)(i): one day for every twelve days of work (adult)."
+  },
+  {
+   "state": "Sikkim",
+   "act": "Sikkim Shops and Commercial Establishments Act, 1983",
+   "section": "s.49",
+   "source_url": "https://prsindia.org/files/bills_acts/acts_states/sikkim/1983/1983SK6.pdf",
+   "source_type": "secondary (PRS copy of Sikkim Gazette 07-03-1983)",
+   "verified_on": "2026-12-10",
+   "research_status": "matches system",
+   "owner_matrix_row": 27,
+   "set": {},
+   "note": ""
+  },
+  {
+   "state": "Tamil Nadu",
+   "act": "Tamil Nadu Shops and Establishments Act, 1947",
+   "section": "s.25",
+   "source_url": "https://labour.tn.gov.in/pdf/archives/THE-TAMILNADU-SHOPS-AND-ESTABLISHMENTS-ACT-1947.pdf",
+   "source_type": "primary (TN Labour Dept copy)",
+   "verified_on": "2026-12-10",
+   "research_status": "matches system",
+   "owner_matrix_row": 28,
+   "set": {},
+   "note": ""
+  },
+  {
+   "state": "Telangana",
+   "act": "Telangana Shops and Establishments Act, 1988",
+   "section": "s.30",
+   "source_url": "https://laws.llmadvocates.com/telangana-shops-and-establishments-act-1988/section/30",
+   "source_type": "secondary (copy of Act text; also Indian Kanoon 52894684)",
+   "verified_on": "2026-12-10",
+   "research_status": "matches system",
+   "owner_matrix_row": 29,
+   "set": {},
+   "note": ""
+  },
+  {
+   "state": "Tripura",
+   "act": "Tripura Shops and Establishments Act, 1970 (to 6th Amendment)",
+   "section": "s.11",
+   "source_url": "https://labour.tripura.gov.in/sites/default/files/2026-01/The%20Tripura%20Shops%20and%20Establishments%20Act%2C%201970%20%28Updated%20to%206th%20Amendment%29.pdf",
+   "source_type": "primary (Tripura Labour Dept copy)",
+   "verified_on": "2026-12-10",
+   "research_status": "mismatch",
+   "owner_matrix_row": 30,
+   "set": {
+    "el_basis": "per_year",
+    "earned_leave_days": 15.0,
+    "earned_leave_is_annual": true,
+    "casual_leave_days": 12.0
+   },
+   "note": "s.11(a): 15 days privilege leave per completed year (owner matrix held the 5-days-per-4-months proviso); s.11(c): 12 days casual leave a year (matrix held the 1-day-per-month proviso)."
+  },
+  {
+   "state": "Uttar Pradesh",
+   "act": "Uttar Pradesh Dookan Aur Vanijya Adhishthan Adhiniyam, 1962",
+   "section": "s.10",
+   "source_url": "https://indiankanoon.org/doc/86817131/",
+   "source_type": "secondary (Indian Kanoon copy; India Code PDF: https://upload.indiacode.nic.in/showfile?actid=AC_UP_88_477_00004_00004_1612159316493&filename=english_26_of_1962.pdf&type=actfile)",
+   "verified_on": "2026-12-10",
+   "research_status": "matches system",
+   "owner_matrix_row": 31,
+   "set": {},
+   "note": ""
+  },
+  {
+   "state": "Uttarakhand",
+   "act": "Uttarakhand Shops and Establishments (Regulation of Employment and Conditions of Service) Act, 2017 (Act 3 of 2018)",
+   "section": "s.11",
+   "source_url": "https://prsindia.org/files/bills_acts/acts_states/uttarakhand/2017/Act3of2017UK.pdf",
+   "source_type": "primary (Uttarakhand Gazette 05-01-2018, Hindi, p.7; PRS scan)",
+   "verified_on": "2026-12-10",
+   "research_status": "mismatch",
+   "owner_matrix_row": 32,
+   "set": {
+    "el_basis": "per_days_worked",
+    "el_days_worked_per_day": "20",
+    "earned_leave_days": null,
+    "earned_leave_is_annual": false,
+    "el_eligibility_days": 240
+   },
+   "note": "PRS lists an amendment (6 of 2026), not checked."
+  },
+  {
+   "state": "West Bengal",
+   "act": "West Bengal Shops and Establishments Act, 1963",
+   "section": "s.11",
+   "source_url": "https://laws.llmadvocates.com/west-bengal-shops-and-establishments-act-1963/section/11",
+   "source_type": "secondary (copy of Act text)",
+   "verified_on": "2026-12-10",
+   "research_status": "matches system",
+   "owner_matrix_row": 33,
+   "set": {},
+   "note": ""
+  }
+ ]
+}
