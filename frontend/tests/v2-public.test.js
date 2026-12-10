@@ -74,6 +74,8 @@ test('signup validates locally, shows server errors, then lands on onboarding', 
   // the privacy notice must be accepted before anything is sent
   expect(w.text()).toContain('Tick the box to accept the privacy notice.');
   expect(w.text()).toContain('Grievance Officer');
+  expect(w.text()).toContain('Grievance Officer: Mithun Dutta, mithun@karmamgmt.com');
+  expect(w.text()).not.toContain('placeholder');
   expect(apiCalls(mock, 'POST', '/auth/register')).toHaveLength(0);
   await w.find('#su-consent').setValue(true);
   await w.find('form').trigger('submit');
