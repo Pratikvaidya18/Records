@@ -128,7 +128,7 @@ func TestBundleAdvisoryListsWithheldRegisters(t *testing.T) {
 			t.Fatal(err)
 		}
 		h := string(doc)
-		if !strings.Contains(h, "Registers withheld") || !strings.Contains(h, "Registers: PF Register") || !strings.Contains(h, "Remediation: Map basic and DA.") {
+		if !strings.Contains(h, "Registers withheld") || !strings.Contains(h, "Registers: PF Register") || !strings.Contains(h, "Remediation: Map basic and DA.") || strings.Contains(h, "DA..") {
 			t.Fatal("withheld register section missing")
 		}
 		if pa != strings.Contains(h, "produced with print anyway set") {

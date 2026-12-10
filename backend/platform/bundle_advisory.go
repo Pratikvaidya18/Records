@@ -689,7 +689,7 @@ func withheldText(w bundleAdvisoryWithheld) string {
 	if w.Employee != "" {
 		parts = append(parts, "Employee "+w.Employee)
 	}
-	if h := strings.TrimSpace(w.FixHint); h != "" {
+	if h := strings.TrimRight(strings.TrimSpace(w.FixHint), "."); h != "" {
 		parts = append(parts, "Remediation: "+h)
 	}
 	return strings.Join(parts, ". ") + "."
