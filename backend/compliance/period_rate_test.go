@@ -141,6 +141,16 @@ func TestPeriodEPFRates(t *testing.T) {
 		}
 	}
 
+	// Straddle month 2026-09 (the later rate starts 17 Sep): rates are read
+	// on the first day of the wage period, so the whole month uses 12%. The
+	// ceiling in RECON-005 is read on the last day (25000): 12% × 25000 = 3000.
+	f = rcRBase()
+	rcSetPeriod("2026-09")(f)
+	for i := range f.months {
+		rcDed(i, "pf", "3000.00")(f)
+	}
+	wantRule(t, f.runOn(e), "RECON-005", "pass", "Sep 2026 straddle uses the rate in force on 1 Sep")
+
 	// PF-058: employer 1800 (12% × 15000) for August.
 	f = rcRBase()
 	rcSetM(0, func(m *workforce.MonthRecord) { m.Employer = map[string]string{"pf": "1800.00"} })(f)
@@ -231,5 +241,19 @@ func TestPeriodEqualPayThreshold(t *testing.T) {
 	wantRule(t, rep, "EQ-002", "pass", "Oct 2026 at later threshold")
 	if fs := findings(rep, "PREM_EQUAL_PAY"); len(fs) != 0 {
 		t.Errorf("Oct 2026 PREM_EQUAL_PAY at later threshold: %+v", fs)
+	}
+}
+
+// PF family, EPS share (PF-009): epf.eps_rate in force for the period.
+// August 2026: 8.33% × 15000 = 1249.50, rounded to 1250.
+func TestPeriodEPSRate(t *testing.T) {
+	e := periodFixEngine(t, "epf.eps_rate", "5")
+	f := rcRBase()
+	rcSetM(0, func(m *workforce.MonthRecord) { m.Employer = map[string]string{"pf_epf": "550.00", "eps": "1250.00"} })(f)
+	rep := f.runOn(e)
+	for _, fd := range rcFindings(rep, "PF-009") {
+		if fd.Employee == "E1" {
+			t.Errorf("Aug 2026 PF-009 used a later EPS rate: %+v", fd)
+		}
 	}
 }
