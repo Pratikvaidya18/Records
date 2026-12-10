@@ -1,8 +1,10 @@
-import {describe,it,expect,afterEach,vi} from 'vitest';
+import {describe,expect,afterEach,vi} from 'vitest';
+import {liveApi} from './support/liveApi.js';
 import {mount,flushPromises} from '@vue/test-utils';
 import Builder from '../src/RegisterLayoutBuilder.vue';
 const nativeFetch=globalThis.fetch;
 const api=process.env.REGISTER_LAYOUT_API||'http://127.0.0.1:8080';
+const {it}=await liveApi(api); // skipped with a note when the synthetic API is not running
 const client='layout-live-'+Date.now();let wrapper;
 const button=(text)=>wrapper.findAll('button').find(b=>b.text()===text);
 const pause=()=>new Promise(r=>setTimeout(r,25));
