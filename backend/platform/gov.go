@@ -24,6 +24,7 @@ import (
 	"sync"
 
 	"interim-registers/compliance"
+	"interim-registers/editor"
 	"interim-registers/library"
 	"interim-registers/workforce"
 )
@@ -360,7 +361,7 @@ func (s *Server) govReload() error {
 		cfg, hasCfg = govActiveConfig(g)
 	})
 	g := &s.gov
-	versions := govVersionsByFormat(pubs)
+	versions := editor.VersionsByFormat(pubs)
 	globalExtra, byOrg := govLibraryEntries(versions, s.now().Format("2006-01-02"), g.baseLib)
 	global, err := govMergeLib(g.baseLib, globalExtra)
 	if err != nil {

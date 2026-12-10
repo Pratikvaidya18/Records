@@ -412,7 +412,7 @@ func (s *Server) govSandboxLayout(ctx context.Context, l GovLayout, pubs []GovLi
 		rr, err := govDemoSet().request(govBuildEntry(l, "builder_draft"), l.Draft.Tests[0])
 		if err == nil {
 			rr.PreparedAt = time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC) // reproducible snapshot
-			out, err := safeRender(statutory.WithPageSetup(ctx, l.Draft.Page.setup()), s.rend, rr)
+			out, err := safeRender(statutory.WithPageSetup(ctx, l.Draft.Page.Setup()), s.rend, rr)
 			if err != nil {
 				res.RenderErr = truncate(err.Error(), 300)
 			} else {

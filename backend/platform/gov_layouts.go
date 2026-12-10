@@ -1159,7 +1159,7 @@ func (s *Server) govStructuralIssues(l GovLayout) []govIssue {
 			}
 		}
 	}
-	if err := d.Page.setup().Validate(); err != nil {
+	if err := d.Page.Setup().Validate(); err != nil {
 		out = append(out, govNewIssue("error", "invalid_page", "page", "Page setup: "+err.Error()+"."))
 	}
 	if d.Page.Orientation != "portrait" && d.Page.Orientation != "landscape" {
@@ -1246,7 +1246,7 @@ func (s *Server) govRunTest(ctx context.Context, ins govInspector, entry workfor
 		tr.Failures = append(tr.Failures, err.Error())
 		return tr
 	}
-	in, err := ins.Inspect(statutory.WithPageSetup(ctx, page.setup()), req)
+	in, err := ins.Inspect(statutory.WithPageSetup(ctx, page.Setup()), req)
 	if err != nil {
 		var be *render.BlockedError
 		if errors.As(err, &be) {
@@ -1349,7 +1349,7 @@ func (s *Server) govValidateLayout(ctx context.Context, l GovLayout) govLayoutVa
 			if err != nil {
 				continue
 			}
-			in, err := ins.Inspect(statutory.WithPageSetup(ctx, l.Draft.Page.setup()), req)
+			in, err := ins.Inspect(statutory.WithPageSetup(ctx, l.Draft.Page.Setup()), req)
 			if err != nil {
 				continue
 			}
@@ -1476,7 +1476,7 @@ func (s *Server) handleGovPreviewLayout(w http.ResponseWriter, r *http.Request, 
 	ctx, cancel := context.WithTimeout(r.Context(), 90*time.Second)
 	defer cancel()
 	rr.PreparedAt = s.now()
-	res, err := safeRender(statutory.WithPageSetup(ctx, l.Draft.Page.setup()), s.rend, rr)
+	res, err := safeRender(statutory.WithPageSetup(ctx, l.Draft.Page.Setup()), s.rend, rr)
 	if err != nil {
 		var be *render.BlockedError
 		if errors.As(err, &be) {
