@@ -537,7 +537,7 @@ func init() {
 				}
 				total = add(a, b)
 			}
-			rate, _ := c.e.reg.Lookup("epf.employer_rate", "Central", "", "9999-12-31")
+			rate, _ := c.e.reg.Lookup("epf.employer_rate", "Central", "", rateDate(p))
 			c.useP(r, rate)
 			exp := applyRounding(percentOf(base, mustDec(rate.Value)), rate.Rounding)
 			if absRat(sub(exp, total)).Cmp(mustDec("1")) > 0 {
@@ -552,7 +552,7 @@ func init() {
 			if !ok {
 				return nil, false
 			}
-			rate, _ := c.e.reg.Lookup("epf.eps_rate", "Central", "", "9999-12-31")
+			rate, _ := c.e.reg.Lookup("epf.eps_rate", "Central", "", rateDate(p))
 			c.useP(r, rate)
 			exp := applyRounding(percentOf(base, mustDec(rate.Value)), rate.Rounding)
 			if lim, ok := c.ruleParamDec(r, "epf.eps_age_limit", "Central", "", p.first); ok && p.emp != nil && isDate(p.emp.DOB) {
@@ -1191,11 +1191,11 @@ func init() {
 		}
 	})
 	reg("ruleMW002", func(c *vctx, r *Rule) {
-		div, _ := c.e.reg.Lookup("min_wage.daily_divisor", "Central", "", "9999-12-31")
 		c.ruleEachRec(r, func(p *prepared) ([]workforce.Finding, bool) {
 			if p.r.RateBasis != "piece" || p.loc == nil {
 				return nil, false
 			}
+			div, _ := c.e.reg.Lookup("min_wage.daily_divisor", "Central", "", rateDate(p))
 			g, dw := p.v("gross"), p.v("days_worked")
 			if g == nil || dw == nil || dw.Sign() == 0 {
 				return nil, false

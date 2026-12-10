@@ -743,8 +743,13 @@ func init() {
 		}
 	})
 	reg("ruleRECON005", func(c *vctx, r *Rule) {
-		rate, _ := c.e.reg.Lookup("epf.employee_rate", "Central", "", "9999-12-31")
 		for _, lp := range c.ruleLocPeriods() {
+			// Employee PF rate in force on the first day of this wage period.
+			rateOn := "9999-12-31"
+			if first, _, _, ok := periodBounds(lp[1]); ok {
+				rateOn = first
+			}
+			rate, _ := c.e.reg.Lookup("epf.employee_rate", "Central", "", rateOn)
 			tot, exp := zero(), zero()
 			n := 0
 			skip := false
@@ -994,9 +999,8 @@ func init() {
 	// ---------- equal remuneration ----------
 	gap := func(id string, key func(p *prepared) string) {
 		reg(id, func(c *vctx, r *Rule) {
-			g, ok := c.e.reg.Lookup("equal_pay.gap_threshold", "Central", "", "9999-12-31")
-			if !ok {
-				return
+			if _, ok := c.e.reg.Lookup("equal_pay.gap_threshold", "Central", "", "9999-12-31"); !ok {
+				return // parameter not loaded at all
 			}
 			type grp struct {
 				sum map[string]*big.Rat
@@ -1029,6 +1033,11 @@ func init() {
 			for _, k := range keys {
 				gr := groups[k]
 				if gr.n["M"] == 0 || gr.n["F"] == 0 {
+					continue
+				}
+				// Groups are per wage period (both keys start with the period).
+				g, ok := c.e.reg.Lookup("equal_pay.gap_threshold", "Central", "", rateDate(gr.any))
+				if !ok {
 					continue
 				}
 				c.useP(r, g)
