@@ -4,9 +4,9 @@
 import {test, expect, afterEach, vi} from 'vitest';
 import {mountAt, settle, apiCalls} from '../src/v2/testing/harness.js';
 import {resetContext} from '../src/v2/workContext.js';
-import {assess, factsFromPortfolioRow, stageCounts, loadFilters, saveFilters, clearJourneyFilters} from '../src/v2/journey.js';
+import {assess, factsFromPortfolioRow, stageCounts, loadFilters, saveFilters, clearJourneyFilters, resetPortfolioMonth, setPortfolioMonth} from '../src/v2/journey.js';
 
-afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = ''; window.history.replaceState(null, '', '/'); resetContext(); clearJourneyFilters(); });
+afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = ''; window.history.replaceState(null, '', '/'); resetContext(); clearJourneyFilters(); resetPortfolioMonth(); });
 
 const desk = {workspace: 'consultant', roleLabel: 'Consultant preparer'};
 function facts(over = {}) {
@@ -127,6 +127,51 @@ test('portfolio rows share the stage function and the counts add up', () => {
   expect(ready.chasers.some(c => c.text.includes('3 missing facts'))).toBe(true);
 });
 
+test('a pack from another month does not decide this month, and an unfinished map is its own stage', () => {
+  const packed = {
+    client: {id: 'c', name: 'C Mill'},
+    stats: {
+      locations: 2, employees: 9, employees_dataset_id: 'ds-c', dataset_periods: ['2026-09'], missing_facts: 0,
+      last_bundle: {id: 'bdl_c', status: 'done', downloaded: false, period_from: '2026-09', period_to: '2026-09'},
+    },
+    engagement: {preparer: {name: 'Kiran'}},
+  };
+  const sep = assess(factsFromPortfolioRow(packed, '2026-09'));
+  expect(sep.stage).toBe('registers_ready');
+  const oct = assess(factsFromPortfolioRow(packed, '2026-10'));
+  expect(oct.stage).toBe('awaiting_data');
+  expect(oct.action).toBe('Upload the file');
+  expect(oct.why).toContain('Oct 2026');
+  expect(oct.chasers[0].text).toContain('Oct 2026');
+
+  const open = assess(facts({dataset: null, mapping: {pendingFile: true}}));
+  expect(open.stage).toBe('mapping');
+  expect(open.label).toBe('Mapping');
+  expect(open.action).toBe('Finish the column map');
+  expect(open.why).toMatch(/uploaded and has not been reviewed/i);
+
+  const mapped = {
+    client: {id: 'm', name: 'Map Mill'},
+    stats: {locations: 1, employees: 0, mapping: {pendingFile: true}},
+    engagement: {preparer: {name: 'Kiran'}},
+  };
+  const row = assess(factsFromPortfolioRow(mapped, '2026-10'));
+  expect(row.stage).toBe('mapping');
+  expect(row.action).toBe('Finish the column map');
+  expect(row.href).toBe('/records/workspace/runs/new/mapping');
+});
+
+test('the portfolio month filter overrides the passed period', () => {
+  const packed = {
+    client: {id: 'c', name: 'C Mill'},
+    stats: {locations: 1, employees: 4, employees_dataset_id: 'ds', dataset_periods: ['2026-09'], last_bundle: {id: 'b', status: 'done', downloaded: true, period_from: '2026-09', period_to: '2026-09'}},
+  };
+  setPortfolioMonth('2026-10');
+  expect(assess(factsFromPortfolioRow(packed, '2026-09')).stage).toBe('awaiting_data');
+  setPortfolioMonth('2026-09');
+  expect(assess(factsFromPortfolioRow(packed, '2026-10')).stage).toBe('done');
+});
+
 test('location filters stay with the client they were set on', () => {
   saveFilters('locations', 'client-a', {q: 'mill', state: 'Tamil Nadu', type: ''});
   saveFilters('locations', 'client-b', {q: 'plant', state: '', type: 'factory'});
@@ -170,6 +215,36 @@ test('consultant portfolio lists each client stage, the count, and a link to tha
   await settle();
   expect(JSON.parse(apiCalls(mock, 'PUT', '/me/context')[0].body).entity_id).toBe('ready');
   expect(window.location.pathname).toBe('/records/workspace/runs/bdl_ready/preview');
+  w.unmount();
+});
+
+test('the portfolio month filter and the current-client label follow the open client', async () => {
+  const items = [
+    {client: {id: 'wait', name: 'Waiting Yarn LLP', code: 'WAIT'}, status: 'active', active: true, stats: {locations: 1, employees: 6, employees_dataset_id: 'ds-w', dataset_periods: ['2026-09'], missing_facts: null, last_bundle: null}, engagement: {preparer: {name: 'Kiran'}}},
+    {client: {id: 'ready', name: 'Ready Cloth Pvt Ltd', code: 'READY'}, status: 'active', active: false, stats: {locations: 3, employees: 20, employees_dataset_id: 'ds-r', dataset_periods: ['2026-09'], missing_facts: 0, last_bundle: {id: 'bdl_ready', status: 'done', downloaded: false, period_from: '2026-09', period_to: '2026-09', created_at: '2026-10-02T00:00:00Z'}}, engagement: {preparer: {name: 'Kiran'}}},
+  ];
+  const routes = {
+    'GET /clients': () => ok(200, {items, inbox: [], totals: {clients: 2, active_engagements: 2, open_returns: 0, overdue_returns: 0, missing_facts: 0}, returns_available: true, services: ['registers'], note: 'Totals cover only the clients listed here.'}),
+    'GET /me/context': () => ok(200, {context: {entity_id: 'wait', location_ids: [], period: '2026-09'}, entity: {id: 'wait', name: 'Waiting Yarn LLP'}, entities: items.map(r => ({id: r.client.id, name: r.client.name, kind: 'client', status: 'active', location_ids: []})), locations: [], periods: ['2026-09'], requires_client: true, client_required: false, org_kind: 'consultant'}),
+  };
+  const {w} = await mountAt('/records/workspace/clients', {routes, orgKind: 'consultant', me: {workspace: 'consultant', role: 'consultant_preparer', role_label: 'Consultant preparer', capabilities: ADMIN, location_ids: []}});
+  expect(w.find('[data-test=portfolio-month-select]').element.value).toBe('2026-09');
+  expect(w.find('[data-test=stage-counts]').text()).toContain('Checks not run 1');
+  expect(w.find('[data-test=stage-counts]').text()).toContain('Registers ready 1');
+  const current = w.find('.o-card.active');
+  expect(current.attributes('aria-current')).toBe('true');
+  expect(current.find('[data-test=current-client]').text()).toBe('Current client');
+  await w.find('[data-test=portfolio-month-select]').setValue('2026-10');
+  await settle();
+  expect(w.find('[data-test=stage-counts]').text()).toContain('Awaiting data 2');
+  expect(w.find('[data-test=stage-counts]').text()).not.toContain('Registers ready');
+  expect(w.find('[data-client=ready] [data-test=journey-stage]').text()).toBe('Awaiting data');
+  await w.find('input[value=table]').setValue(true);
+  await settle();
+  const row = w.findAll('tbody tr').find(tr => tr.text().includes('Waiting Yarn LLP'));
+  expect(row.classes()).toContain('is-current-client');
+  expect(row.attributes('aria-current')).toBe('true');
+  expect(row.find('[data-test=current-client]').text()).toBe('Current client');
   w.unmount();
 });
 

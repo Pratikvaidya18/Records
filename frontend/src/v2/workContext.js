@@ -10,6 +10,7 @@
 // one. Unsaved forms register here so a switch warns before discarding them.
 import {reactive, computed, watch, onMounted, onUnmounted} from 'vue';
 import {api, session, setTabClient, getTabClient} from './api.js';
+import {navigate} from './router.js';
 import {resetStore, refreshDatasets, refreshLocations, refreshBundles, run} from './store.js';
 
 export const wctx = reactive({
@@ -27,6 +28,8 @@ export const wctx = reactive({
   orgName: '',         // the org the context belongs to (the client org under support access)
   locationsPaged: false, // more than 500 locations: entities carry counts and pickers search the server
   version: 0,          // bumped on every confirmed switch
+  switching: '',       // plain-language line while a client switch is in flight
+  clientNotice: '',    // shown after a stale client header is refused
 });
 
 function apply(v) {
@@ -65,23 +68,39 @@ export function loadContext({force = false} = {}) {
   return inflight;
 }
 
-/** PUT the new context; on success reset every org-scoped cache and reload. */
-export async function saveContext(next) {
+let switchInflight = null;
+
+async function saveContextNow(next) {
   const body = {entity_id: next.entity_id || '', location_ids: next.entity_id ? [...(next.location_ids || [])] : [], period: next.period || ''};
   const v = await api('/me/context', {method: 'PUT', body});
   apply(v);
   discardUnsaved();
   resetStore();
   if (wctx.context.period) { run.periods = [wctx.context.period]; }
-  wctx.version++;
+  // Refresh before remounting the page, so the clicked button stays in its
+  // loading state for the whole wait and the new page does not paint stale lists.
   await Promise.allSettled([refreshDatasets(), refreshLocations(), refreshBundles()]);
   if (wctx.context.period) { run.periods = [wctx.context.period]; }
+  wctx.version++;
   return wctx;
+}
+
+/** PUT the new context; on success reset every org-scoped cache and reload. A second call while one is running joins the first. */
+export function saveContext(next) {
+  if (switchInflight) return switchInflight;
+  const opening = Boolean(next?.entity_id) && next.entity_id !== wctx.context.entity_id;
+  wctx.switching = opening ? 'Opening this client…' : 'Updating your work…';
+  switchInflight = saveContextNow(next).finally(() => {
+    switchInflight = null;
+    wctx.switching = '';
+  });
+  return switchInflight;
 }
 
 export function resetContext() {
   Object.assign(wctx, {loaded: false, available: true, error: null, context: {entity_id: '', location_ids: [], period: ''}, entity: null,
-    entities: [], locations: [], periods: [], requiresClient: false, clientRequired: false, orgKind: '', orgName: '', locationsPaged: false});
+    entities: [], locations: [], periods: [], requiresClient: false, clientRequired: false, orgKind: '', orgName: '', locationsPaged: false,
+    switching: '', clientNotice: ''});
 }
 watch(() => session.user?.id, (id, old) => { if (id !== old) { resetContext(); if (old) setTabClient(''); } });
 // Starting or ending support access (phase 2 E) switches the org every request
@@ -127,3 +146,63 @@ export function useUnsaved(key, label, isDirty, discard) {
 // Screens a consultant may open without a client (the spec gate covers scoped work only).
 const NO_CLIENT_NEEDED = new Set(['CON01', 'CON02', 'ORG01', 'ORG02', 'ORG04', 'ADM01', 'ADM02', 'ADM03', 'ADM04', 'ADM05', 'PUB06', 'GOV01', 'GOV02', 'GOV03', 'GOV04', 'GOV05', 'KAR01', 'KAR02', 'HOME01']);
 export const needsClientFor = name => wctx.available && wctx.clientRequired && !NO_CLIENT_NEEDED.has(name);
+
+const PORTFOLIO = '/records/workspace/clients';
+
+function requestPath(input) {
+  const url = typeof input === 'string' ? input : (input?.url || '');
+  try {
+    return new URL(url, 'http://localhost').pathname.replace(/\/api\/v2/, '').replace(/\/$/, '') || '/';
+  } catch { return ''; }
+}
+
+/**
+ * A client header the server refused. 403 not_assigned carries client_id
+ * (the preparer rule). 404 not_found on the dataset or location list is an
+ * unknown client id: those lists do not 404 for a missing row.
+ * Other 404s (a missing pack, a missing location) are left alone.
+ */
+export function isStaleClientResponse(status, body, input) {
+  if (!body || typeof body !== 'object') return false;
+  if (status === 403 && body.code === 'not_assigned' && body.client_id) return true;
+  if (status === 404 && body.code === 'not_found' && body.error === 'not found') {
+    const path = requestPath(input);
+    return path === '/datasets' || path === '/locations';
+  }
+  return false;
+}
+
+/** Drop the tab's client, say why, and open the portfolio. */
+export function clearStaleClient(status, body) {
+  setTabClient('');
+  wctx.context = {entity_id: '', location_ids: [], period: wctx.context.period || ''};
+  wctx.entity = null;
+  wctx.clientRequired = Boolean(wctx.requiresClient);
+  wctx.clientNotice = status === 403
+    ? `${body?.error || 'That client is not assigned to you.'} Choose a client from the portfolio.`
+    : 'That client could not be found. Choose a client from the portfolio.';
+  if (window.location.pathname === PORTFOLIO) wctx.version++;
+  else navigate(PORTFOLIO);
+}
+
+export async function noteClientHeaderResponse(input, res) {
+  if (!res || res.ok || !getTabClient()) return;
+  if (res.status !== 403 && res.status !== 404) return;
+  let body = null;
+  try { body = await res.clone().json(); } catch { return; }
+  if (!isStaleClientResponse(res.status, body, input)) return;
+  clearStaleClient(res.status, body);
+}
+
+/** Wrap fetch once so every call sees a refused client header. */
+export function installClientHeaderGuard() {
+  const current = globalThis.fetch;
+  if (!current || current.__recordsClientGuard) return;
+  const wrapped = async function(input, init) {
+    const res = await current.call(globalThis, input, init);
+    try { await noteClientHeaderResponse(input, res); } catch { /* the caller's own error still surfaces */ }
+    return res;
+  };
+  wrapped.__recordsClientGuard = true;
+  globalThis.fetch = wrapped;
+}

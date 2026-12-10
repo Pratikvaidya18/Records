@@ -15,7 +15,7 @@ import {can, P} from '../nav.js';
 import {wctx, saveContext, loadContext, hasUnsaved, unsaved} from '../workContext.js';
 import {num, dateLabel, periodLabel, BUNDLE_STATUS} from '../constants.js';
 import {errorList, label} from './ui.js';
-import {assess, factsFromPortfolioRow, stageCounts, loadFilters, saveFilters} from '../journey.js';
+import {assess, factsFromPortfolioRow, stageCounts, loadFilters, saveFilters, portfolioPeriod} from '../journey.js';
 
 const savedFilters = loadFilters('portfolio', 'desk');
 const d = ref(null), loading = ref(true), error = ref(null), busy = ref(''), confirm = ref(''), view = ref(savedFilters?.view === 'table' ? 'table' : 'cards'), q = ref(savedFilters?.q || ''), stageFilter = ref(savedFilters?.stage || '');
@@ -26,10 +26,10 @@ const scopeFile = ref(null);
 // checks are that month's (period_status; staging spot-check t39).
 async function load() {
   loading.value = !d.value; error.value = null;
-  const period = wctx.context.period || '';
+  const period = portfolioPeriod(wctx.context.period || '');
   try { d.value = await api('/clients' + (period ? '?period=' + encodeURIComponent(period) : '')); } catch (e) { error.value = e; } finally { loading.value = false; }
 }
-watch(() => wctx.context.period, (p, old) => { if (p !== old) load(); });
+watch(() => portfolioPeriod(wctx.context.period || ''), (p, old) => { if (p !== old) load(); });
 onMounted(() => { load(); loadContext().catch(() => {}); });
 const STATUS = {active: ['Active engagement', 'r-ok'], upcoming: ['Starts soon', 'r-info'], expired: ['Engagement expired', 'r-err'], no_engagement: ['No engagement', 'r-warn'], inactive: ['Inactive', 'r-outline']};
 const enriched = computed(() => (d.value?.items || []).map(r => ({...r, journey: assess(factsFromPortfolioRow(r, wctx.context.period || ''))})));

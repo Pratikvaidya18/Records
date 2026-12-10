@@ -2,7 +2,7 @@
 // One decision for where a client is in the month, the single next action,
 // and the in-app reminder. The portfolio and every journey screen call this.
 // Nothing here sends email, SMS or any other message outside the app.
-import {computed} from 'vue';
+import {computed, ref} from 'vue';
 import {periodLabel} from './constants.js';
 import {store, run} from './store.js';
 import {wctx} from './workContext.js';
@@ -46,6 +46,40 @@ const SCREEN_FOR = {
 };
 
 const FILTER_KEY = 'records.journey.filters';
+
+// The portfolio month filter. Empty until that page chooses a month.
+// Active only while the filter is on screen, so other callers keep the
+// period they passed in.
+export const portfolioMonth = ref('');
+export const portfolioMonthActive = ref(false);
+export const portfolioMonthTouched = ref(false);
+
+export function setPortfolioMonth(period) {
+  portfolioMonth.value = period || '';
+  portfolioMonthTouched.value = true;
+  portfolioMonthActive.value = true;
+}
+
+export function resetPortfolioMonth() {
+  portfolioMonth.value = '';
+  portfolioMonthActive.value = false;
+  portfolioMonthTouched.value = false;
+}
+
+/** The month a portfolio row is judged for: the filter, when it is open. */
+export function portfolioPeriod(passed) {
+  if (portfolioMonthActive.value && portfolioMonth.value) return portfolioMonth.value;
+  return passed || '';
+}
+
+/** True when a pack's from/to covers the chosen month. No month means the pack still counts. */
+export function periodCovered(from, to, period) {
+  if (!period) return true;
+  if (!from && !to) return false;
+  const start = from || to;
+  const end = to || from;
+  return period >= start && period <= end;
+}
 
 function withQuery(path, facts) {
   const q = new URLSearchParams();
@@ -154,7 +188,8 @@ export function assess(facts, screen) {
       reminder('mapping', f, 'work', missing, PATHS.mapping, 'Finish the map'));
   } else if ((!f.dataset && !f.bundle) || monthMissing(f)) {
     // A chosen month that is not in the data waits for that month's file,
-    // whatever pack another month has (staging spot-check t39).
+    // whatever pack another month has (staging spot-check t39). An
+    // unfinished column map is decided above.
     const href = withQuery(PATHS.upload, f);
     const why = !f.dataset
       ? 'Payroll and attendance have not been uploaded, so there is nothing to map or check.'
@@ -232,23 +267,24 @@ export function assess(facts, screen) {
 }
 
 /**
- * Portfolio row → the same facts the journey screens use. With a month
- * chosen, the pack and its missing facts are that month's: period_status
- * from GET /clients?period= when the server sends it for this month, else
- * the latest pack only when it covers the month. Mapping and checks come
- * from period_status (staging spot-check t39).
+ * Portfolio row → the same facts the journey screens use, for one month.
+ * The month is the portfolio month filter when it is open, else the passed
+ * period (PR #12). With a month chosen, the pack and its missing facts are
+ * that month's: period_status from GET /clients?period= when the server
+ * sends it for this month, else the latest pack only when it covers the
+ * month. Mapping and checks come from period_status (staging spot-check t39).
  */
 export function factsFromPortfolioRow(row, period) {
   const stats = row?.stats || {};
-  const ps = period && row?.period_status?.period === period ? row.period_status : null;
+  const selected = portfolioPeriod(period);
+  const ps = selected && row?.period_status?.period === selected ? row.period_status : null;
   const last = stats.last_bundle || null;
   const periods = Array.isArray(stats.dataset_periods) ? stats.dataset_periods : [];
   const hasData = (stats.employees || 0) > 0 || Boolean(stats.employees_dataset_id);
   const knownPeriods = periods.length ? periods : (last?.period_to ? [last.period_to] : []);
-  const covers = b => !period || !b?.period_from || !b?.period_to || (period >= b.period_from && period <= b.period_to);
   let b = null, missing = 0;
   if (ps) { b = ps.bundle || null; missing = Number(ps.bundle?.missing_facts || 0) || 0; }
-  else if (last && covers(last)) { b = last; missing = stats.missing_facts || 0; }
+  else if (last && periodCovered(last.period_from, last.period_to, selected)) { b = last; missing = stats.missing_facts || 0; }
   let dataset = hasData ? {id: stats.employees_dataset_id || '', periods: knownPeriods} : null;
   if (ps?.dataset) dataset = {id: ps.dataset.id || '', periods: Array.isArray(ps.dataset.periods) ? ps.dataset.periods : []};
   const m = ps?.mapping;
@@ -256,13 +292,16 @@ export function factsFromPortfolioRow(row, period) {
   if (m && m.status === 'incomplete') {
     const pendingFile = (m.pending_files || 0) > (m.drafts || 0);
     mapping = {pendingFile, pendingConvert: !pendingFile};
+  } else {
+    const rowMapping = row?.mapping || stats.mapping || null;
+    mapping = rowMapping && typeof rowMapping === 'object' ? rowMapping : null;
   }
   const v = ps?.validation;
   return {
     client: {id: row?.client?.id || '', name: row?.client?.name || 'This client'},
     locationCount: stats.locations || 0,
     locationName: '',
-    period: period || last?.period_to || last?.period_from || knownPeriods.at(-1) || '',
+    period: selected || b?.period_to || b?.period_from || knownPeriods.at(-1) || '',
     dataset,
     mapping,
     validation: v?.ran ? {ran: true, blocking: v.blocking || 0, reviewed: Boolean(v.reviewed)} : null,
