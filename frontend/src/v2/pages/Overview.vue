@@ -110,7 +110,7 @@ const periodText = b => b.request?.period_from ? (b.request.period_from === b.re
         <div class="r-card-head"><h2 id="d-next">Other open items</h2><span class="r-xs r-muted">The one next action is above. These are the rest.</span></div>
         <ul class="r-actions-list">
           <li v-for="a in actions" :key="a.text"><span>{{ a.text }}</span><RLink :to="a.to" class="r-btn r-sm">{{ a.cta }}</RLink></li>
-          <li v-if="!actions.length"><span class="r-muted">Nothing pending. Generate a bundle when the next wage period closes.</span></li>
+          <li v-if="!actions.length"><span class="r-muted">Nothing else is open for this month.</span><RLink :to="P.run('sources')" class="r-btn r-sm">Upload payroll</RLink></li>
         </ul>
       </section>
       <section class="r-card r-flush" aria-labelledby="d-up">

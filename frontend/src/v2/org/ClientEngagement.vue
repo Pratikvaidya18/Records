@@ -39,9 +39,13 @@ function fillEng() {
     client_contacts: (e?.client_contacts || []).map(c => ({...c})), preparer_id: e?.preparer_id || '', reviewer_id: e?.reviewer_id || '', note: ''});
   initial = JSON.stringify(eng);
 }
-onMounted(load);
 const c = computed(() => d.value?.client || {});
 const e = computed(() => d.value?.engagement);
+onMounted(async () => {
+  await load();
+  const q = route.query || {};
+  if (d.value?.can_manage && (q.record === '1' || q.edit === '1') && (!e.value || q.edit === '1')) editing.value = true;
+});
 const STATUS = {active: ['Active engagement', 'r-ok'], upcoming: ['Starts soon', 'r-info'], expired: ['Engagement expired', 'r-err'], no_engagement: ['No engagement recorded', 'r-warn']};
 const preparers = computed(() => (d.value?.members || []).filter(m => ['consultant_admin', 'consultant_preparer'].includes(m.role)));
 const reviewers = computed(() => (d.value?.members || []).filter(m => ['consultant_admin', 'reviewer', 'client_approver'].includes(m.role)));
@@ -124,7 +128,12 @@ async function workOn() {
         <section class="r-card" aria-labelledby="ce-h">
           <div class="r-row" style="justify-content:space-between"><h2 id="ce-h">Engagement</h2><button v-if="d.can_manage && !editing" type="button" class="r-btn r-sm" @click="editing = true" data-test="edit-engagement">{{ e ? 'Edit' : 'Record engagement' }}</button></div>
           <template v-if="!editing">
-            <p v-if="!e" class="r-small r-muted">No engagement recorded.</p>
+            <div v-if="!e" class="r-empty" data-test="no-engagement">
+              <strong>No engagement recorded.</strong>
+              <p>Record the scope, the start date and a client contact. Chasers go to that contact. Until you record it, this client has no owner and no one to write to.</p>
+              <button v-if="d.can_manage" type="button" class="r-btn r-primary" data-test="record-engagement" @click="editing = true">Record engagement</button>
+              <p v-else class="r-small">Ask a consultant administrator to record the engagement. This role cannot create one. <RLink to="/records/workspace/access">People and access</RLink></p>
+            </div>
             <dl v-else class="o-kv">
               <div><dt>Scope of work</dt><dd style="white-space:pre-wrap">{{ e.scope || '—' }}</dd></div>
               <div><dt>Services</dt><dd>{{ e.services.map(label).join(', ') || '—' }}</dd></div>
@@ -152,7 +161,7 @@ async function workOn() {
                 <button type="button" class="r-btn r-sm r-ghost" style="align-self:end" @click="eng.client_contacts.splice(i, 1)">Remove contact</button>
               </div>
               <button v-if="eng.client_contacts.length < 10" type="button" class="r-btn r-sm r-section-sm" @click="eng.client_contacts.push({name: '', role: '', email: '', phone: ''})">Add contact</button>
-              <p class="r-xs r-muted">Contacts are for your reference; Records sends them nothing.</p>
+              <p class="r-xs r-muted">Chasers are queued to these contacts. Email and WhatsApp are not connected, so a chaser stays queued and is not delivered.</p>
             </fieldset>
             <label class="r-field r-section-sm"><span>Reason for the change</span><input v-model="eng.note" maxlength="300" /></label>
             <div class="r-form-actions"><button type="submit" class="r-btn r-primary" :disabled="busy === 'eng'" data-test="save-engagement">{{ busy === 'eng' ? 'Saving…' : 'Save engagement' }}</button><button type="button" class="r-btn r-ghost" @click="editing = false; fillEng()">Cancel</button></div>

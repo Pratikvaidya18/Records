@@ -10,6 +10,7 @@ import RLink from './RLink.vue';
 import {session} from '../api.js';
 import {wctx, loadContext, saveContext, entityNoun, scopeLocations, unsaved, hasUnsaved} from '../workContext.js';
 import {periodLabel} from '../constants.js';
+import {pinPeriod} from '../consultantDesk.js';
 
 const open = ref(false);
 const busy = ref(false);
@@ -72,7 +73,8 @@ async function apply() {
   if (hasUnsaved.value && !confirmDiscard.value) { confirmDiscard.value = true; return; }
   busy.value = true;
   try {
-    await saveContext({entity_id: draft.entity_id, location_ids: draft.all ? [] : draft.location_ids, period: draft.period});
+    pinPeriod(draft.period);
+    await saveContext({entity_id: draft.entity_id, location_ids: draft.all ? [] : draft.location_ids, period: draft.period}, draft.period ? `Working in ${periodLabel(draft.period)}…` : 'Updating your work…');
     close();
   } catch (e) { error.value = (e.message || 'Could not switch') + ' Use Work on this client on the portfolio instead.'; }
   finally { busy.value = false; }

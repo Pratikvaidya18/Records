@@ -85,11 +85,11 @@ async function saveContextNow(next) {
   return wctx;
 }
 
-/** PUT the new context; on success reset every org-scoped cache and reload. A second call while one is running joins the first. */
-export function saveContext(next) {
+/** PUT the new context; on success reset every org-scoped cache and reload. A second call while one is running joins the first. note is the line shown while the switch runs. */
+export function saveContext(next, note) {
   if (switchInflight) return switchInflight;
   const opening = Boolean(next?.entity_id) && next.entity_id !== wctx.context.entity_id;
-  wctx.switching = opening ? 'Opening this client…' : 'Updating your work…';
+  wctx.switching = note || (opening ? 'Opening this client…' : 'Updating your work…');
   switchInflight = saveContextNow(next).finally(() => {
     switchInflight = null;
     wctx.switching = '';

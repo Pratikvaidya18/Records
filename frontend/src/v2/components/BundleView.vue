@@ -9,6 +9,8 @@ import {api, downloadFile, openPdf} from '../api.js';
 import OutputFeedback from './OutputFeedback.vue';
 import JourneyNext from './JourneyNext.vue';
 import {refreshLocations, locationName, store, noteBundle} from '../store.js';
+import {wctx, saveContext} from '../workContext.js';
+import {pinPeriod} from '../consultantDesk.js';
 import {BUNDLE_STATUS, TERMINAL_BUNDLE, APPLICABILITY, actLabel, periodLabel, dateLabel} from '../constants.js';
 
 const props = defineProps({id: {type: String, required: true}, view: {type: String, default: 'preview'}});
@@ -54,6 +56,16 @@ const itemCounts = computed(() => (bundle.value?.items || []).reduce((m, i) => (
 const missingTotal = computed(() => (bundle.value?.items || []).reduce((s, i) => s + (Number(i.missing_count) || 0), 0));
 const req = computed(() => bundle.value?.request || {});
 const periodText = computed(() => !req.value.period_from ? '—' : req.value.period_from === req.value.period_to ? periodLabel(req.value.period_from) : periodLabel(req.value.period_from) + ' → ' + periodLabel(req.value.period_to));
+const packPeriod = computed(() => req.value.period_from && req.value.period_from === req.value.period_to ? req.value.period_from : '');
+const workspaceMonth = computed(() => wctx.context.period || '');
+const monthDiffers = computed(() => Boolean(packPeriod.value && workspaceMonth.value && packPeriod.value !== workspaceMonth.value));
+async function usePackMonth() {
+  if (!packPeriod.value) return;
+  pinPeriod(packPeriod.value);
+  try {
+    await saveContext({entity_id: wctx.context.entity_id, location_ids: wctx.context.location_ids || [], period: packPeriod.value}, `Working in ${periodLabel(packPeriod.value)}, the month of this pack…`);
+  } catch { /* the page keeps showing the pack's own month */ }
+}
 const scopeText = computed(() => req.value.zones?.length ? 'Zones: ' + req.value.zones.join(', ')
   : req.value.location_ids?.length ? req.value.location_ids.map(locationName).join(', ') : 'All locations');
 const bundleOverlay = computed(() => bundle.value ? {
@@ -91,8 +103,9 @@ async function advisoryPdf() {
     <div class="r-spread r-bview-head">
       <div>
         <h2 class="r-m0">{{ view === 'package' ? 'Delivery' : view === 'processing' ? 'Processing' : 'Preview' }} · bundle <span class="r-mono">{{ id }}</span></h2>
-        <p v-if="bundle?.request" class="r-small r-muted r-m0">
-          {{ periodText }}
+        <p v-if="bundle?.request" class="r-small r-m0" data-test="pack-month">
+          <strong>This pack is {{ periodText }}.</strong>
+          <template v-if="monthDiffers"> The workspace month is {{ periodLabel(workspaceMonth) }}. The registers follow {{ periodText }}, not the workspace month. <button type="button" class="r-link-btn" @click="usePackMonth">Work in {{ periodText }}</button></template>
           <template v-if="req.inspection"> · {{ req.inspection }} inspection</template>
           <template v-if="req.act_codes?.length"> · {{ req.act_codes.map(actLabel).join(', ') }}</template>
         </p>
