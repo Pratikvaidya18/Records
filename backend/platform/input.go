@@ -314,8 +314,8 @@ func buildInputSheets() []sheetSpec {
 	leave := sheetSpec{Name: "Leave", Help: "Optional. Use this when the client has a leave register and no day-by-day attendance. One row is one spell: who, from which date, to which date, and their abbreviation (CL, SL, or their own). Those dates are marked on the attendance register. Every other day stays blank. A blank is not present.", Cols: []colSpec{
 		{Name: "employee_code", Req: "required", Kind: kText, Example: "EXAMPLE001"},
 		{Name: "location_name", Req: "required", Kind: kText, Example: "Example office"},
-		{Name: "from_date", Req: "required", Kind: kDate, HalfDay: true, Units: "YYYY-MM-DD", Example: "2026-09-03", Help: "First day of the leave spell. Add \"Half Day\" (or HD, Half, 1/2) after the date when that day is a half day, e.g. 2026-09-03 Half Day."},
-		{Name: "to_date", Req: "required", Kind: kDate, HalfDay: true, Units: "YYYY-MM-DD", Example: "2026-09-04", Help: "Last day of the leave spell, inclusive. Add \"Half Day\" after the date when that day is a half day."},
+		{Name: "from_date", Req: "required", Kind: kDate, HalfDay: true, Units: "YYYY-MM-DD", Example: "2026-08-03", Help: "First day of the leave spell. Add \"Half Day\" (or HD, Half, 1/2) after the date when that day is a half day, e.g. 2026-08-03 Half Day."},
+		{Name: "to_date", Req: "required", Kind: kDate, HalfDay: true, Units: "YYYY-MM-DD", Example: "2026-08-04", Help: "Last day of the leave spell, inclusive. Add \"Half Day\" after the date when that day is a half day."},
 		{Name: "abbreviation", Req: "required", Kind: kText, Example: "CL", Help: "The client's leave mark. It is printed on those days of the attendance register. \"CL Half Day\" (or CL HD) makes every day of the spell a half day; a half day is marked HD on the attendance register, as on the Attendance sheet."},
 		{Name: "days", Req: "optional", Kind: kQty, Units: "days", Help: "The number of days on the client's leave register (half days count 0.5). If you fill it, it must equal the dates from start to end."},
 	}}
