@@ -1,5 +1,6 @@
 import {test, expect, afterEach, vi} from 'vitest';
 import {mountAt, settle, btn, link, apiCalls} from '../src/v2/testing/harness.js';
+import {NOTICE_VERSION} from '../src/v2/privacyNotice.js';
 
 afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = ''; window.history.replaceState(null, '', '/'); });
 
@@ -70,10 +71,17 @@ test('signup validates locally, shows server errors, then lands on onboarding', 
   await w.find('input[value=contractor]').setValue(true);
   await w.find('form').trigger('submit');
   await settle();
+  // the privacy notice must be accepted before anything is sent
+  expect(w.text()).toContain('Tick the box to accept the privacy notice.');
+  expect(w.text()).toContain('Grievance Officer');
+  expect(apiCalls(mock, 'POST', '/auth/register')).toHaveLength(0);
+  await w.find('#su-consent').setValue(true);
+  await w.find('form').trigger('submit');
+  await settle();
   expect(w.text()).toContain('An account with this email already exists.');
   expect(window.location.pathname).toBe('/records/sign-up');
   const body = JSON.parse(apiCalls(mock, 'POST', '/auth/register')[0].body);
-  expect(body).toEqual({name: 'Priya Rao', email: 'taken@example.test', password: 'long-enough-pw', org_name: 'Rao Textiles', org_kind: 'contractor'});
+  expect(body).toEqual({name: 'Priya Rao', email: 'taken@example.test', password: 'long-enough-pw', org_name: 'Rao Textiles', org_kind: 'contractor', consent: true, notice_version: NOTICE_VERSION});
 
   await w.find('#su-email').setValue('new@example.test');
   await w.find('form').trigger('submit');
@@ -92,6 +100,7 @@ test('signup surfaces a server password rule rejection on the password field', a
   await w.find('#su-name').setValue('A'); await w.find('#su-email').setValue('a@b.co');
   await w.find('#su-password').setValue('password123'); await w.find('#su-confirm').setValue('password123');
   await w.find('#su-org_name').setValue('Org');
+  await w.find('#su-consent').setValue(true);
   await w.find('form').trigger('submit'); await settle();
   expect(w.find('#su-password-e').text()).toContain('Password is too common');
   w.unmount();

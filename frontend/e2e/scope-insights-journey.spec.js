@@ -21,7 +21,7 @@ async function api(page, method, path, csrf, body) {
 test('PR-19 scope, evidence and insights: scope matrix with why-applicable, override with evidence, records upload, lock pack as final, compliance score with breakdown, task from a finding', async ({ page }) => {
   startClock(page)
   // Own account and data: a new company with the synthetic demo dataset.
-  const reg = await api(page, 'POST', '/auth/register', '', { name: 'Meera Scope', email, password, org_name: 'Scope Demo Industries Pvt Ltd', org_kind: 'company' })
+  const reg = await api(page, 'POST', '/auth/register', '', { name: 'Meera Scope', email, password, org_name: 'Scope Demo Industries Pvt Ltd', org_kind: 'company', consent: true, notice_version: 'records-privacy-notice-2026-12-v1' })
   const csrf = reg.csrf
   const ds = await api(page, 'POST', '/datasets/sample', csrf, {})
 

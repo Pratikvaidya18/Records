@@ -11,6 +11,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"interim-registers/platform"
 )
 
 // The real legacy handler behind the platform sign-in, wired by buildV2 as
@@ -57,7 +59,7 @@ func TestLegacyAPIRequiresSignInEndToEnd(t *testing.T) {
 	register := func(email string) *cl {
 		jar, _ := cookiejar.New(nil)
 		c := &cl{c: &http.Client{Jar: jar}}
-		b, _ := json.Marshal(map[string]any{"name": "Legacy Tester", "email": email, "password": "correct horse battery", "org_name": "Synthetic " + email, "org_kind": "company"})
+		b, _ := json.Marshal(map[string]any{"consent": true, "notice_version": platform.PrivacyNoticeVersion, "name": "Legacy Tester", "email": email, "password": "correct horse battery", "org_name": "Synthetic " + email, "org_kind": "company"})
 		st, body := do(c, "POST", "/api/v2/auth/register", bytes.NewReader(b), "application/json")
 		if st != 201 {
 			t.Fatalf("register %s: %d %s", email, st, body)

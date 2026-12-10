@@ -45,7 +45,7 @@ See `RUNBOOK.md` (development) or `deploy/` (one container: `docker compose -f d
 With `RECORDS_DEVELOPMENT_MODE=synthetic-only` the API seeds one fixed synthetic organisation,
 "Karma Demo Manufacturing Pvt Ltd (SYNTHETIC)", with the demo dataset and one account per phase-1
 persona (`RECORDS_SEED_DEMO=off` disables it; it can never be on outside synthetic-only mode).
-The password is public: **`demo-password-2026`**. Never put real data in these accounts.
+These synthetic persona accounts use the demo password set in `backend/platform/demo_seed.go`; it exists only in synthetic-only mode. Never reuse it, and never put real data in these accounts.
 
 | Email | Role | Workspace menu | Scope |
 |---|---|---|---|

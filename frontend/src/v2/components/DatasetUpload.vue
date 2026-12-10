@@ -4,6 +4,8 @@
 import {ref, computed} from 'vue';
 import RLink from './RLink.vue';
 import ApiAlert from './ApiAlert.vue';
+import PrivacyConsent from './PrivacyConsent.vue';
+import {NOTICE_VERSION} from '../privacyNotice.js';
 import {api} from '../api.js';
 import {can, P} from '../nav.js';
 import {refreshDatasets, refreshLocations} from '../store.js';
@@ -16,6 +18,7 @@ const uploading = ref(false);
 const uploadErrors = ref([]);
 const error = ref(null);
 const notice = ref('');
+const consent = ref(false);
 
 function pick(e) { file.value = e.target.files?.[0] || null; uploadErrors.value = []; notice.value = ''; }
 // The API accepts at most 10 MB (backend/platform/datasets.go maxUploadBytes).
@@ -23,9 +26,11 @@ const tooBig = computed(() => file.value && file.value.size > 10 * 1024 * 1024);
 const badType = computed(() => file.value && !/\.(xlsx|csv)$/i.test(file.value.name));
 
 async function upload() {
-  if (!file.value || tooBig.value || badType.value) return;
+  if (!file.value || tooBig.value || badType.value || !consent.value) return;
   uploading.value = true; error.value = null; uploadErrors.value = []; notice.value = '';
   const form = new FormData();
+  form.append('consent', 'true');
+  form.append('notice_version', NOTICE_VERSION);
   form.append('file', file.value, file.value.name);
   try {
     const ds = await api('/datasets/upload', {method: 'POST', form});
@@ -65,7 +70,8 @@ async function upload() {
             <template v-else-if="file">{{ file.name }} · {{ (file.size / 1024).toFixed(0) }} KB</template>
             <template v-else>No file chosen.</template>
           </p>
-          <button type="submit" class="r-btn r-primary" :disabled="!file || uploading || tooBig || badType || !can('source.write')">{{ uploading ? 'Uploading…' : 'Upload and use this dataset' }}</button>
+          <PrivacyConsent id="r-up-consent" v-model="consent" context="upload" />
+          <button type="submit" class="r-btn r-primary" :disabled="!file || !consent || uploading || tooBig || badType || !can('source.write')">{{ uploading ? 'Uploading…' : 'Upload and use this dataset' }}</button>
         </form>
         <p v-if="notice" class="r-alert r-ok" role="status">{{ notice }} This dataset is selected for the run.</p>
         <p class="r-small r-muted">Not the Records workbook? <RLink :to="P.run('mapping')">Map your own file</RLink>. Known headings are matched there.</p>

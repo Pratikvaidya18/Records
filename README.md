@@ -53,12 +53,13 @@ RECORDS_SOFFICE_PATH=/abs/path/soffice.bin RECORDS_SOFFICE_SHA256="$(sha256sum /
 cd frontend && npm ci && npm run dev    # http://127.0.0.1:5173
 ```
 
-Or one container: `docker compose -f deploy/compose.yaml up --build`, then http://localhost:8080.
+Or one container: `docker compose -f deploy/compose.yaml -f deploy/compose.dev.yaml up --build`, then http://localhost:8080 (the dev override allows the session cookie over plain HTTP; `compose.yaml` alone sets it HTTPS-only).
 
 Demo sign-in on a developer machine is still the synthetic company. On staging,
 the Karma desk signs in as `pratik@karmamgmt.com`, `divya@karmamgmt.com`,
 `abhishek@karmamgmt.com`, `tejaswi@karmamgmt.com` or `sales@karmamgmt.com`,
-password `records@complymgmt@2026`.
+each with their own password. There is no shared desk password; see
+[docs/security/STAFF_PASSWORD_ROTATION.md](docs/security/STAFF_PASSWORD_ROTATION.md).
 
 What is still open is listed in [STATUS.md](STATUS.md).
 

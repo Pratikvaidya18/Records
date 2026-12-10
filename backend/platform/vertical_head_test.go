@@ -50,7 +50,7 @@ func TestVerticalHeadCanRunManyClients(t *testing.T) {
 
 func TestVerticalHeadAdvisoryRouteKeepsPremiumGate(t *testing.T) {
 	e := seeded(t)
-	if err := e.srv.EnsureKarmaDesk(false); err != nil {
+	if err := e.srv.EnsureKarmaDesk(); err != nil {
 		t.Fatal(err)
 	}
 	for _, rt := range e.srv.router.routes {
@@ -59,7 +59,7 @@ func TestVerticalHeadAdvisoryRouteKeepsPremiumGate(t *testing.T) {
 			t.Fatalf("%s capability %q", path, rt.cap)
 		}
 	}
-	divya := e.login("divya@karmamgmt.com", ShowcasePassword)
+	divya := e.login("divya@karmamgmt.com", testDeskPassword)
 	// The capability is granted, so the handler runs. A dataset the desk
 	// cannot see stays not found or out of scope. The premium-tier gate in
 	// buildAdvisory is unchanged.
