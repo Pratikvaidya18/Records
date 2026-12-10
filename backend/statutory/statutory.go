@@ -92,6 +92,8 @@ func prepareWith(req workforce.RenderRequest, setup PageSetup) (*document, error
 
 	// signatory.go (D7): the company signatory under the employer's signature line
 	req.Entry.FooterLines = withSignatoryBlock(req.Entry, req.Org, req.Location, req.Signatory)
+	// registration_footer.go: LIN / S&E number in the signatory footer of the forms without a slot
+	req.Entry.FooterLines = withRegistrationFooter(req.Entry, req.Location)
 	// Earned-leave account (opening / earned / closing) not supplied in the
 	// data is computed from the calendar year in History under the
 	// location's annual-leave rule (workforce/rules/computation.v1.json).
