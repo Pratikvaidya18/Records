@@ -16,13 +16,13 @@ func TestStarterAnomalyDoesNotStopTheRegister(t *testing.T) {
 		t.Fatalf("starter anomaly should print, and the footer is not this decision: warn %q err %v", warn, err)
 	}
 	_, err = registerBlockDecision([]workforce.RuleBlock{
-		{RuleID: "PF-001", Message: "UAN missing", Statutory: true, Tier: "basic"},
+		{RuleID: "PF-001", Message: "UAN missing", Statutory: true, Withholds: true, Tier: "basic"},
 	}, false)
 	if err == nil || !strings.Contains(err.Error(), "statutory") {
 		t.Fatalf("statutory failure should refuse the register: %v", err)
 	}
 	warn, err = registerBlockDecision([]workforce.RuleBlock{
-		{RuleID: "PF-001", Message: "UAN missing", Statutory: true, Tier: "basic"},
+		{RuleID: "PF-001", Message: "UAN missing", Statutory: true, Withholds: true, Tier: "basic"},
 	}, true)
 	if err != nil || warn != "" {
 		t.Fatalf("a ticked bypass should print without a rule id in the footer: warn %q err %v", warn, err)

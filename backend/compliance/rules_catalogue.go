@@ -31,6 +31,15 @@ type RuleFlags struct {
 	StopRun          bool     `json:"stop_run"`
 	RegisterBlocking bool     `json:"register_blocking"`
 	RegistersBlocked []string `json:"registers_blocked"`
+	// WithholdsRegister marks the rules whose failure withholds the
+	// registers in RegistersBlocked (unless print_anyway is set). By the
+	// owner's decisions only a missing employee name (INTE-002) does; every
+	// other register-blocking flag is advisory. A published overlay may
+	// change it (ValidateRuleOverlay).
+	WithholdsRegister bool `json:"withholds_register,omitempty"`
+	// AdvisoryOnly marks a data anomaly (identity, UAN, bank, intake note):
+	// listed on the advisory, never a withheld register.
+	AdvisoryOnly bool `json:"advisory_only,omitempty"`
 }
 
 // Rule is one catalogue entry.
@@ -198,4 +207,22 @@ func ruleSortedIDs() []string {
 	}
 	sort.Strings(ids)
 	return ids
+}
+
+// ruleWithholds reports whether a failure of r withholds the registers it
+// names. It is driven by the catalogue (and a published overlay): the rule
+// is active, register-blocking and flagged withholds_register. print_anyway
+// still prints the register, with the anomalies advisory.
+func ruleWithholds(r *Rule) bool {
+	return r.Flags.Active && r.Flags.RegisterBlocking && r.Flags.WithholdsRegister && !r.Flags.AdvisoryOnly
+}
+
+// RuleAdvisoryOnly reports the catalogue advisory_only flag, by rule id or
+// legacy check code.
+func RuleAdvisoryOnly(idOrCode string) bool {
+	r := ruleByID[idOrCode]
+	if r == nil {
+		r = ruleByCode[idOrCode]
+	}
+	return r != nil && r.Flags.AdvisoryOnly
 }
