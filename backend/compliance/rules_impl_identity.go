@@ -577,7 +577,7 @@ func init() {
 					fs = append(fs, c.nf(r, p, "", field, v, "plain decimal", err.Error()))
 				}
 			}
-			for _, fv := range [][2]string{{"units_worked", p.r.UnitsWorked}, {"normal_hours", p.r.NormalHours}, {"ot_rate", p.r.OTRate}, {"leave_opening", p.r.LeaveOpening}, {"leave_earned", p.r.LeaveEarned}, {"leave_closing", p.r.LeaveClosing}} {
+			for _, fv := range [][2]string{{"units_worked", p.r.UnitsWorked}, {"normal_hours", p.r.NormalHours}, {"ot_rate", p.r.OTRate}, {"leave_opening", p.r.LeaveOpening}, {"leave_earned", p.r.LeaveEarned}, {"leave_closing", p.r.LeaveClosing}, {"leave_encashment_days", p.r.LeaveEncashmentDays}} {
 				chk(fv[0], fv[1])
 			}
 			for _, m := range []struct {

@@ -54,8 +54,9 @@ Each rule reports one outcome per run: **passed** (evaluated on every applicable
 * **register_blocking_flag = Y**: a failure blocks the registers in ` + "`registers_blocked`" + ` (matched to formats by Act and title, e.g. "PF Register" → EPF formats) for the affected location and period; the register is withheld only when the rule also has **withholds_register** (today only INTE-002, a missing employee name). Those rules are marked "withholds registers" below; print_anyway still prints them, with the anomalies advisory. Every other register-blocking flag is advisory: the failure is listed on the advisory and the register prints.
 * **advisory_only**: a data anomaly (identity, UAN, bank, intake note). It is listed on the advisory and never withholds a register, whatever its blocking flag says.
 * **Published overlays** (governance, ` + "`PUT /gov/catalogue-overrides/{ruleID}`" + `) may change active, severity, effective dates, title, fix hint, ` + "`register_blocking`" + ` and ` + "`registers_blocked`" + ` (labels the engine can match only). ` + "`withholds_register`" + ` makes a rule withhold (it needs register_blocking and a register list) or only advise. Turning off a rule that withholds registers (register_blocking, withholds_register or active false) needs ` + "`confirm_statutory_unblock: true`" + `; without it the API refuses the overlay and the engine ignores an unconfirmed register_blocking false. A published severity replaces the implementation's grading for every finding of the rule above info, legacy-coded checks included.
-* **active_flag = N**: listed, not run (RETN-141..143, which are also payroll-engine scope).
-* **severity "N/A (Payroll Engine)"** (RETN-141..143): reported "not applicable: payroll engine scope", never passed.
+* **active_flag = N**: listed, not run (no rule in the catalogue today).
+* **Payroll engine scope**: the owner's RETN-141..143 (PF ECR filing date, ESI challan date, PT late payment) are marked "MOVED TO PAYROLL COMPLIANCE ENGINE" in the owner's workbook and are not in the Records catalogue (they stay in owner_rules.v1.json as the owner's source).
+* **Optional input columns**: SEPA-093 (Employees.fnf_status), LEAV-087 (Monthly.leave_encashment_days) and RETN-149 (Employees.gratuity_forms_filed / gratuity_forms_filed_date) are checked only when the upload's header has the column; without it they are reported not checked, never passed.
 * Rules from Rule_Library_V2 only (33) have no flag columns: they run with active Y, stop N, blocking N, and their exception bucket is derived from the rule group (marked ` + "`exception_bucket_derived`" + ` in owner_rules.v1.json).
 
 ## Tier mapping
@@ -226,9 +227,6 @@ func ruleDocSource(r *Rule) string {
 // implemented rule; the rest are pinned by TestRuleCatalogue.
 func ruleDocTests(r *Rule) string {
 	if r.ImplementationStatus == "implemented" && r.Flags.Active {
-		if r.ID == "RETN-149" {
-			return "TestRuleCases/" + r.ID + " (not checked case)"
-		}
 		return "TestRuleCases/" + r.ID
 	}
 	return "TestRuleCatalogue (status)"

@@ -2327,8 +2327,8 @@
    "unchecked_reason": "not checked: {reason}",
    "not_applicable_reason": "no records in scope that this rule applies to",
    "impl": "",
-   "implementation_status": "not_checkable",
-   "status_reason": "not checkable in this build: the Records input template is a fixed mapping, and mapping-profile, synonym and header metadata from the classic mapping workspace are not passed to validation",
+   "implementation_status": "not_applicable",
+   "status_reason": "Records validates against its fixed input template, and mapping-profile, synonym and header metadata from the classic mapping workspace are not passed to validation, so there is nothing for this rule to assess",
    "folds": [],
    "interpretation": ""
   },
@@ -2567,8 +2567,8 @@
    "unchecked_reason": "not checked: {reason}",
    "not_applicable_reason": "no records in scope that this rule applies to",
    "impl": "",
-   "implementation_status": "not_checkable",
-   "status_reason": "not checkable in this build: the Records input template is a fixed mapping, and mapping-profile, synonym and header metadata from the classic mapping workspace are not passed to validation",
+   "implementation_status": "not_applicable",
+   "status_reason": "Records validates against its fixed input template, and mapping-profile, synonym and header metadata from the classic mapping workspace are not passed to validation, so there is nothing for this rule to assess",
    "folds": [],
    "interpretation": ""
   },
@@ -8642,7 +8642,10 @@
    "effective_from": "",
    "effective_to": "",
    "inputs": [
-    "leave.encashment_days"
+    "month.leave_encashment_days",
+    "month.leave_opening",
+    "month.leave_earned",
+    "earn.leave_encashment"
    ],
    "params": [],
    "applies_when": {
@@ -8652,11 +8655,11 @@
    },
    "unchecked_reason": "not checked: {reason}",
    "not_applicable_reason": "no records in scope that this rule applies to",
-   "impl": "",
-   "implementation_status": "not_checkable",
-   "status_reason": "leave encashment days are not captured in the canonical model (only the amount, earn.leave_encashment)",
+   "impl": "ruleLEAV087",
+   "implementation_status": "implemented",
+   "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "Checked only when the upload has the optional Monthly.leave_encashment_days column. Available leave is the earned-leave opening balance plus the leave earned in the month (as in LEAVE-004). A row with days but no opening balance, or an encashment amount with no days, is reported not checked for that row. Without the column the rule is reported not checked, never passed."
   },
   {
    "id": "BONU-088",
@@ -9281,6 +9284,7 @@
    "effective_from": "",
    "effective_to": "",
    "inputs": [
+    "emp.dol",
     "emp.fnf_status"
    ],
    "params": [],
@@ -9291,11 +9295,11 @@
    },
    "unchecked_reason": "not checked: {reason}",
    "not_applicable_reason": "no records in scope that this rule applies to",
-   "impl": "",
-   "implementation_status": "not_checkable",
-   "status_reason": "FnF status is not captured in the canonical model",
+   "impl": "ruleSEPA093",
+   "implementation_status": "implemented",
+   "status_reason": "",
    "folds": [],
-   "interpretation": ""
+   "interpretation": "Checked only when the upload has the optional Employees.fnf_status column. Then every employee whose date of exit is on or before the last period must have a status; a blank is a finding. Without the column the rule is reported not checked, never passed."
   },
   {
    "id": "SEPA-094",
@@ -11652,219 +11656,6 @@
    "interpretation": ""
   },
   {
-   "id": "RETN-141",
-   "origin": "owner",
-   "family": "returns_reconciliation",
-   "title": "PF ECR filing date missing",
-   "description": "PF ECR due but challan date missing",
-   "tier": "basic",
-   "severity": "info",
-   "owner_severity": "N/A (Payroll Engine)",
-   "exception_bucket": "Returns",
-   "rule_group": "Return_Readiness",
-   "flags": {
-    "active": false,
-    "stop_run": false,
-    "register_blocking": false,
-    "registers_blocked": []
-   },
-   "fix_hint": "Record challan date.",
-   "owner": {
-    "rule_group": "Return_Readiness",
-    "exception_bucket": "Returns",
-    "state_scope": "ALL",
-    "act_scope": "",
-    "severity": "N/A (Payroll Engine)",
-    "active_flag": "N",
-    "stop_run_flag": "N",
-    "register_blocking_flag": "N",
-    "applies_to": "monthly",
-    "condition_type": "presence",
-    "fields_used": "pf_challan_date",
-    "logic": "PF ECR due but challan date missing",
-    "message": "PF ECR filing date missing",
-    "fix_hint": "Record challan date.",
-    "registers_blocked": "-",
-    "notes": "MOVED TO PAYROLL COMPLIANCE ENGINE — Not part of Registers & Returns Engine"
-   },
-   "owner_source": {
-    "file": "Latest/validation_rules.xlsx",
-    "sheet": "Sheet1",
-    "row": 86
-   },
-   "owner_files": [
-    "Latest/validation_rules.xlsx"
-   ],
-   "owner_differences": [],
-   "owner_flags_source": "latest",
-   "legal_ref": "EPF Scheme 1952 para 38",
-   "provenance": {
-    "source": "Owner validation rule library: Latest/validation_rules.xlsx row 86",
-    "status": "owner_supplied_unverified",
-    "note": "Rule text from the owner; legal references added by Records."
-   },
-   "effective_from": "",
-   "effective_to": "",
-   "inputs": [
-    "pf_challan_date"
-   ],
-   "params": [],
-   "applies_when": {
-    "state_scope": "ALL",
-    "act_scope": "",
-    "applies_to": "monthly"
-   },
-   "unchecked_reason": "not checked: {reason}",
-   "not_applicable_reason": "no records in scope that this rule applies to",
-   "impl": "",
-   "implementation_status": "payroll_engine",
-   "status_reason": "not applicable: payroll engine scope (MOVED TO PAYROLL COMPLIANCE ENGINE — Not part of Registers & Returns Engine)",
-   "folds": [],
-   "interpretation": ""
-  },
-  {
-   "id": "RETN-142",
-   "origin": "owner",
-   "family": "returns_reconciliation",
-   "title": "ESI challan date missing",
-   "description": "ESI contribution due but challan date missing",
-   "tier": "basic",
-   "severity": "info",
-   "owner_severity": "N/A (Payroll Engine)",
-   "exception_bucket": "Returns",
-   "rule_group": "Return_Readiness",
-   "flags": {
-    "active": false,
-    "stop_run": false,
-    "register_blocking": false,
-    "registers_blocked": []
-   },
-   "fix_hint": "Record ESI payment date.",
-   "owner": {
-    "rule_group": "Return_Readiness",
-    "exception_bucket": "Returns",
-    "state_scope": "ALL",
-    "act_scope": "",
-    "severity": "N/A (Payroll Engine)",
-    "active_flag": "N",
-    "stop_run_flag": "N",
-    "register_blocking_flag": "N",
-    "applies_to": "monthly",
-    "condition_type": "presence",
-    "fields_used": "esi_challan_date",
-    "logic": "ESI contribution due but challan date missing",
-    "message": "ESI challan date missing",
-    "fix_hint": "Record ESI payment date.",
-    "registers_blocked": "-",
-    "notes": "MOVED TO PAYROLL COMPLIANCE ENGINE — Not part of Registers & Returns Engine"
-   },
-   "owner_source": {
-    "file": "Latest/validation_rules.xlsx",
-    "sheet": "Sheet1",
-    "row": 87
-   },
-   "owner_files": [
-    "Latest/validation_rules.xlsx"
-   ],
-   "owner_differences": [],
-   "owner_flags_source": "latest",
-   "legal_ref": "ESI (General) Regulations reg. 31",
-   "provenance": {
-    "source": "Owner validation rule library: Latest/validation_rules.xlsx row 87",
-    "status": "owner_supplied_unverified",
-    "note": "Rule text from the owner; legal references added by Records."
-   },
-   "effective_from": "",
-   "effective_to": "",
-   "inputs": [
-    "esi_challan_date"
-   ],
-   "params": [],
-   "applies_when": {
-    "state_scope": "ALL",
-    "act_scope": "",
-    "applies_to": "monthly"
-   },
-   "unchecked_reason": "not checked: {reason}",
-   "not_applicable_reason": "no records in scope that this rule applies to",
-   "impl": "",
-   "implementation_status": "payroll_engine",
-   "status_reason": "not applicable: payroll engine scope (MOVED TO PAYROLL COMPLIANCE ENGINE — Not part of Registers & Returns Engine)",
-   "folds": [],
-   "interpretation": ""
-  },
-  {
-   "id": "RETN-143",
-   "origin": "owner",
-   "family": "returns_reconciliation",
-   "title": "PT late payment",
-   "description": "PT payment after state due date",
-   "tier": "basic",
-   "severity": "info",
-   "owner_severity": "N/A (Payroll Engine)",
-   "exception_bucket": "Returns",
-   "rule_group": "Return_Readiness",
-   "flags": {
-    "active": false,
-    "stop_run": false,
-    "register_blocking": false,
-    "registers_blocked": []
-   },
-   "fix_hint": "Pay PT on time.",
-   "owner": {
-    "rule_group": "Return_Readiness",
-    "exception_bucket": "Returns",
-    "state_scope": "ALL",
-    "act_scope": "",
-    "severity": "N/A (Payroll Engine)",
-    "active_flag": "N",
-    "stop_run_flag": "N",
-    "register_blocking_flag": "N",
-    "applies_to": "monthly",
-    "condition_type": "deadline",
-    "fields_used": "pt_due_date, pt_payment_date",
-    "logic": "PT payment after state due date",
-    "message": "PT late payment",
-    "fix_hint": "Pay PT on time.",
-    "registers_blocked": "-",
-    "notes": "MOVED TO PAYROLL COMPLIANCE ENGINE — Not part of Registers & Returns Engine"
-   },
-   "owner_source": {
-    "file": "Latest/validation_rules.xlsx",
-    "sheet": "Sheet1",
-    "row": 88
-   },
-   "owner_files": [
-    "Latest/validation_rules.xlsx"
-   ],
-   "owner_differences": [],
-   "owner_flags_source": "latest",
-   "legal_ref": "State PT Acts",
-   "provenance": {
-    "source": "Owner validation rule library: Latest/validation_rules.xlsx row 88",
-    "status": "owner_supplied_unverified",
-    "note": "Rule text from the owner; legal references added by Records."
-   },
-   "effective_from": "",
-   "effective_to": "",
-   "inputs": [
-    "pt_payment_date"
-   ],
-   "params": [],
-   "applies_when": {
-    "state_scope": "ALL",
-    "act_scope": "",
-    "applies_to": "monthly"
-   },
-   "unchecked_reason": "not checked: {reason}",
-   "not_applicable_reason": "no records in scope that this rule applies to",
-   "impl": "",
-   "implementation_status": "payroll_engine",
-   "status_reason": "not applicable: payroll engine scope (MOVED TO PAYROLL COMPLIANCE ENGINE — Not part of Registers & Returns Engine)",
-   "folds": [],
-   "interpretation": ""
-  },
-  {
    "id": "RETN-144",
    "origin": "owner",
    "family": "returns_reconciliation",
@@ -12283,7 +12074,9 @@
    "effective_to": "",
    "inputs": [
     "emp.doj",
-    "emp.dol"
+    "emp.dol",
+    "emp.gratuity_forms_filed",
+    "emp.gratuity_forms_filed_date"
    ],
    "params": [
     "gratuity.min_service_years"
@@ -12299,7 +12092,7 @@
    "implementation_status": "implemented",
    "status_reason": "",
    "folds": [],
-   "interpretation": "Form filing is not captured: an eligible leaver is reported not checked for that employee, never passed."
+   "interpretation": "Checked only when the upload has the optional Employees.gratuity_forms_filed or gratuity_forms_filed_date column. A qualifying leaver passes when marked Y or when a filed date is given, and fails when marked N. A qualifying leaver with neither is reported not checked for that employee, never passed. Without the columns an eligible leaver is reported not checked."
   },
   {
    "id": "RETN-150",

@@ -66,6 +66,7 @@ func (s sheetSpec) col(name string) int {
 
 var (
 	genders     = []string{"M", "F", "T"}
+	yesNo       = []string{"Y", "N"}
 	skills      = []string{"unskilled", "semi_skilled", "skilled", "highly_skilled"}
 	natures     = []string{"permanent", "temporary", "contract", "apprentice"}
 	engagedVia  = []string{"direct", "contractor"}
@@ -145,6 +146,9 @@ func buildInputSheets() []sheetSpec {
 		{Name: "bank_name", Req: "optional", Kind: kText},
 		{Name: "bank_ifsc", Req: "optional", Kind: kText, Units: "11 characters"},
 		{Name: "termination_reason", Req: "optional", Kind: kText, Help: "Reason for termination/exit, when dol is set."},
+		{Name: "fnf_status", Req: "optional", Kind: kText, Help: "Full-and-final settlement status as your records show it (for example settled, pending), for employees who left. When this column is in the file, rule SEPA-093 checks that every leaver has a status; without it the rule is reported not checked."},
+		{Name: "gratuity_forms_filed", Req: "optional", Kind: kEnum, Enum: yesNo, Help: "Y or N: whether the gratuity forms were filed for an employee who left with a qualifying length of service. When this column or gratuity_forms_filed_date is in the file, rule RETN-149 checks it; without them the rule is reported not checked."},
+		{Name: "gratuity_forms_filed_date", Req: "optional", Kind: kDate, Units: "YYYY-MM-DD", Help: "Date the gratuity forms were filed. A date counts as filed when gratuity_forms_filed is blank."},
 		// Labour Code employee-register particulars (all optional)
 		{Name: "surname", Req: "optional", Kind: kText},
 		{Name: "place_of_birth", Req: "optional", Kind: kText},
@@ -193,6 +197,7 @@ func buildInputSheets() []sheetSpec {
 		colSpec{Name: "leave_opening", Req: "optional", Kind: kQty, Units: "days", Help: "Earned-leave balance at the start of the month."},
 		colSpec{Name: "leave_earned", Req: "optional", Kind: kQty, Units: "days", Help: "Earned leave accrued in the month."},
 		colSpec{Name: "leave_closing", Req: "optional", Kind: kQty, Units: "days", Help: "Earned-leave balance at the end of the month."},
+		colSpec{Name: "leave_encashment_days", Req: "optional", Kind: kQty, Units: "days", Help: "Earned-leave days encashed in the month (the amount goes in earn_leave_encashment). When this column is in the file, rule LEAV-087 checks the days against leave_opening + leave_earned; without it the rule is reported not checked."},
 	)
 	for _, l := range leaveAccountColumns {
 		mcols = append(mcols, colSpec{Name: l.col, Req: "optional", Kind: kQty, Units: "days", Help: l.typ + " leave account: " + l.field + " (days)."})
@@ -499,7 +504,8 @@ func datasetToSheets(ds workforce.Dataset, locs []workforce.Location) []xlsxShee
 			"weekly_offs": m.WeeklyOffs, "holidays": m.Holidays, "ot_hours": m.OTHours, "gross": m.Gross, "total_deductions": m.TotalDeduct,
 			"net_paid": m.NetPaid, "payment_date": m.PaymentDate, "payment_mode": m.PaymentMode, "remarks": m.Remarks,
 			"ot_rate": m.OTRate, "ot_dates": m.OTDates, "ot_extent": m.OTExtent, "ot_payment_date": m.OTPaymentDate, "normal_hours": m.NormalHours,
-			"units_worked": m.UnitsWorked, "leave_opening": m.LeaveOpening, "leave_earned": m.LeaveEarned, "leave_closing": m.LeaveClosing}
+			"units_worked": m.UnitsWorked, "leave_opening": m.LeaveOpening, "leave_earned": m.LeaveEarned, "leave_closing": m.LeaveClosing,
+			"leave_encashment_days": m.LeaveEncashmentDays}
 		for kk, vv := range k {
 			v[kk] = vv
 		}
@@ -617,6 +623,37 @@ type parsedUpload struct {
 	// notes are intake notes: values adjusted or not read in advisory
 	// columns. They are saved on the dataset and listed by rule DQ-016.
 	notes []uploadError
+	// supplied lists the optional columns that were in a header row
+	// ("Sheet.column"); see workforce.Dataset.SuppliedColumns.
+	supplied []string
+}
+
+// checkColumns are the optional input columns that make a validation rule
+// checkable: SEPA-093 (FnF status), LEAV-087 (leave encashment days) and
+// RETN-149 (gratuity forms filed). A rule is checked only when its column
+// is in the upload's header, so a blank cell under a column the client did
+// send is a gap, while a file without the column leaves the rule not checked.
+var checkColumns = []string{"Employees.fnf_status", "Employees.gratuity_forms_filed", "Employees.gratuity_forms_filed_date", "Monthly.leave_encashment_days"}
+
+// suppliedColumns returns the checkColumns present in the header row of raw.
+func suppliedColumns(raw map[string]rawSheet) []string {
+	var out []string
+	for _, key := range checkColumns {
+		sheet, col, _ := strings.Cut(key, ".")
+		for name, rs := range raw {
+			if !strings.EqualFold(name, sheet) || len(rs.rows) == 0 {
+				continue
+			}
+			for _, h := range rs.rows[0] {
+				if strings.ToLower(strings.TrimSpace(h.V)) == col {
+					out = append(out, key)
+					break
+				}
+			}
+			break
+		}
+	}
+	return out
 }
 
 func (p *parsedUpload) employeesRow(i int) int { return p.empRows[i] }
@@ -779,6 +816,14 @@ func normCell(c colSpec, x xcell) (string, string) {
 		}
 		return v, ""
 	case kEnum:
+		if c.Name == "gratuity_forms_filed" {
+			switch strings.ToLower(v) {
+			case "yes", "true":
+				v = "Y"
+			case "no", "false":
+				v = "N"
+			}
+		}
 		if c.Name == "state" {
 			if st, ok := canonicalState(v); ok {
 				return st, ""
@@ -1107,7 +1152,7 @@ func parseUploadScopedRows(raw map[string]rawSheet, existing, outside []workforc
 		}
 		return rawSheet{}, false
 	}
-	pu := &parsedUpload{locByName: map[string]string{}}
+	pu := &parsedUpload{locByName: map[string]string{}, supplied: suppliedColumns(raw)}
 	entityOf := map[string]string{}
 	// Location names are unique per client, so a name may belong to places
 	// of two clients: it then means the upload's client's place, and is
@@ -1381,7 +1426,8 @@ func parseUploadScopedRows(raw map[string]rawSheet, existing, outside []workforc
 				OTRate: v["ot_rate"], OTDates: v["ot_dates"], OTExtent: v["ot_extent"], OTPaymentDate: v["ot_payment_date"],
 				NormalHours: v["normal_hours"], UnitsWorked: v["units_worked"],
 				LeaveOpening: v["leave_opening"], LeaveEarned: v["leave_earned"], LeaveClosing: v["leave_closing"],
-				Source: fmt.Sprintf("%s/Monthly/%d", sourceTag, r.rowNo)}
+				LeaveEncashmentDays: v["leave_encashment_days"],
+				Source:              fmt.Sprintf("%s/Monthly/%d", sourceTag, r.rowNo)}
 			for _, l := range leaveColumns {
 				if v[l.col] != "" {
 					if m.LeaveDays == nil {

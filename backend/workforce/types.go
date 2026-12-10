@@ -102,6 +102,14 @@ type Employee struct {
 	BankIFSC            string `json:"bank_ifsc,omitempty"`
 	TerminationReason   string `json:"termination_reason,omitempty"` // reason for termination/exit, when DOL is set
 
+	// Separation data (optional). Rules SEPA-093 and RETN-149 check them only
+	// when the upload supplied the column (Dataset.SuppliedColumns).
+	FnFStatus string `json:"fnf_status,omitempty"` // full-and-final settlement status as recorded (free text)
+	// GratuityFormsFiled is "Y" or "N": whether the gratuity forms were filed
+	// for a qualifying leaver; GratuityFormsFiledDate is the filing date.
+	GratuityFormsFiled     string `json:"gratuity_forms_filed,omitempty"`
+	GratuityFormsFiledDate string `json:"gratuity_forms_filed_date,omitempty"` // YYYY-MM-DD
+
 	// Employee-register particulars of the Labour Code formats (Code on Wages
 	// Form I, OSH Code employee register, EoC Form A). Free text as recorded.
 	Surname          string `json:"surname,omitempty"`
@@ -175,6 +183,9 @@ type MonthRecord struct {
 	LeaveOpening  string `json:"leave_opening,omitempty"`   // earned-leave balance at the start of the month (days)
 	LeaveEarned   string `json:"leave_earned,omitempty"`    // earned leave accrued in the month (days)
 	LeaveClosing  string `json:"leave_closing,omitempty"`   // earned-leave balance at the end of the month (days)
+	// LeaveEncashmentDays is the earned leave encashed in the month (days);
+	// the amount is Earnings["leave_encashment"]. Optional (rule LEAV-087).
+	LeaveEncashmentDays string `json:"leave_encashment_days,omitempty"`
 	// Leave account by leave type (CL, SL, other; EL uses LeaveOpening /
 	// LeaveEarned / LeaveClosing above). Keys are LeaveDays keys; days.
 	LeaveOpeningBy map[string]string `json:"leave_opening_by,omitempty"`
@@ -317,6 +328,23 @@ type Dataset struct {
 	// to three places, a remote location). The file was not rejected for
 	// them; rule DQ-016 lists them on the advisory.
 	IntakeNotes []IntakeNote `json:"intake_notes,omitempty"`
+	// SuppliedColumns names the optional input columns that were in the
+	// upload's header row, as "Sheet.column" (for example
+	// "Employees.fnf_status"), even if some cells under them are blank. The
+	// rules that depend on an optional column (SEPA-093, LEAV-087, RETN-149)
+	// are checked only when it is listed, and are otherwise "not checked".
+	SuppliedColumns []string `json:"supplied_columns,omitempty"`
+}
+
+// HasColumn reports whether the upload supplied the optional column
+// "Sheet.column" (see SuppliedColumns).
+func (d Dataset) HasColumn(name string) bool {
+	for _, c := range d.SuppliedColumns {
+		if c == name {
+			return true
+		}
+	}
+	return false
 }
 
 // IntakeNote is one advisory note from reading an upload.
