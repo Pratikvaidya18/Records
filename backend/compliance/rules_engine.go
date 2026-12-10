@@ -45,6 +45,21 @@ func (c *vctx) run(r *Rule) *ruleRun {
 // It passes when it produced no finding above "info". Findings of locked
 // tiers are only counted.
 func (c *vctx) eval(r *Rule, fs []workforce.Finding) {
+	if c.ruleOverlay != nil {
+		if o, ok := c.ruleOverlay[r.ID]; ok {
+			eff := applyRuleOverlay(*r, o)
+			if !eff.Flags.Active {
+				// Published as inactive: legacy-coded checks call eval
+				// directly, so the overlay is honoured here too. Nothing is
+				// counted and the outcome is "inactive".
+				return
+			}
+			if o.Severity != "" && validRuleSeverity(o.Severity) {
+				resolveOverlaySeverity(fs, eff.Severity)
+			}
+			r = &eff
+		}
+	}
 	rr := c.run(r)
 	if !c.visible(r.Tier) {
 		n := 0
@@ -79,6 +94,50 @@ func (c *vctx) eval(r *Rule, fs []workforce.Finding) {
 	}
 	rr.findings += len(fs)
 	c.findings = append(c.findings, fs...)
+}
+
+// resolveOverlaySeverity applies a published severity to every finding of a
+// rule above info. Implementations grade some findings (an error for one
+// case, a warning for a milder one); a published severity is the
+// governance decision for the rule and replaces that grading. Info findings
+// are review notes and stay info. Blocking follows severity as in nf.
+func resolveOverlaySeverity(fs []workforce.Finding, sev string) {
+	for i := range fs {
+		if fs[i].Severity == "info" {
+			continue
+		}
+		fs[i].Severity = sev
+		fs[i].Blocking = sev == "critical"
+	}
+}
+
+// errorReason is the not-checked reason for a check that stopped on an
+// internal error. The rest of the run continues and the report is produced.
+const errorReason = "this check stopped on an internal error and was not completed for this data; the other checks ran"
+
+// guardRule runs fn for rule r and turns a panic into a not-checked reason,
+// so one faulty rule cannot stop the report (or the advisory) being produced.
+func (c *vctx) guardRule(r *Rule, fn func()) {
+	defer func() {
+		if v := recover(); v != nil {
+			c.incomplete = append(c.incomplete, r.ID)
+			c.unchk(r, errorReason)
+		}
+	}()
+	fn()
+}
+
+// guardTier runs a block of legacy-coded checks the same way. A panic
+// leaves the checks of that block that had not yet run unrecorded, and
+// says so in the report.
+func (c *vctx) guardTier(tier string, fn func()) {
+	defer func() {
+		if v := recover(); v != nil {
+			c.incomplete = append(c.incomplete, tier)
+			c.skip("some " + tier + " checks stopped on an internal error and were not completed for this data; the other checks ran")
+		}
+	}()
+	fn()
 }
 
 // unchk records why rule r could not be evaluated on some records.
@@ -188,7 +247,7 @@ func (c *vctx) runCatalogueRules() {
 			continue
 		}
 		c.cur = r.Tier
-		f(c, r)
+		c.guardRule(r, func() { f(c, r) })
 	}
 	c.cur = ""
 }
