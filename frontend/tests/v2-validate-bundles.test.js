@@ -145,7 +145,7 @@ test('download ZIP: 402 is shown with a link to billing, not a broken file', asy
 
 test('billing: test-mode checkout sends a fresh Idempotency-Key per attempt and updates the plan', async () => {
   const {w, mock} = await mountAt('/app/billing?plan=premium');
-  expect(w.text()).toContain('Test mode – no real payment.');
+  expect(w.find('.r-testmode').text()).toContain('A test-mode purchase is available only on a demo server. No card is charged.');
   expect(w.find('input[type=radio][value=premium]').element.checked).toBe(true);
   await w.find('select').setValue('3'); await settle(); // the server quote reloads before purchase
   await btn(w, 'Confirm test-mode purchase').trigger('click');
