@@ -592,7 +592,7 @@ func TestRuleTablesLoad(t *testing.T) {
 	if cur == nil || cur.Employee == nil || *cur.Employee != 25 || fmt.Sprint(cur.DeductionMonths) != "[6 12]" {
 		t.Errorf("MH LWF %+v", cur)
 	}
-	if lp := ruleLeaveFor("Karnataka"); lp == nil || lp.EarnedLeave == nil || *lp.EarnedLeave != 18 {
+	if lp := ruleLeaveFor("Karnataka"); lp == nil || lp.DaysPerLeaveDay != "20" || !lp.ActVerified {
 		t.Errorf("KA leave %+v", lp)
 	}
 	if n := ruleNFHFor("Karnataka"); n == nil || len(n.FixedDates) == 0 {

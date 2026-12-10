@@ -186,7 +186,19 @@ func ruleCoverageMarkdown() string {
 				}
 				return fmt.Sprint(*p)
 			}
-			lv = fmt.Sprintf("%s/%s/%s, CF %s", f(l.EarnedLeave), f(l.CasualLeave), f(l.SickLeave), f(l.CarryForwardMax))
+			el := f(l.EarnedLeave)
+			if l.Basis == "per_days_worked" {
+				el = "1 per " + l.DaysPerLeaveDay + " days"
+			}
+			cl, sl := f(l.CasualLeave), f(l.SickLeave)
+			if l.SickOrCasual != nil {
+				cl, sl = fmt.Sprintf("%v (CL or SL)", *l.SickOrCasual), "—"
+			}
+			ver := "Act read"
+			if !l.ActVerified {
+				ver = "Act not verified"
+			}
+			lv = fmt.Sprintf("%s/%s/%s, CF %s (%s)", el, cl, sl, f(l.CarryForwardMax), ver)
 		}
 		nf := "—"
 		if n := ruleNFHFor(st); n != nil {

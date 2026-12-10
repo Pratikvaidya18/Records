@@ -30,6 +30,25 @@ var ruleLeaveJSON []byte
 //go:embed rules/nfh.v2.json
 var ruleNFHJSON []byte
 
+// leave_acts.v1.json: per-state leave values read from each state's Act
+// text, applied over the owner's Leave Policy Matrix (leave.v2.json).
+//
+//go:embed rules/leave_acts.v1.json
+var ruleLeaveActsJSON []byte
+
+type ruleLeaveAct struct {
+	State      string                     `json:"state"`
+	Act        string                     `json:"act"`
+	Section    string                     `json:"section"`
+	SourceURL  string                     `json:"source_url"`
+	SourceType string                     `json:"source_type"`
+	VerifiedOn string                     `json:"verified_on"`
+	Research   string                     `json:"research_status"`
+	MatrixRow  int                        `json:"owner_matrix_row"`
+	Set        map[string]json.RawMessage `json:"set"`
+	Note       string                     `json:"note"`
+}
+
 type ruleSrcRef struct {
 	FileRef int    `json:"file_ref"`
 	Sheet   string `json:"sheet"`
@@ -115,6 +134,13 @@ type RuleLeaveState struct {
 	CarryForwardMax *float64             `json:"el_carry_forward_max"`
 	Annual          bool                 `json:"earned_leave_is_annual"`
 	Provenance      workforce.Provenance `json:"provenance"`
+	// Set from rules/leave_acts.v1.json where the state's Act text was read.
+	Basis           string   `json:"-"` // per_days_worked | per_year ("" = owner matrix only)
+	DaysPerLeaveDay string   `json:"-"` // per_days_worked: N days worked per day of EL
+	EligibilityDays *int     `json:"-"` // qualifying days in the year (informational; monthly data cannot test it)
+	SickOrCasual    *float64 `json:"-"` // a single combined sick-or-casual leave allowance (Delhi s.22(1)(b))
+	DedicatedRule   string   `json:"-"` // a state rule (STAT-106/107) checks this state's accrual instead of LEAV-084
+	ActVerified     bool     `json:"-"`
 }
 
 // RuleNFHState is one owner NFH row.
@@ -170,6 +196,97 @@ func init() {
 			panic(fmt.Errorf("compliance: %s: %w", x.n, err))
 		}
 	}
+	if err := applyLeaveActs(ruleLeaveActsJSON); err != nil {
+		panic(fmt.Errorf("compliance: leave_acts.v1.json: %w", err))
+	}
+}
+
+// applyLeaveActs overlays the Act-verified values on the owner leave table.
+// Only the fields named in "set" change; states without an Act row keep the
+// owner value and are marked not verified.
+func applyLeaveActs(b []byte) error {
+	var d struct {
+		Version string         `json:"version"`
+		Note    string         `json:"note"`
+		States  []ruleLeaveAct `json:"states"`
+	}
+	dec := json.NewDecoder(strings.NewReader(string(b)))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&d); err != nil {
+		return err
+	}
+	seen := map[string]bool{}
+	for _, a := range d.States {
+		l := ruleLeaveFor(a.State)
+		if l == nil {
+			return fmt.Errorf("%s: not in leave.v2.json", a.State)
+		}
+		if seen[a.State] || a.SourceURL == "" || a.Act == "" || a.Section == "" {
+			return fmt.Errorf("%s: duplicate row or missing act/section/source_url", a.State)
+		}
+		seen[a.State] = true
+		var changed []string
+		for _, k := range ruleSortedKeys(a.Set) {
+			raw := a.Set[k]
+			var err error
+			switch k {
+			case "el_basis":
+				err = json.Unmarshal(raw, &l.Basis)
+			case "el_days_worked_per_day":
+				err = json.Unmarshal(raw, &l.DaysPerLeaveDay)
+			case "earned_leave_days":
+				err = json.Unmarshal(raw, &l.EarnedLeave)
+			case "earned_leave_is_annual":
+				err = json.Unmarshal(raw, &l.Annual)
+			case "el_eligibility_days":
+				err = json.Unmarshal(raw, &l.EligibilityDays)
+			case "el_carry_forward_max":
+				err = json.Unmarshal(raw, &l.CarryForwardMax)
+			case "sick_leave_days":
+				err = json.Unmarshal(raw, &l.SickLeave)
+			case "casual_leave_days":
+				err = json.Unmarshal(raw, &l.CasualLeave)
+			case "sick_or_casual_leave_days":
+				err = json.Unmarshal(raw, &l.SickOrCasual)
+			case "dedicated_rule":
+				err = json.Unmarshal(raw, &l.DedicatedRule)
+			default:
+				err = fmt.Errorf("unknown field %q", k)
+			}
+			if err != nil {
+				return fmt.Errorf("%s.%s: %w", a.State, k, err)
+			}
+			changed = append(changed, k)
+		}
+		if l.Basis == "" && l.Annual && l.EarnedLeave != nil {
+			l.Basis = "per_year"
+		}
+		if l.Basis == "per_days_worked" {
+			if v, ok, err := parseDec(l.DaysPerLeaveDay); err != nil || !ok || v.Sign() <= 0 {
+				return fmt.Errorf("%s: bad el_days_worked_per_day %q", a.State, l.DaysPerLeaveDay)
+			}
+		}
+		l.ActVerified = true
+		note := fmt.Sprintf("%s source (%s). Owner matrix row %d.", a.SourceType, a.Research, a.MatrixRow)
+		if len(changed) > 0 {
+			note += " Act values replace the matrix for: " + strings.Join(changed, ", ") + "."
+		}
+		if a.Note != "" {
+			note += " " + a.Note
+		}
+		l.Provenance = workforce.Provenance{
+			Source: fmt.Sprintf("%s %s (%s), read %s", a.Act, a.Section, a.SourceURL, a.VerifiedOn),
+			Status: "corroborated_secondary",
+			Note:   note,
+		}
+	}
+	for i := range ruleLeave.States {
+		l := &ruleLeave.States[i]
+		if !l.ActVerified {
+			l.Provenance.Note = strings.TrimSpace(l.Provenance.Note + " Act text not verified (source not found, 10 Dec 2026).")
+		}
+	}
+	return nil
 }
 
 // RuleMWStates lists the states with owner minimum-wage rows (coverage report).

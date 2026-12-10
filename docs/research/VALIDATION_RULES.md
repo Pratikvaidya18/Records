@@ -162,7 +162,7 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 | MINI-081 | owner | wages_minimum | Min Wages | MW rate master missing effective rate for this month. | premium | warning |  | State minimum-wage notifications | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 82 | owner_supplied_unverified |  | ruleMINI081 | TestRuleCases/MINI-081 | implemented |
 | LEAV-082 | owner | leave | Leave | Leave policy unmapped | premium | error |  | State S&E Acts (leave); owner Leave Policy Matrix | Latest/validation_rules.xlsx, Sheet1 row 53 | owner_supplied_unverified |  | ruleLEAV082 | TestRuleCases/LEAV-082 | implemented |
 | LEAV-083 | owner | leave | Leave | Negative leave balance | premium | error | blocks: Leave Register | Leave registers | Latest/validation_rules.xlsx, Sheet1 row 54 | owner_supplied_unverified |  | ruleLEAV083 | TestRuleCases/LEAV-083 | implemented |
-| LEAV-084 | owner | leave | Leave | Leave accrual mismatch | premium | warning |  | State S&E Acts (earned leave); owner Leave Policy Matrix | Latest/validation_rules.xlsx, Sheet1 row 55 | owner_supplied_unverified |  | ruleLEAV084 | TestRuleCases/LEAV-084 | implemented |
+| LEAV-084 | owner | leave | Leave | Leave accrual mismatch | premium | warning |  | State S&E Acts (earned leave), per-state section in rules/leave_acts.v1.json; owner Leave Policy Matrix where the Act was not found | Latest/validation_rules.xlsx, Sheet1 row 55 | owner_supplied_unverified |  | ruleLEAV084 | TestRuleCases/LEAV-084 | implemented |
 | LEAV-085 | owner | leave | Leave | Leave encashment paid without separation/annual basis. Classification risk. | premium | error |  | Company leave policy (encashment) | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 86 | owner_supplied_unverified |  | ruleLEAV085 | TestRuleCases/LEAV-085 | implemented |
 | LEAV-086 | owner | leave | Leave | Repeated monthly leave encashment detected; may be treated as regular allowance. | premium | critical |  | Company leave policy (encashment) | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 87 | owner_supplied_unverified |  | ruleLEAV086 | TestRuleCases/LEAV-086 | implemented |
 | LEAV-087 | owner | leave | Leave | Encashment days exceed available leave balance. | premium | error |  | Leave registers | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 88 | owner_supplied_unverified |  |  | TestRuleCatalogue (status) | not_checkable: leave encashment days are not captured in the canonical model (only the amount, earn.leave_encashment) |
@@ -463,7 +463,7 @@ Each owner rule id with the function that implements it, the Records rules folde
 | MINI-081 | Minimum_Wages | ruleMINI081 |  | TestRuleCases/MINI-081 | implemented |
 | LEAV-082 | Leave | ruleLEAV082 |  | TestRuleCases/LEAV-082 | implemented — leave policy grade = the state leave policy in the owner's matrix (or the Company_Policy_Master). |
 | LEAV-083 | Leave | ruleLEAV083 | LEAVE-006 | TestRuleCases/LEAV-083 | implemented |
-| LEAV-084 | Leave | ruleLEAV084 |  | TestRuleCases/LEAV-084 | implemented |
+| LEAV-084 | Leave | ruleLEAV084 |  | TestRuleCases/LEAV-084 | implemented — Shop/commercial locations only (factories: LEAVE-002). Configured accrual = the state's earned-leave basis from the Act-verified overlay rules/leave_acts.v1.json over the owner Leave Policy Matrix (leave.v2): per days worked → floor(days_worked ÷ N) (e.g. 1 per 20, Rajasthan 1 per 12); per year → annual days ÷ 12. A blank leave_earned with days worked raises the advisory when at least one day is due. Karnataka and Maharashtra are checked by STAT-106 / STAT-107. States with no rate configured (no annual or per-days basis) are not checked. The Act's annual qualifying days (e.g. 240) are stored but not applied on monthly records. |
 | LEAV-085 | Leave_Encashment | ruleLEAV085 |  | TestRuleCases/LEAV-085 | implemented |
 | LEAV-086 | Leave_Encashment | ruleLEAV086 |  | TestRuleCases/LEAV-086 | implemented |
 | LEAV-087 | Leave_Encashment |  |  | TestRuleCatalogue (status) | not_checkable: leave encashment days are not captured in the canonical model (only the amount, earn.leave_encashment) |
@@ -485,7 +485,7 @@ Each owner rule id with the function that implements it, the Records rules folde
 | STAT-103 | State_Specific | ruleSTAT103 |  | TestRuleCases/STAT-103 | implemented |
 | STAT-104 | State_Specific | ruleSTAT104 |  | TestRuleCases/STAT-104 | implemented |
 | STAT-105 | State_Specific | ruleSTAT105 |  | TestRuleCases/STAT-105 | implemented |
-| STAT-106 | State_Specific | ruleSTAT106 |  | TestRuleCases/STAT-106 | implemented |
+| STAT-106 | State_Specific | ruleSTAT106 |  | TestRuleCases/STAT-106 | implemented — floor(days_worked ÷ 20) per Karnataka S&CE Act s.15; a blank leave_earned with days worked raises the advisory when at least one day is due. |
 | STAT-107 | State_Specific | ruleSTAT107 |  | TestRuleCases/STAT-107 | implemented |
 | STAT-108 | State_Specific | ruleSTAT108 | ATT-009 | TestRuleCases/STAT-108 | implemented |
 | STAT-109 | State_Specific | ruleSTAT109 | OT-003 | TestRuleCases/STAT-109 | implemented |
@@ -592,73 +592,73 @@ Encoded by `tools/owner_data/extract_tables.py` from the owner's workbooks (stat
 | State | Minimum-wage rows (periods) | Conflicting MW rows | LWF | Leave policy (EL/CL/SL, carry-forward) | NFH (fixed dates + festival) |
 |---|---|---|---|---|---|
 | Andaman & Nicobar Islands | 12 (2025-01-01, 2025-07-01, 2026-01-01) | 0 | not applicable | — | — |
-| Andhra Pradesh | 264 (2025-01-01, 2025-10-01, 2026-04-01) | 16 | 30 / 70, Yearly | 15/12/12, CF 60 | 01-26, 05-01, 08-15, 10-02 + 4 |
+| Andhra Pradesh | 264 (2025-01-01, 2025-10-01, 2026-04-01) | 16 | 30 / 70, Yearly | 15/12/12, CF 60 (Act read) | 01-26, 05-01, 08-15, 10-02 + 4 |
 | Arunachal Pradesh | 12 (2016-04-01, 2025-01-01) | 0 | not applicable | — | — |
-| Assam | 16 (2025-01-01, 2025-06-01, 2026-01-01) | 0 | not applicable | 18/8/7, CF 45 | 01-26, 05-01, 08-15, 10-02 + 0 |
-| Bihar | 13 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | not applicable | 18/12/12, CF 45 | 01-26, 05-01, 08-15, 10-02 + 4 |
-| Chandigarh | 112 (2025-01-01, 2025-10-01) | 0 | 5 / 20, Monthly | 18/7/7, CF 30 | 01-26, 08-15, 10-02 + 4 |
-| Chhattisgarh | 36 (2025-01-01, 2025-11-01, 2026-04-01) | 0 | 15 / 45, Half Yearly | 18/8/NA, CF 45 |  + 0 |
-| Dadra and Nagar Haveli and Daman and Diu | 15 (2025-01-01, 2025-04-01, 2026-04-01) | 12 | not applicable | 18/7/7, CF 63 | 01-26, 05-01, 08-15, 10-02, 12-19 + 2 |
-| Delhi | 12 (2025-01-01, 2025-10-01) | 0 | 0.75 / 2.25, Half Yearly | 15/12/12, CF 45 |  + 0 |
-| Goa | 570 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 60 / 180, Half Yearly | 15/6/9, CF 45 | 01-26, 05-01, 08-15, 10-02, 12-19 + 2 |
-| Gujarat | 429 (2025-01-01, 2025-10-01, 2026-04-01, 2026-10-01) | 0 | 6 / 12, Half Yearly | 18/7/7, CF 63 | 01-26, 08-15, 10-02 + 0 |
-| Haryana | 46 (2025-01-01, 2025-07-01, 2026-01-01, 2026-04-01) | 0 | 35 / 70, Monthly | 18/7/7, CF 30 | 01-26, 08-15, 10-02 + 5 |
-| Himachal Pradesh | 488 (2025-01-01, 2025-04-01) | 0 | not applicable | 18/7/7, CF 30 | 01-26, 08-15, 10-02 + 0 |
-| Jammu and Kashmir | 10 (2022-10-17, 2025-01-01) | 0 | not applicable | 30/14/NA, CF 90 | 01-26, 08-15, 10-02 + 4 |
-| Jharkhand | 36 (2025-01-01, 2025-10-01) | 0 | not applicable | 18/12/12, CF 45 | 01-26, 08-15, 10-02 + 0 |
-| Karnataka | 748 (2025-01-01, 2025-04-01, 2026-04-01, 2026-05-22) | 0 | 50 / 100, Yearly | 18/NA/12, CF 45 | 01-26, 05-01, 08-15, 10-02, 11-01 + 0 |
-| Kerala | 440 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 50 / 50, Monthly | 12/12/12, CF 24 | 01-26, 05-01, 08-15, 10-02 + 9 |
+| Assam | 16 (2025-01-01, 2025-06-01, 2026-01-01) | 0 | not applicable | 1 per 20 days/8/7, CF 45 (Act read) | 01-26, 05-01, 08-15, 10-02 + 0 |
+| Bihar | 13 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | not applicable | 1 per 20 days/12/12, CF 45 (Act read) | 01-26, 05-01, 08-15, 10-02 + 4 |
+| Chandigarh | 112 (2025-01-01, 2025-10-01) | 0 | 5 / 20, Monthly | 1 per 20 days/7/7, CF 30 (Act read) | 01-26, 08-15, 10-02 + 4 |
+| Chhattisgarh | 36 (2025-01-01, 2025-11-01, 2026-04-01) | 0 | 15 / 45, Half Yearly | 1 per 20 days/8/NA, CF 45 (Act read) |  + 0 |
+| Dadra and Nagar Haveli and Daman and Diu | 15 (2025-01-01, 2025-04-01, 2026-04-01) | 12 | not applicable | 1 per 20 days/7/7, CF 63 (Act read) | 01-26, 05-01, 08-15, 10-02, 12-19 + 2 |
+| Delhi | 12 (2025-01-01, 2025-10-01) | 0 | 0.75 / 2.25, Half Yearly | 15/12 (CL or SL)/—, CF 45 (Act read) |  + 0 |
+| Goa | 570 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 60 / 180, Half Yearly | 15/6/9, CF 45 (Act read) | 01-26, 05-01, 08-15, 10-02, 12-19 + 2 |
+| Gujarat | 429 (2025-01-01, 2025-10-01, 2026-04-01, 2026-10-01) | 0 | 6 / 12, Half Yearly | 1 per 20 days/7/7, CF 63 (Act read) | 01-26, 08-15, 10-02 + 0 |
+| Haryana | 46 (2025-01-01, 2025-07-01, 2026-01-01, 2026-04-01) | 0 | 35 / 70, Monthly | 1 per 20 days/7/7, CF 30 (Act read) | 01-26, 08-15, 10-02 + 5 |
+| Himachal Pradesh | 488 (2025-01-01, 2025-04-01) | 0 | not applicable | 1 per 20 days/7/7, CF 30 (Act read) | 01-26, 08-15, 10-02 + 0 |
+| Jammu and Kashmir | 10 (2022-10-17, 2025-01-01) | 0 | not applicable | 30/14/NA, CF 90 (Act read) | 01-26, 08-15, 10-02 + 4 |
+| Jharkhand | 36 (2025-01-01, 2025-10-01) | 0 | not applicable | 18/12/12, CF 45 (Act not verified) | 01-26, 08-15, 10-02 + 0 |
+| Karnataka | 748 (2025-01-01, 2025-04-01, 2026-04-01, 2026-05-22) | 0 | 50 / 100, Yearly | 1 per 20 days/NA/12, CF 30 (Act read) | 01-26, 05-01, 08-15, 10-02, 11-01 + 0 |
+| Kerala | 440 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 50 / 50, Monthly | 12/12/12, CF 24 (Act read) | 01-26, 05-01, 08-15, 10-02 + 9 |
 | Ladakh | 8 (2022-11-02, 2025-01-01) | 0 | not applicable | — | — |
 | Lakshadweep | — | 0 | not applicable | — | — |
-| Madhya Pradesh | 12 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 10 / 50, Half Yearly | 30/14/NA, CF 90 |  + 0 |
-| Maharashtra | 2811 (2025-01-01, 2025-07-01, 2026-01-01, 2026-07-01) | 326 | 25 / 75, Half Yearly | 5/8/NA, CF 45 | 01-26, 05-01, 08-15, 10-02 + 0 |
-| Manipur | 70 (2025-01-01, 2025-03-12) | 0 | not applicable | 18/12/NA, CF 45 |  + 0 |
-| Meghalaya | 8 (2025-01-01, 2025-04-01) | 0 | not applicable | 16/12/12, CF 30 | 01-26, 05-01, 08-15, 10-02 + 0 |
+| Madhya Pradesh | 12 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 10 / 50, Half Yearly | 30/14/NA, CF 90 (Act read) |  + 0 |
+| Maharashtra | 2811 (2025-01-01, 2025-07-01, 2026-01-01, 2026-07-01) | 326 | 25 / 75, Half Yearly | 1 per 20 days/8/NA, CF 45 (Act read) | 01-26, 05-01, 08-15, 10-02 + 0 |
+| Manipur | 70 (2025-01-01, 2025-03-12) | 0 | not applicable | 30/12/30, CF 0 (Act read) |  + 0 |
+| Meghalaya | 8 (2025-01-01, 2025-04-01) | 0 | not applicable | 16/12/12, CF 30 (Act read) | 01-26, 05-01, 08-15, 10-02 + 0 |
 | Mizoram | 8 (2023-04-01, 2025-01-01) | 0 | not applicable | — | — |
-| Nagaland | 74 (2019-06-14, 2025-01-01) | 0 | not applicable | 16/12/12, CF 30 |  + 0 |
-| Odisha | 12 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 10 / 20, Half Yearly | 18/NA/15, CF 30 |  + 0 |
-| Puducherry | 212 (2024-09-20, 2025-01-01) | 0 | not applicable | 12/12/12, CF 24 | 01-26, 05-01, 08-15, 10-02 + 3 |
-| Punjab | 16 (2025-01-01, 2025-09-01, 2026-05-01) | 0 | 5 / 20, Monthly | 18/7/7, CF 30 | 01-26, 08-15, 10-02 + 4 |
-| Rajasthan | 8 (2023-01-01, 2025-01-01) | 0 | not applicable | 30/NA/NA, CF 30 |  + 0 |
-| Sikkim | 412 (2022-07-11, 2025-01-01) | 0 | not applicable | 20/12/12, CF 60 |  + 0 |
-| Tamil Nadu | 1696 (2025-04-01, 2025-09-11, 2026-04-01) | 0 | 20 / 40, Yearly | 12/12/12, CF 45 | 01-26, 05-01, 08-15, 10-02 + 5 |
-| Telangana | 178 (2025-01-01, 2025-10-01, 2026-06-01) | 0 | 2 / 5, Yearly | 15/12/12, CF 60 | 01-26, 05-01, 08-15, 10-02 + 4 |
-| Tripura | 148 (2025-01-01, 2025-10-01) | 0 | not applicable | 5/1/14, CF 56 |  + 0 |
-| Uttar Pradesh | 6 (2025-01-01, 2025-10-01) | 0 | not applicable | 15/10/15, CF 45 |  + 0 |
-| Uttarakhand | 30 (2025-01-01, 2025-04-01, 2026-04-01) | 0 | not applicable | 18/8/NA, CF 45 | 04-14, 08-15, 10-02 + 0 |
-| West Bengal | 42 (2025-01-01, 2025-07-01, 2026-01-01) | 0 | 3 / 30, Half Yearly | 14/10/14, CF 28 |  + 0 |
+| Nagaland | 74 (2019-06-14, 2025-01-01) | 0 | not applicable | 16/12/12, CF 30 (Act read) |  + 0 |
+| Odisha | 12 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 10 / 20, Half Yearly | 1 per 20 days/NA/15, CF 30 (Act read) |  + 0 |
+| Puducherry | 212 (2024-09-20, 2025-01-01) | 0 | not applicable | 12/12/12, CF 24 (Act read) | 01-26, 05-01, 08-15, 10-02 + 3 |
+| Punjab | 16 (2025-01-01, 2025-09-01, 2026-05-01) | 0 | 5 / 20, Monthly | 1 per 20 days/7/7, CF 30 (Act read) | 01-26, 08-15, 10-02 + 4 |
+| Rajasthan | 8 (2023-01-01, 2025-01-01) | 0 | not applicable | 1 per 12 days/NA/NA, CF 30 (Act read) |  + 0 |
+| Sikkim | 412 (2022-07-11, 2025-01-01) | 0 | not applicable | 20/12/12, CF 60 (Act read) |  + 0 |
+| Tamil Nadu | 1696 (2025-04-01, 2025-09-11, 2026-04-01) | 0 | 20 / 40, Yearly | 12/12/12, CF 45 (Act read) | 01-26, 05-01, 08-15, 10-02 + 5 |
+| Telangana | 178 (2025-01-01, 2025-10-01, 2026-06-01) | 0 | 2 / 5, Yearly | 15/12/12, CF 60 (Act read) | 01-26, 05-01, 08-15, 10-02 + 4 |
+| Tripura | 148 (2025-01-01, 2025-10-01) | 0 | not applicable | 15/12/14, CF 56 (Act read) |  + 0 |
+| Uttar Pradesh | 6 (2025-01-01, 2025-10-01) | 0 | not applicable | 15/10/15, CF 45 (Act read) |  + 0 |
+| Uttarakhand | 30 (2025-01-01, 2025-04-01, 2026-04-01) | 0 | not applicable | 1 per 20 days/8/NA, CF 45 (Act read) | 04-14, 08-15, 10-02 + 0 |
+| West Bengal | 42 (2025-01-01, 2025-07-01, 2026-01-01) | 0 | 3 / 30, Half Yearly | 14/10/14, CF 28 (Act read) |  + 0 |
 | andaman and nicobar islands | 12 (2025-01-01, 2025-07-01, 2026-01-01) | 0 | not applicable | — | — |
-| andhra pradesh | 264 (2025-01-01, 2025-10-01, 2026-04-01) | 16 | 30 / 70, Yearly | 15/12/12, CF 60 | 01-26, 05-01, 08-15, 10-02 + 4 |
+| andhra pradesh | 264 (2025-01-01, 2025-10-01, 2026-04-01) | 16 | 30 / 70, Yearly | 15/12/12, CF 60 (Act read) | 01-26, 05-01, 08-15, 10-02 + 4 |
 | arunachal pradesh | 12 (2016-04-01, 2025-01-01) | 0 | not applicable | — | — |
-| assam | 16 (2025-01-01, 2025-06-01, 2026-01-01) | 0 | not applicable | 18/8/7, CF 45 | 01-26, 05-01, 08-15, 10-02 + 0 |
-| bihar | 13 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | not applicable | 18/12/12, CF 45 | 01-26, 05-01, 08-15, 10-02 + 4 |
-| chandigarh | 112 (2025-01-01, 2025-10-01) | 0 | 5 / 20, Monthly | 18/7/7, CF 30 | 01-26, 08-15, 10-02 + 4 |
-| chhattisgarh | 36 (2025-01-01, 2025-11-01, 2026-04-01) | 0 | 15 / 45, Half Yearly | 18/8/NA, CF 45 |  + 0 |
-| dadra and nagar haveli and daman and diu | 15 (2025-01-01, 2025-04-01, 2026-04-01) | 12 | not applicable | 18/7/7, CF 63 | 01-26, 05-01, 08-15, 10-02, 12-19 + 2 |
-| delhi | 12 (2025-01-01, 2025-10-01) | 0 | 0.75 / 2.25, Half Yearly | 15/12/12, CF 45 |  + 0 |
-| goa | 570 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 60 / 180, Half Yearly | 15/6/9, CF 45 | 01-26, 05-01, 08-15, 10-02, 12-19 + 2 |
-| gujarat | 429 (2025-01-01, 2025-10-01, 2026-04-01, 2026-10-01) | 0 | 6 / 12, Half Yearly | 18/7/7, CF 63 | 01-26, 08-15, 10-02 + 0 |
-| haryana | 46 (2025-01-01, 2025-07-01, 2026-01-01, 2026-04-01) | 0 | 35 / 70, Monthly | 18/7/7, CF 30 | 01-26, 08-15, 10-02 + 5 |
-| himachal pradesh | 488 (2025-01-01, 2025-04-01) | 0 | not applicable | 18/7/7, CF 30 | 01-26, 08-15, 10-02 + 0 |
-| jammu and kashmir | 10 (2022-10-17, 2025-01-01) | 0 | not applicable | 30/14/NA, CF 90 | 01-26, 08-15, 10-02 + 4 |
-| jharkhand | 36 (2025-01-01, 2025-10-01) | 0 | not applicable | 18/12/12, CF 45 | 01-26, 08-15, 10-02 + 0 |
-| karnataka | 748 (2025-01-01, 2025-04-01, 2026-04-01, 2026-05-22) | 0 | 50 / 100, Yearly | 18/NA/12, CF 45 | 01-26, 05-01, 08-15, 10-02, 11-01 + 0 |
-| kerala | 440 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 50 / 50, Monthly | 12/12/12, CF 24 | 01-26, 05-01, 08-15, 10-02 + 9 |
+| assam | 16 (2025-01-01, 2025-06-01, 2026-01-01) | 0 | not applicable | 1 per 20 days/8/7, CF 45 (Act read) | 01-26, 05-01, 08-15, 10-02 + 0 |
+| bihar | 13 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | not applicable | 1 per 20 days/12/12, CF 45 (Act read) | 01-26, 05-01, 08-15, 10-02 + 4 |
+| chandigarh | 112 (2025-01-01, 2025-10-01) | 0 | 5 / 20, Monthly | 1 per 20 days/7/7, CF 30 (Act read) | 01-26, 08-15, 10-02 + 4 |
+| chhattisgarh | 36 (2025-01-01, 2025-11-01, 2026-04-01) | 0 | 15 / 45, Half Yearly | 1 per 20 days/8/NA, CF 45 (Act read) |  + 0 |
+| dadra and nagar haveli and daman and diu | 15 (2025-01-01, 2025-04-01, 2026-04-01) | 12 | not applicable | 1 per 20 days/7/7, CF 63 (Act read) | 01-26, 05-01, 08-15, 10-02, 12-19 + 2 |
+| delhi | 12 (2025-01-01, 2025-10-01) | 0 | 0.75 / 2.25, Half Yearly | 15/12 (CL or SL)/—, CF 45 (Act read) |  + 0 |
+| goa | 570 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 60 / 180, Half Yearly | 15/6/9, CF 45 (Act read) | 01-26, 05-01, 08-15, 10-02, 12-19 + 2 |
+| gujarat | 429 (2025-01-01, 2025-10-01, 2026-04-01, 2026-10-01) | 0 | 6 / 12, Half Yearly | 1 per 20 days/7/7, CF 63 (Act read) | 01-26, 08-15, 10-02 + 0 |
+| haryana | 46 (2025-01-01, 2025-07-01, 2026-01-01, 2026-04-01) | 0 | 35 / 70, Monthly | 1 per 20 days/7/7, CF 30 (Act read) | 01-26, 08-15, 10-02 + 5 |
+| himachal pradesh | 488 (2025-01-01, 2025-04-01) | 0 | not applicable | 1 per 20 days/7/7, CF 30 (Act read) | 01-26, 08-15, 10-02 + 0 |
+| jammu and kashmir | 10 (2022-10-17, 2025-01-01) | 0 | not applicable | 30/14/NA, CF 90 (Act read) | 01-26, 08-15, 10-02 + 4 |
+| jharkhand | 36 (2025-01-01, 2025-10-01) | 0 | not applicable | 18/12/12, CF 45 (Act not verified) | 01-26, 08-15, 10-02 + 0 |
+| karnataka | 748 (2025-01-01, 2025-04-01, 2026-04-01, 2026-05-22) | 0 | 50 / 100, Yearly | 1 per 20 days/NA/12, CF 30 (Act read) | 01-26, 05-01, 08-15, 10-02, 11-01 + 0 |
+| kerala | 440 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 50 / 50, Monthly | 12/12/12, CF 24 (Act read) | 01-26, 05-01, 08-15, 10-02 + 9 |
 | ladakh | 8 (2022-11-02, 2025-01-01) | 0 | not applicable | — | — |
-| madhya pradesh | 12 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 10 / 50, Half Yearly | 30/14/NA, CF 90 |  + 0 |
-| maharashtra | 2811 (2025-01-01, 2025-07-01, 2026-01-01, 2026-07-01) | 326 | 25 / 75, Half Yearly | 5/8/NA, CF 45 | 01-26, 05-01, 08-15, 10-02 + 0 |
-| manipur | 70 (2025-01-01, 2025-03-12) | 0 | not applicable | 18/12/NA, CF 45 |  + 0 |
-| meghalaya | 8 (2025-01-01, 2025-04-01) | 0 | not applicable | 16/12/12, CF 30 | 01-26, 05-01, 08-15, 10-02 + 0 |
+| madhya pradesh | 12 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 10 / 50, Half Yearly | 30/14/NA, CF 90 (Act read) |  + 0 |
+| maharashtra | 2811 (2025-01-01, 2025-07-01, 2026-01-01, 2026-07-01) | 326 | 25 / 75, Half Yearly | 1 per 20 days/8/NA, CF 45 (Act read) | 01-26, 05-01, 08-15, 10-02 + 0 |
+| manipur | 70 (2025-01-01, 2025-03-12) | 0 | not applicable | 30/12/30, CF 0 (Act read) |  + 0 |
+| meghalaya | 8 (2025-01-01, 2025-04-01) | 0 | not applicable | 16/12/12, CF 30 (Act read) | 01-26, 05-01, 08-15, 10-02 + 0 |
 | mizoram | 8 (2023-04-01, 2025-01-01) | 0 | not applicable | — | — |
-| nagaland | 74 (2019-06-14, 2025-01-01) | 0 | not applicable | 16/12/12, CF 30 |  + 0 |
-| odisha | 12 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 10 / 20, Half Yearly | 18/NA/15, CF 30 |  + 0 |
-| puducherry | 212 (2024-09-20, 2025-01-01) | 0 | not applicable | 12/12/12, CF 24 | 01-26, 05-01, 08-15, 10-02 + 3 |
-| punjab | 16 (2025-01-01, 2025-09-01, 2026-05-01) | 0 | 5 / 20, Monthly | 18/7/7, CF 30 | 01-26, 08-15, 10-02 + 4 |
-| rajasthan | 8 (2023-01-01, 2025-01-01) | 0 | not applicable | 30/NA/NA, CF 30 |  + 0 |
-| sikkim | 412 (2022-07-11, 2025-01-01) | 0 | not applicable | 20/12/12, CF 60 |  + 0 |
-| tamil nadu | 1696 (2025-04-01, 2025-09-11, 2026-04-01) | 0 | 20 / 40, Yearly | 12/12/12, CF 45 | 01-26, 05-01, 08-15, 10-02 + 5 |
-| telangana | 178 (2025-01-01, 2025-10-01, 2026-06-01) | 0 | 2 / 5, Yearly | 15/12/12, CF 60 | 01-26, 05-01, 08-15, 10-02 + 4 |
-| tripura | 148 (2025-01-01, 2025-10-01) | 0 | not applicable | 5/1/14, CF 56 |  + 0 |
-| uttar pradesh | 6 (2025-01-01, 2025-10-01) | 0 | not applicable | 15/10/15, CF 45 |  + 0 |
-| uttarakhand | 30 (2025-01-01, 2025-04-01, 2026-04-01) | 0 | not applicable | 18/8/NA, CF 45 | 04-14, 08-15, 10-02 + 0 |
-| west bengal | 42 (2025-01-01, 2025-07-01, 2026-01-01) | 0 | 3 / 30, Half Yearly | 14/10/14, CF 28 |  + 0 |
+| nagaland | 74 (2019-06-14, 2025-01-01) | 0 | not applicable | 16/12/12, CF 30 (Act read) |  + 0 |
+| odisha | 12 (2025-01-01, 2025-10-01, 2026-04-01) | 0 | 10 / 20, Half Yearly | 1 per 20 days/NA/15, CF 30 (Act read) |  + 0 |
+| puducherry | 212 (2024-09-20, 2025-01-01) | 0 | not applicable | 12/12/12, CF 24 (Act read) | 01-26, 05-01, 08-15, 10-02 + 3 |
+| punjab | 16 (2025-01-01, 2025-09-01, 2026-05-01) | 0 | 5 / 20, Monthly | 1 per 20 days/7/7, CF 30 (Act read) | 01-26, 08-15, 10-02 + 4 |
+| rajasthan | 8 (2023-01-01, 2025-01-01) | 0 | not applicable | 1 per 12 days/NA/NA, CF 30 (Act read) |  + 0 |
+| sikkim | 412 (2022-07-11, 2025-01-01) | 0 | not applicable | 20/12/12, CF 60 (Act read) |  + 0 |
+| tamil nadu | 1696 (2025-04-01, 2025-09-11, 2026-04-01) | 0 | 20 / 40, Yearly | 12/12/12, CF 45 (Act read) | 01-26, 05-01, 08-15, 10-02 + 5 |
+| telangana | 178 (2025-01-01, 2025-10-01, 2026-06-01) | 0 | 2 / 5, Yearly | 15/12/12, CF 60 (Act read) | 01-26, 05-01, 08-15, 10-02 + 4 |
+| tripura | 148 (2025-01-01, 2025-10-01) | 0 | not applicable | 15/12/14, CF 56 (Act read) |  + 0 |
+| uttar pradesh | 6 (2025-01-01, 2025-10-01) | 0 | not applicable | 15/10/15, CF 45 (Act read) |  + 0 |
+| uttarakhand | 30 (2025-01-01, 2025-04-01, 2026-04-01) | 0 | not applicable | 1 per 20 days/8/NA, CF 45 (Act read) | 04-14, 08-15, 10-02 + 0 |
+| west bengal | 42 (2025-01-01, 2025-07-01, 2026-01-01) | 0 | 3 / 30, Half Yearly | 14/10/14, CF 28 (Act read) |  + 0 |
