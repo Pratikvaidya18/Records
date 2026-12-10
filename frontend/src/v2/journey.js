@@ -2,7 +2,7 @@
 // One decision for where a client is in the month, the single next action,
 // and the in-app reminder. The portfolio and every journey screen call this.
 // Nothing here sends email, SMS or any other message outside the app.
-import {computed} from 'vue';
+import {computed, ref} from 'vue';
 import {periodLabel} from './constants.js';
 import {store, run} from './store.js';
 import {wctx} from './workContext.js';
@@ -46,6 +46,40 @@ const SCREEN_FOR = {
 };
 
 const FILTER_KEY = 'records.journey.filters';
+
+// The portfolio month filter. Empty until that page chooses a month.
+// Active only while the filter is on screen, so other callers keep the
+// period they passed in.
+export const portfolioMonth = ref('');
+export const portfolioMonthActive = ref(false);
+export const portfolioMonthTouched = ref(false);
+
+export function setPortfolioMonth(period) {
+  portfolioMonth.value = period || '';
+  portfolioMonthTouched.value = true;
+  portfolioMonthActive.value = true;
+}
+
+export function resetPortfolioMonth() {
+  portfolioMonth.value = '';
+  portfolioMonthActive.value = false;
+  portfolioMonthTouched.value = false;
+}
+
+/** The month a portfolio row is judged for: the filter, when it is open. */
+export function portfolioPeriod(passed) {
+  if (portfolioMonthActive.value && portfolioMonth.value) return portfolioMonth.value;
+  return passed || '';
+}
+
+/** True when a pack's from/to covers the chosen month. No month means the pack still counts. */
+export function periodCovered(from, to, period) {
+  if (!period) return true;
+  if (!from && !to) return false;
+  const start = from || to;
+  const end = to || from;
+  return period >= start && period <= end;
+}
 
 function withQuery(path, facts) {
   const q = new URLSearchParams();
@@ -126,13 +160,6 @@ export function assess(facts, screen) {
       reminder('locations', f, 'work', 'add a location', PATHS.locations, 'Add a location'));
   } else if (f.dataset === undefined) {
     return null;
-  } else if ((!f.dataset || monthMissing(f)) && !f.bundle) {
-    const href = withQuery(PATHS.upload, f);
-    const why = !f.dataset
-      ? 'Payroll and attendance have not been uploaded, so there is nothing to map or check.'
-      : `Payroll and attendance for ${p.period} are not in the dataset. Upload that month before mapping or checks.`;
-    primary = step('awaiting_data', 'Upload the file', why, href,
-      reminder('data', f, 'data', 'upload payroll and attendance', href, 'Upload the file'));
   } else if (mappingOpen(f.mapping)) {
     const m = f.mapping;
     let why = 'The column map is not finished, so this file cannot become the dataset.';
@@ -158,6 +185,15 @@ export function assess(facts, screen) {
     }
     primary = step('mapping', 'Finish the column map', why, PATHS.mapping,
       reminder('mapping', f, 'work', missing, PATHS.mapping, 'Finish the map'));
+  } else if ((!f.dataset || monthMissing(f)) && !f.bundle) {
+    // An unfinished column map is decided above, including when the upload
+    // is not a dataset yet. This branch is only "nothing uploaded for the month".
+    const href = withQuery(PATHS.upload, f);
+    const why = !f.dataset
+      ? 'Payroll and attendance have not been uploaded, so there is nothing to map or check.'
+      : `Payroll and attendance for ${p.period} are not in the dataset. Upload that month before mapping or checks.`;
+    primary = step('awaiting_data', 'Upload the file', why, href,
+      reminder('data', f, 'data', 'upload payroll and attendance', href, 'Upload the file'));
   } else if (f.bundle && (f.bundle.status === 'queued' || f.bundle.status === 'running')) {
     const href = bundleHref(f);
     primary = step('produce', 'Wait for the registers',
@@ -228,20 +264,24 @@ export function assess(facts, screen) {
   };
 }
 
-/** Portfolio row → the same facts the journey screens use. */
+/** Portfolio row → the same facts the journey screens use, for one month. */
 export function factsFromPortfolioRow(row, period) {
   const stats = row?.stats || {};
-  const b = stats.last_bundle || null;
+  const selected = portfolioPeriod(period);
+  const raw = stats.last_bundle || null;
+  // A pack for another month must not make this month look finished.
+  const b = raw && periodCovered(raw.period_from, raw.period_to, selected) ? raw : null;
   const periods = Array.isArray(stats.dataset_periods) ? stats.dataset_periods : [];
   const hasData = (stats.employees || 0) > 0 || Boolean(stats.employees_dataset_id);
   const knownPeriods = periods.length ? periods : (b?.period_to ? [b.period_to] : []);
+  const mapping = row?.mapping || stats.mapping || null;
   return {
     client: {id: row?.client?.id || '', name: row?.client?.name || 'This client'},
     locationCount: stats.locations || 0,
     locationName: '',
-    period: period || b?.period_to || b?.period_from || knownPeriods.at(-1) || '',
+    period: selected || b?.period_to || b?.period_from || knownPeriods.at(-1) || '',
     dataset: hasData ? {id: stats.employees_dataset_id || '', periods: knownPeriods} : null,
-    mapping: null,
+    mapping: mapping && typeof mapping === 'object' ? mapping : null,
     validation: null,
     bundle: b ? {
       id: b.id, status: b.status, downloaded: Boolean(b.downloaded),

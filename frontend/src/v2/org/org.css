@@ -24,6 +24,8 @@
 .o-card .o-row>span:first-child{color:var(--r-text-2)}
 .o-card .o-foot{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;padding-top:6px}
 .o-card.active{border-color:var(--r-orange-line);box-shadow:0 0 0 3px var(--r-orange-tint),var(--r-shadow-2)}
+.o-current{align-self:flex-start}
+tr.is-current-client{background:var(--r-orange-tint);outline:2px solid var(--r-orange-line);outline-offset:-2px}
 .o-timeline{list-style:none;margin:0;padding:0}
 .o-timeline li{position:relative;padding:0 0 18px 26px;border-left:2px solid var(--r-rule);margin-left:7px}
 .o-timeline li:last-child{border-left-color:transparent}
