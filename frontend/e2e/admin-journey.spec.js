@@ -58,7 +58,7 @@ test('PR-18 administration: audit trail, support access grant, CMS copy change, 
   // a fresh synthetic client organisation with the demo data
   await page.goto('/records')
   const reg = await page.evaluate(async ([email, org]) => {
-    const r = await fetch('/api/v2/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Pooja Rao (synthetic)', email, password: 'demo-password-2026', org_name: org, org_kind: 'company' }) })
+    const r = await fetch('/api/v2/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Pooja Rao (synthetic)', email, password: 'demo-password-2026', org_name: org, org_kind: 'company', consent: true, notice_version: 'records-privacy-notice-2026-12-v1' }) })
     return r.status
   }, [clientEmail, clientOrg])
   expect(reg).toBe(201)

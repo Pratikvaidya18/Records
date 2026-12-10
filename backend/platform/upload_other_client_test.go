@@ -10,6 +10,8 @@ import (
 func (c *client) uploadForTab(client, filename string, data []byte) resp {
 	var buf bytes.Buffer
 	mw := multipart.NewWriter(&buf)
+	_ = mw.WriteField("consent", "true")
+	_ = mw.WriteField("notice_version", PrivacyNoticeVersion)
 	fw, _ := mw.CreateFormFile("file", filename)
 	fw.Write(data)
 	mw.Close()

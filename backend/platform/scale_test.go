@@ -245,8 +245,8 @@ CREATE TABLE IF NOT EXISTS records.check_hit (code text PRIMARY KEY, tier text, 
 			never = append(never, c.Code)
 		}
 	}
-	ph, err := hashPassword(ShowcasePassword)
-	if err != nil || !verifyPassword(ph, ShowcasePassword) {
+	ph, err := hashPassword(testDeskPassword)
+	if err != nil || !verifyPassword(ph, testDeskPassword) {
 		t.Fatal("sales password", err)
 	}
 	if _, err := pool.Exec(ctx, `INSERT INTO records.showcase_user VALUES ('sales@karmamgmt.com','Karma sales desk','consultant_admin',$1,'consultant')`, ph); err != nil {

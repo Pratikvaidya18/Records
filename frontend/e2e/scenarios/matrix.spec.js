@@ -26,7 +26,7 @@ const locs = new Map()
 test.beforeAll(async () => {
   const req = await pwRequest.newContext({ baseURL: test.info().project.use.baseURL })
   api = new Api(req)
-  const r = await api.post('/auth/register', { name: 'QA matrix (synthetic)', email: email('matrix'), password: PASSWORD, org_name: `QA matrix ${runTag}`, org_kind: 'company' })
+  const r = await api.post('/auth/register', { name: 'QA matrix (synthetic)', email: email('matrix'), password: PASSWORD, org_name: `QA matrix ${runTag}`, org_kind: 'company', consent: true, notice_version: 'records-privacy-notice-2026-12-v1' })
   expect(r.status).toBe(201)
   ds = (await api.post('/datasets/sample', { template: 'demo' })).body
   lib = Object.fromEntries((await api.get('/library')).body.formats.map(f => [f.id, f]))

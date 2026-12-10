@@ -70,7 +70,7 @@ export class Api {
 export async function newOrg(req, { kind = 'company', name = 'QA Scenario Org', who = 'admin', demo = false, plan = '' } = {}) {
   const api = new Api(req)
   const addr = email(who)
-  const r = await api.post('/auth/register', { name: `QA ${who} (synthetic)`, email: addr, password: PASSWORD, org_name: `${name} ${runTag}`, org_kind: kind })
+  const r = await api.post('/auth/register', { name: `QA ${who} (synthetic)`, email: addr, password: PASSWORD, org_name: `${name} ${runTag}`, org_kind: kind, consent: true, notice_version: 'records-privacy-notice-2026-12-v1' })
   expect(r.status, JSON.stringify(r.body)).toBe(201)
   const out = { api, email: addr, org: r.body.org, user: r.body.user }
   if (demo) out.dataset = (await api.post('/datasets/sample', { template: 'demo' })).body
@@ -272,7 +272,7 @@ export function sheets(...parts) {
 
 /** Upload a workbook through the API (multipart). */
 export async function uploadFile(api, file) {
-  return api.call('POST', '/datasets/upload', { multipart: { file: { name: path.basename(file), mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: fs.readFileSync(file) } } })
+  return api.call('POST', '/datasets/upload', { multipart: { consent: 'true', notice_version: 'records-privacy-notice-2026-12-v1', file: { name: path.basename(file), mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: fs.readFileSync(file) } } })
 }
 
 // ---------------------------------------------------------------------------

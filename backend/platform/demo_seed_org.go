@@ -134,7 +134,7 @@ func (s *Server) seedSalesDesk() error {
 	} else if !errors.Is(err, ErrNotFound) {
 		return err
 	}
-	ph, err := hashPassword(ShowcasePassword)
+	ph, err := deskSeatPasswordHash()
 	if err != nil {
 		return err
 	}
