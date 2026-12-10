@@ -1,0 +1,32 @@
+# Import rules from the detangle plan (PLAN.md section 2.1).
+# Syntax:  deny <from> -> <to>   (from/to: package paths relative to the module,
+# "|" separates alternatives, "*" any module package, "std:*" any std package, "std:<path>" is a standard
+# library package). "." is the root main package. Test imports are included.
+#
+# The checker is REPORT-ONLY for now: it prints every violation and exits 0
+# unless run with -strict. CI hookup comes after PR #16 (which owns
+# .github/workflows) has merged.
+
+# The shared contract package imports no other internal package.
+deny workforce -> *
+
+# Pure engines never depend on the HTTP/stateful layer.
+deny compliance|statutory|render|returnsout|notices|library|rrlib|decimal|workforce -> platform
+deny compliance|statutory|render|returnsout|notices|library|rrlib|decimal|workforce -> .
+deny compliance|statutory|render|returnsout|notices|library|rrlib|decimal|workforce -> storage
+
+# Engines do no HTTP.
+deny compliance|statutory|render|returnsout|notices|library|rrlib|decimal|workforce -> std:net/http
+
+# Engines do not depend on each other except through the documented edges
+# (statutory->render/library, returnsout->compliance).
+deny compliance -> statutory|render|returnsout|notices|library
+deny render -> compliance|statutory|returnsout|notices|library
+deny notices -> compliance|statutory|render|returnsout
+
+# platform reaches the engines only through workforce interfaces (target state;
+# today it still imports them directly, see baseline output).
+deny platform -> compliance|statutory|render|returnsout|notices|rrlib
+
+# Nothing may import the root main package.
+deny * -> .
