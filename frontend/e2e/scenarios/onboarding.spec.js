@@ -19,6 +19,7 @@ for (const [kind, label, role, workspace] of KINDS) {
     await page.getByLabel('Confirm password').fill(PASSWORD)
     await page.getByLabel('Organisation name').fill(`QA ${kind} org (synthetic)`)
     await page.getByRole('radio', { name: new RegExp('^' + label) }).check()
+    await page.locator("#su-consent").check()
     await page.getByRole('button', { name: 'Create account' }).click()
     await page.waitForURL(/\/records\/onboarding/)
     await expect(page.locator('dd').getByText(label, { exact: true })).toBeVisible()

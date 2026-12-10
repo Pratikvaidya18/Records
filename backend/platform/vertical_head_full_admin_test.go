@@ -66,11 +66,11 @@ func TestVerticalHeadHoldsTheSystemAdministratorCapabilities(t *testing.T) {
 // them alike.
 func TestVerticalHeadRoutesMatchTheSystemAdministrator(t *testing.T) {
 	e := seeded(t)
-	if err := e.srv.EnsureKarmaDesk(false); err != nil {
+	if err := e.srv.EnsureKarmaDesk(); err != nil {
 		t.Fatal(err)
 	}
-	pratik := e.login("pratik@karmamgmt.com", ShowcasePassword)
-	divya := e.login("divya@karmamgmt.com", ShowcasePassword)
+	pratik := e.login("pratik@karmamgmt.com", testDeskPassword)
+	divya := e.login("divya@karmamgmt.com", testDeskPassword)
 	me := divya.do("GET", "/me", nil).json(t)
 	if me["role"] != "karma_vertical_head" || me["role_label"] != "Karma vertical head" {
 		t.Fatalf("vertical head me %v", me)
