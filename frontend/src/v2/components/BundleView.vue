@@ -119,6 +119,13 @@ async function advisoryPdf() {
     </section>
     <p v-else-if="!error" class="r-empty" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading this pack. The download appears when it is ready.</p>
 
+    <section v-if="bundle && (bundle.checklist?.length || bundle.print_note)" class="r-card r-section" aria-labelledby="r-chk-h" data-test="print-checklist">
+      <h3 id="r-chk-h" class="r-m0">Before you print</h3>
+      <p v-if="bundle.print_note" class="r-small" data-test="print-note">{{ bundle.print_note }}</p>
+      <ul v-if="bundle.checklist?.length" class="r-small"><li v-for="(c, i) in bundle.checklist" :key="i" :data-code="c.code">{{ c.message }}</li></ul>
+      <p v-if="bundle.checklist?.length" class="r-xs r-muted">These are advice only; they never stop a register from printing.</p>
+    </section>
+
     <section v-if="bundle && view === 'package'" class="r-card r-section" aria-labelledby="r-scope-h">
       <h3 id="r-scope-h">What the ZIP contains</h3>
       <p class="r-small">Review state: <span class="r-badge">{{ bundle.review_state || 'preview' }}</span>. Share the approved version below by a time-limited link; every download is recorded as a receipt.</p>

@@ -105,9 +105,12 @@ async function separate(l) {
   <div>
     <div class="r-page-head">
       <div><h1>Locations</h1><p>Each establishment or site. State and establishment type decide which registers can apply. Add one site, or upload the workbook for many.</p></div>
-      <div v-if="can('location.manage')" class="r-row">
+      <div class="r-row">
+        <RLink :to="P.mwRates" class="r-btn r-ghost" data-test="locations-mw-rates">Minimum-wage rates</RLink>
+        <template v-if="can('location.manage')">
         <RLink to="/records/workspace/organizations/current/locations/upload" class="r-btn" data-test="locations-bulk">Bulk upload</RLink>
         <button type="button" class="r-btn r-primary" :disabled="editing === 'new'" @click="startAdd">Add location</button>
+        </template>
       </div>
     </div>
     <ApiAlert :error="error" @dismiss="error = null" />

@@ -495,6 +495,8 @@ func (s *Server) applyWorkContext(a *authCtx) {
 			} else if a.Role.ID == "consultant_preparer" && e.Kind == "client" && e.OrgID == a.Org.ID && !s.preparerClients(a)[e.ID] {
 				a.notAssigned = e.ID
 			}
+		} else if a.tabEntitySet && a.tabEntity != "" && errors.Is(err, ErrNotFound) {
+			a.unknownClient = true
 		}
 	}
 	if active == nil {
@@ -602,6 +604,33 @@ func (s *Server) employerOrg(org workforce.Org, loc workforce.Location) workforc
 	org.Name = e.Name
 	org.PAN = ""
 	return org
+}
+
+// locationEntity is the legal entity of a location: its own entity, else
+// the organisation's default entity. ok is false when neither is stored.
+func (s *Server) locationEntity(orgID string, loc workforce.Location) (Entity, bool) {
+	if loc.EntityID != "" {
+		if e, err := s.repo.Entity(orgID, loc.EntityID); err == nil {
+			return e, true
+		}
+	}
+	ents, err := s.repo.ListEntities(orgID)
+	if err != nil {
+		return Entity{}, false
+	}
+	for _, e := range ents {
+		if e.IsDefault {
+			return e, true
+		}
+	}
+	return Entity{}, false
+}
+
+// signatoryFor is the company signatory printed under the employer's
+// signature line (team gaps item 8, D7). Blank fields stay blank.
+func (s *Server) signatoryFor(orgID string, loc workforce.Location) *workforce.Signatory {
+	e, _ := s.locationEntity(orgID, loc)
+	return &workforce.Signatory{Name: e.SignatoryName, Designation: e.SignatoryDesig}
 }
 
 // ---------- views ----------

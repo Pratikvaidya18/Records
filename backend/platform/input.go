@@ -409,6 +409,8 @@ func inputTemplateXLSX() ([]byte, error) {
 	for _, sh := range inputSheets {
 		readme = append(readme, []string{sh.Name, sh.Help})
 	}
+	// team gaps items 7 and 10 (9 Dec 2026)
+	readme = append(readme, []string{"Dates", dateFormatHint}, []string{"Locations", mwZoneReadme})
 	// optional Notices sheet set (notices_upload.go)
 	nsheets, nreadme := noticeTemplateSheets()
 	sheets = append(sheets, nsheets...)
@@ -601,6 +603,10 @@ type parsedUpload struct {
 	// MW zone supplied on the Locations sheet for an existing location that
 	// differ from its profile; applied with the upload (applyLocationUpdates).
 	locUpdates map[string]locUpdate
+
+	// condWarnings: advisory lines for conditional Locations columns that
+	// were left blank (upload_conditional.go); never a refusal.
+	condWarnings []uploadWarning
 
 	newLocs   []workforce.Location // to create (no ID yet)
 	locByName map[string]string    // lower(name) → existing id, or "new:<i>"
@@ -975,7 +981,15 @@ func splitByScope(a *authCtx, all []workforce.Location) (in, out []workforce.Loc
 // in 403 out_of_scope for the whole upload): the Locations sheet creates the
 // place in the upload's client, and a row naming it without that is refused
 // with the reason.
-func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Location, ctxEntity, sourceTag string, csvMonthly bool) (*parsedUpload, []uploadError) {
+func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Location, ctxEntity, sourceTag string, csvMonthly bool) (pu *parsedUpload, errs []uploadError) {
+	pu, errs = parseUploadScopedRows(raw, existing, outside, ctxEntity, sourceTag, csvMonthly)
+	// Team gaps item 7: a contractor site without its principal employer or
+	// contractor is a warning on an accepted upload, never a refusal.
+	errs = contractorSiteAdvisories(raw, pu, errs)
+	return pu, errs
+}
+
+func parseUploadScopedRows(raw map[string]rawSheet, existing, outside []workforce.Location, ctxEntity, sourceTag string, csvMonthly bool) (*parsedUpload, []uploadError) {
 	el := &errList{}
 	for name := range raw {
 		if _, ok := sheetByName(name); !ok && !strings.EqualFold(name, "README") {
@@ -1531,7 +1545,10 @@ func parseUploadScoped(raw map[string]rawSheet, existing, outside []workforce.Lo
 		el.add("Monthly", 0, "", "no monthly rows found")
 	}
 	if len(el.list) > 0 {
-		return nil, el.list
+		// The parsed rows are returned with the errors; callers use them only
+		// when there are no errors (contractorSiteAdvisories may clear the
+		// contractor-site refusal and then needs them).
+		return pu, el.list
 	}
 	return pu, nil
 }
@@ -1651,6 +1668,9 @@ func (s *Server) applyLocationUpdates(a *authCtx, pu *parsedUpload) *apiError {
 			l.MWZone = up.MWZone
 		}
 		if err := s.repo.PutLocation(l); err != nil {
+			return repoErr(err)
+		}
+		if err := s.syncProfileMWZone(a.Org.ID, l); err != nil { // profile and location keep one zone
 			return repoErr(err)
 		}
 	}

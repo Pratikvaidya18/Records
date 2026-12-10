@@ -80,6 +80,18 @@ async function parseBody(res) {
   try { return await res.json(); } catch { return null; }
 }
 
+// Plain phrases for the right keys a 403 names (team gaps items 1 and 6,
+// 9 Dec 2026). A key not listed keeps the raw "(key)" wording.
+export const RIGHT_PHRASES = {
+  'tenant.create': 'create a group',
+  'location.manage': 'add or change locations',
+  'organization.manage': 'manage companies',
+  'client.manage': 'manage clients',
+  'source.write': 'upload data',
+  'mapping.write': 'map columns',
+  'layout.write': 'edit register layouts',
+};
+
 /**
  * rightsMessage turns the backend's access refusals into one wording on
  * every screen (forbidden + capability, out_of_scope, not_assigned,
@@ -90,6 +102,8 @@ export function rightsMessage(status, body) {
   if (code === 'not_assigned' || code === 'out_of_scope') return String(body.error || '');
   if (code === 'client_required') return 'Choose a client at the top of the page first: this work is done for one client at a time.';
   if (status === 403 && code === 'forbidden') {
+    const phrase = body?.capability ? RIGHT_PHRASES[body.capability] : '';
+    if (phrase) return `Your role does not include the right to ${phrase}. Ask an administrator to add it under Access.`;
     return body?.capability
       ? `Your role does not include the right this needs (${body.capability}). Ask an administrator to add it under Access.`
       : 'Your role does not allow this action. Ask an administrator to change your role under Access.';

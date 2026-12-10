@@ -357,7 +357,18 @@ func ruleMWLookup(state, zone, skill, designation, sched, date string) (ruleMWFl
 	if skill != "" && !byDesig {
 		filter(func(c *RuleMWEntry) bool { return c.SkillCategory == skill })
 	}
-	sort.Slice(cands, func(a, b int) bool { return cands[a].Monthly < cands[b].Monthly })
+	// Equal monthly rates are ordered by category then id, so the row that
+	// names the rate (and its label) is the same on every call: the notice
+	// data screen and the printed notice show one label (team gaps item 10).
+	sort.Slice(cands, func(a, b int) bool {
+		if cands[a].Monthly != cands[b].Monthly {
+			return cands[a].Monthly < cands[b].Monthly
+		}
+		if ca, cb := strings.ToLower(cands[a].Category), strings.ToLower(cands[b].Category); ca != cb {
+			return ca < cb
+		}
+		return cands[a].ID < cands[b].ID
+	})
 	low := cands[0]
 	f.monthly = new(big.Rat).SetFloat64(low.Monthly)
 	f.monthly = roundHalfUp(f.monthly, 2)
