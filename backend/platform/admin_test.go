@@ -144,6 +144,9 @@ func platformOrgID(t *testing.T, e *testEnv) string {
 // for the phase-1 personas).
 func TestAdminRoleRouteMatrix(t *testing.T) {
 	e := platformEnv(t)
+	// Pratik, 10 Dec 2026: the vertical head holds the system administrator's
+	// full capability set (vertical_head_full_admin_test.go).
+	assertVerticalHeadFullAdmin(t)
 	for _, p := range AdminPersonas {
 		c := e.login(p.Email, DemoPassword)
 		me := c.do("GET", "/me", nil).json(t)
