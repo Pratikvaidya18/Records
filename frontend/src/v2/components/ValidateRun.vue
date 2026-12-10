@@ -8,6 +8,7 @@ import RLink from './RLink.vue';
 import ApiAlert from './ApiAlert.vue';
 import ProvBadge from './ProvBadge.vue';
 import RestructurePanel from './RestructurePanel.vue';
+import JourneyNext from './JourneyNext.vue';
 import {api} from '../api.js';
 import {can} from '../nav.js';
 import {store, run, runDataset, runDatasetPeriods, setRunDataset, locationName, currentTier, hasTier} from '../store.js';
@@ -37,8 +38,9 @@ async function go() {
   try {
     report.value = await api('/validations', {method: 'POST', body});
     const f = report.value?.findings || [];
+    const blockingN = f.filter(x => x.blocking).length;
     store.lastValidation = {at: new Date().toISOString(), dataset_id: body.dataset_id, periods: body.periods, tier: report.value?.tier || body.tier,
-      findings: f.length, blocking: f.filter(x => x.blocking).length, unchecked: (report.value?.unchecked || []).length};
+      findings: f.length, blocking: blockingN, reviewed: blockingN === 0, unchecked: (report.value?.unchecked || []).length};
   } catch (e) { error.value = e; }
   finally { running.value = false; }
 }
@@ -61,6 +63,11 @@ const groups = computed(() => SEVERITIES.filter(s => !sevFilter.value || s === s
 }).filter(g => g.count));
 const locked = computed(() => Object.entries(report.value?.locked_by_tier || {}).filter(([, n]) => n > 0).sort((a, b) => tierRank(a[0]) - tierRank(b[0])));
 const blocking = computed(() => findings.value.filter(f => f.blocking && f.tier && f.tier !== 'free').length);
+const blockCount = computed(() => allFindings.value.filter(f => f.blocking).length);
+function markReviewed() {
+  if (!store.lastValidation) return;
+  store.lastValidation = {...store.lastValidation, reviewed: true};
+}
 const blockRows = computed(() => [...(report.value?.stop_run_by || []), ...(report.value?.register_blocks || [])]);
 const statutoryBlocks = computed(() => blockRows.value.filter(b => b.statutory || (b.tier && b.tier !== 'free' && b.tier !== 'starter')));
 const starterBlocks = computed(() => blockRows.value.filter(b => !statutoryBlocks.value.includes(b)));
@@ -77,6 +84,7 @@ async function setTrainee(active) {
 
 <template>
   <div>
+    <JourneyNext screen="validation" />
     <form class="r-card r-val-form" @submit.prevent="go" aria-label="Validation settings">
       <div class="r-spread"><h2 class="r-m0">Validate this run</h2><span class="r-badge r-accent">Your plan: {{ TIER_SHORT[currentTier] }}</span></div>
       <p class="r-small r-muted">Mandatory checks are always run and always shown. Changing the dataset, periods or locations here changes them for the whole run.</p>
@@ -93,7 +101,7 @@ async function setTrainee(active) {
           <legend class="r-label">Periods</legend>
           <div class="r-checks">
             <label v-for="p in runDatasetPeriods" :key="p" class="r-check"><input type="checkbox" :value="p" v-model="run.periods" /> {{ periodLabel(p) }}</label>
-            <span v-if="!runDatasetPeriods.length" class="r-small r-muted">—</span>
+            <span v-if="!runDatasetPeriods.length" class="r-small r-muted">No wage month yet. <RLink to="/records/workspace/runs/new/sources">Upload the month</RLink>.</span>
           </div>
         </fieldset>
         <fieldset class="r-field">
@@ -131,6 +139,8 @@ async function setTrainee(active) {
           <div class="r-stat"><strong>{{ num(findings.length) }}</strong><span>findings</span></div>
           <div class="r-stat"><strong :class="{'r-err-text': blocking}">{{ num(blocking) }}</strong><span>blocking</span></div>
         </div>
+        <p v-if="blockCount && !store.lastValidation?.reviewed" class="r-small">These failures are not reviewed yet. Fix the file, or mark them reviewed when you have read each one.</p>
+        <button v-if="blockCount && !store.lastValidation?.reviewed" type="button" class="r-btn r-section-sm" data-test="review-checks" @click="markReviewed">I have reviewed these failures</button>
         <div class="r-row r-sev-filter" role="group" aria-label="Filter by severity">
           <button type="button" class="r-chip" :aria-pressed="!sevFilter" @click="sevFilter = ''">All {{ findings.length }}</button>
           <button v-for="s in SEVERITIES" :key="s" type="button" class="r-chip" :aria-pressed="sevFilter === s" :disabled="!sevCounts[s]" @click="sevFilter = sevFilter === s ? '' : s">{{ SEVERITY_LABEL[s] }} {{ sevCounts[s] || 0 }}</button>

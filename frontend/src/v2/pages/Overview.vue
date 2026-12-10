@@ -7,7 +7,9 @@ import RLink from '../components/RLink.vue';
 import ApiAlert from '../components/ApiAlert.vue';
 import Icon from '../components/Icon.vue';
 import WorkHero from '../components/WorkHero.vue';
+import JourneyNext from '../components/JourneyNext.vue';
 import {session} from '../api.js';
+import {wctx} from '../workContext.js';
 import {store, refreshDatasets, refreshLocations, refreshBundles, currentTier, runningBundles, byNewest} from '../store.js';
 import {useUpcomingReturns, useMissingInfo} from '../insights.js';
 import {P, MENUS, access, can} from '../nav.js';
@@ -63,10 +65,12 @@ const periodText = b => b.request?.period_from ? (b.request.period_from === b.re
   <div>
     <div class="r-page-head">
       <div><p class="r-eyebrow">{{ ws }} · {{ session.org?.name || 'Your organisation' }}</p><h1>Workspace overview</h1><p>What needs attention in this workspace. Every number opens the matching list.</p>
-        <p class="r-small r-muted">{{ orgKindLabel(session.org?.kind) }} · <span class="r-badge r-accent">{{ TIER_LABEL[currentTier] }}</span><template v-if="runningBundles"> · <RLink :to="P.queue + '?status=running'">{{ runningBundles }} generating now</RLink></template></p></div>
+        <p class="r-small r-muted">{{ orgKindLabel(session.org?.kind) }} · <span class="r-badge r-accent">{{ TIER_LABEL[currentTier] }}</span><template v-if="runningBundles"> · <RLink :to="P.queue + '?status=running'">{{ runningBundles }} generating now</RLink></template></p>
+        <p v-if="wctx.requiresClient" class="r-small" data-test="home-client">Working on <strong>{{ wctx.entity?.name || 'no client' }}</strong>. <RLink to="/records/workspace/clients">Switch client</RLink></p></div>
       <div class="r-row"><RLink :to="P.returns" class="r-btn">Prepare a return</RLink><RLink v-if="can('output.create')" :to="P.run('context')" class="r-btn r-primary">New register run</RLink></div>
     </div>
     <WorkHero :to="can('output.create') ? P.run('context') : ''" cta="Start a guided run" />
+    <JourneyNext v-if="!loading" screen="home" />
     <ApiAlert v-for="(e, i) in errors" :key="i" :error="e" @dismiss="errors.splice(i, 1)" />
     <p v-if="loading" class="r-muted" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading your organisation…</p>
 
@@ -103,7 +107,7 @@ const periodText = b => b.request?.period_from ? (b.request.period_from === b.re
 
     <div v-if="!loading" class="r-dash-grid r-section">
       <section class="r-card r-flush" aria-labelledby="d-next">
-        <div class="r-card-head"><h2 id="d-next">Next steps</h2><span class="r-xs r-muted">Based on your data, not statutory due dates</span></div>
+        <div class="r-card-head"><h2 id="d-next">Other open items</h2><span class="r-xs r-muted">The one next action is above. These are the rest.</span></div>
         <ul class="r-actions-list">
           <li v-for="a in actions" :key="a.text"><span>{{ a.text }}</span><RLink :to="a.to" class="r-btn r-sm">{{ a.cta }}</RLink></li>
           <li v-if="!actions.length"><span class="r-muted">Nothing pending. Generate a bundle when the next wage period closes.</span></li>

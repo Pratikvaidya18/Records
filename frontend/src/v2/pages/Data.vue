@@ -4,6 +4,7 @@ import RLink from '../components/RLink.vue';
 import ApiAlert from '../components/ApiAlert.vue';
 import DatasetDetail from '../components/DatasetDetail.vue';
 import DatasetUpload from '../components/DatasetUpload.vue';
+import JourneyNext from '../components/JourneyNext.vue';
 import {route, setQuery} from '../router.js';
 import {store, refreshDatasets, refreshLocations} from '../store.js';
 import {num, dateLabel, sortPeriods} from '../constants.js';
@@ -27,12 +28,13 @@ function uploaded(ds) { if (ds?.id) setQuery({dataset: ds.id}); }
         <RLink to="/records/workspace/runs/new/sources" class="r-btn">Use in a Records run</RLink>
       </div>
       <ApiAlert :error="error" @dismiss="error = null" />
+      <JourneyNext v-if="!loading" screen="upload" />
       <DatasetUpload @uploaded="uploaded" />
 
       <section class="r-card r-flush r-section" aria-labelledby="r-ds-h">
         <div class="r-card-head"><h2 id="r-ds-h">Datasets</h2><span class="r-badge">{{ store.datasets?.length || 0 }}</span></div>
         <p v-if="loading" class="r-empty" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading…</p>
-        <div v-else-if="!store.datasets?.length" class="r-empty"><strong>No datasets yet</strong>Upload a workbook above or <RLink to="/records/onboarding">load the demo company</RLink>.</div>
+        <div v-else-if="!store.datasets?.length" class="r-empty"><strong>No datasets yet.</strong> Upload the workbook above. That is the next step. Or <RLink to="/records/onboarding">load the demo company</RLink>.</div>
         <div v-else class="r-table-wrap" tabindex="0" role="region" aria-label="Datasets table">
           <table class="r-table">
             <thead><tr><th scope="col">Name</th><th scope="col">Origin</th><th scope="col" class="r-num">Employees</th><th scope="col">Periods</th><th scope="col">Created</th><th scope="col"><span class="r-sr">Open</span></th></tr></thead>
