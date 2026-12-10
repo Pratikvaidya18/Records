@@ -32,6 +32,7 @@ func (s *Server) registerPortfolioRoutes() {
 	rt.addCap("POST", "/clients/{id}/handoffs", "client.handoff", s.handleCreateHandoff)
 	rt.addCap("POST", "/clients/{id}/handoffs/{hid}/acknowledge", "client.handoff", s.handleAckHandoff)
 	rt.addCap("GET", "/handoffs", "client.read", s.handleListHandoffs)
+	s.registerPortfolioPeriodRoutes() // portfolio_period.go
 }
 
 var (
@@ -119,6 +120,9 @@ type portfolioClientRow struct {
 	Status       string                   `json:"status"`
 	OpenHandoffs int                      `json:"open_handoffs"`
 	Active       bool                     `json:"active"`
+	// PeriodStatus is the chosen month's data, pack, mapping and checks
+	// (GET /clients?period=YYYY-MM; portfolio_period.go).
+	PeriodStatus *portfolioPeriodStatus `json:"period_status,omitempty"`
 }
 
 func (s *Server) requireConsultant(a *authCtx) *apiError {
@@ -131,6 +135,10 @@ func (s *Server) requireConsultant(a *authCtx) *apiError {
 func (s *Server) handleListClients(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
 	if e := s.requireConsultant(a); e != nil {
 		return e
+	}
+	period := strings.TrimSpace(r.URL.Query().Get("period"))
+	if period != "" && !validPeriod(period) {
+		return errf(http.StatusBadRequest, "invalid_period", "period must be YYYY-MM")
 	}
 	f, err := s.loadOrgFacts(a)
 	if err != nil {
@@ -187,6 +195,9 @@ func (s *Server) handleListClients(w http.ResponseWriter, r *http.Request, _ par
 		}
 	}
 	rows, next := entityPage(rows, r, func(c portfolioClientRow) string { return c.Entity.ID }, 200, 1000)
+	if period != "" {
+		s.fillPeriodStatus(a, f, rows, period)
+	}
 	// who an administrator can assign in one step (PUT /clients/{id}/preparer)
 	assignable := []portfolioMemberRef{}
 	if a.can("client.manage") {

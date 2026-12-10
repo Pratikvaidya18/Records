@@ -40,7 +40,7 @@ async function go() {
     const f = report.value?.findings || [];
     const blockingN = f.filter(x => x.blocking).length;
     store.lastValidation = {at: new Date().toISOString(), dataset_id: body.dataset_id, periods: body.periods, tier: report.value?.tier || body.tier,
-      findings: f.length, blocking: blockingN, reviewed: blockingN === 0, unchecked: (report.value?.unchecked || []).length};
+      findings: f.length, blocking: blockingN, reviewed: blockingN === 0, unchecked: (report.value?.unchecked || []).length, run_id: report.value?.run_id || ''};
   } catch (e) { error.value = e; }
   finally { running.value = false; }
 }
@@ -67,6 +67,9 @@ const blockCount = computed(() => allFindings.value.filter(f => f.blocking).leng
 function markReviewed() {
   if (!store.lastValidation) return;
   store.lastValidation = {...store.lastValidation, reviewed: true};
+  // Kept on the server too, so the portfolio shows the month as reviewed.
+  const id = store.lastValidation.run_id;
+  if (id) api('/validations/' + encodeURIComponent(id) + '/reviewed', {method: 'POST'}).catch(() => {});
 }
 const blockRows = computed(() => [...(report.value?.stop_run_by || []), ...(report.value?.register_blocks || [])]);
 const statutoryBlocks = computed(() => blockRows.value.filter(b => b.statutory || (b.tier && b.tier !== 'free' && b.tier !== 'starter')));
