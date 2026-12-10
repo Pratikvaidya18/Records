@@ -207,7 +207,7 @@ func writeScreenRows(ctx context.Context, tx pgx.Tx, st *fileState) error {
 					}
 				}
 			}
-			db, err := json.Marshal(datasetDetail{Name: ds.Name, Periods: ds.Periods, Provenance: ds.Provenance, CreatedAt: ds.CreatedAt})
+			db, err := json.Marshal(datasetDetail{Name: ds.Name, Periods: ds.Periods, Provenance: ds.Provenance, CreatedAt: ds.CreatedAt, IntakeNotes: ds.IntakeNotes})
 			if err != nil {
 				return err
 			}
@@ -330,6 +330,8 @@ type datasetDetail struct {
 	Periods    []string  `json:"periods,omitempty"`
 	Provenance string    `json:"provenance,omitempty"`
 	CreatedAt  time.Time `json:"created_at,omitempty"`
+	// IntakeNotes: see workforce.Dataset.
+	IntakeNotes []workforce.IntakeNote `json:"intake_notes,omitempty"`
 }
 
 // employeeRowID is the records.employee id of one dataset's employee: the
@@ -701,7 +703,7 @@ func (d *pgDocs) oneDataset(ctx context.Context, tx pgx.Tx, orgID, id, origin, h
 			return workforce.Dataset{}, err
 		}
 	}
-	ds := workforce.Dataset{ID: id, OrgID: orgID, Name: extra.Name, Origin: origin, Periods: extra.Periods, SourceHash: hash, CreatedAt: extra.CreatedAt, ParentID: parent, Provenance: extra.Provenance}
+	ds := workforce.Dataset{ID: id, OrgID: orgID, Name: extra.Name, Origin: origin, Periods: extra.Periods, SourceHash: hash, CreatedAt: extra.CreatedAt, ParentID: parent, Provenance: extra.Provenance, IntakeNotes: extra.IntakeNotes}
 	erows, err := tx.Query(ctx, `SELECT id, code, name, COALESCE(location_id, ''), detail FROM records.employee WHERE tenant_id = $1 AND detail->>'dataset_id' = $2`, orgID, id)
 	if err != nil {
 		return workforce.Dataset{}, err

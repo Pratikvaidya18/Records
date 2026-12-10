@@ -416,10 +416,15 @@ func TestUploadRejectsFormulasMacrosAndBadValues(t *testing.T) {
 		t.Fatalf("bad values %d", r.Status)
 	}
 	body := string(r.Body)
-	for _, want := range []string{`"column":"earn_basic"`, `"sheet":"Locations"`, "unknown state"} {
+	for _, want := range []string{`"sheet":"Locations"`, "unknown state"} {
 		if !strings.Contains(body, want) {
 			t.Fatalf("missing %s in %s", want, body)
 		}
+	}
+	// money written to three places is read (rounded to paise) and kept as an
+	// intake note (DQ-016), not a rejection: see lenientAmount
+	if strings.Contains(body, `"column":"earn_basic"`) {
+		t.Fatalf("earn_basic 15000.005 rejected instead of noted: %s", body)
 	}
 	// not a spreadsheet
 	if r := c.upload("x.pdf", []byte("%PDF-1.4")); r.Status != 415 {

@@ -209,7 +209,7 @@ func isNAValue(v string) bool {
 // hasEventValue reports whether a parsed row has any value besides its key.
 func hasEventValue(v map[string]string) bool {
 	for k, x := range v {
-		if !keyTargets[k] && strings.TrimSpace(x) != "" {
+		if !keyTargets[k] && !strings.Contains(k, "#") && strings.TrimSpace(x) != "" {
 			return true
 		}
 	}

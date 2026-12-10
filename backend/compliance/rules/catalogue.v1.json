@@ -18078,6 +18078,41 @@
    },
    "fix_hint": "If z+ or I+ is a typing error, correct it in the file and upload again. If the client keeps that mark, leave it. The register still prints it.",
    "implementation_status": "implemented"
+  },
+  {
+   "id": "DQ-016",
+   "family": "data_quality",
+   "title": "Upload value adjusted or not read",
+   "description": "The upload was not rejected for a value in a column that is not structural. A date followed by a half-day marker, a time or other text keeps its date; money or days written to more than two places are rounded to paise; a rupee sign or grouping comma is removed; a blank or work-from-home location is placed on the establishment that keeps the person's records; a value that could not be read is treated as not supplied. Each such value is listed here so it can be checked.",
+   "tier": "free",
+   "severity": "warning",
+   "legal_ref": "Records data integrity (intake notes). Not a statutory requirement.",
+   "provenance": {
+    "source": "Records data-integrity rule",
+    "status": "engineering_default",
+    "note": "Intake notes recorded when the upload was read."
+   },
+   "effective_from": "",
+   "effective_to": "",
+   "inputs": [
+    "dataset.intake_notes"
+   ],
+   "params": [],
+   "applies_when": {},
+   "unchecked_reason": "not checked: {reason}",
+   "not_applicable_reason": "no intake notes",
+   "impl": "ruleDQ016",
+   "origin": "records_extension",
+   "exception_bucket": "Identity/Master",
+   "flags": {
+    "active": true,
+    "stop_run": false,
+    "register_blocking": false,
+    "registers_blocked": [],
+    "advisory_only": true
+   },
+   "fix_hint": "Check the value against the client's file. If the reading is right, nothing needs to be done. Otherwise correct the file and upload again.",
+   "implementation_status": "implemented"
   }
  ]
 }
