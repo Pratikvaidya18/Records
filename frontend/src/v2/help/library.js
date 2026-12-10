@@ -369,9 +369,10 @@ export function manualIdFor(role, workspace) {
   return ROLE_TO_MANUAL[role] || WORKSPACE_MANUAL[workspace] || 'company-admin';
 }
 
-/** System administrator reads every manual. Nobody else does. */
+/** System administrator reads every manual, and so does the Karma vertical head, who holds the same
+ * administrator rights (Pratik's decision of 10 Dec 2026). Nobody else does. */
 export function seesAllManuals(role) {
-  return role === 'platform_admin';
+  return role === 'platform_admin' || role === 'karma_vertical_head';
 }
 
 export function journeyForScreen(screenId) {
