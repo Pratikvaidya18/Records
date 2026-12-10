@@ -157,6 +157,65 @@ func (s *Server) fillPeriodStatus(a *authCtx, f entityOrgFacts, rows []portfolio
 	}
 }
 
+// fillLatestPeriodStatus sets period_status for each row on the client's
+// latest month: the newest month among its datasets and packs. A client with
+// neither gets no period_status.
+func (s *Server) fillLatestPeriodStatus(a *authCtx, f entityOrgFacts, rows []portfolioClientRow) {
+	var runs []ValidationRun
+	var pending map[string][]MappingSession
+	loaded := false
+	for i := range rows {
+		e := rows[i].Entity
+		in := a.visibleLocs(entityLocations(e, f.all, f.locs))
+		period := latestClientPeriod(f, in)
+		if period == "" {
+			continue
+		}
+		if !loaded {
+			runs, _ = s.repo.ListValidationRuns(a.Org.ID)
+			sessions, _ := s.repo.ListMappingSessions(a.Org.ID)
+			now := s.now()
+			pending = map[string][]MappingSession{}
+			for _, ms := range sessions {
+				if ms.EntityID == "" || ms.DatasetID != "" || ms.Ignored || !ms.ExpiresAt.After(now) {
+					continue
+				}
+				pending[ms.EntityID] = append(pending[ms.EntityID], ms)
+			}
+			loaded = true
+		}
+		rows[i].PeriodStatus = periodStatusFor(e, in, f, period, runs, pending[e.ID])
+	}
+}
+
+// latestClientPeriod is the newest month in a dataset touching the client's
+// locations, or the newest pack month of those locations.
+func latestClientPeriod(f entityOrgFacts, in map[string]bool) string {
+	if len(in) == 0 {
+		return ""
+	}
+	latest := ""
+	for _, d := range f.datasets {
+		if !datasetTouches(d, in) {
+			continue
+		}
+		for _, p := range d.Periods {
+			if validPeriod(p) && p > latest {
+				latest = p
+			}
+		}
+	}
+	for _, b := range f.bundles {
+		if !entityBundleWithin(b, in) {
+			continue
+		}
+		if p := b.Request.PeriodTo; validPeriod(p) && p > latest {
+			latest = p
+		}
+	}
+	return latest
+}
+
 func periodStatusFor(e Entity, in map[string]bool, f entityOrgFacts, period string, runs []ValidationRun, pending []MappingSession) *portfolioPeriodStatus {
 	ps := &portfolioPeriodStatus{Period: period, Mapping: portfolioMappingStatus{Status: "none"}}
 	if len(in) == 0 {

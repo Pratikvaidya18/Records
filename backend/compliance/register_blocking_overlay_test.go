@@ -182,3 +182,40 @@ func TestRegistersPrintWhenOnlyNonStatutoryChecksFail(t *testing.T) {
 		}
 	}
 }
+
+// E2E e683c0d item 8: blocking (the review gate) is not withholding. A
+// critical advisory-only CHILD-001 finding says withholds_register=false;
+// an INTE-002 missing-name finding says true and is in register_blocks.
+func TestFindingWithholdsRegisterMatchesRegisterBlocks(t *testing.T) {
+	f := rcRBase()
+	f.e(0).DOB = "2016-01-02"
+	f.e(1).Name = ""
+	rep := validateOverlay(t, f, nil)
+	child := ruleFindings(rep, "CHILD-001")
+	if len(child) == 0 {
+		t.Fatal("no CHILD-001 finding")
+	}
+	for _, x := range child {
+		if x.WithholdsRegister {
+			t.Fatalf("CHILD-001 says it withholds a register: %+v", x)
+		}
+	}
+	name := ruleFindings(rep, "INTE-002")
+	if len(name) == 0 {
+		t.Fatal("no INTE-002 finding")
+	}
+	ids := map[string]bool{}
+	for _, b := range rep.RegisterBlocks {
+		ids[b.FindingID] = true
+	}
+	for _, x := range name {
+		if !x.WithholdsRegister || !ids[x.ID] {
+			t.Fatalf("INTE-002 finding %s: withholds_register=%v, in register_blocks=%v", x.ID, x.WithholdsRegister, ids[x.ID])
+		}
+	}
+	for _, x := range rep.Findings {
+		if x.WithholdsRegister != ids[x.ID] {
+			t.Fatalf("%s withholds_register=%v but register_blocks=%v", x.ID, x.WithholdsRegister, ids[x.ID])
+		}
+	}
+}

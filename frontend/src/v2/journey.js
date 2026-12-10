@@ -277,7 +277,11 @@ export function assess(facts, screen) {
 export function factsFromPortfolioRow(row, period) {
   const stats = row?.stats || {};
   const selected = portfolioPeriod(period);
-  const ps = selected && row?.period_status?.period === selected ? row.period_status : null;
+  // No month chosen: the server judges each client on its own latest month
+  // (period_status without ?period=; E2E e683c0d item 5).
+  const ps = selected
+    ? (row?.period_status?.period === selected ? row.period_status : null)
+    : (row?.period_status?.period ? row.period_status : null);
   const last = stats.last_bundle || null;
   const periods = Array.isArray(stats.dataset_periods) ? stats.dataset_periods : [];
   const hasData = (stats.employees || 0) > 0 || Boolean(stats.employees_dataset_id);
@@ -301,7 +305,7 @@ export function factsFromPortfolioRow(row, period) {
     client: {id: row?.client?.id || '', name: row?.client?.name || 'This client'},
     locationCount: stats.locations || 0,
     locationName: '',
-    period: selected || b?.period_to || b?.period_from || knownPeriods.at(-1) || '',
+    period: selected || ps?.period || b?.period_to || b?.period_from || knownPeriods.at(-1) || '',
     dataset,
     mapping,
     validation: v?.ran ? {ran: true, blocking: v.blocking || 0, reviewed: Boolean(v.reviewed)} : null,
