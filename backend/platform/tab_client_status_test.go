@@ -57,7 +57,7 @@ func TestTabClientUnknownIs404UnassignedIs403(t *testing.T) {
 // desk's client 200.
 func TestTabClientKarmaDeskVerticalHead(t *testing.T) {
 	e := karmaDeskEnv(t)
-	divya := e.login("divya@karmamgmt.com", ShowcasePassword)
+	divya := e.login("divya@karmamgmt.com", testDeskPassword)
 	r := divya.do("POST", "/clients", map[string]any{"name": "Synthetic Tab Check Pvt Ltd", "code": "TABCHK01", "legal_form": "private_limited", "state": "Maharashtra"})
 	if r.Status != 201 {
 		t.Fatalf("create client %d %s", r.Status, r.Body)
