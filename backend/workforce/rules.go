@@ -38,6 +38,14 @@ type RuleOutcome struct {
 	Provenance    Provenance `json:"provenance"`
 	EffectiveFrom string     `json:"effective_from,omitempty"`
 	EffectiveTo   string     `json:"effective_to,omitempty"`
+	// Effective catalogue settings for this run (catalogue plus any
+	// published overlay): severity, the owner register-blocking flag, and
+	// whether a failure withholds a register. Overlaid is true when a
+	// published overlay changed this rule for the run.
+	Severity          string `json:"severity,omitempty"`
+	RegisterBlocking  bool   `json:"register_blocking,omitempty"`
+	WithholdsRegister bool   `json:"withholds_register,omitempty"`
+	Overlaid          bool   `json:"overlaid,omitempty"`
 }
 
 // RuleFamilySummary counts rule outcomes for one family (or all rules).
@@ -73,6 +81,12 @@ type RuleBlock struct {
 	Period     string   `json:"period,omitempty"`
 	Employee   string   `json:"employee,omitempty"`
 	FindingID  string   `json:"finding_id,omitempty"`
+	// Withholds is the engine's catalogue-driven decision that this block
+	// withholds the registers it names (statutory tier, register-blocking,
+	// not an advisory-only anomaly). print_anyway still prints them.
+	Withholds bool `json:"withholds,omitempty"`
+	// AdvisoryOnly is the catalogue advisory_only flag of the rule.
+	AdvisoryOnly bool `json:"advisory_only,omitempty"`
 }
 
 // ExceptionBucketSummary counts findings and rule outcomes per owner

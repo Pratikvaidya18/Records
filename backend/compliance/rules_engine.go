@@ -45,6 +45,21 @@ func (c *vctx) run(r *Rule) *ruleRun {
 // It passes when it produced no finding above "info". Findings of locked
 // tiers are only counted.
 func (c *vctx) eval(r *Rule, fs []workforce.Finding) {
+	if c.ruleOverlay != nil {
+		if o, ok := c.ruleOverlay[r.ID]; ok {
+			eff := applyRuleOverlay(*r, o)
+			if !eff.Flags.Active {
+				// Published as inactive: legacy-coded checks call eval
+				// directly, so the overlay is honoured here too. Nothing is
+				// counted and the outcome is "inactive".
+				return
+			}
+			if o.Severity != "" && validRuleSeverity(o.Severity) {
+				resolveOverlaySeverity(fs, eff.Severity)
+			}
+			r = &eff
+		}
+	}
 	rr := c.run(r)
 	if !c.visible(r.Tier) {
 		n := 0
@@ -79,6 +94,50 @@ func (c *vctx) eval(r *Rule, fs []workforce.Finding) {
 	}
 	rr.findings += len(fs)
 	c.findings = append(c.findings, fs...)
+}
+
+// resolveOverlaySeverity applies a published severity to every finding of a
+// rule above info. Implementations grade some findings (an error for one
+// case, a warning for a milder one); a published severity is the
+// governance decision for the rule and replaces that grading. Info findings
+// are review notes and stay info. Blocking follows severity as in nf.
+func resolveOverlaySeverity(fs []workforce.Finding, sev string) {
+	for i := range fs {
+		if fs[i].Severity == "info" {
+			continue
+		}
+		fs[i].Severity = sev
+		fs[i].Blocking = sev == "critical"
+	}
+}
+
+// errorReason is the not-checked reason for a check that stopped on an
+// internal error. The rest of the run continues and the report is produced.
+const errorReason = "this check stopped on an internal error and was not completed for this data; the other checks ran"
+
+// guardRule runs fn for rule r and turns a panic into a not-checked reason,
+// so one faulty rule cannot stop the report (or the advisory) being produced.
+func (c *vctx) guardRule(r *Rule, fn func()) {
+	defer func() {
+		if v := recover(); v != nil {
+			c.incomplete = append(c.incomplete, r.ID)
+			c.unchk(r, errorReason)
+		}
+	}()
+	fn()
+}
+
+// guardTier runs a block of legacy-coded checks the same way. A panic
+// leaves the checks of that block that had not yet run unrecorded, and
+// says so in the report.
+func (c *vctx) guardTier(tier string, fn func()) {
+	defer func() {
+		if v := recover(); v != nil {
+			c.incomplete = append(c.incomplete, tier)
+			c.skip("some " + tier + " checks stopped on an internal error and were not completed for this data; the other checks ran")
+		}
+	}()
+	fn()
 }
 
 // unchk records why rule r could not be evaluated on some records.
@@ -188,7 +247,7 @@ func (c *vctx) runCatalogueRules() {
 			continue
 		}
 		c.cur = r.Tier
-		f(c, r)
+		c.guardRule(r, func() { f(c, r) })
 	}
 	c.cur = ""
 }
@@ -208,7 +267,11 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 		r := &over
 		rr := c.rs[r.ID]
 		o := workforce.RuleOutcome{ID: r.ID, Origin: r.Origin, Bucket: r.ExceptionBucket, Family: r.Family, Title: r.Title, Tier: r.Tier,
-			LegacyCode: r.LegacyCode, LegalRef: r.LegalRef, Provenance: r.Provenance, EffectiveFrom: r.EffectiveFrom, EffectiveTo: r.EffectiveTo}
+			LegacyCode: r.LegacyCode, LegalRef: r.LegalRef, Provenance: r.Provenance, EffectiveFrom: r.EffectiveFrom, EffectiveTo: r.EffectiveTo,
+			Severity: r.Severity, RegisterBlocking: r.Flags.RegisterBlocking, WithholdsRegister: ruleWithholds(r)}
+		if _, ok := c.ruleOverlay[r.ID]; ok {
+			o.Overlaid = true
+		}
 		switch {
 		case r.ImplementationStatus == "payroll_engine":
 			o.Status, o.Reason = workforce.RuleNotApplicable, r.StatusReason
@@ -309,7 +372,7 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 			return
 		}
 		b := workforce.RuleBlock{RuleID: r.ID, Message: r.Title, FixHint: r.FixHint, StopRun: r.Flags.StopRun, Statutory: statutoryTier(r.Tier), Tier: r.Tier, Registers: r.Flags.RegistersBlocked,
-			LocationID: f.LocationID, Period: f.Period}
+			LocationID: f.LocationID, Period: f.Period, Withholds: ruleWithholds(r), AdvisoryOnly: r.Flags.AdvisoryOnly}
 		if visible {
 			b.Employee, b.FindingID = f.Employee, f.ID
 		}
@@ -323,10 +386,10 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 			rep.StopRunBy = append(rep.StopRunBy, b)
 		}
 		// register_blocks lists what is actually withheld: the owner's sheet
-		// flags many rules register-blocking, but only WithholdsRegister ones
+		// flags many rules register-blocking, but only withholds_register ones
 		// stop a register (the rest are advisory), so listing the others made
 		// the validation say "MW Registers, MW Return" blocked while all printed.
-		if r.Flags.RegisterBlocking && WithholdsRegister(r.ID) {
+		if ruleWithholds(r) {
 			rep.RegisterBlocks = append(rep.RegisterBlocks, b)
 		}
 	}
@@ -369,6 +432,25 @@ func RegisterBlockedBy(blocks []workforce.RuleBlock, entry workforce.FormatEntry
 		}
 	}
 	return out
+}
+
+// registerLabelKinds are the registers_blocked label forms that
+// registerLabelMatches understands. A published overlay may only name these.
+var registerLabelKinds = []string{"all", "state-specific", "state specific", "clra", "register of contractors", "contractor", "pf", "esi", "mw", "muster", "attendance", "wage slip", "wage", "leave", "advance", "overtime", "employment"}
+
+// RegisterLabelKnown reports whether label is a registers_blocked label the
+// engine can match to a register (an unknown label would block nothing).
+func RegisterLabelKnown(label string) bool {
+	l := strings.ToLower(strings.TrimSpace(label))
+	if l == "" {
+		return false
+	}
+	for _, k := range registerLabelKinds {
+		if l == k || (k != "all" && strings.Contains(l, k)) {
+			return true
+		}
+	}
+	return false
 }
 
 // registerLabelMatches maps the owner's registers_blocked labels (e.g. "ALL",

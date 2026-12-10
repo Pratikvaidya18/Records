@@ -19,7 +19,8 @@
     "register_blocking": true,
     "registers_blocked": [
      "ALL"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide and map employee_id in employee master.",
    "owner": {
@@ -100,7 +101,8 @@
     "register_blocking": true,
     "registers_blocked": [
      "ALL"
-    ]
+    ],
+    "withholds_register": true
    },
    "fix_hint": "Provide and map employee_name in employee master.",
    "owner": {
@@ -177,7 +179,8 @@
     "register_blocking": false,
     "registers_blocked": [
      "State-specific registers"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide and map establishment_code.",
    "owner": {
@@ -264,7 +267,8 @@
     "register_blocking": false,
     "registers_blocked": [
      "ALL state-specific"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide and map work_state.",
    "owner": {
@@ -363,7 +367,8 @@
     "registers_blocked": [
      "Employment Register",
      "Service Certificate"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide DOJ.",
    "owner": {
@@ -460,7 +465,8 @@
     "registers_blocked": [
      "Equal Remuneration",
      "Employment"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide gender (M/F/O).",
    "owner": {
@@ -559,7 +565,8 @@
     "registers_blocked": [
      "Employment",
      "Wage Register"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide father or spouse name.",
    "owner": {
@@ -669,7 +676,8 @@
     "registers_blocked": [
      "Employment",
      "MW Registers"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide designation.",
    "owner": {
@@ -776,7 +784,8 @@
     "registers_blocked": [
      "Employment",
      "Factory Registers"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide department.",
    "owner": {
@@ -880,7 +889,8 @@
     "active": true,
     "stop_run": false,
     "register_blocking": false,
-    "registers_blocked": []
+    "registers_blocked": [],
+    "advisory_only": true
    },
    "fix_hint": "Provide valid 10-char PAN.",
    "owner": {
@@ -986,7 +996,8 @@
     "register_blocking": false,
     "registers_blocked": [
      "PF Register"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide valid 12-digit UAN.",
    "owner": {
@@ -1092,7 +1103,8 @@
     "register_blocking": false,
     "registers_blocked": [
      "ESI Register"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide ESIC IP number.",
    "owner": {
@@ -1202,7 +1214,8 @@
     "register_blocking": false,
     "registers_blocked": [
      "Wage Register"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide bank account number.",
    "owner": {
@@ -1306,7 +1319,8 @@
     "active": true,
     "stop_run": false,
     "register_blocking": false,
-    "registers_blocked": []
+    "registers_blocked": [],
+    "advisory_only": true
    },
    "fix_hint": "Provide 10-digit mobile.",
    "owner": {
@@ -1410,7 +1424,8 @@
     "active": true,
     "stop_run": false,
     "register_blocking": true,
-    "registers_blocked": []
+    "registers_blocked": [],
+    "advisory_only": true
    },
    "fix_hint": "Verify PAN uniqueness.",
    "owner": {
@@ -1523,7 +1538,8 @@
     "register_blocking": true,
     "registers_blocked": [
      "PF Register"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Verify UAN uniqueness.",
    "owner": {
@@ -1636,7 +1652,8 @@
     "register_blocking": true,
     "registers_blocked": [
      "ESI Register"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Verify ESIC uniqueness.",
    "owner": {
@@ -1759,7 +1776,8 @@
     "register_blocking": true,
     "registers_blocked": [
      "Wage Register"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Verify bank account.",
    "owner": {
@@ -4467,7 +4485,8 @@
     "active": true,
     "stop_run": false,
     "register_blocking": false,
-    "registers_blocked": []
+    "registers_blocked": [],
+    "advisory_only": true
    },
    "fix_hint": "Provide bank account or correct mode.",
    "owner": {
@@ -5322,7 +5341,8 @@
     "register_blocking": true,
     "registers_blocked": [
      "PF Register"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Provide UAN.",
    "owner": {
@@ -5457,7 +5477,8 @@
     "register_blocking": false,
     "registers_blocked": [
      "PF Register"
-    ]
+    ],
+    "advisory_only": true
    },
    "fix_hint": "Correct UAN to 12 digits.",
    "owner": {
@@ -12378,7 +12399,8 @@
     "active": true,
     "stop_run": false,
     "register_blocking": false,
-    "registers_blocked": []
+    "registers_blocked": [],
+    "advisory_only": true
    },
    "implementation_status": "implemented"
   },
@@ -12413,7 +12435,8 @@
     "active": true,
     "stop_run": false,
     "register_blocking": false,
-    "registers_blocked": []
+    "registers_blocked": [],
+    "advisory_only": true
    },
    "implementation_status": "implemented"
   },
@@ -12447,7 +12470,8 @@
     "active": true,
     "stop_run": false,
     "register_blocking": false,
-    "registers_blocked": []
+    "registers_blocked": [],
+    "advisory_only": true
    },
    "implementation_status": "implemented"
   },
@@ -12480,7 +12504,8 @@
     "active": true,
     "stop_run": false,
     "register_blocking": false,
-    "registers_blocked": []
+    "registers_blocked": [],
+    "advisory_only": true
    },
    "implementation_status": "implemented"
   },
@@ -12513,7 +12538,8 @@
     "active": true,
     "stop_run": false,
     "register_blocking": false,
-    "registers_blocked": []
+    "registers_blocked": [],
+    "advisory_only": true
    },
    "implementation_status": "implemented"
   },
@@ -17875,7 +17901,8 @@
     "active": true,
     "stop_run": false,
     "register_blocking": false,
-    "registers_blocked": []
+    "registers_blocked": [],
+    "advisory_only": true
    },
    "implementation_status": "implemented"
   },
@@ -18046,7 +18073,8 @@
     "active": true,
     "stop_run": false,
     "register_blocking": false,
-    "registers_blocked": []
+    "registers_blocked": [],
+    "advisory_only": true
    },
    "fix_hint": "If z+ or I+ is a typing error, correct it in the file and upload again. If the client keeps that mark, leave it. The register still prints it.",
    "implementation_status": "implemented"

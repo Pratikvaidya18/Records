@@ -549,6 +549,10 @@ type ValidationReport struct {
 	StopRunBy      []RuleBlock              `json:"stop_run_by,omitempty"`
 	RegisterBlocks []RuleBlock              `json:"register_blocks,omitempty"`
 	Buckets        []ExceptionBucketSummary `json:"buckets,omitempty"`
+	// Incomplete names the rules (or legacy check blocks) that stopped on
+	// an internal error. The rest of the report is complete; the reasons
+	// are also in Unchecked.
+	Incomplete []string `json:"incomplete,omitempty"`
 }
 
 type ParamUse struct {

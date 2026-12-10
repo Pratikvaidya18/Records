@@ -95,6 +95,29 @@ type bundleAdvisoryFinding struct {
 	Remedy   string
 	LegalRef string
 	Citation citationClass
+	// Withholds is true when this finding's register block withholds the
+	// register (the same decision registerBlockDecision makes), not merely
+	// because the severity is critical.
+	Withholds bool
+}
+
+// bundleAdvisoryWithheld is one register block that withholds registers,
+// including blocks from findings held at a higher tier (a statutory
+// safeguard is never premium-only, so the advisory must explain it).
+type bundleAdvisoryWithheld struct {
+	Title     string
+	FixHint   string
+	Registers []string
+	Location  string
+	Period    string
+	Employee  string
+}
+
+// bundleAdvisorySeverityGroup is the findings of one severity, in order.
+type bundleAdvisorySeverityGroup struct {
+	Severity string
+	Label    string
+	Findings []bundleAdvisoryFinding
 }
 
 type tierCount struct {
@@ -114,6 +137,10 @@ type bundleAdvisory struct {
 	Red          int
 	Blocking     int
 	Findings     []bundleAdvisoryFinding
+	Groups       []bundleAdvisorySeverityGroup
+	Withheld     []bundleAdvisoryWithheld
+	Withholding  int // findings shown here whose block withholds a register
+	Incomplete   bool
 	Unchecked    []string
 	Coverage     string
 	Marks        string
@@ -124,12 +151,15 @@ type bundleAdvisoryMeta struct {
 	BundleID string
 	Period   string
 	Prepared time.Time
+	// PrintAnyway is the produce step's print_anyway setting.
+	PrintAnyway bool
 }
 
 type summaryEnvelope struct {
-	Note   string
-	Tier   string
-	Report workforce.ValidationReport
+	Note       string
+	Tier       string
+	Incomplete bool
+	Report     workforce.ValidationReport
 }
 
 var errAdvisoryPrinterBusy = errors.New("advisory printer busy")
@@ -204,14 +234,15 @@ func (s bundleAdvisoryScore) arithmetic() string {
 
 func parseBundleSummary(raw []byte) (summaryEnvelope, error) {
 	var probe struct {
-		Note   string          `json:"note"`
-		Tier   string          `json:"tier"`
-		Report json.RawMessage `json:"report"`
+		Note       string          `json:"note"`
+		Tier       string          `json:"tier"`
+		Incomplete bool            `json:"incomplete"`
+		Report     json.RawMessage `json:"report"`
 	}
 	if err := json.Unmarshal(raw, &probe); err != nil {
 		return summaryEnvelope{}, err
 	}
-	env := summaryEnvelope{Note: probe.Note, Tier: probe.Tier}
+	env := summaryEnvelope{Note: probe.Note, Tier: probe.Tier, Incomplete: probe.Incomplete}
 	body := bytes.TrimSpace(probe.Report)
 	if len(body) > 0 && string(body) != "null" {
 		if err := json.Unmarshal(body, &env.Report); err != nil {
@@ -235,7 +266,25 @@ func bundleAdvisoryFromSummary(raw []byte) (bundleAdvisory, error) {
 		Note: env.Note, Tier: rep.Tier, Regime: rep.Regime,
 		ChecksRun: rep.ChecksRun, ChecksPassed: rep.ChecksPassed,
 		Locked: orderedLocked(rep.LockedByTier), Score: scoreFindings(rep.Findings),
-		Unchecked: append([]string(nil), rep.Unchecked...),
+		Unchecked:  append([]string(nil), rep.Unchecked...),
+		Incomplete: env.Incomplete || len(rep.Incomplete) > 0,
+	}
+	withheldIDs := map[string]bool{}
+	seenWithheld := map[string]bool{}
+	for _, blk := range append(append([]workforce.RuleBlock(nil), rep.StopRunBy...), rep.RegisterBlocks...) {
+		if !blockWithholds(blk) {
+			continue
+		}
+		if blk.FindingID != "" {
+			withheldIDs[blk.FindingID] = true
+		}
+		k := strings.Join([]string{blk.RuleID, blk.LocationID, blk.Period, blk.Employee}, "|")
+		if seenWithheld[k] {
+			continue
+		}
+		seenWithheld[k] = true
+		d.Withheld = append(d.Withheld, bundleAdvisoryWithheld{Title: blk.Message, FixHint: blk.FixHint, Registers: blk.Registers,
+			Location: blk.LocationID, Period: blk.Period, Employee: blk.Employee})
 	}
 	if d.Tier == "" {
 		d.Tier = env.Tier
@@ -248,6 +297,7 @@ func bundleAdvisoryFromSummary(raw []byte) (bundleAdvisory, error) {
 			Check: f.Check, Severity: f.Severity, Blocking: f.Blocking, Employee: f.Employee,
 			Period: f.Period, Field: f.Field, Observed: f.Observed, Expected: f.Expected,
 			Message: f.Message, Remedy: f.Remedy, LegalRef: f.LegalRef, Citation: classifyLegalRef(f.LegalRef),
+			Withholds: f.ID != "" && withheldIDs[f.ID],
 		})
 	}
 	sort.SliceStable(d.Findings, func(i, j int) bool {
@@ -276,10 +326,33 @@ func bundleAdvisoryFromSummary(raw []byte) (bundleAdvisory, error) {
 		if f.Blocking {
 			d.Blocking++
 		}
+		if f.Withholds {
+			d.Withholding++
+		}
 	}
+	d.Groups = severityGroups(d.Findings)
 	d.Coverage = coverageText(d)
 	d.Marks = marksText(d)
 	return d, nil
+}
+
+// severityGroups splits sorted findings into severity groups in the order
+// critical, error, warning, info, then any other severity.
+func severityGroups(fs []bundleAdvisoryFinding) []bundleAdvisorySeverityGroup {
+	labels := map[string]string{"critical": "Critical", "error": "Error", "warning": "Warning", "info": "Information"}
+	var out []bundleAdvisorySeverityGroup
+	for _, f := range fs {
+		sev := f.Severity
+		label, ok := labels[sev]
+		if !ok {
+			sev, label = "other", "Other severity"
+		}
+		if n := len(out); n == 0 || out[n-1].Severity != sev {
+			out = append(out, bundleAdvisorySeverityGroup{Severity: sev, Label: label})
+		}
+		out[len(out)-1].Findings = append(out[len(out)-1].Findings, f)
+	}
+	return out
 }
 
 func orderedLocked(m map[string]int) []tierCount {
@@ -340,14 +413,12 @@ func coverageText(d bundleAdvisory) string {
 }
 
 func marksText(d bundleAdvisory) string {
-	withhold := "No finding in this summary withholds a register."
-	switch d.Blocking {
-	case 1:
-		withhold = "1 finding withholds the register it applies to unless the produce step was set to print the register anyway."
-	default:
-		if d.Blocking > 1 {
-			withhold = fmt.Sprintf("%d findings withhold the register they apply to unless the produce step was set to print the register anyway.", d.Blocking)
-		}
+	withhold := "No finding in this summary withholds a register. Every register is produced with these findings recorded."
+	switch n := len(d.Withheld); {
+	case n == 1:
+		withhold = "1 statutory check withholds the register it applies to unless the produce step was set to print the register anyway. It is listed under Registers withheld."
+	case n > 1:
+		withhold = fmt.Sprintf("%d statutory checks withhold the register they apply to unless the produce step was set to print the register anyway. They are listed under Registers withheld.", n)
 	}
 	return fmt.Sprintf("Amber: %d %s. A warning is recorded with the register, and the register is still produced. Correct the source file where a more accurate register is required. Red: %d %s, of which %d are critical and %d are errors. %s",
 		d.Amber, pluralWord(d.Amber, "warning", "warnings"),
@@ -465,7 +536,7 @@ func findingHead(f bundleAdvisoryFinding) string {
 		head = "Finding"
 	}
 	head += " · " + sev
-	if f.Blocking {
+	if f.Withholds {
 		head += " · withholds the register"
 	}
 	if f.Employee != "" {
@@ -553,18 +624,36 @@ func bundleAdvisoryPages(d bundleAdvisory, meta bundleAdvisoryMeta) []string {
 	}
 	metaLine := advisoryMetaLine(meta, d.Regime)
 	add(`<p class="kicker">MANDATORY CHECKS</p><h1>Register advisory</h1><p class="lead">Read this with the registers. It sets out the mandatory checks for this bundle.</p><p class="meta">`+html.EscapeString(advisoryPrintText(metaLine))+`</p>`, 6+textLines(metaLine, 78))
+	if d.Incomplete {
+		const inc = "The checks did not complete for this data. The findings below are those recorded before the checks stopped, and the checks that could not be completed are listed under Not checked. The registers were produced with the findings that were recorded. Run the checks again before relying on this report."
+		add(`<div class="disc"><b>Checks not completed.</b> `+inc+`</div>`, textLines(inc, 78)+2)
+	}
 	add(scoreBlock(d))
 	add(`<p class="sm"><b>How to read the marks.</b> `+html.EscapeString(d.Marks)+`</p>`, textLines(d.Marks, 80)+2)
 	add(`<h2>Coverage</h2><p class="sm">`+html.EscapeString(d.Coverage)+`</p>`, textLines(d.Coverage, 80)+3)
 	add(`<p class="disc">`+html.EscapeString(bundleAdvisoryDisclaimer)+`</p>`, textLines(bundleAdvisoryDisclaimer, 78)+2)
 	steps := advisorySteps()
 	add(`<h2>What to do next</h2>`+stepsHTML(steps), 3+len(steps)*2)
-	add(`<h2>Findings</h2>`, 2)
+	if len(d.Withheld) > 0 {
+		lead := "A failure of these statutory checks withholds the registers named. The register is produced only when the produce step was set to print the register anyway; it then carries these findings."
+		if meta.PrintAnyway {
+			lead = "A failure of these statutory checks withholds the registers named. This bundle was produced with print anyway set, so those registers were printed and carry these findings."
+		}
+		add(`<h2>Registers withheld</h2><p class="sm">`+html.EscapeString(lead)+`</p>`, 3+textLines(lead, 80))
+		for _, w := range d.Withheld {
+			txt := withheldText(w)
+			add(`<p class="sm">`+html.EscapeString(advisoryPrintText(txt))+`</p>`, textLines(txt, 80)+1)
+		}
+	}
+	add(`<h2>Findings</h2>`+severitySummaryHTML(d.Groups), 3)
 	if len(d.Findings) == 0 {
 		add(`<p>No findings were recorded for this scope.</p>`, 1)
 	}
-	for _, f := range d.Findings {
-		add(findingBlock(f))
+	for _, g := range d.Groups {
+		add(fmt.Sprintf(`<h3 class="sevh">%s: %d %s</h3>`, g.Label, len(g.Findings), pluralWord(len(g.Findings), "finding", "findings")), 2)
+		for _, f := range g.Findings {
+			add(findingBlock(f))
+		}
 	}
 	if len(d.Unchecked) > 0 {
 		add(`<h2>Not checked</h2><p class="sm">These checks could not be run on the data supplied. They are omitted from the findings above.</p>`, 3)
@@ -584,13 +673,47 @@ func bundleAdvisoryPages(d bundleAdvisory, meta bundleAdvisoryMeta) []string {
 	return pages
 }
 
+func withheldText(w bundleAdvisoryWithheld) string {
+	var parts []string
+	title := strings.TrimSpace(w.Title)
+	if title == "" {
+		title = "Statutory check"
+	}
+	parts = append(parts, title)
+	if len(w.Registers) > 0 {
+		parts = append(parts, "Registers: "+strings.Join(w.Registers, ", "))
+	}
+	if w.Period != "" {
+		parts = append(parts, "Wage period "+w.Period)
+	}
+	if w.Employee != "" {
+		parts = append(parts, "Employee "+w.Employee)
+	}
+	if h := strings.TrimRight(strings.TrimSpace(w.FixHint), "."); h != "" {
+		parts = append(parts, "Remediation: "+h)
+	}
+	return strings.Join(parts, ". ") + "."
+}
+
+// severitySummaryHTML is the one-line count of findings per severity group.
+func severitySummaryHTML(gs []bundleAdvisorySeverityGroup) string {
+	if len(gs) == 0 {
+		return ""
+	}
+	var parts []string
+	for _, g := range gs {
+		parts = append(parts, fmt.Sprintf("%s %d", g.Label, len(g.Findings)))
+	}
+	return `<p class="sm">Findings by severity: ` + html.EscapeString(strings.Join(parts, "; ")) + `.</p>`
+}
+
 func scoreBlock(d bundleAdvisory) (string, int) {
 	s := d.Score
 	var b strings.Builder
 	b.WriteString(`<div class="score"><p class="kicker">SEVERITY SCORE</p>`)
 	fmt.Fprintf(&b, `<p class="score-num">%d</p>`, s.Overall)
 	fmt.Fprintf(&b, `<table class="counts"><tr><th>Critical</th><td>%d</td><th>Error</th><td>%d</td><th>Warning</th><td>%d</td></tr>`, s.Critical, s.Error, s.Warning)
-	fmt.Fprintf(&b, `<tr><th>Amber</th><td>%d</td><th>Red</th><td>%d</td><th>Withholding a register</th><td>%d</td></tr></table>`, d.Amber, d.Red, d.Blocking)
+	fmt.Fprintf(&b, `<tr><th>Amber</th><td>%d</td><th>Red</th><td>%d</td><th>Withholding a register</th><td>%d</td></tr></table>`, d.Amber, d.Red, len(d.Withheld))
 	if s.Info > 0 || s.Other > 0 {
 		fmt.Fprintf(&b, `<p class="sm">Info %d. Other severities %d. Neither enters N.</p>`, s.Info, s.Other)
 	}
@@ -626,7 +749,7 @@ func findingBlock(f bundleAdvisoryFinding) (string, int) {
 		fmt.Fprintf(&b, `<p class="sm">%s</p>`, html.EscapeString(detail))
 		n += textLines(detail, 78)
 	}
-	if f.Blocking {
+	if f.Withholds {
 		const block = "This finding withholds the register it applies to unless the produce step was set to print the register anyway."
 		fmt.Fprintf(&b, `<p class="sm">%s</p>`, block)
 		n += textLines(block, 78)
@@ -674,6 +797,7 @@ p{font-size:9.5pt;line-height:1.35;margin:0 0 4pt}.lead{color:#3d4a5c}.sm{font-s
 .disc{background:#f4f6f8;border-left:3pt solid #34337F;padding:5pt 7pt;font-size:8pt;color:#3d4a5c}
 .score{border-left:3pt solid #34337F;background:#f4f6f8;padding:6pt 8pt;margin:4pt 0 8pt}
 .score-num{font-size:26pt;font-weight:700;margin:0 0 2pt;line-height:1;color:#1d2733}
+.sevh{font-size:11pt;margin:10pt 0 2pt;color:#34337F}
 .notstatute{font-weight:700;color:#8C4A12}
 table{border-collapse:collapse;width:100%;font-size:8.5pt}td,th{border:0.5pt solid #c9d1da;padding:2pt 4pt;text-align:left}th{background:#f7f6f4;font-weight:700}
 .counts td{font-weight:700;text-align:right;width:12%}
@@ -721,6 +845,7 @@ func (s *Server) bundleAdvisoryPDF(ctx context.Context, b Bundle, summary []byte
 	}
 	htmlDoc, pages, err := bundleAdvisoryHTML(doc, bundleAdvisoryMeta{
 		Org: orgName, BundleID: b.ID, Period: bundlePeriodText(b.Request.PeriodFrom, b.Request.PeriodTo), Prepared: s.now(),
+		PrintAnyway: b.Request.PrintAnyway,
 	})
 	if err != nil {
 		return nil, err
