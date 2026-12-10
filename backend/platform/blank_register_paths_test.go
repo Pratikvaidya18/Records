@@ -252,8 +252,10 @@ func TestPayRowsWithoutEmployeeMasterWarn(t *testing.T) {
 	if !strings.Contains(q.Status, want) || strings.Contains(q.Status, "B1") {
 		t.Fatalf("status should name only the missing codes; got %q", q.Status)
 	}
-	if !strings.HasPrefix(q.Status, bundleStatusText+" · ") {
-		t.Fatalf("the warning should follow the standard status text: %q", q.Status)
+	// Since 54c3bfb the register footer carries data warnings only, not the
+	// bundle status text ("Prepared from client data" heads the README).
+	if strings.Contains(q.Status, bundleStatusText) {
+		t.Fatalf("the register footer should carry only the data warning: %q", q.Status)
 	}
 	// Everyone known: no warning.
 	ds = blankPathData(t, e, c, []workforce.Employee{bpEmp("B1", blr)}, []workforce.MonthRecord{bpMonth("B1", blr, "2026-09")})
