@@ -17,6 +17,7 @@ import ApiAlert from '../ApiAlert.vue';
 import PrivacyConsent from '../PrivacyConsent.vue';
 import {NOTICE_VERSION} from '../../privacyNotice.js';
 import RLink from '../RLink.vue';
+import JourneyNext from '../JourneyNext.vue';
 import './review.css';
 import {api} from '../../api.js';
 import {can, P} from '../../nav.js';
@@ -196,6 +197,17 @@ const needed = computed(() => {
 const neededMet = computed(() => needed.value.filter(k => mappedTargets.value.has(k) || defaults.value[k]));
 const conflicts = computed(() => duplicates.value.size);
 const multi = computed(() => files.value.filter(f => !f.ignored).length > 1);
+const mappingOverlay = computed(() => ({
+  mapping: !sel.value && !files.value.length ? null : {
+    open: counts.value.open,
+    missing: Math.max(0, needed.value.length - neededMet.value.length),
+    conflicts: conflicts.value,
+    locationGaps: locationGaps.value,
+    pendingFile: !sel.value && files.value.some(f => !f.ignored),
+    pendingConvert: Boolean(sel.value) && !result.value,
+    converted: Boolean(result.value),
+  },
+}));
 const body = () => ({mappings: mappings.value, transforms: transforms.value, defaults: Object.fromEntries(Object.entries(defaults.value).filter(([k, v]) => v && !mappedTargets.value.has(k)))});
 
 async function saveDraft() {
@@ -297,6 +309,7 @@ function setLookup(c, text) {
 
 <template>
   <div class="r-stack" data-test="mapping-step" @keydown="onKey">
+    <JourneyNext screen="mapping" :overlay="mappingOverlay" />
     <!-- CL-RUN-05 upload intake -->
     <section class="r-card r-raised" aria-labelledby="mp-in-h">
       <h2 id="mp-in-h">Upload the file you already have</h2>
@@ -308,6 +321,7 @@ function setLookup(c, text) {
       <div class="r-row">
         <button type="button" class="r-btn r-primary" :disabled="uploading || !consent || !can('mapping.write')" @click="upload">{{ uploading ? 'Reading…' : 'Upload and match' }}</button>
       </div>
+      <p v-if="!files.length" class="r-empty" data-test="mapping-empty"><strong>No file to map yet.</strong> Upload the payroll or attendance file you already have. Known headings are matched. You only decide the ones that are not.</p>
       <div v-if="files.length" class="r-stack r-section" data-test="intake-table">
         <article v-for="f in files" :key="f.id" class="r-soft-card" :class="{'r-muted': f.ignored}">
           <strong>{{ f.file_name }}</strong>
