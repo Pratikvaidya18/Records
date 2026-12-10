@@ -645,6 +645,9 @@ type entityStatsView struct {
 	Children       int              `json:"children"`
 	LastBundle     *entityBundleRef `json:"last_bundle"`
 	MissingFacts   *int             `json:"missing_facts"`
+	// DatasetPeriods are the wage months on the dataset the employee count
+	// came from. The portfolio uses them to say whether a month is uploaded.
+	DatasetPeriods []string `json:"dataset_periods,omitempty"`
 }
 
 type entityNextDue struct {
@@ -664,6 +667,19 @@ type entityBundleRef struct {
 	CreatedAt  time.Time `json:"created_at"`
 	PeriodFrom string    `json:"period_from,omitempty"`
 	PeriodTo   string    `json:"period_to,omitempty"`
+	// Downloaded is true once the ZIP for this pack has been fetched.
+	// The portfolio uses it to tell "registers ready" from "done".
+	Downloaded bool `json:"downloaded"`
+}
+
+// entityBundleRefFrom is the portfolio and company summary of one bundle.
+// Period and the download flag travel with the summary so a client list can
+// say what is still waiting without a second copy of that rule on the server.
+func entityBundleRefFrom(b Bundle) *entityBundleRef {
+	return &entityBundleRef{
+		ID: b.ID, Status: b.Status, Done: b.Done, Total: b.Total, CreatedAt: b.CreatedAt,
+		PeriodFrom: b.Request.PeriodFrom, PeriodTo: b.Request.PeriodTo, Downloaded: b.Downloaded,
+	}
 }
 
 type entityView struct {
@@ -730,6 +746,7 @@ func (s *Server) statsFor(a *authCtx, e Entity, f entityOrgFacts) entityStatsVie
 		}
 		if n > 0 {
 			st.Employees, st.EmployeesFrom = n, d.ID
+			st.DatasetPeriods = append([]string(nil), d.Periods...)
 			break
 		}
 	}
@@ -753,7 +770,7 @@ func (s *Server) statsFor(a *authCtx, e Entity, f entityOrgFacts) entityStatsVie
 	if len(in) > 0 {
 		for _, b := range f.bundles {
 			if entityBundleWithin(b, in) {
-				st.LastBundle = &entityBundleRef{ID: b.ID, Status: b.Status, Done: b.Done, Total: b.Total, CreatedAt: b.CreatedAt}
+				st.LastBundle = entityBundleRefFrom(b)
 				if b.Status == "done" || b.Status == "partial" {
 					m := 0
 					for _, it := range b.Items {

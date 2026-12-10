@@ -54496,7 +54496,7 @@
       "data_start_row": 14,
       "status": "source_format",
       "source_status": "Columns per the official Gazette form",
-      "rules_status": "held-final-form-set-incomplete",
+      "rules_status": "final",
       "preferred": true,
       "notes": [
         "State final rules, verified against the Gazette text: Code on Wages (Gujarat) Rules, 2021, Notification No. KHR/2021/128/LVD/10/2020/555709/M(2) dated 5 Oct 2021 (Gujarat Govt Gazette Ex. Part I-L), Form IV; in force from the Code's commencement (rule 1(3))",
@@ -73612,6 +73612,519 @@
       "notes": [
         "State final rules, verified against the Gazette text: Code on Wages (Delhi) Rules, 2026, Notification F. No. Lab./L013/1/2026-Legal/6172-6178 dated 20 Nov 2026 (Delhi Gazette Ex. Part IV No. 348, e-Gazette SG-DL-E-03122026-278390, published 3 Dec 2026); in force on final publication (rule 1(3)) (Gazette copy sha256 327d2dd2beee4d3f64ae422c16190a48973a557b3b1561b582f59a0ece450e48)",
         "Form X columns built from the Gazette form; no Central counterpart in the library. Layout uses the Central Form I sheet as a grid."
+      ],
+      "rules_status": "final"
+    },
+    {
+      "id": "karma-lc-gujarat-code-wages-i-register-of-wages-overtime-fine",
+      "act": "Code on Wages, 2019",
+      "act_code": "code_wages",
+      "state": "Gujarat",
+      "form_code": "Form I",
+      "title": "Register of Wages, Overtime, Fine, Deduction for damage and Loss",
+      "rule_ref": "(see rule-17 and 42(1), (2) and (3))",
+      "regime": "labour_code",
+      "kind": "register",
+      "frequency": "monthly",
+      "language": "en",
+      "establishment_types": [
+        "shop",
+        "commercial",
+        "factory",
+        "contractor_site",
+        "bocw_site"
+      ],
+      "inspections": [
+        "labour"
+      ],
+      "source": {
+        "path": "karma_registers_v1/02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/Central/Central_CoW_registers_forms.xlsx",
+        "sha256": "b7c2b98bf1ce2e9cb221df3ecd346707f70090a4707ef527d5fdb2ab434db44e",
+        "type": "xlsx",
+        "sheet": "IV REGISTER OF WAGES, OVERTIME,",
+        "origin": "karma_pack_v1"
+      },
+      "columns": [
+        {
+          "key": "c01",
+          "label": "Sr. No. in Employee Register",
+          "group": "",
+          "number": "(1)",
+          "binding": "emp.code",
+          "confidence": 0.9,
+          "cell": "A11",
+          "col": 1
+        },
+        {
+          "key": "c02",
+          "label": "Name of the employee",
+          "group": "",
+          "number": "(2)",
+          "binding": "emp.name",
+          "confidence": 0.9,
+          "cell": "B11",
+          "col": 2
+        },
+        {
+          "key": "c03",
+          "label": "Designation / Department",
+          "group": "",
+          "number": "(3)",
+          "binding": "emp.designation",
+          "confidence": 0.9,
+          "cell": "C11",
+          "col": 3
+        },
+        {
+          "key": "c04",
+          "label": "Duration of Payment of Wages (Monthly/Fortnightly/Weekly/Daily/Piece rated)",
+          "group": "",
+          "number": "(4)",
+          "binding": "month.rate_basis",
+          "confidence": 0.9,
+          "cell": "D11",
+          "col": 4
+        },
+        {
+          "key": "c05",
+          "label": "Wage Period From-To",
+          "group": "",
+          "number": "(5)",
+          "binding": "calc.period_from_to",
+          "confidence": 0.9,
+          "cell": "E11",
+          "col": 5
+        },
+        {
+          "key": "c06",
+          "label": "Total no. of days worked during the period",
+          "group": "",
+          "number": "(6)",
+          "binding": "month.days_worked",
+          "confidence": 0.9,
+          "cell": "F11",
+          "col": 6
+        },
+        {
+          "key": "c07",
+          "label": "Total overtime (hours worked or production in case of piece workers)",
+          "group": "",
+          "number": "(7)",
+          "binding": "month.ot_hours",
+          "confidence": 0.9,
+          "cell": "G11",
+          "col": 7
+        },
+        {
+          "key": "c08",
+          "label": "Rates of wages — Basic",
+          "group": "",
+          "number": "(8)",
+          "binding": "earn.basic",
+          "confidence": 0.9,
+          "cell": "H11",
+          "col": 8
+        },
+        {
+          "key": "c09",
+          "label": "Rates of wages — DA",
+          "group": "",
+          "number": "(9)",
+          "binding": "earn.da",
+          "confidence": 0.9,
+          "cell": "I11",
+          "col": 9
+        },
+        {
+          "key": "c10",
+          "label": "Rates of wages — Allowances",
+          "group": "",
+          "number": "(10)",
+          "binding": "calc.allowances",
+          "confidence": 0.9,
+          "cell": "J11",
+          "col": 10
+        },
+        {
+          "key": "c11",
+          "label": "Overtime earning",
+          "group": "",
+          "number": "(11)",
+          "binding": "earn.ot_wages",
+          "confidence": 0.9,
+          "cell": "K11",
+          "col": 11
+        },
+        {
+          "key": "c12",
+          "label": "Nature of acts and omissions for which fine imposed with date",
+          "group": "",
+          "number": "(12)",
+          "binding": "event.fines.particulars_date",
+          "confidence": 0.9,
+          "cell": "L11",
+          "col": 12
+        },
+        {
+          "key": "c13",
+          "label": "Amount of fine imposed",
+          "group": "",
+          "number": "(13)",
+          "binding": "event.fines.amount",
+          "confidence": 0.9,
+          "cell": "M11",
+          "col": 13
+        },
+        {
+          "key": "c14",
+          "label": "Damage or loss caused to the employer by neglect or default of the employee",
+          "group": "",
+          "number": "(14)",
+          "binding": "event.damages.particulars",
+          "confidence": 0.9,
+          "cell": "N11",
+          "col": 14
+        },
+        {
+          "key": "c15",
+          "label": "Amount of deduction from wages",
+          "group": "",
+          "number": "(15)",
+          "binding": "month.total_deductions",
+          "confidence": 0.9,
+          "cell": "O11",
+          "col": 15
+        },
+        {
+          "key": "c16",
+          "label": "Total amount of wages paid",
+          "group": "",
+          "number": "(16)",
+          "binding": "month.net_paid",
+          "confidence": 0.9,
+          "cell": "P11",
+          "col": 16
+        },
+        {
+          "key": "c17",
+          "label": "Date of Payment",
+          "group": "",
+          "number": "(17)",
+          "binding": "month.payment_date",
+          "confidence": 0.9,
+          "cell": "Q11",
+          "col": 17
+        },
+        {
+          "key": "c18",
+          "label": "Attendance Date",
+          "group": "",
+          "number": "(18)",
+          "binding": "blank_by_design",
+          "confidence": 1.0,
+          "cell": "R11",
+          "col": 18
+        },
+        {
+          "key": "c19",
+          "label": "Attendance Signature",
+          "group": "",
+          "number": "(19)",
+          "binding": "sign.employee",
+          "confidence": 0.9,
+          "cell": "S11",
+          "col": 19
+        }
+      ],
+      "header_fields": [
+        {
+          "label": "Name of the Establishment",
+          "binding": "loc.establishment",
+          "cell": "A6"
+        },
+        {
+          "label": "Name of the Employer",
+          "binding": "org.name",
+          "cell": "A7"
+        },
+        {
+          "label": "Name of the Owner",
+          "binding": "blank_by_design",
+          "cell": "A8"
+        },
+        {
+          "label": "PAN/TAN of the Employer",
+          "binding": "blank_by_design",
+          "cell": "A9"
+        },
+        {
+          "label": "Labour Identification Number (LIN)",
+          "binding": "loc.registrations.lin",
+          "cell": "A10"
+        }
+      ],
+      "title_lines": [
+        "FORM I",
+        "(see rule-17 and 42(1), (2) and (3))",
+        "Register of Wages, Overtime, Fine, Deduction for damage and Loss",
+        "Under: Code on Wages, 2019 | Gujarat | Code on Wages (Gujarat) Rules, 2021 | Applicable: 21-11-2025"
+      ],
+      "footer_lines": [
+        "* Not required, in case of, if the register maintained electronically",
+        "Ref: Code on Wages (Gujarat) Rules, 2021, Notification No. KHR/2021/128/LVD/10/2020/555709/M(2) dated 5 Oct 2021 (Gujarat Govt Gazette Ex. Part I-L); in force from the Code's commencement (rule 1(3))"
+      ],
+      "orientation": "landscape",
+      "header_rows": [
+        10,
+        11
+      ],
+      "data_start_row": 12,
+      "status": "source_format",
+      "source_status": "Columns per the official Gazette form",
+      "preferred": true,
+      "notes": [
+        "State final rules, verified against the Gazette text: Code on Wages (Gujarat) Rules, 2021, Notification No. KHR/2021/128/LVD/10/2020/555709/M(2) dated 5 Oct 2021 (Gujarat Govt Gazette Ex. Part I-L); in force from the Code's commencement (rule 1(3)) (Gazette copy sha256 57d4d4123d5107c4906c8e10ca9fa5fca08559236fc50d1c73b41ff47cfce416)",
+        "Form I columns follow the Gazette form. Column 7 prints overtime hours; piece-rated production is the same column on the form and is not a second field in the uploaded month record.",
+        "English only: the notification asks for a Gujarati version to be published separately; that text was not in the English Gazette PDF read."
+      ],
+      "rules_status": "final"
+    },
+    {
+      "id": "karma-lc-gujarat-code-wages-v-wage-slip",
+      "act": "Code on Wages, 2019",
+      "act_code": "code_wages",
+      "state": "Gujarat",
+      "form_code": "Form V",
+      "title": "WAGE SLIP",
+      "rule_ref": "(see rule 43)",
+      "regime": "labour_code",
+      "kind": "slip",
+      "frequency": "monthly",
+      "language": "en",
+      "establishment_types": [
+        "shop",
+        "commercial",
+        "factory",
+        "contractor_site",
+        "bocw_site"
+      ],
+      "inspections": [
+        "labour"
+      ],
+      "source": {
+        "path": "karma_registers_v1/02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/Central/Central_CoW_registers_forms.xlsx",
+        "sha256": "b7c2b98bf1ce2e9cb221df3ecd346707f70090a4707ef527d5fdb2ab434db44e",
+        "type": "xlsx",
+        "sheet": "V WAGE SLIP",
+        "origin": "karma_pack_v1"
+      },
+      "columns": [
+        {
+          "key": "c01",
+          "label": "Name of employee",
+          "group": "",
+          "number": "(1)",
+          "binding": "emp.name",
+          "confidence": 0.9,
+          "cell": "A11",
+          "col": 1
+        },
+        {
+          "key": "c02",
+          "label": "Father's /Spouse name",
+          "group": "",
+          "number": "(2)",
+          "binding": "emp.father_or_spouse",
+          "confidence": 0.9,
+          "cell": "B11",
+          "col": 2
+        },
+        {
+          "key": "c03",
+          "label": "Designation",
+          "group": "",
+          "number": "(3)",
+          "binding": "emp.designation",
+          "confidence": 0.9,
+          "cell": "C11",
+          "col": 3
+        },
+        {
+          "key": "c04",
+          "label": "UAN",
+          "group": "",
+          "number": "(4)",
+          "binding": "emp.uan",
+          "confidence": 0.9,
+          "cell": "D11",
+          "col": 4
+        },
+        {
+          "key": "c05",
+          "label": "Bank Account No.",
+          "group": "",
+          "number": "(5)",
+          "binding": "emp.bank_account_masked",
+          "confidence": 0.9,
+          "cell": "E11",
+          "col": 5
+        },
+        {
+          "key": "c06",
+          "label": "Wage period",
+          "group": "",
+          "number": "(6)",
+          "binding": "calc.period",
+          "confidence": 0.9,
+          "cell": "F11",
+          "col": 6
+        },
+        {
+          "key": "c07",
+          "label": "Rate of wages payable — Basic",
+          "group": "",
+          "number": "(7a)",
+          "binding": "earn.basic",
+          "confidence": 0.9,
+          "cell": "G11",
+          "col": 7
+        },
+        {
+          "key": "c08",
+          "label": "Rate of wages payable — D.A.",
+          "group": "",
+          "number": "(7b)",
+          "binding": "earn.da",
+          "confidence": 0.9,
+          "cell": "H11",
+          "col": 8
+        },
+        {
+          "key": "c09",
+          "label": "Rate of wages payable — other allowances",
+          "group": "",
+          "number": "(7c)",
+          "binding": "calc.allowances",
+          "confidence": 0.9,
+          "cell": "I11",
+          "col": 9
+        },
+        {
+          "key": "c10",
+          "label": "Total attendance/unit of work done",
+          "group": "",
+          "number": "(8)",
+          "binding": "month.days_worked",
+          "confidence": 0.9,
+          "cell": "J11",
+          "col": 10
+        },
+        {
+          "key": "c11",
+          "label": "Overtime wages",
+          "group": "",
+          "number": "(9)",
+          "binding": "earn.ot_wages",
+          "confidence": 0.9,
+          "cell": "K11",
+          "col": 11
+        },
+        {
+          "key": "c12",
+          "label": "Gross wages payable",
+          "group": "",
+          "number": "(10)",
+          "binding": "month.gross",
+          "confidence": 0.9,
+          "cell": "L11",
+          "col": 12
+        },
+        {
+          "key": "c13",
+          "label": "Total deductions — PF",
+          "group": "",
+          "number": "(11a)",
+          "binding": "deduct.pf",
+          "confidence": 0.9,
+          "cell": "M11",
+          "col": 13
+        },
+        {
+          "key": "c14",
+          "label": "Total deductions — ESI",
+          "group": "",
+          "number": "(11b)",
+          "binding": "deduct.esi",
+          "confidence": 0.9,
+          "cell": "N11",
+          "col": 14
+        },
+        {
+          "key": "c15",
+          "label": "Total deductions — Others",
+          "group": "",
+          "number": "(11c)",
+          "binding": "deduct.other",
+          "confidence": 0.9,
+          "cell": "O11",
+          "col": 15
+        },
+        {
+          "key": "c16",
+          "label": "Net wages paid",
+          "group": "",
+          "number": "(12)",
+          "binding": "month.net_paid",
+          "confidence": 0.9,
+          "cell": "P11",
+          "col": 16
+        }
+      ],
+      "header_fields": [
+        {
+          "label": "Date of issue",
+          "binding": "blank_by_design",
+          "cell": "A6"
+        },
+        {
+          "label": "Name of the Establishment",
+          "binding": "loc.establishment",
+          "cell": "A7"
+        },
+        {
+          "label": "Address",
+          "binding": "loc.address",
+          "cell": "A8"
+        },
+        {
+          "label": "Period",
+          "binding": "calc.period",
+          "cell": "A9"
+        }
+      ],
+      "title_lines": [
+        "FORM V",
+        "(see rule 43)",
+        "WAGE SLIP",
+        "Under: Code on Wages, 2019 | Gujarat | Code on Wages (Gujarat) Rules, 2021 | Applicable: 21-11-2025"
+      ],
+      "footer_lines": [
+        "Employer / Pay-in-charge signature",
+        "Ref: Code on Wages (Gujarat) Rules, 2021, Notification No. KHR/2021/128/LVD/10/2020/555709/M(2) dated 5 Oct 2021 (Gujarat Govt Gazette Ex. Part I-L); in force from the Code's commencement (rule 1(3))"
+      ],
+      "orientation": "landscape",
+      "header_rows": [
+        10,
+        11
+      ],
+      "data_start_row": 12,
+      "status": "source_format",
+      "source_status": "Columns per the official Gazette form",
+      "preferred": true,
+      "notes": [
+        "State final rules, verified against the Gazette text: Code on Wages (Gujarat) Rules, 2021, Notification No. KHR/2021/128/LVD/10/2020/555709/M(2) dated 5 Oct 2021 (Gujarat Govt Gazette Ex. Part I-L); in force from the Code's commencement (rule 1(3)) (Gazette copy sha256 57d4d4123d5107c4906c8e10ca9fa5fca08559236fc50d1c73b41ff47cfce416)",
+        "Form V items 1 to 12, including the Basic / D.A. / other allowances split of item 7 and the PF / ESI / Others split of item 11.",
+        "English only: the notification asks for a Gujarati version to be published separately; that text was not in the English Gazette PDF read."
       ],
       "rules_status": "final"
     }
