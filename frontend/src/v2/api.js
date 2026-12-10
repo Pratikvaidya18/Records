@@ -181,7 +181,15 @@ export async function register(payload) {
   setSession({...r, subscription: r.subscription ?? null}); return r;
 }
 export async function logout() {
-  try { await api('/auth/logout', {method: 'POST'}); } finally { clearSession(); }
+  try {
+    // A long-lived tab (a Karma operator who opened a client, then came back)
+    // can hold a session cookie whose in-memory CSRF token was never stored.
+    // POST /auth/logout requires X-CSRF-Token. Read /me first when we have none.
+    if (!session.csrf) {
+      try { setSession(await api('/me')); } catch { /* the POST below still runs */ }
+    }
+    await api('/auth/logout', {method: 'POST'});
+  } finally { clearSession(); }
 }
 export function refreshMe() { return loadMe(); }
 

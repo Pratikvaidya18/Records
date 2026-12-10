@@ -35,7 +35,7 @@ async function submit() {
         <legend class="r-label">Decision for version <span class="r-mono">{{ approval.version_hash.slice(0, 12) }}…</span></legend>
         <div class="r-checks">
           <label class="r-check"><input type="radio" value="approve" v-model="decision" /> Approve this exact version</label>
-          <label class="r-check"><input type="radio" value="request_changes" v-model="decision" /> Return to preparer (request changes)</label>
+          <label class="r-check"><input type="radio" value="request_changes" v-model="decision" data-test="send-back" /> Send back with a comment</label>
           <label class="r-check"><input type="radio" value="reject" v-model="decision" /> Reject</label>
         </div>
       </fieldset>
@@ -45,7 +45,7 @@ async function submit() {
       </label>
       <ApiAlert :error="error" @dismiss="error = null" />
       <div class="r-row">
-        <button type="submit" class="r-btn r-primary" :disabled="!canSubmit">{{ busy ? 'Recording…' : decision === 'approve' ? 'Approve version' : decision === 'reject' ? 'Reject version' : 'Return to preparer' }}</button>
+        <button type="submit" class="r-btn r-primary" :disabled="!canSubmit">{{ busy ? 'Recording…' : decision === 'approve' ? 'Approve version' : decision === 'reject' ? 'Reject version' : 'Send back' }}</button>
         <span class="r-xs r-muted">Approval does not file anything and does not certify legal sufficiency.</span>
       </div>
     </template>

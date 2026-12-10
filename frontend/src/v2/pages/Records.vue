@@ -29,7 +29,7 @@ import DeliveryStep from '../components/review/DeliveryStep.vue';
 import {api} from '../api.js';
 import {route, navigate} from '../router.js';
 import {wctx} from '../workContext.js';
-import {RUN_STEPS, SCREENS, statusOf, P} from '../nav.js';
+import {RUN_STEPS, SCREENS, statusOf, P, can, access} from '../nav.js';
 import {store, run, runDataset, runDatasetPeriods, runFrom, runTo, seedRun, setRunDataset, refreshDatasets, refreshLocations, refreshBundles, byNewest} from '../store.js';
 import {INSPECTIONS, BUNDLE_STATUS, periodLabel, num, sortPeriods, dateLabel} from '../constants.js';
 import {REGIME_LABEL} from '../library.js';
@@ -63,6 +63,26 @@ watch(idx, () => nextTick(centerStep));
 const prev = computed(() => STEPS[idx.value - 1]);
 // Optional branches (requests, advisory) sit outside the stepper: no step-to-step continue there.
 const next = computed(() => idx.value < 0 ? null : STEPS[idx.value + 1]);
+// Read-only roles (auditor, client approver) can open a step. They do not
+// get the preparer continues: Source review needs a source write, Processing
+// needs output.create.
+const showContinue = computed(() => {
+  if (!next.value || (needsBundle.value && !(bundleId.value && slug.value === 'approval'))) return false;
+  if (next.value.label === 'Source review' && !can('source.write') && !can('mapping.write')) return false;
+  if (next.value.label === 'Processing' && !can('output.create')) return false;
+  return true;
+});
+// Auditor and client approver may open a snapshot. They do not run checks,
+// upload, map, or produce. Those stepper buttons stay visible and disabled.
+function stepLocked(s) {
+  const readOnly = access.value.role === 'auditor' || access.value.role === 'client_approver' || access.value.role === 'reviewer';
+  if (!readOnly) return false;
+  if (s.slug === 'validation') return !can('validation.run');
+  if (s.slug === 'processing' || s.label === 'Processing') return !can('output.create');
+  if (s.slug === 'source-review' || s.label === 'Source review') return !can('source.write') && !can('mapping.write');
+  if (s.slug === 'sources' || s.slug === 'mapping' || s.slug === 'documents') return !can('source.write') && !can('output.create');
+  return false;
+}
 
 const datasets = computed(() => store.datasets || []);
 const recent = computed(() => byNewest(store.bundles).slice(0, 8));
@@ -123,7 +143,7 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
     <p class="r-small r-muted r-journey">Four things matter on this run: the file, the columns we could not match, the checks, then the registers. The other steps are there when you need them.</p>
     <nav ref="stepNav" aria-label="Run steps" class="r-run-nav"><ol class="r-run-steps">
       <li v-for="(s, i) in STEPS" :key="s.slug" :class="{done: i < idx, cur: i === idx, off: s.status === 'unavailable', part: s.status === 'partial'}" :aria-current="i === idx ? 'step' : null">
-        <button type="button" :data-step="s.slug" @click="goto(s.slug)">
+        <button type="button" :data-step="s.slug" :disabled="stepLocked(s)" @click="goto(s.slug)">
           <span class="r-sn" aria-hidden="true"><span class="r-sn-n">{{ s.step }}</span><Icon v-if="i < idx" name="check" :size="15" class="r-sn-ok" /></span><span class="r-step-txt">{{ s.label }}<small v-if="s.status === 'unavailable'">Unavailable</small><small v-else-if="s.status === 'partial'">Partly available</small></span>
         </button>
       </li>
@@ -266,8 +286,8 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
     <div class="r-run-bar" role="group" aria-label="Step actions">
       <button v-if="prev" type="button" class="r-btn" @click="goto(prev.slug)">Back: {{ prev.label }}</button>
       <span class="r-run-bar-gap"></span>
-      <span v-if="slug === 'documents'" class="r-small r-muted">Generate the bundle to continue to Processing.</span>
-      <button v-else-if="next && (!needsBundle || (bundleId && slug === 'approval'))" type="button" class="r-btn r-primary" @click="goto(next.slug, bundleId || runId)">Continue to {{ next.label }}</button>
+      <span v-if="slug === 'documents' && can('output.create')" class="r-small r-muted">Generate the bundle to continue to Processing.</span>
+      <button v-else-if="showContinue" type="button" class="r-btn r-primary" @click="goto(next.slug, bundleId || runId)">Continue to {{ next.label }}</button>
       <RLink v-else-if="slug === 'delivery'" :to="P.repository" class="r-btn">Go to the repository</RLink>
     </div>
   </div>

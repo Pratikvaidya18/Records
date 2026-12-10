@@ -120,8 +120,9 @@ async function setTrainee(active) {
         </fieldset>
       </div>
       <div class="r-form-actions">
-        <button type="submit" class="r-btn r-primary" :disabled="!canRun">{{ running ? 'Running checks…' : 'Run validation' }}</button>
-        <span v-if="whyNot && !running" class="r-small r-muted">{{ whyNot }}</span>
+        <button v-if="can('validation.run')" type="submit" class="r-btn r-primary" :disabled="!canRun">{{ running ? 'Running checks…' : 'Run validation' }}</button>
+        <p v-else class="r-small r-muted" data-test="checks-readonly">Your role can read this step. Running the checks is for a preparer.</p>
+        <span v-if="can('validation.run') && whyNot && !running" class="r-small r-muted">{{ whyNot }}</span>
         <span v-if="running" class="r-small r-muted" role="status"><span class="r-spinner" aria-hidden="true"></span> Waiting for the server…</span>
       </div>
     </form>

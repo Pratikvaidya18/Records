@@ -147,11 +147,17 @@ function groupExtras(ws, g) {
   }
   return [...new Set(ids)];
 }
+// A client approver's menu is the review inbox, the exact snapshot, preview,
+// the repository and help. Preparer screens (upload, scope, run setup) stay
+// out of that menu. The API still enforces the role.
+const APPROVER_MENU = new Set(['HOME01', 'HOME04', 'RUN12', 'RUN14', 'REP01', 'PUB06', 'CL-NTF-01', 'CL-ACT-01']);
 export const sidebar = computed(() => {
   const {ws, groups} = sidebarGroups();
+  const approver = access.value.role === 'client_approver';
   return groups.map(g => ({
     id: g.id, label: g.label,
     items: [...new Set([...g.screenIds, ...groupExtras(ws, g)])].filter(allowed)
+      .filter(id => !approver || APPROVER_MENU.has(id))
       .map(id => ({id, label: labelFor(id, SCREENS[id].title), to: screenHref(id), status: statusOf(id)})),
   })).filter(g => g.items.length).filter(firstOfItsKind());
 });
