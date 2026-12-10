@@ -4,7 +4,7 @@
 // organisation's own entity) and its contracts at principal employers'
 // sites. Saving a contract prints its principal employer, contractor and
 // CLRA licence on the site's registers (loc.principal_employer).
-import {ref, reactive, computed, onMounted} from 'vue';
+import {ref, reactive, computed, onMounted, nextTick} from 'vue';
 import RLink from '../components/RLink.vue';
 import ApiAlert from '../components/ApiAlert.vue';
 import {api} from '../api.js';
@@ -27,6 +27,12 @@ function start(c) {
   Object.assign(f, blank(), c ? {...c, licences: {clra_licence: '', pe_registration: '', ...c.licences}} : {});
   editing.value = c ? c.id : 'new'; initial = JSON.stringify(f);
 }
+async function addLicence(c) {
+  start(c);
+  await nextTick();
+  document.getElementById('ct-lic-clra_licence')?.focus();
+}
+const missingClra = c => (c.issues || []).some(i => String(i).includes('CLRA licence'));
 async function save() {
   errs.value = [];
   const miss = [['principal_employer_name', 'Principal employer name'], ['principal_employer_address', 'Principal employer address'], ['location_id', 'Site'], ['work_order', 'Work order'], ['start_date', 'Start'], ['end_date', 'End']].filter(([k]) => !String(f[k] || '').trim()).map(([, t]) => t);
@@ -92,7 +98,7 @@ const emp = computed(() => d.value?.employer || {});
           <thead><tr><th scope="col">Principal employer</th><th scope="col">Site</th><th scope="col">Work order</th><th scope="col">Interval</th><th scope="col">Licences</th><th scope="col" class="o-num">Assigned / cap</th><th scope="col">Status</th><th scope="col"><span class="r-sr">Actions</span></th></tr></thead>
           <tbody>
             <tr v-for="c in d.items" :key="c.id">
-              <td><strong>{{ c.principal_employer_name }}</strong><span class="o-sub">{{ c.principal_employer_address }}</span></td>
+              <td><strong><RLink :to="'/records/workspace/contracts/' + encodeURIComponent(c.id)" :data-test="'contract-' + c.work_order">{{ c.principal_employer_name }}</RLink></strong><span class="o-sub">{{ c.principal_employer_address }}</span></td>
               <td>{{ c.location_name }}<span class="o-sub">{{ c.location_city }}</span></td>
               <td class="r-mono r-small">{{ c.work_order }}<span class="o-sub">{{ c.nature_of_work }}</span></td>
               <td class="r-small">{{ dateLabel(c.start_date) }} – {{ dateLabel(c.end_date) }}</td>
@@ -100,8 +106,10 @@ const emp = computed(() => d.value?.employer || {});
               <td class="o-num">{{ num(c.assigned) }} / {{ num(c.headcount_cap) }}</td>
               <td><span class="r-badge" :class="STATUS[c.status]?.[1]">{{ STATUS[c.status]?.[0] }}</span>
                 <span v-if="c.overlaps.length" class="o-sub"><span class="r-badge r-warn">Overlaps {{ c.overlaps.length }} contract{{ c.overlaps.length === 1 ? '' : 's' }} at this site</span></span>
-                <span v-for="i in c.issues" :key="i" class="o-sub r-xs">⚠ {{ i }}</span></td>
+                <span v-for="i in c.issues" :key="i" class="o-sub r-xs">⚠ {{ i }}</span>
+                <button v-if="missingClra(c) && can('contract.write')" type="button" class="r-btn r-sm r-section-sm" :data-test="'add-clra-' + c.work_order" @click="addLicence(c)">Add CLRA licence</button></td>
               <td class="o-actions">
+                <RLink :to="'/records/workspace/contracts/' + encodeURIComponent(c.id)" class="r-btn r-sm" :data-test="'open-' + c.work_order">Open</RLink>
                 <RLink :to="'/records/workspace/contracts/' + encodeURIComponent(c.id) + '/assignments'" class="r-btn r-sm r-primary" :data-test="'assign-' + c.work_order">Assignments</RLink>
                 <button v-if="can('contract.write')" type="button" class="r-btn r-sm" @click="start(c)">Edit</button>
                 <button v-if="can('contract.write')" type="button" class="r-btn r-sm r-danger" :disabled="busy === c.id" @click="remove(c)">{{ confirmId === c.id ? 'Confirm delete' : 'Delete' }}</button>
