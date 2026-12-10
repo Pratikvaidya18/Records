@@ -1,7 +1,7 @@
 # Contributing to Records
 
 ## Branches
-- Never commit to `main` or push to it directly; it deploys to staging.
+- Never commit to `main` or push to it directly; staging is deployed by hand (not automatically).
 - Name a branch `area-short-description[-YYYYMMDD]`, for example `quality-cleanup-20261209` or `records-team-gaps`. Keep one theme per branch.
 - Keep branches off the current `main`. Delete a branch after its PR is merged.
 
@@ -15,7 +15,7 @@
 - Locally: `cd backend && go build ./... && go vet ./... && go test ./...`, then `cd frontend && npx vite build && npx vitest run`. Backend tests that need Postgres read `RECORDS_TEST_DATABASE_URL`; use a throwaway database, never production.
 - CI (`.github/workflows/ci.yml`) runs the same on every PR and on `main`. It fails only on a failure that is not in `.github/ci/quarantine-go.txt` or `.github/ci/quarantine-vitest.txt`. Do not add a new test to a quarantine list; fix it. Remove a line when its test starts passing.
 - **Run 10 full check rounds (build, vet, test, vite build, vitest) before anything is merged to `main` or staging.** Compare each round with the base commit and report 0 new failures.
-- Merge to `main` only when the owner asks for it. Staging rebuilds automatically after CI succeeds on `main`.
+- Merge to `main` only when the owner asks for it. Staging is redeployed by hand by the staging operator (Jarvis); nothing deploys automatically.
 
 ## Rules
 - No force push, and no history rewrite, unless the owner asks for it.
