@@ -35,6 +35,7 @@ import ForgotPassword from './pages/ForgotPassword.vue';
 import ResetPassword from './pages/ResetPassword.vue';
 import Help from './pages/Help.vue';
 import RuleCatalogue from './pages/RuleCatalogue.vue';
+import MinimumWageRates from './pages/MinimumWageRates.vue'; // team gaps item 10
 import MySpace from './pages/MySpace.vue';
 import Overview from './pages/Overview.vue';
 import Queue from './pages/Queue.vue';
@@ -87,13 +88,13 @@ const PAGES = {
   RET01: [Returns, {mode: 'overview'}], RET03: [Returns, {mode: 'reminders'}],
   REP01: [Repository], REP02: [InspectionPack], 'DL-01': [DownloadCentre], ADM03: [Billing],
   GOV02: [GovRules],
-  data: [Data], 'library-detail': [LibraryDetail], 'notice-data': [NoticeData],
+  data: [Data], 'library-detail': [LibraryDetail], 'notice-data': [NoticeData], 'mw-rates': [MinimumWageRates],
   ...B_PAGES, // phase 2 B (pages/review/index.js)
   ...ADMIN_PAGES, // phase 2 E (pages/admin/index.js)
 };
 Object.assign(PAGES, D_PAGES); // phase 2 D (pages/gov/index.js)
 Object.assign(PAGES, ORG_PAGES); // phase 2 A: ORG01/02, CON01/02, CTR01/02 and the CL-* onboarding screens
-const EXTRA_TITLES = {signup: 'Create your account', forgot: 'Forgot password', reset: 'Set a new password', 'rule-catalogue': 'Rule catalogue', data: 'Data', 'library-detail': 'Format', classic: 'Classic mapping workspace', 'notice-data': 'Notice data', ...B_TITLES};
+const EXTRA_TITLES = {signup: 'Create your account', forgot: 'Forgot password', reset: 'Set a new password', 'rule-catalogue': 'Rule catalogue', data: 'Data', 'library-detail': 'Format', classic: 'Classic mapping workspace', 'notice-data': 'Notice data', 'mw-rates': 'Minimum-wage rates', ...B_TITLES};
 Object.assign(EXTRA_TITLES, ORG_TITLES);
 Object.assign(PAGES, {KAR01: [ServiceQueue], KAR02: [ServiceCase], RET02: [ReturnWork], 'returns-evidence': [ReturnsInsight, {mode: 'vault'}], 'returns-summary': [ReturnsInsight, {mode: 'summary'}], ops: [OpsCenter], 'ops-queue': [OpsCenter], 'ops-client': [OpsCenter]}); // phase 2 C
 Object.assign(EXTRA_TITLES, {'returns-evidence': 'Returns evidence vault', 'returns-summary': 'Returns summary', ops: 'Ops control centre', 'ops-queue': 'Ops queue', 'ops-client': 'Client timeline and notes'}); // phase 2 C

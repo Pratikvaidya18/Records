@@ -28,9 +28,15 @@ func TestUploadIntakeBatchMappingManagerAndViews(t *testing.T) {
 	junk := bExpect(t, k.prep.mapUpload("notes.csv", []byte("Comment,Owner\nhello,me\n"), map[string]string{"batch_id": batch}), 201, "")
 	bExpect(t, k.prep.mapUpload("x.csv", []byte(emp), map[string]string{"batch_id": "bat_000000000000000000000000"}), 400, "invalid_batch")
 	b := bExpect(t, k.prep.do("GET", "/mapping/batches/"+batch, nil), 200, "")
-	// the accident pack is optional: not supplied, advisory, not blocking
+	// the optional packs are not supplied: advisory, not blocking
 	if len(b["files"].([]any)) != 4 || b["pack_status"].(map[string]any)["ready"] != true {
 		t.Fatalf("batch %v", b)
+	}
+	// the accident pack is not uploaded: it is "not_supplied" and does not stop the batch
+	for _, pk := range b["pack_status"].(map[string]any)["packs"].([]any) {
+		if m := pk.(map[string]any); m["data_type"] == "accident" && m["status"] != "not_supplied" {
+			t.Fatalf("accident pack %v", m)
+		}
 	}
 	// overrides: the attendance file is attleave, the junk file ignored, site tags
 	bExpect(t, k.prep.do("PATCH", "/mapping/uploads/"+u3["id"].(string), map[string]any{"data_type": "nonsense"}), 400, "invalid_data_type")

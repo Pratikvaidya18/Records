@@ -42,6 +42,10 @@ type locationProfileInput struct {
 	ISMW                  *ISMWDetails         `json:"ismw"`
 	PrincipalEmployer     string               `json:"principal_employer"`
 	EstablishmentID       string               `json:"establishment_id"`
+
+	// ClearMWZone is the explicit action that removes the minimum-wage
+	// zone; a body that omits or blanks mw_zone keeps the recorded zone.
+	ClearMWZone bool `json:"clear_mw_zone,omitempty"`
 }
 
 // locationCategoryTypes maps the legacy single category onto types.
@@ -97,8 +101,13 @@ func locationApplyAddress(l *workforce.Location, p *LocationProfile, in location
 	if p.District, ok = cleanText(in.District, 80); !ok {
 		errs = append(errs, "district must be plain text")
 	}
-	if p.MWZone, ok = cleanText(in.MWZone, 40); !ok {
+	if z, zok := cleanText(in.MWZone, 40); !zok {
 		errs = append(errs, "minimum-wage zone must be plain text")
+	} else {
+		// Staging 9 Dec 2026 ~17:37 IST: a profile save without mw_zone wiped
+		// the profile's zone while records.location kept it. The location's
+		// zone is the one registers and checks read; the profile mirrors it.
+		p.MWZone, l.MWZone = keptMWZone(p.MWZone, l.MWZone, z, in.ClearMWZone)
 	}
 	switch c := strings.ToUpper(strings.TrimSpace(in.CountryCode)); c {
 	case "", "IN":
@@ -107,6 +116,22 @@ func locationApplyAddress(l *workforce.Location, p *LocationProfile, in location
 		errs = append(errs, "country_code must be IN (only India is supported)")
 	}
 	return errs
+}
+
+// keptMWZone decides the minimum-wage zone after an edit: a value sent
+// sets it; clear removes it; omitted or blank keeps the zone already
+// recorded (the location's, else the profile's). Profile and location
+// always end with the same zone.
+func keptMWZone(profile, location, sent string, clear bool) (string, string) {
+	switch {
+	case clear:
+		return "", ""
+	case sent != "":
+		return sent, sent
+	case strings.TrimSpace(location) != "":
+		return location, location
+	}
+	return profile, profile
 }
 
 func locationApplyCode(p *LocationProfile, in locationProfileInput, creating bool) []string {

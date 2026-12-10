@@ -692,7 +692,12 @@ func (lp *layoutPlan) planFooter(m *docModel, ms measurer) {
 		maxl := 1
 		for _, f := range m.Entry.FooterLines {
 			lp.note(f)
-			lines := ms.wrap(strings.TrimSpace(f), bw, pc.Body, true)
+			// A signatory block (signatory.go) is one footer line with a
+			// "\n" per printed line; each part wraps on its own.
+			var lines []string
+			for _, part := range strings.Split(strings.TrimSpace(f), "\n") {
+				lines = append(lines, ms.wrap(strings.TrimSpace(part), bw, pc.Body, true)...)
+			}
 			lp.Footer = append(lp.Footer, tline{Lines: lines, Size: pc.Body, Bold: true, LH: lineH(pc.Body, hasIndic(f))})
 			maxl = max(maxl, len(lines))
 		}

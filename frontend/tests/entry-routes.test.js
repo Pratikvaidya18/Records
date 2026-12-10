@@ -30,7 +30,7 @@ test('direct Records entry explains unavailable sign-in and opens one existing l
  await button(w,'Preview MySpace entry').trigger('click');
  await button(w,'Continue to local Records preview').trigger('click');await flushPromises();
  expect(w.findComponent(App).vm.$.uid).toBe(workspace);expect(w.find('input[aria-label="Search runs"]').element.value).toBe('shared');
- expect(calls.filter(([url])=>url.startsWith('/api/batches?')).map(([url])=>url)).toEqual(['/api/batches?client_id=demo']);
+ expect(calls.filter(([url])=>url.startsWith('/api/batches?')).map(([url])=>url)).toEqual(['/api/batches?client_id=workspace']);
  expect(calls.every(([,opts])=>!opts.method || opts.method==='GET')).toBe(true);
  w.unmount();
 });
@@ -41,7 +41,7 @@ test('MySpace context preview ignores URL identity, grants and return URLs; navi
  expect(w.text()).toContain('Sample Workforce Services');expect(w.text()).not.toContain('evil.example');expect(calls).toHaveLength(0);
  expect(w.findAll('a').every(a=>!a.attributes('href').startsWith('http'))).toBe(true);
  await button(w,'Continue to local Records preview').trigger('click');await flushPromises();
- expect(calls.some(([url])=>url==='/api/batches?client_id=demo')).toBe(true);expect(calls.some(([url])=>/other|admin|2030|token/.test(url))).toBe(false);
+ expect(calls.some(([url])=>url==='/api/batches?client_id=workspace')).toBe(true);expect(calls.some(([url])=>/other|admin|2030|token/.test(url))).toBe(false);
  expect(window.location.search).toBe('');expect(window.location.hash).toBe('');
  const workspace=w.findComponent(App).vm.$.uid;
  await w.find('.workspace-entry-links a[href="/myspace/records"]').trigger('click');

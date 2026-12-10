@@ -31,7 +31,7 @@ func TestDelhiBonusRegisterFormX(t *testing.T) {
 		t.Fatal(err)
 	}
 	r := m.Rows[0]
-	want := map[int]string{1: "Asha Synthetic", 4: "250", 5: "120005.00", 6: "6997.20", 7: "1000.00", 11: "1000.00", 12: "5997.20", 14: "2025-10-15"}
+	want := map[int]string{1: "Asha Synthetic", 4: "250", 5: "120005.00", 6: "6997.20", 7: "1000.00", 11: "1000.00", 12: "5997.20", 14: "15-10-2025"} // D5: DD-MM-YYYY
 	for j, v := range want {
 		if r[j] != v {
 			t.Errorf("col %d (%s) = %q, want %q", j+1, e.Columns[j].Number, r[j], v)

@@ -31,8 +31,8 @@ func TestLeavePaymentColumns(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := [][]string{
-		{"Asha", "2026-10-05", "2026-10-05 / 2400.00", ""},
-		{"Ravi", "", "", "2026-09-22 / 5100.00"},
+		{"Asha", "05-10-2026", "05-10-2026 / 2400.00", ""}, // D5: DD-MM-YYYY on registers
+		{"Ravi", "", "", "22-09-2026 / 5100.00"},
 		{"Mala", "", "", ""},
 	}
 	for i, w := range want {

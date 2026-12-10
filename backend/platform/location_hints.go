@@ -12,7 +12,18 @@ import (
 // the industry and scenario tag lists, and words the row errors from both.
 const (
 	// locationCodeHint is entityCodeRe in words.
-	locationCodeHint = "2 to 20 characters: letters, digits, - and _, no spaces (e.g. PNQ01)"
+	locationCodeHint = "2 to 20 characters: letters, digits, - and _, no spaces (e.g. PNQ01). Stored in capitals"
+
+	// seCategoryNote is decision D3 (9 Dec 2026): in the single-category
+	// Establishment Type column, shop, commercial and S&E all mean se.
+	seCategoryNote = "In this column, shop, commercial and S&E all mean se (shop and commercial)."
+
+	// dateFormatHint is the date help on inputs and the template README
+	// (team gaps item 7, D4: an ambiguous day/month is still refused).
+	dateFormatHint = "Dates: DD-MM-YYYY or YYYY-MM-DD. Write month names in full (10 Oct 2024) if the day could be mistaken for the month."
+
+	// mwZoneReadme tells the two zone columns apart (team gaps item 10).
+	mwZoneReadme = "mw_zone: the state's minimum-wage zone for this place. zone: your own grouping and is not used for wages."
 )
 
 var nonAlnumRun = regexp.MustCompile(`[^a-z0-9]+`)

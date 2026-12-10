@@ -181,7 +181,7 @@ test('CL-LOC-01..05: company locations, bulk upload errors, location detail with
   expect(w.find('#ld-code').attributes('readonly')).toBeDefined();
   expect(w.text()).toContain('Confidence'); expect(w.text()).toContain('not loaded');
   expect(w.find('[data-test=clra-block]').text()).toContain('Contract labour (CLRA)');
-  expect(w.text()).toContain('Expected for these establishment types but not recorded');
+  expect(w.find('[data-test=missing-registrations]').text()).toContain('Registrations not recorded');
   await w.find('[data-test=ag-central]').setChecked(); await w.find('[data-test=save-location]').trigger('submit'); await settle();
   const put = JSON.parse(apiCalls(mock, 'PUT', '/locations/loc-1/profile')[0].body);
   expect(put).toMatchObject({appropriate_government: 'central', establishment_types: ['commercial', 'contractor_site']}); expect(put.contractors[0].name).toBe('Synthetic Housekeeping Co'); expect(put.bocw).toBe(null);
@@ -235,7 +235,8 @@ test('consultant: client gate, CON01 portfolio, choosing a client switches conte
       members: [{id: 'u1', name: 'Chitra', role: 'consultant_admin', role_label: 'Consultant administrator'}, {id: 'u2', name: 'Kiran Preparer', role: 'consultant_preparer', role_label: 'Consultant preparer'}],
       handoff_targets: [{id: 'u2', name: 'Kiran Preparer', role: 'consultant_preparer', role_label: 'Consultant preparer', has_access: true}, {id: 'u3', name: 'Asha', role: 'consultant_preparer', role_label: 'Consultant preparer', has_access: false}],
       handoffs: [], subjects: ['source_data', 'register_bundle'], services: ['registers', 'returns'], locations: [{id: 'loc-1', name: 'Tiruppur knitting unit', city: 'Tiruppur', state: 'Tamil Nadu'}], history: []}),
-    'POST /clients/:id/handoffs': ({body}) => ok(201, {id: 'h9', ...body, to_name: 'Kiran Preparer', status: 'open'}),
+    // the server joins the ticked subjects into subject (portfolio.go, b1188ca)
+    'POST /clients/:id/handoffs': ({body}) => ok(201, {id: 'h9', ...body, subject: (body.subjects || []).join(','), to_name: 'Kiran Preparer', status: 'open'}),
     'PUT /clients/:id/engagement': ({body}) => ok(200, body),
   });
   const consultant = {...me('consultant', 'consultant_admin'), orgKind: 'consultant'};
@@ -270,7 +271,7 @@ test('consultant: client gate, CON01 portfolio, choosing a client switches conte
   await w.find('#ho-to').setValue('u3'); await w.find('[data-test=handoff]').trigger('submit'); await settle();
   expect(w.text()).toContain('cannot open this client yet'); expect(apiCalls(mock, 'POST', '/clients/stx/handoffs')).toHaveLength(0);
   await w.find('#ho-to').setValue('u2'); await w.find('#ho-note').setValue('Please map September'); await w.find('[data-test=handoff]').trigger('submit'); await settle();
-  expect(JSON.parse(apiCalls(mock, 'POST', '/clients/stx/handoffs')[0].body)).toMatchObject({to_user_id: 'u2', subject: 'source_data', note: 'Please map September'});
+  expect(JSON.parse(apiCalls(mock, 'POST', '/clients/stx/handoffs')[0].body)).toMatchObject({to_user_id: 'u2', subjects: ['source_data'], note: 'Please map September'});
   expect(w.text()).toContain('Handed source data to Kiran Preparer');
   await w.find('[data-test=edit-engagement]').trigger('click'); await settle();
   await w.find('#ce-prep').setValue('u1'); await w.find('#ce-rev').setValue('u1'); await w.find('[data-test=save-engagement]').trigger('submit'); await settle();

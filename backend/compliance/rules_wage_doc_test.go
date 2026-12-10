@@ -64,7 +64,7 @@ var rcWageAreas = []rcWageArea{
 }
 
 func rcWageCases() map[string][]rcase {
-	all := append(append(append(append(append(append([]rcase{}, rcRcases...), rcRcases2...), rcRcases3...), rcRcases4...), rcRcasesWages...), rcRcasesBlood...)
+	all := append(append(append(append(append(append(append([]rcase{}, rcRcases...), rcRcases2...), rcRcases3...), rcRcases4...), rcRcasesWages...), rcRcasesBlood...), rcRcasesIntake...)
 	m := map[string][]rcase{}
 	for _, c := range all {
 		m[c.rule] = append(m[c.rule], c)

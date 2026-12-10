@@ -232,14 +232,14 @@ func TestOnboardingImportErrorsSaveNothingAndReportPerRow(t *testing.T) {
 		t.Fatalf("invalid file %v", m)
 	}
 	text := strings.Join(orgAnyStrings(m["errors"]), "\n")
-	for _, want := range []string{"Duplicate location code found: A1", "Invalid pincode in row 4.", "unknown establishment type \"warehouse\"", "appropriate government must be central or state",
+	for _, want := range []string{`Locations row 3, Location Code: duplicate location code "A1" (also on row 2)`, `Locations row 4, Pincode: pincode "12" is not valid`, "unknown establishment type \"warehouse\"", "appropriate government must be central or state",
 		"Company NOPE is not in the Entities sheet", "Unknown location code ZZ9", "unknown registration key \"gst\""} {
 		if !strings.Contains(text, want) {
 			t.Errorf("missing %q in %s", want, text)
 		}
 	}
 	csv := a.do("GET", "/onboarding/imports/"+m["id"].(string)+"/errors.csv", nil)
-	if csv.Status != 200 || !strings.HasPrefix(string(csv.Body), "sheet,row,column,message") || !strings.Contains(string(csv.Body), "Locations,4,Pincode") {
+	if csv.Status != 200 || !strings.HasPrefix(string(csv.Body), "sheet,row,column,message,code") || !strings.Contains(string(csv.Body), "Locations,4,Pincode") {
 		t.Fatalf("error report %d %s", csv.Status, csv.Body)
 	}
 	if r := a.do("POST", "/onboarding/imports/"+m["id"].(string)+"/commit", nil); r.Status != 409 {

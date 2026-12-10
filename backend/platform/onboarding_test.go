@@ -130,7 +130,7 @@ func TestLocationUploadJurisdictionResolver(t *testing.T) {
 		[]string{"PNQ01", "Synthetic Pune store", "2 Demo Road", "411002", "", "Pune", "Pune", "store", "se", "", "", ""},
 		[]string{"BLR02", "Synthetic Bengaluru", "3 Demo Road", "56", "", "Bengaluru", "", "office", "se", "", "", ""})
 	r := a.uploadTo("/entities/"+id+"/locations/upload", bad)
-	if r.Status != 422 || !strings.Contains(string(r.Body), "Duplicate location code found: PNQ01") || !strings.Contains(string(r.Body), "Invalid pincode in row 4.") {
+	if r.Status != 422 || !strings.Contains(string(r.Body), `Locations row 3, Location Code: duplicate location code \"PNQ01\" (also on row 2)`) || !strings.Contains(string(r.Body), `Locations row 4, Pincode: pincode \"56\" is not valid`) {
 		t.Fatalf("bad upload %d %s", r.Status, r.Body)
 	}
 	if n := len(a.do("GET", "/locations", nil).json(t)["locations"].([]any)); n != 0 {

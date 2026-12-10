@@ -331,6 +331,7 @@ func (s *Server) noticeRoutes() {
 	rt := s.router
 	rt.addCap("GET", "/locations/{id}/notice-data", "location.read", s.handleGetNoticeData)
 	rt.addCap("PUT", "/locations/{id}/notice-data", "location.manage", s.handlePutNoticeData)
+	rt.addCap("POST", "/locations/{id}/notice-data/clear", "location.manage", s.handleClearNoticeList)
 	rt.addCap("POST", "/notices/packs", "output.create", s.handleCreateNoticePack)
 	rt.addCap("GET", "/notices/packs", "output.read", s.handleListNoticePacks)
 	rt.addCap("GET", "/notices/packs/{id}", "output.read", s.handleGetNoticePack)
@@ -360,6 +361,9 @@ func (s *Server) noticeSource(orgID string, loc workforce.Location) (notices.Sou
 	}
 	if r, ok := st.data(orgID, loc.ID); ok {
 		src.Data = r.Data
+		if !r.UpdatedAt.IsZero() {
+			src.WageRatesEnteredOn = r.UpdatedAt.Format("2006-01-02")
+		}
 	}
 	today := s.now().Format("2006-01-02")
 	if len(src.Data.Lists["wage_rates"]) == 0 {
@@ -933,20 +937,34 @@ func (s *Server) handleNoticePackFile(w http.ResponseWriter, r *http.Request, p 
 // minimum-wage table when it settles one rate per skill category
 // (compliance.NoticeWageRates). Otherwise it returns why the table is blank.
 func (s *Server) noticeWageRates(orgID string, loc workforce.Location, today string) ([]map[string]string, string, string) {
-	if m, ok := s.orgMasters(orgID); ok {
+	m, _ := s.orgMasters(orgID)
+	// Team gaps item 10: a location without a minimum-wage zone in a state
+	// whose rates differ by zone gets a blank table and the reason.
+	if strings.TrimSpace(loc.MWZone) == "" && len(compliance.MWZonesKnown(loc.State, m.MWRates)) > 1 {
+		return nil, "", mwZoneMissingReason(loc)
+	}
+	{
 		var rows []map[string]string
 		for _, r := range m.MWRates {
-			if !strings.EqualFold(strings.TrimSpace(r.State), strings.TrimSpace(loc.State)) ||
-				r.Zone != "" && !strings.EqualFold(strings.TrimSpace(r.Zone), strings.TrimSpace(loc.MWZone)) ||
-				r.EffectiveFrom == "" || r.EffectiveFrom > today || r.EffectiveTo != "" && r.EffectiveTo < today ||
-				r.MWRateMonthly == "" && r.MWRateDaily == "" {
+			// the same row rule as the minimum-wage check (compliance.OrgMWRowApplies)
+			if !compliance.OrgMWRowApplies(r, loc, today) {
+				continue
+			}
+			daily, monthly, derived := compliance.OrgMWRates(r)
+			if daily == "" && monthly == "" {
 				continue
 			}
 			cat := r.SkillCategory
 			if r.ScheduledEmployment != "" {
 				cat = r.ScheduledEmployment + " — " + cat
 			}
-			rows = append(rows, map[string]string{"category": cat, "total_day": r.MWRateDaily, "total_month": r.MWRateMonthly})
+			switch derived {
+			case "daily":
+				daily += " (derived)"
+			case "monthly":
+				monthly += " (derived)"
+			}
+			rows = append(rows, map[string]string{"category": cat, "total_day": daily, "total_month": monthly})
 		}
 		if len(rows) > 0 {
 			sort.SliceStable(rows, func(i, j int) bool { return rows[i]["category"] < rows[j]["category"] })
@@ -960,6 +978,16 @@ func (s *Server) noticeWageRates(orgID string, loc workforce.Location, today str
 		}
 	}
 	return compliance.NoticeWageRates(loc.State, loc.MWZone, shops, today)
+}
+
+// mwZoneMissingReason is the blank wage-rate table reason when the
+// location has no minimum-wage zone and the state's rates differ by zone.
+func mwZoneMissingReason(loc workforce.Location) string {
+	name := strings.TrimSpace(loc.Name)
+	if name == "" {
+		name = "this location"
+	}
+	return fmt.Sprintf("Set the minimum-wage zone for %s: %s rates differ by zone.", name, strings.TrimSpace(loc.State))
 }
 
 func zoneSuffix(z string) string {

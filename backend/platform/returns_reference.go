@@ -106,6 +106,47 @@ func (s *Server) rwReferenceFor(it workforce.ReturnDue) map[string]any {
 		"note": "The owner's returns research (Engine Repository and PanIndia Returns Universe), not verified against official text by Records. Due dates in the calendar come only from the sourced rules shown on the item."}
 }
 
+// rwMasterWorkbenchForms names the supported workbench forms the owner's
+// reference gives for a calendar item that came from the returns master. The
+// item's obligation is the row's return name plus its form id, and its act is
+// the row's act, so the row is found by both. Nothing is inferred beyond the
+// owner's own workbench_forms column.
+func (s *Server) rwMasterWorkbenchForms(it workforce.ReturnDue, supported map[string]bool) []string {
+	out := []string{}
+	d := s.rrReference()
+	if d == nil {
+		return out
+	}
+	for _, m := range d.Master {
+		name := rrStr(m, "return_name")
+		if f := rrStr(m, "form_id"); f != "" && f != "-" {
+			name += " (" + f + ")"
+		}
+		if name != it.Obligation || rrStr(m, "applicable_act") != it.ActCode {
+			continue
+		}
+		if sc := rrStr(m, "state_scope"); sc != "Common" && sc != "Central" && sc != "(all states)" && !strings.EqualFold(sc, it.State) {
+			continue
+		}
+		l, _ := m["workbench_forms"].([]any)
+		for _, x := range l {
+			if id, _ := x.(string); id != "" && supported[id] && !rrContains(out, id) {
+				out = append(out, id)
+			}
+		}
+	}
+	return out
+}
+
+func rrContains(l []string, v string) bool {
+	for _, x := range l {
+		if x == v {
+			return true
+		}
+	}
+	return false
+}
+
 // wbReferenceFor lists the owner's reference rows that name a workbench form.
 func (s *Server) wbReferenceFor(formID string) map[string]any {
 	d := s.rrReference()
@@ -146,7 +187,7 @@ func (s *Server) handleWBReference(w http.ResponseWriter, r *http.Request, _ par
 		if act := q.Get("act"); act != "" && rrStr(m, "act_key") != act {
 			continue
 		}
-		if text != "" && !strings.Contains(strings.ToLower(rrStr(m, "return_name")+" "+rrStr(m, "applicable_act")+" "+rrStr(m, "form_id")), text) {
+		if text != "" && !strings.Contains(strings.ToLower(rrStr(m, "return_name")+" "+rrStr(m, "applicable_act")+" "+rrStr(m, "form_id")+" "+rrStr(m, "act_key")), text) {
 			continue
 		}
 		items = append(items, m)

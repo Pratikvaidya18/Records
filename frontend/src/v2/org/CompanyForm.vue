@@ -10,7 +10,7 @@ import {api, session} from '../api.js';
 import {route, navigate} from '../router.js';
 import {can} from '../nav.js';
 import {loadContext, useUnsaved} from '../workContext.js';
-import {LEGAL_FORM_LABEL, COMPANY_REG_KEYS, regLabel, companyPath, errorList, resolveEntityId, ALL_STATES} from './ui.js';
+import {LEGAL_FORM_LABEL, COMPANY_REG_KEYS, regLabel, companyPath, errorList, resolveEntityId, ALL_STATES, SIGNATORY_HINT} from './ui.js';
 import CompanyTabs from './CompanyTabs.vue';
 
 const creating = computed(() => !route.params.organizationId);
@@ -103,8 +103,8 @@ const title = computed(() => creating.value ? `Add ${noun.value}` : `Edit ${ent.
       </div>
       <label class="r-field r-section-sm"><span>Registered address *</span><textarea id="cf-address" v-model="f.address" rows="2" placeholder="Full address" :aria-invalid="fe.address ? 'true' : null"></textarea><span v-if="fe.address" class="r-field-error">{{ fe.address }}</span></label>
       <div class="r-form-grid r-section-sm">
-        <label class="r-field"><span>Signatory name</span><input id="cf-sig" v-model="f.signatory_name" /></label>
-        <label class="r-field"><span>Signatory designation</span><input id="cf-sigd" v-model="f.signatory_designation" /></label>
+        <label class="r-field"><span>Signatory name</span><input id="cf-sig" v-model="f.signatory_name" /><small class="r-hint" data-test="signatory-hint">{{ SIGNATORY_HINT }}</small></label>
+        <label class="r-field"><span>Signatory designation</span><input id="cf-sigd" v-model="f.signatory_designation" /><small class="r-hint">{{ SIGNATORY_HINT }}</small></label>
         <label class="r-field"><span>Industry / activity</span><input id="cf-ind" v-model="f.industry" placeholder="e.g. Knitted garments" /></label>
       </div>
       <section class="o-form-section" aria-labelledby="cf-grp">

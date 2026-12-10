@@ -226,6 +226,8 @@ func (s *Server) handleUpdateLocation(w http.ResponseWriter, r *http.Request, p 
 	if len(errs) > 0 {
 		return validationErr(errs)
 	}
+	// An edit that omits or blanks mw_zone keeps the zone; ?clear_mw_zone=1 removes it.
+	_, l.MWZone = keptMWZone("", old.MWZone, l.MWZone, r.URL.Query().Get("clear_mw_zone") == "1")
 	l.ID, l.OrgID = p["id"], a.Org.ID
 	l.MergedInto = old.MergedInto                           // only the merge action changes this
 	if e := s.assignLocationEntity(a, &l, &old); e != nil { // phase 2 A
@@ -237,8 +239,26 @@ func (s *Server) handleUpdateLocation(w http.ResponseWriter, r *http.Request, p 
 		}
 		return repoErr(err)
 	}
+	if err := s.syncProfileMWZone(a.Org.ID, l); err != nil {
+		return repoErr(err)
+	}
 	writeJSON(w, http.StatusOK, l)
 	return nil
+}
+
+// syncProfileMWZone keeps a location profile's zone equal to the
+// location's after a change made outside the profile editor.
+func (s *Server) syncProfileMWZone(orgID string, l workforce.Location) error {
+	profs, err := s.repo.LocationProfiles(orgID)
+	if err != nil {
+		return err
+	}
+	pr, ok := profs[l.ID]
+	if !ok || pr.MWZone == l.MWZone {
+		return nil
+	}
+	pr.MWZone, pr.UpdatedAt = l.MWZone, s.now()
+	return s.repo.PutLocationProfile(pr)
 }
 
 func (s *Server) handleDeleteLocation(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {

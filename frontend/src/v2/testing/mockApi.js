@@ -220,6 +220,9 @@ export function createMockApi(opts = {}) {
     'GET /bundles/:id/download.zip': () => state.subscription?.tier === 'free' ? json(402, {error: 'Downloading needs a paid plan', code: 'payment_required', required_tier: 'basic'}) : json(200, 'ZIP'),
     // Same arithmetic as the server's planCheckoutQuote: billable headcount ×
     // unit price × months + 18% GST, in paise.
+    // As handlePaymentConfig (admin_payments.go) answers on a demo server: no
+    // gateway configured, test-mode purchases allowed (Billing.vue, 4edc5d8).
+    'GET /billing/payments/config': () => json(200, {online: false, test_mode: true, bank_transfer: true, reason: 'Online payment not configured'}),
     'POST /checkout/quote': ({body}) => {
       const q = planQuote(body);
       return q ? json(200, {quote: q, test_mode: true}) : json(422, {error: 'unknown plan', code: 'invalid_plan'});
@@ -228,7 +231,7 @@ export function createMockApi(opts = {}) {
       const key = headers['Idempotency-Key'];
       const prior = state.orders.find(o => o.key === key);
       if (prior) return json(200, prior.public);
-      const order = {id: 'ord-' + state.seq++, amount: planQuote(body)?.amount || '0.00', status: 'paid_test', plan_id: body.plan_id, tier: body.tier, months: body.months, created_at: '2026-10-18T09:00:00Z'};
+      const order = {id: 'ord-' + state.seq++, amount: planQuote(body)?.amount || '0.00', status: 'paid_test', test_mode: true, plan_id: body.plan_id, tier: body.tier, months: body.months, created_at: '2026-10-18T09:00:00Z'};
       state.orders.push({key, public: order});
       state.subscription = {tier: body.tier, status: 'active', trial_bundles_left: 3, test_mode: true, entitlements: [{id: 'ent-' + order.id, tier: body.tier, valid_until: '2027-01-18T00:00:00Z', order_id: order.id, test_mode: true}]};
       return json(201, order);

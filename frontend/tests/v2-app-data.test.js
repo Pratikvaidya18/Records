@@ -119,6 +119,7 @@ test('locations: edit uses PUT and delete needs a confirmation step', async () =
   const {w, mock} = await mountAt('/app/locations');
   await w.find('button[aria-label="Edit Pune plant"]').trigger('click');
   await w.find('#lf-zone').setValue('West-2');
+  await w.find('#lf-weekly_off').setValue('6-day'); // required since 28d71b8; the mock row has none
   await w.find('form[aria-label="Edit location"]').trigger('submit');
   await settle();
   const put = apiCalls(mock, 'PUT', '/locations/loc-pune');
