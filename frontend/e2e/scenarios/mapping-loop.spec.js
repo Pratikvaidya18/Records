@@ -49,6 +49,7 @@ test.afterAll(async () => { await ctx?.close() })
 async function uiUpload(file) {
   await page.goto('/records/workspace/runs/new/mapping')
   await page.locator('[data-test=map-file]').setInputFiles(file)
+  await page.locator('#r-map-consent').check() // privacy notice checkbox
   const [res] = await Promise.all([page.waitForResponse(r => r.url().endsWith('/api/v2/mapping/uploads') && r.request().method() === 'POST'), page.getByRole('button', { name: 'Upload and classify' }).click()])
   expect(res.status()).toBe(201)
   const body = await res.json()

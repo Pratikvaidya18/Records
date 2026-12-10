@@ -72,6 +72,7 @@ type xlsxRequest struct {
 	// NoWatermark: the organisation has the K watermark turned off, so the
 	// Karma Pack header picture is not restored.
 	NoWatermark bool   `json:"no_watermark,omitempty"`
+	FooterNote  bool   `json:"footer_note,omitempty"` // print "Prepared with Records by Karma" (FooterNote)
 	PreparedAt  string `json:"prepared_at"`
 }
 
@@ -107,7 +108,7 @@ func sourcePath(formatsDir, rel string) (string, error) {
 
 func (r *Renderer) buildXLSX(ctx context.Context, m *docModel, lp *layoutPlan, req workforce.RenderRequest) (*xlsxOutcome, error) {
 	e := m.Entry
-	xr := xlsxRequest{PreparedAt: preparedAt(req).UTC().Format("2006-01-02T15:04:05Z"), Rows: m.Rows, Totals: m.Totals}
+	xr := xlsxRequest{PreparedAt: preparedAt(req).UTC().Format("2006-01-02T15:04:05Z"), Rows: m.Rows, Totals: m.Totals, FooterNote: FooterNote}
 	if xr.Rows == nil || m.Mode == modeBlank {
 		xr.Rows = [][]string{}
 	}
@@ -131,6 +132,8 @@ func (r *Renderer) buildXLSX(ctx context.Context, m *docModel, lp *layoutPlan, r
 	out := &xlsxOutcome{Mode: "template"}
 	var tmpl []byte
 	switch {
+	case gazetteRebuilt(e):
+		out.Mode, out.Reason = "generated", "sheet rebuilt from the state Gazette form; the pack workbook carries other columns and titles"
 	case !strings.EqualFold(e.Source.Type, "xlsx"):
 		out.Mode, out.Reason = "generated", "source type "+e.Source.Type+" is not an xlsx workbook"
 	case e.DataStartRow <= 0 && m.Mode != modeForm:
@@ -344,4 +347,14 @@ func normalizeZip(b []byte, t time.Time) ([]byte, error) {
 		return nil, err
 	}
 	return buf.Bytes(), nil
+}
+
+// gazetteNote opens the first note of a Karma pack entry rebuilt from the
+// state's Gazette text (tools/catalogue/state_final_forms.py,
+// state_wage_sets.py). Its columns, numbering and titles no longer match the
+// pack workbook sheet it names, so it is never filled as a template.
+const gazetteNote = "State final rules, verified against the Gazette text: "
+
+func gazetteRebuilt(e workforce.FormatEntry) bool {
+	return len(e.Notes) > 0 && strings.HasPrefix(e.Notes[0], gazetteNote)
 }

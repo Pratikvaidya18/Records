@@ -104,7 +104,14 @@ func init() {
 	reg := func(name string, f ruleFunc) { ruleRegister(name, f) }
 
 	reg("ruleINTE002", func(c *vctx, r *Rule) {
-		c.rulePresence(r, "emp.name", func(e *workforce.Employee) string { return e.Name }, func(v string) bool {
+		// A name that is the employee code is not a name: datasets saved
+		// before the store kept a blank name printed the code in its place.
+		c.rulePresence(r, "emp.name", func(e *workforce.Employee) string {
+			if strings.EqualFold(strings.TrimSpace(e.Name), strings.TrimSpace(e.Code)) {
+				return ""
+			}
+			return e.Name
+		}, func(v string) bool {
 			l := strings.ToLower(v)
 			return ruleLetterRe.MatchString(v) && l != "na" && l != "n/a" && l != "test" && l != "xxx" && l != "-" && ruleCleanID(v)
 		}, "employee name")
@@ -395,7 +402,7 @@ func init() {
 		for _, k := range workforce.DeductionKeys {
 			known["deduct."+k] = true
 		}
-		for _, k := range []string{"earn.gratuity", "earn.night_shift_allowance", "deduct.notice_pay"} {
+		for _, k := range []string{"deduct.notice_pay"} {
 			known[k] = true // keys read by catalogue rules
 		}
 		if m := c.e.masters; m != nil {
@@ -426,7 +433,9 @@ func init() {
 			}
 			var fs []workforce.Finding
 			for d, a := range p.r.Attendance {
-				if !ok[strings.ToUpper(strings.TrimSpace(a))] {
+				// A client's own leave abbreviation (CL, SL, EL, LOP…) is a
+				// leave mark (workforce.AttendanceMatches), not an unknown code.
+				if u := strings.ToUpper(strings.TrimSpace(a)); !ok[u] && !workforce.AttendanceMatches(u, "L") {
 					fs = append(fs, c.nf(r, p, "", fmt.Sprintf("att.day:%d", d+1), a, "P, A, L, WO, H, HD or blank", "Unrecognised attendance code."))
 				}
 			}

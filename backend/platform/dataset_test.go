@@ -276,7 +276,7 @@ func TestInputTemplateRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(book.Order, []string{"Locations", "Employees", "Monthly", "Attendance", "Events", "Accidents", "Maternity",
+	if !reflect.DeepEqual(book.Order, []string{"Locations", "Employees", "Monthly", "Attendance", "Events", "Accidents", "Maternity", "Leave", // Leave since f0428a4
 		"Notices", "Notice_Wage_Rates", "Notice_Fines", "Notice_Rest_Days", "Notice_Comp_Holidays", "Notice_Shifts", "Notice_Workers", "Notice_ICC", "Notice_Holidays", "Bonus", "README"}) {
 		t.Fatalf("sheets %v", book.Order)
 	}
@@ -399,8 +399,9 @@ func TestUploadRejectsFormulasMacrosAndBadValues(t *testing.T) {
 	if lst := c.do("GET", "/locations", nil).json(t)["locations"].([]any); len(lst) != 0 {
 		t.Fatal("locations created despite 422")
 	}
-	// macro part
-	if r := c.upload("macro.xlsx", rewriteZip(t, tpl, "", nil, "xl/vbaProject.bin")); r.Status != 422 || !strings.Contains(string(r.Body), "macro") {
+	// macro part: since ed183fc the macro parts are dropped (stripMacros) and
+	// the filled template's data is accepted
+	if r := c.upload("macro.xlsx", rewriteZip(t, tpl, "", nil, "xl/vbaProject.bin")); r.Status != 201 {
 		t.Fatalf("macro upload %d %s", r.Status, r.Body)
 	}
 	// bad values: money with 3 decimals, bad state, unknown column
@@ -415,10 +416,15 @@ func TestUploadRejectsFormulasMacrosAndBadValues(t *testing.T) {
 		t.Fatalf("bad values %d", r.Status)
 	}
 	body := string(r.Body)
-	for _, want := range []string{`"column":"earn_basic"`, `"sheet":"Locations"`, "unknown state"} {
+	for _, want := range []string{`"sheet":"Locations"`, "unknown state"} {
 		if !strings.Contains(body, want) {
 			t.Fatalf("missing %s in %s", want, body)
 		}
+	}
+	// money written to three places is read (rounded to paise) and kept as an
+	// intake note (DQ-016), not a rejection: see lenientAmount
+	if strings.Contains(body, `"column":"earn_basic"`) {
+		t.Fatalf("earn_basic 15000.005 rejected instead of noted: %s", body)
 	}
 	// not a spreadsheet
 	if r := c.upload("x.pdf", []byte("%PDF-1.4")); r.Status != 415 {

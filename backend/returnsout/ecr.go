@@ -94,7 +94,28 @@ func (c *run) ecr(ctx context.Context) error {
 	c.rule("uan", "Employee UAN, 12 digits; a member without a valid UAN is withheld.", provECRLayout)
 	c.rule("member_name", "Employee name, spaces collapsed; A–Z, space and '.' only, otherwise withheld.", provECRName)
 	c.rule("gross_wages", "Month gross as supplied, rounded half-up to the rupee.", provECRWageRounding)
-	c.rule("epf_wages", "min(earned basic + DA rounded half-up to the rupee, EPF wage ceiling in force).", ceilings[len(ceilings)-1].Provenance)
+	basis := strings.TrimSpace(c.req.EPFWagesBasis)
+	var excess map[string]*big.Rat
+	switch basis {
+	case "", "basic_da":
+		basis = "basic_da"
+		c.rule("epf_wages", "min(earned basic + DA rounded half-up to the rupee, EPF wage ceiling in force).", ceilings[len(ceilings)-1].Provenance)
+	case "code_2y":
+		c.rule("epf_wages", "min(earned basic + DA + the Code on Wages s.2(y) add-back (exclusions above 50% of remuneration, as validator rule COW-002 computes it), rounded half-up to the rupee, EPF wage ceiling in force). Chosen with epf_wages_basis=code_2y.", provECRCode2y)
+	default:
+		return &workforce.ReturnRequestError{Code: "invalid_epf_wages_basis", Msg: "epf_wages_basis must be basic_da (default) or code_2y"}
+	}
+	if x, ok := c.g.eng.CodeWagesExcess(c.req.Dataset, c.req.Return.Period); ok {
+		excess = x
+	}
+	if basis == "basic_da" && len(excess) > 0 {
+		tot := new(big.Rat)
+		for _, v := range excess {
+			tot.Add(tot, v)
+		}
+		c.finding("RET_ECR_WAGE_BASIS", "warning", false, "", "epf_wages", "basic + DA", "basic + DA + s.2(y) add-back",
+			fmt.Sprintf("EPF wages are basic + DA. For %d member(s) the Code on Wages s.2(y) adds back %s of exclusions above 50%% of remuneration, and validator rule COW-002 expects PF on those deemed wages. EPFO has published no ECR rule for the add-back, so it is not included by default; generate with epf_wages_basis=code_2y to include it.", len(excess), compliance.Money(tot)), provECRCode2y)
+	}
 	c.rule("eps_wages", "EPF wages (already capped at the ceiling); 0 when the member was 58 or older on the first day of the month.", provECRAge)
 	c.rule("edli_wages", "EPF wages (capped at the ceiling).", provECREDLI)
 	c.rule("epf_contri_remitted", fmt.Sprintf("%s%% of EPF wages, rounded to the nearest rupee (50 paise up).", eeRate.Value), eeRate.Provenance)
@@ -215,6 +236,10 @@ func (c *run) ecr(ctx context.Context) error {
 		wages := basic
 		if okDA {
 			wages = new(big.Rat).Add(basic, da)
+		}
+		if x := excess[m.EmployeeCode]; basis == "code_2y" && x != nil {
+			wages = new(big.Rat).Add(wages, x)
+			notes = append(notes, "EPF wages include the s.2(y) add-back "+compliance.Money(x))
 		}
 		wagesR := compliance.RoundHalfUp(wages, 0)
 		// A zero PF deduction marks a non-contributing employee only above the ceiling.

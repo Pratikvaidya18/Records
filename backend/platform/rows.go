@@ -134,13 +134,15 @@ func writeScreenRows(ctx context.Context, tx pgx.Tx, st *fileState) error {
 				if law != "dpdp" && law != "gdpr" || c.Purpose == "" || c.GrantedAt.IsZero() {
 					continue
 				}
-				id := c.ID
-				if id == "" {
+				cid := c.ID
+				if cid == "" {
 					sum := sha256.Sum256([]byte(u.ID + "|" + c.Purpose + "|" + law + "|" + c.GrantedAt.UTC().Format(time.RFC3339Nano)))
-					id = hex.EncodeToString(sum[:16])
+					cid = hex.EncodeToString(sum[:16])
 				}
+				// id is the user row the email resolved to (above), which may
+				// be older than u.ID: the consent belongs to that row.
 				if _, err := tx.Exec(ctx, `INSERT INTO records.consent (tenant_id, id, user_id, purpose, law, granted_at, withdrawn_at) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT DO NOTHING`,
-					o.ID, id, u.ID, c.Purpose, law, c.GrantedAt, c.WithdrawnAt); err != nil {
+					o.ID, cid, id, c.Purpose, law, c.GrantedAt, c.WithdrawnAt); err != nil {
 					return fmt.Errorf("consent %s: %w", u.ID, err)
 				}
 			}
@@ -205,7 +207,7 @@ func writeScreenRows(ctx context.Context, tx pgx.Tx, st *fileState) error {
 					}
 				}
 			}
-			db, err := json.Marshal(datasetDetail{Name: ds.Name, Periods: ds.Periods, Provenance: ds.Provenance, CreatedAt: ds.CreatedAt})
+			db, err := json.Marshal(datasetDetail{Name: ds.Name, Periods: ds.Periods, Provenance: ds.Provenance, CreatedAt: ds.CreatedAt, IntakeNotes: ds.IntakeNotes})
 			if err != nil {
 				return err
 			}
@@ -328,6 +330,8 @@ type datasetDetail struct {
 	Periods    []string  `json:"periods,omitempty"`
 	Provenance string    `json:"provenance,omitempty"`
 	CreatedAt  time.Time `json:"created_at,omitempty"`
+	// IntakeNotes: see workforce.Dataset.
+	IntakeNotes []workforce.IntakeNote `json:"intake_notes,omitempty"`
 }
 
 // employeeRowID is the records.employee id of one dataset's employee: the
@@ -699,7 +703,7 @@ func (d *pgDocs) oneDataset(ctx context.Context, tx pgx.Tx, orgID, id, origin, h
 			return workforce.Dataset{}, err
 		}
 	}
-	ds := workforce.Dataset{ID: id, OrgID: orgID, Name: extra.Name, Origin: origin, Periods: extra.Periods, SourceHash: hash, CreatedAt: extra.CreatedAt, ParentID: parent, Provenance: extra.Provenance}
+	ds := workforce.Dataset{ID: id, OrgID: orgID, Name: extra.Name, Origin: origin, Periods: extra.Periods, SourceHash: hash, CreatedAt: extra.CreatedAt, ParentID: parent, Provenance: extra.Provenance, IntakeNotes: extra.IntakeNotes}
 	erows, err := tx.Query(ctx, `SELECT id, code, name, COALESCE(location_id, ''), detail FROM records.employee WHERE tenant_id = $1 AND detail->>'dataset_id' = $2`, orgID, id)
 	if err != nil {
 		return workforce.Dataset{}, err
@@ -713,15 +717,21 @@ func (d *pgDocs) oneDataset(ctx context.Context, tx pgx.Tx, orgID, id, origin, h
 			return workforce.Dataset{}, err
 		}
 		var emp workforce.Employee
+		var keys map[string]json.RawMessage
 		if len(raw) > 0 {
 			if err := json.Unmarshal(raw, &emp); err != nil {
 				erows.Close()
 				return workforce.Dataset{}, err
 			}
+			_ = json.Unmarshal(raw, &keys)
 		}
 		emp.Code = code
 		codeOf[rid] = code
-		if name != "" {
+		// The name column cannot be null, so a worker saved without a name
+		// carries the code there. The detail keeps the name as supplied: a
+		// blank name stays blank (and is flagged) instead of printing the
+		// code as the worker's name.
+		if _, kept := keys["name"]; !kept && name != "" && name != code {
 			emp.Name = name
 		}
 		if loc != "" {

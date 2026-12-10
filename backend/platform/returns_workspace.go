@@ -140,8 +140,12 @@ func (s *Server) rwView(a *authCtx, it workforce.ReturnDue) map[string]any {
 	}
 	// inputs checklist: what the dataset holds for the item
 	checks := []map[string]any{}
-	if list, err := s.repo.ListDatasets(a.Org.ID); err == nil && len(list) > 0 {
-		ds := defaultReturnDataset(list, it.LocationID, it.Period)
+	list, err := s.repo.ListDatasets(a.Org.ID)
+	ds, found := workforce.Dataset{}, false
+	if err == nil {
+		ds, found = defaultReturnDataset(list, it.LocationID, it.Period)
+	}
+	if found {
 		emp, att, earn := 0, 0, 0
 		for _, m := range ds.Months {
 			if m.LocationID == it.LocationID && m.Period == it.Period {
@@ -158,7 +162,7 @@ func (s *Server) rwView(a *authCtx, it workforce.ReturnDue) map[string]any {
 			map[string]any{"domain": "Earnings", "ok": earn > 0 && earn == emp, "detail": fmt.Sprintf("%d of %d records carry gross wages", earn, emp)},
 			map[string]any{"domain": "Attendance", "ok": att > 0 && att == emp, "detail": fmt.Sprintf("%d of %d records carry attendance or days worked", att, emp)})
 	} else {
-		checks = append(checks, map[string]any{"domain": "Employee", "ok": false, "detail": "No dataset yet: load the sample or upload data."})
+		checks = append(checks, map[string]any{"domain": "Employee", "ok": false, "detail": "No dataset holds data for this location yet: upload its employees and wages. Another location's data is not used."})
 	}
 	view["inputs"] = checks
 	// generation and workbench links
@@ -178,6 +182,15 @@ func (s *Server) rwView(a *authCtx, it workforce.ReturnDue) map[string]any {
 					forms = append(forms, id)
 				}
 			}
+		}
+	}
+	if it.Origin == "returns_master" {
+		if _, all, _, e := s.wbEngine(); e == nil {
+			supported := map[string]bool{}
+			for id, f := range all {
+				supported[id] = f.Supported
+			}
+			forms = s.rwMasterWorkbenchForms(it, supported)
 		}
 	}
 	view["workbench_forms"] = forms

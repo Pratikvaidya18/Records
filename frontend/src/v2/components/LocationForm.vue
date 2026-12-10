@@ -77,7 +77,7 @@ async function save() {
       <label class="r-field"><span>PIN code</span><input :id="id('pin')" v-model="f.pin" inputmode="numeric" maxlength="6" :aria-invalid="!!err('pin')" /><span class="r-field-error">{{ err('pin') || '' }}</span></label>
     </div>
     <fieldset class="r-locform-set">
-      <legend>Establishment types * <small class="r-muted">— decides which Acts and formats can apply</small></legend>
+      <legend>Establishment types * <small class="r-muted">— decides which Acts and formats can apply. An S&amp;E (Shops &amp; Establishments) location is Shop and/or Commercial.</small></legend>
       <div class="r-checks" :id="id('establishment_types')" tabindex="-1">
         <label v-for="t in EST_TYPES" :key="t.value" class="r-check"><input type="checkbox" :value="t.value" v-model="f.establishment_types" /> {{ t.label }}</label>
       </div>

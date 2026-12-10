@@ -35,6 +35,7 @@ test('RUN05: distinct sources, keyboard accept, bulk, override, undo, then conve
     'POST /mapping/uploads/map_1/convert': ({body}) => { converted = body; return body.dry_run ? ok({valid: true, summary: {employees: 2, month_records: 2, periods: ['2026-09']}}) : {status: 201, body: {dataset: {id: 'ds-new', name: 'client', employee_count: 2, month_record_count: 2}, summary: {}}}; },
   }});
   attachFile(w);
+  await w.get('#r-map-consent').setValue(true); // privacy notice checkbox
   await btn(w, 'Upload and match').trigger('click');
   await settle();
   expect(w.find('[data-test=intake-table]').text()).toContain('client.csv');
@@ -82,6 +83,7 @@ test('RUN05: parser errors point at the client file row and column', async () =>
     'POST /mapping/uploads/map_1/convert': () => ({status: 422, body: {error: 'the mapped file has 1 problem(s)', code: 'invalid_upload', errors: [{sheet: 'CSV', row: 3, column: 'Gross Salary', message: 'money must be an exact decimal (field gross)'}]}}),
   }});
   attachFile(w);
+  await w.get('#r-map-consent').setValue(true); // privacy notice checkbox
   await btn(w, 'Upload and match').trigger('click');
   await settle();
   await btn(w, 'Accept all proposals').trigger('click');

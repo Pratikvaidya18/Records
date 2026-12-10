@@ -7,6 +7,7 @@ import RLink from './RLink.vue';
 import ApiAlert from './ApiAlert.vue';
 import {api, downloadFile, openPdf} from '../api.js';
 import OutputFeedback from './OutputFeedback.vue';
+import JourneyNext from './JourneyNext.vue';
 import {refreshLocations, locationName, store, noteBundle} from '../store.js';
 import {BUNDLE_STATUS, TERMINAL_BUNDLE, APPLICABILITY, actLabel, periodLabel, dateLabel} from '../constants.js';
 
@@ -55,6 +56,12 @@ const req = computed(() => bundle.value?.request || {});
 const periodText = computed(() => !req.value.period_from ? '—' : req.value.period_from === req.value.period_to ? periodLabel(req.value.period_from) : periodLabel(req.value.period_from) + ' → ' + periodLabel(req.value.period_to));
 const scopeText = computed(() => req.value.zones?.length ? 'Zones: ' + req.value.zones.join(', ')
   : req.value.location_ids?.length ? req.value.location_ids.map(locationName).join(', ') : 'All locations');
+const bundleOverlay = computed(() => bundle.value ? {
+  period: bundle.value.request?.period_from || '',
+  datasetId: bundle.value.request?.dataset_id || '',
+  locationName: scopeText.value,
+  bundles: [{...bundle.value, missing: missingTotal.value}],
+} : null);
 // Items are numbered from 1 by the API (items/{n}.pdf, n = 1..len(items)).
 const itemUrl = (i, n) => `/api/v2/bundles/${encodeURIComponent(props.id)}/items/${i.n ?? n + 1}.pdf`;
 
@@ -63,6 +70,7 @@ async function download() {
   downloading.value = true; dlError.value = null;
   try {
     await downloadFile(`/bundles/${encodeURIComponent(props.id)}/download.zip`, `records-bundle-${props.id}.zip`);
+    if (bundle.value) bundle.value = {...bundle.value, downloaded: true};
     feedbackMoment.value = 'downloaded';
   }
   catch (e) { dlError.value = e; }
@@ -78,6 +86,7 @@ async function advisoryPdf() {
 
 <template>
   <div class="r-bview">
+    <JourneyNext v-if="bundle" screen="download" :overlay="bundleOverlay" />
     <OutputFeedback :bundle-id="id" :moment="feedbackMoment" @close="feedbackMoment = ''" />
     <div class="r-spread r-bview-head">
       <div>
@@ -108,7 +117,14 @@ async function advisoryPdf() {
       <p v-if="bundle.status === 'partial'" class="r-alert r-warn">Some registers could not be generated. The ZIP contains the ones that were; failed items are listed below with the reason.</p>
       <p v-if="bundle.status === 'failed'" class="r-alert r-err">Generation failed. See item errors below, fix the data and generate again.</p>
     </section>
-    <p v-else-if="!error" class="r-muted" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading bundle…</p>
+    <p v-else-if="!error" class="r-empty" role="status"><span class="r-spinner" aria-hidden="true"></span> Loading this pack. The download appears when it is ready.</p>
+
+    <section v-if="bundle && (bundle.checklist?.length || bundle.print_note)" class="r-card r-section" aria-labelledby="r-chk-h" data-test="print-checklist">
+      <h3 id="r-chk-h" class="r-m0">Before you print</h3>
+      <p v-if="bundle.print_note" class="r-small" data-test="print-note">{{ bundle.print_note }}</p>
+      <ul v-if="bundle.checklist?.length" class="r-small"><li v-for="(c, i) in bundle.checklist" :key="i" :data-code="c.code">{{ c.message }}</li></ul>
+      <p v-if="bundle.checklist?.length" class="r-xs r-muted">These are advice only; they never stop a register from printing.</p>
+    </section>
 
     <section v-if="bundle && view === 'package'" class="r-card r-section" aria-labelledby="r-scope-h">
       <h3 id="r-scope-h">What the ZIP contains</h3>

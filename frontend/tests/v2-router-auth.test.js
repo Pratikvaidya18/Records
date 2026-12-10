@@ -56,6 +56,7 @@ test('every request is same-origin; mutating requests carry X-CSRF-Token from /m
   await w.find('#lf-state').setValue('Kerala');
   await w.find('#lf-city').setValue('Kochi');
   await w.find('input[type=checkbox][value=shop]').setValue(true);
+  await w.find('#lf-weekly_off').setValue('6-day'); // required since 28d71b8
   await w.find('form[aria-label="Add location"]').trigger('submit');
   await settle();
   const post = apiCalls(mock, 'POST', '/locations');

@@ -26,6 +26,7 @@ type rfx struct {
 	periods []string // dataset's declared periods
 	scope   []string // periods passed to Validate (nil = all)
 	origin  string
+	notes   []workforce.IntakeNote // dataset intake notes (DQ-016)
 }
 
 // rBase: one Karnataka shop (Zone I), two employees (M, F) with complete
@@ -123,6 +124,7 @@ func (f *rfx) run(t *testing.T) workforce.ValidationReport {
 	}
 	d := ds(f.emps, f.months...)
 	d.Origin = f.origin
+	d.IntakeNotes = f.notes
 	if d.Origin == "" {
 		d.Origin = "upload"
 	}
@@ -210,6 +212,7 @@ var rcRcases = []rcase{
 	{"INTE-001", "code with trailing space", rcSetM(0, func(m *workforce.MonthRecord) { m.EmployeeCode = "E1 " }), "fail"},
 	{"INTE-002", "name present", rcNoop, "pass"},
 	{"INTE-002", "name blank", rcSetE(0, func(e *workforce.Employee) { e.Name = "" }), "fail"},
+	{"INTE-002", "name is the employee code", rcSetE(0, func(e *workforce.Employee) { e.Name = e.Code }), "fail"},
 	{"INTE-002", "placeholder name", rcSetE(0, func(e *workforce.Employee) { e.Name = "NA" }), "fail"},
 	{"INTE-003", "location supplied", rcNoop, "pass"},
 	{"INTE-003", "location blank", rcSetM(0, func(m *workforce.MonthRecord) { m.LocationID = "" }), "fail"},
@@ -314,7 +317,7 @@ var rcRcases = []rcase{
 }
 
 func TestRuleCases(t *testing.T) {
-	all := append(append(append(append(append(append([]rcase{}, rcRcases...), rcRcases2...), rcRcases3...), rcRcases4...), rcRcasesWages...), rcRcasesBlood...)
+	all := append(append(append(append(append(append(append([]rcase{}, rcRcases...), rcRcases2...), rcRcases3...), rcRcases4...), rcRcasesWages...), rcRcasesBlood...), rcRcasesIntake...)
 	for _, c := range all {
 		c := c
 		t.Run(c.rule+"/"+c.name, func(t *testing.T) {
@@ -348,7 +351,7 @@ func TestRuleCases(t *testing.T) {
 
 // TestRuleCoverage: every runnable rule has a passing and a failing case.
 func TestRuleCoverage(t *testing.T) {
-	all := append(append(append(append(append(append([]rcase{}, rcRcases...), rcRcases2...), rcRcases3...), rcRcases4...), rcRcasesWages...), rcRcasesBlood...)
+	all := append(append(append(append(append(append(append([]rcase{}, rcRcases...), rcRcases2...), rcRcases3...), rcRcases4...), rcRcasesWages...), rcRcasesBlood...), rcRcasesIntake...)
 	pass, fail := map[string]bool{}, map[string]bool{}
 	for _, c := range all {
 		if _, ok := ruleByID[c.rule]; !ok {
@@ -509,14 +512,20 @@ func TestRuleReportReconciles(t *testing.T) {
 		if !rep.RunBlocked || len(rep.StopRunBy) == 0 || rep.StopRunBy[0].RuleID != "INTE-001" {
 			t.Errorf("%s stop-run: %+v", tier, rep.StopRunBy)
 		}
-		found := false
+		// register_blocks lists only what is withheld (WithholdsRegister: a
+		// missing name). INTE-016 is flagged register-blocking in the owner's
+		// sheet but advisory, so it is a finding and not a register block.
 		for _, b := range rep.RegisterBlocks {
-			if b.RuleID == "INTE-016" && strings.Join(b.Registers, ",") == "PF Register" {
-				found = true
+			if !WithholdsRegister(b.RuleID) {
+				t.Errorf("%s register_blocks lists %s, which withholds nothing", tier, b.RuleID)
 			}
 		}
-		if !found {
-			t.Errorf("%s register block INTE-016 missing: %+v", tier, rep.RegisterBlocks)
+		dup := false
+		for _, x := range rep.Findings {
+			dup = dup || x.RuleID == "INTE-016"
+		}
+		if !dup {
+			t.Errorf("%s: INTE-016 is no longer a finding", tier)
 		}
 		if len(rep.Buckets) == 0 {
 			t.Error("no exception buckets")
@@ -583,7 +592,7 @@ func TestRuleTablesLoad(t *testing.T) {
 	if cur == nil || cur.Employee == nil || *cur.Employee != 25 || fmt.Sprint(cur.DeductionMonths) != "[6 12]" {
 		t.Errorf("MH LWF %+v", cur)
 	}
-	if lp := ruleLeaveFor("Karnataka"); lp == nil || lp.EarnedLeave == nil || *lp.EarnedLeave != 18 {
+	if lp := ruleLeaveFor("Karnataka"); lp == nil || lp.DaysPerLeaveDay != "20" || !lp.ActVerified {
 		t.Errorf("KA leave %+v", lp)
 	}
 	if n := ruleNFHFor("Karnataka"); n == nil || len(n.FixedDates) == 0 {

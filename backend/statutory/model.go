@@ -135,6 +135,11 @@ type rowCtx struct {
 	eventType string // fine | damage | advance (event rows)
 	acc       *workforce.Accident
 	serial    int
+	// Day rows (an attendance card or attendance-cum-wage slip printing one
+	// row per day of the month, day_rows.go): the day of the row's left and
+	// right halves (0 = no such day), and whether the row starts a worker.
+	day, day2 int
+	first     bool
 }
 
 func (rc rowCtx) code() string {
@@ -148,9 +153,9 @@ func (rc rowCtx) code() string {
 }
 
 func perEmployeeBinding(b string) bool {
-	for _, p := range []string{"emp.", "month.", "earn.", "deduct.", "leave.", "calc.total_", "calc.basic_da", "calc.age", "calc.name_address",
+	for _, p := range []string{"emp.", "month.", "earn.", "deduct.", "leave.", "day.", "day2.", "calc.total_", "calc.basic_da", "calc.age", "calc.name_address",
 		"calc.period_wages", "calc.ot_hours_wages", "mat.", "rate.", "bonus.", "calc.allowances", "calc.home_state_district",
-		"calc.displacement_paid", "calc.journey_paid", "calc.year_", "calc.cal_year_", "op."} {
+		"calc.displacement_paid", "calc.journey_paid", "calc.year_", "calc.cal_year_", "calc.leave_", "op."} {
 		if strings.HasPrefix(b, p) {
 			return true
 		}
@@ -190,13 +195,17 @@ func newResolver(req workforce.RenderRequest) (*resolver, error) {
 }
 
 // header resolves a header-block binding (loc.*, org.*, calc.period*).
-func (r *resolver) header(b string) (string, int) {
+func (r *resolver) headerRaw(b string) (string, int) {
 	loc, org := r.req.Location, r.req.Org
 	switch {
 	case b == "calc.period":
 		return r.periodTxt, resOK
 	case b == "calc.period_from" && r.year == 0, b == "calc.period_to" && r.year == 0, b == "calc.period_from_to" && r.year == 0:
 		return "", resBlank
+	case b == "calc.period_year" && r.year == 0:
+		return "", resBlank
+	case b == "calc.period_year":
+		return strconv.Itoa(r.year), resOK
 	case b == "calc.period_from":
 		return fmt.Sprintf("01-%02d-%04d", int(r.month), r.year), resOK
 	case b == "calc.period_to":
@@ -209,6 +218,13 @@ func (r *resolver) header(b string) (string, int) {
 		return r.countGender("F"), resOK
 	case b == "loc.name_address":
 		return joinNonEmpty(", ", loc.Name, loc.Address), resOK
+	case b == "loc.establishment":
+		// "Name of the establishment": the employer's name (the client's
+		// legal name for a consultant, employerOrg in platform), with the
+		// place when it is a separate site label.
+		return establishmentName(org.Name, loc.Name), resOK
+	case b == "loc.establishment_address":
+		return joinNonEmpty(", ", establishmentName(org.Name, loc.Name), loc.Address), resOK
 	case strings.HasPrefix(b, "loc.registrations."):
 		return loc.Registrations[strings.TrimPrefix(b, "loc.registrations.")], resOK
 	case strings.HasPrefix(b, "loc."):
@@ -312,7 +328,7 @@ func joinNonEmpty(sep string, parts ...string) string {
 }
 
 // cell resolves a column binding for one data row.
-func (r *resolver) cell(b string, rc rowCtx) (string, int) {
+func (r *resolver) cellRaw(b string, rc rowCtx) (string, int) {
 	switch {
 	case b == "":
 		return "", resBlank
@@ -360,30 +376,45 @@ func (r *resolver) cell(b string, rc rowCtx) (string, int) {
 		return "Y", resOK
 	case b == "calc.year_days_worked", b == "calc.year_salary_wage", b == "calc.cal_year_days_worked":
 		return r.yearTotal(b, rc), resOK
+	case b == "calc.leave_wages_paid_in", b == "calc.leave_wages_paid", b == "calc.leave_in_lieu":
+		return r.leavePayment(b, rc)
+	case dayRowBinding(b):
+		return r.dayCell(b, rc)
 	case attTimeRe.MatchString(b):
 		sm := attTimeRe.FindStringSubmatch(b)
 		n, _ := strconv.Atoi(sm[2])
 		if n > r.days || !r.employedOn(rc.emp, n) {
 			return "", resBlank
 		}
+		in, out, timed := "", "", false
+		if rc.month != nil && n <= len(rc.month.InOut) {
+			in, out, timed = strings.Cut(rc.month.InOut[n-1], "-")
+			in, out = strings.TrimSpace(in), strings.TrimSpace(out)
+		}
+		// A day that is not plain present (weekly off, holiday, absence,
+		// leave, half day) shows its mark in the In cell, as a muster roll
+		// does, with the time when one was recorded (a half day worked).
 		if rc.month != nil && n <= len(rc.month.Attendance) {
-			switch rc.month.Attendance[n-1] {
-			case "A", "L", "WO", "H":
-				// not at work that day: no time in or out to record
-				return "", resBlank
+			if mark := rc.month.Attendance[n-1]; mark != "" && mark != "P" {
+				if sm[1] == "in" {
+					if timed && in != "" {
+						return mark + " " + in, resOK
+					}
+					return mark, resOK
+				}
+				if timed {
+					return out, resOK
+				}
+				return "", resBlank // not at work that day: no time out to record
 			}
 		}
-		if rc.month == nil || n > len(rc.month.InOut) {
-			return "", resOK
-		}
-		in, out, ok := strings.Cut(rc.month.InOut[n-1], "-")
-		if !ok {
+		if !timed {
 			return "", resOK
 		}
 		if sm[1] == "in" {
-			return strings.TrimSpace(in), resOK
+			return in, resOK
 		}
-		return strings.TrimSpace(out), resOK
+		return out, resOK
 	case strings.HasPrefix(b, "rate."):
 		if rc.month == nil {
 			return "", resOK
@@ -401,6 +432,9 @@ func (r *resolver) cell(b string, rc rowCtx) (string, int) {
 			return "", resOK
 		}
 		p := strings.Split(b, ".")
+		if v, ok := leaveTaken(rc.month, p[1], p[2]); ok {
+			return v, resOK
+		}
 		return leaveAccount(rc.month, p[1], p[2]), resOK
 	case b == "calc.age":
 		return r.age(rc), resOK
@@ -580,9 +614,9 @@ func (r *resolver) knownColumnBinding(b string) bool {
 		b == "calc.period_wages", b == "calc.ot_hours_wages", b == "calc.count_men", b == "calc.count_women",
 		b == "acc.shift_dept_occupation", b == "calc.period_from_to", b == "calc.allowances", b == "calc.home_state_district",
 		b == "calc.displacement_paid", b == "calc.journey_paid", b == "calc.year_days_worked", b == "calc.year_salary_wage",
-		b == "calc.cal_year_days_worked":
+		b == "calc.cal_year_days_worked", b == "calc.leave_wages_paid_in", b == "calc.leave_wages_paid", b == "calc.leave_in_lieu":
 		return true
-	case isSignBinding(b), attDayRe.MatchString(b), attTimeRe.MatchString(b), b == blankByDesign:
+	case isSignBinding(b), attDayRe.MatchString(b), attTimeRe.MatchString(b), b == blankByDesign, dayRowBinding(b):
 		return true
 	case strings.HasPrefix(b, "op."):
 		return knownOp(b)
@@ -593,7 +627,7 @@ func (r *resolver) knownColumnBinding(b string) bool {
 		return ok
 	case strings.HasPrefix(b, "leave.") && strings.Count(b, ".") == 2:
 		p := strings.Split(b, ".")
-		return p[1] != "" && (p[2] == "opening" || p[2] == "earned" || p[2] == "closing")
+		return p[1] != "" && (p[2] == "opening" || p[2] == "earned" || p[2] == "closing" || p[2] == "availed" || p[2] == "dates" || p[2] == "from" || p[2] == "to")
 	case strings.HasPrefix(b, "acc."):
 		_, ok := jsonField(workforce.Accident{}, strings.TrimPrefix(b, "acc."))
 		return ok
@@ -1064,8 +1098,23 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 		for _, c := range e.Columns {
 			hasMat = hasMat || strings.HasPrefix(c.Binding, "mat.")
 		}
+		rows, split := dayRowCounts(e, res.days)
 		for _, b := range bases {
-			ctxs = append(ctxs, rowCtx{emp: b.emp, month: b.month})
+			if rows > 0 { // one row per day of the month (day_rows.go)
+				for d := 1; d <= rows; d++ {
+					rc := rowCtx{emp: b.emp, month: b.month, first: d == 1}
+					if split == 0 || d <= split {
+						rc.day = d
+					}
+					if split > 0 && split+d <= res.days {
+						rc.day2 = split + d
+					}
+					ctxs = append(ctxs, rc)
+					refs = append(refs, b.code)
+				}
+				continue
+			}
+			ctxs = append(ctxs, rowCtx{emp: b.emp, month: b.month, first: true})
 			refs = append(refs, b.code)
 			matCase = matCase || (b.month != nil && b.month.Maternity != nil)
 		}
@@ -1104,7 +1153,7 @@ func buildModel(req workforce.RenderRequest) (*docModel, error) {
 		}
 		m.Rows = append(m.Rows, row)
 		m.RowRef = append(m.RowRef, refs[i])
-		if sectioned {
+		if sectioned && rc.first {
 			m.Sections = append(m.Sections, section{Start: i, Header: resolveHeader(&rc, i == 0), Ref: refs[i]})
 		}
 	}
@@ -1500,4 +1549,71 @@ func isMigrantRegister(e workforce.FormatEntry) bool {
 		}
 	}
 	return false
+}
+
+// establishmentName is the employer's name followed by the site label in
+// brackets ("Acme Retail Pvt Ltd (Bengaluru HQ office)"); either alone when
+// the other is blank or repeats it.
+func establishmentName(employer, site string) string {
+	employer, site = strings.TrimSpace(employer), strings.TrimSpace(site)
+	switch {
+	case employer == "":
+		return site
+	case site == "" || strings.EqualFold(site, employer) || strings.Contains(strings.ToLower(employer), strings.ToLower(site)):
+		return employer
+	case strings.Contains(strings.ToLower(site), strings.ToLower(coreName(employer))):
+		return site // the site label already names the employer
+	}
+	return employer + " (" + site + ")"
+}
+
+// coreName drops a trailing bracketed note ("Acme Ltd (SYNTHETIC)" → "Acme Ltd").
+func coreName(s string) string {
+	s = strings.TrimSpace(s)
+	if i := strings.LastIndex(s, " ("); i > 0 && strings.HasSuffix(s, ")") {
+		return strings.TrimSpace(s[:i])
+	}
+	return s
+}
+
+// leavePayment fills the leave-with-wages register's payment columns:
+//
+//	calc.leave_wages_paid_in  the wage payment date of a month that pays
+//	                          leave wages (earn.leave_wages)
+//	calc.leave_wages_paid     "date / amount" of those leave wages
+//	calc.leave_in_lieu        "date / amount" of leave encashment paid to a
+//	                          worker discharged in the period
+//
+// A month without leave wages, or a worker not discharged in the period, is
+// blank by design; a payment without its date is a missing fact.
+func (r *resolver) leavePayment(b string, rc rowCtx) (string, int) {
+	if rc.month == nil {
+		return "", resOK
+	}
+	paid := func(k string) string {
+		v := strings.TrimSpace(rc.month.Earnings[k])
+		if v == "" || strings.Trim(v, "0.") == "" {
+			return ""
+		}
+		return v
+	}
+	switch b {
+	case "calc.leave_in_lieu":
+		if rc.emp == nil || len(rc.emp.DOL) < 7 || rc.emp.DOL[:7] != fmt.Sprintf("%04d-%02d", r.year, int(r.month)) {
+			return "", resBlank
+		}
+		a := paid("leave_encashment")
+		if a == "" {
+			return "", resBlank
+		}
+		return allOf(" / ", rc.month.PaymentDate, a), resOK
+	}
+	a := paid("leave_wages")
+	if a == "" {
+		return "", resBlank
+	}
+	if b == "calc.leave_wages_paid_in" {
+		return rc.month.PaymentDate, resOK
+	}
+	return allOf(" / ", rc.month.PaymentDate, a), resOK
 }

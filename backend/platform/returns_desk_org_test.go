@@ -158,3 +158,21 @@ func TestAuditLogAcceptsDeskOrg(t *testing.T) {
 		t.Fatal("path-like org id accepted")
 	}
 }
+
+// Workbench files of the desk org: generate used to fail with
+// `invalid workbench artefact id "org_karma_desk"` (500 storage error).
+func TestWorkbenchFilePathAcceptsDeskOrg(t *testing.T) {
+	s := &Server{cfg: Config{DataDir: t.TempDir()}}
+	if _, err := s.wbFilePath(karmaDeskOrgID, "wbd_0123456789abcdef01234567", "wbg_0123456789abcdef01234567"); err != nil {
+		t.Fatalf("desk org refused: %v", err)
+	}
+	for _, ids := range [][3]string{
+		{"org_karma_desk/..", "wbd_0123456789abcdef01234567", "wbg_0123456789abcdef01234567"},
+		{karmaDeskOrgID, "../x", "wbg_0123456789abcdef01234567"},
+		{karmaDeskOrgID, "wbd_0123456789abcdef01234567", "org_karma_desk"},
+	} {
+		if _, err := s.wbFilePath(ids[0], ids[1], ids[2]); err == nil {
+			t.Errorf("%v accepted", ids)
+		}
+	}
+}

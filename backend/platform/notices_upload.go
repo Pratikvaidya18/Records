@@ -61,7 +61,8 @@ func takeNoticeSheets(raw map[string]rawSheet) map[string]rawSheet {
 // noticeTemplateSheets are appended to the input template, with README rows.
 func noticeTemplateSheets() ([]xlsxSheet, [][]string) {
 	var sheets []xlsxSheet
-	readme := [][]string{{}, {"Notices (optional) — notice data for statutory display notices and abstracts. Leave these sheets out or empty if not needed."}}
+	readme := [][]string{{}, {"Notices (optional) — notice data for statutory display notices and abstracts. Leave these sheets out or empty if not needed."},
+		{noticeListRule}}
 	hdr := []string{"location_name"}
 	ex := []string{"Example office"}
 	example := map[string]string{"sphere": "State", "hours_of_work": "09:30 to 18:30", "rest_interval": "13:30 to 14:00", "weekly_holiday": "Sunday",

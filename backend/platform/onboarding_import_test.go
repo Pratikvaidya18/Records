@@ -232,14 +232,14 @@ func TestOnboardingImportErrorsSaveNothingAndReportPerRow(t *testing.T) {
 		t.Fatalf("invalid file %v", m)
 	}
 	text := strings.Join(orgAnyStrings(m["errors"]), "\n")
-	for _, want := range []string{"Duplicate location code found: A1", "Invalid pincode in row 4.", "unknown establishment type \"warehouse\"", "appropriate government must be central or state",
+	for _, want := range []string{`Locations row 3, Location Code: duplicate location code "A1" (also on row 2)`, `Locations row 4, Pincode: pincode "12" is not valid`, "unknown establishment type \"warehouse\"", "appropriate government must be central or state",
 		"Company NOPE is not in the Entities sheet", "Unknown location code ZZ9", "unknown registration key \"gst\""} {
 		if !strings.Contains(text, want) {
 			t.Errorf("missing %q in %s", want, text)
 		}
 	}
 	csv := a.do("GET", "/onboarding/imports/"+m["id"].(string)+"/errors.csv", nil)
-	if csv.Status != 200 || !strings.HasPrefix(string(csv.Body), "sheet,row,column,message") || !strings.Contains(string(csv.Body), "Locations,4,Pincode") {
+	if csv.Status != 200 || !strings.HasPrefix(string(csv.Body), "sheet,row,column,message,code") || !strings.Contains(string(csv.Body), "Locations,4,Pincode") {
 		t.Fatalf("error report %d %s", csv.Status, csv.Body)
 	}
 	if r := a.do("POST", "/onboarding/imports/"+m["id"].(string)+"/commit", nil); r.Status != 409 {
@@ -381,5 +381,28 @@ func TestOnboardingImportAtScaleAndEmployeesAcrossManyLocations(t *testing.T) {
 	t.Log(report)
 	if p := os.Getenv("RECORDS_SCALE_REPORT"); p != "" {
 		_ = os.WriteFile(p, []byte(report), 0o600)
+	}
+}
+
+// A location added on screen keeps no code when its profile is refused; the
+// bulk row with its name and a valid code gives it that code (staging said
+// "already exists with another code", though it had none).
+func TestOnboardingImportAdoptsLocationWithoutCode(t *testing.T) {
+	e := newEnv(t)
+	a := e.client().mustRegister("imp-adopt@example.com")
+	add := orgMustStatus(t, a.do("POST", "/locations", map[string]any{"name": "Synthetic Orphan Two", "state": "Karnataka", "city": "Bengaluru", "pin": "560001", "establishment_types": []string{"shop"}}), 201, "add")
+	id := add["id"].(string)
+	m := a.startImport(importWorkbook(t, nil, [][]string{locRowOf("ORPH2", "Synthetic Orphan Two", "", "560001", "Karnataka", "shop", "")}, nil, nil))
+	if m["status"] != "ready" {
+		t.Fatalf("adopt import %v", m)
+	}
+	orgMustStatus(t, a.do("POST", "/onboarding/imports/"+m["id"].(string)+"/commit", nil), 200, "commit")
+	locs := a.do("GET", "/locations", nil).json(t)["locations"].([]any)
+	if len(locs) != 1 || locs[0].(map[string]any)["id"] != id {
+		t.Fatalf("want the on-screen location adopted, got %v", locs)
+	}
+	loc := a.do("GET", "/locations/"+id+"/profile", nil).json(t)["location"].(map[string]any)
+	if code := loc["profile"].(map[string]any)["code"]; fmt.Sprint(code) != "ORPH2" {
+		t.Fatalf("adopted location code %v", code)
 	}
 }

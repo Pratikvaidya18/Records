@@ -57,7 +57,7 @@ func NumericBinding(b string) bool {
 	case "month":
 		return len(parts) == 2 && numericMonth[parts[1]]
 	case "leave":
-		return ValidBinding(b) && len(parts) >= 2
+		return ValidBinding(b) && len(parts) >= 2 && (len(parts) == 2 || parts[2] == "availed" || leaveAccount[parts[2]])
 	case "rate":
 		return len(parts) == 2 && rateKeys[parts[1]]
 	case "calc":

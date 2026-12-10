@@ -21,6 +21,7 @@ const EXTRA = [
   ['/records/workspace/classic-mapping', 'classic', true],
   ['/records/workspace/runs/:runId', 'RUN01', true],
   ['/records/workspace/locations/:locationId/notice-data', 'notice-data', true],
+  ['/records/workspace/minimum-wage-rates', 'mw-rates', true], // team gaps item 10
   ['/records/shared/:token', 'shared', false], // phase 2 B: public delivery link
   ['/records/help/rules', 'rule-catalogue', false], // public rule catalogue
   ...ORG_ROUTES, // phase 2 A: owner sitemap onboarding screens (org/routes.js)

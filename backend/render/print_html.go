@@ -166,6 +166,11 @@ func PrintHTML(ctx context.Context, doc []byte, plan PrintPlan) ([]byte, PrintIn
 		return nil, info, err
 	}
 	started := time.Now()
+	release, err := acquirePDFSlot(ctx) // pdf_slots.go: bounded Chromium processes
+	if err != nil {
+		return nil, info, err
+	}
+	defer release()
 	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
 	dir, err := os.MkdirTemp("", "records-print-")
@@ -195,13 +200,9 @@ func PrintHTML(ctx context.Context, doc []byte, plan PrintPlan) ([]byte, PrintIn
 	if err := reverifyPinned(eng); err != nil {
 		return nil, info, err
 	}
-	out, err := runGroup(ctx, dir, env, eng.Resolved, chromiumArgs(dir, root)...)
+	pdf, err := printChromium(ctx, eng, dir, env, root) // pdf_slots.go: one retry on a clean exit with no PDF
 	if err != nil {
-		return nil, info, fmt.Errorf("chromium PDF engine failed: %w: %.1000s", err, out)
-	}
-	pdf, err := os.ReadFile(filepath.Join(dir, "draft.pdf"))
-	if err != nil {
-		return nil, info, fmt.Errorf("PDF_MISSING: chromium produced no PDF: %w: %.500s", err, out)
+		return nil, info, err
 	}
 	sizes, fonts, err := VerifyPrintedPDF(pdf, plan)
 	if err != nil {

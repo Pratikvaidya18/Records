@@ -242,16 +242,25 @@ var (
 	earnKeys   = set(workforce.EarningKeys...)
 	deductKeys = set(workforce.DeductionKeys...)
 	leaveKeys  = set("EL", "CL", "SL", "ML", "other")
-	locFields  = set("name", "address", "state", "city", "zone", "pin", "principal_employer", "contractor", "nature_of_work", "headcount", "manager_name")
+	locFields  = set("name", "establishment", "establishment_address", "address", "state", "city", "zone", "pin", "principal_employer", "contractor", "nature_of_work", "headcount", "manager_name")
 	calcKeys   = set("serial", "period", "total_earnings", "total_deductions", "basic_da",
 		"age", "age_sex", "name_address", "period_from", "period_to", "period_wages", "ot_hours_wages", "count_men", "count_women",
 		"period_from_to", "allowances", "home_state_district", "displacement_paid", "journey_paid",
-		"year_days_worked", "year_salary_wage", "cal_year_days_worked")
+		"year_days_worked", "year_salary_wage", "cal_year_days_worked", "period_year",
+		"leave_wages_paid_in", "leave_wages_paid", "leave_in_lieu")
 	eventKinds  = set("fines", "damages", "advances", "recoveries")
 	eventFields = set("date", "amount", "particulars", "installment", "showed_cause", "heard_by", "first_recovery", "last_recovery", "repaid", "realised_on",
 		"date_amount", "particulars_date", "type")
 	rateKeys     = set("basic", "da", "allowances")
 	leaveAccount = set("opening", "earned", "closing")
+	// leaveTaken are the leave facts read from the month's day marks:
+	// days availed, the dates as ranges, and the spell starts / ends. The
+	// type may also be "all" (any leave).
+	leaveTaken = set("availed", "dates", "from", "to")
+	// dayRowFields: a day-row card prints one row per day of the month
+	// (statutory/day_rows.go); day.* is the row's day, day2.* the right half
+	// of a two-up card (days 16-31).
+	dayRowFields = set("date", "in", "out", "mark")
 	bonusFields  = set("accounting_year", "eligible", "percentage", "amount", "puja_interim_paid", "net_payable", "payment_date", "remarks")
 	accFields    = set("notice_date", "notice_time", "date", "time", "place", "cause", "nature", "activity", "shift", "notice_by", "witnesses",
 		"report_date", "return_date", "days_absent", "shift_dept_occupation")
@@ -293,6 +302,8 @@ func ValidBinding(b string) bool {
 	}
 	parts := strings.Split(b, ".")
 	switch parts[0] {
+	case "day", "day2": // day rows (attendance-cum-wage slip): the row's day
+		return len(parts) == 2 && dayRowFields[parts[1]]
 	case "emp":
 		return len(parts) == 2 && empFields[parts[1]]
 	case "month":
@@ -302,7 +313,8 @@ func ValidBinding(b string) bool {
 	case "deduct":
 		return len(parts) == 2 && deductKeys[parts[1]]
 	case "leave":
-		return (len(parts) == 2 && leaveKeys[parts[1]]) || (len(parts) == 3 && leaveKeys[parts[1]] && leaveAccount[parts[2]])
+		return (len(parts) == 2 && leaveKeys[parts[1]]) || (len(parts) == 3 && leaveKeys[parts[1]] && (leaveAccount[parts[2]] || leaveTaken[parts[2]])) ||
+			(len(parts) == 3 && (parts[1] == "all" || parts[1] == "authorised") && leaveTaken[parts[2]])
 	case "rate":
 		return len(parts) == 2 && rateKeys[parts[1]]
 	case "bonus":

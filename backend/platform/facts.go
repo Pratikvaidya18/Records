@@ -42,6 +42,8 @@ var earningLabels = map[string]string{
 	"arrears": "Arrears", "incentive": "Incentive", "leave_encashment": "Leave encashment", "washing_allowance": "Washing allowance",
 	"medical_allowance": "Medical allowance", "maternity_benefit": "Maternity benefit", "subsistence_allowance": "Subsistence allowance",
 	"service_weightage": "Service weightage", "concessional_supply": "Concessional supply", "leave_wages": "Leave wages",
+	"gratuity": "Gratuity paid", "night_shift_allowance": "Night shift allowance",
+	"rest_day_wages": "Wages for work on a rest day", "holiday_wages": "Wages for work on a holiday",
 }
 
 var deductionLabels = map[string]string{

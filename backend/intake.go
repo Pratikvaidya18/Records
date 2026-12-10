@@ -134,7 +134,7 @@ func discoverIntake(w http.ResponseWriter, r *http.Request) {
 	if r.MultipartForm != nil {
 		defer r.MultipartForm.RemoveAll()
 	}
-	client, period := r.FormValue("client_id"), r.FormValue("period")
+	client, period := requestClient(r), r.FormValue("period")
 	if !scopeRE.MatchString(client) || !validPeriod(period) {
 		fail(w, 400, "client_id and explicit reporting period YYYY-MM required")
 		return

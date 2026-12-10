@@ -31,18 +31,19 @@ func (s *Server) SetReturnGenerator(g workforce.ReturnGenerator) { s.retgen = g 
 // returnGeneration is the stored record of the latest generation for one
 // return item (artefact returns/<org>/<ret>/latest.json).
 type returnGeneration struct {
-	GenerationID string                       `json:"generation_id"`
-	ReturnID     string                       `json:"return_id"`
-	OrgID        string                       `json:"org_id"`
-	LocationID   string                       `json:"location_id"`
-	Period       string                       `json:"period"`
-	RuleKey      string                       `json:"rule_key"`
-	DatasetID    string                       `json:"dataset_id"`
-	DatasetName  string                       `json:"dataset_name"`
-	EPFCeiling   string                       `json:"epf_ceiling,omitempty"`
-	CreatedAt    time.Time                    `json:"created_at"`
-	CreatedBy    string                       `json:"created_by"`
-	Result       workforce.ReturnOutputResult `json:"result"`
+	GenerationID  string                       `json:"generation_id"`
+	ReturnID      string                       `json:"return_id"`
+	OrgID         string                       `json:"org_id"`
+	LocationID    string                       `json:"location_id"`
+	Period        string                       `json:"period"`
+	RuleKey       string                       `json:"rule_key"`
+	DatasetID     string                       `json:"dataset_id"`
+	DatasetName   string                       `json:"dataset_name"`
+	EPFCeiling    string                       `json:"epf_ceiling,omitempty"`
+	EPFWagesBasis string                       `json:"epf_wages_basis,omitempty"`
+	CreatedAt     time.Time                    `json:"created_at"`
+	CreatedBy     string                       `json:"created_by"`
+	Result        workforce.ReturnOutputResult `json:"result"`
 }
 
 func returnArtifact(orgID, retID, genID, name string) string {
@@ -98,15 +99,19 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 		return errf(http.StatusNotImplemented, "returns_generation_unavailable", "return file generation is not available in this build")
 	}
 	var in struct {
-		DatasetID  string `json:"dataset_id"`
-		EPFCeiling string `json:"epf_ceiling"`
+		DatasetID     string `json:"dataset_id"`
+		EPFCeiling    string `json:"epf_ceiling"`
+		EPFWagesBasis string `json:"epf_wages_basis"` // "" / basic_da (default) or code_2y (returnsout/ecr.go)
 	}
 	if r.ContentLength != 0 {
 		if e := decodeJSON(r, &in); e != nil {
 			return e
 		}
 	}
-	in.DatasetID, in.EPFCeiling = strings.TrimSpace(in.DatasetID), strings.TrimSpace(in.EPFCeiling)
+	in.DatasetID, in.EPFCeiling, in.EPFWagesBasis = strings.TrimSpace(in.DatasetID), strings.TrimSpace(in.EPFCeiling), strings.TrimSpace(in.EPFWagesBasis)
+	if in.EPFWagesBasis == "basic_da" {
+		in.EPFWagesBasis = ""
+	}
 	item, e := s.findReturn(a, p["id"])
 	if e != nil {
 		return e
@@ -127,11 +132,19 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 		if len(list) == 0 {
 			return errf(http.StatusUnprocessableEntity, "no_dataset", "the organisation has no dataset; load the sample or upload data first")
 		}
-		ds = defaultReturnDataset(list, item.LocationID, item.Period)
+		var found bool
+		if ds, found = defaultReturnDataset(list, item.LocationID, item.Period); !found {
+			return errf(http.StatusUnprocessableEntity, "no_dataset_for_location", "no dataset holds data for this location; upload its employees and wages first (another location's data is not used)")
+		}
 	} else {
 		var err error
 		if ds, err = s.repo.Dataset(a.Org.ID, in.DatasetID); err != nil {
 			return repoErr(err)
+		}
+		if !datasetHoldsLocation(ds, item.LocationID) {
+			// The dataset may belong to another client of the organisation:
+			// its name is not echoed (team finding: data leak).
+			return errf(http.StatusUnprocessableEntity, "dataset_location_mismatch", "the chosen dataset holds no data for this location; pick a dataset that does")
 		}
 	}
 	loc, err := s.repo.Location(a.Org.ID, item.LocationID)
@@ -155,7 +168,7 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 	ctx, cancel := context.WithTimeout(r.Context(), 90*time.Second)
 	defer cancel()
 	req := workforce.ReturnOutputRequest{Return: *item, RuleKey: key, Org: org, Location: loc,
-		Dataset: filterDataset(ds, []workforce.Location{loc}, nil), EPFCeiling: in.EPFCeiling, PreparedAt: s.now(),
+		Dataset: filterDataset(ds, []workforce.Location{loc}, nil), EPFCeiling: in.EPFCeiling, EPFWagesBasis: in.EPFWagesBasis, PreparedAt: s.now(),
 		Entry: publishedReturnLayout(s.libFor(a.Org.ID), *item)}
 	if e := s.returnCreditGate(a); e != nil { // phase 2: credits orgs (admin_credits.go)
 		return e
@@ -168,8 +181,8 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 		}
 		return errf(http.StatusInternalServerError, "generation_failed", "the return file could not be generated: %s", truncate(gerr.Error(), 300))
 	}
-	gen := returnGeneration{GenerationID: generationID(a.Org.ID, item.ID, ds.ID, in.EPFCeiling), ReturnID: item.ID, OrgID: a.Org.ID,
-		LocationID: item.LocationID, Period: item.Period, RuleKey: key, DatasetID: ds.ID, DatasetName: ds.Name, EPFCeiling: in.EPFCeiling,
+	gen := returnGeneration{GenerationID: generationID(a.Org.ID, item.ID, ds.ID, in.EPFCeiling+genBasisKey(in.EPFWagesBasis)), ReturnID: item.ID, OrgID: a.Org.ID,
+		LocationID: item.LocationID, Period: item.Period, RuleKey: key, DatasetID: ds.ID, DatasetName: ds.Name, EPFCeiling: in.EPFCeiling, EPFWagesBasis: in.EPFWagesBasis,
 		CreatedAt: s.now(), CreatedBy: a.User.ID, Result: *res}
 	s.returnsMu.Lock()
 	defer s.returnsMu.Unlock()
@@ -315,18 +328,49 @@ func (s *Server) handleReturnFile(w http.ResponseWriter, r *http.Request, p para
 
 // defaultReturnDataset picks, newest first (ListDatasets is ordered by
 // creation time), the dataset holding month records for the item's location
-// and period; failing that the newest with any record for the location;
-// failing that the newest dataset. An upload covering one site must not hide
-// the dataset that holds another site's wages.
-func defaultReturnDataset(list []workforce.Dataset, locationID, period string) workforce.Dataset {
+// and period; failing that the newest with any record for the location. An
+// upload covering one site must not hide the dataset that holds another
+// site's wages. ok is false when no dataset holds the location: the return
+// must not be prepared from another location's data (it printed empty files
+// marked ready_with_warnings).
+func defaultReturnDataset(list []workforce.Dataset, locationID, period string) (workforce.Dataset, bool) {
 	for _, exact := range []bool{true, false} {
 		for i := len(list) - 1; i >= 0; i-- {
 			for _, m := range list[i].Months {
 				if m.LocationID == locationID && (!exact || m.Period == period) {
-					return list[i]
+					return list[i], true
 				}
 			}
 		}
 	}
-	return list[len(list)-1]
+	for i := len(list) - 1; i >= 0; i-- {
+		if datasetHoldsLocation(list[i], locationID) {
+			return list[i], true
+		}
+	}
+	return workforce.Dataset{}, false
+}
+
+// datasetHoldsLocation: a month record or an employee at the location.
+func datasetHoldsLocation(ds workforce.Dataset, locationID string) bool {
+	for _, m := range ds.Months {
+		if m.LocationID == locationID {
+			return true
+		}
+	}
+	for _, e := range ds.Employees {
+		if e.LocationID == locationID {
+			return true
+		}
+	}
+	return false
+}
+
+// genBasisKey keeps a code_2y ECR apart from the default one in the
+// generation id; the default adds nothing, so existing ids are unchanged.
+func genBasisKey(b string) string {
+	if b == "" {
+		return ""
+	}
+	return "|" + b
 }

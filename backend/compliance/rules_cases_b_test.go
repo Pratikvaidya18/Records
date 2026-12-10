@@ -66,8 +66,15 @@ var rcRcases3 = []rcase{
 
 	// ---------- deductions and fines ----------
 	{"DED-001", "2000 of 40000", rcNoop, "pass"},
-	{"DED-001", "exactly 50%: 20000 of 40000", rcDed(0, "other", "18000.00"), "pass"},
-	{"DED-001", "20000.01 of 40000", rcDed(0, "other", "18000.01"), "fail"},
+	// Under the Code the base is s.2(y) wages (basic 30000 + DA 2000; HRA 8000
+	// is an exclusion within 50%), not the 40000 gross.
+	{"DED-001", "exactly 50% of s.2(y) wages: 16000 of 32000", rcDed(0, "other", "14000.00"), "pass"},
+	{"DED-001", "16000.01 of 32000 (carry the excess forward)", rcDed(0, "other", "14000.01"), "fail"},
+	{"DED-001", "Oct 2025 (Payment of Wages Act): 20000 of 40000 gross", rcSetM(0, func(m *workforce.MonthRecord) {
+		*m = rcRMonth("E1", "2025-10")
+		m.Deductions["other"] = "18000.00"
+		rcRFix(m)
+	}), "pass"},
 	{"DED-001", "Oct 2025: 70% with society deductions (75% limit)", rcSetM(0, func(m *workforce.MonthRecord) {
 		*m = rcRMonth("E1", "2025-10")
 		m.Deductions["society"] = "26000.00"
@@ -315,16 +322,19 @@ var rcRcases3 = []rcase{
 	{"LEAV-082", "Lakshadweep has none", rcBoth(rcSetL(func(l *workforce.Location) { l.State = "Lakshadweep" }), rcSetM(0, func(m *workforce.MonthRecord) { m.LeaveOpening, m.LeaveEarned, m.LeaveClosing = "10", "1.5", "11.5" })), "fail"},
 	{"LEAV-083", "closing 11.5", rcSetM(0, func(m *workforce.MonthRecord) { m.LeaveOpening, m.LeaveEarned, m.LeaveClosing = "10", "1.5", "11.5" }), "pass"},
 	{"LEAV-083", "closing −1", rcSetM(0, func(m *workforce.MonthRecord) { m.LeaveOpening, m.LeaveEarned, m.LeaveClosing = "0", "0", "-1" }), "fail"},
-	{"LEAV-084", "KA 18 a year: 1.5 a month", rcSetM(0, func(m *workforce.MonthRecord) { m.LeaveOpening, m.LeaveEarned, m.LeaveClosing = "10", "1.5", "11.5" }), "pass"},
-	{"LEAV-084", "KA 1.0 a month", rcSetM(0, func(m *workforce.MonthRecord) { m.LeaveOpening, m.LeaveEarned, m.LeaveClosing = "10", "1", "11" }), "fail"},
+	{"LEAV-084", "Punjab 25 days worked, 1 credited (1 per 20)", rcStateLeave("Punjab", "25", "1"), "pass"},
+	{"LEAV-084", "Punjab 25 days worked, 0.5 credited", rcStateLeave("Punjab", "25", "0.5"), "fail"},
 	{"LEAV-085", "encashment on exit", rcBoth(rcEarn(0, "leave_encashment", "5000.00"), rcSetE(0, func(e *workforce.Employee) { e.DOL = "2026-08-31" })), "pass"},
 	{"LEAV-085", "encashment without exit or window", rcEarn(0, "leave_encashment", "5000.00"), "fail"},
 	{"LEAV-086", "encashment in July only", rcBoth(rcTwoMonths, rcEarn(2, "leave_encashment", "5000.00")), "pass"},
 	{"LEAV-086", "encashment in July and August", rcBoth(rcTwoMonths, rcEarn(0, "leave_encashment", "5000.00"), rcEarn(2, "leave_encashment", "5000.00")), "fail"},
-	{"STAT-106", "KA 25 days worked → 1 day", rcSetM(0, func(m *workforce.MonthRecord) { m.LeaveOpening, m.LeaveEarned, m.LeaveClosing = "10", "1.5", "11.5" }), "pass"},
-	{"STAT-106", "KA 25 days worked, 0.5 credited", rcSetM(0, func(m *workforce.MonthRecord) { m.LeaveOpening, m.LeaveEarned, m.LeaveClosing = "10", "0.5", "10.5" }), "fail"},
-	{"STAT-107", "MH shop 1.75 a month", rcBoth(rcSetL(func(l *workforce.Location) { l.State = "Maharashtra" }), rcSetM(0, func(m *workforce.MonthRecord) { m.LeaveOpening, m.LeaveEarned, m.LeaveClosing = "10", "1.75", "11.75" })), "pass"},
-	{"STAT-107", "MH shop 1.5 a month", rcBoth(rcSetL(func(l *workforce.Location) { l.State = "Maharashtra" }), rcSetM(0, func(m *workforce.MonthRecord) { m.LeaveOpening, m.LeaveEarned, m.LeaveClosing = "10", "1.5", "11.5" })), "fail"},
+	{"STAT-106", "KA 25 days worked → 1 day", rcStateLeave("Karnataka", "25", "1.5"), "pass"},
+	{"STAT-106", "KA 25 days worked, 0.5 credited", rcStateLeave("Karnataka", "25", "0.5"), "fail"},
+	{"STAT-107", "MH shop 25 days worked, 1 credited", rcMHLeave("25", "1"), "pass"},
+	{"STAT-107", "MH shop 25 days worked, 0.5 credited", rcMHLeave("25", "0.5"), "fail"},
+	{"STAT-107", "MH shop 40 days worked, 2 credited", rcMHLeave("40", "2"), "pass"},
+	{"STAT-107", "MH shop 40 days worked, 1 credited", rcMHLeave("40", "1"), "fail"},
+	{"STAT-107", "MH shop 25 days worked, leave earned blank", rcMHLeave("25", ""), "fail"},
 	{"LEAVE-002", "factory 25 days → 1.5 ≥ 1", rcBoth(rcToFactory, rcSetM(0, func(m *workforce.MonthRecord) { m.LeaveOpening, m.LeaveEarned, m.LeaveClosing = "10", "1.5", "11.5" })), "pass"},
 	{"LEAVE-002", "factory 25 days → 0", rcBoth(rcToFactory, rcSetM(0, func(m *workforce.MonthRecord) { m.LeaveOpening, m.LeaveEarned, m.LeaveClosing = "10", "0", "10" })), "fail"},
 	{"LEAVE-003", "factory balance 30", rcBoth(rcToFactory, rcSetM(0, func(m *workforce.MonthRecord) { m.LeaveOpening, m.LeaveEarned, m.LeaveClosing = "28.5", "1.5", "30" })), "pass"},

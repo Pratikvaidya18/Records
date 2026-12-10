@@ -305,7 +305,7 @@ var rulesMasterEnums = map[string][]string{
 
 var rulesMasterDates = map[string]bool{"effective_from": true, "effective_to": true, "approved_on": true}
 var rulesMasterNumbers = map[string]bool{"esi_wage_ceiling": true, "esi_emp_rate": true, "esi_er_rate": true, "pf_emp_rate": true, "pf_er_rate": true,
-	"pf_eps_rate": true, "pf_ceiling": true, "bonus_min_percent": true, "bonus_max_percent": true, "wage_payment_due_day": true, "ot_rate_multiplier": true,
+	"pf_eps_rate": true, "pf_ceiling": true, "bonus_min_percent": true, "bonus_max_percent": true, "wage_payment_due_day": true, "ot_rate_multiplier": true, "rest_day_pay_multiplier": true, "holiday_pay_multiplier": true,
 	"mw_rate_daily": true, "mw_rate_monthly": true}
 
 // validateMasterRows checks required columns, enumerations, dates and numbers.
@@ -430,6 +430,22 @@ func (s *Server) handleGetMaster(w http.ResponseWriter, r *http.Request, p param
 		return errf(http.StatusNotFound, "not_found", "unknown master %q", name)
 	}
 	out := map[string]any{"name": name, "sheet": masterSheet(name), "columns": masterColumns(t), "required": rulesMasterRequired[name], "rows": typedToRows(name, &m)}
+	if name == "mw_rates" { // team gaps item 10: derived rates, zones, change log
+		out["rows"] = mwRateRowsView(m.MWRates)
+		out["zones"] = compliance.MWZonedStates(m.MWRates)
+		out["days_per_month"] = compliance.MWDaysPerMonth
+		log := make([]workforce.MasterChange, 0, len(m.MWRatesLog))
+		for i := len(m.MWRatesLog) - 1; i >= 0; i-- { // newest first, without the removed tables
+			c := m.MWRatesLog[i]
+			c.Previous = nil
+			log = append(log, c)
+		}
+		out["log"] = log
+		out["can_edit"] = a.can("organization.manage")
+		// locations whose notices print entered wage rows instead of these rates
+		out["entered_wage_rate_locations"] = s.enteredWageRateLocations(a)
+		out["entered_rule"] = noticeListRule
+	}
 	if name == "mw_rates" && r.URL.Query().Get("seed") == "1" {
 		state := r.URL.Query().Get("state")
 		if state == "" {
@@ -461,9 +477,13 @@ func (s *Server) handlePutMaster(w http.ResponseWriter, r *http.Request, p param
 	}
 	var req struct {
 		Rows []map[string]string `json:"rows"`
+		Mode string              `json:"mode"` // mw_rates: add (default) | replace
 	}
 	if e := decodeJSON(r, &req); e != nil {
 		return e
+	}
+	if name == "mw_rates" {
+		return s.saveMWRates(w, a, req.Rows, req.Mode, "")
 	}
 	return s.saveMaster(w, a, name, req.Rows)
 }
@@ -598,6 +618,9 @@ func (s *Server) handleUploadMaster(w http.ResponseWriter, r *http.Request, p pa
 			rows = append(rows, row)
 		}
 	}
+	if name == "mw_rates" {
+		return s.saveMWRates(w, a, rows, r.URL.Query().Get("mode"), filepath.Base(fh.Filename))
+	}
 	return s.saveMaster(w, a, name, rows)
 }
 
@@ -616,6 +639,10 @@ type bundleCheckSnapshot struct {
 	premium          []workforce.Finding
 	premiumEntitled  bool
 	premiumAvailable bool
+	// incomplete: the free-tier checks did not complete (the run failed or
+	// a rule stopped on an internal error). Registers still print, and
+	// their footer says the checks did not complete.
+	incomplete bool
 }
 
 var rulesBundleBlockCache sync.Map // bundle id → bundleCheckSnapshot
@@ -642,6 +669,9 @@ func (s *Server) bundleChecks(b Bundle) bundleCheckSnapshot {
 		if err == nil {
 			snap.blocks = append(append([]workforce.RuleBlock{}, rep.StopRunBy...), rep.RegisterBlocks...)
 			snap.free = rep.Findings
+			snap.incomplete = len(rep.Incomplete) > 0
+		} else {
+			snap.incomplete = true
 		}
 		// Premium (or higher) entitlement: count the same tier the Premium
 		// Advisory Report uses. A failed or unavailable run leaves
@@ -740,6 +770,25 @@ func withAdvisoryFooter(warn string, findings []workforce.Finding, locationID, p
 	return line + " " + warn
 }
 
+// advisoryIncompleteLine is the formal footer sentence when the checks did
+// not complete. It carries no check code.
+const advisoryIncompleteLine = "The validation checks for this data did not complete. Refer to the Advisory Report."
+
+// withIncompleteFooter appends advisoryIncompleteLine when incomplete.
+func withIncompleteFooter(warn string, incomplete bool) string {
+	if !incomplete {
+		return warn
+	}
+	if strings.TrimSpace(warn) == "" {
+		return advisoryIncompleteLine
+	}
+	if strings.Contains(warn, "Refer to the") {
+		// The observation line already names the report.
+		return warn + " " + strings.TrimSuffix(advisoryIncompleteLine, " Refer to the Advisory Report.")
+	}
+	return warn + " " + advisoryIncompleteLine
+}
+
 // isDataAnomaly is an identity or duplicate check: employee code, name,
 // UAN length, UAN or bank duplication. It is an anomaly on the advisory.
 // It does not stop a register.
@@ -758,12 +807,19 @@ func isDataAnomaly(code string) bool {
 		if r.Family == "identity_master" {
 			return true
 		}
-		switch r.ID {
-		case "PF-055", "PF-056", "DQ-011", "DQ-015", "PAYM-046":
+		if r.Flags.AdvisoryOnly {
 			return true
 		}
 	}
 	return false
+}
+
+// blockWithholds is the register-withholding decision for one block. The
+// engine sets Withholds from the catalogue (flags.withholds_register) and
+// any published overlay; a block built elsewhere is decided by the same
+// catalogue flag. Every other register-blocking flag is advisory.
+func blockWithholds(h workforce.RuleBlock) bool {
+	return h.Withholds || compliance.WithholdsRegister(h.RuleID)
 }
 
 func registerBlockDecision(hits []workforce.RuleBlock, printAnyway bool) (string, error) {
@@ -777,7 +833,10 @@ func registerBlockDecision(hits []workforce.RuleBlock, printAnyway bool) (string
 			continue
 		}
 		seen[h.RuleID+h.Employee] = true
-		if !h.Statutory || isDataAnomaly(h.RuleID) {
+		// A missing employee name (INTE-002) withholds the register unless
+		// the produce step was set to print anyway: a register must not print
+		// a worker without a name. The engine decides from the catalogue.
+		if !blockWithholds(h) {
 			continue
 		}
 		msg := h.RuleID + ": " + h.Message

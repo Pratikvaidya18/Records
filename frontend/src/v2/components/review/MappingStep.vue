@@ -14,7 +14,10 @@
 import LocationPicker from '../LocationPicker.vue'; // phase 2 A: typeahead
 import {ref, computed, onMounted, nextTick} from 'vue';
 import ApiAlert from '../ApiAlert.vue';
+import PrivacyConsent from '../PrivacyConsent.vue';
+import {NOTICE_VERSION} from '../../privacyNotice.js';
 import RLink from '../RLink.vue';
+import JourneyNext from '../JourneyNext.vue';
 import './review.css';
 import {api} from '../../api.js';
 import {can, P} from '../../nav.js';
@@ -61,13 +64,16 @@ async function loadBatch() {
 }
 onMounted(() => { loadTemplates(); refreshLocations().catch(() => {}); });
 
+const consent = ref(false);
 async function upload() {
   const list = [...(fileInput.value?.files || [])];
-  if (!list.length) return;
+  if (!list.length || !consent.value) return;
   uploading.value = true; error.value = null; issues.value = []; notice.value = '';
   try {
     for (const f of list) {
       const form = new FormData();
+      form.append('consent', 'true');
+      form.append('notice_version', NOTICE_VERSION);
       form.append('file', f);
       if (batch.value) form.append('batch_id', batch.value);
       const v = await api('/mapping/uploads', {method: 'POST', form});
@@ -191,6 +197,17 @@ const needed = computed(() => {
 const neededMet = computed(() => needed.value.filter(k => mappedTargets.value.has(k) || defaults.value[k]));
 const conflicts = computed(() => duplicates.value.size);
 const multi = computed(() => files.value.filter(f => !f.ignored).length > 1);
+const mappingOverlay = computed(() => ({
+  mapping: !sel.value && !files.value.length ? null : {
+    open: counts.value.open,
+    missing: Math.max(0, needed.value.length - neededMet.value.length),
+    conflicts: conflicts.value,
+    locationGaps: locationGaps.value,
+    pendingFile: !sel.value && files.value.some(f => !f.ignored),
+    pendingConvert: Boolean(sel.value) && !result.value,
+    converted: Boolean(result.value),
+  },
+}));
 const body = () => ({mappings: mappings.value, transforms: transforms.value, defaults: Object.fromEntries(Object.entries(defaults.value).filter(([k, v]) => v && !mappedTargets.value.has(k)))});
 
 async function saveDraft() {
@@ -292,14 +309,19 @@ function setLookup(c, text) {
 
 <template>
   <div class="r-stack" data-test="mapping-step" @keydown="onKey">
+    <JourneyNext screen="mapping" :overlay="mappingOverlay" />
     <!-- CL-RUN-05 upload intake -->
     <section class="r-card r-raised" aria-labelledby="mp-in-h">
       <h2 id="mp-in-h">Upload the file you already have</h2>
       <p class="r-small r-muted">Upload the payroll or attendance file you already have. Headings in the synonym list are matched. You only see the ones it does not know.</p>
       <div class="r-row">
         <input ref="fileInput" type="file" accept=".xlsx,.csv,.txt" multiple aria-label="Files to map" data-test="map-file" />
-        <button type="button" class="r-btn r-primary" :disabled="uploading || !can('mapping.write')" @click="upload">{{ uploading ? 'Reading…' : 'Upload and match' }}</button>
       </div>
+      <PrivacyConsent id="r-map-consent" v-model="consent" context="upload" />
+      <div class="r-row">
+        <button type="button" class="r-btn r-primary" :disabled="uploading || !consent || !can('mapping.write')" @click="upload">{{ uploading ? 'Reading…' : 'Upload and match' }}</button>
+      </div>
+      <p v-if="!files.length" class="r-empty" data-test="mapping-empty"><strong>No file to map yet.</strong> Upload the payroll or attendance file you already have. Known headings are matched. You only decide the ones that are not.</p>
       <div v-if="files.length" class="r-stack r-section" data-test="intake-table">
         <article v-for="f in files" :key="f.id" class="r-soft-card" :class="{'r-muted': f.ignored}">
           <strong>{{ f.file_name }}</strong>
@@ -310,7 +332,7 @@ function setLookup(c, text) {
       <div v-if="packStatus" class="r-section r-small" data-test="pack-status">
         <p class="r-muted r-m0">Attendance or accident sheets are optional. A missing one does not stop the wage file.</p>
         <div class="r-row">
-          <span v-for="p in packStatus.packs" :key="p.data_type" class="r-badge" :class="p.status === 'missing' ? 'r-warn' : 'r-ok'">{{ DATA_TYPE_LABEL[p.data_type] }}: {{ p.status }}</span>
+          <span v-for="p in packStatus.packs" :key="p.data_type" class="r-badge" :class="p.status === 'missing' ? 'r-warn' : 'r-ok'">{{ DATA_TYPE_LABEL[p.data_type] }}: {{ p.status === 'not_supplied' ? 'not supplied (optional)' : p.status }}</span>
         </div>
       </div>
     </section>

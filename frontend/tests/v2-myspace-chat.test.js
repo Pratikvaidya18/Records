@@ -108,7 +108,7 @@ test('clarifying question: no location → chips for each location and All locat
   const card = lastAssistant(w);
   expect(card.text()).toContain('Which location');
   const chips = card.findAll('.r-chip').map(b => b.text());
-  expect(chips).toEqual(['Bengaluru HQ office', 'Pune plant', 'Chennai contractor site', 'Gurugram sales office', 'All locations']);
+  expect(chips).toEqual(['Bengaluru HQ office', 'Chennai contractor site', 'Gurugram sales office', 'Pune plant', 'All locations']);
   expect(apiCalls(mock, 'POST', '/applicability')).toHaveLength(0);
   await btn(card, 'Pune plant').trigger('click'); await settle(20);
   expect(JSON.parse(apiCalls(mock, 'POST', '/applicability')[0].body)).toMatchObject({location_ids: ['loc-pune'], inspection: 'pf', period_from: '2026-09'});
@@ -195,7 +195,7 @@ test('sidebar on MySpace: a plain click opens the work inline (source menu); ctr
   // Inspection pack builder → type chips → applicability
   await w.find('.r-nav-item[data-nav=REP02]').trigger('click', {button: 0}); await settle(20);
   await btn(lastAssistant(w), 'PF').trigger('click'); await settle(20);
-  expect(JSON.parse(apiCalls(mock, 'POST', '/applicability').at(-1).body)).toMatchObject({inspection: 'pf', period_from: '2026-09', location_ids: ['loc-blr', 'loc-pune', 'loc-chn', 'loc-ggn']});
+  expect(JSON.parse(apiCalls(mock, 'POST', '/applicability').at(-1).body)).toMatchObject({inspection: 'pf', period_from: '2026-09', location_ids: ['loc-blr', 'loc-chn', 'loc-ggn', 'loc-pune']});
   expect(lastAssistant(w).text()).toContain('Generate bundle');
   w.unmount();
 });

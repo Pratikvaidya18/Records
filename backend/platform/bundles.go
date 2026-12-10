@@ -292,7 +292,42 @@ func registerEmployees(ds workforce.Dataset, allLocs []workforce.Location, loc w
 			emps = append(emps, e)
 		}
 	}
+	// Registers, cards and slips list people in employee-code order
+	// (KD-2 before KD-10), not in the order of the uploaded file.
+	sort.SliceStable(emps, func(i, j int) bool { return codeLess(emps[i].Code, emps[j].Code) })
 	return emps
+}
+
+// codeLess orders employee codes naturally: digit runs compare as numbers.
+func codeLess(a, b string) bool {
+	a, b = strings.ToUpper(strings.TrimSpace(a)), strings.ToUpper(strings.TrimSpace(b))
+	for a != "" && b != "" {
+		da, db := digitRun(a), digitRun(b)
+		if da > 0 && db > 0 {
+			na, nb := strings.TrimLeft(a[:da], "0"), strings.TrimLeft(b[:db], "0")
+			if len(na) != len(nb) {
+				return len(na) < len(nb)
+			}
+			if na != nb {
+				return na < nb
+			}
+			a, b = a[da:], b[db:]
+			continue
+		}
+		if a[0] != b[0] {
+			return a[0] < b[0]
+		}
+		a, b = a[1:], b[1:]
+	}
+	return len(a) < len(b)
+}
+
+func digitRun(s string) int {
+	n := 0
+	for n < len(s) && s[n] >= '0' && s[n] <= '9' {
+		n++
+	}
+	return n
 }
 
 // renderItemFacts applies the register's own filters (trainees) and renders.
@@ -321,8 +356,10 @@ func (s *Server) renderItemFacts(b Bundle, it BundleItem, entry workforce.Format
 		}
 		warn += missingEmployeeNote(missing)
 	}
-	findings, premium := s.bundleChecks(b).footerFindings()
+	snap := s.bundleChecks(b)
+	findings, premium := snap.footerFindings()
 	warn = withAdvisoryFooter(warn, findings, it.LocationID, it.Period, premium)
+	warn = withIncompleteFooter(warn, snap.incomplete)
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	// phase 2 Q: an unchanged item of the previous version is reused by its input hash (bundle_output.go)
@@ -331,7 +368,7 @@ func (s *Server) renderItemFacts(b Bundle, it BundleItem, entry workforce.Format
 	return s.renderOrReuse(govRenderPage(ctx, page), b, it, page, workforce.RenderRequest{ // phase 2 D: builder page setup
 		// phase 2 A: Org is the location's legal employer (entities.go)
 		Entry: entry, Org: s.employerOrg(org, loc), Location: loc, Period: it.Period, Employees: emps, Months: months, History: history,
-		Watermark: s.watermarkFor(b.OrgID), Status: status, PreparedAt: s.now(),
+		Watermark: s.watermarkFor(b.OrgID), Status: status, PreparedAt: s.now(), Signatory: s.signatoryFor(b.OrgID, loc),
 	})
 }
 
@@ -493,7 +530,7 @@ func pickPlaceRows(ds workforce.Dataset, loc workforce.Location, period string, 
 // would print names over empty columns.
 func needsWageRows(e workforce.FormatEntry) bool {
 	month := func(b string) bool {
-		for _, p := range []string{"month.", "att.", "earn.", "deduct.", "leave.", "rate.",
+		for _, p := range []string{"month.", "att.", "day.", "day2.", "earn.", "deduct.", "leave.", "rate.",
 			"calc.total_", "calc.period_wages", "calc.ot_hours_wages", "calc.basic_da", "calc.allowances"} {
 			if strings.HasPrefix(b, p) {
 				return true
@@ -856,13 +893,19 @@ func (s *Server) validationSummary(b Bundle) ([]byte, bool) {
 		}
 	}
 	sub := filterDataset(ds, locs, periods)
+	// The same engine (with the org's validation masters) as bundleChecks,
+	// so the advisory lists the findings the register footer counts.
 	rep, err := safeCall(func() workforce.ValidationReport {
-		return s.comp.Validate(sub, locs, periods, workforce.TierFree)
+		return s.compFor(b.OrgID).Validate(sub, locs, periods, workforce.TierFree)
 	})
 	if err != nil {
-		return nil, false
+		// The checks stopped. The summary and the advisory are still
+		// produced and say so; the registers carry the matching footer.
+		empty := workforce.ValidationReport{Tier: workforce.TierFree, Findings: []workforce.Finding{}, Unchecked: []string{"The mandatory checks stopped on an internal error and did not complete for this bundle scope."}, Parameters: []workforce.ParamUse{}}
+		out, merr := json.MarshalIndent(map[string]any{"tier": "free", "incomplete": true, "note": "Mandatory (free) checks for the bundle scope at the time it was prepared. The checks did not complete.", "report": empty}, "", "  ")
+		return out, merr == nil
 	}
-	out, err := json.MarshalIndent(map[string]any{"tier": "free", "note": "Mandatory (free) checks for the bundle scope at the time it was prepared.", "report": rep}, "", "  ")
+	out, err := json.MarshalIndent(map[string]any{"tier": "free", "incomplete": len(rep.Incomplete) > 0, "note": "Mandatory (free) checks for the bundle scope at the time it was prepared.", "report": rep}, "", "  ")
 	return out, err == nil
 }
 
@@ -991,6 +1034,8 @@ func (s *Server) handleGetBundle(w http.ResponseWriter, r *http.Request, p param
 	}
 	v := bundleView(b)
 	v["review_state"], v["manifest_hash"] = s.bundleReviewState(a, b), bundleManifestHash(b) // phase 2 B (approvals.go)
+	// print_checklist.go (advisory only)
+	v["checklist"], v["print_note"] = s.bundleChecklist(a, b), printBlankNote
 	writeJSON(w, http.StatusOK, v)
 	return nil
 }

@@ -60,6 +60,9 @@ type vctx struct {
 	mwMemo map[string]ruleMWMemo  // ruleMWLookup cache per run
 	// ruleOverlay is e.ruleOverlay for this run (nil = catalogue as embedded).
 	ruleOverlay map[string]RuleOverlay
+	// incomplete names the rules (or legacy tiers) that stopped on an
+	// internal error in this run (guardRule, guardTier).
+	incomplete []string
 }
 
 func (c *vctx) visible(tier string) bool { return tierRank[tier] <= c.tierMax }
@@ -179,13 +182,13 @@ func (e *Engine) Validate(ds workforce.Dataset, locs []workforce.Location, perio
 	}
 
 	c.cur = workforce.TierFree
-	c.freeChecks()
+	c.guardTier(workforce.TierFree, c.freeChecks)
 	c.cur = workforce.TierBasic
-	c.basicChecks()
+	c.guardTier(workforce.TierBasic, c.basicChecks)
 	c.cur = workforce.TierPremium
-	c.premiumChecks()
+	c.guardTier(workforce.TierPremium, c.premiumChecks)
 	c.cur = workforce.TierPlatinum
-	c.platinumChecks()
+	c.guardTier(workforce.TierPlatinum, c.platinumChecks)
 	c.cur = ""
 	c.runCatalogueRules()
 
@@ -203,7 +206,7 @@ func (e *Engine) Validate(ds workforce.Dataset, locs []workforce.Location, perio
 		}
 	}
 
-	c.sameNameFindings()
+	c.guardTier("identity", c.sameNameFindings)
 
 	sort.SliceStable(c.findings, func(a, b int) bool {
 		fa, fb := c.findings[a], c.findings[b]
@@ -256,6 +259,7 @@ func (e *Engine) Validate(ds workforce.Dataset, locs []workforce.Location, perio
 		c.params = []workforce.ParamUse{}
 	}
 	rep.Unchecked, rep.Parameters = c.unchecked, c.params
+	rep.Incomplete = c.incomplete
 	return rep
 }
 
@@ -460,10 +464,18 @@ func (c *vctx) freeChecks() {
 					cnt = add(cnt, mustDec("0.5"))
 				}
 			}
+			// A payroll may count a half day whose other half is paid leave
+			// (HD with a Leave sheet type, not LOP/LWP) as a whole day worked;
+			// both readings are accepted.
+			alt := add(cnt, quo(mustDec(fmt.Sprint(hdPaidHalves(r))), mustDec("2")))
 			fs = nil
-			if cnt.Cmp(dw) != 0 {
-				fs = append(fs, newFinding("FREE_ATTENDANCE_COUNT", p, "error", "days_worked", num(dw), num(cnt),
-					fmt.Sprintf("Days worked %s ≠ attendance count %s (P=1, HD=0.5).", num(dw), num(cnt))))
+			if cnt.Cmp(dw) != 0 && alt.Cmp(dw) != 0 {
+				exp := num(cnt)
+				if alt.Cmp(cnt) != 0 {
+					exp += " or " + num(alt)
+				}
+				fs = append(fs, newFinding("FREE_ATTENDANCE_COUNT", p, "error", "days_worked", num(dw), exp,
+					fmt.Sprintf("Days worked %s ≠ attendance count %s (P=1, HD=0.5; a half day taken as paid leave may count as 1).", num(dw), exp)))
 			}
 			c.done("FREE_ATTENDANCE_COUNT", fs)
 		}
@@ -742,6 +754,31 @@ func (c *vctx) basicChecks() {
 
 }
 
+// codeOTExpected is the OT minimum on the Code-era basis of the OSH&WC
+// (Central) Rules 2026 r.69(3): monthly basic+DA rate ÷ ot.code_daily_divisor
+// (26) ÷ ot.hours_per_day × hours × multiplier. Only for monthly-rated
+// records with basic (and DA) rates, in periods where the parameter is in
+// force.
+func (c *vctx) codeOTExpected(p *prepared, h *big.Rat, mult Param) (*big.Rat, Param, bool) {
+	cp, ok := c.e.reg.Lookup("ot.code_daily_divisor", "Central", "", p.first)
+	if !ok || p.r.RateBasis != "monthly" || p.regime == RegimePreCode {
+		return nil, Param{}, false
+	}
+	hpd, ok := c.e.reg.Lookup("ot.hours_per_day", "Central", "", "9999-12-31")
+	if !ok {
+		return nil, Param{}, false
+	}
+	basic, ok := ruleDec(p.r.Rates["basic"])
+	if !ok {
+		return nil, Param{}, false
+	}
+	if da, ok := ruleDec(p.r.Rates["da"]); ok {
+		basic = add(basic, da)
+	}
+	hourly := quo(quo(basic, mustDec(cp.Value)), mustDec(hpd.Value))
+	return roundHalfUp(mul(mul(h, hourly), mustDec(mult.Value)), 2), cp, true
+}
+
 func joinMoney(rs []*big.Rat) string {
 	var s []string
 	seen := map[string]bool{}
@@ -855,6 +892,14 @@ func (c *vctx) premiumChecks() {
 					f := newFinding("PREM_OT", p, "error", "earn.ot_wages", money(otW), money(exp),
 						fmt.Sprintf("OT wages %s below %s h × hourly %s × %s = %s.", money(otW), num(otH), money(hourly), mult.Value, money(exp)))
 					fs = append(fs, f)
+				} else if code, cp, ok := c.codeOTExpected(p, otH, mult); ok && sub(otW, code).Cmp(mustDec("-1")) < 0 {
+					// OSH&WC (Central) Rules 2026 r.69(3): a monthly-paid worker's
+					// daily wages are 1/26 of the monthly wages. Central rules, used
+					// as interim practice for state-sphere establishments: warning.
+					c.use(cp)
+					fs = append(fs, newFinding("PREM_OT", p, "warning", "earn.ot_wages", money(otW), money(code),
+						fmt.Sprintf("OT wages %s below %s h × hourly %s × %s = %s on the 1/26 daily-wage basis of the OSH&WC (Central) Rules 2026 r.69(3) (monthly basic+DA rate ÷ 26 ÷ %s h).",
+							money(otW), num(otH), money(quo(code, mul(otH, mustDec(mult.Value)))), mult.Value, money(code), hpd.Value)))
 				} else if diff.Cmp(mustDec("1")) > 0 {
 					fs = append(fs, newFinding("PREM_OT", p, "info", "earn.ot_wages", money(otW), money(exp),
 						"OT wages exceed the minimum computed on basic+DA; the employer may use a wider ordinary-rate basis."))
@@ -900,18 +945,17 @@ func (c *vctx) premiumChecks() {
 		}
 
 		// PREM_LEAVE
-		lCount := 0
-		for _, a := range p.r.Attendance {
-			if strings.ToUpper(strings.TrimSpace(a)) == "L" {
-				lCount++
-			}
-		}
-		if hasAttendance(p.r.Attendance) && !p.leaveBad && (lCount > 0 || len(p.leave) > 0) {
+		// Leave on the day marks in half days: L and the client's own leave
+		// marks (CL, SL, EL, LOP…) count a day each, and a half day (HD)
+		// taken as leave on the Leave sheet counts half a day.
+		lHalves := workforce.LeaveHalvesMarked(p.r, false)
+		lDays := big.NewRat(int64(lHalves), 2)
+		if hasAttendance(p.r.Attendance) && !p.leaveBad && (lHalves > 0 || len(p.leave) > 0) {
 			var fs []workforce.Finding
 			if len(p.leave) == 0 {
-				fs = append(fs, newFinding("PREM_LEAVE", p, "warning", "leave_days", "(blank)", fmt.Sprint(lCount), "Attendance shows leave (L) but leave days are not supplied."))
-			} else if s := sumMap(p.leave); s.Cmp(big.NewRat(int64(lCount), 1)) != 0 {
-				fs = append(fs, newFinding("PREM_LEAVE", p, "error", "leave_days", num(s), fmt.Sprint(lCount), fmt.Sprintf("Leave days %s ≠ %d L codes in attendance.", num(s), lCount)))
+				fs = append(fs, newFinding("PREM_LEAVE", p, "warning", "leave_days", "(blank)", num(lDays), "Attendance shows leave but leave days are not supplied."))
+			} else if s := sumMap(p.leave); s.Cmp(lDays) != 0 {
+				fs = append(fs, newFinding("PREM_LEAVE", p, "error", "leave_days", num(s), num(lDays), fmt.Sprintf("Leave days %s ≠ %s leave days on the attendance marks (half days taken as leave count ½).", num(s), num(lDays))))
 			}
 			c.done("PREM_LEAVE", fs)
 		}
@@ -1076,6 +1120,22 @@ func without(ss []string, drop string) []string {
 	for _, s := range ss {
 		if s != drop {
 			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// hdPaidHalves counts the half days (HD) whose other half the Leave sheet
+// names as a paid leave type.
+func hdPaidHalves(r *workforce.MonthRecord) int {
+	return workforce.LeaveHalvesMarked(&workforce.MonthRecord{Attendance: hdOnly(r.Attendance), LeaveHalfDay: r.LeaveHalfDay}, true)
+}
+
+func hdOnly(att []string) []string {
+	out := make([]string, len(att))
+	for i, a := range att {
+		if strings.EqualFold(strings.TrimSpace(a), "HD") {
+			out[i] = "HD"
 		}
 	}
 	return out

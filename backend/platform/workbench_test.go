@@ -4,6 +4,7 @@ package platform
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -252,6 +253,11 @@ func TestWorkbenchBonusFormD(t *testing.T) {
 	}
 	// three rows: more than the template's two styled rows
 	rows := [][]string{{"11997.20", "", "8.33", "11497.20", "15-10-2025", "Yes", ""}, {"500.00", "Settlement 01-09-2025", "8.33", "500.00", "20-10-2025", "Yes", "arrears"}, {"0", "", "8.33", "0", "20-10-2025", "Yes", "nil"}}
+	// a table's rows sent as a value get a 422 that says where they belong
+	bad := map[string]string{"T14": "x"}
+	if r := svcStatus(t, admin.do("PUT", "/workbench/drafts/"+d["id"].(string), map[string]any{"values": bad, "base_version": 0}), 422, "table as value"); !strings.Contains(fmt.Sprint(r["error"]), "table_rows") {
+		t.Errorf("table-as-value error %v", r)
+	}
 	d = svcStatus(t, admin.do("PUT", "/workbench/drafts/"+d["id"].(string), map[string]any{"values": v, "table_rows": map[string]any{"T14": rows}, "base_version": 0}), 200, "save")
 	if d["validation"].(map[string]any)["complete"] != true {
 		t.Fatalf("bonus incomplete %v", d["validation"])
@@ -260,6 +266,9 @@ func TestWorkbenchBonusFormD(t *testing.T) {
 	f := admin.do("GET", strings.TrimPrefix(g["download_url"].(string), "/api/v2"), nil)
 	if f.Status != 200 {
 		t.Fatalf("download %d", f.Status)
+	}
+	if xlsxPartsContain(t, f.Body, "Karma Returns Pack") {
+		t.Error("the workbench workbook prints the owner pack label in its page footer")
 	}
 	cells := wbtReadCells(t, f.Body, "A4", "E10", "E11", "A14", "D14", "E14", "F14", "B15", "G16", "C17")
 	for k, w := range map[string]string{"A4": "Annual Return – Bonus paid to employees for the accounting year ending on the 31-03-2025|s",

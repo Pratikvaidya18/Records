@@ -59,7 +59,7 @@ func TestBonusAccountingYearTotals(t *testing.T) {
 		t.Fatalf("rows %d", len(m.Rows))
 	}
 	// E1: 10 months × (10000.00 + 2000.50) and 10 × 25 days
-	if got := m.Rows[0]; got[1] != "120005.00" || got[2] != "250" || got[3] != "8.33" || got[4] != "6997.20" || got[5] != "2025-10-15" {
+	if got := m.Rows[0]; got[1] != "120005.00" || got[2] != "250" || got[3] != "8.33" || got[4] != "6997.20" || got[5] != "15-10-2025" {
 		t.Fatalf("E1 row %q", got)
 	}
 	// E2: January 2025 missing -> both totals blank and reported, never partial
@@ -124,7 +124,7 @@ func TestAttendanceTimes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := m.Rows[0]; got[1] != "08:00" || got[2] != "16:30" || got[3] != "" || got[4] != "" || got[5] != "" || got[6] != "" {
+	if got := m.Rows[0]; got[1] != "08:00" || got[2] != "16:30" || got[3] != "WO" || got[4] != "" || got[5] != "" || got[6] != "" {
 		t.Fatalf("row %q", got)
 	}
 	// weekly off (day 2) and day 31 of a 30-day month are blank by nature;
@@ -215,7 +215,7 @@ func TestWageRegisterEventSummary(t *testing.T) {
 	if m.Mode != modeEmployee || len(m.Rows) != 2 {
 		t.Fatalf("mode %s rows %d", m.Mode, len(m.Rows))
 	}
-	if got := m.Rows[0]; got[2] != "Late (2026-09-05); Absent (2026-09-12)" || got[3] != "150.50" || got[4] != "" {
+	if got := m.Rows[0]; got[2] != "Late (05-09-2026); Absent (12-09-2026)" || got[3] != "150.50" || got[4] != "" {
 		t.Fatalf("E1 row %q", got)
 	}
 	if got := m.Rows[1]; got[2] != "" || got[3] != "" {
@@ -236,7 +236,7 @@ func TestWomenRegisterListsEveryWoman(t *testing.T) {
 	if m.Mode != modeEmployee || len(m.Rows) != 2 || m.RowRef[0] != "E1" || m.RowRef[1] != "E4" {
 		t.Fatalf("mode %s refs %v", m.Mode, m.RowRef)
 	}
-	if got := m.Rows[0]; got[0] != "Synthetic site" || got[2] != "2026-08-10" || got[3] != "2026-09-01 / 38080.14" || got[4] != "" {
+	if got := m.Rows[0]; got[0] != "Synthetic site" || got[2] != "10-08-2026" || got[3] != "01-09-2026 / 38080.14" || got[4] != "" {
 		t.Fatalf("E1 row %q", got)
 	}
 	// E4 has no maternity case: blank cells, not missing facts
@@ -273,7 +273,7 @@ func TestMigrantRegister(t *testing.T) {
 	if len(m.Rows) != 2 || m.RowRef[0] != "E1" || m.RowRef[1] != "E2" {
 		t.Fatalf("refs %v", m.RowRef)
 	}
-	if got := m.Rows[0]; strings.Join(got, "|") != "Priya|Odisha / Ganjam|2023-06-01|Y|5250.00|Y|1300.00" {
+	if got := m.Rows[0]; strings.Join(got, "|") != "Priya|Odisha / Ganjam|01-06-2023|Y|5250.00|Y|1300.00" {
 		t.Fatalf("E1 row %q", got)
 	}
 	// payment dates not recorded: Y/N stays blank (never "N"); no district -> composite blank

@@ -8,8 +8,9 @@ package platform
 //	  its mapped columns, and recognised against the owner's
 //	  RECOGNITION_SCHEMA column fingerprints; per-file override of the data
 //	  type, site tags and "ignore". Mapping a batch to a dataset needs the
-//	  employee and earnings packs, and attendance/leave and accident packs
-//	  either uploaded or explicitly waived.
+//	  employee and earnings packs. Attendance/leave and accident packs are
+//	  optional: a missing one is "not_supplied" (or "waived" when the
+//	  request still waives it) and does not stop the batch.
 //	CL-RUN-06 Synonyms dictionary: org synonyms plus the owner's
 //	  SYNONYM_DICTIONARY (150 rows, owner_supplied_unverified).
 //	CL-RUN-07 Mapping manager: every saved mapping row with data type,
@@ -232,7 +233,7 @@ func validTransform(t MapTransform, headers map[string]int) error {
 	case "", "trim":
 	case "date":
 		switch t.Format {
-		case "DD-MM-YYYY", "DD/MM/YYYY", "MM/DD/YYYY", "DD-Mon-YYYY", "Mon-YYYY", "MM/YYYY", "DD.MM.YYYY":
+		case "YYYY-MM-DD", "DD-MM-YYYY", "DD/MM/YYYY", "MM/DD/YYYY", "DD-Mon-YYYY", "Mon-YYYY", "MM/YYYY", "DD.MM.YYYY":
 		default:
 			return fmt.Errorf("unsupported date format %q", t.Format)
 		}
@@ -332,7 +333,26 @@ func parseDateFormat(format, v string) (string, string) {
 		}
 		return fmt.Sprintf("%04d-%02d", y, m), ""
 	}
+	// An ISO date is kept as written whatever format was chosen: it is
+	// never read day-first. A suffix after a real date (Half Day, (HD), FN,
+	// 1st half, a time, trailing text) is carried on after the ISO date so
+	// the template reading records it as an intake note.
+	tail := ""
+	if iso, suf, dayFirst, ok := splitDateSuffix(v); ok {
+		if suf.Raw != "" {
+			tail = " " + suf.Raw
+		}
+		if !dayFirst || format != "MM/DD/YYYY" {
+			return iso + tail, ""
+		}
+		v = strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(v), suf.Raw))
+	}
 	p := sepSplit("-/. ")
+	if len(p) > 3 && tail == "" {
+		// "14-Nov-2026 Half Day": the date is the first three parts
+		tail = " " + strings.Join(p[3:], " ")
+		p = p[:3]
+	}
 	if len(p) != 3 {
 		return bad()
 	}
@@ -362,7 +382,7 @@ func parseDateFormat(format, v string) (string, string) {
 	if _, err := time.Parse("2006-01-02", out); err != nil {
 		return "", "date " + strconvQuote(v) + " is not a real date"
 	}
-	return out, ""
+	return out + tail, ""
 }
 
 // ---------- intake (CL-RUN-05) ----------
@@ -440,7 +460,9 @@ func (s *Server) batchSessions(a *authCtx, batchID string) ([]MappingSession, *a
 }
 
 // packStatus applies the hard rule: employee and earnings packs are
-// required; attendance/leave and accident packs are uploaded or waived.
+// required. Attendance/leave and accident packs are optional: a missing one
+// is "not_supplied" and does not stop mapping. A waive in the request is
+// still accepted and shown as "waived" (older clients send it).
 func packStatus(rows []map[string]any, waived []string) (map[string]any, bool) {
 	have := map[string]bool{}
 	for _, r := range rows {
@@ -463,11 +485,16 @@ func packStatus(rows []map[string]any, waived []string) (map[string]any, bool) {
 			st = "uploaded"
 		case contains(waived, t) && (t == "attleave" || t == "accident"):
 			st = "waived"
+		case t == "attleave" || t == "accident":
+			// Optional packs: a month without a leave register or an accident
+			// is usual. Not supplied is advisory and holds nothing up.
+			st = "not_supplied"
 		}
-		if st == "missing" {
+		blocking := st == "missing"
+		if blocking {
 			ok = false
 		}
-		packs = append(packs, map[string]any{"data_type": t, "status": st, "waivable": t == "attleave" || t == "accident"})
+		packs = append(packs, map[string]any{"data_type": t, "status": st, "waivable": t == "attleave" || t == "accident", "blocking": blocking})
 	}
 	return map[string]any{"packs": packs, "ready": ok}, ok
 }
@@ -484,7 +511,7 @@ func (s *Server) handleGetBatch(w http.ResponseWriter, r *http.Request, p params
 	waived := strings.Split(r.URL.Query().Get("waive"), ",")
 	st, _ := packStatus(rows, waived)
 	writeJSON(w, http.StatusOK, map[string]any{"batch_id": p["id"], "files": rows, "pack_status": st,
-		"hard_rule": "Mapping cannot proceed until the employee and earnings packs are uploaded and the attendance/leave and accident packs are uploaded or explicitly waived."})
+		"hard_rule": "Mapping cannot proceed until the employee and earnings packs are uploaded. The attendance/leave and accident packs are optional; a missing one is not supplied and does not stop mapping."})
 	return nil
 }
 
@@ -554,6 +581,9 @@ func (s *Server) handleConvertBatch(w http.ResponseWriter, r *http.Request, p pa
 	if !a.can("source.write") {
 		return errForbidden("source.write")
 	}
+	if e := s.contextGate("source.write", a); e != nil { // creates a dataset: client data
+		return e
+	}
 	var req struct {
 		Name   string   `json:"name"`
 		Waive  []string `json:"waive"`
@@ -612,9 +642,8 @@ func mandatoryFor(types map[string]bool) []string {
 	if types["earnings"] || types["combined"] {
 		out = append(out, "gross", "total_deductions", "net_paid")
 	}
-	if types["accident"] {
-		out = append(out, "acc_date")
-	}
+	// Accident columns are optional: a date is needed only on the rows
+	// that record an accident (checked as REG-009, not here).
 	return out
 }
 

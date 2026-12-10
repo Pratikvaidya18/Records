@@ -51,24 +51,60 @@ func init() {
 			return fs, any
 		})
 	})
+	// LEAV-084: earned-leave accrual for shop/commercial locations, by the
+	// state's basis (rules/leave_acts.v1.json over the owner matrix): per days
+	// worked → floor(days_worked / N); per year → annual ÷ 12. A record with
+	// days worked but no leave earned is flagged when at least one day is due.
+	// Karnataka and Maharashtra are checked by STAT-106 / STAT-107 instead.
+	// The Act's annual qualifying days (e.g. 240) cannot be tested on a
+	// monthly record and are not applied.
 	reg("ruleLEAV084", func(c *vctx, r *Rule) {
 		c.ruleEachRec(r, func(p *prepared) ([]workforce.Finding, bool) {
-			earned, ok := ruleDec(p.r.LeaveEarned)
-			if !ok || p.loc == nil || !ruleHasType(p.loc, "shop", "commercial") {
+			earned, have := ruleDec(p.r.LeaveEarned)
+			dw := p.v("days_worked")
+			if (!have && dw == nil) || p.loc == nil || !ruleHasType(p.loc, "shop", "commercial") {
 				return nil, false
 			}
 			lp := ruleLeaveFor(p.loc.State)
-			if lp == nil || lp.EarnedLeave == nil || !lp.Annual {
-				c.unchk(r, "no annual earned-leave entitlement in the owner's leave matrix for "+p.loc.State)
+			if lp != nil && lp.DedicatedRule != "" {
 				return nil, false
 			}
-			per := roundHalfUp(quo(new(big.Rat).SetFloat64(*lp.EarnedLeave), mustDec("12")), 2)
-			if earned.Cmp(per) < 0 {
-				f := c.nf(r, p, "", "leave_earned", num(earned), "≥ "+num(per)+" ("+num(new(big.Rat).SetFloat64(*lp.EarnedLeave))+" days a year)", "Leave accrual mismatch with the state leave policy.")
-				f.Rule = lp.Provenance
-				return []workforce.Finding{f}, true
+			var exp *big.Rat
+			var basis string
+			switch {
+			case lp != nil && lp.Basis == "per_days_worked":
+				if dw == nil {
+					return nil, false
+				}
+				n, _ := ruleDec(lp.DaysPerLeaveDay)
+				q := quo(dw, n)
+				exp = new(big.Rat).SetInt(new(big.Int).Quo(new(big.Int).Set(q.Num()), q.Denom()))
+				basis = "1 day per " + lp.DaysPerLeaveDay + " days worked"
+			case lp != nil && lp.EarnedLeave != nil && lp.Annual:
+				yr := new(big.Rat).SetFloat64(*lp.EarnedLeave)
+				exp = roundHalfUp(quo(yr, mustDec("12")), 2)
+				basis = num(yr) + " days a year"
+			default:
+				c.unchk(r, "no earned-leave rate configured for "+p.loc.State)
+				return nil, false
 			}
-			return nil, true
+			var f workforce.Finding
+			switch {
+			case !have && dw == nil:
+				return nil, false
+			case !have:
+				if exp.Cmp(mustDec("1")) < 0 {
+					return nil, true
+				}
+				f = c.nf(r, p, "", "leave_earned", "(not supplied)", "≥ "+num(exp)+" ("+basis+")",
+					"Earned leave not supplied; expected ≥ "+num(exp)+" for "+num(dw)+" days worked.")
+			case earned.Cmp(exp) < 0:
+				f = c.nf(r, p, "", "leave_earned", num(earned), "≥ "+num(exp)+" ("+basis+")", "Leave accrual mismatch with the state leave policy.")
+			default:
+				return nil, true
+			}
+			f.Rule = lp.Provenance
+			return []workforce.Finding{f}, true
 		})
 	})
 	reg("ruleLEAV085", func(c *vctx, r *Rule) {
@@ -105,26 +141,32 @@ func init() {
 			}
 		}
 	})
-	accrual := func(id, state, key string, perYear bool) {
+	// accrual checks earned leave against 1 day per N days worked (N is the
+	// parameter). flagMissing: when days worked is present but leave earned is
+	// blank, raise an advisory instead of skipping the record (both states,
+	// per the Act research of 10 Dec 2026).
+	accrual := func(id, state, key string, flagMissing bool) {
 		reg(id, func(c *vctx, r *Rule) {
 			c.ruleEachRec(r, func(p *prepared) ([]workforce.Finding, bool) {
-				earned, ok := ruleDec(p.r.LeaveEarned)
-				if !ok || p.loc == nil || p.loc.State != state || !ruleHasType(p.loc, "shop", "commercial") {
+				earned, haveEarned := ruleDec(p.r.LeaveEarned)
+				if (!haveEarned && !flagMissing) || p.loc == nil || p.loc.State != state || !ruleHasType(p.loc, "shop", "commercial") {
 					return nil, false
 				}
 				v, ok := c.ruleParamDec(r, key, state, "", p.first)
 				if !ok {
 					return nil, false
 				}
-				var exp *big.Rat
-				if perYear {
-					exp = roundHalfUp(quo(v, mustDec("12")), 2)
-				} else {
-					dw := p.v("days_worked")
-					if dw == nil {
-						return nil, false
+				dw := p.v("days_worked")
+				if dw == nil {
+					return nil, false
+				}
+				exp := new(big.Rat).SetInt(new(big.Int).Quo(new(big.Int).Set(quo(dw, v).Num()), quo(dw, v).Denom()))
+				if !haveEarned {
+					if exp.Sign() > 0 {
+						return []workforce.Finding{c.nf(r, p, "", "leave_earned", "(not supplied)", "≥ "+num(exp),
+							"Earned leave not supplied; expected ≥ "+num(exp)+" for "+num(dw)+" days worked.")}, true
 					}
-					exp = new(big.Rat).SetInt(new(big.Int).Quo(new(big.Int).Set(quo(dw, v).Num()), quo(dw, v).Denom()))
+					return nil, true // fewer days worked than one leave day needs: nothing owed
 				}
 				if earned.Cmp(exp) < 0 {
 					return []workforce.Finding{c.nf(r, p, "", "leave_earned", num(earned), "≥ "+num(exp), r.Title+".")}, true
@@ -133,8 +175,10 @@ func init() {
 			})
 		})
 	}
-	accrual("ruleSTAT106", "Karnataka", "leave.ka_el_days_per_day", false)
-	accrual("ruleSTAT107", "Maharashtra", "leave.mh_el_days_per_year", true)
+	accrual("ruleSTAT106", "Karnataka", "leave.ka_el_days_per_day", true)
+	// STAT-107: owner instruction 10 Dec 2026 — MH S&E earned leave 1 day per 20 days worked
+	// (was 21 days a year); a blank leave_earned with days worked present is flagged.
+	accrual("ruleSTAT107", "Maharashtra", "leave.mh_el_days_per_day", true)
 	reg("ruleLEAVE002", func(c *vctx, r *Rule) {
 		c.ruleEachRec(r, func(p *prepared) ([]workforce.Finding, bool) {
 			earned, ok := ruleDec(p.r.LeaveEarned)
@@ -325,8 +369,11 @@ func init() {
 				months = append(months, q)
 			}
 		}
-		if len(months) < 12 {
-			c.unchk(r, "the accounting year's 12 wage months are not all in the selected periods")
+		// Joiners and leavers: bonus is on the wages earned in the year
+		// (s.26(1); Payment of Bonus Act s.10), so only the months employed
+		// are needed.
+		if need := bonusMonthsEmployed(p.emp, start, end[:7]); len(months) < need {
+			c.unchk(r, fmt.Sprintf("the accounting year's %d wage months of employment are not all in the selected periods", need))
 			return nil, false
 		}
 		base := zero()
@@ -372,9 +419,11 @@ func init() {
 		if fl, ok := c.mwLookup(p.loc.State, p.loc.MWZone, c.mwSkill(p), "", "", end); ok && fl.monthly.Cmp(base) > 0 {
 			base = fl.monthly
 		}
-		max := roundHalfUp(percentOf(mul(base, mustDec("12")), pc), 2)
+		start := ruleAddDays(ruleAddDays(end, 1), -365)[:7]
+		n := bonusMonthsEmployed(p.emp, start, end[:7])
+		max := roundHalfUp(percentOf(mul(base, big.NewRat(int64(n), 1)), pc), 2)
 		if amt.Cmp(max) > 0 {
-			return []workforce.Finding{c.nf(r, p, "", "bonus.amount", money(amt), "≤ "+money(max), fmt.Sprintf("Bonus exceeds %s%% × 12 × the calculation ceiling %s: computed on uncapped salary.", num(pc), money(base)))}, true
+			return []workforce.Finding{c.nf(r, p, "", "bonus.amount", money(amt), "≤ "+money(max), fmt.Sprintf("Bonus exceeds %s%% × %d months employed × the calculation ceiling %s: computed on uncapped salary.", num(pc), n, money(base)))}, true
 		}
 		return nil, true
 	})
@@ -767,6 +816,19 @@ func init() {
 			}
 			var fs []workforce.Finding
 			act, okAct := c.e.rp("ot.quarterly_max", "Central", "", p.first)
+			// Code era: the OSH&WC (Central) Rules 2026 r.69(4) allow 144 h a
+			// quarter, more than the owner's 75 h (a Factories Act figure).
+			if okAct && strings.HasPrefix(act.Provenance.Source, "OSH&WC") && mustDec(act.Value).Cmp(own) >= 0 {
+				c.useP(r, act)
+				switch {
+				case sum[x].Cmp(mustDec(act.Value)) > 0:
+					fs = append(fs, c.nf(r, p, "", "ot_hours", num(sum[x])+" h in "+x.q, "≤ "+act.Value+" h (OSH&WC (Central) Rules 2026 r.69(4))", "Quarterly OT limit exceeded."))
+				case sum[x].Cmp(own) > 0:
+					fs = append(fs, c.nf(r, p, "warning", "ot_hours", num(sum[x])+" h in "+x.q, "≤ "+num(own)+" h (owner rule) / "+act.Value+" h (OSH&WC (Central) Rules 2026 r.69(4))", "Quarterly OT above the owner's 75 hours but within the 144 hours of the Central OSH&WC rules; review the state figure."))
+				}
+				c.eval(r, fs)
+				continue
+			}
 			switch {
 			case sum[x].Cmp(own) > 0:
 				fs = append(fs, c.nf(r, p, "", "ot_hours", num(sum[x])+" h in "+x.q, "≤ "+num(own)+" h", "Quarterly OT limit exceeded."))
@@ -947,6 +1009,24 @@ func init() {
 			return fs, any
 		})
 	})
+}
+
+// bonusMonthsEmployed counts the wage months of the accounting year
+// [start, end] (YYYY-MM) in which the employee was on the rolls, from the
+// joining and leaving dates. A part month counts as a month.
+func bonusMonthsEmployed(e *workforce.Employee, start, end string) int {
+	from, to := start, end
+	if e != nil && isDate(e.DOJ) && e.DOJ[:7] > from {
+		from = e.DOJ[:7]
+	}
+	if e != nil && isDate(e.DOL) && e.DOL[:7] < to {
+		to = e.DOL[:7]
+	}
+	n := 0
+	for m := from; m <= to; m = nextPeriod(m) {
+		n++
+	}
+	return n
 }
 
 var (

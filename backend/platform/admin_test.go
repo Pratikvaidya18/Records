@@ -144,6 +144,9 @@ func platformOrgID(t *testing.T, e *testEnv) string {
 // for the phase-1 personas).
 func TestAdminRoleRouteMatrix(t *testing.T) {
 	e := platformEnv(t)
+	// Pratik, 10 Dec 2026: the vertical head holds the system administrator's
+	// full capability set (vertical_head_full_admin_test.go).
+	assertVerticalHeadFullAdmin(t)
 	for _, p := range AdminPersonas {
 		c := e.login(p.Email, DemoPassword)
 		me := c.do("GET", "/me", nil).json(t)
@@ -168,10 +171,11 @@ func TestAdminRoleRouteMatrix(t *testing.T) {
 			path := "/" + strings.Join(segs, "/")
 			r := c.do(rt.method, path, map[string]any{})
 			forbidden := r.Status == http.StatusForbidden && strings.Contains(string(r.Body), `"code":"forbidden"`)
-			if has[rt.cap] && forbidden {
+			allowed := routeAllowed(p.Role, has, rt) // roles_test.go: access-matrix routes follow mayManageAccess
+			if allowed && forbidden {
 				t.Errorf("%s: %s %s forbidden although role has %s", p.Role, rt.method, path, rt.cap)
 			}
-			if !has[rt.cap] && !forbidden {
+			if !allowed && !forbidden {
 				t.Errorf("%s: %s %s returned %d, want 403 forbidden (%s)", p.Role, rt.method, path, r.Status, rt.cap)
 			}
 		}
@@ -189,8 +193,10 @@ func TestAdminRoleRouteMatrix(t *testing.T) {
 			}
 		}
 	}
-	// a pricing or CMS role can never publish rules or reach tenant data
-	for _, id := range []string{"cms_editor", "pricing_editor", "billing_admin", "platform_admin", "privacy_admin", "support_operator"} {
+	// a pricing or CMS role can never publish rules or reach tenant data.
+	// platform_admin is not in this list: since b739322 the system
+	// administrator holds every capability any role holds (zz_admin_caps.go).
+	for _, id := range []string{"cms_editor", "pricing_editor", "billing_admin", "privacy_admin", "support_operator"} {
 		for _, c := range []string{"source.read", "output.read", "location.read", "release.publish", "rule.publish"} {
 			if contains(roleTable[id].Caps, c) {
 				t.Errorf("%s holds %s", id, c)

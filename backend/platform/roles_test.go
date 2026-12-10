@@ -69,7 +69,7 @@ func TestEveryRouteDeclaresCapability(t *testing.T) {
 		}
 		// These return a calculation, a preview, or a workbook. They do not
 		// write the organisation's registers, datasets, or settings.
-		if isMutating(rt.method) && read[rt.cap] && !computationRoute(path) {
+		if isMutating(rt.method) && read[rt.cap] && !computationRoute(path) && !ownAccountRoute(path) && !accessMatrixRoute(path) {
 			t.Errorf("%s %s mutates but needs only read capability %q", rt.method, path, rt.cap)
 		}
 	}
@@ -88,6 +88,37 @@ func computationRoute(path string) bool {
 		return true
 	}
 	return strings.HasPrefix(path, "/myspace/")
+}
+
+// ownAccountRoute changes only the caller's own sign-in: an authenticator
+// code (160e749) or their own password (ecf6a52). Any signed-in user may.
+func ownAccountRoute(path string) bool {
+	switch path {
+	case "/me/mfa/setup", "/me/mfa/confirm", "/me/mfa/disable", "/auth/change-password":
+		return true
+	}
+	return false
+}
+
+// accessMatrixRoute is an access-matrix route. The router lets any signed-in
+// user in (workspace.read) and the handler decides with mayManageAccess:
+// access.manage, or the platform_admin or karma_vertical_head role, so the
+// vertical head can open the matrix without access.manage (957c6f9, ebae03c).
+func accessMatrixRoute(path string) bool {
+	switch path {
+	case "/uam/catalogue", "/members/{id}/grants", "/uam/roles":
+		return true
+	}
+	return false
+}
+
+// routeAllowed is whether a role may call rt: its capability, or for an
+// access-matrix route the mayManageAccess rule.
+func routeAllowed(role string, has map[string]bool, rt route) bool {
+	if accessMatrixRoute("/" + strings.Join(rt.segs, "/")) {
+		return has["access.manage"] || role == "platform_admin" || role == "karma_vertical_head"
+	}
+	return has[rt.cap]
 }
 
 // TestRoleRouteMatrix calls every capability route as every seeded persona:
@@ -115,10 +146,11 @@ func TestRoleRouteMatrix(t *testing.T) {
 			path := "/" + strings.Join(segs, "/")
 			r := c.do(rt.method, path, map[string]any{})
 			forbidden := r.Status == http.StatusForbidden && strings.Contains(string(r.Body), `"code":"forbidden"`)
-			if has[rt.cap] && forbidden {
+			allowed := routeAllowed(p.Role, has, rt)
+			if allowed && forbidden {
 				t.Errorf("%s: %s %s forbidden although role has %s", p.Role, rt.method, path, rt.cap)
 			}
-			if !has[rt.cap] && !forbidden {
+			if !allowed && !forbidden {
 				t.Errorf("%s: %s %s returned %d %s, want 403 forbidden (%s)", p.Role, rt.method, path, r.Status, r.Body, rt.cap)
 			}
 		}

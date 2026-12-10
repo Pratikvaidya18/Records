@@ -120,13 +120,32 @@ var rcRcases4 = []rcase{
 	{"REG-010", "nominee missing", rcMaternity(workforce.MaternityCase{NoticeDate: "2026-08-01", DaysEmployed: "200"}), "fail"},
 
 	// ---------- overtime ----------
-	{"OVER-091", "4 h: hourly 32000/31/8 = 129.03; × 2 × 4 = 1032.26", rcSetM(0, func(m *workforce.MonthRecord) { m.OTHours = "4"; m.Earnings["ot_wages"] = "1032.26"; rcRFix(m) }), "pass"},
+	{"OVER-091", "Oct 2025 (pre-Code) 4 h: hourly 32000/31/8 = 129.03; × 2 × 4 = 1032.26", rcSetM(0, func(m *workforce.MonthRecord) {
+		*m = rcRMonth("E1", "2025-10")
+		m.OTHours = "4"
+		m.Earnings["ot_wages"] = "1032.26"
+		rcRFix(m)
+	}), "pass"},
+	// Aug 2026: OSH&WC (Central) Rules 2026 r.69(3), daily = 32000/26 = 1230.77; hourly 153.85; × 2 × 4 = 1230.77.
+	{"OVER-091", "Aug 2026 4 h on the 1/26 basis = 1230.77", rcSetM(0, func(m *workforce.MonthRecord) { m.OTHours = "4"; m.Earnings["ot_wages"] = "1230.77"; rcRFix(m) }), "pass"},
+	{"OVER-091", "Aug 2026 4 h paid 1032.26 (days-payable basis, below 1/26 basis)", rcSetM(0, func(m *workforce.MonthRecord) { m.OTHours = "4"; m.Earnings["ot_wages"] = "1032.26"; rcRFix(m) }), "fail"},
 	{"OVER-091", "OT paid at single rate 516.13", rcSetM(0, func(m *workforce.MonthRecord) { m.OTHours = "4"; m.Earnings["ot_wages"] = "516.13"; rcRFix(m) }), "fail"},
 	{"OVER-090", "hours and amount", rcSetM(0, func(m *workforce.MonthRecord) { m.OTHours = "4"; m.Earnings["ot_wages"] = "1032.26"; rcRFix(m) }), "pass"},
 	{"OVER-090", "hours without amount", rcSetM(0, func(m *workforce.MonthRecord) { m.OTHours = "4" }), "fail"},
 	{"STAT-109", "factory exactly 75 h in Q3 2026 (owner limit)", rcBoth(rcToFactory, rcTwoMonths, rcSetM(0, func(m *workforce.MonthRecord) { m.OTHours = "40" }), rcSetM(2, func(m *workforce.MonthRecord) { m.OTHours = "35" })), "pass"},
 	{"STAT-109", "factory 60 h in Oct 2025: above s.64 50 h, within owner 75 h", rcBoth(rcToFactory, rcSetM(0, func(m *workforce.MonthRecord) { *m = rcRMonth("E1", "2025-10"); m.OTHours = "60" })), "fail"},
 	{"STAT-109", "factory 50 h in Q3", rcBoth(rcToFactory, rcTwoMonths, rcSetM(0, func(m *workforce.MonthRecord) { m.OTHours = "25" }), rcSetM(2, func(m *workforce.MonthRecord) { m.OTHours = "25" })), "pass"},
+	{"STAT-109", "factory 144 h in Q3 2026: within Central 144 h, above owner 75 h (warning)", rcBoth(rcToFactory, rcTwoMonths, rcSetM(0, func(m *workforce.MonthRecord) { m.OTHours = "72" }), rcSetM(2, func(m *workforce.MonthRecord) { m.OTHours = "72" })), "fail"},
+	{"STAT-109", "factory 145 h in Q3 2026", rcBoth(rcToFactory, rcTwoMonths, rcSetM(0, func(m *workforce.MonthRecord) { m.OTHours = "72" }), rcSetM(2, func(m *workforce.MonthRecord) { m.OTHours = "73" })), "fail"},
+	{"OT-007", "per-day 2, 1.5 and 0.1 h", rcSetM(0, func(m *workforce.MonthRecord) { m.OTHours, m.OTDates, m.OTExtent = "3.6", "03, 04, 05", "2, 1.5, 0.1" }), "pass"},
+	{"OT-007", "per-day 0.25 h (15 min counts as 0.5)", rcSetM(0, func(m *workforce.MonthRecord) { m.OTHours, m.OTDates, m.OTExtent = "2.25", "03, 04", "2, 0.25" }), "fail"},
+	{"OT-007", "1.75 h on each date (45 min counts as 1 h)", rcSetM(0, func(m *workforce.MonthRecord) {
+		m.OTHours, m.OTDates, m.OTExtent = "3.5", "03, 04", "1.75 h on each date"
+	}), "fail"},
+	{"OT-007", "Oct 2025 (pre-Code) 0.25 h", rcSetM(0, func(m *workforce.MonthRecord) {
+		*m = rcRMonth("E1", "2025-10")
+		m.OTHours, m.OTDates, m.OTExtent = "0.25", "03", "0.25"
+	}), "na"},
 	{"STAT-109", "factory 76 h in Q3", rcBoth(rcToFactory, rcTwoMonths, rcSetM(0, func(m *workforce.MonthRecord) { m.OTHours = "40" }), rcSetM(2, func(m *workforce.MonthRecord) { m.OTHours = "36" })), "fail"},
 	{"OT-004", "no OT: n/a", rcNoop, "na"},
 	{"OT-005", "OT on present days", rcSetM(0, func(m *workforce.MonthRecord) { m.OTDates = "03, 04" }), "pass"},

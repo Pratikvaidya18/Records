@@ -280,12 +280,26 @@ func (s *Server) handleMappingUpload(w http.ResponseWriter, r *http.Request, _ p
 	if !a.can("source.write") {
 		return errForbidden("source.write")
 	}
+	// The route's capability is mapping.write, which is not client-gated; a
+	// mapping upload is client data, so it needs a client like any upload.
+	if e := s.contextGate("source.write", a); e != nil {
+		return e
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, maxUploadBytes+64<<10)
 	if err := r.ParseMultipartForm(maxUploadBytes); err != nil {
 		return errf(http.StatusBadRequest, "invalid_upload", "expected multipart/form-data with a 'file' field of at most %d bytes", maxUploadBytes)
 	}
 	if r.MultipartForm != nil {
 		defer r.MultipartForm.RemoveAll()
+	}
+	// Like the dataset upload (privacy_notice.go): the uploader confirms the
+	// privacy notice for the employee data in the file before it is read.
+	version := r.FormValue("notice_version")
+	if e := requirePrivacyConsent(r.FormValue("consent") == "true", version); e != nil {
+		return e
+	}
+	if err := s.recordConsent(a.User.ID, consentPurposeUpload, version); err != nil {
+		return repoErr(err)
 	}
 	f, fh, err := r.FormFile("file")
 	if err != nil {
@@ -854,7 +868,8 @@ func (s *Server) convertFiles(w http.ResponseWriter, a *authCtx, files []mapFile
 	var errs []uploadError
 	var pu *parsedUpload
 	if len(berrs) == 0 {
-		pu, errs = parseUploadFor(raw, s.withLocationAliases(a.Org.ID, existing), s.contextEntityID(a), "mapped;sha256="+files[0].ms.SHA256, false) // e2e local patch: honour saved location aliases, as /datasets/upload does
+		inScope, outside := splitByScope(a, existing)
+		pu, errs = parseUploadScoped(raw, s.withLocationAliases(a.Org.ID, inScope), outside, s.contextEntityID(a), "mapped;sha256="+files[0].ms.SHA256, false) // e2e local patch: honour saved location aliases, as /datasets/upload does
 		if len(errs) > 0 && !dryRun {
 			s.noteUnresolvedLocations(a.Org.ID, errs) // e2e local patch: list unmatched place names in the resolver
 		}
@@ -863,8 +878,28 @@ func (s *Server) convertFiles(w http.ResponseWriter, a *authCtx, files []mapFile
 		}
 	}
 	multi := len(files) > 1
+	var notes []uploadError
+	if pu != nil {
+		notes = pu.notes
+	}
 	for i := range errs {
-		x := &errs[i]
+		mapToOrigin(&errs[i], origins, files, multi)
+	}
+	for i := range notes {
+		mapToOrigin(&notes[i], origins, files, multi)
+	}
+	errs = append(berrs, errs...)
+	if len(errs) > 0 {
+		return &apiError{Status: http.StatusUnprocessableEntity, Code: "invalid_upload", Msg: "the mapped file has " + itoa(len(errs)) + " problem(s); nothing was saved",
+			Extra: map[string]any{"errors": errs, "notes": notes}}
+	}
+	return s.saveMapped(w, a, files, name, templateID, templateVersion, dryRun, provNote, pu, notes)
+}
+
+// mapToOrigin points an error or note at the client's own file, row and
+// column instead of the canonical sheet.
+func mapToOrigin(x *uploadError, origins map[string][]mapRowOrigin, files []mapFile, multi bool) {
+	{
 		field := x.Column
 		var co mapCellOrigin
 		if o := origins[x.Sheet]; x.Row >= 2 && x.Row-2 < len(o) {
@@ -891,11 +926,10 @@ func (s *Server) convertFiles(w http.ResponseWriter, a *authCtx, files []mapFile
 		x.Message = x.Message + " (field " + field + ")"
 		x.Sheet, x.Row, x.Column = co.sheet, co.row, co.header
 	}
-	errs = append(berrs, errs...)
-	if len(errs) > 0 {
-		return &apiError{Status: http.StatusUnprocessableEntity, Code: "invalid_upload", Msg: "the mapped file has " + itoa(len(errs)) + " problem(s); nothing was saved",
-			Extra: map[string]any{"errors": errs}}
-	}
+}
+
+func (s *Server) saveMapped(w http.ResponseWriter, a *authCtx, files []mapFile, name, templateID string, templateVersion int, dryRun bool, provNote string, pu *parsedUpload, notes []uploadError) *apiError {
+	multi := len(files) > 1
 	if a.scoped() {
 		for _, m := range pu.months {
 			if !a.inScope(m.LocationID) {
@@ -909,7 +943,7 @@ func (s *Server) convertFiles(w http.ResponseWriter, a *authCtx, files []mapFile
 	}
 	summary := map[string]any{"employees": len(pu.employees), "month_records": len(pu.months), "periods": sortedPeriods(pu.months), "rows": rows, "files": len(files)}
 	if dryRun {
-		writeJSON(w, http.StatusOK, map[string]any{"valid": true, "summary": summary})
+		writeJSON(w, http.StatusOK, map[string]any{"valid": true, "summary": summary, "notes": intakeNotes(notes)})
 		return nil
 	}
 	ms := files[0].ms
@@ -948,8 +982,11 @@ func (s *Server) convertFiles(w http.ResponseWriter, a *authCtx, files []mapFile
 		}
 		src = bHashParts(append([]string{"mapped-batch-v1"}, hs...)...)
 	}
+	if e := s.applyLocationUpdates(a, pu); e != nil {
+		return e
+	}
 	ds := workforce.Dataset{ID: newID("ds_"), OrgID: a.Org.ID, Name: name, Origin: "upload", Periods: sortedPeriods(pu.months),
-		Employees: pu.employees, Months: pu.months, SourceHash: "sha256:" + src, CreatedAt: s.now(), Provenance: prov}
+		Employees: pu.employees, Months: pu.months, SourceHash: "sha256:" + src, CreatedAt: s.now(), Provenance: prov, IntakeNotes: intakeNotes(notes)}
 	if err := s.repo.PutDataset(ds); err != nil {
 		return repoErr(err)
 	}
@@ -959,7 +996,7 @@ func (s *Server) convertFiles(w http.ResponseWriter, a *authCtx, files []mapFile
 		x.Cells = nil // the client cells are no longer needed
 		_ = s.repo.PutMappingSession(x)
 	}
-	writeJSON(w, http.StatusCreated, map[string]any{"dataset": summarise(ds), "summary": summary})
+	writeJSON(w, http.StatusCreated, map[string]any{"dataset": summarise(ds), "summary": summary, "notes": intakeNotes(notes)})
 	return nil
 }
 
@@ -1038,6 +1075,25 @@ func buildCanonical(files []mapFile) (map[string]rawSheet, map[string][]mapRowOr
 				}
 				if strings.TrimSpace(rec["employee_code"].V) == "" {
 					continue
+				}
+				if optionalEventSheet[sh] {
+					// An accident column mapped for the whole file must not
+					// make an accident of every employee: a row whose
+					// accident cells are blank or N/A records none.
+					any := false
+					for c, x := range rec {
+						if keyTargets[c] {
+							continue
+						}
+						if isNAValue(x.V) {
+							delete(rec, c)
+							continue
+						}
+						any = true
+					}
+					if !any {
+						continue
+					}
 				}
 				key := ""
 				switch sh {

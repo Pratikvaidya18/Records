@@ -19,6 +19,7 @@ import ValidateRun from '../components/ValidateRun.vue';
 import BundleBuilder from '../components/BundleBuilder.vue';
 import BundleView from '../components/BundleView.vue';
 import Unavailable from '../components/Unavailable.vue';
+import JourneyNext from '../components/JourneyNext.vue';
 import MappingStep from '../components/review/MappingStep.vue';
 import FactsStep from '../components/review/FactsStep.vue';
 import RequestsStep from '../components/review/RequestsStep.vue';
@@ -27,6 +28,7 @@ import ApprovalStep from '../components/review/ApprovalStep.vue';
 import DeliveryStep from '../components/review/DeliveryStep.vue';
 import {api} from '../api.js';
 import {route, navigate} from '../router.js';
+import {wctx} from '../workContext.js';
 import {RUN_STEPS, SCREENS, statusOf, P} from '../nav.js';
 import {store, run, runDataset, runDatasetPeriods, runFrom, runTo, seedRun, setRunDataset, refreshDatasets, refreshLocations, refreshBundles, byNewest} from '../store.js';
 import {INSPECTIONS, BUNDLE_STATUS, periodLabel, num, sortPeriods, dateLabel} from '../constants.js';
@@ -96,6 +98,7 @@ const monthChoices = computed(() => {
 });
 function pickMonth(v) { if (v) run.periods = [v]; }
 const needsBundle = computed(() => ['processing', 'preview', 'delivery', 'approval', 'requests'].includes(slug.value));
+const journeyScreen = computed(() => ({context: 'home', sources: 'upload', 'source-review': 'upload'}[slug.value] || ''));
 
 // Applicability: regime per selected wage period (GET /regime).
 const regimes = ref({});
@@ -126,7 +129,11 @@ watch([slug, () => run.periods.join()], () => { if (slug.value === 'applicabilit
       </li>
     </ol></nav>
 
-    <div class="r-run-ctx" aria-label="Run context" role="group" data-test="run-context">
+    <JourneyNext v-if="journeyScreen" :screen="journeyScreen" />
+
+    <div class="r-run-ctx" role="group" aria-labelledby="run-context-label" data-test="run-context">
+      <span class="r-ctx-k" id="run-context-label" data-test="run-context-label">Run context</span>
+      <span v-if="wctx.requiresClient" data-test="run-client"><span class="r-ctx-k">Client</span> <strong>{{ wctx.entity?.name || 'No client chosen' }}</strong> <RLink to="/records/workspace/clients">Switch client</RLink></span>
       <span><span class="r-ctx-k">Dataset</span> <strong>{{ runDataset?.name || 'None chosen' }}</strong><span v-if="runDataset?.origin === 'sample'" class="r-demo-chip">Synthetic demo data</span></span>
       <span><span class="r-ctx-k">Periods</span> <strong>{{ periodsLabel }}</strong></span>
       <span><span class="r-ctx-k">Scope</span> <strong>{{ locLabel }}</strong></span>

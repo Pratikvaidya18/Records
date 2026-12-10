@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"html"
 	"math"
+	"os"
 	"strconv"
 	"strings"
 	"unicode"
@@ -691,7 +692,12 @@ func (lp *layoutPlan) planFooter(m *docModel, ms measurer) {
 		maxl := 1
 		for _, f := range m.Entry.FooterLines {
 			lp.note(f)
-			lines := ms.wrap(strings.TrimSpace(f), bw, pc.Body, true)
+			// A signatory block (signatory.go) is one footer line with a
+			// "\n" per printed line; each part wraps on its own.
+			var lines []string
+			for _, part := range strings.Split(strings.TrimSpace(f), "\n") {
+				lines = append(lines, ms.wrap(strings.TrimSpace(part), bw, pc.Body, true)...)
+			}
 			lp.Footer = append(lp.Footer, tline{Lines: lines, Size: pc.Body, Bold: true, LH: lineH(pc.Body, hasIndic(f))})
 			maxl = max(maxl, len(lines))
 		}
@@ -710,15 +716,17 @@ func (lp *layoutPlan) planPageFooter(status string, ms measurer) {
 
 // planForm lays out a column-less format (employment card, wage slip, ID
 // card): one card per employee, each with the title lines, the label/value
-// fields on thin rules (Karma sample style) and the signature blocks. Cards
-// are packed onto A4 portrait pages, at most maxCardsPerPage per page.
-const maxCardsPerPage = 4
+// fields on thin rules (Karma sample style) and the signature blocks. Each
+// card is a document issued to one worker (CLRA Form XIV employment card,
+// wage slip, ID card), so every card gets its own A4 portrait page: it can
+// be printed, signed and handed over on its own, and no worker's card
+// carries another worker's particulars.
+const maxCardsPerPage = 1
 
 func planForm(m *docModel, ms measurer, status string) (*layoutPlan, error) {
 	sz := render.A4Portrait
 	var lastErr error
-	var fallback *layoutPlan
-	// Prefer the roomiest layout that still puts at least two cards on a page.
+	// The roomiest layout in which every card fits on its page.
 	for _, cfg := range []struct {
 		size   float64
 		cols   int
@@ -764,15 +772,7 @@ func planForm(m *docModel, ms measurer, status string) (*layoutPlan, error) {
 			continue
 		}
 		lp.Pages = append(lp.Pages, [2]int{start, len(lp.CardH)})
-		if len(m.Cards) == 1 || lp.Pages[0][1]-lp.Pages[0][0] >= 2 {
-			return lp, nil
-		}
-		if fallback == nil {
-			fallback = lp
-		}
-	}
-	if fallback != nil {
-		return fallback, nil
+		return lp, nil
 	}
 	return nil, lastErr
 }
@@ -897,7 +897,16 @@ func firstNonEmpty(rows [][]string, j int) string {
 	return ""
 }
 
+// FooterNote prints "Prepared with Records by Karma" and the data-warning
+// status (the open-observations line) in the page footer of statutory
+// registers. Off by default: a register carries its page number only, and the
+// observations are on the advisory. RECORDS_REGISTER_FOOTER_NOTE=on turns it on.
+var FooterNote = os.Getenv("RECORDS_REGISTER_FOOTER_NOTE") == "on"
+
 func pageFooterText(status string, x, y int) string {
+	if !FooterNote {
+		return fmt.Sprintf("Page %d of %d", x, y)
+	}
 	parts := []string{"Prepared with Records by Karma"}
 	if s := strings.TrimSpace(status); s != "" {
 		parts = append(parts, s)

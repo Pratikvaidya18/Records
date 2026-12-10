@@ -95,8 +95,10 @@ func TestWatermarkToggleSystemAdminOnly(t *testing.T) {
 	}
 }
 
-// branding.manage belongs to the system administrator alone and is never
-// conveyed by a support grant.
+// branding.manage belongs to the system administrator and, since Pratik's
+// decision of 10 Dec 2026 (full administrator rights), to the Karma vertical
+// head, whose capability set is the system administrator's. No other role
+// holds it, and it is never conveyed by a support grant.
 func TestBrandingCapOnlyPlatformAdmin(t *testing.T) {
 	if len(roleTable) == 0 {
 		t.Fatal("no roles")
@@ -106,7 +108,7 @@ func TestBrandingCapOnlyPlatformAdmin(t *testing.T) {
 		for _, c := range d.Caps {
 			has = has || c == "branding.manage"
 		}
-		if has != (id == "platform_admin") {
+		if has != (id == "platform_admin" || id == "karma_vertical_head") {
 			t.Errorf("role %s branding.manage=%v", id, has)
 		}
 	}

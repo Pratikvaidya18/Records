@@ -57,6 +57,7 @@ var uamRows = []uamRow{
 	{ID: "HOME03", Group: "Desk", Label: "Work queue and history", Caps: []string{"workspace.read", "run.read"}},
 	{ID: "HOME04", Group: "Desk", Label: "My approvals", Caps: []string{"workspace.read"}},
 	{ID: "ORG01", Group: "Organisation", Label: "Companies and group", Caps: []string{"organization.manage"}},
+	{ID: "grp.create", Group: "Organisation", Label: "Create a new group", Caps: []string{"tenant.create"}},
 	{ID: "ORG02", Group: "Organisation", Label: "Company profile and history", Caps: []string{"organization.manage"}},
 	{ID: "ORG03", Group: "Organisation", Label: "Establishments and locations", Caps: []string{"location.read", "location.manage"}},
 	{ID: "loc.add", Group: "Organisation · locations", Label: "Add one location", Caps: []string{"location.manage"}},
@@ -117,6 +118,12 @@ var uamRows = []uamRow{
 	{ID: "wage.handoff", Group: "Prepare · wages", Label: "Hand a restructure to the wages product", Caps: []string{"validation.run"}},
 }
 
+// uamRowsAddedLater are rows added after grant files were already saved
+// (grp.create, 9 Dec 2026). A saved grant that has no entry for such a row
+// was written before the row existed, so the missing row does not turn an
+// "every tick on" grant into a partial one.
+var uamRowsAddedLater = map[string]bool{"grp.create": true}
+
 var uamEvents = []string{"register_ready", "validation_failed", "return_due", "access_changed"}
 
 func (s *Server) uamPath(orgID, userID string) string {
@@ -154,6 +161,7 @@ func (s *Server) applyGrant(a *authCtx) {
 	if a == nil || a.User.ID == "" {
 		return
 	}
+	s.resolveCustomRole(a)
 	path := s.uamPath(a.Org.ID, a.User.ID)
 	if _, err := os.Stat(path); err != nil {
 		if c, ok := s.readCustomRole(a.Org.ID, a.User.Role); ok {
@@ -167,12 +175,38 @@ func (s *Server) applyGrant(a *authCtx) {
 	a.Notify = g.Notify
 }
 
+// resolveCustomRole gives a user whose role is one of the org's custom roles
+// (Members → Save as role) that role's identity: its label, the workspace
+// of the org's kind, and the two capabilities every signed-in role has
+// (workspace.read, context.set — no access row carries them). Its ticks are
+// then overlaid by applyGrant on every request, so the backend, not only the
+// menu, enforces a custom role on every capability-guarded route.
+func (s *Server) resolveCustomRole(a *authCtx) {
+	if a == nil || a.Role.ID != "" || a.User.Role == "" {
+		return
+	}
+	c, ok := s.readCustomRole(a.Org.ID, a.User.Role)
+	if !ok {
+		return
+	}
+	ws := roleTable[defaultAdminRole(a.Org.Kind)].Workspace
+	a.Role = roleDef{ID: c.ID, Label: c.Label, Workspace: ws, OrgKinds: []string{a.Org.Kind}}
+	a.caps["workspace.read"], a.caps["context.set"] = true, true
+}
+
 func (s *Server) overlayTicks(a *authCtx, g uamGrant) {
+	// Rows share capabilities (output.create is on RUN11, reg.one, reg.bulk,
+	// xls.approve…). A capability is granted when ANY ticked row names it,
+	// and removed only when an unticked row names it and no ticked row does,
+	// so unticking one sub-row never takes away what another ticked row gives.
 	allOn := true
+	granted, revoked := map[string]bool{}, map[string]bool{}
 	for _, row := range uamRows {
 		ticks := g.Ticks[row.ID]
 		if ticks == nil {
-			allOn = false
+			if !uamRowsAddedLater[row.ID] {
+				allOn = false
+			}
 			continue
 		}
 		on := false
@@ -183,15 +217,21 @@ func (s *Server) overlayTicks(a *authCtx, g uamGrant) {
 				allOn = false
 			}
 		}
-		if on {
-			for _, c := range row.Caps {
-				a.caps[c] = true
-			}
-		} else {
-			for _, c := range row.Caps {
-				delete(a.caps, c)
+		for _, c := range row.Caps {
+			if on {
+				granted[c] = true
+			} else {
+				revoked[c] = true
 			}
 		}
+	}
+	for c := range revoked {
+		if !granted[c] {
+			delete(a.caps, c)
+		}
+	}
+	for c := range granted {
+		a.caps[c] = true
 	}
 	// Every tick on is the whole product, including capabilities that
 	// belong to a screen but are not named on its row.
@@ -313,17 +353,12 @@ func (s *Server) handleUAMRolePut(w http.ResponseWriter, r *http.Request, _ para
 	if in.ID == "" {
 		in.ID = "role_" + newID("")[4:]
 	}
-	if !safeScopeID(in.ID) && !roleTable[in.ID].Admin && roleTable[in.ID].ID == "" {
-		// built-in ids are allowed so an org can overlay a built-in role
+	// letters, digits, hyphen and underscore only (it names a file); a
+	// built-in id is allowed so an org can overlay a built-in role.
+	if !safeScopeID(in.ID) {
+		return errf(http.StatusBadRequest, "invalid_id", "role id may contain letters, digits, hyphen and underscore")
 	}
 	id := in.ID
-	for _, r := range id {
-		if r < 'a' || r > 'z' && (r < '0' || r > '9') && r != '_' && r != '-' {
-			if !(r >= 'A' && r <= 'Z') {
-				return errf(http.StatusBadRequest, "invalid_id", "role id may contain letters, digits, hyphen and underscore")
-			}
-		}
-	}
 	if err := os.MkdirAll(s.rolesDir(a.Org.ID), 0o700); err != nil {
 		return storageErr(err)
 	}

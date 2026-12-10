@@ -129,6 +129,7 @@ func buildV2(dataDir string, getenv func(string) string) (http.Handler, func(), 
 	if err := srv.EnsureKarmaDesk(); err != nil {
 		log.Printf("karma desk sign-ins were not checked: %v", err)
 	}
+	legacyGate = srv.LegacyGate // legacy /api/* requires sign-in (platform/legacy_gate.go)
 	return srv.Handler(), srv.Close, nil
 }
 

@@ -303,7 +303,7 @@ func (s *Server) normaliseDoc(kind string, raw json.RawMessage, ent Entity, locI
 		}
 		for _, t := range d.IndustryTags {
 			if !contains(onboardingIndustryTags, t) {
-				errs = append(errs, "unknown industry tag "+quote(t))
+				errs = append(errs, unknownIndustryTagMsg(t))
 			}
 		}
 		if !contains(onboardingAGChoices, d.AGDefault) {
@@ -828,6 +828,9 @@ func locationSuggestJurisdiction(l workforce.Location, p LocationProfile) Jurisd
 }
 
 func (s *Server) locRow(l workforce.Location, p LocationProfile) locationProfileRow {
+	if z := strings.TrimSpace(l.MWZone); z != "" { // the profile shows the zone the registers use
+		p.MWZone = z
+	}
 	if p.ScenarioTags == nil {
 		p.ScenarioTags = []string{}
 	}
@@ -873,7 +876,8 @@ func (s *Server) handleEntityLocations(w http.ResponseWriter, r *http.Request, p
 		rows = append(rows, s.locRow(l, profs[l.ID]))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"entity": e, "items": rows, "next": next, "total": len(locs), "activity_types": onboardingActivityTypes, "establishment_categories": onboardingEstCategories,
-		"scenario_tags": onboardingLocScenarioTags, "headcount_bands": onboardingHeadcountBands})
+		"scenario_tags": onboardingLocScenarioTags, "headcount_bands": onboardingHeadcountBands,
+		"industry_tags": onboardingIndustryTags, "establishment_types": establishmentTypes, "location_code_hint": locationCodeHint, "se_hint": establishmentHint})
 	return nil
 }
 
@@ -924,7 +928,8 @@ func (s *Server) handleGetLocationProfile(w http.ResponseWriter, r *http.Request
 	writeJSON(w, http.StatusOK, map[string]any{"location": s.locRow(l, pr), "entity_name": ent, "activity_types": onboardingActivityTypes,
 		"establishment_categories": onboardingEstCategories, "establishment_types": establishmentTypes, "registration_keys": registrationKeys,
 		"type_registrations": locationTypeRegistrations, "industry_tags": onboardingIndustryTags, "establishments": mine,
-		"scenario_tags": onboardingLocScenarioTags, "headcount_bands": onboardingHeadcountBands, "states": indianStates})
+		"scenario_tags": onboardingLocScenarioTags, "headcount_bands": onboardingHeadcountBands, "states": indianStates,
+		"location_code_hint": locationCodeHint, "se_hint": establishmentHint})
 	return nil
 }
 
@@ -1079,7 +1084,8 @@ func (s *Server) handleLocationTemplate(w http.ResponseWriter, r *http.Request, 
 			{"category", "SYN001", "", "Housekeeping", "6-day", ""},
 		}},
 		{Name: "README", Rows: [][]string{{"Columns marked * are required. State is optional when the pincode identifies it."},
-			{"Activity Type: " + strings.Join(onboardingActivityTypes, ", ")}, {"Establishment Type: " + strings.Join(onboardingEstCategories, " (S&E), ") + " — se = Shops & Establishments"},
+			{"Location Code: " + locationCodeHint + ". Unique across the workspace, not only the client: a code already used by another client is refused."},
+			{"Activity Type: " + strings.Join(onboardingActivityTypes, ", ")}, {"Establishment Type: one of " + strings.Join(onboardingEstCategories, ", ") + ". se = Shops & Establishments (shop and commercial); construction = BOCW site. " + establishmentHint + " " + seCategoryNote},
 			{"Scenario tags: any of pe, contractor, bocw separated by ;"}, {"Headcount band: " + strings.Join(onboardingHeadcountBands, ", ")},
 			{"Weekly Off: 5-day, 6-day, staggered, 2nd-4th-sat, two-saturdays, half-saturday, alternate."},
 			{"Weekly Off Day is only for staggered. Department and Employee Category are used when weekly offs differ inside a location."},
@@ -1171,10 +1177,13 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 	// organisation updates that location, and a row identical to it is
 	// reported as unchanged, so the same file can be uploaded again.
 	names, byCode := map[string]string{}, map[string]workforce.Location{}
+	uncoded := map[string]workforce.Location{} // client + lower(name) → location without a code
 	for _, l := range existing {
 		names[l.EntityID+"\x00"+strings.ToLower(l.Name)] = l.ID // names are unique per client
 		if c := profs[l.ID].Code; c != "" {
 			byCode[strings.ToUpper(c)] = l
+		} else {
+			uncoded[l.EntityID+"\x00"+strings.ToLower(l.Name)] = l
 		}
 	}
 	type uploadRow struct {
@@ -1184,6 +1193,17 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 	}
 	var rowsOut []uploadRow
 	plan := OnboardingPlan{OrgID: a.Org.ID}
+	clientName := map[string]string{}
+	if ents, err := s.repo.ListEntities(a.Org.ID); err == nil {
+		for _, e := range ents {
+			clientName[e.ID] = e.Name
+		}
+	}
+	var rerrs []onboardingRowError // team gaps item 2: one shape for both importers
+	fail := func(n int, col, msg, code string) {
+		rerrs = append(rerrs, onboardingRowError{Sheet: "Locations", Row: n, Column: col, Message: msg, Code: code})
+	}
+	fileNames := map[string]int{} // client + lower(name) -> first row in this file
 	counts := map[string]int{"added": 0, "updated": 0, "unchanged": 0}
 	now := s.now()
 	seen := map[string]int{}
@@ -1202,18 +1222,37 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 		}
 		code := strings.ToUpper(in.Code)
 		if prev, dup := seen[code]; dup {
-			errs = append(errs, fmt.Sprintf("Duplicate location code found: %s (rows %d and %d).", in.Code, prev, n))
+			fail(n, "Location Code", duplicateLocationCodeMsg(code, prev), "duplicate_code")
 			continue
 		}
 		seen[code] = n
 		if in.PIN == "" || !pinRe.MatchString(in.PIN) {
-			errs = append(errs, fmt.Sprintf("Invalid pincode in row %d.", n))
+			fail(n, "Pincode", invalidPincodeMsg(in.PIN), "invalid_pincode")
 			continue
 		}
 		if in.City == "" {
 			in.City = in.District
 		}
 		cur, updating := byCode[code]
+		if updating && cur.EntityID != "" && cur.EntityID != ent.ID {
+			// D2b: the code is another client's; never update or move it.
+			other := clientName[cur.EntityID]
+			if other == "" {
+				other = "another client"
+			}
+			fail(n, "Location Code", codeOfOtherClientMsg(code, other), "code_other_client")
+			continue
+		}
+		if !updating {
+			// A location created by a dataset upload has a name but no
+			// code; the first bulk row with that name in this client gives
+			// it the code instead of failing as a duplicate name.
+			if l, ok := uncoded[ent.ID+"\x00"+strings.ToLower(strings.TrimSpace(in.Name))]; ok {
+				cur, updating = l, true
+				byCode[code] = l
+				delete(uncoded, ent.ID+"\x00"+strings.ToLower(strings.TrimSpace(in.Name)))
+			}
+		}
 		var l workforce.Location
 		var pr LocationProfile
 		if updating {
@@ -1232,11 +1271,23 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 		if updating && cur.EntityID != "" {
 			rowEntity = cur.EntityID
 		}
-		if id, taken := names[rowEntity+"\x00"+strings.ToLower(nl.Name)]; taken && id != cur.ID {
+		nameKey := rowEntity + "\x00" + strings.ToLower(nl.Name)
+		if prev, dup := fileNames[nameKey]; dup && nl.Name != "" {
+			rowErrs = append(rowErrs, duplicateLocationNameMsg(nl.Name, prev))
+		} else if id, taken := names[nameKey]; taken && id != cur.ID {
 			rowErrs = append(rowErrs, "a location named "+quote(nl.Name)+" already exists")
 		}
+		if nl.Name != "" {
+			if _, dup := fileNames[nameKey]; !dup {
+				fileNames[nameKey] = n
+			}
+		}
 		for _, m := range rowErrs {
-			errs = append(errs, fmt.Sprintf("Row %d: %s", n, m))
+			code := ""
+			if strings.HasPrefix(m, "duplicate location \"") || strings.HasPrefix(m, "a location named") {
+				code = "duplicate_name"
+			}
+			fail(n, locationErrColumn(m), m, code)
 		}
 		if len(rowErrs) > 0 {
 			continue
@@ -1264,12 +1315,12 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 		}
 		rowsOut = append(rowsOut, uploadRow{nl, pr, status})
 	}
-	if len(errs) > 0 {
-		if len(errs) > 200 {
-			errs = append(errs[:200], fmt.Sprintf("and %d more", len(errs)-200))
-		}
-		return &apiError{Status: http.StatusUnprocessableEntity, Code: "invalid_upload", Msg: "the file has " + itoa(len(errs)) + " problem(s); nothing was saved",
-			Extra: map[string]any{"errors": errs}}
+	if len(rerrs) > 0 {
+		// The count is the number of real row problems (it was off by one
+		// over 200: the "and N more" line was counted as a problem).
+		lines, rowsJSON := splitImportErrors(rerrs)
+		return &apiError{Status: http.StatusUnprocessableEntity, Code: "invalid_upload", Msg: importErrorSummary(len(rerrs)),
+			Extra: map[string]any{"errors": lines, "error_rows": rowsJSON, "error_count": len(rerrs), "errors_csv": string(onboardingErrorCSV(rerrs))}}
 	}
 	if len(rowsOut) == 0 {
 		return validationErr([]string{"the sheet has no location rows"})
@@ -1637,6 +1688,9 @@ func (s *Server) handleCreateTenant(w http.ResponseWriter, r *http.Request, _ pa
 	}
 	if len(errs) > 0 {
 		return validationErr(errs)
+	}
+	if e := s.refuseDuplicateGroup(a.User.ID, name); e != nil {
+		return e
 	}
 	now := s.now()
 	org := workforce.Org{ID: newID("org_"), Name: name, Kind: "company", CreatedAt: now}

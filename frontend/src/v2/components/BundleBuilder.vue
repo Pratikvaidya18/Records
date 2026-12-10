@@ -8,6 +8,7 @@ import {ref, computed, watch} from 'vue';
 import RLink from './RLink.vue';
 import ApiAlert from './ApiAlert.vue';
 import CreditEstimate from './admin/CreditEstimate.vue'; // phase 2 E: CL-RUN-18 credit gate
+import JourneyNext from './JourneyNext.vue';
 import {api, asList} from '../api.js';
 import {navigate} from '../router.js';
 import {P, can} from '../nav.js';
@@ -67,6 +68,7 @@ const togglePreset = v => { run.inspection = run.inspection === v ? '' : v; };
 
 <template>
   <div>
+    <JourneyNext v-if="mode !== 'applicability'" screen="produce" />
     <ApiAlert :error="error" @dismiss="error = null" />
     <form class="r-card r-raised" aria-labelledby="r-bb-h" @submit.prevent="generate">
       <h2 id="r-bb-h">{{ mode === 'applicability' ? 'Which registers apply?' : mode === 'inspection' ? 'Build an inspection pack' : 'Choose registers and formats' }}</h2>
@@ -74,6 +76,7 @@ const togglePreset = v => { run.inspection = run.inspection === v ? '' : v; };
       <div class="r-form-grid">
         <label class="r-field"><span>Dataset</span>
           <select v-model="datasetModel"><option v-if="!store.datasets?.length" value="">No datasets yet</option><option v-for="d in store.datasets || []" :key="d.id" :value="d.id">{{ d.name }}{{ d.origin === 'sample' ? ' (synthetic demo)' : '' }}</option></select>
+          <small v-if="!store.datasets?.length">Nothing to produce yet. <RLink to="/records/workspace/runs/new/sources">Upload payroll and attendance</RLink> first.</small>
           <small v-if="runDataset?.origin === 'sample'"><span class="r-demo-chip">Synthetic demo data</span></small></label>
         <label class="r-field"><span>Period from</span><select v-model="fromModel"><option v-for="p in runDatasetPeriods" :key="p" :value="p">{{ periodLabel(p) }}</option></select></label>
         <label class="r-field"><span>Period to</span><select v-model="toModel"><option v-for="p in runDatasetPeriods" :key="p" :value="p" :disabled="p < runFrom">{{ periodLabel(p) }}</option></select></label>

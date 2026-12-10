@@ -94,7 +94,7 @@ export const JOURNEYS = [
     who: 'The person who prepares returns, and the person who keeps the filing evidence.',
     what: 'A return can be prepared from the same data as the registers, for the period and the Act. Preparing it here does not file it on a government portal. When you do file, online or at the office, you record the acknowledgement here. Until that acknowledgement is stored, the return is not marked filed.',
     steps: [
-      {screen: 'Returns overview', see: 'Which returns apply this period, and which are still short of data.', do: 'Open one. Supply the missing rows the same way you supplied the register data.'},
+      {screen: 'Returns overview', see: 'Which returns apply this period, and which are still short of data.', do: 'Open one. Supply the missing rows the same way you supplied the register data. For an annual or half-yearly return, you can instead open the return workbench and type the figures: no register run is needed.'},
       {screen: 'Prepared return', see: 'The form filled from your rows, for your review.', do: 'Check the totals against the register. Do not mark it filed from this screen.'},
       {screen: 'Filing evidence', see: 'A place for the acknowledgement, challan, or the note of an offline filing.', do: 'Store the proof you actually received. A download from this product is not that proof.'},
     ],
@@ -369,9 +369,10 @@ export function manualIdFor(role, workspace) {
   return ROLE_TO_MANUAL[role] || WORKSPACE_MANUAL[workspace] || 'company-admin';
 }
 
-/** System administrator reads every manual. Nobody else does. */
+/** System administrator reads every manual, and so does the Karma vertical head, who holds the same
+ * administrator rights (Pratik's decision of 10 Dec 2026). Nobody else does. */
 export function seesAllManuals(role) {
-  return role === 'platform_admin';
+  return role === 'platform_admin' || role === 'karma_vertical_head';
 }
 
 export function journeyForScreen(screenId) {

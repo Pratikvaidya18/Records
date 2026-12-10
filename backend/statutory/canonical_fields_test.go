@@ -101,7 +101,7 @@ func TestEventCompositeFields(t *testing.T) {
 		t.Fatalf("mode %s rows %d", m.Mode, len(m.Rows))
 	}
 	got := m.Rows[0]
-	if got[0] != "2026-09-05 / 100.00" || got[1] != "Late (2026-09-05)" || got[2] != "Manager" || got[3] != "" || got[4] != "" {
+	if got[0] != "05-09-2026 / 100.00" || got[1] != "Late (05-09-2026)" || got[2] != "Manager" || got[3] != "" || got[4] != "" {
 		t.Fatalf("row %q", got)
 	}
 	if len(missingFor(m.Missing, "E2", "event.fines.showed_cause")) != 1 {
@@ -120,7 +120,7 @@ func TestMaternityMode(t *testing.T) {
 	}
 	r := m.Rows[0]
 	// bonus has a date but no amount: blank, never a partial "date /"
-	if r[2] != "2026-08-10" || r[3] != "2026-09-01 / 38080.14" || r[4] != "" || r[5] != "" || r[6] != "" {
+	if r[2] != "10-08-2026" || r[3] != "01-09-2026 / 38080.14" || r[4] != "" || r[5] != "" || r[6] != "" {
 		t.Fatalf("row %q", r)
 	}
 	if len(missingFor(m.Missing, "E1", "mat.bonus")) != 1 || len(missingFor(m.Missing, "E1", "mat.child_birth_date")) != 1 {
@@ -146,7 +146,7 @@ func TestAccidentMode(t *testing.T) {
 	}
 	r := m.Rows[0]
 	// age on the accident date (2026-09-12): 35, birthday falls on 2026-09-30
-	want := []string{"1", "Asha Synthetic, 1 Synthetic Road", "35", "2026-09-12", "10:45", "General shift, Production, Assembler", "Slip", ""}
+	want := []string{"1", "Asha Synthetic, 1 Synthetic Road", "35", "12-09-2026", "10:45", "General shift, Production, Assembler", "Slip", ""}
 	for j := range want {
 		if r[j] != want[j] {
 			t.Errorf("col %s = %q want %q", req.Entry.Columns[j].Binding, r[j], want[j])

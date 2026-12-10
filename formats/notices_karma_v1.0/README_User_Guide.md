@@ -14,9 +14,9 @@ Karma Management Global Consulting Solutions · free add-on with the one-year Re
 - **SHA256SUMS.txt, Records_Abstracts_Notices_v1.0.zip** — checksums and the zipped pack.
 
 ## 2. Coverage (this version)
-- Items: 36 · language versions: 83 · Blank_Pack PDFs: 115 (incl. 32 A3 posters) · mail-merge templates: 83
-- By jurisdiction: All India 20, Andhra Pradesh 7, Central 26, Gujarat 1, Karnataka 6, Ladakh 1, Maharashtra 8, Mizoram 1, Rajasthan 3, Tamil Nadu 6, Uttar Pradesh 4
-- By language: Bengali 2, English 35, Gujarati 2, Hindi 17, Kannada 5, Malayalam 2, Marathi 6, Odia 2, Punjabi 2, Tamil 5, Telugu 5
+- Items: 39 · language versions: 86 · Blank_Pack PDFs: 115 (incl. 32 A3 posters) · mail-merge templates: 86
+- By jurisdiction: All India 20, Andhra Pradesh 7, Central 26, Gujarat 2, Karnataka 7, Ladakh 1, Maharashtra 8, Mizoram 1, Rajasthan 3, Tamil Nadu 6, Telangana 1, Uttar Pradesh 4
+- By language: Bengali 2, English 38, Gujarati 2, Hindi 17, Kannada 5, Malayalam 2, Marathi 6, Odia 2, Punjabi 2, Tamil 5, Telugu 5
 - By text status: Unofficial translation – verify 30; Karma format of prescribed particulars 18; Karma format of prescribed particulars; Unofficial translation – verify 13; Official text (form structure) 10; Official text (from gazette scan; verify against gazette) 3; Official text 2; Karma format of prescribed particulars; summary prepared by Karma (not an official abstract) 1; Unofficial translation – verify; summary prepared by Karma (not an official abstract) 1; Draft rules – not in force; Official text (from gazette scan; verify against gazette) 1; Draft rules – not in force; Unofficial translation – verify 1; Official text (from gazette scan; verify against gazette); Karma format of prescribed particulars 1; Draft rules – not in force; Official text (form structure) 1; Official text (verbatim extracts) 1
 
 ## 3. Text status (footer of every page)
@@ -54,7 +54,9 @@ If holidays_source = "Karma calendar 2026 (state)" and the Holidays sheet has no
 - **Andhra Pradesh (state sphere)**: OSH (AP) r.32(4) display notice, Form VII, r.25(1)(a) weekly holiday notice; SS (AP) Form XII if women employed
 - **Uttar Pradesh (state sphere)**: OSH (UP) r.63(1) abstract (Hindi + English) and r.63(4) entrance sign board
 - **Rajasthan / Gujarat / Ladakh / Mizoram (state sphere)**: state OSH rules display / periods-of-work forms
-- **Karnataka**: draft OSH notices only if opted in (final rules / Form P not yet in pack)
+- **Karnataka**: S&E Form P (English; Kannada text not in the rules copy read); draft OSH notices only if opted in
+- **Gujarat**: S&E Form K (English; Gujarati text not in the English Gazette part)
+- **Telangana**: S&E Form XXIV (English; Telugu text not in the English rules)
 
 ## 7. Display and printing
 - Print A4 notices at 100 %; wall abstracts (posters) also come as A3 PDFs. Display at a conspicuous place / main entrance and in the languages the rule requires (see footer and INDEX).
@@ -73,7 +75,7 @@ If holidays_source = "Karma calendar 2026 (state)" and the Holidays sheet has no
 - Equal Remuneration Rules 1976 Form D: a register (substituted in 2017 by Form B of the Ease of Compliance Rules) — no display item exists.
 - No official Kannada, Tamil or Telugu texts located; regional versions are unofficial translations (footer: "Unofficial translation – verify"). Official Marathi only in the MH 2026 gazettes; official Hindi in the Central gazettes (OCR).
 - Karnataka, Tamil Nadu and Maharashtra OSH notices are under DRAFT rules (not in force) — excluded by default from generated output (include_draft_rule_notices = Yes to print).
-- TN Form S official layout and KA S&E Form P official text not retrieved; TN notice uses the r.16(4)(a) particulars.
+- TN Form S official layout not retrieved; TN notice uses the r.16(4)(a) particulars. KA Form P is the English form in the 1963 rules; the Kannada text was not in that copy.
 - AP Form XII (maternity abstract): official English only; Telugu not published in the source. UP r.63 abstract Hindi: Central rules Hindi text from the Gazette scan (rules 44–46, 48–50, 52–53, 56–58); Hindi text of Code ss.18/23/24 not yet sourced.
 - Further states with final OSH rules now covered by their notice-of-periods-of-work / display forms: Rajasthan (Forms 15, 21), Gujarat (Form 12), Ladakh (Form 15), Mizoram (Form XI) — English only. UP Form 13 (day-wise landscape layout) pending. Display forms under DRAFT rules (Chandigarh, DNH&DD, Kerala, Lakshadweep, MP, Nagaland, Odisha, Punjab, Tripura, Uttarakhand) are listed in NOTICE_CROSSWALK.csv, not built.
 - Other states (no state item yet): state-specific notices (S&E / state Labour Code rules) not yet in the pack; the generator prints central / all-India notices and lists the gap in GENERATION_REPORT.csv.

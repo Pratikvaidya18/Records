@@ -78,5 +78,19 @@
   "from": "noto-sans-telugu-telugu-700-normal.woff2",
   "sha256": "1314f05322cb337477244dbd5a0148a2752db954e07354ea24c08d3048eefdc8",
   "source_sha256": "cdffe38832fb6308a2a391087845c1920462bd608c4e65d9798d1df707e7cb41"
+ },
+ "NotoSansKannada-Regular.ttf": {
+  "from": "noto-sans-kannada-kannada-400-normal.woff2",
+  "sha256": "c26d698fe90385b2952fc5be01c8cee6d37a40738421b3d1cd736fd475cca45c",
+  "source_sha256": "34bf66abc80e683d140f2109f703a546662f932a285ee4ef69cf4462e6df34dd",
+  "package": "@fontsource/noto-sans-kannada@5.3.0 (sha512-mcZlaZfzFIwrjah3hze5W6JnFMk8+bXtw0aKOneeuM/sadyV/F6nIgFiJc9/d9yHeecpVfANt+dWf8VSXDf+3Q==)",
+  "licence": "SIL Open Font License 1.1, LICENSE-OFL-noto-sans-kannada.txt"
+ },
+ "NotoSansKannada-Bold.ttf": {
+  "from": "noto-sans-kannada-kannada-700-normal.woff2",
+  "sha256": "8c6683208548cc6e141c9acc80f8751b576dcb0c17cdd7a170b0844fbf6b657e",
+  "source_sha256": "c686004d6aff1c797b4a241cf8e92a1b486ae27a7bcaba12c7ff9b48f869004c",
+  "package": "@fontsource/noto-sans-kannada@5.3.0 (sha512-mcZlaZfzFIwrjah3hze5W6JnFMk8+bXtw0aKOneeuM/sadyV/F6nIgFiJc9/d9yHeecpVfANt+dWf8VSXDf+3Q==)",
+  "licence": "SIL Open Font License 1.1, LICENSE-OFL-noto-sans-kannada.txt"
  }
 }

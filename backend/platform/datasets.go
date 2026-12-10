@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"interim-registers/workforce"
@@ -29,6 +30,10 @@ type datasetSummary struct {
 	Notes         []string  `json:"notes,omitempty"`
 	ParentID      string    `json:"parent_id,omitempty"`  // phase 2 B: dataset versions
 	Provenance    string    `json:"provenance,omitempty"` // phase 2 B: dataset versions
+
+	// Warnings are advisory lines on an accepted upload (conditional
+	// columns left blank, upload_conditional.go); never a refusal.
+	Warnings []uploadWarning `json:"warnings,omitempty"`
 }
 
 func summarise(ds workforce.Dataset) datasetSummary {
@@ -46,12 +51,30 @@ func summarise(ds workforce.Dataset) datasetSummary {
 			locs = append(locs, m.LocationID)
 		}
 	}
-	return datasetSummary{ID: ds.ID, Name: ds.Name, Origin: ds.Origin, Periods: ds.Periods, EmployeeCount: len(ds.Employees),
+	sum := datasetSummary{ID: ds.ID, Name: ds.Name, Origin: ds.Origin, Periods: ds.Periods, EmployeeCount: len(ds.Employees),
 		MonthCount: len(ds.Months), LocationIDs: locs, SourceHash: ds.SourceHash, CreatedAt: ds.CreatedAt, Synthetic: ds.Origin == "sample",
 		ParentID: ds.ParentID, Provenance: ds.Provenance}
+	if x, ok := uploadExtras.Load(ds.ID); ok && ds.ID != "" {
+		ex := x.(datasetSummary)
+		sum.Notes, sum.Warnings = append(sum.Notes, ex.Notes...), ex.Warnings
+	}
+	return sum
 }
 
+// uploadExtras holds, while an upload request answers, the notes and
+// warnings of that upload keyed by the new dataset id.
+var uploadExtras sync.Map
+
 func (s *Server) handleListDatasets(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
+	// Team gaps item 6: like GET /locations, an unassigned client is refused
+	// with the rule, and a client id that does not exist is not found,
+	// instead of 200 with an empty list.
+	if a.notAssigned != "" {
+		return errNotAssigned(a.notAssigned)
+	}
+	if a.unknownClient {
+		return errNotFoundAPI
+	}
 	list, err := s.repo.ListDatasets(a.Org.ID)
 	if err != nil {
 		return repoErr(err)
@@ -211,8 +234,9 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 	if err != nil {
 		return repoErr(err)
 	}
-	noticeRaw := takeNoticeSheets(raw)                                                                                                 // optional Notices sheet set (notices_upload.go)
-	pu, errs := parseUploadFor(raw, s.withLocationAliases(a.Org.ID, existing), s.contextEntityID(a), "upload:sha256="+sha, csvMonthly) // phase 2 A: codes and aliases (onboarding.go)
+	noticeRaw := takeNoticeSheets(raw) // optional Notices sheet set (notices_upload.go)
+	inScope, outside := splitByScope(a, existing)
+	pu, errs := parseUploadScoped(raw, s.withLocationAliases(a.Org.ID, inScope), outside, s.contextEntityID(a), "upload:sha256="+sha, csvMonthly) // phase 2 A: codes and aliases (onboarding.go)
 	if len(errs) > 0 {
 		s.noteUnresolvedLocations(a.Org.ID, errs) // phase 2 A: for the location resolver
 		return uploadFail(errs)
@@ -249,6 +273,9 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 			}
 		}
 	}
+	if e := s.applyLocationUpdates(a, pu); e != nil {
+		return e
+	}
 	// create new locations, then resolve placeholder ids
 	ids := map[string]string{}
 	for i, l := range pu.newLocs {
@@ -258,6 +285,13 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 			return repoErr(err)
 		}
 		ids["new:"+itoa(i)] = l.ID
+	}
+	if len(pu.newLocs) > 0 {
+		created := make([]string, 0, len(ids))
+		for _, id := range ids {
+			created = append(created, id)
+		}
+		s.keepNewLocationsInScope(a, s.contextEntityID(a), created)
 	}
 	fix := func(id string) string {
 		if v, ok := ids[id]; ok {
@@ -280,10 +314,14 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 		name = "Uploaded dataset"
 	}
 	ds := workforce.Dataset{ID: newID("ds_"), OrgID: a.Org.ID, Name: name, Origin: "upload", Periods: sortedPeriods(pu.months),
-		Employees: pu.employees, Months: pu.months, SourceHash: "sha256:" + sha, CreatedAt: s.now()}
+		Employees: pu.employees, Months: pu.months, SourceHash: "sha256:" + sha, CreatedAt: s.now(), IntakeNotes: intakeNotes(pu.notes)}
 	if err := s.repo.PutDataset(ds); err != nil {
 		return repoErr(err)
 	}
+	// Team gaps items 7 and 9: the upload response carries the LIN note and
+	// the conditional-column advisories (summarise reads them once).
+	uploadExtras.Store(ds.ID, uploadSummary(workforce.Dataset{}, pu))
+	defer uploadExtras.Delete(ds.ID)
 	if nu != nil {
 		byName := map[string]string{}
 		for i, l := range pu.newLocs {
@@ -298,11 +336,28 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 		if err != nil {
 			return repoErr(err)
 		}
-		writeJSON(w, http.StatusCreated, withNoticeCount(summarise(ds), n))
+		writeJSON(w, http.StatusCreated, withIntakeNotes(withNoticeCount(summarise(ds), n), ds.IntakeNotes))
 		return nil
 	}
-	writeJSON(w, http.StatusCreated, summarise(ds))
+	writeJSON(w, http.StatusCreated, withIntakeNotes(summarise(ds), ds.IntakeNotes))
 	return nil
+}
+
+// uploadSummary is summarise plus the upload's own notes and advisory
+// warnings (team gaps items 7 and 9).
+func uploadSummary(ds workforce.Dataset, pu *parsedUpload) datasetSummary {
+	sum := summarise(ds)
+	lin := 0
+	for _, up := range pu.locUpdates {
+		if up.Registrations["lin"] != "" {
+			lin++
+		}
+	}
+	if lin > 0 {
+		sum.Notes = append(sum.Notes, "LIN updated on "+itoa(lin)+" existing location(s)")
+	}
+	sum.Warnings = conditionalWarnings(pu)
+	return sum
 }
 
 // PurgeSampleDatasets removes every dataset whose origin is the built-in

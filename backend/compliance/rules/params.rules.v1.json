@@ -683,8 +683,9 @@
    "effective_from": "",
    "jurisdiction": "Karnataka",
    "provenance": {
-    "source": "Owner rule STAT-106 (Latest/validation_rules.xlsx): KA S&E 1 day per 20 worked",
-    "status": "owner_supplied_unverified"
+    "source": "Karnataka Shops and Commercial Establishments Act 1961 s.15(1) (https://sooperkanoon.com/act/60628/shops-and-commercial-establishments-act-1961-section-15), read 10 Dec 2026; owner rule STAT-106 (Latest/validation_rules.xlsx)",
+    "status": "corroborated_secondary",
+    "note": "Act text read from a secondary copy: one day for every twenty days of work; no minimum-days threshold."
    },
    "applies_to": [
     "shop",
@@ -692,15 +693,15 @@
    ]
   },
   {
-   "key": "leave.mh_el_days_per_year",
-   "value": "21",
-   "unit": "days per year",
+   "key": "leave.mh_el_days_per_day",
+   "value": "20",
+   "unit": "days worked per day of leave",
    "effective_from": "",
    "jurisdiction": "Maharashtra",
    "provenance": {
-    "source": "Owner rule STAT-107 (Latest/validation_rules.xlsx): MH S&E 21 days/year",
-    "status": "owner_supplied_unverified",
-    "note": "The owner's Leave Policy Matrix lists Maharashtra EL as 5 days per 60 days worked — conflict kept; both are shown."
+    "source": "Maharashtra Shops and Establishments (Regulation of Employment and Conditions of Service) Act 2017 s.18(3) (https://indiankanoon.org/doc/58904765/), read 10 Dec 2026; owner instruction (Pratik Vaidya, 10 Dec 2026)",
+    "status": "corroborated_secondary",
+    "note": "Act text read from a secondary copy: 1 day per 20 days worked after 240 days in a year. s.18(4) (≤5 days per 60 days worked for those employed ≥3 months) is not checked. Supersedes leave.mh_el_days_per_year = 21 (owner rule STAT-107, Latest/validation_rules.xlsx: MH S&E 21 days/year), which is removed. The owner's Leave Policy Matrix separately lists Maharashtra EL as 5 days per 60 days worked — that figure is not used."
    },
    "applies_to": [
     "shop",

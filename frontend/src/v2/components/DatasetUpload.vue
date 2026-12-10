@@ -40,7 +40,10 @@ async function upload() {
     emit('uploaded', ds);
   } catch (e) {
     if (e.status === 422 && Array.isArray(e.body?.errors)) uploadErrors.value = e.body.errors;
-    else if (e.status === 403) error.value = {message: 'This sign-in is not allowed to upload a dataset. Sign out and sign in again if you were just given that right, or use the company account that prepares the registers.'};
+    else if (e.status === 403 && e.code === 'out_of_scope') error.value = {message: 'This file names a location outside the client you are working on (or outside your access), so nothing was saved. Switch to the client that owns that location, or add the location to the Locations sheet so it is created in the current client.'};
+    // any other 403 can be a missing right or an unassigned client: show the
+    // server's reason (rightsMessage in api.js), not one fixed "not allowed"
+    // line.
     else error.value = e;
   } finally { uploading.value = false; }
 }

@@ -70,5 +70,15 @@ func init() {
 	if d, ok := roleTable["platform_admin"]; ok {
 		d.Caps = caps(d.Caps, all)
 		roleTable["platform_admin"] = d
+		// Pratik's decision of 10 Dec 2026: the Karma vertical head has
+		// complete administrator rights, the same capabilities as the
+		// system administrator (audit.read, privacy.manage, support.grant
+		// and every other). The set is taken from the system
+		// administrator's, never listed again, so the two cannot drift. The
+		// vertical head keeps its own id, label, workspace and org kinds.
+		if vh, ok := roleTable["karma_vertical_head"]; ok {
+			vh.Caps = caps(d.Caps)
+			roleTable["karma_vertical_head"] = vh
+		}
 	}
 }

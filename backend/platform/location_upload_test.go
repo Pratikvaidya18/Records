@@ -4,6 +4,7 @@ package platform
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -109,3 +110,40 @@ func TestLocationBulkWritesOnACrowdedStore(t *testing.T) {
 		t.Fatalf("bulk writes too slow on a crowded store: upload %s, import %s", uploadTime, importTime)
 	}
 }
+
+// A location created by a dataset upload has no code. A bulk location row
+// with the same name gives it a code (same id) instead of failing as a
+// duplicate name, and later uploads update it by that code.
+func TestLocationUploadAdoptsUncodedDatasetLocation(t *testing.T) {
+	e := newEnv(t)
+	a := e.client().mustRegister("loc-adopt@example.com")
+	a.sample()
+	before := a.do("GET", "/locations", nil).json(t)["locations"].([]any)
+	var target map[string]any
+	for _, l := range before {
+		if lm := l.(map[string]any); lm["name"] == "Bengaluru HQ office" {
+			target = lm
+		}
+	}
+	if target == nil {
+		t.Fatalf("sample location missing: %v", before)
+	}
+	id := orgTestItems(t, a.do("GET", "/entities", nil))[0]["id"].(string)
+	path := "/entities/" + id + "/locations/upload"
+	row := []string{"BLRHQ", "Bengaluru HQ office", "12 Residency Road", "560025", "Karnataka", "Bengaluru", "Bengaluru Urban", "office", "S&E", "", "", ""}
+	r := a.uploadTo(path, orgLocXLSX(t, row))
+	if r.Status != 200 && r.Status != 201 {
+		t.Fatalf("bulk upload over a dataset location: %d %s", r.Status, r.Body)
+	}
+	after := a.do("GET", "/locations", nil).json(t)["locations"].([]any)
+	if len(after) != len(before) {
+		t.Fatalf("locations %d → %d (duplicate created)", len(before), len(after))
+	}
+	again := a.uploadTo(path, orgLocXLSX(t, row))
+	if again.Status != 200 || !containsJSON(again.Body, `"unchanged":1`) {
+		t.Fatalf("second upload by code: %d %s", again.Status, again.Body)
+	}
+	_ = target
+}
+
+func containsJSON(b []byte, s string) bool { return strings.Contains(string(b), s) }

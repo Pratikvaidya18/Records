@@ -169,10 +169,12 @@ func (s *Server) handleOnboardingTemplate(w http.ResponseWriter, r *http.Request
 			{"PNQ01", "factory_licence", "SYN-MH-FAC-0002", "2027-12-31"}, {"PNQ01", "clra_rc", "SYN-MH-CLRA-RC-77", ""}, {"CHN02", "bocw_registration", "SYN-TN-BOCW-9", ""}}},
 		{Name: "README", Rows: [][]string{
 			{"Columns marked * are required. Rows upsert by Company Code and Location Code, so a corrected file can be uploaded again."},
-			{"Establishment Types (separate with ;): " + strings.Join(establishmentTypes, ", ")},
+			{"Location Code: " + locationCodeHint + ". It must be unique across the whole workspace, not only the client: a code already used by another client is refused."},
+			{"Establishment Types (separate with ;): " + strings.Join(establishmentTypes, ", ") + ". " + establishmentHint},
+			{"Scenario tags (separate with ;): " + strings.Join(onboardingLocScenarioTags, ", ") + " (pe = principal employer)."},
 			{"Appropriate Government: state (default) or central. It decides whether the Central or the state CLRA, BOCW and ISMW rules apply."},
 			{"Registration Key: " + strings.Join(registrationKeys, ", ")},
-			{"Industry: " + strings.Join(onboardingIndustryTags, ", ") + ". Activity Type: " + strings.Join(onboardingActivityTypes, ", ") + ". Headcount band: " + strings.Join(onboardingHeadcountBands, ", ")},
+			{"Industry Tags (separate with ;): " + strings.Join(onboardingIndustryTags, ", ") + ". Activity Type: " + strings.Join(onboardingActivityTypes, ", ") + ". Headcount band: " + strings.Join(onboardingHeadcountBands, ", ")},
 			{"State may be blank when the pincode identifies one state. Dates are YYYY-MM-DD. Country is IN."},
 			{"Limits: 25 MB, 20,000 location rows. Synthetic data only when trying Records."}}},
 	})
@@ -390,7 +392,7 @@ func (s *Server) runOnboardingValidation(rec *onboardingImportRecord, a *authCtx
 			x.Errors = append(x.Errors, e.String())
 		}
 		if len(res.errs) > 0 {
-			x.Status, x.Message = "invalid", fmt.Sprintf("the file has %d problem(s); nothing was saved", len(res.errs))
+			x.Status, x.Message = "invalid", importErrorSummary(len(res.errs))
 			return
 		}
 		x.plan, x.Status = plan, "ready"
@@ -466,9 +468,14 @@ func (s *Server) importAfterRestart(j OnboardingImportJob) OnboardingImportJob {
 type onboardingRowError struct {
 	Sheet, Column, Message string
 	Row                    int
+	Code                   string // machine code; "" reads as invalid_value
 }
 
+// String is "{sheet} row {n}, {column}: {message}" (team gaps item 2).
 func (e onboardingRowError) String() string {
+	if e.Row > 0 && e.Column != "" {
+		return fmt.Sprintf("%s row %d, %s: %s", e.Sheet, e.Row, e.Column, e.Message)
+	}
 	if e.Row > 0 {
 		return fmt.Sprintf("%s row %d: %s", e.Sheet, e.Row, e.Message)
 	}
@@ -484,13 +491,13 @@ type onboardingResult struct {
 func onboardingErrorCSV(errs []onboardingRowError) []byte {
 	var b bytes.Buffer
 	cw := csv.NewWriter(&b)
-	_ = cw.Write([]string{"sheet", "row", "column", "message"})
+	_ = cw.Write([]string{"sheet", "row", "column", "message", "code"})
 	for _, e := range errs {
 		row := ""
 		if e.Row > 0 {
 			row = strconv.Itoa(e.Row)
 		}
-		_ = cw.Write([]string{e.Sheet, row, e.Column, csvNeutralise(e.Message)})
+		_ = cw.Write([]string{e.Sheet, row, e.Column, csvNeutralise(e.Message), e.fields()["code"].(string)})
 	}
 	cw.Flush()
 	return b.Bytes()
@@ -575,6 +582,7 @@ type onboardingBuilder struct {
 	defEntity Entity
 	ests      map[string]Establishment // entity id|upper code
 	locByCode map[string]workforce.Location
+	uncoded   map[string]workforce.Location // entity + lower-case name: stored locations with no code
 	profByID  map[string]LocationProfile
 	locNames  map[string]string // entity id + NUL + lower name -> location id (names are unique per client)
 	plan      OnboardingPlan
@@ -586,6 +594,10 @@ type onboardingBuilder struct {
 
 func (b *onboardingBuilder) fail(sheet string, row int, col, msg string) {
 	b.errs = append(b.errs, onboardingRowError{Sheet: sheet, Row: row, Column: col, Message: msg})
+}
+
+func (b *onboardingBuilder) failCode(sheet string, row int, col, msg, code string) {
+	b.errs = append(b.errs, onboardingRowError{Sheet: sheet, Row: row, Column: col, Message: msg, Code: code})
 }
 
 // buildOnboardingPlan validates the workbook and returns the plan.
@@ -645,7 +657,7 @@ func (s *Server) newOnboardingBuilder(a *authCtx) (*onboardingBuilder, error) {
 		return nil, err
 	}
 	b := &onboardingBuilder{s: s, a: a, now: s.now(), entities: all, entByCode: map[string]*Entity{}, ests: map[string]Establishment{},
-		locByCode: map[string]workforce.Location{}, profByID: profs, locNames: map[string]string{}, rowOf: map[string]int{}, rowNo: map[int]int{}, counts: map[string]int{}}
+		locByCode: map[string]workforce.Location{}, uncoded: map[string]workforce.Location{}, profByID: profs, locNames: map[string]string{}, rowOf: map[string]int{}, rowNo: map[int]int{}, counts: map[string]int{}}
 	for i := range all {
 		e := all[i]
 		if e.IsDefault {
@@ -662,6 +674,8 @@ func (s *Server) newOnboardingBuilder(a *authCtx) (*onboardingBuilder, error) {
 		b.locNames[l.EntityID+"\x00"+strings.ToLower(l.Name)] = l.ID
 		if c := profs[l.ID].Code; c != "" {
 			b.locByCode[strings.ToUpper(c)] = l
+		} else {
+			b.uncoded[l.EntityID+"\x00"+strings.ToLower(strings.Join(strings.Fields(l.Name), " "))] = l
 		}
 	}
 	return b, nil
@@ -801,7 +815,7 @@ func (b *onboardingBuilder) importLocations(ctx context.Context, sh onboardingSh
 		}
 		code := strings.ToUpper(sh.get(rw, "Location Code"))
 		if prev, dup := seen[code]; dup {
-			b.fail(sh.name, n, "Location Code", fmt.Sprintf("Duplicate location code found: %s (rows %d and %d).", code, prev, n))
+			b.failCode(sh.name, n, "Location Code", duplicateLocationCodeMsg(code, prev), "duplicate_code")
 			continue
 		}
 		seen[code] = n
@@ -832,11 +846,11 @@ func (b *onboardingBuilder) locationInput(sh onboardingSheet, rw []xcell, code s
 func (b *onboardingBuilder) importLocationRow(sh onboardingSheet, rw []xcell, n int, code string) {
 	in := b.locationInput(sh, rw, code)
 	if in.PIN == "" || !pinRe.MatchString(in.PIN) {
-		b.fail(sh.name, n, "Pincode", fmt.Sprintf("Invalid pincode in row %d.", n))
+		b.failCode(sh.name, n, "Pincode", invalidPincodeMsg(in.PIN), "invalid_pincode")
 		return
 	}
 	if in.State == "" && len(locationStatesForPIN(in.PIN)) != 1 {
-		b.fail(sh.name, n, "State", "state is needed: pincode "+in.PIN+" does not identify one state")
+		b.failCode(sh.name, n, "State", "state is needed: pincode "+in.PIN+" does not identify one state", "state_needed")
 		return
 	}
 	ent, ok := b.entityForRow(sh, rw, n)
@@ -844,6 +858,19 @@ func (b *onboardingBuilder) importLocationRow(sh onboardingSheet, rw []xcell, n 
 		return
 	}
 	l, pr := b.existingLocation(code)
+	if l.ID != "" && l.EntityID != "" && l.EntityID != ent.ID {
+		b.failCode(sh.name, n, "Location Code", codeOfOtherClientMsg(code, b.entityName(l.EntityID)), "code_other_client")
+		return
+	}
+	if l.ID == "" {
+		// A location added on screen keeps no code when its profile was
+		// refused (e.g. a bad code); a row with the same name in the same
+		// company gives it this code instead of failing on the name.
+		if u, ok := b.uncoded[ent.ID+"\x00"+strings.ToLower(strings.Join(strings.Fields(in.Name), " "))]; ok {
+			l, pr = u, b.profByID[u.ID]
+			pr.Code = code
+		}
+	}
 	creating := l.ID == ""
 	rowErrs := locationApplyProfile(&l, &pr, in, creating)
 	nl, lerrs := normaliseLocation(l)
@@ -851,8 +878,8 @@ func (b *onboardingBuilder) importLocationRow(sh onboardingSheet, rw []xcell, n 
 	if id, taken := b.locNames[ent.ID+"\x00"+strings.ToLower(nl.Name)]; taken && id != l.ID {
 		rowErrs = append(rowErrs, "a location named "+quote(nl.Name)+" already exists with another code")
 	}
-	for _, m := range rowErrs {
-		b.fail(sh.name, n, "", m)
+	for _, m := range rowErrorsOnce(rowErrs) {
+		b.fail(sh.name, n, locationErrColumn(m), m)
 	}
 	if len(rowErrs) > 0 {
 		return
@@ -876,6 +903,16 @@ func (b *onboardingBuilder) importLocationRow(sh onboardingSheet, rw []xcell, n 
 	b.rowNo[len(b.plan.Locations)] = n
 	b.plan.Locations = append(b.plan.Locations, nl)
 	b.plan.Profiles = append(b.plan.Profiles, pr)
+}
+
+// entityName is the display name of a stored or planned entity.
+func (b *onboardingBuilder) entityName(id string) string {
+	for _, e := range b.entities {
+		if e.ID == id {
+			return e.Name
+		}
+	}
+	return "another client"
 }
 
 // existingLocation returns the stored location and profile for a code, or

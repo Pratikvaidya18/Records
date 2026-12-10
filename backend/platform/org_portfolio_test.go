@@ -241,6 +241,10 @@ func TestConsultantClientGateAndPortfolio(t *testing.T) {
 	if r.Status != 409 || !strings.Contains(string(r.Body), "client_required") {
 		t.Fatalf("gate %d %s", r.Status, r.Body)
 	}
+	// a mapping upload is client data too (it was accepted with no client)
+	if r := adm.mapUpload("staff.csv", []byte("Employee Code,Name\nE1,Asha\n"), nil); r.Status != 409 || !strings.Contains(string(r.Body), "client_required") {
+		t.Fatalf("mapping upload gate %d %s", r.Status, r.Body)
+	}
 	// portfolio: three clients, statuses from engagements
 	pf := adm.do("GET", "/clients", nil)
 	rows := orgTestItems(t, pf)
@@ -281,7 +285,8 @@ func TestConsultantClientGateAndPortfolio(t *testing.T) {
 	if r := prep.do("GET", "/clients/"+retail, nil); r.Status != 404 {
 		t.Fatalf("preparer opens unassigned client %d", r.Status)
 	}
-	if r := prep.do("PUT", "/me/context", map[string]any{"entity_id": retail}); r.Status != 404 {
+	// same desk, so the client is not hidden: the refusal names the rule (not_assigned)
+	if r := prep.do("PUT", "/me/context", map[string]any{"entity_id": retail}); r.Status != 403 || r.json(t)["code"] != "not_assigned" {
 		t.Fatalf("preparer context on unassigned client %d", r.Status)
 	}
 	// the preparer cannot change engagements (client.manage)
