@@ -80,6 +80,8 @@ var tplEventSheets = map[string]string{
 var tplConditional = func() map[string]string {
 	m := map[string]string{
 		"Employees.dol": "only for employees who left", "Employees.termination_reason": "only for employees who left",
+		"Employees.fnf_status": "only for employees who left", "Employees.gratuity_forms_filed": "only for employees who left with qualifying service for gratuity",
+		"Employees.gratuity_forms_filed_date": "only for employees who left with qualifying service for gratuity", "Monthly.leave_encashment_days": "only when leave is encashed",
 		"Employees.uan": "only for PF members", "Employees.pf_no": "only for PF members", "Employees.pension_scheme": "only for PF members",
 		"Employees.esi_no": "only for ESI-covered employees", "Employees.contractor": "only for contract workers",
 		"Monthly.ot_hours": "only when overtime was worked", "Monthly.ot_rate": "only when overtime was worked",
