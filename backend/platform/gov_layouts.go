@@ -95,7 +95,7 @@ var govHeaderPresets = []workforce.HeaderField{
 }
 
 var (
-	govKinds       = []string{"register", "return", "notice", "card", "slip", "statement"}
+	govKinds       = []string{"register", "return", "notice", "abstract", "card", "slip", "statement"}
 	govFrequencies = []string{"monthly", "event", "annual", "once"}
 	govRegimes     = []string{"pre_code", "labour_code", "any"}
 	govDocTypes    = []string{"statutory", "client", "hybrid"}
@@ -167,7 +167,7 @@ type govCreateLayoutReq struct {
 	Start       string `json:"start"` // blank | copy
 	FormatID    string `json:"format_id"`
 	Title       string `json:"title"`
-	Kind        string `json:"kind"` // register | return | notice | statement
+	Kind        string `json:"kind"` // register | return | notice | abstract | statement
 	Scope       string `json:"scope"`
 	TargetOrgID string `json:"target_org_id"`
 	// Replace publishes the copy under the source format's own id (to fix
@@ -235,10 +235,7 @@ func (s *Server) govApplyScope(l *GovLayout, scope, target string) *apiError {
 func govLayoutKind(k string) string {
 	switch k {
 	case "return", "notice", "abstract", "statement", "card", "slip":
-		if k == "abstract" {
-			return "notice"
-		}
-		return k
+		return k // 1-B: an abstract is its own kind (stored layouts already marked notice stay notice)
 	default:
 		return "register"
 	}
