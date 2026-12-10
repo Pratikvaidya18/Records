@@ -63,7 +63,7 @@ func localLanguage(state string) string {
 }
 
 // stateSpecific lists the states with their own items in the pack.
-var stateSpecific = []string{"Maharashtra", "Karnataka", "Tamil Nadu", "Andhra Pradesh", "Uttar Pradesh", "Rajasthan", "Ladakh", "Mizoram", "Gujarat"}
+var stateSpecific = []string{"Maharashtra", "Karnataka", "Tamil Nadu", "Andhra Pradesh", "Uttar Pradesh", "Rajasthan", "Ladakh", "Mizoram", "Gujarat", "Telangana"}
 
 func boolOr(p *bool, v string) bool {
 	if p != nil {
@@ -141,12 +141,13 @@ func (p *Pack) Decide(e Effective, opts Options) Applicability {
 			add("LC-MH-OSH-02", draftWhy("Maharashtra: draft MH OSH Rules 2026 r.29 display notice"))
 		}
 	case st == "Karnataka":
+		add("ST-KA-SE-01", "Karnataka: Karnataka Shops and Commercial Establishments Rules, 1963 r.24(4) Form P")
 		if drafts {
 			add("LC-KA-OSH-01", draftWhy("Karnataka: draft KA OSH Rules 2026 r.36 display notice"))
 			add("LC-KA-OSH-02", draftWhy("Karnataka: draft KA OSH Rules 2026 r.34 Form XI"))
 			add("LC-KA-OSH-03", draftWhy("Karnataka: draft KA OSH Rules 2026 r.30(1) weekly day of rest"))
 		}
-		res.Gaps = append(res.Gaps, "Karnataka: S&E Form P / final OSH rules not in pack (official text not retrieved)")
+		res.Gaps = append(res.Gaps, "Karnataka: Kannada text of Form P, and the r.24(5) extracts of the Act, were not in the English rules text read; English Form P is printed. Final OSH rules are not in the pack.")
 	case st == "Tamil Nadu":
 		add("ST-TN-SE-01", "Tamil Nadu: TN S&E Rules 1948 r.16(4)(a)")
 		if drafts {
@@ -165,7 +166,11 @@ func (p *Pack) Decide(e Effective, opts Options) Applicability {
 		add("LC-RJ-OSH-02", "Rajasthan (state sphere): OSH (Rajasthan) Rules 2026 r.48 Form 15")
 	case st == "Gujarat" && !central:
 		add("LC-GJ-OSH-01", "Gujarat (state sphere): OSH (Gujarat) Rules 2025 r.28 Form 12")
-		res.Gaps = append(res.Gaps, "Gujarat: Gujarati version and S&E notices not in pack")
+		add("ST-GJ-SE-01", "Gujarat: Gujarat Shops and Establishments (Regulation of Employment and Conditions of Service) Rules, 2020 r.12 Form K")
+		res.Gaps = append(res.Gaps, "Gujarat: Gujarati text of Form K was not in the English Gazette Part IV-B; English Form K is printed. Form L (shift list) is not built: the Gazette text layer does not fix its columns.")
+	case st == "Telangana" && !central:
+		add("ST-TS-SE-01", "Telangana: Telangana Shops and Establishments Rules, 1990 r.29(3) Form XXIV")
+		res.Gaps = append(res.Gaps, "Telangana: Telugu text of Form XXIV is not in the English rules. Rule 29(4) requires only such abstracts as the Government may direct; no directed abstract was read.")
 	case st == "Ladakh" && !central:
 		add("LC-LA-OSH-01", "Ladakh (state sphere): OSH&WC (Ladakh) Rules 2026 r.38(1) Form 15")
 	case st == "Mizoram" && !central:
