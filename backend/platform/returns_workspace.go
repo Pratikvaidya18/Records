@@ -184,6 +184,15 @@ func (s *Server) rwView(a *authCtx, it workforce.ReturnDue) map[string]any {
 			}
 		}
 	}
+	if it.Origin == "returns_master" {
+		if _, all, _, e := s.wbEngine(); e == nil {
+			supported := map[string]bool{}
+			for id, f := range all {
+				supported[id] = f.Supported
+			}
+			forms = s.rwMasterWorkbenchForms(it, supported)
+		}
+	}
 	view["workbench_forms"] = forms
 	view["reference"] = s.rwReferenceFor(it)
 	return view

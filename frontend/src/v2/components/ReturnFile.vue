@@ -1,15 +1,15 @@
 <script setup>
 // Generates the upload or statement file for one returns-calendar item
-// (POST /returns/{id}/generate) and lists the files to download. Only
-// researched-rule items for EPF, ESI, PT and LWF have a file format; the
-// server answers 422 format_not_supported for the rest.
+// (POST /returns/{id}/generate) and lists the files to download. EPF, ESI, PT
+// and LWF items get their own upload or statement format; every other item
+// gets the generic statement, which the file's own note says is not the
+// official form. Only portal-only items have no file to generate.
 import {ref, computed} from 'vue';
 import {api, BASE, downloadFile} from '../api.js';
 import {can} from '../nav.js';
 import ApiAlert from './ApiAlert.vue';
 
 const props = defineProps({item: {type: Object, required: true}});
-const GENERATABLE = /^(pf|epf|esi|pt|lwf)/i;
 const supported = computed(() => !props.item.portal_only);
 const gen = ref(null), busy = ref(false), err = ref(null), dl = ref(''), dlErr = ref(null);
 
