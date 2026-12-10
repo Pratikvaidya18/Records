@@ -167,9 +167,10 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 90*time.Second)
 	defer cancel()
+	retEntry, retNote := s.returnLayoutForPeriod(a.Org.ID, *item) // the editor version in force for the return's period
 	req := workforce.ReturnOutputRequest{Return: *item, RuleKey: key, Org: org, Location: loc,
 		Dataset: filterDataset(ds, []workforce.Location{loc}, nil), EPFCeiling: in.EPFCeiling, EPFWagesBasis: in.EPFWagesBasis, PreparedAt: s.now(),
-		Entry: publishedReturnLayout(s.libFor(a.Org.ID), *item)}
+		Entry: retEntry}
 	if e := s.returnCreditGate(a); e != nil { // phase 2: credits orgs (admin_credits.go)
 		return e
 	}
@@ -180,6 +181,12 @@ func (s *Server) handleGenerateReturn(w http.ResponseWriter, r *http.Request, p 
 			return errf(http.StatusBadRequest, re.Code, "%s", re.Msg)
 		}
 		return errf(http.StatusInternalServerError, "generation_failed", "the return file could not be generated: %s", truncate(gerr.Error(), 300))
+	}
+	if retNote != "" { // warn: the editor layout has no version for this period, so the built-in layout was used
+		if res.Note != "" {
+			res.Note += " "
+		}
+		res.Note += "Editor layout not used: " + retNote + "."
 	}
 	gen := returnGeneration{GenerationID: generationID(a.Org.ID, item.ID, ds.ID, in.EPFCeiling+genBasisKey(in.EPFWagesBasis)), ReturnID: item.ID, OrgID: a.Org.ID,
 		LocationID: item.LocationID, Period: item.Period, RuleKey: key, DatasetID: ds.ID, DatasetName: ds.Name, EPFCeiling: in.EPFCeiling, EPFWagesBasis: in.EPFWagesBasis,

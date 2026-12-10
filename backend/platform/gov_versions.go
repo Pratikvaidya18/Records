@@ -26,33 +26,10 @@ import (
 )
 
 // govEntryFor returns the entry (and builder page setup, if any) an org
-// renders for formatID in a wage period.
+// renders for formatID in a wage period (see govResolve).
 func (s *Server) govEntryFor(orgID, formatID, period string) (workforce.FormatEntry, *GovLayoutPage, bool) {
-	g := &s.gov
-	if g.ready && validPeriod(period) {
-		g.mu.RLock()
-		versions := g.versions[formatID]
-		g.mu.RUnlock()
-		var mine []GovLibraryPublication
-		for _, v := range versions {
-			if v.Scope != "org" || v.TargetOrgID == orgID {
-				mine = append(mine, v)
-			}
-		}
-		if v, ok := editor.VersionForPeriod(mine, period); ok {
-			page := v.Page
-			return v.Entry, &page, true
-		}
-		if len(mine) > 0 && !mine[0].ReplacesBase {
-			return workforce.FormatEntry{}, nil, false // the format starts later
-		}
-		if len(mine) > 0 {
-			e, ok := g.baseLib.Get(formatID)
-			return e, nil, ok
-		}
-	}
-	e, ok := s.libFor(orgID).Get(formatID)
-	return e, nil, ok
+	r := s.govResolve(orgID, formatID, period)
+	return r.Entry, r.Page, r.OK
 }
 
 // govRenderPage applies a builder page setup to a render context.

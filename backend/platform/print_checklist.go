@@ -80,7 +80,6 @@ func cleanColumnLabel(s string) string {
 // bundleChecklist computes the advisory lines for a bundle's done items.
 func (s *Server) bundleChecklist(a *authCtx, b Bundle) []printCheck {
 	out := []printCheck{}
-	lib := s.libFor(b.OrgID)
 	type lp struct{ loc, period string }
 	scope := map[lp]bool{}
 	labels := map[string]string{} // binding -> first column label
@@ -89,7 +88,7 @@ func (s *Server) bundleChecklist(a *authCtx, b Bundle) []printCheck {
 		if it.Status != "done" {
 			continue
 		}
-		e, ok := lib.Get(it.FormatID)
+		e, _, ok := s.govEntryFor(b.OrgID, it.FormatID, it.Period) // the version the item was rendered with
 		if !ok {
 			continue
 		}

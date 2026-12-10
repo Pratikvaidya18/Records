@@ -459,6 +459,12 @@ type FormatEntry struct {
 	SourceStatus string `json:"source_status,omitempty"`
 	RulesStatus  string `json:"rules_status,omitempty"`
 	Preferred    *bool  `json:"preferred,omitempty"`
+
+	// Lock marks a portal-exact format whose structure must match an
+	// external portal or prescribed file (Register Editor D4): "" (not
+	// locked) or "statutory_locked". Only a System Administrator or Vertical
+	// Head may change a locked format or its lock (platform/editor_access.go).
+	Lock string `json:"lock,omitempty"`
 }
 
 type FormatSource struct {

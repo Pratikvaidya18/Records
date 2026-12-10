@@ -82,6 +82,10 @@ func (s *Server) LegacyGate(next http.Handler) http.Handler {
 			writeErr(w, e)
 			return
 		}
+		if e := legacyTemplateWriteGate(r, a); e != nil { // Register Editor D1 (editor_access.go)
+			writeErr(w, e)
+			return
+		}
 		if e := s.contextGate("source.write", a); e != nil {
 			writeErr(w, e)
 			return
