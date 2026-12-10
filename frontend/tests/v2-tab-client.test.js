@@ -2,7 +2,7 @@
 // client the server confirmed and every API call names it in
 // X-Records-Client, so another tab switching clients cannot move this one.
 import {test, expect, afterEach, vi} from 'vitest';
-import {mountAt, settle} from '../src/v2/testing/harness.js';
+import {mountAt, settle, resetApp} from '../src/v2/testing/harness.js';
 import {wctx, resetContext, saveContext, discardUnsaved} from '../src/v2/workContext.js';
 import {setTabClient, getTabClient, api} from '../src/v2/api.js';
 
@@ -41,3 +41,26 @@ test('the tab adopts the confirmed client and sends it on every request', async 
   const lo = mock.calls.filter(c => c.url === '/api/v2/auth/logout').at(-1);
   expect(lo && lo.headers['X-Records-Client']).toBeUndefined();
 });
+
+// Staging spot-check t39 (item 3): the server now answers 404 for a tab
+// client that does not exist and 403 not_assigned for one the user is not
+// named on. A tab left on such a client drops it and reads the session's
+// own context instead of losing the context screen.
+for (const [label, refuse] of [['unknown', ok(404, {error: 'not found', code: 'not_found'})], ['unassigned', ok(403, {error: 'rule', code: 'not_assigned'})]]) {
+  test(`a tab pinned to an ${label} client falls back to the session's client`, async () => {
+    resetApp(); await settle(); // the sign-out watcher of the previous test clears the tab first
+    setTabClient('ent-gone');
+    const r = routes();
+    const view = r['GET /me/context'];
+    r['GET /me/context'] = ({headers}) => (headers?.['X-Records-Client'] === 'ent-gone' ? refuse : view());
+    const {mock} = await mountAt('/records/workspace/locations', {routes: r, orgKind: 'consultant', me: {workspace: 'consultant', role: 'karma_vertical_head', role_label: 'Karma vertical head', capabilities: CAPS, location_ids: []}});
+    await settle();
+    expect(wctx.available).toBe(true);
+    expect(wctx.error).toBeNull();
+    expect(wctx.context.entity_id).toBe('ent-a');
+    expect(getTabClient()).toBe('ent-a');
+    const ctxCalls = mock.calls.filter(c => c.url.startsWith('/api/v2/me/context') && c.method === 'GET');
+    expect(ctxCalls[0].headers['X-Records-Client']).toBe('ent-gone');
+    expect(ctxCalls.at(-1).headers['X-Records-Client']).toBeUndefined();
+  });
+}

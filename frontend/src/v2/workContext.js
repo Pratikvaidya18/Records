@@ -52,7 +52,17 @@ let inflight = null;
 export function loadContext({force = false} = {}) {
   if (wctx.loaded && !force) return Promise.resolve(wctx);
   if (inflight) return inflight;
-  inflight = api('/me/context').then(v => { apply(v); return wctx; })
+  inflight = api('/me/context')
+    .catch(e => {
+      // This tab names a client the server does not know, or one this user
+      // is not assigned to (404 / 403): leave it and read the session's own
+      // context instead of failing every client screen.
+      const stale = getTabClient() && (e.status === 404 || (e.status === 403 && ['not_assigned', 'out_of_scope'].includes(e.code)));
+      if (!stale) throw e;
+      setTabClient('');
+      return api('/me/context');
+    })
+    .then(v => { apply(v); return wctx; })
     .catch(e => { wctx.loaded = true; if (e.status === 404 || e.status === 405) wctx.available = false; else wctx.error = e; return wctx; })
     .finally(() => { inflight = null; });
   return inflight;
