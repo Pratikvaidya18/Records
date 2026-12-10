@@ -279,8 +279,6 @@ func ruleAttCount(att []string, codes ...string) int {
 	return n
 }
 
-func ruleLeaveSum(p *prepared) *big.Rat { return sumMap(p.leave) }
-
 // rulePct returns a × 100 / b.
 func rulePct(a, b *big.Rat) *big.Rat { return quo(mul(a, mustDec("100")), b) }
 

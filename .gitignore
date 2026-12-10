@@ -1,5 +1,7 @@
 # Local dependencies and generated files
 **/node_modules/
+# a symlinked node_modules (worktrees) is a file, not a directory
+**/node_modules
 **/vendor/
 **/dist/
 **/coverage/
@@ -25,3 +27,13 @@ backend/interim-registers
 # Playwright run output
 **/test-results/
 **/playwright-report/
+# Editor, merge and local-tool leftovers
+.idea/
+.vscode/
+*.swp
+*.orig
+*.rej
+.venv/
+**/.vite/
+# Throwaway local Postgres data directories used for test rounds
+pgdata/

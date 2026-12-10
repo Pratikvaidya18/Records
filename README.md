@@ -55,11 +55,17 @@ cd frontend && npm ci && npm run dev    # http://127.0.0.1:5173
 
 Or one container: `docker compose -f deploy/compose.yaml -f deploy/compose.dev.yaml up --build`, then http://localhost:8080 (the dev override allows the session cookie over plain HTTP; `compose.yaml` alone sets it HTTPS-only).
 
-Demo sign-in on a developer machine is still the synthetic company. On staging,
-the Karma desk signs in as `pratik@karmamgmt.com`, `divya@karmamgmt.com`,
-`abhishek@karmamgmt.com`, `tejaswi@karmamgmt.com` or `sales@karmamgmt.com`,
-each with their own password. There is no shared desk password; see
+Demo sign-in on a developer machine is still the synthetic company. Staging
+sign-in credentials are held privately; ask the owner for them. Each Karma
+desk seat has its own password and there is no shared desk password; see
 [docs/security/STAFF_PASSWORD_ROTATION.md](docs/security/STAFF_PASSWORD_ROTATION.md).
+
+The seeded demo accounts take their password from the environment:
+`RECORDS_DEMO_PASSWORD`. When it is unset, a random password is generated at
+start-up and is not logged, so set the variable if you need to sign in to a
+seeded demo account. A Karma desk seat that does not exist yet is created with
+the one-time `RECORDS_DESK_INITIAL_PASSWORD`, or an unusable random password
+when that is unset; an existing seat's password is never changed at start-up.
 
 What is still open is listed in [STATUS.md](STATUS.md).
 
