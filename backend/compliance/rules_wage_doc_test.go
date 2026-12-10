@@ -52,7 +52,7 @@ var rcWageAreas = []rcWageArea{
 	{"ESI wage base", []string{"ESI-064", "ESI-066", "ESI-068", "ESI-069", "ESI-070", "ESI-005", "ESI-006"}, "central",
 		"0.75% of gross (rounded up) up to ₹21,000; continuation to the end of the contribution period; low-wage exemption; base consistent with the component master."},
 	{"Leave encashment wages", []string{"LEAV-085", "LEAV-086", "LEAV-087"}, "leave",
-		"Encashment only on separation or the annual window, not monthly. LEAV-087 (days encashed within the balance) is not checkable: encashment days are not captured in the input template."},
+		"Encashment only on separation or the annual window, not monthly. LEAV-087 (days encashed within the available balance) is checked when the upload has the optional Monthly.leave_encashment_days column; without it the rule is not checked."},
 	{"National and festival holiday wages", []string{"NFH-001", "ATT-014", "ATTE-051", "ATT-004"}, "nfh",
 		"A notified holiday inside the period is paid (not marked absent); work on it needs double wages or a substitute holiday."},
 	{"Professional tax slabs", []string{"PROF-072", "PROF-071", "PROF-073", "PT-002", "PT-003"}, "pt",
@@ -207,7 +207,7 @@ func rcWageDoc() string {
 	fmt.Fprintf(&b, "- **No minimum-wage rate in force on %s** (reported as \"no rate on file\", MINI-079 not checked and MINI-081 failed): %s. Load the current notification into MW_Rate_Master to check these.\n", rcWageAsOf, strings.Join(noRate, ", "))
 	b.WriteString("- **Professional tax slabs** are sourced for Karnataka and Maharashtra only; PROF-072 is not checked in other levying states.\n")
 	b.WriteString("- **Bonus** for accounting years ending after 20 Nov 2025: the Code on Wages thresholds are not loaded, so bonus rules report not checked.\n")
-	b.WriteString("- **Leave encashment days** (LEAV-087) are not captured by the input template.\n")
+	b.WriteString("- **Leave encashment days** (LEAV-087) are checked only when the upload has the optional Monthly.leave_encashment_days column.\n")
 	b.WriteString("- **Overtime rate in shops and establishments** uses the central multiplier (2×); a state Act with a different rate is not modelled.\n")
 	return b.String()
 }

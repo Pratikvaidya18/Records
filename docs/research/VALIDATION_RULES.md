@@ -2,14 +2,14 @@
 
 Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (run `RECORDS_UPDATE_DOCS=1 go test ./compliance -run TestRuleDocs`). Do not edit by hand.
 
-**294 rules**: 130 owner rules (canonical ids from the owner's rule workbooks) and 164 Records extensions (origin `records_extension`).
+**291 rules**: 127 owner rules (canonical ids from the owner's rule workbooks) and 164 Records extensions (origin `records_extension`).
 
 | Tier | Rules in the tier | Rules a plan at this tier runs |
 |---|---|---|
 | free | 116 | 116 |
-| basic | 87 | 203 |
-| premium | 88 | 291 |
-| platinum | 3 | 294 |
+| basic | 84 | 200 |
+| premium | 88 | 288 |
+| platinum | 3 | 291 |
 
 | Family | Rules |
 |---|---|
@@ -36,22 +36,21 @@ Generated from `backend/compliance/rules/catalogue.v1.json` by `TestRuleDocs` (r
 | Women and night work (`women_night_shift`) | 1 |
 | Code on Wages wage definition (`code_on_wages_definition`) | 10 |
 | Register completeness (`register_completeness`) | 21 |
-| Returns and reconciliation (`returns_reconciliation`) | 20 |
+| Returns and reconciliation (`returns_reconciliation`) | 17 |
 | Anomalies and risk (`cross_period_anomaly`) | 9 |
 | Data quality (`data_quality`) | 21 |
 
 | Implementation status | Rules |
 |---|---|
-| implemented | 285 |
-| not_applicable | 1 |
-| not_checkable | 5 |
-| payroll_engine | 3 |
+| implemented | 287 |
+| not_applicable | 3 |
+| not_checkable | 1 |
 
 | Rule provenance status | Rules |
 |---|---|
 | corroborated_secondary | 76 |
 | engineering_default | 86 |
-| owner_supplied_unverified | 132 |
+| owner_supplied_unverified | 129 |
 
 ## Result states
 
@@ -63,8 +62,9 @@ Each rule reports one outcome per run: **passed** (evaluated on every applicable
 * **register_blocking_flag = Y**: a failure blocks the registers in `registers_blocked` (matched to formats by Act and title, e.g. "PF Register" → EPF formats) for the affected location and period; the register is withheld only when the rule also has **withholds_register** (today only INTE-002, a missing employee name). Those rules are marked "withholds registers" below; print_anyway still prints them, with the anomalies advisory. Every other register-blocking flag is advisory: the failure is listed on the advisory and the register prints.
 * **advisory_only**: a data anomaly (identity, UAN, bank, intake note). It is listed on the advisory and never withholds a register, whatever its blocking flag says.
 * **Published overlays** (governance, `PUT /gov/catalogue-overrides/{ruleID}`) may change active, severity, effective dates, title, fix hint, `register_blocking` and `registers_blocked` (labels the engine can match only). `withholds_register` makes a rule withhold (it needs register_blocking and a register list) or only advise. Turning off a rule that withholds registers (register_blocking, withholds_register or active false) needs `confirm_statutory_unblock: true`; without it the API refuses the overlay and the engine ignores an unconfirmed register_blocking false. A published severity replaces the implementation's grading for every finding of the rule above info, legacy-coded checks included.
-* **active_flag = N**: listed, not run (RETN-141..143, which are also payroll-engine scope).
-* **severity "N/A (Payroll Engine)"** (RETN-141..143): reported "not applicable: payroll engine scope", never passed.
+* **active_flag = N**: listed, not run (no rule in the catalogue today).
+* **Payroll engine scope**: the owner's RETN-141..143 (PF ECR filing date, ESI challan date, PT late payment) are marked "MOVED TO PAYROLL COMPLIANCE ENGINE" in the owner's workbook and are not in the Records catalogue (they stay in owner_rules.v1.json as the owner's source).
+* **Optional input columns**: SEPA-093 (Employees.fnf_status), LEAV-087 (Monthly.leave_encashment_days) and RETN-149 (Employees.gratuity_forms_filed / gratuity_forms_filed_date) are checked only when the upload's header has the column; without it they are reported not checked, never passed.
 * Rules from Rule_Library_V2 only (33) have no flag columns: they run with active Y, stop N, blocking N, and their exception bucket is derived from the rule group (marked `exception_bucket_derived` in owner_rules.v1.json).
 
 ## Tier mapping
@@ -100,9 +100,9 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 | INTE-019 | owner | logical_dates | Identity/Master | Exit date before joining date | free | error |  | Records data integrity | Latest/validation_rules.xlsx, Sheet1 row 20 | owner_supplied_unverified |  | ruleINTE019 | TestRuleCases/INTE-019 | implemented |
 | INTE-020 | owner | child_adolescent | Identity/Master | Possible child labour violation | free | warning |  | Factories Act 1948 s.2(c) child (<15), s.67; CALPRA 1986 s.3 | Latest/validation_rules.xlsx, Sheet1 row 21 | owner_supplied_unverified |  | ruleINTE020 | TestRuleCases/INTE-020 | implemented |
 | MAPP-021 | owner | data_quality | Mapping | Mapping profile missing | free | critical | stop-run; blocks: ALL | Records ingestion contract (V06) | Latest/validation_rules.xlsx, Sheet1 row 22 | owner_supplied_unverified |  | ruleMAPP021 | TestRuleCases/MAPP-021 | implemented |
-| MAPP-022 | owner | data_quality | Mapping | Low synonym coverage | free | error |  | Records ingestion contract (V06) | Latest/validation_rules.xlsx, Sheet1 row 23 | owner_supplied_unverified |  |  | TestRuleCatalogue (status) | not_checkable: not checkable in this build: the Records input template is a fixed mapping, and mapping-profile, synonym and header metadata from the classic mapping workspace are not passed to validation |
+| MAPP-022 | owner | data_quality | Mapping | Low synonym coverage | free | error |  | Records ingestion contract (V06) | Latest/validation_rules.xlsx, Sheet1 row 23 | owner_supplied_unverified |  |  | TestRuleCatalogue (status) | not_applicable: Records validates against its fixed input template, and mapping-profile, synonym and header metadata from the classic mapping workspace are not passed to validation, so there is nothing for this rule to assess |
 | MAPP-023 | owner | data_quality | Mapping | No data loaded | free | error | stop-run; blocks: ALL | Records ingestion contract (V03) | Latest/validation_rules.xlsx, Sheet1 row 24 | owner_supplied_unverified |  | ruleMAPP023 | TestRuleCases/MAPP-023 | implemented |
-| MAPP-024 | owner | data_quality | Mapping | Bad header structure | free | warning |  | Records ingestion contract (V03) | Latest/validation_rules.xlsx, Sheet1 row 25 | owner_supplied_unverified |  |  | TestRuleCatalogue (status) | not_checkable: not checkable in this build: the Records input template is a fixed mapping, and mapping-profile, synonym and header metadata from the classic mapping workspace are not passed to validation |
+| MAPP-024 | owner | data_quality | Mapping | Bad header structure | free | warning |  | Records ingestion contract (V03) | Latest/validation_rules.xlsx, Sheet1 row 25 | owner_supplied_unverified |  |  | TestRuleCatalogue (status) | not_applicable: Records validates against its fixed input template, and mapping-profile, synonym and header metadata from the classic mapping workspace are not passed to validation, so there is nothing for this rule to assess |
 | MAPP-025 | owner | data_quality | Mapping | OCR file detected | free | warning |  | Records ingestion contract (V04) | Latest/validation_rules.xlsx, Sheet1 row 26 | owner_supplied_unverified |  |  | TestRuleCatalogue (status) | not_applicable: Records does not accept OCR or scanned inputs in this build, so no file carries an OCR flag |
 | PAYR-026 | owner | arithmetic | Payroll | Negative gross earnings | free | critical | stop-run; blocks: ALL Wage Registers | Payment of Wages Act 1936 s.13A register; Code on Wages 2019 s.50 | Latest/validation_rules.xlsx, Sheet1 row 27 | owner_supplied_unverified |  | rulePAYR026 | TestRuleCases/PAYR-026 | implemented |
 | PAYR-027 | owner | arithmetic | Payroll | Payroll math mismatch | free | error | blocks: Wage Register | Payment of Wages Act 1936 s.7; Code on Wages 2019 s.18 | Latest/validation_rules.xlsx, Sheet1 row 28 | owner_supplied_unverified |  | vctx.freeChecks (check FREE_NET) | TestRuleCases/PAYR-027 | implemented |
@@ -165,13 +165,13 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 | LEAV-084 | owner | leave | Leave | Leave accrual mismatch | premium | warning |  | State S&E Acts (earned leave); owner Leave Policy Matrix | Latest/validation_rules.xlsx, Sheet1 row 55 | owner_supplied_unverified |  | ruleLEAV084 | TestRuleCases/LEAV-084 | implemented |
 | LEAV-085 | owner | leave | Leave | Leave encashment paid without separation/annual basis. Classification risk. | premium | error |  | Company leave policy (encashment) | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 86 | owner_supplied_unverified |  | ruleLEAV085 | TestRuleCases/LEAV-085 | implemented |
 | LEAV-086 | owner | leave | Leave | Repeated monthly leave encashment detected; may be treated as regular allowance. | premium | critical |  | Company leave policy (encashment) | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 87 | owner_supplied_unverified |  | ruleLEAV086 | TestRuleCases/LEAV-086 | implemented |
-| LEAV-087 | owner | leave | Leave | Encashment days exceed available leave balance. | premium | error |  | Leave registers | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 88 | owner_supplied_unverified |  |  | TestRuleCatalogue (status) | not_checkable: leave encashment days are not captured in the canonical model (only the amount, earn.leave_encashment) |
+| LEAV-087 | owner | leave | Leave | Encashment days exceed available leave balance. | premium | error |  | Leave registers | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 88 | owner_supplied_unverified |  | ruleLEAV087 | TestRuleCases/LEAV-087 | implemented |
 | BONU-088 | owner | bonus | Bonus | Suspicious monthly bonus | premium | warning |  | Payment of Bonus Act 1965 (annual statutory bonus) | Latest/validation_rules.xlsx, Sheet1 row 61 | owner_supplied_unverified |  | ruleBONU088 | TestRuleCases/BONU-088 | implemented |
 | BONU-089 | owner | bonus | Bonus | Bonus not paid to eligible | premium | error |  | Payment of Bonus Act 1965 ss.8, 10 | Latest/validation_rules.xlsx, Sheet1 row 62 | owner_supplied_unverified |  | ruleBONU089 | TestRuleCases/BONU-089 | implemented |
 | OVER-090 | owner | overtime_hours | Overtime | OT data incomplete | premium | error |  | Factories Act 1948 s.59 OT register; Code on Wages s.27 | Latest/validation_rules.xlsx, Sheet1 row 59 | owner_supplied_unverified |  | vctx.premiumChecks | TestRuleCases/OVER-090 | implemented |
 | OVER-091 | owner | overtime_hours | Overtime | OT rate not at 2x | premium | warning |  | Factories Act 1948 s.59; Code on Wages 2019 s.27 | Latest/validation_rules.xlsx, Sheet1 row 60 | owner_supplied_unverified |  | vctx.premiumChecks (check PREM_OT) | TestRuleCases/OVER-091 | implemented |
 | SEPA-092 | owner | logical_dates | Separation | Payroll entries found after exit date. | free | error |  | Records data integrity | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 93 | owner_supplied_unverified |  | ruleSEPA092 | TestRuleCases/SEPA-092 | implemented |
-| SEPA-093 | owner | logical_dates | Separation | Exit recorded but FnF status missing. | free | warning |  | Full and final settlement records | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 94 | owner_supplied_unverified |  |  | TestRuleCatalogue (status) | not_checkable: FnF status is not captured in the canonical model |
+| SEPA-093 | owner | logical_dates | Separation | Exit recorded but FnF status missing. | free | warning |  | Full and final settlement records | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 94 | owner_supplied_unverified |  | ruleSEPA093 | TestRuleCases/SEPA-093 | implemented |
 | SEPA-094 | owner | logical_dates | Separation | Notice pay recovery without notice period metadata. | free | warning |  | Notice pay recovery (standing orders / contract) | Implementation /Validation_Rule_Library.xlsx, Rule_Library_V2 row 95 | owner_supplied_unverified |  | ruleSEPA094 | TestRuleCases/SEPA-094 | implemented |
 | CONT-095 | owner | contract_labour | CLRA | Contractor ID missing | basic | error | blocks: ALL CLRA Registers | CLRA 1970 s.12; Central Rules r.75 | Latest/validation_rules.xlsx, Sheet1 row 63 | owner_supplied_unverified |  | ruleCONT095 | TestRuleCases/CONT-095 | implemented |
 | CONT-096 | owner | contract_labour | CLRA | PE site code missing | basic | error | blocks: Register of Contractors | CLRA 1970 s.7; Central Rules r.74 | Latest/validation_rules.xlsx, Sheet1 row 64 | owner_supplied_unverified |  | ruleCONT096 | TestRuleCases/CONT-096 | implemented |
@@ -199,15 +199,12 @@ Owner Critical → critical (blocking), High → error, Medium → warning, Low 
 | XDOM-133 | owner | returns_reconciliation | Consistency | Payroll-Attendance days mismatch | free | error |  | Records data integrity | Latest/validation_rules.xlsx, Sheet1 row 83 | owner_supplied_unverified |  | ruleXDOM133 | TestRuleCases/XDOM-133 | implemented |
 | XDOM-134 | owner | returns_reconciliation | Consistency | Earnings after exit | free | warning |  | Records data integrity | Latest/validation_rules.xlsx, Sheet1 row 84 | owner_supplied_unverified |  | vctx.freeChecks (check FREE_DATES) | TestRuleCases/XDOM-134 | implemented |
 | XDOM-135 | owner | returns_reconciliation | Consistency | CLRA not applied for contract workers | free | warning |  | CLRA 1970 (registers for contract labour) | Latest/validation_rules.xlsx, Sheet1 row 85 | owner_supplied_unverified |  | ruleXDOM135 | TestRuleCases/XDOM-135 | implemented |
-| RETN-141 | owner | returns_reconciliation | Returns | PF ECR filing date missing | basic | info | inactive | EPF Scheme 1952 para 38 | Latest/validation_rules.xlsx, Sheet1 row 86 | owner_supplied_unverified |  |  | TestRuleCatalogue (status) | payroll_engine: not applicable: payroll engine scope (MOVED TO PAYROLL COMPLIANCE ENGINE — Not part of Registers & Returns Engine) |
-| RETN-142 | owner | returns_reconciliation | Returns | ESI challan date missing | basic | info | inactive | ESI (General) Regulations reg. 31 | Latest/validation_rules.xlsx, Sheet1 row 87 | owner_supplied_unverified |  |  | TestRuleCatalogue (status) | payroll_engine: not applicable: payroll engine scope (MOVED TO PAYROLL COMPLIANCE ENGINE — Not part of Registers & Returns Engine) |
-| RETN-143 | owner | returns_reconciliation | Returns | PT late payment | basic | info | inactive | State PT Acts | Latest/validation_rules.xlsx, Sheet1 row 88 | owner_supplied_unverified |  |  | TestRuleCatalogue (status) | payroll_engine: not applicable: payroll engine scope (MOVED TO PAYROLL COMPLIANCE ENGINE — Not part of Registers & Returns Engine) |
 | RETN-144 | owner | returns_reconciliation | Returns | Bonus payment date missing | basic | warning |  | Payment of Bonus Act 1965 s.19; Bonus return Form D | Latest/validation_rules.xlsx, Sheet1 row 89 | owner_supplied_unverified |  | ruleRETN144 | TestRuleCases/RETN-144 | implemented |
 | RETN-145 | owner | returns_reconciliation | Returns | CLRA return data gap | basic | error |  | CLRA Central Rules r.82 (returns) | Latest/validation_rules.xlsx, Sheet1 row 90 | owner_supplied_unverified |  | ruleRETN145 | TestRuleCases/RETN-145 | implemented |
 | RETN-146 | owner | returns_reconciliation | Returns | Factory return data gap | basic | error |  | Factories Act 1948 s.110 (annual return) | Latest/validation_rules.xlsx, Sheet1 row 91 | owner_supplied_unverified |  | ruleRETN146 | TestRuleCases/RETN-146 | implemented |
 | RETN-147 | owner | returns_reconciliation | Returns | Employment exchange data gap | basic | warning |  | Employment Exchanges (CNV) Act 1959 ER-1 | Latest/validation_rules.xlsx, Sheet1 row 92 | owner_supplied_unverified |  |  | TestRuleCatalogue (status) | not_checkable: vacancy data for the ER-1 return is not captured in the canonical model |
 | RETN-148 | owner | returns_reconciliation | Returns | Late accident reporting | basic | error |  | ESI (General) Regulations reg. 68 (Form 12 within 24 hours) | Latest/validation_rules.xlsx, Sheet1 row 93 | owner_supplied_unverified |  | ruleRETN148 | TestRuleCases/RETN-148 | implemented |
-| RETN-149 | owner | returns_reconciliation | Returns | Gratuity forms pending | basic | critical |  | Payment of Gratuity (Central) Rules 1972 Forms F/G/H | Latest/validation_rules.xlsx, Sheet1 row 94 | owner_supplied_unverified |  | ruleRETN149 | TestRuleCases/RETN-149 (not checked case) | implemented |
+| RETN-149 | owner | returns_reconciliation | Returns | Gratuity forms pending | basic | critical |  | Payment of Gratuity (Central) Rules 1972 Forms F/G/H | Latest/validation_rules.xlsx, Sheet1 row 94 | owner_supplied_unverified |  | ruleRETN149 | TestRuleCases/RETN-149 | implemented |
 | RETN-150 | owner | returns_reconciliation | Returns | ER return data incomplete | basic | warning |  | Equal Remuneration Rules 1976 Form D | Latest/validation_rules.xlsx, Sheet1 row 95 | owner_supplied_unverified |  | ruleRETN150 | TestRuleCases/RETN-150 | implemented |
 | ID-002 | records_extension | identity_master | Identity/Master | Employee code unique in the employee master | free | error | advisory-only | Records data integrity | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleID002 | TestRuleCases/ID-002 | implemented |
 | ID-006 | records_extension | identity_master | Identity/Master | Masked Aadhaar not shared by different people | free | warning | advisory-only | Records data integrity (Aadhaar stored masked only) | Records data-integrity rule (consistency of the supplied register data) | engineering_default |  | ruleID006 | TestRuleCases/ID-006 | implemented |
@@ -401,9 +398,9 @@ Each owner rule id with the function that implements it, the Records rules folde
 | INTE-019 | Integrity | ruleINTE019 | DATE-003 | TestRuleCases/INTE-019 | implemented |
 | INTE-020 | Integrity | ruleINTE020 |  | TestRuleCases/INTE-020 | implemented |
 | MAPP-021 | Mapping_Quality | ruleMAPP021 |  | TestRuleCases/MAPP-021 | implemented — Datasets loaded through the Records input template (origin upload/sample/api) use the template's fixed mapping profile; any other origin has no profile. |
-| MAPP-022 | Mapping_Quality |  |  | TestRuleCatalogue (status) | not_checkable: not checkable in this build: the Records input template is a fixed mapping, and mapping-profile, synonym and header metadata from the classic mapping workspace are not passed to validation |
+| MAPP-022 | Mapping_Quality |  |  | TestRuleCatalogue (status) | not_applicable: Records validates against its fixed input template, and mapping-profile, synonym and header metadata from the classic mapping workspace are not passed to validation, so there is nothing for this rule to assess |
 | MAPP-023 | Mapping_Quality | ruleMAPP023 |  | TestRuleCases/MAPP-023 | implemented — rows_loaded = month records in the validation scope. |
-| MAPP-024 | Mapping_Quality |  |  | TestRuleCatalogue (status) | not_checkable: not checkable in this build: the Records input template is a fixed mapping, and mapping-profile, synonym and header metadata from the classic mapping workspace are not passed to validation |
+| MAPP-024 | Mapping_Quality |  |  | TestRuleCatalogue (status) | not_applicable: Records validates against its fixed input template, and mapping-profile, synonym and header metadata from the classic mapping workspace are not passed to validation, so there is nothing for this rule to assess |
 | MAPP-025 | Mapping_Quality |  |  | TestRuleCatalogue (status) | not_applicable: Records does not accept OCR or scanned inputs in this build, so no file carries an OCR flag |
 | PAYR-026 | Payroll_Arithmetic | rulePAYR026 |  | TestRuleCases/PAYR-026 | implemented |
 | PAYR-027 | Payroll_Arithmetic | vctx.freeChecks | ARITH-003 | TestRuleCases/PAYR-027 | implemented — Owner tolerance ±₹1: a difference above ₹1 is an error; a non-zero difference within ₹1 is a warning (exactness, V08). |
@@ -466,13 +463,13 @@ Each owner rule id with the function that implements it, the Records rules folde
 | LEAV-084 | Leave | ruleLEAV084 |  | TestRuleCases/LEAV-084 | implemented |
 | LEAV-085 | Leave_Encashment | ruleLEAV085 |  | TestRuleCases/LEAV-085 | implemented |
 | LEAV-086 | Leave_Encashment | ruleLEAV086 |  | TestRuleCases/LEAV-086 | implemented |
-| LEAV-087 | Leave_Encashment |  |  | TestRuleCatalogue (status) | not_checkable: leave encashment days are not captured in the canonical model (only the amount, earn.leave_encashment) |
+| LEAV-087 | Leave_Encashment | ruleLEAV087 |  | TestRuleCases/LEAV-087 | implemented — Checked only when the upload has the optional Monthly.leave_encashment_days column. Available leave is the earned-leave opening balance plus the leave earned in the month (as in LEAVE-004). A row with days but no opening balance, or an encashment amount with no days, is reported not checked for that row. Without the column the rule is reported not checked, never passed. |
 | BONU-088 | Bonus | ruleBONU088 |  | TestRuleCases/BONU-088 | implemented |
 | BONU-089 | Bonus | ruleBONU089 | BON-002 | TestRuleCases/BONU-089 | implemented |
 | OVER-090 | Overtime | vctx.premiumChecks |  | TestRuleCases/OVER-090 | implemented — Former first two branches of PREM_OT; findings now carry check code OVER-090. |
 | OVER-091 | Overtime | vctx.premiumChecks | OT-001, OT-002 | TestRuleCases/OVER-091 | implemented |
 | SEPA-092 | Separation_FnF | ruleSEPA092 | DATE-005 | TestRuleCases/SEPA-092 | implemented |
-| SEPA-093 | Separation_FnF |  |  | TestRuleCatalogue (status) | not_checkable: FnF status is not captured in the canonical model |
+| SEPA-093 | Separation_FnF | ruleSEPA093 |  | TestRuleCases/SEPA-093 | implemented — Checked only when the upload has the optional Employees.fnf_status column. Then every employee whose date of exit is on or before the last period must have a status; a blank is a finding. Without the column the rule is reported not checked, never passed. |
 | SEPA-094 | Separation_FnF | ruleSEPA094 |  | TestRuleCases/SEPA-094 | implemented — The canonical model has no notice-period fields, so any notice-pay recovery lacks them. |
 | CONT-095 | Contract_Labour | ruleCONT095 | CLRA-003 | TestRuleCases/CONT-095 | implemented |
 | CONT-096 | Contract_Labour | ruleCONT096 | CLRA-002 | TestRuleCases/CONT-096 | implemented |
@@ -500,15 +497,12 @@ Each owner rule id with the function that implements it, the Records rules folde
 | XDOM-133 | Cross_Domain | ruleXDOM133 |  | TestRuleCases/XDOM-133 | implemented |
 | XDOM-134 | Cross_Domain | vctx.freeChecks | DATE-002 | TestRuleCases/XDOM-134 | implemented |
 | XDOM-135 | Cross_Domain | ruleXDOM135 | CLRA-006 | TestRuleCases/XDOM-135 | implemented |
-| RETN-141 | Return_Readiness |  |  | TestRuleCatalogue (status) | payroll_engine: not applicable: payroll engine scope (MOVED TO PAYROLL COMPLIANCE ENGINE — Not part of Registers & Returns Engine) |
-| RETN-142 | Return_Readiness |  |  | TestRuleCatalogue (status) | payroll_engine: not applicable: payroll engine scope (MOVED TO PAYROLL COMPLIANCE ENGINE — Not part of Registers & Returns Engine) |
-| RETN-143 | Return_Readiness |  |  | TestRuleCatalogue (status) | payroll_engine: not applicable: payroll engine scope (MOVED TO PAYROLL COMPLIANCE ENGINE — Not part of Registers & Returns Engine) |
 | RETN-144 | Return_Readiness | ruleRETN144 |  | TestRuleCases/RETN-144 | implemented |
 | RETN-145 | Return_Readiness | ruleRETN145 |  | TestRuleCases/RETN-145 | implemented |
 | RETN-146 | Return_Readiness | ruleRETN146 |  | TestRuleCases/RETN-146 | implemented |
 | RETN-147 | Return_Readiness |  |  | TestRuleCatalogue (status) | not_checkable: vacancy data for the ER-1 return is not captured in the canonical model |
 | RETN-148 | Return_Readiness | ruleRETN148 |  | TestRuleCases/RETN-148 | implemented |
-| RETN-149 | Return_Readiness | ruleRETN149 |  | TestRuleCases/RETN-149 (not checked case) | implemented — Form filing is not captured: an eligible leaver is reported not checked for that employee, never passed. |
+| RETN-149 | Return_Readiness | ruleRETN149 |  | TestRuleCases/RETN-149 | implemented — Checked only when the upload has the optional Employees.gratuity_forms_filed or gratuity_forms_filed_date column. A qualifying leaver passes when marked Y or when a filed date is given, and fails when marked N. A qualifying leaver with neither is reported not checked for that employee, never passed. Without the columns an eligible leaver is reported not checked. |
 | RETN-150 | Return_Readiness | ruleRETN150 |  | TestRuleCases/RETN-150 | implemented |
 
 ### Differences between the owner's files

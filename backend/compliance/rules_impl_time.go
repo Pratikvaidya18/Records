@@ -48,6 +48,30 @@ func init() {
 			return fs, true
 		})
 	})
+	reg("ruleSEPA093", func(c *vctx, r *Rule) {
+		// FnF status is an optional Employees column. Without it in the
+		// upload there is nothing to check: not checked, never passed.
+		if !c.ds.HasColumn("Employees.fnf_status") {
+			c.unchk(r, "full-and-final settlement status is not in the upload (optional Employees.fnf_status column)")
+			return
+		}
+		if len(c.periods) == 0 {
+			return
+		}
+		_, lastDay, _, ok := periodBounds(c.periods[len(c.periods)-1])
+		if !ok {
+			return
+		}
+		c.ruleEachEmp(r, func(e *workforce.Employee) ([]workforce.Finding, bool) {
+			if !isDate(e.DOL) || e.DOL > lastDay {
+				return nil, false
+			}
+			if strings.TrimSpace(e.FnFStatus) == "" {
+				return []workforce.Finding{c.nfEmp(r, e, "", "emp.fnf_status", "(blank)", "full-and-final settlement status", "Exit recorded but FnF status missing.")}, true
+			}
+			return nil, true
+		})
+	})
 	reg("ruleSEPA094", func(c *vctx, r *Rule) {
 		c.ruleEachRec(r, func(p *prepared) ([]workforce.Finding, bool) {
 			v, ok := p.ded["notice_pay"]

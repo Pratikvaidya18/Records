@@ -650,7 +650,28 @@ func init() {
 			if !ok || big.NewRat(int64(y), 1).Cmp(mn) < 0 {
 				return nil, true // not a qualifying event
 			}
-			c.unchk(r, "gratuity Forms F/G/H filing is not captured: qualifying leaver "+p.emp.Code+" cannot be checked")
+			// Filing is optional input (Employees.gratuity_forms_filed and
+			// gratuity_forms_filed_date). Without either column in the upload
+			// the rule is not checked; with it, a qualifying leaver passes
+			// when filed (Y, or a filed date), fails on N, and a blank is
+			// not checked for that employee, never passed.
+			if !c.ds.HasColumn("Employees.gratuity_forms_filed") && !c.ds.HasColumn("Employees.gratuity_forms_filed_date") {
+				c.unchk(r, "gratuity Forms F/G/H filing is not captured: qualifying leaver "+p.emp.Code+" cannot be checked")
+				return nil, false
+			}
+			switch filed := strings.ToUpper(strings.TrimSpace(p.emp.GratuityFormsFiled)); {
+			case filed == "Y":
+				return nil, true
+			case filed == "N":
+				obs := "N"
+				if isDate(p.emp.GratuityFormsFiledDate) {
+					obs += " (filed date " + p.emp.GratuityFormsFiledDate + ")"
+				}
+				return []workforce.Finding{c.nf(r, p, "", "emp.gratuity_forms_filed", obs, "Y, gratuity forms filed", "Gratuity forms not filed for a qualifying leaver.")}, true
+			case isDate(p.emp.GratuityFormsFiledDate):
+				return nil, true
+			}
+			c.unchk(r, "gratuity forms filing is not recorded for a qualifying leaver (blank gratuity_forms_filed and gratuity_forms_filed_date)")
 			return nil, false
 		})
 	})
