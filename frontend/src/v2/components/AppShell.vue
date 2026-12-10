@@ -1,5 +1,5 @@
 <script setup>
-import {ref, watch, onMounted, onUnmounted, computed} from 'vue';
+import {ref, watch, onMounted, onUnmounted, computed, nextTick} from 'vue';
 import BrandLogo from './BrandLogo.vue';
 import RLink from './RLink.vue';
 import Icon from './Icon.vue';
@@ -7,7 +7,9 @@ import RightRail from './RightRail.vue';
 import SupportBanner from './admin/SupportBanner.vue'; // phase 2 E
 import NotificationBell from './admin/NotificationBell.vue'; // phase 2 E
 import ContextSwitcher from './ContextSwitcher.vue'; // phase 2 A
-import {wctx} from '../workContext.js';
+import PortfolioMonth from './PortfolioMonth.vue';
+import {wctx, installClientHeaderGuard} from '../workContext.js';
+import {markCurrentClient} from '../portfolioCurrent.js';
 import {ORG_PARENT} from '../org/routes.js';
 import {route, navigate} from '../router.js';
 import {session, logout} from '../api.js';
@@ -17,6 +19,8 @@ import {iconFor} from '../icons.js';
 import {inlineFor, chatBus} from '../inline.js';
 import {TIER_SHORT, orgKindLabel, periodLabel} from '../constants.js';
 import HelpDrawer from './HelpDrawer.vue';
+
+installClientHeaderGuard();
 
 const open = ref(false);
 const helpOpen = ref(false);
@@ -46,13 +50,32 @@ const onKey = e => {
   if (helpOpen.value) { helpOpen.value = false; return; }
   if (open.value) { open.value = false; document.querySelector('.r-app-menu')?.focus(); }
 };
+const portfolio = computed(() => route.name === 'CON01' && route.path === '/records/workspace/clients');
+function paintCurrent() {
+  if (!portfolio.value) return;
+  markCurrentClient(document.getElementById('r-main'));
+}
+let currentObs;
+function watchCurrent() {
+  currentObs?.disconnect();
+  currentObs = null;
+  if (!portfolio.value) return;
+  paintCurrent();
+  const main = document.getElementById('r-main');
+  if (main && typeof MutationObserver === 'function') {
+    currentObs = new MutationObserver(() => paintCurrent());
+    currentObs.observe(main, {childList: true, subtree: true, attributes: true, attributeFilter: ['class']});
+  }
+}
 onMounted(() => {
   if (store.datasets === null) refreshDatasets().catch(() => {});
   if (store.bundles === null) refreshBundles().catch(() => {});
   mq?.addEventListener?.('change', onMq);
   window.addEventListener('keydown', onKey);
+  watchCurrent();
 });
-onUnmounted(() => { mq?.removeEventListener?.('change', onMq); window.removeEventListener('keydown', onKey); });
+onUnmounted(() => { currentObs?.disconnect(); mq?.removeEventListener?.('change', onMq); window.removeEventListener('keydown', onKey); });
+watch(portfolio, () => nextTick(watchCurrent));
 
 // Which menu item is current: the screen itself, or the menu entry a screen belongs under.
 const PARENT = {...ORG_PARENT, RUN02: 'RUN01', RUN04: 'RUN03', RUN05: 'RUN03', RUN07: 'RUN01', RUN08: 'RUN01', RUN09: 'RUN01', RUN10: 'RUN01', RUN11: 'RUN01', RUN12: 'RUN01', RUN13: 'RUN01', RUN14: 'RUN01', RUN15: 'RUN01',
@@ -134,9 +157,12 @@ async function signOut() {
       <div v-if="open" class="r-scrim" @click="open = false" aria-hidden="true"></div>
       <div class="r-app-main">
         <div class="r-app-body">
-          <main id="r-main" tabindex="-1" class="r-app-content">
+          <main id="r-main" tabindex="-1" class="r-app-content" :aria-busy="wctx.switching ? 'true' : 'false'">
             <nav v-if="crumb" class="r-crumbs r-xs" aria-label="Breadcrumb"><RLink :to="P.myspace">MySpace</RLink> <span aria-hidden="true">/</span> <RLink :to="P.overview">{{ wsLabel || 'Workspace' }}</RLink> <span aria-hidden="true">/</span> <span aria-current="page">{{ crumb }}</span></nav>
+            <p v-if="wctx.clientNotice" class="r-alert r-warn" role="status" data-test="client-notice"><span>{{ wctx.clientNotice }}</span> <button type="button" class="r-link-btn" @click="wctx.clientNotice = ''">Dismiss</button></p>
+            <PortfolioMonth v-if="portfolio" />
             <slot />
+            <div v-if="wctx.switching" class="r-switch-cover" role="status" aria-live="polite" data-test="client-switch"><p><span class="r-spinner" aria-hidden="true"></span> {{ wctx.switching }}</p></div>
           </main>
           <RightRail v-if="(wide || mq) && access.workspace !== 'administration'" :class="{'r-rail-below': !wide}" :mini="railMini && wide" @collapse="toggleRail" @expand="toggleRail" />
         </div>
@@ -166,6 +192,8 @@ async function signOut() {
 .r-top-who small{color:var(--r-text-2);font-size:12px;font-weight:500;letter-spacing:.02em}
 .r-avatar{width:38px;height:38px;border-radius:50%;background:#EEF1F5;border:1px solid var(--r-rule);display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--r-neutral);flex-shrink:0}
 .r-signout{gap:6px}
+.r-switch-cover{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.78);padding:24px}
+.r-switch-cover p{margin:0;display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;color:var(--r-head)}
 /* frame */
 .r-app-frame{background:linear-gradient(to right,#fff var(--r-side-w),transparent var(--r-side-w));display:grid;grid-template-columns:var(--r-side-w) minmax(0,1fr);flex:1;min-height:0;transition:grid-template-columns var(--r-dur) var(--r-ease)}
 .r-side-toggle{display:flex;align-items:center;gap:12px;width:100%;min-height:40px;margin:0 0 6px;padding:8px 12px;border:0;border-radius:10px;background:transparent;color:var(--r-text-2);font:inherit;font-size:13px;font-weight:600;text-align:left;cursor:pointer}
