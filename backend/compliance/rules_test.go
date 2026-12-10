@@ -27,6 +27,9 @@ type rfx struct {
 	scope   []string // periods passed to Validate (nil = all)
 	origin  string
 	notes   []workforce.IntakeNote // dataset intake notes (DQ-016)
+	// supplied: the optional upload columns present in the header
+	// ("Employees.fnf_status", ...): Dataset.SuppliedColumns.
+	supplied []string
 }
 
 // rBase: one Karnataka shop (Zone I), two employees (M, F) with complete
@@ -125,6 +128,7 @@ func (f *rfx) run(t *testing.T) workforce.ValidationReport {
 	d := ds(f.emps, f.months...)
 	d.Origin = f.origin
 	d.IntakeNotes = f.notes
+	d.SuppliedColumns = f.supplied
 	if d.Origin == "" {
 		d.Origin = "upload"
 	}
@@ -365,7 +369,9 @@ func TestRuleCoverage(t *testing.T) {
 		}
 	}
 	// rules that can only be reported "not checked" on the data Records holds
-	onlyUnchecked := map[string]string{"RETN-149": "gratuity form filing is not captured"}
+	// (none: SEPA-093, LEAV-087 and RETN-149 are checkable when their optional
+	// upload column is present)
+	onlyUnchecked := map[string]string{}
 	var missing []string
 	for _, r := range ruleCat.Rules {
 		if onlyUnchecked[r.ID] != "" {
@@ -428,8 +434,15 @@ func TestRuleCatalogue(t *testing.T) {
 			}
 		}
 	}
-	if owner != 130 {
-		t.Errorf("owner rules = %d, want 130", owner)
+	// 130 owner rules minus RETN-141..143, which belong to the Payroll
+	// Compliance Engine and are not in the Records catalogue.
+	if owner != 127 {
+		t.Errorf("owner rules = %d, want 127", owner)
+	}
+	for _, id := range []string{"RETN-141", "RETN-142", "RETN-143"} {
+		if _, ok := ruleByID[id]; ok {
+			t.Errorf("%s is payroll-engine scope and must not be in the Records catalogue", id)
+		}
 	}
 	// owner flags: the five stop-run rules
 	var stop []string
@@ -442,16 +455,17 @@ func TestRuleCatalogue(t *testing.T) {
 	if strings.Join(stop, ",") != "INTE-001,INTE-002,MAPP-021,MAPP-023,PAYR-026" {
 		t.Errorf("stop-run rules %v", stop)
 	}
-	// the payroll-engine rules are never passed
 	rep := rcRBase().run(t)
-	for _, id := range []string{"RETN-141", "RETN-142", "RETN-143"} {
-		if o := rcRuleOutcome(rep, id); o.Status != workforce.RuleNotApplicable || !strings.Contains(o.Reason, "payroll engine scope") {
-			t.Errorf("%s: %+v", id, o)
+	// the mapping-workspace rules have nothing to assess in validation: not applicable, with the reason
+	for _, id := range []string{"MAPP-022", "MAPP-024", "MAPP-025"} {
+		if o := rcRuleOutcome(rep, id); o.Status != workforce.RuleNotApplicable || o.Reason == "" {
+			t.Errorf("%s should be not applicable with a reason: %+v", id, o)
 		}
 	}
-	for _, id := range []string{"MAPP-022", "MAPP-024", "LEAV-087", "SEPA-093", "RETN-147"} {
+	// without their optional upload column these rules are not checked, never passed
+	for _, id := range []string{"LEAV-087", "SEPA-093", "RETN-147"} {
 		if o := rcRuleOutcome(rep, id); o.Status != workforce.RuleNotChecked {
-			t.Errorf("%s should be not checked: %+v", id, o)
+			t.Errorf("%s should be not checked without its column: %+v", id, o)
 		}
 	}
 	// rule parameters load and none claims official_verified

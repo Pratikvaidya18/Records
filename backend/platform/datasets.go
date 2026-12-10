@@ -314,7 +314,7 @@ func (s *Server) handleUploadDataset(w http.ResponseWriter, r *http.Request, _ p
 		name = "Uploaded dataset"
 	}
 	ds := workforce.Dataset{ID: newID("ds_"), OrgID: a.Org.ID, Name: name, Origin: "upload", Periods: sortedPeriods(pu.months),
-		Employees: pu.employees, Months: pu.months, SourceHash: "sha256:" + sha, CreatedAt: s.now(), IntakeNotes: intakeNotes(pu.notes)}
+		Employees: pu.employees, Months: pu.months, SourceHash: "sha256:" + sha, CreatedAt: s.now(), IntakeNotes: intakeNotes(pu.notes), SuppliedColumns: pu.supplied}
 	if err := s.repo.PutDataset(ds); err != nil {
 		return repoErr(err)
 	}

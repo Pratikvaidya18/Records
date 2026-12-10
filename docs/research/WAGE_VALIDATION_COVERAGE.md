@@ -185,7 +185,7 @@ States covered: All states and union territories (central law; thresholds in par
 
 ### Leave encashment wages
 
-Encashment only on separation or the annual window, not monthly. LEAV-087 (days encashed within the balance) is not checkable: encashment days are not captured in the input template.
+Encashment only on separation or the annual window, not monthly. LEAV-087 (days encashed within the available balance) is checked when the upload has the optional Monthly.leave_encashment_days column; without it the rule is not checked.
 
 States covered: 31 of 36: Andhra Pradesh, Assam, Bihar, Chhattisgarh, Goa, Gujarat, Haryana, Himachal Pradesh, Jharkhand, Karnataka, Kerala, Madhya Pradesh, Maharashtra, Manipur, Meghalaya, Nagaland, Odisha, Punjab, Rajasthan, Sikkim, Tamil Nadu, Telangana, Tripura, Uttar Pradesh, Uttarakhand, West Bengal, Chandigarh, Dadra and Nagar Haveli and Daman and Diu, Delhi, Jammu and Kashmir, Puducherry (see the state table).
 
@@ -193,7 +193,7 @@ States covered: 31 of 36: Andhra Pradesh, Assam, Bihar, Chhattisgarh, Goa, Gujar
 |---|---|---|---|---|
 | LEAV-085 | Leave encashment paid without separation/annual basis. Classification risk. | premium | implemented | `LEAV-085/encashment on exit` (pass)<br>`LEAV-085/encashment without exit or window` (fail) |
 | LEAV-086 | Repeated monthly leave encashment detected; may be treated as regular allowance. | premium | implemented | `LEAV-086/encashment in July only` (pass)<br>`LEAV-086/encashment in July and August` (fail) |
-| LEAV-087 | Encashment days exceed available leave balance. | premium | not_checkable: leave encashment days are not captured in the canonical model (only the amount, earn.leave_encashment) | TestRuleCatalogue (status) |
+| LEAV-087 | Encashment days exceed available leave balance. | premium | implemented | `LEAV-087/column present, 5 days of 10 + 1.5` (pass)<br>`LEAV-087/column present, exactly the balance 11.5` (pass)<br>`LEAV-087/column present, 12 days of 10 + 1.5` (fail)<br>`LEAV-087/column present, earned blank: balance is the opening 10` (fail)<br>`LEAV-087/column present, nobody encashed` (na)<br>`LEAV-087/column present, days with no opening balance: not checked` (unchecked)<br>`LEAV-087/column present, amount paid with no days: not checked` (unchecked)<br>`LEAV-087/column absent, days in the data: not checked` (unchecked)<br>`LEAV-087/column absent: not checked` (unchecked) |
 
 ### National and festival holiday wages
 
@@ -299,5 +299,5 @@ States covered: All states and union territories (central law; thresholds in par
 - **No minimum-wage rate in force on 2026-10-01** (reported as "no rate on file", MINI-079 not checked and MINI-081 failed): Andaman and Nicobar Islands, Andhra Pradesh, Arunachal Pradesh, Assam, Bihar, Chandigarh, Chhattisgarh, Delhi, Goa, Haryana, Himachal Pradesh, Jammu and Kashmir, Jharkhand, Kerala, Ladakh, Lakshadweep, Madhya Pradesh, Manipur, Meghalaya, Mizoram, Nagaland, Odisha, Puducherry, Rajasthan, Sikkim, Tripura, Uttar Pradesh, Uttarakhand, West Bengal. Load the current notification into MW_Rate_Master to check these.
 - **Professional tax slabs** are sourced for Karnataka and Maharashtra only; PROF-072 is not checked in other levying states.
 - **Bonus** for accounting years ending after 20 Nov 2025: the Code on Wages thresholds are not loaded, so bonus rules report not checked.
-- **Leave encashment days** (LEAV-087) are not captured by the input template.
+- **Leave encashment days** (LEAV-087) are checked only when the upload has the optional Monthly.leave_encashment_days column.
 - **Overtime rate in shops and establishments** uses the central multiplier (2×); a state Act with a different rate is not modelled.
