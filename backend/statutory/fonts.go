@@ -95,12 +95,3 @@ func classifyRune(m *render.FontMetrics, r rune) string {
 	}
 	return ""
 }
-
-func scriptFontByName(s string) (scriptFont, bool) {
-	for _, f := range scriptFonts {
-		if f.Script == s {
-			return f, true
-		}
-	}
-	return scriptFont{}, false
-}

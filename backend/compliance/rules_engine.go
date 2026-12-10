@@ -3,7 +3,6 @@
 package compliance
 
 import (
-	"fmt"
 	"sort"
 	"strings"
 
@@ -504,5 +503,3 @@ func registerLabelMatches(label string, e workforce.FormatEntry) bool {
 	}
 	return false
 }
-
-func ruleErr(format string, a ...any) string { return fmt.Sprintf(format, a...) }

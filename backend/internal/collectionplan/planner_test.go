@@ -64,14 +64,6 @@ func result(t *testing.T, p Plan, pin Pin, target Target) RegisterResult {
 	t.Fatal("register result absent")
 	return RegisterResult{}
 }
-func hasGap(p Plan, key FieldKey) bool {
-	for _, g := range p.Gaps {
-		if g.Key == key {
-			return true
-		}
-	}
-	return false
-}
 
 func TestOverlappingPacksUnionAndGapsDeduplicate(t *testing.T) {
 	r := fixture()

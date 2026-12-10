@@ -66,15 +66,15 @@ type consumptionRules struct {
 
 func builtinCredits() ([]creditPlan, []creditSKU, consumptionRules) {
 	return []creditPlan{
-			{ID: "credits-starter", Name: "Credits Starter", Tier: workforce.TierBasic, MonthlyPrice: "2999.00", IncludedCredits: 100, MaxCompanies: 1, MaxLocations: 5, AutoGeneration: true, Exports: true},
-			{ID: "credits-growth", Name: "Credits Growth", Tier: workforce.TierPremium, MonthlyPrice: "7999.00", IncludedCredits: 400, MaxCompanies: 3, MaxLocations: 25, AutoGeneration: true, Exports: true},
-			{ID: "credits-enterprise", Name: "Credits Enterprise", Tier: workforce.TierPlatinum, MonthlyPrice: "19999.00", IncludedCredits: 1200, MaxCompanies: 10, MaxLocations: 100, AutoGeneration: true, Exports: true},
-		}, []creditSKU{
-			{ID: "cr-100", Name: "100 credits", Credits: 100, Price: "2500.00", GSTCategory: "SAC 998314 · GST 18%"},
-			{ID: "cr-500", Name: "500 credits", Credits: 500, Price: "11000.00", GSTCategory: "SAC 998314 · GST 18%"},
-			{ID: "cr-2000", Name: "2,000 credits", Credits: 2000, Price: "40000.00", GSTCategory: "SAC 998314 · GST 18%"},
-		}, consumptionRules{BasePerRegister: 1, ActMultipliers: map[string]float64{"factories": 1.5, "clra": 1.5}, FormatWeights: map[string]float64{},
-			LabourCodeMultiplier: 1, ReturnPerInstance: 2}
+		{ID: "credits-starter", Name: "Credits Starter", Tier: workforce.TierBasic, MonthlyPrice: "2999.00", IncludedCredits: 100, MaxCompanies: 1, MaxLocations: 5, AutoGeneration: true, Exports: true},
+		{ID: "credits-growth", Name: "Credits Growth", Tier: workforce.TierPremium, MonthlyPrice: "7999.00", IncludedCredits: 400, MaxCompanies: 3, MaxLocations: 25, AutoGeneration: true, Exports: true},
+		{ID: "credits-enterprise", Name: "Credits Enterprise", Tier: workforce.TierPlatinum, MonthlyPrice: "19999.00", IncludedCredits: 1200, MaxCompanies: 10, MaxLocations: 100, AutoGeneration: true, Exports: true},
+	}, []creditSKU{
+		{ID: "cr-100", Name: "100 credits", Credits: 100, Price: "2500.00", GSTCategory: "SAC 998314 · GST 18%"},
+		{ID: "cr-500", Name: "500 credits", Credits: 500, Price: "11000.00", GSTCategory: "SAC 998314 · GST 18%"},
+		{ID: "cr-2000", Name: "2,000 credits", Credits: 2000, Price: "40000.00", GSTCategory: "SAC 998314 · GST 18%"},
+	}, consumptionRules{BasePerRegister: 1, ActMultipliers: map[string]float64{"factories": 1.5, "clra": 1.5}, FormatWeights: map[string]float64{},
+		LabourCodeMultiplier: 1, ReturnPerInstance: 2}
 }
 
 var (

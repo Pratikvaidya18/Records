@@ -26,6 +26,14 @@ const (
 	EngineChromium = "chromium"
 )
 
+// Time limits for one render or print job and its helper processes
+// (values unchanged; previously written inline at each call site).
+const (
+	renderTimeout          = 90 * time.Second // one draft render (PyMuPDF) or one Chromium print
+	chromiumVersionTimeout = 15 * time.Second // the `chromium --version` probe
+	childWaitDelay         = 2 * time.Second  // grace for a killed child's pipes to close
+)
+
 type pdfEngine struct {
 	Name         string
 	SelectedBy   string
@@ -131,7 +139,7 @@ func runGroup(ctx context.Context, dir string, env []string, name string, args .
 		}
 		return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
 	}
-	cmd.WaitDelay = 2 * time.Second
+	cmd.WaitDelay = childWaitDelay
 	out, err := cmd.CombinedOutput()
 	if cmd.Process != nil {
 		_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
@@ -219,7 +227,7 @@ func chromiumPDF(ctx context.Context, eng *pdfEngine, dir string, xlsx []byte) (
 		}
 	}
 	env := []string{"HOME=" + filepath.Join(dir, "home"), "XDG_CACHE_HOME=" + filepath.Join(dir, "cache"), "XDG_CONFIG_HOME=" + filepath.Join(dir, "config"), "TMPDIR=" + dir, "PATH=/usr/bin:/bin", "LANG=C.UTF-8"}
-	vctx, vcancel := context.WithTimeout(ctx, 15*time.Second)
+	vctx, vcancel := context.WithTimeout(ctx, chromiumVersionTimeout)
 	vout, err := runGroup(vctx, dir, env, eng.Resolved, "--version")
 	vcancel()
 	version, ok := chromiumVersionLine(string(vout))

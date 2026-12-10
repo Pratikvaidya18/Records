@@ -47,7 +47,7 @@ async function shot(page, name) {
 async function signInDemo(page) {
   await page.goto('/records/sign-in?next=/records/workspace/classic-mapping')
   await page.getByLabel('Email', { exact: true }).fill('admin.demo@records.example')
-  await page.getByLabel('Password', { exact: true }).fill('demo-password-2026')
+  await page.getByLabel('Password', { exact: true }).fill(process.env.RECORDS_DEMO_PASSWORD || '')
   await page.getByRole('button', { name: 'Sign in' }).click()
   await page.waitForURL(u => u.pathname === '/records/workspace/classic-mapping')
 }

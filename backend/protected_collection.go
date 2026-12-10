@@ -162,7 +162,7 @@ func (a *Application) serveCollectionPlan(w http.ResponseWriter, r *http.Request
 	d := json.NewDecoder(bytes.NewReader(raw))
 	d.DisallowUnknownFields()
 	if err != nil || !collectionUniqueJSON(raw) || d.Decode(&req) != nil || req.ExpectedSourceRevision == nil || *req.ExpectedSourceRevision < 1 || req.ExpectedBatchRevision == nil || *req.ExpectedBatchRevision < 1 || req.ExpectedValidationVersion == nil || *req.ExpectedValidationVersion < 0 {
-		http.Error(w, "Invalid protected collection request", 400)
+		http.Error(w, "Invalid protected collection request", http.StatusBadRequest)
 		return
 	}
 	cat := syntheticCollectionCatalog()
@@ -172,12 +172,12 @@ func (a *Application) serveCollectionPlan(w http.ResponseWriter, r *http.Request
 	}
 	seen := map[cp.Pin]bool{}
 	if req.Catalog != cat.Pin || len(req.SelectedPacks) == 0 || len(req.SelectedPacks) > len(cat.Packs) {
-		http.Error(w, "Current synthetic catalog and pack selection required", 409)
+		http.Error(w, "Current synthetic catalog and pack selection required", http.StatusConflict)
 		return
 	}
 	for _, pin := range req.SelectedPacks {
 		if !available[pin] || seen[pin] {
-			http.Error(w, "Current synthetic catalog and pack selection required", 409)
+			http.Error(w, "Current synthetic catalog and pack selection required", http.StatusConflict)
 			return
 		}
 		seen[pin] = true
@@ -185,7 +185,7 @@ func (a *Application) serveCollectionPlan(w http.ResponseWriter, r *http.Request
 	sort.Slice(req.SelectedPacks, func(i, j int) bool { return req.SelectedPacks[i].ID < req.SelectedPacks[j].ID })
 	b, err := a.Registry.Resolve(r.Context(), p, batchID)
 	if err != nil || b.BatchID != batchID || a.CollectionScopes == nil {
-		http.Error(w, "Private operation denied or unavailable", 403)
+		http.Error(w, "Private operation denied or unavailable", http.StatusForbidden)
 		return
 	}
 	requirement := &collectionPrivacyRequirement{}

@@ -1,0 +1,8 @@
+# Known Go test failures on main. Refreshed on 10 Dec 2026 against main
+# 7f823a6 plus PR #20 (d93104f): its check rounds on the maintainer's box had no
+# failures, so nothing is quarantined.
+# Seen only under heavy load and passing when rerun alone (not quarantined, so
+# a real regression still fails CI): TestSourceOutputSourceChangeInvalidatesAllReviewRoutes
+# (internal/formtsourceoutput), TestGenerateWithLibreOffice (needs soffice).
+# CI fails only on a failure NOT listed here. Remove a line when its test is fixed.
+# Format: TEST <name> | PKG <import path>

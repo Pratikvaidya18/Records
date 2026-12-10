@@ -9,7 +9,7 @@ import { caption, shot, center, startClock, here } from './helpers.js'
 test.describe.configure({ mode: 'serial' })
 test.setTimeout(600_000)
 
-const password = 'demo-password-2026'
+const password = process.env.RECORDS_DEMO_PASSWORD || '' // seeded demo password; set RECORDS_DEMO_PASSWORD
 const tag = Date.now().toString(36)
 const video = () => process.env.RECORDS_E2E_VIDEO ? { recordVideo: { dir: test.info().outputDir, size: { width: 1440, height: 900 } }, viewport: { width: 1440, height: 900 } } : {}
 

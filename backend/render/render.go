@@ -256,7 +256,7 @@ func Generate(ctx context.Context, r Request) (*Result, error) {
 		}
 		defer release()
 	}
-	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, renderTimeout)
 	defer cancel()
 	dir, e := os.MkdirTemp("", "register-render-")
 	if e != nil {
@@ -296,7 +296,7 @@ func Generate(ctx context.Context, r Request) (*Result, error) {
 		}
 		return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
 	}
-	cmd.WaitDelay = 2 * time.Second
+	cmd.WaitDelay = childWaitDelay
 	out, err := cmd.CombinedOutput()
 	if cmd.Process != nil {
 		_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)

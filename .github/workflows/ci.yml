@@ -1,0 +1,75 @@
+name: CI
+
+# Build, vet and test every push to main and every pull request.
+# Known failures on main are listed in .github/ci/quarantine-*.txt; CI fails
+# only on a failure that is not in those lists (see CONTRIBUTING.md).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: records_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      RECORDS_TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/records_ci?sslmode=disable
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: Build
+        run: go build ./...
+      - name: Vet
+        run: go vet ./...
+      - name: Test
+        run: go test -timeout 30m -count=1 ./... 2>&1 | tee ../go-test.log || true
+      - name: Fail on any failure that is not quarantined
+        run: python3 ../.github/ci/check_quarantine.py go ../go-test.log ../.github/ci/quarantine-go.txt
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Build
+        run: npx vite build
+      - name: Test
+        run: npx vitest run 2>&1 | tee ../vitest.log || true
+      - name: Fail on any failure that is not quarantined
+        run: python3 ../.github/ci/check_quarantine.py vitest ../vitest.log ../.github/ci/quarantine-vitest.txt
