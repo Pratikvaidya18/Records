@@ -99,8 +99,11 @@ type Pack struct {
 	Dir      string
 	Items    map[string]*Item
 	Calendar *Calendar
-	manifest map[string]string // relative path → sha256
-	posters  map[string]string // item|lang → Blank_Pack A3 poster PDF (relative)
+	// Applicability is the notice applicability tree; nil uses the embedded
+	// applicability.v1.json (DefaultApplicability).
+	Applicability *ApplicabilityConfig
+	manifest      map[string]string // relative path → sha256
+	posters       map[string]string // item|lang → Blank_Pack A3 poster PDF (relative)
 }
 
 var templateNameRe = regexp.MustCompile(`^([A-Z]+-[A-Z]+-[A-Z]+-[0-9]{2})_(.+)_([A-Z]{2})_A4_MERGE\.docx$`)

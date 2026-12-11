@@ -1,0 +1,287 @@
+{
+ "version": 1,
+ "source": "Notices pack README §6 and tools/generate.py; moved verbatim from notices/applicability.go at e683c0d (no values changed). Edit here, not in Go.",
+ "default_language": "hi",
+ "local_language": {
+  "Maharashtra": "mr",
+  "Karnataka": "kn",
+  "Tamil Nadu": "ta",
+  "Puducherry": "ta",
+  "Andhra Pradesh": "te",
+  "Telangana": "te",
+  "Gujarat": "gu",
+  "West Bengal": "bn",
+  "Tripura": "bn",
+  "Kerala": "ml",
+  "Lakshadweep": "ml",
+  "Punjab": "pa",
+  "Odisha": "or",
+  "Goa": "mr",
+  "Dadra and Nagar Haveli and Daman and Diu": "gu"
+ },
+ "draft_suffix": " — DRAFT rules, not in force; printed because draft-rule notices were opted in",
+ "always": [
+  {
+   "id": "LC-CEN-COW-01",
+   "why": "Code on Wages s.50(2) — every establishment"
+  },
+  {
+   "id": "GEN-ALL-HOL-01",
+   "why": "holiday list notice — every establishment (state law)"
+  }
+ ],
+ "central": [
+  {
+   "id": "LC-CEN-COW-02",
+   "why": "Appropriate Government = Central: Wages (C) Rules r.15 — fines are imposed (Fines rows entered)",
+   "requires_list": "fines",
+   "missing_gap": "LC-CEN-COW-02 skipped: no Fines rows (notice needed only where fines are imposed)"
+  },
+  {
+   "id": "LC-CEN-COW-03",
+   "why": "Appropriate Government = Central: Wages (C) Rules r.6 rest-day notice"
+  },
+  {
+   "id": "LC-CEN-OSH-01",
+   "why": "Appropriate Government = Central: OSH (C) Rules r.71 Form XII"
+  },
+  {
+   "id": "LC-CEN-OSH-02",
+   "why": "Appropriate Government = Central: OSH (C) Rules r.73 display notice"
+  },
+  {
+   "id": "LC-CEN-OSH-03",
+   "why": "Appropriate Government = Central: OSH (C) Rules r.67, r.68(2) holiday notice"
+  },
+  {
+   "id": "LC-CEN-SS-02",
+   "why": "Appropriate Government = Central: SS (C) Rules r.53(4) authorised-officer notice"
+  },
+  {
+   "id": "LC-CEN-SS-01",
+   "why": "Appropriate Government = Central: SS Code s.71 Form XIV maternity abstract — women employed",
+   "when": [
+    "women_employed"
+   ]
+  },
+  {
+   "id": "LC-CEN-IR-01",
+   "why": "Appropriate Government = Central: Model Standing Orders notice — {n} workers (300 or more)",
+   "min_employees": 300
+  },
+  {
+   "id": "OL-CEN-MW-01",
+   "why": "old-law notices requested (periods up to 20-11-2025): MW (C) Rules r.22 Form IX-A",
+   "when": [
+    "option:old_law"
+   ]
+  },
+  {
+   "id": "OL-CEN-CLRA-01",
+   "why": "old-law notices requested: CLRA (C) Rules r.81(1)(i) — contract labour",
+   "when": [
+    "option:old_law",
+    "clra_applicable"
+   ]
+  },
+  {
+   "id": "OL-CEN-ISMW-01",
+   "why": "old-law notices requested: ISMW (C) Rules r.55(1)(i) — inter-State migrant workmen",
+   "when": [
+    "option:old_law",
+    "ismw_applicable"
+   ]
+  }
+ ],
+ "state_sphere_old_law_gap": "old-law notices in the pack are Central-sphere notices only; none printed for a State-sphere establishment",
+ "every_sphere": [
+  {
+   "id": "CA-CEN-POSH-01",
+   "why": "POSH Act s.19(b) — {n} employees (10 or more)",
+   "min_employees": 10,
+   "zero_employees_gap": "number of employees not given: the POSH s.19(b) notice (10 or more employees) is not printed"
+  }
+ ],
+ "states": [
+  {
+   "state": "Maharashtra",
+   "items": [
+    {
+     "id": "ST-MH-SE-01",
+     "why": "Maharashtra: MH S&E (RE&CS) Rules 2018 r.14 Form M"
+    },
+    {
+     "id": "ST-MH-SE-02",
+     "why": "Maharashtra: MH S&E Rules 2018 r.16 Form N — shift working",
+     "when": [
+      "shift_working"
+     ]
+    },
+    {
+     "id": "LC-MH-OSH-01",
+     "why": "Maharashtra: draft MH OSH Rules 2026 r.27 Form 9",
+     "draft": true
+    },
+    {
+     "id": "LC-MH-OSH-02",
+     "why": "Maharashtra: draft MH OSH Rules 2026 r.29 display notice",
+     "draft": true
+    }
+   ]
+  },
+  {
+   "state": "Karnataka",
+   "items": [
+    {
+     "id": "ST-KA-SE-01",
+     "why": "Karnataka: Karnataka Shops and Commercial Establishments Rules, 1963 r.24(4) Form P"
+    },
+    {
+     "id": "LC-KA-OSH-01",
+     "why": "Karnataka: draft KA OSH Rules 2026 r.36 display notice",
+     "draft": true
+    },
+    {
+     "id": "LC-KA-OSH-02",
+     "why": "Karnataka: draft KA OSH Rules 2026 r.34 Form XI",
+     "draft": true
+    },
+    {
+     "id": "LC-KA-OSH-03",
+     "why": "Karnataka: draft KA OSH Rules 2026 r.30(1) weekly day of rest",
+     "draft": true
+    }
+   ],
+   "gaps": [
+    "Karnataka: Kannada text of Form P, and the r.24(5) extracts of the Act, were not in the English rules text read; English Form P is printed. Final OSH rules are not in the pack."
+   ]
+  },
+  {
+   "state": "Tamil Nadu",
+   "items": [
+    {
+     "id": "ST-TN-SE-01",
+     "why": "Tamil Nadu: TN S&E Rules 1948 r.16(4)(a)"
+    },
+    {
+     "id": "LC-TN-OSH-01",
+     "why": "Tamil Nadu: draft TN OSH Rules 2022 r.34 display notice",
+     "draft": true
+    },
+    {
+     "id": "LC-TN-OSH-02",
+     "why": "Tamil Nadu: draft TN OSH Rules 2022 r.28(1) weekly day of rest",
+     "draft": true
+    }
+   ]
+  },
+  {
+   "state": "Andhra Pradesh",
+   "state_sphere_only": true,
+   "items": [
+    {
+     "id": "LC-AP-OSH-01",
+     "why": "Andhra Pradesh (state sphere): OSH (AP) Rules 2026 r.32(4) display notice"
+    },
+    {
+     "id": "LC-AP-OSH-02",
+     "why": "Andhra Pradesh (state sphere): OSH (AP) Rules 2026 r.30(1) Form VII"
+    },
+    {
+     "id": "LC-AP-OSH-03",
+     "why": "Andhra Pradesh (state sphere): OSH (AP) Rules 2026 r.25(1)(a) weekly holiday"
+    },
+    {
+     "id": "LC-AP-SS-01",
+     "why": "Andhra Pradesh (state sphere): SS (AP) Rules 2026 r.27(4) Form XII — women employed",
+     "when": [
+      "women_employed"
+     ]
+    }
+   ]
+  },
+  {
+   "state": "Rajasthan",
+   "state_sphere_only": true,
+   "items": [
+    {
+     "id": "LC-RJ-OSH-01",
+     "why": "Rajasthan (state sphere): OSH (Rajasthan) Rules 2026 r.50(1) Form 21"
+    },
+    {
+     "id": "LC-RJ-OSH-02",
+     "why": "Rajasthan (state sphere): OSH (Rajasthan) Rules 2026 r.48 Form 15"
+    }
+   ]
+  },
+  {
+   "state": "Gujarat",
+   "state_sphere_only": true,
+   "items": [
+    {
+     "id": "LC-GJ-OSH-01",
+     "why": "Gujarat (state sphere): OSH (Gujarat) Rules 2025 r.28 Form 12"
+    },
+    {
+     "id": "ST-GJ-SE-01",
+     "why": "Gujarat: Gujarat Shops and Establishments (Regulation of Employment and Conditions of Service) Rules, 2020 r.12 Form K"
+    }
+   ],
+   "gaps": [
+    "Gujarat: Gujarati text of Form K was not in the English Gazette Part IV-B; English Form K is printed. Form L (shift list) is not built: the Gazette text layer does not fix its columns."
+   ]
+  },
+  {
+   "state": "Telangana",
+   "state_sphere_only": true,
+   "items": [
+    {
+     "id": "ST-TS-SE-01",
+     "why": "Telangana: Telangana Shops and Establishments Rules, 1990 r.29(3) Form XXIV"
+    }
+   ],
+   "gaps": [
+    "Telangana: Telugu text of Form XXIV is not in the English rules. Rule 29(4) requires only such abstracts as the Government may direct; no directed abstract was read."
+   ]
+  },
+  {
+   "state": "Ladakh",
+   "state_sphere_only": true,
+   "items": [
+    {
+     "id": "LC-LA-OSH-01",
+     "why": "Ladakh (state sphere): OSH&WC (Ladakh) Rules 2026 r.38(1) Form 15"
+    }
+   ]
+  },
+  {
+   "state": "Mizoram",
+   "state_sphere_only": true,
+   "items": [
+    {
+     "id": "LC-MZ-OSH-01",
+     "why": "Mizoram (state sphere): Mizoram OSH&WC Rules 2026 r.31 Form XI"
+    }
+   ]
+  },
+  {
+   "state": "Uttar Pradesh",
+   "state_sphere_only": true,
+   "items": [
+    {
+     "id": "LC-UP-OSH-01",
+     "why": "Uttar Pradesh (state sphere): OSH (UP) Rules 2026 r.63(1) abstract (Hindi + English)"
+    },
+    {
+     "id": "LC-UP-OSH-02",
+     "why": "Uttar Pradesh (state sphere): OSH (UP) Rules 2026 r.63(4) entrance sign board"
+    }
+   ],
+   "gaps": [
+    "Uttar Pradesh: Form 13 notice of period of work (day-wise landscape layout) not yet in pack"
+   ]
+  }
+ ],
+ "no_state_items_gap": "{state}: state-specific notices (S&E / state Labour Code rules) not yet in the pack — central / all-India notices only",
+ "state_not_given": "State not given"
+}
