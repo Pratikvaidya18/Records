@@ -375,7 +375,7 @@ func init() {
 	reg("ruleSTAT105", func(c *vctx, r *Rule) {
 		for _, id := range ruleSortedKeys(c.locs) {
 			l := c.locs[id]
-			if l.State != "Maharashtra" || !ruleHasType(l, "shop", "commercial") {
+			if !ruleInStateScope(r, l.State) || !ruleHasType(l, "shop", "commercial") {
 				continue
 			}
 			var fs []workforce.Finding
