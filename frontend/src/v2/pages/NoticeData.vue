@@ -50,6 +50,14 @@ function defaultHint(f) {
   if (e && e.source !== 'notice_data') return `Blank uses: ${enumLabel(f, e.value)} (from ${sourceLabel(e.source)})`;
   return f.default ? `Blank: ${f.default}` : 'Blank prints a blank line';
 }
+// C-02: a list can have a source but no rows — e.g. wage_rates is
+// "gap: Set the minimum-wage zone" and effective.lists carries no wage_rates
+// key. Never read .length of a missing list; show the gap as a message.
+const effectiveRows = key => { const r = view.value?.effective?.lists?.[key]; return Array.isArray(r) ? r.length : 0; };
+const listGap = key => {
+  const s = view.value?.effective?.list_sources?.[key];
+  return typeof s === 'string' && s.startsWith('gap: ') ? s.slice(5) : '';
+};
 const storedRows = key => view.value?.data?.lists?.[key]?.length || 0;
 const CLEAR_NOTE = 'These rows were entered or uploaded for this location. They are printed instead of the minimum-wage rates, and the notice footer says so. Clear them to print the rates again.';
 async function clearList(key) {
@@ -137,7 +145,8 @@ const calendarNote = computed(() => {
         <fieldset v-for="l in schema.lists" :key="l.key" class="r-card r-nd-group" :disabled="!editable">
           <legend class="r-label">{{ l.label }}</legend>
           <p v-if="l.help" class="r-xs r-muted">{{ l.help }}</p>
-          <p v-if="!lists[l.key]?.length && view.effective?.list_sources?.[l.key]" class="r-xs r-muted">Blank uses {{ view.effective.lists[l.key].length }} row(s) from {{ view.effective.list_sources[l.key] }}.</p>
+          <p v-if="!lists[l.key]?.length && listGap(l.key)" class="r-xs r-muted" data-test="list-gap">No rows to print yet: {{ listGap(l.key) }}</p>
+          <p v-else-if="!lists[l.key]?.length && view.effective?.list_sources?.[l.key]" class="r-xs r-muted">Blank uses {{ effectiveRows(l.key) }} row(s) from {{ view.effective.list_sources[l.key] }}.</p>
           <div v-if="lists[l.key]?.length" class="r-table-wrap" tabindex="0" role="region" :aria-label="l.label + ' table'">
             <table class="r-table r-nd-table">
               <thead><tr><th scope="col">#</th><th v-for="c in l.columns" :key="c.key" scope="col">{{ c.label }}</th><th scope="col"><span class="r-sr">Remove</span></th></tr></thead>

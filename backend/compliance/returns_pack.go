@@ -4,6 +4,8 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"regexp"
+	"sort"
 	"strings"
 	"time"
 
@@ -115,8 +117,50 @@ var pack = func() *returnsPack {
 			}
 		}
 	}
+	canonicalCalendarActs(p.Calendar)
 	return &p
 }()
+
+var packActYear = regexp.MustCompile(`\d{4}`)
+
+// canonicalCalendarActs repairs a spreadsheet drag-fill defect in the owner's
+// Calendar_2026 sheet: for a repeating activity (e.g. Telangana "Monthly PT
+// Remittance/Return") the Act / Code cell was auto-incremented month by month,
+// so the Act year runs 1987, 1988 … 1998 (Telangana PT, which also leaked into
+// the PTEC row), "Rules 1977 … 1988" (Kerala LWF) or "Rules 1966 … 1977"
+// (Haryana/Punjab LWF). Within one state and family, Act texts that differ only
+// in their 4-digit numbers are the same Act, so every such row takes the Act
+// text of its earliest-dated row (the value typed before the fill). Genuinely
+// different Acts (different wording) are never merged.
+func canonicalCalendarActs(cal []packCalendar) {
+	type grp struct{ idx []int }
+	groups := map[string]*grp{}
+	for i, c := range cal {
+		k := c.State + "\x00" + c.Family + "\x00" + packActYear.ReplaceAllString(c.Act, "#")
+		g := groups[k]
+		if g == nil {
+			g = &grp{}
+			groups[k] = g
+		}
+		g.idx = append(g.idx, i)
+	}
+	for _, g := range groups {
+		if len(g.idx) < 2 {
+			continue
+		}
+		sort.SliceStable(g.idx, func(a, b int) bool {
+			ca, cb := cal[g.idx[a]], cal[g.idx[b]]
+			if ca.DueDate != cb.DueDate {
+				return ca.DueDate < cb.DueDate
+			}
+			return ca.Row < cb.Row
+		})
+		act := cal[g.idx[0]].Act
+		for _, i := range g.idx[1:] {
+			cal[i].Act = act
+		}
+	}
+}
 
 // Pack rows that state the same obligation as a researched rule.
 var packEquivalent = map[string]string{

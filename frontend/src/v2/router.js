@@ -95,8 +95,14 @@ const REDIRECTS = [
   ...ORG_REDIRECTS, // phase 2 A
 ];
 /** New location for an old path (query carried over), or null. */
+// The earlier app lived at /app/…; behind the staging proxy only /records/* reaches
+// the shell, so a bookmarked /records/app/… (e.g. /records/app/layout-builder) must
+// follow the same redirect as /app/… instead of falling through to the public home (E-02).
+const LEGACY_PREFIXED = /^\/records(\/app(?:\/.*)?)$/;
 export function redirectFor(pathname, search = '') {
   const path = clean(pathname);
+  const legacy = LEGACY_PREFIXED.exec(path);
+  if (legacy) return redirectFor(legacy[1], search);
   for (const [pattern, to] of REDIRECTS) {
     const params = match(path, pattern);
     if (!params) continue;

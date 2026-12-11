@@ -429,6 +429,7 @@ func advisoryPages(rep *advisoryReport, org string) []string {
 	if len(rep.Unchecked) > 0 {
 		add(`<h2>Not checked</h2>`, 2)
 		for _, x := range bFirstN(rep.Unchecked, 12) {
+			x = advisoryUncheckedText(x)
 			add(`<p class="sm">• `+esc(x)+`</p>`, lines(x, 90))
 		}
 	}
