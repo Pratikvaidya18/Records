@@ -365,6 +365,15 @@ func (s *Server) noticeSource(orgID string, loc workforce.Location) (notices.Sou
 			src.WageRatesEnteredOn = r.UpdatedAt.Format("2006-01-02")
 		}
 	}
+	// The holiday calendar of the year the notice data names (else this
+	// year's), layered from the organisation's configured entries, else the
+	// pack's file for that year, else none (the advisory gap).
+	src.CalendarYear = s.noticeCalendarYear(src.Data.Fields)
+	cal, _, err := s.holidayCalendarFor(context.Background(), orgID, loc, src.CalendarYear)
+	if err != nil {
+		return src, err
+	}
+	src.Calendar, src.CalendarResolved = cal, true
 	today := s.now().Format("2006-01-02")
 	if len(src.Data.Lists["wage_rates"]) == 0 {
 		src.WageRates, src.WageRatesRef, src.WageRatesGap = s.noticeWageRates(orgID, loc, today)
@@ -438,9 +447,19 @@ func (s *Server) noticeDataView(a *authCtx, loc workforce.Location) (map[string]
 	eff := g.Pack.ResolveSource(src)
 	v["effective"] = eff
 	v["applicability"] = g.Pack.Decide(eff, notices.Options{})
-	cal := g.Pack.CalendarFor(src.Data.Fields["calendar_year"])
-	v["holiday_calendar"] = map[string]any{"value": notices.HolidaySourceCalendar, "label": cal.Label, "provenance_status": cal.ProvenanceStatus,
-		"source": cal.Source, "year": cal.Year, "holidays_for_state": len(cal.ForState(loc.State))}
+	_, info, err := s.holidayCalendarFor(context.Background(), a.Org.ID, loc, src.CalendarYear)
+	if err != nil {
+		return nil, storageErr(err)
+	}
+	hc := map[string]any{"value": notices.HolidaySourceCalendar, "year": info.Year, "source": info.Source, "label": info.Label,
+		"gap": info.Gap, "holidays_for_state": len(info.Holidays), "settings_path": "/records/workspace/holiday-calendar"}
+	if info.Label == "" {
+		hc["label"] = fmt.Sprintf("Holiday calendar %d — not configured", info.Year)
+	}
+	if src.Calendar != nil {
+		hc["provenance_status"] = src.Calendar.ProvenanceStatus
+	}
+	v["holiday_calendar"] = hc
 	v["generator"] = s.engineView(g)
 	return v, nil
 }

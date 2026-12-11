@@ -5,28 +5,66 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 )
 
-// TestCalendarDefaultUnchanged: with the shipped pack the default calendar is
-// still the 2026 file and resolution is unchanged for empty, 2026 and
-// unknown years.
+// TestCalendarDefaultUnchanged: with the shipped pack the 2026 file is
+// still loaded and a location whose notice data asks for 2026 resolves
+// exactly as before. A year the pack has no file for (or no year at all)
+// is not filled from another year: it resolves to the advisory gap
+// "holiday calendar for <year> not configured" (owner instruction, 11 Dec
+// 2026: no hard-coded or defaulted year).
 func TestCalendarDefaultUnchanged(t *testing.T) {
 	p := loadPack(t)
 	if p.Calendar == nil || p.Calendar.Year != 2026 {
-		t.Fatalf("default calendar = %+v, want the 2026 file", p.Calendar)
+		t.Fatalf("latest calendar = %+v, want the 2026 file", p.Calendar)
 	}
 	if got := p.CalendarYears(); !reflect.DeepEqual(got, []int{2026}) {
 		t.Fatalf("years = %v", got)
 	}
-	for _, y := range []string{"", "2026", " 2026 ", "2031", "abc"} {
+	for _, y := range []string{"2026", " 2026 "} {
 		if p.CalendarFor(y) != p.Calendar {
-			t.Errorf("CalendarFor(%q) is not the default", y)
+			t.Errorf("CalendarFor(%q) is not the 2026 file", y)
 		}
 	}
-	src := Source{Location: Location{State: "Maharashtra"}, Data: Data{Fields: map[string]string{"holidays_source": HolidaySourceCalendar}}}
+	for _, y := range []string{"", "2031", "abc"} {
+		if c := p.CalendarFor(y); c != nil {
+			t.Errorf("CalendarFor(%q) = year %d, want none", y, c.Year)
+		}
+	}
+	src := Source{Location: Location{State: "Maharashtra"}, Data: Data{Fields: map[string]string{"holidays_source": HolidaySourceCalendar, "calendar_year": "2026"}}}
 	if got, want := p.ResolveSource(src), Resolve(src, p.Calendar); !reflect.DeepEqual(got, want) {
 		t.Fatalf("ResolveSource differs from Resolve with the 2026 calendar")
+	}
+	src.Data.Fields["calendar_year"] = "2031"
+	e := p.ResolveSource(src)
+	if _, ok := e.Lists["holidays"]; ok || e.ListSources["holidays"] != "gap: holiday calendar for 2031 not configured" {
+		t.Fatalf("2031: lists %v source %q", e.Lists["holidays"], e.ListSources["holidays"])
+	}
+	found := false
+	for _, g := range p.Decide(e, Options{}).Gaps {
+		if strings.Contains(g, "holiday calendar for 2031 not configured") {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("no advisory gap for 2031: %v", p.Decide(e, Options{}).Gaps)
+	}
+	// the year can come from the notice date when calendar_year is blank
+	delete(src.Data.Fields, "calendar_year")
+	src.Data.Fields["notice_date"] = "2026-10-19"
+	if e := p.ResolveSource(src); e.ListSources["holidays"] != "calendar: "+p.Calendar.Label {
+		t.Fatalf("notice date year: %q", e.ListSources["holidays"])
+	}
+	// a caller-resolved calendar (the platform's configured entries) wins
+	own := &Calendar{Year: 2031, Label: "Holiday calendar 2031 (configured in Records)", States: map[string][]CalendarHoliday{"Maharashtra": {{Date: "2031-05-01", Day: "Thursday", Holiday: "SYNTHETIC ENTRY"}}}}
+	src.CalendarResolved, src.Calendar = true, own
+	if e := p.ResolveSource(src); len(e.Lists["holidays"]) != 1 || e.Lists["holidays"][0]["holiday"] != "SYNTHETIC ENTRY" || e.Fields["calendar_year"].Value != "2031" {
+		t.Fatalf("resolved calendar not used: %v", e.Lists["holidays"])
+	}
+	if v := MergeValues(p.ResolveSource(src)).Fields["holidays_source"]; v != "Holiday calendar 2031 (configured in Records)" {
+		t.Fatalf("printed source %q", v)
 	}
 }
 

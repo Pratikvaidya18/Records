@@ -218,6 +218,9 @@ func (p *Pack) Decide(e Effective, opts Options) Applicability {
 			res.Gaps = append(res.Gaps, a.id+": no shifts entered and no hours of work field — shift table printed blank")
 		}
 	}
+	if why, ok := strings.CutPrefix(e.ListSources["holidays"], "gap: "); ok {
+		res.Gaps = append(res.Gaps, "Holiday list: "+why+" — holiday table printed blank (add the year under Settings → Holiday calendar)")
+	}
 	if len(e.Lists["wage_rates"]) == 0 {
 		gap := "No wage rates entered — rate tables printed blank"
 		if why, ok := strings.CutPrefix(e.ListSources["wage_rates"], "gap: "); ok {

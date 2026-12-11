@@ -26,7 +26,8 @@ const eff = computed(() => view.value?.effective?.fields || {});
 const SOURCE = {notice_data: 'notice data', 'location.address': 'location address', 'location.city': 'location city', 'location.registrations': 'location registrations',
   'location.manager_name': 'location manager', 'location.headcount': 'location headcount', organisation: 'organisation', default: 'default', calendar: 'calendar'};
 const sourceLabel = s => SOURCE[s] || s;
-const enumLabel = (f, v) => f.key === 'holidays_source' ? (v === 'karma_calendar_2026' ? 'Karma calendar 2026 (state) — owner_supplied_unverified' : v === 'own_list' ? 'Own list (holiday table below)' : v) : v;
+// karma_calendar_2026 is the stored value of "use the holiday calendar"; the year comes from the notice data, not from the value.
+const enumLabel = (f, v) => f.key === 'holidays_source' ? (v === 'karma_calendar_2026' ? 'Holiday calendar for the year (Settings → Holiday calendar)' : v === 'own_list' ? 'Own list (holiday table below)' : v) : v;
 
 function load(v) {
   view.value = v;
@@ -78,7 +79,9 @@ async function save() {
 }
 const calendarNote = computed(() => {
   const c = view.value?.holiday_calendar;
-  return c ? `${c.label}. ${c.holidays_for_state} holidays listed for ${view.value.location?.state}.` : '';
+  if (!c) return '';
+  if (c.gap) return `${c.label}. ${c.gap.charAt(0).toUpperCase() + c.gap.slice(1)}: the holiday table prints blank.`;
+  return `${c.label}. ${c.holidays_for_state} holidays listed for ${view.value.location?.state}.`;
 });
 </script>
 
@@ -128,7 +131,7 @@ const calendarNote = computed(() => {
               <small class="r-muted">{{ f.help ? f.help + '. ' : '' }}{{ defaultHint(f) }}</small>
             </label>
           </div>
-          <p v-if="g.name === 'Hours and holidays' && calendarNote" class="r-xs r-muted">{{ calendarNote }}</p>
+          <p v-if="g.name === 'Hours and holidays' && calendarNote" class="r-xs r-muted" data-test="nd-calendar-note">{{ calendarNote }} <RLink :to="P.holidayCalendar">Open the holiday calendar</RLink></p>
         </fieldset>
 
         <fieldset v-for="l in schema.lists" :key="l.key" class="r-card r-nd-group" :disabled="!editable">
