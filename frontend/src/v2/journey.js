@@ -99,11 +99,19 @@ function place(facts) {
   return {client, location, period};
 }
 
+// Workspaces whose roles only read, review or approve (client_approver,
+// reviewer, auditor): they never upload, run checks or produce registers,
+// so a chaser never tells them to (E2E e683c0d F3). A company workspace
+// prepares its own registers, so "You" is right there.
+const READ_ONLY_WORKSPACES = new Set(['review', 'audit']);
+
 function actor(facts, kind) {
   if (kind === 'you') return 'You';
-  const desk = facts.viewer?.workspace === 'consultant' || facts.viewer?.workspace === 'karma';
-  if (!desk) return 'You';
-  if (kind === 'data') return 'Client HR';
+  const ws = facts.viewer?.workspace;
+  const desk = ws === 'consultant' || ws === 'karma';
+  const readOnly = READ_ONLY_WORKSPACES.has(ws);
+  if (!desk && !readOnly) return 'You';
+  if (kind === 'data') return desk ? 'Client HR' : 'Your HR team';
   return facts.preparerName || 'The preparer';
 }
 
