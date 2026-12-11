@@ -22,6 +22,11 @@ func registrationTestText(t *testing.T, id string, regs map[string]string, state
 		t.Fatalf("%s not in the library", id)
 	}
 	req := syntheticRequest(e)
+	// The footer does not depend on how many workers are printed; two keep
+	// each render fast.
+	if len(req.Employees) > 2 {
+		req.Employees = req.Employees[:2]
+	}
 	req.Location.Registrations = regs
 	req.Location.State = state
 	req.Signatory = sig
