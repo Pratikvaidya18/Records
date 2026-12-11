@@ -127,7 +127,8 @@ func submit(t *testing.T, s *Service, client, id string) Job {
 }
 func terminal(t *testing.T, s *Service, id string) Job {
 	t.Helper()
-	for i := 0; i < 100; i++ {
+	deadline := time.Now().Add(30 * time.Second)
+	for time.Now().Before(deadline) {
 		s.mu.Lock()
 		j := *s.jobs[id]
 		s.mu.Unlock()
