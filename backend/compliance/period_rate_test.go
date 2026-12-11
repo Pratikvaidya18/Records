@@ -11,13 +11,12 @@ import (
 // Period-valid rate lookups (H7, hard-coding audit 2026-12-10).
 //
 // Statutory rates, ceilings, divisors and thresholds are read as in force on
-// the FIRST DAY of the wage period (rateDate), the convention the ESI and
-// EDLI lookups already used. A version that takes effect mid-month (the EPF
-// wage ceiling 15000 -> 25000 on 2026-09-17 in params.v1.json) therefore
-// applies to a rate key from the next wage period. The EPF wage ceiling
-// itself is not looked up through rateDate: BASIC_PF_* accepts either ceiling
-// in the straddle month with a warning (TestPFCeilingByDate) and the rule
-// pack reads it at the period's last day (RECON-005 below).
+// the LAST DAY of the wage period (rateDate; owner decision on PR #26,
+// 2026-12-11). A version that takes effect mid-month (the EPF wage ceiling
+// 15000 -> 25000 on 2026-09-17 in params.v1.json) therefore applies to that
+// whole wage month: Aug 2026 = 15000, Sep 2026 = 25000, Oct 2026 = 25000.
+// BASIC_PF_* (TestPFCeilingByDate), the rule pack (RECON-005 below) and the
+// restructure report all read the ceiling on the last day.
 //
 // The tests layer a LATER version of each key on the embedded registry,
 // effective 2026-09-17 like the real EPF ceiling change. Those values are
@@ -87,7 +86,7 @@ func wantRule(t *testing.T, rep workforce.ValidationReport, id, want, label stri
 
 // EPF wage ceiling from the real data: 15000 before 2026-09-17, 25000 after.
 // RECON-005 (Σ PF = Σ 12% × capped base) reads it at the period's last day,
-// so the straddle month 2026-09 uses 25000 (documented choice for that rule).
+// so the month containing the change, 2026-09, uses 25000.
 func TestPeriodEPFCeilingRecon(t *testing.T) {
 	e := eng_(t)
 	if p, _ := e.Registry().Lookup("epf.wage_ceiling", "Central", "", "2026-09-16"); p.Value != "15000.00" {
@@ -141,15 +140,22 @@ func TestPeriodEPFRates(t *testing.T) {
 		}
 	}
 
-	// Straddle month 2026-09 (the later rate starts 17 Sep): rates are read
-	// on the first day of the wage period, so the whole month uses 12%. The
-	// ceiling in RECON-005 is read on the last day (25000): 12% × 25000 = 3000.
+	// Month containing the change, 2026-09 (the later rate starts 17 Sep):
+	// rates are read on the last day of the wage period, so the whole month
+	// uses the later 10% and the 25000 ceiling: 10% × 25000 = 2500. The old
+	// 12% (3000) is a mismatch.
+	f = rcRBase()
+	rcSetPeriod("2026-09")(f)
+	for i := range f.months {
+		rcDed(i, "pf", "2500.00")(f)
+	}
+	wantRule(t, f.runOn(e), "RECON-005", "pass", "Sep 2026 uses the rate in force on 30 Sep")
 	f = rcRBase()
 	rcSetPeriod("2026-09")(f)
 	for i := range f.months {
 		rcDed(i, "pf", "3000.00")(f)
 	}
-	wantRule(t, f.runOn(e), "RECON-005", "pass", "Sep 2026 straddle uses the rate in force on 1 Sep")
+	wantRule(t, f.runOn(e), "RECON-005", "fail", "Sep 2026 at the earlier rate")
 
 	// PF-058: employer 1800 (12% × 15000) for August.
 	f = rcRBase()
@@ -256,4 +262,39 @@ func TestPeriodEPSRate(t *testing.T) {
 			t.Errorf("Aug 2026 PF-009 used a later EPS rate: %+v", fd)
 		}
 	}
+}
+
+// Owner decision (PR #26): statutory limits and internal thresholds keep the
+// latest value, but they are configuration, not code. Their defaults live in
+// rules/params.rules.v1.json; a published Governance version (layered on the
+// engine registry) is what the check reads. The values below are SYNTHETIC
+// TEST FIXTURES, not statutory values.
+func TestRuleLimitsReadFromConfig(t *testing.T) {
+	// Defaults come from the rule parameter file, unchanged.
+	for k, want := range map[string]string{"hours.weekly_max": "48", "dob.max_plausible_age": "80"} {
+		if p, ok := RuleParams().Lookup(k, "Central", "", latestParam); !ok || p.Value != want {
+			t.Fatalf("default %s = %q, want %s", k, p.Value, want)
+		}
+	}
+	src := workforce.Provenance{Source: "SYNTHETIC TEST FIXTURE (config test), not a statutory value", Status: "corroborated_secondary"}
+	layer := func(key, val string) *Engine {
+		e, err := eng_(t).WithOverlay([]Param{{Key: key, Jurisdiction: "Central", Value: val, EffectiveFrom: "2026-01-01", Provenance: src}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return e
+	}
+	// Statutory limit: ATT-011 weekly hours. 8 h × 6 days = 48 passes at the
+	// default 48 and fails when the configured limit is 40.
+	factory := func() *rfx {
+		f := rcRBase()
+		rcBoth(rcToFactory, rcSetM(0, func(m *workforce.MonthRecord) { m.NormalHours = "8" }))(f)
+		return f
+	}
+	wantRule(t, factory().runOn(eng_(t)), "ATT-011", "pass", "default weekly max")
+	wantRule(t, factory().runOn(layer("hours.weekly_max", "40")), "ATT-011", "fail", "configured weekly max 40")
+	// Internal threshold: DATE-007 plausible age. DOB 1990 (age 36) passes at
+	// the default 80 and fails when the configured maximum is 30.
+	wantRule(t, rcRBase().runOn(eng_(t)), "DATE-007", "pass", "default plausible age")
+	wantRule(t, rcRBase().runOn(layer("dob.max_plausible_age", "30")), "DATE-007", "fail", "configured plausible age 30")
 }

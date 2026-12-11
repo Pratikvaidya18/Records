@@ -94,21 +94,21 @@ test.describe('paid tiers', () => {
     o = await newOrg(req, { who: 'valplat', demo: true, plan: 'platinum' })
   })
 
-  test('SC-063 Basic: September 2026 straddles the EPF ceiling change (₹15,000 → ₹25,000 from 17 Sep 2026)', async ({ browser }) => {
+  test('SC-063 Basic: September 2026 uses the ₹25,000 EPF ceiling in force on the last day of the month (change from 17 Sep 2026)', async ({ browser }) => {
     const { ctx, page } = await validationPage(browser, o.email)
     await choosePeriods(page, ['Sep 2026'])
     await page.getByRole('radio', { name: /^Basic/ }).check()
     const res = await run(page)
     expect(res.status()).toBe(200)
-    const pf = page.getByRole('region', { name: 'Findings for BASIC_PF_BASE' })
-    await expect(pf.getByRole('row', { name: /KD001/ })).toContainText('straddles an EPF wage-ceiling change')
-    await expect(pf.getByRole('row', { name: /KD001/ })).toContainText('2026-09-17')
-    const params = (await res.json()).parameters.filter(p => p.key === 'epf.wage_ceiling')
-    expect(params.map(p => [p.value, p.effective_from])).toEqual(expect.arrayContaining([['15000.00', expect.any(String)], ['25000.00', '2026-09-17']]))
-    // August 2026 is entirely before the change: no straddle finding
+    const sep = await res.json()
+    // Owner decision (PR #26): the ceiling in force on the period's last day applies; the month is not flagged.
+    expect(sep.findings.filter(f => f.check === 'BASIC_PF_BASE' && /straddles/.test(f.message))).toHaveLength(0)
+    const used = sep.parameters.filter(p => p.key === 'epf.wage_ceiling')
+    expect(used.map(p => [p.value, p.effective_from])).toEqual([['25000.00', '2026-09-17']])
+    // August 2026 is entirely before the change: the ₹15,000 ceiling
     await choosePeriods(page, ['Aug 2026'])
     const aug = await (await run(page)).json()
-    expect(aug.findings.filter(f => f.check === 'BASIC_PF_BASE' && /straddles/.test(f.message))).toHaveLength(0)
+    expect(aug.parameters.filter(p => p.key === 'epf.wage_ceiling').map(p => p.value)).toEqual(['15000.00'])
     await ctx.close()
   })
 

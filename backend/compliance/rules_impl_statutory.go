@@ -265,7 +265,7 @@ func init() {
 		})
 	})
 	reg("rulePAYM047", func(c *vctx, r *Rule) {
-		mn, ok := c.ruleParamDec(r, "risk.cash_headcount_min", "Central", "", "9999-12-31")
+		mn, ok := c.ruleParamDec(r, "risk.cash_headcount_min", "Central", "", latestParam)
 		if !ok {
 			return
 		}
@@ -587,7 +587,7 @@ func init() {
 		})
 	})
 	reg("rulePF059", func(c *vctx, r *Rule) {
-		mn, ok := c.ruleParamDec(r, "risk.basic_gross_min_pct", "Central", "", "9999-12-31")
+		mn, ok := c.ruleParamDec(r, "risk.basic_gross_min_pct", "Central", "", latestParam)
 		if !ok {
 			return
 		}
@@ -975,7 +975,7 @@ func init() {
 		})
 	})
 	reg("rulePT003", func(c *vctx, r *Rule) {
-		mx, ok := c.ruleParamDec(r, "pt.annual_max", "Central", "", "9999-12-31")
+		mx, ok := c.ruleParamDec(r, "pt.annual_max", "Central", "", latestParam)
 		if !ok {
 			return
 		}
@@ -1134,7 +1134,7 @@ func init() {
 	zoneRule("ruleSTAT103", "Maharashtra")
 	zoneRule("ruleSTAT104", "Karnataka")
 	reg("ruleMINI080", func(c *vctx, r *Rule) {
-		mx, ok := c.ruleParamDec(r, "risk.mw_unmapped_share_max", "Central", "", "9999-12-31")
+		mx, ok := c.ruleParamDec(r, "risk.mw_unmapped_share_max", "Central", "", latestParam)
 		if !ok {
 			return
 		}

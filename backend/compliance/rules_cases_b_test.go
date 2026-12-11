@@ -126,7 +126,16 @@ var rcRcases3 = []rcase{
 
 	// ---------- PF ----------
 	{"PF-001", "Aug 2026, base capped at 15000", rcNoop, "pass"},
-	{"PF-001", "Sep 2026 straddles 17 Sep", rcSetM(0, func(m *workforce.MonthRecord) { *m = rcRMonth("E1", "2026-09") }), "fail"},
+	// Sep 2026 contains the 17 Sep ceiling change: the ceiling in force on the
+	// period's last day (25000) applies (owner decision, PR #26), so the base is
+	// not flagged and PF must be 12% × 25000 = 3000.
+	{"PF-001", "Sep 2026 uses the 25000 ceiling in force on 30 Sep", rcSetM(0, func(m *workforce.MonthRecord) { *m = rcRMonth("E1", "2026-09") }), "pass"},
+	{"PF-057", "Sep 2026 at the old cap: 1800 below 3000", rcSetM(0, func(m *workforce.MonthRecord) { *m = rcRMonth("E1", "2026-09") }), "fail"},
+	{"PF-057", "Sep 2026: 12% × 25000 = 3000", rcSetM(0, func(m *workforce.MonthRecord) {
+		*m = rcRMonth("E1", "2026-09")
+		m.Deductions["pf"] = "3000.00"
+		rcRFix(m)
+	}), "pass"},
 	{"PF-057", "12% × 15000 = 1800", rcNoop, "pass"},
 	{"PF-057", "1700 below 1800", rcDed(0, "pf", "1700.00"), "fail"},
 	{"PF-057", "Oct 2026 (ceiling 25000): 12% × 25000 = 3000", rcSetM(0, func(m *workforce.MonthRecord) {

@@ -372,6 +372,10 @@ func TestRuleCoverage(t *testing.T) {
 	// (none: SEPA-093, LEAV-087 and RETN-149 are checkable when their optional
 	// upload column is present)
 	onlyUnchecked := map[string]string{}
+	// rules that no longer have a failing outcome by owner decision
+	noFail := map[string]string{
+		"PF-001": "PR #26 (2026-12-11): the EPF ceiling in force on the period's last day applies, so a month containing a ceiling change is no longer flagged; the PF amount on that base is checked by PF-057",
+	}
 	var missing []string
 	for _, r := range ruleCat.Rules {
 		if onlyUnchecked[r.ID] != "" {
@@ -390,7 +394,7 @@ func TestRuleCoverage(t *testing.T) {
 		if !pass[r.ID] {
 			missing = append(missing, r.ID+"(pass)")
 		}
-		if !fail[r.ID] {
+		if !fail[r.ID] && noFail[r.ID] == "" {
 			missing = append(missing, r.ID+"(fail)")
 		}
 	}

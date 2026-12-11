@@ -421,7 +421,7 @@ func init() {
 	})
 	share := func(id, key string, missing func(e *workforce.Employee, ps []*prepared) (bool, bool), field, msg string) {
 		reg(id, func(c *vctx, r *Rule) {
-			mx, ok := c.ruleParamDec(r, key, "Central", "", "9999-12-31")
+			mx, ok := c.ruleParamDec(r, key, "Central", "", latestParam)
 			if !ok {
 				return
 			}
@@ -744,10 +744,10 @@ func init() {
 	})
 	reg("ruleRECON005", func(c *vctx, r *Rule) {
 		for _, lp := range c.ruleLocPeriods() {
-			// Employee PF rate in force on the first day of this wage period.
-			rateOn := "9999-12-31"
-			if first, _, _, ok := periodBounds(lp[1]); ok {
-				rateOn = first
+			// Employee PF rate in force on the last day of this wage period (rateDate).
+			rateOn := latestParam
+			if _, last, _, ok := periodBounds(lp[1]); ok {
+				rateOn = last
 			}
 			rate, _ := c.e.reg.Lookup("epf.employee_rate", "Central", "", rateOn)
 			tot, exp := zero(), zero()
@@ -814,7 +814,7 @@ func init() {
 		}
 	}
 	reg("ruleANOM001", func(c *vctx, r *Rule) {
-		th, ok := c.ruleParamDec(r, "anomaly.gross_change_pct", "Central", "", "9999-12-31")
+		th, ok := c.ruleParamDec(r, "anomaly.gross_change_pct", "Central", "", latestParam)
 		if !ok {
 			return
 		}
@@ -831,7 +831,7 @@ func init() {
 		}, r)
 	})
 	reg("ruleANOM002", func(c *vctx, r *Rule) {
-		th, ok := c.ruleParamDec(r, "anomaly.headcount_drop_pct", "Central", "", "9999-12-31")
+		th, ok := c.ruleParamDec(r, "anomaly.headcount_drop_pct", "Central", "", latestParam)
 		if !ok {
 			return
 		}
@@ -911,8 +911,8 @@ func init() {
 		})
 	})
 	reg("ruleRISK100", func(c *vctx, r *Rule) {
-		low, ok1 := c.ruleParamDec(r, "risk.low_basic_pct", "Central", "", "9999-12-31")
-		sh, ok2 := c.ruleParamDec(r, "risk.pattern_share", "Central", "", "9999-12-31")
+		low, ok1 := c.ruleParamDec(r, "risk.low_basic_pct", "Central", "", latestParam)
+		sh, ok2 := c.ruleParamDec(r, "risk.pattern_share", "Central", "", latestParam)
 		if !ok1 || !ok2 {
 			return
 		}
@@ -950,8 +950,8 @@ func init() {
 		}
 	})
 	reg("ruleRISK101", func(c *vctx, r *Rule) {
-		band, ok1 := c.ruleParamDec(r, "risk.esi_band_pct", "Central", "", "9999-12-31")
-		sh, ok2 := c.ruleParamDec(r, "risk.pattern_share", "Central", "", "9999-12-31")
+		band, ok1 := c.ruleParamDec(r, "risk.esi_band_pct", "Central", "", latestParam)
+		sh, ok2 := c.ruleParamDec(r, "risk.pattern_share", "Central", "", latestParam)
 		if !ok1 || !ok2 {
 			return
 		}
@@ -999,7 +999,7 @@ func init() {
 	// ---------- equal remuneration ----------
 	gap := func(id string, key func(p *prepared) string) {
 		reg(id, func(c *vctx, r *Rule) {
-			if _, ok := c.e.reg.Lookup("equal_pay.gap_threshold", "Central", "", "9999-12-31"); !ok {
+			if _, ok := c.e.reg.Lookup("equal_pay.gap_threshold", "Central", "", latestParam); !ok {
 				return // parameter not loaded at all
 			}
 			type grp struct {
