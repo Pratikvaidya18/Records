@@ -280,7 +280,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		}()
 	}
 	if r.URL.Path == registerLayoutRoot || strings.HasPrefix(r.URL.Path, registerLayoutRoot+"/") {
-		registerLayoutRoute(w, r, &store.RegisterLayouts)
+		registerLayoutRetired(w, r)
 		return
 	}
 	if r.URL.Path == formTCompleteHTTPRoot || strings.HasPrefix(r.URL.Path, formTCompleteHTTPRoot+"/") {

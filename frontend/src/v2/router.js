@@ -88,6 +88,9 @@ const REDIRECTS = [
   ['/app/clients', () => '/records/workspace/clients'],
   ['/app/service', () => '/records/workspace/service'],
   ['/app/rules', () => '/records/workspace/governance/rules'],
+  // D7: the legacy register-layout builder is retired; send it to the Register editor.
+  ['/app/register-layouts', () => '/records/workspace/builder'],
+  ['/app/layout-builder', () => '/records/workspace/builder'],
   ...ORG_REDIRECTS, // phase 2 A
 ];
 /** New location for an old path (query carried over), or null. */

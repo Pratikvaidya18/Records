@@ -26,6 +26,7 @@ type (
 	GovLayoutTestValue    = editor.GovLayoutTestValue
 	GovLayoutPage         = editor.GovLayoutPage
 	GovLayoutDraft        = editor.GovLayoutDraft
+	GovLayoutTranslation  = editor.GovLayoutTranslation
 	GovLayoutRevision     = editor.GovLayoutRevision
 	GovLayoutOrigin       = editor.GovLayoutOrigin
 	GovLayout             = editor.GovLayout
