@@ -154,7 +154,7 @@ func FieldSource(name string) (string, bool) {
 
 // Generate produces the notices of one location. now dates the files.
 func (g *Generator) Generate(ctx context.Context, src Source, opts Options, now time.Time) (*LocationPack, error) {
-	eff := Resolve(src, g.Pack.Calendar)
+	eff := g.Pack.ResolveSource(src)
 	app := g.Pack.Decide(eff, opts)
 	vals := MergeValues(eff)
 	lp := &LocationPack{LocationID: src.Location.ID, LocationName: src.Location.Name, Address: eff.get("establishment_address"),

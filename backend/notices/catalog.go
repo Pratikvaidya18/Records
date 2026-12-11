@@ -98,9 +98,11 @@ func (it *Item) Central() bool {
 type Pack struct {
 	Dir      string
 	Items    map[string]*Item
-	Calendar *Calendar
-	manifest map[string]string // relative path → sha256
-	posters  map[string]string // item|lang → Blank_Pack A3 poster PDF (relative)
+	Calendar *Calendar // default: the latest year in Calendars
+	// Calendars are the per-year holiday calendars (holiday_calendar_<year>.json).
+	Calendars map[int]*Calendar
+	manifest  map[string]string // relative path → sha256
+	posters   map[string]string // item|lang → Blank_Pack A3 poster PDF (relative)
 }
 
 var templateNameRe = regexp.MustCompile(`^([A-Z]+-[A-Z]+-[A-Z]+-[0-9]{2})_(.+)_([A-Z]{2})_A4_MERGE\.docx$`)
@@ -137,11 +139,9 @@ func LoadPack(dir string) (*Pack, error) {
 			it.Title = it.Templates[it.Languages[0]].Title
 		}
 	}
-	cal, err := loadCalendar(filepath.Join(dir, "holiday_calendar_2026.json"), p.manifest["holiday_calendar_2026.json"])
-	if err != nil {
+	if err := p.loadCalendars(); err != nil {
 		return nil, err
 	}
-	p.Calendar = cal
 	return p, nil
 }
 

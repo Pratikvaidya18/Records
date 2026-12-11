@@ -435,10 +435,10 @@ func (s *Server) noticeDataView(a *authCtx, loc workforce.Location) (map[string]
 	if err != nil {
 		return nil, repoErr(err)
 	}
-	eff := notices.Resolve(src, g.Pack.Calendar)
+	eff := g.Pack.ResolveSource(src)
 	v["effective"] = eff
 	v["applicability"] = g.Pack.Decide(eff, notices.Options{})
-	cal := g.Pack.Calendar
+	cal := g.Pack.CalendarFor(src.Data.Fields["calendar_year"])
 	v["holiday_calendar"] = map[string]any{"value": notices.HolidaySourceCalendar, "label": cal.Label, "provenance_status": cal.ProvenanceStatus,
 		"source": cal.Source, "year": cal.Year, "holidays_for_state": len(cal.ForState(loc.State))}
 	v["generator"] = s.engineView(g)
