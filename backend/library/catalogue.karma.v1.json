@@ -38868,9 +38868,14 @@
           "cell": "A7"
         },
         {
+          "label": "Registration No./LIN",
+          "binding": "loc.registrations.lin",
+          "cell": "A8"
+        },
+        {
           "label": "Period",
           "binding": "calc.period",
-          "cell": "A8"
+          "cell": "A9"
         }
       ],
       "title_lines": [
@@ -41582,9 +41587,14 @@
           "cell": "A7"
         },
         {
+          "label": "Registration No./LIN",
+          "binding": "loc.registrations.lin",
+          "cell": "A8"
+        },
+        {
           "label": "Period",
           "binding": "calc.period",
-          "cell": "A8"
+          "cell": "A9"
         }
       ],
       "title_lines": [
