@@ -6,12 +6,14 @@ import {route, navigate} from '../router.js';
 import {SCREENS, P} from '../nav.js';
 import {journeyForScreen, screenFallback} from '../help/library.js';
 import {MENU_HELP} from '../help/menus.js';
+import {SCREEN_HELP} from '../help/screens.js';
 
 const emit = defineEmits(['close']);
 const screen = computed(() => SCREENS[route.name]);
 const journey = computed(() => journeyForScreen(route.name));
 const fallback = computed(() => journey.value ? null : screenFallback(screen.value));
-const guide = computed(() => MENU_HELP[route.name] || null);
+// Menu help first, then the per-screen help, then the journey for that screen.
+const guide = computed(() => MENU_HELP[route.name] || SCREEN_HELP[route.name] || null);
 const title = computed(() => guide.value?.title || screen.value?.title || journey.value?.title || 'This page');
 
 function onKey(e) { if (e.key === 'Escape') emit('close'); }

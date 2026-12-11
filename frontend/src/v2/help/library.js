@@ -1,6 +1,6 @@
 // Help for each journey, each menu, and each role.
 // Plain words. A prepared register is not a government filing.
-// The system administrator can open every manual. Everyone else sees their own.
+// The system administrator and the Karma vertical head can open every manual. Everyone else sees their own.
 
 export const JOURNEYS = [
   {
@@ -134,8 +134,11 @@ export const JOURNEYS = [
     what: 'Each person has a role. The role decides view, add, edit, and delete. Hiding a menu is not the control. An auditor can read. An auditor cannot ask Karma for help and cannot change a register.',
     steps: [
       {screen: 'People', see: 'Everyone in this organisation and their role.', do: 'Give the smallest role that lets the person do their work.'},
-      {screen: 'A location user', see: 'The sites that person may open.', do: 'Tick only those sites. They will not see the others.'},
+      {screen: 'A location user', see: 'The sites that person may open, chosen when the person is added with the location user role.', do: 'Choose only those sites. At least one is needed. The Locations column shows each person’s sites, or All locations. A location user will not see the other sites.'},
+      {screen: 'Granular access', see: 'A matrix for one person, pre-filled from their role.', do: 'Change ticks for that person only, or save the ticks as a named role. Reset to role puts the role back. Save access.'},
       {screen: 'Save', see: 'The rights you ticked.', do: 'Save. Ask the person to sign in again if their menu does not change.'},
+      {screen: 'Support access', see: 'On Audit, privacy, retention and support access: grants given to a support organisation.', do: 'A client administrator can grant support access for a set time. Read only lets them view data, runs and documents and change nothing. Prepare also lets them upload, validate and generate, with no people, billing or location changes. Revoke it when it is no longer needed.'},
+      {screen: 'Formats', see: 'The register viewer, where anyone in the company can recommend a change.', do: 'A company user cannot edit a format. The recommendation goes to the Karma vertical head. The register editor is for a Karma vertical head, a compliance author, or a platform administrator.'},
     ],
   },
   {
@@ -143,12 +146,18 @@ export const JOURNEYS = [
     title: 'Change a register format',
     menu: 'Governance · Register editor',
     screens: ['GOV01', 'GOV04'],
-    who: 'Only a Karma vertical head, or the system administrator. A client never edits the statutory form.',
-    what: 'The editor changes a format: for one client, or for everyone, in English or a regional language. A client can raise a comment if a format looks wrong. That note comes to the vertical head. Adopting it for everyone is a separate decision from fixing it for one client.',
+    who: 'A Karma vertical head, a compliance author, or the system administrator. A company user cannot edit the format.',
+    what: 'The register builder makes a layout for a register, a return, an abstract or a statement, step by step. It can be kept for one client, or published for every organisation. Drafts save automatically. Publishing needs a checker and a publisher.',
     steps: [
-      {screen: 'Open the format', see: 'The form, its Act, and whether it is the statutory version or a client copy.', do: 'Read the version. Do not overwrite the statutory version to fix one client.'},
-      {screen: 'Edit', see: 'The columns and the language.', do: 'Move a column only if the form allows it. A column that is not part of the form is refused.'},
-      {screen: 'Comment from a client', see: 'The note, the client, and the format.', do: 'Decide: fix it for that client, adopt it where the law is the same, or decline it. Record the reason.'},
+      {screen: 'Start', see: 'Four ways to begin, and the list of layouts.', do: 'Start from an existing format and copy it from the library. Or import an owner XLSX sheet: pick the sheet, the heading row and, if there is one, the group row. Or paste headings, one per line, or an HTML table. A PDF or a Word file is not read. Or start blank.'},
+      {screen: 'Copied headings', see: 'A note that the copied headings are the prescribed legal text.', do: 'If you change a copied heading, validation flags it as a statutory modification for the checker.'},
+      {screen: 'Scope', see: 'The document type, title, form number, Act, state, legal regime, effective from and effective to, and who can use it once published.', do: 'Set the dates the layout is effective from and to. Leave effective to empty if it is open-ended. Choose every organisation, or only one organisation as a client format.'},
+      {screen: 'Sections and columns', see: 'Ready-made blocks, the columns, and the second language for headings.', do: 'Add blocks or single columns and arrange them. To print headings in a second language, choose it and type each second heading. This does not translate.'},
+      {screen: 'Bind fields', see: 'Each column and the field it takes its value from.', do: 'Choose the field for each column. Confirm fields suggested from an imported sheet. Mark a column Filled by hand if the employer writes it in.'},
+      {screen: 'Calculations', see: 'The approved operations, and the calculated columns in this layout.', do: 'Add a calculated column. It prints blank, and is reported, when any value it uses is missing. It is never treated as zero.'},
+      {screen: 'Preview and validate', see: 'The layout rendered with test data by the real statutory renderer, and the validation result.', do: 'Read the preview. Run the validation and fix what it reports.'},
+      {screen: 'Submit for approval', see: 'The release, the sandbox result, and the status.', do: 'Put the layout in a release, run the sandbox, and submit. A compliance checker reviews it with the sandbox evidence; a release publisher then publishes it as a new library version.'},
+      {screen: 'Comment from a client', see: 'A discussion raised from the register viewer, with the suggested reach: this place, this company, or every company.', do: 'A Karma vertical head or a platform administrator acts on it. Decide: keep it for that place or that client, adopt it for every company, or decline it.'},
     ],
   },
   {
