@@ -579,3 +579,67 @@ func TestGovFieldsAreValidBindings(t *testing.T) {
 
 func readRepoFile(p string) ([]byte, error) { return os.ReadFile(p) }
 func govJSON(v any) []byte                  { b, _ := json.Marshal(v); return b }
+
+// Owner decision (PR #26): the rule pack's statutory limits and internal
+// thresholds keep their latest value but are configuration, not code. They
+// are listed on the Governance parameters screen with the file default, can
+// be versioned through the maker-checker flow like a statutory rate, and the
+// published version is what the engine reads. Values are SYNTHETIC TEST
+// FIXTURES, not statutory values.
+func TestGovRuleParamsAreConfigurable(t *testing.T) {
+	e := newGovEnv(t)
+	author := e.persona("author.demo@records.example")
+	checker := e.persona("checker.demo@records.example")
+	publisher := e.persona("publisher.demo@records.example")
+	var params struct {
+		Groups []govParamGroup `json:"groups"`
+	}
+	decodeInto(t, author.do("GET", "/gov/params?date=2026-10-15", nil), &params)
+	listed := map[string]govParamGroup{}
+	for _, g := range params.Groups {
+		listed[g.Key] = g
+	}
+	for k, want := range map[string]string{"hours.weekly_max": "48", "dob.max_plausible_age": "80", "risk.pattern_share": ""} {
+		g, ok := listed[k]
+		if !ok || g.Current == nil {
+			t.Fatalf("%s not listed on the parameters screen", k)
+		}
+		if want != "" && g.Current.Value != want {
+			t.Errorf("%s default %q, want %s", k, g.Current.Value, want)
+		}
+		if g.Current.Origin != "embedded" || g.Current.Trimmed {
+			t.Errorf("%s shown as %s/trimmed=%v, want embedded", k, g.Current.Origin, g.Current.Trimmed)
+		}
+	}
+	src := map[string]any{"source": "S.O. 9999(E) dated 01 Oct 2026 (synthetic test notification)", "status": "corroborated_secondary"}
+	rule := map[string]any{"key": "hours.weekly_max", "jurisdiction": "Central", "value": "40", "effective_from": "2026-10-01",
+		"provenance": src, "reason": "config test", "supersedes": true}
+	r := author.do("POST", "/gov/rules", rule)
+	if r.Status != 201 {
+		t.Fatalf("rule param version refused: %d %s", r.Status, r.Body)
+	}
+	ruleID := r.json(t)["id"].(string)
+	var rel map[string]any
+	decodeInto(t, author.do("POST", "/gov/releases", map[string]any{"title": "weekly max", "rule_ids": []string{ruleID}}), &rel)
+	id := rel["id"].(string)
+	checker.do("POST", "/gov/sandbox/runs", map[string]any{"release_id": id})
+	author.do("POST", "/gov/releases/"+id+"/submit", map[string]any{})
+	checker.do("POST", "/gov/releases/"+id+"/review", map[string]any{"decision": "approve"})
+	if r := publisher.do("POST", "/gov/releases/"+id+"/publish", map[string]any{}); r.Status != 200 {
+		t.Fatalf("publish: %d %s", r.Status, r.Body)
+	}
+	eng := e.srv.comp.(govEngineView).Engine()
+	if p, ok := eng.Registry().Lookup("hours.weekly_max", "Central", "", "9999-12-31"); !ok || p.Value != "40" {
+		t.Fatalf("published weekly max not read by the engine: %+v", p)
+	}
+	if _, ok := eng.Registry().Lookup("hours.weekly_max", "Central", "", "2026-09-30"); ok {
+		t.Fatalf("published version leaked before its date; the file default should apply")
+	}
+	if r := publisher.do("POST", "/gov/releases/"+id+"/rollback", map[string]any{"note": "withdrawn"}); r.Status != 200 {
+		t.Fatalf("rollback: %d", r.Status)
+	}
+	eng = e.srv.comp.(govEngineView).Engine()
+	if p, ok := eng.Registry().Lookup("hours.weekly_max", "Central", "", "9999-12-31"); ok {
+		t.Fatalf("rollback kept the override: %+v", p)
+	}
+}

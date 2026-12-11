@@ -127,7 +127,9 @@ func submit(t *testing.T, s *Service, client, id string) Job {
 }
 func terminal(t *testing.T, s *Service, id string) Job {
 	t.Helper()
-	for i := 0; i < 100; i++ {
+	// Wait up to 30 s: the job runs in a goroutine and a loaded CI box can
+	// take far longer than the previous 500 ms (flaky "not terminal").
+	for i := 0; i < 6000; i++ {
 		s.mu.Lock()
 		j := *s.jobs[id]
 		s.mu.Unlock()

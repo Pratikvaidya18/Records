@@ -108,7 +108,7 @@ func init() {
 		})
 	})
 	reg("ruleDATE007", func(c *vctx, r *Rule) {
-		maxAge, ok := c.ruleParamDec(r, "dob.max_plausible_age", "Central", "", "9999-12-31")
+		maxAge, ok := c.ruleParamDec(r, "dob.max_plausible_age", "Central", "", latestParam)
 		if !ok {
 			c.unchk(r, "dob.max_plausible_age parameter not loaded")
 			return
@@ -286,7 +286,7 @@ func init() {
 	// ---------- child and adolescent ----------
 	ageRule := func(id, key string, critical bool) {
 		reg(id, func(c *vctx, r *Rule) {
-			min, ok := c.ruleParamDec(r, key, "Central", "", "9999-12-31")
+			min, ok := c.ruleParamDec(r, key, "Central", "", latestParam)
 			if !ok {
 				c.unchk(r, key+" parameter not loaded")
 				return
@@ -314,8 +314,8 @@ func init() {
 		if p.emp == nil || !isDate(p.emp.DOB) {
 			return false
 		}
-		lo, ok1 := c.e.rp("child.min_age", "Central", "", "9999-12-31")
-		hi, ok2 := c.e.rp("adolescent.max_age", "Central", "", "9999-12-31")
+		lo, ok1 := c.e.rp("child.min_age", "Central", "", latestParam)
+		hi, ok2 := c.e.rp("adolescent.max_age", "Central", "", latestParam)
 		if !ok1 || !ok2 {
 			return false
 		}
@@ -345,8 +345,8 @@ func init() {
 		})
 	})
 	reg("ruleCHILD004", func(c *vctx, r *Rule) {
-		ns, ok1 := c.ruleParamDec(r, "adolescent.night_start", "Central", "", "9999-12-31")
-		ne, ok2 := c.ruleParamDec(r, "adolescent.night_end", "Central", "", "9999-12-31")
+		ns, ok1 := c.ruleParamDec(r, "adolescent.night_start", "Central", "", latestParam)
+		ne, ok2 := c.ruleParamDec(r, "adolescent.night_end", "Central", "", latestParam)
 		if !ok1 || !ok2 {
 			c.unchk(r, "adolescent night hours not loaded")
 			return
@@ -365,7 +365,7 @@ func init() {
 		})
 	})
 	reg("ruleCHILD005", func(c *vctx, r *Rule) {
-		mx, ok := c.ruleParamDec(r, "adolescent.max_spread_hours", "Central", "", "9999-12-31")
+		mx, ok := c.ruleParamDec(r, "adolescent.max_spread_hours", "Central", "", latestParam)
 		if !ok {
 			c.unchk(r, "adolescent spread-over limit not loaded")
 			return
@@ -428,7 +428,7 @@ func init() {
 		})
 	})
 	reg("ruleARITH004", func(c *vctx, r *Rule) {
-		tol, _ := c.ruleParamDec(r, "arith.rounding_tolerance", "Central", "", "9999-12-31")
+		tol, _ := c.ruleParamDec(r, "arith.rounding_tolerance", "Central", "", latestParam)
 		c.ruleEachRec(r, func(p *prepared) ([]workforce.Finding, bool) {
 			dp := p.v("days_payable")
 			if p.r.RateBasis != "monthly" || dp == nil || len(p.r.Rates) == 0 {
@@ -463,7 +463,7 @@ func init() {
 		})
 	})
 	reg("ruleARITH006", func(c *vctx, r *Rule) {
-		tol, _ := c.ruleParamDec(r, "arith.rounding_tolerance", "Central", "", "9999-12-31")
+		tol, _ := c.ruleParamDec(r, "arith.rounding_tolerance", "Central", "", latestParam)
 		c.ruleEachRec(r, func(p *prepared) ([]workforce.Finding, bool) {
 			h := p.v("ot_hours")
 			rate, ok := ruleDec(p.r.OTRate)
@@ -660,7 +660,7 @@ func init() {
 		})
 	})
 	reg("ruleATTE052", func(c *vctx, r *Rule) {
-		mx, ok := c.ruleParamDec(r, "risk.ot_hours_per_present_day_max", "Central", "", "9999-12-31")
+		mx, ok := c.ruleParamDec(r, "risk.ot_hours_per_present_day_max", "Central", "", latestParam)
 		if !ok {
 			return
 		}
@@ -777,7 +777,7 @@ func init() {
 		})
 	})
 	reg("ruleATT008", func(c *vctx, r *Rule) {
-		win, ok := c.ruleParamDec(r, "hours.weekly_holiday_window_days", "Central", "", "9999-12-31")
+		win, ok := c.ruleParamDec(r, "hours.weekly_holiday_window_days", "Central", "", latestParam)
 		if !ok {
 			return
 		}
@@ -822,7 +822,7 @@ func init() {
 		})
 	})
 	reg("ruleATT011", func(c *vctx, r *Rule) {
-		mx, ok := c.ruleParamDec(r, "hours.weekly_max", "Central", "", "9999-12-31")
+		mx, ok := c.ruleParamDec(r, "hours.weekly_max", "Central", "", latestParam)
 		if !ok {
 			return
 		}
@@ -939,7 +939,7 @@ func init() {
 		})
 	})
 	reg("ruleATT015", func(c *vctx, r *Rule) {
-		mx, ok := c.ruleParamDec(r, "attendance.half_day_max_hours", "Central", "", "9999-12-31")
+		mx, ok := c.ruleParamDec(r, "attendance.half_day_max_hours", "Central", "", latestParam)
 		if !ok {
 			return
 		}

@@ -444,7 +444,7 @@ func init() {
 		return nil, true
 	})
 	reg("ruleBONU088", func(c *vctx, r *Rule) {
-		share, ok := c.ruleParamDec(r, "risk.monthly_bonus_share", "Central", "", "9999-12-31")
+		share, ok := c.ruleParamDec(r, "risk.monthly_bonus_share", "Central", "", latestParam)
 		if !ok {
 			return
 		}
@@ -910,8 +910,8 @@ func init() {
 
 	// ---------- women's night work ----------
 	reg("ruleSTAT110", func(c *vctx, r *Rule) {
-		ns, ok1 := c.ruleParamDec(r, "women.night_start", "Central", "", "9999-12-31")
-		ne, ok2 := c.ruleParamDec(r, "women.night_end", "Central", "", "9999-12-31")
+		ns, ok1 := c.ruleParamDec(r, "women.night_start", "Central", "", latestParam)
+		ne, ok2 := c.ruleParamDec(r, "women.night_end", "Central", "", latestParam)
 		if !ok1 || !ok2 {
 			return
 		}

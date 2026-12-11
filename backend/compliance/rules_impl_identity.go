@@ -185,13 +185,14 @@ func init() {
 	})
 	reg("ruleINTE012", func(c *vctx, r *Rule) {
 		recs := c.ruleRecsBy()
-		ceilP, haveCeil := c.e.reg.Lookup("esi.wage_ceiling", "Central", "", "9999-12-31")
 		c.ruleEachEmp(r, func(e *workforce.Employee) ([]workforce.Finding, bool) {
 			applicable := false
 			for _, p := range recs[e.Code] {
 				if v, ok := p.ded["esi"]; ok && v.Sign() > 0 {
 					applicable = true
 				}
+				// ESI wage ceiling in force on the first day of this record's wage period.
+				ceilP, haveCeil := c.e.reg.Lookup("esi.wage_ceiling", "Central", "", rateDate(p))
 				if g := p.v("gross"); g != nil && haveCeil && g.Cmp(mustDec(ceilP.Value)) <= 0 && p.loc != nil && p.loc.Registrations["esi_code"] != "" {
 					applicable = true
 				}

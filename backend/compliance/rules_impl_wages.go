@@ -21,7 +21,7 @@ func init() {
 	// however old, so a missing VDA revision would silently keep an outdated
 	// floor. One evaluation per location and period.
 	reg("ruleMW004", func(c *vctx, r *Rule) {
-		cycle, ok := c.ruleParamDec(r, "min_wage.vda_cycle_months", "Central", "", "9999-12-31")
+		cycle, ok := c.ruleParamDec(r, "min_wage.vda_cycle_months", "Central", "", latestParam)
 		if !ok {
 			return
 		}
