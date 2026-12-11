@@ -561,6 +561,44 @@ func advisoryCheckTitle(code string) string {
 	return "Finding"
 }
 
+var (
+	advisoryLeadingCode = regexp.MustCompile(`^\s*([A-Z]{3,6}-\d{3})\s*:\s*`)
+	advisoryInlineCode  = regexp.MustCompile(`\b[A-Z]{3,6}-\d{3}\b`)
+)
+
+// advisoryUncheckedText is a "Not checked" line in plain English. The engine
+// records not-checked reasons as "PAYR-034: advance recoveries ..."; the PDF
+// prints the check's catalogue title instead of its internal rule code
+// (O-07b), e.g. "Advance recovery without reference - advance recoveries ...".
+// A code with no catalogue title is dropped rather than printed.
+func advisoryUncheckedText(u string) string {
+	u = strings.TrimSpace(u)
+	if m := advisoryLeadingCode.FindStringSubmatch(u); m != nil {
+		reason := strings.TrimSpace(u[len(m[0]):])
+		if t := advisoryCheckTitle(m[1]); t != "Finding" {
+			t = strings.TrimRight(t, ". ")
+			if reason == "" {
+				u = t
+			} else {
+				u = t + " - " + reason
+			}
+		} else {
+			u = reason
+		}
+	}
+	u = advisoryInlineCode.ReplaceAllStringFunc(u, func(code string) string {
+		if t := advisoryCheckTitle(code); t != "Finding" {
+			return `"` + strings.TrimRight(t, ". ") + `"`
+		}
+		return "another check"
+	})
+	if u != "" {
+		r := []rune(u)
+		u = strings.ToUpper(string(r[0])) + string(r[1:])
+	}
+	return u
+}
+
 func findingDetail(f bundleAdvisoryFinding) string {
 	var parts []string
 	if f.Field != "" {
@@ -674,7 +712,7 @@ func bundleAdvisoryPages(d bundleAdvisory, meta bundleAdvisoryMeta) []string {
 	if len(d.Unchecked) > 0 {
 		add(`<h2>Not checked</h2><p class="sm">These checks could not be run on the data supplied. They are omitted from the findings above.</p>`, 3)
 		for _, u := range d.Unchecked {
-			u = advisoryPrintText(u)
+			u = advisoryPrintText(advisoryUncheckedText(u))
 			add(`<p class="sm">`+html.EscapeString(u)+`</p>`, textLines(u, 80)+1)
 		}
 	}

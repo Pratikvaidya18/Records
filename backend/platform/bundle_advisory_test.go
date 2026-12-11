@@ -219,11 +219,16 @@ func TestBundleAdvisoryHTML(t *testing.T) {
 		citationRegisterNote, citationLabelNote, "Records data integrity",
 		"Muster roll formats. <span class=\"notstatute\">" + citationRegisterNote,
 		"Income-tax Act 1961 s.139A (PAN format)", "What to do next", "Not checked",
-		"MAPP-022", "&lt;=",
+		"&lt;=",
+		// O-07b: "Not checked" prints the check's title, not its rule code.
+		advisoryCheckTitle("MAPP-022") + " - not checkable in this build",
 	} {
 		if !strings.Contains(htmlDoc, want) {
 			t.Errorf("html missing %q", want)
 		}
+	}
+	if codes := advisoryInlineCode.FindAllString(htmlDoc, -1); len(codes) > 0 {
+		t.Errorf("O-07b: raw internal rule codes printed in the advisory: %v", codes)
 	}
 	if strings.Contains(htmlDoc, "≤") || strings.Contains(htmlDoc, "\u2013") {
 		t.Fatal("unprintable punctuation left in the HTML")
