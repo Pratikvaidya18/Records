@@ -95,7 +95,7 @@ var govHeaderPresets = []workforce.HeaderField{
 }
 
 var (
-	govKinds       = []string{"register", "return", "notice", "card", "slip", "statement"}
+	govKinds       = []string{"register", "return", "notice", "abstract", "card", "slip", "statement"}
 	govFrequencies = []string{"monthly", "event", "annual", "once"}
 	govRegimes     = []string{"pre_code", "labour_code", "any"}
 	govDocTypes    = []string{"statutory", "client", "hybrid"}
@@ -167,12 +167,19 @@ type govCreateLayoutReq struct {
 	Start       string `json:"start"` // blank | copy
 	FormatID    string `json:"format_id"`
 	Title       string `json:"title"`
-	Kind        string `json:"kind"` // register | return | notice | statement
+	Kind        string `json:"kind"` // register | return | notice | abstract | statement
 	Scope       string `json:"scope"`
 	TargetOrgID string `json:"target_org_id"`
 	// Replace publishes the copy under the source format's own id (to fix
 	// a catalogue format, e.g. one without data bindings).
 	Replace bool `json:"replace"`
+	// 1-C: copy from any scope. One of SourcePublicationID (a published
+	// version, global or client), SourceLayoutID (an editor layout, any
+	// scope) or SourceOrgID + FormatID (a format in that client's library).
+	SourcePublicationID string `json:"source_publication_id"`
+	SourceLayoutID      string `json:"source_layout_id"`
+	SourceOrgID         string `json:"source_org_id"`
+	Mode                string `json:"mode"` // fork | overlay ("" = overlay for a global parent copied to a client, else fork; D2)
 }
 
 func (s *Server) govNewLayout(a *authCtx, entry workforce.FormatEntry, origin GovLayoutOrigin, base *workforce.FormatEntry, scope, target string) (GovLayout, *apiError) {
@@ -235,10 +242,7 @@ func (s *Server) govApplyScope(l *GovLayout, scope, target string) *apiError {
 func govLayoutKind(k string) string {
 	switch k {
 	case "return", "notice", "abstract", "statement", "card", "slip":
-		if k == "abstract" {
-			return "notice"
-		}
-		return k
+		return k // 1-B: an abstract is its own kind (stored layouts already marked notice stay notice)
 	default:
 		return "register"
 	}
@@ -265,10 +269,12 @@ func (s *Server) handleGovCreateLayout(w http.ResponseWriter, r *http.Request, _
 			entry.Title = "Untitled " + kind
 		}
 	case "copy":
-		src, ok := s.gov.global.Get(req.FormatID)
-		if !ok {
-			return errf(http.StatusUnprocessableEntity, "unknown_format", "choose an existing format to start from")
+		src, lin, ae := s.govCopySource(req)
+		if ae != nil {
+			return ae
 		}
+		origin.ParentLayoutID, origin.ParentPublicationID, origin.ParentFormatID = lin.ParentLayoutID, lin.ParentPublicationID, lin.ParentFormatID
+		origin.ParentScope, origin.ParentOrgID, origin.ParentVersion = lin.ParentScope, lin.ParentOrgID, lin.ParentVersion
 		entry = govCloneEntry(src)
 		if k := govLayoutKind(req.Kind); req.Kind != "" {
 			entry.Kind = k
@@ -287,6 +293,15 @@ func (s *Server) handleGovCreateLayout(w http.ResponseWriter, r *http.Request, _
 	}
 	if e := govLockGate(a, entry); e != nil { // D4: a copy of a locked format (editor_access.go)
 		return e
+	}
+	if base != nil {
+		mode, ae := govInheritMode(req.Mode, origin.ParentScope, req.Scope, req.Replace)
+		if ae != nil {
+			return ae
+		}
+		origin.InheritMode = mode
+	} else if req.Mode != "" {
+		return errf(http.StatusBadRequest, "invalid_mode", "fork or overlay applies only to a copy")
 	}
 	l, e := s.govNewLayout(a, entry, origin, base, req.Scope, req.TargetOrgID)
 	if e != nil {
@@ -355,12 +370,7 @@ func (s *Server) handleGovEditPublished(w http.ResponseWriter, r *http.Request, 
 			ae = errf(http.StatusUnprocessableEntity, "unknown_publication", "choose a published version of this layout")
 			return ErrConflict
 		}
-		var src *GovLayoutRevision
-		for i := range l.History {
-			if l.History[i].Revision == pub.Revision {
-				src = &l.History[i]
-			}
-		}
+		src := govFindRevision(&l, pub.Revision)
 		if src == nil {
 			ae = errf(http.StatusConflict, "history_pruned", "the draft of version %d is no longer in the history; edit the current draft instead", pub.Version)
 			return ErrConflict
@@ -690,7 +700,7 @@ func (s *Server) govLayoutView(l GovLayout) map[string]any {
 	return map[string]any{"id": l.ID, "format_id": l.FormatID, "scope": l.Scope, "target_org_id": l.TargetOrgID, "target_org_name": l.TargetOrgName,
 		"origin": l.Origin, "base_format": l.Base != nil, "draft": l.Draft, "revision": l.Revision, "hash": l.Hash, "status": l.Status,
 		"history": hist, "publications": pubs, "releases": releases, "created_by_name": l.CreatedName, "created_at": l.CreatedAt, "updated_at": l.UpdatedAt,
-		"printed_entry": govBuildEntry(l, "builder_draft")}
+		"printed_entry": govBuildEntry(l, "builder_draft"), "inheritance": s.govInheritanceSummary(l), "archived_revisions": len(l.Archived)}
 }
 
 func (s *Server) govGetLayout(id string) (GovLayout, *apiError) {
@@ -812,9 +822,7 @@ func (s *Server) handleGovSaveLayout(w http.ResponseWriter, r *http.Request, p p
 		l.Draft, l.Hash, l.Revision, l.UpdatedAt = *req.Draft, h, l.Revision+1, s.now()
 		l.History = append(l.History, GovLayoutRevision{Revision: l.Revision, Hash: h, SavedAt: l.UpdatedAt, SavedBy: a.User.ID, SavedName: govActorName(a),
 			Note: truncate(strings.TrimSpace(req.Note), 200), Draft: l.Draft})
-		if len(l.History) > govMaxLayoutHistory { // keep the first revision and the latest ones
-			l.History = append(l.History[:1], l.History[len(l.History)-govMaxLayoutHistory+1:]...)
-		}
+		govArchiveOverflow(&l) // 1-F: keep the first revision and the latest ones; older ones move to the archive
 		g.Layouts[l.ID] = l
 		out = l
 		return nil
@@ -880,11 +888,9 @@ func (s *Server) handleGovLayoutRevision(w http.ResponseWriter, r *http.Request,
 		return e
 	}
 	rev, _ := strconv.Atoi(p["rev"])
-	for _, h := range l.History {
-		if h.Revision == rev {
-			writeJSON(w, http.StatusOK, h)
-			return nil
-		}
+	if h := govFindRevision(&l, rev); h != nil { // 1-F: archived revisions too
+		writeJSON(w, http.StatusOK, *h)
+		return nil
 	}
 	return errNotFoundAPI
 }
@@ -912,12 +918,7 @@ func (s *Server) handleGovRestoreLayout(w http.ResponseWriter, r *http.Request, 
 				Extra: map[string]any{"current_revision": l.Revision}}
 			return ErrConflict
 		}
-		var src *GovLayoutRevision
-		for i := range l.History {
-			if l.History[i].Revision == req.Revision {
-				src = &l.History[i]
-			}
-		}
+		src := govFindRevision(&l, req.Revision)
 		if src == nil {
 			return ErrNotFound
 		}
@@ -1649,10 +1650,8 @@ func (s *Server) handleGovLayoutDiff(w http.ResponseWriter, r *http.Request, p p
 			if pub == nil {
 				return GovLayoutDraft{}, "", false
 			}
-			for _, h := range l.History {
-				if h.Revision == pub.Revision {
-					return h.Draft, fmt.Sprintf("published version %d", pub.Version), true
-				}
+			if h := govFindRevision(&l, pub.Revision); h != nil {
+				return h.Draft, fmt.Sprintf("published version %d", pub.Version), true
 			}
 			return GovLayoutDraft{}, "", false
 		}
@@ -1660,10 +1659,8 @@ func (s *Server) handleGovLayoutDiff(w http.ResponseWriter, r *http.Request, p p
 		if err != nil {
 			return GovLayoutDraft{}, "", false
 		}
-		for _, h := range l.History {
-			if h.Revision == n {
-				return h.Draft, fmt.Sprintf("revision %d", n), true
-			}
+		if h := govFindRevision(&l, n); h != nil {
+			return h.Draft, fmt.Sprintf("revision %d", n), true
 		}
 		return GovLayoutDraft{}, "", false
 	}

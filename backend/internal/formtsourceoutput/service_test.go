@@ -129,7 +129,9 @@ func terminal(t *testing.T, s *Service, id string) Job {
 	t.Helper()
 	// Wait up to 30 s: the job runs in a goroutine and a loaded CI box can
 	// take far longer than the previous 500 ms (flaky "not terminal").
-	for i := 0; i < 6000; i++ {
+	// Wall-clock deadline (PR #32) rather than an iteration count.
+	deadline := time.Now().Add(30 * time.Second)
+	for time.Now().Before(deadline) {
 		s.mu.Lock()
 		j := *s.jobs[id]
 		s.mu.Unlock()

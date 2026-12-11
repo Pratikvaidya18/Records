@@ -15,7 +15,7 @@ const traineeRuleID = "ENG-001"
 // ordinaryEmploymentRegister is a muster, wages, employee or similar
 // register. An apprentice, NAPS or NATS form is not one of these.
 func ordinaryEmploymentRegister(e workforce.FormatEntry) bool {
-	if e.Kind == "return" || e.Kind == "notice" {
+	if e.Kind == "return" || e.Kind == "notice" || e.Kind == "abstract" {
 		return false
 	}
 	blob := strings.ToLower(e.Act + " " + e.ActCode + " " + e.Title + " " + e.FormCode + " " + strings.Join(e.TitleLines, " "))

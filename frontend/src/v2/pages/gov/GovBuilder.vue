@@ -385,7 +385,8 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
           <select v-model="start.kind" aria-label="Document kind">
             <option value="register">Register</option>
             <option value="return">Return</option>
-            <option value="notice">Abstract or display notice</option>
+            <option value="abstract">Abstract</option>
+            <option value="notice">Display notice</option>
             <option value="statement">Statement</option>
           </select></label>
         <div class="gb-start-grid">
