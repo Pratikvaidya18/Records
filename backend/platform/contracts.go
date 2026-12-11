@@ -56,8 +56,12 @@ type contractInput struct {
 	StartDate                string            `json:"start_date"`
 	EndDate                  string            `json:"end_date"`
 	Licences                 map[string]string `json:"licences"`
-	HeadcountCap             int               `json:"headcount_cap"`
-	Version                  int               `json:"version"`
+	// LicenceExpiry is the CLRA licence expiry (YYYY-MM-DD). Absent keeps the
+	// stored value (an older client that does not send it must not wipe it);
+	// an empty string clears it.
+	LicenceExpiry *string `json:"licence_expiry"`
+	HeadcountCap  int     `json:"headcount_cap"`
+	Version       int     `json:"version"`
 }
 
 func (s *Server) requireContractor(a *authCtx) *apiError {
@@ -106,6 +110,14 @@ func (s *Server) normaliseContract(a *authCtx, in contractInput, base Contract) 
 		}
 		if v != "" {
 			c.Licences[k] = v
+		}
+	}
+	if in.LicenceExpiry != nil {
+		exp := strings.TrimSpace(*in.LicenceExpiry)
+		if exp != "" && !validDate(exp) {
+			errs = append(errs, "licence_expiry must be YYYY-MM-DD")
+		} else {
+			c.LicenceExpiry = exp
 		}
 	}
 	var loc *workforce.Location
@@ -224,6 +236,8 @@ func (s *Server) contractViews(a *authCtx, cs []Contract, period string) ([]cont
 		}
 		if c.Licences["clra_licence"] == "" {
 			v.Issues = append(v.Issues, "No CLRA licence number recorded")
+		} else if c.LicenceExpiry != "" && c.LicenceExpiry < today {
+			v.Issues = append(v.Issues, "The CLRA licence expired on "+c.LicenceExpiry)
 		}
 		if l.State == "" {
 			v.Issues = append(v.Issues, "The site has no state")

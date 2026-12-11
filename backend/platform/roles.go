@@ -193,7 +193,7 @@ var adminRoleDefs = []roleDef{
 	{ID: "privacy_admin", Label: "Privacy administrator", Workspace: "administration", OrgKinds: []string{"platform"},
 		Caps: caps([]string{"workspace.read", "audit.read", "privacy.manage"})},
 	{ID: "support_operator", Label: "Support operator", Workspace: "administration", OrgKinds: []string{"platform"},
-		Caps: caps([]string{"workspace.read", "support.access", "operations.read"})},
+		Caps: caps([]string{"workspace.read", "support.access", "support.unrestricted", "operations.read"})},
 }
 
 // tenantAdminCaps are added to every tenant administrator role: their own
@@ -366,7 +366,7 @@ func init() {
 			add = append(add, "alerts.configure", "alerts.outbox", "alerts.run")
 		}
 		if id == "consultant_admin" {
-			add = append(add, "support.access")
+			add = append(add, "support.access", "support.unrestricted")
 		}
 		d.Caps = caps(d.Caps, add)
 		roleTable[id] = d

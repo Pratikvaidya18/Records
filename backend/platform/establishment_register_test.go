@@ -24,6 +24,7 @@ func TestBundlePrintsFormIIIAndFormXXWithData(t *testing.T) {
 		}
 	}
 	tenant := e.client().mustRegister("formiii@example.com")
+	tenant.openDownloads() // item 3: this test is not about the approval gate (default on since 11 Dec 2026)
 	ds := tenant.sample()
 	r := tenant.do("POST", "/bundles", map[string]any{"dataset_id": ds, "period_from": "2026-09", "period_to": "2026-09", "format_ids": []string{formIII, formXX}})
 	if r.Status/100 != 2 {

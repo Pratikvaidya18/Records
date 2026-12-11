@@ -319,6 +319,9 @@ func (s *Server) handleReturnFile(w http.ResponseWriter, r *http.Request, p para
 	if sha256Hex(data) != file.SHA256 {
 		return errf(http.StatusInternalServerError, "integrity", "stored return file failed its integrity check")
 	}
+	if e := s.requireApprovedReturnDownload(a, p["id"]); e != nil { // item 3: downloads gated on approval
+		return e
+	}
 	// A return file is charged like a bundle download: once per generation
 	// (the same return, dataset and basis), after which every file of it is free.
 	if e := s.chargeDownload(a, g.GenerationID); e != nil {

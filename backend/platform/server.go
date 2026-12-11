@@ -132,7 +132,7 @@ func (s *Server) routes() {
 	rt.add("POST", "/auth/forgot-password", false, s.handleForgotPassword)
 	rt.add("POST", "/auth/reset-password", false, s.handleResetPassword)
 	rt.addCap("POST", "/auth/change-password", "workspace.read", s.handleChangePassword)
-	rt.routes = append(rt.routes, route{method: "POST", segs: splitPath("/auth/logout"), csrf: true, h: s.handleLogout})
+	rt.routes = append(rt.routes, route{method: "POST", segs: splitPath("/auth/logout"), csrf: true, logoutSoftCSRF: true, h: s.handleLogout})
 	rt.add("GET", "/me", true, s.handleMe)
 	// Every other signed-in route names the capability it needs
 	// (roles.go); TestEveryRouteDeclaresCapability enforces this.

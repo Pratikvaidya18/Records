@@ -33,7 +33,10 @@ func TestUAMUntickedSubRowKeepsSharedCapability(t *testing.T) {
 		t.Errorf("POST /bundles still forbidden: %s", r.Body)
 	}
 	// A row whose capability no ticked row grants is still removed.
+	// advisory.read is also named by the support-access row ACT.view, so that
+	// row is unticked with RUN10; a capability stays while any ticked row names it.
 	ticks["RUN10"] = map[string]bool{}
+	ticks["ACT.view"] = map[string]bool{}
 	orgMustStatus(t, adm.do("PUT", "/members/"+uid+"/grants", map[string]any{"ticks": ticks}), 200, "save grants")
 	prep = e.login(ConsultantDemoPersonas[1].Email, DemoPassword)
 	for _, c := range prep.do("GET", "/me", nil).json(t)["capabilities"].([]any) {

@@ -116,13 +116,25 @@ var uamRows = []uamRow{
 	{ID: "ADM05", Group: "Administration", Label: "Processing operations", Caps: []string{"audit.platform"}},
 	{ID: "wage.grain", Group: "Prepare · wages", Label: "Set daily rate or amount paid each day", Caps: []string{"source.write"}},
 	{ID: "wage.handoff", Group: "Prepare · wages", Label: "Hand a restructure to the wages product", Caps: []string{"validation.run"}},
+	// Support access (11 Dec 2026, Pratik): what a support person (for
+	// example a Karma operator) may do in a client workspace opened under a
+	// support grant. Inside a client their rights are the grant's rights
+	// narrowed to what this person's own ticks give (actingCtx in
+	// admin_grants.go), unless ACT.full is ticked, which lets the grant's
+	// full rights through. The default ticks of a role are data
+	// (uam_role_defaults.v1.json), editable per role (PUT /uam/roles) and per
+	// person (PUT /members/{id}/grants).
+	{ID: "ACT.full", Group: "Support access", Label: "Full rights of the grant inside a client (not limited to the ticks below)", Caps: []string{"support.unrestricted"}},
+	{ID: "ACT.view", Group: "Support access", Label: "View runs, registers, returns, advisory and chaser history", Caps: append(append([]string{}, readCaps...), "advisory.read", "delivery.read", "task.read")},
+	{ID: "ACT.rerun", Group: "Support access", Label: "Re-run processing", Caps: []string{"validation.run", "output.create"}},
+	{ID: "ACT.chase", Group: "Support access", Label: "Send chasers and information requests", Caps: []string{"task.write", "collection.write"}},
 }
 
 // uamRowsAddedLater are rows added after grant files were already saved
 // (grp.create, 9 Dec 2026). A saved grant that has no entry for such a row
 // was written before the row existed, so the missing row does not turn an
 // "every tick on" grant into a partial one.
-var uamRowsAddedLater = map[string]bool{"grp.create": true}
+var uamRowsAddedLater = map[string]bool{"grp.create": true, "ACT.full": true, "ACT.view": true, "ACT.rerun": true, "ACT.chase": true}
 
 var uamEvents = []string{"register_ready", "validation_failed", "return_due", "access_changed"}
 
@@ -162,11 +174,14 @@ func (s *Server) applyGrant(a *authCtx) {
 		return
 	}
 	s.resolveCustomRole(a)
+	defer capReviewRoleWrites(a) // role_enforcement.go: ticks never give a review-only role preparer writes
 	path := s.uamPath(a.Org.ID, a.User.ID)
 	if _, err := os.Stat(path); err != nil {
 		if c, ok := s.readCustomRole(a.Org.ID, a.User.Role); ok {
 			g := uamGrant{Ticks: c.Ticks}
 			s.overlayTicks(a, g)
+		} else if t := seededRoleTicks(a.User.Role); len(t) > 0 {
+			s.overlayTicks(a, uamGrant{Ticks: t}) // the role's seeded default ticks (uam_role_defaults.v1.json)
 		}
 		return
 	}
@@ -407,6 +422,9 @@ func (s *Server) handleUAMGet(w http.ResponseWriter, r *http.Request, p params, 
 	}
 	g := s.readGrant(a.Org.ID, u.ID)
 	prefed := ticksFromRole(u.Role)
+	for id, t := range seededRoleTicks(u.Role) {
+		prefed[id] = t
+	}
 	if c, ok := s.readCustomRole(a.Org.ID, u.Role); ok && len(c.Ticks) > 0 {
 		prefed = c.Ticks
 	}

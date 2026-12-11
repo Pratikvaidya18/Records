@@ -1074,6 +1074,9 @@ func (s *Server) handleBundleItemPDF(w http.ResponseWriter, r *http.Request, p p
 	if err != nil {
 		return repoErr(err)
 	}
+	if _, e := s.requireApprovedDownload(a, b); e != nil { // item 3: downloads gated on approval
+		return e
+	}
 	// An item is the same watermarked PDF as in the ZIP, so it is charged
 	// like the ZIP: once per bundle, after which every item and the ZIP are free.
 	if e := s.chargeDownload(a, b.ID); e != nil {

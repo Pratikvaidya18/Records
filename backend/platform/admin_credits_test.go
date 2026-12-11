@@ -21,6 +21,7 @@ func walletOf(t *testing.T, c *client) map[string]any {
 func TestCreditsPlanReserveDeductReleaseRefundAndNoDoubleCharge(t *testing.T) {
 	e := platformEnv(t)
 	c := e.client().mustRegister("credits@example.com")
+	c.openDownloads() // item 3: this test is not about the approval gate (default on since 11 Dec 2026)
 	ds := c.sample()
 	// not on credits: generation is not gated and nothing is reserved
 	if w := walletOf(t, c); w["credits_mode"] != false {
