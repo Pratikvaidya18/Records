@@ -285,6 +285,9 @@ func (s *Server) handleGovCreateLayout(w http.ResponseWriter, r *http.Request, _
 	if req.Replace && base == nil {
 		return errf(http.StatusBadRequest, "invalid_start", "only a copied format can replace its original")
 	}
+	if e := govLockGate(a, entry); e != nil { // D4: a copy of a locked format (editor_access.go)
+		return e
+	}
 	l, e := s.govNewLayout(a, entry, origin, base, req.Scope, req.TargetOrgID)
 	if e != nil {
 		return e
@@ -360,6 +363,10 @@ func (s *Server) handleGovEditPublished(w http.ResponseWriter, r *http.Request, 
 		}
 		if src == nil {
 			ae = errf(http.StatusConflict, "history_pruned", "the draft of version %d is no longer in the history; edit the current draft instead", pub.Version)
+			return ErrConflict
+		}
+		if e := govLockGate(a, l.Draft.Entry, src.Draft.Entry); e != nil { // D4
+			ae = e
 			return ErrConflict
 		}
 		l.Draft, l.Hash, l.Revision, l.UpdatedAt = src.Draft, src.Hash, l.Revision+1, s.now()
@@ -759,6 +766,9 @@ func (s *Server) handleGovSaveLayout(w http.ResponseWriter, r *http.Request, p p
 		return errf(http.StatusBadRequest, "invalid_draft", "draft is required")
 	}
 	govNormaliseDraft(req.Draft)
+	if e := govLockGate(a, req.Draft.Entry); e != nil { // D4: setting or keeping a lock (editor_access.go)
+		return e
+	}
 	if bad := govCheckDraftSafety(req.Draft); len(bad) > 0 {
 		return &apiError{Status: http.StatusUnprocessableEntity, Code: "unsafe_draft", Msg: bad[0].Message, Extra: map[string]any{"issues": bad}}
 	}
@@ -778,6 +788,10 @@ func (s *Server) handleGovSaveLayout(w http.ResponseWriter, r *http.Request, p p
 		}
 		if l.Status == "archived" {
 			conflict = errf(http.StatusConflict, "archived", "this layout is archived")
+			return ErrConflict
+		}
+		if e := govLockGate(a, l.Draft.Entry); e != nil { // D4: changing or unlocking a locked format
+			conflict = e
 			return ErrConflict
 		}
 		if req.ExpectedRevision != l.Revision {
@@ -907,6 +921,10 @@ func (s *Server) handleGovRestoreLayout(w http.ResponseWriter, r *http.Request, 
 		if src == nil {
 			return ErrNotFound
 		}
+		if e := govLockGate(a, l.Draft.Entry, src.Draft.Entry); e != nil { // D4
+			conflict = e
+			return ErrConflict
+		}
 		l.Draft, l.Hash, l.Revision, l.UpdatedAt = src.Draft, src.Hash, l.Revision+1, s.now()
 		l.History = append(l.History, GovLayoutRevision{Revision: l.Revision, Hash: l.Hash, SavedAt: l.UpdatedAt, SavedBy: a.User.ID, SavedName: govActorName(a),
 			Note: fmt.Sprintf("Restored revision %d", req.Revision), Draft: l.Draft})
@@ -933,6 +951,10 @@ func (s *Server) handleGovArchiveLayout(w http.ResponseWriter, r *http.Request, 
 		l, ok := g.Layouts[p["id"]]
 		if !ok {
 			return ErrNotFound
+		}
+		if e := govLockGate(a, l.Draft.Entry); e != nil { // D4
+			conflict = e
+			return ErrConflict
 		}
 		if active, _ := govPublishedVersion(g, l.FormatID); active > 0 {
 			conflict = errf(http.StatusConflict, "published", "a published layout cannot be archived; roll its release back first")
@@ -1159,7 +1181,7 @@ func (s *Server) govStructuralIssues(l GovLayout) []govIssue {
 			}
 		}
 	}
-	if err := d.Page.setup().Validate(); err != nil {
+	if err := d.Page.Setup().Validate(); err != nil {
 		out = append(out, govNewIssue("error", "invalid_page", "page", "Page setup: "+err.Error()+"."))
 	}
 	if d.Page.Orientation != "portrait" && d.Page.Orientation != "landscape" {
@@ -1246,7 +1268,7 @@ func (s *Server) govRunTest(ctx context.Context, ins govInspector, entry workfor
 		tr.Failures = append(tr.Failures, err.Error())
 		return tr
 	}
-	in, err := ins.Inspect(statutory.WithPageSetup(ctx, page.setup()), req)
+	in, err := ins.Inspect(statutory.WithPageSetup(ctx, page.Setup()), req)
 	if err != nil {
 		var be *render.BlockedError
 		if errors.As(err, &be) {
@@ -1349,7 +1371,7 @@ func (s *Server) govValidateLayout(ctx context.Context, l GovLayout) govLayoutVa
 			if err != nil {
 				continue
 			}
-			in, err := ins.Inspect(statutory.WithPageSetup(ctx, l.Draft.Page.setup()), req)
+			in, err := ins.Inspect(statutory.WithPageSetup(ctx, l.Draft.Page.Setup()), req)
 			if err != nil {
 				continue
 			}
@@ -1476,7 +1498,7 @@ func (s *Server) handleGovPreviewLayout(w http.ResponseWriter, r *http.Request, 
 	ctx, cancel := context.WithTimeout(r.Context(), 90*time.Second)
 	defer cancel()
 	rr.PreparedAt = s.now()
-	res, err := safeRender(statutory.WithPageSetup(ctx, l.Draft.Page.setup()), s.rend, rr)
+	res, err := safeRender(statutory.WithPageSetup(ctx, l.Draft.Page.Setup()), s.rend, rr)
 	if err != nil {
 		var be *render.BlockedError
 		if errors.As(err, &be) {

@@ -396,7 +396,6 @@ func (s *Server) quickSummarise(a *authCtx, req workforce.BundleRequest, origin 
 	apps = s.quickFilterApps(a.Org.ID, apps, origin)
 	sum.Request, sum.PeriodFrom, sum.PeriodTo = req, req.PeriodFrom, req.PeriodTo
 	sum.Periods = len(periodsBetween(req.PeriodFrom, req.PeriodTo))
-	lib := s.libFor(a.Org.ID)
 	locName := map[string]string{}
 	for _, l := range locs {
 		locName[l.ID] = l.Name
@@ -408,7 +407,7 @@ func (s *Server) quickSummarise(a *authCtx, req workforce.BundleRequest, origin 
 			sum.NotRendered++
 			continue
 		}
-		f, ok := lib.Get(ap.FormatID)
+		f, _, ok := s.govEntryFor(a.Org.ID, ap.FormatID, ap.Period) // the version in force for the period
 		if !ok {
 			sum.NotRendered++
 			continue
