@@ -256,6 +256,13 @@ func (s *Server) handleGovCreateLayout(w http.ResponseWriter, r *http.Request, _
 	if e := decodeJSON(r, &req); e != nil {
 		return e
 	}
+	// An empty kind keeps its default (register for a blank layout, the
+	// source's kind for a copy); a kind that is not one of govKinds is
+	// refused instead of silently becoming "register" (staging, PR #32).
+	req.Kind = strings.ToLower(strings.TrimSpace(req.Kind))
+	if req.Kind != "" && !contains(govKinds, req.Kind) {
+		return errf(http.StatusUnprocessableEntity, "invalid_kind", "kind %q must be one of %s", req.Kind, strings.Join(govKinds, ", "))
+	}
 	var entry workforce.FormatEntry
 	var base *workforce.FormatEntry
 	origin := GovLayoutOrigin{Kind: req.Start}

@@ -636,9 +636,19 @@ func weekdayOf(iso string) string {
 	return t.Weekday().String()
 }
 
-// holidayCalendarFor is the calendar a location's notices use for a year:
-// the tenant's configured entries when it has any for the year, else the
-// notices pack's file for that year (seed data), else none — with the gap.
+// holidayCalendarFor is the calendar a location's notices use for a year,
+// resolved per location (staging F-02, 11 Dec 2026):
+//
+//  1. the tenant's configured entries that reach this location (its own
+//     establishment entries, its client's, its state's and global ones,
+//     layered by layerHolidays) when at least one does;
+//  2. else the notices pack's file for that year (seed data), when the pack
+//     has one — so an entry added for location A never empties location B's
+//     or another client's packaged calendar;
+//  3. else, when the tenant entered entries for the year that reach other
+//     locations only, an empty configured calendar with the gap "holiday
+//     calendar for <year> has no holidays for <state>";
+//  4. else none, with the gap "holiday calendar for <year> not configured".
 func (s *Server) holidayCalendarFor(ctx context.Context, orgID string, loc workforce.Location, year int) (*notices.Calendar, holidayCalendarInfo, error) {
 	info := holidayCalendarInfo{Year: year, Holidays: []effectiveHoliday{}}
 	if year <= 0 {
@@ -649,12 +659,19 @@ func (s *Server) holidayCalendarFor(ctx context.Context, orgID string, loc workf
 	if err != nil {
 		return nil, info, err
 	}
+	var layered []effectiveHoliday
 	if len(entries) > 0 {
+		layered = layerHolidays(entries, loc)
+	}
+	settings := func(hs []effectiveHoliday) (*notices.Calendar, holidayCalendarInfo, error) {
 		info.Source = "settings"
 		info.Label = fmt.Sprintf("Holiday calendar %d (configured in Records)", year)
-		info.Holidays = layerHolidays(entries, loc)
+		info.Holidays = hs
+		if info.Holidays == nil {
+			info.Holidays = []effectiveHoliday{}
+		}
 		var rows []notices.CalendarHoliday
-		for _, h := range info.Holidays {
+		for _, h := range hs {
 			rows = append(rows, notices.CalendarHoliday{Date: h.Date, Day: h.Day, Holiday: h.Holiday})
 		}
 		if len(rows) == 0 {
@@ -666,6 +683,9 @@ func (s *Server) holidayCalendarFor(ctx context.Context, orgID string, loc workf
 		}
 		return &notices.Calendar{Source: "Settings → Holiday calendar", ProvenanceStatus: "entered_in_records", Label: info.Label, Year: year, States: states}, info, nil
 	}
+	if len(layered) > 0 {
+		return settings(layered)
+	}
 	if g := s.noticeGen(); g != nil && g.Pack != nil {
 		if c := g.Pack.CalendarFor(strconv.Itoa(year)); c != nil {
 			info.Source, info.Label = "pack", c.Label
@@ -674,6 +694,9 @@ func (s *Server) holidayCalendarFor(ctx context.Context, orgID string, loc workf
 			}
 			return c, info, nil
 		}
+	}
+	if len(entries) > 0 {
+		return settings(nil)
 	}
 	info.Source, info.Gap = "none", notices.CalendarGapText(year)
 	return nil, info, nil
@@ -828,13 +851,27 @@ func normaliseHoliday(in holidayInput, dateErr string, refs *holidayRefs) (Holid
 	return e, errs
 }
 
-// mayManageHoliday: a location-scoped person manages only establishment
-// entries of their own locations.
-func mayManageHoliday(a *authCtx, e HolidayEntry) bool {
-	if !a.scoped() {
-		return true
+// mayManageHoliday decides who may add, change, delete or import an entry.
+//
+// The test is the person's ROLE scope, not the location list of the work
+// context: choosing a client narrows a.LocationIDs to that client's
+// locations for every signed-in person (applyWorkContext), which made an
+// administrator or vertical head "location-scoped" and refused their
+// client-scope entries with 403 out_of_scope (staging F-01, 11 Dec 2026).
+//
+//   - A person whose role is location-scoped (location user) manages only
+//     establishment entries of their own locations.
+//   - Anyone else manages every scope, except that a client entry needs
+//     access to that client: a consultant preparer only for the clients
+//     whose engagement names them (entities.go preparerClients).
+func (s *Server) mayManageHoliday(a *authCtx, e HolidayEntry) bool {
+	if a.Role.Scoped {
+		return e.Scope == "establishment" && a.inScope(e.LocationID)
 	}
-	return e.Scope == "establishment" && a.inScope(e.LocationID)
+	if e.Scope == "client" && a.Role.ID == "consultant_preparer" {
+		return s.preparerClients(a)[e.ClientID]
+	}
+	return true
 }
 
 func mayReadHoliday(a *authCtx, e HolidayEntry) bool {
@@ -956,9 +993,13 @@ func (s *Server) handleHolidayList(w http.ResponseWriter, r *http.Request, _ par
 	}
 	status := map[string]any{"configured": len(yearAll) > 0}
 	switch {
+	case len(yearAll) > 0 && containsInt(packYears, year):
+		status["source"] = "settings"
+		status["pack_fallback"] = true
+		status["note"] = fmt.Sprintf("Notices for %d use these entries at the locations they reach; a location that no entry reaches keeps the packaged %d calendar (owner supplied, unverified).", year, year)
 	case len(yearAll) > 0:
 		status["source"] = "settings"
-		status["note"] = fmt.Sprintf("Notices for %d use these entries.", year)
+		status["note"] = fmt.Sprintf("Notices for %d use these entries at the locations they reach.", year)
 	case containsInt(packYears, year):
 		status["source"] = "pack"
 		status["note"] = fmt.Sprintf("Nothing entered for %d yet. Notices use the packaged %d calendar (owner supplied, unverified) until you add or import entries; you can import it here as a starting point.", year, year)
@@ -972,7 +1013,7 @@ func (s *Server) handleHolidayList(w http.ResponseWriter, r *http.Request, _ par
 		"configured_years": configured, "pack_years": packYears, "status": status,
 		"facets": map[string]any{"states": facet(stateCount), "scopes": facet(scopeCount), "types": facet(typeCount)},
 		"scopes": holidayScopes, "types": holidayTypes, "states": indianStates[:len(indianStates)-1],
-		"can_manage": a.can("holiday_calendar.manage"), "location_scoped": a.scoped(),
+		"can_manage": a.can("holiday_calendar.manage"), "location_scoped": a.Role.Scoped,
 		"store": st.kind(),
 	})
 	return nil
@@ -1033,7 +1074,7 @@ func (s *Server) handleHolidayCreate(w http.ResponseWriter, r *http.Request, _ p
 	if len(errs) > 0 {
 		return &apiError{Status: http.StatusUnprocessableEntity, Code: "invalid", Msg: strings.Join(errs, "; "), Extra: map[string]any{"errors": errs}}
 	}
-	if !mayManageHoliday(a, ent) {
+	if !s.mayManageHoliday(a, ent) {
 		return errOutOfScope
 	}
 	st, e := s.holidayStore()
@@ -1062,7 +1103,7 @@ func (s *Server) handleHolidayUpdate(w http.ResponseWriter, r *http.Request, p p
 	if err != nil {
 		return repoErr(err)
 	}
-	if !mayManageHoliday(a, old) {
+	if !s.mayManageHoliday(a, old) {
 		return errOutOfScope
 	}
 	var in holidayInput
@@ -1077,7 +1118,7 @@ func (s *Server) handleHolidayUpdate(w http.ResponseWriter, r *http.Request, p p
 	if len(errs) > 0 {
 		return &apiError{Status: http.StatusUnprocessableEntity, Code: "invalid", Msg: strings.Join(errs, "; "), Extra: map[string]any{"errors": errs}}
 	}
-	if !mayManageHoliday(a, ent) {
+	if !s.mayManageHoliday(a, ent) {
 		return errOutOfScope
 	}
 	ent.ID, ent.OrgID, ent.Source, ent.CreatedBy, ent.CreatedAt, ent.UpdatedAt = old.ID, old.OrgID, old.Source, old.CreatedBy, old.CreatedAt, s.now().UTC()
@@ -1101,7 +1142,7 @@ func (s *Server) handleHolidayDelete(w http.ResponseWriter, r *http.Request, p p
 	if err != nil {
 		return repoErr(err)
 	}
-	if !mayManageHoliday(a, old) {
+	if !s.mayManageHoliday(a, old) {
 		return errOutOfScope
 	}
 	if err := st.remove(r.Context(), a.Org.ID, old.ID); err != nil {
@@ -1177,7 +1218,7 @@ func (s *Server) buildHolidayImport(ctx context.Context, a *authCtx, raws []holi
 		ent, errs := normaliseHoliday(in, raw.DateErr, refs)
 		row := holidayImportRow{Line: raw.Line, Date: firstNonEmpty(ent.Date, raw.Date), Name: firstNonEmpty(ent.Name, raw.Name), Type: firstNonEmpty(ent.Type, in.Type),
 			Scope: firstNonEmpty(ent.Scope, in.Scope), State: firstNonEmpty(ent.State, in.State), ClientID: firstNonEmpty(ent.ClientID, in.ClientID), LocationID: firstNonEmpty(ent.LocationID, in.LocationID)}
-		if len(errs) == 0 && !mayManageHoliday(a, ent) {
+		if len(errs) == 0 && !s.mayManageHoliday(a, ent) {
 			errs = append(errs, "outside your locations: you may add holidays only for your own establishments")
 		}
 		switch {

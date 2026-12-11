@@ -777,13 +777,19 @@ func (s *Server) noticeReadme(pk NoticePack, outs []*notices.LocationPack) strin
 		if lp.PDFNote != "" {
 			p("    PDF: %s", lp.PDFNote)
 		}
+		for _, g := range lp.Applicable.Gaps {
+			if strings.HasPrefix(g, "Holiday list:") {
+				p("    Advisory: %s", g)
+			}
+		}
 	}
 	p("")
 	p("Before display:")
 	p("  * The footer of every page states the source, applicable period, language and text status. \"Unofficial")
 	p("    translation – verify\" texts must be verified before display; draft-rule notices are not in force.")
 	p("  * Verify wage rates, holiday dates and authority details against the current notifications. A holiday list")
-	p("    taken from the pack's 2026 calendar is owner_supplied_unverified.")
+	p("    taken from the pack's packaged calendar for its year is owner_supplied_unverified; a year with no holiday")
+	p("    calendar is listed above as \"holiday calendar for <year> not configured\" and its holiday table is blank.")
 	p("  * Blank values print as blank lines to be filled by hand; nothing is assumed or defaulted.")
 	p("  * Print A4 notices at 100 %%; display at a conspicuous place and replace them whenever a particular changes.")
 	p("  * Not legal advice; no legal sign-off is claimed.")
