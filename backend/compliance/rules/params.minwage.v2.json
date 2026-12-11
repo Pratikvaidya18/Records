@@ -56,8 +56,15 @@
    "sha256": "88d717c05f77324904e8a787ce9e858c155f971fb6e2ee172a30e59fa8dd2330"
   }
  ],
- "conflict_ids": 30,
- "conflicts_resolved_20261211": {"count": 147, "state": "Maharashtra", "period": "2026-07-01 to 2026-12-31", "kept": "Maharashtra MW July to Dec'26.xlsx (file_ref 5)", "removed": "Maharashtra minimum wages 2026 (First half) (Jan to Jun 2026).xlsx Sheet2 (file_ref 1)", "basis": "Commissioner of Labour, Maharashtra, notice dated 05.08.2026; special allowance read for Advocates (3,432), Agriculture on machines (4,446) and Shops and Commercial Establishments (4,134)"},
+ "conflict_ids": 0,
+ "conflicts_resolved_20261211": {
+  "count": 147,
+  "state": "Maharashtra",
+  "period": "2026-07-01 to 2026-12-31",
+  "kept": "Maharashtra MW July to Dec'26.xlsx (file_ref 5)",
+  "removed": "Maharashtra minimum wages 2026 (First half) (Jan to Jun 2026).xlsx Sheet2 (file_ref 1)",
+  "basis": "Commissioner of Labour, Maharashtra, notice dated 05.08.2026; special allowance read for Advocates (3,432), Agriculture on machines (4,446) and Shops and Commercial Establishments (4,134)"
+ },
  "pdf_cross_check": [
   {
    "state": "Haryana",
@@ -600,6 +607,342 @@
    ]
   ]
  },
+ "conflicts_resolved_latest_notification_20261211": {
+  "note": "Applied by tools/owner_data/resolve_mw_duplicates.py (Pratik, 11 Dec 2026: latest official notification). Order: later notification, complete rate over basic-only, higher rate within one notification, lower id. Removed rows are kept as resolved_alternatives on the kept row.",
+  "count": 30,
+  "groups": [
+   {
+    "group": "Andhra Pradesh|Zone III||Assistant Security Inspector - Employment In Security Services||2025-10-01|2026-03-31",
+    "kept": "MW-02803",
+    "removed": [
+     "MW-02804"
+    ],
+    "conflict": "MWC-0010",
+    "rule": [
+     "same notification (2025-07-01) carries two rates: the higher monthly rate is kept"
+    ]
+   },
+   {
+    "group": "Andhra Pradesh|Zone III||Assistant Security Inspector - Employment In Security Services||2026-04-01|2026-09-30",
+    "kept": "MW-05532",
+    "removed": [
+     "MW-05533"
+    ],
+    "conflict": "MWC-0020",
+    "rule": [
+     "same notification (2026-01-01) carries two rates: the higher monthly rate is kept"
+    ]
+   },
+   {
+    "group": "Andhra Pradesh|Zone II||Assistant Security Inspector - Employment In Security Services||2025-10-01|2026-03-31",
+    "kept": "MW-02801",
+    "removed": [
+     "MW-02802"
+    ],
+    "conflict": "MWC-0009",
+    "rule": [
+     "same notification (2025-07-01) carries two rates: the higher monthly rate is kept"
+    ]
+   },
+   {
+    "group": "Andhra Pradesh|Zone II||Assistant Security Inspector - Employment In Security Services||2026-04-01|2026-09-30",
+    "kept": "MW-05530",
+    "removed": [
+     "MW-05531"
+    ],
+    "conflict": "MWC-0019",
+    "rule": [
+     "same notification (2026-01-01) carries two rates: the higher monthly rate is kept"
+    ]
+   },
+   {
+    "group": "Andhra Pradesh|Zone I||Assistant Security Inspector - Employment In Security Services||2025-10-01|2026-03-31",
+    "kept": "MW-02799",
+    "removed": [
+     "MW-02800"
+    ],
+    "conflict": "MWC-0008",
+    "rule": [
+     "same notification (2025-07-01) carries two rates: the higher monthly rate is kept"
+    ]
+   },
+   {
+    "group": "Andhra Pradesh|Zone I||Assistant Security Inspector - Employment In Security Services||2026-04-01|2026-09-30",
+    "kept": "MW-05528",
+    "removed": [
+     "MW-05529"
+    ],
+    "conflict": "MWC-0018",
+    "rule": [
+     "same notification (2026-01-01) carries two rates: the higher monthly rate is kept"
+    ]
+   },
+   {
+    "group": "Andhra Pradesh|Zone I||Helper/ Pressman||2025-10-01|2026-03-31",
+    "kept": "MW-02755",
+    "removed": [
+     "MW-02754"
+    ],
+    "conflict": "MWC-0007",
+    "rule": [
+     "same notification (2025-07-01) carries two rates: the higher monthly rate is kept"
+    ]
+   },
+   {
+    "group": "Andhra Pradesh|Zone I||Helper/ Pressman||2026-04-01|2026-09-30",
+    "kept": "MW-05484",
+    "removed": [
+     "MW-05483"
+    ],
+    "conflict": "MWC-0017",
+    "rule": [
+     "same notification (2026-01-01) carries two rates: the higher monthly rate is kept"
+    ]
+   },
+   {
+    "group": "Dadra and Nagar Haveli and Daman and Diu|||Semi-Skilled|semi_skilled|2025-01-01|2025-06-30",
+    "kept": "MW-00184",
+    "removed": [
+     "MW-00185"
+    ],
+    "conflict": "MWC-0002",
+    "rule": [
+     "same notification (2025-01-01) carries two rates: the higher monthly rate is kept"
+    ]
+   },
+   {
+    "group": "Dadra and Nagar Haveli and Daman and Diu|||Semi-Skilled|semi_skilled|2025-04-01|2025-09-30",
+    "kept": "MW-02901",
+    "removed": [
+     "MW-02902"
+    ],
+    "conflict": "MWC-0012",
+    "rule": [
+     "same notification (2025-07-01) carries two rates: the higher monthly rate is kept"
+    ]
+   },
+   {
+    "group": "Dadra and Nagar Haveli and Daman and Diu|||Skilled|skilled|2025-01-01|2025-06-30",
+    "kept": "MW-00186",
+    "removed": [
+     "MW-00187"
+    ],
+    "conflict": "MWC-0003",
+    "rule": [
+     "same notification (2025-01-01) carries two rates: the higher monthly rate is kept"
+    ]
+   },
+   {
+    "group": "Dadra and Nagar Haveli and Daman and Diu|||Skilled|skilled|2025-04-01|2025-09-30",
+    "kept": "MW-02903",
+    "removed": [
+     "MW-02904"
+    ],
+    "conflict": "MWC-0013",
+    "rule": [
+     "same notification (2025-07-01) carries two rates: the higher monthly rate is kept"
+    ]
+   },
+   {
+    "group": "Dadra and Nagar Haveli and Daman and Diu|||Un-Skilled|unskilled|2025-01-01|2025-06-30",
+    "kept": "MW-00182",
+    "removed": [
+     "MW-00183"
+    ],
+    "conflict": "MWC-0001",
+    "rule": [
+     "same notification (2025-01-01) carries two rates: the higher monthly rate is kept"
+    ]
+   },
+   {
+    "group": "Dadra and Nagar Haveli and Daman and Diu|||Un-Skilled|unskilled|2025-04-01|2025-09-30",
+    "kept": "MW-02899",
+    "removed": [
+     "MW-02900"
+    ],
+    "conflict": "MWC-0011",
+    "rule": [
+     "same notification (2025-07-01) carries two rates: the higher monthly rate is kept"
+    ]
+   },
+   {
+    "group": "Maharashtra|Zone - III|Handlooms Industry|Minimum Wages in Maharashtra | Handlooms Industry / Unskilled|unskilled|2025-01-01|2025-06-30",
+    "kept": "MW-01425",
+    "removed": [
+     "MW-01424"
+    ],
+    "conflict": "MWC-0006",
+    "rule": [
+     "complete notified rate (rate_basis total) over a basic-only row"
+    ]
+   },
+   {
+    "group": "Maharashtra|Zone - III|Handlooms Industry|Minimum Wages in Maharashtra | Handlooms Industry / Unskilled|unskilled|2025-07-01|2025-12-31",
+    "kept": "MW-04155",
+    "removed": [
+     "MW-04154"
+    ],
+    "conflict": "MWC-0016",
+    "rule": [
+     "complete notified rate (rate_basis total) over a basic-only row"
+    ]
+   },
+   {
+    "group": "Maharashtra|Zone - III|Handlooms Industry|Minimum Wages in Maharashtra | Handlooms Industry / Unskilled|unskilled|2026-01-01|2026-06-30",
+    "kept": "MW-06347",
+    "removed": [
+     "MW-06346"
+    ],
+    "conflict": "MWC-0023",
+    "rule": [
+     "complete notified rate (rate_basis total) over a basic-only row"
+    ]
+   },
+   {
+    "group": "Maharashtra|Zone - III|Handlooms Industry|Minimum Wages in Maharashtra | Handlooms Industry / Unskilled|unskilled|2026-07-01|2026-12-31",
+    "kept": "MW-07457",
+    "removed": [
+     "MW-07456"
+    ],
+    "conflict": "MWC-0155",
+    "rule": [
+     "complete notified rate (rate_basis total) over a basic-only row"
+    ]
+   },
+   {
+    "group": "Maharashtra|Zone - II|Handlooms Industry|Minimum Wages in Maharashtra | Handlooms Industry / Unskilled|unskilled|2025-01-01|2025-06-30",
+    "kept": "MW-01423",
+    "removed": [
+     "MW-01422"
+    ],
+    "conflict": "MWC-0005",
+    "rule": [
+     "complete notified rate (rate_basis total) over a basic-only row"
+    ]
+   },
+   {
+    "group": "Maharashtra|Zone - II|Handlooms Industry|Minimum Wages in Maharashtra | Handlooms Industry / Unskilled|unskilled|2025-07-01|2025-12-31",
+    "kept": "MW-04153",
+    "removed": [
+     "MW-04152"
+    ],
+    "conflict": "MWC-0015",
+    "rule": [
+     "complete notified rate (rate_basis total) over a basic-only row"
+    ]
+   },
+   {
+    "group": "Maharashtra|Zone - II|Handlooms Industry|Minimum Wages in Maharashtra | Handlooms Industry / Unskilled|unskilled|2026-01-01|2026-06-30",
+    "kept": "MW-06345",
+    "removed": [
+     "MW-06344"
+    ],
+    "conflict": "MWC-0022",
+    "rule": [
+     "complete notified rate (rate_basis total) over a basic-only row"
+    ]
+   },
+   {
+    "group": "Maharashtra|Zone - II|Handlooms Industry|Minimum Wages in Maharashtra | Handlooms Industry / Unskilled|unskilled|2026-07-01|2026-12-31",
+    "kept": "MW-07455",
+    "removed": [
+     "MW-07454"
+    ],
+    "conflict": "MWC-0154",
+    "rule": [
+     "complete notified rate (rate_basis total) over a basic-only row"
+    ]
+   },
+   {
+    "group": "Maharashtra|Zone - II|Making) Manufacturing|Making) Manufacturing / Tobacco||2026-07-01|2026-12-31",
+    "kept": "MW-08257",
+    "removed": [
+     "MW-08256"
+    ],
+    "conflict": "MWC-0177",
+    "rule": [
+     "same notification (2026-07-01) carries two rates: the higher monthly rate is kept"
+    ]
+   },
+   {
+    "group": "Maharashtra|Zone - II|Schedule of Employment|Schedule of Employment / Unskilled|unskilled|2026-07-01|2026-12-31",
+    "kept": "MW-08108",
+    "removed": [
+     "MW-08109"
+    ],
+    "conflict": "MWC-0175",
+    "rule": [
+     "same notification (2026-07-01) carries two rates: the higher monthly rate is kept"
+    ]
+   },
+   {
+    "group": "Maharashtra|Zone - I|Handlooms Industry|Minimum Wages in Maharashtra | Handlooms Industry / Unskilled|unskilled|2025-01-01|2025-06-30",
+    "kept": "MW-01421",
+    "removed": [
+     "MW-01420"
+    ],
+    "conflict": "MWC-0004",
+    "rule": [
+     "complete notified rate (rate_basis total) over a basic-only row"
+    ]
+   },
+   {
+    "group": "Maharashtra|Zone - I|Handlooms Industry|Minimum Wages in Maharashtra | Handlooms Industry / Unskilled|unskilled|2025-07-01|2025-12-31",
+    "kept": "MW-04151",
+    "removed": [
+     "MW-04150"
+    ],
+    "conflict": "MWC-0014",
+    "rule": [
+     "complete notified rate (rate_basis total) over a basic-only row"
+    ]
+   },
+   {
+    "group": "Maharashtra|Zone - I|Handlooms Industry|Minimum Wages in Maharashtra | Handlooms Industry / Unskilled|unskilled|2026-01-01|2026-06-30",
+    "kept": "MW-06343",
+    "removed": [
+     "MW-06342"
+    ],
+    "conflict": "MWC-0021",
+    "rule": [
+     "complete notified rate (rate_basis total) over a basic-only row"
+    ]
+   },
+   {
+    "group": "Maharashtra|Zone - I|Handlooms Industry|Minimum Wages in Maharashtra | Handlooms Industry / Unskilled|unskilled|2026-07-01|2026-12-31",
+    "kept": "MW-07453",
+    "removed": [
+     "MW-07452"
+    ],
+    "conflict": "MWC-0153",
+    "rule": [
+     "complete notified rate (rate_basis total) over a basic-only row"
+    ]
+   },
+   {
+    "group": "Maharashtra|Zone - I|Making) Manufacturing|Making) Manufacturing / Tobacco||2026-07-01|2026-12-31",
+    "kept": "MW-08255",
+    "removed": [
+     "MW-08254"
+    ],
+    "conflict": "MWC-0176",
+    "rule": [
+     "same notification (2026-07-01) carries two rates: the higher monthly rate is kept"
+    ]
+   },
+   {
+    "group": "Maharashtra|Zone - I|Schedule of Employment|Schedule of Employment / Unskilled|unskilled|2026-07-01|2026-12-31",
+    "kept": "MW-08106",
+    "removed": [
+     "MW-08107"
+    ],
+    "conflict": "MWC-0174",
+    "rule": [
+     "same notification (2026-07-01) carries two rates: the higher monthly rate is kept"
+    ]
+   }
+  ]
+ },
  "entries": [
 {"state":"Andaman & Nicobar Islands","category":"Unskilled","skill_category":"unskilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"folder half-year","mw_rate_monthly":16666.0,"mw_rate_daily":641.0,"rate_basis":"total","source":{"file_ref":2,"sheet":"Andaman & Nicobar","row":3},"id":"MW-00001"},
 {"state":"Andaman & Nicobar Islands","category":"Semi-Skilled/Unskilled Supervisory","skill_category":"semi_skilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"folder half-year","mw_rate_monthly":18772.0,"mw_rate_daily":722.0,"rate_basis":"total","source":{"file_ref":2,"sheet":"Andaman & Nicobar","row":4},"id":"MW-00002"},
@@ -782,12 +1125,9 @@
 {"state":"Chhattisgarh","zone":"Zone A","category":"Highly Skilled","skill_category":"highly_skilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"folder half-year","mw_rate_monthly":13386.0,"mw_rate_daily":515.0,"rate_basis":"total","basic_monthly":10530.0,"vda_monthly":2856.0,"source":{"file_ref":2,"sheet":"Chhattisgarh","row":11},"id":"MW-00179"},
 {"state":"Chhattisgarh","zone":"Zone B","category":"Highly Skilled","skill_category":"highly_skilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"folder half-year","mw_rate_monthly":13126.0,"mw_rate_daily":505.0,"rate_basis":"total","basic_monthly":10270.0,"vda_monthly":2856.0,"source":{"file_ref":2,"sheet":"Chhattisgarh","row":12},"id":"MW-00180"},
 {"state":"Chhattisgarh","zone":"Zone C","category":"Highly Skilled","skill_category":"highly_skilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"folder half-year","mw_rate_monthly":12866.0,"mw_rate_daily":495.0,"rate_basis":"total","basic_monthly":10010.0,"vda_monthly":2856.0,"source":{"file_ref":2,"sheet":"Chhattisgarh","row":13},"id":"MW-00181"},
-{"state":"Dadra and Nagar Haveli and Daman and Diu","category":"Un-Skilled","skill_category":"unskilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"folder half-year","mw_rate_monthly":12376.0,"mw_rate_daily":476.0,"rate_basis":"total","source":{"file_ref":2,"sheet":"Dadra and Nagar Haveli","row":2},"conflict":"MWC-0001","id":"MW-00182"},
-{"state":"Dadra and Nagar Haveli and Daman and Diu","category":"Un-Skilled","skill_category":"unskilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"folder half-year","mw_rate_monthly":11466.0,"mw_rate_daily":441.0,"rate_basis":"total","source":{"file_ref":2,"sheet":"Daman and Diu","row":2},"conflict":"MWC-0001","id":"MW-00183"},
-{"state":"Dadra and Nagar Haveli and Daman and Diu","category":"Semi-Skilled","skill_category":"semi_skilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"folder half-year","mw_rate_monthly":12662.0,"mw_rate_daily":487.0,"rate_basis":"total","source":{"file_ref":2,"sheet":"Dadra and Nagar Haveli","row":3},"conflict":"MWC-0002","id":"MW-00184"},
-{"state":"Dadra and Nagar Haveli and Daman and Diu","category":"Semi-Skilled","skill_category":"semi_skilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"folder half-year","mw_rate_monthly":11752.0,"mw_rate_daily":452.0,"rate_basis":"total","source":{"file_ref":2,"sheet":"Daman and Diu","row":3},"conflict":"MWC-0002","id":"MW-00185"},
-{"state":"Dadra and Nagar Haveli and Daman and Diu","category":"Skilled","skill_category":"skilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"folder half-year","mw_rate_monthly":12922.0,"mw_rate_daily":497.0,"rate_basis":"total","source":{"file_ref":2,"sheet":"Dadra and Nagar Haveli","row":4},"conflict":"MWC-0003","id":"MW-00186"},
-{"state":"Dadra and Nagar Haveli and Daman and Diu","category":"Skilled","skill_category":"skilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"folder half-year","mw_rate_monthly":12012.0,"mw_rate_daily":462.0,"rate_basis":"total","source":{"file_ref":2,"sheet":"Daman and Diu","row":4},"conflict":"MWC-0003","id":"MW-00187"},
+{"state":"Dadra and Nagar Haveli and Daman and Diu","category":"Un-Skilled","skill_category":"unskilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"folder half-year","mw_rate_monthly":12376.0,"mw_rate_daily":476.0,"rate_basis":"total","source":{"file_ref":2,"sheet":"Dadra and Nagar Haveli","row":2},"id":"MW-00182","conflict_resolved":"MWC-0001","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-00182: same notification (2025-01-01) carries two rates: the higher monthly rate is kept. Removed MW-00183.","resolved_alternatives":[{"id":"MW-00183","mw_rate_monthly":11466.0,"mw_rate_daily":441.0,"rate_basis":"total","source":{"file_ref":2,"sheet":"Daman and Diu","row":2}}]},
+{"state":"Dadra and Nagar Haveli and Daman and Diu","category":"Semi-Skilled","skill_category":"semi_skilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"folder half-year","mw_rate_monthly":12662.0,"mw_rate_daily":487.0,"rate_basis":"total","source":{"file_ref":2,"sheet":"Dadra and Nagar Haveli","row":3},"id":"MW-00184","conflict_resolved":"MWC-0002","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-00184: same notification (2025-01-01) carries two rates: the higher monthly rate is kept. Removed MW-00185.","resolved_alternatives":[{"id":"MW-00185","mw_rate_monthly":11752.0,"mw_rate_daily":452.0,"rate_basis":"total","source":{"file_ref":2,"sheet":"Daman and Diu","row":3}}]},
+{"state":"Dadra and Nagar Haveli and Daman and Diu","category":"Skilled","skill_category":"skilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"folder half-year","mw_rate_monthly":12922.0,"mw_rate_daily":497.0,"rate_basis":"total","source":{"file_ref":2,"sheet":"Dadra and Nagar Haveli","row":4},"id":"MW-00186","conflict_resolved":"MWC-0003","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-00186: same notification (2025-01-01) carries two rates: the higher monthly rate is kept. Removed MW-00187.","resolved_alternatives":[{"id":"MW-00187","mw_rate_monthly":12012.0,"mw_rate_daily":462.0,"rate_basis":"total","source":{"file_ref":2,"sheet":"Daman and Diu","row":4}}]},
 {"state":"Delhi","category":"Unskilled","skill_category":"unskilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"folder half-year","mw_rate_monthly":18456.0,"mw_rate_daily":710.0,"rate_basis":"total","basic_monthly":14842.0,"vda_monthly":3614.0,"source":{"file_ref":2,"sheet":"Delhi","row":2},"id":"MW-00188"},
 {"state":"Delhi","category":"Semi-skilled","skill_category":"semi_skilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"folder half-year","mw_rate_monthly":20371.0,"mw_rate_daily":784.0,"rate_basis":"total","basic_monthly":16341.0,"vda_monthly":4030.0,"source":{"file_ref":2,"sheet":"Delhi","row":3},"id":"MW-00189"},
 {"state":"Delhi","category":"Skilled","skill_category":"skilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"folder half-year","mw_rate_monthly":22411.0,"mw_rate_daily":862.0,"rate_basis":"total","basic_monthly":17991.0,"vda_monthly":4420.0,"source":{"file_ref":2,"sheet":"Delhi","row":4},"id":"MW-00190"},
@@ -2020,12 +2360,9 @@
 {"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Hair cutting saloon","category":"Minimum Wages in Maharashtra | Hair cutting saloon / Unskilled","skill_category":"unskilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":14116.0,"rate_basis":"total","basic_monthly":6500.0,"vda_monthly":7616.0,"source":{"file_ref":2,"sheet":"Maharashtra","row":96},"id":"MW-01417"},
 {"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Hair cutting saloon","category":"Minimum Wages in Maharashtra | Hair cutting saloon / Unskilled","skill_category":"unskilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":13816.0,"rate_basis":"total","basic_monthly":6200.0,"vda_monthly":7616.0,"source":{"file_ref":2,"sheet":"Maharashtra","row":96},"id":"MW-01418"},
 {"state":"Maharashtra","zone":"Zone - III","scheduled_employment":"Hair cutting saloon","category":"Minimum Wages in Maharashtra | Hair cutting saloon / Unskilled","skill_category":"unskilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":13316.0,"rate_basis":"total","basic_monthly":5700.0,"vda_monthly":7616.0,"source":{"file_ref":2,"sheet":"Maharashtra","row":96},"id":"MW-01419"},
-{"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":50.0,"rate_basis":"basic only (table has no VDA/total column)","basic_monthly":50.0,"source":{"file_ref":2,"sheet":"Maharashtra","row":97},"conflict":"MWC-0004","id":"MW-01420"},
-{"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":11244.0,"rate_basis":"total","basic_monthly":6000.0,"vda_monthly":5244.0,"source":{"file_ref":2,"sheet":"Maharashtra","row":100},"conflict":"MWC-0004","id":"MW-01421"},
-{"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":51.0,"rate_basis":"basic only (table has no VDA/total column)","basic_monthly":51.0,"source":{"file_ref":2,"sheet":"Maharashtra","row":97},"conflict":"MWC-0005","id":"MW-01422"},
-{"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12244.0,"rate_basis":"total","basic_monthly":7000.0,"vda_monthly":5244.0,"source":{"file_ref":2,"sheet":"Maharashtra","row":100},"conflict":"MWC-0005","id":"MW-01423"},
-{"state":"Maharashtra","zone":"Zone - III","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":100.0,"rate_basis":"basic only (table has no VDA/total column)","basic_monthly":100.0,"source":{"file_ref":2,"sheet":"Maharashtra","row":97},"conflict":"MWC-0006","id":"MW-01424"},
-{"state":"Maharashtra","zone":"Zone - III","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12744.0,"rate_basis":"total","basic_monthly":7500.0,"vda_monthly":5244.0,"source":{"file_ref":2,"sheet":"Maharashtra","row":100},"conflict":"MWC-0006","id":"MW-01425"},
+{"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":11244.0,"rate_basis":"total","basic_monthly":6000.0,"vda_monthly":5244.0,"source":{"file_ref":2,"sheet":"Maharashtra","row":100},"id":"MW-01421","conflict_resolved":"MWC-0004","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-01421: complete notified rate (rate_basis total) over a basic-only row. Removed MW-01420.","resolved_alternatives":[{"id":"MW-01420","mw_rate_monthly":50.0,"basic_monthly":50.0,"rate_basis":"basic only (table has no VDA/total column)","source":{"file_ref":2,"sheet":"Maharashtra","row":97}}]},
+{"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12244.0,"rate_basis":"total","basic_monthly":7000.0,"vda_monthly":5244.0,"source":{"file_ref":2,"sheet":"Maharashtra","row":100},"id":"MW-01423","conflict_resolved":"MWC-0005","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-01423: complete notified rate (rate_basis total) over a basic-only row. Removed MW-01422.","resolved_alternatives":[{"id":"MW-01422","mw_rate_monthly":51.0,"basic_monthly":51.0,"rate_basis":"basic only (table has no VDA/total column)","source":{"file_ref":2,"sheet":"Maharashtra","row":97}}]},
+{"state":"Maharashtra","zone":"Zone - III","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12744.0,"rate_basis":"total","basic_monthly":7500.0,"vda_monthly":5244.0,"source":{"file_ref":2,"sheet":"Maharashtra","row":100},"id":"MW-01425","conflict_resolved":"MWC-0006","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-01425: complete notified rate (rate_basis total) over a basic-only row. Removed MW-01424.","resolved_alternatives":[{"id":"MW-01424","mw_rate_monthly":100.0,"basic_monthly":100.0,"rate_basis":"basic only (table has no VDA/total column)","source":{"file_ref":2,"sheet":"Maharashtra","row":97}}]},
 {"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Skilled","skill_category":"skilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12244.0,"rate_basis":"total","basic_monthly":7000.0,"vda_monthly":5244.0,"source":{"file_ref":2,"sheet":"Maharashtra","row":98},"id":"MW-01426"},
 {"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Skilled","skill_category":"skilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":13244.0,"rate_basis":"total","basic_monthly":8000.0,"vda_monthly":5244.0,"source":{"file_ref":2,"sheet":"Maharashtra","row":98},"id":"MW-01427"},
 {"state":"Maharashtra","zone":"Zone - III","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Skilled","skill_category":"skilled","effective_from":"2025-01-01","effective_to":"2025-06-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":13744.0,"rate_basis":"total","basic_monthly":8500.0,"vda_monthly":5244.0,"source":{"file_ref":2,"sheet":"Maharashtra","row":98},"id":"MW-01428"},
@@ -3354,8 +3691,7 @@
 {"state":"Andhra Pradesh","zone":"Zone II","category":"Washerman (Laundry)","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":13012.4,"rate_basis":"total","basic_monthly":4302.0,"vda_monthly":8710.4,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":24},"id":"MW-02751"},
 {"state":"Andhra Pradesh","zone":"Zone I","category":"Manager/ Shop Incharge","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":13432.4,"rate_basis":"total","basic_monthly":4722.0,"vda_monthly":8710.4,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":25},"id":"MW-02752"},
 {"state":"Andhra Pradesh","zone":"Zone II","category":"Manager/ Shop Incharge","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":13230.4,"rate_basis":"total","basic_monthly":4520.0,"vda_monthly":8710.4,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":26},"id":"MW-02753"},
-{"state":"Andhra Pradesh","zone":"Zone I","category":"Helper/ Pressman","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12410.4,"rate_basis":"total","basic_monthly":3700.0,"vda_monthly":8710.4,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":27},"conflict":"MWC-0007","id":"MW-02754"},
-{"state":"Andhra Pradesh","zone":"Zone I","category":"Helper/ Pressman","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12467.4,"rate_basis":"total","basic_monthly":3757.0,"vda_monthly":8710.4,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":51},"conflict":"MWC-0007","id":"MW-02755"},
+{"state":"Andhra Pradesh","zone":"Zone I","category":"Helper/ Pressman","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12467.4,"rate_basis":"total","basic_monthly":3757.0,"vda_monthly":8710.4,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":51},"id":"MW-02755","conflict_resolved":"MWC-0007","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-02755: same notification (2025-07-01) carries two rates: the higher monthly rate is kept. Removed MW-02754.","resolved_alternatives":[{"id":"MW-02754","mw_rate_monthly":12410.4,"basic_monthly":3700.0,"vda_monthly":8710.4,"rate_basis":"total","source":{"file_ref":3,"sheet":"Andhra Pradesh","row":27}}]},
 {"state":"Andhra Pradesh","zone":"Zone II","category":"Helper/ Pressman","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12080.4,"rate_basis":"total","basic_monthly":3370.0,"vda_monthly":8710.4,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":28},"also_in":[{"file_ref":3,"sheet":"Andhra Pradesh","row":52}],"id":"MW-02756"},
 {"state":"Andhra Pradesh","zone":"Zone I","category":"Clerk/ Bill Writer","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12812.4,"rate_basis":"total","basic_monthly":4102.0,"vda_monthly":8710.4,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":29},"id":"MW-02757"},
 {"state":"Andhra Pradesh","zone":"Zone II","category":"Clerk/ Bill Writer","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12596.4,"rate_basis":"total","basic_monthly":3886.0,"vda_monthly":8710.4,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":30},"id":"MW-02758"},
@@ -3399,12 +3735,9 @@
 {"state":"Andhra Pradesh","zone":"Zone I","category":"Security Inspector - Employment In Security Services","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":15748.0,"rate_basis":"total","basic_monthly":7000.0,"vda_monthly":8748.0,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":72},"id":"MW-02796"},
 {"state":"Andhra Pradesh","zone":"Zone II","category":"Security Inspector - Employment In Security Services","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":14748.0,"rate_basis":"total","basic_monthly":6000.0,"vda_monthly":8748.0,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":73},"id":"MW-02797"},
 {"state":"Andhra Pradesh","zone":"Zone III","category":"Security Inspector - Employment In Security Services","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":13248.0,"rate_basis":"total","basic_monthly":4500.0,"vda_monthly":8748.0,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":74},"id":"MW-02798"},
-{"state":"Andhra Pradesh","zone":"Zone I","category":"Assistant Security Inspector - Employment In Security Services","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":15748.0,"rate_basis":"total","basic_monthly":7000.0,"vda_monthly":8748.0,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":75},"conflict":"MWC-0008","id":"MW-02799"},
-{"state":"Andhra Pradesh","zone":"Zone I","category":"Assistant Security Inspector - Employment In Security Services","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":15248.0,"rate_basis":"total","basic_monthly":6500.0,"vda_monthly":8748.0,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":84},"conflict":"MWC-0008","id":"MW-02800"},
-{"state":"Andhra Pradesh","zone":"Zone II","category":"Assistant Security Inspector - Employment In Security Services","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":14748.0,"rate_basis":"total","basic_monthly":6000.0,"vda_monthly":8748.0,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":76},"conflict":"MWC-0009","id":"MW-02801"},
-{"state":"Andhra Pradesh","zone":"Zone II","category":"Assistant Security Inspector - Employment In Security Services","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":14248.0,"rate_basis":"total","basic_monthly":5500.0,"vda_monthly":8748.0,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":85},"conflict":"MWC-0009","id":"MW-02802"},
-{"state":"Andhra Pradesh","zone":"Zone III","category":"Assistant Security Inspector - Employment In Security Services","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":13248.0,"rate_basis":"total","basic_monthly":4500.0,"vda_monthly":8748.0,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":77},"conflict":"MWC-0010","id":"MW-02803"},
-{"state":"Andhra Pradesh","zone":"Zone III","category":"Assistant Security Inspector - Employment In Security Services","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12998.0,"rate_basis":"total","basic_monthly":4250.0,"vda_monthly":8748.0,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":86},"conflict":"MWC-0010","id":"MW-02804"},
+{"state":"Andhra Pradesh","zone":"Zone I","category":"Assistant Security Inspector - Employment In Security Services","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":15748.0,"rate_basis":"total","basic_monthly":7000.0,"vda_monthly":8748.0,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":75},"id":"MW-02799","conflict_resolved":"MWC-0008","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-02799: same notification (2025-07-01) carries two rates: the higher monthly rate is kept. Removed MW-02800.","resolved_alternatives":[{"id":"MW-02800","mw_rate_monthly":15248.0,"basic_monthly":6500.0,"vda_monthly":8748.0,"rate_basis":"total","source":{"file_ref":3,"sheet":"Andhra Pradesh","row":84}}]},
+{"state":"Andhra Pradesh","zone":"Zone II","category":"Assistant Security Inspector - Employment In Security Services","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":14748.0,"rate_basis":"total","basic_monthly":6000.0,"vda_monthly":8748.0,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":76},"id":"MW-02801","conflict_resolved":"MWC-0009","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-02801: same notification (2025-07-01) carries two rates: the higher monthly rate is kept. Removed MW-02802.","resolved_alternatives":[{"id":"MW-02802","mw_rate_monthly":14248.0,"basic_monthly":5500.0,"vda_monthly":8748.0,"rate_basis":"total","source":{"file_ref":3,"sheet":"Andhra Pradesh","row":85}}]},
+{"state":"Andhra Pradesh","zone":"Zone III","category":"Assistant Security Inspector - Employment In Security Services","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":13248.0,"rate_basis":"total","basic_monthly":4500.0,"vda_monthly":8748.0,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":77},"id":"MW-02803","conflict_resolved":"MWC-0010","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-02803: same notification (2025-07-01) carries two rates: the higher monthly rate is kept. Removed MW-02804.","resolved_alternatives":[{"id":"MW-02804","mw_rate_monthly":12998.0,"basic_monthly":4250.0,"vda_monthly":8748.0,"rate_basis":"total","source":{"file_ref":3,"sheet":"Andhra Pradesh","row":86}}]},
 {"state":"Andhra Pradesh","zone":"Zone I","category":"Intelligence and Fire Fighting Personnel - Employment In Security Services","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":15748.0,"rate_basis":"total","basic_monthly":7000.0,"vda_monthly":8748.0,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":78},"id":"MW-02805"},
 {"state":"Andhra Pradesh","zone":"Zone II","category":"Intelligence and Fire Fighting Personnel - Employment In Security Services","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":14748.0,"rate_basis":"total","basic_monthly":6000.0,"vda_monthly":8748.0,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":79},"id":"MW-02806"},
 {"state":"Andhra Pradesh","zone":"Zone III","category":"Intelligence and Fire Fighting Personnel - Employment In Security Services","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":13248.0,"rate_basis":"total","basic_monthly":4500.0,"vda_monthly":8748.0,"source":{"file_ref":3,"sheet":"Andhra Pradesh","row":80},"id":"MW-02807"},
@@ -3499,12 +3832,9 @@
 {"state":"Chhattisgarh","zone":"Zone A","category":"Highly Skilled","skill_category":"highly_skilled","effective_from":"2025-11-01","effective_to":"2026-04-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":13386.0,"mw_rate_daily":515.0,"rate_basis":"total","basic_monthly":10530.0,"vda_monthly":2856.0,"source":{"file_ref":3,"sheet":"Chhattisgarh","row":12},"id":"MW-02896"},
 {"state":"Chhattisgarh","zone":"Zone B","category":"Highly Skilled","skill_category":"highly_skilled","effective_from":"2025-11-01","effective_to":"2026-04-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":13126.0,"mw_rate_daily":505.0,"rate_basis":"total","basic_monthly":10270.0,"vda_monthly":2856.0,"source":{"file_ref":3,"sheet":"Chhattisgarh","row":13},"id":"MW-02897"},
 {"state":"Chhattisgarh","zone":"Zone C","category":"Highly Skilled","skill_category":"highly_skilled","effective_from":"2025-11-01","effective_to":"2026-04-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12866.0,"mw_rate_daily":495.0,"rate_basis":"total","basic_monthly":10010.0,"vda_monthly":2856.0,"source":{"file_ref":3,"sheet":"Chhattisgarh","row":14},"id":"MW-02898"},
-{"state":"Dadra and Nagar Haveli and Daman and Diu","category":"Un-Skilled","skill_category":"unskilled","effective_from":"2025-04-01","effective_to":"2025-09-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12376.0,"mw_rate_daily":476.0,"rate_basis":"total","source":{"file_ref":3,"sheet":"Dadra and Nagar Haveli","row":3},"conflict":"MWC-0011","id":"MW-02899"},
-{"state":"Dadra and Nagar Haveli and Daman and Diu","category":"Un-Skilled","skill_category":"unskilled","effective_from":"2025-04-01","effective_to":"2025-09-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":11466.0,"mw_rate_daily":441.0,"rate_basis":"total","source":{"file_ref":3,"sheet":"Daman and Diu","row":3},"conflict":"MWC-0011","id":"MW-02900"},
-{"state":"Dadra and Nagar Haveli and Daman and Diu","category":"Semi-Skilled","skill_category":"semi_skilled","effective_from":"2025-04-01","effective_to":"2025-09-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12662.0,"mw_rate_daily":487.0,"rate_basis":"total","source":{"file_ref":3,"sheet":"Dadra and Nagar Haveli","row":4},"conflict":"MWC-0012","id":"MW-02901"},
-{"state":"Dadra and Nagar Haveli and Daman and Diu","category":"Semi-Skilled","skill_category":"semi_skilled","effective_from":"2025-04-01","effective_to":"2025-09-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":11752.0,"mw_rate_daily":452.0,"rate_basis":"total","source":{"file_ref":3,"sheet":"Daman and Diu","row":4},"conflict":"MWC-0012","id":"MW-02902"},
-{"state":"Dadra and Nagar Haveli and Daman and Diu","category":"Skilled","skill_category":"skilled","effective_from":"2025-04-01","effective_to":"2025-09-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12922.0,"mw_rate_daily":497.0,"rate_basis":"total","source":{"file_ref":3,"sheet":"Dadra and Nagar Haveli","row":5},"conflict":"MWC-0013","id":"MW-02903"},
-{"state":"Dadra and Nagar Haveli and Daman and Diu","category":"Skilled","skill_category":"skilled","effective_from":"2025-04-01","effective_to":"2025-09-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12012.0,"mw_rate_daily":462.0,"rate_basis":"total","source":{"file_ref":3,"sheet":"Daman and Diu","row":5},"conflict":"MWC-0013","id":"MW-02904"},
+{"state":"Dadra and Nagar Haveli and Daman and Diu","category":"Un-Skilled","skill_category":"unskilled","effective_from":"2025-04-01","effective_to":"2025-09-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12376.0,"mw_rate_daily":476.0,"rate_basis":"total","source":{"file_ref":3,"sheet":"Dadra and Nagar Haveli","row":3},"id":"MW-02899","conflict_resolved":"MWC-0011","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-02899: same notification (2025-07-01) carries two rates: the higher monthly rate is kept. Removed MW-02900.","resolved_alternatives":[{"id":"MW-02900","mw_rate_monthly":11466.0,"mw_rate_daily":441.0,"rate_basis":"total","source":{"file_ref":3,"sheet":"Daman and Diu","row":3}}]},
+{"state":"Dadra and Nagar Haveli and Daman and Diu","category":"Semi-Skilled","skill_category":"semi_skilled","effective_from":"2025-04-01","effective_to":"2025-09-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12662.0,"mw_rate_daily":487.0,"rate_basis":"total","source":{"file_ref":3,"sheet":"Dadra and Nagar Haveli","row":4},"id":"MW-02901","conflict_resolved":"MWC-0012","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-02901: same notification (2025-07-01) carries two rates: the higher monthly rate is kept. Removed MW-02902.","resolved_alternatives":[{"id":"MW-02902","mw_rate_monthly":11752.0,"mw_rate_daily":452.0,"rate_basis":"total","source":{"file_ref":3,"sheet":"Daman and Diu","row":4}}]},
+{"state":"Dadra and Nagar Haveli and Daman and Diu","category":"Skilled","skill_category":"skilled","effective_from":"2025-04-01","effective_to":"2025-09-30","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12922.0,"mw_rate_daily":497.0,"rate_basis":"total","source":{"file_ref":3,"sheet":"Dadra and Nagar Haveli","row":5},"id":"MW-02903","conflict_resolved":"MWC-0013","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-02903: same notification (2025-07-01) carries two rates: the higher monthly rate is kept. Removed MW-02904.","resolved_alternatives":[{"id":"MW-02904","mw_rate_monthly":12012.0,"mw_rate_daily":462.0,"rate_basis":"total","source":{"file_ref":3,"sheet":"Daman and Diu","row":5}}]},
 {"state":"Delhi","category":"Unskilled","skill_category":"unskilled","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":19846.0,"mw_rate_daily":764.0,"rate_basis":"total","basic_monthly":18456.0,"vda_monthly":1390.0,"source":{"file_ref":3,"sheet":"Delhi","row":3},"id":"MW-02905"},
 {"state":"Delhi","category":"Semi-skilled","skill_category":"semi_skilled","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":21813.0,"mw_rate_daily":839.0,"rate_basis":"total","basic_monthly":20371.0,"vda_monthly":1442.0,"source":{"file_ref":3,"sheet":"Delhi","row":4},"id":"MW-02906"},
 {"state":"Delhi","category":"Skilled","skill_category":"skilled","effective_from":"2025-10-01","effective_to":"2026-03-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":23905.0,"mw_rate_daily":920.0,"rate_basis":"total","basic_monthly":22411.0,"vda_monthly":1494.0,"source":{"file_ref":3,"sheet":"Delhi","row":5},"id":"MW-02907"},
@@ -4750,12 +5080,9 @@
 {"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Hair cutting saloon","category":"Minimum Wages in Maharashtra | Hair cutting saloon / Unskilled","skill_category":"unskilled","effective_from":"2025-07-01","effective_to":"2025-12-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":14116.0,"rate_basis":"total","basic_monthly":6500.0,"vda_monthly":7616.0,"source":{"file_ref":3,"sheet":"Maharashtra","row":97},"id":"MW-04147"},
 {"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Hair cutting saloon","category":"Minimum Wages in Maharashtra | Hair cutting saloon / Unskilled","skill_category":"unskilled","effective_from":"2025-07-01","effective_to":"2025-12-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":13816.0,"rate_basis":"total","basic_monthly":6200.0,"vda_monthly":7616.0,"source":{"file_ref":3,"sheet":"Maharashtra","row":97},"id":"MW-04148"},
 {"state":"Maharashtra","zone":"Zone - III","scheduled_employment":"Hair cutting saloon","category":"Minimum Wages in Maharashtra | Hair cutting saloon / Unskilled","skill_category":"unskilled","effective_from":"2025-07-01","effective_to":"2025-12-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":13316.0,"rate_basis":"total","basic_monthly":5700.0,"vda_monthly":7616.0,"source":{"file_ref":3,"sheet":"Maharashtra","row":97},"id":"MW-04149"},
-{"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2025-07-01","effective_to":"2025-12-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":50.0,"rate_basis":"basic only (table has no VDA/total column)","basic_monthly":50.0,"source":{"file_ref":3,"sheet":"Maharashtra","row":98},"conflict":"MWC-0014","id":"MW-04150"},
-{"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2025-07-01","effective_to":"2025-12-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":11244.0,"rate_basis":"total","basic_monthly":6000.0,"vda_monthly":5244.0,"source":{"file_ref":3,"sheet":"Maharashtra","row":101},"conflict":"MWC-0014","id":"MW-04151"},
-{"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2025-07-01","effective_to":"2025-12-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":51.0,"rate_basis":"basic only (table has no VDA/total column)","basic_monthly":51.0,"source":{"file_ref":3,"sheet":"Maharashtra","row":98},"conflict":"MWC-0015","id":"MW-04152"},
-{"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2025-07-01","effective_to":"2025-12-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12244.0,"rate_basis":"total","basic_monthly":7000.0,"vda_monthly":5244.0,"source":{"file_ref":3,"sheet":"Maharashtra","row":101},"conflict":"MWC-0015","id":"MW-04153"},
-{"state":"Maharashtra","zone":"Zone - III","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2025-07-01","effective_to":"2025-12-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":100.0,"rate_basis":"basic only (table has no VDA/total column)","basic_monthly":100.0,"source":{"file_ref":3,"sheet":"Maharashtra","row":98},"conflict":"MWC-0016","id":"MW-04154"},
-{"state":"Maharashtra","zone":"Zone - III","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2025-07-01","effective_to":"2025-12-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12744.0,"rate_basis":"total","basic_monthly":7500.0,"vda_monthly":5244.0,"source":{"file_ref":3,"sheet":"Maharashtra","row":101},"conflict":"MWC-0016","id":"MW-04155"},
+{"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2025-07-01","effective_to":"2025-12-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":11244.0,"rate_basis":"total","basic_monthly":6000.0,"vda_monthly":5244.0,"source":{"file_ref":3,"sheet":"Maharashtra","row":101},"id":"MW-04151","conflict_resolved":"MWC-0014","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-04151: complete notified rate (rate_basis total) over a basic-only row. Removed MW-04150.","resolved_alternatives":[{"id":"MW-04150","mw_rate_monthly":50.0,"basic_monthly":50.0,"rate_basis":"basic only (table has no VDA/total column)","source":{"file_ref":3,"sheet":"Maharashtra","row":98}}]},
+{"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2025-07-01","effective_to":"2025-12-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12244.0,"rate_basis":"total","basic_monthly":7000.0,"vda_monthly":5244.0,"source":{"file_ref":3,"sheet":"Maharashtra","row":101},"id":"MW-04153","conflict_resolved":"MWC-0015","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-04153: complete notified rate (rate_basis total) over a basic-only row. Removed MW-04152.","resolved_alternatives":[{"id":"MW-04152","mw_rate_monthly":51.0,"basic_monthly":51.0,"rate_basis":"basic only (table has no VDA/total column)","source":{"file_ref":3,"sheet":"Maharashtra","row":98}}]},
+{"state":"Maharashtra","zone":"Zone - III","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2025-07-01","effective_to":"2025-12-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12744.0,"rate_basis":"total","basic_monthly":7500.0,"vda_monthly":5244.0,"source":{"file_ref":3,"sheet":"Maharashtra","row":101},"id":"MW-04155","conflict_resolved":"MWC-0016","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-04155: complete notified rate (rate_basis total) over a basic-only row. Removed MW-04154.","resolved_alternatives":[{"id":"MW-04154","mw_rate_monthly":100.0,"basic_monthly":100.0,"rate_basis":"basic only (table has no VDA/total column)","source":{"file_ref":3,"sheet":"Maharashtra","row":98}}]},
 {"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Skilled","skill_category":"skilled","effective_from":"2025-07-01","effective_to":"2025-12-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":12244.0,"rate_basis":"total","basic_monthly":7000.0,"vda_monthly":5244.0,"source":{"file_ref":3,"sheet":"Maharashtra","row":99},"id":"MW-04156"},
 {"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Skilled","skill_category":"skilled","effective_from":"2025-07-01","effective_to":"2025-12-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":13244.0,"rate_basis":"total","basic_monthly":8000.0,"vda_monthly":5244.0,"source":{"file_ref":3,"sheet":"Maharashtra","row":99},"id":"MW-04157"},
 {"state":"Maharashtra","zone":"Zone - III","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Skilled","skill_category":"skilled","effective_from":"2025-07-01","effective_to":"2025-12-31","effective_to_basis":"assumed half-yearly (no frequency stated)","effective_from_basis":"sheet text","mw_rate_monthly":13744.0,"rate_basis":"total","basic_monthly":8500.0,"vda_monthly":5244.0,"source":{"file_ref":3,"sheet":"Maharashtra","row":99},"id":"MW-04158"},
@@ -6083,8 +6410,7 @@
 {"state":"Andhra Pradesh","zone":"Zone II","category":"Washerman (Laundry)","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":13249.2,"rate_basis":"total","basic_monthly":4302.0,"vda_monthly":8947.2,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":28},"id":"MW-05480"},
 {"state":"Andhra Pradesh","zone":"Zone I","category":"Manager/ Shop Incharge","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":13669.2,"rate_basis":"total","basic_monthly":4722.0,"vda_monthly":8947.2,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":29},"id":"MW-05481"},
 {"state":"Andhra Pradesh","zone":"Zone II","category":"Manager/ Shop Incharge","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":13467.2,"rate_basis":"total","basic_monthly":4520.0,"vda_monthly":8947.2,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":30},"id":"MW-05482"},
-{"state":"Andhra Pradesh","zone":"Zone I","category":"Helper/ Pressman","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":12647.2,"rate_basis":"total","basic_monthly":3700.0,"vda_monthly":8947.2,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":31},"conflict":"MWC-0017","id":"MW-05483"},
-{"state":"Andhra Pradesh","zone":"Zone I","category":"Helper/ Pressman","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":12704.2,"rate_basis":"total","basic_monthly":3757.0,"vda_monthly":8947.2,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":55},"conflict":"MWC-0017","id":"MW-05484"},
+{"state":"Andhra Pradesh","zone":"Zone I","category":"Helper/ Pressman","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":12704.2,"rate_basis":"total","basic_monthly":3757.0,"vda_monthly":8947.2,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":55},"id":"MW-05484","conflict_resolved":"MWC-0017","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-05484: same notification (2026-01-01) carries two rates: the higher monthly rate is kept. Removed MW-05483.","resolved_alternatives":[{"id":"MW-05483","mw_rate_monthly":12647.2,"basic_monthly":3700.0,"vda_monthly":8947.2,"rate_basis":"total","source":{"file_ref":4,"sheet":"Andhra Pradesh","row":31}}]},
 {"state":"Andhra Pradesh","zone":"Zone II","category":"Helper/ Pressman","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":12317.2,"rate_basis":"total","basic_monthly":3370.0,"vda_monthly":8947.2,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":32},"also_in":[{"file_ref":4,"sheet":"Andhra Pradesh","row":56}],"id":"MW-05485"},
 {"state":"Andhra Pradesh","zone":"Zone I","category":"Clerk/ Bill Writer","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":13049.2,"rate_basis":"total","basic_monthly":4102.0,"vda_monthly":8947.2,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":33},"id":"MW-05486"},
 {"state":"Andhra Pradesh","zone":"Zone II","category":"Clerk/ Bill Writer","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":12833.2,"rate_basis":"total","basic_monthly":3886.0,"vda_monthly":8947.2,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":34},"id":"MW-05487"},
@@ -6128,12 +6454,9 @@
 {"state":"Andhra Pradesh","zone":"Zone I","category":"Security Inspector - Employment In Security Services","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":15997.75,"rate_basis":"total","basic_monthly":7000.0,"vda_monthly":8997.75,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":76},"id":"MW-05525"},
 {"state":"Andhra Pradesh","zone":"Zone II","category":"Security Inspector - Employment In Security Services","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":14997.75,"rate_basis":"total","basic_monthly":6000.0,"vda_monthly":8997.75,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":77},"id":"MW-05526"},
 {"state":"Andhra Pradesh","zone":"Zone III","category":"Security Inspector - Employment In Security Services","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":13497.75,"rate_basis":"total","basic_monthly":4500.0,"vda_monthly":8997.75,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":78},"id":"MW-05527"},
-{"state":"Andhra Pradesh","zone":"Zone I","category":"Assistant Security Inspector - Employment In Security Services","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":15997.75,"rate_basis":"total","basic_monthly":7000.0,"vda_monthly":8997.75,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":79},"conflict":"MWC-0018","id":"MW-05528"},
-{"state":"Andhra Pradesh","zone":"Zone I","category":"Assistant Security Inspector - Employment In Security Services","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":15497.75,"rate_basis":"total","basic_monthly":6500.0,"vda_monthly":8997.75,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":88},"conflict":"MWC-0018","id":"MW-05529"},
-{"state":"Andhra Pradesh","zone":"Zone II","category":"Assistant Security Inspector - Employment In Security Services","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":14997.75,"rate_basis":"total","basic_monthly":6000.0,"vda_monthly":8997.75,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":80},"conflict":"MWC-0019","id":"MW-05530"},
-{"state":"Andhra Pradesh","zone":"Zone II","category":"Assistant Security Inspector - Employment In Security Services","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":14497.75,"rate_basis":"total","basic_monthly":5500.0,"vda_monthly":8997.75,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":89},"conflict":"MWC-0019","id":"MW-05531"},
-{"state":"Andhra Pradesh","zone":"Zone III","category":"Assistant Security Inspector - Employment In Security Services","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":13497.75,"rate_basis":"total","basic_monthly":4500.0,"vda_monthly":8997.75,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":81},"conflict":"MWC-0020","id":"MW-05532"},
-{"state":"Andhra Pradesh","zone":"Zone III","category":"Assistant Security Inspector - Employment In Security Services","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":13247.75,"rate_basis":"total","basic_monthly":4250.0,"vda_monthly":8997.75,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":90},"conflict":"MWC-0020","id":"MW-05533"},
+{"state":"Andhra Pradesh","zone":"Zone I","category":"Assistant Security Inspector - Employment In Security Services","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":15997.75,"rate_basis":"total","basic_monthly":7000.0,"vda_monthly":8997.75,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":79},"id":"MW-05528","conflict_resolved":"MWC-0018","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-05528: same notification (2026-01-01) carries two rates: the higher monthly rate is kept. Removed MW-05529.","resolved_alternatives":[{"id":"MW-05529","mw_rate_monthly":15497.75,"basic_monthly":6500.0,"vda_monthly":8997.75,"rate_basis":"total","source":{"file_ref":4,"sheet":"Andhra Pradesh","row":88}}]},
+{"state":"Andhra Pradesh","zone":"Zone II","category":"Assistant Security Inspector - Employment In Security Services","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":14997.75,"rate_basis":"total","basic_monthly":6000.0,"vda_monthly":8997.75,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":80},"id":"MW-05530","conflict_resolved":"MWC-0019","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-05530: same notification (2026-01-01) carries two rates: the higher monthly rate is kept. Removed MW-05531.","resolved_alternatives":[{"id":"MW-05531","mw_rate_monthly":14497.75,"basic_monthly":5500.0,"vda_monthly":8997.75,"rate_basis":"total","source":{"file_ref":4,"sheet":"Andhra Pradesh","row":89}}]},
+{"state":"Andhra Pradesh","zone":"Zone III","category":"Assistant Security Inspector - Employment In Security Services","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":13497.75,"rate_basis":"total","basic_monthly":4500.0,"vda_monthly":8997.75,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":81},"id":"MW-05532","conflict_resolved":"MWC-0020","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-05532: same notification (2026-01-01) carries two rates: the higher monthly rate is kept. Removed MW-05533.","resolved_alternatives":[{"id":"MW-05533","mw_rate_monthly":13247.75,"basic_monthly":4250.0,"vda_monthly":8997.75,"rate_basis":"total","source":{"file_ref":4,"sheet":"Andhra Pradesh","row":90}}]},
 {"state":"Andhra Pradesh","zone":"Zone I","category":"Intelligence and Fire Fighting Personnel - Employment In Security Services","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":15997.75,"rate_basis":"total","basic_monthly":7000.0,"vda_monthly":8997.75,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":82},"id":"MW-05534"},
 {"state":"Andhra Pradesh","zone":"Zone II","category":"Intelligence and Fire Fighting Personnel - Employment In Security Services","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":14997.75,"rate_basis":"total","basic_monthly":6000.0,"vda_monthly":8997.75,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":83},"id":"MW-05535"},
 {"state":"Andhra Pradesh","zone":"Zone III","category":"Intelligence and Fire Fighting Personnel - Employment In Security Services","effective_from":"2026-04-01","effective_to":"2026-09-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":13497.75,"rate_basis":"total","basic_monthly":4500.0,"vda_monthly":8997.75,"source":{"file_ref":4,"sheet":"Andhra Pradesh","row":84},"id":"MW-05536"},
@@ -6942,12 +7265,9 @@
 {"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Hair cutting saloon","category":"Minimum Wages in Maharashtra | Hair cutting saloon / Unskilled","skill_category":"unskilled","effective_from":"2026-01-01","effective_to":"2026-06-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":14424.0,"rate_basis":"total","basic_monthly":6500.0,"vda_monthly":7924.0,"source":{"file_ref":4,"sheet":"Maharashtra","row":98},"also_in":[{"file_ref":1,"sheet":"Maharashtra","row":96}],"id":"MW-06339"},
 {"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Hair cutting saloon","category":"Minimum Wages in Maharashtra | Hair cutting saloon / Unskilled","skill_category":"unskilled","effective_from":"2026-01-01","effective_to":"2026-06-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":14124.0,"rate_basis":"total","basic_monthly":6200.0,"vda_monthly":7924.0,"source":{"file_ref":4,"sheet":"Maharashtra","row":98},"also_in":[{"file_ref":1,"sheet":"Maharashtra","row":96}],"id":"MW-06340"},
 {"state":"Maharashtra","zone":"Zone - III","scheduled_employment":"Hair cutting saloon","category":"Minimum Wages in Maharashtra | Hair cutting saloon / Unskilled","skill_category":"unskilled","effective_from":"2026-01-01","effective_to":"2026-06-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":13624.0,"rate_basis":"total","basic_monthly":5700.0,"vda_monthly":7924.0,"source":{"file_ref":4,"sheet":"Maharashtra","row":98},"also_in":[{"file_ref":1,"sheet":"Maharashtra","row":96}],"id":"MW-06341"},
-{"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2026-01-01","effective_to":"2026-06-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":50.0,"rate_basis":"basic only (table has no VDA/total column)","basic_monthly":50.0,"source":{"file_ref":4,"sheet":"Maharashtra","row":99},"conflict":"MWC-0021","also_in":[{"file_ref":1,"sheet":"Maharashtra","row":97}],"id":"MW-06342"},
-{"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2026-01-01","effective_to":"2026-06-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":11497.0,"rate_basis":"total","basic_monthly":6000.0,"vda_monthly":5497.0,"source":{"file_ref":4,"sheet":"Maharashtra","row":102},"conflict":"MWC-0021","also_in":[{"file_ref":1,"sheet":"Maharashtra","row":100}],"id":"MW-06343"},
-{"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2026-01-01","effective_to":"2026-06-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":51.0,"rate_basis":"basic only (table has no VDA/total column)","basic_monthly":51.0,"source":{"file_ref":4,"sheet":"Maharashtra","row":99},"conflict":"MWC-0022","also_in":[{"file_ref":1,"sheet":"Maharashtra","row":97}],"id":"MW-06344"},
-{"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2026-01-01","effective_to":"2026-06-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":12497.0,"rate_basis":"total","basic_monthly":7000.0,"vda_monthly":5497.0,"source":{"file_ref":4,"sheet":"Maharashtra","row":102},"conflict":"MWC-0022","also_in":[{"file_ref":1,"sheet":"Maharashtra","row":100}],"id":"MW-06345"},
-{"state":"Maharashtra","zone":"Zone - III","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2026-01-01","effective_to":"2026-06-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":100.0,"rate_basis":"basic only (table has no VDA/total column)","basic_monthly":100.0,"source":{"file_ref":4,"sheet":"Maharashtra","row":99},"conflict":"MWC-0023","also_in":[{"file_ref":1,"sheet":"Maharashtra","row":97}],"id":"MW-06346"},
-{"state":"Maharashtra","zone":"Zone - III","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2026-01-01","effective_to":"2026-06-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":12997.0,"rate_basis":"total","basic_monthly":7500.0,"vda_monthly":5497.0,"source":{"file_ref":4,"sheet":"Maharashtra","row":102},"conflict":"MWC-0023","also_in":[{"file_ref":1,"sheet":"Maharashtra","row":100}],"id":"MW-06347"},
+{"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2026-01-01","effective_to":"2026-06-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":11497.0,"rate_basis":"total","basic_monthly":6000.0,"vda_monthly":5497.0,"source":{"file_ref":4,"sheet":"Maharashtra","row":102},"also_in":[{"file_ref":1,"sheet":"Maharashtra","row":100}],"id":"MW-06343","conflict_resolved":"MWC-0021","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-06343: complete notified rate (rate_basis total) over a basic-only row. Removed MW-06342.","resolved_alternatives":[{"id":"MW-06342","mw_rate_monthly":50.0,"basic_monthly":50.0,"rate_basis":"basic only (table has no VDA/total column)","source":{"file_ref":4,"sheet":"Maharashtra","row":99},"also_in":[{"file_ref":1,"sheet":"Maharashtra","row":97}]}]},
+{"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2026-01-01","effective_to":"2026-06-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":12497.0,"rate_basis":"total","basic_monthly":7000.0,"vda_monthly":5497.0,"source":{"file_ref":4,"sheet":"Maharashtra","row":102},"also_in":[{"file_ref":1,"sheet":"Maharashtra","row":100}],"id":"MW-06345","conflict_resolved":"MWC-0022","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-06345: complete notified rate (rate_basis total) over a basic-only row. Removed MW-06344.","resolved_alternatives":[{"id":"MW-06344","mw_rate_monthly":51.0,"basic_monthly":51.0,"rate_basis":"basic only (table has no VDA/total column)","source":{"file_ref":4,"sheet":"Maharashtra","row":99},"also_in":[{"file_ref":1,"sheet":"Maharashtra","row":97}]}]},
+{"state":"Maharashtra","zone":"Zone - III","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2026-01-01","effective_to":"2026-06-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":12997.0,"rate_basis":"total","basic_monthly":7500.0,"vda_monthly":5497.0,"source":{"file_ref":4,"sheet":"Maharashtra","row":102},"also_in":[{"file_ref":1,"sheet":"Maharashtra","row":100}],"id":"MW-06347","conflict_resolved":"MWC-0023","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-06347: complete notified rate (rate_basis total) over a basic-only row. Removed MW-06346.","resolved_alternatives":[{"id":"MW-06346","mw_rate_monthly":100.0,"basic_monthly":100.0,"rate_basis":"basic only (table has no VDA/total column)","source":{"file_ref":4,"sheet":"Maharashtra","row":99},"also_in":[{"file_ref":1,"sheet":"Maharashtra","row":97}]}]},
 {"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Skilled","skill_category":"skilled","effective_from":"2026-01-01","effective_to":"2026-06-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":12497.0,"rate_basis":"total","basic_monthly":7000.0,"vda_monthly":5497.0,"source":{"file_ref":4,"sheet":"Maharashtra","row":100},"also_in":[{"file_ref":1,"sheet":"Maharashtra","row":98}],"id":"MW-06348"},
 {"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Skilled","skill_category":"skilled","effective_from":"2026-01-01","effective_to":"2026-06-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":13497.0,"rate_basis":"total","basic_monthly":8000.0,"vda_monthly":5497.0,"source":{"file_ref":4,"sheet":"Maharashtra","row":100},"also_in":[{"file_ref":1,"sheet":"Maharashtra","row":98}],"id":"MW-06349"},
 {"state":"Maharashtra","zone":"Zone - III","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Skilled","skill_category":"skilled","effective_from":"2026-01-01","effective_to":"2026-06-30","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":13997.0,"rate_basis":"total","basic_monthly":8500.0,"vda_monthly":5497.0,"source":{"file_ref":4,"sheet":"Maharashtra","row":100},"also_in":[{"file_ref":1,"sheet":"Maharashtra","row":98}],"id":"MW-06350"},
@@ -7923,12 +8243,9 @@
 {"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Hair cutting saloon","category":"Minimum Wages in Maharashtra | Hair cutting saloon / Unskilled","skill_category":"unskilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":14424.0,"rate_basis":"total","basic_monthly":6500.0,"vda_monthly":7924.0,"source":{"file_ref":5,"sheet":"Sheet1","row":95},"also_in":[{"file_ref":1,"sheet":"Sheet2","row":96}],"id":"MW-07449"},
 {"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Hair cutting saloon","category":"Minimum Wages in Maharashtra | Hair cutting saloon / Unskilled","skill_category":"unskilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":14124.0,"rate_basis":"total","basic_monthly":6200.0,"vda_monthly":7924.0,"source":{"file_ref":5,"sheet":"Sheet1","row":95},"also_in":[{"file_ref":1,"sheet":"Sheet2","row":96}],"id":"MW-07450"},
 {"state":"Maharashtra","zone":"Zone - III","scheduled_employment":"Hair cutting saloon","category":"Minimum Wages in Maharashtra | Hair cutting saloon / Unskilled","skill_category":"unskilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":13624.0,"rate_basis":"total","basic_monthly":5700.0,"vda_monthly":7924.0,"source":{"file_ref":5,"sheet":"Sheet1","row":95},"also_in":[{"file_ref":1,"sheet":"Sheet2","row":96}],"id":"MW-07451"},
-{"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":50.0,"rate_basis":"basic only (table has no VDA/total column)","basic_monthly":50.0,"source":{"file_ref":5,"sheet":"Sheet1","row":96},"conflict":"MWC-0153","also_in":[{"file_ref":1,"sheet":"Sheet2","row":97}],"id":"MW-07452"},
-{"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":11497.0,"rate_basis":"total","basic_monthly":6000.0,"vda_monthly":5497.0,"source":{"file_ref":5,"sheet":"Sheet1","row":99},"conflict":"MWC-0153","also_in":[{"file_ref":1,"sheet":"Sheet2","row":100}],"id":"MW-07453"},
-{"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":51.0,"rate_basis":"basic only (table has no VDA/total column)","basic_monthly":51.0,"source":{"file_ref":5,"sheet":"Sheet1","row":96},"conflict":"MWC-0154","also_in":[{"file_ref":1,"sheet":"Sheet2","row":97}],"id":"MW-07454"},
-{"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":12497.0,"rate_basis":"total","basic_monthly":7000.0,"vda_monthly":5497.0,"source":{"file_ref":5,"sheet":"Sheet1","row":99},"conflict":"MWC-0154","also_in":[{"file_ref":1,"sheet":"Sheet2","row":100}],"id":"MW-07455"},
-{"state":"Maharashtra","zone":"Zone - III","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":100.0,"rate_basis":"basic only (table has no VDA/total column)","basic_monthly":100.0,"source":{"file_ref":5,"sheet":"Sheet1","row":96},"conflict":"MWC-0155","also_in":[{"file_ref":1,"sheet":"Sheet2","row":97}],"id":"MW-07456"},
-{"state":"Maharashtra","zone":"Zone - III","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":12997.0,"rate_basis":"total","basic_monthly":7500.0,"vda_monthly":5497.0,"source":{"file_ref":5,"sheet":"Sheet1","row":99},"conflict":"MWC-0155","also_in":[{"file_ref":1,"sheet":"Sheet2","row":100}],"id":"MW-07457"},
+{"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":11497.0,"rate_basis":"total","basic_monthly":6000.0,"vda_monthly":5497.0,"source":{"file_ref":5,"sheet":"Sheet1","row":99},"also_in":[{"file_ref":1,"sheet":"Sheet2","row":100}],"id":"MW-07453","conflict_resolved":"MWC-0153","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-07453: complete notified rate (rate_basis total) over a basic-only row. Removed MW-07452.","resolved_alternatives":[{"id":"MW-07452","mw_rate_monthly":50.0,"basic_monthly":50.0,"rate_basis":"basic only (table has no VDA/total column)","source":{"file_ref":5,"sheet":"Sheet1","row":96},"also_in":[{"file_ref":1,"sheet":"Sheet2","row":97}]}]},
+{"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":12497.0,"rate_basis":"total","basic_monthly":7000.0,"vda_monthly":5497.0,"source":{"file_ref":5,"sheet":"Sheet1","row":99},"also_in":[{"file_ref":1,"sheet":"Sheet2","row":100}],"id":"MW-07455","conflict_resolved":"MWC-0154","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-07455: complete notified rate (rate_basis total) over a basic-only row. Removed MW-07454.","resolved_alternatives":[{"id":"MW-07454","mw_rate_monthly":51.0,"basic_monthly":51.0,"rate_basis":"basic only (table has no VDA/total column)","source":{"file_ref":5,"sheet":"Sheet1","row":96},"also_in":[{"file_ref":1,"sheet":"Sheet2","row":97}]}]},
+{"state":"Maharashtra","zone":"Zone - III","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Unskilled","skill_category":"unskilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":12997.0,"rate_basis":"total","basic_monthly":7500.0,"vda_monthly":5497.0,"source":{"file_ref":5,"sheet":"Sheet1","row":99},"also_in":[{"file_ref":1,"sheet":"Sheet2","row":100}],"id":"MW-07457","conflict_resolved":"MWC-0155","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-07457: complete notified rate (rate_basis total) over a basic-only row. Removed MW-07456.","resolved_alternatives":[{"id":"MW-07456","mw_rate_monthly":100.0,"basic_monthly":100.0,"rate_basis":"basic only (table has no VDA/total column)","source":{"file_ref":5,"sheet":"Sheet1","row":96},"also_in":[{"file_ref":1,"sheet":"Sheet2","row":97}]}]},
 {"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Skilled","skill_category":"skilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":12497.0,"rate_basis":"total","basic_monthly":7000.0,"vda_monthly":5497.0,"source":{"file_ref":5,"sheet":"Sheet1","row":97},"also_in":[{"file_ref":1,"sheet":"Sheet2","row":98}],"id":"MW-07458"},
 {"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Skilled","skill_category":"skilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":13497.0,"rate_basis":"total","basic_monthly":8000.0,"vda_monthly":5497.0,"source":{"file_ref":5,"sheet":"Sheet1","row":97},"also_in":[{"file_ref":1,"sheet":"Sheet2","row":98}],"id":"MW-07459"},
 {"state":"Maharashtra","zone":"Zone - III","scheduled_employment":"Handlooms Industry","category":"Minimum Wages in Maharashtra | Handlooms Industry / Skilled","skill_category":"skilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"sheet text","mw_rate_monthly":13997.0,"rate_basis":"total","basic_monthly":8500.0,"vda_monthly":5497.0,"source":{"file_ref":5,"sheet":"Sheet1","row":97},"also_in":[{"file_ref":1,"sheet":"Sheet2","row":98}],"id":"MW-07460"},
@@ -8559,10 +8876,8 @@
 {"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Power Looms","category":"Power Looms / Semi skilled","skill_category":"semi_skilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":16982.0,"rate_basis":"total","basic_monthly":9500.0,"vda_monthly":7482.0,"source":{"file_ref":5,"sheet":"Sheet2","row":142},"id":"MW-08103"},
 {"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Power Looms","category":"Power Looms / Semi skilled","skill_category":"semi_skilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":16482.0,"rate_basis":"total","basic_monthly":9000.0,"vda_monthly":7482.0,"source":{"file_ref":5,"sheet":"Sheet2","row":142},"id":"MW-08104"},
 {"state":"Maharashtra","zone":"Zone - III","scheduled_employment":"Power Looms","category":"Power Looms / Semi skilled","skill_category":"semi_skilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":15482.0,"rate_basis":"total","basic_monthly":8000.0,"vda_monthly":7482.0,"source":{"file_ref":5,"sheet":"Sheet2","row":142},"id":"MW-08105"},
-{"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Schedule of Employment","category":"Schedule of Employment / Unskilled","skill_category":"unskilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":16482.0,"rate_basis":"total","basic_monthly":9000.0,"vda_monthly":7482.0,"source":{"file_ref":5,"sheet":"Sheet2","row":148},"conflict":"MWC-0174","id":"MW-08106"},
-{"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Schedule of Employment","category":"Schedule of Employment / Unskilled","skill_category":"unskilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":5512.0,"rate_basis":"total","basic_monthly":5320.0,"vda_monthly":192.0,"source":{"file_ref":5,"sheet":"Sheet2","row":226},"conflict":"MWC-0174","id":"MW-08107"},
-{"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Schedule of Employment","category":"Schedule of Employment / Unskilled","skill_category":"unskilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":15982.0,"rate_basis":"total","basic_monthly":8500.0,"vda_monthly":7482.0,"source":{"file_ref":5,"sheet":"Sheet2","row":148},"conflict":"MWC-0175","id":"MW-08108"},
-{"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Schedule of Employment","category":"Schedule of Employment / Unskilled","skill_category":"unskilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":5182.0,"rate_basis":"total","basic_monthly":4990.0,"vda_monthly":192.0,"source":{"file_ref":5,"sheet":"Sheet2","row":226},"conflict":"MWC-0175","id":"MW-08109"},
+{"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Schedule of Employment","category":"Schedule of Employment / Unskilled","skill_category":"unskilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":16482.0,"rate_basis":"total","basic_monthly":9000.0,"vda_monthly":7482.0,"source":{"file_ref":5,"sheet":"Sheet2","row":148},"id":"MW-08106","conflict_resolved":"MWC-0174","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-08106: same notification (2026-07-01) carries two rates: the higher monthly rate is kept. Removed MW-08107.","resolved_alternatives":[{"id":"MW-08107","mw_rate_monthly":5512.0,"basic_monthly":5320.0,"vda_monthly":192.0,"rate_basis":"total","source":{"file_ref":5,"sheet":"Sheet2","row":226}}]},
+{"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Schedule of Employment","category":"Schedule of Employment / Unskilled","skill_category":"unskilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":15982.0,"rate_basis":"total","basic_monthly":8500.0,"vda_monthly":7482.0,"source":{"file_ref":5,"sheet":"Sheet2","row":148},"id":"MW-08108","conflict_resolved":"MWC-0175","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-08108: same notification (2026-07-01) carries two rates: the higher monthly rate is kept. Removed MW-08109.","resolved_alternatives":[{"id":"MW-08109","mw_rate_monthly":5182.0,"basic_monthly":4990.0,"vda_monthly":192.0,"rate_basis":"total","source":{"file_ref":5,"sheet":"Sheet2","row":226}}]},
 {"state":"Maharashtra","zone":"Zone - III","scheduled_employment":"Schedule of Employment","category":"Schedule of Employment / Unskilled","skill_category":"unskilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":14982.0,"rate_basis":"total","basic_monthly":7500.0,"vda_monthly":7482.0,"source":{"file_ref":5,"sheet":"Sheet2","row":148},"id":"MW-08110"},
 {"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Premises for Buffaloes or","category":"Premises for Buffaloes or / Skilled","skill_category":"skilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":15600.0,"rate_basis":"total","basic_monthly":9400.0,"vda_monthly":6200.0,"source":{"file_ref":5,"sheet":"Sheet2","row":149},"id":"MW-08111"},
 {"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Premises for Buffaloes or","category":"Premises for Buffaloes or / Skilled","skill_category":"skilled","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":14800.0,"rate_basis":"total","basic_monthly":8600.0,"vda_monthly":6200.0,"source":{"file_ref":5,"sheet":"Sheet2","row":149},"id":"MW-08112"},
@@ -8707,10 +9022,8 @@
 {"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Making) Manufacturing","category":"Making) Manufacturing / Sorters","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":5372.0,"rate_basis":"total","basic_monthly":5180.0,"vda_monthly":192.0,"source":{"file_ref":5,"sheet":"Sheet2","row":206},"id":"MW-08251"},
 {"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Making) Manufacturing","category":"Making) Manufacturing / Checkers","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":5792.0,"rate_basis":"total","basic_monthly":5600.0,"vda_monthly":192.0,"source":{"file_ref":5,"sheet":"Sheet2","row":207},"id":"MW-08252"},
 {"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Making) Manufacturing","category":"Making) Manufacturing / Checkers","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":5372.0,"rate_basis":"total","basic_monthly":5180.0,"vda_monthly":192.0,"source":{"file_ref":5,"sheet":"Sheet2","row":207},"id":"MW-08253"},
-{"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Making) Manufacturing","category":"Making) Manufacturing / Tobacco","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":5792.0,"rate_basis":"total","basic_monthly":5600.0,"vda_monthly":192.0,"source":{"file_ref":5,"sheet":"Sheet2","row":208},"conflict":"MWC-0176","also_in":[{"file_ref":5,"sheet":"Sheet2","row":209}],"id":"MW-08254"},
-{"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Making) Manufacturing","category":"Making) Manufacturing / Tobacco","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":7332.0,"rate_basis":"total","basic_monthly":7140.0,"vda_monthly":192.0,"source":{"file_ref":5,"sheet":"Sheet2","row":220},"conflict":"MWC-0176","id":"MW-08255"},
-{"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Making) Manufacturing","category":"Making) Manufacturing / Tobacco","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":5372.0,"rate_basis":"total","basic_monthly":5180.0,"vda_monthly":192.0,"source":{"file_ref":5,"sheet":"Sheet2","row":208},"conflict":"MWC-0177","also_in":[{"file_ref":5,"sheet":"Sheet2","row":209}],"id":"MW-08256"},
-{"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Making) Manufacturing","category":"Making) Manufacturing / Tobacco","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":7192.0,"rate_basis":"total","basic_monthly":7000.0,"vda_monthly":192.0,"source":{"file_ref":5,"sheet":"Sheet2","row":220},"conflict":"MWC-0177","id":"MW-08257"},
+{"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Making) Manufacturing","category":"Making) Manufacturing / Tobacco","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":7332.0,"rate_basis":"total","basic_monthly":7140.0,"vda_monthly":192.0,"source":{"file_ref":5,"sheet":"Sheet2","row":220},"id":"MW-08255","conflict_resolved":"MWC-0176","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-08255: same notification (2026-07-01) carries two rates: the higher monthly rate is kept. Removed MW-08254.","resolved_alternatives":[{"id":"MW-08254","mw_rate_monthly":5792.0,"basic_monthly":5600.0,"vda_monthly":192.0,"rate_basis":"total","source":{"file_ref":5,"sheet":"Sheet2","row":208},"also_in":[{"file_ref":5,"sheet":"Sheet2","row":209}]}]},
+{"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Making) Manufacturing","category":"Making) Manufacturing / Tobacco","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":7192.0,"rate_basis":"total","basic_monthly":7000.0,"vda_monthly":192.0,"source":{"file_ref":5,"sheet":"Sheet2","row":220},"id":"MW-08257","conflict_resolved":"MWC-0177","resolution":"Resolved 11 Dec 2026 on Pratik's decision (latest official notification; no duplicate rate). Kept MW-08257: same notification (2026-07-01) carries two rates: the higher monthly rate is kept. Removed MW-08256.","resolved_alternatives":[{"id":"MW-08256","mw_rate_monthly":5372.0,"basic_monthly":5180.0,"vda_monthly":192.0,"rate_basis":"total","source":{"file_ref":5,"sheet":"Sheet2","row":208},"also_in":[{"file_ref":5,"sheet":"Sheet2","row":209}]}]},
 {"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Making) Manufacturing","category":"Making) Manufacturing / Other","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":5792.0,"rate_basis":"total","basic_monthly":5600.0,"vda_monthly":192.0,"source":{"file_ref":5,"sheet":"Sheet2","row":210},"id":"MW-08258"},
 {"state":"Maharashtra","zone":"Zone - II","scheduled_employment":"Making) Manufacturing","category":"Making) Manufacturing / Other","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":5372.0,"rate_basis":"total","basic_monthly":5180.0,"vda_monthly":192.0,"source":{"file_ref":5,"sheet":"Sheet2","row":210},"id":"MW-08259"},
 {"state":"Maharashtra","zone":"Zone - I","scheduled_employment":"Making) Manufacturing","category":"Making) Manufacturing / Bhattiwalas","effective_from":"2026-07-01","effective_to":"2026-12-31","effective_to_basis":"frequency: half-yearly","effective_from_basis":"folder half-year","mw_rate_monthly":6139.0,"rate_basis":"total","basic_monthly":5947.0,"vda_monthly":192.0,"source":{"file_ref":5,"sheet":"Sheet2","row":211},"id":"MW-08260"},

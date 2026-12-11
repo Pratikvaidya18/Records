@@ -3573,6 +3573,16 @@
   "xlsx_sha256": "aa698f530c564ab151731b8f91639801b3b3035567ec1a08073c7cbba4189459",
   "missing": 231
  },
+ "karma-lc-gujarat-code-wages-ix-attendance-register-cum-muster-roll@loc-blr": {
+  "html_sha256": "caa18f46a16b14e6d976629a73b187a082b9d325b14e1f50005bdf3e133edc6e",
+  "xlsx_sha256": "18480421b823764fcb2a4f14207c5dc881b428d6fc266fd7de88eb12eecdfcf7",
+  "missing": 642
+ },
+ "karma-lc-gujarat-code-wages-ix-attendance-register-cum-muster-roll@loc-mum": {
+  "html_sha256": "cd391579686beb5f2ccbc1e50f72c1aec681d961be8f0d4f772d36f811de7243",
+  "xlsx_sha256": "db6438620fb1b51ac236e5a6f337b751f110110a76df0d6ae6721124d5a6b10c",
+  "missing": 642
+ },
  "karma-lc-gujarat-code-wages-v-wage-slip@loc-blr": {
   "html_sha256": "364a119e55ba071eb2218d687ef9524e5e164f2ec373180ebb7bcdde4d929f3e",
   "xlsx_sha256": "90a1652b9266d26fd89f9a80687330b3c02426c457f7d846d9cf7fc75765e11d",

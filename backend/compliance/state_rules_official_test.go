@@ -22,6 +22,8 @@ func TestOfficialStateRulesFinal(t *testing.T) {
 		gjIV   = "karma-lc-gujarat-code-wages-iv-employee-register"
 		gjI    = "karma-lc-gujarat-code-wages-i-register-of-wages-overtime-fine"
 		gjV    = "karma-lc-gujarat-code-wages-v-wage-slip"
+		gjIX   = "karma-lc-gujarat-code-wages-ix-attendance-register-cum-muster-roll"
+		cIX    = "karma-lc-central-code-wages-ix-attendance-register-cum-muster-roll"
 		mhXX   = "karma-lc-maharashtra-code-ss-x-register-of-women-employees"
 		mhDraf = "karma-lc-maharashtra-code-wages-vii-register-of-attendance-wages-etc"
 	)
@@ -35,14 +37,16 @@ func TestOfficialStateRulesFinal(t *testing.T) {
 		t.Errorf("Central XXII listed beside the Gujarat final form: %+v", m[cXXII])
 	}
 	// Gujarat wages: Forms I, IV and V (rules 42 and 43) replace the Central
-	// wages set. The rules prescribe no attendance-cum-muster, so Central
-	// Form IX is not kept beside them. OSH still has no state sheet.
-	for _, id := range []string{gjI, gjIV, gjV} {
+	// wages set. The rules prescribe no attendance-cum-muster; Pratik decided
+	// on 11 Dec 2026 (O-09) to include Form IX, so the Gujarat Form IX (Central
+	// Form IX layout) prints and Central IX is not kept beside it. OSH still
+	// has no state sheet.
+	for _, id := range []string{gjI, gjIV, gjV, gjIX} {
 		if !applicable(m, id) || !strings.HasPrefix(m[id].Reason, "State final: Gujarat code_wages") {
 			t.Errorf("GJ %s: %+v", id, m[id])
 		}
 	}
-	for _, id := range []string{cWages, cEmp, cSlip} {
+	for _, id := range []string{cWages, cEmp, cSlip, cIX} {
 		if a, ok := m[id]; ok && a.State == "applicable" {
 			t.Errorf("Central %s beside the Gujarat wages set: %+v", id, a)
 		}

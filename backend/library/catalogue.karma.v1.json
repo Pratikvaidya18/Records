@@ -74137,6 +74137,811 @@
         "English only: the notification asks for a Gujarati version to be published separately; that text was not in the English Gazette PDF read."
       ],
       "rules_status": "final"
+    },
+    {
+      "id": "karma-lc-gujarat-code-wages-ix-attendance-register-cum-muster-roll",
+      "act": "Code on Wages, 2019",
+      "act_code": "code_wages",
+      "state": "Gujarat",
+      "form_code": "Form IX",
+      "title": "ATTENDANCE REGISTER CUM MUSTER ROLL",
+      "rule_ref": "(Central Form IX layout; not prescribed by the Gujarat Rules)",
+      "regime": "labour_code",
+      "kind": "register",
+      "frequency": "monthly",
+      "language": "en",
+      "establishment_types": [
+        "shop",
+        "commercial",
+        "factory",
+        "contractor_site",
+        "bocw_site"
+      ],
+      "inspections": [
+        "labour"
+      ],
+      "source": {
+        "path": "karma_registers_v1/02_Labour_Codes_from_21-11-2025/Code_on_Wages_2019/Central/Central_CoW_registers_forms.xlsx",
+        "sha256": "b7c2b98bf1ce2e9cb221df3ecd346707f70090a4707ef527d5fdb2ab434db44e",
+        "type": "xlsx",
+        "sheet": "IX ATTENDANCE REGISTER CUM MUST",
+        "origin": "karma_pack_v1"
+      },
+      "columns": [
+        {
+          "key": "c01",
+          "label": "Sl. No.",
+          "group": "",
+          "number": "(1)",
+          "binding": "calc.serial",
+          "confidence": 0.9,
+          "cell": "A12",
+          "col": 1
+        },
+        {
+          "key": "c02",
+          "label": "Employee Code",
+          "group": "",
+          "number": "(2)",
+          "binding": "emp.code",
+          "confidence": 0.9,
+          "cell": "B12",
+          "col": 2
+        },
+        {
+          "key": "c03",
+          "label": "Name",
+          "group": "",
+          "number": "(3)",
+          "binding": "emp.name",
+          "confidence": 0.9,
+          "cell": "C12",
+          "col": 3
+        },
+        {
+          "key": "c04",
+          "label": "Designation",
+          "group": "",
+          "number": "(4)",
+          "binding": "emp.designation",
+          "confidence": 0.9,
+          "cell": "D12",
+          "col": 4
+        },
+        {
+          "key": "c05",
+          "label": "Shift",
+          "group": "",
+          "number": "(5)",
+          "binding": "month.shift",
+          "confidence": 0.9,
+          "cell": "E12",
+          "col": 5
+        },
+        {
+          "key": "c06",
+          "label": "Place of work/Section/Department",
+          "group": "",
+          "number": "(6)",
+          "binding": "emp.department",
+          "confidence": 0.6,
+          "cell": "F12",
+          "col": 6
+        },
+        {
+          "key": "c07",
+          "label": "1 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:1",
+          "confidence": 0.9,
+          "cell": "G13",
+          "col": 7
+        },
+        {
+          "key": "c08",
+          "label": "1 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:1",
+          "confidence": 0.9,
+          "cell": "H13",
+          "col": 8
+        },
+        {
+          "key": "c09",
+          "label": "2 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:2",
+          "confidence": 0.9,
+          "cell": "I13",
+          "col": 9
+        },
+        {
+          "key": "c10",
+          "label": "2 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:2",
+          "confidence": 0.9,
+          "cell": "J13",
+          "col": 10
+        },
+        {
+          "key": "c11",
+          "label": "3 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:3",
+          "confidence": 0.9,
+          "cell": "K13",
+          "col": 11
+        },
+        {
+          "key": "c12",
+          "label": "3 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:3",
+          "confidence": 0.9,
+          "cell": "L13",
+          "col": 12
+        },
+        {
+          "key": "c13",
+          "label": "4 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:4",
+          "confidence": 0.9,
+          "cell": "M13",
+          "col": 13
+        },
+        {
+          "key": "c14",
+          "label": "4 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:4",
+          "confidence": 0.9,
+          "cell": "N13",
+          "col": 14
+        },
+        {
+          "key": "c15",
+          "label": "5 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:5",
+          "confidence": 0.9,
+          "cell": "O13",
+          "col": 15
+        },
+        {
+          "key": "c16",
+          "label": "5 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:5",
+          "confidence": 0.9,
+          "cell": "P13",
+          "col": 16
+        },
+        {
+          "key": "c17",
+          "label": "6 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:6",
+          "confidence": 0.9,
+          "cell": "Q13",
+          "col": 17
+        },
+        {
+          "key": "c18",
+          "label": "6 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:6",
+          "confidence": 0.9,
+          "cell": "R13",
+          "col": 18
+        },
+        {
+          "key": "c19",
+          "label": "7 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:7",
+          "confidence": 0.9,
+          "cell": "S13",
+          "col": 19
+        },
+        {
+          "key": "c20",
+          "label": "7 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:7",
+          "confidence": 0.9,
+          "cell": "T13",
+          "col": 20
+        },
+        {
+          "key": "c21",
+          "label": "8 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:8",
+          "confidence": 0.9,
+          "cell": "U13",
+          "col": 21
+        },
+        {
+          "key": "c22",
+          "label": "8 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:8",
+          "confidence": 0.9,
+          "cell": "V13",
+          "col": 22
+        },
+        {
+          "key": "c23",
+          "label": "9 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:9",
+          "confidence": 0.9,
+          "cell": "W13",
+          "col": 23
+        },
+        {
+          "key": "c24",
+          "label": "9 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:9",
+          "confidence": 0.9,
+          "cell": "X13",
+          "col": 24
+        },
+        {
+          "key": "c25",
+          "label": "10 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:10",
+          "confidence": 0.9,
+          "cell": "Y13",
+          "col": 25
+        },
+        {
+          "key": "c26",
+          "label": "10 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:10",
+          "confidence": 0.9,
+          "cell": "Z13",
+          "col": 26
+        },
+        {
+          "key": "c27",
+          "label": "11 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:11",
+          "confidence": 0.9,
+          "cell": "AA13",
+          "col": 27
+        },
+        {
+          "key": "c28",
+          "label": "11 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:11",
+          "confidence": 0.9,
+          "cell": "AB13",
+          "col": 28
+        },
+        {
+          "key": "c29",
+          "label": "12 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:12",
+          "confidence": 0.9,
+          "cell": "AC13",
+          "col": 29
+        },
+        {
+          "key": "c30",
+          "label": "12 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:12",
+          "confidence": 0.9,
+          "cell": "AD13",
+          "col": 30
+        },
+        {
+          "key": "c31",
+          "label": "13 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:13",
+          "confidence": 0.9,
+          "cell": "AE13",
+          "col": 31
+        },
+        {
+          "key": "c32",
+          "label": "13 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:13",
+          "confidence": 0.9,
+          "cell": "AF13",
+          "col": 32
+        },
+        {
+          "key": "c33",
+          "label": "14 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:14",
+          "confidence": 0.9,
+          "cell": "AG13",
+          "col": 33
+        },
+        {
+          "key": "c34",
+          "label": "14 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:14",
+          "confidence": 0.9,
+          "cell": "AH13",
+          "col": 34
+        },
+        {
+          "key": "c35",
+          "label": "15 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:15",
+          "confidence": 0.9,
+          "cell": "AI13",
+          "col": 35
+        },
+        {
+          "key": "c36",
+          "label": "15 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:15",
+          "confidence": 0.9,
+          "cell": "AJ13",
+          "col": 36
+        },
+        {
+          "key": "c37",
+          "label": "16 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:16",
+          "confidence": 0.9,
+          "cell": "AK13",
+          "col": 37
+        },
+        {
+          "key": "c38",
+          "label": "16 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:16",
+          "confidence": 0.9,
+          "cell": "AL13",
+          "col": 38
+        },
+        {
+          "key": "c39",
+          "label": "17 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:17",
+          "confidence": 0.9,
+          "cell": "AM13",
+          "col": 39
+        },
+        {
+          "key": "c40",
+          "label": "17 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:17",
+          "confidence": 0.9,
+          "cell": "AN13",
+          "col": 40
+        },
+        {
+          "key": "c41",
+          "label": "18 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:18",
+          "confidence": 0.9,
+          "cell": "AO13",
+          "col": 41
+        },
+        {
+          "key": "c42",
+          "label": "18 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:18",
+          "confidence": 0.9,
+          "cell": "AP13",
+          "col": 42
+        },
+        {
+          "key": "c43",
+          "label": "19 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:19",
+          "confidence": 0.9,
+          "cell": "AQ13",
+          "col": 43
+        },
+        {
+          "key": "c44",
+          "label": "19 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:19",
+          "confidence": 0.9,
+          "cell": "AR13",
+          "col": 44
+        },
+        {
+          "key": "c45",
+          "label": "20 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:20",
+          "confidence": 0.9,
+          "cell": "AS13",
+          "col": 45
+        },
+        {
+          "key": "c46",
+          "label": "20 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:20",
+          "confidence": 0.9,
+          "cell": "AT13",
+          "col": 46
+        },
+        {
+          "key": "c47",
+          "label": "21 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:21",
+          "confidence": 0.9,
+          "cell": "AU13",
+          "col": 47
+        },
+        {
+          "key": "c48",
+          "label": "21 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:21",
+          "confidence": 0.9,
+          "cell": "AV13",
+          "col": 48
+        },
+        {
+          "key": "c49",
+          "label": "22 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:22",
+          "confidence": 0.9,
+          "cell": "AW13",
+          "col": 49
+        },
+        {
+          "key": "c50",
+          "label": "22 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:22",
+          "confidence": 0.9,
+          "cell": "AX13",
+          "col": 50
+        },
+        {
+          "key": "c51",
+          "label": "23 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:23",
+          "confidence": 0.9,
+          "cell": "AY13",
+          "col": 51
+        },
+        {
+          "key": "c52",
+          "label": "23 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:23",
+          "confidence": 0.9,
+          "cell": "AZ13",
+          "col": 52
+        },
+        {
+          "key": "c53",
+          "label": "24 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:24",
+          "confidence": 0.9,
+          "cell": "BA13",
+          "col": 53
+        },
+        {
+          "key": "c54",
+          "label": "24 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:24",
+          "confidence": 0.9,
+          "cell": "BB13",
+          "col": 54
+        },
+        {
+          "key": "c55",
+          "label": "25 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:25",
+          "confidence": 0.9,
+          "cell": "BC13",
+          "col": 55
+        },
+        {
+          "key": "c56",
+          "label": "25 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:25",
+          "confidence": 0.9,
+          "cell": "BD13",
+          "col": 56
+        },
+        {
+          "key": "c57",
+          "label": "26 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:26",
+          "confidence": 0.9,
+          "cell": "BE13",
+          "col": 57
+        },
+        {
+          "key": "c58",
+          "label": "26 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:26",
+          "confidence": 0.9,
+          "cell": "BF13",
+          "col": 58
+        },
+        {
+          "key": "c59",
+          "label": "27 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:27",
+          "confidence": 0.9,
+          "cell": "BG13",
+          "col": 59
+        },
+        {
+          "key": "c60",
+          "label": "27 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:27",
+          "confidence": 0.9,
+          "cell": "BH13",
+          "col": 60
+        },
+        {
+          "key": "c61",
+          "label": "28 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:28",
+          "confidence": 0.9,
+          "cell": "BI13",
+          "col": 61
+        },
+        {
+          "key": "c62",
+          "label": "28 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:28",
+          "confidence": 0.9,
+          "cell": "BJ13",
+          "col": 62
+        },
+        {
+          "key": "c63",
+          "label": "29 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:29",
+          "confidence": 0.9,
+          "cell": "BK13",
+          "col": 63
+        },
+        {
+          "key": "c64",
+          "label": "29 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:29",
+          "confidence": 0.9,
+          "cell": "BL13",
+          "col": 64
+        },
+        {
+          "key": "c65",
+          "label": "30 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:30",
+          "confidence": 0.9,
+          "cell": "BM13",
+          "col": 65
+        },
+        {
+          "key": "c66",
+          "label": "30 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:30",
+          "confidence": 0.9,
+          "cell": "BN13",
+          "col": 66
+        },
+        {
+          "key": "c67",
+          "label": "31 In",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.in:31",
+          "confidence": 0.9,
+          "cell": "BO13",
+          "col": 67
+        },
+        {
+          "key": "c68",
+          "label": "31 Out",
+          "group": "Date and Time of attendance",
+          "number": "(7)",
+          "binding": "att.out:31",
+          "confidence": 0.9,
+          "cell": "BP13",
+          "col": 68
+        },
+        {
+          "key": "c69",
+          "label": "Total number of days worked",
+          "group": "",
+          "number": "(8)",
+          "binding": "month.days_worked",
+          "confidence": 0.9,
+          "cell": "BQ12",
+          "col": 69
+        },
+        {
+          "key": "c70",
+          "label": "Total number of overtime hours worked",
+          "group": "",
+          "number": "(9)",
+          "binding": "month.ot_hours",
+          "confidence": 0.9,
+          "cell": "BR12",
+          "col": 70
+        },
+        {
+          "key": "c71",
+          "label": "Brief details of tour or assignment outside the work place, if any",
+          "group": "",
+          "number": "(10)",
+          "binding": "month.tour_details",
+          "confidence": 0.9,
+          "cell": "BS12",
+          "col": 71
+        },
+        {
+          "key": "c72",
+          "label": "Signature of Register keeper*",
+          "group": "",
+          "number": "(11)",
+          "binding": "sign.employer",
+          "confidence": 0.9,
+          "cell": "BT12",
+          "col": 72
+        }
+      ],
+      "header_fields": [
+        {
+          "label": "Name of the Establishment",
+          "binding": "loc.establishment",
+          "cell": "A6"
+        },
+        {
+          "label": "Name of the Employer",
+          "binding": "org.name",
+          "cell": "A7"
+        },
+        {
+          "label": "Name of the Owner",
+          "binding": "org.name",
+          "cell": "A8"
+        },
+        {
+          "label": "Registration No. of the establishment (LIN)",
+          "binding": "loc.registrations.lin",
+          "cell": "A9"
+        },
+        {
+          "label": "For the Month of",
+          "binding": "calc.period",
+          "cell": "A10"
+        }
+      ],
+      "title_lines": [
+        "FORM IX",
+        "ATTENDANCE REGISTER CUM MUSTER ROLL",
+        "Code on Wages (Gujarat) Rules, 2021",
+        "Under: Code on Wages, 2019 | Gujarat | Applicable: 21-11-2025"
+      ],
+      "footer_lines": [
+        "Note: *Required in case register is maintained physically. Gazette also has a 'Signature' row under each day.",
+        "Note: The Gujarat Rules prescribe Forms I, IV and V only; this attendance register-cum-muster roll uses the Central Form IX layout and is included for Gujarat on the owner's decision of 11 Dec 2026.",
+        "Ref: Code on Wages (Gujarat) Rules, 2021, Notification No. KHR/2021/128/LVD/10/2020/555709/M(2) dated 5 Oct 2021 (Gujarat Govt Gazette Ex. Part I-L)"
+      ],
+      "orientation": "landscape",
+      "header_rows": [
+        12,
+        13,
+        14
+      ],
+      "data_start_row": 15,
+      "status": "source_format",
+      "source_status": "Columns per the Central Form IX; included for Gujarat on the owner's decision",
+      "preferred": true,
+      "notes": [
+        "State final rules, verified against the Gazette text: Code on Wages (Gujarat) Rules, 2021, Notification No. KHR/2021/128/LVD/10/2020/555709/M(2) dated 5 Oct 2021 (Gujarat Govt Gazette Ex. Part I-L) (Gazette copy sha256 57d4d4123d5107c4906c8e10ca9fa5fca08559236fc50d1c73b41ff47cfce416); the Gazette prescribes no attendance-cum-muster form. The Gujarat Rules prescribe Forms I, IV and V only; this attendance register-cum-muster roll uses the Central Form IX layout and is included for Gujarat on the owner's decision of 11 Dec 2026.",
+        "Items, order and numbering are the same as the Code on Wages (Central) Rules 2026 Form IX; columns and layout copied from that entry."
+      ],
+      "rules_status": "final"
     }
   ]
 }

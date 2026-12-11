@@ -38,7 +38,11 @@ The copies read are kept outside the repo, on the build box at
   V (wage slip, rule 43). All three are in the library, rebuilt from the
   English Gazette PDF, rules status final. From November 2025 they replace
   the Central wages set. The rules do not prescribe a separate
-  attendance-cum-muster, so Central Form IX is not selected for Gujarat.
+  attendance-cum-muster. Pratik decided on 11 Dec 2026 (E2E O-09) to include
+  Form IX for Gujarat: `tools/catalogue/gujarat_form_ix.py` adds a Gujarat
+  Form IX with the Central Form IX columns and layout and a note that the
+  Gujarat Rules do not themselves prescribe it; Central Form IX is not
+  selected beside it.
   The notification asks for a Gujarati version; that text was not in the
   English PDF, so the sheets stay English.
 - **Maharashtra Wages:** the rules prescribe Forms I, IV, IX and V (rules
