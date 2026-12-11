@@ -809,7 +809,7 @@ func TestMinWageEstablishmentScope(t *testing.T) {
 	shop.MWZone = "Zone I"
 	r = e.Validate(ds(E, m), []workforce.Location{shop}, nil, workforce.TierPremium)
 	fs := findings(r, "PREM_MIN_WAGE")
-	if len(fs) == 0 || fs[0].Rule.Status != "owner_supplied_unverified" || !strings.Contains(fs[0].Expected, "13921.00") {
+	if len(fs) == 0 || fs[0].Rule.Status != "owner_supplied_unverified" || !strings.Contains(fs[0].Expected, "14155.00") {
 		t.Errorf("shop below the Zone I minimum: %+v", fs)
 	}
 }

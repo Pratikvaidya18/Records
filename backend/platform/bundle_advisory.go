@@ -30,6 +30,7 @@ import (
 	"strings"
 	"time"
 
+	"interim-registers/compliance"
 	"interim-registers/render"
 	"interim-registers/workforce"
 )
@@ -483,9 +484,8 @@ func advisoryMetaLine(meta bundleAdvisoryMeta, regime string) string {
 	if meta.Org != "" {
 		parts = append(parts, meta.Org)
 	}
-	if meta.BundleID != "" {
-		parts = append(parts, "bundle "+meta.BundleID)
-	}
+	// E2E e683c0d item 7: the internal bundle id is not printed; the report
+	// travels inside the bundle it describes.
 	if meta.Period != "" {
 		parts = append(parts, "wage period "+meta.Period)
 	}
@@ -531,10 +531,9 @@ func findingHead(f bundleAdvisoryFinding) string {
 	if sev == "" {
 		sev = "unspecified"
 	}
-	head := strings.TrimSpace(f.Check)
-	if head == "" {
-		head = "Finding"
-	}
+	// E2E e683c0d item 7: the heading is the check's plain title. The
+	// internal rule code (COMP-036, INTE-002 ...) is not printed.
+	head := advisoryCheckTitle(f.Check)
 	head += " · " + sev
 	if f.Withholds {
 		head += " · withholds the register"
@@ -543,6 +542,23 @@ func findingHead(f bundleAdvisoryFinding) string {
 		head += " · employee " + f.Employee
 	}
 	return head
+}
+
+// advisoryCheckTitle is the catalogue title of a check, without its code.
+// An unknown check prints as "Finding", never as its code.
+func advisoryCheckTitle(code string) string {
+	code = strings.TrimSpace(code)
+	if code != "" {
+		for _, r := range compliance.Rules().Rules {
+			if r.ID != code && r.Code() != code && r.LegacyCode != code {
+				continue
+			}
+			if t := strings.TrimSpace(r.Title); t != "" {
+				return t
+			}
+		}
+	}
+	return "Finding"
 }
 
 func findingDetail(f bundleAdvisoryFinding) string {
@@ -899,8 +915,15 @@ func (s *Server) handleBundleAdvisoryPDF(w http.ResponseWriter, r *http.Request,
 	if !bundleInScope(a, b) {
 		return errNotFoundAPI
 	}
+	if b.Status == "failed" && s.bundleWithheld(b) {
+		// E2E e683c0d item 6: every register was withheld by a statutory
+		// check (INTE-002). No register was delivered, so there is no ZIP,
+		// approval or download charge; the advisory that explains the
+		// withhold is printed now from the same checks.
+		return s.writeAdvisoryPDFNow(w, r, b)
+	}
 	if b.ZipSHA256 == "" || (b.Status != "done" && b.Status != "partial") {
-		return errf(http.StatusConflict, "bundle_not_ready", "bundle is %s; the advisory is available when the bundle is done or partial", b.Status)
+		return errf(http.StatusConflict, "bundle_not_ready", "bundle is %s; the advisory is available when the bundle is done or partial, or when the registers were withheld by a statutory check", b.Status)
 	}
 	if _, e := s.requireApprovedDownload(a, b); e != nil {
 		return e
@@ -917,30 +940,66 @@ func (s *Server) handleBundleAdvisoryPDF(w http.ResponseWriter, r *http.Request,
 		return errf(http.StatusInternalServerError, "integrity", "the bundle archive could not be read")
 	}
 	if !ok {
-		vs, ready := s.validationSummary(b)
-		if !ready {
-			return errf(http.StatusUnprocessableEntity, "no_summary", "the mandatory summary for this bundle could not be prepared")
-		}
-		pdf, err = s.bundleAdvisoryPDF(r.Context(), b, vs)
-		if err != nil {
-			if errors.Is(err, errAdvisoryPrinterBusy) {
-				w.Header().Set("Retry-After", "5")
-				return errf(http.StatusTooManyRequests, "renderer_busy", "the PDF printer is busy; try again in a few seconds")
-			}
-			var be *render.BlockedError
-			if errors.As(err, &be) {
-				return errf(http.StatusServiceUnavailable, "pdf_engine_unavailable", "PDF printing is not configured on this server; the mandatory summary is in validation-summary.json inside the bundle")
-			}
-			return errf(http.StatusInternalServerError, "print_failed", "the advisory could not be printed: %s", truncate(err.Error(), 200))
+		var ae *apiError
+		if pdf, ae = s.printAdvisoryNow(r, w, b); ae != nil {
+			return ae
 		}
 	}
 	if e := s.chargeDownload(a, b.ID); e != nil {
 		return e
 	}
+	writeAdvisoryPDF(w, pdf)
+	return nil
+}
+
+// bundleWithheld: the bundle failed because a statutory check withholds
+// its registers (the decision registerBlockDecision makes).
+func (s *Server) bundleWithheld(b Bundle) bool {
+	if b.Request.PrintAnyway {
+		return false
+	}
+	for _, blk := range s.bundleChecks(b).blocks {
+		if blockWithholds(blk) {
+			return true
+		}
+	}
+	return false
+}
+
+// printAdvisoryNow prints the advisory from the bundle scope's checks.
+func (s *Server) printAdvisoryNow(r *http.Request, w http.ResponseWriter, b Bundle) ([]byte, *apiError) {
+	vs, ready := s.validationSummary(b)
+	if !ready {
+		return nil, errf(http.StatusUnprocessableEntity, "no_summary", "the mandatory summary for this bundle could not be prepared")
+	}
+	pdf, err := s.bundleAdvisoryPDF(r.Context(), b, vs)
+	if err != nil {
+		if errors.Is(err, errAdvisoryPrinterBusy) {
+			w.Header().Set("Retry-After", "5")
+			return nil, errf(http.StatusTooManyRequests, "renderer_busy", "the PDF printer is busy; try again in a few seconds")
+		}
+		var be *render.BlockedError
+		if errors.As(err, &be) {
+			return nil, errf(http.StatusServiceUnavailable, "pdf_engine_unavailable", "PDF printing is not configured on this server; the mandatory summary is in validation-summary.json inside the bundle")
+		}
+		return nil, errf(http.StatusInternalServerError, "print_failed", "the advisory could not be printed: %s", truncate(err.Error(), 200))
+	}
+	return pdf, nil
+}
+
+func (s *Server) writeAdvisoryPDFNow(w http.ResponseWriter, r *http.Request, b Bundle) *apiError {
+	pdf, ae := s.printAdvisoryNow(r, w, b)
+	if ae != nil {
+		return ae
+	}
+	writeAdvisoryPDF(w, pdf)
+	return nil
+}
+
+func writeAdvisoryPDF(w http.ResponseWriter, pdf []byte) {
 	w.Header().Set("Content-Type", "application/pdf")
 	w.Header().Set("Content-Disposition", `attachment; filename="advisory.pdf"`)
 	w.Header().Set("X-Records-Note", "Advisory, not legal advice. Mandatory checks only.")
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(pdf)
-	return nil
 }

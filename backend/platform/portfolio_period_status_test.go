@@ -35,10 +35,37 @@ func TestPortfolioPeriodStatusMonthDatasetAndPack(t *testing.T) {
 	if r := adm.do("GET", "/clients?period=2026-13", nil); r.Status != 400 {
 		t.Errorf("invalid period: %d %s", r.Status, r.Body)
 	}
-	// Without a month the list is unchanged (no period_status).
+	// E2E e683c0d item 5: without a month each client is judged on its own
+	// latest month (the newest month in its data or packs), not on the
+	// client-wide totals that showed "Review the missing facts".
 	for _, x := range orgTestItems(t, adm.do("GET", "/clients", nil)) {
-		if _, ok := x["period_status"]; ok {
-			t.Errorf("period_status without a period: %v", x["period_status"])
+		ps, ok := x["period_status"].(map[string]any)
+		st, _ := x["stats"].(map[string]any)
+		if n, _ := st["employees"].(float64); n == 0 && st["last_bundle"] == nil {
+			// No data and no pack: no month to judge, no period_status.
+			if ok {
+				t.Errorf("period_status for a client without data: %v", ps)
+			}
+			continue
+		}
+		if !ok {
+			t.Errorf("no period_status for the latest month: %v", x)
+			continue
+		}
+		ds, _ := ps["dataset"].(map[string]any)
+		p, _ := ps["period"].(string)
+		if ds == nil || !validPeriod(p) {
+			t.Errorf("latest-month status %v", ps)
+			continue
+		}
+		latest := ""
+		for _, q := range ds["periods"].([]any) {
+			if q.(string) > latest {
+				latest = q.(string)
+			}
+		}
+		if p != latest {
+			t.Errorf("period %s, want the latest month %s", p, latest)
 		}
 	}
 

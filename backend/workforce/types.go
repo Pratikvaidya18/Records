@@ -549,21 +549,28 @@ type Provenance struct {
 }
 
 type Finding struct {
-	ID         string     `json:"id"`
-	Tier       string     `json:"tier"`
-	Check      string     `json:"check"`    // stable check code
-	Severity   string     `json:"severity"` // critical | error | warning | info
-	Blocking   bool       `json:"blocking"`
-	Employee   string     `json:"employee,omitempty"`
-	LocationID string     `json:"location_id,omitempty"`
-	Period     string     `json:"period,omitempty"`
-	Field      string     `json:"field,omitempty"`
-	Observed   string     `json:"observed,omitempty"`
-	Expected   string     `json:"expected,omitempty"`
-	Message    string     `json:"message"`
-	Remedy     string     `json:"remedy,omitempty"`
-	Rule       Provenance `json:"rule"`
-	Source     string     `json:"source,omitempty"`
+	ID       string `json:"id"`
+	Tier     string `json:"tier"`
+	Check    string `json:"check"`    // stable check code
+	Severity string `json:"severity"` // critical | error | warning | info
+	// Blocking is the review gate: a critical finding must be fixed or
+	// marked reviewed before the registers are produced. It does not mean a
+	// register is withheld; see WithholdsRegister.
+	Blocking bool `json:"blocking"`
+	// WithholdsRegister is true only when this finding withholds the
+	// register it applies to (listed in register_blocks; print_anyway still
+	// prints). A critical advisory-only check is blocking and not withheld.
+	WithholdsRegister bool       `json:"withholds_register"`
+	Employee          string     `json:"employee,omitempty"`
+	LocationID        string     `json:"location_id,omitempty"`
+	Period            string     `json:"period,omitempty"`
+	Field             string     `json:"field,omitempty"`
+	Observed          string     `json:"observed,omitempty"`
+	Expected          string     `json:"expected,omitempty"`
+	Message           string     `json:"message"`
+	Remedy            string     `json:"remedy,omitempty"`
+	Rule              Provenance `json:"rule"`
+	Source            string     `json:"source,omitempty"`
 	// Catalogue rule that produced the finding (compliance/rules/catalogue.v1.json),
 	// its family, legal reference and the rule's effective interval.
 	RuleID        string `json:"rule_id,omitempty"`

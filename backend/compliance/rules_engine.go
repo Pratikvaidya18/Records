@@ -360,15 +360,17 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 
 	// owner run flags: from visible and locked findings alike (a safeguard is never premium-only)
 	seen := map[string]bool{}
-	add := func(f workforce.Finding, visible bool) {
+	// add returns true when the finding withholds a register (it is listed
+	// in register_blocks).
+	add := func(f workforce.Finding, visible bool) bool {
 		base := ruleByID[f.RuleID]
 		if base == nil || f.Severity == "info" {
-			return
+			return false
 		}
 		over := c.catalogueRule(*base)
 		r := &over
 		if !r.Flags.Active || !(r.Flags.StopRun || r.Flags.RegisterBlocking) {
-			return
+			return false
 		}
 		b := workforce.RuleBlock{RuleID: r.ID, Message: r.Title, FixHint: r.FixHint, StopRun: r.Flags.StopRun, Statutory: statutoryTier(r.Tier), Tier: r.Tier, Registers: r.Flags.RegistersBlocked,
 			LocationID: f.LocationID, Period: f.Period, Withholds: ruleWithholds(r), AdvisoryOnly: r.Flags.AdvisoryOnly}
@@ -377,7 +379,7 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 		}
 		k := strings.Join([]string{b.RuleID, b.LocationID, b.Period, b.Employee}, "|")
 		if seen[k] {
-			return
+			return ruleWithholds(r)
 		}
 		seen[k] = true
 		if r.Flags.StopRun {
@@ -390,10 +392,20 @@ func (c *vctx) finishRules(rep *workforce.ValidationReport) {
 		// the validation say "MW Registers, MW Return" blocked while all printed.
 		if ruleWithholds(r) {
 			rep.RegisterBlocks = append(rep.RegisterBlocks, b)
+			return true
 		}
+		return false
 	}
-	for _, f := range c.findings {
-		add(f, true)
+	// E2E e683c0d item 8: "blocking" is the review gate (a critical finding
+	// must be fixed or marked reviewed before producing). Whether the
+	// finding actually withholds a register is withholds_register, so a
+	// critical advisory-only check (CHILD-001) is blocking=true and
+	// withholds_register=false.
+	for i := range c.findings {
+		c.findings[i].WithholdsRegister = add(c.findings[i], true)
+	}
+	if len(rep.Findings) == len(c.findings) {
+		copy(rep.Findings, c.findings)
 	}
 	for _, f := range c.hidden {
 		add(f, false)

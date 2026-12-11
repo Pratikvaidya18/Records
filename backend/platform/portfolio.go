@@ -197,6 +197,11 @@ func (s *Server) handleListClients(w http.ResponseWriter, r *http.Request, _ par
 	rows, next := entityPage(rows, r, func(c portfolioClientRow) string { return c.Entity.ID }, 200, 1000)
 	if period != "" {
 		s.fillPeriodStatus(a, f, rows, period)
+	} else {
+		// E2E e683c0d item 5: with no month chosen each client is judged on
+		// its own latest month, so the stage reads that month's checks and
+		// pack and not the client-wide totals.
+		s.fillLatestPeriodStatus(a, f, rows)
 	}
 	// who an administrator can assign in one step (PUT /clients/{id}/preparer)
 	assignable := []portfolioMemberRef{}

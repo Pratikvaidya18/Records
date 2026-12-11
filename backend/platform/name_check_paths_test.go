@@ -80,4 +80,17 @@ func TestNameCheckOnUploadPaths(t *testing.T) {
 			t.Fatalf("item not withheld by INTE-002: %v", it)
 		}
 	}
+	// E2E e683c0d item 6: the withheld bundle still has an advisory that
+	// explains the withhold (printed now; 503 only when no PDF engine is
+	// configured on the test machine), never 409 bundle_not_ready.
+	adv := a.do("GET", "/bundles/"+b["id"].(string)+"/advisory.pdf", nil)
+	if adv.Status == 409 || (adv.Status != 200 && adv.Status != 503) {
+		t.Fatalf("advisory of a withheld bundle: %d %.300s", adv.Status, adv.Body)
+	}
+	if adv.Status == 200 && !strings.HasPrefix(string(adv.Body), "%PDF") {
+		t.Fatalf("advisory is not a PDF: %.40q", adv.Body)
+	}
+	if adv.Status == 503 && !strings.Contains(string(adv.Body), "pdf_engine_unavailable") {
+		t.Fatalf("advisory 503 for another reason: %.300s", adv.Body)
+	}
 }
