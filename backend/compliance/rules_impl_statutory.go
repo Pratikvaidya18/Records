@@ -1114,11 +1114,12 @@ func init() {
 			c.eval(r, fs)
 		}
 	})
-	zoneRule := func(id, state string) {
+	// The state each zone rule binds to is its catalogue applies_when.state_scope.
+	zoneRule := func(id string) {
 		reg(id, func(c *vctx, r *Rule) {
 			for _, lid := range ruleSortedKeys(c.locs) {
 				l := c.locs[lid]
-				if l.State != state {
+				if !ruleInStateScope(r, l.State) {
 					continue
 				}
 				var fs []workforce.Finding
@@ -1131,8 +1132,8 @@ func init() {
 			}
 		})
 	}
-	zoneRule("ruleSTAT103", "Maharashtra")
-	zoneRule("ruleSTAT104", "Karnataka")
+	zoneRule("ruleSTAT103")
+	zoneRule("ruleSTAT104")
 	reg("ruleMINI080", func(c *vctx, r *Rule) {
 		mx, ok := c.ruleParamDec(r, "risk.mw_unmapped_share_max", "Central", "", "9999-12-31")
 		if !ok {
