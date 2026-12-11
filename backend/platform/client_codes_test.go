@@ -50,6 +50,7 @@ func twoClientOrg(t *testing.T, e *testEnv, email string) (c *client, org, locA,
 func TestTwoClientsEmployee001PrintOwnPerson(t *testing.T) {
 	e := newGovEnv(t)
 	c, _, locA, locB, ds := twoClientOrg(t, e, "two-clients@example.com")
+	c.openDownloads() // item 3: this test is not about the approval gate (default on since 11 Dec 2026)
 	const format = "karma-lc-central-code-wages-i-employee-register"
 	for _, tc := range []struct{ loc, want, not string }{{locA, "Asha Kulkarni", "Bilal Shaikh"}, {locB, "Bilal Shaikh", "Asha Kulkarni"}} {
 		r := c.do("POST", "/bundles", map[string]any{"dataset_id": ds, "period_from": "2026-09", "period_to": "2026-09",

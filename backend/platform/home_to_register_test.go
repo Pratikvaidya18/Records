@@ -25,6 +25,7 @@ func TestHomePageToIssuedRegister(t *testing.T) {
 	}
 
 	admin := e.login(personaEmail("company_admin"), DemoPassword)
+	admin.openDownloads() // item 3: this test is not about the approval gate (default on since 11 Dec 2026)
 	if r := admin.do("GET", "/me", nil); r.Status != 200 {
 		t.Fatalf("me: %d %s", r.Status, r.Body)
 	}

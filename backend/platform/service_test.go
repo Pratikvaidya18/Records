@@ -151,7 +151,7 @@ func TestServiceRequestCaseLifecycleUnderGrant(t *testing.T) {
 	bid := br["id"].(string)
 	admin.waitBundle(bid)
 	// the operator's own org has no such bundle: the work is in the client org
-	svcStatus(t, op.do("GET", "/bundles/"+bid, nil), 403, "bundle outside grant")
+	svcStatus(t, op.do("GET", "/bundles/"+bid, nil), 404, "bundle outside grant") // the operator reads in their own org (seeded ACT.view) and finds nothing there
 
 	c = svcStatus(t, op.do("POST", "/service/cases/"+id+"/attachments", map[string]any{"kind": "bundle", "ref_id": bid}), 200, "attach")
 	if len(c["attachments_list"].([]any)) != 1 {

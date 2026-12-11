@@ -116,6 +116,7 @@ print(json.dumps(out))`
 
 func TestWorkbenchCLRAXXIVPrefillVersionsGenerate(t *testing.T) {
 	e, admin, site, _ := wbSetup(t)
+	admin.openDownloads() // item 3: this test is not about the approval gate (default on since 11 Dec 2026)
 	auditor := e.login(personaEmail("auditor"), DemoPassword)
 	svcStatus(t, admin.do("POST", "/workbench/drafts", map[string]any{"form_id": "C-L-CLRA-XXIV", "location_id": site, "period": "2026-05"}), 422, "bad half-year")
 	svcStatus(t, auditor.do("POST", "/workbench/drafts", map[string]any{"form_id": "C-L-CLRA-XXIV", "location_id": site, "period": "2026-06"}), 403, "auditor opens")
@@ -229,6 +230,7 @@ func TestWorkbenchCLRAXXIVPrefillVersionsGenerate(t *testing.T) {
 
 func TestWorkbenchBonusFormD(t *testing.T) {
 	e, admin, _, shop := wbSetup(t)
+	admin.openDownloads() // item 3: this test is not about the approval gate (default on since 11 Dec 2026)
 	_ = e
 	d := svcStatus(t, admin.do("POST", "/workbench/drafts", map[string]any{"form_id": "C-L-BONUS-D", "location_id": shop, "period": "2025-03"}), 201, "open bonus")
 	vals := d["values"].(map[string]any)

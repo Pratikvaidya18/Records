@@ -356,6 +356,7 @@ func TestLibraryRegimeParameters(t *testing.T) {
 func TestBundleJobProgressZipAndPartialFailure(t *testing.T) {
 	e := newEnv(t)
 	c := e.client().mustRegister("bundle@example.com")
+	c.openDownloads() // item 3: this test is not about the approval gate (default on since 11 Dec 2026)
 	ds := c.sample()
 	app := c.do("POST", "/applicability", map[string]any{"dataset_id": ds, "period_from": "2026-01", "period_to": "2026-01"})
 	if app.Status != 200 {

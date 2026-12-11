@@ -8,6 +8,16 @@ import (
 	"testing"
 )
 
+// openDownloads turns require_approval_before_download off for the client's
+// organisation. Used by tests whose subject is not the approval gate: since
+// 11 Dec 2026 the setting defaults on, and the gate has its own tests.
+func (c *client) openDownloads() {
+	c.e.t.Helper()
+	if err := c.e.srv.repo.PutReviewSettings(ReviewSettings{OrgID: c.org, RequireApprovalBeforeDownload: false}); err != nil {
+		c.e.t.Fatal(err)
+	}
+}
+
 func allTicks(ids ...string) map[string]any {
 	on := map[string]bool{}
 	for _, a := range uamActions {
@@ -267,5 +277,55 @@ func TestSupportAccessSeedAndTable(t *testing.T) {
 		if contains(d.Caps, "support.access") && id != "karma_operator" && !contains(d.Caps, "support.unrestricted") {
 			t.Errorf("%s holds support.access without support.unrestricted: it would lose full grant rights", id)
 		}
+	}
+}
+
+// Item 3 (decided 11 Dec 2026): a generated return cannot be downloaded
+// until it is approved; the setting require_approval_before_download is on by
+// default and can be switched off per organisation.
+func TestReturnDownloadGatedOnApprovalByDefault(t *testing.T) {
+	e := returnsEnv(t)
+	admin := e.login(personaEmail("company_admin"), DemoPassword)
+	rev := e.login(personaEmail("reviewer"), DemoPassword)
+	pune := returnItem(t, admin, "2026-08", "2026-09", "Pune plant", "EPF", "2026-08")
+	g := bExpect(t, admin.do("POST", "/returns/"+pune+"/generate", map[string]any{}), 200, "")
+	name := g["files"].([]any)[0].(map[string]any)["name"].(string)
+	url := "/returns/" + pune + "/files/" + name
+	// default on: refused with a clear message
+	r := admin.do("GET", url, nil)
+	if r.Status != 409 || !strings.Contains(string(r.Body), "awaiting approval") || !strings.Contains(string(r.Body), "approval_required") {
+		t.Fatalf("unapproved return download %d %s", r.Status, r.Body)
+	}
+	// approved: allowed
+	ap := bExpect(t, admin.do("POST", "/approvals", map[string]any{"subject_type": "return_generation", "subject_id": pune}), 201, "")
+	bExpect(t, rev.do("POST", "/approvals/"+ap["id"].(string)+"/decision", map[string]any{"decision": "approve", "note": "ok"}), 200, "")
+	if r := admin.do("GET", url, nil); r.Status != 200 {
+		t.Fatalf("approved return download %d %s", r.Status, r.Body)
+	}
+}
+
+func TestReturnDownloadOpenWhenSettingOff(t *testing.T) {
+	e := returnsEnv(t)
+	admin := e.login(personaEmail("company_admin"), DemoPassword)
+	pune := returnItem(t, admin, "2026-08", "2026-09", "Pune plant", "EPF", "2026-08")
+	g := bExpect(t, admin.do("POST", "/returns/"+pune+"/generate", map[string]any{}), 200, "")
+	name := g["files"].([]any)[0].(map[string]any)["name"].(string)
+	bExpect(t, admin.do("PUT", "/review/settings", map[string]any{"require_approval_before_download": false}), 200, "")
+	if r := admin.do("GET", "/returns/"+pune+"/files/"+name, nil); r.Status != 200 {
+		t.Fatalf("download with the setting off %d %s", r.Status, r.Body)
+	}
+}
+
+// The bundle's per-item PDF and output files are gated like the ZIP.
+func TestBundleItemPDFGatedOnApprovalByDefault(t *testing.T) {
+	k := newReviewKit(t)
+	bid := k.bundle(k.prep)
+	if r := k.prep.do("GET", "/bundles/"+bid+"/items/1.pdf", nil); r.Status != 409 || !strings.Contains(string(r.Body), "awaiting approval") {
+		t.Fatalf("unapproved item pdf %d %s", r.Status, r.Body)
+	}
+	ap := bExpect(t, k.prep.do("POST", "/approvals", map[string]any{"subject_type": "bundle", "subject_id": bid}), 201, "")
+	bExpect(t, k.rev.do("POST", "/approvals/"+ap["id"].(string)+"/decision", map[string]any{"decision": "approve", "note": "ok"}), 200, "")
+	if r := k.prep.do("GET", "/bundles/"+bid+"/items/1.pdf", nil); r.Status != 200 {
+		t.Fatalf("approved item pdf %d %s", r.Status, r.Body)
 	}
 }
