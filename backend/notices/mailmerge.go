@@ -596,7 +596,11 @@ var (
 // applicability and language parts. The same kind of label is dropped from
 // register subtitles by statutory/caveats.go.
 func dropOriginLabelSegments(s string) string {
-	return wTextRe.ReplaceAllStringFunc(s, func(m string) string {
+	c := ActiveLabelConfig()
+	if c.FooterOriginLabelPrint {
+		return c.replaceInText(s)
+	}
+	return c.replaceInText(wTextRe.ReplaceAllStringFunc(s, func(m string) string {
 		g := wTextRe.FindStringSubmatch(m)
 		text := g[2]
 		if !strings.Contains(strings.ToLower(text), "prescribed particulars") {
@@ -612,7 +616,7 @@ func dropOriginLabelSegments(s string) string {
 			return m
 		}
 		return g[1] + strings.Join(kept, " · ") + g[3]
-	})
+	}))
 }
 
 // dropSourceParagraphs removes the template's "Source: ... Gazette ..."

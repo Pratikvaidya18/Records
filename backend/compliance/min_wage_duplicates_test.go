@@ -1,7 +1,7 @@
 package compliance
 
 import (
-	"os"
+	"encoding/json"
 	"sort"
 	"strings"
 	"testing"
@@ -12,21 +12,11 @@ func mwGroupKey(e *RuleMWEntry) string {
 }
 
 // Pratik, 11 Dec 2026: no duplicate rate is allowed. A state, zone, schedule,
-// category, skill and effective period has one minimum-wage rate. A group with
-// more than one row is only tolerated while it is listed in
-// testdata/mw_open_duplicates.txt (conflicts no cited official source has
-// settled yet); the list may only shrink.
+// category, skill and effective period has exactly one minimum-wage rate. The
+// last 30 groups no single source settled were auto-resolved on his decision
+// (item 5: latest official notification) by
+// tools/owner_data/resolve_mw_duplicates.py, so no group is tolerated any more.
 func TestMinimumWageNoDuplicateRates(t *testing.T) {
-	raw, err := os.ReadFile("testdata/mw_open_duplicates.txt")
-	if err != nil {
-		t.Fatal(err)
-	}
-	open := map[string]bool{}
-	for _, l := range strings.Split(string(raw), "\n") {
-		if l = strings.TrimSpace(l); l != "" && !strings.HasPrefix(l, "#") {
-			open[l] = true
-		}
-	}
 	groups := map[string][]string{}
 	for _, es := range ruleMWByST {
 		for _, e := range es {
@@ -34,27 +24,96 @@ func TestMinimumWageNoDuplicateRates(t *testing.T) {
 			groups[k] = append(groups[k], e.ID)
 		}
 	}
-	var dup []string
 	for k, ids := range groups {
 		if len(ids) > 1 {
-			dup = append(dup, k)
-			if !open[k] {
-				sort.Strings(ids)
-				t.Errorf("more than one minimum-wage rate for %s: %v", k, ids)
+			sort.Strings(ids)
+			t.Errorf("more than one minimum-wage rate for %s: %v (run tools/owner_data/resolve_mw_duplicates.py)", k, ids)
+		}
+	}
+	for _, e := range ruleMW.Entries {
+		if e.Conflict != "" {
+			t.Errorf("%s still carries open conflict %s", e.ID, e.Conflict)
+		}
+	}
+}
+
+type mwResolvedDoc struct {
+	ConflictIDs int `json:"conflict_ids"`
+	Resolved    struct {
+		Count  int `json:"count"`
+		Groups []struct {
+			Group   string   `json:"group"`
+			Kept    string   `json:"kept"`
+			Removed []string `json:"removed"`
+			Rule    []string `json:"rule"`
+		} `json:"groups"`
+	} `json:"conflicts_resolved_latest_notification_20261211"`
+	Entries []struct {
+		ID           string            `json:"id"`
+		Resolved     string            `json:"conflict_resolved"`
+		Resolution   string            `json:"resolution"`
+		Alternatives []json.RawMessage `json:"resolved_alternatives"`
+	} `json:"entries"`
+}
+
+// Decision 5 (11 Dec 2026): each of the 30 groups keeps the row of the latest
+// official notification (then the complete rate, then the higher rate inside
+// one notification) and keeps the removed rows as provenance on the kept row.
+func TestMinimumWageDuplicatesResolvedLatestNotification(t *testing.T) {
+	var d mwResolvedDoc
+	if err := json.Unmarshal(ruleMWJSON, &d); err != nil {
+		t.Fatal(err)
+	}
+	if d.ConflictIDs != 0 || d.Resolved.Count != 30 || len(d.Resolved.Groups) != 30 {
+		t.Fatalf("conflict_ids=%d resolved count=%d groups=%d", d.ConflictIDs, d.Resolved.Count, len(d.Resolved.Groups))
+	}
+	byID := map[string]int{}
+	for i, e := range d.Entries {
+		byID[e.ID] = i
+	}
+	for _, g := range d.Resolved.Groups {
+		i, ok := byID[g.Kept]
+		if !ok {
+			t.Errorf("%s: kept row %s missing", g.Group, g.Kept)
+			continue
+		}
+		e := d.Entries[i]
+		if e.Resolved == "" || !strings.Contains(e.Resolution, "latest official notification") || len(e.Alternatives) != len(g.Removed) || len(g.Rule) == 0 {
+			t.Errorf("%s: kept row %s lacks provenance: %+v", g.Group, g.Kept, e)
+		}
+		for _, r := range g.Removed {
+			if _, still := byID[r]; still {
+				t.Errorf("%s: removed row %s still loaded", g.Group, r)
 			}
 		}
 	}
-	for k := range open {
-		if len(groups[k]) < 2 {
-			t.Errorf("%s is listed as an open duplicate but has %d row(s): remove it from testdata/mw_open_duplicates.txt", k, len(groups[k]))
+	// Spot checks, one per kind of resolution.
+	want := map[string]string{
+		// complete total over the basic-only handlooms row (50 was printed as a monthly floor)
+		"Maharashtra|Zone - I|Handlooms Industry|Minimum Wages in Maharashtra | Handlooms Industry / Unskilled|unskilled|2026-07-01|2026-12-31": "MW-07453",
+		// one notification, two rates: the higher one
+		"Andhra Pradesh|Zone I||Assistant Security Inspector - Employment In Security Services||2026-04-01|2026-09-30":   "MW-05528",
+		"Dadra and Nagar Haveli and Daman and Diu|||Un-Skilled|unskilled|2025-04-01|2025-09-30":                          "MW-02899",
+		"Maharashtra|Zone - I|Schedule of Employment|Schedule of Employment / Unskilled|unskilled|2026-07-01|2026-12-31": "MW-08106",
+	}
+	for _, g := range d.Resolved.Groups {
+		if w, ok := want[g.Group]; ok {
+			if g.Kept != w {
+				t.Errorf("%s kept %s, want %s", g.Group, g.Kept, w)
+			}
+			delete(want, g.Group)
 		}
 	}
-	// Maharashtra from the Jul-Dec 2026 notification: only the unsettled
-	// same-file rows may remain, and never a Shops and Commercial rate.
-	for _, k := range dup {
-		if strings.HasPrefix(k, "Maharashtra|") && strings.Contains(k, "Shops") {
-			t.Errorf("Maharashtra shops rate duplicated: %s", k)
-		}
+	if len(want) != 0 {
+		t.Errorf("groups not resolved: %v", want)
+	}
+}
+
+// The handlooms floor is the notified monthly wage, not the 50 basic-only row.
+func TestMaharashtraHandloomsZoneIUnskilledFloor(t *testing.T) {
+	fl, ok := ruleMWLookup("Maharashtra", "Zone I", "unskilled", "", "Handlooms Industry", "2026-12-10")
+	if !ok || len(fl.entries) != 1 || fl.entries[0] != "MW-07453" || fl.monthly == nil || fl.monthly.FloatString(2) != "11497.00" {
+		t.Fatalf("lookup ok=%v n=%d monthly=%v entries=%v", ok, fl.n, fl.monthly, fl.entries)
 	}
 }
 
