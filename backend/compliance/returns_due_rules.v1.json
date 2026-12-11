@@ -1,0 +1,422 @@
+{
+ "version": 1,
+ "note": "Statutory remittance and return due-date rules for the Returns calendar, moved verbatim from compliance/returns.go (dueRules, unsupportedRules, researchedStates) at e683c0d. No value was changed or added. Each schedule is a list of segments; the first segment whose conditions hold gives the due date. Conditions: months (period month MM), period_from (period >= YYYY-MM), period_before (period < YYYY-MM), cycle_months + cycle_start_before (skip when the cycle that ends in the period starts on or after the date). Due: offsets applied in order to the first day of the period (Go time.AddDate), or due_fixed (year of the period + year_offset, and MM-DD).",
+ "rules": [
+  {
+   "key": "pf_ecr",
+   "obligation": "EPF contribution and ECR (monthly)",
+   "authority": "EPFO",
+   "act": "pf",
+   "schedule": [
+    {
+     "due": [
+      {
+       "months": 1,
+       "days": 14
+      }
+     ]
+    }
+   ],
+   "provenance": {
+    "source": "EPF Scheme 1952 para 38(1): within 15 days of the close of the month; EPFO circular (2016) removing the 5-day grace period — https://www.taxheal.com/?p=5142 ; https://www.kanakkupillai.com/learn/file-ecr-in-epfo-online/",
+    "status": "corroborated_secondary",
+    "note": "Applies where the establishment is covered by the EPF Act / Code on Social Security; coverage is not inferred here."
+   }
+  },
+  {
+   "key": "esi",
+   "obligation": "ESI contribution (monthly)",
+   "authority": "ESIC",
+   "act": "esi",
+   "schedule": [
+    {
+     "due": [
+      {
+       "months": 1,
+       "days": 14
+      }
+     ]
+    }
+   ],
+   "provenance": {
+    "source": "ESI (General) Regulations 1950 reg. 31: by the 15th of the following month — https://tallysolutions.com/business-guides/esi-return-filing-due-date-process-online-submission-guide/",
+    "status": "corroborated_secondary",
+    "note": "Applies where the establishment is ESI-covered; holiday extension not modelled."
+   }
+  },
+  {
+   "key": "pt_karnataka",
+   "obligation": "Professional tax (monthly)",
+   "authority": "Karnataka Commercial Taxes Department",
+   "act": "pt",
+   "states": [
+    "Karnataka"
+   ],
+   "schedule": [
+    {
+     "due": [
+      {
+       "months": 1,
+       "days": 19
+      }
+     ]
+    }
+   ],
+   "provenance": {
+    "source": "Karnataka PT: by the 20th of the following month — https://tallysolutions.com/business-guides/professional-tax-return-due-date-business-compliance-guide/ ; https://zdblogs.zohocorp.com/payroll/academy/in/taxes-and-compliance/professional-tax-rules.html",
+    "status": "corroborated_secondary",
+    "note": "One source gives the last day of the month instead (outlier)."
+   }
+  },
+  {
+   "key": "pt_maharashtra",
+   "obligation": "Professional tax (monthly)",
+   "authority": "Maharashtra GST Department (PT)",
+   "act": "pt",
+   "states": [
+    "Maharashtra"
+   ],
+   "schedule": [
+    {
+     "period_from": "2026-02",
+     "due": [
+      {
+       "months": 1,
+       "days": 14
+      }
+     ]
+    },
+    {
+     "due": [
+      {
+       "months": 2,
+       "days": -1
+      }
+     ]
+    }
+   ],
+   "provenance": {
+    "source": "Maharashtra PT: 15th of the following month from March 2026 (previously end of the following month) — https://tallysolutions.com/business-guides/professional-tax-return-due-date-business-compliance-guide/",
+    "status": "corroborated_secondary",
+    "note": "The pre-March-2026 end-of-month rule rests on a single source; annual PTEC (30 June) not listed."
+   }
+  },
+  {
+   "key": "lwf_maharashtra",
+   "obligation": "Labour welfare fund (half-yearly: June, December)",
+   "authority": "Maharashtra Labour Welfare Board",
+   "act": "lwf",
+   "states": [
+    "Maharashtra"
+   ],
+   "schedule": [
+    {
+     "months": [
+      "06",
+      "12"
+     ],
+     "due": [
+      {
+       "months": 1,
+       "days": 14
+      }
+     ]
+    }
+   ],
+   "provenance": {
+    "source": "Maharashtra LWF: deduct in June and December, pay by 15 July and 15 January — https://factohr.com/labour-welfare-fund/maharashtra/ ; https://www.myndsolution.com/complete-guide-to-labour-welfare-fund-return-filing-state-wise-due-dates-and-technology-driven-procedures/",
+    "status": "corroborated_secondary",
+    "note": "The Board has extended deadlines in past cycles; check for a current extension. Applies to establishments with five or more employees."
+   }
+  },
+  {
+   "key": "lwf_karnataka",
+   "obligation": "Labour welfare fund (annual, calendar year)",
+   "authority": "Karnataka Labour Welfare Board",
+   "act": "lwf",
+   "states": [
+    "Karnataka"
+   ],
+   "schedule": [
+    {
+     "months": [
+      "12"
+     ],
+     "due": [
+      {
+       "months": 1,
+       "days": 14
+      }
+     ]
+    }
+   ],
+   "provenance": {
+    "source": "Karnataka LWF: annual for the calendar year, due 15 January (docs/research/parameters.json lwf.karnataka)",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "code_form_xvii",
+   "obligation": "Annual return to the Inspector-cum-Facilitator (Form XVII)",
+   "authority": "Inspector-cum-Facilitator",
+   "act": "code_oshwc",
+   "schedule": [
+    {
+     "months": [
+      "12"
+     ],
+     "period_from": "2025-11",
+     "due": [
+      {
+       "years": 1,
+       "months": 2,
+       "days": -1
+      }
+     ]
+    }
+   ],
+   "provenance": {
+    "source": "OSH (Central) Rules: Form XVII to reach on or before the last day of February. Confirm the state has notified the rule.",
+    "status": "corroborated_secondary",
+    "note": "Applies to periods from 21 November 2025. Confirm the state rule."
+   }
+  },
+  {
+   "key": "clra_xxv",
+   "obligation": "Half-yearly return by contractor (Form XXIV)",
+   "authority": "Licensing officer",
+   "act": "clra",
+   "schedule": [
+    {
+     "months": [
+      "06",
+      "12"
+     ],
+     "cycle_months": 6,
+     "cycle_start_before": "2025-11-21",
+     "due": [
+      {
+       "months": 1,
+       "days": 29
+      }
+     ]
+    }
+   ],
+   "provenance": {
+    "source": "CLRA Central Rules 1971 r.82(1): half-yearly return in Form XXIV to reach the Licensing Officer not later than 30 days from the close of the half-year — https://www.labour.gov.in/static/uploads/2025/06/8753816f61f0c4e552591579c2b5daa2.pdf (researched row C-CLRA-XXIV).",
+    "status": "official_verified",
+    "note": "Old-law return for the Central sphere; State rules may prescribe other forms or dates. Use Form XVII for periods from 21 November 2025."
+   }
+  },
+  {
+   "key": "clra_principal",
+   "obligation": "Annual return by principal employer (Form XXV)",
+   "authority": "Registering officer",
+   "act": "clra",
+   "schedule": [
+    {
+     "months": [
+      "12"
+     ],
+     "cycle_months": 12,
+     "cycle_start_before": "2025-11-21",
+     "due_fixed": {
+      "year_offset": 1,
+      "month_day": "02-15"
+     }
+    }
+   ],
+   "provenance": {
+    "source": "CLRA Central Rules 1971 r.82(2): annual return in Form XXV to reach the Registering Officer not later than 15 February following the year — https://www.labour.gov.in/static/uploads/2025/06/8753816f61f0c4e552591579c2b5daa2.pdf (researched row C-CLRA-XXV).",
+    "status": "official_verified",
+    "note": "Old-law return for the Central sphere; State rules may prescribe other forms or dates. Use Form XVII for periods from 21 November 2025."
+   }
+  },
+  {
+   "key": "factory_annual",
+   "obligation": "Annual return under the Factories Act",
+   "authority": "Chief Inspector of Factories",
+   "act": "factories",
+   "schedule": [
+    {
+     "months": [
+      "12"
+     ],
+     "period_before": "2025-11",
+     "due": [
+      {
+       "years": 1,
+       "months": 1,
+       "days": -1
+      }
+     ]
+    }
+   ],
+   "provenance": {
+    "source": "Factories Act annual return, commonly 31 January for the preceding calendar year. Confirm the state rule. Subsumed by the OSH Code from 21 November 2025.",
+    "status": "corroborated_secondary",
+    "note": "Old-law return. Use Form XVII for periods from 21 November 2025."
+   }
+  },
+  {
+   "key": "se_annual",
+   "obligation": "Annual return under the Shops and Establishments Act",
+   "authority": "State labour department",
+   "act": "se",
+   "schedule": [
+    {
+     "months": [
+      "12"
+     ],
+     "due": [
+      {
+       "years": 1,
+       "months": 1,
+       "days": -1
+      }
+     ]
+    }
+   ],
+   "provenance": {
+    "source": "Shops and Establishments annual return, commonly 31 January. The Act continues; confirm the state form and date.",
+    "status": "corroborated_secondary",
+    "note": "Not subsumed by the labour codes. Confirm the state date."
+   }
+  },
+  {
+   "key": "er1",
+   "obligation": "Quarterly employment return (ER-I)",
+   "authority": "Employment exchange",
+   "act": "eir",
+   "schedule": [
+    {
+     "months": [
+      "03",
+      "06",
+      "09",
+      "12"
+     ],
+     "cycle_months": 3,
+     "cycle_start_before": "2025-11-21",
+     "due": [
+      {
+       "months": 1,
+       "days": -1
+      },
+      {
+       "days": 30
+      }
+     ]
+    }
+   ],
+   "provenance": {
+    "source": "Employment Exchanges (Compulsory Notification of Vacancies) Rules, 1960 r.6: ER-I within 30 days of the close of the quarter — https://www.labour.gov.in/static/uploads/2025/06/5298bbfad32d2bbdec9c14521cbfaa25.pdf (researched row C-L-EE-ER1).",
+    "status": "official_verified",
+    "note": "The Act was repealed by the Labour Codes from 21-11-2025; cycles starting after that are not scheduled."
+   }
+  },
+  {
+   "key": "lwf_tamil_nadu",
+   "obligation": "Labour welfare fund (annual)",
+   "authority": "Tamil Nadu Labour Welfare Board",
+   "act": "lwf",
+   "states": [
+    "Tamil Nadu"
+   ],
+   "schedule": [
+    {
+     "months": [
+      "12"
+     ],
+     "due": [
+      {
+       "years": 1,
+       "months": 1,
+       "days": -1
+      }
+     ]
+    }
+   ],
+   "provenance": {
+    "source": "Tamil Nadu LWF: annual, commonly due 31 January. Confirm the current board date.",
+    "status": "corroborated_secondary"
+   }
+  },
+  {
+   "key": "lwf_gujarat",
+   "obligation": "Labour welfare fund (half-yearly)",
+   "authority": "Gujarat Labour Welfare Board",
+   "act": "lwf",
+   "states": [
+    "Gujarat"
+   ],
+   "schedule": [
+    {
+     "months": [
+      "06"
+     ],
+     "due_fixed": {
+      "year_offset": 0,
+      "month_day": "07-15"
+     }
+    },
+    {
+     "months": [
+      "12"
+     ],
+     "due_fixed": {
+      "year_offset": 1,
+      "month_day": "01-15"
+     }
+    }
+   ],
+   "provenance": {
+    "source": "Gujarat LWF: half-yearly, 15 July and 15 January. Confirm the current board date.",
+    "status": "corroborated_secondary"
+   }
+  }
+ ],
+ "unsupported": [
+  {
+   "states": [
+    "Tamil Nadu"
+   ],
+   "obligation": "Professional tax",
+   "reason": "Half-yearly schedule and due date unresolved from public sources (conflicting); the owner's pack gives a Greater Chennai rule, listed as an owner_pack_rule item."
+  },
+  {
+   "states": [
+    "Tamil Nadu"
+   ],
+   "obligation": "Labour welfare fund",
+   "reason": "Frequency unresolved from public sources (annual by 31 Jan vs half-yearly); the owner's pack gives 31 January (lead), listed as an owner_pack_rule item."
+  },
+  {
+   "states": [
+    "Haryana"
+   ],
+   "obligation": "Labour welfare fund",
+   "reason": "Contribution schedule not researched from public sources; the owner's pack gives a monthly lead rule, listed as an owner_pack_rule item."
+  },
+  {
+   "states": [
+    "Haryana"
+   ],
+   "obligation": "Professional tax",
+   "reason": "Not applicable: Haryana levies no professional tax (corroborated_secondary)."
+  }
+ ],
+ "researched_states": [
+  "Karnataka",
+  "Maharashtra",
+  "Tamil Nadu",
+  "Haryana"
+ ],
+ "not_researched": {
+  "obligations": [
+   "Professional tax",
+   "Labour welfare fund"
+  ],
+  "reason": "Not yet researched for {state} from public sources; any rule from the owner's pack is listed as an owner_pack_rule item."
+ }
+}
