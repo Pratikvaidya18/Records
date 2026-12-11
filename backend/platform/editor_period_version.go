@@ -99,7 +99,16 @@ func govNoVersionError(formatID, period string, covers []string) error {
 // period, nil is returned and the return keeps its built-in layout, as when
 // nothing is published; the second value carries the reason.
 func (s *Server) returnLayoutForPeriod(orgID string, it workforce.ReturnDue) (*workforce.FormatEntry, string) {
-	pick := publishedReturnLayout(s.libFor(orgID), it)
+	lib := s.libFor(orgID)
+	var pick *workforce.FormatEntry
+	if fid := s.govReturnMapping(orgID, it); fid != "" { // 1-E: an explicit mapping wins over the title heuristic
+		if e, ok := lib.Get(fid); ok {
+			pick = &e
+		}
+	}
+	if pick == nil {
+		pick = publishedReturnLayout(lib, it)
+	}
 	if pick == nil {
 		return nil, ""
 	}
