@@ -80,6 +80,20 @@ type GovLayoutOrigin struct {
 	FileName   string `json:"file_name,omitempty"`
 	FileSHA256 string `json:"file_sha256,omitempty"`
 	Sheet      string `json:"sheet,omitempty"`
+	// Lineage (1-C) and inheritance (D2). The parent is the format the copy
+	// was taken from: a catalogue or global format, a client (org) format,
+	// another editor layout or one published version.
+	ParentLayoutID      string `json:"parent_layout_id,omitempty"`
+	ParentPublicationID string `json:"parent_publication_id,omitempty"`
+	ParentFormatID      string `json:"parent_format_id,omitempty"`
+	ParentScope         string `json:"parent_scope,omitempty"` // global | org
+	ParentOrgID         string `json:"parent_org_id,omitempty"`
+	ParentVersion       int    `json:"parent_version,omitempty"`
+	// InheritMode: overlay follows later parent fixes through a rebase into
+	// a draft; fork is independent. "" is a copy made before 1-C (a fork).
+	InheritMode string     `json:"inherit_mode,omitempty"`
+	DetachedAt  *time.Time `json:"detached_at,omitempty"`
+	DetachedBy  string     `json:"detached_by,omitempty"`
 }
 
 type GovLayout struct {
@@ -94,7 +108,10 @@ type GovLayout struct {
 	Revision      int                    `json:"revision"`
 	Hash          string                 `json:"hash"`
 	History       []GovLayoutRevision    `json:"history"`
-	Status        string                 `json:"status"` // draft | archived
+	// Archived holds revisions moved out of History when it passes the cap
+	// (1-F): older revisions are kept, never dropped.
+	Archived []GovLayoutRevision `json:"archived_history,omitempty"`
+	Status   string              `json:"status"` // draft | archived
 	// ReplacesBase: the layout fixes a catalogue format and publishes under
 	// that format's own id (FormatID == Base.ID).
 	ReplacesBase bool      `json:"replaces_base,omitempty"`
