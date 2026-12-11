@@ -4,6 +4,7 @@ import (
 	"crypto/subtle"
 	"log"
 	"net/http"
+	"net/url"
 	"runtime/debug"
 	"strings"
 )
@@ -50,10 +51,16 @@ type handlerFunc func(w http.ResponseWriter, r *http.Request, p params, a *authC
 type route struct {
 	method string
 	segs   []string
-	auth   bool   // requires a session (and CSRF on mutating methods)
-	csrf   bool   // when auth is false: still check CSRF if a session is present
-	cap    string // capability required (auth routes); "" = any signed-in user
-	h      handlerFunc
+	auth   bool // requires a session (and CSRF on mutating methods)
+	csrf   bool // when auth is false: still check CSRF if a session is present
+	// logoutSoftCSRF: a request the browser itself marks same-origin
+	// (Sec-Fetch-Site / Origin) is let through without a matching token. Only
+	// sign-out uses it: a tab holding the token of an earlier sign-in (same
+	// cookie jar) must still be able to sign out. Ending a session does no
+	// harm to the user's data, and a cross-site page is still refused.
+	logoutSoftCSRF bool
+	cap            string // capability required (auth routes); "" = any signed-in user
+	h              handlerFunc
 }
 
 type router struct {
@@ -157,7 +164,7 @@ func (rt *router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 			if a != nil && isMutating(r.Method) {
 				tok := r.Header.Get("X-CSRF-Token")
-				if tok == "" || subtle.ConstantTimeCompare([]byte(tok), []byte(a.Session.CSRF)) != 1 {
+				if (tok == "" || subtle.ConstantTimeCompare([]byte(tok), []byte(a.Session.CSRF)) != 1) && !(rte.logoutSoftCSRF && sameOriginRequest(r)) {
 					rt.replyErr(w, r, a, errf(http.StatusForbidden, "csrf", "missing or invalid X-CSRF-Token"))
 					return
 				}
@@ -186,4 +193,23 @@ func (rt *router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rt.replyErr(w, r, nil, errNotFoundAPI)
+}
+
+// sameOriginRequest reports whether the browser says the request came from
+// this site: Sec-Fetch-Site same-origin, or an Origin whose host is the
+// request host. A request with neither header (a script, curl) is not.
+func sameOriginRequest(r *http.Request) bool {
+	switch r.Header.Get("Sec-Fetch-Site") {
+	case "same-origin":
+		return true
+	case "":
+	default:
+		return false
+	}
+	o := r.Header.Get("Origin")
+	if o == "" {
+		return false
+	}
+	u, err := url.Parse(o)
+	return err == nil && u.Host != "" && u.Host == r.Host
 }

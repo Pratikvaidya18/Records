@@ -743,7 +743,7 @@ func (s *Server) requireApprovedDownload(a *authCtx, b Bundle) (bool, *apiError)
 		return false, repoErr(err)
 	}
 	if (rs.RequireApprovalBeforeDownload || s.platformRequiresApproval()) && !approved {
-		return false, errf(http.StatusConflict, "approval_required", "this organisation requires an approval of the exact bundle version before download; request one in Approval")
+		return false, errAwaitingApproval("register bundle")
 	}
 	return approved, nil
 }
@@ -806,4 +806,71 @@ func reviewSlice[T any](items []T, offset, limit int) ([]T, map[string]any) {
 		page["next_offset"] = end
 	}
 	return items[offset:end], page
+}
+
+// errAwaitingApproval is the refusal of a register, return or output
+// download while its exact version is not approved.
+func errAwaitingApproval(what string) *apiError {
+	return errf(http.StatusConflict, "approval_required", "This %s is awaiting approval; it can be downloaded once its exact version is approved in Approval", what)
+}
+
+// downloadGateOn reports whether this organisation gates downloads on approval.
+func (s *Server) downloadGateOn(orgID string) (bool, *apiError) {
+	rs, err := s.repo.ReviewSettings(orgID)
+	if err != nil {
+		return false, repoErr(err)
+	}
+	return rs.RequireApprovalBeforeDownload || s.platformRequiresApproval(), nil
+}
+
+// requireApprovedReturnDownload gates GET /returns/{id}/files/{name} on an
+// approval of that return generation (subject return_generation).
+func (s *Server) requireApprovedReturnDownload(a *authCtx, returnID string) *apiError {
+	on, e := s.downloadGateOn(a.Org.ID)
+	if e != nil || !on {
+		return e
+	}
+	sub, e := s.returnSubject(a, returnID)
+	if e != nil {
+		return e
+	}
+	if _, ok := s.approvedApproval(a.Org.ID, sub); ok {
+		return nil
+	}
+	return errAwaitingApproval("return")
+}
+
+// requireApprovedNoticePackDownload gates notice pack downloads on an
+// approval of the pack (subject notice_pack).
+func (s *Server) requireApprovedNoticePackDownload(a *authCtx, id string) *apiError {
+	on, e := s.downloadGateOn(a.Org.ID)
+	if e != nil || !on {
+		return e
+	}
+	sub, e := s.noticePackSubject(a, id)
+	if e != nil {
+		return e
+	}
+	if _, ok := s.approvedApproval(a.Org.ID, sub); ok {
+		return nil
+	}
+	return errAwaitingApproval("notices pack")
+}
+
+// requireApprovedWorkbenchDownload gates a workbench draft file. A draft
+// opened for a return item follows that return's approval; a draft with no
+// return item cannot be approved, so it is refused while the gate is on.
+func (s *Server) requireApprovedWorkbenchDownload(a *authCtx, d WorkbenchDraft) *apiError {
+	on, e := s.downloadGateOn(a.Org.ID)
+	if e != nil || !on {
+		return e
+	}
+	if d.ReturnID != "" {
+		if sub, e := s.returnSubject(a, d.ReturnID); e == nil {
+			if _, ok := s.approvedApproval(a.Org.ID, sub); ok {
+				return nil
+			}
+		}
+	}
+	return errAwaitingApproval("return")
 }

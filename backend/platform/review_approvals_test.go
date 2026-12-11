@@ -172,11 +172,19 @@ func TestApprovalMakerCheckerAndExactVersion(t *testing.T) {
 func TestRequireApprovalBeforeDownload(t *testing.T) {
 	k := newReviewKit(t)
 	bid := k.bundle(k.prep)
-	// default off: download works without approval
-	if r := k.prep.do("GET", "/bundles/"+bid+"/download.zip", nil); r.Status != 200 {
+	// default ON (11 Dec 2026): a register is refused until it is approved
+	if r := k.prep.do("GET", "/bundles/"+bid+"/download.zip", nil); r.Status != 409 || !strings.Contains(string(r.Body), "awaiting approval") {
 		t.Fatalf("default download %d %s", r.Status, r.Body)
 	}
-	bExpect(t, k.prep.do("PUT", "/review/settings", map[string]any{"require_approval_before_download": true}), 403, "forbidden")
+	if st := bExpect(t, k.admin.do("GET", "/review/settings", nil), 200, ""); st["require_approval_before_download"] != true {
+		t.Fatalf("default setting %v", st)
+	}
+	// the setting is configurable: off lets an unapproved bundle download
+	bExpect(t, k.prep.do("PUT", "/review/settings", map[string]any{"require_approval_before_download": false}), 403, "forbidden")
+	bExpect(t, k.admin.do("PUT", "/review/settings", map[string]any{"require_approval_before_download": false}), 200, "")
+	if r := k.prep.do("GET", "/bundles/"+bid+"/download.zip", nil); r.Status != 200 {
+		t.Fatalf("download with the setting off %d %s", r.Status, r.Body)
+	}
 	bExpect(t, k.admin.do("PUT", "/review/settings", map[string]any{"require_approval_before_download": true}), 200, "")
 	bExpect(t, k.prep.do("GET", "/bundles/"+bid+"/download.zip", nil), 409, "approval_required")
 	ap := bExpect(t, k.prep.do("POST", "/approvals", map[string]any{"subject_type": "bundle", "subject_id": bid}), 201, "")

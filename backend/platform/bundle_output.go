@@ -460,6 +460,9 @@ func (s *Server) handleBundleFile(w http.ResponseWriter, r *http.Request, p para
 	if err != nil {
 		return repoErr(err)
 	}
+	if _, e := s.requireApprovedDownload(a, b); e != nil { // item 3: downloads gated on approval
+		return e
+	}
 	if sha256Hex(data) != sha {
 		return errf(http.StatusInternalServerError, "integrity", "stored file failed its integrity check")
 	}

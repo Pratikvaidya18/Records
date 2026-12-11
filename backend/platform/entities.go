@@ -47,6 +47,7 @@ func (s *Server) registerOrgRoutes() {
 	rt.addCap("DELETE", "/entities/{id}", "organization.manage", s.handleDeleteEntity)
 	rt.addCap("GET", "/entities/{id}/history", "organization.read", s.handleEntityHistory)
 	s.registerPortfolioRoutes()
+	s.registerEngagementRoutes() // engagement_api.go
 	s.registerContractRoutes()
 	s.registerOnboardingRoutes()
 	if err := s.migrateEntities(); err != nil {

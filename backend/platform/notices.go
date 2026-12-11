@@ -855,6 +855,9 @@ func (s *Server) handleDownloadNoticePack(w http.ResponseWriter, r *http.Request
 	if e != nil {
 		return e
 	}
+	if e := s.requireApprovedNoticePackDownload(a, pk.ID); e != nil { // item 3: downloads gated on approval
+		return e
+	}
 	data, e := s.noticeZip(pk, st)
 	if e != nil {
 		return e
@@ -871,6 +874,9 @@ func (s *Server) handleDownloadNoticePack(w http.ResponseWriter, r *http.Request
 func (s *Server) handleNoticePackFile(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
 	pk, st, e := s.noticePackFor(a, p["id"])
 	if e != nil {
+		return e
+	}
+	if e := s.requireApprovedNoticePackDownload(a, pk.ID); e != nil { // item 3: downloads gated on approval
 		return e
 	}
 	n, err := strconv.Atoi(p["n"])

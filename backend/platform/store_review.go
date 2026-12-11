@@ -50,6 +50,10 @@ type Approval struct {
 }
 
 // ReviewSettings are an org's review and delivery settings.
+// defaultRequireApprovalBeforeDownload is the value for an organisation
+// that has not saved GET/PUT /review/settings (Pratik, 11 Dec 2026: on).
+const defaultRequireApprovalBeforeDownload = true
+
 type ReviewSettings struct {
 	OrgID                         string     `json:"org_id"`
 	RequireApprovalBeforeDownload bool       `json:"require_approval_before_download"`
@@ -437,7 +441,9 @@ func (f *FileStore) ReviewSettings(orgID string) (ReviewSettings, error) {
 	if s, ok := f.st.Review.Settings[orgID]; ok {
 		return s, nil
 	}
-	return ReviewSettings{OrgID: orgID}, nil
+	// Pratik, 11 Dec 2026: downloads are gated on approval. An organisation
+	// that never saved the setting gets the default, on.
+	return ReviewSettings{OrgID: orgID, RequireApprovalBeforeDownload: defaultRequireApprovalBeforeDownload}, nil
 }
 func (f *FileStore) PutReviewSettings(rs ReviewSettings) error {
 	return f.mutate(func(st *fileState) (func(), error) {
