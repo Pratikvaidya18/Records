@@ -32,7 +32,35 @@ func (s *Server) govLayeredRegistry() (*compliance.Registry, error) {
 	s.gov.mu.RLock()
 	overlay := append([]compliance.Param(nil), s.gov.overlay...)
 	s.gov.mu.RUnlock()
-	return compliance.Overlay(base.Registry(), overlay)
+	return compliance.Overlay(govBaseRegistry(base), overlay)
+}
+
+// govBaseRegistry is the engine's embedded statutory registry plus the rule
+// parameter file (compliance.RuleParams: statutory limits such as night,
+// weekly and half-day hours, child and adolescent ages, the PT annual cap and
+// the VDA cycle, and internal risk, anomaly, completeness, rounding and
+// plausible-age thresholds). Listing them here makes them visible and
+// versionable on the Governance parameters screen like the statutory rates; a
+// published version is layered on the engine registry, which Engine.rp reads
+// before the rule parameter file. A rule parameter whose key, jurisdiction
+// and category already exist in the engine registry is left to the engine
+// registry.
+func govBaseRegistry(base *compliance.Engine) *compliance.Registry {
+	eng := base.Registry()
+	type gk struct{ k, j, c string }
+	have := map[gk]bool{}
+	for _, p := range eng.Params {
+		have[gk{p.Key, p.Jurisdiction, p.Category}] = true
+	}
+	params := append([]compliance.Param(nil), eng.Params...)
+	if rp := compliance.RuleParams(); rp != nil {
+		for _, p := range rp.Params {
+			if !have[gk{p.Key, p.Jurisdiction, p.Category}] {
+				params = append(params, p)
+			}
+		}
+	}
+	return &compliance.Registry{Version: eng.Version, Note: eng.Note, Params: params}
 }
 
 type govParamVersion struct {
@@ -82,7 +110,7 @@ func (s *Server) handleGovParams(w http.ResponseWriter, r *http.Request, _ param
 	}
 	base, _ := s.govBaseEngine()
 	embedded := map[string]bool{}
-	for _, p := range base.Registry().Params {
+	for _, p := range govBaseRegistry(base).Params {
 		embedded[govHashJSON(p)] = true
 	}
 	published := map[string]string{}

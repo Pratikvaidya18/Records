@@ -80,7 +80,17 @@ type govTemplateRetire struct {
 
 var govChangeKinds = map[string]string{
 	"obligation_edit": "layout.write", "variant": "layout.write", "match_config": "layout.write", "template_retire": "layout.write",
-	"scope_rule": "rule.write",
+	"scope_rule": "rule.write", "return_map": "layout.write",
+}
+
+// govReturnMap (1-E) maps a return obligation explicitly to the editor
+// format it prints with, replacing the title heuristic for that return.
+// OrgID "" applies to every client; a client mapping wins over it.
+type govReturnMap struct {
+	State      string `json:"state"`
+	Obligation string `json:"obligation"`
+	FormatID   string `json:"format_id"`
+	OrgID      string `json:"org_id,omitempty"`
 }
 
 // editable obligation fields (owner tracker columns)
@@ -120,6 +130,14 @@ func govChangeLabel(c GovChange) string {
 		var p govTemplateRetire
 		_ = json.Unmarshal(c.Payload, &p)
 		return "Retire format " + p.FormatID + " from " + p.RetireFrom
+	case "return_map":
+		var p govReturnMap
+		_ = json.Unmarshal(c.Payload, &p)
+		who := "all clients"
+		if p.OrgID != "" {
+			who = "client " + p.OrgID
+		}
+		return fmt.Sprintf("Return %s (%s) prints with format %s for %s", truncate(p.Obligation, 80), p.State, p.FormatID, who)
 	}
 	return c.Kind
 }
@@ -280,9 +298,62 @@ func (s *Server) govValidateChange(kind string, raw json.RawMessage) ([]govIssue
 		}
 		text("reason", p.Reason)
 		return out, p.FormatID
+	case "return_map":
+		var p govReturnMap
+		if !dec(&p) {
+			return out, ""
+		}
+		if strings.TrimSpace(p.State) == "" || strings.TrimSpace(p.Obligation) == "" {
+			add("required", "obligation", "Give the state and the return obligation exactly as listed.")
+		}
+		text("state", p.State)
+		text("obligation", p.Obligation)
+		lib := workforce.Library(govLibView{s})
+		if p.OrgID != "" {
+			if o, err := s.repo.Org(p.OrgID); err != nil || o.Kind == "platform" {
+				add("invalid_target_org", "org_id", "Choose the client this mapping is for.")
+			} else {
+				lib = s.libFor(p.OrgID)
+			}
+		}
+		if e, ok := lib.Get(p.FormatID); !ok {
+			add("unknown_format", "format_id", "That format is not published for this scope.")
+		} else if e.Kind != "return" && e.Kind != "statement" {
+			add("not_a_return", "format_id", "Map a return to a return or statement format.")
+		}
+		return out, strings.Join([]string{p.State, p.Obligation, p.OrgID}, "|")
 	}
 	add("invalid_kind", "kind", "Unknown change kind.")
 	return out, ""
+}
+
+// govReturnMapping is the format explicitly mapped (1-E) to a return for
+// an org: a published client mapping first, then a published mapping for
+// all clients; the latest publication wins. "" when none.
+func (s *Server) govReturnMapping(orgID string, it workforce.ReturnDue) string {
+	best, bestOrg := "", false
+	var at string
+	s.repo.GovRead(func(g *govState) {
+		for _, c := range g.Changes {
+			if c.Kind != "return_map" || c.Status != "published" || c.PublishedAt == nil {
+				continue
+			}
+			var p govReturnMap
+			if json.Unmarshal(c.Payload, &p) != nil || !strings.EqualFold(strings.TrimSpace(p.State), strings.TrimSpace(it.State)) ||
+				!strings.EqualFold(strings.TrimSpace(p.Obligation), strings.TrimSpace(it.Obligation)) {
+				continue
+			}
+			if p.OrgID != "" && p.OrgID != orgID {
+				continue
+			}
+			isOrg := p.OrgID != ""
+			ts := c.PublishedAt.UTC().Format("2006-01-02T15:04:05.000000000") + c.ID
+			if best == "" || (isOrg && !bestOrg) || (isOrg == bestOrg && ts > at) {
+				best, bestOrg, at = p.FormatID, isOrg, ts
+			}
+		}
+	})
+	return best
 }
 
 func govOrDash(s string) string {
@@ -884,7 +955,7 @@ func govReleaseImpact(items []GovReleaseItem, g *govState) map[string]int {
 				if json.Unmarshal(c.Payload, &p) == nil && p.TemplateFormatID != "" {
 					out["templates"]++
 				}
-			case "template_retire", "match_config":
+			case "template_retire", "match_config", "return_map":
 				out["templates"]++
 			case "scope_rule":
 				out["scope_rules"]++

@@ -12,7 +12,8 @@ import (
 
 // lwf fills the owner's K-LWF-STMT statement for a half-yearly (Maharashtra)
 // or annual (Karnataka) contribution period ending in the return's month.
-func (c *run) lwf(ctx context.Context, state string) error {
+func (c *run) lwf(ctx context.Context, spec GeneratorSpec) error {
+	state := spec.State
 	reg := c.g.reg
 	c.res.FormatTitle = "Labour welfare fund contribution statement — " + state + " (owner template)"
 	if c.req.Location.State != state {
@@ -60,16 +61,9 @@ func (c *run) lwf(ctx context.Context, state string) error {
 		return nil
 	}
 	period := ""
-	switch c.req.Return.Period[5:] {
-	case "06":
-		period = "January–June " + c.req.Return.Period[:4]
-	case "12":
-		if state == "Karnataka" {
-			period = "Calendar year " + c.req.Return.Period[:4]
-		} else {
-			period = "July–December " + c.req.Return.Period[:4]
-		}
-	default:
+	if lbl := spec.PeriodLabels[c.req.Return.Period[5:]]; lbl != "" {
+		period = lbl + " " + c.req.Return.Period[:4]
+	} else {
 		period = periodText(c.req.Return.Period)
 	}
 	return c.templateFile(ctx, tmplLWFStmt, fmt.Sprintf("LWF_%s_%s_%s.xlsx", state, c.req.Return.Period, slug(c.req.Location.Name)), "statement_xlsx", "",

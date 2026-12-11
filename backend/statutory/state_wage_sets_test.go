@@ -56,6 +56,7 @@ func TestStateWageSetsGenerated(t *testing.T) {
 	for id, title := range map[string]string{
 		"karma-lc-maharashtra-code-wages-iv-register-of-wages-overtime-advances-fine": "Maharashtra Wage Rules, 2026",
 		"karma-lc-delhi-code-wages-ix-attendance-register-cum-muster-roll":            "Code on Wages (Delhi) Rules, 2026",
+		"karma-lc-gujarat-code-wages-ix-attendance-register-cum-muster-roll":          "Code on Wages (Gujarat) Rules, 2021",
 	} {
 		e, ok := lib.Get(id)
 		if !ok {
@@ -74,6 +75,82 @@ func TestStateWageSetsGenerated(t *testing.T) {
 		}
 		if !strings.Contains(html, "KD-001") || !strings.Contains(html, "KD-025") {
 			t.Errorf("%s: employee rows missing", id)
+		}
+	}
+}
+
+// E2E O-09 / decision 4 (11 Dec 2026): Gujarat prints a Form IX attendance
+// register-cum-muster roll with the Central Form IX columns, the Gujarat title
+// block and the note that the Gujarat Rules do not themselves prescribe it.
+func TestGujaratFormIXRendersNonBlank(t *testing.T) {
+	lib, err := library.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	const gjID = "karma-lc-gujarat-code-wages-ix-attendance-register-cum-muster-roll"
+	const cenID = "karma-lc-central-code-wages-ix-attendance-register-cum-muster-roll"
+	e, ok := lib.Get(gjID)
+	if !ok {
+		t.Fatal("no Gujarat Form IX")
+	}
+	c, _ := lib.Get(cenID)
+	if e.State != "Gujarat" || e.FormCode != "Form IX" || e.RulesStatus != "final" || e.Kind != "register" || e.Frequency != "monthly" {
+		t.Fatalf("entry %+v", e)
+	}
+	if len(e.Columns) != len(c.Columns) || len(e.Columns) == 0 {
+		t.Fatalf("columns %d, Central %d", len(e.Columns), len(c.Columns))
+	}
+	for i := range e.Columns {
+		if e.Columns[i].Binding != c.Columns[i].Binding || e.Columns[i].Label != c.Columns[i].Label {
+			t.Errorf("column %d differs from Central Form IX: %+v vs %+v", i+1, e.Columns[i], c.Columns[i])
+		}
+	}
+	var html string
+	fake := func(ctx context.Context, h []byte, p render.PrintPlan) ([]byte, render.PrintInfo, error) {
+		html += string(h)
+		return []byte("%PDF-1.4 fake"), render.PrintInfo{Engine: "fake", Planned: len(p.Pages)}, nil
+	}
+	r := New(Config{FormatsDir: formatsSourceDir(t), Print: fake})
+	res, err := r.Render(context.Background(), syntheticRequest(e))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if mode, _ := res.Manifest["xlsx_mode"].(string); !strings.HasPrefix(mode, "generated") {
+		t.Errorf("xlsx mode %v", res.Manifest["xlsx_mode"])
+	}
+	if res.Pages == 0 || len(res.PDF) == 0 || len(res.XLSX) == 0 {
+		t.Errorf("blank output: pages %d pdf %d xlsx %d", res.Pages, len(res.PDF), len(res.XLSX))
+	}
+	for _, want := range []string{"FORM IX", "ATTENDANCE REGISTER CUM MUSTER ROLL", "Code on Wages (Gujarat) Rules, 2021", "KD-001", "KD-025", "prescribe Forms I, IV and V only"} {
+		if !strings.Contains(html, want) {
+			t.Errorf("rendered sheet lacks %q", want)
+		}
+	}
+	if strings.Contains(html, "Code on Wages (Central) Rules") {
+		t.Error("Central rules title on the Gujarat sheet")
+	}
+	// G-04: the rule reference is printed once, in one pair of brackets
+	if strings.Contains(html, "((") || strings.Contains(html, "))") {
+		t.Error("doubled brackets in the Gujarat Form IX header")
+	}
+	if !strings.Contains(html, "(Central Form IX layout; not prescribed by the Gujarat Rules)") {
+		t.Error("Gujarat Form IX header lacks its bracketed rule reference")
+	}
+}
+
+// G-04: a rule reference that already carries brackets is not bracketed again.
+func TestRuleRefBracketsNotDoubled(t *testing.T) {
+	lib, err := library.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"karma-lc-gujarat-code-wages-ix-attendance-register-cum-muster-roll"} {
+		e, ok := lib.Get(id)
+		if !ok {
+			t.Fatalf("no %s", id)
+		}
+		if strings.HasPrefix(e.RuleRef, "(") {
+			t.Errorf("%s rule_ref %q carries its own brackets", id, e.RuleRef)
 		}
 	}
 }

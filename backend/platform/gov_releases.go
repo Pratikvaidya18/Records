@@ -21,6 +21,8 @@ import (
 	"net/http"
 	"sort"
 	"strings"
+
+	"interim-registers/editor"
 )
 
 var govOpenReleaseStatuses = []string{"draft", "in_review", "changes_requested", "approved"}
@@ -29,7 +31,8 @@ func govCanMake(a *authCtx) bool {
 	return a.can("layout.write") || a.can("rule.write") || a.can("configuration.write")
 }
 
-func (rel *GovRelease) event(a *authCtx, action, note string, s *Server) {
+// govReleaseEvent appends an event to a release history.
+func govReleaseEvent(rel *GovRelease, a *authCtx, action, note string, s *Server) {
 	rel.History = append(rel.History, GovReleaseEvent{At: s.now(), By: a.User.ID, ByName: govActorName(a), Action: action, Note: truncate(strings.TrimSpace(note), 1000)})
 	rel.UpdatedAt = s.now()
 }
@@ -103,7 +106,7 @@ func (s *Server) handleGovCreateRelease(w http.ResponseWriter, r *http.Request, 
 		}
 		rel := GovRelease{ID: newID("rel_"), Title: title, Note: truncate(strings.TrimSpace(req.Note), 2000), Items: items, ContentHash: govContentHash(items),
 			Status: "draft", MakerID: a.User.ID, MakerName: govActorName(a), CreatedAt: s.now(), History: []GovReleaseEvent{}}
-		rel.event(a, "created", "", s)
+		govReleaseEvent(&rel, a, "created", "", s)
 		g.Releases[rel.ID] = rel
 		out = rel
 		return nil
@@ -306,7 +309,7 @@ func (s *Server) handleGovUpdateRelease(w http.ResponseWriter, r *http.Request, 
 		}
 		rel.Note = truncate(strings.TrimSpace(req.Note), 2000)
 		rel.Items, rel.ContentHash = items, govContentHash(items)
-		rel.event(a, "edited", "", s)
+		govReleaseEvent(rel, a, "edited", "", s)
 		return nil
 	})
 	if e != nil {
@@ -382,7 +385,7 @@ func (s *Server) handleGovSubmitRelease(w http.ResponseWriter, r *http.Request, 
 		}
 		rel.Items, rel.ContentHash, rel.EvidenceID, rel.Status = items, hash, best.ID, "in_review"
 		rel.CheckerID, rel.CheckerName = "", ""
-		rel.event(a, "submitted", req.Note+fmt.Sprintf(" (evidence %s, result %s…)", best.ID, best.ResultHash[:12]), s)
+		govReleaseEvent(rel, a, "submitted", req.Note+fmt.Sprintf(" (evidence %s, result %s…)", best.ID, best.ResultHash[:12]), s)
 		return nil
 	})
 	if e != nil {
@@ -427,7 +430,7 @@ func (s *Server) handleGovReviewRelease(w http.ResponseWriter, r *http.Request, 
 			return errf(http.StatusUnprocessableEntity, "note_required", "say what needs to change")
 		}
 		rel.CheckerID, rel.CheckerName = a.User.ID, govActorName(a)
-		rel.event(a, map[string]string{"approve": "approved", "reject": "rejected", "changes_requested": "changes requested"}[req.Decision], req.Note, s)
+		govReleaseEvent(rel, a, map[string]string{"approve": "approved", "reject": "rejected", "changes_requested": "changes requested"}[req.Decision], req.Note, s)
 		return nil
 	})
 	if e != nil {
@@ -440,7 +443,7 @@ func (s *Server) handleGovReviewRelease(w http.ResponseWriter, r *http.Request, 
 // checkLayering verifies the published state would load (library merge and
 // rule overlay) before a publication or rollback is committed.
 func (s *Server) govCheckLayering(g *govState) *apiError {
-	global, byOrg := govLibraryEntries(govVersionsByFormat(g.Publications), s.now().Format("2006-01-02"), s.gov.baseLib)
+	global, byOrg := govLibraryEntries(editor.VersionsByFormat(g.Publications), s.now().Format("2006-01-02"), s.gov.baseLib)
 	lib, err := govMergeLib(s.gov.baseLib, global)
 	if err != nil {
 		return errf(http.StatusConflict, "library_conflict", "the formats cannot be added to the library: %v", err)
@@ -526,7 +529,7 @@ func (s *Server) handleGovPublishRelease(w http.ResponseWriter, r *http.Request,
 			return e
 		}
 		rel.Status, rel.PublisherID, rel.PublisherName = "published", a.User.ID, govActorName(a)
-		rel.event(a, "published", strings.TrimSpace(req.Note+" (effective from "+req.EffectiveFrom+")"), s)
+		govReleaseEvent(rel, a, "published", strings.TrimSpace(req.Note+" (effective from "+req.EffectiveFrom+")"), s)
 		return nil
 	})
 	if e != nil {
@@ -684,7 +687,7 @@ func (s *Server) handleGovRollbackRelease(w http.ResponseWriter, r *http.Request
 			return e
 		}
 		rel.Status = "rolled_back"
-		rel.event(a, "rolled back", req.Note, s)
+		govReleaseEvent(rel, a, "rolled back", req.Note, s)
 		return nil
 	})
 	if e != nil {

@@ -16,11 +16,42 @@ import (
 // it does not (zone not mapped, several scheduled employments with different
 // rates), it returns no rows and the reason, so the table is never filled
 // with a guessed rate.
+//
+// Pratik, 11 Dec 2026 (decision 6): a non-shop Maharashtra establishment
+// (factory, contractor site, ...) whose scheduled employment is not mapped
+// uses the existing Maharashtra notice rate set, the Shops and Commercial
+// Establishments schedule of the same notification, instead of a blank table
+// over every scheduled employment. The ref says so.
 func NoticeWageRates(state, zone string, shops bool, date string) (rows []map[string]string, ref, reason string) {
-	sched := ""
 	if shops {
-		sched = ruleSchedShops
+		return noticeWageRates(state, zone, ruleSchedShops, date)
 	}
+	rows, ref, reason = noticeWageRates(state, zone, "", date)
+	if len(rows) == 0 && noticeNonShopUsesShopsSet[ruleStateKey(state)] && (ruleZoneKey(zone) != "" || len(mwZonesInForce(state, date)) <= 1) {
+		if r2, ref2, _ := noticeWageRates(state, zone, ruleSchedShops, date); len(r2) > 0 {
+			return r2, ref2 + "; non-shop establishment: the existing " + state + " notice rate set (Shops and Commercial Establishments schedule) is used because no scheduled employment is mapped (Pratik, 11 Dec 2026)", ""
+		}
+	}
+	return rows, ref, reason
+}
+
+// noticeNonShopUsesShopsSet: states whose non-shop establishments print the
+// existing shops-and-commercial notice rate set when no scheduled employment
+// is mapped (decision 6, 11 Dec 2026: Maharashtra).
+var noticeNonShopUsesShopsSet = map[string]bool{ruleStateKey("Maharashtra"): true}
+
+// mwZonesInForce counts the distinct zones with skill-category rows in force.
+func mwZonesInForce(state, date string) map[string]bool {
+	z := map[string]bool{}
+	for _, e := range ruleMWByST[ruleStateKey(state)] {
+		if e.Zone != "" && e.SkillCategory != "" && e.EffectiveFrom <= date && (e.EffectiveTo == "" || e.EffectiveTo >= date) {
+			z[ruleZoneKey(e.Zone)] = true
+		}
+	}
+	return z
+}
+
+func noticeWageRates(state, zone, sched, date string) (rows []map[string]string, ref, reason string) {
 	byID := map[string]*RuleMWEntry{}
 	for _, e := range ruleMWByST[ruleStateKey(state)] {
 		byID[e.ID] = e

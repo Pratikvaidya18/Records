@@ -66,6 +66,7 @@ func TestGenerateReturnInKarmaDeskOrg(t *testing.T) {
 		t.Fatal(err)
 	}
 	desk := e.login("abhishek@karmamgmt.com", testDeskPassword)
+	desk.openDownloads() // item 3: this test is not about the approval gate (default on since 11 Dec 2026)
 	// A desk seat works inside a client entity of the desk org.
 	ce := desk.do("POST", "/entities", map[string]any{"kind": "client", "name": "Synthetic Client Pvt Ltd", "code": "SYN01", "legal_form": "private_limited", "pan": "AAACS1234Q", "state": "Maharashtra"})
 	if ce.Status != 201 && ce.Status != 200 {

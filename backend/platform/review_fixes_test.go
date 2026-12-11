@@ -109,6 +109,7 @@ func TestXLSXAmplificationBounded(t *testing.T) {
 func TestItemPDFChargedLikeZip(t *testing.T) {
 	e := newEnv(t)
 	c := e.client().mustRegister("items@example.com")
+	c.openDownloads() // item 3: this test is not about the approval gate (default on since 11 Dec 2026)
 	ds := c.sample()
 	var ids []string
 	for i := 0; i < trialBundleCap+1; i++ {

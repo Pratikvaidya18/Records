@@ -479,7 +479,7 @@ func (s *Server) hDisplayItems(orgID string, loc workforce.Location, regime stri
 		return nil
 	}
 	app, err := safeCall(func() notices.Applicability {
-		return g.Pack.Decide(notices.Resolve(src, g.Pack.Calendar), notices.Options{})
+		return g.Pack.Decide(g.Pack.ResolveSource(src), notices.Options{})
 	})
 	if err != nil {
 		return nil

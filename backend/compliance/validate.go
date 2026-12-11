@@ -599,15 +599,45 @@ func appliesTo(p Param, loc *workforce.Location) bool {
 	return false
 }
 
+// rateDate is the date a statutory rate, ceiling, divisor or threshold is read
+// at for record p: the LAST day of its wage period (owner decision, PR #26,
+// 2026-12-11). A version that takes effect mid-month therefore applies to
+// that whole wage month: the EPF wage ceiling 15000 -> 25000 effective
+// 2026-09-17 gives 25000 for September 2026. Records whose period cannot be
+// parsed keep the previous behaviour (the latest version).
+func rateDate(p *prepared) string {
+	if p != nil && p.okPer && p.last != "" {
+		return p.last
+	}
+	return latestParam
+}
+
+// latestParam reads the latest version of a parameter. The rule pack's
+// statutory limits (night hours, weekly and half-day hours, child and
+// adolescent ages, PT annual cap, VDA cycle) and internal thresholds (risk,
+// anomaly, completeness, rounding tolerance, plausible age) are read this way
+// by owner decision (PR #26, 2026-12-11). Their values are data, not code:
+// rules/params.rules.v1.json, overridable by a published Governance rule
+// version (Engine.rp reads the published registry first).
+const latestParam = "9999-12-31"
+
 func (c *vctx) basicChecks() {
 	reg := c.e.reg
-	empRate, _ := reg.Lookup("epf.employee_rate", "Central", "", "9999-12-31")
 	for _, p := range c.recs {
 		if !p.okPer {
 			continue
 		}
+		// Rates are read as in force on the last day of the wage period
+		// (see rateDate), not the latest version.
+		empRate, _ := reg.Lookup("epf.employee_rate", "Central", "", rateDate(p))
 		wages, haveW := c.pfWages(p)
-		ceilings := reg.Within("epf.wage_ceiling", "Central", "", p.first, p.last)
+		// EPF wage ceiling in force on the period's last day (rateDate): one
+		// ceiling per wage month. A month containing a ceiling change is not
+		// flagged; the later ceiling applies (owner decision, PR #26).
+		var ceilings []Param
+		if cp, ok := reg.Lookup("epf.wage_ceiling", "Central", "", rateDate(p)); ok {
+			ceilings = []Param{cp}
+		}
 		if !haveW {
 			c.skipC("BASIC_PF_BASE", "PF base: basic (or DA where the dataset uses DA) not supplied for some records")
 		} else if len(ceilings) == 0 {
@@ -620,17 +650,6 @@ func (c *vctx) basicChecks() {
 			pf, havePF := p.ded["pf"]
 			// BASIC_PF_BASE
 			var fs []workforce.Finding
-			straddle := len(ceilings) > 1
-			if straddle && wages.Cmp(mustDec(ceilings[0].Value)) > 0 {
-				var parts []string
-				for _, cp := range ceilings {
-					parts = append(parts, fmt.Sprintf("%s (ceiling %s from %s)", money(minRat(wages, mustDec(cp.Value))), cp.Value, cp.EffectiveFrom))
-				}
-				f := newFinding("BASIC_PF_BASE", p, "warning", "pf_base", money(wages), strings.Join(parts, " or "),
-					fmt.Sprintf("Wage month %s straddles an EPF wage-ceiling change; PF base is %s. Split the period or document the policy (EPFO guidance pending).", p.r.Period, strings.Join(parts, " / ")))
-				f.Rule = ceilings[len(ceilings)-1].Provenance
-				fs = append(fs, f)
-			}
 			if !havePF && wages.Sign() > 0 {
 				fs = append(fs, newFinding("BASIC_PF_BASE", p, "info", "deduct.pf", "(blank)", "PF deduction or exclusion reason",
 					"PF deduction not supplied; PF applicability cannot be determined."))
@@ -764,7 +783,7 @@ func (c *vctx) codeOTExpected(p *prepared, h *big.Rat, mult Param) (*big.Rat, Pa
 	if !ok || p.r.RateBasis != "monthly" || p.regime == RegimePreCode {
 		return nil, Param{}, false
 	}
-	hpd, ok := c.e.reg.Lookup("ot.hours_per_day", "Central", "", "9999-12-31")
+	hpd, ok := c.e.reg.Lookup("ot.hours_per_day", "Central", "", rateDate(p))
 	if !ok {
 		return nil, Param{}, false
 	}
@@ -796,14 +815,14 @@ func joinMoney(rs []*big.Rat) string {
 
 func (c *vctx) premiumChecks() {
 	reg := c.e.reg
-	mult, _ := reg.Lookup("ot.multiplier", "Central", "", "9999-12-31")
-	hpd, _ := reg.Lookup("ot.hours_per_day", "Central", "", "9999-12-31")
-	divisor, _ := reg.Lookup("min_wage.daily_divisor", "Central", "", "9999-12-31")
 	states := map[string]bool{}
 	for _, p := range c.recs {
 		if !p.okPer {
 			continue
 		}
+		mult, _ := reg.Lookup("ot.multiplier", "Central", "", rateDate(p))
+		hpd, _ := reg.Lookup("ot.hours_per_day", "Central", "", rateDate(p))
+		divisor, _ := reg.Lookup("min_wage.daily_divisor", "Central", "", rateDate(p))
 		state := ""
 		if p.loc != nil {
 			state = p.loc.State
@@ -964,7 +983,6 @@ func (c *vctx) premiumChecks() {
 	c.lwfChecks()
 
 	// PREM_EQUAL_PAY
-	gap, _ := reg.Lookup("equal_pay.gap_threshold", "Central", "", "9999-12-31")
 	type grp struct {
 		sum map[string]*big.Rat
 		n   map[string]int
@@ -998,6 +1016,8 @@ func (c *vctx) premiumChecks() {
 		if len(g.n) < 2 {
 			continue
 		}
+		// Groups are per wage period (the key starts with the period).
+		gap, _ := reg.Lookup("equal_pay.gap_threshold", "Central", "", rateDate(g.any))
 		c.use(gap)
 		var hi, lo *big.Rat
 		var hiG, loG string

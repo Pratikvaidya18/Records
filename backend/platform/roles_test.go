@@ -363,6 +363,7 @@ func TestLocationUserIsolation(t *testing.T) {
 func TestAuditorReadOnly(t *testing.T) {
 	e := seeded(t)
 	admin := e.login(personaEmail("company_admin"), DemoPassword)
+	admin.openDownloads() // item 3: this test is not about the approval gate (default on since 11 Dec 2026)
 	aud := e.login(personaEmail("auditor"), DemoPassword)
 	dsID := admin.do("GET", "/datasets", nil).json(t)["datasets"].([]any)[0].(map[string]any)["id"].(string)
 	for _, call := range []struct {

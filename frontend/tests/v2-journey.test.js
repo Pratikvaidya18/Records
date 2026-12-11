@@ -345,3 +345,48 @@ test('portfolio asks the server for the chosen month', async () => {
   expect(w.find('[data-test=client-cards] [data-test=journey-stage]').text()).toBe('Validation issues');
   w.unmount();
 });
+
+test('E2E e683c0d item 5: with no month chosen the row is judged on the latest month the server sends', () => {
+  const row = {
+    client: {id: 'f2', name: 'F2 Client'},
+    stats: {
+      locations: 1, employees: 14, employees_dataset_id: 'ds-f2', dataset_periods: ['2026-11'], missing_facts: 1553,
+      last_bundle: {id: 'bdl_f2', status: 'done', downloaded: true, period_from: '2026-11', period_to: '2026-11'},
+    },
+    period_status: {
+      period: '2026-11',
+      dataset: {id: 'ds-f2', periods: ['2026-11']},
+      bundle: {id: 'bdl_f2', status: 'done', downloaded: true, period_from: '2026-11', period_to: '2026-11', missing_facts: 1553},
+      mapping: {status: 'complete', pending_files: 0, drafts: 0},
+      validation: {ran: true, blocking: 0, reviewed: true},
+    },
+    engagement: {preparer: {name: 'Kiran'}},
+  };
+  const j = assess(factsFromPortfolioRow(row, ''));
+  expect(j.stage).toBe('done');
+  expect(j.action).not.toBe('Review the missing facts');
+  expect(j.where).toContain('Nov 2026');
+  // A row without period_status (an older server) keeps the old reading.
+  const {period_status: _ps, ...old} = row;
+  expect(assess(factsFromPortfolioRow(old, '')).action).toBe('Review the missing facts');
+});
+
+test('E2E e683c0d F3: a read-only client viewer is never told to run checks or produce registers', () => {
+  const base = {client: {id: 'c', name: 'F2 Client'}, locationCount: 1, locationName: 'Main', period: '2026-11',
+    dataset: {id: 'ds', periods: ['2026-11']}, mapping: null, validation: null, bundle: null, needsClient: false, preparerName: ''};
+  for (const ws of ['review', 'audit']) {
+    const checks = assess({...base, viewer: {workspace: ws}});
+    expect(checks.stage).toBe('checks');
+    expect(checks.chasers[0].text.startsWith('The preparer needs to run the checks.')).toBe(true);
+    const produce = assess({...base, validation: {ran: true, blocking: 0, reviewed: true}, viewer: {workspace: ws}});
+    expect(produce.chasers[0].text.startsWith('The preparer needs to produce the registers.')).toBe(true);
+    const data = assess({...base, dataset: null, viewer: {workspace: ws}});
+    expect(data.chasers[0].text.startsWith('Your HR team needs to upload payroll and attendance.')).toBe(true);
+    for (const c of [...checks.chasers, ...produce.chasers]) expect(c.text.startsWith('You need to')).toBe(false);
+  }
+  // The company workspace prepares its own registers: "You" is correct there.
+  const own = assess({...base, viewer: {workspace: 'company'}});
+  expect(own.chasers[0].text.startsWith('You need to run the checks.')).toBe(true);
+  // A named preparer is used when known.
+  expect(assess({...base, preparerName: 'Tejaswi', viewer: {workspace: 'review'}}).chasers[0].text.startsWith('Tejaswi needs to run the checks.')).toBe(true);
+});

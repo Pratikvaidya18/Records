@@ -22,6 +22,7 @@ const EXTRA = [
   ['/records/workspace/runs/:runId', 'RUN01', true],
   ['/records/workspace/locations/:locationId/notice-data', 'notice-data', true],
   ['/records/workspace/minimum-wage-rates', 'mw-rates', true], // team gaps item 10
+  ['/records/workspace/holiday-calendar', 'holiday-calendar', true], // Settings → Holiday calendar
   ['/records/shared/:token', 'shared', false], // phase 2 B: public delivery link
   ['/records/help/rules', 'rule-catalogue', false], // public rule catalogue
   ...ORG_ROUTES, // phase 2 A: owner sitemap onboarding screens (org/routes.js)
@@ -88,11 +89,20 @@ const REDIRECTS = [
   ['/app/clients', () => '/records/workspace/clients'],
   ['/app/service', () => '/records/workspace/service'],
   ['/app/rules', () => '/records/workspace/governance/rules'],
+  // D7: the legacy register-layout builder is retired; send it to the Register editor.
+  ['/app/register-layouts', () => '/records/workspace/builder'],
+  ['/app/layout-builder', () => '/records/workspace/builder'],
   ...ORG_REDIRECTS, // phase 2 A
 ];
 /** New location for an old path (query carried over), or null. */
+// The earlier app lived at /app/…; behind the staging proxy only /records/* reaches
+// the shell, so a bookmarked /records/app/… (e.g. /records/app/layout-builder) must
+// follow the same redirect as /app/… instead of falling through to the public home (E-02).
+const LEGACY_PREFIXED = /^\/records(\/app(?:\/.*)?)$/;
 export function redirectFor(pathname, search = '') {
   const path = clean(pathname);
+  const legacy = LEGACY_PREFIXED.exec(path);
+  if (legacy) return redirectFor(legacy[1], search);
   for (const [pattern, to] of REDIRECTS) {
     const params = match(path, pattern);
     if (!params) continue;

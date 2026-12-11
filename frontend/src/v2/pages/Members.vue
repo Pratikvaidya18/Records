@@ -132,7 +132,15 @@ async function add() {
 }
 async function changeRole(m, role) {
   busy.value = m.id; error.value = null;
-  try { await api(`/members/${encodeURIComponent(m.id)}`, {method: 'PATCH', body: {role}}); notice.value = `${m.email} is now ${roleLabel(role)}.`; await load(); }
+  try {
+    await api(`/members/${encodeURIComponent(m.id)}`, {method: 'PATCH', body: {role}}); notice.value = `${m.email} is now ${roleLabel(role)}.`; await load();
+    // E-01: the access matrix open for this person still showed the ticks
+    // pre-fed from the old role; saving it later stored the old role's rights
+    // (e.g. an administrator's organisation and access rows) on the new role.
+    // Read the matrix back so it shows what the person now has.
+    const now = members.value.find(x => x.id === m.id);
+    if (grantsFor.value === m.id && now) await openGrants(now);
+  }
   catch (e) { error.value = e; await load(); }
   finally { busy.value = ''; }
 }

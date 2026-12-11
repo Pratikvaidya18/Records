@@ -192,16 +192,19 @@ func TestPFCeilingByDate(t *testing.T) {
 	if fs := findings(run("2026-10", "1800"), "BASIC_PF_AMOUNT"); len(fs) != 1 || fs[0].Severity != "error" || fs[0].Expected != "2400.00" {
 		t.Errorf("2026-10 1800 should be error expecting 2400.00: %+v", fs)
 	}
-	// 2026-09 straddles 17 Sep: base warning; both 1800 and 2400 accepted.
+	// 2026-09 contains the 17 Sep change. Owner decision (PR #26): the
+	// ceiling in force on the period's last day applies, so September 2026
+	// uses 25000: base = min(20000, 25000) = 20000; 12% = 2400. No straddle
+	// warning; 1800 (the old cap) is an error.
 	r := run("2026-09", "1800")
-	if fs := findings(r, "BASIC_PF_BASE"); len(fs) != 1 || fs[0].Severity != "warning" || !strings.Contains(fs[0].Expected, "15000.00") || !strings.Contains(fs[0].Expected, "20000.00") {
-		t.Errorf("2026-09 straddle warning: %+v", fs)
+	if fs := findings(r, "BASIC_PF_BASE"); len(fs) != 0 {
+		t.Errorf("2026-09 no straddle warning expected: %+v", fs)
 	}
-	if fs := findings(r, "BASIC_PF_AMOUNT"); len(fs) != 0 {
-		t.Errorf("2026-09 1800 accepted: %+v", fs)
+	if fs := findings(r, "BASIC_PF_AMOUNT"); len(fs) != 1 || fs[0].Severity != "error" || fs[0].Expected != "2400.00" {
+		t.Errorf("2026-09 1800 should be error expecting 2400.00: %+v", fs)
 	}
 	if fs := findings(run("2026-09", "2400"), "BASIC_PF_AMOUNT"); len(fs) != 0 {
-		t.Errorf("2026-09 2400 accepted: %+v", fs)
+		t.Errorf("2026-09 2400 should pass: %+v", fs)
 	}
 	// Rounding: basic 12345.67 → 12% = 1481.4804 → nearest rupee 1481.
 	m := month("E1", "L-KA", "2026-08", map[string]string{"basic": "12345.67"}, map[string]string{"pf": "1481"})
@@ -809,7 +812,7 @@ func TestMinWageEstablishmentScope(t *testing.T) {
 	shop.MWZone = "Zone I"
 	r = e.Validate(ds(E, m), []workforce.Location{shop}, nil, workforce.TierPremium)
 	fs := findings(r, "PREM_MIN_WAGE")
-	if len(fs) == 0 || fs[0].Rule.Status != "owner_supplied_unverified" || !strings.Contains(fs[0].Expected, "13921.00") {
+	if len(fs) == 0 || fs[0].Rule.Status != "owner_supplied_unverified" || !strings.Contains(fs[0].Expected, "14155.00") {
 		t.Errorf("shop below the Zone I minimum: %+v", fs)
 	}
 }

@@ -55,6 +55,7 @@ func returnItem(t *testing.T, c *client, from, to, location, obligation, period 
 func TestGenerateReturnFiles(t *testing.T) {
 	e := returnsEnv(t)
 	admin := e.login(personaEmail("company_admin"), DemoPassword)
+	admin.openDownloads() // item 3: this test is not about the approval gate (default on since 11 Dec 2026)
 	auditor := e.login(personaEmail("auditor"), DemoPassword)
 	lu := e.login(personaEmail("location_user"), DemoPassword)
 

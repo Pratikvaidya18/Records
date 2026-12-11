@@ -265,7 +265,7 @@ func init() {
 		})
 	})
 	reg("rulePAYM047", func(c *vctx, r *Rule) {
-		mn, ok := c.ruleParamDec(r, "risk.cash_headcount_min", "Central", "", "9999-12-31")
+		mn, ok := c.ruleParamDec(r, "risk.cash_headcount_min", "Central", "", latestParam)
 		if !ok {
 			return
 		}
@@ -537,7 +537,7 @@ func init() {
 				}
 				total = add(a, b)
 			}
-			rate, _ := c.e.reg.Lookup("epf.employer_rate", "Central", "", "9999-12-31")
+			rate, _ := c.e.reg.Lookup("epf.employer_rate", "Central", "", rateDate(p))
 			c.useP(r, rate)
 			exp := applyRounding(percentOf(base, mustDec(rate.Value)), rate.Rounding)
 			if absRat(sub(exp, total)).Cmp(mustDec("1")) > 0 {
@@ -552,7 +552,7 @@ func init() {
 			if !ok {
 				return nil, false
 			}
-			rate, _ := c.e.reg.Lookup("epf.eps_rate", "Central", "", "9999-12-31")
+			rate, _ := c.e.reg.Lookup("epf.eps_rate", "Central", "", rateDate(p))
 			c.useP(r, rate)
 			exp := applyRounding(percentOf(base, mustDec(rate.Value)), rate.Rounding)
 			if lim, ok := c.ruleParamDec(r, "epf.eps_age_limit", "Central", "", p.first); ok && p.emp != nil && isDate(p.emp.DOB) {
@@ -587,7 +587,7 @@ func init() {
 		})
 	})
 	reg("rulePF059", func(c *vctx, r *Rule) {
-		mn, ok := c.ruleParamDec(r, "risk.basic_gross_min_pct", "Central", "", "9999-12-31")
+		mn, ok := c.ruleParamDec(r, "risk.basic_gross_min_pct", "Central", "", latestParam)
 		if !ok {
 			return
 		}
@@ -975,7 +975,7 @@ func init() {
 		})
 	})
 	reg("rulePT003", func(c *vctx, r *Rule) {
-		mx, ok := c.ruleParamDec(r, "pt.annual_max", "Central", "", "9999-12-31")
+		mx, ok := c.ruleParamDec(r, "pt.annual_max", "Central", "", latestParam)
 		if !ok {
 			return
 		}
@@ -1114,11 +1114,12 @@ func init() {
 			c.eval(r, fs)
 		}
 	})
-	zoneRule := func(id, state string) {
+	// The state each zone rule binds to is its catalogue applies_when.state_scope.
+	zoneRule := func(id string) {
 		reg(id, func(c *vctx, r *Rule) {
 			for _, lid := range ruleSortedKeys(c.locs) {
 				l := c.locs[lid]
-				if l.State != state {
+				if !ruleInStateScope(r, l.State) {
 					continue
 				}
 				var fs []workforce.Finding
@@ -1131,10 +1132,10 @@ func init() {
 			}
 		})
 	}
-	zoneRule("ruleSTAT103", "Maharashtra")
-	zoneRule("ruleSTAT104", "Karnataka")
+	zoneRule("ruleSTAT103")
+	zoneRule("ruleSTAT104")
 	reg("ruleMINI080", func(c *vctx, r *Rule) {
-		mx, ok := c.ruleParamDec(r, "risk.mw_unmapped_share_max", "Central", "", "9999-12-31")
+		mx, ok := c.ruleParamDec(r, "risk.mw_unmapped_share_max", "Central", "", latestParam)
 		if !ok {
 			return
 		}
@@ -1191,11 +1192,11 @@ func init() {
 		}
 	})
 	reg("ruleMW002", func(c *vctx, r *Rule) {
-		div, _ := c.e.reg.Lookup("min_wage.daily_divisor", "Central", "", "9999-12-31")
 		c.ruleEachRec(r, func(p *prepared) ([]workforce.Finding, bool) {
 			if p.r.RateBasis != "piece" || p.loc == nil {
 				return nil, false
 			}
+			div, _ := c.e.reg.Lookup("min_wage.daily_divisor", "Central", "", rateDate(p))
 			g, dw := p.v("gross"), p.v("days_worked")
 			if g == nil || dw == nil || dw.Sign() == 0 {
 				return nil, false

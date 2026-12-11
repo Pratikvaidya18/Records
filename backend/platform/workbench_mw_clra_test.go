@@ -13,6 +13,7 @@ import (
 // location with no dataset is completed by direct entry and generated.
 func TestWorkbenchMWIIIAndCLRAXXVBothPaths(t *testing.T) {
 	e, admin, _, _ := wbSetup(t)
+	admin.openDownloads() // item 3: this test is not about the approval gate (default on since 11 Dec 2026)
 	site := svcStatus(t, admin.do("POST", "/locations", map[string]any{"name": "Pune works (synthetic)", "state": "Maharashtra", "city": "Pune", "pin": "411001",
 		"address": "7 Test Lane", "establishment_types": []string{"contractor_site"}, "nature_of_work": "Packing and loading", "manager_name": "R. Test (synthetic)",
 		"principal_employer": "Pune Principal Ltd (synthetic)"}), 201, "site")["id"].(string)

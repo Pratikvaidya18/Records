@@ -1718,6 +1718,9 @@ func (s *Server) handleWBDraftFile(w http.ResponseWriter, r *http.Request, p par
 	if sha256Hex(data) != gen.SHA256 {
 		return errf(http.StatusInternalServerError, "integrity", "stored return file failed its integrity check")
 	}
+	if e := s.requireApprovedWorkbenchDownload(a, d); e != nil { // item 3: downloads gated on approval
+		return e
+	}
 	if e := s.chargeDownload(a, gen.ID); e != nil {
 		return e
 	}

@@ -145,14 +145,16 @@ func init() {
 	// parameter). flagMissing: when days worked is present but leave earned is
 	// blank, raise an advisory instead of skipping the record (both states,
 	// per the Act research of 10 Dec 2026).
-	accrual := func(id, state, key string, flagMissing bool) {
+	// The state each accrual rule binds to is its catalogue
+	// applies_when.state_scope; the value is the param key.
+	accrual := func(id, key string, flagMissing bool) {
 		reg(id, func(c *vctx, r *Rule) {
 			c.ruleEachRec(r, func(p *prepared) ([]workforce.Finding, bool) {
 				earned, haveEarned := ruleDec(p.r.LeaveEarned)
-				if (!haveEarned && !flagMissing) || p.loc == nil || p.loc.State != state || !ruleHasType(p.loc, "shop", "commercial") {
+				if (!haveEarned && !flagMissing) || p.loc == nil || !ruleInStateScope(r, p.loc.State) || !ruleHasType(p.loc, "shop", "commercial") {
 					return nil, false
 				}
-				v, ok := c.ruleParamDec(r, key, state, "", p.first)
+				v, ok := c.ruleParamDec(r, key, p.loc.State, "", p.first)
 				if !ok {
 					return nil, false
 				}
@@ -175,10 +177,10 @@ func init() {
 			})
 		})
 	}
-	accrual("ruleSTAT106", "Karnataka", "leave.ka_el_days_per_day", true)
+	accrual("ruleSTAT106", "leave.ka_el_days_per_day", true)
 	// STAT-107: owner instruction 10 Dec 2026 — MH S&E earned leave 1 day per 20 days worked
 	// (was 21 days a year); a blank leave_earned with days worked present is flagged.
-	accrual("ruleSTAT107", "Maharashtra", "leave.mh_el_days_per_day", true)
+	accrual("ruleSTAT107", "leave.mh_el_days_per_day", true)
 	reg("ruleLEAVE002", func(c *vctx, r *Rule) {
 		c.ruleEachRec(r, func(p *prepared) ([]workforce.Finding, bool) {
 			earned, ok := ruleDec(p.r.LeaveEarned)
@@ -442,7 +444,7 @@ func init() {
 		return nil, true
 	})
 	reg("ruleBONU088", func(c *vctx, r *Rule) {
-		share, ok := c.ruleParamDec(r, "risk.monthly_bonus_share", "Central", "", "9999-12-31")
+		share, ok := c.ruleParamDec(r, "risk.monthly_bonus_share", "Central", "", latestParam)
 		if !ok {
 			return
 		}
@@ -908,8 +910,8 @@ func init() {
 
 	// ---------- women's night work ----------
 	reg("ruleSTAT110", func(c *vctx, r *Rule) {
-		ns, ok1 := c.ruleParamDec(r, "women.night_start", "Central", "", "9999-12-31")
-		ne, ok2 := c.ruleParamDec(r, "women.night_end", "Central", "", "9999-12-31")
+		ns, ok1 := c.ruleParamDec(r, "women.night_start", "Central", "", latestParam)
+		ne, ok2 := c.ruleParamDec(r, "women.night_end", "Central", "", latestParam)
 		if !ok1 || !ok2 {
 			return
 		}

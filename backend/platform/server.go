@@ -51,6 +51,7 @@ type Server struct {
 	notices       noticeHolder              // notices packs (notices.go; SetNoticeGenerator)
 	imports       onboardingImports         // onboarding workbook imports (onboarding_import.go)
 	gov           govHolder                 // phase 2 D: governance runtime (gov.go)
+	security      securityHolder            // session-cookie flags (admin_security_settings.go)
 
 	checkoutMu sync.Mutex // serialises idempotency-key handling
 	chargeMu   sync.Mutex // serialises trial download charging
@@ -59,9 +60,10 @@ type Server struct {
 	returnsMu  sync.Mutex // serialises stored return-file generations
 	previewSem chan struct{}
 	dummyHash  string
-	admin      adminRuntime // phase 2: administration (admin_routes.go)
-	quick      quickRuntime // phase 2 Q: saved preset schedule (bundle_saved.go)
-	alerts     alertsHolder // phase 2 N: compliance alerts and reminders (alerts.go)
+	admin      adminRuntime  // phase 2: administration (admin_routes.go)
+	quick      quickRuntime  // phase 2 Q: saved preset schedule (bundle_saved.go)
+	alerts     alertsHolder  // phase 2 N: compliance alerts and reminders (alerts.go)
+	holidays   holidayHolder // configurable holiday calendar (holiday_calendar.go)
 }
 
 // NewServer opens the store under cfg.DataDir and starts the bundle worker
@@ -132,7 +134,7 @@ func (s *Server) routes() {
 	rt.add("POST", "/auth/forgot-password", false, s.handleForgotPassword)
 	rt.add("POST", "/auth/reset-password", false, s.handleResetPassword)
 	rt.addCap("POST", "/auth/change-password", "workspace.read", s.handleChangePassword)
-	rt.routes = append(rt.routes, route{method: "POST", segs: splitPath("/auth/logout"), csrf: true, h: s.handleLogout})
+	rt.routes = append(rt.routes, route{method: "POST", segs: splitPath("/auth/logout"), csrf: true, logoutSoftCSRF: true, h: s.handleLogout})
 	rt.add("GET", "/me", true, s.handleMe)
 	// Every other signed-in route names the capability it needs
 	// (roles.go); TestEveryRouteDeclaresCapability enforces this.
@@ -219,8 +221,9 @@ func (s *Server) routes() {
 	s.registerAlertRoutes()        // phase 2 N: compliance calendar, reminders, outbox, penalty reference (alerts.go)
 	s.registerExcelRoutes(rt)
 	s.registerPayrollRoutes(rt)
-	s.registerQuickRoutes(rt)  // phase 2 Q: quick bundles, saved presets, bundle output (bundle_quick.go)
-	s.registerTemplateRoutes() // workstream T: tailored input template (template_tailored.go)
+	s.registerQuickRoutes(rt)   // phase 2 Q: quick bundles, saved presets, bundle output (bundle_quick.go)
+	s.registerTemplateRoutes()  // workstream T: tailored input template (template_tailored.go)
+	s.registerHolidayRoutes(rt) // Settings → Holiday calendar (holiday_calendar.go)
 }
 
 // repoErr maps repository errors to API errors (ErrNotFound → 404).

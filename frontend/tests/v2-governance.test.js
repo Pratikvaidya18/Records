@@ -115,6 +115,29 @@ describe('GOV01 register builder', () => {
     await vi.advanceTimersByTimeAsync(2000); await settle();
     expect(saved.bodies.at(-1).draft.entry.columns.at(-1).binding).toBe('op.sum:earn.basic,earn.hra');
   });
+  it('sets a D6 print language and saves typed translations with English placeholders (4-B)', async () => {
+    fakeTimers();
+    as('compliance_author', AUTHOR);
+    const saved = {rev: 1, cols: [{key: 'c01', label: 'Sl. No.', number: '1', binding: 'calc.serial', confidence: 1}], bodies: []}; builderHandlers(saved);
+    window.history.replaceState(null, '', '/records/workspace/builder?layout=lay_1&step=columns');
+    Object.assign(route, {name: 'GOV01', query: {layout: 'lay_1', step: 'columns'}, full: '/records/workspace/builder?layout=lay_1&step=columns'});
+    wrapper = mount(GovBuilder, {attachTo: document.body}); await settleTimers();
+    const sel = wrapper.find('select[aria-label="Print language"]');
+    expect(sel.findAll('option').map(o => o.text())).toEqual(['English (default)', 'Marathi', 'Hindi', 'Gujarati', 'Kannada']);
+    expect(wrapper.find('input[aria-label="Translated title"]').exists()).toBe(false);
+    await sel.setValue('mr'); await settle();
+    const title = wrapper.find('input[aria-label="Translated title"]');
+    expect(title.attributes('placeholder')).toBe('Client sheet');
+    await title.setValue('चाचणी');
+    const col = wrapper.find('input[aria-label="Translated heading of column 1"]');
+    expect(col.attributes('placeholder')).toBe('Sl. No.');
+    await col.setValue('क्र.');
+    await vi.advanceTimersByTimeAsync(2000); await settle();
+    const d = saved.bodies.at(-1).draft;
+    expect(d.print_language).toBe('mr');
+    expect(d.translations.mr.title).toBe('चाचणी');
+    expect(d.translations.mr.columns).toEqual({c01: 'क्र.'});
+  });
   it('shows validation results, missing bindings and test failures', async () => {
     as('compliance_author', AUTHOR); const saved = {rev: 3, cols: [], bodies: []}; builderHandlers(saved);
     Object.assign(route, {query: {layout: 'lay_1', step: 'test'}});

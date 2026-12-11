@@ -162,7 +162,7 @@ func (s *Server) handleOnboardingTemplate(w http.ResponseWriter, r *http.Request
 			{"SYN001", "Synthetic Industries Pvt Ltd", "Synthetic Industries", "", "", "", "private_limited", "Synthetic address: 1 Demo Road, Pune", "Maharashtra", "", "manufacturing", "IN"}}},
 		{Name: "Locations", Bold: 1, Rows: [][]string{onboardingLocationCols,
 			{"PNQ01", "Synthetic Pune plant", "SYN001", "", "Synthetic address: Plot 7, Demo MIDC", "410501", "Maharashtra", "Pune", "Pune", "Zone I", "factory;contractor_site", "state", "factory", "manufacturing", "pe", "100-299", "2026-04-01", "", "", "", "", "", "", "", "", "IN"},
-			{"CHN02", "Synthetic Chennai project", "SYN001", "", "Synthetic address: 3 Demo Estate, Guindy", "600032", "", "Chennai", "Chennai", "", "bocw_site;ismw", "central", "project", "construction", "bocw", "50-99", "2026-06-01", "Synthetic Principal Employer Ltd", "SYN-ISMW-1", "Bihar;Odisha", "Demo warehouse build", "25000000", "2026-06-01", "2027-05-31", "SYN-CESS-1", "IN"}}},
+			{"CHN02", "Synthetic Chennai project", "SYN001", "", "Synthetic address: 3 Demo Estate, Guindy", "600032", "Tamil Nadu", "Chennai", "Chennai", "", "bocw_site;ismw", "central", "project", "construction", "bocw", "50-99", "2026-06-01", "Synthetic Principal Employer Ltd", "SYN-ISMW-1", "Bihar;Odisha", "Demo warehouse build", "25000000", "2026-06-01", "2027-05-31", "SYN-CESS-1", "IN"}}},
 		{Name: "Contractors", Bold: 1, Rows: [][]string{onboardingContractorCols,
 			{"PNQ01", "Synthetic Facility Services", "Synthetic address: 15 Demo Service Road", "SYN-MH-CLRA-1101", "2027-03-31", "Housekeeping", "40"}}},
 		{Name: "Registrations", Bold: 1, Rows: [][]string{onboardingRegistrationCols,
@@ -176,6 +176,8 @@ func (s *Server) handleOnboardingTemplate(w http.ResponseWriter, r *http.Request
 			{"Registration Key: " + strings.Join(registrationKeys, ", ")},
 			{"Industry Tags (separate with ;): " + strings.Join(onboardingIndustryTags, ", ") + ". Activity Type: " + strings.Join(onboardingActivityTypes, ", ") + ". Headcount band: " + strings.Join(onboardingHeadcountBands, ", ")},
 			{"State may be blank when the pincode identifies one state. Dates are YYYY-MM-DD. Country is IN."},
+			{"This is the multi-company workbook: Entities, Locations, Contractors and Registrations for one or many companies in a single file (Onboarding > Bulk upload locations). To add locations for ONE company with weekly offs, use the separate 'Locations and weekly offs' template (Locations sheet + Weekly offs sheet) from that company's Locations page or the Onboarding page."},
+			{"A workbook with no data rows on any sheet is refused. Fill at least one Entities or Locations row before uploading."},
 			{"Limits: 25 MB, 20,000 location rows. Synthetic data only when trying Records."}}},
 	})
 	if err != nil {
@@ -610,6 +612,10 @@ func (s *Server) buildOnboardingPlan(ctx context.Context, a *authCtx, rec *onboa
 	if err != nil {
 		return nil, onboardingResult{}, fmt.Errorf("load organisation for import: %w", err)
 	}
+	if onboardingWorkbookBlank(book) {
+		b.fail("workbook", 0, "", onboardingBlankWorkbookMsg)
+		return nil, b.result(0), nil
+	}
 	locSheet, ok := onboardingSheetOf(book, "Locations")
 	if !ok {
 		b.fail("workbook", 0, "", "the workbook needs a Locations sheet")
@@ -631,6 +637,30 @@ func (s *Server) buildOnboardingPlan(ctx context.Context, a *authCtx, rec *onboa
 	}
 	b.plan.OrgID = a.Org.ID
 	return &b.plan, b.result(rows), nil
+}
+
+// onboardingBlankWorkbookMsg is the validation error for a workbook whose
+// sheets hold a header (or nothing) but no data row.
+const onboardingBlankWorkbookMsg = "the workbook has no data rows: every sheet is empty or has only its header row. Fill in at least one row on the Entities or Locations sheet (see the README sheet), then upload again."
+
+// onboardingWorkbookBlank reports whether no data row (a row after the
+// header with at least one non-blank cell) exists on any of the import
+// sheets. Such a file used to validate as "ready" and commit nothing.
+func onboardingWorkbookBlank(book *xlsxBook) bool {
+	for _, name := range []string{"Entities", "Locations", "Contractors", "Registrations"} {
+		sh, ok := onboardingSheetOf(book, name)
+		if !ok || len(sh.rows) < 2 {
+			continue
+		}
+		for _, rw := range sh.rows[1:] {
+			for _, c := range rw {
+				if strings.TrimSpace(c.V) != "" {
+					return false
+				}
+			}
+		}
+	}
+	return true
 }
 
 func (b *onboardingBuilder) result(rows int) onboardingResult {

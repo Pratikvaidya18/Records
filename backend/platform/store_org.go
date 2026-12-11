@@ -137,6 +137,7 @@ type Contract struct {
 	StartDate                string            `json:"start_date"`
 	EndDate                  string            `json:"end_date"`
 	Licences                 map[string]string `json:"licences"`
+	LicenceExpiry            string            `json:"licence_expiry,omitempty"` // expiry (YYYY-MM-DD) of the CLRA licence in Licences["clra_licence"]
 	HeadcountCap             int               `json:"headcount_cap"`
 	Version                  int               `json:"version"`
 	CreatedAt                time.Time         `json:"created_at"`

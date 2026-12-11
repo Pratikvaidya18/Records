@@ -181,8 +181,12 @@ func truncate(s string, n int) string {
 
 // renderItem gathers the facts for one item and calls the renderer.
 func (s *Server) renderItem(b Bundle, it BundleItem) (*workforce.RenderResult, error) {
-	entry, page, ok := s.govEntryFor(b.OrgID, it.FormatID, it.Period) // phase 2 D: the version effective for the wage period
-	if !ok {
+	rv := s.govResolve(b.OrgID, it.FormatID, it.Period) // phase 2 D: the version effective for the wage period (also on reprints)
+	entry, page := rv.Entry, rv.Page
+	if !rv.OK {
+		if rv.Reason == "no_version_for_period" {
+			return nil, govNoVersionError(it.FormatID, it.Period, rv.Covers)
+		}
 		return nil, fmt.Errorf("format %s is no longer in the library", it.FormatID)
 	}
 	if govNoDataBindings(entry) { // phase 2 D (PG-17): blocked, not an empty register
@@ -658,7 +662,13 @@ func (s *Server) createBundle(w http.ResponseWriter, a *authCtx, req workforce.B
 			b.Skipped = append(b.Skipped, ap)
 			continue
 		}
-		entry, ok := s.libFor(a.Org.ID).Get(ap.FormatID) // phase 2 D
+		rv := s.govResolve(a.Org.ID, ap.FormatID, ap.Period) // phase 2 D: titles and paths of the version in force for the period
+		entry, ok := rv.Entry, rv.OK
+		if !ok && rv.Reason == "no_version_for_period" {
+			ap.State, ap.Reason = "no_version_for_period", govNoVersionError(ap.FormatID, ap.Period, rv.Covers).Error()
+			b.Skipped = append(b.Skipped, ap)
+			continue
+		}
 		if !ok {
 			ap.State, ap.Reason = "format_not_supplied", "format not found in the library"
 			b.Skipped = append(b.Skipped, ap)
@@ -1063,6 +1073,9 @@ func (s *Server) handleBundleItemPDF(w http.ResponseWriter, r *http.Request, p p
 	pdf, err := s.arts.Get(itemArtifact(b.ID, n, "pdf"))
 	if err != nil {
 		return repoErr(err)
+	}
+	if _, e := s.requireApprovedDownload(a, b); e != nil { // item 3: downloads gated on approval
+		return e
 	}
 	// An item is the same watermarked PDF as in the ZIP, so it is charged
 	// like the ZIP: once per bundle, after which every item and the ZIP are free.

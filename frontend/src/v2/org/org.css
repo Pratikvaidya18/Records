@@ -48,7 +48,11 @@ tr.is-current-client{background:var(--r-orange-tint);outline:2px solid var(--r-o
 .o-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--r-rule-strong);border-radius:999px;font-size:13.5px;cursor:pointer;background:#fff;min-height:36px}
 .o-chip input{margin:0}
 .o-chip.on{border-color:var(--r-orange-line);background:var(--r-orange-tint);color:var(--r-orange-deep);font-weight:600}
-.o-drop{border:2px dashed var(--r-rule-strong);border-radius:14px;padding:28px;text-align:center;background:var(--r-surface);transition:border-color var(--r-dur)}
+/* G-03: the drop zone is a <label>, which is inline by default; an inline box's
+   padding and border do not take up room, so it painted over the heading above
+   it. A block box does. */
+.o-drop{display:block;box-sizing:border-box;max-width:100%;margin-top:12px;border:2px dashed var(--r-rule-strong);border-radius:14px;padding:28px;text-align:center;background:var(--r-surface);transition:border-color var(--r-dur)}
+.o-drop input[type=file]{display:block;max-width:100%;margin:10px auto 0}
 .o-drop.over{border-color:var(--r-orange);background:var(--r-orange-tint)}
 .o-errlist{margin:8px 0 0;padding-left:20px;font-size:13.5px}
 .o-statline{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}

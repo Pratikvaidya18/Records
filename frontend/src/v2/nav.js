@@ -102,7 +102,7 @@ export const P = {
   libraryDetail: id => `/records/workspace/library/${encodeURIComponent(id)}`,
   inspection: '/records/workspace/inspection-packs/new',
   returns: '/records/workspace/returns', reminders: '/records/workspace/returns/reminders',
-  locations: '/records/workspace/locations', noticeData: id => `/records/workspace/locations/${encodeURIComponent(id)}/notice-data`, mwRates: '/records/workspace/minimum-wage-rates', data: '/records/workspace/data', dataset: id => `/records/workspace/data?dataset=${encodeURIComponent(id)}`,
+  locations: '/records/workspace/locations', noticeData: id => `/records/workspace/locations/${encodeURIComponent(id)}/notice-data`, mwRates: '/records/workspace/minimum-wage-rates', holidayCalendar: '/records/workspace/holiday-calendar', data: '/records/workspace/data', dataset: id => `/records/workspace/data?dataset=${encodeURIComponent(id)}`,
   billing: '/records/workspace/billing', templates: '/records/workspace/input-templates', classic: '/records/workspace/classic-mapping',
   access: '/records/workspace/access',
 };

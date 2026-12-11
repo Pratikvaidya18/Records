@@ -205,6 +205,19 @@ function addColumn(c = {}) {
   draft.value.entry.columns.push({key: newKey(), label: c.label || 'New column', group: c.group || '', number: '', binding: c.binding || '', confidence: c.binding ? 1 : 0, repeat: c.repeat || ''});
 }
 function addBlock(b) { for (const c of b.columns) addColumn(c); renumber(); notice.value = `Added ${b.columns.length} columns from “${b.label}”.`; }
+// ---------- print language (4-B, D6) ----------
+const PRINT_LANGS_FALLBACK = {mr: 'Marathi', hi: 'Hindi', gu: 'Gujarati', kn: 'Kannada'};
+const printLangs = computed(() => ref_.scope?.print_languages || PRINT_LANGS_FALLBACK);
+function headerKey(h) { return (h.binding || '').trim() || (h.label || '').trim(); }
+function ensureTr(lang) {
+  if (!draft.value || !lang) return;
+  const all = draft.value.translations || (draft.value.translations = {});
+  const t = all[lang] || (all[lang] = {});
+  t.title = t.title || ''; t.title_lines = t.title_lines || []; t.footer_lines = t.footer_lines || [];
+  t.header_labels = t.header_labels || {}; t.columns = t.columns || {};
+}
+watch(() => draft.value?.print_language, ensureTr, {immediate: true});
+const tr = computed(() => (draft.value?.print_language && draft.value.translations?.[draft.value.print_language]) || null);
 function removeColumn(i) {
   const k = cols.value[i].key;
   draft.value.entry.columns.splice(i, 1);
@@ -372,7 +385,8 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
           <select v-model="start.kind" aria-label="Document kind">
             <option value="register">Register</option>
             <option value="return">Return</option>
-            <option value="notice">Abstract or display notice</option>
+            <option value="abstract">Abstract</option>
+            <option value="notice">Display notice</option>
             <option value="statement">Statement</option>
           </select></label>
         <div class="gb-start-grid">
@@ -546,6 +560,19 @@ const REGIME_TEXT = {pre_code: 'Old law (before 21 Nov 2025)', labour_code: 'Lab
                     <tr v-if="!cols.length"><td colspan="7" class="r-empty">No columns yet. Add a block above.</td></tr>
                   </tbody>
                 </table>
+              </div>
+              <div class="r-section-sm gb-i18n" data-testid="gb-print-language">
+                <h3>Print language</h3>
+                <label class="r-field"><span>Print this register in</span>
+                  <select v-model="draft.print_language" :disabled="!write" aria-label="Print language"><option value="">English (default)</option><option v-for="(name, code) in printLangs" :key="code" :value="code">{{ name }}</option></select>
+                  <span class="r-xs r-muted">Type each text from the official translated form. Anything left blank prints in English. Nothing is translated automatically.</span></label>
+                <div v-if="tr" class="gb-i18n-fields">
+                  <label class="r-field"><span>Title</span><input v-model="tr.title" :placeholder="draft.entry.title" aria-label="Translated title" :disabled="!write" /></label>
+                  <label v-for="(l, i) in draft.entry.title_lines || []" :key="'tl' + i" class="r-field"><span>Title line {{ i + 1 }}</span><input v-model="tr.title_lines[i]" :placeholder="l" :aria-label="'Translated title line ' + (i + 1)" :disabled="!write" /></label>
+                  <label v-for="(h, i) in draft.entry.header_fields || []" :key="'hf' + i" class="r-field"><span>Header: {{ h.label }}</span><input v-model="tr.header_labels[headerKey(h)]" :placeholder="h.label" :aria-label="'Translated header ' + h.label" :disabled="!write" /></label>
+                  <label v-for="(c, i) in cols" :key="'tc' + c.key" class="r-field"><span>Column {{ c.number || i + 1 }}: {{ c.label }}</span><input v-model="tr.columns[c.key]" :placeholder="c.label" :aria-label="'Translated heading of column ' + (i + 1)" :disabled="!write" /></label>
+                  <label v-for="(l, i) in draft.entry.footer_lines || []" :key="'fl' + i" class="r-field"><span>Footer line {{ i + 1 }}</span><input v-model="tr.footer_lines[i]" :placeholder="l" :aria-label="'Translated footer line ' + (i + 1)" :disabled="!write" /></label>
+                </div>
               </div>
             </section>
 

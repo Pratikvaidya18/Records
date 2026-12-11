@@ -147,25 +147,25 @@ States covered: All states and union territories (central law; thresholds in par
 
 | Rule | Title | Tier | Status | Test cases |
 |---|---|---|---|---|
-| PF-001 | PF base = min(basic + DA, ceiling in force); ceiling straddle flagged | basic | implemented | `PF-001/Aug 2026, base capped at 15000` (pass)<br>`PF-001/Sep 2026 straddles 17 Sep` (fail) |
+| PF-001 | PF base = min(basic + DA, ceiling in force); ceiling straddle flagged | basic | implemented | `PF-001/Aug 2026, base capped at 15000` (pass)<br>`PF-001/Sep 2026 uses the 25000 ceiling in force on 30 Sep` (pass) |
 | PF-054 | PF base missing | basic | implemented | `PF-054/PF with basic` (pass)<br>`PF-054/PF without basic` (fail) |
-| PF-057 | PF calculation mismatch | basic | implemented | `PF-057/12% × 15000 = 1800` (pass)<br>`PF-057/1700 below 1800` (fail)<br>`PF-057/Oct 2026 (ceiling 25000): 12% × 25000 = 3000` (pass) |
+| PF-057 | PF calculation mismatch | basic | implemented | `PF-057/Sep 2026 at the old cap: 1800 below 3000` (fail)<br>`PF-057/Sep 2026: 12% × 25000 = 3000` (pass)<br>`PF-057/12% × 15000 = 1800` (pass)<br>`PF-057/1700 below 1800` (fail)<br>`PF-057/Oct 2026 (ceiling 25000): 12% × 25000 = 3000` (pass) |
 | PF-059 | Basic appears unusually low vs gross with regular allowances. PF wage-base assessment risk. | basic | implemented | `PF-059/basic 75% of gross` (pass)<br>`PF-059/basic 30% of gross with regular HRA` (fail) |
 | PF-060 | PF base restricted to Basic despite regular allowances. | basic | implemented | `PF-060/PF on basic + DA only, HRA excluded` (pass)<br>`PF-060/PF on basic only, regular special includible` (fail) |
 | PF-061 | PF base appears fixed irrespective of paid days. | basic | implemented | `PF-061/PF follows paid days` (pass)<br>`PF-061/PF fixed while paid days change` (fail) |
 | PF-012 | PF wages not more than gross | basic | implemented | `PF-012/basic+DA ≤ gross` (pass)<br>`PF-012/basic above gross` (fail) |
 | COW-002 | PF computed on the deemed wages | platinum | implemented | `COW-002/PF on deemed wages (min(20000, 15000) × 12% = 1800)` (pass)<br>`COW-002/PF on basic only 1200` (fail) |
 
-### PF ceiling straddle on 17 Sep 2026
+### PF ceiling change on 17 Sep 2026
 
-The EPF wage ceiling changes from ₹15,000 to ₹25,000 from 17 Sep 2026 (params.v1.json): a September 2026 record is flagged so the split is a deliberate decision; from October 2026 the new ceiling applies.
+The EPF wage ceiling changes from ₹15,000 to ₹25,000 from 17 Sep 2026 (params.v1.json). The ceiling in force on the last day of the wage month applies (owner decision): August 2026 uses ₹15,000; September and October 2026 use ₹25,000.
 
 States covered: All states and union territories (central law; thresholds in params.rules.v1.json).
 
 | Rule | Title | Tier | Status | Test cases |
 |---|---|---|---|---|
-| PF-001 | PF base = min(basic + DA, ceiling in force); ceiling straddle flagged | basic | implemented | `PF-001/Aug 2026, base capped at 15000` (pass)<br>`PF-001/Sep 2026 straddles 17 Sep` (fail) |
-| PF-057 | PF calculation mismatch | basic | implemented | `PF-057/12% × 15000 = 1800` (pass)<br>`PF-057/1700 below 1800` (fail)<br>`PF-057/Oct 2026 (ceiling 25000): 12% × 25000 = 3000` (pass) |
+| PF-001 | PF base = min(basic + DA, ceiling in force); ceiling straddle flagged | basic | implemented | `PF-001/Aug 2026, base capped at 15000` (pass)<br>`PF-001/Sep 2026 uses the 25000 ceiling in force on 30 Sep` (pass) |
+| PF-057 | PF calculation mismatch | basic | implemented | `PF-057/Sep 2026 at the old cap: 1800 below 3000` (fail)<br>`PF-057/Sep 2026: 12% × 25000 = 3000` (pass)<br>`PF-057/12% × 15000 = 1800` (pass)<br>`PF-057/1700 below 1800` (fail)<br>`PF-057/Oct 2026 (ceiling 25000): 12% × 25000 = 3000` (pass) |
 
 ### ESI wage base
 

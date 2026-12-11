@@ -179,8 +179,8 @@ func (s *Server) startSession(w http.ResponseWriter, u User) (Session, error) {
 		Expires:  sess.ExpiresAt,
 		MaxAge:   int(sessionTTL / time.Second),
 		HttpOnly: true,
-		Secure:   s.cfg.SecureCookies,
-		SameSite: http.SameSiteStrictMode,
+		Secure:   s.secureCookies(),
+		SameSite: s.sameSiteMode(),
 	})
 	return sess, nil
 }
@@ -188,7 +188,7 @@ func (s *Server) startSession(w http.ResponseWriter, u User) (Session, error) {
 func (s *Server) clearCookie(w http.ResponseWriter) {
 	http.SetCookie(w, &http.Cookie{
 		Name: sessionCookie, Value: "", Path: "/", MaxAge: -1,
-		HttpOnly: true, Secure: s.cfg.SecureCookies, SameSite: http.SameSiteStrictMode,
+		HttpOnly: true, Secure: s.secureCookies(), SameSite: s.sameSiteMode(),
 	})
 }
 

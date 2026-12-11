@@ -107,6 +107,7 @@ async function separate(l) {
       <div><h1>Locations</h1><p>Each establishment or site. State and establishment type decide which registers can apply. Add one site, or upload the workbook for many.</p></div>
       <div class="r-row">
         <RLink :to="P.mwRates" class="r-btn r-ghost" data-test="locations-mw-rates">Minimum-wage rates</RLink>
+        <RLink v-if="can('holiday_calendar.read')" :to="P.holidayCalendar" class="r-btn r-ghost" data-test="locations-holiday-calendar">Holiday calendar</RLink>
         <template v-if="can('location.manage')">
         <RLink to="/records/workspace/organizations/current/locations/upload" class="r-btn" data-test="locations-bulk">Bulk upload</RLink>
         <button type="button" class="r-btn r-primary" :disabled="editing === 'new'" @click="startAdd">Add location</button>

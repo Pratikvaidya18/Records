@@ -78,12 +78,12 @@ func (e *Engine) restructureLine(p *prepared) (workforce.RestructureLine, restru
 	c.excess = maxRat(zero(), sub(c.excl, limit))
 	c.wagesCode = add(add(c.core, c.other), c.excess)
 
-	ceil, ok := e.reg.Lookup("epf.wage_ceiling", "Central", "", p.first)
+	ceil, ok := e.reg.Lookup("epf.wage_ceiling", "Central", "", p.last) // last day, as rateDate
 	if !ok {
 		return workforce.RestructureLine{}, c, false
 	}
 	c.ceiling = ceil
-	rate, _ := e.reg.Lookup("epf.employer_rate", "Central", "", p.first)
+	rate, _ := e.reg.Lookup("epf.employer_rate", "Central", "", p.last)
 	ce := mustDec(ceil.Value)
 	baseNow := minRat(c.core, ce)
 	baseCode := minRat(c.wagesCode, ce)
@@ -164,7 +164,7 @@ func (e *Engine) Restructure(ds workforce.Dataset, period string) workforce.Rest
 		"Arrears and leave encashment are left out of the monthly test because they relate to other periods or leave; they may need separate treatment.",
 		"Variable items (OT, bonus) are counted in the month paid, which can trigger an add-back in that month only; some advisers test on fixed pay. Confirm the policy.",
 		"Employer PF delta = 12% × (min(wages per Code, ceiling) − min(basic + DA, ceiling)), each rounded to the nearest rupee; many employers contribute only on the capped wage. Uncapped contributions would raise the impact.",
-		"PF ceiling is the one in force on the first day of the wage month; for 2026-09 (ceiling change on 17 Sep 2026) see BASIC_PF_BASE.",
+		"PF ceiling and employer rate are those in force on the last day of the wage month; for 2026-09 that is the 25000.00 ceiling effective 17 Sep 2026.",
 		"Remuneration in kind (up to 15% under the s.2(y) explanation) and employer PF/pension contributions are not in the input and are not modelled.",
 		"The same definition applies under the Code on Social Security 2020 s.2(88), so the ESI and gratuity wage bases rise by the same excess.",
 		"Statutory text cited from secondary commentary; the bare act was not reachable from the build environment.",

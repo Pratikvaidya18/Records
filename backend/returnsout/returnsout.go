@@ -28,16 +28,6 @@ import (
 // Version is recorded in each result.
 const Version = "returnsout-1.0"
 
-// Format identifiers per calendar rule key.
-var formatByRule = map[string]string{
-	"pf_ecr":          "epf_ecr_2_0",
-	"esi":             "esic_mc_upload",
-	"pt_karnataka":    "pt_statement_karnataka",
-	"pt_maharashtra":  "pt_statement_maharashtra",
-	"lwf_maharashtra": "lwf_statement_maharashtra",
-	"lwf_karnataka":   "lwf_statement_karnataka",
-}
-
 // Generator implements workforce.ReturnGenerator.
 type Generator struct {
 	eng  *compliance.Engine
@@ -70,8 +60,8 @@ func (g *Generator) Supports(ruleKey string) bool { return true }
 
 // SupportedRules lists the rule keys with a generated format.
 func SupportedRules() []string {
-	out := make([]string, 0, len(formatByRule))
-	for k := range formatByRule {
+	out := make([]string, 0, len(generatorByRule))
+	for k := range generatorByRule {
 		out = append(out, k)
 	}
 	sort.Strings(out)
@@ -80,7 +70,7 @@ func SupportedRules() []string {
 
 // Generate computes the output for one return instance.
 func (g *Generator) Generate(ctx context.Context, req workforce.ReturnOutputRequest) (*workforce.ReturnOutputResult, error) {
-	specific := formatByRule[req.RuleKey] != ""
+	spec, specific := generatorByRule[req.RuleKey]
 	first, last, dim, ok := compliance.PeriodBounds(req.Return.Period)
 	if !ok {
 		return nil, &workforce.ReturnRequestError{Code: "invalid_period", Msg: "period must be YYYY-MM"}
@@ -102,7 +92,7 @@ func (g *Generator) Generate(ctx context.Context, req workforce.ReturnOutputRequ
 		}
 	}
 	sort.SliceStable(c.recs, func(a, b int) bool { return c.recs[a].EmployeeCode < c.recs[b].EmployeeCode })
-	fmtName := formatByRule[req.RuleKey]
+	fmtName := spec.Format
 	if fmtName == "" {
 		fmtName = "return_statement"
 	}
@@ -115,19 +105,15 @@ func (g *Generator) Generate(ctx context.Context, req workforce.ReturnOutputRequ
 			fmt.Sprintf("The dataset has no month records for %s in %s; nothing was generated.", req.Location.Name, req.Return.Period), engineering("Records needs the month records of the return's location and wage period."))
 	}
 	var err error
-	switch req.RuleKey {
-	case "pf_ecr":
+	switch spec.Kind {
+	case "ecr":
 		err = c.ecr(ctx)
-	case "esi":
+	case "esic":
 		err = c.esic(ctx)
-	case "lwf_maharashtra":
-		err = c.lwf(ctx, "Maharashtra")
-	case "lwf_karnataka":
-		err = c.lwf(ctx, "Karnataka")
-	case "pt_karnataka":
-		err = c.pt(ctx, "Karnataka")
-	case "pt_maharashtra":
-		err = c.pt(ctx, "Maharashtra")
+	case "lwf":
+		err = c.lwf(ctx, spec)
+	case "pt":
+		err = c.pt(ctx, spec.State)
 	default:
 		if !specific {
 			err = c.statement(ctx)

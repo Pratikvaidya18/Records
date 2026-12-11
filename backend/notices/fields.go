@@ -87,8 +87,8 @@ var Fields = []FieldSpec{
 	{Key: "first_day_of_week", Label: "First day of week", Help: "Gujarat Form 12, e.g. Monday", Kind: "text", Group: "Hours and holidays"},
 	{Key: "period_from", Label: "Shift schedule period — from", Help: "MH Form N", Kind: "date", Group: "Hours and holidays"},
 	{Key: "period_to", Label: "Shift schedule period — to", Kind: "date", Group: "Hours and holidays"},
-	{Key: "calendar_year", Label: "Holiday list year", Help: "e.g. 2026", Kind: "text", Group: "Hours and holidays", Default: "2026 when the Karma calendar is the source"},
-	{Key: "holidays_source", Label: "Holiday list source", Help: "Own list (holidays table) or the pack's 2026 state calendar (owner_supplied_unverified)", Kind: "enum", Enum: holSources, Group: "Hours and holidays", Default: HolidaySourceOwn},
+	{Key: "calendar_year", Label: "Holiday list year", Help: "The year of the holiday list, e.g. the year the notice is displayed", Kind: "text", Group: "Hours and holidays", Default: "the notice date's year when the holiday calendar is the source"},
+	{Key: "holidays_source", Label: "Holiday list source", Help: "Own list (holidays table) or the holiday calendar configured under Settings → Holiday calendar for the year", Kind: "enum", Enum: holSources, Group: "Hours and holidays", Default: HolidaySourceOwn},
 
 	{Key: "wage_period", Label: "Wage period", Kind: "enum", Enum: wagePeriods, Group: "Wages"},
 	{Key: "pay_day_date_time", Label: "Day / date and time of payment of wages", Help: "e.g. On or before the 7th of each month, by 11:00", Kind: "text", Group: "Wages"},
@@ -129,7 +129,7 @@ var Lists = []ListSpec{
 		Columns: []ColSpec{{Key: "name", Label: "Name of worker", Kind: "text"}, {Key: "designation", Label: "Designation", Kind: "text"}, {Key: "hours_from_to", Label: "Hours of work from – to", Kind: "text"}, {Key: "rest_from_to", Label: "Rest interval from – to", Kind: "text"}, {Key: "weekly_holiday", Label: "Weekly holiday", Kind: "text"},
 			{Key: "general_shift", Label: "General shift (dates) from – to", Kind: "text"}, {Key: "shift1", Label: "1st shift (dates) from – to", Kind: "text"}, {Key: "shift2", Label: "2nd shift (dates) from – to", Kind: "text"}, {Key: "shift3", Label: "3rd shift (dates) from – to", Kind: "text"}}},
 	{Key: "icc", Label: "Internal Committee (POSH) members", Columns: []ColSpec{{Key: "name", Label: "Name", Kind: "text"}, {Key: "role", Label: "Role", Kind: "enum", Enum: iccRoles}, {Key: "contact", Label: "Phone / e-mail", Kind: "text"}}},
-	{Key: "holidays", Label: "Holiday list", Help: "The location's own list. Leave empty and choose the 2026 state calendar as the source to use the pack's calendar (owner_supplied_unverified).",
+	{Key: "holidays", Label: "Holiday list", Help: "The location's own list. Leave empty and choose the holiday calendar as the source to use the calendar configured for the year (Settings → Holiday calendar).",
 		Columns: []ColSpec{{Key: "date", Label: "Date", Kind: "date"}, {Key: "day", Label: "Day", Kind: "text"}, {Key: "holiday", Label: "Holiday", Kind: "text"}, {Key: "type", Label: "Type", Kind: "enum", Enum: holidayTypes}}},
 }
 
@@ -413,6 +413,13 @@ type Source struct {
 	// wage-rate rows were last saved; printed on notices with a wage table
 	// when those rows are the ones used.
 	WageRatesEnteredOn string
+	// CalendarYear is the year of the holiday calendar (0: from the notice
+	// data, see CalendarYearOf). When CalendarResolved is set, Calendar is
+	// the calendar the caller layered for this location (nil = none
+	// configured for the year) and ResolveSource uses it as is.
+	CalendarYear     int
+	Calendar         *Calendar
+	CalendarResolved bool
 }
 
 // Value is an effective value and where it came from.
@@ -520,16 +527,34 @@ func Resolve(src Source, cal *Calendar) Effective {
 			e.ListSources[l.Key] = "notice_data"
 		}
 	}
+	calYear := src.CalendarYear
+	if calYear == 0 {
+		calYear = CalendarYearOf(d)
+	}
 	if _, ok := e.Lists["holidays"]; !ok && e.Fields["holidays_source"].Value == HolidaySourceCalendar {
 		var rows []map[string]string
 		for _, h := range cal.ForState(loc.State) {
 			rows = append(rows, map[string]string{"date": h.Date, "day": h.Day, "holiday": h.Holiday})
 		}
-		if len(rows) > 0 {
+		switch {
+		case len(rows) > 0:
 			e.Lists["holidays"] = rows
 			e.ListSources["holidays"] = "calendar: " + cal.Label
 			def("calendar_year", strconv.Itoa(cal.Year), "calendar")
+		case cal == nil:
+			e.ListSources["holidays"] = "gap: " + CalendarGapText(calYear)
+			if calYear > 0 {
+				def("calendar_year", strconv.Itoa(calYear), "calendar")
+			}
+		default:
+			e.ListSources["holidays"] = "gap: " + fmt.Sprintf("holiday calendar for %d has no holidays for %s", cal.Year, loc.State)
+			def("calendar_year", strconv.Itoa(cal.Year), "calendar")
 		}
+	} else if !ok && cal == nil && calYear > 0 {
+		// Own list chosen (or the default) but nothing entered, and no holiday
+		// calendar exists for the year either: the holiday table prints blank,
+		// so the pack report says why (staging F-03, 11 Dec 2026).
+		e.ListSources["holidays"] = "gap: " + CalendarGapText(calYear) + " and no own holiday list entered"
 	}
 	if _, ok := e.Lists["wage_rates"]; !ok && len(src.WageRates) > 0 {
 		e.Lists["wage_rates"] = src.WageRates

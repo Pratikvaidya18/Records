@@ -19,98 +19,17 @@ import (
 	"strings"
 	"time"
 
+	"interim-registers/editor"
 	"interim-registers/render"
 	"interim-registers/statutory"
 	"interim-registers/workforce"
 )
 
-// govVersionsByFormat groups active publications by format id, oldest first.
-func govVersionsByFormat(pubs []GovLibraryPublication) map[string][]GovLibraryPublication {
-	out := map[string][]GovLibraryPublication{}
-	for _, p := range pubs {
-		if p.Status == "active" {
-			out[p.FormatID] = append(out[p.FormatID], p)
-		}
-	}
-	for k := range out {
-		v := out[k]
-		sort.SliceStable(v, func(i, j int) bool { return v[i].EffectiveFrom < v[j].EffectiveFrom })
-	}
-	return out
-}
-
-func govInForce(p GovLibraryPublication, day string) bool {
-	return (p.EffectiveFrom == "" || p.EffectiveFrom <= day) && (p.EffectiveTo == "" || p.EffectiveTo >= day)
-}
-
-// govVersionForPeriod picks the version for a YYYY-MM wage period.
-func govVersionForPeriod(versions []GovLibraryPublication, period string) (GovLibraryPublication, bool) {
-	first := period + "-01"
-	last := period + "-31"
-	if t, err := time.Parse("2006-01", period); err == nil {
-		last = t.AddDate(0, 1, -1).Format("2006-01-02")
-	}
-	for i := len(versions) - 1; i >= 0; i-- {
-		if govInForce(versions[i], first) {
-			return versions[i], true
-		}
-	}
-	for _, v := range versions {
-		if v.EffectiveFrom > first && v.EffectiveFrom <= last {
-			return v, true
-		}
-	}
-	return GovLibraryPublication{}, false
-}
-
-// govListingEntry is the entry the library lists for a format: the version
-// in force on today (else the latest), valid over the whole timeline.
-func govListingEntry(versions []GovLibraryPublication, today string, base *workforce.FormatEntry) workforce.FormatEntry {
-	pick := versions[len(versions)-1]
-	for _, v := range versions {
-		if govInForce(v, today) {
-			pick = v
-		}
-	}
-	e := pick.Entry
-	e.ValidFrom, e.ValidTo = versions[0].EffectiveFrom, versions[len(versions)-1].EffectiveTo
-	if base != nil { // before the first version the catalogue entry applies
-		e.ValidFrom = base.ValidFrom
-		if base.ValidTo == "" || (e.ValidTo != "" && base.ValidTo > e.ValidTo) {
-			e.ValidTo = base.ValidTo
-		}
-	}
-	return e
-}
-
 // govEntryFor returns the entry (and builder page setup, if any) an org
-// renders for formatID in a wage period.
+// renders for formatID in a wage period (see govResolve).
 func (s *Server) govEntryFor(orgID, formatID, period string) (workforce.FormatEntry, *GovLayoutPage, bool) {
-	g := &s.gov
-	if g.ready && validPeriod(period) {
-		g.mu.RLock()
-		versions := g.versions[formatID]
-		g.mu.RUnlock()
-		var mine []GovLibraryPublication
-		for _, v := range versions {
-			if v.Scope != "org" || v.TargetOrgID == orgID {
-				mine = append(mine, v)
-			}
-		}
-		if v, ok := govVersionForPeriod(mine, period); ok {
-			page := v.Page
-			return v.Entry, &page, true
-		}
-		if len(mine) > 0 && !mine[0].ReplacesBase {
-			return workforce.FormatEntry{}, nil, false // the format starts later
-		}
-		if len(mine) > 0 {
-			e, ok := g.baseLib.Get(formatID)
-			return e, nil, ok
-		}
-	}
-	e, ok := s.libFor(orgID).Get(formatID)
-	return e, nil, ok
+	r := s.govResolve(orgID, formatID, period)
+	return r.Entry, r.Page, r.OK
 }
 
 // govRenderPage applies a builder page setup to a render context.
@@ -118,7 +37,7 @@ func govRenderPage(ctx context.Context, page *GovLayoutPage) context.Context {
 	if page == nil {
 		return ctx
 	}
-	return statutory.WithPageSetup(ctx, page.setup())
+	return statutory.WithPageSetup(ctx, page.Setup())
 }
 
 // ---------- layouts without data bindings (gaps PG-17) ----------
@@ -378,7 +297,7 @@ func govLibraryEntries(versions map[string][]GovLibraryPublication, today string
 					b = &e
 				}
 			}
-			e := govListingEntry(vs, today, b)
+			e := editor.ListingEntry(vs, today, b)
 			if org == "" {
 				global = append(global, e)
 			} else {

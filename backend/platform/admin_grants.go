@@ -91,7 +91,7 @@ func grantScopeCaps(scope, orgKind string) []string {
 	return out
 }
 
-var grantNeverCaps = []string{"access.manage", "branding.manage", "billing.manage", "location.manage", "organization.manage", "privacy.manage", "support.grant",
+var grantNeverCaps = []string{"access.manage", "branding.manage", "security.manage", "billing.manage", "location.manage", "organization.manage", "privacy.manage", "support.grant",
 	"dataset.delete", "audit.read", "activity.read"}
 
 // actingCtx switches an authenticated caller into a client org when the
@@ -124,8 +124,22 @@ func (s *Server) actingCtx(r *http.Request, a *authCtx) (*authCtx, *apiError) {
 	for _, x := range c.Role.Caps {
 		c.caps[x] = true
 	}
+	// Unless the person holds support.unrestricted (ACT.full on the access
+	// matrix), they work in the client with the grant's rights narrowed to
+	// what their own ticks give. The check names a permission, never a role.
+	if !a.can("support.unrestricted") {
+		for x := range c.caps {
+			if !a.caps[x] && !supportBaselineCaps[x] {
+				delete(c.caps, x)
+			}
+		}
+	}
 	return c, nil
 }
+
+// supportBaselineCaps stay with a limited support person inside a client:
+// they are not work rights, only what any signed-in view needs.
+var supportBaselineCaps = map[string]bool{"workspace.read": true, "context.set": true}
 
 // grantGate refuses every mutating request under a read-only grant.
 func (a *authCtx) grantGate(method string) *apiError {

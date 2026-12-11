@@ -5,14 +5,22 @@
 // the renderer's blocker details, durations. Actions (operations.manage,
 // audited): retry failed or cancelled items, cancel a queued job, pause intake.
 // System administrators (branding.manage) also set each client's register
-// watermark here (components/admin/ClientWatermark.vue).
+// watermark here (components/admin/ClientWatermark.vue) and, with security.manage,
+// the session-cookie flags (components/admin/SecuritySettings.vue).
 import {ref, computed, onMounted, onUnmounted} from 'vue';
 import ApiAlert from '../../components/ApiAlert.vue';
-import {api} from '../../api.js';
+import {api, session} from '../../api.js';
 import {when, ms, useLoader, STATUS_CLASS, fieldErrors} from '../../components/admin/adminUi.js';
 import ClientWatermark from '../../components/admin/ClientWatermark.vue';
+import SecuritySettings from '../../components/admin/SecuritySettings.vue';
 import {can} from '../../nav.js';
 
+// G-02: the job queues and the per-client watermark list are for the platform
+// organisation only (their routes answer 403 elsewhere), so they are neither
+// requested nor shown to anyone signed in under another organisation, such as
+// the Karma desk's administrator. The session-cookie flags are open to every
+// holder of security.manage.
+const platformOrg = computed(() => (session.org?.kind || session.access?.org_kind) === 'platform');
 const ops = useLoader(() => api('/admin/operations'));
 const err = ref(null);
 const notice = ref('');
@@ -20,7 +28,7 @@ const busy = ref('');
 const confirm = ref('');
 const reason = ref('');
 let timer = null;
-const load = () => ops.run();
+const load = () => (platformOrg.value ? ops.run() : undefined);
 onMounted(() => { load(); timer = setInterval(() => { if (!busy.value) load(); }, 10000); });
 onUnmounted(() => clearInterval(timer));
 const d = computed(() => ops.data.value);
@@ -51,8 +59,9 @@ const counts = c => Object.entries(c || {}).map(([k, v]) => ({k, v}));
     <div class="r-page-head">
       <div><p class="r-eyebrow">Administration · Platform</p><h1>Processing operations</h1>
         <p>Every job queue across the workers: what is waiting, running, failed and why. Job metadata only — no payroll or identity data. Every action is in the audit log.</p></div>
-      <button type="button" class="r-btn" :disabled="ops.loading.value" @click="load">Refresh</button>
+      <button v-if="platformOrg" type="button" class="r-btn" :disabled="ops.loading.value" @click="load">Refresh</button>
     </div>
+    <p v-if="!platformOrg" class="r-alert" role="note" data-test="ops-platform-only">The job queues and per-client watermark settings are for the platform organisation's administrators. Session settings are below.</p>
     <ApiAlert :error="err || ops.error.value" @dismiss="err = null" />
     <p v-if="notice" class="r-alert r-ok" role="status">{{ notice }}</p>
     <p v-if="stale" class="r-alert r-warn" role="status">Telemetry is more than a minute old; refresh to see the current state.</p>
@@ -134,7 +143,8 @@ const counts = c => Object.entries(c || {}).map(([k, v]) => ({k, v}));
         </div>
       </section>
     </template>
-    <ClientWatermark v-if="can('branding.manage')" />
+    <SecuritySettings v-if="can('security.manage')" />
+    <ClientWatermark v-if="platformOrg && can('branding.manage')" />
   </div>
 </template>
 

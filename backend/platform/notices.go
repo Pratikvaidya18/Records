@@ -365,6 +365,15 @@ func (s *Server) noticeSource(orgID string, loc workforce.Location) (notices.Sou
 			src.WageRatesEnteredOn = r.UpdatedAt.Format("2006-01-02")
 		}
 	}
+	// The holiday calendar of the year the notice data names (else this
+	// year's), layered from the organisation's configured entries, else the
+	// pack's file for that year, else none (the advisory gap).
+	src.CalendarYear = s.noticeCalendarYear(src.Data.Fields)
+	cal, _, err := s.holidayCalendarFor(context.Background(), orgID, loc, src.CalendarYear)
+	if err != nil {
+		return src, err
+	}
+	src.Calendar, src.CalendarResolved = cal, true
 	today := s.now().Format("2006-01-02")
 	if len(src.Data.Lists["wage_rates"]) == 0 {
 		src.WageRates, src.WageRatesRef, src.WageRatesGap = s.noticeWageRates(orgID, loc, today)
@@ -435,12 +444,22 @@ func (s *Server) noticeDataView(a *authCtx, loc workforce.Location) (map[string]
 	if err != nil {
 		return nil, repoErr(err)
 	}
-	eff := notices.Resolve(src, g.Pack.Calendar)
+	eff := g.Pack.ResolveSource(src)
 	v["effective"] = eff
 	v["applicability"] = g.Pack.Decide(eff, notices.Options{})
-	cal := g.Pack.Calendar
-	v["holiday_calendar"] = map[string]any{"value": notices.HolidaySourceCalendar, "label": cal.Label, "provenance_status": cal.ProvenanceStatus,
-		"source": cal.Source, "year": cal.Year, "holidays_for_state": len(cal.ForState(loc.State))}
+	_, info, err := s.holidayCalendarFor(context.Background(), a.Org.ID, loc, src.CalendarYear)
+	if err != nil {
+		return nil, storageErr(err)
+	}
+	hc := map[string]any{"value": notices.HolidaySourceCalendar, "year": info.Year, "source": info.Source, "label": info.Label,
+		"gap": info.Gap, "holidays_for_state": len(info.Holidays), "settings_path": "/records/workspace/holiday-calendar"}
+	if info.Label == "" {
+		hc["label"] = fmt.Sprintf("Holiday calendar %d — not configured", info.Year)
+	}
+	if src.Calendar != nil {
+		hc["provenance_status"] = src.Calendar.ProvenanceStatus
+	}
+	v["holiday_calendar"] = hc
 	v["generator"] = s.engineView(g)
 	return v, nil
 }
@@ -758,13 +777,19 @@ func (s *Server) noticeReadme(pk NoticePack, outs []*notices.LocationPack) strin
 		if lp.PDFNote != "" {
 			p("    PDF: %s", lp.PDFNote)
 		}
+		for _, g := range lp.Applicable.Gaps {
+			if strings.HasPrefix(g, "Holiday list:") {
+				p("    Advisory: %s", g)
+			}
+		}
 	}
 	p("")
 	p("Before display:")
 	p("  * The footer of every page states the source, applicable period, language and text status. \"Unofficial")
 	p("    translation – verify\" texts must be verified before display; draft-rule notices are not in force.")
 	p("  * Verify wage rates, holiday dates and authority details against the current notifications. A holiday list")
-	p("    taken from the pack's 2026 calendar is owner_supplied_unverified.")
+	p("    taken from the pack's packaged calendar for its year is owner_supplied_unverified; a year with no holiday")
+	p("    calendar is listed above as \"holiday calendar for <year> not configured\" and its holiday table is blank.")
 	p("  * Blank values print as blank lines to be filled by hand; nothing is assumed or defaulted.")
 	p("  * Print A4 notices at 100 %%; display at a conspicuous place and replace them whenever a particular changes.")
 	p("  * Not legal advice; no legal sign-off is claimed.")
@@ -855,6 +880,9 @@ func (s *Server) handleDownloadNoticePack(w http.ResponseWriter, r *http.Request
 	if e != nil {
 		return e
 	}
+	if e := s.requireApprovedNoticePackDownload(a, pk.ID); e != nil { // item 3: downloads gated on approval
+		return e
+	}
 	data, e := s.noticeZip(pk, st)
 	if e != nil {
 		return e
@@ -871,6 +899,9 @@ func (s *Server) handleDownloadNoticePack(w http.ResponseWriter, r *http.Request
 func (s *Server) handleNoticePackFile(w http.ResponseWriter, r *http.Request, p params, a *authCtx) *apiError {
 	pk, st, e := s.noticePackFor(a, p["id"])
 	if e != nil {
+		return e
+	}
+	if e := s.requireApprovedNoticePackDownload(a, pk.ID); e != nil { // item 3: downloads gated on approval
 		return e
 	}
 	n, err := strconv.Atoi(p["n"])

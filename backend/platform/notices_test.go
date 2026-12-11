@@ -150,6 +150,7 @@ func TestNoticePackJobDownloadsAndScope(t *testing.T) {
 	e := seeded(t)
 	withNotices(t, e)
 	admin := e.login(personaEmail("company_admin"), DemoPassword)
+	admin.openDownloads() // item 3: this test is not about the approval gate (default on since 11 Dec 2026)
 	ids := demoLocIDs(t, admin)
 	blr, pune := ids["Bengaluru HQ office"], ids["Pune plant"]
 	subBefore, _ := e.srv.repo.Subscription(admin.org)

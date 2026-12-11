@@ -1069,13 +1069,13 @@ func (s *Server) handleJurisdictionDecision(w http.ResponseWriter, r *http.Reque
 
 // ---------- bulk upload (CL-LOC-02) ----------
 
-var locationTemplateCols = []string{"Location Code*", "Location Name*", "Address*", "Pincode*", "State", "City", "District", "Activity Type*", "Establishment Type*", "Start Date", "Scenario tags", "Headcount band", "Weekly Off", "Weekly Off Day", "Department", "Employee Category"}
+var locationTemplateCols = []string{"Location Code*", "Location Name*", "Address*", "Pincode*", "State", "City", "District", "Activity Type*", "Establishment Type*", "Start Date", "Scenario tags", "Headcount band", "Weekly Off", "Weekly Off Day"}
 
 func (s *Server) handleLocationTemplate(w http.ResponseWriter, r *http.Request, _ params, _ *authCtx) *apiError {
 	b, err := writeXLSX([]xlsxSheet{
 		{Name: "Locations", Rows: [][]string{locationTemplateCols,
-			{"SYN001", "Synthetic Pune office", "Synthetic address: 1 Demo Road", "411001", "Maharashtra", "Pune", "Pune", "office", "se", "2026-04-01", "", "10-19", "5-day", "", "Finance", "Officers"}},
-			Bold: 1, Widths: []float64{14, 28, 34, 10, 16, 14, 14, 14, 18, 12, 18, 14, 16, 16, 16, 18}},
+			{"SYN001", "Synthetic Pune office", "Synthetic address: 1 Demo Road", "411001", "Maharashtra", "Pune", "Pune", "office", "se", "2026-04-01", "", "10-19", "5-day", ""}},
+			Bold: 1, Widths: []float64{14, 28, 34, 10, 16, 14, 14, 14, 18, 12, 18, 14, 16, 16}},
 		{Name: "Weekly offs", Rows: [][]string{
 			{"Applies to", "Location Code", "Department", "Employee Category", "Weekly Off", "Weekly Off Day"},
 			{"company", "", "", "", "6-day", ""},
@@ -1087,8 +1087,10 @@ func (s *Server) handleLocationTemplate(w http.ResponseWriter, r *http.Request, 
 			{"Location Code: " + locationCodeHint + ". Unique across the workspace, not only the client: a code already used by another client is refused."},
 			{"Activity Type: " + strings.Join(onboardingActivityTypes, ", ")}, {"Establishment Type: one of " + strings.Join(onboardingEstCategories, ", ") + ". se = Shops & Establishments (shop and commercial); construction = BOCW site. " + establishmentHint + " " + seCategoryNote},
 			{"Scenario tags: any of pe, contractor, bocw separated by ;"}, {"Headcount band: " + strings.Join(onboardingHeadcountBands, ", ")},
-			{"Weekly Off: 5-day, 6-day, staggered, 2nd-4th-sat, two-saturdays, half-saturday, alternate."},
-			{"Weekly Off Day is only for staggered. Department and Employee Category are used when weekly offs differ inside a location."},
+			{"Weekly Off (Locations sheet): only 5-day, 6-day or staggered are accepted here, one value per location. Weekly Off Day is needed only for staggered (for example Wednesday)."},
+			{"Richer patterns (2nd-4th-sat, two-saturdays, half-saturday, alternate) and rules by department or employee category go on the Weekly offs sheet, not in the Weekly Off column of the Locations sheet (a row with such a pattern there is rejected)."},
+			{"Weekly offs sheet columns: Applies to (company, location, department or category), Location Code, Department, Employee Category, Weekly Off, Weekly Off Day. Department and Employee Category exist only on that sheet; they are rejected if filled on the Locations sheet."},
+			{"This is the single-company template (Locations + Weekly offs). To load several companies, contractors and registrations in one file, use the Onboarding workbook (Entities, Locations, Contractors, Registrations) instead."},
 			{"Start Date: YYYY-MM-DD. Use synthetic or your own data only."}}},
 	})
 	if err != nil {
@@ -1215,7 +1217,22 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 		in := locationProfileInput{Code: get(rw, "Location Code"), Name: get(rw, "Location Name"), Address: get(rw, "Address"), PIN: get(rw, "Pincode"),
 			State: get(rw, "State"), City: get(rw, "City"), District: get(rw, "District"), ActivityType: strings.ToLower(get(rw, "Activity Type")),
 			Establishment: strings.ToLower(get(rw, "Establishment Type")), StartDate: get(rw, "Start Date"), HeadcountBand: get(rw, "Headcount band")}
-		wo := normaliseWeeklyOffPattern(get(rw, "Weekly Off"))
+		for _, ignored := range []string{"Department", "Employee Category"} {
+			if v := get(rw, ignored); v != "" {
+				fail(n, ignored, locationSheetOnlyWeeklyOffsMsg(ignored, v), "column_not_supported")
+			}
+		}
+		woRaw := get(rw, "Weekly Off")
+		wo := normaliseWeeklyOffPattern(woRaw)
+		if woRaw != "" && wo == "" {
+			// G-01: an unrecognised value used to be dropped without a word.
+			fail(n, "Weekly Off", locationSheetWeeklyOffUnknownMsg(woRaw), "weekly_off_invalid")
+			continue
+		}
+		if wo != "" && wo != "5-day" && wo != "6-day" && wo != "staggered" {
+			fail(n, "Weekly Off", locationSheetWeeklyOffMsg(woRaw), "weekly_off_not_supported")
+			continue
+		}
 		woDay := strings.TrimSpace(get(rw, "Weekly Off Day"))
 		if t := get(rw, "Scenario tags"); t != "" {
 			in.ScenarioTags = strings.FieldsFunc(t, func(r rune) bool { return r == ';' || r == ',' })
@@ -1315,6 +1332,18 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 		}
 		rowsOut = append(rowsOut, uploadRow{nl, pr, status})
 	}
+	// G-01: the Weekly offs sheet is checked before anything is saved; its
+	// rows used to be accepted unread.
+	sheetCodes := map[string]bool{}
+	for code := range seen {
+		sheetCodes[code] = true
+	}
+	for code, l := range byCode {
+		if l.EntityID == "" || l.EntityID == ent.ID {
+			sheetCodes[strings.ToUpper(code)] = true
+		}
+	}
+	rerrs = append(rerrs, validateWeeklyOffSheet(book, sheetCodes)...)
 	if len(rerrs) > 0 {
 		// The count is the number of real row problems (it was off by one
 		// over 200: the "and N more" line was counted as a problem).
@@ -1354,6 +1383,118 @@ func (s *Server) handleLocationUpload(w http.ResponseWriter, r *http.Request, p 
 	s.saveWeeklyOffSheet(a.Org.ID, book)
 	writeJSON(w, status, map[string]any{"items": out, "counts": counts, "message": msg})
 	return nil
+}
+
+// locationSheetWeeklyOffMsg explains why a rich weekly-off pattern is refused
+// in the Weekly Off column of the Locations sheet.
+func locationSheetWeeklyOffMsg(v string) string {
+	return "Weekly Off " + quote(v) + " is not accepted on the Locations sheet: use 5-day, 6-day or staggered here. Put patterns such as 2nd-4th-sat, two-saturdays, half-saturday or alternate on the Weekly offs sheet."
+}
+
+func locationSheetWeeklyOffUnknownMsg(v string) string {
+	return "Weekly Off " + quote(v) + " is not a weekly-off pattern: leave it blank or use 5-day, 6-day or staggered on the Locations sheet."
+}
+
+// weeklyOffAppliesTo are the values of the Applies to column on the Weekly offs sheet.
+var weeklyOffAppliesTo = []string{"company", "location", "department", "category"}
+
+// validateWeeklyOffSheet checks every row of the Weekly offs sheet of a
+// Locations upload (G-01). codes holds the upper-cased location codes the
+// sheet may name: the codes in the same file and the client's existing ones.
+// A missing sheet, or one with only a header, is fine. A blank row is skipped.
+func validateWeeklyOffSheet(book *xlsxBook, codes map[string]bool) []onboardingRowError {
+	var rows [][]xcell
+	for _, n := range book.Order {
+		if strings.EqualFold(strings.TrimSpace(n), "Weekly offs") {
+			rows = book.Sheets[n]
+		}
+	}
+	if len(rows) < 2 {
+		return nil
+	}
+	const sheet = "Weekly offs"
+	col := map[string]int{}
+	for i, c := range rows[0] {
+		col[strings.ToLower(strings.TrimSuffix(strings.TrimSpace(c.V), "*"))] = i
+	}
+	var out []onboardingRowError
+	for _, req := range []string{"weekly off"} {
+		if _, ok := col[req]; !ok {
+			return []onboardingRowError{{Sheet: sheet, Row: 1, Column: "Weekly Off", Code: "missing_column",
+				Message: "the Weekly offs sheet needs a Weekly Off column"}}
+		}
+	}
+	get := func(r []xcell, name string) string {
+		i, ok := col[name]
+		if !ok || i >= len(r) {
+			return ""
+		}
+		return strings.TrimSpace(r[i].V)
+	}
+	bad := func(n int, column, msg, code string) {
+		out = append(out, onboardingRowError{Sheet: sheet, Row: n, Column: column, Message: msg, Code: code})
+	}
+	for i, rw := range rows[1:] {
+		n := i + 2
+		blank := true
+		for _, c := range rw {
+			if strings.TrimSpace(c.V) != "" {
+				blank = false
+				break
+			}
+		}
+		if blank {
+			continue
+		}
+		applies := strings.ToLower(get(rw, "applies to"))
+		if applies == "" {
+			applies = "location" // the importer's long-standing default
+		}
+		if !contains(weeklyOffAppliesTo, applies) {
+			bad(n, "Applies to", "Applies to "+quote(get(rw, "applies to"))+" is not recognised: use company, location, department or category.", "invalid_applies_to")
+			continue
+		}
+		raw := get(rw, "weekly off")
+		pat := normaliseWeeklyOffPattern(raw)
+		switch {
+		case raw == "":
+			bad(n, "Weekly Off", "Weekly Off is required on every row of the Weekly offs sheet: use one of "+strings.Join(weeklyOffPatterns, ", ")+".", "weekly_off_required")
+		case pat == "":
+			bad(n, "Weekly Off", "Weekly Off "+quote(raw)+" is not a weekly-off pattern: use one of "+strings.Join(weeklyOffPatterns, ", ")+".", "weekly_off_invalid")
+		}
+		day := get(rw, "weekly off day")
+		if day != "" && workforce.CanonicalWeekday(day) == "" {
+			bad(n, "Weekly Off Day", "Weekly Off Day "+quote(day)+" is not a weekday.", "invalid_weekday")
+		} else if pat == "staggered" && day == "" {
+			bad(n, "Weekly Off Day", "Weekly Off Day is needed when Weekly Off is staggered (for example Wednesday).", "weekly_off_day_required")
+		}
+		code := strings.ToUpper(get(rw, "location code"))
+		switch applies {
+		case "location":
+			if code == "" {
+				bad(n, "Location Code", "Location Code is required when Applies to is location.", "location_code_required")
+			}
+		case "department":
+			if get(rw, "department") == "" {
+				bad(n, "Department", "Department is required when Applies to is department.", "department_required")
+			}
+		case "category":
+			if get(rw, "employee category") == "" {
+				bad(n, "Employee Category", "Employee Category is required when Applies to is category.", "employee_category_required")
+			}
+		}
+		if code != "" && !codes[code] {
+			bad(n, "Location Code", "Location Code "+quote(get(rw, "location code"))+" is not a location of this company: it is neither on the Locations sheet of this file nor already uploaded.", "unknown_location_code")
+		}
+	}
+	return out
+}
+
+// locationSheetOnlyWeeklyOffsMsg: Department and Employee Category are read
+// only from the Weekly offs sheet; a value on the Locations sheet would be
+// silently ignored, so it is refused instead.
+func locationSheetOnlyWeeklyOffsMsg(col, v string) string {
+	return col + " " + quote(v) + " on the Locations sheet would be ignored: " + col + " is read only from the Weekly offs sheet. Clear it here and add a row on the Weekly offs sheet."
 }
 
 // saveWeeklyOffSheet keeps department and category rules from the Weekly offs sheet.
