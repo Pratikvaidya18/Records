@@ -11,10 +11,13 @@ import (
 	"strings"
 )
 
-// Calendar is the pack's 2026 state holiday calendar (MASTER_TEMPLATE.xlsx
-// sheet Holiday_Calendar_2026, encoded by tools/notices_pack/convert_pack.py).
-// It is Karma's compliance calendar, not a Government notification: every
-// use is labelled owner_supplied_unverified.
+// Calendar is a state holiday calendar for one year. The pack ships
+// per-year files (holiday_calendar_<year>.json, encoded from the owner's
+// MASTER_TEMPLATE.xlsx by tools/notices_pack/convert_pack.py); they are
+// Karma's compliance calendar, not a Government notification, and every use
+// is labelled owner_supplied_unverified. The platform also builds a Calendar
+// from the holiday entries an organisation configures (holiday_calendar.go
+// in package platform), labelled with where they came from.
 type Calendar struct {
 	Source            string                       `json:"source"`
 	SourceSHA256      string                       `json:"source_sha256"`
@@ -120,21 +123,60 @@ func (p *Pack) CalendarYears() []int {
 	return ys
 }
 
-// CalendarFor returns the calendar for a year (the notice data's
-// calendar_year). An empty or unknown year gives the default calendar, the
-// latest year in the pack, which is what every location used before
-// calendars were per year.
+// CalendarFor returns the pack's calendar for a year (the notice data's
+// calendar_year), or nil when the pack has no file for that year. There is
+// no fallback to another year: a year nobody configured is reported as a
+// gap (CalendarGapText), never filled from a different year's calendar.
 func (p *Pack) CalendarFor(year string) *Calendar {
 	if y, err := strconv.Atoi(strings.TrimSpace(year)); err == nil {
 		if c, ok := p.Calendars[y]; ok {
 			return c
 		}
 	}
-	return p.Calendar
+	return nil
 }
 
-// ResolveSource is Resolve with the calendar picked by the notice data's
-// calendar_year.
+// CalendarGapText is the advisory gap for a year with no holiday calendar.
+func CalendarGapText(year int) string {
+	if year <= 0 {
+		return "holiday calendar not configured: the holiday list year is not known (enter calendar_year or the notice date)"
+	}
+	return fmt.Sprintf("holiday calendar for %d not configured", year)
+}
+
+// CalendarYearOf is the year whose holiday calendar a location's notices
+// use: the notice data's calendar_year, else the year of the notice date or
+// of the date first displayed. 0 means the data does not say; the caller
+// then supplies the year of the period being prepared.
+func CalendarYearOf(fields map[string]string) int {
+	if y, err := strconv.Atoi(strings.TrimSpace(fields["calendar_year"])); err == nil && y > 0 {
+		return y
+	}
+	for _, k := range []string{"notice_date", "date_first_displayed"} {
+		v := strings.TrimSpace(fields[k])
+		if len(v) >= 4 {
+			if y, err := strconv.Atoi(v[:4]); err == nil && y > 0 && len(v) == 10 && v[4] == '-' {
+				return y
+			}
+		}
+	}
+	return 0
+}
+
+// ResolveSource is Resolve with the holiday calendar of the right year. A
+// caller that resolved the calendar itself (the platform layers the
+// organisation's configured entries) sets Source.Calendar and
+// Source.CalendarResolved; otherwise the pack's file for the year is used.
+// Either way a year with no calendar resolves to the gap, not to another
+// year.
 func (p *Pack) ResolveSource(src Source) Effective {
-	return Resolve(src, p.CalendarFor(src.Data.Fields["calendar_year"]))
+	if src.CalendarResolved {
+		return Resolve(src, src.Calendar)
+	}
+	y := src.CalendarYear
+	if y == 0 {
+		y = CalendarYearOf(src.Data.Fields)
+	}
+	src.CalendarYear = y
+	return Resolve(src, p.CalendarFor(strconv.Itoa(y)))
 }

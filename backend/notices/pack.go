@@ -82,7 +82,7 @@ func MergeValues(e Effective) Values {
 		}
 		if spec, ok := fieldSpec(k); ok && spec.Key == "holidays_source" {
 			if val == HolidaySourceCalendar {
-				val = "Karma calendar 2026 (state) — owner_supplied_unverified"
+				val = holidaySourceLabel(e)
 			} else {
 				val = "Own list"
 			}
@@ -110,6 +110,22 @@ func MergeValues(e Effective) Values {
 	return v
 }
 
+// holidaySourceLabel prints the calendar choice with the year it resolved
+// to and where the calendar came from: the pack's per-year file (Karma's
+// calendar, owner_supplied_unverified) or the organisation's configured
+// entries.
+func holidaySourceLabel(e Effective) string {
+	y := e.get("calendar_year")
+	src := e.ListSources["holidays"]
+	switch {
+	case strings.Contains(src, "owner_supplied_unverified"):
+		return "Karma calendar " + y + " (state) — owner_supplied_unverified"
+	case strings.HasPrefix(src, "calendar: "):
+		return strings.TrimSpace("Holiday calendar " + y + " (configured in Records)")
+	}
+	return strings.TrimSpace("Holiday calendar " + y + " (not configured)")
+}
+
 // FieldSource says where a MERGEFIELD's value comes from (for the field
 // mapping table and its coverage test). ok is false for an unknown name.
 func FieldSource(name string) (string, bool) {
@@ -134,7 +150,7 @@ func FieldSource(name string) (string, bool) {
 				s := fmt.Sprintf("notice data list %s, row %d, column %s", src, n, col)
 				switch src {
 				case "holidays":
-					s += " (or the 2026 state calendar when chosen)"
+					s += " (or the holiday calendar for the year when chosen)"
 				case "workers":
 					s += " (or active employees from the latest dataset)"
 				}
@@ -154,6 +170,9 @@ func FieldSource(name string) (string, bool) {
 
 // Generate produces the notices of one location. now dates the files.
 func (g *Generator) Generate(ctx context.Context, src Source, opts Options, now time.Time) (*LocationPack, error) {
+	if !src.CalendarResolved && src.CalendarYear == 0 && CalendarYearOf(src.Data.Fields) == 0 {
+		src.CalendarYear = now.Year() // the notices are dated now: their holiday list is this year's
+	}
 	eff := g.Pack.ResolveSource(src)
 	app := g.Pack.Decide(eff, opts)
 	vals := MergeValues(eff)

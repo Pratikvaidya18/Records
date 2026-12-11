@@ -59,9 +59,10 @@ type Server struct {
 	returnsMu  sync.Mutex // serialises stored return-file generations
 	previewSem chan struct{}
 	dummyHash  string
-	admin      adminRuntime // phase 2: administration (admin_routes.go)
-	quick      quickRuntime // phase 2 Q: saved preset schedule (bundle_saved.go)
-	alerts     alertsHolder // phase 2 N: compliance alerts and reminders (alerts.go)
+	admin      adminRuntime  // phase 2: administration (admin_routes.go)
+	quick      quickRuntime  // phase 2 Q: saved preset schedule (bundle_saved.go)
+	alerts     alertsHolder  // phase 2 N: compliance alerts and reminders (alerts.go)
+	holidays   holidayHolder // configurable holiday calendar (holiday_calendar.go)
 }
 
 // NewServer opens the store under cfg.DataDir and starts the bundle worker
@@ -219,8 +220,9 @@ func (s *Server) routes() {
 	s.registerAlertRoutes()        // phase 2 N: compliance calendar, reminders, outbox, penalty reference (alerts.go)
 	s.registerExcelRoutes(rt)
 	s.registerPayrollRoutes(rt)
-	s.registerQuickRoutes(rt)  // phase 2 Q: quick bundles, saved presets, bundle output (bundle_quick.go)
-	s.registerTemplateRoutes() // workstream T: tailored input template (template_tailored.go)
+	s.registerQuickRoutes(rt)   // phase 2 Q: quick bundles, saved presets, bundle output (bundle_quick.go)
+	s.registerTemplateRoutes()  // workstream T: tailored input template (template_tailored.go)
+	s.registerHolidayRoutes(rt) // Settings → Holiday calendar (holiday_calendar.go)
 }
 
 // repoErr maps repository errors to API errors (ErrNotFound → 404).

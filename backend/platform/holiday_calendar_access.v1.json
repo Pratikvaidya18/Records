@@ -1,0 +1,14 @@
+{
+  "about": "Default holiday calendar rights per role (Settings → Holiday calendar). A person's access ticks (rows HOL01 and hol.manage) override these defaults; custom roles take their ticks. Edit this file to change the defaults; no handler checks a role id.",
+  "capabilities": {
+    "holiday_calendar.read": [
+      "company_admin", "group_admin", "company_user", "location_user", "preparer",
+      "reviewer", "client_approver", "auditor",
+      "consultant_admin", "consultant_preparer", "contractor_admin", "contractor_preparer",
+      "karma_vertical_head", "karma_manager", "karma_operator", "platform_admin"
+    ],
+    "holiday_calendar.manage": [
+      "company_admin", "group_admin", "consultant_admin", "contractor_admin", "karma_vertical_head", "platform_admin"
+    ]
+  }
+}
