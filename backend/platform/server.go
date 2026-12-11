@@ -51,6 +51,7 @@ type Server struct {
 	notices       noticeHolder              // notices packs (notices.go; SetNoticeGenerator)
 	imports       onboardingImports         // onboarding workbook imports (onboarding_import.go)
 	gov           govHolder                 // phase 2 D: governance runtime (gov.go)
+	security      securityHolder            // session-cookie flags (admin_security_settings.go)
 
 	checkoutMu sync.Mutex // serialises idempotency-key handling
 	chargeMu   sync.Mutex // serialises trial download charging
