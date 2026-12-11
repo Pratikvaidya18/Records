@@ -848,7 +848,13 @@ func (lp *layoutPlan) planTitle(m *docModel, ms measurer) {
 		}
 	}
 	if !ruleSeen {
-		addTitle("("+e.RuleRef+")", pc.Sub, false)
+		// G-04: a rule reference that already carries its own brackets is not
+		// bracketed again.
+		ref := strings.TrimSpace(e.RuleRef)
+		if !(strings.HasPrefix(ref, "(") && strings.HasSuffix(ref, ")")) {
+			ref = "(" + ref + ")"
+		}
+		addTitle(ref, pc.Sub, false)
 	}
 	lp.TitleH += 10 + 8 // top rule gap + gap below titles
 }

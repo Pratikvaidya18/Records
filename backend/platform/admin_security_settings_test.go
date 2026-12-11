@@ -133,3 +133,51 @@ func TestSecurityManageCapOnlyPlatformAdmin(t *testing.T) {
 		t.Error("a support grant could convey security.manage")
 	}
 }
+
+// G-02: the Karma desk's system administrator (Pratik) and vertical head
+// (Divya) sign in under org_karma_desk, not the platform organisation. They
+// hold security.manage and must reach the settings; every other desk seat, a
+// client user and a support operator must not.
+func TestAdminSecuritySettingsKarmaDeskSeats(t *testing.T) {
+	e := seeded(t)
+	if err := e.srv.EnsureKarmaDesk(); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		email string
+		want  int
+	}{
+		{"pratik@karmamgmt.com", 200},
+		{"divya@karmamgmt.com", 200},
+		{"abhishek@karmamgmt.com", 403},
+		{"tejaswi@karmamgmt.com", 403},
+		{"sales@karmamgmt.com", 403},
+		{"admin.demo@records.example", 403},
+	} {
+		pw := testDeskPassword
+		if tc.email == "admin.demo@records.example" {
+			pw = DemoPassword
+		}
+		c := e.login(tc.email, pw)
+		if r := c.do("GET", "/admin/security-settings", nil); r.Status != tc.want {
+			t.Errorf("%s GET = %d, want %d: %.160s", tc.email, r.Status, tc.want, r.Body)
+		}
+		if tc.want == 403 {
+			if r := c.do("PUT", "/admin/security-settings", map[string]any{"secure_cookies": false}); r.Status != http.StatusForbidden {
+				t.Errorf("%s PUT = %d, want 403", tc.email, r.Status)
+			}
+		}
+	}
+	// a desk administrator can change the setting (SameSite lax needs no HTTPS)
+	c := e.login("pratik@karmamgmt.com", testDeskPassword)
+	if r := c.do("PUT", "/admin/security-settings", map[string]any{"same_site": "lax"}); r.Status != 200 || r.json(t)["updated_by"] != "pratik@karmamgmt.com" {
+		t.Fatalf("desk admin PUT %d %s", r.Status, r.Body)
+	}
+	// the lock also refuses a support grant on its own, whatever the route table says
+	if securityManageOnly(&authCtx{Grant: &SupportGrant{}, caps: map[string]bool{"security.manage": true}}) == nil {
+		t.Error("a support grant passed the security.manage lock")
+	}
+	if securityManageOnly(&authCtx{caps: map[string]bool{}}) == nil {
+		t.Error("a caller without security.manage passed the lock")
+	}
+}

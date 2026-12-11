@@ -35,7 +35,7 @@ def main():
     f = copy.deepcopy(c)
     f["id"] = NEW_ID
     f["state"] = "Gujarat"
-    f["rule_ref"] = "(Central Form IX layout; not prescribed by the Gujarat Rules)"
+    f["rule_ref"] = "Central Form IX layout; not prescribed by the Gujarat Rules"
     f["rules_status"] = "final"
     f["source_status"] = "Columns per the Central Form IX; included for Gujarat on the owner's decision"
     f["title"] = "ATTENDANCE REGISTER CUM MUSTER ROLL"

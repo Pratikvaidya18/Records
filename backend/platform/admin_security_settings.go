@@ -9,8 +9,9 @@ import (
 	"time"
 )
 
-// Security and session flags (Admin Settings). A system administrator
-// (platform organisation, capability security.manage) can view and change the
+// Security and session flags (Admin Settings). A holder of security.manage
+// (the system administrator and the Karma vertical head, in the platform
+// organisation or the Karma desk organisation) can view and change the
 // session-cookie flags at run time:
 //
 //   - secure_cookies: the Secure attribute of the session cookie. The initial
@@ -119,9 +120,24 @@ func (s *Server) securityView(r *http.Request) map[string]any {
 	}
 }
 
+// securityErrNotOwn is the refusal for a support grant or a caller without
+// security.manage. The route table already requires security.manage, which no
+// grant can carry (grantNeverCaps), so this is a second lock. The setting is
+// global to the deployment and is not tied to the platform organisation: it is
+// open to every holder of security.manage, including the system administrator
+// and vertical head who sign in under the Karma desk organisation.
+var securityErrNotOwn = &apiError{Status: http.StatusForbidden, Code: "forbidden", Msg: "session-cookie settings cannot be opened under a support grant"}
+
+func securityManageOnly(a *authCtx) *apiError {
+	if a.Grant != nil || !a.can("security.manage") {
+		return securityErrNotOwn
+	}
+	return nil
+}
+
 // GET /admin/security-settings
 func (s *Server) handleGetSecuritySettings(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	if e := adminPlatformOnly(a); e != nil {
+	if e := securityManageOnly(a); e != nil {
 		return e
 	}
 	writeJSON(w, http.StatusOK, s.securityView(r))
@@ -130,7 +146,7 @@ func (s *Server) handleGetSecuritySettings(w http.ResponseWriter, r *http.Reques
 
 // PUT /admin/security-settings {secure_cookies?: bool, same_site?: "strict"|"lax", reset?: bool}
 func (s *Server) handlePutSecuritySettings(w http.ResponseWriter, r *http.Request, _ params, a *authCtx) *apiError {
-	if e := adminPlatformOnly(a); e != nil {
+	if e := securityManageOnly(a); e != nil {
 		return e
 	}
 	var req struct {

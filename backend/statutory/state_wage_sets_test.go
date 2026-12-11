@@ -129,4 +129,28 @@ func TestGujaratFormIXRendersNonBlank(t *testing.T) {
 	if strings.Contains(html, "Code on Wages (Central) Rules") {
 		t.Error("Central rules title on the Gujarat sheet")
 	}
+	// G-04: the rule reference is printed once, in one pair of brackets
+	if strings.Contains(html, "((") || strings.Contains(html, "))") {
+		t.Error("doubled brackets in the Gujarat Form IX header")
+	}
+	if !strings.Contains(html, "(Central Form IX layout; not prescribed by the Gujarat Rules)") {
+		t.Error("Gujarat Form IX header lacks its bracketed rule reference")
+	}
+}
+
+// G-04: a rule reference that already carries brackets is not bracketed again.
+func TestRuleRefBracketsNotDoubled(t *testing.T) {
+	lib, err := library.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"karma-lc-gujarat-code-wages-ix-attendance-register-cum-muster-roll"} {
+		e, ok := lib.Get(id)
+		if !ok {
+			t.Fatalf("no %s", id)
+		}
+		if strings.HasPrefix(e.RuleRef, "(") {
+			t.Errorf("%s rule_ref %q carries its own brackets", id, e.RuleRef)
+		}
+	}
 }

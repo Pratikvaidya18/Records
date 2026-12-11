@@ -113,3 +113,49 @@ test('Admin Settings: the server\'s HTTPS refusal is shown; roles without securi
   await settle();
   expect(r.w.text()).not.toContain('Security & session flags');
 });
+
+// G-03: the drop zone is a <label>; inline, its padding does not make room and it
+// painted over the heading above it. It must be a block box.
+test('bulk upload drop zones are block boxes, so they cannot overlap their headings', async () => {
+  const {readFileSync} = await import('node:fs');
+  const css = readFileSync('src/v2/org/org.css', 'utf8'); // vitest runs from frontend/
+  const rule = css.match(/\.o-drop\{([^}]*)\}/);
+  expect(rule).toBeTruthy();
+  expect(rule[1]).toMatch(/display:\s*block/);
+});
+
+// G-02: the Karma desk's system administrator and vertical head sign in under a
+// consultant organisation. They get the working session flags and no request
+// to a platform-only route (those answer 403 outside the platform org).
+const deskMe = caps => ({me: {workspace: 'administration', role: 'platform_admin', role_label: 'System administrator', org_kind: 'consultant', capabilities: ['workspace.read', ...caps], location_ids: []}});
+
+test('Admin Settings: a security.manage holder in a consultant org sees working flags and makes no platform-only request', async () => {
+  const calls = [];
+  const trace = (key, fn) => (req) => { calls.push(key); return fn(req); };
+  const {w} = await mountAt('/records/workspace/admin/operations', {routes: {
+    'GET /admin/operations': trace('ops', () => ok(403, {error: 'this view is for the platform organisation\'s administrators', code: 'platform_org_only'})),
+    'GET /admin/branding': trace('branding', () => ok(403, {error: 'this view is for the platform organisation\'s administrators', code: 'platform_org_only'})),
+    'GET /admin/security-settings': trace('security', () => ok(200, sec()))},
+    ...deskMe(['operations.read', 'operations.manage', 'branding.manage', 'security.manage'])});
+  await settle();
+  expect(calls).toEqual(['security']);
+  expect(w.find('[data-test=security-settings]').text()).toContain('Security & session flags');
+  expect(w.find('[data-test=sec-secure]').exists()).toBe(true);
+  expect(w.find('[data-test=ops-platform-only]').exists()).toBe(true);
+  expect(w.text()).not.toContain('platform_org_only');
+  expect(w.text()).not.toContain('Register watermark per client');
+});
+
+test('Admin Settings: without security.manage nothing is requested from /admin/security-settings, in any organisation', async () => {
+  for (const meFor of [deskMe, platformMe]) {
+    const calls = [];
+    const {w} = await mountAt('/records/workspace/admin/operations', {routes: {
+      'GET /admin/operations': () => { calls.push('ops'); return ops(); },
+      'GET /admin/security-settings': () => { calls.push('security'); return ok(403, {error: 'forbidden', code: 'forbidden'}); }},
+      ...meFor(['operations.read'])});
+    await settle();
+    expect(calls).not.toContain('security');
+    expect(w.text()).not.toContain('Security & session flags');
+    w.unmount();
+  }
+});

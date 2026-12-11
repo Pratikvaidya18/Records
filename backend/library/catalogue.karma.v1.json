@@ -74145,7 +74145,7 @@
       "state": "Gujarat",
       "form_code": "Form IX",
       "title": "ATTENDANCE REGISTER CUM MUSTER ROLL",
-      "rule_ref": "(Central Form IX layout; not prescribed by the Gujarat Rules)",
+      "rule_ref": "Central Form IX layout; not prescribed by the Gujarat Rules",
       "regime": "labour_code",
       "kind": "register",
       "frequency": "monthly",
