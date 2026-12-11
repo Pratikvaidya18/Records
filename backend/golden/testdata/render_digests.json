@@ -3544,14 +3544,14 @@
   "missing": 314
  },
  "karma-lc-gujarat-code-ss-xxxii-register-of-women-employees@loc-blr": {
-  "html_sha256": "437fd7cb080689b6c0ced13bbef9adc3ccfc44b918c92edf78f6f335895c0aca",
-  "xlsx_sha256": "6e6ef9fbf507efff9ed01fd4622419536b5b6be22e877310c2fb001a177ebedd",
-  "missing": 1
+  "html_sha256": "4b54fbaec3d1ae85b18c0f9fc93a85b99b8992ccdcc470c952e1958d0f71ab8d",
+  "xlsx_sha256": "40593105443ac27893a1ec42ec113d18fbc11ff4a5ca72f54c1f464d4acceeee",
+  "missing": 2
  },
  "karma-lc-gujarat-code-ss-xxxii-register-of-women-employees@loc-mum": {
-  "html_sha256": "f73a9f4a95507efb4b4a428d5f1c5edeeae487aea3ae3a2ddd639c075637c1ce",
-  "xlsx_sha256": "d40c883a205901d27d581c86863843995650bd378ee6f692de3a6e953e57d9a8",
-  "missing": 1
+  "html_sha256": "cf15830f6b4352b3451ec61790eb22a764c2c1be336a8963bc5a867b5603cd5f",
+  "xlsx_sha256": "9b37548b3a4618d104bbb95e92f46785e26dbf159477b82c2056072fc4117e39",
+  "missing": 2
  },
  "karma-lc-gujarat-code-wages-i-register-of-wages-overtime-fine@loc-blr": {
   "html_sha256": "67c7814806dc5c682097c8548bb433e7c1b96fd3468bae83fb7c3c85b322010d",
@@ -4072,14 +4072,14 @@
   "missing": 46
  },
  "karma-lc-maharashtra-code-ss-x-register-of-women-employees@loc-blr": {
-  "html_sha256": "f544bd6592c136b91d00702e53dbaed4385c2b8c2df8572a2290c66a1d5937cb",
-  "xlsx_sha256": "af7147b9a640a08f9fcd0c1186261a18570f9fb7d1eb6ab5b47a565221325c61",
-  "missing": 1
+  "html_sha256": "eb15a0e4fbee46bce74c0785e4062fd264242c8aea54bac88bc57949053143e4",
+  "xlsx_sha256": "89ff0dd8221ca19218a8f15c3ea2c84b108c28dc25832ade1870ec9dbd93984b",
+  "missing": 2
  },
  "karma-lc-maharashtra-code-ss-x-register-of-women-employees@loc-mum": {
-  "html_sha256": "a9e97be2bc493c136f6d0dde1c5d7802efcfa11db49db384d18064550088eb87",
-  "xlsx_sha256": "5b797d32be66b74604a2ab322be133f4a245b4337612e8c9b0fe48c42cd70cdb",
-  "missing": 1
+  "html_sha256": "bdfc7f0c9a152704288ff1f4e644fbf3c463d783be30ec400ae924420d02ce80",
+  "xlsx_sha256": "7da7a7fa275030d78a2350860017110b2d95df9cc72cd84d0e5e826048057bae",
+  "missing": 2
  },
  "karma-lc-maharashtra-code-wages-i-employee-register@loc-blr": {
   "html_sha256": "bb9b6d8c6daca883948d5f4476cfd576a29f8dbc01198c3eca64407d3b9bc790",
