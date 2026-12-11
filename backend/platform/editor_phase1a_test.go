@@ -96,6 +96,24 @@ func TestEditorVersionForPeriodBoundariesAndBackdatedReprint(t *testing.T) {
 	if len(items) != 1 || items[0].(map[string]any)["form_code"] != "Form V-ONE" {
 		t.Fatalf("reprint item metadata: %v", items)
 	}
+	// Download gate (require_approval_before_download, default ON since
+	// 11 Dec 2026): the reprint is refused until its exact version is approved
+	// by a different person.
+	if pdf := tenant.do("GET", "/bundles/"+bid+"/items/1.pdf", nil); pdf.Status != 409 || !strings.Contains(string(pdf.Body), "approval_required") {
+		t.Fatalf("unapproved reprint download: %d %s", pdf.Status, pdf.Body)
+	}
+	const reviewerPassword = "Synthetic-Reviewer-2026"
+	if r := tenant.do("POST", "/members", map[string]any{"name": "Synthetic Reviewer", "email": "period-version-reviewer@example.com", "role": "reviewer", "initial_password": reviewerPassword}); r.Status != 201 {
+		t.Fatalf("create reviewer: %d %s", r.Status, r.Body)
+	}
+	reviewer := e.login("period-version-reviewer@example.com", reviewerPassword)
+	ap := tenant.do("POST", "/approvals", map[string]any{"subject_type": "bundle", "subject_id": bid})
+	if ap.Status != 201 {
+		t.Fatalf("request approval: %d %s", ap.Status, ap.Body)
+	}
+	if r := reviewer.do("POST", "/approvals/"+ap.json(t)["id"].(string)+"/decision", map[string]any{"decision": "approve", "note": "Checked backdated reprint"}); r.Status != 200 {
+		t.Fatalf("approve reprint: %d %s", r.Status, r.Body)
+	}
 	pdf := tenant.do("GET", "/bundles/"+bid+"/items/1.pdf", nil)
 	if pdf.Status != 200 || !strings.Contains(string(pdf.Body), "Form V-ONE") || strings.Contains(string(pdf.Body), "Form V-TWO") || strings.Contains(string(pdf.Body), "Form V-THREE") {
 		t.Fatalf("reprint PDF did not use version 1: %d", pdf.Status)
