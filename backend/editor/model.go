@@ -58,9 +58,25 @@ type GovLayoutDraft struct {
 	Entry         workforce.FormatEntry `json:"entry"`
 	LocalLanguage string                `json:"local_language"`         // "" or a language code (kn, hi, ta, mr…)
 	LocalLabels   map[string]string     `json:"local_labels,omitempty"` // column key → second-language heading
-	Page          GovLayoutPage         `json:"page"`
-	Tests         []GovLayoutTest       `json:"tests"`
-	Notes         string                `json:"notes,omitempty"`
+	// PrintLanguage is the language the register prints in: "" (English, the
+	// default) or one of mr, hi, gu, kn (decision D6). Any piece without a
+	// translation falls back to the English text.
+	PrintLanguage string                          `json:"print_language,omitempty"`
+	Translations  map[string]GovLayoutTranslation `json:"translations,omitempty"` // language code → texts
+	Page          GovLayoutPage                   `json:"page"`
+	Tests         []GovLayoutTest                 `json:"tests"`
+	Notes         string                          `json:"notes,omitempty"`
+}
+
+// GovLayoutTranslation holds one language's version of a template's printed
+// texts. The texts are entered by the Karma team from the official translated
+// form; nothing here is machine-translated. Empty entries fall back to English.
+type GovLayoutTranslation struct {
+	Title        string            `json:"title,omitempty"`
+	TitleLines   []string          `json:"title_lines,omitempty"`   // aligned with Entry.TitleLines by position
+	FooterLines  []string          `json:"footer_lines,omitempty"`  // aligned with Entry.FooterLines by position
+	HeaderLabels map[string]string `json:"header_labels,omitempty"` // header field binding (or label if unbound) → label
+	Columns      map[string]string `json:"columns,omitempty"`       // column key → heading
 }
 
 // LayoutRevision is one saved state of a draft (autosave history).

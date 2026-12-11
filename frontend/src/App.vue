@@ -10,7 +10,6 @@ import MappingColumnReview from './MappingColumnReview.vue';
 import MappingSynonymControls from './MappingSynonymControls.vue';
 import PackInputs from './PackInputs.vue';
 import SourceEvidenceReview from './SourceEvidenceReview.vue';
-import RegisterLayoutBuilder from './RegisterLayoutBuilder.vue';
 const intake=ref(null), mappingConflict=ref(null), mappingComparison=ref(null), rejectedProfiles=ref({});
 const clone=value=>JSON.parse(JSON.stringify(value));
 let runEpoch=0;
@@ -125,7 +124,7 @@ onMounted(refresh);
 <template v-if="view!=='run'">
 <section class="page-heading"><div><div class="eyebrow">REGISTERS & RETURNS</div><h1>{{view==='history'?'Your run history':'A clearer path to every run.'}}</h1><p>{{view==='history'?'Find a previous run and reopen its sources, checks and review output.':'Bring your files together. Resolve the gaps. Review with confidence.'}}</p></div><q-btn unelevated color="primary" label="+ New run" @click="start" class="primary-btn"/></section>
 <div class="stats"><div class="stat"><span>All runs</span><strong>{{batches.length.toString().padStart(2,'0')}}</strong><small>In this local client workspace</small></div><div class="stat"><span>Ready for review</span><strong>{{batches.filter(b=>b.preview).length.toString().padStart(2,'0')}}</strong><small>Development outputs prepared</small></div><div class="stat"><span>Needs attention</span><strong class="orange">{{batches.filter(b=>(b.findings||[]).some(f=>f.blocking)).length.toString().padStart(2,'0')}}</strong><small>Source corrections required</small></div></div>
-<RegisterLayoutBuilder v-if="view==='queue'" :client-id="client" />
+<section v-if="view==='queue'" class="panel register-editor-moved" data-testid="register-editor-moved"><strong>Register layouts moved</strong><p>The old layout builder has been retired. Register formats are now managed in the Register editor.</p><a class="text-button" href="/records/workspace/builder">Open the Register editor ↗</a></section>
 <FormTCompleteSource v-if="view==='queue'" :client-id="client">
   <template #output="{ review }">
     <FormTSourceOutputReview :client-id="client" :source-review="review" />

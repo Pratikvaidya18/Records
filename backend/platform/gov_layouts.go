@@ -128,7 +128,7 @@ func (s *Server) handleGovFields(w http.ResponseWriter, r *http.Request, _ param
 		"fields": library.Fields(), "operations": library.Operations, "attendance_codes": library.AttendanceCodes,
 		"blocks": govBlocks, "header_presets": govHeaderPresets,
 		"scope": map[string]any{"acts": acts, "states": states, "kinds": govKinds, "frequencies": govFrequencies, "regimes": govRegimes,
-			"doc_types": govDocTypes, "establishment_types": govEstTypes, "languages": govLanguages},
+			"doc_types": govDocTypes, "establishment_types": govEstTypes, "languages": govLanguages, "print_languages": govPrintLanguages},
 		"standard_margins_mm": statutory.StandardMarginsMM,
 		"note":                "Every field comes from the canonical binding grammar. Calculations are typed operations from a fixed list; nothing an author types is ever run as code.",
 	})
@@ -998,9 +998,13 @@ func govBuildEntry(l GovLayout, status string) workforce.FormatEntry {
 		e.Frequency = "monthly"
 	}
 	lang := "en"
+	translated := govApplyTranslation(&e, l.Draft)
+	if translated {
+		lang = l.Draft.PrintLanguage
+	}
 	for i := range e.Columns {
 		c := &e.Columns[i]
-		if loc := strings.TrimSpace(l.Draft.LocalLabels[c.Key]); loc != "" && l.Draft.LocalLanguage != "" {
+		if loc := strings.TrimSpace(l.Draft.LocalLabels[c.Key]); loc != "" && l.Draft.LocalLanguage != "" && !translated {
 			c.Label = c.Label + " / " + loc
 			lang = "en+" + l.Draft.LocalLanguage
 		}
@@ -1181,6 +1185,7 @@ func (s *Server) govStructuralIssues(l GovLayout) []govIssue {
 			}
 		}
 	}
+	out = append(out, govTranslationIssues(d, text)...)
 	if err := d.Page.Setup().Validate(); err != nil {
 		out = append(out, govNewIssue("error", "invalid_page", "page", "Page setup: "+err.Error()+"."))
 	}
@@ -1558,6 +1563,8 @@ func govDiffDrafts(a, b GovLayoutDraft) []govLayoutChange {
 		{"Title lines", strings.Join(ea.TitleLines, " | "), strings.Join(eb.TitleLines, " | ")},
 		{"Footer lines", strings.Join(ea.FooterLines, " | "), strings.Join(eb.FooterLines, " | ")},
 		{"Second language", a.LocalLanguage, b.LocalLanguage},
+		{"Print language", a.PrintLanguage, b.PrintLanguage},
+		{"Translations", govTranslationsDigest(a.Translations), govTranslationsDigest(b.Translations)},
 		{"Page", fmt.Sprintf("%s %s", a.Page.Size, a.Page.Orientation), fmt.Sprintf("%s %s", b.Page.Size, b.Page.Orientation)},
 	} {
 		if f.x != f.y {
