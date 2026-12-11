@@ -527,6 +527,10 @@ func Resolve(src Source, cal *Calendar) Effective {
 			e.ListSources[l.Key] = "notice_data"
 		}
 	}
+	calYear := src.CalendarYear
+	if calYear == 0 {
+		calYear = CalendarYearOf(d)
+	}
 	if _, ok := e.Lists["holidays"]; !ok && e.Fields["holidays_source"].Value == HolidaySourceCalendar {
 		var rows []map[string]string
 		for _, h := range cal.ForState(loc.State) {
@@ -538,14 +542,19 @@ func Resolve(src Source, cal *Calendar) Effective {
 			e.ListSources["holidays"] = "calendar: " + cal.Label
 			def("calendar_year", strconv.Itoa(cal.Year), "calendar")
 		case cal == nil:
-			y := src.CalendarYear
-			if y == 0 {
-				y = CalendarYearOf(d)
+			e.ListSources["holidays"] = "gap: " + CalendarGapText(calYear)
+			if calYear > 0 {
+				def("calendar_year", strconv.Itoa(calYear), "calendar")
 			}
-			e.ListSources["holidays"] = "gap: " + CalendarGapText(y)
 		default:
 			e.ListSources["holidays"] = "gap: " + fmt.Sprintf("holiday calendar for %d has no holidays for %s", cal.Year, loc.State)
+			def("calendar_year", strconv.Itoa(cal.Year), "calendar")
 		}
+	} else if !ok && cal == nil && calYear > 0 {
+		// Own list chosen (or the default) but nothing entered, and no holiday
+		// calendar exists for the year either: the holiday table prints blank,
+		// so the pack report says why (staging F-03, 11 Dec 2026).
+		e.ListSources["holidays"] = "gap: " + CalendarGapText(calYear) + " and no own holiday list entered"
 	}
 	if _, ok := e.Lists["wage_rates"]; !ok && len(src.WageRates) > 0 {
 		e.Lists["wage_rates"] = src.WageRates

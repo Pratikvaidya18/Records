@@ -238,6 +238,9 @@ func (g *Generator) Generate(ctx context.Context, src Source, opts Options, now 
 			if line := wageRatesEnteredLine(it, eff, src); line != "" {
 				footer += " · " + line
 			}
+			if line := holidayGapLine(t, eff); line != "" {
+				footer += " · " + line
+			}
 			out, rep, err := Fill(tb, vals, footer)
 			if err != nil {
 				return nil, fmt.Errorf("%s %s: %w", it.ID, lc.Lang, err)
@@ -365,6 +368,23 @@ func (g *Generator) Generate(ctx context.Context, src Source, opts Options, now 
 	rep := reportCSV(lp, src, eff)
 	lp.Files = append(lp.Files, mkFile("GENERATION_REPORT.csv", "report", "", "", 0, "", rep))
 	return lp, nil
+}
+
+// holidayGapLine is the advisory printed in the footer of a notice whose
+// holiday table is blank because no holiday list exists for the year (for
+// example "Holiday list: holiday calendar for 2027 not configured"), so the
+// printed notice says why its table is empty and is not displayed as is.
+func holidayGapLine(t *Template, e Effective) string {
+	why, ok := strings.CutPrefix(e.ListSources["holidays"], "gap: ")
+	if !ok || t == nil {
+		return ""
+	}
+	for _, f := range t.Fields {
+		if src, _, _, ok := listField(f); (ok && src == "holidays") || f == "holiday_list" {
+			return "Holiday list: " + why
+		}
+	}
+	return ""
 }
 
 func mkFile(path, kind, item, lang string, n int, paper string, data []byte) File {

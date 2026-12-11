@@ -154,6 +154,7 @@ func fill(tpl []byte, vals Values, footerLine string, trimTo int) ([]byte, FillR
 		}
 		if strings.HasPrefix(n, "word/footer") {
 			s = dropOriginLabelSegments(dropSourceParagraphs(s))
+			s = footerCalendarYear(s, vals.Fields["calendar_year"])
 		}
 		if footerLine != "" && strings.HasPrefix(n, "word/footer") {
 			s = addFooterLine(s, footerLine)
@@ -612,6 +613,30 @@ func dropOriginLabelSegments(s string) string {
 			return m
 		}
 		return g[1] + strings.Join(kept, " · ") + g[3]
+	})
+}
+
+var (
+	footerYearRe     = regexp.MustCompile(`^\d{4}$`)
+	footerCalYearRe  = regexp.MustCompile(`(calendar year )\d{4}`)
+	footerStateNotRe = regexp.MustCompile(`\(\d{4}( state notifications\))`)
+)
+
+// footerCalendarYear prints the holiday list's own year in a notice footer.
+// The pack's templates carry the year they were drawn up for ("Applicable:
+// calendar year 2026", "(2026 state notifications)"); a notice for another
+// year printed "— 2027 —" over a 2026 footer (staging F-03, 11 Dec 2026).
+// A blank or malformed year leaves the footer as the template has it.
+func footerCalendarYear(s, year string) string {
+	year = strings.TrimSpace(year)
+	if !footerYearRe.MatchString(year) {
+		return s
+	}
+	return wTextRe.ReplaceAllStringFunc(s, func(m string) string {
+		g := wTextRe.FindStringSubmatch(m)
+		t := footerCalYearRe.ReplaceAllString(g[2], "${1}"+year)
+		t = footerStateNotRe.ReplaceAllString(t, "("+year+"${1}")
+		return g[1] + t + g[3]
 	})
 }
 
