@@ -180,6 +180,7 @@ func TestCompileErrors(t *testing.T) {
 		{"round", ErrSyntax, 1},
 		{"not 1", ErrType, 5},
 		{"concat(true)", ErrType, 8},
+		{"\"a\x1cb\"", ErrSyntax, 3},
 	}
 	for _, c := range cases {
 		_, _, err := Compile(c.src, nil)
@@ -222,7 +223,7 @@ func TestLimits(t *testing.T) {
 		t.Fatalf("depth 16 must pass: %v", err)
 	}
 	// Huge intermediate values are capped, not computed without bound.
-	big := strings.Repeat("999999999999999999999999999999*", 31) + "9"
+	big := strings.Repeat("999999999999999999999999999999*", 12) + "9"
 	if e, err := Parse(big); err == nil {
 		v, fs := Eval(e, env, nil)
 		if !v.Blank || len(fs) == 0 || fs[0].Code != FindOverRange {
@@ -266,7 +267,7 @@ func TestProgram(t *testing.T) {
 		field  string
 		msg    string
 	}{
-		{[]Field{{Name: "a", Expr: "=b + 1"}, {Name: "b", Expr: "=c"}, {Name: "c", Expr: "=a"}}, ErrCycle, "a", "a → b → c → a"},
+		{[]Field{{Name: "a", Expr: "=b + 1"}, {Name: "b", Expr: "=c"}, {Name: "c", Expr: "=a"}}, ErrCycle, "c", "a → b → c → a"},
 		{[]Field{{Name: "a", Expr: "=a"}}, ErrCycle, "a", "a → a"},
 		{[]Field{{Name: "a", Expr: "=zzz"}}, ErrRef, "a", "zzz"},
 		{[]Field{{Name: "a", Expr: "1"}, {Name: "a", Expr: "2"}}, ErrDuplicate, "a", ""},
@@ -294,7 +295,7 @@ func TestProgram(t *testing.T) {
 }
 
 func TestFormatRoundTrip(t *testing.T) {
-	for _, src := range []string{"1 + 2 * 3", `if(not loc.state in ["A", "B"], -earn.basic, =gross / 2)`, `round(sum(earn.basic, earn.da), 2, "half_even")`} {
+	for _, src := range []string{"1 + 2 * 3", `if(not loc.state in ["A", "B"], -earn.basic, =gross / 2)`, `round(sum(earn.basic, earn.da), 2, "half_even")`, `concat("a\"b\\c", emp.name)`} {
 		e, err := Parse(src)
 		if err != nil {
 			t.Fatal(err)

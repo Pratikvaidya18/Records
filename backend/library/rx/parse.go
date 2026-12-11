@@ -134,6 +134,9 @@ func lex(src string) ([]token, *Error) {
 				if c == '\n' || c == '\r' {
 					break
 				}
+				if c < 0x20 || c == 0x7f {
+					return nil, errf(Pos(j+1), ErrSyntax, "text may not contain control characters")
+				}
 				b.WriteRune(c)
 				j++
 			}
@@ -287,7 +290,7 @@ func depthOf(n Node) int {
 }
 
 func (p *parser) peek() token { return p.toks[p.i] }
-func (p *parser) next() token  { t := p.toks[p.i]; p.i++; return t }
+func (p *parser) next() token { t := p.toks[p.i]; p.i++; return t }
 func (p *parser) isOp(s string) bool {
 	t := p.peek()
 	return t.kind == tOp && t.text == s

@@ -89,7 +89,7 @@ func TestOpEquivalence(t *testing.T) {
 			Entry:    workforce.FormatEntry{ID: "rx-eq", Title: "RX equivalence", FormCode: "Form T", State: "Karnataka", Kind: "register", Orientation: "landscape", Columns: cols},
 			Period:   "2026-09",
 			Location: workforce.Location{ID: "l1", State: "Karnataka"}, Employees: []workforce.Employee{{Code: "E1", Name: "Asha", LocationID: "l1"}},
-			Months:   []workforce.MonthRecord{m},
+			Months: []workforce.MonthRecord{m},
 		}
 		in, err := statutory.New(statutory.Config{}).Inspect(context.Background(), req)
 		if err != nil {

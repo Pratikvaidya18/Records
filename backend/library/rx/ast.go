@@ -114,7 +114,7 @@ func format(b *strings.Builder, n Node) {
 	case *NumberLit:
 		b.WriteString(n.Raw)
 	case *StringLit:
-		b.WriteString(strconv.Quote(n.Val))
+		b.WriteString(`"` + strings.NewReplacer(`\`, `\\`, `"`, `\"`).Replace(n.Val) + `"`)
 	case *BoolLit:
 		b.WriteString(strconv.FormatBool(n.Val))
 	case *Binding:
