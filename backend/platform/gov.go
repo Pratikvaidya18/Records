@@ -107,7 +107,7 @@ func (s *Server) registerGovernanceRoutes(rt *router) {
 	rt.addCap("POST", "/gov/layouts/{id}/rebase", "layout.write", s.handleGovLayoutRebase)
 	rt.addCap("POST", "/gov/layouts/{id}/detach", "layout.write", s.handleGovLayoutDetach)
 	rt.addCap("GET", "/gov/layouts/{id}/archive", "layout.read", s.handleGovLayoutArchive)
-	rt.addCap("GET", "/gov/publications", "layout.read", s.handleGovPublicationHistory)
+	rt.addCap("GET", "/gov/publications/history", "layout.read", s.handleGovPublicationHistory)
 	rt.addCap("GET", "/gov/publications/diff", "layout.read", s.handleGovPublicationDiff)
 	// D8: read-only version numbers of a format for the signed-in org (editor_period_version.go)
 	rt.addCap("GET", "/library/{id}/versions", "output.read", s.handleLibraryVersions)

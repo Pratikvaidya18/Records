@@ -140,7 +140,7 @@ func (s *Server) govUpstream(l GovLayout) (workforce.FormatEntry, string, int, b
 		scope = "global"
 	}
 	pid, ver := s.govActivePublication(o.ParentFormatID, scope, o.ParentOrgID)
-	return e, pid, ver, true
+	return govCloneEntry(e), pid, ver, true // normalised like the Base snapshot
 }
 
 func govEntryHash(e workforce.FormatEntry) string {
