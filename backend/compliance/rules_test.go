@@ -596,7 +596,7 @@ func TestRuleTablesLoad(t *testing.T) {
 	if !ok || fl.monthly == nil {
 		t.Fatal("MH lookup failed")
 	}
-	if got := money(fl.monthly); got != "13921.00" && got != "14155.00" {
+	if got := money(fl.monthly); got != "14155.00" {
 		t.Errorf("MH shops unskilled Zone I = %s", got)
 	}
 	if _, ok := ruleMWLookup("Lakshadweep", "", "unskilled", "", "", "2026-08-01"); ok {
