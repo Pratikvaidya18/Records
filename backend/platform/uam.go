@@ -162,6 +162,7 @@ func (s *Server) applyGrant(a *authCtx) {
 		return
 	}
 	s.resolveCustomRole(a)
+	defer capReviewRoleWrites(a) // role_enforcement.go: ticks never give a review-only role preparer writes
 	path := s.uamPath(a.Org.ID, a.User.ID)
 	if _, err := os.Stat(path); err != nil {
 		if c, ok := s.readCustomRole(a.Org.ID, a.User.Role); ok {
