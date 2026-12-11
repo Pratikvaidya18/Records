@@ -5,12 +5,14 @@
 // the renderer's blocker details, durations. Actions (operations.manage,
 // audited): retry failed or cancelled items, cancel a queued job, pause intake.
 // System administrators (branding.manage) also set each client's register
-// watermark here (components/admin/ClientWatermark.vue).
+// watermark here (components/admin/ClientWatermark.vue) and, with security.manage,
+// the session-cookie flags (components/admin/SecuritySettings.vue).
 import {ref, computed, onMounted, onUnmounted} from 'vue';
 import ApiAlert from '../../components/ApiAlert.vue';
 import {api} from '../../api.js';
 import {when, ms, useLoader, STATUS_CLASS, fieldErrors} from '../../components/admin/adminUi.js';
 import ClientWatermark from '../../components/admin/ClientWatermark.vue';
+import SecuritySettings from '../../components/admin/SecuritySettings.vue';
 import {can} from '../../nav.js';
 
 const ops = useLoader(() => api('/admin/operations'));
@@ -134,6 +136,7 @@ const counts = c => Object.entries(c || {}).map(([k, v]) => ({k, v}));
         </div>
       </section>
     </template>
+    <SecuritySettings v-if="can('security.manage')" />
     <ClientWatermark v-if="can('branding.manage')" />
   </div>
 </template>

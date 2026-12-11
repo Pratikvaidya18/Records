@@ -208,18 +208,18 @@ async function locationSaved() {
           </div>
           <div class="r-form-actions">
             <button type="button" class="r-btn" @click="saveWeekly">Save weekly off choice</button>
-            <button v-if="weeklyGrain !== 'company'" type="button" class="r-btn" @click="downloadLocTemplate">Download template with weekly off columns</button>
+            <button v-if="weeklyGrain !== 'company'" type="button" class="r-btn" @click="downloadLocTemplate">Download single-company Locations &amp; Weekly offs template</button>
           </div>
           <p v-if="weeklyNote" class="r-small">{{ weeklyNote }}</p>
-          <p v-if="weeklyGrain !== 'company'" class="r-small r-muted">The template has Weekly Off, Weekly Off Day, Department and Employee Category. Fill those and upload the workbook. Patterns: 5-day, 6-day, staggered, 2nd-4th-sat, two-saturdays, half-saturday, alternate.</p>
+          <p v-if="weeklyGrain !== 'company'" class="r-small r-muted">The Locations &amp; Weekly offs template (one company) has a Locations sheet, where Weekly Off accepts 5-day, 6-day or staggered, and a Weekly offs sheet for the richer patterns (2nd-4th-sat, two-saturdays, half-saturday, alternate) and for rules by department or employee category. Fill it in and upload it on Bulk upload locations, under "Single company".</p>
         </div>
         <div class="r-form-actions">
           <button v-if="!adding" type="button" class="r-btn" @click="adding = true">Add {{ locCount ? 'another' : 'a' }} location</button>
           <RLink :to="P.locations" class="r-btn">Open the location list</RLink>
-          <button type="button" class="r-btn" @click="downloadLocTemplate">Download location template</button>
-          <RLink to="/records/workspace/organizations/current/locations/upload" class="r-btn r-primary">Bulk upload locations</RLink>
+          <button type="button" class="r-btn" data-test="onb-loc-template" @click="downloadLocTemplate">Download single-company Locations &amp; Weekly offs template</button>
+          <RLink to="/records/workspace/organizations/current/locations/upload" class="r-btn r-primary">Bulk upload locations (Onboarding workbook or single company)</RLink>
         </div>
-        <p class="r-small r-muted">Use this screen for a few locations. For many, download the template and use Bulk upload. A row with no recognised establishment type is rejected, and a file with any such row is not saved. The wage file comes after this, and it cannot create a location.</p>
+        <p class="r-small r-muted">Use this screen for a few locations. For many, use Bulk upload: the Onboarding workbook covers many companies, locations, contractors and registrations in one file; the Locations &amp; Weekly offs template covers one company's locations and weekly offs. A row with no recognised establishment type is rejected, and a file with any such row is not saved. The wage file comes after this, and it cannot create a location.</p>
         <div class="r-form-actions">
           <button type="button" class="r-btn r-ghost" @click="go(0)">Back</button>
           <button type="button" class="r-btn r-primary" :disabled="!ready" @click="go(3)">Continue to data</button>

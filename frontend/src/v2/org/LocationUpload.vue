@@ -60,6 +60,18 @@ async function commit() {
   finally { busy.value = ''; }
 }
 async function report() { try { await downloadFile(`/onboarding/imports/${encodeURIComponent(job.value.id)}/errors.csv`, `import-${job.value.id}-errors.csv`); } catch (e) { error.value = e; } }
+const one = ref({file: null, busy: false, result: null, errs: []});
+function pickOne(f) { one.value = {...one.value, file: f || null, result: null, errs: []}; }
+async function uploadOne() {
+  const o = one.value; o.busy = true; o.result = null; o.errs = []; error.value = null;
+  try {
+    const form = new FormData(); form.append('file', o.file);
+    o.result = await api(`/entities/${encodeURIComponent(ent.value.id)}/locations/upload`, {method: 'POST', form});
+    o.file = null;
+  } catch (e) { if (e.status >= 500 || e.status === 0) error.value = e; else o.errs = errorList(e); }
+  finally { o.busy = false; }
+}
+async function oneTemplate() { try { await downloadFile('/templates/locations.xlsx', 'records-locations-template.xlsx'); } catch (e) { error.value = e; } }
 async function template() { try { await downloadFile('/templates/onboarding.xlsx', 'records-onboarding-template.xlsx'); } catch (e) { error.value = e; } }
 const running = computed(() => ['queued', 'validating', 'committing'].includes(job.value?.status));
 const c = computed(() => job.value?.counts || {});
@@ -75,8 +87,8 @@ const SHEETS = [
   <div>
     <div class="r-page-head">
       <div><p class="r-eyebrow">Locations<template v-if="ent"> · {{ ent.name }}</template></p><h1>Bulk upload locations</h1>
-        <p>Your whole location universe in one workbook: companies, locations of any type, contractors and registrations. Nothing is saved until you commit a file with no problems.</p></div>
-      <button type="button" class="r-btn" data-test="onboarding-template" @click="template">Download template</button>
+        <p><strong>Onboarding workbook (many companies):</strong> your whole location universe in one file: companies, locations of any type, contractors and registrations. Nothing is saved until you commit a file with no problems. For the locations of just one company, with weekly offs, use the single-company sheet further down this page.</p></div>
+      <button type="button" class="r-btn" data-test="onboarding-template" @click="template">Download Onboarding workbook template</button>
     </div>
     <CompanyTabs v-if="ent" :entity-id="ent.id" :name="ent.name" />
     <ApiAlert :error="error" @dismiss="error = null" />
@@ -84,7 +96,7 @@ const SHEETS = [
     <p v-if="!can('location.manage')" class="r-alert r-warn" role="note">Your role cannot add locations.</p>
     <div v-else class="o-two">
       <section class="r-card" aria-labelledby="lu-h">
-        <h2 id="lu-h">1. Choose the workbook</h2>
+        <h2 id="lu-h">1. Choose the Onboarding workbook</h2>
         <label class="o-drop" :class="{over}" @dragover.prevent="over = true" @dragleave="over = false" @drop.prevent="onDrop">
           <strong>Drop XLSX here</strong><span class="o-sub">or choose a file (up to 25 MB, 20,000 locations)</span>
           <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="r-section-sm" data-test="loc-file" @change="pick($event.target.files[0])" />
@@ -112,8 +124,18 @@ const SHEETS = [
           <p v-if="job.status === 'done'" class="r-alert r-ok r-section-sm" role="status">Locations uploaded. Confirm jurisdiction mapping next. <RLink to="/records/workspace/jurisdictions" class="r-alert-link">Jurisdiction mapping</RLink> · <RLink :to="companyPath(ent.id, '/locations')">View locations</RLink></p>
         </div>
       </section>
+      <section v-if="ent" class="r-card" aria-labelledby="lu-one" data-test="single-company-upload">
+        <h2 id="lu-one">Single company: Locations &amp; Weekly offs sheet</h2>
+        <p class="r-small">For <strong>{{ ent.name }}</strong> only. One <em>Locations</em> sheet (Weekly Off accepts 5-day, 6-day or staggered) and an optional <em>Weekly offs</em> sheet for patterns such as 2nd-4th-sat and for rules by department or employee category. It cannot add contractors, registrations or other companies: use the Onboarding workbook for those.</p>
+        <div class="r-row r-section-sm"><button type="button" class="r-btn" data-test="locations-template" @click="oneTemplate">Download Locations &amp; Weekly offs template</button></div>
+        <label class="o-drop r-section-sm"><strong>Choose the Locations &amp; Weekly offs file</strong><span class="o-sub">.xlsx, up to 25 MB</span>
+          <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" data-test="one-file" @change="pickOne($event.target.files[0])" /></label>
+        <div class="r-row r-section-sm"><button type="button" class="r-btn r-primary" :disabled="!one.file || one.busy" data-test="one-upload" @click="uploadOne">{{ one.busy ? 'Uploading…' : 'Upload for ' + ent.name }}</button></div>
+        <ul v-if="one.errs.length" class="o-errlist" data-test="one-errors"><li v-for="m in one.errs" :key="m">{{ m }}</li></ul>
+        <p v-if="one.result" class="r-alert r-ok r-section-sm" role="status" data-test="one-result">{{ one.result.message }}</p>
+      </section>
       <section class="r-card" aria-labelledby="lu-cols">
-        <h2 id="lu-cols">Workbook sheets</h2>
+        <h2 id="lu-cols">Onboarding workbook sheets</h2>
         <dl class="r-stack"><div v-for="[n, cols] in SHEETS" :key="n"><dt class="r-label">{{ n }}</dt><dd class="r-xs r-muted r-m0">{{ cols }}</dd></div></dl>
         <ul class="r-xs r-muted r-section-sm" data-test="upload-hints">
           <li>Location Code: {{ meta?.location_code_hint || LOCATION_HINTS.code }}. Unique across the workspace, not only the client.</li>

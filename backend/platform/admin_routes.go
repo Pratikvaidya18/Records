@@ -46,6 +46,9 @@ func (s *Server) registerAdminRoutes(rt *router) {
 	rt.addCap("GET", "/admin/branding", "branding.manage", s.handleAdminBranding)
 	rt.addCap("GET", "/admin/orgs/{id}/branding", "branding.manage", s.handleAdminOrgBranding)
 	rt.addCap("PUT", "/admin/orgs/{id}/branding", "branding.manage", s.handlePutOrgBranding)
+	// Admin Settings: session-cookie flags (system administrator only)
+	rt.addCap("GET", "/admin/security-settings", "security.manage", s.handleGetSecuritySettings)
+	rt.addCap("PUT", "/admin/security-settings", "security.manage", s.handlePutSecuritySettings)
 	// ADM04 privacy, retention and legal hold
 	rt.addCap("GET", "/privacy", "privacy.manage", s.handlePrivacy)
 	rt.addCap("PUT", "/privacy/retention", "privacy.manage", s.handlePutRetention)

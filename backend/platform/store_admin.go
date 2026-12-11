@@ -141,6 +141,8 @@ type adminState struct {
 	Payroll     map[string][]payrollConnection `json:"payroll_connections,omitempty"`
 	// per-client register branding: K watermark on/off (admin_branding.go)
 	Branding map[string]OrgBranding `json:"branding,omitempty"`
+	// session-cookie flags set by a system administrator (admin_security_settings.go)
+	Security SecuritySettings `json:"security,omitempty"`
 	// FreshDesk is set after the invented companies have been removed once.
 	FreshDesk bool `json:"fresh_desk,omitempty"`
 }

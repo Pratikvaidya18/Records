@@ -30,7 +30,7 @@ export const E_SCREENS = Object.fromEntries([
 
 /** Capabilities E's server routes enforce (nav.js KNOWN_CAPS). */
 export const E_CAPS = ['content.read', 'content.write', 'pricing.read', 'pricing.write', 'audit.read', 'privacy.manage', 'support.grant', 'support.access',
-  'operations.read', 'operations.manage', 'billing.manage_platform', 'activity.read', 'notifications.ack', 'admin.dashboard', 'changelog.read'];
+  'operations.read', 'operations.manage', 'billing.manage_platform', 'activity.read', 'notifications.ack', 'admin.dashboard', 'changelog.read', 'security.manage'];
 
 /** What E built: all live. ADM02 is the owner's ADM-PRC-01 (plans config). */
 export const E_IMPLEMENTATION = {ADM01: 'live', ADM02: 'live', ADM04: 'live', ADM05: 'live', ...Object.fromEntries(Object.keys(E_SCREENS).map(id => [id, 'live']))};

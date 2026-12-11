@@ -91,7 +91,7 @@ func grantScopeCaps(scope, orgKind string) []string {
 	return out
 }
 
-var grantNeverCaps = []string{"access.manage", "branding.manage", "billing.manage", "location.manage", "organization.manage", "privacy.manage", "support.grant",
+var grantNeverCaps = []string{"access.manage", "branding.manage", "security.manage", "billing.manage", "location.manage", "organization.manage", "privacy.manage", "support.grant",
 	"dataset.delete", "audit.read", "activity.read"}
 
 // actingCtx switches an authenticated caller into a client org when the
