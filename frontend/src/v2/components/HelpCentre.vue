@@ -1,6 +1,6 @@
 <script setup>
 // Guided journeys, the manual for this role, and the screen-by-screen lesson.
-// A system administrator (platform_admin) can open every manual.
+// A system administrator (platform_admin) can open every manual, and so can the Karma vertical head (PR #15).
 import {computed, ref, watch} from 'vue';
 import TutorialPlayer from './TutorialPlayer.vue';
 import {access} from '../nav.js';
@@ -49,7 +49,7 @@ watch(manuals, list => { if (!list.some(m => m.id === openManual.value)) openMan
     <div class="r-page-head"><div>
       <p class="r-eyebrow">Manual</p>
       <h2 id="h-manual">{{ all ? 'All manuals' : 'Your manual' }}</h2>
-      <p v-if="all">You are the system administrator. Every role’s manual is here. Other people see only their own.</p>
+      <p v-if="all">You are the system administrator or the Karma vertical head. Every role’s manual is here. Other people see only their own.</p>
       <p v-else>This is the manual for your role. It does not include manuals for roles you do not hold.</p>
     </div></div>
     <div v-if="all" class="r-help-picks">
@@ -66,7 +66,7 @@ watch(manuals, list => { if (!list.some(m => m.id === openManual.value)) openMan
   </section>
   <section v-else class="r-card r-section" aria-labelledby="h-signin-manual">
     <h2 id="h-signin-manual">Manuals</h2>
-    <p>Sign in to read the manual for your role. A system administrator, once signed in, can read every manual.</p>
+    <p>Sign in to read the manual for your role. A system administrator or the Karma vertical head, once signed in, can read every manual.</p>
   </section>
 </template>
 
