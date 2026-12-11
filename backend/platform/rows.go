@@ -166,7 +166,7 @@ func writeScreenRows(ctx context.Context, tx pgx.Tx, st *fileState) error {
 			if s.OrgID != o.ID || s.Hash == "" || s.UserID == "" || s.ExpiresAt.IsZero() {
 				continue
 			}
-			sb, err := json.Marshal(sessionDetail{CSRF: s.CSRF, PwGen: s.PwGen, CreatedAt: s.CreatedAt})
+			sb, err := json.Marshal(sessionDetail{CSRF: s.CSRF, PwGen: s.PwGen, CreatedAt: s.CreatedAt, Device: s.Device, IPPrefix: s.IPPrefix})
 			if err != nil {
 				return err
 			}
@@ -323,6 +323,8 @@ type sessionDetail struct {
 	CSRF      string    `json:"csrf,omitempty"`
 	PwGen     int       `json:"pw_gen,omitempty"`
 	CreatedAt time.Time `json:"created_at,omitempty"`
+	Device    string    `json:"device,omitempty"`
+	IPPrefix  string    `json:"ip_prefix,omitempty"`
 }
 
 type datasetDetail struct {
@@ -598,7 +600,7 @@ func (d *pgDocs) sessionByHash(ctx context.Context, hash string) (Session, error
 			return Session{}, err
 		}
 	}
-	return Session{Hash: id, UserID: userID, OrgID: tenant, CSRF: extra.CSRF, CreatedAt: extra.CreatedAt, ExpiresAt: expires, PwGen: extra.PwGen}, nil
+	return Session{Hash: id, UserID: userID, OrgID: tenant, CSRF: extra.CSRF, CreatedAt: extra.CreatedAt, ExpiresAt: expires, PwGen: extra.PwGen, Device: extra.Device, IPPrefix: extra.IPPrefix}, nil
 }
 
 func (d *pgDocs) subscription(ctx context.Context, orgID string) (Subscription, error) {

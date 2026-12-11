@@ -140,6 +140,9 @@ func (s *Server) handleMFALogin(w http.ResponseWriter, r *http.Request, _ params
 	if e := decodeJSON(r, &in); e != nil {
 		return e
 	}
+	if e := s.loginRateLimited(w, r, "mfa"); e != nil { // sliding window (auth_sessions.go)
+		return e
+	}
 	s.mfaMu.Lock()
 	ch, ok := s.mfaChallenges[in.Token]
 	if ok && s.now().After(ch.Exp) {
@@ -161,7 +164,7 @@ func (s *Server) handleMFALogin(w http.ResponseWriter, r *http.Request, _ params
 	if err != nil {
 		return repoErr(err)
 	}
-	sess, err := s.startSession(w, u)
+	sess, err := s.startSession(w, r, u)
 	if err != nil {
 		return repoErr(err)
 	}

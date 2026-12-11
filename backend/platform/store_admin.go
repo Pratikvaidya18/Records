@@ -143,6 +143,8 @@ type adminState struct {
 	Branding map[string]OrgBranding `json:"branding,omitempty"`
 	// session-cookie flags set by a system administrator (admin_security_settings.go)
 	Security SecuritySettings `json:"security,omitempty"`
+	// per-organisation DPDP policy (dpdp.go)
+	DPDP map[string]DPDPPolicy `json:"dpdp,omitempty"`
 	// FreshDesk is set after the invented companies have been removed once.
 	FreshDesk bool `json:"fresh_desk,omitempty"`
 }

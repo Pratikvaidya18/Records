@@ -150,7 +150,7 @@ func hashSessionID(id string) string {
 	return hex.EncodeToString(h[:])
 }
 
-func (s *Server) startSession(w http.ResponseWriter, u User) (Session, error) {
+func (s *Server) startSession(w http.ResponseWriter, r *http.Request, u User) (Session, error) {
 	id := randomToken(32)
 	now := s.now()
 	sess := Session{
@@ -162,6 +162,7 @@ func (s *Server) startSession(w http.ResponseWriter, u User) (Session, error) {
 		ExpiresAt: now.Add(sessionTTL),
 		PwGen:     u.PwGen,
 	}
+	sess.Device, sess.IPPrefix = s.sessionMetaFrom(r)
 	if err := s.repo.PutSession(sess); err != nil {
 		return Session{}, err
 	}
@@ -226,6 +227,7 @@ func (s *Server) authenticate(r *http.Request) (*authCtx, *apiError) {
 	if err != nil {
 		return nil, errUnauth
 	}
+	s.touchSession(sess) // last seen for GET /auth/sessions (auth_sessions.go)
 	a := newAuthCtx(u, o, sess)
 	s.applyGrant(a)
 	// A browser tab names its own client in X-Records-Client, so two tabs of
@@ -392,7 +394,7 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request, _ params
 		}
 		return repoErr(err)
 	}
-	sess, err := s.startSession(w, u)
+	sess, err := s.startSession(w, r, u)
 	if err != nil {
 		return repoErr(err)
 	}
@@ -416,6 +418,9 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request, _ params, _
 	// The per-account lock is keyed by email and client IP together, so a
 	// third party cannot keep someone else's account locked from elsewhere;
 	// the per-IP lock still bounds guessing across many accounts.
+	if e := s.loginRateLimited(w, r, "login"); e != nil { // sliding window (auth_sessions.go)
+		return e
+	}
 	ip := s.clientIP(r)
 	emailKey, ipKey := "email:"+email+"|ip:"+ip, "ip:"+ip
 	if d := s.limiter.blockedFor(emailKey, ipKey); d > 0 {
@@ -445,7 +450,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request, _ params, _
 		writeJSON(w, http.StatusOK, map[string]any{"mfa_required": true, "token": s.mfaToken(u.ID)})
 		return nil
 	}
-	sess, err := s.startSession(w, u)
+	sess, err := s.startSession(w, r, u)
 	if err != nil {
 		return repoErr(err)
 	}
