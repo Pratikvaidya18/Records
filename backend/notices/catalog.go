@@ -98,7 +98,9 @@ func (it *Item) Central() bool {
 type Pack struct {
 	Dir      string
 	Items    map[string]*Item
-	Calendar *Calendar
+	Calendar *Calendar // default: the latest year in Calendars
+	// Calendars are the per-year holiday calendars (holiday_calendar_<year>.json).
+	Calendars map[int]*Calendar
 	// Applicability is the notice applicability tree; nil uses the embedded
 	// applicability.v1.json (DefaultApplicability).
 	Applicability *ApplicabilityConfig
@@ -140,11 +142,9 @@ func LoadPack(dir string) (*Pack, error) {
 			it.Title = it.Templates[it.Languages[0]].Title
 		}
 	}
-	cal, err := loadCalendar(filepath.Join(dir, "holiday_calendar_2026.json"), p.manifest["holiday_calendar_2026.json"])
-	if err != nil {
+	if err := p.loadCalendars(); err != nil {
 		return nil, err
 	}
-	p.Calendar = cal
 	return p, nil
 }
 
