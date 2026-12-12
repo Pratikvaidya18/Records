@@ -3858,22 +3858,22 @@
   "missing": 2
  },
  "karma-lc-karnataka-code-oshwc-xiv-register-of-wages-ovetime-fine-deduction@loc-blr": {
-  "html_sha256": "73f4d579b7b9df0affaf01b3d11e8a3e9c5a50620cef23810cd51f3d941d74cf",
-  "xlsx_sha256": "3145955dd9dcaed6679c5d7f3e9f6158bf7ed526c16ee5a81329b42b4f75505f",
-  "missing": 1
+  "html_sha256": "179c265520aee9758852a1db5cac91487599049f9a7b8ac2839fcb793a5021fd",
+  "xlsx_sha256": "4907f2bc3201066e352cd2d2657705cbeb779b90b4816e65f9194bca69054f82",
+  "missing": 101
  },
  "karma-lc-karnataka-code-oshwc-xiv-register-of-wages-ovetime-fine-deduction@loc-mum": {
-  "html_sha256": "8c56e85b43662a97618319674af5dd2530c24208042a47b38075231d616178c1",
-  "xlsx_sha256": "f7dc1871bbe7ee26dee1df050a1634cfe5d95261f6bb1c8defa3d7c774a674fc",
-  "missing": 1
+  "html_sha256": "f46ab2bea321b428db15099e182ece926ff44e1078e57e9fd05dd785220e62ae",
+  "xlsx_sha256": "e1e1a3eac1aa7eb89c3c85bc89439a1947450d4df78cc4667a84d38382543b7a",
+  "missing": 101
  },
  "karma-lc-karnataka-code-oshwc-xxx-a-register-of-work-permitted-to-be-carried@loc-blr": {
-  "html_sha256": "a9d17d90d448fff2ec37f637a834fb79ff874abe06fe0a4794c0fec129065747",
-  "xlsx_sha256": "37bbe29a707b935ed3ffa894df23197c3d986757e251f0dc9b347aa7f8402a83"
+  "html_sha256": "16894197dc8d49bd0df5014ee6681dbe778b7f77ad8055fc920cb7cf3e46fd62",
+  "xlsx_sha256": "82bdff03359870399dd2786f301416cc8266f421f4909304160a1a9572cc3318"
  },
  "karma-lc-karnataka-code-oshwc-xxx-a-register-of-work-permitted-to-be-carried@loc-mum": {
-  "html_sha256": "a9d17d90d448fff2ec37f637a834fb79ff874abe06fe0a4794c0fec129065747",
-  "xlsx_sha256": "37bbe29a707b935ed3ffa894df23197c3d986757e251f0dc9b347aa7f8402a83"
+  "html_sha256": "bda11acb009aea4bbaffa5ada86750a4d67e1f8555c034fee119f982db9ec9f6",
+  "xlsx_sha256": "acce3c6c2b3f9fcbdb00623a7717f9e7f25490d21ca24e2f713b1a28408a1657"
  },
  "karma-lc-karnataka-code-ss-xxvi-register-of-women-employees@loc-blr": {
   "html_sha256": "6ed97b1e985f352c28960ccaae43049d205507bf852b38df756e3e82f343becc",
@@ -4042,24 +4042,24 @@
   "missing": 315
  },
  "karma-lc-maharashtra-code-oshwc-iii-register-of-establishment@loc-blr": {
-  "html_sha256": "b06dfd5500e37fad6fa31372b1492e80102e254ad0cbcad528a3ee82f87f73c5",
-  "xlsx_sha256": "7d87ac02b8189e5f19af9e4fc0a1f614eceaa4b8adbb3db0f1e46180247205a8",
-  "missing": 12
+  "html_sha256": "3888061bfac368a5ebc8cd342b3c7fc2940ee228e65028fddc1991ca7dc69f5f",
+  "xlsx_sha256": "1faf2659a8ea1af10f67595cedabf139b9d943de1dd98e5e5dda7182e385d2e7",
+  "missing": 3
  },
  "karma-lc-maharashtra-code-oshwc-iii-register-of-establishment@loc-mum": {
-  "html_sha256": "b06dfd5500e37fad6fa31372b1492e80102e254ad0cbcad528a3ee82f87f73c5",
-  "xlsx_sha256": "7d87ac02b8189e5f19af9e4fc0a1f614eceaa4b8adbb3db0f1e46180247205a8",
-  "missing": 12
+  "html_sha256": "6a216f01de8e52a13fffed7efc5867eea34b4a393c1b560c91e0212eb821e492",
+  "xlsx_sha256": "ed9c4be52d86bad8765149a6ea97fa8644305a898046c960828a814c1e26c98b",
+  "missing": 3
  },
  "karma-lc-maharashtra-code-oshwc-viii-register-of-workers-employed@loc-blr": {
-  "html_sha256": "fdc82f8fa4778222b7242cf2cc658a46af3378250970c656952797a09e5cbde1",
-  "xlsx_sha256": "5333a3418c8f9ddce0481d02297fced624aee2f0ebf2b89b15f14ddad91ae8a4",
-  "missing": 1
+  "html_sha256": "959e3387e87b32f4e32ed0848350091855b9fff14255761485ebdb7a2bbd9fbd",
+  "xlsx_sha256": "2ad2211d2e743841535157cce865dcc8b7b92b3946ea3f1a90993b1807336bca",
+  "missing": 101
  },
  "karma-lc-maharashtra-code-oshwc-viii-register-of-workers-employed@loc-mum": {
-  "html_sha256": "5d329733c38c10d00b7792415bcc9a460466a9ea191e3dbe957ab1806b4b1931",
-  "xlsx_sha256": "c398e82d41e680c8bb6142093925e7efca0b10d5c71ee473b38c2f3070ac078b",
-  "missing": 1
+  "html_sha256": "d6a3fd7ca062624033a02be5372b3a740a3cf936bf78d38deac34df3f5c2550a",
+  "xlsx_sha256": "dcb752d2bc19afd40dc1aebb6aac1d5623056c9a8aabafbd27b4b988690087ba",
+  "missing": 101
  },
  "karma-lc-maharashtra-code-oshwc-x-register-of-accidents-and-dangerous-occu@loc-blr": {
   "html_sha256": "bc9bb57b056582bf243bc0a4db88842b654e24e253529be746e5ef8af9f90c34",
@@ -4072,14 +4072,14 @@
   "missing": 2
  },
  "karma-lc-maharashtra-code-oshwc-xi-register-of-leave-with-wages@loc-blr": {
-  "html_sha256": "4513fd5d67449ef4bc274e24316c834fa5fc7321239b22b7ce633e84b2f8ba60",
-  "xlsx_sha256": "ec03dfab0fc040b106d1c0dc64d8fe3965482752acda8c940684cca73c39a742",
-  "missing": 46
+  "html_sha256": "975adc5258f65c2978eefe2a3ec02f17cf15cec01ae720ea17ad1f160e24ff5f",
+  "xlsx_sha256": "4f31766eae8dedc8b75b7009b387ed8f397e819a845cff66a6fb1cbef0471e42",
+  "missing": 58
  },
  "karma-lc-maharashtra-code-oshwc-xi-register-of-leave-with-wages@loc-mum": {
-  "html_sha256": "3bbc4484f1cfc39b5cf085a8bfb4ceafbdd89cc1fd631ff63a678a7c5794e99a",
-  "xlsx_sha256": "06b5fc9605b35f4227ac6c4a554a684485371b2c12b6863ee13a04dd1a34502b",
-  "missing": 46
+  "html_sha256": "2fce7ed912af9c190ca1ac24aea5a70dfa3451fac759991b8b49b43137aabf12",
+  "xlsx_sha256": "2a492b062652c4b80ad576b54ba6d3cbe3641c41780787412c26259bdefaf6e3",
+  "missing": 58
  },
  "karma-lc-maharashtra-code-ss-x-register-of-women-employees@loc-blr": {
   "html_sha256": "eb15a0e4fbee46bce74c0785e4062fd264242c8aea54bac88bc57949053143e4",
@@ -4132,14 +4132,14 @@
   "missing": 22
  },
  "karma-lc-maharashtra-code-wages-vii-register-of-attendance-wages-etc@loc-blr": {
-  "html_sha256": "4ad5ff674c5857102437f20f018a0ad3090ad1c93d139002f200ca86af8099b7",
-  "xlsx_sha256": "778cb9fd430fbcccd661e0d43240225cb0528b12cf108f67dd081a18e5b65001",
-  "missing": 1
+  "html_sha256": "e15be920c5f155bd73ba6b31fe361964d10066cc362a1e45d0293655eafbaf1f",
+  "xlsx_sha256": "ce4239fd2c39e4d28c6e62e105d31db8ebc7ce87b7a87d44c1abd6235ccb3baf",
+  "missing": 101
  },
  "karma-lc-maharashtra-code-wages-vii-register-of-attendance-wages-etc@loc-mum": {
-  "html_sha256": "8e6f70910061051fff09bd84af6445b355e07b42695ce3eda8d86ab3653d060a",
-  "xlsx_sha256": "2730134b5d25fbbf0036e68fb2d7e0522a9e1d90dbdcad6ef3c50e950b1d7f32",
-  "missing": 1
+  "html_sha256": "9ee4b54c837e8d09431872a8b2590feffc661ee3de18803d2786240439894957",
+  "xlsx_sha256": "8e1c6593f429aa1bf28973c5c1bbce8b1953f5ec27c30a69b7a62d6ef56465d1",
+  "missing": 101
  },
  "karma-lc-manipur-code-oshwc-xii-register-of-accidents-and-dangerous-occu@loc-blr": {
   "html_sha256": "7f918c773e506e7da0be43dacdf6591d866661341d0778f518808283fad8229d",
@@ -4746,22 +4746,22 @@
   "missing": 1
  },
  "karma-lc-tamil-nadu-code-oshwc-xviii-e-home-worker-s-employment-register@loc-blr": {
-  "html_sha256": "9e25e548f2bc30a36da38c7f7fd68d59cd91a8f744abf1ac37432ccf1d01c58b",
+  "html_sha256": "e9ce9a3d1d454a25392688c7804dc78e425dc49a0164251a294f3d7810657c4b",
   "xlsx_sha256": "e5f18b10fd0a6d495a9b5a1c3899c0c0c65572797cabc99760a65be062eeb2b2",
   "missing": 1
  },
  "karma-lc-tamil-nadu-code-oshwc-xviii-e-home-worker-s-employment-register@loc-mum": {
-  "html_sha256": "4c8cb9a4b8d4e712b293acddf3fe1cf69c871879e8d0a4a311cb6fdd32978346",
+  "html_sha256": "5cb50fe3a9ff6709b682eca5f5970c10466f038b3ae55e3493445d88b0da8ae5",
   "xlsx_sha256": "cc8e464d89ee3f3e7bb9b45e68a93df4194ab5676278466b9b81a9602d555614",
   "missing": 1
  },
  "karma-lc-tamil-nadu-code-oshwc-xviii-f-register-of-overtime-work@loc-blr": {
-  "html_sha256": "aacbe4e85615ceefff83117fb694ac44d21e303ce337ca77f8d45cfe9300b815",
-  "xlsx_sha256": "d3eb7f1f94f974219eb022ed35da2ad231d7a28c15138909faaa4ec9ba363d39"
+  "html_sha256": "066b697baabecd31c93005b90b0c74fdff0a70de8b2114c3db83a67128303ac4",
+  "xlsx_sha256": "c55a9aa365a83827935a04d0816414f0ccdd5c93e27c107ba19aece0c3fcbff9"
  },
  "karma-lc-tamil-nadu-code-oshwc-xviii-f-register-of-overtime-work@loc-mum": {
-  "html_sha256": "aacbe4e85615ceefff83117fb694ac44d21e303ce337ca77f8d45cfe9300b815",
-  "xlsx_sha256": "d3eb7f1f94f974219eb022ed35da2ad231d7a28c15138909faaa4ec9ba363d39"
+  "html_sha256": "6df2547d261b037f920baeb87e35e9a85e669fe9926918fe0ddbf8f1d0207aa8",
+  "xlsx_sha256": "82e5d214b2a99a43dc9ac814acf023684ee8aef7fa14f5e870767ac26c2369fa"
  },
  "karma-lc-telangana-code-ir-ii-register-for-certified-standing-orders@loc-blr": {
   "html_sha256": "2ec860a87f892aedfba51a6a8b4207bd368d469185e11b5e7d05270a2e2374ed",
